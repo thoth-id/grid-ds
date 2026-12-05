@@ -26,8 +26,8 @@
   },
   "lastChange": {
     "by": "Geison Oriani",
-    "at": "2026-12-05T18:45:00Z",
+    "at": "2026-12-05T20:30:00Z",
     "via": "Claude Code",
-    "note": "Add audio controls, FlowGraph, Kanban, form pieces, page templates, Material Symbols icons and the project package"
+    "note": "Add charts, Resizable, Tree, Menubar, NavigationMenu, Toolbar, Spectrum, Waveform, Transport, XYPad and Table filter bar, column resize, sticky header and virtual rows"
   }
 }

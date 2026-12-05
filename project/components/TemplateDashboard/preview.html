@@ -2,7 +2,7 @@
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>TemplateDashboard</title>
-<style>body{margin:0;padding:0}.metric{font:600 24px/30px var(--font-sans);white-space:nowrap;letter-spacing:-0.01em;font-variant-numeric:tabular-nums}.delta{display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--ink-muted);font-size:13px}.split{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:24px;align-items:start}.spark{margin-top:12px}.card-flush .g-card-body{padding:0}@media (max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}</style>
+<style>body{margin:0;padding:0}.metric{font:600 24px/30px var(--font-sans);white-space:nowrap;letter-spacing:-0.01em;font-variant-numeric:tabular-nums}.delta{display:flex;white-space:nowrap;align-items:center;gap:8px;margin-top:8px;color:var(--ink-muted);font-size:13px}.split{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:24px;align-items:start}.spark{margin-top:12px}.kpi{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:1100px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}.card-flush .g-card-body{padding:0}@media (max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}</style>
 </head>
 <body>
 <div id="root"></div>
@@ -47,8 +47,8 @@ ReactDOM.createRoot(document.getElementById('root')).render(h(G.AppShell, {
 },
   h(G.PageHeader, {title: 'Dashboard', description: 'Sales for the last 30 days.', actions: h(React.Fragment, null, h(G.Button, {icon: 'download'}, 'Export'), h(G.Button, {variant: 'primary', icon: 'plus'}, 'New order'))}),
   h('div', {className: 'g-shell-page g-shell-stack'},
-    h(G.CardGrid, {minWidth: 160}, metrics.map(function (m) {
-      return h(G.Card, {key: m[0], title: m[0]}, h('div', {className: 'metric'}, m[1]), h('div', {className: 'delta'}, h(G.Badge, {tone: m[3]}, m[2]), 'vs previous 30 days'), h('div', {className: 'spark'}, h(G.Sparkline, {data: m[4], label: m[0] + ', last 10 days'})));
+    h(G.CardGrid, {className: 'kpi', minWidth: 160}, metrics.map(function (m) {
+      return h(G.Card, {key: m[0], title: m[0]}, h('div', {className: 'metric'}, m[1]), h('div', {className: 'delta'}, h(G.Badge, {tone: m[3]}, m[2]), 'vs last 30 days'), h('div', {className: 'spark'}, h(G.Sparkline, {data: m[4], label: m[0] + ', last 10 days'})));
     })),
     h(G.Card, {title: 'Revenue per day', description: 'Daily revenue in thousands of reais.'},
       h(G.LineChart, {label: 'Revenue per day, last 30 days', series: revenueSeries, locale: 'pt-BR', format: brl, axisFormat: function (v) { return String(v); }, height: 220})),

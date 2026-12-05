@@ -115,6 +115,9 @@ window.__test = async function () {
   m.startOpen = openIdx();
   m.items = d.querySelectorAll('[role=menu] [role=menuitem]').length;
   m.kbd = d.querySelector('.g-menu-kbd').textContent;
+  var pop = d.querySelector('.g-menubar-pop'), rows = Array.prototype.slice.call(pop.querySelectorAll('.g-menu-item'));
+  m.oneLineItems = rows.every(function (r) { return r.querySelector('.g-menu-text').getBoundingClientRect().height < 20; });
+  m.kbdSameLine = rows.every(function (r) { var k = r.querySelector('.g-menu-kbd'), t = r.querySelector('.g-menu-text'); return !k || Math.abs(k.getBoundingClientRect().top - t.getBoundingClientRect().top) < 8; });
   key(w, d.querySelector('[role=menu] [role=menuitem]'), 'Escape');
   await wait();
   m.escClosed = openIdx() === -1 && d.activeElement === trig()[3];

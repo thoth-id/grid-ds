@@ -21,6 +21,7 @@
 .g-flow-nodesub{overflow:hidden;color:var(--ink-muted);font:400 12px/16px var(--font-mono);text-overflow:ellipsis;white-space:nowrap}
 
 .g-flow-tone--ink{--flow-c:var(--ink)}
+.g-flow-tone--quiet{--flow-c:var(--ink-muted)}
 .g-flow-tone--muted{--flow-c:var(--ink-subtle)}
 .g-flow-tone--success{--flow-c:var(--success)}
 .g-flow-tone--warning{--flow-c:var(--warning)}
@@ -33,6 +34,7 @@
 .g-flow-edge{fill:none;stroke:var(--flow-c);stroke-width:1.5}
 .g-flow-edge--dashed{stroke-dasharray:6 4}
 .g-flow-edge--dotted{stroke-dasharray:2 3}
+.g-flow-edge--dashdot{stroke-dasharray:8 3 2 3}
 .g-flow-flow{fill:none;stroke:var(--flow-c);stroke-width:3.5;stroke-dasharray:2 18;opacity:.5;animation:g-flow-dash 1.2s linear infinite}
 @keyframes g-flow-dash{to{stroke-dashoffset:-20}}
 

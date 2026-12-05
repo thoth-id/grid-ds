@@ -39,7 +39,7 @@ function Demo() {
   return h('div', {className: 'row', style: {gap: 40}},
     h(G.Fader, {label: 'Master volume', value: vol, onChange: setVol, meter: [l[0] + vol * 0.5, l[1] + vol * 0.5]}),
     h(G.Fader, {label: 'Mic volume', defaultValue: -3, meter: l[1]}),
-    h(G.Fader, {label: 'Voice volume', defaultValue: -14, length: 140, showValue: false}),
+    h(G.Fader, {label: 'Voice volume', defaultValue: -14, length: 140}),
     h('div', {style: {display: 'flex', flexDirection: 'column', gap: 24}},
       h(G.Fader, {orientation: 'horizontal', label: 'Monitor volume', defaultValue: 0, meter: [l[1], l[0]]}),
       h(G.Fader, {orientation: 'horizontal', label: 'Headphones volume', defaultValue: -20, length: 180, disabled: true})));

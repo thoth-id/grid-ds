@@ -334,7 +334,10 @@
       if (!open || !pop.current) return;
       pop.current.querySelectorAll('.g-time-col').forEach(function (col) {
         var s = col.querySelector('[aria-pressed="true"]');
-        if (s) col.scrollTop = s.offsetTop - col.clientHeight / 2 + s.offsetHeight / 2;
+        if (!s) return;
+        var head = col.querySelector('.g-time-head').offsetHeight, row = s.offsetHeight;
+        var rows = Math.floor((col.clientHeight - head) / row);
+        col.scrollTop = Math.max(0, (s.offsetTop - head) / row - Math.floor((rows - 1) / 2)) * row;
       });
       if (userOpen.current) {
         var f = pop.current.querySelector('[aria-pressed="true"]') || pop.current.querySelector('.g-time-opt');
@@ -631,14 +634,14 @@
     var auto = useId(), id = p.id || auto;
     var vs = useControlled(p.value, p.defaultValue || '#111111'), value = vs[0], setValue = vs[1];
     var hs = useState(function () { return hexToHsv(value); }), hsv = hs[0], setHsv = hs[1];
-    var ts = useState(value), text = ts[0], setText = ts[1];
+    var ts = useState(value.toLowerCase()), text = ts[0], setText = ts[1];
     var os = useState(!!p.defaultOpen), open = os[0], setOpen = os[1];
     var wrap = useRef(null), btn = useRef(null), area = useRef(null), hue = useRef(null);
     useDismiss(wrap, open, function () { setOpen(false); });
 
     useEffect(function () {
       if (value.toLowerCase() !== hsvToHex(hsv)) setHsv(hexToHsv(value));
-      setText(value);
+      setText(value.toLowerCase());
     }, [value]);
 
     function commit(c) {
@@ -678,7 +681,7 @@
           className: 'g-input g-trigger', 'aria-haspopup': 'dialog', 'aria-expanded': open,
           onClick: function () { setOpen(!open); }
         },
-          h('span', { className: 'g-color-val' }, h('span', { className: 'g-swatch', style: { background: value } }), h('span', { className: 'g-mono' }, value.toUpperCase())),
+          h('span', { className: 'g-color-val' }, h('span', { className: 'g-swatch', style: { background: value } }), h('span', { className: 'g-mono' }, value.toLowerCase())),
           h(Icon, { name: 'caret' })),
         open && h('div', {
           className: 'g-pop g-color', role: 'dialog', 'aria-label': p.label || 'Choose a colour',
@@ -711,7 +714,7 @@
               setText(t);
               if (HEX.test(x)) commit(hexToHsv(x));
             },
-            onBlur: function () { setText(value); }
+            onBlur: function () { setText(value.toLowerCase()); }
           }))));
   }
 

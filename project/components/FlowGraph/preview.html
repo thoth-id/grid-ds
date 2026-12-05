@@ -40,13 +40,13 @@ var audio = {
   edges: [
     {from: 'i-mic', to: 'c-mic', animated: true}, {from: 'i-all', to: 'c-sys'}, {from: 'i-code', to: 'c-sys', style: 'dotted'}, {from: 'i-finder', to: 'c-sys', style: 'dotted'},
     {from: 'i-chrome', to: 'c-web'}, {from: 'i-safari', to: 'c-web', style: 'dotted'}, {from: 'i-spotify', to: 'c-music'}, {from: 'i-discord', to: 'c-voice'},
-    {from: 'c-mic', to: 'm-me'}, {from: 'c-mic', to: 'm-call', tone: 'success'}, {from: 'c-mic', to: 'm-stream', tone: 'warning'},
-    {from: 'c-sys', to: 'm-me'}, {from: 'c-sys', to: 'm-stream', tone: 'warning', style: 'dashed'},
-    {from: 'c-sb', to: 'm-call', tone: 'success', style: 'dashed'}, {from: 'c-sb', to: 'm-stream', tone: 'warning', style: 'dashed'},
-    {from: 'c-web', to: 'm-me'}, {from: 'c-web', to: 'm-call', tone: 'success', style: 'dashed'},
-    {from: 'c-music', to: 'm-me'}, {from: 'c-music', to: 'm-stream', tone: 'warning'},
-    {from: 'c-voice', to: 'm-me'}, {from: 'c-voice', to: 'm-call', tone: 'success'},
-    {from: 'm-me', to: 'o-spk', animated: true}, {from: 'm-call', to: 'o-mic', tone: 'success'}, {from: 'm-stream', to: 'o-stream', tone: 'warning', style: 'dashed'}
+    {from: 'c-mic', to: 'm-me'}, {from: 'c-mic', to: 'm-call', tone: 'quiet'}, {from: 'c-mic', to: 'm-stream', style: 'dashdot'},
+    {from: 'c-sys', to: 'm-me'}, {from: 'c-sys', to: 'm-stream', tone: 'muted', style: 'dashed'},
+    {from: 'c-sb', to: 'm-call', tone: 'muted', style: 'dashed'}, {from: 'c-sb', to: 'm-stream', tone: 'muted', style: 'dashed'},
+    {from: 'c-web', to: 'm-me'}, {from: 'c-web', to: 'm-call', tone: 'muted', style: 'dashed'},
+    {from: 'c-music', to: 'm-me'}, {from: 'c-music', to: 'm-stream', style: 'dashdot'},
+    {from: 'c-voice', to: 'm-me'}, {from: 'c-voice', to: 'm-call', tone: 'quiet'},
+    {from: 'm-me', to: 'o-spk', animated: true}, {from: 'm-call', to: 'o-mic', tone: 'quiet'}, {from: 'm-stream', to: 'o-stream', tone: 'muted', style: 'dashed'}
   ]
 };
 var video = {
@@ -62,11 +62,11 @@ var video = {
   ],
   edges: [
     {from: 'i-cam', to: 'c-cam'}, {from: 'i-scr', to: 'c-scr'},
-    {from: 'c-cam', to: 'm-call', tone: 'success'}, {from: 'c-scr', to: 'm-call', tone: 'success'}, {from: 'c-cam', to: 'm-stream', tone: 'warning', style: 'dashed'}, {from: 'c-scr', to: 'm-stream', tone: 'warning'},
-    {from: 'm-call', to: 'o-call', tone: 'success'}, {from: 'm-stream', to: 'o-stream', tone: 'warning'}
+    {from: 'c-cam', to: 'm-call', tone: 'quiet'}, {from: 'c-scr', to: 'm-call', tone: 'quiet'}, {from: 'c-cam', to: 'm-stream', tone: 'muted', style: 'dashed'}, {from: 'c-scr', to: 'm-stream', style: 'dashdot'},
+    {from: 'm-call', to: 'o-call', tone: 'quiet'}, {from: 'm-stream', to: 'o-stream', style: 'dashdot'}
   ]
 };
-var legend = [{style: 'solid', label: 'Active send'}, {style: 'dashed', tone: 'muted', label: 'Muted or at 0%'}, {style: 'dotted', label: 'Follows another input'}, {style: 'solid', tone: 'success', label: 'Call mix'}, {style: 'solid', tone: 'warning', label: 'Stream mix'}];
+var legend = [{style: 'solid', label: 'Active send'}, {style: 'dashed', tone: 'muted', label: 'Muted or at 0%'}, {style: 'dotted', label: 'Follows another input'}, {style: 'solid', tone: 'quiet', label: 'Call mix'}, {style: 'dashdot', label: 'Stream mix'}];
 function Demo() {
   var s = React.useState('audio'), mode = s[0];
   var d = mode === 'audio' ? audio : video;

@@ -2,7 +2,7 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 
 ## Principles
 
-- Square by default. Every control, card, popover and badge uses `radius-none`. Only radio dots use `radius-round`, because round is what tells a radio from a checkbox.
+- Square by default. Every control, card, popover and badge uses `radius-none`. Only radio dots use `radius-round`, because round is what tells a radio from a checkbox, and the record mark stays a circle because a square means stop.
 - Borders, not shadows. Separate things with a 1px `line`. Neighbours share that line, so a screen reads as one grid. The only shadow is `shadow-pop`, on floating layers.
 - Neutral first. Build screens from `bg`, `surface`, `line` and `ink`. The primary action is `ink` itself, not a brand hue.
 - Colour means state. `success`, `warning` and `danger` appear only on badges, alerts, validation and destructive actions, never as decoration, and always next to a word or an icon.

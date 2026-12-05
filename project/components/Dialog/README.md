@@ -1,6 +1,6 @@
 # Dialog
 
-Modal window over an `overlay` backdrop, with header, body and footer split by `line`.
+Modal window over an `scrim` backdrop, with header, body and footer split by `line`.
 
 - `title` (required), `description`, `children`, `footer` (node, or a function that receives `close`).
 - `trigger`: an element that opens it; or control it with `open` and `onOpenChange`.

@@ -26,7 +26,7 @@ module.exports = {
       "danger-hover": "var(--danger-hover)",
       "on-danger": "var(--on-danger)",
       "danger-bg": "var(--danger-bg)",
-      "overlay": "var(--overlay)"
+      "scrim": "var(--scrim)"
     },
     "borderRadius": {
       "none": "0px",

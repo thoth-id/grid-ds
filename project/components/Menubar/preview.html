@@ -1,4 +1,4 @@
-<!-- @dsCard group="Navigation" height=200 -->
+<!-- @dsCard group="Navigation" height=270 -->
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>Menubar</title>
@@ -20,8 +20,8 @@ var menus = [
     {label: 'Mute', icon: 'volume_up', shortcut: 'Shift+M'}, {label: 'Solo', icon: 'headphones', shortcut: 'Shift+S'}, {label: 'Arm for recording', icon: 'mic', shortcut: 'Shift+R'}]},
   {label: 'Help', items: [{label: 'Keyboard shortcuts', shortcut: '?'}, {label: 'Documentation', icon: 'help'}]}];
 ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'col'},
-  h(G.Menubar, {label: 'Application', menus: menus, defaultOpen: 3}),
-  h('p', {className: 'cap'}, 'Left and Right move between menus while one is open. Esc closes and returns focus to the menu name.')));
+  h('p', {className: 'cap'}, 'Left and Right move between menus while one is open. Esc closes and returns focus to the menu name.'),
+  h(G.Menubar, {label: 'Application', menus: menus, defaultOpen: 3})));
 </script>
 </body>
 </html>

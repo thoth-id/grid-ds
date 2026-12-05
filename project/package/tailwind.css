@@ -24,7 +24,7 @@
   --color-danger-hover: var(--danger-hover);
   --color-on-danger: var(--on-danger);
   --color-danger-bg: var(--danger-bg);
-  --color-overlay: var(--overlay);
+  --color-scrim: var(--scrim);
   --radius-*: initial;
   --radius-none: 0px;
   --radius-round: 9999px;

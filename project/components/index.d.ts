@@ -638,8 +638,8 @@ export interface StepperProps {
 }
 export declare function Stepper(props: StepperProps): React.ReactElement;
 
-export type FlowTone = 'ink' | 'muted' | 'success' | 'warning' | 'danger';
-export type FlowEdgeStyle = 'solid' | 'dashed' | 'dotted';
+export type FlowTone = 'ink' | 'quiet' | 'muted' | 'success' | 'warning' | 'danger';
+export type FlowEdgeStyle = 'solid' | 'dashed' | 'dotted' | 'dashdot';
 
 export interface FlowColumn { id: string; label: string; icon?: IconName; align?: 'start' | 'center' }
 export interface FlowNode { id: string; column: string; title: string; subtitle?: string; icon?: IconName; tone?: FlowTone }

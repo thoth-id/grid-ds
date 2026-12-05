@@ -2,7 +2,7 @@
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>TemplateTablePage</title>
-<style>body{margin:0;padding:0}.tools{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}.filters .g-input{min-width:0}.search{width:240px}.bulk{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 16px;border:1px solid var(--line-strong);background:var(--surface)}.bulk-actions{display:flex;gap:8px}.foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}</style>
+<style>body{margin:0;padding:0}.tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}.filters .g-input{min-width:0}td{white-space:nowrap}@media (max-width:1000px){.g-table th:nth-child(3),.g-table td:nth-child(3){display:none}}.search{width:240px}.bulk{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 16px;border:1px solid var(--line-strong);background:var(--surface)}.bulk-actions{display:flex;gap:8px}.foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}</style>
 </head>
 <body>
 <div id="root"></div>
@@ -15,11 +15,11 @@ var people = names.map(function (n, i) {
   return {id: i + 1, name: n, email: n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(' ', '.') + '@acme.com.br', role: roles[i % 3], status: statuses[i % 4], seats: (i * 7) % 11 + 1};
 });
 var cols = [
-  {key: 'name', label: 'Name', sortable: true},
+  {key: 'name', label: 'Name', width: 170, sortable: true},
   {key: 'email', label: 'Email', sortable: true},
-  {key: 'role', label: 'Role', width: 110, sortable: true},
-  {key: 'status', label: 'Status', width: 130, sortable: true, render: function (r) { return h(G.Badge, {tone: tone[r.status], dot: true}, r.status); }},
-  {key: 'seats', label: 'Projects', width: 100, numeric: true, align: 'right', sortable: true}];
+  {key: 'role', label: 'Role', width: 90, sortable: true},
+  {key: 'status', label: 'Status', width: 120, sortable: true, render: function (r) { return h(G.Badge, {tone: tone[r.status], dot: true}, r.status); }},
+  {key: 'seats', label: 'Projects', width: 96, numeric: true, align: 'right', sortable: true}];
 var PAGE = 6;
 function norm(s) { return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
 function TablePage() {

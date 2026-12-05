@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data" height=580 -->
+<!-- @dsCard group="Data" height=520 -->
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>Kanban</title>
@@ -12,16 +12,16 @@ var data = [
   {id: 'todo', title: 'To do', items: [
     {id: 'c1', title: 'Update the pricing page', code: 'REL-141', tag: 'Web', who: 'Marina Costa'},
     {id: 'c2', title: 'Write the 3.2 changelog', code: 'REL-143', tag: 'Docs', who: 'Rafael Lima'},
-    {id: 'c3', title: 'Rotate the staging API keys', code: 'REL-147', tag: 'Ops', who: 'Beatriz Souza', tone: 'warning'}]},
+    {id: 'c3', title: 'Rotate the staging API keys', code: 'REL-147', tag: 'Ops', who: 'Beatriz Souza'}]},
   {id: 'doing', title: 'In progress', limit: 3, items: [
     {id: 'c4', title: 'Migrate invoices to the new schema', code: 'REL-132', tag: 'API', who: 'Lucas Almeida'},
-    {id: 'c5', title: 'Fix the export timeout on large reports', code: 'REL-136', tag: 'API', who: 'Marina Costa', tone: 'danger'},
+    {id: 'c5', title: 'Fix the export timeout on large reports', code: 'REL-136', tag: 'API', who: 'Marina Costa'},
     {id: 'c6', title: 'Dark theme for the settings screens', code: 'REL-138', tag: 'Web', who: 'Rafael Lima'},
     {id: 'c7', title: 'Add Pix as a payment method', code: 'REL-139', tag: 'Payments', who: 'Beatriz Souza'}]},
   {id: 'review', title: 'Review', items: [
     {id: 'c8', title: 'Retry failed webhooks with backoff', code: 'REL-129', tag: 'API', who: 'Lucas Almeida'}]},
   {id: 'done', title: 'Done', items: [
-    {id: 'c9', title: 'Release checklist for 3.1', code: 'REL-120', tag: 'Docs', who: 'Marina Costa', tone: 'success'}]}
+    {id: 'c9', title: 'Release checklist for 3.1', code: 'REL-120', tag: 'Docs', who: 'Marina Costa'}]}
 ];
 function Board() {
   var s = React.useState(data), cols = s[0], setCols = s[1], n = React.useRef(10);
@@ -35,7 +35,7 @@ function Board() {
       return h(React.Fragment, null,
         h('span', null, it.title),
         h('span', {style: {display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8}},
-          h('span', {style: {display: 'flex', alignItems: 'center', gap: 8}}, h('span', {className: 'code'}, it.code), h(G.Badge, {tone: it.tone}, it.tag)),
+          h('span', {style: {display: 'flex', alignItems: 'center', gap: 8}}, h('span', {className: 'code'}, it.code), h(G.Badge, null, it.tag)),
           h(G.Avatar, {name: it.who, size: 'sm'})));
     },
     cardLabel: function (it) { return it.title; },

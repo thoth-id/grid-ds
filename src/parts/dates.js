@@ -15,7 +15,7 @@ function datesPresets() {
 }
 
 function datesWide() {
-  return !window.matchMedia || window.matchMedia('(min-width: 640px)').matches;
+  return typeof window === 'undefined' || !window.matchMedia || window.matchMedia('(min-width: 640px)').matches;
 }
 
 function DateRangeMonth(p) {

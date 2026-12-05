@@ -2,7 +2,7 @@
 
 Square toggle for a setting that takes effect immediately.
 
-- `checked`/`defaultChecked`, `onChange(checked)`, `label`, `disabled`.
+- `checked`/`defaultChecked`, `onChange(checked)`, `label` (or `aria-label`/`aria-labelledby` when there is no visible label), `disabled`.
 - A `role="switch"` button; Space and Enter toggle it.
 
 Do: label the setting, not the state ("Notifications", not "On").

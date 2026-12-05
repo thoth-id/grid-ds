@@ -13,6 +13,7 @@
   function kanbanRamp(depth) { return Math.round(2 + 8 * clamp(depth / KANBAN_ZONE)); }
 
   function Kanban(p) {
+    var t = useT();
     var vs = useControlled(p.columns, p.defaultColumns || []), cols = vs[0], setCols = vs[1];
     var ds = useState(null), drag = ds[0], setDrag = ds[1];
     var ms = useState(''), msg = ms[0], setMsg = ms[1];
@@ -66,12 +67,12 @@
 
     function commit(d, item) {
       var from = { column: cols[d.fromCol].id, index: d.fromIdx }, to = { column: cols[d.col].id, index: d.over };
-      if (d.fromCol === d.col && d.fromIdx === d.over) { setMsg(name(item) + ' dropped in place.'); return; }
+      if (d.fromCol === d.col && d.fromIdx === d.over) { setMsg(t('sortable.dropped', { name: name(item) })); return; }
       var items = kanbanView(cols, d);
       var next = cols.map(function (c, ci) { return Object.assign({}, c, { items: items[ci] }); });
       setCols(next);
       if (p.onChange) p.onChange(next, { itemId: item.id, from: from, to: to });
-      setMsg('Moved ' + name(item) + ' to ' + cols[d.col].title + ', position ' + (d.over + 1) + ' of ' + items[d.col].length + '.');
+      setMsg(t('kanban.moved', { name: name(item), column: cols[d.col].title, pos: d.over + 1, n: items[d.col].length }));
     }
 
     function onPointerDown(e, item, ci, idx) {
@@ -111,7 +112,7 @@
           // A card that changes column is remounted; capture on the board so touch keeps sending events.
           if (boardRef.current.setPointerCapture) boardRef.current.setPointerCapture(pid);
           document.body.classList.add('g-dragging');
-          setMsg('Picked up ' + name(item) + '.');
+          setMsg(t('sortable.picked', { name: name(item) }));
         }
         ev.preventDefault();
         last = { x: ev.clientX, y: ev.clientY };
@@ -148,7 +149,7 @@
         if (d && d.kb) { commit(d, item); setDrag(null); }
         else {
           setDrag({ id: item.id, fromCol: ci, fromIdx: idx, col: ci, over: idx, kb: true });
-          setMsg('Picked up ' + name(item) + ' from ' + cols[ci].title + ', position ' + (idx + 1) + ' of ' + cols[ci].items.length + '. Arrow keys move it, Space drops it, Escape cancels.');
+          setMsg(t('kanban.pickedKeyboard', { name: name(item), column: cols[ci].title, pos: idx + 1, n: cols[ci].items.length }));
         }
         return;
       }
@@ -156,7 +157,7 @@
       if (e.key === 'Escape' || e.key === 'Tab') {
         if (e.key === 'Escape') { e.preventDefault(); focusId.current = item.id; }
         setDrag(null);
-        setMsg('Move cancelled.');
+        setMsg(t('sortable.cancelled'));
         return;
       }
       var dc = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
@@ -170,7 +171,7 @@
       if (col === d.col && over === d.over) return;
       focusId.current = item.id;
       setDrag(Object.assign({}, d, { col: col, over: over }));
-      setMsg(name(item) + ', ' + cols[col].title + ', position ' + (over + 1) + ' of ' + (size + 1) + '.');
+      setMsg(t('kanban.position', { name: name(item), column: cols[col].title, pos: over + 1, n: size + 1 }));
     }
 
     function content(it) {
@@ -179,7 +180,7 @@
     var ghostItem = drag && !drag.kb ? cols[drag.fromCol].items[drag.fromIdx] : null;
 
     return h('div', { className: cx('g-kanban', p.className) },
-      h('p', { id: auto + 'help', className: 'g-sr' }, 'Press Space to pick up a card, Up and Down to move it in the column, Left and Right to move it to another column, Space to drop it and Escape to cancel.'),
+      h('p', { id: auto + 'help', className: 'g-sr' }, t('kanban.help')),
       h('div', { className: 'g-kanban-board', ref: boardRef },
         cols.map(function (col, ci) {
           var items = view[ci], n = items.length, over = col.limit != null && n > col.limit;
@@ -190,10 +191,10 @@
             h('header', { className: 'g-kanban-head' },
               h('h3', { className: 'g-kanban-title' }, col.title),
               over
-                ? h(Badge, { tone: 'warning', dot: true }, n + ' / ' + col.limit, h('span', { className: 'g-sr' }, ', over the limit'))
+                ? h(Badge, { tone: 'warning', dot: true }, n + ' / ' + col.limit, h('span', { className: 'g-sr' }, t('kanban.overLimit')))
                 : h('span', { className: 'g-kanban-count' }, n, col.limit != null && ' / ' + col.limit)),
             h('ul', {
-              className: 'g-kanban-list', 'aria-label': col.title + ' cards',
+              className: 'g-kanban-list', 'aria-label': t('kanban.cards', { title: col.title }),
               ref: function (el) { if (el) listEls.current[ci] = el; }
             }, items.map(function (it) {
               var id = String(it.id);
@@ -202,7 +203,7 @@
               var fromIdx = isDrag ? drag.fromIdx : idx, fromCol = isDrag ? drag.fromCol : ci;
               var handlers = {
                 tabIndex: p.disabled ? -1 : 0,
-                'aria-roledescription': 'sortable card',
+                'aria-roledescription': t('kanban.card'),
                 'aria-describedby': auto + 'help',
                 'aria-pressed': isDrag && drag.kb ? true : undefined,
                 onPointerDown: function (e) { onPointerDown(e, it, fromCol, fromIdx); },
@@ -213,10 +214,10 @@
                 ref: function (el) { if (el) els.current[id] = el; else delete els.current[id]; },
                 className: cx('g-kanban-card', isDrag && (drag.kb ? 'is-lifted' : 'is-placeholder'), !p.handle && !p.disabled && 'g-kanban-grab')
               }, p.handle ? {} : handlers),
-                p.handle && h('button', Object.assign({ type: 'button', className: 'g-sort-handle', 'aria-label': 'Move ' + name(it) }, handlers), h(Icon, { name: 'grip' })),
+                p.handle && h('button', Object.assign({ type: 'button', className: 'g-sort-handle', 'aria-label': t('kanban.move', { name: name(it) }) }, handlers), h(Icon, { name: 'grip' })),
                 content(it));
             })),
-            n === 0 && h('div', { className: 'g-kanban-empty' }, 'No cards. Drop one here.'),
+            n === 0 && h('div', { className: 'g-kanban-empty' }, t('kanban.empty')),
             p.footer && h('div', { className: 'g-kanban-foot' }, p.footer(col)));
         })),
       ghostItem && h('div', {

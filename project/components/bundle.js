@@ -1,16 +1,246 @@
-/* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Button"},{"name":"IconButton"},{"name":"Toggle"},{"name":"Group"},{"name":"ToggleGroup"},{"name":"SegmentedControl"},{"name":"DropdownMenu"},{"name":"ContextMenu"},{"name":"Command"},{"name":"CommandDialog"},{"name":"Input"},{"name":"InputOTP"},{"name":"Textarea"},{"name":"Select"},{"name":"NativeSelect"},{"name":"Combobox"},{"name":"Checkbox"},{"name":"RadioGroup"},{"name":"ChoiceCards"},{"name":"Switch"},{"name":"Slider"},{"name":"DatePicker"},{"name":"Calendar"},{"name":"TimePicker"},{"name":"ColorPicker"},{"name":"Dialog"},{"name":"Sheet"},{"name":"Popover"},{"name":"Tooltip"},{"name":"Tabs"},{"name":"Breadcrumb"},{"name":"Pagination"},{"name":"Sidebar"},{"name":"Spinner"},{"name":"Progress"},{"name":"Skeleton"},{"name":"Badge"},{"name":"Alert"},{"name":"Toaster"},{"name":"EmptyState"},{"name":"Table"},{"name":"TableToolbar"},{"name":"DataList"},{"name":"List"},{"name":"Avatar"},{"name":"Card"},{"name":"CardGrid"},{"name":"Sortable"},{"name":"Accordion"},{"name":"Carousel"},{"name":"Separator"},{"name":"Meter"},{"name":"Knob"},{"name":"Fader"},{"name":"ChannelStrip"},{"name":"Spectrum"},{"name":"Waveform"},{"name":"Transport"},{"name":"XYPad"},{"name":"Sparkline"},{"name":"BarChart"},{"name":"LineChart"},{"name":"DateRangePicker"},{"name":"Stepper"},{"name":"FlowGraph"},{"name":"FileInput"},{"name":"DownloadButton"},{"name":"NumberInput"},{"name":"MultiSelect"},{"name":"Kanban"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"Tree"},{"name":"Menubar"},{"name":"NavigationMenu"},{"name":"Toolbar"},{"name":"AppShell"},{"name":"PageHeader"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Button"},{"name":"IconButton"},{"name":"Toggle"},{"name":"Group"},{"name":"ToggleGroup"},{"name":"SegmentedControl"},{"name":"DropdownMenu"},{"name":"ContextMenu"},{"name":"Command"},{"name":"CommandDialog"},{"name":"Input"},{"name":"InputOTP"},{"name":"Textarea"},{"name":"Select"},{"name":"NativeSelect"},{"name":"Combobox"},{"name":"Checkbox"},{"name":"RadioGroup"},{"name":"ChoiceCards"},{"name":"Switch"},{"name":"Slider"},{"name":"DatePicker"},{"name":"Calendar"},{"name":"TimePicker"},{"name":"ColorPicker"},{"name":"Dialog"},{"name":"Sheet"},{"name":"Popover"},{"name":"Tooltip"},{"name":"Tabs"},{"name":"Breadcrumb"},{"name":"Pagination"},{"name":"Sidebar"},{"name":"Spinner"},{"name":"Progress"},{"name":"Skeleton"},{"name":"Badge"},{"name":"Alert"},{"name":"Toaster"},{"name":"EmptyState"},{"name":"Table"},{"name":"TableToolbar"},{"name":"DataList"},{"name":"List"},{"name":"Avatar"},{"name":"Card"},{"name":"CardGrid"},{"name":"Sortable"},{"name":"Accordion"},{"name":"Carousel"},{"name":"Separator"},{"name":"Meter"},{"name":"Knob"},{"name":"Fader"},{"name":"ChannelStrip"},{"name":"Spectrum"},{"name":"Waveform"},{"name":"Transport"},{"name":"XYPad"},{"name":"MaskedInput"},{"name":"CpfInput"},{"name":"CnpjInput"},{"name":"PhoneInput"},{"name":"CepInput"},{"name":"Sparkline"},{"name":"BarChart"},{"name":"LineChart"},{"name":"DateRangePicker"},{"name":"Stepper"},{"name":"AlertDialog"},{"name":"HoverCard"},{"name":"Stat"},{"name":"Timeline"},{"name":"ChatThread"},{"name":"ChatMessage"},{"name":"ChatComposer"},{"name":"CodeBlock"},{"name":"Banner"},{"name":"FlowGraph"},{"name":"FileInput"},{"name":"DownloadButton"},{"name":"NumberInput"},{"name":"MultiSelect"},{"name":"Kanban"},{"name":"TabBar"},{"name":"AppBar"},{"name":"BottomSheet"},{"name":"ActionSheet"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"Tree"},{"name":"Menubar"},{"name":"NavigationMenu"},{"name":"Toolbar"},{"name":"AppShell"},{"name":"PageHeader"}]} */
 (function () {
   var React = window.React;
   var h = React.createElement;
   var useState = React.useState, useRef = React.useRef, useEffect = React.useEffect, useId = React.useId;
 
-  var StringsCtx = React.createContext(null);
+  // One row per string: [key, English, Brazilian Portuguese]. Rows ending in .one are the singular used when n is 1.
+  var STRINGS = [
+    ['spinner.loading', 'Loading', 'Carregando'],
+    ['select.placeholder', 'Select', 'Selecione'],
+    ['calendar.previous', 'Previous month', 'Mês anterior'],
+    ['calendar.next', 'Next month', 'Próximo mês'],
+    ['datePicker.placeholder', 'Pick a date', 'Escolha uma data'],
+    ['datePicker.label', 'Choose a date', 'Escolha uma data'],
+    ['timePicker.label', 'Choose a time', 'Escolha um horário'],
+    ['timePicker.hour', 'Hour', 'Hora'],
+    ['timePicker.minute', 'Min', 'Min'],
+    ['colorPicker.label', 'Choose a colour', 'Escolha uma cor'],
+    ['colorPicker.area', 'Saturation and brightness', 'Saturação e brilho'],
+    ['colorPicker.areaValue', 'Saturation {s}%, brightness {v}%', 'Saturação {s}%, brilho {v}%'],
+    ['colorPicker.hue', 'Hue', 'Matiz'],
+    ['colorPicker.hex', 'Hex', 'Hexadecimal'],
+    ['dialog.close', 'Close', 'Fechar'],
+    ['combobox.empty', 'No results', 'Nenhum resultado'],
+    ['table.empty', 'Nothing here yet', 'Nada por aqui ainda'],
+    ['table.selectRow', 'Select row', 'Selecionar linha'],
+    ['table.selectAll', 'Select all rows', 'Selecionar todas as linhas'],
+    ['table.resize', 'Resize {name} column', 'Redimensionar a coluna {name}'],
+    ['table.search', 'Search', 'Buscar'],
+    ['table.filters', 'Filters', 'Filtros'],
+    ['table.selected', '{n} selected', '{n} selecionados'],
+    ['table.selected.one', '1 selected', '1 selecionado'],
+    ['table.clear', 'Clear', 'Limpar'],
+    ['breadcrumb.label', 'Breadcrumb', 'Trilha de navegação'],
+    ['command.search', 'Search commands', 'Buscar comandos'],
+    ['command.placeholder', 'Type a command or search', 'Digite um comando ou busque'],
+    ['command.list', 'Commands', 'Comandos'],
+    ['command.empty', 'No results', 'Nenhum resultado'],
+    ['command.dialog', 'Command menu', 'Menu de comandos'],
+    ['toast.region', 'Notifications', 'Notificações'],
+    ['toast.dismiss', 'Dismiss', 'Dispensar'],
+    ['pagination.label', 'Pagination', 'Paginação'],
+    ['pagination.previous', 'Previous page', 'Página anterior'],
+    ['pagination.next', 'Next page', 'Próxima página'],
+    ['otp.label', 'Verification code', 'Código de verificação'],
+    ['otp.character', 'Character {i} of {n}', 'Caractere {i} de {n}'],
+    ['sidebar.label', 'Main', 'Principal'],
+    ['carousel.slide', '{i} of {n}', '{i} de {n}'],
+    ['carousel.previous', 'Previous slide', 'Slide anterior'],
+    ['carousel.next', 'Next slide', 'Próximo slide'],
+    ['sortable.help', 'Press Space to pick up an item, the arrow keys to move it, Space to drop it and Escape to cancel.', 'Pressione Espaço para pegar um item, as setas para movê-lo, Espaço para soltá-lo e Esc para cancelar.'],
+    ['sortable.item', 'sortable item', 'item reordenável'],
+    ['sortable.reorder', 'Reorder {name}', 'Reordenar {name}'],
+    ['sortable.picked', 'Picked up {name}.', '{name} pego.'],
+    ['sortable.pickedKeyboard', 'Picked up {name}, position {pos} of {n}. Arrow keys move it, Space drops it, Escape cancels.', '{name} pego, posição {pos} de {n}. As setas movem, Espaço solta e Esc cancela.'],
+    ['sortable.moved', 'Moved {name} to position {pos} of {n}.', '{name} movido para a posição {pos} de {n}.'],
+    ['sortable.dropped', '{name} dropped in place.', '{name} solto no mesmo lugar.'],
+    ['sortable.cancelled', 'Move cancelled.', 'Movimento cancelado.'],
+    ['sortable.position', '{name}, position {pos} of {n}.', '{name}, posição {pos} de {n}.'],
+    ['dateRange.placeholder', 'Pick a date range', 'Escolha um período'],
+    ['dateRange.label', 'Choose a date range', 'Escolha um período'],
+    ['dateRange.to', '{start} to {end}', '{start} a {end}'],
+    ['dateRange.today', 'Today', 'Hoje'],
+    ['dateRange.last7', 'Last 7 days', 'Últimos 7 dias'],
+    ['dateRange.last30', 'Last 30 days', 'Últimos 30 dias'],
+    ['dateRange.thisMonth', 'This month', 'Este mês'],
+    ['dateRange.lastMonth', 'Last month', 'Mês passado'],
+    ['stepper.complete', ', completed', ', concluído'],
+    ['stepper.error', ', has an error', ', com erro'],
+    ['fileInput.none', 'No file chosen', 'Nenhum arquivo escolhido'],
+    ['fileInput.count', '{n} files', '{n} arquivos'],
+    ['fileInput.chooseOne', 'Choose file', 'Escolher arquivo'],
+    ['fileInput.chooseMany', 'Choose files', 'Escolher arquivos'],
+    ['fileInput.remove', 'Remove {name}', 'Remover {name}'],
+    ['fileInput.removeAll', 'Remove all files', 'Remover todos os arquivos'],
+    ['fileInput.drop', 'Drop files here or', 'Solte os arquivos aqui ou'],
+    ['fileInput.browse', 'browse', 'procure'],
+    ['fileInput.list', 'Selected files', 'Arquivos selecionados'],
+    ['avatar.label', 'Avatar', 'Avatar'],
+    ['fileInput.uploaded', 'Uploaded', 'Enviado'],
+    ['fileInput.failed', 'Failed', 'Falhou'],
+    ['fileInput.uploading', 'Uploading {name}', 'Enviando {name}'],
+    ['fileInput.rejectType', '{name}: file type not accepted', '{name}: tipo de arquivo não aceito'],
+    ['fileInput.rejectSize', '{name}: larger than {size}', '{name}: maior que {size}'],
+    ['fileInput.rejectOne', '{name}: only one file is allowed', '{name}: só é permitido um arquivo'],
+    ['fileInput.rejectLimit', '{name}: limit of {n} files reached', '{name}: limite de {n} arquivos atingido'],
+    ['download.label', 'Download', 'Baixar'],
+    ['download.progress', 'Downloading {n}%', 'Baixando {n}%'],
+    ['download.done', 'Downloaded', 'Baixado'],
+    ['download.retry', 'Retry', 'Tentar de novo'],
+    ['download.failed', 'Download failed', 'Falha no download'],
+    ['numberInput.decrease', 'Decrease', 'Diminuir'],
+    ['numberInput.increase', 'Increase', 'Aumentar'],
+    ['multiSelect.remove', 'Remove {name}', 'Remover {name}'],
+    ['multiSelect.added', 'Added {name}', '{name} adicionado'],
+    ['multiSelect.removed', 'Removed {name}', '{name} removido'],
+    ['multiSelect.create', 'Create "{name}"', 'Criar "{name}"'],
+    ['multiSelect.empty', 'No results', 'Nenhum resultado'],
+    ['kanban.help', 'Press Space to pick up a card, Up and Down to move it in the column, Left and Right to move it to another column, Space to drop it and Escape to cancel.', 'Pressione Espaço para pegar um cartão, as setas para cima e para baixo para movê-lo na coluna, as setas para a esquerda e para a direita para mudá-lo de coluna, Espaço para soltá-lo e Esc para cancelar.'],
+    ['kanban.card', 'sortable card', 'cartão reordenável'],
+    ['kanban.cards', '{title} cards', 'Cartões de {title}'],
+    ['kanban.move', 'Move {name}', 'Mover {name}'],
+    ['kanban.moved', 'Moved {name} to {column}, position {pos} of {n}.', '{name} movido para {column}, posição {pos} de {n}.'],
+    ['kanban.pickedKeyboard', 'Picked up {name} from {column}, position {pos} of {n}. Arrow keys move it, Space drops it, Escape cancels.', '{name} pego em {column}, posição {pos} de {n}. As setas movem, Espaço solta e Esc cancela.'],
+    ['kanban.position', '{name}, {column}, position {pos} of {n}.', '{name}, {column}, posição {pos} de {n}.'],
+    ['kanban.overLimit', ', over the limit', ', acima do limite'],
+    ['kanban.empty', 'No cards. Drop one here.', 'Nenhum cartão. Solte um aqui.'],
+    ['flow.label', 'Flow graph', 'Diagrama de fluxo'],
+    ['flow.cleared', 'Selection cleared', 'Seleção removida'],
+    ['flow.selected', '{title} selected.', '{title} selecionado.'],
+    ['flow.selectedIn', '{title}, {column} selected.', '{title}, {column}, selecionado.'],
+    ['flow.fedBy', 'Fed by {list}.', 'Recebe de {list}.'],
+    ['flow.noInputs', 'No inputs.', 'Sem entradas.'],
+    ['flow.feeds', 'Feeds {list}.', 'Alimenta {list}.'],
+    ['flow.noOutputs', 'No outputs.', 'Sem saídas.'],
+    ['charts.value', 'Value', 'Valor'],
+    ['charts.noData', 'No data', 'Sem dados'],
+    ['charts.category', 'Category', 'Categoria'],
+    ['charts.point', 'Point', 'Ponto'],
+    ['charts.bar', 'Bar chart', 'Gráfico de barras'],
+    ['charts.line', 'Line chart', 'Gráfico de linhas'],
+    ['charts.and', 'and', 'e'],
+    ['charts.sparkline', '{n} points, last {last}, lowest {lowest}, highest {highest}', '{n} pontos, último {last}, menor {lowest}, maior {highest}'],
+    ['charts.sparkline.one', '1 point, last {last}, lowest {lowest}, highest {highest}', '1 ponto, último {last}, menor {lowest}, maior {highest}'],
+    ['charts.barSummary', '{label}. {n} categories', '{label}. {n} categorias'],
+    ['charts.barSummary.one', '{label}. 1 category', '{label}. 1 categoria'],
+    ['charts.barSummaryMulti', '{label}. {n} categories, {names}', '{label}. {n} categorias, {names}'],
+    ['charts.barSummaryMulti.one', '{label}. 1 category, {names}', '{label}. 1 categoria, {names}'],
+    ['charts.barValues', '{label} values', 'Valores de {label}'],
+    ['charts.linePoints', '{label} points', 'Pontos de {label}'],
+    ['charts.lineSummary', '{label}. {count} series, {n} points from {from} to {to}', '{label}. {count} série, {n} pontos de {from} a {to}'],
+    ['charts.lineSummary.one', '{label}. {count} series, 1 point from {from} to {to}', '{label}. {count} série, 1 ponto de {from} a {to}'],
+    ['charts.lineSummaryMulti', '{label}. {count} series ({names}), {n} points from {from} to {to}', '{label}. {count} séries ({names}), {n} pontos de {from} a {to}'],
+    ['charts.lineSummaryMulti.one', '{label}. {count} series ({names}), 1 point from {from} to {to}', '{label}. {count} séries ({names}), 1 ponto de {from} a {to}'],
+    ['audio.left', 'L', 'E'],
+    ['audio.right', 'R', 'D'],
+    ['audio.center', 'C', 'C'],
+    ['meter.label', 'Level', 'Nível'],
+    ['meter.clip', '{label} clip indicator', 'Indicador de clipping de {label}'],
+    ['meter.clipped', '{label} clipped, reset', '{label} em clipping, redefinir'],
+    ['fader.label', 'Fader', 'Fader'],
+    ['fader.level', '{label} level', 'Nível de {label}'],
+    ['fader.volume', 'Volume', 'Volume'],
+    ['strip.pan', 'Pan', 'Pan'],
+    ['strip.panOf', '{name} pan', 'Pan de {name}'],
+    ['strip.volume', '{name} volume', 'Volume de {name}'],
+    ['strip.level', '{name} level', 'Nível de {name}'],
+    ['strip.switches', '{name} switches', 'Controles de {name}'],
+    ['strip.mute', 'Mute {name}', 'Silenciar {name}'],
+    ['strip.solo', 'Solo {name}', 'Solo em {name}'],
+    ['strip.muteShort', 'M', 'M'],
+    ['strip.soloShort', 'S', 'S'],
+    ['spectrum.label', 'Spectrum', 'Espectro'],
+    ['spectrum.none', 'no signal', 'sem sinal'],
+    ['spectrum.peak', 'peak {freq} at {level}', 'pico de {freq} a {level}'],
+    ['spectrum.summary', '{label}, {summary}', '{label}, {summary}'],
+    ['waveform.label', 'Playhead', 'Posição de reprodução'],
+    ['waveform.value', '{time} of {total}', '{time} de {total}'],
+    ['waveform.valueSelection', '{time} of {total}, selection {start} to {end}', '{time} de {total}, seleção de {start} a {end}'],
+    ['waveform.range', '{start} to {end}', '{start} a {end}'],
+    ['transport.label', 'Transport', 'Transporte'],
+    ['transport.back', 'Back', 'Voltar'],
+    ['transport.play', 'Play', 'Reproduzir'],
+    ['transport.pause', 'Pause', 'Pausar'],
+    ['transport.stop', 'Stop', 'Parar'],
+    ['transport.record', 'Record', 'Gravar'],
+    ['transport.forward', 'Forward', 'Avançar'],
+    ['transport.loop', 'Loop', 'Repetir'],
+    ['transport.position', 'Position', 'Posição'],
+    ['xy.pan', 'Pan', 'Pan'],
+    ['xy.send', 'Send', 'Envio'],
+    ['xy.label', '{x} and {y}', '{x} e {y}'],
+    ['resizable.resize', 'Resize {name}', 'Redimensionar {name}'],
+    ['resizable.resizePanels', 'Resize panels', 'Redimensionar painéis'],
+    ['navigationMenu.label', 'Main', 'Principal'],
+    ['appShell.menu', 'Menu', 'Menu'],
+    ['appShell.openMenu', 'Open menu', 'Abrir menu'],
+    ['br.cpf.invalid', 'Invalid CPF', 'CPF inválido'],
+    ['br.cnpj.invalid', 'Invalid CNPJ', 'CNPJ inválido'],
+    ['mobile.back', 'Back', 'Voltar'],
+    ['mobile.tabbar.label', 'Main navigation', 'Navegação principal'],
+    ['mobile.tabbar.unread', 'unread', 'não lidas'],
+    ['mobile.sheet.resize', 'Resize sheet', 'Redimensionar painel'],
+    ['mobile.sheet.close', 'Close', 'Fechar'],
+    ['mobile.action.cancel', 'Cancel', 'Cancelar'],
+    ['extras.alertDialog.error', 'Something went wrong. Try again.', 'Algo deu errado. Tente novamente.'],
+    ['extras.alertDialog.cancel', 'Cancel', 'Cancelar'],
+    ['extras.alertDialog.confirm', 'Confirm', 'Confirmar'],
+    ['extras.stat.up', 'Up', 'Subiu'],
+    ['extras.stat.down', 'Down', 'Caiu'],
+    ['extras.stat.flat', 'No change', 'Sem variação'],
+    ['extras.timeline.status.success', 'Completed', 'Concluído'],
+    ['extras.timeline.status.warning', 'Needs attention', 'Requer atenção'],
+    ['extras.timeline.status.danger', 'Failed', 'Falhou'],
+    ['extras.timeline.status.current', 'Current', 'Atual'],
+    ['extras.timeline.showLess', 'Show less', 'Mostrar menos'],
+    ['extras.timeline.showMore', 'Show more', 'Mostrar mais'],
+    ['extras.chat.sent', 'Sent', 'Enviada'],
+    ['extras.chat.delivered', 'Delivered', 'Entregue'],
+    ['extras.chat.read', 'Read', 'Lida'],
+    ['extras.chat.newMessage', 'New message from {author}', 'Nova mensagem de {author}'],
+    ['extras.chat.today', 'Today', 'Hoje'],
+    ['extras.chat.yesterday', 'Yesterday', 'Ontem'],
+    ['extras.chat.messages', 'Messages', 'Mensagens'],
+    ['extras.chat.attach', 'Attach file', 'Anexar arquivo'],
+    ['extras.chat.placeholder', 'Write a message', 'Escreva uma mensagem'],
+    ['extras.chat.message', 'Message', 'Mensagem'],
+    ['extras.chat.send', 'Send', 'Enviar'],
+    ['extras.code.copied', 'Copied', 'Copiado'],
+    ['extras.code.copy', 'Copy', 'Copiar'],
+    ['extras.code.label', 'Code', 'Código'],
+    ['extras.banner.dismiss', 'Dismiss', 'Dispensar']
+  ];
+  var STR_EN = {}, STR_PT_BR = {};
+  STRINGS.forEach(function (r) { STR_EN[r[0]] = r[1]; STR_PT_BR[r[0]] = r[2]; });
+  var gridStrings = { en: STR_EN, ptBR: STR_PT_BR };
+
+  // Replaces {name} placeholders in str with vars.name; unknown names stay as written.
+  function gridFmt(str, vars) {
+    return String(str).replace(/\{(\w+)\}/g, function (m, k) { return vars && vars[k] != null ? vars[k] : m; });
+  }
+
+  var StringsCtx = React.createContext({ strings: null, locale: undefined });
+  // t(key, vars) or t(key, fallback). Order: provider strings, then the fallback, then the English default.
+  // With vars.n === 1 the key + '.one' string is used when the same dictionary has it.
   function useT() {
-    var s = React.useContext(StringsCtx);
-    return function (key, fallback) { return s && s[key] != null ? s[key] : fallback; };
+    var s = React.useContext(StringsCtx).strings;
+    return function (key, arg) {
+      var own = s && s[key] != null, src = own ? s : STR_EN;
+      var v = own ? s[key] : typeof arg === 'string' ? arg : STR_EN[key];
+      if (v == null) return key;
+      if (!arg || typeof arg !== 'object') return v;
+      if (arg.n === 1 && src[key + '.one'] != null) v = src[key + '.one'];
+      return gridFmt(v, arg);
+    };
+  }
+  // The locale prop of a component wins, then the provider's locale.
+  function useLocale(prop) {
+    return prop || React.useContext(StringsCtx).locale;
   }
   function GridProvider(p) {
-    return h(StringsCtx.Provider, { value: p.strings || null }, p.children);
+    var value = React.useMemo(function () { return { strings: p.strings || null, locale: p.locale }; }, [p.strings, p.locale]);
+    return h(StringsCtx.Provider, { value: value }, p.children);
   }
 
   function cx() { return Array.prototype.filter.call(arguments, Boolean).join(' '); }
@@ -62,7 +292,8 @@
   }
 
   function Spinner(p) {
-    var label = p.label === undefined ? 'Loading' : p.label;
+    var t = useT();
+    var label = p.label === undefined ? t('spinner.loading') : p.label;
     return h('span', {
       className: cx('g-spinner', 'g-spinner--' + (p.size || 'md'), p.className),
       role: label ? 'status' : undefined,
@@ -109,6 +340,7 @@
   }
 
   function Select(p) {
+    var t = useT();
     var auto = useId(), id = p.id || auto;
     var opts = p.options || [];
     var vs = useControlled(p.value, p.defaultValue), value = vs[0], setValue = vs[1];
@@ -168,7 +400,7 @@
           onClick: function () { if (open) setOpen(false); else openList(); },
           onKeyDown: onTrigKey
         },
-          h('span', { className: selected ? 'g-value' : 'g-placeholder' }, selected ? selected.label : (p.placeholder || 'Select')),
+          h('span', { className: selected ? 'g-value' : 'g-placeholder' }, selected ? selected.label : (p.placeholder || t('select.placeholder'))),
           h(Icon, { name: 'caret' })),
         open && h('ul', {
           className: 'g-pop g-list', role: 'listbox', ref: list, tabIndex: -1,
@@ -222,22 +454,23 @@
     return h('div', { className: cx('g-switch-row', p.disabled && 'is-disabled', p.className) },
       h('button', {
         type: 'button', role: 'switch', id: id, disabled: p.disabled,
-        'aria-checked': on, className: 'g-switch',
+        'aria-checked': on, 'aria-label': p['aria-label'], 'aria-labelledby': p['aria-labelledby'], className: 'g-switch',
         onClick: function () { setOn(!on); if (p.onChange) p.onChange(!on); }
       }, h('span', { className: 'g-switch-thumb' })),
       p.label && h('label', { htmlFor: id, className: 'g-check-label' }, p.label));
   }
 
   function Calendar(p) {
+    var t = useT(), locale = useLocale(p.locale);
     var focus = p.focus, ws = p.weekStart || 0;
     var y = focus.getFullYear(), m = focus.getMonth();
     var first = new Date(y, m, 1);
     var start = addDays(first, -((first.getDay() - ws + 7) % 7));
     var days = [];
     for (var i = 0; i < 42; i++) days.push(addDays(start, i));
-    var wd = new Intl.DateTimeFormat(p.locale, { weekday: 'short' });
-    var full = new Intl.DateTimeFormat(p.locale, { dateStyle: 'full' });
-    var title = new Intl.DateTimeFormat(p.locale, { month: 'long', year: 'numeric' }).format(first);
+    var wd = new Intl.DateTimeFormat(locale, { weekday: 'short' });
+    var full = new Intl.DateTimeFormat(locale, { dateStyle: 'full' });
+    var title = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(first);
     var today = new Date();
     var grid = useRef(null);
 
@@ -262,9 +495,9 @@
 
     return h('div', { className: 'g-cal' },
       h('div', { className: 'g-cal-head' },
-        h('button', { type: 'button', className: 'g-btn g-btn--ghost g-cal-nav', 'aria-label': 'Previous month', onClick: function () { p.setFocus(addMonths(focus, -1)); } }, h(Icon, { name: 'left' })),
+        h('button', { type: 'button', className: 'g-btn g-btn--ghost g-cal-nav', 'aria-label': t('calendar.previous'), onClick: function () { p.setFocus(addMonths(focus, -1)); } }, h(Icon, { name: 'left' })),
         h('div', { className: 'g-cal-title', 'aria-live': 'polite' }, title),
-        h('button', { type: 'button', className: 'g-btn g-btn--ghost g-cal-nav', 'aria-label': 'Next month', onClick: function () { p.setFocus(addMonths(focus, 1)); } }, h(Icon, { name: 'right' }))),
+        h('button', { type: 'button', className: 'g-btn g-btn--ghost g-cal-nav', 'aria-label': t('calendar.next'), onClick: function () { p.setFocus(addMonths(focus, 1)); } }, h(Icon, { name: 'right' }))),
       h('div', { className: 'g-cal-grid', ref: grid, onKeyDown: onKey },
         days.slice(0, 7).map(function (d, j) { return h('div', { key: 'w' + j, className: 'g-cal-wd', 'aria-hidden': true }, wd.format(d)); }),
         days.map(function (d) {
@@ -283,6 +516,7 @@
   }
 
   function DatePicker(p) {
+    var t = useT();
     var auto = useId(), id = p.id || auto;
     var vs = useControlled(p.value, p.defaultValue || ''), value = vs[0], setValue = vs[1];
     var selected = fromISO(value);
@@ -290,7 +524,7 @@
     var fs = useState(selected || new Date()), focus = fs[0], setFocus = fs[1];
     var wrap = useRef(null), btn = useRef(null), userOpen = useRef(false);
     useDismiss(wrap, open, function () { setOpen(false); });
-    var fmt = new Intl.DateTimeFormat(p.locale, { day: '2-digit', month: 'short', year: 'numeric' });
+    var fmt = new Intl.DateTimeFormat(useLocale(p.locale), { day: '2-digit', month: 'short', year: 'numeric' });
 
     function close() { setOpen(false); if (btn.current) btn.current.focus(); }
     function toggle() {
@@ -317,9 +551,9 @@
           onClick: toggle,
           onKeyDown: function (e) { if (e.key === 'ArrowDown' && !open) { e.preventDefault(); toggle(); } }
         },
-          h('span', { className: selected ? 'g-value g-tnum' : 'g-placeholder' }, selected ? fmt.format(selected) : (p.placeholder || 'Pick a date')),
+          h('span', { className: selected ? 'g-value g-tnum' : 'g-placeholder' }, selected ? fmt.format(selected) : (p.placeholder || t('datePicker.placeholder'))),
           h(Icon, { name: 'calendar' })),
-        open && h('div', { className: 'g-pop g-pop--fit', role: 'dialog', 'aria-label': p.label || 'Choose a date' },
+        open && h('div', { className: 'g-pop g-pop--fit', role: 'dialog', 'aria-label': p.label || t('datePicker.label') },
           h(Calendar, {
             value: selected, focus: focus, setFocus: setFocus, onSelect: select, onClose: close,
             locale: p.locale, weekStart: p.weekStart, min: fromISO(p.min), max: fromISO(p.max),
@@ -328,6 +562,7 @@
   }
 
   function TimePicker(p) {
+    var t = useT();
     var auto = useId(), id = p.id || auto;
     var step = p.step || 15;
     var vs = useControlled(p.value, p.defaultValue || ''), value = vs[0], setValue = vs[1];
@@ -391,9 +626,9 @@
         },
           h('span', { className: value ? 'g-value g-mono' : 'g-placeholder' }, value || (p.placeholder || '--:--')),
           h(Icon, { name: 'clock' })),
-        open && h('div', { className: 'g-pop g-time', ref: pop, role: 'dialog', 'aria-label': p.label || 'Choose a time', onKeyDown: onKey },
-          column(p.hourLabel || 'Hour', hours, hh, function (x) { set(x, mm || mins[0], false); }),
-          column(p.minuteLabel || 'Min', mins, mm, function (x) { set(hh || '09', x, true); }))));
+        open && h('div', { className: 'g-pop g-time', ref: pop, role: 'dialog', 'aria-label': p.label || t('timePicker.label'), onKeyDown: onKey },
+          column(p.hourLabel || t('timePicker.hour'), hours, hh, function (x) { set(x, mm || mins[0], false); }),
+          column(p.minuteLabel || t('timePicker.minute'), mins, mm, function (x) { set(hh || '09', x, true); }))));
   }
 
   function Badge(p) {
@@ -418,7 +653,7 @@
     return h('section', { className: cx('g-card', p.className) },
       (p.title || p.actions) && h('header', { className: 'g-card-head' },
         h('div', null,
-          p.title && h('h3', { className: 'g-card-title' }, p.title),
+          p.title && h('h' + (p.headingLevel || 3), { className: 'g-card-title' }, p.title),
           p.description && h('p', { className: 'g-card-desc' }, p.description)),
         p.actions),
       h('div', { className: 'g-card-body' }, p.children),
@@ -553,6 +788,7 @@
   }
 
   function Combobox(p) {
+    var t = useT();
     var auto = useId(), id = p.id || auto;
     var opts = p.options || [];
     var vs = useControlled(p.value, p.defaultValue), value = vs[0], setValue = vs[1];
@@ -606,7 +842,7 @@
             onClick: function () { setOpen(true); },
             onKeyDown: onKey
           })),
-        open && h('ul', { id: id + '-l', role: 'listbox', ref: list, className: 'g-pop g-list' },
+        open && h('ul', { id: id + '-l', role: shown.length ? 'listbox' : 'presentation', ref: list, className: 'g-pop g-list' },
           shown.length ? shown.map(function (o, i) {
             return h('li', {
               key: o.value, id: id + '-o' + i, role: 'option',
@@ -616,7 +852,7 @@
               onPointerDown: function (e) { e.preventDefault(); },
               onClick: function () { choose(o); }
             }, h('span', null, mark(o)), o.value === value && h(Icon, { name: 'check' }));
-          }) : h('li', { className: 'g-option g-empty', role: 'presentation' }, p.emptyText || 'No results'))));
+          }) : h('li', { className: 'g-option g-empty', role: 'presentation' }, p.emptyText || t('combobox.empty')))));
   }
 
   function hexToHsv(x) {
@@ -640,6 +876,7 @@
   var PRESETS = ['#111111', '#5e5e5e', '#c62828', '#9a4a00', '#157030', '#1f5fbf', '#6b3fa0', '#ffffff'];
 
   function ColorPicker(p) {
+    var t = useT();
     var auto = useId(), id = p.id || auto;
     var vs = useControlled(p.value, p.defaultValue || '#111111'), value = vs[0], setValue = vs[1];
     var hs = useState(function () { return hexToHsv(value); }), hsv = hs[0], setHsv = hs[1];
@@ -693,19 +930,19 @@
           h('span', { className: 'g-color-val' }, h('span', { className: 'g-swatch', style: { background: value } }), h('span', { className: 'g-mono' }, value.toLowerCase())),
           h(Icon, { name: 'caret' })),
         open && h('div', {
-          className: 'g-pop g-color', role: 'dialog', 'aria-label': p.label || 'Choose a colour',
+          className: 'g-pop g-color', role: 'dialog', 'aria-label': p.label || t('colorPicker.label'),
           onKeyDown: function (e) { if (e.key === 'Escape') { e.preventDefault(); setOpen(false); if (btn.current) btn.current.focus(); } }
         },
           h('div', Object.assign({
             ref: area, className: 'g-color-area', role: 'slider', tabIndex: 0,
-            'aria-label': 'Saturation and brightness',
-            'aria-valuetext': 'Saturation ' + Math.round(hsv.s * 100) + '%, brightness ' + Math.round(hsv.v * 100) + '%',
+            'aria-label': t('colorPicker.area'),
+            'aria-valuetext': t('colorPicker.areaValue', { s: Math.round(hsv.s * 100), v: Math.round(hsv.v * 100) }),
             style: { backgroundColor: pure }, onKeyDown: areaKey
           }, drag(area, onArea)),
             h('span', { className: 'g-color-thumb', style: { left: hsv.s * 100 + '%', top: (1 - hsv.v) * 100 + '%', background: value } })),
           h('div', Object.assign({
             ref: hue, className: 'g-color-hue', role: 'slider', tabIndex: 0,
-            'aria-label': 'Hue', 'aria-valuemin': 0, 'aria-valuemax': 360, 'aria-valuenow': Math.round(hsv.h),
+            'aria-label': t('colorPicker.hue'), 'aria-valuemin': 0, 'aria-valuemax': 360, 'aria-valuenow': Math.round(hsv.h),
             onKeyDown: hueKey
           }, drag(hue, onHue)),
             h('span', { className: 'g-color-thumb g-color-thumb--bar', style: { left: hsv.h / 360 * 100 + '%', background: pure } })),
@@ -717,7 +954,7 @@
             });
           })),
           h('input', {
-            className: 'g-input g-mono', 'aria-label': 'Hex', value: text, spellCheck: false,
+            className: 'g-input g-mono', 'aria-label': t('colorPicker.hex'), value: text, spellCheck: false,
             onChange: function (e) {
               var t = e.target.value, x = t.charAt(0) === '#' ? t : '#' + t;
               setText(t);
@@ -768,6 +1005,7 @@
   }
 
   function Dialog(p) {
+    var t = useT();
     var vs = useControlled(p.open, !!p.defaultOpen), open = vs[0], setOpenRaw = vs[1];
     var panel = useRef(null), back = useRef(null), auto = useId();
     function setOpen(v) { setOpenRaw(v); if (p.onOpenChange) p.onOpenChange(v); }
@@ -801,7 +1039,7 @@
         },
           h('header', { className: 'g-dialog-head' },
             h('h2', { id: auto + 't', className: 'g-dialog-title' }, p.title),
-            !p.alert && h('button', { type: 'button', className: 'g-btn g-btn--ghost g-btn--icon g-dialog-x', 'aria-label': 'Close', onClick: close }, h(Icon, { name: 'close' }))),
+            !p.alert && h('button', { type: 'button', className: 'g-btn g-btn--ghost g-btn--icon g-dialog-x', 'aria-label': t('dialog.close'), onClick: close }, h(Icon, { name: 'close' }))),
           (p.description || p.children) && h('div', { className: 'g-dialog-body' },
             p.description && h('p', { id: auto + 'd', className: 'g-dialog-desc' }, p.description),
             p.children),
@@ -857,7 +1095,7 @@
           var on = t.value === value;
           return h('button', {
             key: t.value, type: 'button', role: 'tab', id: auto + 't' + t.value, 'data-v': t.value,
-            'aria-selected': on, 'aria-controls': auto + 'p', tabIndex: on ? 0 : -1, disabled: t.disabled,
+            'aria-selected': on, 'aria-controls': on && current && current.content !== undefined ? auto + 'p' : undefined, tabIndex: on ? 0 : -1, disabled: t.disabled,
             className: 'g-tab', onClick: function () { pick(t.value); }
           }, t.label, t.count != null && h('span', { className: 'g-tab-count' }, t.count));
         })),
@@ -886,6 +1124,7 @@
   var TABLE_OVERSCAN = 6;
 
   function Table(p) {
+    var t = useT();
     var cols = p.columns || [], rows = p.rows || [];
     var virtual = !!p.virtual, resizable = !!p.resizable, sticky = !!p.stickyHeader || virtual;
     var ss = useState(p.defaultSort || null), sort = ss[0], setSort = ss[1];
@@ -930,6 +1169,21 @@
       Array.prototype.forEach.call(wrap.current.querySelectorAll('thead th[data-col]'), function (th) { w[th.getAttribute('data-col')] = th.getBoundingClientRect().width; });
       return Object.assign({}, widths, w);
     }
+    var aw = useState({}), autoW = aw[0], setAutoW = aw[1];
+    React.useLayoutEffect(function () {
+      if (!resizable || !wrap.current) return;
+      var el = wrap.current;
+      function read() {
+        var w = {};
+        Array.prototype.forEach.call(el.querySelectorAll('thead th[data-col]'), function (th) { w[th.getAttribute('data-col')] = Math.round(th.getBoundingClientRect().width); });
+        setAutoW(w);
+      }
+      read();
+      if (typeof ResizeObserver === 'undefined') return;
+      var ro = new ResizeObserver(read);
+      ro.observe(el);
+      return function () { ro.disconnect(); };
+    }, [resizable, cols.length]);
     function setWidth(key, w, base) {
       var o = Object.assign({}, base);
       o[key] = w;
@@ -1041,7 +1295,7 @@
       },
         p.selectable && h('td', { className: 'g-table-check' },
           h('label', { className: 'g-check' },
-            h('input', { type: 'checkbox', className: 'g-check-input', checked: isSel, tabIndex: virtual ? -1 : undefined, 'aria-label': 'Select row', onChange: function () { toggleRow(x.id); } }),
+            h('input', { type: 'checkbox', className: 'g-check-input', checked: isSel, tabIndex: virtual ? -1 : undefined, 'aria-label': t('table.selectRow'), onChange: function () { toggleRow(x.id); } }),
             checkBox())),
         cols.map(function (c) {
           return h('td', { key: c.key, className: c.numeric ? 'g-tnum' : undefined, style: { textAlign: c.align } }, c.render ? c.render(x.r) : x.r[c.key]);
@@ -1055,7 +1309,7 @@
       if (a > 0) body.push(spacer('sp-top', a * rh));
       for (var i = a; i < b; i++) body.push(renderRow(shown[i], i));
       if (b < n) body.push(spacer('sp-bottom', (n - b) * rh));
-    } else body = h('tr', null, h('td', { colSpan: span, className: 'g-table-empty' }, p.empty || 'Nothing here yet'));
+    } else body = h('tr', null, h('td', { colSpan: span, className: 'g-table-empty' }, p.empty || t('table.empty')));
 
     var total = null;
     if (resizable && cols.length && cols.every(function (c) { return widths[c.key] != null; })) {
@@ -1074,7 +1328,7 @@
         h('thead', null, h('tr', { 'aria-rowindex': virtual ? 1 : undefined },
           p.selectable && h('th', { scope: 'col', className: 'g-table-check' },
             h('label', { className: 'g-check' },
-              h('input', { type: 'checkbox', ref: head, className: 'g-check-input', checked: all, 'aria-label': 'Select all rows', onChange: function () { setSelected(all ? [] : ids); } }),
+              h('input', { type: 'checkbox', ref: head, className: 'g-check-input', checked: all, 'aria-label': t('table.selectAll'), onChange: function () { setSelected(all ? [] : ids); } }),
               checkBox())),
           cols.map(function (c) {
             var on = sort && sort.key === c.key;
@@ -1087,8 +1341,8 @@
                 c.label, h(Icon, { name: 'caret', className: cx('g-sort-icon', on && 'is-' + sort.dir) }))
               : c.label,
               resizable && c.resizable !== false && h('span', {
-                role: 'separator', 'aria-orientation': 'vertical', 'aria-label': 'Resize ' + name + ' column', tabIndex: 0, className: 'g-col-resize',
-                'aria-valuenow': widths[c.key] != null ? Math.round(widths[c.key]) : undefined, 'aria-valuemin': minOf(c), 'aria-valuemax': maxOf(c) === Infinity ? undefined : maxOf(c),
+                role: 'separator', 'aria-orientation': 'vertical', 'aria-label': t('table.resize', { name: name }), tabIndex: 0, className: 'g-col-resize',
+                'aria-valuenow': widths[c.key] != null ? Math.round(widths[c.key]) : autoW[c.key], 'aria-valuemin': minOf(c), 'aria-valuemax': maxOf(c) === Infinity ? undefined : maxOf(c),
                 onFocus: function () { if (widths[c.key] == null) setWidths(measure()); },
                 onPointerDown: function (e) { dragStart(e, c); }, onPointerMove: function (e) { dragMove(e, c); },
                 onPointerUp: dragEnd, onPointerCancel: dragEnd, onLostPointerCapture: dragEnd,
@@ -1103,6 +1357,7 @@
   }
 
   function TableToolbar(p) {
+    var t = useT();
     var ctx = React.useContext(TableCtx);
     var qs = useControlled(p.search, p.defaultSearch || ''), q = qs[0], setQ = qs[1];
     var selCount = p.selectedCount != null ? p.selectedCount : ctx ? ctx.selected.length : 0;
@@ -1111,16 +1366,16 @@
       h('div', { className: 'g-table-tools' },
         p.onSearchChange && h('div', { className: 'g-table-search' },
           h(Input, {
-            type: 'search', value: q, placeholder: p.searchPlaceholder || 'Search', 'aria-label': p.searchLabel || 'Search', prefix: h(Icon, { name: 'search' }),
+            type: 'search', value: q, placeholder: p.searchPlaceholder || t('table.search'), 'aria-label': p.searchLabel || t('table.search'), prefix: h(Icon, { name: 'search' }),
             onChange: function (e) { setQ(e.target.value); p.onSearchChange(e.target.value); }
           })),
         p.filters && h(ToggleGroup, {
-          items: p.filters, type: p.filterType, label: p.filterLabel || 'Filters', value: p.filterValue, defaultValue: p.defaultFilterValue, onChange: p.onFilterChange
+          items: p.filters, type: p.filterType, label: p.filterLabel || t('table.filters'), value: p.filterValue, defaultValue: p.defaultFilterValue, onChange: p.onFilterChange
         })),
       h('div', { className: 'g-table-tools' },
-        h('span', { className: 'g-table-count', role: 'status' }, selCount > 0 ? selCount + ' selected' : null),
+        h('span', { className: 'g-table-count', role: 'status' }, selCount > 0 ? t('table.selected', { n: selCount }) : null),
         selCount > 0 ? p.bulkActions : p.children,
-        selCount > 0 && clear && h(Button, { variant: 'ghost', onClick: clear }, 'Clear')));
+        selCount > 0 && clear && h(Button, { variant: 'ghost', onClick: clear }, t('table.clear'))));
   }
 
   function DataList(p) {
@@ -1130,9 +1385,10 @@
   }
 
   function Avatar(p) {
+    var t = useT();
     var fs = useState(false), failed = fs[0], setFailed = fs[1];
     var initials = (p.name || '').split(/\s+/).filter(Boolean).slice(0, 2).map(function (s) { return s.charAt(0); }).join('').toUpperCase();
-    return h('span', { className: cx('g-avatar', 'g-avatar--' + (p.size || 'md'), p.className), role: 'img', 'aria-label': p.name },
+    return h('span', { className: cx('g-avatar', 'g-avatar--' + (p.size || 'md'), p.className), role: 'img', 'aria-label': p.name || t('avatar.label') },
       p.src && !failed ? h('img', { src: p.src, alt: '', onError: function () { setFailed(true); } }) : (initials || h(Icon, { name: 'user' })));
   }
 
@@ -1162,8 +1418,9 @@
   }
 
   function Breadcrumb(p) {
+    var t = useT();
     var items = p.items || [];
-    return h('nav', { 'aria-label': p.label || 'Breadcrumb', className: cx('g-crumbs', p.className) },
+    return h('nav', { 'aria-label': p.label || t('breadcrumb.label'), className: cx('g-crumbs', p.className) },
       h('ol', null, items.map(function (it, i) {
         var last = i === items.length - 1;
         return h('li', { key: i },
@@ -1185,6 +1442,7 @@
   }
 
   function Command(p) {
+    var t = useT();
     var auto = useId();
     var qs = useState(p.defaultQuery || ''), query = qs[0], setQuery = qs[1];
     var as = useState(0), active = as[0], setActive = as[1];
@@ -1217,10 +1475,10 @@
         h('input', {
           ref: input, className: 'g-command-input', role: 'combobox', 'aria-expanded': true,
           'aria-controls': auto + 'l', 'aria-activedescendant': flat[active] ? auto + 'o' + active : undefined,
-          'aria-label': p.label || 'Search commands', placeholder: p.placeholder || 'Type a command or search',
+          'aria-label': p.label || t('command.search'), placeholder: p.placeholder || t('command.placeholder'),
           value: query, onChange: function (e) { setQuery(e.target.value); setActive(0); }, onKeyDown: onKey
         })),
-      h('div', { id: auto + 'l', role: 'listbox', ref: list, className: 'g-command-list', 'aria-label': p.label || 'Commands' },
+      h('div', { id: auto + 'l', role: 'listbox', ref: list, className: 'g-command-list', 'aria-label': p.label || t('command.list') },
         groups.length ? groups.map(function (g, gi) {
           return h('div', { key: gi, role: 'group', 'aria-label': g.label, className: 'g-command-group' },
             g.label && h('div', { className: 'g-menu-label', 'aria-hidden': true }, g.label),
@@ -1236,10 +1494,11 @@
                 h('span', { className: 'g-menu-text' }, x.it.label),
                 x.it.shortcut && h('kbd', { className: 'g-menu-kbd' }, x.it.shortcut));
             }));
-        }) : h('div', { className: 'g-command-empty' }, p.emptyText || 'No results')));
+        }) : h('div', { className: 'g-command-empty' }, p.emptyText || t('command.empty'))));
   }
 
   function CommandDialog(p) {
+    var t = useT();
     var vs = useControlled(p.open, !!p.defaultOpen), open = vs[0], setOpenRaw = vs[1];
     function setOpen(v) { setOpenRaw(v); if (p.onOpenChange) p.onOpenChange(v); }
     useEffect(function () {
@@ -1250,7 +1509,7 @@
     }, [open, p.hotkey]);
     if (!open) return null;
     return h('div', { className: 'g-overlay g-overlay--top', onPointerDown: function (e) { if (e.target === e.currentTarget) setOpen(false); } },
-      h('div', { role: 'dialog', 'aria-modal': true, 'aria-label': p.label || 'Command menu', className: 'g-dialog g-command-dialog' },
+      h('div', { role: 'dialog', 'aria-modal': true, 'aria-label': p.label || t('command.dialog'), className: 'g-dialog g-command-dialog' },
         h(Command, Object.assign({}, p, {
           autoFocus: true,
           onClose: function () { setOpen(false); },
@@ -1275,19 +1534,20 @@
   }
 
   function Toaster() {
+    var t = useT();
     var s = useState(toasts.items), items = s[0], set = s[1];
     useEffect(function () {
       toasts.subs.push(set);
       return function () { toasts.subs = toasts.subs.filter(function (f) { return f !== set; }); };
     }, []);
-    return h('div', { className: 'g-toaster', role: 'region', 'aria-label': 'Notifications' }, items.map(function (t) {
-      return h('div', { key: t.id, role: t.tone === 'danger' ? 'alert' : 'status', className: cx('g-toast', 'g-toast--' + t.tone) },
-        t.tone !== 'neutral' && h(Icon, { name: ALERT_ICON[t.tone] }),
+    return h('div', { className: 'g-toaster', role: 'region', 'aria-label': t('toast.region') }, items.map(function (x) {
+      return h('div', { key: x.id, role: x.tone === 'danger' ? 'alert' : 'status', className: cx('g-toast', 'g-toast--' + x.tone) },
+        x.tone !== 'neutral' && h(Icon, { name: ALERT_ICON[x.tone] }),
         h('div', { className: 'g-toast-body' },
-          h('strong', { className: 'g-toast-title' }, t.title),
-          t.description && h('div', { className: 'g-toast-desc' }, t.description)),
-        t.action && h(Button, { size: 'sm', onClick: function () { t.action.onClick(); dismissToast(t.id); } }, t.action.label),
-        h('button', { type: 'button', className: 'g-btn g-btn--ghost g-btn--sm g-btn--icon', 'aria-label': 'Dismiss', onClick: function () { dismissToast(t.id); } }, h(Icon, { name: 'close' })));
+          h('strong', { className: 'g-toast-title' }, x.title),
+          x.description && h('div', { className: 'g-toast-desc' }, x.description)),
+        x.action && h(Button, { size: 'sm', onClick: function () { x.action.onClick(); dismissToast(x.id); } }, x.action.label),
+        h('button', { type: 'button', className: 'g-btn g-btn--ghost g-btn--sm g-btn--icon', 'aria-label': t('toast.dismiss'), onClick: function () { dismissToast(x.id); } }, h(Icon, { name: 'close' })));
     }));
   }
 
@@ -1334,12 +1594,13 @@
   }
 
   function Pagination(p) {
+    var t = useT();
     var vs = useControlled(p.page, p.defaultPage || 1), page = vs[0], setPage = vs[1];
     var count = p.pageCount || 1;
     function go(n) { if (n < 1 || n > count || n === page) return; setPage(n); if (p.onChange) p.onChange(n); }
-    return h('nav', { 'aria-label': p.label || 'Pagination', className: cx('g-pagination', p.className) },
+    return h('nav', { 'aria-label': p.label || t('pagination.label'), className: cx('g-pagination', p.className) },
       h('div', { className: 'g-group' },
-        h('button', { type: 'button', className: 'g-btn g-btn--md g-btn--icon', 'aria-label': p.previousLabel || 'Previous page', disabled: page <= 1, onClick: function () { go(page - 1); } }, h(Icon, { name: 'left' })),
+        h('button', { type: 'button', className: 'g-btn g-btn--md g-btn--icon', 'aria-label': p.previousLabel || t('pagination.previous'), disabled: page <= 1, onClick: function () { go(page - 1); } }, h(Icon, { name: 'left' })),
         pageList(page, count).map(function (n) {
           if (typeof n === 'string') return h('span', { key: n, className: 'g-btn g-btn--md g-page g-page-gap', 'aria-hidden': true }, '…');
           return h('button', {
@@ -1348,7 +1609,7 @@
             onClick: function () { go(n); }
           }, n);
         }),
-        h('button', { type: 'button', className: 'g-btn g-btn--md g-btn--icon', 'aria-label': p.nextLabel || 'Next page', disabled: page >= count, onClick: function () { go(page + 1); } }, h(Icon, { name: 'right' }))));
+        h('button', { type: 'button', className: 'g-btn g-btn--md g-btn--icon', 'aria-label': p.nextLabel || t('pagination.next'), disabled: page >= count, onClick: function () { go(page + 1); } }, h(Icon, { name: 'right' }))));
   }
 
   function EmptyState(p) {
@@ -1360,6 +1621,7 @@
   }
 
   function InputOTP(p) {
+    var t = useT();
     var len = p.length || 6, auto = useId(), id = p.id || auto;
     var alnum = p.pattern === 'alphanumeric';
     var vs = useControlled(p.value, p.defaultValue || ''), value = vs[0], setValue = vs[1];
@@ -1396,7 +1658,7 @@
     for (var g = 0; g < len; g += size) groups.push(cells.slice(g, g + size));
 
     return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
-      h('div', { className: 'g-otp', role: 'group', 'aria-label': p.label ? undefined : 'Verification code' },
+      h('div', { className: 'g-otp', role: 'group', 'aria-label': p.label ? undefined : t('otp.label') },
         groups.map(function (cellsOf, gi) {
           return h(React.Fragment, { key: gi },
             gi > 0 && h('span', { className: 'g-otp-sep', 'aria-hidden': true }),
@@ -1405,7 +1667,7 @@
                 key: ci, id: ci === 0 ? id : undefined, ref: function (el) { refs.current[ci] = el; },
                 className: 'g-input g-otp-cell', value: value.charAt(ci), disabled: p.disabled,
                 inputMode: alnum ? 'text' : 'numeric', autoComplete: ci === 0 ? 'one-time-code' : 'off',
-                'aria-label': 'Character ' + (ci + 1) + ' of ' + len,
+                'aria-label': t('otp.character', { i: ci + 1, n: len }),
                 'aria-invalid': p.error ? true : undefined,
                 onFocus: function (e) { if (ci > value.length) focusAt(value.length); else e.target.select(); },
                 onChange: function (e) { onChange(ci, e); },
@@ -1416,7 +1678,8 @@
   }
 
   function Sidebar(p) {
-    return h('nav', { 'aria-label': p.label || 'Main', className: cx('g-sidebar', p.className) },
+    var t = useT();
+    return h('nav', { 'aria-label': p.label || t('sidebar.label'), className: cx('g-sidebar', p.className) },
       p.header && h('div', { className: 'g-sidebar-head' }, p.header),
       h('div', { className: 'g-sidebar-body g-scroll' }, (p.sections || []).map(function (s, si) {
         return h('div', { key: si, className: 'g-sidebar-section' },
@@ -1467,6 +1730,7 @@
   }
 
   function Carousel(p) {
+    var t = useT();
     var track = useRef(null);
     var kids = React.Children.toArray(p.children);
     function step(dir) {
@@ -1484,11 +1748,11 @@
     },
       h('div', { className: 'g-carousel-track', ref: track, tabIndex: 0, style: { '--g-slide': p.slideWidth || '80%' } },
         kids.map(function (k, i) {
-          return h('div', { key: i, className: 'g-carousel-slide', role: 'group', 'aria-roledescription': 'slide', 'aria-label': (i + 1) + ' of ' + kids.length }, k);
+          return h('div', { key: i, className: 'g-carousel-slide', role: 'group', 'aria-roledescription': 'slide', 'aria-label': t('carousel.slide', { i: i + 1, n: kids.length }) }, k);
         })),
       h('div', { className: 'g-carousel-nav g-group' },
-        h(IconButton, { icon: 'left', 'aria-label': 'Previous slide', onClick: function () { step(-1); } }),
-        h(IconButton, { icon: 'right', 'aria-label': 'Next slide', onClick: function () { step(1); } })));
+        h(IconButton, { icon: 'left', 'aria-label': t('carousel.previous'), onClick: function () { step(-1); } }),
+        h(IconButton, { icon: 'right', 'aria-label': t('carousel.next'), onClick: function () { step(1); } })));
   }
 
   function moveItem(arr, from, to) {
@@ -1529,6 +1793,7 @@
   }
 
   function Sortable(p) {
+    var t = useT();
     var vs = useControlled(p.items, p.defaultItems || []), list = vs[0], setList = vs[1];
     var ds = useState(null), drag = ds[0], setDrag = ds[1];
     var ms = useState(''), msg = ms[0], setMsg = ms[1];
@@ -1586,8 +1851,8 @@
         var next = moveItem(list, from, to);
         setList(next);
         if (p.onChange) p.onChange(next);
-        setMsg('Moved ' + name(item) + ' to position ' + (to + 1) + ' of ' + list.length + '.');
-      } else setMsg(name(item) + ' dropped in place.');
+        setMsg(t('sortable.moved', { name: name(item), pos: to + 1, n: list.length }));
+      } else setMsg(t('sortable.dropped', { name: name(item) }));
     }
 
     function onPointerDown(e, item, index) {
@@ -1607,7 +1872,7 @@
           started = true;
           measure();
           document.body.classList.add('g-dragging');
-          setMsg('Picked up ' + name(item) + '.');
+          setMsg(t('sortable.picked', { name: name(item) }));
         }
         ev.preventDefault();
         if (ev.clientY < 48) window.scrollBy(0, -12);
@@ -1644,7 +1909,7 @@
         else {
           measure();
           setDrag({ id: item.id, from: index, over: index, kb: true });
-          setMsg('Picked up ' + name(item) + ', position ' + (index + 1) + ' of ' + list.length + '. Arrow keys move it, Space drops it, Escape cancels.');
+          setMsg(t('sortable.pickedKeyboard', { name: name(item), pos: index + 1, n: list.length }));
         }
         return;
       }
@@ -1652,7 +1917,7 @@
       if (e.key === 'Escape' || e.key === 'Tab') {
         if (e.key === 'Escape') e.preventDefault();
         setDrag(null);
-        setMsg('Move cancelled.');
+        setMsg(t('sortable.cancelled'));
         return;
       }
       var cols = 1;
@@ -1668,7 +1933,7 @@
       e.preventDefault();
       var over = Math.max(0, Math.min(list.length - 1, d.over + step));
       setDrag(Object.assign({}, d, { over: over }));
-      setMsg(name(item) + ', position ' + (over + 1) + ' of ' + list.length + '.');
+      setMsg(t('sortable.position', { name: name(item), pos: over + 1, n: list.length }));
     }
 
     function content(it) {
@@ -1677,14 +1942,14 @@
     var ghostItem = drag && !drag.kb ? list[drag.from] : null;
 
     return h('div', { ref: rootRef, className: cx('g-sortable', 'g-sortable--' + layout, p.className), style: layout === 'grid' ? { '--g-min': (p.minWidth || 160) + 'px' } : undefined },
-      h('p', { id: auto + 'help', className: 'g-sr' }, 'Press Space to pick up an item, the arrow keys to move it, Space to drop it and Escape to cancel.'),
+      h('p', { id: auto + 'help', className: 'g-sr' }, t('sortable.help')),
       h('ul', { className: 'g-sortable-list', 'aria-label': p.label }, order.map(function (it) {
         var id = String(it.id);
         var idx = list.findIndex(function (x) { return x.id === it.id; });
         var isDrag = drag && drag.id === it.id;
         var handlers = {
           tabIndex: p.disabled ? -1 : 0,
-          'aria-roledescription': 'sortable item',
+          'aria-roledescription': t('sortable.item'),
           'aria-describedby': auto + 'help',
           'aria-pressed': isDrag && drag.kb ? true : undefined,
           onPointerDown: function (e) { onPointerDown(e, it, idx); },
@@ -1695,7 +1960,7 @@
           ref: function (el) { if (el) els.current[id] = el; else delete els.current[id]; },
           className: cx('g-sortable-item', isDrag && (drag.kb ? 'is-lifted' : 'is-placeholder'), !p.handle && 'g-sortable-grab')
         }, p.handle ? {} : handlers),
-          p.handle && h('button', Object.assign({ type: 'button', className: 'g-sort-handle', 'aria-label': 'Reorder ' + name(it) }, handlers), h(Icon, { name: 'grip' })),
+          p.handle && h('button', Object.assign({ type: 'button', className: 'g-sort-handle', 'aria-label': t('sortable.reorder', { name: name(it) }) }, handlers), h(Icon, { name: 'grip' })),
           content(it));
       })),
       ghostItem && h('div', {
@@ -1731,6 +1996,7 @@
   }
 
   function Meter(p) {
+    var t = useT();
     var db = p.unit !== 'linear';
     var min = p.min != null ? p.min : db ? -60 : 0, max = p.max != null ? p.max : db ? 0 : 1;
     var vert = p.orientation !== 'horizontal';
@@ -1780,11 +2046,11 @@
     var top = Math.max.apply(null, vals);
     var hit = p.clip && top >= max - (max - min) * 0.002;
     useEffect(function () { if (hit && !clipped) setClipped(true); }, [hit, clipped]);
-    var names = vals.length > 1 ? ['L', 'R'] : [];
+    var names = vals.length > 1 ? [t('audio.left'), t('audio.right')] : [];
     var text = vals.map(function (v, i) { return (names[i] ? names[i] + ' ' : '') + fmt(v); }).join(', ');
     var meter = h('div', {
       role: 'meter', className: cx('g-meter', vert ? 'g-meter--v' : 'g-meter--h', p.className),
-      'aria-label': p.label || 'Level', 'aria-valuemin': min, 'aria-valuemax': max,
+      'aria-label': p.label || t('meter.label'), 'aria-valuemin': min, 'aria-valuemax': max,
       'aria-valuenow': Math.round(audioClamp(top, min, max) * 100) / 100, 'aria-valuetext': text,
       style: { '--len': (p.length || (vert ? 160 : 200)) + 'px', '--th': (p.thickness || 10) + 'px' }
     }, vals.map(function (v, c) {
@@ -1805,7 +2071,7 @@
     return h('div', { className: cx('g-meter-wrap', vert ? 'is-v' : 'is-h') }, meter,
       h('button', {
         type: 'button', className: cx('g-meter-clip', clipped && 'is-on'),
-        'aria-label': (p.label || 'Level') + (clipped ? ' clipped, reset' : ' clip indicator'),
+        'aria-label': t(clipped ? 'meter.clipped' : 'meter.clip', { label: p.label || t('meter.label') }),
         onClick: function () { setClipped(false); if (p.onClipReset) p.onClipReset(); }
       }));
   }
@@ -1904,6 +2170,7 @@
   }
 
   function Fader(p) {
+    var t = useT();
     var vert = p.orientation !== 'horizontal';
     var min = p.min == null ? -60 : p.min, max = p.max == null ? 6 : p.max, step = p.step || 0.5;
     var def = p.defaultValue != null ? p.defaultValue : audioClamp(0, min, max);
@@ -1924,7 +2191,7 @@
       return vert ? 1 - (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width;
     }
     var fr = audioToFrac(value, stops);
-    var meter = p.meter != null && h(Meter, Object.assign({ unit: 'db', orientation: vert ? 'vertical' : 'horizontal', length: len, label: (p.label || 'Fader') + ' level' }, p.meterProps, { value: p.meter }));
+    var meter = p.meter != null && h(Meter, Object.assign({ unit: 'db', orientation: vert ? 'vertical' : 'horizontal', length: len, label: t('fader.level', { label: p.label || t('fader.label') }) }, p.meterProps, { value: p.meter }));
 
     return h('div', { className: cx('g-fader', vert ? 'g-fader--v' : 'g-fader--h', p.disabled && 'is-disabled', p.className) },
       h('div', { className: 'g-fader-body', style: { '--len': len + 'px' } },
@@ -1934,7 +2201,7 @@
         })),
         h('div', {
           ref: track, role: 'slider', tabIndex: p.disabled ? -1 : 0, className: 'g-fader-track',
-          id: p.id, 'aria-label': p.label || 'Volume', 'aria-orientation': vert ? 'vertical' : 'horizontal',
+          id: p.id, 'aria-label': p.label || t('fader.volume'), 'aria-orientation': vert ? 'vertical' : 'horizontal',
           'aria-valuemin': min, 'aria-valuemax': max, 'aria-valuenow': value, 'aria-valuetext': String(fmt(value)),
           'aria-disabled': p.disabled || undefined,
           style: { '--p': fr * 100 + '%' },
@@ -1968,9 +2235,10 @@
       p.showValue !== false && h('output', { className: 'g-fader-val' }, fmt(value)));
   }
 
-  function audioPan(v) { return v === 0 ? 'C' : (v < 0 ? 'L' : 'R') + Math.abs(v); }
+  function audioPan(v, t) { return v === 0 ? t('audio.center') : t(v < 0 ? 'audio.left' : 'audio.right') + Math.abs(v); }
 
   function ChannelStrip(p) {
+    var t = useT();
     var vol = useControlled(p.volume, p.defaultVolume != null ? p.defaultVolume : 0);
     var pan = useControlled(p.pan, p.defaultPan || 0);
     var mute = useControlled(p.muted, !!p.defaultMuted);
@@ -1980,25 +2248,25 @@
       h('div', { className: 'g-strip-name', title: name }, name),
       h('div', { className: 'g-strip-pan' },
         h(Knob, {
-          size: 'sm', label: 'Pan', 'aria-label': name + ' pan', min: -100, max: 100, bipolar: true, disabled: p.disabled,
-          value: pan[0], format: audioPan,
+          size: 'sm', label: t('strip.pan'), 'aria-label': t('strip.panOf', { name: name }), min: -100, max: 100, bipolar: true, disabled: p.disabled,
+          value: pan[0], format: function (v) { return audioPan(v, t); },
           onChange: function (v) { pan[1](v); if (p.onPanChange) p.onPanChange(v); }
         })),
       h('div', { className: 'g-strip-fader' },
         h(Fader, {
-          label: name + ' volume', length: p.length || 160, meter: p.level, disabled: p.disabled,
-          meterProps: { thickness: 8, label: name + ' level' },
+          label: t('strip.volume', { name: name }), length: p.length || 160, meter: p.level, disabled: p.disabled,
+          meterProps: { thickness: 8, label: t('strip.level', { name: name }) },
           value: vol[0], onChange: function (v) { vol[1](v); if (p.onVolumeChange) p.onVolumeChange(v); }
         })),
-      h(Group, { label: name + ' switches', className: 'g-strip-btns' },
+      h(Group, { label: t('strip.switches', { name: name }), className: 'g-strip-btns' },
         h(Toggle, {
-          size: 'sm', disabled: p.disabled, 'aria-label': 'Mute ' + name, pressed: mute[0],
+          size: 'sm', disabled: p.disabled, 'aria-label': t('strip.mute', { name: name }), pressed: mute[0],
           onChange: function (v) { mute[1](v); if (p.onMutedChange) p.onMutedChange(v); }
-        }, 'M'),
+        }, t('strip.muteShort')),
         h(Toggle, {
-          size: 'sm', disabled: p.disabled, 'aria-label': 'Solo ' + name, pressed: solo[0],
+          size: 'sm', disabled: p.disabled, 'aria-label': t('strip.solo', { name: name }), pressed: solo[0],
           onChange: function (v) { solo[1](v); if (p.onSoloChange) p.onSoloChange(v); }
-        }, 'S')));
+        }, t('strip.soloShort'))));
   }
 
   function audioTime(t, ms, total) {
@@ -2034,6 +2302,7 @@
   }
 
   function Spectrum(p) {
+    var t = useT();
     var min = p.min != null ? p.min : -80, max = p.max != null ? p.max : 0;
     var line = p.mode === 'line';
     var ls = useState(null), live = ls[0], setLive = ls[1];
@@ -2064,7 +2333,7 @@
     var hi = 0;
     vals.forEach(function (v, i) { if (v > vals[hi]) hi = i; });
     var peakF = vals.length ? fmin * Math.pow(fmax / fmin, (hi + 0.5) / n) : 0;
-    var summary = vals.length && vals[hi] > min ? 'peak ' + (peakF >= 1000 ? (peakF / 1000).toFixed(1) + ' kHz' : Math.round(peakF) + ' Hz') + ' at ' + audioDb(vals[hi], min - 1) : 'no signal';
+    var summary = vals.length && vals[hi] > min ? t('spectrum.peak', { freq: peakF >= 1000 ? (peakF / 1000).toFixed(1) + ' kHz' : Math.round(peakF) + ' Hz', level: audioDb(vals[hi], min - 1) }) : t('spectrum.none');
     var freqs = [100, 1000, 10000].filter(function (f) { return f > fmin && f < fmax; });
     var rows = [];
     for (var d = max; d >= min; d -= 20) rows.push(d);
@@ -2083,7 +2352,7 @@
     }
 
     return h('div', {
-      ref: root, role: 'img', 'aria-label': (p.label || 'Spectrum') + ', ' + summary,
+      ref: root, role: 'img', 'aria-label': t('spectrum.summary', { label: p.label || t('spectrum.label'), summary: summary }),
       className: cx('g-spec', p.className), style: { '--h': (p.height || 160) + 'px' }
     },
       h('div', { className: 'g-spec-y', 'aria-hidden': true }, rows.map(function (d) {
@@ -2102,6 +2371,7 @@
   var AUDIO_RULER = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 1800, 3600];
 
   function Waveform(p) {
+    var tr = useT();
     var dur = Math.max(0.001, p.duration);
     var pairs = p.format === 'pairs';
     var step = p.step || 1, height = p.height || 96;
@@ -2151,7 +2421,9 @@
     var marks = [];
     for (var t = 0; t <= dur + 1e-6; t += span) marks.push(t);
     var pct = function (t) { return t / dur * 100 + '%'; };
-    var text = audioTime(time, false, dur) + ' of ' + audioTime(dur, false, dur) + (sel ? ', selection ' + audioTime(sel.start, false, dur) + ' to ' + audioTime(sel.end, false, dur) : '');
+    var text = sel
+      ? tr('waveform.valueSelection', { time: audioTime(time, false, dur), total: audioTime(dur, false, dur), start: audioTime(sel.start, false, dur), end: audioTime(sel.end, false, dur) })
+      : tr('waveform.value', { time: audioTime(time, false, dur), total: audioTime(dur, false, dur) });
 
     function key(e) {
       var dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0, t;
@@ -2176,7 +2448,7 @@
     return h('div', { className: cx('g-wave', p.disabled && 'is-disabled', p.className), style: { '--h': height + 'px' } },
       h('div', {
         ref: track, role: 'slider', tabIndex: p.disabled ? -1 : 0, className: 'g-wave-track', id: p.id,
-        'aria-label': p.label || 'Playhead', 'aria-valuemin': 0, 'aria-valuemax': dur, 'aria-valuenow': Math.round(time * 100) / 100, 'aria-valuetext': text,
+        'aria-label': p.label || tr('waveform.label'), 'aria-valuemin': 0, 'aria-valuemax': dur, 'aria-valuenow': Math.round(time * 100) / 100, 'aria-valuetext': text,
         'aria-disabled': p.disabled || undefined,
         onPointerDown: function (e) {
           if (p.disabled || e.button !== 0) return;
@@ -2218,13 +2490,14 @@
           h('span', { className: 'g-wave-head', style: { left: pct(time) } }, h('i')))),
       p.showTime !== false && h('div', { className: 'g-wave-foot', 'aria-hidden': true },
         h('output', null, audioTime(time, true, dur)),
-        sel && h('output', null, audioTime(sel.start, true, dur) + ' to ' + audioTime(sel.end, true, dur))));
+        sel && h('output', null, tr('waveform.range', { start: audioTime(sel.start, true, dur), end: audioTime(sel.end, true, dur) }))));
   }
 
   var AUDIO_ICONS = { prev: 'skip_previous', play: 'play_arrow', pause: 'pause', stop: 'stop', rec: 'fiber_manual_record', next: 'skip_next', loop: 'repeat' };
   function audioGlyph(name) { return h(Icon, { name: AUDIO_ICONS[name], size: 16 }); }
 
   function Transport(p) {
+    var t = useT();
     var ps = useControlled(p.playing, !!p.defaultPlaying), playing = ps[0], setPlaying = ps[1];
     var rs = useControlled(p.recording, !!p.defaultRecording), rec = rs[0], setRec = rs[1];
     var lp = useControlled(p.loop, !!p.defaultLoop), loop = lp[0], setLoop = lp[1];
@@ -2241,11 +2514,11 @@
       if (e.type === 'keydown' && !e.repeat) togglePlay();
     }
     return h('div', { className: cx('g-transport', p.className), onKeyDown: space, onKeyUp: space },
-      h(Group, { label: p.label || 'Transport' },
-        has('back') && h(Button, { size: size, disabled: dis, className: 'g-btn--icon', 'aria-label': 'Back', onClick: p.onBack }, audioGlyph('prev')),
-        h(Button, { size: size, disabled: dis, className: 'g-btn--icon g-tr-play', 'aria-label': playing ? 'Pause' : 'Play', onClick: togglePlay }, audioGlyph(playing ? 'pause' : 'play')),
+      h(Group, { label: p.label || t('transport.label') },
+        has('back') && h(Button, { size: size, disabled: dis, className: 'g-btn--icon', 'aria-label': t('transport.back'), onClick: p.onBack }, audioGlyph('prev')),
+        h(Button, { size: size, disabled: dis, className: 'g-btn--icon g-tr-play', 'aria-label': t(playing ? 'transport.pause' : 'transport.play'), onClick: togglePlay }, audioGlyph(playing ? 'pause' : 'play')),
         h(Button, {
-          size: size, disabled: dis, className: 'g-btn--icon', 'aria-label': 'Stop',
+          size: size, disabled: dis, className: 'g-btn--icon', 'aria-label': t('transport.stop'),
           onClick: function () {
             setPlaying(false);
             if (rec) { setRec(false); if (p.onRecordingChange) p.onRecordingChange(false); }
@@ -2254,25 +2527,26 @@
           }
         }, audioGlyph('stop')),
         has('record') && h(Toggle, {
-          size: size, disabled: dis, className: 'g-btn--icon g-tr-rec', 'aria-label': 'Record', pressed: rec,
+          size: size, disabled: dis, className: 'g-btn--icon g-tr-rec', 'aria-label': t('transport.record'), pressed: rec,
           onChange: function (v) { setRec(v); if (p.onRecordingChange) p.onRecordingChange(v); }
         }, audioGlyph('rec')),
-        has('forward') && h(Button, { size: size, disabled: dis, className: 'g-btn--icon', 'aria-label': 'Forward', onClick: p.onForward }, audioGlyph('next')),
+        has('forward') && h(Button, { size: size, disabled: dis, className: 'g-btn--icon', 'aria-label': t('transport.forward'), onClick: p.onForward }, audioGlyph('next')),
         has('loop') && h(Toggle, {
-          size: size, disabled: dis, className: 'g-btn--icon', 'aria-label': 'Loop', pressed: loop,
+          size: size, disabled: dis, className: 'g-btn--icon', 'aria-label': t('transport.loop'), pressed: loop,
           onChange: function (v) { setLoop(v); if (p.onLoopChange) p.onLoopChange(v); }
         }, audioGlyph('loop')),
-        p.time != null && h('output', { className: cx('g-transport-time', 'g-btn--' + size), 'aria-label': 'Position' }, audioTime(p.time, true, p.duration))));
+        p.time != null && h('output', { className: cx('g-transport-time', 'g-btn--' + size), 'aria-label': t('transport.position') }, audioTime(p.time, true, p.duration))));
   }
 
   function XYPad(p) {
+    var t = useT();
     var xmin = p.xMin != null ? p.xMin : -100, xmax = p.xMax != null ? p.xMax : 100;
     var ymin = p.yMin != null ? p.yMin : 0, ymax = p.yMax != null ? p.yMax : 100;
     var step = p.step || 1, big = p.bigStep || step * 10, size = p.size || 200;
     var def = p.defaultValue || { x: audioClamp(0, xmin, xmax), y: ymin };
     var vs = useControlled(p.value, def), v = vs[0], setV = vs[1];
-    var xl = p.xLabel || 'Pan', yl = p.yLabel || 'Send';
-    var fx = p.formatX || (xmin === -100 && xmax === 100 ? audioPan : function (n) { return String(n); });
+    var xl = p.xLabel || t('xy.pan'), yl = p.yLabel || t('xy.send');
+    var fx = p.formatX || (xmin === -100 && xmax === 100 ? function (n) { return audioPan(n, t); } : function (n) { return String(n); });
     var fy = p.formatY || function (n) { return n + '%'; };
     var surf = useRef(null), drag = useRef(false);
 
@@ -2293,7 +2567,7 @@
     return h('div', { className: cx('g-xy', p.disabled && 'is-disabled', p.className), style: { '--s': size + 'px' } },
       h('div', {
         ref: surf, role: 'slider', tabIndex: p.disabled ? -1 : 0, className: 'g-xy-pad', id: p.id,
-        'aria-label': p.label || xl + ' and ' + yl.toLowerCase(), 'aria-valuemin': xmin, 'aria-valuemax': xmax, 'aria-valuenow': v.x, 'aria-valuetext': text,
+        'aria-label': p.label || t('xy.label', { x: xl, y: yl.toLowerCase() }), 'aria-valuemin': xmin, 'aria-valuemax': xmax, 'aria-valuenow': v.x, 'aria-valuetext': text,
         'aria-disabled': p.disabled || undefined,
         onPointerDown: function (e) {
           if (p.disabled || e.button !== 0) return;
@@ -2323,6 +2597,212 @@
       p.showValue !== false && h('div', { className: 'g-xy-vals' },
         h('output', null, h('span', null, xl), fx(v.x)),
         h('output', null, h('span', null, yl), fy(v.y))));
+  }
+
+  // part: br
+  // @exports MaskedInput, CpfInput, CnpjInput, PhoneInput, CepInput, isCpf, isCnpj, formatCpf, formatCnpj, formatPhone, formatCep
+
+  var BR_CPF_MASK = '000.000.000-00';
+  var BR_CNPJ_MASK = '**.***.***/****-00';
+  var BR_CEP_MASK = '00000-000';
+  var BR_CNPJ_W1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+  var BR_CNPJ_W2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+
+  function brIsSlot(c) { return c === '0' || c === 'A' || c === '*'; }
+
+  function brAccepts(slot, ch) {
+    if (slot === '0') return /[0-9]/.test(ch);
+    if (slot === 'A') return /[A-Za-z]/.test(ch);
+    return /[0-9A-Za-z]/.test(ch);
+  }
+
+  function brResolve(mask, s) { return typeof mask === 'function' ? mask(s) : mask; }
+
+  function brSlots(m) { return m.split('').filter(brIsSlot); }
+
+  // Greedy: each typed character fills the next slot if it fits, otherwise it is dropped (separators, typos).
+  function brCleanWith(m, text, upper) {
+    var slots = brSlots(m), raw = '';
+    for (var i = 0; i < text.length; i++) {
+      var ch = text.charAt(i);
+      if (raw.length < slots.length && brAccepts(slots[raw.length], ch)) raw += upper ? ch.toUpperCase() : ch;
+    }
+    return raw;
+  }
+
+  function brClean(mask, text, upper) {
+    var m = brResolve(mask, text.replace(/[^0-9A-Za-z]/g, ''));
+    var raw = brCleanWith(m, text, upper);
+    var m2 = brResolve(mask, raw);
+    return m2 === m ? raw : brCleanWith(m2, text, upper);
+  }
+
+  // A separator is written only when a character follows it, so "123" stays "123" and not "123.".
+  function brFormat(mask, text, upper) {
+    var raw = brClean(mask, text, upper), m = brResolve(mask, raw), out = '', k = 0;
+    for (var i = 0; i < m.length && k < raw.length; i++) {
+      var c = m.charAt(i);
+      if (brIsSlot(c)) out += raw.charAt(k++); else out += c;
+    }
+    return out;
+  }
+
+  // Caret index right after the n-th filled slot.
+  function brCaret(mask, raw, n) {
+    if (n <= 0) return 0;
+    var m = brResolve(mask, raw), k = 0;
+    for (var i = 0; i < m.length; i++) {
+      if (brIsSlot(m.charAt(i)) && ++k === n) return i + 1;
+    }
+    return brFormat(mask, raw).length;
+  }
+
+  function brDigits(s) { return String(s == null ? '' : s).replace(/\D/g, ''); }
+
+  function brPhoneMask(raw) { return raw.length > 10 ? '(00) 00000-0000' : '(00) 0000-0000'; }
+
+  // Drops the country code from "+55 11 ..." and from pasted "5511..." numbers.
+  function brPhoneStrip(text, paste) {
+    var t = String(text == null ? '' : text), d = brDigits(t);
+    if (/^\s*\+\s*55/.test(t) || (paste && d.length > 11 && d.slice(0, 2) === '55')) return d.slice(2);
+    return t;
+  }
+
+  function isCpf(value) {
+    var d = brDigits(value);
+    if (d.length !== 11 || /^(\d)\1+$/.test(d)) return false;
+    for (var t = 9; t < 11; t++) {
+      var s = 0;
+      for (var i = 0; i < t; i++) s += +d.charAt(i) * (t + 1 - i);
+      if ((s * 10) % 11 % 10 !== +d.charAt(t)) return false;
+    }
+    return true;
+  }
+
+  function brCnpjDv(chars, weights) {
+    var s = 0;
+    for (var i = 0; i < weights.length; i++) s += (chars.charCodeAt(i) - 48) * weights[i];
+    var r = s % 11;
+    return r < 2 ? 0 : 11 - r;
+  }
+
+  // Digits and letters, so it accepts the numeric CNPJ and the alphanumeric one (letters count as ASCII code - 48).
+  function isCnpj(value) {
+    var c = String(value == null ? '' : value).toUpperCase().replace(/[^0-9A-Z]/g, '');
+    if (!/^[0-9A-Z]{12}[0-9]{2}$/.test(c) || /^(.)\1+$/.test(c)) return false;
+    return brCnpjDv(c, BR_CNPJ_W1) === +c.charAt(12) && brCnpjDv(c, BR_CNPJ_W2) === +c.charAt(13);
+  }
+
+  function formatCpf(value) { return brFormat(BR_CPF_MASK, String(value == null ? '' : value)); }
+  function formatCnpj(value) { return brFormat(BR_CNPJ_MASK, String(value == null ? '' : value), true); }
+  function formatPhone(value) { return brFormat(brPhoneMask, brPhoneStrip(value, true)); }
+  function formatCep(value) { return brFormat(BR_CEP_MASK, String(value == null ? '' : value)); }
+
+  function MaskedInput(p) {
+    var auto = useId(), id = p.id || auto;
+    var vs = useControlled(p.value, p.defaultValue || ''), setValue = vs[1];
+    var ts = useState(0), tick = ts[0], setTick = ts[1];
+    var caret = useRef(null);
+    var mask = p.mask, upper = !!p.uppercase;
+    var raw = brClean(mask, String(vs[0] == null ? '' : vs[0]), upper);
+    var digitsOnly = brSlots(brResolve(mask, '')).every(function (s) { return s === '0'; });
+
+    React.useLayoutEffect(function () {
+      var el = document.getElementById(id);
+      if (caret.current != null && el && document.activeElement === el) el.setSelectionRange(caret.current, caret.current);
+      caret.current = null;
+    });
+
+    function onChange(e) {
+      var el = e.target, text = el.value;
+      var type = (e.nativeEvent && e.nativeEvent.inputType) || '';
+      var paste = type === 'insertFromPaste' || type === 'insertFromDrop';
+      var clean = p.sanitize ? p.sanitize(text, paste) : text;
+      var next = brClean(mask, clean, upper), n;
+      if (clean !== text) n = next.length;
+      else {
+        n = brClean(mask, text.slice(0, el.selectionStart), upper).length;
+        // Deleting only a separator leaves the raw value as is: remove the digit next to it instead.
+        if (next === raw && type === 'deleteContentBackward' && n > 0) { next = raw.slice(0, n - 1) + raw.slice(n); n--; }
+        else if (next === raw && type === 'deleteContentForward' && n < raw.length) next = raw.slice(0, n) + raw.slice(n + 1);
+      }
+      caret.current = brCaret(mask, next, n);
+      setTick(tick + 1);
+      if (next === raw) return;
+      setValue(next);
+      if (p.onValueChange) p.onValueChange(next, brFormat(mask, next, upper));
+    }
+
+    var rest = omit(p, ['mask', 'value', 'defaultValue', 'onValueChange', 'uppercase', 'sanitize', 'className', 'id']);
+    return h(Input, Object.assign({ type: 'text', inputMode: digitsOnly ? 'numeric' : undefined, autoCapitalize: upper ? 'characters' : undefined }, rest, {
+      id: id,
+      className: cx('g-masked', p.className),
+      value: brFormat(mask, raw, upper),
+      onChange: onChange
+    }));
+  }
+
+  function brDocInput(p, cfg) {
+    var t = useT();
+    var vs = useControlled(p.value, p.defaultValue || ''), setValue = vs[1];
+    var bs = useState(false), blurred = bs[0], setBlurred = bs[1];
+    var raw = brClean(cfg.mask, String(vs[0] == null ? '' : vs[0]), cfg.upper);
+    var valid = cfg.test(raw);
+    var prev = useRef(false);
+
+    useEffect(function () {
+      if (prev.current === valid) return;
+      prev.current = valid;
+      if (p.onValidChange) p.onValidChange(valid);
+    }, [valid]);
+
+    var live = p.validateOn === 'change' && raw.length >= cfg.length;
+    var error = p.error || (raw && !valid && (blurred || live) ? t(cfg.key, cfg.fallback) : undefined);
+
+    return h(MaskedInput, Object.assign({ placeholder: cfg.mask.replace(/\*/g, '0') }, omit(p, ['validateOn', 'onValidChange', 'value', 'defaultValue', 'onValueChange', 'error', 'onBlur']), {
+      mask: cfg.mask,
+      uppercase: cfg.upper,
+      value: raw,
+      error: error,
+      onValueChange: function (r, f) {
+        setValue(r);
+        if (p.onValueChange) p.onValueChange(r, f);
+      },
+      onBlur: function (e) {
+        setBlurred(true);
+        if (p.onBlur) p.onBlur(e);
+      }
+    }));
+  }
+
+  function CpfInput(p) {
+    return brDocInput(p, { mask: BR_CPF_MASK, length: 11, test: isCpf, key: 'br.cpf.invalid', fallback: 'Invalid CPF' });
+  }
+
+  function CnpjInput(p) {
+    return brDocInput(p, { mask: BR_CNPJ_MASK, length: 14, test: isCnpj, upper: true, key: 'br.cnpj.invalid', fallback: 'Invalid CNPJ' });
+  }
+
+  function PhoneInput(p) {
+    return h(MaskedInput, Object.assign({ type: 'tel', inputMode: 'tel', autoComplete: 'tel-national', placeholder: '(00) 00000-0000' }, omit(p, ['showCountryCode']), {
+      mask: brPhoneMask,
+      sanitize: brPhoneStrip,
+      prefix: p.showCountryCode ? '+55' : p.prefix
+    }));
+  }
+
+  function CepInput(p) {
+    var vs = useControlled(p.value, p.defaultValue || ''), setValue = vs[1];
+    var raw = brClean(BR_CEP_MASK, String(vs[0] == null ? '' : vs[0]));
+    return h(MaskedInput, Object.assign({ placeholder: '00000-000', autoComplete: 'postal-code' }, omit(p, ['onComplete', 'value', 'defaultValue', 'onValueChange']), {
+      mask: BR_CEP_MASK,
+      value: raw,
+      onValueChange: function (r, f) {
+        setValue(r);
+        if (p.onValueChange) p.onValueChange(r, f);
+        if (r.length === 8 && p.onComplete) p.onComplete(r, f);
+      }
+    }));
   }
 
   // part: charts
@@ -2449,16 +2929,17 @@
   }
 
   function Sparkline(p) {
+    var t = useT(), locale = useLocale(p.locale);
     var ref = useRef(null), w = chartsWidth(ref);
     var data = p.data || [], height = p.height || 32, pd = 3;
-    var fmt = p.format || chartsFormat(p.locale);
+    var fmt = p.format || chartsFormat(locale);
     var lo = Math.min.apply(null, data), hi = Math.max.apply(null, data);
     var span = hi - lo || 1, n = data.length;
     var px = function (i) { return pd + (n < 2 ? 0 : i * (w - pd * 2) / (n - 1)); };
     var py = function (v) { return hi === lo ? height / 2 : height - pd - (v - lo) / span * (height - pd * 2); };
     var d = data.map(function (v, i) { return (i ? 'L' : 'M') + px(i).toFixed(1) + ' ' + py(v).toFixed(1); }).join('');
     var last = data[n - 1];
-    var summary = (p.label ? p.label + ': ' : '') + (n ? n + ' points, last ' + fmt(last) + ', lowest ' + fmt(lo) + ', highest ' + fmt(hi) : 'No data');
+    var summary = (p.label ? p.label + ': ' : '') + (n ? t('charts.sparkline', { n: n, last: fmt(last), lowest: fmt(lo), highest: fmt(hi) }) : t('charts.noData'));
     return h('span', { className: cx('g-spark', p.className), role: 'img', 'aria-label': summary },
       h('svg', { ref: ref, className: 'g-spark-svg', height: height, 'aria-hidden': true },
         w > 0 && n > 0 && h(React.Fragment, null,
@@ -2478,15 +2959,16 @@
   }
 
   function BarChart(p) {
+    var t = useT(), locale = useLocale(p.locale);
     var ref = useRef(null), w = chartsWidth(ref), refs = useRef([]);
     var hs = useState(null), hov = hs[0], setHov = hs[1];
     var fs = useState(null), foc = fs[0], setFoc = fs[1];
     var cs = useState(false), closed = cs[0], setClosed = cs[1];
     var horiz = p.orientation === 'horizontal', height = p.height || 240;
     var cats = p.categories || [];
-    var series = p.series || [{ name: p.name || 'Value', data: p.data || [] }];
+    var series = p.series || [{ name: p.name || t('charts.value'), data: p.data || [] }];
     var ns = series.length, n = cats.length;
-    var fmt = p.format || chartsFormat(p.locale), afmt = p.axisFormat || fmt;
+    var fmt = p.format || chartsFormat(locale), afmt = p.axisFormat || fmt;
     var vals = [0];
     series.forEach(function (s) { vals = vals.concat(s.data); });
     (p.thresholds || []).forEach(function (t) { vals.push(t.value); });
@@ -2517,7 +2999,10 @@
     var step = Math.max(1, Math.ceil((horiz ? 18 : maxLen * 6.6 + 10) / Math.max(1, band)));
     var act = closed ? null : hov !== null ? hov : foc ? foc.c : null;
     var focI = foc ? foc.c * ns + foc.s : 0;
-    var summary = (p.label || 'Bar chart') + '. ' + n + ' categories' + (ns > 1 ? ', ' + series.map(function (s) { return s.name; }).join(' and ') : '');
+    var title = p.label || t('charts.bar');
+    var summary = ns > 1
+      ? t('charts.barSummaryMulti', { label: title, n: n, names: series.map(function (s) { return s.name; }).join(' ' + t('charts.and') + ' ') })
+      : t('charts.barSummary', { label: title, n: n });
 
     function focusBar(i) { if (refs.current[i]) refs.current[i].focus(); }
     function onKey(e, i) {
@@ -2567,7 +3052,7 @@
         tip = chartsTip(String(cats[act]), series.map(function (s, si) { return { i: si, name: s.name, value: fmt(s.data[act]) }; }), tx, ty, w, 'bar');
       }
       body = h(React.Fragment, null, svg,
-        h('div', { className: 'g-chart-hit', role: 'group', 'aria-label': (p.label || 'Bar chart') + ' values', onPointerLeave: function (e) { if (e.pointerType === 'mouse') setHov(null); } },
+        h('div', { className: 'g-chart-hit', role: 'group', 'aria-label': t('charts.barValues', { label: title }), onPointerLeave: function (e) { if (e.pointerType === 'mouse') setHov(null); } },
           cats.map(function (c, ci) {
             return h('div', {
               key: 'b' + ci, className: 'g-chart-band',
@@ -2593,16 +3078,17 @@
     return h('div', { className: cx('g-chart', p.className) },
       ns > 1 && chartsLegend(series, 'bar'),
       h('div', { ref: ref, className: 'g-chart-plot', style: { height: height } }, body),
-      chartsTable(p.label || 'Bar chart', [''].concat(series.map(function (s) { return s.name; })),
+      chartsTable(title, [t('charts.category')].concat(series.map(function (s) { return s.name; })),
         cats.map(function (c, ci) { return [String(c)].concat(series.map(function (s) { return fmt(s.data[ci]); })); })));
   }
 
   function LineChart(p) {
+    var t = useT();
     var ref = useRef(null), w = chartsWidth(ref), refs = useRef([]);
     var hs = useState(null), hov = hs[0], setHov = hs[1];
     var fs = useState(null), foc = fs[0], setFoc = fs[1];
     var cs = useState(false), closed = cs[0], setClosed = cs[1];
-    var height = p.height || 240, locale = p.locale;
+    var height = p.height || 240, locale = useLocale(p.locale);
     var series = (p.series || []).map(function (s) {
       return { name: s.name, data: s.data.filter(function (d) { return isFinite(chartsPoint(d.x)) && isFinite(d.y); }) };
     });
@@ -2635,7 +3121,11 @@
       return Number(t).toLocaleString(locale);
     };
     var act = closed ? null : hov !== null ? hov : foc;
-    var summary = (p.label || 'Line chart') + '. ' + series.length + (series.length === 1 ? ' series, ' : ' series (' + series.map(function (s) { return s.name; }).join(', ') + '), ') + n + ' points from ' + (n ? xfmt(xlo, true) : '') + ' to ' + (n ? xfmt(xhi, true) : '');
+    var title = p.label || t('charts.line');
+    var summary = t(series.length === 1 ? 'charts.lineSummary' : 'charts.lineSummaryMulti', {
+      label: title, count: series.length, names: series.map(function (s) { return s.name; }).join(', '),
+      n: n, from: n ? xfmt(xlo, true) : '', to: n ? xfmt(xhi, true) : ''
+    });
     var tabI = foc !== null ? foc : 0;
 
     function onKey(e, i) {
@@ -2691,7 +3181,7 @@
       }
       var bw = n < 2 ? x1 - x0 : (x1 - x0) / (n - 1);
       body = h(React.Fragment, null, svg,
-        h('div', { className: 'g-chart-hit', role: 'group', 'aria-label': (p.label || 'Line chart') + ' points', onPointerLeave: function (e) { if (e.pointerType === 'mouse') setHov(null); } },
+        h('div', { className: 'g-chart-hit', role: 'group', 'aria-label': t('charts.linePoints', { label: title }), onPointerLeave: function (e) { if (e.pointerType === 'mouse') setHov(null); } },
           xs.map(function (t, i) {
             var left = Math.max(x0 - 4, px(t) - bw / 2), right = Math.min(x1 + 4, px(t) + bw / 2);
             return h('div', {
@@ -2709,11 +3199,11 @@
         tip);
     }
 
-    var head = [''].concat(series.map(function (s) { return s.name; }));
+    var head = [t('charts.point')].concat(series.map(function (s) { return s.name; }));
     return h('div', { className: cx('g-chart', p.className) },
       series.length > 1 && chartsLegend(series, 'line'),
       h('div', { ref: ref, className: 'g-chart-plot', style: { height: height } }, body),
-      chartsTable(p.label || 'Line chart', head, xs.map(function (t, i) {
+      chartsTable(title, head, xs.map(function (t, i) {
         return [xfmt(t, true)].concat(series.map(function (s, si) { var v = lookup[si][t]; return v == null ? '-' : fmt(v); }));
       })));
   }
@@ -2723,15 +3213,15 @@
   function datesMonthIndex(d) { return d.getFullYear() * 12 + d.getMonth(); }
   function datesFirst(d) { return new Date(d.getFullYear(), d.getMonth(), 1); }
 
-  function datesPresets() {
-    var t = new Date();
-    var today = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+  function datesPresets(t) {
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     return [
-      { label: 'Today', value: { start: toISO(today), end: toISO(today) } },
-      { label: 'Last 7 days', value: { start: toISO(addDays(today, -6)), end: toISO(today) } },
-      { label: 'Last 30 days', value: { start: toISO(addDays(today, -29)), end: toISO(today) } },
-      { label: 'This month', value: { start: toISO(datesFirst(today)), end: toISO(new Date(today.getFullYear(), today.getMonth() + 1, 0)) } },
-      { label: 'Last month', value: { start: toISO(new Date(today.getFullYear(), today.getMonth() - 1, 1)), end: toISO(new Date(today.getFullYear(), today.getMonth(), 0)) } }
+      { label: t('dateRange.today'), value: { start: toISO(today), end: toISO(today) } },
+      { label: t('dateRange.last7'), value: { start: toISO(addDays(today, -6)), end: toISO(today) } },
+      { label: t('dateRange.last30'), value: { start: toISO(addDays(today, -29)), end: toISO(today) } },
+      { label: t('dateRange.thisMonth'), value: { start: toISO(datesFirst(today)), end: toISO(new Date(today.getFullYear(), today.getMonth() + 1, 0)) } },
+      { label: t('dateRange.lastMonth'), value: { start: toISO(new Date(today.getFullYear(), today.getMonth() - 1, 1)), end: toISO(new Date(today.getFullYear(), today.getMonth(), 0)) } }
     ];
   }
 
@@ -2740,6 +3230,7 @@
   }
 
   function DateRangeMonth(p) {
+    var t = useT();
     var y = p.month.getFullYear(), m = p.month.getMonth();
     var first = new Date(y, m, 1), ws = p.weekStart || 0;
     var lead = (first.getDay() - ws + 7) % 7;
@@ -2754,9 +3245,9 @@
     var spacer = h('span', { className: 'g-cal-nav', 'aria-hidden': true });
     return h('div', { className: 'g-drp-month' },
       h('div', { className: 'g-cal-head' },
-        p.showPrev ? nav(-1, 'Previous month', 'left') : spacer,
+        p.showPrev ? nav(-1, t('calendar.previous'), 'left') : spacer,
         h('div', { className: 'g-cal-title', 'aria-live': 'polite' }, title),
-        p.showNext ? nav(1, 'Next month', 'right') : spacer),
+        p.showNext ? nav(1, t('calendar.next'), 'right') : spacer),
       h('div', { className: 'g-cal-grid' },
         cells.slice(0, 7).map(function (d, j) { return h('div', { key: 'w' + j, className: 'g-cal-wd', 'aria-hidden': true }, wd.format(d)); }),
         cells.map(function (d) {
@@ -2780,6 +3271,7 @@
   }
 
   function DateRangePicker(p) {
+    var t = useT(), locale = useLocale(p.locale);
     var auto = useId(), id = p.id || auto;
     var vs = useControlled(p.value, p.defaultValue || null), value = vs[0], setValue = vs[1];
     var start = value && fromISO(value.start), end = value && fromISO(value.end);
@@ -2791,9 +3283,9 @@
     var hs = useState(null), hover = hs[0], setHover = hs[1];
     var wrap = useRef(null), btn = useRef(null), months = useRef(null), userOpen = useRef(false);
     var min = fromISO(p.min), max = fromISO(p.max);
-    var presets = p.presets === false ? [] : (p.presets || datesPresets());
+    var presets = p.presets === false ? [] : (p.presets || datesPresets(t));
     var span = wide ? 1 : 0;
-    var fmt = new Intl.DateTimeFormat(p.locale, { day: '2-digit', month: 'short', year: 'numeric' });
+    var fmt = new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short', year: 'numeric' });
     useDismiss(wrap, open, function () { setOpen(false); setAnchor(null); });
 
     useEffect(function () {
@@ -2859,7 +3351,7 @@
     var shown = anchor ? (hover || focus) : null;
     var lo = start, hi = end;
     if (anchor) { lo = shown < anchor ? shown : anchor; hi = shown < anchor ? anchor : shown; }
-    var label = start && end ? fmt.format(start) + ' to ' + fmt.format(end) : null;
+    var label = start && end ? t('dateRange.to', { start: fmt.format(start), end: fmt.format(end) }) : null;
     var panels = [view];
     if (wide) panels.push(addMonths(datesFirst(view), 1));
 
@@ -2877,9 +3369,9 @@
           onClick: toggle,
           onKeyDown: function (e) { if (e.key === 'ArrowDown' && !open) { e.preventDefault(); toggle(); } }
         },
-          h('span', { className: label ? 'g-value g-tnum' : 'g-placeholder' }, label || (p.placeholder || 'Pick a date range')),
+          h('span', { className: label ? 'g-value g-tnum' : 'g-placeholder' }, label || (p.placeholder || t('dateRange.placeholder'))),
           h(Icon, { name: 'calendar' })),
-        open && h('div', { className: 'g-pop g-pop--fit g-drp', role: 'dialog', 'aria-label': p.label || 'Choose a date range', onKeyDown: onKey },
+        open && h('div', { className: 'g-pop g-pop--fit g-drp', role: 'dialog', 'aria-label': p.label || t('dateRange.label'), onKeyDown: onKey },
           presets.length > 0 && h('div', { className: 'g-drp-presets' },
             presets.map(function (pr) {
               var v = typeof pr.value === 'function' ? pr.value() : pr.value;
@@ -2891,7 +3383,7 @@
             panels.map(function (mo, i) {
               return h(DateRangeMonth, {
                 key: i, month: mo, focus: focus, lo: lo, hi: hi, min: min, max: max,
-                locale: p.locale, weekStart: p.weekStart,
+                locale: locale, weekStart: p.weekStart,
                 showPrev: i === 0, showNext: i === panels.length - 1,
                 onNav: nav, onPick: pick, onHover: setHover
               });
@@ -2899,6 +3391,7 @@
   }
 
   function Stepper(p) {
+    var t = useT();
     var steps = p.steps || [], cur = p.current || 0;
     var vertical = p.orientation === 'vertical';
     return h('ol', { className: cx('g-stepper', vertical && 'g-stepper--v', p.className), 'aria-label': p.label },
@@ -2911,7 +3404,7 @@
           h('span', { key: 't', className: 'g-step-text' },
             h('span', { className: 'g-step-label' }, s.label),
             s.description && h('span', { className: 'g-step-desc' }, s.description),
-            (state === 'complete' || state === 'error') && h('span', { className: 'g-sr' }, state === 'error' ? ', has an error' : ', completed'))
+            (state === 'complete' || state === 'error') && h('span', { className: 'g-sr' }, t(state === 'error' ? 'stepper.error' : 'stepper.complete')))
         ];
         return h('li', { key: i, className: cx('g-step', 'is-' + state, state === 'error' && i === cur && 'is-current'), 'aria-current': i === cur ? 'step' : undefined },
           clickable
@@ -2919,6 +3412,276 @@
             : h('div', { className: 'g-step-in' }, body));
       }));
   }
+
+  // part: extras
+  // @exports AlertDialog, HoverCard, Stat, Timeline, ChatThread, ChatMessage, ChatComposer, CodeBlock, Banner
+
+    function AlertDialog(p) {
+      var t = useT();
+      var vs = useControlled(p.open, !!p.defaultOpen), open = vs[0], setOpen = vs[1];
+      var bs = useState(false), busy = bs[0], setBusy = bs[1];
+      var es = useState(null), err = es[0], setErr = es[1];
+      var busyRef = useRef(false), auto = useId();
+
+      function change(v) {
+        if (busyRef.current && !v) return;
+        setOpen(v);
+        if (!v) setErr(null);
+        if (p.onOpenChange) p.onOpenChange(v);
+      }
+      function fail(e) {
+        busyRef.current = false; setBusy(false);
+        setErr((e && e.message) || t('extras.alertDialog.error', 'Something went wrong. Try again.'));
+      }
+      function run() {
+        var r;
+        setErr(null);
+        try { r = p.onAction ? p.onAction() : undefined; } catch (e) { fail(e); return; }
+        if (r && typeof r.then === 'function') {
+          busyRef.current = true; setBusy(true);
+          r.then(function () { busyRef.current = false; setBusy(false); change(false); }, fail);
+        } else change(false);
+      }
+      useEffect(function () {
+        var c = err && document.getElementById(auto + 'c');
+        if (c) c.focus();
+      }, [err]);
+
+      return h(Dialog, {
+        alert: true, open: open, onOpenChange: change, trigger: p.trigger, title: p.title, description: p.description, width: p.width,
+        footer: h(React.Fragment, null,
+          h(Button, { id: auto + 'c', 'data-autofocus': true, disabled: busy, onClick: function () { change(false); } }, p.cancelLabel || t('extras.alertDialog.cancel', 'Cancel')),
+          h(Button, { variant: p.destructive ? 'danger' : 'primary', loading: busy, onClick: run }, p.actionLabel || t('extras.alertDialog.confirm', 'Confirm')))
+      }, p.children, err && h(Alert, { tone: 'danger', className: 'g-ad-error' }, err));
+    }
+
+    function HoverCard(p) {
+      var vs = useControlled(p.open, !!p.defaultOpen), open = vs[0], setOpen = vs[1];
+      var wrap = useRef(null), timer = useRef(0), auto = useId();
+      useEffect(function () { return function () { clearTimeout(timer.current); }; }, []);
+      function set(v) { setOpen(v); if (p.onOpenChange) p.onOpenChange(v); }
+      function later(v, ms) {
+        clearTimeout(timer.current);
+        timer.current = setTimeout(function () { set(v); }, ms);
+      }
+      var openDelay = p.openDelay == null ? 700 : p.openDelay, closeDelay = p.closeDelay == null ? 300 : p.closeDelay;
+      function mouse(e, v) { if (e.pointerType !== 'touch') later(v, v ? openDelay : closeDelay); }
+      return h('span', {
+        ref: wrap, className: 'g-pop-wrap g-inline',
+        onPointerEnter: function (e) { mouse(e, true); },
+        onPointerLeave: function (e) { mouse(e, false); },
+        onFocus: function () { later(true, openDelay); },
+        onBlur: function (e) { if (!wrap.current.contains(e.relatedTarget)) later(false, closeDelay); },
+        onKeyDown: function (e) { if (e.key === 'Escape' && open) { e.stopPropagation(); clearTimeout(timer.current); set(false); } }
+      },
+        React.cloneElement(p.trigger, { 'aria-describedby': open ? auto : undefined }),
+        open && h('div', {
+          id: auto, className: cx('g-pop g-hovercard', p.align === 'end' && 'is-end', p.className),
+          style: p.width ? { width: p.width } : undefined
+        }, p.children));
+    }
+
+    var STAT_ICON = { up: 'arrow_upward', down: 'arrow_downward', flat: 'remove' };
+
+    function Stat(p) {
+      var t = useT();
+      var trend = p.trend || 'flat', good = p.good || 'up';
+      var tone = p.tone || (trend === 'flat' ? 'neutral' : trend === good ? 'success' : 'danger');
+      var dir = trend === 'up' ? t('extras.stat.up', 'Up') : trend === 'down' ? t('extras.stat.down', 'Down') : t('extras.stat.flat', 'No change');
+      return h('div', { className: cx('g-card g-stat', p.className) },
+        h('p', { className: 'g-stat-label' }, p.label),
+        h('div', { className: 'g-stat-value' }, p.value),
+        (p.delta || p.caption) && h('div', { className: 'g-stat-meta' },
+          p.delta && h(Badge, { tone: tone }, h(Icon, { name: STAT_ICON[trend], size: 12 }), h('span', { className: 'g-sr' }, dir + ' '), p.delta),
+          p.caption && h('span', { className: 'g-stat-caption' }, p.caption)),
+        p.sparkline && h('div', { className: 'g-stat-spark' }, p.sparkline));
+    }
+
+    function Timeline(p) {
+      var t = useT();
+      var items = p.items || [];
+      var es = useState(false), expanded = es[0], setExpanded = es[1];
+      var cut = p.limit && items.length > p.limit && !expanded;
+      var shown = cut ? items.slice(0, p.limit) : items;
+      var label = { success: t('extras.timeline.status.success', 'Completed'), warning: t('extras.timeline.status.warning', 'Needs attention'), danger: t('extras.timeline.status.danger', 'Failed'), current: t('extras.timeline.status.current', 'Current') };
+      return h('div', { className: cx('g-tl', p.compact && 'is-compact', p.className) },
+        h('ol', { className: 'g-tl-list', 'aria-label': p.label }, shown.map(function (it, i) {
+          return h('li', { key: it.id == null ? i : it.id, className: cx('g-tl-item', it.status && 'is-' + it.status) },
+            h('span', { className: 'g-tl-mark', 'aria-hidden': true }, it.icon && h(Icon, { name: it.icon, size: 12 })),
+            h('div', { className: 'g-tl-body' },
+              h('div', { className: 'g-tl-head' },
+                h('strong', { className: 'g-tl-title' }, it.title),
+                it.status && label[it.status] && h('span', { className: 'g-sr' }, ' (' + label[it.status] + ')'),
+                it.time && h('time', { className: 'g-tl-time', dateTime: it.dateTime }, it.time)),
+              it.description && h('div', { className: 'g-tl-desc' }, it.description)));
+        })),
+        p.limit && items.length > p.limit && h(Button, {
+          variant: 'ghost', size: 'sm', className: 'g-tl-more', 'aria-expanded': expanded,
+          onClick: function () { setExpanded(!expanded); }
+        }, expanded ? t('extras.timeline.showLess', 'Show less') : t('extras.timeline.showMore', 'Show more')));
+    }
+
+    var CHAT_STATE = { sent: 'check', delivered: 'done_all', read: 'done_all' };
+
+    function chatTime(d, locale) { return d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }); }
+
+    function ChatMessage(p) {
+      var t = useT(), locale = useLocale(p.locale);
+      var d = p.time == null ? null : new Date(p.time);
+      var stateLabel = { sent: t('extras.chat.sent', 'Sent'), delivered: t('extras.chat.delivered', 'Delivered'), read: t('extras.chat.read', 'Read') };
+      return h('div', { className: cx('g-chat-msg', p.own && 'is-own', p.grouped && 'is-grouped', p.className) },
+        !p.grouped && h('div', { className: 'g-chat-meta' },
+          !p.own && p.author && h('strong', { className: 'g-chat-author' }, p.author),
+          d && h('time', { className: 'g-chat-time', dateTime: d.toISOString() }, chatTime(d, locale))),
+        h('div', { className: 'g-chat-bubble' },
+          p.children && h('div', { className: 'g-chat-text' }, p.children),
+          p.attachments && p.attachments.length > 0 && h('ul', { className: 'g-chat-files' }, p.attachments.map(function (a, i) {
+            var inner = [h(Icon, { key: 'i', name: 'description' }), h('span', { key: 'n', className: 'g-chat-file-name' }, a.name), a.size && h('span', { key: 's', className: 'g-chat-file-size' }, a.size)];
+            return h('li', { key: i }, a.href ? h('a', { className: 'g-chat-file', href: a.href, download: a.name }, inner) : h('span', { className: 'g-chat-file' }, inner));
+          })),
+          p.own && p.status && h('span', { className: cx('g-chat-state', 'is-' + p.status), role: 'img', 'aria-label': stateLabel[p.status] }, h(Icon, { name: CHAT_STATE[p.status], size: 14 }))));
+    }
+
+    function ChatThread(p) {
+      var t = useT(), locale = useLocale(p.locale);
+      var msgs = p.messages || [];
+      var box = useRef(null), seen = useRef(null), near = useRef(true);
+      var as = useState(''), said = as[0], setSaid = as[1];
+      var last = msgs[msgs.length - 1];
+      var lastId = last && last.id;
+
+      React.useLayoutEffect(function () {
+        var el = box.current;
+        if (el && (near.current || (last && last.own))) el.scrollTop = el.scrollHeight;
+      }, [msgs.length]);
+      useEffect(function () {
+        if (seen.current !== null && lastId !== seen.current && last && !last.own) {
+          setSaid(t('extras.chat.newMessage', 'New message from {author}').replace('{author}', last.author || '') + ': ' + last.text);
+        }
+        seen.current = lastId == null ? '' : lastId;
+      }, [lastId]);
+
+      function dayLabel(d) {
+        var now = new Date();
+        if (sameDay(d, now)) return t('extras.chat.today', 'Today');
+        if (sameDay(d, addDays(now, -1))) return t('extras.chat.yesterday', 'Yesterday');
+        return d.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' });
+      }
+      var prev = null, rows = [];
+      msgs.forEach(function (m) {
+        var d = new Date(m.time), newDay = !prev || !sameDay(prev.d, d);
+        if (newDay) rows.push(h('div', { key: 'day' + m.id, role: 'separator', className: 'g-chat-day' }, h('span', null, dayLabel(d))));
+        var grouped = !newDay && prev.m.author === m.author && !!prev.m.own === !!m.own && d - prev.d < 5 * 60000;
+        rows.push(h(ChatMessage, {
+          key: m.id, author: m.author, own: m.own, time: m.time, status: m.status, attachments: m.attachments, grouped: grouped, locale: locale
+        }, m.text));
+        prev = { m: m, d: d };
+      });
+
+      return h('div', { className: cx('g-chat', p.className) },
+        h('div', {
+          ref: box, role: 'log', 'aria-live': 'off', 'aria-label': p.label || t('extras.chat.messages', 'Messages'), tabIndex: 0, className: 'g-chat-list g-scroll',
+          style: p.height ? { height: p.height } : undefined,
+          onScroll: function (e) { var el = e.currentTarget; near.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48; }
+        }, rows),
+        h('div', { className: 'g-sr', 'aria-live': 'polite', role: 'status' }, said));
+    }
+
+    function ChatComposer(p) {
+      var t = useT();
+      var vs = useControlled(p.value, p.defaultValue || ''), value = vs[0], setValue = vs[1];
+      var ref = useRef(null);
+      var empty = !value.trim();
+
+      React.useLayoutEffect(function () {
+        var el = ref.current, cs = getComputedStyle(el);
+        var frame = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+        var max = (parseFloat(cs.lineHeight) || 20) * (p.maxRows || 6) + frame;
+        el.style.height = 'auto';
+        var full = el.scrollHeight + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
+        el.style.height = Math.min(full, max) + 'px';
+        el.style.overflowY = full > max ? 'auto' : 'hidden';
+      }, [value]);
+
+      function send() {
+        var text = value.trim();
+        if (!text || p.disabled) return;
+        if (p.onSend) p.onSend(text);
+        setValue('');
+      }
+      return h('div', { className: cx('g-chat-composer', p.className) },
+        p.onAttach && h(IconButton, { icon: 'attach_file', 'aria-label': t('extras.chat.attach', 'Attach file'), disabled: p.disabled, onClick: p.onAttach }),
+        h('textarea', {
+          ref: ref, rows: 1, value: value, disabled: p.disabled, className: 'g-input g-textarea g-chat-input',
+          placeholder: p.placeholder || t('extras.chat.placeholder', 'Write a message'), 'aria-label': p.label || t('extras.chat.message', 'Message'),
+          onChange: function (e) { setValue(e.target.value); if (p.onChange) p.onChange(e.target.value); },
+          onKeyDown: function (e) {
+            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); }
+          }
+        }),
+        h(IconButton, { icon: 'send', variant: 'primary', 'aria-label': t('extras.chat.send', 'Send'), disabled: p.disabled || empty, onClick: send }));
+    }
+
+    function codeCopy(text) {
+      function legacy() {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;opacity:0';
+        document.body.appendChild(ta); ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacy(); });
+      }
+      return Promise.resolve(legacy());
+    }
+
+    function CodeBlock(p) {
+      var t = useT();
+      var cs = useState(false), copied = cs[0], setCopied = cs[1];
+      var timer = useRef(0);
+      useEffect(function () { return function () { clearTimeout(timer.current); }; }, []);
+      var code = p.code || '';
+      var lines = code.replace(/\n$/, '').split('\n');
+      function copy() {
+        codeCopy(code).then(function (ok) {
+          if (!ok) return;
+          setCopied(true);
+          clearTimeout(timer.current);
+          timer.current = setTimeout(function () { setCopied(false); }, 1500);
+        });
+      }
+      var copyOn = p.copy !== false;
+      return h('figure', { className: cx('g-cb', p.lineNumbers && 'has-lines', p.className) },
+        (p.title || copyOn) && h('figcaption', { className: 'g-cb-head' },
+          h('span', { className: 'g-cb-title' }, p.title),
+          copyOn && h(Button, { size: 'sm', variant: 'ghost', icon: copied ? 'check' : 'content_copy', onClick: copy }, copied ? t('extras.code.copied', 'Copied') : t('extras.code.copy', 'Copy')),
+          h('span', { className: 'g-sr', role: 'status' }, copied ? t('extras.code.copied', 'Copied') : '')),
+        h('div', { className: 'g-cb-scroll g-scroll', tabIndex: 0, role: 'region', 'aria-label': p.title || t('extras.code.label', 'Code') },
+          h('pre', { className: 'g-cb-pre', style: { '--g-ln': String(lines.length).length } },
+            h('code', { className: p.language ? 'language-' + p.language : undefined }, lines.map(function (l, i) {
+              return h('span', { key: i, className: 'g-cb-line' }, l || ' ');
+            })))));
+    }
+
+    var BANNER_ICON = { neutral: 'info', info: 'info', warning: 'warning', danger: 'danger' };
+
+    function Banner(p) {
+      var t = useT();
+      var hs = useState(false), hidden = hs[0], setHidden = hs[1];
+      var tone = p.tone || 'neutral';
+      if (hidden) return null;
+      return h('div', { role: tone === 'danger' || tone === 'warning' ? 'alert' : 'status', className: cx('g-banner', 'g-banner--' + tone, p.sticky && 'is-sticky', p.className) },
+        h(Icon, { name: p.icon || BANNER_ICON[tone] }),
+        h('div', { className: 'g-banner-text' }, p.title && h('strong', { className: 'g-banner-title' }, p.title), p.children),
+        p.action && h('div', { className: 'g-banner-action' }, p.action),
+        p.dismissible && h(IconButton, {
+          icon: 'close', variant: 'ghost', size: 'sm', 'aria-label': t('extras.banner.dismiss', 'Dismiss'),
+          onClick: function () { setHidden(true); if (p.onDismiss) p.onDismiss(); }
+        }));
+    }
 
   // part: flow
   // @exports FlowGraph
@@ -2946,6 +3709,7 @@
   }
 
   function FlowGraph(p) {
+    var t = useT();
     var columns = p.columns || [], nodes = p.nodes || [], edges = p.edges || [];
     var sv = useControlled(p.selected, p.defaultSelected), sel = sv[0] == null ? null : sv[0], setSel = sv[1];
     var curS = useState(null), cur = curS[0], setCur = curS[1];
@@ -3000,16 +3764,16 @@
       if (sel === prevSel.current) return;
       prevSel.current = sel;
       var n = sel != null ? byId[sel] : null;
-      if (!n) { setMsg('Selection cleared'); return; }
+      if (!n) { setMsg(t('flow.cleared')); return; }
       var col = columns.filter(function (c) { return c.id === n.column; })[0];
       var fed = [], feeds = [];
       edges.forEach(function (e) {
         if (e.to === n.id && byId[e.from]) fed.push(byId[e.from].title);
         if (e.from === n.id && byId[e.to]) feeds.push(byId[e.to].title);
       });
-      setMsg(n.title + (col ? ', ' + col.label : '') + ' selected. ' +
-        (fed.length ? 'Fed by ' + fed.join(', ') + '. ' : 'No inputs. ') +
-        (feeds.length ? 'Feeds ' + feeds.join(', ') + '.' : 'No outputs.'));
+      setMsg(t(col ? 'flow.selectedIn' : 'flow.selected', { title: n.title, column: col && col.label }) + ' ' +
+        (fed.length ? t('flow.fedBy', { list: fed.join(', ') }) : t('flow.noInputs')) + ' ' +
+        (feeds.length ? t('flow.feeds', { list: feeds.join(', ') }) : t('flow.noOutputs')));
     }, [sel]);
 
     var tabId = cur != null && byId[cur] ? cur : sel != null && byId[sel] ? sel : nodes[0] && nodes[0].id;
@@ -3068,7 +3832,7 @@
         p.description && h('p', { className: 'g-card-desc' }, p.description)),
       p.actions);
 
-    return h('section', { className: cx('g-flow', p.className), 'aria-labelledby': p.title ? uid + '-t' : undefined, 'aria-label': p.title ? undefined : p.label || 'Flow graph' },
+    return h('section', { className: cx('g-flow', p.className), 'aria-labelledby': p.title ? uid + '-t' : undefined, 'aria-label': p.title ? undefined : p.label || t('flow.label') },
       head,
       h('div', { className: 'g-flow-scroll g-scroll' },
         h('div', { ref: inner, className: 'g-flow-inner', style: { minWidth: minW }, onClick: onRootClick, onKeyDown: onKeyDown },
@@ -3135,6 +3899,7 @@
   function inputsSameFile(a, b) { return a.name === b.name && a.size === b.size && a.lastModified === b.lastModified; }
 
   function FileInput(p) {
+    var t = useT();
     var auto = useId(), id = p.id || auto;
     var fs = useControlled(p.files, p.defaultFiles || []), files = fs[0], setFiles = fs[1];
     var rs = useState([]), rejected = rs[0], setRejected = rs[1];
@@ -3152,10 +3917,10 @@
       var limit = p.multiple ? p.maxFiles : 1;
       var bad = [], added = 0;
       Array.prototype.slice.call(list).forEach(function (f) {
-        if (!inputsAccepts(f, p.accept)) bad.push(f.name + ': file type not accepted');
-        else if (p.maxSize != null && f.size > p.maxSize) bad.push(f.name + ': larger than ' + inputsSize(p.maxSize));
+        if (!inputsAccepts(f, p.accept)) bad.push(t('fileInput.rejectType', { name: f.name }));
+        else if (p.maxSize != null && f.size > p.maxSize) bad.push(t('fileInput.rejectSize', { name: f.name, size: inputsSize(p.maxSize) }));
         else if (base.some(function (x) { return inputsSameFile(x, f); })) return;
-        else if (limit != null && base.length >= limit) bad.push(f.name + ': ' + (limit === 1 ? 'only one file is allowed' : 'limit of ' + limit + ' files reached'));
+        else if (limit != null && base.length >= limit) bad.push(limit === 1 ? t('fileInput.rejectOne', { name: f.name }) : t('fileInput.rejectLimit', { name: f.name, n: limit }));
         else { base.push(f); added++; }
       });
       setRejected(bad);
@@ -3176,14 +3941,14 @@
 
     var top;
     if (compact) {
-      var label = !files.length ? 'No file chosen' : files.length === 1 ? files[0].name : files.length + ' files';
+      var label = !files.length ? t('fileInput.none') : files.length === 1 ? files[0].name : t('fileInput.count', { n: files.length });
       top = h('div', { className: 'g-file-btn' },
         native,
-        h(Button, { id: id, icon: 'upload', disabled: p.disabled, onClick: browse, 'aria-describedby': desc }, p.multiple ? 'Choose files' : 'Choose file'),
+        h(Button, { id: id, icon: 'upload', disabled: p.disabled, onClick: browse, 'aria-describedby': desc }, t(p.multiple ? 'fileInput.chooseMany' : 'fileInput.chooseOne')),
         h('span', { className: cx('g-file-btn-name', !files.length && 'is-empty'), title: label }, label),
         files.length > 0 && h(IconButton, {
           icon: 'close', variant: 'ghost', size: 'sm', disabled: p.disabled,
-          'aria-label': files.length === 1 ? 'Remove ' + files[0].name : 'Remove all files',
+          'aria-label': files.length === 1 ? t('fileInput.remove', { name: files[0].name }) : t('fileInput.removeAll'),
           onClick: function () { setRejected([]); commit([]); }
         }));
     } else {
@@ -3196,15 +3961,15 @@
       },
         native,
         h(Icon, { name: 'upload', className: 'g-drop-icon' }),
-        h('div', { className: 'g-drop-text' }, 'Drop files here or ',
-          h('button', { type: 'button', id: id, className: 'g-drop-browse', disabled: p.disabled, onClick: browse, 'aria-describedby': desc }, 'browse')));
+        h('div', { className: 'g-drop-text' }, t('fileInput.drop') + ' ',
+          h('button', { type: 'button', id: id, className: 'g-drop-browse', disabled: p.disabled, onClick: browse, 'aria-describedby': desc }, t('fileInput.browse'))));
     }
 
     return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
       top,
-      rejected.length > 0 && h('ul', { className: 'g-file-rejected g-error', role: 'alert' },
-        rejected.map(function (m, i) { return h('li', { key: i }, m); })),
-      !compact && files.length > 0 && h('ul', { className: 'g-files', 'aria-label': 'Selected files' }, files.map(function (f, i) {
+      rejected.length > 0 && h('div', { className: 'g-file-rejected g-error', role: 'alert' },
+        rejected.map(function (m, i) { return h('p', { key: i }, m); })),
+      !compact && files.length > 0 && h('ul', { className: 'g-files', 'aria-label': t('fileInput.list') }, files.map(function (f, i) {
         var st = prog[f.name], busy = st && (st.status === 'uploading' || (!st.status && st.value != null));
         return h('li', { key: f.name + i, className: 'g-file' },
           h(Icon, { name: 'description', className: 'g-file-icon' }),
@@ -3212,10 +3977,10 @@
           h('span', { className: 'g-file-size g-mono' }, inputsSize(f.size)),
           st && h('span', { className: cx('g-file-status', st.status === 'done' && 'is-done', st.status === 'error' && 'is-error') },
             busy && st.value != null && h('span', { className: 'g-mono g-tnum' }, Math.round(st.value) + '%'),
-            st.status === 'done' && [h(Icon, { key: 'i', name: 'check' }), st.message || 'Uploaded'],
-            st.status === 'error' && (st.message || 'Failed')),
-          h(IconButton, { icon: 'close', variant: 'ghost', size: 'sm', disabled: p.disabled, 'aria-label': 'Remove ' + f.name, onClick: function () { removeAt(i); } }),
-          busy && h(Progress, { className: 'g-file-bar', value: st.value, label: 'Uploading ' + f.name }));
+            st.status === 'done' && [h(Icon, { key: 'i', name: 'check' }), st.message || t('fileInput.uploaded')],
+            st.status === 'error' && (st.message || t('fileInput.failed'))),
+          h(IconButton, { icon: 'close', variant: 'ghost', size: 'sm', disabled: p.disabled, 'aria-label': t('fileInput.remove', { name: f.name }), onClick: function () { removeAt(i); } }),
+          busy && h(Progress, { className: 'g-file-bar', value: st.value, label: t('fileInput.uploading', { name: f.name }) }));
       })));
   }
 
@@ -3233,6 +3998,7 @@
   }
 
   function DownloadButton(p) {
+    var t = useT();
     var auto = useId();
     var ss = useState('idle'), status = ss[0], setStatus = ss[1];
     var alive = useRef(true), timer = useRef(0);
@@ -3261,7 +4027,7 @@
     }
 
     var working = status === 'working', pr = p.progress;
-    var label = status === 'done' ? 'Downloaded' : status === 'error' ? 'Retry' : working && pr != null ? 'Downloading ' + Math.round(pr) + '%' : (p.children || 'Download');
+    var label = status === 'done' ? t('download.done') : status === 'error' ? t('download.retry') : working && pr != null ? t('download.progress', { n: Math.round(pr) }) : (p.children || t('download.label'));
     return h('span', { className: cx('g-dl', p.className) },
       h(Button, {
         variant: p.variant, size: p.size, disabled: p.disabled, loading: working, onClick: run,
@@ -3271,8 +4037,8 @@
         h('span', null, label),
         status === 'idle' && p.sizeLabel && h('span', { className: 'g-dl-size g-mono' }, p.sizeLabel),
         working && pr != null && h('span', { className: 'g-dl-bar', 'aria-hidden': true, style: { width: Math.max(0, Math.min(100, pr)) + '%' } })),
-      status === 'error' && h('span', { id: auto + '-e', className: 'g-error', role: 'alert' }, p.errorText || 'Download failed'),
-      h('span', { className: 'g-sr', 'aria-live': 'polite' }, status === 'done' ? 'Downloaded' : ''));
+      status === 'error' && h('span', { id: auto + '-e', className: 'g-error', role: 'alert' }, p.errorText || t('download.failed')),
+      h('span', { className: 'g-sr', 'aria-live': 'polite' }, status === 'done' ? t('download.done') : ''));
   }
 
   function inputsDecimals(n) {
@@ -3299,8 +4065,9 @@
   }
 
   function NumberInput(p) {
+    var t = useT();
     var auto = useId(), id = p.id || auto;
-    var step = p.step || 1, locale = p.locale || 'en-US';
+    var step = p.step || 1, locale = useLocale(p.locale) || 'en-US';
     var digits = p.precision != null ? p.precision : inputsDecimals(step);
     var vs = useControlled(p.value, p.defaultValue == null ? null : p.defaultValue), value = vs[0], setValue = vs[1];
     var seps = inputsSeps(locale);
@@ -3393,7 +4160,7 @@
 
     return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
       h('div', { className: 'g-num' },
-        stepper(-1, 'remove', p.decrementLabel || 'Decrease', atMin),
+        stepper(-1, 'remove', p.decrementLabel || t('numberInput.decrease'), atMin),
         p.prefix && h('span', { className: 'g-addon' }, p.prefix),
         h('input', {
           id: id, ref: input, className: 'g-input g-num-input', type: 'text', role: 'spinbutton', inputMode: 'decimal', autoComplete: 'off',
@@ -3405,10 +4172,11 @@
           onFocus: function () { editing.current = true; }, onBlur: onBlur, onChange: onText, onKeyDown: onKey
         }),
         p.suffix && h('span', { className: 'g-addon' }, p.suffix),
-        stepper(1, 'add', p.incrementLabel || 'Increase', atMax)));
+        stepper(1, 'add', p.incrementLabel || t('numberInput.increase'), atMax)));
   }
 
   function MultiSelect(p) {
+    var t = useT();
     var auto = useId(), id = p.id || auto;
     var opts = p.options || [];
     var vs = useControlled(p.value, p.defaultValue || []), value = vs[0], setValue = vs[1];
@@ -3447,13 +4215,13 @@
     function add(it) {
       if (!it || it.disabled || full) return;
       change(value.concat([it.value]));
-      setMsg('Added ' + it.label);
+      setMsg(t('multiSelect.added', { name: it.label }));
       setQuery('');
       setActive(0);
     }
     function remove(v) {
       change(value.filter(function (x) { return x !== v; }));
-      setMsg('Removed ' + labelOf(v));
+      setMsg(t('multiSelect.removed', { name: labelOf(v) }));
       if (input.current) input.current.focus();
     }
     function onKey(e) {
@@ -3490,7 +4258,7 @@
             var label = labelOf(v);
             return h('span', { key: v, className: 'g-tag' },
               h('span', { className: 'g-tag-label', title: label }, label),
-              h('button', { type: 'button', className: 'g-tag-x', disabled: p.disabled, 'aria-label': 'Remove ' + label, onClick: function () { remove(v); } }, h(Icon, { name: 'close', size: 12 })));
+              h('button', { type: 'button', className: 'g-tag-x', disabled: p.disabled, 'aria-label': t('multiSelect.remove', { name: label }), onClick: function () { remove(v); } }, h(Icon, { name: 'close', size: 12 })));
           }),
           h('input', {
             id: id, ref: input, className: 'g-ms-input', role: 'combobox', autoComplete: 'off',
@@ -3510,8 +4278,8 @@
               onPointerMove: function () { if (!o.disabled) setActive(i); },
               onPointerDown: function (e) { e.preventDefault(); },
               onClick: function () { add(o); }
-            }, o.create ? h('span', null, 'Create "', o.label, '"') : h('span', null, mark(o)), o.create && h(Icon, { name: 'plus' }));
-          }) : h('li', { className: 'g-option g-empty', role: 'presentation' }, p.emptyText || 'No results')),
+            }, o.create ? h('span', null, t('multiSelect.create', { name: o.label })) : h('span', null, mark(o)), o.create && h(Icon, { name: 'plus' }));
+          }) : h('li', { className: 'g-option g-empty', role: 'presentation' }, p.emptyText || t('multiSelect.empty'))),
         h('div', { className: 'g-sr', 'aria-live': 'polite' }, msg)));
   }
 
@@ -3531,6 +4299,7 @@
     function kanbanRamp(depth) { return Math.round(2 + 8 * clamp(depth / KANBAN_ZONE)); }
 
     function Kanban(p) {
+      var t = useT();
       var vs = useControlled(p.columns, p.defaultColumns || []), cols = vs[0], setCols = vs[1];
       var ds = useState(null), drag = ds[0], setDrag = ds[1];
       var ms = useState(''), msg = ms[0], setMsg = ms[1];
@@ -3584,12 +4353,12 @@
 
       function commit(d, item) {
         var from = { column: cols[d.fromCol].id, index: d.fromIdx }, to = { column: cols[d.col].id, index: d.over };
-        if (d.fromCol === d.col && d.fromIdx === d.over) { setMsg(name(item) + ' dropped in place.'); return; }
+        if (d.fromCol === d.col && d.fromIdx === d.over) { setMsg(t('sortable.dropped', { name: name(item) })); return; }
         var items = kanbanView(cols, d);
         var next = cols.map(function (c, ci) { return Object.assign({}, c, { items: items[ci] }); });
         setCols(next);
         if (p.onChange) p.onChange(next, { itemId: item.id, from: from, to: to });
-        setMsg('Moved ' + name(item) + ' to ' + cols[d.col].title + ', position ' + (d.over + 1) + ' of ' + items[d.col].length + '.');
+        setMsg(t('kanban.moved', { name: name(item), column: cols[d.col].title, pos: d.over + 1, n: items[d.col].length }));
       }
 
       function onPointerDown(e, item, ci, idx) {
@@ -3629,7 +4398,7 @@
             // A card that changes column is remounted; capture on the board so touch keeps sending events.
             if (boardRef.current.setPointerCapture) boardRef.current.setPointerCapture(pid);
             document.body.classList.add('g-dragging');
-            setMsg('Picked up ' + name(item) + '.');
+            setMsg(t('sortable.picked', { name: name(item) }));
           }
           ev.preventDefault();
           last = { x: ev.clientX, y: ev.clientY };
@@ -3666,7 +4435,7 @@
           if (d && d.kb) { commit(d, item); setDrag(null); }
           else {
             setDrag({ id: item.id, fromCol: ci, fromIdx: idx, col: ci, over: idx, kb: true });
-            setMsg('Picked up ' + name(item) + ' from ' + cols[ci].title + ', position ' + (idx + 1) + ' of ' + cols[ci].items.length + '. Arrow keys move it, Space drops it, Escape cancels.');
+            setMsg(t('kanban.pickedKeyboard', { name: name(item), column: cols[ci].title, pos: idx + 1, n: cols[ci].items.length }));
           }
           return;
         }
@@ -3674,7 +4443,7 @@
         if (e.key === 'Escape' || e.key === 'Tab') {
           if (e.key === 'Escape') { e.preventDefault(); focusId.current = item.id; }
           setDrag(null);
-          setMsg('Move cancelled.');
+          setMsg(t('sortable.cancelled'));
           return;
         }
         var dc = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
@@ -3688,7 +4457,7 @@
         if (col === d.col && over === d.over) return;
         focusId.current = item.id;
         setDrag(Object.assign({}, d, { col: col, over: over }));
-        setMsg(name(item) + ', ' + cols[col].title + ', position ' + (over + 1) + ' of ' + (size + 1) + '.');
+        setMsg(t('kanban.position', { name: name(item), column: cols[col].title, pos: over + 1, n: size + 1 }));
       }
 
       function content(it) {
@@ -3697,7 +4466,7 @@
       var ghostItem = drag && !drag.kb ? cols[drag.fromCol].items[drag.fromIdx] : null;
 
       return h('div', { className: cx('g-kanban', p.className) },
-        h('p', { id: auto + 'help', className: 'g-sr' }, 'Press Space to pick up a card, Up and Down to move it in the column, Left and Right to move it to another column, Space to drop it and Escape to cancel.'),
+        h('p', { id: auto + 'help', className: 'g-sr' }, t('kanban.help')),
         h('div', { className: 'g-kanban-board', ref: boardRef },
           cols.map(function (col, ci) {
             var items = view[ci], n = items.length, over = col.limit != null && n > col.limit;
@@ -3708,10 +4477,10 @@
               h('header', { className: 'g-kanban-head' },
                 h('h3', { className: 'g-kanban-title' }, col.title),
                 over
-                  ? h(Badge, { tone: 'warning', dot: true }, n + ' / ' + col.limit, h('span', { className: 'g-sr' }, ', over the limit'))
+                  ? h(Badge, { tone: 'warning', dot: true }, n + ' / ' + col.limit, h('span', { className: 'g-sr' }, t('kanban.overLimit')))
                   : h('span', { className: 'g-kanban-count' }, n, col.limit != null && ' / ' + col.limit)),
               h('ul', {
-                className: 'g-kanban-list', 'aria-label': col.title + ' cards',
+                className: 'g-kanban-list', 'aria-label': t('kanban.cards', { title: col.title }),
                 ref: function (el) { if (el) listEls.current[ci] = el; }
               }, items.map(function (it) {
                 var id = String(it.id);
@@ -3720,7 +4489,7 @@
                 var fromIdx = isDrag ? drag.fromIdx : idx, fromCol = isDrag ? drag.fromCol : ci;
                 var handlers = {
                   tabIndex: p.disabled ? -1 : 0,
-                  'aria-roledescription': 'sortable card',
+                  'aria-roledescription': t('kanban.card'),
                   'aria-describedby': auto + 'help',
                   'aria-pressed': isDrag && drag.kb ? true : undefined,
                   onPointerDown: function (e) { onPointerDown(e, it, fromCol, fromIdx); },
@@ -3731,10 +4500,10 @@
                   ref: function (el) { if (el) els.current[id] = el; else delete els.current[id]; },
                   className: cx('g-kanban-card', isDrag && (drag.kb ? 'is-lifted' : 'is-placeholder'), !p.handle && !p.disabled && 'g-kanban-grab')
                 }, p.handle ? {} : handlers),
-                  p.handle && h('button', Object.assign({ type: 'button', className: 'g-sort-handle', 'aria-label': 'Move ' + name(it) }, handlers), h(Icon, { name: 'grip' })),
+                  p.handle && h('button', Object.assign({ type: 'button', className: 'g-sort-handle', 'aria-label': t('kanban.move', { name: name(it) }) }, handlers), h(Icon, { name: 'grip' })),
                   content(it));
               })),
-              n === 0 && h('div', { className: 'g-kanban-empty' }, 'No cards. Drop one here.'),
+              n === 0 && h('div', { className: 'g-kanban-empty' }, t('kanban.empty')),
               p.footer && h('div', { className: 'g-kanban-foot' }, p.footer(col)));
           })),
         ghostItem && h('div', {
@@ -3744,6 +4513,215 @@
           p.handle && h('span', { className: 'g-sort-handle' }, h(Icon, { name: 'grip' })),
           content(ghostItem))),
         h('div', { className: 'g-sr', 'aria-live': 'assertive' }, msg));
+    }
+
+  // part: mobile
+  // @exports TabBar, AppBar, BottomSheet, ActionSheet
+  // @previews TabBar, AppBar, BottomSheet, ActionSheet, TemplateMobile
+    function mobileCount(n) { return n > 99 ? '99+' : String(n); }
+
+    function TabBar(p) {
+      var t = useT();
+      var items = p.items || [];
+      var vs = useControlled(p.value, p.defaultValue != null ? p.defaultValue : items[0] && items[0].value), value = vs[0], setValue = vs[1];
+      function pick(v) { setValue(v); if (p.onChange) p.onChange(v); }
+      function onKey(e) {
+        var els = Array.prototype.slice.call(e.currentTarget.querySelectorAll('.g-mob-tab:not(:disabled)'));
+        var i = els.indexOf(document.activeElement), n = null;
+        if (e.key === 'ArrowRight') n = els[(i + 1) % els.length];
+        else if (e.key === 'ArrowLeft') n = els[(i - 1 + els.length) % els.length];
+        else if (e.key === 'Home') n = els[0];
+        else if (e.key === 'End') n = els[els.length - 1];
+        if (!n) return;
+        e.preventDefault();
+        n.focus();
+      }
+      return h('nav', {
+        'aria-label': p.label || t('mobile.tabbar.label', 'Main navigation'),
+        className: cx('g-mob-tabbar', p.fixed === false && 'is-static', p.className), onKeyDown: onKey
+      },
+        h('ul', { className: 'g-mob-tabs' }, items.slice(0, 5).map(function (it) {
+          var on = it.value === value;
+          var count = it.badge > 0 ? it.badge : 0;
+          var props = {
+            className: cx('g-mob-tab', on && 'is-on'), disabled: it.disabled,
+            'aria-current': on ? 'page' : undefined, tabIndex: on || (value == null && it === items[0]) ? 0 : -1,
+            'aria-label': count ? it.label + ', ' + count + ' ' + t('mobile.tabbar.unread', 'unread') : undefined,
+            onClick: function (e) { pick(it.value); if (it.onClick) it.onClick(e); }
+          };
+          var inner = [
+            h('span', { key: 'i', className: 'g-mob-tab-icon' }, h(Icon, { name: it.icon, size: 24 }), count > 0 && h('span', { className: 'g-mob-tab-badge', 'aria-hidden': true }, mobileCount(count))),
+            h('span', { key: 'l', className: 'g-mob-tab-label' }, it.label)
+          ];
+          return h('li', { key: it.value, className: 'g-mob-tabs-item' },
+            it.href ? h('a', Object.assign({ href: it.href }, props), inner) : h('button', Object.assign({ type: 'button' }, props), inner));
+        })));
+    }
+
+    function AppBar(p) {
+      var t = useT();
+      var bar = useRef(null), large = useRef(null);
+      var cs = useState(false), collapsed = cs[0], setCollapsed = cs[1];
+      var actions = (p.actions || []).slice(0, 2);
+      var isLarge = !!p.large;
+      useEffect(function () {
+        if (!isLarge) { setCollapsed(false); return; }
+        var target = (p.scrollRef && p.scrollRef.current) || window;
+        function update() {
+          if (!large.current || !bar.current) return;
+          setCollapsed(large.current.getBoundingClientRect().bottom <= bar.current.getBoundingClientRect().bottom + 8);
+        }
+        update();
+        target.addEventListener('scroll', update, { passive: true });
+        return function () { target.removeEventListener('scroll', update); };
+      }, [isLarge, p.scrollRef]);
+      return h(React.Fragment, null,
+        h('header', { ref: bar, className: cx('g-mob-appbar', isLarge && 'has-large', collapsed && 'is-collapsed', p.className) },
+          h('div', { className: 'g-mob-appbar-row' },
+            p.onBack && h(IconButton, { icon: 'arrow_back', variant: 'ghost', className: 'g-mob-act g-mob-back', 'aria-label': p.backLabel || t('mobile.back', 'Back'), onClick: p.onBack }),
+            isLarge
+              ? h('span', { className: 'g-mob-appbar-title', 'aria-hidden': true }, p.title)
+              : h('h1', { className: 'g-mob-appbar-title' }, p.title),
+            h('div', { className: 'g-mob-appbar-actions' }, actions.map(function (a, i) {
+              return h(IconButton, { key: i, icon: a.icon, variant: 'ghost', className: 'g-mob-act', 'aria-label': a.label, onClick: a.onClick });
+            })))),
+        isLarge && h('div', { ref: large, className: 'g-mob-large' }, h('h1', { className: 'g-mob-large-title' }, p.title)));
+    }
+
+    function mobileSnapPx(s, H, auto) {
+      var px = s === 'auto' ? auto : typeof s === 'number' ? s : /%$/.test(s) ? H * parseFloat(s) / 100 : parseFloat(s);
+      return Math.max(0, Math.min(H, px));
+    }
+
+    function BottomSheet(p) {
+      var t = useT();
+      var vs = useControlled(p.open, !!p.defaultOpen), open = vs[0], setOpenRaw = vs[1];
+      var ss = useControlled(p.snap, p.defaultSnap || 0), snap = ss[0], setSnapRaw = ss[1];
+      var ds = useState(null), dragH = ds[0], setDragH = ds[1];
+      var overlay = useRef(null), panel = useRef(null), back = useRef(null), drag = useRef(null), moved = useRef(false), dragEnd = useRef(0), auto = useId();
+      var snaps = p.snapPoints && p.snapPoints.length ? p.snapPoints : ['50%'];
+      var idx = Math.max(0, Math.min(snaps.length - 1, snap));
+      function setOpen(v) { setOpenRaw(v); if (p.onOpenChange) p.onOpenChange(v); }
+      function setSnap(i) { setSnapRaw(i); if (p.onSnapChange) p.onSnapChange(i); }
+      function close() { setOpen(false); }
+
+      useEffect(function () {
+        if (!open) return;
+        back.current = document.activeElement;
+        var f = panel.current.querySelector('[data-autofocus]');
+        (f || panel.current).focus({ preventScroll: true });
+        var root = document.documentElement, prev = root.style.overflow;
+        if (!p.contained) root.style.overflow = 'hidden';
+        return function () { root.style.overflow = prev; if (back.current && back.current.focus) back.current.focus(); };
+      }, [open]);
+
+      function onKey(e) {
+        if (e.key === 'Escape') { e.stopPropagation(); close(); return; }
+        if (e.key !== 'Tab') return;
+        var f = panel.current.querySelectorAll('button:not(:disabled), input:not(:disabled), select, textarea, a[href], [tabindex="0"]');
+        if (!f.length) return;
+        var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && (document.activeElement === first || document.activeElement === panel.current)) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+
+      function px() {
+        var H = overlay.current.clientHeight, nat = panel.current.offsetHeight;
+        return { H: H, h: panel.current.offsetHeight, list: snaps.map(function (s) { return mobileSnapPx(s, H, nat); }) };
+      }
+      function onDown(e) {
+        if (e.button > 0 || (e.target.closest('button') && !e.target.closest('[data-handle]'))) return;
+        var m = px();
+        drag.current = { y0: e.clientY, h0: m.h, list: m.list, lastY: e.clientY, lastT: e.timeStamp, v: 0 };
+        moved.current = false;
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) { /* synthetic or finished pointer */ }
+      }
+      function onMove(e) {
+        var d = drag.current;
+        if (!d) return;
+        var dy = e.clientY - d.y0;
+        if (Math.abs(dy) >= 4) moved.current = true;
+        if (!moved.current) return;
+        var dt = Math.max(e.timeStamp - d.lastT, 1);
+        d.v = Math.max(-3, Math.min(3, (e.clientY - d.lastY) / dt));
+        d.lastY = e.clientY; d.lastT = e.timeStamp;
+        setDragH(Math.max(0, Math.min(Math.max.apply(null, d.list), d.h0 - dy)));
+      }
+      function onUp(e) {
+        var d = drag.current;
+        drag.current = null;
+        try { e.currentTarget.releasePointerCapture(e.pointerId); } catch (err) { /* already released */ }
+        if (!d || !moved.current) { setDragH(null); return; }
+        dragEnd.current = performance.now();
+        var cur = Math.max(0, Math.min(Math.max.apply(null, d.list), d.h0 - (e.clientY - d.y0)));
+        var fin = cur - d.v * 120, best = -1, bd = Math.abs(fin);
+        d.list.forEach(function (s, i) { if (Math.abs(fin - s) < bd) { bd = Math.abs(fin - s); best = i; } });
+        setDragH(null);
+        if (best < 0) { close(); return; }
+        if (best !== idx) setSnap(best);
+      }
+      function onCancel() { drag.current = null; setDragH(null); }
+      function stepSnap(dir) {
+        var n = Math.max(0, Math.min(snaps.length - 1, idx + dir));
+        if (n !== idx) setSnap(n);
+      }
+      function onHandleKey(e) {
+        if (e.key === 'ArrowUp') { e.preventDefault(); stepSnap(1); }
+        else if (e.key === 'ArrowDown') { e.preventDefault(); stepSnap(-1); }
+      }
+      function onHandleClick() {
+        if (performance.now() - dragEnd.current < 100) return;
+        setSnap((idx + 1) % snaps.length);
+      }
+
+      var snapCss = snaps[idx];
+      var height = dragH != null ? dragH + 'px' : snapCss === 'auto' ? 'auto' : typeof snapCss === 'number' ? snapCss + 'px' : snapCss;
+      var resizable = snaps.length > 1;
+
+      return h(React.Fragment, null,
+        p.trigger && React.cloneElement(p.trigger, { onClick: function () { setOpen(true); }, 'aria-haspopup': 'dialog' }),
+        open && h('div', {
+          ref: overlay, className: cx('g-mob-scrim', p.contained && 'is-contained'),
+          onPointerDown: function (e) { if (e.target === e.currentTarget) close(); }
+        },
+          h('div', {
+            ref: panel, role: 'dialog', 'aria-modal': true, 'aria-labelledby': p.title ? auto + 't' : undefined, 'aria-label': p.title ? undefined : p.label,
+            tabIndex: -1, className: cx('g-mob-sheet', dragH != null && 'is-drag', p.className), style: { height: height }, onKeyDown: onKey
+          },
+            h('div', { className: 'g-mob-sheet-head', onPointerDown: onDown, onPointerMove: onMove, onPointerUp: onUp, onPointerCancel: onCancel },
+              resizable
+                ? h('button', {
+                  type: 'button', className: 'g-mob-grab', 'data-handle': true, 'aria-label': t('mobile.sheet.resize', 'Resize sheet'),
+                  onClick: onHandleClick, onKeyDown: onHandleKey
+                }, h('span', { className: 'g-mob-grab-bar' }))
+                : h('div', { className: 'g-mob-grab', 'data-handle': true, 'aria-hidden': true }, h('span', { className: 'g-mob-grab-bar' })),
+              (p.title || p.hideClose !== true) && h('div', { className: 'g-mob-sheet-bar' },
+                p.title ? h('h2', { id: auto + 't', className: 'g-mob-sheet-title' }, p.title) : h('span', { className: 'g-mob-sheet-title' }),
+                p.hideClose !== true && h(IconButton, { icon: 'close', variant: 'ghost', className: 'g-mob-act', 'aria-label': t('mobile.sheet.close', 'Close'), onClick: close }))),
+            h('div', { className: 'g-mob-sheet-body' }, typeof p.children === 'function' ? p.children(close) : p.children),
+            p.footer && h('footer', { className: 'g-mob-sheet-foot' }, typeof p.footer === 'function' ? p.footer(close) : p.footer))));
+    }
+
+    function ActionSheet(p) {
+      var t = useT();
+      var actions = p.actions || [];
+      var first = actions.findIndex(function (a) { return !a.disabled; });
+      return h(BottomSheet, {
+        open: p.open, defaultOpen: p.defaultOpen, onOpenChange: p.onOpenChange, trigger: p.trigger, contained: p.contained,
+        title: p.title, label: p.label, snapPoints: ['auto'], hideClose: true, className: cx('g-mob-actions', p.className)
+      }, function (close) {
+        return [
+          p.description && h('p', { key: 'd', className: 'g-mob-actions-desc' }, p.description),
+          h('ul', { key: 'a', className: 'g-mob-actions-list' }, actions.map(function (a, i) {
+            return h('li', { key: i }, h('button', {
+              type: 'button', disabled: a.disabled, 'data-autofocus': i === first ? true : undefined,
+              className: cx('g-mob-action', a.tone === 'danger' && 'is-danger'),
+              onClick: function () { close(); if (a.onSelect) a.onSelect(); else if (p.onSelect) p.onSelect(a); }
+            }, a.icon && h(Icon, { name: a.icon, size: 20 }), a.label));
+          })),
+          h('button', { key: 'c', type: 'button', className: 'g-mob-action g-mob-cancel', onClick: close }, p.cancelLabel || t('mobile.action.cancel', 'Cancel'))
+        ];
+      });
     }
 
   // part: structure
@@ -3780,6 +4758,7 @@
     }
 
     function Resizable(p) {
+      var t = useT();
       var panels = React.Children.toArray(p.children).filter(React.isValidElement);
       var vertical = p.direction === 'vertical', auto = useId();
       var vs = useControlled(p.sizes, null), setSizes = vs[1];
@@ -3837,7 +4816,7 @@
           kids.push(h('div', {
             key: 'h' + j, role: 'separator', tabIndex: 0,
             'aria-orientation': vertical ? 'horizontal' : 'vertical',
-            'aria-label': panels[j].props.label ? 'Resize ' + panels[j].props.label : 'Resize panels',
+            'aria-label': panels[j].props.label ? t('resizable.resize', { name: panels[j].props.label }) : t('resizable.resizePanels'),
             'aria-controls': auto + 'p' + j,
             'aria-valuenow': Math.round(sizes[j]), 'aria-valuemin': Math.round(r.lo), 'aria-valuemax': Math.round(r.hi),
             className: cx('g-resize-handle', dragging === j && 'is-drag'),
@@ -4005,6 +4984,7 @@
     }
 
     function NavigationMenu(p) {
+      var t = useT();
       var items = p.items || [];
       var auto = useId();
       var os = useState(p.defaultOpen != null ? p.defaultOpen : -1), open = os[0], setOpen = os[1];
@@ -4067,7 +5047,7 @@
         if (open >= 0 && e.relatedTarget && !root.current.contains(e.relatedTarget)) close();
       }
 
-      return h('nav', { 'aria-label': p.label || 'Main', className: cx('g-navmenu', p.className), ref: root, onKeyDown: onKeyDown, onBlur: onBlur },
+      return h('nav', { 'aria-label': p.label || t('navigationMenu.label'), className: cx('g-navmenu', p.className), ref: root, onKeyDown: onKeyDown, onBlur: onBlur },
         h('ul', { className: 'g-navmenu-list' }, items.map(function (it, i) {
           var links = it.links, on = open === i, pid = auto + 'p' + i;
           var cols = links && (it.columns || (links.length > 3 ? 2 : 1));
@@ -4148,17 +5128,18 @@
   // @exports AppShell, PageHeader
   // @previews TemplateLogin, TemplateDashboard, TemplateTablePage, TemplateSettings, TemplateLanding, AppShell, PageHeader
   function AppShell(p) {
+    var t = useT();
     var os = useState(false), open = os[0], setOpen = os[1];
     var nav = { sections: p.sections || [], header: p.header, footer: p.footer, label: p.label };
     return h('div', { className: cx('g-shell', p.className), style: p.height ? { height: p.height } : undefined },
       h('div', { className: 'g-shell-side' }, h(Sidebar, nav)),
       h(Sheet, {
-        open: open, onOpenChange: setOpen, side: 'left', title: p.menuTitle || 'Menu',
+        open: open, onOpenChange: setOpen, side: 'left', title: p.menuTitle || t('appShell.menu'),
         children: h('div', { className: 'g-shell-nav' }, h(Sidebar, nav))
       }),
       h('div', { className: 'g-shell-main' },
         h('div', { className: 'g-shell-bar' },
-          h(IconButton, { icon: 'menu', variant: 'ghost', className: 'g-shell-menu', 'aria-label': 'Open menu', 'aria-haspopup': 'dialog', onClick: function () { setOpen(true); } }),
+          h(IconButton, { icon: 'menu', variant: 'ghost', className: 'g-shell-menu', 'aria-label': t('appShell.openMenu'), 'aria-haspopup': 'dialog', onClick: function () { setOpen(true); } }),
           p.breadcrumb && h(Breadcrumb, { items: p.breadcrumb, className: 'g-shell-crumbs' }),
           h('div', { className: 'g-shell-search' }, p.search),
           p.actions && h('div', { className: 'g-shell-actions' }, p.actions)),
@@ -4177,8 +5158,9 @@
   }
 
   window.Grid = Object.assign(window.Grid || {}, {
-    Meter: Meter, Knob: Knob, Fader: Fader, ChannelStrip: ChannelStrip, Spectrum: Spectrum, Waveform: Waveform, Transport: Transport, XYPad: XYPad, Sparkline: Sparkline, BarChart: BarChart, LineChart: LineChart, DateRangePicker: DateRangePicker, Stepper: Stepper, FlowGraph: FlowGraph, FileInput: FileInput, DownloadButton: DownloadButton, NumberInput: NumberInput, MultiSelect: MultiSelect, Kanban: Kanban, Resizable: Resizable, ResizablePanel: ResizablePanel, Tree: Tree, Menubar: Menubar, NavigationMenu: NavigationMenu, Toolbar: Toolbar, AppShell: AppShell, PageHeader: PageHeader,
-    GridProvider: GridProvider,
+    Meter: Meter, Knob: Knob, Fader: Fader, ChannelStrip: ChannelStrip, Spectrum: Spectrum, Waveform: Waveform, Transport: Transport, XYPad: XYPad, MaskedInput: MaskedInput, CpfInput: CpfInput, CnpjInput: CnpjInput, PhoneInput: PhoneInput, CepInput: CepInput, isCpf: isCpf, isCnpj: isCnpj, formatCpf: formatCpf, formatCnpj: formatCnpj, formatPhone: formatPhone, formatCep: formatCep, Sparkline: Sparkline, BarChart: BarChart, LineChart: LineChart, DateRangePicker: DateRangePicker, Stepper: Stepper, AlertDialog: AlertDialog, HoverCard: HoverCard, Stat: Stat, Timeline: Timeline, ChatThread: ChatThread, ChatMessage: ChatMessage, ChatComposer: ChatComposer, CodeBlock: CodeBlock, Banner: Banner, FlowGraph: FlowGraph, FileInput: FileInput, DownloadButton: DownloadButton, NumberInput: NumberInput, MultiSelect: MultiSelect, Kanban: Kanban, TabBar: TabBar, AppBar: AppBar, BottomSheet: BottomSheet, ActionSheet: ActionSheet, Resizable: Resizable, ResizablePanel: ResizablePanel, Tree: Tree, Menubar: Menubar, NavigationMenu: NavigationMenu, Toolbar: Toolbar, AppShell: AppShell, PageHeader: PageHeader,
+    GridProvider: GridProvider, fmt: gridFmt,
+    strings: gridStrings,
     Sortable: Sortable, Accordion: Accordion, Breadcrumb: Breadcrumb, Calendar: CalendarBox, Command: Command, CommandDialog: CommandDialog,
     Sheet: Sheet, Toaster: Toaster, toast: toast, Toggle: Toggle, ToggleGroup: ToggleGroup, Pagination: Pagination,
     EmptyState: EmptyState, InputOTP: InputOTP, Sidebar: Sidebar, NativeSelect: NativeSelect, List: List, Carousel: Carousel,

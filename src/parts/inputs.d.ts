@@ -54,7 +54,7 @@ export interface NumberInputProps extends FieldProps {
   step?: number;
   /** Fixed decimal places. Default: the decimals of `step` */
   precision?: number;
-  /** Format and parse locale, default "en-US" */
+  /** Format and parse locale. Defaults to the GridProvider locale, then "en-US". */
   locale?: string;
   prefix?: React.ReactNode;
   suffix?: React.ReactNode;

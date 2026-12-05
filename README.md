@@ -23,9 +23,14 @@ python3 -I scripts/package.py             # project/package/ (grid.css, tokens.c
 python3 -I scripts/npm.py                 # npm/ (the @geisonjr/grid package: index.js, index.d.ts, CSS, Tailwind files)
 python3 -I scripts/check.py all           # render every preview in headless Chrome, print errors
 python3 -I scripts/check.py audio --theme dark --density compact
+python3 -I scripts/visual.py update       # render every preview to tests/visual/ (the baseline); --comp A,B for some
+python3 -I scripts/visual.py check        # render to harness/visual/ and compare with the baseline, diffs in harness/visual/diff/
+python3 -I scripts/a11y.py                # axe-core on every preview, light and dark; exit 1 on serious or critical; --json FILE
 ```
 
 `check.py` needs Google Chrome in `/Applications` and loads React from jsDelivr. Its output goes to `harness/` (ignored). "rendered nothing" for Progress and Skeleton is a known false positive.
+
+`visual.py` and `a11y.py` also need Chrome, and download React, axe-core and the Google fonts once into `harness/visual/vendor/`, so renders do not depend on the network. Previews with live motion (timers, animation frames) should stay still when `window.__GRID_STILL` is true.
 
 ## Using it in a project
 

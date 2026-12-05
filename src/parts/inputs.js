@@ -21,6 +21,7 @@ function inputsAccepts(file, accept) {
 function inputsSameFile(a, b) { return a.name === b.name && a.size === b.size && a.lastModified === b.lastModified; }
 
 function FileInput(p) {
+  var t = useT();
   var auto = useId(), id = p.id || auto;
   var fs = useControlled(p.files, p.defaultFiles || []), files = fs[0], setFiles = fs[1];
   var rs = useState([]), rejected = rs[0], setRejected = rs[1];
@@ -38,10 +39,10 @@ function FileInput(p) {
     var limit = p.multiple ? p.maxFiles : 1;
     var bad = [], added = 0;
     Array.prototype.slice.call(list).forEach(function (f) {
-      if (!inputsAccepts(f, p.accept)) bad.push(f.name + ': file type not accepted');
-      else if (p.maxSize != null && f.size > p.maxSize) bad.push(f.name + ': larger than ' + inputsSize(p.maxSize));
+      if (!inputsAccepts(f, p.accept)) bad.push(t('fileInput.rejectType', { name: f.name }));
+      else if (p.maxSize != null && f.size > p.maxSize) bad.push(t('fileInput.rejectSize', { name: f.name, size: inputsSize(p.maxSize) }));
       else if (base.some(function (x) { return inputsSameFile(x, f); })) return;
-      else if (limit != null && base.length >= limit) bad.push(f.name + ': ' + (limit === 1 ? 'only one file is allowed' : 'limit of ' + limit + ' files reached'));
+      else if (limit != null && base.length >= limit) bad.push(limit === 1 ? t('fileInput.rejectOne', { name: f.name }) : t('fileInput.rejectLimit', { name: f.name, n: limit }));
       else { base.push(f); added++; }
     });
     setRejected(bad);
@@ -62,14 +63,14 @@ function FileInput(p) {
 
   var top;
   if (compact) {
-    var label = !files.length ? 'No file chosen' : files.length === 1 ? files[0].name : files.length + ' files';
+    var label = !files.length ? t('fileInput.none') : files.length === 1 ? files[0].name : t('fileInput.count', { n: files.length });
     top = h('div', { className: 'g-file-btn' },
       native,
-      h(Button, { id: id, icon: 'upload', disabled: p.disabled, onClick: browse, 'aria-describedby': desc }, p.multiple ? 'Choose files' : 'Choose file'),
+      h(Button, { id: id, icon: 'upload', disabled: p.disabled, onClick: browse, 'aria-describedby': desc }, t(p.multiple ? 'fileInput.chooseMany' : 'fileInput.chooseOne')),
       h('span', { className: cx('g-file-btn-name', !files.length && 'is-empty'), title: label }, label),
       files.length > 0 && h(IconButton, {
         icon: 'close', variant: 'ghost', size: 'sm', disabled: p.disabled,
-        'aria-label': files.length === 1 ? 'Remove ' + files[0].name : 'Remove all files',
+        'aria-label': files.length === 1 ? t('fileInput.remove', { name: files[0].name }) : t('fileInput.removeAll'),
         onClick: function () { setRejected([]); commit([]); }
       }));
   } else {
@@ -82,15 +83,15 @@ function FileInput(p) {
     },
       native,
       h(Icon, { name: 'upload', className: 'g-drop-icon' }),
-      h('div', { className: 'g-drop-text' }, 'Drop files here or ',
-        h('button', { type: 'button', id: id, className: 'g-drop-browse', disabled: p.disabled, onClick: browse, 'aria-describedby': desc }, 'browse')));
+      h('div', { className: 'g-drop-text' }, t('fileInput.drop') + ' ',
+        h('button', { type: 'button', id: id, className: 'g-drop-browse', disabled: p.disabled, onClick: browse, 'aria-describedby': desc }, t('fileInput.browse'))));
   }
 
   return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
     top,
-    rejected.length > 0 && h('ul', { className: 'g-file-rejected g-error', role: 'alert' },
-      rejected.map(function (m, i) { return h('li', { key: i }, m); })),
-    !compact && files.length > 0 && h('ul', { className: 'g-files', 'aria-label': 'Selected files' }, files.map(function (f, i) {
+    rejected.length > 0 && h('div', { className: 'g-file-rejected g-error', role: 'alert' },
+      rejected.map(function (m, i) { return h('p', { key: i }, m); })),
+    !compact && files.length > 0 && h('ul', { className: 'g-files', 'aria-label': t('fileInput.list') }, files.map(function (f, i) {
       var st = prog[f.name], busy = st && (st.status === 'uploading' || (!st.status && st.value != null));
       return h('li', { key: f.name + i, className: 'g-file' },
         h(Icon, { name: 'description', className: 'g-file-icon' }),
@@ -98,10 +99,10 @@ function FileInput(p) {
         h('span', { className: 'g-file-size g-mono' }, inputsSize(f.size)),
         st && h('span', { className: cx('g-file-status', st.status === 'done' && 'is-done', st.status === 'error' && 'is-error') },
           busy && st.value != null && h('span', { className: 'g-mono g-tnum' }, Math.round(st.value) + '%'),
-          st.status === 'done' && [h(Icon, { key: 'i', name: 'check' }), st.message || 'Uploaded'],
-          st.status === 'error' && (st.message || 'Failed')),
-        h(IconButton, { icon: 'close', variant: 'ghost', size: 'sm', disabled: p.disabled, 'aria-label': 'Remove ' + f.name, onClick: function () { removeAt(i); } }),
-        busy && h(Progress, { className: 'g-file-bar', value: st.value, label: 'Uploading ' + f.name }));
+          st.status === 'done' && [h(Icon, { key: 'i', name: 'check' }), st.message || t('fileInput.uploaded')],
+          st.status === 'error' && (st.message || t('fileInput.failed'))),
+        h(IconButton, { icon: 'close', variant: 'ghost', size: 'sm', disabled: p.disabled, 'aria-label': t('fileInput.remove', { name: f.name }), onClick: function () { removeAt(i); } }),
+        busy && h(Progress, { className: 'g-file-bar', value: st.value, label: t('fileInput.uploading', { name: f.name }) }));
     })));
 }
 
@@ -119,6 +120,7 @@ function inputsSave(data, filename) {
 }
 
 function DownloadButton(p) {
+  var t = useT();
   var auto = useId();
   var ss = useState('idle'), status = ss[0], setStatus = ss[1];
   var alive = useRef(true), timer = useRef(0);
@@ -147,7 +149,7 @@ function DownloadButton(p) {
   }
 
   var working = status === 'working', pr = p.progress;
-  var label = status === 'done' ? 'Downloaded' : status === 'error' ? 'Retry' : working && pr != null ? 'Downloading ' + Math.round(pr) + '%' : (p.children || 'Download');
+  var label = status === 'done' ? t('download.done') : status === 'error' ? t('download.retry') : working && pr != null ? t('download.progress', { n: Math.round(pr) }) : (p.children || t('download.label'));
   return h('span', { className: cx('g-dl', p.className) },
     h(Button, {
       variant: p.variant, size: p.size, disabled: p.disabled, loading: working, onClick: run,
@@ -157,8 +159,8 @@ function DownloadButton(p) {
       h('span', null, label),
       status === 'idle' && p.sizeLabel && h('span', { className: 'g-dl-size g-mono' }, p.sizeLabel),
       working && pr != null && h('span', { className: 'g-dl-bar', 'aria-hidden': true, style: { width: Math.max(0, Math.min(100, pr)) + '%' } })),
-    status === 'error' && h('span', { id: auto + '-e', className: 'g-error', role: 'alert' }, p.errorText || 'Download failed'),
-    h('span', { className: 'g-sr', 'aria-live': 'polite' }, status === 'done' ? 'Downloaded' : ''));
+    status === 'error' && h('span', { id: auto + '-e', className: 'g-error', role: 'alert' }, p.errorText || t('download.failed')),
+    h('span', { className: 'g-sr', 'aria-live': 'polite' }, status === 'done' ? t('download.done') : ''));
 }
 
 function inputsDecimals(n) {
@@ -185,8 +187,9 @@ function inputsParse(text, seps) {
 }
 
 function NumberInput(p) {
+  var t = useT();
   var auto = useId(), id = p.id || auto;
-  var step = p.step || 1, locale = p.locale || 'en-US';
+  var step = p.step || 1, locale = useLocale(p.locale) || 'en-US';
   var digits = p.precision != null ? p.precision : inputsDecimals(step);
   var vs = useControlled(p.value, p.defaultValue == null ? null : p.defaultValue), value = vs[0], setValue = vs[1];
   var seps = inputsSeps(locale);
@@ -279,7 +282,7 @@ function NumberInput(p) {
 
   return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
     h('div', { className: 'g-num' },
-      stepper(-1, 'remove', p.decrementLabel || 'Decrease', atMin),
+      stepper(-1, 'remove', p.decrementLabel || t('numberInput.decrease'), atMin),
       p.prefix && h('span', { className: 'g-addon' }, p.prefix),
       h('input', {
         id: id, ref: input, className: 'g-input g-num-input', type: 'text', role: 'spinbutton', inputMode: 'decimal', autoComplete: 'off',
@@ -291,10 +294,11 @@ function NumberInput(p) {
         onFocus: function () { editing.current = true; }, onBlur: onBlur, onChange: onText, onKeyDown: onKey
       }),
       p.suffix && h('span', { className: 'g-addon' }, p.suffix),
-      stepper(1, 'add', p.incrementLabel || 'Increase', atMax)));
+      stepper(1, 'add', p.incrementLabel || t('numberInput.increase'), atMax)));
 }
 
 function MultiSelect(p) {
+  var t = useT();
   var auto = useId(), id = p.id || auto;
   var opts = p.options || [];
   var vs = useControlled(p.value, p.defaultValue || []), value = vs[0], setValue = vs[1];
@@ -333,13 +337,13 @@ function MultiSelect(p) {
   function add(it) {
     if (!it || it.disabled || full) return;
     change(value.concat([it.value]));
-    setMsg('Added ' + it.label);
+    setMsg(t('multiSelect.added', { name: it.label }));
     setQuery('');
     setActive(0);
   }
   function remove(v) {
     change(value.filter(function (x) { return x !== v; }));
-    setMsg('Removed ' + labelOf(v));
+    setMsg(t('multiSelect.removed', { name: labelOf(v) }));
     if (input.current) input.current.focus();
   }
   function onKey(e) {
@@ -376,7 +380,7 @@ function MultiSelect(p) {
           var label = labelOf(v);
           return h('span', { key: v, className: 'g-tag' },
             h('span', { className: 'g-tag-label', title: label }, label),
-            h('button', { type: 'button', className: 'g-tag-x', disabled: p.disabled, 'aria-label': 'Remove ' + label, onClick: function () { remove(v); } }, h(Icon, { name: 'close', size: 12 })));
+            h('button', { type: 'button', className: 'g-tag-x', disabled: p.disabled, 'aria-label': t('multiSelect.remove', { name: label }), onClick: function () { remove(v); } }, h(Icon, { name: 'close', size: 12 })));
         }),
         h('input', {
           id: id, ref: input, className: 'g-ms-input', role: 'combobox', autoComplete: 'off',
@@ -396,7 +400,7 @@ function MultiSelect(p) {
             onPointerMove: function () { if (!o.disabled) setActive(i); },
             onPointerDown: function (e) { e.preventDefault(); },
             onClick: function () { add(o); }
-          }, o.create ? h('span', null, 'Create "', o.label, '"') : h('span', null, mark(o)), o.create && h(Icon, { name: 'plus' }));
-        }) : h('li', { className: 'g-option g-empty', role: 'presentation' }, p.emptyText || 'No results')),
+          }, o.create ? h('span', null, t('multiSelect.create', { name: o.label })) : h('span', null, mark(o)), o.create && h(Icon, { name: 'plus' }));
+        }) : h('li', { className: 'g-option g-empty', role: 'presentation' }, p.emptyText || t('multiSelect.empty'))),
       h('div', { className: 'g-sr', 'aria-live': 'polite' }, msg)));
 }

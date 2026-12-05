@@ -19,6 +19,7 @@ Filter bar for a `Table`. Inside a table's `toolbar` it reads the selection from
 - `onSearchChange(value)` shows a search input; `search`/`defaultSearch`, `searchLabel`, `searchPlaceholder`.
 - `filters`: `{value, label}[]` drawn as toggle chips; `filterType` (`multiple` by default or `single`), `filterValue`/`defaultFilterValue`, `onFilterChange`, `filterLabel`.
 - With rows selected the right side shows "N selected" (announced politely), `bulkActions` and a Clear button. With none selected it shows `children`, for actions like "New invoice".
+- Row selection counts, the search label and the empty text come from `GridProvider`; `empty`, `searchPlaceholder` and `searchLabel` override them.
 
 Do: right-align money and counts.
 Don't: colour whole rows; put a `Badge` in a status column.

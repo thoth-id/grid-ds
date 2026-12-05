@@ -11,6 +11,7 @@ export interface SparklineProps {
   height?: number;
   showLast?: boolean;
   format?: (value: number) => string;
+  /** BCP 47 tag. Defaults to the GridProvider locale. */
   locale?: string;
   label?: string;
   className?: string;
@@ -31,6 +32,7 @@ export interface BarChartProps {
   height?: number;
   format?: (value: number) => string;
   axisFormat?: (value: number) => string;
+  /** BCP 47 tag. Defaults to the GridProvider locale. */
   locale?: string;
   thresholds?: ChartThreshold[];
   label?: string;
@@ -54,6 +56,7 @@ export interface LineChartProps {
   format?: (value: number) => string;
   axisFormat?: (value: number) => string;
   xFormat?: (x: number, full?: boolean) => string;
+  /** BCP 47 tag. Defaults to the GridProvider locale. */
   locale?: string;
   yMin?: number;
   yMax?: number;

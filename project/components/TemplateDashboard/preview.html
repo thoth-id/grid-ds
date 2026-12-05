@@ -2,7 +2,7 @@
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>TemplateDashboard</title>
-<style>body{margin:0;padding:0}.metric{font:600 24px/30px var(--font-sans);white-space:nowrap;letter-spacing:-0.01em;font-variant-numeric:tabular-nums}.delta{display:flex;white-space:nowrap;align-items:center;gap:8px;margin-top:8px;color:var(--ink-muted);font-size:13px}.split{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:24px;align-items:start}.spark{margin-top:12px}.kpi{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:1100px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}.card-flush .g-card-body{padding:0}@media (max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}</style>
+<style>body{margin:0;padding:0}.split{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:24px;align-items:start}.kpi{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:1100px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}.card-flush .g-card-body{padding:0}@media (max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}</style>
 </head>
 <body>
 <div id="root"></div>
@@ -21,7 +21,11 @@ var cols = [
   {key: 'customer', label: 'Customer', sortable: true},
   {key: 'status', label: 'Status', width: 120, render: function (r) { return h(G.Badge, {tone: tone[r.status], dot: true}, r.status); }},
   {key: 'total', label: 'Total', numeric: true, align: 'right', width: 140}];
-var metrics = [['Revenue', 'R$ 248.310', '+12,4%', 'success', [6.1, 6.8, 6.4, 7.2, 7.9, 7.5, 8.3, 8.1, 8.9, 9.4]], ['Orders', '1.482', '+3,1%', 'success', [41, 44, 39, 47, 45, 48, 46, 50, 49, 52]], ['Average ticket', 'R$ 167,55', '-1,8%', 'warning', [171, 169, 172, 170, 168, 169, 167, 168, 166, 167]], ['Refund rate', '2,3%', '+0,2 pp', 'danger', [2.0, 2.1, 2.1, 2.2, 2.1, 2.3, 2.2, 2.4, 2.2, 2.3]]];
+var metrics = [
+  {label: 'Revenue', value: 'R$ 248.310', delta: '+12,4%', trend: 'up', data: [6.1, 6.8, 6.4, 7.2, 7.9, 7.5, 8.3, 8.1, 8.9, 9.4]},
+  {label: 'Orders', value: '1.482', delta: '+3,1%', trend: 'up', data: [41, 44, 39, 47, 45, 48, 46, 50, 49, 52]},
+  {label: 'Average ticket', value: 'R$ 167,55', delta: '-1,8%', trend: 'down', tone: 'warning', data: [171, 169, 172, 170, 168, 169, 167, 168, 166, 167]},
+  {label: 'Refund rate', value: '2,3%', delta: '+0,2 pp', trend: 'up', good: 'down', data: [2.0, 2.1, 2.1, 2.2, 2.1, 2.3, 2.2, 2.4, 2.2, 2.3]}];
 var days = [];
 for (var i = 0; i < 30; i++) { var d = new Date(2026, 10, 1 + i); days.push(d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2)); }
 var thisPeriod = [7.2, 6.8, 7.9, 8.1, 8.4, 8.0, 7.6, 8.8, 9.1, 8.7, 9.4, 9.9, 9.2, 8.9, 9.6, 10.2, 9.8, 10.5, 10.1, 9.7, 10.8, 11.2, 10.6, 11.4, 11.0, 10.4, 11.8, 12.1, 11.6, 12.4];
@@ -48,14 +52,14 @@ ReactDOM.createRoot(document.getElementById('root')).render(h(G.AppShell, {
   h(G.PageHeader, {title: 'Dashboard', description: 'Sales for the last 30 days.', actions: h(React.Fragment, null, h(G.Button, {icon: 'download'}, 'Export'), h(G.Button, {variant: 'primary', icon: 'plus'}, 'New order'))}),
   h('div', {className: 'g-shell-page g-shell-stack'},
     h(G.CardGrid, {className: 'kpi', minWidth: 160}, metrics.map(function (m) {
-      return h(G.Card, {key: m[0], title: m[0]}, h('div', {className: 'metric'}, m[1]), h('div', {className: 'delta'}, h(G.Badge, {tone: m[3]}, m[2]), 'vs last 30 days'), h('div', {className: 'spark'}, h(G.Sparkline, {data: m[4], label: m[0] + ', last 10 days'})));
+      return h(G.Stat, {key: m.label, label: m.label, value: m.value, delta: m.delta, trend: m.trend, good: m.good, tone: m.tone, caption: 'vs last 30 days', sparkline: h(G.Sparkline, {data: m.data, label: m.label + ', last 10 days'})});
     })),
-    h(G.Card, {title: 'Revenue per day', description: 'Daily revenue in thousands of reais.'},
+    h(G.Card, {headingLevel: 2, title: 'Revenue per day', description: 'Daily revenue in thousands of reais.'},
       h(G.LineChart, {label: 'Revenue per day, last 30 days', series: revenueSeries, locale: 'pt-BR', format: brl, axisFormat: function (v) { return String(v); }, height: 220})),
     h('div', {className: 'split'},
-      h(G.Card, {title: 'Recent orders', description: 'The latest 6 orders.', actions: h(G.Button, {size: 'sm', variant: 'ghost'}, 'View all'), className: 'card-flush'},
+      h(G.Card, {headingLevel: 2, title: 'Recent orders', description: 'The latest 6 orders.', actions: h(G.Button, {size: 'sm', variant: 'ghost'}, 'View all'), className: 'card-flush'},
         h(G.Table, {caption: 'Recent orders', columns: cols, rows: orders})),
-      h(G.Card, {title: 'Activity', className: 'card-flush'}, h(G.List, {label: 'Recent activity', items: activity}))))));
+      h(G.Card, {headingLevel: 2, title: 'Activity', className: 'card-flush'}, h(G.List, {label: 'Recent activity', items: activity}))))));
 </script>
 </body>
 </html>

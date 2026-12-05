@@ -31,6 +31,7 @@
   }
 
   function Resizable(p) {
+    var t = useT();
     var panels = React.Children.toArray(p.children).filter(React.isValidElement);
     var vertical = p.direction === 'vertical', auto = useId();
     var vs = useControlled(p.sizes, null), setSizes = vs[1];
@@ -88,7 +89,7 @@
         kids.push(h('div', {
           key: 'h' + j, role: 'separator', tabIndex: 0,
           'aria-orientation': vertical ? 'horizontal' : 'vertical',
-          'aria-label': panels[j].props.label ? 'Resize ' + panels[j].props.label : 'Resize panels',
+          'aria-label': panels[j].props.label ? t('resizable.resize', { name: panels[j].props.label }) : t('resizable.resizePanels'),
           'aria-controls': auto + 'p' + j,
           'aria-valuenow': Math.round(sizes[j]), 'aria-valuemin': Math.round(r.lo), 'aria-valuemax': Math.round(r.hi),
           className: cx('g-resize-handle', dragging === j && 'is-drag'),
@@ -256,6 +257,7 @@
   }
 
   function NavigationMenu(p) {
+    var t = useT();
     var items = p.items || [];
     var auto = useId();
     var os = useState(p.defaultOpen != null ? p.defaultOpen : -1), open = os[0], setOpen = os[1];
@@ -318,7 +320,7 @@
       if (open >= 0 && e.relatedTarget && !root.current.contains(e.relatedTarget)) close();
     }
 
-    return h('nav', { 'aria-label': p.label || 'Main', className: cx('g-navmenu', p.className), ref: root, onKeyDown: onKeyDown, onBlur: onBlur },
+    return h('nav', { 'aria-label': p.label || t('navigationMenu.label'), className: cx('g-navmenu', p.className), ref: root, onKeyDown: onKeyDown, onBlur: onBlur },
       h('ul', { className: 'g-navmenu-list' }, items.map(function (it, i) {
         var links = it.links, on = open === i, pid = auto + 'p' + i;
         var cols = links && (it.columns || (links.length > 3 ? 2 : 1));

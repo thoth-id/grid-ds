@@ -21,6 +21,7 @@ function audioKey(e, v, lo, hi, step) {
 }
 
 function Meter(p) {
+  var t = useT();
   var db = p.unit !== 'linear';
   var min = p.min != null ? p.min : db ? -60 : 0, max = p.max != null ? p.max : db ? 0 : 1;
   var vert = p.orientation !== 'horizontal';
@@ -70,11 +71,11 @@ function Meter(p) {
   var top = Math.max.apply(null, vals);
   var hit = p.clip && top >= max - (max - min) * 0.002;
   useEffect(function () { if (hit && !clipped) setClipped(true); }, [hit, clipped]);
-  var names = vals.length > 1 ? ['L', 'R'] : [];
+  var names = vals.length > 1 ? [t('audio.left'), t('audio.right')] : [];
   var text = vals.map(function (v, i) { return (names[i] ? names[i] + ' ' : '') + fmt(v); }).join(', ');
   var meter = h('div', {
     role: 'meter', className: cx('g-meter', vert ? 'g-meter--v' : 'g-meter--h', p.className),
-    'aria-label': p.label || 'Level', 'aria-valuemin': min, 'aria-valuemax': max,
+    'aria-label': p.label || t('meter.label'), 'aria-valuemin': min, 'aria-valuemax': max,
     'aria-valuenow': Math.round(audioClamp(top, min, max) * 100) / 100, 'aria-valuetext': text,
     style: { '--len': (p.length || (vert ? 160 : 200)) + 'px', '--th': (p.thickness || 10) + 'px' }
   }, vals.map(function (v, c) {
@@ -95,7 +96,7 @@ function Meter(p) {
   return h('div', { className: cx('g-meter-wrap', vert ? 'is-v' : 'is-h') }, meter,
     h('button', {
       type: 'button', className: cx('g-meter-clip', clipped && 'is-on'),
-      'aria-label': (p.label || 'Level') + (clipped ? ' clipped, reset' : ' clip indicator'),
+      'aria-label': t(clipped ? 'meter.clipped' : 'meter.clip', { label: p.label || t('meter.label') }),
       onClick: function () { setClipped(false); if (p.onClipReset) p.onClipReset(); }
     }));
 }
@@ -194,6 +195,7 @@ function audioFromFrac(f, s) {
 }
 
 function Fader(p) {
+  var t = useT();
   var vert = p.orientation !== 'horizontal';
   var min = p.min == null ? -60 : p.min, max = p.max == null ? 6 : p.max, step = p.step || 0.5;
   var def = p.defaultValue != null ? p.defaultValue : audioClamp(0, min, max);
@@ -214,7 +216,7 @@ function Fader(p) {
     return vert ? 1 - (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width;
   }
   var fr = audioToFrac(value, stops);
-  var meter = p.meter != null && h(Meter, Object.assign({ unit: 'db', orientation: vert ? 'vertical' : 'horizontal', length: len, label: (p.label || 'Fader') + ' level' }, p.meterProps, { value: p.meter }));
+  var meter = p.meter != null && h(Meter, Object.assign({ unit: 'db', orientation: vert ? 'vertical' : 'horizontal', length: len, label: t('fader.level', { label: p.label || t('fader.label') }) }, p.meterProps, { value: p.meter }));
 
   return h('div', { className: cx('g-fader', vert ? 'g-fader--v' : 'g-fader--h', p.disabled && 'is-disabled', p.className) },
     h('div', { className: 'g-fader-body', style: { '--len': len + 'px' } },
@@ -224,7 +226,7 @@ function Fader(p) {
       })),
       h('div', {
         ref: track, role: 'slider', tabIndex: p.disabled ? -1 : 0, className: 'g-fader-track',
-        id: p.id, 'aria-label': p.label || 'Volume', 'aria-orientation': vert ? 'vertical' : 'horizontal',
+        id: p.id, 'aria-label': p.label || t('fader.volume'), 'aria-orientation': vert ? 'vertical' : 'horizontal',
         'aria-valuemin': min, 'aria-valuemax': max, 'aria-valuenow': value, 'aria-valuetext': String(fmt(value)),
         'aria-disabled': p.disabled || undefined,
         style: { '--p': fr * 100 + '%' },
@@ -258,9 +260,10 @@ function Fader(p) {
     p.showValue !== false && h('output', { className: 'g-fader-val' }, fmt(value)));
 }
 
-function audioPan(v) { return v === 0 ? 'C' : (v < 0 ? 'L' : 'R') + Math.abs(v); }
+function audioPan(v, t) { return v === 0 ? t('audio.center') : t(v < 0 ? 'audio.left' : 'audio.right') + Math.abs(v); }
 
 function ChannelStrip(p) {
+  var t = useT();
   var vol = useControlled(p.volume, p.defaultVolume != null ? p.defaultVolume : 0);
   var pan = useControlled(p.pan, p.defaultPan || 0);
   var mute = useControlled(p.muted, !!p.defaultMuted);
@@ -270,25 +273,25 @@ function ChannelStrip(p) {
     h('div', { className: 'g-strip-name', title: name }, name),
     h('div', { className: 'g-strip-pan' },
       h(Knob, {
-        size: 'sm', label: 'Pan', 'aria-label': name + ' pan', min: -100, max: 100, bipolar: true, disabled: p.disabled,
-        value: pan[0], format: audioPan,
+        size: 'sm', label: t('strip.pan'), 'aria-label': t('strip.panOf', { name: name }), min: -100, max: 100, bipolar: true, disabled: p.disabled,
+        value: pan[0], format: function (v) { return audioPan(v, t); },
         onChange: function (v) { pan[1](v); if (p.onPanChange) p.onPanChange(v); }
       })),
     h('div', { className: 'g-strip-fader' },
       h(Fader, {
-        label: name + ' volume', length: p.length || 160, meter: p.level, disabled: p.disabled,
-        meterProps: { thickness: 8, label: name + ' level' },
+        label: t('strip.volume', { name: name }), length: p.length || 160, meter: p.level, disabled: p.disabled,
+        meterProps: { thickness: 8, label: t('strip.level', { name: name }) },
         value: vol[0], onChange: function (v) { vol[1](v); if (p.onVolumeChange) p.onVolumeChange(v); }
       })),
-    h(Group, { label: name + ' switches', className: 'g-strip-btns' },
+    h(Group, { label: t('strip.switches', { name: name }), className: 'g-strip-btns' },
       h(Toggle, {
-        size: 'sm', disabled: p.disabled, 'aria-label': 'Mute ' + name, pressed: mute[0],
+        size: 'sm', disabled: p.disabled, 'aria-label': t('strip.mute', { name: name }), pressed: mute[0],
         onChange: function (v) { mute[1](v); if (p.onMutedChange) p.onMutedChange(v); }
-      }, 'M'),
+      }, t('strip.muteShort')),
       h(Toggle, {
-        size: 'sm', disabled: p.disabled, 'aria-label': 'Solo ' + name, pressed: solo[0],
+        size: 'sm', disabled: p.disabled, 'aria-label': t('strip.solo', { name: name }), pressed: solo[0],
         onChange: function (v) { solo[1](v); if (p.onSoloChange) p.onSoloChange(v); }
-      }, 'S')));
+      }, t('strip.soloShort'))));
 }
 
 function audioTime(t, ms, total) {
@@ -324,6 +327,7 @@ function audioBands(bins, rate, n, fmin, fmax, min) {
 }
 
 function Spectrum(p) {
+  var t = useT();
   var min = p.min != null ? p.min : -80, max = p.max != null ? p.max : 0;
   var line = p.mode === 'line';
   var ls = useState(null), live = ls[0], setLive = ls[1];
@@ -354,7 +358,7 @@ function Spectrum(p) {
   var hi = 0;
   vals.forEach(function (v, i) { if (v > vals[hi]) hi = i; });
   var peakF = vals.length ? fmin * Math.pow(fmax / fmin, (hi + 0.5) / n) : 0;
-  var summary = vals.length && vals[hi] > min ? 'peak ' + (peakF >= 1000 ? (peakF / 1000).toFixed(1) + ' kHz' : Math.round(peakF) + ' Hz') + ' at ' + audioDb(vals[hi], min - 1) : 'no signal';
+  var summary = vals.length && vals[hi] > min ? t('spectrum.peak', { freq: peakF >= 1000 ? (peakF / 1000).toFixed(1) + ' kHz' : Math.round(peakF) + ' Hz', level: audioDb(vals[hi], min - 1) }) : t('spectrum.none');
   var freqs = [100, 1000, 10000].filter(function (f) { return f > fmin && f < fmax; });
   var rows = [];
   for (var d = max; d >= min; d -= 20) rows.push(d);
@@ -373,7 +377,7 @@ function Spectrum(p) {
   }
 
   return h('div', {
-    ref: root, role: 'img', 'aria-label': (p.label || 'Spectrum') + ', ' + summary,
+    ref: root, role: 'img', 'aria-label': t('spectrum.summary', { label: p.label || t('spectrum.label'), summary: summary }),
     className: cx('g-spec', p.className), style: { '--h': (p.height || 160) + 'px' }
   },
     h('div', { className: 'g-spec-y', 'aria-hidden': true }, rows.map(function (d) {
@@ -392,6 +396,7 @@ function Spectrum(p) {
 var AUDIO_RULER = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 1800, 3600];
 
 function Waveform(p) {
+  var tr = useT();
   var dur = Math.max(0.001, p.duration);
   var pairs = p.format === 'pairs';
   var step = p.step || 1, height = p.height || 96;
@@ -441,7 +446,9 @@ function Waveform(p) {
   var marks = [];
   for (var t = 0; t <= dur + 1e-6; t += span) marks.push(t);
   var pct = function (t) { return t / dur * 100 + '%'; };
-  var text = audioTime(time, false, dur) + ' of ' + audioTime(dur, false, dur) + (sel ? ', selection ' + audioTime(sel.start, false, dur) + ' to ' + audioTime(sel.end, false, dur) : '');
+  var text = sel
+    ? tr('waveform.valueSelection', { time: audioTime(time, false, dur), total: audioTime(dur, false, dur), start: audioTime(sel.start, false, dur), end: audioTime(sel.end, false, dur) })
+    : tr('waveform.value', { time: audioTime(time, false, dur), total: audioTime(dur, false, dur) });
 
   function key(e) {
     var dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0, t;
@@ -466,7 +473,7 @@ function Waveform(p) {
   return h('div', { className: cx('g-wave', p.disabled && 'is-disabled', p.className), style: { '--h': height + 'px' } },
     h('div', {
       ref: track, role: 'slider', tabIndex: p.disabled ? -1 : 0, className: 'g-wave-track', id: p.id,
-      'aria-label': p.label || 'Playhead', 'aria-valuemin': 0, 'aria-valuemax': dur, 'aria-valuenow': Math.round(time * 100) / 100, 'aria-valuetext': text,
+      'aria-label': p.label || tr('waveform.label'), 'aria-valuemin': 0, 'aria-valuemax': dur, 'aria-valuenow': Math.round(time * 100) / 100, 'aria-valuetext': text,
       'aria-disabled': p.disabled || undefined,
       onPointerDown: function (e) {
         if (p.disabled || e.button !== 0) return;
@@ -508,13 +515,14 @@ function Waveform(p) {
         h('span', { className: 'g-wave-head', style: { left: pct(time) } }, h('i')))),
     p.showTime !== false && h('div', { className: 'g-wave-foot', 'aria-hidden': true },
       h('output', null, audioTime(time, true, dur)),
-      sel && h('output', null, audioTime(sel.start, true, dur) + ' to ' + audioTime(sel.end, true, dur))));
+      sel && h('output', null, tr('waveform.range', { start: audioTime(sel.start, true, dur), end: audioTime(sel.end, true, dur) }))));
 }
 
 var AUDIO_ICONS = { prev: 'skip_previous', play: 'play_arrow', pause: 'pause', stop: 'stop', rec: 'fiber_manual_record', next: 'skip_next', loop: 'repeat' };
 function audioGlyph(name) { return h(Icon, { name: AUDIO_ICONS[name], size: 16 }); }
 
 function Transport(p) {
+  var t = useT();
   var ps = useControlled(p.playing, !!p.defaultPlaying), playing = ps[0], setPlaying = ps[1];
   var rs = useControlled(p.recording, !!p.defaultRecording), rec = rs[0], setRec = rs[1];
   var lp = useControlled(p.loop, !!p.defaultLoop), loop = lp[0], setLoop = lp[1];
@@ -531,11 +539,11 @@ function Transport(p) {
     if (e.type === 'keydown' && !e.repeat) togglePlay();
   }
   return h('div', { className: cx('g-transport', p.className), onKeyDown: space, onKeyUp: space },
-    h(Group, { label: p.label || 'Transport' },
-      has('back') && h(Button, { size: size, disabled: dis, className: 'g-btn--icon', 'aria-label': 'Back', onClick: p.onBack }, audioGlyph('prev')),
-      h(Button, { size: size, disabled: dis, className: 'g-btn--icon g-tr-play', 'aria-label': playing ? 'Pause' : 'Play', onClick: togglePlay }, audioGlyph(playing ? 'pause' : 'play')),
+    h(Group, { label: p.label || t('transport.label') },
+      has('back') && h(Button, { size: size, disabled: dis, className: 'g-btn--icon', 'aria-label': t('transport.back'), onClick: p.onBack }, audioGlyph('prev')),
+      h(Button, { size: size, disabled: dis, className: 'g-btn--icon g-tr-play', 'aria-label': t(playing ? 'transport.pause' : 'transport.play'), onClick: togglePlay }, audioGlyph(playing ? 'pause' : 'play')),
       h(Button, {
-        size: size, disabled: dis, className: 'g-btn--icon', 'aria-label': 'Stop',
+        size: size, disabled: dis, className: 'g-btn--icon', 'aria-label': t('transport.stop'),
         onClick: function () {
           setPlaying(false);
           if (rec) { setRec(false); if (p.onRecordingChange) p.onRecordingChange(false); }
@@ -544,25 +552,26 @@ function Transport(p) {
         }
       }, audioGlyph('stop')),
       has('record') && h(Toggle, {
-        size: size, disabled: dis, className: 'g-btn--icon g-tr-rec', 'aria-label': 'Record', pressed: rec,
+        size: size, disabled: dis, className: 'g-btn--icon g-tr-rec', 'aria-label': t('transport.record'), pressed: rec,
         onChange: function (v) { setRec(v); if (p.onRecordingChange) p.onRecordingChange(v); }
       }, audioGlyph('rec')),
-      has('forward') && h(Button, { size: size, disabled: dis, className: 'g-btn--icon', 'aria-label': 'Forward', onClick: p.onForward }, audioGlyph('next')),
+      has('forward') && h(Button, { size: size, disabled: dis, className: 'g-btn--icon', 'aria-label': t('transport.forward'), onClick: p.onForward }, audioGlyph('next')),
       has('loop') && h(Toggle, {
-        size: size, disabled: dis, className: 'g-btn--icon', 'aria-label': 'Loop', pressed: loop,
+        size: size, disabled: dis, className: 'g-btn--icon', 'aria-label': t('transport.loop'), pressed: loop,
         onChange: function (v) { setLoop(v); if (p.onLoopChange) p.onLoopChange(v); }
       }, audioGlyph('loop')),
-      p.time != null && h('output', { className: cx('g-transport-time', 'g-btn--' + size), 'aria-label': 'Position' }, audioTime(p.time, true, p.duration))));
+      p.time != null && h('output', { className: cx('g-transport-time', 'g-btn--' + size), 'aria-label': t('transport.position') }, audioTime(p.time, true, p.duration))));
 }
 
 function XYPad(p) {
+  var t = useT();
   var xmin = p.xMin != null ? p.xMin : -100, xmax = p.xMax != null ? p.xMax : 100;
   var ymin = p.yMin != null ? p.yMin : 0, ymax = p.yMax != null ? p.yMax : 100;
   var step = p.step || 1, big = p.bigStep || step * 10, size = p.size || 200;
   var def = p.defaultValue || { x: audioClamp(0, xmin, xmax), y: ymin };
   var vs = useControlled(p.value, def), v = vs[0], setV = vs[1];
-  var xl = p.xLabel || 'Pan', yl = p.yLabel || 'Send';
-  var fx = p.formatX || (xmin === -100 && xmax === 100 ? audioPan : function (n) { return String(n); });
+  var xl = p.xLabel || t('xy.pan'), yl = p.yLabel || t('xy.send');
+  var fx = p.formatX || (xmin === -100 && xmax === 100 ? function (n) { return audioPan(n, t); } : function (n) { return String(n); });
   var fy = p.formatY || function (n) { return n + '%'; };
   var surf = useRef(null), drag = useRef(false);
 
@@ -583,7 +592,7 @@ function XYPad(p) {
   return h('div', { className: cx('g-xy', p.disabled && 'is-disabled', p.className), style: { '--s': size + 'px' } },
     h('div', {
       ref: surf, role: 'slider', tabIndex: p.disabled ? -1 : 0, className: 'g-xy-pad', id: p.id,
-      'aria-label': p.label || xl + ' and ' + yl.toLowerCase(), 'aria-valuemin': xmin, 'aria-valuemax': xmax, 'aria-valuenow': v.x, 'aria-valuetext': text,
+      'aria-label': p.label || t('xy.label', { x: xl, y: yl.toLowerCase() }), 'aria-valuemin': xmin, 'aria-valuemax': xmax, 'aria-valuenow': v.x, 'aria-valuetext': text,
       'aria-disabled': p.disabled || undefined,
       onPointerDown: function (e) {
         if (p.disabled || e.button !== 0) return;

@@ -23,6 +23,7 @@ function flowEdgeClass(style, tone) {
 }
 
 function FlowGraph(p) {
+  var t = useT();
   var columns = p.columns || [], nodes = p.nodes || [], edges = p.edges || [];
   var sv = useControlled(p.selected, p.defaultSelected), sel = sv[0] == null ? null : sv[0], setSel = sv[1];
   var curS = useState(null), cur = curS[0], setCur = curS[1];
@@ -77,16 +78,16 @@ function FlowGraph(p) {
     if (sel === prevSel.current) return;
     prevSel.current = sel;
     var n = sel != null ? byId[sel] : null;
-    if (!n) { setMsg('Selection cleared'); return; }
+    if (!n) { setMsg(t('flow.cleared')); return; }
     var col = columns.filter(function (c) { return c.id === n.column; })[0];
     var fed = [], feeds = [];
     edges.forEach(function (e) {
       if (e.to === n.id && byId[e.from]) fed.push(byId[e.from].title);
       if (e.from === n.id && byId[e.to]) feeds.push(byId[e.to].title);
     });
-    setMsg(n.title + (col ? ', ' + col.label : '') + ' selected. ' +
-      (fed.length ? 'Fed by ' + fed.join(', ') + '. ' : 'No inputs. ') +
-      (feeds.length ? 'Feeds ' + feeds.join(', ') + '.' : 'No outputs.'));
+    setMsg(t(col ? 'flow.selectedIn' : 'flow.selected', { title: n.title, column: col && col.label }) + ' ' +
+      (fed.length ? t('flow.fedBy', { list: fed.join(', ') }) : t('flow.noInputs')) + ' ' +
+      (feeds.length ? t('flow.feeds', { list: feeds.join(', ') }) : t('flow.noOutputs')));
   }, [sel]);
 
   var tabId = cur != null && byId[cur] ? cur : sel != null && byId[sel] ? sel : nodes[0] && nodes[0].id;
@@ -145,7 +146,7 @@ function FlowGraph(p) {
       p.description && h('p', { className: 'g-card-desc' }, p.description)),
     p.actions);
 
-  return h('section', { className: cx('g-flow', p.className), 'aria-labelledby': p.title ? uid + '-t' : undefined, 'aria-label': p.title ? undefined : p.label || 'Flow graph' },
+  return h('section', { className: cx('g-flow', p.className), 'aria-labelledby': p.title ? uid + '-t' : undefined, 'aria-label': p.title ? undefined : p.label || t('flow.label') },
     head,
     h('div', { className: 'g-flow-scroll g-scroll' },
       h('div', { ref: inner, className: 'g-flow-inner', style: { minWidth: minW }, onClick: onRootClick, onKeyDown: onKeyDown },

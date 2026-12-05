@@ -49,7 +49,7 @@ export interface RadioGroupProps {
 }
 export declare function RadioGroup(props: RadioGroupProps): React.ReactElement;
 
-export interface SwitchProps { checked?: boolean; defaultChecked?: boolean; onChange?: (checked: boolean) => void; label?: React.ReactNode; disabled?: boolean; id?: string; className?: string }
+export interface SwitchProps { 'aria-label'?: string; 'aria-labelledby'?: string; checked?: boolean; defaultChecked?: boolean; onChange?: (checked: boolean) => void; label?: React.ReactNode; disabled?: boolean; id?: string; className?: string }
 export declare function Switch(props: SwitchProps): React.ReactElement;
 
 export interface DatePickerProps extends FieldProps {
@@ -59,6 +59,7 @@ export interface DatePickerProps extends FieldProps {
   onChange?: (value: string) => void;
   min?: string;
   max?: string;
+  /** BCP 47 tag. Defaults to the GridProvider locale. */
   locale?: string;
   /** 0 = Sunday, 1 = Monday */
   weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
@@ -94,7 +95,7 @@ export declare function Badge(props: BadgeProps): React.ReactElement;
 export interface AlertProps { tone?: Tone; title?: React.ReactNode; action?: React.ReactNode; className?: string; children?: React.ReactNode }
 export declare function Alert(props: AlertProps): React.ReactElement;
 
-export interface CardProps { title?: React.ReactNode; description?: React.ReactNode; actions?: React.ReactNode; footer?: React.ReactNode; className?: string; children?: React.ReactNode }
+export interface CardProps { title?: React.ReactNode; /** Heading level of the title, 2 to 6. Defaults to 3. */ headingLevel?: 2 | 3 | 4 | 5 | 6; description?: React.ReactNode; actions?: React.ReactNode; footer?: React.ReactNode; className?: string; children?: React.ReactNode }
 export declare function Card(props: CardProps): React.ReactElement;
 
 export interface CardGridProps { minWidth?: number; className?: string; children?: React.ReactNode }
@@ -290,7 +291,7 @@ export declare function Accordion(props: AccordionProps): React.ReactElement;
 export interface BreadcrumbProps { items: { label: React.ReactNode; href?: string; onClick?: () => void }[]; label?: string; className?: string }
 export declare function Breadcrumb(props: BreadcrumbProps): React.ReactElement;
 
-export interface CalendarProps { value?: string; defaultValue?: string; onChange?: (value: string) => void; locale?: string; weekStart?: DatePickerProps['weekStart']; min?: string; max?: string; className?: string }
+export interface CalendarProps { value?: string; defaultValue?: string; onChange?: (value: string) => void; /** Defaults to the GridProvider locale. */ locale?: string; weekStart?: DatePickerProps['weekStart']; min?: string; max?: string; className?: string }
 export declare function Calendar(props: CalendarProps): React.ReactElement;
 
 export interface CommandItem { label: string; onSelect?: () => void; icon?: IconName; shortcut?: string; keywords?: string; disabled?: boolean }
@@ -354,9 +355,66 @@ export interface SortableProps<Item extends { id: RowId }> {
 }
 export declare function Sortable<Item extends { id: RowId }>(props: SortableProps<Item>): React.ReactElement;
 
+export type GridStringKey =
+  | 'spinner.loading' | 'select.placeholder' | 'calendar.previous' | 'calendar.next' | 'datePicker.placeholder'
+  | 'datePicker.label' | 'timePicker.label' | 'timePicker.hour' | 'timePicker.minute' | 'colorPicker.label'
+  | 'colorPicker.area' | 'colorPicker.areaValue' | 'colorPicker.hue' | 'colorPicker.hex' | 'dialog.close'
+  | 'combobox.empty' | 'table.empty' | 'table.selectRow' | 'table.selectAll' | 'table.resize' | 'table.search'
+  | 'table.filters' | 'table.selected' | 'table.selected.one' | 'table.clear' | 'breadcrumb.label' | 'command.search'
+  | 'command.placeholder' | 'command.list' | 'command.empty' | 'command.dialog' | 'toast.region' | 'toast.dismiss'
+  | 'pagination.label' | 'pagination.previous' | 'pagination.next' | 'otp.label' | 'otp.character' | 'sidebar.label'
+  | 'carousel.slide' | 'carousel.previous' | 'carousel.next' | 'sortable.help' | 'sortable.item' | 'sortable.reorder'
+  | 'sortable.picked' | 'sortable.pickedKeyboard' | 'sortable.moved' | 'sortable.dropped' | 'sortable.cancelled'
+  | 'sortable.position' | 'dateRange.placeholder' | 'dateRange.label' | 'dateRange.to' | 'dateRange.today'
+  | 'dateRange.last7' | 'dateRange.last30' | 'dateRange.thisMonth' | 'dateRange.lastMonth' | 'stepper.complete'
+  | 'stepper.error' | 'fileInput.none' | 'fileInput.count' | 'fileInput.chooseOne' | 'fileInput.chooseMany'
+  | 'fileInput.remove' | 'fileInput.removeAll' | 'fileInput.drop' | 'fileInput.browse' | 'fileInput.list'
+  | 'avatar.label' | 'fileInput.uploaded' | 'fileInput.failed' | 'fileInput.uploading' | 'fileInput.rejectType'
+  | 'fileInput.rejectSize' | 'fileInput.rejectOne' | 'fileInput.rejectLimit' | 'download.label' | 'download.progress'
+  | 'download.done' | 'download.retry' | 'download.failed' | 'numberInput.decrease' | 'numberInput.increase'
+  | 'multiSelect.remove' | 'multiSelect.added' | 'multiSelect.removed' | 'multiSelect.create' | 'multiSelect.empty'
+  | 'kanban.help' | 'kanban.card' | 'kanban.cards' | 'kanban.move' | 'kanban.moved' | 'kanban.pickedKeyboard'
+  | 'kanban.position' | 'kanban.overLimit' | 'kanban.empty' | 'flow.label' | 'flow.cleared' | 'flow.selected'
+  | 'flow.selectedIn' | 'flow.fedBy' | 'flow.noInputs' | 'flow.feeds' | 'flow.noOutputs' | 'charts.value'
+  | 'charts.noData' | 'charts.category' | 'charts.point' | 'charts.bar' | 'charts.line' | 'charts.and' | 'charts.sparkline' | 'charts.sparkline.one'
+  | 'charts.barSummary' | 'charts.barSummary.one' | 'charts.barSummaryMulti' | 'charts.barSummaryMulti.one'
+  | 'charts.barValues' | 'charts.linePoints' | 'charts.lineSummary' | 'charts.lineSummary.one'
+  | 'charts.lineSummaryMulti' | 'charts.lineSummaryMulti.one' | 'audio.left' | 'audio.right' | 'audio.center'
+  | 'meter.label' | 'meter.clip' | 'meter.clipped' | 'fader.label' | 'fader.level' | 'fader.volume' | 'strip.pan'
+  | 'strip.panOf' | 'strip.volume' | 'strip.level' | 'strip.switches' | 'strip.mute' | 'strip.solo'
+  | 'strip.muteShort' | 'strip.soloShort' | 'spectrum.label' | 'spectrum.none' | 'spectrum.peak' | 'spectrum.summary'
+  | 'waveform.label' | 'waveform.value' | 'waveform.valueSelection' | 'waveform.range' | 'transport.label'
+  | 'transport.back' | 'transport.play' | 'transport.pause' | 'transport.stop' | 'transport.record'
+  | 'transport.forward' | 'transport.loop' | 'transport.position' | 'xy.pan' | 'xy.send' | 'xy.label'
+  | 'resizable.resize' | 'resizable.resizePanels' | 'navigationMenu.label' | 'appShell.menu' | 'appShell.openMenu'
+  | 'br.cpf.invalid' | 'br.cnpj.invalid' | 'mobile.back' | 'mobile.tabbar.label' | 'mobile.tabbar.unread' | 'mobile.sheet.resize' | 'mobile.sheet.close'
+  | 'mobile.action.cancel' | 'extras.alertDialog.error' | 'extras.alertDialog.cancel' | 'extras.alertDialog.confirm'
+  | 'extras.stat.up' | 'extras.stat.down' | 'extras.stat.flat' | 'extras.timeline.status.success'
+  | 'extras.timeline.status.warning' | 'extras.timeline.status.danger' | 'extras.timeline.status.current'
+  | 'extras.timeline.showLess' | 'extras.timeline.showMore' | 'extras.chat.sent' | 'extras.chat.delivered'
+  | 'extras.chat.read' | 'extras.chat.newMessage' | 'extras.chat.today' | 'extras.chat.yesterday'
+  | 'extras.chat.messages' | 'extras.chat.attach' | 'extras.chat.placeholder' | 'extras.chat.message'
+  | 'extras.chat.send' | 'extras.code.copied' | 'extras.code.copy' | 'extras.code.label' | 'extras.banner.dismiss';
+/** Every built-in text of the library, by key. */
+export type GridStrings = Record<GridStringKey, string>;
+
+export interface GridProviderProps {
+  /** Overrides for built-in texts. Missing keys fall back to English. Use Grid.strings.ptBR for Brazilian Portuguese. */
+  strings?: Partial<GridStrings>;
+  /** BCP 47 tag used by date, number and chart components that have no locale prop of their own, e.g. 'pt-BR'. */
+  locale?: string;
+  children?: React.ReactNode;
+}
+export declare function GridProvider(props: GridProviderProps): React.ReactElement;
+
+/** Replaces {name} placeholders in a string with the matching values. */
+export declare function fmt(template: string, vars?: Record<string, string | number>): string;
+export declare const strings: { en: GridStrings; ptBR: GridStrings };
+
 declare global {
   interface Window {
     Grid: {
+      GridProvider: typeof GridProvider; fmt: typeof fmt; strings: typeof strings;
       Sortable: typeof Sortable;
       Accordion: typeof Accordion; Breadcrumb: typeof Breadcrumb; Calendar: typeof Calendar; Command: typeof Command;
       CommandDialog: typeof CommandDialog; Sheet: typeof Sheet; Toaster: typeof Toaster; toast: typeof toast;

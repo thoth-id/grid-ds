@@ -2,15 +2,15 @@
 function datesMonthIndex(d) { return d.getFullYear() * 12 + d.getMonth(); }
 function datesFirst(d) { return new Date(d.getFullYear(), d.getMonth(), 1); }
 
-function datesPresets() {
-  var t = new Date();
-  var today = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+function datesPresets(t) {
+  var now = new Date();
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   return [
-    { label: 'Today', value: { start: toISO(today), end: toISO(today) } },
-    { label: 'Last 7 days', value: { start: toISO(addDays(today, -6)), end: toISO(today) } },
-    { label: 'Last 30 days', value: { start: toISO(addDays(today, -29)), end: toISO(today) } },
-    { label: 'This month', value: { start: toISO(datesFirst(today)), end: toISO(new Date(today.getFullYear(), today.getMonth() + 1, 0)) } },
-    { label: 'Last month', value: { start: toISO(new Date(today.getFullYear(), today.getMonth() - 1, 1)), end: toISO(new Date(today.getFullYear(), today.getMonth(), 0)) } }
+    { label: t('dateRange.today'), value: { start: toISO(today), end: toISO(today) } },
+    { label: t('dateRange.last7'), value: { start: toISO(addDays(today, -6)), end: toISO(today) } },
+    { label: t('dateRange.last30'), value: { start: toISO(addDays(today, -29)), end: toISO(today) } },
+    { label: t('dateRange.thisMonth'), value: { start: toISO(datesFirst(today)), end: toISO(new Date(today.getFullYear(), today.getMonth() + 1, 0)) } },
+    { label: t('dateRange.lastMonth'), value: { start: toISO(new Date(today.getFullYear(), today.getMonth() - 1, 1)), end: toISO(new Date(today.getFullYear(), today.getMonth(), 0)) } }
   ];
 }
 
@@ -19,6 +19,7 @@ function datesWide() {
 }
 
 function DateRangeMonth(p) {
+  var t = useT();
   var y = p.month.getFullYear(), m = p.month.getMonth();
   var first = new Date(y, m, 1), ws = p.weekStart || 0;
   var lead = (first.getDay() - ws + 7) % 7;
@@ -33,9 +34,9 @@ function DateRangeMonth(p) {
   var spacer = h('span', { className: 'g-cal-nav', 'aria-hidden': true });
   return h('div', { className: 'g-drp-month' },
     h('div', { className: 'g-cal-head' },
-      p.showPrev ? nav(-1, 'Previous month', 'left') : spacer,
+      p.showPrev ? nav(-1, t('calendar.previous'), 'left') : spacer,
       h('div', { className: 'g-cal-title', 'aria-live': 'polite' }, title),
-      p.showNext ? nav(1, 'Next month', 'right') : spacer),
+      p.showNext ? nav(1, t('calendar.next'), 'right') : spacer),
     h('div', { className: 'g-cal-grid' },
       cells.slice(0, 7).map(function (d, j) { return h('div', { key: 'w' + j, className: 'g-cal-wd', 'aria-hidden': true }, wd.format(d)); }),
       cells.map(function (d) {
@@ -59,6 +60,7 @@ function DateRangeMonth(p) {
 }
 
 function DateRangePicker(p) {
+  var t = useT(), locale = useLocale(p.locale);
   var auto = useId(), id = p.id || auto;
   var vs = useControlled(p.value, p.defaultValue || null), value = vs[0], setValue = vs[1];
   var start = value && fromISO(value.start), end = value && fromISO(value.end);
@@ -70,9 +72,9 @@ function DateRangePicker(p) {
   var hs = useState(null), hover = hs[0], setHover = hs[1];
   var wrap = useRef(null), btn = useRef(null), months = useRef(null), userOpen = useRef(false);
   var min = fromISO(p.min), max = fromISO(p.max);
-  var presets = p.presets === false ? [] : (p.presets || datesPresets());
+  var presets = p.presets === false ? [] : (p.presets || datesPresets(t));
   var span = wide ? 1 : 0;
-  var fmt = new Intl.DateTimeFormat(p.locale, { day: '2-digit', month: 'short', year: 'numeric' });
+  var fmt = new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short', year: 'numeric' });
   useDismiss(wrap, open, function () { setOpen(false); setAnchor(null); });
 
   useEffect(function () {
@@ -138,7 +140,7 @@ function DateRangePicker(p) {
   var shown = anchor ? (hover || focus) : null;
   var lo = start, hi = end;
   if (anchor) { lo = shown < anchor ? shown : anchor; hi = shown < anchor ? anchor : shown; }
-  var label = start && end ? fmt.format(start) + ' to ' + fmt.format(end) : null;
+  var label = start && end ? t('dateRange.to', { start: fmt.format(start), end: fmt.format(end) }) : null;
   var panels = [view];
   if (wide) panels.push(addMonths(datesFirst(view), 1));
 
@@ -156,9 +158,9 @@ function DateRangePicker(p) {
         onClick: toggle,
         onKeyDown: function (e) { if (e.key === 'ArrowDown' && !open) { e.preventDefault(); toggle(); } }
       },
-        h('span', { className: label ? 'g-value g-tnum' : 'g-placeholder' }, label || (p.placeholder || 'Pick a date range')),
+        h('span', { className: label ? 'g-value g-tnum' : 'g-placeholder' }, label || (p.placeholder || t('dateRange.placeholder'))),
         h(Icon, { name: 'calendar' })),
-      open && h('div', { className: 'g-pop g-pop--fit g-drp', role: 'dialog', 'aria-label': p.label || 'Choose a date range', onKeyDown: onKey },
+      open && h('div', { className: 'g-pop g-pop--fit g-drp', role: 'dialog', 'aria-label': p.label || t('dateRange.label'), onKeyDown: onKey },
         presets.length > 0 && h('div', { className: 'g-drp-presets' },
           presets.map(function (pr) {
             var v = typeof pr.value === 'function' ? pr.value() : pr.value;
@@ -170,7 +172,7 @@ function DateRangePicker(p) {
           panels.map(function (mo, i) {
             return h(DateRangeMonth, {
               key: i, month: mo, focus: focus, lo: lo, hi: hi, min: min, max: max,
-              locale: p.locale, weekStart: p.weekStart,
+              locale: locale, weekStart: p.weekStart,
               showPrev: i === 0, showNext: i === panels.length - 1,
               onNav: nav, onPick: pick, onHover: setHover
             });
@@ -178,6 +180,7 @@ function DateRangePicker(p) {
 }
 
 function Stepper(p) {
+  var t = useT();
   var steps = p.steps || [], cur = p.current || 0;
   var vertical = p.orientation === 'vertical';
   return h('ol', { className: cx('g-stepper', vertical && 'g-stepper--v', p.className), 'aria-label': p.label },
@@ -190,7 +193,7 @@ function Stepper(p) {
         h('span', { key: 't', className: 'g-step-text' },
           h('span', { className: 'g-step-label' }, s.label),
           s.description && h('span', { className: 'g-step-desc' }, s.description),
-          (state === 'complete' || state === 'error') && h('span', { className: 'g-sr' }, state === 'error' ? ', has an error' : ', completed'))
+          (state === 'complete' || state === 'error') && h('span', { className: 'g-sr' }, t(state === 'error' ? 'stepper.error' : 'stepper.complete')))
       ];
       return h('li', { key: i, className: cx('g-step', 'is-' + state, state === 'error' && i === cur && 'is-current'), 'aria-current': i === cur ? 'step' : undefined },
         clickable

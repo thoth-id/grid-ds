@@ -47,13 +47,16 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - Numbers and sets: `NumberInput` for quantities and money with steps, `MultiSelect` for several values from a list (tags).
 - Files: `FileInput` to pick or drop files, `DownloadButton` to save one with progress and a retry.
 - Dates and codes: `DatePicker` in forms, `DateRangePicker` for periods with presets, `Calendar` always visible, `TimePicker`, `InputOTP` for verification codes. Units and currency: `Input` with `prefix` or `suffix`.
+- Brazilian fields: `CpfInput`, `CnpjInput` (also the alphanumeric CNPJ), `PhoneInput` and `CepInput` format while typing and check digits; `MaskedInput` for any other fixed pattern. `isCpf`, `isCnpj` and the `format*` helpers work outside forms.
 - Actions: one `primary` `Button`; more actions in a `DropdownMenu`; the same actions on right-click with `ContextMenu`; every page and action in `Command` (Cmd+K with `CommandDialog`).
-- Layers: `Tooltip` names a control, `Popover` holds a small task, `Dialog` blocks the page for a decision, `Sheet` slides in for filters and details.
+- Layers: `Tooltip` names a control, `HoverCard` previews a person or link on hover (never essential information), `Popover` holds a small task, `Dialog` blocks the page for a decision, `AlertDialog` confirms a destructive action (focus on Cancel), `Sheet` slides in for filters and details.
 - Navigation: `AppShell` for the frame, `PageHeader` at the top of each page, `Stepper` for multi-step flows, `Sidebar` for the app, `Tabs` within a page, `Breadcrumb` for depth, `Pagination` under long tables.
-- Status: `Badge` in lists and tables, `Alert` for the page, `toast()` for results of actions, `Progress` for a task, `Spinner` for a short wait, `Skeleton` while content loads, `EmptyState` when there is nothing yet.
+- Mobile (App variant): `TabBar` for the 3 to 5 main destinations, `AppBar` with back, title and up to two actions, `BottomSheet` for a task that slides up with snap points, `ActionSheet` for a short list of actions with Cancel. Start from `TemplateMobile`.
+- Status: `Badge` in lists and tables, `Alert` for the page, `toast()` for results of actions, `Progress` for a task, `Spinner` for a short wait, `Skeleton` while content loads, `EmptyState` when there is nothing yet, `Banner` for a notice across the whole page.
 - Data: `Sortable` to reorder by drag (lists, grids, rows), `Kanban` to move cards between status columns, `FlowGraph` for routing between groups (inputs to channels to outputs), `Table` to compare, sort and select records (with `TableToolbar` for search and bulk actions, resizable columns, a sticky header and `virtual` rows for thousands), `DataList` for one record, `List` for people and mobile rows, `Card` and `CardGrid` for summaries.
+- More data: `Stat` for a metric whose delta colour means good or bad (not up or down), `Timeline` for activity and order history, `CodeBlock` for code with a copy button, `ChatThread` with `ChatMessage` and `ChatComposer` for conversations.
 - Audio: `Meter` for live levels, `Knob` for gain and pan, `Fader` for volume in dB, `ChannelStrip` side by side as a mixer, `Spectrum` for frequency, `Waveform` to seek and select in a recording, `Transport` for play and record, `XYPad` for pan and send together.
-- Pages: start from `TemplateLogin`, `TemplateDashboard`, `TemplateTablePage` or `TemplateSettings` (Product), or `TemplateLanding` (Site).
+- Pages: start from `TemplateLogin`, `TemplateDashboard`, `TemplateTablePage` or `TemplateSettings` (Product), or `TemplateLanding` (Site), or `TemplateMobile` (App).
 - Structure: `Resizable` for panels the user sizes (editors, inspectors), `Tree` for files and nested data, `Menubar` for File/Edit app menus, `NavigationMenu` for site headers with link panels, `Toolbar` for a row of related controls with one tab stop.
 - Layout: `Accordion` for FAQs and optional sections, `Carousel` on sites, `Separator` between groups.
 - Text: the `g-h1` to `g-h3`, `g-text`, `g-link`, `g-code`, `g-pre`, `g-kbd` and `g-quote` classes (see Typography). `g-scroll` gives a scroll box thin square scrollbars.
@@ -76,11 +79,23 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 
 - Short, plain labels: "Save", "Delete project", "Pick a date".
 - Buttons say what happens. Errors say what to do: "Enter a date after today".
-- UI text stays in the product's language; date and time components take a `locale`.
+- UI text stays in the product's language. Built-in texts and the default `locale` come from `GridProvider` (see Language); texts you pass as children or props are yours to translate.
 
 ## Using it
 
 - In a new project, start from `package/`: `grid.css` (fonts, tokens and component styles) and a Tailwind v4 theme or v3 preset. See `package/README.md`.
 - Otherwise load `tokens.css`, the IBM Plex fonts and `components/bundle.css`. Set `data-theme="light"` or `"dark"` on `<html>`.
 - Choose the variant with `data-density` on `<html>` (see Variants).
+- Wrap the app in `GridProvider` to set the language and locale (see Language).
 - The components here are plain React on `window.Grid`. In a codebase, keep the `g-*` classes and token names, and either keep the components hand-written or rebuild their behaviour on Radix primitives.
+
+## Language
+
+Every built-in text (labels, placeholders, empty states, screen reader announcements) is English by default and can be translated with `GridProvider`. It also gives date, number and chart components their `locale` when they have no `locale` prop.
+
+- Wrap the app once: `h(Grid.GridProvider, { locale: 'pt-BR', strings: Grid.strings.ptBR }, app)`.
+- `Grid.strings.en` lists every key with its English default; `Grid.strings.ptBR` is a complete Brazilian Portuguese dictionary. Keys look like `dialog.close` and `table.selected`.
+- Override single keys by spreading: `strings: { ...Grid.strings.ptBR, 'dialog.close': 'Sair' }`. Missing keys fall back to English.
+- A text prop on a component (`placeholder`, `label`, `emptyText`, `previousLabel`...) always beats the dictionary.
+- Texts with values use `{name}` placeholders, like `'{n} selected'`; `Grid.fmt(template, vars)` fills them. A key ending in `.one` is used when `n` is 1.
+- A new component takes its texts with `var t = useT();` and `t('component.name', vars)`, and adds a row to `STRINGS` in `src/base.js` (key, English, pt-BR). The test in `src/tests/all.js` fails if the two dictionaries drift.

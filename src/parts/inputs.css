@@ -10,7 +10,8 @@
 .g-file-btn{display:flex;align-items:center;gap:var(--space-3);min-width:0}
 .g-file-btn-name{min-width:0;overflow:hidden;color:var(--ink);font-size:var(--g-fs);text-overflow:ellipsis;white-space:nowrap}
 .g-file-btn-name.is-empty{color:var(--ink-muted)}
-.g-file-rejected{margin:0;padding:0;list-style:none}
+.g-file-rejected{margin:0;padding:0}
+.g-file-rejected p{margin:0}
 .g-files{margin:0;padding:0;list-style:none}
 .g-file{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;align-items:center;column-gap:var(--space-3);box-sizing:border-box;min-height:calc(var(--g-h) + 8px);padding:4px 4px 4px var(--g-px);border:1px solid var(--line-strong);font-size:var(--g-fs)}
 .g-file+.g-file{margin-top:-1px}

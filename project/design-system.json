@@ -26,8 +26,8 @@
   },
   "lastChange": {
     "by": "Geison Oriani",
-    "at": "2026-12-05T20:30:00Z",
+    "at": "2026-12-05T21:00:00Z",
     "via": "Claude Code",
-    "note": "Add charts, Resizable, Tree, Menubar, NavigationMenu, Toolbar, Spectrum, Waveform, Transport, XYPad and Table filter bar, column resize, sticky header and virtual rows"
+    "note": "Stepper: drop the coloured edge and border, show the current and failed step with the mark and label"
   }
 }

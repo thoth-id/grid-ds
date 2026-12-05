@@ -192,7 +192,7 @@ function Stepper(p) {
           s.description && h('span', { className: 'g-step-desc' }, s.description),
           (state === 'complete' || state === 'error') && h('span', { className: 'g-sr' }, state === 'error' ? ', has an error' : ', completed'))
       ];
-      return h('li', { key: i, className: cx('g-step', 'is-' + state), 'aria-current': i === cur ? 'step' : undefined },
+      return h('li', { key: i, className: cx('g-step', 'is-' + state, state === 'error' && i === cur && 'is-current'), 'aria-current': i === cur ? 'step' : undefined },
         clickable
           ? h('button', { type: 'button', className: 'g-step-in', onClick: function () { p.onStepClick(i); } }, body)
           : h('div', { className: 'g-step-in' }, body));

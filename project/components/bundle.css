@@ -706,13 +706,10 @@ button.g-step-in:focus-visible{outline:2px solid var(--focus);outline-offset:-2p
 .g-step.is-complete .g-step-mark{border-color:var(--primary);background:var(--primary);color:var(--on-primary)}
 .g-step.is-complete .g-step-label{color:var(--ink)}
 .g-step.is-current{background:var(--surface);z-index:1}
-.g-step.is-current::before{content:"";position:absolute;left:-1px;right:-1px;top:-1px;height:2px;background:var(--primary)}
-.g-stepper--v>.g-step.is-current::before{right:auto;bottom:-1px;width:2px;height:auto}
-.g-step.is-current .g-step-mark{border-color:var(--primary);color:var(--ink)}
+.g-step.is-current .g-step-mark{border-color:var(--ink);color:var(--ink)}
 .g-step.is-current .g-step-label{color:var(--ink);font-weight:600}
 .g-step.is-upcoming .g-step-mark,.g-step.is-upcoming .g-step-label{color:var(--ink-subtle)}
-.g-step.is-error{border-color:var(--danger);z-index:1}
-.g-step.is-error .g-step-mark{border-color:var(--danger);background:var(--danger);color:var(--on-danger)}
+.g-step.is-error .g-step-mark{border-color:var(--danger);background:var(--danger-bg);color:var(--danger)}
 .g-step.is-error .g-step-label{color:var(--danger)}
 @media (max-width:639px){
   .g-stepper:not(.g-stepper--v) .g-step-desc{display:none}

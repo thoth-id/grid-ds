@@ -1,0 +1,31 @@
+<!-- @dsCard group="Mobile" height=300 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>TabBar</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:16px}.phone{display:flex;flex-direction:column;box-sizing:border-box;width:390px;height:268px;border:1px solid var(--line);background:var(--bg);overflow:hidden}.screen{flex:1;padding:16px;overflow:hidden}.screen h2{margin:0 0 4px;font-size:18px}.screen p{margin:0;color:var(--ink-muted)}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement, useState = React.useState;
+function Phone(p) {
+  var s = useState(p.start), v = s[0], set = s[1];
+  var cur = p.items.filter(function (i) { return i.value === v; })[0];
+  return h('div', {className: 'phone'},
+    h('div', {className: 'screen'}, h('h2', null, cur.label), h('p', null, p.hint)),
+    h(G.TabBar, {items: p.items, value: v, onChange: set, fixed: false}));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'},
+  h(Phone, {start: 'home', hint: 'Seus pedidos e ofertas perto de você.', items: [
+    {value: 'home', label: 'Início', icon: 'home'},
+    {value: 'orders', label: 'Pedidos', icon: 'receipt_long', badge: 3},
+    {value: 'profile', label: 'Perfil', icon: 'person'}]}),
+  h(Phone, {start: 'wallet', hint: 'Saldo, cartões e extrato.', items: [
+    {value: 'home', label: 'Início', icon: 'home'},
+    {value: 'orders', label: 'Pedidos', icon: 'receipt_long', badge: 120},
+    {value: 'wallet', label: 'Carteira', icon: 'account_balance_wallet'},
+    {value: 'help', label: 'Ajuda', icon: 'help'},
+    {value: 'profile', label: 'Perfil', icon: 'person'}]})));
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+<!-- @dsCard group="Mobile" height=400 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>AppBar</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:16px}.col{display:flex;flex-direction:column;gap:16px}.phone{box-sizing:border-box;width:390px;border:1px solid var(--line);background:var(--bg);overflow:hidden}.scroller{height:368px;overflow:auto}.note{margin:0;padding:16px;color:var(--ink-muted)}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement, useRef = React.useRef;
+var pedidos = [
+  ['Pedido 4821', 'Padaria Central, R$ 48,90', 'Entregue'], ['Pedido 4807', 'Mercado Bom Preço, R$ 212,35', 'A caminho'],
+  ['Pedido 4790', 'Farmácia Vida, R$ 63,10', 'Entregue'], ['Pedido 4752', 'Pizzaria Napoli, R$ 89,00', 'Entregue'],
+  ['Pedido 4731', 'Hortifruti da Ana, R$ 37,80', 'Entregue'], ['Pedido 4702', 'Açougue Silva, R$ 126,40', 'Entregue'],
+  ['Pedido 4688', 'Café do Largo, R$ 21,50', 'Entregue'], ['Pedido 4651', 'Livraria Cultura, R$ 154,00', 'Entregue']];
+function Large() {
+  var ref = useRef(null);
+  return h('div', {className: 'phone'}, h('div', {className: 'scroller', ref: ref},
+    h(G.AppBar, {title: 'Pedidos', large: true, scrollRef: ref, actions: [{icon: 'search', label: 'Buscar'}, {icon: 'filter_list', label: 'Filtrar'}]}),
+    h(G.List, {label: 'Pedidos recentes', items: pedidos.map(function (p, i) {
+      return {id: i, title: p[0], description: p[1], trailing: h(G.Badge, {tone: p[2] === 'A caminho' ? 'warning' : 'success'}, p[2]), onClick: function () {}};
+    })})));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'},
+  h('div', {className: 'col'},
+    h('div', {className: 'phone'}, h(G.AppBar, {title: 'Início', actions: [{icon: 'notifications', label: 'Notificações'}]})),
+    h('div', {className: 'phone'}, h(G.AppBar, {title: 'Pedido 4807 da Mercado Bom Preço com entrega agendada', onBack: function () {}, actions: [{icon: 'share', label: 'Compartilhar'}, {icon: 'more_vert', label: 'Mais opções'}]})),
+    h('p', {className: 'note'}, 'Com título grande, a barra mostra o título só depois que ele sai da tela.')),
+  h(Large)));
+</script>
+</body>
+</html>

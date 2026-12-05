@@ -69,7 +69,7 @@ function Meter(p) {
 
   var top = Math.max.apply(null, vals);
   var hit = p.clip && top >= max - (max - min) * 0.002;
-  useEffect(function () { if (hit) setClipped(true); }, [hit]);
+  useEffect(function () { if (hit && !clipped) setClipped(true); }, [hit, clipped]);
   var names = vals.length > 1 ? ['L', 'R'] : [];
   var text = vals.map(function (v, i) { return (names[i] ? names[i] + ' ' : '') + fmt(v); }).join(', ');
   var meter = h('div', {
@@ -536,7 +536,7 @@ function Transport(p) {
     if (p.onPlayingChange) p.onPlayingChange(v);
   }
   function space(e) {
-    if (e.key !== ' ' || dis || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (e.key !== ' ' || dis || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || (e.target.closest && e.target.closest('button, a, [role="button"]'))) return;
     e.preventDefault();
     if (e.type === 'keydown' && !e.repeat) togglePlay();
   }

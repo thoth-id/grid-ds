@@ -92,7 +92,7 @@
           'aria-controls': auto + 'p' + j,
           'aria-valuenow': Math.round(sizes[j]), 'aria-valuemin': Math.round(r.lo), 'aria-valuemax': Math.round(r.hi),
           className: cx('g-resize-handle', dragging === j && 'is-drag'),
-          onPointerDown: function (e) { onDown(j, e); }, onPointerMove: onMove, onPointerUp: onUp, onPointerCancel: onUp,
+          onPointerDown: function (e) { onDown(j, e); }, onPointerMove: onMove, onPointerUp: onUp, onPointerCancel: onUp, onLostPointerCapture: onUp,
           onKeyDown: function (e) { onKey(j, e); }
         }));
       }
@@ -157,7 +157,8 @@
       else if (k === 'End') focusRow(rows[rows.length - 1]);
       else if (k === 'ArrowRight') {
         if (!r.folder) return;
-        if (!r.open) setOpen(r.node.id, true); else focusRow(rows[i + 1]);
+        if (!r.open) setOpen(r.node.id, true);
+        else if (rows[i + 1] && rows[i + 1].parentId === r.node.id) focusRow(rows[i + 1]);
       } else if (k === 'ArrowLeft') {
         if (r.folder && r.open) setOpen(r.node.id, false);
         else if (r.level > 0) focusRow(rows.filter(function (x) { return x.node.id === r.parentId; })[0]);
@@ -212,6 +213,9 @@
     useDismiss(root, open >= 0, function () { setOpen(-1); });
 
     function show(i, kb) { viaKey.current = !!kb; setCur(i); setOpen(i); }
+    function onBlur(e) {
+      if (open >= 0 && e.relatedTarget && !root.current.contains(e.relatedTarget)) setOpen(-1);
+    }
     function onKeyDown(e) {
       var k = e.key;
       if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].indexOf(k) < 0) return;
@@ -225,7 +229,7 @@
       else { setCur(to); btns.current[to].focus(); }
     }
 
-    return h('div', { role: 'menubar', 'aria-label': p.label, className: cx('g-menubar', p.className), ref: root, onKeyDown: onKeyDown },
+    return h('div', { role: 'menubar', 'aria-label': p.label, className: cx('g-menubar', p.className), ref: root, onKeyDown: onKeyDown, onBlur: onBlur },
       menus.map(function (m, i) {
         return h('div', { key: i, className: 'g-pop-wrap g-menubar-menu' },
           h('button', {
@@ -261,15 +265,18 @@
     function close() { stop(); pinned.current = false; setOpen(-1); }
     function later(v, ms) {
       stop();
-      timer.current = setTimeout(function () { if (v < 0) pinned.current = false; setOpen(v); }, ms);
+      timer.current = setTimeout(function () { if (v < 0) pinned.current = false; wantFocus.current = false; setOpen(v); }, ms);
     }
     useDismiss(root, open >= 0, close);
     useEffect(function () { return stop; }, []);
+    function focusPanel() {
+      var a = root.current.querySelector('.g-navmenu-panel a');
+      if (a) a.focus();
+    }
     useEffect(function () {
       if (!wantFocus.current) return;
       wantFocus.current = false;
-      var a = root.current.querySelector('.g-navmenu-panel a');
-      if (a) a.focus();
+      focusPanel();
     }, [open]);
 
     function tops() { return Array.prototype.slice.call(root.current.querySelectorAll('[data-top]')); }
@@ -302,8 +309,9 @@
       } else if (k === 'ArrowDown' && items[+t.getAttribute('data-top')].links) {
         e.preventDefault();
         pinned.current = true;
-        wantFocus.current = true;
-        setOpen(+t.getAttribute('data-top'));
+        var ti = +t.getAttribute('data-top');
+        if (open === ti) focusPanel();
+        else { wantFocus.current = true; setOpen(ti); }
       }
     }
     function onBlur(e) {
@@ -318,7 +326,7 @@
           key: i, className: 'g-navmenu-item',
           onPointerEnter: function (e) {
             if (e.pointerType !== 'mouse') return;
-            if (links) { if (open >= 0 && !on) { stop(); setOpen(i); } else if (!on) later(i, 100); else stop(); }
+            if (links) { if (open >= 0 && !on) { stop(); wantFocus.current = false; setOpen(i); } else if (!on) later(i, 100); else stop(); }
             else if (open >= 0 && !pinned.current) later(-1, 150);
           },
           onPointerLeave: function (e) { if (e.pointerType === 'mouse' && links && !pinned.current) later(-1, 150); }
@@ -330,6 +338,7 @@
                 stop();
                 if (on && pinned.current) { close(); return; }
                 pinned.current = true;
+                if (e.detail === 0 && on) { focusPanel(); return; }
                 wantFocus.current = e.detail === 0;
                 setOpen(i);
               }
@@ -354,7 +363,9 @@
       return Array.prototype.slice.call(ref.current.querySelectorAll('button:not(:disabled):not([role="menuitem"]), a[href], [role="button"]:not([aria-disabled="true"])'));
     }
     function apply() {
-      controls().forEach(function (el, i) {
+      var list = controls();
+      if (cur.current > list.length - 1) cur.current = Math.max(0, list.length - 1);
+      list.forEach(function (el, i) {
         el.setAttribute('data-v', i);
         el.tabIndex = i === cur.current ? 0 : -1;
       });
@@ -362,7 +373,7 @@
     useEffect(apply);
 
     function onKeyDown(e) {
-      if (e.target.closest('[role="menu"]')) return;
+      if (e.defaultPrevented || e.target.closest('[role="menu"], input, textarea, select, [contenteditable]')) return;
       var prev = vertical ? 'ArrowUp' : 'ArrowLeft', next = vertical ? 'ArrowDown' : 'ArrowRight';
       if ([prev, next, 'Home', 'End'].indexOf(e.key) < 0) return;
       var items = controls().map(function (el, i) { return { value: i }; });

@@ -73,13 +73,16 @@ window.__test = async function () {
   out.waveHome = wt.getAttribute('aria-valuenow');
   out.wavePairs = wv[1].getAttribute('aria-valuetext');
 
-  var wtr = frame('Transport'), tb = function (n) { return wtr.document.querySelector('[aria-label="' + n + '"]'); };
+  var wtr = frame('Transport'), tb = function (n) { return wtr.document.querySelector('.g-transport').querySelector('[aria-label="' + n + '"]'); };
   var tp = tb('Play'), tg = wtr.document.querySelectorAll('[role=group]');
   out.transportGroups = tg.length;
   tp.click(); await wait();
   out.playLabel = tb('Pause') ? 'Pause' : 'Play';
   tb('Stop').focus(); tb('Stop').dispatchEvent(new wtr.KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })); await wait();
-  out.spaceToggled = tb('Play') ? 'paused' : 'still playing';
+  out.spaceOnButton = tb('Play') ? 'paused' : 'still playing';
+  wtr.document.querySelector('.g-transport').dispatchEvent(new wtr.KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })); await wait();
+  out.spaceOnWrapper = tb('Play') ? 'paused' : 'still playing';
+  tp = tb('Play') || tb('Pause');
   var tim = wtr.document.querySelector('.g-transport-time');
   out.timeStart = tim.textContent;
   tb('Forward').click(); await wait();

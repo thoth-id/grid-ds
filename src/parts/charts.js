@@ -50,12 +50,15 @@ function chartsTicks(lo, hi, count) {
 function chartsPoint(x) {
   if (typeof x === 'number') return x;
   var s = String(x);
-  return s.length <= 10 ? fromISO(s).getTime() : new Date(s).getTime();
+  if (s.length > 10) return new Date(s).getTime();
+  var d = fromISO(s), a = s.split('-');
+  return d && d.getMonth() === +a[1] - 1 && d.getDate() === +a[2] ? d.getTime() : NaN;
 }
 
 function chartsDateTicks(lo, hi, max, locale) {
   var plans = [{ d: 1 }, { d: 2 }, { d: 7 }, { d: 14 }, { m: 1 }, { m: 2 }, { m: 3 }, { m: 6 }, { m: 12 }, { m: 24 }, { m: 60 }];
   var start = new Date(lo), out = [], plan, i;
+  if (!isFinite(lo) || !isFinite(hi)) return [];
   for (i = 0; i < plans.length; i++) {
     plan = plans[i];
     out = [];
@@ -127,7 +130,7 @@ function Sparkline(p) {
   var py = function (v) { return hi === lo ? height / 2 : height - pd - (v - lo) / span * (height - pd * 2); };
   var d = data.map(function (v, i) { return (i ? 'L' : 'M') + px(i).toFixed(1) + ' ' + py(v).toFixed(1); }).join('');
   var last = data[n - 1];
-  var summary = (p.label ? p.label + ': ' : '') + n + ' points, last ' + fmt(last) + ', lowest ' + fmt(lo) + ', highest ' + fmt(hi);
+  var summary = (p.label ? p.label + ': ' : '') + (n ? n + ' points, last ' + fmt(last) + ', lowest ' + fmt(lo) + ', highest ' + fmt(hi) : 'No data');
   return h('span', { className: cx('g-spark', p.className), role: 'img', 'aria-label': summary },
     h('svg', { ref: ref, className: 'g-spark-svg', height: height, 'aria-hidden': true },
       w > 0 && n > 0 && h(React.Fragment, null,
@@ -236,12 +239,13 @@ function BarChart(p) {
       tip = chartsTip(String(cats[act]), series.map(function (s, si) { return { i: si, name: s.name, value: fmt(s.data[act]) }; }), tx, ty, w, 'bar');
     }
     body = h(React.Fragment, null, svg,
-      h('div', { className: 'g-chart-hit', role: 'group', 'aria-label': (p.label || 'Bar chart') + ' values', onPointerLeave: function () { setHov(null); } },
+      h('div', { className: 'g-chart-hit', role: 'group', 'aria-label': (p.label || 'Bar chart') + ' values', onPointerLeave: function (e) { if (e.pointerType === 'mouse') setHov(null); } },
         cats.map(function (c, ci) {
           return h('div', {
             key: 'b' + ci, className: 'g-chart-band',
             style: horiz ? { left: x0, top: y0 + band * ci, width: x1 - x0, height: band } : { left: x0 + band * ci, top: y0, width: band, height: y1 - y0 },
-            onPointerMove: function () { setClosed(false); setHov(ci); }
+            onPointerMove: function () { setClosed(false); setHov(ci); },
+            onPointerDown: function () { setClosed(false); setHov(ci); }
           });
         }),
         rects.map(function (r, i) {
@@ -271,11 +275,13 @@ function LineChart(p) {
   var fs = useState(null), foc = fs[0], setFoc = fs[1];
   var cs = useState(false), closed = cs[0], setClosed = cs[1];
   var height = p.height || 240, locale = p.locale;
-  var series = p.series || [];
+  var series = (p.series || []).map(function (s) {
+    return { name: s.name, data: s.data.filter(function (d) { return isFinite(chartsPoint(d.x)) && isFinite(d.y); }) };
+  });
   var fmt = p.format || chartsFormat(locale), afmt = p.axisFormat || fmt;
   var isDate = series.length > 0 && series[0].data.length > 0 && typeof series[0].data[0].x === 'string';
-  var xs = [];
-  series.forEach(function (s) { s.data.forEach(function (d) { var t = chartsPoint(d.x); if (xs.indexOf(t) < 0) xs.push(t); }); });
+  var xs = [], seen = {};
+  series.forEach(function (s) { s.data.forEach(function (d) { var t = chartsPoint(d.x); if (!seen[t]) { seen[t] = true; xs.push(t); } }); });
   xs.sort(function (a, b) { return a - b; });
   var n = xs.length;
   var lookup = series.map(function (s) {
@@ -357,7 +363,7 @@ function LineChart(p) {
     }
     var bw = n < 2 ? x1 - x0 : (x1 - x0) / (n - 1);
     body = h(React.Fragment, null, svg,
-      h('div', { className: 'g-chart-hit', role: 'group', 'aria-label': (p.label || 'Line chart') + ' points', onPointerLeave: function () { setHov(null); } },
+      h('div', { className: 'g-chart-hit', role: 'group', 'aria-label': (p.label || 'Line chart') + ' points', onPointerLeave: function (e) { if (e.pointerType === 'mouse') setHov(null); } },
         xs.map(function (t, i) {
           var left = Math.max(x0 - 4, px(t) - bw / 2), right = Math.min(x1 + 4, px(t) + bw / 2);
           return h('div', {
@@ -366,6 +372,7 @@ function LineChart(p) {
             'aria-label': xfmt(t, true) + ': ' + series.map(function (s, si) { var v = lookup[si][t]; return s.name + ' ' + (v == null ? '-' : fmt(v)); }).join(', '),
             style: { left: left, top: y0, width: right - left, height: y1 - y0 },
             onPointerMove: function () { setClosed(false); setHov(i); },
+            onPointerDown: function () { setClosed(false); setHov(i); },
             onFocus: function () { setClosed(false); setFoc(i); },
             onBlur: function () { setFoc(null); },
             onKeyDown: function (e) { onKey(e, i); }

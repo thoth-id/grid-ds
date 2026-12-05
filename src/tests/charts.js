@@ -46,5 +46,32 @@ window.__test = async function () {
   key(wl, ld.activeElement, 'Escape'); await wait();
   out.lineTipAfterEscape = !!ld.querySelector('.g-chart-tip');
   out.lineThr = lc[1].querySelector('.g-chart-thr text').textContent;
+
+  var G = wl.Grid, h = wl.React.createElement, host = ld.createElement('div');
+  ld.body.appendChild(host);
+  var lroot = wl.ReactDOM.createRoot(host);
+  lroot.render(h(G.LineChart, { label: 'Bad dates', series: [{ name: 'A', data: [{ x: '2026-13-45', y: 1 }, { x: '', y: 2 }, { x: '2026-11-01', y: 3 }, { x: '2026-11-09', y: 5 }] }], height: 200 }));
+  await wait(200);
+  out.badDates = host.querySelectorAll('.g-chart-focus--col').length + ' cols, ' + host.querySelectorAll('tbody tr').length + ' rows';
+  lroot.render(h(G.LineChart, { label: 'All bad', series: [{ name: 'A', data: [{ x: '2026-13-45', y: 1 }] }], height: 200 }));
+  await wait(200);
+  out.allBad = host.querySelectorAll('.g-chart-focus--col').length;
+  lroot.unmount();
+  host.remove();
+
+  var sroot = wl.ReactDOM.createRoot(host = ld.createElement('div'));
+  ld.body.appendChild(host);
+  sroot.render(h(G.Sparkline, { data: [], label: 'Empty' }));
+  await wait();
+  out.emptySpark = host.querySelector('.g-spark').getAttribute('aria-label');
+  sroot.unmount();
+  host.remove();
+
+  var tcol = lc[0].querySelectorAll('.g-chart-focus--col')[4];
+  ld.activeElement.blur();
+  tcol.dispatchEvent(new wl.PointerEvent('pointerdown', { pointerId: 2, pointerType: 'touch', bubbles: true })); await wait();
+  out.tipOnTouch = !!ld.querySelector('.g-chart-tip');
+  lc[0].querySelector('.g-chart-hit').dispatchEvent(new wl.PointerEvent('pointerleave', { pointerId: 2, pointerType: 'touch' })); await wait();
+  out.tipKeptAfterTouchLeave = !!ld.querySelector('.g-chart-tip');
   return out;
 };

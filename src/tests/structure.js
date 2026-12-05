@@ -25,6 +25,12 @@ window.__test = async function () {
   ptr(w, outer, 'pointerup', b.left + 900, b.top + 20);
   await wait();
   out.resize.ended = !d.querySelector('.g-resize.is-drag');
+  ptr(w, outer, 'pointerdown', b.left, b.top + 20);
+  await wait();
+  out.resize.dragging = !!d.querySelector('.g-resize.is-drag');
+  outer.dispatchEvent(new w.PointerEvent('lostpointercapture', { bubbles: true, pointerId: 1 }));
+  await wait();
+  out.resize.endedOnLostCapture = !d.querySelector('.g-resize.is-drag');
   outer.focus();
   key(w, outer, 'ArrowLeft');
   await wait();
@@ -85,6 +91,10 @@ window.__test = async function () {
   pub.click();
   await wait();
   t.emptyFolder = pub.getAttribute('aria-expanded');
+  pub.focus();
+  key(w, pub, 'ArrowRight');
+  await wait();
+  t.emptyRight = d.activeElement === pub;
   var lvl = d.querySelector('[aria-level="2"]');
   t.aria = lvl ? [lvl.getAttribute('aria-level'), lvl.getAttribute('aria-posinset'), lvl.getAttribute('aria-setsize')].join('/') : null;
   var dis = Array.prototype.filter.call(d.querySelectorAll('[role=treeitem]'), function (x) { return x.querySelector('.g-tree-label').textContent === 'docs'; })[0];
@@ -220,6 +230,30 @@ window.__test = async function () {
   o.vertical = d.activeElement === vt.querySelectorAll('[data-v]')[1];
   var joined = tb.querySelectorAll('.g-btn');
   o.joined = w.getComputedStyle(joined[1]).marginLeft;
+  var host = d.createElement('div');
+  d.body.appendChild(host);
+  var root = w.ReactDOM.createRoot(host), G = w.Grid, h = w.React.createElement;
+  var mk = function (n) {
+    var kids = [];
+    for (var q = 0; q < n; q++) kids.push(h(G.Button, { key: q }, 'B' + q));
+    kids.splice(1, 0, h('input', { key: 'in', className: 'g-input', 'aria-label': 'Zoom' }));
+    return h(G.Toolbar, { label: 'Mixed' }, kids);
+  };
+  root.render(mk(3));
+  await wait();
+  var field = host.querySelector('input');
+  field.focus();
+  var ev = new w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true });
+  field.dispatchEvent(ev);
+  await wait();
+  o.inputKeepsArrows = !ev.defaultPrevented && d.activeElement === field;
+  host.querySelectorAll('button')[2].focus();
+  await wait();
+  root.render(mk(1));
+  await wait();
+  o.clampedStops = host.querySelectorAll('[tabindex="0"]').length;
+  root.unmount();
+  host.remove();
   out.toolbar = o;
   } catch (e) { out.toolbar = Object.assign(out.toolbar || {}, { threw: e.message + ' @' + (e.stack || '').split('\n')[1] }); }
   return out;

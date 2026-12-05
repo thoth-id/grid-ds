@@ -882,7 +882,7 @@
     var fs = useState(0), first = fs[0], setFirst = fs[1];
     var as = useState(0), active = as[0], setActive = as[1];
     var ms = useState({ rh: 36, hh: 36, vh: 400 }), metrics = ms[0], setMetrics = ms[1];
-    var head = useRef(null), wrap = useRef(null), drag = useRef(null), pending = useRef(null);
+    var head = useRef(null), wrap = useRef(null), drag = useRef(null), pending = useRef(null), tries = useRef(0);
     function rowId(r, i) { return r.id != null ? r.id : i; }
     var ids = React.useMemo(function () { return rows.map(rowId); }, [rows]);
     var selSet = React.useMemo(function () { return new Set(selected); }, [selected]);
@@ -986,6 +986,7 @@
       if (t == null || !wrap.current) return;
       var el = wrap.current.querySelector('tr[data-index="' + t + '"]');
       if (el) { pending.current = null; el.focus({ preventScroll: true }); }
+      else if (++tries.current > 3) pending.current = null;
     });
     function onScroll(e) {
       if (!virtual) return;
@@ -998,6 +999,7 @@
       else if (hh + (t + 1) * rh > top + el.clientHeight) top = hh + (t + 1) * rh - el.clientHeight;
       el.scrollTop = top;
       pending.current = t;
+      tries.current = 0;
       setActive(t);
       setFirst(Math.floor(el.scrollTop / rh));
     }
@@ -1724,7 +1726,7 @@
 
     var top = Math.max.apply(null, vals);
     var hit = p.clip && top >= max - (max - min) * 0.002;
-    useEffect(function () { if (hit) setClipped(true); }, [hit]);
+    useEffect(function () { if (hit && !clipped) setClipped(true); }, [hit, clipped]);
     var names = vals.length > 1 ? ['L', 'R'] : [];
     var text = vals.map(function (v, i) { return (names[i] ? names[i] + ' ' : '') + fmt(v); }).join(', ');
     var meter = h('div', {
@@ -2191,7 +2193,7 @@
       if (p.onPlayingChange) p.onPlayingChange(v);
     }
     function space(e) {
-      if (e.key !== ' ' || dis || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      if (e.key !== ' ' || dis || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || (e.target.closest && e.target.closest('button, a, [role="button"]'))) return;
       e.preventDefault();
       if (e.type === 'keydown' && !e.repeat) togglePlay();
     }
@@ -2333,12 +2335,15 @@
   function chartsPoint(x) {
     if (typeof x === 'number') return x;
     var s = String(x);
-    return s.length <= 10 ? fromISO(s).getTime() : new Date(s).getTime();
+    if (s.length > 10) return new Date(s).getTime();
+    var d = fromISO(s), a = s.split('-');
+    return d && d.getMonth() === +a[1] - 1 && d.getDate() === +a[2] ? d.getTime() : NaN;
   }
 
   function chartsDateTicks(lo, hi, max, locale) {
     var plans = [{ d: 1 }, { d: 2 }, { d: 7 }, { d: 14 }, { m: 1 }, { m: 2 }, { m: 3 }, { m: 6 }, { m: 12 }, { m: 24 }, { m: 60 }];
     var start = new Date(lo), out = [], plan, i;
+    if (!isFinite(lo) || !isFinite(hi)) return [];
     for (i = 0; i < plans.length; i++) {
       plan = plans[i];
       out = [];
@@ -2410,7 +2415,7 @@
     var py = function (v) { return hi === lo ? height / 2 : height - pd - (v - lo) / span * (height - pd * 2); };
     var d = data.map(function (v, i) { return (i ? 'L' : 'M') + px(i).toFixed(1) + ' ' + py(v).toFixed(1); }).join('');
     var last = data[n - 1];
-    var summary = (p.label ? p.label + ': ' : '') + n + ' points, last ' + fmt(last) + ', lowest ' + fmt(lo) + ', highest ' + fmt(hi);
+    var summary = (p.label ? p.label + ': ' : '') + (n ? n + ' points, last ' + fmt(last) + ', lowest ' + fmt(lo) + ', highest ' + fmt(hi) : 'No data');
     return h('span', { className: cx('g-spark', p.className), role: 'img', 'aria-label': summary },
       h('svg', { ref: ref, className: 'g-spark-svg', height: height, 'aria-hidden': true },
         w > 0 && n > 0 && h(React.Fragment, null,
@@ -2519,12 +2524,13 @@
         tip = chartsTip(String(cats[act]), series.map(function (s, si) { return { i: si, name: s.name, value: fmt(s.data[act]) }; }), tx, ty, w, 'bar');
       }
       body = h(React.Fragment, null, svg,
-        h('div', { className: 'g-chart-hit', role: 'group', 'aria-label': (p.label || 'Bar chart') + ' values', onPointerLeave: function () { setHov(null); } },
+        h('div', { className: 'g-chart-hit', role: 'group', 'aria-label': (p.label || 'Bar chart') + ' values', onPointerLeave: function (e) { if (e.pointerType === 'mouse') setHov(null); } },
           cats.map(function (c, ci) {
             return h('div', {
               key: 'b' + ci, className: 'g-chart-band',
               style: horiz ? { left: x0, top: y0 + band * ci, width: x1 - x0, height: band } : { left: x0 + band * ci, top: y0, width: band, height: y1 - y0 },
-              onPointerMove: function () { setClosed(false); setHov(ci); }
+              onPointerMove: function () { setClosed(false); setHov(ci); },
+              onPointerDown: function () { setClosed(false); setHov(ci); }
             });
           }),
           rects.map(function (r, i) {
@@ -2554,11 +2560,13 @@
     var fs = useState(null), foc = fs[0], setFoc = fs[1];
     var cs = useState(false), closed = cs[0], setClosed = cs[1];
     var height = p.height || 240, locale = p.locale;
-    var series = p.series || [];
+    var series = (p.series || []).map(function (s) {
+      return { name: s.name, data: s.data.filter(function (d) { return isFinite(chartsPoint(d.x)) && isFinite(d.y); }) };
+    });
     var fmt = p.format || chartsFormat(locale), afmt = p.axisFormat || fmt;
     var isDate = series.length > 0 && series[0].data.length > 0 && typeof series[0].data[0].x === 'string';
-    var xs = [];
-    series.forEach(function (s) { s.data.forEach(function (d) { var t = chartsPoint(d.x); if (xs.indexOf(t) < 0) xs.push(t); }); });
+    var xs = [], seen = {};
+    series.forEach(function (s) { s.data.forEach(function (d) { var t = chartsPoint(d.x); if (!seen[t]) { seen[t] = true; xs.push(t); } }); });
     xs.sort(function (a, b) { return a - b; });
     var n = xs.length;
     var lookup = series.map(function (s) {
@@ -2640,7 +2648,7 @@
       }
       var bw = n < 2 ? x1 - x0 : (x1 - x0) / (n - 1);
       body = h(React.Fragment, null, svg,
-        h('div', { className: 'g-chart-hit', role: 'group', 'aria-label': (p.label || 'Line chart') + ' points', onPointerLeave: function () { setHov(null); } },
+        h('div', { className: 'g-chart-hit', role: 'group', 'aria-label': (p.label || 'Line chart') + ' points', onPointerLeave: function (e) { if (e.pointerType === 'mouse') setHov(null); } },
           xs.map(function (t, i) {
             var left = Math.max(x0 - 4, px(t) - bw / 2), right = Math.min(x1 + 4, px(t) + bw / 2);
             return h('div', {
@@ -2649,6 +2657,7 @@
               'aria-label': xfmt(t, true) + ': ' + series.map(function (s, si) { var v = lookup[si][t]; return s.name + ' ' + (v == null ? '-' : fmt(v)); }).join(', '),
               style: { left: left, top: y0, width: right - left, height: y1 - y0 },
               onPointerMove: function () { setClosed(false); setHov(i); },
+              onPointerDown: function () { setClosed(false); setHov(i); },
               onFocus: function () { setClosed(false); setFoc(i); },
               onBlur: function () { setFoc(null); },
               onKeyDown: function (e) { onKey(e, i); }
@@ -3776,7 +3785,7 @@
             'aria-controls': auto + 'p' + j,
             'aria-valuenow': Math.round(sizes[j]), 'aria-valuemin': Math.round(r.lo), 'aria-valuemax': Math.round(r.hi),
             className: cx('g-resize-handle', dragging === j && 'is-drag'),
-            onPointerDown: function (e) { onDown(j, e); }, onPointerMove: onMove, onPointerUp: onUp, onPointerCancel: onUp,
+            onPointerDown: function (e) { onDown(j, e); }, onPointerMove: onMove, onPointerUp: onUp, onPointerCancel: onUp, onLostPointerCapture: onUp,
             onKeyDown: function (e) { onKey(j, e); }
           }));
         }
@@ -3841,7 +3850,8 @@
         else if (k === 'End') focusRow(rows[rows.length - 1]);
         else if (k === 'ArrowRight') {
           if (!r.folder) return;
-          if (!r.open) setOpen(r.node.id, true); else focusRow(rows[i + 1]);
+          if (!r.open) setOpen(r.node.id, true);
+          else if (rows[i + 1] && rows[i + 1].parentId === r.node.id) focusRow(rows[i + 1]);
         } else if (k === 'ArrowLeft') {
           if (r.folder && r.open) setOpen(r.node.id, false);
           else if (r.level > 0) focusRow(rows.filter(function (x) { return x.node.id === r.parentId; })[0]);
@@ -3896,6 +3906,9 @@
       useDismiss(root, open >= 0, function () { setOpen(-1); });
 
       function show(i, kb) { viaKey.current = !!kb; setCur(i); setOpen(i); }
+      function onBlur(e) {
+        if (open >= 0 && e.relatedTarget && !root.current.contains(e.relatedTarget)) setOpen(-1);
+      }
       function onKeyDown(e) {
         var k = e.key;
         if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].indexOf(k) < 0) return;
@@ -3909,7 +3922,7 @@
         else { setCur(to); btns.current[to].focus(); }
       }
 
-      return h('div', { role: 'menubar', 'aria-label': p.label, className: cx('g-menubar', p.className), ref: root, onKeyDown: onKeyDown },
+      return h('div', { role: 'menubar', 'aria-label': p.label, className: cx('g-menubar', p.className), ref: root, onKeyDown: onKeyDown, onBlur: onBlur },
         menus.map(function (m, i) {
           return h('div', { key: i, className: 'g-pop-wrap g-menubar-menu' },
             h('button', {
@@ -3945,15 +3958,18 @@
       function close() { stop(); pinned.current = false; setOpen(-1); }
       function later(v, ms) {
         stop();
-        timer.current = setTimeout(function () { if (v < 0) pinned.current = false; setOpen(v); }, ms);
+        timer.current = setTimeout(function () { if (v < 0) pinned.current = false; wantFocus.current = false; setOpen(v); }, ms);
       }
       useDismiss(root, open >= 0, close);
       useEffect(function () { return stop; }, []);
+      function focusPanel() {
+        var a = root.current.querySelector('.g-navmenu-panel a');
+        if (a) a.focus();
+      }
       useEffect(function () {
         if (!wantFocus.current) return;
         wantFocus.current = false;
-        var a = root.current.querySelector('.g-navmenu-panel a');
-        if (a) a.focus();
+        focusPanel();
       }, [open]);
 
       function tops() { return Array.prototype.slice.call(root.current.querySelectorAll('[data-top]')); }
@@ -3986,8 +4002,9 @@
         } else if (k === 'ArrowDown' && items[+t.getAttribute('data-top')].links) {
           e.preventDefault();
           pinned.current = true;
-          wantFocus.current = true;
-          setOpen(+t.getAttribute('data-top'));
+          var ti = +t.getAttribute('data-top');
+          if (open === ti) focusPanel();
+          else { wantFocus.current = true; setOpen(ti); }
         }
       }
       function onBlur(e) {
@@ -4002,7 +4019,7 @@
             key: i, className: 'g-navmenu-item',
             onPointerEnter: function (e) {
               if (e.pointerType !== 'mouse') return;
-              if (links) { if (open >= 0 && !on) { stop(); setOpen(i); } else if (!on) later(i, 100); else stop(); }
+              if (links) { if (open >= 0 && !on) { stop(); wantFocus.current = false; setOpen(i); } else if (!on) later(i, 100); else stop(); }
               else if (open >= 0 && !pinned.current) later(-1, 150);
             },
             onPointerLeave: function (e) { if (e.pointerType === 'mouse' && links && !pinned.current) later(-1, 150); }
@@ -4014,6 +4031,7 @@
                   stop();
                   if (on && pinned.current) { close(); return; }
                   pinned.current = true;
+                  if (e.detail === 0 && on) { focusPanel(); return; }
                   wantFocus.current = e.detail === 0;
                   setOpen(i);
                 }
@@ -4038,7 +4056,9 @@
         return Array.prototype.slice.call(ref.current.querySelectorAll('button:not(:disabled):not([role="menuitem"]), a[href], [role="button"]:not([aria-disabled="true"])'));
       }
       function apply() {
-        controls().forEach(function (el, i) {
+        var list = controls();
+        if (cur.current > list.length - 1) cur.current = Math.max(0, list.length - 1);
+        list.forEach(function (el, i) {
           el.setAttribute('data-v', i);
           el.tabIndex = i === cur.current ? 0 : -1;
         });
@@ -4046,7 +4066,7 @@
       useEffect(apply);
 
       function onKeyDown(e) {
-        if (e.target.closest('[role="menu"]')) return;
+        if (e.defaultPrevented || e.target.closest('[role="menu"], input, textarea, select, [contenteditable]')) return;
         var prev = vertical ? 'ArrowUp' : 'ArrowLeft', next = vertical ? 'ArrowDown' : 'ArrowRight';
         if ([prev, next, 'Home', 'End'].indexOf(e.key) < 0) return;
         var items = controls().map(function (el, i) { return { value: i }; });

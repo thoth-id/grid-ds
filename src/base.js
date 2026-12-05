@@ -882,7 +882,7 @@
     var fs = useState(0), first = fs[0], setFirst = fs[1];
     var as = useState(0), active = as[0], setActive = as[1];
     var ms = useState({ rh: 36, hh: 36, vh: 400 }), metrics = ms[0], setMetrics = ms[1];
-    var head = useRef(null), wrap = useRef(null), drag = useRef(null), pending = useRef(null);
+    var head = useRef(null), wrap = useRef(null), drag = useRef(null), pending = useRef(null), tries = useRef(0);
     function rowId(r, i) { return r.id != null ? r.id : i; }
     var ids = React.useMemo(function () { return rows.map(rowId); }, [rows]);
     var selSet = React.useMemo(function () { return new Set(selected); }, [selected]);
@@ -986,6 +986,7 @@
       if (t == null || !wrap.current) return;
       var el = wrap.current.querySelector('tr[data-index="' + t + '"]');
       if (el) { pending.current = null; el.focus({ preventScroll: true }); }
+      else if (++tries.current > 3) pending.current = null;
     });
     function onScroll(e) {
       if (!virtual) return;
@@ -998,6 +999,7 @@
       else if (hh + (t + 1) * rh > top + el.clientHeight) top = hh + (t + 1) * rh - el.clientHeight;
       el.scrollTop = top;
       pending.current = t;
+      tries.current = 0;
       setActive(t);
       setFirst(Math.floor(el.scrollTop / rh));
     }

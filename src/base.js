@@ -306,7 +306,7 @@
     ['schedule.more', '+{n} more', '+{n} mais'],
     ['schedule.loadMore', 'Load more', 'Carregar mais'],
     ['schedule.empty', 'No events', 'Nenhum compromisso'],
-    ['schedule.help', 'Use the arrow keys to move between events and Enter to open one.', 'Use as setas para mover entre os eventos e Enter para abrir um.'],
+    ['schedule.help', 'Use the arrow keys to move between events and Enter to open one. Alt and arrows move an event, Shift, Alt and up or down arrows change its end.', 'Use as setas para mover entre os eventos e Enter para abrir um. Alt e setas movem o evento; Shift, Alt e setas para cima ou para baixo mudam o fim.'],
     ['schedule.changed', '{title} changed to {when}', '{title} alterado para {when}'],
     ['schedule.events', '{n} events', '{n} compromissos'],
     ['schedule.events.one', '1 event', '1 compromisso'],

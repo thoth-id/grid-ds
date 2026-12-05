@@ -14,12 +14,12 @@ window.__test = async function () {
   var base = { key: 'a@b.co', name: 'Loja', city: 'Recife' };
   out.errors = [
     throws({ name: 'Loja', city: 'Recife' }),
-    throws(Object.assign({}, base, { name: 'Comercio de Alimentos Santos Ltda' })),
-    throws(Object.assign({}, base, { city: 'Sao Jose dos Pinhais' })),
     throws(Object.assign({}, base, { txid: 'PED-1' })),
     throws(Object.assign({}, base, { amount: -3 })),
     throws(Object.assign({}, base, { description: new Array(80).join('x') }))
   ].map(function (m) { return !!m && /^pixPayload: /.test(m); });
+  var cut = G.pixPayload(Object.assign({}, base, { name: 'Comércio de Alimentos Santos Ltda', city: 'São José dos Pinhais', amount: 10.006 }));
+  out.truncated = cut.indexOf('5925COMERCIO DE ALIMENTOS SAN6015SAO JOSE DOS PI') > 0 && cut.indexOf('540510.01') > 0;
 
   var host = wq.document.createElement('div');
   wq.document.body.appendChild(host);

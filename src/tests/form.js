@@ -71,6 +71,32 @@ window.__test = async function () {
   await wait(900);
   out.success = !!d.querySelector('.g-alert--success');
 
+  var G = w.Grid, R = w.React, hh = R.createElement, host = d.createElement('div'), sent = [], api = {};
+  d.body.appendChild(host);
+  var root = w.ReactDOM.createRoot(host);
+  function Grab() { api.ctx = G.useFormContext(); return null; }
+  root.render(hh(G.Form, { initialValues: { code: '' }, onSubmit: function (v) { sent.push(v.code); } },
+    hh(Grab),
+    hh(G.FormField, { name: 'code', label: 'Codigo', rules: { validate: function () { return new Promise(function (r) { setTimeout(function () { r(true); }, 200); }); } } }, hh(G.Input)),
+    hh(G.FormSubmit, null, 'Enviar')));
+  await wait(100);
+  var code = labelled(w, 'Codigo'), go = host.querySelector('button[type=submit]');
+  edit(w, code, 'abc'); await wait(20);
+  go.click();
+  await wait(60);
+  out.validating_disabled = code.disabled && go.disabled;
+  edit(w, code, 'xyz');
+  await wait(300);
+  out.submits_validated_snapshot = sent.join(',');
+  edit(w, code, 'def'); await wait(20);
+  go.click();
+  await wait(60);
+  api.ctx.reset();
+  await wait(300);
+  out.reset_during_validation = sent.length === 1 && !code.disabled && code.value === '';
+  root.unmount();
+  host.remove();
+
   w = frame('FormField'); d = w.document;
   var user = labelled(w, 'Nome de usuário');
   out.async_initial = errorOf(w, user);

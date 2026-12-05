@@ -9,7 +9,7 @@ window.__test = async function () {
       ptr: function (type, x, y, target, kind) {
         (target || w).dispatchEvent(new w.PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, pointerType: kind || 'mouse', button: 0, clientX: x, clientY: y }));
       },
-      key: function (el, k) { el.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); },
+      key: function (el, k, mods) { el.dispatchEvent(new w.KeyboardEvent('keydown', Object.assign({ key: k, bubbles: true, cancelable: true }, mods))); },
       last: function () { return d.getElementById('last').textContent; },
       ev: function (id) { return d.querySelector('.g-sched-ev[data-eid="' + id + '"]'); }
     };
@@ -129,6 +129,55 @@ window.__test = async function () {
   await wait(400);
   r.touchSlip = !e11.classList.contains('is-armed') && !W.q('.is-dragging');
   W.ptr('pointerup', b11.left + 20, b11.top + 40, null, 'touch');
+
+  var alt = { altKey: true }, shiftAlt = { altKey: true, shiftKey: true };
+  var k12 = W.ev('e12');
+  k12.focus();
+  W.key(k12, 'ArrowDown', alt);
+  await wait();
+  r.kbMoveDown = W.last();
+  r.kbMoveFocus = W.d.activeElement === W.ev('e12');
+  r.kbLive = W.q('[aria-live]').textContent.indexOf('Marcos Vieira') === 0;
+  W.key(W.ev('e12'), 'ArrowUp', shiftAlt);
+  await wait();
+  r.kbEndUp = W.last();
+  W.key(W.ev('e12'), 'ArrowDown', shiftAlt);
+  await wait();
+  r.kbEndDown = W.last();
+  W.key(W.ev('e12'), 'ArrowRight', alt);
+  await wait();
+  r.kbNextDay = W.last();
+  W.key(W.ev('e12'), 'ArrowLeft', alt);
+  await wait();
+  r.kbPrevDay = W.last();
+  var e6 = W.ev('e6'), before = W.last();
+  W.key(e6, 'ArrowUp', shiftAlt);
+  await wait();
+  r.kbMinSlot = W.last() === before;
+
+  // Wall-clock math on days with a DST change: an 08:00 event sits at 08:00 whatever the zone.
+  var host = W.d.createElement('div'), sink = [], dst = [];
+  W.d.body.appendChild(host);
+  var root = W.w.ReactDOM.createRoot(host);
+  var cases = [['2018-11-04', '2018-11-04T08:00', '2018-11-04T09:00'], ['2026-03-29', '2026-03-29T01:00', '2026-03-29T04:00'], ['2026-03-08', '2026-03-08T08:00', '2026-03-08T09:00'], ['2026-11-01', '2026-11-01T08:00', '2026-11-01T09:00']];
+  for (var ci = 0; ci < cases.length; ci++) {
+    var cs = cases[ci];
+    root.render(W.w.React.createElement(W.w.Grid.DayView, {
+      date: cs[0], now: cs[0] + 'T12:00', startHour: 0, endHour: 24, slot: 60,
+      events: [{ id: 'z', title: 'Zone', start: cs[1], end: cs[2] }],
+      onChange: function (ev, c) { sink.push(c.start + '>' + c.end); }
+    }));
+    await wait(100);
+    var zev = host.querySelector('.g-sched-ev');
+    dst.push(zev.style.top + ' ' + zev.style.height);
+    zev.focus();
+    W.key(zev, 'ArrowDown', alt);
+    await wait();
+  }
+  r.dstLayout = dst;
+  r.dstMoves = sink;
+  root.unmount();
+  host.remove();
 
   var D = tools('DayView'), dcols = D.qa('.g-sched-col');
   function dy(hh) { var b = dcols[0].getBoundingClientRect(); return b.top + (hh * 60 - 540) / 360 * b.height; }

@@ -28,16 +28,30 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(fetch(event.request).catch(() => caches.match(OFFLINE_URL)));
 });
 
+function sameOriginUrl(value) {
+  try {
+    const url = new URL(value, self.location.origin);
+    if (url.origin === self.location.origin) return url.href;
+  } catch (e) { }
+  return new URL('/', self.location.origin).href;
+}
+
+function scoped(path) {
+  return new URL(path, self.registration.scope).href;
+}
+
 self.addEventListener('push', (event) => {
   let data = {};
   if (event.data) {
     try { data = event.data.json(); } catch (e) { data = { body: event.data.text() }; }
   }
-  const url = data.url || (data.data && data.data.url) || '/';
+  if (!data || typeof data !== 'object') data = { body: String(data) };
+  const inner = data.data && typeof data.data === 'object' ? data.data : {};
+  const url = sameOriginUrl(data.url || inner.url || '/');
   event.waitUntil(self.registration.showNotification(data.title || 'Notification', {
     body: data.body,
-    icon: data.icon || '/icons/icon-192.png',
-    badge: data.badge || '/icons/badge-72.png',
+    icon: data.icon || scoped('icons/icon-192.png'),
+    badge: data.badge || scoped('icons/badge-72.png'),
     tag: data.tag,
     data: { url },
   }));
@@ -45,12 +59,14 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const target = new URL((event.notification.data && event.notification.data.url) || '/', self.location.origin).href;
+  const target = sameOriginUrl((event.notification.data && event.notification.data.url) || '/');
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
       const exact = list.find((c) => c.url === target);
       if (exact) return exact.focus();
-      const same = list.find((c) => new URL(c.url).origin === self.location.origin);
+      const same = list
+        .filter((c) => new URL(c.url).origin === self.location.origin)
+        .sort((a, b) => (b.visibilityState === 'visible') - (a.visibilityState === 'visible') || b.focused - a.focused)[0];
       if (same) return same.focus().then((c) => (c && c.navigate ? c.navigate(target) : c)).catch(() => self.clients.openWindow(target));
       return self.clients.openWindow(target);
     })

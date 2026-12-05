@@ -14,10 +14,13 @@ function pixCrc16(text) {
   return ('000' + crc.toString(16).toUpperCase()).slice(-4);
 }
 
+function pixRound(v) { return Math.round(Number(v) * 100) / 100; }
+
 function pixAscii(value, field, max, upper) {
   var s = String(value == null ? '' : value).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\x20-\x7e]/g, '').replace(/\s+/g, ' ').trim();
   if (upper) s = s.toUpperCase();
   if (!s) throw new Error('pixPayload: "' + field + '" is required');
+  if (upper) return s.slice(0, max).replace(/\s+$/, '');
   if (s.length > max) throw new Error('pixPayload: "' + field + '" has ' + s.length + ' characters, the maximum is ' + max);
   return s;
 }
@@ -32,7 +35,7 @@ function pixPayload(o) {
   if (account.length > 99) throw new Error('pixPayload: "key" and "description" are too long together (the merchant account field holds 99 characters)');
   var amount = '';
   if (o.amount != null && o.amount !== '') {
-    var n = Number(o.amount);
+    var n = pixRound(o.amount);
     if (!isFinite(n) || n <= 0) throw new Error('pixPayload: "amount" must be a number greater than zero');
     amount = n.toFixed(2);
     if (amount.length > 13) throw new Error('pixPayload: "amount" is too large');
@@ -338,7 +341,7 @@ function PixPayment(p) {
     });
   }
   var size = p.size || 192;
-  var amount = p.amount != null && p.amount !== '' ? PIX_BRL.format(Number(p.amount)) : null;
+  var amount = p.amount != null && p.amount !== '' ? PIX_BRL.format(pixRound(p.amount)) : null;
   var media;
   if (built.error) media = null;
   else if (status === 'paid') media = h('div', { className: 'g-pix-state is-paid', style: { width: size, height: size } }, h(Icon, { name: 'check_circle', size: 48 }));

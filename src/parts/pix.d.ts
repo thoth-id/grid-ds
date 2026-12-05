@@ -32,7 +32,7 @@ export interface PixPaymentProps {
   pixKey?: string;
   name?: string;
   city?: string;
-  amount?: number;
+  amount?: number | string;
   txid?: string;
   description?: string;
   /** Date, timestamp in ms or ISO string. Shows a countdown and expires the code at zero. */

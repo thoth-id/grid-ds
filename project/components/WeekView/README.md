@@ -11,7 +11,7 @@ A time grid with one column per day. Appointments sit at their start and end tim
 - `onOpen(event)`: click or Enter on an appointment. `renderEvent(event)` replaces the content of the block.
 - `readOnly` turns dragging, resizing and slot clicks off. `height` caps the grid in px and keeps the header while it scrolls.
 - Mouse and pen drag after 5px. On touch, press and hold for 300ms (the block takes the pressed background), then drag; a swipe that starts sooner scrolls the page. Escape cancels a drag.
-- The grid is a `role="grid"` with a column header per day. Appointments are buttons with a label like "Fernanda Costa, 09:30 - 10:30, Pending", one tab stop (roving). Up and Down move between appointments of a day, Left and Right to the nearest one in the next day with appointments, Enter or Space opens. Creating and moving are pointer only: offer a form or menu for them too.
+- The grid is a `role="grid"` with a column header per day. Appointments are buttons with a label like "Fernanda Costa, 09:30 - 10:30, Pending", one tab stop (roving). Up and Down move between appointments of a day, Left and Right to the nearest one in the next day with appointments, Enter or Space opens. Alt+Up and Alt+Down move the appointment by one slot, Alt+Left and Alt+Right to the previous or next day, and Shift+Alt+Up and Shift+Alt+Down change its end by one slot (at least one slot long). They call `onChange` and announce the new time. Creating new appointments is pointer only: offer a form or menu for it too.
 - Dates, weekdays and times follow `locale`. Texts come from `GridProvider` (`schedule.*` keys).
 
 Do: show the professional or room in `location` when one grid mixes several.

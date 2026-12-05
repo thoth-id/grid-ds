@@ -306,7 +306,7 @@
     ['schedule.more', '+{n} more', '+{n} mais'],
     ['schedule.loadMore', 'Load more', 'Carregar mais'],
     ['schedule.empty', 'No events', 'Nenhum compromisso'],
-    ['schedule.help', 'Use the arrow keys to move between events and Enter to open one.', 'Use as setas para mover entre os eventos e Enter para abrir um.'],
+    ['schedule.help', 'Use the arrow keys to move between events and Enter to open one. Alt and arrows move an event, Shift, Alt and up or down arrows change its end.', 'Use as setas para mover entre os eventos e Enter para abrir um. Alt e setas movem o evento; Shift, Alt e setas para cima ou para baixo mudam o fim.'],
     ['schedule.changed', '{title} changed to {when}', '{title} alterado para {when}'],
     ['schedule.events', '{n} events', '{n} compromissos'],
     ['schedule.events.one', '1 event', '1 compromisso'],
@@ -4096,7 +4096,6 @@
 
   function Form(p) {
     var t = useT();
-    var auto = useId();
     var ss = useState(function () { return formFresh(p.initialValues); }), st = ss[0], setSt = ss[1];
     var sref = useRef(null);
     if (sref.current === null) sref.current = st;
@@ -4240,10 +4239,8 @@
       update(patch);
     }
 
-    function send() {
-      var mine = gen.current;
-      update({ submitting: true });
-      return new Promise(function (resolve) { resolve(pr.current.onSubmit && pr.current.onSubmit(sref.current.values, helpers)); })
+    function send(values, mine) {
+      return new Promise(function (resolve) { resolve(pr.current.onSubmit && pr.current.onSubmit(values, helpers)); })
         .then(function (r) { finish(r, false, mine); }, function (e) { finish(e, true, mine); });
     }
 
@@ -4251,23 +4248,25 @@
       if (e && e.preventDefault) e.preventDefault();
       if (busy.current) return Promise.resolve();
       busy.current = true;
+      var g = gen.current, snap = Object.assign({}, sref.current.values);
       Object.keys(timers.current).forEach(function (k) { clearTimeout(timers.current[k]); });
-      update(function (s) { return { submitCount: s.submitCount + 1, formError: '', serverErr: {} }; });
-      var sync = computeErrors(sref.current.values), names = Object.keys(fields.current);
+      update(function (s) { return { submitCount: s.submitCount + 1, formError: '', serverErr: {}, submitting: true }; });
+      var sync = computeErrors(snap), names = Object.keys(fields.current);
       var jobs = names.filter(function (n) { return !sync[n] && hasAsync(n); }).map(function (n) {
         return runAsync(n).then(function (msg) { return { n: n, msg: msg }; });
       });
       return Promise.all(jobs).then(function (rs) {
+        if (gen.current !== g) return;
         var errs = Object.assign({}, sync);
         rs.forEach(function (r) { if (r.msg) errs[r.n] = r.msg; });
         var bad = byDom(Object.keys(errs));
         if (bad.length) {
           busy.current = false;
           pending.current = bad[0];
-          update({});
+          update({ submitting: false });
           return;
         }
-        return send();
+        return send(snap, g);
       });
     }
 
@@ -5245,245 +5244,250 @@
 
   // part: notify
   // @exports NotificationBell, NotificationCenter
-    var NOTIFY_KEYS = ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft', 'Home', 'End'];
+  var NOTIFY_KEYS = ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft', 'Home', 'End'];
 
-    function notifyCount(n) { return n > 99 ? '99+' : String(n); }
+  function notifyCount(n) { return n > 99 ? '99+' : String(n); }
 
-    function notifyPlural(t, key, n, one, other) {
-      return gridFmt(n === 1 ? t(key + '.one', one) : t(key, other), { n: n });
-    }
+  function notifyPlural(t, key, n, one, other) {
+    return gridFmt(n === 1 ? t(key + '.one', one) : t(key, other), { n: n });
+  }
 
-    function notifyDate(v) {
-      if (v == null) return null;
-      var d = v instanceof Date ? v : new Date(v);
-      return isNaN(d.getTime()) ? null : d;
-    }
+  function notifyDate(v) {
+    if (v == null) return null;
+    var d = v instanceof Date ? v : new Date(v);
+    return isNaN(d.getTime()) ? null : d;
+  }
 
-    function notifyAgo(d, now, locale) {
-      var rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
-      var s = (d.getTime() - now.getTime()) / 1000, a = Math.abs(s), sign = s < 0 ? -1 : 1;
-      function span(div) { return sign * Math.max(1, Math.floor(a / div)); }
-      if (a < 45) return rtf.format(0, 'second');
-      if (a < 3600) return rtf.format(span(60), 'minute');
-      if (a < 86400) return rtf.format(span(3600), 'hour');
-      if (a < 7 * 86400) return rtf.format(span(86400), 'day');
-      return d.toLocaleDateString(locale, d.getFullYear() === now.getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' });
-    }
+  function notifyAgo(d, now, locale) {
+    var rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+    var s = (d.getTime() - now.getTime()) / 1000, a = Math.abs(s), sign = s < 0 ? -1 : 1;
+    function span(div) { return sign * Math.max(1, Math.floor(a / div)); }
+    if (a < 45) return rtf.format(0, 'second');
+    if (a < 3600) return rtf.format(span(60), 'minute');
+    if (a < 86400) return rtf.format(span(3600), 'hour');
+    if (a < 7 * 86400) return rtf.format(span(86400), 'day');
+    return d.toLocaleDateString(locale, d.getFullYear() === now.getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' });
+  }
 
-    function notifyGroups(items, now, locale, t) {
-      var groups = [];
-      items.forEach(function (it) {
-        var d = notifyDate(it.time), key = d ? toISO(d) : '';
-        var last = groups[groups.length - 1];
-        if (!last || last.key !== key) {
-          var label = '';
-          if (d) {
-            label = sameDay(d, now) ? t('notify.today', 'Today')
-              : sameDay(d, addDays(now, -1)) ? t('notify.yesterday', 'Yesterday')
-              : d.toLocaleDateString(locale, d.getFullYear() === now.getFullYear() ? { day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long', year: 'numeric' });
-          }
-          last = { key: key, label: label, items: [] };
-          groups.push(last);
+  function notifyGroups(items, now, locale, t) {
+    var groups = [];
+    items.forEach(function (it) {
+      var d = notifyDate(it.time), key = d ? toISO(d) : '';
+      var last = groups[groups.length - 1];
+      if (!last || last.key !== key) {
+        var label = '';
+        if (d) {
+          label = sameDay(d, now) ? t('notify.today', 'Today')
+            : sameDay(d, addDays(now, -1)) ? t('notify.yesterday', 'Yesterday')
+            : d.toLocaleDateString(locale, d.getFullYear() === now.getFullYear() ? { day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long', year: 'numeric' });
         }
-        last.items.push(it);
-      });
-      return groups;
-    }
-
-    function notifyNarrow() {
-      var mq = useRef(null);
-      if (!mq.current && typeof window !== 'undefined' && window.matchMedia) mq.current = window.matchMedia('(max-width: 639px)');
-      var rerender = useState(0)[1];
-      useEffect(function () {
-        var q = mq.current;
-        if (!q) return;
-        function on() { rerender(function (n) { return n + 1; }); }
-        q.addEventListener('change', on);
-        return function () { q.removeEventListener('change', on); };
-      }, []);
-      return !!mq.current && mq.current.matches;
-    }
-
-    function NotificationBell(p) {
-      var t = useT();
-      var n = p.count || 0;
-      var label = p.label || (n > 0
-        ? notifyPlural(t, 'notify.bell.unread', n, 'Notifications, {n} unread', 'Notifications, {n} unread')
-        : t('notify.title', 'Notifications'));
-      var rest = omit(p, ['count', 'label', 'className']);
-      return h(Button, Object.assign({ variant: 'ghost' }, rest, { className: cx('g-btn--icon g-nc-bell', p.className), 'aria-label': label }),
-        h(Icon, { name: 'notifications' }),
-        n > 0 && h('span', { className: 'g-nc-badge', 'aria-hidden': true }, notifyCount(n)));
-    }
-
-    function NotificationCenter(p) {
-      var t = useT(), locale = useLocale(p.locale);
-      var items = p.items || [];
-      var os = useControlled(p.open, !!p.defaultOpen), open = os[0], setOpenRaw = os[1];
-      var fs = useControlled(p.filter, p.defaultFilter || 'all'), filter = fs[0], setFilterRaw = fs[1];
-      var as = useState(null), activeId = as[0], setActiveId = as[1];
-      var ls = useState(''), live = ls[0], setLive = ls[1];
-      var narrow = notifyNarrow();
-      var wrap = useRef(null), box = useRef(null), sentinel = useRef(null);
-      var known = useRef(null), refocus = useRef(null), backToBell = useRef(false), auto = useId();
-      var now = p.now != null ? new Date(p.now) : new Date();
-      var unread = p.unreadCount != null ? p.unreadCount : items.filter(function (it) { return !it.read; }).length;
-      var shown = filter === 'unread' ? items.filter(function (it) { return !it.read; }) : items;
-      var tabId = shown.some(function (it) { return it.id === activeId; }) ? activeId : shown[0] && shown[0].id;
-      var title = p.label || t('notify.title', 'Notifications');
-      var Mobile = narrow && typeof window !== 'undefined' && window.Grid && window.Grid.BottomSheet;
-
-      function setOpen(v, returnFocus) {
-        setOpenRaw(v);
-        if (!v && returnFocus) backToBell.current = true;
-        if (!v) setLive('');
-        if (p.onOpenChange) p.onOpenChange(v);
+        last = { key: key, label: label, items: [] };
+        groups.push(last);
       }
-      function setFilter(v) { setFilterRaw(v); if (p.onFilterChange) p.onFilterChange(v); }
-      function keep(id, i) {
-        refocus.current = { id: id, i: i };
-        setTimeout(function () { refocus.current = null; }, 300);
+      last.items.push(it);
+    });
+    return groups;
+  }
+
+  function notifyNarrow() {
+    var mq = useRef(null);
+    if (!mq.current && typeof window !== 'undefined' && window.matchMedia) mq.current = window.matchMedia('(max-width: 639px)');
+    var rerender = useState(0)[1];
+    useEffect(function () {
+      var q = mq.current;
+      if (!q) return;
+      function on() { rerender(function (n) { return n + 1; }); }
+      q.addEventListener('change', on);
+      return function () { q.removeEventListener('change', on); };
+    }, []);
+    return !!mq.current && mq.current.matches;
+  }
+
+  function NotificationBell(p) {
+    var t = useT();
+    var n = p.count || 0;
+    var label = p.label || (n > 0
+      ? notifyPlural(t, 'notify.bell.unread', n, 'Notifications, {n} unread', 'Notifications, {n} unread')
+      : t('notify.title', 'Notifications'));
+    var rest = omit(p, ['count', 'label', 'className']);
+    return h(Button, Object.assign({ variant: 'ghost' }, rest, { className: cx('g-btn--icon g-nc-bell', p.className), 'aria-label': label }),
+      h(Icon, { name: 'notifications' }),
+      n > 0 && h('span', { className: 'g-nc-badge', 'aria-hidden': true }, notifyCount(n)));
+  }
+
+  function NotificationCenter(p) {
+    var t = useT(), locale = useLocale(p.locale);
+    var items = p.items || [];
+    var os = useControlled(p.open, !!p.defaultOpen), open = os[0], setOpenRaw = os[1];
+    var fs = useControlled(p.filter, p.defaultFilter || 'all'), filter = fs[0], setFilterRaw = fs[1];
+    var as = useState(null), activeId = as[0], setActiveId = as[1];
+    var ls = useState(''), live = ls[0], setLive = ls[1];
+    var narrow = notifyNarrow();
+    var wrap = useRef(null), box = useRef(null), sentinel = useRef(null);
+    var known = useRef(null), refocus = useRef(null), keepTimer = useRef(0), backToBell = useRef(false), auto = useId();
+    var now = p.now != null ? new Date(p.now) : new Date();
+    var unread = p.unreadCount != null ? p.unreadCount : items.filter(function (it) { return !it.read; }).length;
+    var shown = filter === 'unread' ? items.filter(function (it) { return !it.read; }) : items;
+    var tabId = shown.some(function (it) { return it.id === activeId; }) ? activeId : shown[0] && shown[0].id;
+    var title = p.label || t('notify.title', 'Notifications');
+    var Mobile = narrow && typeof window !== 'undefined' && window.Grid && window.Grid.BottomSheet;
+
+    function setOpen(v, returnFocus) {
+      setOpenRaw(v);
+      if (!v && returnFocus) backToBell.current = true;
+      if (!v) setLive('');
+      if (p.onOpenChange) p.onOpenChange(v);
+    }
+    function setFilter(v) { setFilterRaw(v); if (p.onFilterChange) p.onFilterChange(v); }
+    function keep(id, i) {
+      refocus.current = { id: id, i: i };
+      clearTimeout(keepTimer.current);
+      keepTimer.current = setTimeout(function () { refocus.current = null; }, 300);
+    }
+    useEffect(function () { return function () { clearTimeout(keepTimer.current); }; }, []);
+
+    useDismiss(wrap, open && !narrow, function () { setOpen(false, false); });
+
+    useEffect(function () {
+      if (!open && backToBell.current) {
+        backToBell.current = false;
+        var b = wrap.current && wrap.current.querySelector('.g-nc-bell');
+        if (b) b.focus();
       }
+    }, [open]);
 
-      useDismiss(wrap, open && !narrow, function () { setOpen(false, false); });
+    useEffect(function () {
+      if (!open || narrow || !box.current) return;
+      (box.current.querySelector('.g-nc-main') || box.current).focus({ preventScroll: true });
+    }, [open, narrow]);
 
-      useEffect(function () {
-        if (!open && backToBell.current) {
-          backToBell.current = false;
-          var b = wrap.current && wrap.current.querySelector('.g-nc-bell');
-          if (b) b.focus();
+    useEffect(function () {
+      var ids = items.map(function (it) { return it.id; });
+      if (known.current && open) {
+        var fresh = ids.filter(function (id) { return known.current.indexOf(id) < 0; }).length;
+        if (fresh) setLive(notifyPlural(t, 'notify.new', fresh, '1 new notification', '{n} new notifications'));
+      }
+      known.current = ids;
+      var r = refocus.current;
+      if (r && open && box.current) {
+        refocus.current = null;
+        var el = null;
+        if (r.id != null) {
+          Array.prototype.forEach.call(box.current.querySelectorAll('.g-nc-toggle'), function (b) { if (b.dataset.id === String(r.id)) el = b; });
         }
-      }, [open]);
-
-      useEffect(function () {
-        if (!open || narrow || !box.current) return;
-        (box.current.querySelector('.g-nc-main') || box.current).focus({ preventScroll: true });
-      }, [open, narrow]);
-
-      useEffect(function () {
-        var ids = items.map(function (it) { return it.id; });
-        if (known.current && open) {
-          var fresh = ids.filter(function (id) { return known.current.indexOf(id) < 0; }).length;
-          if (fresh) setLive(notifyPlural(t, 'notify.new', fresh, '1 new notification', '{n} new notifications'));
+        if (!el) {
+          var m = box.current.querySelectorAll('.g-nc-main');
+          el = m[Math.min(r.i, m.length - 1)] || box.current.querySelector('.g-seg-item[aria-checked=true]');
         }
-        known.current = ids;
-        var r = refocus.current;
-        if (r && open && box.current) {
-          refocus.current = null;
-          var el = r.id != null && box.current.querySelector('.g-nc-toggle[data-id="' + r.id + '"]');
-          if (!el) {
-            var m = box.current.querySelectorAll('.g-nc-main');
-            el = m[Math.min(r.i, m.length - 1)] || box.current.querySelector('.g-seg-item[aria-checked=true]');
-          }
-          if (el) el.focus({ preventScroll: true });
-        }
-      }, [p.items]);
-
-      useEffect(function () {
-        if (!open || !p.infinite || !p.onLoadMore || p.loading || !sentinel.current || typeof IntersectionObserver === 'undefined') return;
-        var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) p.onLoadMore(); });
-        io.observe(sentinel.current);
-        return function () { io.disconnect(); };
-      }, [open, p.infinite, p.onLoadMore, p.loading, shown.length]);
-
-      function openItem(it) {
-        if (p.onOpen) p.onOpen(it);
-        if (p.closeOnOpen !== false) setOpen(false, true);
+        if (el) el.focus({ preventScroll: true });
       }
-      function toggle(it, i) {
-        keep(it.id, i);
-        if (it.read) { if (p.onUnread) p.onUnread(it.id); }
-        else if (p.onRead) p.onRead(it.id);
-      }
-      function markAll() { keep(null, 0); if (p.onReadAll) p.onReadAll(); }
+    }, [p.items]);
 
-      function onKey(e) {
-        if (NOTIFY_KEYS.indexOf(e.key) < 0) return;
-        var li = e.target.closest && e.target.closest('.g-nc-item');
-        if (!li) return;
-        var mains = Array.prototype.slice.call(box.current.querySelectorAll('.g-nc-main'));
-        var i = mains.indexOf(li.querySelector('.g-nc-main')), to = null;
-        if (e.key === 'ArrowDown') to = mains[Math.min(i + 1, mains.length - 1)];
-        else if (e.key === 'ArrowUp') to = mains[Math.max(i - 1, 0)];
-        else if (e.key === 'Home') to = mains[0];
-        else if (e.key === 'End') to = mains[mains.length - 1];
-        else if (e.key === 'ArrowRight' && e.target.classList.contains('g-nc-main')) to = li.querySelector('.g-nc-toggle');
-        else if (e.key === 'ArrowLeft' && e.target.classList.contains('g-nc-toggle')) to = li.querySelector('.g-nc-main');
-        if (!to) return;
-        e.preventDefault();
-        to.focus();
-      }
+    useEffect(function () {
+      if (!open || !p.infinite || !p.onLoadMore || p.loading || !sentinel.current || typeof IntersectionObserver === 'undefined') return;
+      var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) p.onLoadMore(); });
+      io.observe(sentinel.current);
+      return function () { io.disconnect(); };
+    }, [open, p.infinite, p.onLoadMore, p.loading, shown.length]);
 
-      function row(it, i, first) {
-        var d = notifyDate(it.time), tab = it.id === tabId ? 0 : -1;
-        return h('li', { key: it.id, className: cx('g-nc-item', !it.read && 'is-unread', it.tone && 'is-' + it.tone) },
-          h('button', {
-            type: 'button', className: 'g-nc-main', tabIndex: tab, 'data-autofocus': first ? true : undefined,
-            onFocus: function () { setActiveId(it.id); }, onClick: function () { openItem(it); }
-          },
-            h('span', { className: 'g-nc-icon', 'aria-hidden': true }, h(Icon, { name: it.icon || 'notifications', size: 18 })),
-            h('span', { className: 'g-nc-text' },
-              h('span', { className: 'g-nc-name' }, !it.read && h('span', { className: 'g-sr' }, t('notify.unreadItem', 'Unread') + ': '), it.title),
-              it.body && h('span', { className: 'g-nc-desc' }, it.body),
-              d && h('time', { className: 'g-nc-time', dateTime: d.toISOString(), title: d.toLocaleString(locale) }, notifyAgo(d, now, locale))),
-            !it.read && h('span', { className: 'g-nc-dot', 'aria-hidden': true })),
-          h('button', {
-            type: 'button', className: 'g-btn g-btn--ghost g-btn--sm g-btn--icon g-nc-toggle', tabIndex: tab, 'data-id': it.id,
-            'aria-label': it.read ? t('notify.markUnread', 'Mark as unread') : t('notify.markRead', 'Mark as read'),
-            title: it.read ? t('notify.markUnread', 'Mark as unread') : t('notify.markRead', 'Mark as read'),
-            onClick: function () { toggle(it, i); }
-          }, h(Icon, { name: it.read ? 'mail' : 'done' })));
-      }
-
-      function content(kind) {
-        var groups = notifyGroups(shown, now, locale, t), idx = 0;
-        return h('div', { ref: box, className: cx('g-nc', 'is-' + kind), tabIndex: -1, onKeyDown: onKey },
-          h('div', { className: 'g-nc-top' },
-            h('div', { className: 'g-nc-head' },
-              kind === 'pop' && h('h2', { className: 'g-nc-h' }, title),
-              h('span', { className: 'g-nc-count' }, notifyPlural(t, 'notify.unread', unread, '1 unread', '{n} unread')),
-              h(Button, { variant: 'ghost', size: 'sm', icon: 'done_all', className: 'g-nc-all', disabled: unread === 0, onClick: markAll }, t('notify.markAll', 'Mark all as read'))),
-            h('div', { className: 'g-nc-filter' },
-              h(SegmentedControl, {
-                label: t('notify.filter.label', 'Filter notifications'), value: filter, onChange: setFilter,
-                items: [{ value: 'all', label: t('notify.filter.all', 'All') }, { value: 'unread', label: t('notify.filter.unread', 'Unread') }]
-              }))),
-          h('div', { className: 'g-nc-scroll g-scroll', 'aria-busy': p.loading || undefined },
-            shown.length === 0 && !p.loading && h(EmptyState, filter === 'unread'
-              ? { className: 'g-nc-empty', icon: 'notifications', title: t('notify.emptyUnread.title', 'No unread notifications'), description: t('notify.emptyUnread.desc', 'Switch to All to see earlier ones.') }
-              : { className: 'g-nc-empty', icon: 'notifications', title: t('notify.empty.title', 'You are all caught up'), description: t('notify.empty.desc', 'New notifications will show up here.') }),
-            groups.map(function (g, gi) {
-              var hid = auto + 'g' + gi;
-              return h('section', { key: g.key || 'none', className: 'g-nc-group', 'aria-labelledby': g.label ? hid : undefined, 'aria-label': g.label ? undefined : title },
-                g.label && h('h3', { id: hid, className: 'g-nc-day' }, g.label),
-                h('ul', { className: 'g-nc-list' }, g.items.map(function (it) { var n = idx++; return row(it, n, n === 0); })));
-            }),
-            p.loading && h('div', { className: 'g-nc-loading' }, h(Spinner, { size: 'sm', label: null }), h('span', null, t('notify.loading', 'Loading notifications'))),
-            p.onLoadMore && !p.loading && (p.infinite
-              ? h('div', { ref: sentinel, className: 'g-nc-sentinel', 'aria-hidden': true })
-              : h('div', { className: 'g-nc-more' }, h(Button, { variant: 'ghost', size: 'sm', onClick: p.onLoadMore }, t('notify.loadMore', 'Load more'))))));
-      }
-
-      var bell = h(NotificationBell, {
-        count: unread, onClick: function () { setOpen(!open, false); }, 'aria-expanded': open, 'aria-haspopup': 'dialog', 'aria-controls': open && !narrow ? auto : undefined
-      });
-      var layer = null;
-      if (open && !narrow) {
-        layer = h('div', {
-          id: auto, role: 'dialog', 'aria-label': title, className: 'g-pop g-popover g-nc-pop' + (p.align === 'start' ? '' : ' is-end'), style: p.width ? { width: p.width } : undefined,
-          onKeyDown: function (e) { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false, true); } }
-        }, content('pop'));
-      } else if (open && Mobile) {
-        layer = h(Mobile, { open: true, title: title, snapPoints: ['85%'], onOpenChange: function (v) { setOpen(v, true); } }, content('mob'));
-      } else if (open) {
-        layer = h(Sheet, { open: true, side: 'right', title: title, onOpenChange: function (v) { setOpen(v, true); } }, content('sheet'));
-      }
-
-      return h('div', { className: cx('g-pop-wrap g-inline g-nc-wrap', p.className), ref: wrap },
-        bell,
-        h('div', { className: 'g-sr', role: 'status', 'aria-live': 'polite' }, live),
-        layer);
+    function openItem(it) {
+      if (p.onOpen) p.onOpen(it);
+      if (p.closeOnOpen !== false) setOpen(false, true);
     }
+    function toggle(it, i) {
+      keep(it.id, i);
+      if (it.read) { if (p.onUnread) p.onUnread(it.id); }
+      else if (p.onRead) p.onRead(it.id);
+    }
+    function markAll() { keep(null, 0); if (p.onReadAll) p.onReadAll(); }
+
+    function onKey(e) {
+      if (NOTIFY_KEYS.indexOf(e.key) < 0) return;
+      var li = e.target.closest && e.target.closest('.g-nc-item');
+      if (!li) return;
+      var mains = Array.prototype.slice.call(box.current.querySelectorAll('.g-nc-main'));
+      var i = mains.indexOf(li.querySelector('.g-nc-main')), to = null;
+      if (e.key === 'ArrowDown') to = mains[Math.min(i + 1, mains.length - 1)];
+      else if (e.key === 'ArrowUp') to = mains[Math.max(i - 1, 0)];
+      else if (e.key === 'Home') to = mains[0];
+      else if (e.key === 'End') to = mains[mains.length - 1];
+      else if (e.key === 'ArrowRight' && e.target.classList.contains('g-nc-main')) to = li.querySelector('.g-nc-toggle');
+      else if (e.key === 'ArrowLeft' && e.target.classList.contains('g-nc-toggle')) to = li.querySelector('.g-nc-main');
+      if (!to) return;
+      e.preventDefault();
+      to.focus();
+    }
+
+    function row(it, i, first) {
+      var d = notifyDate(it.time), tab = it.id === tabId ? 0 : -1;
+      return h('li', { key: it.id, className: cx('g-nc-item', !it.read && 'is-unread', it.tone && 'is-' + it.tone) },
+        h('button', {
+          type: 'button', className: 'g-nc-main', tabIndex: tab, 'data-autofocus': first ? true : undefined,
+          onFocus: function () { setActiveId(it.id); }, onClick: function () { openItem(it); }
+        },
+          h('span', { className: 'g-nc-icon', 'aria-hidden': true }, h(Icon, { name: it.icon || 'notifications', size: 18 })),
+          h('span', { className: 'g-nc-text' },
+            h('span', { className: 'g-nc-name' }, !it.read && h('span', { className: 'g-sr' }, t('notify.unreadItem', 'Unread') + ': '), it.title),
+            it.body && h('span', { className: 'g-nc-desc' }, it.body),
+            d && h('time', { className: 'g-nc-time', dateTime: d.toISOString(), title: d.toLocaleString(locale) }, notifyAgo(d, now, locale))),
+          !it.read && h('span', { className: 'g-nc-dot', 'aria-hidden': true })),
+        h('button', {
+          type: 'button', className: 'g-btn g-btn--ghost g-btn--sm g-btn--icon g-nc-toggle', tabIndex: tab, 'data-id': it.id,
+          'aria-label': it.read ? t('notify.markUnread', 'Mark as unread') : t('notify.markRead', 'Mark as read'),
+          title: it.read ? t('notify.markUnread', 'Mark as unread') : t('notify.markRead', 'Mark as read'),
+          onClick: function () { toggle(it, i); }
+        }, h(Icon, { name: it.read ? 'mail' : 'done' })));
+    }
+
+    function content(kind) {
+      var groups = notifyGroups(shown, now, locale, t), idx = 0;
+      return h('div', { ref: box, className: cx('g-nc', 'is-' + kind), tabIndex: -1, onKeyDown: onKey },
+        h('div', { className: 'g-nc-top' },
+          h('div', { className: 'g-nc-head' },
+            kind === 'pop' && h('h2', { className: 'g-nc-h' }, title),
+            h('span', { className: 'g-nc-count' }, notifyPlural(t, 'notify.unread', unread, '1 unread', '{n} unread')),
+            h(Button, { variant: 'ghost', size: 'sm', icon: 'done_all', className: 'g-nc-all', disabled: unread === 0, onClick: markAll }, t('notify.markAll', 'Mark all as read'))),
+          h('div', { className: 'g-nc-filter' },
+            h(SegmentedControl, {
+              label: t('notify.filter.label', 'Filter notifications'), value: filter, onChange: setFilter,
+              items: [{ value: 'all', label: t('notify.filter.all', 'All') }, { value: 'unread', label: t('notify.filter.unread', 'Unread') }]
+            }))),
+        h('div', { className: 'g-nc-scroll g-scroll', 'aria-busy': p.loading || undefined },
+          shown.length === 0 && !p.loading && h(EmptyState, filter === 'unread'
+            ? { className: 'g-nc-empty', icon: 'notifications', title: t('notify.emptyUnread.title', 'No unread notifications'), description: t('notify.emptyUnread.desc', 'Switch to All to see earlier ones.') }
+            : { className: 'g-nc-empty', icon: 'notifications', title: t('notify.empty.title', 'You are all caught up'), description: t('notify.empty.desc', 'New notifications will show up here.') }),
+          groups.map(function (g, gi) {
+            var hid = auto + 'g' + gi;
+            return h('section', { key: g.key || 'none', className: 'g-nc-group', 'aria-labelledby': g.label ? hid : undefined, 'aria-label': g.label ? undefined : title },
+              g.label && h('h3', { id: hid, className: 'g-nc-day' }, g.label),
+              h('ul', { className: 'g-nc-list' }, g.items.map(function (it) { var n = idx++; return row(it, n, n === 0); })));
+          }),
+          p.loading && h('div', { className: 'g-nc-loading' }, h(Spinner, { size: 'sm', label: null }), h('span', null, t('notify.loading', 'Loading notifications'))),
+          p.onLoadMore && !p.loading && (p.infinite
+            ? h('div', { ref: sentinel, className: 'g-nc-sentinel', 'aria-hidden': true })
+            : h('div', { className: 'g-nc-more' }, h(Button, { variant: 'ghost', size: 'sm', onClick: p.onLoadMore }, t('notify.loadMore', 'Load more'))))));
+    }
+
+    var bell = h(NotificationBell, {
+      count: unread, onClick: function () { setOpen(!open, false); }, 'aria-expanded': open, 'aria-haspopup': 'dialog', 'aria-controls': open && !narrow ? auto : undefined
+    });
+    var layer = null;
+    if (open && !narrow) {
+      layer = h('div', {
+        id: auto, role: 'dialog', 'aria-label': title, className: 'g-pop g-popover g-nc-pop' + (p.align === 'start' ? '' : ' is-end'), style: p.width ? { width: p.width } : undefined,
+        onKeyDown: function (e) { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false, true); } }
+      }, content('pop'));
+    } else if (open && Mobile) {
+      layer = h(Mobile, { open: true, title: title, snapPoints: ['85%'], onOpenChange: function (v) { setOpen(v, true); } }, content('mob'));
+    } else if (open) {
+      layer = h(Sheet, { open: true, side: 'right', title: title, onOpenChange: function (v) { setOpen(v, true); } }, content('sheet'));
+    }
+
+    return h('div', { className: cx('g-pop-wrap g-inline g-nc-wrap', p.className), ref: wrap },
+      bell,
+      h('div', { className: 'g-sr', role: 'status', 'aria-live': 'polite' }, live),
+      layer);
+  }
 
   // part: pix
   // @exports QrCode, PixPayment, pixPayload, pixCrc16
@@ -5502,10 +5506,13 @@
     return ('000' + crc.toString(16).toUpperCase()).slice(-4);
   }
 
+  function pixRound(v) { return Math.round(Number(v) * 100) / 100; }
+
   function pixAscii(value, field, max, upper) {
     var s = String(value == null ? '' : value).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\x20-\x7e]/g, '').replace(/\s+/g, ' ').trim();
     if (upper) s = s.toUpperCase();
     if (!s) throw new Error('pixPayload: "' + field + '" is required');
+    if (upper) return s.slice(0, max).replace(/\s+$/, '');
     if (s.length > max) throw new Error('pixPayload: "' + field + '" has ' + s.length + ' characters, the maximum is ' + max);
     return s;
   }
@@ -5520,7 +5527,7 @@
     if (account.length > 99) throw new Error('pixPayload: "key" and "description" are too long together (the merchant account field holds 99 characters)');
     var amount = '';
     if (o.amount != null && o.amount !== '') {
-      var n = Number(o.amount);
+      var n = pixRound(o.amount);
       if (!isFinite(n) || n <= 0) throw new Error('pixPayload: "amount" must be a number greater than zero');
       amount = n.toFixed(2);
       if (amount.length > 13) throw new Error('pixPayload: "amount" is too large');
@@ -5826,7 +5833,7 @@
       });
     }
     var size = p.size || 192;
-    var amount = p.amount != null && p.amount !== '' ? PIX_BRL.format(Number(p.amount)) : null;
+    var amount = p.amount != null && p.amount !== '' ? PIX_BRL.format(pixRound(p.amount)) : null;
     var media;
     if (built.error) media = null;
     else if (status === 'paid') media = h('div', { className: 'g-pix-state is-paid', style: { width: size, height: size } }, h(Icon, { name: 'check_circle', size: 48 }));
@@ -6118,541 +6125,586 @@
   // part: schedule
   // @exports WeekView, DayView, MonthView, Agenda, ScheduleToolbar
 
-    var SCHED_SLOT_PX = { 15: 18, 30: 28, 60: 44 };
-    var SCHED_MIN = 15;
-    var SCHED_ICON = { warning: 'schedule', danger: 'cancel' };
+  var SCHED_SLOT_PX = { 15: 18, 30: 28, 60: 44 };
+  var SCHED_MIN = 15;
+  var NUDGE_KEYS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
+  var SCHED_ICON = { warning: 'schedule', danger: 'cancel' };
 
-    // Dates come in as Date or 'YYYY-MM-DD' / 'YYYY-MM-DDTHH:mm' (local time) and go out as 'YYYY-MM-DDTHH:mm'.
-    function schedDate(v) {
-      if (!v) return null;
-      if (v instanceof Date) return new Date(v.getTime());
-      var m = /^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d))?/.exec(v);
-      return m ? new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) : null;
-    }
-    function schedStr(d) { return toISO(d) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
-    function schedDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
-    function schedAt(day, min) { return new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, min); }
-    function schedMin(d, day) { return Math.round((d.getTime() - day.getTime()) / 60000); }
-    function schedKey(id, col) { return id + '@' + col.key; }
+  // Dates come in as Date or 'YYYY-MM-DD' / 'YYYY-MM-DDTHH:mm' (local time) and go out as 'YYYY-MM-DDTHH:mm'.
+  function schedDate(v) {
+    if (!v) return null;
+    if (v instanceof Date) return new Date(v.getTime());
+    var m = /^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d))?/.exec(v);
+    return m ? new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) : null;
+  }
+  function schedStr(d) { return toISO(d) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function schedDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function schedAt(day, min) { return new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, min); }
+  function schedWall(d) { return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes()); }
+  // Wall-clock minutes, so a day with a DST change still has 24h on the clock.
+  function schedDiff(a, b) { return Math.round((schedWall(a) - schedWall(b)) / 60000); }
+  function schedMin(d, day) { return Math.round((schedWall(d) - Date.UTC(day.getFullYear(), day.getMonth(), day.getDate())) / 60000); }
+  function schedAdd(d, min) { return new Date(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes() + min); }
+  function schedKey(id, col) { return id + '@' + col.key; }
 
-    function schedNorm(events) {
-      return (events || []).map(function (ev) {
-        var s = schedDate(ev.start), e = schedDate(ev.end) || s;
-        return s && { ev: ev, id: String(ev.id), s: s, e: e < s ? s : e, allDay: !!ev.allDay, rid: ev.resourceId };
-      }).filter(Boolean);
-    }
-    function schedCmp(a, b) { return (+b.allDay) - (+a.allDay) || a.s - b.s || a.e - b.e; }
-    // The last day an event touches: one that ends at midnight sharp does not reach the next day.
-    function schedLast(it) {
-      var d = schedDay(it.e);
-      return !it.allDay && it.e > it.s && it.e.getTime() === d.getTime() ? addDays(d, -1) : d;
-    }
-    function schedOn(it, day) { return schedDay(it.s) <= day && day <= schedLast(it); }
+  function schedNorm(events) {
+    return (events || []).map(function (ev) {
+      var s = schedDate(ev.start), e = schedDate(ev.end) || s;
+      return s && { ev: ev, id: String(ev.id), s: s, e: e < s ? s : e, allDay: !!ev.allDay, rid: ev.resourceId };
+    }).filter(Boolean);
+  }
+  function schedCmp(a, b) { return (+b.allDay) - (+a.allDay) || a.s - b.s || a.e - b.e; }
+  // The last day an event touches: one that ends at midnight sharp does not reach the next day.
+  function schedLast(it) {
+    var d = schedDay(it.e);
+    return !it.allDay && it.e > it.s && it.e.getTime() === d.getTime() ? addDays(d, -1) : d;
+  }
+  function schedOn(it, day) { return schedDay(it.s) <= day && day <= schedLast(it); }
 
-    function schedStatus(t, ev, neutral) {
-      var tone = ev.tone || 'neutral';
-      if (ev.status) return ev.status;
-      if (tone === 'warning') return t('schedule.pending', 'Pending');
-      if (tone === 'danger') return t('schedule.cancelled', 'Cancelled');
-      return neutral ? t('schedule.confirmed', 'Confirmed') : '';
-    }
-    function schedRange(tf, it) {
-      if (it.allDay) return '';
-      return it.e > it.s ? tf.format(it.s) + ' - ' + tf.format(it.e) : tf.format(it.s);
-    }
-    function schedCount(t, n) {
-      return n === 1 ? t('schedule.events.one', '1 event') : gridFmt(t('schedule.events', '{n} events'), { n: n });
-    }
+  function schedStatus(t, ev, neutral) {
+    var tone = ev.tone || 'neutral';
+    if (ev.status) return ev.status;
+    if (tone === 'warning') return t('schedule.pending', 'Pending');
+    if (tone === 'danger') return t('schedule.cancelled', 'Cancelled');
+    return neutral ? t('schedule.confirmed', 'Confirmed') : '';
+  }
+  function schedRange(tf, it) {
+    if (it.allDay) return '';
+    return it.e > it.s ? tf.format(it.s) + ' - ' + tf.format(it.e) : tf.format(it.s);
+  }
+  function schedCount(t, n) {
+    return n === 1 ? t('schedule.events.one', '1 event') : gridFmt(t('schedule.events', '{n} events'), { n: n });
+  }
 
-    // Splits events that overlap in time into side-by-side columns. Sets col and cols on each segment.
-    function schedLayout(segs) {
-      var list = segs.slice().sort(function (a, b) { return a.s - b.s || b.e - a.e; });
-      var cluster = [], ends = [], clusterEnd = 0;
-      function flush() {
-        cluster.forEach(function (x) { x.cols = ends.length; });
-        cluster = [];
-        ends = [];
-      }
-      list.forEach(function (x) {
-        if (cluster.length && x.s >= clusterEnd) flush();
-        var c = 0;
-        while (c < ends.length && ends[c] > x.s) c++;
-        ends[c] = x.e;
-        x.col = c;
-        cluster.push(x);
-        clusterEnd = cluster.length === 1 ? x.e : Math.max(clusterEnd, x.e);
+  // Splits events that overlap in time into side-by-side columns. Sets col and cols on each segment.
+  function schedLayout(segs) {
+    var list = segs.slice().sort(function (a, b) { return a.s - b.s || b.e - a.e; });
+    var cluster = [], ends = [], clusterEnd = 0;
+    function flush() {
+      cluster.forEach(function (x) { x.cols = ends.length; });
+      cluster = [];
+      ends = [];
+    }
+    list.forEach(function (x) {
+      if (cluster.length && x.s >= clusterEnd) flush();
+      var c = 0;
+      while (c < ends.length && ends[c] > x.s) c++;
+      ends[c] = x.e;
+      x.col = c;
+      cluster.push(x);
+      clusterEnd = cluster.length === 1 ? x.e : Math.max(clusterEnd, x.e);
+    });
+    flush();
+  }
+
+  // Timed events of one column as minutes inside the visible range [r0, r1].
+  function schedSegs(items, col, r0, r1) {
+    var out = [];
+    items.forEach(function (it) {
+      if (it.allDay || (col.rid !== undefined && it.rid !== col.rid)) return;
+      var s = schedMin(it.s, col.date), e = Math.max(schedMin(it.e, col.date), s + SCHED_MIN);
+      if (e <= r0 || s >= r1) return;
+      out.push({ it: it, s: Math.max(s, r0), e: Math.min(e, r1), bot: e > r1 });
+    });
+    return out;
+  }
+
+  function schedOff(col, p, r0, r1) {
+    var out = [];
+    function pct(m) { return Math.max(0, Math.min(100, (m - r0) / (r1 - r0) * 100)); }
+    if (p.workDays && p.workDays.indexOf(col.date.getDay()) < 0) return [[0, 100]];
+    if (p.workStart != null && p.workStart * 60 > r0) out.push([0, pct(p.workStart * 60)]);
+    if (p.workEnd != null && p.workEnd * 60 < r1) out.push([pct(p.workEnd * 60), 100]);
+    return out;
+  }
+
+  function useSchedNow(prop) {
+    var cs = useState(function () { return new Date(); }), clock = cs[0], setClock = cs[1], fixed = !!prop;
+    useEffect(function () {
+      if (fixed) return;
+      var id = setInterval(function () { setClock(new Date()); }, 60000);
+      return function () { clearInterval(id); };
+    }, [fixed]);
+    return schedDate(prop) || clock;
+  }
+
+  function SchedGrid(p) {
+    var t = useT(), locale = useLocale(p.locale), auto = useId();
+    var slot = p.slot || 30, canEdit = !p.readOnly;
+    var r0 = (p.startHour == null ? 8 : p.startHour) * 60, r1 = Math.min(24, p.endHour == null ? 18 : p.endHour) * 60, range = r1 - r0;
+    var slotPx = SCHED_SLOT_PX[slot] || 28, hourPx = slotPx * 60 / slot;
+    var tf = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
+    var df = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' });
+    var cols = p.cols, now = p.now;
+    var ds = useState(null), drag = ds[0], setDrag = ds[1];
+    var as = useState(null), active = as[0], setActive = as[1];
+    var ms = useState(''), msg = ms[0], setMsg = ms[1];
+    var rootRef = useRef(null), colEls = useRef([]), els = useRef({}), nav = useRef([]);
+    var focusId = useRef(null), dragged = useRef(false), latest = useRef(null), stopDrag = useRef(null);
+    useHoldGuard(rootRef);
+  useEffect(function () { return function () { if (stopDrag.current) stopDrag.current(); }; }, []);
+
+    React.useLayoutEffect(function () {
+      var id = focusId.current;
+      if (id == null) return;
+      focusId.current = null;
+      var k = Object.keys(els.current).find(function (x) { return els.current[x].getAttribute('data-eid') === id; });
+      if (k) els.current[k].focus({ preventScroll: true });
+    });
+
+    var shown = drag && drag.kind !== 'create' ? p.items.map(function (it) {
+      return it.id === drag.id ? Object.assign({}, it, { s: drag.s, e: drag.e, rid: drag.rid }) : it;
+    }) : p.items;
+    var data = cols.map(function (col) {
+      var segs = schedSegs(shown, col, r0, r1);
+      schedLayout(segs);
+      var all = shown.filter(function (it) { return it.allDay && schedOn(it, col.date) && (col.rid === undefined || it.rid === col.rid); }).sort(schedCmp);
+      return { col: col, segs: segs, all: all, off: schedOff(col, p, r0, r1) };
+    });
+    var hasAll = p.allDayRow || data.some(function (c) { return c.all.length; });
+
+    nav.current = data.map(function (c) {
+      var timed = c.segs.slice().sort(function (a, b) { return a.s - b.s || a.e - b.e; });
+      return c.all.map(function (it) { return { key: schedKey(it.id, c.col), s: -1 }; })
+        .concat(timed.map(function (sg) { return { key: schedKey(sg.it.id, c.col), s: sg.s }; }));
+    });
+    var activeKey = '';
+    if (nav.current.some(function (l) { return l.some(function (x) { return x.key === active; }); })) activeKey = active;
+    else nav.current.some(function (l) { if (l.length) { activeKey = l[0].key; return true; } });
+
+    function openEv(ev) { if (p.onOpen) p.onOpen(ev); }
+    function rect(ci) { return colEls.current[ci].getBoundingClientRect(); }
+    function rawAt(ci, y) { var r = rect(ci); return r0 + clamp((y - r.top) / r.height) * range; }
+    function snap(m) { return Math.round(m / slot) * slot; }
+    function floorSlot(m) { return Math.min(Math.floor(m / slot) * slot, r1 - slot); }
+    function nearest(x) {
+      var ci = 0, best = Infinity;
+      colEls.current.forEach(function (el, i) {
+        var r = el.getBoundingClientRect(), d = x < r.left ? r.left - x : x > r.right ? x - r.right : 0;
+        if (d < best) { best = d; ci = i; }
       });
-      flush();
+      return ci;
     }
 
-    // Timed events of one column as minutes inside the visible range [r0, r1].
-    function schedSegs(items, col, r0, r1) {
-      var out = [];
-      items.forEach(function (it) {
-        if (it.allDay || (col.rid !== undefined && it.rid !== col.rid)) return;
-        var s = schedMin(it.s, col.date), e = Math.max(schedMin(it.e, col.date), s + SCHED_MIN);
-        if (e <= r0 || s >= r1) return;
-        out.push({ it: it, s: Math.max(s, r0), e: Math.min(e, r1), bot: e > r1 });
-      });
-      return out;
+    // Shared pointer flow: a mouse or pen drags after 5px, touch after a 300ms hold. handlers.end gets (cancelled, started).
+    function track(e, el, handlers) {
+      var pid = e.pointerId, sx = e.clientX, sy = e.clientY, started = false;
+      var hold = dragHold(e, el, false);
+      dragged.current = false;
+      function stop() {
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', up);
+        window.removeEventListener('pointercancel', up);
+        window.removeEventListener('keydown', key);
+        hold.end();
+        document.body.classList.remove('g-dragging');
+        stopDrag.current = null;
+      }
+      function move(ev) {
+        if (ev.pointerId !== pid) return;
+        if (!hold.armed) {
+          if (hold.slipped(ev)) stop();
+          return;
+        }
+        if (!started) {
+          if (Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) < 5) return;
+          started = true;
+          dragged.current = true;
+          // Capture can fail for a pointer that is not really down; the window listeners still work.
+          try { rootRef.current.setPointerCapture(pid); } catch (err) { }
+          document.body.classList.add('g-dragging');
+        }
+        ev.preventDefault();
+        handlers.move(ev.clientX, ev.clientY);
+      }
+      function up(ev) {
+        if (ev.pointerId !== pid) return;
+        stop();
+        handlers.end(ev.type === 'pointercancel', started);
+      }
+      function key(ev) {
+        if (ev.key !== 'Escape') return;
+        stop();
+        handlers.end(true, started);
+      }
+      window.addEventListener('pointermove', move, { passive: false });
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', up);
+      window.addEventListener('keydown', key);
+      stopDrag.current = stop;
     }
 
-    function schedOff(col, p, r0, r1) {
-      var out = [];
-      function pct(m) { return Math.max(0, Math.min(100, (m - r0) / (r1 - r0) * 100)); }
-      if (p.workDays && p.workDays.indexOf(col.date.getDay()) < 0) return [[0, 100]];
-      if (p.workStart != null && p.workStart * 60 > r0) out.push([0, pct(p.workStart * 60)]);
-      if (p.workEnd != null && p.workEnd * 60 < r1) out.push([pct(p.workEnd * 60), 100]);
-      return out;
-    }
-
-    function useSchedNow(prop) {
-      var cs = useState(function () { return new Date(); }), clock = cs[0], setClock = cs[1], fixed = !!prop;
-      useEffect(function () {
-        if (fixed) return;
-        var id = setInterval(function () { setClock(new Date()); }, 60000);
-        return function () { clearInterval(id); };
-      }, [fixed]);
-      return schedDate(prop) || clock;
-    }
-
-    function SchedGrid(p) {
-      var t = useT(), locale = useLocale(p.locale), auto = useId();
-      var slot = p.slot || 30, canEdit = !p.readOnly;
-      var r0 = (p.startHour == null ? 8 : p.startHour) * 60, r1 = Math.min(24, p.endHour == null ? 18 : p.endHour) * 60, range = r1 - r0;
-      var slotPx = SCHED_SLOT_PX[slot] || 28, hourPx = slotPx * 60 / slot;
-      var tf = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
-      var df = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' });
-      var cols = p.cols, now = p.now;
-      var ds = useState(null), drag = ds[0], setDrag = ds[1];
-      var as = useState(null), active = as[0], setActive = as[1];
-      var ms = useState(''), msg = ms[0], setMsg = ms[1];
-      var rootRef = useRef(null), colEls = useRef([]), els = useRef({}), nav = useRef([]);
-      var focusId = useRef(null), dragged = useRef(false), latest = useRef(null);
-      useHoldGuard(rootRef);
-
-      React.useLayoutEffect(function () {
-        var id = focusId.current;
-        if (id == null) return;
-        focusId.current = null;
-        var k = Object.keys(els.current).find(function (x) { return els.current[x].getAttribute('data-eid') === id; });
-        if (k) els.current[k].focus({ preventScroll: true });
-      });
-
-      var shown = drag && drag.kind !== 'create' ? p.items.map(function (it) {
-        return it.id === drag.id ? Object.assign({}, it, { s: drag.s, e: drag.e, rid: drag.rid }) : it;
-      }) : p.items;
-      var data = cols.map(function (col) {
-        var segs = schedSegs(shown, col, r0, r1);
-        schedLayout(segs);
-        var all = shown.filter(function (it) { return it.allDay && schedOn(it, col.date) && (col.rid === undefined || it.rid === col.rid); }).sort(schedCmp);
-        return { col: col, segs: segs, all: all, off: schedOff(col, p, r0, r1) };
-      });
-      var hasAll = p.allDayRow || data.some(function (c) { return c.all.length; });
-
-      nav.current = data.map(function (c) {
-        var timed = c.segs.slice().sort(function (a, b) { return a.s - b.s || a.e - b.e; });
-        return c.all.map(function (it) { return { key: schedKey(it.id, c.col), s: -1 }; })
-          .concat(timed.map(function (sg) { return { key: schedKey(sg.it.id, c.col), s: sg.s }; }));
-      });
-      var activeKey = '';
-      if (nav.current.some(function (l) { return l.some(function (x) { return x.key === active; }); })) activeKey = active;
-      else nav.current.some(function (l) { if (l.length) { activeKey = l[0].key; return true; } });
-
-      function openEv(ev) { if (p.onOpen) p.onOpen(ev); }
-      function rect(ci) { return colEls.current[ci].getBoundingClientRect(); }
-      function rawAt(ci, y) { var r = rect(ci); return r0 + clamp((y - r.top) / r.height) * range; }
-      function snap(m) { return Math.round(m / slot) * slot; }
-      function floorSlot(m) { return Math.min(Math.floor(m / slot) * slot, r1 - slot); }
-      function nearest(x) {
-        var ci = 0, best = Infinity;
-        colEls.current.forEach(function (el, i) {
-          var r = el.getBoundingClientRect(), d = x < r.left ? r.left - x : x > r.right ? x - r.right : 0;
-          if (d < best) { best = d; ci = i; }
-        });
-        return ci;
-      }
-
-      // Shared pointer flow: a mouse or pen drags after 5px, touch after a 300ms hold. handlers.end gets (cancelled, started).
-      function track(e, el, handlers) {
-        var pid = e.pointerId, sx = e.clientX, sy = e.clientY, started = false;
-        var hold = dragHold(e, el, false);
-        dragged.current = false;
-        function stop() {
-          window.removeEventListener('pointermove', move);
-          window.removeEventListener('pointerup', up);
-          window.removeEventListener('pointercancel', up);
-          window.removeEventListener('keydown', key);
-          hold.end();
-          document.body.classList.remove('g-dragging');
-        }
-        function move(ev) {
-          if (ev.pointerId !== pid) return;
-          if (!hold.armed) {
-            if (hold.slipped(ev)) stop();
-            return;
-          }
-          if (!started) {
-            if (Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) < 5) return;
-            started = true;
-            dragged.current = true;
-            // Capture can fail for a pointer that is not really down; the window listeners still work.
-            try { rootRef.current.setPointerCapture(pid); } catch (err) { }
-            document.body.classList.add('g-dragging');
-          }
-          ev.preventDefault();
-          handlers.move(ev.clientX, ev.clientY);
-        }
-        function up(ev) {
-          if (ev.pointerId !== pid) return;
-          stop();
-          handlers.end(ev.type === 'pointercancel', started);
-        }
-        function key(ev) {
-          if (ev.key !== 'Escape') return;
-          stop();
-          handlers.end(true, started);
-        }
-        window.addEventListener('pointermove', move, { passive: false });
-        window.addEventListener('pointerup', up);
-        window.addEventListener('pointercancel', up);
-        window.addEventListener('keydown', key);
-      }
-
-      function onColDown(e, ci) {
-        if (e.button !== 0 || !canEdit || e.target.closest('.g-sched-ev, .g-sched-chip')) return;
-        var col = cols[ci], a = floorSlot(rawAt(ci, e.clientY));
-        track(e, colEls.current[ci], {
-          move: function (x, y) {
-            var b = floorSlot(rawAt(ci, y));
-            latest.current = { kind: 'create', ci: ci, s: Math.min(a, b), e: Math.min(Math.max(a, b) + slot, r1) };
-            setDrag(latest.current);
-          },
-          end: function (cancelled, started) {
-            var l = latest.current;
-            latest.current = null;
-            setDrag(null);
-            if (cancelled) return;
-            if (!started || !l) { if (p.onSlotClick) p.onSlotClick(schedStr(schedAt(col.date, a)), col.rid); return; }
-            if (p.onCreate) p.onCreate(schedStr(schedAt(col.date, l.s)), schedStr(schedAt(col.date, l.e)), col.rid);
-          }
-        });
-      }
-
-      function onEvDown(e, sg, ci, kind) {
-        dragged.current = false;
-        if (e.button !== 0 || !canEdit) return;
-        var it = sg.it, col = cols[ci], el = e.currentTarget.closest('.g-sched-ev');
-        var dur = Math.max(it.e - it.s, SCHED_MIN * 60000), startMin = schedMin(it.s, col.date);
-        var grab = rawAt(ci, e.clientY) - startMin;
-        track(e, el, {
-          move: function (x, y) {
-            var l;
-            if (kind === 'move') {
-              var k = nearest(x), m = Math.max(r0, Math.min(r1 - slot, snap(rawAt(k, y) - grab))), s = schedAt(cols[k].date, m);
-              l = { kind: 'move', id: it.id, s: s, e: new Date(s.getTime() + dur), rid: cols[k].rid !== undefined ? cols[k].rid : it.rid };
-            } else {
-              var em = Math.max(startMin + slot, Math.min(r1, snap(rawAt(ci, y))));
-              l = { kind: 'resize', id: it.id, s: it.s, e: schedAt(col.date, em), rid: it.rid };
-            }
-            latest.current = l;
-            setDrag(l);
-          },
-          end: function (cancelled, started) {
-            var l = latest.current;
-            latest.current = null;
-            setDrag(null);
-            if (cancelled || !started || !l) return;
-            if (l.s.getTime() === it.s.getTime() && l.e.getTime() === it.e.getTime() && l.rid === it.rid) return;
-            focusId.current = it.id;
-            if (p.onChange) p.onChange(it.ev, { start: schedStr(l.s), end: schedStr(l.e), resourceId: l.rid });
-            setMsg(gridFmt(t('schedule.changed', '{title} changed to {when}'), {
-              title: it.ev.title, when: df.format(l.s) + ', ' + tf.format(l.s) + ' - ' + tf.format(l.e)
-            }));
-          }
-        });
-      }
-
-      function onEvKey(e, key, ev) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEv(ev); return; }
-        var dir = { ArrowDown: [0, 1], ArrowUp: [0, -1], ArrowRight: [1, 0], ArrowLeft: [-1, 0] }[e.key];
-        if (!dir) return;
-        var ci = -1, i = -1;
-        nav.current.forEach(function (l, c) { l.forEach(function (x, j) { if (x.key === key) { ci = c; i = j; } }); });
-        if (ci < 0) return;
-        var target = null;
-        if (dir[1]) target = nav.current[ci][i + dir[1]];
-        else {
-          var c = ci + dir[0], from = nav.current[ci][i].s;
-          while (c >= 0 && c < nav.current.length && !nav.current[c].length) c += dir[0];
-          if (c >= 0 && c < nav.current.length) {
-            target = nav.current[c].reduce(function (b, x) { return !b || Math.abs(x.s - from) < Math.abs(b.s - from) ? x : b; }, null);
-          }
-        }
-        if (!target) return;
-        e.preventDefault();
-        els.current[target.key].focus();
-      }
-
-      function ref(key) {
-        return function (el) { if (el) els.current[key] = el; else delete els.current[key]; };
-      }
-
-      function renderSeg(sg, ci) {
-        var it = sg.it, ev = it.ev, tone = ev.tone || 'neutral', key = schedKey(it.id, cols[ci]);
-        var mins = sg.e - sg.s, status = schedStatus(t, ev), time = schedRange(tf, it);
-        var isDrag = drag && drag.kind !== 'create' && drag.id === it.id;
-        return h('div', {
-          key: key, ref: ref(key), role: 'button', tabIndex: key === activeKey ? 0 : -1, 'data-eid': it.id,
-          'aria-label': [ev.title, time, status].filter(Boolean).join(', '),
-          className: cx('g-sched-ev', 'g-sched-ev--' + tone, mins <= 30 && 'is-short', mins >= 60 && 'is-tall', sg.col > 0 && 'is-sub', isDrag && 'is-dragging', canEdit && 'g-sched-grab'),
-          style: { top: (sg.s - r0) / range * 100 + '%', height: mins / range * 100 + '%', left: sg.col / sg.cols * 100 + '%', width: 100 / sg.cols + '%' },
-          onFocus: function () { setActive(key); },
-          onPointerDown: function (e) { onEvDown(e, sg, ci, 'move'); },
-          onClick: function () { if (dragged.current) dragged.current = false; else openEv(ev); },
-          onKeyDown: function (e) { onEvKey(e, key, ev); }
+    function onColDown(e, ci) {
+      if (e.button !== 0 || !canEdit || e.target.closest('.g-sched-ev, .g-sched-chip')) return;
+      var col = cols[ci], a = floorSlot(rawAt(ci, e.clientY));
+      track(e, colEls.current[ci], {
+        move: function (x, y) {
+          var b = floorSlot(rawAt(ci, y));
+          latest.current = { kind: 'create', ci: ci, s: Math.min(a, b), e: Math.min(Math.max(a, b) + slot, r1) };
+          setDrag(latest.current);
         },
-          p.renderEvent ? p.renderEvent(ev) : h(React.Fragment, null,
-            h('span', { className: 'g-sched-ev-main' },
-              SCHED_ICON[tone] && h(Icon, { name: SCHED_ICON[tone], size: 12 }),
-              h('span', { className: 'g-sched-ev-title' }, ev.title)),
-            h('span', { className: 'g-sched-ev-time' }, time),
-            ev.location && h('span', { className: 'g-sched-ev-loc' }, ev.location)),
-          status && h('span', { className: 'g-sr' }, ', ' + status),
-          canEdit && !sg.bot && h('span', {
-            className: 'g-sched-resize', 'aria-hidden': true,
-            onPointerDown: function (e) { e.stopPropagation(); onEvDown(e, sg, ci, 'resize'); }
-          }));
-      }
-
-      function renderAll(it, ci) {
-        var ev = it.ev, tone = ev.tone || 'neutral', key = schedKey(it.id, cols[ci]), status = schedStatus(t, ev);
-        return h('div', {
-          key: key, ref: ref(key), role: 'button', tabIndex: key === activeKey ? 0 : -1, 'data-eid': it.id,
-          'aria-label': [ev.title, t('schedule.allDay', 'All day'), status].filter(Boolean).join(', '),
-          className: cx('g-sched-chip', 'g-sched-chip--' + tone),
-          onFocus: function () { setActive(key); },
-          onClick: function () { openEv(ev); },
-          onKeyDown: function (e) { onEvKey(e, key, ev); }
-        }, SCHED_ICON[tone] && h(Icon, { name: SCHED_ICON[tone], size: 12 }), h('span', { className: 'g-sched-chip-title' }, ev.title));
-      }
-
-      var hours = [];
-      for (var hr = Math.ceil(r0 / 60); hr * 60 < r1; hr++) hours.push(hr);
-
-      return h(React.Fragment, null, h('div', {
-        ref: rootRef, role: 'grid', 'aria-label': p.label, 'aria-describedby': auto + 'h', 'aria-readonly': p.readOnly || undefined,
-        className: cx('g-sched', p.className),
-        style: { '--sched-n': cols.length, '--sched-hours': range / 60, '--sched-hour': hourPx + 'px', '--sched-slot': slotPx + 'px', maxHeight: p.height }
-      },
-        h('p', { id: auto + 'h', className: 'g-sr', 'aria-hidden': true }, t('schedule.help', 'Use the arrow keys to move between events and Enter to open one.')),
-        h('div', { className: 'g-sched-inner', role: 'presentation' },
-          h('div', { role: 'row', className: 'g-sched-row g-sched-head' },
-            h('div', { className: 'g-sched-gutter', 'aria-hidden': true }),
-            cols.map(function (col) {
-              return h('div', { key: col.key, role: 'columnheader', 'aria-current': col.today ? 'date' : undefined, className: cx('g-sched-colhead', col.today && 'is-today') }, col.head);
-            })),
-          hasAll && h('div', { role: 'row', className: 'g-sched-row g-sched-allday' },
-            h('div', { role: 'rowheader', className: 'g-sched-gutter g-sched-alldaylabel' }, t('schedule.allDay', 'All day')),
-            data.map(function (c, ci) {
-              return h('div', { key: c.col.key, role: 'gridcell', 'aria-label': c.col.aria, className: 'g-sched-adcell' }, c.all.map(function (it) { return renderAll(it, ci); }));
-            })),
-          h('div', { role: 'row', className: 'g-sched-row g-sched-body' },
-            h('div', { className: 'g-sched-gutter g-sched-hours', 'aria-hidden': true },
-              hours.map(function (hrs) {
-                return h('span', { key: hrs, className: 'g-sched-hr', style: { top: (hrs * 60 - r0) / range * 100 + '%' } }, tf.format(new Date(2000, 0, 1, hrs)));
-              })),
-            data.map(function (c, ci) {
-              var nm = now && sameDay(now, c.col.date) ? schedMin(now, c.col.date) : -1;
-              return h('div', {
-                key: c.col.key, role: 'gridcell', 'aria-label': c.col.aria, 'data-col': ci,
-                ref: function (el) { if (el) colEls.current[ci] = el; },
-                className: cx('g-sched-col', canEdit && 'g-sched-grab'),
-                onPointerDown: function (e) { onColDown(e, ci); }
-              },
-                c.off.map(function (o, i) { return h('div', { key: 'o' + i, className: 'g-sched-off', style: { top: o[0] + '%', height: o[1] - o[0] + '%' } }); }),
-                c.segs.map(function (sg) { return renderSeg(sg, ci); }),
-                nm >= r0 && nm <= r1 && h('div', { className: 'g-sched-now', style: { top: (nm - r0) / range * 100 + '%' } }),
-                drag && drag.kind === 'create' && drag.ci === ci && h('div', {
-                  className: 'g-sched-ghost', 'aria-hidden': true,
-                  style: { top: (drag.s - r0) / range * 100 + '%', height: (drag.e - drag.s) / range * 100 + '%' }
-                }, tf.format(schedAt(c.col.date, drag.s)) + ' - ' + tf.format(schedAt(c.col.date, drag.e))));
-            })))),
-        h('div', { className: 'g-sr', 'aria-live': 'polite' }, msg));
-    }
-
-    function WeekView(p) {
-      var t = useT(), locale = useLocale(p.locale), ws = p.weekStart || 0, now = useSchedNow(p.now);
-      var base = schedDay(schedDate(p.date) || new Date());
-      var first = addDays(base, -((base.getDay() - ws + 7) % 7));
-      var wd = new Intl.DateTimeFormat(locale, { weekday: 'short' }), dn = new Intl.DateTimeFormat(locale, { day: 'numeric' });
-      var full = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' });
-      var cols = [];
-      for (var i = 0; i < 7; i++) {
-        var d = addDays(first, i), today = sameDay(d, now);
-        cols.push({
-          key: toISO(d), date: d, today: today, aria: full.format(d),
-          head: h(React.Fragment, null, h('span', { className: 'g-sched-wd' }, wd.format(d)), h('span', { className: 'g-sched-dn g-tnum' }, dn.format(d)))
-        });
-      }
-      return h(SchedGrid, Object.assign({}, p, { cols: cols, items: schedNorm(p.events), now: now, label: p.label || t('schedule.weekLabel', 'Week schedule') }));
-    }
-
-    function DayView(p) {
-      var t = useT(), locale = useLocale(p.locale), now = useSchedNow(p.now);
-      var d = schedDay(schedDate(p.date) || new Date());
-      var wd = new Intl.DateTimeFormat(locale, { weekday: 'short' }), dn = new Intl.DateTimeFormat(locale, { day: 'numeric' });
-      var full = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(d);
-      var today = sameDay(d, now), resources = p.resources;
-      var cols = resources && resources.length ? resources.map(function (r) {
-        return {
-          key: String(r.id), date: d, rid: r.id, today: today, aria: r.name + ', ' + full,
-          head: h('span', { className: 'g-sched-res' }, h('span', { className: 'g-sched-res-name' }, r.name), r.sub && h('span', { className: 'g-sched-res-sub' }, r.sub))
-        };
-      }) : [{
-        key: toISO(d), date: d, today: today, aria: full,
-        head: h(React.Fragment, null, h('span', { className: 'g-sched-wd' }, wd.format(d)), h('span', { className: 'g-sched-dn g-tnum' }, dn.format(d)))
-      }];
-      return h(SchedGrid, Object.assign({}, p, { cols: cols, items: schedNorm(p.events), now: now, label: p.label || t('schedule.dayLabel', 'Day schedule') }));
-    }
-
-    function MonthView(p) {
-      var t = useT(), locale = useLocale(p.locale), ws = p.weekStart || 0, now = useSchedNow(p.now), max = p.maxEvents || 3;
-      var base = schedDay(schedDate(p.date) || new Date()), y = base.getFullYear(), m = base.getMonth();
-      var first = new Date(y, m, 1), last = new Date(y, m + 1, 0);
-      var start = addDays(first, -((first.getDay() - ws + 7) % 7)), end = addDays(last, 6 - ((last.getDay() - ws + 7) % 7));
-      var count = Math.round((end - start) / 864e5) + 1, weeks = [];
-      for (var i = 0; i < count; i += 7) weeks.push(Array.apply(null, Array(7)).map(function (_, j) { return addDays(start, i + j); }));
-      var wdf = new Intl.DateTimeFormat(locale, { weekday: 'short' });
-      var full = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' });
-      var tf = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
-      var items = schedNorm(p.events).sort(schedCmp);
-      var fs = useState(null), focusIso = fs[0], setFocus = fs[1];
-      var rootRef = useRef(null);
-      var inGrid = focusIso && focusIso >= toISO(start) && focusIso <= toISO(end);
-      var roving = inGrid ? focusIso : toISO(base);
-
-      function onDayKey(e, d) {
-        var step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
-        if (!step) return;
-        var n = addDays(d, step);
-        if (n < start || n > end) return;
-        e.preventDefault();
-        var b = rootRef.current.querySelector('[data-iso="' + toISO(n) + '"]');
-        if (b) b.focus();
-      }
-
-      function chip(it, tab, wide) {
-        var ev = it.ev, tone = ev.tone || 'neutral', status = schedStatus(t, ev);
-        return h('button', {
-          key: it.id, type: 'button', tabIndex: tab ? 0 : -1,
-          className: cx('g-sched-chip', 'g-sched-chip--' + tone, wide && 'is-wide'),
-          'aria-label': [ev.title, it.allDay ? t('schedule.allDay', 'All day') : schedRange(tf, it), status].filter(Boolean).join(', '),
-          onClick: function () { if (p.onOpen) p.onOpen(ev); }
-        },
-          SCHED_ICON[tone] && h(Icon, { name: SCHED_ICON[tone], size: 12 }),
-          !it.allDay && h('span', { className: 'g-sched-chip-time' }, wide ? schedRange(tf, it) : tf.format(it.s)),
-          h('span', { className: 'g-sched-chip-title' }, ev.title));
-      }
-
-      return h('div', { ref: rootRef, role: 'grid', 'aria-label': p.label || t('schedule.monthLabel', 'Month calendar'), className: cx('g-month', p.className) },
-        h('div', { role: 'row', className: 'g-month-row g-month-head' },
-          weeks[0].map(function (d) { return h('div', { key: d.getDay(), role: 'columnheader', className: 'g-month-wd' }, wdf.format(d)); })),
-        weeks.map(function (week) {
-          return h('div', { key: toISO(week[0]), role: 'row', className: 'g-month-row' }, week.map(function (d, col) {
-            var iso = toISO(d), evs = items.filter(function (it) { return schedOn(it, d); }), tab = iso === roving, today = sameDay(d, now);
-            return h('div', { key: iso, role: 'gridcell', className: cx('g-month-cell', d.getMonth() !== m && 'is-out') },
-              h('button', {
-                type: 'button', 'data-iso': iso, tabIndex: tab ? 0 : -1, 'aria-current': today ? 'date' : undefined,
-                className: cx('g-month-day g-tnum', today && 'is-today'),
-                'aria-label': full.format(d) + (evs.length ? ', ' + schedCount(t, evs.length) : ''),
-                onFocus: function () { setFocus(iso); },
-                onClick: function () { if (p.onDayClick) p.onDayClick(iso); },
-                onKeyDown: function (e) { onDayKey(e, d); }
-              }, d.getDate()),
-              evs.slice(0, max).map(function (it) { return chip(it, tab); }),
-              evs.length > max && h(Popover, {
-                label: full.format(d), align: col > 3 ? 'end' : undefined, width: 280,
-                trigger: h('button', { type: 'button', tabIndex: tab ? 0 : -1, className: 'g-sched-more' }, gridFmt(t('schedule.more', '+{n} more'), { n: evs.length - max }))
-              },
-                h('div', { className: 'g-month-pop' },
-                  h('strong', { className: 'g-month-pop-title' }, full.format(d)),
-                  h('ul', { className: 'g-month-pop-list' }, evs.map(function (it) { return h('li', { key: it.id }, chip(it, true, true)); })))));
-          }));
-        }));
-    }
-
-    function Agenda(p) {
-      var t = useT(), locale = useLocale(p.locale), now = useSchedNow(p.now);
-      var step = p.pageSize || 8;
-      var ls = useState(step), limit = ls[0], setLimit = ls[1];
-      var tf = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
-      var df = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' });
-      var from = schedDate(p.date) && schedDay(schedDate(p.date)), to = from && p.days ? addDays(from, p.days) : null;
-      var names = {};
-      (p.resources || []).forEach(function (r) { names[r.id] = r.name; });
-      var items = schedNorm(p.events).filter(function (it) {
-        var d = schedDay(it.s);
-        return !from || (d >= from && (!to || d < to));
-      }).sort(function (a, b) { return schedDay(a.s) - schedDay(b.s) || schedCmp(a, b); });
-      var shown = items.slice(0, limit), groups = [];
-      shown.forEach(function (it) {
-        var day = schedDay(it.s), g = groups[groups.length - 1];
-        if (!g || g.day.getTime() !== day.getTime()) groups.push(g = { day: day, items: [] });
-        g.items.push(it);
+        end: function (cancelled, started) {
+          var l = latest.current;
+          latest.current = null;
+          setDrag(null);
+          if (cancelled) return;
+          if (!started || !l) { if (p.onSlotClick) p.onSlotClick(schedStr(schedAt(col.date, a)), col.rid); return; }
+          if (p.onCreate) p.onCreate(schedStr(schedAt(col.date, l.s)), schedStr(schedAt(col.date, l.e)), col.rid);
+        }
       });
-      var Row = p.onOpen ? 'button' : 'div';
-
-      return h('section', { 'aria-label': p.label || t('schedule.agendaLabel', 'Agenda'), className: cx('g-agenda', p.className) },
-        groups.map(function (g) {
-          return h('div', { key: toISO(g.day), className: 'g-agenda-day' },
-            h('h3', { className: 'g-agenda-head', 'aria-current': sameDay(g.day, now) ? 'date' : undefined }, df.format(g.day)),
-            h('ul', { className: 'g-agenda-list' }, g.items.map(function (it) {
-              var ev = it.ev, tone = ev.tone || 'neutral';
-              var sub = [ev.location, names[it.rid]].filter(Boolean).join(', ');
-              return h('li', { key: it.id },
-                h(Row, Object.assign({ className: 'g-agenda-row' }, p.onOpen ? { type: 'button', onClick: function () { p.onOpen(ev); } } : {}),
-                  h('span', { className: 'g-agenda-time' }, it.allDay ? t('schedule.allDay', 'All day') : schedRange(tf, it)),
-                  h('span', { className: 'g-agenda-main' },
-                    h('span', { className: cx('g-agenda-title', tone === 'danger' && 'is-cancelled') }, ev.title),
-                    sub && h('span', { className: 'g-agenda-sub' }, sub)),
-                  h(Badge, { tone: tone }, schedStatus(t, ev, true))));
-            })));
-        }),
-        !items.length && h('div', { className: 'g-agenda-empty' }, t('schedule.empty', 'No events')),
-        items.length > shown.length && h('div', { className: 'g-agenda-foot' },
-          h(Button, { onClick: function () { setLimit(limit + step); if (p.onLoadMore) p.onLoadMore(); } }, t('schedule.loadMore', 'Load more'))));
     }
 
-    function ScheduleToolbar(p) {
-      var t = useT(), locale = useLocale(p.locale), view = p.view || 'week', ws = p.weekStart || 0, span = p.agendaDays || 14;
-      var d = schedDay(schedDate(p.date) || new Date());
-      var views = p.views || ['day', 'week', 'month', 'agenda'];
-      var labels = { day: t('schedule.day', 'Day'), week: t('schedule.week', 'Week'), month: t('schedule.month', 'Month'), agenda: t('schedule.agenda', 'Agenda') };
-      var range = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' });
-      var title;
-      if (view === 'day') title = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
-      else if (view === 'month') title = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(d);
+    function onEvDown(e, sg, ci, kind) {
+      dragged.current = false;
+      if (e.button !== 0 || !canEdit) return;
+      var it = sg.it, col = cols[ci], el = e.currentTarget.closest('.g-sched-ev');
+      var dur = Math.max(schedDiff(it.e, it.s), SCHED_MIN), startMin = schedMin(it.s, col.date);
+      var grab = rawAt(ci, e.clientY) - startMin;
+      track(e, el, {
+        move: function (x, y) {
+          var l;
+          if (kind === 'move') {
+            var k = nearest(x), m = Math.max(r0, Math.min(r1 - slot, snap(rawAt(k, y) - grab))), s = schedAt(cols[k].date, m);
+            l = { kind: 'move', id: it.id, s: s, e: schedAdd(s, dur), rid: cols[k].rid !== undefined ? cols[k].rid : it.rid };
+          } else {
+            var em = Math.max(startMin + slot, Math.min(r1, snap(rawAt(ci, y))));
+            l = { kind: 'resize', id: it.id, s: it.s, e: schedAt(col.date, em), rid: it.rid };
+          }
+          latest.current = l;
+          setDrag(l);
+        },
+        end: function (cancelled, started) {
+          var l = latest.current;
+          latest.current = null;
+          setDrag(null);
+          if (cancelled || !started || !l) return;
+          commit(it, l);
+        }
+      });
+    }
+
+    function commit(it, l) {
+      if (l.s.getTime() === it.s.getTime() && l.e.getTime() === it.e.getTime() && l.rid === it.rid) return;
+      focusId.current = it.id;
+      if (p.onChange) p.onChange(it.ev, { start: schedStr(l.s), end: schedStr(l.e), resourceId: l.rid });
+      setMsg(gridFmt(t('schedule.changed', '{title} changed to {when}'), {
+        title: it.ev.title, when: df.format(l.s) + ', ' + tf.format(l.s) + ' - ' + tf.format(l.e)
+      }));
+    }
+
+    // Alt+arrows move the event by a slot or to the next column; Shift+Alt+up/down changes its end.
+    function nudge(e, sg, ci) {
+      var it = sg.it, col = cols[ci], startMin = schedMin(it.s, col.date), dur = Math.max(schedDiff(it.e, it.s), SCHED_MIN);
+      var up = e.key === 'ArrowUp', down = e.key === 'ArrowDown', l = null;
+      if (e.shiftKey) {
+        if (!up && !down) return;
+        var em = Math.max(startMin + slot, Math.min(r1, (down ? Math.floor(schedMin(it.e, col.date) / slot) + 1 : Math.ceil(schedMin(it.e, col.date) / slot) - 1) * slot));
+        l = { id: it.id, s: it.s, e: schedAt(col.date, em), rid: it.rid };
+      } else if (up || down) {
+        var sm = Math.max(r0, Math.min(r1 - slot, (down ? Math.floor(startMin / slot) + 1 : Math.ceil(startMin / slot) - 1) * slot)), s = schedAt(col.date, sm);
+        l = { id: it.id, s: s, e: schedAdd(s, dur), rid: it.rid };
+      } else {
+        var k = ci + (e.key === 'ArrowRight' ? 1 : -1);
+        if (k < 0 || k >= cols.length) return;
+        var s2 = schedAt(cols[k].date, startMin);
+        l = { id: it.id, s: s2, e: schedAdd(s2, dur), rid: cols[k].rid !== undefined ? cols[k].rid : it.rid };
+      }
+      commit(it, l);
+    }
+
+    function onEvKey(e, key, ev, sg, ci) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEv(ev); return; }
+      if (e.altKey && !e.ctrlKey && !e.metaKey && sg && NUDGE_KEYS.indexOf(e.key) >= 0) {
+        e.preventDefault();
+        if (canEdit) nudge(e, sg, ci);
+        return;
+      }
+      var dir = { ArrowDown: [0, 1], ArrowUp: [0, -1], ArrowRight: [1, 0], ArrowLeft: [-1, 0] }[e.key];
+      if (!dir) return;
+      var ci = -1, i = -1;
+      nav.current.forEach(function (l, c) { l.forEach(function (x, j) { if (x.key === key) { ci = c; i = j; } }); });
+      if (ci < 0) return;
+      var target = null;
+      if (dir[1]) target = nav.current[ci][i + dir[1]];
       else {
-        var a = view === 'week' ? addDays(d, -((d.getDay() - ws + 7) % 7)) : d;
-        title = range.formatRange(a, addDays(a, view === 'week' ? 6 : span - 1));
+        var c = ci + dir[0], from = nav.current[ci][i].s;
+        while (c >= 0 && c < nav.current.length && !nav.current[c].length) c += dir[0];
+        if (c >= 0 && c < nav.current.length) {
+          target = nav.current[c].reduce(function (b, x) { return !b || Math.abs(x.s - from) < Math.abs(b.s - from) ? x : b; }, null);
+        }
       }
-      function go(next) { if (p.onDateChange) p.onDateChange(toISO(next)); }
-      function move(n) {
-        go(view === 'day' ? addDays(d, n) : view === 'week' ? addDays(d, 7 * n) : view === 'month' ? addMonths(d, n) : addDays(d, span * n));
-      }
-      return h('div', { className: cx('g-sched-bar', p.className) },
-        h(Group, { label: t('schedule.toolbar', 'Calendar navigation') },
-          h(Button, { onClick: function () { go(schedDay(schedDate(p.now) || new Date())); } }, t('schedule.today', 'Today')),
-          h(IconButton, { icon: 'left', 'aria-label': t('schedule.previous', 'Previous'), onClick: function () { move(-1); } }),
-          h(IconButton, { icon: 'right', 'aria-label': t('schedule.next', 'Next'), onClick: function () { move(1); } })),
-        h('h2', { className: 'g-sched-title g-tnum', 'aria-live': 'polite' }, title),
-        h(SegmentedControl, {
-          label: t('schedule.view', 'View'), value: view,
-          items: views.map(function (v) { return { value: v, label: labels[v] }; }),
-          onChange: function (v) { if (p.onViewChange) p.onViewChange(v); }
+      if (!target) return;
+      e.preventDefault();
+      els.current[target.key].focus();
+    }
+
+    function ref(key) {
+      return function (el) { if (el) els.current[key] = el; else delete els.current[key]; };
+    }
+
+    function renderSeg(sg, ci) {
+      var it = sg.it, ev = it.ev, tone = ev.tone || 'neutral', key = schedKey(it.id, cols[ci]);
+      var mins = sg.e - sg.s, status = schedStatus(t, ev), time = schedRange(tf, it);
+      var isDrag = drag && drag.kind !== 'create' && drag.id === it.id;
+      return h('div', {
+        key: key, ref: ref(key), role: 'button', tabIndex: key === activeKey ? 0 : -1, 'data-eid': it.id,
+        'aria-label': [ev.title, time, status].filter(Boolean).join(', '),
+        className: cx('g-sched-ev', 'g-sched-ev--' + tone, mins <= 30 && 'is-short', mins >= 60 && 'is-tall', sg.col > 0 && 'is-sub', isDrag && 'is-dragging', canEdit && 'g-sched-grab'),
+        style: { top: (sg.s - r0) / range * 100 + '%', height: mins / range * 100 + '%', left: sg.col / sg.cols * 100 + '%', width: 100 / sg.cols + '%' },
+        onFocus: function () { setActive(key); },
+        onPointerDown: function (e) { onEvDown(e, sg, ci, 'move'); },
+        onClick: function () { if (dragged.current) dragged.current = false; else openEv(ev); },
+        onKeyDown: function (e) { onEvKey(e, key, ev, sg, ci); }
+      },
+        p.renderEvent ? p.renderEvent(ev) : h(React.Fragment, null,
+          h('span', { className: 'g-sched-ev-main' },
+            SCHED_ICON[tone] && h(Icon, { name: SCHED_ICON[tone], size: 12 }),
+            h('span', { className: 'g-sched-ev-title' }, ev.title)),
+          h('span', { className: 'g-sched-ev-time' }, time),
+          ev.location && h('span', { className: 'g-sched-ev-loc' }, ev.location)),
+        status && h('span', { className: 'g-sr' }, ', ' + status),
+        canEdit && !sg.bot && h('span', {
+          className: 'g-sched-resize', 'aria-hidden': true,
+          onPointerDown: function (e) { e.stopPropagation(); onEvDown(e, sg, ci, 'resize'); }
         }));
     }
+
+    function renderAll(it, ci) {
+      var ev = it.ev, tone = ev.tone || 'neutral', key = schedKey(it.id, cols[ci]), status = schedStatus(t, ev);
+      return h('div', {
+        key: key, ref: ref(key), role: 'button', tabIndex: key === activeKey ? 0 : -1, 'data-eid': it.id,
+        'aria-label': [ev.title, t('schedule.allDay', 'All day'), status].filter(Boolean).join(', '),
+        className: cx('g-sched-chip', 'g-sched-chip--' + tone),
+        onFocus: function () { setActive(key); },
+        onClick: function () { openEv(ev); },
+        onKeyDown: function (e) { onEvKey(e, key, ev); }
+      }, SCHED_ICON[tone] && h(Icon, { name: SCHED_ICON[tone], size: 12 }), h('span', { className: 'g-sched-chip-title' }, ev.title));
+    }
+
+    var hours = [], rules = [], hourRules = [];
+    for (var hr = Math.ceil(r0 / 60); hr * 60 < r1; hr++) hours.push(hr);
+    for (var rm = r0; rm < r1; rm += slot) {
+      var isHour = (rm - r0) % 60 === 0, ln = h('div', { key: rm, className: cx('g-sched-ln', isHour && 'is-hour'), style: { top: (rm - r0) / range * 100 + '%' } });
+      rules.push(ln);
+      if (isHour) hourRules.push(ln);
+    }
+    var colRules = h('div', { className: 'g-sched-lines', 'aria-hidden': true }, rules), gutterRules = h('div', { className: 'g-sched-lines' }, hourRules);
+
+    return h(React.Fragment, null, h('div', {
+      ref: rootRef, role: 'grid', 'aria-label': p.label, 'aria-describedby': auto + 'h', 'aria-readonly': p.readOnly || undefined,
+      className: cx('g-sched', p.className),
+      style: { '--sched-n': cols.length, '--sched-hours': range / 60, '--sched-hour': hourPx + 'px', '--sched-slot': slotPx + 'px', maxHeight: p.height }
+    },
+      h('p', { id: auto + 'h', className: 'g-sr', 'aria-hidden': true }, t('schedule.help', 'Use the arrow keys to move between events and Enter to open one. Alt and arrows move an event, Shift, Alt and up or down arrows change its end.')),
+      h('div', { className: 'g-sched-inner', role: 'presentation' },
+        h('div', { role: 'row', className: 'g-sched-row g-sched-head' },
+          h('div', { className: 'g-sched-gutter', 'aria-hidden': true }),
+          cols.map(function (col) {
+            return h('div', { key: col.key, role: 'columnheader', 'aria-current': col.today ? 'date' : undefined, className: cx('g-sched-colhead', col.today && 'is-today') }, col.head);
+          })),
+        hasAll && h('div', { role: 'row', className: 'g-sched-row g-sched-allday' },
+          h('div', { role: 'rowheader', className: 'g-sched-gutter g-sched-alldaylabel' }, t('schedule.allDay', 'All day')),
+          data.map(function (c, ci) {
+            return h('div', { key: c.col.key, role: 'gridcell', 'aria-label': c.col.aria, className: 'g-sched-adcell' }, c.all.map(function (it) { return renderAll(it, ci); }));
+          })),
+        h('div', { role: 'row', className: 'g-sched-row g-sched-body' },
+          h('div', { className: 'g-sched-gutter g-sched-hours', 'aria-hidden': true },
+            gutterRules,
+            hours.map(function (hrs) {
+              return h('span', { key: hrs, className: 'g-sched-hr', style: { top: (hrs * 60 - r0) / range * 100 + '%' } }, tf.format(new Date(2000, 0, 1, hrs)));
+            })),
+          data.map(function (c, ci) {
+            var nm = now && sameDay(now, c.col.date) ? schedMin(now, c.col.date) : -1;
+            return h('div', {
+              key: c.col.key, role: 'gridcell', 'aria-label': c.col.aria, 'data-col': ci,
+              ref: function (el) { if (el) colEls.current[ci] = el; },
+              className: cx('g-sched-col', canEdit && 'g-sched-grab'),
+              onPointerDown: function (e) { onColDown(e, ci); }
+            },
+              colRules,
+              c.off.map(function (o, i) { return h('div', { key: 'o' + i, className: 'g-sched-off', style: { top: o[0] + '%', height: o[1] - o[0] + '%' } }); }),
+              c.segs.map(function (sg) { return renderSeg(sg, ci); }),
+              nm >= r0 && nm <= r1 && h('div', { className: 'g-sched-now', style: { top: (nm - r0) / range * 100 + '%' } }),
+              drag && drag.kind === 'create' && drag.ci === ci && h('div', {
+                className: 'g-sched-ghost', 'aria-hidden': true,
+                style: { top: (drag.s - r0) / range * 100 + '%', height: (drag.e - drag.s) / range * 100 + '%' }
+              }, tf.format(schedAt(c.col.date, drag.s)) + ' - ' + tf.format(schedAt(c.col.date, drag.e))));
+          })))),
+      h('div', { className: 'g-sr', 'aria-live': 'polite' }, msg));
+  }
+
+  function WeekView(p) {
+    var t = useT(), locale = useLocale(p.locale), ws = p.weekStart || 0, now = useSchedNow(p.now);
+    var base = schedDay(schedDate(p.date) || new Date());
+    var first = addDays(base, -((base.getDay() - ws + 7) % 7));
+    var wd = new Intl.DateTimeFormat(locale, { weekday: 'short' }), dn = new Intl.DateTimeFormat(locale, { day: 'numeric' });
+    var full = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' });
+    var cols = [];
+    for (var i = 0; i < 7; i++) {
+      var d = addDays(first, i), today = sameDay(d, now);
+      cols.push({
+        key: toISO(d), date: d, today: today, aria: full.format(d),
+        head: h(React.Fragment, null, h('span', { className: 'g-sched-wd' }, wd.format(d)), h('span', { className: 'g-sched-dn g-tnum' }, dn.format(d)))
+      });
+    }
+    return h(SchedGrid, Object.assign({}, p, { cols: cols, items: schedNorm(p.events), now: now, label: p.label || t('schedule.weekLabel', 'Week schedule') }));
+  }
+
+  function DayView(p) {
+    var t = useT(), locale = useLocale(p.locale), now = useSchedNow(p.now);
+    var d = schedDay(schedDate(p.date) || new Date());
+    var wd = new Intl.DateTimeFormat(locale, { weekday: 'short' }), dn = new Intl.DateTimeFormat(locale, { day: 'numeric' });
+    var full = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(d);
+    var today = sameDay(d, now), resources = p.resources;
+    var cols = resources && resources.length ? resources.map(function (r) {
+      return {
+        key: String(r.id), date: d, rid: r.id, today: today, aria: r.name + ', ' + full,
+        head: h('span', { className: 'g-sched-res' }, h('span', { className: 'g-sched-res-name' }, r.name), r.sub && h('span', { className: 'g-sched-res-sub' }, r.sub))
+      };
+    }) : [{
+      key: toISO(d), date: d, today: today, aria: full,
+      head: h(React.Fragment, null, h('span', { className: 'g-sched-wd' }, wd.format(d)), h('span', { className: 'g-sched-dn g-tnum' }, dn.format(d)))
+    }];
+    return h(SchedGrid, Object.assign({}, p, { cols: cols, items: schedNorm(p.events), now: now, label: p.label || t('schedule.dayLabel', 'Day schedule') }));
+  }
+
+  function MonthView(p) {
+    var t = useT(), locale = useLocale(p.locale), ws = p.weekStart || 0, now = useSchedNow(p.now), max = p.maxEvents || 3;
+    var base = schedDay(schedDate(p.date) || new Date()), y = base.getFullYear(), m = base.getMonth();
+    var first = new Date(y, m, 1), last = new Date(y, m + 1, 0);
+    var start = addDays(first, -((first.getDay() - ws + 7) % 7)), end = addDays(last, 6 - ((last.getDay() - ws + 7) % 7));
+    var count = Math.round((end - start) / 864e5) + 1, weeks = [];
+    for (var i = 0; i < count; i += 7) weeks.push(Array.apply(null, Array(7)).map(function (_, j) { return addDays(start, i + j); }));
+    var wdf = new Intl.DateTimeFormat(locale, { weekday: 'short' });
+    var full = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' });
+    var tf = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
+    var items = schedNorm(p.events).sort(schedCmp);
+    var fs = useState(null), focusIso = fs[0], setFocus = fs[1];
+    var rootRef = useRef(null);
+    var inGrid = focusIso && focusIso >= toISO(start) && focusIso <= toISO(end);
+    var roving = inGrid ? focusIso : toISO(base);
+
+    function onDayKey(e, d) {
+      var step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+      if (!step) return;
+      var n = addDays(d, step);
+      if (n < start || n > end) return;
+      e.preventDefault();
+      var b = rootRef.current.querySelector('[data-iso="' + toISO(n) + '"]');
+      if (b) b.focus();
+    }
+
+    function chip(it, tab, wide) {
+      var ev = it.ev, tone = ev.tone || 'neutral', status = schedStatus(t, ev);
+      return h('button', {
+        key: it.id, type: 'button', tabIndex: tab ? 0 : -1,
+        className: cx('g-sched-chip', 'g-sched-chip--' + tone, wide && 'is-wide'),
+        'aria-label': [ev.title, it.allDay ? t('schedule.allDay', 'All day') : schedRange(tf, it), status].filter(Boolean).join(', '),
+        onClick: function () { if (p.onOpen) p.onOpen(ev); }
+      },
+        SCHED_ICON[tone] && h(Icon, { name: SCHED_ICON[tone], size: 12 }),
+        !it.allDay && h('span', { className: 'g-sched-chip-time' }, wide ? schedRange(tf, it) : tf.format(it.s)),
+        h('span', { className: 'g-sched-chip-title' }, ev.title));
+    }
+
+    return h('div', { ref: rootRef, role: 'grid', 'aria-label': p.label || t('schedule.monthLabel', 'Month calendar'), className: cx('g-month', p.className) },
+      h('div', { role: 'row', className: 'g-month-row g-month-head' },
+        weeks[0].map(function (d) { return h('div', { key: d.getDay(), role: 'columnheader', className: 'g-month-wd' }, wdf.format(d)); })),
+      weeks.map(function (week) {
+        return h('div', { key: toISO(week[0]), role: 'row', className: 'g-month-row' }, week.map(function (d, col) {
+          var iso = toISO(d), evs = items.filter(function (it) { return schedOn(it, d); }), tab = iso === roving, today = sameDay(d, now);
+          return h('div', { key: iso, role: 'gridcell', className: cx('g-month-cell', d.getMonth() !== m && 'is-out') },
+            h('button', {
+              type: 'button', 'data-iso': iso, tabIndex: tab ? 0 : -1, 'aria-current': today ? 'date' : undefined,
+              className: cx('g-month-day g-tnum', today && 'is-today'),
+              'aria-label': full.format(d) + (evs.length ? ', ' + schedCount(t, evs.length) : ''),
+              onFocus: function () { setFocus(iso); },
+              onClick: function () { if (p.onDayClick) p.onDayClick(iso); },
+              onKeyDown: function (e) { onDayKey(e, d); }
+            }, d.getDate()),
+            evs.slice(0, max).map(function (it) { return chip(it, tab); }),
+            evs.length > max && h(Popover, {
+              label: full.format(d), align: col > 3 ? 'end' : undefined, width: 280,
+              trigger: h('button', { type: 'button', tabIndex: tab ? 0 : -1, className: 'g-sched-more' }, gridFmt(t('schedule.more', '+{n} more'), { n: evs.length - max }))
+            },
+              h('div', { className: 'g-month-pop' },
+                h('strong', { className: 'g-month-pop-title' }, full.format(d)),
+                h('ul', { className: 'g-month-pop-list' }, evs.map(function (it) { return h('li', { key: it.id }, chip(it, true, true)); })))));
+        }));
+      }));
+  }
+
+  function Agenda(p) {
+    var t = useT(), locale = useLocale(p.locale), now = useSchedNow(p.now);
+    var step = p.pageSize || 8;
+    var ls = useState(step), limit = ls[0], setLimit = ls[1];
+    var tf = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
+    var df = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' });
+    var from = schedDate(p.date) && schedDay(schedDate(p.date)), to = from && p.days ? addDays(from, p.days) : null;
+    var names = {};
+    (p.resources || []).forEach(function (r) { names[r.id] = r.name; });
+    var items = schedNorm(p.events).filter(function (it) {
+      var d = schedDay(it.s);
+      return !from || (d >= from && (!to || d < to));
+    }).sort(function (a, b) { return schedDay(a.s) - schedDay(b.s) || schedCmp(a, b); });
+    var shown = items.slice(0, limit), groups = [];
+    shown.forEach(function (it) {
+      var day = schedDay(it.s), g = groups[groups.length - 1];
+      if (!g || g.day.getTime() !== day.getTime()) groups.push(g = { day: day, items: [] });
+      g.items.push(it);
+    });
+    var Row = p.onOpen ? 'button' : 'div';
+
+    return h('section', { 'aria-label': p.label || t('schedule.agendaLabel', 'Agenda'), className: cx('g-agenda', p.className) },
+      groups.map(function (g) {
+        return h('div', { key: toISO(g.day), className: 'g-agenda-day' },
+          h('h3', { className: 'g-agenda-head', 'aria-current': sameDay(g.day, now) ? 'date' : undefined }, df.format(g.day)),
+          h('ul', { className: 'g-agenda-list' }, g.items.map(function (it) {
+            var ev = it.ev, tone = ev.tone || 'neutral';
+            var sub = [ev.location, names[it.rid]].filter(Boolean).join(', ');
+            return h('li', { key: it.id },
+              h(Row, Object.assign({ className: 'g-agenda-row' }, p.onOpen ? { type: 'button', onClick: function () { p.onOpen(ev); } } : {}),
+                h('span', { className: 'g-agenda-time' }, it.allDay ? t('schedule.allDay', 'All day') : schedRange(tf, it)),
+                h('span', { className: 'g-agenda-main' },
+                  h('span', { className: cx('g-agenda-title', tone === 'danger' && 'is-cancelled') }, ev.title),
+                  sub && h('span', { className: 'g-agenda-sub' }, sub)),
+                h(Badge, { tone: tone }, schedStatus(t, ev, true))));
+          })));
+      }),
+      !items.length && h('div', { className: 'g-agenda-empty' }, t('schedule.empty', 'No events')),
+      items.length > shown.length && h('div', { className: 'g-agenda-foot' },
+        h(Button, { onClick: function () { setLimit(limit + step); if (p.onLoadMore) p.onLoadMore(); } }, t('schedule.loadMore', 'Load more'))));
+  }
+
+  function ScheduleToolbar(p) {
+    var t = useT(), locale = useLocale(p.locale), view = p.view || 'week', ws = p.weekStart || 0, span = p.agendaDays || 14;
+    var d = schedDay(schedDate(p.date) || new Date());
+    var views = p.views || ['day', 'week', 'month', 'agenda'];
+    var labels = { day: t('schedule.day', 'Day'), week: t('schedule.week', 'Week'), month: t('schedule.month', 'Month'), agenda: t('schedule.agenda', 'Agenda') };
+    var range = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' });
+    var title;
+    if (view === 'day') title = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+    else if (view === 'month') title = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(d);
+    else {
+      var a = view === 'week' ? addDays(d, -((d.getDay() - ws + 7) % 7)) : d;
+      title = range.formatRange(a, addDays(a, view === 'week' ? 6 : span - 1));
+    }
+    function go(next) { if (p.onDateChange) p.onDateChange(toISO(next)); }
+    function move(n) {
+      go(view === 'day' ? addDays(d, n) : view === 'week' ? addDays(d, 7 * n) : view === 'month' ? addMonths(d, n) : addDays(d, span * n));
+    }
+    return h('div', { className: cx('g-sched-bar', p.className) },
+      h(Group, { label: t('schedule.toolbar', 'Calendar navigation') },
+        h(Button, { onClick: function () { go(schedDay(schedDate(p.now) || new Date())); } }, t('schedule.today', 'Today')),
+        h(IconButton, { icon: 'left', 'aria-label': t('schedule.previous', 'Previous'), onClick: function () { move(-1); } }),
+        h(IconButton, { icon: 'right', 'aria-label': t('schedule.next', 'Next'), onClick: function () { move(1); } })),
+      h('h2', { className: 'g-sched-title g-tnum', 'aria-live': 'polite' }, title),
+      h(SegmentedControl, {
+        label: t('schedule.view', 'View'), value: view,
+        items: views.map(function (v) { return { value: v, label: labels[v] }; }),
+        onChange: function (v) { if (p.onViewChange) p.onViewChange(v); }
+      }));
+  }
 
   // part: structure
   // @exports Resizable, ResizablePanel, Tree, Menubar, NavigationMenu, Toolbar

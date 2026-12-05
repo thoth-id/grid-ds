@@ -114,7 +114,6 @@ function formFresh(initial) {
 
 function Form(p) {
   var t = useT();
-  var auto = useId();
   var ss = useState(function () { return formFresh(p.initialValues); }), st = ss[0], setSt = ss[1];
   var sref = useRef(null);
   if (sref.current === null) sref.current = st;
@@ -258,10 +257,8 @@ function Form(p) {
     update(patch);
   }
 
-  function send() {
-    var mine = gen.current;
-    update({ submitting: true });
-    return new Promise(function (resolve) { resolve(pr.current.onSubmit && pr.current.onSubmit(sref.current.values, helpers)); })
+  function send(values, mine) {
+    return new Promise(function (resolve) { resolve(pr.current.onSubmit && pr.current.onSubmit(values, helpers)); })
       .then(function (r) { finish(r, false, mine); }, function (e) { finish(e, true, mine); });
   }
 
@@ -269,23 +266,25 @@ function Form(p) {
     if (e && e.preventDefault) e.preventDefault();
     if (busy.current) return Promise.resolve();
     busy.current = true;
+    var g = gen.current, snap = Object.assign({}, sref.current.values);
     Object.keys(timers.current).forEach(function (k) { clearTimeout(timers.current[k]); });
-    update(function (s) { return { submitCount: s.submitCount + 1, formError: '', serverErr: {} }; });
-    var sync = computeErrors(sref.current.values), names = Object.keys(fields.current);
+    update(function (s) { return { submitCount: s.submitCount + 1, formError: '', serverErr: {}, submitting: true }; });
+    var sync = computeErrors(snap), names = Object.keys(fields.current);
     var jobs = names.filter(function (n) { return !sync[n] && hasAsync(n); }).map(function (n) {
       return runAsync(n).then(function (msg) { return { n: n, msg: msg }; });
     });
     return Promise.all(jobs).then(function (rs) {
+      if (gen.current !== g) return;
       var errs = Object.assign({}, sync);
       rs.forEach(function (r) { if (r.msg) errs[r.n] = r.msg; });
       var bad = byDom(Object.keys(errs));
       if (bad.length) {
         busy.current = false;
         pending.current = bad[0];
-        update({});
+        update({ submitting: false });
         return;
       }
-      return send();
+      return send(snap, g);
     });
   }
 

@@ -1,0 +1,11 @@
+.g-pwa{display:flex;align-items:flex-start;gap:var(--space-3);box-sizing:border-box;width:100%;padding:var(--space-4);border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:var(--g-fs);line-height:var(--g-lh)}
+.g-pwa.is-sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;width:auto;border-width:1px 0 0;padding-bottom:calc(var(--space-4) + env(safe-area-inset-bottom,0px));box-shadow:var(--shadow-pop)}
+.g-pwa-icon{flex:none;color:var(--ink-muted)}
+.g-pwa-text{flex:1;min-width:0}
+.g-pwa-title{display:block;font-weight:600}
+.g-pwa-body{margin-top:var(--space-1);color:var(--ink-muted)}
+.g-pwa-action{margin-top:var(--space-3)}
+.g-pwa-steps{margin:0;padding-left:var(--space-5)}
+.g-pwa-steps li+li{margin-top:var(--space-1)}
+.g-pwa-inline{font-size:16px;vertical-align:middle;color:var(--ink)}
+.g-pwa-error{margin-top:var(--space-2);color:var(--danger)}

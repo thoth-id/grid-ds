@@ -1,6 +1,6 @@
 """Render a part's component previews in headless Chrome and report errors, test results and a screenshot.
 
-usage: python3 -I scripts/check.py <part> [--theme light|dark] [--comp A,B] [--density compact|comfortable] [--width 900]
+usage: python3 -I scripts/check.py <part> [--theme light|dark] [--comp A,B] [--density compact|comfortable] [--width 900] [--tag name]
 - Builds base + that part only into harness/<part>/.
 - Previews: components/<Name>/preview.html for each export (or --comp, or a `// @previews A, B` line in the part).
 - Optional src/tests/<part>.js may define `window.__test = async function () { return {...} }`; it runs 600ms after
@@ -14,9 +14,9 @@ CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 P = ROOT + '/project'
 a = argparse.ArgumentParser()
 a.add_argument('part'); a.add_argument('--theme', default='light'); a.add_argument('--comp')
-a.add_argument('--density'); a.add_argument('--width', type=int, default=900)
+a.add_argument('--density'); a.add_argument('--width', type=int, default=900); a.add_argument('--tag', help='output folder suffix, so parallel runs do not overwrite each other')
 o = a.parse_args()
-out = f'{ROOT}/harness/{o.part}'
+out = f'{ROOT}/harness/{o.part}' + (f'-{o.tag}' if o.tag else '')
 exports = build(None, out) if o.part == 'all' else build([o.part], out) if os.path.exists(f'{SRC}/parts/{o.part}.js') else build([], out)
 pj = open(f'{SRC}/parts/{o.part}.js').read() if os.path.exists(f'{SRC}/parts/{o.part}.js') else ''
 m = re.search(r'// @previews ([^\n]*)', pj)

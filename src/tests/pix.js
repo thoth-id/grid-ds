@@ -1,0 +1,112 @@
+window.__test = async function () {
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms || 60); }); };
+  var out = {};
+  var wq = frame('QrCode'), G = wq.Grid, h = wq.React.createElement;
+
+  out.crc = G.pixCrc16('123456789') === '29B1';
+  var p1 = G.pixPayload({ key: 'pagamentos@acme.com.br', name: 'Acme Comércio Ltda', city: 'São Paulo', amount: 349.9, txid: 'PED20481' });
+  out.payload1 = p1 === '00020126440014br.gov.bcb.pix0122pagamentos@acme.com.br5204000053039865406349.905802BR5918ACME COMERCIO LTDA6009SAO PAULO62120508PED2048163045B39';
+  var p2 = G.pixPayload({ key: '+5511987654321', name: 'Marina Souza', city: 'Curitiba' });
+  out.payload2 = p2 === '00020126360014br.gov.bcb.pix0114+55119876543215204000053039865802BR5912MARINA SOUZA6008CURITIBA62070503***63041A7D';
+  var p3 = G.pixPayload({ key: '3f0c1e52-7a4b-4d1e-9c1a-5b7e2a9d8c11', name: 'Acme', city: 'Rio', amount: 1280, txid: 'PED1', description: 'Pedido 20481, 3 itens' });
+  out.payload3 = p3 === '00020126830014br.gov.bcb.pix01363f0c1e52-7a4b-4d1e-9c1a-5b7e2a9d8c110221Pedido 20481, 3 itens52040000530398654071280.005802BR5904ACME6003RIO62080504PED163044D44';
+  function throws(args) { try { G.pixPayload(args); return null; } catch (e) { return e.message; } }
+  var base = { key: 'a@b.co', name: 'Loja', city: 'Recife' };
+  out.errors = [
+    throws({ name: 'Loja', city: 'Recife' }),
+    throws(Object.assign({}, base, { name: 'Comercio de Alimentos Santos Ltda' })),
+    throws(Object.assign({}, base, { city: 'Sao Jose dos Pinhais' })),
+    throws(Object.assign({}, base, { txid: 'PED-1' })),
+    throws(Object.assign({}, base, { amount: -3 })),
+    throws(Object.assign({}, base, { description: new Array(80).join('x') }))
+  ].map(function (m) { return !!m && /^pixPayload: /.test(m); });
+
+  var host = wq.document.createElement('div');
+  wq.document.body.appendChild(host);
+  var root = wq.ReactDOM.createRoot(host);
+  var longText = p3 + p3.slice(0, 120);
+  var values = [p2, p1, longText];
+  root.render(h('div', null, values.map(function (v, i) { return h(G.QrCode, { key: i, value: v, size: 240 }); })));
+  await wait(100);
+  var svgs = host.querySelectorAll('svg.g-qr');
+  out.qrCount = svgs.length;
+  out.qrAria = svgs[0].getAttribute('role') + ':' + !!svgs[0].getAttribute('aria-label');
+  out.lengths = values.map(function (v) { return v.length; });
+  out.modules = [].map.call(svgs, function (s) { return s.getAttribute('viewBox').split(' ')[2] - 8; });
+  // BarcodeDetector never answers under check.py's virtual clock; it is reported as skipped there and checked in a normal Chrome.
+  try {
+    var det = new wq.BarcodeDetector({ formats: ['qr_code'] });
+    out.decoded = [];
+    for (var i = 0; i < svgs.length; i++) {
+      var xml = new wq.XMLSerializer().serializeToString(svgs[i]);
+      var img = new wq.Image();
+      await Promise.race([new Promise(function (res, rej) { img.onload = res; img.onerror = rej; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml); }), wait(500).then(function () { throw new Error('svg image load timed out'); })]);
+      var cv = wq.document.createElement('canvas');
+      cv.width = cv.height = 480;
+      var ctx = cv.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, 0, 0, 480, 480);
+      var found = await Promise.race([det.detect(cv), wait(500).then(function () { throw new Error('detect timed out'); })]);
+      out.decoded.push(found.length === 1 && found[0].rawValue === values[i]);
+    }
+  } catch (e) {
+    out.decoded = 'skipped: ' + e.message;
+  }
+  root.unmount();
+  host.remove();
+
+  var wp = frame('PixPayment'), d = wp.document, text = function (sel) { var e = d.querySelector(sel); return e ? e.textContent : null; };
+  out.initial = { amount: text('.g-pix-amount').replace(/\s/g, ' '), time: /^\d\d:\d\d$/.test(text('.g-pix-time')), status: text('.g-pix-status'), field: d.querySelector('.g-pix-code').readOnly };
+  out.qrInPreview = !!d.querySelector('svg.g-qr[role=img]');
+  var t1 = text('.g-pix-time');
+  var clip = [];
+  Object.defineProperty(wp.navigator, 'clipboard', { configurable: true, value: { writeText: function (x) { clip.push(x); return Promise.resolve(); } } });
+  var copyBtn = d.querySelector('.g-pix-copy .g-btn');
+  copyBtn.click();
+  await wait(150);
+  out.copied = { label: d.querySelector('.g-pix-copy .g-btn').textContent, live: d.querySelector('.g-pix-copy .g-sr').textContent, count: text('#copies'), text: clip[0] === d.querySelector('.g-pix-code').value };
+  await wait(1700);
+  out.copyReset = d.querySelector('.g-pix-copy .g-btn').textContent;
+  out.ticks = t1 !== text('.g-pix-time');
+  var seg = d.querySelectorAll('.g-seg-item');
+  seg[1].click();
+  await wait(100);
+  out.paid = { alert: !!d.querySelector('.g-alert--success'), qr: !!d.querySelector('svg.g-qr'), field: !!d.querySelector('.g-pix-code') };
+  seg[2].click();
+  await wait(100);
+  out.expired = { alert: !!d.querySelector('.g-alert--warning[role=alert]'), qr: !!d.querySelector('svg.g-qr'), btn: text('.g-alert-action .g-btn') };
+  d.querySelector('.g-alert-action .g-btn').click();
+  await wait(150);
+  out.regenerated = { waiting: !!d.querySelector('.g-pix-status'), seg: d.querySelector('.g-seg-item[aria-checked=true]').dataset.v, time: text('.g-pix-time') };
+
+  var host2 = d.createElement('div');
+  d.body.appendChild(host2);
+  var root2 = wp.ReactDOM.createRoot(host2);
+  var expired = 0, base0 = Date.now();
+  var h2 = wp.React.createElement;
+  root2.render(h2(wp.Grid.PixPayment, { payload: p1, expiresAt: base0 + 1500, onExpire: function () { expired++; } }));
+  await wait(100);
+  out.live = d.querySelectorAll('.g-pix-box')[1].querySelector('.g-pix-time').textContent;
+  await wait(2200);
+  var box2 = d.querySelectorAll('.g-pix-box')[1];
+  out.expireAuto = { status: !!box2.querySelector('.g-alert--warning'), calls: expired };
+  root2.render(h2(wp.Grid.PixPayment, { payload: p1, expiresAt: base0 + 600000, now: base0 + 60000 }));
+  await wait(100);
+  out.fixedClock = d.querySelectorAll('.g-pix-box')[1].querySelector('.g-pix-time').textContent;
+  root2.render(h2(wp.Grid.PixPayment, { pixKey: 'x@y.z', name: new Array(30).join('a'), city: 'Rio' }));
+  await wait(100);
+  out.badInput = !!d.querySelectorAll('.g-pix-box')[1].querySelector('.g-alert--danger');
+  root2.unmount();
+  host2.remove();
+
+  var wt = frame('TemplateCheckout'), td = wt.document;
+  var before = td.querySelector('#total').textContent;
+  var radios = td.querySelectorAll('.g-choice input');
+  radios[1].click();
+  await wait(100);
+  out.template = { before: before.replace(/\s/g, ' '), card: td.querySelector('#total').textContent.replace(/\s/g, ' '), pix: !!td.querySelector('.g-pix'), cardField: !!td.querySelector('input[autocomplete=cc-number]') };
+  radios[0].click();
+  await wait(100);
+  out.template.pixBack = !!td.querySelector('.g-pix svg.g-qr');
+  return out;
+};

@@ -1,0 +1,35 @@
+<!-- @dsCard group="Payments" height=600 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>PixPayment</title>
+<style>body{margin:0;padding:16px}.col{display:flex;flex-direction:column;gap:16px;max-width:760px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement, useState = React.useState;
+var pt = Object.assign({}, G.strings.ptBR, {
+  'pix.qr.label': 'QR Code do Pix', 'pix.qr.error': 'Não foi possível desenhar o QR Code', 'pix.title': 'Pagar com Pix',
+  'pix.amount': 'Valor a pagar', 'pix.expiresIn': 'Expira em', 'pix.waiting': 'Aguardando o pagamento',
+  'pix.paid': 'Pagamento recebido', 'pix.paidHint': 'Seu pagamento via Pix foi confirmado.',
+  'pix.expired': 'Este código expirou', 'pix.expiredHint': 'Gere um novo código para pagar com Pix.', 'pix.regenerate': 'Gerar novo código',
+  'pix.code.label': 'Pix copia e cola', 'pix.copy': 'Copiar', 'pix.copied': 'Copiado', 'pix.steps.title': 'Como pagar',
+  'pix.step1': 'Abra o app do seu banco e escolha Pix.', 'pix.step2': 'Escaneie o QR Code ou escolha Pix copia e cola e cole o código.',
+  'pix.step3': 'Confira o valor e confirme o pagamento.', 'pix.error': 'Não foi possível gerar o código Pix'
+});
+var still = !!window.__GRID_STILL, t0 = Date.now();
+function Demo() {
+  var ss = useState('waiting'), status = ss[0], setStatus = ss[1];
+  var es = useState(t0 + (14 * 60 + 32) * 1000), exp = es[0], setExp = es[1];
+  var cs = useState(0), copies = cs[0], setCopies = cs[1];
+  function regenerate() { setExp(Date.now() + 15 * 60 * 1000); setStatus('waiting'); }
+  return h('div', {className: 'col'},
+    h(G.SegmentedControl, {label: 'Estado', value: status, onChange: setStatus, items: [{value: 'waiting', label: 'Aguardando'}, {value: 'paid', label: 'Pago'}, {value: 'expired', label: 'Expirado'}]}),
+    h(G.PixPayment, {pixKey: 'pagamentos@acme.com.br', name: 'Acme Comércio Ltda', city: 'São Paulo', amount: 349.9, txid: 'PED20481',
+      expiresAt: exp, now: still ? t0 : undefined, status: status, onCopy: function () { setCopies(copies + 1); }, onRegenerate: regenerate, onExpire: function () { setStatus('expired'); }}),
+    h('p', {className: 'g-text g-muted', id: 'copies'}, 'Códigos copiados: ' + copies));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, {locale: 'pt-BR', strings: pt}, h(Demo)));
+</script>
+</body>
+</html>

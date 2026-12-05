@@ -1,0 +1,20 @@
+<!-- @dsCard group="Payments" height=320 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>QrCode</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}.item{display:flex;flex-direction:column;gap:8px}.cap{margin:0;font-size:13px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+var pt = Object.assign({}, G.strings.ptBR, {'pix.qr.label': 'QR Code do Pix', 'pix.qr.error': 'Não foi possível desenhar o QR Code'});
+var pix = G.pixPayload({key: 'pagamentos@acme.com.br', name: 'Acme Comércio Ltda', city: 'São Paulo', amount: 349.9, txid: 'PED20481'});
+var long = G.pixPayload({key: '3f0c1e52-7a4b-4d1e-9c1a-5b7e2a9d8c11', name: 'Acme Comércio Ltda', city: 'São Paulo', amount: 1280, txid: 'PED20481', description: 'Pedido 20481, 3 itens'});
+ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, {locale: 'pt-BR', strings: pt}, h('div', {className: 'row'},
+  h('div', {className: 'item'}, h(G.QrCode, {value: 'https://acme.com.br/pedidos/20481', size: 140, label: 'Link do pedido'}), h('p', {className: 'cap g-muted'}, 'Link curto, versão pequena')),
+  h('div', {className: 'item'}, h(G.QrCode, {value: pix, size: 200}), h('p', {className: 'cap g-muted'}, 'Código Pix com valor')),
+  h('div', {className: 'item'}, h(G.QrCode, {value: long, size: 240}), h('p', {className: 'cap g-muted'}, 'Chave aleatória e descrição')))));
+</script>
+</body>
+</html>

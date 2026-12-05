@@ -68,6 +68,29 @@ window.__test = async function () {
   r.afterEmpty = counts();
   r.emptyAreas = d.querySelectorAll('.g-kanban-empty').length;
 
+  function tptr(type, x, y, t) {
+    (t || w).dispatchEvent(new w.PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'touch', button: 0, clientX: x, clientY: y }));
+  }
+  var tc = card(0), tb = tc.getBoundingClientRect();
+  tptr('pointerdown', tb.left + 20, tb.top + 20, tc);
+  tptr('pointermove', tb.left + 20, tb.top + 40);
+  await wait(400);
+  tptr('pointermove', tb.left + 20, tb.top + 60);
+  await wait();
+  r.touchSlipNoDrag = !d.querySelector('.g-sort-ghost') && !tc.classList.contains('is-armed');
+  tptr('pointerup', tb.left + 20, tb.top + 60);
+  tptr('pointerdown', tb.left + 20, tb.top + 20, tc);
+  await wait(150);
+  r.touchEarlyNotArmed = !tc.classList.contains('is-armed');
+  await wait(250);
+  r.touchArmed = tc.classList.contains('is-armed');
+  tptr('pointermove', tb.left + 30, tb.top + 30);
+  await wait();
+  r.touchGhost = !!d.querySelector('.g-sort-ghost');
+  tptr('pointerup', tb.left + 30, tb.top + 30);
+  await wait(250);
+  r.touchCleared = !d.querySelector('.is-armed') && !d.querySelector('.g-sort-ghost');
+
   var btns = d.querySelectorAll('.g-kanban-foot button');
   btns[3].click();
   await wait();

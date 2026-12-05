@@ -9,6 +9,9 @@
     });
   }
 
+  var KANBAN_ZONE = 48;
+  function kanbanRamp(depth) { return Math.round(2 + 8 * clamp(depth / KANBAN_ZONE)); }
+
   function Kanban(p) {
     var vs = useControlled(p.columns, p.defaultColumns || []), cols = vs[0], setCols = vs[1];
     var ds = useState(null), drag = ds[0], setDrag = ds[1];
@@ -16,6 +19,7 @@
     var auto = useId();
     var boardRef = useRef(null), colEls = useRef([]), listEls = useRef([]);
     var els = useRef({}), prev = useRef({}), latest = useRef(null), focusId = useRef(null);
+    useHoldGuard(boardRef);
     var name = p.cardLabel || function (it) { return String(it.title || it.label || it.id); };
     var view = kanbanView(cols, drag);
 
@@ -75,6 +79,7 @@
       if (!p.handle && e.target.closest('button, a, input, select, textarea, [data-no-drag]')) return;
       var startX = e.clientX, startY = e.clientY, pid = e.pointerId, started = false, raf = 0, last = null;
       var r = els.current[String(item.id)].getBoundingClientRect();
+      var hold = dragHold(e, els.current[String(item.id)], !!p.handle);
       function update(x, y) {
         var loc = locate(item.id, x, y);
         var d = { id: item.id, fromCol: ci, fromIdx: idx, col: loc.col, over: loc.over, x: x, y: y, offX: startX - r.left, offY: startY - r.top, w: r.width, h: r.height };
@@ -85,17 +90,21 @@
         raf = 0;
         if (!started || !last) return;
         var board = boardRef.current, br = board.getBoundingClientRect(), moved = false;
-        if (last.y < 48) { window.scrollBy(0, -12); moved = true; }
-        else if (last.y > window.innerHeight - 48) { window.scrollBy(0, 12); moved = true; }
+        if (last.y < KANBAN_ZONE) { window.scrollBy(0, -kanbanRamp(KANBAN_ZONE - last.y)); moved = true; }
+        else if (last.y > window.innerHeight - KANBAN_ZONE) { window.scrollBy(0, kanbanRamp(last.y - window.innerHeight + KANBAN_ZONE)); moved = true; }
         var sl = board.scrollLeft;
-        if (last.x < br.left + 48) board.scrollLeft -= 12;
-        else if (last.x > br.right - 48) board.scrollLeft += 12;
+        if (last.x < br.left + KANBAN_ZONE) board.scrollLeft -= kanbanRamp(br.left + KANBAN_ZONE - last.x);
+        else if (last.x > br.right - KANBAN_ZONE) board.scrollLeft += kanbanRamp(last.x - br.right + KANBAN_ZONE);
         if (board.scrollLeft !== sl) moved = true;
         if (moved) update(last.x, last.y);
         raf = requestAnimationFrame(tick);
       }
       function move(ev) {
         if (ev.pointerId !== pid) return;
+        if (!hold.armed) {
+          if (hold.slipped(ev)) stop();
+          return;
+        }
         if (!started) {
           if (Math.abs(ev.clientX - startX) + Math.abs(ev.clientY - startY) < 5) return;
           started = true;
@@ -109,12 +118,16 @@
         update(last.x, last.y);
         if (!raf) raf = requestAnimationFrame(tick);
       }
-      function up(ev) {
-        if (ev.pointerId !== pid) return;
+      function stop() {
         window.removeEventListener('pointermove', move);
         window.removeEventListener('pointerup', up);
         window.removeEventListener('pointercancel', up);
+        hold.end();
         if (raf) cancelAnimationFrame(raf);
+      }
+      function up(ev) {
+        if (ev.pointerId !== pid) return;
+        stop();
         document.body.classList.remove('g-dragging');
         if (!started) return;
         var d = latest.current;

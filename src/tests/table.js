@@ -56,6 +56,18 @@ window.__test = async function () {
   await wait();
   r.afterHome = Math.round(th.getBoundingClientRect().width);
 
+  A.style.width = '300px';
+  await wait(100);
+  var th3 = A.querySelector('th[data-col=client]'), hd3 = th3.querySelector('[role=separator]');
+  var sw0 = th3.getBoundingClientRect().width, sx = hd3.getBoundingClientRect().left + 4;
+  ptr(hd3, 'pointerdown', sx);
+  ptr(hd3, 'pointermove', sx + 50);
+  await wait();
+  r.squeezedDelta = Math.round(th3.getBoundingClientRect().width - sw0) + ' from ' + Math.round(sw0);
+  ptr(hd3, 'pointerup', sx + 50);
+  A.style.width = '';
+  await wait();
+
   var host = d.createElement('div');
   d.body.appendChild(host);
   var h = w.React.createElement, G = w.Grid, big = [], i, resized = [], sels = [];

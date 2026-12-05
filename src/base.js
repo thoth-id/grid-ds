@@ -919,7 +919,7 @@
     function measure() {
       var w = {};
       Array.prototype.forEach.call(wrap.current.querySelectorAll('thead th[data-col]'), function (th) { w[th.getAttribute('data-col')] = th.getBoundingClientRect().width; });
-      return Object.assign(w, widths);
+      return Object.assign({}, widths, w);
     }
     function setWidth(key, w, base) {
       var o = Object.assign({}, base);
@@ -938,7 +938,7 @@
     function dragMove(e, c) {
       var d = drag.current;
       if (!d || d.id !== e.pointerId) return;
-      d.last = Math.round(Math.max(minOf(c), Math.min(maxOf(c), d.w + e.clientX - d.x)));
+      d.last = Math.round(Math.max(Math.min(minOf(c), d.w), Math.min(maxOf(c), d.w + e.clientX - d.x)));
       setWidth(d.key, d.last, d.base);
     }
     function dragEnd(e) {
@@ -1488,13 +1488,45 @@
     return a;
   }
 
+  var HOLD_MS = 300, HOLD_SLOP = 8, activeHold = null;
+  function holdBlock(ev) { if (activeHold && activeHold.armed && ev.cancelable) ev.preventDefault(); }
+  // A touchmove listener must exist before the touch starts, or the browser sends the moves as non-cancelable.
+  function useHoldGuard(ref) {
+    useEffect(function () {
+      var el = ref.current;
+      el.addEventListener('touchmove', holdBlock, { passive: false });
+      return function () { el.removeEventListener('touchmove', holdBlock); };
+    }, []);
+  }
+  function dragHold(e, card, immediate) {
+    var hold = { armed: immediate || e.pointerType !== 'touch', t: 0 }, el = e.target, x = e.clientX, y = e.clientY;
+    activeHold = hold;
+    hold.slipped = function (ev) {
+      var dx = ev.clientX - x, dy = ev.clientY - y;
+      return !hold.armed && Math.sqrt(dx * dx + dy * dy) > HOLD_SLOP;
+    };
+    hold.end = function () {
+      clearTimeout(hold.t);
+      card.classList.remove('is-armed');
+      el.removeEventListener('touchmove', holdBlock);
+      if (activeHold === hold) activeHold = null;
+    };
+    if (!hold.armed) hold.t = setTimeout(function () {
+      hold.armed = true;
+      card.classList.add('is-armed');
+      el.addEventListener('touchmove', holdBlock, { passive: false });
+    }, HOLD_MS);
+    return hold;
+  }
+
   function Sortable(p) {
     var vs = useControlled(p.items, p.defaultItems || []), list = vs[0], setList = vs[1];
     var ds = useState(null), drag = ds[0], setDrag = ds[1];
     var ms = useState(''), msg = ms[0], setMsg = ms[1];
     var auto = useId();
-    var els = useRef({}), prev = useRef({}), slots = useRef([]), dragRef = useRef(null);
+    var els = useRef({}), prev = useRef({}), slots = useRef([]), dragRef = useRef(null), rootRef = useRef(null);
     dragRef.current = drag;
+    useHoldGuard(rootRef);
     var layout = p.layout || 'vertical';
     var name = p.itemLabel || function (it) { return String(it.label || it.title || it.id); };
     var order = drag ? moveItem(list, drag.from, drag.over) : list;
@@ -1554,8 +1586,13 @@
       if (!p.handle && e.target.closest('button, a, input, select, textarea, [data-no-drag]')) return;
       var startX = e.clientX, startY = e.clientY, pid = e.pointerId, started = false;
       var r = els.current[String(item.id)].getBoundingClientRect();
+      var hold = dragHold(e, els.current[String(item.id)], !!p.handle);
       function move(ev) {
         if (ev.pointerId !== pid) return;
+        if (!hold.armed) {
+          if (hold.slipped(ev)) stop();
+          return;
+        }
         if (!started) {
           if (Math.abs(ev.clientX - startX) + Math.abs(ev.clientY - startY) < 5) return;
           started = true;
@@ -1569,11 +1606,15 @@
         var over = target(ev.clientX + window.scrollX, ev.clientY + window.scrollY);
         setDrag({ id: item.id, from: index, over: over, x: ev.clientX, y: ev.clientY, offX: startX - r.left, offY: startY - r.top, w: r.width, h: r.height });
       }
-      function up(ev) {
-        if (ev.pointerId !== pid) return;
+      function stop() {
         window.removeEventListener('pointermove', move);
         window.removeEventListener('pointerup', up);
         window.removeEventListener('pointercancel', up);
+        hold.end();
+      }
+      function up(ev) {
+        if (ev.pointerId !== pid) return;
+        stop();
         document.body.classList.remove('g-dragging');
         if (!started) return;
         var d = dragRef.current;
@@ -1626,7 +1667,7 @@
     }
     var ghostItem = drag && !drag.kb ? list[drag.from] : null;
 
-    return h('div', { className: cx('g-sortable', 'g-sortable--' + layout, p.className), style: layout === 'grid' ? { '--g-min': (p.minWidth || 160) + 'px' } : undefined },
+    return h('div', { ref: rootRef, className: cx('g-sortable', 'g-sortable--' + layout, p.className), style: layout === 'grid' ? { '--g-min': (p.minWidth || 160) + 'px' } : undefined },
       h('p', { id: auto + 'help', className: 'g-sr' }, 'Press Space to pick up an item, the arrow keys to move it, Space to drop it and Escape to cancel.'),
       h('ul', { className: 'g-sortable-list', 'aria-label': p.label }, order.map(function (it) {
         var id = String(it.id);

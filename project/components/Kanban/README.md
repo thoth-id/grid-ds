@@ -7,8 +7,8 @@ A board of columns that share borders. Drag cards inside a column or between col
 - `limit`: the header shows `count / limit`. Past the limit it becomes a warning badge. It does not block drops.
 - `footer(column)`: content under the cards, such as an "Add card" button.
 - An empty column shows a drop area.
-- `handle`: drag only by the grip on the left. Use it when cards have buttons or links, and on touch screens so the page can still scroll.
-- Works with mouse, touch and pen after a 5px move. Dragging near the window edges scrolls the page, and near the board edges scrolls it sideways.
+- `handle`: drag only by the grip on the left. Use it when cards have buttons or links. The grip starts a drag at once, also on touch.
+- Works with mouse and pen after a 5px move. On touch, press and hold a card for 300ms (it takes the pressed background), then drag; a swipe that starts sooner scrolls the page. Dragging near the window edges scrolls the page, and near the board edges scrolls it sideways, faster the closer the pointer is to the edge.
 - Keyboard: focus a card or its grip, Space to pick up, Up and Down to move within the column, Left and Right to move to the same position in the next column, Space to drop, Escape to cancel. Each step is announced.
 - `disabled` turns dragging off.
 

@@ -1,0 +1,60 @@
+<!-- @dsCard group="Data" height=880 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>WeekView</title>
+<style>body{margin:0;padding:16px}.col{display:flex;flex-direction:column;gap:12px}.code{margin:0;font:12px var(--font-mono);color:var(--ink-muted)}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+var PT = Object.assign({}, G.strings.ptBR, {
+  'schedule.today': 'Hoje', 'schedule.previous': 'Anterior', 'schedule.next': 'Próximo', 'schedule.day': 'Dia', 'schedule.week': 'Semana',
+  'schedule.month': 'Mês', 'schedule.agenda': 'Agenda', 'schedule.view': 'Visualização', 'schedule.toolbar': 'Navegação do calendário',
+  'schedule.allDay': 'Dia inteiro', 'schedule.pending': 'Pendente', 'schedule.confirmed': 'Confirmado', 'schedule.cancelled': 'Cancelado',
+  'schedule.more': '+{n} mais', 'schedule.loadMore': 'Carregar mais', 'schedule.empty': 'Nenhum compromisso',
+  'schedule.help': 'Use as setas para mover entre os eventos e Enter para abrir um.', 'schedule.changed': '{title} alterado para {when}',
+  'schedule.events': '{n} compromissos', 'schedule.events.one': '1 compromisso', 'schedule.weekLabel': 'Agenda da semana',
+  'schedule.dayLabel': 'Agenda do dia', 'schedule.monthLabel': 'Calendário do mês', 'schedule.agendaLabel': 'Compromissos'
+});
+var WEEK = [
+  {id: 'e1', title: 'Paulo Mendes', start: '2026-12-14T09:00', end: '2026-12-14T09:30', resourceId: 'camila', location: 'Dra. Camila, sala 1'},
+  {id: 'e2', title: 'Ana Beatriz Lima', start: '2026-12-14T10:00', end: '2026-12-14T11:00', resourceId: 'camila', location: 'Dra. Camila, sala 1'},
+  {id: 'e3', title: 'João Pereira', start: '2026-12-15T09:00', end: '2026-12-15T10:00', resourceId: 'andre', location: 'Dr. André, sala 2'},
+  {id: 'e4', title: 'Fernanda Costa', start: '2026-12-15T09:30', end: '2026-12-15T10:30', resourceId: 'camila', tone: 'warning', location: 'Dra. Camila, sala 1'},
+  {id: 'e5', title: 'Renato Dias', start: '2026-12-15T09:45', end: '2026-12-15T10:15', resourceId: 'andre', location: 'Dr. André, sala 2'},
+  {id: 'e6', title: 'Luiza Martins', start: '2026-12-16T08:30', end: '2026-12-16T09:00', resourceId: 'camila', location: 'Dra. Camila, sala 1'},
+  {id: 'e7', title: 'Carlos Eduardo', start: '2026-12-16T11:00', end: '2026-12-16T12:00', resourceId: 'andre', location: 'Dr. André, sala 2'},
+  {id: 'e8', title: 'Helena Barros', start: '2026-12-16T11:30', end: '2026-12-16T12:30', resourceId: 'camila', tone: 'danger', location: 'Dra. Camila, sala 1'},
+  {id: 'e9', title: 'Sofia Ramos', start: '2026-12-16T14:00', end: '2026-12-16T15:30', resourceId: 'andre', tone: 'warning', location: 'Dr. André, sala 2'},
+  {id: 'e10', title: 'Gabriel Nunes', start: '2026-12-17T09:00', end: '2026-12-17T09:30', resourceId: 'andre', location: 'Dr. André, sala 2'},
+  {id: 'e11', title: 'Patrícia Moura', start: '2026-12-17T15:00', end: '2026-12-17T16:00', resourceId: 'camila', location: 'Dra. Camila, sala 1'},
+  {id: 'e12', title: 'Marcos Vieira', start: '2026-12-18T10:00', end: '2026-12-18T11:30', resourceId: 'camila', location: 'Dra. Camila, sala 1'},
+  {id: 'e13', title: 'Treinamento da equipe', start: '2026-12-18', end: '2026-12-18', allDay: true},
+  {id: 'e14', title: 'Beatriz Campos', start: '2026-12-19T09:00', end: '2026-12-19T10:00', resourceId: 'andre', location: 'Dr. André, sala 2'}
+];
+function App() {
+  var es = React.useState(WEEK), events = es[0], setEvents = es[1];
+  var ls = React.useState('Clique em um horário livre, arraste para criar, ou mova e redimensione um compromisso.'), last = ls[0], setLast = ls[1];
+  var n = React.useRef(100);
+  return h(G.GridProvider, {locale: 'pt-BR', strings: PT}, h('div', {className: 'col'},
+    h('p', {className: 'code', id: 'last'}, last),
+    h(G.WeekView, {
+      events: events, date: '2026-12-16', now: '2026-12-16T10:20', weekStart: 1, startHour: 8, endHour: 19, slot: 30,
+      workStart: 9, workEnd: 17, workDays: [1, 2, 3, 4, 5, 6],
+      onSlotClick: function (start) { setLast('slot ' + start); },
+      onCreate: function (start, end) {
+        setLast('create ' + start + ' ' + end);
+        setEvents(events.concat({id: 'n' + n.current++, title: 'Novo horário', start: start, end: end}));
+      },
+      onChange: function (ev, c) {
+        setLast('change ' + ev.id + ' ' + c.start + ' ' + c.end);
+        setEvents(events.map(function (x) { return x.id === ev.id ? Object.assign({}, x, {start: c.start, end: c.end}) : x; }));
+      },
+      onOpen: function (ev) { setLast('open ' + ev.id); }
+    })));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+window.__test = async function () {
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms || 60); }); };
+  function tools(name) {
+    var w = frame(name), d = w.document;
+    return {
+      w: w, d: d,
+      q: function (s) { return d.querySelector(s); },
+      qa: function (s) { return Array.prototype.slice.call(d.querySelectorAll(s)); },
+      ptr: function (type, x, y, target, kind) {
+        (target || w).dispatchEvent(new w.PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, pointerType: kind || 'mouse', button: 0, clientX: x, clientY: y }));
+      },
+      key: function (el, k) { el.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); },
+      last: function () { return d.getElementById('last').textContent; },
+      ev: function (id) { return d.querySelector('.g-sched-ev[data-eid="' + id + '"]'); }
+    };
+  }
+  var r = {};
+
+  var W = tools('WeekView'), cols = W.qa('.g-sched-col'), range = 660, start = 480;
+  function wy(col, hh) { var b = cols[col].getBoundingClientRect(); return b.top + (hh * 60 - start) / range * b.height; }
+  function wx(col) { var b = cols[col].getBoundingClientRect(); return b.left + b.width / 2; }
+
+  r.grid = { role: W.q('.g-sched').getAttribute('role'), headers: W.qa('[role=columnheader]').length, cells: W.qa('.g-sched-body [role=gridcell]').length };
+  r.todayHeader = W.qa('[role=columnheader]').map(function (x) { return x.getAttribute('aria-current') === 'date'; }).indexOf(true);
+  r.header = W.qa('[role=columnheader]')[0].textContent;
+  r.allDay = W.qa('.g-sched-allday .g-sched-chip').map(function (x) { return x.textContent; });
+  var now = W.qa('.g-sched-now');
+  r.nowLine = { count: now.length, col: now.length ? cols.indexOf(now[0].parentNode) : -1, height: now.length ? now[0].getBoundingClientRect().height : 0 };
+  r.shaded = W.qa('.g-sched-off').length;
+
+  function ratios(ids, col) {
+    var cb = cols[col].getBoundingClientRect();
+    return ids.map(function (id) {
+      var b = W.ev(id).getBoundingClientRect();
+      return [Math.round((b.left - cb.left) / cb.width * 100) / 100, Math.round(b.width / cb.width * 100) / 100];
+    });
+  }
+  r.overlapThree = ratios(['e3', 'e4', 'e5'], 1);
+  r.overlapTwo = ratios(['e7', 'e8'], 2);
+  r.single = ratios(['e1'], 0);
+  r.cancelled = { strike: getComputedStyle(W.ev('e8').querySelector('.g-sched-ev-title')).textDecorationLine, label: W.ev('e8').getAttribute('aria-label') };
+  r.pending = W.ev('e4').getAttribute('aria-label');
+
+  W.ptr('pointerdown', wx(3), wy(3, 12) + 4, cols[3]);
+  W.ptr('pointerup', wx(3), wy(3, 12) + 4);
+  await wait();
+  r.slotClick = W.last();
+
+  W.ptr('pointerdown', wx(3), wy(3, 12) + 4, cols[3]);
+  W.ptr('pointermove', wx(3), wy(3, 12) + 6);
+  await wait();
+  r.belowThreshold = !W.q('.g-sched-ghost');
+  W.ptr('pointermove', wx(3), wy(3, 13) + 20);
+  await wait();
+  r.ghost = W.q('.g-sched-ghost') ? W.q('.g-sched-ghost').textContent : null;
+  W.ptr('pointerup', wx(3), wy(3, 13) + 20);
+  await wait();
+  r.created = W.last();
+  r.createdOnGrid = W.qa('.g-sched-ev').some(function (x) { return x.textContent.indexOf('Novo horário') >= 0; });
+
+  var e1 = W.ev('e1'), b1 = e1.getBoundingClientRect();
+  W.ptr('pointerdown', b1.left + 10, b1.top + b1.height / 2, e1);
+  W.ptr('pointermove', b1.left + 12, b1.top + b1.height / 2 + 1);
+  await wait();
+  r.moveBelowThreshold = !W.q('.is-dragging');
+  W.ptr('pointermove', wx(4), wy(4, 13) + 20);
+  await wait();
+  r.dragging = !!W.q('.is-dragging');
+  r.draggingIn = cols.indexOf(W.q('.is-dragging').parentNode);
+  W.ptr('pointerup', wx(4), wy(4, 13) + 20);
+  await wait();
+  r.moved = W.last();
+  r.movedCol = cols.indexOf(W.ev('e1').parentNode);
+  r.movedFocus = W.d.activeElement === W.ev('e1');
+
+  var h2 = W.ev('e2').querySelector('.g-sched-resize'), hb = h2.getBoundingClientRect();
+  W.ptr('pointerdown', hb.left + 10, hb.top + 3, h2);
+  W.ptr('pointermove', hb.left + 10, wy(0, 11) + 40);
+  await wait();
+  r.resizeHeight = Math.round(W.ev('e2').getBoundingClientRect().height / (cols[0].getBoundingClientRect().height / range) / 5) * 5;
+  W.ptr('pointerup', hb.left + 10, wy(0, 11) + 40);
+  await wait();
+  r.resized = W.last();
+
+  W.ptr('pointerdown', wx(1), wy(1, 16), cols[1]);
+  W.ptr('pointermove', wx(1), wy(1, 16) + 30);
+  W.d.dispatchEvent(new W.w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  await wait();
+  W.ptr('pointerup', wx(1), wy(1, 16) + 30);
+  await wait();
+  r.escapeKeepsLast = W.last() === r.resized && !W.q('.g-sched-ghost');
+
+  var tabs = W.qa('.g-sched-ev[tabindex="0"], .g-sched-chip[tabindex="0"]');
+  r.tabStops = tabs.length;
+  var f = W.ev('e3');
+  f.focus();
+  W.key(f, 'ArrowDown');
+  await wait();
+  r.kbDown = W.d.activeElement.getAttribute('data-eid');
+  W.key(W.d.activeElement, 'ArrowUp');
+  await wait();
+  r.kbUp = W.d.activeElement.getAttribute('data-eid');
+  W.key(W.d.activeElement, 'ArrowRight');
+  await wait();
+  r.kbRight = W.d.activeElement.getAttribute('data-eid');
+  W.key(W.d.activeElement, 'ArrowLeft');
+  await wait();
+  r.kbLeft = W.d.activeElement.getAttribute('data-eid');
+  W.key(W.d.activeElement, 'Enter');
+  await wait();
+  r.kbOpen = W.last();
+  r.rovingTab = W.qa('.g-sched-ev[tabindex="0"]').map(function (x) { return x.getAttribute('data-eid'); });
+
+  var e10 = W.ev('e10'), b10 = e10.getBoundingClientRect(), tx = b10.left + 20, ty = b10.top + 8;
+  W.ptr('pointerdown', tx, ty, e10, 'touch');
+  await wait(150);
+  r.touchEarly = e10.classList.contains('is-armed');
+  await wait(250);
+  r.touchArmed = e10.classList.contains('is-armed');
+  W.ptr('pointermove', tx, ty + 40, null, 'touch');
+  await wait();
+  r.touchDragging = !!W.q('.is-dragging');
+  W.ptr('pointerup', tx, ty + 40, null, 'touch');
+  await wait();
+  r.touchMoved = W.last();
+  var e11 = W.ev('e11'), b11 = e11.getBoundingClientRect();
+  W.ptr('pointerdown', b11.left + 20, b11.top + 8, e11, 'touch');
+  W.ptr('pointermove', b11.left + 20, b11.top + 40, null, 'touch');
+  await wait(400);
+  r.touchSlip = !e11.classList.contains('is-armed') && !W.q('.is-dragging');
+  W.ptr('pointerup', b11.left + 20, b11.top + 40, null, 'touch');
+
+  var D = tools('DayView'), dcols = D.qa('.g-sched-col');
+  function dy(hh) { var b = dcols[0].getBoundingClientRect(); return b.top + (hh * 60 - 540) / 360 * b.height; }
+  function dx(c) { var b = dcols[c].getBoundingClientRect(); return b.left + b.width / 2; }
+  r.dayCols = dcols.length;
+  r.dayHeads = D.qa('[role=columnheader]').map(function (x) { return x.textContent; });
+  r.dayOverlap = [D.ev('d4'), D.ev('d5')].map(function (x) { return Math.round(x.getBoundingClientRect().width / dcols[1].getBoundingClientRect().width * 100) / 100; });
+  D.ptr('pointerdown', dx(1) + 30, dy(12) + 3, dcols[1]);
+  D.ptr('pointerup', dx(1) + 30, dy(12) + 3);
+  await wait();
+  r.daySlot = D.last();
+  var d4 = D.ev('d4'), db = d4.getBoundingClientRect();
+  D.ptr('pointerdown', db.left + 6, db.top + 10, d4);
+  D.ptr('pointermove', dx(2), dy(10) + 6);
+  await wait();
+  D.ptr('pointermove', dx(2), dy(10) + 8);
+  D.ptr('pointerup', dx(2), dy(10) + 8);
+  await wait();
+  r.dayMove = D.last();
+  r.dayMovedCol = dcols.indexOf(D.ev('d4').parentNode);
+
+  var M = tools('MonthView');
+  r.monthCells = M.qa('.g-month-cell').length;
+  r.monthToday = M.qa('.g-month-day.is-today').map(function (x) { return x.textContent; });
+  var dec16 = M.q('[data-iso="2026-12-16"]').parentNode;
+  r.chips16 = dec16.querySelectorAll('.g-sched-chip').length;
+  var more = M.q('.g-sched-more');
+  r.moreText = more.textContent;
+  r.popClosed = !M.q('[role=dialog]');
+  more.click();
+  await wait();
+  var pop = M.q('[role=dialog]');
+  r.popRows = pop ? pop.querySelectorAll('.g-sched-chip').length : 0;
+  r.popLabel = pop ? pop.getAttribute('aria-label') : null;
+  M.q('[data-iso="2026-12-10"]').click();
+  await wait();
+  r.dayClick = M.last();
+  var dd = M.q('[data-iso="2026-12-16"]');
+  dd.focus();
+  M.key(dd, 'ArrowRight');
+  r.monthKeyRight = M.d.activeElement.getAttribute('data-iso');
+  M.key(M.d.activeElement, 'ArrowDown');
+  r.monthKeyDown = M.d.activeElement.getAttribute('data-iso');
+  M.q('.g-sched-chip[tabindex="-1"]').click();
+
+  var A = tools('Agenda');
+  r.agendaHeads = A.qa('.g-agenda-head').map(function (x) { return x.textContent; });
+  r.agendaRows = A.qa('.g-agenda-row').length;
+  r.agendaBadges = A.qa('.g-badge').map(function (x) { return x.textContent; });
+  r.agendaFirst = A.q('.g-agenda-row').textContent;
+  A.q('.g-agenda-foot button').click();
+  await wait();
+  r.agendaAfterMore = { rows: A.qa('.g-agenda-row').length, foot: !!A.q('.g-agenda-foot') };
+
+  var T = tools('ScheduleToolbar');
+  function btn(label) { return T.q('[aria-label="' + label + '"]'); }
+  function seg(label) { return T.qa('.g-seg-item').filter(function (x) { return x.textContent === label; })[0]; }
+  function heads() { return T.qa('[role=columnheader]').map(function (x) { return x.textContent; }).join('|'); }
+  r.tbTitle = T.q('.g-sched-title').textContent;
+  r.tbHeads = heads();
+  btn('Próximo').click();
+  await wait();
+  r.tbNext = [T.q('.g-sched-title').textContent, heads()];
+  btn('Anterior').click();
+  btn('Anterior').click();
+  await wait();
+  r.tbPrev = T.q('.g-sched-title').textContent;
+  btn('Próximo').click();
+  await wait();
+  seg('Dia').click();
+  await wait();
+  r.tbDay = [T.q('.g-sched-title').textContent, T.qa('.g-sched-col').length];
+  btn('Próximo').click();
+  await wait();
+  r.tbDayNext = T.q('.g-sched-title').textContent;
+  seg('Mês').click();
+  await wait();
+  r.tbMonth = [T.q('.g-sched-title').textContent, !!T.q('.g-month')];
+  btn('Próximo').click();
+  await wait();
+  r.tbMonthNext = T.q('.g-sched-title').textContent;
+  seg('Agenda').click();
+  await wait();
+  r.tbAgenda = [T.q('.g-sched-title').textContent, !!T.q('.g-agenda')];
+  T.qa('button').filter(function (x) { return x.textContent === 'Hoje'; })[0].click();
+  await wait();
+  r.tbToday = T.q('.g-sched-title').textContent;
+  r.tbSeg = T.qa('.g-seg-item').map(function (x) { return x.textContent + ':' + x.getAttribute('aria-checked'); });
+
+  return r;
+};

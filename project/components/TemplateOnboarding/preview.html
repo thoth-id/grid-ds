@@ -1,0 +1,79 @@
+<!-- @dsCard group="Templates" height=700 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>TemplateOnboarding</title>
+<style>body{margin:0;padding:0}.top{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 24px;border-bottom:1px solid var(--line)}.page{display:flex;flex-direction:column;gap:24px;max-width:760px;margin:0 auto;padding:32px 16px}.card{border:1px solid var(--line);background:var(--bg)}.body{display:flex;flex-direction:column;gap:16px;padding:24px;min-height:280px}.body .g-h1{margin:0}.foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 24px;border-top:1px solid var(--line);background:var(--surface)}.foot-r{display:flex;gap:8px}.next{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line)}.next>*+*{border-left:1px solid var(--line)}.next a{display:flex;flex-direction:column;gap:4px;padding:16px;color:var(--ink);text-decoration:none}.next a:hover{background:var(--surface-hover)}.next a:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}.next .g-icon{margin-bottom:8px}.sum{display:flex;align-items:center;gap:8px}@media (max-width:640px){.next{grid-template-columns:minmax(0,1fr)}.next>*+*{border-left:0;border-top:1px solid var(--line)}}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement, useState = React.useState;
+var steps = [{label: 'Espaço de trabalho'}, {label: 'Equipe'}, {label: 'Integrações'}, {label: 'Pronto'}];
+var integrations = [
+  {value: 'pix', label: 'Pix e boleto', description: 'Receba pedidos pagos sem sair do painel.'},
+  {value: 'cartao', label: 'Cartão de crédito', description: 'Cobrança em até 12 parcelas.'},
+  {value: 'nfe', label: 'Nota fiscal (NF-e)', description: 'Emitida automaticamente após cada pagamento.'},
+  {value: 'whatsapp', label: 'WhatsApp', description: 'Avise clientes sobre status do pedido.'},
+  {value: 'contabil', label: 'Contabilidade', description: 'Envie o fechamento mensal ao seu contador.'},
+  {value: 'frete', label: 'Correios e frete', description: 'Calcule frete e gere etiquetas.'}];
+var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function App() {
+  var st = useState(1), step = st[0], setStep = st[1];
+  var ns = useState('Padaria Estrela'), name = ns[0], setName = ns[1];
+  var es = useState(['marina@padariaestrela.com.br', 'lucas@padariaestrela']), emails = es[0], setEmails = es[1];
+  var is = useState(['pix']), picked = is[0], setPicked = is[1];
+  var xs = useState({team: true}), tried = xs[0], setTried = xs[1];
+  var bad = emails.filter(function (e) { return !emailRe.test(e); });
+  var errors = {
+    name: name.trim().length < 3 ? 'Digite um nome com pelo menos 3 letras.' : null,
+    team: bad.length ? 'Corrija ou remova: ' + bad.join(', ') + '.' : null,
+    apps: picked.length ? null : 'Escolha ao menos uma integração ou pule esta etapa.'
+  };
+  var keys = ['name', 'team', 'apps'];
+  function mark(k) { var n = {}; for (var i in tried) n[i] = tried[i]; n[k] = true; setTried(n); }
+  function go(to) { setStep(to); }
+  function next() {
+    var k = keys[step];
+    if (errors[k]) { mark(k); return; }
+    go(step + 1);
+  }
+  function skip() { go(step + 1); }
+  function shown(k) { return tried[k] ? errors[k] : null; }
+  var content;
+  if (step === 0) content = h(React.Fragment, null,
+    h('div', null, h('h1', {className: 'g-h1'}, 'Dê um nome ao seu espaço'), h('p', {className: 'g-text g-muted', style: {marginTop: 4}}, 'Ele aparece nos pedidos, nos e-mails e nas notas fiscais.')),
+    h(G.Input, {label: 'Nome do espaço de trabalho', value: name, placeholder: 'Ex.: Padaria Estrela', hint: 'Você pode mudar isso depois em Configurações.', error: shown('name'), onChange: function (e) { setName(e.target.value); }}));
+  else if (step === 1) content = h(React.Fragment, null,
+    h('div', null, h('h1', {className: 'g-h1'}, 'Convide sua equipe'), h('p', {className: 'g-text g-muted', style: {marginTop: 4}}, 'Cada pessoa recebe um e-mail com o convite. Digite um endereço e pressione Enter.')),
+    h(G.MultiSelect, {label: 'E-mails', options: [], creatable: true, value: emails, placeholder: 'nome@empresa.com.br', hint: 'Você pode convidar mais pessoas a qualquer momento.', error: shown('team'), onChange: function (v) { setEmails(v); }}));
+  else if (step === 2) content = h(React.Fragment, null,
+    h('div', null, h('h1', {className: 'g-h1'}, 'Escolha as integrações'), h('p', {className: 'g-text g-muted', style: {marginTop: 4}}, 'Conecte o que você já usa. Dá para adicionar outras depois.')),
+    h(G.ChoiceCards, {type: 'checkbox', label: 'Integrações', minWidth: 220, options: integrations, value: picked, onChange: setPicked}),
+    shown('apps') && h('p', {className: 'g-text', style: {color: 'var(--danger)'}, role: 'alert'}, shown('apps')));
+  else content = h(React.Fragment, null,
+    h('div', null, h('h1', {className: 'g-h1'}, 'Tudo pronto, ' + name.trim() + '!'), h('p', {className: 'g-text g-muted', style: {marginTop: 4}}, 'Seu espaço foi criado. Escolha por onde começar.')),
+    h(G.DataList, {items: [
+      {label: 'Espaço', value: name.trim()},
+      {label: 'Convites enviados', value: emails.length ? String(emails.length) : 'Nenhum'},
+      {label: 'Integrações', value: picked.length ? String(picked.length) : 'Nenhuma'}]}),
+    h('nav', {className: 'next', 'aria-label': 'Próximos passos'},
+      [['add', 'Criar o primeiro pedido', 'Registre uma venda de teste.'], ['upload', 'Importar clientes', 'Traga sua lista em CSV.'], ['person', 'Convidar mais pessoas', 'Dê acesso a quem falta.']].map(function (a) {
+        return h('a', {key: a[1], href: '#'}, h('span', {className: 'g-icon', 'aria-hidden': true}, a[0]), h('strong', null, a[1]), h('span', {className: 'g-text g-muted'}, a[2]));
+      })));
+  var last = step === 3;
+  return h('div', null,
+    h('header', {className: 'top'}, h('strong', null, 'Acme'), h(G.Button, {variant: 'ghost'}, 'Sair')),
+    h('main', {className: 'page'},
+      h(G.Stepper, {steps: steps, current: step, label: 'Configuração inicial', onStepClick: go}),
+      h('div', {className: 'card'},
+        h('div', {className: 'body'}, content),
+        h('div', {className: 'foot'},
+          last ? h('span', {className: 'g-text g-muted'}, 'Configuração concluída') : h(G.Button, {variant: 'ghost', icon: 'left', disabled: step === 0, onClick: function () { go(step - 1); }}, 'Voltar'),
+          h('div', {className: 'foot-r'},
+            !last && step > 0 && h(G.Button, {variant: 'ghost', onClick: skip}, 'Pular'),
+            last ? h(G.Button, {variant: 'primary'}, 'Ir para o painel') : h(G.Button, {variant: 'primary', onClick: next}, step === 2 ? 'Concluir' : 'Próximo'))))));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, {locale: 'pt-BR', strings: G.strings.ptBR}, h(App)));
+</script>
+</body>
+</html>

@@ -20,3 +20,7 @@ Files here are generated from `tokens.json` and `components/bundle.css`. Copy th
 - Colours by token name: `bg-surface`, `text-ink-muted`, `border-line`, `text-danger`, `bg-success-bg`. The default palette is removed on purpose.
 - Type: `text-body`, `text-label`, `text-caption`, `text-h1`, `text-display`, `font-mono` with `text-numeric`.
 - Only `rounded-none` and `rounded-round` exist (the second only for radio dots); `rounded` and `shadow` from Tailwind are removed. The floating-layer shadow is `shadow-popover`.
+
+## As an npm package
+
+`python3 -I scripts/npm.py` writes `npm/` (`@geisonjr/grid`, private for now): `index.js` is an ES module with named exports and `index.d.ts` has the typings. Import `@geisonjr/grid/grid.css` once, then `import { Button } from '@geisonjr/grid'`. See `npm/README.md`.

@@ -20,6 +20,7 @@ Edit `src/`, never the generated files, then:
 ```fish
 python3 -I scripts/assemble.py            # project/components/bundle.js, bundle.css, index.d.ts
 python3 -I scripts/package.py             # project/package/ (grid.css, tokens.css, Tailwind theme and preset)
+python3 -I scripts/npm.py                 # npm/ (the @geisonjr/grid package: index.js, index.d.ts, CSS, Tailwind files)
 python3 -I scripts/check.py all           # render every preview in headless Chrome, print errors
 python3 -I scripts/check.py audio --theme dark --density compact
 ```

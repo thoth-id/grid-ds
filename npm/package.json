@@ -1,0 +1,35 @@
+{
+  "name": "@geisonjr/grid",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Grid design system: square, quiet React 18 components, tokens and a Tailwind theme.",
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js"
+    },
+    "./grid.css": "./grid.css",
+    "./tokens.css": "./tokens.css",
+    "./tailwind.css": "./tailwind.css",
+    "./tailwind.preset.js": "./tailwind.preset.cjs"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "grid.css",
+    "tokens.css",
+    "tailwind.css",
+    "tailwind.preset.cjs",
+    "README.md"
+  ],
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  }
+}

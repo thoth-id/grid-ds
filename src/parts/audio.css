@@ -114,7 +114,7 @@
 .g-wave-played path{stroke:var(--ink);stroke-width:1;shape-rendering:crispEdges}
 .g-wave-zero{stroke:var(--line);stroke-width:1}
 .g-wave-sel{position:absolute;top:0;bottom:0;box-sizing:border-box;border-left:1px solid var(--ink-muted);border-right:1px solid var(--ink-muted);background:var(--surface-pressed)}
-.g-wave-sel.is-ruler{border-left:0;border-right:0;border-bottom:2px solid var(--ink);top:auto;height:100%;background:var(--surface-pressed)}
+.g-wave-sel.is-ruler{top:auto;bottom:-1px;height:2px;border:0;background:var(--ink)}
 .g-wave-head{position:absolute;top:0;bottom:0;width:0;pointer-events:none}
 .g-wave-head i{position:absolute;left:-0.5px;top:0;bottom:0;width:1px;background:var(--ink)}
 .g-wave-head::before{content:"";position:absolute;left:-4px;top:0;width:9px;height:9px;box-sizing:border-box;background:var(--ink)}
@@ -123,8 +123,6 @@
 .g-wave.is-disabled .g-wave-track{cursor:not-allowed}
 
 .g-transport{display:inline-flex}
-.g-tr-ico{display:block;width:16px;height:16px;fill:currentColor}
-.g-tr-ico .is-stroke{fill:none;stroke:currentColor;stroke-width:1.5}
 .g-transport .g-toggle.g-tr-rec[aria-pressed=true]{border-color:var(--danger);background:var(--danger);color:var(--on-danger)}
 .g-transport .g-toggle.g-tr-rec[aria-pressed=true]:hover{border-color:var(--danger-hover);background:var(--danger-hover)}
 .g-transport-time{display:inline-flex;align-items:center;box-sizing:border-box;height:var(--g-h);padding:0 var(--g-px);border:1px solid var(--line-strong);background:var(--bg);color:var(--ink);font:400 var(--g-fs)/1 var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}

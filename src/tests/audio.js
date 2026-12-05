@@ -69,6 +69,9 @@ window.__test = async function () {
   out.waveScrub = wt.getAttribute('aria-valuetext');
   ptr(ww, wt, 'pointerdown', wx(0.2), wr.top + 60); ptr(ww, wt, 'pointermove', wx(0.4), wr.top + 60); ptr(ww, wt, 'pointerup', wx(0.4), wr.top + 60); await wait();
   out.waveSelect = wt.getAttribute('aria-valuetext');
+  var ruler = ww.document.querySelector('.g-wave-ruler'), rsel = ww.document.querySelector('.g-wave-sel.is-ruler'), whead = ww.document.querySelector('.g-wave-head');
+  out.waveRulerSel = rsel ? 'h=' + rsel.getBoundingClientRect().height + ' bg-on-labels=' + (rsel.getBoundingClientRect().top >= ruler.getBoundingClientRect().bottom - 3) : 'none';
+  out.waveHeadBelowRuler = whead.getBoundingClientRect().top >= ruler.getBoundingClientRect().bottom - 1;
   key(ww, wt, 'Home'); await wait();
   out.waveHome = wt.getAttribute('aria-valuenow');
   out.wavePairs = wv[1].getAttribute('aria-valuetext');
@@ -76,6 +79,8 @@ window.__test = async function () {
   var wtr = frame('Transport'), tb = function (n) { return wtr.document.querySelector('.g-transport').querySelector('[aria-label="' + n + '"]'); };
   var tp = tb('Play'), tg = wtr.document.querySelectorAll('[role=group]');
   out.transportGroups = tg.length;
+  out.transportIcons = ['Back', 'Play', 'Stop', 'Record', 'Forward', 'Loop'].map(function (n) { var i = tb(n).querySelector('.g-icon'); return i ? i.textContent : 'none'; }).join(',');
+  out.transportSvg = wtr.document.querySelectorAll('.g-transport svg').length;
   tp.click(); await wait();
   out.playLabel = tb('Pause') ? 'Pause' : 'Play';
   tb('Stop').focus(); tb('Stop').dispatchEvent(new wtr.KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })); await wait();

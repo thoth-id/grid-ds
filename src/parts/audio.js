@@ -504,25 +504,15 @@ function Waveform(p) {
           h('line', { className: 'g-wave-zero', x1: 0, x2: w, y1: mid, y2: mid }),
           h('path', { d: path })),
         h('svg', { className: 'g-wave-played', width: w, height: height, viewBox: '0 0 ' + w + ' ' + height, focusable: 'false', style: { clipPath: 'inset(0 ' + (100 - time / dur * 100) + '% 0 0)' } },
-          h('path', { d: path }))),
-      h('span', { className: 'g-wave-head', 'aria-hidden': true, style: { left: pct(time) } }, h('i'))),
+          h('path', { d: path })),
+        h('span', { className: 'g-wave-head', style: { left: pct(time) } }, h('i')))),
     p.showTime !== false && h('div', { className: 'g-wave-foot', 'aria-hidden': true },
       h('output', null, audioTime(time, true, dur)),
       sel && h('output', null, audioTime(sel.start, true, dur) + ' to ' + audioTime(sel.end, true, dur))));
 }
 
-function audioGlyph(name) {
-  var d = {
-    play: h('path', { d: 'M5 3v10l8-5z' }),
-    pause: [h('rect', { key: 0, x: 4, y: 3, width: 3, height: 10 }), h('rect', { key: 1, x: 9, y: 3, width: 3, height: 10 })],
-    stop: h('rect', { x: 4, y: 4, width: 8, height: 8 }),
-    rec: h('circle', { cx: 8, cy: 8, r: 4.5 }),
-    prev: [h('rect', { key: 0, x: 3, y: 3, width: 2, height: 10 }), h('path', { key: 1, d: 'M13 3v10L6 8z' })],
-    next: [h('rect', { key: 0, x: 11, y: 3, width: 2, height: 10 }), h('path', { key: 1, d: 'M3 3v10l7-5z' })],
-    loop: h('path', { className: 'is-stroke', d: 'M3 8V5.5h9.5M10.5 3.5l2 2-2 2M13 8v2.5H3.5M5.5 8.5l-2 2 2 2' })
-  };
-  return h('svg', { className: 'g-tr-ico', viewBox: '0 0 16 16', 'aria-hidden': true, focusable: 'false' }, d[name]);
-}
+var AUDIO_ICONS = { prev: 'skip_previous', play: 'play_arrow', pause: 'pause', stop: 'stop', rec: 'fiber_manual_record', next: 'skip_next', loop: 'repeat' };
+function audioGlyph(name) { return h(Icon, { name: AUDIO_ICONS[name], size: 16 }); }
 
 function Transport(p) {
   var ps = useControlled(p.playing, !!p.defaultPlaying), playing = ps[0], setPlaying = ps[1];

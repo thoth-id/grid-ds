@@ -26,8 +26,8 @@
   },
   "lastChange": {
     "by": "Geison Oriani",
-    "at": "2026-12-06T02:00:00Z",
+    "at": "2026-12-06T05:00:00Z",
     "via": "Claude Code",
-    "note": "pt-BR built-in text with GridProvider, Brazilian fields (CPF, CNPJ, phone, CEP), mobile components and template, AlertDialog, HoverCard, Stat, Timeline, Chat, CodeBlock, Banner, accessibility fixes"
+    "note": "Info colour, Form, NotificationCenter, Pix payment and QR code, calendar views, install and notification prompts, checkout, pricing, onboarding and error templates"
   }
 }

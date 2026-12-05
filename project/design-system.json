@@ -26,8 +26,8 @@
   },
   "lastChange": {
     "by": "Geison Oriani",
-    "at": "2026-12-05T23:30:00Z",
+    "at": "2026-12-06T02:00:00Z",
     "via": "Claude Code",
-    "note": "Visual audit fixes (density, neutral colours, preview sizes), touch fixes (long-press drag, Sheet margin, Table resize), Transport icons, Waveform labels, scrim token"
+    "note": "pt-BR built-in text with GridProvider, Brazilian fields (CPF, CNPJ, phone, CEP), mobile components and template, AlertDialog, HoverCard, Stat, Timeline, Chat, CodeBlock, Banner, accessibility fixes"
   }
 }

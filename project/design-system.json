@@ -26,8 +26,8 @@
   },
   "lastChange": {
     "by": "Geison Oriani",
-    "at": "2026-12-05T21:15:00Z",
+    "at": "2026-12-05T23:30:00Z",
     "via": "Claude Code",
-    "note": "Invalid NumberInput and Input with prefix or suffix: one danger frame around the whole group"
+    "note": "Visual audit fixes (density, neutral colours, preview sizes), touch fixes (long-press drag, Sheet margin, Table resize), Transport icons, Waveform labels, scrim token"
   }
 }

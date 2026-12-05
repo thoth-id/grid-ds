@@ -1,0 +1,6 @@
+.g-form{display:flex;flex-direction:column;gap:var(--space-4);min-width:0}
+.g-formfield{min-width:0}
+.g-form-summary-msg{margin:0 0 var(--space-2)}
+.g-form-summary-list{margin:var(--space-2) 0 0;padding-left:var(--space-4);display:flex;flex-direction:column;gap:var(--space-1)}
+.g-form-summary .g-link{color:inherit;transition:text-decoration-color var(--g-fast) var(--g-ease)}
+@media (prefers-reduced-motion:reduce){.g-form-summary .g-link{transition:none}}

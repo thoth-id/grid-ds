@@ -4,6 +4,15 @@
   var h = React.createElement;
   var useState = React.useState, useRef = React.useRef, useEffect = React.useEffect, useId = React.useId;
 
+  var StringsCtx = React.createContext(null);
+  function useT() {
+    var s = React.useContext(StringsCtx);
+    return function (key, fallback) { return s && s[key] != null ? s[key] : fallback; };
+  }
+  function GridProvider(p) {
+    return h(StringsCtx.Provider, { value: p.strings || null }, p.children);
+  }
+
   function cx() { return Array.prototype.filter.call(arguments, Boolean).join(' '); }
   function omit(o, keys) { var r = {}; for (var k in o) { if (keys.indexOf(k) < 0) r[k] = o[k]; } return r; }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -4169,6 +4178,7 @@
 
   window.Grid = Object.assign(window.Grid || {}, {
     Meter: Meter, Knob: Knob, Fader: Fader, ChannelStrip: ChannelStrip, Spectrum: Spectrum, Waveform: Waveform, Transport: Transport, XYPad: XYPad, Sparkline: Sparkline, BarChart: BarChart, LineChart: LineChart, DateRangePicker: DateRangePicker, Stepper: Stepper, FlowGraph: FlowGraph, FileInput: FileInput, DownloadButton: DownloadButton, NumberInput: NumberInput, MultiSelect: MultiSelect, Kanban: Kanban, Resizable: Resizable, ResizablePanel: ResizablePanel, Tree: Tree, Menubar: Menubar, NavigationMenu: NavigationMenu, Toolbar: Toolbar, AppShell: AppShell, PageHeader: PageHeader,
+    GridProvider: GridProvider,
     Sortable: Sortable, Accordion: Accordion, Breadcrumb: Breadcrumb, Calendar: CalendarBox, Command: Command, CommandDialog: CommandDialog,
     Sheet: Sheet, Toaster: Toaster, toast: toast, Toggle: Toggle, ToggleGroup: ToggleGroup, Pagination: Pagination,
     EmptyState: EmptyState, InputOTP: InputOTP, Sidebar: Sidebar, NativeSelect: NativeSelect, List: List, Carousel: Carousel,

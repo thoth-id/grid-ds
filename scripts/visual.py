@@ -237,6 +237,14 @@ def main():
     with concurrent.futures.ProcessPoolExecutor(max_workers=WORKERS) as ex:
         for k, status, ratio in ex.map(compare, jobs):
             if status != 'ok': bad.append((k, status, ratio))
+    # A busy machine sometimes captures a frame before layout settles, so a changed image is rendered once more, alone.
+    still = []
+    for k, status, ratio in bad:
+        n, v = k.split('/'); th, d = v.split('-')
+        shoot((OUT, n, th, d, f'{OUT}/shots/{k}.png'))
+        r = compare((k, f'{BASE}/{k}.png', f'{OUT}/shots/{k}.png', f'{OUT}/diff/{n}-{th}-{d}.png'))
+        if r[1] != 'ok': still.append(r)
+    bad = still
     for k, status, ratio in bad:
         print(f'FAIL {k}: ' + (f'{ratio * 100:.2f}% pixels differ (diff/{k.replace("/", "-")}.png)' if status == 'differs' else status))
     for k in new: print(f'NEW  {k} (no baseline)')

@@ -53,3 +53,98 @@ module.exports = { presets: [require('@geisonjr/grid/tailwind.preset.js')] }
 ## Server rendering
 
 Importing the package is safe on the server. Most components render on the server; `DateRangePicker` reads `window` while rendering, so render it on the client only.
+
+## Install and notifications
+
+Grid has helpers to make an app installable on phones and to send it web notifications: `pwa` (functions), `InstallPrompt` and `NotificationPrompt` (components), and the `grid-pwa` command for the files every PWA needs. Nothing here needs another dependency on the client.
+
+### 1. Create the files
+
+Run it from the project root. `public/` is the static folder in both Vite and Next.js (next to `package.json`, not inside `src/` or `app/`):
+
+```fish
+npx grid-pwa init --name "Minha Loja" --short-name Loja --out public
+```
+
+It writes `public/manifest.webmanifest` and `public/sw.js` (it never overwrites without `--force`), then prints the `<head>` snippet and the icons to create. Other options: `--start-url /`, `--scope /`, `--theme light|dark`, `--offline` (shows a small offline page when a navigation fails).
+
+The command cannot resize images. Make the icons in `public/icons/` from one square 1024x1024 PNG, for example on macOS:
+
+```fish
+sips -z 192 192 icon.png --out public/icons/icon-192.png
+sips -z 512 512 icon.png --out public/icons/icon-512.png
+sips -z 180 180 icon.png --out public/icons/apple-touch-icon.png
+```
+
+You also need `icon-512-maskable.png` (the logo inside the central 80%, background to the edges), `icon.svg` and a white-on-transparent `badge-72.png` for notifications.
+
+Paste the snippet in `<head>`: in `index.html` for Vite, or in `app/layout.tsx` for Next.js (the App Router lets you put `<link>` and `<meta>` tags inside `<head>` in the root layout). The templates are also in `@geisonjr/grid/pwa/`.
+
+### 2. Start Grid and register the service worker
+
+Call this once on the client, in `main.tsx` for Vite or in a client component for Next.js:
+
+```tsx
+'use client'
+import { useEffect } from 'react'
+import { pwa, InstallPrompt, NotificationPrompt } from '@geisonjr/grid'
+
+export function PwaSetup() {
+  useEffect(() => {
+    pwa.init() // catches the browser's install event; call it as early as you can
+    pwa.registerServiceWorker('/sw.js')
+  }, [])
+  return (
+    <>
+      <InstallPrompt name="Minha Loja" />
+      <NotificationPrompt vapidPublicKey={process.env.NEXT_PUBLIC_VAPID_KEY} onSubscribe={(sub) => fetch('/api/push', { method: 'POST', body: JSON.stringify(sub) })} />
+    </>
+  )
+}
+```
+
+Import order matters little, but `pwa.init()` must run before the browser fires `beforeinstallprompt`, so call it at startup rather than inside a late-mounted screen.
+
+| Function | Returns |
+| --- | --- |
+| `pwa.isStandalone()` | `true` when running from the home screen. |
+| `pwa.platform()` | `'ios'`, `'android'` or `'desktop'`. |
+| `pwa.canPromptInstall()`, `pwa.promptInstall()` | Whether Chrome, Edge or Samsung Internet offered an install, and `'accepted'`, `'dismissed'` or `'unavailable'`. |
+| `pwa.notificationsSupported()`, `pwa.notificationPermission()` | Support and the current permission. |
+| `pwa.requestNotifications()` | The permission. Call it directly from a click. |
+| `pwa.registerServiceWorker(url = '/sw.js')` | The registration, or `null` where unsupported. |
+| `pwa.subscribePush({ vapidPublicKey })` | The `PushSubscription` as JSON, to send to your server. |
+| `pwa.unsubscribePush()` | The removed subscription (to delete on the server) or `null`. |
+| `pwa.showNotification(title, options)` | Shows a local notification through the service worker; `false` without permission. |
+
+All of them are safe to import and call on the server.
+
+### What the browser requires
+
+- HTTPS, except on `localhost`. Service workers, push and install do not work on plain HTTP.
+- Chrome and Edge fire `beforeinstallprompt` only when the page has a manifest with `name` or `short_name`, a `start_url`, `display` set to `standalone`, `minimal-ui` or `fullscreen`, 192 and 512 pixel icons, and is not installed yet. Chrome may also wait for some interaction. Use `InstallPrompt`, which only shows a button when the event arrived.
+- iOS and iPadOS Safari have no install prompt. People must use Share, then Add to Home Screen, so `InstallPrompt` shows those steps. Add `apple-touch-icon` (the snippet does).
+- Web Push on iOS works only for a web app added to the home screen, from iOS and iPadOS 16.4, and only when opened from that icon. In a Safari tab the Notification API is not available. `NotificationPrompt` tells people to install first.
+- The notification permission must be requested from a user gesture (a click or tap), never on page load. `NotificationPrompt` asks softly first and calls the browser only when the person presses "Turn on". If they block it, the app cannot ask again; the component explains how to re-enable it in the browser or system settings.
+- Push needs a service worker and a VAPID key pair. Generate one with `npx web-push generate-vapid-keys`: the public key goes to `vapidPublicKey`, the private key stays on the server.
+
+### Sending a push from your server
+
+This part is your app's code, and `web-push` is your dependency (`pnpm add web-push`), not Grid's. Store each subscription JSON that `onSubscribe` gives you, then:
+
+```js
+import webpush from 'web-push'
+
+webpush.setVapidDetails('mailto:you@example.com', process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY)
+
+export async function notify(subscription, { title, body, url, tag }) {
+  try {
+    await webpush.sendNotification(subscription, JSON.stringify({ title, body, url, tag }))
+  } catch (err) {
+    if (err.statusCode === 404 || err.statusCode === 410) return 'gone' // delete this subscription
+    throw err
+  }
+}
+```
+
+The `sw.js` template reads `title`, `body`, `icon`, `badge`, `tag` and `url` from that JSON, shows the notification, and on click focuses an open tab of your site or opens `url`.

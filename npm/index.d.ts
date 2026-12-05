@@ -394,7 +394,111 @@ export type GridStringKey =
   | 'extras.timeline.showLess' | 'extras.timeline.showMore' | 'extras.chat.sent' | 'extras.chat.delivered'
   | 'extras.chat.read' | 'extras.chat.newMessage' | 'extras.chat.today' | 'extras.chat.yesterday'
   | 'extras.chat.messages' | 'extras.chat.attach' | 'extras.chat.placeholder' | 'extras.chat.message'
-  | 'extras.chat.send' | 'extras.code.copied' | 'extras.code.copy' | 'extras.code.label' | 'extras.banner.dismiss';
+  | 'extras.chat.send' | 'extras.code.copied' | 'extras.code.copy' | 'extras.code.label' | 'extras.banner.dismiss'
+  | 'pix.qr.label'
+  | 'pix.qr.error'
+  | 'pix.title'
+  | 'pix.amount'
+  | 'pix.expiresIn'
+  | 'pix.waiting'
+  | 'pix.paid'
+  | 'pix.paidHint'
+  | 'pix.expired'
+  | 'pix.expiredHint'
+  | 'pix.regenerate'
+  | 'pix.code.label'
+  | 'pix.copy'
+  | 'pix.copied'
+  | 'pix.steps.title'
+  | 'pix.step1'
+  | 'pix.step2'
+  | 'pix.step3'
+  | 'pix.error'
+  | 'pwa.install.title'
+  | 'pwa.install.titleNamed'
+  | 'pwa.install.body'
+  | 'pwa.install.button'
+  | 'pwa.install.dismiss'
+  | 'pwa.install.ios.title'
+  | 'pwa.install.ios.step1'
+  | 'pwa.install.ios.step2'
+  | 'pwa.install.ios.step3'
+  | 'pwa.notify.title'
+  | 'pwa.notify.body'
+  | 'pwa.notify.enable'
+  | 'pwa.notify.later'
+  | 'pwa.notify.error'
+  | 'pwa.notify.granted.title'
+  | 'pwa.notify.granted.body'
+  | 'pwa.notify.denied.title'
+  | 'pwa.notify.denied.body'
+  | 'pwa.notify.denied.ios'
+  | 'pwa.notify.denied.android'
+  | 'pwa.notify.denied.desktop'
+  | 'pwa.notify.unsupported.title'
+  | 'pwa.notify.unsupported.body'
+  | 'pwa.notify.install.title'
+  | 'pwa.notify.install.body'
+  | 'notify.title'
+  | 'notify.bell.unread'
+  | 'notify.bell.unread.one'
+  | 'notify.unread'
+  | 'notify.unread.one'
+  | 'notify.markAll'
+  | 'notify.filter.label'
+  | 'notify.filter.all'
+  | 'notify.filter.unread'
+  | 'notify.today'
+  | 'notify.yesterday'
+  | 'notify.markRead'
+  | 'notify.markUnread'
+  | 'notify.unreadItem'
+  | 'notify.empty.title'
+  | 'notify.empty.desc'
+  | 'notify.emptyUnread.title'
+  | 'notify.emptyUnread.desc'
+  | 'notify.loadMore'
+  | 'notify.loading'
+  | 'notify.new'
+  | 'notify.new.one'
+  | 'form.required'
+  | 'form.minLength'
+  | 'form.maxLength'
+  | 'form.min'
+  | 'form.max'
+  | 'form.pattern'
+  | 'form.email'
+  | 'form.invalid'
+  | 'form.checking'
+  | 'form.summary.title'
+  | 'form.summary.title.one'
+  | 'form.error.generic'
+  | 'form.submit'
+  | 'form.reset'
+  | 'schedule.today'
+  | 'schedule.previous'
+  | 'schedule.next'
+  | 'schedule.day'
+  | 'schedule.week'
+  | 'schedule.month'
+  | 'schedule.agenda'
+  | 'schedule.view'
+  | 'schedule.toolbar'
+  | 'schedule.allDay'
+  | 'schedule.pending'
+  | 'schedule.confirmed'
+  | 'schedule.cancelled'
+  | 'schedule.more'
+  | 'schedule.loadMore'
+  | 'schedule.empty'
+  | 'schedule.help'
+  | 'schedule.changed'
+  | 'schedule.events'
+  | 'schedule.events.one'
+  | 'schedule.weekLabel'
+  | 'schedule.dayLabel'
+  | 'schedule.monthLabel'
+  | 'schedule.agendaLabel';
 /** Every built-in text of the library, by key. */
 export type GridStrings = Record<GridStringKey, string>;
 
@@ -898,6 +1002,117 @@ export interface FlowGraphProps {
 }
 export declare function FlowGraph(props: FlowGraphProps): React.ReactElement;
 
+export type FormValues = Record<string, unknown>;
+
+export interface FormRuleOption<T> {
+  value: T;
+  /** Replaces the built-in message */
+  message?: string;
+}
+
+export type FormValidateResult = string | boolean | null | undefined | void;
+
+export interface FormRules {
+  /** `true`, or the message to show. Empty text, `null`, `false` and empty lists fail */
+  required?: boolean | string;
+  minLength?: number | FormRuleOption<number>;
+  maxLength?: number | FormRuleOption<number>;
+  /** Numbers compare as numbers; strings (ISO dates) as text */
+  min?: number | string | FormRuleOption<number | string>;
+  max?: number | string | FormRuleOption<number | string>;
+  pattern?: RegExp | FormRuleOption<RegExp>;
+  /** `true`, or the message to show */
+  email?: boolean | string | { message?: string };
+  /** Return the error message, or nothing when valid. May return a promise; it runs 300ms after the last change (at once on blur and submit) and only the latest call counts */
+  validate?: (value: unknown, values: FormValues) => FormValidateResult | Promise<FormValidateResult>;
+}
+
+/** What `onSubmit` returns or throws to show a server response on the form */
+export interface FormServerErrors {
+  fieldErrors?: Record<string, string>;
+  formError?: string;
+}
+
+export interface FormHelpers {
+  setFieldError: (name: string, message?: string) => void;
+  setFormError: (message?: string) => void;
+  setValue: (name: string, value: unknown) => void;
+  reset: () => void;
+}
+
+export interface FormProps extends Omit<React.FormHTMLAttributes<HTMLFormElement>, 'onSubmit' | 'children'> {
+  initialValues: FormValues;
+  /** Form-level check: returns `{ fieldName: message }`. Runs on every change; keep it synchronous */
+  validate?: (values: FormValues) => Record<string, string | undefined> | void;
+  /** Runs when every field is valid. May return a promise; return or throw `{ fieldErrors, formError }` to show server errors */
+  onSubmit: (values: FormValues, helpers: FormHelpers) => void | FormServerErrors | Promise<void | FormServerErrors>;
+  /** Wait before an async `validate` rule runs after typing (default 300) */
+  validateDelay?: number;
+  children?: React.ReactNode;
+}
+export declare function Form(props: FormProps): React.ReactElement;
+
+export interface FormFieldRenderProps {
+  value: unknown;
+  onChange: (valueOrEvent: unknown) => void;
+  onBlur: () => void;
+  /** Visible error message, if any */
+  error?: string;
+  id: string;
+  name: string;
+  disabled?: boolean;
+  invalid: boolean;
+  /** Id of the hint or error text, for `aria-describedby` */
+  describedBy?: string;
+}
+
+export interface FormFieldProps {
+  name: string;
+  label?: React.ReactNode;
+  hint?: React.ReactNode;
+  rules?: FormRules;
+  id?: string;
+  disabled?: boolean;
+  /** A render function, or one Grid control (Input, Textarea, Select, NativeSelect, Combobox, Checkbox, Switch, RadioGroup, SegmentedControl, Slider, NumberInput, MultiSelect, DatePicker, TimePicker, MaskedInput, CpfInput, CnpjInput, PhoneInput, CepInput) */
+  children: ((field: FormFieldRenderProps) => React.ReactNode) | React.ReactElement;
+}
+export declare function FormField(props: FormFieldProps): React.ReactElement;
+
+export interface FormSubmitProps extends Omit<ButtonProps, 'type'> {}
+export declare function FormSubmit(props: FormSubmitProps): React.ReactElement;
+
+export interface FormResetProps extends Omit<ButtonProps, 'type'> {}
+export declare function FormReset(props: FormResetProps): React.ReactElement;
+
+export interface FormErrorProps {
+  className?: string;
+}
+export declare function FormError(props: FormErrorProps): React.ReactElement | null;
+
+export interface FormContextValue {
+  values: FormValues;
+  /** Errors that are visible now, by field name */
+  errors: Record<string, string>;
+  /** Fields that lost focus at least once */
+  touched: Record<string, boolean>;
+  dirty: Record<string, boolean>;
+  /** Async rules running, by field name */
+  validating: Record<string, boolean>;
+  submitting: boolean;
+  submitCount: number;
+  formError: string;
+  /** No field has an error (visible or not) */
+  valid: boolean;
+  setValue: (name: string, value: unknown) => void;
+  setTouched: (name: string) => void;
+  setFieldError: (name: string, message?: string) => void;
+  setFormError: (message?: string) => void;
+  reset: () => void;
+  submit: () => Promise<void>;
+  focusField: (name: string) => void;
+}
+export declare function useFormContext(): FormContextValue;
+
 export interface FileProgress {
   /** 0 to 100. Leave out for an indeterminate bar */
   value?: number;
@@ -1087,6 +1302,290 @@ export interface ActionSheetProps {
   className?: string;
 }
 export declare function ActionSheet(props: ActionSheetProps): React.ReactElement;
+
+export interface NotificationBellProps extends Omit<ButtonProps, 'icon' | 'loading' | 'children'> {
+  count?: number;
+  label?: string;
+}
+export declare function NotificationBell(props: NotificationBellProps): React.ReactElement;
+
+export interface NotificationItem {
+  id: RowId;
+  title: React.ReactNode;
+  body?: React.ReactNode;
+  time?: Date | string | number;
+  icon?: IconName;
+  tone?: Exclude<Tone, 'neutral'>;
+  read?: boolean;
+}
+export interface NotificationCenterProps {
+  items: NotificationItem[];
+  onRead?: (id: RowId) => void;
+  onUnread?: (id: RowId) => void;
+  onReadAll?: () => void;
+  onOpen?: (item: NotificationItem) => void;
+  onLoadMore?: () => void;
+  infinite?: boolean;
+  loading?: boolean;
+  filter?: 'all' | 'unread';
+  defaultFilter?: 'all' | 'unread';
+  onFilterChange?: (filter: 'all' | 'unread') => void;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  closeOnOpen?: boolean;
+  unreadCount?: number;
+  label?: string;
+  locale?: string;
+  now?: Date | number;
+  align?: 'start' | 'end';
+  width?: number | string;
+  className?: string;
+}
+export declare function NotificationCenter(props: NotificationCenterProps): React.ReactElement;
+
+export interface PixPayloadArgs {
+  /** The Pix key: CPF, CNPJ, phone (+55...), email or random key. */
+  key: string;
+  /** Receiver name, up to 25 characters after removing accents. */
+  name: string;
+  /** Receiver city, up to 15 characters after removing accents. */
+  city: string;
+  /** Omit for a code where the payer types the amount. */
+  amount?: number | string;
+  /** 1 to 25 letters or digits. Defaults to '***'. */
+  txid?: string;
+  description?: string;
+}
+/** Builds a static Pix "copia e cola" string. Throws an Error when a field is missing or too long. */
+export declare function pixPayload(args: PixPayloadArgs): string;
+/** CRC16-CCITT-FALSE as 4 uppercase hex digits. */
+export declare function pixCrc16(text: string): string;
+
+export interface QrCodeProps {
+  value: string;
+  /** Width and height in px, quiet zone included. Defaults to 192. */
+  size?: number;
+  /** Accessible name. Defaults to the built-in text. */
+  label?: string;
+  className?: string;
+}
+export declare function QrCode(props: QrCodeProps): React.ReactElement;
+
+export interface PixPaymentProps {
+  /** A ready "copia e cola" string. When omitted, it is built from the fields below. */
+  payload?: string;
+  pixKey?: string;
+  name?: string;
+  city?: string;
+  amount?: number;
+  txid?: string;
+  description?: string;
+  /** Date, timestamp in ms or ISO string. Shows a countdown and expires the code at zero. */
+  expiresAt?: Date | number | string;
+  /** Fixes the clock for the countdown (no timer runs). Useful for tests and still previews. */
+  now?: Date | number | string;
+  /** Controlled status. Without it the code is waiting until the countdown ends. */
+  status?: 'waiting' | 'paid' | 'expired';
+  onCopy?: (payload: string) => void;
+  /** Called once when the countdown reaches zero. */
+  onExpire?: () => void;
+  /** Called by the "Generate new code" button of the expired state. */
+  onRegenerate?: () => void;
+  /** QR size in px. Defaults to 192. */
+  size?: number;
+  className?: string;
+}
+export declare function PixPayment(props: PixPaymentProps): React.ReactElement;
+
+export interface PwaPushOptions {
+  vapidPublicKey: string;
+  serviceWorkerUrl?: string;
+}
+export type PwaPlatform = 'ios' | 'android' | 'desktop';
+export type PwaInstallOutcome = 'accepted' | 'dismissed' | 'unavailable';
+export type PwaPermission = NotificationPermission | 'unsupported';
+export interface PwaPushSubscription {
+  endpoint: string;
+  expirationTime?: number | null;
+  keys?: { p256dh: string; auth: string };
+}
+export declare const pwa: {
+  init(): void;
+  isStandalone(): boolean;
+  platform(): PwaPlatform;
+  canPromptInstall(): boolean;
+  promptInstall(): Promise<PwaInstallOutcome>;
+  notificationsSupported(): boolean;
+  notificationPermission(): PwaPermission;
+  requestNotifications(): Promise<PwaPermission>;
+  registerServiceWorker(url?: string, options?: RegistrationOptions): Promise<ServiceWorkerRegistration | null>;
+  subscribePush(options: PwaPushOptions): Promise<PwaPushSubscription>;
+  unsubscribePush(): Promise<PwaPushSubscription | null>;
+  showNotification(title: string, options?: NotificationOptions): Promise<boolean>;
+};
+
+export interface InstallPromptProps {
+  name?: string;
+  variant?: 'card' | 'sheet';
+  dismissDays?: number;
+  storageKey?: string;
+  platform?: PwaPlatform;
+  demo?: boolean;
+  onInstall?: (outcome: PwaInstallOutcome) => void;
+  onDismiss?: () => void;
+  className?: string;
+}
+export declare function InstallPrompt(props: InstallPromptProps): React.ReactElement | null;
+
+export interface NotificationPromptProps {
+  title?: string;
+  description?: string;
+  vapidPublicKey?: string;
+  serviceWorkerUrl?: string;
+  state?: 'default' | 'granted' | 'denied' | 'unsupported' | 'needs-install';
+  platform?: PwaPlatform;
+  dismissDays?: number;
+  storageKey?: string;
+  onPermission?: (permission: PwaPermission) => void;
+  onSubscribe?: (subscription: PwaPushSubscription) => void;
+  onError?: (error: unknown) => void;
+  className?: string;
+}
+export declare function NotificationPrompt(props: NotificationPromptProps): React.ReactElement | null;
+
+/** Local date and time: a Date, 'YYYY-MM-DD' or 'YYYY-MM-DDTHH:mm'. */
+export type ScheduleDate = Date | string;
+export interface ScheduleEvent {
+  id: RowId;
+  title: string;
+  /** Local start. */
+  start: ScheduleDate;
+  /** Local end. Defaults to start. For an all-day event, the last day it covers. */
+  end?: ScheduleDate;
+  allDay?: boolean;
+  /** neutral is confirmed, warning is pending, danger is cancelled (struck through). */
+  tone?: Tone;
+  /** Text for the status Badge in Agenda and for screen readers. Defaults to a text for the tone. */
+  status?: string;
+  /** Shown under the title in tall events and in Agenda. */
+  location?: string;
+  /** Column in DayView, row detail in Agenda. */
+  resourceId?: RowId;
+}
+export interface ScheduleResource {
+  id: RowId;
+  name: string;
+  /** Second line under the name, such as a specialty or room. */
+  sub?: string;
+}
+export interface ScheduleChange {
+  /** Local 'YYYY-MM-DDTHH:mm'. */
+  start: string;
+  end: string;
+  resourceId?: RowId;
+}
+export interface ScheduleGridProps {
+  events?: ScheduleEvent[];
+  /** Any day of the week or day shown. */
+  date?: ScheduleDate;
+  /** First visible hour. Default 8. */
+  startHour?: number;
+  /** Hour where the grid ends, up to 24. Default 18. */
+  endHour?: number;
+  /** Minutes per slot: 15, 30 or 60. Events snap to it. Default 30. */
+  slot?: 15 | 30 | 60;
+  /** Hours outside workStart and workEnd are shaded. */
+  workStart?: number;
+  workEnd?: number;
+  /** Weekdays (0 = Sunday) that are working days. Others are shaded. */
+  workDays?: number[];
+  /** Current time for the line. Defaults to the clock, refreshed every minute. */
+  now?: ScheduleDate;
+  /** Click on an empty slot. resourceId is the DayView column. */
+  onSlotClick?: (start: string, resourceId?: RowId) => void;
+  /** Drag over empty slots. */
+  onCreate?: (start: string, end: string, resourceId?: RowId) => void;
+  /** An event was dragged or resized. Update `events` to keep it. */
+  onChange?: (event: ScheduleEvent, change: ScheduleChange) => void;
+  /** Click or Enter on an event. */
+  onOpen?: (event: ScheduleEvent) => void;
+  renderEvent?: (event: ScheduleEvent) => React.ReactNode;
+  /** Turns dragging, resizing and slot clicks off. Events can still be opened. */
+  readOnly?: boolean;
+  /** Always show the all-day row. It also shows when an event needs it. */
+  allDayRow?: boolean;
+  /** Maximum height in px; the grid scrolls and the header stays. */
+  height?: number;
+  /** Accessible name of the grid. */
+  label?: string;
+  /** BCP 47 tag. Defaults to the GridProvider locale. */
+  locale?: string;
+  className?: string;
+}
+export interface WeekViewProps extends ScheduleGridProps {
+  /** 0 = Sunday, 1 = Monday */
+  weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+}
+export declare function WeekView(props: WeekViewProps): React.ReactElement;
+export interface DayViewProps extends ScheduleGridProps {
+  /** One column per resource. Events match by resourceId. Without it, one column. */
+  resources?: ScheduleResource[];
+}
+export declare function DayView(props: DayViewProps): React.ReactElement;
+export interface MonthViewProps {
+  events?: ScheduleEvent[];
+  /** Any day of the month shown. */
+  date?: ScheduleDate;
+  weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  /** Events per day before "+N more". Default 3. */
+  maxEvents?: number;
+  now?: ScheduleDate;
+  /** Click on a day, with its ISO date. */
+  onDayClick?: (date: string) => void;
+  onOpen?: (event: ScheduleEvent) => void;
+  label?: string;
+  locale?: string;
+  className?: string;
+}
+export declare function MonthView(props: MonthViewProps): React.ReactElement;
+export interface AgendaProps {
+  events?: ScheduleEvent[];
+  /** Only list events from this day on. */
+  date?: ScheduleDate;
+  /** With date, only list this many days. */
+  days?: number;
+  /** Names for resourceId. */
+  resources?: ScheduleResource[];
+  /** Events shown first and added by each "Load more". Default 8. */
+  pageSize?: number;
+  onLoadMore?: () => void;
+  onOpen?: (event: ScheduleEvent) => void;
+  now?: ScheduleDate;
+  label?: string;
+  locale?: string;
+  className?: string;
+}
+export declare function Agenda(props: AgendaProps): React.ReactElement;
+export type ScheduleViewName = 'day' | 'week' | 'month' | 'agenda';
+export interface ScheduleToolbarProps {
+  view?: ScheduleViewName;
+  /** Any day inside the range shown; for agenda, its first day. */
+  date?: ScheduleDate;
+  /** Called with an ISO date (YYYY-MM-DD). */
+  onDateChange?: (date: string) => void;
+  onViewChange?: (view: ScheduleViewName) => void;
+  /** Views in the switch. Default all four. */
+  views?: ScheduleViewName[];
+  weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  /** Days an agenda page covers, used for the title and prev/next. Default 14. */
+  agendaDays?: number;
+  /** What Today goes to. Defaults to the clock. */
+  now?: ScheduleDate;
+  locale?: string;
+  className?: string;
+}
+export declare function ScheduleToolbar(props: ScheduleToolbarProps): React.ReactElement;
 
 export interface ResizablePanelProps {
   /** Starting size in percent. Panels without one share what is left. */

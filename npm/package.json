@@ -14,7 +14,11 @@
     "./grid.css": "./grid.css",
     "./tokens.css": "./tokens.css",
     "./tailwind.css": "./tailwind.css",
-    "./tailwind.preset.js": "./tailwind.preset.cjs"
+    "./tailwind.preset.js": "./tailwind.preset.cjs",
+    "./pwa/*": "./pwa/*"
+  },
+  "bin": {
+    "grid-pwa": "./bin/grid-pwa.mjs"
   },
   "sideEffects": [
     "*.css"
@@ -26,6 +30,8 @@
     "tokens.css",
     "tailwind.css",
     "tailwind.preset.cjs",
+    "bin",
+    "pwa",
     "README.md"
   ],
   "peerDependencies": {

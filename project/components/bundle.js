@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Button"},{"name":"IconButton"},{"name":"Toggle"},{"name":"Group"},{"name":"ToggleGroup"},{"name":"SegmentedControl"},{"name":"DropdownMenu"},{"name":"ContextMenu"},{"name":"Command"},{"name":"CommandDialog"},{"name":"Input"},{"name":"InputOTP"},{"name":"Textarea"},{"name":"Select"},{"name":"NativeSelect"},{"name":"Combobox"},{"name":"Checkbox"},{"name":"RadioGroup"},{"name":"ChoiceCards"},{"name":"Switch"},{"name":"Slider"},{"name":"DatePicker"},{"name":"Calendar"},{"name":"TimePicker"},{"name":"ColorPicker"},{"name":"Dialog"},{"name":"Sheet"},{"name":"Popover"},{"name":"Tooltip"},{"name":"Tabs"},{"name":"Breadcrumb"},{"name":"Pagination"},{"name":"Sidebar"},{"name":"Spinner"},{"name":"Progress"},{"name":"Skeleton"},{"name":"Badge"},{"name":"Alert"},{"name":"Toaster"},{"name":"EmptyState"},{"name":"Table"},{"name":"TableToolbar"},{"name":"DataList"},{"name":"List"},{"name":"Avatar"},{"name":"Card"},{"name":"CardGrid"},{"name":"Sortable"},{"name":"Accordion"},{"name":"Carousel"},{"name":"Separator"},{"name":"Meter"},{"name":"Knob"},{"name":"Fader"},{"name":"ChannelStrip"},{"name":"Spectrum"},{"name":"Waveform"},{"name":"Transport"},{"name":"XYPad"},{"name":"MaskedInput"},{"name":"CpfInput"},{"name":"CnpjInput"},{"name":"PhoneInput"},{"name":"CepInput"},{"name":"Sparkline"},{"name":"BarChart"},{"name":"LineChart"},{"name":"DateRangePicker"},{"name":"Stepper"},{"name":"AlertDialog"},{"name":"HoverCard"},{"name":"Stat"},{"name":"Timeline"},{"name":"ChatThread"},{"name":"ChatMessage"},{"name":"ChatComposer"},{"name":"CodeBlock"},{"name":"Banner"},{"name":"FlowGraph"},{"name":"FileInput"},{"name":"DownloadButton"},{"name":"NumberInput"},{"name":"MultiSelect"},{"name":"Kanban"},{"name":"TabBar"},{"name":"AppBar"},{"name":"BottomSheet"},{"name":"ActionSheet"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"Tree"},{"name":"Menubar"},{"name":"NavigationMenu"},{"name":"Toolbar"},{"name":"AppShell"},{"name":"PageHeader"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Button"},{"name":"IconButton"},{"name":"Toggle"},{"name":"Group"},{"name":"ToggleGroup"},{"name":"SegmentedControl"},{"name":"DropdownMenu"},{"name":"ContextMenu"},{"name":"Command"},{"name":"CommandDialog"},{"name":"Input"},{"name":"InputOTP"},{"name":"Textarea"},{"name":"Select"},{"name":"NativeSelect"},{"name":"Combobox"},{"name":"Checkbox"},{"name":"RadioGroup"},{"name":"ChoiceCards"},{"name":"Switch"},{"name":"Slider"},{"name":"DatePicker"},{"name":"Calendar"},{"name":"TimePicker"},{"name":"ColorPicker"},{"name":"Dialog"},{"name":"Sheet"},{"name":"Popover"},{"name":"Tooltip"},{"name":"Tabs"},{"name":"Breadcrumb"},{"name":"Pagination"},{"name":"Sidebar"},{"name":"Spinner"},{"name":"Progress"},{"name":"Skeleton"},{"name":"Badge"},{"name":"Alert"},{"name":"Toaster"},{"name":"EmptyState"},{"name":"Table"},{"name":"TableToolbar"},{"name":"DataList"},{"name":"List"},{"name":"Avatar"},{"name":"Card"},{"name":"CardGrid"},{"name":"Sortable"},{"name":"Accordion"},{"name":"Carousel"},{"name":"Separator"},{"name":"Meter"},{"name":"Knob"},{"name":"Fader"},{"name":"ChannelStrip"},{"name":"Spectrum"},{"name":"Waveform"},{"name":"Transport"},{"name":"XYPad"},{"name":"MaskedInput"},{"name":"CpfInput"},{"name":"CnpjInput"},{"name":"PhoneInput"},{"name":"CepInput"},{"name":"Sparkline"},{"name":"BarChart"},{"name":"LineChart"},{"name":"DateRangePicker"},{"name":"Stepper"},{"name":"AlertDialog"},{"name":"HoverCard"},{"name":"Stat"},{"name":"Timeline"},{"name":"ChatThread"},{"name":"ChatMessage"},{"name":"ChatComposer"},{"name":"CodeBlock"},{"name":"Banner"},{"name":"FlowGraph"},{"name":"Form"},{"name":"FormField"},{"name":"FormSubmit"},{"name":"FormReset"},{"name":"FormError"},{"name":"FileInput"},{"name":"DownloadButton"},{"name":"NumberInput"},{"name":"MultiSelect"},{"name":"Kanban"},{"name":"TabBar"},{"name":"AppBar"},{"name":"BottomSheet"},{"name":"ActionSheet"},{"name":"NotificationBell"},{"name":"NotificationCenter"},{"name":"QrCode"},{"name":"PixPayment"},{"name":"InstallPrompt"},{"name":"NotificationPrompt"},{"name":"WeekView"},{"name":"DayView"},{"name":"MonthView"},{"name":"Agenda"},{"name":"ScheduleToolbar"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"Tree"},{"name":"Menubar"},{"name":"NavigationMenu"},{"name":"Toolbar"},{"name":"AppShell"},{"name":"PageHeader"}]} */
 (function () {
   var React = window.React;
   var h = React.createElement;
@@ -209,7 +209,111 @@
     ['extras.code.copied', 'Copied', 'Copiado'],
     ['extras.code.copy', 'Copy', 'Copiar'],
     ['extras.code.label', 'Code', 'Código'],
-    ['extras.banner.dismiss', 'Dismiss', 'Dispensar']
+    ['extras.banner.dismiss', 'Dismiss', 'Dispensar'],
+    ['pix.qr.label', 'QR code', 'QR Code do Pix'],
+    ['pix.qr.error', 'Could not draw the QR code', 'Não foi possível desenhar o QR Code'],
+    ['pix.title', 'Pay with Pix', 'Pagar com Pix'],
+    ['pix.amount', 'Amount to pay', 'Valor a pagar'],
+    ['pix.expiresIn', 'Expires in', 'Expira em'],
+    ['pix.waiting', 'Waiting for payment', 'Aguardando o pagamento'],
+    ['pix.paid', 'Payment received', 'Pagamento recebido'],
+    ['pix.paidHint', 'Your Pix payment was confirmed.', 'Seu pagamento via Pix foi confirmado.'],
+    ['pix.expired', 'This code expired', 'Este código expirou'],
+    ['pix.expiredHint', 'Generate a new code to pay with Pix.', 'Gere um novo código para pagar com Pix.'],
+    ['pix.regenerate', 'Generate new code', 'Gerar novo código'],
+    ['pix.code.label', 'Pix copy and paste code', 'Pix copia e cola'],
+    ['pix.copy', 'Copy', 'Copiar'],
+    ['pix.copied', 'Copied', 'Copiado'],
+    ['pix.steps.title', 'How to pay', 'Como pagar'],
+    ['pix.step1', 'Open your bank app and choose Pix.', 'Abra o app do seu banco e escolha Pix.'],
+    ['pix.step2', 'Scan the QR code, or choose Pix copy and paste and paste the code.', 'Escaneie o QR Code ou escolha Pix copia e cola e cole o código.'],
+    ['pix.step3', 'Check the amount and confirm the payment.', 'Confira o valor e confirme o pagamento.'],
+    ['pix.error', 'Could not build the Pix code', 'Não foi possível gerar o código Pix'],
+    ['pwa.install.title', 'Install the app', 'Instalar o app'],
+    ['pwa.install.titleNamed', 'Install {name}', 'Instalar {name}'],
+    ['pwa.install.body', 'Add it to your home screen for quicker access and a full-screen view.', 'Adicione à tela inicial para abrir mais rápido e em tela cheia.'],
+    ['pwa.install.button', 'Install', 'Instalar'],
+    ['pwa.install.dismiss', 'Dismiss', 'Dispensar'],
+    ['pwa.install.ios.title', 'Install on your iPhone', 'Instalar no iPhone'],
+    ['pwa.install.ios.step1', 'Tap the Share button in the browser bar.', 'Toque no botão Compartilhar na barra do navegador.'],
+    ['pwa.install.ios.step2', 'Choose Add to Home Screen.', 'Escolha Adicionar à Tela de Início.'],
+    ['pwa.install.ios.step3', 'Tap Add.', 'Toque em Adicionar.'],
+    ['pwa.notify.title', 'Stay up to date', 'Fique por dentro'],
+    ['pwa.notify.body', 'Get a notice when something needs your attention. You can turn it off at any time.', 'Receba um aviso quando algo precisar da sua atenção. Você pode desativar quando quiser.'],
+    ['pwa.notify.enable', 'Turn on', 'Ativar'],
+    ['pwa.notify.later', 'Not now', 'Agora não'],
+    ['pwa.notify.error', 'Could not turn on notifications. Try again.', 'Não foi possível ativar as notificações. Tente de novo.'],
+    ['pwa.notify.granted.title', 'Notifications are on', 'Notificações ativadas'],
+    ['pwa.notify.granted.body', 'You will get notices on this device.', 'Você receberá avisos neste aparelho.'],
+    ['pwa.notify.denied.title', 'Notifications are blocked', 'Notificações bloqueadas'],
+    ['pwa.notify.denied.body', 'To turn them back on, change the permission in your settings.', 'Para ativar de novo, altere a permissão nos ajustes.'],
+    ['pwa.notify.denied.ios', 'Open Settings, find this app, tap Notifications and allow them.', 'Abra Ajustes, encontre este app, toque em Notificações e permita.'],
+    ['pwa.notify.denied.android', 'Open Android Settings, Apps, this app, Notifications, and allow them. In the browser, use the lock icon next to the address.', 'Abra Ajustes do Android, Apps, este app, Notificações, e permita. No navegador, use o cadeado ao lado do endereço.'],
+    ['pwa.notify.denied.desktop', 'Click the lock icon next to the address and set Notifications to Allow.', 'Clique no cadeado ao lado do endereço e defina Notificações como Permitir.'],
+    ['pwa.notify.unsupported.title', 'Notifications are not available', 'Notificações indisponíveis'],
+    ['pwa.notify.unsupported.body', 'This browser cannot show notifications. Try Chrome, Edge, Firefox or Safari.', 'Este navegador não consegue exibir notificações. Tente Chrome, Edge, Firefox ou Safari.'],
+    ['pwa.notify.install.title', 'Install the app first', 'Instale o app primeiro'],
+    ['pwa.notify.install.body', 'On iPhone and iPad, notifications only work after you add the app to your home screen. Tap Share, then Add to Home Screen, and open it from there.', 'No iPhone e no iPad, as notificações só funcionam depois de adicionar o app à tela de início. Toque em Compartilhar, depois em Adicionar à Tela de Início, e abra por lá.'],
+    ['notify.title', 'Notifications', 'Notificações'],
+    ['notify.bell.unread', 'Notifications, {n} unread', 'Notificações, {n} não lidas'],
+    ['notify.bell.unread.one', 'Notifications, 1 unread', 'Notificações, 1 não lida'],
+    ['notify.unread', '{n} unread', '{n} não lidas'],
+    ['notify.unread.one', '1 unread', '1 não lida'],
+    ['notify.markAll', 'Mark all as read', 'Marcar todas como lidas'],
+    ['notify.filter.label', 'Filter notifications', 'Filtrar notificações'],
+    ['notify.filter.all', 'All', 'Todas'],
+    ['notify.filter.unread', 'Unread', 'Não lidas'],
+    ['notify.today', 'Today', 'Hoje'],
+    ['notify.yesterday', 'Yesterday', 'Ontem'],
+    ['notify.markRead', 'Mark as read', 'Marcar como lida'],
+    ['notify.markUnread', 'Mark as unread', 'Marcar como não lida'],
+    ['notify.unreadItem', 'Unread', 'Não lida'],
+    ['notify.empty.title', 'You are all caught up', 'Tudo em dia'],
+    ['notify.empty.desc', 'New notifications will show up here.', 'As novas notificações aparecerão aqui.'],
+    ['notify.emptyUnread.title', 'No unread notifications', 'Nenhuma notificação não lida'],
+    ['notify.emptyUnread.desc', 'Switch to All to see earlier ones.', 'Mude para Todas para ver as anteriores.'],
+    ['notify.loadMore', 'Load more', 'Carregar mais'],
+    ['notify.loading', 'Loading notifications', 'Carregando notificações'],
+    ['notify.new', '{n} new notifications', '{n} novas notificações'],
+    ['notify.new.one', '1 new notification', '1 nova notificação'],
+    ['form.required', 'This field is required', 'Este campo é obrigatório'],
+    ['form.minLength', 'Enter at least {n} characters', 'Digite pelo menos {n} caracteres'],
+    ['form.maxLength', 'Enter at most {n} characters', 'Digite no máximo {n} caracteres'],
+    ['form.min', 'Enter {n} or more', 'Digite {n} ou mais'],
+    ['form.max', 'Enter {n} or less', 'Digite {n} ou menos'],
+    ['form.pattern', 'Invalid format', 'Formato inválido'],
+    ['form.email', 'Enter a valid email address', 'Digite um e-mail válido'],
+    ['form.invalid', 'Invalid value', 'Valor inválido'],
+    ['form.checking', 'Checking...', 'Verificando...'],
+    ['form.summary.title', 'Fix {n} errors to continue', 'Corrija {n} erros para continuar'],
+    ['form.summary.title.one', 'Fix 1 error to continue', 'Corrija 1 erro para continuar'],
+    ['form.error.generic', 'Could not send the form. Try again.', 'Não foi possível enviar o formulário. Tente novamente.'],
+    ['form.submit', 'Submit', 'Enviar'],
+    ['form.reset', 'Reset', 'Limpar'],
+    ['schedule.today', 'Today', 'Hoje'],
+    ['schedule.previous', 'Previous', 'Anterior'],
+    ['schedule.next', 'Next', 'Próximo'],
+    ['schedule.day', 'Day', 'Dia'],
+    ['schedule.week', 'Week', 'Semana'],
+    ['schedule.month', 'Month', 'Mês'],
+    ['schedule.agenda', 'Agenda', 'Agenda'],
+    ['schedule.view', 'View', 'Visualização'],
+    ['schedule.toolbar', 'Calendar navigation', 'Navegação do calendário'],
+    ['schedule.allDay', 'All day', 'Dia inteiro'],
+    ['schedule.pending', 'Pending', 'Pendente'],
+    ['schedule.confirmed', 'Confirmed', 'Confirmado'],
+    ['schedule.cancelled', 'Cancelled', 'Cancelado'],
+    ['schedule.more', '+{n} more', '+{n} mais'],
+    ['schedule.loadMore', 'Load more', 'Carregar mais'],
+    ['schedule.empty', 'No events', 'Nenhum compromisso'],
+    ['schedule.help', 'Use the arrow keys to move between events and Enter to open one.', 'Use as setas para mover entre os eventos e Enter para abrir um.'],
+    ['schedule.changed', '{title} changed to {when}', '{title} alterado para {when}'],
+    ['schedule.events', '{n} events', '{n} compromissos'],
+    ['schedule.events.one', '1 event', '1 compromisso'],
+    ['schedule.weekLabel', 'Week schedule', 'Agenda da semana'],
+    ['schedule.dayLabel', 'Day schedule', 'Agenda do dia'],
+    ['schedule.monthLabel', 'Month calendar', 'Calendário do mês'],
+    ['schedule.agendaLabel', 'Agenda', 'Compromissos'],
   ];
   var STR_EN = {}, STR_PT_BR = {};
   STRINGS.forEach(function (r) { STR_EN[r[0]] = r[1]; STR_PT_BR[r[0]] = r[2]; });
@@ -3875,6 +3979,421 @@
       h('div', { className: 'g-sr', role: 'status', 'aria-live': 'polite' }, msg));
   }
 
+  // part: form
+  // @exports Form, FormField, FormSubmit, FormReset, FormError, useFormContext
+  var FormCtx = React.createContext(null);
+  var FORM_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  var FORM_FOCUSABLE = 'input:not([type=hidden]),select,textarea,button,[tabindex]:not([tabindex="-1"])';
+  var formCatalog = null;
+
+  function useFormContext() {
+    var c = React.useContext(FormCtx);
+    if (!c) throw new Error('useFormContext must be used inside Form');
+    return c;
+  }
+
+  // How each Grid control takes a value: `own` means it draws its own label, hint and error,
+  // `labelIn` that the label is part of the control itself (checkbox, switch, radio group).
+  function formKindOf(type) {
+    if (typeof type === 'string') return { native: true, own: false, empty: '', reveal: false };
+    if (!formCatalog) {
+      formCatalog = [];
+      var add = function (c, spec) { if (c) formCatalog.push([c, spec]); };
+      var text = { own: true, empty: '', reveal: false }, pick = { own: true, empty: '', reveal: true };
+      var masked = { own: true, empty: '', reveal: false, handler: 'onValueChange' };
+      var flag = { own: false, labelIn: true, get: 'checked', reveal: true };
+      var bare = { own: false, reveal: true };
+      add(typeof Input === 'function' && Input, text);
+      add(typeof Textarea === 'function' && Textarea, text);
+      add(typeof InputOTP === 'function' && InputOTP, text);
+      add(typeof NumberInput === 'function' && NumberInput, { own: true, empty: null, reveal: false });
+      add(typeof MultiSelect === 'function' && MultiSelect, { own: true, empty: [], reveal: true });
+      add(typeof Select === 'function' && Select, pick);
+      add(typeof NativeSelect === 'function' && NativeSelect, pick);
+      add(typeof Combobox === 'function' && Combobox, pick);
+      add(typeof DatePicker === 'function' && DatePicker, pick);
+      add(typeof TimePicker === 'function' && TimePicker, pick);
+      add(typeof ColorPicker === 'function' && ColorPicker, pick);
+      add(typeof MaskedInput === 'function' && MaskedInput, masked);
+      add(typeof CpfInput === 'function' && CpfInput, masked);
+      add(typeof CnpjInput === 'function' && CnpjInput, masked);
+      add(typeof PhoneInput === 'function' && PhoneInput, masked);
+      add(typeof CepInput === 'function' && CepInput, masked);
+      add(typeof Checkbox === 'function' && Checkbox, flag);
+      add(typeof Switch === 'function' && Switch, flag);
+      add(typeof RadioGroup === 'function' && RadioGroup, { own: false, labelIn: true, empty: '', reveal: true });
+      add(typeof SegmentedControl === 'function' && SegmentedControl, bare);
+      add(typeof Slider === 'function' && Slider, bare);
+      add(typeof ToggleGroup === 'function' && ToggleGroup, bare);
+      add(typeof ChoiceCards === 'function' && ChoiceCards, bare);
+    }
+    for (var i = 0; i < formCatalog.length; i++) if (formCatalog[i][0] === type) return formCatalog[i][1];
+    return { own: true, reveal: null };
+  }
+
+  function formIsEvent(a) { return !!a && typeof a === 'object' && typeof a.preventDefault === 'function' && !!a.target; }
+
+  function formRead(a, spec) {
+    if (!formIsEvent(a)) return a;
+    return (spec && spec.get === 'checked') || a.target.type === 'checkbox' ? a.target.checked : a.target.value;
+  }
+
+  function formSet(o, k, v) { var n = Object.assign({}, o); n[k] = v; return n; }
+  function formWithout(o, k) { var n = Object.assign({}, o); delete n[k]; return n; }
+
+  function formEmpty(v) {
+    return v == null || v === false || (typeof v === 'string' && !v.trim()) || (Array.isArray(v) && !v.length);
+  }
+
+  // A rule is `true`, a message, a bare value (number, RegExp) or {value, message}.
+  function formRule(cfg) {
+    if (cfg == null || cfg === false) return null;
+    if (cfg === true) return {};
+    if (typeof cfg === 'string') return { message: cfg };
+    if (typeof cfg === 'number' || cfg instanceof RegExp) return { value: cfg };
+    return cfg;
+  }
+
+  function formSync(r, v, t) {
+    if (!r) return '';
+    var c = formRule(r.required);
+    if (c && formEmpty(v)) return c.message || t('form.required', 'This field is required');
+    if (formEmpty(v)) return '';
+    var len = Array.isArray(v) ? v.length : String(v).length;
+    c = formRule(r.minLength);
+    if (c && len < c.value) return c.message || gridFmt(t('form.minLength', 'Enter at least {n} characters'), { n: c.value });
+    c = formRule(r.maxLength);
+    if (c && len > c.value) return c.message || gridFmt(t('form.maxLength', 'Enter at most {n} characters'), { n: c.value });
+    c = formRule(r.min);
+    if (c && formCompare(v, c.value) < 0) return c.message || gridFmt(t('form.min', 'Enter {n} or more'), { n: c.value });
+    c = formRule(r.max);
+    if (c && formCompare(v, c.value) > 0) return c.message || gridFmt(t('form.max', 'Enter {n} or less'), { n: c.value });
+    c = formRule(r.pattern);
+    if (c && !new RegExp(c.value).test(String(v))) return c.message || t('form.pattern', 'Invalid format');
+    c = formRule(r.email);
+    if (c && !FORM_EMAIL.test(String(v).trim())) return c.message || t('form.email', 'Enter a valid email address');
+    return '';
+  }
+
+  // Numbers compare as numbers, ISO dates and other strings as text. NaN never fails a bound.
+  function formCompare(v, bound) {
+    if (typeof bound === 'string') return String(v) < bound ? -1 : String(v) > bound ? 1 : 0;
+    var n = Number(v);
+    return isNaN(n) ? 0 : n < bound ? -1 : n > bound ? 1 : 0;
+  }
+
+  function formAsyncMsg(r, t) {
+    if (typeof r === 'string' && r) return r;
+    return r === false ? t('form.invalid', 'Invalid value') : '';
+  }
+
+  function formFresh(initial) {
+    return {
+      values: Object.assign({}, initial), touched: {}, dirty: {}, revealed: {}, asyncErr: {}, serverErr: {},
+      validating: {}, submitCount: 0, submitting: false, formError: ''
+    };
+  }
+
+  function Form(p) {
+    var t = useT();
+    var auto = useId();
+    var ss = useState(function () { return formFresh(p.initialValues); }), st = ss[0], setSt = ss[1];
+    var sref = useRef(null);
+    if (sref.current === null) sref.current = st;
+    var ts = useState(0), setTick = ts[1];
+    var sl = useState(0), slots = sl[0], setSlots = sl[1];
+    var fields = useRef({}), timers = useRef({}), tokens = useRef({}), busy = useRef(false), gen = useRef(0), pending = useRef(null);
+    var pr = useRef(p), tr = useRef(t);
+    pr.current = p; tr.current = t;
+
+    function update(patch) {
+      var next = Object.assign({}, sref.current, typeof patch === 'function' ? patch(sref.current) : patch);
+      sref.current = next;
+      setSt(next);
+    }
+
+    function computeErrors(values) {
+      var out = {}, extra = pr.current.validate ? pr.current.validate(values) || {} : {};
+      Object.keys(fields.current).forEach(function (n) {
+        var e = formSync(fields.current[n].rules, values[n], tr.current) || (typeof extra[n] === 'string' ? extra[n] : '');
+        if (e) out[n] = e;
+      });
+      return out;
+    }
+
+    function messageOf(s, name, sync) {
+      if (s.serverErr[name]) return s.serverErr[name];
+      if (sync[name]) return sync[name];
+      var a = s.asyncErr[name];
+      return a && a.value === s.values[name] ? a.msg : '';
+    }
+
+    function hasAsync(name) { var f = fields.current[name]; return !!f && !!f.rules && typeof f.rules.validate === 'function'; }
+
+    function runAsync(name) {
+      var f = fields.current[name], s = sref.current, v = s.values[name], all = s.values;
+      var tok = (tokens.current[name] = (tokens.current[name] || 0) + 1);
+      function done(msg) {
+        if (tokens.current[name] === tok && fields.current[name]) {
+          update(function (s2) { return { asyncErr: formSet(s2.asyncErr, name, { value: v, msg: msg }), validating: formSet(s2.validating, name, false) }; });
+        }
+        return msg;
+      }
+      return Promise.resolve().then(function () { return f.rules.validate(v, all); }).then(
+        function (r) { return done(formAsyncMsg(r, tr.current)); },
+        function (e) { return done((e && e.message) || tr.current('form.invalid', 'Invalid value')); });
+    }
+
+    // Later calls win: every call bumps the token, so slower earlier answers are dropped.
+    function schedule(name, now) {
+      clearTimeout(timers.current[name]);
+      if (!hasAsync(name)) return;
+      var s = sref.current;
+      tokens.current[name] = (tokens.current[name] || 0) + 1;
+      if (formSync(fields.current[name].rules, s.values[name], tr.current)) {
+        if (s.validating[name]) update(function (s2) { return { validating: formSet(s2.validating, name, false) }; });
+        return;
+      }
+      if (!s.validating[name]) update(function (s2) { return { validating: formSet(s2.validating, name, true) }; });
+      if (now) runAsync(name);
+      else timers.current[name] = setTimeout(function () { timers.current[name] = 0; runAsync(name); }, pr.current.validateDelay != null ? pr.current.validateDelay : 300);
+    }
+
+    function setValue(name, v, reveal) {
+      update(function (s) {
+        return {
+          values: formSet(s.values, name, v),
+          dirty: formSet(s.dirty, name, true),
+          serverErr: s.serverErr[name] ? formWithout(s.serverErr, name) : s.serverErr,
+          revealed: reveal ? formSet(s.revealed, name, true) : s.revealed
+        };
+      });
+      schedule(name, false);
+    }
+
+    function blur(name) {
+      update(function (s) {
+        return { touched: formSet(s.touched, name, true), revealed: s.dirty[name] ? formSet(s.revealed, name, true) : s.revealed };
+      });
+      if (timers.current[name]) schedule(name, true);
+    }
+
+    function byDom(names) {
+      return names.slice().sort(function (a, b) {
+        var x = fields.current[a] && fields.current[a].el, y = fields.current[b] && fields.current[b].el;
+        if (!x || !y || x === y) return 0;
+        return x.compareDocumentPosition(y) & 4 ? -1 : 1;
+      });
+    }
+
+    function focusField(name) {
+      var f = fields.current[name];
+      if (!f || !f.el) return;
+      var el = f.el.ownerDocument.getElementById(f.id);
+      if (!el || !f.el.contains(el)) el = f.el.querySelector(FORM_FOCUSABLE);
+      if (el && el.focus) el.focus();
+    }
+
+    useEffect(function () {
+      var n = pending.current;
+      if (!n) return;
+      pending.current = null;
+      focusField(n);
+    });
+    useEffect(function () {
+      return function () { Object.keys(timers.current).forEach(function (k) { clearTimeout(timers.current[k]); }); };
+    }, []);
+
+    function setFieldError(name, msg) {
+      update(function (s) { return { serverErr: msg ? formSet(s.serverErr, name, msg) : formWithout(s.serverErr, name) }; });
+    }
+    function setFormError(msg) { update({ formError: msg || '' }); }
+
+    function reset() {
+      Object.keys(timers.current).forEach(function (k) { clearTimeout(timers.current[k]); });
+      Object.keys(tokens.current).forEach(function (k) { tokens.current[k]++; });
+      gen.current++;
+      busy.current = false;
+      var next = formFresh(pr.current.initialValues);
+      sref.current = next;
+      setSt(next);
+    }
+
+    var helpers = { setFieldError: setFieldError, setFormError: setFormError, setValue: function (n, v) { setValue(n, v, false); }, reset: reset };
+
+    function finish(r, thrown, mine) {
+      if (gen.current !== mine) return;
+      busy.current = false;
+      var patch = { submitting: false };
+      var obj = r && typeof r === 'object' ? r : null;
+      var fe = obj && obj.fieldErrors, ge = obj && typeof obj.formError === 'string' ? obj.formError : '';
+      if (fe || ge) {
+        var known = {}, rest = [];
+        Object.keys(fe || {}).forEach(function (n) { if (fields.current[n]) known[n] = fe[n]; else rest.push(fe[n]); });
+        patch.serverErr = known;
+        patch.formError = ge || rest.join(' ');
+        var first = byDom(Object.keys(known))[0];
+        if (first) pending.current = first;
+      } else if (thrown) {
+        patch.formError = tr.current('form.error.generic', 'Could not send the form. Try again.');
+      }
+      update(patch);
+    }
+
+    function send() {
+      var mine = gen.current;
+      update({ submitting: true });
+      return new Promise(function (resolve) { resolve(pr.current.onSubmit && pr.current.onSubmit(sref.current.values, helpers)); })
+        .then(function (r) { finish(r, false, mine); }, function (e) { finish(e, true, mine); });
+    }
+
+    function submit(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      if (busy.current) return Promise.resolve();
+      busy.current = true;
+      Object.keys(timers.current).forEach(function (k) { clearTimeout(timers.current[k]); });
+      update(function (s) { return { submitCount: s.submitCount + 1, formError: '', serverErr: {} }; });
+      var sync = computeErrors(sref.current.values), names = Object.keys(fields.current);
+      var jobs = names.filter(function (n) { return !sync[n] && hasAsync(n); }).map(function (n) {
+        return runAsync(n).then(function (msg) { return { n: n, msg: msg }; });
+      });
+      return Promise.all(jobs).then(function (rs) {
+        var errs = Object.assign({}, sync);
+        rs.forEach(function (r) { if (r.msg) errs[r.n] = r.msg; });
+        var bad = byDom(Object.keys(errs));
+        if (bad.length) {
+          busy.current = false;
+          pending.current = bad[0];
+          update({});
+          return;
+        }
+        return send();
+      });
+    }
+
+    function register(name, entry) {
+      fields.current[name] = entry;
+      setTick(function (n) { return n + 1; });
+      return function () {
+        if (fields.current[name] === entry) delete fields.current[name];
+        clearTimeout(timers.current[name]);
+        setTick(function (n) { return n + 1; });
+      };
+    }
+    function addSlot() {
+      setSlots(function (n) { return n + 1; });
+      return function () { setSlots(function (n) { return n - 1; }); };
+    }
+
+    var sync = computeErrors(st.values), errors = {}, valid = true;
+    Object.keys(fields.current).forEach(function (n) {
+      var m = messageOf(st, n, sync);
+      if (m) valid = false;
+      if (m && (st.submitCount > 0 || st.revealed[n] || st.serverErr[n])) errors[n] = m;
+    });
+    var list = byDom(Object.keys(errors));
+    var showList = st.submitCount > 0 && list.length >= 3;
+    var showSummary = showList || (!!st.formError && slots === 0);
+
+    var ctx = {
+      values: st.values, errors: errors, touched: st.touched, dirty: st.dirty, revealed: st.revealed, validating: st.validating,
+      submitting: st.submitting, submitCount: st.submitCount, formError: st.formError, valid: valid,
+      setValue: function (n, v) { setValue(n, v, false); }, setTouched: blur,
+      setFieldError: setFieldError, setFormError: setFormError, reset: reset, submit: submit, focusField: focusField,
+      text: t, register: register, addSlot: addSlot, change: setValue
+    };
+
+    var rest = omit(p, ['initialValues', 'validate', 'onSubmit', 'validateDelay', 'children', 'className']);
+    return h(FormCtx.Provider, { value: ctx },
+      h('form', Object.assign({ noValidate: true }, rest, { className: cx('g-form', p.className), onSubmit: submit }),
+        showSummary && h(Alert, { tone: 'danger', className: 'g-form-summary', title: showList ? gridFmt(t('form.summary.title', 'Fix {n} errors to continue'), { n: list.length }) : undefined },
+          showList && st.formError && slots === 0 && h('p', { className: 'g-form-summary-msg' }, st.formError),
+          showList && h('ul', { className: 'g-form-summary-list' }, list.map(function (n) {
+            var f = fields.current[n];
+            return h('li', { key: n }, h('a', {
+              className: 'g-link', href: '#' + f.id,
+              onClick: function (e) { e.preventDefault(); focusField(n); }
+            }, f.label + ': ' + errors[n]));
+          })),
+          !showList && st.formError),
+        p.children));
+  }
+
+  function FormField(p) {
+    var ctx = useFormContext();
+    var auto = useId(), id = p.id || auto, name = p.name;
+    var entry = useRef({}).current;
+    var wrap = useRef(null);
+    entry.rules = p.rules; entry.id = id; var own = React.isValidElement(p.children) ? p.children.props.label : null;
+    entry.label = typeof p.label === 'string' ? p.label : typeof own === 'string' ? own : name;
+    useEffect(function () { entry.el = wrap.current; return ctx.register(name, entry); }, [name]);
+
+    var child = p.children;
+    var error = ctx.errors[name];
+    var disabled = ctx.submitting || p.disabled || undefined;
+    var checking = ctx.validating[name] && (ctx.submitCount > 0 || ctx.revealed[name]) && !error;
+    var hint = checking ? ctx.text('form.checking', 'Checking...') : p.hint;
+    var value = ctx.values[name];
+    var desc = (error || hint) ? id + '-d' : undefined;
+    var node;
+
+    if (typeof child === 'function') {
+      var api = {
+        value: value === undefined ? '' : value, id: id, name: name, error: error, disabled: disabled,
+        invalid: !!error, describedBy: desc,
+        onChange: function (a) { ctx.change(name, formRead(a, null), !formIsEvent(a)); },
+        onBlur: function () { ctx.setTouched(name); }
+      };
+      node = h(Field, { id: id, label: p.label, hint: hint, error: error }, child(api));
+    } else if (React.isValidElement(child)) {
+      var spec = formKindOf(child.type), cp = child.props;
+      var v = spec.get === 'checked' ? !!value : spec.empty !== undefined && value == null ? spec.empty : value;
+      var props = { id: id, name: name, disabled: disabled || cp.disabled, onBlur: function (e) { if (cp.onBlur) cp.onBlur(e); ctx.setTouched(name); } };
+      var handler = spec.handler || 'onChange';
+      props[handler] = function (a, b) {
+        if (cp[handler]) cp[handler](a, b);
+        ctx.change(name, formRead(a, spec), spec.reveal != null ? spec.reveal : !formIsEvent(a));
+      };
+      props[spec.get || 'value'] = v;
+      if (spec.own) {
+        props.label = p.label != null ? p.label : cp.label;
+        props.hint = hint != null ? hint : cp.hint;
+        props.error = error || cp.error;
+      } else {
+        props['aria-invalid'] = error ? true : undefined;
+        props['aria-describedby'] = desc;
+        if (spec.labelIn) props.label = p.label != null ? p.label : cp.label;
+      }
+      var el = React.cloneElement(child, props);
+      node = spec.own ? el : h(Field, { id: id, label: spec.labelIn ? undefined : p.label, hint: hint, error: error }, el);
+    } else node = child;
+
+    return h('div', { className: 'g-formfield', ref: wrap, 'data-name': name }, node);
+  }
+
+  function FormSubmit(p) {
+    var ctx = useFormContext();
+    return h(Button, Object.assign({ type: 'submit', variant: 'primary' }, omit(p, ['children', 'disabled']), {
+      loading: ctx.submitting || p.loading,
+      disabled: p.disabled
+    }), p.children == null ? ctx.text('form.submit', 'Submit') : p.children);
+  }
+
+  function FormReset(p) {
+    var ctx = useFormContext();
+    return h(Button, Object.assign({ type: 'button' }, omit(p, ['children', 'onClick', 'disabled']), {
+      disabled: ctx.submitting || p.disabled,
+      onClick: function (e) { if (p.onClick) p.onClick(e); ctx.reset(); }
+    }), p.children == null ? ctx.text('form.reset', 'Reset') : p.children);
+  }
+
+  function FormError(p) {
+    var ctx = useFormContext();
+    var addSlot = ctx.addSlot;
+    useEffect(function () { return addSlot(); }, []);
+    return ctx.formError ? h(Alert, { tone: 'danger', className: cx('g-form-error', p.className) }, ctx.formError) : null;
+  }
+
   // part: inputs
   // @exports FileInput, DownloadButton, NumberInput, MultiSelect
 
@@ -4724,6 +5243,1417 @@
       });
     }
 
+  // part: notify
+  // @exports NotificationBell, NotificationCenter
+    var NOTIFY_KEYS = ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft', 'Home', 'End'];
+
+    function notifyCount(n) { return n > 99 ? '99+' : String(n); }
+
+    function notifyPlural(t, key, n, one, other) {
+      return gridFmt(n === 1 ? t(key + '.one', one) : t(key, other), { n: n });
+    }
+
+    function notifyDate(v) {
+      if (v == null) return null;
+      var d = v instanceof Date ? v : new Date(v);
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function notifyAgo(d, now, locale) {
+      var rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+      var s = (d.getTime() - now.getTime()) / 1000, a = Math.abs(s), sign = s < 0 ? -1 : 1;
+      function span(div) { return sign * Math.max(1, Math.floor(a / div)); }
+      if (a < 45) return rtf.format(0, 'second');
+      if (a < 3600) return rtf.format(span(60), 'minute');
+      if (a < 86400) return rtf.format(span(3600), 'hour');
+      if (a < 7 * 86400) return rtf.format(span(86400), 'day');
+      return d.toLocaleDateString(locale, d.getFullYear() === now.getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function notifyGroups(items, now, locale, t) {
+      var groups = [];
+      items.forEach(function (it) {
+        var d = notifyDate(it.time), key = d ? toISO(d) : '';
+        var last = groups[groups.length - 1];
+        if (!last || last.key !== key) {
+          var label = '';
+          if (d) {
+            label = sameDay(d, now) ? t('notify.today', 'Today')
+              : sameDay(d, addDays(now, -1)) ? t('notify.yesterday', 'Yesterday')
+              : d.toLocaleDateString(locale, d.getFullYear() === now.getFullYear() ? { day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long', year: 'numeric' });
+          }
+          last = { key: key, label: label, items: [] };
+          groups.push(last);
+        }
+        last.items.push(it);
+      });
+      return groups;
+    }
+
+    function notifyNarrow() {
+      var mq = useRef(null);
+      if (!mq.current && typeof window !== 'undefined' && window.matchMedia) mq.current = window.matchMedia('(max-width: 639px)');
+      var rerender = useState(0)[1];
+      useEffect(function () {
+        var q = mq.current;
+        if (!q) return;
+        function on() { rerender(function (n) { return n + 1; }); }
+        q.addEventListener('change', on);
+        return function () { q.removeEventListener('change', on); };
+      }, []);
+      return !!mq.current && mq.current.matches;
+    }
+
+    function NotificationBell(p) {
+      var t = useT();
+      var n = p.count || 0;
+      var label = p.label || (n > 0
+        ? notifyPlural(t, 'notify.bell.unread', n, 'Notifications, {n} unread', 'Notifications, {n} unread')
+        : t('notify.title', 'Notifications'));
+      var rest = omit(p, ['count', 'label', 'className']);
+      return h(Button, Object.assign({ variant: 'ghost' }, rest, { className: cx('g-btn--icon g-nc-bell', p.className), 'aria-label': label }),
+        h(Icon, { name: 'notifications' }),
+        n > 0 && h('span', { className: 'g-nc-badge', 'aria-hidden': true }, notifyCount(n)));
+    }
+
+    function NotificationCenter(p) {
+      var t = useT(), locale = useLocale(p.locale);
+      var items = p.items || [];
+      var os = useControlled(p.open, !!p.defaultOpen), open = os[0], setOpenRaw = os[1];
+      var fs = useControlled(p.filter, p.defaultFilter || 'all'), filter = fs[0], setFilterRaw = fs[1];
+      var as = useState(null), activeId = as[0], setActiveId = as[1];
+      var ls = useState(''), live = ls[0], setLive = ls[1];
+      var narrow = notifyNarrow();
+      var wrap = useRef(null), box = useRef(null), sentinel = useRef(null);
+      var known = useRef(null), refocus = useRef(null), backToBell = useRef(false), auto = useId();
+      var now = p.now != null ? new Date(p.now) : new Date();
+      var unread = p.unreadCount != null ? p.unreadCount : items.filter(function (it) { return !it.read; }).length;
+      var shown = filter === 'unread' ? items.filter(function (it) { return !it.read; }) : items;
+      var tabId = shown.some(function (it) { return it.id === activeId; }) ? activeId : shown[0] && shown[0].id;
+      var title = p.label || t('notify.title', 'Notifications');
+      var Mobile = narrow && typeof window !== 'undefined' && window.Grid && window.Grid.BottomSheet;
+
+      function setOpen(v, returnFocus) {
+        setOpenRaw(v);
+        if (!v && returnFocus) backToBell.current = true;
+        if (!v) setLive('');
+        if (p.onOpenChange) p.onOpenChange(v);
+      }
+      function setFilter(v) { setFilterRaw(v); if (p.onFilterChange) p.onFilterChange(v); }
+      function keep(id, i) {
+        refocus.current = { id: id, i: i };
+        setTimeout(function () { refocus.current = null; }, 300);
+      }
+
+      useDismiss(wrap, open && !narrow, function () { setOpen(false, false); });
+
+      useEffect(function () {
+        if (!open && backToBell.current) {
+          backToBell.current = false;
+          var b = wrap.current && wrap.current.querySelector('.g-nc-bell');
+          if (b) b.focus();
+        }
+      }, [open]);
+
+      useEffect(function () {
+        if (!open || narrow || !box.current) return;
+        (box.current.querySelector('.g-nc-main') || box.current).focus({ preventScroll: true });
+      }, [open, narrow]);
+
+      useEffect(function () {
+        var ids = items.map(function (it) { return it.id; });
+        if (known.current && open) {
+          var fresh = ids.filter(function (id) { return known.current.indexOf(id) < 0; }).length;
+          if (fresh) setLive(notifyPlural(t, 'notify.new', fresh, '1 new notification', '{n} new notifications'));
+        }
+        known.current = ids;
+        var r = refocus.current;
+        if (r && open && box.current) {
+          refocus.current = null;
+          var el = r.id != null && box.current.querySelector('.g-nc-toggle[data-id="' + r.id + '"]');
+          if (!el) {
+            var m = box.current.querySelectorAll('.g-nc-main');
+            el = m[Math.min(r.i, m.length - 1)] || box.current.querySelector('.g-seg-item[aria-checked=true]');
+          }
+          if (el) el.focus({ preventScroll: true });
+        }
+      }, [p.items]);
+
+      useEffect(function () {
+        if (!open || !p.infinite || !p.onLoadMore || p.loading || !sentinel.current || typeof IntersectionObserver === 'undefined') return;
+        var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) p.onLoadMore(); });
+        io.observe(sentinel.current);
+        return function () { io.disconnect(); };
+      }, [open, p.infinite, p.onLoadMore, p.loading, shown.length]);
+
+      function openItem(it) {
+        if (p.onOpen) p.onOpen(it);
+        if (p.closeOnOpen !== false) setOpen(false, true);
+      }
+      function toggle(it, i) {
+        keep(it.id, i);
+        if (it.read) { if (p.onUnread) p.onUnread(it.id); }
+        else if (p.onRead) p.onRead(it.id);
+      }
+      function markAll() { keep(null, 0); if (p.onReadAll) p.onReadAll(); }
+
+      function onKey(e) {
+        if (NOTIFY_KEYS.indexOf(e.key) < 0) return;
+        var li = e.target.closest && e.target.closest('.g-nc-item');
+        if (!li) return;
+        var mains = Array.prototype.slice.call(box.current.querySelectorAll('.g-nc-main'));
+        var i = mains.indexOf(li.querySelector('.g-nc-main')), to = null;
+        if (e.key === 'ArrowDown') to = mains[Math.min(i + 1, mains.length - 1)];
+        else if (e.key === 'ArrowUp') to = mains[Math.max(i - 1, 0)];
+        else if (e.key === 'Home') to = mains[0];
+        else if (e.key === 'End') to = mains[mains.length - 1];
+        else if (e.key === 'ArrowRight' && e.target.classList.contains('g-nc-main')) to = li.querySelector('.g-nc-toggle');
+        else if (e.key === 'ArrowLeft' && e.target.classList.contains('g-nc-toggle')) to = li.querySelector('.g-nc-main');
+        if (!to) return;
+        e.preventDefault();
+        to.focus();
+      }
+
+      function row(it, i, first) {
+        var d = notifyDate(it.time), tab = it.id === tabId ? 0 : -1;
+        return h('li', { key: it.id, className: cx('g-nc-item', !it.read && 'is-unread', it.tone && 'is-' + it.tone) },
+          h('button', {
+            type: 'button', className: 'g-nc-main', tabIndex: tab, 'data-autofocus': first ? true : undefined,
+            onFocus: function () { setActiveId(it.id); }, onClick: function () { openItem(it); }
+          },
+            h('span', { className: 'g-nc-icon', 'aria-hidden': true }, h(Icon, { name: it.icon || 'notifications', size: 18 })),
+            h('span', { className: 'g-nc-text' },
+              h('span', { className: 'g-nc-name' }, !it.read && h('span', { className: 'g-sr' }, t('notify.unreadItem', 'Unread') + ': '), it.title),
+              it.body && h('span', { className: 'g-nc-desc' }, it.body),
+              d && h('time', { className: 'g-nc-time', dateTime: d.toISOString(), title: d.toLocaleString(locale) }, notifyAgo(d, now, locale))),
+            !it.read && h('span', { className: 'g-nc-dot', 'aria-hidden': true })),
+          h('button', {
+            type: 'button', className: 'g-btn g-btn--ghost g-btn--sm g-btn--icon g-nc-toggle', tabIndex: tab, 'data-id': it.id,
+            'aria-label': it.read ? t('notify.markUnread', 'Mark as unread') : t('notify.markRead', 'Mark as read'),
+            title: it.read ? t('notify.markUnread', 'Mark as unread') : t('notify.markRead', 'Mark as read'),
+            onClick: function () { toggle(it, i); }
+          }, h(Icon, { name: it.read ? 'mail' : 'done' })));
+      }
+
+      function content(kind) {
+        var groups = notifyGroups(shown, now, locale, t), idx = 0;
+        return h('div', { ref: box, className: cx('g-nc', 'is-' + kind), tabIndex: -1, onKeyDown: onKey },
+          h('div', { className: 'g-nc-top' },
+            h('div', { className: 'g-nc-head' },
+              kind === 'pop' && h('h2', { className: 'g-nc-h' }, title),
+              h('span', { className: 'g-nc-count' }, notifyPlural(t, 'notify.unread', unread, '1 unread', '{n} unread')),
+              h(Button, { variant: 'ghost', size: 'sm', icon: 'done_all', className: 'g-nc-all', disabled: unread === 0, onClick: markAll }, t('notify.markAll', 'Mark all as read'))),
+            h('div', { className: 'g-nc-filter' },
+              h(SegmentedControl, {
+                label: t('notify.filter.label', 'Filter notifications'), value: filter, onChange: setFilter,
+                items: [{ value: 'all', label: t('notify.filter.all', 'All') }, { value: 'unread', label: t('notify.filter.unread', 'Unread') }]
+              }))),
+          h('div', { className: 'g-nc-scroll g-scroll', 'aria-busy': p.loading || undefined },
+            shown.length === 0 && !p.loading && h(EmptyState, filter === 'unread'
+              ? { className: 'g-nc-empty', icon: 'notifications', title: t('notify.emptyUnread.title', 'No unread notifications'), description: t('notify.emptyUnread.desc', 'Switch to All to see earlier ones.') }
+              : { className: 'g-nc-empty', icon: 'notifications', title: t('notify.empty.title', 'You are all caught up'), description: t('notify.empty.desc', 'New notifications will show up here.') }),
+            groups.map(function (g, gi) {
+              var hid = auto + 'g' + gi;
+              return h('section', { key: g.key || 'none', className: 'g-nc-group', 'aria-labelledby': g.label ? hid : undefined, 'aria-label': g.label ? undefined : title },
+                g.label && h('h3', { id: hid, className: 'g-nc-day' }, g.label),
+                h('ul', { className: 'g-nc-list' }, g.items.map(function (it) { var n = idx++; return row(it, n, n === 0); })));
+            }),
+            p.loading && h('div', { className: 'g-nc-loading' }, h(Spinner, { size: 'sm', label: null }), h('span', null, t('notify.loading', 'Loading notifications'))),
+            p.onLoadMore && !p.loading && (p.infinite
+              ? h('div', { ref: sentinel, className: 'g-nc-sentinel', 'aria-hidden': true })
+              : h('div', { className: 'g-nc-more' }, h(Button, { variant: 'ghost', size: 'sm', onClick: p.onLoadMore }, t('notify.loadMore', 'Load more'))))));
+      }
+
+      var bell = h(NotificationBell, {
+        count: unread, onClick: function () { setOpen(!open, false); }, 'aria-expanded': open, 'aria-haspopup': 'dialog', 'aria-controls': open && !narrow ? auto : undefined
+      });
+      var layer = null;
+      if (open && !narrow) {
+        layer = h('div', {
+          id: auto, role: 'dialog', 'aria-label': title, className: 'g-pop g-popover g-nc-pop' + (p.align === 'start' ? '' : ' is-end'), style: p.width ? { width: p.width } : undefined,
+          onKeyDown: function (e) { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false, true); } }
+        }, content('pop'));
+      } else if (open && Mobile) {
+        layer = h(Mobile, { open: true, title: title, snapPoints: ['85%'], onOpenChange: function (v) { setOpen(v, true); } }, content('mob'));
+      } else if (open) {
+        layer = h(Sheet, { open: true, side: 'right', title: title, onOpenChange: function (v) { setOpen(v, true); } }, content('sheet'));
+      }
+
+      return h('div', { className: cx('g-pop-wrap g-inline g-nc-wrap', p.className), ref: wrap },
+        bell,
+        h('div', { className: 'g-sr', role: 'status', 'aria-live': 'polite' }, live),
+        layer);
+    }
+
+  // part: pix
+  // @exports QrCode, PixPayment, pixPayload, pixCrc16
+  // @previews QrCode, PixPayment, TemplateCheckout
+  function pixTlv(id, value) {
+    var n = String(value.length);
+    return id + (n.length < 2 ? '0' : '') + n + value;
+  }
+
+  function pixCrc16(text) {
+    var crc = 0xFFFF;
+    for (var i = 0; i < text.length; i++) {
+      crc ^= text.charCodeAt(i) << 8;
+      for (var b = 0; b < 8; b++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
+    }
+    return ('000' + crc.toString(16).toUpperCase()).slice(-4);
+  }
+
+  function pixAscii(value, field, max, upper) {
+    var s = String(value == null ? '' : value).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\x20-\x7e]/g, '').replace(/\s+/g, ' ').trim();
+    if (upper) s = s.toUpperCase();
+    if (!s) throw new Error('pixPayload: "' + field + '" is required');
+    if (s.length > max) throw new Error('pixPayload: "' + field + '" has ' + s.length + ' characters, the maximum is ' + max);
+    return s;
+  }
+
+  function pixPayload(o) {
+    o = o || {};
+    var key = String(o.key == null ? '' : o.key).trim();
+    if (!key) throw new Error('pixPayload: "key" is required');
+    if (!/^[\x21-\x7e]+$/.test(key)) throw new Error('pixPayload: "key" must be plain ASCII without spaces');
+    var desc = o.description ? pixAscii(o.description, 'description', 72) : '';
+    var account = pixTlv('00', 'br.gov.bcb.pix') + pixTlv('01', key) + (desc ? pixTlv('02', desc) : '');
+    if (account.length > 99) throw new Error('pixPayload: "key" and "description" are too long together (the merchant account field holds 99 characters)');
+    var amount = '';
+    if (o.amount != null && o.amount !== '') {
+      var n = Number(o.amount);
+      if (!isFinite(n) || n <= 0) throw new Error('pixPayload: "amount" must be a number greater than zero');
+      amount = n.toFixed(2);
+      if (amount.length > 13) throw new Error('pixPayload: "amount" is too large');
+    }
+    var txid = o.txid == null || o.txid === '' ? '***' : String(o.txid);
+    if (txid !== '***' && !/^[A-Za-z0-9]{1,25}$/.test(txid)) throw new Error('pixPayload: "txid" must be 1 to 25 letters or digits');
+    var body = pixTlv('00', '01') + pixTlv('26', account) + pixTlv('52', '0000') + pixTlv('53', '986') +
+      (amount ? pixTlv('54', amount) : '') + pixTlv('58', 'BR') +
+      pixTlv('59', pixAscii(o.name, 'name', 25, true)) + pixTlv('60', pixAscii(o.city, 'city', 15, true)) +
+      pixTlv('62', pixTlv('05', txid)) + '6304';
+    return body + pixCrc16(body);
+  }
+
+  // QR Code model 2, byte mode, error correction M, versions 1 to 15.
+  // Per version: [ec codewords per block, blocks in group 1, data codewords each, blocks in group 2, data codewords each]
+  var PIX_QR_M = [null,
+    [10, 1, 16, 0, 0], [16, 1, 28, 0, 0], [26, 1, 44, 0, 0], [18, 2, 32, 0, 0], [24, 2, 43, 0, 0],
+    [16, 4, 27, 0, 0], [18, 4, 31, 0, 0], [22, 2, 38, 2, 39], [22, 3, 36, 2, 37], [26, 4, 43, 1, 44],
+    [30, 1, 50, 4, 51], [22, 6, 36, 2, 37], [22, 8, 37, 1, 38], [24, 4, 40, 5, 41], [24, 5, 41, 5, 42]];
+  var PIX_QR_ALIGN = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46],
+    [6, 28, 50], [6, 30, 54], [6, 32, 58], [6, 34, 62], [6, 26, 46, 66], [6, 26, 48, 70]];
+
+  function pixUtf8(s) {
+    var e = encodeURIComponent(s), out = [];
+    for (var i = 0; i < e.length; i++) {
+      if (e.charAt(i) === '%') { out.push(parseInt(e.substr(i + 1, 2), 16)); i += 2; }
+      else out.push(e.charCodeAt(i));
+    }
+    return out;
+  }
+
+  function pixGfMul(x, y) {
+    var z = 0;
+    for (var i = 7; i >= 0; i--) {
+      z = (z << 1) ^ ((z >>> 7) * 0x11D);
+      z ^= ((y >>> i) & 1) * x;
+    }
+    return z;
+  }
+
+  function pixRsDivisor(degree) {
+    var r = [], i, j, root = 1;
+    for (i = 0; i < degree; i++) r.push(0);
+    r[degree - 1] = 1;
+    for (i = 0; i < degree; i++) {
+      for (j = 0; j < degree; j++) {
+        r[j] = pixGfMul(r[j], root);
+        if (j + 1 < degree) r[j] ^= r[j + 1];
+      }
+      root = pixGfMul(root, 2);
+    }
+    return r;
+  }
+
+  function pixRsRemainder(data, div) {
+    var r = div.map(function () { return 0; });
+    data.forEach(function (b) {
+      var f = b ^ r.shift();
+      r.push(0);
+      div.forEach(function (c, i) { r[i] ^= pixGfMul(c, f); });
+    });
+    return r;
+  }
+
+  function pixQrCodewords(bytes) {
+    var ver, info, dataCw, cc;
+    for (ver = 1; ver <= 15; ver++) {
+      info = PIX_QR_M[ver];
+      dataCw = info[1] * info[2] + info[3] * info[4];
+      cc = ver < 10 ? 8 : 16;
+      if (4 + cc + 8 * bytes.length <= dataCw * 8) break;
+    }
+    if (ver > 15) throw new Error('QrCode: the value is too long (' + bytes.length + ' bytes, the maximum is 412)');
+    var bits = [];
+    function put(v, len) { for (var i = len - 1; i >= 0; i--) bits.push((v >>> i) & 1); }
+    put(4, 4); put(bytes.length, cc);
+    bytes.forEach(function (b) { put(b, 8); });
+    put(0, Math.min(4, dataCw * 8 - bits.length));
+    while (bits.length % 8) bits.push(0);
+    for (var pad = 0xEC; bits.length < dataCw * 8; pad ^= 0xEC ^ 0x11) put(pad, 8);
+    var data = [];
+    for (var i = 0; i < bits.length; i += 8) {
+      var v = 0;
+      for (var j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
+      data.push(v);
+    }
+    var blocks = [], k = 0;
+    for (i = 0; i < info[1] + info[3]; i++) {
+      var len = i < info[1] ? info[2] : info[4];
+      blocks.push(data.slice(k, k + len));
+      k += len;
+    }
+    var div = pixRsDivisor(info[0]);
+    var ecc = blocks.map(function (b) { return pixRsRemainder(b, div); });
+    var out = [], longest = info[3] ? info[4] : info[2];
+    for (i = 0; i < longest; i++) blocks.forEach(function (b) { if (i < b.length) out.push(b[i]); });
+    for (i = 0; i < info[0]; i++) ecc.forEach(function (e) { out.push(e[i]); });
+    return { version: ver, codewords: out };
+  }
+
+  function pixQrMatrix(text) {
+    var cw = pixQrCodewords(pixUtf8(text)), ver = cw.version, size = ver * 4 + 17;
+    var m = [], fn = [], x, y, i, j;
+    for (y = 0; y < size; y++) {
+      m.push([]); fn.push([]);
+      for (x = 0; x < size; x++) { m[y].push(0); fn[y].push(false); }
+    }
+    function setFn(x, y, dark) { m[y][x] = dark ? 1 : 0; fn[y][x] = true; }
+    function bit(v, i) { return (v >>> i) & 1; }
+    function formatBits(mask) {
+      var d = mask, rem = d;
+      for (var i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+      var bits = ((d << 10) | rem) ^ 0x5412;
+      for (i = 0; i <= 5; i++) setFn(8, i, bit(bits, i));
+      setFn(8, 7, bit(bits, 6)); setFn(8, 8, bit(bits, 7)); setFn(7, 8, bit(bits, 8));
+      for (i = 9; i < 15; i++) setFn(14 - i, 8, bit(bits, i));
+      for (i = 0; i < 8; i++) setFn(size - 1 - i, 8, bit(bits, i));
+      for (i = 8; i < 15; i++) setFn(8, size - 15 + i, bit(bits, i));
+      setFn(8, size - 8, true);
+    }
+    for (i = 0; i < size; i++) { setFn(6, i, i % 2 === 0); setFn(i, 6, i % 2 === 0); }
+    [[3, 3], [size - 4, 3], [3, size - 4]].forEach(function (c) {
+      for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) {
+        var d = Math.max(Math.abs(dx), Math.abs(dy)), xx = c[0] + dx, yy = c[1] + dy;
+        if (xx >= 0 && xx < size && yy >= 0 && yy < size) setFn(xx, yy, d !== 2 && d !== 4);
+      }
+    });
+    var ap = PIX_QR_ALIGN[ver], na = ap.length;
+    for (i = 0; i < na; i++) for (j = 0; j < na; j++) {
+      if ((i === 0 && j === 0) || (i === 0 && j === na - 1) || (i === na - 1 && j === 0)) continue;
+      for (var ay = -2; ay <= 2; ay++) for (var ax = -2; ax <= 2; ax++) setFn(ap[i] + ax, ap[j] + ay, Math.max(Math.abs(ax), Math.abs(ay)) !== 1);
+    }
+    formatBits(0);
+    if (ver >= 7) {
+      var vr = ver;
+      for (i = 0; i < 12; i++) vr = (vr << 1) ^ ((vr >>> 11) * 0x1F25);
+      var vbits = (ver << 12) | vr;
+      for (i = 0; i < 18; i++) {
+        var a = size - 11 + i % 3, b = Math.floor(i / 3);
+        setFn(a, b, bit(vbits, i)); setFn(b, a, bit(vbits, i));
+      }
+    }
+    var n = 0;
+    for (var right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (var vert = 0; vert < size; vert++) for (j = 0; j < 2; j++) {
+        x = right - j;
+        y = ((right + 1) & 2) === 0 ? size - 1 - vert : vert;
+        if (!fn[y][x] && n < cw.codewords.length * 8) {
+          m[y][x] = bit(cw.codewords[n >>> 3], 7 - (n & 7));
+          n++;
+        }
+      }
+    }
+    function applyMask(mask) {
+      for (var y = 0; y < size; y++) for (var x = 0; x < size; x++) {
+        var inv;
+        switch (mask) {
+          case 0: inv = (x + y) % 2 === 0; break;
+          case 1: inv = y % 2 === 0; break;
+          case 2: inv = x % 3 === 0; break;
+          case 3: inv = (x + y) % 3 === 0; break;
+          case 4: inv = (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0; break;
+          case 5: inv = x * y % 2 + x * y % 3 === 0; break;
+          case 6: inv = (x * y % 2 + x * y % 3) % 2 === 0; break;
+          default: inv = ((x + y) % 2 + x * y % 3) % 2 === 0;
+        }
+        if (inv && !fn[y][x]) m[y][x] ^= 1;
+      }
+    }
+    function penalty() {
+      var p = 0, x, y, run, line, dark = 0;
+      function lines(get) {
+        for (var a = 0; a < size; a++) {
+          run = 1; line = [];
+          for (var c = 0; c < size; c++) {
+            line.push(get(a, c));
+            if (c > 0 && line[c] === line[c - 1]) { run++; if (run === 5) p += 3; else if (run > 5) p++; }
+            else run = 1;
+          }
+          var s = line.join('');
+          for (c = 0; c + 11 <= size; c++) {
+            var w = s.substr(c, 11);
+            if (w === '10111010000' || w === '00001011101') p += 40;
+          }
+        }
+      }
+      lines(function (a, c) { return m[a][c]; });
+      lines(function (a, c) { return m[c][a]; });
+      for (y = 0; y < size; y++) for (x = 0; x < size; x++) {
+        dark += m[y][x];
+        if (x < size - 1 && y < size - 1 && m[y][x] === m[y][x + 1] && m[y][x] === m[y + 1][x] && m[y][x] === m[y + 1][x + 1]) p += 3;
+      }
+      var total = size * size;
+      return p + (Math.ceil(Math.abs(dark * 20 - total * 10) / total) - 1) * 10;
+    }
+    var best = 0, bestScore = Infinity;
+    for (var mask = 0; mask < 8; mask++) {
+      applyMask(mask); formatBits(mask);
+      var score = penalty();
+      if (score < bestScore) { best = mask; bestScore = score; }
+      applyMask(mask);
+    }
+    applyMask(best); formatBits(best);
+    return m;
+  }
+
+  function pixQrPath(m, quiet) {
+    var d = '';
+    for (var y = 0; y < m.length; y++) {
+      for (var x = 0; x < m.length; x++) {
+        if (!m[y][x]) continue;
+        var x0 = x;
+        while (x + 1 < m.length && m[y][x + 1]) x++;
+        d += 'M' + (x0 + quiet) + ' ' + (y + quiet) + 'h' + (x - x0 + 1) + 'v1h-' + (x - x0 + 1) + 'z';
+      }
+    }
+    return d;
+  }
+
+  function QrCode(p) {
+    var t = useT();
+    var m = React.useMemo(function () {
+      try { return p.value ? pixQrMatrix(String(p.value)) : null; } catch (e) { return null; }
+    }, [p.value]);
+    var size = p.size || 192;
+    if (!m) return h('div', { className: cx('g-qr g-qr--error', p.className), role: 'alert', style: { width: size, height: size } }, t('pix.qr.error', 'Could not draw the QR code'));
+    var n = m.length + 8;
+    // Fixed colours on purpose: scanners expect dark modules on a light square, and --ink on --bg would invert in the dark theme.
+    return h('svg', {
+      className: cx('g-qr', p.className), role: 'img', 'aria-label': p.label || t('pix.qr.label', 'QR code'),
+      width: size, height: size, viewBox: '0 0 ' + n + ' ' + n, shapeRendering: 'crispEdges'
+    }, h('rect', { width: n, height: n, fill: '#fff' }), h('path', { d: pixQrPath(m, 4), fill: '#111' }));
+  }
+
+  function pixCopy(text) {
+    function legacy() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacy(); });
+    }
+    return Promise.resolve(legacy());
+  }
+
+  function pixTime(v) {
+    if (v == null || v === '') return null;
+    var n = v instanceof Date ? v.getTime() : typeof v === 'number' ? v : new Date(v).getTime();
+    return isNaN(n) ? null : n;
+  }
+
+  function pixClock(sec) {
+    var m = Math.floor(sec / 60), s = sec % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  var PIX_BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
+  function PixPayment(p) {
+    var t = useT();
+    var built = React.useMemo(function () {
+      if (p.payload) return { code: p.payload };
+      try {
+        return { code: pixPayload({ key: p.pixKey, name: p.name, city: p.city, amount: p.amount, txid: p.txid, description: p.description }) };
+      } catch (e) { return { error: e.message }; }
+    }, [p.payload, p.pixKey, p.name, p.city, p.amount, p.txid, p.description]);
+    var exp = pixTime(p.expiresAt), fixedNow = pixTime(p.now);
+    var ts = useState(Date.now), tick = ts[0], setTick = ts[1];
+    var now = fixedNow != null ? fixedNow : tick;
+    var left = exp == null ? null : Math.max(0, Math.ceil((exp - now) / 1000));
+    var status = p.status === 'paid' ? 'paid' : p.status === 'expired' || left === 0 ? 'expired' : 'waiting';
+    var live = fixedNow == null && exp != null && status === 'waiting';
+    useEffect(function () {
+      if (!live) return;
+      setTick(Date.now());
+      var id = setInterval(function () { setTick(Date.now()); }, 1000);
+      return function () { clearInterval(id); };
+    }, [live, exp]);
+    var fired = useRef(null);
+    var timedOut = left === 0 && p.status !== 'paid';
+    useEffect(function () {
+      if (!timedOut) { fired.current = null; return; }
+      if (fired.current === exp) return;
+      fired.current = exp;
+      if (p.onExpire) p.onExpire();
+    }, [timedOut, exp]);
+    var cs = useState(false), copied = cs[0], setCopied = cs[1];
+    var timer = useRef(0);
+    useEffect(function () { return function () { clearTimeout(timer.current); }; }, []);
+    function copy() {
+      pixCopy(built.code).then(function (ok) {
+        if (!ok) return;
+        setCopied(true);
+        clearTimeout(timer.current);
+        timer.current = setTimeout(function () { setCopied(false); }, 1500);
+        if (p.onCopy) p.onCopy(built.code);
+      });
+    }
+    var size = p.size || 192;
+    var amount = p.amount != null && p.amount !== '' ? PIX_BRL.format(Number(p.amount)) : null;
+    var media;
+    if (built.error) media = null;
+    else if (status === 'paid') media = h('div', { className: 'g-pix-state is-paid', style: { width: size, height: size } }, h(Icon, { name: 'check_circle', size: 48 }));
+    else if (status === 'expired') media = h('div', { className: 'g-pix-state is-expired', style: { width: size, height: size } }, h(Icon, { name: 'warning', size: 48 }));
+    else media = h(QrCode, { value: built.code, size: size, label: t('pix.qr.label', 'QR code') });
+    var copyLabel = copied ? t('pix.copied', 'Copied') : t('pix.copy', 'Copy');
+    return h('div', { className: cx('g-pix', p.className) },
+      h('div', { className: 'g-pix-box is-' + status, role: 'group', 'aria-label': t('pix.title', 'Pay with Pix') },
+        media && h('div', { className: 'g-pix-media' }, media),
+        h('div', { className: 'g-pix-main' },
+          built.error && h(Alert, { tone: 'danger', title: t('pix.error', 'Could not build the Pix code') }, built.error),
+          !built.error && h('div', { className: 'g-pix-head' },
+            amount && h('div', { className: 'g-pix-amountbox' },
+              h('span', { className: 'g-pix-label' }, t('pix.amount', 'Amount to pay')),
+              h('span', { className: 'g-pix-amount' }, amount)),
+            status === 'waiting' && left != null && h('div', { className: 'g-pix-countdown' },
+              h('span', { className: 'g-pix-label' }, t('pix.expiresIn', 'Expires in')),
+              h('span', { className: 'g-pix-time', role: 'timer' }, pixClock(left)))),
+          !built.error && status === 'waiting' && h('div', { className: 'g-pix-status', role: 'status' },
+            h(Spinner, { size: 'sm', label: '' }), t('pix.waiting', 'Waiting for payment')),
+          !built.error && status === 'paid' && h(Alert, { tone: 'success', title: t('pix.paid', 'Payment received') }, t('pix.paidHint', 'Your Pix payment was confirmed.')),
+          !built.error && status === 'expired' && h(Alert, {
+            tone: 'warning', title: t('pix.expired', 'This code expired'),
+            action: h(Button, { size: 'sm', onClick: p.onRegenerate }, t('pix.regenerate', 'Generate new code'))
+          }, t('pix.expiredHint', 'Generate a new code to pay with Pix.')),
+          !built.error && status === 'waiting' && h('div', { className: 'g-pix-copy' },
+            h(Textarea, {
+              label: t('pix.code.label', 'Pix copy and paste code'), value: built.code, readOnly: true, rows: 4, className: 'g-pix-code',
+              onFocus: function (e) { e.target.select(); }
+            }),
+            h(Button, { icon: copied ? 'check' : 'content_copy', onClick: copy }, copyLabel),
+            h('span', { className: 'g-sr', role: 'status' }, copied ? t('pix.copied', 'Copied') : '')),
+          !built.error && status === 'waiting' && h('div', { className: 'g-pix-steps' },
+            h('strong', { className: 'g-pix-label' }, t('pix.steps.title', 'How to pay')),
+            h('ol', null,
+              h('li', null, t('pix.step1', 'Open your bank app and choose Pix.')),
+              h('li', null, t('pix.step2', 'Scan the QR code, or choose Pix copy and paste and paste the code.')),
+              h('li', null, t('pix.step3', 'Check the amount and confirm the payment.')))))));
+  }
+
+  // part: pwa
+  // @exports pwa, InstallPrompt, NotificationPrompt
+
+    var pwaDeferred = null, pwaListening = false, pwaSubs = [];
+
+    function pwaWin() { return typeof window !== 'undefined' ? window : null; }
+    function pwaEmit() { pwaSubs.slice().forEach(function (f) { f(); }); }
+    function pwaSubscribe(f) {
+      pwaSubs.push(f);
+      return function () { pwaSubs = pwaSubs.filter(function (x) { return x !== f; }); };
+    }
+    function pwaUse() {
+      var s = useState(0), set = s[1];
+      useEffect(function () { return pwaSubscribe(function () { set(function (n) { return n + 1; }); }); }, []);
+    }
+
+    function pwaB64(key) {
+      var pad = '='.repeat((4 - key.length % 4) % 4);
+      var raw = atob((key + pad).replace(/-/g, '+').replace(/_/g, '/'));
+      var out = new Uint8Array(raw.length);
+      for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+      return out;
+    }
+
+    function pwaWhenReady(url) {
+      var sw = navigator.serviceWorker;
+      return sw.getRegistration().then(function (r) { return r || pwa.registerServiceWorker(url); }).then(function () { return sw.ready; });
+    }
+
+    var pwa = {
+      // Call once at app start: the browser fires beforeinstallprompt early and only once.
+      init: function () {
+        var w = pwaWin();
+        if (!w || pwaListening) return;
+        pwaListening = true;
+        w.addEventListener('beforeinstallprompt', function (e) {
+          e.preventDefault();
+          pwaDeferred = e;
+          pwaEmit();
+        });
+        w.addEventListener('appinstalled', function () { pwaDeferred = null; pwaEmit(); });
+      },
+      isStandalone: function () {
+        var w = pwaWin();
+        if (!w) return false;
+        var mq = function (q) { return !!(w.matchMedia && w.matchMedia(q).matches); };
+        return mq('(display-mode: standalone)') || mq('(display-mode: fullscreen)') || w.navigator.standalone === true;
+      },
+      platform: function () {
+        var w = pwaWin();
+        if (!w) return 'desktop';
+        var n = w.navigator, ua = n.userAgent || '';
+        if (/iPhone|iPad|iPod/.test(ua) || (n.platform === 'MacIntel' && n.maxTouchPoints > 1)) return 'ios';
+        if (/Android/i.test(ua)) return 'android';
+        return 'desktop';
+      },
+      canPromptInstall: function () { return !!pwaDeferred; },
+      // Resolves 'accepted', 'dismissed' or 'unavailable'. The event works once, so it is dropped after use.
+      promptInstall: function () {
+        var e = pwaDeferred;
+        if (!e) return Promise.resolve('unavailable');
+        pwaDeferred = null;
+        pwaEmit();
+        return Promise.resolve(e.prompt()).then(function () { return e.userChoice; }).then(function (c) { return (c && c.outcome) || 'dismissed'; });
+      },
+      notificationsSupported: function () {
+        var w = pwaWin();
+        return !!w && 'Notification' in w;
+      },
+      notificationPermission: function () {
+        var w = pwaWin();
+        return w && 'Notification' in w ? w.Notification.permission : 'unsupported';
+      },
+      // Call it straight from a click handler: browsers ignore the request without a user gesture.
+      requestNotifications: function () {
+        var w = pwaWin();
+        if (!w || !('Notification' in w)) return Promise.resolve('unsupported');
+        return new Promise(function (resolve) {
+          var r = w.Notification.requestPermission(resolve);
+          if (r && typeof r.then === 'function') r.then(resolve);
+        });
+      },
+      registerServiceWorker: function (url, options) {
+        var w = pwaWin();
+        if (!w || !w.navigator.serviceWorker) return Promise.resolve(null);
+        return w.navigator.serviceWorker.register(url || '/sw.js', options);
+      },
+      subscribePush: function (opts) {
+        var w = pwaWin();
+        if (!w || !w.navigator.serviceWorker || !('PushManager' in w)) return Promise.reject(new Error('Push is not supported in this browser'));
+        if (!opts || !opts.vapidPublicKey) return Promise.reject(new Error('vapidPublicKey is required'));
+        return pwaWhenReady(opts.serviceWorkerUrl).then(function (reg) {
+          return reg.pushManager.getSubscription().then(function (sub) {
+            return sub || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pwaB64(opts.vapidPublicKey) });
+          });
+        }).then(function (sub) { return sub.toJSON(); });
+      },
+      // Resolves the removed subscription (so the app can delete it on the server) or null.
+      unsubscribePush: function () {
+        var w = pwaWin();
+        if (!w || !w.navigator.serviceWorker) return Promise.resolve(null);
+        return w.navigator.serviceWorker.getRegistration().then(function (reg) {
+          return reg ? reg.pushManager.getSubscription() : null;
+        }).then(function (sub) {
+          if (!sub) return null;
+          var json = sub.toJSON();
+          return sub.unsubscribe().then(function () { return json; });
+        });
+      },
+      showNotification: function (title, options) {
+        var w = pwaWin();
+        if (!w || !('Notification' in w) || w.Notification.permission !== 'granted') return Promise.resolve(false);
+        var sw = w.navigator.serviceWorker;
+        var viaWorker = sw ? sw.getRegistration() : Promise.resolve(null);
+        return viaWorker.then(function (reg) {
+          if (reg) return reg.showNotification(title, options).then(function () { return true; });
+          new w.Notification(title, options);
+          return true;
+        });
+      }
+    };
+
+    function pwaRecall(key, days) {
+      try {
+        var at = +localStorage.getItem(key);
+        return !!at && Date.now() - at < days * 864e5;
+      } catch (e) { return false; }
+    }
+    function pwaRemember(key) {
+      try { localStorage.setItem(key, String(Date.now())); } catch (e) { /* storage blocked: shown again next visit */ }
+    }
+
+    function PwaCard(p) {
+      return h('div', { role: 'region', 'aria-label': p.title, className: cx('g-pwa', p.sheet && 'is-sheet', p.className) },
+        h(Icon, { name: p.icon, className: 'g-pwa-icon' }),
+        h('div', { className: 'g-pwa-text' },
+          h('strong', { className: 'g-pwa-title' }, p.title),
+          h('div', { className: 'g-pwa-body' }, p.children),
+          p.action && h('div', { className: 'g-pwa-action' }, p.action)),
+        p.onDismiss && h(IconButton, { icon: 'close', variant: 'ghost', size: 'sm', 'aria-label': p.dismissLabel, onClick: p.onDismiss }));
+    }
+
+    function InstallPrompt(p) {
+      var t = useT();
+      var ms = useState(false), mounted = ms[0], setMounted = ms[1];
+      var gone = useState(false), hidden = gone[0], setHidden = gone[1];
+      var key = p.storageKey || 'grid-pwa-install-dismissed', days = p.dismissDays == null ? 30 : p.dismissDays;
+      pwaUse();
+      useEffect(function () { pwa.init(); setMounted(true); }, []);
+      if (!mounted || hidden) return null;
+
+      var plat = p.platform || pwa.platform();
+      if (!p.demo && (pwa.isStandalone() || pwaRecall(key, days))) return null;
+      var ios = plat === 'ios';
+      if (!ios && !p.demo && !pwa.canPromptInstall()) return null;
+
+      function close() {
+        if (!p.demo) pwaRemember(key);
+        setHidden(true);
+        if (p.onDismiss) p.onDismiss();
+      }
+      function install() {
+        pwa.promptInstall().then(function (outcome) {
+          if (outcome === 'accepted') setHidden(true);
+          if (p.onInstall) p.onInstall(outcome);
+        });
+      }
+      var name = p.name ? gridFmt(t('pwa.install.titleNamed', 'Install {name}'), { name: p.name }) : t('pwa.install.title', 'Install the app');
+
+      if (ios) {
+        return h(PwaCard, {
+          className: p.className, sheet: p.variant === 'sheet', icon: 'add_to_home_screen', title: p.name ? name : t('pwa.install.ios.title', 'Install on your iPhone'),
+          onDismiss: close, dismissLabel: t('pwa.install.dismiss', 'Dismiss')
+        },
+          h('ol', { className: 'g-pwa-steps' },
+            h('li', null, t('pwa.install.ios.step1', 'Tap the Share button in the browser bar.'), ' ', h(Icon, { name: 'ios_share', className: 'g-pwa-inline' })),
+            h('li', null, t('pwa.install.ios.step2', 'Choose Add to Home Screen.'), ' ', h(Icon, { name: 'add_box', className: 'g-pwa-inline' })),
+            h('li', null, t('pwa.install.ios.step3', 'Tap Add.'))));
+      }
+      return h(PwaCard, {
+        className: p.className, sheet: p.variant === 'sheet', icon: 'add_to_home_screen', title: name,
+        onDismiss: close, dismissLabel: t('pwa.install.dismiss', 'Dismiss'),
+        action: h(Button, { variant: 'primary', size: 'sm', onClick: install }, t('pwa.install.button', 'Install'))
+      }, t('pwa.install.body', 'Add it to your home screen for quicker access and a full-screen view.'));
+    }
+
+    var PWA_NOTIFY_ICON = { 'default': 'notifications', granted: 'notifications_active', denied: 'notifications_off', unsupported: 'block', 'needs-install': 'add_to_home_screen' };
+
+    function NotificationPrompt(p) {
+      var t = useT();
+      var ms = useState(false), mounted = ms[0], setMounted = ms[1];
+      var ps = useState(null), perm = ps[0], setPerm = ps[1];
+      var bs = useState(false), busy = bs[0], setBusy = bs[1];
+      var es = useState(false), failed = es[0], setFailed = es[1];
+      var gone = useState(false), hidden = gone[0], setHidden = gone[1];
+      var key = p.storageKey || 'grid-pwa-notify-dismissed', days = p.dismissDays == null ? 14 : p.dismissDays;
+      useEffect(function () { setPerm(pwa.notificationPermission()); setMounted(true); }, []);
+      if (!mounted || hidden) return null;
+
+      var plat = p.platform || pwa.platform();
+      var state = p.state || (plat === 'ios' && !pwa.isStandalone() ? 'needs-install' : perm === 'unsupported' ? 'unsupported' : perm);
+      if (state === 'default' && !p.state && pwaRecall(key, days)) return null;
+
+      function enable() {
+        setBusy(true); setFailed(false);
+        pwa.requestNotifications().then(function (r) {
+          setPerm(r);
+          if (p.onPermission) p.onPermission(r);
+          if (r === 'granted' && p.vapidPublicKey) {
+            return pwa.subscribePush({ vapidPublicKey: p.vapidPublicKey, serviceWorkerUrl: p.serviceWorkerUrl }).then(function (sub) {
+              if (p.onSubscribe) p.onSubscribe(sub);
+            });
+          }
+        }).catch(function (e) {
+          setFailed(true);
+          if (p.onError) p.onError(e);
+        }).then(function () { setBusy(false); });
+      }
+      function later() { if (!p.state) pwaRemember(key); setHidden(true); }
+
+      var title, body, action, dismiss;
+      if (state === 'granted') {
+        title = t('pwa.notify.granted.title', 'Notifications are on');
+        body = t('pwa.notify.granted.body', 'You will get notices on this device.');
+      } else if (state === 'denied') {
+        title = t('pwa.notify.denied.title', 'Notifications are blocked');
+        body = [t('pwa.notify.denied.body', 'To turn them back on, change the permission in your settings.'), ' ',
+          plat === 'ios' ? t('pwa.notify.denied.ios', 'Open Settings, find this app, tap Notifications and allow them.')
+            : plat === 'android' ? t('pwa.notify.denied.android', 'Open Android Settings, Apps, this app, Notifications, and allow them. In the browser, use the lock icon next to the address.')
+              : t('pwa.notify.denied.desktop', 'Click the lock icon next to the address and set Notifications to Allow.')].join('');
+      } else if (state === 'unsupported') {
+        title = t('pwa.notify.unsupported.title', 'Notifications are not available');
+        body = t('pwa.notify.unsupported.body', 'This browser cannot show notifications. Try Chrome, Edge, Firefox or Safari.');
+      } else if (state === 'needs-install') {
+        title = t('pwa.notify.install.title', 'Install the app first');
+        body = t('pwa.notify.install.body', 'On iPhone and iPad, notifications only work after you add the app to your home screen. Tap Share, then Add to Home Screen, and open it from there.');
+      } else {
+        title = p.title || t('pwa.notify.title', 'Stay up to date');
+        body = p.description || t('pwa.notify.body', 'Get a notice when something needs your attention. You can turn it off at any time.');
+        action = h(Button, { variant: 'primary', size: 'sm', loading: busy, onClick: enable }, t('pwa.notify.enable', 'Turn on'));
+        dismiss = later;
+      }
+      return h(PwaCard, {
+        className: p.className, icon: PWA_NOTIFY_ICON[state] || PWA_NOTIFY_ICON['default'], title: title, action: action,
+        onDismiss: dismiss, dismissLabel: t('pwa.notify.later', 'Not now')
+      }, body, failed && h('div', { role: 'alert', className: 'g-pwa-error' }, t('pwa.notify.error', 'Could not turn on notifications. Try again.')));
+    }
+
+  // part: schedule
+  // @exports WeekView, DayView, MonthView, Agenda, ScheduleToolbar
+
+    var SCHED_SLOT_PX = { 15: 18, 30: 28, 60: 44 };
+    var SCHED_MIN = 15;
+    var SCHED_ICON = { warning: 'schedule', danger: 'cancel' };
+
+    // Dates come in as Date or 'YYYY-MM-DD' / 'YYYY-MM-DDTHH:mm' (local time) and go out as 'YYYY-MM-DDTHH:mm'.
+    function schedDate(v) {
+      if (!v) return null;
+      if (v instanceof Date) return new Date(v.getTime());
+      var m = /^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d))?/.exec(v);
+      return m ? new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) : null;
+    }
+    function schedStr(d) { return toISO(d) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+    function schedDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+    function schedAt(day, min) { return new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, min); }
+    function schedMin(d, day) { return Math.round((d.getTime() - day.getTime()) / 60000); }
+    function schedKey(id, col) { return id + '@' + col.key; }
+
+    function schedNorm(events) {
+      return (events || []).map(function (ev) {
+        var s = schedDate(ev.start), e = schedDate(ev.end) || s;
+        return s && { ev: ev, id: String(ev.id), s: s, e: e < s ? s : e, allDay: !!ev.allDay, rid: ev.resourceId };
+      }).filter(Boolean);
+    }
+    function schedCmp(a, b) { return (+b.allDay) - (+a.allDay) || a.s - b.s || a.e - b.e; }
+    // The last day an event touches: one that ends at midnight sharp does not reach the next day.
+    function schedLast(it) {
+      var d = schedDay(it.e);
+      return !it.allDay && it.e > it.s && it.e.getTime() === d.getTime() ? addDays(d, -1) : d;
+    }
+    function schedOn(it, day) { return schedDay(it.s) <= day && day <= schedLast(it); }
+
+    function schedStatus(t, ev, neutral) {
+      var tone = ev.tone || 'neutral';
+      if (ev.status) return ev.status;
+      if (tone === 'warning') return t('schedule.pending', 'Pending');
+      if (tone === 'danger') return t('schedule.cancelled', 'Cancelled');
+      return neutral ? t('schedule.confirmed', 'Confirmed') : '';
+    }
+    function schedRange(tf, it) {
+      if (it.allDay) return '';
+      return it.e > it.s ? tf.format(it.s) + ' - ' + tf.format(it.e) : tf.format(it.s);
+    }
+    function schedCount(t, n) {
+      return n === 1 ? t('schedule.events.one', '1 event') : gridFmt(t('schedule.events', '{n} events'), { n: n });
+    }
+
+    // Splits events that overlap in time into side-by-side columns. Sets col and cols on each segment.
+    function schedLayout(segs) {
+      var list = segs.slice().sort(function (a, b) { return a.s - b.s || b.e - a.e; });
+      var cluster = [], ends = [], clusterEnd = 0;
+      function flush() {
+        cluster.forEach(function (x) { x.cols = ends.length; });
+        cluster = [];
+        ends = [];
+      }
+      list.forEach(function (x) {
+        if (cluster.length && x.s >= clusterEnd) flush();
+        var c = 0;
+        while (c < ends.length && ends[c] > x.s) c++;
+        ends[c] = x.e;
+        x.col = c;
+        cluster.push(x);
+        clusterEnd = cluster.length === 1 ? x.e : Math.max(clusterEnd, x.e);
+      });
+      flush();
+    }
+
+    // Timed events of one column as minutes inside the visible range [r0, r1].
+    function schedSegs(items, col, r0, r1) {
+      var out = [];
+      items.forEach(function (it) {
+        if (it.allDay || (col.rid !== undefined && it.rid !== col.rid)) return;
+        var s = schedMin(it.s, col.date), e = Math.max(schedMin(it.e, col.date), s + SCHED_MIN);
+        if (e <= r0 || s >= r1) return;
+        out.push({ it: it, s: Math.max(s, r0), e: Math.min(e, r1), bot: e > r1 });
+      });
+      return out;
+    }
+
+    function schedOff(col, p, r0, r1) {
+      var out = [];
+      function pct(m) { return Math.max(0, Math.min(100, (m - r0) / (r1 - r0) * 100)); }
+      if (p.workDays && p.workDays.indexOf(col.date.getDay()) < 0) return [[0, 100]];
+      if (p.workStart != null && p.workStart * 60 > r0) out.push([0, pct(p.workStart * 60)]);
+      if (p.workEnd != null && p.workEnd * 60 < r1) out.push([pct(p.workEnd * 60), 100]);
+      return out;
+    }
+
+    function useSchedNow(prop) {
+      var cs = useState(function () { return new Date(); }), clock = cs[0], setClock = cs[1], fixed = !!prop;
+      useEffect(function () {
+        if (fixed) return;
+        var id = setInterval(function () { setClock(new Date()); }, 60000);
+        return function () { clearInterval(id); };
+      }, [fixed]);
+      return schedDate(prop) || clock;
+    }
+
+    function SchedGrid(p) {
+      var t = useT(), locale = useLocale(p.locale), auto = useId();
+      var slot = p.slot || 30, canEdit = !p.readOnly;
+      var r0 = (p.startHour == null ? 8 : p.startHour) * 60, r1 = Math.min(24, p.endHour == null ? 18 : p.endHour) * 60, range = r1 - r0;
+      var slotPx = SCHED_SLOT_PX[slot] || 28, hourPx = slotPx * 60 / slot;
+      var tf = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
+      var df = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' });
+      var cols = p.cols, now = p.now;
+      var ds = useState(null), drag = ds[0], setDrag = ds[1];
+      var as = useState(null), active = as[0], setActive = as[1];
+      var ms = useState(''), msg = ms[0], setMsg = ms[1];
+      var rootRef = useRef(null), colEls = useRef([]), els = useRef({}), nav = useRef([]);
+      var focusId = useRef(null), dragged = useRef(false), latest = useRef(null);
+      useHoldGuard(rootRef);
+
+      React.useLayoutEffect(function () {
+        var id = focusId.current;
+        if (id == null) return;
+        focusId.current = null;
+        var k = Object.keys(els.current).find(function (x) { return els.current[x].getAttribute('data-eid') === id; });
+        if (k) els.current[k].focus({ preventScroll: true });
+      });
+
+      var shown = drag && drag.kind !== 'create' ? p.items.map(function (it) {
+        return it.id === drag.id ? Object.assign({}, it, { s: drag.s, e: drag.e, rid: drag.rid }) : it;
+      }) : p.items;
+      var data = cols.map(function (col) {
+        var segs = schedSegs(shown, col, r0, r1);
+        schedLayout(segs);
+        var all = shown.filter(function (it) { return it.allDay && schedOn(it, col.date) && (col.rid === undefined || it.rid === col.rid); }).sort(schedCmp);
+        return { col: col, segs: segs, all: all, off: schedOff(col, p, r0, r1) };
+      });
+      var hasAll = p.allDayRow || data.some(function (c) { return c.all.length; });
+
+      nav.current = data.map(function (c) {
+        var timed = c.segs.slice().sort(function (a, b) { return a.s - b.s || a.e - b.e; });
+        return c.all.map(function (it) { return { key: schedKey(it.id, c.col), s: -1 }; })
+          .concat(timed.map(function (sg) { return { key: schedKey(sg.it.id, c.col), s: sg.s }; }));
+      });
+      var activeKey = '';
+      if (nav.current.some(function (l) { return l.some(function (x) { return x.key === active; }); })) activeKey = active;
+      else nav.current.some(function (l) { if (l.length) { activeKey = l[0].key; return true; } });
+
+      function openEv(ev) { if (p.onOpen) p.onOpen(ev); }
+      function rect(ci) { return colEls.current[ci].getBoundingClientRect(); }
+      function rawAt(ci, y) { var r = rect(ci); return r0 + clamp((y - r.top) / r.height) * range; }
+      function snap(m) { return Math.round(m / slot) * slot; }
+      function floorSlot(m) { return Math.min(Math.floor(m / slot) * slot, r1 - slot); }
+      function nearest(x) {
+        var ci = 0, best = Infinity;
+        colEls.current.forEach(function (el, i) {
+          var r = el.getBoundingClientRect(), d = x < r.left ? r.left - x : x > r.right ? x - r.right : 0;
+          if (d < best) { best = d; ci = i; }
+        });
+        return ci;
+      }
+
+      // Shared pointer flow: a mouse or pen drags after 5px, touch after a 300ms hold. handlers.end gets (cancelled, started).
+      function track(e, el, handlers) {
+        var pid = e.pointerId, sx = e.clientX, sy = e.clientY, started = false;
+        var hold = dragHold(e, el, false);
+        dragged.current = false;
+        function stop() {
+          window.removeEventListener('pointermove', move);
+          window.removeEventListener('pointerup', up);
+          window.removeEventListener('pointercancel', up);
+          window.removeEventListener('keydown', key);
+          hold.end();
+          document.body.classList.remove('g-dragging');
+        }
+        function move(ev) {
+          if (ev.pointerId !== pid) return;
+          if (!hold.armed) {
+            if (hold.slipped(ev)) stop();
+            return;
+          }
+          if (!started) {
+            if (Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) < 5) return;
+            started = true;
+            dragged.current = true;
+            // Capture can fail for a pointer that is not really down; the window listeners still work.
+            try { rootRef.current.setPointerCapture(pid); } catch (err) { }
+            document.body.classList.add('g-dragging');
+          }
+          ev.preventDefault();
+          handlers.move(ev.clientX, ev.clientY);
+        }
+        function up(ev) {
+          if (ev.pointerId !== pid) return;
+          stop();
+          handlers.end(ev.type === 'pointercancel', started);
+        }
+        function key(ev) {
+          if (ev.key !== 'Escape') return;
+          stop();
+          handlers.end(true, started);
+        }
+        window.addEventListener('pointermove', move, { passive: false });
+        window.addEventListener('pointerup', up);
+        window.addEventListener('pointercancel', up);
+        window.addEventListener('keydown', key);
+      }
+
+      function onColDown(e, ci) {
+        if (e.button !== 0 || !canEdit || e.target.closest('.g-sched-ev, .g-sched-chip')) return;
+        var col = cols[ci], a = floorSlot(rawAt(ci, e.clientY));
+        track(e, colEls.current[ci], {
+          move: function (x, y) {
+            var b = floorSlot(rawAt(ci, y));
+            latest.current = { kind: 'create', ci: ci, s: Math.min(a, b), e: Math.min(Math.max(a, b) + slot, r1) };
+            setDrag(latest.current);
+          },
+          end: function (cancelled, started) {
+            var l = latest.current;
+            latest.current = null;
+            setDrag(null);
+            if (cancelled) return;
+            if (!started || !l) { if (p.onSlotClick) p.onSlotClick(schedStr(schedAt(col.date, a)), col.rid); return; }
+            if (p.onCreate) p.onCreate(schedStr(schedAt(col.date, l.s)), schedStr(schedAt(col.date, l.e)), col.rid);
+          }
+        });
+      }
+
+      function onEvDown(e, sg, ci, kind) {
+        dragged.current = false;
+        if (e.button !== 0 || !canEdit) return;
+        var it = sg.it, col = cols[ci], el = e.currentTarget.closest('.g-sched-ev');
+        var dur = Math.max(it.e - it.s, SCHED_MIN * 60000), startMin = schedMin(it.s, col.date);
+        var grab = rawAt(ci, e.clientY) - startMin;
+        track(e, el, {
+          move: function (x, y) {
+            var l;
+            if (kind === 'move') {
+              var k = nearest(x), m = Math.max(r0, Math.min(r1 - slot, snap(rawAt(k, y) - grab))), s = schedAt(cols[k].date, m);
+              l = { kind: 'move', id: it.id, s: s, e: new Date(s.getTime() + dur), rid: cols[k].rid !== undefined ? cols[k].rid : it.rid };
+            } else {
+              var em = Math.max(startMin + slot, Math.min(r1, snap(rawAt(ci, y))));
+              l = { kind: 'resize', id: it.id, s: it.s, e: schedAt(col.date, em), rid: it.rid };
+            }
+            latest.current = l;
+            setDrag(l);
+          },
+          end: function (cancelled, started) {
+            var l = latest.current;
+            latest.current = null;
+            setDrag(null);
+            if (cancelled || !started || !l) return;
+            if (l.s.getTime() === it.s.getTime() && l.e.getTime() === it.e.getTime() && l.rid === it.rid) return;
+            focusId.current = it.id;
+            if (p.onChange) p.onChange(it.ev, { start: schedStr(l.s), end: schedStr(l.e), resourceId: l.rid });
+            setMsg(gridFmt(t('schedule.changed', '{title} changed to {when}'), {
+              title: it.ev.title, when: df.format(l.s) + ', ' + tf.format(l.s) + ' - ' + tf.format(l.e)
+            }));
+          }
+        });
+      }
+
+      function onEvKey(e, key, ev) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEv(ev); return; }
+        var dir = { ArrowDown: [0, 1], ArrowUp: [0, -1], ArrowRight: [1, 0], ArrowLeft: [-1, 0] }[e.key];
+        if (!dir) return;
+        var ci = -1, i = -1;
+        nav.current.forEach(function (l, c) { l.forEach(function (x, j) { if (x.key === key) { ci = c; i = j; } }); });
+        if (ci < 0) return;
+        var target = null;
+        if (dir[1]) target = nav.current[ci][i + dir[1]];
+        else {
+          var c = ci + dir[0], from = nav.current[ci][i].s;
+          while (c >= 0 && c < nav.current.length && !nav.current[c].length) c += dir[0];
+          if (c >= 0 && c < nav.current.length) {
+            target = nav.current[c].reduce(function (b, x) { return !b || Math.abs(x.s - from) < Math.abs(b.s - from) ? x : b; }, null);
+          }
+        }
+        if (!target) return;
+        e.preventDefault();
+        els.current[target.key].focus();
+      }
+
+      function ref(key) {
+        return function (el) { if (el) els.current[key] = el; else delete els.current[key]; };
+      }
+
+      function renderSeg(sg, ci) {
+        var it = sg.it, ev = it.ev, tone = ev.tone || 'neutral', key = schedKey(it.id, cols[ci]);
+        var mins = sg.e - sg.s, status = schedStatus(t, ev), time = schedRange(tf, it);
+        var isDrag = drag && drag.kind !== 'create' && drag.id === it.id;
+        return h('div', {
+          key: key, ref: ref(key), role: 'button', tabIndex: key === activeKey ? 0 : -1, 'data-eid': it.id,
+          'aria-label': [ev.title, time, status].filter(Boolean).join(', '),
+          className: cx('g-sched-ev', 'g-sched-ev--' + tone, mins <= 30 && 'is-short', mins >= 60 && 'is-tall', sg.col > 0 && 'is-sub', isDrag && 'is-dragging', canEdit && 'g-sched-grab'),
+          style: { top: (sg.s - r0) / range * 100 + '%', height: mins / range * 100 + '%', left: sg.col / sg.cols * 100 + '%', width: 100 / sg.cols + '%' },
+          onFocus: function () { setActive(key); },
+          onPointerDown: function (e) { onEvDown(e, sg, ci, 'move'); },
+          onClick: function () { if (dragged.current) dragged.current = false; else openEv(ev); },
+          onKeyDown: function (e) { onEvKey(e, key, ev); }
+        },
+          p.renderEvent ? p.renderEvent(ev) : h(React.Fragment, null,
+            h('span', { className: 'g-sched-ev-main' },
+              SCHED_ICON[tone] && h(Icon, { name: SCHED_ICON[tone], size: 12 }),
+              h('span', { className: 'g-sched-ev-title' }, ev.title)),
+            h('span', { className: 'g-sched-ev-time' }, time),
+            ev.location && h('span', { className: 'g-sched-ev-loc' }, ev.location)),
+          status && h('span', { className: 'g-sr' }, ', ' + status),
+          canEdit && !sg.bot && h('span', {
+            className: 'g-sched-resize', 'aria-hidden': true,
+            onPointerDown: function (e) { e.stopPropagation(); onEvDown(e, sg, ci, 'resize'); }
+          }));
+      }
+
+      function renderAll(it, ci) {
+        var ev = it.ev, tone = ev.tone || 'neutral', key = schedKey(it.id, cols[ci]), status = schedStatus(t, ev);
+        return h('div', {
+          key: key, ref: ref(key), role: 'button', tabIndex: key === activeKey ? 0 : -1, 'data-eid': it.id,
+          'aria-label': [ev.title, t('schedule.allDay', 'All day'), status].filter(Boolean).join(', '),
+          className: cx('g-sched-chip', 'g-sched-chip--' + tone),
+          onFocus: function () { setActive(key); },
+          onClick: function () { openEv(ev); },
+          onKeyDown: function (e) { onEvKey(e, key, ev); }
+        }, SCHED_ICON[tone] && h(Icon, { name: SCHED_ICON[tone], size: 12 }), h('span', { className: 'g-sched-chip-title' }, ev.title));
+      }
+
+      var hours = [];
+      for (var hr = Math.ceil(r0 / 60); hr * 60 < r1; hr++) hours.push(hr);
+
+      return h(React.Fragment, null, h('div', {
+        ref: rootRef, role: 'grid', 'aria-label': p.label, 'aria-describedby': auto + 'h', 'aria-readonly': p.readOnly || undefined,
+        className: cx('g-sched', p.className),
+        style: { '--sched-n': cols.length, '--sched-hours': range / 60, '--sched-hour': hourPx + 'px', '--sched-slot': slotPx + 'px', maxHeight: p.height }
+      },
+        h('p', { id: auto + 'h', className: 'g-sr', 'aria-hidden': true }, t('schedule.help', 'Use the arrow keys to move between events and Enter to open one.')),
+        h('div', { className: 'g-sched-inner', role: 'presentation' },
+          h('div', { role: 'row', className: 'g-sched-row g-sched-head' },
+            h('div', { className: 'g-sched-gutter', 'aria-hidden': true }),
+            cols.map(function (col) {
+              return h('div', { key: col.key, role: 'columnheader', 'aria-current': col.today ? 'date' : undefined, className: cx('g-sched-colhead', col.today && 'is-today') }, col.head);
+            })),
+          hasAll && h('div', { role: 'row', className: 'g-sched-row g-sched-allday' },
+            h('div', { role: 'rowheader', className: 'g-sched-gutter g-sched-alldaylabel' }, t('schedule.allDay', 'All day')),
+            data.map(function (c, ci) {
+              return h('div', { key: c.col.key, role: 'gridcell', 'aria-label': c.col.aria, className: 'g-sched-adcell' }, c.all.map(function (it) { return renderAll(it, ci); }));
+            })),
+          h('div', { role: 'row', className: 'g-sched-row g-sched-body' },
+            h('div', { className: 'g-sched-gutter g-sched-hours', 'aria-hidden': true },
+              hours.map(function (hrs) {
+                return h('span', { key: hrs, className: 'g-sched-hr', style: { top: (hrs * 60 - r0) / range * 100 + '%' } }, tf.format(new Date(2000, 0, 1, hrs)));
+              })),
+            data.map(function (c, ci) {
+              var nm = now && sameDay(now, c.col.date) ? schedMin(now, c.col.date) : -1;
+              return h('div', {
+                key: c.col.key, role: 'gridcell', 'aria-label': c.col.aria, 'data-col': ci,
+                ref: function (el) { if (el) colEls.current[ci] = el; },
+                className: cx('g-sched-col', canEdit && 'g-sched-grab'),
+                onPointerDown: function (e) { onColDown(e, ci); }
+              },
+                c.off.map(function (o, i) { return h('div', { key: 'o' + i, className: 'g-sched-off', style: { top: o[0] + '%', height: o[1] - o[0] + '%' } }); }),
+                c.segs.map(function (sg) { return renderSeg(sg, ci); }),
+                nm >= r0 && nm <= r1 && h('div', { className: 'g-sched-now', style: { top: (nm - r0) / range * 100 + '%' } }),
+                drag && drag.kind === 'create' && drag.ci === ci && h('div', {
+                  className: 'g-sched-ghost', 'aria-hidden': true,
+                  style: { top: (drag.s - r0) / range * 100 + '%', height: (drag.e - drag.s) / range * 100 + '%' }
+                }, tf.format(schedAt(c.col.date, drag.s)) + ' - ' + tf.format(schedAt(c.col.date, drag.e))));
+            })))),
+        h('div', { className: 'g-sr', 'aria-live': 'polite' }, msg));
+    }
+
+    function WeekView(p) {
+      var t = useT(), locale = useLocale(p.locale), ws = p.weekStart || 0, now = useSchedNow(p.now);
+      var base = schedDay(schedDate(p.date) || new Date());
+      var first = addDays(base, -((base.getDay() - ws + 7) % 7));
+      var wd = new Intl.DateTimeFormat(locale, { weekday: 'short' }), dn = new Intl.DateTimeFormat(locale, { day: 'numeric' });
+      var full = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' });
+      var cols = [];
+      for (var i = 0; i < 7; i++) {
+        var d = addDays(first, i), today = sameDay(d, now);
+        cols.push({
+          key: toISO(d), date: d, today: today, aria: full.format(d),
+          head: h(React.Fragment, null, h('span', { className: 'g-sched-wd' }, wd.format(d)), h('span', { className: 'g-sched-dn g-tnum' }, dn.format(d)))
+        });
+      }
+      return h(SchedGrid, Object.assign({}, p, { cols: cols, items: schedNorm(p.events), now: now, label: p.label || t('schedule.weekLabel', 'Week schedule') }));
+    }
+
+    function DayView(p) {
+      var t = useT(), locale = useLocale(p.locale), now = useSchedNow(p.now);
+      var d = schedDay(schedDate(p.date) || new Date());
+      var wd = new Intl.DateTimeFormat(locale, { weekday: 'short' }), dn = new Intl.DateTimeFormat(locale, { day: 'numeric' });
+      var full = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(d);
+      var today = sameDay(d, now), resources = p.resources;
+      var cols = resources && resources.length ? resources.map(function (r) {
+        return {
+          key: String(r.id), date: d, rid: r.id, today: today, aria: r.name + ', ' + full,
+          head: h('span', { className: 'g-sched-res' }, h('span', { className: 'g-sched-res-name' }, r.name), r.sub && h('span', { className: 'g-sched-res-sub' }, r.sub))
+        };
+      }) : [{
+        key: toISO(d), date: d, today: today, aria: full,
+        head: h(React.Fragment, null, h('span', { className: 'g-sched-wd' }, wd.format(d)), h('span', { className: 'g-sched-dn g-tnum' }, dn.format(d)))
+      }];
+      return h(SchedGrid, Object.assign({}, p, { cols: cols, items: schedNorm(p.events), now: now, label: p.label || t('schedule.dayLabel', 'Day schedule') }));
+    }
+
+    function MonthView(p) {
+      var t = useT(), locale = useLocale(p.locale), ws = p.weekStart || 0, now = useSchedNow(p.now), max = p.maxEvents || 3;
+      var base = schedDay(schedDate(p.date) || new Date()), y = base.getFullYear(), m = base.getMonth();
+      var first = new Date(y, m, 1), last = new Date(y, m + 1, 0);
+      var start = addDays(first, -((first.getDay() - ws + 7) % 7)), end = addDays(last, 6 - ((last.getDay() - ws + 7) % 7));
+      var count = Math.round((end - start) / 864e5) + 1, weeks = [];
+      for (var i = 0; i < count; i += 7) weeks.push(Array.apply(null, Array(7)).map(function (_, j) { return addDays(start, i + j); }));
+      var wdf = new Intl.DateTimeFormat(locale, { weekday: 'short' });
+      var full = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' });
+      var tf = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
+      var items = schedNorm(p.events).sort(schedCmp);
+      var fs = useState(null), focusIso = fs[0], setFocus = fs[1];
+      var rootRef = useRef(null);
+      var inGrid = focusIso && focusIso >= toISO(start) && focusIso <= toISO(end);
+      var roving = inGrid ? focusIso : toISO(base);
+
+      function onDayKey(e, d) {
+        var step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+        if (!step) return;
+        var n = addDays(d, step);
+        if (n < start || n > end) return;
+        e.preventDefault();
+        var b = rootRef.current.querySelector('[data-iso="' + toISO(n) + '"]');
+        if (b) b.focus();
+      }
+
+      function chip(it, tab, wide) {
+        var ev = it.ev, tone = ev.tone || 'neutral', status = schedStatus(t, ev);
+        return h('button', {
+          key: it.id, type: 'button', tabIndex: tab ? 0 : -1,
+          className: cx('g-sched-chip', 'g-sched-chip--' + tone, wide && 'is-wide'),
+          'aria-label': [ev.title, it.allDay ? t('schedule.allDay', 'All day') : schedRange(tf, it), status].filter(Boolean).join(', '),
+          onClick: function () { if (p.onOpen) p.onOpen(ev); }
+        },
+          SCHED_ICON[tone] && h(Icon, { name: SCHED_ICON[tone], size: 12 }),
+          !it.allDay && h('span', { className: 'g-sched-chip-time' }, wide ? schedRange(tf, it) : tf.format(it.s)),
+          h('span', { className: 'g-sched-chip-title' }, ev.title));
+      }
+
+      return h('div', { ref: rootRef, role: 'grid', 'aria-label': p.label || t('schedule.monthLabel', 'Month calendar'), className: cx('g-month', p.className) },
+        h('div', { role: 'row', className: 'g-month-row g-month-head' },
+          weeks[0].map(function (d) { return h('div', { key: d.getDay(), role: 'columnheader', className: 'g-month-wd' }, wdf.format(d)); })),
+        weeks.map(function (week) {
+          return h('div', { key: toISO(week[0]), role: 'row', className: 'g-month-row' }, week.map(function (d, col) {
+            var iso = toISO(d), evs = items.filter(function (it) { return schedOn(it, d); }), tab = iso === roving, today = sameDay(d, now);
+            return h('div', { key: iso, role: 'gridcell', className: cx('g-month-cell', d.getMonth() !== m && 'is-out') },
+              h('button', {
+                type: 'button', 'data-iso': iso, tabIndex: tab ? 0 : -1, 'aria-current': today ? 'date' : undefined,
+                className: cx('g-month-day g-tnum', today && 'is-today'),
+                'aria-label': full.format(d) + (evs.length ? ', ' + schedCount(t, evs.length) : ''),
+                onFocus: function () { setFocus(iso); },
+                onClick: function () { if (p.onDayClick) p.onDayClick(iso); },
+                onKeyDown: function (e) { onDayKey(e, d); }
+              }, d.getDate()),
+              evs.slice(0, max).map(function (it) { return chip(it, tab); }),
+              evs.length > max && h(Popover, {
+                label: full.format(d), align: col > 3 ? 'end' : undefined, width: 280,
+                trigger: h('button', { type: 'button', tabIndex: tab ? 0 : -1, className: 'g-sched-more' }, gridFmt(t('schedule.more', '+{n} more'), { n: evs.length - max }))
+              },
+                h('div', { className: 'g-month-pop' },
+                  h('strong', { className: 'g-month-pop-title' }, full.format(d)),
+                  h('ul', { className: 'g-month-pop-list' }, evs.map(function (it) { return h('li', { key: it.id }, chip(it, true, true)); })))));
+          }));
+        }));
+    }
+
+    function Agenda(p) {
+      var t = useT(), locale = useLocale(p.locale), now = useSchedNow(p.now);
+      var step = p.pageSize || 8;
+      var ls = useState(step), limit = ls[0], setLimit = ls[1];
+      var tf = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
+      var df = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' });
+      var from = schedDate(p.date) && schedDay(schedDate(p.date)), to = from && p.days ? addDays(from, p.days) : null;
+      var names = {};
+      (p.resources || []).forEach(function (r) { names[r.id] = r.name; });
+      var items = schedNorm(p.events).filter(function (it) {
+        var d = schedDay(it.s);
+        return !from || (d >= from && (!to || d < to));
+      }).sort(function (a, b) { return schedDay(a.s) - schedDay(b.s) || schedCmp(a, b); });
+      var shown = items.slice(0, limit), groups = [];
+      shown.forEach(function (it) {
+        var day = schedDay(it.s), g = groups[groups.length - 1];
+        if (!g || g.day.getTime() !== day.getTime()) groups.push(g = { day: day, items: [] });
+        g.items.push(it);
+      });
+      var Row = p.onOpen ? 'button' : 'div';
+
+      return h('section', { 'aria-label': p.label || t('schedule.agendaLabel', 'Agenda'), className: cx('g-agenda', p.className) },
+        groups.map(function (g) {
+          return h('div', { key: toISO(g.day), className: 'g-agenda-day' },
+            h('h3', { className: 'g-agenda-head', 'aria-current': sameDay(g.day, now) ? 'date' : undefined }, df.format(g.day)),
+            h('ul', { className: 'g-agenda-list' }, g.items.map(function (it) {
+              var ev = it.ev, tone = ev.tone || 'neutral';
+              var sub = [ev.location, names[it.rid]].filter(Boolean).join(', ');
+              return h('li', { key: it.id },
+                h(Row, Object.assign({ className: 'g-agenda-row' }, p.onOpen ? { type: 'button', onClick: function () { p.onOpen(ev); } } : {}),
+                  h('span', { className: 'g-agenda-time' }, it.allDay ? t('schedule.allDay', 'All day') : schedRange(tf, it)),
+                  h('span', { className: 'g-agenda-main' },
+                    h('span', { className: cx('g-agenda-title', tone === 'danger' && 'is-cancelled') }, ev.title),
+                    sub && h('span', { className: 'g-agenda-sub' }, sub)),
+                  h(Badge, { tone: tone }, schedStatus(t, ev, true))));
+            })));
+        }),
+        !items.length && h('div', { className: 'g-agenda-empty' }, t('schedule.empty', 'No events')),
+        items.length > shown.length && h('div', { className: 'g-agenda-foot' },
+          h(Button, { onClick: function () { setLimit(limit + step); if (p.onLoadMore) p.onLoadMore(); } }, t('schedule.loadMore', 'Load more'))));
+    }
+
+    function ScheduleToolbar(p) {
+      var t = useT(), locale = useLocale(p.locale), view = p.view || 'week', ws = p.weekStart || 0, span = p.agendaDays || 14;
+      var d = schedDay(schedDate(p.date) || new Date());
+      var views = p.views || ['day', 'week', 'month', 'agenda'];
+      var labels = { day: t('schedule.day', 'Day'), week: t('schedule.week', 'Week'), month: t('schedule.month', 'Month'), agenda: t('schedule.agenda', 'Agenda') };
+      var range = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' });
+      var title;
+      if (view === 'day') title = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+      else if (view === 'month') title = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(d);
+      else {
+        var a = view === 'week' ? addDays(d, -((d.getDay() - ws + 7) % 7)) : d;
+        title = range.formatRange(a, addDays(a, view === 'week' ? 6 : span - 1));
+      }
+      function go(next) { if (p.onDateChange) p.onDateChange(toISO(next)); }
+      function move(n) {
+        go(view === 'day' ? addDays(d, n) : view === 'week' ? addDays(d, 7 * n) : view === 'month' ? addMonths(d, n) : addDays(d, span * n));
+      }
+      return h('div', { className: cx('g-sched-bar', p.className) },
+        h(Group, { label: t('schedule.toolbar', 'Calendar navigation') },
+          h(Button, { onClick: function () { go(schedDay(schedDate(p.now) || new Date())); } }, t('schedule.today', 'Today')),
+          h(IconButton, { icon: 'left', 'aria-label': t('schedule.previous', 'Previous'), onClick: function () { move(-1); } }),
+          h(IconButton, { icon: 'right', 'aria-label': t('schedule.next', 'Next'), onClick: function () { move(1); } })),
+        h('h2', { className: 'g-sched-title g-tnum', 'aria-live': 'polite' }, title),
+        h(SegmentedControl, {
+          label: t('schedule.view', 'View'), value: view,
+          items: views.map(function (v) { return { value: v, label: labels[v] }; }),
+          onChange: function (v) { if (p.onViewChange) p.onViewChange(v); }
+        }));
+    }
+
   // part: structure
   // @exports Resizable, ResizablePanel, Tree, Menubar, NavigationMenu, Toolbar
     function ResizablePanel(p) {
@@ -5158,7 +7088,7 @@
   }
 
   window.Grid = Object.assign(window.Grid || {}, {
-    Meter: Meter, Knob: Knob, Fader: Fader, ChannelStrip: ChannelStrip, Spectrum: Spectrum, Waveform: Waveform, Transport: Transport, XYPad: XYPad, MaskedInput: MaskedInput, CpfInput: CpfInput, CnpjInput: CnpjInput, PhoneInput: PhoneInput, CepInput: CepInput, isCpf: isCpf, isCnpj: isCnpj, formatCpf: formatCpf, formatCnpj: formatCnpj, formatPhone: formatPhone, formatCep: formatCep, Sparkline: Sparkline, BarChart: BarChart, LineChart: LineChart, DateRangePicker: DateRangePicker, Stepper: Stepper, AlertDialog: AlertDialog, HoverCard: HoverCard, Stat: Stat, Timeline: Timeline, ChatThread: ChatThread, ChatMessage: ChatMessage, ChatComposer: ChatComposer, CodeBlock: CodeBlock, Banner: Banner, FlowGraph: FlowGraph, FileInput: FileInput, DownloadButton: DownloadButton, NumberInput: NumberInput, MultiSelect: MultiSelect, Kanban: Kanban, TabBar: TabBar, AppBar: AppBar, BottomSheet: BottomSheet, ActionSheet: ActionSheet, Resizable: Resizable, ResizablePanel: ResizablePanel, Tree: Tree, Menubar: Menubar, NavigationMenu: NavigationMenu, Toolbar: Toolbar, AppShell: AppShell, PageHeader: PageHeader,
+    Meter: Meter, Knob: Knob, Fader: Fader, ChannelStrip: ChannelStrip, Spectrum: Spectrum, Waveform: Waveform, Transport: Transport, XYPad: XYPad, MaskedInput: MaskedInput, CpfInput: CpfInput, CnpjInput: CnpjInput, PhoneInput: PhoneInput, CepInput: CepInput, isCpf: isCpf, isCnpj: isCnpj, formatCpf: formatCpf, formatCnpj: formatCnpj, formatPhone: formatPhone, formatCep: formatCep, Sparkline: Sparkline, BarChart: BarChart, LineChart: LineChart, DateRangePicker: DateRangePicker, Stepper: Stepper, AlertDialog: AlertDialog, HoverCard: HoverCard, Stat: Stat, Timeline: Timeline, ChatThread: ChatThread, ChatMessage: ChatMessage, ChatComposer: ChatComposer, CodeBlock: CodeBlock, Banner: Banner, FlowGraph: FlowGraph, Form: Form, FormField: FormField, FormSubmit: FormSubmit, FormReset: FormReset, FormError: FormError, useFormContext: useFormContext, FileInput: FileInput, DownloadButton: DownloadButton, NumberInput: NumberInput, MultiSelect: MultiSelect, Kanban: Kanban, TabBar: TabBar, AppBar: AppBar, BottomSheet: BottomSheet, ActionSheet: ActionSheet, NotificationBell: NotificationBell, NotificationCenter: NotificationCenter, QrCode: QrCode, PixPayment: PixPayment, pixPayload: pixPayload, pixCrc16: pixCrc16, pwa: pwa, InstallPrompt: InstallPrompt, NotificationPrompt: NotificationPrompt, WeekView: WeekView, DayView: DayView, MonthView: MonthView, Agenda: Agenda, ScheduleToolbar: ScheduleToolbar, Resizable: Resizable, ResizablePanel: ResizablePanel, Tree: Tree, Menubar: Menubar, NavigationMenu: NavigationMenu, Toolbar: Toolbar, AppShell: AppShell, PageHeader: PageHeader,
     GridProvider: GridProvider, fmt: gridFmt,
     strings: gridStrings,
     Sortable: Sortable, Accordion: Accordion, Breadcrumb: Breadcrumb, Calendar: CalendarBox, Command: Command, CommandDialog: CommandDialog,

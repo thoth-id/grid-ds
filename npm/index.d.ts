@@ -1,7 +1,7 @@
 import type * as React from 'react';
 
 type FieldProps = { label?: React.ReactNode; hint?: React.ReactNode; error?: React.ReactNode };
-export type Tone = 'neutral' | 'success' | 'warning' | 'danger';
+export type Tone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger';

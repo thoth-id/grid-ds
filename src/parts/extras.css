@@ -68,7 +68,8 @@ a.g-chat-file:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 .g-banner{display:flex;align-items:center;gap:var(--space-3);box-sizing:border-box;width:100%;padding:var(--space-2) var(--space-4);border-bottom:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:var(--g-fs);line-height:var(--g-lh)}
 .g-banner.is-sticky{position:sticky;top:0;z-index:30}
 .g-banner>.g-icon{color:var(--ink-muted)}
-.g-banner--info>.g-icon{color:var(--ink)}
+.g-banner--info{background:var(--info-bg)}
+.g-banner--info>.g-icon{color:var(--info)}
 .g-banner-text{flex:1;min-width:0}
 .g-banner-title{margin-right:var(--space-2);font-weight:600}
 .g-banner-action{flex:none}

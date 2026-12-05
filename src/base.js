@@ -637,7 +637,7 @@
       p.children);
   }
 
-  var ALERT_ICON = { neutral: 'info', success: 'success', warning: 'warning', danger: 'danger' };
+  var ALERT_ICON = { neutral: 'info', info: 'info', success: 'success', warning: 'warning', danger: 'danger' };
 
   function Alert(p) {
     var tone = p.tone || 'neutral';

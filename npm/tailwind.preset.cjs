@@ -18,6 +18,8 @@ module.exports = {
       "primary-hover": "var(--primary-hover)",
       "on-primary": "var(--on-primary)",
       "focus": "var(--focus)",
+      "info": "var(--info)",
+      "info-bg": "var(--info-bg)",
       "success": "var(--success)",
       "success-bg": "var(--success-bg)",
       "warning": "var(--warning)",

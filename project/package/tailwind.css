@@ -16,6 +16,8 @@
   --color-primary-hover: var(--primary-hover);
   --color-on-primary: var(--on-primary);
   --color-focus: var(--focus);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
   --color-success: var(--success);
   --color-success-bg: var(--success-bg);
   --color-warning: var(--warning);

@@ -1,4 +1,4 @@
-<!-- @dsCard group="Feedback" height=380 -->
+<!-- @dsCard group="Feedback" height=470 -->
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>Alert</title>
@@ -10,6 +10,7 @@
 var G = window.Grid, h = React.createElement;
 ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'col'},
   h(G.Alert, {title: 'New billing address'}, 'Invoices from January use the new address.'),
+  h(G.Alert, {tone: 'info', title: 'New report available'}, 'Monthly revenue by channel is now in Reports.'),
   h(G.Alert, {tone: 'success', title: 'Payment received'}, 'R$ 1.240,00 for invoice 0042.'),
   h(G.Alert, {tone: 'warning', title: 'Card expires soon', action: h(G.Button, {size: 'sm'}, 'Update')}, 'Update it before 31 Dec to avoid a failed charge.'),
   h(G.Alert, {tone: 'danger', title: 'Sync failed'}, 'Check the API key and try again.')));

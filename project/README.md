@@ -5,7 +5,7 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - Square by default. Every control, card, popover and badge uses `radius-none`. Only radio dots use `radius-round`, because round is what tells a radio from a checkbox, and the record mark stays a circle because a square means stop.
 - Borders, not shadows. Separate things with a 1px `line`. Neighbours share that line, so a screen reads as one grid. The only shadow is `shadow-pop`, on floating layers.
 - Neutral first. Build screens from `bg`, `surface`, `line` and `ink`. The primary action is `ink` itself, not a brand hue.
-- Colour means state. `success`, `warning` and `danger` appear only on badges, alerts, validation and destructive actions, never as decoration, and always next to a word or an icon.
+- Colour means state. `info`, `success`, `warning` and `danger` appear only on badges, alerts, banners, validation and destructive actions, never as decoration, and always next to a word or an icon.
 - Quiet motion. Colour and position changes take 120ms. Nothing bounces, grows or glows.
 
 ## Color
@@ -15,7 +15,7 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - `line` for dividers and shared grid edges. `line-strong` for the outline of anything you type in, check or press; it holds 3:1 on `bg` and `surface`.
 - Text in `ink`, secondary text in `ink-muted`, placeholders and disabled text in `ink-subtle`.
 - Primary buttons, checked boxes, on switches and selected days use `primary` with `on-primary` on top.
-- Status text and icons in `success`, `warning` or `danger`, on their tints `success-bg`, `warning-bg`, `danger-bg`. Never fill a large area with a status colour; the one exception is a `danger` button for an action that cannot be undone.
+- Status text and icons in `info`, `success`, `warning` or `danger`, on their tints `info-bg`, `success-bg`, `warning-bg`, `danger-bg`. `info` is for neutral news (a new feature, a scheduled maintenance), never for links or decoration. Never fill a large area with a status colour; the one exception is a `danger` button for an action that cannot be undone.
 - Focus is a solid 2px `focus` outline: offset 1px on buttons and checkboxes, drawn inside text fields.
 
 ## Type

@@ -1,0 +1,17 @@
+<!-- @dsCard group="Forms" height=270 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Input</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:360px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'col'},
+  h(G.Input, {label: 'Email', placeholder: 'name@company.com', hint: 'We send receipts here.'}),
+  h(G.Input, {label: 'Project name', defaultValue: 'Q4 report', error: 'A project with this name already exists.'}),
+  h(G.Input, {label: 'Price', prefix: 'R$', suffix: 'per month', defaultValue: '29,00'})));
+</script>
+</body>
+</html>

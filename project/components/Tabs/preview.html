@@ -1,0 +1,18 @@
+<!-- @dsCard group="Navigation" height=160 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Tabs</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:600px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h(G.Tabs, {label: 'Project', defaultValue: 'overview', items: [
+  {value: 'overview', label: 'Overview', content: h('p', {className: 'g-text'}, '12 open tasks, 3 due this week.')},
+  {value: 'tasks', label: 'Tasks', count: 12, content: h('p', {className: 'g-text'}, 'Task list')},
+  {value: 'files', label: 'Files', count: 4, content: h('p', {className: 'g-text'}, 'Files')},
+  {value: 'settings', label: 'Settings', disabled: true}]}));
+</script>
+</body>
+</html>

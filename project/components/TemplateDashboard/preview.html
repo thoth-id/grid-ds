@@ -1,0 +1,61 @@
+<!-- @dsCard group="Templates" height=1000 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>TemplateDashboard</title>
+<style>body{margin:0;padding:0}.metric{font:600 24px/30px var(--font-sans);white-space:nowrap;letter-spacing:-0.01em;font-variant-numeric:tabular-nums}.delta{display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--ink-muted);font-size:13px}.split{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:24px;align-items:start}.spark{margin-top:12px}.card-flush .g-card-body{padding:0}@media (max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+var tone = {Paid: 'success', Pending: 'warning', Refunded: 'neutral', Failed: 'danger'};
+var orders = [
+  {id: 'PED-4821', customer: 'Marina Souza', status: 'Paid', total: 'R$ 1.280,00'},
+  {id: 'PED-4820', customer: 'Lucas Andrade', status: 'Pending', total: 'R$ 349,90'},
+  {id: 'PED-4819', customer: 'Padaria Estrela Ltda.', status: 'Paid', total: 'R$ 5.412,35'},
+  {id: 'PED-4818', customer: 'Beatriz Carvalho', status: 'Failed', total: 'R$ 89,00'},
+  {id: 'PED-4817', customer: 'Rafael Moreira', status: 'Refunded', total: 'R$ 214,50'},
+  {id: 'PED-4816', customer: 'Oficina Nova Era', status: 'Paid', total: 'R$ 2.760,00'}];
+var cols = [
+  {key: 'id', label: 'Order', width: 120, sortable: true},
+  {key: 'customer', label: 'Customer', sortable: true},
+  {key: 'status', label: 'Status', width: 120, render: function (r) { return h(G.Badge, {tone: tone[r.status], dot: true}, r.status); }},
+  {key: 'total', label: 'Total', numeric: true, align: 'right', width: 140}];
+var metrics = [['Revenue', 'R$ 248.310', '+12,4%', 'success', [6.1, 6.8, 6.4, 7.2, 7.9, 7.5, 8.3, 8.1, 8.9, 9.4]], ['Orders', '1.482', '+3,1%', 'success', [41, 44, 39, 47, 45, 48, 46, 50, 49, 52]], ['Average ticket', 'R$ 167,55', '-1,8%', 'warning', [171, 169, 172, 170, 168, 169, 167, 168, 166, 167]], ['Refund rate', '2,3%', '+0,2 pp', 'danger', [2.0, 2.1, 2.1, 2.2, 2.1, 2.3, 2.2, 2.4, 2.2, 2.3]]];
+var days = [];
+for (var i = 0; i < 30; i++) { var d = new Date(2026, 10, 1 + i); days.push(d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2)); }
+var thisPeriod = [7.2, 6.8, 7.9, 8.1, 8.4, 8.0, 7.6, 8.8, 9.1, 8.7, 9.4, 9.9, 9.2, 8.9, 9.6, 10.2, 9.8, 10.5, 10.1, 9.7, 10.8, 11.2, 10.6, 11.4, 11.0, 10.4, 11.8, 12.1, 11.6, 12.4];
+var lastPeriod = [6.4, 6.1, 6.9, 7.2, 7.4, 7.0, 6.8, 7.7, 7.9, 7.6, 8.2, 8.6, 8.1, 7.9, 8.4, 8.9, 8.6, 9.1, 8.8, 8.5, 9.3, 9.7, 9.2, 9.8, 9.5, 9.0, 10.1, 10.4, 10.0, 10.6];
+var brl = function (v) { return 'R$ ' + v.toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' mil'; };
+var revenueSeries = [{name: 'Last 30 days', data: thisPeriod.map(function (y, i) { return {x: days[i], y: y}; })}, {name: 'Previous 30 days', data: lastPeriod.map(function (y, i) { return {x: days[i], y: y}; })}];
+var activity = [
+  {title: 'Marina Souza paid PED-4821', description: '5 minutes ago', leading: h(G.Avatar, {name: 'Marina Souza', size: 'sm'})},
+  {title: 'Payment failed on PED-4818', description: '32 minutes ago', leading: h(G.Avatar, {name: 'Beatriz Carvalho', size: 'sm'})},
+  {title: 'Rafael Moreira requested a refund', description: '1 hour ago', leading: h(G.Avatar, {name: 'Rafael Moreira', size: 'sm'})},
+  {title: 'Ana Lima invited Paulo Ramos', description: 'Yesterday', leading: h(G.Avatar, {name: 'Ana Lima', size: 'sm'})},
+  {title: 'Monthly report is ready', description: 'Yesterday', leading: h(G.Avatar, {name: 'Reports', size: 'sm'})}];
+ReactDOM.createRoot(document.getElementById('root')).render(h(G.AppShell, {
+  height: '100vh',
+  header: h('strong', null, 'Acme'),
+  footer: h('span', {className: 'g-text g-muted'}, 'ana@acme.com.br'),
+  sections: [
+    {items: [{label: 'Dashboard', icon: 'home', active: true}, {label: 'Orders', icon: 'inbox', badge: 12}, {label: 'Customers', icon: 'user'}, {label: 'Reports', icon: 'chart'}]},
+    {label: 'Workspace', items: [{label: 'Settings', icon: 'settings'}]}],
+  breadcrumb: [{label: 'Acme', href: '#'}, {label: 'Dashboard'}],
+  search: h(G.Input, {'aria-label': 'Search', placeholder: 'Search orders'}),
+  actions: h(G.IconButton, {icon: 'notifications', variant: 'ghost', 'aria-label': 'Notifications'})
+},
+  h(G.PageHeader, {title: 'Dashboard', description: 'Sales for the last 30 days.', actions: h(React.Fragment, null, h(G.Button, {icon: 'download'}, 'Export'), h(G.Button, {variant: 'primary', icon: 'plus'}, 'New order'))}),
+  h('div', {className: 'g-shell-page g-shell-stack'},
+    h(G.CardGrid, {minWidth: 160}, metrics.map(function (m) {
+      return h(G.Card, {key: m[0], title: m[0]}, h('div', {className: 'metric'}, m[1]), h('div', {className: 'delta'}, h(G.Badge, {tone: m[3]}, m[2]), 'vs previous 30 days'), h('div', {className: 'spark'}, h(G.Sparkline, {data: m[4], label: m[0] + ', last 10 days'})));
+    })),
+    h(G.Card, {title: 'Revenue per day', description: 'Daily revenue in thousands of reais.'},
+      h(G.LineChart, {label: 'Revenue per day, last 30 days', series: revenueSeries, locale: 'pt-BR', format: brl, axisFormat: function (v) { return String(v); }, height: 220})),
+    h('div', {className: 'split'},
+      h(G.Card, {title: 'Recent orders', description: 'The latest 6 orders.', actions: h(G.Button, {size: 'sm', variant: 'ghost'}, 'View all'), className: 'card-flush'},
+        h(G.Table, {caption: 'Recent orders', columns: cols, rows: orders})),
+      h(G.Card, {title: 'Activity', className: 'card-flush'}, h(G.List, {label: 'Recent activity', items: activity}))))));
+</script>
+</body>
+</html>

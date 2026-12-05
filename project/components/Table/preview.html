@@ -1,0 +1,55 @@
+<!-- @dsCard group="Data" height=560 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Table</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:900px}.cap{margin:0 0 8px;font:500 13px var(--font-sans);color:var(--ink-muted)}</style>
+</head>
+<body>
+<div class="col"><div id="a"></div><div id="b"></div></div>
+<script>
+var G = window.Grid, h = React.createElement;
+var CLIENTS = ['Acme Ltda', 'Studio Norte', 'Casa Verde', 'Pixel & Co', 'Café Aurora', 'Livraria Sol', 'Oficina Azul', 'Mercado Lima'];
+var STATUS = [['Paid', 'success'], ['Due in 3 days', 'warning'], ['Overdue', 'danger'], ['Draft', 'neutral']];
+var invoices = [0, 1, 2, 3, 4, 5].map(function (i) {
+  var s = STATUS[i % 4], amount = [1240, 860, 2315.5, 410, 3890, 975.9][i];
+  return {id: String(42 + i).padStart(4, '0'), client: CLIENTS[i], status: s[0], tone: s[1], amount: amount, total: 'R$ ' + amount.toLocaleString('pt-BR', {minimumFractionDigits: 2})};
+});
+
+function Invoices() {
+  var q = React.useState(''), query = q[0], setQuery = q[1];
+  var f = React.useState([]), filter = f[0], setFilter = f[1];
+  var rows = invoices.filter(function (r) {
+    return (!query || r.client.toLowerCase().indexOf(query.toLowerCase()) >= 0) && (!filter.length || filter.indexOf(r.status) >= 0);
+  });
+  return h(G.Table, {
+    caption: 'Invoices', resizable: true, selectable: true, defaultSelected: ['0043', '0044'], defaultSort: {key: 'client', dir: 'asc'}, rows: rows,
+    empty: 'No invoice matches the filters',
+    toolbar: h(G.TableToolbar, {
+      search: query, onSearchChange: setQuery, searchPlaceholder: 'Search clients',
+      filters: [{value: 'Paid', label: 'Paid'}, {value: 'Overdue', label: 'Overdue'}, {value: 'Draft', label: 'Draft'}], filterValue: filter, onFilterChange: setFilter,
+      bulkActions: h(G.Button, {icon: 'download'}, 'Export')
+    }),
+    columns: [
+      {key: 'id', label: 'Invoice', width: 100, minWidth: 80},
+      {key: 'client', label: 'Client', sortable: true, minWidth: 120},
+      {key: 'status', label: 'Status', width: 160, render: function (r) { return h(G.Badge, {tone: r.tone, dot: true}, r.status); }},
+      {key: 'total', label: 'Total', align: 'right', numeric: true, sortable: true, sortValue: function (r) { return r.amount; }}]
+  });
+}
+
+var orders = [];
+for (var i = 0; i < 10000; i++) {
+  var cents = 5000 + (i * 7919) % 480000;
+  orders.push({id: 'PED-' + String(10000 + i), client: CLIENTS[i % CLIENTS.length], date: '2026-' + String(1 + i % 12).padStart(2, '0') + '-' + String(1 + i % 28).padStart(2, '0'),
+    total: 'R$ ' + (cents / 100).toLocaleString('pt-BR', {minimumFractionDigits: 2}), cents: cents});
+}
+
+ReactDOM.createRoot(document.getElementById('a')).render(h('div', null, h('p', {className: 'cap'}, 'Filter bar, bulk actions and resizable columns'), h(Invoices)));
+ReactDOM.createRoot(document.getElementById('b')).render(h('div', null, h('p', {className: 'cap'}, 'Virtual list: 10,000 rows with a sticky header'), h(G.Table, {
+  caption: 'Orders', virtual: true, maxHeight: 200, selectable: true, rows: orders,
+  columns: [{key: 'id', label: 'Order', width: 140, sortable: true}, {key: 'client', label: 'Client', sortable: true}, {key: 'date', label: 'Date', width: 140, sortable: true},
+    {key: 'total', label: 'Total', align: 'right', numeric: true, width: 140, sortable: true, sortValue: function (r) { return r.cents; }}]
+})));
+</script>
+</body>
+</html>

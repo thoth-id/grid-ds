@@ -1,0 +1,17 @@
+<!-- @dsCard group="Forms" height=300 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>NumberInput</title>
+<style>body{margin:0;padding:16px}.col{display:flex;flex-direction:column;gap:16px;max-width:320px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'col'},
+  h(G.NumberInput, {label: 'Quantity', defaultValue: 3, min: 1, max: 99, hint: 'Between 1 and 99.'}),
+  h(G.NumberInput, {label: 'Unit price', defaultValue: 1234.5, step: 0.5, precision: 2, locale: 'pt-BR', prefix: 'R$'}),
+  h(G.NumberInput, {label: 'Discount', defaultValue: 15, min: 0, max: 100, suffix: '%', error: 'Discount cannot exceed the plan limit.'})));
+</script>
+</body>
+</html>

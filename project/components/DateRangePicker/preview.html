@@ -1,0 +1,15 @@
+<!-- @dsCard group="Forms" height=400 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>DateRangePicker</title>
+<style>body{margin:0;padding:16px}.col{display:flex;flex-direction:column;gap:16px;max-width:360px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'col'},
+  h(G.DateRangePicker, {label: 'Reporting period', defaultValue: {start: '2026-12-02', end: '2026-12-09'}, defaultOpen: true, locale: 'en-US', min: '2026-01-01', max: '2027-03-31'})));
+</script>
+</body>
+</html>

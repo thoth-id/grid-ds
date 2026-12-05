@@ -1,0 +1,18 @@
+<!-- @dsCard group="Layout" height=200 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>CardGrid</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:900px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h(G.CardGrid, {minWidth: 180},
+  h(G.Card, {title: 'Revenue'}, h('div', {style: {font: '600 24px/30px var(--font-sans)'}}, 'R$ 48.2k')),
+  h(G.Card, {title: 'Customers'}, h('div', {style: {font: '600 24px/30px var(--font-sans)'}}, '1,284')),
+  h(G.Card, {title: 'Churn', actions: h(G.Badge, {tone: 'danger'}, '+0.4%')}, h('div', {style: {font: '600 24px/30px var(--font-sans)'}}, '2.1%')),
+  h(G.Card, {title: 'Open tickets', actions: h(G.Badge, {tone: 'success'}, '-12')}, h('div', {style: {font: '600 24px/30px var(--font-sans)'}}, '37'))));
+</script>
+</body>
+</html>

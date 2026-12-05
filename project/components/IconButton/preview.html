@@ -1,0 +1,14 @@
+<!-- @dsCard group="Actions" height=64 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>IconButton</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:900px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'}, h(G.IconButton, {icon: 'plus', variant: 'primary', 'aria-label': 'Add'}), h(G.IconButton, {icon: 'search', 'aria-label': 'Search'}), h(G.IconButton, {icon: 'more', variant: 'ghost', 'aria-label': 'More'}), h(G.IconButton, {icon: 'close', size: 'sm', 'aria-label': 'Close'})));
+</script>
+</body>
+</html>

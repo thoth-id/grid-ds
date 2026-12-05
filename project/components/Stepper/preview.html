@@ -1,0 +1,36 @@
+<!-- @dsCard group="Navigation" height=470 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Stepper</title>
+<style>body{margin:0;padding:16px}.col{display:flex;flex-direction:column;gap:16px;max-width:760px}.panel{border:1px solid var(--line);padding:var(--space-4);min-height:80px;display:flex;flex-direction:column;gap:var(--space-3)}.panel h3{margin:0;font:600 16px/24px var(--font-sans)}.panel p{margin:0;color:var(--ink-muted);font-size:13px;line-height:20px}.row{display:flex;gap:12px;justify-content:space-between}.small{max-width:260px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+var steps = [
+  {label: 'Account', description: 'Name and email'},
+  {label: 'Plan', description: 'Pick a tier'},
+  {label: 'Payment', description: 'Card or Pix'},
+  {label: 'Review', description: 'Confirm order'}
+];
+var copy = [
+  ['Create your account', 'Maria Souza, maria@acme.com.br'],
+  ['Choose a plan', 'Team: R$ 49,00 per seat each month, billed annually.'],
+  ['Payment method', 'Visa ending in 4242, billed to Acme Ltda.'],
+  ['Review your order', '5 seats on the Team plan, total R$ 2.940,00 per year.']
+];
+function Demo() {
+  var s = React.useState(1), cur = s[0], setCur = s[1];
+  return h('div', {className: 'col'},
+    h(G.Stepper, {label: 'Checkout', steps: steps, current: cur, onStepClick: setCur}),
+    h('div', {className: 'panel'}, h('h3', null, copy[cur][0]), h('p', null, copy[cur][1])),
+    h('div', {className: 'row'},
+      h(G.Button, {disabled: cur === 0, onClick: function () { setCur(cur - 1); }}, 'Back'),
+      h(G.Button, {variant: 'primary', onClick: function () { setCur(Math.min(cur + 1, 3)); }}, cur === 3 ? 'Place order' : 'Next')),
+    h('div', {className: 'small'}, h(G.Stepper, {orientation: 'vertical', label: 'Import', current: 2, steps: [{label: 'Upload file'}, {label: 'Map columns', error: true}, {label: 'Validate'}]})));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

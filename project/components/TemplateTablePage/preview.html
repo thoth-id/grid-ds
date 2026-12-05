@@ -1,0 +1,67 @@
+<!-- @dsCard group="Templates" height=700 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>TemplateTablePage</title>
+<style>body{margin:0;padding:0}.tools{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}.filters .g-input{min-width:0}.search{width:240px}.bulk{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 16px;border:1px solid var(--line-strong);background:var(--surface)}.bulk-actions{display:flex;gap:8px}.foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement, useState = React.useState;
+var tone = {Active: 'success', Invited: 'warning', Suspended: 'danger'};
+var names = ['Marina Souza', 'Lucas Andrade', 'Beatriz Carvalho', 'Rafael Moreira', 'Camila Duarte', 'Gustavo Nunes', 'Fernanda Lopes', 'Paulo Ramos', 'Juliana Prado', 'Thiago Barros', 'Larissa Teixeira', 'Eduardo Pires'];
+var roles = ['Admin', 'Editor', 'Viewer'], statuses = ['Active', 'Active', 'Invited', 'Suspended'];
+var people = names.map(function (n, i) {
+  return {id: i + 1, name: n, email: n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(' ', '.') + '@acme.com.br', role: roles[i % 3], status: statuses[i % 4], seats: (i * 7) % 11 + 1};
+});
+var cols = [
+  {key: 'name', label: 'Name', sortable: true},
+  {key: 'email', label: 'Email', sortable: true},
+  {key: 'role', label: 'Role', width: 110, sortable: true},
+  {key: 'status', label: 'Status', width: 130, sortable: true, render: function (r) { return h(G.Badge, {tone: tone[r.status], dot: true}, r.status); }},
+  {key: 'seats', label: 'Projects', width: 100, numeric: true, align: 'right', sortable: true}];
+var PAGE = 6;
+function norm(s) { return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+function TablePage() {
+  var qs = useState(''), q = qs[0], setQ = qs[1];
+  var ss = useState('all'), status = ss[0], setStatus = ss[1];
+  var rs = useState('all'), role = rs[0], setRole = rs[1];
+  var ps = useState(1), page = ps[0], setPage = ps[1];
+  var sel = useState([]), selected = sel[0], setSelected = sel[1];
+  var es = useState(false), forceEmpty = es[0], setForceEmpty = es[1];
+  var rows = people.filter(function (p) {
+    return (status === 'all' || p.status === status) && (role === 'all' || p.role === role) && (!q || norm(p.name + ' ' + p.email).indexOf(norm(q)) >= 0);
+  });
+  if (forceEmpty) rows = [];
+  var count = Math.max(1, Math.ceil(rows.length / PAGE));
+  var cur = Math.min(page, count);
+  var shown = rows.slice((cur - 1) * PAGE, cur * PAGE);
+  function reset(fn) { return function (v) { fn(v); setPage(1); setSelected([]); }; }
+  return h(G.AppShell, {
+    height: '100vh',
+    header: h('strong', null, 'Acme'),
+    sections: [{items: [{label: 'Dashboard', icon: 'home'}, {label: 'Orders', icon: 'inbox'}, {label: 'Members', icon: 'user', active: true}, {label: 'Reports', icon: 'chart'}]}, {label: 'Workspace', items: [{label: 'Settings', icon: 'settings'}]}],
+    breadcrumb: [{label: 'Acme', href: '#'}, {label: 'Members'}]
+  },
+    h(G.PageHeader, {title: 'Members', description: rows.length + ' people in this workspace.', actions: h(G.Button, {variant: 'primary', icon: 'plus'}, 'Invite member')}),
+    h('div', {className: 'g-shell-page g-shell-stack'},
+      h('div', {className: 'tools'},
+        h('div', {className: 'filters'}, h(G.Group, {label: 'Filters'},
+          h(G.Input, {className: 'search', type: 'search', 'aria-label': 'Search members', placeholder: 'Search name or email', value: q, onChange: function (e) { reset(setQ)(e.target.value); }}),
+          h(G.NativeSelect, {'aria-label': 'Status', value: status, onChange: function (e) { reset(setStatus)(e.target.value); }, options: [{value: 'all', label: 'All statuses'}, {value: 'Active', label: 'Active'}, {value: 'Invited', label: 'Invited'}, {value: 'Suspended', label: 'Suspended'}]}),
+          h(G.NativeSelect, {'aria-label': 'Role', value: role, onChange: function (e) { reset(setRole)(e.target.value); }, options: [{value: 'all', label: 'All roles'}, {value: 'Admin', label: 'Admin'}, {value: 'Editor', label: 'Editor'}, {value: 'Viewer', label: 'Viewer'}]}))),
+        h(G.Switch, {label: 'Show empty state', checked: forceEmpty, onChange: setForceEmpty})),
+      selected.length > 0 && h('div', {className: 'bulk', role: 'region', 'aria-label': 'Bulk actions'},
+        h('span', {className: 'g-text'}, selected.length + (selected.length === 1 ? ' member selected' : ' members selected')),
+        h('div', {className: 'bulk-actions'}, h(G.Button, {size: 'sm', icon: 'mail'}, 'Email'), h(G.Button, {size: 'sm', variant: 'danger', icon: 'delete'}, 'Remove'), h(G.Button, {size: 'sm', variant: 'ghost', onClick: function () { setSelected([]); }}, 'Clear'))),
+      shown.length
+        ? h(G.Table, {caption: 'Members', columns: cols, rows: shown, selectable: true, selected: selected, onSelectionChange: setSelected})
+        : h(G.EmptyState, {icon: 'search', title: 'No members found', description: 'Try another search or clear the filters to see everyone.', action: h(G.Button, {onClick: function () { setQ(''); setStatus('all'); setRole('all'); setForceEmpty(false); }}, 'Clear filters')}),
+      shown.length > 0 && h('div', {className: 'foot'},
+        h('span', {className: 'g-text g-muted g-tnum'}, 'Showing ' + ((cur - 1) * PAGE + 1) + ' to ' + ((cur - 1) * PAGE + shown.length) + ' of ' + rows.length),
+        h(G.Pagination, {pageCount: count, page: cur, onChange: setPage}))));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(TablePage));
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+<!-- @dsCard group="Layout" height=90 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Separator</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:600px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'col'}, h('p', {className: 'g-text'}, 'Account'), h(G.Separator, null), h('div', {className: 'row', style: {height: 20}}, h('span', {className: 'g-text'}, 'Docs'), h(G.Separator, {orientation: 'vertical'}), h('span', {className: 'g-text'}, 'Support'))));
+</script>
+</body>
+</html>

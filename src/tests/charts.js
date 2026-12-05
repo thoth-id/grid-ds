@@ -1,0 +1,50 @@
+window.__test = async function () {
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms || 60); }); };
+  var out = {};
+  function key(w, el, k) { el.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true })); }
+  function move(w, el) { el.dispatchEvent(new w.PointerEvent('pointermove', { pointerId: 1, bubbles: true })); }
+
+  var ws = frame('Sparkline'), sp = ws.document.querySelectorAll('.g-spark');
+  out.sparks = sp.length;
+  out.sparkLabel = sp[0].getAttribute('aria-label');
+  out.sparkLast = sp[3].querySelector('.g-spark-val').textContent + '/' + sp[3].querySelectorAll('rect').length;
+
+  var wb = frame('BarChart'), bd = wb.document, charts = bd.querySelectorAll('.g-chart');
+  out.barCharts = charts.length;
+  out.barRole = charts[0].querySelector('svg').getAttribute('role');
+  out.barTableRows = charts[0].querySelectorAll('tbody tr').length;
+  out.barLegend = [charts[0].querySelectorAll('.g-chart-legend').length, charts[1].querySelectorAll('.g-chart-legend li').length];
+  out.bars = charts[1].querySelectorAll('svg > rect').length;
+  var f = charts[0].querySelectorAll('.g-chart-focus');
+  out.focusable = f.length + '/' + charts[0].querySelectorAll('[tabindex="0"]').length;
+  f[0].focus(); await wait();
+  out.tipOnFocus = (bd.querySelector('.g-chart-tip') || {}).textContent;
+  key(wb, f[0], 'ArrowRight'); await wait();
+  out.afterArrow = bd.activeElement.getAttribute('aria-label');
+  key(wb, bd.activeElement, 'End'); await wait();
+  out.afterEnd = bd.activeElement.getAttribute('aria-label');
+  key(wb, bd.activeElement, 'Escape'); await wait();
+  out.tipAfterEscape = !!bd.querySelector('.g-chart-tip');
+  var band = charts[0].querySelectorAll('.g-chart-band')[2];
+  bd.activeElement.blur(); move(wb, band); await wait();
+  out.tipOnHover = (bd.querySelector('.g-chart-tip') || {}).textContent;
+  out.threshold = charts[2].querySelector('.g-chart-thr text').textContent;
+
+  var wl = frame('LineChart'), ld = wl.document, lc = ld.querySelectorAll('.g-chart');
+  out.lineLegend = [lc[0].querySelectorAll('.g-chart-legend li').length, lc[1].querySelectorAll('.g-chart-legend').length];
+  out.linePaths = lc[0].querySelectorAll('path.g-chart-line').length;
+  out.lineTable = lc[0].querySelectorAll('tbody tr').length + 'x' + lc[0].querySelectorAll('thead th').length;
+  out.xTicks = Array.prototype.map.call(lc[0].querySelectorAll('svg text.g-chart-tick'), function (t) { return t.textContent; }).slice(-5);
+  var cols = lc[0].querySelectorAll('.g-chart-focus--col');
+  out.cols = cols.length;
+  move(wl, cols[10]); await wait();
+  out.cross = lc[0].querySelectorAll('.g-chart-cross').length;
+  out.lineTip = ld.querySelector('.g-chart-tip').textContent;
+  cols[0].focus(); await wait();
+  key(wl, cols[0], 'ArrowRight'); key(wl, ld.activeElement, 'ArrowRight'); await wait();
+  out.lineFocus = ld.activeElement.getAttribute('aria-label');
+  key(wl, ld.activeElement, 'Escape'); await wait();
+  out.lineTipAfterEscape = !!ld.querySelector('.g-chart-tip');
+  out.lineThr = lc[1].querySelector('.g-chart-thr text').textContent;
+  return out;
+};

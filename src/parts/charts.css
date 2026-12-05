@@ -1,0 +1,38 @@
+.g-chart{position:relative;min-width:0;color:var(--ink)}
+.g-chart-plot{position:relative;width:100%}
+.g-chart-svg{display:block;overflow:visible}
+.g-chart-grid{stroke:var(--line);stroke-width:1;shape-rendering:crispEdges}
+.g-chart-axis{stroke:var(--line-strong);stroke-width:1;shape-rendering:crispEdges}
+.g-chart-tick,.g-chart-cat,.g-chart-thr text{fill:var(--ink-muted);font:400 12px/16px var(--font-mono);font-variant-numeric:tabular-nums}
+.g-chart-cat{font-family:var(--font-sans)}
+.g-chart-thr text{font-family:var(--font-sans);font-weight:500}
+.g-chart-thr line{stroke-width:1;shape-rendering:crispEdges}
+.g-chart-line{fill:none;stroke-width:1.5;stroke-linejoin:miter}
+.g-chart-hl{fill:var(--surface-hover);animation:g-chart-in var(--g-fast) var(--g-ease)}
+.g-chart-cross{stroke:var(--ink-muted);stroke-width:1;shape-rendering:crispEdges}
+@keyframes g-chart-in{from{opacity:0}}
+
+.g-chart-hit{position:absolute;inset:0}
+.g-chart-band,.g-chart-focus{position:absolute;box-sizing:border-box}
+.g-chart-focus{pointer-events:none}
+.g-chart-focus--col{pointer-events:auto}
+.g-chart-focus:focus{outline:none}
+.g-chart-focus:focus-visible{outline:2px solid var(--focus);outline-offset:0}
+.g-chart-focus--col:focus-visible{outline-offset:-2px}
+
+.g-chart-tip{position:absolute;z-index:5;box-sizing:border-box;min-width:120px;padding:var(--space-2) var(--space-3);border:1px solid var(--line-strong);background:var(--bg);box-shadow:var(--shadow-pop);color:var(--ink);font:400 12px/16px var(--font-sans);white-space:nowrap;pointer-events:none;animation:g-chart-in var(--g-fast) var(--g-ease)}
+.g-chart-tip-t{margin-bottom:4px;color:var(--ink-muted)}
+.g-chart-tip-r{display:flex;align-items:center;gap:var(--space-2)}
+.g-chart-tip-n{flex:1 1 auto;color:var(--ink-muted)}
+.g-chart-tip-v{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+
+.g-chart-legend{display:flex;flex-wrap:wrap;gap:var(--space-4);margin:0 0 var(--space-2);padding:0;list-style:none;color:var(--ink-muted);font:400 12px/16px var(--font-sans)}
+.g-chart-legend li{display:flex;align-items:center;gap:6px}
+.g-chart-sw{flex:none;display:block}
+
+.g-spark{display:flex;align-items:center;gap:var(--space-2);min-width:0}
+.g-spark-svg{display:block;flex:1 1 auto;min-width:0;width:100%;overflow:visible}
+.g-spark-line{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linejoin:miter}
+.g-spark-val{flex:none;color:var(--ink);font:500 13px/16px var(--font-mono);font-variant-numeric:tabular-nums}
+
+@media (prefers-reduced-motion:reduce){.g-chart-hl,.g-chart-tip{animation:none}}

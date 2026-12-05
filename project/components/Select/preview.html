@@ -1,0 +1,17 @@
+<!-- @dsCard group="Forms" height=330 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Select</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:320px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'col'},
+  h(G.Select, {label: 'Plan', defaultValue: 'team', defaultOpen: true, options: [
+    {value: 'free', label: 'Free'}, {value: 'pro', label: 'Pro'}, {value: 'team', label: 'Team'},
+    {value: 'business', label: 'Business'}, {value: 'enterprise', label: 'Enterprise', disabled: true}]})));
+</script>
+</body>
+</html>

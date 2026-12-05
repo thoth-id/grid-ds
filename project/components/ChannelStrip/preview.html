@@ -1,0 +1,50 @@
+<!-- @dsCard group="Audio" height=440 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>ChannelStrip</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}.row+.row{margin-top:24px}.cap{color:var(--ink-muted);font:400 12px/16px var(--font-sans);margin-bottom:8px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+function useLevels(n, speed) {
+  var s = React.useState(function () { return new Array(n).fill(-60); }), v = s[0], set = s[1];
+  React.useEffect(function () {
+    var t0 = performance.now(), id = 0, seen = false;
+    function step() {
+      var t = (performance.now() - t0) / 1000;
+      set(v.map(function (_, i) {
+        var base = -22 + 14 * Math.sin(t * speed * (1 + i * 0.37) + i) + 6 * Math.sin(t * speed * 3.1 + i * 2);
+        var burst = Math.sin(t * 0.9 + i * 1.7) > 0.92 ? 12 : 0;
+        return Math.max(-60, Math.min(0, base + burst + (Math.random() - 0.5) * 5));
+      }));
+    }
+    // Animate only while the card is on screen, so a page of previews stays light.
+    function sync() {
+      var on = seen && !document.hidden;
+      if (on && !id) id = setInterval(step, 80);
+      if (!on && id) { clearInterval(id); id = 0; }
+    }
+    var io = new IntersectionObserver(function (e) { seen = e[0].isIntersecting; sync(); });
+    io.observe(document.body);
+    document.addEventListener('visibilitychange', sync);
+    return function () { io.disconnect(); document.removeEventListener('visibilitychange', sync); clearInterval(id); };
+  }, []);
+  return v;
+}
+function Demo() {
+  var l = useLevels(5, 1.2);
+  var chans = [
+    {label: 'Locução', level: l[0] - 4, volume: -4, pan: 0},
+    {label: 'Violão', level: [l[1], l[2]], volume: -10, pan: 0},
+    {label: 'Pandeiro', level: [l[3] - 6, l[2] - 6], volume: -16, pan: -30, muted: true},
+    {label: 'Trilha', level: l[4] + 8, volume: 2, pan: 25}];
+  return h('div', {style: {display: 'flex'}}, chans.map(function (c) {
+    return h(G.ChannelStrip, {key: c.label, label: c.label, level: c.level, defaultVolume: c.volume, defaultPan: c.pan, defaultMuted: !!c.muted});
+  }));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

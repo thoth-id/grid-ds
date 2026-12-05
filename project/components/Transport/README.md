@@ -1,0 +1,13 @@
+# Transport
+
+Joined play, stop, record, loop, back and forward buttons with an optional time readout (mm:ss.mmm, Mono, tabular).
+
+- Play: `playing`/`defaultPlaying`, `onPlayingChange(bool)`. The button switches between Play and Pause. Stop calls `onStop` and clears playing and recording.
+- Record: `recording`/`defaultRecording`, `onRecordingChange`. It is the only control that uses `danger`, and only while recording.
+- Loop: `loop`/`defaultLoop`, `onLoopChange`. `onBack` and `onForward` handle the skip buttons.
+- `controls` picks which optional buttons show, from `back`, `record`, `forward`, `loop` (all by default).
+- `time` in seconds shows the readout; pass `duration` so long takes show hours. `size`, `label`, `disabled`.
+- Space toggles play from anywhere inside it, except in text fields.
+
+Do: drive `time` from your audio clock.
+Don't: leave Record visible when the app cannot record; hide it with `controls`.

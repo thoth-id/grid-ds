@@ -1,0 +1,50 @@
+<!-- @dsCard group="Audio" height=280 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Fader</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}.row+.row{margin-top:24px}.cap{color:var(--ink-muted);font:400 12px/16px var(--font-sans);margin-bottom:8px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+function useLevels(n, speed) {
+  var s = React.useState(function () { return new Array(n).fill(-60); }), v = s[0], set = s[1];
+  React.useEffect(function () {
+    var t0 = performance.now(), id = 0, seen = false;
+    function step() {
+      var t = (performance.now() - t0) / 1000;
+      set(v.map(function (_, i) {
+        var base = -22 + 14 * Math.sin(t * speed * (1 + i * 0.37) + i) + 6 * Math.sin(t * speed * 3.1 + i * 2);
+        var burst = Math.sin(t * 0.9 + i * 1.7) > 0.92 ? 12 : 0;
+        return Math.max(-60, Math.min(0, base + burst + (Math.random() - 0.5) * 5));
+      }));
+    }
+    // Animate only while the card is on screen, so a page of previews stays light.
+    function sync() {
+      var on = seen && !document.hidden;
+      if (on && !id) id = setInterval(step, 80);
+      if (!on && id) { clearInterval(id); id = 0; }
+    }
+    var io = new IntersectionObserver(function (e) { seen = e[0].isIntersecting; sync(); });
+    io.observe(document.body);
+    document.addEventListener('visibilitychange', sync);
+    return function () { io.disconnect(); document.removeEventListener('visibilitychange', sync); clearInterval(id); };
+  }, []);
+  return v;
+}
+function Demo() {
+  var l = useLevels(2, 1.1);
+  var s = React.useState(-8), vol = s[0], setVol = s[1];
+  return h('div', {className: 'row', style: {gap: 40}},
+    h(G.Fader, {label: 'Master volume', value: vol, onChange: setVol, meter: [l[0] + vol * 0.5, l[1] + vol * 0.5]}),
+    h(G.Fader, {label: 'Mic volume', defaultValue: -3, meter: l[1]}),
+    h(G.Fader, {label: 'Voice volume', defaultValue: -14, length: 140, showValue: false}),
+    h('div', {style: {display: 'flex', flexDirection: 'column', gap: 24}},
+      h(G.Fader, {orientation: 'horizontal', label: 'Monitor volume', defaultValue: 0, meter: [l[1], l[0]]}),
+      h(G.Fader, {orientation: 'horizontal', label: 'Headphones volume', defaultValue: -20, length: 180, disabled: true})));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

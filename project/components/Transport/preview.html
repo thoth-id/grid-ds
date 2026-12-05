@@ -1,0 +1,32 @@
+<!-- @dsCard group="Audio" height=190 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Transport</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}.row+.row{margin-top:24px}.cap{color:var(--ink-muted);font:400 12px/16px var(--font-sans);margin-bottom:8px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+function Demo() {
+  var s = React.useState({t: 83.25, playing: false}), st = s[0], set = s[1];
+  var r = React.useState(false), rec = r[0], setRec = r[1];
+  React.useEffect(function () {
+    if (!st.playing) return;
+    var id = setInterval(function () { if (!document.hidden) set(function (o) { return {t: o.t + 0.1, playing: o.playing}; }); }, 100);
+    return function () { clearInterval(id); };
+  }, [st.playing]);
+  return h(React.Fragment, null,
+    h('div', {className: 'row'}, h('div', null, h('div', {className: 'cap'}, 'Full, press Space with focus inside to play or pause'),
+      h(G.Transport, {playing: st.playing, onPlayingChange: function (v) { set({t: st.t, playing: v}); }, onStop: function () { set({t: 0, playing: false}); },
+        onBack: function () { set({t: Math.max(0, st.t - 5), playing: st.playing}); }, onForward: function () { set({t: st.t + 5, playing: st.playing}); },
+        recording: rec, onRecordingChange: setRec, time: st.t, duration: 252}))),
+    h('div', {className: 'row'},
+      h('div', null, h('div', {className: 'cap'}, 'Compact, no time'), h(G.Transport, {size: 'sm', controls: ['loop'], defaultLoop: true})),
+      h('div', null, h('div', {className: 'cap'}, 'Recording (armed), danger only here'), h(G.Transport, {defaultRecording: true, defaultPlaying: true, time: 12.5, label: 'Recording transport'})),
+      h('div', null, h('div', {className: 'cap'}, 'Disabled'), h(G.Transport, {disabled: true, time: 0}))));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

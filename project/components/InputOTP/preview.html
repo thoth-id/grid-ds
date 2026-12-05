@@ -1,0 +1,14 @@
+<!-- @dsCard group="Forms" height=110 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>InputOTP</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:900px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h(G.InputOTP, {label: 'Verification code', length: 6, groupSize: 3, defaultValue: '482', hint: 'Sent to (11) 9••••-4417'}));
+</script>
+</body>
+</html>

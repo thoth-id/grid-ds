@@ -1,0 +1,16 @@
+<!-- @dsCard group="Forms" height=300 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Combobox</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:340px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'col'}, h(G.Combobox, {label: 'City', placeholder: 'Search a city', defaultQuery: 'sa', defaultOpen: true, options: [
+  {value: 'sp', label: 'São Paulo'}, {value: 'ssa', label: 'Salvador'}, {value: 'stos', label: 'Santos'}, {value: 'sl', label: 'São Luís'},
+  {value: 'rj', label: 'Rio de Janeiro'}, {value: 'bh', label: 'Belo Horizonte'}, {value: 'cwb', label: 'Curitiba'}]})));
+</script>
+</body>
+</html>

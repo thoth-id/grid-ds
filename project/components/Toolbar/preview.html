@@ -1,0 +1,33 @@
+<!-- @dsCard group="Actions" height=190 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Toolbar</title>
+<style>body{margin:0;padding:16px}.col{display:flex;flex-direction:column;align-items:flex-start;gap:16px;max-width:900px}.row{display:flex;gap:24px;align-items:flex-start}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'col'},
+  h(G.Toolbar, {label: 'Recording'},
+    h(G.Toggle, {icon: 'mic', 'aria-label': 'Arm microphone', defaultPressed: true}),
+    h(G.Toggle, {icon: 'headphones', 'aria-label': 'Monitor input'}),
+    h(G.Separator),
+    h(G.ToggleGroup, {type: 'single', label: 'Channels', defaultValue: 'stereo', items: [{value: 'mono', label: 'Mono'}, {value: 'stereo', label: 'Stereo'}]}),
+    h(G.Separator),
+    h(G.IconButton, {icon: 'volume_up', 'aria-label': 'Volume'}),
+    h(G.IconButton, {icon: 'tune', 'aria-label': 'Settings'}),
+    h(G.IconButton, {icon: 'save', 'aria-label': 'Save take'}),
+    h('a', {className: 'g-link', href: '#shortcuts'}, 'Shortcuts')),
+  h('div', {className: 'row'},
+    h(G.Toolbar, {label: 'Text style'},
+      h(G.ToggleGroup, {label: 'Emphasis', defaultValue: ['bold'], items: [{value: 'bold', label: 'B'}, {value: 'italic', label: 'I'}, {value: 'underline', label: 'U'}]}),
+      h(G.Separator),
+      h(G.IconButton, {icon: 'delete', 'aria-label': 'Clear formatting'})),
+    h(G.Toolbar, {label: 'View', orientation: 'vertical'},
+      h(G.IconButton, {icon: 'list', 'aria-label': 'List view'}),
+      h(G.IconButton, {icon: 'table', 'aria-label': 'Table view'}),
+      h(G.IconButton, {icon: 'bar_chart', 'aria-label': 'Chart view'})))));
+</script>
+</body>
+</html>

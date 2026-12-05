@@ -1,0 +1,14 @@
+<!-- @dsCard group="Forms" height=400 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>DatePicker</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:320px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h(G.DatePicker, {label: 'Due date', defaultValue: '2026-12-18', defaultOpen: true, locale: 'en-US'}));
+</script>
+</body>
+</html>

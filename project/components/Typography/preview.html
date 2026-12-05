@@ -1,0 +1,19 @@
+<!-- @dsCard group="Layout" height=430 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Typography</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:640px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'col', style: {gap: 12}},
+  h('h1', {className: 'g-h1'}, 'Projects'), h('h2', {className: 'g-h2'}, 'Billing'), h('h3', {className: 'g-h3'}, 'Monthly usage'),
+  h('p', {className: 'g-text'}, 'Invoices go out on the ', h('a', {className: 'g-link', href: '#'}, 'first day'), ' of each month. Set the key in ', h('code', {className: 'g-code'}, 'BILLING_KEY'), '.'),
+  h('p', {className: 'g-text g-muted'}, 'Press ', h('kbd', {className: 'g-kbd'}, '⌘'), ' ', h('kbd', {className: 'g-kbd'}, 'K'), ' to search.'),
+  h('pre', {className: 'g-pre'}, 'pnpm add @acme/grid'),
+  h('blockquote', {className: 'g-quote'}, 'Make it work, make it right, make it fast.')));
+</script>
+</body>
+</html>

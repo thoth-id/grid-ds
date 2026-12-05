@@ -1,0 +1,53 @@
+<!-- @dsCard group="Templates" height=920 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>TemplateSettings</title>
+<style>body{margin:0;padding:0}.sec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px;padding:24px 0;border-bottom:1px solid var(--line)}.sec:first-child{padding-top:8px}.sec-fields{display:flex;flex-direction:column;gap:16px;max-width:480px}.toggles{display:flex;flex-direction:column;gap:12px}.switch-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.save{display:flex;justify-content:flex-end;gap:8px;padding-top:24px}.danger{border:1px solid var(--danger);padding:16px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.danger-text{min-width:0;max-width:60ch}@media (max-width:700px){.sec{grid-template-columns:minmax(0,1fr);gap:12px}}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+function Section(p) {
+  return h('section', {className: 'sec'},
+    h('div', null, h('h2', {className: 'g-h3'}, p.title), h('p', {className: 'g-text g-muted', style: {marginTop: 4}}, p.description)),
+    h('div', {className: p.className || 'sec-fields'}, p.children));
+}
+function Toggle(p) {
+  return h('div', {className: 'switch-row'},
+    h('div', null, h('div', {className: 'g-label'}, p.title), h('div', {className: 'g-hint'}, p.hint)),
+    h(G.Switch, Object.assign({'aria-label': p.title}, p.sw)));
+}
+var general = h('div', null,
+  h(Section, {title: 'Workspace', description: 'How your workspace appears to members.'},
+    h(G.Input, {label: 'Workspace name', defaultValue: 'Acme Ltda.'}),
+    h(G.Input, {label: 'Address', prefix: 'acme.app/', defaultValue: 'acme', hint: 'Lowercase letters, numbers and dashes.'}),
+    h(G.NativeSelect, {label: 'Time zone', defaultValue: 'sp', options: [{value: 'sp', label: 'America/Sao_Paulo (UTC-3)'}, {value: 'ma', label: 'America/Manaus (UTC-4)'}, {value: 'lis', label: 'Europe/Lisbon (UTC+0)'}]})),
+  h(Section, {title: 'Notifications', description: 'Choose what we email you about.', className: 'sec-fields toggles'},
+    h(Toggle, {title: 'New orders', hint: 'An email for every order above R$ 1.000,00.', sw: {defaultChecked: true}}),
+    h(Toggle, {title: 'Weekly report', hint: 'Sent on Mondays at 8:00.', sw: {defaultChecked: true}}),
+    h(Toggle, {title: 'Product updates', hint: 'News about features and changes.', sw: {}})),
+  h(Section, {title: 'Danger zone', description: 'Actions here cannot be undone.'},
+    h('div', {className: 'danger'},
+      h('div', {className: 'danger-text'}, h('div', {className: 'g-label'}, 'Delete workspace'), h('div', {className: 'g-hint'}, 'Removes all projects, members and 1.482 orders for good.')),
+      h(G.Dialog, {
+        alert: true, title: 'Delete Acme Ltda.?', description: 'This removes every project, member and order in the workspace. You cannot undo this.',
+        trigger: h(G.Button, {variant: 'danger'}, 'Delete workspace'),
+        footer: function (close) { return h(React.Fragment, null, h(G.Button, {onClick: close}, 'Cancel'), h(G.Button, {variant: 'danger', onClick: close}, 'Delete workspace')); }
+      }))),
+  h('div', {className: 'save'}, h(G.Button, null, 'Cancel'), h(G.Button, {variant: 'primary'}, 'Save changes')));
+function other(text) { return h('p', {className: 'g-text g-muted', style: {padding: '24px 0'}}, text); }
+ReactDOM.createRoot(document.getElementById('root')).render(h(G.AppShell, {
+  height: '100vh',
+  header: h('strong', null, 'Acme'),
+  sections: [{items: [{label: 'Dashboard', icon: 'home'}, {label: 'Orders', icon: 'inbox'}, {label: 'Members', icon: 'user'}]}, {label: 'Workspace', items: [{label: 'Settings', icon: 'settings', active: true}]}],
+  breadcrumb: [{label: 'Acme', href: '#'}, {label: 'Settings'}]
+},
+  h(G.PageHeader, {title: 'Settings', description: 'Manage your workspace and how you are notified.'}),
+  h('div', {className: 'g-shell-page'}, h(G.Tabs, {label: 'Settings sections', items: [
+    {value: 'general', label: 'General', content: general},
+    {value: 'members', label: 'Members', count: 8, content: other('Members are managed on the Members page.')},
+    {value: 'billing', label: 'Billing', content: other('Plan and invoices appear here.')}]}))));
+</script>
+</body>
+</html>

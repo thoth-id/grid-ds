@@ -1,0 +1,24 @@
+# Table
+
+Data table where every cell shares one `line`, with a `surface` header row.
+
+- `columns`: `{key, label, width?, align?, numeric?, render?(row)}[]`; `numeric` uses tabular figures.
+- `rows`: objects (an `id` field becomes the key). `empty`: text when there are no rows. `caption` for screen readers.
+- `sortable` on a column makes its header a sort button (ascending, descending, off); `sortValue(row)` sorts by something other than the shown value. `defaultSort`: `{key, dir}`.
+- `selectable` adds a checkbox column with select-all; `selected`/`defaultSelected` (row ids) and `onSelectionChange`.
+- `toolbar`: a node, or `(ctx) => node` with `ctx = {selected, clear}`, drawn above the grid. Use `TableToolbar` in it (below).
+- `resizable` adds a drag handle on each header's right edge. Column `minWidth` (default 48), `maxWidth` and `resizable: false` per column; `onColumnResize(key, width)` fires when a drag ends and on each key press. The handle is a focusable `separator`: Left and Right resize by 10px (Shift: 50px), Home goes to `minWidth`, End to `maxWidth`. Columns use fixed layout while resizable, so `width` counts the padding and long cells are cut with an ellipsis.
+- `stickyHeader` pins the header while the body scrolls inside the table box. Set `maxHeight` (number or CSS length) so there is something to scroll.
+- `virtual` renders only the visible rows (plus a few above and below) for lists of thousands. Rows have the fixed height of the density (`--g-h`), so cells do not wrap: keep rendered content on one line. It implies `stickyHeader` and a default `maxHeight` of 400. `aria-rowcount` and `aria-rowindex` describe the full list. Keyboard: Tab reaches one row, then Up, Down, PageUp, PageDown, Home and End move between rows (scrolling as needed) and Space toggles its selection when `selectable`. Sorting runs on all rows, so keep `rows` and `columns` referentially stable between renders.
+- Scrolls sideways inside its own box on small screens.
+
+## TableToolbar
+
+Filter bar for a `Table`. Inside a table's `toolbar` it reads the selection from the table; elsewhere pass `selectedCount` and `onClearSelection`. It never filters rows: apply `search` and the filters to `rows` yourself.
+
+- `onSearchChange(value)` shows a search input; `search`/`defaultSearch`, `searchLabel`, `searchPlaceholder`.
+- `filters`: `{value, label}[]` drawn as toggle chips; `filterType` (`multiple` by default or `single`), `filterValue`/`defaultFilterValue`, `onFilterChange`, `filterLabel`.
+- With rows selected the right side shows "N selected" (announced politely), `bulkActions` and a Clear button. With none selected it shows `children`, for actions like "New invoice".
+
+Do: right-align money and counts.
+Don't: colour whole rows; put a `Badge` in a status column.

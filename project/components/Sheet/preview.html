@@ -1,0 +1,15 @@
+<!-- @dsCard group="Overlays" height=320 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Sheet</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:900px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h(G.Sheet, {defaultOpen: true, title: 'Filters', footer: function (close) { return h(React.Fragment, null, h(G.Button, {onClick: close}, 'Reset'), h(G.Button, {variant: 'primary', onClick: close}, 'Apply')); }},
+  h('div', {className: 'col'}, h(G.Checkbox, {label: 'Paid', defaultChecked: true}), h(G.Checkbox, {label: 'Overdue'}))));
+</script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+/* Grid tokens. Set data-theme="light" or "dark" on <html>; light is the default. */
+:root,
+[data-theme="light"] {
+  --bg: #ffffff;
+  --surface: #fafafa;
+  --surface-hover: #f2f2f2;
+  --surface-pressed: #e8e8e8;
+  --line: #e5e5e5;
+  --line-strong: #8c8c8c;
+  --ink: #111111;
+  --ink-muted: #5e5e5e;
+  --ink-subtle: #707070;
+  --primary: var(--ink);
+  --primary-hover: #2e2e2e;
+  --on-primary: #ffffff;
+  --focus: var(--ink);
+  --success: #157030;
+  --success-bg: #e9f5ec;
+  --warning: #9a4a00;
+  --warning-bg: #fdf1e5;
+  --danger: #c62828;
+  --danger-hover: #a91f1f;
+  --on-danger: #ffffff;
+  --danger-bg: #fdecec;
+  --overlay: rgba(17,17,17,0.4);
+  --shadow-pop: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+[data-theme="dark"] {
+  --bg: #0e0e0e;
+  --surface: #141414;
+  --surface-hover: #1c1c1c;
+  --surface-pressed: #262626;
+  --line: #262626;
+  --line-strong: #6b6b6b;
+  --ink: #ededed;
+  --ink-muted: #a1a1a1;
+  --ink-subtle: #858585;
+  --primary: var(--ink);
+  --primary-hover: #cfcfcf;
+  --on-primary: #111111;
+  --focus: var(--ink);
+  --success: #3fb950;
+  --success-bg: #0f2417;
+  --warning: #f0883e;
+  --warning-bg: #2b1b0b;
+  --danger: #f85149;
+  --danger-hover: #ff6b63;
+  --on-danger: #111111;
+  --danger-bg: #2d1212;
+  --overlay: rgba(0,0,0,0.6);
+  --shadow-pop: 0 4px 16px rgba(0,0,0,0.5);
+}
+
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-none: 0px;
+  --radius-round: 9999px;
+  --control-sm: 28px;
+  --control-md: 36px;
+  --control-lg: 44px;
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}

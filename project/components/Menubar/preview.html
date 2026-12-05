@@ -1,0 +1,27 @@
+<!-- @dsCard group="Navigation" height=200 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Menubar</title>
+<style>body{margin:0;padding:16px}.col{display:flex;flex-direction:column;gap:12px;max-width:900px}.cap{color:var(--ink-muted);font-size:13px;line-height:20px;margin:0}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+var menus = [
+  {label: 'File', items: [
+    {label: 'New session', shortcut: 'Ctrl+N'}, {label: 'Open session...', shortcut: 'Ctrl+O'}, {label: 'Save', icon: 'save', shortcut: 'Ctrl+S'},
+    {type: 'separator'}, {label: 'Export mixdown...', icon: 'download', shortcut: 'Ctrl+E'}, {label: 'Import audio', icon: 'upload', disabled: true}]},
+  {label: 'Edit', items: [
+    {label: 'Undo', shortcut: 'Ctrl+Z'}, {label: 'Redo', shortcut: 'Ctrl+Shift+Z'}, {type: 'separator'}, {label: 'Duplicate channel', shortcut: 'Ctrl+D'}, {label: 'Delete channel', icon: 'delete', danger: true}]},
+  {label: 'View', items: [
+    {type: 'label', label: 'Panels'}, {label: 'Show meters', shortcut: 'M'}, {label: 'Show routing', shortcut: 'R'}, {type: 'separator'}, {label: 'Zoom in', shortcut: 'Ctrl++'}, {label: 'Zoom out', shortcut: 'Ctrl+-'}]},
+  {label: 'Channel', items: [
+    {label: 'Mute', icon: 'volume_up', shortcut: 'Shift+M'}, {label: 'Solo', icon: 'headphones', shortcut: 'Shift+S'}, {label: 'Arm for recording', icon: 'mic', shortcut: 'Shift+R'}]},
+  {label: 'Help', items: [{label: 'Keyboard shortcuts', shortcut: '?'}, {label: 'Documentation', icon: 'help'}]}];
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'col'},
+  h(G.Menubar, {label: 'Application', menus: menus, defaultOpen: 3}),
+  h('p', {className: 'cap'}, 'Left and Right move between menus while one is open. Esc closes and returns focus to the menu name.')));
+</script>
+</body>
+</html>

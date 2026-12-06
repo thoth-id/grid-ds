@@ -34,8 +34,11 @@ Read the rules below before writing UI, then open the doc of each component you 
 - [DownloadButton](docs/components/DownloadButton.md): A button that saves a file and shows what happened.
 - [DropdownMenu](docs/components/DropdownMenu.md): Button that opens a list of actions.
 - [Group](docs/components/Group.md): Joins neighbouring controls so they share one border line, the core of the grid look.
+- [HoldButton](docs/components/HoldButton.md): Button that you tap to latch on or off, or hold to keep on only while pressed: push-to-talk, hold to record.
 - [IconButton](docs/components/IconButton.md): Square button holding one 16px glyph; same variants and sizes as `Button`.
+- [Pad](docs/components/Pad.md): Trigger tile for soundboards, scene launchers and shortcut grids; a real button with a label, an optional key cap and a duration.
 - [SegmentedControl](docs/components/SegmentedControl.md): Joined row of 2 to 5 mutually exclusive options that switch a view immediately.
+- [TilePicker](docs/components/TilePicker.md): Selectable tiles with a picture area, a title and a caption, for choosing a window, a source, a theme or an icon.
 - [Toggle](docs/components/Toggle.md): Button that stays pressed or not; pressed shows `surface-pressed` with an `ink` border.
 - [ToggleGroup](docs/components/ToggleGroup.md): Joined toggles; several can be on (filters) or just one with `type="single"`.
 - [Toolbar](docs/components/Toolbar.md): Row of related controls that is one tab stop.

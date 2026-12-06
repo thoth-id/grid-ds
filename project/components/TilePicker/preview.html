@@ -1,0 +1,33 @@
+<!-- @dsCard group="Actions" height=560 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>TilePicker</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:900px}.cap{color:var(--ink-muted);font:400 12px/16px var(--font-sans);margin-bottom:8px}.win{display:flex;flex-direction:column;width:100%;height:100%;background:var(--bg)}.win i{display:block;height:8px;border-bottom:1px solid var(--line-strong);background:var(--surface-pressed)}.win b{display:block;margin:6px;height:6px;background:var(--line)}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+function win(n) { var rows = []; for (var i = 0; i < n; i++) rows.push(h('b', {key: i, style: {width: (80 - i * 18) + '%'}})); return h('span', {className: 'win'}, h('i'), rows); }
+var ICONS = ['home', 'folder', 'mic', 'headphones', 'music_note', 'graphic_eq', 'videocam', 'speaker', 'volume_up', 'notifications', 'favorite', 'search',
+  'email', 'call', 'chat_bubble', 'calendar_today', 'key', 'lock', 'public', 'code', 'radio', 'sensors', 'star', 'bolt'];
+function Demo() {
+  var a = React.useState('code'), w = a[0], setW = a[1];
+  var b = React.useState('mic'), ic = b[0], setIc = b[1];
+  var c = React.useState(['chrome']), multi = c[0], setMulti = c[1];
+  var wins = [
+    {value: 'chrome', label: 'Chrome', description: 'Grid docs', preview: win(4)},
+    {value: 'code', label: 'Code', description: 'controls.js', preview: win(3)},
+    {value: 'terminal', label: 'Terminal', description: 'zsh, 80x24', preview: win(2)},
+    {value: 'finder', label: 'Finder', description: 'Downloads', preview: win(5), disabled: true}];
+  return h('div', {className: 'col', style: {gap: 24}},
+    h('div', null, h('div', {className: 'cap'}, 'Window picker (radio)'), h(G.TilePicker, {label: 'Window to share', items: wins, value: w, onChange: setW, minWidth: 190})),
+    h('div', null, h('div', {className: 'cap'}, 'Sources (checkbox, with icons)'), h(G.TilePicker, {label: 'Sources', type: 'checkbox', value: multi, onChange: setMulti, columns: 3, aspect: '3/1',
+      items: [{value: 'chrome', label: 'Chrome', description: 'Browser', icon: 'web'}, {value: 'code', label: 'Code', description: 'Editor', icon: 'code'}, {value: 'terminal', label: 'Terminal', description: 'Shell', icon: 'terminal'}]})),
+    h('div', {style: {maxWidth: 420}}, h('div', {className: 'cap'}, 'Icon picker (size sm)'), h(G.TilePicker, {label: 'Icon', size: 'sm', columns: 8, value: ic, onChange: setIc,
+      items: ICONS.map(function (n) { return {value: n, label: n.replace('_', ' '), icon: n}; })})));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# TilePicker
+
+Group: Actions
+
+Import: `import { TilePicker } from '@geisonjr/grid';`
+
+Selectable tiles with a picture area, a title and a caption, for choosing a window, a source, a theme or an icon.
+
+- `items`: `{value, label, description?, icon?, image?, preview?, disabled?}[]`. The picture area shows `preview` (any node), else `image` (a url), else `icon`.
+- `label` names the group and is required. `type`: `radio` (default, `value` is a string) or `checkbox` (`value` is a string array). `value`/`defaultValue`, `onChange`.
+- Layout: `columns` for a fixed count, or `minWidth` per tile (default 160). `aspect` sets the picture ratio (default `16/10`). Tiles share 1px lines.
+- `size="sm"` makes square cells with the icon only, like an icon picker; `label` becomes the `aria-label` and the tooltip.
+- Selected: a 2px `primary` outline and a check mark; in `sm`, a `primary` fill with `on-primary` icon.
+- Roles are `radiogroup` with `radio`, or `group` with `checkbox`. One tab stop; arrows move focus (and select in radio mode), by row with up and down, Home and End jump. Space or Enter selects.
+
+Do: show a real preview of what each tile picks; keep captions to a few words.
+Don't: use it for more than about 30 tiles, or for options that need only text; use `ChoiceCards` or `RadioGroup`.

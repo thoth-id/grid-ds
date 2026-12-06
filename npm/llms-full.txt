@@ -72,6 +72,7 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - Dates and codes: `DatePicker` in forms, `DateRangePicker` for periods with presets, `Calendar` always visible, `TimePicker`, `InputOTP` for verification codes. Units and currency: `Input` with `prefix` or `suffix`.
 - Brazilian fields: `CpfInput`, `CnpjInput` (also the alphanumeric CNPJ), `PhoneInput` and `CepInput` format while typing and check digits; `MaskedInput` for any other fixed pattern. `isCpf`, `isCnpj` and the `format*` helpers work outside forms.
 - Whole forms: `Form` holds values, errors and the sending state; `FormField` wraps any Grid control with rules (required, length, min, max, pattern, email, async `validate`); `FormSubmit`, `FormReset` and `FormError` finish it. Errors show on blur after a change and on submit, the first invalid field takes focus, and 3 or more errors get a linked summary.
+- Triggers: `Pad` and `PadGrid` for soundboards, scene launchers and shortcut grids (key cap, duration, playing progress), `HoldButton` for push-to-talk and hold to record (tap to latch, hold for momentary). Pictures to choose from (windows, sources, icons): `TilePicker`.
 - Actions: one `primary` `Button`; more actions in a `DropdownMenu`; the same actions on right-click with `ContextMenu`; every page and action in `Command` (Cmd+K with `CommandDialog`).
 - Layers: `Tooltip` names a control, `HoverCard` previews a person or link on hover (never essential information), `Popover` holds a small task, `Dialog` blocks the page for a decision, `AlertDialog` confirms a destructive action (focus on Cancel), `Sheet` slides in for filters and details.
 - Navigation: `AppShell` for the frame, `PageHeader` at the top of each page, `Stepper` for multi-step flows, `Sidebar` for the app, `Tabs` within a page, `Breadcrumb` for depth, `Pagination` under long tables.
@@ -296,6 +297,39 @@ Joins neighbouring controls so they share one border line, the core of the grid 
 Do: use it for segmented choices, search plus button, a stack of related inputs.
 Don't: put labelled fields in a horizontal group; labels break the shared edge. Label the group instead.
 
+# Component: HoldButton
+
+Group: Actions
+
+Import: `import { HoldButton } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface HoldButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'> {
+  pressed?: boolean;
+  defaultPressed?: boolean;
+  onPressedChange?: (pressed: boolean, how: 'latch' | 'hold') => void;
+  holdThreshold?: number;
+  releaseDelay?: number;
+  icon?: IconName;
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  size?: 'sm' | 'md' | 'lg';
+}
+```
+
+Button that you tap to latch on or off, or hold to keep on only while pressed: push-to-talk, hold to record.
+
+- `pressed`/`defaultPressed`, `onPressedChange(pressed, how)` where `how` is `'latch'` or `'hold'`.
+- Release before `holdThreshold` (default 300ms) toggles the latch. Keep pressing past it and the button turns on as a hold, then off when you release, after `releaseDelay` ms (default 0, use it to avoid clipping the end of a word). Pressing a latched button always turns it off on release.
+- Keyboard: Space and Enter follow the same rules on keydown and keyup; key repeat is ignored. Losing focus ends a hold.
+- Pointer capture keeps the hold when the pointer slides off; `touch-action` is `none` so touch does not scroll.
+- Pressed shows a `primary` fill with `on-primary` text and `aria-pressed`; a hint about tap and hold is read by screen readers.
+- `icon`, children for the label, `variant` and `size` like `Button`. Icon-only needs `aria-label`.
+
+Do: show the state in text too ("Live", "Recording") near the button.
+Don't: use it for settings or toggles that nobody holds; use `Toggle` or `Switch`.
+
 # Component: IconButton
 
 Group: Actions
@@ -316,6 +350,43 @@ Square button holding one 16px glyph; same variants and sizes as `Button`.
 Do: wrap it in `Tooltip` when the icon alone is not obvious.
 Don't: use it for the main action of a page; use a labelled `Button`.
 
+# Component: Pad
+
+Group: Actions
+
+Import: `import { Pad } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface PadProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'onSelect' | 'children'> {
+  label: React.ReactNode;
+  shortcut?: string;
+  meta?: React.ReactNode;
+  icon?: IconName;
+  active?: boolean;
+  progress?: number;
+  selected?: boolean;
+  disabled?: boolean;
+  onTrigger?: () => void;
+  onSelect?: () => void;
+}
+```
+
+Trigger tile for soundboards, scene launchers and shortcut grids; a real button with a label, an optional key cap and a duration.
+
+- `label`, `shortcut` (drawn as a `g-kbd`, also set as `aria-keyshortcuts`; Grid does not bind the key, you do), `meta` (mono caption such as a duration "0:04"), `icon`.
+- `onTrigger()` runs on click, Enter and Space.
+- `onSelect()` selects the pad without triggering it: right-click, Shift+click or Shift+Enter. Without it, those gestures just trigger. Screen readers hear how to select it.
+- `selected` uses `surface-pressed`. It also sets `aria-current`.
+- `active` marks a pad that is playing or running: it sets `aria-pressed` and shows `progress` (0 to 100) as a thin `Progress` bar along the bottom edge. Leave `active` unset for a pad that only fires.
+- `disabled` dims it and removes it from the arrow-key order.
+- `PadGrid` (`label`, `minWidth` per cell, default 190) lays pads in a grid with shared 1px `line` borders. It has one tab stop: arrow keys (left and right wrap, up and down move by row), Home and End move focus.
+- Hover uses `surface-hover`. Transitions take 120ms and stop under reduced motion.
+
+Do: put the key on the pad so people learn it, and keep labels to one or two words.
+Don't: use a pad for a setting that stays on; use `Toggle` or `Switch`.
+
 # Component: SegmentedControl
 
 Group: Actions
@@ -335,6 +406,24 @@ Joined row of 2 to 5 mutually exclusive options that switch a view immediately.
 
 Do: use for view modes, periods, filters with few values.
 Don't: use for navigation between pages; use `Tabs`.
+
+# Component: TilePicker
+
+Group: Actions
+
+Import: `import { TilePicker } from '@geisonjr/grid';`
+
+Selectable tiles with a picture area, a title and a caption, for choosing a window, a source, a theme or an icon.
+
+- `items`: `{value, label, description?, icon?, image?, preview?, disabled?}[]`. The picture area shows `preview` (any node), else `image` (a url), else `icon`.
+- `label` names the group and is required. `type`: `radio` (default, `value` is a string) or `checkbox` (`value` is a string array). `value`/`defaultValue`, `onChange`.
+- Layout: `columns` for a fixed count, or `minWidth` per tile (default 160). `aspect` sets the picture ratio (default `16/10`). Tiles share 1px lines.
+- `size="sm"` makes square cells with the icon only, like an icon picker; `label` becomes the `aria-label` and the tooltip.
+- Selected: a 2px `primary` outline and a check mark; in `sm`, a `primary` fill with `on-primary` icon.
+- Roles are `radiogroup` with `radio`, or `group` with `checkbox`. One tab stop; arrows move focus (and select in radio mode), by row with up and down, Home and End jump. Space or Enter selects.
+
+Do: show a real preview of what each tile picks; keep captions to a few words.
+Don't: use it for more than about 30 tiles, or for options that need only text; use `ChoiceCards` or `RadioGroup`.
 
 # Component: Toggle
 
@@ -1252,7 +1341,10 @@ Reorder items by dragging: a ghost follows the pointer, a dashed slot shows wher
 - `handle`: drag only by the grip on the left. Use it when rows have buttons or links. The grip starts a drag at once, also on touch.
 - Works with mouse, touch and pen. Without `handle`, touch needs a 300ms press and hold (the item takes the pressed background) so the page still scrolls. Dragging near the top or bottom of the window scrolls it.
 - Keyboard: focus an item or its grip, Space to pick up, arrows to move (by row in a grid), Space to drop, Escape to cancel. Each step is announced.
+- `locked(item)` marks items that cannot be picked up or passed, shown dimmed with a lock icon in the handle column. They must be last in the list; other items stop before them.
 - `disabled` turns dragging off.
+
+Priority list: use `handle`, a rank number and a `Badge` in `renderItem`, and `locked` for rows that stay at the end (the preview shows one row "In use" and two locked fallbacks).
 
 Do: save the new order as soon as `onChange` fires, and keep a way to undo.
 Don't: use it as the only way to set an order people care about; offer move up and move down in a menu too.
@@ -3170,7 +3262,8 @@ export interface SidebarProps { sections: { label?: string; items: SidebarItem[]
 
 Left navigation column on `surface`, with sections, icons, counts, a header and a footer.
 
-- `sections`: `{label?, items: {label, icon?, href?, onClick?, active?, badge?}[]}[]`, `header`, `footer`, `label`.
+- `sections`: `{label?, items: {label, icon?, href?, onClick?, active?, badge?, shortcut?}[]}[]`, `header`, `footer`, `label`.
+- `shortcut` (for example `G D`) is drawn as a `g-kbd` at the end of the item; it only labels the key, you bind it.
 - Fills the height of its parent; the list scrolls on its own.
 - The current page uses `surface-pressed`, not colour.
 

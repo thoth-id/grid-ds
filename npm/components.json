@@ -73,6 +73,18 @@
       "doc": "docs/components/Group.md"
     },
     {
+      "name": "HoldButton",
+      "group": "Actions",
+      "summary": "Button that you tap to latch on or off, or hold to keep on only while pressed: push-to-talk, hold to record.",
+      "import": "import { HoldButton } from '@geisonjr/grid'",
+      "props": [
+        "pressed",
+        "defaultPressed",
+        "onPressedChange"
+      ],
+      "doc": "docs/components/HoldButton.md"
+    },
+    {
       "name": "IconButton",
       "group": "Actions",
       "summary": "Square button holding one 16px glyph; same variants and sizes as `Button`.",
@@ -82,6 +94,24 @@
         "aria-label"
       ],
       "doc": "docs/components/IconButton.md"
+    },
+    {
+      "name": "Pad",
+      "group": "Actions",
+      "summary": "Trigger tile for soundboards, scene launchers and shortcut grids; a real button with a label, an optional key cap and a duration.",
+      "import": "import { Pad } from '@geisonjr/grid'",
+      "props": [
+        "label",
+        "shortcut",
+        "meta",
+        "icon",
+        "active",
+        "progress",
+        "selected",
+        "disabled",
+        "onTrigger"
+      ],
+      "doc": "docs/components/Pad.md"
     },
     {
       "name": "SegmentedControl",
@@ -95,6 +125,14 @@
         "onChange"
       ],
       "doc": "docs/components/SegmentedControl.md"
+    },
+    {
+      "name": "TilePicker",
+      "group": "Actions",
+      "summary": "Selectable tiles with a picture area, a title and a caption, for choosing a window, a source, a theme or an icon.",
+      "import": "import { TilePicker } from '@geisonjr/grid'",
+      "props": [],
+      "doc": "docs/components/TilePicker.md"
     },
     {
       "name": "Toggle",

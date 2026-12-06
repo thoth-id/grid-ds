@@ -326,7 +326,7 @@ export declare function EmptyState(props: EmptyStateProps): React.ReactElement;
 export interface InputOTPProps extends FieldProps { length?: number; groupSize?: number; pattern?: 'numeric' | 'alphanumeric'; value?: string; defaultValue?: string; onChange?: (value: string) => void; onComplete?: (value: string) => void; disabled?: boolean; id?: string }
 export declare function InputOTP(props: InputOTPProps): React.ReactElement;
 
-export interface SidebarItem { label: React.ReactNode; icon?: IconName; href?: string; onClick?: () => void; active?: boolean; badge?: React.ReactNode }
+export interface SidebarItem { label: React.ReactNode; icon?: IconName; href?: string; onClick?: () => void; active?: boolean; badge?: React.ReactNode; shortcut?: string }
 export interface SidebarProps { sections: { label?: string; items: SidebarItem[] }[]; header?: React.ReactNode; footer?: React.ReactNode; label?: string; className?: string }
 export declare function Sidebar(props: SidebarProps): React.ReactElement;
 
@@ -349,6 +349,7 @@ export interface SortableProps<Item extends { id: RowId }> {
   layout?: 'vertical' | 'horizontal' | 'grid';
   minWidth?: number;
   handle?: boolean;
+  locked?: (item: Item) => boolean;
   disabled?: boolean;
   label?: string;
   className?: string;
@@ -363,7 +364,7 @@ export type GridStringKey =
   | 'table.filters' | 'table.selected' | 'table.selected.one' | 'table.clear' | 'breadcrumb.label' | 'command.search'
   | 'command.placeholder' | 'command.list' | 'command.empty' | 'command.dialog' | 'toast.region' | 'toast.dismiss'
   | 'pagination.label' | 'pagination.previous' | 'pagination.next' | 'otp.label' | 'otp.character' | 'sidebar.label'
-  | 'carousel.slide' | 'carousel.previous' | 'carousel.next' | 'sortable.help' | 'sortable.item' | 'sortable.reorder'
+  | 'carousel.slide' | 'carousel.previous' | 'carousel.next' | 'sortable.help' | 'sortable.item' | 'sortable.locked' | 'pad.help' | 'pad.progress' | 'hold.help' | 'sortable.reorder'
   | 'sortable.picked' | 'sortable.pickedKeyboard' | 'sortable.moved' | 'sortable.dropped' | 'sortable.cancelled'
   | 'sortable.position' | 'dateRange.placeholder' | 'dateRange.label' | 'dateRange.to' | 'dateRange.today'
   | 'dateRange.last7' | 'dateRange.last30' | 'dateRange.thisMonth' | 'dateRange.lastMonth' | 'stepper.complete'

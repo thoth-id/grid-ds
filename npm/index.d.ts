@@ -326,7 +326,7 @@ export declare function EmptyState(props: EmptyStateProps): React.ReactElement;
 export interface InputOTPProps extends FieldProps { length?: number; groupSize?: number; pattern?: 'numeric' | 'alphanumeric'; value?: string; defaultValue?: string; onChange?: (value: string) => void; onComplete?: (value: string) => void; disabled?: boolean; id?: string }
 export declare function InputOTP(props: InputOTPProps): React.ReactElement;
 
-export interface SidebarItem { label: React.ReactNode; icon?: IconName; href?: string; onClick?: () => void; active?: boolean; badge?: React.ReactNode }
+export interface SidebarItem { label: React.ReactNode; icon?: IconName; href?: string; onClick?: () => void; active?: boolean; badge?: React.ReactNode; shortcut?: string }
 export interface SidebarProps { sections: { label?: string; items: SidebarItem[] }[]; header?: React.ReactNode; footer?: React.ReactNode; label?: string; className?: string }
 export declare function Sidebar(props: SidebarProps): React.ReactElement;
 
@@ -349,6 +349,7 @@ export interface SortableProps<Item extends { id: RowId }> {
   layout?: 'vertical' | 'horizontal' | 'grid';
   minWidth?: number;
   handle?: boolean;
+  locked?: (item: Item) => boolean;
   disabled?: boolean;
   label?: string;
   className?: string;
@@ -363,7 +364,7 @@ export type GridStringKey =
   | 'table.filters' | 'table.selected' | 'table.selected.one' | 'table.clear' | 'breadcrumb.label' | 'command.search'
   | 'command.placeholder' | 'command.list' | 'command.empty' | 'command.dialog' | 'toast.region' | 'toast.dismiss'
   | 'pagination.label' | 'pagination.previous' | 'pagination.next' | 'otp.label' | 'otp.character' | 'sidebar.label'
-  | 'carousel.slide' | 'carousel.previous' | 'carousel.next' | 'sortable.help' | 'sortable.item' | 'sortable.reorder'
+  | 'carousel.slide' | 'carousel.previous' | 'carousel.next' | 'sortable.help' | 'sortable.item' | 'sortable.locked' | 'pad.help' | 'pad.progress' | 'hold.help' | 'sortable.reorder'
   | 'sortable.picked' | 'sortable.pickedKeyboard' | 'sortable.moved' | 'sortable.dropped' | 'sortable.cancelled'
   | 'sortable.position' | 'dateRange.placeholder' | 'dateRange.label' | 'dateRange.to' | 'dateRange.today'
   | 'dateRange.last7' | 'dateRange.last30' | 'dateRange.thisMonth' | 'dateRange.lastMonth' | 'stepper.complete'
@@ -841,6 +842,73 @@ export interface LineChartProps {
   className?: string;
 }
 export declare function LineChart(props: LineChartProps): React.ReactElement;
+
+export interface PadProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'onSelect' | 'children'> {
+  label: React.ReactNode;
+  shortcut?: string;
+  meta?: React.ReactNode;
+  icon?: IconName;
+  active?: boolean;
+  progress?: number;
+  selected?: boolean;
+  disabled?: boolean;
+  onTrigger?: () => void;
+  onSelect?: () => void;
+}
+export declare function Pad(props: PadProps): React.ReactElement;
+
+export interface PadGridProps {
+  label: string;
+  minWidth?: number;
+  className?: string;
+  children?: React.ReactNode;
+}
+export declare function PadGrid(props: PadGridProps): React.ReactElement;
+
+export interface TileItem {
+  value: string;
+  label: string;
+  description?: React.ReactNode;
+  icon?: IconName;
+  image?: string;
+  preview?: React.ReactNode;
+  disabled?: boolean;
+}
+interface TilePickerBase {
+  items: TileItem[];
+  label: string;
+  columns?: number;
+  minWidth?: number;
+  aspect?: string;
+  size?: 'sm' | 'md';
+  className?: string;
+}
+export interface TilePickerRadioProps extends TilePickerBase {
+  type?: 'radio';
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+}
+export interface TilePickerCheckboxProps extends TilePickerBase {
+  type: 'checkbox';
+  value?: string[];
+  defaultValue?: string[];
+  onChange?: (value: string[]) => void;
+}
+export type TilePickerProps = TilePickerRadioProps | TilePickerCheckboxProps;
+export declare function TilePicker(props: TilePickerProps): React.ReactElement;
+
+export interface HoldButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'> {
+  pressed?: boolean;
+  defaultPressed?: boolean;
+  onPressedChange?: (pressed: boolean, how: 'latch' | 'hold') => void;
+  holdThreshold?: number;
+  releaseDelay?: number;
+  icon?: IconName;
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  size?: 'sm' | 'md' | 'lg';
+}
+export declare function HoldButton(props: HoldButtonProps): React.ReactElement;
 
 export interface DateRange {
   /** ISO date, YYYY-MM-DD */

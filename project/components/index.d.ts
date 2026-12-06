@@ -326,7 +326,7 @@ export declare function EmptyState(props: EmptyStateProps): React.ReactElement;
 export interface InputOTPProps extends FieldProps { length?: number; groupSize?: number; pattern?: 'numeric' | 'alphanumeric'; value?: string; defaultValue?: string; onChange?: (value: string) => void; onComplete?: (value: string) => void; disabled?: boolean; id?: string }
 export declare function InputOTP(props: InputOTPProps): React.ReactElement;
 
-export interface SidebarItem { label: React.ReactNode; icon?: IconName; href?: string; onClick?: () => void; active?: boolean; badge?: React.ReactNode }
+export interface SidebarItem { label: React.ReactNode; icon?: IconName; href?: string; onClick?: () => void; active?: boolean; badge?: React.ReactNode; shortcut?: string }
 export interface SidebarProps { sections: { label?: string; items: SidebarItem[] }[]; header?: React.ReactNode; footer?: React.ReactNode; label?: string; className?: string }
 export declare function Sidebar(props: SidebarProps): React.ReactElement;
 
@@ -349,6 +349,7 @@ export interface SortableProps<Item extends { id: RowId }> {
   layout?: 'vertical' | 'horizontal' | 'grid';
   minWidth?: number;
   handle?: boolean;
+  locked?: (item: Item) => boolean;
   disabled?: boolean;
   label?: string;
   className?: string;
@@ -363,7 +364,7 @@ export type GridStringKey =
   | 'table.filters' | 'table.selected' | 'table.selected.one' | 'table.clear' | 'breadcrumb.label' | 'command.search'
   | 'command.placeholder' | 'command.list' | 'command.empty' | 'command.dialog' | 'toast.region' | 'toast.dismiss'
   | 'pagination.label' | 'pagination.previous' | 'pagination.next' | 'otp.label' | 'otp.character' | 'sidebar.label'
-  | 'carousel.slide' | 'carousel.previous' | 'carousel.next' | 'sortable.help' | 'sortable.item' | 'sortable.reorder'
+  | 'carousel.slide' | 'carousel.previous' | 'carousel.next' | 'sortable.help' | 'sortable.item' | 'sortable.locked' | 'pad.help' | 'pad.progress' | 'hold.help' | 'sortable.reorder'
   | 'sortable.picked' | 'sortable.pickedKeyboard' | 'sortable.moved' | 'sortable.dropped' | 'sortable.cancelled'
   | 'sortable.position' | 'dateRange.placeholder' | 'dateRange.label' | 'dateRange.to' | 'dateRange.today'
   | 'dateRange.last7' | 'dateRange.last30' | 'dateRange.thisMonth' | 'dateRange.lastMonth' | 'stepper.complete'
@@ -841,6 +842,73 @@ export interface LineChartProps {
   className?: string;
 }
 export declare function LineChart(props: LineChartProps): React.ReactElement;
+
+export interface PadProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'onSelect' | 'children'> {
+  label: React.ReactNode;
+  shortcut?: string;
+  meta?: React.ReactNode;
+  icon?: IconName;
+  active?: boolean;
+  progress?: number;
+  selected?: boolean;
+  disabled?: boolean;
+  onTrigger?: () => void;
+  onSelect?: () => void;
+}
+export declare function Pad(props: PadProps): React.ReactElement;
+
+export interface PadGridProps {
+  label: string;
+  minWidth?: number;
+  className?: string;
+  children?: React.ReactNode;
+}
+export declare function PadGrid(props: PadGridProps): React.ReactElement;
+
+export interface TileItem {
+  value: string;
+  label: string;
+  description?: React.ReactNode;
+  icon?: IconName;
+  image?: string;
+  preview?: React.ReactNode;
+  disabled?: boolean;
+}
+interface TilePickerBase {
+  items: TileItem[];
+  label: string;
+  columns?: number;
+  minWidth?: number;
+  aspect?: string;
+  size?: 'sm' | 'md';
+  className?: string;
+}
+export interface TilePickerRadioProps extends TilePickerBase {
+  type?: 'radio';
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+}
+export interface TilePickerCheckboxProps extends TilePickerBase {
+  type: 'checkbox';
+  value?: string[];
+  defaultValue?: string[];
+  onChange?: (value: string[]) => void;
+}
+export type TilePickerProps = TilePickerRadioProps | TilePickerCheckboxProps;
+export declare function TilePicker(props: TilePickerProps): React.ReactElement;
+
+export interface HoldButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'> {
+  pressed?: boolean;
+  defaultPressed?: boolean;
+  onPressedChange?: (pressed: boolean, how: 'latch' | 'hold') => void;
+  holdThreshold?: number;
+  releaseDelay?: number;
+  icon?: IconName;
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  size?: 'sm' | 'md' | 'lg';
+}
+export declare function HoldButton(props: HoldButtonProps): React.ReactElement;
 
 export interface DateRange {
   /** ISO date, YYYY-MM-DD */
@@ -1755,7 +1823,7 @@ export declare function PageHeader(props: PageHeaderProps): React.ReactElement;
 declare global {
   interface Window {
     Grid: {
-      Meter: typeof Meter; Knob: typeof Knob; Fader: typeof Fader; ChannelStrip: typeof ChannelStrip; SendMatrix: typeof SendMatrix; Spectrum: typeof Spectrum; Waveform: typeof Waveform; Transport: typeof Transport; XYPad: typeof XYPad; MaskedInput: typeof MaskedInput; CpfInput: typeof CpfInput; CnpjInput: typeof CnpjInput; PhoneInput: typeof PhoneInput; CepInput: typeof CepInput; isCpf: typeof isCpf; isCnpj: typeof isCnpj; formatCpf: typeof formatCpf; formatCnpj: typeof formatCnpj; formatPhone: typeof formatPhone; formatCep: typeof formatCep; Sparkline: typeof Sparkline; BarChart: typeof BarChart; LineChart: typeof LineChart; DateRangePicker: typeof DateRangePicker; Stepper: typeof Stepper; AlertDialog: typeof AlertDialog; HoverCard: typeof HoverCard; Stat: typeof Stat; Timeline: typeof Timeline; ChatThread: typeof ChatThread; ChatMessage: typeof ChatMessage; ChatComposer: typeof ChatComposer; CodeBlock: typeof CodeBlock; Banner: typeof Banner; FlowGraph: typeof FlowGraph; Form: typeof Form; FormField: typeof FormField; FormSubmit: typeof FormSubmit; FormReset: typeof FormReset; FormError: typeof FormError; useFormContext: typeof useFormContext; FileInput: typeof FileInput; DownloadButton: typeof DownloadButton; NumberInput: typeof NumberInput; MultiSelect: typeof MultiSelect; Kanban: typeof Kanban; TabBar: typeof TabBar; AppBar: typeof AppBar; BottomSheet: typeof BottomSheet; ActionSheet: typeof ActionSheet; NotificationBell: typeof NotificationBell; NotificationCenter: typeof NotificationCenter; QrCode: typeof QrCode; PixPayment: typeof PixPayment; pixPayload: typeof pixPayload; pixCrc16: typeof pixCrc16; pwa: typeof pwa; InstallPrompt: typeof InstallPrompt; NotificationPrompt: typeof NotificationPrompt; WeekView: typeof WeekView; DayView: typeof DayView; MonthView: typeof MonthView; Agenda: typeof Agenda; ScheduleToolbar: typeof ScheduleToolbar; Resizable: typeof Resizable; ResizablePanel: typeof ResizablePanel; Tree: typeof Tree; Menubar: typeof Menubar; NavigationMenu: typeof NavigationMenu; Toolbar: typeof Toolbar; AppShell: typeof AppShell; PageHeader: typeof PageHeader;
+      Meter: typeof Meter; Knob: typeof Knob; Fader: typeof Fader; ChannelStrip: typeof ChannelStrip; SendMatrix: typeof SendMatrix; Spectrum: typeof Spectrum; Waveform: typeof Waveform; Transport: typeof Transport; XYPad: typeof XYPad; MaskedInput: typeof MaskedInput; CpfInput: typeof CpfInput; CnpjInput: typeof CnpjInput; PhoneInput: typeof PhoneInput; CepInput: typeof CepInput; isCpf: typeof isCpf; isCnpj: typeof isCnpj; formatCpf: typeof formatCpf; formatCnpj: typeof formatCnpj; formatPhone: typeof formatPhone; formatCep: typeof formatCep; Sparkline: typeof Sparkline; BarChart: typeof BarChart; LineChart: typeof LineChart; Pad: typeof Pad; PadGrid: typeof PadGrid; TilePicker: typeof TilePicker; HoldButton: typeof HoldButton; DateRangePicker: typeof DateRangePicker; Stepper: typeof Stepper; AlertDialog: typeof AlertDialog; HoverCard: typeof HoverCard; Stat: typeof Stat; Timeline: typeof Timeline; ChatThread: typeof ChatThread; ChatMessage: typeof ChatMessage; ChatComposer: typeof ChatComposer; CodeBlock: typeof CodeBlock; Banner: typeof Banner; FlowGraph: typeof FlowGraph; Form: typeof Form; FormField: typeof FormField; FormSubmit: typeof FormSubmit; FormReset: typeof FormReset; FormError: typeof FormError; useFormContext: typeof useFormContext; FileInput: typeof FileInput; DownloadButton: typeof DownloadButton; NumberInput: typeof NumberInput; MultiSelect: typeof MultiSelect; Kanban: typeof Kanban; TabBar: typeof TabBar; AppBar: typeof AppBar; BottomSheet: typeof BottomSheet; ActionSheet: typeof ActionSheet; NotificationBell: typeof NotificationBell; NotificationCenter: typeof NotificationCenter; QrCode: typeof QrCode; PixPayment: typeof PixPayment; pixPayload: typeof pixPayload; pixCrc16: typeof pixCrc16; pwa: typeof pwa; InstallPrompt: typeof InstallPrompt; NotificationPrompt: typeof NotificationPrompt; WeekView: typeof WeekView; DayView: typeof DayView; MonthView: typeof MonthView; Agenda: typeof Agenda; ScheduleToolbar: typeof ScheduleToolbar; Resizable: typeof Resizable; ResizablePanel: typeof ResizablePanel; Tree: typeof Tree; Menubar: typeof Menubar; NavigationMenu: typeof NavigationMenu; Toolbar: typeof Toolbar; AppShell: typeof AppShell; PageHeader: typeof PageHeader;
       GridProvider: typeof GridProvider; fmt: typeof fmt; strings: typeof strings;
       Sortable: typeof Sortable;
       Accordion: typeof Accordion; Breadcrumb: typeof Breadcrumb; Calendar: typeof Calendar; Command: typeof Command;

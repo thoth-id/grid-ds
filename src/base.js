@@ -50,6 +50,10 @@
     ['carousel.next', 'Next slide', 'Próximo slide'],
     ['sortable.help', 'Press Space to pick up an item, the arrow keys to move it, Space to drop it and Escape to cancel.', 'Pressione Espaço para pegar um item, as setas para movê-lo, Espaço para soltá-lo e Esc para cancelar.'],
     ['sortable.item', 'sortable item', 'item reordenável'],
+    ['sortable.locked', 'Locked', 'Bloqueado'],
+    ['pad.help', 'Press Enter to trigger. Press Shift+Enter or right-click to select without triggering.', 'Pressione Enter para acionar. Pressione Shift+Enter ou clique com o botão direito para selecionar sem acionar.'],
+    ['pad.progress', '{name} progress', 'Progresso de {name}'],
+    ['hold.help', 'Tap to latch on or off. Hold to keep it on while pressed.', 'Toque para ligar ou desligar. Segure para manter ligado enquanto pressionado.'],
     ['sortable.reorder', 'Reorder {name}', 'Reordenar {name}'],
     ['sortable.picked', 'Picked up {name}.', '{name} pego.'],
     ['sortable.pickedKeyboard', 'Picked up {name}, position {pos} of {n}. Arrow keys move it, Space drops it, Escape cancels.', '{name} pego, posição {pos} de {n}. As setas movem, Espaço solta e Esc cancela.'],
@@ -1802,7 +1806,8 @@
               },
                 it.icon && h(Icon, { name: it.icon }),
                 h('span', { className: 'g-menu-text' }, it.label),
-                it.badge != null && h('span', { className: 'g-side-badge' }, it.badge)));
+                it.badge != null && h('span', { className: 'g-side-badge' }, it.badge),
+                it.shortcut && h('kbd', { className: 'g-kbd g-side-kbd' }, it.shortcut)));
           })));
       })),
       p.footer && h('div', { className: 'g-sidebar-foot' }, p.footer));
@@ -1913,6 +1918,8 @@
     useHoldGuard(rootRef);
     var layout = p.layout || 'vertical';
     var name = p.itemLabel || function (it) { return String(it.label || it.title || it.id); };
+    var isLocked = p.locked || function () { return false; };
+    var firstLocked = list.findIndex(isLocked), maxOver = firstLocked < 0 ? list.length - 1 : firstLocked - 1;
     var order = drag ? moveItem(list, drag.from, drag.over) : list;
 
     // FLIP: items that changed slot start at their old position and slide to the new one.
@@ -1954,7 +1961,7 @@
         var d = layout === 'vertical' ? Math.abs(cy - py) : layout === 'horizontal' ? Math.abs(cx - px) : (cx - px) * (cx - px) + (cy - py) * (cy - py);
         if (d < bd) { bd = d; best = i; }
       }
-      return best;
+      return Math.min(best, maxOver);
     }
     function commit(from, to, item) {
       if (from !== to) {
@@ -2041,7 +2048,7 @@
       }[e.key];
       if (!step) return;
       e.preventDefault();
-      var over = Math.max(0, Math.min(list.length - 1, d.over + step));
+      var over = Math.max(0, Math.min(maxOver, d.over + step));
       setDrag(Object.assign({}, d, { over: over }));
       setMsg(t('sortable.position', { name: name(item), pos: over + 1, n: list.length }));
     }
@@ -2057,6 +2064,9 @@
         var id = String(it.id);
         var idx = list.findIndex(function (x) { return x.id === it.id; });
         var isDrag = drag && drag.id === it.id;
+        if (isLocked(it)) return h('li', { key: id, ref: function (el) { if (el) els.current[id] = el; else delete els.current[id]; }, className: 'g-sortable-item is-locked' },
+          p.handle && h('span', { className: 'g-sort-handle', role: 'img', 'aria-label': t('sortable.locked') }, h(Icon, { name: 'lock' })),
+          content(it));
         var handlers = {
           tabIndex: p.disabled ? -1 : 0,
           'aria-roledescription': t('sortable.item'),

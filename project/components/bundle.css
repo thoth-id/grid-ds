@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@20,400,1,0&icon_names=account_balance_wallet,add,add_box,add_to_home_screen,arrow_back,arrow_downward,arrow_drop_down,arrow_left,arrow_right,arrow_upward,attach_file,bar_chart,block,box,browse,business,calendar_today,call,cancel,chat_bubble,check,check_circle,close,code,content_copy,delete,description,desktop_windows,done,done_all,download,draft,drag_indicator,edit,email,enterprise,error,explore,favorite,fiber_manual_record,files,filter_list,fitness_center,folder,folder_open,function,graphic_eq,group,headphones,help,home,inbox,info,input,ios_share,key,label,list,local_shipping,lock,logout,mail,menu,mic,more,more_horiz,more_vert,music_note,notifications,notifications_active,notifications_off,output,overview,paid,password,pause,person,person_add,play_arrow,public,radio,receipt_long,refresh,remove,repeat,replay,save,schedule,search,select,send,sensors,settings,share,skip_next,skip_previous,sms,speaker,start,step,stop,support_agent,switch,tab,table,tooltip,tune,upcoming,upload,videocam,volume_up,warning&display=block");
+@import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@20,400,1,0&icon_names=account_balance_wallet,add,add_box,add_to_home_screen,arrow_back,arrow_downward,arrow_drop_down,arrow_left,arrow_right,arrow_upward,attach_file,bar_chart,block,box,browse,business,calendar_today,call,cancel,chat_bubble,check,check_circle,close,code,content_copy,delete,description,desktop_windows,done,done_all,download,draft,drag_indicator,edit,email,enterprise,error,explore,favorite,fiber_manual_record,files,filter_list,fitness_center,folder,folder_open,function,graphic_eq,group,headphones,help,home,inbox,info,input,ios_share,key,label,list,local_shipping,lock,logout,mail,menu,mic,more,more_horiz,more_vert,music_note,notifications,notifications_active,notifications_off,output,overview,paid,password,pause,person,person_add,play_arrow,public,radio,receipt_long,refresh,remove,repeat,replay,save,schedule,search,select,send,sensors,settings,share,skip_next,skip_previous,sms,speaker,start,step,stop,support_agent,switch,tab,table,tooltip,tune,upcoming,upload,videocam,visibility,visibility_off,volume_off,volume_up,warning&display=block");
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap");
 
 :root{--g-h:var(--control-md);--g-fs:14px;--g-lh:20px;--g-px:12px;--g-cell:36px;--g-tr:32px;--g-th:28px;--g-tw:64px;--g-fast:120ms;--g-ease:cubic-bezier(.2,0,0,1)}
@@ -537,6 +537,8 @@
 .g-knob-txt{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;max-width:100%}
 .g-knob-lab{color:var(--ink);font:500 13px/16px var(--font-sans);white-space:nowrap}
 .g-knob-val{color:var(--ink-muted);font:400 12px/16px var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.g-knob--inline{flex-direction:row;gap:var(--space-2)}
+.g-knob--inline .g-knob-txt{align-items:flex-start}
 .g-knob.is-disabled .g-knob-dial{opacity:.45;cursor:not-allowed}
 .g-knob.is-disabled .g-knob-lab,.g-knob.is-disabled .g-knob-val{color:var(--ink-subtle)}
 
@@ -639,6 +641,39 @@
 .g-xy-vals output span{margin-right:6px;color:var(--ink-muted);font-family:var(--font-sans)}
 .g-xy.is-disabled .g-xy-pad{opacity:.45;cursor:not-allowed}
 .g-xy.is-disabled .g-xy-vals,.g-xy.is-disabled .g-xy-vals output span{color:var(--ink-subtle)}
+
+.g-smx{overflow-x:auto;max-width:100%}
+.g-smx-t{display:flex;flex-direction:column;box-sizing:border-box;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.g-smx-r{display:grid;grid-template-columns:var(--cols)}
+.g-smx-c{display:flex;align-items:center;gap:var(--space-2);box-sizing:border-box;min-width:0;padding:var(--space-2) var(--space-3);border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg)}
+.g-smx-head,.g-smx-corner,.g-smx-master .g-smx-c{background:var(--surface)}
+.g-smx-corner{color:var(--ink-muted);font:500 12px/16px var(--font-sans)}
+.g-smx-head .g-icon{flex:none;color:var(--ink-muted)}
+.g-smx-head>.g-btn{flex:none;margin-left:auto}
+.g-smx-head.is-hidden{flex-direction:column;justify-content:center;padding-left:0;padding-right:0}
+.g-smx-head.is-hidden>.g-btn{margin-left:0}
+.g-smx-off-col{background:var(--surface)}
+.g-smx-txt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.g-smx-lab{color:var(--ink);font:500 13px/16px var(--font-sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.g-smx-desc{color:var(--ink-muted);font:400 12px/16px var(--font-sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.g-smx-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.g-smx-tile{display:flex;flex:none;align-items:center;justify-content:center;width:32px;height:32px;background:var(--surface-pressed);color:var(--ink)}
+.g-smx-act{flex:none;display:flex}
+.g-smx .g-smx-lvl{display:flex;width:100%;margin-top:2px}
+.g-smx .g-smx-lvl .g-meter-c{flex:1;min-width:0}
+.g-smx .g-meter--h .g-meter-ch{flex:1;width:auto}
+.g-smx-cell{gap:var(--space-3)}
+.g-smx-ctl{display:flex;flex:1;align-items:center;min-width:0}
+.g-smx-ctl.is-off .g-fader-val,.g-smx-ctl.is-off .g-knob-val{color:var(--ink-muted)}
+.g-smx-cell .g-fader{display:flex;flex:1;min-width:0}
+.g-smx-cell .g-fader--h .g-fader-body{flex:1;min-width:0;padding:0 7px;gap:4px}
+.g-smx-cell .g-fader-scale{display:none}
+.g-smx-cell .g-fader--h .g-fader-track,.g-smx-cell .g-fader--h .g-meter-ch{width:100%}
+.g-smx-cell .g-fader--h .g-meter{display:flex}
+.g-smx-cell .g-fader--h .g-meter-c{flex:1}
+.g-smx-cell .g-fader-val{min-width:60px;text-align:right}
+.g-smx-cell .g-toggle{flex:none}
+.g-smx-master .g-smx-lab{color:var(--ink)}
 
 @media (prefers-reduced-motion:reduce){
 .g-knob-body,.g-fader-cap,.g-strip-fader,.g-meter-clip,.g-xy-dot{transition:none}

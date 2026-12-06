@@ -31,6 +31,7 @@ export interface KnobProps {
   max?: number;
   step?: number;
   bipolar?: boolean;
+  layout?: 'stack' | 'inline';
   label?: string;
   'aria-label'?: string;
   format?: (value: number) => React.ReactNode;
@@ -43,9 +44,10 @@ export interface KnobProps {
 export declare function Knob(props: KnobProps): React.ReactElement;
 
 export interface FaderProps {
+  unit?: 'db' | 'percent';
   value?: number;
   defaultValue?: number;
-  onChange?: (db: number) => void;
+  onChange?: (value: number) => void;
   min?: number;
   max?: number;
   step?: number;
@@ -55,7 +57,7 @@ export interface FaderProps {
   label?: string;
   meter?: MeterValue;
   meterProps?: Partial<Omit<MeterProps, 'value' | 'orientation' | 'length'>>;
-  format?: (db: number) => React.ReactNode;
+  format?: (value: number) => React.ReactNode;
   showValue?: boolean;
   disabled?: boolean;
   id?: string;
@@ -170,3 +172,42 @@ export interface XYPadProps {
   className?: string;
 }
 export declare function XYPad(props: XYPadProps): React.ReactElement;
+
+export interface SendMatrixRow {
+  id: string;
+  label: string;
+  icon?: IconName;
+  description?: string;
+  level?: MeterValue;
+  muted?: boolean;
+}
+
+export interface SendMatrixColumn {
+  id: string;
+  label: string;
+  icon?: IconName;
+  description?: string;
+  hidden?: boolean;
+}
+
+export interface SendMatrixCell { level: number; on: boolean }
+
+export type SendMatrixValue = Record<string, Record<string, SendMatrixCell>>;
+
+export interface SendMatrixProps {
+  rows: SendMatrixRow[];
+  columns: SendMatrixColumn[];
+  value?: SendMatrixValue;
+  defaultValue?: SendMatrixValue;
+  onChange?: (next: SendMatrixValue) => void;
+  control?: 'fader' | 'knob';
+  unit?: 'db' | 'percent';
+  master?: Record<string, number>;
+  onMasterChange?: (next: Record<string, number>) => void;
+  masterLabel?: string;
+  onHiddenChange?: (columnId: string, hidden: boolean) => void;
+  rowActions?: (row: SendMatrixRow) => React.ReactNode;
+  label: string;
+  className?: string;
+}
+export declare function SendMatrix(props: SendMatrixProps): React.ReactElement;

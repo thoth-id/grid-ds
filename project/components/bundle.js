@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Button"},{"name":"IconButton"},{"name":"Toggle"},{"name":"Group"},{"name":"ToggleGroup"},{"name":"SegmentedControl"},{"name":"DropdownMenu"},{"name":"ContextMenu"},{"name":"Command"},{"name":"CommandDialog"},{"name":"Input"},{"name":"InputOTP"},{"name":"Textarea"},{"name":"Select"},{"name":"NativeSelect"},{"name":"Combobox"},{"name":"Checkbox"},{"name":"RadioGroup"},{"name":"ChoiceCards"},{"name":"Switch"},{"name":"Slider"},{"name":"DatePicker"},{"name":"Calendar"},{"name":"TimePicker"},{"name":"ColorPicker"},{"name":"Dialog"},{"name":"Sheet"},{"name":"Popover"},{"name":"Tooltip"},{"name":"Tabs"},{"name":"Breadcrumb"},{"name":"Pagination"},{"name":"Sidebar"},{"name":"Spinner"},{"name":"Progress"},{"name":"Skeleton"},{"name":"Badge"},{"name":"Alert"},{"name":"Toaster"},{"name":"EmptyState"},{"name":"Table"},{"name":"TableToolbar"},{"name":"DataList"},{"name":"List"},{"name":"Avatar"},{"name":"Card"},{"name":"CardGrid"},{"name":"Sortable"},{"name":"Accordion"},{"name":"Carousel"},{"name":"Separator"},{"name":"Meter"},{"name":"Knob"},{"name":"Fader"},{"name":"ChannelStrip"},{"name":"Spectrum"},{"name":"Waveform"},{"name":"Transport"},{"name":"XYPad"},{"name":"MaskedInput"},{"name":"CpfInput"},{"name":"CnpjInput"},{"name":"PhoneInput"},{"name":"CepInput"},{"name":"Sparkline"},{"name":"BarChart"},{"name":"LineChart"},{"name":"DateRangePicker"},{"name":"Stepper"},{"name":"AlertDialog"},{"name":"HoverCard"},{"name":"Stat"},{"name":"Timeline"},{"name":"ChatThread"},{"name":"ChatMessage"},{"name":"ChatComposer"},{"name":"CodeBlock"},{"name":"Banner"},{"name":"FlowGraph"},{"name":"Form"},{"name":"FormField"},{"name":"FormSubmit"},{"name":"FormReset"},{"name":"FormError"},{"name":"FileInput"},{"name":"DownloadButton"},{"name":"NumberInput"},{"name":"MultiSelect"},{"name":"Kanban"},{"name":"TabBar"},{"name":"AppBar"},{"name":"BottomSheet"},{"name":"ActionSheet"},{"name":"NotificationBell"},{"name":"NotificationCenter"},{"name":"QrCode"},{"name":"PixPayment"},{"name":"InstallPrompt"},{"name":"NotificationPrompt"},{"name":"WeekView"},{"name":"DayView"},{"name":"MonthView"},{"name":"Agenda"},{"name":"ScheduleToolbar"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"Tree"},{"name":"Menubar"},{"name":"NavigationMenu"},{"name":"Toolbar"},{"name":"AppShell"},{"name":"PageHeader"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Button"},{"name":"IconButton"},{"name":"Toggle"},{"name":"Group"},{"name":"ToggleGroup"},{"name":"SegmentedControl"},{"name":"DropdownMenu"},{"name":"ContextMenu"},{"name":"Command"},{"name":"CommandDialog"},{"name":"Input"},{"name":"InputOTP"},{"name":"Textarea"},{"name":"Select"},{"name":"NativeSelect"},{"name":"Combobox"},{"name":"Checkbox"},{"name":"RadioGroup"},{"name":"ChoiceCards"},{"name":"Switch"},{"name":"Slider"},{"name":"DatePicker"},{"name":"Calendar"},{"name":"TimePicker"},{"name":"ColorPicker"},{"name":"Dialog"},{"name":"Sheet"},{"name":"Popover"},{"name":"Tooltip"},{"name":"Tabs"},{"name":"Breadcrumb"},{"name":"Pagination"},{"name":"Sidebar"},{"name":"Spinner"},{"name":"Progress"},{"name":"Skeleton"},{"name":"Badge"},{"name":"Alert"},{"name":"Toaster"},{"name":"EmptyState"},{"name":"Table"},{"name":"TableToolbar"},{"name":"DataList"},{"name":"List"},{"name":"Avatar"},{"name":"Card"},{"name":"CardGrid"},{"name":"Sortable"},{"name":"Accordion"},{"name":"Carousel"},{"name":"Separator"},{"name":"Meter"},{"name":"Knob"},{"name":"Fader"},{"name":"ChannelStrip"},{"name":"SendMatrix"},{"name":"Spectrum"},{"name":"Waveform"},{"name":"Transport"},{"name":"XYPad"},{"name":"MaskedInput"},{"name":"CpfInput"},{"name":"CnpjInput"},{"name":"PhoneInput"},{"name":"CepInput"},{"name":"Sparkline"},{"name":"BarChart"},{"name":"LineChart"},{"name":"DateRangePicker"},{"name":"Stepper"},{"name":"AlertDialog"},{"name":"HoverCard"},{"name":"Stat"},{"name":"Timeline"},{"name":"ChatThread"},{"name":"ChatMessage"},{"name":"ChatComposer"},{"name":"CodeBlock"},{"name":"Banner"},{"name":"FlowGraph"},{"name":"Form"},{"name":"FormField"},{"name":"FormSubmit"},{"name":"FormReset"},{"name":"FormError"},{"name":"FileInput"},{"name":"DownloadButton"},{"name":"NumberInput"},{"name":"MultiSelect"},{"name":"Kanban"},{"name":"TabBar"},{"name":"AppBar"},{"name":"BottomSheet"},{"name":"ActionSheet"},{"name":"NotificationBell"},{"name":"NotificationCenter"},{"name":"QrCode"},{"name":"PixPayment"},{"name":"InstallPrompt"},{"name":"NotificationPrompt"},{"name":"WeekView"},{"name":"DayView"},{"name":"MonthView"},{"name":"Agenda"},{"name":"ScheduleToolbar"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"Tree"},{"name":"Menubar"},{"name":"NavigationMenu"},{"name":"Toolbar"},{"name":"AppShell"},{"name":"PageHeader"}]} */
 (function () {
   var React = window.React;
   var h = React.createElement;
@@ -150,6 +150,12 @@
     ['strip.solo', 'Solo {name}', 'Solo em {name}'],
     ['strip.muteShort', 'M', 'M'],
     ['strip.soloShort', 'S', 'S'],
+    ['smx.send', '{row} to {column}', '{row} para {column}'],
+    ['smx.hide', 'Hide {column}', 'Ocultar {column}'],
+    ['smx.show', 'Show {column}', 'Mostrar {column}'],
+    ['smx.master', 'Master', 'Master'],
+    ['smx.masterOf', '{column} {master}', '{master} de {column}'],
+    ['smx.source', 'Source', 'Origem'],
     ['spectrum.label', 'Spectrum', 'Espectro'],
     ['spectrum.none', 'no signal', 'sem sinal'],
     ['spectrum.peak', 'peak {freq} at {level}', 'pico de {freq} a {level}'],
@@ -2077,7 +2083,7 @@
   }
 
   // part: audio
-  // @exports Meter, Knob, Fader, ChannelStrip, Spectrum, Waveform, Transport, XYPad
+  // @exports Meter, Knob, Fader, ChannelStrip, SendMatrix, Spectrum, Waveform, Transport, XYPad
   function audioClamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
   function audioSnap(v, lo, hi, step) {
     var r = Math.round((v - lo) / step) * step + lo;
@@ -2220,7 +2226,7 @@
     var shown = p.format ? p.format(value) : String(value);
     var text = typeof shown === 'string' ? shown : String(value);
 
-    return h('div', { className: cx('g-knob', 'g-knob--' + (p.size || 'md'), p.disabled && 'is-disabled', p.className) },
+    return h('div', { className: cx('g-knob', 'g-knob--' + (p.size || 'md'), p.layout === 'inline' && 'g-knob--inline', p.disabled && 'is-disabled', p.className) },
       h('div', {
         ref: dial, id: p.id, role: 'slider', tabIndex: p.disabled ? -1 : 0, className: cx('g-knob-dial', drag && 'is-drag'),
         'aria-label': p['aria-label'] || p.label, 'aria-valuemin': min, 'aria-valuemax': max, 'aria-valuenow': value, 'aria-valuetext': text,
@@ -2276,13 +2282,14 @@
   function Fader(p) {
     var t = useT();
     var vert = p.orientation !== 'horizontal';
-    var min = p.min == null ? -60 : p.min, max = p.max == null ? 6 : p.max, step = p.step || 0.5;
+    var pct = p.unit === 'percent';
+    var min = p.min == null ? (pct ? 0 : -60) : p.min, max = p.max == null ? (pct ? 100 : 6) : p.max, step = p.step || (pct ? 1 : 0.5);
     var def = p.defaultValue != null ? p.defaultValue : audioClamp(0, min, max);
     var vs = useControlled(p.value, def), value = vs[0], setValue = vs[1];
-    var stops = audioStops(min, max, p.ticks || [0, -6, -12, -24, -40]);
+    var stops = audioStops(min, max, p.ticks || (pct ? [0, 25, 50, 75, 100] : [0, -6, -12, -24, -40]));
     var len = p.length || (vert ? 200 : 240);
     var track = useRef(null), drag = useRef(null);
-    var fmt = p.format || function (v) { return audioDb(v, min); };
+    var fmt = p.format || function (v) { return pct ? v + '%' : audioDb(v, min); };
 
     function commit(v) {
       v = audioSnap(v, min, max, step);
@@ -2300,8 +2307,8 @@
     return h('div', { className: cx('g-fader', vert ? 'g-fader--v' : 'g-fader--h', p.disabled && 'is-disabled', p.className) },
       h('div', { className: 'g-fader-body', style: { '--len': len + 'px' } },
         h('div', { className: 'g-fader-scale', 'aria-hidden': true }, stops.map(function (t, i) {
-          return h('span', { key: i, className: cx('g-fader-tick', t === 0 && 'is-zero'), style: { '--p': audioToFrac(t, stops) * 100 + '%' } },
-            h('span', null, t <= min ? '-inf' : t > 0 ? '+' + t : String(t)), h('i'));
+          return h('span', { key: i, className: cx('g-fader-tick', !pct && t === 0 && 'is-zero'), style: { '--p': audioToFrac(t, stops) * 100 + '%' } },
+            h('span', null, pct ? t + '%' : t <= min ? '-inf' : t > 0 ? '+' + t : String(t)), h('i'));
         })),
         h('div', {
           ref: track, role: 'slider', tabIndex: p.disabled ? -1 : 0, className: 'g-fader-track',
@@ -2371,6 +2378,98 @@
           size: 'sm', disabled: p.disabled, 'aria-label': t('strip.solo', { name: name }), pressed: solo[0],
           onChange: function (v) { solo[1](v); if (p.onSoloChange) p.onSoloChange(v); }
         }, t('strip.soloShort'))));
+  }
+
+  function audioSendMeter(level, v, unit, min) {
+    var gain = unit === 'percent' ? (v <= 0 ? min : 20 * Math.log(v / 100) / Math.LN10) : v;
+    var add = function (x) { return audioClamp(x + gain, min, 0); };
+    return Array.isArray(level) ? [add(level[0]), add(level[1])] : add(level);
+  }
+
+  function SendMatrix(p) {
+    var t = useT();
+    var pct = (p.unit || 'percent') === 'percent', unit = pct ? 'percent' : 'db';
+    var knob = p.control === 'knob';
+    var lo = pct ? 0 : -60, hi = pct ? 100 : 6, step = pct ? 1 : 0.5;
+    var vs = useControlled(p.value, p.defaultValue || {}), value = vs[0];
+    var cols = p.columns, rows = p.rows;
+    var fmt = function (v) { return pct ? v + '%' : audioDb(v, lo); };
+    var mins = cols.map(function (c) { return c.hidden ? '48px' : 'minmax(' + (knob ? 168 : 216) + 'px,1fr)'; });
+    var tpl = 'minmax(208px,240px) ' + mins.join(' ');
+    var minW = 208 + cols.reduce(function (n, c) { return n + (c.hidden ? 48 : (knob ? 168 : 216)); }, 0);
+
+    function cell(r, c) { return (value[r.id] && value[r.id][c.id]) || { level: 0, on: false }; }
+    function patch(r, c, d) {
+      var next = Object.assign({}, value), row = Object.assign({}, next[r.id]);
+      row[c.id] = Object.assign({}, cell(r, c), d);
+      next[r.id] = row;
+      vs[1](next);
+      if (p.onChange) p.onChange(next);
+    }
+    function control(label, v, off, onChange, meter) {
+      if (knob) return h(Knob, { size: 'sm', layout: 'inline', 'aria-label': label, min: lo, max: hi, step: step, value: v, disabled: off, format: fmt, onChange: onChange });
+      return h(Fader, {
+        orientation: 'horizontal', unit: unit, label: label, value: v, disabled: off, onChange: onChange, meter: meter,
+        meterProps: { thickness: 6, segments: 24, peak: false }
+      });
+    }
+    function head(c) {
+      var hid = !!c.hidden;
+      var btn = h(IconButton, {
+        variant: 'ghost', size: 'sm', icon: hid ? 'visibility' : 'visibility_off', title: t(hid ? 'smx.show' : 'smx.hide', { column: c.label }),
+        'aria-label': t(hid ? 'smx.show' : 'smx.hide', { column: c.label }),
+        onClick: function () { if (p.onHiddenChange) p.onHiddenChange(c.id, !hid); }
+      });
+      return h('div', { key: c.id, role: 'columnheader', className: cx('g-smx-c g-smx-head', hid && 'is-hidden') },
+        c.icon && h(Icon, { name: c.icon }),
+        !hid && h('div', { className: 'g-smx-txt' },
+          h('span', { className: 'g-smx-lab' }, c.label),
+          c.description && h('span', { className: 'g-smx-desc' }, c.description)),
+        hid && h('span', { className: 'g-smx-sr' }, c.label),
+        btn);
+    }
+    var hasMaster = p.master != null;
+    var masterLabel = p.masterLabel || t('smx.master');
+
+    return h('div', { className: cx('g-smx', p.className) },
+      h('div', { role: 'table', 'aria-label': p.label, className: 'g-smx-t', style: { gridTemplateColumns: tpl, minWidth: minW + 'px', '--cols': tpl } },
+        h('div', { role: 'row', className: 'g-smx-r' },
+          h('div', { role: 'columnheader', className: 'g-smx-c g-smx-corner' }, t('smx.source')),
+          cols.map(head)),
+        rows.map(function (r) {
+          return h('div', { key: r.id, role: 'row', className: cx('g-smx-r', r.muted && 'is-muted') },
+            h('div', { role: 'rowheader', className: 'g-smx-c g-smx-rowhead' },
+              r.icon && h('span', { className: 'g-smx-tile', 'aria-hidden': true }, h(Icon, { name: r.icon })),
+              h('div', { className: 'g-smx-txt' },
+                h('span', { className: 'g-smx-lab' }, r.label),
+                r.description && h('span', { className: 'g-smx-desc' }, r.description),
+                r.level != null && h(Meter, { value: r.level, orientation: 'horizontal', thickness: 4, segments: 24, peak: false, label: t('strip.level', { name: r.label }), className: 'g-smx-lvl' })),
+              p.rowActions && h('div', { className: 'g-smx-act' }, p.rowActions(r))),
+            cols.map(function (c) {
+              if (c.hidden) return h('div', { key: c.id, role: 'cell', className: 'g-smx-c g-smx-off-col' });
+              var v = cell(r, c), label = t('smx.send', { row: r.label, column: c.label }), off = !v.on || !!r.muted;
+              var meter = !knob && r.level != null ? (off ? lo : audioSendMeter(r.level, v.level, unit, -60)) : undefined;
+              return h('div', { key: c.id, role: 'cell', className: 'g-smx-c g-smx-cell' },
+                h('div', { className: cx('g-smx-ctl', off && 'is-off') },
+                  control(label, v.level, off, function (n) { patch(r, c, { level: n }); }, meter)),
+                h(Toggle, {
+                  size: 'sm', icon: v.on ? 'volume_up' : 'volume_off', 'aria-label': label, pressed: v.on,
+                  onChange: function (on) { patch(r, c, { on: on }); }
+                }));
+            }));
+        }),
+        hasMaster && h('div', { role: 'row', className: 'g-smx-r g-smx-master' },
+          h('div', { role: 'rowheader', className: 'g-smx-c g-smx-rowhead' }, h('span', { className: 'g-smx-lab' }, masterLabel)),
+          cols.map(function (c) {
+            if (c.hidden) return h('div', { key: c.id, role: 'cell', className: 'g-smx-c g-smx-off-col' });
+            return h('div', { key: c.id, role: 'cell', className: 'g-smx-c g-smx-cell' },
+              h('div', { className: 'g-smx-ctl' },
+                control(t('smx.masterOf', { column: c.label, master: masterLabel }), p.master[c.id] != null ? p.master[c.id] : 0, false, function (n) {
+                  var next = Object.assign({}, p.master);
+                  next[c.id] = n;
+                  if (p.onMasterChange) p.onMasterChange(next);
+                })));
+          }))));
   }
 
   function audioTime(t, ms, total) {
@@ -7140,7 +7239,7 @@
   }
 
   window.Grid = Object.assign(window.Grid || {}, {
-    Meter: Meter, Knob: Knob, Fader: Fader, ChannelStrip: ChannelStrip, Spectrum: Spectrum, Waveform: Waveform, Transport: Transport, XYPad: XYPad, MaskedInput: MaskedInput, CpfInput: CpfInput, CnpjInput: CnpjInput, PhoneInput: PhoneInput, CepInput: CepInput, isCpf: isCpf, isCnpj: isCnpj, formatCpf: formatCpf, formatCnpj: formatCnpj, formatPhone: formatPhone, formatCep: formatCep, Sparkline: Sparkline, BarChart: BarChart, LineChart: LineChart, DateRangePicker: DateRangePicker, Stepper: Stepper, AlertDialog: AlertDialog, HoverCard: HoverCard, Stat: Stat, Timeline: Timeline, ChatThread: ChatThread, ChatMessage: ChatMessage, ChatComposer: ChatComposer, CodeBlock: CodeBlock, Banner: Banner, FlowGraph: FlowGraph, Form: Form, FormField: FormField, FormSubmit: FormSubmit, FormReset: FormReset, FormError: FormError, useFormContext: useFormContext, FileInput: FileInput, DownloadButton: DownloadButton, NumberInput: NumberInput, MultiSelect: MultiSelect, Kanban: Kanban, TabBar: TabBar, AppBar: AppBar, BottomSheet: BottomSheet, ActionSheet: ActionSheet, NotificationBell: NotificationBell, NotificationCenter: NotificationCenter, QrCode: QrCode, PixPayment: PixPayment, pixPayload: pixPayload, pixCrc16: pixCrc16, pwa: pwa, InstallPrompt: InstallPrompt, NotificationPrompt: NotificationPrompt, WeekView: WeekView, DayView: DayView, MonthView: MonthView, Agenda: Agenda, ScheduleToolbar: ScheduleToolbar, Resizable: Resizable, ResizablePanel: ResizablePanel, Tree: Tree, Menubar: Menubar, NavigationMenu: NavigationMenu, Toolbar: Toolbar, AppShell: AppShell, PageHeader: PageHeader,
+    Meter: Meter, Knob: Knob, Fader: Fader, ChannelStrip: ChannelStrip, SendMatrix: SendMatrix, Spectrum: Spectrum, Waveform: Waveform, Transport: Transport, XYPad: XYPad, MaskedInput: MaskedInput, CpfInput: CpfInput, CnpjInput: CnpjInput, PhoneInput: PhoneInput, CepInput: CepInput, isCpf: isCpf, isCnpj: isCnpj, formatCpf: formatCpf, formatCnpj: formatCnpj, formatPhone: formatPhone, formatCep: formatCep, Sparkline: Sparkline, BarChart: BarChart, LineChart: LineChart, DateRangePicker: DateRangePicker, Stepper: Stepper, AlertDialog: AlertDialog, HoverCard: HoverCard, Stat: Stat, Timeline: Timeline, ChatThread: ChatThread, ChatMessage: ChatMessage, ChatComposer: ChatComposer, CodeBlock: CodeBlock, Banner: Banner, FlowGraph: FlowGraph, Form: Form, FormField: FormField, FormSubmit: FormSubmit, FormReset: FormReset, FormError: FormError, useFormContext: useFormContext, FileInput: FileInput, DownloadButton: DownloadButton, NumberInput: NumberInput, MultiSelect: MultiSelect, Kanban: Kanban, TabBar: TabBar, AppBar: AppBar, BottomSheet: BottomSheet, ActionSheet: ActionSheet, NotificationBell: NotificationBell, NotificationCenter: NotificationCenter, QrCode: QrCode, PixPayment: PixPayment, pixPayload: pixPayload, pixCrc16: pixCrc16, pwa: pwa, InstallPrompt: InstallPrompt, NotificationPrompt: NotificationPrompt, WeekView: WeekView, DayView: DayView, MonthView: MonthView, Agenda: Agenda, ScheduleToolbar: ScheduleToolbar, Resizable: Resizable, ResizablePanel: ResizablePanel, Tree: Tree, Menubar: Menubar, NavigationMenu: NavigationMenu, Toolbar: Toolbar, AppShell: AppShell, PageHeader: PageHeader,
     GridProvider: GridProvider, fmt: gridFmt,
     strings: gridStrings,
     Sortable: Sortable, Accordion: Accordion, Breadcrumb: Breadcrumb, Calendar: CalendarBox, Command: Command, CommandDialog: CommandDialog,

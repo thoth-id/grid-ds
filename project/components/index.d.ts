@@ -382,7 +382,8 @@ export type GridStringKey =
   | 'charts.lineSummaryMulti' | 'charts.lineSummaryMulti.one' | 'audio.left' | 'audio.right' | 'audio.center'
   | 'meter.label' | 'meter.clip' | 'meter.clipped' | 'fader.label' | 'fader.level' | 'fader.volume' | 'strip.pan'
   | 'strip.panOf' | 'strip.volume' | 'strip.level' | 'strip.switches' | 'strip.mute' | 'strip.solo'
-  | 'strip.muteShort' | 'strip.soloShort' | 'spectrum.label' | 'spectrum.none' | 'spectrum.peak' | 'spectrum.summary'
+  | 'strip.muteShort' | 'strip.soloShort' | 'smx.send' | 'smx.hide' | 'smx.show' | 'smx.master'
+  | 'smx.masterOf' | 'smx.source' | 'spectrum.label' | 'spectrum.none' | 'spectrum.peak' | 'spectrum.summary'
   | 'waveform.label' | 'waveform.value' | 'waveform.valueSelection' | 'waveform.range' | 'transport.label'
   | 'transport.back' | 'transport.play' | 'transport.pause' | 'transport.stop' | 'transport.record'
   | 'transport.forward' | 'transport.loop' | 'transport.position' | 'xy.pan' | 'xy.send' | 'xy.label'
@@ -548,6 +549,7 @@ export interface KnobProps {
   max?: number;
   step?: number;
   bipolar?: boolean;
+  layout?: 'stack' | 'inline';
   label?: string;
   'aria-label'?: string;
   format?: (value: number) => React.ReactNode;
@@ -560,9 +562,10 @@ export interface KnobProps {
 export declare function Knob(props: KnobProps): React.ReactElement;
 
 export interface FaderProps {
+  unit?: 'db' | 'percent';
   value?: number;
   defaultValue?: number;
-  onChange?: (db: number) => void;
+  onChange?: (value: number) => void;
   min?: number;
   max?: number;
   step?: number;
@@ -572,7 +575,7 @@ export interface FaderProps {
   label?: string;
   meter?: MeterValue;
   meterProps?: Partial<Omit<MeterProps, 'value' | 'orientation' | 'length'>>;
-  format?: (db: number) => React.ReactNode;
+  format?: (value: number) => React.ReactNode;
   showValue?: boolean;
   disabled?: boolean;
   id?: string;
@@ -687,6 +690,45 @@ export interface XYPadProps {
   className?: string;
 }
 export declare function XYPad(props: XYPadProps): React.ReactElement;
+
+export interface SendMatrixRow {
+  id: string;
+  label: string;
+  icon?: IconName;
+  description?: string;
+  level?: MeterValue;
+  muted?: boolean;
+}
+
+export interface SendMatrixColumn {
+  id: string;
+  label: string;
+  icon?: IconName;
+  description?: string;
+  hidden?: boolean;
+}
+
+export interface SendMatrixCell { level: number; on: boolean }
+
+export type SendMatrixValue = Record<string, Record<string, SendMatrixCell>>;
+
+export interface SendMatrixProps {
+  rows: SendMatrixRow[];
+  columns: SendMatrixColumn[];
+  value?: SendMatrixValue;
+  defaultValue?: SendMatrixValue;
+  onChange?: (next: SendMatrixValue) => void;
+  control?: 'fader' | 'knob';
+  unit?: 'db' | 'percent';
+  master?: Record<string, number>;
+  onMasterChange?: (next: Record<string, number>) => void;
+  masterLabel?: string;
+  onHiddenChange?: (columnId: string, hidden: boolean) => void;
+  rowActions?: (row: SendMatrixRow) => React.ReactNode;
+  label: string;
+  className?: string;
+}
+export declare function SendMatrix(props: SendMatrixProps): React.ReactElement;
 
 export interface MaskedInputProps extends Omit<InputProps, 'value' | 'defaultValue' | 'onChange'> {
   /** `0` digit, `A` letter, `*` letter or digit; any other character is a fixed separator. A function picks the mask from the raw value. */
@@ -1713,7 +1755,7 @@ export declare function PageHeader(props: PageHeaderProps): React.ReactElement;
 declare global {
   interface Window {
     Grid: {
-      Meter: typeof Meter; Knob: typeof Knob; Fader: typeof Fader; ChannelStrip: typeof ChannelStrip; Spectrum: typeof Spectrum; Waveform: typeof Waveform; Transport: typeof Transport; XYPad: typeof XYPad; MaskedInput: typeof MaskedInput; CpfInput: typeof CpfInput; CnpjInput: typeof CnpjInput; PhoneInput: typeof PhoneInput; CepInput: typeof CepInput; isCpf: typeof isCpf; isCnpj: typeof isCnpj; formatCpf: typeof formatCpf; formatCnpj: typeof formatCnpj; formatPhone: typeof formatPhone; formatCep: typeof formatCep; Sparkline: typeof Sparkline; BarChart: typeof BarChart; LineChart: typeof LineChart; DateRangePicker: typeof DateRangePicker; Stepper: typeof Stepper; AlertDialog: typeof AlertDialog; HoverCard: typeof HoverCard; Stat: typeof Stat; Timeline: typeof Timeline; ChatThread: typeof ChatThread; ChatMessage: typeof ChatMessage; ChatComposer: typeof ChatComposer; CodeBlock: typeof CodeBlock; Banner: typeof Banner; FlowGraph: typeof FlowGraph; Form: typeof Form; FormField: typeof FormField; FormSubmit: typeof FormSubmit; FormReset: typeof FormReset; FormError: typeof FormError; useFormContext: typeof useFormContext; FileInput: typeof FileInput; DownloadButton: typeof DownloadButton; NumberInput: typeof NumberInput; MultiSelect: typeof MultiSelect; Kanban: typeof Kanban; TabBar: typeof TabBar; AppBar: typeof AppBar; BottomSheet: typeof BottomSheet; ActionSheet: typeof ActionSheet; NotificationBell: typeof NotificationBell; NotificationCenter: typeof NotificationCenter; QrCode: typeof QrCode; PixPayment: typeof PixPayment; pixPayload: typeof pixPayload; pixCrc16: typeof pixCrc16; pwa: typeof pwa; InstallPrompt: typeof InstallPrompt; NotificationPrompt: typeof NotificationPrompt; WeekView: typeof WeekView; DayView: typeof DayView; MonthView: typeof MonthView; Agenda: typeof Agenda; ScheduleToolbar: typeof ScheduleToolbar; Resizable: typeof Resizable; ResizablePanel: typeof ResizablePanel; Tree: typeof Tree; Menubar: typeof Menubar; NavigationMenu: typeof NavigationMenu; Toolbar: typeof Toolbar; AppShell: typeof AppShell; PageHeader: typeof PageHeader;
+      Meter: typeof Meter; Knob: typeof Knob; Fader: typeof Fader; ChannelStrip: typeof ChannelStrip; SendMatrix: typeof SendMatrix; Spectrum: typeof Spectrum; Waveform: typeof Waveform; Transport: typeof Transport; XYPad: typeof XYPad; MaskedInput: typeof MaskedInput; CpfInput: typeof CpfInput; CnpjInput: typeof CnpjInput; PhoneInput: typeof PhoneInput; CepInput: typeof CepInput; isCpf: typeof isCpf; isCnpj: typeof isCnpj; formatCpf: typeof formatCpf; formatCnpj: typeof formatCnpj; formatPhone: typeof formatPhone; formatCep: typeof formatCep; Sparkline: typeof Sparkline; BarChart: typeof BarChart; LineChart: typeof LineChart; DateRangePicker: typeof DateRangePicker; Stepper: typeof Stepper; AlertDialog: typeof AlertDialog; HoverCard: typeof HoverCard; Stat: typeof Stat; Timeline: typeof Timeline; ChatThread: typeof ChatThread; ChatMessage: typeof ChatMessage; ChatComposer: typeof ChatComposer; CodeBlock: typeof CodeBlock; Banner: typeof Banner; FlowGraph: typeof FlowGraph; Form: typeof Form; FormField: typeof FormField; FormSubmit: typeof FormSubmit; FormReset: typeof FormReset; FormError: typeof FormError; useFormContext: typeof useFormContext; FileInput: typeof FileInput; DownloadButton: typeof DownloadButton; NumberInput: typeof NumberInput; MultiSelect: typeof MultiSelect; Kanban: typeof Kanban; TabBar: typeof TabBar; AppBar: typeof AppBar; BottomSheet: typeof BottomSheet; ActionSheet: typeof ActionSheet; NotificationBell: typeof NotificationBell; NotificationCenter: typeof NotificationCenter; QrCode: typeof QrCode; PixPayment: typeof PixPayment; pixPayload: typeof pixPayload; pixCrc16: typeof pixCrc16; pwa: typeof pwa; InstallPrompt: typeof InstallPrompt; NotificationPrompt: typeof NotificationPrompt; WeekView: typeof WeekView; DayView: typeof DayView; MonthView: typeof MonthView; Agenda: typeof Agenda; ScheduleToolbar: typeof ScheduleToolbar; Resizable: typeof Resizable; ResizablePanel: typeof ResizablePanel; Tree: typeof Tree; Menubar: typeof Menubar; NavigationMenu: typeof NavigationMenu; Toolbar: typeof Toolbar; AppShell: typeof AppShell; PageHeader: typeof PageHeader;
       GridProvider: typeof GridProvider; fmt: typeof fmt; strings: typeof strings;
       Sortable: typeof Sortable;
       Accordion: typeof Accordion; Breadcrumb: typeof Breadcrumb; Calendar: typeof Calendar; Command: typeof Command;

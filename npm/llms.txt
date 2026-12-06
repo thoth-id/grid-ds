@@ -46,6 +46,7 @@ Read the rules below before writing UI, then open the doc of each component you 
 - [Fader](docs/components/Fader.md): Volume slider with a square cap and a dB scale in IBM Plex Mono.
 - [Knob](docs/components/Knob.md): Rotary control with a square body, an arc track and an indicator line.
 - [Meter](docs/components/Meter.md): Segmented level meter: square cells split by 1px gaps, vertical or horizontal, mono or stereo.
+- [SendMatrix](docs/components/SendMatrix.md): Routing grid where each row is a source channel, each column a mix, and each cell one send with a level and an on/off switch.
 - [Spectrum](docs/components/Spectrum.md): Frequency analyser on a log axis (100, 1k, 10k) with ink bars or one line over `line` gridlines.
 - [Transport](docs/components/Transport.md): Joined play, stop, record, loop, back and forward buttons with an optional time readout (mm:ss.mmm, Mono, tabular).
 - [Waveform](docs/components/Waveform.md): Audio peaks with a time ruler (mm:ss, Mono), a playhead and an optional selected region.

@@ -82,7 +82,7 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - More data: `Stat` for a metric whose delta colour means good or bad (not up or down), `Timeline` for activity and order history, `CodeBlock` for code with a copy button, `ChatThread` with `ChatMessage` and `ChatComposer` for conversations.
 - Scheduling: `WeekView` and `DayView` for a time grid (DayView with one column per professional or room) with drag to create, move and resize, `MonthView` with "+N more", `Agenda` for phones, `ScheduleToolbar` for Today, previous/next and the view switch.
 - Payments: `PixPayment` charges with Pix (QR code, copia e cola, countdown, status), `pixPayload` builds the code, `QrCode` draws any short text.
-- Audio: `Meter` for live levels, `Knob` for gain and pan, `Fader` for volume in dB, `ChannelStrip` side by side as a mixer, `Spectrum` for frequency, `Waveform` to seek and select in a recording, `Transport` for play and record, `XYPad` for pan and send together.
+- Audio: `Meter` for live levels, `Knob` for gain and pan, `Fader` for volume (in dB, or `unit="percent"` for a send level), `ChannelStrip` side by side as a mixer, `Spectrum` for frequency, `Waveform` to seek and select in a recording, `Transport` for play and record, `XYPad` for pan and send together, `SendMatrix` to route sources (rows) to mixes (columns) with a level and an on/off per cell.
 - Pages: start from `TemplateLogin`, `TemplateDashboard`, `TemplateTablePage` or `TemplateSettings` (Product), or `TemplateLanding` (Site), or `TemplateMobile` (App). Also `TemplateCheckout` (Pix, card, boleto), `TemplatePricing` (Site), `TemplateOnboarding` and `TemplateError` (404, 500, maintenance).
 - Structure: `Resizable` for panels the user sizes (editors, inspectors), `Tree` for files and nested data, `Menubar` for File/Edit app menus, `NavigationMenu` for site headers with link panels, `Toolbar` for a row of related controls with one tab stop.
 - Layout: `Accordion` for FAQs and optional sections, `Carousel` on sites, `Separator` between groups.
@@ -446,9 +446,10 @@ Props:
 
 ```ts
 export interface FaderProps {
+  unit?: 'db' | 'percent';
   value?: number;
   defaultValue?: number;
-  onChange?: (db: number) => void;
+  onChange?: (value: number) => void;
   min?: number;
   max?: number;
   step?: number;
@@ -458,7 +459,7 @@ export interface FaderProps {
   label?: string;
   meter?: MeterValue;
   meterProps?: Partial<Omit<MeterProps, 'value' | 'orientation' | 'length'>>;
-  format?: (db: number) => React.ReactNode;
+  format?: (value: number) => React.ReactNode;
   showValue?: boolean;
   disabled?: boolean;
   id?: string;
@@ -468,7 +469,8 @@ export interface FaderProps {
 
 Volume slider with a square cap and a dB scale in IBM Plex Mono. It can show a `Meter` beside the track.
 
-- Values are in dB: `min` (-60), `max` (6), `step` (0.5), `value`/`defaultValue` (0 dB), `onChange(db)`. At `min` the readout says -inf.
+- Values are in dB unless `unit` says otherwise: `min` (-60), `max` (6), `step` (0.5), `value`/`defaultValue` (0 dB), `onChange(db)`. At `min` the readout says -inf.
+- `unit`: `db` (default) or `percent`. Percent runs 0 to 100 in steps of 1, reads "60%" (also in `aria-valuetext`, and "0%" at the bottom, not -inf) and defaults `ticks` to 0, 25, 50, 75, 100, evenly spaced. The `meter` still takes dB. `format` overrides the readout in both units.
 - `ticks` lists the marked values between the ends (default 0, -6, -12, -24, -40). They are spaced evenly, so the travel is finer near 0 dB, like a real fader.
 - `orientation`: `vertical` (default) or `horizontal`. `length` sets the track length in px (200 or 240).
 - `meter`: a number or `[left, right]` in dB, drawn beside the track; `meterProps` passes options to the `Meter`.
@@ -496,6 +498,7 @@ export interface KnobProps {
   max?: number;
   step?: number;
   bipolar?: boolean;
+  layout?: 'stack' | 'inline';
   label?: string;
   'aria-label'?: string;
   format?: (value: number) => React.ReactNode;
@@ -510,6 +513,7 @@ export interface KnobProps {
 Rotary control with a square body, an arc track and an indicator line. The label and the formatted value sit under it.
 
 - `min` (0), `max` (100), `step` (1), `value`/`defaultValue`, `onChange(number)`, `label`, `format(value)`, `showValue`, `size` (`sm`, `md`, `lg`), `disabled`.
+- `layout`: `stack` (default, label and value under the knob) or `inline` (value to the right, label above it, for dense table cells; leave `label` out to show only the value).
 - `bipolar`: the arc fills from the centre, for pan or balance. It needs `min` below 0 and `max` above 0; the reset value is 0.
 - Drag up or down to change it; hold Shift for fine control. The wheel, arrow keys (one step), PageUp and PageDown (ten steps), Home and End also work.
 - Double-click resets to `defaultValue` (`min`, or 0 when bipolar).
@@ -563,6 +567,47 @@ Segmented level meter: square cells split by 1px gaps, vertical or horizontal, m
 
 Do: update `value` at the audio frame rate you have (30 to 60 times per second is plenty).
 Don't: use it for progress; use `Progress`.
+
+# Component: SendMatrix
+
+Group: Audio
+
+Import: `import { SendMatrix } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface SendMatrixProps {
+  rows: SendMatrixRow[];
+  columns: SendMatrixColumn[];
+  value?: SendMatrixValue;
+  defaultValue?: SendMatrixValue;
+  onChange?: (next: SendMatrixValue) => void;
+  control?: 'fader' | 'knob';
+  unit?: 'db' | 'percent';
+  master?: Record<string, number>;
+  onMasterChange?: (next: Record<string, number>) => void;
+  masterLabel?: string;
+  onHiddenChange?: (columnId: string, hidden: boolean) => void;
+  rowActions?: (row: SendMatrixRow) => React.ReactNode;
+  label: string;
+  className?: string;
+}
+```
+
+Routing grid where each row is a source channel, each column a mix, and each cell one send with a level and an on/off switch.
+
+- `rows`: `{id, label, icon?, description?, level?, muted?}`. `level` (a `Meter` value in dB) draws a thin meter under the label and, with faders, a post-send meter in each cell. A `muted` row dims its cells and disables their controls.
+- `columns`: `{id, label, icon?, description?, hidden?}`. Each header has a button to hide the column; a hidden column collapses to a narrow strip with the icon and a button to show it. The app owns `hidden`: update it in `onHiddenChange(columnId, hidden)`.
+- `value` / `defaultValue` / `onChange(next)`: `{[rowId]: {[columnId]: {level, on}}}`. A missing cell is off at level 0. `level` is in the control's unit.
+- `control`: `fader` (default, a horizontal `Fader` with its meter) or `knob` (an inline `Knob`, more compact). `unit`: `percent` (default, 0 to 100) or `db` (-60 to 6).
+- `master` and `onMasterChange(next)`: one level per column, `{[columnId]: number}`, shown as a last row (`masterLabel`, default "Master"). The row is left out when `master` is not given.
+- `rowActions(row)`: content at the end of each row header, such as a mute `Toggle`.
+- `label` names the table (required). The grid scrolls sideways inside the component when it is narrower than its minimum width.
+- Exposed as `role="table"` with rows, column headers, row headers and cells, so a screen reader reads each control and its switch as "Mic to Chat". Every control follows the `Fader` or `Knob` keyboard rules. There is no grid navigation: Tab moves through the controls, row by row.
+
+Do: keep the on/off switch even at level 0, so a send can be muted without losing its level.
+Don't: use it for more than about eight columns; split the mixes or hide some.
 
 # Component: Spectrum
 

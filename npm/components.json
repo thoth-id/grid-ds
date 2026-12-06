@@ -149,6 +149,7 @@
       "summary": "Volume slider with a square cap and a dB scale in IBM Plex Mono.",
       "import": "import { Fader } from '@geisonjr/grid'",
       "props": [
+        "unit",
         "value",
         "defaultValue",
         "onChange"
@@ -191,6 +192,20 @@
         "onClipReset"
       ],
       "doc": "docs/components/Meter.md"
+    },
+    {
+      "name": "SendMatrix",
+      "group": "Audio",
+      "summary": "Routing grid where each row is a source channel, each column a mix, and each cell one send with a level and an on/off switch.",
+      "import": "import { SendMatrix } from '@geisonjr/grid'",
+      "props": [
+        "rows",
+        "columns",
+        "value",
+        "defaultValue",
+        "onChange"
+      ],
+      "doc": "docs/components/SendMatrix.md"
     },
     {
       "name": "Spectrum",

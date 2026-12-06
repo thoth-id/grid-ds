@@ -1,0 +1,54 @@
+---
+name: grid-ui
+description: Use when building or changing UI in a project that uses @geisonjr/grid (Grid design system), such as screens, forms, dashboards, tables, dialogs, settings pages, landing pages and mobile views, or when picking, styling or theming a Grid component, setting up Grid in a project, or reviewing UI for Grid rules. Covers the rules, component choice, setup and how to check the result.
+---
+
+# Grid UI
+
+Grid is a square, quiet React design system. The package ships its own docs; read them instead of guessing component names or props.
+
+## Before writing UI
+
+1. Read `node_modules/@geisonjr/grid/llms.txt` (core rules and the list of components).
+2. Read the "Choosing a component" section of `node_modules/@geisonjr/grid/docs/README.md` and pick components from it.
+3. Open `node_modules/@geisonjr/grid/docs/components/<Name>.md` for every component you plan to use. It has the import, the props and do/don't notes.
+4. Search `node_modules/@geisonjr/grid/components.json` before hand-building anything (a table, a date picker, a sheet). If a component exists, use it. For a whole page, read the matching `Template*` doc: templates are not exported, so build the page from the components they list.
+5. For the density (Product, App, Site) read `docs/variants.md`.
+
+`llms-full.txt` has everything in one file when you need to search it.
+
+## Rules agents break most
+
+- No rounded corners (`rounded-*`) and no shadows, except `shadow-popover` on floating layers. Only radio dots are round.
+- No status colours (`info`, `success`, `warning`, `danger`) as decoration, and never as a large fill. Use them on badges, alerts, banners, validation and destructive actions, next to a word or icon.
+- No gradients, no brand colours on controls, no coloured border on one side of a card.
+- Use tokens or Grid's Tailwind classes (`bg-surface`, `text-ink-muted`, `border-line`). No raw hex values, no default Tailwind palette.
+- Neighbours share borders: related buttons or inputs in `Group`, card collections in `CardGrid`. No gaps between them.
+- One `primary` Button per view. `danger` only for actions that cannot be undone.
+- Sentence case. No all-caps labels, no emoji.
+- Font is IBM Plex Sans (Mono for codes and figures). Icons are Material Symbols Sharp names (`download`, `mic`).
+- Brazilian products: wrap the app in `GridProvider` with `locale="pt-BR"` and `strings={strings.ptBR}`, and write your own UI text in Portuguese with correct accents.
+- Brazilian fields use `CpfInput`, `CnpjInput`, `PhoneInput`, `CepInput` (or `MaskedInput`), not a plain `Input` with a hand-made mask.
+- Forms use `Form`, `FormField`, `FormSubmit`, `FormReset` and `FormError`. Do not write your own validation state.
+- Density comes from `data-density` on `<html>`. Do not size controls by hand; leave `size` unset unless matching a neighbour.
+- On touch apps never mix in `control-sm`; keep inputs at 16px.
+
+## Setup checklist
+
+Skip what the project already has.
+
+- `import '@geisonjr/grid/grid.css'` once at the app root (or `tokens.css` for tokens only).
+- Tailwind v4: `@import "tailwind.css"` from the package after `grid.css`. Tailwind v3: the `tailwind.preset.js` preset.
+- `<html data-theme="light" data-density="compact">`. `data-theme` is `light` or `dark`. `data-density` is `compact` (Product), `comfortable` (App) or absent (Site).
+- Wrap the app in `GridProvider` (language and locale for dates, numbers and charts).
+- Icons: `grid.css` loads the whole Material Symbols font. In production add `&icon_names=` with only the names used to the font URL.
+- `DateRangePicker` reads `window` while rendering: render it on the client only.
+- For an installable app, see "Install and notifications" in `node_modules/@geisonjr/grid/README.md`.
+
+## Check the result
+
+1. Run the app and open the screen you changed.
+2. Look at light and dark, and at the density the screen targets (a phone width for App).
+3. Use only the keyboard: Tab order, visible focus, Enter and Escape in dialogs and menus.
+4. Look for rule breaks: round corners, shadows, status colour used as decoration, two primary buttons, a doubled border between neighbours.
+5. If the project has Grid's repo scripts (`scripts/check.py`, `scripts/a11y.py`), run them. Otherwise review the list above by eye and note what you could not check.

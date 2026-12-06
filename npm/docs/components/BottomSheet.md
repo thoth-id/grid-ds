@@ -1,0 +1,41 @@
+# BottomSheet
+
+Group: Mobile
+
+Import: `import { BottomSheet } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface BottomSheetProps {
+  title?: string;
+  label?: string;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  snapPoints?: Array<string | number>;
+  snap?: number;
+  defaultSnap?: number;
+  onSnapChange?: (index: number) => void;
+  trigger?: React.ReactElement;
+  footer?: React.ReactNode | ((close: () => void) => React.ReactNode);
+  hideClose?: boolean;
+  contained?: boolean;
+  className?: string;
+  children?: React.ReactNode | ((close: () => void) => React.ReactNode);
+}
+```
+
+A modal sheet that rises from the bottom, with a square drag handle, snap points and drag to dismiss. It follows `Dialog`: focus moves in, Tab is trapped, Escape closes, focus returns to the trigger, a tap on the scrim (`--scrim`) closes it.
+
+- `title` (or `label` when there is no visible title), `children` (or `(close) => node`), `footer` (node or `(close) => node`).
+- `open`/`defaultOpen`/`onOpenChange`, or `trigger` (a button element) like `Dialog`.
+- `snapPoints`: heights as `'40%'`, pixels or `'auto'` (default `['50%']`). `snap`/`defaultSnap`/`onSnapChange` use the index. Use `'auto'` alone, not mixed with others.
+- Drag the handle or title area up or down; on release it goes to the nearest snap point, or closes when it is nearer to closed (a fast downward flick counts). Only the handle and header have `touch-action: none`, so the body still scrolls. The handle is also a button: click cycles the snap points, Up and Down arrows move between them.
+- The sheet is capped below the top safe area and pads the bottom with `env(safe-area-inset-bottom)`. The page does not scroll behind it.
+- `contained`: positions the sheet inside the nearest positioned ancestor instead of the viewport (previews, phone frames).
+- `hideClose` removes the close button from the header. Transitions turn off under `prefers-reduced-motion`.
+- Built-in text: `mobile.sheet.resize`, `mobile.sheet.close`.
+
+Do: put the primary action in `footer`.
+Don't: nest a sheet in a sheet; use `Dialog` for decisions that need an answer.

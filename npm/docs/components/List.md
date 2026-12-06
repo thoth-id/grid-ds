@@ -1,0 +1,18 @@
+# List
+
+Group: Data
+
+Import: `import { List } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface ListProps { items: ListItem[]; label?: string; className?: string }
+```
+
+Full-width rows split by `line`, each with a title, an optional description and leading and trailing slots.
+
+- `items`: `{title, description?, leading?, trailing?, onClick?, href?, id?}[]`. Rows with `onClick` or `href` become buttons or links.
+
+Do: use for people, settings and mobile screens (App variant).
+Don't: use when people compare values across rows; use `Table`.

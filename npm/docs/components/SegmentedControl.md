@@ -1,0 +1,19 @@
+# SegmentedControl
+
+Group: Actions
+
+Import: `import { SegmentedControl } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface SegmentedControlProps { items: SelectOption[]; value?: string; defaultValue?: string; onChange?: (value: string) => void; label?: string; className?: string }
+```
+
+Joined row of 2 to 5 mutually exclusive options that switch a view immediately.
+
+- `items`: `{value, label, disabled?}[]`, `value`/`defaultValue`, `onChange`, `label` (for screen readers).
+- A `radiogroup`: arrow keys move the selection.
+
+Do: use for view modes, periods, filters with few values.
+Don't: use for navigation between pages; use `Tabs`.

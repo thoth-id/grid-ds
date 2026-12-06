@@ -1,0 +1,3522 @@
+# Grid
+
+> Grid is a quiet, square design system of React 18 components, design tokens and a Tailwind theme for product dashboards, mobile apps and marketing sites.
+
+## Core rules
+
+- Square by default: every control, card, popover and badge has no rounded corners. Only radio dots are round.
+- Borders, not shadows: separate things with a 1px line. The only shadow is on floating layers (popovers, menus, dialogs).
+- Neutral first: build screens from bg, surface, line and ink. The primary action is ink itself, not a brand colour.
+- Colour means state: info, success, warning and danger appear only on badges, alerts, banners, validation and destructive actions, always next to a word or an icon, never as decoration. No gradients.
+- Neighbours share borders: put related buttons or inputs in `Group` and card collections in `CardGrid`, so there is one line between them, not two.
+- One `primary` Button per view; the rest are `secondary` or `ghost`; `danger` only for actions that cannot be undone.
+- Type is IBM Plex Sans (IBM Plex Mono for codes and figures), sentence case, no all-caps labels. Icons are Material Symbols Sharp names, never emoji.
+- Densities: set `data-density` on `<html>`. `compact` for Product (dashboards, admin), `comfortable` for App (touch, 44px targets), none for Site (marketing). A density changes size and type scale, never colours or components.
+- Themes: set `data-theme="light"` or `"dark"` on `<html>`. Use tokens (and Tailwind token classes), never raw hex values.
+- Wrap the app in `GridProvider` to set the language: `locale="pt-BR"` with `strings={strings.ptBR}` for Brazilian products. Texts you pass as props or children are yours to translate.
+- Use the Brazilian fields (`CpfInput`, `CnpjInput`, `PhoneInput`, `CepInput`) and `Form` with `FormField` for forms instead of hand-built validation.
+- Before building anything by hand, check components.json: most patterns (tables, sheets, date pickers) already exist, and the Template* docs show how to compose whole pages.
+- Setup: `import '@geisonjr/grid/grid.css'` once (fonts, tokens and every component style), then `import { Button } from '@geisonjr/grid'`. React 18 or newer is a peer dependency.
+- Tailwind: v4 imports `@geisonjr/grid/tailwind.css` after `grid.css`; v3 uses the `@geisonjr/grid/tailwind.preset.js` preset. Only `rounded-none` and `rounded-round` exist.
+
+# Design rules
+
+Grid is a quiet, square system for product dashboards, mobile apps and marketing sites. Neutral surfaces carry almost everything; colour appears only when something needs attention.
+
+## Principles
+
+- Square by default. Every control, card, popover and badge uses `radius-none`. Only radio dots use `radius-round`, because round is what tells a radio from a checkbox, and the record mark stays a circle because a square means stop.
+- Borders, not shadows. Separate things with a 1px `line`. Neighbours share that line, so a screen reads as one grid. The only shadow is `shadow-pop`, on floating layers.
+- Neutral first. Build screens from `bg`, `surface`, `line` and `ink`. The primary action is `ink` itself, not a brand hue.
+- Colour means state. `info`, `success`, `warning` and `danger` appear only on badges, alerts, banners, validation and destructive actions, never as decoration, and always next to a word or an icon.
+- Quiet motion. Colour and position changes take 120ms. Nothing bounces, grows or glows.
+
+## Color
+
+- Page on `bg`. Panels, table headers and card footers on `surface`.
+- Hover with `surface-hover`, pressed with `surface-pressed`.
+- `line` for dividers and shared grid edges. `line-strong` for the outline of anything you type in, check or press; it holds 3:1 on `bg` and `surface`.
+- Text in `ink`, secondary text in `ink-muted`, placeholders and disabled text in `ink-subtle`.
+- Primary buttons, checked boxes, on switches and selected days use `primary` with `on-primary` on top.
+- Status text and icons in `info`, `success`, `warning` or `danger`, on their tints `info-bg`, `success-bg`, `warning-bg`, `danger-bg`. `info` is for neutral news (a new feature, a scheduled maintenance), never for links or decoration. Never fill a large area with a status colour; the one exception is a `danger` button for an action that cannot be undone.
+- Focus is a solid 2px `focus` outline: offset 1px on buttons and checkboxes, drawn inside text fields.
+
+## Type
+
+- One family: IBM Plex Sans (400, 500, 600) from Google Fonts. IBM Plex Mono for times, codes and columns of figures (`numeric`).
+- UI text is `body`. Field labels are `label`. Hints and metadata are `caption` in `ink-muted`.
+- Headings change weight more than size: `h3` for card titles, `h2` for sections, `h1` for the page title. `display` only on marketing pages.
+- Sentence case everywhere. No all-caps labels and no letter-spaced eyebrows.
+- Figures in tables and pickers use `font-variant-numeric: tabular-nums`.
+
+## Spacing and size
+
+- 4px base, `space-1` to `space-16`. Card padding `space-4`, gap between fields `space-4`, between sections `space-8`.
+- Controls share one height per density: `control-sm`, `control-md`, `control-lg`. A button next to an input always has the same height.
+
+## Grid and borders
+
+- Put related buttons or inputs in `Group`: neighbours overlap by 1px, so there is one line between them, not two.
+- Put card collections in `CardGrid`: one shared `line` between cards instead of gaps.
+- Options, list rows, calendar days and time slots are cells split by `line`.
+- Never put a coloured border on one side of a card.
+- Avatars are square too. The only round shape is the radio dot.
+
+## Choosing a component
+
+- One choice: 2 to 5 options `RadioGroup` or `SegmentedControl` (view switch), up to about 12 `Select` (`NativeSelect` on phones), more `Combobox`. Options that need a description: `ChoiceCards`.
+- Several choices: `Checkbox`, `ToggleGroup` for filters, or `ChoiceCards` with `type="checkbox"`.
+- On/off that applies now: `Switch`; a pressed state in a toolbar: `Toggle`. Approximate number: `Slider`.
+- Numbers and sets: `NumberInput` for quantities and money with steps, `MultiSelect` for several values from a list (tags).
+- Files: `FileInput` to pick or drop files, `DownloadButton` to save one with progress and a retry.
+- Dates and codes: `DatePicker` in forms, `DateRangePicker` for periods with presets, `Calendar` always visible, `TimePicker`, `InputOTP` for verification codes. Units and currency: `Input` with `prefix` or `suffix`.
+- Brazilian fields: `CpfInput`, `CnpjInput` (also the alphanumeric CNPJ), `PhoneInput` and `CepInput` format while typing and check digits; `MaskedInput` for any other fixed pattern. `isCpf`, `isCnpj` and the `format*` helpers work outside forms.
+- Whole forms: `Form` holds values, errors and the sending state; `FormField` wraps any Grid control with rules (required, length, min, max, pattern, email, async `validate`); `FormSubmit`, `FormReset` and `FormError` finish it. Errors show on blur after a change and on submit, the first invalid field takes focus, and 3 or more errors get a linked summary.
+- Actions: one `primary` `Button`; more actions in a `DropdownMenu`; the same actions on right-click with `ContextMenu`; every page and action in `Command` (Cmd+K with `CommandDialog`).
+- Layers: `Tooltip` names a control, `HoverCard` previews a person or link on hover (never essential information), `Popover` holds a small task, `Dialog` blocks the page for a decision, `AlertDialog` confirms a destructive action (focus on Cancel), `Sheet` slides in for filters and details.
+- Navigation: `AppShell` for the frame, `PageHeader` at the top of each page, `Stepper` for multi-step flows, `Sidebar` for the app, `Tabs` within a page, `Breadcrumb` for depth, `Pagination` under long tables.
+- Mobile (App variant): `TabBar` for the 3 to 5 main destinations, `AppBar` with back, title and up to two actions, `BottomSheet` for a task that slides up with snap points, `ActionSheet` for a short list of actions with Cancel. Start from `TemplateMobile`.
+- Install and notifications: `InstallPrompt` (Install button on Android and desktop, Share steps on iPhone), `NotificationPrompt` (explains first, then asks the browser on click), `Grid.pwa` helpers for the service worker and push, and `npx grid-pwa init` to write the manifest and service worker. In-app: `NotificationBell` and `NotificationCenter` (popover on wide screens, sheet on phones).
+- Status: `Badge` in lists and tables, `Alert` for the page, `toast()` for results of actions, `Progress` for a task, `Spinner` for a short wait, `Skeleton` while content loads, `EmptyState` when there is nothing yet, `Banner` for a notice across the whole page.
+- Data: `Sortable` to reorder by drag (lists, grids, rows), `Kanban` to move cards between status columns, `FlowGraph` for routing between groups (inputs to channels to outputs), `Table` to compare, sort and select records (with `TableToolbar` for search and bulk actions, resizable columns, a sticky header and `virtual` rows for thousands), `DataList` for one record, `List` for people and mobile rows, `Card` and `CardGrid` for summaries.
+- More data: `Stat` for a metric whose delta colour means good or bad (not up or down), `Timeline` for activity and order history, `CodeBlock` for code with a copy button, `ChatThread` with `ChatMessage` and `ChatComposer` for conversations.
+- Scheduling: `WeekView` and `DayView` for a time grid (DayView with one column per professional or room) with drag to create, move and resize, `MonthView` with "+N more", `Agenda` for phones, `ScheduleToolbar` for Today, previous/next and the view switch.
+- Payments: `PixPayment` charges with Pix (QR code, copia e cola, countdown, status), `pixPayload` builds the code, `QrCode` draws any short text.
+- Audio: `Meter` for live levels, `Knob` for gain and pan, `Fader` for volume in dB, `ChannelStrip` side by side as a mixer, `Spectrum` for frequency, `Waveform` to seek and select in a recording, `Transport` for play and record, `XYPad` for pan and send together.
+- Pages: start from `TemplateLogin`, `TemplateDashboard`, `TemplateTablePage` or `TemplateSettings` (Product), or `TemplateLanding` (Site), or `TemplateMobile` (App). Also `TemplateCheckout` (Pix, card, boleto), `TemplatePricing` (Site), `TemplateOnboarding` and `TemplateError` (404, 500, maintenance).
+- Structure: `Resizable` for panels the user sizes (editors, inspectors), `Tree` for files and nested data, `Menubar` for File/Edit app menus, `NavigationMenu` for site headers with link panels, `Toolbar` for a row of related controls with one tab stop.
+- Layout: `Accordion` for FAQs and optional sections, `Carousel` on sites, `Separator` between groups.
+- Text: the `g-h1` to `g-h3`, `g-text`, `g-link`, `g-code`, `g-pre`, `g-kbd` and `g-quote` classes (see Typography). `g-scroll` gives a scroll box thin square scrollbars.
+- Charts: `Sparkline` for a trend inside a card or row, `BarChart` to compare categories (grouped or horizontal), `LineChart` for change over time. The main series is `ink`, the others `ink-muted` and dashed, gridlines `line`, and status colours only for `thresholds`.
+
+## Iconography
+
+- Use Material Symbols Sharp, filled (FILL 1, weight 400, grade 0, optical size 20), from Google Fonts. Sharp keeps corners square; filled shapes read clearly at 16 to 20px.
+- Icons take the text colour, `ink` or `ink-muted`. Status colours only inside status components.
+- 16px inside controls, 20px in navigation. No emoji.
+- `Icon` and every `icon` prop take any Material Symbols name (`download`, `mic`, `headphones`). The short names from the first release (`caret`, `calendar`, `settings` and so on) still work.
+- `components/bundle.css` loads only the icons Grid itself uses (8 KB instead of 390 KB); add names to its `&icon_names=` list to use others. `package/grid.css` loads the whole font; in production, add `&icon_names=` there too.
+
+## Motion
+
+- 120ms, `cubic-bezier(.2,0,0,1)`, for colour, border and the switch thumb. Popovers fade in over 120ms with a 2px drop.
+- No springs, scaling or shimmer. Transitions turn off under `prefers-reduced-motion`; the spinner keeps stepping because it carries meaning.
+
+## Content
+
+- Short, plain labels: "Save", "Delete project", "Pick a date".
+- Buttons say what happens. Errors say what to do: "Enter a date after today".
+- UI text stays in the product's language. Built-in texts and the default `locale` come from `GridProvider` (see Language); texts you pass as children or props are yours to translate.
+
+## Using it
+
+- In a new project, start from `package/`: `grid.css` (fonts, tokens and component styles) and a Tailwind v4 theme or v3 preset. See `package/README.md`.
+- Otherwise load `tokens.css`, the IBM Plex fonts and `components/bundle.css`. Set `data-theme="light"` or `"dark"` on `<html>`.
+- Choose the variant with `data-density` on `<html>` (see Variants).
+- Wrap the app in `GridProvider` to set the language and locale (see Language).
+- The components here are plain React on `window.Grid`. In a codebase, keep the `g-*` classes and token names, and either keep the components hand-written or rebuild their behaviour on Radix primitives.
+
+## Language
+
+Every built-in text (labels, placeholders, empty states, screen reader announcements) is English by default and can be translated with `GridProvider`. It also gives date, number and chart components their `locale` when they have no `locale` prop.
+
+- Wrap the app once: `h(Grid.GridProvider, { locale: 'pt-BR', strings: Grid.strings.ptBR }, app)`.
+- `Grid.strings.en` lists every key with its English default; `Grid.strings.ptBR` is a complete Brazilian Portuguese dictionary. Keys look like `dialog.close` and `table.selected`.
+- Override single keys by spreading: `strings: { ...Grid.strings.ptBR, 'dialog.close': 'Sair' }`. Missing keys fall back to English.
+- A text prop on a component (`placeholder`, `label`, `emptyText`, `previousLabel`...) always beats the dictionary.
+- Texts with values use `{name}` placeholders, like `'{n} selected'`; `Grid.fmt(template, vars)` fills them. A key ending in `.one` is used when `n` is 1.
+- A new component takes its texts with `var t = useT();` and `t('component.name', vars)`, and adds a row to `STRINGS` in `src/base.js` (key, English, pt-BR). The test in `src/tests/all.js` fails if the two dictionaries drift.
+
+# Variants
+
+One core, three variants. A variant changes density and type scale, never colours, radius or components. Set it once with `data-density` on `<html>`.
+
+| Variant | For | `data-density` | Control height | UI text | Largest heading |
+| --- | --- | --- | --- | --- | --- |
+| Product | dashboards, admin, internal tools | `compact` | `control-sm` | 13px | `h1` |
+| App | mobile and touch-first apps | `comfortable` | `control-lg` | 16px (`body-lg`) | `h1` |
+| Site | marketing and landing pages | none | `control-md` | 14px, prose in `body-lg` | `display` |
+
+## Product
+
+- Tables and forms lead. Metrics go in a `CardGrid`, filters in a `Group`.
+- Page padding `space-6`, gap between sections `space-6`.
+
+## App
+
+- 44px targets everywhere; never mix in `control-sm`. Inputs use 16px text so iOS does not zoom on focus.
+- Lists are full-width rows split by `line`. The main action is a full-width primary button at the bottom.
+- Page padding `space-4`.
+
+## Site
+
+- Wrap content in `g-container` (1120px), split it into `g-section`s, open with `g-hero`, `g-display` and `g-lead`, and show features in `g-feature-grid`. See `TemplateLanding`.
+- `display` for the hero, `body-lg` paragraphs under 70 characters a line.
+- Separate sections with a full-width `line` rule, not alternating backgrounds.
+- Page padding `space-8` on desktop, `space-4` on phones.
+
+## Per project
+
+Change only the product name and logo. Buttons stay `primary`. If a project really needs a brand hue, add one `brand` token and use it on the logo and one hero element, never on controls or status.
+
+# Component: Button
+
+Group: Actions
+
+Import: `import { Button } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  size?: 'sm' | 'md' | 'lg';
+  loading?: boolean;
+  icon?: IconName;
+}
+```
+
+Triggers an action; one `primary` per view, everything else `secondary` or `ghost`.
+
+- `variant`: `primary` (main action, `primary` fill), `secondary` (default, `line-strong` outline), `ghost` (toolbars, tertiary), `danger` (only for actions that cannot be undone).
+- `size`: `sm`, `md`, `lg`. Leave it unset to follow the density; set it only to match a neighbour.
+- `loading` shows the square spinner and disables the button; keep the label, change it to the ongoing verb ("Saving").
+- `icon` puts a 16px glyph before the label. Icon-only buttons need `aria-label`.
+- Takes every native button prop; `type` defaults to `button`.
+
+Do: label with a verb ("Save", "Export CSV"). Join related buttons with `Group`.
+Don't: use `danger` for "Cancel", or put two `primary` buttons side by side.
+
+# Component: ContextMenu
+
+Group: Actions
+
+Import: `import { ContextMenu } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface ContextMenuProps { items: MenuItem[]; label?: string; defaultPosition?: { x: number; y: number }; className?: string; children?: React.ReactNode }
+```
+
+Right-click menu over an area, using the same items as `DropdownMenu`.
+
+- `children`: the area. `items`: same shape as `DropdownMenu`. `label` for screen readers.
+
+Do: offer the same actions somewhere visible too; right-click is hidden on touch.
+Don't: put actions only here.
+
+# Component: DownloadButton
+
+Group: Actions
+
+Import: `import { DownloadButton } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface DownloadButtonProps {
+  /** URL to save. Use with `filename` */
+  href?: string;
+  filename?: string;
+  /** Resolve with a Blob or a URL to save it, or with nothing if you saved it yourself. Reject to show the error and a retry */
+  onDownload?: () => Promise<Blob | string | void>;
+  /** Shown beside the label, e.g. "PDF, 1.2 MB" */
+  sizeLabel?: string;
+  /** 0 to 100 while working */
+  progress?: number;
+  errorText?: string;
+  variant?: ButtonProps['variant'];
+  size?: ButtonProps['size'];
+  disabled?: boolean;
+  className?: string;
+  /** Idle label, default "Download" */
+  children?: React.ReactNode;
+}
+```
+
+A button that saves a file and shows what happened.
+
+- `href` + `filename` saves a URL. `onDownload` returns a promise of a `Blob` (saved through an object URL and a temporary link), a URL string, or nothing if you saved it yourself.
+- States: idle (download icon, optional `sizeLabel` such as "PDF, 1.2 MB"), working (spinner, or a bar and percentage when `progress` is 0 to 100), done (check icon and "Downloaded" for 2 seconds, announced), error (danger text and "Retry").
+- `variant`, `size`, `disabled` work as on Button. `children` is the idle label.
+- `errorText` replaces "Download failed".
+
+Do: put the file type and size in `sizeLabel` for large files.
+Don't: reject with details people must read; log them and keep the message short.
+
+# Component: DropdownMenu
+
+Group: Actions
+
+Import: `import { DropdownMenu } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface DropdownMenuProps {
+  items: MenuItem[];
+  label?: string;
+  icon?: IconName;
+  'aria-label'?: string;
+  variant?: ButtonProps['variant'];
+  size?: ButtonProps['size'];
+  align?: 'start' | 'end';
+  defaultOpen?: boolean;
+}
+```
+
+Button that opens a list of actions.
+
+- `label` (button text) or `icon` with `aria-label` for an icon-only trigger. `variant`, `size`, `align` (`start` or `end`).
+- `items`: `{label, onSelect?, icon?, shortcut?, danger?, disabled?}`, `{type: 'separator'}` or `{type: 'label', label}`.
+- Keyboard: Enter, Space or Down opens it; arrows, Home, End move; Esc closes and returns focus.
+
+Do: put destructive items last, after a separator.
+Don't: use it to pick a value; use `Select`.
+
+# Component: Group
+
+Group: Actions
+
+Import: `import { Group } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface GroupProps { label?: string; orientation?: 'horizontal' | 'vertical'; className?: string; children?: React.ReactNode }
+```
+
+Joins neighbouring controls so they share one border line, the core of the grid look.
+
+- Children: `Button`, `Input`, `Select` or any element with a 1px border. Each overlaps the previous by 1px.
+- `orientation`: `horizontal` (default) or `vertical` for stacked fields.
+- `label` becomes the group's `aria-label`.
+
+Do: use it for segmented choices, search plus button, a stack of related inputs.
+Don't: put labelled fields in a horizontal group; labels break the shared edge. Label the group instead.
+
+# Component: IconButton
+
+Group: Actions
+
+Import: `import { IconButton } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface IconButtonProps extends Omit<ButtonProps, 'icon' | 'loading'> { icon: IconName; 'aria-label': string }
+```
+
+Square button holding one 16px glyph; same variants and sizes as `Button`.
+
+- `icon` (required), `aria-label` (required), plus every `Button` prop.
+- Width equals the control height, so it lines up in a `Group`.
+
+Do: wrap it in `Tooltip` when the icon alone is not obvious.
+Don't: use it for the main action of a page; use a labelled `Button`.
+
+# Component: SegmentedControl
+
+Group: Actions
+
+Import: `import { SegmentedControl } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface SegmentedControlProps { items: SelectOption[]; value?: string; defaultValue?: string; onChange?: (value: string) => void; label?: string; className?: string }
+```
+
+Joined row of 2 to 5 mutually exclusive options that switch a view immediately.
+
+- `items`: `{value, label, disabled?}[]`, `value`/`defaultValue`, `onChange`, `label` (for screen readers).
+- A `radiogroup`: arrow keys move the selection.
+
+Do: use for view modes, periods, filters with few values.
+Don't: use for navigation between pages; use `Tabs`.
+
+# Component: Toggle
+
+Group: Actions
+
+Import: `import { Toggle } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface ToggleProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'onChange'> { pressed?: boolean; defaultPressed?: boolean; onChange?: (pressed: boolean) => void; icon?: IconName; size?: ButtonProps['size'] }
+```
+
+Button that stays pressed or not; pressed shows `surface-pressed` with an `ink` border.
+
+- `pressed`/`defaultPressed`, `onChange(pressed)`, `icon`, `size`, children for the label. Icon-only needs `aria-label`.
+
+Do: use for view options in toolbars.
+Don't: use for settings; use `Switch`.
+
+# Component: ToggleGroup
+
+Group: Actions
+
+Import: `import { ToggleGroup } from '@geisonjr/grid';`
+
+Joined toggles; several can be on (filters) or just one with `type="single"`.
+
+- `items`: `{value, label?, icon?, aria-label?, disabled?}[]`, `type`: `multiple` (default) or `single`, `value`/`defaultValue`, `onChange`, `label`, `size`.
+
+Do: use for filters and formatting options.
+Don't: use `single` when one must always be on; use `SegmentedControl`.
+
+# Component: Toolbar
+
+Group: Actions
+
+Import: `import { Toolbar } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface ToolbarProps {
+  label?: string;
+  orientation?: 'horizontal' | 'vertical';
+  className?: string;
+  children?: React.ReactNode;
+}
+```
+
+Row of related controls that is one tab stop. Put `IconButton`, `Toggle`, `ToggleGroup`, `Separator`, `DropdownMenu` and links in it.
+
+- `label` names it. `orientation`: `horizontal` (default) or `vertical`.
+- Buttons join with shared 1px borders like `Group`. A `Separator` becomes a gap with a thin line; it turns the right way for the toolbar by itself. A `g-link` anchor sits apart from the buttons, and `style={{marginLeft: 'auto'}}` on any child pushes it and the rest to the end.
+- Keyboard: Tab enters on the last focused control (the first at the start). Left and Right (Up and Down when vertical) move, wrapping around; Home and End jump. Disabled controls are skipped.
+- Icon-only buttons need an `aria-label`.
+
+Do: group by task and keep each group to a handful of controls.
+Don't: put inputs in it, or more than about ten controls; move the rest into a `DropdownMenu`.
+
+# Component: ChannelStrip
+
+Group: Audio
+
+Import: `import { ChannelStrip } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface ChannelStripProps {
+  label: string;
+  level?: MeterValue;
+  volume?: number;
+  defaultVolume?: number;
+  onVolumeChange?: (db: number) => void;
+  pan?: number;
+  defaultPan?: number;
+  onPanChange?: (pan: number) => void;
+  muted?: boolean;
+  defaultMuted?: boolean;
+  onMutedChange?: (muted: boolean) => void;
+  solo?: boolean;
+  defaultSolo?: boolean;
+  onSoloChange?: (solo: boolean) => void;
+  length?: number;
+  disabled?: boolean;
+  className?: string;
+}
+```
+
+One mixer channel as a bordered column: name, pan `Knob`, `Fader` with its `Meter`, and Mute and Solo toggles. Put strips side by side (in a flex row or a `Group`) and they share borders like a mixer.
+
+- `label`: channel name; it also names the group and the controls for screen readers.
+- `level`: number or `[left, right]` in dB pushed to the meter.
+- `volume`/`defaultVolume` (dB) with `onVolumeChange`; `pan`/`defaultPan` (-100 to 100) with `onPanChange`; `muted`/`defaultMuted` with `onMutedChange`; `solo`/`defaultSolo` with `onSoloChange`. Each is controlled or uncontrolled.
+- A muted strip dims its fader. Silencing the audio is up to the app.
+- `length` sets the fader length in px (160); `disabled` turns off every control.
+
+Do: lay out four to eight strips in one row and scroll the row on small screens.
+Don't: nest strips in cards; the strip already has its own border.
+
+# Component: Fader
+
+Group: Audio
+
+Import: `import { Fader } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface FaderProps {
+  value?: number;
+  defaultValue?: number;
+  onChange?: (db: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  ticks?: number[];
+  orientation?: 'vertical' | 'horizontal';
+  length?: number;
+  label?: string;
+  meter?: MeterValue;
+  meterProps?: Partial<Omit<MeterProps, 'value' | 'orientation' | 'length'>>;
+  format?: (db: number) => React.ReactNode;
+  showValue?: boolean;
+  disabled?: boolean;
+  id?: string;
+  className?: string;
+}
+```
+
+Volume slider with a square cap and a dB scale in IBM Plex Mono. It can show a `Meter` beside the track.
+
+- Values are in dB: `min` (-60), `max` (6), `step` (0.5), `value`/`defaultValue` (0 dB), `onChange(db)`. At `min` the readout says -inf.
+- `ticks` lists the marked values between the ends (default 0, -6, -12, -24, -40). They are spaced evenly, so the travel is finer near 0 dB, like a real fader.
+- `orientation`: `vertical` (default) or `horizontal`. `length` sets the track length in px (200 or 240).
+- `meter`: a number or `[left, right]` in dB, drawn beside the track; `meterProps` passes options to the `Meter`.
+- `label` names the slider for screen readers; `format(db)` and `showValue` change the readout; `disabled`.
+- Click the track to jump, drag the cap to move it (Shift for fine control). Arrow keys move one step, PageUp and PageDown ten, Home and End go to the ends. Double-click resets to `defaultValue`.
+- Exposed as `role="slider"` with `aria-valuetext` such as "-6.0 dB".
+
+Do: give every fader a `label` that names its channel.
+Don't: use it for non-audio values; use `Slider`.
+
+# Component: Knob
+
+Group: Audio
+
+Import: `import { Knob } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface KnobProps {
+  value?: number;
+  defaultValue?: number;
+  onChange?: (value: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  bipolar?: boolean;
+  label?: string;
+  'aria-label'?: string;
+  format?: (value: number) => React.ReactNode;
+  showValue?: boolean;
+  size?: 'sm' | 'md' | 'lg';
+  disabled?: boolean;
+  id?: string;
+  className?: string;
+}
+```
+
+Rotary control with a square body, an arc track and an indicator line. The label and the formatted value sit under it.
+
+- `min` (0), `max` (100), `step` (1), `value`/`defaultValue`, `onChange(number)`, `label`, `format(value)`, `showValue`, `size` (`sm`, `md`, `lg`), `disabled`.
+- `bipolar`: the arc fills from the centre, for pan or balance. It needs `min` below 0 and `max` above 0; the reset value is 0.
+- Drag up or down to change it; hold Shift for fine control. The wheel, arrow keys (one step), PageUp and PageDown (ten steps), Home and End also work.
+- Double-click resets to `defaultValue` (`min`, or 0 when bipolar).
+- Exposed as `role="slider"` with `aria-valuetext` set from `format`. Pass `aria-label` when `label` is not enough.
+
+Do: use for settings that are tweaked by feel, such as gain and pan.
+Don't: use it when people need to type an exact value; use an `Input`.
+
+# Component: Meter
+
+Group: Audio
+
+Import: `import { Meter } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface MeterProps {
+  value: MeterValue;
+  unit?: 'db' | 'linear';
+  min?: number;
+  max?: number;
+  orientation?: 'vertical' | 'horizontal';
+  segments?: number;
+  length?: number;
+  thickness?: number;
+  warnAt?: number;
+  clipAt?: number;
+  peak?: boolean;
+  peakHold?: number;
+  peakDecay?: number;
+  peakStyle?: 'cell' | 'tick';
+  clip?: boolean;
+  onClipReset?: () => void;
+  labels?: boolean;
+  label?: string;
+  className?: string;
+}
+```
+
+Segmented level meter: square cells split by 1px gaps, vertical or horizontal, mono or stereo. The app pushes new values; the meter only animates the peak marker, which holds for 1.2s and then falls.
+
+- `value`: a number for mono, `[left, right]` for stereo. `unit`: `db` (default, range -60 to 0) or `linear` (0 to 1). `min`/`max` change the range.
+- Cells are `ink` while normal, `warning` above `warnAt` (default -12 dB or 0.7) and `danger` above `clipAt` (default -3 dB or 0.92). Unlit cells in those zones show a pale tint. The colour tells the level state, so keep a numeric readout next to it when it matters.
+- `orientation`, `segments` (24 vertical, 32 horizontal), `length` and `thickness` in px (160 or 200, and 10).
+- `peak` (default on), `peakHold` in ms, `peakDecay` in fractions of the range per second.
+- `peakStyle`: `cell` (default, the peak lights a cell) or `tick` (a 1px ink line that holds the maximum for 1.5s by default, then falls).
+- `clip`: adds a small lamp at the end of the meter. It turns `danger` when the level reaches `max` and stays lit until clicked; `onClipReset` is called on click.
+- `labels` shows L and R beside a stereo meter.
+- Exposed as `role="meter"` with `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and `aria-valuetext` ("L -12.0 dB, R -9.5 dB"). Set `label` to name it.
+
+Do: update `value` at the audio frame rate you have (30 to 60 times per second is plenty).
+Don't: use it for progress; use `Progress`.
+
+# Component: Spectrum
+
+Group: Audio
+
+Import: `import { Spectrum } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface SpectrumProps {
+  bins?: number[];
+  analyser?: AnalyserNode;
+  sampleRate?: number;
+  mode?: 'bars' | 'line';
+  min?: number;
+  max?: number;
+  fMin?: number;
+  fMax?: number;
+  bands?: number;
+  height?: number;
+  label?: string;
+  className?: string;
+}
+```
+
+Frequency analyser on a log axis (100, 1k, 10k) with ink bars or one line over `line` gridlines. The level axis is in dB.
+
+- `bins`: dB values from low to high frequency, spread linearly up to `sampleRate / 2` (48000 by default), like `AnalyserNode.getFloatFrequencyData`.
+- `analyser`: pass a Web Audio `AnalyserNode` instead and the chart redraws on `requestAnimationFrame`. It stops while the chart is off screen or the tab is hidden.
+- `mode`: `bars` (default, 48 bands) or `line` (120 points). `bands` overrides the count.
+- `min` (-80) and `max` (0) in dB, `fMin` (20) and `fMax` (20000), `height` in px (160).
+- Exposed as `role="img"` with a label such as "Host voice, peak 186 Hz at -3.2 dB". Set `label` to name it.
+
+Do: feed it the analyser of the signal you also meter.
+Don't: use it for a few discrete values; use a bar chart.
+
+# Component: Transport
+
+Group: Audio
+
+Import: `import { Transport } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface TransportProps {
+  playing?: boolean;
+  defaultPlaying?: boolean;
+  onPlayingChange?: (playing: boolean) => void;
+  recording?: boolean;
+  defaultRecording?: boolean;
+  onRecordingChange?: (recording: boolean) => void;
+  loop?: boolean;
+  defaultLoop?: boolean;
+  onLoopChange?: (loop: boolean) => void;
+  onStop?: () => void;
+  onBack?: () => void;
+  onForward?: () => void;
+  controls?: Array<'back' | 'record' | 'forward' | 'loop'>;
+  time?: number;
+  duration?: number;
+  size?: 'sm' | 'md' | 'lg';
+  label?: string;
+  disabled?: boolean;
+  className?: string;
+}
+```
+
+Joined play, stop, record, loop, back and forward buttons with an optional time readout (mm:ss.mmm, Mono, tabular).
+
+- Play: `playing`/`defaultPlaying`, `onPlayingChange(bool)`. The button switches between Play and Pause. Stop calls `onStop` and clears playing and recording.
+- Record: `recording`/`defaultRecording`, `onRecordingChange`. It is the only control that uses `danger`, and only while recording. Its mark stays a round dot on purpose: it is the conventional record symbol and a square already means Stop. It is the one round shape besides radio dots.
+- Glyphs are Material Symbols Sharp through `Icon`, 16px: `skip_previous`, `play_arrow`, `pause`, `stop`, `fiber_manual_record`, `skip_next`, `repeat`.
+- Loop: `loop`/`defaultLoop`, `onLoopChange`. `onBack` and `onForward` handle the skip buttons.
+- `controls` picks which optional buttons show, from `back`, `record`, `forward`, `loop` (all by default).
+- `time` in seconds shows the readout; pass `duration` so long takes show hours. `size`, `label`, `disabled`.
+- Space toggles play from anywhere inside it, except in text fields.
+
+Do: drive `time` from your audio clock.
+Don't: leave Record visible when the app cannot record; hide it with `controls`.
+
+# Component: Waveform
+
+Group: Audio
+
+Import: `import { Waveform } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface WaveformProps {
+  peaks: number[];
+  format?: 'abs' | 'pairs';
+  duration: number;
+  value?: number;
+  defaultValue?: number;
+  onChange?: (seconds: number) => void;
+  selectable?: boolean;
+  selection?: WaveformSelection | null;
+  defaultSelection?: WaveformSelection | null;
+  onSelectionChange?: (selection: WaveformSelection | null) => void;
+  step?: number;
+  height?: number;
+  showTime?: boolean;
+  label?: string;
+  disabled?: boolean;
+  id?: string;
+  className?: string;
+}
+```
+
+Audio peaks with a time ruler (mm:ss, Mono), a playhead and an optional selected region.
+
+- `peaks` and `duration` (seconds). `format`: `abs` (default, one 0..1 value per point) or `pairs` (min, max for each point, -1..1).
+- `value`/`defaultValue` is the playhead in seconds, `onChange(seconds)`. `height` in px (96), `step` for arrow keys in seconds (1), `showTime`.
+- Click or drag anywhere to seek. With `selectable`, dragging in the waveform selects a region and dragging in the ruler scrubs; a click without movement seeks and clears the selection. `selection`/`defaultSelection` is `{ start, end }`, `onSelectionChange`.
+- Keyboard: Left and Right seek by `step`, PageUp and PageDown by ten steps, Home and End jump to the ends. Shift with an arrow extends the selection (`selectable`). Escape clears it.
+- The track is `role="slider"` and `aria-valuetext` reads "01:23 of 04:12, selection 01:36 to 02:11".
+
+Do: precompute peaks once per file and pass them in.
+Don't: feed raw samples; downsample first.
+
+# Component: XYPad
+
+Group: Audio
+
+Import: `import { XYPad } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface XYPadProps {
+  value?: XYValue;
+  defaultValue?: XYValue;
+  onChange?: (value: XYValue) => void;
+  xMin?: number;
+  xMax?: number;
+  yMin?: number;
+  yMax?: number;
+  step?: number;
+  bigStep?: number;
+  xLabel?: string;
+  yLabel?: string;
+  formatX?: (x: number) => string;
+  formatY?: (y: number) => string;
+  size?: number;
+  showValue?: boolean;
+  label?: string;
+  disabled?: boolean;
+  id?: string;
+  className?: string;
+}
+```
+
+Square 2D control with crosshair lines and a square handle, for pan on x and a send or depth on y.
+
+- `value`/`defaultValue` as `{ x, y }`, `onChange`. Ranges `xMin`/`xMax` (-100 to 100) and `yMin`/`yMax` (0 to 100), `step` (1), `bigStep` (10, used with Shift).
+- `xLabel` (Pan), `yLabel` (Send), `formatX` (L30, C, R25 for a -100 to 100 range) and `formatY` (percent), `size` in px (200), `showValue`.
+- Drag with mouse, touch or pen. Arrow keys move one step, Shift moves `bigStep`. Double-click or Home resets to `defaultValue` (centre, bottom).
+- Exposed as one `role="slider"`; `aria-valuenow` is x and `aria-valuetext` reads both, such as "Pan L30, Reverb 25%".
+
+Do: use it when two parameters are tweaked together.
+Don't: use it for a single value; use `Knob` or `Fader`.
+
+# Component: Agenda
+
+Group: Data
+
+Import: `import { Agenda } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface AgendaProps {
+  events?: ScheduleEvent[];
+  /** Only list events from this day on. */
+  date?: ScheduleDate;
+  /** With date, only list this many days. */
+  days?: number;
+  /** Names for resourceId. */
+  resources?: ScheduleResource[];
+  /** Events shown first and added by each "Load more". Default 8. */
+  pageSize?: number;
+  onLoadMore?: () => void;
+  onOpen?: (event: ScheduleEvent) => void;
+  now?: ScheduleDate;
+  label?: string;
+  locale?: string;
+  className?: string;
+}
+```
+
+A list of events grouped by day, each row with its time, title, place and a status Badge. Days without events are skipped.
+
+- `events`: same shape as WeekView. A multi-day event is listed on its first day.
+- `resources`: names for `resourceId`, shown with `location` under the title.
+- `date` and `days`: list only events from that day, for that many days. Without `date`, everything.
+- `pageSize` (default 8): events shown first and added by each "Load more". `onLoadMore` is called as well, for loading more from a server.
+- `onOpen(event)` turns the rows into buttons.
+- The Badge reads the state: neutral is confirmed, `warning` pending, `danger` cancelled (title struck through). `status` sets another word.
+- Narrow screens stack the time above the title.
+
+Do: use it as the phone version of WeekView.
+Don't: hide the status; it is the reason for the Badge.
+
+# Component: Avatar
+
+Group: Data
+
+Import: `import { Avatar } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface AvatarProps { name?: string; src?: string; size?: 'sm' | 'md' | 'lg'; className?: string }
+```
+
+Square picture of a person or team, with initials when there is no image.
+
+- `name` (initials and accessible name, "Avatar" when missing), `src` (falls back to initials if it fails), `size`: `sm` 24, `md` 32, `lg` 40.
+
+Do: use the same size in a list.
+Don't: round it; Grid keeps avatars square.
+
+# Component: BarChart
+
+Group: Data
+
+Import: `import { BarChart } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface BarChartProps {
+  categories: string[];
+  series?: BarSeries[];
+  data?: number[];
+  name?: string;
+  orientation?: 'vertical' | 'horizontal';
+  height?: number;
+  format?: (value: number) => string;
+  axisFormat?: (value: number) => string;
+  /** BCP 47 tag. Defaults to the GridProvider locale. */
+  locale?: string;
+  thresholds?: ChartThreshold[];
+  label?: string;
+  className?: string;
+}
+```
+
+Bars for comparing amounts across categories: revenue per month, orders per channel. Hand-drawn SVG that fills the width of its container.
+
+- `categories` and `data` for one series, or `series: [{name, data}]` for grouped bars. The first series is `ink`, the next ones `ink-muted` and `ink-subtle`. A legend appears when there is more than one series.
+- `orientation`: `vertical` (default) or `horizontal`. Use horizontal for long category names.
+- `height` in px (default 240). The width follows the container.
+- `format` writes values in the popover and the labels (default `toLocaleString(locale)`); `axisFormat` shortens axis ticks ("R$ 40 mil"). `locale` sets the default format.
+- `thresholds: [{value, label, tone}]` draws a dashed line. `tone` is `danger` (default), `warning` or `success`; status colours are used only here.
+- Hover a category to see its values in a square popover. Tab into the chart and use the arrow keys, Home and End to move between bars; Escape hides the popover.
+- Exposed as `role="img"` with `label` plus a hidden table with every value for screen readers. Always set `label`.
+- Bars start at zero. Motion is a 120ms fade, off under `prefers-reduced-motion`.
+
+Do: sort categories by meaning (time, then rank) and keep the zero baseline.
+Don't: use more than three series or colour bars by status; draw a goal as a `threshold`.
+
+# Component: ChatComposer
+
+Group: Data
+
+Import: `import { ChatComposer } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface ChatComposerProps {
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+  onSend?: (text: string) => void;
+  onAttach?: () => void;
+  placeholder?: string;
+  label?: string;
+  maxRows?: number;
+  disabled?: boolean;
+  className?: string;
+}
+```
+
+A message box: attach button, a textarea that grows to 6 lines (`maxRows`), and a send button that stays disabled while the text is empty.
+
+- Enter sends, Shift+Enter adds a new line (not while an input method is composing). `onSend(text)` gets the trimmed text and the box clears.
+- `value` / `defaultValue` / `onChange`, `onAttach` (no attach button without it), `placeholder`, `label`, `disabled`.
+- Text: `extras.chat.attach`, `.send`, `.message`, `.placeholder`.
+
+Do: keep the draft if sending fails (control `value` and clear it yourself).
+
+# Component: ChatMessage
+
+Group: Data
+
+Import: `import { ChatMessage } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface ChatMessageProps {
+  author?: string;
+  own?: boolean;
+  time?: string | number | Date;
+  status?: ChatStatus;
+  attachments?: ChatAttachment[];
+  grouped?: boolean;
+  locale?: string;
+  className?: string;
+  children?: React.ReactNode;
+}
+```
+
+One message: author, time, a square bubble, file rows and, for your own messages, a status icon.
+
+- `author`, `time`, `own`, `status` (`sent` one check, `delivered` two, `read` two in `ink`), `attachments` (`{name, size, href}` as file rows), `grouped` hides the header, `locale`.
+- Text: `extras.chat.sent`, `.delivered`, `.read` name the status for screen readers.
+
+Do: use it inside `ChatThread`, which sets `grouped` for you.
+
+# Component: ChatThread
+
+Group: Data
+
+Import: `import { ChatThread } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface ChatThreadProps {
+  messages: ChatMessageData[];
+  locale?: string;
+  label?: string;
+  height?: number | string;
+  className?: string;
+}
+```
+
+A scrollable conversation with day separators and grouped messages. Pair it with `ChatComposer`.
+
+- `messages`: `{id, author, own, time, text, status, attachments}`. `locale` formats times and dates.
+- Consecutive messages from the same author within 5 minutes share one header. Own messages align right on `surface-pressed`; others sit on `surface`. All bubbles are square.
+- It scrolls to the bottom on a new message, unless the reader scrolled up (their own messages always scroll). A hidden polite live region announces new incoming messages only.
+- `height` (default 360px), `label`.
+- Text: `extras.chat.messages`, `.today`, `.yesterday`, `.newMessage` (with `{author}`), plus the `ChatMessage` ones.
+
+# Component: CodeBlock
+
+Group: Data
+
+Import: `import { CodeBlock } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface CodeBlockProps {
+  code: string;
+  title?: string;
+  language?: string;
+  lineNumbers?: boolean;
+  copy?: boolean;
+  className?: string;
+}
+```
+
+A block of code with an optional file name, line numbers and a copy button.
+
+- `code` (string), `title` (file name), `lineNumbers`, `copy` (default true), `language` (a class only; there is no syntax colouring).
+- The copy button uses `navigator.clipboard` with a fallback, shows "Copied" for 1.5s and announces it politely. Line numbers are not copied.
+- Long lines scroll sideways in a keyboard-focusable region.
+- Text: `extras.code.copy`, `.copied`, `.label`.
+
+Do: use `g-code` for code inside a sentence.
+
+# Component: DataList
+
+Group: Data
+
+Import: `import { DataList } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface DataListProps { items: { label: React.ReactNode; value: React.ReactNode }[]; className?: string }
+```
+
+Label and value pairs in rows split by `line`, for detail pages and summaries.
+
+- `items`: `{label, value}[]`; `value` can be any node.
+
+Do: keep labels short and in the same order across records.
+Don't: use for data that people compare across records; use `Table`.
+
+# Component: DayView
+
+Group: Data
+
+Import: `import { DayView } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface DayViewProps extends ScheduleGridProps {
+  /** One column per resource. Events match by resourceId. Without it, one column. */
+  resources?: ScheduleResource[];
+}
+```
+
+The same time grid as WeekView for one day, with one column per resource (professionals, rooms, chairs). Dragging an appointment sideways moves it to another resource.
+
+- `resources`: `{id, name, sub?}`. An event shows in the column whose `id` matches its `resourceId`; without `resources` there is one column and every event shows.
+- `date`: the day. All other props are the ones of WeekView: `events`, `startHour`, `endHour`, `slot`, `workStart`, `workEnd`, `now`, `readOnly`, `height`, `renderEvent`.
+- `onSlotClick(start, resourceId)` and `onCreate(start, end, resourceId)` say which column was used. `onChange(event, {start, end, resourceId})` carries the new column. The keyboard moves work as in WeekView, with Alt+Left and Alt+Right moving to the previous or next resource column.
+- The current-time line crosses every column when `date` is today.
+- Keyboard, touch and screen reader behaviour are the same as WeekView.
+
+Do: use `sub` for what tells resources apart, such as a specialty.
+Don't: put more than about five resources in one view on a phone; the grid scrolls sideways but names get hard to follow.
+
+# Component: FlowGraph
+
+Group: Data
+
+Import: `import { FlowGraph } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface FlowGraphProps {
+  columns: FlowColumn[];
+  nodes: FlowNode[];
+  edges: FlowEdge[];
+  selected?: string | null;
+  defaultSelected?: string | null;
+  onSelect?: (id: string | null) => void;
+  legend?: FlowLegendItem[];
+  title?: React.ReactNode;
+  description?: React.ReactNode;
+  actions?: React.ReactNode;
+  label?: string;
+  className?: string;
+}
+```
+
+A routing diagram in columns (for example inputs, channels, mixes, outputs). Cards sit in columns and curved lines join the right edge of a source to the left edge of a target.
+
+- `columns`: `{id, label, icon?, align?}`. `align` is `center` (default) or `start` for that column's cards.
+- `nodes`: `{id, column, title, subtitle?, icon?, tone?}`. Use the subtitle for a short mono status such as `Master 100%`.
+- `edges`: `{from, to, style?, tone?, animated?}`. Lines are `ink` or `ink-muted`; tell groups of lines apart with `style` and a legend label, not colour. `style` is `solid` (default), `dashed`, `dotted` or `dashdot`. `tone` is `ink` (default), `quiet` (`ink-muted`, for a secondary group), `muted` (`ink-subtle`, for a muted, off or broken link) or, only for a real state, `success`, `warning` or `danger` (for example a clipping route). `animated` moves a soft dash along solid edges and stops under reduced motion.
+- `legend`: `{style?, tone?, label}[]` draws a key under the graph.
+- `title`, `description`, `actions`: the header; put a `SegmentedControl` in `actions` to switch views.
+- `selected`/`defaultSelected`/`onSelect(id | null)`: click a card to keep its whole upstream and downstream path at full strength and dim the rest. Click it again, click empty space or press Escape to clear.
+- Lines follow layout changes (resize, wrapping, font load). Below the minimum width the graph scrolls horizontally.
+- Keyboard: one tab stop. Up and Down move within a column, Left and Right jump to the nearest card in the next column (a connected one first), Home and End go to the first or last card, Enter or Space selects, Escape clears. The selection and its connections are announced.
+
+Do: tell groups apart with `style` and explain each in the legend.
+Don't: use `success` or `warning` as decoration to colour a group; colour means state.
+Don't: draw more than about 40 edges; dim-on-select helps, but a dense graph stops being readable.
+
+# Component: Kanban
+
+Group: Data
+
+Import: `import { Kanban } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface KanbanProps<Item extends { id: RowId }
+```
+
+A board of columns that share borders. Drag cards inside a column or between columns: a ghost follows the pointer, a dashed slot shows where the card will land and the others slide out of the way in 150ms.
+
+- `columns`/`defaultColumns`: `{id, title, limit?, items}`. Each item needs a unique `id`. `onChange(columns, move)` gets the new columns and `move`, `{itemId, from: {column, index}, to: {column, index}}`, with column ids.
+- `renderCard(item)` draws the card. `cardLabel(item)` names it for screen readers (default `title`, `label` or `id`).
+- `limit`: the header shows `count / limit`. Past the limit it becomes a warning badge. It does not block drops.
+- `footer(column)`: content under the cards, such as an "Add card" button.
+- An empty column shows a drop area.
+- `handle`: drag only by the grip on the left. Use it when cards have buttons or links. The grip starts a drag at once, also on touch.
+- Works with mouse and pen after a 5px move. On touch, press and hold a card for 300ms (it takes the pressed background), then drag; a swipe that starts sooner scrolls the page. Dragging near the window edges scrolls the page, and near the board edges scrolls it sideways, faster the closer the pointer is to the edge.
+- Keyboard: focus a card or its grip, Space to pick up, Up and Down to move within the column, Left and Right to move to the same position in the next column, Space to drop, Escape to cancel. Each step is announced.
+- `disabled` turns dragging off.
+
+Do: keep WIP limits for columns that should stay short, such as In progress.
+Don't: use it as the only way to change a card's status; offer a menu or a field in the card details too.
+
+# Component: LineChart
+
+Group: Data
+
+Import: `import { LineChart } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface LineChartProps {
+  series: LineSeries[];
+  height?: number;
+  format?: (value: number) => string;
+  axisFormat?: (value: number) => string;
+  xFormat?: (x: number, full?: boolean) => string;
+  /** BCP 47 tag. Defaults to the GridProvider locale. */
+  locale?: string;
+  yMin?: number;
+  yMax?: number;
+  thresholds?: ChartThreshold[];
+  label?: string;
+  className?: string;
+}
+```
+
+Lines for change over time: orders per day, latency per hour. Hand-drawn SVG that fills the width of its container.
+
+- `series: [{name, data: [{x, y}]}]`. `x` is a number or an ISO date string (`2026-11-05`); dates get day or month ticks that fit the width, numbers get round ticks. Series may have different `x` values.
+- The first series is a solid `ink` line, the next ones dashed `ink-muted` and dotted `ink-subtle`. A legend appears only with more than one series. Points are square and drawn only up to 16 points.
+- `height` in px (default 240). `yMin`/`yMax` widen the range; ticks are rounded to nice values.
+- `format` writes values (default `toLocaleString(locale)`), `axisFormat` shortens axis ticks, `xFormat(x, full)` writes x values (`full` is true in the popover and labels).
+- `thresholds: [{value, label, tone}]` draws a dashed line with its label in `danger` (default), `warning` or `success`; status colours are used only here.
+- Hover shows a crosshair and a square popover with every series at that x. Tab into the chart and use Left, Right, Home and End to move along the points; Escape hides the popover.
+- Exposed as `role="img"` with `label` plus a hidden table with every value. Always set `label`.
+
+Do: keep two or three series at most and put the unit in `format`.
+Don't: fill under the line or use a status colour for a series; use a `threshold`.
+
+# Component: List
+
+Group: Data
+
+Import: `import { List } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface ListProps { items: ListItem[]; label?: string; className?: string }
+```
+
+Full-width rows split by `line`, each with a title, an optional description and leading and trailing slots.
+
+- `items`: `{title, description?, leading?, trailing?, onClick?, href?, id?}[]`. Rows with `onClick` or `href` become buttons or links.
+
+Do: use for people, settings and mobile screens (App variant).
+Don't: use when people compare values across rows; use `Table`.
+
+# Component: MonthView
+
+Group: Data
+
+Import: `import { MonthView } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface MonthViewProps {
+  events?: ScheduleEvent[];
+  /** Any day of the month shown. */
+  date?: ScheduleDate;
+  weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  /** Events per day before "+N more". Default 3. */
+  maxEvents?: number;
+  now?: ScheduleDate;
+  /** Click on a day, with its ISO date. */
+  onDayClick?: (date: string) => void;
+  onOpen?: (event: ScheduleEvent) => void;
+  label?: string;
+  locale?: string;
+  className?: string;
+}
+```
+
+A month of days as cells that share borders. Each day lists up to three events; the rest collapse to "+N more", which opens a Popover with the whole day.
+
+- `events`: same shape as WeekView. Timed events show their start time; all-day and multi-day events show on every day they cover.
+- `date`: any day of the month. `weekStart`: 0 (Sunday, default) to 6. `maxEvents`: events per day before "+N more" (default 3).
+- Today has a square outline. Days of the neighbouring months sit on `surface`.
+- `onDayClick(isoDate)` fires on the day number, for creating something on that day or going to its DayView. `onOpen(event)` fires on an event, in the cell or in the popover.
+- `now`: the date that counts as today. Without it the clock is used.
+- Keyboard: the day numbers are one tab stop; arrows move by day and week. Tab then reaches that day's events and its "+N more" button.
+
+Do: send `onDayClick` to a DayView of that day.
+Don't: raise `maxEvents` to show everything; use WeekView or Agenda for busy days.
+
+# Component: ScheduleToolbar
+
+Group: Data
+
+Import: `import { ScheduleToolbar } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface ScheduleToolbarProps {
+  view?: ScheduleViewName;
+  /** Any day inside the range shown; for agenda, its first day. */
+  date?: ScheduleDate;
+  /** Called with an ISO date (YYYY-MM-DD). */
+  onDateChange?: (date: string) => void;
+  onViewChange?: (view: ScheduleViewName) => void;
+  /** Views in the switch. Default all four. */
+  views?: ScheduleViewName[];
+  weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  /** Days an agenda page covers, used for the title and prev/next. Default 14. */
+  agendaDays?: number;
+  /** What Today goes to. Defaults to the clock. */
+  now?: ScheduleDate;
+  locale?: string;
+  className?: string;
+}
+```
+
+The controls above a schedule: Today, previous and next, the title of the range in the current locale, and a switch between Day, Week, Month and Agenda. It holds no state; you keep `view` and `date` and render the view that matches.
+
+- `view`: `'day'`, `'week'`, `'month'` or `'agenda'`. `onViewChange(view)`.
+- `date`: any day in the range shown (for agenda, its first day). `onDateChange(isoDate)` gets the new day: one day, one week, one month or `agendaDays` (default 14) away, or today.
+- `views`: which views to offer. `weekStart` makes the week title start on that day. `now`: what Today goes to.
+- The title is a polite live region, so navigation is announced. Prev and next are icon buttons with labels.
+
+Do: pass the same `date` to the view and to the toolbar.
+Don't: offer Month on a phone as the only view; days are too small to read.
+
+# Component: Sortable
+
+Group: Data
+
+Import: `import { Sortable } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface SortableProps<Item extends { id: RowId }
+```
+
+Reorder items by dragging: a ghost follows the pointer, a dashed slot shows where the item will land and the others slide out of the way in 150ms.
+
+- `items`/`defaultItems`: objects with a unique `id`. `onChange(items)` gets the new order.
+- `renderItem(item)` draws the content. `itemLabel(item)` names it for screen readers (default `label`, `title` or `id`).
+- `layout`: `vertical` (default), `horizontal` or `grid` (`minWidth` per cell, default 160px).
+- `handle`: drag only by the grip on the left. Use it when rows have buttons or links. The grip starts a drag at once, also on touch.
+- Works with mouse, touch and pen. Without `handle`, touch needs a 300ms press and hold (the item takes the pressed background) so the page still scrolls. Dragging near the top or bottom of the window scrolls it.
+- Keyboard: focus an item or its grip, Space to pick up, arrows to move (by row in a grid), Space to drop, Escape to cancel. Each step is announced.
+- `disabled` turns dragging off.
+
+Do: save the new order as soon as `onChange` fires, and keep a way to undo.
+Don't: use it as the only way to set an order people care about; offer move up and move down in a menu too.
+
+# Component: Sparkline
+
+Group: Data
+
+Import: `import { Sparkline } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface SparklineProps {
+  data: number[];
+  height?: number;
+  showLast?: boolean;
+  format?: (value: number) => string;
+  /** BCP 47 tag. Defaults to the GridProvider locale. */
+  locale?: string;
+  label?: string;
+  className?: string;
+}
+```
+
+A small trend line with no axes, for a metric card or a table row. It fills the width of its container.
+
+- `data`: the numbers, oldest first. `height` in px (default 32).
+- `showLast` adds a square dot on the last point and prints its value in mono beside the line.
+- `format` and `locale` shape the numbers in the label and the last value.
+- Exposed as `role="img"` with a label like "Revenue: 12 points, last R$ 41.000, lowest R$ 18.000, highest R$ 41.000". Set `label` to name it.
+- The line is always `ink`. The scale is the data's own range, so compare shapes, not heights, between sparklines.
+
+Do: put the current figure next to it as text.
+Don't: use it to read exact values; use `LineChart` or `BarChart`.
+
+# Component: Stat
+
+Group: Data
+
+Import: `import { Stat } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface StatProps {
+  label: React.ReactNode;
+  value: React.ReactNode;
+  delta?: React.ReactNode;
+  trend?: 'up' | 'down' | 'flat';
+  good?: 'up' | 'down';
+  tone?: Tone;
+  caption?: React.ReactNode;
+  sparkline?: React.ReactNode;
+  className?: string;
+}
+```
+
+A metric block: label, value, optional change, a Sparkline and a caption. Put several in a `CardGrid`.
+
+- `label`, `value` (IBM Plex Sans 600, tabular figures).
+- `delta` text with `trend` (`up`, `down`, `flat`). `good` (`up` default, or `down`) says which direction is good, so colour means good or bad, not up or down: a rise in refunds is `danger`. `tone` overrides the colour. An arrow and a hidden "Up" or "Down" word carry the direction.
+- `caption` sits next to the delta ("vs last 30 days"). `sparkline` takes a node, for example `<Sparkline data={...} />`.
+- Text: `extras.stat.up`, `.down`, `.flat`.
+
+Do: keep labels short and values formatted for the locale.
+Don't: use a status colour for a delta that is neither good nor bad; use `flat`.
+
+# Component: Table
+
+Group: Data
+
+Import: `import { Table } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface TableProps<Row extends Record<string, unknown>> {
+  columns: TableColumn<Row>[];
+  rows: Row[];
+  caption?: string;
+  empty?: React.ReactNode;
+  defaultSort?: { key: string; dir: 'asc' | 'desc' };
+  selectable?: boolean;
+  selected?: RowId[];
+  defaultSelected?: RowId[];
+  onSelectionChange?: (ids: RowId[]) => void;
+  toolbar?: React.ReactNode | ((context: TableContext) => React.ReactNode);
+  resizable?: boolean;
+  onColumnResize?: (key: string, width: number) => void;
+  stickyHeader?: boolean;
+  maxHeight?: number | string;
+  virtual?: boolean;
+  className?: string;
+}
+```
+
+Data table where every cell shares one `line`, with a `surface` header row.
+
+- `columns`: `{key, label, width?, align?, numeric?, render?(row)}[]`; `numeric` uses tabular figures.
+- `rows`: objects (an `id` field becomes the key). `empty`: text when there are no rows. `caption` for screen readers.
+- `sortable` on a column makes its header a sort button (ascending, descending, off); `sortValue(row)` sorts by something other than the shown value. `defaultSort`: `{key, dir}`.
+- `selectable` adds a checkbox column with select-all; `selected`/`defaultSelected` (row ids) and `onSelectionChange`.
+- `toolbar`: a node, or `(ctx) => node` with `ctx = {selected, clear}`, drawn above the grid. Use `TableToolbar` in it (below).
+- `resizable` adds a drag handle on each header's right edge. Column `minWidth` (default 48), `maxWidth` and `resizable: false` per column; `onColumnResize(key, width)` fires when a drag ends and on each key press. The handle is a focusable `separator`: Left and Right resize by 10px (Shift: 50px), Home goes to `minWidth`, End to `maxWidth`. On touch screens the handle is 16px wide. A drag starts from the width the column renders at, even when that is under `minWidth`. Columns use fixed layout while resizable, so `width` counts the padding and long cells are cut with an ellipsis.
+- `stickyHeader` pins the header while the body scrolls inside the table box. Set `maxHeight` (number or CSS length) so there is something to scroll.
+- `virtual` renders only the visible rows (plus a few above and below) for lists of thousands. Rows have the fixed height of the density (`--g-h`), so cells do not wrap: keep rendered content on one line. It implies `stickyHeader` and a default `maxHeight` of 400. `aria-rowcount` and `aria-rowindex` describe the full list. Keyboard: Tab reaches one row, then Up, Down, PageUp, PageDown, Home and End move between rows (scrolling as needed) and Space toggles its selection when `selectable`. Sorting runs on all rows, so keep `rows` and `columns` referentially stable between renders.
+- Scrolls sideways inside its own box on small screens.
+
+## TableToolbar
+
+Filter bar for a `Table`. Inside a table's `toolbar` it reads the selection from the table; elsewhere pass `selectedCount` and `onClearSelection`. It never filters rows: apply `search` and the filters to `rows` yourself.
+
+- `onSearchChange(value)` shows a search input; `search`/`defaultSearch`, `searchLabel`, `searchPlaceholder`.
+- `filters`: `{value, label}[]` drawn as toggle chips; `filterType` (`multiple` by default or `single`), `filterValue`/`defaultFilterValue`, `onFilterChange`, `filterLabel`.
+- With rows selected the right side shows "N selected" (announced politely), `bulkActions` and a Clear button. With none selected it shows `children`, for actions like "New invoice".
+- Row selection counts, the search label and the empty text come from `GridProvider`; `empty`, `searchPlaceholder` and `searchLabel` override them.
+
+Do: right-align money and counts.
+Don't: colour whole rows; put a `Badge` in a status column.
+
+# Component: Timeline
+
+Group: Data
+
+Import: `import { Timeline } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface TimelineProps {
+  items: TimelineItem[];
+  label?: string;
+  compact?: boolean;
+  limit?: number;
+  className?: string;
+}
+```
+
+A vertical history of activity or an order: square markers joined by a 1px line.
+
+- `items`: `{id, title, description, time, dateTime, icon, status}`. `time` is shown in Mono.
+- `status`: `success`, `warning`, `danger` or `current`. Only that state gets colour, and a hidden word names it for screen readers.
+- Spacing is relaxed by default; `compact`, or `data-density="compact"`, tightens it.
+- `limit` shows that many items plus a "Show more" button (`aria-expanded`), then "Show less".
+- Text: `extras.timeline.showMore`, `.showLess`, `.status.success`, `.status.warning`, `.status.danger`, `.status.current`.
+
+Do: list newest first and give every item a time.
+Don't: colour every marker; neutral is the normal state.
+
+# Component: Tree
+
+Group: Data
+
+Import: `import { Tree } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface TreeProps {
+  items: TreeNode[];
+  label?: string;
+  expanded?: RowId[];
+  defaultExpanded?: RowId[];
+  onExpandedChange?: (expanded: RowId[]) => void;
+  selected?: RowId | null;
+  defaultSelected?: RowId | null;
+  onSelect?: (id: RowId, node: TreeNode) => void;
+  folderIcon?: IconName;
+  openIcon?: IconName;
+  fileIcon?: IconName;
+  renderLabel?: (node: TreeNode) => React.ReactNode;
+  className?: string;
+}
+```
+
+File and folder tree with expand, collapse and single selection, following the WAI-ARIA tree view pattern.
+
+- `items`: nodes `{id, label, icon?, disabled?, children?}`. A node with a `children` array is a folder, even when empty.
+- `expanded` or `defaultExpanded` (ids) with `onExpandedChange`; `selected` or `defaultSelected` (one id) with `onSelect(id, node)`.
+- Icons are Material Symbols names. Folders use `folderIcon` (`folder`), open folders `openIcon` (`folder_open`, or `folderIcon` when you set only that), files `fileIcon` (`description`). A node's own `icon` wins. `renderLabel(node)` draws custom text.
+- Click a row to select it and toggle a folder; click the arrow to toggle only.
+- Keyboard: Up and Down move, Right opens a folder or enters it, Left closes it or goes to the parent, Home and End jump, Enter or Space selects, `*` opens all siblings, typing letters jumps to a match. One row is in the tab order.
+- Wrap it in a bordered box or a `ResizablePanel`; the tree itself has no border.
+
+Do: give every id a stable unique value, such as the file path.
+Don't: use it for navigation between pages; use `Sidebar`.
+
+# Component: WeekView
+
+Group: Data
+
+Import: `import { WeekView } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface WeekViewProps extends ScheduleGridProps {
+  /** 0 = Sunday, 1 = Monday */
+  weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+}
+```
+
+A time grid with one column per day. Appointments sit at their start and end time, overlapping ones share the column side by side, all-day events get their own row, and the current time is a 1px `ink` line. Hours outside the working hours are shaded with `surface`.
+
+- `events`: `{id, title, start, end, allDay?, tone?, status?, location?, resourceId?}`. Times are a `Date` or local `'YYYY-MM-DDTHH:mm'`. `tone` is state only: neutral is confirmed, `warning` is pending, `danger` is cancelled (struck through). An all-day event covers `start` to `end` as dates.
+- `date`: any day of the week shown. `weekStart`: 0 (Sunday, default) to 6.
+- `startHour`, `endHour` (default 8 and 18) and `slot` (15, 30 or 60 minutes, default 30) set the grid. `workStart`, `workEnd` and `workDays` (weekday numbers) set what is not shaded.
+- `now`: the time for the line. Without it the line follows the clock.
+- `onSlotClick(start, resourceId)`: click on an empty slot. `onCreate(start, end, resourceId)`: drag over empty slots.
+- `onChange(event, {start, end, resourceId})`: an appointment was dragged (move) or its bottom edge was dragged (resize). Both snap to `slot`. Update `events` yourself; until you do, the appointment goes back.
+- `onOpen(event)`: click or Enter on an appointment. `renderEvent(event)` replaces the content of the block.
+- `readOnly` turns dragging, resizing and slot clicks off. `height` caps the grid in px and keeps the header while it scrolls.
+- Mouse and pen drag after 5px. On touch, press and hold for 300ms (the block takes the pressed background), then drag; a swipe that starts sooner scrolls the page. Escape cancels a drag.
+- The grid is a `role="grid"` with a column header per day. Appointments are buttons with a label like "Fernanda Costa, 09:30 - 10:30, Pending", one tab stop (roving). Up and Down move between appointments of a day, Left and Right to the nearest one in the next day with appointments, Enter or Space opens. Alt+Up and Alt+Down move the appointment by one slot, Alt+Left and Alt+Right to the previous or next day, and Shift+Alt+Up and Shift+Alt+Down change its end by one slot (at least one slot long). They call `onChange` and announce the new time. Creating new appointments is pointer only: offer a form or menu for it too.
+- Dates, weekdays and times follow `locale`. Texts come from `GridProvider` (`schedule.*` keys).
+
+Do: show the professional or room in `location` when one grid mixes several.
+Don't: use colour for anything but state; pending and cancelled also carry an icon and a word for screen readers.
+
+# Component: Alert
+
+Group: Feedback
+
+Import: `import { Alert } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface AlertProps { tone?: Tone; title?: React.ReactNode; action?: React.ReactNode; className?: string; children?: React.ReactNode }
+```
+
+Inline message about the current page, with a square status icon.
+
+- `tone`: `neutral`, `success`, `warning`, `danger`; each has its own icon so colour is never the only cue.
+- `title` (one line), `children` (one or two sentences), `action` (a small `Button`).
+- `warning` and `danger` use `role="alert"`, the others `role="status"`.
+
+Do: say what happened and what to do next.
+Don't: stack more than two; don't use it for success after every save (a short toast or inline text is enough).
+
+# Component: AlertDialog
+
+Group: Feedback
+
+Import: `import { AlertDialog } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface AlertDialogProps {
+  title: React.ReactNode;
+  description: React.ReactNode;
+  trigger?: React.ReactElement;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  actionLabel?: string;
+  cancelLabel?: string;
+  destructive?: boolean;
+  onAction?: () => void | Promise<unknown>;
+  width?: number | string;
+  children?: React.ReactNode;
+}
+```
+
+A modal that interrupts for a decision that matters. Like `Dialog` with `alert`, but with the buttons built in.
+
+- `title` and `description` are required. `actionLabel` (default Confirm) and `cancelLabel` (default Cancel).
+- `destructive` makes the action a danger button.
+- Focus starts on Cancel. Escape and Cancel close it; a click on the scrim does not.
+- `onAction` may return a promise: the button shows a Spinner and the dialog stays open (Cancel and Escape are off) until it resolves. If it rejects, the error message shows inline and focus returns to Cancel.
+- `trigger`, or `open` / `defaultOpen` / `onOpenChange`.
+- Text: `extras.alertDialog.cancel`, `.confirm`, `.error`.
+
+Do: name the action with the verb ("Delete project") and say what will be lost.
+Don't: use it for information the person can ignore; use `Alert` or `Banner`.
+
+# Component: Badge
+
+Group: Feedback
+
+Import: `import { Badge } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface BadgeProps { tone?: Tone; dot?: boolean; className?: string; children?: React.ReactNode }
+```
+
+Short status label; the main place where status colour appears.
+
+- `tone`: `neutral` (default), `success`, `warning`, `danger`. `dot` adds a 6px square in the tone colour.
+- Text is the meaning; colour only reinforces it.
+
+Do: one or two words, sentence case.
+Don't: use colour tones for categories or tags; use `neutral`.
+
+# Component: Banner
+
+Group: Feedback
+
+Import: `import { Banner } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface BannerProps {
+  tone?: 'neutral' | 'info' | 'warning' | 'danger';
+  title?: React.ReactNode;
+  icon?: IconName;
+  action?: React.ReactNode;
+  dismissible?: boolean;
+  onDismiss?: () => void;
+  sticky?: boolean;
+  className?: string;
+  children?: React.ReactNode;
+}
+```
+
+A page-wide notice at the top of a page or app. For a message inside content, use `Alert`.
+
+- `tone`: `neutral` (default), `info`, `warning`, `danger`. Warning and danger use a tinted background; only the icon carries colour in the other tones. `icon` overrides the glyph.
+- `title`, `children`, `action` (a small Button), `dismissible` with `onDismiss`, `sticky` to keep it at the top of the scroll area.
+- `warning` and `danger` have `role="alert"`, the others `role="status"`.
+- Text: `extras.banner.dismiss`.
+
+Do: keep it to one line and one action.
+Don't: stack more than one banner.
+
+# Component: EmptyState
+
+Group: Feedback
+
+Import: `import { EmptyState } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface EmptyStateProps { title: React.ReactNode; description?: React.ReactNode; icon?: IconName; action?: React.ReactNode; className?: string }
+```
+
+What a list or page shows when it has nothing yet: a square icon, a title, one sentence and an action.
+
+- `icon` (default `inbox`), `title`, `description`, `action` (usually one primary `Button`).
+
+Do: say what will appear here and how to add the first one.
+Don't: use jokes or illustrations.
+
+# Component: NotificationBell
+
+Group: Feedback
+
+Import: `import { NotificationBell } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface NotificationBellProps extends Omit<ButtonProps, 'icon' | 'loading' | 'children'> {
+  count?: number;
+  label?: string;
+}
+```
+
+A ghost icon button with a square count badge, the trigger of `NotificationCenter`.
+
+- `count`: unread notifications. 0 hides the badge; above 99 it reads `99+`. The badge is `ink`, not a status colour.
+- `label`: replaces the accessible name. By default it is "Notifications", or "Notifications, 3 unread" when `count` is above 0 (the real number, never `99+`).
+- Any other prop (`onClick`, `aria-expanded`, `disabled`...) goes to the button.
+- Text: `notify.title`, `notify.bell.unread` (and `.one`).
+
+Do: keep the badge for unread, not for total.
+Don't: colour the badge; the count is the signal.
+
+# Component: NotificationCenter
+
+Group: Feedback
+
+Import: `import { NotificationCenter } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface NotificationCenterProps {
+  items: NotificationItem[];
+  onRead?: (id: RowId) => void;
+  onUnread?: (id: RowId) => void;
+  onReadAll?: () => void;
+  onOpen?: (item: NotificationItem) => void;
+  onLoadMore?: () => void;
+  infinite?: boolean;
+  loading?: boolean;
+  filter?: 'all' | 'unread';
+  defaultFilter?: 'all' | 'unread';
+  onFilterChange?: (filter: 'all' | 'unread') => void;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  closeOnOpen?: boolean;
+  unreadCount?: number;
+  label?: string;
+  locale?: string;
+  now?: Date | number;
+  align?: 'start' | 'end';
+  width?: number | string;
+  className?: string;
+}
+```
+
+An in-app notification center: a bell with a count that opens a panel of notifications grouped by day. A popover from 640px up, a `Sheet` below (the `BottomSheet` when the mobile part is loaded).
+
+- `items`: `{id, title, body, time, icon, tone, read}`, newest first. `time` is a `Date`, timestamp or ISO string; it shows relative ("há 5 minutos") with the provider locale, and the full date on hover. `tone` (`info`, `success`, `warning`, `danger`) is the only thing that gets colour.
+- Unread is a small `ink` square and a heavier title, with a hidden "Unread" for screen readers. A toned unread item uses the tone colour for the square.
+- `onRead(id)`, `onUnread(id)`, `onReadAll()`: you update `items`. `onOpen(item)` runs on click or Enter; the panel then closes unless `closeOnOpen` is `false`.
+- `filter` / `defaultFilter` / `onFilterChange`: `all` or `unread`.
+- `onLoadMore`: shows "Load more"; with `infinite` it loads when the end of the list scrolls into view. Pass it only while there is more. `loading` shows a spinner.
+- `unreadCount`: the real total when `items` is only the first page.
+- `open` / `defaultOpen` / `onOpenChange`, `align` (`end` default), `width` (default 400px), `label`, `locale`, `now` (fixed clock for previews and tests).
+- Keyboard: Arrow Up and Down, Home and End move between items; Arrow Right reaches the item's mark read button, Arrow Left goes back; Enter opens; Esc closes and returns focus to the bell.
+- New items that arrive while open are announced politely ("2 new notifications").
+- Text: `notify.title`, `.bell.unread`, `.unread`, `.markAll`, `.filter.label`, `.filter.all`, `.filter.unread`, `.today`, `.yesterday`, `.markRead`, `.markUnread`, `.unreadItem`, `.empty.title`, `.empty.desc`, `.emptyUnread.title`, `.emptyUnread.desc`, `.loadMore`, `.loading`, `.new` (the plural ones have `.one`).
+
+Do: keep titles to one line and bodies to two.
+Don't: use it for transient results of an action; that is `toast()`.
+
+# Component: Progress
+
+Group: Feedback
+
+Import: `import { Progress } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface ProgressProps { value?: number; label?: string; tone?: Exclude<Tone, 'neutral'>; className?: string }
+```
+
+4px bar for a task's progress; indeterminate when there is no `value`.
+
+- `value` (0 to 100), `label` (for screen readers), `tone` (`success`, `warning`, `danger`) for quotas.
+
+Do: show the number next to it when it matters ("64%").
+Don't: use for short waits; use `Spinner`.
+
+# Component: Skeleton
+
+Group: Feedback
+
+Import: `import { Skeleton } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface SkeletonProps { width?: number | string; height?: number | string; className?: string }
+```
+
+Flat `surface-pressed` block that holds the place of content while it loads.
+
+- `width`, `height` (any CSS length; default full width, 16px).
+
+Do: match the real layout so nothing jumps when the content arrives.
+Don't: use it for actions or for waits under 300ms.
+
+# Component: Spinner
+
+Group: Feedback
+
+Import: `import { Spinner } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface SpinnerProps { size?: 'sm' | 'md' | 'lg'; label?: string | null; className?: string }
+```
+
+Four squares that light up in turn; shows that something is in progress.
+
+- `size`: `sm` (in buttons), `md`, `lg` (page or panel).
+- `label` is read by screen readers (default "Loading"); pass `null` when visible text already says it.
+- Takes the current text colour.
+
+Do: show it after about 300ms, and say what is loading.
+Don't: use for content with a known shape; show the layout with empty `surface` blocks instead.
+
+# Component: Toaster
+
+Group: Feedback
+
+Import: `import { Toaster } from '@geisonjr/grid';`
+
+Short messages that appear at the bottom right and close on their own after 5 seconds. Call `toast()` from anywhere.
+
+- Mount `<Toaster />` once, near the root.
+- `toast(text)` or `toast({title, description?, tone?, action?: {label, onClick}, duration?})`. `tone`: `neutral`, `success`, `warning`, `danger`. Shows at most 3.
+- `duration: Infinity` keeps it until dismissed.
+
+Do: confirm actions that happen out of view and offer Undo.
+Don't: put errors that need a decision here; use `Alert` or `Dialog`.
+
+# Component: Calendar
+
+Group: Forms
+
+Import: `import { Calendar } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface CalendarProps { value?: string; defaultValue?: string; onChange?: (value: string) => void; /** Defaults to the GridProvider locale. */ locale?: string; weekStart?: DatePickerProps['weekStart']; min?: string; max?: string; className?: string }
+```
+
+The `DatePicker` month grid on its own, for pages where the calendar is always visible.
+
+- `value`/`defaultValue` (`YYYY-MM-DD`), `onChange`, `locale`, `weekStart`, `min`, `max`.
+- Same keyboard as `DatePicker`.
+
+Do: use for booking and scheduling screens.
+Don't: use inside a form field; use `DatePicker`.
+
+# Component: CepInput
+
+Group: Forms
+
+Import: `import { CepInput } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface CepInputProps extends Omit<MaskedInputProps, 'mask' | 'uppercase' | 'sanitize'> {
+  /** Called once the eighth digit is typed or pasted. `cep` is the 8 digits */
+  onComplete?: (cep: string, formatted: string) => void;
+}
+```
+
+Postal code field (`00000-000`).
+
+- `value`/`defaultValue`: the 8 digits; `onValueChange(raw, formatted)`.
+- `onComplete(cep, formatted)` runs once the eighth digit is typed or pasted. The component makes no network calls.
+- `formatCep(value)` is also exported.
+
+Look up the address from the app, for example with ViaCEP:
+
+```js
+async function fillAddress(cep) {
+  const res = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+  const data = await res.json();
+  if (data.erro) return setCepError('CEP not found.');
+  setAddress({ street: data.logradouro, district: data.bairro, city: data.localidade, state: data.uf });
+}
+// <CepInput onComplete={fillAddress} error={cepError} />
+```
+
+Do: show the error from your lookup with `error`.
+Don't: block typing while the request runs.
+
+# Component: Checkbox
+
+Group: Forms
+
+Import: `import { Checkbox } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> { label?: React.ReactNode; indeterminate?: boolean }
+```
+
+Square box for independent on/off choices and multi-select lists.
+
+- `label`, `checked`/`defaultChecked`, `onChange`, `disabled`, `indeterminate` (a "some selected" parent).
+- Native input underneath, so forms and keyboard work as usual.
+
+Do: use for options that take effect on save.
+Don't: use for a setting that applies immediately; use `Switch`.
+
+# Component: ChoiceCards
+
+Group: Forms
+
+Import: `import { ChoiceCards } from '@geisonjr/grid';`
+
+Options laid out as joined cells, each with a title and a short description; radio or checkbox.
+
+- `type`: `radio` (default, `value` is a string) or `checkbox` (`value` is a string array).
+- `options`: `{value, label, description?, disabled?}[]`, `value`/`defaultValue`, `onChange`, `label`, `minWidth` (px per cell, default 180).
+- The selected cell gets a 2px `primary` outline that covers the shared lines.
+
+Do: use when each option needs a line of explanation (plans, delivery methods).
+Don't: use for long lists; use `Select` or `Combobox`.
+
+# Component: CnpjInput
+
+Group: Forms
+
+Import: `import { CnpjInput } from '@geisonjr/grid';`
+
+CNPJ field (`00.000.000/0000-00`) with check-digit validation. It accepts the new alphanumeric CNPJ, valid from July 2026.
+
+- Alphanumeric format: the first 12 characters are digits or letters, the last 2 are numeric check digits (`12.ABC.345/01DE-35`). Letters are upper-cased and count as their ASCII code minus 48 when the check digits are computed. Numeric CNPJs are still valid.
+- `value`/`defaultValue`: the 14 characters; `onValueChange(raw, formatted)`.
+- `validateOn`: `blur` (default) or `change` (as soon as 14 characters are typed).
+- The error text is "Invalid CNPJ" (key `br.cnpj.invalid`); pass `error` to replace it. `onValidChange(valid)` fires on changes.
+- `isCnpj(value)` and `formatCnpj(value)` are also exported. Repeated characters are rejected.
+- The keyboard is the text one, because letters are allowed.
+
+Do: keep the column in your database as text, not a number.
+Don't: strip letters before sending the value to your API.
+
+# Component: ColorPicker
+
+Group: Forms
+
+Import: `import { ColorPicker } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface ColorPickerProps extends FieldProps {
+  /** #rrggbb */
+  value?: string;
+  defaultValue?: string;
+  onChange?: (hex: string) => void;
+  presets?: string[];
+  disabled?: boolean;
+  defaultOpen?: boolean;
+  id?: string;
+}
+```
+
+Colour field that opens a saturation and brightness area, a hue bar, preset swatches and a hex input.
+
+- `value`/`defaultValue` as `#rrggbb`, `onChange(hex)`, `presets` (array of hex, 8 fit one row), `label`, `hint`, `error`, `disabled`.
+- Keyboard: arrows move the area and hue thumbs (Shift for bigger steps); the hex input accepts values with or without `#`.
+
+Do: use for user content (labels, tags, charts).
+Don't: let users recolour the interface itself; Grid stays neutral.
+
+# Component: Combobox
+
+Group: Forms
+
+Import: `import { Combobox } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface ComboboxProps extends FieldProps {
+  options: SelectOption[];
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+  placeholder?: string;
+  emptyText?: string;
+  disabled?: boolean;
+  defaultOpen?: boolean;
+  defaultQuery?: string;
+  id?: string;
+}
+```
+
+Autocomplete: a text field that filters a list of options as you type.
+
+- `options`: `{value, label, disabled?}[]`, `value`/`defaultValue`, `onChange(value)`.
+- Matching ignores case and accents ("sao" finds "São Paulo") and bolds the matched part.
+- `placeholder`, `emptyText` (default "No results"), `label`, `hint`, `error`, `disabled`.
+- Keyboard: Down opens, arrows move, Enter picks, Esc closes, then clears.
+- For server search, filter `options` yourself on change; the component shows what it gets.
+
+Do: use when there are more than about 12 options.
+Don't: use for 2 to 5 options; use `RadioGroup` or `SegmentedControl`.
+
+# Component: CpfInput
+
+Group: Forms
+
+Import: `import { CpfInput } from '@geisonjr/grid';`
+
+CPF field (`000.000.000-00`) with check-digit validation.
+
+- `value`/`defaultValue`: the 11 digits; `onValueChange(raw, formatted)`.
+- `validateOn`: `blur` (default) shows the error after the field loses focus; `change` shows it as soon as the 11 digits are typed. Once shown, it updates while typing.
+- The error text is "Invalid CPF" (key `br.cpf.invalid`); pass `error` to replace it, for example for a CPF that is already registered.
+- `onValidChange(valid)` fires when the number becomes valid or invalid.
+- `isCpf(value)` and `formatCpf(value)` are also exported. Repeated digits such as 111.111.111-11 are rejected.
+
+Do: disable the submit button until `onValidChange` reports true.
+Don't: treat a valid CPF as proof of identity; check it on the server too.
+
+# Component: DatePicker
+
+Group: Forms
+
+Import: `import { DatePicker } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface DatePickerProps extends FieldProps {
+  /** ISO date, YYYY-MM-DD */
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+  min?: string;
+  max?: string;
+  /** BCP 47 tag. Defaults to the GridProvider locale. */
+  locale?: string;
+  /** 0 = Sunday, 1 = Monday */
+  weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  placeholder?: string;
+  disabled?: boolean;
+  defaultOpen?: boolean;
+  id?: string;
+}
+```
+
+Date field that opens a month grid of joined square cells.
+
+- `value`/`defaultValue` as ISO `YYYY-MM-DD`, `onChange(iso)`.
+- `locale` (e.g. `pt-BR`) formats the trigger, month and weekday names; `weekStart` (0 Sunday, 1 Monday).
+- `min`, `max` disable days outside the range. `label`, `hint`, `error`, `placeholder`, `disabled`.
+- Keyboard: arrows move a day or week, PageUp/PageDown a month, Home/End the week, Enter to pick, Esc to close.
+- Today has an `ink` underline; the selected day is filled with `primary`.
+
+Do: set `locale` from the product's language.
+Don't: use it for birth dates far in the past; use three inputs or a typed field.
+
+# Component: DateRangePicker
+
+Group: Forms
+
+Import: `import { DateRangePicker } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface DateRangePickerProps extends FieldProps {
+  value?: DateRange | null;
+  defaultValue?: DateRange | null;
+  onChange?: (value: DateRange) => void;
+  /** Quick ranges listed beside the calendars. Pass false to hide them. */
+  presets?: DateRangePreset[] | false;
+  min?: string;
+  max?: string;
+  /** BCP 47 tag. Defaults to the GridProvider locale. */
+  locale?: string;
+  /** 0 = Sunday, 1 = Monday */
+  weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  placeholder?: string;
+  disabled?: boolean;
+  defaultOpen?: boolean;
+  id?: string;
+}
+```
+
+Date field for a start and an end day. It opens a popover with two months side by side (one on narrow screens) and a column of presets.
+
+- `value`/`defaultValue` as `{start, end}` in ISO `YYYY-MM-DD`, `onChange(range)`.
+- First click sets the start, hover previews the range, second click sets the end and closes. Picking the later day first also works.
+- `presets`: array of `{label, value}` where `value` is a range or a function returning one. Default: Today, Last 7 days, Last 30 days, This month, Last month. `presets: false` hides the column.
+- `locale` (e.g. `pt-BR`) formats the trigger, month and weekday names; `weekStart` (0 Sunday, 1 Monday).
+- `min`, `max` disable days outside the limits. `label`, `hint`, `error`, `placeholder`, `disabled`.
+- Keyboard: arrows move a day or week, PageUp/PageDown a month, Home/End the week, Enter to pick, Esc to close.
+- The range is shaded with `surface-pressed`; both ends are filled with `primary`.
+
+Do: offer presets that match how the product reports (last 30 days, this month).
+Don't: use it for a single date; use DatePicker.
+
+# Component: FileInput
+
+Group: Forms
+
+Import: `import { FileInput } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface FileInputProps extends FieldProps {
+  files?: File[];
+  defaultFiles?: File[];
+  onChange?: (files: File[]) => void;
+  /** Same format as the native attribute: ".pdf,image/*" */
+  accept?: string;
+  multiple?: boolean;
+  /** Bytes */
+  maxSize?: number;
+  maxFiles?: number;
+  /** `dropzone` (default) or a compact button with the file name */
+  variant?: 'dropzone' | 'button';
+  /** Upload state per file, keyed by file name */
+  progress?: Record<string, FileProgress>;
+  disabled?: boolean;
+  id?: string;
+}
+```
+
+A dashed drop zone with a real "browse" button, and a joined list of the chosen files below it.
+
+- `files`/`defaultFiles` hold `File` objects. `onChange(files)` gets the new list.
+- `accept` uses the native format (`.pdf,image/*`). `multiple`, `maxSize` (bytes) and `maxFiles` are checked on drop and on browse.
+- Rejected files are not added. A danger message says why for each one (type, size or limit) and is announced to screen readers.
+- `progress` is an object keyed by file name: `{value, status: 'uploading' | 'done' | 'error', message}`. It draws a progress bar, a percentage and a status next to the size.
+- Each row shows the name, the size in KB or MB (mono) and a remove button.
+- `variant="button"` is a compact button with the chosen file name beside it.
+- Works inside the field wrapper: `label`, `hint`, `error`. The label points at the browse button.
+- Dragging a file over the zone turns its border solid.
+- Built-in texts (drop zone, buttons, rejection reasons, upload states) come from `GridProvider`.
+
+Do: say the limits in `hint` before people pick a file.
+Don't: use it to upload on its own; start the upload in `onChange` and report it through `progress`.
+
+# Component: Form
+
+Group: Forms
+
+Import: `import { Form } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface FormProps extends Omit<React.FormHTMLAttributes<HTMLFormElement>, 'onSubmit' | 'children'> {
+  initialValues: FormValues;
+  /** Form-level check: returns `{ fieldName: message }`. Runs on every change; keep it synchronous */
+  validate?: (values: FormValues) => Record<string, string | undefined> | void;
+  /** Runs when every field is valid. May return a promise; return or throw `{ fieldErrors, formError }` to show server errors */
+  onSubmit: (values: FormValues, helpers: FormHelpers) => void | FormServerErrors | Promise<void | FormServerErrors>;
+  /** Wait before an async `validate` rule runs after typing (default 300) */
+  validateDelay?: number;
+  children?: React.ReactNode;
+}
+```
+
+Holds the values, touched state and errors of a form, validates, and submits. No dependencies; fields are `FormField`.
+
+```js
+h(Form, { initialValues: { email: '' }, onSubmit: function (values, helpers) { return api.save(values); } },
+  h(FormField, { name: 'email', label: 'Email', rules: { required: true, email: true } }, h(Input)),
+  h(FormSubmit, null, 'Save'))
+```
+
+- `initialValues`: an object keyed by field name (flat names). `reset` returns to it.
+- `onSubmit(values, helpers)` runs only when every field is valid and may return a promise. While it runs, fields, `FormReset` and `FormSubmit` are disabled and `FormSubmit` shows a Spinner.
+- Server errors: return or throw `{ fieldErrors: { email: 'Already in use' }, formError: 'Try again later' }`. Field errors show on their fields and move focus to the first one; a field error clears when that field changes. Any other thrown error shows a generic form message. `helpers` has `setFieldError`, `setFormError`, `setValue` and `reset`.
+- `validate(values)`: optional form-level check that returns `{ name: message }` for cross-field rules. It runs on every change, so keep it synchronous. Async checks go in a field's `validate` rule.
+- `validateDelay`: wait before an async rule runs after typing (default 300ms).
+- Other props go to the `<form>` element. It is `noValidate`: the browser shows no bubbles.
+
+When errors show:
+- Nothing shows while the user types the first time.
+- After a change, an error shows when the field loses focus. Select, checkbox, switch, radio, date and other pick controls have no typing, so their error shows on change.
+- A blur without a change shows nothing.
+- On submit every field shows its error. After the first submit, errors update on every change.
+
+On submit with errors, focus moves to the first invalid field in document order. With 3 or more errors an alert at the top of the form lists them, each a link that focuses its field. A form-level message shows in that alert unless the form has a `FormError`.
+
+Do: put `FormSubmit` last and keep one primary action per form.
+Don't: disable `FormSubmit` until the form is valid; people then cannot learn what is wrong.
+
+# Component: FormError
+
+Group: Forms
+
+Import: `import { FormError } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface FormErrorProps {
+  className?: string;
+}
+```
+
+Shows the form-level message from `onSubmit` (`formError`, or the generic message when it throws) as a danger `Alert`. Renders nothing when there is none.
+
+- Place it above the actions. Without one, the message shows in the alert at the top of the form.
+- For messages that belong to a field, return `fieldErrors` instead.
+
+# Component: FormField
+
+Group: Forms
+
+Import: `import { FormField } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface FormFieldProps {
+  name: string;
+  label?: React.ReactNode;
+  hint?: React.ReactNode;
+  rules?: FormRules;
+  id?: string;
+  disabled?: boolean;
+  /** A render function, or one Grid control (Input, Textarea, Select, NativeSelect, Combobox, Checkbox, Switch, RadioGroup, SegmentedControl, Slider, NumberInput, MultiSelect, DatePicker, TimePicker, MaskedInput, CpfInput, CnpjInput, PhoneInput, CepInput) */
+  children: ((field: FormFieldRenderProps) => React.ReactNode) | React.ReactElement;
+}
+```
+
+One field of a `Form`: label, hint, error, and the control wired to the form state.
+
+```js
+h(FormField, { name: 'age', label: 'Age', rules: { required: true, min: 18 } }, h(NumberInput))
+```
+
+`children` is either a Grid control element, which `FormField` clones with `id`, `name`, `value`, `onChange`, `onBlur`, `disabled`, `label`, `hint` and `error`, or a render function.
+
+Controls it knows: `Input`, `Textarea`, `NativeSelect`, `Select`, `Combobox`, `Checkbox`, `Switch`, `RadioGroup`, `SegmentedControl`, `Slider`, `ToggleGroup`, `ChoiceCards`, `NumberInput`, `MultiSelect`, `DatePicker`, `TimePicker`, `ColorPicker`, `InputOTP` and, from the Brazilian part, `MaskedInput`, `CpfInput`, `CnpjInput`, `PhoneInput` and `CepInput` (they take the raw value through `onValueChange`). Checkbox, switch and radio group show the `label` themselves; for them `FormField` adds the hint and error below. An unknown component gets `value`, `onChange`, `onBlur`, `label`, `hint` and `error`, and must draw them.
+
+Render function: `({ value, onChange, onBlur, error, id, name, disabled, invalid, describedBy }) => node`. `onChange` takes an event or a value. `FormField` draws the label, hint and error around what you return; put `id` on the control and `describedBy` in `aria-describedby`. Use it for native elements and custom controls (see `useFormContext`). A Grid `Input` inside a render function ignores `aria-describedby`; pass the element directly instead.
+
+`rules`:
+- `required`: `true` or a message. Empty text, `null`, `false` and empty lists fail, so a checkbox must be checked.
+- `minLength`, `maxLength`, `min`, `max`: a number, or `{ value, message }`. `min` and `max` also compare ISO date strings.
+- `pattern`: a `RegExp`, or `{ value, message }`. `email`: `true` or a message.
+- `validate(value, values)`: return the error message, or nothing when valid. May return a promise. It waits 300ms after the last change (at once on blur and on submit), only runs when the other rules pass, and only the latest call counts, so a slow earlier answer is dropped. While it runs the hint reads "Checking...".
+- Empty values skip every rule except `required`.
+
+Names must be unique in a form. Built-in messages are translated with `GridProvider`; messages in `rules` are yours to translate.
+
+# Component: FormReset
+
+Group: Forms
+
+Import: `import { FormReset } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface FormResetProps extends Omit<ButtonProps, 'type'> {}
+```
+
+A `Button` that sets every field back to `initialValues` and clears errors, touched state and server messages. Disabled while the form submits.
+
+- Children default to "Reset"; say what is lost ("Undo changes").
+- `onClick` runs first, then the reset.
+
+# Component: FormSubmit
+
+Group: Forms
+
+Import: `import { FormSubmit } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface FormSubmitProps extends Omit<ButtonProps, 'type'> {}
+```
+
+The submit `Button` of a `Form` (primary, `type="submit"`). While the form submits it shows a Spinner and is disabled; pressing Enter in a field also submits.
+
+- Children default to "Submit"; pass your own label ("Create account"). Other props go to `Button` (`variant`, `size`, `icon`).
+- Pass `disabled` only for reasons the user can see; do not tie it to validity.
+
+# Component: Input
+
+Group: Forms
+
+Import: `import { Input } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'prefix'>, FieldProps {
+  prefix?: React.ReactNode;
+  suffix?: React.ReactNode;
+}
+```
+
+Single-line text field with label, hint and error built in.
+
+- `label`, `hint`, `error`: `error` replaces the hint, turns the border `danger` and sets `aria-invalid`.
+- `prefix`, `suffix`: text or a node joined to the field (units, currency, a `Button`).
+- Takes every native input prop (`type`, `placeholder`, `value`, `onChange`...).
+- Height follows the density; in the App variant text is 16px so iOS does not zoom.
+
+Do: write errors that say what to do. Put a unit or action next to it with `Group`.
+Don't: use placeholder text as the label.
+
+# Component: InputOTP
+
+Group: Forms
+
+Import: `import { InputOTP } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface InputOTPProps extends FieldProps { length?: number; groupSize?: number; pattern?: 'numeric' | 'alphanumeric'; value?: string; defaultValue?: string; onChange?: (value: string) => void; onComplete?: (value: string) => void; disabled?: boolean; id?: string }
+```
+
+One square cell per character of a code, joined, in IBM Plex Mono.
+
+- `length` (6), `groupSize` to split with a dash (3 gives 123-456), `value`/`defaultValue`, `onChange`, `onComplete(code)`.
+- `pattern`: `numeric` (default) or `alphanumeric`. Paste fills every cell; Backspace goes back.
+- The first cell has `autocomplete="one-time-code"`, so phones offer the SMS code.
+
+Do: submit automatically on `onComplete`.
+Don't: use for passwords.
+
+# Component: MaskedInput
+
+Group: Forms
+
+Import: `import { MaskedInput } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface MaskedInputProps extends Omit<InputProps, 'value' | 'defaultValue' | 'onChange'> {
+  /** `0` digit, `A` letter, `*` letter or digit; any other character is a fixed separator. A function picks the mask from the raw value. */
+  mask: string | ((raw: string) => string);
+  /** Raw value, without separators */
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (raw: string, formatted: string) => void;
+  /** Upper-case every letter typed */
+  uppercase?: boolean;
+  /** Rewrites the typed or pasted text before it is masked */
+  sanitize?: (text: string, pasted: boolean) => string;
+}
+```
+
+Text field that formats what you type with a mask. The base for `CpfInput`, `CnpjInput`, `PhoneInput` and `CepInput`.
+
+- `mask`: `0` is a digit, `A` a letter, `*` a letter or digit; anything else is a fixed separator (`'000.000.000-00'`). Pass a function `(raw) => mask` to switch masks by length.
+- `value`/`defaultValue` hold the raw text without separators; `onValueChange(raw, formatted)` reports both.
+- The caret stays next to the character you typed, even in the middle. Paste accepts formatted or raw text. Backspace over a separator deletes the character before it.
+- `uppercase` upper-cases letters. `sanitize(text, pasted)` rewrites the text before it is masked.
+- Digit-only masks set `inputMode="numeric"`. Label, hint, error, `prefix`, `suffix` and density work as in `Input`.
+
+Do: store the raw value and format only for display.
+Don't: validate in the mask; use `CpfInput` or `CnpjInput` for documents.
+
+# Component: MultiSelect
+
+Group: Forms
+
+Import: `import { MultiSelect } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface MultiSelectProps extends FieldProps {
+  options: MultiSelectOption[];
+  value?: string[];
+  defaultValue?: string[];
+  onChange?: (values: string[]) => void;
+  /** Let people add values that are not in `options` */
+  creatable?: boolean;
+  /** Most values that can be selected */
+  max?: number;
+  placeholder?: string;
+  emptyText?: string;
+  disabled?: boolean;
+  defaultOpen?: boolean;
+  id?: string;
+}
+```
+
+A tags input. Chosen values are square tags with a remove button inside the field; typing filters a list.
+
+- `options` are `{value, label}`. `value`/`defaultValue` are arrays of values. `onChange(values)` gets the new array.
+- Enter adds the highlighted option. Arrow keys move, Escape closes. Backspace on an empty input removes the last tag.
+- Filtering ignores case and accents: "juri" finds "Jurídico". Chosen options leave the list.
+- `creatable` adds a `Create "text"` row; Enter or comma creates the value.
+- `max` stops adding once reached.
+- `label`, `hint`, `error`, `placeholder`, `emptyText`, `disabled`, `defaultOpen`.
+- Adds and removals are announced to screen readers.
+
+Do: use it when people pick several values from a known set.
+Don't: use it for fewer than four options; use checkboxes.
+
+# Component: NativeSelect
+
+Group: Forms
+
+Import: `import { NativeSelect } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface NativeSelectProps extends React.SelectHTMLAttributes<HTMLSelectElement>, FieldProps { options: SelectOption[]; placeholder?: string }
+```
+
+The browser's own select, styled like `Input`. Opens the system picker on phones.
+
+- `options`: `{value, label, disabled?}[]`, `placeholder`, `label`, `hint`, `error`, plus native select props.
+
+Do: prefer it in the App variant and for long, plain lists on mobile.
+Don't: use when options need icons or search; use `Select` or `Combobox`.
+
+# Component: NumberInput
+
+Group: Forms
+
+Import: `import { NumberInput } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface NumberInputProps extends FieldProps {
+  value?: number | null;
+  defaultValue?: number | null;
+  onChange?: (value: number | null) => void;
+  min?: number;
+  max?: number;
+  /** Default 1 */
+  step?: number;
+  /** Fixed decimal places. Default: the decimals of `step` */
+  precision?: number;
+  /** Format and parse locale. Defaults to the GridProvider locale, then "en-US". */
+  locale?: string;
+  prefix?: React.ReactNode;
+  suffix?: React.ReactNode;
+  placeholder?: string;
+  name?: string;
+  disabled?: boolean;
+  readOnly?: boolean;
+  decrementLabel?: string;
+  incrementLabel?: string;
+  id?: string;
+}
+```
+
+A number field with joined minus and plus buttons.
+
+- `value`/`defaultValue` are numbers or `null`. `onChange(value)` fires while typing (not clamped) and on every step.
+- `min`, `max` and `step` (default 1). Values are clamped on blur and when stepping. `precision` fixes the decimal places; by default it follows `step`.
+- `locale` formats on blur and reads what people type: `locale="pt-BR"` shows `1.234,5`.
+- Keyboard: Up and Down step, PageUp and PageDown step by 10, Home and End jump to `min` and `max`.
+- Hold a button to repeat. The buttons are not tab stops; the field is the spinbutton.
+- `prefix` and `suffix` work as on Input. `label`, `hint`, `error` too.
+
+Do: set `min` and `max` whenever the real limit is known.
+Don't: use it for codes or phone numbers; use Input.
+
+# Component: PhoneInput
+
+Group: Forms
+
+Import: `import { PhoneInput } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface PhoneInputProps extends Omit<MaskedInputProps, 'mask' | 'uppercase' | 'sanitize'> {
+  /** Shows +55 as a fixed prefix */
+  showCountryCode?: boolean;
+}
+```
+
+Brazilian phone field. The mask follows the length: `(11) 3456-7890` for 10 digits, `(11) 91234-5678` for 11.
+
+- `value`/`defaultValue`: digits only, area code first; `onValueChange(raw, formatted)`.
+- `showCountryCode` shows `+55` as a fixed prefix. A pasted `+55 11 91234-5678` or `5511912345678` is stored without the 55.
+- Sets `type="tel"` and `autoComplete="tel-national"`.
+- `formatPhone(value)` is also exported.
+
+Do: store the digits and add `+55` only when you send an SMS.
+Don't: reject 10-digit numbers; landlines are valid.
+
+# Component: RadioGroup
+
+Group: Forms
+
+Import: `import { RadioGroup } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface RadioGroupProps {
+  options: SelectOption[];
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+  label?: React.ReactNode;
+  name?: string;
+  orientation?: 'vertical' | 'horizontal';
+  disabled?: boolean;
+  className?: string;
+}
+```
+
+One choice from 2 to 5 visible options. The only round shape in the system (`radius-round`), because round is what tells a radio from a checkbox.
+
+- `options`: `{value, label, disabled?}[]`, `value`/`defaultValue`, `onChange`, `label` (legend), `orientation`.
+- Native radios in a fieldset: arrow keys move between options.
+
+Do: pick a sensible default.
+Don't: use for more than 5 options; use `Select`.
+
+# Component: Select
+
+Group: Forms
+
+Import: `import { Select } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface SelectProps extends FieldProps {
+  options: SelectOption[];
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+  placeholder?: string;
+  disabled?: boolean;
+  defaultOpen?: boolean;
+  id?: string;
+}
+```
+
+Single choice from a short list, opened as a square listbox under the trigger.
+
+- `options`: `{value, label, disabled?}[]`. `value`/`onChange` for controlled use, `defaultValue` otherwise.
+- `label`, `hint`, `error`, `placeholder`, `disabled`.
+- Keyboard: Arrow keys, Home, End, Enter or Space to choose, Esc to close. Outside click closes.
+- `defaultOpen` is for previews and docs.
+
+Do: keep labels short; past about 12 options, add search (a Combobox, not part of the core).
+Don't: use it for two options; use `RadioGroup` or `Switch`.
+
+# Component: Slider
+
+Group: Forms
+
+Import: `import { Slider } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface SliderProps {
+  value?: number;
+  defaultValue?: number;
+  onChange?: (value: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  label?: React.ReactNode;
+  showValue?: boolean;
+  format?: (value: number) => React.ReactNode;
+  disabled?: boolean;
+  id?: string;
+  className?: string;
+}
+```
+
+Native range input with a square thumb and a filled track.
+
+- `min` (0), `max` (100), `step` (1), `value`/`defaultValue`, `onChange(number)`, `label`, `disabled`.
+- Shows the value on the right; `format(value)` changes how, `showValue: false` hides it.
+
+Do: use where an approximate value is fine.
+Don't: use for exact numbers; use an `Input` of type number.
+
+# Component: Switch
+
+Group: Forms
+
+Import: `import { Switch } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface SwitchProps { 'aria-label'?: string; 'aria-labelledby'?: string; checked?: boolean; defaultChecked?: boolean; onChange?: (checked: boolean) => void; label?: React.ReactNode; disabled?: boolean; id?: string; className?: string }
+```
+
+Square toggle for a setting that takes effect immediately.
+
+- `checked`/`defaultChecked`, `onChange(checked)`, `label` (or `aria-label`/`aria-labelledby` when there is no visible label), `disabled`.
+- A `role="switch"` button; Space and Enter toggle it.
+
+Do: label the setting, not the state ("Notifications", not "On").
+Don't: use inside a form that needs a Save button; use `Checkbox`.
+
+# Component: Textarea
+
+Group: Forms
+
+Import: `import { Textarea } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement>, FieldProps {}
+```
+
+Multi-line text field with label, hint and error.
+
+- Same props as `Input` plus native textarea props (`rows`, default 4). Resizes vertically only.
+
+Do: size `rows` to the expected answer.
+Don't: use for one-line answers.
+
+# Component: TimePicker
+
+Group: Forms
+
+Import: `import { TimePicker } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface TimePickerProps extends FieldProps {
+  /** 24-hour HH:MM */
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+  /** Minute step, default 15 */
+  step?: number;
+  hourLabel?: string;
+  minuteLabel?: string;
+  placeholder?: string;
+  disabled?: boolean;
+  defaultOpen?: boolean;
+  id?: string;
+}
+```
+
+24-hour time field that opens two scrolling columns, hours and minutes, in IBM Plex Mono.
+
+- `value`/`defaultValue` as `HH:MM`, `onChange(value)`, `step` in minutes (default 15).
+- Picking an hour keeps the popover open; picking minutes closes it.
+- `hourLabel`, `minuteLabel` for translation. `label`, `hint`, `error`, `placeholder`, `disabled`.
+- Keyboard: arrows move within a column, Tab moves between columns, Esc closes.
+
+Do: use `step` 5, 10, 15 or 30 to match what the product accepts.
+Don't: use for durations; use a number `Input` with a unit.
+
+# Component: GridProvider
+
+Group: Foundations
+
+Import: `import { GridProvider } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface GridProviderProps {
+  /** Overrides for built-in texts. Missing keys fall back to English. Use Grid.strings.ptBR for Brazilian Portuguese. */
+  strings?: Partial<GridStrings>;
+  /** BCP 47 tag used by date, number and chart components that have no locale prop of their own, e.g. 'pt-BR'. */
+  locale?: string;
+  children?: React.ReactNode;
+}
+```
+
+Translates every built-in text (labels, placeholders, screen reader announcements) and sets the default locale for dates, numbers and charts. Without it Grid speaks English.
+
+```js
+h(Grid.GridProvider, { locale: 'pt-BR', strings: Grid.strings.ptBR }, app)
+```
+
+- `strings`: a (partial) dictionary keyed by `component.name`. Missing keys fall back to English. `Grid.strings.en` lists every key with its default and `Grid.strings.ptBR` is a complete Brazilian Portuguese dictionary.
+- `locale`: a BCP 47 tag. `Calendar`, `DatePicker`, `DateRangePicker`, `NumberInput` and the charts use it when their own `locale` prop is missing.
+- Override single texts by spreading: `strings: { ...Grid.strings.ptBR, 'dialog.close': 'Sair' }`.
+- A text prop (`placeholder`, `label`, `emptyText`, `previousLabel`...) on a component always wins over the dictionary.
+- Texts with values use `{name}` placeholders, for example `'{n} selected'`. Keys ending in `.one` are used when `n` is 1. `Grid.fmt(template, vars)` fills them in your own code.
+- Wrap the app once, at the root. Texts you pass as children or props (button captions, table headings) stay yours to translate.
+
+Do: set `locale` and `strings` together so the words and the date formats agree.
+Don't: edit `Grid.strings.en`; pass a new dictionary object on every render, keep it in a constant.
+
+# Component: Accordion
+
+Group: Layout
+
+Import: `import { Accordion } from '@geisonjr/grid';`
+
+Stack of sections that open and close, split by `line`; also covers a single collapsible.
+
+- `items`: `{value, title, content, disabled?}[]`. `type`: `single` (default, one open) or `multiple`.
+- `value`/`defaultValue` (a string, or an array for `multiple`), `onChange`.
+- Opens with a 120ms height change; the caret turns.
+
+Do: use for FAQs and optional settings.
+Don't: hide information most people need; show it.
+
+# Component: AppShell
+
+Group: Layout
+
+Import: `import { AppShell } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface AppShellProps {
+  sections: SidebarProps['sections'];
+  header?: React.ReactNode;
+  footer?: React.ReactNode;
+  breadcrumb?: BreadcrumbProps['items'];
+  search?: React.ReactNode;
+  actions?: React.ReactNode;
+  label?: string;
+  menuTitle?: string;
+  height?: number | string;
+  className?: string;
+  children?: React.ReactNode;
+}
+```
+
+Page frame for the Product variant: a `Sidebar` on the left, a top bar and a scrolling content area. Under 800px the sidebar moves into a left `Sheet`, opened by a menu button in the top bar.
+
+- `sections`, `header`, `footer`, `label`: passed to `Sidebar`. `menuTitle` names the sheet (default "Menu").
+- `breadcrumb`: `Breadcrumb` items, hidden on narrow screens. `search`: a node such as an `Input`. `actions`: buttons on the right.
+- `height`: CSS height of the shell (default `100vh`). Only the content area scrolls.
+- Put a `PageHeader` first in the children, then the page body. `g-shell-page` pads the body and `g-shell-stack` spaces its sections.
+
+Do: use one shell per app and change only the children between pages.
+Don't: add a second sidebar or a second top bar inside the content.
+
+# Component: Card
+
+Group: Layout
+
+Import: `import { Card } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface CardProps { title?: React.ReactNode; /** Heading level of the title, 2 to 6. Defaults to 3. */ headingLevel?: 2 | 3 | 4 | 5 | 6; description?: React.ReactNode; actions?: React.ReactNode; footer?: React.ReactNode; className?: string; children?: React.ReactNode }
+```
+
+Bordered container with optional header, body and footer, each split by `line`.
+
+- `title`, `headingLevel` (2 to 6, default 3), `description`, `actions` (right of the header), `footer` (actions on `surface`), `children` (body).
+- No shadow and no radius. Inside `CardGrid` it loses its own border and shares the grid's lines.
+
+Do: one topic per card.
+Don't: nest cards, or add a coloured edge.
+
+# Component: CardGrid
+
+Group: Layout
+
+Import: `import { CardGrid } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface CardGridProps { minWidth?: number; className?: string; children?: React.ReactNode }
+```
+
+Lays cards out in a responsive grid where neighbours share one border line instead of gaps.
+
+- `children`: `Card` elements. `minWidth` (px, default 200) sets the narrowest column before wrapping.
+
+Do: use for metric tiles, settings sections, galleries.
+Don't: mix cards of very different heights in one row; split them into two grids.
+
+# Component: Carousel
+
+Group: Layout
+
+Import: `import { Carousel } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface CarouselProps { label?: string; slideWidth?: string; className?: string; children?: React.ReactNode }
+```
+
+Row of slides that scrolls sideways and snaps, with joined previous and next buttons.
+
+- `children`: one element per slide. `slideWidth` (CSS length, default `80%`), `label`.
+- Swipe, scroll, arrow keys or the buttons move it; smooth scrolling turns off under reduced motion.
+
+Do: use on Site pages for testimonials, plans, screenshots.
+Don't: auto-play, or hide content people need.
+
+# Component: PageHeader
+
+Group: Layout
+
+Import: `import { PageHeader } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface PageHeaderProps {
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  actions?: React.ReactNode;
+  breadcrumb?: BreadcrumbProps['items'];
+  tabs?: TabsProps;
+  className?: string;
+}
+```
+
+Title block for a page: optional breadcrumb, `h1` title, description, actions on the right, optional tabs, and a `line` underneath.
+
+- `title`, `description`, `actions`: the text and buttons. Actions wrap under the title on narrow screens.
+- `breadcrumb`: `Breadcrumb` items shown above the title.
+- `tabs`: `Tabs` props (`items`, `value`, `onChange`, `label`). The tab bar sits on the bottom line; render the panels yourself from `onChange`.
+
+Do: keep one primary action in `actions`.
+Don't: repeat the title in the breadcrumb's last item and again in a card heading.
+
+# Component: Resizable
+
+Group: Layout
+
+Import: `import { Resizable } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface ResizableProps {
+  direction?: 'horizontal' | 'vertical';
+  sizes?: number[];
+  defaultSizes?: number[];
+  onLayout?: (sizes: number[]) => void;
+  /** Percent moved by one arrow key press (default 5). */
+  step?: number;
+  className?: string;
+  style?: React.CSSProperties;
+  children?: React.ReactNode;
+}
+```
+
+Panels split by 1px lines that you drag to change their sizes. Use it for editors, file browsers and inspectors.
+
+- `Resizable` takes `ResizablePanel` children and puts a handle between each pair. `direction`: `horizontal` (default, side by side) or `vertical` (stacked). Nest one inside a panel for a mixed layout.
+- `ResizablePanel`: `defaultSize`, `minSize` (default 10) and `maxSize` (default 100), all in percent. Panels without a `defaultSize` share what is left. `label` names the handle for screen readers.
+- `defaultSizes` sets all sizes at once; `sizes` plus `onLayout(sizes)` controls them. `step` is the percent moved by one arrow key press (default 5).
+- Pointer: drag the line with mouse, touch or pen. The line is 1px but its hit area is 9px wide.
+- Keyboard: each handle is a `separator` with `aria-valuenow`, `aria-valuemin` and `aria-valuemax`. Arrows move it, Home and End go to the smallest and largest size of the panel before it.
+- Give the container a height (`height: 100%` of a sized parent, or a fixed one).
+
+Do: set `minSize` so a panel can never shrink to something unusable.
+Don't: use it for two columns that never change; use a plain grid.
+
+# Component: Separator
+
+Group: Layout
+
+Import: `import { Separator } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface SeparatorProps { orientation?: 'horizontal' | 'vertical'; className?: string }
+```
+
+1px `line` rule, horizontal or vertical.
+
+- `orientation`: `horizontal` (default) or `vertical` (stretches to the row height).
+
+Do: use it between groups of content in one surface.
+Don't: stack it next to a border; one line is enough.
+
+# Component: Typography
+
+Group: Layout
+
+Import: none, these are CSS classes from `@geisonjr/grid/grid.css`.
+
+CSS classes for text; no components needed.
+
+- Headings: `g-display` (sites only), `g-h1`, `g-h2`, `g-h3`. Text: `g-text`, `g-muted` for secondary.
+- Inline: `g-link` (underlined, underline darkens on hover), `g-code` (mono on `surface`), `g-kbd` (keys), `g-pre` (code block on `surface`).
+- `g-quote` for quotes, `g-tnum` for tabular figures, `g-mono` for IBM Plex Mono, `g-scroll` for thin scrollbars.
+
+Do: one `g-h1` per page.
+Don't: use colour or italics for emphasis in headings.
+
+# Component: ActionSheet
+
+Group: Mobile
+
+Import: `import { ActionSheet } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface ActionSheetProps {
+  title?: string;
+  label?: string;
+  description?: React.ReactNode;
+  actions: ActionSheetAction[];
+  cancelLabel?: string;
+  onSelect?: (action: ActionSheetAction) => void;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  trigger?: React.ReactElement;
+  contained?: boolean;
+  className?: string;
+}
+```
+
+A `BottomSheet` preset for a short list of actions, with a Cancel button at the bottom. Choosing an action closes the sheet and calls it.
+
+- `actions`: `{label, icon?, tone?, disabled?, onSelect?}`. `tone: 'danger'` sets the label in `danger` and goes last.
+- `title` or `label` names the sheet; `description` adds a muted line above the actions.
+- `cancelLabel`: default "Cancel" (key `mobile.action.cancel`).
+- `onSelect(action)`: called when an action has no `onSelect` of its own.
+- `open`/`defaultOpen`/`onOpenChange`, `trigger` and `contained` work as in `BottomSheet`. Focus starts on the first enabled action.
+
+Do: keep it to 2 to 5 actions with verbs.
+Don't: use it for navigation or forms; use `BottomSheet`.
+
+# Component: AppBar
+
+Group: Mobile
+
+Import: `import { AppBar } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface AppBarProps {
+  title: string;
+  onBack?: () => void;
+  backLabel?: string;
+  actions?: AppBarAction[];
+  large?: boolean;
+  scrollRef?: React.RefObject<HTMLElement>;
+  className?: string;
+}
+```
+
+Top app bar for the App variant: an optional back button, a title that truncates, up to two trailing actions, safe-area top padding and a 1px bottom line. It is `position: sticky`, so place it at the top of the scrolling area.
+
+- `title`: the screen name. It is the page `h1`.
+- `onBack`: shows the back button (label `backLabel`, default "Back", key `mobile.back`).
+- `actions`: up to two `{icon, label, onClick}`. `label` is required, since the buttons are icon only.
+- `large`: shows a large title under the bar. The bar title stays hidden until the large one has scrolled out of view, then fades in and the line appears. The bar never changes height, so collapsing cannot shift the scroll position.
+- `scrollRef`: ref of the scroll container. Without it the bar listens to `window`.
+
+Do: keep titles short; put the most used action closest to the edge.
+Don't: add a third action; move it to a `BottomSheet` or `ActionSheet`.
+
+# Component: BottomSheet
+
+Group: Mobile
+
+Import: `import { BottomSheet } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface BottomSheetProps {
+  title?: string;
+  label?: string;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  snapPoints?: Array<string | number>;
+  snap?: number;
+  defaultSnap?: number;
+  onSnapChange?: (index: number) => void;
+  trigger?: React.ReactElement;
+  footer?: React.ReactNode | ((close: () => void) => React.ReactNode);
+  hideClose?: boolean;
+  contained?: boolean;
+  className?: string;
+  children?: React.ReactNode | ((close: () => void) => React.ReactNode);
+}
+```
+
+A modal sheet that rises from the bottom, with a square drag handle, snap points and drag to dismiss. It follows `Dialog`: focus moves in, Tab is trapped, Escape closes, focus returns to the trigger, a tap on the scrim (`--scrim`) closes it.
+
+- `title` (or `label` when there is no visible title), `children` (or `(close) => node`), `footer` (node or `(close) => node`).
+- `open`/`defaultOpen`/`onOpenChange`, or `trigger` (a button element) like `Dialog`.
+- `snapPoints`: heights as `'40%'`, pixels or `'auto'` (default `['50%']`). `snap`/`defaultSnap`/`onSnapChange` use the index. Use `'auto'` alone, not mixed with others.
+- Drag the handle or title area up or down; on release it goes to the nearest snap point, or closes when it is nearer to closed (a fast downward flick counts). Only the handle and header have `touch-action: none`, so the body still scrolls. The handle is also a button: click cycles the snap points, Up and Down arrows move between them.
+- The sheet is capped below the top safe area and pads the bottom with `env(safe-area-inset-bottom)`. The page does not scroll behind it.
+- `contained`: positions the sheet inside the nearest positioned ancestor instead of the viewport (previews, phone frames).
+- `hideClose` removes the close button from the header. Transitions turn off under `prefers-reduced-motion`.
+- Built-in text: `mobile.sheet.resize`, `mobile.sheet.close`.
+
+Do: put the primary action in `footer`.
+Don't: nest a sheet in a sheet; use `Dialog` for decisions that need an answer.
+
+# Component: InstallPrompt
+
+Group: Mobile
+
+Import: `import { InstallPrompt } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface InstallPromptProps {
+  name?: string;
+  variant?: 'card' | 'sheet';
+  dismissDays?: number;
+  storageKey?: string;
+  platform?: PwaPlatform;
+  demo?: boolean;
+  onInstall?: (outcome: PwaInstallOutcome) => void;
+  onDismiss?: () => void;
+  className?: string;
+}
+```
+
+A quiet card that invites people to install the app on their home screen. Pair it with `pwa.init()` at startup (see `@geisonjr/grid` README, "Install and notifications").
+
+- Android and desktop (Chrome, Edge): shows an Install button, only after the browser fired `beforeinstallprompt`. The button calls `pwa.promptInstall()`.
+- iOS has no install prompt, so the card shows the steps: Share, Add to Home Screen, Add.
+- Hidden when the app already runs installed (`pwa.isStandalone()`) and after "Dismiss"; the dismissal is kept in `localStorage` for `dismissDays` (default 30).
+- `name` names the app in the title. `variant`: `card` (default, in the flow) or `sheet` (fixed to the bottom edge, with safe-area padding).
+- `onInstall(outcome)` gets `accepted`, `dismissed` or `unavailable`; `onDismiss`. `storageKey` changes the stored key.
+- `platform` forces `ios`, `android` or `desktop`; `demo` shows the card regardless of install state and never stores a dismissal. Both are for previews and tests.
+- Renders nothing on the server and on the first client render, so it never causes a hydration mismatch.
+- Text: `pwa.install.title`, `pwa.install.titleNamed` (`{name}`), `pwa.install.body`, `pwa.install.button`, `pwa.install.dismiss`, `pwa.install.ios.title`, `pwa.install.ios.step1`, `pwa.install.ios.step2`, `pwa.install.ios.step3`.
+- Icons: `add_to_home_screen`, `ios_share`, `add_box`.
+
+Do: show it after the person has used the app a little, not on the first screen.
+Don't: show it together with a `Banner` or the `NotificationPrompt`.
+
+# Component: NotificationPrompt
+
+Group: Mobile
+
+Import: `import { NotificationPrompt } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface NotificationPromptProps {
+  title?: string;
+  description?: string;
+  vapidPublicKey?: string;
+  serviceWorkerUrl?: string;
+  state?: 'default' | 'granted' | 'denied' | 'unsupported' | 'needs-install';
+  platform?: PwaPlatform;
+  dismissDays?: number;
+  storageKey?: string;
+  onPermission?: (permission: PwaPermission) => void;
+  onSubscribe?: (subscription: PwaPushSubscription) => void;
+  onError?: (error: unknown) => void;
+  className?: string;
+}
+```
+
+A soft ask for web notifications. It explains the value first; the browser's own permission dialog opens only when the person presses "Turn on", because browsers ignore requests that do not come from a click.
+
+- States, picked from the browser: `default` (the ask, with "Turn on" and "Not now"), `granted`, `denied` (explains how to re-enable per platform: iOS Settings, Android Settings or the lock icon, desktop lock icon), `unsupported` and `needs-install` (iOS Safari outside the home screen: Web Push works only for installed apps, iOS 16.4 or newer).
+- `title` and `description` replace the default ask text.
+- `vapidPublicKey`: after the permission is granted, subscribes to push and passes the subscription JSON to `onSubscribe(sub)`. Without it, only the permission is requested. `serviceWorkerUrl` defaults to `/sw.js`.
+- `onPermission(permission)` and `onError(error)`; a failure shows a short error and keeps the button.
+- "Not now" hides the card for `dismissDays` (default 14), kept in `localStorage` under `storageKey`.
+- `state` and `platform` force a state and a platform; they are for previews and tests.
+- Renders nothing on the server and on the first client render.
+- Text: `pwa.notify.title`, `pwa.notify.body`, `pwa.notify.enable`, `pwa.notify.later`, `pwa.notify.error`, `pwa.notify.granted.title`, `pwa.notify.granted.body`, `pwa.notify.denied.title`, `pwa.notify.denied.body`, `pwa.notify.denied.ios`, `pwa.notify.denied.android`, `pwa.notify.denied.desktop`, `pwa.notify.unsupported.title`, `pwa.notify.unsupported.body`, `pwa.notify.install.title`, `pwa.notify.install.body`.
+- Icons: `notifications`, `notifications_active`, `notifications_off`, `block`, `add_to_home_screen`.
+
+Do: show it after an action that makes notifications useful (placing an order), and say what they will get.
+Don't: call `pwa.requestNotifications()` on page load, or ask again after the person blocked it.
+
+# Component: TabBar
+
+Group: Mobile
+
+Import: `import { TabBar } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface TabBarProps {
+  items: TabBarItem[];
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+  label?: string;
+  fixed?: boolean;
+  className?: string;
+}
+```
+
+Bottom navigation for the App variant: 3 to 5 items, each an icon over a label, with an optional badge count. Fixed to the bottom with `env(safe-area-inset-bottom)` padding and a 1px top line. The active item is `ink` with a semibold label; the others are `ink-muted`. Targets are at least 44px.
+
+- `items`: `{value, label, icon, badge?, href?, disabled?, onClick?}`. More than 5 are ignored. `badge` shows a count, `99+` above 99, and is read as "3 unread" (`mobile.tabbar.unread`).
+- `value`/`defaultValue`/`onChange(value)`: the active item.
+- `label`: name of the landmark (default "Main navigation", key `mobile.tabbar.label`).
+- `fixed={false}`: lays out in the flow instead of fixing it to the viewport, for frames and previews. When fixed, add bottom padding to the page so content is not hidden.
+- Pattern: a `nav` landmark with `aria-current="page"` on the active item, not `role="tablist"`. A tablist swaps panels inside one page and needs `aria-controls` to a tabpanel; this bar moves between screens, which is navigation. Items are buttons, or links when `href` is set.
+- Keyboard: one tab stop (the active item). Left and Right move focus between items, Home and End jump to the first and last. Moving focus does not navigate; Enter or Space does.
+
+Do: keep the same 3 to 5 destinations on every screen.
+Don't: use it for actions or for switching views inside a page (`Tabs`, `SegmentedControl`).
+
+# Component: Breadcrumb
+
+Group: Navigation
+
+Import: `import { Breadcrumb } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface BreadcrumbProps { items: { label: React.ReactNode; href?: string; onClick?: () => void }[]; label?: string; className?: string }
+```
+
+Path from the top of the app to the current page, separated by `/`.
+
+- `items`: `{label, href?, onClick?}[]`; the last one is the current page and is not a link. `label` names the nav.
+
+Do: use from the third level of depth.
+Don't: repeat the page title right under it.
+
+# Component: Command
+
+Group: Navigation
+
+Import: `import { Command } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface CommandProps { groups: { label?: string; items: CommandItem[] }[]; placeholder?: string; emptyText?: string; label?: string; onSelect?: (item: CommandItem) => void; defaultQuery?: string; autoFocus?: boolean; className?: string }
+```
+
+Search box over a grouped list of pages and actions, run with the keyboard. `CommandDialog` shows it over the page.
+
+- `groups`: `{label?, items: {label, onSelect?, icon?, shortcut?, keywords?, disabled?}[]}[]`. `placeholder`, `emptyText`, `onSelect(item)`.
+- Filtering ignores case and accents and also searches `keywords`.
+- `CommandDialog`: same props plus `open`/`defaultOpen`, `onOpenChange` and `hotkey` (e.g. `"k"` for Cmd+K or Ctrl+K). It closes after a choice.
+
+Do: offer every main page and action here in Product apps.
+Don't: make it the only way to reach something.
+
+# Component: Menubar
+
+Group: Navigation
+
+Import: `import { Menubar } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface MenubarProps {
+  menus: MenubarMenu[];
+  label?: string;
+  /** Index of the menu that starts open. */
+  defaultOpen?: number;
+  className?: string;
+}
+```
+
+Row of menus such as File, Edit and View for desktop-style apps. It reuses the `DropdownMenu` list, so items are the same.
+
+- `menus`: `{label, items}`. `items` take `{label, onSelect?, icon?, shortcut?, danger?, disabled?}`, `{type: 'separator'}` or `{type: 'label', label}`. Shortcuts show on the right in mono text.
+- `label` names the bar. `defaultOpen` is the index of a menu that starts open.
+- Click opens a menu; while one is open, hovering another name switches to it. Click outside or Esc closes.
+- Keyboard: Left and Right move between names, and between open menus; Down, Up, Enter or Space opens a menu on its first or last item; arrows, Home and End move inside it; Esc closes and returns focus to the name.
+- Only the first name is in the tab order.
+
+Do: keep top-level names to one word and under seven menus.
+Don't: use it on pages; use `NavigationMenu` for site navigation or `DropdownMenu` for one list of actions.
+
+# Component: NavigationMenu
+
+Group: Navigation
+
+Import: `import { NavigationMenu } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface NavigationMenuProps {
+  items: NavigationItem[];
+  label?: string;
+  /** Index of the item whose panel starts open. */
+  defaultOpen?: number;
+  className?: string;
+}
+```
+
+Site header navigation. Items either link straight to a page or open a square panel of links with short descriptions.
+
+- `items`: `{label, href?, active?}` for a plain link, or `{label, links}` for a panel. `links` are `{label, description?, href, icon?, active?}`. `columns` (1 or 2, default 2 for more than three links) and `align: 'end'` shape the panel. `defaultOpen` is the index of a panel that starts open.
+- Hover opens a panel after 100ms and closes it 150ms after the pointer leaves; moving to another item switches at once. Click keeps a panel open until you click again.
+- Esc, a click outside or tabbing out closes it. Esc returns focus to the item.
+- Keyboard: Left, Right, Home and End move between top-level items, Down opens a panel on its first link, arrows move between links, Tab continues in page order.
+- The current page gets `aria-current="page"` and an underline.
+- Narrow widths: this is a desktop bar. On phones show a menu `IconButton` that opens a `Sheet` with the same links as a `Sidebar` or plain list.
+
+Do: write link titles as nouns and descriptions as one short sentence.
+Don't: nest panels or put forms in them; use `Popover`.
+
+# Component: Pagination
+
+Group: Navigation
+
+Import: `import { Pagination } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface PaginationProps { pageCount: number; page?: number; defaultPage?: number; onChange?: (page: number) => void; label?: string; previousLabel?: string; nextLabel?: string; className?: string }
+```
+
+Joined page buttons with previous and next; long ranges collapse with an ellipsis.
+
+- `pageCount`, `page`/`defaultPage`, `onChange(page)`, `label`, `previousLabel`, `nextLabel` (for translation).
+- Texts come from `GridProvider`; `previousLabel` and `nextLabel` override them for one instance.
+
+Do: put it under the table it controls, aligned right.
+Don't: use for feeds; load more as people scroll.
+
+# Component: Sidebar
+
+Group: Navigation
+
+Import: `import { Sidebar } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface SidebarProps { sections: { label?: string; items: SidebarItem[] }[]; header?: React.ReactNode; footer?: React.ReactNode; label?: string; className?: string }
+```
+
+Left navigation column on `surface`, with sections, icons, counts, a header and a footer.
+
+- `sections`: `{label?, items: {label, icon?, href?, onClick?, active?, badge?}[]}[]`, `header`, `footer`, `label`.
+- Fills the height of its parent; the list scrolls on its own.
+- The current page uses `surface-pressed`, not colour.
+
+Do: use in the Product variant; on phones, put the same sections in a `Sheet` with `side="left"`.
+Don't: nest more than one level.
+
+# Component: Stepper
+
+Group: Navigation
+
+Import: `import { Stepper } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface StepperProps {
+  steps: StepperStep[];
+  /** Index of the current step. Earlier steps are complete. */
+  current: number;
+  orientation?: 'horizontal' | 'vertical';
+  /** Called with the index of a completed step; only completed steps are clickable. */
+  onStepClick?: (index: number) => void;
+  label?: string;
+  className?: string;
+}
+```
+
+Step indicator for a wizard, drawn as joined square cells that share borders.
+
+- `steps`: `{label, description?, error?}[]`. `current` is the index of the active step; earlier steps are complete.
+- Each cell shows a number, a check when complete, or an alert mark when `error` is set. The current cell sits on `surface` with an `ink` outlined number and a bold label; a failed step shows its mark and label in `danger`, never a coloured border.
+- `orientation`: `horizontal` (default) or `vertical`. On narrow screens the horizontal layout stacks the mark over the label and hides descriptions.
+- `onStepClick(index)` makes completed steps buttons; later steps are never clickable. Without it the cells are plain text.
+- It renders an ordered list; the current item has `aria-current="step"` and completed or failed steps add a screen reader note. Use `label` to name the list.
+
+Do: keep the content area and the Back/Next buttons next to the stepper in the same container.
+Don't: use it to move between unrelated pages; use Tabs.
+
+# Component: Tabs
+
+Group: Navigation
+
+Import: `import { Tabs } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface TabsProps { items: TabItem[]; value?: string; defaultValue?: string; onChange?: (value: string) => void; label?: string; className?: string }
+```
+
+Switches between panels of one page; the active tab has a 2px `ink` underline.
+
+- `items`: `{value, label, content?, count?, disabled?}[]`, `value`/`defaultValue`, `onChange`, `label`.
+- Leave `content` out to use it as page navigation and render the panel yourself.
+- Arrow keys, Home and End move between tabs.
+
+Do: keep labels to one or two words.
+Don't: use more than about 6 tabs; use a side navigation.
+
+# Component: Dialog
+
+Group: Overlays
+
+Import: `import { Dialog } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface DialogProps {
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  footer?: React.ReactNode | ((close: () => void) => React.ReactNode);
+  trigger?: React.ReactElement;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  alert?: boolean;
+  width?: number | string;
+  children?: React.ReactNode;
+}
+```
+
+Modal window over an `scrim` backdrop, with header, body and footer split by `line`.
+
+- `title` (required), `description`, `children`, `footer` (node, or a function that receives `close`).
+- `trigger`: an element that opens it; or control it with `open` and `onOpenChange`.
+- `alert`: makes it an `alertdialog` that only closes from its buttons.
+- `width` (default up to 440px). Esc closes, Tab stays inside, focus returns to the trigger.
+
+Do: put the confirm action last and name it with the verb ("Delete project").
+Don't: open a dialog from a dialog.
+
+# Component: HoverCard
+
+Group: Overlays
+
+Import: `import { HoverCard } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface HoverCardProps {
+  trigger: React.ReactElement;
+  children: React.ReactNode;
+  open?: boolean;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  openDelay?: number;
+  closeDelay?: number;
+  align?: 'start' | 'end';
+  width?: number | string;
+  className?: string;
+}
+```
+
+A square card that previews a link or a name when the pointer rests on it or it gets keyboard focus.
+
+- `trigger` must be focusable (a link or a button). `children` is the card content.
+- `openDelay` (default 700ms) and `closeDelay` (default 300ms). The card stays open while the pointer is over it or focus is inside it. Escape closes it.
+- Touch does not open it, and it is not announced as a dialog, so never put essential information or the only way to an action in it. Everything in it must also exist on the page the trigger leads to.
+- `align="end"`, `width` (default 280px), `open` / `defaultOpen` / `onOpenChange`.
+
+Do: use it for profile and record previews.
+Don't: put forms or required details in it; use `Popover`.
+
+# Component: Popover
+
+Group: Overlays
+
+Import: `import { Popover } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface PopoverProps { trigger: React.ReactElement; label?: string; align?: 'start' | 'end'; width?: number | string; openOn?: 'click' | 'hover'; defaultOpen?: boolean; children?: React.ReactNode }
+```
+
+Floating panel anchored under a trigger, for small forms and details.
+
+- `trigger` (an element), `children` (content), `label` (dialog name), `align` (`start` or `end`), `width` (default 260px).
+- `openOn: 'hover'` turns it into a hover card: opens after 300ms on hover or focus, for previews only.
+- Esc or an outside click closes it.
+
+Do: keep it to one short task.
+Don't: put essential information only in a hover card.
+
+# Component: Sheet
+
+Group: Overlays
+
+Import: `import { Sheet } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface SheetProps extends DialogProps { side?: 'right' | 'left' | 'bottom' }
+```
+
+Panel that slides in from an edge over an `scrim`: filters, details, mobile menus. A `Dialog` with `side`.
+
+- `side`: `right` (default), `left` or `bottom` (a drawer on phones). Other props as `Dialog`: `title`, `children`, `footer`, `trigger`, `open`, `onOpenChange`.
+- The body scrolls; header and footer stay.
+
+Do: use `bottom` in the App variant, `right` on desktop.
+Don't: put a whole page flow in it.
+
+# Component: Tooltip
+
+Group: Overlays
+
+Import: `import { Tooltip } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface TooltipProps { content: React.ReactNode; side?: 'top' | 'bottom'; delay?: number; defaultOpen?: boolean; children: React.ReactElement }
+```
+
+Short `ink` label that names a control on hover or focus.
+
+- `children`: one focusable element. `content`: a few words. `side`: `top` (default) or `bottom`. `delay` in ms (400).
+
+Do: use it for icon-only buttons.
+Don't: put anything interactive or essential in it.
+
+# Component: PixPayment
+
+Group: Payments
+
+Import: `import { PixPayment } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface PixPaymentProps {
+  /** A ready "copia e cola" string. When omitted, it is built from the fields below. */
+  payload?: string;
+  pixKey?: string;
+  name?: string;
+  city?: string;
+  amount?: number | string;
+  txid?: string;
+  description?: string;
+  /** Date, timestamp in ms or ISO string. Shows a countdown and expires the code at zero. */
+  expiresAt?: Date | number | string;
+  /** Fixes the clock for the countdown (no timer runs). Useful for tests and still previews. */
+  now?: Date | number | string;
+  /** Controlled status. Without it the code is waiting until the countdown ends. */
+  status?: 'waiting' | 'paid' | 'expired';
+  onCopy?: (payload: string) => void;
+  /** Called once when the countdown reaches zero. */
+  onExpire?: () => void;
+  /** Called by the "Generate new code" button of the expired state. */
+  onRegenerate?: () => void;
+  /** QR size in px. Defaults to 192. */
+  size?: number;
+  className?: string;
+}
+```
+
+Everything a payer needs to pay with Pix: amount, QR code, the "copia e cola" code with a Copy button, a countdown and the payment status. Also exports `pixPayload(args)`, which builds the static BR Code string (BCB EMV spec, CRC16-CCITT-FALSE), and `pixCrc16(text)`.
+
+- Code: `payload` (a ready string) or the fields `pixKey`, `name`, `city`, `amount`, `txid`, `description` (the Pix key is `pixKey` because `key` is reserved by React). `pixPayload` throws an `Error` with a clear message on a missing or invalid field. Name and city lose their accents, become upper case and are cut at 25 and 15 characters. The txid is 1 to 25 letters or digits (`***` when none); key and description take 99 characters together. A bad field makes the component show a danger `Alert` instead.
+- `amount` (number or numeric string) is rounded once to cents, then shown in R$ (pt-BR) and written to the code; leave it out when the payer types the value.
+- `expiresAt` (Date, ms or ISO string) shows the countdown as mm:ss in Mono and ends the code at zero; `onExpire` fires once. `now` fixes the clock and stops the timer (tests, still previews).
+- `status`: `waiting` (default, Spinner and "Waiting for payment"), `paid` (success `Alert`), `expired` (warning `Alert` with "Generate new code", which calls `onRegenerate`). Without `status`, the code expires when the countdown reaches zero.
+- Copy uses `navigator.clipboard` with a fallback, shows "Copied" for 1.5s, announces it politely and calls `onCopy(payload)`.
+- Below 520px of width the QR stacks above the details.
+- Text: `pix.title`, `.amount`, `.expiresIn`, `.waiting`, `.paid`, `.paidHint`, `.expired`, `.expiredHint`, `.regenerate`, `.code.label`, `.copy`, `.copied`, `.steps.title`, `.step1` to `.step3`, `.error`.
+
+Do: show it where the payer chose Pix, and generate a new code with `onRegenerate`.
+Don't: show an expired QR; the component replaces it with the warning.
+
+# Component: QrCode
+
+Group: Payments
+
+Import: `import { QrCode } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface QrCodeProps {
+  value: string;
+  /** Width and height in px, quiet zone included. Defaults to 192. */
+  size?: number;
+  /** Accessible name. Defaults to the built-in text. */
+  label?: string;
+  className?: string;
+}
+```
+
+A QR code drawn as one SVG path, with no dependency. Byte mode (UTF-8), error correction level M, versions 1 to 15 (up to 412 bytes), all 8 masks scored, quiet zone of 4 modules. Pix payloads fit in versions 5 to 12.
+
+- `value` (string), `size` (px, quiet zone included, default 192), `label` (accessible name, default "QR code").
+- Renders `role="img"` with an `aria-label`. A value that is empty or longer than 412 bytes renders a danger box with `role="alert"` instead.
+- Colours are fixed (#111 on #fff) on purpose: scanners expect dark modules on a light square, and `--ink` on `--bg` would invert in the dark theme. In dark mode it shows as a white tile.
+- Text: `pix.qr.label`, `pix.qr.error`.
+
+Do: keep the tile at 160px or more and leave the quiet zone as it is.
+Don't: recolour the modules or put a logo over them.
+
+# Component: TemplateCheckout
+
+Group: Templates
+
+Import: none. A page template is not exported; copy its structure and build it from the components it lists.
+
+Start here for a Brazilian checkout page: customer data, payment method and an order summary side by side, stacked on narrow screens.
+
+Uses `Card`, `Input`, `CpfInput`, `PhoneInput` and `CepInput` (from the br part, plain `Input` when it is not loaded), `ChoiceCards`, `Alert`, `Button` and `PixPayment`. Pix, card and boleto are `ChoiceCards`; Pix shows the QR code and the "copia e cola" code with a 5% discount reflected in the total, and an expired code is renewed with "Generate new code". The preview runs inside `GridProvider` with `Grid.strings.ptBR`.
+
+Do: keep one primary action per method and show the total that will be charged.
+Don't: ask for card fields before the payer chose card.
+
+# Component: TemplateDashboard
+
+Group: Templates
+
+Import: none. A page template is not exported; copy its structure and build it from the components it lists.
+
+Start here for an overview page in the Product variant: four metrics in a `CardGrid`, a recent-orders table and an activity list.
+
+Uses `AppShell`, `PageHeader`, `CardGrid`, `Card`, `Badge`, `Table`, `List`, `Avatar`, `Input`, `Button` and `IconButton`.
+
+Do: keep metrics to one row of four or fewer, and colour only deltas that mean something.
+Charts: `Sparkline` inside metric cards, one `LineChart` for the main trend. Keep status colours for `thresholds`.
+
+# Component: TemplateError
+
+Group: Templates
+
+Import: none. A page template is not exported; copy its structure and build it from the components it lists.
+
+Start here for the three pages every product needs: 404 (search and useful links), 500 (retry, error id in Mono with a copy button) and scheduled maintenance (expected return time). A `SegmentedControl` at the top of the preview switches between them; in a real app each is its own page.
+
+Uses `SegmentedControl`, `Input` in a `Group`, `Button`, `IconButton`, `Alert` (`info` for scheduled maintenance), `DataList`. The preview is wrapped in `GridProvider` with `Grid.strings.ptBR`.
+
+Do: say whether anything was lost, and give the error id so support can find the request. Announce the copy with a live region.
+Don't: add illustrations or emoji, or use `danger` colour for the 500 page itself; the icon in a square cell is enough.
+
+# Component: TemplateLanding
+
+Group: Templates
+
+Import: none. A page template is not exported; copy its structure and build it from the components it lists.
+
+Start here for a marketing page in the Site variant: nav, hero with a `g-display` heading and two buttons, a logo row, a feature grid, three pricing plans in shared borders, a FAQ and a footer. Sections are separated by full-width `line` rules.
+
+Uses `Button`, `Badge`, `Accordion` and the site classes `g-container`, `g-section`, `g-hero`, `g-display`, `g-lead` and `g-feature-grid` (set `--g-min` to change the column width).
+
+Do: keep one `primary` button per view, and the highlighted plan the only primary one in pricing.
+Don't: alternate section backgrounds or add gradients; use the `line` rules.
+
+# Component: TemplateLogin
+
+Group: Templates
+
+Import: none. A page template is not exported; copy its structure and build it from the components it lists.
+
+Start here for a sign-in screen: a square panel centred on the page with email, password, "Remember me", a forgot-password link, a primary button, an SSO button and an error state.
+
+Uses `Input`, `Checkbox`, `Button`, `Alert` and the `g-sep` rule. The preview opens on the error state: a wrong password shows the danger `Alert`, an empty email shows a field error.
+
+Do: say what to do in the error text, and keep the primary button full width.
+Don't: colour the panel or add decoration; the page stays neutral.
+
+# Component: TemplateMobile
+
+Group: Templates
+
+Import: none. A page template is not exported; copy its structure and build it from the components it lists.
+
+Start here for a phone screen: `AppBar` with a large title, a `Card` summary, a `List` of rows with `Badge` status, a `TabBar` and a `BottomSheet` (closed by default) opened by a button to filter the list.
+
+The screen is a flex column: the scroll area holds the `AppBar` (sticky) and the content, the `TabBar` sits below it with `fixed={false}` and the sheet is `contained`. In a real app drop both props, so the bar and the sheet use the viewport.
+
+# Component: TemplateOnboarding
+
+Group: Templates
+
+Import: none. A page template is not exported; copy its structure and build it from the components it lists.
+
+Start here for a first-run flow in the App or Product variant: a `Stepper` over a card with one step at a time (workspace name, teammate invites, integrations, done), and Back, Skip and Next in the card footer.
+
+Uses `Stepper`, `Input`, `MultiSelect` (creatable, for email chips), `ChoiceCards` with `type="checkbox"`, `DataList`, `Button`. The preview is wrapped in `GridProvider` with `Grid.strings.ptBR`.
+
+- State lives in the parent, so Back and a click on a completed step keep what was typed.
+- Validation runs on Next and shows the message under the field; it clears as the value becomes valid. Skip moves on without validating optional steps.
+- The done screen summarises the choices and offers three next actions.
+
+Do: make only the first step required and let people skip the rest.
+Don't: let later steps be clicked in the Stepper; write errors that say what to fix.
+
+# Component: TemplatePricing
+
+Group: Templates
+
+Import: none. A page template is not exported; copy its structure and build it from the components it lists.
+
+Start here for a pricing page in the Site variant: a monthly/annual `SegmentedControl` that changes the prices, three plans joined by shared `line` borders, a full comparison `Table`, a FAQ and a closing call to action. The annual price shows the monthly equivalent, the yearly charge and "economize 2 meses".
+
+Uses `SegmentedControl`, `Badge`, `Button`, `Table`, `Accordion` and the site classes `g-container`, `g-section`, `g-display` and `g-lead`. The preview is wrapped in `GridProvider` with `Grid.strings.ptBR`.
+
+Do: mark the recommended plan with a `Badge` and the only `primary` button; keep plan cells the same height so rows line up.
+Don't: give the recommended plan a coloured border, glow or gradient; use a check icon with a text alternative in the table, never colour alone.
+
+# Component: TemplateSettings
+
+Group: Templates
+
+Import: none. A page template is not exported; copy its structure and build it from the components it lists.
+
+Start here for a settings page: `Tabs`, then sections with a label column on the left and fields on the right, `Switch` rows for notifications and a danger zone whose `danger` button opens a confirm `Dialog`.
+
+Uses `AppShell`, `PageHeader`, `Tabs`, `Input`, `NativeSelect`, `Switch`, `Button` and `Dialog`. The `g-h3` title and a muted line describe each section; the columns stack under 700px.
+
+Do: end the page with Save and Cancel, and keep the danger zone last.
+Don't: apply a switch silently when others in the page need Save; say which ones apply now.
+
+# Component: TemplateTablePage
+
+Group: Templates
+
+Import: none. A page template is not exported; copy its structure and build it from the components it lists.
+
+Start here for a list of records: filters in a `Group`, search, a sortable and selectable table, a bulk action bar that appears with a selection, `Pagination` and an `EmptyState` for no results. The "Show empty state" switch previews the empty case.
+
+Uses `AppShell`, `PageHeader`, `Group`, `Input`, `NativeSelect`, `Switch`, `Table`, `Badge`, `Button`, `Pagination` and `EmptyState`.
+
+Sorting here applies to the visible page; with server data, sort and filter on the server and pass the page of rows.
+
+Do: reset to page 1 and clear the selection when a filter changes.
+Don't: keep the bulk bar visible with nothing selected.

@@ -1,0 +1,33 @@
+# GridProvider
+
+Group: Foundations
+
+Import: `import { GridProvider } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface GridProviderProps {
+  /** Overrides for built-in texts. Missing keys fall back to English. Use Grid.strings.ptBR for Brazilian Portuguese. */
+  strings?: Partial<GridStrings>;
+  /** BCP 47 tag used by date, number and chart components that have no locale prop of their own, e.g. 'pt-BR'. */
+  locale?: string;
+  children?: React.ReactNode;
+}
+```
+
+Translates every built-in text (labels, placeholders, screen reader announcements) and sets the default locale for dates, numbers and charts. Without it Grid speaks English.
+
+```js
+h(Grid.GridProvider, { locale: 'pt-BR', strings: Grid.strings.ptBR }, app)
+```
+
+- `strings`: a (partial) dictionary keyed by `component.name`. Missing keys fall back to English. `Grid.strings.en` lists every key with its default and `Grid.strings.ptBR` is a complete Brazilian Portuguese dictionary.
+- `locale`: a BCP 47 tag. `Calendar`, `DatePicker`, `DateRangePicker`, `NumberInput` and the charts use it when their own `locale` prop is missing.
+- Override single texts by spreading: `strings: { ...Grid.strings.ptBR, 'dialog.close': 'Sair' }`.
+- A text prop (`placeholder`, `label`, `emptyText`, `previousLabel`...) on a component always wins over the dictionary.
+- Texts with values use `{name}` placeholders, for example `'{n} selected'`. Keys ending in `.one` are used when `n` is 1. `Grid.fmt(template, vars)` fills them in your own code.
+- Wrap the app once, at the root. Texts you pass as children or props (button captions, table headings) stay yours to translate.
+
+Do: set `locale` and `strings` together so the words and the date formats agree.
+Don't: edit `Grid.strings.en`; pass a new dictionary object on every render, keep it in a constant.

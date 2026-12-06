@@ -1,0 +1,1515 @@
+{
+  "package": "@geisonjr/grid",
+  "version": "0.1.0",
+  "rules": "docs/README.md",
+  "components": [
+    {
+      "name": "Button",
+      "group": "Actions",
+      "summary": "Triggers an action; one `primary` per view, everything else `secondary` or `ghost`.",
+      "import": "import { Button } from '@geisonjr/grid'",
+      "props": [
+        "variant",
+        "size",
+        "loading",
+        "icon"
+      ],
+      "doc": "docs/components/Button.md"
+    },
+    {
+      "name": "ContextMenu",
+      "group": "Actions",
+      "summary": "Right-click menu over an area, using the same items as `DropdownMenu`.",
+      "import": "import { ContextMenu } from '@geisonjr/grid'",
+      "props": [
+        "items",
+        "label",
+        "defaultPosition",
+        "className",
+        "children"
+      ],
+      "doc": "docs/components/ContextMenu.md"
+    },
+    {
+      "name": "DownloadButton",
+      "group": "Actions",
+      "summary": "A button that saves a file and shows what happened.",
+      "import": "import { DownloadButton } from '@geisonjr/grid'",
+      "props": [
+        "href",
+        "filename",
+        "onDownload"
+      ],
+      "doc": "docs/components/DownloadButton.md"
+    },
+    {
+      "name": "DropdownMenu",
+      "group": "Actions",
+      "summary": "Button that opens a list of actions.",
+      "import": "import { DropdownMenu } from '@geisonjr/grid'",
+      "props": [
+        "items",
+        "label",
+        "icon",
+        "aria-label",
+        "variant",
+        "size",
+        "align",
+        "defaultOpen"
+      ],
+      "doc": "docs/components/DropdownMenu.md"
+    },
+    {
+      "name": "Group",
+      "group": "Actions",
+      "summary": "Joins neighbouring controls so they share one border line, the core of the grid look.",
+      "import": "import { Group } from '@geisonjr/grid'",
+      "props": [
+        "label",
+        "orientation",
+        "className",
+        "children"
+      ],
+      "doc": "docs/components/Group.md"
+    },
+    {
+      "name": "IconButton",
+      "group": "Actions",
+      "summary": "Square button holding one 16px glyph; same variants and sizes as `Button`.",
+      "import": "import { IconButton } from '@geisonjr/grid'",
+      "props": [
+        "icon",
+        "aria-label"
+      ],
+      "doc": "docs/components/IconButton.md"
+    },
+    {
+      "name": "SegmentedControl",
+      "group": "Actions",
+      "summary": "Joined row of 2 to 5 mutually exclusive options that switch a view immediately.",
+      "import": "import { SegmentedControl } from '@geisonjr/grid'",
+      "props": [
+        "items",
+        "value",
+        "defaultValue",
+        "onChange"
+      ],
+      "doc": "docs/components/SegmentedControl.md"
+    },
+    {
+      "name": "Toggle",
+      "group": "Actions",
+      "summary": "Button that stays pressed or not; pressed shows `surface-pressed` with an `ink` border.",
+      "import": "import { Toggle } from '@geisonjr/grid'",
+      "props": [
+        "pressed",
+        "defaultPressed",
+        "onChange"
+      ],
+      "doc": "docs/components/Toggle.md"
+    },
+    {
+      "name": "ToggleGroup",
+      "group": "Actions",
+      "summary": "Joined toggles; several can be on (filters) or just one with `type=\"single\"`.",
+      "import": "import { ToggleGroup } from '@geisonjr/grid'",
+      "props": [],
+      "doc": "docs/components/ToggleGroup.md"
+    },
+    {
+      "name": "Toolbar",
+      "group": "Actions",
+      "summary": "Row of related controls that is one tab stop.",
+      "import": "import { Toolbar } from '@geisonjr/grid'",
+      "props": [
+        "label",
+        "orientation",
+        "className",
+        "children"
+      ],
+      "doc": "docs/components/Toolbar.md"
+    },
+    {
+      "name": "ChannelStrip",
+      "group": "Audio",
+      "summary": "One mixer channel as a bordered column: name, pan `Knob`, `Fader` with its `Meter`, and Mute and Solo toggles.",
+      "import": "import { ChannelStrip } from '@geisonjr/grid'",
+      "props": [
+        "label",
+        "level",
+        "volume",
+        "defaultVolume",
+        "onVolumeChange"
+      ],
+      "doc": "docs/components/ChannelStrip.md"
+    },
+    {
+      "name": "Fader",
+      "group": "Audio",
+      "summary": "Volume slider with a square cap and a dB scale in IBM Plex Mono.",
+      "import": "import { Fader } from '@geisonjr/grid'",
+      "props": [
+        "value",
+        "defaultValue",
+        "onChange"
+      ],
+      "doc": "docs/components/Fader.md"
+    },
+    {
+      "name": "Knob",
+      "group": "Audio",
+      "summary": "Rotary control with a square body, an arc track and an indicator line.",
+      "import": "import { Knob } from '@geisonjr/grid'",
+      "props": [
+        "value",
+        "defaultValue",
+        "onChange"
+      ],
+      "doc": "docs/components/Knob.md"
+    },
+    {
+      "name": "Meter",
+      "group": "Audio",
+      "summary": "Segmented level meter: square cells split by 1px gaps, vertical or horizontal, mono or stereo.",
+      "import": "import { Meter } from '@geisonjr/grid'",
+      "props": [
+        "value",
+        "unit",
+        "min",
+        "max",
+        "orientation",
+        "segments",
+        "length",
+        "thickness",
+        "warnAt",
+        "clipAt",
+        "peak",
+        "peakHold",
+        "peakDecay",
+        "peakStyle",
+        "clip",
+        "onClipReset"
+      ],
+      "doc": "docs/components/Meter.md"
+    },
+    {
+      "name": "Spectrum",
+      "group": "Audio",
+      "summary": "Frequency analyser on a log axis (100, 1k, 10k) with ink bars or one line over `line` gridlines.",
+      "import": "import { Spectrum } from '@geisonjr/grid'",
+      "props": [
+        "bins",
+        "analyser",
+        "sampleRate",
+        "mode",
+        "min",
+        "max",
+        "fMin",
+        "fMax",
+        "bands",
+        "height",
+        "label",
+        "className"
+      ],
+      "doc": "docs/components/Spectrum.md"
+    },
+    {
+      "name": "Transport",
+      "group": "Audio",
+      "summary": "Joined play, stop, record, loop, back and forward buttons with an optional time readout (mm:ss.mmm, Mono, tabular).",
+      "import": "import { Transport } from '@geisonjr/grid'",
+      "props": [
+        "playing",
+        "defaultPlaying",
+        "onPlayingChange"
+      ],
+      "doc": "docs/components/Transport.md"
+    },
+    {
+      "name": "Waveform",
+      "group": "Audio",
+      "summary": "Audio peaks with a time ruler (mm:ss, Mono), a playhead and an optional selected region.",
+      "import": "import { Waveform } from '@geisonjr/grid'",
+      "props": [
+        "peaks",
+        "format",
+        "duration",
+        "value",
+        "defaultValue",
+        "onChange"
+      ],
+      "doc": "docs/components/Waveform.md"
+    },
+    {
+      "name": "XYPad",
+      "group": "Audio",
+      "summary": "Square 2D control with crosshair lines and a square handle, for pan on x and a send or depth on y.",
+      "import": "import { XYPad } from '@geisonjr/grid'",
+      "props": [
+        "value",
+        "defaultValue",
+        "onChange"
+      ],
+      "doc": "docs/components/XYPad.md"
+    },
+    {
+      "name": "Agenda",
+      "group": "Data",
+      "summary": "A list of events grouped by day, each row with its time, title, place and a status Badge.",
+      "import": "import { Agenda } from '@geisonjr/grid'",
+      "props": [
+        "events",
+        "date",
+        "days",
+        "resources",
+        "pageSize",
+        "onLoadMore"
+      ],
+      "doc": "docs/components/Agenda.md"
+    },
+    {
+      "name": "Avatar",
+      "group": "Data",
+      "summary": "Square picture of a person or team, with initials when there is no image.",
+      "import": "import { Avatar } from '@geisonjr/grid'",
+      "props": [
+        "name",
+        "src",
+        "size",
+        "className"
+      ],
+      "doc": "docs/components/Avatar.md"
+    },
+    {
+      "name": "BarChart",
+      "group": "Data",
+      "summary": "Bars for comparing amounts across categories: revenue per month, orders per channel.",
+      "import": "import { BarChart } from '@geisonjr/grid'",
+      "props": [
+        "categories",
+        "series",
+        "data",
+        "name",
+        "orientation",
+        "height",
+        "format"
+      ],
+      "doc": "docs/components/BarChart.md"
+    },
+    {
+      "name": "ChatComposer",
+      "group": "Data",
+      "summary": "A message box: attach button, a textarea that grows to 6 lines (`maxRows`), and a send button that stays disabled while the text is empty.",
+      "import": "import { ChatComposer } from '@geisonjr/grid'",
+      "props": [
+        "value",
+        "defaultValue",
+        "onChange"
+      ],
+      "doc": "docs/components/ChatComposer.md"
+    },
+    {
+      "name": "ChatMessage",
+      "group": "Data",
+      "summary": "One message: author, time, a square bubble, file rows and, for your own messages, a status icon.",
+      "import": "import { ChatMessage } from '@geisonjr/grid'",
+      "props": [
+        "author",
+        "own",
+        "time",
+        "status",
+        "attachments",
+        "grouped",
+        "locale",
+        "className",
+        "children"
+      ],
+      "doc": "docs/components/ChatMessage.md"
+    },
+    {
+      "name": "ChatThread",
+      "group": "Data",
+      "summary": "A scrollable conversation with day separators and grouped messages.",
+      "import": "import { ChatThread } from '@geisonjr/grid'",
+      "props": [
+        "messages",
+        "locale",
+        "label",
+        "height",
+        "className"
+      ],
+      "doc": "docs/components/ChatThread.md"
+    },
+    {
+      "name": "CodeBlock",
+      "group": "Data",
+      "summary": "A block of code with an optional file name, line numbers and a copy button.",
+      "import": "import { CodeBlock } from '@geisonjr/grid'",
+      "props": [
+        "code",
+        "title",
+        "language",
+        "lineNumbers",
+        "copy",
+        "className"
+      ],
+      "doc": "docs/components/CodeBlock.md"
+    },
+    {
+      "name": "DataList",
+      "group": "Data",
+      "summary": "Label and value pairs in rows split by `line`, for detail pages and summaries.",
+      "import": "import { DataList } from '@geisonjr/grid'",
+      "props": [
+        "items",
+        "className"
+      ],
+      "doc": "docs/components/DataList.md"
+    },
+    {
+      "name": "DayView",
+      "group": "Data",
+      "summary": "The same time grid as WeekView for one day, with one column per resource (professionals, rooms, chairs).",
+      "import": "import { DayView } from '@geisonjr/grid'",
+      "props": [
+        "resources"
+      ],
+      "doc": "docs/components/DayView.md"
+    },
+    {
+      "name": "FlowGraph",
+      "group": "Data",
+      "summary": "A routing diagram in columns (for example inputs, channels, mixes, outputs).",
+      "import": "import { FlowGraph } from '@geisonjr/grid'",
+      "props": [
+        "columns",
+        "nodes",
+        "edges",
+        "selected",
+        "defaultSelected",
+        "onSelect"
+      ],
+      "doc": "docs/components/FlowGraph.md"
+    },
+    {
+      "name": "Kanban",
+      "group": "Data",
+      "summary": "A board of columns that share borders.",
+      "import": "import { Kanban } from '@geisonjr/grid'",
+      "props": [
+        "id"
+      ],
+      "doc": "docs/components/Kanban.md"
+    },
+    {
+      "name": "LineChart",
+      "group": "Data",
+      "summary": "Lines for change over time: orders per day, latency per hour.",
+      "import": "import { LineChart } from '@geisonjr/grid'",
+      "props": [
+        "series",
+        "height",
+        "format"
+      ],
+      "doc": "docs/components/LineChart.md"
+    },
+    {
+      "name": "List",
+      "group": "Data",
+      "summary": "Full-width rows split by `line`, each with a title, an optional description and leading and trailing slots.",
+      "import": "import { List } from '@geisonjr/grid'",
+      "props": [
+        "items",
+        "label",
+        "className"
+      ],
+      "doc": "docs/components/List.md"
+    },
+    {
+      "name": "MonthView",
+      "group": "Data",
+      "summary": "A month of days as cells that share borders.",
+      "import": "import { MonthView } from '@geisonjr/grid'",
+      "props": [
+        "events",
+        "date",
+        "weekStart",
+        "maxEvents",
+        "now",
+        "onDayClick"
+      ],
+      "doc": "docs/components/MonthView.md"
+    },
+    {
+      "name": "ScheduleToolbar",
+      "group": "Data",
+      "summary": "The controls above a schedule: Today, previous and next, the title of the range in the current locale, and a switch between Day, Week, Month and Agenda.",
+      "import": "import { ScheduleToolbar } from '@geisonjr/grid'",
+      "props": [
+        "view",
+        "date",
+        "onDateChange"
+      ],
+      "doc": "docs/components/ScheduleToolbar.md"
+    },
+    {
+      "name": "Sortable",
+      "group": "Data",
+      "summary": "Reorder items by dragging: a ghost follows the pointer, a dashed slot shows where the item will land and the others slide out of the way in 150ms.",
+      "import": "import { Sortable } from '@geisonjr/grid'",
+      "props": [
+        "id"
+      ],
+      "doc": "docs/components/Sortable.md"
+    },
+    {
+      "name": "Sparkline",
+      "group": "Data",
+      "summary": "A small trend line with no axes, for a metric card or a table row.",
+      "import": "import { Sparkline } from '@geisonjr/grid'",
+      "props": [
+        "data",
+        "height",
+        "showLast",
+        "format"
+      ],
+      "doc": "docs/components/Sparkline.md"
+    },
+    {
+      "name": "Stat",
+      "group": "Data",
+      "summary": "A metric block: label, value, optional change, a Sparkline and a caption.",
+      "import": "import { Stat } from '@geisonjr/grid'",
+      "props": [
+        "label",
+        "value",
+        "delta",
+        "trend",
+        "good",
+        "tone",
+        "caption",
+        "sparkline",
+        "className"
+      ],
+      "doc": "docs/components/Stat.md"
+    },
+    {
+      "name": "Table",
+      "group": "Data",
+      "summary": "Data table where every cell shares one `line`, with a `surface` header row.",
+      "import": "import { Table } from '@geisonjr/grid'",
+      "props": [
+        "columns",
+        "rows",
+        "caption",
+        "empty",
+        "defaultSort",
+        "selectable",
+        "selected",
+        "defaultSelected",
+        "onSelectionChange"
+      ],
+      "doc": "docs/components/Table.md"
+    },
+    {
+      "name": "Timeline",
+      "group": "Data",
+      "summary": "A vertical history of activity or an order: square markers joined by a 1px line.",
+      "import": "import { Timeline } from '@geisonjr/grid'",
+      "props": [
+        "items",
+        "label",
+        "compact",
+        "limit",
+        "className"
+      ],
+      "doc": "docs/components/Timeline.md"
+    },
+    {
+      "name": "Tree",
+      "group": "Data",
+      "summary": "File and folder tree with expand, collapse and single selection, following the WAI-ARIA tree view pattern.",
+      "import": "import { Tree } from '@geisonjr/grid'",
+      "props": [
+        "items",
+        "label",
+        "expanded",
+        "defaultExpanded",
+        "onExpandedChange",
+        "node"
+      ],
+      "doc": "docs/components/Tree.md"
+    },
+    {
+      "name": "WeekView",
+      "group": "Data",
+      "summary": "A time grid with one column per day.",
+      "import": "import { WeekView } from '@geisonjr/grid'",
+      "props": [
+        "weekStart"
+      ],
+      "doc": "docs/components/WeekView.md"
+    },
+    {
+      "name": "Alert",
+      "group": "Feedback",
+      "summary": "Inline message about the current page, with a square status icon.",
+      "import": "import { Alert } from '@geisonjr/grid'",
+      "props": [
+        "tone",
+        "title",
+        "action",
+        "className",
+        "children"
+      ],
+      "doc": "docs/components/Alert.md"
+    },
+    {
+      "name": "AlertDialog",
+      "group": "Feedback",
+      "summary": "A modal that interrupts for a decision that matters.",
+      "import": "import { AlertDialog } from '@geisonjr/grid'",
+      "props": [
+        "title",
+        "description",
+        "trigger",
+        "open",
+        "defaultOpen",
+        "onOpenChange"
+      ],
+      "doc": "docs/components/AlertDialog.md"
+    },
+    {
+      "name": "Badge",
+      "group": "Feedback",
+      "summary": "Short status label; the main place where status colour appears.",
+      "import": "import { Badge } from '@geisonjr/grid'",
+      "props": [
+        "tone",
+        "dot",
+        "className",
+        "children"
+      ],
+      "doc": "docs/components/Badge.md"
+    },
+    {
+      "name": "Banner",
+      "group": "Feedback",
+      "summary": "A page-wide notice at the top of a page or app.",
+      "import": "import { Banner } from '@geisonjr/grid'",
+      "props": [
+        "tone",
+        "title",
+        "icon",
+        "action",
+        "dismissible",
+        "onDismiss"
+      ],
+      "doc": "docs/components/Banner.md"
+    },
+    {
+      "name": "EmptyState",
+      "group": "Feedback",
+      "summary": "What a list or page shows when it has nothing yet: a square icon, a title, one sentence and an action.",
+      "import": "import { EmptyState } from '@geisonjr/grid'",
+      "props": [
+        "title",
+        "description",
+        "icon",
+        "action",
+        "className"
+      ],
+      "doc": "docs/components/EmptyState.md"
+    },
+    {
+      "name": "NotificationBell",
+      "group": "Feedback",
+      "summary": "A ghost icon button with a square count badge, the trigger of `NotificationCenter`.",
+      "import": "import { NotificationBell } from '@geisonjr/grid'",
+      "props": [
+        "count",
+        "label"
+      ],
+      "doc": "docs/components/NotificationBell.md"
+    },
+    {
+      "name": "NotificationCenter",
+      "group": "Feedback",
+      "summary": "An in-app notification center: a bell with a count that opens a panel of notifications grouped by day.",
+      "import": "import { NotificationCenter } from '@geisonjr/grid'",
+      "props": [
+        "items",
+        "onRead"
+      ],
+      "doc": "docs/components/NotificationCenter.md"
+    },
+    {
+      "name": "Progress",
+      "group": "Feedback",
+      "summary": "4px bar for a task's progress; indeterminate when there is no `value`.",
+      "import": "import { Progress } from '@geisonjr/grid'",
+      "props": [
+        "value",
+        "label",
+        "tone",
+        "className"
+      ],
+      "doc": "docs/components/Progress.md"
+    },
+    {
+      "name": "Skeleton",
+      "group": "Feedback",
+      "summary": "Flat `surface-pressed` block that holds the place of content while it loads.",
+      "import": "import { Skeleton } from '@geisonjr/grid'",
+      "props": [
+        "width",
+        "height",
+        "className"
+      ],
+      "doc": "docs/components/Skeleton.md"
+    },
+    {
+      "name": "Spinner",
+      "group": "Feedback",
+      "summary": "Four squares that light up in turn; shows that something is in progress.",
+      "import": "import { Spinner } from '@geisonjr/grid'",
+      "props": [
+        "size",
+        "label",
+        "className"
+      ],
+      "doc": "docs/components/Spinner.md"
+    },
+    {
+      "name": "Toaster",
+      "group": "Feedback",
+      "summary": "Short messages that appear at the bottom right and close on their own after 5 seconds.",
+      "import": "import { Toaster } from '@geisonjr/grid'",
+      "props": [],
+      "doc": "docs/components/Toaster.md"
+    },
+    {
+      "name": "Calendar",
+      "group": "Forms",
+      "summary": "The `DatePicker` month grid on its own, for pages where the calendar is always visible.",
+      "import": "import { Calendar } from '@geisonjr/grid'",
+      "props": [
+        "value",
+        "defaultValue",
+        "onChange"
+      ],
+      "doc": "docs/components/Calendar.md"
+    },
+    {
+      "name": "CepInput",
+      "group": "Forms",
+      "summary": "Postal code field (`00000-000`).",
+      "import": "import { CepInput } from '@geisonjr/grid'",
+      "props": [
+        "onComplete"
+      ],
+      "doc": "docs/components/CepInput.md"
+    },
+    {
+      "name": "Checkbox",
+      "group": "Forms",
+      "summary": "Square box for independent on/off choices and multi-select lists.",
+      "import": "import { Checkbox } from '@geisonjr/grid'",
+      "props": [
+        "label",
+        "indeterminate"
+      ],
+      "doc": "docs/components/Checkbox.md"
+    },
+    {
+      "name": "ChoiceCards",
+      "group": "Forms",
+      "summary": "Options laid out as joined cells, each with a title and a short description; radio or checkbox.",
+      "import": "import { ChoiceCards } from '@geisonjr/grid'",
+      "props": [],
+      "doc": "docs/components/ChoiceCards.md"
+    },
+    {
+      "name": "CnpjInput",
+      "group": "Forms",
+      "summary": "CNPJ field (`00.000.000/0000-00`) with check-digit validation.",
+      "import": "import { CnpjInput } from '@geisonjr/grid'",
+      "props": [],
+      "doc": "docs/components/CnpjInput.md"
+    },
+    {
+      "name": "ColorPicker",
+      "group": "Forms",
+      "summary": "Colour field that opens a saturation and brightness area, a hue bar, preset swatches and a hex input.",
+      "import": "import { ColorPicker } from '@geisonjr/grid'",
+      "props": [
+        "value",
+        "defaultValue",
+        "onChange"
+      ],
+      "doc": "docs/components/ColorPicker.md"
+    },
+    {
+      "name": "Combobox",
+      "group": "Forms",
+      "summary": "Autocomplete: a text field that filters a list of options as you type.",
+      "import": "import { Combobox } from '@geisonjr/grid'",
+      "props": [
+        "options",
+        "value",
+        "defaultValue",
+        "onChange"
+      ],
+      "doc": "docs/components/Combobox.md"
+    },
+    {
+      "name": "CpfInput",
+      "group": "Forms",
+      "summary": "CPF field (`000.000.000-00`) with check-digit validation.",
+      "import": "import { CpfInput } from '@geisonjr/grid'",
+      "props": [],
+      "doc": "docs/components/CpfInput.md"
+    },
+    {
+      "name": "DatePicker",
+      "group": "Forms",
+      "summary": "Date field that opens a month grid of joined square cells.",
+      "import": "import { DatePicker } from '@geisonjr/grid'",
+      "props": [
+        "value",
+        "defaultValue",
+        "onChange"
+      ],
+      "doc": "docs/components/DatePicker.md"
+    },
+    {
+      "name": "DateRangePicker",
+      "group": "Forms",
+      "summary": "Date field for a start and an end day.",
+      "import": "import { DateRangePicker } from '@geisonjr/grid'",
+      "props": [
+        "value",
+        "defaultValue",
+        "onChange"
+      ],
+      "doc": "docs/components/DateRangePicker.md"
+    },
+    {
+      "name": "FileInput",
+      "group": "Forms",
+      "summary": "A dashed drop zone with a real \"browse\" button, and a joined list of the chosen files below it.",
+      "import": "import { FileInput } from '@geisonjr/grid'",
+      "props": [
+        "files",
+        "defaultFiles",
+        "onChange"
+      ],
+      "doc": "docs/components/FileInput.md"
+    },
+    {
+      "name": "Form",
+      "group": "Forms",
+      "summary": "Holds the values, touched state and errors of a form, validates, and submits.",
+      "import": "import { Form } from '@geisonjr/grid'",
+      "props": [
+        "initialValues",
+        "validate",
+        "helpers"
+      ],
+      "doc": "docs/components/Form.md"
+    },
+    {
+      "name": "FormError",
+      "group": "Forms",
+      "summary": "Shows the form-level message from `onSubmit` (`formError`, or the generic message when it throws) as a danger `Alert`.",
+      "import": "import { FormError } from '@geisonjr/grid'",
+      "props": [
+        "className"
+      ],
+      "doc": "docs/components/FormError.md"
+    },
+    {
+      "name": "FormField",
+      "group": "Forms",
+      "summary": "One field of a `Form`: label, hint, error, and the control wired to the form state.",
+      "import": "import { FormField } from '@geisonjr/grid'",
+      "props": [
+        "name",
+        "label",
+        "hint",
+        "rules",
+        "id",
+        "disabled",
+        "children"
+      ],
+      "doc": "docs/components/FormField.md"
+    },
+    {
+      "name": "FormReset",
+      "group": "Forms",
+      "summary": "A `Button` that sets every field back to `initialValues` and clears errors, touched state and server messages.",
+      "import": "import { FormReset } from '@geisonjr/grid'",
+      "props": [],
+      "doc": "docs/components/FormReset.md"
+    },
+    {
+      "name": "FormSubmit",
+      "group": "Forms",
+      "summary": "The submit `Button` of a `Form` (primary, `type=\"submit\"`).",
+      "import": "import { FormSubmit } from '@geisonjr/grid'",
+      "props": [],
+      "doc": "docs/components/FormSubmit.md"
+    },
+    {
+      "name": "Input",
+      "group": "Forms",
+      "summary": "Single-line text field with label, hint and error built in.",
+      "import": "import { Input } from '@geisonjr/grid'",
+      "props": [
+        "prefix",
+        "suffix"
+      ],
+      "doc": "docs/components/Input.md"
+    },
+    {
+      "name": "InputOTP",
+      "group": "Forms",
+      "summary": "One square cell per character of a code, joined, in IBM Plex Mono.",
+      "import": "import { InputOTP } from '@geisonjr/grid'",
+      "props": [
+        "length",
+        "groupSize",
+        "pattern",
+        "value",
+        "defaultValue",
+        "onChange"
+      ],
+      "doc": "docs/components/InputOTP.md"
+    },
+    {
+      "name": "MaskedInput",
+      "group": "Forms",
+      "summary": "Text field that formats what you type with a mask.",
+      "import": "import { MaskedInput } from '@geisonjr/grid'",
+      "props": [
+        "mask",
+        "formatted"
+      ],
+      "doc": "docs/components/MaskedInput.md"
+    },
+    {
+      "name": "MultiSelect",
+      "group": "Forms",
+      "summary": "A tags input.",
+      "import": "import { MultiSelect } from '@geisonjr/grid'",
+      "props": [
+        "options",
+        "value",
+        "defaultValue",
+        "onChange"
+      ],
+      "doc": "docs/components/MultiSelect.md"
+    },
+    {
+      "name": "NativeSelect",
+      "group": "Forms",
+      "summary": "The browser's own select, styled like `Input`.",
+      "import": "import { NativeSelect } from '@geisonjr/grid'",
+      "props": [
+        "options",
+        "placeholder"
+      ],
+      "doc": "docs/components/NativeSelect.md"
+    },
+    {
+      "name": "NumberInput",
+      "group": "Forms",
+      "summary": "A number field with joined minus and plus buttons.",
+      "import": "import { NumberInput } from '@geisonjr/grid'",
+      "props": [
+        "value",
+        "defaultValue",
+        "onChange"
+      ],
+      "doc": "docs/components/NumberInput.md"
+    },
+    {
+      "name": "PhoneInput",
+      "group": "Forms",
+      "summary": "Brazilian phone field.",
+      "import": "import { PhoneInput } from '@geisonjr/grid'",
+      "props": [
+        "showCountryCode"
+      ],
+      "doc": "docs/components/PhoneInput.md"
+    },
+    {
+      "name": "RadioGroup",
+      "group": "Forms",
+      "summary": "One choice from 2 to 5 visible options.",
+      "import": "import { RadioGroup } from '@geisonjr/grid'",
+      "props": [
+        "options",
+        "value",
+        "defaultValue",
+        "onChange"
+      ],
+      "doc": "docs/components/RadioGroup.md"
+    },
+    {
+      "name": "Select",
+      "group": "Forms",
+      "summary": "Single choice from a short list, opened as a square listbox under the trigger.",
+      "import": "import { Select } from '@geisonjr/grid'",
+      "props": [
+        "options",
+        "value",
+        "defaultValue",
+        "onChange"
+      ],
+      "doc": "docs/components/Select.md"
+    },
+    {
+      "name": "Slider",
+      "group": "Forms",
+      "summary": "Native range input with a square thumb and a filled track.",
+      "import": "import { Slider } from '@geisonjr/grid'",
+      "props": [
+        "value",
+        "defaultValue",
+        "onChange"
+      ],
+      "doc": "docs/components/Slider.md"
+    },
+    {
+      "name": "Switch",
+      "group": "Forms",
+      "summary": "Square toggle for a setting that takes effect immediately.",
+      "import": "import { Switch } from '@geisonjr/grid'",
+      "props": [
+        "aria-label",
+        "aria-labelledby",
+        "checked",
+        "defaultChecked",
+        "onChange"
+      ],
+      "doc": "docs/components/Switch.md"
+    },
+    {
+      "name": "Textarea",
+      "group": "Forms",
+      "summary": "Multi-line text field with label, hint and error.",
+      "import": "import { Textarea } from '@geisonjr/grid'",
+      "props": [],
+      "doc": "docs/components/Textarea.md"
+    },
+    {
+      "name": "TimePicker",
+      "group": "Forms",
+      "summary": "24-hour time field that opens two scrolling columns, hours and minutes, in IBM Plex Mono.",
+      "import": "import { TimePicker } from '@geisonjr/grid'",
+      "props": [
+        "value",
+        "defaultValue",
+        "onChange"
+      ],
+      "doc": "docs/components/TimePicker.md"
+    },
+    {
+      "name": "GridProvider",
+      "group": "Foundations",
+      "summary": "Translates every built-in text (labels, placeholders, screen reader announcements) and sets the default locale for dates, numbers and charts.",
+      "import": "import { GridProvider } from '@geisonjr/grid'",
+      "props": [
+        "strings",
+        "locale",
+        "children"
+      ],
+      "doc": "docs/components/GridProvider.md"
+    },
+    {
+      "name": "Accordion",
+      "group": "Layout",
+      "summary": "Stack of sections that open and close, split by `line`; also covers a single collapsible.",
+      "import": "import { Accordion } from '@geisonjr/grid'",
+      "props": [],
+      "doc": "docs/components/Accordion.md"
+    },
+    {
+      "name": "AppShell",
+      "group": "Layout",
+      "summary": "Page frame for the Product variant: a `Sidebar` on the left, a top bar and a scrolling content area.",
+      "import": "import { AppShell } from '@geisonjr/grid'",
+      "props": [
+        "sections",
+        "header",
+        "footer",
+        "breadcrumb",
+        "search",
+        "actions",
+        "label",
+        "menuTitle",
+        "height",
+        "className",
+        "children"
+      ],
+      "doc": "docs/components/AppShell.md"
+    },
+    {
+      "name": "Card",
+      "group": "Layout",
+      "summary": "Bordered container with optional header, body and footer, each split by `line`.",
+      "import": "import { Card } from '@geisonjr/grid'",
+      "props": [
+        "title",
+        "description",
+        "actions",
+        "footer",
+        "className",
+        "children"
+      ],
+      "doc": "docs/components/Card.md"
+    },
+    {
+      "name": "CardGrid",
+      "group": "Layout",
+      "summary": "Lays cards out in a responsive grid where neighbours share one border line instead of gaps.",
+      "import": "import { CardGrid } from '@geisonjr/grid'",
+      "props": [
+        "minWidth",
+        "className",
+        "children"
+      ],
+      "doc": "docs/components/CardGrid.md"
+    },
+    {
+      "name": "Carousel",
+      "group": "Layout",
+      "summary": "Row of slides that scrolls sideways and snaps, with joined previous and next buttons.",
+      "import": "import { Carousel } from '@geisonjr/grid'",
+      "props": [
+        "label",
+        "slideWidth",
+        "className",
+        "children"
+      ],
+      "doc": "docs/components/Carousel.md"
+    },
+    {
+      "name": "PageHeader",
+      "group": "Layout",
+      "summary": "Title block for a page: optional breadcrumb, `h1` title, description, actions on the right, optional tabs, and a `line` underneath.",
+      "import": "import { PageHeader } from '@geisonjr/grid'",
+      "props": [
+        "title",
+        "description",
+        "actions",
+        "breadcrumb",
+        "tabs",
+        "className"
+      ],
+      "doc": "docs/components/PageHeader.md"
+    },
+    {
+      "name": "Resizable",
+      "group": "Layout",
+      "summary": "Panels split by 1px lines that you drag to change their sizes.",
+      "import": "import { Resizable } from '@geisonjr/grid'",
+      "props": [
+        "direction",
+        "sizes",
+        "defaultSizes",
+        "onLayout"
+      ],
+      "doc": "docs/components/Resizable.md"
+    },
+    {
+      "name": "Separator",
+      "group": "Layout",
+      "summary": "1px `line` rule, horizontal or vertical.",
+      "import": "import { Separator } from '@geisonjr/grid'",
+      "props": [
+        "orientation",
+        "className"
+      ],
+      "doc": "docs/components/Separator.md"
+    },
+    {
+      "name": "Typography",
+      "group": "Layout",
+      "summary": "CSS classes for text; no components needed.",
+      "import": null,
+      "props": [],
+      "doc": "docs/components/Typography.md"
+    },
+    {
+      "name": "ActionSheet",
+      "group": "Mobile",
+      "summary": "A `BottomSheet` preset for a short list of actions, with a Cancel button at the bottom.",
+      "import": "import { ActionSheet } from '@geisonjr/grid'",
+      "props": [
+        "title",
+        "label",
+        "description",
+        "actions",
+        "cancelLabel",
+        "onSelect"
+      ],
+      "doc": "docs/components/ActionSheet.md"
+    },
+    {
+      "name": "AppBar",
+      "group": "Mobile",
+      "summary": "Top app bar for the App variant: an optional back button, a title that truncates, up to two trailing actions, safe-area top padding and a 1px bottom line.",
+      "import": "import { AppBar } from '@geisonjr/grid'",
+      "props": [
+        "title",
+        "onBack"
+      ],
+      "doc": "docs/components/AppBar.md"
+    },
+    {
+      "name": "BottomSheet",
+      "group": "Mobile",
+      "summary": "A modal sheet that rises from the bottom, with a square drag handle, snap points and drag to dismiss.",
+      "import": "import { BottomSheet } from '@geisonjr/grid'",
+      "props": [
+        "title",
+        "label",
+        "open",
+        "defaultOpen",
+        "onOpenChange"
+      ],
+      "doc": "docs/components/BottomSheet.md"
+    },
+    {
+      "name": "InstallPrompt",
+      "group": "Mobile",
+      "summary": "A quiet card that invites people to install the app on their home screen.",
+      "import": "import { InstallPrompt } from '@geisonjr/grid'",
+      "props": [
+        "name",
+        "variant",
+        "dismissDays",
+        "storageKey",
+        "platform",
+        "demo",
+        "onInstall"
+      ],
+      "doc": "docs/components/InstallPrompt.md"
+    },
+    {
+      "name": "NotificationPrompt",
+      "group": "Mobile",
+      "summary": "A soft ask for web notifications.",
+      "import": "import { NotificationPrompt } from '@geisonjr/grid'",
+      "props": [
+        "title",
+        "description",
+        "vapidPublicKey",
+        "serviceWorkerUrl",
+        "state",
+        "platform",
+        "dismissDays",
+        "storageKey",
+        "onPermission"
+      ],
+      "doc": "docs/components/NotificationPrompt.md"
+    },
+    {
+      "name": "TabBar",
+      "group": "Mobile",
+      "summary": "Bottom navigation for the App variant: 3 to 5 items, each an icon over a label, with an optional badge count.",
+      "import": "import { TabBar } from '@geisonjr/grid'",
+      "props": [
+        "items",
+        "value",
+        "defaultValue",
+        "onChange"
+      ],
+      "doc": "docs/components/TabBar.md"
+    },
+    {
+      "name": "Breadcrumb",
+      "group": "Navigation",
+      "summary": "Path from the top of the app to the current page, separated by `/`.",
+      "import": "import { Breadcrumb } from '@geisonjr/grid'",
+      "props": [
+        "items"
+      ],
+      "doc": "docs/components/Breadcrumb.md"
+    },
+    {
+      "name": "Command",
+      "group": "Navigation",
+      "summary": "Search box over a grouped list of pages and actions, run with the keyboard.",
+      "import": "import { Command } from '@geisonjr/grid'",
+      "props": [
+        "groups",
+        "placeholder",
+        "emptyText",
+        "label",
+        "onSelect"
+      ],
+      "doc": "docs/components/Command.md"
+    },
+    {
+      "name": "Menubar",
+      "group": "Navigation",
+      "summary": "Row of menus such as File, Edit and View for desktop-style apps.",
+      "import": "import { Menubar } from '@geisonjr/grid'",
+      "props": [
+        "menus",
+        "label",
+        "defaultOpen",
+        "className"
+      ],
+      "doc": "docs/components/Menubar.md"
+    },
+    {
+      "name": "NavigationMenu",
+      "group": "Navigation",
+      "summary": "Site header navigation.",
+      "import": "import { NavigationMenu } from '@geisonjr/grid'",
+      "props": [
+        "items",
+        "label",
+        "defaultOpen",
+        "className"
+      ],
+      "doc": "docs/components/NavigationMenu.md"
+    },
+    {
+      "name": "Pagination",
+      "group": "Navigation",
+      "summary": "Joined page buttons with previous and next; long ranges collapse with an ellipsis.",
+      "import": "import { Pagination } from '@geisonjr/grid'",
+      "props": [
+        "pageCount",
+        "page",
+        "defaultPage",
+        "onChange"
+      ],
+      "doc": "docs/components/Pagination.md"
+    },
+    {
+      "name": "Sidebar",
+      "group": "Navigation",
+      "summary": "Left navigation column on `surface`, with sections, icons, counts, a header and a footer.",
+      "import": "import { Sidebar } from '@geisonjr/grid'",
+      "props": [
+        "sections",
+        "header",
+        "footer",
+        "label",
+        "className"
+      ],
+      "doc": "docs/components/Sidebar.md"
+    },
+    {
+      "name": "Stepper",
+      "group": "Navigation",
+      "summary": "Step indicator for a wizard, drawn as joined square cells that share borders.",
+      "import": "import { Stepper } from '@geisonjr/grid'",
+      "props": [
+        "steps",
+        "current",
+        "orientation",
+        "onStepClick"
+      ],
+      "doc": "docs/components/Stepper.md"
+    },
+    {
+      "name": "Tabs",
+      "group": "Navigation",
+      "summary": "Switches between panels of one page; the active tab has a 2px `ink` underline.",
+      "import": "import { Tabs } from '@geisonjr/grid'",
+      "props": [
+        "items",
+        "value",
+        "defaultValue",
+        "onChange"
+      ],
+      "doc": "docs/components/Tabs.md"
+    },
+    {
+      "name": "Dialog",
+      "group": "Overlays",
+      "summary": "Modal window over an `scrim` backdrop, with header, body and footer split by `line`.",
+      "import": "import { Dialog } from '@geisonjr/grid'",
+      "props": [
+        "title",
+        "description",
+        "footer"
+      ],
+      "doc": "docs/components/Dialog.md"
+    },
+    {
+      "name": "HoverCard",
+      "group": "Overlays",
+      "summary": "A square card that previews a link or a name when the pointer rests on it or it gets keyboard focus.",
+      "import": "import { HoverCard } from '@geisonjr/grid'",
+      "props": [
+        "trigger",
+        "children",
+        "open",
+        "defaultOpen",
+        "onOpenChange"
+      ],
+      "doc": "docs/components/HoverCard.md"
+    },
+    {
+      "name": "Popover",
+      "group": "Overlays",
+      "summary": "Floating panel anchored under a trigger, for small forms and details.",
+      "import": "import { Popover } from '@geisonjr/grid'",
+      "props": [
+        "trigger",
+        "label",
+        "align",
+        "width",
+        "openOn",
+        "defaultOpen",
+        "children"
+      ],
+      "doc": "docs/components/Popover.md"
+    },
+    {
+      "name": "Sheet",
+      "group": "Overlays",
+      "summary": "Panel that slides in from an edge over an `scrim`: filters, details, mobile menus.",
+      "import": "import { Sheet } from '@geisonjr/grid'",
+      "props": [
+        "side"
+      ],
+      "doc": "docs/components/Sheet.md"
+    },
+    {
+      "name": "Tooltip",
+      "group": "Overlays",
+      "summary": "Short `ink` label that names a control on hover or focus.",
+      "import": "import { Tooltip } from '@geisonjr/grid'",
+      "props": [
+        "content",
+        "side",
+        "delay",
+        "defaultOpen",
+        "children"
+      ],
+      "doc": "docs/components/Tooltip.md"
+    },
+    {
+      "name": "PixPayment",
+      "group": "Payments",
+      "summary": "Everything a payer needs to pay with Pix: amount, QR code, the \"copia e cola\" code with a Copy button, a countdown and the payment status.",
+      "import": "import { PixPayment } from '@geisonjr/grid'",
+      "props": [
+        "payload",
+        "pixKey",
+        "name",
+        "city",
+        "amount",
+        "txid",
+        "description",
+        "expiresAt",
+        "now",
+        "status",
+        "onCopy"
+      ],
+      "doc": "docs/components/PixPayment.md"
+    },
+    {
+      "name": "QrCode",
+      "group": "Payments",
+      "summary": "A QR code drawn as one SVG path, with no dependency.",
+      "import": "import { QrCode } from '@geisonjr/grid'",
+      "props": [
+        "value",
+        "size",
+        "label",
+        "className"
+      ],
+      "doc": "docs/components/QrCode.md"
+    },
+    {
+      "name": "TemplateCheckout",
+      "group": "Templates",
+      "summary": "Start here for a Brazilian checkout page: customer data, payment method and an order summary side by side, stacked on narrow screens.",
+      "import": null,
+      "props": [],
+      "doc": "docs/components/TemplateCheckout.md"
+    },
+    {
+      "name": "TemplateDashboard",
+      "group": "Templates",
+      "summary": "Start here for an overview page in the Product variant: four metrics in a `CardGrid`, a recent-orders table and an activity list.",
+      "import": null,
+      "props": [],
+      "doc": "docs/components/TemplateDashboard.md"
+    },
+    {
+      "name": "TemplateError",
+      "group": "Templates",
+      "summary": "Start here for the three pages every product needs: 404 (search and useful links), 500 (retry, error id in Mono with a copy button) and scheduled maintenance (expected return time).",
+      "import": null,
+      "props": [],
+      "doc": "docs/components/TemplateError.md"
+    },
+    {
+      "name": "TemplateLanding",
+      "group": "Templates",
+      "summary": "Start here for a marketing page in the Site variant: nav, hero with a `g-display` heading and two buttons, a logo row, a feature grid, three pricing plans in shared borders, a FAQ and a footer.",
+      "import": null,
+      "props": [],
+      "doc": "docs/components/TemplateLanding.md"
+    },
+    {
+      "name": "TemplateLogin",
+      "group": "Templates",
+      "summary": "Start here for a sign-in screen: a square panel centred on the page with email, password, \"Remember me\", a forgot-password link, a primary button, an SSO button and an error state.",
+      "import": null,
+      "props": [],
+      "doc": "docs/components/TemplateLogin.md"
+    },
+    {
+      "name": "TemplateMobile",
+      "group": "Templates",
+      "summary": "Start here for a phone screen: `AppBar` with a large title, a `Card` summary, a `List` of rows with `Badge` status, a `TabBar` and a `BottomSheet` (closed by default) opened by a button to filter the list.",
+      "import": null,
+      "props": [],
+      "doc": "docs/components/TemplateMobile.md"
+    },
+    {
+      "name": "TemplateOnboarding",
+      "group": "Templates",
+      "summary": "Start here for a first-run flow in the App or Product variant: a `Stepper` over a card with one step at a time (workspace name, teammate invites, integrations, done), and Back, Skip and Next in the card footer.",
+      "import": null,
+      "props": [],
+      "doc": "docs/components/TemplateOnboarding.md"
+    },
+    {
+      "name": "TemplatePricing",
+      "group": "Templates",
+      "summary": "Start here for a pricing page in the Site variant: a monthly/annual `SegmentedControl` that changes the prices, three plans joined by shared `line` borders, a full comparison `Table`, a FAQ and a closing call to action.",
+      "import": null,
+      "props": [],
+      "doc": "docs/components/TemplatePricing.md"
+    },
+    {
+      "name": "TemplateSettings",
+      "group": "Templates",
+      "summary": "Start here for a settings page: `Tabs`, then sections with a label column on the left and fields on the right, `Switch` rows for notifications and a danger zone whose `danger` button opens a confirm `Dialog`.",
+      "import": null,
+      "props": [],
+      "doc": "docs/components/TemplateSettings.md"
+    },
+    {
+      "name": "TemplateTablePage",
+      "group": "Templates",
+      "summary": "Start here for a list of records: filters in a `Group`, search, a sortable and selectable table, a bulk action bar that appears with a selection, `Pagination` and an `EmptyState` for no results.",
+      "import": null,
+      "props": [],
+      "doc": "docs/components/TemplateTablePage.md"
+    }
+  ]
+}

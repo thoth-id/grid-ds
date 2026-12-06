@@ -33,6 +33,37 @@ Set the theme and density on `<html>`:
 
 `data-theme` is `light` (default) or `dark`. `data-density` is `compact` (product), `comfortable` (touch apps) or left out (site).
 
+## For AI agents
+
+The package ships its documentation, so an agent can read it from `node_modules` instead of guessing:
+
+| File | What it is |
+| --- | --- |
+| `node_modules/@geisonjr/grid/llms.txt` | Start here: the core rules and a link and one line for every component, by group. |
+| `node_modules/@geisonjr/grid/llms-full.txt` | The same rules plus every component doc in one file. |
+| `node_modules/@geisonjr/grid/components.json` | Index as data: name, group, summary, import, prop names and doc path. Also importable as `@geisonjr/grid/components.json`. |
+| `node_modules/@geisonjr/grid/docs/` | `README.md` (design rules), `variants.md` and `components/<Name>.md` with the props from `index.d.ts`. |
+| `node_modules/@geisonjr/grid/skill/grid-ui/` | An Agent Skill that tells an agent how to use all of the above. |
+
+Point your agent instructions file (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`) at `node_modules/@geisonjr/grid/llms.txt`, or install the skill so it loads when you work on UI.
+
+### Install the skill
+
+Copy the folder into the skills folder of your agent. Run these from the project root:
+
+```fish
+# Claude Code
+mkdir -p .claude/skills && cp -R node_modules/@geisonjr/grid/skill/grid-ui .claude/skills/
+
+# Codex (reads .agents/skills in the repo; user-wide is ~/.agents/skills)
+mkdir -p .agents/skills && cp -R node_modules/@geisonjr/grid/skill/grid-ui .agents/skills/
+
+# Gemini CLI (.gemini/skills, and it also reads .agents/skills)
+mkdir -p .gemini/skills && cp -R node_modules/@geisonjr/grid/skill/grid-ui .gemini/skills/
+```
+
+Copy again after you upgrade Grid. The skill folder names follow each tool's convention as of this writing; check the tool's docs if a skill does not load.
+
 ## Tailwind
 
 v4:

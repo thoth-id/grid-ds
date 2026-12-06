@@ -1,0 +1,185 @@
+# Grid
+
+> Grid is a quiet, square design system of React 18 components, design tokens and a Tailwind theme for product dashboards, mobile apps and marketing sites.
+
+Read the rules below before writing UI, then open the doc of each component you plan to use. components.json has the same index as data.
+
+## Core rules
+
+- Square by default: every control, card, popover and badge has no rounded corners. Only radio dots are round.
+- Borders, not shadows: separate things with a 1px line. The only shadow is on floating layers (popovers, menus, dialogs).
+- Neutral first: build screens from bg, surface, line and ink. The primary action is ink itself, not a brand colour.
+- Colour means state: info, success, warning and danger appear only on badges, alerts, banners, validation and destructive actions, always next to a word or an icon, never as decoration. No gradients.
+- Neighbours share borders: put related buttons or inputs in `Group` and card collections in `CardGrid`, so there is one line between them, not two.
+- One `primary` Button per view; the rest are `secondary` or `ghost`; `danger` only for actions that cannot be undone.
+- Type is IBM Plex Sans (IBM Plex Mono for codes and figures), sentence case, no all-caps labels. Icons are Material Symbols Sharp names, never emoji.
+- Densities: set `data-density` on `<html>`. `compact` for Product (dashboards, admin), `comfortable` for App (touch, 44px targets), none for Site (marketing). A density changes size and type scale, never colours or components.
+- Themes: set `data-theme="light"` or `"dark"` on `<html>`. Use tokens (and Tailwind token classes), never raw hex values.
+- Wrap the app in `GridProvider` to set the language: `locale="pt-BR"` with `strings={strings.ptBR}` for Brazilian products. Texts you pass as props or children are yours to translate.
+- Use the Brazilian fields (`CpfInput`, `CnpjInput`, `PhoneInput`, `CepInput`) and `Form` with `FormField` for forms instead of hand-built validation.
+- Before building anything by hand, check components.json: most patterns (tables, sheets, date pickers) already exist, and the Template* docs show how to compose whole pages.
+- Setup: `import '@geisonjr/grid/grid.css'` once (fonts, tokens and every component style), then `import { Button } from '@geisonjr/grid'`. React 18 or newer is a peer dependency.
+- Tailwind: v4 imports `@geisonjr/grid/tailwind.css` after `grid.css`; v3 uses the `@geisonjr/grid/tailwind.preset.js` preset. Only `rounded-none` and `rounded-round` exist.
+
+## Docs
+
+- [Design rules](docs/README.md): principles, colour, type, spacing, "Choosing a component", icons, motion, language.
+- [Variants](docs/variants.md): Product, App and Site densities.
+- [components.json](components.json): machine-readable index of every component (name, group, import, props, doc).
+
+## Actions
+
+- [Button](docs/components/Button.md): Triggers an action; one `primary` per view, everything else `secondary` or `ghost`.
+- [ContextMenu](docs/components/ContextMenu.md): Right-click menu over an area, using the same items as `DropdownMenu`.
+- [DownloadButton](docs/components/DownloadButton.md): A button that saves a file and shows what happened.
+- [DropdownMenu](docs/components/DropdownMenu.md): Button that opens a list of actions.
+- [Group](docs/components/Group.md): Joins neighbouring controls so they share one border line, the core of the grid look.
+- [IconButton](docs/components/IconButton.md): Square button holding one 16px glyph; same variants and sizes as `Button`.
+- [SegmentedControl](docs/components/SegmentedControl.md): Joined row of 2 to 5 mutually exclusive options that switch a view immediately.
+- [Toggle](docs/components/Toggle.md): Button that stays pressed or not; pressed shows `surface-pressed` with an `ink` border.
+- [ToggleGroup](docs/components/ToggleGroup.md): Joined toggles; several can be on (filters) or just one with `type="single"`.
+- [Toolbar](docs/components/Toolbar.md): Row of related controls that is one tab stop.
+
+## Audio
+
+- [ChannelStrip](docs/components/ChannelStrip.md): One mixer channel as a bordered column: name, pan `Knob`, `Fader` with its `Meter`, and Mute and Solo toggles.
+- [Fader](docs/components/Fader.md): Volume slider with a square cap and a dB scale in IBM Plex Mono.
+- [Knob](docs/components/Knob.md): Rotary control with a square body, an arc track and an indicator line.
+- [Meter](docs/components/Meter.md): Segmented level meter: square cells split by 1px gaps, vertical or horizontal, mono or stereo.
+- [Spectrum](docs/components/Spectrum.md): Frequency analyser on a log axis (100, 1k, 10k) with ink bars or one line over `line` gridlines.
+- [Transport](docs/components/Transport.md): Joined play, stop, record, loop, back and forward buttons with an optional time readout (mm:ss.mmm, Mono, tabular).
+- [Waveform](docs/components/Waveform.md): Audio peaks with a time ruler (mm:ss, Mono), a playhead and an optional selected region.
+- [XYPad](docs/components/XYPad.md): Square 2D control with crosshair lines and a square handle, for pan on x and a send or depth on y.
+
+## Data
+
+- [Agenda](docs/components/Agenda.md): A list of events grouped by day, each row with its time, title, place and a status Badge.
+- [Avatar](docs/components/Avatar.md): Square picture of a person or team, with initials when there is no image.
+- [BarChart](docs/components/BarChart.md): Bars for comparing amounts across categories: revenue per month, orders per channel.
+- [ChatComposer](docs/components/ChatComposer.md): A message box: attach button, a textarea that grows to 6 lines (`maxRows`), and a send button that stays disabled while the text is empty.
+- [ChatMessage](docs/components/ChatMessage.md): One message: author, time, a square bubble, file rows and, for your own messages, a status icon.
+- [ChatThread](docs/components/ChatThread.md): A scrollable conversation with day separators and grouped messages.
+- [CodeBlock](docs/components/CodeBlock.md): A block of code with an optional file name, line numbers and a copy button.
+- [DataList](docs/components/DataList.md): Label and value pairs in rows split by `line`, for detail pages and summaries.
+- [DayView](docs/components/DayView.md): The same time grid as WeekView for one day, with one column per resource (professionals, rooms, chairs).
+- [FlowGraph](docs/components/FlowGraph.md): A routing diagram in columns (for example inputs, channels, mixes, outputs).
+- [Kanban](docs/components/Kanban.md): A board of columns that share borders.
+- [LineChart](docs/components/LineChart.md): Lines for change over time: orders per day, latency per hour.
+- [List](docs/components/List.md): Full-width rows split by `line`, each with a title, an optional description and leading and trailing slots.
+- [MonthView](docs/components/MonthView.md): A month of days as cells that share borders.
+- [ScheduleToolbar](docs/components/ScheduleToolbar.md): The controls above a schedule: Today, previous and next, the title of the range in the current locale, and a switch between Day, Week, Month and Agenda.
+- [Sortable](docs/components/Sortable.md): Reorder items by dragging: a ghost follows the pointer, a dashed slot shows where the item will land and the others slide out of the way in 150ms.
+- [Sparkline](docs/components/Sparkline.md): A small trend line with no axes, for a metric card or a table row.
+- [Stat](docs/components/Stat.md): A metric block: label, value, optional change, a Sparkline and a caption.
+- [Table](docs/components/Table.md): Data table where every cell shares one `line`, with a `surface` header row.
+- [Timeline](docs/components/Timeline.md): A vertical history of activity or an order: square markers joined by a 1px line.
+- [Tree](docs/components/Tree.md): File and folder tree with expand, collapse and single selection, following the WAI-ARIA tree view pattern.
+- [WeekView](docs/components/WeekView.md): A time grid with one column per day.
+
+## Feedback
+
+- [Alert](docs/components/Alert.md): Inline message about the current page, with a square status icon.
+- [AlertDialog](docs/components/AlertDialog.md): A modal that interrupts for a decision that matters.
+- [Badge](docs/components/Badge.md): Short status label; the main place where status colour appears.
+- [Banner](docs/components/Banner.md): A page-wide notice at the top of a page or app.
+- [EmptyState](docs/components/EmptyState.md): What a list or page shows when it has nothing yet: a square icon, a title, one sentence and an action.
+- [NotificationBell](docs/components/NotificationBell.md): A ghost icon button with a square count badge, the trigger of `NotificationCenter`.
+- [NotificationCenter](docs/components/NotificationCenter.md): An in-app notification center: a bell with a count that opens a panel of notifications grouped by day.
+- [Progress](docs/components/Progress.md): 4px bar for a task's progress; indeterminate when there is no `value`.
+- [Skeleton](docs/components/Skeleton.md): Flat `surface-pressed` block that holds the place of content while it loads.
+- [Spinner](docs/components/Spinner.md): Four squares that light up in turn; shows that something is in progress.
+- [Toaster](docs/components/Toaster.md): Short messages that appear at the bottom right and close on their own after 5 seconds.
+
+## Forms
+
+- [Calendar](docs/components/Calendar.md): The `DatePicker` month grid on its own, for pages where the calendar is always visible.
+- [CepInput](docs/components/CepInput.md): Postal code field (`00000-000`).
+- [Checkbox](docs/components/Checkbox.md): Square box for independent on/off choices and multi-select lists.
+- [ChoiceCards](docs/components/ChoiceCards.md): Options laid out as joined cells, each with a title and a short description; radio or checkbox.
+- [CnpjInput](docs/components/CnpjInput.md): CNPJ field (`00.000.000/0000-00`) with check-digit validation.
+- [ColorPicker](docs/components/ColorPicker.md): Colour field that opens a saturation and brightness area, a hue bar, preset swatches and a hex input.
+- [Combobox](docs/components/Combobox.md): Autocomplete: a text field that filters a list of options as you type.
+- [CpfInput](docs/components/CpfInput.md): CPF field (`000.000.000-00`) with check-digit validation.
+- [DatePicker](docs/components/DatePicker.md): Date field that opens a month grid of joined square cells.
+- [DateRangePicker](docs/components/DateRangePicker.md): Date field for a start and an end day.
+- [FileInput](docs/components/FileInput.md): A dashed drop zone with a real "browse" button, and a joined list of the chosen files below it.
+- [Form](docs/components/Form.md): Holds the values, touched state and errors of a form, validates, and submits.
+- [FormError](docs/components/FormError.md): Shows the form-level message from `onSubmit` (`formError`, or the generic message when it throws) as a danger `Alert`.
+- [FormField](docs/components/FormField.md): One field of a `Form`: label, hint, error, and the control wired to the form state.
+- [FormReset](docs/components/FormReset.md): A `Button` that sets every field back to `initialValues` and clears errors, touched state and server messages.
+- [FormSubmit](docs/components/FormSubmit.md): The submit `Button` of a `Form` (primary, `type="submit"`).
+- [Input](docs/components/Input.md): Single-line text field with label, hint and error built in.
+- [InputOTP](docs/components/InputOTP.md): One square cell per character of a code, joined, in IBM Plex Mono.
+- [MaskedInput](docs/components/MaskedInput.md): Text field that formats what you type with a mask.
+- [MultiSelect](docs/components/MultiSelect.md): A tags input.
+- [NativeSelect](docs/components/NativeSelect.md): The browser's own select, styled like `Input`.
+- [NumberInput](docs/components/NumberInput.md): A number field with joined minus and plus buttons.
+- [PhoneInput](docs/components/PhoneInput.md): Brazilian phone field.
+- [RadioGroup](docs/components/RadioGroup.md): One choice from 2 to 5 visible options.
+- [Select](docs/components/Select.md): Single choice from a short list, opened as a square listbox under the trigger.
+- [Slider](docs/components/Slider.md): Native range input with a square thumb and a filled track.
+- [Switch](docs/components/Switch.md): Square toggle for a setting that takes effect immediately.
+- [Textarea](docs/components/Textarea.md): Multi-line text field with label, hint and error.
+- [TimePicker](docs/components/TimePicker.md): 24-hour time field that opens two scrolling columns, hours and minutes, in IBM Plex Mono.
+
+## Foundations
+
+- [GridProvider](docs/components/GridProvider.md): Translates every built-in text (labels, placeholders, screen reader announcements) and sets the default locale for dates, numbers and charts.
+
+## Layout
+
+- [Accordion](docs/components/Accordion.md): Stack of sections that open and close, split by `line`; also covers a single collapsible.
+- [AppShell](docs/components/AppShell.md): Page frame for the Product variant: a `Sidebar` on the left, a top bar and a scrolling content area.
+- [Card](docs/components/Card.md): Bordered container with optional header, body and footer, each split by `line`.
+- [CardGrid](docs/components/CardGrid.md): Lays cards out in a responsive grid where neighbours share one border line instead of gaps.
+- [Carousel](docs/components/Carousel.md): Row of slides that scrolls sideways and snaps, with joined previous and next buttons.
+- [PageHeader](docs/components/PageHeader.md): Title block for a page: optional breadcrumb, `h1` title, description, actions on the right, optional tabs, and a `line` underneath.
+- [Resizable](docs/components/Resizable.md): Panels split by 1px lines that you drag to change their sizes.
+- [Separator](docs/components/Separator.md): 1px `line` rule, horizontal or vertical.
+- [Typography](docs/components/Typography.md): CSS classes for text; no components needed.
+
+## Mobile
+
+- [ActionSheet](docs/components/ActionSheet.md): A `BottomSheet` preset for a short list of actions, with a Cancel button at the bottom.
+- [AppBar](docs/components/AppBar.md): Top app bar for the App variant: an optional back button, a title that truncates, up to two trailing actions, safe-area top padding and a 1px bottom line.
+- [BottomSheet](docs/components/BottomSheet.md): A modal sheet that rises from the bottom, with a square drag handle, snap points and drag to dismiss.
+- [InstallPrompt](docs/components/InstallPrompt.md): A quiet card that invites people to install the app on their home screen.
+- [NotificationPrompt](docs/components/NotificationPrompt.md): A soft ask for web notifications.
+- [TabBar](docs/components/TabBar.md): Bottom navigation for the App variant: 3 to 5 items, each an icon over a label, with an optional badge count.
+
+## Navigation
+
+- [Breadcrumb](docs/components/Breadcrumb.md): Path from the top of the app to the current page, separated by `/`.
+- [Command](docs/components/Command.md): Search box over a grouped list of pages and actions, run with the keyboard.
+- [Menubar](docs/components/Menubar.md): Row of menus such as File, Edit and View for desktop-style apps.
+- [NavigationMenu](docs/components/NavigationMenu.md): Site header navigation.
+- [Pagination](docs/components/Pagination.md): Joined page buttons with previous and next; long ranges collapse with an ellipsis.
+- [Sidebar](docs/components/Sidebar.md): Left navigation column on `surface`, with sections, icons, counts, a header and a footer.
+- [Stepper](docs/components/Stepper.md): Step indicator for a wizard, drawn as joined square cells that share borders.
+- [Tabs](docs/components/Tabs.md): Switches between panels of one page; the active tab has a 2px `ink` underline.
+
+## Overlays
+
+- [Dialog](docs/components/Dialog.md): Modal window over an `scrim` backdrop, with header, body and footer split by `line`.
+- [HoverCard](docs/components/HoverCard.md): A square card that previews a link or a name when the pointer rests on it or it gets keyboard focus.
+- [Popover](docs/components/Popover.md): Floating panel anchored under a trigger, for small forms and details.
+- [Sheet](docs/components/Sheet.md): Panel that slides in from an edge over an `scrim`: filters, details, mobile menus.
+- [Tooltip](docs/components/Tooltip.md): Short `ink` label that names a control on hover or focus.
+
+## Payments
+
+- [PixPayment](docs/components/PixPayment.md): Everything a payer needs to pay with Pix: amount, QR code, the "copia e cola" code with a Copy button, a countdown and the payment status.
+- [QrCode](docs/components/QrCode.md): A QR code drawn as one SVG path, with no dependency.
+
+## Templates
+
+- [TemplateCheckout](docs/components/TemplateCheckout.md): Start here for a Brazilian checkout page: customer data, payment method and an order summary side by side, stacked on narrow screens.
+- [TemplateDashboard](docs/components/TemplateDashboard.md): Start here for an overview page in the Product variant: four metrics in a `CardGrid`, a recent-orders table and an activity list.
+- [TemplateError](docs/components/TemplateError.md): Start here for the three pages every product needs: 404 (search and useful links), 500 (retry, error id in Mono with a copy button) and scheduled maintenance (expected return time).
+- [TemplateLanding](docs/components/TemplateLanding.md): Start here for a marketing page in the Site variant: nav, hero with a `g-display` heading and two buttons, a logo row, a feature grid, three pricing plans in shared borders, a FAQ and a footer.
+- [TemplateLogin](docs/components/TemplateLogin.md): Start here for a sign-in screen: a square panel centred on the page with email, password, "Remember me", a forgot-password link, a primary button, an SSO button and an error state.
+- [TemplateMobile](docs/components/TemplateMobile.md): Start here for a phone screen: `AppBar` with a large title, a `Card` summary, a `List` of rows with `Badge` status, a `TabBar` and a `BottomSheet` (closed by default) opened by a button to filter the list.
+- [TemplateOnboarding](docs/components/TemplateOnboarding.md): Start here for a first-run flow in the App or Product variant: a `Stepper` over a card with one step at a time (workspace name, teammate invites, integrations, done), and Back, Skip and Next in the card footer.
+- [TemplatePricing](docs/components/TemplatePricing.md): Start here for a pricing page in the Site variant: a monthly/annual `SegmentedControl` that changes the prices, three plans joined by shared `line` borders, a full comparison `Table`, a FAQ and a closing call to action.
+- [TemplateSettings](docs/components/TemplateSettings.md): Start here for a settings page: `Tabs`, then sections with a label column on the left and fields on the right, `Switch` rows for notifications and a danger zone whose `danger` button opens a confirm `Dialog`.
+- [TemplateTablePage](docs/components/TemplateTablePage.md): Start here for a list of records: filters in a `Group`, search, a sortable and selectable table, a bulk action bar that appears with a selection, `Pagination` and an `EmptyState` for no results.

@@ -1,0 +1,107 @@
+# Grid design rules
+
+Grid is a quiet, square system for product dashboards, mobile apps and marketing sites. Neutral surfaces carry almost everything; colour appears only when something needs attention.
+
+## Principles
+
+- Square by default. Every control, card, popover and badge uses `radius-none`. Only radio dots use `radius-round`, because round is what tells a radio from a checkbox, and the record mark stays a circle because a square means stop.
+- Borders, not shadows. Separate things with a 1px `line`. Neighbours share that line, so a screen reads as one grid. The only shadow is `shadow-pop`, on floating layers.
+- Neutral first. Build screens from `bg`, `surface`, `line` and `ink`. The primary action is `ink` itself, not a brand hue.
+- Colour means state. `info`, `success`, `warning` and `danger` appear only on badges, alerts, banners, validation and destructive actions, never as decoration, and always next to a word or an icon.
+- Quiet motion. Colour and position changes take 120ms. Nothing bounces, grows or glows.
+
+## Color
+
+- Page on `bg`. Panels, table headers and card footers on `surface`.
+- Hover with `surface-hover`, pressed with `surface-pressed`.
+- `line` for dividers and shared grid edges. `line-strong` for the outline of anything you type in, check or press; it holds 3:1 on `bg` and `surface`.
+- Text in `ink`, secondary text in `ink-muted`, placeholders and disabled text in `ink-subtle`.
+- Primary buttons, checked boxes, on switches and selected days use `primary` with `on-primary` on top.
+- Status text and icons in `info`, `success`, `warning` or `danger`, on their tints `info-bg`, `success-bg`, `warning-bg`, `danger-bg`. `info` is for neutral news (a new feature, a scheduled maintenance), never for links or decoration. Never fill a large area with a status colour; the one exception is a `danger` button for an action that cannot be undone.
+- Focus is a solid 2px `focus` outline: offset 1px on buttons and checkboxes, drawn inside text fields.
+
+## Type
+
+- One family: IBM Plex Sans (400, 500, 600) from Google Fonts. IBM Plex Mono for times, codes and columns of figures (`numeric`).
+- UI text is `body`. Field labels are `label`. Hints and metadata are `caption` in `ink-muted`.
+- Headings change weight more than size: `h3` for card titles, `h2` for sections, `h1` for the page title. `display` only on marketing pages.
+- Sentence case everywhere. No all-caps labels and no letter-spaced eyebrows.
+- Figures in tables and pickers use `font-variant-numeric: tabular-nums`.
+
+## Spacing and size
+
+- 4px base, `space-1` to `space-16`. Card padding `space-4`, gap between fields `space-4`, between sections `space-8`.
+- Controls share one height per density: `control-sm`, `control-md`, `control-lg`. A button next to an input always has the same height.
+
+## Grid and borders
+
+- Put related buttons or inputs in `Group`: neighbours overlap by 1px, so there is one line between them, not two.
+- Put card collections in `CardGrid`: one shared `line` between cards instead of gaps.
+- Options, list rows, calendar days and time slots are cells split by `line`.
+- Never put a coloured border on one side of a card.
+- Avatars are square too. The only round shape is the radio dot.
+
+## Choosing a component
+
+- One choice: 2 to 5 options `RadioGroup` or `SegmentedControl` (view switch), up to about 12 `Select` (`NativeSelect` on phones), more `Combobox`. Options that need a description: `ChoiceCards`.
+- Several choices: `Checkbox`, `ToggleGroup` for filters, or `ChoiceCards` with `type="checkbox"`.
+- On/off that applies now: `Switch`; a pressed state in a toolbar: `Toggle`. Approximate number: `Slider`.
+- Numbers and sets: `NumberInput` for quantities and money with steps, `MultiSelect` for several values from a list (tags).
+- Files: `FileInput` to pick or drop files, `DownloadButton` to save one with progress and a retry.
+- Dates and codes: `DatePicker` in forms, `DateRangePicker` for periods with presets, `Calendar` always visible, `TimePicker`, `InputOTP` for verification codes. Units and currency: `Input` with `prefix` or `suffix`.
+- Brazilian fields: `CpfInput`, `CnpjInput` (also the alphanumeric CNPJ), `PhoneInput` and `CepInput` format while typing and check digits; `MaskedInput` for any other fixed pattern. `isCpf`, `isCnpj` and the `format*` helpers work outside forms.
+- Whole forms: `Form` holds values, errors and the sending state; `FormField` wraps any Grid control with rules (required, length, min, max, pattern, email, async `validate`); `FormSubmit`, `FormReset` and `FormError` finish it. Errors show on blur after a change and on submit, the first invalid field takes focus, and 3 or more errors get a linked summary.
+- Actions: one `primary` `Button`; more actions in a `DropdownMenu`; the same actions on right-click with `ContextMenu`; every page and action in `Command` (Cmd+K with `CommandDialog`).
+- Layers: `Tooltip` names a control, `HoverCard` previews a person or link on hover (never essential information), `Popover` holds a small task, `Dialog` blocks the page for a decision, `AlertDialog` confirms a destructive action (focus on Cancel), `Sheet` slides in for filters and details.
+- Navigation: `AppShell` for the frame, `PageHeader` at the top of each page, `Stepper` for multi-step flows, `Sidebar` for the app, `Tabs` within a page, `Breadcrumb` for depth, `Pagination` under long tables.
+- Mobile (App variant): `TabBar` for the 3 to 5 main destinations, `AppBar` with back, title and up to two actions, `BottomSheet` for a task that slides up with snap points, `ActionSheet` for a short list of actions with Cancel. Start from `TemplateMobile`.
+- Install and notifications: `InstallPrompt` (Install button on Android and desktop, Share steps on iPhone), `NotificationPrompt` (explains first, then asks the browser on click), `Grid.pwa` helpers for the service worker and push, and `npx grid-pwa init` to write the manifest and service worker. In-app: `NotificationBell` and `NotificationCenter` (popover on wide screens, sheet on phones).
+- Status: `Badge` in lists and tables, `Alert` for the page, `toast()` for results of actions, `Progress` for a task, `Spinner` for a short wait, `Skeleton` while content loads, `EmptyState` when there is nothing yet, `Banner` for a notice across the whole page.
+- Data: `Sortable` to reorder by drag (lists, grids, rows), `Kanban` to move cards between status columns, `FlowGraph` for routing between groups (inputs to channels to outputs), `Table` to compare, sort and select records (with `TableToolbar` for search and bulk actions, resizable columns, a sticky header and `virtual` rows for thousands), `DataList` for one record, `List` for people and mobile rows, `Card` and `CardGrid` for summaries.
+- More data: `Stat` for a metric whose delta colour means good or bad (not up or down), `Timeline` for activity and order history, `CodeBlock` for code with a copy button, `ChatThread` with `ChatMessage` and `ChatComposer` for conversations.
+- Scheduling: `WeekView` and `DayView` for a time grid (DayView with one column per professional or room) with drag to create, move and resize, `MonthView` with "+N more", `Agenda` for phones, `ScheduleToolbar` for Today, previous/next and the view switch.
+- Payments: `PixPayment` charges with Pix (QR code, copia e cola, countdown, status), `pixPayload` builds the code, `QrCode` draws any short text.
+- Audio: `Meter` for live levels, `Knob` for gain and pan, `Fader` for volume in dB, `ChannelStrip` side by side as a mixer, `Spectrum` for frequency, `Waveform` to seek and select in a recording, `Transport` for play and record, `XYPad` for pan and send together.
+- Pages: start from `TemplateLogin`, `TemplateDashboard`, `TemplateTablePage` or `TemplateSettings` (Product), or `TemplateLanding` (Site), or `TemplateMobile` (App). Also `TemplateCheckout` (Pix, card, boleto), `TemplatePricing` (Site), `TemplateOnboarding` and `TemplateError` (404, 500, maintenance).
+- Structure: `Resizable` for panels the user sizes (editors, inspectors), `Tree` for files and nested data, `Menubar` for File/Edit app menus, `NavigationMenu` for site headers with link panels, `Toolbar` for a row of related controls with one tab stop.
+- Layout: `Accordion` for FAQs and optional sections, `Carousel` on sites, `Separator` between groups.
+- Text: the `g-h1` to `g-h3`, `g-text`, `g-link`, `g-code`, `g-pre`, `g-kbd` and `g-quote` classes (see Typography). `g-scroll` gives a scroll box thin square scrollbars.
+- Charts: `Sparkline` for a trend inside a card or row, `BarChart` to compare categories (grouped or horizontal), `LineChart` for change over time. The main series is `ink`, the others `ink-muted` and dashed, gridlines `line`, and status colours only for `thresholds`.
+
+## Iconography
+
+- Use Material Symbols Sharp, filled (FILL 1, weight 400, grade 0, optical size 20), from Google Fonts. Sharp keeps corners square; filled shapes read clearly at 16 to 20px.
+- Icons take the text colour, `ink` or `ink-muted`. Status colours only inside status components.
+- 16px inside controls, 20px in navigation. No emoji.
+- `Icon` and every `icon` prop take any Material Symbols name (`download`, `mic`, `headphones`). The short names from the first release (`caret`, `calendar`, `settings` and so on) still work.
+- `components/bundle.css` loads only the icons Grid itself uses (8 KB instead of 390 KB); add names to its `&icon_names=` list to use others. `package/grid.css` loads the whole font; in production, add `&icon_names=` there too.
+
+## Motion
+
+- 120ms, `cubic-bezier(.2,0,0,1)`, for colour, border and the switch thumb. Popovers fade in over 120ms with a 2px drop.
+- No springs, scaling or shimmer. Transitions turn off under `prefers-reduced-motion`; the spinner keeps stepping because it carries meaning.
+
+## Content
+
+- Short, plain labels: "Save", "Delete project", "Pick a date".
+- Buttons say what happens. Errors say what to do: "Enter a date after today".
+- UI text stays in the product's language. Built-in texts and the default `locale` come from `GridProvider` (see Language); texts you pass as children or props are yours to translate.
+
+## Using it
+
+- In a new project, start from `package/`: `grid.css` (fonts, tokens and component styles) and a Tailwind v4 theme or v3 preset. See `package/README.md`.
+- Otherwise load `tokens.css`, the IBM Plex fonts and `components/bundle.css`. Set `data-theme="light"` or `"dark"` on `<html>`.
+- Choose the variant with `data-density` on `<html>` (see Variants).
+- Wrap the app in `GridProvider` to set the language and locale (see Language).
+- The components here are plain React on `window.Grid`. In a codebase, keep the `g-*` classes and token names, and either keep the components hand-written or rebuild their behaviour on Radix primitives.
+
+## Language
+
+Every built-in text (labels, placeholders, empty states, screen reader announcements) is English by default and can be translated with `GridProvider`. It also gives date, number and chart components their `locale` when they have no `locale` prop.
+
+- Wrap the app once: `h(Grid.GridProvider, { locale: 'pt-BR', strings: Grid.strings.ptBR }, app)`.
+- `Grid.strings.en` lists every key with its English default; `Grid.strings.ptBR` is a complete Brazilian Portuguese dictionary. Keys look like `dialog.close` and `table.selected`.
+- Override single keys by spreading: `strings: { ...Grid.strings.ptBR, 'dialog.close': 'Sair' }`. Missing keys fall back to English.
+- A text prop on a component (`placeholder`, `label`, `emptyText`, `previousLabel`...) always beats the dictionary.
+- Texts with values use `{name}` placeholders, like `'{n} selected'`; `Grid.fmt(template, vars)` fills them. A key ending in `.one` is used when `n` is 1.
+- A new component takes its texts with `var t = useT();` and `t('component.name', vars)`, and adds a row to `STRINGS` in `src/base.js` (key, English, pt-BR). The test in `src/tests/all.js` fails if the two dictionaries drift.

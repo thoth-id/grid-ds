@@ -1,0 +1,27 @@
+# Button
+
+Group: Actions
+
+Import: `import { Button } from '@geisonjr/grid';`
+
+Props:
+
+```ts
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  size?: 'sm' | 'md' | 'lg';
+  loading?: boolean;
+  icon?: IconName;
+}
+```
+
+Triggers an action; one `primary` per view, everything else `secondary` or `ghost`.
+
+- `variant`: `primary` (main action, `primary` fill), `secondary` (default, `line-strong` outline), `ghost` (toolbars, tertiary), `danger` (only for actions that cannot be undone).
+- `size`: `sm`, `md`, `lg`. Leave it unset to follow the density; set it only to match a neighbour.
+- `loading` shows the square spinner and disables the button; keep the label, change it to the ongoing verb ("Saving").
+- `icon` puts a 16px glyph before the label. Icon-only buttons need `aria-label`.
+- Takes every native button prop; `type` defaults to `button`.
+
+Do: label with a verb ("Save", "Export CSV"). Join related buttons with `Group`.
+Don't: use `danger` for "Cancel", or put two `primary` buttons side by side.

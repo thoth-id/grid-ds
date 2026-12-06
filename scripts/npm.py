@@ -1,4 +1,4 @@
-"""Write npm/: the @geisonjr/grid package (ES module, typings, CSS, Tailwind files) from the same sources as assemble.py."""
+"""Write npm/: the @geisonjr/grid package (ES module, typings, CSS, Tailwind files, docs for AI agents) from the same sources as assemble.py."""
 import json, os, re, shutil, sys, tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -26,13 +26,156 @@ package = {
         './tokens.css': './tokens.css',
         './tailwind.css': './tailwind.css',
         './tailwind.preset.js': './tailwind.preset.cjs',
+        './components.json': './components.json',
         './pwa/*': './pwa/*',
     },
     'bin': {'grid-pwa': './bin/grid-pwa.mjs'},
     'sideEffects': ['*.css'],
-    'files': ['index.js', 'index.d.ts', 'grid.css', 'tokens.css', 'tailwind.css', 'tailwind.preset.cjs', 'bin', 'pwa', 'README.md'],
+    'files': ['index.js', 'index.d.ts', 'grid.css', 'tokens.css', 'tailwind.css', 'tailwind.preset.cjs', 'bin', 'pwa', 'docs', 'components.json', 'llms.txt', 'llms-full.txt', 'skill', 'README.md'],
     'peerDependencies': {'react': '>=18', 'react-dom': '>=18'},
 }
+
+
+COMPONENTS = ROOT + '/project/components'
+SKILL = ROOT + '/skill'
+IMPORT = "import {{ {} }} from '@geisonjr/grid'"
+TITLE = 'Grid'
+SUMMARY = 'Grid is a quiet, square design system of React 18 components, design tokens and a Tailwind theme for product dashboards, mobile apps and marketing sites.'
+
+CORE_RULES = [
+    'Square by default: every control, card, popover and badge has no rounded corners. Only radio dots are round.',
+    'Borders, not shadows: separate things with a 1px line. The only shadow is on floating layers (popovers, menus, dialogs).',
+    'Neutral first: build screens from bg, surface, line and ink. The primary action is ink itself, not a brand colour.',
+    'Colour means state: info, success, warning and danger appear only on badges, alerts, banners, validation and destructive actions, always next to a word or an icon, never as decoration. No gradients.',
+    'Neighbours share borders: put related buttons or inputs in `Group` and card collections in `CardGrid`, so there is one line between them, not two.',
+    'One `primary` Button per view; the rest are `secondary` or `ghost`; `danger` only for actions that cannot be undone.',
+    'Type is IBM Plex Sans (IBM Plex Mono for codes and figures), sentence case, no all-caps labels. Icons are Material Symbols Sharp names, never emoji.',
+    'Densities: set `data-density` on `<html>`. `compact` for Product (dashboards, admin), `comfortable` for App (touch, 44px targets), none for Site (marketing). A density changes size and type scale, never colours or components.',
+    'Themes: set `data-theme="light"` or `"dark"` on `<html>`. Use tokens (and Tailwind token classes), never raw hex values.',
+    'Wrap the app in `GridProvider` to set the language: `locale="pt-BR"` with `strings={strings.ptBR}` for Brazilian products. Texts you pass as props or children are yours to translate.',
+    'Use the Brazilian fields (`CpfInput`, `CnpjInput`, `PhoneInput`, `CepInput`) and `Form` with `FormField` for forms instead of hand-built validation.',
+    'Before building anything by hand, check components.json: most patterns (tables, sheets, date pickers) already exist, and the Template* docs show how to compose whole pages.',
+    "Setup: `import '@geisonjr/grid/grid.css'` once (fonts, tokens and every component style), then `import { Button } from '@geisonjr/grid'`. React 18 or newer is a peer dependency.",
+    'Tailwind: v4 imports `@geisonjr/grid/tailwind.css` after `grid.css`; v3 uses the `@geisonjr/grid/tailwind.preset.js` preset. Only `rounded-none` and `rounded-round` exist.',
+]
+
+
+def exported_names(code):
+    m = re.search(r'\nexport \{ (.*?) \};\n', code, re.S)
+    return set(n.strip().split(' as ')[-1] for n in m.group(1).split(','))
+
+
+def find_props(dts, name):
+    """Return (source, member names) of `export interface <Name>Props`, or (None, [])."""
+    m = re.search(r'^export interface ' + name + r'Props\b[^{]*\{', dts, re.M)
+    if not m:
+        return None, []
+    i, depth = m.end(), 1
+    while depth:
+        c = dts[i]
+        depth += (c == '{') - (c == '}')
+        i += 1
+    src = dts[m.start():i]
+    body = src[src.index('{', len(f'export interface {name}Props')) + 1:-1]
+    members, buf, d = [], '', 0
+    for c in body:
+        if c in '{([<':
+            d += 1
+        elif c in '})]>':
+            d -= 1
+        if c in ';\n,' and d == 0:
+            members.append(buf)
+            buf = ''
+        else:
+            buf += c
+    members.append(buf)
+    names = []
+    for mem in members:
+        mm = re.match(r"\s*(?:readonly\s+)?['\"]?([\w-]+)['\"]?\??\s*:", mem)
+        if mm:
+            names.append(mm.group(1))
+    return src, names
+
+
+def first_sentence(readme):
+    paras = [p.strip() for p in readme.split('\n\n')]
+    text = next(p for p in paras if p and not p.startswith('#'))
+    text = ' '.join(text.split())
+    m = re.search(r'[.!?](?=\s|$)', text)
+    return text[:m.end()] if m else text
+
+
+def write_docs(dts, code):
+    exported = exported_names(code)
+    docs = OUT + '/docs'
+    shutil.rmtree(docs, ignore_errors=True)
+    os.makedirs(docs + '/components')
+    rules = open(ROOT + '/project/README.md').read()
+    variants = open(ROOT + '/project/variants.md').read()
+    open(docs + '/README.md', 'w').write('# Grid design rules\n\n' + rules)
+    open(docs + '/variants.md', 'w').write(variants)
+
+    comps = []
+    for name in sorted(os.listdir(COMPONENTS)):
+        readme_path = f'{COMPONENTS}/{name}/README.md'
+        if name == 'Cover' or not os.path.isfile(readme_path):
+            continue
+        readme = open(readme_path).read()
+        card = re.match(r'<!-- @dsCard group="([^"]+)"', open(f'{COMPONENTS}/{name}/preview.html').readline())
+        group = card.group(1) if card else 'Other'
+        imp = IMPORT.format(name) + ';' if name in exported else None
+        props_src, props = find_props(dts, name)
+        head = f'Group: {group}\n\n'
+        if imp:
+            head += f'Import: `{imp}`\n\n'
+        elif name.startswith('Template'):
+            head += 'Import: none. A page template is not exported; copy its structure and build it from the components it lists.\n\n'
+        else:
+            head += 'Import: none, these are CSS classes from `@geisonjr/grid/grid.css`.\n\n'
+        if props_src:
+            head += f'Props:\n\n```ts\n{props_src}\n```\n\n'
+        body = readme.rstrip() + '\n'
+        title, _, rest = body.partition('\n')
+        open(f'{docs}/components/{name}.md', 'w').write(title + '\n\n' + head + rest.lstrip('\n'))
+        comps.append({
+            'name': name,
+            'group': group,
+            'summary': first_sentence(readme),
+            'import': imp.rstrip(';') if imp else None,
+            'props': props,
+            'doc': f'docs/components/{name}.md',
+        })
+    comps.sort(key=lambda c: (c['group'], c['name']))
+    index = {'package': package['name'], 'version': package['version'], 'rules': 'docs/README.md', 'components': comps}
+    open(OUT + '/components.json', 'w').write(json.dumps(index, indent=2) + '\n')
+
+    bullets = ''.join(f'- {r}\n' for r in CORE_RULES)
+    out = f'# {TITLE}\n\n> {SUMMARY}\n\nRead the rules below before writing UI, then open the doc of each component you plan to use. components.json has the same index as data.\n\n## Core rules\n\n{bullets}\n## Docs\n\n'
+    out += '- [Design rules](docs/README.md): principles, colour, type, spacing, "Choosing a component", icons, motion, language.\n'
+    out += '- [Variants](docs/variants.md): Product, App and Site densities.\n'
+    out += '- [components.json](components.json): machine-readable index of every component (name, group, import, props, doc).\n'
+    groups = {}
+    for c in comps:
+        groups.setdefault(c['group'], []).append(c)
+    for g, items in groups.items():
+        out += f'\n## {g}\n\n'
+        for c in items:
+            out += f"- [{c['name']}]({c['doc']}): {c['summary']}\n"
+    open(OUT + '/llms.txt', 'w').write(out)
+
+    full = f'# {TITLE}\n\n> {SUMMARY}\n\n## Core rules\n\n{bullets}\n'
+    full += '# Design rules\n\n' + rules.rstrip() + '\n\n# Variants\n\n' + variants.split('\n', 2)[2].rstrip() + '\n'
+    for c in comps:
+        doc = open(f"{OUT}/{c['doc']}").read().rstrip()
+        full += '\n' + re.sub(r'^# ', '# Component: ', doc, count=1) + '\n'
+    open(OUT + '/llms-full.txt', 'w').write(full)
+    return comps
+
+
+def write_skill():
+    dest = OUT + '/skill'
+    shutil.rmtree(dest, ignore_errors=True)
+    shutil.copytree(SKILL, dest, ignore=shutil.ignore_patterns('__pycache__', '.DS_Store'))
 
 
 def main():
@@ -73,7 +216,9 @@ def main():
         shutil.copy(f'{ROOT}/pwa/{f}', f'{OUT}/pwa/{f}')
     shutil.copy(ROOT + '/pwa/grid-pwa.mjs', OUT + '/bin/grid-pwa.mjs')
     os.chmod(OUT + '/bin/grid-pwa.mjs', 0o755)
-    print(sorted(os.listdir(OUT)), len(pairs), 'exports')
+    comps = write_docs(types, code)
+    write_skill()
+    print(sorted(os.listdir(OUT)), len(pairs), 'exports', len(comps), 'component docs')
 
 
 if __name__ == '__main__':

@@ -15,6 +15,8 @@ A square, quiet design system: one core and three densities (Product `compact`, 
 
 ## Commands
 
+Agents: start with `AGENTS.md`. To build and run every check: `python3 -I scripts/verify.py` (`--quick` skips all densities and screenshots).
+
 Edit `src/`, never the generated files, then:
 
 ```fish

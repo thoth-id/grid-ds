@@ -13,7 +13,7 @@ function Demo() {
   return h('div', {className: 'col'},
     h('div', null, h('div', {className: 'cap'}, 'Tap to latch, hold to talk. Last change: ' + st.how),
       h('div', {className: 'row'},
-        h(G.HoldButton, {icon: 'mic', pressed: st.on, onPressedChange: function (on, how) { set({on: on, how: on ? 'on by ' + how : 'off by ' + how}); }}, 'Talk'),
+        h(G.HoldButton, {icon: 'mic', pressed: st.on, onPressedChange: function (on, how) { set({on: on, how: (on ? 'on' : 'off') + ' (' + how + ')'}); }}, 'Talk'),
         h(G.HoldButton, {icon: 'mic', variant: 'primary', defaultPressed: true}, 'Talk'),
         h(G.HoldButton, {icon: 'fiber_manual_record', size: 'sm', releaseDelay: 400}, 'Record'),
         h(G.HoldButton, {icon: 'mic', disabled: true}, 'Talk'))));

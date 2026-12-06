@@ -901,7 +901,7 @@ export declare function TilePicker(props: TilePickerProps): React.ReactElement;
 export interface HoldButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'> {
   pressed?: boolean;
   defaultPressed?: boolean;
-  onPressedChange?: (pressed: boolean, how: 'latch' | 'hold') => void;
+  onPressedChange?: (pressed: boolean, how: 'press' | 'latch' | 'hold') => void;
   holdThreshold?: number;
   releaseDelay?: number;
   icon?: IconName;

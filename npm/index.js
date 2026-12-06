@@ -3552,7 +3552,7 @@ import * as React from 'react';
   function HoldButton(p) {
     var t = useT(), auto = useId();
     var vs = useControlled(p.pressed, !!p.defaultPressed), on = vs[0], setOn = vs[1];
-    var st = useRef({ on: on, timer: 0, hold: false, down: false, skip: false, rel: 0 });
+    var st = useRef({ on: on, down: false, was: false, at: 0, skip: false, rel: 0 });
     var s = st.current;
     s.on = on;
     var threshold = p.holdThreshold != null ? p.holdThreshold : 300, delay = p.releaseDelay || 0;
@@ -3564,22 +3564,18 @@ import * as React from 'react';
     function start() {
       if (s.down) return;
       clearTimeout(s.rel);
-      s.down = true; s.hold = false;
-      if (s.on) return;
-      s.timer = setTimeout(function () { s.hold = true; set(true, 'hold'); }, threshold);
+      s.down = true; s.was = s.on; s.at = Date.now();
+      if (!s.on) set(true, 'press');
     }
     function end(cancel) {
       if (!s.down) return;
       s.down = false;
-      clearTimeout(s.timer);
-      if (s.hold) {
-        s.hold = false;
-        clearTimeout(s.rel);
-        if (delay > 0) s.rel = setTimeout(function () { set(false, 'hold'); }, delay);
-        else set(false, 'hold');
-      } else if (!cancel) set(!s.on, 'latch');
+      if (s.was) { if (!cancel) set(false, 'latch'); return; }
+      if (!cancel && Date.now() - s.at < threshold) { if (p.onPressedChange) p.onPressedChange(true, 'latch'); return; }
+      if (delay > 0) s.rel = setTimeout(function () { set(false, 'hold'); }, delay);
+      else set(false, 'hold');
     }
-    useEffect(function () { return function () { clearTimeout(s.timer); clearTimeout(s.rel); }; }, []);
+    useEffect(function () { return function () { clearTimeout(s.rel); }; }, []);
     var rest = omit(p, ['pressed', 'defaultPressed', 'onPressedChange', 'holdThreshold', 'releaseDelay', 'icon', 'variant', 'size', 'className', 'children', 'disabled']);
     return h(React.Fragment, null,
       h('button', Object.assign({ type: 'button' }, rest, {

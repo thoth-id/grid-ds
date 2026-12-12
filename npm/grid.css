@@ -1265,7 +1265,7 @@ button.gds-mob-grab:focus-visible{outline:2px solid var(--gds-focus);outline-off
 .gds-pwa-title{display:block;font-weight:600}
 .gds-pwa-body{margin-top:var(--gds-space-1);color:var(--gds-ink-muted)}
 .gds-pwa-action{margin-top:var(--gds-space-3)}
-.gds-pwa-steps{margin:0;padding-left:var(--gds-space-5)}
+.gds-pwa-steps{margin:0;padding-left:0}
 .gds-pwa-steps li+li{margin-top:var(--gds-space-1)}
 .gds-pwa-inline{font-size:16px;vertical-align:middle;color:var(--gds-ink)}
 .gds-pwa-error{margin-top:var(--gds-space-2);color:var(--gds-danger)}

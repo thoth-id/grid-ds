@@ -2,7 +2,7 @@
 
 Group: Data
 
-Import: `import { Tree } from '@thoth-dev/grid';`
+Import: `import { Tree } from '@thoth-dev/grid-ds';`
 
 Props:
 

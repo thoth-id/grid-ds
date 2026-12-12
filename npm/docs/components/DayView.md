@@ -2,7 +2,7 @@
 
 Group: Data
 
-Import: `import { DayView } from '@thoth-dev/grid';`
+Import: `import { DayView } from '@thoth-dev/grid-ds';`
 
 Props:
 

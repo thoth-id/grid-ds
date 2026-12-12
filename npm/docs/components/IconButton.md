@@ -2,7 +2,7 @@
 
 Group: Actions
 
-Import: `import { IconButton } from '@thoth-dev/grid';`
+Import: `import { IconButton } from '@thoth-dev/grid-ds';`
 
 Props:
 

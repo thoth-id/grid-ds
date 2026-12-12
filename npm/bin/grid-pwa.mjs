@@ -102,7 +102,7 @@ function init(o) {
   console.log(`\nFrom a square 1024x1024 PNG named icon.png, on macOS:\n`);
   for (const [f, size] of ICONS) if (typeof size === 'number' && f !== 'icon-512-maskable.png') console.log(`  sips -z ${size} ${size} icon.png --out ${dir}/${f}`);
   console.log(`\nFor icon-512-maskable.png, shrink the logo to about 80% of the canvas and keep the background full-bleed, then export 512x512.`);
-  console.log(`Register the worker in your app with pwa.registerServiceWorker('/sw.js') from @thoth-dev/grid, and serve over HTTPS (localhost is fine).`);
+  console.log(`Register the worker in your app with pwa.registerServiceWorker('/sw.js') from @thoth-dev/grid-ds, and serve over HTTPS (localhost is fine).`);
 }
 
 const args = parse(process.argv.slice(2));

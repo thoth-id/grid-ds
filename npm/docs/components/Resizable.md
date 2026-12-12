@@ -2,7 +2,7 @@
 
 Group: Layout
 
-Import: `import { Resizable } from '@thoth-dev/grid';`
+Import: `import { Resizable } from '@thoth-dev/grid-ds';`
 
 Props:
 

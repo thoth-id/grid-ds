@@ -2,7 +2,7 @@
 
 Group: Overlays
 
-Import: `import { HoverCard } from '@thoth-dev/grid';`
+Import: `import { HoverCard } from '@thoth-dev/grid-ds';`
 
 Props:
 

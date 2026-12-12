@@ -2,7 +2,7 @@
 
 Group: Mobile
 
-Import: `import { ActionSheet } from '@thoth-dev/grid';`
+Import: `import { ActionSheet } from '@thoth-dev/grid-ds';`
 
 Props:
 

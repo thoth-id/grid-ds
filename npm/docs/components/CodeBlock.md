@@ -2,7 +2,7 @@
 
 Group: Data
 
-Import: `import { CodeBlock } from '@thoth-dev/grid';`
+Import: `import { CodeBlock } from '@thoth-dev/grid-ds';`
 
 Props:
 

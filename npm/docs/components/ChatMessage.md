@@ -2,7 +2,7 @@
 
 Group: Data
 
-Import: `import { ChatMessage } from '@thoth-dev/grid';`
+Import: `import { ChatMessage } from '@thoth-dev/grid-ds';`
 
 Props:
 

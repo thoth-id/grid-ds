@@ -2,7 +2,7 @@
 
 Group: Mobile
 
-Import: `import { TabBar } from '@thoth-dev/grid';`
+Import: `import { TabBar } from '@thoth-dev/grid-ds';`
 
 Props:
 

@@ -2,7 +2,7 @@
 
 Group: Data
 
-Import: `import { ChatComposer } from '@thoth-dev/grid';`
+Import: `import { ChatComposer } from '@thoth-dev/grid-ds';`
 
 Props:
 

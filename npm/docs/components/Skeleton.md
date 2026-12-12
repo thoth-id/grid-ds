@@ -2,7 +2,7 @@
 
 Group: Feedback
 
-Import: `import { Skeleton } from '@thoth-dev/grid';`
+Import: `import { Skeleton } from '@thoth-dev/grid-ds';`
 
 Props:
 

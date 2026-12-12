@@ -2,7 +2,7 @@
 
 Group: Feedback
 
-Import: `import { Toaster } from '@thoth-dev/grid';`
+Import: `import { Toaster } from '@thoth-dev/grid-ds';`
 
 Short messages that appear at the bottom right and close on their own after 5 seconds. Call `toast()` from anywhere.
 

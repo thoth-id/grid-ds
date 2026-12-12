@@ -2,7 +2,7 @@
 
 Group: Audio
 
-Import: `import { Transport } from '@thoth-dev/grid';`
+Import: `import { Transport } from '@thoth-dev/grid-ds';`
 
 Props:
 

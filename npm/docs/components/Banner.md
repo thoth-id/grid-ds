@@ -2,7 +2,7 @@
 
 Group: Feedback
 
-Import: `import { Banner } from '@thoth-dev/grid';`
+Import: `import { Banner } from '@thoth-dev/grid-ds';`
 
 Props:
 

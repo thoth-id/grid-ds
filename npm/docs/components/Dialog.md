@@ -2,7 +2,7 @@
 
 Group: Overlays
 
-Import: `import { Dialog } from '@thoth-dev/grid';`
+Import: `import { Dialog } from '@thoth-dev/grid-ds';`
 
 Props:
 

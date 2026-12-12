@@ -2,7 +2,7 @@
 
 Group: Forms
 
-Import: `import { Checkbox } from '@thoth-dev/grid';`
+Import: `import { Checkbox } from '@thoth-dev/grid-ds';`
 
 Props:
 

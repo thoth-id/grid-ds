@@ -2,7 +2,7 @@
 
 Group: Audio
 
-Import: `import { Fader } from '@thoth-dev/grid';`
+Import: `import { Fader } from '@thoth-dev/grid-ds';`
 
 Props:
 

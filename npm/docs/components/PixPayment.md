@@ -2,7 +2,7 @@
 
 Group: Payments
 
-Import: `import { PixPayment } from '@thoth-dev/grid';`
+Import: `import { PixPayment } from '@thoth-dev/grid-ds';`
 
 Props:
 

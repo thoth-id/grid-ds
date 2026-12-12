@@ -2,7 +2,7 @@
 
 Group: Actions
 
-Import: `import { ToggleGroup } from '@thoth-dev/grid';`
+Import: `import { ToggleGroup } from '@thoth-dev/grid-ds';`
 
 Joined toggles; several can be on (filters) or just one with `type="single"`.
 

@@ -2,7 +2,7 @@
 
 Group: Forms
 
-Import: `import { CnpjInput } from '@thoth-dev/grid';`
+Import: `import { CnpjInput } from '@thoth-dev/grid-ds';`
 
 CNPJ field (`00.000.000/0000-00`) with check-digit validation. It accepts the new alphanumeric CNPJ, valid from July 2026.
 

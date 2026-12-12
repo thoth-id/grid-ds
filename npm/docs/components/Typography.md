@@ -2,7 +2,7 @@
 
 Group: Layout
 
-Import: none, these are CSS classes from `@thoth-dev/grid/grid.css`.
+Import: none, these are CSS classes from `@thoth-dev/grid-ds/grid.css`.
 
 CSS classes for text; no components needed.
 

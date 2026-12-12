@@ -2,7 +2,7 @@
 
 Group: Data
 
-Import: `import { Timeline } from '@thoth-dev/grid';`
+Import: `import { Timeline } from '@thoth-dev/grid-ds';`
 
 Props:
 

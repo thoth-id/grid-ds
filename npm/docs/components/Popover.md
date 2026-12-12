@@ -2,7 +2,7 @@
 
 Group: Overlays
 
-Import: `import { Popover } from '@thoth-dev/grid';`
+Import: `import { Popover } from '@thoth-dev/grid-ds';`
 
 Props:
 

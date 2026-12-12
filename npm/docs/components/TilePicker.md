@@ -2,7 +2,7 @@
 
 Group: Actions
 
-Import: `import { TilePicker } from '@thoth-dev/grid';`
+Import: `import { TilePicker } from '@thoth-dev/grid-ds';`
 
 Selectable tiles with a picture area, a title and a caption, for choosing a window, a source, a theme or an icon.
 

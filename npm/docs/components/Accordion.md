@@ -2,7 +2,7 @@
 
 Group: Layout
 
-Import: `import { Accordion } from '@thoth-dev/grid';`
+Import: `import { Accordion } from '@thoth-dev/grid-ds';`
 
 Stack of sections that open and close, split by `line`; also covers a single collapsible.
 

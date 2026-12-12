@@ -2,7 +2,7 @@
 
 Group: Navigation
 
-Import: `import { Sidebar } from '@thoth-dev/grid';`
+Import: `import { Sidebar } from '@thoth-dev/grid-ds';`
 
 Props:
 

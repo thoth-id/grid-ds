@@ -2,7 +2,7 @@
 
 Group: Audio
 
-Import: `import { ChannelStrip } from '@thoth-dev/grid';`
+Import: `import { ChannelStrip } from '@thoth-dev/grid-ds';`
 
 Props:
 

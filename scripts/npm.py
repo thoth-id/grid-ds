@@ -1,4 +1,4 @@
-"""Write npm/: the @thoth-dev/grid package (ES module, typings, CSS, Tailwind files, docs for AI agents) from the same sources as assemble.py."""
+"""Write npm/: the @thoth-dev/grid-ds package (ES module, typings, CSS, Tailwind files, docs for AI agents) from the same sources as assemble.py."""
 import json, os, re, shutil, sys, tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -13,7 +13,7 @@ LITERAL = re.compile(r'  window\.Grid = Object\.assign\(window\.Grid \|\| \{\}, 
 HEAD = '(function () {\n  var React = window.React;\n'
 
 package = {
-    'name': '@thoth-dev/grid',
+    'name': '@thoth-dev/grid-ds',
     'version': '0.1.0',
     'private': True,
     'description': 'Grid design system: square, quiet React 18 components, tokens and a Tailwind theme.',
@@ -40,7 +40,7 @@ package = {
 
 COMPONENTS = ROOT + '/project/components'
 SKILL = ROOT + '/skill'
-IMPORT = "import {{ {} }} from '@thoth-dev/grid'"
+IMPORT = "import {{ {} }} from '@thoth-dev/grid-ds'"
 TITLE = 'Grid'
 SUMMARY = 'Grid is a quiet, square design system of React 18 components, design tokens and a Tailwind theme for product dashboards, mobile apps and marketing sites.'
 
@@ -57,8 +57,8 @@ CORE_RULES = [
     'Wrap the app in `GridProvider` to set the language: `locale="pt-BR"` with `strings={strings.ptBR}` for Brazilian products. Texts you pass as props or children are yours to translate.',
     'Use the Brazilian fields (`CpfInput`, `CnpjInput`, `PhoneInput`, `CepInput`) and `Form` with `FormField` for forms instead of hand-built validation.',
     'Before building anything by hand, check components.json: most patterns (tables, sheets, date pickers) already exist, and the Template* docs show how to compose whole pages.',
-    "Setup: `import '@thoth-dev/grid/grid.css'` once (fonts, tokens and every component style), then `import { Button } from '@thoth-dev/grid'`. React 18 or newer is a peer dependency.",
-    'Tailwind: v4 imports `@thoth-dev/grid/tailwind.css` after `grid.css`; v3 uses the `@thoth-dev/grid/tailwind.preset.js` preset. Only `rounded-none` and `rounded-round` exist.',
+    "Setup: `import '@thoth-dev/grid-ds/grid.css'` once (fonts, tokens and every component style), then `import { Button } from '@thoth-dev/grid-ds'`. React 18 or newer is a peer dependency.",
+    'Tailwind: v4 imports `@thoth-dev/grid-ds/tailwind.css` after `grid.css`; v3 uses the `@thoth-dev/grid-ds/tailwind.preset.js` preset. Only `rounded-none` and `rounded-round` exist.',
 ]
 
 
@@ -133,7 +133,7 @@ def write_docs(dts, code):
         elif name.startswith('Template'):
             head += 'Import: none. A page template is not exported; copy its structure and build it from the components it lists.\n\n'
         else:
-            head += 'Import: none, these are CSS classes from `@thoth-dev/grid/grid.css`.\n\n'
+            head += 'Import: none, these are CSS classes from `@thoth-dev/grid-ds/grid.css`.\n\n'
         if props_src:
             head += f'Props:\n\n```ts\n{props_src}\n```\n\n'
         body = readme.rstrip() + '\n'

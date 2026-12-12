@@ -2,7 +2,7 @@
 
 Group: Data
 
-Import: `import { Kanban } from '@thoth-dev/grid';`
+Import: `import { Kanban } from '@thoth-dev/grid-ds';`
 
 Props:
 

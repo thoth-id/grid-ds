@@ -2,7 +2,7 @@
 
 Group: Actions
 
-Import: `import { Toolbar } from '@thoth-dev/grid';`
+Import: `import { Toolbar } from '@thoth-dev/grid-ds';`
 
 Props:
 

@@ -2,7 +2,7 @@
 
 Group: Forms
 
-Import: `import { Input } from '@thoth-dev/grid';`
+Import: `import { Input } from '@thoth-dev/grid-ds';`
 
 Props:
 

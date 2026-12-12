@@ -2,7 +2,7 @@
 
 Group: Forms
 
-Import: `import { CpfInput } from '@thoth-dev/grid';`
+Import: `import { CpfInput } from '@thoth-dev/grid-ds';`
 
 CPF field (`000.000.000-00`) with check-digit validation.
 

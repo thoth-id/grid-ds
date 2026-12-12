@@ -2,7 +2,7 @@
 
 Group: Layout
 
-Import: `import { AppShell } from '@thoth-dev/grid';`
+Import: `import { AppShell } from '@thoth-dev/grid-ds';`
 
 Props:
 

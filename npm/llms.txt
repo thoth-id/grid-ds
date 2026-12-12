@@ -18,8 +18,8 @@ Read the rules below before writing UI, then open the doc of each component you 
 - Wrap the app in `GridProvider` to set the language: `locale="pt-BR"` with `strings={strings.ptBR}` for Brazilian products. Texts you pass as props or children are yours to translate.
 - Use the Brazilian fields (`CpfInput`, `CnpjInput`, `PhoneInput`, `CepInput`) and `Form` with `FormField` for forms instead of hand-built validation.
 - Before building anything by hand, check components.json: most patterns (tables, sheets, date pickers) already exist, and the Template* docs show how to compose whole pages.
-- Setup: `import '@thoth-dev/grid/grid.css'` once (fonts, tokens and every component style), then `import { Button } from '@thoth-dev/grid'`. React 18 or newer is a peer dependency.
-- Tailwind: v4 imports `@thoth-dev/grid/tailwind.css` after `grid.css`; v3 uses the `@thoth-dev/grid/tailwind.preset.js` preset. Only `rounded-none` and `rounded-round` exist.
+- Setup: `import '@thoth-dev/grid-ds/grid.css'` once (fonts, tokens and every component style), then `import { Button } from '@thoth-dev/grid-ds'`. React 18 or newer is a peer dependency.
+- Tailwind: v4 imports `@thoth-dev/grid-ds/tailwind.css` after `grid.css`; v3 uses the `@thoth-dev/grid-ds/tailwind.preset.js` preset. Only `rounded-none` and `rounded-round` exist.
 
 ## Docs
 

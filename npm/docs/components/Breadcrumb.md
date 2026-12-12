@@ -2,7 +2,7 @@
 
 Group: Navigation
 
-Import: `import { Breadcrumb } from '@thoth-dev/grid';`
+Import: `import { Breadcrumb } from '@thoth-dev/grid-ds';`
 
 Props:
 

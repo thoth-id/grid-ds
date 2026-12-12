@@ -2,7 +2,7 @@
 
 Group: Navigation
 
-Import: `import { Tabs } from '@thoth-dev/grid';`
+Import: `import { Tabs } from '@thoth-dev/grid-ds';`
 
 Props:
 

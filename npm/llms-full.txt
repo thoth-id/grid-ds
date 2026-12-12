@@ -16,8 +16,8 @@
 - Wrap the app in `GridProvider` to set the language: `locale="pt-BR"` with `strings={strings.ptBR}` for Brazilian products. Texts you pass as props or children are yours to translate.
 - Use the Brazilian fields (`CpfInput`, `CnpjInput`, `PhoneInput`, `CepInput`) and `Form` with `FormField` for forms instead of hand-built validation.
 - Before building anything by hand, check components.json: most patterns (tables, sheets, date pickers) already exist, and the Template* docs show how to compose whole pages.
-- Setup: `import '@thoth-dev/grid/grid.css'` once (fonts, tokens and every component style), then `import { Button } from '@thoth-dev/grid'`. React 18 or newer is a peer dependency.
-- Tailwind: v4 imports `@thoth-dev/grid/tailwind.css` after `grid.css`; v3 uses the `@thoth-dev/grid/tailwind.preset.js` preset. Only `rounded-none` and `rounded-round` exist.
+- Setup: `import '@thoth-dev/grid-ds/grid.css'` once (fonts, tokens and every component style), then `import { Button } from '@thoth-dev/grid-ds'`. React 18 or newer is a peer dependency.
+- Tailwind: v4 imports `@thoth-dev/grid-ds/tailwind.css` after `grid.css`; v3 uses the `@thoth-dev/grid-ds/tailwind.preset.js` preset. Only `rounded-none` and `rounded-round` exist.
 
 # Design rules
 
@@ -164,7 +164,7 @@ Change only the product name and logo. Buttons stay `primary`. If a project real
 
 Group: Actions
 
-Import: `import { Button } from '@thoth-dev/grid';`
+Import: `import { Button } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -192,7 +192,7 @@ Don't: use `danger` for "Cancel", or put two `primary` buttons side by side.
 
 Group: Actions
 
-Import: `import { ContextMenu } from '@thoth-dev/grid';`
+Import: `import { ContextMenu } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -211,7 +211,7 @@ Don't: put actions only here.
 
 Group: Actions
 
-Import: `import { DownloadButton } from '@thoth-dev/grid';`
+Import: `import { DownloadButton } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -250,7 +250,7 @@ Don't: reject with details people must read; log them and keep the message short
 
 Group: Actions
 
-Import: `import { DropdownMenu } from '@thoth-dev/grid';`
+Import: `import { DropdownMenu } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -280,7 +280,7 @@ Don't: use it to pick a value; use `Select`.
 
 Group: Actions
 
-Import: `import { Group } from '@thoth-dev/grid';`
+Import: `import { Group } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -301,7 +301,7 @@ Don't: put labelled fields in a horizontal group; labels break the shared edge. 
 
 Group: Actions
 
-Import: `import { HoldButton } from '@thoth-dev/grid';`
+Import: `import { HoldButton } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -334,7 +334,7 @@ Don't: use it for settings or toggles that nobody holds; use `Toggle` or `Switch
 
 Group: Actions
 
-Import: `import { IconButton } from '@thoth-dev/grid';`
+Import: `import { IconButton } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -354,7 +354,7 @@ Don't: use it for the main action of a page; use a labelled `Button`.
 
 Group: Actions
 
-Import: `import { Pad } from '@thoth-dev/grid';`
+Import: `import { Pad } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -391,7 +391,7 @@ Don't: use a pad for a setting that stays on; use `Toggle` or `Switch`.
 
 Group: Actions
 
-Import: `import { SegmentedControl } from '@thoth-dev/grid';`
+Import: `import { SegmentedControl } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -411,7 +411,7 @@ Don't: use for navigation between pages; use `Tabs`.
 
 Group: Actions
 
-Import: `import { TilePicker } from '@thoth-dev/grid';`
+Import: `import { TilePicker } from '@thoth-dev/grid-ds';`
 
 Selectable tiles with a picture area, a title and a caption, for choosing a window, a source, a theme or an icon.
 
@@ -429,7 +429,7 @@ Don't: use it for more than about 30 tiles, or for options that need only text; 
 
 Group: Actions
 
-Import: `import { Toggle } from '@thoth-dev/grid';`
+Import: `import { Toggle } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -448,7 +448,7 @@ Don't: use for settings; use `Switch`.
 
 Group: Actions
 
-Import: `import { ToggleGroup } from '@thoth-dev/grid';`
+Import: `import { ToggleGroup } from '@thoth-dev/grid-ds';`
 
 Joined toggles; several can be on (filters) or just one with `type="single"`.
 
@@ -461,7 +461,7 @@ Don't: use `single` when one must always be on; use `SegmentedControl`.
 
 Group: Actions
 
-Import: `import { Toolbar } from '@thoth-dev/grid';`
+Import: `import { Toolbar } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -488,7 +488,7 @@ Don't: put inputs in it, or more than about ten controls; move the rest into a `
 
 Group: Audio
 
-Import: `import { ChannelStrip } from '@thoth-dev/grid';`
+Import: `import { ChannelStrip } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -529,7 +529,7 @@ Don't: nest strips in cards; the strip already has its own border.
 
 Group: Audio
 
-Import: `import { Fader } from '@thoth-dev/grid';`
+Import: `import { Fader } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -574,7 +574,7 @@ Don't: use it for non-audio values; use `Slider`.
 
 Group: Audio
 
-Import: `import { Knob } from '@thoth-dev/grid';`
+Import: `import { Knob } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -615,7 +615,7 @@ Don't: use it when people need to type an exact value; use an `Input`.
 
 Group: Audio
 
-Import: `import { Meter } from '@thoth-dev/grid';`
+Import: `import { Meter } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -661,7 +661,7 @@ Don't: use it for progress; use `Progress`.
 
 Group: Audio
 
-Import: `import { SendMatrix } from '@thoth-dev/grid';`
+Import: `import { SendMatrix } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -702,7 +702,7 @@ Don't: use it for more than about eight columns; split the mixes or hide some.
 
 Group: Audio
 
-Import: `import { Spectrum } from '@thoth-dev/grid';`
+Import: `import { Spectrum } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -738,7 +738,7 @@ Don't: use it for a few discrete values; use a bar chart.
 
 Group: Audio
 
-Import: `import { Transport } from '@thoth-dev/grid';`
+Import: `import { Transport } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -783,7 +783,7 @@ Don't: leave Record visible when the app cannot record; hide it with `controls`.
 
 Group: Audio
 
-Import: `import { Waveform } from '@thoth-dev/grid';`
+Import: `import { Waveform } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -824,7 +824,7 @@ Don't: feed raw samples; downsample first.
 
 Group: Audio
 
-Import: `import { XYPad } from '@thoth-dev/grid';`
+Import: `import { XYPad } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -866,7 +866,7 @@ Don't: use it for a single value; use `Knob` or `Fader`.
 
 Group: Data
 
-Import: `import { Agenda } from '@thoth-dev/grid';`
+Import: `import { Agenda } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -907,7 +907,7 @@ Don't: hide the status; it is the reason for the Badge.
 
 Group: Data
 
-Import: `import { Avatar } from '@thoth-dev/grid';`
+Import: `import { Avatar } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -926,7 +926,7 @@ Don't: round it; Grid keeps avatars square.
 
 Group: Data
 
-Import: `import { BarChart } from '@thoth-dev/grid';`
+Import: `import { BarChart } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -966,7 +966,7 @@ Don't: use more than three series or colour bars by status; draw a goal as a `th
 
 Group: Data
 
-Import: `import { ChatComposer } from '@thoth-dev/grid';`
+Import: `import { ChatComposer } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -997,7 +997,7 @@ Do: keep the draft if sending fails (control `value` and clear it yourself).
 
 Group: Data
 
-Import: `import { ChatMessage } from '@thoth-dev/grid';`
+Import: `import { ChatMessage } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -1026,7 +1026,7 @@ Do: use it inside `ChatThread`, which sets `grouped` for you.
 
 Group: Data
 
-Import: `import { ChatThread } from '@thoth-dev/grid';`
+Import: `import { ChatThread } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -1052,7 +1052,7 @@ A scrollable conversation with day separators and grouped messages. Pair it with
 
 Group: Data
 
-Import: `import { CodeBlock } from '@thoth-dev/grid';`
+Import: `import { CodeBlock } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -1080,7 +1080,7 @@ Do: use `g-code` for code inside a sentence.
 
 Group: Data
 
-Import: `import { DataList } from '@thoth-dev/grid';`
+Import: `import { DataList } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -1099,7 +1099,7 @@ Don't: use for data that people compare across records; use `Table`.
 
 Group: Data
 
-Import: `import { DayView } from '@thoth-dev/grid';`
+Import: `import { DayView } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -1125,7 +1125,7 @@ Don't: put more than about five resources in one view on a phone; the grid scrol
 
 Group: Data
 
-Import: `import { FlowGraph } from '@thoth-dev/grid';`
+Import: `import { FlowGraph } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -1165,7 +1165,7 @@ Don't: draw more than about 40 edges; dim-on-select helps, but a dense graph sto
 
 Group: Data
 
-Import: `import { Kanban } from '@thoth-dev/grid';`
+Import: `import { Kanban } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -1192,7 +1192,7 @@ Don't: use it as the only way to change a card's status; offer a menu or a field
 
 Group: Data
 
-Import: `import { LineChart } from '@thoth-dev/grid';`
+Import: `import { LineChart } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -1230,7 +1230,7 @@ Don't: fill under the line or use a status colour for a series; use a `threshold
 
 Group: Data
 
-Import: `import { List } from '@thoth-dev/grid';`
+Import: `import { List } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -1249,7 +1249,7 @@ Don't: use when people compare values across rows; use `Table`.
 
 Group: Data
 
-Import: `import { MonthView } from '@thoth-dev/grid';`
+Import: `import { MonthView } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -1287,7 +1287,7 @@ Don't: raise `maxEvents` to show everything; use WeekView or Agenda for busy day
 
 Group: Data
 
-Import: `import { ScheduleToolbar } from '@thoth-dev/grid';`
+Import: `import { ScheduleToolbar } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -1325,7 +1325,7 @@ Don't: offer Month on a phone as the only view; days are too small to read.
 
 Group: Data
 
-Import: `import { Sortable } from '@thoth-dev/grid';`
+Import: `import { Sortable } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -1353,7 +1353,7 @@ Don't: use it as the only way to set an order people care about; offer move up a
 
 Group: Data
 
-Import: `import { Sparkline } from '@thoth-dev/grid';`
+Import: `import { Sparkline } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -1385,7 +1385,7 @@ Don't: use it to read exact values; use `LineChart` or `BarChart`.
 
 Group: Data
 
-Import: `import { Stat } from '@thoth-dev/grid';`
+Import: `import { Stat } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -1417,7 +1417,7 @@ Don't: use a status colour for a delta that is neither good nor bad; use `flat`.
 
 Group: Data
 
-Import: `import { Table } from '@thoth-dev/grid';`
+Import: `import { Table } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -1470,7 +1470,7 @@ Don't: colour whole rows; put a `Badge` in a status column.
 
 Group: Data
 
-Import: `import { Timeline } from '@thoth-dev/grid';`
+Import: `import { Timeline } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -1499,7 +1499,7 @@ Don't: colour every marker; neutral is the normal state.
 
 Group: Data
 
-Import: `import { Tree } from '@thoth-dev/grid';`
+Import: `import { Tree } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -1537,7 +1537,7 @@ Don't: use it for navigation between pages; use `Sidebar`.
 
 Group: Data
 
-Import: `import { WeekView } from '@thoth-dev/grid';`
+Import: `import { WeekView } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -1569,7 +1569,7 @@ Don't: use colour for anything but state; pending and cancelled also carry an ic
 
 Group: Feedback
 
-Import: `import { Alert } from '@thoth-dev/grid';`
+Import: `import { Alert } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -1590,7 +1590,7 @@ Don't: stack more than two; don't use it for success after every save (a short t
 
 Group: Feedback
 
-Import: `import { AlertDialog } from '@thoth-dev/grid';`
+Import: `import { AlertDialog } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -1627,7 +1627,7 @@ Don't: use it for information the person can ignore; use `Alert` or `Banner`.
 
 Group: Feedback
 
-Import: `import { Badge } from '@thoth-dev/grid';`
+Import: `import { Badge } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -1647,7 +1647,7 @@ Don't: use colour tones for categories or tags; use `neutral`.
 
 Group: Feedback
 
-Import: `import { Banner } from '@thoth-dev/grid';`
+Import: `import { Banner } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -1679,7 +1679,7 @@ Don't: stack more than one banner.
 
 Group: Feedback
 
-Import: `import { EmptyState } from '@thoth-dev/grid';`
+Import: `import { EmptyState } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -1698,7 +1698,7 @@ Don't: use jokes or illustrations.
 
 Group: Feedback
 
-Import: `import { NotificationBell } from '@thoth-dev/grid';`
+Import: `import { NotificationBell } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -1723,7 +1723,7 @@ Don't: colour the badge; the count is the signal.
 
 Group: Feedback
 
-Import: `import { NotificationCenter } from '@thoth-dev/grid';`
+Import: `import { NotificationCenter } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -1774,7 +1774,7 @@ Don't: use it for transient results of an action; that is `toast()`.
 
 Group: Feedback
 
-Import: `import { Progress } from '@thoth-dev/grid';`
+Import: `import { Progress } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -1793,7 +1793,7 @@ Don't: use for short waits; use `Spinner`.
 
 Group: Feedback
 
-Import: `import { Skeleton } from '@thoth-dev/grid';`
+Import: `import { Skeleton } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -1812,7 +1812,7 @@ Don't: use it for actions or for waits under 300ms.
 
 Group: Feedback
 
-Import: `import { Spinner } from '@thoth-dev/grid';`
+Import: `import { Spinner } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -1833,7 +1833,7 @@ Don't: use for content with a known shape; show the layout with empty `surface` 
 
 Group: Feedback
 
-Import: `import { Toaster } from '@thoth-dev/grid';`
+Import: `import { Toaster } from '@thoth-dev/grid-ds';`
 
 Short messages that appear at the bottom right and close on their own after 5 seconds. Call `toast()` from anywhere.
 
@@ -1848,7 +1848,7 @@ Don't: put errors that need a decision here; use `Alert` or `Dialog`.
 
 Group: Forms
 
-Import: `import { Calendar } from '@thoth-dev/grid';`
+Import: `import { Calendar } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -1868,7 +1868,7 @@ Don't: use inside a form field; use `DatePicker`.
 
 Group: Forms
 
-Import: `import { CepInput } from '@thoth-dev/grid';`
+Import: `import { CepInput } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -1904,7 +1904,7 @@ Don't: block typing while the request runs.
 
 Group: Forms
 
-Import: `import { Checkbox } from '@thoth-dev/grid';`
+Import: `import { Checkbox } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -1924,7 +1924,7 @@ Don't: use for a setting that applies immediately; use `Switch`.
 
 Group: Forms
 
-Import: `import { ChoiceCards } from '@thoth-dev/grid';`
+Import: `import { ChoiceCards } from '@thoth-dev/grid-ds';`
 
 Options laid out as joined cells, each with a title and a short description; radio or checkbox.
 
@@ -1939,7 +1939,7 @@ Don't: use for long lists; use `Select` or `Combobox`.
 
 Group: Forms
 
-Import: `import { CnpjInput } from '@thoth-dev/grid';`
+Import: `import { CnpjInput } from '@thoth-dev/grid-ds';`
 
 CNPJ field (`00.000.000/0000-00`) with check-digit validation. It accepts the new alphanumeric CNPJ, valid from July 2026.
 
@@ -1957,7 +1957,7 @@ Don't: strip letters before sending the value to your API.
 
 Group: Forms
 
-Import: `import { ColorPicker } from '@thoth-dev/grid';`
+Import: `import { ColorPicker } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -1986,7 +1986,7 @@ Don't: let users recolour the interface itself; Grid stays neutral.
 
 Group: Forms
 
-Import: `import { Combobox } from '@thoth-dev/grid';`
+Import: `import { Combobox } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -2020,7 +2020,7 @@ Don't: use for 2 to 5 options; use `RadioGroup` or `SegmentedControl`.
 
 Group: Forms
 
-Import: `import { CpfInput } from '@thoth-dev/grid';`
+Import: `import { CpfInput } from '@thoth-dev/grid-ds';`
 
 CPF field (`000.000.000-00`) with check-digit validation.
 
@@ -2037,7 +2037,7 @@ Don't: treat a valid CPF as proof of identity; check it on the server too.
 
 Group: Forms
 
-Import: `import { DatePicker } from '@thoth-dev/grid';`
+Import: `import { DatePicker } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -2075,7 +2075,7 @@ Don't: use it for birth dates far in the past; use three inputs or a typed field
 
 Group: Forms
 
-Import: `import { DateRangePicker } from '@thoth-dev/grid';`
+Import: `import { DateRangePicker } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -2116,7 +2116,7 @@ Don't: use it for a single date; use DatePicker.
 
 Group: Forms
 
-Import: `import { FileInput } from '@thoth-dev/grid';`
+Import: `import { FileInput } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -2159,7 +2159,7 @@ Don't: use it to upload on its own; start the upload in `onChange` and report it
 
 Group: Forms
 
-Import: `import { Form } from '@thoth-dev/grid';`
+Import: `import { Form } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -2206,7 +2206,7 @@ Don't: disable `FormSubmit` until the form is valid; people then cannot learn wh
 
 Group: Forms
 
-Import: `import { FormError } from '@thoth-dev/grid';`
+Import: `import { FormError } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -2225,7 +2225,7 @@ Shows the form-level message from `onSubmit` (`formError`, or the generic messag
 
 Group: Forms
 
-Import: `import { FormField } from '@thoth-dev/grid';`
+Import: `import { FormField } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -2267,7 +2267,7 @@ Names must be unique in a form. Built-in messages are translated with `GridProvi
 
 Group: Forms
 
-Import: `import { FormReset } from '@thoth-dev/grid';`
+Import: `import { FormReset } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -2284,7 +2284,7 @@ A `Button` that sets every field back to `initialValues` and clears errors, touc
 
 Group: Forms
 
-Import: `import { FormSubmit } from '@thoth-dev/grid';`
+Import: `import { FormSubmit } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -2301,7 +2301,7 @@ The submit `Button` of a `Form` (primary, `type="submit"`). While the form submi
 
 Group: Forms
 
-Import: `import { Input } from '@thoth-dev/grid';`
+Import: `import { Input } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -2326,7 +2326,7 @@ Don't: use placeholder text as the label.
 
 Group: Forms
 
-Import: `import { InputOTP } from '@thoth-dev/grid';`
+Import: `import { InputOTP } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -2347,7 +2347,7 @@ Don't: use for passwords.
 
 Group: Forms
 
-Import: `import { MaskedInput } from '@thoth-dev/grid';`
+Import: `import { MaskedInput } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -2381,7 +2381,7 @@ Don't: validate in the mask; use `CpfInput` or `CnpjInput` for documents.
 
 Group: Forms
 
-Import: `import { MultiSelect } from '@thoth-dev/grid';`
+Import: `import { MultiSelect } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -2420,7 +2420,7 @@ Don't: use it for fewer than four options; use checkboxes.
 
 Group: Forms
 
-Import: `import { NativeSelect } from '@thoth-dev/grid';`
+Import: `import { NativeSelect } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -2439,7 +2439,7 @@ Don't: use when options need icons or search; use `Select` or `Combobox`.
 
 Group: Forms
 
-Import: `import { NumberInput } from '@thoth-dev/grid';`
+Import: `import { NumberInput } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -2484,7 +2484,7 @@ Don't: use it for codes or phone numbers; use Input.
 
 Group: Forms
 
-Import: `import { PhoneInput } from '@thoth-dev/grid';`
+Import: `import { PhoneInput } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -2509,7 +2509,7 @@ Don't: reject 10-digit numbers; landlines are valid.
 
 Group: Forms
 
-Import: `import { RadioGroup } from '@thoth-dev/grid';`
+Import: `import { RadioGroup } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -2539,7 +2539,7 @@ Don't: use for more than 5 options; use `Select`.
 
 Group: Forms
 
-Import: `import { Select } from '@thoth-dev/grid';`
+Import: `import { Select } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -2570,7 +2570,7 @@ Don't: use it for two options; use `RadioGroup` or `Switch`.
 
 Group: Forms
 
-Import: `import { Slider } from '@thoth-dev/grid';`
+Import: `import { Slider } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -2603,7 +2603,7 @@ Don't: use for exact numbers; use an `Input` of type number.
 
 Group: Forms
 
-Import: `import { Switch } from '@thoth-dev/grid';`
+Import: `import { Switch } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -2623,7 +2623,7 @@ Don't: use inside a form that needs a Save button; use `Checkbox`.
 
 Group: Forms
 
-Import: `import { Textarea } from '@thoth-dev/grid';`
+Import: `import { Textarea } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -2642,7 +2642,7 @@ Don't: use for one-line answers.
 
 Group: Forms
 
-Import: `import { TimePicker } from '@thoth-dev/grid';`
+Import: `import { TimePicker } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -2677,7 +2677,7 @@ Don't: use for durations; use a number `Input` with a unit.
 
 Group: Foundations
 
-Import: `import { GridProvider } from '@thoth-dev/grid';`
+Import: `import { GridProvider } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -2711,7 +2711,7 @@ Don't: edit `Grid.strings.en`; pass a new dictionary object on every render, kee
 
 Group: Layout
 
-Import: `import { Accordion } from '@thoth-dev/grid';`
+Import: `import { Accordion } from '@thoth-dev/grid-ds';`
 
 Stack of sections that open and close, split by `line`; also covers a single collapsible.
 
@@ -2726,7 +2726,7 @@ Don't: hide information most people need; show it.
 
 Group: Layout
 
-Import: `import { AppShell } from '@thoth-dev/grid';`
+Import: `import { AppShell } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -2760,7 +2760,7 @@ Don't: add a second sidebar or a second top bar inside the content.
 
 Group: Layout
 
-Import: `import { Card } from '@thoth-dev/grid';`
+Import: `import { Card } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -2780,7 +2780,7 @@ Don't: nest cards, or add a coloured edge.
 
 Group: Layout
 
-Import: `import { CardGrid } from '@thoth-dev/grid';`
+Import: `import { CardGrid } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -2799,7 +2799,7 @@ Don't: mix cards of very different heights in one row; split them into two grids
 
 Group: Layout
 
-Import: `import { Carousel } from '@thoth-dev/grid';`
+Import: `import { Carousel } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -2819,7 +2819,7 @@ Don't: auto-play, or hide content people need.
 
 Group: Layout
 
-Import: `import { PageHeader } from '@thoth-dev/grid';`
+Import: `import { PageHeader } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -2847,7 +2847,7 @@ Don't: repeat the title in the breadcrumb's last item and again in a card headin
 
 Group: Layout
 
-Import: `import { Resizable } from '@thoth-dev/grid';`
+Import: `import { Resizable } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -2881,7 +2881,7 @@ Don't: use it for two columns that never change; use a plain grid.
 
 Group: Layout
 
-Import: `import { Separator } from '@thoth-dev/grid';`
+Import: `import { Separator } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -2900,7 +2900,7 @@ Don't: stack it next to a border; one line is enough.
 
 Group: Layout
 
-Import: none, these are CSS classes from `@thoth-dev/grid/grid.css`.
+Import: none, these are CSS classes from `@thoth-dev/grid-ds/grid.css`.
 
 CSS classes for text; no components needed.
 
@@ -2915,7 +2915,7 @@ Don't: use colour or italics for emphasis in headings.
 
 Group: Mobile
 
-Import: `import { ActionSheet } from '@thoth-dev/grid';`
+Import: `import { ActionSheet } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -2951,7 +2951,7 @@ Don't: use it for navigation or forms; use `BottomSheet`.
 
 Group: Mobile
 
-Import: `import { AppBar } from '@thoth-dev/grid';`
+Import: `import { AppBar } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -2982,7 +2982,7 @@ Don't: add a third action; move it to a `BottomSheet` or `ActionSheet`.
 
 Group: Mobile
 
-Import: `import { BottomSheet } from '@thoth-dev/grid';`
+Import: `import { BottomSheet } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -3024,7 +3024,7 @@ Don't: nest a sheet in a sheet; use `Dialog` for decisions that need an answer.
 
 Group: Mobile
 
-Import: `import { InstallPrompt } from '@thoth-dev/grid';`
+Import: `import { InstallPrompt } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -3042,7 +3042,7 @@ export interface InstallPromptProps {
 }
 ```
 
-A quiet card that invites people to install the app on their home screen. Pair it with `pwa.init()` at startup (see `@thoth-dev/grid` README, "Install and notifications").
+A quiet card that invites people to install the app on their home screen. Pair it with `pwa.init()` at startup (see `@thoth-dev/grid-ds` README, "Install and notifications").
 
 - Android and desktop (Chrome, Edge): shows an Install button, only after the browser fired `beforeinstallprompt`. The button calls `pwa.promptInstall()`.
 - iOS has no install prompt, so the card shows the steps: Share, Add to Home Screen, Add.
@@ -3061,7 +3061,7 @@ Don't: show it together with a `Banner` or the `NotificationPrompt`.
 
 Group: Mobile
 
-Import: `import { NotificationPrompt } from '@thoth-dev/grid';`
+Import: `import { NotificationPrompt } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -3101,7 +3101,7 @@ Don't: call `pwa.requestNotifications()` on page load, or ask again after the pe
 
 Group: Mobile
 
-Import: `import { TabBar } from '@thoth-dev/grid';`
+Import: `import { TabBar } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -3133,7 +3133,7 @@ Don't: use it for actions or for switching views inside a page (`Tabs`, `Segment
 
 Group: Navigation
 
-Import: `import { Breadcrumb } from '@thoth-dev/grid';`
+Import: `import { Breadcrumb } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -3152,7 +3152,7 @@ Don't: repeat the page title right under it.
 
 Group: Navigation
 
-Import: `import { Command } from '@thoth-dev/grid';`
+Import: `import { Command } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -3173,7 +3173,7 @@ Don't: make it the only way to reach something.
 
 Group: Navigation
 
-Import: `import { Menubar } from '@thoth-dev/grid';`
+Import: `import { Menubar } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -3202,7 +3202,7 @@ Don't: use it on pages; use `NavigationMenu` for site navigation or `DropdownMen
 
 Group: Navigation
 
-Import: `import { NavigationMenu } from '@thoth-dev/grid';`
+Import: `import { NavigationMenu } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -3232,7 +3232,7 @@ Don't: nest panels or put forms in them; use `Popover`.
 
 Group: Navigation
 
-Import: `import { Pagination } from '@thoth-dev/grid';`
+Import: `import { Pagination } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -3252,7 +3252,7 @@ Don't: use for feeds; load more as people scroll.
 
 Group: Navigation
 
-Import: `import { Sidebar } from '@thoth-dev/grid';`
+Import: `import { Sidebar } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -3274,7 +3274,7 @@ Don't: nest more than one level.
 
 Group: Navigation
 
-Import: `import { Stepper } from '@thoth-dev/grid';`
+Import: `import { Stepper } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -3306,7 +3306,7 @@ Don't: use it to move between unrelated pages; use Tabs.
 
 Group: Navigation
 
-Import: `import { Tabs } from '@thoth-dev/grid';`
+Import: `import { Tabs } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -3327,7 +3327,7 @@ Don't: use more than about 6 tabs; use a side navigation.
 
 Group: Overlays
 
-Import: `import { Dialog } from '@thoth-dev/grid';`
+Import: `import { Dialog } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -3360,7 +3360,7 @@ Don't: open a dialog from a dialog.
 
 Group: Overlays
 
-Import: `import { HoverCard } from '@thoth-dev/grid';`
+Import: `import { HoverCard } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -3393,7 +3393,7 @@ Don't: put forms or required details in it; use `Popover`.
 
 Group: Overlays
 
-Import: `import { Popover } from '@thoth-dev/grid';`
+Import: `import { Popover } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -3414,7 +3414,7 @@ Don't: put essential information only in a hover card.
 
 Group: Overlays
 
-Import: `import { Sheet } from '@thoth-dev/grid';`
+Import: `import { Sheet } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -3434,7 +3434,7 @@ Don't: put a whole page flow in it.
 
 Group: Overlays
 
-Import: `import { Tooltip } from '@thoth-dev/grid';`
+Import: `import { Tooltip } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -3453,7 +3453,7 @@ Don't: put anything interactive or essential in it.
 
 Group: Payments
 
-Import: `import { PixPayment } from '@thoth-dev/grid';`
+Import: `import { PixPayment } from '@thoth-dev/grid-ds';`
 
 Props:
 
@@ -3501,7 +3501,7 @@ Don't: show an expired QR; the component replaces it with the warning.
 
 Group: Payments
 
-Import: `import { QrCode } from '@thoth-dev/grid';`
+Import: `import { QrCode } from '@thoth-dev/grid-ds';`
 
 Props:
 

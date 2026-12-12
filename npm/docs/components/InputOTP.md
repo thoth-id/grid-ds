@@ -2,7 +2,7 @@
 
 Group: Forms
 
-Import: `import { InputOTP } from '@thoth-dev/grid';`
+Import: `import { InputOTP } from '@thoth-dev/grid-ds';`
 
 Props:
 

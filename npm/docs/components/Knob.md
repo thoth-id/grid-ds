@@ -2,7 +2,7 @@
 
 Group: Audio
 
-Import: `import { Knob } from '@thoth-dev/grid';`
+Import: `import { Knob } from '@thoth-dev/grid-ds';`
 
 Props:
 

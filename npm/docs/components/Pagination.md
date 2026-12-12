@@ -2,7 +2,7 @@
 
 Group: Navigation
 
-Import: `import { Pagination } from '@thoth-dev/grid';`
+Import: `import { Pagination } from '@thoth-dev/grid-ds';`
 
 Props:
 

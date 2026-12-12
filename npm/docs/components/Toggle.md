@@ -2,7 +2,7 @@
 
 Group: Actions
 
-Import: `import { Toggle } from '@thoth-dev/grid';`
+Import: `import { Toggle } from '@thoth-dev/grid-ds';`
 
 Props:
 

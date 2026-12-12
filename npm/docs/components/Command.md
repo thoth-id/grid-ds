@@ -2,7 +2,7 @@
 
 Group: Navigation
 
-Import: `import { Command } from '@thoth-dev/grid';`
+Import: `import { Command } from '@thoth-dev/grid-ds';`
 
 Props:
 

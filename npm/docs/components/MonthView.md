@@ -2,7 +2,7 @@
 
 Group: Data
 
-Import: `import { MonthView } from '@thoth-dev/grid';`
+Import: `import { MonthView } from '@thoth-dev/grid-ds';`
 
 Props:
 

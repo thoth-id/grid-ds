@@ -2,7 +2,7 @@
 
 Group: Layout
 
-Import: `import { CardGrid } from '@thoth-dev/grid';`
+Import: `import { CardGrid } from '@thoth-dev/grid-ds';`
 
 Props:
 

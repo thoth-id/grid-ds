@@ -2,7 +2,7 @@
 
 Group: Layout
 
-Import: `import { Carousel } from '@thoth-dev/grid';`
+Import: `import { Carousel } from '@thoth-dev/grid-ds';`
 
 Props:
 

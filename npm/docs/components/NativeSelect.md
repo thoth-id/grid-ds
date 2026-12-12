@@ -2,7 +2,7 @@
 
 Group: Forms
 
-Import: `import { NativeSelect } from '@thoth-dev/grid';`
+Import: `import { NativeSelect } from '@thoth-dev/grid-ds';`
 
 Props:
 

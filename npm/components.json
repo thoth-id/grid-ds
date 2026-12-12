@@ -1,5 +1,5 @@
 {
-  "package": "@thoth-dev/grid",
+  "package": "@thoth-dev/grid-ds",
   "version": "0.1.0",
   "rules": "docs/README.md",
   "components": [
@@ -7,7 +7,7 @@
       "name": "Button",
       "group": "Actions",
       "summary": "Triggers an action; one `primary` per view, everything else `secondary` or `ghost`.",
-      "import": "import { Button } from '@thoth-dev/grid'",
+      "import": "import { Button } from '@thoth-dev/grid-ds'",
       "props": [
         "variant",
         "size",
@@ -20,7 +20,7 @@
       "name": "ContextMenu",
       "group": "Actions",
       "summary": "Right-click menu over an area, using the same items as `DropdownMenu`.",
-      "import": "import { ContextMenu } from '@thoth-dev/grid'",
+      "import": "import { ContextMenu } from '@thoth-dev/grid-ds'",
       "props": [
         "items",
         "label",
@@ -34,7 +34,7 @@
       "name": "DownloadButton",
       "group": "Actions",
       "summary": "A button that saves a file and shows what happened.",
-      "import": "import { DownloadButton } from '@thoth-dev/grid'",
+      "import": "import { DownloadButton } from '@thoth-dev/grid-ds'",
       "props": [
         "href",
         "filename",
@@ -46,7 +46,7 @@
       "name": "DropdownMenu",
       "group": "Actions",
       "summary": "Button that opens a list of actions.",
-      "import": "import { DropdownMenu } from '@thoth-dev/grid'",
+      "import": "import { DropdownMenu } from '@thoth-dev/grid-ds'",
       "props": [
         "items",
         "label",
@@ -63,7 +63,7 @@
       "name": "Group",
       "group": "Actions",
       "summary": "Joins neighbouring controls so they share one border line, the core of the grid look.",
-      "import": "import { Group } from '@thoth-dev/grid'",
+      "import": "import { Group } from '@thoth-dev/grid-ds'",
       "props": [
         "label",
         "orientation",
@@ -76,7 +76,7 @@
       "name": "HoldButton",
       "group": "Actions",
       "summary": "Button that you tap to latch on or off, or hold to keep on only while pressed: push-to-talk, hold to record.",
-      "import": "import { HoldButton } from '@thoth-dev/grid'",
+      "import": "import { HoldButton } from '@thoth-dev/grid-ds'",
       "props": [
         "pressed",
         "defaultPressed",
@@ -88,7 +88,7 @@
       "name": "IconButton",
       "group": "Actions",
       "summary": "Square button holding one 16px glyph; same variants and sizes as `Button`.",
-      "import": "import { IconButton } from '@thoth-dev/grid'",
+      "import": "import { IconButton } from '@thoth-dev/grid-ds'",
       "props": [
         "icon",
         "aria-label"
@@ -99,7 +99,7 @@
       "name": "Pad",
       "group": "Actions",
       "summary": "Trigger tile for soundboards, scene launchers and shortcut grids; a real button with a label, an optional key cap and a duration.",
-      "import": "import { Pad } from '@thoth-dev/grid'",
+      "import": "import { Pad } from '@thoth-dev/grid-ds'",
       "props": [
         "label",
         "shortcut",
@@ -117,7 +117,7 @@
       "name": "SegmentedControl",
       "group": "Actions",
       "summary": "Joined row of 2 to 5 mutually exclusive options that switch a view immediately.",
-      "import": "import { SegmentedControl } from '@thoth-dev/grid'",
+      "import": "import { SegmentedControl } from '@thoth-dev/grid-ds'",
       "props": [
         "items",
         "value",
@@ -130,7 +130,7 @@
       "name": "TilePicker",
       "group": "Actions",
       "summary": "Selectable tiles with a picture area, a title and a caption, for choosing a window, a source, a theme or an icon.",
-      "import": "import { TilePicker } from '@thoth-dev/grid'",
+      "import": "import { TilePicker } from '@thoth-dev/grid-ds'",
       "props": [],
       "doc": "docs/components/TilePicker.md"
     },
@@ -138,7 +138,7 @@
       "name": "Toggle",
       "group": "Actions",
       "summary": "Button that stays pressed or not; pressed shows `surface-pressed` with an `ink` border.",
-      "import": "import { Toggle } from '@thoth-dev/grid'",
+      "import": "import { Toggle } from '@thoth-dev/grid-ds'",
       "props": [
         "pressed",
         "defaultPressed",
@@ -150,7 +150,7 @@
       "name": "ToggleGroup",
       "group": "Actions",
       "summary": "Joined toggles; several can be on (filters) or just one with `type=\"single\"`.",
-      "import": "import { ToggleGroup } from '@thoth-dev/grid'",
+      "import": "import { ToggleGroup } from '@thoth-dev/grid-ds'",
       "props": [],
       "doc": "docs/components/ToggleGroup.md"
     },
@@ -158,7 +158,7 @@
       "name": "Toolbar",
       "group": "Actions",
       "summary": "Row of related controls that is one tab stop.",
-      "import": "import { Toolbar } from '@thoth-dev/grid'",
+      "import": "import { Toolbar } from '@thoth-dev/grid-ds'",
       "props": [
         "label",
         "orientation",
@@ -171,7 +171,7 @@
       "name": "ChannelStrip",
       "group": "Audio",
       "summary": "One mixer channel as a bordered column: name, pan `Knob`, `Fader` with its `Meter`, and Mute and Solo toggles.",
-      "import": "import { ChannelStrip } from '@thoth-dev/grid'",
+      "import": "import { ChannelStrip } from '@thoth-dev/grid-ds'",
       "props": [
         "label",
         "level",
@@ -185,7 +185,7 @@
       "name": "Fader",
       "group": "Audio",
       "summary": "Volume slider with a square cap and a dB scale in IBM Plex Mono.",
-      "import": "import { Fader } from '@thoth-dev/grid'",
+      "import": "import { Fader } from '@thoth-dev/grid-ds'",
       "props": [
         "unit",
         "value",
@@ -198,7 +198,7 @@
       "name": "Knob",
       "group": "Audio",
       "summary": "Rotary control with a square body, an arc track and an indicator line.",
-      "import": "import { Knob } from '@thoth-dev/grid'",
+      "import": "import { Knob } from '@thoth-dev/grid-ds'",
       "props": [
         "value",
         "defaultValue",
@@ -210,7 +210,7 @@
       "name": "Meter",
       "group": "Audio",
       "summary": "Segmented level meter: square cells split by 1px gaps, vertical or horizontal, mono or stereo.",
-      "import": "import { Meter } from '@thoth-dev/grid'",
+      "import": "import { Meter } from '@thoth-dev/grid-ds'",
       "props": [
         "value",
         "unit",
@@ -235,7 +235,7 @@
       "name": "SendMatrix",
       "group": "Audio",
       "summary": "Routing grid where each row is a source channel, each column a mix, and each cell one send with a level and an on/off switch.",
-      "import": "import { SendMatrix } from '@thoth-dev/grid'",
+      "import": "import { SendMatrix } from '@thoth-dev/grid-ds'",
       "props": [
         "rows",
         "columns",
@@ -249,7 +249,7 @@
       "name": "Spectrum",
       "group": "Audio",
       "summary": "Frequency analyser on a log axis (100, 1k, 10k) with ink bars or one line over `line` gridlines.",
-      "import": "import { Spectrum } from '@thoth-dev/grid'",
+      "import": "import { Spectrum } from '@thoth-dev/grid-ds'",
       "props": [
         "bins",
         "analyser",
@@ -270,7 +270,7 @@
       "name": "Transport",
       "group": "Audio",
       "summary": "Joined play, stop, record, loop, back and forward buttons with an optional time readout (mm:ss.mmm, Mono, tabular).",
-      "import": "import { Transport } from '@thoth-dev/grid'",
+      "import": "import { Transport } from '@thoth-dev/grid-ds'",
       "props": [
         "playing",
         "defaultPlaying",
@@ -282,7 +282,7 @@
       "name": "Waveform",
       "group": "Audio",
       "summary": "Audio peaks with a time ruler (mm:ss, Mono), a playhead and an optional selected region.",
-      "import": "import { Waveform } from '@thoth-dev/grid'",
+      "import": "import { Waveform } from '@thoth-dev/grid-ds'",
       "props": [
         "peaks",
         "format",
@@ -297,7 +297,7 @@
       "name": "XYPad",
       "group": "Audio",
       "summary": "Square 2D control with crosshair lines and a square handle, for pan on x and a send or depth on y.",
-      "import": "import { XYPad } from '@thoth-dev/grid'",
+      "import": "import { XYPad } from '@thoth-dev/grid-ds'",
       "props": [
         "value",
         "defaultValue",
@@ -309,7 +309,7 @@
       "name": "Agenda",
       "group": "Data",
       "summary": "A list of events grouped by day, each row with its time, title, place and a status Badge.",
-      "import": "import { Agenda } from '@thoth-dev/grid'",
+      "import": "import { Agenda } from '@thoth-dev/grid-ds'",
       "props": [
         "events",
         "date",
@@ -324,7 +324,7 @@
       "name": "Avatar",
       "group": "Data",
       "summary": "Square picture of a person or team, with initials when there is no image.",
-      "import": "import { Avatar } from '@thoth-dev/grid'",
+      "import": "import { Avatar } from '@thoth-dev/grid-ds'",
       "props": [
         "name",
         "src",
@@ -337,7 +337,7 @@
       "name": "BarChart",
       "group": "Data",
       "summary": "Bars for comparing amounts across categories: revenue per month, orders per channel.",
-      "import": "import { BarChart } from '@thoth-dev/grid'",
+      "import": "import { BarChart } from '@thoth-dev/grid-ds'",
       "props": [
         "categories",
         "series",
@@ -353,7 +353,7 @@
       "name": "ChatComposer",
       "group": "Data",
       "summary": "A message box: attach button, a textarea that grows to 6 lines (`maxRows`), and a send button that stays disabled while the text is empty.",
-      "import": "import { ChatComposer } from '@thoth-dev/grid'",
+      "import": "import { ChatComposer } from '@thoth-dev/grid-ds'",
       "props": [
         "value",
         "defaultValue",
@@ -365,7 +365,7 @@
       "name": "ChatMessage",
       "group": "Data",
       "summary": "One message: author, time, a square bubble, file rows and, for your own messages, a status icon.",
-      "import": "import { ChatMessage } from '@thoth-dev/grid'",
+      "import": "import { ChatMessage } from '@thoth-dev/grid-ds'",
       "props": [
         "author",
         "own",
@@ -383,7 +383,7 @@
       "name": "ChatThread",
       "group": "Data",
       "summary": "A scrollable conversation with day separators and grouped messages.",
-      "import": "import { ChatThread } from '@thoth-dev/grid'",
+      "import": "import { ChatThread } from '@thoth-dev/grid-ds'",
       "props": [
         "messages",
         "locale",
@@ -397,7 +397,7 @@
       "name": "CodeBlock",
       "group": "Data",
       "summary": "A block of code with an optional file name, line numbers and a copy button.",
-      "import": "import { CodeBlock } from '@thoth-dev/grid'",
+      "import": "import { CodeBlock } from '@thoth-dev/grid-ds'",
       "props": [
         "code",
         "title",
@@ -412,7 +412,7 @@
       "name": "DataList",
       "group": "Data",
       "summary": "Label and value pairs in rows split by `line`, for detail pages and summaries.",
-      "import": "import { DataList } from '@thoth-dev/grid'",
+      "import": "import { DataList } from '@thoth-dev/grid-ds'",
       "props": [
         "items",
         "className"
@@ -423,7 +423,7 @@
       "name": "DayView",
       "group": "Data",
       "summary": "The same time grid as WeekView for one day, with one column per resource (professionals, rooms, chairs).",
-      "import": "import { DayView } from '@thoth-dev/grid'",
+      "import": "import { DayView } from '@thoth-dev/grid-ds'",
       "props": [
         "resources"
       ],
@@ -433,7 +433,7 @@
       "name": "FlowGraph",
       "group": "Data",
       "summary": "A routing diagram in columns (for example inputs, channels, mixes, outputs).",
-      "import": "import { FlowGraph } from '@thoth-dev/grid'",
+      "import": "import { FlowGraph } from '@thoth-dev/grid-ds'",
       "props": [
         "columns",
         "nodes",
@@ -448,7 +448,7 @@
       "name": "Kanban",
       "group": "Data",
       "summary": "A board of columns that share borders.",
-      "import": "import { Kanban } from '@thoth-dev/grid'",
+      "import": "import { Kanban } from '@thoth-dev/grid-ds'",
       "props": [
         "id"
       ],
@@ -458,7 +458,7 @@
       "name": "LineChart",
       "group": "Data",
       "summary": "Lines for change over time: orders per day, latency per hour.",
-      "import": "import { LineChart } from '@thoth-dev/grid'",
+      "import": "import { LineChart } from '@thoth-dev/grid-ds'",
       "props": [
         "series",
         "height",
@@ -470,7 +470,7 @@
       "name": "List",
       "group": "Data",
       "summary": "Full-width rows split by `line`, each with a title, an optional description and leading and trailing slots.",
-      "import": "import { List } from '@thoth-dev/grid'",
+      "import": "import { List } from '@thoth-dev/grid-ds'",
       "props": [
         "items",
         "label",
@@ -482,7 +482,7 @@
       "name": "MonthView",
       "group": "Data",
       "summary": "A month of days as cells that share borders.",
-      "import": "import { MonthView } from '@thoth-dev/grid'",
+      "import": "import { MonthView } from '@thoth-dev/grid-ds'",
       "props": [
         "events",
         "date",
@@ -497,7 +497,7 @@
       "name": "ScheduleToolbar",
       "group": "Data",
       "summary": "The controls above a schedule: Today, previous and next, the title of the range in the current locale, and a switch between Day, Week, Month and Agenda.",
-      "import": "import { ScheduleToolbar } from '@thoth-dev/grid'",
+      "import": "import { ScheduleToolbar } from '@thoth-dev/grid-ds'",
       "props": [
         "view",
         "date",
@@ -509,7 +509,7 @@
       "name": "Sortable",
       "group": "Data",
       "summary": "Reorder items by dragging: a ghost follows the pointer, a dashed slot shows where the item will land and the others slide out of the way in 150ms.",
-      "import": "import { Sortable } from '@thoth-dev/grid'",
+      "import": "import { Sortable } from '@thoth-dev/grid-ds'",
       "props": [
         "id"
       ],
@@ -519,7 +519,7 @@
       "name": "Sparkline",
       "group": "Data",
       "summary": "A small trend line with no axes, for a metric card or a table row.",
-      "import": "import { Sparkline } from '@thoth-dev/grid'",
+      "import": "import { Sparkline } from '@thoth-dev/grid-ds'",
       "props": [
         "data",
         "height",
@@ -532,7 +532,7 @@
       "name": "Stat",
       "group": "Data",
       "summary": "A metric block: label, value, optional change, a Sparkline and a caption.",
-      "import": "import { Stat } from '@thoth-dev/grid'",
+      "import": "import { Stat } from '@thoth-dev/grid-ds'",
       "props": [
         "label",
         "value",
@@ -550,7 +550,7 @@
       "name": "Table",
       "group": "Data",
       "summary": "Data table where every cell shares one `line`, with a `surface` header row.",
-      "import": "import { Table } from '@thoth-dev/grid'",
+      "import": "import { Table } from '@thoth-dev/grid-ds'",
       "props": [
         "columns",
         "rows",
@@ -568,7 +568,7 @@
       "name": "Timeline",
       "group": "Data",
       "summary": "A vertical history of activity or an order: square markers joined by a 1px line.",
-      "import": "import { Timeline } from '@thoth-dev/grid'",
+      "import": "import { Timeline } from '@thoth-dev/grid-ds'",
       "props": [
         "items",
         "label",
@@ -582,7 +582,7 @@
       "name": "Tree",
       "group": "Data",
       "summary": "File and folder tree with expand, collapse and single selection, following the WAI-ARIA tree view pattern.",
-      "import": "import { Tree } from '@thoth-dev/grid'",
+      "import": "import { Tree } from '@thoth-dev/grid-ds'",
       "props": [
         "items",
         "label",
@@ -597,7 +597,7 @@
       "name": "WeekView",
       "group": "Data",
       "summary": "A time grid with one column per day.",
-      "import": "import { WeekView } from '@thoth-dev/grid'",
+      "import": "import { WeekView } from '@thoth-dev/grid-ds'",
       "props": [
         "weekStart"
       ],
@@ -607,7 +607,7 @@
       "name": "Alert",
       "group": "Feedback",
       "summary": "Inline message about the current page, with a square status icon.",
-      "import": "import { Alert } from '@thoth-dev/grid'",
+      "import": "import { Alert } from '@thoth-dev/grid-ds'",
       "props": [
         "tone",
         "title",
@@ -621,7 +621,7 @@
       "name": "AlertDialog",
       "group": "Feedback",
       "summary": "A modal that interrupts for a decision that matters.",
-      "import": "import { AlertDialog } from '@thoth-dev/grid'",
+      "import": "import { AlertDialog } from '@thoth-dev/grid-ds'",
       "props": [
         "title",
         "description",
@@ -636,7 +636,7 @@
       "name": "Badge",
       "group": "Feedback",
       "summary": "Short status label; the main place where status colour appears.",
-      "import": "import { Badge } from '@thoth-dev/grid'",
+      "import": "import { Badge } from '@thoth-dev/grid-ds'",
       "props": [
         "tone",
         "dot",
@@ -649,7 +649,7 @@
       "name": "Banner",
       "group": "Feedback",
       "summary": "A page-wide notice at the top of a page or app.",
-      "import": "import { Banner } from '@thoth-dev/grid'",
+      "import": "import { Banner } from '@thoth-dev/grid-ds'",
       "props": [
         "tone",
         "title",
@@ -664,7 +664,7 @@
       "name": "EmptyState",
       "group": "Feedback",
       "summary": "What a list or page shows when it has nothing yet: a square icon, a title, one sentence and an action.",
-      "import": "import { EmptyState } from '@thoth-dev/grid'",
+      "import": "import { EmptyState } from '@thoth-dev/grid-ds'",
       "props": [
         "title",
         "description",
@@ -678,7 +678,7 @@
       "name": "NotificationBell",
       "group": "Feedback",
       "summary": "A ghost icon button with a square count badge, the trigger of `NotificationCenter`.",
-      "import": "import { NotificationBell } from '@thoth-dev/grid'",
+      "import": "import { NotificationBell } from '@thoth-dev/grid-ds'",
       "props": [
         "count",
         "label"
@@ -689,7 +689,7 @@
       "name": "NotificationCenter",
       "group": "Feedback",
       "summary": "An in-app notification center: a bell with a count that opens a panel of notifications grouped by day.",
-      "import": "import { NotificationCenter } from '@thoth-dev/grid'",
+      "import": "import { NotificationCenter } from '@thoth-dev/grid-ds'",
       "props": [
         "items",
         "onRead"
@@ -700,7 +700,7 @@
       "name": "Progress",
       "group": "Feedback",
       "summary": "4px bar for a task's progress; indeterminate when there is no `value`.",
-      "import": "import { Progress } from '@thoth-dev/grid'",
+      "import": "import { Progress } from '@thoth-dev/grid-ds'",
       "props": [
         "value",
         "label",
@@ -713,7 +713,7 @@
       "name": "Skeleton",
       "group": "Feedback",
       "summary": "Flat `surface-pressed` block that holds the place of content while it loads.",
-      "import": "import { Skeleton } from '@thoth-dev/grid'",
+      "import": "import { Skeleton } from '@thoth-dev/grid-ds'",
       "props": [
         "width",
         "height",
@@ -725,7 +725,7 @@
       "name": "Spinner",
       "group": "Feedback",
       "summary": "Four squares that light up in turn; shows that something is in progress.",
-      "import": "import { Spinner } from '@thoth-dev/grid'",
+      "import": "import { Spinner } from '@thoth-dev/grid-ds'",
       "props": [
         "size",
         "label",
@@ -737,7 +737,7 @@
       "name": "Toaster",
       "group": "Feedback",
       "summary": "Short messages that appear at the bottom right and close on their own after 5 seconds.",
-      "import": "import { Toaster } from '@thoth-dev/grid'",
+      "import": "import { Toaster } from '@thoth-dev/grid-ds'",
       "props": [],
       "doc": "docs/components/Toaster.md"
     },
@@ -745,7 +745,7 @@
       "name": "Calendar",
       "group": "Forms",
       "summary": "The `DatePicker` month grid on its own, for pages where the calendar is always visible.",
-      "import": "import { Calendar } from '@thoth-dev/grid'",
+      "import": "import { Calendar } from '@thoth-dev/grid-ds'",
       "props": [
         "value",
         "defaultValue",
@@ -757,7 +757,7 @@
       "name": "CepInput",
       "group": "Forms",
       "summary": "Postal code field (`00000-000`).",
-      "import": "import { CepInput } from '@thoth-dev/grid'",
+      "import": "import { CepInput } from '@thoth-dev/grid-ds'",
       "props": [
         "onComplete"
       ],
@@ -767,7 +767,7 @@
       "name": "Checkbox",
       "group": "Forms",
       "summary": "Square box for independent on/off choices and multi-select lists.",
-      "import": "import { Checkbox } from '@thoth-dev/grid'",
+      "import": "import { Checkbox } from '@thoth-dev/grid-ds'",
       "props": [
         "label",
         "indeterminate"
@@ -778,7 +778,7 @@
       "name": "ChoiceCards",
       "group": "Forms",
       "summary": "Options laid out as joined cells, each with a title and a short description; radio or checkbox.",
-      "import": "import { ChoiceCards } from '@thoth-dev/grid'",
+      "import": "import { ChoiceCards } from '@thoth-dev/grid-ds'",
       "props": [],
       "doc": "docs/components/ChoiceCards.md"
     },
@@ -786,7 +786,7 @@
       "name": "CnpjInput",
       "group": "Forms",
       "summary": "CNPJ field (`00.000.000/0000-00`) with check-digit validation.",
-      "import": "import { CnpjInput } from '@thoth-dev/grid'",
+      "import": "import { CnpjInput } from '@thoth-dev/grid-ds'",
       "props": [],
       "doc": "docs/components/CnpjInput.md"
     },
@@ -794,7 +794,7 @@
       "name": "ColorPicker",
       "group": "Forms",
       "summary": "Colour field that opens a saturation and brightness area, a hue bar, preset swatches and a hex input.",
-      "import": "import { ColorPicker } from '@thoth-dev/grid'",
+      "import": "import { ColorPicker } from '@thoth-dev/grid-ds'",
       "props": [
         "value",
         "defaultValue",
@@ -806,7 +806,7 @@
       "name": "Combobox",
       "group": "Forms",
       "summary": "Autocomplete: a text field that filters a list of options as you type.",
-      "import": "import { Combobox } from '@thoth-dev/grid'",
+      "import": "import { Combobox } from '@thoth-dev/grid-ds'",
       "props": [
         "options",
         "value",
@@ -819,7 +819,7 @@
       "name": "CpfInput",
       "group": "Forms",
       "summary": "CPF field (`000.000.000-00`) with check-digit validation.",
-      "import": "import { CpfInput } from '@thoth-dev/grid'",
+      "import": "import { CpfInput } from '@thoth-dev/grid-ds'",
       "props": [],
       "doc": "docs/components/CpfInput.md"
     },
@@ -827,7 +827,7 @@
       "name": "DatePicker",
       "group": "Forms",
       "summary": "Date field that opens a month grid of joined square cells.",
-      "import": "import { DatePicker } from '@thoth-dev/grid'",
+      "import": "import { DatePicker } from '@thoth-dev/grid-ds'",
       "props": [
         "value",
         "defaultValue",
@@ -839,7 +839,7 @@
       "name": "DateRangePicker",
       "group": "Forms",
       "summary": "Date field for a start and an end day.",
-      "import": "import { DateRangePicker } from '@thoth-dev/grid'",
+      "import": "import { DateRangePicker } from '@thoth-dev/grid-ds'",
       "props": [
         "value",
         "defaultValue",
@@ -851,7 +851,7 @@
       "name": "FileInput",
       "group": "Forms",
       "summary": "A dashed drop zone with a real \"browse\" button, and a joined list of the chosen files below it.",
-      "import": "import { FileInput } from '@thoth-dev/grid'",
+      "import": "import { FileInput } from '@thoth-dev/grid-ds'",
       "props": [
         "files",
         "defaultFiles",
@@ -863,7 +863,7 @@
       "name": "Form",
       "group": "Forms",
       "summary": "Holds the values, touched state and errors of a form, validates, and submits.",
-      "import": "import { Form } from '@thoth-dev/grid'",
+      "import": "import { Form } from '@thoth-dev/grid-ds'",
       "props": [
         "initialValues",
         "validate",
@@ -875,7 +875,7 @@
       "name": "FormError",
       "group": "Forms",
       "summary": "Shows the form-level message from `onSubmit` (`formError`, or the generic message when it throws) as a danger `Alert`.",
-      "import": "import { FormError } from '@thoth-dev/grid'",
+      "import": "import { FormError } from '@thoth-dev/grid-ds'",
       "props": [
         "className"
       ],
@@ -885,7 +885,7 @@
       "name": "FormField",
       "group": "Forms",
       "summary": "One field of a `Form`: label, hint, error, and the control wired to the form state.",
-      "import": "import { FormField } from '@thoth-dev/grid'",
+      "import": "import { FormField } from '@thoth-dev/grid-ds'",
       "props": [
         "name",
         "label",
@@ -901,7 +901,7 @@
       "name": "FormReset",
       "group": "Forms",
       "summary": "A `Button` that sets every field back to `initialValues` and clears errors, touched state and server messages.",
-      "import": "import { FormReset } from '@thoth-dev/grid'",
+      "import": "import { FormReset } from '@thoth-dev/grid-ds'",
       "props": [],
       "doc": "docs/components/FormReset.md"
     },
@@ -909,7 +909,7 @@
       "name": "FormSubmit",
       "group": "Forms",
       "summary": "The submit `Button` of a `Form` (primary, `type=\"submit\"`).",
-      "import": "import { FormSubmit } from '@thoth-dev/grid'",
+      "import": "import { FormSubmit } from '@thoth-dev/grid-ds'",
       "props": [],
       "doc": "docs/components/FormSubmit.md"
     },
@@ -917,7 +917,7 @@
       "name": "Input",
       "group": "Forms",
       "summary": "Single-line text field with label, hint and error built in.",
-      "import": "import { Input } from '@thoth-dev/grid'",
+      "import": "import { Input } from '@thoth-dev/grid-ds'",
       "props": [
         "prefix",
         "suffix"
@@ -928,7 +928,7 @@
       "name": "InputOTP",
       "group": "Forms",
       "summary": "One square cell per character of a code, joined, in IBM Plex Mono.",
-      "import": "import { InputOTP } from '@thoth-dev/grid'",
+      "import": "import { InputOTP } from '@thoth-dev/grid-ds'",
       "props": [
         "length",
         "groupSize",
@@ -943,7 +943,7 @@
       "name": "MaskedInput",
       "group": "Forms",
       "summary": "Text field that formats what you type with a mask.",
-      "import": "import { MaskedInput } from '@thoth-dev/grid'",
+      "import": "import { MaskedInput } from '@thoth-dev/grid-ds'",
       "props": [
         "mask",
         "formatted"
@@ -954,7 +954,7 @@
       "name": "MultiSelect",
       "group": "Forms",
       "summary": "A tags input.",
-      "import": "import { MultiSelect } from '@thoth-dev/grid'",
+      "import": "import { MultiSelect } from '@thoth-dev/grid-ds'",
       "props": [
         "options",
         "value",
@@ -967,7 +967,7 @@
       "name": "NativeSelect",
       "group": "Forms",
       "summary": "The browser's own select, styled like `Input`.",
-      "import": "import { NativeSelect } from '@thoth-dev/grid'",
+      "import": "import { NativeSelect } from '@thoth-dev/grid-ds'",
       "props": [
         "options",
         "placeholder"
@@ -978,7 +978,7 @@
       "name": "NumberInput",
       "group": "Forms",
       "summary": "A number field with joined minus and plus buttons.",
-      "import": "import { NumberInput } from '@thoth-dev/grid'",
+      "import": "import { NumberInput } from '@thoth-dev/grid-ds'",
       "props": [
         "value",
         "defaultValue",
@@ -990,7 +990,7 @@
       "name": "PhoneInput",
       "group": "Forms",
       "summary": "Brazilian phone field.",
-      "import": "import { PhoneInput } from '@thoth-dev/grid'",
+      "import": "import { PhoneInput } from '@thoth-dev/grid-ds'",
       "props": [
         "showCountryCode"
       ],
@@ -1000,7 +1000,7 @@
       "name": "RadioGroup",
       "group": "Forms",
       "summary": "One choice from 2 to 5 visible options.",
-      "import": "import { RadioGroup } from '@thoth-dev/grid'",
+      "import": "import { RadioGroup } from '@thoth-dev/grid-ds'",
       "props": [
         "options",
         "value",
@@ -1013,7 +1013,7 @@
       "name": "Select",
       "group": "Forms",
       "summary": "Single choice from a short list, opened as a square listbox under the trigger.",
-      "import": "import { Select } from '@thoth-dev/grid'",
+      "import": "import { Select } from '@thoth-dev/grid-ds'",
       "props": [
         "options",
         "value",
@@ -1026,7 +1026,7 @@
       "name": "Slider",
       "group": "Forms",
       "summary": "Native range input with a square thumb and a filled track.",
-      "import": "import { Slider } from '@thoth-dev/grid'",
+      "import": "import { Slider } from '@thoth-dev/grid-ds'",
       "props": [
         "value",
         "defaultValue",
@@ -1038,7 +1038,7 @@
       "name": "Switch",
       "group": "Forms",
       "summary": "Square toggle for a setting that takes effect immediately.",
-      "import": "import { Switch } from '@thoth-dev/grid'",
+      "import": "import { Switch } from '@thoth-dev/grid-ds'",
       "props": [
         "aria-label",
         "aria-labelledby",
@@ -1052,7 +1052,7 @@
       "name": "Textarea",
       "group": "Forms",
       "summary": "Multi-line text field with label, hint and error.",
-      "import": "import { Textarea } from '@thoth-dev/grid'",
+      "import": "import { Textarea } from '@thoth-dev/grid-ds'",
       "props": [],
       "doc": "docs/components/Textarea.md"
     },
@@ -1060,7 +1060,7 @@
       "name": "TimePicker",
       "group": "Forms",
       "summary": "24-hour time field that opens two scrolling columns, hours and minutes, in IBM Plex Mono.",
-      "import": "import { TimePicker } from '@thoth-dev/grid'",
+      "import": "import { TimePicker } from '@thoth-dev/grid-ds'",
       "props": [
         "value",
         "defaultValue",
@@ -1072,7 +1072,7 @@
       "name": "GridProvider",
       "group": "Foundations",
       "summary": "Translates every built-in text (labels, placeholders, screen reader announcements) and sets the default locale for dates, numbers and charts.",
-      "import": "import { GridProvider } from '@thoth-dev/grid'",
+      "import": "import { GridProvider } from '@thoth-dev/grid-ds'",
       "props": [
         "strings",
         "locale",
@@ -1084,7 +1084,7 @@
       "name": "Accordion",
       "group": "Layout",
       "summary": "Stack of sections that open and close, split by `line`; also covers a single collapsible.",
-      "import": "import { Accordion } from '@thoth-dev/grid'",
+      "import": "import { Accordion } from '@thoth-dev/grid-ds'",
       "props": [],
       "doc": "docs/components/Accordion.md"
     },
@@ -1092,7 +1092,7 @@
       "name": "AppShell",
       "group": "Layout",
       "summary": "Page frame for the Product variant: a `Sidebar` on the left, a top bar and a scrolling content area.",
-      "import": "import { AppShell } from '@thoth-dev/grid'",
+      "import": "import { AppShell } from '@thoth-dev/grid-ds'",
       "props": [
         "sections",
         "header",
@@ -1112,7 +1112,7 @@
       "name": "Card",
       "group": "Layout",
       "summary": "Bordered container with optional header, body and footer, each split by `line`.",
-      "import": "import { Card } from '@thoth-dev/grid'",
+      "import": "import { Card } from '@thoth-dev/grid-ds'",
       "props": [
         "title",
         "description",
@@ -1127,7 +1127,7 @@
       "name": "CardGrid",
       "group": "Layout",
       "summary": "Lays cards out in a responsive grid where neighbours share one border line instead of gaps.",
-      "import": "import { CardGrid } from '@thoth-dev/grid'",
+      "import": "import { CardGrid } from '@thoth-dev/grid-ds'",
       "props": [
         "minWidth",
         "className",
@@ -1139,7 +1139,7 @@
       "name": "Carousel",
       "group": "Layout",
       "summary": "Row of slides that scrolls sideways and snaps, with joined previous and next buttons.",
-      "import": "import { Carousel } from '@thoth-dev/grid'",
+      "import": "import { Carousel } from '@thoth-dev/grid-ds'",
       "props": [
         "label",
         "slideWidth",
@@ -1152,7 +1152,7 @@
       "name": "PageHeader",
       "group": "Layout",
       "summary": "Title block for a page: optional breadcrumb, `h1` title, description, actions on the right, optional tabs, and a `line` underneath.",
-      "import": "import { PageHeader } from '@thoth-dev/grid'",
+      "import": "import { PageHeader } from '@thoth-dev/grid-ds'",
       "props": [
         "title",
         "description",
@@ -1167,7 +1167,7 @@
       "name": "Resizable",
       "group": "Layout",
       "summary": "Panels split by 1px lines that you drag to change their sizes.",
-      "import": "import { Resizable } from '@thoth-dev/grid'",
+      "import": "import { Resizable } from '@thoth-dev/grid-ds'",
       "props": [
         "direction",
         "sizes",
@@ -1180,7 +1180,7 @@
       "name": "Separator",
       "group": "Layout",
       "summary": "1px `line` rule, horizontal or vertical.",
-      "import": "import { Separator } from '@thoth-dev/grid'",
+      "import": "import { Separator } from '@thoth-dev/grid-ds'",
       "props": [
         "orientation",
         "className"
@@ -1199,7 +1199,7 @@
       "name": "ActionSheet",
       "group": "Mobile",
       "summary": "A `BottomSheet` preset for a short list of actions, with a Cancel button at the bottom.",
-      "import": "import { ActionSheet } from '@thoth-dev/grid'",
+      "import": "import { ActionSheet } from '@thoth-dev/grid-ds'",
       "props": [
         "title",
         "label",
@@ -1214,7 +1214,7 @@
       "name": "AppBar",
       "group": "Mobile",
       "summary": "Top app bar for the App variant: an optional back button, a title that truncates, up to two trailing actions, safe-area top padding and a 1px bottom line.",
-      "import": "import { AppBar } from '@thoth-dev/grid'",
+      "import": "import { AppBar } from '@thoth-dev/grid-ds'",
       "props": [
         "title",
         "onBack"
@@ -1225,7 +1225,7 @@
       "name": "BottomSheet",
       "group": "Mobile",
       "summary": "A modal sheet that rises from the bottom, with a square drag handle, snap points and drag to dismiss.",
-      "import": "import { BottomSheet } from '@thoth-dev/grid'",
+      "import": "import { BottomSheet } from '@thoth-dev/grid-ds'",
       "props": [
         "title",
         "label",
@@ -1239,7 +1239,7 @@
       "name": "InstallPrompt",
       "group": "Mobile",
       "summary": "A quiet card that invites people to install the app on their home screen.",
-      "import": "import { InstallPrompt } from '@thoth-dev/grid'",
+      "import": "import { InstallPrompt } from '@thoth-dev/grid-ds'",
       "props": [
         "name",
         "variant",
@@ -1255,7 +1255,7 @@
       "name": "NotificationPrompt",
       "group": "Mobile",
       "summary": "A soft ask for web notifications.",
-      "import": "import { NotificationPrompt } from '@thoth-dev/grid'",
+      "import": "import { NotificationPrompt } from '@thoth-dev/grid-ds'",
       "props": [
         "title",
         "description",
@@ -1273,7 +1273,7 @@
       "name": "TabBar",
       "group": "Mobile",
       "summary": "Bottom navigation for the App variant: 3 to 5 items, each an icon over a label, with an optional badge count.",
-      "import": "import { TabBar } from '@thoth-dev/grid'",
+      "import": "import { TabBar } from '@thoth-dev/grid-ds'",
       "props": [
         "items",
         "value",
@@ -1286,7 +1286,7 @@
       "name": "Breadcrumb",
       "group": "Navigation",
       "summary": "Path from the top of the app to the current page, separated by `/`.",
-      "import": "import { Breadcrumb } from '@thoth-dev/grid'",
+      "import": "import { Breadcrumb } from '@thoth-dev/grid-ds'",
       "props": [
         "items"
       ],
@@ -1296,7 +1296,7 @@
       "name": "Command",
       "group": "Navigation",
       "summary": "Search box over a grouped list of pages and actions, run with the keyboard.",
-      "import": "import { Command } from '@thoth-dev/grid'",
+      "import": "import { Command } from '@thoth-dev/grid-ds'",
       "props": [
         "groups",
         "placeholder",
@@ -1310,7 +1310,7 @@
       "name": "Menubar",
       "group": "Navigation",
       "summary": "Row of menus such as File, Edit and View for desktop-style apps.",
-      "import": "import { Menubar } from '@thoth-dev/grid'",
+      "import": "import { Menubar } from '@thoth-dev/grid-ds'",
       "props": [
         "menus",
         "label",
@@ -1323,7 +1323,7 @@
       "name": "NavigationMenu",
       "group": "Navigation",
       "summary": "Site header navigation.",
-      "import": "import { NavigationMenu } from '@thoth-dev/grid'",
+      "import": "import { NavigationMenu } from '@thoth-dev/grid-ds'",
       "props": [
         "items",
         "label",
@@ -1336,7 +1336,7 @@
       "name": "Pagination",
       "group": "Navigation",
       "summary": "Joined page buttons with previous and next; long ranges collapse with an ellipsis.",
-      "import": "import { Pagination } from '@thoth-dev/grid'",
+      "import": "import { Pagination } from '@thoth-dev/grid-ds'",
       "props": [
         "pageCount",
         "page",
@@ -1349,7 +1349,7 @@
       "name": "Sidebar",
       "group": "Navigation",
       "summary": "Left navigation column on `surface`, with sections, icons, counts, a header and a footer.",
-      "import": "import { Sidebar } from '@thoth-dev/grid'",
+      "import": "import { Sidebar } from '@thoth-dev/grid-ds'",
       "props": [
         "sections",
         "header",
@@ -1363,7 +1363,7 @@
       "name": "Stepper",
       "group": "Navigation",
       "summary": "Step indicator for a wizard, drawn as joined square cells that share borders.",
-      "import": "import { Stepper } from '@thoth-dev/grid'",
+      "import": "import { Stepper } from '@thoth-dev/grid-ds'",
       "props": [
         "steps",
         "current",
@@ -1376,7 +1376,7 @@
       "name": "Tabs",
       "group": "Navigation",
       "summary": "Switches between panels of one page; the active tab has a 2px `ink` underline.",
-      "import": "import { Tabs } from '@thoth-dev/grid'",
+      "import": "import { Tabs } from '@thoth-dev/grid-ds'",
       "props": [
         "items",
         "value",
@@ -1389,7 +1389,7 @@
       "name": "Dialog",
       "group": "Overlays",
       "summary": "Modal window over an `scrim` backdrop, with header, body and footer split by `line`.",
-      "import": "import { Dialog } from '@thoth-dev/grid'",
+      "import": "import { Dialog } from '@thoth-dev/grid-ds'",
       "props": [
         "title",
         "description",
@@ -1401,7 +1401,7 @@
       "name": "HoverCard",
       "group": "Overlays",
       "summary": "A square card that previews a link or a name when the pointer rests on it or it gets keyboard focus.",
-      "import": "import { HoverCard } from '@thoth-dev/grid'",
+      "import": "import { HoverCard } from '@thoth-dev/grid-ds'",
       "props": [
         "trigger",
         "children",
@@ -1415,7 +1415,7 @@
       "name": "Popover",
       "group": "Overlays",
       "summary": "Floating panel anchored under a trigger, for small forms and details.",
-      "import": "import { Popover } from '@thoth-dev/grid'",
+      "import": "import { Popover } from '@thoth-dev/grid-ds'",
       "props": [
         "trigger",
         "label",
@@ -1431,7 +1431,7 @@
       "name": "Sheet",
       "group": "Overlays",
       "summary": "Panel that slides in from an edge over an `scrim`: filters, details, mobile menus.",
-      "import": "import { Sheet } from '@thoth-dev/grid'",
+      "import": "import { Sheet } from '@thoth-dev/grid-ds'",
       "props": [
         "side"
       ],
@@ -1441,7 +1441,7 @@
       "name": "Tooltip",
       "group": "Overlays",
       "summary": "Short `ink` label that names a control on hover or focus.",
-      "import": "import { Tooltip } from '@thoth-dev/grid'",
+      "import": "import { Tooltip } from '@thoth-dev/grid-ds'",
       "props": [
         "content",
         "side",
@@ -1455,7 +1455,7 @@
       "name": "PixPayment",
       "group": "Payments",
       "summary": "Everything a payer needs to pay with Pix: amount, QR code, the \"copia e cola\" code with a Copy button, a countdown and the payment status.",
-      "import": "import { PixPayment } from '@thoth-dev/grid'",
+      "import": "import { PixPayment } from '@thoth-dev/grid-ds'",
       "props": [
         "payload",
         "pixKey",
@@ -1475,7 +1475,7 @@
       "name": "QrCode",
       "group": "Payments",
       "summary": "A QR code drawn as one SVG path, with no dependency.",
-      "import": "import { QrCode } from '@thoth-dev/grid'",
+      "import": "import { QrCode } from '@thoth-dev/grid-ds'",
       "props": [
         "value",
         "size",

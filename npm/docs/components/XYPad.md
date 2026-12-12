@@ -2,7 +2,7 @@
 
 Group: Audio
 
-Import: `import { XYPad } from '@thoth-dev/grid';`
+Import: `import { XYPad } from '@thoth-dev/grid-ds';`
 
 Props:
 

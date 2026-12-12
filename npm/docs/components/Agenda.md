@@ -2,7 +2,7 @@
 
 Group: Data
 
-Import: `import { Agenda } from '@thoth-dev/grid';`
+Import: `import { Agenda } from '@thoth-dev/grid-ds';`
 
 Props:
 

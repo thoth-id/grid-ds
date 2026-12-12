@@ -2,7 +2,7 @@
 
 Group: Actions
 
-Import: `import { Group } from '@thoth-dev/grid';`
+Import: `import { Group } from '@thoth-dev/grid-ds';`
 
 Props:
 

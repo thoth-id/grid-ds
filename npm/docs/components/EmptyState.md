@@ -2,7 +2,7 @@
 
 Group: Feedback
 
-Import: `import { EmptyState } from '@thoth-dev/grid';`
+Import: `import { EmptyState } from '@thoth-dev/grid-ds';`
 
 Props:
 

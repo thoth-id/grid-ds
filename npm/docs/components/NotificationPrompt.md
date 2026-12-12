@@ -2,7 +2,7 @@
 
 Group: Mobile
 
-Import: `import { NotificationPrompt } from '@thoth-dev/grid';`
+Import: `import { NotificationPrompt } from '@thoth-dev/grid-ds';`
 
 Props:
 

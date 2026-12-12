@@ -2,7 +2,7 @@
 
 Group: Forms
 
-Import: `import { Combobox } from '@thoth-dev/grid';`
+Import: `import { Combobox } from '@thoth-dev/grid-ds';`
 
 Props:
 

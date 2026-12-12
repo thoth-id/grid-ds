@@ -2,7 +2,7 @@
 
 Group: Overlays
 
-Import: `import { Sheet } from '@thoth-dev/grid';`
+Import: `import { Sheet } from '@thoth-dev/grid-ds';`
 
 Props:
 

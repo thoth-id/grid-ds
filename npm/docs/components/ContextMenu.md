@@ -2,7 +2,7 @@
 
 Group: Actions
 
-Import: `import { ContextMenu } from '@thoth-dev/grid';`
+Import: `import { ContextMenu } from '@thoth-dev/grid-ds';`
 
 Props:
 

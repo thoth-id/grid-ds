@@ -2,7 +2,7 @@
 
 Group: Forms
 
-Import: `import { FormError } from '@thoth-dev/grid';`
+Import: `import { FormError } from '@thoth-dev/grid-ds';`
 
 Props:
 

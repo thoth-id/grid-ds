@@ -2,7 +2,7 @@
 
 Group: Forms
 
-Import: `import { Calendar } from '@thoth-dev/grid';`
+Import: `import { Calendar } from '@thoth-dev/grid-ds';`
 
 Props:
 

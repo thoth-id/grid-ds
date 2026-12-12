@@ -2,7 +2,7 @@
 
 Group: Forms
 
-Import: `import { CepInput } from '@thoth-dev/grid';`
+Import: `import { CepInput } from '@thoth-dev/grid-ds';`
 
 Props:
 

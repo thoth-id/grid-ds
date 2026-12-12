@@ -2,7 +2,7 @@
 
 Group: Feedback
 
-Import: `import { Spinner } from '@geisonjr/grid';`
+Import: `import { Spinner } from '@thoth-dev/grid';`
 
 Props:
 

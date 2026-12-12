@@ -1,4 +1,4 @@
-"""Write npm/: the @geisonjr/grid package (ES module, typings, CSS, Tailwind files, docs for AI agents) from the same sources as assemble.py."""
+"""Write npm/: the @thoth-dev/grid package (ES module, typings, CSS, Tailwind files, docs for AI agents) from the same sources as assemble.py."""
 import json, os, re, shutil, sys, tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -13,10 +13,12 @@ LITERAL = re.compile(r'  window\.Grid = Object\.assign\(window\.Grid \|\| \{\}, 
 HEAD = '(function () {\n  var React = window.React;\n'
 
 package = {
-    'name': '@geisonjr/grid',
+    'name': '@thoth-dev/grid',
     'version': '0.1.0',
     'private': True,
     'description': 'Grid design system: square, quiet React 18 components, tokens and a Tailwind theme.',
+    'license': 'MIT',
+    'repository': {'type': 'git', 'url': 'git+https://github.com/thoth-id/grid-ds.git', 'directory': 'npm'},
     'type': 'module',
     'main': './index.js',
     'types': './index.d.ts',
@@ -31,14 +33,14 @@ package = {
     },
     'bin': {'grid-pwa': './bin/grid-pwa.mjs'},
     'sideEffects': ['*.css'],
-    'files': ['index.js', 'index.d.ts', 'grid.css', 'tokens.css', 'tailwind.css', 'tailwind.preset.cjs', 'bin', 'pwa', 'docs', 'components.json', 'llms.txt', 'llms-full.txt', 'skill', 'README.md'],
+    'files': ['index.js', 'index.d.ts', 'grid.css', 'tokens.css', 'tailwind.css', 'tailwind.preset.cjs', 'bin', 'pwa', 'docs', 'components.json', 'llms.txt', 'llms-full.txt', 'skill', 'README.md', 'LICENSE'],
     'peerDependencies': {'react': '>=18', 'react-dom': '>=18'},
 }
 
 
 COMPONENTS = ROOT + '/project/components'
 SKILL = ROOT + '/skill'
-IMPORT = "import {{ {} }} from '@geisonjr/grid'"
+IMPORT = "import {{ {} }} from '@thoth-dev/grid'"
 TITLE = 'Grid'
 SUMMARY = 'Grid is a quiet, square design system of React 18 components, design tokens and a Tailwind theme for product dashboards, mobile apps and marketing sites.'
 
@@ -55,8 +57,8 @@ CORE_RULES = [
     'Wrap the app in `GridProvider` to set the language: `locale="pt-BR"` with `strings={strings.ptBR}` for Brazilian products. Texts you pass as props or children are yours to translate.',
     'Use the Brazilian fields (`CpfInput`, `CnpjInput`, `PhoneInput`, `CepInput`) and `Form` with `FormField` for forms instead of hand-built validation.',
     'Before building anything by hand, check components.json: most patterns (tables, sheets, date pickers) already exist, and the Template* docs show how to compose whole pages.',
-    "Setup: `import '@geisonjr/grid/grid.css'` once (fonts, tokens and every component style), then `import { Button } from '@geisonjr/grid'`. React 18 or newer is a peer dependency.",
-    'Tailwind: v4 imports `@geisonjr/grid/tailwind.css` after `grid.css`; v3 uses the `@geisonjr/grid/tailwind.preset.js` preset. Only `rounded-none` and `rounded-round` exist.',
+    "Setup: `import '@thoth-dev/grid/grid.css'` once (fonts, tokens and every component style), then `import { Button } from '@thoth-dev/grid'`. React 18 or newer is a peer dependency.",
+    'Tailwind: v4 imports `@thoth-dev/grid/tailwind.css` after `grid.css`; v3 uses the `@thoth-dev/grid/tailwind.preset.js` preset. Only `rounded-none` and `rounded-round` exist.',
 ]
 
 
@@ -131,7 +133,7 @@ def write_docs(dts, code):
         elif name.startswith('Template'):
             head += 'Import: none. A page template is not exported; copy its structure and build it from the components it lists.\n\n'
         else:
-            head += 'Import: none, these are CSS classes from `@geisonjr/grid/grid.css`.\n\n'
+            head += 'Import: none, these are CSS classes from `@thoth-dev/grid/grid.css`.\n\n'
         if props_src:
             head += f'Props:\n\n```ts\n{props_src}\n```\n\n'
         body = readme.rstrip() + '\n'
@@ -215,6 +217,7 @@ def main():
     for f in ('sw.js', 'manifest.webmanifest', 'head.html'):
         shutil.copy(f'{ROOT}/pwa/{f}', f'{OUT}/pwa/{f}')
     shutil.copy(ROOT + '/pwa/grid-pwa.mjs', OUT + '/bin/grid-pwa.mjs')
+    shutil.copy(ROOT + '/LICENSE', OUT + '/LICENSE')
     os.chmod(OUT + '/bin/grid-pwa.mjs', 0o755)
     comps = write_docs(types, code)
     write_skill()

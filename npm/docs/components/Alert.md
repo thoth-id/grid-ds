@@ -2,7 +2,7 @@
 
 Group: Feedback
 
-Import: `import { Alert } from '@geisonjr/grid';`
+Import: `import { Alert } from '@thoth-dev/grid';`
 
 Props:
 

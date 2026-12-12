@@ -1,6 +1,6 @@
 ---
 name: grid-ui
-description: Use when building or changing UI in a project that uses @geisonjr/grid (Grid design system), such as screens, forms, dashboards, tables, dialogs, settings pages, landing pages and mobile views, or when picking, styling or theming a Grid component, setting up Grid in a project, or reviewing UI for Grid rules. Covers the rules, component choice, setup and how to check the result.
+description: Use when building or changing UI in a project that uses @thoth-dev/grid (Grid design system), such as screens, forms, dashboards, tables, dialogs, settings pages, landing pages and mobile views, or when picking, styling or theming a Grid component, setting up Grid in a project, or reviewing UI for Grid rules. Covers the rules, component choice, setup and how to check the result.
 ---
 
 # Grid UI
@@ -9,10 +9,10 @@ Grid is a square, quiet React design system. The package ships its own docs; rea
 
 ## Before writing UI
 
-1. Read `node_modules/@geisonjr/grid/llms.txt` (core rules and the list of components).
-2. Read the "Choosing a component" section of `node_modules/@geisonjr/grid/docs/README.md` and pick components from it.
-3. Open `node_modules/@geisonjr/grid/docs/components/<Name>.md` for every component you plan to use. It has the import, the props and do/don't notes.
-4. Search `node_modules/@geisonjr/grid/components.json` before hand-building anything (a table, a date picker, a sheet). If a component exists, use it. For a whole page, read the matching `Template*` doc: templates are not exported, so build the page from the components they list.
+1. Read `node_modules/@thoth-dev/grid/llms.txt` (core rules and the list of components).
+2. Read the "Choosing a component" section of `node_modules/@thoth-dev/grid/docs/README.md` and pick components from it.
+3. Open `node_modules/@thoth-dev/grid/docs/components/<Name>.md` for every component you plan to use. It has the import, the props and do/don't notes.
+4. Search `node_modules/@thoth-dev/grid/components.json` before hand-building anything (a table, a date picker, a sheet). If a component exists, use it. For a whole page, read the matching `Template*` doc: templates are not exported, so build the page from the components they list.
 5. For the density (Product, App, Site) read `docs/variants.md`.
 
 `llms-full.txt` has everything in one file when you need to search it.
@@ -37,13 +37,13 @@ Grid is a square, quiet React design system. The package ships its own docs; rea
 
 Skip what the project already has.
 
-- `import '@geisonjr/grid/grid.css'` once at the app root (or `tokens.css` for tokens only).
+- `import '@thoth-dev/grid/grid.css'` once at the app root (or `tokens.css` for tokens only).
 - Tailwind v4: `@import "tailwind.css"` from the package after `grid.css`. Tailwind v3: the `tailwind.preset.js` preset.
 - `<html data-theme="light" data-density="compact">`. `data-theme` is `light` or `dark`. `data-density` is `compact` (Product), `comfortable` (App) or absent (Site).
 - Wrap the app in `GridProvider` (language and locale for dates, numbers and charts).
 - Icons: `grid.css` loads the whole Material Symbols font. In production add `&icon_names=` with only the names used to the font URL.
 - `DateRangePicker` reads `window` while rendering: render it on the client only.
-- For an installable app, see "Install and notifications" in `node_modules/@geisonjr/grid/README.md`.
+- For an installable app, see "Install and notifications" in `node_modules/@thoth-dev/grid/README.md`.
 
 ## Check the result
 

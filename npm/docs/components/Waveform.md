@@ -2,7 +2,7 @@
 
 Group: Audio
 
-Import: `import { Waveform } from '@geisonjr/grid';`
+Import: `import { Waveform } from '@thoth-dev/grid';`
 
 Props:
 

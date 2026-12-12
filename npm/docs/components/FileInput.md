@@ -2,7 +2,7 @@
 
 Group: Forms
 
-Import: `import { FileInput } from '@geisonjr/grid';`
+Import: `import { FileInput } from '@thoth-dev/grid';`
 
 Props:
 

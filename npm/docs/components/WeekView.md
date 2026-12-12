@@ -2,7 +2,7 @@
 
 Group: Data
 
-Import: `import { WeekView } from '@geisonjr/grid';`
+Import: `import { WeekView } from '@thoth-dev/grid';`
 
 Props:
 

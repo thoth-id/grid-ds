@@ -2,7 +2,7 @@
 
 Group: Feedback
 
-Import: `import { AlertDialog } from '@geisonjr/grid';`
+Import: `import { AlertDialog } from '@thoth-dev/grid';`
 
 Props:
 

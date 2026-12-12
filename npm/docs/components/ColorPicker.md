@@ -2,7 +2,7 @@
 
 Group: Forms
 
-Import: `import { ColorPicker } from '@geisonjr/grid';`
+Import: `import { ColorPicker } from '@thoth-dev/grid';`
 
 Props:
 

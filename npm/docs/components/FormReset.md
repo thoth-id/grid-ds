@@ -2,7 +2,7 @@
 
 Group: Forms
 
-Import: `import { FormReset } from '@geisonjr/grid';`
+Import: `import { FormReset } from '@thoth-dev/grid';`
 
 Props:
 

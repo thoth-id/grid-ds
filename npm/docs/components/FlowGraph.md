@@ -2,7 +2,7 @@
 
 Group: Data
 
-Import: `import { FlowGraph } from '@geisonjr/grid';`
+Import: `import { FlowGraph } from '@thoth-dev/grid';`
 
 Props:
 

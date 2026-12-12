@@ -2,7 +2,7 @@
 
 Group: Forms
 
-Import: `import { RadioGroup } from '@geisonjr/grid';`
+Import: `import { RadioGroup } from '@thoth-dev/grid';`
 
 Props:
 

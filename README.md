@@ -22,7 +22,7 @@ Edit `src/`, never the generated files, then:
 ```fish
 python3 -I scripts/assemble.py            # project/components/bundle.js, bundle.css, index.d.ts
 python3 -I scripts/package.py             # project/package/ (grid.css, tokens.css, Tailwind theme and preset)
-python3 -I scripts/npm.py                 # npm/ (the @geisonjr/grid package: index.js, index.d.ts, CSS, Tailwind files)
+python3 -I scripts/npm.py                 # npm/ (the @thoth-dev/grid package: index.js, index.d.ts, CSS, Tailwind files)
 python3 -I scripts/check.py all           # render every preview in headless Chrome, print errors
 python3 -I scripts/check.py audio --theme dark --density compact
 python3 -I scripts/visual.py update       # render every preview to tests/visual/ (the baseline); --comp A,B for some
@@ -37,3 +37,8 @@ python3 -I scripts/a11y.py                # axe-core on every preview, light and
 ## Using it in a project
 
 See `project/package/README.md`.
+
+
+## License
+
+MIT, see `LICENSE`. IBM Plex is under the SIL Open Font License and Material Symbols under Apache 2.0; both load from Google Fonts.

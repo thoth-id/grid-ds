@@ -1,8 +1,14 @@
 {
-  "name": "@geisonjr/grid",
+  "name": "@thoth-dev/grid",
   "version": "0.1.0",
   "private": true,
   "description": "Grid design system: square, quiet React 18 components, tokens and a Tailwind theme.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thoth-id/grid-ds.git",
+    "directory": "npm"
+  },
   "type": "module",
   "main": "./index.js",
   "types": "./index.d.ts",
@@ -38,7 +44,8 @@
     "llms.txt",
     "llms-full.txt",
     "skill",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "peerDependencies": {
     "react": ">=18",

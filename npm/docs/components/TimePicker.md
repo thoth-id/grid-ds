@@ -2,7 +2,7 @@
 
 Group: Forms
 
-Import: `import { TimePicker } from '@geisonjr/grid';`
+Import: `import { TimePicker } from '@thoth-dev/grid';`
 
 Props:
 

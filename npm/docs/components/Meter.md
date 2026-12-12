@@ -2,7 +2,7 @@
 
 Group: Audio
 
-Import: `import { Meter } from '@geisonjr/grid';`
+Import: `import { Meter } from '@thoth-dev/grid';`
 
 Props:
 

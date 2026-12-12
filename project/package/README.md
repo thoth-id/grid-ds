@@ -23,4 +23,4 @@ Files here are generated from `tokens.json` and `components/bundle.css`. Copy th
 
 ## As an npm package
 
-`python3 -I scripts/npm.py` writes `npm/` (`@geisonjr/grid`, private for now): `index.js` is an ES module with named exports and `index.d.ts` has the typings. Import `@geisonjr/grid/grid.css` once, then `import { Button } from '@geisonjr/grid'`. See `npm/README.md`.
+`python3 -I scripts/npm.py` writes `npm/` (`@thoth-dev/grid`, installed from GitHub for now): `index.js` is an ES module with named exports and `index.d.ts` has the typings. Import `@thoth-dev/grid/grid.css` once, then `import { Button } from '@thoth-dev/grid'`. See `npm/README.md`.

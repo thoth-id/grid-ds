@@ -2,7 +2,7 @@
 
 Group: Data
 
-Import: `import { List } from '@geisonjr/grid';`
+Import: `import { List } from '@thoth-dev/grid';`
 
 Props:
 

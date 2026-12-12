@@ -2,7 +2,7 @@
 
 Group: Navigation
 
-Import: `import { NavigationMenu } from '@geisonjr/grid';`
+Import: `import { NavigationMenu } from '@thoth-dev/grid';`
 
 Props:
 

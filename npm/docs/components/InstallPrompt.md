@@ -2,7 +2,7 @@
 
 Group: Mobile
 
-Import: `import { InstallPrompt } from '@geisonjr/grid';`
+Import: `import { InstallPrompt } from '@thoth-dev/grid';`
 
 Props:
 
@@ -20,7 +20,7 @@ export interface InstallPromptProps {
 }
 ```
 
-A quiet card that invites people to install the app on their home screen. Pair it with `pwa.init()` at startup (see `@geisonjr/grid` README, "Install and notifications").
+A quiet card that invites people to install the app on their home screen. Pair it with `pwa.init()` at startup (see `@thoth-dev/grid` README, "Install and notifications").
 
 - Android and desktop (Chrome, Edge): shows an Install button, only after the browser fired `beforeinstallprompt`. The button calls `pwa.promptInstall()`.
 - iOS has no install prompt, so the card shows the steps: Share, Add to Home Screen, Add.

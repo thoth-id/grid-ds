@@ -2,7 +2,7 @@
 
 Group: Feedback
 
-Import: `import { Badge } from '@geisonjr/grid';`
+Import: `import { Badge } from '@thoth-dev/grid';`
 
 Props:
 

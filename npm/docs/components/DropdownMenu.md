@@ -2,7 +2,7 @@
 
 Group: Actions
 
-Import: `import { DropdownMenu } from '@geisonjr/grid';`
+Import: `import { DropdownMenu } from '@thoth-dev/grid';`
 
 Props:
 

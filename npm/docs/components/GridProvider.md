@@ -2,7 +2,7 @@
 
 Group: Foundations
 
-Import: `import { GridProvider } from '@geisonjr/grid';`
+Import: `import { GridProvider } from '@thoth-dev/grid';`
 
 Props:
 

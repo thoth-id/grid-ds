@@ -2,7 +2,7 @@
 
 Group: Forms
 
-Import: `import { Slider } from '@geisonjr/grid';`
+Import: `import { Slider } from '@thoth-dev/grid';`
 
 Props:
 

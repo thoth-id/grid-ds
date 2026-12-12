@@ -2,7 +2,7 @@
 
 Group: Overlays
 
-Import: `import { Tooltip } from '@geisonjr/grid';`
+Import: `import { Tooltip } from '@thoth-dev/grid';`
 
 Props:
 

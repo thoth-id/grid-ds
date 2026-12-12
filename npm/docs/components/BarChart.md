@@ -2,7 +2,7 @@
 
 Group: Data
 
-Import: `import { BarChart } from '@geisonjr/grid';`
+Import: `import { BarChart } from '@thoth-dev/grid';`
 
 Props:
 

@@ -2,7 +2,7 @@
 
 Group: Data
 
-Import: `import { ScheduleToolbar } from '@geisonjr/grid';`
+Import: `import { ScheduleToolbar } from '@thoth-dev/grid';`
 
 Props:
 

@@ -2,7 +2,7 @@
 
 Group: Audio
 
-Import: `import { Spectrum } from '@geisonjr/grid';`
+Import: `import { Spectrum } from '@thoth-dev/grid';`
 
 Props:
 

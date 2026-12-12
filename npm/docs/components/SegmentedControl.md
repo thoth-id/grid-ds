@@ -2,7 +2,7 @@
 
 Group: Actions
 
-Import: `import { SegmentedControl } from '@geisonjr/grid';`
+Import: `import { SegmentedControl } from '@thoth-dev/grid';`
 
 Props:
 

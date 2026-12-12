@@ -2,7 +2,7 @@
 
 Group: Layout
 
-Import: `import { Separator } from '@geisonjr/grid';`
+Import: `import { Separator } from '@thoth-dev/grid';`
 
 Props:
 

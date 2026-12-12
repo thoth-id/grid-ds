@@ -2,7 +2,7 @@
 
 Group: Data
 
-Import: `import { Avatar } from '@geisonjr/grid';`
+Import: `import { Avatar } from '@thoth-dev/grid';`
 
 Props:
 

@@ -2,7 +2,7 @@
 
 Group: Forms
 
-Import: `import { MultiSelect } from '@geisonjr/grid';`
+Import: `import { MultiSelect } from '@thoth-dev/grid';`
 
 Props:
 

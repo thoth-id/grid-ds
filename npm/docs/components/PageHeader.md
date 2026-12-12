@@ -2,7 +2,7 @@
 
 Group: Layout
 
-Import: `import { PageHeader } from '@geisonjr/grid';`
+Import: `import { PageHeader } from '@thoth-dev/grid';`
 
 Props:
 

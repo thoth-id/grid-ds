@@ -2,7 +2,7 @@
 
 Group: Forms
 
-Import: `import { MaskedInput } from '@geisonjr/grid';`
+Import: `import { MaskedInput } from '@thoth-dev/grid';`
 
 Props:
 

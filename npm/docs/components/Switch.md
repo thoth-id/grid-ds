@@ -2,7 +2,7 @@
 
 Group: Forms
 
-Import: `import { Switch } from '@geisonjr/grid';`
+Import: `import { Switch } from '@thoth-dev/grid';`
 
 Props:
 

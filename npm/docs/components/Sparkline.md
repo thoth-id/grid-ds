@@ -2,7 +2,7 @@
 
 Group: Data
 
-Import: `import { Sparkline } from '@geisonjr/grid';`
+Import: `import { Sparkline } from '@thoth-dev/grid';`
 
 Props:
 

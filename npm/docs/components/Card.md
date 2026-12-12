@@ -2,7 +2,7 @@
 
 Group: Layout
 
-Import: `import { Card } from '@geisonjr/grid';`
+Import: `import { Card } from '@thoth-dev/grid';`
 
 Props:
 

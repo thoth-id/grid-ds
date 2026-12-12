@@ -2,7 +2,7 @@
 
 Group: Data
 
-Import: `import { LineChart } from '@geisonjr/grid';`
+Import: `import { LineChart } from '@thoth-dev/grid';`
 
 Props:
 

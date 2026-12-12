@@ -2,7 +2,7 @@
 
 Group: Actions
 
-Import: `import { HoldButton } from '@geisonjr/grid';`
+Import: `import { HoldButton } from '@thoth-dev/grid';`
 
 Props:
 

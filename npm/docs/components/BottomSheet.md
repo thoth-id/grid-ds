@@ -2,7 +2,7 @@
 
 Group: Mobile
 
-Import: `import { BottomSheet } from '@geisonjr/grid';`
+Import: `import { BottomSheet } from '@thoth-dev/grid';`
 
 Props:
 

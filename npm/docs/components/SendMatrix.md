@@ -2,7 +2,7 @@
 
 Group: Audio
 
-Import: `import { SendMatrix } from '@geisonjr/grid';`
+Import: `import { SendMatrix } from '@thoth-dev/grid';`
 
 Props:
 

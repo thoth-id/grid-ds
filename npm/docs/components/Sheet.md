@@ -2,7 +2,7 @@
 
 Group: Overlays
 
-Import: `import { Sheet } from '@geisonjr/grid';`
+Import: `import { Sheet } from '@thoth-dev/grid';`
 
 Props:
 

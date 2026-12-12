@@ -2,7 +2,7 @@
 
 Group: Feedback
 
-Import: `import { NotificationCenter } from '@geisonjr/grid';`
+Import: `import { NotificationCenter } from '@thoth-dev/grid';`
 
 Props:
 

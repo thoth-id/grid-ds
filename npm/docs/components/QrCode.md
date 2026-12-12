@@ -2,7 +2,7 @@
 
 Group: Payments
 
-Import: `import { QrCode } from '@geisonjr/grid';`
+Import: `import { QrCode } from '@thoth-dev/grid';`
 
 Props:
 

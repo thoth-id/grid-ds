@@ -2,7 +2,7 @@
 
 Group: Forms
 
-Import: `import { Textarea } from '@geisonjr/grid';`
+Import: `import { Textarea } from '@thoth-dev/grid';`
 
 Props:
 

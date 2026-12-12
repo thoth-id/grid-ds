@@ -2,7 +2,7 @@
 
 Group: Feedback
 
-Import: `import { Progress } from '@geisonjr/grid';`
+Import: `import { Progress } from '@thoth-dev/grid';`
 
 Props:
 

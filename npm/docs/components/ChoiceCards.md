@@ -2,7 +2,7 @@
 
 Group: Forms
 
-Import: `import { ChoiceCards } from '@geisonjr/grid';`
+Import: `import { ChoiceCards } from '@thoth-dev/grid';`
 
 Options laid out as joined cells, each with a title and a short description; radio or checkbox.
 

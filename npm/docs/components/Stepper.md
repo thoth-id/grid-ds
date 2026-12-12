@@ -2,7 +2,7 @@
 
 Group: Navigation
 
-Import: `import { Stepper } from '@geisonjr/grid';`
+Import: `import { Stepper } from '@thoth-dev/grid';`
 
 Props:
 

@@ -1,10 +1,10 @@
 // @exports Sparkline, BarChart, LineChart
 var CHARTS_SERIES = [
-  { c: 'var(--ink)', d: null },
-  { c: 'var(--ink-muted)', d: '5 3' },
-  { c: 'var(--ink-subtle)', d: '1.5 3' }
+  { c: 'var(--gds-ink)', d: null },
+  { c: 'var(--gds-ink-muted)', d: '5 3' },
+  { c: 'var(--gds-ink-subtle)', d: '1.5 3' }
 ];
-var CHARTS_TONE = { danger: 'var(--danger)', warning: 'var(--warning)', success: 'var(--success)' };
+var CHARTS_TONE = { danger: 'var(--gds-danger)', warning: 'var(--gds-warning)', success: 'var(--gds-success)' };
 var CHARTS_STEPS = [1, 2, 2.5, 5, 10];
 
 function chartsStyle(i) { return CHARTS_SERIES[i % CHARTS_SERIES.length]; }
@@ -76,27 +76,27 @@ function chartsDateTicks(lo, hi, max, locale) {
 function chartsSwatch(i, kind) {
   var s = chartsStyle(i);
   return kind === 'bar'
-    ? h('svg', { width: 8, height: 8, 'aria-hidden': true, className: 'g-chart-sw' }, h('rect', { width: 8, height: 8, fill: s.c }))
-    : h('svg', { width: 16, height: 8, 'aria-hidden': true, className: 'g-chart-sw' }, h('line', { x1: 0, x2: 16, y1: 4, y2: 4, stroke: s.c, strokeWidth: 2, strokeDasharray: s.d || undefined }));
+    ? h('svg', { width: 8, height: 8, 'aria-hidden': true, className: 'gds-chart-sw' }, h('rect', { width: 8, height: 8, fill: s.c }))
+    : h('svg', { width: 16, height: 8, 'aria-hidden': true, className: 'gds-chart-sw' }, h('line', { x1: 0, x2: 16, y1: 4, y2: 4, stroke: s.c, strokeWidth: 2, strokeDasharray: s.d || undefined }));
 }
 
 function chartsLegend(series, kind) {
-  return h('ul', { className: 'g-chart-legend' }, series.map(function (s, i) {
+  return h('ul', { className: 'gds-chart-legend' }, series.map(function (s, i) {
     return h('li', { key: i }, chartsSwatch(i, kind), s.name);
   }));
 }
 
 function chartsTip(title, rows, x, y, w, kind) {
   var flip = x > w / 2;
-  return h('div', { className: 'g-chart-tip', 'aria-hidden': true, style: { left: flip ? x - 10 : x + 10, top: Math.max(0, y), transform: flip ? 'translateX(-100%)' : undefined } },
-    h('div', { className: 'g-chart-tip-t' }, title),
+  return h('div', { className: 'gds-chart-tip', 'aria-hidden': true, style: { left: flip ? x - 10 : x + 10, top: Math.max(0, y), transform: flip ? 'translateX(-100%)' : undefined } },
+    h('div', { className: 'gds-chart-tip-t' }, title),
     rows.map(function (r, i) {
-      return h('div', { className: 'g-chart-tip-r', key: i }, chartsSwatch(r.i, kind), h('span', { className: 'g-chart-tip-n' }, r.name), h('span', { className: 'g-chart-tip-v' }, r.value));
+      return h('div', { className: 'gds-chart-tip-r', key: i }, chartsSwatch(r.i, kind), h('span', { className: 'gds-chart-tip-n' }, r.name), h('span', { className: 'gds-chart-tip-v' }, r.value));
     }));
 }
 
 function chartsTable(label, head, rows) {
-  return h('table', { className: 'g-sr' },
+  return h('table', { className: 'gds-sr' },
     h('caption', null, label),
     h('thead', null, h('tr', null, head.map(function (c, i) { return h('th', { key: i, scope: 'col' }, c); }))),
     h('tbody', null, rows.map(function (r, i) {
@@ -109,12 +109,12 @@ function chartsThresholds(list, sc, horiz, x0, x1, y0, y1, fmt) {
     var col = CHARTS_TONE[t.tone || 'danger'], p = sc(t.value), txt = t.label || fmt(t.value);
     if (horiz) {
       var end = p > x1 - txt.length * 7 - 8;
-      return h('g', { key: 't' + i, className: 'g-chart-thr' },
+      return h('g', { key: 't' + i, className: 'gds-chart-thr' },
         h('line', { x1: p, x2: p, y1: y0, y2: y1, stroke: col, strokeDasharray: '4 3' }),
         h('text', { x: end ? p - 4 : p + 4, y: y0 - 6, textAnchor: end ? 'end' : 'start', fill: col }, txt));
     }
     var below = p < y0 + 14;
-    return h('g', { key: 't' + i, className: 'g-chart-thr' },
+    return h('g', { key: 't' + i, className: 'gds-chart-thr' },
       h('line', { x1: x0, x2: x1, y1: p, y2: p, stroke: col, strokeDasharray: '4 3' }),
       h('text', { x: x1 - 4, y: below ? p + 13 : p - 5, textAnchor: 'end', fill: col }, txt));
   });
@@ -132,12 +132,12 @@ function Sparkline(p) {
   var d = data.map(function (v, i) { return (i ? 'L' : 'M') + px(i).toFixed(1) + ' ' + py(v).toFixed(1); }).join('');
   var last = data[n - 1];
   var summary = (p.label ? p.label + ': ' : '') + (n ? t('charts.sparkline', { n: n, last: fmt(last), lowest: fmt(lo), highest: fmt(hi) }) : t('charts.noData'));
-  return h('span', { className: cx('g-spark', p.className), role: 'img', 'aria-label': summary },
-    h('svg', { ref: ref, className: 'g-spark-svg', height: height, 'aria-hidden': true },
+  return h('span', { className: cx('gds-spark', p.className), role: 'img', 'aria-label': summary },
+    h('svg', { ref: ref, className: 'gds-spark-svg', height: height, 'aria-hidden': true },
       w > 0 && n > 0 && h(React.Fragment, null,
-        h('path', { d: d, className: 'g-spark-line' }),
-        p.showLast && h('rect', { x: px(n - 1) - 2.5, y: py(last) - 2.5, width: 5, height: 5, fill: 'var(--ink)' }))),
-    p.showLast && n > 0 && h('span', { className: 'g-spark-val', 'aria-hidden': true }, fmt(last)));
+        h('path', { d: d, className: 'gds-spark-line' }),
+        p.showLast && h('rect', { x: px(n - 1) - 2.5, y: py(last) - 2.5, width: 5, height: 5, fill: 'var(--gds-ink)' }))),
+    p.showLast && n > 0 && h('span', { className: 'gds-spark-val', 'aria-hidden': true }, fmt(last)));
 }
 
 function chartsKey(e, i, n) {
@@ -208,8 +208,8 @@ function BarChart(p) {
     var grid = tk.ticks.map(function (t) {
       var q = sc(t);
       return horiz
-        ? h('g', { key: 'g' + t }, h('line', { x1: q, x2: q, y1: y0, y2: y1, className: 'g-chart-grid' }), h('text', { x: q, y: y1 + 16, textAnchor: 'middle', className: 'g-chart-tick' }, afmt(t)))
-        : h('g', { key: 'g' + t }, h('line', { x1: x0, x2: x1, y1: q, y2: q, className: 'g-chart-grid' }), h('text', { x: x0 - 8, y: q + 4, textAnchor: 'end', className: 'g-chart-tick' }, afmt(t)));
+        ? h('g', { key: 'g' + t }, h('line', { x1: q, x2: q, y1: y0, y2: y1, className: 'gds-chart-grid' }), h('text', { x: q, y: y1 + 16, textAnchor: 'middle', className: 'gds-chart-tick' }, afmt(t)))
+        : h('g', { key: 'g' + t }, h('line', { x1: x0, x2: x1, y1: q, y2: q, className: 'gds-chart-grid' }), h('text', { x: x0 - 8, y: q + 4, textAnchor: 'end', className: 'gds-chart-tick' }, afmt(t)));
     });
     var labels = cats.map(function (c, ci) {
       if (ci % step) return null;
@@ -217,16 +217,16 @@ function BarChart(p) {
       var txt = String(c);
       if (horiz && txt.length * 6.6 > ml - 16) txt = txt.slice(0, Math.floor((ml - 16) / 6.6) - 1) + '…';
       return horiz
-        ? h('text', { key: 'c' + ci, x: x0 - 8, y: m + 4, textAnchor: 'end', className: 'g-chart-cat' }, txt)
-        : h('text', { key: 'c' + ci, x: m, y: y1 + 16, textAnchor: 'middle', className: 'g-chart-cat' }, txt);
+        ? h('text', { key: 'c' + ci, x: x0 - 8, y: m + 4, textAnchor: 'end', className: 'gds-chart-cat' }, txt)
+        : h('text', { key: 'c' + ci, x: m, y: y1 + 16, textAnchor: 'middle', className: 'gds-chart-cat' }, txt);
     });
     var hl = act !== null && (horiz
-      ? h('rect', { x: x0, y: y0 + band * act, width: x1 - x0, height: band, className: 'g-chart-hl' })
-      : h('rect', { x: x0 + band * act, y: y0, width: band, height: y1 - y0, className: 'g-chart-hl' }));
+      ? h('rect', { x: x0, y: y0 + band * act, width: x1 - x0, height: band, className: 'gds-chart-hl' })
+      : h('rect', { x: x0 + band * act, y: y0, width: band, height: y1 - y0, className: 'gds-chart-hl' }));
     var z = sc(0);
-    var svg = h('svg', { className: 'g-chart-svg', width: w, height: height, role: 'img', 'aria-label': summary },
+    var svg = h('svg', { className: 'gds-chart-svg', width: w, height: height, role: 'img', 'aria-label': summary },
       hl, grid,
-      horiz ? h('line', { x1: z, x2: z, y1: y0, y2: y1, className: 'g-chart-axis' }) : h('line', { x1: x0, x2: x1, y1: z, y2: z, className: 'g-chart-axis' }),
+      horiz ? h('line', { x1: z, x2: z, y1: y0, y2: y1, className: 'gds-chart-axis' }) : h('line', { x1: x0, x2: x1, y1: z, y2: z, className: 'gds-chart-axis' }),
       rects.map(function (r) { return h('rect', { key: r.c + '-' + r.s, x: r.x, y: r.y, width: r.w, height: r.h, fill: chartsStyle(r.s).c }); }),
       labels,
       chartsThresholds(p.thresholds, sc, horiz, x0, x1, y0, y1, fmt));
@@ -244,10 +244,10 @@ function BarChart(p) {
       tip = chartsTip(String(cats[act]), series.map(function (s, si) { return { i: si, name: s.name, value: fmt(s.data[act]) }; }), tx, ty, w, 'bar');
     }
     body = h(React.Fragment, null, svg,
-      h('div', { className: 'g-chart-hit', role: 'group', 'aria-label': t('charts.barValues', { label: title }), onPointerLeave: function (e) { if (e.pointerType === 'mouse') setHov(null); } },
+      h('div', { className: 'gds-chart-hit', role: 'group', 'aria-label': t('charts.barValues', { label: title }), onPointerLeave: function (e) { if (e.pointerType === 'mouse') setHov(null); } },
         cats.map(function (c, ci) {
           return h('div', {
-            key: 'b' + ci, className: 'g-chart-band',
+            key: 'b' + ci, className: 'gds-chart-band',
             style: horiz ? { left: x0, top: y0 + band * ci, width: x1 - x0, height: band } : { left: x0 + band * ci, top: y0, width: band, height: y1 - y0 },
             onPointerMove: function () { setClosed(false); setHov(ci); },
             onPointerDown: function () { setClosed(false); setHov(ci); }
@@ -256,7 +256,7 @@ function BarChart(p) {
         rects.map(function (r, i) {
           return h('div', {
             key: 'f' + i, ref: function (el) { refs.current[i] = el; },
-            className: 'g-chart-focus', role: 'img', tabIndex: i === focI ? 0 : -1,
+            className: 'gds-chart-focus', role: 'img', tabIndex: i === focI ? 0 : -1,
             'aria-label': cats[r.c] + (ns > 1 ? ', ' + series[r.s].name : '') + ': ' + fmt(series[r.s].data[r.c]),
             style: { left: r.x - 2, top: r.y - 2, width: Math.max(r.w, 1) + 4, height: Math.max(r.h, 1) + 4 },
             onFocus: function () { setClosed(false); setFoc({ c: r.c, s: r.s }); },
@@ -267,9 +267,9 @@ function BarChart(p) {
       tip);
   }
 
-  return h('div', { className: cx('g-chart', p.className) },
+  return h('div', { className: cx('gds-chart', p.className) },
     ns > 1 && chartsLegend(series, 'bar'),
-    h('div', { ref: ref, className: 'g-chart-plot', style: { height: height } }, body),
+    h('div', { ref: ref, className: 'gds-chart-plot', style: { height: height } }, body),
     chartsTable(title, [t('charts.category')].concat(series.map(function (s) { return s.name; })),
       cats.map(function (c, ci) { return [String(c)].concat(series.map(function (s) { return fmt(s.data[ci]); })); })));
 }
@@ -337,11 +337,11 @@ function LineChart(p) {
     }
     var grid = tk.ticks.map(function (t) {
       var q = py(t);
-      return h('g', { key: 'g' + t }, h('line', { x1: x0, x2: x1, y1: q, y2: q, className: 'g-chart-grid' }), h('text', { x: x0 - 8, y: q + 4, textAnchor: 'end', className: 'g-chart-tick' }, afmt(t)));
+      return h('g', { key: 'g' + t }, h('line', { x1: x0, x2: x1, y1: q, y2: q, className: 'gds-chart-grid' }), h('text', { x: x0 - 8, y: q + 4, textAnchor: 'end', className: 'gds-chart-tick' }, afmt(t)));
     });
     var xl = xt.map(function (t, i) {
       var q = px(t.t), anchor = i === 0 && q - t.label.length * 3.6 < x0 - 8 ? 'start' : q + t.label.length * 3.6 > w + 8 ? 'end' : 'middle';
-      return h('text', { key: 'x' + i, x: q, y: y1 + 16, textAnchor: anchor, className: 'g-chart-tick' }, t.label);
+      return h('text', { key: 'x' + i, x: q, y: y1 + 16, textAnchor: anchor, className: 'gds-chart-tick' }, t.label);
     });
     var many = n > 16;
     var lines = series.map(function (s, si) {
@@ -349,18 +349,18 @@ function LineChart(p) {
       var pts = s.data.slice().sort(function (a, b) { return chartsPoint(a.x) - chartsPoint(b.x); });
       var d = pts.map(function (q, i) { return (i ? 'L' : 'M') + px(chartsPoint(q.x)).toFixed(1) + ' ' + py(q.y).toFixed(1); }).join('');
       return h('g', { key: 's' + si },
-        h('path', { d: d, className: 'g-chart-line', stroke: st.c, strokeDasharray: st.d || undefined }),
+        h('path', { d: d, className: 'gds-chart-line', stroke: st.c, strokeDasharray: st.d || undefined }),
         !many && pts.map(function (q, i) { return h('rect', { key: i, x: px(chartsPoint(q.x)) - 2, y: py(q.y) - 2, width: 4, height: 4, fill: st.c }); }));
     });
     var cross = act !== null && h('g', { key: 'cross' },
-      h('line', { x1: px(xs[act]), x2: px(xs[act]), y1: y0, y2: y1, className: 'g-chart-cross' }),
+      h('line', { x1: px(xs[act]), x2: px(xs[act]), y1: y0, y2: y1, className: 'gds-chart-cross' }),
       series.map(function (s, si) {
         var v = lookup[si][xs[act]];
-        return v == null ? null : h('rect', { key: si, x: px(xs[act]) - 4, y: py(v) - 4, width: 8, height: 8, fill: 'var(--bg)', stroke: chartsStyle(si).c, strokeWidth: 2 });
+        return v == null ? null : h('rect', { key: si, x: px(xs[act]) - 4, y: py(v) - 4, width: 8, height: 8, fill: 'var(--gds-bg)', stroke: chartsStyle(si).c, strokeWidth: 2 });
       }));
-    var svg = h('svg', { className: 'g-chart-svg', width: w, height: height, role: 'img', 'aria-label': summary },
+    var svg = h('svg', { className: 'gds-chart-svg', width: w, height: height, role: 'img', 'aria-label': summary },
       grid, xl,
-      h('line', { x1: x0, x2: x1, y1: y1, y2: y1, className: 'g-chart-axis' }),
+      h('line', { x1: x0, x2: x1, y1: y1, y2: y1, className: 'gds-chart-axis' }),
       chartsThresholds(p.thresholds, py, false, x0, x1, y0, y1, fmt),
       lines, cross);
     var tip = null;
@@ -373,12 +373,12 @@ function LineChart(p) {
     }
     var bw = n < 2 ? x1 - x0 : (x1 - x0) / (n - 1);
     body = h(React.Fragment, null, svg,
-      h('div', { className: 'g-chart-hit', role: 'group', 'aria-label': t('charts.linePoints', { label: title }), onPointerLeave: function (e) { if (e.pointerType === 'mouse') setHov(null); } },
+      h('div', { className: 'gds-chart-hit', role: 'group', 'aria-label': t('charts.linePoints', { label: title }), onPointerLeave: function (e) { if (e.pointerType === 'mouse') setHov(null); } },
         xs.map(function (t, i) {
           var left = Math.max(x0 - 4, px(t) - bw / 2), right = Math.min(x1 + 4, px(t) + bw / 2);
           return h('div', {
             key: i, ref: function (el) { refs.current[i] = el; },
-            className: 'g-chart-focus g-chart-focus--col', role: 'img', tabIndex: i === tabI ? 0 : -1,
+            className: 'gds-chart-focus gds-chart-focus--col', role: 'img', tabIndex: i === tabI ? 0 : -1,
             'aria-label': xfmt(t, true) + ': ' + series.map(function (s, si) { var v = lookup[si][t]; return s.name + ' ' + (v == null ? '-' : fmt(v)); }).join(', '),
             style: { left: left, top: y0, width: right - left, height: y1 - y0 },
             onPointerMove: function () { setClosed(false); setHov(i); },
@@ -392,9 +392,9 @@ function LineChart(p) {
   }
 
   var head = [t('charts.point')].concat(series.map(function (s) { return s.name; }));
-  return h('div', { className: cx('g-chart', p.className) },
+  return h('div', { className: cx('gds-chart', p.className) },
     series.length > 1 && chartsLegend(series, 'line'),
-    h('div', { ref: ref, className: 'g-chart-plot', style: { height: height } }, body),
+    h('div', { ref: ref, className: 'gds-chart-plot', style: { height: height } }, body),
     chartsTable(title, head, xs.map(function (t, i) {
       return [xfmt(t, true)].concat(series.map(function (s, si) { var v = lookup[si][t]; return v == null ? '-' : fmt(v); }));
     })));

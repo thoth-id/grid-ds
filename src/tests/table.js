@@ -4,29 +4,29 @@ window.__test = async function () {
   function ptr(el, type, x) { el.dispatchEvent(new w.PointerEvent(type, { pointerId: 1, pointerType: 'mouse', button: 0, clientX: x, clientY: 5, bubbles: true, cancelable: true })); }
   function key(el, k, shift) { el.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, shiftKey: !!shift, bubbles: true, cancelable: true })); }
   function setInput(el, v) { Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype, 'value').set.call(el, v); el.dispatchEvent(new w.Event('input', { bubbles: true })); }
-  function bodyRows(root) { return root.querySelectorAll('tbody tr:not(.g-table-spacer)'); }
+  function bodyRows(root) { return root.querySelectorAll('tbody tr:not(.gds-table-spacer)'); }
   function click(el) { el.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); }
 
   r.rows = bodyRows(A).length;
-  r.count = A.querySelector('.g-table-count').textContent;
-  r.bulk = Array.prototype.map.call(A.querySelectorAll('.g-table-toolbar .g-btn'), function (b) { return b.textContent; });
+  r.count = A.querySelector('.gds-table-count').textContent;
+  r.bulk = Array.prototype.map.call(A.querySelectorAll('.gds-table-toolbar .gds-btn'), function (b) { return b.textContent; });
   setInput(A.querySelector('input[type=search]'), 'casa');
   await wait();
   r.searchRows = bodyRows(A).length;
   setInput(A.querySelector('input[type=search]'), 'zzz');
   await wait();
-  r.emptyText = A.querySelector('.g-table-empty') && A.querySelector('.g-table-empty').textContent;
+  r.emptyText = A.querySelector('.gds-table-empty') && A.querySelector('.gds-table-empty').textContent;
   setInput(A.querySelector('input[type=search]'), '');
-  click(A.querySelector('.g-toggle'));
+  click(A.querySelector('.gds-toggle'));
   await wait();
   r.paidRows = bodyRows(A).length;
-  r.chipPressed = A.querySelector('.g-toggle').getAttribute('aria-pressed');
-  click(A.querySelector('.g-toggle'));
+  r.chipPressed = A.querySelector('.gds-toggle').getAttribute('aria-pressed');
+  click(A.querySelector('.gds-toggle'));
   await wait();
-  click(Array.prototype.find.call(A.querySelectorAll('.g-table-toolbar .g-btn'), function (b) { return b.textContent === 'Clear'; }));
+  click(Array.prototype.find.call(A.querySelectorAll('.gds-table-toolbar .gds-btn'), function (b) { return b.textContent === 'Clear'; }));
   await wait();
-  r.afterClear = A.querySelector('.g-table-count').textContent || '(empty)';
-  r.bulkGone = !Array.prototype.some.call(A.querySelectorAll('.g-table-toolbar .g-btn'), function (b) { return b.textContent === 'Export'; });
+  r.afterClear = A.querySelector('.gds-table-count').textContent || '(empty)';
+  r.bulkGone = !Array.prototype.some.call(A.querySelectorAll('.gds-table-toolbar .gds-btn'), function (b) { return b.textContent === 'Export'; });
 
   var th = A.querySelector('th[data-col=client]'), hd = th.querySelector('[role=separator]');
   r.separator = hd.getAttribute('aria-orientation') + ' ' + hd.getAttribute('aria-label') + ' touch=' + w.getComputedStyle(hd).touchAction;
@@ -78,16 +78,16 @@ window.__test = async function () {
     onColumnResize: function (k, v) { resized.push(k + ':' + v); }, onSelectionChange: function (s) { sels.push(s.length); } }));
   await wait(200);
   r.renderMs = Math.round(performance.now() - t0 - 200);
-  var wrap = host.querySelector('.g-table-wrap'), tbl = host.querySelector('table');
+  var wrap = host.querySelector('.gds-table-wrap'), tbl = host.querySelector('table');
   r.mounted = bodyRows(host).length;
   r.rowcount = tbl.getAttribute('aria-rowcount');
   r.headerIndex = tbl.querySelector('thead tr').getAttribute('aria-rowindex');
   r.firstIndex = bodyRows(host)[0].getAttribute('aria-rowindex');
   r.tabStops = host.querySelectorAll('tbody tr[tabindex="0"]').length;
-  r.scrollClass = wrap.classList.contains('g-scroll') + ' max=' + wrap.style.maxHeight;
+  r.scrollClass = wrap.classList.contains('gds-scroll') + ' max=' + wrap.style.maxHeight;
   var rh = bodyRows(host)[0].getBoundingClientRect().height;
   r.rowHeight = rh;
-  r.rowEqualsDensity = Math.abs(rh - w.parseFloat(w.getComputedStyle(d.documentElement).getPropertyValue('--g-h') || 0)) < 2 || 'measured';
+  r.rowEqualsDensity = Math.abs(rh - w.parseFloat(w.getComputedStyle(d.documentElement).getPropertyValue('--gds-h') || 0)) < 2 || 'measured';
   wrap.scrollTop = 5000 * rh;
   wrap.dispatchEvent(new w.Event('scroll'));
   await wait(100);
@@ -131,7 +131,7 @@ window.__test = async function () {
   r.selectAllMs = Math.round(performance.now() - t1 - 100);
   r.selectAll = sels.slice(-1)[0] + ' checked=' + host.querySelector('thead input').checked;
   var t2 = performance.now();
-  click(host.querySelectorAll('.g-sort')[1]);
+  click(host.querySelectorAll('.gds-sort')[1]);
   await wait(100);
   r.sortMs = Math.round(performance.now() - t2 - 100);
   r.sortedFirst = bodyRows(host)[0].textContent.slice(0, 20);

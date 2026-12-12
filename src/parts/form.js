@@ -322,13 +322,13 @@ function Form(p) {
 
   var rest = omit(p, ['initialValues', 'validate', 'onSubmit', 'validateDelay', 'children', 'className']);
   return h(FormCtx.Provider, { value: ctx },
-    h('form', Object.assign({ noValidate: true }, rest, { className: cx('g-form', p.className), onSubmit: submit }),
-      showSummary && h(Alert, { tone: 'danger', className: 'g-form-summary', title: showList ? gridFmt(t('form.summary.title', 'Fix {n} errors to continue'), { n: list.length }) : undefined },
-        showList && st.formError && slots === 0 && h('p', { className: 'g-form-summary-msg' }, st.formError),
-        showList && h('ul', { className: 'g-form-summary-list' }, list.map(function (n) {
+    h('form', Object.assign({ noValidate: true }, rest, { className: cx('gds-form', p.className), onSubmit: submit }),
+      showSummary && h(Alert, { tone: 'danger', className: 'gds-form-summary', title: showList ? gridFmt(t('form.summary.title', 'Fix {n} errors to continue'), { n: list.length }) : undefined },
+        showList && st.formError && slots === 0 && h('p', { className: 'gds-form-summary-msg' }, st.formError),
+        showList && h('ul', { className: 'gds-form-summary-list' }, list.map(function (n) {
           var f = fields.current[n];
           return h('li', { key: n }, h('a', {
-            className: 'g-link', href: '#' + f.id,
+            className: 'gds-link', href: '#' + f.id,
             onClick: function (e) { e.preventDefault(); focusField(n); }
           }, f.label + ': ' + errors[n]));
         })),
@@ -385,7 +385,7 @@ function FormField(p) {
     node = spec.own ? el : h(Field, { id: id, label: spec.labelIn ? undefined : p.label, hint: hint, error: error }, el);
   } else node = child;
 
-  return h('div', { className: 'g-formfield', ref: wrap, 'data-name': name }, node);
+  return h('div', { className: 'gds-formfield', ref: wrap, 'data-name': name }, node);
 }
 
 function FormSubmit(p) {
@@ -408,5 +408,5 @@ function FormError(p) {
   var ctx = useFormContext();
   var addSlot = ctx.addSlot;
   useEffect(function () { return addSlot(); }, []);
-  return ctx.formError ? h(Alert, { tone: 'danger', className: cx('g-form-error', p.className) }, ctx.formError) : null;
+  return ctx.formError ? h(Alert, { tone: 'danger', className: cx('gds-form-error', p.className) }, ctx.formError) : null;
 }

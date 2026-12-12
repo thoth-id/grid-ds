@@ -262,11 +262,11 @@ function QrCode(p) {
     try { return p.value ? pixQrMatrix(String(p.value)) : null; } catch (e) { return null; }
   }, [p.value]);
   var size = p.size || 192;
-  if (!m) return h('div', { className: cx('g-qr g-qr--error', p.className), role: 'alert', style: { width: size, height: size } }, t('pix.qr.error', 'Could not draw the QR code'));
+  if (!m) return h('div', { className: cx('gds-qr gds-qr--error', p.className), role: 'alert', style: { width: size, height: size } }, t('pix.qr.error', 'Could not draw the QR code'));
   var n = m.length + 8;
-  // Fixed colours on purpose: scanners expect dark modules on a light square, and --ink on --bg would invert in the dark theme.
+  // Fixed colours on purpose: scanners expect dark modules on a light square, and --gds-ink on --gds-bg would invert in the dark theme.
   return h('svg', {
-    className: cx('g-qr', p.className), role: 'img', 'aria-label': p.label || t('pix.qr.label', 'QR code'),
+    className: cx('gds-qr', p.className), role: 'img', 'aria-label': p.label || t('pix.qr.label', 'QR code'),
     width: size, height: size, viewBox: '0 0 ' + n + ' ' + n, shapeRendering: 'crispEdges'
   }, h('rect', { width: n, height: n, fill: '#fff' }), h('path', { d: pixQrPath(m, 4), fill: '#111' }));
 }
@@ -344,38 +344,38 @@ function PixPayment(p) {
   var amount = p.amount != null && p.amount !== '' ? PIX_BRL.format(pixRound(p.amount)) : null;
   var media;
   if (built.error) media = null;
-  else if (status === 'paid') media = h('div', { className: 'g-pix-state is-paid', style: { width: size, height: size } }, h(Icon, { name: 'check_circle', size: 48 }));
-  else if (status === 'expired') media = h('div', { className: 'g-pix-state is-expired', style: { width: size, height: size } }, h(Icon, { name: 'warning', size: 48 }));
+  else if (status === 'paid') media = h('div', { className: 'gds-pix-state is-paid', style: { width: size, height: size } }, h(Icon, { name: 'check_circle', size: 48 }));
+  else if (status === 'expired') media = h('div', { className: 'gds-pix-state is-expired', style: { width: size, height: size } }, h(Icon, { name: 'warning', size: 48 }));
   else media = h(QrCode, { value: built.code, size: size, label: t('pix.qr.label', 'QR code') });
   var copyLabel = copied ? t('pix.copied', 'Copied') : t('pix.copy', 'Copy');
-  return h('div', { className: cx('g-pix', p.className) },
-    h('div', { className: 'g-pix-box is-' + status, role: 'group', 'aria-label': t('pix.title', 'Pay with Pix') },
-      media && h('div', { className: 'g-pix-media' }, media),
-      h('div', { className: 'g-pix-main' },
+  return h('div', { className: cx('gds-pix', p.className) },
+    h('div', { className: 'gds-pix-box is-' + status, role: 'group', 'aria-label': t('pix.title', 'Pay with Pix') },
+      media && h('div', { className: 'gds-pix-media' }, media),
+      h('div', { className: 'gds-pix-main' },
         built.error && h(Alert, { tone: 'danger', title: t('pix.error', 'Could not build the Pix code') }, built.error),
-        !built.error && h('div', { className: 'g-pix-head' },
-          amount && h('div', { className: 'g-pix-amountbox' },
-            h('span', { className: 'g-pix-label' }, t('pix.amount', 'Amount to pay')),
-            h('span', { className: 'g-pix-amount' }, amount)),
-          status === 'waiting' && left != null && h('div', { className: 'g-pix-countdown' },
-            h('span', { className: 'g-pix-label' }, t('pix.expiresIn', 'Expires in')),
-            h('span', { className: 'g-pix-time', role: 'timer' }, pixClock(left)))),
-        !built.error && status === 'waiting' && h('div', { className: 'g-pix-status', role: 'status' },
+        !built.error && h('div', { className: 'gds-pix-head' },
+          amount && h('div', { className: 'gds-pix-amountbox' },
+            h('span', { className: 'gds-pix-label' }, t('pix.amount', 'Amount to pay')),
+            h('span', { className: 'gds-pix-amount' }, amount)),
+          status === 'waiting' && left != null && h('div', { className: 'gds-pix-countdown' },
+            h('span', { className: 'gds-pix-label' }, t('pix.expiresIn', 'Expires in')),
+            h('span', { className: 'gds-pix-time', role: 'timer' }, pixClock(left)))),
+        !built.error && status === 'waiting' && h('div', { className: 'gds-pix-status', role: 'status' },
           h(Spinner, { size: 'sm', label: '' }), t('pix.waiting', 'Waiting for payment')),
         !built.error && status === 'paid' && h(Alert, { tone: 'success', title: t('pix.paid', 'Payment received') }, t('pix.paidHint', 'Your Pix payment was confirmed.')),
         !built.error && status === 'expired' && h(Alert, {
           tone: 'warning', title: t('pix.expired', 'This code expired'),
           action: h(Button, { size: 'sm', onClick: p.onRegenerate }, t('pix.regenerate', 'Generate new code'))
         }, t('pix.expiredHint', 'Generate a new code to pay with Pix.')),
-        !built.error && status === 'waiting' && h('div', { className: 'g-pix-copy' },
+        !built.error && status === 'waiting' && h('div', { className: 'gds-pix-copy' },
           h(Textarea, {
-            label: t('pix.code.label', 'Pix copy and paste code'), value: built.code, readOnly: true, rows: 4, className: 'g-pix-code',
+            label: t('pix.code.label', 'Pix copy and paste code'), value: built.code, readOnly: true, rows: 4, className: 'gds-pix-code',
             onFocus: function (e) { e.target.select(); }
           }),
           h(Button, { icon: copied ? 'check' : 'content_copy', onClick: copy }, copyLabel),
-          h('span', { className: 'g-sr', role: 'status' }, copied ? t('pix.copied', 'Copied') : '')),
-        !built.error && status === 'waiting' && h('div', { className: 'g-pix-steps' },
-          h('strong', { className: 'g-pix-label' }, t('pix.steps.title', 'How to pay')),
+          h('span', { className: 'gds-sr', role: 'status' }, copied ? t('pix.copied', 'Copied') : '')),
+        !built.error && status === 'waiting' && h('div', { className: 'gds-pix-steps' },
+          h('strong', { className: 'gds-pix-label' }, t('pix.steps.title', 'How to pay')),
           h('ol', null,
             h('li', null, t('pix.step1', 'Open your bank app and choose Pix.')),
             h('li', null, t('pix.step2', 'Scan the QR code, or choose Pix copy and paste and paste the code.')),

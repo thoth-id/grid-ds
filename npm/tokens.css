@@ -1,75 +1,75 @@
-/* Grid tokens. Set data-theme="light" or "dark" on <html>; light is the default. */
+/* Grid tokens. Set data-gds-theme="light" or "dark" on <html>; light is the default. */
 :root,
-[data-theme="light"] {
-  --bg: #ffffff;
-  --surface: #fafafa;
-  --surface-hover: #f2f2f2;
-  --surface-pressed: #e8e8e8;
-  --line: #e5e5e5;
-  --line-strong: #8c8c8c;
-  --ink: #111111;
-  --ink-muted: #5e5e5e;
-  --ink-subtle: #707070;
-  --primary: var(--ink);
-  --primary-hover: #2e2e2e;
-  --on-primary: #ffffff;
-  --focus: var(--ink);
-  --info: #1f5fbf;
-  --info-bg: #eaf1fb;
-  --success: #157030;
-  --success-bg: #e9f5ec;
-  --warning: #9a4a00;
-  --warning-bg: #fdf1e5;
-  --danger: #c62828;
-  --danger-hover: #a91f1f;
-  --on-danger: #ffffff;
-  --danger-bg: #fdecec;
-  --scrim: rgba(17,17,17,0.35);
-  --shadow-pop: 0 4px 12px rgba(0,0,0,0.08);
+[data-gds-theme="light"] {
+  --gds-bg: #ffffff;
+  --gds-surface: #fafafa;
+  --gds-surface-hover: #f2f2f2;
+  --gds-surface-pressed: #e8e8e8;
+  --gds-line: #e5e5e5;
+  --gds-line-strong: #8c8c8c;
+  --gds-ink: #111111;
+  --gds-ink-muted: #5e5e5e;
+  --gds-ink-subtle: #707070;
+  --gds-primary: var(--gds-ink);
+  --gds-primary-hover: #2e2e2e;
+  --gds-on-primary: #ffffff;
+  --gds-focus: var(--gds-ink);
+  --gds-info: #1f5fbf;
+  --gds-info-bg: #eaf1fb;
+  --gds-success: #157030;
+  --gds-success-bg: #e9f5ec;
+  --gds-warning: #9a4a00;
+  --gds-warning-bg: #fdf1e5;
+  --gds-danger: #c62828;
+  --gds-danger-hover: #a91f1f;
+  --gds-on-danger: #ffffff;
+  --gds-danger-bg: #fdecec;
+  --gds-scrim: rgba(17,17,17,0.35);
+  --gds-shadow-pop: 0 4px 12px rgba(0,0,0,0.08);
 }
 
-[data-theme="dark"] {
-  --bg: #0e0e0e;
-  --surface: #141414;
-  --surface-hover: #1c1c1c;
-  --surface-pressed: #262626;
-  --line: #262626;
-  --line-strong: #6b6b6b;
-  --ink: #ededed;
-  --ink-muted: #a1a1a1;
-  --ink-subtle: #858585;
-  --primary: var(--ink);
-  --primary-hover: #cfcfcf;
-  --on-primary: #111111;
-  --focus: var(--ink);
-  --info: #58a6ff;
-  --info-bg: #0c1d33;
-  --success: #3fb950;
-  --success-bg: #0f2417;
-  --warning: #f0883e;
-  --warning-bg: #2b1b0b;
-  --danger: #f85149;
-  --danger-hover: #ff6b63;
-  --on-danger: #111111;
-  --danger-bg: #2d1212;
-  --scrim: rgba(0,0,0,0.55);
-  --shadow-pop: 0 4px 16px rgba(0,0,0,0.5);
+[data-gds-theme="dark"] {
+  --gds-bg: #0e0e0e;
+  --gds-surface: #141414;
+  --gds-surface-hover: #1c1c1c;
+  --gds-surface-pressed: #262626;
+  --gds-line: #262626;
+  --gds-line-strong: #6b6b6b;
+  --gds-ink: #ededed;
+  --gds-ink-muted: #a1a1a1;
+  --gds-ink-subtle: #858585;
+  --gds-primary: var(--gds-ink);
+  --gds-primary-hover: #cfcfcf;
+  --gds-on-primary: #111111;
+  --gds-focus: var(--gds-ink);
+  --gds-info: #58a6ff;
+  --gds-info-bg: #0c1d33;
+  --gds-success: #3fb950;
+  --gds-success-bg: #0f2417;
+  --gds-warning: #f0883e;
+  --gds-warning-bg: #2b1b0b;
+  --gds-danger: #f85149;
+  --gds-danger-hover: #ff6b63;
+  --gds-on-danger: #111111;
+  --gds-danger-bg: #2d1212;
+  --gds-scrim: rgba(0,0,0,0.55);
+  --gds-shadow-pop: 0 4px 16px rgba(0,0,0,0.5);
 }
 
 :root {
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --space-12: 48px;
-  --space-16: 64px;
-  --radius-none: 0px;
-  --radius-round: 9999px;
-  --control-sm: 28px;
-  --control-md: 36px;
-  --control-lg: 44px;
-  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --gds-space-1: 4px;
+  --gds-space-2: 8px;
+  --gds-space-3: 12px;
+  --gds-space-4: 16px;
+  --gds-space-6: 24px;
+  --gds-space-8: 32px;
+  --gds-space-12: 48px;
+  --gds-space-16: 64px;
+  --gds-radius-none: 0px;
+  --gds-radius-round: 9999px;
+  --gds-control-sm: 28px;
+  --gds-control-md: 36px;
+  --gds-control-lg: 44px;
+  --gds-font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --gds-font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }

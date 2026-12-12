@@ -10,7 +10,7 @@ window.__test = async function () {
 
   var w = frame('NumberInput'), d = w.document;
   var qty = d.querySelectorAll('input[role=spinbutton]')[0], price = d.querySelectorAll('input[role=spinbutton]')[1];
-  var btns = d.querySelectorAll('.g-num')[0].querySelectorAll('button');
+  var btns = d.querySelectorAll('.gds-num')[0].querySelectorAll('button');
   qty.focus();
   key(w, qty, 'ArrowUp'); await wait();
   out.num_up = qty.value;
@@ -35,7 +35,7 @@ window.__test = async function () {
   w = frame('MultiSelect'); d = w.document;
   var inp = d.querySelectorAll('input[role=combobox]')[1];
   var T = 1, L = 0;
-  var tags = function (i) { return Array.prototype.map.call(d.querySelectorAll('.g-ms')[i].querySelectorAll('.g-tag-label'), function (x) { return x.textContent; }).join(','); };
+  var tags = function (i) { return Array.prototype.map.call(d.querySelectorAll('.gds-ms')[i].querySelectorAll('.gds-tag-label'), function (x) { return x.textContent; }).join(','); };
   out.ms_start = tags(T);
   inp.focus(); setVal(w, inp, 'oper'); await wait();
   out.ms_filter = Array.prototype.map.call(d.querySelectorAll('[role=option]'), function (x) { return x.textContent; }).join('|');
@@ -48,7 +48,7 @@ window.__test = async function () {
   out.ms_arrow_enter = tags(T);
   key(w, inp, 'Backspace'); await wait();
   out.ms_backspace = tags(T);
-  d.querySelectorAll('.g-ms')[T].querySelector('.g-tag-x').click(); await wait();
+  d.querySelectorAll('.gds-ms')[T].querySelector('.gds-tag-x').click(); await wait();
   out.ms_x = tags(T);
   var inp2 = d.querySelectorAll('input[role=combobox]')[0];
   inp2.focus(); setVal(w, inp2, 'novo'); await wait();
@@ -60,11 +60,11 @@ window.__test = async function () {
   out.ms_max = tags(L) + ' listbox=' + !!d.getElementById(inp2.id + '-l');
 
   w = frame('FileInput'); d = w.document;
-  out.file_rows = d.querySelectorAll('.g-file').length;
+  out.file_rows = d.querySelectorAll('.gds-file').length;
   out.file_rejected = (d.querySelector('[role=alert]') || {}).textContent;
-  out.file_size = (d.querySelector('.g-file-size') || {}).textContent;
+  out.file_size = (d.querySelector('.gds-file-size') || {}).textContent;
   out.file_bar = !!d.querySelector('[role=progressbar]');
-  var drop = d.querySelector('.g-drop');
+  var drop = d.querySelector('.gds-drop');
   var dt = new w.DataTransfer();
   dt.items.add(new w.File(['a'], 'logo.png', { type: 'image/png' }));
   drop.dispatchEvent(new w.DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }));
@@ -72,14 +72,14 @@ window.__test = async function () {
   out.file_over = drop.classList.contains('is-over');
   drop.dispatchEvent(new w.DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
   await wait();
-  out.file_after_drop = d.querySelectorAll('.g-drop')[0].parentNode.querySelectorAll('.g-file').length + ' over=' + drop.classList.contains('is-over');
-  var rm = d.querySelector('.g-file button');
+  out.file_after_drop = d.querySelectorAll('.gds-drop')[0].parentNode.querySelectorAll('.gds-file').length + ' over=' + drop.classList.contains('is-over');
+  var rm = d.querySelector('.gds-file button');
   rm.click(); await wait();
-  out.file_after_remove = d.querySelectorAll('.g-file').length;
-  out.file_compact = (d.querySelector('.g-file-btn-name') || {}).textContent;
+  out.file_after_remove = d.querySelectorAll('.gds-file').length;
+  out.file_compact = (d.querySelector('.gds-file-btn-name') || {}).textContent;
 
   w = frame('DownloadButton'); d = w.document;
-  var bs = d.querySelectorAll('.g-dl-btn');
+  var bs = d.querySelectorAll('.gds-dl-btn');
   out.dl_working = bs[3].textContent + ' busy=' + bs[3].getAttribute('aria-busy');
   out.dl_error = bs[2].textContent + ' | ' + ((d.querySelector('[role=alert]') || {}).textContent);
   var made = 0, orig = w.URL.createObjectURL;

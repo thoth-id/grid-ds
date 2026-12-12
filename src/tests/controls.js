@@ -6,10 +6,10 @@ window.__test = async function () {
   function ptr(w, el, type) { el.dispatchEvent(new w.PointerEvent(type, { pointerId: 1, button: 0, bubbles: true, cancelable: true })); }
 
   var wp = frame('Pad'), pd = wp.document;
-  var pads = pd.querySelectorAll('#root .g-padgrid')[0].querySelectorAll('.g-pad');
+  var pads = pd.querySelectorAll('#root .gds-padgrid')[0].querySelectorAll('.gds-pad');
   out.pads = pads.length;
   out.padTabStops = Array.prototype.filter.call(pads, function (b) { return b.tabIndex === 0; }).length;
-  out.padKbd = pads[0].querySelector('.g-kbd').textContent;
+  out.padKbd = pads[0].querySelector('.gds-kbd').textContent;
   out.padPlaying = [pads[1].getAttribute('aria-pressed'), pads[0].getAttribute('aria-pressed'), pads[1].parentNode.querySelectorAll('[role=progressbar]').length];
   out.padSelected = pads[0].getAttribute('aria-current');
   pads[0].click(); await wait();
@@ -29,26 +29,26 @@ window.__test = async function () {
   out.padDisabled = pads[3].disabled;
 
   var wt = frame('TilePicker'), td = wt.document;
-  var groups = td.querySelectorAll('.g-tiles');
-  var win = groups[0].querySelectorAll('.g-tile');
-  out.tileRoles = [groups[0].getAttribute('role'), win[0].getAttribute('role'), groups[1].getAttribute('role'), groups[1].querySelector('.g-tile').getAttribute('role')];
+  var groups = td.querySelectorAll('.gds-tiles');
+  var win = groups[0].querySelectorAll('.gds-tile');
+  out.tileRoles = [groups[0].getAttribute('role'), win[0].getAttribute('role'), groups[1].getAttribute('role'), groups[1].querySelector('.gds-tile').getAttribute('role')];
   out.tileInitial = Array.prototype.map.call(win, function (b) { return b.getAttribute('aria-checked'); }).join();
   out.tileTabStop = Array.prototype.filter.call(win, function (b) { return b.tabIndex === 0; }).length + ':' + win[1].tabIndex;
   win[0].click(); await wait();
-  out.tileClick = Array.prototype.map.call(groups[0].querySelectorAll('.g-tile'), function (b) { return b.getAttribute('aria-checked'); }).join();
+  out.tileClick = Array.prototype.map.call(groups[0].querySelectorAll('.gds-tile'), function (b) { return b.getAttribute('aria-checked'); }).join();
   win[0].focus(); key(wt, win[0], 'ArrowRight'); await wait();
   out.tileArrow = td.activeElement === win[1] && win[1].getAttribute('aria-checked');
   key(wt, win[1], 'ArrowRight'); key(wt, td.activeElement, 'ArrowRight'); await wait();
   out.tileSkipsDisabled = td.activeElement === win[0];
   win[0].click(); await wait();
-  var multi = groups[1].querySelectorAll('.g-tile');
+  var multi = groups[1].querySelectorAll('.gds-tile');
   out.checkboxStart = Array.prototype.map.call(multi, function (b) { return b.getAttribute('aria-checked'); }).join();
   multi[0].focus(); key(wt, multi[0], 'ArrowRight'); await wait();
   out.checkboxArrowKeepsValue = [td.activeElement === multi[1], multi[1].getAttribute('aria-checked')];
   multi[1].click(); await wait();
   multi[0].click(); await wait();
   out.checkboxToggled = Array.prototype.map.call(multi, function (b) { return b.getAttribute('aria-checked'); }).join();
-  var icons = groups[2].querySelectorAll('.g-tile');
+  var icons = groups[2].querySelectorAll('.gds-tile');
   out.iconTiles = icons.length;
   out.iconLabel = icons[0].getAttribute('aria-label');
   icons[3].click(); await wait();
@@ -57,7 +57,7 @@ window.__test = async function () {
   out.iconDown = td.activeElement === icons[11] || td.activeElement === icons[3 + Math.round(groups[2].getBoundingClientRect().width / icons[0].getBoundingClientRect().width)];
 
   var wh = frame('HoldButton'), hd = wh.document;
-  var btns = hd.querySelectorAll('.g-hold');
+  var btns = hd.querySelectorAll('.gds-hold');
   var b = btns[0];
   out.holdStart = b.getAttribute('aria-pressed');
   b.setPointerCapture = function () {};
@@ -95,20 +95,20 @@ window.__test = async function () {
   out.holdDisabled = btns[3].disabled;
 
   var wsb = frame('Sidebar');
-  out.sidebarKbd = Array.prototype.map.call(wsb.document.querySelectorAll('.g-side-item .g-kbd'), function (k) { return k.textContent; }).join();
+  out.sidebarKbd = Array.prototype.map.call(wsb.document.querySelectorAll('.gds-side-item .gds-kbd'), function (k) { return k.textContent; }).join();
 
   var ws = frame('Sortable'), sd = ws.document;
-  var lists = sd.querySelectorAll('.g-sortable');
+  var lists = sd.querySelectorAll('.gds-sortable');
   var pr = lists[lists.length - 1];
-  var rows = pr.querySelectorAll('.g-sortable-item');
+  var rows = pr.querySelectorAll('.gds-sortable-item');
   out.prioRows = rows.length;
   out.prioLocked = pr.querySelectorAll('.is-locked').length + ':' + pr.querySelectorAll('.is-locked [aria-label]').length;
-  out.prioBadge = pr.querySelector('.g-badge').textContent;
-  var h0 = rows[2].querySelector('.g-sort-handle');
+  out.prioBadge = pr.querySelector('.gds-badge').textContent;
+  var h0 = rows[2].querySelector('.gds-sort-handle');
   h0.focus(); key(ws, h0, ' '); await wait(); key(ws, h0, 'ArrowDown'); await wait(); key(ws, sd.activeElement, 'ArrowDown'); await wait(); key(ws, sd.activeElement, ' '); await wait(100);
-  var names = function () { return Array.prototype.map.call(pr.querySelectorAll('.g-sortable-item'), function (r) { return r.textContent.replace(/drag_indicator|lock|\d|In use/g, '').trim(); }).join('|'); };
+  var names = function () { return Array.prototype.map.call(pr.querySelectorAll('.gds-sortable-item'), function (r) { return r.textContent.replace(/drag_indicator|lock|\d|In use/g, '').trim(); }).join('|'); };
   out.prioDownBlocked = names();
-  h0 = pr.querySelectorAll('.g-sortable-item')[2].querySelector('.g-sort-handle');
+  h0 = pr.querySelectorAll('.gds-sortable-item')[2].querySelector('.gds-sort-handle');
   h0.focus(); key(ws, h0, ' '); await wait(); key(ws, sd.activeElement, 'ArrowUp'); await wait(); key(ws, sd.activeElement, 'ArrowUp'); await wait(); key(ws, sd.activeElement, ' '); await wait(100);
   out.prioOrder = names();
   return out;

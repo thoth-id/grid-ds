@@ -134,7 +134,7 @@ function MaskedInput(p) {
   var rest = omit(p, ['mask', 'value', 'defaultValue', 'onValueChange', 'uppercase', 'sanitize', 'className', 'id']);
   return h(Input, Object.assign({ type: 'text', inputMode: digitsOnly ? 'numeric' : undefined, autoCapitalize: upper ? 'characters' : undefined }, rest, {
     id: id,
-    className: cx('g-masked', p.className),
+    className: cx('gds-masked', p.className),
     value: brFormat(mask, raw, upper),
     onChange: onChange
   }));

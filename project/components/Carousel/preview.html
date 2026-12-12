@@ -9,7 +9,7 @@
 <script>
 var G = window.Grid, h = React.createElement;
 ReactDOM.createRoot(document.getElementById('root')).render(h(G.Carousel, {label: 'Plans', slideWidth: '40%'},
-  ['Free', 'Pro', 'Team', 'Business'].map(function (n, i) { return h('div', {key: n, style: {padding: 24, height: 120}}, h('div', {className: 'g-h3'}, n), h('p', {className: 'g-text g-muted'}, ['R$ 0', 'R$ 29', 'R$ 79', 'R$ 199'][i] + ' per month')); })));
+  ['Free', 'Pro', 'Team', 'Business'].map(function (n, i) { return h('div', {key: n, style: {padding: 24, height: 120}}, h('div', {className: 'gds-h3'}, n), h('p', {className: 'gds-text gds-muted'}, ['R$ 0', 'R$ 29', 'R$ 79', 'R$ 199'][i] + ' per month')); })));
 </script>
 </body>
 </html>

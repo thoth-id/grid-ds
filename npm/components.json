@@ -1511,7 +1511,7 @@
     {
       "name": "TemplateLanding",
       "group": "Templates",
-      "summary": "Start here for a marketing page in the Site variant: nav, hero with a `g-display` heading and two buttons, a logo row, a feature grid, three pricing plans in shared borders, a FAQ and a footer.",
+      "summary": "Start here for a marketing page in the Site variant: nav, hero with a `gds-display` heading and two buttons, a logo row, a feature grid, three pricing plans in shared borders, a FAQ and a footer.",
       "import": null,
       "props": [],
       "doc": "docs/components/TemplateLanding.md"

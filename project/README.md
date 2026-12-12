@@ -64,7 +64,7 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - Pages: start from `TemplateLogin`, `TemplateDashboard`, `TemplateTablePage` or `TemplateSettings` (Product), or `TemplateLanding` (Site), or `TemplateMobile` (App). Also `TemplateCheckout` (Pix, card, boleto), `TemplatePricing` (Site), `TemplateOnboarding` and `TemplateError` (404, 500, maintenance).
 - Structure: `Resizable` for panels the user sizes (editors, inspectors), `Tree` for files and nested data, `Menubar` for File/Edit app menus, `NavigationMenu` for site headers with link panels, `Toolbar` for a row of related controls with one tab stop.
 - Layout: `Accordion` for FAQs and optional sections, `Carousel` on sites, `Separator` between groups.
-- Text: the `g-h1` to `g-h3`, `g-text`, `g-link`, `g-code`, `g-pre`, `g-kbd` and `g-quote` classes (see Typography). `g-scroll` gives a scroll box thin square scrollbars.
+- Text: the `gds-h1` to `gds-h3`, `gds-text`, `gds-link`, `gds-code`, `gds-pre`, `gds-kbd` and `gds-quote` classes (see Typography). `gds-scroll` gives a scroll box thin square scrollbars.
 - Charts: `Sparkline` for a trend inside a card or row, `BarChart` to compare categories (grouped or horizontal), `LineChart` for change over time. The main series is `ink`, the others `ink-muted` and dashed, gridlines `line`, and status colours only for `thresholds`.
 
 ## Iconography
@@ -89,8 +89,8 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 ## Using it
 
 - In a new project, start from `package/`: `grid.css` (fonts, tokens and component styles) and a Tailwind v4 theme or v3 preset. See `package/README.md`.
-- Otherwise load `tokens.css`, the IBM Plex fonts and `components/bundle.css`. Set `data-theme="light"` or `"dark"` on `<html>`.
-- Choose the variant with `data-density` on `<html>` (see Variants).
+- Otherwise load `tokens.css`, the IBM Plex fonts and `components/bundle.css`. Set `data-gds-theme="light"` or `"dark"` on `<html>`.
+- Choose the variant with `data-gds-density` on `<html>` (see Variants).
 - Wrap the app in `GridProvider` to set the language and locale (see Language).
 - The components here are plain React on `window.Grid`. In a codebase, keep the `g-*` classes and token names, and either keep the components hand-written or rebuild their behaviour on Radix primitives.
 

@@ -2,7 +2,7 @@
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>TemplateOnboarding</title>
-<style>body{margin:0;padding:0}.top{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 24px;border-bottom:1px solid var(--line)}.page{display:flex;flex-direction:column;gap:24px;max-width:760px;margin:0 auto;padding:32px 16px}.card{border:1px solid var(--line);background:var(--bg)}.body{display:flex;flex-direction:column;gap:16px;padding:24px;min-height:280px}.body .g-h1{margin:0}.foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 24px;border-top:1px solid var(--line);background:var(--surface)}.foot-r{display:flex;gap:8px}.next{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line)}.next>*+*{border-left:1px solid var(--line)}.next a{display:flex;flex-direction:column;gap:4px;padding:16px;color:var(--ink);text-decoration:none}.next a:hover{background:var(--surface-hover)}.next a:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}.next .g-icon{margin-bottom:8px}.sum{display:flex;align-items:center;gap:8px}@media (max-width:640px){.next{grid-template-columns:minmax(0,1fr)}.next>*+*{border-left:0;border-top:1px solid var(--line)}}</style>
+<style>body{margin:0;padding:0}.top{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 24px;border-bottom:1px solid var(--gds-line)}.page{display:flex;flex-direction:column;gap:24px;max-width:760px;margin:0 auto;padding:32px 16px}.card{border:1px solid var(--gds-line);background:var(--gds-bg)}.body{display:flex;flex-direction:column;gap:16px;padding:24px;min-height:280px}.body .gds-h1{margin:0}.foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 24px;border-top:1px solid var(--gds-line);background:var(--gds-surface)}.foot-r{display:flex;gap:8px}.next{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--gds-line)}.next>*+*{border-left:1px solid var(--gds-line)}.next a{display:flex;flex-direction:column;gap:4px;padding:16px;color:var(--gds-ink);text-decoration:none}.next a:hover{background:var(--gds-surface-hover)}.next a:focus-visible{outline:2px solid var(--gds-focus);outline-offset:-2px}.next .gds-icon{margin-bottom:8px}.sum{display:flex;align-items:center;gap:8px}@media (max-width:640px){.next{grid-template-columns:minmax(0,1fr)}.next>*+*{border-left:0;border-top:1px solid var(--gds-line)}}</style>
 </head>
 <body>
 <div id="root"></div>
@@ -41,24 +41,24 @@ function App() {
   function shown(k) { return tried[k] ? errors[k] : null; }
   var content;
   if (step === 0) content = h(React.Fragment, null,
-    h('div', null, h('h1', {className: 'g-h1'}, 'Dê um nome ao seu espaço'), h('p', {className: 'g-text g-muted', style: {marginTop: 4}}, 'Ele aparece nos pedidos, nos e-mails e nas notas fiscais.')),
+    h('div', null, h('h1', {className: 'gds-h1'}, 'Dê um nome ao seu espaço'), h('p', {className: 'gds-text gds-muted', style: {marginTop: 4}}, 'Ele aparece nos pedidos, nos e-mails e nas notas fiscais.')),
     h(G.Input, {label: 'Nome do espaço de trabalho', value: name, placeholder: 'Ex.: Padaria Estrela', hint: 'Você pode mudar isso depois em Configurações.', error: shown('name'), onChange: function (e) { setName(e.target.value); }}));
   else if (step === 1) content = h(React.Fragment, null,
-    h('div', null, h('h1', {className: 'g-h1'}, 'Convide sua equipe'), h('p', {className: 'g-text g-muted', style: {marginTop: 4}}, 'Cada pessoa recebe um e-mail com o convite. Digite um endereço e pressione Enter.')),
+    h('div', null, h('h1', {className: 'gds-h1'}, 'Convide sua equipe'), h('p', {className: 'gds-text gds-muted', style: {marginTop: 4}}, 'Cada pessoa recebe um e-mail com o convite. Digite um endereço e pressione Enter.')),
     h(G.MultiSelect, {label: 'E-mails', options: [], creatable: true, value: emails, placeholder: 'nome@empresa.com.br', hint: 'Você pode convidar mais pessoas a qualquer momento.', error: shown('team'), onChange: function (v) { setEmails(v); }}));
   else if (step === 2) content = h(React.Fragment, null,
-    h('div', null, h('h1', {className: 'g-h1'}, 'Escolha as integrações'), h('p', {className: 'g-text g-muted', style: {marginTop: 4}}, 'Conecte o que você já usa. Dá para adicionar outras depois.')),
+    h('div', null, h('h1', {className: 'gds-h1'}, 'Escolha as integrações'), h('p', {className: 'gds-text gds-muted', style: {marginTop: 4}}, 'Conecte o que você já usa. Dá para adicionar outras depois.')),
     h(G.ChoiceCards, {type: 'checkbox', label: 'Integrações', minWidth: 220, options: integrations, value: picked, onChange: setPicked}),
-    shown('apps') && h('p', {className: 'g-text', style: {color: 'var(--danger)'}, role: 'alert'}, shown('apps')));
+    shown('apps') && h('p', {className: 'gds-text', style: {color: 'var(--gds-danger)'}, role: 'alert'}, shown('apps')));
   else content = h(React.Fragment, null,
-    h('div', null, h('h1', {className: 'g-h1'}, 'Tudo pronto, ' + name.trim() + '!'), h('p', {className: 'g-text g-muted', style: {marginTop: 4}}, 'Seu espaço foi criado. Escolha por onde começar.')),
+    h('div', null, h('h1', {className: 'gds-h1'}, 'Tudo pronto, ' + name.trim() + '!'), h('p', {className: 'gds-text gds-muted', style: {marginTop: 4}}, 'Seu espaço foi criado. Escolha por onde começar.')),
     h(G.DataList, {items: [
       {label: 'Espaço', value: name.trim()},
       {label: 'Convites enviados', value: emails.length ? String(emails.length) : 'Nenhum'},
       {label: 'Integrações', value: picked.length ? String(picked.length) : 'Nenhuma'}]}),
     h('nav', {className: 'next', 'aria-label': 'Próximos passos'},
       [['add', 'Criar o primeiro pedido', 'Registre uma venda de teste.'], ['upload', 'Importar clientes', 'Traga sua lista em CSV.'], ['person', 'Convidar mais pessoas', 'Dê acesso a quem falta.']].map(function (a) {
-        return h('a', {key: a[1], href: '#'}, h('span', {className: 'g-icon', 'aria-hidden': true}, a[0]), h('strong', null, a[1]), h('span', {className: 'g-text g-muted'}, a[2]));
+        return h('a', {key: a[1], href: '#'}, h('span', {className: 'gds-icon', 'aria-hidden': true}, a[0]), h('strong', null, a[1]), h('span', {className: 'gds-text gds-muted'}, a[2]));
       })));
   var last = step === 3;
   return h('div', null,
@@ -68,7 +68,7 @@ function App() {
       h('div', {className: 'card'},
         h('div', {className: 'body'}, content),
         h('div', {className: 'foot'},
-          last ? h('span', {className: 'g-text g-muted'}, 'Configuração concluída') : h(G.Button, {variant: 'ghost', icon: 'left', disabled: step === 0, onClick: function () { go(step - 1); }}, 'Voltar'),
+          last ? h('span', {className: 'gds-text gds-muted'}, 'Configuração concluída') : h(G.Button, {variant: 'ghost', icon: 'left', disabled: step === 0, onClick: function () { go(step - 1); }}, 'Voltar'),
           h('div', {className: 'foot-r'},
             !last && step > 0 && h(G.Button, {variant: 'ghost', onClick: skip}, 'Pular'),
             last ? h(G.Button, {variant: 'primary'}, 'Ir para o painel') : h(G.Button, {variant: 'primary', onClick: next}, step === 2 ? 'Concluir' : 'Próximo'))))));

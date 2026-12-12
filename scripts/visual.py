@@ -40,12 +40,12 @@ def tokens_css():
     def val(tok, th):
         v = tok['value']; v = v if isinstance(v, str) else v.get(th, v['light'])
         mm = re.fullmatch(r'\{(.+)\}', v)
-        return f'var(--{mm.group(1)})' if mm else v
+        return f'var(--gds-{mm.group(1)})' if mm else v
     css = []
     for th in ['light', 'dark']:
-        sel = ':root, [data-theme="light"]' if th == 'light' else '[data-theme="dark"]'
-        css.append(sel + '{' + ''.join(f'--{c["name"]}:{val(c, th)};' for c in t['color']['tokens'] + t['shadow']['tokens']) + '}')
-    css.append(':root{' + ''.join(f'--{c["name"]}:{c["value"]};' for fam in ('spacing', 'radius', 'size') for c in t[fam]['tokens']) + ''.join(f'--font-{k}:{v};' for k, v in t['type']['families'].items()) + '}')
+        sel = ':root, [data-gds-theme="light"]' if th == 'light' else '[data-gds-theme="dark"]'
+        css.append(sel + '{' + ''.join(f'--gds-{c["name"]}:{val(c, th)};' for c in t['color']['tokens'] + t['shadow']['tokens']) + '}')
+    css.append(':root{' + ''.join(f'--gds-{c["name"]}:{c["value"]};' for fam in ('spacing', 'radius', 'size') for c in t[fam]['tokens']) + ''.join(f'--gds-font-{k}:{v};' for k, v in t['type']['families'].items()) + '}')
     return '\n'.join(css)
 
 
@@ -87,10 +87,10 @@ def write_page(out, name, theme, density, tail=''):
     src = open(f'{P}/components/{name}/preview.html').read()
     style = re.search(r'<style>(.*?)</style>', src, re.S).group(1).replace('body{margin:0;padding:16px}', '')
     body = re.search(r'<body>(.*?)</body>', src, re.S).group(1)
-    dens = '' if density == 'default' else f' data-density="{density}"'
-    page = (f'<!doctype html><html lang="en" data-theme="{theme}"{dens}><head><meta charset="utf-8"><title>{html.escape(name)}</title>'
+    dens = '' if density == 'default' else f' data-gds-density="{density}"'
+    page = (f'<!doctype html><html lang="en" data-gds-theme="{theme}"{dens}><head><meta charset="utf-8"><title>{html.escape(name)}</title>'
             f'<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../bundle.css">'
-            f'<style>body{{margin:0;padding:16px;background:var(--bg);color:var(--ink);font-family:var(--font-sans)}}{style}</style>'
+            f'<style>body{{margin:0;padding:16px;background:var(--gds-bg);color:var(--gds-ink);font-family:var(--gds-font-sans)}}{style}</style>'
             f'<script>{PRELUDE}</script>'
             f'<script src="../{cached(out, "https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js")}"></script>'
             f'<script src="../{cached(out, "https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js")}"></script>'

@@ -44,7 +44,7 @@
       });
       prev.current = next;
       if (focusId.current != null) {
-        var f = els.current[String(focusId.current)], t = f && (f.querySelector('.g-sort-handle') || f);
+        var f = els.current[String(focusId.current)], t = f && (f.querySelector('.gds-sort-handle') || f);
         focusId.current = null;
         if (t && document.activeElement !== t) t.focus({ preventScroll: true });
       }
@@ -111,7 +111,7 @@
           started = true;
           // A card that changes column is remounted; capture on the board so touch keeps sending events.
           if (boardRef.current.setPointerCapture) boardRef.current.setPointerCapture(pid);
-          document.body.classList.add('g-dragging');
+          document.body.classList.add('gds-dragging');
           setMsg(t('sortable.picked', { name: name(item) }));
         }
         ev.preventDefault();
@@ -129,7 +129,7 @@
       function up(ev) {
         if (ev.pointerId !== pid) return;
         stop();
-        document.body.classList.remove('g-dragging');
+        document.body.classList.remove('gds-dragging');
         if (!started) return;
         var d = latest.current;
         if (d) commit(ev.type === 'pointercancel' ? Object.assign({}, d, { col: d.fromCol, over: d.fromIdx }) : d, item);
@@ -175,26 +175,26 @@
     }
 
     function content(it) {
-      return h('div', { className: 'g-kanban-content' }, p.renderCard ? p.renderCard(it) : name(it));
+      return h('div', { className: 'gds-kanban-content' }, p.renderCard ? p.renderCard(it) : name(it));
     }
     var ghostItem = drag && !drag.kb ? cols[drag.fromCol].items[drag.fromIdx] : null;
 
-    return h('div', { className: cx('g-kanban', p.className) },
-      h('p', { id: auto + 'help', className: 'g-sr' }, t('kanban.help')),
-      h('div', { className: 'g-kanban-board', ref: boardRef },
+    return h('div', { className: cx('gds-kanban', p.className) },
+      h('p', { id: auto + 'help', className: 'gds-sr' }, t('kanban.help')),
+      h('div', { className: 'gds-kanban-board', ref: boardRef },
         cols.map(function (col, ci) {
           var items = view[ci], n = items.length, over = col.limit != null && n > col.limit;
           return h('section', {
-            key: col.id, className: 'g-kanban-col', 'aria-label': col.title,
+            key: col.id, className: 'gds-kanban-col', 'aria-label': col.title,
             ref: function (el) { if (el) colEls.current[ci] = el; }
           },
-            h('header', { className: 'g-kanban-head' },
-              h('h3', { className: 'g-kanban-title' }, col.title),
+            h('header', { className: 'gds-kanban-head' },
+              h('h3', { className: 'gds-kanban-title' }, col.title),
               over
-                ? h(Badge, { tone: 'warning', dot: true }, n + ' / ' + col.limit, h('span', { className: 'g-sr' }, t('kanban.overLimit')))
-                : h('span', { className: 'g-kanban-count' }, n, col.limit != null && ' / ' + col.limit)),
+                ? h(Badge, { tone: 'warning', dot: true }, n + ' / ' + col.limit, h('span', { className: 'gds-sr' }, t('kanban.overLimit')))
+                : h('span', { className: 'gds-kanban-count' }, n, col.limit != null && ' / ' + col.limit)),
             h('ul', {
-              className: 'g-kanban-list', 'aria-label': t('kanban.cards', { title: col.title }),
+              className: 'gds-kanban-list', 'aria-label': t('kanban.cards', { title: col.title }),
               ref: function (el) { if (el) listEls.current[ci] = el; }
             }, items.map(function (it) {
               var id = String(it.id);
@@ -212,19 +212,19 @@
               return h('li', Object.assign({
                 key: id, 'data-id': id,
                 ref: function (el) { if (el) els.current[id] = el; else delete els.current[id]; },
-                className: cx('g-kanban-card', isDrag && (drag.kb ? 'is-lifted' : 'is-placeholder'), !p.handle && !p.disabled && 'g-kanban-grab')
+                className: cx('gds-kanban-card', isDrag && (drag.kb ? 'is-lifted' : 'is-placeholder'), !p.handle && !p.disabled && 'gds-kanban-grab')
               }, p.handle ? {} : handlers),
-                p.handle && h('button', Object.assign({ type: 'button', className: 'g-sort-handle', 'aria-label': t('kanban.move', { name: name(it) }) }, handlers), h(Icon, { name: 'grip' })),
+                p.handle && h('button', Object.assign({ type: 'button', className: 'gds-sort-handle', 'aria-label': t('kanban.move', { name: name(it) }) }, handlers), h(Icon, { name: 'grip' })),
                 content(it));
             })),
-            n === 0 && h('div', { className: 'g-kanban-empty' }, t('kanban.empty')),
-            p.footer && h('div', { className: 'g-kanban-foot' }, p.footer(col)));
+            n === 0 && h('div', { className: 'gds-kanban-empty' }, t('kanban.empty')),
+            p.footer && h('div', { className: 'gds-kanban-foot' }, p.footer(col)));
         })),
       ghostItem && h('div', {
-        className: 'g-sort-ghost', 'aria-hidden': true,
+        className: 'gds-sort-ghost', 'aria-hidden': true,
         style: { left: drag.x - drag.offX, top: drag.y - drag.offY, width: drag.w, height: drag.h }
-      }, h('div', { className: 'g-kanban-card' },
-        p.handle && h('span', { className: 'g-sort-handle' }, h(Icon, { name: 'grip' })),
+      }, h('div', { className: 'gds-kanban-card' },
+        p.handle && h('span', { className: 'gds-sort-handle' }, h(Icon, { name: 'grip' })),
         content(ghostItem))),
-      h('div', { className: 'g-sr', 'aria-live': 'assertive' }, msg));
+      h('div', { className: 'gds-sr', 'aria-live': 'assertive' }, msg));
   }

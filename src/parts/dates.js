@@ -29,25 +29,25 @@ function DateRangeMonth(p) {
   var today = new Date(), cells = [];
   for (var i = 0; i < 42; i++) cells.push(addDays(first, i - lead));
   function nav(dir, label, icon) {
-    return h('button', { type: 'button', className: 'g-btn g-btn--ghost g-cal-nav', 'aria-label': label, onClick: function () { p.onNav(dir); } }, h(Icon, { name: icon }));
+    return h('button', { type: 'button', className: 'gds-btn gds-btn--ghost gds-cal-nav', 'aria-label': label, onClick: function () { p.onNav(dir); } }, h(Icon, { name: icon }));
   }
-  var spacer = h('span', { className: 'g-cal-nav', 'aria-hidden': true });
-  return h('div', { className: 'g-drp-month' },
-    h('div', { className: 'g-cal-head' },
+  var spacer = h('span', { className: 'gds-cal-nav', 'aria-hidden': true });
+  return h('div', { className: 'gds-drp-month' },
+    h('div', { className: 'gds-cal-head' },
       p.showPrev ? nav(-1, t('calendar.previous'), 'left') : spacer,
-      h('div', { className: 'g-cal-title', 'aria-live': 'polite' }, title),
+      h('div', { className: 'gds-cal-title', 'aria-live': 'polite' }, title),
       p.showNext ? nav(1, t('calendar.next'), 'right') : spacer),
-    h('div', { className: 'g-cal-grid' },
-      cells.slice(0, 7).map(function (d, j) { return h('div', { key: 'w' + j, className: 'g-cal-wd', 'aria-hidden': true }, wd.format(d)); }),
+    h('div', { className: 'gds-cal-grid' },
+      cells.slice(0, 7).map(function (d, j) { return h('div', { key: 'w' + j, className: 'gds-cal-wd', 'aria-hidden': true }, wd.format(d)); }),
       cells.map(function (d) {
-        if (d.getMonth() !== m) return h('div', { key: toISO(d), className: 'g-drp-pad', 'aria-hidden': true });
+        if (d.getMonth() !== m) return h('div', { key: toISO(d), className: 'gds-drp-pad', 'aria-hidden': true });
         var isStart = sameDay(d, p.lo), isEnd = sameDay(d, p.hi);
         var inside = p.lo && p.hi && d > p.lo && d < p.hi;
         var isToday = sameDay(d, today);
         return h('button', {
           key: toISO(d), type: 'button',
           tabIndex: sameDay(d, p.focus) ? 0 : -1,
-          className: cx('g-day', inside && 'is-range', isToday && 'is-today'),
+          className: cx('gds-day', inside && 'is-range', isToday && 'is-today'),
           'aria-pressed': isStart || isEnd,
           'aria-current': isToday ? 'date' : undefined,
           'aria-label': full.format(d),
@@ -87,8 +87,8 @@ function DateRangePicker(p) {
 
   useEffect(function () {
     var box = months.current; if (!open || !box) return;
-    if (!userOpen.current && !(document.activeElement && box.contains(document.activeElement) && document.activeElement.classList.contains('g-day'))) return;
-    var b = box.querySelector('.g-day[tabindex="0"]'); if (b) b.focus({ preventScroll: true });
+    if (!userOpen.current && !(document.activeElement && box.contains(document.activeElement) && document.activeElement.classList.contains('gds-day'))) return;
+    var b = box.querySelector('.gds-day[tabindex="0"]'); if (b) b.focus({ preventScroll: true });
   }, [focus.getTime(), open]);
 
   function reveal(d, v) {
@@ -134,7 +134,7 @@ function DateRangePicker(p) {
     else if (e.key === 'PageDown') d = addMonths(focus, 1);
     else if (e.key === 'Home') d = addDays(focus, -dow);
     else if (e.key === 'End') d = addDays(focus, 6 - dow);
-    if (d && e.target.classList && e.target.classList.contains('g-day')) { e.preventDefault(); setFocus(d); }
+    if (d && e.target.classList && e.target.classList.contains('gds-day')) { e.preventDefault(); setFocus(d); }
   }
 
   var shown = anchor ? (hover || focus) : null;
@@ -146,29 +146,29 @@ function DateRangePicker(p) {
 
   return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
     h('div', {
-      className: 'g-pop-wrap', ref: wrap,
+      className: 'gds-pop-wrap', ref: wrap,
       onKeyDown: function (e) { if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); close(); } }
     },
       h('button', {
         type: 'button', id: id, ref: btn, disabled: p.disabled,
-        className: 'g-input g-trigger',
+        className: 'gds-input gds-trigger',
         'aria-haspopup': 'dialog', 'aria-expanded': open,
         'aria-invalid': p.error ? true : undefined,
         'aria-describedby': (p.error || p.hint) ? id + '-d' : undefined,
         onClick: toggle,
         onKeyDown: function (e) { if (e.key === 'ArrowDown' && !open) { e.preventDefault(); toggle(); } }
       },
-        h('span', { className: label ? 'g-value g-tnum' : 'g-placeholder' }, label || (p.placeholder || t('dateRange.placeholder'))),
+        h('span', { className: label ? 'gds-value gds-tnum' : 'gds-placeholder' }, label || (p.placeholder || t('dateRange.placeholder'))),
         h(Icon, { name: 'calendar' })),
-      open && h('div', { className: 'g-pop g-pop--fit g-drp', role: 'dialog', 'aria-label': p.label || t('dateRange.label'), onKeyDown: onKey },
-        presets.length > 0 && h('div', { className: 'g-drp-presets' },
+      open && h('div', { className: 'gds-pop gds-pop--fit gds-drp', role: 'dialog', 'aria-label': p.label || t('dateRange.label'), onKeyDown: onKey },
+        presets.length > 0 && h('div', { className: 'gds-drp-presets' },
           presets.map(function (pr) {
             var v = typeof pr.value === 'function' ? pr.value() : pr.value;
             var off = (min && fromISO(v.end) < min) || (max && fromISO(v.start) > max);
             var on = !!value && value.start === v.start && value.end === v.end;
-            return h('button', { key: pr.label, type: 'button', className: 'g-drp-preset', 'aria-pressed': on, disabled: off, onClick: function () { commit(v); } }, pr.label);
+            return h('button', { key: pr.label, type: 'button', className: 'gds-drp-preset', 'aria-pressed': on, disabled: off, onClick: function () { commit(v); } }, pr.label);
           })),
-        h('div', { className: 'g-drp-months', ref: months, onPointerLeave: function () { setHover(null); } },
+        h('div', { className: 'gds-drp-months', ref: months, onPointerLeave: function () { setHover(null); } },
           panels.map(function (mo, i) {
             return h(DateRangeMonth, {
               key: i, month: mo, focus: focus, lo: lo, hi: hi, min: min, max: max,
@@ -183,21 +183,21 @@ function Stepper(p) {
   var t = useT();
   var steps = p.steps || [], cur = p.current || 0;
   var vertical = p.orientation === 'vertical';
-  return h('ol', { className: cx('g-stepper', vertical && 'g-stepper--v', p.className), 'aria-label': p.label },
+  return h('ol', { className: cx('gds-stepper', vertical && 'gds-stepper--v', p.className), 'aria-label': p.label },
     steps.map(function (s, i) {
       var state = s.error ? 'error' : i < cur ? 'complete' : i === cur ? 'current' : 'upcoming';
       var clickable = !!p.onStepClick && i < cur;
       var icon = state === 'complete' ? h(Icon, { name: 'check' }) : state === 'error' ? h(Icon, { name: 'danger' }) : i + 1;
       var body = [
-        h('span', { key: 'i', className: 'g-step-mark g-tnum' }, icon),
-        h('span', { key: 't', className: 'g-step-text' },
-          h('span', { className: 'g-step-label' }, s.label),
-          s.description && h('span', { className: 'g-step-desc' }, s.description),
-          (state === 'complete' || state === 'error') && h('span', { className: 'g-sr' }, t(state === 'error' ? 'stepper.error' : 'stepper.complete')))
+        h('span', { key: 'i', className: 'gds-step-mark gds-tnum' }, icon),
+        h('span', { key: 't', className: 'gds-step-text' },
+          h('span', { className: 'gds-step-label' }, s.label),
+          s.description && h('span', { className: 'gds-step-desc' }, s.description),
+          (state === 'complete' || state === 'error') && h('span', { className: 'gds-sr' }, t(state === 'error' ? 'stepper.error' : 'stepper.complete')))
       ];
-      return h('li', { key: i, className: cx('g-step', 'is-' + state, state === 'error' && i === cur && 'is-current'), 'aria-current': i === cur ? 'step' : undefined },
+      return h('li', { key: i, className: cx('gds-step', 'is-' + state, state === 'error' && i === cur && 'is-current'), 'aria-current': i === cur ? 'step' : undefined },
         clickable
-          ? h('button', { type: 'button', className: 'g-step-in', onClick: function () { p.onStepClick(i); } }, body)
-          : h('div', { className: 'g-step-in' }, body));
+          ? h('button', { type: 'button', className: 'gds-step-in', onClick: function () { p.onStepClick(i); } }, body)
+          : h('div', { className: 'gds-step-in' }, body));
     }));
 }

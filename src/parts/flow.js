@@ -19,7 +19,7 @@ function flowPath(x1, y1, x2, y2) {
 }
 
 function flowEdgeClass(style, tone) {
-  return 'g-flow-edge g-flow-edge--' + (style || 'solid') + ' g-flow-tone--' + (tone || 'ink');
+  return 'gds-flow-edge gds-flow-edge--' + (style || 'solid') + ' gds-flow-tone--' + (tone || 'ink');
 }
 
 function FlowGraph(p) {
@@ -140,51 +140,51 @@ function FlowGraph(p) {
   }
 
   var minW = columns.length * 160 + Math.max(0, columns.length - 1) * 40;
-  var head = (p.title || p.description || p.actions) && h('header', { className: 'g-flow-head' },
-    h('div', { className: 'g-flow-headtext' },
-      p.title && h('h3', { className: 'g-card-title', id: uid + '-t' }, p.title),
-      p.description && h('p', { className: 'g-card-desc' }, p.description)),
+  var head = (p.title || p.description || p.actions) && h('header', { className: 'gds-flow-head' },
+    h('div', { className: 'gds-flow-headtext' },
+      p.title && h('h3', { className: 'gds-card-title', id: uid + '-t' }, p.title),
+      p.description && h('p', { className: 'gds-card-desc' }, p.description)),
     p.actions);
 
-  return h('section', { className: cx('g-flow', p.className), 'aria-labelledby': p.title ? uid + '-t' : undefined, 'aria-label': p.title ? undefined : p.label || t('flow.label') },
+  return h('section', { className: cx('gds-flow', p.className), 'aria-labelledby': p.title ? uid + '-t' : undefined, 'aria-label': p.title ? undefined : p.label || t('flow.label') },
     head,
-    h('div', { className: 'g-flow-scroll g-scroll' },
-      h('div', { ref: inner, className: 'g-flow-inner', style: { minWidth: minW }, onClick: onRootClick, onKeyDown: onKeyDown },
-        geo && h('svg', { className: 'g-flow-svg', width: geo.w, height: geo.h, viewBox: '0 0 ' + geo.w + ' ' + geo.h, 'aria-hidden': true, focusable: 'false' },
+    h('div', { className: 'gds-flow-scroll gds-scroll' },
+      h('div', { ref: inner, className: 'gds-flow-inner', style: { minWidth: minW }, onClick: onRootClick, onKeyDown: onKeyDown },
+        geo && h('svg', { className: 'gds-flow-svg', width: geo.w, height: geo.h, viewBox: '0 0 ' + geo.w + ' ' + geo.h, 'aria-hidden': true, focusable: 'false' },
           edges.map(function (e, i) {
             var a = geo.pos[e.from], b = geo.pos[e.to];
             if (!a || !b) return null;
             var d = flowPath(a.x2, a.y, b.x1, b.y), solid = (e.style || 'solid') === 'solid';
-            return h('g', { key: i, className: cx('g-flow-edgeg', path && !path.edges[i] && 'is-dim') },
+            return h('g', { key: i, className: cx('gds-flow-edgeg', path && !path.edges[i] && 'is-dim') },
               h('path', { d: d, className: flowEdgeClass(e.style, e.tone) }),
-              e.animated && solid && h('path', { d: d, className: 'g-flow-flow g-flow-tone--' + (e.tone || 'ink') }));
+              e.animated && solid && h('path', { d: d, className: 'gds-flow-flow gds-flow-tone--' + (e.tone || 'ink') }));
           })),
-        h('div', { className: 'g-flow-cols' },
+        h('div', { className: 'gds-flow-cols' },
           columns.map(function (c, ci) {
-            return h('div', { key: c.id, role: 'group', 'aria-label': c.label, className: 'g-flow-col' },
-              h('div', { className: 'g-flow-colhead' }, c.icon && h(Icon, { name: c.icon }), h('span', null, c.label)),
-              h('div', { className: cx('g-flow-colbody', c.align === 'start' && 'is-start') },
+            return h('div', { key: c.id, role: 'group', 'aria-label': c.label, className: 'gds-flow-col' },
+              h('div', { className: 'gds-flow-colhead' }, c.icon && h(Icon, { name: c.icon }), h('span', null, c.label)),
+              h('div', { className: cx('gds-flow-colbody', c.align === 'start' && 'is-start') },
                 colNodes[ci].map(function (n) {
                   var on = sel === n.id;
                   return h('button', {
                     key: n.id, type: 'button', ref: function (el) { els.current[n.id] = el; },
                     'data-flow-node': n.id, tabIndex: n.id === tabId ? 0 : -1, 'aria-pressed': on,
-                    className: cx('g-flow-node', 'g-flow-tone--' + (n.tone || 'ink'), on && 'is-on', path && !path.nodes[n.id] && 'is-dim'),
+                    className: cx('gds-flow-node', 'gds-flow-tone--' + (n.tone || 'ink'), on && 'is-on', path && !path.nodes[n.id] && 'is-dim'),
                     onFocus: function () { setCur(n.id); },
                     onClick: function () { select(on ? null : n.id); }
                   },
-                    n.icon && h(Icon, { name: n.icon, className: 'g-flow-nodeicon' }),
-                    h('span', { className: 'g-flow-nodetext' },
-                      h('span', { className: 'g-flow-nodetitle' }, n.title),
-                      n.subtitle && h('span', { className: 'g-flow-nodesub' }, n.subtitle)));
+                    n.icon && h(Icon, { name: n.icon, className: 'gds-flow-nodeicon' }),
+                    h('span', { className: 'gds-flow-nodetext' },
+                      h('span', { className: 'gds-flow-nodetitle' }, n.title),
+                      n.subtitle && h('span', { className: 'gds-flow-nodesub' }, n.subtitle)));
                 })));
           })))),
-    p.legend && p.legend.length > 0 && h('ul', { className: 'g-flow-legend' },
+    p.legend && p.legend.length > 0 && h('ul', { className: 'gds-flow-legend' },
       p.legend.map(function (l, i) {
-        return h('li', { key: i, className: 'g-flow-legenditem' },
+        return h('li', { key: i, className: 'gds-flow-legenditem' },
           h('svg', { width: 28, height: 8, viewBox: '0 0 28 8', 'aria-hidden': true, focusable: 'false' },
             h('path', { d: 'M0,4H28', className: flowEdgeClass(l.style, l.tone) })),
           h('span', null, l.label));
       })),
-    h('div', { className: 'g-sr', role: 'status', 'aria-live': 'polite' }, msg));
+    h('div', { className: 'gds-sr', role: 'status', 'aria-live': 'polite' }, msg));
 }

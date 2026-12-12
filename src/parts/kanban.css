@@ -1,22 +1,22 @@
-.g-kanban{position:relative;font-size:var(--g-fs);line-height:20px}
-.g-kanban-board{display:flex;align-items:stretch;overflow-x:auto;border:1px solid var(--line);background:var(--bg)}
-.g-kanban-col{display:flex;flex:1 0 200px;flex-direction:column;min-width:0}
-.g-kanban-col+.g-kanban-col{border-left:1px solid var(--line)}
-.g-kanban-head{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);box-sizing:border-box;min-height:var(--control-lg);padding:var(--space-2) var(--space-4);border-bottom:1px solid var(--line);background:var(--surface)}
-.g-kanban-title{margin:0;color:var(--ink);font:600 var(--g-fs)/20px var(--font-sans)}
-.g-kanban-count{color:var(--ink-muted);font-size:12px;font-variant-numeric:tabular-nums}
-.g-kanban-list{position:relative;margin:0;padding:0;list-style:none}
-.g-kanban-card{position:relative;display:flex;align-items:stretch;box-sizing:border-box;min-width:0;background:var(--bg)}
-.g-kanban-list>.g-kanban-card+.g-kanban-card{border-top:1px solid var(--line)}
-.g-kanban-content{display:flex;flex:1;flex-direction:column;gap:var(--space-2);min-width:0;padding:var(--space-3) var(--space-4)}
-.g-sort-handle+.g-kanban-content{padding-left:0}
-.g-kanban-grab{cursor:grab;touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.g-kanban-card:focus-visible{z-index:1;outline:2px solid var(--focus);outline-offset:-2px}
-.g-kanban-card.is-placeholder{background:var(--surface)}
-.g-kanban-card.is-placeholder>*{visibility:hidden}
-.g-kanban-card.is-placeholder::after{content:"";position:absolute;inset:4px;border:1px dashed var(--line-strong)}
-.g-kanban-card.is-armed{background:var(--surface-pressed)}
-.g-kanban-card.is-lifted{z-index:2;outline:2px solid var(--ink);outline-offset:-2px;background:var(--surface-hover)}
-.g-kanban-empty{display:grid;flex:1;place-items:center;min-height:72px;margin:var(--space-3);border:1px dashed var(--line-strong);color:var(--ink-subtle);font-size:12px;text-align:center}
-.g-kanban-foot{margin-top:auto;padding:var(--space-2);border-top:1px solid var(--line)}
-@media (prefers-reduced-motion:reduce){.g-kanban-card{transition:none!important}}
+.gds-kanban{position:relative;font-size:var(--gds-fs);line-height:20px}
+.gds-kanban-board{display:flex;align-items:stretch;overflow-x:auto;border:1px solid var(--gds-line);background:var(--gds-bg)}
+.gds-kanban-col{display:flex;flex:1 0 200px;flex-direction:column;min-width:0}
+.gds-kanban-col+.gds-kanban-col{border-left:1px solid var(--gds-line)}
+.gds-kanban-head{display:flex;align-items:center;justify-content:space-between;gap:var(--gds-space-2);box-sizing:border-box;min-height:var(--gds-control-lg);padding:var(--gds-space-2) var(--gds-space-4);border-bottom:1px solid var(--gds-line);background:var(--gds-surface)}
+.gds-kanban-title{margin:0;color:var(--gds-ink);font:600 var(--gds-fs)/20px var(--gds-font-sans)}
+.gds-kanban-count{color:var(--gds-ink-muted);font-size:12px;font-variant-numeric:tabular-nums}
+.gds-kanban-list{position:relative;margin:0;padding:0;list-style:none}
+.gds-kanban-card{position:relative;display:flex;align-items:stretch;box-sizing:border-box;min-width:0;background:var(--gds-bg)}
+.gds-kanban-list>.gds-kanban-card+.gds-kanban-card{border-top:1px solid var(--gds-line)}
+.gds-kanban-content{display:flex;flex:1;flex-direction:column;gap:var(--gds-space-2);min-width:0;padding:var(--gds-space-3) var(--gds-space-4)}
+.gds-sort-handle+.gds-kanban-content{padding-left:0}
+.gds-kanban-grab{cursor:grab;touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.gds-kanban-card:focus-visible{z-index:1;outline:2px solid var(--gds-focus);outline-offset:-2px}
+.gds-kanban-card.is-placeholder{background:var(--gds-surface)}
+.gds-kanban-card.is-placeholder>*{visibility:hidden}
+.gds-kanban-card.is-placeholder::after{content:"";position:absolute;inset:4px;border:1px dashed var(--gds-line-strong)}
+.gds-kanban-card.is-armed{background:var(--gds-surface-pressed)}
+.gds-kanban-card.is-lifted{z-index:2;outline:2px solid var(--gds-ink);outline-offset:-2px;background:var(--gds-surface-hover)}
+.gds-kanban-empty{display:grid;flex:1;place-items:center;min-height:72px;margin:var(--gds-space-3);border:1px dashed var(--gds-line-strong);color:var(--gds-ink-subtle);font-size:12px;text-align:center}
+.gds-kanban-foot{margin-top:auto;padding:var(--gds-space-2);border-top:1px solid var(--gds-line)}
+@media (prefers-reduced-motion:reduce){.gds-kanban-card{transition:none!important}}

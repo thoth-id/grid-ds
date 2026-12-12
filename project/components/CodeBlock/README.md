@@ -7,4 +7,4 @@ A block of code with an optional file name, line numbers and a copy button.
 - Long lines scroll sideways in a keyboard-focusable region.
 - Text: `extras.code.copy`, `.copied`, `.label`.
 
-Do: use `g-code` for code inside a sentence.
+Do: use `gds-code` for code inside a sentence.

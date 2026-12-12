@@ -32,19 +32,19 @@ window.__test = async function () {
   root.render(h(App));
   await wait(100);
 
-  var bell = q('.g-nc-bell');
-  out.badge = bell.querySelector('.g-nc-badge').textContent;
+  var bell = q('.gds-nc-bell');
+  out.badge = bell.querySelector('.gds-nc-badge').textContent;
   out.bellLabel = bell.getAttribute('aria-label');
-  out.closedAtStart = !q('.g-nc');
+  out.closedAtStart = !q('.gds-nc');
 
   bell.focus(); bell.click(); await wait(100);
-  out.popover = !!q('.g-popover[role=dialog] .g-nc');
+  out.popover = !!q('.gds-popover[role=dialog] .gds-nc');
   out.expanded = bell.getAttribute('aria-expanded');
-  out.header = q('.g-nc-count').textContent;
-  out.groups = qa('.g-nc-day').map(function (e) { return e.textContent; });
-  out.times = qa('.g-nc-time').map(function (e) { return e.textContent; });
-  out.unreadMarkers = qa('.g-nc-dot').length;
-  out.focusOnFirst = d.activeElement && d.activeElement.classList.contains('g-nc-main') && d.activeElement.textContent.indexOf('Pedido enviado') >= 0;
+  out.header = q('.gds-nc-count').textContent;
+  out.groups = qa('.gds-nc-day').map(function (e) { return e.textContent; });
+  out.times = qa('.gds-nc-time').map(function (e) { return e.textContent; });
+  out.unreadMarkers = qa('.gds-nc-dot').length;
+  out.focusOnFirst = d.activeElement && d.activeElement.classList.contains('gds-nc-main') && d.activeElement.textContent.indexOf('Pedido enviado') >= 0;
 
   key(d.activeElement, 'ArrowDown'); await wait();
   var second = d.activeElement.textContent.indexOf('Pagamento') >= 0;
@@ -59,57 +59,57 @@ window.__test = async function () {
   key(d.activeElement, 'ArrowUp'); await wait();
   var up = d.activeElement.textContent.indexOf('Novo comentário') >= 0;
   key(d.activeElement, 'ArrowRight'); await wait();
-  var right = d.activeElement.classList.contains('g-nc-toggle');
+  var right = d.activeElement.classList.contains('gds-nc-toggle');
   key(d.activeElement, 'ArrowLeft'); await wait();
-  var left = d.activeElement.classList.contains('g-nc-main');
+  var left = d.activeElement.classList.contains('gds-nc-main');
   out.keyboard = { second: second, last: last, stay: stay, home: home, end: end, up: up, right: right, left: left };
-  out.tabStops = qa('.g-nc-main[tabindex="0"]').length;
+  out.tabStops = qa('.gds-nc-main[tabindex="0"]').length;
 
-  qa('.g-nc-main')[1].focus(); qa('.g-nc-main')[1].click(); await wait(100);
+  qa('.gds-nc-main')[1].focus(); qa('.gds-nc-main')[1].click(); await wait(100);
   out.enterOpened = opened.slice();
-  out.closedByOpen = !q('.g-nc');
+  out.closedByOpen = !q('.gds-nc');
   out.focusAfterOpen = d.activeElement === bell;
 
   bell.click(); await wait(100);
-  qa('.g-nc-toggle')[0].click(); await wait(100);
-  out.afterOne = { count: q('.g-nc-count').textContent, badge: bell.querySelector('.g-nc-badge').textContent, markers: qa('.g-nc-dot').length, toggleLabel: qa('.g-nc-toggle')[0].getAttribute('aria-label') };
-  out.focusKeptOnToggle = d.activeElement.classList.contains('g-nc-toggle');
-  qa('.g-nc-toggle')[0].click(); await wait(100);
-  out.undo = q('.g-nc-count').textContent;
+  qa('.gds-nc-toggle')[0].click(); await wait(100);
+  out.afterOne = { count: q('.gds-nc-count').textContent, badge: bell.querySelector('.gds-nc-badge').textContent, markers: qa('.gds-nc-dot').length, toggleLabel: qa('.gds-nc-toggle')[0].getAttribute('aria-label') };
+  out.focusKeptOnToggle = d.activeElement.classList.contains('gds-nc-toggle');
+  qa('.gds-nc-toggle')[0].click(); await wait(100);
+  out.undo = q('.gds-nc-count').textContent;
 
-  qa('.g-seg-item')[1].click(); await wait();
-  out.unreadFilter = qa('.g-nc-name').map(function (e) { return e.textContent; });
-  qa('.g-nc-toggle')[0].click(); await wait(100);
-  out.afterReadInFilter = qa('.g-nc-name').length;
-  out.focusAfterRemoval = d.activeElement && d.activeElement.classList.contains('g-nc-main');
+  qa('.gds-seg-item')[1].click(); await wait();
+  out.unreadFilter = qa('.gds-nc-name').map(function (e) { return e.textContent; });
+  qa('.gds-nc-toggle')[0].click(); await wait(100);
+  out.afterReadInFilter = qa('.gds-nc-name').length;
+  out.focusAfterRemoval = d.activeElement && d.activeElement.classList.contains('gds-nc-main');
 
-  q('.g-nc-all').click(); await wait(100);
-  out.allRead = { count: q('.g-nc-count').textContent, markers: qa('.g-nc-dot').length, badge: !!bell.querySelector('.g-nc-badge'), disabled: q('.g-nc-all').disabled, empty: !!q('.g-empty-title') && q('.g-empty-title').textContent, label: bell.getAttribute('aria-label') };
-  qa('.g-seg-item')[0].click(); await wait();
-  out.filterAllBack = qa('.g-nc-name').length;
+  q('.gds-nc-all').click(); await wait(100);
+  out.allRead = { count: q('.gds-nc-count').textContent, markers: qa('.gds-nc-dot').length, badge: !!bell.querySelector('.gds-nc-badge'), disabled: q('.gds-nc-all').disabled, empty: !!q('.gds-empty-title') && q('.gds-empty-title').textContent, label: bell.getAttribute('aria-label') };
+  qa('.gds-seg-item')[0].click(); await wait();
+  out.filterAllBack = qa('.gds-nc-name').length;
 
-  var inner = q('.g-nc-main');
+  var inner = q('.gds-nc-main');
   inner.focus(); key(inner, 'Escape'); await wait(100);
-  out.escapeClosed = !q('.g-nc');
+  out.escapeClosed = !q('.gds-nc');
   out.escapeFocus = d.activeElement === bell;
 
   bell.click(); await wait(100);
   w.__push({ id: 'n1', title: 'Convite aceito', time: new Date(2026, 11, 5, 13, 59), icon: 'group' });
   await wait(100);
-  out.live = q('.g-nc-wrap [role=status]').textContent;
-  out.liveItems = qa('.g-nc-name').length;
+  out.live = q('.gds-nc-wrap [role=status]').textContent;
+  out.liveItems = qa('.gds-nc-name').length;
   bell.click(); await wait(100);
-  out.liveCleared = q('.g-nc-wrap [role=status]').textContent === '';
+  out.liveCleared = q('.gds-nc-wrap [role=status]').textContent === '';
 
   var frameEl = d.defaultView.frameElement, old = frameEl.style.width;
   frameEl.style.width = '420px'; await wait(300);
   bell.click(); await wait(300);
-  out.narrow = { sheet: !!q('.g-sheet .g-nc') || !!q('.g-mob-sheet .g-nc'), popover: !!q('.g-popover'), mobile: !!q('.g-mob-sheet') };
-  var sheet = q('.g-sheet, .g-mob-sheet');
+  out.narrow = { sheet: !!q('.gds-sheet .gds-nc') || !!q('.gds-mob-sheet .gds-nc'), popover: !!q('.gds-popover'), mobile: !!q('.gds-mob-sheet') };
+  var sheet = q('.gds-sheet, .gds-mob-sheet');
   out.narrowBell = !!sheet;
   if (sheet) key(sheet, 'Escape');
   await wait(100);
-  out.narrowClosed = !q('.g-nc');
+  out.narrowClosed = !q('.gds-nc');
   out.narrowFocus = d.activeElement === bell;
   frameEl.style.width = old; await wait(100);
 

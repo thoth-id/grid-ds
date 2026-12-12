@@ -56,7 +56,7 @@ function FileInput(p) {
   function hasFiles(e) { return Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0; }
 
   var native = h('input', {
-    type: 'file', ref: input, className: 'g-file-native', tabIndex: -1, 'aria-hidden': true,
+    type: 'file', ref: input, className: 'gds-file-native', tabIndex: -1, 'aria-hidden': true,
     accept: p.accept, multiple: p.multiple, disabled: p.disabled,
     onChange: function (e) { var l = Array.prototype.slice.call(e.target.files); e.target.value = ''; add(l); }
   });
@@ -64,10 +64,10 @@ function FileInput(p) {
   var top;
   if (compact) {
     var label = !files.length ? t('fileInput.none') : files.length === 1 ? files[0].name : t('fileInput.count', { n: files.length });
-    top = h('div', { className: 'g-file-btn' },
+    top = h('div', { className: 'gds-file-btn' },
       native,
       h(Button, { id: id, icon: 'upload', disabled: p.disabled, onClick: browse, 'aria-describedby': desc }, t(p.multiple ? 'fileInput.chooseMany' : 'fileInput.chooseOne')),
-      h('span', { className: cx('g-file-btn-name', !files.length && 'is-empty'), title: label }, label),
+      h('span', { className: cx('gds-file-btn-name', !files.length && 'is-empty'), title: label }, label),
       files.length > 0 && h(IconButton, {
         icon: 'close', variant: 'ghost', size: 'sm', disabled: p.disabled,
         'aria-label': files.length === 1 ? t('fileInput.remove', { name: files[0].name }) : t('fileInput.removeAll'),
@@ -75,34 +75,34 @@ function FileInput(p) {
       }));
   } else {
     top = h('div', {
-      className: cx('g-drop', over && 'is-over', p.disabled && 'is-disabled'),
+      className: cx('gds-drop', over && 'is-over', p.disabled && 'is-disabled'),
       onDragEnter: function (e) { if (p.disabled || !hasFiles(e)) return; e.preventDefault(); setOver(true); },
       onDragOver: function (e) { if (p.disabled || !hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; setOver(true); },
       onDragLeave: function (e) { if (!e.currentTarget.contains(e.relatedTarget)) setOver(false); },
       onDrop: function (e) { e.preventDefault(); setOver(false); add(e.dataTransfer.files); }
     },
       native,
-      h(Icon, { name: 'upload', className: 'g-drop-icon' }),
-      h('div', { className: 'g-drop-text' }, t('fileInput.drop') + ' ',
-        h('button', { type: 'button', id: id, className: 'g-drop-browse', disabled: p.disabled, onClick: browse, 'aria-describedby': desc }, t('fileInput.browse'))));
+      h(Icon, { name: 'upload', className: 'gds-drop-icon' }),
+      h('div', { className: 'gds-drop-text' }, t('fileInput.drop') + ' ',
+        h('button', { type: 'button', id: id, className: 'gds-drop-browse', disabled: p.disabled, onClick: browse, 'aria-describedby': desc }, t('fileInput.browse'))));
   }
 
   return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
     top,
-    rejected.length > 0 && h('div', { className: 'g-file-rejected g-error', role: 'alert' },
+    rejected.length > 0 && h('div', { className: 'gds-file-rejected gds-error', role: 'alert' },
       rejected.map(function (m, i) { return h('p', { key: i }, m); })),
-    !compact && files.length > 0 && h('ul', { className: 'g-files', 'aria-label': t('fileInput.list') }, files.map(function (f, i) {
+    !compact && files.length > 0 && h('ul', { className: 'gds-files', 'aria-label': t('fileInput.list') }, files.map(function (f, i) {
       var st = prog[f.name], busy = st && (st.status === 'uploading' || (!st.status && st.value != null));
-      return h('li', { key: f.name + i, className: 'g-file' },
-        h(Icon, { name: 'description', className: 'g-file-icon' }),
-        h('span', { className: 'g-file-name', title: f.name }, f.name),
-        h('span', { className: 'g-file-size g-mono' }, inputsSize(f.size)),
-        st && h('span', { className: cx('g-file-status', st.status === 'done' && 'is-done', st.status === 'error' && 'is-error') },
-          busy && st.value != null && h('span', { className: 'g-mono g-tnum' }, Math.round(st.value) + '%'),
+      return h('li', { key: f.name + i, className: 'gds-file' },
+        h(Icon, { name: 'description', className: 'gds-file-icon' }),
+        h('span', { className: 'gds-file-name', title: f.name }, f.name),
+        h('span', { className: 'gds-file-size gds-mono' }, inputsSize(f.size)),
+        st && h('span', { className: cx('gds-file-status', st.status === 'done' && 'is-done', st.status === 'error' && 'is-error') },
+          busy && st.value != null && h('span', { className: 'gds-mono gds-tnum' }, Math.round(st.value) + '%'),
           st.status === 'done' && [h(Icon, { key: 'i', name: 'check' }), st.message || t('fileInput.uploaded')],
           st.status === 'error' && (st.message || t('fileInput.failed'))),
         h(IconButton, { icon: 'close', variant: 'ghost', size: 'sm', disabled: p.disabled, 'aria-label': t('fileInput.remove', { name: f.name }), onClick: function () { removeAt(i); } }),
-        busy && h(Progress, { className: 'g-file-bar', value: st.value, label: t('fileInput.uploading', { name: f.name }) }));
+        busy && h(Progress, { className: 'gds-file-bar', value: st.value, label: t('fileInput.uploading', { name: f.name }) }));
     })));
 }
 
@@ -150,17 +150,17 @@ function DownloadButton(p) {
 
   var working = status === 'working', pr = p.progress;
   var label = status === 'done' ? t('download.done') : status === 'error' ? t('download.retry') : working && pr != null ? t('download.progress', { n: Math.round(pr) }) : (p.children || t('download.label'));
-  return h('span', { className: cx('g-dl', p.className) },
+  return h('span', { className: cx('gds-dl', p.className) },
     h(Button, {
       variant: p.variant, size: p.size, disabled: p.disabled, loading: working, onClick: run,
       icon: status === 'done' ? 'check' : status === 'error' ? 'refresh' : 'download',
-      className: 'g-dl-btn', 'aria-describedby': status === 'error' ? auto + '-e' : undefined
+      className: 'gds-dl-btn', 'aria-describedby': status === 'error' ? auto + '-e' : undefined
     },
       h('span', null, label),
-      status === 'idle' && p.sizeLabel && h('span', { className: 'g-dl-size g-mono' }, p.sizeLabel),
-      working && pr != null && h('span', { className: 'g-dl-bar', 'aria-hidden': true, style: { width: Math.max(0, Math.min(100, pr)) + '%' } })),
-    status === 'error' && h('span', { id: auto + '-e', className: 'g-error', role: 'alert' }, p.errorText || t('download.failed')),
-    h('span', { className: 'g-sr', 'aria-live': 'polite' }, status === 'done' ? t('download.done') : ''));
+      status === 'idle' && p.sizeLabel && h('span', { className: 'gds-dl-size gds-mono' }, p.sizeLabel),
+      working && pr != null && h('span', { className: 'gds-dl-bar', 'aria-hidden': true, style: { width: Math.max(0, Math.min(100, pr)) + '%' } })),
+    status === 'error' && h('span', { id: auto + '-e', className: 'gds-error', role: 'alert' }, p.errorText || t('download.failed')),
+    h('span', { className: 'gds-sr', 'aria-live': 'polite' }, status === 'done' ? t('download.done') : ''));
 }
 
 function inputsDecimals(n) {
@@ -271,7 +271,7 @@ function NumberInput(p) {
   var atMax = value != null && p.max != null && value >= p.max;
   function stepper(dir, icon, label, off) {
     return h(IconButton, {
-      icon: icon, 'aria-label': label, className: 'g-num-btn', tabIndex: -1, disabled: p.disabled,
+      icon: icon, 'aria-label': label, className: 'gds-num-btn', tabIndex: -1, disabled: p.disabled,
       'aria-disabled': off || p.readOnly || undefined,
       onMouseDown: function (e) { e.preventDefault(); },
       onPointerDown: function (e) { start(dir, e); },
@@ -281,11 +281,11 @@ function NumberInput(p) {
   }
 
   return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
-    h('div', { className: 'g-num' },
+    h('div', { className: 'gds-num' },
       stepper(-1, 'remove', p.decrementLabel || t('numberInput.decrease'), atMin),
-      p.prefix && h('span', { className: 'g-addon' }, p.prefix),
+      p.prefix && h('span', { className: 'gds-addon' }, p.prefix),
       h('input', {
-        id: id, ref: input, className: 'g-input g-num-input', type: 'text', role: 'spinbutton', inputMode: 'decimal', autoComplete: 'off',
+        id: id, ref: input, className: 'gds-input gds-num-input', type: 'text', role: 'spinbutton', inputMode: 'decimal', autoComplete: 'off',
         name: p.name, placeholder: p.placeholder, disabled: p.disabled, readOnly: p.readOnly, value: text,
         'aria-valuenow': value == null ? undefined : value, 'aria-valuemin': p.min, 'aria-valuemax': p.max,
         'aria-valuetext': value == null ? undefined : fmt(value),
@@ -293,7 +293,7 @@ function NumberInput(p) {
         'aria-describedby': (p.error || p.hint) ? id + '-d' : undefined,
         onFocus: function () { editing.current = true; }, onBlur: onBlur, onChange: onText, onKeyDown: onKey
       }),
-      p.suffix && h('span', { className: 'g-addon' }, p.suffix),
+      p.suffix && h('span', { className: 'gds-addon' }, p.suffix),
       stepper(1, 'add', p.incrementLabel || t('numberInput.increase'), atMax)));
 }
 
@@ -364,26 +364,26 @@ function MultiSelect(p) {
   function mark(o) {
     var i = q ? norm(o.label).indexOf(q) : -1;
     if (i < 0) return o.label;
-    return [o.label.slice(0, i), h('mark', { key: 'm', className: 'g-match' }, o.label.slice(i, i + q.length)), o.label.slice(i + q.length)];
+    return [o.label.slice(0, i), h('mark', { key: 'm', className: 'gds-match' }, o.label.slice(i, i + q.length)), o.label.slice(i + q.length)];
   }
 
   return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
     h('div', {
-      className: 'g-pop-wrap', ref: wrap,
+      className: 'gds-pop-wrap', ref: wrap,
       onBlur: function (e) { if (!wrap.current.contains(e.relatedTarget)) setOpen(false); }
     },
       h('div', {
-        className: cx('g-ms', p.error && 'is-invalid', p.disabled && 'is-disabled'),
+        className: cx('gds-ms', p.error && 'is-invalid', p.disabled && 'is-disabled'),
         onClick: function (e) { if (p.disabled) return; if (e.target.tagName !== 'BUTTON' && input.current) { input.current.focus(); setOpen(true); } }
       },
         value.map(function (v) {
           var label = labelOf(v);
-          return h('span', { key: v, className: 'g-tag' },
-            h('span', { className: 'g-tag-label', title: label }, label),
-            h('button', { type: 'button', className: 'g-tag-x', disabled: p.disabled, 'aria-label': t('multiSelect.remove', { name: label }), onClick: function () { remove(v); } }, h(Icon, { name: 'close', size: 12 })));
+          return h('span', { key: v, className: 'gds-tag' },
+            h('span', { className: 'gds-tag-label', title: label }, label),
+            h('button', { type: 'button', className: 'gds-tag-x', disabled: p.disabled, 'aria-label': t('multiSelect.remove', { name: label }), onClick: function () { remove(v); } }, h(Icon, { name: 'close', size: 12 })));
         }),
         h('input', {
-          id: id, ref: input, className: 'g-ms-input', role: 'combobox', autoComplete: 'off',
+          id: id, ref: input, className: 'gds-ms-input', role: 'combobox', autoComplete: 'off',
           'aria-autocomplete': 'list', 'aria-expanded': show, 'aria-controls': id + '-l',
           'aria-activedescendant': show && items[act] ? id + '-o' + act : undefined,
           'aria-invalid': p.error ? true : undefined,
@@ -392,15 +392,15 @@ function MultiSelect(p) {
           onChange: function (e) { setQuery(e.target.value); setOpen(true); setActive(0); },
           onKeyDown: onKey
         })),
-      show && h('ul', { id: id + '-l', role: 'listbox', 'aria-multiselectable': true, 'aria-label': p.label, ref: list, className: 'g-pop g-list' },
+      show && h('ul', { id: id + '-l', role: 'listbox', 'aria-multiselectable': true, 'aria-label': p.label, ref: list, className: 'gds-pop gds-list' },
         items.length ? items.map(function (o, i) {
           return h('li', {
             key: (o.create ? 'new:' : '') + o.value, id: id + '-o' + i, role: 'option', 'aria-selected': false, 'aria-disabled': o.disabled || undefined,
-            className: cx('g-option', i === act && 'is-active'),
+            className: cx('gds-option', i === act && 'is-active'),
             onPointerMove: function () { if (!o.disabled) setActive(i); },
             onPointerDown: function (e) { e.preventDefault(); },
             onClick: function () { add(o); }
           }, o.create ? h('span', null, t('multiSelect.create', { name: o.label })) : h('span', null, mark(o)), o.create && h(Icon, { name: 'plus' }));
-        }) : h('li', { className: 'g-option g-empty', role: 'presentation' }, p.emptyText || t('multiSelect.empty'))),
-      h('div', { className: 'g-sr', 'aria-live': 'polite' }, msg)));
+        }) : h('li', { className: 'gds-option gds-empty', role: 'presentation' }, p.emptyText || t('multiSelect.empty'))),
+      h('div', { className: 'gds-sr', 'aria-live': 'polite' }, msg)));
 }

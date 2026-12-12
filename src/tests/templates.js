@@ -9,16 +9,16 @@ window.__test = async function () {
   }
 
   var lw = frame('TemplateLogin'), ld = lw.document;
-  out.loginAlert = !!ld.querySelector('.g-alert');
+  out.loginAlert = !!ld.querySelector('.gds-alert');
   setVal(lw, ld.querySelector('input[type=email]'), '');
   click(ld.querySelector('button[type=submit]'));
   await wait(900);
-  out.loginEmailError = (ld.querySelector('.g-error') || {}).textContent;
+  out.loginEmailError = (ld.querySelector('.gds-error') || {}).textContent;
 
   var tw = frame('TemplateTablePage'), td = tw.document;
   out.rows = td.querySelectorAll('tbody tr').length;
-  click(td.querySelectorAll('tbody .g-check-input')[0]);
-  click(td.querySelectorAll('tbody .g-check-input')[1]);
+  click(td.querySelectorAll('tbody .gds-check-input')[0]);
+  click(td.querySelectorAll('tbody .gds-check-input')[1]);
   await wait(50);
   out.bulk = (td.querySelector('[aria-label="Bulk actions"]') || {}).textContent;
   setVal(tw, td.querySelector('input[type=search]'), 'marina');
@@ -26,14 +26,14 @@ window.__test = async function () {
   out.filtered = td.querySelectorAll('tbody tr').length;
   setVal(tw, td.querySelector('input[type=search]'), 'zzz');
   await wait(50);
-  out.empty = !!td.querySelector('.g-empty-state');
+  out.empty = !!td.querySelector('.gds-empty-state');
   setVal(tw, td.querySelector('input[type=search]'), '');
-  click(td.querySelector('.g-pagination button[aria-current]').nextSibling);
+  click(td.querySelector('.gds-pagination button[aria-current]').nextSibling);
   await wait(50);
-  out.page2 = td.querySelector('.g-pagination [aria-current=page]').textContent;
+  out.page2 = td.querySelector('.gds-pagination [aria-current=page]').textContent;
   click(td.querySelector('[role=switch]'));
   await wait(50);
-  out.toggleEmpty = !!td.querySelector('.g-empty-state');
+  out.toggleEmpty = !!td.querySelector('.gds-empty-state');
 
   var sw = frame('TemplateSettings'), sd = sw.document;
   click(sd.querySelector('[role=switch]'));
@@ -47,13 +47,13 @@ window.__test = async function () {
   out.dialogClosed = !sd.querySelector('[role=alertdialog]');
 
   var lp = frame('TemplateLanding').document;
-  click(lp.querySelectorAll('.g-acc-trigger')[1]);
+  click(lp.querySelectorAll('.gds-acc-trigger')[1]);
   await wait(50);
-  out.faq = lp.querySelectorAll('.g-acc-trigger[aria-expanded=true]').length;
+  out.faq = lp.querySelectorAll('.gds-acc-trigger[aria-expanded=true]').length;
   out.plans = lp.querySelectorAll('.plan').length;
 
   var ad = frame('AppShell').document;
-  out.shell = !!ad.querySelector('.g-shell .g-sidebar') && !!ad.querySelector('.g-shell-content');
-  out.header = !!frame('PageHeader').document.querySelector('.g-pageheader-tabs [role=tab]');
+  out.shell = !!ad.querySelector('.gds-shell .gds-sidebar') && !!ad.querySelector('.gds-shell-content');
+  out.header = !!frame('PageHeader').document.querySelector('.gds-pageheader-tabs [role=tab]');
   return out;
 };

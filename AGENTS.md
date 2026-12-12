@@ -17,7 +17,7 @@ Read before changing anything:
 
 - ES5 inside the bundle closure: `var`, `function`, `h(...)`, no JSX, no imports, no dependencies. Prefix part helpers with the part name.
 - Every text a component writes goes through `t('<key>')` with a row in the `STRINGS` table in `src/base.js` (English and pt-BR with correct accents) and in the `GridStringKey` union in `src/base.d.ts`.
-- Tokens only (`var(--ink)`, `var(--line)`...), no hard-coded colours. Radius 0 except radio dots and the record mark. No shadows outside floating layers, no gradients, no glow.
+- Tokens only (`var(--gds-ink)`, `var(--gds-line)`...), no hard-coded colours. Radius 0 except radio dots and the record mark. No shadows outside floating layers, no gradients, no glow.
 - New Material Symbols names go in the sorted `&icon_names=` list in `src/base.css`, or they render as text.
 - Types in `.d.ts` with no `any`. Keyboard, ARIA and pointer support like Radix.
 - Previews that move must stay still when `window.__GRID_STILL` is true.

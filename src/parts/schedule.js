@@ -172,7 +172,7 @@ useEffect(function () { return function () { if (stopDrag.current) stopDrag.curr
       window.removeEventListener('pointercancel', up);
       window.removeEventListener('keydown', key);
       hold.end();
-      document.body.classList.remove('g-dragging');
+      document.body.classList.remove('gds-dragging');
       stopDrag.current = null;
     }
     function move(ev) {
@@ -187,7 +187,7 @@ useEffect(function () { return function () { if (stopDrag.current) stopDrag.curr
         dragged.current = true;
         // Capture can fail for a pointer that is not really down; the window listeners still work.
         try { rootRef.current.setPointerCapture(pid); } catch (err) { }
-        document.body.classList.add('g-dragging');
+        document.body.classList.add('gds-dragging');
       }
       ev.preventDefault();
       handlers.move(ev.clientX, ev.clientY);
@@ -210,7 +210,7 @@ useEffect(function () { return function () { if (stopDrag.current) stopDrag.curr
   }
 
   function onColDown(e, ci) {
-    if (e.button !== 0 || !canEdit || e.target.closest('.g-sched-ev, .g-sched-chip')) return;
+    if (e.button !== 0 || !canEdit || e.target.closest('.gds-sched-ev, .gds-sched-chip')) return;
     var col = cols[ci], a = floorSlot(rawAt(ci, e.clientY));
     track(e, colEls.current[ci], {
       move: function (x, y) {
@@ -232,7 +232,7 @@ useEffect(function () { return function () { if (stopDrag.current) stopDrag.curr
   function onEvDown(e, sg, ci, kind) {
     dragged.current = false;
     if (e.button !== 0 || !canEdit) return;
-    var it = sg.it, col = cols[ci], el = e.currentTarget.closest('.g-sched-ev');
+    var it = sg.it, col = cols[ci], el = e.currentTarget.closest('.gds-sched-ev');
     var dur = Math.max(schedDiff(it.e, it.s), SCHED_MIN), startMin = schedMin(it.s, col.date);
     var grab = rawAt(ci, e.clientY) - startMin;
     track(e, el, {
@@ -324,7 +324,7 @@ useEffect(function () { return function () { if (stopDrag.current) stopDrag.curr
     return h('div', {
       key: key, ref: ref(key), role: 'button', tabIndex: key === activeKey ? 0 : -1, 'data-eid': it.id,
       'aria-label': [ev.title, time, status].filter(Boolean).join(', '),
-      className: cx('g-sched-ev', 'g-sched-ev--' + tone, mins <= 30 && 'is-short', mins >= 60 && 'is-tall', sg.col > 0 && 'is-sub', isDrag && 'is-dragging', canEdit && 'g-sched-grab'),
+      className: cx('gds-sched-ev', 'gds-sched-ev--' + tone, mins <= 30 && 'is-short', mins >= 60 && 'is-tall', sg.col > 0 && 'is-sub', isDrag && 'is-dragging', canEdit && 'gds-sched-grab'),
       style: { top: (sg.s - r0) / range * 100 + '%', height: mins / range * 100 + '%', left: sg.col / sg.cols * 100 + '%', width: 100 / sg.cols + '%' },
       onFocus: function () { setActive(key); },
       onPointerDown: function (e) { onEvDown(e, sg, ci, 'move'); },
@@ -332,14 +332,14 @@ useEffect(function () { return function () { if (stopDrag.current) stopDrag.curr
       onKeyDown: function (e) { onEvKey(e, key, ev, sg, ci); }
     },
       p.renderEvent ? p.renderEvent(ev) : h(React.Fragment, null,
-        h('span', { className: 'g-sched-ev-main' },
+        h('span', { className: 'gds-sched-ev-main' },
           SCHED_ICON[tone] && h(Icon, { name: SCHED_ICON[tone], size: 12 }),
-          h('span', { className: 'g-sched-ev-title' }, ev.title)),
-        h('span', { className: 'g-sched-ev-time' }, time),
-        ev.location && h('span', { className: 'g-sched-ev-loc' }, ev.location)),
-      status && h('span', { className: 'g-sr' }, ', ' + status),
+          h('span', { className: 'gds-sched-ev-title' }, ev.title)),
+        h('span', { className: 'gds-sched-ev-time' }, time),
+        ev.location && h('span', { className: 'gds-sched-ev-loc' }, ev.location)),
+      status && h('span', { className: 'gds-sr' }, ', ' + status),
       canEdit && !sg.bot && h('span', {
-        className: 'g-sched-resize', 'aria-hidden': true,
+        className: 'gds-sched-resize', 'aria-hidden': true,
         onPointerDown: function (e) { e.stopPropagation(); onEvDown(e, sg, ci, 'resize'); }
       }));
   }
@@ -349,63 +349,63 @@ useEffect(function () { return function () { if (stopDrag.current) stopDrag.curr
     return h('div', {
       key: key, ref: ref(key), role: 'button', tabIndex: key === activeKey ? 0 : -1, 'data-eid': it.id,
       'aria-label': [ev.title, t('schedule.allDay', 'All day'), status].filter(Boolean).join(', '),
-      className: cx('g-sched-chip', 'g-sched-chip--' + tone),
+      className: cx('gds-sched-chip', 'gds-sched-chip--' + tone),
       onFocus: function () { setActive(key); },
       onClick: function () { openEv(ev); },
       onKeyDown: function (e) { onEvKey(e, key, ev); }
-    }, SCHED_ICON[tone] && h(Icon, { name: SCHED_ICON[tone], size: 12 }), h('span', { className: 'g-sched-chip-title' }, ev.title));
+    }, SCHED_ICON[tone] && h(Icon, { name: SCHED_ICON[tone], size: 12 }), h('span', { className: 'gds-sched-chip-title' }, ev.title));
   }
 
   var hours = [], rules = [], hourRules = [];
   for (var hr = Math.ceil(r0 / 60); hr * 60 < r1; hr++) hours.push(hr);
   for (var rm = r0; rm < r1; rm += slot) {
-    var isHour = (rm - r0) % 60 === 0, ln = h('div', { key: rm, className: cx('g-sched-ln', isHour && 'is-hour'), style: { top: (rm - r0) / range * 100 + '%' } });
+    var isHour = (rm - r0) % 60 === 0, ln = h('div', { key: rm, className: cx('gds-sched-ln', isHour && 'is-hour'), style: { top: (rm - r0) / range * 100 + '%' } });
     rules.push(ln);
     if (isHour) hourRules.push(ln);
   }
-  var colRules = h('div', { className: 'g-sched-lines', 'aria-hidden': true }, rules), gutterRules = h('div', { className: 'g-sched-lines' }, hourRules);
+  var colRules = h('div', { className: 'gds-sched-lines', 'aria-hidden': true }, rules), gutterRules = h('div', { className: 'gds-sched-lines' }, hourRules);
 
   return h(React.Fragment, null, h('div', {
     ref: rootRef, role: 'grid', 'aria-label': p.label, 'aria-describedby': auto + 'h', 'aria-readonly': p.readOnly || undefined,
-    className: cx('g-sched', p.className),
+    className: cx('gds-sched', p.className),
     style: { '--sched-n': cols.length, '--sched-hours': range / 60, '--sched-hour': hourPx + 'px', '--sched-slot': slotPx + 'px', maxHeight: p.height }
   },
-    h('p', { id: auto + 'h', className: 'g-sr', 'aria-hidden': true }, t('schedule.help', 'Use the arrow keys to move between events and Enter to open one. Alt and arrows move an event, Shift, Alt and up or down arrows change its end.')),
-    h('div', { className: 'g-sched-inner', role: 'presentation' },
-      h('div', { role: 'row', className: 'g-sched-row g-sched-head' },
-        h('div', { className: 'g-sched-gutter', 'aria-hidden': true }),
+    h('p', { id: auto + 'h', className: 'gds-sr', 'aria-hidden': true }, t('schedule.help', 'Use the arrow keys to move between events and Enter to open one. Alt and arrows move an event, Shift, Alt and up or down arrows change its end.')),
+    h('div', { className: 'gds-sched-inner', role: 'presentation' },
+      h('div', { role: 'row', className: 'gds-sched-row gds-sched-head' },
+        h('div', { className: 'gds-sched-gutter', 'aria-hidden': true }),
         cols.map(function (col) {
-          return h('div', { key: col.key, role: 'columnheader', 'aria-current': col.today ? 'date' : undefined, className: cx('g-sched-colhead', col.today && 'is-today') }, col.head);
+          return h('div', { key: col.key, role: 'columnheader', 'aria-current': col.today ? 'date' : undefined, className: cx('gds-sched-colhead', col.today && 'is-today') }, col.head);
         })),
-      hasAll && h('div', { role: 'row', className: 'g-sched-row g-sched-allday' },
-        h('div', { role: 'rowheader', className: 'g-sched-gutter g-sched-alldaylabel' }, t('schedule.allDay', 'All day')),
+      hasAll && h('div', { role: 'row', className: 'gds-sched-row gds-sched-allday' },
+        h('div', { role: 'rowheader', className: 'gds-sched-gutter gds-sched-alldaylabel' }, t('schedule.allDay', 'All day')),
         data.map(function (c, ci) {
-          return h('div', { key: c.col.key, role: 'gridcell', 'aria-label': c.col.aria, className: 'g-sched-adcell' }, c.all.map(function (it) { return renderAll(it, ci); }));
+          return h('div', { key: c.col.key, role: 'gridcell', 'aria-label': c.col.aria, className: 'gds-sched-adcell' }, c.all.map(function (it) { return renderAll(it, ci); }));
         })),
-      h('div', { role: 'row', className: 'g-sched-row g-sched-body' },
-        h('div', { className: 'g-sched-gutter g-sched-hours', 'aria-hidden': true },
+      h('div', { role: 'row', className: 'gds-sched-row gds-sched-body' },
+        h('div', { className: 'gds-sched-gutter gds-sched-hours', 'aria-hidden': true },
           gutterRules,
           hours.map(function (hrs) {
-            return h('span', { key: hrs, className: 'g-sched-hr', style: { top: (hrs * 60 - r0) / range * 100 + '%' } }, tf.format(new Date(2000, 0, 1, hrs)));
+            return h('span', { key: hrs, className: 'gds-sched-hr', style: { top: (hrs * 60 - r0) / range * 100 + '%' } }, tf.format(new Date(2000, 0, 1, hrs)));
           })),
         data.map(function (c, ci) {
           var nm = now && sameDay(now, c.col.date) ? schedMin(now, c.col.date) : -1;
           return h('div', {
             key: c.col.key, role: 'gridcell', 'aria-label': c.col.aria, 'data-col': ci,
             ref: function (el) { if (el) colEls.current[ci] = el; },
-            className: cx('g-sched-col', canEdit && 'g-sched-grab'),
+            className: cx('gds-sched-col', canEdit && 'gds-sched-grab'),
             onPointerDown: function (e) { onColDown(e, ci); }
           },
             colRules,
-            c.off.map(function (o, i) { return h('div', { key: 'o' + i, className: 'g-sched-off', style: { top: o[0] + '%', height: o[1] - o[0] + '%' } }); }),
+            c.off.map(function (o, i) { return h('div', { key: 'o' + i, className: 'gds-sched-off', style: { top: o[0] + '%', height: o[1] - o[0] + '%' } }); }),
             c.segs.map(function (sg) { return renderSeg(sg, ci); }),
-            nm >= r0 && nm <= r1 && h('div', { className: 'g-sched-now', style: { top: (nm - r0) / range * 100 + '%' } }),
+            nm >= r0 && nm <= r1 && h('div', { className: 'gds-sched-now', style: { top: (nm - r0) / range * 100 + '%' } }),
             drag && drag.kind === 'create' && drag.ci === ci && h('div', {
-              className: 'g-sched-ghost', 'aria-hidden': true,
+              className: 'gds-sched-ghost', 'aria-hidden': true,
               style: { top: (drag.s - r0) / range * 100 + '%', height: (drag.e - drag.s) / range * 100 + '%' }
             }, tf.format(schedAt(c.col.date, drag.s)) + ' - ' + tf.format(schedAt(c.col.date, drag.e))));
         })))),
-    h('div', { className: 'g-sr', 'aria-live': 'polite' }, msg));
+    h('div', { className: 'gds-sr', 'aria-live': 'polite' }, msg));
 }
 
 function WeekView(p) {
@@ -419,7 +419,7 @@ function WeekView(p) {
     var d = addDays(first, i), today = sameDay(d, now);
     cols.push({
       key: toISO(d), date: d, today: today, aria: full.format(d),
-      head: h(React.Fragment, null, h('span', { className: 'g-sched-wd' }, wd.format(d)), h('span', { className: 'g-sched-dn g-tnum' }, dn.format(d)))
+      head: h(React.Fragment, null, h('span', { className: 'gds-sched-wd' }, wd.format(d)), h('span', { className: 'gds-sched-dn gds-tnum' }, dn.format(d)))
     });
   }
   return h(SchedGrid, Object.assign({}, p, { cols: cols, items: schedNorm(p.events), now: now, label: p.label || t('schedule.weekLabel', 'Week schedule') }));
@@ -434,11 +434,11 @@ function DayView(p) {
   var cols = resources && resources.length ? resources.map(function (r) {
     return {
       key: String(r.id), date: d, rid: r.id, today: today, aria: r.name + ', ' + full,
-      head: h('span', { className: 'g-sched-res' }, h('span', { className: 'g-sched-res-name' }, r.name), r.sub && h('span', { className: 'g-sched-res-sub' }, r.sub))
+      head: h('span', { className: 'gds-sched-res' }, h('span', { className: 'gds-sched-res-name' }, r.name), r.sub && h('span', { className: 'gds-sched-res-sub' }, r.sub))
     };
   }) : [{
     key: toISO(d), date: d, today: today, aria: full,
-    head: h(React.Fragment, null, h('span', { className: 'g-sched-wd' }, wd.format(d)), h('span', { className: 'g-sched-dn g-tnum' }, dn.format(d)))
+    head: h(React.Fragment, null, h('span', { className: 'gds-sched-wd' }, wd.format(d)), h('span', { className: 'gds-sched-dn gds-tnum' }, dn.format(d)))
   }];
   return h(SchedGrid, Object.assign({}, p, { cols: cols, items: schedNorm(p.events), now: now, label: p.label || t('schedule.dayLabel', 'Day schedule') }));
 }
@@ -473,25 +473,25 @@ function MonthView(p) {
     var ev = it.ev, tone = ev.tone || 'neutral', status = schedStatus(t, ev);
     return h('button', {
       key: it.id, type: 'button', tabIndex: tab ? 0 : -1,
-      className: cx('g-sched-chip', 'g-sched-chip--' + tone, wide && 'is-wide'),
+      className: cx('gds-sched-chip', 'gds-sched-chip--' + tone, wide && 'is-wide'),
       'aria-label': [ev.title, it.allDay ? t('schedule.allDay', 'All day') : schedRange(tf, it), status].filter(Boolean).join(', '),
       onClick: function () { if (p.onOpen) p.onOpen(ev); }
     },
       SCHED_ICON[tone] && h(Icon, { name: SCHED_ICON[tone], size: 12 }),
-      !it.allDay && h('span', { className: 'g-sched-chip-time' }, wide ? schedRange(tf, it) : tf.format(it.s)),
-      h('span', { className: 'g-sched-chip-title' }, ev.title));
+      !it.allDay && h('span', { className: 'gds-sched-chip-time' }, wide ? schedRange(tf, it) : tf.format(it.s)),
+      h('span', { className: 'gds-sched-chip-title' }, ev.title));
   }
 
-  return h('div', { ref: rootRef, role: 'grid', 'aria-label': p.label || t('schedule.monthLabel', 'Month calendar'), className: cx('g-month', p.className) },
-    h('div', { role: 'row', className: 'g-month-row g-month-head' },
-      weeks[0].map(function (d) { return h('div', { key: d.getDay(), role: 'columnheader', className: 'g-month-wd' }, wdf.format(d)); })),
+  return h('div', { ref: rootRef, role: 'grid', 'aria-label': p.label || t('schedule.monthLabel', 'Month calendar'), className: cx('gds-month', p.className) },
+    h('div', { role: 'row', className: 'gds-month-row gds-month-head' },
+      weeks[0].map(function (d) { return h('div', { key: d.getDay(), role: 'columnheader', className: 'gds-month-wd' }, wdf.format(d)); })),
     weeks.map(function (week) {
-      return h('div', { key: toISO(week[0]), role: 'row', className: 'g-month-row' }, week.map(function (d, col) {
+      return h('div', { key: toISO(week[0]), role: 'row', className: 'gds-month-row' }, week.map(function (d, col) {
         var iso = toISO(d), evs = items.filter(function (it) { return schedOn(it, d); }), tab = iso === roving, today = sameDay(d, now);
-        return h('div', { key: iso, role: 'gridcell', className: cx('g-month-cell', d.getMonth() !== m && 'is-out') },
+        return h('div', { key: iso, role: 'gridcell', className: cx('gds-month-cell', d.getMonth() !== m && 'is-out') },
           h('button', {
             type: 'button', 'data-iso': iso, tabIndex: tab ? 0 : -1, 'aria-current': today ? 'date' : undefined,
-            className: cx('g-month-day g-tnum', today && 'is-today'),
+            className: cx('gds-month-day gds-tnum', today && 'is-today'),
             'aria-label': full.format(d) + (evs.length ? ', ' + schedCount(t, evs.length) : ''),
             onFocus: function () { setFocus(iso); },
             onClick: function () { if (p.onDayClick) p.onDayClick(iso); },
@@ -500,11 +500,11 @@ function MonthView(p) {
           evs.slice(0, max).map(function (it) { return chip(it, tab); }),
           evs.length > max && h(Popover, {
             label: full.format(d), align: col > 3 ? 'end' : undefined, width: 280,
-            trigger: h('button', { type: 'button', tabIndex: tab ? 0 : -1, className: 'g-sched-more' }, gridFmt(t('schedule.more', '+{n} more'), { n: evs.length - max }))
+            trigger: h('button', { type: 'button', tabIndex: tab ? 0 : -1, className: 'gds-sched-more' }, gridFmt(t('schedule.more', '+{n} more'), { n: evs.length - max }))
           },
-            h('div', { className: 'g-month-pop' },
-              h('strong', { className: 'g-month-pop-title' }, full.format(d)),
-              h('ul', { className: 'g-month-pop-list' }, evs.map(function (it) { return h('li', { key: it.id }, chip(it, true, true)); })))));
+            h('div', { className: 'gds-month-pop' },
+              h('strong', { className: 'gds-month-pop-title' }, full.format(d)),
+              h('ul', { className: 'gds-month-pop-list' }, evs.map(function (it) { return h('li', { key: it.id }, chip(it, true, true)); })))));
       }));
     }));
 }
@@ -530,24 +530,24 @@ function Agenda(p) {
   });
   var Row = p.onOpen ? 'button' : 'div';
 
-  return h('section', { 'aria-label': p.label || t('schedule.agendaLabel', 'Agenda'), className: cx('g-agenda', p.className) },
+  return h('section', { 'aria-label': p.label || t('schedule.agendaLabel', 'Agenda'), className: cx('gds-agenda', p.className) },
     groups.map(function (g) {
-      return h('div', { key: toISO(g.day), className: 'g-agenda-day' },
-        h('h3', { className: 'g-agenda-head', 'aria-current': sameDay(g.day, now) ? 'date' : undefined }, df.format(g.day)),
-        h('ul', { className: 'g-agenda-list' }, g.items.map(function (it) {
+      return h('div', { key: toISO(g.day), className: 'gds-agenda-day' },
+        h('h3', { className: 'gds-agenda-head', 'aria-current': sameDay(g.day, now) ? 'date' : undefined }, df.format(g.day)),
+        h('ul', { className: 'gds-agenda-list' }, g.items.map(function (it) {
           var ev = it.ev, tone = ev.tone || 'neutral';
           var sub = [ev.location, names[it.rid]].filter(Boolean).join(', ');
           return h('li', { key: it.id },
-            h(Row, Object.assign({ className: 'g-agenda-row' }, p.onOpen ? { type: 'button', onClick: function () { p.onOpen(ev); } } : {}),
-              h('span', { className: 'g-agenda-time' }, it.allDay ? t('schedule.allDay', 'All day') : schedRange(tf, it)),
-              h('span', { className: 'g-agenda-main' },
-                h('span', { className: cx('g-agenda-title', tone === 'danger' && 'is-cancelled') }, ev.title),
-                sub && h('span', { className: 'g-agenda-sub' }, sub)),
+            h(Row, Object.assign({ className: 'gds-agenda-row' }, p.onOpen ? { type: 'button', onClick: function () { p.onOpen(ev); } } : {}),
+              h('span', { className: 'gds-agenda-time' }, it.allDay ? t('schedule.allDay', 'All day') : schedRange(tf, it)),
+              h('span', { className: 'gds-agenda-main' },
+                h('span', { className: cx('gds-agenda-title', tone === 'danger' && 'is-cancelled') }, ev.title),
+                sub && h('span', { className: 'gds-agenda-sub' }, sub)),
               h(Badge, { tone: tone }, schedStatus(t, ev, true))));
         })));
     }),
-    !items.length && h('div', { className: 'g-agenda-empty' }, t('schedule.empty', 'No events')),
-    items.length > shown.length && h('div', { className: 'g-agenda-foot' },
+    !items.length && h('div', { className: 'gds-agenda-empty' }, t('schedule.empty', 'No events')),
+    items.length > shown.length && h('div', { className: 'gds-agenda-foot' },
       h(Button, { onClick: function () { setLimit(limit + step); if (p.onLoadMore) p.onLoadMore(); } }, t('schedule.loadMore', 'Load more'))));
 }
 
@@ -568,12 +568,12 @@ function ScheduleToolbar(p) {
   function move(n) {
     go(view === 'day' ? addDays(d, n) : view === 'week' ? addDays(d, 7 * n) : view === 'month' ? addMonths(d, n) : addDays(d, span * n));
   }
-  return h('div', { className: cx('g-sched-bar', p.className) },
+  return h('div', { className: cx('gds-sched-bar', p.className) },
     h(Group, { label: t('schedule.toolbar', 'Calendar navigation') },
       h(Button, { onClick: function () { go(schedDay(schedDate(p.now) || new Date())); } }, t('schedule.today', 'Today')),
       h(IconButton, { icon: 'left', 'aria-label': t('schedule.previous', 'Previous'), onClick: function () { move(-1); } }),
       h(IconButton, { icon: 'right', 'aria-label': t('schedule.next', 'Next'), onClick: function () { move(1); } })),
-    h('h2', { className: 'g-sched-title g-tnum', 'aria-live': 'polite' }, title),
+    h('h2', { className: 'gds-sched-title gds-tnum', 'aria-live': 'polite' }, title),
     h(SegmentedControl, {
       label: t('schedule.view', 'View'), value: view,
       items: views.map(function (v) { return { value: v, label: labels[v] }; }),

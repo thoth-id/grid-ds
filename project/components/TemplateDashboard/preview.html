@@ -2,7 +2,7 @@
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>TemplateDashboard</title>
-<style>body{margin:0;padding:0}.split{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:24px;align-items:start}.kpi{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:1100px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}.card-flush .g-card-body{padding:0}@media (max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}</style>
+<style>body{margin:0;padding:0}.split{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:24px;align-items:start}.kpi{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:1100px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}.card-flush .gds-card-body{padding:0}@media (max-width:1000px){.split{grid-template-columns:minmax(0,1fr)}}</style>
 </head>
 <body>
 <div id="root"></div>
@@ -41,7 +41,7 @@ var activity = [
 ReactDOM.createRoot(document.getElementById('root')).render(h(G.AppShell, {
   height: '100vh',
   header: h('strong', null, 'Acme'),
-  footer: h('span', {className: 'g-text g-muted'}, 'ana@acme.com.br'),
+  footer: h('span', {className: 'gds-text gds-muted'}, 'ana@acme.com.br'),
   sections: [
     {items: [{label: 'Dashboard', icon: 'home', active: true}, {label: 'Orders', icon: 'inbox', badge: 12}, {label: 'Customers', icon: 'user'}, {label: 'Reports', icon: 'chart'}]},
     {label: 'Workspace', items: [{label: 'Settings', icon: 'settings'}]}],
@@ -50,7 +50,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(h(G.AppShell, {
   actions: h(G.IconButton, {icon: 'notifications', variant: 'ghost', 'aria-label': 'Notifications'})
 },
   h(G.PageHeader, {title: 'Dashboard', description: 'Sales for the last 30 days.', actions: h(React.Fragment, null, h(G.Button, {icon: 'download'}, 'Export'), h(G.Button, {variant: 'primary', icon: 'plus'}, 'New order'))}),
-  h('div', {className: 'g-shell-page g-shell-stack'},
+  h('div', {className: 'gds-shell-page gds-shell-stack'},
     h(G.CardGrid, {className: 'kpi', minWidth: 160}, metrics.map(function (m) {
       return h(G.Stat, {key: m.label, label: m.label, value: m.value, delta: m.delta, trend: m.trend, good: m.good, tone: m.tone, caption: 'vs last 30 days', sparkline: h(G.Sparkline, {data: m.data, label: m.label + ', last 10 days'})});
     })),

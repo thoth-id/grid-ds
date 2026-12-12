@@ -9,7 +9,7 @@ window.__test = async function () {
   var wm = frame('Meter'), mm = wm.document.querySelectorAll('[role=meter]');
   out.meters = mm.length;
   out.meterAttrs = [mm[0].getAttribute('aria-valuenow'), mm[0].getAttribute('aria-valuemin'), mm[0].getAttribute('aria-valuemax'), mm[1].getAttribute('aria-valuetext')];
-  out.meterCells = mm[0].querySelectorAll('.g-meter-ch > i').length;
+  out.meterCells = mm[0].querySelectorAll('.gds-meter-ch > i').length;
   await wait(400);
   out.meterLive = mm[0].querySelectorAll('.is-on').length + '/' + mm[0].querySelectorAll('.is-peak').length;
 
@@ -40,9 +40,9 @@ window.__test = async function () {
   out.knobDisabled = ks[4].getAttribute('aria-disabled');
 
 
-  var clipBtn = mm[3].parentNode.querySelector('.g-meter-clip');
+  var clipBtn = mm[3].parentNode.querySelector('.gds-meter-clip');
   out.clipButton = !!clipBtn;
-  out.tickMeter = mm[3].querySelectorAll('.g-meter-tick').length + ' ticks, mono has ' + mm[0].querySelectorAll('.g-meter-tick').length;
+  out.tickMeter = mm[3].querySelectorAll('.gds-meter-tick').length + ' ticks, mono has ' + mm[0].querySelectorAll('.gds-meter-tick').length;
   clipBtn.click(); await wait(20);
   out.clipReset = clipBtn.classList.contains('is-on');
 
@@ -50,9 +50,9 @@ window.__test = async function () {
   await wait(300);
   out.spectra = sp.length;
   out.specLabel = sp[0].getAttribute('aria-label');
-  out.specBars = sp[0].querySelectorAll('.g-spec-bar').length;
-  out.specXAxis = Array.prototype.map.call(sp[0].querySelectorAll('.g-spec-x span'), function (s) { return s.textContent; }).join(' ');
-  out.specLine = sp[1].querySelectorAll('polyline').length + ' ' + sp[1].querySelectorAll('.g-spec-bar').length;
+  out.specBars = sp[0].querySelectorAll('.gds-spec-bar').length;
+  out.specXAxis = Array.prototype.map.call(sp[0].querySelectorAll('.gds-spec-x span'), function (s) { return s.textContent; }).join(' ');
+  out.specLine = sp[1].querySelectorAll('polyline').length + ' ' + sp[1].querySelectorAll('.gds-spec-bar').length;
 
   var ww = frame('Waveform'), wv = ww.document.querySelectorAll('[role=slider]'), wt = wv[0];
   out.waveStart = wt.getAttribute('aria-valuetext');
@@ -69,26 +69,26 @@ window.__test = async function () {
   out.waveScrub = wt.getAttribute('aria-valuetext');
   ptr(ww, wt, 'pointerdown', wx(0.2), wr.top + 60); ptr(ww, wt, 'pointermove', wx(0.4), wr.top + 60); ptr(ww, wt, 'pointerup', wx(0.4), wr.top + 60); await wait();
   out.waveSelect = wt.getAttribute('aria-valuetext');
-  var ruler = ww.document.querySelector('.g-wave-ruler'), rsel = ww.document.querySelector('.g-wave-sel.is-ruler'), whead = ww.document.querySelector('.g-wave-head');
+  var ruler = ww.document.querySelector('.gds-wave-ruler'), rsel = ww.document.querySelector('.gds-wave-sel.is-ruler'), whead = ww.document.querySelector('.gds-wave-head');
   out.waveRulerSel = rsel ? 'h=' + rsel.getBoundingClientRect().height + ' bg-on-labels=' + (rsel.getBoundingClientRect().top >= ruler.getBoundingClientRect().bottom - 3) : 'none';
   out.waveHeadBelowRuler = whead.getBoundingClientRect().top >= ruler.getBoundingClientRect().bottom - 1;
   key(ww, wt, 'Home'); await wait();
   out.waveHome = wt.getAttribute('aria-valuenow');
   out.wavePairs = wv[1].getAttribute('aria-valuetext');
 
-  var wtr = frame('Transport'), tb = function (n) { return wtr.document.querySelector('.g-transport').querySelector('[aria-label="' + n + '"]'); };
+  var wtr = frame('Transport'), tb = function (n) { return wtr.document.querySelector('.gds-transport').querySelector('[aria-label="' + n + '"]'); };
   var tp = tb('Play'), tg = wtr.document.querySelectorAll('[role=group]');
   out.transportGroups = tg.length;
-  out.transportIcons = ['Back', 'Play', 'Stop', 'Record', 'Forward', 'Loop'].map(function (n) { var i = tb(n).querySelector('.g-icon'); return i ? i.textContent : 'none'; }).join(',');
-  out.transportSvg = wtr.document.querySelectorAll('.g-transport svg').length;
+  out.transportIcons = ['Back', 'Play', 'Stop', 'Record', 'Forward', 'Loop'].map(function (n) { var i = tb(n).querySelector('.gds-icon'); return i ? i.textContent : 'none'; }).join(',');
+  out.transportSvg = wtr.document.querySelectorAll('.gds-transport svg').length;
   tp.click(); await wait();
   out.playLabel = tb('Pause') ? 'Pause' : 'Play';
   tb('Stop').focus(); tb('Stop').dispatchEvent(new wtr.KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })); await wait();
   out.spaceOnButton = tb('Play') ? 'paused' : 'still playing';
-  wtr.document.querySelector('.g-transport').dispatchEvent(new wtr.KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })); await wait();
+  wtr.document.querySelector('.gds-transport').dispatchEvent(new wtr.KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })); await wait();
   out.spaceOnWrapper = tb('Play') ? 'paused' : 'still playing';
   tp = tb('Play') || tb('Pause');
-  var tim = wtr.document.querySelector('.g-transport-time');
+  var tim = wtr.document.querySelector('.gds-transport-time');
   out.timeStart = tim.textContent;
   tb('Forward').click(); await wait();
   out.timeForward = tim.textContent;
@@ -132,7 +132,7 @@ window.__test = async function () {
   out.faderHoriz = fs[3].getAttribute('aria-orientation') + ' ' + fs[3].getAttribute('aria-valuetext');
   out.faderMeters = wf.document.querySelectorAll('[role=meter]').length;
 
-  var wc = frame('ChannelStrip'), cs = wc.document.querySelectorAll('.g-strip');
+  var wc = frame('ChannelStrip'), cs = wc.document.querySelectorAll('.gds-strip');
   out.strips = cs.length;
   var mute = cs[0].querySelector('[aria-label="Mute Locução"]'), solo = cs[0].querySelector('[aria-label="Solo Locução"]');
   out.mutedStart = [cs[0].classList.contains('is-muted'), cs[2].classList.contains('is-muted')];
@@ -149,7 +149,7 @@ window.__test = async function () {
   out.faderPercent.push(pfader.getAttribute('aria-valuetext'));
   key(wf, pfader, 'ArrowUp'); await wait();
   out.faderPercent.push(pfader.getAttribute('aria-valuetext'));
-  out.faderPercentTicks = Array.prototype.map.call(pfader.parentNode.querySelectorAll('.g-fader-tick span'), function (x) { return x.textContent; }).join(' ');
+  out.faderPercentTicks = Array.prototype.map.call(pfader.parentNode.querySelectorAll('.gds-fader-tick span'), function (x) { return x.textContent; }).join(' ');
 
   var wsm = frame('SendMatrix'), sd = wsm.document;
   var tbl = sd.querySelector('[role=table]');
@@ -157,7 +157,7 @@ window.__test = async function () {
   var sm = function (q) { return sd.querySelectorAll('[aria-label="' + q + '"]'); };
   var sendTog = sm('Mic to Chat')[1], sendCtl = sm('Mic to Chat')[0];
   out.smxLabels = sendCtl.getAttribute('role') + '+' + sendTog.getAttribute('aria-pressed');
-  out.smxMasterRow = sd.querySelectorAll('.g-smx-master').length;
+  out.smxMasterRow = sd.querySelectorAll('.gds-smx-master').length;
   var before = sendTog.getAttribute('aria-pressed');
   sendTog.click(); await wait();
   out.smxToggle = before + ' -> ' + sm('Mic to Chat')[1].getAttribute('aria-pressed') + ' ctl disabled=' + sm('Mic to Chat')[0].getAttribute('aria-disabled');
@@ -178,8 +178,8 @@ window.__test = async function () {
   out.smxHidden = cellsBefore + ' -> ' + sd.querySelectorAll('[aria-label="Mic to Chat"]').length + ', show button=' + !!showBtn + ', width=' + Math.round(showBtn.closest('[role=columnheader]').getBoundingClientRect().width);
   showBtn.click(); await wait();
   out.smxShown = sd.querySelectorAll('[aria-label="Mic to Chat"]').length + ' ' + !!sm('Hide Chat')[0];
-  var wkm = sd.querySelectorAll('.g-smx')[1];
-  out.smxKnobLayout = wkm.querySelectorAll('.g-knob--inline').length + ' knobs, hidden cols=' + wkm.querySelectorAll('.g-smx-head.is-hidden').length;
+  var wkm = sd.querySelectorAll('.gds-smx')[1];
+  out.smxKnobLayout = wkm.querySelectorAll('.gds-knob--inline').length + ' knobs, hidden cols=' + wkm.querySelectorAll('.gds-smx-head.is-hidden').length;
   out.errors = [wsm, wm, wsp, ww, wtr, wxy, wk, wf, wc].map(function (w) { return w.__errors.length; });
   return out;
 };

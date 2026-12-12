@@ -41,9 +41,9 @@ function Pad(p) {
     if (e.shiftKey && p.onSelect) p.onSelect();
     else if (p.onTrigger) p.onTrigger();
   }
-  return h('div', { className: cx('g-pad-cell', p.className) },
+  return h('div', { className: cx('gds-pad-cell', p.className) },
     h('button', Object.assign({ type: 'button' }, rest, {
-      className: cx('g-pad', p.selected && 'is-selected', p.active && 'is-active'),
+      className: cx('gds-pad', p.selected && 'is-selected', p.active && 'is-active'),
       disabled: p.disabled,
       'aria-pressed': hasState ? !!p.active : undefined,
       'aria-current': p.selected ? 'true' : undefined,
@@ -59,23 +59,23 @@ function Pad(p) {
         if (!p.disabled) p.onSelect();
       }
     }),
-      h('span', { className: 'g-pad-top' },
+      h('span', { className: 'gds-pad-top' },
         p.icon ? h(Icon, { name: p.icon }) : h('span'),
-        p.shortcut && h('kbd', { className: 'g-kbd' }, p.shortcut)),
-      h('span', { className: 'g-pad-text' },
-        h('span', { className: 'g-pad-label' }, p.label),
-        p.meta && h('span', { className: 'g-pad-meta' }, p.meta))),
-    p.onSelect && h('span', { id: auto, className: 'g-sr' }, t('pad.help')),
-    p.active && h(Progress, { className: 'g-pad-bar', value: p.progress == null ? 0 : Math.max(0, Math.min(100, p.progress)), label: t('pad.progress', { name: p.label }) }));
+        p.shortcut && h('kbd', { className: 'gds-kbd' }, p.shortcut)),
+      h('span', { className: 'gds-pad-text' },
+        h('span', { className: 'gds-pad-label' }, p.label),
+        p.meta && h('span', { className: 'gds-pad-meta' }, p.meta))),
+    p.onSelect && h('span', { id: auto, className: 'gds-sr' }, t('pad.help')),
+    p.active && h(Progress, { className: 'gds-pad-bar', value: p.progress == null ? 0 : Math.max(0, Math.min(100, p.progress)), label: t('pad.progress', { name: p.label }) }));
 }
 
 function PadGrid(p) {
   var ref = useRef(null);
-  var SEL = '.g-pad';
+  var SEL = '.gds-pad';
   useEffect(function () { controlsRove(ref.current, SEL, document.activeElement); });
   return h('div', {
-    ref: ref, role: 'group', 'aria-label': p.label, className: cx('g-padgrid', p.className),
-    style: { '--g-min': (p.minWidth || 190) + 'px' },
+    ref: ref, role: 'group', 'aria-label': p.label, className: cx('gds-padgrid', p.className),
+    style: { '--gds-min': (p.minWidth || 190) + 'px' },
     onFocus: function (e) { if (e.target.matches && e.target.matches(SEL)) controlsRove(ref.current, SEL, e.target); },
     onKeyDown: function (e) { if (e.target.matches && e.target.matches(SEL)) controlsMove(ref.current, SEL, e, true); }
   }, p.children);
@@ -92,15 +92,15 @@ function TilePicker(p) {
     setValue(nv);
     if (p.onChange) p.onChange(nv);
   }
-  var SEL = '.g-tile';
+  var SEL = '.gds-tile';
   useEffect(function () { controlsRove(ref.current, SEL, document.activeElement); });
   var style = {};
-  if (p.columns) style['--g-cols'] = p.columns;
-  else style['--g-min'] = (p.minWidth || (sm ? 52 : 160)) + 'px';
-  if (!sm) style['--g-aspect'] = p.aspect || '16/10';
+  if (p.columns) style['--gds-cols'] = p.columns;
+  else style['--gds-min'] = (p.minWidth || (sm ? 52 : 160)) + 'px';
+  if (!sm) style['--gds-aspect'] = p.aspect || '16/10';
   return h('div', {
     ref: ref, role: multi ? 'group' : 'radiogroup', 'aria-label': p.label,
-    className: cx('g-tiles', sm && 'g-tiles--sm', p.columns && 'has-cols', p.className), style: style,
+    className: cx('gds-tiles', sm && 'gds-tiles--sm', p.columns && 'has-cols', p.className), style: style,
     onFocus: function (e) { if (e.target.matches && e.target.matches(SEL)) controlsRove(ref.current, SEL, e.target); },
     onKeyDown: function (e) {
       if (!e.target.matches || !e.target.matches(SEL)) return;
@@ -111,18 +111,18 @@ function TilePicker(p) {
     var on = isOn(it.value);
     return h('button', {
       key: it.value, type: 'button', role: multi ? 'checkbox' : 'radio', 'aria-checked': on, 'data-v': it.value,
-      disabled: it.disabled, tabIndex: -1, className: cx('g-tile', on && 'is-on'),
+      disabled: it.disabled, tabIndex: -1, className: cx('gds-tile', on && 'is-on'),
       'aria-label': sm ? it.label : undefined, title: sm ? it.label : undefined,
       onClick: function () { pick(it.value); }
     },
-      h('span', { className: 'g-tile-pic' },
+      h('span', { className: 'gds-tile-pic' },
         it.preview ? it.preview
           : it.image ? h('img', { src: it.image, alt: '', draggable: false })
           : it.icon ? h(Icon, { name: it.icon, size: sm ? 20 : 32 }) : null,
-        !sm && on && h('span', { className: 'g-tile-mark', 'aria-hidden': true }, h(Icon, { name: 'check', size: 14 }))),
-      !sm && h('span', { className: 'g-tile-text' },
-        h('span', { className: 'g-tile-title' }, it.label),
-        it.description && h('span', { className: 'g-tile-desc' }, it.description)));
+        !sm && on && h('span', { className: 'gds-tile-mark', 'aria-hidden': true }, h(Icon, { name: 'check', size: 14 }))),
+      !sm && h('span', { className: 'gds-tile-text' },
+        h('span', { className: 'gds-tile-title' }, it.label),
+        it.description && h('span', { className: 'gds-tile-desc' }, it.description)));
   }));
 }
 
@@ -156,7 +156,7 @@ function HoldButton(p) {
   var rest = omit(p, ['pressed', 'defaultPressed', 'onPressedChange', 'holdThreshold', 'releaseDelay', 'icon', 'variant', 'size', 'className', 'children', 'disabled']);
   return h(React.Fragment, null,
     h('button', Object.assign({ type: 'button' }, rest, {
-      className: cx('g-btn g-hold', 'g-btn--' + (p.variant || 'secondary'), 'g-btn--' + (p.size || 'md'), p.className),
+      className: cx('gds-btn gds-hold', 'gds-btn--' + (p.variant || 'secondary'), 'gds-btn--' + (p.size || 'md'), p.className),
       disabled: p.disabled, 'aria-pressed': on, 'aria-describedby': auto,
       onPointerDown: function (e) {
         if (e.button !== 0 || p.disabled) return;
@@ -183,5 +183,5 @@ function HoldButton(p) {
     }),
       p.icon && h(Icon, { name: p.icon }),
       p.children),
-    h('span', { id: auto, className: 'g-sr' }, t('hold.help')));
+    h('span', { id: auto, className: 'gds-sr' }, t('hold.help')));
 }

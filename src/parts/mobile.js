@@ -8,7 +8,7 @@
     var vs = useControlled(p.value, p.defaultValue != null ? p.defaultValue : items[0] && items[0].value), value = vs[0], setValue = vs[1];
     function pick(v) { setValue(v); if (p.onChange) p.onChange(v); }
     function onKey(e) {
-      var els = Array.prototype.slice.call(e.currentTarget.querySelectorAll('.g-mob-tab:not(:disabled)'));
+      var els = Array.prototype.slice.call(e.currentTarget.querySelectorAll('.gds-mob-tab:not(:disabled)'));
       var i = els.indexOf(document.activeElement), n = null;
       if (e.key === 'ArrowRight') n = els[(i + 1) % els.length];
       else if (e.key === 'ArrowLeft') n = els[(i - 1 + els.length) % els.length];
@@ -20,22 +20,22 @@
     }
     return h('nav', {
       'aria-label': p.label || t('mobile.tabbar.label', 'Main navigation'),
-      className: cx('g-mob-tabbar', p.fixed === false && 'is-static', p.className), onKeyDown: onKey
+      className: cx('gds-mob-tabbar', p.fixed === false && 'is-static', p.className), onKeyDown: onKey
     },
-      h('ul', { className: 'g-mob-tabs' }, items.slice(0, 5).map(function (it) {
+      h('ul', { className: 'gds-mob-tabs' }, items.slice(0, 5).map(function (it) {
         var on = it.value === value;
         var count = it.badge > 0 ? it.badge : 0;
         var props = {
-          className: cx('g-mob-tab', on && 'is-on'), disabled: it.disabled,
+          className: cx('gds-mob-tab', on && 'is-on'), disabled: it.disabled,
           'aria-current': on ? 'page' : undefined, tabIndex: on || (value == null && it === items[0]) ? 0 : -1,
           'aria-label': count ? it.label + ', ' + count + ' ' + t('mobile.tabbar.unread', 'unread') : undefined,
           onClick: function (e) { pick(it.value); if (it.onClick) it.onClick(e); }
         };
         var inner = [
-          h('span', { key: 'i', className: 'g-mob-tab-icon' }, h(Icon, { name: it.icon, size: 24 }), count > 0 && h('span', { className: 'g-mob-tab-badge', 'aria-hidden': true }, mobileCount(count))),
-          h('span', { key: 'l', className: 'g-mob-tab-label' }, it.label)
+          h('span', { key: 'i', className: 'gds-mob-tab-icon' }, h(Icon, { name: it.icon, size: 24 }), count > 0 && h('span', { className: 'gds-mob-tab-badge', 'aria-hidden': true }, mobileCount(count))),
+          h('span', { key: 'l', className: 'gds-mob-tab-label' }, it.label)
         ];
-        return h('li', { key: it.value, className: 'g-mob-tabs-item' },
+        return h('li', { key: it.value, className: 'gds-mob-tabs-item' },
           it.href ? h('a', Object.assign({ href: it.href }, props), inner) : h('button', Object.assign({ type: 'button' }, props), inner));
       })));
   }
@@ -58,16 +58,16 @@
       return function () { target.removeEventListener('scroll', update); };
     }, [isLarge, p.scrollRef]);
     return h(React.Fragment, null,
-      h('header', { ref: bar, className: cx('g-mob-appbar', isLarge && 'has-large', collapsed && 'is-collapsed', p.className) },
-        h('div', { className: 'g-mob-appbar-row' },
-          p.onBack && h(IconButton, { icon: 'arrow_back', variant: 'ghost', className: 'g-mob-act g-mob-back', 'aria-label': p.backLabel || t('mobile.back', 'Back'), onClick: p.onBack }),
+      h('header', { ref: bar, className: cx('gds-mob-appbar', isLarge && 'has-large', collapsed && 'is-collapsed', p.className) },
+        h('div', { className: 'gds-mob-appbar-row' },
+          p.onBack && h(IconButton, { icon: 'arrow_back', variant: 'ghost', className: 'gds-mob-act gds-mob-back', 'aria-label': p.backLabel || t('mobile.back', 'Back'), onClick: p.onBack }),
           isLarge
-            ? h('span', { className: 'g-mob-appbar-title', 'aria-hidden': true }, p.title)
-            : h('h1', { className: 'g-mob-appbar-title' }, p.title),
-          h('div', { className: 'g-mob-appbar-actions' }, actions.map(function (a, i) {
-            return h(IconButton, { key: i, icon: a.icon, variant: 'ghost', className: 'g-mob-act', 'aria-label': a.label, onClick: a.onClick });
+            ? h('span', { className: 'gds-mob-appbar-title', 'aria-hidden': true }, p.title)
+            : h('h1', { className: 'gds-mob-appbar-title' }, p.title),
+          h('div', { className: 'gds-mob-appbar-actions' }, actions.map(function (a, i) {
+            return h(IconButton, { key: i, icon: a.icon, variant: 'ghost', className: 'gds-mob-act', 'aria-label': a.label, onClick: a.onClick });
           })))),
-      isLarge && h('div', { ref: large, className: 'g-mob-large' }, h('h1', { className: 'g-mob-large-title' }, p.title)));
+      isLarge && h('div', { ref: large, className: 'gds-mob-large' }, h('h1', { className: 'gds-mob-large-title' }, p.title)));
   }
 
   function mobileSnapPx(s, H, auto) {
@@ -163,25 +163,25 @@
     return h(React.Fragment, null,
       p.trigger && React.cloneElement(p.trigger, { onClick: function () { setOpen(true); }, 'aria-haspopup': 'dialog' }),
       open && h('div', {
-        ref: overlay, className: cx('g-mob-scrim', p.contained && 'is-contained'),
+        ref: overlay, className: cx('gds-mob-scrim', p.contained && 'is-contained'),
         onPointerDown: function (e) { if (e.target === e.currentTarget) close(); }
       },
         h('div', {
           ref: panel, role: 'dialog', 'aria-modal': true, 'aria-labelledby': p.title ? auto + 't' : undefined, 'aria-label': p.title ? undefined : p.label,
-          tabIndex: -1, className: cx('g-mob-sheet', dragH != null && 'is-drag', p.className), style: { height: height }, onKeyDown: onKey
+          tabIndex: -1, className: cx('gds-mob-sheet', dragH != null && 'is-drag', p.className), style: { height: height }, onKeyDown: onKey
         },
-          h('div', { className: 'g-mob-sheet-head', onPointerDown: onDown, onPointerMove: onMove, onPointerUp: onUp, onPointerCancel: onCancel },
+          h('div', { className: 'gds-mob-sheet-head', onPointerDown: onDown, onPointerMove: onMove, onPointerUp: onUp, onPointerCancel: onCancel },
             resizable
               ? h('button', {
-                type: 'button', className: 'g-mob-grab', 'data-handle': true, 'aria-label': t('mobile.sheet.resize', 'Resize sheet'),
+                type: 'button', className: 'gds-mob-grab', 'data-handle': true, 'aria-label': t('mobile.sheet.resize', 'Resize sheet'),
                 onClick: onHandleClick, onKeyDown: onHandleKey
-              }, h('span', { className: 'g-mob-grab-bar' }))
-              : h('div', { className: 'g-mob-grab', 'data-handle': true, 'aria-hidden': true }, h('span', { className: 'g-mob-grab-bar' })),
-            (p.title || p.hideClose !== true) && h('div', { className: 'g-mob-sheet-bar' },
-              p.title ? h('h2', { id: auto + 't', className: 'g-mob-sheet-title' }, p.title) : h('span', { className: 'g-mob-sheet-title' }),
-              p.hideClose !== true && h(IconButton, { icon: 'close', variant: 'ghost', className: 'g-mob-act', 'aria-label': t('mobile.sheet.close', 'Close'), onClick: close }))),
-          h('div', { className: 'g-mob-sheet-body' }, typeof p.children === 'function' ? p.children(close) : p.children),
-          p.footer && h('footer', { className: 'g-mob-sheet-foot' }, typeof p.footer === 'function' ? p.footer(close) : p.footer))));
+              }, h('span', { className: 'gds-mob-grab-bar' }))
+              : h('div', { className: 'gds-mob-grab', 'data-handle': true, 'aria-hidden': true }, h('span', { className: 'gds-mob-grab-bar' })),
+            (p.title || p.hideClose !== true) && h('div', { className: 'gds-mob-sheet-bar' },
+              p.title ? h('h2', { id: auto + 't', className: 'gds-mob-sheet-title' }, p.title) : h('span', { className: 'gds-mob-sheet-title' }),
+              p.hideClose !== true && h(IconButton, { icon: 'close', variant: 'ghost', className: 'gds-mob-act', 'aria-label': t('mobile.sheet.close', 'Close'), onClick: close }))),
+          h('div', { className: 'gds-mob-sheet-body' }, typeof p.children === 'function' ? p.children(close) : p.children),
+          p.footer && h('footer', { className: 'gds-mob-sheet-foot' }, typeof p.footer === 'function' ? p.footer(close) : p.footer))));
   }
 
   function ActionSheet(p) {
@@ -190,18 +190,18 @@
     var first = actions.findIndex(function (a) { return !a.disabled; });
     return h(BottomSheet, {
       open: p.open, defaultOpen: p.defaultOpen, onOpenChange: p.onOpenChange, trigger: p.trigger, contained: p.contained,
-      title: p.title, label: p.label, snapPoints: ['auto'], hideClose: true, className: cx('g-mob-actions', p.className)
+      title: p.title, label: p.label, snapPoints: ['auto'], hideClose: true, className: cx('gds-mob-actions', p.className)
     }, function (close) {
       return [
-        p.description && h('p', { key: 'd', className: 'g-mob-actions-desc' }, p.description),
-        h('ul', { key: 'a', className: 'g-mob-actions-list' }, actions.map(function (a, i) {
+        p.description && h('p', { key: 'd', className: 'gds-mob-actions-desc' }, p.description),
+        h('ul', { key: 'a', className: 'gds-mob-actions-list' }, actions.map(function (a, i) {
           return h('li', { key: i }, h('button', {
             type: 'button', disabled: a.disabled, 'data-autofocus': i === first ? true : undefined,
-            className: cx('g-mob-action', a.tone === 'danger' && 'is-danger'),
+            className: cx('gds-mob-action', a.tone === 'danger' && 'is-danger'),
             onClick: function () { close(); if (a.onSelect) a.onSelect(); else if (p.onSelect) p.onSelect(a); }
           }, a.icon && h(Icon, { name: a.icon, size: 20 }), a.label));
         })),
-        h('button', { key: 'c', type: 'button', className: 'g-mob-action g-mob-cancel', onClick: close }, p.cancelLabel || t('mobile.action.cancel', 'Cancel'))
+        h('button', { key: 'c', type: 'button', className: 'gds-mob-action gds-mob-cancel', onClick: close }, p.cancelLabel || t('mobile.action.cancel', 'Cancel'))
       ];
     });
   }

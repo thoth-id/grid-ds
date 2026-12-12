@@ -16,22 +16,22 @@ window.__test = async function () {
 
   var cols = d.querySelectorAll('.col');
   var enCol = cols[0], ptCol = cols[1];
-  out.enPlaceholder = enCol.querySelector('.g-placeholder').textContent;
-  out.ptPlaceholder = ptCol.querySelector('.g-placeholder').textContent;
-  out.ptDate = ptCol.querySelectorAll('.g-value')[0].textContent;
-  out.ptDrop = ptCol.querySelector('.g-drop-text').textContent;
-  out.ptNoFile = ptCol.querySelector('.g-file-btn-name').textContent;
-  out.ptEmpty = ptCol.querySelector('.g-empty').textContent;
-  out.ptCount = ptCol.querySelector('.g-table-count').textContent;
-  out.ptPagination = ptCol.querySelector('nav.g-pagination').getAttribute('aria-label');
-  out.ptPrev = ptCol.querySelector('nav.g-pagination button').getAttribute('aria-label');
+  out.enPlaceholder = enCol.querySelector('.gds-placeholder').textContent;
+  out.ptPlaceholder = ptCol.querySelector('.gds-placeholder').textContent;
+  out.ptDate = ptCol.querySelectorAll('.gds-value')[0].textContent;
+  out.ptDrop = ptCol.querySelector('.gds-drop-text').textContent;
+  out.ptNoFile = ptCol.querySelector('.gds-file-btn-name').textContent;
+  out.ptEmpty = ptCol.querySelector('.gds-empty').textContent;
+  out.ptCount = ptCol.querySelector('.gds-table-count').textContent;
+  out.ptPagination = ptCol.querySelector('nav.gds-pagination').getAttribute('aria-label');
+  out.ptPrev = ptCol.querySelector('nav.gds-pagination button').getAttribute('aria-label');
 
   [enCol, ptCol].forEach(function (c, i) {
-    c.querySelectorAll('tbody .g-check-input')[0].click();
+    c.querySelectorAll('tbody .gds-check-input')[0].click();
   });
   await wait();
-  out.enOne = enCol.querySelector('.g-table-count').textContent;
-  out.ptOne = ptCol.querySelector('.g-table-count').textContent;
+  out.enOne = enCol.querySelector('.gds-table-count').textContent;
+  out.ptOne = ptCol.querySelector('.gds-table-count').textContent;
 
   var host = d.createElement('div');
   d.body.appendChild(host);
@@ -42,9 +42,9 @@ window.__test = async function () {
     h(G.Spinner, null),
     h(G.Pagination, { pageCount: 3, previousLabel: 'Voltar' })));
   await wait(100);
-  out.overrideClose = d.querySelector('.g-dialog-x').getAttribute('aria-label');
-  out.spinner = d.querySelector('.g-spinner[role=status]').getAttribute('aria-label');
-  out.propWins = d.querySelectorAll('nav.g-pagination')[2] ? d.querySelectorAll('nav.g-pagination')[2].querySelector('button').getAttribute('aria-label') : d.querySelector('nav[aria-label="Paginação"] button[aria-label="Voltar"]') ? 'Voltar' : 'missing';
+  out.overrideClose = d.querySelector('.gds-dialog-x').getAttribute('aria-label');
+  out.spinner = d.querySelector('.gds-spinner[role=status]').getAttribute('aria-label');
+  out.propWins = d.querySelectorAll('nav.gds-pagination')[2] ? d.querySelectorAll('nav.gds-pagination')[2].querySelector('button').getAttribute('aria-label') : d.querySelector('nav[aria-label="Paginação"] button[aria-label="Voltar"]') ? 'Voltar' : 'missing';
   root.unmount();
   host.remove();
   return out;

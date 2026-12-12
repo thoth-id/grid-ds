@@ -18,7 +18,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, nu
   h('div', {className: 'row'},
     h(G.DownloadButton, {progress: 42, onDownload: function () { return new Promise(function () {}); }}, 'Backup'),
     h(G.DownloadButton, {disabled: true, sizeLabel: 'PDF, 1.2 MB'}, 'Receipt'))));
-setTimeout(function () { var b = document.querySelectorAll('.g-dl-btn'); b[3].click(); b[2].click(); }, 200);
+setTimeout(function () { var b = document.querySelectorAll('.gds-dl-btn'); b[3].click(); b[2].click(); }, 200);
 </script>
 </body>
 </html>

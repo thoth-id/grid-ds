@@ -36,7 +36,7 @@
       footer: h(React.Fragment, null,
         h(Button, { id: auto + 'c', 'data-autofocus': true, disabled: busy, onClick: function () { change(false); } }, p.cancelLabel || t('extras.alertDialog.cancel', 'Cancel')),
         h(Button, { variant: p.destructive ? 'danger' : 'primary', loading: busy, onClick: run }, p.actionLabel || t('extras.alertDialog.confirm', 'Confirm')))
-    }, p.children, err && h(Alert, { tone: 'danger', className: 'g-ad-error' }, err));
+    }, p.children, err && h(Alert, { tone: 'danger', className: 'gds-ad-error' }, err));
   }
 
   function HoverCard(p) {
@@ -51,7 +51,7 @@
     var openDelay = p.openDelay == null ? 700 : p.openDelay, closeDelay = p.closeDelay == null ? 300 : p.closeDelay;
     function mouse(e, v) { if (e.pointerType !== 'touch') later(v, v ? openDelay : closeDelay); }
     return h('span', {
-      ref: wrap, className: 'g-pop-wrap g-inline',
+      ref: wrap, className: 'gds-pop-wrap gds-inline',
       onPointerEnter: function (e) { mouse(e, true); },
       onPointerLeave: function (e) { mouse(e, false); },
       onFocus: function () { later(true, openDelay); },
@@ -60,7 +60,7 @@
     },
       React.cloneElement(p.trigger, { 'aria-describedby': open ? auto : undefined }),
       open && h('div', {
-        id: auto, className: cx('g-pop g-hovercard', p.align === 'end' && 'is-end', p.className),
+        id: auto, className: cx('gds-pop gds-hovercard', p.align === 'end' && 'is-end', p.className),
         style: p.width ? { width: p.width } : undefined
       }, p.children));
   }
@@ -72,13 +72,13 @@
     var trend = p.trend || 'flat', good = p.good || 'up';
     var tone = p.tone || (trend === 'flat' ? 'neutral' : trend === good ? 'success' : 'danger');
     var dir = trend === 'up' ? t('extras.stat.up', 'Up') : trend === 'down' ? t('extras.stat.down', 'Down') : t('extras.stat.flat', 'No change');
-    return h('div', { className: cx('g-card g-stat', p.className) },
-      h('p', { className: 'g-stat-label' }, p.label),
-      h('div', { className: 'g-stat-value' }, p.value),
-      (p.delta || p.caption) && h('div', { className: 'g-stat-meta' },
-        p.delta && h(Badge, { tone: tone }, h(Icon, { name: STAT_ICON[trend], size: 12 }), h('span', { className: 'g-sr' }, dir + ' '), p.delta),
-        p.caption && h('span', { className: 'g-stat-caption' }, p.caption)),
-      p.sparkline && h('div', { className: 'g-stat-spark' }, p.sparkline));
+    return h('div', { className: cx('gds-card gds-stat', p.className) },
+      h('p', { className: 'gds-stat-label' }, p.label),
+      h('div', { className: 'gds-stat-value' }, p.value),
+      (p.delta || p.caption) && h('div', { className: 'gds-stat-meta' },
+        p.delta && h(Badge, { tone: tone }, h(Icon, { name: STAT_ICON[trend], size: 12 }), h('span', { className: 'gds-sr' }, dir + ' '), p.delta),
+        p.caption && h('span', { className: 'gds-stat-caption' }, p.caption)),
+      p.sparkline && h('div', { className: 'gds-stat-spark' }, p.sparkline));
   }
 
   function Timeline(p) {
@@ -88,19 +88,19 @@
     var cut = p.limit && items.length > p.limit && !expanded;
     var shown = cut ? items.slice(0, p.limit) : items;
     var label = { success: t('extras.timeline.status.success', 'Completed'), warning: t('extras.timeline.status.warning', 'Needs attention'), danger: t('extras.timeline.status.danger', 'Failed'), current: t('extras.timeline.status.current', 'Current') };
-    return h('div', { className: cx('g-tl', p.compact && 'is-compact', p.className) },
-      h('ol', { className: 'g-tl-list', 'aria-label': p.label }, shown.map(function (it, i) {
-        return h('li', { key: it.id == null ? i : it.id, className: cx('g-tl-item', it.status && 'is-' + it.status) },
-          h('span', { className: 'g-tl-mark', 'aria-hidden': true }, it.icon && h(Icon, { name: it.icon, size: 12 })),
-          h('div', { className: 'g-tl-body' },
-            h('div', { className: 'g-tl-head' },
-              h('strong', { className: 'g-tl-title' }, it.title),
-              it.status && label[it.status] && h('span', { className: 'g-sr' }, ' (' + label[it.status] + ')'),
-              it.time && h('time', { className: 'g-tl-time', dateTime: it.dateTime }, it.time)),
-            it.description && h('div', { className: 'g-tl-desc' }, it.description)));
+    return h('div', { className: cx('gds-tl', p.compact && 'is-compact', p.className) },
+      h('ol', { className: 'gds-tl-list', 'aria-label': p.label }, shown.map(function (it, i) {
+        return h('li', { key: it.id == null ? i : it.id, className: cx('gds-tl-item', it.status && 'is-' + it.status) },
+          h('span', { className: 'gds-tl-mark', 'aria-hidden': true }, it.icon && h(Icon, { name: it.icon, size: 12 })),
+          h('div', { className: 'gds-tl-body' },
+            h('div', { className: 'gds-tl-head' },
+              h('strong', { className: 'gds-tl-title' }, it.title),
+              it.status && label[it.status] && h('span', { className: 'gds-sr' }, ' (' + label[it.status] + ')'),
+              it.time && h('time', { className: 'gds-tl-time', dateTime: it.dateTime }, it.time)),
+            it.description && h('div', { className: 'gds-tl-desc' }, it.description)));
       })),
       p.limit && items.length > p.limit && h(Button, {
-        variant: 'ghost', size: 'sm', className: 'g-tl-more', 'aria-expanded': expanded,
+        variant: 'ghost', size: 'sm', className: 'gds-tl-more', 'aria-expanded': expanded,
         onClick: function () { setExpanded(!expanded); }
       }, expanded ? t('extras.timeline.showLess', 'Show less') : t('extras.timeline.showMore', 'Show more')));
   }
@@ -113,17 +113,17 @@
     var t = useT(), locale = useLocale(p.locale);
     var d = p.time == null ? null : new Date(p.time);
     var stateLabel = { sent: t('extras.chat.sent', 'Sent'), delivered: t('extras.chat.delivered', 'Delivered'), read: t('extras.chat.read', 'Read') };
-    return h('div', { className: cx('g-chat-msg', p.own && 'is-own', p.grouped && 'is-grouped', p.className) },
-      !p.grouped && h('div', { className: 'g-chat-meta' },
-        !p.own && p.author && h('strong', { className: 'g-chat-author' }, p.author),
-        d && h('time', { className: 'g-chat-time', dateTime: d.toISOString() }, chatTime(d, locale))),
-      h('div', { className: 'g-chat-bubble' },
-        p.children && h('div', { className: 'g-chat-text' }, p.children),
-        p.attachments && p.attachments.length > 0 && h('ul', { className: 'g-chat-files' }, p.attachments.map(function (a, i) {
-          var inner = [h(Icon, { key: 'i', name: 'description' }), h('span', { key: 'n', className: 'g-chat-file-name' }, a.name), a.size && h('span', { key: 's', className: 'g-chat-file-size' }, a.size)];
-          return h('li', { key: i }, a.href ? h('a', { className: 'g-chat-file', href: a.href, download: a.name }, inner) : h('span', { className: 'g-chat-file' }, inner));
+    return h('div', { className: cx('gds-chat-msg', p.own && 'is-own', p.grouped && 'is-grouped', p.className) },
+      !p.grouped && h('div', { className: 'gds-chat-meta' },
+        !p.own && p.author && h('strong', { className: 'gds-chat-author' }, p.author),
+        d && h('time', { className: 'gds-chat-time', dateTime: d.toISOString() }, chatTime(d, locale))),
+      h('div', { className: 'gds-chat-bubble' },
+        p.children && h('div', { className: 'gds-chat-text' }, p.children),
+        p.attachments && p.attachments.length > 0 && h('ul', { className: 'gds-chat-files' }, p.attachments.map(function (a, i) {
+          var inner = [h(Icon, { key: 'i', name: 'description' }), h('span', { key: 'n', className: 'gds-chat-file-name' }, a.name), a.size && h('span', { key: 's', className: 'gds-chat-file-size' }, a.size)];
+          return h('li', { key: i }, a.href ? h('a', { className: 'gds-chat-file', href: a.href, download: a.name }, inner) : h('span', { className: 'gds-chat-file' }, inner));
         })),
-        p.own && p.status && h('span', { className: cx('g-chat-state', 'is-' + p.status), role: 'img', 'aria-label': stateLabel[p.status] }, h(Icon, { name: CHAT_STATE[p.status], size: 14 }))));
+        p.own && p.status && h('span', { className: cx('gds-chat-state', 'is-' + p.status), role: 'img', 'aria-label': stateLabel[p.status] }, h(Icon, { name: CHAT_STATE[p.status], size: 14 }))));
   }
 
   function ChatThread(p) {
@@ -154,7 +154,7 @@
     var prev = null, rows = [];
     msgs.forEach(function (m) {
       var d = new Date(m.time), newDay = !prev || !sameDay(prev.d, d);
-      if (newDay) rows.push(h('div', { key: 'day' + m.id, role: 'separator', className: 'g-chat-day' }, h('span', null, dayLabel(d))));
+      if (newDay) rows.push(h('div', { key: 'day' + m.id, role: 'separator', className: 'gds-chat-day' }, h('span', null, dayLabel(d))));
       var grouped = !newDay && prev.m.author === m.author && !!prev.m.own === !!m.own && d - prev.d < 5 * 60000;
       rows.push(h(ChatMessage, {
         key: m.id, author: m.author, own: m.own, time: m.time, status: m.status, attachments: m.attachments, grouped: grouped, locale: locale
@@ -162,13 +162,13 @@
       prev = { m: m, d: d };
     });
 
-    return h('div', { className: cx('g-chat', p.className) },
+    return h('div', { className: cx('gds-chat', p.className) },
       h('div', {
-        ref: box, role: 'log', 'aria-live': 'off', 'aria-label': p.label || t('extras.chat.messages', 'Messages'), tabIndex: 0, className: 'g-chat-list g-scroll',
+        ref: box, role: 'log', 'aria-live': 'off', 'aria-label': p.label || t('extras.chat.messages', 'Messages'), tabIndex: 0, className: 'gds-chat-list gds-scroll',
         style: p.height ? { height: p.height } : undefined,
         onScroll: function (e) { var el = e.currentTarget; near.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48; }
       }, rows),
-      h('div', { className: 'g-sr', 'aria-live': 'polite', role: 'status' }, said));
+      h('div', { className: 'gds-sr', 'aria-live': 'polite', role: 'status' }, said));
   }
 
   function ChatComposer(p) {
@@ -193,10 +193,10 @@
       if (p.onSend) p.onSend(text);
       setValue('');
     }
-    return h('div', { className: cx('g-chat-composer', p.className) },
+    return h('div', { className: cx('gds-chat-composer', p.className) },
       p.onAttach && h(IconButton, { icon: 'attach_file', 'aria-label': t('extras.chat.attach', 'Attach file'), disabled: p.disabled, onClick: p.onAttach }),
       h('textarea', {
-        ref: ref, rows: 1, value: value, disabled: p.disabled, className: 'g-input g-textarea g-chat-input',
+        ref: ref, rows: 1, value: value, disabled: p.disabled, className: 'gds-input gds-textarea gds-chat-input',
         placeholder: p.placeholder || t('extras.chat.placeholder', 'Write a message'), 'aria-label': p.label || t('extras.chat.message', 'Message'),
         onChange: function (e) { setValue(e.target.value); if (p.onChange) p.onChange(e.target.value); },
         onKeyDown: function (e) {
@@ -238,15 +238,15 @@
       });
     }
     var copyOn = p.copy !== false;
-    return h('figure', { className: cx('g-cb', p.lineNumbers && 'has-lines', p.className) },
-      (p.title || copyOn) && h('figcaption', { className: 'g-cb-head' },
-        h('span', { className: 'g-cb-title' }, p.title),
+    return h('figure', { className: cx('gds-cb', p.lineNumbers && 'has-lines', p.className) },
+      (p.title || copyOn) && h('figcaption', { className: 'gds-cb-head' },
+        h('span', { className: 'gds-cb-title' }, p.title),
         copyOn && h(Button, { size: 'sm', variant: 'ghost', icon: copied ? 'check' : 'content_copy', onClick: copy }, copied ? t('extras.code.copied', 'Copied') : t('extras.code.copy', 'Copy')),
-        h('span', { className: 'g-sr', role: 'status' }, copied ? t('extras.code.copied', 'Copied') : '')),
-      h('div', { className: 'g-cb-scroll g-scroll', tabIndex: 0, role: 'region', 'aria-label': p.title || t('extras.code.label', 'Code') },
-        h('pre', { className: 'g-cb-pre', style: { '--g-ln': String(lines.length).length } },
+        h('span', { className: 'gds-sr', role: 'status' }, copied ? t('extras.code.copied', 'Copied') : '')),
+      h('div', { className: 'gds-cb-scroll gds-scroll', tabIndex: 0, role: 'region', 'aria-label': p.title || t('extras.code.label', 'Code') },
+        h('pre', { className: 'gds-cb-pre', style: { '--gds-ln': String(lines.length).length } },
           h('code', { className: p.language ? 'language-' + p.language : undefined }, lines.map(function (l, i) {
-            return h('span', { key: i, className: 'g-cb-line' }, l || ' ');
+            return h('span', { key: i, className: 'gds-cb-line' }, l || ' ');
           })))));
   }
 
@@ -257,10 +257,10 @@
     var hs = useState(false), hidden = hs[0], setHidden = hs[1];
     var tone = p.tone || 'neutral';
     if (hidden) return null;
-    return h('div', { role: tone === 'danger' || tone === 'warning' ? 'alert' : 'status', className: cx('g-banner', 'g-banner--' + tone, p.sticky && 'is-sticky', p.className) },
+    return h('div', { role: tone === 'danger' || tone === 'warning' ? 'alert' : 'status', className: cx('gds-banner', 'gds-banner--' + tone, p.sticky && 'is-sticky', p.className) },
       h(Icon, { name: p.icon || BANNER_ICON[tone] }),
-      h('div', { className: 'g-banner-text' }, p.title && h('strong', { className: 'g-banner-title' }, p.title), p.children),
-      p.action && h('div', { className: 'g-banner-action' }, p.action),
+      h('div', { className: 'gds-banner-text' }, p.title && h('strong', { className: 'gds-banner-title' }, p.title), p.children),
+      p.action && h('div', { className: 'gds-banner-action' }, p.action),
       p.dismissible && h(IconButton, {
         icon: 'close', variant: 'ghost', size: 'sm', 'aria-label': t('extras.banner.dismiss', 'Dismiss'),
         onClick: function () { setHidden(true); if (p.onDismiss) p.onDismiss(); }

@@ -12,15 +12,15 @@ window.__test = async function () {
   }
   function errorOf(w, el) {
     var d = el && el.getAttribute('aria-describedby'), n = d && w.document.getElementById(d);
-    return n && n.classList.contains('g-error') ? n.textContent : null;
+    return n && n.classList.contains('gds-error') ? n.textContent : null;
   }
-  function errors(w) { return Array.prototype.map.call(w.document.querySelectorAll('.g-error'), function (n) { return n.textContent; }); }
+  function errors(w) { return Array.prototype.map.call(w.document.querySelectorAll('.gds-error'), function (n) { return n.textContent; }); }
   function submitBtn(w) { return w.document.querySelector('button[type=submit]'); }
 
   var w = frame('Form'), d = w.document;
   var nome = labelled(w, 'Nome completo'), email = labelled(w, 'E-mail');
   out.initial_errors = errors(w).length;
-  out.initial_summary = !!d.querySelector('.g-form-summary');
+  out.initial_summary = !!d.querySelector('.gds-form-summary');
 
   edit(w, nome, 'A'); await wait();
   out.typing_error = errorOf(w, nome);
@@ -34,10 +34,10 @@ window.__test = async function () {
   submitBtn(w).click();
   await wait(100);
   out.focused_first_invalid = d.activeElement === email;
-  out.summary = !!d.querySelector('.g-form-summary[role=alert]');
-  var links = d.querySelectorAll('.g-form-summary a');
+  out.summary = !!d.querySelector('.gds-form-summary[role=alert]');
+  var links = d.querySelectorAll('.gds-form-summary a');
   out.summary_links = links.length;
-  out.summary_title = d.querySelector('.g-form-summary .g-alert-title').textContent;
+  out.summary_title = d.querySelector('.gds-form-summary .gds-alert-title').textContent;
   out.email_error = errorOf(w, email);
   links[links.length - 1].click(); await wait();
   out.link_focuses = d.activeElement.id === links[links.length - 1].getAttribute('href').slice(1);
@@ -52,14 +52,14 @@ window.__test = async function () {
   var plano = labelled(w, 'Plano');
   plano.click(); await wait();
   d.querySelector('[role=option]').click(); await wait();
-  var termos = d.querySelector('.g-check-input');
+  var termos = d.querySelector('.gds-check-input');
   termos.click(); await wait();
   out.terms_checked = termos.checked;
   out.errors_left = errors(w);
 
   submitBtn(w).click();
   await wait(60);
-  out.submitting_disabled = submitBtn(w).disabled && submitBtn(w).classList.contains('is-loading') && !!submitBtn(w).querySelector('.g-spinner') && nome.disabled && termos.disabled;
+  out.submitting_disabled = submitBtn(w).disabled && submitBtn(w).classList.contains('is-loading') && !!submitBtn(w).querySelector('.gds-spinner') && nome.disabled && termos.disabled;
   await wait(800);
   out.server_field_error = errorOf(w, email);
   out.enabled_again = !submitBtn(w).disabled && !nome.disabled;
@@ -69,7 +69,7 @@ window.__test = async function () {
   out.server_error_cleared = errorOf(w, email);
   submitBtn(w).click();
   await wait(900);
-  out.success = !!d.querySelector('.g-alert--success');
+  out.success = !!d.querySelector('.gds-alert--success');
 
   var G = w.Grid, R = w.React, hh = R.createElement, host = d.createElement('div'), sent = [], api = {};
   d.body.appendChild(host);
@@ -106,7 +106,7 @@ window.__test = async function () {
   edit(w, user, 'admin');
   user.blur();
   await wait(100);
-  out.async_checking = d.querySelector('.g-hint') && d.querySelector('.g-hint').textContent;
+  out.async_checking = d.querySelector('.gds-hint') && d.querySelector('.gds-hint').textContent;
   await wait(600);
   out.async_error = errorOf(w, user); 
   edit(w, user, 'novo123'); user.blur();
@@ -121,15 +121,15 @@ window.__test = async function () {
   out.pattern_rule = errorOf(w, user);
 
   user = labelled(w, 'Nome de usuário');
-  d.querySelector('button.g-btn--ghost, button.g-btn--secondary:not([type=submit])').click();
+  d.querySelector('button.gds-btn--ghost, button.gds-btn--secondary:not([type=submit])').click();
   await wait(60);
   out.reset_value = user.value;
   out.reset_error = errorOf(w, user);
 
   w = frame('FormError'); d = w.document;
   await wait(200);
-  out.form_error = d.querySelector('.g-form-error') && d.querySelector('.g-form-error').textContent;
+  out.form_error = d.querySelector('.gds-form-error') && d.querySelector('.gds-form-error').textContent;
   out.form_submit_loading = frame('FormSubmit').document.querySelector('button').classList.contains('is-loading');
-  out.form_error_once = d.querySelectorAll('.g-alert').length;
+  out.form_error_once = d.querySelectorAll('.gds-alert').length;
   return out;
 };

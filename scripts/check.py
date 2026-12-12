@@ -27,12 +27,12 @@ t = json.load(open(P + '/tokens.json'))
 def val(tok, th):
     v = tok['value']; v = v if isinstance(v, str) else v.get(th, v['light'])
     mm = re.fullmatch(r'\{(.+)\}', v)
-    return f'var(--{mm.group(1)})' if mm else v
+    return f'var(--gds-{mm.group(1)})' if mm else v
 css = []
 for th in ['light', 'dark']:
-    sel = ':root, [data-theme="light"]' if th == 'light' else '[data-theme="dark"]'
-    css.append(sel + '{' + ''.join(f'--{c["name"]}:{val(c, th)};' for c in t['color']['tokens'] + t['shadow']['tokens']) + '}')
-css.append(':root{' + ''.join(f'--{c["name"]}:{c["value"]};' for fam in ('spacing', 'radius', 'size') for c in t[fam]['tokens']) + ''.join(f'--font-{k}:{v};' for k, v in t['type']['families'].items()) + '}')
+    sel = ':root, [data-gds-theme="light"]' if th == 'light' else '[data-gds-theme="dark"]'
+    css.append(sel + '{' + ''.join(f'--gds-{c["name"]}:{val(c, th)};' for c in t['color']['tokens'] + t['shadow']['tokens']) + '}')
+css.append(':root{' + ''.join(f'--gds-{c["name"]}:{c["value"]};' for fam in ('spacing', 'radius', 'size') for c in t[fam]['tokens']) + ''.join(f'--gds-font-{k}:{v};' for k, v in t['type']['families'].items()) + '}')
 open(out + '/tokens.css', 'w').write('\n'.join(css))
 blocks, total = [], 0
 for c in comps:
@@ -42,7 +42,7 @@ for c in comps:
     hgt = int(re.search(r'height=(\d+)', src).group(1))
     blocks.append((c, hgt, style, body)); total += hgt + 24
 frames = ''.join(f'<iframe id="f-{c}" style="display:block;width:100%;height:{hgt}px;border:0;border-bottom:4px solid #f0f" srcdoc="{html.escape(page)}"></iframe>'
-                 for c, hgt, page in [(c, hgt, f'<!doctype html><html data-theme="{o.theme}"' + (f' data-density="{o.density}"' if o.density else '') + f'><head><meta charset="utf-8"><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="bundle.css"><style>body{{margin:0;padding:16px;background:var(--bg);color:var(--ink);font-family:var(--font-sans)}}{st}</style><script>window.__errors=[];var ce=console.error;console.error=function(){{__errors.push([].map.call(arguments,String).join(" ").slice(0,300));ce.apply(console,arguments)}};window.onerror=function(m){{__errors.push(String(m))}};</script><script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script><script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script><script src="bundle.js"></script></head><body>{b}</body></html>') for c, hgt, st, b in blocks])
+                 for c, hgt, page in [(c, hgt, f'<!doctype html><html data-gds-theme="{o.theme}"' + (f' data-gds-density="{o.density}"' if o.density else '') + f'><head><meta charset="utf-8"><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="bundle.css"><style>body{{margin:0;padding:16px;background:var(--gds-bg);color:var(--gds-ink);font-family:var(--gds-font-sans)}}{st}</style><script>window.__errors=[];var ce=console.error;console.error=function(){{__errors.push([].map.call(arguments,String).join(" ").slice(0,300));ce.apply(console,arguments)}};window.onerror=function(m){{__errors.push(String(m))}};</script><script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script><script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script><script src="bundle.js"></script></head><body>{b}</body></html>') for c, hgt, st, b in blocks])
 test = open(f'{SRC}/tests/{o.part}.js').read() if os.path.exists(f'{SRC}/tests/{o.part}.js') else ''
 page = f'''<!doctype html><html><head><meta charset="utf-8"><base href="file://{out}/"></head><body style="margin:0;width:{o.width}px">{frames}
 <pre id="__out"></pre><script>

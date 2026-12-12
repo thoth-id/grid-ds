@@ -14,7 +14,7 @@ function Priority() {
     {id: 'sat', label: 'Satellite link', locked: true}, {id: 'off', label: 'Offline mode', locked: true}]), items = st[0], set = st[1];
   return h(G.Sortable, {label: 'Connection priority', handle: true, items: items, onChange: set, locked: function (it) { return !!it.locked; },
     renderItem: function (it) { return h(React.Fragment, null,
-      h('span', {className: 'g-text g-muted', style: {width: 20, fontFamily: 'var(--font-mono)'}}, items.indexOf(it) + 1),
+      h('span', {className: 'gds-text gds-muted', style: {width: 20, fontFamily: 'var(--gds-font-mono)'}}, items.indexOf(it) + 1),
       h('span', {style: {flex: 1}}, it.label),
       it.use && h(G.Badge, {tone: 'success', dot: true}, 'In use')); }});
 }
@@ -28,7 +28,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className:
   h(G.Sortable, {label: 'Dashboard widgets', layout: 'grid', minWidth: 150, defaultItems: [
     {id: 'rev', label: 'Revenue', value: 'R$ 48.2k'}, {id: 'cus', label: 'Customers', value: '1,284'},
     {id: 'chu', label: 'Churn', value: '2.1%'}, {id: 'tic', label: 'Open tickets', value: '37'}],
-    renderItem: function (it) { return h('div', null, h('div', {className: 'g-text g-muted'}, it.label), h('div', {className: 'g-h2'}, it.value)); }}),
+    renderItem: function (it) { return h('div', null, h('div', {className: 'gds-text gds-muted'}, it.label), h('div', {className: 'gds-h2'}, it.value)); }}),
   h(Priority)));
 </script>
 </body>

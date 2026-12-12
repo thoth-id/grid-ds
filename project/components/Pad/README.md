@@ -2,7 +2,7 @@
 
 Trigger tile for soundboards, scene launchers and shortcut grids; a real button with a label, an optional key cap and a duration.
 
-- `label`, `shortcut` (drawn as a `g-kbd`, also set as `aria-keyshortcuts`; Grid does not bind the key, you do), `meta` (mono caption such as a duration "0:04"), `icon`.
+- `label`, `shortcut` (drawn as a `gds-kbd`, also set as `aria-keyshortcuts`; Grid does not bind the key, you do), `meta` (mono caption such as a duration "0:04"), `icon`.
 - `onTrigger()` runs on click, Enter and Space.
 - `onSelect()` selects the pad without triggering it: right-click, Shift+click or Shift+Enter. Without it, those gestures just trigger. Screen readers hear how to select it.
 - `selected` uses `surface-pressed`. It also sets `aria-current`.

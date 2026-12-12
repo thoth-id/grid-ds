@@ -24,7 +24,7 @@ function App() {
     set(function (m) { return m.concat({id: id, own: true, time: new Date().toISOString(), text: text, status: 'sent'}); });
     setTimeout(function () { set(function (m) { return m.map(function (x) { return x.id === id ? Object.assign({}, x, {status: 'delivered'}) : x; }); }); }, 300);
   }
-  return h('div', {className: 'chat g-chat-demo'}, h(G.ChatThread, {messages: msgs, locale: 'pt-BR', height: 360}), h(G.ChatComposer, {onSend: send, onAttach: function () {}}));
+  return h('div', {className: 'chat gds-chat-demo'}, h(G.ChatThread, {messages: msgs, locale: 'pt-BR', height: 360}), h(G.ChatComposer, {onSend: send, onAttach: function () {}}));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, {strings: pt}, h(App)));
 </script>

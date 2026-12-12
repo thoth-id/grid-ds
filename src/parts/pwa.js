@@ -130,12 +130,12 @@
   }
 
   function PwaCard(p) {
-    return h('div', { role: 'region', 'aria-label': p.title, className: cx('g-pwa', p.sheet && 'is-sheet', p.className) },
-      h(Icon, { name: p.icon, className: 'g-pwa-icon' }),
-      h('div', { className: 'g-pwa-text' },
-        h('strong', { className: 'g-pwa-title' }, p.title),
-        h('div', { className: 'g-pwa-body' }, p.children),
-        p.action && h('div', { className: 'g-pwa-action' }, p.action)),
+    return h('div', { role: 'region', 'aria-label': p.title, className: cx('gds-pwa', p.sheet && 'is-sheet', p.className) },
+      h(Icon, { name: p.icon, className: 'gds-pwa-icon' }),
+      h('div', { className: 'gds-pwa-text' },
+        h('strong', { className: 'gds-pwa-title' }, p.title),
+        h('div', { className: 'gds-pwa-body' }, p.children),
+        p.action && h('div', { className: 'gds-pwa-action' }, p.action)),
       p.onDismiss && h(IconButton, { icon: 'close', variant: 'ghost', size: 'sm', 'aria-label': p.dismissLabel, onClick: p.onDismiss }));
   }
 
@@ -171,9 +171,9 @@
         className: p.className, sheet: p.variant === 'sheet', icon: 'add_to_home_screen', title: p.name ? name : t('pwa.install.ios.title', 'Install on your iPhone'),
         onDismiss: close, dismissLabel: t('pwa.install.dismiss', 'Dismiss')
       },
-        h('ol', { className: 'g-pwa-steps' },
-          h('li', null, t('pwa.install.ios.step1', 'Tap the Share button in the browser bar.'), ' ', h(Icon, { name: 'ios_share', className: 'g-pwa-inline' })),
-          h('li', null, t('pwa.install.ios.step2', 'Choose Add to Home Screen.'), ' ', h(Icon, { name: 'add_box', className: 'g-pwa-inline' })),
+        h('ol', { className: 'gds-pwa-steps' },
+          h('li', null, t('pwa.install.ios.step1', 'Tap the Share button in the browser bar.'), ' ', h(Icon, { name: 'ios_share', className: 'gds-pwa-inline' })),
+          h('li', null, t('pwa.install.ios.step2', 'Choose Add to Home Screen.'), ' ', h(Icon, { name: 'add_box', className: 'gds-pwa-inline' })),
           h('li', null, t('pwa.install.ios.step3', 'Tap Add.'))));
     }
     return h(PwaCard, {
@@ -242,5 +242,5 @@
     return h(PwaCard, {
       className: p.className, icon: PWA_NOTIFY_ICON[state] || PWA_NOTIFY_ICON['default'], title: title, action: action,
       onDismiss: dismiss, dismissLabel: t('pwa.notify.later', 'Not now')
-    }, body, failed && h('div', { role: 'alert', className: 'g-pwa-error' }, t('pwa.notify.error', 'Could not turn on notifications. Try again.')));
+    }, body, failed && h('div', { role: 'alert', className: 'gds-pwa-error' }, t('pwa.notify.error', 'Could not turn on notifications. Try again.')));
   }

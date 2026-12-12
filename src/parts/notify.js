@@ -65,9 +65,9 @@ function NotificationBell(p) {
     ? notifyPlural(t, 'notify.bell.unread', n, 'Notifications, {n} unread', 'Notifications, {n} unread')
     : t('notify.title', 'Notifications'));
   var rest = omit(p, ['count', 'label', 'className']);
-  return h(Button, Object.assign({ variant: 'ghost' }, rest, { className: cx('g-btn--icon g-nc-bell', p.className), 'aria-label': label }),
+  return h(Button, Object.assign({ variant: 'ghost' }, rest, { className: cx('gds-btn--icon gds-nc-bell', p.className), 'aria-label': label }),
     h(Icon, { name: 'notifications' }),
-    n > 0 && h('span', { className: 'g-nc-badge', 'aria-hidden': true }, notifyCount(n)));
+    n > 0 && h('span', { className: 'gds-nc-badge', 'aria-hidden': true }, notifyCount(n)));
 }
 
 function NotificationCenter(p) {
@@ -106,14 +106,14 @@ function NotificationCenter(p) {
   useEffect(function () {
     if (!open && backToBell.current) {
       backToBell.current = false;
-      var b = wrap.current && wrap.current.querySelector('.g-nc-bell');
+      var b = wrap.current && wrap.current.querySelector('.gds-nc-bell');
       if (b) b.focus();
     }
   }, [open]);
 
   useEffect(function () {
     if (!open || narrow || !box.current) return;
-    (box.current.querySelector('.g-nc-main') || box.current).focus({ preventScroll: true });
+    (box.current.querySelector('.gds-nc-main') || box.current).focus({ preventScroll: true });
   }, [open, narrow]);
 
   useEffect(function () {
@@ -128,11 +128,11 @@ function NotificationCenter(p) {
       refocus.current = null;
       var el = null;
       if (r.id != null) {
-        Array.prototype.forEach.call(box.current.querySelectorAll('.g-nc-toggle'), function (b) { if (b.dataset.id === String(r.id)) el = b; });
+        Array.prototype.forEach.call(box.current.querySelectorAll('.gds-nc-toggle'), function (b) { if (b.dataset.id === String(r.id)) el = b; });
       }
       if (!el) {
-        var m = box.current.querySelectorAll('.g-nc-main');
-        el = m[Math.min(r.i, m.length - 1)] || box.current.querySelector('.g-seg-item[aria-checked=true]');
+        var m = box.current.querySelectorAll('.gds-nc-main');
+        el = m[Math.min(r.i, m.length - 1)] || box.current.querySelector('.gds-seg-item[aria-checked=true]');
       }
       if (el) el.focus({ preventScroll: true });
     }
@@ -158,16 +158,16 @@ function NotificationCenter(p) {
 
   function onKey(e) {
     if (NOTIFY_KEYS.indexOf(e.key) < 0) return;
-    var li = e.target.closest && e.target.closest('.g-nc-item');
+    var li = e.target.closest && e.target.closest('.gds-nc-item');
     if (!li) return;
-    var mains = Array.prototype.slice.call(box.current.querySelectorAll('.g-nc-main'));
-    var i = mains.indexOf(li.querySelector('.g-nc-main')), to = null;
+    var mains = Array.prototype.slice.call(box.current.querySelectorAll('.gds-nc-main'));
+    var i = mains.indexOf(li.querySelector('.gds-nc-main')), to = null;
     if (e.key === 'ArrowDown') to = mains[Math.min(i + 1, mains.length - 1)];
     else if (e.key === 'ArrowUp') to = mains[Math.max(i - 1, 0)];
     else if (e.key === 'Home') to = mains[0];
     else if (e.key === 'End') to = mains[mains.length - 1];
-    else if (e.key === 'ArrowRight' && e.target.classList.contains('g-nc-main')) to = li.querySelector('.g-nc-toggle');
-    else if (e.key === 'ArrowLeft' && e.target.classList.contains('g-nc-toggle')) to = li.querySelector('.g-nc-main');
+    else if (e.key === 'ArrowRight' && e.target.classList.contains('gds-nc-main')) to = li.querySelector('.gds-nc-toggle');
+    else if (e.key === 'ArrowLeft' && e.target.classList.contains('gds-nc-toggle')) to = li.querySelector('.gds-nc-main');
     if (!to) return;
     e.preventDefault();
     to.focus();
@@ -175,19 +175,19 @@ function NotificationCenter(p) {
 
   function row(it, i, first) {
     var d = notifyDate(it.time), tab = it.id === tabId ? 0 : -1;
-    return h('li', { key: it.id, className: cx('g-nc-item', !it.read && 'is-unread', it.tone && 'is-' + it.tone) },
+    return h('li', { key: it.id, className: cx('gds-nc-item', !it.read && 'is-unread', it.tone && 'is-' + it.tone) },
       h('button', {
-        type: 'button', className: 'g-nc-main', tabIndex: tab, 'data-autofocus': first ? true : undefined,
+        type: 'button', className: 'gds-nc-main', tabIndex: tab, 'data-autofocus': first ? true : undefined,
         onFocus: function () { setActiveId(it.id); }, onClick: function () { openItem(it); }
       },
-        h('span', { className: 'g-nc-icon', 'aria-hidden': true }, h(Icon, { name: it.icon || 'notifications', size: 18 })),
-        h('span', { className: 'g-nc-text' },
-          h('span', { className: 'g-nc-name' }, !it.read && h('span', { className: 'g-sr' }, t('notify.unreadItem', 'Unread') + ': '), it.title),
-          it.body && h('span', { className: 'g-nc-desc' }, it.body),
-          d && h('time', { className: 'g-nc-time', dateTime: d.toISOString(), title: d.toLocaleString(locale) }, notifyAgo(d, now, locale))),
-        !it.read && h('span', { className: 'g-nc-dot', 'aria-hidden': true })),
+        h('span', { className: 'gds-nc-icon', 'aria-hidden': true }, h(Icon, { name: it.icon || 'notifications', size: 18 })),
+        h('span', { className: 'gds-nc-text' },
+          h('span', { className: 'gds-nc-name' }, !it.read && h('span', { className: 'gds-sr' }, t('notify.unreadItem', 'Unread') + ': '), it.title),
+          it.body && h('span', { className: 'gds-nc-desc' }, it.body),
+          d && h('time', { className: 'gds-nc-time', dateTime: d.toISOString(), title: d.toLocaleString(locale) }, notifyAgo(d, now, locale))),
+        !it.read && h('span', { className: 'gds-nc-dot', 'aria-hidden': true })),
       h('button', {
-        type: 'button', className: 'g-btn g-btn--ghost g-btn--sm g-btn--icon g-nc-toggle', tabIndex: tab, 'data-id': it.id,
+        type: 'button', className: 'gds-btn gds-btn--ghost gds-btn--sm gds-btn--icon gds-nc-toggle', tabIndex: tab, 'data-id': it.id,
         'aria-label': it.read ? t('notify.markUnread', 'Mark as unread') : t('notify.markRead', 'Mark as read'),
         title: it.read ? t('notify.markUnread', 'Mark as unread') : t('notify.markRead', 'Mark as read'),
         onClick: function () { toggle(it, i); }
@@ -196,31 +196,31 @@ function NotificationCenter(p) {
 
   function content(kind) {
     var groups = notifyGroups(shown, now, locale, t), idx = 0;
-    return h('div', { ref: box, className: cx('g-nc', 'is-' + kind), tabIndex: -1, onKeyDown: onKey },
-      h('div', { className: 'g-nc-top' },
-        h('div', { className: 'g-nc-head' },
-          kind === 'pop' && h('h2', { className: 'g-nc-h' }, title),
-          h('span', { className: 'g-nc-count' }, notifyPlural(t, 'notify.unread', unread, '1 unread', '{n} unread')),
-          h(Button, { variant: 'ghost', size: 'sm', icon: 'done_all', className: 'g-nc-all', disabled: unread === 0, onClick: markAll }, t('notify.markAll', 'Mark all as read'))),
-        h('div', { className: 'g-nc-filter' },
+    return h('div', { ref: box, className: cx('gds-nc', 'is-' + kind), tabIndex: -1, onKeyDown: onKey },
+      h('div', { className: 'gds-nc-top' },
+        h('div', { className: 'gds-nc-head' },
+          kind === 'pop' && h('h2', { className: 'gds-nc-h' }, title),
+          h('span', { className: 'gds-nc-count' }, notifyPlural(t, 'notify.unread', unread, '1 unread', '{n} unread')),
+          h(Button, { variant: 'ghost', size: 'sm', icon: 'done_all', className: 'gds-nc-all', disabled: unread === 0, onClick: markAll }, t('notify.markAll', 'Mark all as read'))),
+        h('div', { className: 'gds-nc-filter' },
           h(SegmentedControl, {
             label: t('notify.filter.label', 'Filter notifications'), value: filter, onChange: setFilter,
             items: [{ value: 'all', label: t('notify.filter.all', 'All') }, { value: 'unread', label: t('notify.filter.unread', 'Unread') }]
           }))),
-      h('div', { className: 'g-nc-scroll g-scroll', 'aria-busy': p.loading || undefined },
+      h('div', { className: 'gds-nc-scroll gds-scroll', 'aria-busy': p.loading || undefined },
         shown.length === 0 && !p.loading && h(EmptyState, filter === 'unread'
-          ? { className: 'g-nc-empty', icon: 'notifications', title: t('notify.emptyUnread.title', 'No unread notifications'), description: t('notify.emptyUnread.desc', 'Switch to All to see earlier ones.') }
-          : { className: 'g-nc-empty', icon: 'notifications', title: t('notify.empty.title', 'You are all caught up'), description: t('notify.empty.desc', 'New notifications will show up here.') }),
+          ? { className: 'gds-nc-empty', icon: 'notifications', title: t('notify.emptyUnread.title', 'No unread notifications'), description: t('notify.emptyUnread.desc', 'Switch to All to see earlier ones.') }
+          : { className: 'gds-nc-empty', icon: 'notifications', title: t('notify.empty.title', 'You are all caught up'), description: t('notify.empty.desc', 'New notifications will show up here.') }),
         groups.map(function (g, gi) {
           var hid = auto + 'g' + gi;
-          return h('section', { key: g.key || 'none', className: 'g-nc-group', 'aria-labelledby': g.label ? hid : undefined, 'aria-label': g.label ? undefined : title },
-            g.label && h('h3', { id: hid, className: 'g-nc-day' }, g.label),
-            h('ul', { className: 'g-nc-list' }, g.items.map(function (it) { var n = idx++; return row(it, n, n === 0); })));
+          return h('section', { key: g.key || 'none', className: 'gds-nc-group', 'aria-labelledby': g.label ? hid : undefined, 'aria-label': g.label ? undefined : title },
+            g.label && h('h3', { id: hid, className: 'gds-nc-day' }, g.label),
+            h('ul', { className: 'gds-nc-list' }, g.items.map(function (it) { var n = idx++; return row(it, n, n === 0); })));
         }),
-        p.loading && h('div', { className: 'g-nc-loading' }, h(Spinner, { size: 'sm', label: null }), h('span', null, t('notify.loading', 'Loading notifications'))),
+        p.loading && h('div', { className: 'gds-nc-loading' }, h(Spinner, { size: 'sm', label: null }), h('span', null, t('notify.loading', 'Loading notifications'))),
         p.onLoadMore && !p.loading && (p.infinite
-          ? h('div', { ref: sentinel, className: 'g-nc-sentinel', 'aria-hidden': true })
-          : h('div', { className: 'g-nc-more' }, h(Button, { variant: 'ghost', size: 'sm', onClick: p.onLoadMore }, t('notify.loadMore', 'Load more'))))));
+          ? h('div', { ref: sentinel, className: 'gds-nc-sentinel', 'aria-hidden': true })
+          : h('div', { className: 'gds-nc-more' }, h(Button, { variant: 'ghost', size: 'sm', onClick: p.onLoadMore }, t('notify.loadMore', 'Load more'))))));
   }
 
   var bell = h(NotificationBell, {
@@ -229,7 +229,7 @@ function NotificationCenter(p) {
   var layer = null;
   if (open && !narrow) {
     layer = h('div', {
-      id: auto, role: 'dialog', 'aria-label': title, className: 'g-pop g-popover g-nc-pop' + (p.align === 'start' ? '' : ' is-end'), style: p.width ? { width: p.width } : undefined,
+      id: auto, role: 'dialog', 'aria-label': title, className: 'gds-pop gds-popover gds-nc-pop' + (p.align === 'start' ? '' : ' is-end'), style: p.width ? { width: p.width } : undefined,
       onKeyDown: function (e) { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false, true); } }
     }, content('pop'));
   } else if (open && Mobile) {
@@ -238,8 +238,8 @@ function NotificationCenter(p) {
     layer = h(Sheet, { open: true, side: 'right', title: title, onOpenChange: function (v) { setOpen(v, true); } }, content('sheet'));
   }
 
-  return h('div', { className: cx('g-pop-wrap g-inline g-nc-wrap', p.className), ref: wrap },
+  return h('div', { className: cx('gds-pop-wrap gds-inline gds-nc-wrap', p.className), ref: wrap },
     bell,
-    h('div', { className: 'g-sr', role: 'status', 'aria-live': 'polite' }, live),
+    h('div', { className: 'gds-sr', role: 'status', 'aria-live': 'polite' }, live),
     layer);
 }

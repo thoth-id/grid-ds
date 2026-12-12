@@ -379,7 +379,7 @@
   };
 
   function Icon(p) {
-    return h('span', { className: cx('g-icon', p.className), 'aria-hidden': true, style: p.size ? { fontSize: p.size } : undefined }, ICONS[p.name] || p.name);
+    return h('span', { className: cx('gds-icon', p.className), 'aria-hidden': true, style: p.size ? { fontSize: p.size } : undefined }, ICONS[p.name] || p.name);
   }
 
   function useDismiss(ref, open, close) {
@@ -399,17 +399,17 @@
 
   function Field(p) {
     var desc = p.error || p.hint;
-    return h('div', { className: cx('g-field', p.error && 'is-invalid') },
-      p.label && h('label', { className: 'g-label', htmlFor: p.id }, p.label),
+    return h('div', { className: cx('gds-field', p.error && 'is-invalid') },
+      p.label && h('label', { className: 'gds-label', htmlFor: p.id }, p.label),
       p.children,
-      desc && h('div', { className: p.error ? 'g-error' : 'g-hint', id: p.id + '-d' }, desc));
+      desc && h('div', { className: p.error ? 'gds-error' : 'gds-hint', id: p.id + '-d' }, desc));
   }
 
   function Spinner(p) {
     var t = useT();
     var label = p.label === undefined ? t('spinner.loading') : p.label;
     return h('span', {
-      className: cx('g-spinner', 'g-spinner--' + (p.size || 'md'), p.className),
+      className: cx('gds-spinner', 'gds-spinner--' + (p.size || 'md'), p.className),
       role: label ? 'status' : undefined,
       'aria-label': label || undefined,
       'aria-hidden': label ? undefined : true
@@ -419,7 +419,7 @@
   function Button(p) {
     var rest = omit(p, ['variant', 'size', 'loading', 'icon', 'className', 'children', 'disabled']);
     return h('button', Object.assign({ type: 'button' }, rest, {
-      className: cx('g-btn', 'g-btn--' + (p.variant || 'secondary'), 'g-btn--' + (p.size || 'md'), p.loading && 'is-loading', p.className),
+      className: cx('gds-btn', 'gds-btn--' + (p.variant || 'secondary'), 'gds-btn--' + (p.size || 'md'), p.loading && 'is-loading', p.className),
       disabled: p.disabled || p.loading,
       'aria-busy': p.loading || undefined
     }),
@@ -431,7 +431,7 @@
     return h('div', {
       role: 'group',
       'aria-label': p.label,
-      className: cx('g-group', p.orientation === 'vertical' && 'g-group--v', p.className)
+      className: cx('gds-group', p.orientation === 'vertical' && 'gds-group--v', p.className)
     }, p.children);
   }
 
@@ -440,16 +440,16 @@
     var rest = omit(p, ['label', 'hint', 'error', 'className', 'id', 'prefix', 'suffix']);
     var input = h('input', Object.assign({}, rest, {
       id: id,
-      className: cx('g-input', p.className),
+      className: cx('gds-input', p.className),
       'aria-invalid': p.error ? true : undefined,
       'aria-describedby': (p.error || p.hint) ? id + '-d' : undefined
     }));
     return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
       p.prefix || p.suffix
-        ? h('div', { className: 'g-affix' },
-          p.prefix && h('span', { className: 'g-addon' }, p.prefix),
+        ? h('div', { className: 'gds-affix' },
+          p.prefix && h('span', { className: 'gds-addon' }, p.prefix),
           input,
-          p.suffix && h('span', { className: 'g-addon' }, p.suffix))
+          p.suffix && h('span', { className: 'gds-addon' }, p.suffix))
         : input);
   }
 
@@ -504,20 +504,20 @@
     }
 
     return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
-      h('div', { className: 'g-pop-wrap', ref: wrap },
+      h('div', { className: 'gds-pop-wrap', ref: wrap },
         h('button', {
           type: 'button', id: id, ref: btn, disabled: p.disabled,
-          className: 'g-input g-trigger',
+          className: 'gds-input gds-trigger',
           'aria-haspopup': 'listbox', 'aria-expanded': open,
           'aria-invalid': p.error ? true : undefined,
           'aria-describedby': (p.error || p.hint) ? id + '-d' : undefined,
           onClick: function () { if (open) setOpen(false); else openList(); },
           onKeyDown: onTrigKey
         },
-          h('span', { className: selected ? 'g-value' : 'g-placeholder' }, selected ? selected.label : (p.placeholder || t('select.placeholder'))),
+          h('span', { className: selected ? 'gds-value' : 'gds-placeholder' }, selected ? selected.label : (p.placeholder || t('select.placeholder'))),
           h(Icon, { name: 'caret' })),
         open && h('ul', {
-          className: 'g-pop g-list', role: 'listbox', ref: list, tabIndex: -1,
+          className: 'gds-pop gds-list', role: 'listbox', ref: list, tabIndex: -1,
           'aria-labelledby': id, 'aria-activedescendant': id + '-o' + active,
           onKeyDown: onListKey
         }, opts.map(function (o, i) {
@@ -525,7 +525,7 @@
             key: o.value, id: id + '-o' + i, role: 'option',
             'aria-selected': o.value === value,
             'aria-disabled': o.disabled || undefined,
-            className: cx('g-option', i === active && 'is-active'),
+            className: cx('gds-option', i === active && 'is-active'),
             onPointerMove: function () { if (!o.disabled) setActive(i); },
             onClick: function () { choose(o); }
           }, h('span', null, o.label), o.value === value && h(Icon, { name: 'check' }));
@@ -537,41 +537,41 @@
     var ref = useRef(null);
     useEffect(function () { if (ref.current) ref.current.indeterminate = !!p.indeterminate; }, [p.indeterminate]);
     var rest = omit(p, ['label', 'indeterminate', 'className', 'id']);
-    return h('label', { className: cx('g-check', p.disabled && 'is-disabled', p.className), htmlFor: id },
-      h('input', Object.assign({ type: 'checkbox' }, rest, { id: id, ref: ref, className: 'g-check-input' })),
-      h('span', { className: 'g-check-box', 'aria-hidden': true },
-        h(Icon, { name: 'check', className: 'g-check-mark', size: 12 }),
-        h('span', { className: 'g-check-dash' })),
-      p.label && h('span', { className: 'g-check-label' }, p.label));
+    return h('label', { className: cx('gds-check', p.disabled && 'is-disabled', p.className), htmlFor: id },
+      h('input', Object.assign({ type: 'checkbox' }, rest, { id: id, ref: ref, className: 'gds-check-input' })),
+      h('span', { className: 'gds-check-box', 'aria-hidden': true },
+        h(Icon, { name: 'check', className: 'gds-check-mark', size: 12 }),
+        h('span', { className: 'gds-check-dash' })),
+      p.label && h('span', { className: 'gds-check-label' }, p.label));
   }
 
   function RadioGroup(p) {
     var auto = useId(), name = p.name || auto;
     var vs = useControlled(p.value, p.defaultValue), value = vs[0], setValue = vs[1];
-    return h('fieldset', { className: cx('g-radios', p.orientation === 'horizontal' && 'is-row', p.className), disabled: p.disabled },
-      p.label && h('legend', { className: 'g-label' }, p.label),
+    return h('fieldset', { className: cx('gds-radios', p.orientation === 'horizontal' && 'is-row', p.className), disabled: p.disabled },
+      p.label && h('legend', { className: 'gds-label' }, p.label),
       (p.options || []).map(function (o) {
-        return h('label', { key: o.value, className: cx('g-check', (o.disabled || p.disabled) && 'is-disabled') },
+        return h('label', { key: o.value, className: cx('gds-check', (o.disabled || p.disabled) && 'is-disabled') },
           h('input', {
             type: 'radio', name: name, value: o.value, checked: value === o.value, disabled: o.disabled,
-            className: 'g-check-input',
+            className: 'gds-check-input',
             onChange: function () { setValue(o.value); if (p.onChange) p.onChange(o.value); }
           }),
-          h('span', { className: 'g-radio-dot', 'aria-hidden': true }),
-          h('span', { className: 'g-check-label' }, o.label));
+          h('span', { className: 'gds-radio-dot', 'aria-hidden': true }),
+          h('span', { className: 'gds-check-label' }, o.label));
       }));
   }
 
   function Switch(p) {
     var auto = useId(), id = p.id || auto;
     var vs = useControlled(p.checked, !!p.defaultChecked), on = vs[0], setOn = vs[1];
-    return h('div', { className: cx('g-switch-row', p.disabled && 'is-disabled', p.className) },
+    return h('div', { className: cx('gds-switch-row', p.disabled && 'is-disabled', p.className) },
       h('button', {
         type: 'button', role: 'switch', id: id, disabled: p.disabled,
-        'aria-checked': on, 'aria-label': p['aria-label'], 'aria-labelledby': p['aria-labelledby'], className: 'g-switch',
+        'aria-checked': on, 'aria-label': p['aria-label'], 'aria-labelledby': p['aria-labelledby'], className: 'gds-switch',
         onClick: function () { setOn(!on); if (p.onChange) p.onChange(!on); }
-      }, h('span', { className: 'g-switch-thumb' })),
-      p.label && h('label', { htmlFor: id, className: 'g-check-label' }, p.label));
+      }, h('span', { className: 'gds-switch-thumb' })),
+      p.label && h('label', { htmlFor: id, className: 'gds-check-label' }, p.label));
   }
 
   function Calendar(p) {
@@ -607,19 +607,19 @@
       if (d) { e.preventDefault(); p.setFocus(d); }
     }
 
-    return h('div', { className: 'g-cal' },
-      h('div', { className: 'g-cal-head' },
-        h('button', { type: 'button', className: 'g-btn g-btn--ghost g-cal-nav', 'aria-label': t('calendar.previous'), onClick: function () { p.setFocus(addMonths(focus, -1)); } }, h(Icon, { name: 'left' })),
-        h('div', { className: 'g-cal-title', 'aria-live': 'polite' }, title),
-        h('button', { type: 'button', className: 'g-btn g-btn--ghost g-cal-nav', 'aria-label': t('calendar.next'), onClick: function () { p.setFocus(addMonths(focus, 1)); } }, h(Icon, { name: 'right' }))),
-      h('div', { className: 'g-cal-grid', ref: grid, onKeyDown: onKey },
-        days.slice(0, 7).map(function (d, j) { return h('div', { key: 'w' + j, className: 'g-cal-wd', 'aria-hidden': true }, wd.format(d)); }),
+    return h('div', { className: 'gds-cal' },
+      h('div', { className: 'gds-cal-head' },
+        h('button', { type: 'button', className: 'gds-btn gds-btn--ghost gds-cal-nav', 'aria-label': t('calendar.previous'), onClick: function () { p.setFocus(addMonths(focus, -1)); } }, h(Icon, { name: 'left' })),
+        h('div', { className: 'gds-cal-title', 'aria-live': 'polite' }, title),
+        h('button', { type: 'button', className: 'gds-btn gds-btn--ghost gds-cal-nav', 'aria-label': t('calendar.next'), onClick: function () { p.setFocus(addMonths(focus, 1)); } }, h(Icon, { name: 'right' }))),
+      h('div', { className: 'gds-cal-grid', ref: grid, onKeyDown: onKey },
+        days.slice(0, 7).map(function (d, j) { return h('div', { key: 'w' + j, className: 'gds-cal-wd', 'aria-hidden': true }, wd.format(d)); }),
         days.map(function (d) {
           var isToday = sameDay(d, today);
           return h('button', {
             key: toISO(d), type: 'button',
             tabIndex: sameDay(d, focus) ? 0 : -1,
-            className: cx('g-day', d.getMonth() !== m && 'is-out', isToday && 'is-today'),
+            className: cx('gds-day', d.getMonth() !== m && 'is-out', isToday && 'is-today'),
             'aria-pressed': sameDay(d, p.value),
             'aria-current': isToday ? 'date' : undefined,
             'aria-label': full.format(d),
@@ -655,19 +655,19 @@
     }
 
     return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
-      h('div', { className: 'g-pop-wrap', ref: wrap },
+      h('div', { className: 'gds-pop-wrap', ref: wrap },
         h('button', {
           type: 'button', id: id, ref: btn, disabled: p.disabled,
-          className: 'g-input g-trigger',
+          className: 'gds-input gds-trigger',
           'aria-haspopup': 'dialog', 'aria-expanded': open,
           'aria-invalid': p.error ? true : undefined,
           'aria-describedby': (p.error || p.hint) ? id + '-d' : undefined,
           onClick: toggle,
           onKeyDown: function (e) { if (e.key === 'ArrowDown' && !open) { e.preventDefault(); toggle(); } }
         },
-          h('span', { className: selected ? 'g-value g-tnum' : 'g-placeholder' }, selected ? fmt.format(selected) : (p.placeholder || t('datePicker.placeholder'))),
+          h('span', { className: selected ? 'gds-value gds-tnum' : 'gds-placeholder' }, selected ? fmt.format(selected) : (p.placeholder || t('datePicker.placeholder'))),
           h(Icon, { name: 'calendar' })),
-        open && h('div', { className: 'g-pop g-pop--fit', role: 'dialog', 'aria-label': p.label || t('datePicker.label') },
+        open && h('div', { className: 'gds-pop gds-pop--fit', role: 'dialog', 'aria-label': p.label || t('datePicker.label') },
           h(Calendar, {
             value: selected, focus: focus, setFocus: setFocus, onSelect: select, onClose: close,
             locale: p.locale, weekStart: p.weekStart, min: fromISO(p.min), max: fromISO(p.max),
@@ -690,15 +690,15 @@
 
     useEffect(function () {
       if (!open || !pop.current) return;
-      pop.current.querySelectorAll('.g-time-col').forEach(function (col) {
+      pop.current.querySelectorAll('.gds-time-col').forEach(function (col) {
         var s = col.querySelector('[aria-pressed="true"]');
         if (!s) return;
-        var head = col.querySelector('.g-time-head').offsetHeight, row = s.offsetHeight;
+        var head = col.querySelector('.gds-time-head').offsetHeight, row = s.offsetHeight;
         var rows = Math.floor((col.clientHeight - head) / row);
         col.scrollTop = Math.max(0, (s.offsetTop - head) / row - Math.floor((rows - 1) / 2)) * row;
       });
       if (userOpen.current) {
-        var f = pop.current.querySelector('[aria-pressed="true"]') || pop.current.querySelector('.g-time-opt');
+        var f = pop.current.querySelector('[aria-pressed="true"]') || pop.current.querySelector('.gds-time-opt');
         if (f) f.focus({ preventScroll: true });
       }
     }, [open]);
@@ -713,41 +713,41 @@
     function onKey(e) {
       var t = e.target;
       if (e.key === 'Escape') { e.preventDefault(); close(); return; }
-      if (t.classList.contains('g-time-opt') && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      if (t.classList.contains('gds-time-opt') && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
         e.preventDefault();
         var n = e.key === 'ArrowDown' ? t.nextElementSibling : t.previousElementSibling;
-        if (n && n.classList.contains('g-time-opt')) n.focus();
+        if (n && n.classList.contains('gds-time-opt')) n.focus();
       }
     }
     function column(label, items, current, pick) {
-      return h('div', { className: 'g-time-col', role: 'group', 'aria-label': label },
-        h('div', { className: 'g-time-head', 'aria-hidden': true }, label),
+      return h('div', { className: 'gds-time-col', role: 'group', 'aria-label': label },
+        h('div', { className: 'gds-time-head', 'aria-hidden': true }, label),
         items.map(function (x) {
-          return h('button', { key: x, type: 'button', className: 'g-time-opt', 'aria-pressed': x === current, onClick: function () { pick(x); } }, x);
+          return h('button', { key: x, type: 'button', className: 'gds-time-opt', 'aria-pressed': x === current, onClick: function () { pick(x); } }, x);
         }));
     }
 
     return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
-      h('div', { className: 'g-pop-wrap', ref: wrap },
+      h('div', { className: 'gds-pop-wrap', ref: wrap },
         h('button', {
           type: 'button', id: id, ref: btn, disabled: p.disabled,
-          className: 'g-input g-trigger',
+          className: 'gds-input gds-trigger',
           'aria-haspopup': 'dialog', 'aria-expanded': open,
           'aria-invalid': p.error ? true : undefined,
           'aria-describedby': (p.error || p.hint) ? id + '-d' : undefined,
           onClick: function () { if (open) setOpen(false); else { userOpen.current = true; setOpen(true); } },
           onKeyDown: function (e) { if (e.key === 'ArrowDown' && !open) { e.preventDefault(); userOpen.current = true; setOpen(true); } }
         },
-          h('span', { className: value ? 'g-value g-mono' : 'g-placeholder' }, value || (p.placeholder || '--:--')),
+          h('span', { className: value ? 'gds-value gds-mono' : 'gds-placeholder' }, value || (p.placeholder || '--:--')),
           h(Icon, { name: 'clock' })),
-        open && h('div', { className: 'g-pop g-time', ref: pop, role: 'dialog', 'aria-label': p.label || t('timePicker.label'), onKeyDown: onKey },
+        open && h('div', { className: 'gds-pop gds-time', ref: pop, role: 'dialog', 'aria-label': p.label || t('timePicker.label'), onKeyDown: onKey },
           column(p.hourLabel || t('timePicker.hour'), hours, hh, function (x) { set(x, mm || mins[0], false); }),
           column(p.minuteLabel || t('timePicker.minute'), mins, mm, function (x) { set(hh || '09', x, true); }))));
   }
 
   function Badge(p) {
-    return h('span', { className: cx('g-badge', 'g-badge--' + (p.tone || 'neutral'), p.className) },
-      p.dot && h('span', { className: 'g-badge-dot', 'aria-hidden': true }),
+    return h('span', { className: cx('gds-badge', 'gds-badge--' + (p.tone || 'neutral'), p.className) },
+      p.dot && h('span', { className: 'gds-badge-dot', 'aria-hidden': true }),
       p.children);
   }
 
@@ -755,27 +755,27 @@
 
   function Alert(p) {
     var tone = p.tone || 'neutral';
-    return h('div', { role: tone === 'danger' || tone === 'warning' ? 'alert' : 'status', className: cx('g-alert', 'g-alert--' + tone, p.className) },
+    return h('div', { role: tone === 'danger' || tone === 'warning' ? 'alert' : 'status', className: cx('gds-alert', 'gds-alert--' + tone, p.className) },
       h(Icon, { name: ALERT_ICON[tone] }),
-      h('div', { className: 'g-alert-body' },
-        p.title && h('strong', { className: 'g-alert-title' }, p.title),
-        p.children && h('div', { className: 'g-alert-text' }, p.children)),
-      p.action && h('div', { className: 'g-alert-action' }, p.action));
+      h('div', { className: 'gds-alert-body' },
+        p.title && h('strong', { className: 'gds-alert-title' }, p.title),
+        p.children && h('div', { className: 'gds-alert-text' }, p.children)),
+      p.action && h('div', { className: 'gds-alert-action' }, p.action));
   }
 
   function Card(p) {
-    return h('section', { className: cx('g-card', p.className) },
-      (p.title || p.actions) && h('header', { className: 'g-card-head' },
+    return h('section', { className: cx('gds-card', p.className) },
+      (p.title || p.actions) && h('header', { className: 'gds-card-head' },
         h('div', null,
-          p.title && h('h' + (p.headingLevel || 3), { className: 'g-card-title' }, p.title),
-          p.description && h('p', { className: 'g-card-desc' }, p.description)),
+          p.title && h('h' + (p.headingLevel || 3), { className: 'gds-card-title' }, p.title),
+          p.description && h('p', { className: 'gds-card-desc' }, p.description)),
         p.actions),
-      h('div', { className: 'g-card-body' }, p.children),
-      p.footer && h('footer', { className: 'g-card-foot' }, p.footer));
+      h('div', { className: 'gds-card-body' }, p.children),
+      p.footer && h('footer', { className: 'gds-card-foot' }, p.footer));
   }
 
   function CardGrid(p) {
-    return h('div', { className: cx('g-cardgrid', p.className), style: p.minWidth ? { '--g-min': p.minWidth + 'px' } : undefined }, p.children);
+    return h('div', { className: cx('gds-cardgrid', p.className), style: p.minWidth ? { '--gds-min': p.minWidth + 'px' } : undefined }, p.children);
   }
 
   function clamp(n) { return Math.max(0, Math.min(1, n)); }
@@ -783,7 +783,7 @@
 
   function IconButton(p) {
     var rest = omit(p, ['icon']);
-    return h(Button, Object.assign({}, rest, { className: cx('g-btn--icon', p.className) }), h(Icon, { name: p.icon }));
+    return h(Button, Object.assign({}, rest, { className: cx('gds-btn--icon', p.className) }), h(Icon, { name: p.icon }));
   }
 
   function Textarea(p) {
@@ -792,7 +792,7 @@
     return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
       h('textarea', Object.assign({ rows: 4 }, rest, {
         id: id,
-        className: cx('g-input g-textarea', p.className),
+        className: cx('gds-input gds-textarea', p.className),
         'aria-invalid': p.error ? true : undefined,
         'aria-describedby': (p.error || p.hint) ? id + '-d' : undefined
       })));
@@ -818,12 +818,12 @@
     var items = p.items || [];
     var vs = useControlled(p.value, p.defaultValue || (items[0] && items[0].value)), value = vs[0], setValue = vs[1];
     function pick(v) { setValue(v); if (p.onChange) p.onChange(v); }
-    return h('div', { role: 'radiogroup', 'aria-label': p.label, className: cx('g-seg', p.className), onKeyDown: useRoving(items, value, pick) },
+    return h('div', { role: 'radiogroup', 'aria-label': p.label, className: cx('gds-seg', p.className), onKeyDown: useRoving(items, value, pick) },
       items.map(function (t) {
         var on = t.value === value;
         return h('button', {
           key: t.value, type: 'button', role: 'radio', 'aria-checked': on, tabIndex: on ? 0 : -1,
-          'data-v': t.value, disabled: t.disabled, className: 'g-seg-item',
+          'data-v': t.value, disabled: t.disabled, className: 'gds-seg-item',
           onClick: function () { pick(t.value); }
         }, t.label);
       }));
@@ -847,19 +847,19 @@
       else if (e.key === 'Tab') { p.onClose(false); return; }
       if (n) { e.preventDefault(); n.focus(); }
     }
-    return h('div', { className: cx('g-pop g-menu', p.className), role: 'menu', ref: ref, style: p.style, 'aria-label': p.label, onKeyDown: onKey },
+    return h('div', { className: cx('gds-pop gds-menu', p.className), role: 'menu', ref: ref, style: p.style, 'aria-label': p.label, onKeyDown: onKey },
       p.items.map(function (it, i) {
-        if (it.type === 'separator') return h('div', { key: i, role: 'separator', className: 'g-menu-sep' });
-        if (it.type === 'label') return h('div', { key: i, className: 'g-menu-label' }, it.label);
+        if (it.type === 'separator') return h('div', { key: i, role: 'separator', className: 'gds-menu-sep' });
+        if (it.type === 'label') return h('div', { key: i, className: 'gds-menu-label' }, it.label);
         return h('button', {
           key: i, type: 'button', role: 'menuitem', tabIndex: -1,
           'aria-disabled': it.disabled || undefined,
-          className: cx('g-menu-item', it.danger && 'is-danger'),
+          className: cx('gds-menu-item', it.danger && 'is-danger'),
           onClick: function () { if (it.disabled) return; if (it.onSelect) it.onSelect(); p.onClose(true); }
         },
           it.icon && h(Icon, { name: it.icon }),
-          h('span', { className: 'g-menu-text' }, it.label),
-          it.shortcut && h('kbd', { className: 'g-menu-kbd' }, it.shortcut));
+          h('span', { className: 'gds-menu-text' }, it.label),
+          it.shortcut && h('kbd', { className: 'gds-menu-kbd' }, it.shortcut));
       }));
   }
 
@@ -869,10 +869,10 @@
     useDismiss(wrap, open, function () { setOpen(false); });
     function close(refocus) { setOpen(false); if (refocus && btn.current) btn.current.focus(); }
     function show() { userOpen.current = true; setOpen(true); }
-    return h('div', { className: 'g-pop-wrap g-inline', ref: wrap },
+    return h('div', { className: 'gds-pop-wrap gds-inline', ref: wrap },
       h('button', {
         type: 'button', ref: btn,
-        className: cx('g-btn', 'g-btn--' + (p.variant || 'secondary'), 'g-btn--' + (p.size || 'md'), !p.label && 'g-btn--icon'),
+        className: cx('gds-btn', 'gds-btn--' + (p.variant || 'secondary'), 'gds-btn--' + (p.size || 'md'), !p.label && 'gds-btn--icon'),
         'aria-haspopup': 'menu', 'aria-expanded': open,
         'aria-label': p.label ? undefined : p['aria-label'],
         onClick: function () { if (open) setOpen(false); else show(); },
@@ -889,7 +889,7 @@
     var anchor = useRef(null), area = useRef(null);
     useDismiss(anchor, !!pos, function () { setPos(null); });
     return h('div', {
-      className: cx('g-context', p.className), ref: area,
+      className: cx('gds-context', p.className), ref: area,
       onContextMenu: function (e) {
         e.preventDefault();
         var r = area.current.getBoundingClientRect();
@@ -897,7 +897,7 @@
       }
     },
       p.children,
-      pos && h('div', { className: 'g-context-anchor', ref: anchor, style: { left: pos.x, top: pos.y } },
+      pos && h('div', { className: 'gds-context-anchor', ref: anchor, style: { left: pos.x, top: pos.y } },
         h(Menu, { items: p.items, autoFocus: !!pos.user, label: p.label, style: { top: 0, left: 0 }, onClose: function () { setPos(null); } })));
   }
 
@@ -938,15 +938,15 @@
     function mark(o) {
       var i = q ? norm(o.label).indexOf(q) : -1;
       if (i < 0) return o.label;
-      return [o.label.slice(0, i), h('mark', { key: 'm', className: 'g-match' }, o.label.slice(i, i + q.length)), o.label.slice(i + q.length)];
+      return [o.label.slice(0, i), h('mark', { key: 'm', className: 'gds-match' }, o.label.slice(i, i + q.length)), o.label.slice(i + q.length)];
     }
 
     return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
-      h('div', { className: 'g-pop-wrap', ref: wrap },
-        h('div', { className: 'g-combo' },
-          h(Icon, { name: 'search', className: 'g-combo-icon' }),
+      h('div', { className: 'gds-pop-wrap', ref: wrap },
+        h('div', { className: 'gds-combo' },
+          h(Icon, { name: 'search', className: 'gds-combo-icon' }),
           h('input', {
-            id: id, className: 'g-input g-combo-input', role: 'combobox', autoComplete: 'off',
+            id: id, className: 'gds-input gds-combo-input', role: 'combobox', autoComplete: 'off',
             'aria-autocomplete': 'list', 'aria-expanded': open, 'aria-controls': id + '-l',
             'aria-activedescendant': open && shown[active] ? id + '-o' + active : undefined,
             'aria-invalid': p.error ? true : undefined,
@@ -956,17 +956,17 @@
             onClick: function () { setOpen(true); },
             onKeyDown: onKey
           })),
-        open && h('ul', { id: id + '-l', role: shown.length ? 'listbox' : 'presentation', ref: list, className: 'g-pop g-list' },
+        open && h('ul', { id: id + '-l', role: shown.length ? 'listbox' : 'presentation', ref: list, className: 'gds-pop gds-list' },
           shown.length ? shown.map(function (o, i) {
             return h('li', {
               key: o.value, id: id + '-o' + i, role: 'option',
               'aria-selected': o.value === value, 'aria-disabled': o.disabled || undefined,
-              className: cx('g-option', i === active && 'is-active'),
+              className: cx('gds-option', i === active && 'is-active'),
               onPointerMove: function () { if (!o.disabled) setActive(i); },
               onPointerDown: function (e) { e.preventDefault(); },
               onClick: function () { choose(o); }
             }, h('span', null, mark(o)), o.value === value && h(Icon, { name: 'check' }));
-          }) : h('li', { className: 'g-option g-empty', role: 'presentation' }, p.emptyText || t('combobox.empty')))));
+          }) : h('li', { className: 'gds-option gds-empty', role: 'presentation' }, p.emptyText || t('combobox.empty')))));
   }
 
   function hexToHsv(x) {
@@ -1035,40 +1035,40 @@
     var pure = hsvToHex({ h: hsv.h, s: 1, v: 1 });
 
     return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
-      h('div', { className: 'g-pop-wrap', ref: wrap },
+      h('div', { className: 'gds-pop-wrap', ref: wrap },
         h('button', {
           type: 'button', id: id, ref: btn, disabled: p.disabled,
-          className: 'g-input g-trigger', 'aria-haspopup': 'dialog', 'aria-expanded': open,
+          className: 'gds-input gds-trigger', 'aria-haspopup': 'dialog', 'aria-expanded': open,
           onClick: function () { setOpen(!open); }
         },
-          h('span', { className: 'g-color-val' }, h('span', { className: 'g-swatch', style: { background: value } }), h('span', { className: 'g-mono' }, value.toLowerCase())),
+          h('span', { className: 'gds-color-val' }, h('span', { className: 'gds-swatch', style: { background: value } }), h('span', { className: 'gds-mono' }, value.toLowerCase())),
           h(Icon, { name: 'caret' })),
         open && h('div', {
-          className: 'g-pop g-color', role: 'dialog', 'aria-label': p.label || t('colorPicker.label'),
+          className: 'gds-pop gds-color', role: 'dialog', 'aria-label': p.label || t('colorPicker.label'),
           onKeyDown: function (e) { if (e.key === 'Escape') { e.preventDefault(); setOpen(false); if (btn.current) btn.current.focus(); } }
         },
           h('div', Object.assign({
-            ref: area, className: 'g-color-area', role: 'slider', tabIndex: 0,
+            ref: area, className: 'gds-color-area', role: 'slider', tabIndex: 0,
             'aria-label': t('colorPicker.area'),
             'aria-valuetext': t('colorPicker.areaValue', { s: Math.round(hsv.s * 100), v: Math.round(hsv.v * 100) }),
             style: { backgroundColor: pure }, onKeyDown: areaKey
           }, drag(area, onArea)),
-            h('span', { className: 'g-color-thumb', style: { left: hsv.s * 100 + '%', top: (1 - hsv.v) * 100 + '%', background: value } })),
+            h('span', { className: 'gds-color-thumb', style: { left: hsv.s * 100 + '%', top: (1 - hsv.v) * 100 + '%', background: value } })),
           h('div', Object.assign({
-            ref: hue, className: 'g-color-hue', role: 'slider', tabIndex: 0,
+            ref: hue, className: 'gds-color-hue', role: 'slider', tabIndex: 0,
             'aria-label': t('colorPicker.hue'), 'aria-valuemin': 0, 'aria-valuemax': 360, 'aria-valuenow': Math.round(hsv.h),
             onKeyDown: hueKey
           }, drag(hue, onHue)),
-            h('span', { className: 'g-color-thumb g-color-thumb--bar', style: { left: hsv.h / 360 * 100 + '%', background: pure } })),
-          h('div', { className: 'g-color-presets' }, (p.presets || PRESETS).map(function (c) {
+            h('span', { className: 'gds-color-thumb gds-color-thumb--bar', style: { left: hsv.h / 360 * 100 + '%', background: pure } })),
+          h('div', { className: 'gds-color-presets' }, (p.presets || PRESETS).map(function (c) {
             return h('button', {
-              key: c, type: 'button', className: 'g-color-preset', 'aria-label': c,
+              key: c, type: 'button', className: 'gds-color-preset', 'aria-label': c,
               'aria-pressed': c.toLowerCase() === value.toLowerCase(), style: { background: c },
               onClick: function () { commit(hexToHsv(c)); }
             });
           })),
           h('input', {
-            className: 'g-input g-mono', 'aria-label': t('colorPicker.hex'), value: text, spellCheck: false,
+            className: 'gds-input gds-mono', 'aria-label': t('colorPicker.hex'), value: text, spellCheck: false,
             onChange: function (e) {
               var t = e.target.value, x = t.charAt(0) === '#' ? t : '#' + t;
               setText(t);
@@ -1087,18 +1087,18 @@
       setValue(nv);
       if (p.onChange) p.onChange(nv);
     }
-    return h('fieldset', { className: cx('g-choices', p.className), style: p.minWidth ? { '--g-min': p.minWidth + 'px' } : undefined },
-      p.label && h('legend', { className: 'g-label' }, p.label),
-      h('div', { className: 'g-choices-grid' }, (p.options || []).map(function (o) {
-        return h('label', { key: o.value, className: cx('g-choice', o.disabled && 'is-disabled') },
+    return h('fieldset', { className: cx('gds-choices', p.className), style: p.minWidth ? { '--gds-min': p.minWidth + 'px' } : undefined },
+      p.label && h('legend', { className: 'gds-label' }, p.label),
+      h('div', { className: 'gds-choices-grid' }, (p.options || []).map(function (o) {
+        return h('label', { key: o.value, className: cx('gds-choice', o.disabled && 'is-disabled') },
           h('input', {
             type: multi ? 'checkbox' : 'radio', name: name, value: o.value, checked: isOn(o.value), disabled: o.disabled,
-            className: 'g-check-input', onChange: function () { toggle(o.value); }
+            className: 'gds-check-input', onChange: function () { toggle(o.value); }
           }),
-          h('span', { className: multi ? 'g-check-box' : 'g-radio-dot', 'aria-hidden': true }, multi && h(Icon, { name: 'check', className: 'g-check-mark', size: 12 })),
-          h('span', { className: 'g-choice-text' },
-            h('span', { className: 'g-choice-title' }, o.label),
-            o.description && h('span', { className: 'g-choice-desc' }, o.description)));
+          h('span', { className: multi ? 'gds-check-box' : 'gds-radio-dot', 'aria-hidden': true }, multi && h(Icon, { name: 'check', className: 'gds-check-mark', size: 12 })),
+          h('span', { className: 'gds-choice-text' },
+            h('span', { className: 'gds-choice-title' }, o.label),
+            o.description && h('span', { className: 'gds-choice-desc' }, o.description)));
       })));
   }
 
@@ -1107,13 +1107,13 @@
     var min = p.min == null ? 0 : p.min, max = p.max == null ? 100 : p.max;
     var vs = useControlled(p.value, p.defaultValue == null ? min : p.defaultValue), value = vs[0], setValue = vs[1];
     var pct = (value - min) / (max - min) * 100;
-    return h('div', { className: cx('g-field', p.className) },
-      (p.label || p.showValue !== false) && h('div', { className: 'g-slider-head' },
-        p.label && h('label', { className: 'g-label', htmlFor: id }, p.label),
-        p.showValue !== false && h('output', { className: 'g-slider-val', htmlFor: id }, p.format ? p.format(value) : value)),
+    return h('div', { className: cx('gds-field', p.className) },
+      (p.label || p.showValue !== false) && h('div', { className: 'gds-slider-head' },
+        p.label && h('label', { className: 'gds-label', htmlFor: id }, p.label),
+        p.showValue !== false && h('output', { className: 'gds-slider-val', htmlFor: id }, p.format ? p.format(value) : value)),
       h('input', {
         type: 'range', id: id, min: min, max: max, step: p.step || 1, value: value, disabled: p.disabled,
-        className: 'g-slider', style: { '--p': pct + '%' },
+        className: 'gds-slider', style: { '--p': pct + '%' },
         onChange: function (e) { var v = +e.target.value; setValue(v); if (p.onChange) p.onChange(v); }
       }));
   }
@@ -1127,7 +1127,7 @@
     useEffect(function () {
       if (!open) return;
       back.current = document.activeElement;
-      var f = panel.current.querySelector('[data-autofocus], input, select, textarea, .g-dialog-foot button');
+      var f = panel.current.querySelector('[data-autofocus], input, select, textarea, .gds-dialog-foot button');
       (f || panel.current).focus({ preventScroll: true });
       return function () { if (back.current && back.current.focus) back.current.focus(); };
     }, [open]);
@@ -1145,19 +1145,19 @@
 
     return h(React.Fragment, null,
       p.trigger && React.cloneElement(p.trigger, { onClick: function () { setOpen(true); }, 'aria-haspopup': 'dialog' }),
-      open && h('div', { className: cx('g-overlay', p.side && 'g-overlay--' + p.side), onPointerDown: function (e) { if (e.target === e.currentTarget && !p.alert) close(); } },
+      open && h('div', { className: cx('gds-overlay', p.side && 'gds-overlay--' + p.side), onPointerDown: function (e) { if (e.target === e.currentTarget && !p.alert) close(); } },
         h('div', {
           ref: panel, role: p.alert ? 'alertdialog' : 'dialog', 'aria-modal': true,
           'aria-labelledby': auto + 't', 'aria-describedby': p.description ? auto + 'd' : undefined,
-          tabIndex: -1, className: cx('g-dialog', p.side && 'g-sheet g-sheet--' + p.side), style: p.width ? { width: p.width } : undefined, onKeyDown: onKey
+          tabIndex: -1, className: cx('gds-dialog', p.side && 'gds-sheet gds-sheet--' + p.side), style: p.width ? { width: p.width } : undefined, onKeyDown: onKey
         },
-          h('header', { className: 'g-dialog-head' },
-            h('h2', { id: auto + 't', className: 'g-dialog-title' }, p.title),
-            !p.alert && h('button', { type: 'button', className: 'g-btn g-btn--ghost g-btn--icon g-dialog-x', 'aria-label': t('dialog.close'), onClick: close }, h(Icon, { name: 'close' }))),
-          (p.description || p.children) && h('div', { className: 'g-dialog-body' },
-            p.description && h('p', { id: auto + 'd', className: 'g-dialog-desc' }, p.description),
+          h('header', { className: 'gds-dialog-head' },
+            h('h2', { id: auto + 't', className: 'gds-dialog-title' }, p.title),
+            !p.alert && h('button', { type: 'button', className: 'gds-btn gds-btn--ghost gds-btn--icon gds-dialog-x', 'aria-label': t('dialog.close'), onClick: close }, h(Icon, { name: 'close' }))),
+          (p.description || p.children) && h('div', { className: 'gds-dialog-body' },
+            p.description && h('p', { id: auto + 'd', className: 'gds-dialog-desc' }, p.description),
             p.children),
-          p.footer && h('footer', { className: 'g-dialog-foot' }, typeof p.footer === 'function' ? p.footer(close) : p.footer))));
+          p.footer && h('footer', { className: 'gds-dialog-foot' }, typeof p.footer === 'function' ? p.footer(close) : p.footer))));
   }
 
   function Popover(p) {
@@ -1171,7 +1171,7 @@
       ? { 'aria-describedby': open ? auto : undefined }
       : { onClick: function () { setOpen(!open); }, 'aria-expanded': open, 'aria-controls': auto, 'aria-haspopup': 'dialog' });
     return h('div', {
-      className: 'g-pop-wrap g-inline', ref: wrap,
+      className: 'gds-pop-wrap gds-inline', ref: wrap,
       onMouseEnter: hover ? function () { later(true, 300); } : undefined,
       onMouseLeave: hover ? function () { later(false, 150); } : undefined,
       onFocus: hover ? function () { later(true, 0); } : undefined,
@@ -1181,7 +1181,7 @@
       trigger,
       open && h('div', {
         id: auto, role: hover ? undefined : 'dialog', 'aria-label': hover ? undefined : p.label,
-        className: cx('g-pop g-popover', p.align === 'end' && 'is-end'),
+        className: cx('gds-pop gds-popover', p.align === 'end' && 'is-end'),
         style: p.width ? { width: p.width } : undefined
       }, p.children));
   }
@@ -1192,9 +1192,9 @@
     useEffect(function () { return function () { clearTimeout(timer.current); }; }, []);
     function show() { clearTimeout(timer.current); timer.current = setTimeout(function () { setOpen(true); }, p.delay == null ? 400 : p.delay); }
     function hide() { clearTimeout(timer.current); setOpen(false); }
-    return h('span', { className: 'g-tip-wrap', onMouseEnter: show, onMouseLeave: hide, onFocus: show, onBlur: hide, onKeyDown: function (e) { if (e.key === 'Escape') hide(); } },
+    return h('span', { className: 'gds-tip-wrap', onMouseEnter: show, onMouseLeave: hide, onFocus: show, onBlur: hide, onKeyDown: function (e) { if (e.key === 'Escape') hide(); } },
       React.cloneElement(p.children, { 'aria-describedby': open ? auto : undefined }),
-      open && h('span', { id: auto, role: 'tooltip', className: cx('g-tip', p.side === 'bottom' && 'is-bottom') }, p.content));
+      open && h('span', { id: auto, role: 'tooltip', className: cx('gds-tip', p.side === 'bottom' && 'is-bottom') }, p.content));
   }
 
   function Tabs(p) {
@@ -1203,35 +1203,35 @@
     var auto = useId();
     function pick(v) { setValue(v); if (p.onChange) p.onChange(v); }
     var current = items.find(function (t) { return t.value === value; });
-    return h('div', { className: cx('g-tabs', p.className) },
-      h('div', { role: 'tablist', 'aria-label': p.label, className: 'g-tablist', onKeyDown: useRoving(items, value, pick) },
+    return h('div', { className: cx('gds-tabs', p.className) },
+      h('div', { role: 'tablist', 'aria-label': p.label, className: 'gds-tablist', onKeyDown: useRoving(items, value, pick) },
         items.map(function (t) {
           var on = t.value === value;
           return h('button', {
             key: t.value, type: 'button', role: 'tab', id: auto + 't' + t.value, 'data-v': t.value,
             'aria-selected': on, 'aria-controls': on && current && current.content !== undefined ? auto + 'p' : undefined, tabIndex: on ? 0 : -1, disabled: t.disabled,
-            className: 'g-tab', onClick: function () { pick(t.value); }
-          }, t.label, t.count != null && h('span', { className: 'g-tab-count' }, t.count));
+            className: 'gds-tab', onClick: function () { pick(t.value); }
+          }, t.label, t.count != null && h('span', { className: 'gds-tab-count' }, t.count));
         })),
-      current && current.content !== undefined && h('div', { role: 'tabpanel', id: auto + 'p', 'aria-labelledby': auto + 't' + value, tabIndex: 0, className: 'g-tabpanel' }, current.content));
+      current && current.content !== undefined && h('div', { role: 'tabpanel', id: auto + 'p', 'aria-labelledby': auto + 't' + value, tabIndex: 0, className: 'gds-tabpanel' }, current.content));
   }
 
   function Progress(p) {
     var ind = p.value == null;
     return h('div', {
-      className: cx('g-progress', ind && 'is-indeterminate', p.tone && 'g-progress--' + p.tone, p.className),
+      className: cx('gds-progress', ind && 'is-indeterminate', p.tone && 'gds-progress--' + p.tone, p.className),
       role: 'progressbar', 'aria-label': p.label, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': ind ? undefined : p.value
-    }, h('div', { className: 'g-progress-bar', style: ind ? undefined : { width: Math.max(0, Math.min(100, p.value)) + '%' } }));
+    }, h('div', { className: 'gds-progress-bar', style: ind ? undefined : { width: Math.max(0, Math.min(100, p.value)) + '%' } }));
   }
 
   function Skeleton(p) {
-    return h('span', { className: cx('g-skeleton', p.className), style: { width: p.width, height: p.height }, 'aria-hidden': true });
+    return h('span', { className: cx('gds-skeleton', p.className), style: { width: p.width, height: p.height }, 'aria-hidden': true });
   }
 
   function checkBox() {
-    return h('span', { className: 'g-check-box', 'aria-hidden': true },
-      h(Icon, { name: 'check', className: 'g-check-mark', size: 12 }),
-      h('span', { className: 'g-check-dash' }));
+    return h('span', { className: 'gds-check-box', 'aria-hidden': true },
+      h(Icon, { name: 'check', className: 'gds-check-mark', size: 12 }),
+      h('span', { className: 'gds-check-dash' }));
   }
 
   var TableCtx = React.createContext(null);
@@ -1407,23 +1407,23 @@
         onFocus: virtual ? function () { if (active !== i) setActive(i); } : undefined,
         onKeyDown: virtual ? rowKey : undefined
       },
-        p.selectable && h('td', { className: 'g-table-check' },
-          h('label', { className: 'g-check' },
-            h('input', { type: 'checkbox', className: 'g-check-input', checked: isSel, tabIndex: virtual ? -1 : undefined, 'aria-label': t('table.selectRow'), onChange: function () { toggleRow(x.id); } }),
+        p.selectable && h('td', { className: 'gds-table-check' },
+          h('label', { className: 'gds-check' },
+            h('input', { type: 'checkbox', className: 'gds-check-input', checked: isSel, tabIndex: virtual ? -1 : undefined, 'aria-label': t('table.selectRow'), onChange: function () { toggleRow(x.id); } }),
             checkBox())),
         cols.map(function (c) {
-          return h('td', { key: c.key, className: c.numeric ? 'g-tnum' : undefined, style: { textAlign: c.align } }, c.render ? c.render(x.r) : x.r[c.key]);
+          return h('td', { key: c.key, className: c.numeric ? 'gds-tnum' : undefined, style: { textAlign: c.align } }, c.render ? c.render(x.r) : x.r[c.key]);
         }));
     }
     function spacer(key, px) {
-      return h('tr', { key: key, className: 'g-table-spacer', 'aria-hidden': true, style: { height: px } }, h('td', { colSpan: span, style: { height: px } }));
+      return h('tr', { key: key, className: 'gds-table-spacer', 'aria-hidden': true, style: { height: px } }, h('td', { colSpan: span, style: { height: px } }));
     }
     var body = [];
     if (n) {
       if (a > 0) body.push(spacer('sp-top', a * rh));
       for (var i = a; i < b; i++) body.push(renderRow(shown[i], i));
       if (b < n) body.push(spacer('sp-bottom', (n - b) * rh));
-    } else body = h('tr', null, h('td', { colSpan: span, className: 'g-table-empty' }, p.empty || t('table.empty')));
+    } else body = h('tr', null, h('td', { colSpan: span, className: 'gds-table-empty' }, p.empty || t('table.empty')));
 
     var total = null;
     if (resizable && cols.length && cols.every(function (c) { return widths[c.key] != null; })) {
@@ -1434,15 +1434,15 @@
     var tb = typeof p.toolbar === 'function' ? p.toolbar(ctx) : p.toolbar;
 
     var grid = h('div', {
-      ref: wrap, className: cx('g-table-wrap', sticky && 'g-scroll', !tb && p.className), style: maxHeight != null ? { maxHeight: maxHeight } : undefined, onScroll: virtual ? onScroll : undefined,
+      ref: wrap, className: cx('gds-table-wrap', sticky && 'gds-scroll', !tb && p.className), style: maxHeight != null ? { maxHeight: maxHeight } : undefined, onScroll: virtual ? onScroll : undefined,
       tabIndex: sticky && !virtual ? 0 : undefined, role: sticky && !virtual && p.caption ? 'region' : undefined, 'aria-label': sticky && !virtual && p.caption ? p.caption : undefined
     },
-      h('table', { className: cx('g-table', sticky && 'g-table--sticky', virtual && 'g-table--virtual', resizable && 'g-table--fixed'), style: total != null ? { width: total } : undefined, 'aria-rowcount': virtual && n ? n + 1 : undefined },
-        p.caption && h('caption', { className: 'g-sr' }, p.caption),
+      h('table', { className: cx('gds-table', sticky && 'gds-table--sticky', virtual && 'gds-table--virtual', resizable && 'gds-table--fixed'), style: total != null ? { width: total } : undefined, 'aria-rowcount': virtual && n ? n + 1 : undefined },
+        p.caption && h('caption', { className: 'gds-sr' }, p.caption),
         h('thead', null, h('tr', { 'aria-rowindex': virtual ? 1 : undefined },
-          p.selectable && h('th', { scope: 'col', className: 'g-table-check' },
-            h('label', { className: 'g-check' },
-              h('input', { type: 'checkbox', ref: head, className: 'g-check-input', checked: all, 'aria-label': t('table.selectAll'), onChange: function () { setSelected(all ? [] : ids); } }),
+          p.selectable && h('th', { scope: 'col', className: 'gds-table-check' },
+            h('label', { className: 'gds-check' },
+              h('input', { type: 'checkbox', ref: head, className: 'gds-check-input', checked: all, 'aria-label': t('table.selectAll'), onChange: function () { setSelected(all ? [] : ids); } }),
               checkBox())),
           cols.map(function (c) {
             var on = sort && sort.key === c.key;
@@ -1451,11 +1451,11 @@
               key: c.key, scope: 'col', 'data-col': c.key, style: { width: widths[c.key] != null ? widths[c.key] : c.width, textAlign: c.align },
               'aria-sort': on ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined
             }, c.sortable
-              ? h('button', { type: 'button', className: 'g-sort', onClick: function () { sortBy(c.key); } },
-                c.label, h(Icon, { name: 'caret', className: cx('g-sort-icon', on && 'is-' + sort.dir) }))
+              ? h('button', { type: 'button', className: 'gds-sort', onClick: function () { sortBy(c.key); } },
+                c.label, h(Icon, { name: 'caret', className: cx('gds-sort-icon', on && 'is-' + sort.dir) }))
               : c.label,
               resizable && c.resizable !== false && h('span', {
-                role: 'separator', 'aria-orientation': 'vertical', 'aria-label': t('table.resize', { name: name }), tabIndex: 0, className: 'g-col-resize',
+                role: 'separator', 'aria-orientation': 'vertical', 'aria-label': t('table.resize', { name: name }), tabIndex: 0, className: 'gds-col-resize',
                 'aria-valuenow': widths[c.key] != null ? Math.round(widths[c.key]) : autoW[c.key], 'aria-valuemin': minOf(c), 'aria-valuemax': maxOf(c) === Infinity ? undefined : maxOf(c),
                 onFocus: function () { if (widths[c.key] == null) setWidths(measure()); },
                 onPointerDown: function (e) { dragStart(e, c); }, onPointerMove: function (e) { dragMove(e, c); },
@@ -1466,7 +1466,7 @@
         h('tbody', null, body)));
 
     return tb
-      ? h(TableCtx.Provider, { value: ctx }, h('div', { className: cx('g-table-box', p.className) }, tb, grid))
+      ? h(TableCtx.Provider, { value: ctx }, h('div', { className: cx('gds-table-box', p.className) }, tb, grid))
       : grid;
   }
 
@@ -1476,9 +1476,9 @@
     var qs = useControlled(p.search, p.defaultSearch || ''), q = qs[0], setQ = qs[1];
     var selCount = p.selectedCount != null ? p.selectedCount : ctx ? ctx.selected.length : 0;
     var clear = p.onClearSelection || (ctx && ctx.clear);
-    return h('div', { className: cx('g-table-toolbar', selCount > 0 && 'is-selecting', p.className) },
-      h('div', { className: 'g-table-tools' },
-        p.onSearchChange && h('div', { className: 'g-table-search' },
+    return h('div', { className: cx('gds-table-toolbar', selCount > 0 && 'is-selecting', p.className) },
+      h('div', { className: 'gds-table-tools' },
+        p.onSearchChange && h('div', { className: 'gds-table-search' },
           h(Input, {
             type: 'search', value: q, placeholder: p.searchPlaceholder || t('table.search'), 'aria-label': p.searchLabel || t('table.search'), prefix: h(Icon, { name: 'search' }),
             onChange: function (e) { setQ(e.target.value); p.onSearchChange(e.target.value); }
@@ -1486,15 +1486,15 @@
         p.filters && h(ToggleGroup, {
           items: p.filters, type: p.filterType, label: p.filterLabel || t('table.filters'), value: p.filterValue, defaultValue: p.defaultFilterValue, onChange: p.onFilterChange
         })),
-      h('div', { className: 'g-table-tools' },
-        h('span', { className: 'g-table-count', role: 'status' }, selCount > 0 ? t('table.selected', { n: selCount }) : null),
+      h('div', { className: 'gds-table-tools' },
+        h('span', { className: 'gds-table-count', role: 'status' }, selCount > 0 ? t('table.selected', { n: selCount }) : null),
         selCount > 0 ? p.bulkActions : p.children,
         selCount > 0 && clear && h(Button, { variant: 'ghost', onClick: clear }, t('table.clear'))));
   }
 
   function DataList(p) {
-    return h('dl', { className: cx('g-datalist', p.className) }, (p.items || []).map(function (it, i) {
-      return h('div', { key: i, className: 'g-datalist-row' }, h('dt', null, it.label), h('dd', null, it.value));
+    return h('dl', { className: cx('gds-datalist', p.className) }, (p.items || []).map(function (it, i) {
+      return h('div', { key: i, className: 'gds-datalist-row' }, h('dt', null, it.label), h('dd', null, it.value));
     }));
   }
 
@@ -1502,13 +1502,13 @@
     var t = useT();
     var fs = useState(false), failed = fs[0], setFailed = fs[1];
     var initials = (p.name || '').split(/\s+/).filter(Boolean).slice(0, 2).map(function (s) { return s.charAt(0); }).join('').toUpperCase();
-    return h('span', { className: cx('g-avatar', 'g-avatar--' + (p.size || 'md'), p.className), role: 'img', 'aria-label': p.name || t('avatar.label') },
+    return h('span', { className: cx('gds-avatar', 'gds-avatar--' + (p.size || 'md'), p.className), role: 'img', 'aria-label': p.name || t('avatar.label') },
       p.src && !failed ? h('img', { src: p.src, alt: '', onError: function () { setFailed(true); } }) : (initials || h(Icon, { name: 'user' })));
   }
 
   function Separator(p) {
     var v = p.orientation === 'vertical';
-    return h(v ? 'span' : 'hr', { className: cx('g-sep', v && 'g-sep--v', p.className), role: v ? 'separator' : undefined, 'aria-orientation': v ? 'vertical' : undefined });
+    return h(v ? 'span' : 'hr', { className: cx('gds-sep', v && 'gds-sep--v', p.className), role: v ? 'separator' : undefined, 'aria-orientation': v ? 'vertical' : undefined });
   }
 
   function Accordion(p) {
@@ -1520,26 +1520,26 @@
       setValue(nv);
       if (p.onChange) p.onChange(nv);
     }
-    return h('div', { className: cx('g-accordion', p.className) }, (p.items || []).map(function (it) {
+    return h('div', { className: cx('gds-accordion', p.className) }, (p.items || []).map(function (it) {
       var open = isOpen(it.value), id = auto + it.value;
-      return h('div', { key: it.value, className: cx('g-acc-item', open && 'is-open') },
-        h('h3', { className: 'g-acc-h' },
-          h('button', { type: 'button', id: id + 'b', className: 'g-acc-trigger', 'aria-expanded': open, 'aria-controls': id + 'p', disabled: it.disabled, onClick: function () { toggle(it.value); } },
-            h('span', null, it.title), h(Icon, { name: 'caret', className: 'g-acc-icon' }))),
-        h('div', { id: id + 'p', role: 'region', 'aria-labelledby': id + 'b', className: 'g-acc-panel', inert: open ? undefined : '' },
-          h('div', { className: 'g-acc-inner' }, h('div', { className: 'g-acc-content' }, it.content))));
+      return h('div', { key: it.value, className: cx('gds-acc-item', open && 'is-open') },
+        h('h3', { className: 'gds-acc-h' },
+          h('button', { type: 'button', id: id + 'b', className: 'gds-acc-trigger', 'aria-expanded': open, 'aria-controls': id + 'p', disabled: it.disabled, onClick: function () { toggle(it.value); } },
+            h('span', null, it.title), h(Icon, { name: 'caret', className: 'gds-acc-icon' }))),
+        h('div', { id: id + 'p', role: 'region', 'aria-labelledby': id + 'b', className: 'gds-acc-panel', inert: open ? undefined : '' },
+          h('div', { className: 'gds-acc-inner' }, h('div', { className: 'gds-acc-content' }, it.content))));
     }));
   }
 
   function Breadcrumb(p) {
     var t = useT();
     var items = p.items || [];
-    return h('nav', { 'aria-label': p.label || t('breadcrumb.label'), className: cx('g-crumbs', p.className) },
+    return h('nav', { 'aria-label': p.label || t('breadcrumb.label'), className: cx('gds-crumbs', p.className) },
       h('ol', null, items.map(function (it, i) {
         var last = i === items.length - 1;
         return h('li', { key: i },
-          last ? h('span', { 'aria-current': 'page' }, it.label) : h('a', { href: it.href, onClick: it.onClick, className: 'g-crumb-link' }, it.label),
-          !last && h('span', { className: 'g-crumb-sep', 'aria-hidden': true }, '/'));
+          last ? h('span', { 'aria-current': 'page' }, it.label) : h('a', { href: it.href, onClick: it.onClick, className: 'gds-crumb-link' }, it.label),
+          !last && h('span', { className: 'gds-crumb-sep', 'aria-hidden': true }, '/'));
       })));
   }
 
@@ -1547,7 +1547,7 @@
     var vs = useControlled(p.value, p.defaultValue || ''), value = vs[0], setValue = vs[1];
     var selected = fromISO(value);
     var fs = useState(selected || new Date()), focus = fs[0], setFocus = fs[1];
-    return h('div', { className: cx('g-cal-box', p.className) },
+    return h('div', { className: cx('gds-cal-box', p.className) },
       h(Calendar, {
         value: selected, focus: focus, setFocus: setFocus, locale: p.locale, weekStart: p.weekStart,
         min: fromISO(p.min), max: fromISO(p.max), onClose: function () {},
@@ -1583,32 +1583,32 @@
       else if (e.key === 'Escape' && p.onClose) { e.preventDefault(); p.onClose(); }
     }
 
-    return h('div', { className: cx('g-command', p.className) },
-      h('div', { className: 'g-command-search' },
+    return h('div', { className: cx('gds-command', p.className) },
+      h('div', { className: 'gds-command-search' },
         h(Icon, { name: 'search' }),
         h('input', {
-          ref: input, className: 'g-command-input', role: 'combobox', 'aria-expanded': true,
+          ref: input, className: 'gds-command-input', role: 'combobox', 'aria-expanded': true,
           'aria-controls': auto + 'l', 'aria-activedescendant': flat[active] ? auto + 'o' + active : undefined,
           'aria-label': p.label || t('command.search'), placeholder: p.placeholder || t('command.placeholder'),
           value: query, onChange: function (e) { setQuery(e.target.value); setActive(0); }, onKeyDown: onKey
         })),
-      h('div', { id: auto + 'l', role: 'listbox', ref: list, className: 'g-command-list', 'aria-label': p.label || t('command.list') },
+      h('div', { id: auto + 'l', role: 'listbox', ref: list, className: 'gds-command-list', 'aria-label': p.label || t('command.list') },
         groups.length ? groups.map(function (g, gi) {
-          return h('div', { key: gi, role: 'group', 'aria-label': g.label, className: 'g-command-group' },
-            g.label && h('div', { className: 'g-menu-label', 'aria-hidden': true }, g.label),
+          return h('div', { key: gi, role: 'group', 'aria-label': g.label, className: 'gds-command-group' },
+            g.label && h('div', { className: 'gds-menu-label', 'aria-hidden': true }, g.label),
             g.items.map(function (x) {
               return h('div', {
                 key: x.i, id: auto + 'o' + x.i, 'data-i': x.i, role: 'option',
                 'aria-selected': x.i === active, 'aria-disabled': x.it.disabled || undefined,
-                className: cx('g-menu-item', x.i === active && 'is-active'),
+                className: cx('gds-menu-item', x.i === active && 'is-active'),
                 onPointerMove: function () { setActive(x.i); },
                 onClick: function () { run(x.it); }
               },
                 x.it.icon && h(Icon, { name: x.it.icon }),
-                h('span', { className: 'g-menu-text' }, x.it.label),
-                x.it.shortcut && h('kbd', { className: 'g-menu-kbd' }, x.it.shortcut));
+                h('span', { className: 'gds-menu-text' }, x.it.label),
+                x.it.shortcut && h('kbd', { className: 'gds-menu-kbd' }, x.it.shortcut));
             }));
-        }) : h('div', { className: 'g-command-empty' }, p.emptyText || t('command.empty'))));
+        }) : h('div', { className: 'gds-command-empty' }, p.emptyText || t('command.empty'))));
   }
 
   function CommandDialog(p) {
@@ -1622,8 +1622,8 @@
       return function () { document.removeEventListener('keydown', onKey); };
     }, [open, p.hotkey]);
     if (!open) return null;
-    return h('div', { className: 'g-overlay g-overlay--top', onPointerDown: function (e) { if (e.target === e.currentTarget) setOpen(false); } },
-      h('div', { role: 'dialog', 'aria-modal': true, 'aria-label': p.label || t('command.dialog'), className: 'g-dialog g-command-dialog' },
+    return h('div', { className: 'gds-overlay gds-overlay--top', onPointerDown: function (e) { if (e.target === e.currentTarget) setOpen(false); } },
+      h('div', { role: 'dialog', 'aria-modal': true, 'aria-label': p.label || t('command.dialog'), className: 'gds-dialog gds-command-dialog' },
         h(Command, Object.assign({}, p, {
           autoFocus: true,
           onClose: function () { setOpen(false); },
@@ -1654,14 +1654,14 @@
       toasts.subs.push(set);
       return function () { toasts.subs = toasts.subs.filter(function (f) { return f !== set; }); };
     }, []);
-    return h('div', { className: 'g-toaster', role: 'region', 'aria-label': t('toast.region') }, items.map(function (x) {
-      return h('div', { key: x.id, role: x.tone === 'danger' ? 'alert' : 'status', className: cx('g-toast', 'g-toast--' + x.tone) },
+    return h('div', { className: 'gds-toaster', role: 'region', 'aria-label': t('toast.region') }, items.map(function (x) {
+      return h('div', { key: x.id, role: x.tone === 'danger' ? 'alert' : 'status', className: cx('gds-toast', 'gds-toast--' + x.tone) },
         x.tone !== 'neutral' && h(Icon, { name: ALERT_ICON[x.tone] }),
-        h('div', { className: 'g-toast-body' },
-          h('strong', { className: 'g-toast-title' }, x.title),
-          x.description && h('div', { className: 'g-toast-desc' }, x.description)),
+        h('div', { className: 'gds-toast-body' },
+          h('strong', { className: 'gds-toast-title' }, x.title),
+          x.description && h('div', { className: 'gds-toast-desc' }, x.description)),
         x.action && h(Button, { size: 'sm', onClick: function () { x.action.onClick(); dismissToast(x.id); } }, x.action.label),
-        h('button', { type: 'button', className: 'g-btn g-btn--ghost g-btn--sm g-btn--icon', 'aria-label': t('toast.dismiss'), onClick: function () { dismissToast(x.id); } }, h(Icon, { name: 'close' })));
+        h('button', { type: 'button', className: 'gds-btn gds-btn--ghost gds-btn--sm gds-btn--icon', 'aria-label': t('toast.dismiss'), onClick: function () { dismissToast(x.id); } }, h(Icon, { name: 'close' })));
     }));
   }
 
@@ -1670,7 +1670,7 @@
     var rest = omit(p, ['pressed', 'defaultPressed', 'onChange', 'icon', 'className', 'children', 'size']);
     return h('button', Object.assign({ type: 'button' }, rest, {
       'aria-pressed': on,
-      className: cx('g-btn g-toggle', 'g-btn--' + (p.size || 'md'), !p.children && 'g-btn--icon', p.className),
+      className: cx('gds-btn gds-toggle', 'gds-btn--' + (p.size || 'md'), !p.children && 'gds-btn--icon', p.className),
       onClick: function () { setOn(!on); if (p.onChange) p.onChange(!on); }
     }), p.icon && h(Icon, { name: p.icon }), p.children);
   }
@@ -1684,11 +1684,11 @@
       setValue(nv);
       if (p.onChange) p.onChange(nv);
     }
-    return h('div', { role: 'group', 'aria-label': p.label, className: cx('g-group', p.className) }, (p.items || []).map(function (it) {
+    return h('div', { role: 'group', 'aria-label': p.label, className: cx('gds-group', p.className) }, (p.items || []).map(function (it) {
       return h('button', {
         key: it.value, type: 'button', 'aria-pressed': isOn(it.value), disabled: it.disabled,
         'aria-label': it.label ? undefined : it['aria-label'],
-        className: cx('g-btn g-toggle', 'g-btn--' + (p.size || 'md'), !it.label && 'g-btn--icon'),
+        className: cx('gds-btn gds-toggle', 'gds-btn--' + (p.size || 'md'), !it.label && 'gds-btn--icon'),
         onClick: function () { toggle(it.value); }
       }, it.icon && h(Icon, { name: it.icon }), it.label);
     }));
@@ -1712,26 +1712,26 @@
     var vs = useControlled(p.page, p.defaultPage || 1), page = vs[0], setPage = vs[1];
     var count = p.pageCount || 1;
     function go(n) { if (n < 1 || n > count || n === page) return; setPage(n); if (p.onChange) p.onChange(n); }
-    return h('nav', { 'aria-label': p.label || t('pagination.label'), className: cx('g-pagination', p.className) },
-      h('div', { className: 'g-group' },
-        h('button', { type: 'button', className: 'g-btn g-btn--md g-btn--icon', 'aria-label': p.previousLabel || t('pagination.previous'), disabled: page <= 1, onClick: function () { go(page - 1); } }, h(Icon, { name: 'left' })),
+    return h('nav', { 'aria-label': p.label || t('pagination.label'), className: cx('gds-pagination', p.className) },
+      h('div', { className: 'gds-group' },
+        h('button', { type: 'button', className: 'gds-btn gds-btn--md gds-btn--icon', 'aria-label': p.previousLabel || t('pagination.previous'), disabled: page <= 1, onClick: function () { go(page - 1); } }, h(Icon, { name: 'left' })),
         pageList(page, count).map(function (n) {
-          if (typeof n === 'string') return h('span', { key: n, className: 'g-btn g-btn--md g-page g-page-gap', 'aria-hidden': true }, '…');
+          if (typeof n === 'string') return h('span', { key: n, className: 'gds-btn gds-btn--md gds-page gds-page-gap', 'aria-hidden': true }, '…');
           return h('button', {
             key: n, type: 'button', 'aria-current': n === page ? 'page' : undefined,
-            className: cx('g-btn g-btn--md g-page g-tnum', n === page && 'g-btn--primary'),
+            className: cx('gds-btn gds-btn--md gds-page gds-tnum', n === page && 'gds-btn--primary'),
             onClick: function () { go(n); }
           }, n);
         }),
-        h('button', { type: 'button', className: 'g-btn g-btn--md g-btn--icon', 'aria-label': p.nextLabel || t('pagination.next'), disabled: page >= count, onClick: function () { go(page + 1); } }, h(Icon, { name: 'right' }))));
+        h('button', { type: 'button', className: 'gds-btn gds-btn--md gds-btn--icon', 'aria-label': p.nextLabel || t('pagination.next'), disabled: page >= count, onClick: function () { go(page + 1); } }, h(Icon, { name: 'right' }))));
   }
 
   function EmptyState(p) {
-    return h('div', { className: cx('g-empty-state', p.className) },
-      h('span', { className: 'g-empty-icon', 'aria-hidden': true }, h(Icon, { name: p.icon || 'inbox', size: 20 })),
-      h('p', { className: 'g-empty-title' }, p.title),
-      p.description && h('p', { className: 'g-empty-desc' }, p.description),
-      p.action && h('div', { className: 'g-empty-action' }, p.action));
+    return h('div', { className: cx('gds-empty-state', p.className) },
+      h('span', { className: 'gds-empty-icon', 'aria-hidden': true }, h(Icon, { name: p.icon || 'inbox', size: 20 })),
+      h('p', { className: 'gds-empty-title' }, p.title),
+      p.description && h('p', { className: 'gds-empty-desc' }, p.description),
+      p.action && h('div', { className: 'gds-empty-action' }, p.action));
   }
 
   function InputOTP(p) {
@@ -1772,14 +1772,14 @@
     for (var g = 0; g < len; g += size) groups.push(cells.slice(g, g + size));
 
     return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
-      h('div', { className: 'g-otp', role: 'group', 'aria-label': p.label ? undefined : t('otp.label') },
+      h('div', { className: 'gds-otp', role: 'group', 'aria-label': p.label ? undefined : t('otp.label') },
         groups.map(function (cellsOf, gi) {
           return h(React.Fragment, { key: gi },
-            gi > 0 && h('span', { className: 'g-otp-sep', 'aria-hidden': true }),
-            h('div', { className: 'g-otp-group' }, cellsOf.map(function (ci) {
+            gi > 0 && h('span', { className: 'gds-otp-sep', 'aria-hidden': true }),
+            h('div', { className: 'gds-otp-group' }, cellsOf.map(function (ci) {
               return h('input', {
                 key: ci, id: ci === 0 ? id : undefined, ref: function (el) { refs.current[ci] = el; },
-                className: 'g-input g-otp-cell', value: value.charAt(ci), disabled: p.disabled,
+                className: 'gds-input gds-otp-cell', value: value.charAt(ci), disabled: p.disabled,
                 inputMode: alnum ? 'text' : 'numeric', autoComplete: ci === 0 ? 'one-time-code' : 'off',
                 'aria-label': t('otp.character', { i: ci + 1, n: len }),
                 'aria-invalid': p.error ? true : undefined,
@@ -1793,54 +1793,54 @@
 
   function Sidebar(p) {
     var t = useT();
-    return h('nav', { 'aria-label': p.label || t('sidebar.label'), className: cx('g-sidebar', p.className) },
-      p.header && h('div', { className: 'g-sidebar-head' }, p.header),
-      h('div', { className: 'g-sidebar-body g-scroll' }, (p.sections || []).map(function (s, si) {
-        return h('div', { key: si, className: 'g-sidebar-section' },
-          s.label && h('div', { className: 'g-menu-label' }, s.label),
+    return h('nav', { 'aria-label': p.label || t('sidebar.label'), className: cx('gds-sidebar', p.className) },
+      p.header && h('div', { className: 'gds-sidebar-head' }, p.header),
+      h('div', { className: 'gds-sidebar-body gds-scroll' }, (p.sections || []).map(function (s, si) {
+        return h('div', { key: si, className: 'gds-sidebar-section' },
+          s.label && h('div', { className: 'gds-menu-label' }, s.label),
           h('ul', null, s.items.map(function (it, i) {
             return h('li', { key: i },
               h(it.href ? 'a' : 'button', {
                 type: it.href ? undefined : 'button', href: it.href, onClick: it.onClick,
-                'aria-current': it.active ? 'page' : undefined, className: 'g-side-item'
+                'aria-current': it.active ? 'page' : undefined, className: 'gds-side-item'
               },
                 it.icon && h(Icon, { name: it.icon }),
-                h('span', { className: 'g-menu-text' }, it.label),
-                it.badge != null && h('span', { className: 'g-side-badge' }, it.badge),
-                it.shortcut && h('kbd', { className: 'g-kbd g-side-kbd' }, it.shortcut)));
+                h('span', { className: 'gds-menu-text' }, it.label),
+                it.badge != null && h('span', { className: 'gds-side-badge' }, it.badge),
+                it.shortcut && h('kbd', { className: 'gds-kbd gds-side-kbd' }, it.shortcut)));
           })));
       })),
-      p.footer && h('div', { className: 'g-sidebar-foot' }, p.footer));
+      p.footer && h('div', { className: 'gds-sidebar-foot' }, p.footer));
   }
 
   function NativeSelect(p) {
     var auto = useId(), id = p.id || auto;
     var rest = omit(p, ['label', 'hint', 'error', 'className', 'id', 'options', 'placeholder']);
     return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
-      h('div', { className: 'g-native' },
+      h('div', { className: 'gds-native' },
         h('select', Object.assign({}, rest, {
-          id: id, className: cx('g-input g-native-select', p.className),
+          id: id, className: cx('gds-input gds-native-select', p.className),
           'aria-invalid': p.error ? true : undefined,
           'aria-describedby': (p.error || p.hint) ? id + '-d' : undefined
         }),
           p.placeholder && h('option', { value: '', disabled: true }, p.placeholder),
           (p.options || []).map(function (o) { return h('option', { key: o.value, value: o.value, disabled: o.disabled }, o.label); })),
-        h(Icon, { name: 'caret', className: 'g-native-icon' })));
+        h(Icon, { name: 'caret', className: 'gds-native-icon' })));
   }
 
   function List(p) {
-    return h('ul', { className: cx('g-listview', p.className), 'aria-label': p.label }, (p.items || []).map(function (it, i) {
+    return h('ul', { className: cx('gds-listview', p.className), 'aria-label': p.label }, (p.items || []).map(function (it, i) {
       var inner = [
-        it.leading && h('span', { key: 'l', className: 'g-li-lead' }, it.leading),
-        h('span', { key: 't', className: 'g-li-text' },
-          h('span', { className: 'g-li-title' }, it.title),
-          it.description && h('span', { className: 'g-li-desc' }, it.description)),
-        it.trailing && h('span', { key: 'r', className: 'g-li-trail' }, it.trailing)
+        it.leading && h('span', { key: 'l', className: 'gds-li-lead' }, it.leading),
+        h('span', { key: 't', className: 'gds-li-text' },
+          h('span', { className: 'gds-li-title' }, it.title),
+          it.description && h('span', { className: 'gds-li-desc' }, it.description)),
+        it.trailing && h('span', { key: 'r', className: 'gds-li-trail' }, it.trailing)
       ];
       return h('li', { key: it.id != null ? it.id : i },
         it.onClick || it.href
-          ? h(it.href ? 'a' : 'button', { type: it.href ? undefined : 'button', href: it.href, onClick: it.onClick, className: 'g-li g-li--action' }, inner)
-          : h('div', { className: 'g-li' }, inner));
+          ? h(it.href ? 'a' : 'button', { type: it.href ? undefined : 'button', href: it.href, onClick: it.onClick, className: 'gds-li gds-li--action' }, inner)
+          : h('div', { className: 'gds-li' }, inner));
     }));
   }
 
@@ -1855,17 +1855,17 @@
       t.scrollBy({ left: dir * t.firstChild.getBoundingClientRect().width, behavior: smooth ? 'smooth' : 'auto' });
     }
     return h('section', {
-      className: cx('g-carousel', p.className), 'aria-roledescription': 'carousel', 'aria-label': p.label,
+      className: cx('gds-carousel', p.className), 'aria-roledescription': 'carousel', 'aria-label': p.label,
       onKeyDown: function (e) {
         if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
         else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
       }
     },
-      h('div', { className: 'g-carousel-track', ref: track, tabIndex: 0, style: { '--g-slide': p.slideWidth || '80%' } },
+      h('div', { className: 'gds-carousel-track', ref: track, tabIndex: 0, style: { '--gds-slide': p.slideWidth || '80%' } },
         kids.map(function (k, i) {
-          return h('div', { key: i, className: 'g-carousel-slide', role: 'group', 'aria-roledescription': 'slide', 'aria-label': t('carousel.slide', { i: i + 1, n: kids.length }) }, k);
+          return h('div', { key: i, className: 'gds-carousel-slide', role: 'group', 'aria-roledescription': 'slide', 'aria-label': t('carousel.slide', { i: i + 1, n: kids.length }) }, k);
         })),
-      h('div', { className: 'g-carousel-nav g-group' },
+      h('div', { className: 'gds-carousel-nav gds-group' },
         h(IconButton, { icon: 'left', 'aria-label': t('carousel.previous'), onClick: function () { step(-1); } }),
         h(IconButton, { icon: 'right', 'aria-label': t('carousel.next'), onClick: function () { step(1); } })));
   }
@@ -1942,7 +1942,7 @@
       });
       prev.current = next;
       if (drag && drag.kb) {
-        var f = els.current[String(drag.id)], t = f && (f.querySelector('.g-sort-handle') || f);
+        var f = els.current[String(drag.id)], t = f && (f.querySelector('.gds-sort-handle') || f);
         if (t && document.activeElement !== t) t.focus({ preventScroll: true });
       }
     });
@@ -1988,7 +1988,7 @@
           if (Math.abs(ev.clientX - startX) + Math.abs(ev.clientY - startY) < 5) return;
           started = true;
           measure();
-          document.body.classList.add('g-dragging');
+          document.body.classList.add('gds-dragging');
           setMsg(t('sortable.picked', { name: name(item) }));
         }
         ev.preventDefault();
@@ -2006,7 +2006,7 @@
       function up(ev) {
         if (ev.pointerId !== pid) return;
         stop();
-        document.body.classList.remove('g-dragging');
+        document.body.classList.remove('gds-dragging');
         if (!started) return;
         var d = dragRef.current;
         if (d) commit(d.from, ev.type === 'pointercancel' ? d.from : d.over, item);
@@ -2054,18 +2054,18 @@
     }
 
     function content(it) {
-      return h('div', { className: 'g-sortable-content' }, p.renderItem ? p.renderItem(it) : name(it));
+      return h('div', { className: 'gds-sortable-content' }, p.renderItem ? p.renderItem(it) : name(it));
     }
     var ghostItem = drag && !drag.kb ? list[drag.from] : null;
 
-    return h('div', { ref: rootRef, className: cx('g-sortable', 'g-sortable--' + layout, p.className), style: layout === 'grid' ? { '--g-min': (p.minWidth || 160) + 'px' } : undefined },
-      h('p', { id: auto + 'help', className: 'g-sr' }, t('sortable.help')),
-      h('ul', { className: 'g-sortable-list', 'aria-label': p.label }, order.map(function (it) {
+    return h('div', { ref: rootRef, className: cx('gds-sortable', 'gds-sortable--' + layout, p.className), style: layout === 'grid' ? { '--gds-min': (p.minWidth || 160) + 'px' } : undefined },
+      h('p', { id: auto + 'help', className: 'gds-sr' }, t('sortable.help')),
+      h('ul', { className: 'gds-sortable-list', 'aria-label': p.label }, order.map(function (it) {
         var id = String(it.id);
         var idx = list.findIndex(function (x) { return x.id === it.id; });
         var isDrag = drag && drag.id === it.id;
-        if (isLocked(it)) return h('li', { key: id, ref: function (el) { if (el) els.current[id] = el; else delete els.current[id]; }, className: 'g-sortable-item is-locked' },
-          p.handle && h('span', { className: 'g-sort-handle', role: 'img', 'aria-label': t('sortable.locked') }, h(Icon, { name: 'lock' })),
+        if (isLocked(it)) return h('li', { key: id, ref: function (el) { if (el) els.current[id] = el; else delete els.current[id]; }, className: 'gds-sortable-item is-locked' },
+          p.handle && h('span', { className: 'gds-sort-handle', role: 'img', 'aria-label': t('sortable.locked') }, h(Icon, { name: 'lock' })),
           content(it));
         var handlers = {
           tabIndex: p.disabled ? -1 : 0,
@@ -2078,18 +2078,18 @@
         return h('li', Object.assign({
           key: id,
           ref: function (el) { if (el) els.current[id] = el; else delete els.current[id]; },
-          className: cx('g-sortable-item', isDrag && (drag.kb ? 'is-lifted' : 'is-placeholder'), !p.handle && 'g-sortable-grab')
+          className: cx('gds-sortable-item', isDrag && (drag.kb ? 'is-lifted' : 'is-placeholder'), !p.handle && 'gds-sortable-grab')
         }, p.handle ? {} : handlers),
-          p.handle && h('button', Object.assign({ type: 'button', className: 'g-sort-handle', 'aria-label': t('sortable.reorder', { name: name(it) }) }, handlers), h(Icon, { name: 'grip' })),
+          p.handle && h('button', Object.assign({ type: 'button', className: 'gds-sort-handle', 'aria-label': t('sortable.reorder', { name: name(it) }) }, handlers), h(Icon, { name: 'grip' })),
           content(it));
       })),
       ghostItem && h('div', {
-        className: 'g-sort-ghost', 'aria-hidden': true,
+        className: 'gds-sort-ghost', 'aria-hidden': true,
         style: { left: drag.x - drag.offX, top: drag.y - drag.offY, width: drag.w, height: drag.h }
-      }, h('div', { className: 'g-sortable-item' },
-        p.handle && h('span', { className: 'g-sort-handle' }, h(Icon, { name: 'grip' })),
+      }, h('div', { className: 'gds-sortable-item' },
+        p.handle && h('span', { className: 'gds-sort-handle' }, h(Icon, { name: 'grip' })),
         content(ghostItem))),
-      h('div', { className: 'g-sr', 'aria-live': 'assertive' }, msg));
+      h('div', { className: 'gds-sr', 'aria-live': 'assertive' }, msg));
   }
 
   // part: audio
@@ -2169,7 +2169,7 @@
     var names = vals.length > 1 ? [t('audio.left'), t('audio.right')] : [];
     var text = vals.map(function (v, i) { return (names[i] ? names[i] + ' ' : '') + fmt(v); }).join(', ');
     var meter = h('div', {
-      role: 'meter', className: cx('g-meter', vert ? 'g-meter--v' : 'g-meter--h', p.className),
+      role: 'meter', className: cx('gds-meter', vert ? 'gds-meter--v' : 'gds-meter--h', p.className),
       'aria-label': p.label || t('meter.label'), 'aria-valuemin': min, 'aria-valuemax': max,
       'aria-valuenow': Math.round(audioClamp(top, min, max) * 100) / 100, 'aria-valuetext': text,
       style: { '--len': (p.length || (vert ? 160 : 200)) + 'px', '--th': (p.thickness || 10) + 'px' }
@@ -2182,15 +2182,15 @@
           className: cx(up > clip + 1e-9 ? 'is-clip' : up > warn + 1e-9 ? 'is-warn' : null, i < lit && 'is-on', peakOn && !tick && peaks[c] === i && 'is-peak')
         }));
       }
-      return h('div', { key: c, className: 'g-meter-c', 'aria-hidden': true },
-        p.labels && names[c] && h('span', { className: 'g-meter-lab' }, names[c]),
-        h('span', { className: 'g-meter-ch' }, cells,
-          peakOn && tick && peaks[c] >= 0 && h('b', { className: 'g-meter-tick', style: { '--pk': peaks[c] } })));
+      return h('div', { key: c, className: 'gds-meter-c', 'aria-hidden': true },
+        p.labels && names[c] && h('span', { className: 'gds-meter-lab' }, names[c]),
+        h('span', { className: 'gds-meter-ch' }, cells,
+          peakOn && tick && peaks[c] >= 0 && h('b', { className: 'gds-meter-tick', style: { '--pk': peaks[c] } })));
     }));
     if (!p.clip) return meter;
-    return h('div', { className: cx('g-meter-wrap', vert ? 'is-v' : 'is-h') }, meter,
+    return h('div', { className: cx('gds-meter-wrap', vert ? 'is-v' : 'is-h') }, meter,
       h('button', {
-        type: 'button', className: cx('g-meter-clip', clipped && 'is-on'),
+        type: 'button', className: cx('gds-meter-clip', clipped && 'is-on'),
         'aria-label': t(clipped ? 'meter.clipped' : 'meter.clip', { label: p.label || t('meter.label') }),
         onClick: function () { setClipped(false); if (p.onClipReset) p.onClipReset(); }
       }));
@@ -2236,9 +2236,9 @@
     var shown = p.format ? p.format(value) : String(value);
     var text = typeof shown === 'string' ? shown : String(value);
 
-    return h('div', { className: cx('g-knob', 'g-knob--' + (p.size || 'md'), p.layout === 'inline' && 'g-knob--inline', p.disabled && 'is-disabled', p.className) },
+    return h('div', { className: cx('gds-knob', 'gds-knob--' + (p.size || 'md'), p.layout === 'inline' && 'gds-knob--inline', p.disabled && 'is-disabled', p.className) },
       h('div', {
-        ref: dial, id: p.id, role: 'slider', tabIndex: p.disabled ? -1 : 0, className: cx('g-knob-dial', drag && 'is-drag'),
+        ref: dial, id: p.id, role: 'slider', tabIndex: p.disabled ? -1 : 0, className: cx('gds-knob-dial', drag && 'is-drag'),
         'aria-label': p['aria-label'] || p.label, 'aria-valuemin': min, 'aria-valuemax': max, 'aria-valuenow': value, 'aria-valuetext': text,
         'aria-disabled': p.disabled || undefined,
         onPointerDown: function (e) {
@@ -2265,14 +2265,14 @@
         },
         onDoubleClick: function () { if (!p.disabled) commit(def); }
       }, h('svg', { viewBox: '0 0 48 48', 'aria-hidden': true, focusable: 'false' },
-        h('rect', { className: 'g-knob-body', x: 0.5, y: 0.5, width: 47, height: 47 }),
-        h('path', { className: 'g-knob-track', d: arc(0, 1) }),
-        bipolar && h('line', { className: 'g-knob-mid', x1: 24, y1: 3.5, x2: 24, y2: 8 }),
-        arc(c, f) && h('path', { className: 'g-knob-arc', d: arc(c, f) }),
-        h('line', { className: 'g-knob-ind', x1: root[0], y1: root[1], x2: tip[0], y2: tip[1] }))),
-      (p.label || p.showValue !== false) && h('div', { className: 'g-knob-txt' },
-        p.label && h('span', { className: 'g-knob-lab' }, p.label),
-        p.showValue !== false && h('output', { className: 'g-knob-val' }, shown)));
+        h('rect', { className: 'gds-knob-body', x: 0.5, y: 0.5, width: 47, height: 47 }),
+        h('path', { className: 'gds-knob-track', d: arc(0, 1) }),
+        bipolar && h('line', { className: 'gds-knob-mid', x1: 24, y1: 3.5, x2: 24, y2: 8 }),
+        arc(c, f) && h('path', { className: 'gds-knob-arc', d: arc(c, f) }),
+        h('line', { className: 'gds-knob-ind', x1: root[0], y1: root[1], x2: tip[0], y2: tip[1] }))),
+      (p.label || p.showValue !== false) && h('div', { className: 'gds-knob-txt' },
+        p.label && h('span', { className: 'gds-knob-lab' }, p.label),
+        p.showValue !== false && h('output', { className: 'gds-knob-val' }, shown)));
   }
 
   function audioStops(min, max, ticks) {
@@ -2314,14 +2314,14 @@
     var fr = audioToFrac(value, stops);
     var meter = p.meter != null && h(Meter, Object.assign({ unit: 'db', orientation: vert ? 'vertical' : 'horizontal', length: len, label: t('fader.level', { label: p.label || t('fader.label') }) }, p.meterProps, { value: p.meter }));
 
-    return h('div', { className: cx('g-fader', vert ? 'g-fader--v' : 'g-fader--h', p.disabled && 'is-disabled', p.className) },
-      h('div', { className: 'g-fader-body', style: { '--len': len + 'px' } },
-        h('div', { className: 'g-fader-scale', 'aria-hidden': true }, stops.map(function (t, i) {
-          return h('span', { key: i, className: cx('g-fader-tick', !pct && t === 0 && 'is-zero'), style: { '--p': audioToFrac(t, stops) * 100 + '%' } },
+    return h('div', { className: cx('gds-fader', vert ? 'gds-fader--v' : 'gds-fader--h', p.disabled && 'is-disabled', p.className) },
+      h('div', { className: 'gds-fader-body', style: { '--len': len + 'px' } },
+        h('div', { className: 'gds-fader-scale', 'aria-hidden': true }, stops.map(function (t, i) {
+          return h('span', { key: i, className: cx('gds-fader-tick', !pct && t === 0 && 'is-zero'), style: { '--p': audioToFrac(t, stops) * 100 + '%' } },
             h('span', null, pct ? t + '%' : t <= min ? '-inf' : t > 0 ? '+' + t : String(t)), h('i'));
         })),
         h('div', {
-          ref: track, role: 'slider', tabIndex: p.disabled ? -1 : 0, className: 'g-fader-track',
+          ref: track, role: 'slider', tabIndex: p.disabled ? -1 : 0, className: 'gds-fader-track',
           id: p.id, 'aria-label': p.label || t('fader.volume'), 'aria-orientation': vert ? 'vertical' : 'horizontal',
           'aria-valuemin': min, 'aria-valuemax': max, 'aria-valuenow': value, 'aria-valuetext': String(fmt(value)),
           'aria-disabled': p.disabled || undefined,
@@ -2329,7 +2329,7 @@
           onPointerDown: function (e) {
             if (p.disabled || e.button !== 0) return;
             e.currentTarget.setPointerCapture(e.pointerId);
-            var onCap = e.target.classList.contains('g-fader-cap');
+            var onCap = e.target.classList.contains('gds-fader-cap');
             drag.current = { at: at(e), fr: onCap ? fr : at(e) };
             if (!onCap) commit(audioFromFrac(drag.current.fr, stops));
           },
@@ -2351,9 +2351,9 @@
             commit(v);
           },
           onDoubleClick: function () { if (!p.disabled) commit(def); }
-        }, h('span', { className: 'g-fader-cap' })),
+        }, h('span', { className: 'gds-fader-cap' })),
         meter),
-      p.showValue !== false && h('output', { className: 'g-fader-val' }, fmt(value)));
+      p.showValue !== false && h('output', { className: 'gds-fader-val' }, fmt(value)));
   }
 
   function audioPan(v, t) { return v === 0 ? t('audio.center') : t(v < 0 ? 'audio.left' : 'audio.right') + Math.abs(v); }
@@ -2365,21 +2365,21 @@
     var mute = useControlled(p.muted, !!p.defaultMuted);
     var solo = useControlled(p.solo, !!p.defaultSolo);
     var name = p.label;
-    return h('div', { role: 'group', 'aria-label': name, className: cx('g-strip', mute[0] && 'is-muted', p.className) },
-      h('div', { className: 'g-strip-name', title: name }, name),
-      h('div', { className: 'g-strip-pan' },
+    return h('div', { role: 'group', 'aria-label': name, className: cx('gds-strip', mute[0] && 'is-muted', p.className) },
+      h('div', { className: 'gds-strip-name', title: name }, name),
+      h('div', { className: 'gds-strip-pan' },
         h(Knob, {
           size: 'sm', label: t('strip.pan'), 'aria-label': t('strip.panOf', { name: name }), min: -100, max: 100, bipolar: true, disabled: p.disabled,
           value: pan[0], format: function (v) { return audioPan(v, t); },
           onChange: function (v) { pan[1](v); if (p.onPanChange) p.onPanChange(v); }
         })),
-      h('div', { className: 'g-strip-fader' },
+      h('div', { className: 'gds-strip-fader' },
         h(Fader, {
           label: t('strip.volume', { name: name }), length: p.length || 160, meter: p.level, disabled: p.disabled,
           meterProps: { thickness: 8, label: t('strip.level', { name: name }) },
           value: vol[0], onChange: function (v) { vol[1](v); if (p.onVolumeChange) p.onVolumeChange(v); }
         })),
-      h(Group, { label: t('strip.switches', { name: name }), className: 'g-strip-btns' },
+      h(Group, { label: t('strip.switches', { name: name }), className: 'gds-strip-btns' },
         h(Toggle, {
           size: 'sm', disabled: p.disabled, 'aria-label': t('strip.mute', { name: name }), pressed: mute[0],
           onChange: function (v) { mute[1](v); if (p.onMutedChange) p.onMutedChange(v); }
@@ -2430,37 +2430,37 @@
         'aria-label': t(hid ? 'smx.show' : 'smx.hide', { column: c.label }),
         onClick: function () { if (p.onHiddenChange) p.onHiddenChange(c.id, !hid); }
       });
-      return h('div', { key: c.id, role: 'columnheader', className: cx('g-smx-c g-smx-head', hid && 'is-hidden') },
+      return h('div', { key: c.id, role: 'columnheader', className: cx('gds-smx-c gds-smx-head', hid && 'is-hidden') },
         c.icon && h(Icon, { name: c.icon }),
-        !hid && h('div', { className: 'g-smx-txt' },
-          h('span', { className: 'g-smx-lab' }, c.label),
-          c.description && h('span', { className: 'g-smx-desc' }, c.description)),
-        hid && h('span', { className: 'g-smx-sr' }, c.label),
+        !hid && h('div', { className: 'gds-smx-txt' },
+          h('span', { className: 'gds-smx-lab' }, c.label),
+          c.description && h('span', { className: 'gds-smx-desc' }, c.description)),
+        hid && h('span', { className: 'gds-smx-sr' }, c.label),
         btn);
     }
     var hasMaster = p.master != null;
     var masterLabel = p.masterLabel || t('smx.master');
 
-    return h('div', { className: cx('g-smx', p.className) },
-      h('div', { role: 'table', 'aria-label': p.label, className: 'g-smx-t', style: { gridTemplateColumns: tpl, minWidth: minW + 'px', '--cols': tpl } },
-        h('div', { role: 'row', className: 'g-smx-r' },
-          h('div', { role: 'columnheader', className: 'g-smx-c g-smx-corner' }, t('smx.source')),
+    return h('div', { className: cx('gds-smx', p.className) },
+      h('div', { role: 'table', 'aria-label': p.label, className: 'gds-smx-t', style: { gridTemplateColumns: tpl, minWidth: minW + 'px', '--cols': tpl } },
+        h('div', { role: 'row', className: 'gds-smx-r' },
+          h('div', { role: 'columnheader', className: 'gds-smx-c gds-smx-corner' }, t('smx.source')),
           cols.map(head)),
         rows.map(function (r) {
-          return h('div', { key: r.id, role: 'row', className: cx('g-smx-r', r.muted && 'is-muted') },
-            h('div', { role: 'rowheader', className: 'g-smx-c g-smx-rowhead' },
-              r.icon && h('span', { className: 'g-smx-tile', 'aria-hidden': true }, h(Icon, { name: r.icon })),
-              h('div', { className: 'g-smx-txt' },
-                h('span', { className: 'g-smx-lab' }, r.label),
-                r.description && h('span', { className: 'g-smx-desc' }, r.description),
-                r.level != null && h(Meter, { value: r.level, orientation: 'horizontal', thickness: 4, segments: 24, peak: false, label: t('strip.level', { name: r.label }), className: 'g-smx-lvl' })),
-              p.rowActions && h('div', { className: 'g-smx-act' }, p.rowActions(r))),
+          return h('div', { key: r.id, role: 'row', className: cx('gds-smx-r', r.muted && 'is-muted') },
+            h('div', { role: 'rowheader', className: 'gds-smx-c gds-smx-rowhead' },
+              r.icon && h('span', { className: 'gds-smx-tile', 'aria-hidden': true }, h(Icon, { name: r.icon })),
+              h('div', { className: 'gds-smx-txt' },
+                h('span', { className: 'gds-smx-lab' }, r.label),
+                r.description && h('span', { className: 'gds-smx-desc' }, r.description),
+                r.level != null && h(Meter, { value: r.level, orientation: 'horizontal', thickness: 4, segments: 24, peak: false, label: t('strip.level', { name: r.label }), className: 'gds-smx-lvl' })),
+              p.rowActions && h('div', { className: 'gds-smx-act' }, p.rowActions(r))),
             cols.map(function (c) {
-              if (c.hidden) return h('div', { key: c.id, role: 'cell', className: 'g-smx-c g-smx-off-col' });
+              if (c.hidden) return h('div', { key: c.id, role: 'cell', className: 'gds-smx-c gds-smx-off-col' });
               var v = cell(r, c), label = t('smx.send', { row: r.label, column: c.label }), off = !v.on || !!r.muted;
               var meter = !knob && r.level != null ? (off ? lo : audioSendMeter(r.level, v.level, unit, -60)) : undefined;
-              return h('div', { key: c.id, role: 'cell', className: 'g-smx-c g-smx-cell' },
-                h('div', { className: cx('g-smx-ctl', off && 'is-off') },
+              return h('div', { key: c.id, role: 'cell', className: 'gds-smx-c gds-smx-cell' },
+                h('div', { className: cx('gds-smx-ctl', off && 'is-off') },
                   control(label, v.level, off, function (n) { patch(r, c, { level: n }); }, meter)),
                 h(Toggle, {
                   size: 'sm', icon: v.on ? 'volume_up' : 'volume_off', 'aria-label': label, pressed: v.on,
@@ -2468,12 +2468,12 @@
                 }));
             }));
         }),
-        hasMaster && h('div', { role: 'row', className: 'g-smx-r g-smx-master' },
-          h('div', { role: 'rowheader', className: 'g-smx-c g-smx-rowhead' }, h('span', { className: 'g-smx-lab' }, masterLabel)),
+        hasMaster && h('div', { role: 'row', className: 'gds-smx-r gds-smx-master' },
+          h('div', { role: 'rowheader', className: 'gds-smx-c gds-smx-rowhead' }, h('span', { className: 'gds-smx-lab' }, masterLabel)),
           cols.map(function (c) {
-            if (c.hidden) return h('div', { key: c.id, role: 'cell', className: 'g-smx-c g-smx-off-col' });
-            return h('div', { key: c.id, role: 'cell', className: 'g-smx-c g-smx-cell' },
-              h('div', { className: 'g-smx-ctl' },
+            if (c.hidden) return h('div', { key: c.id, role: 'cell', className: 'gds-smx-c gds-smx-off-col' });
+            return h('div', { key: c.id, role: 'cell', className: 'gds-smx-c gds-smx-cell' },
+              h('div', { className: 'gds-smx-ctl' },
                 control(t('smx.masterOf', { column: c.label, master: masterLabel }), p.master[c.id] != null ? p.master[c.id] : 0, false, function (n) {
                   var next = Object.assign({}, p.master);
                   next[c.id] = n;
@@ -2554,29 +2554,29 @@
     var shape;
     if (line) {
       shape = vals.length ? h('polyline', {
-        className: 'g-spec-line', fill: 'none',
+        className: 'gds-spec-line', fill: 'none',
         points: vals.map(function (v, i) { return ((i + 0.5) / n * 1000).toFixed(1) + ',' + ((1 - fr(v)) * 100).toFixed(2); }).join(' ')
       }) : null;
     } else {
       shape = vals.map(function (v, i) {
         var f = fr(v) * 100;
-        return h('rect', { key: i, className: 'g-spec-bar', x: (i * 1000 / n + 0.75).toFixed(2), width: (1000 / n - 1.5).toFixed(2), y: (100 - f).toFixed(2), height: f.toFixed(2) });
+        return h('rect', { key: i, className: 'gds-spec-bar', x: (i * 1000 / n + 0.75).toFixed(2), width: (1000 / n - 1.5).toFixed(2), y: (100 - f).toFixed(2), height: f.toFixed(2) });
       });
     }
 
     return h('div', {
       ref: root, role: 'img', 'aria-label': t('spectrum.summary', { label: p.label || t('spectrum.label'), summary: summary }),
-      className: cx('g-spec', p.className), style: { '--h': (p.height || 160) + 'px' }
+      className: cx('gds-spec', p.className), style: { '--h': (p.height || 160) + 'px' }
     },
-      h('div', { className: 'g-spec-y', 'aria-hidden': true }, rows.map(function (d) {
+      h('div', { className: 'gds-spec-y', 'aria-hidden': true }, rows.map(function (d) {
         return h('span', { key: d, style: { top: (1 - fr(d)) * 100 + '%' } }, d);
       })),
-      h('div', { className: 'g-spec-plot', 'aria-hidden': true },
+      h('div', { className: 'gds-spec-plot', 'aria-hidden': true },
         h('svg', { viewBox: '0 0 1000 100', preserveAspectRatio: 'none', focusable: 'false' },
-          rows.map(function (d) { return h('line', { key: 'y' + d, className: 'g-spec-grid', x1: 0, x2: 1000, y1: (1 - fr(d)) * 100, y2: (1 - fr(d)) * 100 }); }),
-          freqs.map(function (f) { return h('line', { key: 'x' + f, className: 'g-spec-grid', x1: px(f) * 1000, x2: px(f) * 1000, y1: 0, y2: 100 }); }),
+          rows.map(function (d) { return h('line', { key: 'y' + d, className: 'gds-spec-grid', x1: 0, x2: 1000, y1: (1 - fr(d)) * 100, y2: (1 - fr(d)) * 100 }); }),
+          freqs.map(function (f) { return h('line', { key: 'x' + f, className: 'gds-spec-grid', x1: px(f) * 1000, x2: px(f) * 1000, y1: 0, y2: 100 }); }),
           shape)),
-      h('div', { className: 'g-spec-x', 'aria-hidden': true }, freqs.map(function (f) {
+      h('div', { className: 'gds-spec-x', 'aria-hidden': true }, freqs.map(function (f) {
         return h('span', { key: f, style: { left: px(f) * 100 + '%' } }, f >= 1000 ? f / 1000 + 'k' : f);
       })));
   }
@@ -2658,9 +2658,9 @@
       seek(t);
     }
 
-    return h('div', { className: cx('g-wave', p.disabled && 'is-disabled', p.className), style: { '--h': height + 'px' } },
+    return h('div', { className: cx('gds-wave', p.disabled && 'is-disabled', p.className), style: { '--h': height + 'px' } },
       h('div', {
-        ref: track, role: 'slider', tabIndex: p.disabled ? -1 : 0, className: 'g-wave-track', id: p.id,
+        ref: track, role: 'slider', tabIndex: p.disabled ? -1 : 0, className: 'gds-wave-track', id: p.id,
         'aria-label': p.label || tr('waveform.label'), 'aria-valuemin': 0, 'aria-valuemax': dur, 'aria-valuenow': Math.round(time * 100) / 100, 'aria-valuetext': text,
         'aria-disabled': p.disabled || undefined,
         onPointerDown: function (e) {
@@ -2690,18 +2690,18 @@
         onKeyDown: function (e) { if (!p.disabled) key(e); },
         onBlur: function () { anchor.current = null; }
       },
-        h('div', { className: 'g-wave-ruler', 'aria-hidden': true }, marks.map(function (m) {
-          return h('span', { key: m, className: 'g-wave-mark', style: { left: pct(m) } }, h('i'), h('em', null, audioTime(m, false, dur)));
-        }), sel && h('div', { className: 'g-wave-sel is-ruler', style: { left: pct(sel.start), width: (sel.end - sel.start) / dur * 100 + '%' } })),
-        h('div', { className: 'g-wave-plot', 'aria-hidden': true },
-          sel && h('div', { className: 'g-wave-sel', style: { left: pct(sel.start), width: (sel.end - sel.start) / dur * 100 + '%' } }),
-          h('svg', { className: 'g-wave-base', width: w, height: height, viewBox: '0 0 ' + w + ' ' + height, focusable: 'false' },
-            h('line', { className: 'g-wave-zero', x1: 0, x2: w, y1: mid, y2: mid }),
+        h('div', { className: 'gds-wave-ruler', 'aria-hidden': true }, marks.map(function (m) {
+          return h('span', { key: m, className: 'gds-wave-mark', style: { left: pct(m) } }, h('i'), h('em', null, audioTime(m, false, dur)));
+        }), sel && h('div', { className: 'gds-wave-sel is-ruler', style: { left: pct(sel.start), width: (sel.end - sel.start) / dur * 100 + '%' } })),
+        h('div', { className: 'gds-wave-plot', 'aria-hidden': true },
+          sel && h('div', { className: 'gds-wave-sel', style: { left: pct(sel.start), width: (sel.end - sel.start) / dur * 100 + '%' } }),
+          h('svg', { className: 'gds-wave-base', width: w, height: height, viewBox: '0 0 ' + w + ' ' + height, focusable: 'false' },
+            h('line', { className: 'gds-wave-zero', x1: 0, x2: w, y1: mid, y2: mid }),
             h('path', { d: path })),
-          h('svg', { className: 'g-wave-played', width: w, height: height, viewBox: '0 0 ' + w + ' ' + height, focusable: 'false', style: { clipPath: 'inset(0 ' + (100 - time / dur * 100) + '% 0 0)' } },
+          h('svg', { className: 'gds-wave-played', width: w, height: height, viewBox: '0 0 ' + w + ' ' + height, focusable: 'false', style: { clipPath: 'inset(0 ' + (100 - time / dur * 100) + '% 0 0)' } },
             h('path', { d: path })),
-          h('span', { className: 'g-wave-head', style: { left: pct(time) } }, h('i')))),
-      p.showTime !== false && h('div', { className: 'g-wave-foot', 'aria-hidden': true },
+          h('span', { className: 'gds-wave-head', style: { left: pct(time) } }, h('i')))),
+      p.showTime !== false && h('div', { className: 'gds-wave-foot', 'aria-hidden': true },
         h('output', null, audioTime(time, true, dur)),
         sel && h('output', null, tr('waveform.range', { start: audioTime(sel.start, true, dur), end: audioTime(sel.end, true, dur) }))));
   }
@@ -2726,12 +2726,12 @@
       e.preventDefault();
       if (e.type === 'keydown' && !e.repeat) togglePlay();
     }
-    return h('div', { className: cx('g-transport', p.className), onKeyDown: space, onKeyUp: space },
+    return h('div', { className: cx('gds-transport', p.className), onKeyDown: space, onKeyUp: space },
       h(Group, { label: p.label || t('transport.label') },
-        has('back') && h(Button, { size: size, disabled: dis, className: 'g-btn--icon', 'aria-label': t('transport.back'), onClick: p.onBack }, audioGlyph('prev')),
-        h(Button, { size: size, disabled: dis, className: 'g-btn--icon g-tr-play', 'aria-label': t(playing ? 'transport.pause' : 'transport.play'), onClick: togglePlay }, audioGlyph(playing ? 'pause' : 'play')),
+        has('back') && h(Button, { size: size, disabled: dis, className: 'gds-btn--icon', 'aria-label': t('transport.back'), onClick: p.onBack }, audioGlyph('prev')),
+        h(Button, { size: size, disabled: dis, className: 'gds-btn--icon gds-tr-play', 'aria-label': t(playing ? 'transport.pause' : 'transport.play'), onClick: togglePlay }, audioGlyph(playing ? 'pause' : 'play')),
         h(Button, {
-          size: size, disabled: dis, className: 'g-btn--icon', 'aria-label': t('transport.stop'),
+          size: size, disabled: dis, className: 'gds-btn--icon', 'aria-label': t('transport.stop'),
           onClick: function () {
             setPlaying(false);
             if (rec) { setRec(false); if (p.onRecordingChange) p.onRecordingChange(false); }
@@ -2740,15 +2740,15 @@
           }
         }, audioGlyph('stop')),
         has('record') && h(Toggle, {
-          size: size, disabled: dis, className: 'g-btn--icon g-tr-rec', 'aria-label': t('transport.record'), pressed: rec,
+          size: size, disabled: dis, className: 'gds-btn--icon gds-tr-rec', 'aria-label': t('transport.record'), pressed: rec,
           onChange: function (v) { setRec(v); if (p.onRecordingChange) p.onRecordingChange(v); }
         }, audioGlyph('rec')),
-        has('forward') && h(Button, { size: size, disabled: dis, className: 'g-btn--icon', 'aria-label': t('transport.forward'), onClick: p.onForward }, audioGlyph('next')),
+        has('forward') && h(Button, { size: size, disabled: dis, className: 'gds-btn--icon', 'aria-label': t('transport.forward'), onClick: p.onForward }, audioGlyph('next')),
         has('loop') && h(Toggle, {
-          size: size, disabled: dis, className: 'g-btn--icon', 'aria-label': t('transport.loop'), pressed: loop,
+          size: size, disabled: dis, className: 'gds-btn--icon', 'aria-label': t('transport.loop'), pressed: loop,
           onChange: function (v) { setLoop(v); if (p.onLoopChange) p.onLoopChange(v); }
         }, audioGlyph('loop')),
-        p.time != null && h('output', { className: cx('g-transport-time', 'g-btn--' + size), 'aria-label': t('transport.position') }, audioTime(p.time, true, p.duration))));
+        p.time != null && h('output', { className: cx('gds-transport-time', 'gds-btn--' + size), 'aria-label': t('transport.position') }, audioTime(p.time, true, p.duration))));
   }
 
   function XYPad(p) {
@@ -2777,9 +2777,9 @@
     var left = (v.x - xmin) / (xmax - xmin) * 100 + '%', top = (1 - (v.y - ymin) / (ymax - ymin)) * 100 + '%';
     var text = xl + ' ' + fx(v.x) + ', ' + yl + ' ' + fy(v.y);
 
-    return h('div', { className: cx('g-xy', p.disabled && 'is-disabled', p.className), style: { '--s': size + 'px' } },
+    return h('div', { className: cx('gds-xy', p.disabled && 'is-disabled', p.className), style: { '--s': size + 'px' } },
       h('div', {
-        ref: surf, role: 'slider', tabIndex: p.disabled ? -1 : 0, className: 'g-xy-pad', id: p.id,
+        ref: surf, role: 'slider', tabIndex: p.disabled ? -1 : 0, className: 'gds-xy-pad', id: p.id,
         'aria-label': p.label || t('xy.label', { x: xl, y: yl.toLowerCase() }), 'aria-valuemin': xmin, 'aria-valuemax': xmax, 'aria-valuenow': v.x, 'aria-valuetext': text,
         'aria-disabled': p.disabled || undefined,
         onPointerDown: function (e) {
@@ -2803,11 +2803,11 @@
         },
         onDoubleClick: function () { if (!p.disabled) commit(def.x, def.y); }
       },
-        h('span', { className: 'g-xy-q', 'aria-hidden': true }),
-        h('span', { className: 'g-xy-h', 'aria-hidden': true, style: { top: top } }),
-        h('span', { className: 'g-xy-v', 'aria-hidden': true, style: { left: left } }),
-        h('span', { className: 'g-xy-dot', 'aria-hidden': true, style: { left: left, top: top } })),
-      p.showValue !== false && h('div', { className: 'g-xy-vals' },
+        h('span', { className: 'gds-xy-q', 'aria-hidden': true }),
+        h('span', { className: 'gds-xy-h', 'aria-hidden': true, style: { top: top } }),
+        h('span', { className: 'gds-xy-v', 'aria-hidden': true, style: { left: left } }),
+        h('span', { className: 'gds-xy-dot', 'aria-hidden': true, style: { left: left, top: top } })),
+      p.showValue !== false && h('div', { className: 'gds-xy-vals' },
         h('output', null, h('span', null, xl), fx(v.x)),
         h('output', null, h('span', null, yl), fy(v.y))));
   }
@@ -2949,7 +2949,7 @@
     var rest = omit(p, ['mask', 'value', 'defaultValue', 'onValueChange', 'uppercase', 'sanitize', 'className', 'id']);
     return h(Input, Object.assign({ type: 'text', inputMode: digitsOnly ? 'numeric' : undefined, autoCapitalize: upper ? 'characters' : undefined }, rest, {
       id: id,
-      className: cx('g-masked', p.className),
+      className: cx('gds-masked', p.className),
       value: brFormat(mask, raw, upper),
       onChange: onChange
     }));
@@ -3021,11 +3021,11 @@
   // part: charts
   // @exports Sparkline, BarChart, LineChart
   var CHARTS_SERIES = [
-    { c: 'var(--ink)', d: null },
-    { c: 'var(--ink-muted)', d: '5 3' },
-    { c: 'var(--ink-subtle)', d: '1.5 3' }
+    { c: 'var(--gds-ink)', d: null },
+    { c: 'var(--gds-ink-muted)', d: '5 3' },
+    { c: 'var(--gds-ink-subtle)', d: '1.5 3' }
   ];
-  var CHARTS_TONE = { danger: 'var(--danger)', warning: 'var(--warning)', success: 'var(--success)' };
+  var CHARTS_TONE = { danger: 'var(--gds-danger)', warning: 'var(--gds-warning)', success: 'var(--gds-success)' };
   var CHARTS_STEPS = [1, 2, 2.5, 5, 10];
 
   function chartsStyle(i) { return CHARTS_SERIES[i % CHARTS_SERIES.length]; }
@@ -3097,27 +3097,27 @@
   function chartsSwatch(i, kind) {
     var s = chartsStyle(i);
     return kind === 'bar'
-      ? h('svg', { width: 8, height: 8, 'aria-hidden': true, className: 'g-chart-sw' }, h('rect', { width: 8, height: 8, fill: s.c }))
-      : h('svg', { width: 16, height: 8, 'aria-hidden': true, className: 'g-chart-sw' }, h('line', { x1: 0, x2: 16, y1: 4, y2: 4, stroke: s.c, strokeWidth: 2, strokeDasharray: s.d || undefined }));
+      ? h('svg', { width: 8, height: 8, 'aria-hidden': true, className: 'gds-chart-sw' }, h('rect', { width: 8, height: 8, fill: s.c }))
+      : h('svg', { width: 16, height: 8, 'aria-hidden': true, className: 'gds-chart-sw' }, h('line', { x1: 0, x2: 16, y1: 4, y2: 4, stroke: s.c, strokeWidth: 2, strokeDasharray: s.d || undefined }));
   }
 
   function chartsLegend(series, kind) {
-    return h('ul', { className: 'g-chart-legend' }, series.map(function (s, i) {
+    return h('ul', { className: 'gds-chart-legend' }, series.map(function (s, i) {
       return h('li', { key: i }, chartsSwatch(i, kind), s.name);
     }));
   }
 
   function chartsTip(title, rows, x, y, w, kind) {
     var flip = x > w / 2;
-    return h('div', { className: 'g-chart-tip', 'aria-hidden': true, style: { left: flip ? x - 10 : x + 10, top: Math.max(0, y), transform: flip ? 'translateX(-100%)' : undefined } },
-      h('div', { className: 'g-chart-tip-t' }, title),
+    return h('div', { className: 'gds-chart-tip', 'aria-hidden': true, style: { left: flip ? x - 10 : x + 10, top: Math.max(0, y), transform: flip ? 'translateX(-100%)' : undefined } },
+      h('div', { className: 'gds-chart-tip-t' }, title),
       rows.map(function (r, i) {
-        return h('div', { className: 'g-chart-tip-r', key: i }, chartsSwatch(r.i, kind), h('span', { className: 'g-chart-tip-n' }, r.name), h('span', { className: 'g-chart-tip-v' }, r.value));
+        return h('div', { className: 'gds-chart-tip-r', key: i }, chartsSwatch(r.i, kind), h('span', { className: 'gds-chart-tip-n' }, r.name), h('span', { className: 'gds-chart-tip-v' }, r.value));
       }));
   }
 
   function chartsTable(label, head, rows) {
-    return h('table', { className: 'g-sr' },
+    return h('table', { className: 'gds-sr' },
       h('caption', null, label),
       h('thead', null, h('tr', null, head.map(function (c, i) { return h('th', { key: i, scope: 'col' }, c); }))),
       h('tbody', null, rows.map(function (r, i) {
@@ -3130,12 +3130,12 @@
       var col = CHARTS_TONE[t.tone || 'danger'], p = sc(t.value), txt = t.label || fmt(t.value);
       if (horiz) {
         var end = p > x1 - txt.length * 7 - 8;
-        return h('g', { key: 't' + i, className: 'g-chart-thr' },
+        return h('g', { key: 't' + i, className: 'gds-chart-thr' },
           h('line', { x1: p, x2: p, y1: y0, y2: y1, stroke: col, strokeDasharray: '4 3' }),
           h('text', { x: end ? p - 4 : p + 4, y: y0 - 6, textAnchor: end ? 'end' : 'start', fill: col }, txt));
       }
       var below = p < y0 + 14;
-      return h('g', { key: 't' + i, className: 'g-chart-thr' },
+      return h('g', { key: 't' + i, className: 'gds-chart-thr' },
         h('line', { x1: x0, x2: x1, y1: p, y2: p, stroke: col, strokeDasharray: '4 3' }),
         h('text', { x: x1 - 4, y: below ? p + 13 : p - 5, textAnchor: 'end', fill: col }, txt));
     });
@@ -3153,12 +3153,12 @@
     var d = data.map(function (v, i) { return (i ? 'L' : 'M') + px(i).toFixed(1) + ' ' + py(v).toFixed(1); }).join('');
     var last = data[n - 1];
     var summary = (p.label ? p.label + ': ' : '') + (n ? t('charts.sparkline', { n: n, last: fmt(last), lowest: fmt(lo), highest: fmt(hi) }) : t('charts.noData'));
-    return h('span', { className: cx('g-spark', p.className), role: 'img', 'aria-label': summary },
-      h('svg', { ref: ref, className: 'g-spark-svg', height: height, 'aria-hidden': true },
+    return h('span', { className: cx('gds-spark', p.className), role: 'img', 'aria-label': summary },
+      h('svg', { ref: ref, className: 'gds-spark-svg', height: height, 'aria-hidden': true },
         w > 0 && n > 0 && h(React.Fragment, null,
-          h('path', { d: d, className: 'g-spark-line' }),
-          p.showLast && h('rect', { x: px(n - 1) - 2.5, y: py(last) - 2.5, width: 5, height: 5, fill: 'var(--ink)' }))),
-      p.showLast && n > 0 && h('span', { className: 'g-spark-val', 'aria-hidden': true }, fmt(last)));
+          h('path', { d: d, className: 'gds-spark-line' }),
+          p.showLast && h('rect', { x: px(n - 1) - 2.5, y: py(last) - 2.5, width: 5, height: 5, fill: 'var(--gds-ink)' }))),
+      p.showLast && n > 0 && h('span', { className: 'gds-spark-val', 'aria-hidden': true }, fmt(last)));
   }
 
   function chartsKey(e, i, n) {
@@ -3229,8 +3229,8 @@
       var grid = tk.ticks.map(function (t) {
         var q = sc(t);
         return horiz
-          ? h('g', { key: 'g' + t }, h('line', { x1: q, x2: q, y1: y0, y2: y1, className: 'g-chart-grid' }), h('text', { x: q, y: y1 + 16, textAnchor: 'middle', className: 'g-chart-tick' }, afmt(t)))
-          : h('g', { key: 'g' + t }, h('line', { x1: x0, x2: x1, y1: q, y2: q, className: 'g-chart-grid' }), h('text', { x: x0 - 8, y: q + 4, textAnchor: 'end', className: 'g-chart-tick' }, afmt(t)));
+          ? h('g', { key: 'g' + t }, h('line', { x1: q, x2: q, y1: y0, y2: y1, className: 'gds-chart-grid' }), h('text', { x: q, y: y1 + 16, textAnchor: 'middle', className: 'gds-chart-tick' }, afmt(t)))
+          : h('g', { key: 'g' + t }, h('line', { x1: x0, x2: x1, y1: q, y2: q, className: 'gds-chart-grid' }), h('text', { x: x0 - 8, y: q + 4, textAnchor: 'end', className: 'gds-chart-tick' }, afmt(t)));
       });
       var labels = cats.map(function (c, ci) {
         if (ci % step) return null;
@@ -3238,16 +3238,16 @@
         var txt = String(c);
         if (horiz && txt.length * 6.6 > ml - 16) txt = txt.slice(0, Math.floor((ml - 16) / 6.6) - 1) + '…';
         return horiz
-          ? h('text', { key: 'c' + ci, x: x0 - 8, y: m + 4, textAnchor: 'end', className: 'g-chart-cat' }, txt)
-          : h('text', { key: 'c' + ci, x: m, y: y1 + 16, textAnchor: 'middle', className: 'g-chart-cat' }, txt);
+          ? h('text', { key: 'c' + ci, x: x0 - 8, y: m + 4, textAnchor: 'end', className: 'gds-chart-cat' }, txt)
+          : h('text', { key: 'c' + ci, x: m, y: y1 + 16, textAnchor: 'middle', className: 'gds-chart-cat' }, txt);
       });
       var hl = act !== null && (horiz
-        ? h('rect', { x: x0, y: y0 + band * act, width: x1 - x0, height: band, className: 'g-chart-hl' })
-        : h('rect', { x: x0 + band * act, y: y0, width: band, height: y1 - y0, className: 'g-chart-hl' }));
+        ? h('rect', { x: x0, y: y0 + band * act, width: x1 - x0, height: band, className: 'gds-chart-hl' })
+        : h('rect', { x: x0 + band * act, y: y0, width: band, height: y1 - y0, className: 'gds-chart-hl' }));
       var z = sc(0);
-      var svg = h('svg', { className: 'g-chart-svg', width: w, height: height, role: 'img', 'aria-label': summary },
+      var svg = h('svg', { className: 'gds-chart-svg', width: w, height: height, role: 'img', 'aria-label': summary },
         hl, grid,
-        horiz ? h('line', { x1: z, x2: z, y1: y0, y2: y1, className: 'g-chart-axis' }) : h('line', { x1: x0, x2: x1, y1: z, y2: z, className: 'g-chart-axis' }),
+        horiz ? h('line', { x1: z, x2: z, y1: y0, y2: y1, className: 'gds-chart-axis' }) : h('line', { x1: x0, x2: x1, y1: z, y2: z, className: 'gds-chart-axis' }),
         rects.map(function (r) { return h('rect', { key: r.c + '-' + r.s, x: r.x, y: r.y, width: r.w, height: r.h, fill: chartsStyle(r.s).c }); }),
         labels,
         chartsThresholds(p.thresholds, sc, horiz, x0, x1, y0, y1, fmt));
@@ -3265,10 +3265,10 @@
         tip = chartsTip(String(cats[act]), series.map(function (s, si) { return { i: si, name: s.name, value: fmt(s.data[act]) }; }), tx, ty, w, 'bar');
       }
       body = h(React.Fragment, null, svg,
-        h('div', { className: 'g-chart-hit', role: 'group', 'aria-label': t('charts.barValues', { label: title }), onPointerLeave: function (e) { if (e.pointerType === 'mouse') setHov(null); } },
+        h('div', { className: 'gds-chart-hit', role: 'group', 'aria-label': t('charts.barValues', { label: title }), onPointerLeave: function (e) { if (e.pointerType === 'mouse') setHov(null); } },
           cats.map(function (c, ci) {
             return h('div', {
-              key: 'b' + ci, className: 'g-chart-band',
+              key: 'b' + ci, className: 'gds-chart-band',
               style: horiz ? { left: x0, top: y0 + band * ci, width: x1 - x0, height: band } : { left: x0 + band * ci, top: y0, width: band, height: y1 - y0 },
               onPointerMove: function () { setClosed(false); setHov(ci); },
               onPointerDown: function () { setClosed(false); setHov(ci); }
@@ -3277,7 +3277,7 @@
           rects.map(function (r, i) {
             return h('div', {
               key: 'f' + i, ref: function (el) { refs.current[i] = el; },
-              className: 'g-chart-focus', role: 'img', tabIndex: i === focI ? 0 : -1,
+              className: 'gds-chart-focus', role: 'img', tabIndex: i === focI ? 0 : -1,
               'aria-label': cats[r.c] + (ns > 1 ? ', ' + series[r.s].name : '') + ': ' + fmt(series[r.s].data[r.c]),
               style: { left: r.x - 2, top: r.y - 2, width: Math.max(r.w, 1) + 4, height: Math.max(r.h, 1) + 4 },
               onFocus: function () { setClosed(false); setFoc({ c: r.c, s: r.s }); },
@@ -3288,9 +3288,9 @@
         tip);
     }
 
-    return h('div', { className: cx('g-chart', p.className) },
+    return h('div', { className: cx('gds-chart', p.className) },
       ns > 1 && chartsLegend(series, 'bar'),
-      h('div', { ref: ref, className: 'g-chart-plot', style: { height: height } }, body),
+      h('div', { ref: ref, className: 'gds-chart-plot', style: { height: height } }, body),
       chartsTable(title, [t('charts.category')].concat(series.map(function (s) { return s.name; })),
         cats.map(function (c, ci) { return [String(c)].concat(series.map(function (s) { return fmt(s.data[ci]); })); })));
   }
@@ -3358,11 +3358,11 @@
       }
       var grid = tk.ticks.map(function (t) {
         var q = py(t);
-        return h('g', { key: 'g' + t }, h('line', { x1: x0, x2: x1, y1: q, y2: q, className: 'g-chart-grid' }), h('text', { x: x0 - 8, y: q + 4, textAnchor: 'end', className: 'g-chart-tick' }, afmt(t)));
+        return h('g', { key: 'g' + t }, h('line', { x1: x0, x2: x1, y1: q, y2: q, className: 'gds-chart-grid' }), h('text', { x: x0 - 8, y: q + 4, textAnchor: 'end', className: 'gds-chart-tick' }, afmt(t)));
       });
       var xl = xt.map(function (t, i) {
         var q = px(t.t), anchor = i === 0 && q - t.label.length * 3.6 < x0 - 8 ? 'start' : q + t.label.length * 3.6 > w + 8 ? 'end' : 'middle';
-        return h('text', { key: 'x' + i, x: q, y: y1 + 16, textAnchor: anchor, className: 'g-chart-tick' }, t.label);
+        return h('text', { key: 'x' + i, x: q, y: y1 + 16, textAnchor: anchor, className: 'gds-chart-tick' }, t.label);
       });
       var many = n > 16;
       var lines = series.map(function (s, si) {
@@ -3370,18 +3370,18 @@
         var pts = s.data.slice().sort(function (a, b) { return chartsPoint(a.x) - chartsPoint(b.x); });
         var d = pts.map(function (q, i) { return (i ? 'L' : 'M') + px(chartsPoint(q.x)).toFixed(1) + ' ' + py(q.y).toFixed(1); }).join('');
         return h('g', { key: 's' + si },
-          h('path', { d: d, className: 'g-chart-line', stroke: st.c, strokeDasharray: st.d || undefined }),
+          h('path', { d: d, className: 'gds-chart-line', stroke: st.c, strokeDasharray: st.d || undefined }),
           !many && pts.map(function (q, i) { return h('rect', { key: i, x: px(chartsPoint(q.x)) - 2, y: py(q.y) - 2, width: 4, height: 4, fill: st.c }); }));
       });
       var cross = act !== null && h('g', { key: 'cross' },
-        h('line', { x1: px(xs[act]), x2: px(xs[act]), y1: y0, y2: y1, className: 'g-chart-cross' }),
+        h('line', { x1: px(xs[act]), x2: px(xs[act]), y1: y0, y2: y1, className: 'gds-chart-cross' }),
         series.map(function (s, si) {
           var v = lookup[si][xs[act]];
-          return v == null ? null : h('rect', { key: si, x: px(xs[act]) - 4, y: py(v) - 4, width: 8, height: 8, fill: 'var(--bg)', stroke: chartsStyle(si).c, strokeWidth: 2 });
+          return v == null ? null : h('rect', { key: si, x: px(xs[act]) - 4, y: py(v) - 4, width: 8, height: 8, fill: 'var(--gds-bg)', stroke: chartsStyle(si).c, strokeWidth: 2 });
         }));
-      var svg = h('svg', { className: 'g-chart-svg', width: w, height: height, role: 'img', 'aria-label': summary },
+      var svg = h('svg', { className: 'gds-chart-svg', width: w, height: height, role: 'img', 'aria-label': summary },
         grid, xl,
-        h('line', { x1: x0, x2: x1, y1: y1, y2: y1, className: 'g-chart-axis' }),
+        h('line', { x1: x0, x2: x1, y1: y1, y2: y1, className: 'gds-chart-axis' }),
         chartsThresholds(p.thresholds, py, false, x0, x1, y0, y1, fmt),
         lines, cross);
       var tip = null;
@@ -3394,12 +3394,12 @@
       }
       var bw = n < 2 ? x1 - x0 : (x1 - x0) / (n - 1);
       body = h(React.Fragment, null, svg,
-        h('div', { className: 'g-chart-hit', role: 'group', 'aria-label': t('charts.linePoints', { label: title }), onPointerLeave: function (e) { if (e.pointerType === 'mouse') setHov(null); } },
+        h('div', { className: 'gds-chart-hit', role: 'group', 'aria-label': t('charts.linePoints', { label: title }), onPointerLeave: function (e) { if (e.pointerType === 'mouse') setHov(null); } },
           xs.map(function (t, i) {
             var left = Math.max(x0 - 4, px(t) - bw / 2), right = Math.min(x1 + 4, px(t) + bw / 2);
             return h('div', {
               key: i, ref: function (el) { refs.current[i] = el; },
-              className: 'g-chart-focus g-chart-focus--col', role: 'img', tabIndex: i === tabI ? 0 : -1,
+              className: 'gds-chart-focus gds-chart-focus--col', role: 'img', tabIndex: i === tabI ? 0 : -1,
               'aria-label': xfmt(t, true) + ': ' + series.map(function (s, si) { var v = lookup[si][t]; return s.name + ' ' + (v == null ? '-' : fmt(v)); }).join(', '),
               style: { left: left, top: y0, width: right - left, height: y1 - y0 },
               onPointerMove: function () { setClosed(false); setHov(i); },
@@ -3413,9 +3413,9 @@
     }
 
     var head = [t('charts.point')].concat(series.map(function (s) { return s.name; }));
-    return h('div', { className: cx('g-chart', p.className) },
+    return h('div', { className: cx('gds-chart', p.className) },
       series.length > 1 && chartsLegend(series, 'line'),
-      h('div', { ref: ref, className: 'g-chart-plot', style: { height: height } }, body),
+      h('div', { ref: ref, className: 'gds-chart-plot', style: { height: height } }, body),
       chartsTable(title, head, xs.map(function (t, i) {
         return [xfmt(t, true)].concat(series.map(function (s, si) { var v = lookup[si][t]; return v == null ? '-' : fmt(v); }));
       })));
@@ -3465,9 +3465,9 @@
       if (e.shiftKey && p.onSelect) p.onSelect();
       else if (p.onTrigger) p.onTrigger();
     }
-    return h('div', { className: cx('g-pad-cell', p.className) },
+    return h('div', { className: cx('gds-pad-cell', p.className) },
       h('button', Object.assign({ type: 'button' }, rest, {
-        className: cx('g-pad', p.selected && 'is-selected', p.active && 'is-active'),
+        className: cx('gds-pad', p.selected && 'is-selected', p.active && 'is-active'),
         disabled: p.disabled,
         'aria-pressed': hasState ? !!p.active : undefined,
         'aria-current': p.selected ? 'true' : undefined,
@@ -3483,23 +3483,23 @@
           if (!p.disabled) p.onSelect();
         }
       }),
-        h('span', { className: 'g-pad-top' },
+        h('span', { className: 'gds-pad-top' },
           p.icon ? h(Icon, { name: p.icon }) : h('span'),
-          p.shortcut && h('kbd', { className: 'g-kbd' }, p.shortcut)),
-        h('span', { className: 'g-pad-text' },
-          h('span', { className: 'g-pad-label' }, p.label),
-          p.meta && h('span', { className: 'g-pad-meta' }, p.meta))),
-      p.onSelect && h('span', { id: auto, className: 'g-sr' }, t('pad.help')),
-      p.active && h(Progress, { className: 'g-pad-bar', value: p.progress == null ? 0 : Math.max(0, Math.min(100, p.progress)), label: t('pad.progress', { name: p.label }) }));
+          p.shortcut && h('kbd', { className: 'gds-kbd' }, p.shortcut)),
+        h('span', { className: 'gds-pad-text' },
+          h('span', { className: 'gds-pad-label' }, p.label),
+          p.meta && h('span', { className: 'gds-pad-meta' }, p.meta))),
+      p.onSelect && h('span', { id: auto, className: 'gds-sr' }, t('pad.help')),
+      p.active && h(Progress, { className: 'gds-pad-bar', value: p.progress == null ? 0 : Math.max(0, Math.min(100, p.progress)), label: t('pad.progress', { name: p.label }) }));
   }
 
   function PadGrid(p) {
     var ref = useRef(null);
-    var SEL = '.g-pad';
+    var SEL = '.gds-pad';
     useEffect(function () { controlsRove(ref.current, SEL, document.activeElement); });
     return h('div', {
-      ref: ref, role: 'group', 'aria-label': p.label, className: cx('g-padgrid', p.className),
-      style: { '--g-min': (p.minWidth || 190) + 'px' },
+      ref: ref, role: 'group', 'aria-label': p.label, className: cx('gds-padgrid', p.className),
+      style: { '--gds-min': (p.minWidth || 190) + 'px' },
       onFocus: function (e) { if (e.target.matches && e.target.matches(SEL)) controlsRove(ref.current, SEL, e.target); },
       onKeyDown: function (e) { if (e.target.matches && e.target.matches(SEL)) controlsMove(ref.current, SEL, e, true); }
     }, p.children);
@@ -3516,15 +3516,15 @@
       setValue(nv);
       if (p.onChange) p.onChange(nv);
     }
-    var SEL = '.g-tile';
+    var SEL = '.gds-tile';
     useEffect(function () { controlsRove(ref.current, SEL, document.activeElement); });
     var style = {};
-    if (p.columns) style['--g-cols'] = p.columns;
-    else style['--g-min'] = (p.minWidth || (sm ? 52 : 160)) + 'px';
-    if (!sm) style['--g-aspect'] = p.aspect || '16/10';
+    if (p.columns) style['--gds-cols'] = p.columns;
+    else style['--gds-min'] = (p.minWidth || (sm ? 52 : 160)) + 'px';
+    if (!sm) style['--gds-aspect'] = p.aspect || '16/10';
     return h('div', {
       ref: ref, role: multi ? 'group' : 'radiogroup', 'aria-label': p.label,
-      className: cx('g-tiles', sm && 'g-tiles--sm', p.columns && 'has-cols', p.className), style: style,
+      className: cx('gds-tiles', sm && 'gds-tiles--sm', p.columns && 'has-cols', p.className), style: style,
       onFocus: function (e) { if (e.target.matches && e.target.matches(SEL)) controlsRove(ref.current, SEL, e.target); },
       onKeyDown: function (e) {
         if (!e.target.matches || !e.target.matches(SEL)) return;
@@ -3535,18 +3535,18 @@
       var on = isOn(it.value);
       return h('button', {
         key: it.value, type: 'button', role: multi ? 'checkbox' : 'radio', 'aria-checked': on, 'data-v': it.value,
-        disabled: it.disabled, tabIndex: -1, className: cx('g-tile', on && 'is-on'),
+        disabled: it.disabled, tabIndex: -1, className: cx('gds-tile', on && 'is-on'),
         'aria-label': sm ? it.label : undefined, title: sm ? it.label : undefined,
         onClick: function () { pick(it.value); }
       },
-        h('span', { className: 'g-tile-pic' },
+        h('span', { className: 'gds-tile-pic' },
           it.preview ? it.preview
             : it.image ? h('img', { src: it.image, alt: '', draggable: false })
             : it.icon ? h(Icon, { name: it.icon, size: sm ? 20 : 32 }) : null,
-          !sm && on && h('span', { className: 'g-tile-mark', 'aria-hidden': true }, h(Icon, { name: 'check', size: 14 }))),
-        !sm && h('span', { className: 'g-tile-text' },
-          h('span', { className: 'g-tile-title' }, it.label),
-          it.description && h('span', { className: 'g-tile-desc' }, it.description)));
+          !sm && on && h('span', { className: 'gds-tile-mark', 'aria-hidden': true }, h(Icon, { name: 'check', size: 14 }))),
+        !sm && h('span', { className: 'gds-tile-text' },
+          h('span', { className: 'gds-tile-title' }, it.label),
+          it.description && h('span', { className: 'gds-tile-desc' }, it.description)));
     }));
   }
 
@@ -3580,7 +3580,7 @@
     var rest = omit(p, ['pressed', 'defaultPressed', 'onPressedChange', 'holdThreshold', 'releaseDelay', 'icon', 'variant', 'size', 'className', 'children', 'disabled']);
     return h(React.Fragment, null,
       h('button', Object.assign({ type: 'button' }, rest, {
-        className: cx('g-btn g-hold', 'g-btn--' + (p.variant || 'secondary'), 'g-btn--' + (p.size || 'md'), p.className),
+        className: cx('gds-btn gds-hold', 'gds-btn--' + (p.variant || 'secondary'), 'gds-btn--' + (p.size || 'md'), p.className),
         disabled: p.disabled, 'aria-pressed': on, 'aria-describedby': auto,
         onPointerDown: function (e) {
           if (e.button !== 0 || p.disabled) return;
@@ -3607,7 +3607,7 @@
       }),
         p.icon && h(Icon, { name: p.icon }),
         p.children),
-      h('span', { id: auto, className: 'g-sr' }, t('hold.help')));
+      h('span', { id: auto, className: 'gds-sr' }, t('hold.help')));
   }
 
   // part: dates
@@ -3642,25 +3642,25 @@
     var today = new Date(), cells = [];
     for (var i = 0; i < 42; i++) cells.push(addDays(first, i - lead));
     function nav(dir, label, icon) {
-      return h('button', { type: 'button', className: 'g-btn g-btn--ghost g-cal-nav', 'aria-label': label, onClick: function () { p.onNav(dir); } }, h(Icon, { name: icon }));
+      return h('button', { type: 'button', className: 'gds-btn gds-btn--ghost gds-cal-nav', 'aria-label': label, onClick: function () { p.onNav(dir); } }, h(Icon, { name: icon }));
     }
-    var spacer = h('span', { className: 'g-cal-nav', 'aria-hidden': true });
-    return h('div', { className: 'g-drp-month' },
-      h('div', { className: 'g-cal-head' },
+    var spacer = h('span', { className: 'gds-cal-nav', 'aria-hidden': true });
+    return h('div', { className: 'gds-drp-month' },
+      h('div', { className: 'gds-cal-head' },
         p.showPrev ? nav(-1, t('calendar.previous'), 'left') : spacer,
-        h('div', { className: 'g-cal-title', 'aria-live': 'polite' }, title),
+        h('div', { className: 'gds-cal-title', 'aria-live': 'polite' }, title),
         p.showNext ? nav(1, t('calendar.next'), 'right') : spacer),
-      h('div', { className: 'g-cal-grid' },
-        cells.slice(0, 7).map(function (d, j) { return h('div', { key: 'w' + j, className: 'g-cal-wd', 'aria-hidden': true }, wd.format(d)); }),
+      h('div', { className: 'gds-cal-grid' },
+        cells.slice(0, 7).map(function (d, j) { return h('div', { key: 'w' + j, className: 'gds-cal-wd', 'aria-hidden': true }, wd.format(d)); }),
         cells.map(function (d) {
-          if (d.getMonth() !== m) return h('div', { key: toISO(d), className: 'g-drp-pad', 'aria-hidden': true });
+          if (d.getMonth() !== m) return h('div', { key: toISO(d), className: 'gds-drp-pad', 'aria-hidden': true });
           var isStart = sameDay(d, p.lo), isEnd = sameDay(d, p.hi);
           var inside = p.lo && p.hi && d > p.lo && d < p.hi;
           var isToday = sameDay(d, today);
           return h('button', {
             key: toISO(d), type: 'button',
             tabIndex: sameDay(d, p.focus) ? 0 : -1,
-            className: cx('g-day', inside && 'is-range', isToday && 'is-today'),
+            className: cx('gds-day', inside && 'is-range', isToday && 'is-today'),
             'aria-pressed': isStart || isEnd,
             'aria-current': isToday ? 'date' : undefined,
             'aria-label': full.format(d),
@@ -3700,8 +3700,8 @@
 
     useEffect(function () {
       var box = months.current; if (!open || !box) return;
-      if (!userOpen.current && !(document.activeElement && box.contains(document.activeElement) && document.activeElement.classList.contains('g-day'))) return;
-      var b = box.querySelector('.g-day[tabindex="0"]'); if (b) b.focus({ preventScroll: true });
+      if (!userOpen.current && !(document.activeElement && box.contains(document.activeElement) && document.activeElement.classList.contains('gds-day'))) return;
+      var b = box.querySelector('.gds-day[tabindex="0"]'); if (b) b.focus({ preventScroll: true });
     }, [focus.getTime(), open]);
 
     function reveal(d, v) {
@@ -3747,7 +3747,7 @@
       else if (e.key === 'PageDown') d = addMonths(focus, 1);
       else if (e.key === 'Home') d = addDays(focus, -dow);
       else if (e.key === 'End') d = addDays(focus, 6 - dow);
-      if (d && e.target.classList && e.target.classList.contains('g-day')) { e.preventDefault(); setFocus(d); }
+      if (d && e.target.classList && e.target.classList.contains('gds-day')) { e.preventDefault(); setFocus(d); }
     }
 
     var shown = anchor ? (hover || focus) : null;
@@ -3759,29 +3759,29 @@
 
     return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
       h('div', {
-        className: 'g-pop-wrap', ref: wrap,
+        className: 'gds-pop-wrap', ref: wrap,
         onKeyDown: function (e) { if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); close(); } }
       },
         h('button', {
           type: 'button', id: id, ref: btn, disabled: p.disabled,
-          className: 'g-input g-trigger',
+          className: 'gds-input gds-trigger',
           'aria-haspopup': 'dialog', 'aria-expanded': open,
           'aria-invalid': p.error ? true : undefined,
           'aria-describedby': (p.error || p.hint) ? id + '-d' : undefined,
           onClick: toggle,
           onKeyDown: function (e) { if (e.key === 'ArrowDown' && !open) { e.preventDefault(); toggle(); } }
         },
-          h('span', { className: label ? 'g-value g-tnum' : 'g-placeholder' }, label || (p.placeholder || t('dateRange.placeholder'))),
+          h('span', { className: label ? 'gds-value gds-tnum' : 'gds-placeholder' }, label || (p.placeholder || t('dateRange.placeholder'))),
           h(Icon, { name: 'calendar' })),
-        open && h('div', { className: 'g-pop g-pop--fit g-drp', role: 'dialog', 'aria-label': p.label || t('dateRange.label'), onKeyDown: onKey },
-          presets.length > 0 && h('div', { className: 'g-drp-presets' },
+        open && h('div', { className: 'gds-pop gds-pop--fit gds-drp', role: 'dialog', 'aria-label': p.label || t('dateRange.label'), onKeyDown: onKey },
+          presets.length > 0 && h('div', { className: 'gds-drp-presets' },
             presets.map(function (pr) {
               var v = typeof pr.value === 'function' ? pr.value() : pr.value;
               var off = (min && fromISO(v.end) < min) || (max && fromISO(v.start) > max);
               var on = !!value && value.start === v.start && value.end === v.end;
-              return h('button', { key: pr.label, type: 'button', className: 'g-drp-preset', 'aria-pressed': on, disabled: off, onClick: function () { commit(v); } }, pr.label);
+              return h('button', { key: pr.label, type: 'button', className: 'gds-drp-preset', 'aria-pressed': on, disabled: off, onClick: function () { commit(v); } }, pr.label);
             })),
-          h('div', { className: 'g-drp-months', ref: months, onPointerLeave: function () { setHover(null); } },
+          h('div', { className: 'gds-drp-months', ref: months, onPointerLeave: function () { setHover(null); } },
             panels.map(function (mo, i) {
               return h(DateRangeMonth, {
                 key: i, month: mo, focus: focus, lo: lo, hi: hi, min: min, max: max,
@@ -3796,22 +3796,22 @@
     var t = useT();
     var steps = p.steps || [], cur = p.current || 0;
     var vertical = p.orientation === 'vertical';
-    return h('ol', { className: cx('g-stepper', vertical && 'g-stepper--v', p.className), 'aria-label': p.label },
+    return h('ol', { className: cx('gds-stepper', vertical && 'gds-stepper--v', p.className), 'aria-label': p.label },
       steps.map(function (s, i) {
         var state = s.error ? 'error' : i < cur ? 'complete' : i === cur ? 'current' : 'upcoming';
         var clickable = !!p.onStepClick && i < cur;
         var icon = state === 'complete' ? h(Icon, { name: 'check' }) : state === 'error' ? h(Icon, { name: 'danger' }) : i + 1;
         var body = [
-          h('span', { key: 'i', className: 'g-step-mark g-tnum' }, icon),
-          h('span', { key: 't', className: 'g-step-text' },
-            h('span', { className: 'g-step-label' }, s.label),
-            s.description && h('span', { className: 'g-step-desc' }, s.description),
-            (state === 'complete' || state === 'error') && h('span', { className: 'g-sr' }, t(state === 'error' ? 'stepper.error' : 'stepper.complete')))
+          h('span', { key: 'i', className: 'gds-step-mark gds-tnum' }, icon),
+          h('span', { key: 't', className: 'gds-step-text' },
+            h('span', { className: 'gds-step-label' }, s.label),
+            s.description && h('span', { className: 'gds-step-desc' }, s.description),
+            (state === 'complete' || state === 'error') && h('span', { className: 'gds-sr' }, t(state === 'error' ? 'stepper.error' : 'stepper.complete')))
         ];
-        return h('li', { key: i, className: cx('g-step', 'is-' + state, state === 'error' && i === cur && 'is-current'), 'aria-current': i === cur ? 'step' : undefined },
+        return h('li', { key: i, className: cx('gds-step', 'is-' + state, state === 'error' && i === cur && 'is-current'), 'aria-current': i === cur ? 'step' : undefined },
           clickable
-            ? h('button', { type: 'button', className: 'g-step-in', onClick: function () { p.onStepClick(i); } }, body)
-            : h('div', { className: 'g-step-in' }, body));
+            ? h('button', { type: 'button', className: 'gds-step-in', onClick: function () { p.onStepClick(i); } }, body)
+            : h('div', { className: 'gds-step-in' }, body));
       }));
   }
 
@@ -3854,7 +3854,7 @@
         footer: h(React.Fragment, null,
           h(Button, { id: auto + 'c', 'data-autofocus': true, disabled: busy, onClick: function () { change(false); } }, p.cancelLabel || t('extras.alertDialog.cancel', 'Cancel')),
           h(Button, { variant: p.destructive ? 'danger' : 'primary', loading: busy, onClick: run }, p.actionLabel || t('extras.alertDialog.confirm', 'Confirm')))
-      }, p.children, err && h(Alert, { tone: 'danger', className: 'g-ad-error' }, err));
+      }, p.children, err && h(Alert, { tone: 'danger', className: 'gds-ad-error' }, err));
     }
 
     function HoverCard(p) {
@@ -3869,7 +3869,7 @@
       var openDelay = p.openDelay == null ? 700 : p.openDelay, closeDelay = p.closeDelay == null ? 300 : p.closeDelay;
       function mouse(e, v) { if (e.pointerType !== 'touch') later(v, v ? openDelay : closeDelay); }
       return h('span', {
-        ref: wrap, className: 'g-pop-wrap g-inline',
+        ref: wrap, className: 'gds-pop-wrap gds-inline',
         onPointerEnter: function (e) { mouse(e, true); },
         onPointerLeave: function (e) { mouse(e, false); },
         onFocus: function () { later(true, openDelay); },
@@ -3878,7 +3878,7 @@
       },
         React.cloneElement(p.trigger, { 'aria-describedby': open ? auto : undefined }),
         open && h('div', {
-          id: auto, className: cx('g-pop g-hovercard', p.align === 'end' && 'is-end', p.className),
+          id: auto, className: cx('gds-pop gds-hovercard', p.align === 'end' && 'is-end', p.className),
           style: p.width ? { width: p.width } : undefined
         }, p.children));
     }
@@ -3890,13 +3890,13 @@
       var trend = p.trend || 'flat', good = p.good || 'up';
       var tone = p.tone || (trend === 'flat' ? 'neutral' : trend === good ? 'success' : 'danger');
       var dir = trend === 'up' ? t('extras.stat.up', 'Up') : trend === 'down' ? t('extras.stat.down', 'Down') : t('extras.stat.flat', 'No change');
-      return h('div', { className: cx('g-card g-stat', p.className) },
-        h('p', { className: 'g-stat-label' }, p.label),
-        h('div', { className: 'g-stat-value' }, p.value),
-        (p.delta || p.caption) && h('div', { className: 'g-stat-meta' },
-          p.delta && h(Badge, { tone: tone }, h(Icon, { name: STAT_ICON[trend], size: 12 }), h('span', { className: 'g-sr' }, dir + ' '), p.delta),
-          p.caption && h('span', { className: 'g-stat-caption' }, p.caption)),
-        p.sparkline && h('div', { className: 'g-stat-spark' }, p.sparkline));
+      return h('div', { className: cx('gds-card gds-stat', p.className) },
+        h('p', { className: 'gds-stat-label' }, p.label),
+        h('div', { className: 'gds-stat-value' }, p.value),
+        (p.delta || p.caption) && h('div', { className: 'gds-stat-meta' },
+          p.delta && h(Badge, { tone: tone }, h(Icon, { name: STAT_ICON[trend], size: 12 }), h('span', { className: 'gds-sr' }, dir + ' '), p.delta),
+          p.caption && h('span', { className: 'gds-stat-caption' }, p.caption)),
+        p.sparkline && h('div', { className: 'gds-stat-spark' }, p.sparkline));
     }
 
     function Timeline(p) {
@@ -3906,19 +3906,19 @@
       var cut = p.limit && items.length > p.limit && !expanded;
       var shown = cut ? items.slice(0, p.limit) : items;
       var label = { success: t('extras.timeline.status.success', 'Completed'), warning: t('extras.timeline.status.warning', 'Needs attention'), danger: t('extras.timeline.status.danger', 'Failed'), current: t('extras.timeline.status.current', 'Current') };
-      return h('div', { className: cx('g-tl', p.compact && 'is-compact', p.className) },
-        h('ol', { className: 'g-tl-list', 'aria-label': p.label }, shown.map(function (it, i) {
-          return h('li', { key: it.id == null ? i : it.id, className: cx('g-tl-item', it.status && 'is-' + it.status) },
-            h('span', { className: 'g-tl-mark', 'aria-hidden': true }, it.icon && h(Icon, { name: it.icon, size: 12 })),
-            h('div', { className: 'g-tl-body' },
-              h('div', { className: 'g-tl-head' },
-                h('strong', { className: 'g-tl-title' }, it.title),
-                it.status && label[it.status] && h('span', { className: 'g-sr' }, ' (' + label[it.status] + ')'),
-                it.time && h('time', { className: 'g-tl-time', dateTime: it.dateTime }, it.time)),
-              it.description && h('div', { className: 'g-tl-desc' }, it.description)));
+      return h('div', { className: cx('gds-tl', p.compact && 'is-compact', p.className) },
+        h('ol', { className: 'gds-tl-list', 'aria-label': p.label }, shown.map(function (it, i) {
+          return h('li', { key: it.id == null ? i : it.id, className: cx('gds-tl-item', it.status && 'is-' + it.status) },
+            h('span', { className: 'gds-tl-mark', 'aria-hidden': true }, it.icon && h(Icon, { name: it.icon, size: 12 })),
+            h('div', { className: 'gds-tl-body' },
+              h('div', { className: 'gds-tl-head' },
+                h('strong', { className: 'gds-tl-title' }, it.title),
+                it.status && label[it.status] && h('span', { className: 'gds-sr' }, ' (' + label[it.status] + ')'),
+                it.time && h('time', { className: 'gds-tl-time', dateTime: it.dateTime }, it.time)),
+              it.description && h('div', { className: 'gds-tl-desc' }, it.description)));
         })),
         p.limit && items.length > p.limit && h(Button, {
-          variant: 'ghost', size: 'sm', className: 'g-tl-more', 'aria-expanded': expanded,
+          variant: 'ghost', size: 'sm', className: 'gds-tl-more', 'aria-expanded': expanded,
           onClick: function () { setExpanded(!expanded); }
         }, expanded ? t('extras.timeline.showLess', 'Show less') : t('extras.timeline.showMore', 'Show more')));
     }
@@ -3931,17 +3931,17 @@
       var t = useT(), locale = useLocale(p.locale);
       var d = p.time == null ? null : new Date(p.time);
       var stateLabel = { sent: t('extras.chat.sent', 'Sent'), delivered: t('extras.chat.delivered', 'Delivered'), read: t('extras.chat.read', 'Read') };
-      return h('div', { className: cx('g-chat-msg', p.own && 'is-own', p.grouped && 'is-grouped', p.className) },
-        !p.grouped && h('div', { className: 'g-chat-meta' },
-          !p.own && p.author && h('strong', { className: 'g-chat-author' }, p.author),
-          d && h('time', { className: 'g-chat-time', dateTime: d.toISOString() }, chatTime(d, locale))),
-        h('div', { className: 'g-chat-bubble' },
-          p.children && h('div', { className: 'g-chat-text' }, p.children),
-          p.attachments && p.attachments.length > 0 && h('ul', { className: 'g-chat-files' }, p.attachments.map(function (a, i) {
-            var inner = [h(Icon, { key: 'i', name: 'description' }), h('span', { key: 'n', className: 'g-chat-file-name' }, a.name), a.size && h('span', { key: 's', className: 'g-chat-file-size' }, a.size)];
-            return h('li', { key: i }, a.href ? h('a', { className: 'g-chat-file', href: a.href, download: a.name }, inner) : h('span', { className: 'g-chat-file' }, inner));
+      return h('div', { className: cx('gds-chat-msg', p.own && 'is-own', p.grouped && 'is-grouped', p.className) },
+        !p.grouped && h('div', { className: 'gds-chat-meta' },
+          !p.own && p.author && h('strong', { className: 'gds-chat-author' }, p.author),
+          d && h('time', { className: 'gds-chat-time', dateTime: d.toISOString() }, chatTime(d, locale))),
+        h('div', { className: 'gds-chat-bubble' },
+          p.children && h('div', { className: 'gds-chat-text' }, p.children),
+          p.attachments && p.attachments.length > 0 && h('ul', { className: 'gds-chat-files' }, p.attachments.map(function (a, i) {
+            var inner = [h(Icon, { key: 'i', name: 'description' }), h('span', { key: 'n', className: 'gds-chat-file-name' }, a.name), a.size && h('span', { key: 's', className: 'gds-chat-file-size' }, a.size)];
+            return h('li', { key: i }, a.href ? h('a', { className: 'gds-chat-file', href: a.href, download: a.name }, inner) : h('span', { className: 'gds-chat-file' }, inner));
           })),
-          p.own && p.status && h('span', { className: cx('g-chat-state', 'is-' + p.status), role: 'img', 'aria-label': stateLabel[p.status] }, h(Icon, { name: CHAT_STATE[p.status], size: 14 }))));
+          p.own && p.status && h('span', { className: cx('gds-chat-state', 'is-' + p.status), role: 'img', 'aria-label': stateLabel[p.status] }, h(Icon, { name: CHAT_STATE[p.status], size: 14 }))));
     }
 
     function ChatThread(p) {
@@ -3972,7 +3972,7 @@
       var prev = null, rows = [];
       msgs.forEach(function (m) {
         var d = new Date(m.time), newDay = !prev || !sameDay(prev.d, d);
-        if (newDay) rows.push(h('div', { key: 'day' + m.id, role: 'separator', className: 'g-chat-day' }, h('span', null, dayLabel(d))));
+        if (newDay) rows.push(h('div', { key: 'day' + m.id, role: 'separator', className: 'gds-chat-day' }, h('span', null, dayLabel(d))));
         var grouped = !newDay && prev.m.author === m.author && !!prev.m.own === !!m.own && d - prev.d < 5 * 60000;
         rows.push(h(ChatMessage, {
           key: m.id, author: m.author, own: m.own, time: m.time, status: m.status, attachments: m.attachments, grouped: grouped, locale: locale
@@ -3980,13 +3980,13 @@
         prev = { m: m, d: d };
       });
 
-      return h('div', { className: cx('g-chat', p.className) },
+      return h('div', { className: cx('gds-chat', p.className) },
         h('div', {
-          ref: box, role: 'log', 'aria-live': 'off', 'aria-label': p.label || t('extras.chat.messages', 'Messages'), tabIndex: 0, className: 'g-chat-list g-scroll',
+          ref: box, role: 'log', 'aria-live': 'off', 'aria-label': p.label || t('extras.chat.messages', 'Messages'), tabIndex: 0, className: 'gds-chat-list gds-scroll',
           style: p.height ? { height: p.height } : undefined,
           onScroll: function (e) { var el = e.currentTarget; near.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48; }
         }, rows),
-        h('div', { className: 'g-sr', 'aria-live': 'polite', role: 'status' }, said));
+        h('div', { className: 'gds-sr', 'aria-live': 'polite', role: 'status' }, said));
     }
 
     function ChatComposer(p) {
@@ -4011,10 +4011,10 @@
         if (p.onSend) p.onSend(text);
         setValue('');
       }
-      return h('div', { className: cx('g-chat-composer', p.className) },
+      return h('div', { className: cx('gds-chat-composer', p.className) },
         p.onAttach && h(IconButton, { icon: 'attach_file', 'aria-label': t('extras.chat.attach', 'Attach file'), disabled: p.disabled, onClick: p.onAttach }),
         h('textarea', {
-          ref: ref, rows: 1, value: value, disabled: p.disabled, className: 'g-input g-textarea g-chat-input',
+          ref: ref, rows: 1, value: value, disabled: p.disabled, className: 'gds-input gds-textarea gds-chat-input',
           placeholder: p.placeholder || t('extras.chat.placeholder', 'Write a message'), 'aria-label': p.label || t('extras.chat.message', 'Message'),
           onChange: function (e) { setValue(e.target.value); if (p.onChange) p.onChange(e.target.value); },
           onKeyDown: function (e) {
@@ -4056,15 +4056,15 @@
         });
       }
       var copyOn = p.copy !== false;
-      return h('figure', { className: cx('g-cb', p.lineNumbers && 'has-lines', p.className) },
-        (p.title || copyOn) && h('figcaption', { className: 'g-cb-head' },
-          h('span', { className: 'g-cb-title' }, p.title),
+      return h('figure', { className: cx('gds-cb', p.lineNumbers && 'has-lines', p.className) },
+        (p.title || copyOn) && h('figcaption', { className: 'gds-cb-head' },
+          h('span', { className: 'gds-cb-title' }, p.title),
           copyOn && h(Button, { size: 'sm', variant: 'ghost', icon: copied ? 'check' : 'content_copy', onClick: copy }, copied ? t('extras.code.copied', 'Copied') : t('extras.code.copy', 'Copy')),
-          h('span', { className: 'g-sr', role: 'status' }, copied ? t('extras.code.copied', 'Copied') : '')),
-        h('div', { className: 'g-cb-scroll g-scroll', tabIndex: 0, role: 'region', 'aria-label': p.title || t('extras.code.label', 'Code') },
-          h('pre', { className: 'g-cb-pre', style: { '--g-ln': String(lines.length).length } },
+          h('span', { className: 'gds-sr', role: 'status' }, copied ? t('extras.code.copied', 'Copied') : '')),
+        h('div', { className: 'gds-cb-scroll gds-scroll', tabIndex: 0, role: 'region', 'aria-label': p.title || t('extras.code.label', 'Code') },
+          h('pre', { className: 'gds-cb-pre', style: { '--gds-ln': String(lines.length).length } },
             h('code', { className: p.language ? 'language-' + p.language : undefined }, lines.map(function (l, i) {
-              return h('span', { key: i, className: 'g-cb-line' }, l || ' ');
+              return h('span', { key: i, className: 'gds-cb-line' }, l || ' ');
             })))));
     }
 
@@ -4075,10 +4075,10 @@
       var hs = useState(false), hidden = hs[0], setHidden = hs[1];
       var tone = p.tone || 'neutral';
       if (hidden) return null;
-      return h('div', { role: tone === 'danger' || tone === 'warning' ? 'alert' : 'status', className: cx('g-banner', 'g-banner--' + tone, p.sticky && 'is-sticky', p.className) },
+      return h('div', { role: tone === 'danger' || tone === 'warning' ? 'alert' : 'status', className: cx('gds-banner', 'gds-banner--' + tone, p.sticky && 'is-sticky', p.className) },
         h(Icon, { name: p.icon || BANNER_ICON[tone] }),
-        h('div', { className: 'g-banner-text' }, p.title && h('strong', { className: 'g-banner-title' }, p.title), p.children),
-        p.action && h('div', { className: 'g-banner-action' }, p.action),
+        h('div', { className: 'gds-banner-text' }, p.title && h('strong', { className: 'gds-banner-title' }, p.title), p.children),
+        p.action && h('div', { className: 'gds-banner-action' }, p.action),
         p.dismissible && h(IconButton, {
           icon: 'close', variant: 'ghost', size: 'sm', 'aria-label': t('extras.banner.dismiss', 'Dismiss'),
           onClick: function () { setHidden(true); if (p.onDismiss) p.onDismiss(); }
@@ -4107,7 +4107,7 @@
   }
 
   function flowEdgeClass(style, tone) {
-    return 'g-flow-edge g-flow-edge--' + (style || 'solid') + ' g-flow-tone--' + (tone || 'ink');
+    return 'gds-flow-edge gds-flow-edge--' + (style || 'solid') + ' gds-flow-tone--' + (tone || 'ink');
   }
 
   function FlowGraph(p) {
@@ -4228,53 +4228,53 @@
     }
 
     var minW = columns.length * 160 + Math.max(0, columns.length - 1) * 40;
-    var head = (p.title || p.description || p.actions) && h('header', { className: 'g-flow-head' },
-      h('div', { className: 'g-flow-headtext' },
-        p.title && h('h3', { className: 'g-card-title', id: uid + '-t' }, p.title),
-        p.description && h('p', { className: 'g-card-desc' }, p.description)),
+    var head = (p.title || p.description || p.actions) && h('header', { className: 'gds-flow-head' },
+      h('div', { className: 'gds-flow-headtext' },
+        p.title && h('h3', { className: 'gds-card-title', id: uid + '-t' }, p.title),
+        p.description && h('p', { className: 'gds-card-desc' }, p.description)),
       p.actions);
 
-    return h('section', { className: cx('g-flow', p.className), 'aria-labelledby': p.title ? uid + '-t' : undefined, 'aria-label': p.title ? undefined : p.label || t('flow.label') },
+    return h('section', { className: cx('gds-flow', p.className), 'aria-labelledby': p.title ? uid + '-t' : undefined, 'aria-label': p.title ? undefined : p.label || t('flow.label') },
       head,
-      h('div', { className: 'g-flow-scroll g-scroll' },
-        h('div', { ref: inner, className: 'g-flow-inner', style: { minWidth: minW }, onClick: onRootClick, onKeyDown: onKeyDown },
-          geo && h('svg', { className: 'g-flow-svg', width: geo.w, height: geo.h, viewBox: '0 0 ' + geo.w + ' ' + geo.h, 'aria-hidden': true, focusable: 'false' },
+      h('div', { className: 'gds-flow-scroll gds-scroll' },
+        h('div', { ref: inner, className: 'gds-flow-inner', style: { minWidth: minW }, onClick: onRootClick, onKeyDown: onKeyDown },
+          geo && h('svg', { className: 'gds-flow-svg', width: geo.w, height: geo.h, viewBox: '0 0 ' + geo.w + ' ' + geo.h, 'aria-hidden': true, focusable: 'false' },
             edges.map(function (e, i) {
               var a = geo.pos[e.from], b = geo.pos[e.to];
               if (!a || !b) return null;
               var d = flowPath(a.x2, a.y, b.x1, b.y), solid = (e.style || 'solid') === 'solid';
-              return h('g', { key: i, className: cx('g-flow-edgeg', path && !path.edges[i] && 'is-dim') },
+              return h('g', { key: i, className: cx('gds-flow-edgeg', path && !path.edges[i] && 'is-dim') },
                 h('path', { d: d, className: flowEdgeClass(e.style, e.tone) }),
-                e.animated && solid && h('path', { d: d, className: 'g-flow-flow g-flow-tone--' + (e.tone || 'ink') }));
+                e.animated && solid && h('path', { d: d, className: 'gds-flow-flow gds-flow-tone--' + (e.tone || 'ink') }));
             })),
-          h('div', { className: 'g-flow-cols' },
+          h('div', { className: 'gds-flow-cols' },
             columns.map(function (c, ci) {
-              return h('div', { key: c.id, role: 'group', 'aria-label': c.label, className: 'g-flow-col' },
-                h('div', { className: 'g-flow-colhead' }, c.icon && h(Icon, { name: c.icon }), h('span', null, c.label)),
-                h('div', { className: cx('g-flow-colbody', c.align === 'start' && 'is-start') },
+              return h('div', { key: c.id, role: 'group', 'aria-label': c.label, className: 'gds-flow-col' },
+                h('div', { className: 'gds-flow-colhead' }, c.icon && h(Icon, { name: c.icon }), h('span', null, c.label)),
+                h('div', { className: cx('gds-flow-colbody', c.align === 'start' && 'is-start') },
                   colNodes[ci].map(function (n) {
                     var on = sel === n.id;
                     return h('button', {
                       key: n.id, type: 'button', ref: function (el) { els.current[n.id] = el; },
                       'data-flow-node': n.id, tabIndex: n.id === tabId ? 0 : -1, 'aria-pressed': on,
-                      className: cx('g-flow-node', 'g-flow-tone--' + (n.tone || 'ink'), on && 'is-on', path && !path.nodes[n.id] && 'is-dim'),
+                      className: cx('gds-flow-node', 'gds-flow-tone--' + (n.tone || 'ink'), on && 'is-on', path && !path.nodes[n.id] && 'is-dim'),
                       onFocus: function () { setCur(n.id); },
                       onClick: function () { select(on ? null : n.id); }
                     },
-                      n.icon && h(Icon, { name: n.icon, className: 'g-flow-nodeicon' }),
-                      h('span', { className: 'g-flow-nodetext' },
-                        h('span', { className: 'g-flow-nodetitle' }, n.title),
-                        n.subtitle && h('span', { className: 'g-flow-nodesub' }, n.subtitle)));
+                      n.icon && h(Icon, { name: n.icon, className: 'gds-flow-nodeicon' }),
+                      h('span', { className: 'gds-flow-nodetext' },
+                        h('span', { className: 'gds-flow-nodetitle' }, n.title),
+                        n.subtitle && h('span', { className: 'gds-flow-nodesub' }, n.subtitle)));
                   })));
             })))),
-      p.legend && p.legend.length > 0 && h('ul', { className: 'g-flow-legend' },
+      p.legend && p.legend.length > 0 && h('ul', { className: 'gds-flow-legend' },
         p.legend.map(function (l, i) {
-          return h('li', { key: i, className: 'g-flow-legenditem' },
+          return h('li', { key: i, className: 'gds-flow-legenditem' },
             h('svg', { width: 28, height: 8, viewBox: '0 0 28 8', 'aria-hidden': true, focusable: 'false' },
               h('path', { d: 'M0,4H28', className: flowEdgeClass(l.style, l.tone) })),
             h('span', null, l.label));
         })),
-      h('div', { className: 'g-sr', role: 'status', 'aria-live': 'polite' }, msg));
+      h('div', { className: 'gds-sr', role: 'status', 'aria-live': 'polite' }, msg));
   }
 
   // part: form
@@ -4602,13 +4602,13 @@
 
     var rest = omit(p, ['initialValues', 'validate', 'onSubmit', 'validateDelay', 'children', 'className']);
     return h(FormCtx.Provider, { value: ctx },
-      h('form', Object.assign({ noValidate: true }, rest, { className: cx('g-form', p.className), onSubmit: submit }),
-        showSummary && h(Alert, { tone: 'danger', className: 'g-form-summary', title: showList ? gridFmt(t('form.summary.title', 'Fix {n} errors to continue'), { n: list.length }) : undefined },
-          showList && st.formError && slots === 0 && h('p', { className: 'g-form-summary-msg' }, st.formError),
-          showList && h('ul', { className: 'g-form-summary-list' }, list.map(function (n) {
+      h('form', Object.assign({ noValidate: true }, rest, { className: cx('gds-form', p.className), onSubmit: submit }),
+        showSummary && h(Alert, { tone: 'danger', className: 'gds-form-summary', title: showList ? gridFmt(t('form.summary.title', 'Fix {n} errors to continue'), { n: list.length }) : undefined },
+          showList && st.formError && slots === 0 && h('p', { className: 'gds-form-summary-msg' }, st.formError),
+          showList && h('ul', { className: 'gds-form-summary-list' }, list.map(function (n) {
             var f = fields.current[n];
             return h('li', { key: n }, h('a', {
-              className: 'g-link', href: '#' + f.id,
+              className: 'gds-link', href: '#' + f.id,
               onClick: function (e) { e.preventDefault(); focusField(n); }
             }, f.label + ': ' + errors[n]));
           })),
@@ -4665,7 +4665,7 @@
       node = spec.own ? el : h(Field, { id: id, label: spec.labelIn ? undefined : p.label, hint: hint, error: error }, el);
     } else node = child;
 
-    return h('div', { className: 'g-formfield', ref: wrap, 'data-name': name }, node);
+    return h('div', { className: 'gds-formfield', ref: wrap, 'data-name': name }, node);
   }
 
   function FormSubmit(p) {
@@ -4688,7 +4688,7 @@
     var ctx = useFormContext();
     var addSlot = ctx.addSlot;
     useEffect(function () { return addSlot(); }, []);
-    return ctx.formError ? h(Alert, { tone: 'danger', className: cx('g-form-error', p.className) }, ctx.formError) : null;
+    return ctx.formError ? h(Alert, { tone: 'danger', className: cx('gds-form-error', p.className) }, ctx.formError) : null;
   }
 
   // part: inputs
@@ -4750,7 +4750,7 @@
     function hasFiles(e) { return Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0; }
 
     var native = h('input', {
-      type: 'file', ref: input, className: 'g-file-native', tabIndex: -1, 'aria-hidden': true,
+      type: 'file', ref: input, className: 'gds-file-native', tabIndex: -1, 'aria-hidden': true,
       accept: p.accept, multiple: p.multiple, disabled: p.disabled,
       onChange: function (e) { var l = Array.prototype.slice.call(e.target.files); e.target.value = ''; add(l); }
     });
@@ -4758,10 +4758,10 @@
     var top;
     if (compact) {
       var label = !files.length ? t('fileInput.none') : files.length === 1 ? files[0].name : t('fileInput.count', { n: files.length });
-      top = h('div', { className: 'g-file-btn' },
+      top = h('div', { className: 'gds-file-btn' },
         native,
         h(Button, { id: id, icon: 'upload', disabled: p.disabled, onClick: browse, 'aria-describedby': desc }, t(p.multiple ? 'fileInput.chooseMany' : 'fileInput.chooseOne')),
-        h('span', { className: cx('g-file-btn-name', !files.length && 'is-empty'), title: label }, label),
+        h('span', { className: cx('gds-file-btn-name', !files.length && 'is-empty'), title: label }, label),
         files.length > 0 && h(IconButton, {
           icon: 'close', variant: 'ghost', size: 'sm', disabled: p.disabled,
           'aria-label': files.length === 1 ? t('fileInput.remove', { name: files[0].name }) : t('fileInput.removeAll'),
@@ -4769,34 +4769,34 @@
         }));
     } else {
       top = h('div', {
-        className: cx('g-drop', over && 'is-over', p.disabled && 'is-disabled'),
+        className: cx('gds-drop', over && 'is-over', p.disabled && 'is-disabled'),
         onDragEnter: function (e) { if (p.disabled || !hasFiles(e)) return; e.preventDefault(); setOver(true); },
         onDragOver: function (e) { if (p.disabled || !hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; setOver(true); },
         onDragLeave: function (e) { if (!e.currentTarget.contains(e.relatedTarget)) setOver(false); },
         onDrop: function (e) { e.preventDefault(); setOver(false); add(e.dataTransfer.files); }
       },
         native,
-        h(Icon, { name: 'upload', className: 'g-drop-icon' }),
-        h('div', { className: 'g-drop-text' }, t('fileInput.drop') + ' ',
-          h('button', { type: 'button', id: id, className: 'g-drop-browse', disabled: p.disabled, onClick: browse, 'aria-describedby': desc }, t('fileInput.browse'))));
+        h(Icon, { name: 'upload', className: 'gds-drop-icon' }),
+        h('div', { className: 'gds-drop-text' }, t('fileInput.drop') + ' ',
+          h('button', { type: 'button', id: id, className: 'gds-drop-browse', disabled: p.disabled, onClick: browse, 'aria-describedby': desc }, t('fileInput.browse'))));
     }
 
     return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
       top,
-      rejected.length > 0 && h('div', { className: 'g-file-rejected g-error', role: 'alert' },
+      rejected.length > 0 && h('div', { className: 'gds-file-rejected gds-error', role: 'alert' },
         rejected.map(function (m, i) { return h('p', { key: i }, m); })),
-      !compact && files.length > 0 && h('ul', { className: 'g-files', 'aria-label': t('fileInput.list') }, files.map(function (f, i) {
+      !compact && files.length > 0 && h('ul', { className: 'gds-files', 'aria-label': t('fileInput.list') }, files.map(function (f, i) {
         var st = prog[f.name], busy = st && (st.status === 'uploading' || (!st.status && st.value != null));
-        return h('li', { key: f.name + i, className: 'g-file' },
-          h(Icon, { name: 'description', className: 'g-file-icon' }),
-          h('span', { className: 'g-file-name', title: f.name }, f.name),
-          h('span', { className: 'g-file-size g-mono' }, inputsSize(f.size)),
-          st && h('span', { className: cx('g-file-status', st.status === 'done' && 'is-done', st.status === 'error' && 'is-error') },
-            busy && st.value != null && h('span', { className: 'g-mono g-tnum' }, Math.round(st.value) + '%'),
+        return h('li', { key: f.name + i, className: 'gds-file' },
+          h(Icon, { name: 'description', className: 'gds-file-icon' }),
+          h('span', { className: 'gds-file-name', title: f.name }, f.name),
+          h('span', { className: 'gds-file-size gds-mono' }, inputsSize(f.size)),
+          st && h('span', { className: cx('gds-file-status', st.status === 'done' && 'is-done', st.status === 'error' && 'is-error') },
+            busy && st.value != null && h('span', { className: 'gds-mono gds-tnum' }, Math.round(st.value) + '%'),
             st.status === 'done' && [h(Icon, { key: 'i', name: 'check' }), st.message || t('fileInput.uploaded')],
             st.status === 'error' && (st.message || t('fileInput.failed'))),
           h(IconButton, { icon: 'close', variant: 'ghost', size: 'sm', disabled: p.disabled, 'aria-label': t('fileInput.remove', { name: f.name }), onClick: function () { removeAt(i); } }),
-          busy && h(Progress, { className: 'g-file-bar', value: st.value, label: t('fileInput.uploading', { name: f.name }) }));
+          busy && h(Progress, { className: 'gds-file-bar', value: st.value, label: t('fileInput.uploading', { name: f.name }) }));
       })));
   }
 
@@ -4844,17 +4844,17 @@
 
     var working = status === 'working', pr = p.progress;
     var label = status === 'done' ? t('download.done') : status === 'error' ? t('download.retry') : working && pr != null ? t('download.progress', { n: Math.round(pr) }) : (p.children || t('download.label'));
-    return h('span', { className: cx('g-dl', p.className) },
+    return h('span', { className: cx('gds-dl', p.className) },
       h(Button, {
         variant: p.variant, size: p.size, disabled: p.disabled, loading: working, onClick: run,
         icon: status === 'done' ? 'check' : status === 'error' ? 'refresh' : 'download',
-        className: 'g-dl-btn', 'aria-describedby': status === 'error' ? auto + '-e' : undefined
+        className: 'gds-dl-btn', 'aria-describedby': status === 'error' ? auto + '-e' : undefined
       },
         h('span', null, label),
-        status === 'idle' && p.sizeLabel && h('span', { className: 'g-dl-size g-mono' }, p.sizeLabel),
-        working && pr != null && h('span', { className: 'g-dl-bar', 'aria-hidden': true, style: { width: Math.max(0, Math.min(100, pr)) + '%' } })),
-      status === 'error' && h('span', { id: auto + '-e', className: 'g-error', role: 'alert' }, p.errorText || t('download.failed')),
-      h('span', { className: 'g-sr', 'aria-live': 'polite' }, status === 'done' ? t('download.done') : ''));
+        status === 'idle' && p.sizeLabel && h('span', { className: 'gds-dl-size gds-mono' }, p.sizeLabel),
+        working && pr != null && h('span', { className: 'gds-dl-bar', 'aria-hidden': true, style: { width: Math.max(0, Math.min(100, pr)) + '%' } })),
+      status === 'error' && h('span', { id: auto + '-e', className: 'gds-error', role: 'alert' }, p.errorText || t('download.failed')),
+      h('span', { className: 'gds-sr', 'aria-live': 'polite' }, status === 'done' ? t('download.done') : ''));
   }
 
   function inputsDecimals(n) {
@@ -4965,7 +4965,7 @@
     var atMax = value != null && p.max != null && value >= p.max;
     function stepper(dir, icon, label, off) {
       return h(IconButton, {
-        icon: icon, 'aria-label': label, className: 'g-num-btn', tabIndex: -1, disabled: p.disabled,
+        icon: icon, 'aria-label': label, className: 'gds-num-btn', tabIndex: -1, disabled: p.disabled,
         'aria-disabled': off || p.readOnly || undefined,
         onMouseDown: function (e) { e.preventDefault(); },
         onPointerDown: function (e) { start(dir, e); },
@@ -4975,11 +4975,11 @@
     }
 
     return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
-      h('div', { className: 'g-num' },
+      h('div', { className: 'gds-num' },
         stepper(-1, 'remove', p.decrementLabel || t('numberInput.decrease'), atMin),
-        p.prefix && h('span', { className: 'g-addon' }, p.prefix),
+        p.prefix && h('span', { className: 'gds-addon' }, p.prefix),
         h('input', {
-          id: id, ref: input, className: 'g-input g-num-input', type: 'text', role: 'spinbutton', inputMode: 'decimal', autoComplete: 'off',
+          id: id, ref: input, className: 'gds-input gds-num-input', type: 'text', role: 'spinbutton', inputMode: 'decimal', autoComplete: 'off',
           name: p.name, placeholder: p.placeholder, disabled: p.disabled, readOnly: p.readOnly, value: text,
           'aria-valuenow': value == null ? undefined : value, 'aria-valuemin': p.min, 'aria-valuemax': p.max,
           'aria-valuetext': value == null ? undefined : fmt(value),
@@ -4987,7 +4987,7 @@
           'aria-describedby': (p.error || p.hint) ? id + '-d' : undefined,
           onFocus: function () { editing.current = true; }, onBlur: onBlur, onChange: onText, onKeyDown: onKey
         }),
-        p.suffix && h('span', { className: 'g-addon' }, p.suffix),
+        p.suffix && h('span', { className: 'gds-addon' }, p.suffix),
         stepper(1, 'add', p.incrementLabel || t('numberInput.increase'), atMax)));
   }
 
@@ -5058,26 +5058,26 @@
     function mark(o) {
       var i = q ? norm(o.label).indexOf(q) : -1;
       if (i < 0) return o.label;
-      return [o.label.slice(0, i), h('mark', { key: 'm', className: 'g-match' }, o.label.slice(i, i + q.length)), o.label.slice(i + q.length)];
+      return [o.label.slice(0, i), h('mark', { key: 'm', className: 'gds-match' }, o.label.slice(i, i + q.length)), o.label.slice(i + q.length)];
     }
 
     return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
       h('div', {
-        className: 'g-pop-wrap', ref: wrap,
+        className: 'gds-pop-wrap', ref: wrap,
         onBlur: function (e) { if (!wrap.current.contains(e.relatedTarget)) setOpen(false); }
       },
         h('div', {
-          className: cx('g-ms', p.error && 'is-invalid', p.disabled && 'is-disabled'),
+          className: cx('gds-ms', p.error && 'is-invalid', p.disabled && 'is-disabled'),
           onClick: function (e) { if (p.disabled) return; if (e.target.tagName !== 'BUTTON' && input.current) { input.current.focus(); setOpen(true); } }
         },
           value.map(function (v) {
             var label = labelOf(v);
-            return h('span', { key: v, className: 'g-tag' },
-              h('span', { className: 'g-tag-label', title: label }, label),
-              h('button', { type: 'button', className: 'g-tag-x', disabled: p.disabled, 'aria-label': t('multiSelect.remove', { name: label }), onClick: function () { remove(v); } }, h(Icon, { name: 'close', size: 12 })));
+            return h('span', { key: v, className: 'gds-tag' },
+              h('span', { className: 'gds-tag-label', title: label }, label),
+              h('button', { type: 'button', className: 'gds-tag-x', disabled: p.disabled, 'aria-label': t('multiSelect.remove', { name: label }), onClick: function () { remove(v); } }, h(Icon, { name: 'close', size: 12 })));
           }),
           h('input', {
-            id: id, ref: input, className: 'g-ms-input', role: 'combobox', autoComplete: 'off',
+            id: id, ref: input, className: 'gds-ms-input', role: 'combobox', autoComplete: 'off',
             'aria-autocomplete': 'list', 'aria-expanded': show, 'aria-controls': id + '-l',
             'aria-activedescendant': show && items[act] ? id + '-o' + act : undefined,
             'aria-invalid': p.error ? true : undefined,
@@ -5086,17 +5086,17 @@
             onChange: function (e) { setQuery(e.target.value); setOpen(true); setActive(0); },
             onKeyDown: onKey
           })),
-        show && h('ul', { id: id + '-l', role: 'listbox', 'aria-multiselectable': true, 'aria-label': p.label, ref: list, className: 'g-pop g-list' },
+        show && h('ul', { id: id + '-l', role: 'listbox', 'aria-multiselectable': true, 'aria-label': p.label, ref: list, className: 'gds-pop gds-list' },
           items.length ? items.map(function (o, i) {
             return h('li', {
               key: (o.create ? 'new:' : '') + o.value, id: id + '-o' + i, role: 'option', 'aria-selected': false, 'aria-disabled': o.disabled || undefined,
-              className: cx('g-option', i === act && 'is-active'),
+              className: cx('gds-option', i === act && 'is-active'),
               onPointerMove: function () { if (!o.disabled) setActive(i); },
               onPointerDown: function (e) { e.preventDefault(); },
               onClick: function () { add(o); }
             }, o.create ? h('span', null, t('multiSelect.create', { name: o.label })) : h('span', null, mark(o)), o.create && h(Icon, { name: 'plus' }));
-          }) : h('li', { className: 'g-option g-empty', role: 'presentation' }, p.emptyText || t('multiSelect.empty'))),
-        h('div', { className: 'g-sr', 'aria-live': 'polite' }, msg)));
+          }) : h('li', { className: 'gds-option gds-empty', role: 'presentation' }, p.emptyText || t('multiSelect.empty'))),
+        h('div', { className: 'gds-sr', 'aria-live': 'polite' }, msg)));
   }
 
   // part: kanban
@@ -5146,7 +5146,7 @@
         });
         prev.current = next;
         if (focusId.current != null) {
-          var f = els.current[String(focusId.current)], t = f && (f.querySelector('.g-sort-handle') || f);
+          var f = els.current[String(focusId.current)], t = f && (f.querySelector('.gds-sort-handle') || f);
           focusId.current = null;
           if (t && document.activeElement !== t) t.focus({ preventScroll: true });
         }
@@ -5213,7 +5213,7 @@
             started = true;
             // A card that changes column is remounted; capture on the board so touch keeps sending events.
             if (boardRef.current.setPointerCapture) boardRef.current.setPointerCapture(pid);
-            document.body.classList.add('g-dragging');
+            document.body.classList.add('gds-dragging');
             setMsg(t('sortable.picked', { name: name(item) }));
           }
           ev.preventDefault();
@@ -5231,7 +5231,7 @@
         function up(ev) {
           if (ev.pointerId !== pid) return;
           stop();
-          document.body.classList.remove('g-dragging');
+          document.body.classList.remove('gds-dragging');
           if (!started) return;
           var d = latest.current;
           if (d) commit(ev.type === 'pointercancel' ? Object.assign({}, d, { col: d.fromCol, over: d.fromIdx }) : d, item);
@@ -5277,26 +5277,26 @@
       }
 
       function content(it) {
-        return h('div', { className: 'g-kanban-content' }, p.renderCard ? p.renderCard(it) : name(it));
+        return h('div', { className: 'gds-kanban-content' }, p.renderCard ? p.renderCard(it) : name(it));
       }
       var ghostItem = drag && !drag.kb ? cols[drag.fromCol].items[drag.fromIdx] : null;
 
-      return h('div', { className: cx('g-kanban', p.className) },
-        h('p', { id: auto + 'help', className: 'g-sr' }, t('kanban.help')),
-        h('div', { className: 'g-kanban-board', ref: boardRef },
+      return h('div', { className: cx('gds-kanban', p.className) },
+        h('p', { id: auto + 'help', className: 'gds-sr' }, t('kanban.help')),
+        h('div', { className: 'gds-kanban-board', ref: boardRef },
           cols.map(function (col, ci) {
             var items = view[ci], n = items.length, over = col.limit != null && n > col.limit;
             return h('section', {
-              key: col.id, className: 'g-kanban-col', 'aria-label': col.title,
+              key: col.id, className: 'gds-kanban-col', 'aria-label': col.title,
               ref: function (el) { if (el) colEls.current[ci] = el; }
             },
-              h('header', { className: 'g-kanban-head' },
-                h('h3', { className: 'g-kanban-title' }, col.title),
+              h('header', { className: 'gds-kanban-head' },
+                h('h3', { className: 'gds-kanban-title' }, col.title),
                 over
-                  ? h(Badge, { tone: 'warning', dot: true }, n + ' / ' + col.limit, h('span', { className: 'g-sr' }, t('kanban.overLimit')))
-                  : h('span', { className: 'g-kanban-count' }, n, col.limit != null && ' / ' + col.limit)),
+                  ? h(Badge, { tone: 'warning', dot: true }, n + ' / ' + col.limit, h('span', { className: 'gds-sr' }, t('kanban.overLimit')))
+                  : h('span', { className: 'gds-kanban-count' }, n, col.limit != null && ' / ' + col.limit)),
               h('ul', {
-                className: 'g-kanban-list', 'aria-label': t('kanban.cards', { title: col.title }),
+                className: 'gds-kanban-list', 'aria-label': t('kanban.cards', { title: col.title }),
                 ref: function (el) { if (el) listEls.current[ci] = el; }
               }, items.map(function (it) {
                 var id = String(it.id);
@@ -5314,21 +5314,21 @@
                 return h('li', Object.assign({
                   key: id, 'data-id': id,
                   ref: function (el) { if (el) els.current[id] = el; else delete els.current[id]; },
-                  className: cx('g-kanban-card', isDrag && (drag.kb ? 'is-lifted' : 'is-placeholder'), !p.handle && !p.disabled && 'g-kanban-grab')
+                  className: cx('gds-kanban-card', isDrag && (drag.kb ? 'is-lifted' : 'is-placeholder'), !p.handle && !p.disabled && 'gds-kanban-grab')
                 }, p.handle ? {} : handlers),
-                  p.handle && h('button', Object.assign({ type: 'button', className: 'g-sort-handle', 'aria-label': t('kanban.move', { name: name(it) }) }, handlers), h(Icon, { name: 'grip' })),
+                  p.handle && h('button', Object.assign({ type: 'button', className: 'gds-sort-handle', 'aria-label': t('kanban.move', { name: name(it) }) }, handlers), h(Icon, { name: 'grip' })),
                   content(it));
               })),
-              n === 0 && h('div', { className: 'g-kanban-empty' }, t('kanban.empty')),
-              p.footer && h('div', { className: 'g-kanban-foot' }, p.footer(col)));
+              n === 0 && h('div', { className: 'gds-kanban-empty' }, t('kanban.empty')),
+              p.footer && h('div', { className: 'gds-kanban-foot' }, p.footer(col)));
           })),
         ghostItem && h('div', {
-          className: 'g-sort-ghost', 'aria-hidden': true,
+          className: 'gds-sort-ghost', 'aria-hidden': true,
           style: { left: drag.x - drag.offX, top: drag.y - drag.offY, width: drag.w, height: drag.h }
-        }, h('div', { className: 'g-kanban-card' },
-          p.handle && h('span', { className: 'g-sort-handle' }, h(Icon, { name: 'grip' })),
+        }, h('div', { className: 'gds-kanban-card' },
+          p.handle && h('span', { className: 'gds-sort-handle' }, h(Icon, { name: 'grip' })),
           content(ghostItem))),
-        h('div', { className: 'g-sr', 'aria-live': 'assertive' }, msg));
+        h('div', { className: 'gds-sr', 'aria-live': 'assertive' }, msg));
     }
 
   // part: mobile
@@ -5342,7 +5342,7 @@
       var vs = useControlled(p.value, p.defaultValue != null ? p.defaultValue : items[0] && items[0].value), value = vs[0], setValue = vs[1];
       function pick(v) { setValue(v); if (p.onChange) p.onChange(v); }
       function onKey(e) {
-        var els = Array.prototype.slice.call(e.currentTarget.querySelectorAll('.g-mob-tab:not(:disabled)'));
+        var els = Array.prototype.slice.call(e.currentTarget.querySelectorAll('.gds-mob-tab:not(:disabled)'));
         var i = els.indexOf(document.activeElement), n = null;
         if (e.key === 'ArrowRight') n = els[(i + 1) % els.length];
         else if (e.key === 'ArrowLeft') n = els[(i - 1 + els.length) % els.length];
@@ -5354,22 +5354,22 @@
       }
       return h('nav', {
         'aria-label': p.label || t('mobile.tabbar.label', 'Main navigation'),
-        className: cx('g-mob-tabbar', p.fixed === false && 'is-static', p.className), onKeyDown: onKey
+        className: cx('gds-mob-tabbar', p.fixed === false && 'is-static', p.className), onKeyDown: onKey
       },
-        h('ul', { className: 'g-mob-tabs' }, items.slice(0, 5).map(function (it) {
+        h('ul', { className: 'gds-mob-tabs' }, items.slice(0, 5).map(function (it) {
           var on = it.value === value;
           var count = it.badge > 0 ? it.badge : 0;
           var props = {
-            className: cx('g-mob-tab', on && 'is-on'), disabled: it.disabled,
+            className: cx('gds-mob-tab', on && 'is-on'), disabled: it.disabled,
             'aria-current': on ? 'page' : undefined, tabIndex: on || (value == null && it === items[0]) ? 0 : -1,
             'aria-label': count ? it.label + ', ' + count + ' ' + t('mobile.tabbar.unread', 'unread') : undefined,
             onClick: function (e) { pick(it.value); if (it.onClick) it.onClick(e); }
           };
           var inner = [
-            h('span', { key: 'i', className: 'g-mob-tab-icon' }, h(Icon, { name: it.icon, size: 24 }), count > 0 && h('span', { className: 'g-mob-tab-badge', 'aria-hidden': true }, mobileCount(count))),
-            h('span', { key: 'l', className: 'g-mob-tab-label' }, it.label)
+            h('span', { key: 'i', className: 'gds-mob-tab-icon' }, h(Icon, { name: it.icon, size: 24 }), count > 0 && h('span', { className: 'gds-mob-tab-badge', 'aria-hidden': true }, mobileCount(count))),
+            h('span', { key: 'l', className: 'gds-mob-tab-label' }, it.label)
           ];
-          return h('li', { key: it.value, className: 'g-mob-tabs-item' },
+          return h('li', { key: it.value, className: 'gds-mob-tabs-item' },
             it.href ? h('a', Object.assign({ href: it.href }, props), inner) : h('button', Object.assign({ type: 'button' }, props), inner));
         })));
     }
@@ -5392,16 +5392,16 @@
         return function () { target.removeEventListener('scroll', update); };
       }, [isLarge, p.scrollRef]);
       return h(React.Fragment, null,
-        h('header', { ref: bar, className: cx('g-mob-appbar', isLarge && 'has-large', collapsed && 'is-collapsed', p.className) },
-          h('div', { className: 'g-mob-appbar-row' },
-            p.onBack && h(IconButton, { icon: 'arrow_back', variant: 'ghost', className: 'g-mob-act g-mob-back', 'aria-label': p.backLabel || t('mobile.back', 'Back'), onClick: p.onBack }),
+        h('header', { ref: bar, className: cx('gds-mob-appbar', isLarge && 'has-large', collapsed && 'is-collapsed', p.className) },
+          h('div', { className: 'gds-mob-appbar-row' },
+            p.onBack && h(IconButton, { icon: 'arrow_back', variant: 'ghost', className: 'gds-mob-act gds-mob-back', 'aria-label': p.backLabel || t('mobile.back', 'Back'), onClick: p.onBack }),
             isLarge
-              ? h('span', { className: 'g-mob-appbar-title', 'aria-hidden': true }, p.title)
-              : h('h1', { className: 'g-mob-appbar-title' }, p.title),
-            h('div', { className: 'g-mob-appbar-actions' }, actions.map(function (a, i) {
-              return h(IconButton, { key: i, icon: a.icon, variant: 'ghost', className: 'g-mob-act', 'aria-label': a.label, onClick: a.onClick });
+              ? h('span', { className: 'gds-mob-appbar-title', 'aria-hidden': true }, p.title)
+              : h('h1', { className: 'gds-mob-appbar-title' }, p.title),
+            h('div', { className: 'gds-mob-appbar-actions' }, actions.map(function (a, i) {
+              return h(IconButton, { key: i, icon: a.icon, variant: 'ghost', className: 'gds-mob-act', 'aria-label': a.label, onClick: a.onClick });
             })))),
-        isLarge && h('div', { ref: large, className: 'g-mob-large' }, h('h1', { className: 'g-mob-large-title' }, p.title)));
+        isLarge && h('div', { ref: large, className: 'gds-mob-large' }, h('h1', { className: 'gds-mob-large-title' }, p.title)));
     }
 
     function mobileSnapPx(s, H, auto) {
@@ -5497,25 +5497,25 @@
       return h(React.Fragment, null,
         p.trigger && React.cloneElement(p.trigger, { onClick: function () { setOpen(true); }, 'aria-haspopup': 'dialog' }),
         open && h('div', {
-          ref: overlay, className: cx('g-mob-scrim', p.contained && 'is-contained'),
+          ref: overlay, className: cx('gds-mob-scrim', p.contained && 'is-contained'),
           onPointerDown: function (e) { if (e.target === e.currentTarget) close(); }
         },
           h('div', {
             ref: panel, role: 'dialog', 'aria-modal': true, 'aria-labelledby': p.title ? auto + 't' : undefined, 'aria-label': p.title ? undefined : p.label,
-            tabIndex: -1, className: cx('g-mob-sheet', dragH != null && 'is-drag', p.className), style: { height: height }, onKeyDown: onKey
+            tabIndex: -1, className: cx('gds-mob-sheet', dragH != null && 'is-drag', p.className), style: { height: height }, onKeyDown: onKey
           },
-            h('div', { className: 'g-mob-sheet-head', onPointerDown: onDown, onPointerMove: onMove, onPointerUp: onUp, onPointerCancel: onCancel },
+            h('div', { className: 'gds-mob-sheet-head', onPointerDown: onDown, onPointerMove: onMove, onPointerUp: onUp, onPointerCancel: onCancel },
               resizable
                 ? h('button', {
-                  type: 'button', className: 'g-mob-grab', 'data-handle': true, 'aria-label': t('mobile.sheet.resize', 'Resize sheet'),
+                  type: 'button', className: 'gds-mob-grab', 'data-handle': true, 'aria-label': t('mobile.sheet.resize', 'Resize sheet'),
                   onClick: onHandleClick, onKeyDown: onHandleKey
-                }, h('span', { className: 'g-mob-grab-bar' }))
-                : h('div', { className: 'g-mob-grab', 'data-handle': true, 'aria-hidden': true }, h('span', { className: 'g-mob-grab-bar' })),
-              (p.title || p.hideClose !== true) && h('div', { className: 'g-mob-sheet-bar' },
-                p.title ? h('h2', { id: auto + 't', className: 'g-mob-sheet-title' }, p.title) : h('span', { className: 'g-mob-sheet-title' }),
-                p.hideClose !== true && h(IconButton, { icon: 'close', variant: 'ghost', className: 'g-mob-act', 'aria-label': t('mobile.sheet.close', 'Close'), onClick: close }))),
-            h('div', { className: 'g-mob-sheet-body' }, typeof p.children === 'function' ? p.children(close) : p.children),
-            p.footer && h('footer', { className: 'g-mob-sheet-foot' }, typeof p.footer === 'function' ? p.footer(close) : p.footer))));
+                }, h('span', { className: 'gds-mob-grab-bar' }))
+                : h('div', { className: 'gds-mob-grab', 'data-handle': true, 'aria-hidden': true }, h('span', { className: 'gds-mob-grab-bar' })),
+              (p.title || p.hideClose !== true) && h('div', { className: 'gds-mob-sheet-bar' },
+                p.title ? h('h2', { id: auto + 't', className: 'gds-mob-sheet-title' }, p.title) : h('span', { className: 'gds-mob-sheet-title' }),
+                p.hideClose !== true && h(IconButton, { icon: 'close', variant: 'ghost', className: 'gds-mob-act', 'aria-label': t('mobile.sheet.close', 'Close'), onClick: close }))),
+            h('div', { className: 'gds-mob-sheet-body' }, typeof p.children === 'function' ? p.children(close) : p.children),
+            p.footer && h('footer', { className: 'gds-mob-sheet-foot' }, typeof p.footer === 'function' ? p.footer(close) : p.footer))));
     }
 
     function ActionSheet(p) {
@@ -5524,18 +5524,18 @@
       var first = actions.findIndex(function (a) { return !a.disabled; });
       return h(BottomSheet, {
         open: p.open, defaultOpen: p.defaultOpen, onOpenChange: p.onOpenChange, trigger: p.trigger, contained: p.contained,
-        title: p.title, label: p.label, snapPoints: ['auto'], hideClose: true, className: cx('g-mob-actions', p.className)
+        title: p.title, label: p.label, snapPoints: ['auto'], hideClose: true, className: cx('gds-mob-actions', p.className)
       }, function (close) {
         return [
-          p.description && h('p', { key: 'd', className: 'g-mob-actions-desc' }, p.description),
-          h('ul', { key: 'a', className: 'g-mob-actions-list' }, actions.map(function (a, i) {
+          p.description && h('p', { key: 'd', className: 'gds-mob-actions-desc' }, p.description),
+          h('ul', { key: 'a', className: 'gds-mob-actions-list' }, actions.map(function (a, i) {
             return h('li', { key: i }, h('button', {
               type: 'button', disabled: a.disabled, 'data-autofocus': i === first ? true : undefined,
-              className: cx('g-mob-action', a.tone === 'danger' && 'is-danger'),
+              className: cx('gds-mob-action', a.tone === 'danger' && 'is-danger'),
               onClick: function () { close(); if (a.onSelect) a.onSelect(); else if (p.onSelect) p.onSelect(a); }
             }, a.icon && h(Icon, { name: a.icon, size: 20 }), a.label));
           })),
-          h('button', { key: 'c', type: 'button', className: 'g-mob-action g-mob-cancel', onClick: close }, p.cancelLabel || t('mobile.action.cancel', 'Cancel'))
+          h('button', { key: 'c', type: 'button', className: 'gds-mob-action gds-mob-cancel', onClick: close }, p.cancelLabel || t('mobile.action.cancel', 'Cancel'))
         ];
       });
     }
@@ -5608,9 +5608,9 @@
       ? notifyPlural(t, 'notify.bell.unread', n, 'Notifications, {n} unread', 'Notifications, {n} unread')
       : t('notify.title', 'Notifications'));
     var rest = omit(p, ['count', 'label', 'className']);
-    return h(Button, Object.assign({ variant: 'ghost' }, rest, { className: cx('g-btn--icon g-nc-bell', p.className), 'aria-label': label }),
+    return h(Button, Object.assign({ variant: 'ghost' }, rest, { className: cx('gds-btn--icon gds-nc-bell', p.className), 'aria-label': label }),
       h(Icon, { name: 'notifications' }),
-      n > 0 && h('span', { className: 'g-nc-badge', 'aria-hidden': true }, notifyCount(n)));
+      n > 0 && h('span', { className: 'gds-nc-badge', 'aria-hidden': true }, notifyCount(n)));
   }
 
   function NotificationCenter(p) {
@@ -5649,14 +5649,14 @@
     useEffect(function () {
       if (!open && backToBell.current) {
         backToBell.current = false;
-        var b = wrap.current && wrap.current.querySelector('.g-nc-bell');
+        var b = wrap.current && wrap.current.querySelector('.gds-nc-bell');
         if (b) b.focus();
       }
     }, [open]);
 
     useEffect(function () {
       if (!open || narrow || !box.current) return;
-      (box.current.querySelector('.g-nc-main') || box.current).focus({ preventScroll: true });
+      (box.current.querySelector('.gds-nc-main') || box.current).focus({ preventScroll: true });
     }, [open, narrow]);
 
     useEffect(function () {
@@ -5671,11 +5671,11 @@
         refocus.current = null;
         var el = null;
         if (r.id != null) {
-          Array.prototype.forEach.call(box.current.querySelectorAll('.g-nc-toggle'), function (b) { if (b.dataset.id === String(r.id)) el = b; });
+          Array.prototype.forEach.call(box.current.querySelectorAll('.gds-nc-toggle'), function (b) { if (b.dataset.id === String(r.id)) el = b; });
         }
         if (!el) {
-          var m = box.current.querySelectorAll('.g-nc-main');
-          el = m[Math.min(r.i, m.length - 1)] || box.current.querySelector('.g-seg-item[aria-checked=true]');
+          var m = box.current.querySelectorAll('.gds-nc-main');
+          el = m[Math.min(r.i, m.length - 1)] || box.current.querySelector('.gds-seg-item[aria-checked=true]');
         }
         if (el) el.focus({ preventScroll: true });
       }
@@ -5701,16 +5701,16 @@
 
     function onKey(e) {
       if (NOTIFY_KEYS.indexOf(e.key) < 0) return;
-      var li = e.target.closest && e.target.closest('.g-nc-item');
+      var li = e.target.closest && e.target.closest('.gds-nc-item');
       if (!li) return;
-      var mains = Array.prototype.slice.call(box.current.querySelectorAll('.g-nc-main'));
-      var i = mains.indexOf(li.querySelector('.g-nc-main')), to = null;
+      var mains = Array.prototype.slice.call(box.current.querySelectorAll('.gds-nc-main'));
+      var i = mains.indexOf(li.querySelector('.gds-nc-main')), to = null;
       if (e.key === 'ArrowDown') to = mains[Math.min(i + 1, mains.length - 1)];
       else if (e.key === 'ArrowUp') to = mains[Math.max(i - 1, 0)];
       else if (e.key === 'Home') to = mains[0];
       else if (e.key === 'End') to = mains[mains.length - 1];
-      else if (e.key === 'ArrowRight' && e.target.classList.contains('g-nc-main')) to = li.querySelector('.g-nc-toggle');
-      else if (e.key === 'ArrowLeft' && e.target.classList.contains('g-nc-toggle')) to = li.querySelector('.g-nc-main');
+      else if (e.key === 'ArrowRight' && e.target.classList.contains('gds-nc-main')) to = li.querySelector('.gds-nc-toggle');
+      else if (e.key === 'ArrowLeft' && e.target.classList.contains('gds-nc-toggle')) to = li.querySelector('.gds-nc-main');
       if (!to) return;
       e.preventDefault();
       to.focus();
@@ -5718,19 +5718,19 @@
 
     function row(it, i, first) {
       var d = notifyDate(it.time), tab = it.id === tabId ? 0 : -1;
-      return h('li', { key: it.id, className: cx('g-nc-item', !it.read && 'is-unread', it.tone && 'is-' + it.tone) },
+      return h('li', { key: it.id, className: cx('gds-nc-item', !it.read && 'is-unread', it.tone && 'is-' + it.tone) },
         h('button', {
-          type: 'button', className: 'g-nc-main', tabIndex: tab, 'data-autofocus': first ? true : undefined,
+          type: 'button', className: 'gds-nc-main', tabIndex: tab, 'data-autofocus': first ? true : undefined,
           onFocus: function () { setActiveId(it.id); }, onClick: function () { openItem(it); }
         },
-          h('span', { className: 'g-nc-icon', 'aria-hidden': true }, h(Icon, { name: it.icon || 'notifications', size: 18 })),
-          h('span', { className: 'g-nc-text' },
-            h('span', { className: 'g-nc-name' }, !it.read && h('span', { className: 'g-sr' }, t('notify.unreadItem', 'Unread') + ': '), it.title),
-            it.body && h('span', { className: 'g-nc-desc' }, it.body),
-            d && h('time', { className: 'g-nc-time', dateTime: d.toISOString(), title: d.toLocaleString(locale) }, notifyAgo(d, now, locale))),
-          !it.read && h('span', { className: 'g-nc-dot', 'aria-hidden': true })),
+          h('span', { className: 'gds-nc-icon', 'aria-hidden': true }, h(Icon, { name: it.icon || 'notifications', size: 18 })),
+          h('span', { className: 'gds-nc-text' },
+            h('span', { className: 'gds-nc-name' }, !it.read && h('span', { className: 'gds-sr' }, t('notify.unreadItem', 'Unread') + ': '), it.title),
+            it.body && h('span', { className: 'gds-nc-desc' }, it.body),
+            d && h('time', { className: 'gds-nc-time', dateTime: d.toISOString(), title: d.toLocaleString(locale) }, notifyAgo(d, now, locale))),
+          !it.read && h('span', { className: 'gds-nc-dot', 'aria-hidden': true })),
         h('button', {
-          type: 'button', className: 'g-btn g-btn--ghost g-btn--sm g-btn--icon g-nc-toggle', tabIndex: tab, 'data-id': it.id,
+          type: 'button', className: 'gds-btn gds-btn--ghost gds-btn--sm gds-btn--icon gds-nc-toggle', tabIndex: tab, 'data-id': it.id,
           'aria-label': it.read ? t('notify.markUnread', 'Mark as unread') : t('notify.markRead', 'Mark as read'),
           title: it.read ? t('notify.markUnread', 'Mark as unread') : t('notify.markRead', 'Mark as read'),
           onClick: function () { toggle(it, i); }
@@ -5739,31 +5739,31 @@
 
     function content(kind) {
       var groups = notifyGroups(shown, now, locale, t), idx = 0;
-      return h('div', { ref: box, className: cx('g-nc', 'is-' + kind), tabIndex: -1, onKeyDown: onKey },
-        h('div', { className: 'g-nc-top' },
-          h('div', { className: 'g-nc-head' },
-            kind === 'pop' && h('h2', { className: 'g-nc-h' }, title),
-            h('span', { className: 'g-nc-count' }, notifyPlural(t, 'notify.unread', unread, '1 unread', '{n} unread')),
-            h(Button, { variant: 'ghost', size: 'sm', icon: 'done_all', className: 'g-nc-all', disabled: unread === 0, onClick: markAll }, t('notify.markAll', 'Mark all as read'))),
-          h('div', { className: 'g-nc-filter' },
+      return h('div', { ref: box, className: cx('gds-nc', 'is-' + kind), tabIndex: -1, onKeyDown: onKey },
+        h('div', { className: 'gds-nc-top' },
+          h('div', { className: 'gds-nc-head' },
+            kind === 'pop' && h('h2', { className: 'gds-nc-h' }, title),
+            h('span', { className: 'gds-nc-count' }, notifyPlural(t, 'notify.unread', unread, '1 unread', '{n} unread')),
+            h(Button, { variant: 'ghost', size: 'sm', icon: 'done_all', className: 'gds-nc-all', disabled: unread === 0, onClick: markAll }, t('notify.markAll', 'Mark all as read'))),
+          h('div', { className: 'gds-nc-filter' },
             h(SegmentedControl, {
               label: t('notify.filter.label', 'Filter notifications'), value: filter, onChange: setFilter,
               items: [{ value: 'all', label: t('notify.filter.all', 'All') }, { value: 'unread', label: t('notify.filter.unread', 'Unread') }]
             }))),
-        h('div', { className: 'g-nc-scroll g-scroll', 'aria-busy': p.loading || undefined },
+        h('div', { className: 'gds-nc-scroll gds-scroll', 'aria-busy': p.loading || undefined },
           shown.length === 0 && !p.loading && h(EmptyState, filter === 'unread'
-            ? { className: 'g-nc-empty', icon: 'notifications', title: t('notify.emptyUnread.title', 'No unread notifications'), description: t('notify.emptyUnread.desc', 'Switch to All to see earlier ones.') }
-            : { className: 'g-nc-empty', icon: 'notifications', title: t('notify.empty.title', 'You are all caught up'), description: t('notify.empty.desc', 'New notifications will show up here.') }),
+            ? { className: 'gds-nc-empty', icon: 'notifications', title: t('notify.emptyUnread.title', 'No unread notifications'), description: t('notify.emptyUnread.desc', 'Switch to All to see earlier ones.') }
+            : { className: 'gds-nc-empty', icon: 'notifications', title: t('notify.empty.title', 'You are all caught up'), description: t('notify.empty.desc', 'New notifications will show up here.') }),
           groups.map(function (g, gi) {
             var hid = auto + 'g' + gi;
-            return h('section', { key: g.key || 'none', className: 'g-nc-group', 'aria-labelledby': g.label ? hid : undefined, 'aria-label': g.label ? undefined : title },
-              g.label && h('h3', { id: hid, className: 'g-nc-day' }, g.label),
-              h('ul', { className: 'g-nc-list' }, g.items.map(function (it) { var n = idx++; return row(it, n, n === 0); })));
+            return h('section', { key: g.key || 'none', className: 'gds-nc-group', 'aria-labelledby': g.label ? hid : undefined, 'aria-label': g.label ? undefined : title },
+              g.label && h('h3', { id: hid, className: 'gds-nc-day' }, g.label),
+              h('ul', { className: 'gds-nc-list' }, g.items.map(function (it) { var n = idx++; return row(it, n, n === 0); })));
           }),
-          p.loading && h('div', { className: 'g-nc-loading' }, h(Spinner, { size: 'sm', label: null }), h('span', null, t('notify.loading', 'Loading notifications'))),
+          p.loading && h('div', { className: 'gds-nc-loading' }, h(Spinner, { size: 'sm', label: null }), h('span', null, t('notify.loading', 'Loading notifications'))),
           p.onLoadMore && !p.loading && (p.infinite
-            ? h('div', { ref: sentinel, className: 'g-nc-sentinel', 'aria-hidden': true })
-            : h('div', { className: 'g-nc-more' }, h(Button, { variant: 'ghost', size: 'sm', onClick: p.onLoadMore }, t('notify.loadMore', 'Load more'))))));
+            ? h('div', { ref: sentinel, className: 'gds-nc-sentinel', 'aria-hidden': true })
+            : h('div', { className: 'gds-nc-more' }, h(Button, { variant: 'ghost', size: 'sm', onClick: p.onLoadMore }, t('notify.loadMore', 'Load more'))))));
     }
 
     var bell = h(NotificationBell, {
@@ -5772,7 +5772,7 @@
     var layer = null;
     if (open && !narrow) {
       layer = h('div', {
-        id: auto, role: 'dialog', 'aria-label': title, className: 'g-pop g-popover g-nc-pop' + (p.align === 'start' ? '' : ' is-end'), style: p.width ? { width: p.width } : undefined,
+        id: auto, role: 'dialog', 'aria-label': title, className: 'gds-pop gds-popover gds-nc-pop' + (p.align === 'start' ? '' : ' is-end'), style: p.width ? { width: p.width } : undefined,
         onKeyDown: function (e) { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false, true); } }
       }, content('pop'));
     } else if (open && Mobile) {
@@ -5781,9 +5781,9 @@
       layer = h(Sheet, { open: true, side: 'right', title: title, onOpenChange: function (v) { setOpen(v, true); } }, content('sheet'));
     }
 
-    return h('div', { className: cx('g-pop-wrap g-inline g-nc-wrap', p.className), ref: wrap },
+    return h('div', { className: cx('gds-pop-wrap gds-inline gds-nc-wrap', p.className), ref: wrap },
       bell,
-      h('div', { className: 'g-sr', role: 'status', 'aria-live': 'polite' }, live),
+      h('div', { className: 'gds-sr', role: 'status', 'aria-live': 'polite' }, live),
       layer);
   }
 
@@ -6052,11 +6052,11 @@
       try { return p.value ? pixQrMatrix(String(p.value)) : null; } catch (e) { return null; }
     }, [p.value]);
     var size = p.size || 192;
-    if (!m) return h('div', { className: cx('g-qr g-qr--error', p.className), role: 'alert', style: { width: size, height: size } }, t('pix.qr.error', 'Could not draw the QR code'));
+    if (!m) return h('div', { className: cx('gds-qr gds-qr--error', p.className), role: 'alert', style: { width: size, height: size } }, t('pix.qr.error', 'Could not draw the QR code'));
     var n = m.length + 8;
-    // Fixed colours on purpose: scanners expect dark modules on a light square, and --ink on --bg would invert in the dark theme.
+    // Fixed colours on purpose: scanners expect dark modules on a light square, and --gds-ink on --gds-bg would invert in the dark theme.
     return h('svg', {
-      className: cx('g-qr', p.className), role: 'img', 'aria-label': p.label || t('pix.qr.label', 'QR code'),
+      className: cx('gds-qr', p.className), role: 'img', 'aria-label': p.label || t('pix.qr.label', 'QR code'),
       width: size, height: size, viewBox: '0 0 ' + n + ' ' + n, shapeRendering: 'crispEdges'
     }, h('rect', { width: n, height: n, fill: '#fff' }), h('path', { d: pixQrPath(m, 4), fill: '#111' }));
   }
@@ -6134,38 +6134,38 @@
     var amount = p.amount != null && p.amount !== '' ? PIX_BRL.format(pixRound(p.amount)) : null;
     var media;
     if (built.error) media = null;
-    else if (status === 'paid') media = h('div', { className: 'g-pix-state is-paid', style: { width: size, height: size } }, h(Icon, { name: 'check_circle', size: 48 }));
-    else if (status === 'expired') media = h('div', { className: 'g-pix-state is-expired', style: { width: size, height: size } }, h(Icon, { name: 'warning', size: 48 }));
+    else if (status === 'paid') media = h('div', { className: 'gds-pix-state is-paid', style: { width: size, height: size } }, h(Icon, { name: 'check_circle', size: 48 }));
+    else if (status === 'expired') media = h('div', { className: 'gds-pix-state is-expired', style: { width: size, height: size } }, h(Icon, { name: 'warning', size: 48 }));
     else media = h(QrCode, { value: built.code, size: size, label: t('pix.qr.label', 'QR code') });
     var copyLabel = copied ? t('pix.copied', 'Copied') : t('pix.copy', 'Copy');
-    return h('div', { className: cx('g-pix', p.className) },
-      h('div', { className: 'g-pix-box is-' + status, role: 'group', 'aria-label': t('pix.title', 'Pay with Pix') },
-        media && h('div', { className: 'g-pix-media' }, media),
-        h('div', { className: 'g-pix-main' },
+    return h('div', { className: cx('gds-pix', p.className) },
+      h('div', { className: 'gds-pix-box is-' + status, role: 'group', 'aria-label': t('pix.title', 'Pay with Pix') },
+        media && h('div', { className: 'gds-pix-media' }, media),
+        h('div', { className: 'gds-pix-main' },
           built.error && h(Alert, { tone: 'danger', title: t('pix.error', 'Could not build the Pix code') }, built.error),
-          !built.error && h('div', { className: 'g-pix-head' },
-            amount && h('div', { className: 'g-pix-amountbox' },
-              h('span', { className: 'g-pix-label' }, t('pix.amount', 'Amount to pay')),
-              h('span', { className: 'g-pix-amount' }, amount)),
-            status === 'waiting' && left != null && h('div', { className: 'g-pix-countdown' },
-              h('span', { className: 'g-pix-label' }, t('pix.expiresIn', 'Expires in')),
-              h('span', { className: 'g-pix-time', role: 'timer' }, pixClock(left)))),
-          !built.error && status === 'waiting' && h('div', { className: 'g-pix-status', role: 'status' },
+          !built.error && h('div', { className: 'gds-pix-head' },
+            amount && h('div', { className: 'gds-pix-amountbox' },
+              h('span', { className: 'gds-pix-label' }, t('pix.amount', 'Amount to pay')),
+              h('span', { className: 'gds-pix-amount' }, amount)),
+            status === 'waiting' && left != null && h('div', { className: 'gds-pix-countdown' },
+              h('span', { className: 'gds-pix-label' }, t('pix.expiresIn', 'Expires in')),
+              h('span', { className: 'gds-pix-time', role: 'timer' }, pixClock(left)))),
+          !built.error && status === 'waiting' && h('div', { className: 'gds-pix-status', role: 'status' },
             h(Spinner, { size: 'sm', label: '' }), t('pix.waiting', 'Waiting for payment')),
           !built.error && status === 'paid' && h(Alert, { tone: 'success', title: t('pix.paid', 'Payment received') }, t('pix.paidHint', 'Your Pix payment was confirmed.')),
           !built.error && status === 'expired' && h(Alert, {
             tone: 'warning', title: t('pix.expired', 'This code expired'),
             action: h(Button, { size: 'sm', onClick: p.onRegenerate }, t('pix.regenerate', 'Generate new code'))
           }, t('pix.expiredHint', 'Generate a new code to pay with Pix.')),
-          !built.error && status === 'waiting' && h('div', { className: 'g-pix-copy' },
+          !built.error && status === 'waiting' && h('div', { className: 'gds-pix-copy' },
             h(Textarea, {
-              label: t('pix.code.label', 'Pix copy and paste code'), value: built.code, readOnly: true, rows: 4, className: 'g-pix-code',
+              label: t('pix.code.label', 'Pix copy and paste code'), value: built.code, readOnly: true, rows: 4, className: 'gds-pix-code',
               onFocus: function (e) { e.target.select(); }
             }),
             h(Button, { icon: copied ? 'check' : 'content_copy', onClick: copy }, copyLabel),
-            h('span', { className: 'g-sr', role: 'status' }, copied ? t('pix.copied', 'Copied') : '')),
-          !built.error && status === 'waiting' && h('div', { className: 'g-pix-steps' },
-            h('strong', { className: 'g-pix-label' }, t('pix.steps.title', 'How to pay')),
+            h('span', { className: 'gds-sr', role: 'status' }, copied ? t('pix.copied', 'Copied') : '')),
+          !built.error && status === 'waiting' && h('div', { className: 'gds-pix-steps' },
+            h('strong', { className: 'gds-pix-label' }, t('pix.steps.title', 'How to pay')),
             h('ol', null,
               h('li', null, t('pix.step1', 'Open your bank app and choose Pix.')),
               h('li', null, t('pix.step2', 'Scan the QR code, or choose Pix copy and paste and paste the code.')),
@@ -6305,12 +6305,12 @@
     }
 
     function PwaCard(p) {
-      return h('div', { role: 'region', 'aria-label': p.title, className: cx('g-pwa', p.sheet && 'is-sheet', p.className) },
-        h(Icon, { name: p.icon, className: 'g-pwa-icon' }),
-        h('div', { className: 'g-pwa-text' },
-          h('strong', { className: 'g-pwa-title' }, p.title),
-          h('div', { className: 'g-pwa-body' }, p.children),
-          p.action && h('div', { className: 'g-pwa-action' }, p.action)),
+      return h('div', { role: 'region', 'aria-label': p.title, className: cx('gds-pwa', p.sheet && 'is-sheet', p.className) },
+        h(Icon, { name: p.icon, className: 'gds-pwa-icon' }),
+        h('div', { className: 'gds-pwa-text' },
+          h('strong', { className: 'gds-pwa-title' }, p.title),
+          h('div', { className: 'gds-pwa-body' }, p.children),
+          p.action && h('div', { className: 'gds-pwa-action' }, p.action)),
         p.onDismiss && h(IconButton, { icon: 'close', variant: 'ghost', size: 'sm', 'aria-label': p.dismissLabel, onClick: p.onDismiss }));
     }
 
@@ -6346,9 +6346,9 @@
           className: p.className, sheet: p.variant === 'sheet', icon: 'add_to_home_screen', title: p.name ? name : t('pwa.install.ios.title', 'Install on your iPhone'),
           onDismiss: close, dismissLabel: t('pwa.install.dismiss', 'Dismiss')
         },
-          h('ol', { className: 'g-pwa-steps' },
-            h('li', null, t('pwa.install.ios.step1', 'Tap the Share button in the browser bar.'), ' ', h(Icon, { name: 'ios_share', className: 'g-pwa-inline' })),
-            h('li', null, t('pwa.install.ios.step2', 'Choose Add to Home Screen.'), ' ', h(Icon, { name: 'add_box', className: 'g-pwa-inline' })),
+          h('ol', { className: 'gds-pwa-steps' },
+            h('li', null, t('pwa.install.ios.step1', 'Tap the Share button in the browser bar.'), ' ', h(Icon, { name: 'ios_share', className: 'gds-pwa-inline' })),
+            h('li', null, t('pwa.install.ios.step2', 'Choose Add to Home Screen.'), ' ', h(Icon, { name: 'add_box', className: 'gds-pwa-inline' })),
             h('li', null, t('pwa.install.ios.step3', 'Tap Add.'))));
       }
       return h(PwaCard, {
@@ -6417,7 +6417,7 @@
       return h(PwaCard, {
         className: p.className, icon: PWA_NOTIFY_ICON[state] || PWA_NOTIFY_ICON['default'], title: title, action: action,
         onDismiss: dismiss, dismissLabel: t('pwa.notify.later', 'Not now')
-      }, body, failed && h('div', { role: 'alert', className: 'g-pwa-error' }, t('pwa.notify.error', 'Could not turn on notifications. Try again.')));
+      }, body, failed && h('div', { role: 'alert', className: 'gds-pwa-error' }, t('pwa.notify.error', 'Could not turn on notifications. Try again.')));
     }
 
   // part: schedule
@@ -6595,7 +6595,7 @@
         window.removeEventListener('pointercancel', up);
         window.removeEventListener('keydown', key);
         hold.end();
-        document.body.classList.remove('g-dragging');
+        document.body.classList.remove('gds-dragging');
         stopDrag.current = null;
       }
       function move(ev) {
@@ -6610,7 +6610,7 @@
           dragged.current = true;
           // Capture can fail for a pointer that is not really down; the window listeners still work.
           try { rootRef.current.setPointerCapture(pid); } catch (err) { }
-          document.body.classList.add('g-dragging');
+          document.body.classList.add('gds-dragging');
         }
         ev.preventDefault();
         handlers.move(ev.clientX, ev.clientY);
@@ -6633,7 +6633,7 @@
     }
 
     function onColDown(e, ci) {
-      if (e.button !== 0 || !canEdit || e.target.closest('.g-sched-ev, .g-sched-chip')) return;
+      if (e.button !== 0 || !canEdit || e.target.closest('.gds-sched-ev, .gds-sched-chip')) return;
       var col = cols[ci], a = floorSlot(rawAt(ci, e.clientY));
       track(e, colEls.current[ci], {
         move: function (x, y) {
@@ -6655,7 +6655,7 @@
     function onEvDown(e, sg, ci, kind) {
       dragged.current = false;
       if (e.button !== 0 || !canEdit) return;
-      var it = sg.it, col = cols[ci], el = e.currentTarget.closest('.g-sched-ev');
+      var it = sg.it, col = cols[ci], el = e.currentTarget.closest('.gds-sched-ev');
       var dur = Math.max(schedDiff(it.e, it.s), SCHED_MIN), startMin = schedMin(it.s, col.date);
       var grab = rawAt(ci, e.clientY) - startMin;
       track(e, el, {
@@ -6747,7 +6747,7 @@
       return h('div', {
         key: key, ref: ref(key), role: 'button', tabIndex: key === activeKey ? 0 : -1, 'data-eid': it.id,
         'aria-label': [ev.title, time, status].filter(Boolean).join(', '),
-        className: cx('g-sched-ev', 'g-sched-ev--' + tone, mins <= 30 && 'is-short', mins >= 60 && 'is-tall', sg.col > 0 && 'is-sub', isDrag && 'is-dragging', canEdit && 'g-sched-grab'),
+        className: cx('gds-sched-ev', 'gds-sched-ev--' + tone, mins <= 30 && 'is-short', mins >= 60 && 'is-tall', sg.col > 0 && 'is-sub', isDrag && 'is-dragging', canEdit && 'gds-sched-grab'),
         style: { top: (sg.s - r0) / range * 100 + '%', height: mins / range * 100 + '%', left: sg.col / sg.cols * 100 + '%', width: 100 / sg.cols + '%' },
         onFocus: function () { setActive(key); },
         onPointerDown: function (e) { onEvDown(e, sg, ci, 'move'); },
@@ -6755,14 +6755,14 @@
         onKeyDown: function (e) { onEvKey(e, key, ev, sg, ci); }
       },
         p.renderEvent ? p.renderEvent(ev) : h(React.Fragment, null,
-          h('span', { className: 'g-sched-ev-main' },
+          h('span', { className: 'gds-sched-ev-main' },
             SCHED_ICON[tone] && h(Icon, { name: SCHED_ICON[tone], size: 12 }),
-            h('span', { className: 'g-sched-ev-title' }, ev.title)),
-          h('span', { className: 'g-sched-ev-time' }, time),
-          ev.location && h('span', { className: 'g-sched-ev-loc' }, ev.location)),
-        status && h('span', { className: 'g-sr' }, ', ' + status),
+            h('span', { className: 'gds-sched-ev-title' }, ev.title)),
+          h('span', { className: 'gds-sched-ev-time' }, time),
+          ev.location && h('span', { className: 'gds-sched-ev-loc' }, ev.location)),
+        status && h('span', { className: 'gds-sr' }, ', ' + status),
         canEdit && !sg.bot && h('span', {
-          className: 'g-sched-resize', 'aria-hidden': true,
+          className: 'gds-sched-resize', 'aria-hidden': true,
           onPointerDown: function (e) { e.stopPropagation(); onEvDown(e, sg, ci, 'resize'); }
         }));
     }
@@ -6772,63 +6772,63 @@
       return h('div', {
         key: key, ref: ref(key), role: 'button', tabIndex: key === activeKey ? 0 : -1, 'data-eid': it.id,
         'aria-label': [ev.title, t('schedule.allDay', 'All day'), status].filter(Boolean).join(', '),
-        className: cx('g-sched-chip', 'g-sched-chip--' + tone),
+        className: cx('gds-sched-chip', 'gds-sched-chip--' + tone),
         onFocus: function () { setActive(key); },
         onClick: function () { openEv(ev); },
         onKeyDown: function (e) { onEvKey(e, key, ev); }
-      }, SCHED_ICON[tone] && h(Icon, { name: SCHED_ICON[tone], size: 12 }), h('span', { className: 'g-sched-chip-title' }, ev.title));
+      }, SCHED_ICON[tone] && h(Icon, { name: SCHED_ICON[tone], size: 12 }), h('span', { className: 'gds-sched-chip-title' }, ev.title));
     }
 
     var hours = [], rules = [], hourRules = [];
     for (var hr = Math.ceil(r0 / 60); hr * 60 < r1; hr++) hours.push(hr);
     for (var rm = r0; rm < r1; rm += slot) {
-      var isHour = (rm - r0) % 60 === 0, ln = h('div', { key: rm, className: cx('g-sched-ln', isHour && 'is-hour'), style: { top: (rm - r0) / range * 100 + '%' } });
+      var isHour = (rm - r0) % 60 === 0, ln = h('div', { key: rm, className: cx('gds-sched-ln', isHour && 'is-hour'), style: { top: (rm - r0) / range * 100 + '%' } });
       rules.push(ln);
       if (isHour) hourRules.push(ln);
     }
-    var colRules = h('div', { className: 'g-sched-lines', 'aria-hidden': true }, rules), gutterRules = h('div', { className: 'g-sched-lines' }, hourRules);
+    var colRules = h('div', { className: 'gds-sched-lines', 'aria-hidden': true }, rules), gutterRules = h('div', { className: 'gds-sched-lines' }, hourRules);
 
     return h(React.Fragment, null, h('div', {
       ref: rootRef, role: 'grid', 'aria-label': p.label, 'aria-describedby': auto + 'h', 'aria-readonly': p.readOnly || undefined,
-      className: cx('g-sched', p.className),
+      className: cx('gds-sched', p.className),
       style: { '--sched-n': cols.length, '--sched-hours': range / 60, '--sched-hour': hourPx + 'px', '--sched-slot': slotPx + 'px', maxHeight: p.height }
     },
-      h('p', { id: auto + 'h', className: 'g-sr', 'aria-hidden': true }, t('schedule.help', 'Use the arrow keys to move between events and Enter to open one. Alt and arrows move an event, Shift, Alt and up or down arrows change its end.')),
-      h('div', { className: 'g-sched-inner', role: 'presentation' },
-        h('div', { role: 'row', className: 'g-sched-row g-sched-head' },
-          h('div', { className: 'g-sched-gutter', 'aria-hidden': true }),
+      h('p', { id: auto + 'h', className: 'gds-sr', 'aria-hidden': true }, t('schedule.help', 'Use the arrow keys to move between events and Enter to open one. Alt and arrows move an event, Shift, Alt and up or down arrows change its end.')),
+      h('div', { className: 'gds-sched-inner', role: 'presentation' },
+        h('div', { role: 'row', className: 'gds-sched-row gds-sched-head' },
+          h('div', { className: 'gds-sched-gutter', 'aria-hidden': true }),
           cols.map(function (col) {
-            return h('div', { key: col.key, role: 'columnheader', 'aria-current': col.today ? 'date' : undefined, className: cx('g-sched-colhead', col.today && 'is-today') }, col.head);
+            return h('div', { key: col.key, role: 'columnheader', 'aria-current': col.today ? 'date' : undefined, className: cx('gds-sched-colhead', col.today && 'is-today') }, col.head);
           })),
-        hasAll && h('div', { role: 'row', className: 'g-sched-row g-sched-allday' },
-          h('div', { role: 'rowheader', className: 'g-sched-gutter g-sched-alldaylabel' }, t('schedule.allDay', 'All day')),
+        hasAll && h('div', { role: 'row', className: 'gds-sched-row gds-sched-allday' },
+          h('div', { role: 'rowheader', className: 'gds-sched-gutter gds-sched-alldaylabel' }, t('schedule.allDay', 'All day')),
           data.map(function (c, ci) {
-            return h('div', { key: c.col.key, role: 'gridcell', 'aria-label': c.col.aria, className: 'g-sched-adcell' }, c.all.map(function (it) { return renderAll(it, ci); }));
+            return h('div', { key: c.col.key, role: 'gridcell', 'aria-label': c.col.aria, className: 'gds-sched-adcell' }, c.all.map(function (it) { return renderAll(it, ci); }));
           })),
-        h('div', { role: 'row', className: 'g-sched-row g-sched-body' },
-          h('div', { className: 'g-sched-gutter g-sched-hours', 'aria-hidden': true },
+        h('div', { role: 'row', className: 'gds-sched-row gds-sched-body' },
+          h('div', { className: 'gds-sched-gutter gds-sched-hours', 'aria-hidden': true },
             gutterRules,
             hours.map(function (hrs) {
-              return h('span', { key: hrs, className: 'g-sched-hr', style: { top: (hrs * 60 - r0) / range * 100 + '%' } }, tf.format(new Date(2000, 0, 1, hrs)));
+              return h('span', { key: hrs, className: 'gds-sched-hr', style: { top: (hrs * 60 - r0) / range * 100 + '%' } }, tf.format(new Date(2000, 0, 1, hrs)));
             })),
           data.map(function (c, ci) {
             var nm = now && sameDay(now, c.col.date) ? schedMin(now, c.col.date) : -1;
             return h('div', {
               key: c.col.key, role: 'gridcell', 'aria-label': c.col.aria, 'data-col': ci,
               ref: function (el) { if (el) colEls.current[ci] = el; },
-              className: cx('g-sched-col', canEdit && 'g-sched-grab'),
+              className: cx('gds-sched-col', canEdit && 'gds-sched-grab'),
               onPointerDown: function (e) { onColDown(e, ci); }
             },
               colRules,
-              c.off.map(function (o, i) { return h('div', { key: 'o' + i, className: 'g-sched-off', style: { top: o[0] + '%', height: o[1] - o[0] + '%' } }); }),
+              c.off.map(function (o, i) { return h('div', { key: 'o' + i, className: 'gds-sched-off', style: { top: o[0] + '%', height: o[1] - o[0] + '%' } }); }),
               c.segs.map(function (sg) { return renderSeg(sg, ci); }),
-              nm >= r0 && nm <= r1 && h('div', { className: 'g-sched-now', style: { top: (nm - r0) / range * 100 + '%' } }),
+              nm >= r0 && nm <= r1 && h('div', { className: 'gds-sched-now', style: { top: (nm - r0) / range * 100 + '%' } }),
               drag && drag.kind === 'create' && drag.ci === ci && h('div', {
-                className: 'g-sched-ghost', 'aria-hidden': true,
+                className: 'gds-sched-ghost', 'aria-hidden': true,
                 style: { top: (drag.s - r0) / range * 100 + '%', height: (drag.e - drag.s) / range * 100 + '%' }
               }, tf.format(schedAt(c.col.date, drag.s)) + ' - ' + tf.format(schedAt(c.col.date, drag.e))));
           })))),
-      h('div', { className: 'g-sr', 'aria-live': 'polite' }, msg));
+      h('div', { className: 'gds-sr', 'aria-live': 'polite' }, msg));
   }
 
   function WeekView(p) {
@@ -6842,7 +6842,7 @@
       var d = addDays(first, i), today = sameDay(d, now);
       cols.push({
         key: toISO(d), date: d, today: today, aria: full.format(d),
-        head: h(React.Fragment, null, h('span', { className: 'g-sched-wd' }, wd.format(d)), h('span', { className: 'g-sched-dn g-tnum' }, dn.format(d)))
+        head: h(React.Fragment, null, h('span', { className: 'gds-sched-wd' }, wd.format(d)), h('span', { className: 'gds-sched-dn gds-tnum' }, dn.format(d)))
       });
     }
     return h(SchedGrid, Object.assign({}, p, { cols: cols, items: schedNorm(p.events), now: now, label: p.label || t('schedule.weekLabel', 'Week schedule') }));
@@ -6857,11 +6857,11 @@
     var cols = resources && resources.length ? resources.map(function (r) {
       return {
         key: String(r.id), date: d, rid: r.id, today: today, aria: r.name + ', ' + full,
-        head: h('span', { className: 'g-sched-res' }, h('span', { className: 'g-sched-res-name' }, r.name), r.sub && h('span', { className: 'g-sched-res-sub' }, r.sub))
+        head: h('span', { className: 'gds-sched-res' }, h('span', { className: 'gds-sched-res-name' }, r.name), r.sub && h('span', { className: 'gds-sched-res-sub' }, r.sub))
       };
     }) : [{
       key: toISO(d), date: d, today: today, aria: full,
-      head: h(React.Fragment, null, h('span', { className: 'g-sched-wd' }, wd.format(d)), h('span', { className: 'g-sched-dn g-tnum' }, dn.format(d)))
+      head: h(React.Fragment, null, h('span', { className: 'gds-sched-wd' }, wd.format(d)), h('span', { className: 'gds-sched-dn gds-tnum' }, dn.format(d)))
     }];
     return h(SchedGrid, Object.assign({}, p, { cols: cols, items: schedNorm(p.events), now: now, label: p.label || t('schedule.dayLabel', 'Day schedule') }));
   }
@@ -6896,25 +6896,25 @@
       var ev = it.ev, tone = ev.tone || 'neutral', status = schedStatus(t, ev);
       return h('button', {
         key: it.id, type: 'button', tabIndex: tab ? 0 : -1,
-        className: cx('g-sched-chip', 'g-sched-chip--' + tone, wide && 'is-wide'),
+        className: cx('gds-sched-chip', 'gds-sched-chip--' + tone, wide && 'is-wide'),
         'aria-label': [ev.title, it.allDay ? t('schedule.allDay', 'All day') : schedRange(tf, it), status].filter(Boolean).join(', '),
         onClick: function () { if (p.onOpen) p.onOpen(ev); }
       },
         SCHED_ICON[tone] && h(Icon, { name: SCHED_ICON[tone], size: 12 }),
-        !it.allDay && h('span', { className: 'g-sched-chip-time' }, wide ? schedRange(tf, it) : tf.format(it.s)),
-        h('span', { className: 'g-sched-chip-title' }, ev.title));
+        !it.allDay && h('span', { className: 'gds-sched-chip-time' }, wide ? schedRange(tf, it) : tf.format(it.s)),
+        h('span', { className: 'gds-sched-chip-title' }, ev.title));
     }
 
-    return h('div', { ref: rootRef, role: 'grid', 'aria-label': p.label || t('schedule.monthLabel', 'Month calendar'), className: cx('g-month', p.className) },
-      h('div', { role: 'row', className: 'g-month-row g-month-head' },
-        weeks[0].map(function (d) { return h('div', { key: d.getDay(), role: 'columnheader', className: 'g-month-wd' }, wdf.format(d)); })),
+    return h('div', { ref: rootRef, role: 'grid', 'aria-label': p.label || t('schedule.monthLabel', 'Month calendar'), className: cx('gds-month', p.className) },
+      h('div', { role: 'row', className: 'gds-month-row gds-month-head' },
+        weeks[0].map(function (d) { return h('div', { key: d.getDay(), role: 'columnheader', className: 'gds-month-wd' }, wdf.format(d)); })),
       weeks.map(function (week) {
-        return h('div', { key: toISO(week[0]), role: 'row', className: 'g-month-row' }, week.map(function (d, col) {
+        return h('div', { key: toISO(week[0]), role: 'row', className: 'gds-month-row' }, week.map(function (d, col) {
           var iso = toISO(d), evs = items.filter(function (it) { return schedOn(it, d); }), tab = iso === roving, today = sameDay(d, now);
-          return h('div', { key: iso, role: 'gridcell', className: cx('g-month-cell', d.getMonth() !== m && 'is-out') },
+          return h('div', { key: iso, role: 'gridcell', className: cx('gds-month-cell', d.getMonth() !== m && 'is-out') },
             h('button', {
               type: 'button', 'data-iso': iso, tabIndex: tab ? 0 : -1, 'aria-current': today ? 'date' : undefined,
-              className: cx('g-month-day g-tnum', today && 'is-today'),
+              className: cx('gds-month-day gds-tnum', today && 'is-today'),
               'aria-label': full.format(d) + (evs.length ? ', ' + schedCount(t, evs.length) : ''),
               onFocus: function () { setFocus(iso); },
               onClick: function () { if (p.onDayClick) p.onDayClick(iso); },
@@ -6923,11 +6923,11 @@
             evs.slice(0, max).map(function (it) { return chip(it, tab); }),
             evs.length > max && h(Popover, {
               label: full.format(d), align: col > 3 ? 'end' : undefined, width: 280,
-              trigger: h('button', { type: 'button', tabIndex: tab ? 0 : -1, className: 'g-sched-more' }, gridFmt(t('schedule.more', '+{n} more'), { n: evs.length - max }))
+              trigger: h('button', { type: 'button', tabIndex: tab ? 0 : -1, className: 'gds-sched-more' }, gridFmt(t('schedule.more', '+{n} more'), { n: evs.length - max }))
             },
-              h('div', { className: 'g-month-pop' },
-                h('strong', { className: 'g-month-pop-title' }, full.format(d)),
-                h('ul', { className: 'g-month-pop-list' }, evs.map(function (it) { return h('li', { key: it.id }, chip(it, true, true)); })))));
+              h('div', { className: 'gds-month-pop' },
+                h('strong', { className: 'gds-month-pop-title' }, full.format(d)),
+                h('ul', { className: 'gds-month-pop-list' }, evs.map(function (it) { return h('li', { key: it.id }, chip(it, true, true)); })))));
         }));
       }));
   }
@@ -6953,24 +6953,24 @@
     });
     var Row = p.onOpen ? 'button' : 'div';
 
-    return h('section', { 'aria-label': p.label || t('schedule.agendaLabel', 'Agenda'), className: cx('g-agenda', p.className) },
+    return h('section', { 'aria-label': p.label || t('schedule.agendaLabel', 'Agenda'), className: cx('gds-agenda', p.className) },
       groups.map(function (g) {
-        return h('div', { key: toISO(g.day), className: 'g-agenda-day' },
-          h('h3', { className: 'g-agenda-head', 'aria-current': sameDay(g.day, now) ? 'date' : undefined }, df.format(g.day)),
-          h('ul', { className: 'g-agenda-list' }, g.items.map(function (it) {
+        return h('div', { key: toISO(g.day), className: 'gds-agenda-day' },
+          h('h3', { className: 'gds-agenda-head', 'aria-current': sameDay(g.day, now) ? 'date' : undefined }, df.format(g.day)),
+          h('ul', { className: 'gds-agenda-list' }, g.items.map(function (it) {
             var ev = it.ev, tone = ev.tone || 'neutral';
             var sub = [ev.location, names[it.rid]].filter(Boolean).join(', ');
             return h('li', { key: it.id },
-              h(Row, Object.assign({ className: 'g-agenda-row' }, p.onOpen ? { type: 'button', onClick: function () { p.onOpen(ev); } } : {}),
-                h('span', { className: 'g-agenda-time' }, it.allDay ? t('schedule.allDay', 'All day') : schedRange(tf, it)),
-                h('span', { className: 'g-agenda-main' },
-                  h('span', { className: cx('g-agenda-title', tone === 'danger' && 'is-cancelled') }, ev.title),
-                  sub && h('span', { className: 'g-agenda-sub' }, sub)),
+              h(Row, Object.assign({ className: 'gds-agenda-row' }, p.onOpen ? { type: 'button', onClick: function () { p.onOpen(ev); } } : {}),
+                h('span', { className: 'gds-agenda-time' }, it.allDay ? t('schedule.allDay', 'All day') : schedRange(tf, it)),
+                h('span', { className: 'gds-agenda-main' },
+                  h('span', { className: cx('gds-agenda-title', tone === 'danger' && 'is-cancelled') }, ev.title),
+                  sub && h('span', { className: 'gds-agenda-sub' }, sub)),
                 h(Badge, { tone: tone }, schedStatus(t, ev, true))));
           })));
       }),
-      !items.length && h('div', { className: 'g-agenda-empty' }, t('schedule.empty', 'No events')),
-      items.length > shown.length && h('div', { className: 'g-agenda-foot' },
+      !items.length && h('div', { className: 'gds-agenda-empty' }, t('schedule.empty', 'No events')),
+      items.length > shown.length && h('div', { className: 'gds-agenda-foot' },
         h(Button, { onClick: function () { setLimit(limit + step); if (p.onLoadMore) p.onLoadMore(); } }, t('schedule.loadMore', 'Load more'))));
   }
 
@@ -6991,12 +6991,12 @@
     function move(n) {
       go(view === 'day' ? addDays(d, n) : view === 'week' ? addDays(d, 7 * n) : view === 'month' ? addMonths(d, n) : addDays(d, span * n));
     }
-    return h('div', { className: cx('g-sched-bar', p.className) },
+    return h('div', { className: cx('gds-sched-bar', p.className) },
       h(Group, { label: t('schedule.toolbar', 'Calendar navigation') },
         h(Button, { onClick: function () { go(schedDay(schedDate(p.now) || new Date())); } }, t('schedule.today', 'Today')),
         h(IconButton, { icon: 'left', 'aria-label': t('schedule.previous', 'Previous'), onClick: function () { move(-1); } }),
         h(IconButton, { icon: 'right', 'aria-label': t('schedule.next', 'Next'), onClick: function () { move(1); } })),
-      h('h2', { className: 'g-sched-title g-tnum', 'aria-live': 'polite' }, title),
+      h('h2', { className: 'gds-sched-title gds-tnum', 'aria-live': 'polite' }, title),
       h(SegmentedControl, {
         label: t('schedule.view', 'View'), value: view,
         items: views.map(function (v) { return { value: v, label: labels[v] }; }),
@@ -7099,19 +7099,19 @@
             'aria-label': panels[j].props.label ? t('resizable.resize', { name: panels[j].props.label }) : t('resizable.resizePanels'),
             'aria-controls': auto + 'p' + j,
             'aria-valuenow': Math.round(sizes[j]), 'aria-valuemin': Math.round(r.lo), 'aria-valuemax': Math.round(r.hi),
-            className: cx('g-resize-handle', dragging === j && 'is-drag'),
+            className: cx('gds-resize-handle', dragging === j && 'is-drag'),
             onPointerDown: function (e) { onDown(j, e); }, onPointerMove: onMove, onPointerUp: onUp, onPointerCancel: onUp, onLostPointerCapture: onUp,
             onKeyDown: function (e) { onKey(j, e); }
           }));
         }
         kids.push(h('div', {
-          key: 'p' + i, id: auto + 'p' + i, className: cx('g-resize-panel', c.props.className),
+          key: 'p' + i, id: auto + 'p' + i, className: cx('gds-resize-panel', c.props.className),
           style: { flex: sizes[i] + ' 1 0px' }
         }, c.props.children));
       });
 
       return h('div', {
-        ref: root, className: cx('g-resize', vertical ? 'g-resize--v' : 'g-resize--h', dragging >= 0 && 'is-drag', p.className), style: p.style
+        ref: root, className: cx('gds-resize', vertical ? 'gds-resize--v' : 'gds-resize--h', dragging >= 0 && 'is-drag', p.className), style: p.style
       }, kids);
     }
 
@@ -7190,26 +7190,26 @@
         e.preventDefault();
       }
 
-      return h('div', { role: 'tree', 'aria-label': p.label, className: cx('g-tree', p.className), onKeyDown: onKeyDown },
+      return h('div', { role: 'tree', 'aria-label': p.label, className: cx('gds-tree', p.className), onKeyDown: onKeyDown },
         rows.map(function (r, i) {
           var n = r.node, sel = n.id === selected;
           return h('div', {
             key: n.id, role: 'treeitem', 'data-i': i, tabIndex: n.id === tabbable ? 0 : -1,
             'aria-level': r.level + 1, 'aria-posinset': r.pos, 'aria-setsize': r.size,
             'aria-expanded': r.folder ? r.open : undefined, 'aria-selected': sel, 'aria-disabled': n.disabled || undefined,
-            className: cx('g-tree-item', sel && 'is-selected'), style: { '--lvl': r.level },
+            className: cx('gds-tree-item', sel && 'is-selected'), style: { '--lvl': r.level },
             ref: function (el) { if (el) els.current[n.id] = el; else delete els.current[n.id]; },
             onFocus: function (e) { if (e.target === e.currentTarget) setFid(n.id); },
             onClick: function () { activate(r); }
           },
             r.folder
               ? h('span', {
-                className: 'g-tree-caret',
+                className: 'gds-tree-caret',
                 onClick: function (e) { e.stopPropagation(); setFid(n.id); if (els.current[n.id]) els.current[n.id].focus(); setOpen(n.id, !r.open); }
               }, h(Icon, { name: r.open ? 'arrow_drop_down' : 'arrow_right', size: 20 }))
-              : h('span', { className: 'g-tree-caret' }),
-            h(Icon, { name: n.icon || (r.folder ? (r.open ? openIcon : folderIcon) : fileIcon), className: 'g-tree-icon' }),
-            h('span', { className: 'g-tree-label' }, p.renderLabel ? p.renderLabel(n) : n.label));
+              : h('span', { className: 'gds-tree-caret' }),
+            h(Icon, { name: n.icon || (r.folder ? (r.open ? openIcon : folderIcon) : fileIcon), className: 'gds-tree-icon' }),
+            h('span', { className: 'gds-tree-label' }, p.renderLabel ? p.renderLabel(n) : n.label));
         }));
     }
 
@@ -7237,12 +7237,12 @@
         else { setCur(to); btns.current[to].focus(); }
       }
 
-      return h('div', { role: 'menubar', 'aria-label': p.label, className: cx('g-menubar', p.className), ref: root, onKeyDown: onKeyDown, onBlur: onBlur },
+      return h('div', { role: 'menubar', 'aria-label': p.label, className: cx('gds-menubar', p.className), ref: root, onKeyDown: onKeyDown, onBlur: onBlur },
         menus.map(function (m, i) {
-          return h('div', { key: i, className: 'g-pop-wrap g-menubar-menu' },
+          return h('div', { key: i, className: 'gds-pop-wrap gds-menubar-menu' },
             h('button', {
               type: 'button', role: 'menuitem', 'aria-haspopup': 'menu', 'aria-expanded': open === i,
-              tabIndex: cur === i ? 0 : -1, className: 'g-menubar-trigger',
+              tabIndex: cur === i ? 0 : -1, className: 'gds-menubar-trigger',
               ref: function (el) { btns.current[i] = el; },
               onFocus: function () { setCur(i); },
               onClick: function () { if (open === i) setOpen(-1); else show(i, false); },
@@ -7257,7 +7257,7 @@
               }
             }, m.label),
             open === i && h(Menu, {
-              items: m.items, label: m.label, autoFocus: viaKey.current, className: 'g-menubar-pop',
+              items: m.items, label: m.label, autoFocus: viaKey.current, className: 'gds-menubar-pop',
               onClose: function (refocus) { setOpen(-1); if (refocus && btns.current[i]) btns.current[i].focus(); }
             }));
         }));
@@ -7279,7 +7279,7 @@
       useDismiss(root, open >= 0, close);
       useEffect(function () { return stop; }, []);
       function focusPanel() {
-        var a = root.current.querySelector('.g-navmenu-panel a');
+        var a = root.current.querySelector('.gds-navmenu-panel a');
         if (a) a.focus();
       }
       useEffect(function () {
@@ -7298,7 +7298,7 @@
           if (back) back.focus();
           return;
         }
-        var panel = t.closest && t.closest('.g-navmenu-panel');
+        var panel = t.closest && t.closest('.gds-navmenu-panel');
         if (panel) {
           var links = Array.prototype.slice.call(panel.querySelectorAll('a')), i = links.indexOf(t), to = null;
           if (k === 'ArrowDown' || k === 'ArrowRight') to = links[(i + 1) % links.length];
@@ -7327,12 +7327,12 @@
         if (open >= 0 && e.relatedTarget && !root.current.contains(e.relatedTarget)) close();
       }
 
-      return h('nav', { 'aria-label': p.label || t('navigationMenu.label'), className: cx('g-navmenu', p.className), ref: root, onKeyDown: onKeyDown, onBlur: onBlur },
-        h('ul', { className: 'g-navmenu-list' }, items.map(function (it, i) {
+      return h('nav', { 'aria-label': p.label || t('navigationMenu.label'), className: cx('gds-navmenu', p.className), ref: root, onKeyDown: onKeyDown, onBlur: onBlur },
+        h('ul', { className: 'gds-navmenu-list' }, items.map(function (it, i) {
           var links = it.links, on = open === i, pid = auto + 'p' + i;
           var cols = links && (it.columns || (links.length > 3 ? 2 : 1));
           return h('li', {
-            key: i, className: 'g-navmenu-item',
+            key: i, className: 'gds-navmenu-item',
             onPointerEnter: function (e) {
               if (e.pointerType !== 'mouse') return;
               if (links) { if (open >= 0 && !on) { stop(); wantFocus.current = false; setOpen(i); } else if (!on) later(i, 100); else stop(); }
@@ -7342,7 +7342,7 @@
           },
             links
               ? h('button', {
-                type: 'button', 'data-top': i, className: 'g-navmenu-top', 'aria-expanded': on, 'aria-controls': on ? pid : undefined,
+                type: 'button', 'data-top': i, className: 'gds-navmenu-top', 'aria-expanded': on, 'aria-controls': on ? pid : undefined,
                 onClick: function (e) {
                   stop();
                   if (on && pinned.current) { close(); return; }
@@ -7352,15 +7352,15 @@
                   setOpen(i);
                 }
               }, it.label, h(Icon, { name: 'caret' }))
-              : h('a', { href: it.href, 'data-top': i, className: 'g-navmenu-top', 'aria-current': it.active ? 'page' : undefined, onClick: it.onClick }, it.label),
-            on && links && h('div', { id: pid, className: cx('g-pop g-navmenu-panel', it.align === 'end' && 'is-end'), 'data-cols': cols, style: { '--cols': cols } },
-              h('ul', { className: 'g-navmenu-links' }, links.map(function (l, j) {
+              : h('a', { href: it.href, 'data-top': i, className: 'gds-navmenu-top', 'aria-current': it.active ? 'page' : undefined, onClick: it.onClick }, it.label),
+            on && links && h('div', { id: pid, className: cx('gds-pop gds-navmenu-panel', it.align === 'end' && 'is-end'), 'data-cols': cols, style: { '--cols': cols } },
+              h('ul', { className: 'gds-navmenu-links' }, links.map(function (l, j) {
                 return h('li', { key: j },
-                  h('a', { href: l.href, className: 'g-navmenu-link', 'aria-current': l.active ? 'page' : undefined, onClick: l.onClick },
+                  h('a', { href: l.href, className: 'gds-navmenu-link', 'aria-current': l.active ? 'page' : undefined, onClick: l.onClick },
                     l.icon && h(Icon, { name: l.icon }),
-                    h('span', { className: 'g-navmenu-link-text' },
-                      h('span', { className: 'g-navmenu-link-title' }, l.label),
-                      l.description && h('span', { className: 'g-navmenu-link-desc' }, l.description))));
+                    h('span', { className: 'gds-navmenu-link-text' },
+                      h('span', { className: 'gds-navmenu-link-title' }, l.label),
+                      l.description && h('span', { className: 'gds-navmenu-link-desc' }, l.description))));
               }))));
         })));
     }
@@ -7400,7 +7400,7 @@
       });
       return h('div', {
         role: 'toolbar', 'aria-label': p.label, 'aria-orientation': vertical ? 'vertical' : 'horizontal',
-        className: cx('g-toolbar', vertical && 'g-toolbar--v', p.className), ref: ref, onKeyDown: onKeyDown, onFocus: onFocus
+        className: cx('gds-toolbar', vertical && 'gds-toolbar--v', p.className), ref: ref, onKeyDown: onKeyDown, onFocus: onFocus
       }, kids);
     }
 
@@ -7411,30 +7411,30 @@
     var t = useT();
     var os = useState(false), open = os[0], setOpen = os[1];
     var nav = { sections: p.sections || [], header: p.header, footer: p.footer, label: p.label };
-    return h('div', { className: cx('g-shell', p.className), style: p.height ? { height: p.height } : undefined },
-      h('div', { className: 'g-shell-side' }, h(Sidebar, nav)),
+    return h('div', { className: cx('gds-shell', p.className), style: p.height ? { height: p.height } : undefined },
+      h('div', { className: 'gds-shell-side' }, h(Sidebar, nav)),
       h(Sheet, {
         open: open, onOpenChange: setOpen, side: 'left', title: p.menuTitle || t('appShell.menu'),
-        children: h('div', { className: 'g-shell-nav' }, h(Sidebar, nav))
+        children: h('div', { className: 'gds-shell-nav' }, h(Sidebar, nav))
       }),
-      h('div', { className: 'g-shell-main' },
-        h('div', { className: 'g-shell-bar' },
-          h(IconButton, { icon: 'menu', variant: 'ghost', className: 'g-shell-menu', 'aria-label': t('appShell.openMenu'), 'aria-haspopup': 'dialog', onClick: function () { setOpen(true); } }),
-          p.breadcrumb && h(Breadcrumb, { items: p.breadcrumb, className: 'g-shell-crumbs' }),
-          h('div', { className: 'g-shell-search' }, p.search),
-          p.actions && h('div', { className: 'g-shell-actions' }, p.actions)),
-        h('main', { className: 'g-shell-content g-scroll' }, p.children)));
+      h('div', { className: 'gds-shell-main' },
+        h('div', { className: 'gds-shell-bar' },
+          h(IconButton, { icon: 'menu', variant: 'ghost', className: 'gds-shell-menu', 'aria-label': t('appShell.openMenu'), 'aria-haspopup': 'dialog', onClick: function () { setOpen(true); } }),
+          p.breadcrumb && h(Breadcrumb, { items: p.breadcrumb, className: 'gds-shell-crumbs' }),
+          h('div', { className: 'gds-shell-search' }, p.search),
+          p.actions && h('div', { className: 'gds-shell-actions' }, p.actions)),
+        h('main', { className: 'gds-shell-content gds-scroll' }, p.children)));
   }
 
   function PageHeader(p) {
-    return h('header', { className: cx('g-pageheader', p.className) },
-      p.breadcrumb && h(Breadcrumb, { items: p.breadcrumb, className: 'g-pageheader-crumbs' }),
-      h('div', { className: 'g-pageheader-row' },
-        h('div', { className: 'g-pageheader-text' },
-          h('h1', { className: 'g-h1' }, p.title),
-          p.description && h('p', { className: 'g-text g-muted' }, p.description)),
-        p.actions && h('div', { className: 'g-pageheader-actions' }, p.actions)),
-      p.tabs && h(Tabs, Object.assign({}, p.tabs, { className: 'g-pageheader-tabs' })));
+    return h('header', { className: cx('gds-pageheader', p.className) },
+      p.breadcrumb && h(Breadcrumb, { items: p.breadcrumb, className: 'gds-pageheader-crumbs' }),
+      h('div', { className: 'gds-pageheader-row' },
+        h('div', { className: 'gds-pageheader-text' },
+          h('h1', { className: 'gds-h1' }, p.title),
+          p.description && h('p', { className: 'gds-text gds-muted' }, p.description)),
+        p.actions && h('div', { className: 'gds-pageheader-actions' }, p.actions)),
+      p.tabs && h(Tabs, Object.assign({}, p.tabs, { className: 'gds-pageheader-tabs' })));
   }
 
   window.Grid = Object.assign(window.Grid || {}, {

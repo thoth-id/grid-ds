@@ -8,18 +8,18 @@
 <div id="root"></div>
 <script>
 var G = window.Grid, h = React.createElement;
-ReactDOM.createRoot(document.getElementById('root')).render(h('div', {style: {border: '1px solid var(--line)'}},
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', {style: {border: '1px solid var(--gds-line)'}},
   h(G.AppShell, {
     height: 380,
     header: h('strong', null, 'Acme'),
-    footer: h('span', {className: 'g-text g-muted'}, 'ana@acme.com.br'),
+    footer: h('span', {className: 'gds-text gds-muted'}, 'ana@acme.com.br'),
     sections: [
       {items: [{label: 'Dashboard', icon: 'home', active: true}, {label: 'Orders', icon: 'inbox', badge: 12}, {label: 'Customers', icon: 'user'}, {label: 'Reports', icon: 'chart'}]},
       {label: 'Workspace', items: [{label: 'Settings', icon: 'settings'}]}],
     breadcrumb: [{label: 'Acme', href: '#'}, {label: 'Dashboard'}],
     search: h(G.Input, {'aria-label': 'Search', placeholder: 'Search orders'}),
     actions: h(G.Button, {variant: 'primary', icon: 'plus'}, 'New order')
-  }, h('div', {className: 'g-shell-page'}, h('h1', {className: 'g-h1'}, 'Dashboard'), h('p', {className: 'g-text g-muted', style: {marginTop: 4}}, 'Content scrolls here while the sidebar and top bar stay put.')))));
+  }, h('div', {className: 'gds-shell-page'}, h('h1', {className: 'gds-h1'}, 'Dashboard'), h('p', {className: 'gds-text gds-muted', style: {marginTop: 4}}, 'Content scrolls here while the sidebar and top bar stay put.')))));
 </script>
 </body>
 </html>

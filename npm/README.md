@@ -30,10 +30,10 @@ export function Save() {
 Set the theme and density on `<html>`:
 
 ```html
-<html data-theme="light" data-density="compact">
+<html data-gds-theme="light" data-gds-density="compact">
 ```
 
-`data-theme` is `light` (default) or `dark`. `data-density` is `compact` (product), `comfortable` (touch apps) or left out (site).
+`data-gds-theme` is `light` (default) or `dark`. `data-gds-density` is `compact` (product), `comfortable` (touch apps) or left out (site).
 
 ## For AI agents
 

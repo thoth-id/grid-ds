@@ -37,14 +37,14 @@ function App() {
     onReadAll: function () { mark(function (x) { return Object.assign({}, x, {read: true}); }); },
     onOpen: function () {}, closeOnOpen: false
   });
-  var page = h('div', {className: 'g-shell-page'}, h('h1', {className: 'g-h1'}, 'Painel'), h('p', {className: 'g-text g-muted', style: {marginTop: 4}}, 'Resumo das vendas e dos pedidos da semana.'));
-  if (!G.AppShell) return h('div', {style: {border: '1px solid var(--line)', height: 740}},
-    h('div', {style: {display: 'flex', justifyContent: 'flex-end', padding: '8px 16px', borderBottom: '1px solid var(--line)'}}, bell), page);
-  return h('div', {style: {border: '1px solid var(--line)'}},
+  var page = h('div', {className: 'gds-shell-page'}, h('h1', {className: 'gds-h1'}, 'Painel'), h('p', {className: 'gds-text gds-muted', style: {marginTop: 4}}, 'Resumo das vendas e dos pedidos da semana.'));
+  if (!G.AppShell) return h('div', {style: {border: '1px solid var(--gds-line)', height: 740}},
+    h('div', {style: {display: 'flex', justifyContent: 'flex-end', padding: '8px 16px', borderBottom: '1px solid var(--gds-line)'}}, bell), page);
+  return h('div', {style: {border: '1px solid var(--gds-line)'}},
     h(G.AppShell, {
       height: 740,
       header: h('strong', null, 'Acme'),
-      footer: h('span', {className: 'g-text g-muted'}, 'ana@acme.com.br'),
+      footer: h('span', {className: 'gds-text gds-muted'}, 'ana@acme.com.br'),
       sections: [{items: [{label: 'Painel', icon: 'home', active: true}, {label: 'Pedidos', icon: 'inbox', badge: 12}, {label: 'Clientes', icon: 'user'}, {label: 'Relatórios', icon: 'chart'}]}],
       breadcrumb: [{label: 'Acme', href: '#'}, {label: 'Painel'}],
       actions: bell

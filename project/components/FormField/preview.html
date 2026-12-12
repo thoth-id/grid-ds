@@ -19,7 +19,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   h(G.GridProvider, {locale: 'pt-BR', strings: Object.assign({}, G.strings.ptBR, PT)}, h('div', {className: 'col'},
     h(G.Form, {initialValues: {usuario: 'maria'}, onSubmit: function () { return new Promise(function (r) { setTimeout(r, 600); }); }},
       h(G.FormField, {name: 'usuario', label: 'Nome de usuário', hint: 'Letras minúsculas e números.', rules: {required: true, minLength: 3, pattern: {value: /^[a-z0-9]+$/, message: 'Use só letras minúsculas e números.'}, validate: available}},
-        function (f) { return h('input', {className: 'g-input', id: f.id, name: f.name, value: f.value, onChange: f.onChange, onBlur: f.onBlur, disabled: f.disabled, 'aria-invalid': f.invalid || undefined, 'aria-describedby': f.describedBy}); }),
+        function (f) { return h('input', {className: 'gds-input', id: f.id, name: f.name, value: f.value, onChange: f.onChange, onBlur: f.onBlur, disabled: f.disabled, 'aria-invalid': f.invalid || undefined, 'aria-describedby': f.describedBy}); }),
       h('div', {className: 'actions'}, h(G.FormSubmit, null, 'Reservar nome'), h(G.FormReset, null))))));
 </script>
 </body>

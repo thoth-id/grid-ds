@@ -26,7 +26,7 @@ export interface BottomSheetProps {
 }
 ```
 
-A modal sheet that rises from the bottom, with a square drag handle, snap points and drag to dismiss. It follows `Dialog`: focus moves in, Tab is trapped, Escape closes, focus returns to the trigger, a tap on the scrim (`--scrim`) closes it.
+A modal sheet that rises from the bottom, with a square drag handle, snap points and drag to dismiss. It follows `Dialog`: focus moves in, Tab is trapped, Escape closes, focus returns to the trigger, a tap on the scrim (`--gds-scrim`) closes it.
 
 - `title` (or `label` when there is no visible title), `children` (or `(close) => node`), `footer` (node or `(close) => node`).
 - `open`/`defaultOpen`/`onOpenChange`, or `trigger` (a button element) like `Dialog`.

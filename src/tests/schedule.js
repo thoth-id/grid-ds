@@ -11,22 +11,22 @@ window.__test = async function () {
       },
       key: function (el, k, mods) { el.dispatchEvent(new w.KeyboardEvent('keydown', Object.assign({ key: k, bubbles: true, cancelable: true }, mods))); },
       last: function () { return d.getElementById('last').textContent; },
-      ev: function (id) { return d.querySelector('.g-sched-ev[data-eid="' + id + '"]'); }
+      ev: function (id) { return d.querySelector('.gds-sched-ev[data-eid="' + id + '"]'); }
     };
   }
   var r = {};
 
-  var W = tools('WeekView'), cols = W.qa('.g-sched-col'), range = 660, start = 480;
+  var W = tools('WeekView'), cols = W.qa('.gds-sched-col'), range = 660, start = 480;
   function wy(col, hh) { var b = cols[col].getBoundingClientRect(); return b.top + (hh * 60 - start) / range * b.height; }
   function wx(col) { var b = cols[col].getBoundingClientRect(); return b.left + b.width / 2; }
 
-  r.grid = { role: W.q('.g-sched').getAttribute('role'), headers: W.qa('[role=columnheader]').length, cells: W.qa('.g-sched-body [role=gridcell]').length };
+  r.grid = { role: W.q('.gds-sched').getAttribute('role'), headers: W.qa('[role=columnheader]').length, cells: W.qa('.gds-sched-body [role=gridcell]').length };
   r.todayHeader = W.qa('[role=columnheader]').map(function (x) { return x.getAttribute('aria-current') === 'date'; }).indexOf(true);
   r.header = W.qa('[role=columnheader]')[0].textContent;
-  r.allDay = W.qa('.g-sched-allday .g-sched-chip').map(function (x) { return x.textContent; });
-  var now = W.qa('.g-sched-now');
+  r.allDay = W.qa('.gds-sched-allday .gds-sched-chip').map(function (x) { return x.textContent; });
+  var now = W.qa('.gds-sched-now');
   r.nowLine = { count: now.length, col: now.length ? cols.indexOf(now[0].parentNode) : -1, height: now.length ? now[0].getBoundingClientRect().height : 0 };
-  r.shaded = W.qa('.g-sched-off').length;
+  r.shaded = W.qa('.gds-sched-off').length;
 
   function ratios(ids, col) {
     var cb = cols[col].getBoundingClientRect();
@@ -38,7 +38,7 @@ window.__test = async function () {
   r.overlapThree = ratios(['e3', 'e4', 'e5'], 1);
   r.overlapTwo = ratios(['e7', 'e8'], 2);
   r.single = ratios(['e1'], 0);
-  r.cancelled = { strike: getComputedStyle(W.ev('e8').querySelector('.g-sched-ev-title')).textDecorationLine, label: W.ev('e8').getAttribute('aria-label') };
+  r.cancelled = { strike: getComputedStyle(W.ev('e8').querySelector('.gds-sched-ev-title')).textDecorationLine, label: W.ev('e8').getAttribute('aria-label') };
   r.pending = W.ev('e4').getAttribute('aria-label');
 
   W.ptr('pointerdown', wx(3), wy(3, 12) + 4, cols[3]);
@@ -49,14 +49,14 @@ window.__test = async function () {
   W.ptr('pointerdown', wx(3), wy(3, 12) + 4, cols[3]);
   W.ptr('pointermove', wx(3), wy(3, 12) + 6);
   await wait();
-  r.belowThreshold = !W.q('.g-sched-ghost');
+  r.belowThreshold = !W.q('.gds-sched-ghost');
   W.ptr('pointermove', wx(3), wy(3, 13) + 20);
   await wait();
-  r.ghost = W.q('.g-sched-ghost') ? W.q('.g-sched-ghost').textContent : null;
+  r.ghost = W.q('.gds-sched-ghost') ? W.q('.gds-sched-ghost').textContent : null;
   W.ptr('pointerup', wx(3), wy(3, 13) + 20);
   await wait();
   r.created = W.last();
-  r.createdOnGrid = W.qa('.g-sched-ev').some(function (x) { return x.textContent.indexOf('Novo horário') >= 0; });
+  r.createdOnGrid = W.qa('.gds-sched-ev').some(function (x) { return x.textContent.indexOf('Novo horário') >= 0; });
 
   var e1 = W.ev('e1'), b1 = e1.getBoundingClientRect();
   W.ptr('pointerdown', b1.left + 10, b1.top + b1.height / 2, e1);
@@ -73,7 +73,7 @@ window.__test = async function () {
   r.movedCol = cols.indexOf(W.ev('e1').parentNode);
   r.movedFocus = W.d.activeElement === W.ev('e1');
 
-  var h2 = W.ev('e2').querySelector('.g-sched-resize'), hb = h2.getBoundingClientRect();
+  var h2 = W.ev('e2').querySelector('.gds-sched-resize'), hb = h2.getBoundingClientRect();
   W.ptr('pointerdown', hb.left + 10, hb.top + 3, h2);
   W.ptr('pointermove', hb.left + 10, wy(0, 11) + 40);
   await wait();
@@ -88,9 +88,9 @@ window.__test = async function () {
   await wait();
   W.ptr('pointerup', wx(1), wy(1, 16) + 30);
   await wait();
-  r.escapeKeepsLast = W.last() === r.resized && !W.q('.g-sched-ghost');
+  r.escapeKeepsLast = W.last() === r.resized && !W.q('.gds-sched-ghost');
 
-  var tabs = W.qa('.g-sched-ev[tabindex="0"], .g-sched-chip[tabindex="0"]');
+  var tabs = W.qa('.gds-sched-ev[tabindex="0"], .gds-sched-chip[tabindex="0"]');
   r.tabStops = tabs.length;
   var f = W.ev('e3');
   f.focus();
@@ -109,7 +109,7 @@ window.__test = async function () {
   W.key(W.d.activeElement, 'Enter');
   await wait();
   r.kbOpen = W.last();
-  r.rovingTab = W.qa('.g-sched-ev[tabindex="0"]').map(function (x) { return x.getAttribute('data-eid'); });
+  r.rovingTab = W.qa('.gds-sched-ev[tabindex="0"]').map(function (x) { return x.getAttribute('data-eid'); });
 
   var e10 = W.ev('e10'), b10 = e10.getBoundingClientRect(), tx = b10.left + 20, ty = b10.top + 8;
   W.ptr('pointerdown', tx, ty, e10, 'touch');
@@ -168,7 +168,7 @@ window.__test = async function () {
       onChange: function (ev, c) { sink.push(c.start + '>' + c.end); }
     }));
     await wait(100);
-    var zev = host.querySelector('.g-sched-ev');
+    var zev = host.querySelector('.gds-sched-ev');
     dst.push(zev.style.top + ' ' + zev.style.height);
     zev.focus();
     W.key(zev, 'ArrowDown', alt);
@@ -179,7 +179,7 @@ window.__test = async function () {
   root.unmount();
   host.remove();
 
-  var D = tools('DayView'), dcols = D.qa('.g-sched-col');
+  var D = tools('DayView'), dcols = D.qa('.gds-sched-col');
   function dy(hh) { var b = dcols[0].getBoundingClientRect(); return b.top + (hh * 60 - 540) / 360 * b.height; }
   function dx(c) { var b = dcols[c].getBoundingClientRect(); return b.left + b.width / 2; }
   r.dayCols = dcols.length;
@@ -200,17 +200,17 @@ window.__test = async function () {
   r.dayMovedCol = dcols.indexOf(D.ev('d4').parentNode);
 
   var M = tools('MonthView');
-  r.monthCells = M.qa('.g-month-cell').length;
-  r.monthToday = M.qa('.g-month-day.is-today').map(function (x) { return x.textContent; });
+  r.monthCells = M.qa('.gds-month-cell').length;
+  r.monthToday = M.qa('.gds-month-day.is-today').map(function (x) { return x.textContent; });
   var dec16 = M.q('[data-iso="2026-12-16"]').parentNode;
-  r.chips16 = dec16.querySelectorAll('.g-sched-chip').length;
-  var more = M.q('.g-sched-more');
+  r.chips16 = dec16.querySelectorAll('.gds-sched-chip').length;
+  var more = M.q('.gds-sched-more');
   r.moreText = more.textContent;
   r.popClosed = !M.q('[role=dialog]');
   more.click();
   await wait();
   var pop = M.q('[role=dialog]');
-  r.popRows = pop ? pop.querySelectorAll('.g-sched-chip').length : 0;
+  r.popRows = pop ? pop.querySelectorAll('.gds-sched-chip').length : 0;
   r.popLabel = pop ? pop.getAttribute('aria-label') : null;
   M.q('[data-iso="2026-12-10"]').click();
   await wait();
@@ -221,51 +221,51 @@ window.__test = async function () {
   r.monthKeyRight = M.d.activeElement.getAttribute('data-iso');
   M.key(M.d.activeElement, 'ArrowDown');
   r.monthKeyDown = M.d.activeElement.getAttribute('data-iso');
-  M.q('.g-sched-chip[tabindex="-1"]').click();
+  M.q('.gds-sched-chip[tabindex="-1"]').click();
 
   var A = tools('Agenda');
-  r.agendaHeads = A.qa('.g-agenda-head').map(function (x) { return x.textContent; });
-  r.agendaRows = A.qa('.g-agenda-row').length;
-  r.agendaBadges = A.qa('.g-badge').map(function (x) { return x.textContent; });
-  r.agendaFirst = A.q('.g-agenda-row').textContent;
-  A.q('.g-agenda-foot button').click();
+  r.agendaHeads = A.qa('.gds-agenda-head').map(function (x) { return x.textContent; });
+  r.agendaRows = A.qa('.gds-agenda-row').length;
+  r.agendaBadges = A.qa('.gds-badge').map(function (x) { return x.textContent; });
+  r.agendaFirst = A.q('.gds-agenda-row').textContent;
+  A.q('.gds-agenda-foot button').click();
   await wait();
-  r.agendaAfterMore = { rows: A.qa('.g-agenda-row').length, foot: !!A.q('.g-agenda-foot') };
+  r.agendaAfterMore = { rows: A.qa('.gds-agenda-row').length, foot: !!A.q('.gds-agenda-foot') };
 
   var T = tools('ScheduleToolbar');
   function btn(label) { return T.q('[aria-label="' + label + '"]'); }
-  function seg(label) { return T.qa('.g-seg-item').filter(function (x) { return x.textContent === label; })[0]; }
+  function seg(label) { return T.qa('.gds-seg-item').filter(function (x) { return x.textContent === label; })[0]; }
   function heads() { return T.qa('[role=columnheader]').map(function (x) { return x.textContent; }).join('|'); }
-  r.tbTitle = T.q('.g-sched-title').textContent;
+  r.tbTitle = T.q('.gds-sched-title').textContent;
   r.tbHeads = heads();
   btn('Próximo').click();
   await wait();
-  r.tbNext = [T.q('.g-sched-title').textContent, heads()];
+  r.tbNext = [T.q('.gds-sched-title').textContent, heads()];
   btn('Anterior').click();
   btn('Anterior').click();
   await wait();
-  r.tbPrev = T.q('.g-sched-title').textContent;
+  r.tbPrev = T.q('.gds-sched-title').textContent;
   btn('Próximo').click();
   await wait();
   seg('Dia').click();
   await wait();
-  r.tbDay = [T.q('.g-sched-title').textContent, T.qa('.g-sched-col').length];
+  r.tbDay = [T.q('.gds-sched-title').textContent, T.qa('.gds-sched-col').length];
   btn('Próximo').click();
   await wait();
-  r.tbDayNext = T.q('.g-sched-title').textContent;
+  r.tbDayNext = T.q('.gds-sched-title').textContent;
   seg('Mês').click();
   await wait();
-  r.tbMonth = [T.q('.g-sched-title').textContent, !!T.q('.g-month')];
+  r.tbMonth = [T.q('.gds-sched-title').textContent, !!T.q('.gds-month')];
   btn('Próximo').click();
   await wait();
-  r.tbMonthNext = T.q('.g-sched-title').textContent;
+  r.tbMonthNext = T.q('.gds-sched-title').textContent;
   seg('Agenda').click();
   await wait();
-  r.tbAgenda = [T.q('.g-sched-title').textContent, !!T.q('.g-agenda')];
+  r.tbAgenda = [T.q('.gds-sched-title').textContent, !!T.q('.gds-agenda')];
   T.qa('button').filter(function (x) { return x.textContent === 'Hoje'; })[0].click();
   await wait();
-  r.tbToday = T.q('.g-sched-title').textContent;
-  r.tbSeg = T.qa('.g-seg-item').map(function (x) { return x.textContent + ':' + x.getAttribute('aria-checked'); });
+  r.tbToday = T.q('.gds-sched-title').textContent;
+  r.tbSeg = T.qa('.gds-seg-item').map(function (x) { return x.textContent + ':' + x.getAttribute('aria-checked'); });
 
   return r;
 };

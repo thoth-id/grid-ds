@@ -8,12 +8,12 @@ window.__test = async function () {
 
   try {
     var w = frame('TabBar'), d = w.document;
-    var navs = d.querySelectorAll('nav.g-mob-tabbar'), nav = navs[0];
-    var tabs = nav.querySelectorAll('.g-mob-tab');
+    var navs = d.querySelectorAll('nav.gds-mob-tabbar'), nav = navs[0];
+    var tabs = nav.querySelectorAll('.gds-mob-tab');
     function cur(n) { return Array.prototype.map.call(n.querySelectorAll('[aria-current]'), function (b) { return b.textContent; }); }
-    var t = { nav: !!nav, tag: tabs[0].tagName, items: [tabs.length, navs[1].querySelectorAll('.g-mob-tab').length], current: cur(nav), badge: nav.querySelector('.g-mob-tab-badge').textContent, badge99: navs[1].querySelector('.g-mob-tab-badge').textContent, label: tabs[1].getAttribute('aria-label') };
+    var t = { nav: !!nav, tag: tabs[0].tagName, items: [tabs.length, navs[1].querySelectorAll('.gds-mob-tab').length], current: cur(nav), badge: nav.querySelector('.gds-mob-tab-badge').textContent, badge99: navs[1].querySelector('.gds-mob-tab-badge').textContent, label: tabs[1].getAttribute('aria-label') };
     t.height = Math.round(tabs[0].getBoundingClientRect().height);
-    t.width = Math.round(navs[1].querySelectorAll('.g-mob-tab')[0].getBoundingClientRect().width);
+    t.width = Math.round(navs[1].querySelectorAll('.gds-mob-tab')[0].getBoundingClientRect().width);
     t.tabindex = Array.prototype.map.call(tabs, function (b) { return b.tabIndex; });
     tabs[1].click();
     await wait();
@@ -37,21 +37,21 @@ window.__test = async function () {
 
   try {
     var w = frame('AppBar'), d = w.document;
-    var bars = d.querySelectorAll('.g-mob-appbar');
+    var bars = d.querySelectorAll('.gds-mob-appbar');
     var a = { count: bars.length };
-    a.back = !!bars[1].querySelector('.g-mob-back'), a.backLabel = bars[1].querySelector('.g-mob-back').getAttribute('aria-label');
-    a.actions = [bars[0].querySelectorAll('.g-mob-appbar-actions button').length, bars[1].querySelectorAll('.g-mob-appbar-actions button').length];
-    var title = bars[1].querySelector('.g-mob-appbar-title');
+    a.back = !!bars[1].querySelector('.gds-mob-back'), a.backLabel = bars[1].querySelector('.gds-mob-back').getAttribute('aria-label');
+    a.actions = [bars[0].querySelectorAll('.gds-mob-appbar-actions button').length, bars[1].querySelectorAll('.gds-mob-appbar-actions button').length];
+    var title = bars[1].querySelector('.gds-mob-appbar-title');
     a.truncates = title.scrollWidth > title.clientWidth;
     a.h1 = d.querySelectorAll('h1').length;
     var big = bars[2], sc = d.querySelector('.scroller');
     a.initiallyCollapsed = big.classList.contains('is-collapsed');
-    a.smallOpacityBefore = w.getComputedStyle(big.querySelector('.g-mob-appbar-title')).opacity;
+    a.smallOpacityBefore = w.getComputedStyle(big.querySelector('.gds-mob-appbar-title')).opacity;
     sc.scrollTop = 300;
     sc.dispatchEvent(new w.Event('scroll'));
     await wait(250);
     a.collapsed = big.classList.contains('is-collapsed');
-    a.smallOpacityAfter = w.getComputedStyle(big.querySelector('.g-mob-appbar-title')).opacity;
+    a.smallOpacityAfter = w.getComputedStyle(big.querySelector('.gds-mob-appbar-title')).opacity;
     a.stuck = Math.round(big.getBoundingClientRect().top - sc.getBoundingClientRect().top);
     sc.scrollTop = 0;
     sc.dispatchEvent(new w.Event('scroll'));
@@ -71,9 +71,9 @@ window.__test = async function () {
     s.open = !!dlg, s.modal = dlg.getAttribute('aria-modal'), s.labelled = d.getElementById(dlg.getAttribute('aria-labelledby')).textContent;
     s.height0 = frac(dlg);
     s.scrim = w.getComputedStyle(dlg.parentNode).backgroundColor !== 'rgba(0, 0, 0, 0)';
-    s.headTouch = w.getComputedStyle(dlg.querySelector('.g-mob-sheet-head')).touchAction;
-    s.bodyTouch = w.getComputedStyle(dlg.querySelector('.g-mob-sheet-body')).touchAction;
-    var head = dlg.querySelector('.g-mob-sheet-head'), grab = dlg.querySelector('.g-mob-grab');
+    s.headTouch = w.getComputedStyle(dlg.querySelector('.gds-mob-sheet-head')).touchAction;
+    s.bodyTouch = w.getComputedStyle(dlg.querySelector('.gds-mob-sheet-body')).touchAction;
+    var head = dlg.querySelector('.gds-mob-sheet-head'), grab = dlg.querySelector('.gds-mob-grab');
     var y = grab.getBoundingClientRect().top + 10;
     ptr(w, grab, 'pointerdown', y);
     await wait();
@@ -106,7 +106,7 @@ window.__test = async function () {
     key(w, grab, 'ArrowUp');
     await wait(200);
     s.arrowUp = frac(dlg);
-    var body = dlg.querySelector('.g-mob-sheet-body');
+    var body = dlg.querySelector('.gds-mob-sheet-body');
     s.bodyScrolls = body.scrollHeight > body.clientHeight;
     var focusables = dlg.querySelectorAll('button:not(:disabled), [tabindex="0"]');
     focusables[focusables.length - 1].focus();
@@ -149,7 +149,7 @@ window.__test = async function () {
     s.closeButton = !phones[1].querySelector('[role=dialog]');
     trig.click();
     await wait(150);
-    phones[1].querySelector('.g-mob-sheet-foot button').click();
+    phones[1].querySelector('.gds-mob-sheet-foot button').click();
     await wait(100);
     s.footerClose = !phones[1].querySelector('[role=dialog]');
     out.sheet = s;
@@ -160,9 +160,9 @@ window.__test = async function () {
     var phones = d.querySelectorAll('.phone');
     var x = {};
     var dlg = phones[0].querySelector('[role=dialog]');
-    var btns = dlg.querySelectorAll('.g-mob-action');
+    var btns = dlg.querySelectorAll('.gds-mob-action');
     x.actions = Array.prototype.map.call(btns, function (b) { return b.textContent; });
-    x.dangerColor = w.getComputedStyle(btns[3]).color === w.getComputedStyle(d.documentElement).getPropertyValue('--danger') || w.getComputedStyle(btns[3]).color !== w.getComputedStyle(btns[0]).color;
+    x.dangerColor = w.getComputedStyle(btns[3]).color === w.getComputedStyle(d.documentElement).getPropertyValue('--gds-danger') || w.getComputedStyle(btns[3]).color !== w.getComputedStyle(btns[0]).color;
     x.heightMin = Math.round(btns[0].getBoundingClientRect().height);
     btns[4].click();
     await wait(100);
@@ -172,14 +172,14 @@ window.__test = async function () {
     await wait(150);
     var dlg2 = phones[1].querySelector('[role=dialog]');
     x.label = dlg2.getAttribute('aria-label');
-    x.focusFirst = d.activeElement === dlg2.querySelector('.g-mob-action');
-    x.description = dlg2.querySelector('.g-mob-actions-desc').textContent;
+    x.focusFirst = d.activeElement === dlg2.querySelector('.gds-mob-action');
+    x.description = dlg2.querySelector('.gds-mob-actions-desc').textContent;
     key(w, dlg2, 'Escape');
     await wait(100);
     x.escape = !phones[1].querySelector('[role=dialog]');
     trig.click();
     await wait(150);
-    phones[1].querySelectorAll('.g-mob-action')[1].click();
+    phones[1].querySelectorAll('.gds-mob-action')[1].click();
     await wait(100);
     x.selectCloses = !phones[1].querySelector('[role=dialog]');
     out.action = x;
@@ -189,14 +189,14 @@ window.__test = async function () {
     var w = frame('TemplateMobile'), d = w.document;
     var m = {};
     m.sheetClosed = !d.querySelector('[role=dialog]');
-    m.tabs = d.querySelectorAll('.g-mob-tab').length;
-    m.rows = d.querySelectorAll('.g-li').length;
-    d.querySelector('button.g-btn--primary').click();
+    m.tabs = d.querySelectorAll('.gds-mob-tab').length;
+    m.rows = d.querySelectorAll('.gds-li').length;
+    d.querySelector('button.gds-btn--primary').click();
     await wait(150);
     m.sheetOpen = !!d.querySelector('[role=dialog]');
-    d.querySelectorAll('.g-check-input')[1].click();
+    d.querySelectorAll('.gds-check-input')[1].click();
     await wait(100);
-    m.rowsFiltered = d.querySelectorAll('.g-li').length;
+    m.rowsFiltered = d.querySelectorAll('.gds-li').length;
     key(w, d.querySelector('[role=dialog]'), 'Escape');
     await wait(100);
     m.sheetClosedAgain = !d.querySelector('[role=dialog]');

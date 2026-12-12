@@ -92,19 +92,19 @@
           'aria-label': panels[j].props.label ? t('resizable.resize', { name: panels[j].props.label }) : t('resizable.resizePanels'),
           'aria-controls': auto + 'p' + j,
           'aria-valuenow': Math.round(sizes[j]), 'aria-valuemin': Math.round(r.lo), 'aria-valuemax': Math.round(r.hi),
-          className: cx('g-resize-handle', dragging === j && 'is-drag'),
+          className: cx('gds-resize-handle', dragging === j && 'is-drag'),
           onPointerDown: function (e) { onDown(j, e); }, onPointerMove: onMove, onPointerUp: onUp, onPointerCancel: onUp, onLostPointerCapture: onUp,
           onKeyDown: function (e) { onKey(j, e); }
         }));
       }
       kids.push(h('div', {
-        key: 'p' + i, id: auto + 'p' + i, className: cx('g-resize-panel', c.props.className),
+        key: 'p' + i, id: auto + 'p' + i, className: cx('gds-resize-panel', c.props.className),
         style: { flex: sizes[i] + ' 1 0px' }
       }, c.props.children));
     });
 
     return h('div', {
-      ref: root, className: cx('g-resize', vertical ? 'g-resize--v' : 'g-resize--h', dragging >= 0 && 'is-drag', p.className), style: p.style
+      ref: root, className: cx('gds-resize', vertical ? 'gds-resize--v' : 'gds-resize--h', dragging >= 0 && 'is-drag', p.className), style: p.style
     }, kids);
   }
 
@@ -183,26 +183,26 @@
       e.preventDefault();
     }
 
-    return h('div', { role: 'tree', 'aria-label': p.label, className: cx('g-tree', p.className), onKeyDown: onKeyDown },
+    return h('div', { role: 'tree', 'aria-label': p.label, className: cx('gds-tree', p.className), onKeyDown: onKeyDown },
       rows.map(function (r, i) {
         var n = r.node, sel = n.id === selected;
         return h('div', {
           key: n.id, role: 'treeitem', 'data-i': i, tabIndex: n.id === tabbable ? 0 : -1,
           'aria-level': r.level + 1, 'aria-posinset': r.pos, 'aria-setsize': r.size,
           'aria-expanded': r.folder ? r.open : undefined, 'aria-selected': sel, 'aria-disabled': n.disabled || undefined,
-          className: cx('g-tree-item', sel && 'is-selected'), style: { '--lvl': r.level },
+          className: cx('gds-tree-item', sel && 'is-selected'), style: { '--lvl': r.level },
           ref: function (el) { if (el) els.current[n.id] = el; else delete els.current[n.id]; },
           onFocus: function (e) { if (e.target === e.currentTarget) setFid(n.id); },
           onClick: function () { activate(r); }
         },
           r.folder
             ? h('span', {
-              className: 'g-tree-caret',
+              className: 'gds-tree-caret',
               onClick: function (e) { e.stopPropagation(); setFid(n.id); if (els.current[n.id]) els.current[n.id].focus(); setOpen(n.id, !r.open); }
             }, h(Icon, { name: r.open ? 'arrow_drop_down' : 'arrow_right', size: 20 }))
-            : h('span', { className: 'g-tree-caret' }),
-          h(Icon, { name: n.icon || (r.folder ? (r.open ? openIcon : folderIcon) : fileIcon), className: 'g-tree-icon' }),
-          h('span', { className: 'g-tree-label' }, p.renderLabel ? p.renderLabel(n) : n.label));
+            : h('span', { className: 'gds-tree-caret' }),
+          h(Icon, { name: n.icon || (r.folder ? (r.open ? openIcon : folderIcon) : fileIcon), className: 'gds-tree-icon' }),
+          h('span', { className: 'gds-tree-label' }, p.renderLabel ? p.renderLabel(n) : n.label));
       }));
   }
 
@@ -230,12 +230,12 @@
       else { setCur(to); btns.current[to].focus(); }
     }
 
-    return h('div', { role: 'menubar', 'aria-label': p.label, className: cx('g-menubar', p.className), ref: root, onKeyDown: onKeyDown, onBlur: onBlur },
+    return h('div', { role: 'menubar', 'aria-label': p.label, className: cx('gds-menubar', p.className), ref: root, onKeyDown: onKeyDown, onBlur: onBlur },
       menus.map(function (m, i) {
-        return h('div', { key: i, className: 'g-pop-wrap g-menubar-menu' },
+        return h('div', { key: i, className: 'gds-pop-wrap gds-menubar-menu' },
           h('button', {
             type: 'button', role: 'menuitem', 'aria-haspopup': 'menu', 'aria-expanded': open === i,
-            tabIndex: cur === i ? 0 : -1, className: 'g-menubar-trigger',
+            tabIndex: cur === i ? 0 : -1, className: 'gds-menubar-trigger',
             ref: function (el) { btns.current[i] = el; },
             onFocus: function () { setCur(i); },
             onClick: function () { if (open === i) setOpen(-1); else show(i, false); },
@@ -250,7 +250,7 @@
             }
           }, m.label),
           open === i && h(Menu, {
-            items: m.items, label: m.label, autoFocus: viaKey.current, className: 'g-menubar-pop',
+            items: m.items, label: m.label, autoFocus: viaKey.current, className: 'gds-menubar-pop',
             onClose: function (refocus) { setOpen(-1); if (refocus && btns.current[i]) btns.current[i].focus(); }
           }));
       }));
@@ -272,7 +272,7 @@
     useDismiss(root, open >= 0, close);
     useEffect(function () { return stop; }, []);
     function focusPanel() {
-      var a = root.current.querySelector('.g-navmenu-panel a');
+      var a = root.current.querySelector('.gds-navmenu-panel a');
       if (a) a.focus();
     }
     useEffect(function () {
@@ -291,7 +291,7 @@
         if (back) back.focus();
         return;
       }
-      var panel = t.closest && t.closest('.g-navmenu-panel');
+      var panel = t.closest && t.closest('.gds-navmenu-panel');
       if (panel) {
         var links = Array.prototype.slice.call(panel.querySelectorAll('a')), i = links.indexOf(t), to = null;
         if (k === 'ArrowDown' || k === 'ArrowRight') to = links[(i + 1) % links.length];
@@ -320,12 +320,12 @@
       if (open >= 0 && e.relatedTarget && !root.current.contains(e.relatedTarget)) close();
     }
 
-    return h('nav', { 'aria-label': p.label || t('navigationMenu.label'), className: cx('g-navmenu', p.className), ref: root, onKeyDown: onKeyDown, onBlur: onBlur },
-      h('ul', { className: 'g-navmenu-list' }, items.map(function (it, i) {
+    return h('nav', { 'aria-label': p.label || t('navigationMenu.label'), className: cx('gds-navmenu', p.className), ref: root, onKeyDown: onKeyDown, onBlur: onBlur },
+      h('ul', { className: 'gds-navmenu-list' }, items.map(function (it, i) {
         var links = it.links, on = open === i, pid = auto + 'p' + i;
         var cols = links && (it.columns || (links.length > 3 ? 2 : 1));
         return h('li', {
-          key: i, className: 'g-navmenu-item',
+          key: i, className: 'gds-navmenu-item',
           onPointerEnter: function (e) {
             if (e.pointerType !== 'mouse') return;
             if (links) { if (open >= 0 && !on) { stop(); wantFocus.current = false; setOpen(i); } else if (!on) later(i, 100); else stop(); }
@@ -335,7 +335,7 @@
         },
           links
             ? h('button', {
-              type: 'button', 'data-top': i, className: 'g-navmenu-top', 'aria-expanded': on, 'aria-controls': on ? pid : undefined,
+              type: 'button', 'data-top': i, className: 'gds-navmenu-top', 'aria-expanded': on, 'aria-controls': on ? pid : undefined,
               onClick: function (e) {
                 stop();
                 if (on && pinned.current) { close(); return; }
@@ -345,15 +345,15 @@
                 setOpen(i);
               }
             }, it.label, h(Icon, { name: 'caret' }))
-            : h('a', { href: it.href, 'data-top': i, className: 'g-navmenu-top', 'aria-current': it.active ? 'page' : undefined, onClick: it.onClick }, it.label),
-          on && links && h('div', { id: pid, className: cx('g-pop g-navmenu-panel', it.align === 'end' && 'is-end'), 'data-cols': cols, style: { '--cols': cols } },
-            h('ul', { className: 'g-navmenu-links' }, links.map(function (l, j) {
+            : h('a', { href: it.href, 'data-top': i, className: 'gds-navmenu-top', 'aria-current': it.active ? 'page' : undefined, onClick: it.onClick }, it.label),
+          on && links && h('div', { id: pid, className: cx('gds-pop gds-navmenu-panel', it.align === 'end' && 'is-end'), 'data-cols': cols, style: { '--cols': cols } },
+            h('ul', { className: 'gds-navmenu-links' }, links.map(function (l, j) {
               return h('li', { key: j },
-                h('a', { href: l.href, className: 'g-navmenu-link', 'aria-current': l.active ? 'page' : undefined, onClick: l.onClick },
+                h('a', { href: l.href, className: 'gds-navmenu-link', 'aria-current': l.active ? 'page' : undefined, onClick: l.onClick },
                   l.icon && h(Icon, { name: l.icon }),
-                  h('span', { className: 'g-navmenu-link-text' },
-                    h('span', { className: 'g-navmenu-link-title' }, l.label),
-                    l.description && h('span', { className: 'g-navmenu-link-desc' }, l.description))));
+                  h('span', { className: 'gds-navmenu-link-text' },
+                    h('span', { className: 'gds-navmenu-link-title' }, l.label),
+                    l.description && h('span', { className: 'gds-navmenu-link-desc' }, l.description))));
             }))));
       })));
   }
@@ -393,6 +393,6 @@
     });
     return h('div', {
       role: 'toolbar', 'aria-label': p.label, 'aria-orientation': vertical ? 'vertical' : 'horizontal',
-      className: cx('g-toolbar', vertical && 'g-toolbar--v', p.className), ref: ref, onKeyDown: onKeyDown, onFocus: onFocus
+      className: cx('gds-toolbar', vertical && 'gds-toolbar--v', p.className), ref: ref, onKeyDown: onKeyDown, onFocus: onFocus
     }, kids);
   }

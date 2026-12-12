@@ -2,7 +2,7 @@
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>TemplateTablePage</title>
-<style>body{margin:0;padding:0}.tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}.filters .g-input{min-width:0}td{white-space:nowrap}@media (max-width:1000px){.g-table th:nth-child(3),.g-table td:nth-child(3){display:none}}.search{width:240px}.bulk{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 16px;border:1px solid var(--line-strong);background:var(--surface)}.bulk-actions{display:flex;gap:8px}.foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}</style>
+<style>body{margin:0;padding:0}.tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}.filters .gds-input{min-width:0}td{white-space:nowrap}@media (max-width:1000px){.gds-table th:nth-child(3),.gds-table td:nth-child(3){display:none}}.search{width:240px}.bulk{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 16px;border:1px solid var(--gds-line-strong);background:var(--gds-surface)}.bulk-actions{display:flex;gap:8px}.foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}</style>
 </head>
 <body>
 <div id="root"></div>
@@ -44,7 +44,7 @@ function TablePage() {
     breadcrumb: [{label: 'Acme', href: '#'}, {label: 'Members'}]
   },
     h(G.PageHeader, {title: 'Members', description: rows.length + ' people in this workspace.', actions: h(G.Button, {variant: 'primary', icon: 'plus'}, 'Invite member')}),
-    h('div', {className: 'g-shell-page g-shell-stack'},
+    h('div', {className: 'gds-shell-page gds-shell-stack'},
       h('div', {className: 'tools'},
         h('div', {className: 'filters'}, h(G.Group, {label: 'Filters'},
           h(G.Input, {className: 'search', type: 'search', 'aria-label': 'Search members', placeholder: 'Search name or email', value: q, onChange: function (e) { reset(setQ)(e.target.value); }}),
@@ -52,13 +52,13 @@ function TablePage() {
           h(G.NativeSelect, {'aria-label': 'Role', value: role, onChange: function (e) { reset(setRole)(e.target.value); }, options: [{value: 'all', label: 'All roles'}, {value: 'Admin', label: 'Admin'}, {value: 'Editor', label: 'Editor'}, {value: 'Viewer', label: 'Viewer'}]}))),
         h(G.Switch, {label: 'Show empty state', checked: forceEmpty, onChange: setForceEmpty})),
       selected.length > 0 && h('div', {className: 'bulk', role: 'region', 'aria-label': 'Bulk actions'},
-        h('span', {className: 'g-text'}, selected.length + (selected.length === 1 ? ' member selected' : ' members selected')),
+        h('span', {className: 'gds-text'}, selected.length + (selected.length === 1 ? ' member selected' : ' members selected')),
         h('div', {className: 'bulk-actions'}, h(G.Button, {size: 'sm', icon: 'mail'}, 'Email'), h(G.Button, {size: 'sm', variant: 'danger', icon: 'delete'}, 'Remove'), h(G.Button, {size: 'sm', variant: 'ghost', onClick: function () { setSelected([]); }}, 'Clear'))),
       shown.length
         ? h(G.Table, {caption: 'Members', columns: cols, rows: shown, selectable: true, selected: selected, onSelectionChange: setSelected})
         : h(G.EmptyState, {icon: 'search', title: 'No members found', description: 'Try another search or clear the filters to see everyone.', action: h(G.Button, {onClick: function () { setQ(''); setStatus('all'); setRole('all'); setForceEmpty(false); }}, 'Clear filters')}),
       shown.length > 0 && h('div', {className: 'foot'},
-        h('span', {className: 'g-text g-muted g-tnum'}, 'Showing ' + ((cur - 1) * PAGE + 1) + ' to ' + ((cur - 1) * PAGE + shown.length) + ' of ' + rows.length),
+        h('span', {className: 'gds-text gds-muted gds-tnum'}, 'Showing ' + ((cur - 1) * PAGE + 1) + ' to ' + ((cur - 1) * PAGE + shown.length) + ' of ' + rows.length),
         h(G.Pagination, {pageCount: count, page: cur, onChange: setPage}))));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(TablePage));

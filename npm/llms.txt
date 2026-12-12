@@ -13,8 +13,8 @@ Read the rules below before writing UI, then open the doc of each component you 
 - Neighbours share borders: put related buttons or inputs in `Group` and card collections in `CardGrid`, so there is one line between them, not two.
 - One `primary` Button per view; the rest are `secondary` or `ghost`; `danger` only for actions that cannot be undone.
 - Type is IBM Plex Sans (IBM Plex Mono for codes and figures), sentence case, no all-caps labels. Icons are Material Symbols Sharp names, never emoji.
-- Densities: set `data-density` on `<html>`. `compact` for Product (dashboards, admin), `comfortable` for App (touch, 44px targets), none for Site (marketing). A density changes size and type scale, never colours or components.
-- Themes: set `data-theme="light"` or `"dark"` on `<html>`. Use tokens (and Tailwind token classes), never raw hex values.
+- Densities: set `data-gds-density` on `<html>`. `compact` for Product (dashboards, admin), `comfortable` for App (touch, 44px targets), none for Site (marketing). A density changes size and type scale, never colours or components.
+- Themes: set `data-gds-theme="light"` or `"dark"` on `<html>`. Use tokens (and Tailwind token classes), never raw hex values.
 - Wrap the app in `GridProvider` to set the language: `locale="pt-BR"` with `strings={strings.ptBR}` for Brazilian products. Texts you pass as props or children are yours to translate.
 - Use the Brazilian fields (`CpfInput`, `CnpjInput`, `PhoneInput`, `CepInput`) and `Form` with `FormField` for forms instead of hand-built validation.
 - Before building anything by hand, check components.json: most patterns (tables, sheets, date pickers) already exist, and the Template* docs show how to compose whole pages.
@@ -180,7 +180,7 @@ Read the rules below before writing UI, then open the doc of each component you 
 - [TemplateCheckout](docs/components/TemplateCheckout.md): Start here for a Brazilian checkout page: customer data, payment method and an order summary side by side, stacked on narrow screens.
 - [TemplateDashboard](docs/components/TemplateDashboard.md): Start here for an overview page in the Product variant: four metrics in a `CardGrid`, a recent-orders table and an activity list.
 - [TemplateError](docs/components/TemplateError.md): Start here for the three pages every product needs: 404 (search and useful links), 500 (retry, error id in Mono with a copy button) and scheduled maintenance (expected return time).
-- [TemplateLanding](docs/components/TemplateLanding.md): Start here for a marketing page in the Site variant: nav, hero with a `g-display` heading and two buttons, a logo row, a feature grid, three pricing plans in shared borders, a FAQ and a footer.
+- [TemplateLanding](docs/components/TemplateLanding.md): Start here for a marketing page in the Site variant: nav, hero with a `gds-display` heading and two buttons, a logo row, a feature grid, three pricing plans in shared borders, a FAQ and a footer.
 - [TemplateLogin](docs/components/TemplateLogin.md): Start here for a sign-in screen: a square panel centred on the page with email, password, "Remember me", a forgot-password link, a primary button, an SSO button and an error state.
 - [TemplateMobile](docs/components/TemplateMobile.md): Start here for a phone screen: `AppBar` with a large title, a `Card` summary, a `List` of rows with `Badge` status, a `TabBar` and a `BottomSheet` (closed by default) opened by a button to filter the list.
 - [TemplateOnboarding](docs/components/TemplateOnboarding.md): Start here for a first-run flow in the App or Product variant: a `Stepper` over a card with one step at a time (workspace name, teammate invites, integrations, done), and Back, Skip and Next in the card footer.

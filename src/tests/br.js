@@ -14,7 +14,7 @@ window.__test = async function () {
   async function type(w, el, chars) {
     for (var i = 0; i < chars.length; i++) { edit(w, el, el.value + chars[i], el.value.length + 1); await wait(); }
   }
-  function errorOf(el) { var d = el.getAttribute('aria-describedby'); var n = d && el.ownerDocument.getElementById(d); return n && n.classList.contains('g-error') ? n.textContent : null; }
+  function errorOf(el) { var d = el.getAttribute('aria-describedby'); var n = d && el.ownerDocument.getElementById(d); return n && n.classList.contains('gds-error') ? n.textContent : null; }
 
   var w = frame('MaskedInput');
   var date = field(w, 'Data de nascimento');
@@ -48,7 +48,7 @@ window.__test = async function () {
   var submit = w.document.querySelectorAll('button');
   out.submit_disabled = Array.prototype.map.call(submit, function (b) { return b.disabled; }).join(',');
   var phone = field(w, 'Phone', 0);
-  out.phone_in_form = phone.value + ' | ' + phone.getAttribute('autocomplete') + ' | ' + phone.closest('.g-affix').textContent.indexOf('+55');
+  out.phone_in_form = phone.value + ' | ' + phone.getAttribute('autocomplete') + ' | ' + phone.closest('.gds-affix').textContent.indexOf('+55');
   out.cep_in_form = field(w, 'CEP', 0).value;
 
   var blank = field(w, 'CPF', 1);
@@ -91,7 +91,7 @@ window.__test = async function () {
   edit(w, land, '(11) 34567-890', 14, 'deleteContentBackward'); await wait();
   out.phone_back_to_10 = land.value;
   var wa = field(w, 'WhatsApp');
-  out.phone_prefix = wa.closest('.g-affix').firstChild.textContent + ' ' + wa.value;
+  out.phone_prefix = wa.closest('.gds-affix').firstChild.textContent + ' ' + wa.value;
   var contact = field(w, 'Contato');
   edit(w, contact, '+55 11 91234-5678', 17, 'insertFromPaste'); await wait();
   out.phone_paste_cc = contact.value;

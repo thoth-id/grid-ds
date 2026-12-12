@@ -9,7 +9,7 @@ window.__test = async function () {
   var w, d;
   try {
   w = frame('Resizable'), d = w.document;
-  var hs = d.querySelectorAll('.g-resize-handle');
+  var hs = d.querySelectorAll('.gds-resize-handle');
   var outer = hs[0], inner = hs[1];
   function aria(el) { return [el.getAttribute('aria-valuenow'), el.getAttribute('aria-valuemin'), el.getAttribute('aria-valuemax')].join('/'); }
   out.resize = { roles: [outer.getAttribute('role'), outer.getAttribute('aria-orientation'), inner.getAttribute('aria-orientation')], start: [aria(outer), aria(inner)], touch: w.getComputedStyle(outer).touchAction };
@@ -24,13 +24,13 @@ window.__test = async function () {
   out.resize.dragMax = aria(outer);
   ptr(w, outer, 'pointerup', b.left + 900, b.top + 20);
   await wait();
-  out.resize.ended = !d.querySelector('.g-resize.is-drag');
+  out.resize.ended = !d.querySelector('.gds-resize.is-drag');
   ptr(w, outer, 'pointerdown', b.left, b.top + 20);
   await wait();
-  out.resize.dragging = !!d.querySelector('.g-resize.is-drag');
+  out.resize.dragging = !!d.querySelector('.gds-resize.is-drag');
   outer.dispatchEvent(new w.PointerEvent('lostpointercapture', { bubbles: true, pointerId: 1 }));
   await wait();
-  out.resize.endedOnLostCapture = !d.querySelector('.g-resize.is-drag');
+  out.resize.endedOnLostCapture = !d.querySelector('.gds-resize.is-drag');
   outer.focus();
   key(w, outer, 'ArrowLeft');
   await wait();
@@ -52,12 +52,12 @@ window.__test = async function () {
   w = frame('Tree'); d = w.document;
   var tree = d.querySelector('[role=tree]');
   function items() { return Array.prototype.map.call(d.querySelectorAll('[role=treeitem]'), function (x) { return x.textContent; }); }
-  function focused() { var l = d.activeElement && d.activeElement.querySelector('.g-tree-label'); return l && l.textContent; }
+  function focused() { var l = d.activeElement && d.activeElement.querySelector('.gds-tree-label'); return l && l.textContent; }
   var t = {};
   t.initial = items().length;
   t.tab = d.querySelectorAll('[tabindex="0"]').length;
   var sel = d.querySelector('[aria-selected=true]');
-  t.selected = sel.querySelector('.g-tree-label').textContent;
+  t.selected = sel.querySelector('.gds-tree-label').textContent;
   var first = d.querySelectorAll('[role=treeitem]')[0];
   first.focus();
   key(w, first, 'ArrowLeft');
@@ -85,9 +85,9 @@ window.__test = async function () {
   await wait();
   key(w, d.activeElement, 'Enter');
   await wait();
-  t.enter = d.querySelector('[aria-selected=true] .g-tree-label').textContent;
+  t.enter = d.querySelector('[aria-selected=true] .gds-tree-label').textContent;
   t.caption = d.querySelector('.cap').textContent.slice(0, 20);
-  var pub = Array.prototype.filter.call(d.querySelectorAll('[role=treeitem]'), function (x) { return x.querySelector('.g-tree-label').textContent === 'public'; })[0];
+  var pub = Array.prototype.filter.call(d.querySelectorAll('[role=treeitem]'), function (x) { return x.querySelector('.gds-tree-label').textContent === 'public'; })[0];
   pub.click();
   await wait();
   t.emptyFolder = pub.getAttribute('aria-expanded');
@@ -97,27 +97,27 @@ window.__test = async function () {
   t.emptyRight = d.activeElement === pub;
   var lvl = d.querySelector('[aria-level="2"]');
   t.aria = lvl ? [lvl.getAttribute('aria-level'), lvl.getAttribute('aria-posinset'), lvl.getAttribute('aria-setsize')].join('/') : null;
-  var dis = Array.prototype.filter.call(d.querySelectorAll('[role=treeitem]'), function (x) { return x.querySelector('.g-tree-label').textContent === 'docs'; })[0];
+  var dis = Array.prototype.filter.call(d.querySelectorAll('[role=treeitem]'), function (x) { return x.querySelector('.gds-tree-label').textContent === 'docs'; })[0];
   if (dis.getAttribute('aria-expanded') !== 'true') dis.click();
   await wait();
-  var deploy = Array.prototype.filter.call(d.querySelectorAll('[role=treeitem]'), function (x) { return x.querySelector('.g-tree-label').textContent === 'deploy.md'; })[0];
+  var deploy = Array.prototype.filter.call(d.querySelectorAll('[role=treeitem]'), function (x) { return x.querySelector('.gds-tree-label').textContent === 'deploy.md'; })[0];
   deploy.click();
   await wait();
-  t.disabledKept = d.querySelector('[aria-selected=true] .g-tree-label').textContent;
+  t.disabledKept = d.querySelector('[aria-selected=true] .gds-tree-label').textContent;
   out.tree = t;
   } catch (e) { out.tree = Object.assign(out.tree || {}, { threw: e.message + ' @' + (e.stack || '').split('\n')[1] }); }
   try {
   w = frame('Menubar'); d = w.document;
   var m = {};
   var bar = d.querySelector('[role=menubar]');
-  var trig = function () { return Array.prototype.slice.call(d.querySelectorAll('.g-menubar-trigger')); };
+  var trig = function () { return Array.prototype.slice.call(d.querySelectorAll('.gds-menubar-trigger')); };
   var openIdx = function () { return trig().map(function (x) { return x.getAttribute('aria-expanded'); }).indexOf('true'); };
   m.startOpen = openIdx();
   m.items = d.querySelectorAll('[role=menu] [role=menuitem]').length;
-  m.kbd = d.querySelector('.g-menu-kbd').textContent;
-  var pop = d.querySelector('.g-menubar-pop'), rows = Array.prototype.slice.call(pop.querySelectorAll('.g-menu-item'));
-  m.oneLineItems = rows.every(function (r) { return r.querySelector('.g-menu-text').getBoundingClientRect().height < 20; });
-  m.kbdSameLine = rows.every(function (r) { var k = r.querySelector('.g-menu-kbd'), t = r.querySelector('.g-menu-text'); return !k || Math.abs(k.getBoundingClientRect().top - t.getBoundingClientRect().top) < 8; });
+  m.kbd = d.querySelector('.gds-menu-kbd').textContent;
+  var pop = d.querySelector('.gds-menubar-pop'), rows = Array.prototype.slice.call(pop.querySelectorAll('.gds-menu-item'));
+  m.oneLineItems = rows.every(function (r) { return r.querySelector('.gds-menu-text').getBoundingClientRect().height < 20; });
+  m.kbdSameLine = rows.every(function (r) { var k = r.querySelector('.gds-menu-kbd'), t = r.querySelector('.gds-menu-text'); return !k || Math.abs(k.getBoundingClientRect().top - t.getBoundingClientRect().top) < 8; });
   key(w, d.querySelector('[role=menu] [role=menuitem]'), 'Escape');
   await wait();
   m.escClosed = openIdx() === -1 && d.activeElement === trig()[3];
@@ -154,10 +154,10 @@ window.__test = async function () {
   w = frame('NavigationMenu'); d = w.document;
   var n = {};
   var tops = function () { return Array.prototype.slice.call(d.querySelectorAll('[data-top]')); };
-  var panel = function () { return d.querySelector('.g-navmenu-panel'); };
+  var panel = function () { return d.querySelector('.gds-navmenu-panel'); };
   n.startOpen = !!panel() && tops()[0].getAttribute('aria-expanded');
-  n.links = d.querySelectorAll('.g-navmenu-panel a').length;
-  n.desc = d.querySelector('.g-navmenu-link-desc').textContent.length > 5;
+  n.links = d.querySelectorAll('.gds-navmenu-panel a').length;
+  n.desc = d.querySelector('.gds-navmenu-link-desc').textContent.length > 5;
   var li1 = tops()[1].parentNode, li0 = tops()[0].parentNode;
   li1.dispatchEvent(new w.PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
   await wait();
@@ -176,7 +176,7 @@ window.__test = async function () {
   firstLink.focus();
   key(w, firstLink, 'ArrowDown');
   await wait();
-  n.linkDown = d.activeElement.querySelector('.g-navmenu-link-title').textContent;
+  n.linkDown = d.activeElement.querySelector('.gds-navmenu-link-title').textContent;
   key(w, d.activeElement, 'Escape');
   await wait();
   n.escape = !panel() && d.activeElement === tops()[0];
@@ -223,7 +223,7 @@ window.__test = async function () {
   ctl()[3].click();
   await wait();
   o.pressed = ctl()[3].getAttribute('aria-pressed');
-  var sep = tb.querySelector('.g-sep--v');
+  var sep = tb.querySelector('.gds-sep--v');
   o.sep = !!sep && sep.getAttribute('role');
   var vt = d.querySelector('[role=toolbar][aria-orientation=vertical]');
   var v0 = vt.querySelector('[data-v]');
@@ -231,7 +231,7 @@ window.__test = async function () {
   key(w, v0, 'ArrowDown');
   await wait();
   o.vertical = d.activeElement === vt.querySelectorAll('[data-v]')[1];
-  var joined = tb.querySelectorAll('.g-btn');
+  var joined = tb.querySelectorAll('.gds-btn');
   o.joined = w.getComputedStyle(joined[1]).marginLeft;
   var host = d.createElement('div');
   d.body.appendChild(host);
@@ -239,7 +239,7 @@ window.__test = async function () {
   var mk = function (n) {
     var kids = [];
     for (var q = 0; q < n; q++) kids.push(h(G.Button, { key: q }, 'B' + q));
-    kids.splice(1, 0, h('input', { key: 'in', className: 'g-input', 'aria-label': 'Zoom' }));
+    kids.splice(1, 0, h('input', { key: 'in', className: 'gds-input', 'aria-label': 'Zoom' }));
     return h(G.Toolbar, { label: 'Mixed' }, kids);
   };
   root.render(mk(3));

@@ -22,10 +22,10 @@ window.__test = async function () {
     t.exports = ['init', 'isStandalone', 'platform', 'canPromptInstall', 'promptInstall', 'notificationsSupported', 'requestNotifications', 'registerServiceWorker', 'subscribePush', 'unsubscribePush', 'showNotification'].filter(function (k) { return typeof G.pwa[k] !== 'function'; });
     t.platform = G.pwa.platform();
 
-    t.previewAndroid = txt(d.querySelector('#android .g-pwa')).slice(0, 40);
+    t.previewAndroid = txt(d.querySelector('#android .gds-pwa')).slice(0, 40);
     t.previewAndroidButton = !!button(d.querySelector('#android'), 'Instalar');
-    t.previewIosSteps = d.querySelectorAll('#ios .g-pwa-steps li').length;
-    t.previewIosShareIcon = txt(d.querySelector('#ios .g-pwa-steps')).indexOf('ios_share') >= 0;
+    t.previewIosSteps = d.querySelectorAll('#ios .gds-pwa-steps li').length;
+    t.previewIosShareIcon = txt(d.querySelector('#ios .gds-pwa-steps')).indexOf('ios_share') >= 0;
 
     stubMatch(w, false);
     t.standaloneFalse = G.pwa.isStandalone();
@@ -55,7 +55,7 @@ window.__test = async function () {
 
     var iosBox = mount(w, { platform: 'ios' }, 'InstallPrompt');
     await wait();
-    t.iosSteps = iosBox.querySelectorAll('.g-pwa-steps li').length;
+    t.iosSteps = iosBox.querySelectorAll('.gds-pwa-steps li').length;
     t.iosNoInstallButton = !button(iosBox, 'Install');
     var closeBtn = iosBox.querySelector('button[aria-label="Dismiss"]');
     closeBtn.click();
@@ -68,7 +68,7 @@ window.__test = async function () {
     w.localStorage.setItem('grid-pwa-install-dismissed', String(Date.now() - 31 * 864e5));
     var expired = mount(w, { platform: 'ios' }, 'InstallPrompt');
     await wait();
-    t.shownAfterExpiry = !!expired.querySelector('.g-pwa');
+    t.shownAfterExpiry = !!expired.querySelector('.gds-pwa');
 
     w.localStorage.removeItem('grid-pwa-install-dismissed');
     stubMatch(w, true);
@@ -82,8 +82,8 @@ window.__test = async function () {
   try {
     var w = frame('NotificationPrompt'), d = w.document, G = w.Grid;
     var t = {};
-    t.previewTitles = Array.prototype.map.call(d.querySelectorAll('.g-pwa-title'), txt);
-    t.previewDeniedBody = txt(d.querySelector('#denied .g-pwa-body'));
+    t.previewTitles = Array.prototype.map.call(d.querySelectorAll('.gds-pwa-title'), txt);
+    t.previewDeniedBody = txt(d.querySelector('#denied .gds-pwa-body'));
     stubMatch(w, false);
     w.localStorage.removeItem('grid-pwa-notify-dismissed');
 
@@ -100,7 +100,7 @@ window.__test = async function () {
     };
     var box = mount(w, { platform: 'android', onPermission: function (r) { got = r; } }, 'NotificationPrompt');
     await wait();
-    t.softAsk = txt(box.querySelector('.g-pwa-title'));
+    t.softAsk = txt(box.querySelector('.gds-pwa-title'));
     t.requestsBeforeClick = reqs;
     var on = button(box, 'Turn on');
     inClick = true;
@@ -110,12 +110,12 @@ window.__test = async function () {
     t.calledInsideClick = calledInClick;
     await wait(100);
     t.permission = got;
-    t.afterGranted = txt(box.querySelector('.g-pwa-title'));
+    t.afterGranted = txt(box.querySelector('.gds-pwa-title'));
 
     w.Notification.permission = 'denied';
     var denied = mount(w, { platform: 'android' }, 'NotificationPrompt');
     await wait();
-    t.denied = txt(denied.querySelector('.g-pwa-title'));
+    t.denied = txt(denied.querySelector('.gds-pwa-title'));
     t.deniedAndroid = /lock icon/.test(txt(denied));
     t.noTurnOn = !button(denied, 'Turn on');
     stubMatch(w, true);
@@ -126,14 +126,14 @@ window.__test = async function () {
     stubMatch(w, false);
     var needs = mount(w, { platform: 'ios' }, 'NotificationPrompt');
     await wait();
-    t.iosNotInstalled = txt(needs.querySelector('.g-pwa-title'));
+    t.iosNotInstalled = txt(needs.querySelector('.gds-pwa-title'));
 
     delete w.Notification;
     t.supportedWithout = G.pwa.notificationsSupported();
     t.permissionWithout = G.pwa.notificationPermission();
     var unsup = mount(w, { platform: 'android' }, 'NotificationPrompt');
     await wait();
-    t.unsupported = txt(unsup.querySelector('.g-pwa-title'));
+    t.unsupported = txt(unsup.querySelector('.gds-pwa-title'));
     t.requestUnsupported = await G.pwa.requestNotifications();
     var rejected = false;
     try { await G.pwa.subscribePush({}); } catch (e) { rejected = true; }

@@ -27,7 +27,7 @@ function Demo() {
     h(G.SegmentedControl, {label: 'Estado', value: status, onChange: setStatus, items: [{value: 'waiting', label: 'Aguardando'}, {value: 'paid', label: 'Pago'}, {value: 'expired', label: 'Expirado'}]}),
     h(G.PixPayment, {pixKey: 'pagamentos@acme.com.br', name: 'Acme Comércio Ltda', city: 'São Paulo', amount: 349.9, txid: 'PED20481',
       expiresAt: exp, now: still ? t0 : undefined, status: status, onCopy: function () { setCopies(copies + 1); }, onRegenerate: regenerate, onExpire: function () { setStatus('expired'); }}),
-    h('p', {className: 'g-text g-muted', id: 'copies'}, 'Códigos copiados: ' + copies));
+    h('p', {className: 'gds-text gds-muted', id: 'copies'}, 'Códigos copiados: ' + copies));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, {locale: 'pt-BR', strings: pt}, h(Demo)));
 </script>

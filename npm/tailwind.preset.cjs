@@ -5,30 +5,30 @@ module.exports = {
     "colors": {
       "transparent": "transparent",
       "current": "currentColor",
-      "bg": "var(--bg)",
-      "surface": "var(--surface)",
-      "surface-hover": "var(--surface-hover)",
-      "surface-pressed": "var(--surface-pressed)",
-      "line": "var(--line)",
-      "line-strong": "var(--line-strong)",
-      "ink": "var(--ink)",
-      "ink-muted": "var(--ink-muted)",
-      "ink-subtle": "var(--ink-subtle)",
-      "primary": "var(--primary)",
-      "primary-hover": "var(--primary-hover)",
-      "on-primary": "var(--on-primary)",
-      "focus": "var(--focus)",
-      "info": "var(--info)",
-      "info-bg": "var(--info-bg)",
-      "success": "var(--success)",
-      "success-bg": "var(--success-bg)",
-      "warning": "var(--warning)",
-      "warning-bg": "var(--warning-bg)",
-      "danger": "var(--danger)",
-      "danger-hover": "var(--danger-hover)",
-      "on-danger": "var(--on-danger)",
-      "danger-bg": "var(--danger-bg)",
-      "scrim": "var(--scrim)"
+      "bg": "var(--gds-bg)",
+      "surface": "var(--gds-surface)",
+      "surface-hover": "var(--gds-surface-hover)",
+      "surface-pressed": "var(--gds-surface-pressed)",
+      "line": "var(--gds-line)",
+      "line-strong": "var(--gds-line-strong)",
+      "ink": "var(--gds-ink)",
+      "ink-muted": "var(--gds-ink-muted)",
+      "ink-subtle": "var(--gds-ink-subtle)",
+      "primary": "var(--gds-primary)",
+      "primary-hover": "var(--gds-primary-hover)",
+      "on-primary": "var(--gds-on-primary)",
+      "focus": "var(--gds-focus)",
+      "info": "var(--gds-info)",
+      "info-bg": "var(--gds-info-bg)",
+      "success": "var(--gds-success)",
+      "success-bg": "var(--gds-success-bg)",
+      "warning": "var(--gds-warning)",
+      "warning-bg": "var(--gds-warning-bg)",
+      "danger": "var(--gds-danger)",
+      "danger-hover": "var(--gds-danger-hover)",
+      "on-danger": "var(--gds-on-danger)",
+      "danger-bg": "var(--gds-danger-bg)",
+      "scrim": "var(--gds-scrim)"
     },
     "borderRadius": {
       "none": "0px",
@@ -37,14 +37,14 @@ module.exports = {
     },
     "boxShadow": {
       "none": "none",
-      "pop": "var(--shadow-pop)"
+      "pop": "var(--gds-shadow-pop)"
     },
     "fontFamily": {
       "sans": [
-        "var(--font-sans)"
+        "var(--gds-font-sans)"
       ],
       "mono": [
-        "var(--font-mono)"
+        "var(--gds-font-mono)"
       ]
     },
     "fontSize": {
@@ -116,14 +116,14 @@ module.exports = {
     },
     "extend": {
       "height": {
-        "control-sm": "var(--control-sm)",
-        "control-md": "var(--control-md)",
-        "control-lg": "var(--control-lg)"
+        "control-sm": "var(--gds-control-sm)",
+        "control-md": "var(--gds-control-md)",
+        "control-lg": "var(--gds-control-lg)"
       },
       "minHeight": {
-        "control-sm": "var(--control-sm)",
-        "control-md": "var(--control-md)",
-        "control-lg": "var(--control-lg)"
+        "control-sm": "var(--gds-control-sm)",
+        "control-md": "var(--gds-control-md)",
+        "control-lg": "var(--gds-control-lg)"
       }
     }
   },

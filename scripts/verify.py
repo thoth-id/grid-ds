@@ -48,6 +48,12 @@ def node(path):
     return r.returncode == 0, (r.stdout + r.stderr).strip()[-1000:]
 
 
+def standalone():
+    code, out = run(['scripts/standalone.py'])
+    line = out.strip().splitlines()[-1] if out.strip() else 'no output'
+    return code == 0, line.split('standalone: ', 1)[-1]
+
+
 def main():
     a = argparse.ArgumentParser(); a.add_argument('--quick', action='store_true')
     o = a.parse_args()
@@ -55,7 +61,7 @@ def main():
     steps += [(f'previews {t}', lambda t=t: previews(t)) for t in ('light', 'dark')]
     if not o.quick:
         steps += [(f'previews {t} {d}', lambda t=t, d=d: previews(t, d)) for t in ('light', 'dark') for d in ('compact', 'comfortable')]
-    steps += [('test suites', parts), ('pwa templates', lambda: node('pwa/check.mjs')),
+    steps += [('standalone css', standalone), ('test suites', parts), ('pwa templates', lambda: node('pwa/check.mjs')),
               ('accessibility', lambda: (lambda r: (r[0] == 0, r[1].strip().splitlines()[-1]))(run(['scripts/a11y.py'])))]
     if not o.quick:
         steps.append(('screenshots', lambda: (lambda r: (r[0] == 0, r[1].strip()[-1500:]))(run(['scripts/visual.py', 'check']))))

@@ -31,7 +31,7 @@ Read before changing anything:
 ## Before saying a change works
 
 ```fish
-python3 -I scripts/verify.py --quick   # build, previews light and dark, test suites, pwa templates, accessibility
+python3 -I scripts/verify.py --quick   # build, previews light and dark, dist/grid.css on its own, test suites, pwa templates, accessibility
 python3 -I scripts/verify.py           # also every density and the screenshot comparison
 ```
 

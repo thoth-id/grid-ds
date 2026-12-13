@@ -25,5 +25,7 @@ Variations:
 - `Input.Url`: url keyboard and a message after blur when the address has no scheme.
 - `Input.TextArea`: several lines (`rows` in `nativeProps`, default 4), resizes vertically only.
 
+In a `Form`: an `Input.X` with a `name` registers itself with the enclosing form (see `Form`). It also takes `required`, `minLength`, `maxLength`, `min` and `max` as form rules, and `validate(value, values)` for a check that may be async: return the message, or nothing when valid. Outside a `Form` the field works alone and `validate` is ignored.
+
 Do: write errors that say what to do. Put a unit or action next to it with `Group`.
 Don't: use placeholder text as the label.

@@ -4,7 +4,7 @@ function inputTimeMinutes(s) {
   return m ? +m[1] * 60 + +m[2] : null;
 }
 
-var InputTime = React.forwardRef(function InputTime(p, ref) {
+var InputTime = inputField(function InputTime(p, ref) {
   var t = useT();
   var id = inputId(p);
   var step = p.step || 15;
@@ -76,5 +76,5 @@ var InputTime = React.forwardRef(function InputTime(p, ref) {
     column(p.minuteLabel || t('timePicker.minute'), mins, mm, function (x) { return hh ? !ok(hh, x) : hours.every(function (k) { return !ok(k, x); }); }, pickMinute));
   var trail = value != null && !st.frozen ? pickerClear(t('inputPicker.clear'), function () { commit(null); st.btn.current.focus(); }) : null;
   return pickerShell(p, id, st, trigger, popover, trail, inputHidden(p.name, value, p.disabled));
-});
+}, { empty: null, pick: true });
 Input.Time = InputTime;

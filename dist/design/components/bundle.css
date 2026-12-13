@@ -671,9 +671,6 @@ button.gds-agenda-row{transition:none!important}
 .gds-form-summary .gds-link{transition:none}
 }
 
-/* react/components/FormField/FormField.css */
-.gds-formfield{min-width:0}
-
 /* react/components/Group/Group.css */
 .gds-group{display:inline-flex;align-items:flex-end}
 .gds-group>*{margin:0}

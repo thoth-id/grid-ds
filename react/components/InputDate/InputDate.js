@@ -1,5 +1,5 @@
 // @exports InputDate
-var InputDate = React.forwardRef(function InputDate(p, ref) {
+var InputDate = inputField(function InputDate(p, ref) {
   var t = useT();
   var id = inputId(p), locale = useLocale(p.locale);
   var vs = useControlled(p.value, p.defaultValue === undefined ? null : p.defaultValue), value = vs[0], setValue = vs[1];
@@ -24,5 +24,5 @@ var InputDate = React.forwardRef(function InputDate(p, ref) {
     }));
   var trail = value != null && !st.frozen ? pickerClear(t('inputPicker.clear'), function () { clear(); st.btn.current.focus(); }) : null;
   return pickerShell(p, id, st, trigger, pop, trail, inputHidden(p.name, value, p.disabled));
-});
+}, { empty: null, pick: true });
 Input.Date = InputDate;

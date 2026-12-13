@@ -14,6 +14,8 @@ export interface InputCommonProps<V, E extends HTMLElement> extends FieldProps {
   onKeyDown?: React.KeyboardEventHandler<E>;
   placeholder?: string;
   required?: boolean;
+  /** Inside a Form, with a `name`: returns the error message or nothing when valid, and may return a promise (it runs 300ms after the last change, at once on blur and submit). Ignored outside a Form. */
+  validate?: (value: V, values: FormValues) => FormValidateResult | Promise<FormValidateResult>;
   disabled?: boolean;
   /** Value locked: no edit border, neutral background. Still focusable, selectable and submitted; ignores every change. */
   locked?: boolean;

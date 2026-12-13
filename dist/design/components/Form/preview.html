@@ -1,8 +1,8 @@
-<!-- @dsCard group="Forms" height=800 -->
+<!-- @dsCard group="Forms" height=820 -->
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>Form</title>
-<style>body{margin:0;padding:16px}.col{display:flex;flex-direction:column;gap:16px;max-width:440px}.actions{display:flex;gap:12px}</style>
+<style>body{margin:0;padding:16px}.col{display:flex;flex-direction:column;gap:16px;max-width:440px}.actions{display:flex;gap:12px}.phone{display:grid;grid-template-columns:120px 1fr auto;gap:12px;align-items:end}</style>
 </head>
 <body>
 <div id="root"></div>
@@ -18,22 +18,35 @@ function save(values) {
     }, 600);
   });
 }
-var Cpf = G.CpfInput || G.Input, Phone = G.PhoneInput || G.Input;
+var cadastro = G.createForm({
+  nome: {type: 'string', required: true, minLength: 3},
+  email: {type: 'string', required: true, email: true},
+  endereco: {cep: 'string', cidade: {type: 'string', required: true}},
+  telefones: [{tipo: 'string', numero: 'string'}],
+  termos: {type: 'boolean', required: 'Aceite os termos para continuar'}
+});
+var TIPOS = [{value: 'celular', label: 'Celular'}, {value: 'fixo', label: 'Fixo'}];
 function Account() {
   var ds = React.useState(false), done = ds[0], setDone = ds[1];
   if (done) return h(G.Alert, {tone: 'success', title: 'Conta criada'}, 'Enviamos um e-mail de confirmação.');
-  return h(G.Form, {
-    initialValues: {nome: '', email: '', cpf: '', telefone: '', plano: '', termos: false},
+  return h(cadastro.Form, {
+    initialValues: {telefones: [{tipo: 'celular'}]},
     onSubmit: function (values) { return save(values).then(function (r) { if (r) return r; setDone(true); }); }
   },
-    h(G.FormError),
-    h(G.FormField, {name: 'nome', label: 'Nome completo', rules: {required: true, minLength: 3}}, h(G.Input, {autoComplete: 'name'})),
-    h(G.FormField, {name: 'email', label: 'E-mail', hint: 'Usado para entrar.', rules: {required: true, email: true}}, h(G.InputEmail)),
-    h(G.FormField, {name: 'cpf', label: 'CPF', rules: {required: true, validate: function (v) { if (G.isCpf && v && !G.isCpf(v)) return 'CPF inválido'; }}}, h(Cpf, {placeholder: '000.000.000-00'})),
-    h(G.FormField, {name: 'telefone', label: 'Telefone', rules: {required: true}}, h(Phone, null)),
-    h(G.FormField, {name: 'plano', label: 'Plano', rules: {required: 'Escolha um plano'}}, h(G.Select, {placeholder: 'Selecione', options: [{value: 'gratis', label: 'Grátis'}, {value: 'pro', label: 'Pro, R$ 49 por mês'}, {value: 'equipe', label: 'Equipe, R$ 199 por mês'}]})),
-    h(G.FormField, {name: 'termos', rules: {required: 'Aceite os termos para continuar'}}, h(G.Checkbox, {label: 'Li e aceito os termos de uso'})),
-    h('div', {className: 'actions'}, h(G.FormSubmit, null, 'Criar conta'), h(G.FormReset, null, 'Limpar')));
+    h(cadastro.Error),
+    h(cadastro.Input, {name: 'nome', label: 'Nome completo', autoComplete: 'name'}),
+    h(cadastro.Input.Email, {name: 'email', label: 'E-mail', hint: 'Usado para entrar.'}),
+    h(cadastro.Scope, {name: 'endereco'},
+      h(cadastro.Input.Mask, {name: 'cep', mask: 'cep', label: 'CEP'}),
+      h(cadastro.Input, {name: 'cidade', label: 'Cidade'})),
+    h(cadastro.List, {name: 'telefones', add: 'Adicionar telefone'}, function (t, item) {
+      return h('div', {className: 'phone'},
+        h(t.Input.Select, {name: 'tipo', label: 'Tipo', options: TIPOS}),
+        h(t.Input.Tel, {name: 'numero', label: 'Telefone ' + (item.index + 1), required: true}),
+        h(G.Button, {type: 'button', variant: 'ghost', onClick: item.remove}, 'Remover'));
+    }),
+    h(cadastro.Input.Checkbox, {name: 'termos', label: 'Li e aceito os termos de uso'}),
+    h('div', {className: 'actions'}, h(cadastro.Submit, null, 'Criar conta'), h(cadastro.Reset, null, 'Limpar')));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(
   h(G.GridProvider, {locale: 'pt-BR', strings: Object.assign({}, G.strings.ptBR, PT)}, h('div', {className: 'col'}, h(Account))));

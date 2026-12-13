@@ -29,7 +29,7 @@ function inputColorNorm(v, fallback) {
 
 var INPUT_COLOR_PRESETS = ['#111111', '#5e5e5e', '#c62828', '#9a4a00', '#157030', '#1f5fbf', '#6b3fa0', '#ffffff'];
 
-var InputColor = React.forwardRef(function InputColor(p, ref) {
+var InputColor = inputField(function InputColor(p, ref) {
   var t = useT();
   var id = inputId(p);
   var vs = useControlled(p.value, inputColorNorm(p.defaultValue, '#111111')), value = inputColorNorm(vs[0], '#111111'), setValue = vs[1];
@@ -108,5 +108,5 @@ var InputColor = React.forwardRef(function InputColor(p, ref) {
       onBlur: function () { setText(value); }
     }));
   return pickerShell(p, id, st, trigger, pop, null, inputHidden(p.name, value, p.disabled));
-});
+}, { empty: '#111111', pick: true });
 Input.Color = InputColor;

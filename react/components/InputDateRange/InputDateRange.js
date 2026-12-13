@@ -60,7 +60,7 @@ function InputDateRangeMonth(p) {
       })));
 }
 
-var InputDateRange = React.forwardRef(function InputDateRange(p, ref) {
+var InputDateRange = inputField(function InputDateRange(p, ref) {
   var t = useT(), locale = useLocale(p.locale);
   var id = inputId(p);
   var vs = useControlled(p.value, p.defaultValue === undefined ? null : p.defaultValue), value = vs[0], setValue = vs[1];
@@ -165,5 +165,5 @@ var InputDateRange = React.forwardRef(function InputDateRange(p, ref) {
     h('input', { key: 'e', type: 'hidden', name: p.name + '.end', value: value ? value.end : '', disabled: p.disabled || undefined })
   ] : null;
   return pickerShell(p, id, st, trigger, pop, trail, hidden);
-});
+}, { empty: null, pick: true });
 Input.DateRange = InputDateRange;

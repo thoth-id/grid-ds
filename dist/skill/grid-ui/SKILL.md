@@ -29,7 +29,7 @@ Grid is a square, quiet React design system. The package ships its own docs; rea
 - Font is IBM Plex Sans (Mono for codes and figures). Icons are Material Symbols Sharp names (`download`, `mic`).
 - Brazilian products: wrap the app in `GridProvider` with `locale="pt-BR"` and `strings={strings.ptBR}`, and write your own UI text in Portuguese with correct accents.
 - Brazilian fields use `CpfInput`, `CnpjInput`, `PhoneInput`, `CepInput` (or `MaskedInput`), not a plain `Input` with a hand-made mask.
-- Forms use `Form`, `FormField`, `FormSubmit`, `FormReset` and `FormError`. Do not write your own validation state.
+- Forms use `createForm(schema)` (or `Form`) with `Input.X` fields that have a `name`, and `Form.Submit`, `Form.Reset`, `Form.Error`. Do not write your own validation state.
 - Density comes from `data-gds-density` on `<html>`. Do not size controls by hand; leave `size` unset unless matching a neighbour.
 - On touch apps never mix in `control-sm`; keep inputs at 16px.
 

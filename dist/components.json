@@ -862,7 +862,7 @@
     {
       "name": "Form",
       "group": "Forms",
-      "summary": "Holds the values, touched state and errors of a form, validates, and submits.",
+      "summary": "Fields register themselves by `name`: no wrapper around each field and no `{...register()}`.",
       "import": "import { Form } from '@thoth-dev/grid-ds'",
       "props": [
         "initialValues",
@@ -870,48 +870,6 @@
         "helpers"
       ],
       "doc": "docs/components/Form.md"
-    },
-    {
-      "name": "FormError",
-      "group": "Forms",
-      "summary": "Shows the form-level message from `onSubmit` (`formError`, or the generic message when it throws) as a danger `Alert`.",
-      "import": "import { FormError } from '@thoth-dev/grid-ds'",
-      "props": [
-        "className"
-      ],
-      "doc": "docs/components/FormError.md"
-    },
-    {
-      "name": "FormField",
-      "group": "Forms",
-      "summary": "One field of a `Form`: label, hint, error, and the control wired to the form state.",
-      "import": "import { FormField } from '@thoth-dev/grid-ds'",
-      "props": [
-        "name",
-        "label",
-        "hint",
-        "rules",
-        "id",
-        "disabled",
-        "children"
-      ],
-      "doc": "docs/components/FormField.md"
-    },
-    {
-      "name": "FormReset",
-      "group": "Forms",
-      "summary": "A `Button` that sets every field back to `initialValues` and clears errors, touched state and server messages.",
-      "import": "import { FormReset } from '@thoth-dev/grid-ds'",
-      "props": [],
-      "doc": "docs/components/FormReset.md"
-    },
-    {
-      "name": "FormSubmit",
-      "group": "Forms",
-      "summary": "The submit `Button` of a `Form` (primary, `type=\"submit\"`).",
-      "import": "import { FormSubmit } from '@thoth-dev/grid-ds'",
-      "props": [],
-      "doc": "docs/components/FormSubmit.md"
     },
     {
       "name": "Input",

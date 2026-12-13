@@ -1,5 +1,5 @@
 // @exports InputPassword
-var InputPassword = React.forwardRef(function InputPassword(p, ref) {
+var InputPassword = inputField(function InputPassword(p, ref) {
   var t = useT();
   var ss = useState(false), shown = ss[0], setShown = ss[1];
   return inputText(p, ref, {
@@ -11,5 +11,5 @@ var InputPassword = React.forwardRef(function InputPassword(p, ref) {
       });
     }
   });
-});
+}, { empty: '' });
 Input.Password = InputPassword;

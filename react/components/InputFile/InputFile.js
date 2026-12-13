@@ -26,7 +26,7 @@ function inputFileSame(a, b) { return a.name === b.name && a.size === b.size && 
 
 function inputFileList(v) { return v == null ? [] : Array.isArray(v) ? v : [v]; }
 
-var InputFile = React.forwardRef(function InputFile(p, ref) {
+var InputFile = inputField(function InputFile(p, ref) {
   var t = useT();
   var id = inputId(p), multi = !!p.multiple;
   var vs = useControlled(p.value, p.defaultValue === undefined ? (multi ? [] : null) : p.defaultValue), setValue = vs[1];
@@ -138,5 +138,5 @@ var InputFile = React.forwardRef(function InputFile(p, ref) {
         !p.locked && h(IconButton, { icon: 'close', variant: 'ghost', size: 'sm', disabled: p.disabled, 'aria-label': t('fileInput.remove', { name: f.name }), onClick: function () { removeAt(i); } }),
         busy && h(Progress, { className: 'gds-file-bar', value: s.value, label: t('fileInput.uploading', { name: f.name }) }));
     }))));
-});
+}, { empty: function (p) { return p.multiple ? [] : null; }, pick: true });
 Input.File = InputFile;

@@ -1,5 +1,5 @@
 // @exports InputCombobox
-var InputCombobox = React.forwardRef(function InputCombobox(p, ref) {
+var InputCombobox = inputField(function InputCombobox(p, ref) {
   var t = useT();
   var id = inputId(p);
   var opts = p.options || [];
@@ -87,5 +87,5 @@ var InputCombobox = React.forwardRef(function InputCombobox(p, ref) {
         }, h('span', null, mark(o)), o.value === value && h(Icon, { name: 'check' }));
       }) : h('li', { className: 'gds-option gds-empty', role: 'presentation' }, p.emptyText || t('combobox.empty'))),
     inputHidden(p.name, value, p.disabled)));
-});
+}, { empty: null, pick: true });
 Input.Combobox = InputCombobox;

@@ -1,5 +1,5 @@
 // @exports InputSlider
-var InputSlider = React.forwardRef(function InputSlider(p, ref) {
+var InputSlider = inputField(function InputSlider(p, ref) {
   var id = inputId(p);
   var min = p.min == null ? 0 : p.min, max = p.max == null ? 100 : p.max;
   var vs = useControlled(p.value, p.defaultValue == null ? min : p.defaultValue), value = vs[0], setValue = vs[1];
@@ -24,5 +24,5 @@ var InputSlider = React.forwardRef(function InputSlider(p, ref) {
     }
   }));
   return inputWrap(Object.assign({}, p, { label: null }), id, h(React.Fragment, null, head, el));
-});
+}, { empty: function (p) { return p.min == null ? 0 : p.min; }, pick: true });
 Input.Slider = InputSlider;

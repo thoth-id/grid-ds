@@ -1,5 +1,5 @@
 // @exports InputMultiSelect
-var InputMultiSelect = React.forwardRef(function InputMultiSelect(p, ref) {
+var InputMultiSelect = inputField(function InputMultiSelect(p, ref) {
   var t = useT();
   var id = inputId(p);
   var opts = p.options || [];
@@ -107,5 +107,5 @@ var InputMultiSelect = React.forwardRef(function InputMultiSelect(p, ref) {
       }) : h('li', { className: 'gds-option gds-empty', role: 'presentation' }, p.emptyText || t('multiSelect.empty'))),
     h('div', { className: 'gds-sr', 'aria-live': 'polite' }, msg),
     inputHidden(p.name, value, p.disabled)));
-});
+}, { empty: [], pick: true });
 Input.MultiSelect = InputMultiSelect;

@@ -1,5 +1,5 @@
 // @exports InputCheckbox
-var InputCheckbox = React.forwardRef(function InputCheckbox(p, ref) {
+var InputCheckbox = inputField(function InputCheckbox(p, ref) {
   var id = inputId(p);
   var vs = useControlled(p.value, p.defaultValue === undefined ? false : p.defaultValue), value = vs[0], setValue = vs[1];
   var own = useRef(null), setRef = inputRef(ref, own);
@@ -21,5 +21,5 @@ var InputCheckbox = React.forwardRef(function InputCheckbox(p, ref) {
       h('span', { className: 'gds-check-dash' })),
     p.label && h('span', { className: 'gds-check-label' }, p.label));
   return inputWrap(Object.assign({}, p, { label: null }), id, box);
-});
+}, { empty: false, pick: true });
 Input.Checkbox = InputCheckbox;

@@ -1,5 +1,5 @@
 // @exports InputRadio
-var InputRadio = React.forwardRef(function InputRadio(p, ref) {
+var InputRadio = inputField(function InputRadio(p, ref) {
   var id = inputId(p), auto = useId(), name = p.name || auto;
   var opts = p.options || [];
   var vs = useControlled(p.value, p.defaultValue == null ? null : p.defaultValue), value = vs[0], setValue = vs[1];
@@ -29,5 +29,5 @@ var InputRadio = React.forwardRef(function InputRadio(p, ref) {
         h('span', { className: 'gds-check-label' }, o.label));
     }));
   return inputWrap(Object.assign({}, p, { label: null }), id, group);
-});
+}, { empty: null, pick: true });
 Input.Radio = InputRadio;

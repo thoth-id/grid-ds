@@ -587,6 +587,7 @@ import * as React from 'react';
     var bs = useState(false), blurred = bs[0], setBlurred = bs[1];
     var own = useRef(null), setRef = inputRef(ref, own);
     var bad = cfg.check && value && !p.locked && !cfg.check(value) ? cfg.message : '';
+    inputReport(p, bad);
     var q = bad && blurred && !p.error ? Object.assign({}, p, { error: bad }) : p;
     var ctx = {
       value: value,
@@ -609,6 +610,46 @@ import * as React from 'react';
     }));
     var body = cfg.tag === 'textarea' ? el : inputBox(q, el, cfg.lead && cfg.lead(ctx), cfg.trail && cfg.trail(ctx));
     return inputWrap(q, id, body, cfg.wrap);
+  }
+
+  // Field rules a variation exposes through its own props.
+  function inputRules(p) {
+    var r = {};
+    ['required', 'minLength', 'maxLength', 'min', 'max', 'validate'].forEach(function (k) { if (p[k] != null && p[k] !== false) r[k] = p[k]; });
+    return r;
+  }
+
+  // A variation tells the Form about its own format check (email, url, mask) so submit can stop on it.
+  function inputReport(p, message) {
+    if (p.formEntry) p.formEntry.builtin = message || '';
+  }
+
+  // Wraps the render function of a variation so that, inside a Form, a field with a `name` registers itself by name.
+  // cfg.empty: the empty value (or a function of the props); cfg.pick: a control without typing, whose error shows on change.
+  // Outside a Form, or without a name, the variation renders as it is.
+  function inputField(render, cfg) {
+    var o = cfg || {};
+    var Plain = React.forwardRef(render);
+    var Bound = React.forwardRef(function InputBound(p, ref) {
+      var t = useT();
+      var f = useFormField({
+        name: p.name, id: p.id, value: p.value, defaultValue: p.defaultValue, rules: inputRules(p), label: p.label, pick: o.pick,
+        empty: typeof o.empty === 'function' ? function () { return o.empty(p); } : o.empty
+      });
+      var q = Object.assign({}, p, {
+        id: f.id, name: f.name, value: f.value, defaultValue: undefined, validate: undefined, formEntry: f.entry,
+        error: f.error || p.error,
+        hint: f.checking ? t('form.checking', 'Checking...') : p.hint,
+        disabled: f.disabled || p.disabled,
+        onValueChange: function (v) { f.setValue(v); if (p.onValueChange) p.onValueChange(v); },
+        onBlur: function (e) { f.onBlur(); if (p.onBlur) p.onBlur(e); }
+      });
+      return render(q, ref);
+    });
+    return React.forwardRef(function InputField(p, ref) {
+      var bound = !!React.useContext(FormCtx) && !!p.name;
+      return h(bound ? Bound : Plain, Object.assign({}, p, { ref: ref }));
+    });
   }
 
   // react/shared/menu.js
@@ -716,11 +757,589 @@ import * as React from 'react';
 
   // react/shared/forms.js
   var FormCtx = React.createContext(null);
+  var FormScopeCtx = React.createContext(null);
 
-  function useFormContext() {
-    var c = React.useContext(FormCtx);
-    if (!c) throw new Error('useFormContext must be used inside Form');
-    return c;
+  var FORM_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  var FORM_FOCUSABLE = 'input:not([type=hidden]),select,textarea,button,[tabindex]:not([tabindex="-1"])';
+
+  var FORM_RULE_KEYS = ['required', 'min', 'max', 'minLength', 'maxLength', 'pattern', 'email', 'validate'];
+
+  var FORM_NONE = { error: '', checking: false, submitting: false };
+
+  function formHas(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+
+  function formEmpty(v) {
+    return v == null || v === false || (typeof v === 'string' && !v.trim()) || (Array.isArray(v) && !v.length);
+  }
+
+  // Development builds of React freeze every element's props. `window.__GRID_DEV` forces the answer, for tests.
+  function formDev() {
+    if (typeof window !== 'undefined' && window.__GRID_DEV !== undefined) return !!window.__GRID_DEV;
+    return Object.isFrozen(React.createElement('i', null).props);
+  }
+
+  function formWarn(s, key, text) {
+    if (!formDev() || s.warned[key]) return;
+    s.warned[key] = true;
+    if (typeof console !== 'undefined') console.warn('Grid Form: ' + text);
+  }
+
+  function formJoin(prefix, name) {
+    return prefix ? prefix + (name.charAt(0) === '[' ? '' : '.') + name : name;
+  }
+
+  // 'telefones[0].numero' -> ['telefones', 0, 'numero']
+  function formParts(path) {
+    return String(path).replace(/\[(\d+)\]/g, '.$1').split('.').filter(Boolean).map(function (k) { return /^\d+$/.test(k) ? Number(k) : k; });
+  }
+
+  function formGet(obj, path) {
+    var parts = formParts(path);
+    for (var i = 0; i < parts.length; i++) {
+      if (obj == null || typeof obj !== 'object') return undefined;
+      obj = obj[parts[i]];
+    }
+    return obj;
+  }
+
+  function formPut(obj, path, value) {
+    var parts = formParts(path), cur = obj;
+    for (var i = 0; i < parts.length - 1; i++) {
+      if (cur[parts[i]] == null) cur[parts[i]] = typeof parts[i + 1] === 'number' ? [] : {};
+      cur = cur[parts[i]];
+    }
+    cur[parts[parts.length - 1]] = value;
+  }
+
+  function formRegExp(src) {
+    if (src instanceof RegExp) return src;
+    try { return new RegExp(src); } catch (x) { return null; }
+  }
+
+  // Rule config: `true`, a message, a bare value or {value, message}. A string is the message for required and email, the value for the others.
+  function formRule(key, cfg) {
+    if (cfg == null || cfg === false) return null;
+    if (cfg === true) return {};
+    if (key === 'pattern') {
+      var re = formRegExp(cfg && typeof cfg === 'object' && !(cfg instanceof RegExp) ? cfg.value : cfg);
+      return re ? { value: re, message: cfg && cfg.message } : null;
+    }
+    if (typeof cfg === 'string') return key === 'required' || key === 'email' ? { message: cfg } : { value: cfg };
+    if (typeof cfg === 'number' || cfg instanceof RegExp) return { value: cfg };
+    return cfg;
+  }
+
+  // Numbers compare as numbers, ISO dates and other strings as text. NaN never fails a bound.
+  function formCompare(v, bound) {
+    if (typeof bound === 'string') return String(v) < bound ? -1 : String(v) > bound ? 1 : 0;
+    var n = Number(v);
+    return isNaN(n) ? 0 : n < bound ? -1 : n > bound ? 1 : 0;
+  }
+
+  function formSync(r, v, t) {
+    if (!r) return '';
+    var c = formRule('required', r.required);
+    if (c && formEmpty(v)) return c.message || t('form.required', 'This field is required');
+    if (formEmpty(v)) return '';
+    var len = Array.isArray(v) ? v.length : String(v).length;
+    c = formRule('minLength', r.minLength);
+    if (c && len < c.value) return c.message || gridFmt(t('form.minLength', 'Enter at least {n} characters'), { n: c.value });
+    c = formRule('maxLength', r.maxLength);
+    if (c && len > c.value) return c.message || gridFmt(t('form.maxLength', 'Enter at most {n} characters'), { n: c.value });
+    c = formRule('min', r.min);
+    if (c && formCompare(v, c.value) < 0) return c.message || gridFmt(t('form.min', 'Enter {n} or more'), { n: c.value });
+    c = formRule('max', r.max);
+    if (c && formCompare(v, c.value) > 0) return c.message || gridFmt(t('form.max', 'Enter {n} or less'), { n: c.value });
+    c = formRule('pattern', r.pattern);
+    if (c && !c.value.test(String(v))) return c.message || t('form.pattern', 'Invalid format');
+    c = formRule('email', r.email);
+    if (c && !FORM_EMAIL.test(String(v).trim())) return c.message || t('form.email', 'Enter a valid email address');
+    return '';
+  }
+
+  function formAsyncMsg(r, t) {
+    if (typeof r === 'string' && r) return r;
+    return r === false ? t('form.invalid', 'Invalid value') : '';
+  }
+
+  function formMergeRules(a, b) {
+    var out = Object.assign({}, a);
+    FORM_RULE_KEYS.forEach(function (k) { if (b && b[k] !== undefined) out[k] = b[k]; });
+    return out;
+  }
+
+  function formIsLeaf(node) {
+    return typeof node === 'string' || (!!node && typeof node === 'object' && !Array.isArray(node) && typeof node.type === 'string');
+  }
+
+  // The schema node of a field path ('telefones[0].numero' finds the item of the list 'telefones').
+  function formShapeAt(shape, path) {
+    var node = shape, parts = formParts(path);
+    for (var i = 0; i < parts.length && node != null; i++) {
+      if (Array.isArray(node)) node = typeof parts[i] === 'number' ? node[0] : undefined;
+      else if (typeof node === 'object' && !formIsLeaf(node) && formHas(node, parts[i])) node = node[parts[i]];
+      else return undefined;
+    }
+    return node;
+  }
+
+  // Rules of a schema leaf, built once per node (the pattern becomes a RegExp; an invalid one is dropped).
+  function formLeafRules(s, path, node) {
+    if (!node || typeof node !== 'object') return {};
+    var hit = s.ruleCache[path];
+    if (hit && hit.node === node) return hit.rules;
+    var out = {};
+    FORM_RULE_KEYS.forEach(function (k) {
+      if (node[k] === undefined) return;
+      if (k !== 'pattern') { out[k] = node[k]; return; }
+      var c = formRule('pattern', node[k]);
+      if (c) out[k] = c;
+      else formWarn(s, 'pattern:' + path, 'the pattern of "' + path + '" is not a valid regular expression.');
+    });
+    s.ruleCache[path] = { node: node, rules: out };
+    return out;
+  }
+
+  function formTypeEmpty(type) {
+    if (type === 'string') return '';
+    if (type === 'boolean') return false;
+    if (type === 'files' || type === 'strings') return [];
+    return null;
+  }
+
+  function formLeafType(node) { return typeof node === 'string' ? node : node.type; }
+
+  function formEntry() {
+    return {
+      path: '', id: '', label: '', value: undefined, rules: {}, builtin: '', seenBuiltin: '', pick: false,
+      dirty: false, touched: false, revealed: false, serverErr: '', asyncErr: null, validating: false, token: 0, timer: 0, set: null
+    };
+  }
+
+  function formStore() {
+    return {
+      fields: {}, lists: {}, ruleCache: {}, dead: false, structured: false, extraErr: null, schemaFailed: false, listeners: [], props: {}, t: null, shape: null, std: null, form: null, onReset: null, warned: {},
+      submitting: false, submitCount: 0, formError: '', slots: 0, busy: false, gen: 0, version: 0,
+      extra: null, extraV: -1, schemaErr: {}, schemaAsync: false, schemaTok: 0, schemaTimer: 0, focus: null, helpers: null
+    };
+  }
+
+  function formEntries(s) { return Object.keys(s.fields).map(function (k) { return s.fields[k]; }); }
+
+  function formEl(s, e) { return s.form ? s.form.ownerDocument.getElementById(e.id) : null; }
+
+  function formByDom(s, list) {
+    return list.slice().sort(function (a, b) {
+      var x = formEl(s, a), y = formEl(s, b);
+      if (!x || !y || x === y) return 0;
+      return x.compareDocumentPosition(y) & 4 ? -1 : 1;
+    });
+  }
+
+  // Values of the mounted fields, shaped like the paths: nested objects and lists.
+  function formValues(s) {
+    var out = {};
+    Object.keys(s.lists).sort(function (a, b) { return a.length - b.length; }).forEach(function (p) {
+      if (!Array.isArray(formGet(out, p))) formPut(out, p, []);
+    });
+    formEntries(s).forEach(function (e) { formPut(out, e.path, e.value); });
+    return out;
+  }
+
+  function formNotify(s, e) {
+    s.listeners.slice().forEach(function (l) { if (!e || l.key === '*' || l.key === e) l.fn(); });
+  }
+
+  function formClearTimers(s) {
+    clearTimeout(s.schemaTimer);
+    s.schemaTimer = 0;
+    formEntries(s).forEach(function (e) { clearTimeout(e.timer); e.timer = 0; e.token++; });
+    s.schemaTok++;
+  }
+
+  // Form-level validate(values), computed once per change.
+  function formExtra(s) {
+    if (!s.props.validate) return {};
+    if (s.extraV !== s.version) {
+      s.extraErr = null;
+      try { s.extra = s.props.validate(formValues(s)) || {}; } catch (x) {
+        s.extra = {};
+        s.extraErr = x;
+        if (typeof console !== 'undefined') console.error(x);
+      }
+      s.extraV = s.version;
+    }
+    return s.extra;
+  }
+
+  function formRuleError(s, e) {
+    var extra = formExtra(s);
+    return formSync(e.rules, e.value, s.t) || e.builtin || (typeof extra[e.path] === 'string' ? extra[e.path] : '');
+  }
+
+  function formMessage(s, e) {
+    if (e.serverErr) return e.serverErr;
+    var m = formRuleError(s, e) || s.schemaErr[e.path] || '';
+    if (m) return m;
+    return e.asyncErr && e.asyncErr.value === e.value ? e.asyncErr.msg : '';
+  }
+
+  function formView(s, e) {
+    var m = formMessage(s, e), open = s.submitCount > 0 || e.revealed;
+    var show = !!m && (open || !!e.serverErr);
+    return { error: show ? m : '', checking: !!e.validating && open && !show, submitting: s.submitting };
+  }
+
+  function formShallow(a, b) {
+    for (var k in a) if (a[k] !== b[k]) return false;
+    for (k in b) if (!(k in a)) return false;
+    return true;
+  }
+
+  // Re-renders the component only when the selected slice changes. key: an entry, or '*' for every change.
+  function formUse(s, select, key) {
+    var st = useState(0), bump = st[1];
+    var last = useRef(null), sel = useRef(select);
+    sel.current = select;
+    var now = select();
+    last.current = now;
+    useEffect(function () {
+      if (!s) return;
+      function fn() {
+        var n = sel.current();
+        if (!formShallow(last.current, n)) { last.current = n; bump(function (x) { return x + 1; }); }
+      }
+      var l = { key: key, fn: fn };
+      s.listeners.push(l);
+      fn();
+      return function () { s.listeners.splice(s.listeners.indexOf(l), 1); };
+    }, [s, key]);
+    return now;
+  }
+
+  function formHasAsync(e) { return typeof e.rules.validate === 'function'; }
+
+  function formRunAsync(s, e) {
+    var v = e.value, tok = ++e.token;
+    function done(msg) {
+      if (e.token === tok) {
+        e.asyncErr = { value: v, msg: msg };
+        e.validating = false;
+        formNotify(s, e);
+      }
+      return msg;
+    }
+    return Promise.resolve().then(function () { return e.rules.validate(v, formValues(s)); }).then(
+      function (r) { return done(formAsyncMsg(r, s.t)); },
+      function (x) { return done((x && x.message) || s.t('form.invalid', 'Invalid value')); });
+  }
+
+  // Later calls win: every call bumps the token, so slower earlier answers are dropped.
+  function formSchedule(s, e, now) {
+    clearTimeout(e.timer);
+    e.timer = 0;
+    if (!formHasAsync(e)) return;
+    e.token++;
+    if (formSync(e.rules, e.value, s.t)) { e.validating = false; return; }
+    e.validating = true;
+    function fire() {
+      if (formSync(e.rules, e.value, s.t) || e.builtin) { e.validating = false; formNotify(s, e); return; }
+      formRunAsync(s, e);
+    }
+    if (now) fire();
+    else {
+      var wait = s.props.validateDelay != null ? s.props.validateDelay : 300;
+      e.timer = setTimeout(function () { e.timer = 0; fire(); }, wait);
+    }
+  }
+
+  // 'telefones[0].numero' from a Standard Schema issue path
+  function formIssueMap(issues) {
+    var out = {};
+    (issues || []).forEach(function (i) {
+      var path = '';
+      (i.path || []).forEach(function (seg) {
+        var k = seg && typeof seg === 'object' ? seg.key : seg;
+        path += typeof k === 'number' ? '[' + k + ']' : (path ? '.' : '') + String(k);
+      });
+      if (!formHas(out, path)) out[path] = i.message;
+    });
+    return out;
+  }
+
+  // A validator that throws or rejects must not leave the form locked: report it and show the generic message.
+  function formCrash(s, x) {
+    s.busy = false;
+    s.submitting = false;
+    s.formError = s.t('form.error.generic', 'Could not send the form. Try again.');
+    if (typeof console !== 'undefined') console.error(x);
+    formNotify(s, null);
+  }
+
+  function formStdRun(s, values) {
+    return new Promise(function (resolve) { resolve(s.std.validate(values)); });
+  }
+
+  // Standard Schema check while editing. A synchronous schema runs at once; an async one waits like an async rule.
+  function formSchemaCheck(s, now) {
+    if (!s.std) return;
+    clearTimeout(s.schemaTimer);
+    s.schemaTimer = 0;
+    var tok = ++s.schemaTok;
+    function fail(x) {
+      if (!s.schemaFailed) {
+        s.schemaFailed = true;
+        if (typeof console !== 'undefined') console.error(x);
+      }
+      s.formError = s.t('form.error.generic', 'Could not send the form. Try again.');
+      formNotify(s, null);
+    }
+    function apply(res) {
+      s.schemaFailed = false;
+      s.schemaErr = res && res.issues ? formIssueMap(res.issues) : {};
+      formNotify(s, null);
+    }
+    function run() {
+      s.schemaTimer = 0;
+      var r;
+      try { r = s.std.validate(formValues(s)); } catch (x) { fail(x); return; }
+      if (r && typeof r.then === 'function') {
+        s.schemaAsync = true;
+        r.then(function (res) { if (tok === s.schemaTok) apply(res); }, function (x) { if (tok === s.schemaTok) fail(x); });
+      } else apply(r);
+    }
+    if (s.schemaAsync && !now) s.schemaTimer = setTimeout(run, s.props.validateDelay != null ? s.props.validateDelay : 300);
+    else run();
+  }
+
+  // A field or list item appeared, left or moved: values and form-level errors change with it.
+  function formStructure(s) {
+    s.version++;
+    if (s.structured) return;
+    s.structured = true;
+    Promise.resolve().then(function () {
+      s.structured = false;
+      if (s.dead) return;
+      formSchemaCheck(s, true);
+      formNotify(s, null);
+    });
+  }
+
+  function formChanged(s, e, reveal) {
+    s.version++;
+    e.dirty = true;
+    e.serverErr = '';
+    if (reveal) e.revealed = true;
+    formSchedule(s, e, false);
+    formSchemaCheck(s, false);
+    formNotify(s, s.props.validate || s.std ? null : e);
+  }
+
+  function formBlur(s, e) {
+    e.touched = true;
+    if (e.dirty) e.revealed = true;
+    if (e.timer) formSchedule(s, e, true);
+    if (s.schemaTimer) formSchemaCheck(s, true);
+    formNotify(s, e);
+  }
+
+  function formFocus(s, e) {
+    var el = formEl(s, e);
+    if (el && !el.matches(FORM_FOCUSABLE)) el = el.querySelector(FORM_FOCUSABLE);
+    if (el && el.focus) el.focus();
+  }
+
+  function formSetFieldError(s, path, msg) {
+    var e = s.fields[path];
+    if (!e) return;
+    e.serverErr = msg || '';
+    formNotify(s, e);
+  }
+
+  function formSetValue(s, path, v) {
+    var e = s.fields[path];
+    if (!e || !e.set) return;
+    e.set(v);
+    formChanged(s, e, false);
+  }
+
+  function formReset(s) {
+    formClearTimers(s);
+    s.gen++;
+    s.busy = false;
+    s.fields = {};
+    s.submitting = false; s.submitCount = 0; s.formError = ''; s.schemaErr = {}; s.version++; s.focus = null;
+    if (s.onReset) s.onReset();
+    formNotify(s, null);
+  }
+
+  function formHelpers(s) {
+    if (!s.helpers) {
+      s.helpers = {
+        setFieldError: function (path, msg) { formSetFieldError(s, path, msg); },
+        setFormError: function (msg) { s.formError = msg || ''; formNotify(s, null); },
+        setValue: function (path, v) { formSetValue(s, path, v); },
+        getValues: function () { return formValues(s); },
+        reset: function () { formReset(s); }
+      };
+    }
+    return s.helpers;
+  }
+
+  function formFinish(s, r, thrown, g) {
+    if (s.gen !== g) return;
+    s.busy = false;
+    s.submitting = false;
+    var obj = r && typeof r === 'object' ? r : null;
+    var fe = obj && obj.fieldErrors, ge = obj && typeof obj.formError === 'string' ? obj.formError : '';
+    if (fe || ge) {
+      var known = [], rest = [];
+      Object.keys(fe || {}).forEach(function (p) {
+        if (s.fields[p]) { s.fields[p].serverErr = fe[p]; known.push(s.fields[p]); } else rest.push(fe[p]);
+      });
+      s.formError = ge || rest.join(' ');
+      s.focus = formByDom(s, known)[0] || null;
+    } else if (thrown) s.formError = s.t('form.error.generic', 'Could not send the form. Try again.');
+    formNotify(s, null);
+  }
+
+  function formSend(s, values, g) {
+    return new Promise(function (resolve) { resolve(s.props.onSubmit && s.props.onSubmit(values, formHelpers(s))); })
+      .then(function (r) { formFinish(s, r, false, g); }, function (x) { formFinish(s, x, true, g); });
+  }
+
+  function formSubmit(s, ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    if (s.busy) return Promise.resolve();
+    s.busy = true;
+    var g = s.gen;
+    function crash(x) { if (s.gen === g) formCrash(s, x); }
+    try {
+      formClearTimers(s);
+      s.submitCount++; s.formError = ''; s.submitting = true;
+      s.extraV = -1;
+      var entries = formEntries(s), snap = formValues(s), sync = {};
+      entries.forEach(function (e) {
+        e.serverErr = '';
+        var m = formRuleError(s, e);
+        if (m) sync[e.path] = m;
+      });
+      if (s.extraErr) throw s.extraErr;
+      formNotify(s, null);
+      var jobs = entries.filter(function (e) { return !sync[e.path] && formHasAsync(e); }).map(function (e) {
+        return formRunAsync(s, e).then(function (msg) { return { e: e, msg: msg }; });
+      });
+      var schema = s.std ? formStdRun(s, snap) : Promise.resolve(null);
+      return Promise.all([Promise.all(jobs), schema]).then(function (r) {
+        if (s.gen !== g) return;
+        var bad = Object.assign({}, sync), rest = [], res = r[1];
+        r[0].forEach(function (x) { if (x.msg) bad[x.e.path] = x.msg; });
+        s.schemaErr = res && res.issues ? formIssueMap(res.issues) : {};
+        Object.keys(s.schemaErr).forEach(function (p) {
+          if (!s.fields[p]) rest.push(s.schemaErr[p]);
+          else if (!bad[p]) bad[p] = s.schemaErr[p];
+        });
+        var list = Object.keys(bad).map(function (p) { return s.fields[p]; }).filter(Boolean);
+        if (list.length || rest.length) {
+          s.busy = false;
+          s.submitting = false;
+          if (rest.length) s.formError = rest.join(' ');
+          s.focus = formByDom(s, list)[0] || null;
+          formNotify(s, null);
+          return;
+        }
+        return formSend(s, res && res.issues === undefined && 'value' in res ? res.value : snap, g);
+      }).then(undefined, crash);
+    } catch (x) {
+      crash(x);
+      return Promise.resolve();
+    }
+  }
+
+  // Fields with a visible error, in document order.
+  function formErrorList(s) {
+    var out = [];
+    formByDom(s, formEntries(s)).forEach(function (e) {
+      var v = formView(s, e);
+      if (v.error) out.push({ e: e, msg: v.error });
+    });
+    return out;
+  }
+
+  // One hook behind every bound field: registers the entry by name, keeps the value in this component and
+  // re-renders only for its own error, checking and submitting state.
+  function useFormField(o) {
+    var s = React.useContext(FormCtx), sc = React.useContext(FormScopeCtx);
+    var auto = useId(), id = o.id || auto;
+    var path = s && sc ? formJoin(sc.prefix, o.name) : o.name;
+    var box = useRef(null);
+    if (!box.current) box.current = formEntry();
+    var e = box.current;
+    var vs = useState(function () {
+      var init = s && sc ? formGet(sc.initial, o.name) : undefined;
+      if (init === undefined) init = o.defaultValue;
+      if (init === undefined && o.empty !== undefined) init = typeof o.empty === 'function' ? o.empty() : o.empty;
+      if (init === undefined && s && s.shape) {
+        var node = formShapeAt(s.shape, path);
+        if (formIsLeaf(node)) init = formTypeEmpty(formLeafType(node));
+      }
+      return init;
+    });
+    var controlled = o.value !== undefined;
+    var value = controlled ? o.value : vs[0];
+    var node = s && s.shape ? formShapeAt(s.shape, path) : undefined;
+    e.path = path; e.id = id; e.value = value; e.pick = !!o.pick;
+    e.label = typeof o.label === 'string' ? o.label : o.name;
+    e.rules = formMergeRules(s ? formLeafRules(s, path, formIsLeaf(node) ? node : null) : {}, o.rules);
+    e.set = function (v) { e.value = v; vs[1](v); };
+
+    useEffect(function () {
+      if (!s) return;
+      s.fields[path] = e;
+      if (s.shape && !formIsLeaf(formShapeAt(s.shape, path))) {
+        formWarn(s, path, 'the field "' + o.name + '" is not in the schema at "' + path + '". Check the name and the Scope or List around it.');
+      }
+      formStructure(s);
+      formNotify(s, null);
+      return function () {
+        if (s.fields[path] === e) delete s.fields[path];
+        formStructure(s);
+        formNotify(s, null);
+      };
+    }, [s, path]);
+    useEffect(function () { return function () { clearTimeout(e.timer); e.token++; }; }, []);
+
+    var view = formUse(s, function () { return s ? formView(s, e) : FORM_NONE; }, e);
+    useEffect(function () {
+      if (s && s.focus === e && !s.submitting) { s.focus = null; formFocus(s, e); }
+      if (s && e.seenBuiltin !== e.builtin) { e.seenBuiltin = e.builtin; formNotify(s, e); }
+    });
+
+    return {
+      id: id, name: path, value: value, error: view.error || undefined, checking: view.checking, disabled: view.submitting,
+      invalid: !!view.error, entry: e,
+      setValue: function (v) {
+        if (!controlled) e.set(v); else e.value = v;
+        if (s) formChanged(s, e, e.pick);
+      },
+      onBlur: function () { if (s) formBlur(s, e); }
+    };
+  }
+
+  // Binds a custom widget to the enclosing Form by name; it works alone outside a Form.
+  function useField(name, options) {
+    var o = options || {};
+    var f = useFormField({ name: name, id: o.id, defaultValue: o.defaultValue, rules: o.rules, label: o.label, pick: o.pick });
+    return { id: f.id, name: f.name, value: f.value, setValue: f.setValue, onBlur: f.onBlur, error: f.error, checking: f.checking, disabled: f.disabled, invalid: f.invalid };
+  }
+
+  function useForm() {
+    var s = React.useContext(FormCtx);
+    if (!s) throw new Error('useForm must be used inside Form');
+    var v = formUse(s, function () { return { submitting: s.submitting, submitCount: s.submitCount, formError: s.formError }; }, '*');
+    var api = formHelpers(s);
+    return Object.assign({ submit: function () { return formSubmit(s); } }, api, v);
   }
 
   // react/shared/dates.js
@@ -3504,425 +4123,172 @@ import * as React from 'react';
   }
 
   // react/components/Form/Form.js
-  var FORM_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-  var FORM_FOCUSABLE = 'input:not([type=hidden]),select,textarea,button,[tabindex]:not([tabindex="-1"])';
-
-  function formSet(o, k, v) { var n = Object.assign({}, o); n[k] = v; return n; }
-
-  function formWithout(o, k) { var n = Object.assign({}, o); delete n[k]; return n; }
-
-  function formEmpty(v) {
-    return v == null || v === false || (typeof v === 'string' && !v.trim()) || (Array.isArray(v) && !v.length);
+  function formNeed(name) {
+    var s = React.useContext(FormCtx);
+    if (!s) throw new Error(name + ' must be used inside Form');
+    return s;
   }
 
-  // A rule is `true`, a message, a bare value (number, RegExp) or {value, message}.
-  function formRule(cfg) {
-    if (cfg == null || cfg === false) return null;
-    if (cfg === true) return {};
-    if (typeof cfg === 'string') return { message: cfg };
-    if (typeof cfg === 'number' || cfg instanceof RegExp) return { value: cfg };
-    return cfg;
+  function formKit() {
+    return { Input: Input, Scope: FormScope, List: FormList, useField: useField };
   }
 
-  function formSync(r, v, t) {
-    if (!r) return '';
-    var c = formRule(r.required);
-    if (c && formEmpty(v)) return c.message || t('form.required', 'This field is required');
-    if (formEmpty(v)) return '';
-    var len = Array.isArray(v) ? v.length : String(v).length;
-    c = formRule(r.minLength);
-    if (c && len < c.value) return c.message || gridFmt(t('form.minLength', 'Enter at least {n} characters'), { n: c.value });
-    c = formRule(r.maxLength);
-    if (c && len > c.value) return c.message || gridFmt(t('form.maxLength', 'Enter at most {n} characters'), { n: c.value });
-    c = formRule(r.min);
-    if (c && formCompare(v, c.value) < 0) return c.message || gridFmt(t('form.min', 'Enter {n} or more'), { n: c.value });
-    c = formRule(r.max);
-    if (c && formCompare(v, c.value) > 0) return c.message || gridFmt(t('form.max', 'Enter {n} or less'), { n: c.value });
-    c = formRule(r.pattern);
-    if (c && !new RegExp(c.value).test(String(v))) return c.message || t('form.pattern', 'Invalid format');
-    c = formRule(r.email);
-    if (c && !FORM_EMAIL.test(String(v).trim())) return c.message || t('form.email', 'Enter a valid email address');
-    return '';
-  }
-
-  // Numbers compare as numbers, ISO dates and other strings as text. NaN never fails a bound.
-  function formCompare(v, bound) {
-    if (typeof bound === 'string') return String(v) < bound ? -1 : String(v) > bound ? 1 : 0;
-    var n = Number(v);
-    return isNaN(n) ? 0 : n < bound ? -1 : n > bound ? 1 : 0;
-  }
-
-  function formAsyncMsg(r, t) {
-    if (typeof r === 'string' && r) return r;
-    return r === false ? t('form.invalid', 'Invalid value') : '';
-  }
-
-  function formFresh(initial) {
-    return {
-      values: Object.assign({}, initial), touched: {}, dirty: {}, revealed: {}, asyncErr: {}, serverErr: {},
-      validating: {}, submitCount: 0, submitting: false, formError: ''
-    };
+  function FormSummary(p) {
+    var s = p.s, t = useT();
+    formUse(s, function () {
+      var l = formErrorList(s);
+      return { n: l.length, key: l.map(function (x) { return x.e.path + x.msg; }).join('|'), formError: s.formError, slots: s.slots, submitCount: s.submitCount };
+    }, '*');
+    var list = formErrorList(s);
+    var showList = s.submitCount > 0 && list.length >= 3;
+    var show = showList || (!!s.formError && s.slots === 0);
+    if (!show) return null;
+    return h(Alert, { tone: 'danger', className: 'gds-form-summary', title: showList ? gridFmt(t('form.summary.title', 'Fix {n} errors to continue'), { n: list.length }) : undefined },
+      showList && s.formError && s.slots === 0 && h('p', { className: 'gds-form-summary-msg' }, s.formError),
+      showList && h('ul', { className: 'gds-form-summary-list' }, list.map(function (x) {
+        return h('li', { key: x.e.path }, h('a', {
+          className: 'gds-link', href: '#' + x.e.id,
+          onClick: function (ev) { ev.preventDefault(); formFocus(s, x.e); }
+        }, x.e.label + ': ' + x.msg));
+      })),
+      !showList && s.formError);
   }
 
   function Form(p) {
     var t = useT();
-    var ss = useState(function () { return formFresh(p.initialValues); }), st = ss[0], setSt = ss[1];
-    var sref = useRef(null);
-    if (sref.current === null) sref.current = st;
-    var ts = useState(0), setTick = ts[1];
-    var sl = useState(0), slots = sl[0], setSlots = sl[1];
-    var fields = useRef({}), timers = useRef({}), tokens = useRef({}), busy = useRef(false), gen = useRef(0), pending = useRef(null);
-    var pr = useRef(p), tr = useRef(t);
-    pr.current = p; tr.current = t;
-
-    function update(patch) {
-      var next = Object.assign({}, sref.current, typeof patch === 'function' ? patch(sref.current) : patch);
-      sref.current = next;
-      setSt(next);
-    }
-
-    function computeErrors(values) {
-      var out = {}, extra = pr.current.validate ? pr.current.validate(values) || {} : {};
-      Object.keys(fields.current).forEach(function (n) {
-        var e = formSync(fields.current[n].rules, values[n], tr.current) || (typeof extra[n] === 'string' ? extra[n] : '');
-        if (e) out[n] = e;
-      });
-      return out;
-    }
-
-    function messageOf(s, name, sync) {
-      if (s.serverErr[name]) return s.serverErr[name];
-      if (sync[name]) return sync[name];
-      var a = s.asyncErr[name];
-      return a && a.value === s.values[name] ? a.msg : '';
-    }
-
-    function hasAsync(name) { var f = fields.current[name]; return !!f && !!f.rules && typeof f.rules.validate === 'function'; }
-
-    function runAsync(name) {
-      var f = fields.current[name], s = sref.current, v = s.values[name], all = s.values;
-      var tok = (tokens.current[name] = (tokens.current[name] || 0) + 1);
-      function done(msg) {
-        if (tokens.current[name] === tok && fields.current[name]) {
-          update(function (s2) { return { asyncErr: formSet(s2.asyncErr, name, { value: v, msg: msg }), validating: formSet(s2.validating, name, false) }; });
-        }
-        return msg;
-      }
-      return Promise.resolve().then(function () { return f.rules.validate(v, all); }).then(
-        function (r) { return done(formAsyncMsg(r, tr.current)); },
-        function (e) { return done((e && e.message) || tr.current('form.invalid', 'Invalid value')); });
-    }
-
-    // Later calls win: every call bumps the token, so slower earlier answers are dropped.
-    function schedule(name, now) {
-      clearTimeout(timers.current[name]);
-      if (!hasAsync(name)) return;
-      var s = sref.current;
-      tokens.current[name] = (tokens.current[name] || 0) + 1;
-      if (formSync(fields.current[name].rules, s.values[name], tr.current)) {
-        if (s.validating[name]) update(function (s2) { return { validating: formSet(s2.validating, name, false) }; });
-        return;
-      }
-      if (!s.validating[name]) update(function (s2) { return { validating: formSet(s2.validating, name, true) }; });
-      if (now) runAsync(name);
-      else timers.current[name] = setTimeout(function () { timers.current[name] = 0; runAsync(name); }, pr.current.validateDelay != null ? pr.current.validateDelay : 300);
-    }
-
-    function setValue(name, v, reveal) {
-      update(function (s) {
-        return {
-          values: formSet(s.values, name, v),
-          dirty: formSet(s.dirty, name, true),
-          serverErr: s.serverErr[name] ? formWithout(s.serverErr, name) : s.serverErr,
-          revealed: reveal ? formSet(s.revealed, name, true) : s.revealed
-        };
-      });
-      schedule(name, false);
-    }
-
-    function blur(name) {
-      update(function (s) {
-        return { touched: formSet(s.touched, name, true), revealed: s.dirty[name] ? formSet(s.revealed, name, true) : s.revealed };
-      });
-      if (timers.current[name]) schedule(name, true);
-    }
-
-    function byDom(names) {
-      return names.slice().sort(function (a, b) {
-        var x = fields.current[a] && fields.current[a].el, y = fields.current[b] && fields.current[b].el;
-        if (!x || !y || x === y) return 0;
-        return x.compareDocumentPosition(y) & 4 ? -1 : 1;
-      });
-    }
-
-    function focusField(name) {
-      var f = fields.current[name];
-      if (!f || !f.el) return;
-      var el = f.el.ownerDocument.getElementById(f.id);
-      if (!el || !f.el.contains(el)) el = f.el.querySelector(FORM_FOCUSABLE);
-      if (el && el.focus) el.focus();
-    }
-
+    var box = useRef(null);
+    if (!box.current) box.current = formStore();
+    var s = box.current;
+    var ks = useState(0), key = ks[0], setKey = ks[1];
+    if (!s.setForm) s.setForm = function (el) { s.form = el; };
+    s.props = p; s.t = t;
+    s.shape = p.schema ? p.schema.shape : null;
+    s.std = p.schema ? p.schema.std : null;
+    s.onReset = function () { setKey(function (n) { return n + 1; }); };
     useEffect(function () {
-      var n = pending.current;
-      if (!n) return;
-      pending.current = null;
-      focusField(n);
-    });
-    useEffect(function () {
-      return function () { Object.keys(timers.current).forEach(function (k) { clearTimeout(timers.current[k]); }); };
+      s.dead = false;
+      return function () { s.dead = true; formClearTimers(s); s.gen++; };
     }, []);
 
-    function setFieldError(name, msg) {
-      update(function (s) { return { serverErr: msg ? formSet(s.serverErr, name, msg) : formWithout(s.serverErr, name) }; });
-    }
-    function setFormError(msg) { update({ formError: msg || '' }); }
-
-    function reset() {
-      Object.keys(timers.current).forEach(function (k) { clearTimeout(timers.current[k]); });
-      Object.keys(tokens.current).forEach(function (k) { tokens.current[k]++; });
-      gen.current++;
-      busy.current = false;
-      var next = formFresh(pr.current.initialValues);
-      sref.current = next;
-      setSt(next);
-    }
-
-    var helpers = { setFieldError: setFieldError, setFormError: setFormError, setValue: function (n, v) { setValue(n, v, false); }, reset: reset };
-
-    function finish(r, thrown, mine) {
-      if (gen.current !== mine) return;
-      busy.current = false;
-      var patch = { submitting: false };
-      var obj = r && typeof r === 'object' ? r : null;
-      var fe = obj && obj.fieldErrors, ge = obj && typeof obj.formError === 'string' ? obj.formError : '';
-      if (fe || ge) {
-        var known = {}, rest = [];
-        Object.keys(fe || {}).forEach(function (n) { if (fields.current[n]) known[n] = fe[n]; else rest.push(fe[n]); });
-        patch.serverErr = known;
-        patch.formError = ge || rest.join(' ');
-        var first = byDom(Object.keys(known))[0];
-        if (first) pending.current = first;
-      } else if (thrown) {
-        patch.formError = tr.current('form.error.generic', 'Could not send the form. Try again.');
-      }
-      update(patch);
-    }
-
-    function send(values, mine) {
-      return new Promise(function (resolve) { resolve(pr.current.onSubmit && pr.current.onSubmit(values, helpers)); })
-        .then(function (r) { finish(r, false, mine); }, function (e) { finish(e, true, mine); });
-    }
-
-    function submit(e) {
-      if (e && e.preventDefault) e.preventDefault();
-      if (busy.current) return Promise.resolve();
-      busy.current = true;
-      var g = gen.current, snap = Object.assign({}, sref.current.values);
-      Object.keys(timers.current).forEach(function (k) { clearTimeout(timers.current[k]); });
-      update(function (s) { return { submitCount: s.submitCount + 1, formError: '', serverErr: {}, submitting: true }; });
-      var sync = computeErrors(snap), names = Object.keys(fields.current);
-      var jobs = names.filter(function (n) { return !sync[n] && hasAsync(n); }).map(function (n) {
-        return runAsync(n).then(function (msg) { return { n: n, msg: msg }; });
-      });
-      return Promise.all(jobs).then(function (rs) {
-        if (gen.current !== g) return;
-        var errs = Object.assign({}, sync);
-        rs.forEach(function (r) { if (r.msg) errs[r.n] = r.msg; });
-        var bad = byDom(Object.keys(errs));
-        if (bad.length) {
-          busy.current = false;
-          pending.current = bad[0];
-          update({ submitting: false });
-          return;
-        }
-        return send(snap, g);
-      });
-    }
-
-    function register(name, entry) {
-      fields.current[name] = entry;
-      setTick(function (n) { return n + 1; });
-      return function () {
-        if (fields.current[name] === entry) delete fields.current[name];
-        clearTimeout(timers.current[name]);
-        setTick(function (n) { return n + 1; });
-      };
-    }
-    function addSlot() {
-      setSlots(function (n) { return n + 1; });
-      return function () { setSlots(function (n) { return n - 1; }); };
-    }
-
-    var sync = computeErrors(st.values), errors = {}, valid = true;
-    Object.keys(fields.current).forEach(function (n) {
-      var m = messageOf(st, n, sync);
-      if (m) valid = false;
-      if (m && (st.submitCount > 0 || st.revealed[n] || st.serverErr[n])) errors[n] = m;
-    });
-    var list = byDom(Object.keys(errors));
-    var showList = st.submitCount > 0 && list.length >= 3;
-    var showSummary = showList || (!!st.formError && slots === 0);
-
-    var ctx = {
-      values: st.values, errors: errors, touched: st.touched, dirty: st.dirty, revealed: st.revealed, validating: st.validating,
-      submitting: st.submitting, submitCount: st.submitCount, formError: st.formError, valid: valid,
-      setValue: function (n, v) { setValue(n, v, false); }, setTouched: blur,
-      setFieldError: setFieldError, setFormError: setFormError, reset: reset, submit: submit, focusField: focusField,
-      text: t, register: register, addSlot: addSlot, change: setValue
-    };
-
-    var rest = omit(p, ['initialValues', 'validate', 'onSubmit', 'validateDelay', 'children', 'className']);
-    return h(FormCtx.Provider, { value: ctx },
-      h('form', Object.assign({ noValidate: true }, rest, { className: cx('gds-form', p.className), onSubmit: submit }),
-        showSummary && h(Alert, { tone: 'danger', className: 'gds-form-summary', title: showList ? gridFmt(t('form.summary.title', 'Fix {n} errors to continue'), { n: list.length }) : undefined },
-          showList && st.formError && slots === 0 && h('p', { className: 'gds-form-summary-msg' }, st.formError),
-          showList && h('ul', { className: 'gds-form-summary-list' }, list.map(function (n) {
-            var f = fields.current[n];
-            return h('li', { key: n }, h('a', {
-              className: 'gds-link', href: '#' + f.id,
-              onClick: function (e) { e.preventDefault(); focusField(n); }
-            }, f.label + ': ' + errors[n]));
-          })),
-          !showList && st.formError),
-        p.children));
+    var rest = omit(p, ['initialValues', 'validate', 'onSubmit', 'validateDelay', 'children', 'className', 'schema']);
+    return h(FormCtx.Provider, { value: s },
+      h(FormScopeCtx.Provider, { value: { prefix: '', initial: p.initialValues || {} } },
+        h('form', Object.assign({ noValidate: true }, rest, {
+          className: cx('gds-form', p.className), onSubmit: function (e) { formSubmit(s, e); },
+          ref: s.setForm
+        }),
+          h(FormSummary, { s: s }),
+          h(React.Fragment, { key: key }, p.children))));
   }
 
-  // react/components/FormError/FormError.js
-  function FormError(p) {
-    var ctx = useFormContext();
-    var addSlot = ctx.addSlot;
-    useEffect(function () { return addSlot(); }, []);
-    return ctx.formError ? h(Alert, { tone: 'danger', className: cx('gds-form-error', p.className) }, ctx.formError) : null;
-  }
-
-  // react/components/FormField/FormField.js
-  var formCatalog = null;
-
-  // How each Grid control takes a value: `own` means it draws its own label, hint and error,
-  // `labelIn` that the label is part of the control itself (checkbox, switch, radio group).
-  function formKindOf(type) {
-    if (typeof type === 'string') return { native: true, own: false, empty: '', reveal: false };
-    if (!formCatalog) {
-      formCatalog = [];
-      var add = function (c, spec) { if (c) formCatalog.push([c, spec]); };
-      var text = { own: true, empty: '', reveal: false }, pick = { own: true, empty: '', reveal: true };
-      var masked = { own: true, empty: '', reveal: false, handler: 'onValueChange' };
-      var flag = { own: false, labelIn: true, get: 'checked', reveal: true };
-      var bare = { own: false, reveal: true };
-      add(typeof Input !== 'undefined' && Input, text);
-      add(typeof Textarea === 'function' && Textarea, text);
-      add(typeof InputEmail !== 'undefined' && InputEmail, text);
-      add(typeof InputPassword !== 'undefined' && InputPassword, text);
-      add(typeof InputSearch !== 'undefined' && InputSearch, text);
-      add(typeof InputUrl !== 'undefined' && InputUrl, text);
-      add(typeof InputTextArea !== 'undefined' && InputTextArea, text);
-      add(typeof InputOTP !== 'undefined' && InputOTP, masked);
-      add(typeof InputNumber !== 'undefined' && InputNumber, { own: true, empty: null, reveal: false, handler: 'onValueChange' });
-      add(typeof InputMask !== 'undefined' && InputMask, masked);
-      add(typeof InputTel !== 'undefined' && InputTel, masked);
-      add(typeof NumberInput === 'function' && NumberInput, { own: true, empty: null, reveal: false });
-      add(typeof MultiSelect === 'function' && MultiSelect, { own: true, empty: [], reveal: true });
-      add(typeof Select === 'function' && Select, pick);
-      add(typeof NativeSelect === 'function' && NativeSelect, pick);
-      add(typeof Combobox === 'function' && Combobox, pick);
-      add(typeof DatePicker === 'function' && DatePicker, pick);
-      add(typeof TimePicker === 'function' && TimePicker, pick);
-      add(typeof ColorPicker === 'function' && ColorPicker, pick);
-      add(typeof MaskedInput === 'function' && MaskedInput, masked);
-      add(typeof CpfInput === 'function' && CpfInput, masked);
-      add(typeof CnpjInput === 'function' && CnpjInput, masked);
-      add(typeof PhoneInput === 'function' && PhoneInput, masked);
-      add(typeof CepInput === 'function' && CepInput, masked);
-      add(typeof Checkbox === 'function' && Checkbox, flag);
-      add(typeof Switch === 'function' && Switch, flag);
-      add(typeof RadioGroup === 'function' && RadioGroup, { own: false, labelIn: true, empty: '', reveal: true });
-      add(typeof SegmentedControl === 'function' && SegmentedControl, bare);
-      add(typeof Slider === 'function' && Slider, bare);
-      add(typeof ToggleGroup === 'function' && ToggleGroup, bare);
-      add(typeof ChoiceCards === 'function' && ChoiceCards, bare);
-    }
-    for (var i = 0; i < formCatalog.length; i++) if (formCatalog[i][0] === type) return formCatalog[i][1];
-    return { own: true, reveal: null };
-  }
-
-  function formIsEvent(a) { return !!a && typeof a === 'object' && typeof a.preventDefault === 'function' && !!a.target; }
-
-  function formRead(a, spec) {
-    if (!formIsEvent(a)) return a;
-    return (spec && spec.get === 'checked') || a.target.type === 'checkbox' ? a.target.checked : a.target.value;
-  }
-
-  function FormField(p) {
-    var ctx = useFormContext();
-    var auto = useId(), id = p.id || auto, name = p.name;
-    var entry = useRef({}).current;
-    var wrap = useRef(null);
-    entry.rules = p.rules; entry.id = id; var own = React.isValidElement(p.children) ? p.children.props.label : null;
-    entry.label = typeof p.label === 'string' ? p.label : typeof own === 'string' ? own : name;
-    useEffect(function () { entry.el = wrap.current; return ctx.register(name, entry); }, [name]);
-
-    var child = p.children;
-    var error = ctx.errors[name];
-    var disabled = ctx.submitting || p.disabled || undefined;
-    var checking = ctx.validating[name] && (ctx.submitCount > 0 || ctx.revealed[name]) && !error;
-    var hint = checking ? ctx.text('form.checking', 'Checking...') : p.hint;
-    var value = ctx.values[name];
-    var desc = (error || hint) ? id + '-d' : undefined;
-    var node;
-
-    if (typeof child === 'function') {
-      var api = {
-        value: value === undefined ? '' : value, id: id, name: name, error: error, disabled: disabled,
-        invalid: !!error, describedBy: desc,
-        onChange: function (a) { ctx.change(name, formRead(a, null), !formIsEvent(a)); },
-        onBlur: function () { ctx.setTouched(name); }
-      };
-      node = h(Field, { id: id, label: p.label, hint: hint, error: error }, child(api));
-    } else if (React.isValidElement(child)) {
-      var spec = formKindOf(child.type), cp = child.props;
-      var v = spec.get === 'checked' ? !!value : spec.empty !== undefined && value == null ? spec.empty : value;
-      var props = { id: id, name: name, disabled: disabled || cp.disabled, onBlur: function (e) { if (cp.onBlur) cp.onBlur(e); ctx.setTouched(name); } };
-      var handler = spec.handler || 'onChange';
-      props[handler] = function (a, b) {
-        if (cp[handler]) cp[handler](a, b);
-        ctx.change(name, formRead(a, spec), spec.reveal != null ? spec.reveal : !formIsEvent(a));
-      };
-      props[spec.get || 'value'] = v;
-      if (spec.own) {
-        props.label = p.label != null ? p.label : cp.label;
-        props.hint = hint != null ? hint : cp.hint;
-        props.error = error || cp.error;
-      } else {
-        props['aria-invalid'] = error ? true : undefined;
-        props['aria-describedby'] = desc;
-        if (spec.labelIn) props.label = p.label != null ? p.label : cp.label;
-      }
-      var el = React.cloneElement(child, props);
-      node = spec.own ? el : h(Field, { id: id, label: spec.labelIn ? undefined : p.label, hint: hint, error: error }, el);
-    } else node = child;
-
-    return h('div', { className: 'gds-formfield', ref: wrap, 'data-name': name }, node);
-  }
-
-  // react/components/FormReset/FormReset.js
-  function FormReset(p) {
-    var ctx = useFormContext();
-    return h(Button, Object.assign({ type: 'button' }, omit(p, ['children', 'onClick', 'disabled']), {
-      disabled: ctx.submitting || p.disabled,
-      onClick: function (e) { if (p.onClick) p.onClick(e); ctx.reset(); }
-    }), p.children == null ? ctx.text('form.reset', 'Reset') : p.children);
-  }
-
-  // react/components/FormSubmit/FormSubmit.js
   function FormSubmit(p) {
-    var ctx = useFormContext();
+    var s = formNeed('Form.Submit'), t = useT();
+    var st = formUse(s, function () { return { submitting: s.submitting }; }, '*');
     return h(Button, Object.assign({ type: 'submit', variant: 'primary' }, omit(p, ['children', 'disabled']), {
-      loading: ctx.submitting || p.loading,
+      loading: st.submitting || p.loading,
       disabled: p.disabled
-    }), p.children == null ? ctx.text('form.submit', 'Submit') : p.children);
+    }), p.children == null ? t('form.submit', 'Submit') : p.children);
   }
+
+  function FormResetButton(p) {
+    var s = formNeed('Form.Reset'), t = useT();
+    var st = formUse(s, function () { return { submitting: s.submitting }; }, '*');
+    return h(Button, Object.assign({ type: 'button' }, omit(p, ['children', 'onClick', 'disabled']), {
+      disabled: st.submitting || p.disabled,
+      onClick: function (e) { if (p.onClick) p.onClick(e); formReset(s); }
+    }), p.children == null ? t('form.reset', 'Reset') : p.children);
+  }
+
+  function FormError(p) {
+    var s = formNeed('Form.Error');
+    var st = formUse(s, function () { return { formError: s.formError }; }, '*');
+    useEffect(function () {
+      s.slots++;
+      formNotify(s, null);
+      return function () { s.slots--; formNotify(s, null); };
+    }, []);
+    return st.formError ? h(Alert, { tone: 'danger', className: cx('gds-form-error', p.className) }, st.formError) : null;
+  }
+
+  function FormScope(p) {
+    var sc = React.useContext(FormScopeCtx) || { prefix: '', initial: {} };
+    var inner = { prefix: formJoin(sc.prefix, p.name), initial: formGet(sc.initial, p.name) || {} };
+    return h(FormScopeCtx.Provider, { value: inner }, typeof p.children === 'function' ? p.children(formKit()) : p.children);
+  }
+
+  function FormList(p) {
+    var s = React.useContext(FormCtx), sc = React.useContext(FormScopeCtx) || { prefix: '', initial: {} };
+    var path = formJoin(sc.prefix, p.name);
+    var seq = useRef(0);
+    var ls = useState(function () {
+      var arr = formGet(sc.initial, p.name);
+      return (Array.isArray(arr) ? arr : []).map(function (item) { return { key: ++seq.current, initial: item || {} }; });
+    }), items = ls[0], setItems = ls[1];
+
+    useEffect(function () {
+      if (!s) return;
+      s.lists[path] = true;
+      if (s.shape) {
+        var node = formShapeAt(s.shape, path);
+        if (!Array.isArray(node)) formWarn(s, 'list:' + path, 'the list "' + p.name + '" is not in the schema at "' + path + '".');
+      }
+      formStructure(s);
+      return function () { delete s.lists[path]; formStructure(s); };
+    }, [s, path]);
+
+    function add(initial) {
+      if (p.max != null && items.length >= p.max) return;
+      setItems(function (a) { return a.concat([{ key: ++seq.current, initial: initial || {} }]); });
+    }
+    function removeKey(key) {
+      if (s) { s.schemaErr = {}; }
+      setItems(function (a) { return a.filter(function (x) { return x.key !== key; }); });
+    }
+    function moveKey(key, to) {
+      if (s) { s.schemaErr = {}; }
+      setItems(function (a) {
+        var i = a.findIndex(function (x) { return x.key === key; });
+        if (i < 0 || to < 0 || to >= a.length) return a;
+        var b = a.slice(), x = b.splice(i, 1)[0];
+        b.splice(to, 0, x);
+        return b;
+      });
+    }
+    var full = p.max != null && items.length >= p.max;
+    var control = typeof p.add === 'function' ? p.add(add, { count: items.length, full: full })
+      : p.add ? h(Button, { type: 'button', variant: 'secondary', disabled: full, onClick: function () { add(); } }, p.add) : null;
+
+    return h(React.Fragment, null,
+      items.map(function (item, i) {
+        var helpers = { index: i, count: items.length, remove: function () { removeKey(item.key); }, move: function (to) { moveKey(item.key, to); } };
+        return h(FormScopeCtx.Provider, { key: item.key, value: { prefix: path + '[' + i + ']', initial: item.initial } },
+          typeof p.children === 'function' ? p.children(formKit(), helpers) : p.children);
+      }),
+      control);
+  }
+
+  // Rules and shape of one schema source: an object (in code or from JSON) or a Standard Schema.
+  function formSource(src) {
+    if (src && src['~standard'] && typeof src['~standard'].validate === 'function') return { std: src['~standard'], shape: null };
+    return { std: null, shape: src };
+  }
+
+  function createForm(source) {
+    var schema = formSource(source);
+    function SchemaForm(p) { return h(Form, Object.assign({}, p, { schema: schema })); }
+    SchemaForm.Submit = FormSubmit; SchemaForm.Reset = FormResetButton; SchemaForm.Error = FormError;
+    SchemaForm.Scope = FormScope; SchemaForm.List = FormList;
+    return {
+      Form: SchemaForm, Input: Input, Scope: FormScope, List: FormList,
+      Submit: FormSubmit, Reset: FormResetButton, Error: FormError, useField: useField
+    };
+  }
+
+  Form.Submit = FormSubmit;
+  Form.Reset = FormResetButton;
+  Form.Error = FormError;
+  Form.Scope = FormScope;
+  Form.List = FormList;
 
   // react/components/GridProvider/GridProvider.js
   function GridProvider(p) {
@@ -4036,12 +4402,12 @@ import * as React from 'react';
   }
 
   // react/components/Input/Input.js
-  var Input = React.forwardRef(function Input(p, ref) {
+  var Input = inputField(function Input(p, ref) {
     return inputText(p, ref, { attrs: { type: 'text' } });
-  });
+  }, { empty: '' });
 
   // react/components/InputCheckbox/InputCheckbox.js
-  var InputCheckbox = React.forwardRef(function InputCheckbox(p, ref) {
+  var InputCheckbox = inputField(function InputCheckbox(p, ref) {
     var id = inputId(p);
     var vs = useControlled(p.value, p.defaultValue === undefined ? false : p.defaultValue), value = vs[0], setValue = vs[1];
     var own = useRef(null), setRef = inputRef(ref, own);
@@ -4063,11 +4429,11 @@ import * as React from 'react';
         h('span', { className: 'gds-check-dash' })),
       p.label && h('span', { className: 'gds-check-label' }, p.label));
     return inputWrap(Object.assign({}, p, { label: null }), id, box);
-  });
+  }, { empty: false, pick: true });
   Input.Checkbox = InputCheckbox;
 
   // react/components/InputChoice/InputChoice.js
-  var InputChoice = React.forwardRef(function InputChoice(p, ref) {
+  var InputChoice = inputField(function InputChoice(p, ref) {
     var id = inputId(p), auto = useId(), name = p.name || auto;
     var multi = !!p.multiple, opts = p.options || [];
     var vs = useControlled(p.value, p.defaultValue != null ? p.defaultValue : (multi ? [] : null)), value = vs[0], setValue = vs[1];
@@ -4103,7 +4469,7 @@ import * as React from 'react';
             o.description && h('span', { className: 'gds-choice-desc' }, o.description)));
       })));
     return inputWrap(Object.assign({}, p, { label: null }), id, group);
-  });
+  }, { empty: function (p) { return p.multiple ? [] : null; }, pick: true });
   Input.Choice = InputChoice;
 
   // react/components/InputColor/InputColor.js
@@ -4137,7 +4503,7 @@ import * as React from 'react';
 
   var INPUT_COLOR_PRESETS = ['#111111', '#5e5e5e', '#c62828', '#9a4a00', '#157030', '#1f5fbf', '#6b3fa0', '#ffffff'];
 
-  var InputColor = React.forwardRef(function InputColor(p, ref) {
+  var InputColor = inputField(function InputColor(p, ref) {
     var t = useT();
     var id = inputId(p);
     var vs = useControlled(p.value, inputColorNorm(p.defaultValue, '#111111')), value = inputColorNorm(vs[0], '#111111'), setValue = vs[1];
@@ -4216,11 +4582,11 @@ import * as React from 'react';
         onBlur: function () { setText(value); }
       }));
     return pickerShell(p, id, st, trigger, pop, null, inputHidden(p.name, value, p.disabled));
-  });
+  }, { empty: '#111111', pick: true });
   Input.Color = InputColor;
 
   // react/components/InputCombobox/InputCombobox.js
-  var InputCombobox = React.forwardRef(function InputCombobox(p, ref) {
+  var InputCombobox = inputField(function InputCombobox(p, ref) {
     var t = useT();
     var id = inputId(p);
     var opts = p.options || [];
@@ -4308,11 +4674,11 @@ import * as React from 'react';
           }, h('span', null, mark(o)), o.value === value && h(Icon, { name: 'check' }));
         }) : h('li', { className: 'gds-option gds-empty', role: 'presentation' }, p.emptyText || t('combobox.empty'))),
       inputHidden(p.name, value, p.disabled)));
-  });
+  }, { empty: null, pick: true });
   Input.Combobox = InputCombobox;
 
   // react/components/InputDate/InputDate.js
-  var InputDate = React.forwardRef(function InputDate(p, ref) {
+  var InputDate = inputField(function InputDate(p, ref) {
     var t = useT();
     var id = inputId(p), locale = useLocale(p.locale);
     var vs = useControlled(p.value, p.defaultValue === undefined ? null : p.defaultValue), value = vs[0], setValue = vs[1];
@@ -4337,7 +4703,7 @@ import * as React from 'react';
       }));
     var trail = value != null && !st.frozen ? pickerClear(t('inputPicker.clear'), function () { clear(); st.btn.current.focus(); }) : null;
     return pickerShell(p, id, st, trigger, pop, trail, inputHidden(p.name, value, p.disabled));
-  });
+  }, { empty: null, pick: true });
   Input.Date = InputDate;
 
   // react/components/InputDateRange/InputDateRange.js
@@ -4402,7 +4768,7 @@ import * as React from 'react';
         })));
   }
 
-  var InputDateRange = React.forwardRef(function InputDateRange(p, ref) {
+  var InputDateRange = inputField(function InputDateRange(p, ref) {
     var t = useT(), locale = useLocale(p.locale);
     var id = inputId(p);
     var vs = useControlled(p.value, p.defaultValue === undefined ? null : p.defaultValue), value = vs[0], setValue = vs[1];
@@ -4507,7 +4873,7 @@ import * as React from 'react';
       h('input', { key: 'e', type: 'hidden', name: p.name + '.end', value: value ? value.end : '', disabled: p.disabled || undefined })
     ] : null;
     return pickerShell(p, id, st, trigger, pop, trail, hidden);
-  });
+  }, { empty: null, pick: true });
   Input.DateRange = InputDateRange;
 
   // react/components/InputEmail/InputEmail.js
@@ -4515,14 +4881,14 @@ import * as React from 'react';
     return (multiple ? v.split(',') : [v]).every(function (x) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.trim()); });
   }
 
-  var InputEmail = React.forwardRef(function InputEmail(p, ref) {
+  var InputEmail = inputField(function InputEmail(p, ref) {
     var t = useT();
     return inputText(p, ref, {
       attrs: { type: 'email', inputMode: 'email', autoComplete: 'email', multiple: p.multiple || undefined },
       check: function (v) { return inputEmailValid(v, p.multiple); },
       message: t('input.invalidEmail')
     });
-  });
+  }, { empty: '' });
   Input.Email = InputEmail;
 
   // react/components/InputFile/InputFile.js
@@ -4553,7 +4919,7 @@ import * as React from 'react';
 
   function inputFileList(v) { return v == null ? [] : Array.isArray(v) ? v : [v]; }
 
-  var InputFile = React.forwardRef(function InputFile(p, ref) {
+  var InputFile = inputField(function InputFile(p, ref) {
     var t = useT();
     var id = inputId(p), multi = !!p.multiple;
     var vs = useControlled(p.value, p.defaultValue === undefined ? (multi ? [] : null) : p.defaultValue), setValue = vs[1];
@@ -4665,7 +5031,7 @@ import * as React from 'react';
           !p.locked && h(IconButton, { icon: 'close', variant: 'ghost', size: 'sm', disabled: p.disabled, 'aria-label': t('fileInput.remove', { name: f.name }), onClick: function () { removeAt(i); } }),
           busy && h(Progress, { className: 'gds-file-bar', value: s.value, label: t('fileInput.uploading', { name: f.name }) }));
       }))));
-  });
+  }, { empty: function (p) { return p.multiple ? [] : null; }, pick: true });
   Input.File = InputFile;
 
   // react/components/InputMask/InputMask.js
@@ -4707,7 +5073,7 @@ import * as React from 'react';
     return brFormat(mask, raw, false, tokens).length;
   }
 
-  var InputMask = React.forwardRef(function InputMask(p, ref) {
+  var InputMask = inputField(function InputMask(p, ref) {
     var id = inputId(p), t = useT();
     var def = inputMaskDef(p.mask, React.useContext(MasksCtx));
     var mask = def.mask, tokens = def.tokens, upper = p.uppercase != null ? !!p.uppercase : !!def.uppercase;
@@ -4721,6 +5087,7 @@ import * as React from 'react';
     var digitsOnly = slots.every(function (s) { return brToken(tokens, s) === BR_TOKENS['0']; });
     var full = raw.length >= brSlots(brResolve(mask, raw), tokens).length;
     var found = raw && !p.locked && def.validate ? def.validate(raw, t) : true;
+    inputReport(p, typeof found === 'string' ? found : '');
     var error = p.error || (typeof found === 'string' && (blurred || full) ? found : undefined);
 
     React.useLayoutEffect(function () {
@@ -4762,11 +5129,11 @@ import * as React from 'react';
       ref: setRef, className: 'gds-input', name: undefined, value: brFormat(mask, raw, upper, tokens), onChange: onChange
     }));
     return inputWrap(q, id, h(React.Fragment, null, inputBox(q, el), inputHidden(p.name, raw, p.disabled)), 'gds-masked');
-  });
+  }, { empty: '' });
   Input.Mask = InputMask;
 
   // react/components/InputMultiSelect/InputMultiSelect.js
-  var InputMultiSelect = React.forwardRef(function InputMultiSelect(p, ref) {
+  var InputMultiSelect = inputField(function InputMultiSelect(p, ref) {
     var t = useT();
     var id = inputId(p);
     var opts = p.options || [];
@@ -4874,7 +5241,7 @@ import * as React from 'react';
         }) : h('li', { className: 'gds-option gds-empty', role: 'presentation' }, p.emptyText || t('multiSelect.empty'))),
       h('div', { className: 'gds-sr', 'aria-live': 'polite' }, msg),
       inputHidden(p.name, value, p.disabled)));
-  });
+  }, { empty: [], pick: true });
   Input.MultiSelect = InputMultiSelect;
 
   // react/components/InputNumber/InputNumber.js
@@ -4901,7 +5268,7 @@ import * as React from 'react';
     return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : NaN;
   }
 
-  var InputNumber = React.forwardRef(function InputNumber(p, ref) {
+  var InputNumber = inputField(function InputNumber(p, ref) {
     var t = useT();
     var id = inputId(p);
     var step = p.step || 1, locale = useLocale(p.locale) || 'en-US';
@@ -5014,11 +5381,11 @@ import * as React from 'react';
       p.suffix && inputAddon(p.suffix),
       stepper(1, 'add', p.incrementLabel || t('numberInput.increase'), atMax),
       inputHidden(p.name, value, p.disabled)));
-  });
+  }, { empty: null });
   Input.Number = InputNumber;
 
   // react/components/InputOTP/InputOTP.js
-  var InputOTP = React.forwardRef(function InputOTP(p, ref) {
+  var InputOTP = inputField(function InputOTP(p, ref) {
     var t = useT();
     var len = p.length || 6, id = inputId(p);
     var alnum = p.pattern === 'alphanumeric';
@@ -5081,11 +5448,11 @@ import * as React from 'react';
           })));
       }),
       inputHidden(p.name, value, p.disabled)));
-  });
+  }, { empty: '' });
   Input.OTP = InputOTP;
 
   // react/components/InputPassword/InputPassword.js
-  var InputPassword = React.forwardRef(function InputPassword(p, ref) {
+  var InputPassword = inputField(function InputPassword(p, ref) {
     var t = useT();
     var ss = useState(false), shown = ss[0], setShown = ss[1];
     return inputText(p, ref, {
@@ -5097,7 +5464,7 @@ import * as React from 'react';
         });
       }
     });
-  });
+  }, { empty: '' });
   Input.Password = InputPassword;
 
   // react/components/InputPhoto/InputPhoto.js
@@ -5119,7 +5486,7 @@ import * as React from 'react';
     if (stream) stream.getTracks().forEach(function (tr) { tr.stop(); });
   }
 
-  var InputPhoto = React.forwardRef(function InputPhoto(p, ref) {
+  var InputPhoto = inputField(function InputPhoto(p, ref) {
     var t = useT();
     var id = inputId(p);
     var vs = useControlled(p.value, p.defaultValue === undefined ? null : p.defaultValue), file = vs[0], setValue = vs[1];
@@ -5368,11 +5735,11 @@ import * as React from 'react';
       h('div', { className: cx('gds-photo-frame', stage !== 'idle' && 'is-live', stage === 'idle' && !file && 'is-empty') }, frame),
       bar && h('div', { className: 'gds-photo-bar' }, bar),
       h('p', { className: cx('gds-photo-msg', err ? 'gds-error' : 'gds-sr'), 'aria-live': 'polite' }, say)));
-  });
+  }, { empty: null, pick: true });
   Input.Photo = InputPhoto;
 
   // react/components/InputRadio/InputRadio.js
-  var InputRadio = React.forwardRef(function InputRadio(p, ref) {
+  var InputRadio = inputField(function InputRadio(p, ref) {
     var id = inputId(p), auto = useId(), name = p.name || auto;
     var opts = p.options || [];
     var vs = useControlled(p.value, p.defaultValue == null ? null : p.defaultValue), value = vs[0], setValue = vs[1];
@@ -5402,11 +5769,11 @@ import * as React from 'react';
           h('span', { className: 'gds-check-label' }, o.label));
       }));
     return inputWrap(Object.assign({}, p, { label: null }), id, group);
-  });
+  }, { empty: null, pick: true });
   Input.Radio = InputRadio;
 
   // react/components/InputSearch/InputSearch.js
-  var InputSearch = React.forwardRef(function InputSearch(p, ref) {
+  var InputSearch = inputField(function InputSearch(p, ref) {
     var t = useT();
     return inputText(p, ref, {
       attrs: { type: 'search', inputMode: 'search', enterKeyHint: 'search' },
@@ -5421,7 +5788,7 @@ import * as React from 'react';
         if (e.key === 'Escape' && c.value) { e.preventDefault(); e.stopPropagation(); c.set(''); }
       }
     });
-  });
+  }, { empty: '' });
   Input.Search = InputSearch;
 
   // react/components/InputSelect/InputSelect.js
@@ -5537,13 +5904,13 @@ import * as React from 'react';
       inputHidden(p.name, value, p.disabled)));
   });
 
-  var InputSelect = React.forwardRef(function InputSelect(p, ref) {
+  var InputSelect = inputField(function InputSelect(p, ref) {
     return h(p.native ? InputSelectNative : InputSelectList, Object.assign({}, p, { ref: ref }));
-  });
+  }, { empty: null, pick: true });
   Input.Select = InputSelect;
 
   // react/components/InputSlider/InputSlider.js
-  var InputSlider = React.forwardRef(function InputSlider(p, ref) {
+  var InputSlider = inputField(function InputSlider(p, ref) {
     var id = inputId(p);
     var min = p.min == null ? 0 : p.min, max = p.max == null ? 100 : p.max;
     var vs = useControlled(p.value, p.defaultValue == null ? min : p.defaultValue), value = vs[0], setValue = vs[1];
@@ -5568,11 +5935,11 @@ import * as React from 'react';
       }
     }));
     return inputWrap(Object.assign({}, p, { label: null }), id, h(React.Fragment, null, head, el));
-  });
+  }, { empty: function (p) { return p.min == null ? 0 : p.min; }, pick: true });
   Input.Slider = InputSlider;
 
   // react/components/InputSwitch/InputSwitch.js
-  var InputSwitch = React.forwardRef(function InputSwitch(p, ref) {
+  var InputSwitch = inputField(function InputSwitch(p, ref) {
     var id = inputId(p);
     var vs = useControlled(p.value, !!p.defaultValue), on = vs[0], setOn = vs[1];
     var frozen = p.locked || p.disabled;
@@ -5589,7 +5956,7 @@ import * as React from 'react';
       p.label && h('label', { htmlFor: id, className: 'gds-check-label' }, p.label));
     var native = p.nativeProps && p.nativeProps.value;
     return inputWrap(Object.assign({}, p, { label: null }), id, h(React.Fragment, null, row, on && inputHidden(p.name, native || 'on', p.disabled)));
-  });
+  }, { empty: false, pick: true });
   Input.Switch = InputSwitch;
 
   // react/components/InputTel/InputTel.js
@@ -5604,9 +5971,9 @@ import * as React from 'react';
   Input.Tel = InputTel;
 
   // react/components/InputTextArea/InputTextArea.js
-  var InputTextArea = React.forwardRef(function InputTextArea(p, ref) {
+  var InputTextArea = inputField(function InputTextArea(p, ref) {
     return inputText(p, ref, { tag: 'textarea', attrs: { rows: 4 }, cls: 'gds-textarea' });
-  });
+  }, { empty: '' });
   Input.TextArea = InputTextArea;
 
   // react/components/InputTime/InputTime.js
@@ -5615,7 +5982,7 @@ import * as React from 'react';
     return m ? +m[1] * 60 + +m[2] : null;
   }
 
-  var InputTime = React.forwardRef(function InputTime(p, ref) {
+  var InputTime = inputField(function InputTime(p, ref) {
     var t = useT();
     var id = inputId(p);
     var step = p.step || 15;
@@ -5687,18 +6054,18 @@ import * as React from 'react';
       column(p.minuteLabel || t('timePicker.minute'), mins, mm, function (x) { return hh ? !ok(hh, x) : hours.every(function (k) { return !ok(k, x); }); }, pickMinute));
     var trail = value != null && !st.frozen ? pickerClear(t('inputPicker.clear'), function () { commit(null); st.btn.current.focus(); }) : null;
     return pickerShell(p, id, st, trigger, popover, trail, inputHidden(p.name, value, p.disabled));
-  });
+  }, { empty: null, pick: true });
   Input.Time = InputTime;
 
   // react/components/InputUrl/InputUrl.js
-  var InputUrl = React.forwardRef(function InputUrl(p, ref) {
+  var InputUrl = inputField(function InputUrl(p, ref) {
     var t = useT();
     return inputText(p, ref, {
       attrs: { type: 'url', inputMode: 'url' },
       check: function (v) { return /^[a-z][a-z0-9+.-]*:\/\/[^\s\/?#]+\S*$/i.test(v.trim()); },
       message: t('input.invalidUrl')
     });
-  });
+  }, { empty: '' });
   Input.Url = InputUrl;
 
   // react/components/InstallPrompt/InstallPrompt.js
@@ -9430,4 +9797,4 @@ import * as React from 'react';
         h('output', null, h('span', null, yl), fy(v.y))));
   }
 
-export { Accordion, ActionSheet, Agenda, Alert, AlertDialog, AppBar, AppShell, Avatar, Badge, Banner, BarChart, BottomSheet, Breadcrumb, Button, CalendarBox as Calendar, Card, CardGrid, Carousel, CepInput, ChannelStrip, ChatComposer, ChatMessage, ChatThread, Checkbox, ChoiceCards, CnpjInput, CodeBlock, ColorPicker, Combobox, Command, CommandDialog, ContextMenu, CpfInput, DataList, DatePicker, DateRangePicker, DayView, Dialog, DownloadButton, DropdownMenu, EmptyState, Fader, FileInput, FlowGraph, Form, FormError, FormField, FormReset, FormSubmit, GridProvider, Group, HoldButton, HoverCard, IconButton, Input, InputCheckbox, InputChoice, InputColor, InputCombobox, InputDate, InputDateRange, InputEmail, InputFile, InputMask, InputMultiSelect, InputNumber, InputOTP, InputPassword, InputPhoto, InputRadio, InputSearch, InputSelect, InputSlider, InputSwitch, InputTel, InputTextArea, InputTime, InputUrl, InstallPrompt, Kanban, Knob, LineChart, List, MaskedInput, Menubar, Meter, MonthView, MultiSelect, NativeSelect, NavigationMenu, NotificationBell, NotificationCenter, NotificationPrompt, NumberInput, Pad, PadGrid, PageHeader, Pagination, PhoneInput, PixPayment, Popover, Progress, QrCode, RadioGroup, Resizable, ResizablePanel, ScheduleToolbar, SegmentedControl, Select, SendMatrix, Separator, Sheet, Sidebar, Skeleton, Slider, Sortable, Sparkline, Spectrum, Spinner, Stat, Stepper, Switch, TabBar, Table, TableToolbar, Tabs, Textarea, TilePicker, TimePicker, Timeline, Toaster, Toggle, ToggleGroup, Toolbar, Tooltip, Transport, Tree, Waveform, WeekView, XYPad, defineMasks, gridFmt as fmt, formatCep, formatCnpj, formatCpf, formatPhone, isCnpj, isCpf, pixCrc16, pixPayload, pwa, gridStrings as strings, toast, useFormContext };
+export { Accordion, ActionSheet, Agenda, Alert, AlertDialog, AppBar, AppShell, Avatar, Badge, Banner, BarChart, BottomSheet, Breadcrumb, Button, CalendarBox as Calendar, Card, CardGrid, Carousel, CepInput, ChannelStrip, ChatComposer, ChatMessage, ChatThread, Checkbox, ChoiceCards, CnpjInput, CodeBlock, ColorPicker, Combobox, Command, CommandDialog, ContextMenu, CpfInput, DataList, DatePicker, DateRangePicker, DayView, Dialog, DownloadButton, DropdownMenu, EmptyState, Fader, FileInput, FlowGraph, Form, GridProvider, Group, HoldButton, HoverCard, IconButton, Input, InputCheckbox, InputChoice, InputColor, InputCombobox, InputDate, InputDateRange, InputEmail, InputFile, InputMask, InputMultiSelect, InputNumber, InputOTP, InputPassword, InputPhoto, InputRadio, InputSearch, InputSelect, InputSlider, InputSwitch, InputTel, InputTextArea, InputTime, InputUrl, InstallPrompt, Kanban, Knob, LineChart, List, MaskedInput, Menubar, Meter, MonthView, MultiSelect, NativeSelect, NavigationMenu, NotificationBell, NotificationCenter, NotificationPrompt, NumberInput, Pad, PadGrid, PageHeader, Pagination, PhoneInput, PixPayment, Popover, Progress, QrCode, RadioGroup, Resizable, ResizablePanel, ScheduleToolbar, SegmentedControl, Select, SendMatrix, Separator, Sheet, Sidebar, Skeleton, Slider, Sortable, Sparkline, Spectrum, Spinner, Stat, Stepper, Switch, TabBar, Table, TableToolbar, Tabs, Textarea, TilePicker, TimePicker, Timeline, Toaster, Toggle, ToggleGroup, Toolbar, Tooltip, Transport, Tree, Waveform, WeekView, XYPad, createForm, defineMasks, gridFmt as fmt, formatCep, formatCnpj, formatCpf, formatPhone, isCnpj, isCpf, pixCrc16, pixPayload, pwa, gridStrings as strings, toast, useField, useForm };

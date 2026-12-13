@@ -1,5 +1,5 @@
 // @exports InputSearch
-var InputSearch = React.forwardRef(function InputSearch(p, ref) {
+var InputSearch = inputField(function InputSearch(p, ref) {
   var t = useT();
   return inputText(p, ref, {
     attrs: { type: 'search', inputMode: 'search', enterKeyHint: 'search' },
@@ -14,5 +14,5 @@ var InputSearch = React.forwardRef(function InputSearch(p, ref) {
       if (e.key === 'Escape' && c.value) { e.preventDefault(); e.stopPropagation(); c.set(''); }
     }
   });
-});
+}, { empty: '' });
 Input.Search = InputSearch;

@@ -37,7 +37,7 @@ function inputMaskCaret(mask, raw, n, tokens) {
   return brFormat(mask, raw, false, tokens).length;
 }
 
-var InputMask = React.forwardRef(function InputMask(p, ref) {
+var InputMask = inputField(function InputMask(p, ref) {
   var id = inputId(p), t = useT();
   var def = inputMaskDef(p.mask, React.useContext(MasksCtx));
   var mask = def.mask, tokens = def.tokens, upper = p.uppercase != null ? !!p.uppercase : !!def.uppercase;
@@ -51,6 +51,7 @@ var InputMask = React.forwardRef(function InputMask(p, ref) {
   var digitsOnly = slots.every(function (s) { return brToken(tokens, s) === BR_TOKENS['0']; });
   var full = raw.length >= brSlots(brResolve(mask, raw), tokens).length;
   var found = raw && !p.locked && def.validate ? def.validate(raw, t) : true;
+  inputReport(p, typeof found === 'string' ? found : '');
   var error = p.error || (typeof found === 'string' && (blurred || full) ? found : undefined);
 
   React.useLayoutEffect(function () {
@@ -92,5 +93,5 @@ var InputMask = React.forwardRef(function InputMask(p, ref) {
     ref: setRef, className: 'gds-input', name: undefined, value: brFormat(mask, raw, upper, tokens), onChange: onChange
   }));
   return inputWrap(q, id, h(React.Fragment, null, inputBox(q, el), inputHidden(p.name, raw, p.disabled)), 'gds-masked');
-});
+}, { empty: '' });
 Input.Mask = InputMask;

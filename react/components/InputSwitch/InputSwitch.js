@@ -1,5 +1,5 @@
 // @exports InputSwitch
-var InputSwitch = React.forwardRef(function InputSwitch(p, ref) {
+var InputSwitch = inputField(function InputSwitch(p, ref) {
   var id = inputId(p);
   var vs = useControlled(p.value, !!p.defaultValue), on = vs[0], setOn = vs[1];
   var frozen = p.locked || p.disabled;
@@ -16,5 +16,5 @@ var InputSwitch = React.forwardRef(function InputSwitch(p, ref) {
     p.label && h('label', { htmlFor: id, className: 'gds-check-label' }, p.label));
   var native = p.nativeProps && p.nativeProps.value;
   return inputWrap(Object.assign({}, p, { label: null }), id, h(React.Fragment, null, row, on && inputHidden(p.name, native || 'on', p.disabled)));
-});
+}, { empty: false, pick: true });
 Input.Switch = InputSwitch;

@@ -17,7 +17,7 @@ function inputPhotoStop(stream) {
   if (stream) stream.getTracks().forEach(function (tr) { tr.stop(); });
 }
 
-var InputPhoto = React.forwardRef(function InputPhoto(p, ref) {
+var InputPhoto = inputField(function InputPhoto(p, ref) {
   var t = useT();
   var id = inputId(p);
   var vs = useControlled(p.value, p.defaultValue === undefined ? null : p.defaultValue), file = vs[0], setValue = vs[1];
@@ -266,5 +266,5 @@ var InputPhoto = React.forwardRef(function InputPhoto(p, ref) {
     h('div', { className: cx('gds-photo-frame', stage !== 'idle' && 'is-live', stage === 'idle' && !file && 'is-empty') }, frame),
     bar && h('div', { className: 'gds-photo-bar' }, bar),
     h('p', { className: cx('gds-photo-msg', err ? 'gds-error' : 'gds-sr'), 'aria-live': 'polite' }, say)));
-});
+}, { empty: null, pick: true });
 Input.Photo = InputPhoto;

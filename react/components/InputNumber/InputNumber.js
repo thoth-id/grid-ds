@@ -22,7 +22,7 @@ function inputNumberParse(text, seps) {
   return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : NaN;
 }
 
-var InputNumber = React.forwardRef(function InputNumber(p, ref) {
+var InputNumber = inputField(function InputNumber(p, ref) {
   var t = useT();
   var id = inputId(p);
   var step = p.step || 1, locale = useLocale(p.locale) || 'en-US';
@@ -135,5 +135,5 @@ var InputNumber = React.forwardRef(function InputNumber(p, ref) {
     p.suffix && inputAddon(p.suffix),
     stepper(1, 'add', p.incrementLabel || t('numberInput.increase'), atMax),
     inputHidden(p.name, value, p.disabled)));
-});
+}, { empty: null });
 Input.Number = InputNumber;

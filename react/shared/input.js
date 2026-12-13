@@ -123,6 +123,7 @@ function inputText(p, ref, cfg) {
   var bs = useState(false), blurred = bs[0], setBlurred = bs[1];
   var own = useRef(null), setRef = inputRef(ref, own);
   var bad = cfg.check && value && !p.locked && !cfg.check(value) ? cfg.message : '';
+  inputReport(p, bad);
   var q = bad && blurred && !p.error ? Object.assign({}, p, { error: bad }) : p;
   var ctx = {
     value: value,
@@ -145,4 +146,44 @@ function inputText(p, ref, cfg) {
   }));
   var body = cfg.tag === 'textarea' ? el : inputBox(q, el, cfg.lead && cfg.lead(ctx), cfg.trail && cfg.trail(ctx));
   return inputWrap(q, id, body, cfg.wrap);
+}
+
+// Field rules a variation exposes through its own props.
+function inputRules(p) {
+  var r = {};
+  ['required', 'minLength', 'maxLength', 'min', 'max', 'validate'].forEach(function (k) { if (p[k] != null && p[k] !== false) r[k] = p[k]; });
+  return r;
+}
+
+// A variation tells the Form about its own format check (email, url, mask) so submit can stop on it.
+function inputReport(p, message) {
+  if (p.formEntry) p.formEntry.builtin = message || '';
+}
+
+// Wraps the render function of a variation so that, inside a Form, a field with a `name` registers itself by name.
+// cfg.empty: the empty value (or a function of the props); cfg.pick: a control without typing, whose error shows on change.
+// Outside a Form, or without a name, the variation renders as it is.
+function inputField(render, cfg) {
+  var o = cfg || {};
+  var Plain = React.forwardRef(render);
+  var Bound = React.forwardRef(function InputBound(p, ref) {
+    var t = useT();
+    var f = useFormField({
+      name: p.name, id: p.id, value: p.value, defaultValue: p.defaultValue, rules: inputRules(p), label: p.label, pick: o.pick,
+      empty: typeof o.empty === 'function' ? function () { return o.empty(p); } : o.empty
+    });
+    var q = Object.assign({}, p, {
+      id: f.id, name: f.name, value: f.value, defaultValue: undefined, validate: undefined, formEntry: f.entry,
+      error: f.error || p.error,
+      hint: f.checking ? t('form.checking', 'Checking...') : p.hint,
+      disabled: f.disabled || p.disabled,
+      onValueChange: function (v) { f.setValue(v); if (p.onValueChange) p.onValueChange(v); },
+      onBlur: function (e) { f.onBlur(); if (p.onBlur) p.onBlur(e); }
+    });
+    return render(q, ref);
+  });
+  return React.forwardRef(function InputField(p, ref) {
+    var bound = !!React.useContext(FormCtx) && !!p.name;
+    return h(bound ? Bound : Plain, Object.assign({}, p, { ref: ref }));
+  });
 }

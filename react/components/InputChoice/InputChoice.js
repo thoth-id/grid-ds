@@ -1,5 +1,5 @@
 // @exports InputChoice
-var InputChoice = React.forwardRef(function InputChoice(p, ref) {
+var InputChoice = inputField(function InputChoice(p, ref) {
   var id = inputId(p), auto = useId(), name = p.name || auto;
   var multi = !!p.multiple, opts = p.options || [];
   var vs = useControlled(p.value, p.defaultValue != null ? p.defaultValue : (multi ? [] : null)), value = vs[0], setValue = vs[1];
@@ -35,5 +35,5 @@ var InputChoice = React.forwardRef(function InputChoice(p, ref) {
           o.description && h('span', { className: 'gds-choice-desc' }, o.description)));
     })));
   return inputWrap(Object.assign({}, p, { label: null }), id, group);
-});
+}, { empty: function (p) { return p.multiple ? [] : null; }, pick: true });
 Input.Choice = InputChoice;

@@ -1,5 +1,5 @@
 // @exports InputOTP
-var InputOTP = React.forwardRef(function InputOTP(p, ref) {
+var InputOTP = inputField(function InputOTP(p, ref) {
   var t = useT();
   var len = p.length || 6, id = inputId(p);
   var alnum = p.pattern === 'alphanumeric';
@@ -62,5 +62,5 @@ var InputOTP = React.forwardRef(function InputOTP(p, ref) {
         })));
     }),
     inputHidden(p.name, value, p.disabled)));
-});
+}, { empty: '' });
 Input.OTP = InputOTP;

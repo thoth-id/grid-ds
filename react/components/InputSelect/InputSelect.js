@@ -111,7 +111,7 @@ var InputSelectList = React.forwardRef(function InputSelectList(p, ref) {
     inputHidden(p.name, value, p.disabled)));
 });
 
-var InputSelect = React.forwardRef(function InputSelect(p, ref) {
+var InputSelect = inputField(function InputSelect(p, ref) {
   return h(p.native ? InputSelectNative : InputSelectList, Object.assign({}, p, { ref: ref }));
-});
+}, { empty: null, pick: true });
 Input.Select = InputSelect;

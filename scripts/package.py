@@ -26,9 +26,9 @@ os.makedirs(OUT, exist_ok=True)
 open(OUT + '/tokens.css', 'w').write(tokens)
 
 bundle = open(DESIGN + '/components/bundle.css').read()
-imports = re.findall(r'@import[^;]+;\n', bundle)
+imports = re.findall(r'@import url\([^)]*\);\n', bundle)
 imports = [re.sub(r'&icon_names=[^&"]+', '', i) for i in imports]
-rest = re.sub(r'@import[^;]+;\n', '', bundle)
+rest = re.sub(r'@import url\([^)]*\);\n', '', bundle)
 open(OUT + '/grid.css', 'w').write(''.join(imports) + '\n' + tokens + '\n' + rest)
 
 tw = ['/* Tailwind v4: @import "tailwindcss"; then @import "./grid.css"; then @import "./tailwind.css"; */', '@theme inline {',

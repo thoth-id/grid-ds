@@ -1,7 +1,7 @@
 window.__tests = window.__tests || {};
 
 window.__tests['dates'] = async function () {
-  var w = frame('DateRangePicker'), d = w.document, out = {};
+  var w = frame('InputDateRange'), d = w.document, out = {};
   var wait = function () { return new Promise(function (r) { setTimeout(r, 50); }); };
   function day(label) { return d.querySelector('.gds-day[aria-label="' + label + '"]'); }
   function click(el) { el.dispatchEvent(new w.PointerEvent('pointerover', { bubbles: true })); el.click(); }

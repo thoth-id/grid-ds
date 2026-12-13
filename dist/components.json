@@ -744,7 +744,7 @@
     {
       "name": "Calendar",
       "group": "Forms",
-      "summary": "The `DatePicker` month grid on its own, for pages where the calendar is always visible.",
+      "summary": "The `Input.Date` month grid on its own, for pages where the calendar is always visible.",
       "import": "import { Calendar } from '@thoth-dev/grid-ds'",
       "props": [
         "value",
@@ -752,112 +752,6 @@
         "onChange"
       ],
       "doc": "docs/components/Calendar.md"
-    },
-    {
-      "name": "CepInput",
-      "group": "Forms",
-      "summary": "Postal code field (`00000-000`).",
-      "import": "import { CepInput } from '@thoth-dev/grid-ds'",
-      "props": [
-        "onComplete"
-      ],
-      "doc": "docs/components/CepInput.md"
-    },
-    {
-      "name": "Checkbox",
-      "group": "Forms",
-      "summary": "Square box for independent on/off choices and multi-select lists.",
-      "import": "import { Checkbox } from '@thoth-dev/grid-ds'",
-      "props": [
-        "label",
-        "indeterminate"
-      ],
-      "doc": "docs/components/Checkbox.md"
-    },
-    {
-      "name": "ChoiceCards",
-      "group": "Forms",
-      "summary": "Options laid out as joined cells, each with a title and a short description; radio or checkbox.",
-      "import": "import { ChoiceCards } from '@thoth-dev/grid-ds'",
-      "props": [],
-      "doc": "docs/components/ChoiceCards.md"
-    },
-    {
-      "name": "CnpjInput",
-      "group": "Forms",
-      "summary": "CNPJ field (`00.000.000/0000-00`) with check-digit validation.",
-      "import": "import { CnpjInput } from '@thoth-dev/grid-ds'",
-      "props": [],
-      "doc": "docs/components/CnpjInput.md"
-    },
-    {
-      "name": "ColorPicker",
-      "group": "Forms",
-      "summary": "Colour field that opens a saturation and brightness area, a hue bar, preset swatches and a hex input.",
-      "import": "import { ColorPicker } from '@thoth-dev/grid-ds'",
-      "props": [
-        "value",
-        "defaultValue",
-        "onChange"
-      ],
-      "doc": "docs/components/ColorPicker.md"
-    },
-    {
-      "name": "Combobox",
-      "group": "Forms",
-      "summary": "Autocomplete: a text field that filters a list of options as you type.",
-      "import": "import { Combobox } from '@thoth-dev/grid-ds'",
-      "props": [
-        "options",
-        "value",
-        "defaultValue",
-        "onChange"
-      ],
-      "doc": "docs/components/Combobox.md"
-    },
-    {
-      "name": "CpfInput",
-      "group": "Forms",
-      "summary": "CPF field (`000.000.000-00`) with check-digit validation.",
-      "import": "import { CpfInput } from '@thoth-dev/grid-ds'",
-      "props": [],
-      "doc": "docs/components/CpfInput.md"
-    },
-    {
-      "name": "DatePicker",
-      "group": "Forms",
-      "summary": "Date field that opens a month grid of joined square cells.",
-      "import": "import { DatePicker } from '@thoth-dev/grid-ds'",
-      "props": [
-        "value",
-        "defaultValue",
-        "onChange"
-      ],
-      "doc": "docs/components/DatePicker.md"
-    },
-    {
-      "name": "DateRangePicker",
-      "group": "Forms",
-      "summary": "Date field for a start and an end day.",
-      "import": "import { DateRangePicker } from '@thoth-dev/grid-ds'",
-      "props": [
-        "value",
-        "defaultValue",
-        "onChange"
-      ],
-      "doc": "docs/components/DateRangePicker.md"
-    },
-    {
-      "name": "FileInput",
-      "group": "Forms",
-      "summary": "A dashed drop zone with a real \"browse\" button, and a joined list of the chosen files below it.",
-      "import": "import { FileInput } from '@thoth-dev/grid-ds'",
-      "props": [
-        "files",
-        "defaultFiles",
-        "onChange"
-      ],
-      "doc": "docs/components/FileInput.md"
     },
     {
       "name": "Form",
@@ -1006,137 +900,6 @@
       "import": "import { InputTime } from '@thoth-dev/grid-ds'",
       "props": [],
       "doc": "docs/components/InputTime.md"
-    },
-    {
-      "name": "MaskedInput",
-      "group": "Forms",
-      "summary": "Text field that formats what you type with a mask.",
-      "import": "import { MaskedInput } from '@thoth-dev/grid-ds'",
-      "props": [
-        "prefix",
-        "suffix",
-        "mask",
-        "formatted"
-      ],
-      "doc": "docs/components/MaskedInput.md"
-    },
-    {
-      "name": "MultiSelect",
-      "group": "Forms",
-      "summary": "A tags input.",
-      "import": "import { MultiSelect } from '@thoth-dev/grid-ds'",
-      "props": [
-        "options",
-        "value",
-        "defaultValue",
-        "onChange"
-      ],
-      "doc": "docs/components/MultiSelect.md"
-    },
-    {
-      "name": "NativeSelect",
-      "group": "Forms",
-      "summary": "The browser's own select, styled like `Input`.",
-      "import": "import { NativeSelect } from '@thoth-dev/grid-ds'",
-      "props": [
-        "options",
-        "placeholder"
-      ],
-      "doc": "docs/components/NativeSelect.md"
-    },
-    {
-      "name": "NumberInput",
-      "group": "Forms",
-      "summary": "A number field with joined minus and plus buttons.",
-      "import": "import { NumberInput } from '@thoth-dev/grid-ds'",
-      "props": [
-        "value",
-        "defaultValue",
-        "onChange"
-      ],
-      "doc": "docs/components/NumberInput.md"
-    },
-    {
-      "name": "PhoneInput",
-      "group": "Forms",
-      "summary": "Brazilian phone field.",
-      "import": "import { PhoneInput } from '@thoth-dev/grid-ds'",
-      "props": [
-        "showCountryCode"
-      ],
-      "doc": "docs/components/PhoneInput.md"
-    },
-    {
-      "name": "RadioGroup",
-      "group": "Forms",
-      "summary": "One choice from 2 to 5 visible options.",
-      "import": "import { RadioGroup } from '@thoth-dev/grid-ds'",
-      "props": [
-        "options",
-        "value",
-        "defaultValue",
-        "onChange"
-      ],
-      "doc": "docs/components/RadioGroup.md"
-    },
-    {
-      "name": "Select",
-      "group": "Forms",
-      "summary": "Single choice from a short list, opened as a square listbox under the trigger.",
-      "import": "import { Select } from '@thoth-dev/grid-ds'",
-      "props": [
-        "options",
-        "value",
-        "defaultValue",
-        "onChange"
-      ],
-      "doc": "docs/components/Select.md"
-    },
-    {
-      "name": "Slider",
-      "group": "Forms",
-      "summary": "Native range input with a square thumb and a filled track.",
-      "import": "import { Slider } from '@thoth-dev/grid-ds'",
-      "props": [
-        "value",
-        "defaultValue",
-        "onChange"
-      ],
-      "doc": "docs/components/Slider.md"
-    },
-    {
-      "name": "Switch",
-      "group": "Forms",
-      "summary": "Square toggle for a setting that takes effect immediately.",
-      "import": "import { Switch } from '@thoth-dev/grid-ds'",
-      "props": [
-        "aria-label",
-        "aria-labelledby",
-        "checked",
-        "defaultChecked",
-        "onChange"
-      ],
-      "doc": "docs/components/Switch.md"
-    },
-    {
-      "name": "Textarea",
-      "group": "Forms",
-      "summary": "Multi-line text field with label, hint and error.",
-      "import": "import { Textarea } from '@thoth-dev/grid-ds'",
-      "props": [],
-      "doc": "docs/components/Textarea.md"
-    },
-    {
-      "name": "TimePicker",
-      "group": "Forms",
-      "summary": "24-hour time field that opens two scrolling columns, hours and minutes, in IBM Plex Mono.",
-      "import": "import { TimePicker } from '@thoth-dev/grid-ds'",
-      "props": [
-        "value",
-        "defaultValue",
-        "onChange"
-      ],
-      "doc": "docs/components/TimePicker.md"
     },
     {
       "name": "GridProvider",
@@ -1622,7 +1385,7 @@
     {
       "name": "TemplateSettings",
       "group": "Templates",
-      "summary": "Start here for a settings page: `Tabs`, then sections with a label column on the left and fields on the right, `Switch` rows for notifications and a danger zone whose `danger` button opens a confirm `Dialog`.",
+      "summary": "Start here for a settings page: `Tabs`, then sections with a label column on the left and fields on the right, `Input.Switch` rows for notifications and a danger zone whose `danger` button opens a confirm `Dialog`.",
       "import": null,
       "props": [],
       "doc": "docs/components/TemplateSettings.md"

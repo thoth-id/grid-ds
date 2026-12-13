@@ -40,7 +40,7 @@ function Screen() {
       footer: function (close) { return h(G.Button, {variant: 'primary', onClick: close}, 'Ver ' + rows.length + ' pedidos'); }
     },
       h('div', {className: 'opts'},
-        h(G.RadioGroup, {label: 'Situação', value: filter, onChange: setFilter, options: [
+        h(G.InputRadio, {label: 'Situação', value: filter, onValueChange: setFilter, options: [
           {value: 'all', label: 'Todos'}, {value: 'open', label: 'Em andamento'}, {value: 'done', label: 'Entregues'}]}))));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(Screen));

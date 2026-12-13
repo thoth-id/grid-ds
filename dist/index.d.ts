@@ -328,6 +328,14 @@ export interface StandardSchemaV1Types<Input = unknown, Output = Input> {
 export type StandardSchemaV1Input<S extends StandardSchemaV1> = NonNullable<S['~standard']['types']>['input'];
 export type StandardSchemaV1Output<S extends StandardSchemaV1> = NonNullable<S['~standard']['types']>['output'];
 
+export declare function isCpf(value: string): boolean;
+export declare function formatCpf(value: string): string;
+/** Accepts the numeric CNPJ and the alphanumeric one */
+export declare function isCnpj(value: string): boolean;
+export declare function formatCnpj(value: string): string;
+export declare function formatCep(value: string): string;
+export declare function formatPhone(value: string): string;
+
 export interface PwaPushOptions {
   vapidPublicKey: string;
   serviceWorkerUrl?: string;
@@ -527,7 +535,7 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 export declare function Button(props: ButtonProps): React.ReactElement;
 
-export interface CalendarProps { value?: string; defaultValue?: string; onChange?: (value: string) => void; /** Defaults to the GridProvider locale. */ locale?: string; weekStart?: DatePickerProps['weekStart']; min?: string; max?: string; className?: string }
+export interface CalendarProps { value?: string; defaultValue?: string; onChange?: (value: string) => void; /** Defaults to the GridProvider locale. */ locale?: string; weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6; min?: string; max?: string; className?: string }
 export declare function Calendar(props: CalendarProps): React.ReactElement;
 
 export interface CardProps { title?: React.ReactNode; /** Heading level of the title, 2 to 6. Defaults to 3. */ headingLevel?: 2 | 3 | 4 | 5 | 6; description?: React.ReactNode; actions?: React.ReactNode; footer?: React.ReactNode; className?: string; children?: React.ReactNode }
@@ -538,13 +546,6 @@ export declare function CardGrid(props: CardGridProps): React.ReactElement;
 
 export interface CarouselProps { label?: string; slideWidth?: string; className?: string; children?: React.ReactNode }
 export declare function Carousel(props: CarouselProps): React.ReactElement;
-
-export interface CepInputProps extends Omit<MaskedInputProps, 'mask' | 'uppercase' | 'sanitize'> {
-  /** Called once the eighth digit is typed or pasted. `cep` is the 8 digits */
-  onComplete?: (cep: string, formatted: string) => void;
-}
-export declare function CepInput(props: CepInputProps): React.ReactElement;
-export declare function formatCep(value: string): string;
 
 export interface ChannelStripProps {
   label: string;
@@ -614,28 +615,6 @@ export interface ChatThreadProps {
 }
 export declare function ChatThread(props: ChatThreadProps): React.ReactElement;
 
-export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> { label?: React.ReactNode; indeterminate?: boolean }
-export declare function Checkbox(props: CheckboxProps): React.ReactElement;
-
-export interface ChoiceOption extends SelectOption { description?: React.ReactNode }
-export type ChoiceCardsProps = {
-  options: ChoiceOption[];
-  label?: React.ReactNode;
-  name?: string;
-  minWidth?: number;
-  className?: string;
-} & (
-  | { type?: 'radio'; value?: string; defaultValue?: string; onChange?: (value: string) => void }
-  | { type: 'checkbox'; value?: string[]; defaultValue?: string[]; onChange?: (value: string[]) => void }
-);
-export declare function ChoiceCards(props: ChoiceCardsProps): React.ReactElement;
-
-export type CnpjInputProps = DocumentInputProps;
-export declare function CnpjInput(props: CnpjInputProps): React.ReactElement;
-/** Accepts the numeric CNPJ and the alphanumeric one */
-export declare function isCnpj(value: string): boolean;
-export declare function formatCnpj(value: string): string;
-
 export interface CodeBlockProps {
   code: string;
   title?: string;
@@ -646,32 +625,6 @@ export interface CodeBlockProps {
 }
 export declare function CodeBlock(props: CodeBlockProps): React.ReactElement;
 
-export interface ColorPickerProps extends FieldProps {
-  /** #rrggbb */
-  value?: string;
-  defaultValue?: string;
-  onChange?: (hex: string) => void;
-  presets?: string[];
-  disabled?: boolean;
-  defaultOpen?: boolean;
-  id?: string;
-}
-export declare function ColorPicker(props: ColorPickerProps): React.ReactElement;
-
-export interface ComboboxProps extends FieldProps {
-  options: SelectOption[];
-  value?: string;
-  defaultValue?: string;
-  onChange?: (value: string) => void;
-  placeholder?: string;
-  emptyText?: string;
-  disabled?: boolean;
-  defaultOpen?: boolean;
-  defaultQuery?: string;
-  id?: string;
-}
-export declare function Combobox(props: ComboboxProps): React.ReactElement;
-
 export interface CommandItem { label: string; onSelect?: () => void; icon?: IconName; shortcut?: string; keywords?: string; disabled?: boolean }
 export interface CommandProps { groups: { label?: string; items: CommandItem[] }[]; placeholder?: string; emptyText?: string; label?: string; onSelect?: (item: CommandItem) => void; defaultQuery?: string; autoFocus?: boolean; className?: string }
 export declare function Command(props: CommandProps): React.ReactElement;
@@ -681,66 +634,8 @@ export declare function CommandDialog(props: CommandDialogProps): React.ReactEle
 export interface ContextMenuProps { items: MenuItem[]; label?: string; defaultPosition?: { x: number; y: number }; className?: string; children?: React.ReactNode }
 export declare function ContextMenu(props: ContextMenuProps): React.ReactElement;
 
-export interface DocumentInputProps extends Omit<MaskedInputProps, 'mask' | 'uppercase' | 'sanitize'> {
-  /** When the error appears: after the field loses focus (default) or as soon as the number is complete */
-  validateOn?: 'blur' | 'change';
-  onValidChange?: (valid: boolean) => void;
-}
-export type CpfInputProps = DocumentInputProps;
-export declare function CpfInput(props: CpfInputProps): React.ReactElement;
-
-export declare function isCpf(value: string): boolean;
-export declare function formatCpf(value: string): string;
-
 export interface DataListProps { items: { label: React.ReactNode; value: React.ReactNode }[]; className?: string }
 export declare function DataList(props: DataListProps): React.ReactElement;
-
-export interface DatePickerProps extends FieldProps {
-  /** ISO date, YYYY-MM-DD */
-  value?: string;
-  defaultValue?: string;
-  onChange?: (value: string) => void;
-  min?: string;
-  max?: string;
-  /** BCP 47 tag. Defaults to the GridProvider locale. */
-  locale?: string;
-  /** 0 = Sunday, 1 = Monday */
-  weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
-  placeholder?: string;
-  disabled?: boolean;
-  defaultOpen?: boolean;
-  id?: string;
-}
-export declare function DatePicker(props: DatePickerProps): React.ReactElement;
-
-export interface DateRange {
-  /** ISO date, YYYY-MM-DD */
-  start: string;
-  /** ISO date, YYYY-MM-DD */
-  end: string;
-}
-export interface DateRangePreset {
-  label: string;
-  value: DateRange | (() => DateRange);
-}
-export interface DateRangePickerProps extends FieldProps {
-  value?: DateRange | null;
-  defaultValue?: DateRange | null;
-  onChange?: (value: DateRange) => void;
-  /** Quick ranges listed beside the calendars. Pass false to hide them. */
-  presets?: DateRangePreset[] | false;
-  min?: string;
-  max?: string;
-  /** BCP 47 tag. Defaults to the GridProvider locale. */
-  locale?: string;
-  /** 0 = Sunday, 1 = Monday */
-  weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
-  placeholder?: string;
-  disabled?: boolean;
-  defaultOpen?: boolean;
-  id?: string;
-}
-export declare function DateRangePicker(props: DateRangePickerProps): React.ReactElement;
 
 export interface DayViewProps extends ScheduleGridProps {
   /** One column per resource. Events match by resourceId. Without it, one column. */
@@ -822,32 +717,6 @@ export interface FaderProps {
   className?: string;
 }
 export declare function Fader(props: FaderProps): React.ReactElement;
-
-export interface FileProgress {
-  /** 0 to 100. Leave out for an indeterminate bar */
-  value?: number;
-  status?: 'uploading' | 'done' | 'error';
-  /** Replaces the default "Uploaded" or "Failed" text */
-  message?: string;
-}
-export interface FileInputProps extends FieldProps {
-  files?: File[];
-  defaultFiles?: File[];
-  onChange?: (files: File[]) => void;
-  /** Same format as the native attribute: ".pdf,image/*" */
-  accept?: string;
-  multiple?: boolean;
-  /** Bytes */
-  maxSize?: number;
-  maxFiles?: number;
-  /** `dropzone` (default) or a compact button with the file name */
-  variant?: 'dropzone' | 'button';
-  /** Upload state per file, keyed by file name */
-  progress?: Record<string, FileProgress>;
-  disabled?: boolean;
-  id?: string;
-}
-export declare function FileInput(props: FileInputProps): React.ReactElement;
 
 export type FlowTone = 'ink' | 'quiet' | 'muted' | 'success' | 'warning' | 'danger';
 export type FlowEdgeStyle = 'solid' | 'dashed' | 'dotted' | 'dashdot';
@@ -1190,6 +1059,16 @@ export type InputDateProps = InputBaseProps<string | null, HTMLButtonElement, In
 export declare const InputDate: React.ForwardRefExoticComponent<InputDateProps & React.RefAttributes<HTMLButtonElement>>;
 export interface InputNamespace { Date: typeof InputDate }
 
+export interface DateRange {
+  /** ISO date, YYYY-MM-DD */
+  start: string;
+  /** ISO date, YYYY-MM-DD */
+  end: string;
+}
+export interface DateRangePreset {
+  label: string;
+  value: DateRange | (() => DateRange);
+}
 export type InputDateRangeProps = InputBaseProps<DateRange | null, HTMLButtonElement, InputAffixProps & {
   /** Quick ranges listed beside the calendars. Pass false to hide them. */
   presets?: DateRangePreset[] | false;
@@ -1210,6 +1089,13 @@ export type InputEmailProps = InputTextProps<HTMLInputElement, InputAffixProps &
 export declare const InputEmail: React.ForwardRefExoticComponent<InputEmailProps & React.RefAttributes<HTMLInputElement>>;
 export interface InputNamespace { Email: typeof InputEmail }
 
+export interface FileProgress {
+  /** 0 to 100. Leave out for an indeterminate bar */
+  value?: number;
+  status?: 'uploading' | 'done' | 'error';
+  /** Replaces the default "Uploaded" or "Failed" text */
+  message?: string;
+}
 export interface InputFileOwnProps {
   /** Extensions, MIME types or `'*'` for any file: `['.svg', '.pdf']`, `['image/*']`. Filters the dialog and dropped files. */
   accept?: readonly string[] | '*';
@@ -1498,22 +1384,6 @@ export interface ListItem { title: React.ReactNode; description?: React.ReactNod
 export interface ListProps { items: ListItem[]; label?: string; className?: string }
 export declare function List(props: ListProps): React.ReactElement;
 
-export interface MaskedInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'prefix' | 'value' | 'defaultValue' | 'onChange'>, FieldProps {
-  prefix?: React.ReactNode;
-  suffix?: React.ReactNode;
-  /** `0` digit, `A` letter, `*` letter or digit; any other character is a fixed separator. A function picks the mask from the raw value. */
-  mask: string | ((raw: string) => string);
-  /** Raw value, without separators */
-  value?: string;
-  defaultValue?: string;
-  onValueChange?: (raw: string, formatted: string) => void;
-  /** Upper-case every letter typed */
-  uppercase?: boolean;
-  /** Rewrites the typed or pasted text before it is masked */
-  sanitize?: (text: string, pasted: boolean) => string;
-}
-export declare function MaskedInput(props: MaskedInputProps): React.ReactElement;
-
 export interface MenubarMenu { label: string; items: MenuItem[] }
 export interface MenubarProps {
   menus: MenubarMenu[];
@@ -1565,27 +1435,6 @@ export interface MonthViewProps {
   className?: string;
 }
 export declare function MonthView(props: MonthViewProps): React.ReactElement;
-
-export interface MultiSelectOption { value: string; label: string; disabled?: boolean }
-export interface MultiSelectProps extends FieldProps {
-  options: MultiSelectOption[];
-  value?: string[];
-  defaultValue?: string[];
-  onChange?: (values: string[]) => void;
-  /** Let people add values that are not in `options` */
-  creatable?: boolean;
-  /** Most values that can be selected */
-  max?: number;
-  placeholder?: string;
-  emptyText?: string;
-  disabled?: boolean;
-  defaultOpen?: boolean;
-  id?: string;
-}
-export declare function MultiSelect(props: MultiSelectProps): React.ReactElement;
-
-export interface NativeSelectProps extends React.SelectHTMLAttributes<HTMLSelectElement>, FieldProps { options: SelectOption[]; placeholder?: string }
-export declare function NativeSelect(props: NativeSelectProps): React.ReactElement;
 
 export interface NavigationLink {
   label: string;
@@ -1672,30 +1521,6 @@ export interface NotificationPromptProps {
 }
 export declare function NotificationPrompt(props: NotificationPromptProps): React.ReactElement | null;
 
-export interface NumberInputProps extends FieldProps {
-  value?: number | null;
-  defaultValue?: number | null;
-  onChange?: (value: number | null) => void;
-  min?: number;
-  max?: number;
-  /** Default 1 */
-  step?: number;
-  /** Fixed decimal places. Default: the decimals of `step` */
-  precision?: number;
-  /** Format and parse locale. Defaults to the GridProvider locale, then "en-US". */
-  locale?: string;
-  prefix?: React.ReactNode;
-  suffix?: React.ReactNode;
-  placeholder?: string;
-  name?: string;
-  disabled?: boolean;
-  readOnly?: boolean;
-  decrementLabel?: string;
-  incrementLabel?: string;
-  id?: string;
-}
-export declare function NumberInput(props: NumberInputProps): React.ReactElement;
-
 export interface PadProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'onSelect' | 'children'> {
   label: React.ReactNode;
   shortcut?: string;
@@ -1730,13 +1555,6 @@ export declare function PageHeader(props: PageHeaderProps): React.ReactElement;
 
 export interface PaginationProps { pageCount: number; page?: number; defaultPage?: number; onChange?: (page: number) => void; label?: string; previousLabel?: string; nextLabel?: string; className?: string }
 export declare function Pagination(props: PaginationProps): React.ReactElement;
-
-export interface PhoneInputProps extends Omit<MaskedInputProps, 'mask' | 'uppercase' | 'sanitize'> {
-  /** Shows +55 as a fixed prefix */
-  showCountryCode?: boolean;
-}
-export declare function PhoneInput(props: PhoneInputProps): React.ReactElement;
-export declare function formatPhone(value: string): string;
 
 export interface PixPayloadArgs {
   /** The Pix key: CPF, CNPJ, phone (+55...), email or random key. */
@@ -1798,19 +1616,6 @@ export interface QrCodeProps {
 }
 export declare function QrCode(props: QrCodeProps): React.ReactElement;
 
-export interface RadioGroupProps {
-  options: SelectOption[];
-  value?: string;
-  defaultValue?: string;
-  onChange?: (value: string) => void;
-  label?: React.ReactNode;
-  name?: string;
-  orientation?: 'vertical' | 'horizontal';
-  disabled?: boolean;
-  className?: string;
-}
-export declare function RadioGroup(props: RadioGroupProps): React.ReactElement;
-
 export interface ResizablePanelProps {
   /** Starting size in percent. Panels without one share what is left. */
   defaultSize?: number;
@@ -1858,21 +1663,8 @@ export interface ScheduleToolbarProps {
 }
 export declare function ScheduleToolbar(props: ScheduleToolbarProps): React.ReactElement;
 
-export interface SegmentedControlProps { items: SelectOption[]; value?: string; defaultValue?: string; onChange?: (value: string) => void; label?: string; className?: string }
+export interface SegmentedControlProps { items: InputOption[]; value?: string; defaultValue?: string; onChange?: (value: string) => void; label?: string; className?: string }
 export declare function SegmentedControl(props: SegmentedControlProps): React.ReactElement;
-
-export interface SelectOption { value: string; label: string; disabled?: boolean }
-export interface SelectProps extends FieldProps {
-  options: SelectOption[];
-  value?: string;
-  defaultValue?: string;
-  onChange?: (value: string) => void;
-  placeholder?: string;
-  disabled?: boolean;
-  defaultOpen?: boolean;
-  id?: string;
-}
-export declare function Select(props: SelectProps): React.ReactElement;
 
 export interface SendMatrixRow {
   id: string;
@@ -1925,22 +1717,6 @@ export declare function Sidebar(props: SidebarProps): React.ReactElement;
 
 export interface SkeletonProps { width?: number | string; height?: number | string; className?: string }
 export declare function Skeleton(props: SkeletonProps): React.ReactElement;
-
-export interface SliderProps {
-  value?: number;
-  defaultValue?: number;
-  onChange?: (value: number) => void;
-  min?: number;
-  max?: number;
-  step?: number;
-  label?: React.ReactNode;
-  showValue?: boolean;
-  format?: (value: number) => React.ReactNode;
-  disabled?: boolean;
-  id?: string;
-  className?: string;
-}
-export declare function Slider(props: SliderProps): React.ReactElement;
 
 export interface SortableProps<Item extends { id: RowId }> {
   items?: Item[];
@@ -2028,9 +1804,6 @@ export interface StepperProps {
 }
 export declare function Stepper(props: StepperProps): React.ReactElement;
 
-export interface SwitchProps { 'aria-label'?: string; 'aria-labelledby'?: string; checked?: boolean; defaultChecked?: boolean; onChange?: (checked: boolean) => void; label?: React.ReactNode; disabled?: boolean; id?: string; className?: string }
-export declare function Switch(props: SwitchProps): React.ReactElement;
-
 export interface TabBarItem {
   value: string;
   label: string;
@@ -2110,9 +1883,6 @@ export interface TabItem { value: string; label: React.ReactNode; content?: Reac
 export interface TabsProps { items: TabItem[]; value?: string; defaultValue?: string; onChange?: (value: string) => void; label?: string; className?: string }
 export declare function Tabs(props: TabsProps): React.ReactElement;
 
-export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement>, FieldProps {}
-export declare function Textarea(props: TextareaProps): React.ReactElement;
-
 export interface TileItem {
   value: string;
   label: string;
@@ -2145,22 +1915,6 @@ export interface TilePickerCheckboxProps extends TilePickerBase {
 }
 export type TilePickerProps = TilePickerRadioProps | TilePickerCheckboxProps;
 export declare function TilePicker(props: TilePickerProps): React.ReactElement;
-
-export interface TimePickerProps extends FieldProps {
-  /** 24-hour HH:MM */
-  value?: string;
-  defaultValue?: string;
-  onChange?: (value: string) => void;
-  /** Minute step, default 15 */
-  step?: number;
-  hourLabel?: string;
-  minuteLabel?: string;
-  placeholder?: string;
-  disabled?: boolean;
-  defaultOpen?: boolean;
-  id?: string;
-}
-export declare function TimePicker(props: TimePickerProps): React.ReactElement;
 
 export interface TimelineItem {
   id?: RowId;

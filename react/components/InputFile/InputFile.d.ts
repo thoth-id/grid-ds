@@ -1,3 +1,10 @@
+export interface FileProgress {
+  /** 0 to 100. Leave out for an indeterminate bar */
+  value?: number;
+  status?: 'uploading' | 'done' | 'error';
+  /** Replaces the default "Uploaded" or "Failed" text */
+  message?: string;
+}
 export interface InputFileOwnProps {
   /** Extensions, MIME types or `'*'` for any file: `['.svg', '.pdf']`, `['image/*']`. Filters the dialog and dropped files. */
   accept?: readonly string[] | '*';

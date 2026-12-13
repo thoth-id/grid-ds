@@ -1,13 +1,3 @@
-var INPUT_TOP = ['label', 'hint', 'error', 'prefix', 'suffix', 'size', 'className', 'style', 'id', 'name', 'value', 'defaultValue', 'onValueChange', 'onChange', 'onBlur', 'onFocus', 'onKeyDown', 'placeholder', 'required', 'disabled', 'locked', 'autoFocus', 'autoComplete', 'aria-label', 'data-testid', 'nativeProps'];
-
-// Splits props into the shared top-level set and the rest, which becomes native attributes. For wrappers of the old components.
-function inputSplit(p) {
-  var top = {}, native = {};
-  for (var k in p) { if (INPUT_TOP.indexOf(k) >= 0) top[k] = p[k]; else native[k] = p[k]; }
-  top.nativeProps = Object.assign(native, p.nativeProps);
-  return top;
-}
-
 function inputId(p) {
   var auto = useId();
   return p.id || auto;

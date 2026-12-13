@@ -95,7 +95,7 @@ function Stars({ name }: { name: string }) {
 ## When errors show
 
 - Nothing shows while the user types the first time.
-- After a change, an error shows when the field loses focus. Select, checkbox, switch, radio, date and other pick controls have no typing, so their error shows on change.
+- After a change, an error shows when the field loses focus. Lists, checkboxes, switches, radios, dates and other pick controls have no typing, so their error shows on change.
 - A blur without a change shows nothing.
 - On submit every field shows its error. After the first submit, errors update on every change.
 

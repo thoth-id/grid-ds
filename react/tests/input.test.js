@@ -148,6 +148,26 @@ window.__tests['input'] = async function () {
   seats.focus();
   sb[1].click(); key(w, seats, 'ArrowUp'); setVal(w, seats, '40'); await wait();
   is('number_locked', [seats.value, d.activeElement === seats, seats.readOnly], ['12', true, true]);
+  function ptr(el, type) { el.dispatchEvent(new w.PointerEvent(type, { bubbles: true, cancelable: true, button: 0, pointerId: 1, pointerType: 'mouse' })); }
+  var kb = mount(w, h(G.Input.Number, { 'aria-label': 'KB', defaultValue: 5, min: 0, max: 100 }));
+  await wait();
+  var kn = kb.querySelector('input'), kbtns = kb.querySelectorAll('button');
+  kn.focus();
+  key(w, kn, 'PageUp'); await wait();
+  is('number_pageup', kn.value, '15');
+  key(w, kn, 'End'); await wait();
+  is('number_end', kn.value, '100');
+  key(w, kn, 'Home'); await wait();
+  is('number_home', kn.value, '0');
+  ptr(kbtns[1], 'pointerdown'); await wait(900); ptr(kbtns[1], 'pointerup');
+  is('number_hold', Number(kn.value) > 3, true);
+  is('number_aria', [kn.getAttribute('aria-valuemin'), kn.getAttribute('aria-valuemax')], ['0', '100']);
+  var price = byLabel(w, 'Unit price');
+  is('number_ptbr', price.value, '1.234,50');
+  price.focus(); setVal(w, price, '9876,5'); price.blur(); await wait();
+  is('number_ptbr_blur', price.value, '9.876,50');
+  price.focus(); key(w, price, 'ArrowUp'); await wait();
+  is('number_ptbr_up', [price.value, price.getAttribute('aria-valuenow')], ['9.877,00', '9877']);
 
   w = frame('InputOTP'); d = w.document; G = w.Grid; h = w.React.createElement;
   var olog = [], done = [];

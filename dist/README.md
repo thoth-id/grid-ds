@@ -85,7 +85,7 @@ module.exports = { presets: [require('@thoth-dev/grid-ds/tailwind.preset.js')] }
 
 ## Server rendering
 
-Importing the package is safe on the server. Most components render on the server; `DateRangePicker` reads `window` while rendering, so render it on the client only.
+Importing the package is safe on the server. Most components render on the server; `Input.DateRange` reads `window` while rendering, so render it on the client only.
 
 ## Install and notifications
 

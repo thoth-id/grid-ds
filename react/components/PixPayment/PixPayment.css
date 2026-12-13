@@ -1,4 +1,4 @@
-/* @after Textarea */
+/* @after InputTextArea */
 .gds-pix{container-type:inline-size}
 .gds-pix-box{display:grid;grid-template-columns:auto minmax(0,1fr);border:1px solid var(--gds-line);background:var(--gds-bg);font-size:var(--gds-fs);line-height:var(--gds-lh);color:var(--gds-ink)}
 .gds-pix-media{display:grid;place-items:start center;padding:var(--gds-space-4);border-right:1px solid var(--gds-line);background:var(--gds-surface)}
@@ -14,7 +14,7 @@
 .gds-pix-status{display:flex;align-items:center;gap:var(--gds-space-2);color:var(--gds-ink-muted)}
 .gds-pix-copy{display:flex;flex-direction:column;align-items:flex-start;gap:var(--gds-space-3)}
 .gds-pix-copy .gds-field{align-self:stretch}
-.gds-pix-code{font-family:var(--gds-font-mono);font-size:calc(var(--gds-fs) - 1px);word-break:break-all;resize:none}
+.gds-pix-code textarea{font-family:var(--gds-font-mono);font-size:calc(var(--gds-fs) - 1px);word-break:break-all;resize:none}
 .gds-pix-steps{display:flex;flex-direction:column;gap:var(--gds-space-2)}
 .gds-pix-steps ol{margin:0;padding-left:var(--gds-space-6);color:var(--gds-ink-muted)}
 .gds-pix-steps li+li{margin-top:var(--gds-space-1)}

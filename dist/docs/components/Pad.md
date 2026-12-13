@@ -33,4 +33,4 @@ Trigger tile for soundboards, scene launchers and shortcut grids; a real button 
 - Hover uses `surface-hover`. Transitions take 120ms and stop under reduced motion.
 
 Do: put the key on the pad so people learn it, and keep labels to one or two words.
-Don't: use a pad for a setting that stays on; use `Toggle` or `Switch`.
+Don't: use a pad for a setting that stays on; use `Toggle` or `Input.Switch`.

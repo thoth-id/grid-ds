@@ -28,7 +28,7 @@ Grid is a square, quiet React design system. The package ships its own docs; rea
 - Sentence case. No all-caps labels, no emoji.
 - Font is IBM Plex Sans (Mono for codes and figures). Icons are Material Symbols Sharp names (`download`, `mic`).
 - Brazilian products: wrap the app in `GridProvider` with `locale="pt-BR"` and `strings={strings.ptBR}`, and write your own UI text in Portuguese with correct accents.
-- Brazilian fields use `CpfInput`, `CnpjInput`, `PhoneInput`, `CepInput` (or `MaskedInput`), not a plain `Input` with a hand-made mask.
+- Brazilian fields use `Input.Mask` (`cpf`, `cnpj`, `cep`) and `Input.Tel`, not a plain `Input` with a hand-made mask.
 - Forms use `createForm(schema)` (or `Form`) with `Input.X` fields that have a `name`, and `Form.Submit`, `Form.Reset`, `Form.Error`. Do not write your own validation state.
 - Density comes from `data-gds-density` on `<html>`. Do not size controls by hand; leave `size` unset unless matching a neighbour.
 - On touch apps never mix in `control-sm`; keep inputs at 16px.
@@ -42,7 +42,7 @@ Skip what the project already has.
 - `<html data-gds-theme="light" data-gds-density="compact">`. `data-gds-theme` is `light` or `dark`. `data-gds-density` is `compact` (Product), `comfortable` (App) or absent (Site).
 - Wrap the app in `GridProvider` (language and locale for dates, numbers and charts).
 - Icons: `grid.css` loads the whole Material Symbols font. In production add `&icon_names=` with only the names used to the font URL.
-- `DateRangePicker` reads `window` while rendering: render it on the client only.
+- `Input.DateRange` reads `window` while rendering: render it on the client only.
 - For an installable app, see "Install and notifications" in `node_modules/@thoth-dev/grid-ds/README.md`.
 
 ## Check the result

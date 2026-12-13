@@ -9,7 +9,7 @@
 <script>
 var G = window.Grid, h = React.createElement;
 ReactDOM.createRoot(document.getElementById('root')).render(h(G.Sheet, {defaultOpen: true, title: 'Filters', footer: function (close) { return h(React.Fragment, null, h(G.Button, {onClick: close}, 'Reset'), h(G.Button, {variant: 'primary', onClick: close}, 'Apply')); }},
-  h('div', {className: 'col'}, h(G.Checkbox, {label: 'Paid', defaultChecked: true}), h(G.Checkbox, {label: 'Overdue'}))));
+  h('div', {className: 'col'}, h(G.InputCheckbox, {label: 'Paid', defaultValue: true}), h(G.InputCheckbox, {label: 'Overdue'}))));
 </script>
 </body>
 </html>

@@ -25,7 +25,6 @@ var ITEMS = [
 ];
 var SHIPPING = 24.9;
 var still = !!window.__GRID_STILL, t0 = Date.now();
-var Cpf = G.CpfInput || G.Input, Phone = G.PhoneInput || G.Input, Cep = G.CepInput || G.Input;
 function Checkout() {
   var ms = useState('pix'), method = ms[0], setMethod = ms[1];
   var es = useState(t0 + 15 * 60 * 1000), exp = es[0], setExp = es[1];
@@ -43,13 +42,13 @@ function Checkout() {
           h('div', {className: 'form'},
             h('div', {className: 'wide'}, h(G.Input, {label: 'Nome completo', autoComplete: 'name', defaultValue: 'Marina Souza'})),
             h('div', {className: 'wide'}, h(G.InputEmail, {label: 'E-mail', defaultValue: 'marina.souza@email.com.br'})),
-            h(Cpf, {label: 'CPF', defaultValue: '52998224725'}),
-            h(Phone, {label: 'Celular', defaultValue: '11987654321'}),
-            h(Cep, {label: 'CEP', defaultValue: '01310100'}),
+            h(G.InputMask, {label: 'CPF', mask: 'cpf', defaultValue: '52998224725'}),
+            h(G.InputTel, {label: 'Celular', defaultValue: '11987654321'}),
+            h(G.InputMask, {label: 'CEP', mask: 'cep', autoComplete: 'postal-code', defaultValue: '01310100'}),
             h(G.Input, {label: 'Número e complemento', autoComplete: 'address-line2', defaultValue: '1578, apto 92'}))),
         h(G.Card, {title: 'Pagamento', headingLevel: 2},
           h('div', {className: 'stack', style: {gap: 16}},
-            h(G.ChoiceCards, {label: 'Forma de pagamento', value: method, onChange: setMethod, minWidth: 180, options: [
+            h(G.InputChoice, {label: 'Forma de pagamento', value: method, onValueChange: setMethod, minWidth: 180, options: [
               {value: 'pix', label: 'Pix', description: '5% de desconto, aprovação na hora'},
               {value: 'card', label: 'Cartão de crédito', description: 'Em até 6x sem juros'},
               {value: 'boleto', label: 'Boleto', description: 'Vence em 3 dias úteis'}]}),

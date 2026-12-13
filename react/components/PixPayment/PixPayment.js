@@ -145,8 +145,8 @@ function PixPayment(p) {
           action: h(Button, { size: 'sm', onClick: p.onRegenerate }, t('pix.regenerate', 'Generate new code'))
         }, t('pix.expiredHint', 'Generate a new code to pay with Pix.')),
         !built.error && status === 'waiting' && h('div', { className: 'gds-pix-copy' },
-          h(Textarea, {
-            label: t('pix.code.label', 'Pix copy and paste code'), value: built.code, readOnly: true, rows: 4, className: 'gds-pix-code',
+          h(InputTextArea, {
+            label: t('pix.code.label', 'Pix copy and paste code'), value: built.code, locked: true, nativeProps: { rows: 4 }, className: 'gds-pix-code',
             onFocus: function (e) { e.target.select(); }
           }),
           h(Button, { icon: copied ? 'check' : 'content_copy', onClick: copy }, copyLabel),

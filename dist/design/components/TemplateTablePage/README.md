@@ -2,7 +2,7 @@
 
 Start here for a list of records: filters in a `Group`, search, a sortable and selectable table, a bulk action bar that appears with a selection, `Pagination` and an `EmptyState` for no results. The "Show empty state" switch previews the empty case.
 
-Uses `AppShell`, `PageHeader`, `Group`, `Input`, `NativeSelect`, `Switch`, `Table`, `Badge`, `Button`, `Pagination` and `EmptyState`.
+Uses `AppShell`, `PageHeader`, `Group`, `Input.Search`, `Input.Select` (`native`), `Input.Switch`, `Table`, `Badge`, `Button`, `Pagination` and `EmptyState`.
 
 Sorting here applies to the visible page; with server data, sort and filter on the server and pass the page of rows.
 

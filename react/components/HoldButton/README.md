@@ -10,4 +10,4 @@ Button that you tap to latch on or off, or hold to keep on only while pressed: p
 - `icon`, children for the label, `variant` and `size` like `Button`. Icon-only needs `aria-label`.
 
 Do: show the state in text too ("Live", "Recording") near the button.
-Don't: use it for settings or toggles that nobody holds; use `Toggle` or `Switch`.
+Don't: use it for settings or toggles that nobody holds; use `Toggle` or `Input.Switch`.

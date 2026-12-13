@@ -1,6 +1,0 @@
-/* @after Input */
-.gds-combo{position:relative}
-.gds-combo-icon{position:absolute;top:50%;left:var(--gds-px);z-index:2;color:var(--gds-ink-muted);transform:translateY(-50%);pointer-events:none}
-.gds-combo-input{padding-left:calc(var(--gds-px) + 24px)}
-.gds-match{background:none;color:inherit;font-weight:600}
-.gds-empty{color:var(--gds-ink-muted);cursor:default}

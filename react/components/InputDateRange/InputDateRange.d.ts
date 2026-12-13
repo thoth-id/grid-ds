@@ -1,3 +1,13 @@
+export interface DateRange {
+  /** ISO date, YYYY-MM-DD */
+  start: string;
+  /** ISO date, YYYY-MM-DD */
+  end: string;
+}
+export interface DateRangePreset {
+  label: string;
+  value: DateRange | (() => DateRange);
+}
 export type InputDateRangeProps = InputBaseProps<DateRange | null, HTMLButtonElement, InputAffixProps & {
   /** Quick ranges listed beside the calendars. Pass false to hide them. */
   presets?: DateRangePreset[] | false;

@@ -41,4 +41,4 @@ Volume slider with a square cap and a dB scale in IBM Plex Mono. It can show a `
 - Exposed as `role="slider"` with `aria-valuetext` such as "-6.0 dB".
 
 Do: give every fader a `label` that names its channel.
-Don't: use it for non-audio values; use `Slider`.
+Don't: use it for non-audio values; use `Input.Slider`.

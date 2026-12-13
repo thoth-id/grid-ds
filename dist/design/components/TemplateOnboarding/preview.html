@@ -45,10 +45,10 @@ function App() {
     h(G.Input, {label: 'Nome do espaço de trabalho', value: name, placeholder: 'Ex.: Padaria Estrela', hint: 'Você pode mudar isso depois em Configurações.', error: shown('name'), onChange: function (e) { setName(e.target.value); }}));
   else if (step === 1) content = h(React.Fragment, null,
     h('div', null, h('h1', {className: 'gds-h1'}, 'Convide sua equipe'), h('p', {className: 'gds-text gds-muted', style: {marginTop: 4}}, 'Cada pessoa recebe um e-mail com o convite. Digite um endereço e pressione Enter.')),
-    h(G.MultiSelect, {label: 'E-mails', options: [], creatable: true, value: emails, placeholder: 'nome@empresa.com.br', hint: 'Você pode convidar mais pessoas a qualquer momento.', error: shown('team'), onChange: function (v) { setEmails(v); }}));
+    h(G.InputMultiSelect, {label: 'E-mails', options: [], creatable: true, value: emails, placeholder: 'nome@empresa.com.br', hint: 'Você pode convidar mais pessoas a qualquer momento.', error: shown('team'), onValueChange: setEmails}));
   else if (step === 2) content = h(React.Fragment, null,
     h('div', null, h('h1', {className: 'gds-h1'}, 'Escolha as integrações'), h('p', {className: 'gds-text gds-muted', style: {marginTop: 4}}, 'Conecte o que você já usa. Dá para adicionar outras depois.')),
-    h(G.ChoiceCards, {type: 'checkbox', label: 'Integrações', minWidth: 220, options: integrations, value: picked, onChange: setPicked}),
+    h(G.InputChoice, {multiple: true, label: 'Integrações', minWidth: 220, options: integrations, value: picked, onValueChange: setPicked}),
     shown('apps') && h('p', {className: 'gds-text', style: {color: 'var(--gds-danger)'}, role: 'alert'}, shown('apps')));
   else content = h(React.Fragment, null,
     h('div', null, h('h1', {className: 'gds-h1'}, 'Tudo pronto, ' + name.trim() + '!'), h('p', {className: 'gds-text gds-muted', style: {marginTop: 4}}, 'Seu espaço foi criado. Escolha por onde começar.')),

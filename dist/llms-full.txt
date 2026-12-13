@@ -14,7 +14,7 @@
 - Densities: set `data-gds-density` on `<html>`. `compact` for Product (dashboards, admin), `comfortable` for App (touch, 44px targets), none for Site (marketing). A density changes size and type scale, never colours or components.
 - Themes: set `data-gds-theme="light"` or `"dark"` on `<html>`. Use tokens (and Tailwind token classes), never raw hex values.
 - Wrap the app in `GridProvider` to set the language: `locale="pt-BR"` with `strings={strings.ptBR}` for Brazilian products. Texts you pass as props or children are yours to translate.
-- Use the Brazilian fields (`CpfInput`, `CnpjInput`, `PhoneInput`, `CepInput`) and `createForm` with `Input` fields for forms instead of hand-built validation.
+- Use the Brazilian fields (`Input.Mask` with `cpf`, `cnpj` or `cep`, and `Input.Tel`) and `createForm` with `Input` fields for forms instead of hand-built validation.
 - Before building anything by hand, check components.json: most patterns (tables, sheets, date pickers) already exist, and the Template* docs show how to compose whole pages.
 - Setup: `import '@thoth-dev/grid-ds/grid.css'` once (fonts, tokens and every component style), then `import { Button } from '@thoth-dev/grid-ds'`. React 18 or newer is a peer dependency.
 - Tailwind: v4 imports `@thoth-dev/grid-ds/tailwind.css` after `grid.css`; v3 uses the `@thoth-dev/grid-ds/tailwind.preset.js` preset. Only `rounded-none` and `rounded-round` exist.
@@ -64,15 +64,15 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 
 ## Choosing a component
 
-- One choice: 2 to 5 options `RadioGroup` or `SegmentedControl` (view switch), up to about 12 `Select` (`NativeSelect` on phones), more `Combobox`. Options that need a description: `ChoiceCards`.
-- Several choices: `Checkbox`, `ToggleGroup` for filters, or `ChoiceCards` with `type="checkbox"`.
-- On/off that applies now: `Switch`; a pressed state in a toolbar: `Toggle`. Approximate number: `Slider`.
+- One choice: 2 to 5 options `Input.Radio` or `SegmentedControl` (view switch), up to about 12 `Input.Select` (`native` on phones), more `Input.Combobox`. Options that need a description: `Input.Choice`.
+- Several choices: `Input.Checkbox`, `ToggleGroup` for filters, or `Input.Choice` with `multiple`.
+- On/off that applies now: `Input.Switch`; a pressed state in a toolbar: `Toggle`. Approximate number: `Input.Slider`.
 - Input variations for choices (same props as `Input`): `Input.Radio` (2 to 5 options), `Input.Select` (up to about 12; `native` for the system picker), `Input.Combobox` (search), `Input.MultiSelect` (tags), `Input.Choice` (cards, `multiple` for several), `Input.Checkbox` (`null` is the "some" dash), `Input.Switch` (applies now) and `Input.Slider` (approximate number).
 - Text fields: `Input` is plain text; `Input.Email`, `Input.Password`, `Input.Search`, `Input.Tel`, `Input.Url` and `Input.TextArea` add their own keyboard, button or check. Every field takes `size`, `required`, `disabled` and `locked` (value fixed but focusable and copyable, no edit border; never `readOnly`).
-- Numbers and sets: `NumberInput` (or `Input.Number`) for quantities and money with steps, `MultiSelect` for several values from a list (tags).
-- Files: `FileInput` (or `Input.File`, one `File` or a `File[]` with `multiple`) to pick or drop files (`accept` is an array such as `['.pdf', 'image/*']`), `Input.Photo` to take a photo with the device camera (a `File` value, with its own preview, retake and camera switch), `DownloadButton` to save one with progress and a retry.
-- Dates and codes: `DatePicker` (or `Input.Date`) in forms, `DateRangePicker` (or `Input.DateRange`) for periods with presets, `Calendar` always visible, `TimePicker` (or `Input.Time`), `Input.Color` for user colours, `InputOTP` (`Input.OTP`) for verification codes. Units and currency: `Input` with `prefix` or `suffix`.
-- Brazilian fields: `CpfInput`, `CnpjInput` (also the alphanumeric CNPJ), `PhoneInput` and `CepInput` format while typing and check digits; `MaskedInput` (or `Input.Mask`, which takes `cpf`, `cnpj`, `phone` and `cep`, masks the app registers with `defineMasks` and `GridProvider masks`, or a one-off string) for any other fixed pattern. `isCpf`, `isCnpj` and the `format*` helpers work outside forms.
+- Numbers and sets: `Input.Number` for quantities and money with steps, `Input.MultiSelect` for several values from a list (tags).
+- Files: `Input.File` (one `File` or a `File[]` with `multiple`) to pick or drop files (`accept` is an array such as `['.pdf', 'image/*']`), `Input.Photo` to take a photo with the device camera (a `File` value, with its own preview, retake and camera switch), `DownloadButton` to save one with progress and a retry.
+- Dates and codes: `Input.Date` in forms, `Input.DateRange` for periods with presets, `Calendar` always visible, `Input.Time`, `Input.Color` for user colours, `InputOTP` (`Input.OTP`) for verification codes. Units and currency: `Input` with `prefix` or `suffix`.
+- Brazilian fields: `Input.Mask` with `cpf`, `cnpj` (also the alphanumeric CNPJ) or `cep`, and `Input.Tel`, format while typing and check digits; `Input.Mask` also takes masks the app registers with `defineMasks` and `GridProvider masks`, or a one-off string, for any other fixed pattern. `isCpf`, `isCnpj` and the `format*` helpers work outside forms.
 - Whole forms: `createForm(schema)` returns `Form`, `Input` (every variation), `Scope`, `List`, `Submit`, `Reset` and `Error` typed from the schema (an object, JSON or a Standard Schema such as zod). An `Input.X` with a `name` registers itself in the `Form`, values submit nested like the API JSON, and typing re-renders only that field. Rules come from the field props (`required`, `min`, `max`, `minLength`, `maxLength`, async `validate`) or the schema; `useField(name)` binds a custom widget. Errors show on blur after a change and on submit, the first invalid field takes focus, and 3 or more errors get a linked summary.
 - Triggers: `Pad` and `PadGrid` for soundboards, scene launchers and shortcut grids (key cap, duration, playing progress), `HoldButton` for push-to-talk and hold to record (tap to latch, hold for momentary). Pictures to choose from (windows, sources, icons): `TilePicker`.
 - Actions: one `primary` `Button`; more actions in a `DropdownMenu`; the same actions on right-click with `ContextMenu`; every page and action in `Command` (Cmd+K with `CommandDialog`).
@@ -276,7 +276,7 @@ Button that opens a list of actions.
 - Keyboard: Enter, Space or Down opens it; arrows, Home, End move; Esc closes and returns focus.
 
 Do: put destructive items last, after a separator.
-Don't: use it to pick a value; use `Select`.
+Don't: use it to pick a value; use `Input.Select`.
 
 # Component: Group
 
@@ -292,7 +292,7 @@ export interface GroupProps { label?: string; orientation?: 'horizontal' | 'vert
 
 Joins neighbouring controls so they share one border line, the core of the grid look.
 
-- Children: `Button`, `Input`, `Select` or any element with a 1px border. Each overlaps the previous by 1px.
+- Children: `Button`, `Input`, `Input.Select` or any element with a 1px border. Each overlaps the previous by 1px.
 - `orientation`: `horizontal` (default) or `vertical` for stacked fields.
 - `label` becomes the group's `aria-label`.
 
@@ -330,7 +330,7 @@ Button that you tap to latch on or off, or hold to keep on only while pressed: p
 - `icon`, children for the label, `variant` and `size` like `Button`. Icon-only needs `aria-label`.
 
 Do: show the state in text too ("Live", "Recording") near the button.
-Don't: use it for settings or toggles that nobody holds; use `Toggle` or `Switch`.
+Don't: use it for settings or toggles that nobody holds; use `Toggle` or `Input.Switch`.
 
 # Component: IconButton
 
@@ -387,7 +387,7 @@ Trigger tile for soundboards, scene launchers and shortcut grids; a real button 
 - Hover uses `surface-hover`. Transitions take 120ms and stop under reduced motion.
 
 Do: put the key on the pad so people learn it, and keep labels to one or two words.
-Don't: use a pad for a setting that stays on; use `Toggle` or `Switch`.
+Don't: use a pad for a setting that stays on; use `Toggle` or `Input.Switch`.
 
 # Component: SegmentedControl
 
@@ -398,7 +398,7 @@ Import: `import { SegmentedControl } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface SegmentedControlProps { items: SelectOption[]; value?: string; defaultValue?: string; onChange?: (value: string) => void; label?: string; className?: string }
+export interface SegmentedControlProps { items: InputOption[]; value?: string; defaultValue?: string; onChange?: (value: string) => void; label?: string; className?: string }
 ```
 
 Joined row of 2 to 5 mutually exclusive options that switch a view immediately.
@@ -425,7 +425,7 @@ Selectable tiles with a picture area, a title and a caption, for choosing a wind
 - Roles are `radiogroup` with `radio`, or `group` with `checkbox`. One tab stop; arrows move focus (and select in radio mode), by row with up and down, Home and End jump. Space or Enter selects.
 
 Do: show a real preview of what each tile picks; keep captions to a few words.
-Don't: use it for more than about 30 tiles, or for options that need only text; use `ChoiceCards` or `RadioGroup`.
+Don't: use it for more than about 30 tiles, or for options that need only text; use `Input.Choice` or `Input.Radio`.
 
 # Component: Toggle
 
@@ -444,7 +444,7 @@ Button that stays pressed or not; pressed shows `surface-pressed` with an `ink` 
 - `pressed`/`defaultPressed`, `onChange(pressed)`, `icon`, `size`, children for the label. Icon-only needs `aria-label`.
 
 Do: use for view options in toolbars.
-Don't: use for settings; use `Switch`.
+Don't: use for settings; use `Input.Switch`.
 
 # Component: ToggleGroup
 
@@ -570,7 +570,7 @@ Volume slider with a square cap and a dB scale in IBM Plex Mono. It can show a `
 - Exposed as `role="slider"` with `aria-valuetext` such as "-6.0 dB".
 
 Do: give every fader a `label` that names its channel.
-Don't: use it for non-audio values; use `Slider`.
+Don't: use it for non-audio values; use `Input.Slider`.
 
 # Component: Knob
 
@@ -1857,307 +1857,16 @@ Import: `import { Calendar } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface CalendarProps { value?: string; defaultValue?: string; onChange?: (value: string) => void; /** Defaults to the GridProvider locale. */ locale?: string; weekStart?: DatePickerProps['weekStart']; min?: string; max?: string; className?: string }
+export interface CalendarProps { value?: string; defaultValue?: string; onChange?: (value: string) => void; /** Defaults to the GridProvider locale. */ locale?: string; weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6; min?: string; max?: string; className?: string }
 ```
 
-The `DatePicker` month grid on its own, for pages where the calendar is always visible.
+The `Input.Date` month grid on its own, for pages where the calendar is always visible.
 
 - `value`/`defaultValue` (`YYYY-MM-DD`), `onChange`, `locale`, `weekStart`, `min`, `max`.
-- Same keyboard as `DatePicker`.
+- Same keyboard as `Input.Date`.
 
 Do: use for booking and scheduling screens.
-Don't: use inside a form field; use `DatePicker`.
-
-# Component: CepInput
-
-Group: Forms
-
-Import: `import { CepInput } from '@thoth-dev/grid-ds';`
-
-Props:
-
-```ts
-export interface CepInputProps extends Omit<MaskedInputProps, 'mask' | 'uppercase' | 'sanitize'> {
-  /** Called once the eighth digit is typed or pasted. `cep` is the 8 digits */
-  onComplete?: (cep: string, formatted: string) => void;
-}
-```
-
-Postal code field (`00000-000`).
-
-- `value`/`defaultValue`: the 8 digits; `onValueChange(raw, formatted)`.
-- `onComplete(cep, formatted)` runs once the eighth digit is typed or pasted. The component makes no network calls.
-- `formatCep(value)` is also exported.
-
-Look up the address from the app, for example with ViaCEP:
-
-```js
-async function fillAddress(cep) {
-  const res = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
-  const data = await res.json();
-  if (data.erro) return setCepError('CEP not found.');
-  setAddress({ street: data.logradouro, district: data.bairro, city: data.localidade, state: data.uf });
-}
-// <CepInput onComplete={fillAddress} error={cepError} />
-```
-
-Do: show the error from your lookup with `error`.
-Don't: block typing while the request runs.
-
-# Component: Checkbox
-
-Group: Forms
-
-Import: `import { Checkbox } from '@thoth-dev/grid-ds';`
-
-Props:
-
-```ts
-export interface CheckboxProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> { label?: React.ReactNode; indeterminate?: boolean }
-```
-
-Square box for independent on/off choices and multi-select lists.
-
-- `label`, `checked`/`defaultChecked`, `onChange`, `disabled`, `indeterminate` (a "some selected" parent).
-- Native input underneath, so forms and keyboard work as usual.
-
-Do: use for options that take effect on save.
-Don't: use for a setting that applies immediately; use `Switch`.
-
-# Component: ChoiceCards
-
-Group: Forms
-
-Import: `import { ChoiceCards } from '@thoth-dev/grid-ds';`
-
-Options laid out as joined cells, each with a title and a short description; radio or checkbox.
-
-- `type`: `radio` (default, `value` is a string) or `checkbox` (`value` is a string array).
-- `options`: `{value, label, description?, disabled?}[]`, `value`/`defaultValue`, `onChange`, `label`, `minWidth` (px per cell, default 180).
-- The selected cell gets a 2px `primary` outline that covers the shared lines.
-
-Do: use when each option needs a line of explanation (plans, delivery methods).
-Don't: use for long lists; use `Select` or `Combobox`.
-
-# Component: CnpjInput
-
-Group: Forms
-
-Import: `import { CnpjInput } from '@thoth-dev/grid-ds';`
-
-CNPJ field (`00.000.000/0000-00`) with check-digit validation. It accepts the new alphanumeric CNPJ, valid from July 2026.
-
-- Alphanumeric format: the first 12 characters are digits or letters, the last 2 are numeric check digits (`12.ABC.345/01DE-35`). Letters are upper-cased and count as their ASCII code minus 48 when the check digits are computed. Numeric CNPJs are still valid.
-- `value`/`defaultValue`: the 14 characters; `onValueChange(raw, formatted)`.
-- `validateOn`: `blur` (default) or `change` (as soon as 14 characters are typed).
-- The error text is "Invalid CNPJ" (key `br.cnpj.invalid`); pass `error` to replace it. `onValidChange(valid)` fires on changes.
-- `isCnpj(value)` and `formatCnpj(value)` are also exported. Repeated characters are rejected.
-- The keyboard is the text one, because letters are allowed.
-
-Do: keep the column in your database as text, not a number.
-Don't: strip letters before sending the value to your API.
-
-# Component: ColorPicker
-
-Group: Forms
-
-Import: `import { ColorPicker } from '@thoth-dev/grid-ds';`
-
-Props:
-
-```ts
-export interface ColorPickerProps extends FieldProps {
-  /** #rrggbb */
-  value?: string;
-  defaultValue?: string;
-  onChange?: (hex: string) => void;
-  presets?: string[];
-  disabled?: boolean;
-  defaultOpen?: boolean;
-  id?: string;
-}
-```
-
-Colour field that opens a saturation and brightness area, a hue bar, preset swatches and a hex input.
-
-- `value`/`defaultValue` as `#rrggbb`, `onChange(hex)`, `presets` (array of hex, 8 fit one row), `label`, `hint`, `error`, `disabled`.
-- Keyboard: arrows move the area and hue thumbs (Shift for bigger steps); the hex input accepts values with or without `#`.
-
-Do: use for user content (labels, tags, charts).
-Don't: let users recolour the interface itself; Grid stays neutral.
-
-# Component: Combobox
-
-Group: Forms
-
-Import: `import { Combobox } from '@thoth-dev/grid-ds';`
-
-Props:
-
-```ts
-export interface ComboboxProps extends FieldProps {
-  options: SelectOption[];
-  value?: string;
-  defaultValue?: string;
-  onChange?: (value: string) => void;
-  placeholder?: string;
-  emptyText?: string;
-  disabled?: boolean;
-  defaultOpen?: boolean;
-  defaultQuery?: string;
-  id?: string;
-}
-```
-
-Autocomplete: a text field that filters a list of options as you type.
-
-- `options`: `{value, label, disabled?}[]`, `value`/`defaultValue`, `onChange(value)`.
-- Matching ignores case and accents ("sao" finds "São Paulo") and bolds the matched part.
-- `placeholder`, `emptyText` (default "No results"), `label`, `hint`, `error`, `disabled`.
-- Keyboard: Down opens, arrows move, Enter picks, Esc closes, then clears.
-- For server search, filter `options` yourself on change; the component shows what it gets.
-
-Do: use when there are more than about 12 options.
-Don't: use for 2 to 5 options; use `RadioGroup` or `SegmentedControl`.
-
-# Component: CpfInput
-
-Group: Forms
-
-Import: `import { CpfInput } from '@thoth-dev/grid-ds';`
-
-CPF field (`000.000.000-00`) with check-digit validation.
-
-- `value`/`defaultValue`: the 11 digits; `onValueChange(raw, formatted)`.
-- `validateOn`: `blur` (default) shows the error after the field loses focus; `change` shows it as soon as the 11 digits are typed. Once shown, it updates while typing.
-- The error text is "Invalid CPF" (key `br.cpf.invalid`); pass `error` to replace it, for example for a CPF that is already registered.
-- `onValidChange(valid)` fires when the number becomes valid or invalid.
-- `isCpf(value)` and `formatCpf(value)` are also exported. Repeated digits such as 111.111.111-11 are rejected.
-
-Do: disable the submit button until `onValidChange` reports true.
-Don't: treat a valid CPF as proof of identity; check it on the server too.
-
-# Component: DatePicker
-
-Group: Forms
-
-Import: `import { DatePicker } from '@thoth-dev/grid-ds';`
-
-Props:
-
-```ts
-export interface DatePickerProps extends FieldProps {
-  /** ISO date, YYYY-MM-DD */
-  value?: string;
-  defaultValue?: string;
-  onChange?: (value: string) => void;
-  min?: string;
-  max?: string;
-  /** BCP 47 tag. Defaults to the GridProvider locale. */
-  locale?: string;
-  /** 0 = Sunday, 1 = Monday */
-  weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
-  placeholder?: string;
-  disabled?: boolean;
-  defaultOpen?: boolean;
-  id?: string;
-}
-```
-
-Date field that opens a month grid of joined square cells.
-
-- `value`/`defaultValue` as ISO `YYYY-MM-DD`, `onChange(iso)`.
-- `locale` (e.g. `pt-BR`) formats the trigger, month and weekday names; `weekStart` (0 Sunday, 1 Monday).
-- `min`, `max` disable days outside the range. `label`, `hint`, `error`, `placeholder`, `disabled`.
-- Keyboard: arrows move a day or week, PageUp/PageDown a month, Home/End the week, Enter to pick, Esc to close.
-- Today has an `ink` underline; the selected day is filled with `primary`.
-
-Do: set `locale` from the product's language.
-Don't: use it for birth dates far in the past; use three inputs or a typed field.
-
-# Component: DateRangePicker
-
-Group: Forms
-
-Import: `import { DateRangePicker } from '@thoth-dev/grid-ds';`
-
-Props:
-
-```ts
-export interface DateRangePickerProps extends FieldProps {
-  value?: DateRange | null;
-  defaultValue?: DateRange | null;
-  onChange?: (value: DateRange) => void;
-  /** Quick ranges listed beside the calendars. Pass false to hide them. */
-  presets?: DateRangePreset[] | false;
-  min?: string;
-  max?: string;
-  /** BCP 47 tag. Defaults to the GridProvider locale. */
-  locale?: string;
-  /** 0 = Sunday, 1 = Monday */
-  weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
-  placeholder?: string;
-  disabled?: boolean;
-  defaultOpen?: boolean;
-  id?: string;
-}
-```
-
-Date field for a start and an end day. It opens a popover with two months side by side (one on narrow screens) and a column of presets.
-
-- `value`/`defaultValue` as `{start, end}` in ISO `YYYY-MM-DD`, `onChange(range)`.
-- First click sets the start, hover previews the range, second click sets the end and closes. Picking the later day first also works.
-- `presets`: array of `{label, value}` where `value` is a range or a function returning one. Default: Today, Last 7 days, Last 30 days, This month, Last month. `presets: false` hides the column.
-- `locale` (e.g. `pt-BR`) formats the trigger, month and weekday names; `weekStart` (0 Sunday, 1 Monday).
-- `min`, `max` disable days outside the limits. `label`, `hint`, `error`, `placeholder`, `disabled`.
-- Keyboard: arrows move a day or week, PageUp/PageDown a month, Home/End the week, Enter to pick, Esc to close.
-- The range is shaded with `surface-pressed`; both ends are filled with `primary`.
-
-Do: offer presets that match how the product reports (last 30 days, this month).
-Don't: use it for a single date; use DatePicker.
-
-# Component: FileInput
-
-Group: Forms
-
-Import: `import { FileInput } from '@thoth-dev/grid-ds';`
-
-Props:
-
-```ts
-export interface FileInputProps extends FieldProps {
-  files?: File[];
-  defaultFiles?: File[];
-  onChange?: (files: File[]) => void;
-  /** Same format as the native attribute: ".pdf,image/*" */
-  accept?: string;
-  multiple?: boolean;
-  /** Bytes */
-  maxSize?: number;
-  maxFiles?: number;
-  /** `dropzone` (default) or a compact button with the file name */
-  variant?: 'dropzone' | 'button';
-  /** Upload state per file, keyed by file name */
-  progress?: Record<string, FileProgress>;
-  disabled?: boolean;
-  id?: string;
-}
-```
-
-A dashed drop zone with a real "browse" button, and a joined list of the chosen files below it.
-
-- `files`/`defaultFiles` hold `File` objects. `onChange(files)` gets the new list.
-- `accept` uses the native format (`.pdf,image/*`). `multiple`, `maxSize` (bytes) and `maxFiles` are checked on drop and on browse.
-- Rejected files are not added. A danger message says why for each one (type, size or limit) and is announced to screen readers.
-- `progress` is an object keyed by file name: `{value, status: 'uploading' | 'done' | 'error', message}`. It draws a progress bar, a percentage and a status next to the size.
-- Each row shows the name, the size in KB or MB (mono) and a remove button.
-- `variant="button"` is a compact button with the chosen file name beside it.
-- Works inside the field wrapper: `label`, `hint`, `error`. The label points at the browse button.
-- Dragging a file over the zone turns its border solid.
-- Built-in texts (drop zone, buttons, rejection reasons, upload states) come from `GridProvider`.
-
-Do: say the limits in `hint` before people pick a file.
-Don't: use it to upload on its own; start the upload in `onChange` and report it through `progress`.
+Don't: use inside a form field; use `Input.Date`.
 
 # Component: Form
 
@@ -2276,7 +1985,7 @@ function Stars({ name }: { name: string }) {
 ## When errors show
 
 - Nothing shows while the user types the first time.
-- After a change, an error shows when the field loses focus. Select, checkbox, switch, radio, date and other pick controls have no typing, so their error shows on change.
+- After a change, an error shows when the field loses focus. Lists, checkboxes, switches, radios, dates and other pick controls have no typing, so their error shows on change.
 - A blur without a change shows nothing.
 - On submit every field shows its error. After the first submit, errors update on every change.
 
@@ -2681,338 +2390,6 @@ Import: `import { InputTime } from '@thoth-dev/grid-ds';`
 Do: use `step` 5, 10, 15 or 30 to match what the product accepts.
 Don't: use it for durations; use Input.Number with a `suffix`.
 
-# Component: MaskedInput
-
-Group: Forms
-
-Import: `import { MaskedInput } from '@thoth-dev/grid-ds';`
-
-Props:
-
-```ts
-export interface MaskedInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'prefix' | 'value' | 'defaultValue' | 'onChange'>, FieldProps {
-  prefix?: React.ReactNode;
-  suffix?: React.ReactNode;
-  /** `0` digit, `A` letter, `*` letter or digit; any other character is a fixed separator. A function picks the mask from the raw value. */
-  mask: string | ((raw: string) => string);
-  /** Raw value, without separators */
-  value?: string;
-  defaultValue?: string;
-  onValueChange?: (raw: string, formatted: string) => void;
-  /** Upper-case every letter typed */
-  uppercase?: boolean;
-  /** Rewrites the typed or pasted text before it is masked */
-  sanitize?: (text: string, pasted: boolean) => string;
-}
-```
-
-Text field that formats what you type with a mask. The base for `CpfInput`, `CnpjInput`, `PhoneInput` and `CepInput`.
-
-- `mask`: `0` is a digit, `A` a letter, `*` a letter or digit; anything else is a fixed separator (`'000.000.000-00'`). Pass a function `(raw) => mask` to switch masks by length.
-- `value`/`defaultValue` hold the raw text without separators; `onValueChange(raw, formatted)` reports both.
-- The caret stays next to the character you typed, even in the middle. Paste accepts formatted or raw text. Backspace over a separator deletes the character before it.
-- `uppercase` upper-cases letters. `sanitize(text, pasted)` rewrites the text before it is masked.
-- Digit-only masks set `inputMode="numeric"`. Label, hint, error, `prefix`, `suffix` and density work as in `Input`.
-
-Do: store the raw value and format only for display.
-Don't: validate in the mask; use `CpfInput` or `CnpjInput` for documents.
-
-# Component: MultiSelect
-
-Group: Forms
-
-Import: `import { MultiSelect } from '@thoth-dev/grid-ds';`
-
-Props:
-
-```ts
-export interface MultiSelectProps extends FieldProps {
-  options: MultiSelectOption[];
-  value?: string[];
-  defaultValue?: string[];
-  onChange?: (values: string[]) => void;
-  /** Let people add values that are not in `options` */
-  creatable?: boolean;
-  /** Most values that can be selected */
-  max?: number;
-  placeholder?: string;
-  emptyText?: string;
-  disabled?: boolean;
-  defaultOpen?: boolean;
-  id?: string;
-}
-```
-
-A tags input. Chosen values are square tags with a remove button inside the field; typing filters a list.
-
-- `options` are `{value, label}`. `value`/`defaultValue` are arrays of values. `onChange(values)` gets the new array.
-- Enter adds the highlighted option. Arrow keys move, Escape closes. Backspace on an empty input removes the last tag.
-- Filtering ignores case and accents: "juri" finds "Jurídico". Chosen options leave the list.
-- `creatable` adds a `Create "text"` row; Enter or comma creates the value.
-- `max` stops adding once reached.
-- `label`, `hint`, `error`, `placeholder`, `emptyText`, `disabled`, `defaultOpen`.
-- Adds and removals are announced to screen readers.
-
-Do: use it when people pick several values from a known set.
-Don't: use it for fewer than four options; use checkboxes.
-
-# Component: NativeSelect
-
-Group: Forms
-
-Import: `import { NativeSelect } from '@thoth-dev/grid-ds';`
-
-Props:
-
-```ts
-export interface NativeSelectProps extends React.SelectHTMLAttributes<HTMLSelectElement>, FieldProps { options: SelectOption[]; placeholder?: string }
-```
-
-The browser's own select, styled like `Input`. Opens the system picker on phones.
-
-- `options`: `{value, label, disabled?}[]`, `placeholder`, `label`, `hint`, `error`, plus native select props.
-
-Do: prefer it in the App variant and for long, plain lists on mobile.
-Don't: use when options need icons or search; use `Select` or `Combobox`.
-
-# Component: NumberInput
-
-Group: Forms
-
-Import: `import { NumberInput } from '@thoth-dev/grid-ds';`
-
-Props:
-
-```ts
-export interface NumberInputProps extends FieldProps {
-  value?: number | null;
-  defaultValue?: number | null;
-  onChange?: (value: number | null) => void;
-  min?: number;
-  max?: number;
-  /** Default 1 */
-  step?: number;
-  /** Fixed decimal places. Default: the decimals of `step` */
-  precision?: number;
-  /** Format and parse locale. Defaults to the GridProvider locale, then "en-US". */
-  locale?: string;
-  prefix?: React.ReactNode;
-  suffix?: React.ReactNode;
-  placeholder?: string;
-  name?: string;
-  disabled?: boolean;
-  readOnly?: boolean;
-  decrementLabel?: string;
-  incrementLabel?: string;
-  id?: string;
-}
-```
-
-A number field with joined minus and plus buttons.
-
-- `value`/`defaultValue` are numbers or `null`. `onChange(value)` fires while typing (not clamped) and on every step.
-- `min`, `max` and `step` (default 1). Values are clamped on blur and when stepping. `precision` fixes the decimal places; by default it follows `step`.
-- `locale` formats on blur and reads what people type: `locale="pt-BR"` shows `1.234,5`.
-- Keyboard: Up and Down step, PageUp and PageDown step by 10, Home and End jump to `min` and `max`.
-- Hold a button to repeat. The buttons are not tab stops; the field is the spinbutton.
-- `prefix` and `suffix` work as on Input. `label`, `hint`, `error` too.
-
-Do: set `min` and `max` whenever the real limit is known.
-Don't: use it for codes or phone numbers; use Input.
-
-# Component: PhoneInput
-
-Group: Forms
-
-Import: `import { PhoneInput } from '@thoth-dev/grid-ds';`
-
-Props:
-
-```ts
-export interface PhoneInputProps extends Omit<MaskedInputProps, 'mask' | 'uppercase' | 'sanitize'> {
-  /** Shows +55 as a fixed prefix */
-  showCountryCode?: boolean;
-}
-```
-
-Brazilian phone field. The mask follows the length: `(11) 3456-7890` for 10 digits, `(11) 91234-5678` for 11.
-
-- `value`/`defaultValue`: digits only, area code first; `onValueChange(raw, formatted)`.
-- `showCountryCode` shows `+55` as a fixed prefix. A pasted `+55 11 91234-5678` or `5511912345678` is stored without the 55.
-- Sets `type="tel"` and `autoComplete="tel-national"`.
-- `formatPhone(value)` is also exported.
-
-Do: store the digits and add `+55` only when you send an SMS.
-Don't: reject 10-digit numbers; landlines are valid.
-
-# Component: RadioGroup
-
-Group: Forms
-
-Import: `import { RadioGroup } from '@thoth-dev/grid-ds';`
-
-Props:
-
-```ts
-export interface RadioGroupProps {
-  options: SelectOption[];
-  value?: string;
-  defaultValue?: string;
-  onChange?: (value: string) => void;
-  label?: React.ReactNode;
-  name?: string;
-  orientation?: 'vertical' | 'horizontal';
-  disabled?: boolean;
-  className?: string;
-}
-```
-
-One choice from 2 to 5 visible options. The only round shape in the system (`radius-round`), because round is what tells a radio from a checkbox.
-
-- `options`: `{value, label, disabled?}[]`, `value`/`defaultValue`, `onChange`, `label` (legend), `orientation`.
-- Native radios in a fieldset: arrow keys move between options.
-
-Do: pick a sensible default.
-Don't: use for more than 5 options; use `Select`.
-
-# Component: Select
-
-Group: Forms
-
-Import: `import { Select } from '@thoth-dev/grid-ds';`
-
-Props:
-
-```ts
-export interface SelectProps extends FieldProps {
-  options: SelectOption[];
-  value?: string;
-  defaultValue?: string;
-  onChange?: (value: string) => void;
-  placeholder?: string;
-  disabled?: boolean;
-  defaultOpen?: boolean;
-  id?: string;
-}
-```
-
-Single choice from a short list, opened as a square listbox under the trigger.
-
-- `options`: `{value, label, disabled?}[]`. `value`/`onChange` for controlled use, `defaultValue` otherwise.
-- `label`, `hint`, `error`, `placeholder`, `disabled`.
-- Keyboard: Arrow keys, Home, End, Enter or Space to choose, Esc to close. Outside click closes.
-- `defaultOpen` is for previews and docs.
-
-Do: keep labels short; past about 12 options, add search (a Combobox, not part of the core).
-Don't: use it for two options; use `RadioGroup` or `Switch`.
-
-# Component: Slider
-
-Group: Forms
-
-Import: `import { Slider } from '@thoth-dev/grid-ds';`
-
-Props:
-
-```ts
-export interface SliderProps {
-  value?: number;
-  defaultValue?: number;
-  onChange?: (value: number) => void;
-  min?: number;
-  max?: number;
-  step?: number;
-  label?: React.ReactNode;
-  showValue?: boolean;
-  format?: (value: number) => React.ReactNode;
-  disabled?: boolean;
-  id?: string;
-  className?: string;
-}
-```
-
-Native range input with a square thumb and a filled track.
-
-- `min` (0), `max` (100), `step` (1), `value`/`defaultValue`, `onChange(number)`, `label`, `disabled`.
-- Shows the value on the right; `format(value)` changes how, `showValue: false` hides it.
-
-Do: use where an approximate value is fine.
-Don't: use for exact numbers; use an `Input` of type number.
-
-# Component: Switch
-
-Group: Forms
-
-Import: `import { Switch } from '@thoth-dev/grid-ds';`
-
-Props:
-
-```ts
-export interface SwitchProps { 'aria-label'?: string; 'aria-labelledby'?: string; checked?: boolean; defaultChecked?: boolean; onChange?: (checked: boolean) => void; label?: React.ReactNode; disabled?: boolean; id?: string; className?: string }
-```
-
-Square toggle for a setting that takes effect immediately.
-
-- `checked`/`defaultChecked`, `onChange(checked)`, `label` (or `aria-label`/`aria-labelledby` when there is no visible label), `disabled`.
-- A `role="switch"` button; Space and Enter toggle it.
-
-Do: label the setting, not the state ("Notifications", not "On").
-Don't: use inside a form that needs a Save button; use `Checkbox`.
-
-# Component: Textarea
-
-Group: Forms
-
-Import: `import { Textarea } from '@thoth-dev/grid-ds';`
-
-Props:
-
-```ts
-export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement>, FieldProps {}
-```
-
-Multi-line text field with label, hint and error.
-
-- Same props as `Input` plus native textarea props (`rows`, default 4). Resizes vertically only.
-
-Do: size `rows` to the expected answer.
-Don't: use for one-line answers.
-
-# Component: TimePicker
-
-Group: Forms
-
-Import: `import { TimePicker } from '@thoth-dev/grid-ds';`
-
-Props:
-
-```ts
-export interface TimePickerProps extends FieldProps {
-  /** 24-hour HH:MM */
-  value?: string;
-  defaultValue?: string;
-  onChange?: (value: string) => void;
-  /** Minute step, default 15 */
-  step?: number;
-  hourLabel?: string;
-  minuteLabel?: string;
-  placeholder?: string;
-  disabled?: boolean;
-  defaultOpen?: boolean;
-  id?: string;
-}
-```
-
-24-hour time field that opens two scrolling columns, hours and minutes, in IBM Plex Mono.
-
-- `value`/`defaultValue` as `HH:MM`, `onChange(value)`, `step` in minutes (default 15).
-- Picking an hour keeps the popover open; picking minutes closes it.
-- `hourLabel`, `minuteLabel` for translation. `label`, `hint`, `error`, `placeholder`, `disabled`.
-- Keyboard: arrows move within a column, Tab moves between columns, Esc closes.
-
-Do: use `step` 5, 10, 15 or 30 to match what the product accepts.
-Don't: use for durations; use a number `Input` with a unit.
-
 # Component: GridProvider
 
 Group: Foundations
@@ -3040,7 +2417,7 @@ h(Grid.GridProvider, { locale: 'pt-BR', strings: Grid.strings.ptBR }, app)
 ```
 
 - `strings`: a (partial) dictionary keyed by `component.name`. Missing keys fall back to English. `Grid.strings.en` lists every key with its default and `Grid.strings.ptBR` is a complete Brazilian Portuguese dictionary.
-- `locale`: a BCP 47 tag. `Calendar`, `DatePicker`, `DateRangePicker`, `NumberInput` and the charts use it when their own `locale` prop is missing.
+- `locale`: a BCP 47 tag. `Calendar`, `Input.Date`, `Input.DateRange`, `Input.Number` and the charts use it when their own `locale` prop is missing.
 - Override single texts by spreading: `strings: { ...Grid.strings.ptBR, 'dialog.close': 'Sair' }`.
 - A text prop (`placeholder`, `label`, `emptyText`, `previousLabel`...) on a component always wins over the dictionary.
 - Texts with values use `{name}` placeholders, for example `'{n} selected'`. Keys ending in `.one` are used when `n` is 1. `Grid.fmt(template, vars)` fills them in your own code.
@@ -3877,7 +3254,7 @@ Import: none. A page template is not exported; copy its structure and build it f
 
 Start here for a Brazilian checkout page: customer data, payment method and an order summary side by side, stacked on narrow screens.
 
-Uses `Card`, `Input`, `CpfInput`, `PhoneInput` and `CepInput` (from the br part, plain `Input` when it is not loaded), `ChoiceCards`, `Alert`, `Button` and `PixPayment`. Pix, card and boleto are `ChoiceCards`; Pix shows the QR code and the "copia e cola" code with a 5% discount reflected in the total, and an expired code is renewed with "Generate new code". The preview runs inside `GridProvider` with `Grid.strings.ptBR`.
+Uses `Card`, `Input`, `Input.Email`, `Input.Mask` (`cpf` and `cep`), `Input.Tel`, `Input.Choice`, `Alert`, `Button` and `PixPayment`. Pix, card and boleto are `Input.Choice` cards; Pix shows the QR code and the "copia e cola" code with a 5% discount reflected in the total, and an expired code is renewed with "Generate new code". The preview runs inside `GridProvider` with `Grid.strings.ptBR`.
 
 Do: keep one primary action per method and show the total that will be charged.
 Don't: ask for card fields before the payer chose card.
@@ -3929,7 +3306,7 @@ Import: none. A page template is not exported; copy its structure and build it f
 
 Start here for a sign-in screen: a square panel centred on the page with email, password, "Remember me", a forgot-password link, a primary button, an SSO button and an error state.
 
-Uses `Input`, `Checkbox`, `Button`, `Alert` and the `gds-sep` rule. The preview opens on the error state: a wrong password shows the danger `Alert`, an empty email shows a field error.
+Uses `Input.Email`, `Input.Password`, `Input.Checkbox`, `Button`, `Alert` and the `gds-sep` rule. The preview opens on the error state: a wrong password shows the danger `Alert`, an empty email shows a field error.
 
 Do: say what to do in the error text, and keep the primary button full width.
 Don't: colour the panel or add decoration; the page stays neutral.
@@ -3952,7 +3329,7 @@ Import: none. A page template is not exported; copy its structure and build it f
 
 Start here for a first-run flow in the App or Product variant: a `Stepper` over a card with one step at a time (workspace name, teammate invites, integrations, done), and Back, Skip and Next in the card footer.
 
-Uses `Stepper`, `Input`, `MultiSelect` (creatable, for email chips), `ChoiceCards` with `type="checkbox"`, `DataList`, `Button`. The preview is wrapped in `GridProvider` with `Grid.strings.ptBR`.
+Uses `Stepper`, `Input`, `Input.MultiSelect` (creatable, for email chips), `Input.Choice` with `multiple`, `DataList`, `Button`. The preview is wrapped in `GridProvider` with `Grid.strings.ptBR`.
 
 - State lives in the parent, so Back and a click on a completed step keep what was typed.
 - Validation runs on Next and shows the message under the field; it clears as the value becomes valid. Skip moves on without validating optional steps.
@@ -3980,9 +3357,9 @@ Group: Templates
 
 Import: none. A page template is not exported; copy its structure and build it from the components it lists.
 
-Start here for a settings page: `Tabs`, then sections with a label column on the left and fields on the right, `Switch` rows for notifications and a danger zone whose `danger` button opens a confirm `Dialog`.
+Start here for a settings page: `Tabs`, then sections with a label column on the left and fields on the right, `Input.Switch` rows for notifications and a danger zone whose `danger` button opens a confirm `Dialog`.
 
-Uses `AppShell`, `PageHeader`, `Tabs`, `Input`, `NativeSelect`, `Switch`, `Button` and `Dialog`. The `gds-h3` title and a muted line describe each section; the columns stack under 700px.
+Uses `AppShell`, `PageHeader`, `Tabs`, `Input`, `Input.Select` (`native`), `Input.Switch`, `Button` and `Dialog`. The `gds-h3` title and a muted line describe each section; the columns stack under 700px.
 
 Do: end the page with Save and Cancel, and keep the danger zone last.
 Don't: apply a switch silently when others in the page need Save; say which ones apply now.
@@ -3995,7 +3372,7 @@ Import: none. A page template is not exported; copy its structure and build it f
 
 Start here for a list of records: filters in a `Group`, search, a sortable and selectable table, a bulk action bar that appears with a selection, `Pagination` and an `EmptyState` for no results. The "Show empty state" switch previews the empty case.
 
-Uses `AppShell`, `PageHeader`, `Group`, `Input`, `NativeSelect`, `Switch`, `Table`, `Badge`, `Button`, `Pagination` and `EmptyState`.
+Uses `AppShell`, `PageHeader`, `Group`, `Input.Search`, `Input.Select` (`native`), `Input.Switch`, `Table`, `Badge`, `Button`, `Pagination` and `EmptyState`.
 
 Sorting here applies to the visible page; with server data, sort and filter on the server and pass the page of rows.
 

@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Accordion"},{"name":"ActionSheet"},{"name":"Agenda"},{"name":"Alert"},{"name":"AlertDialog"},{"name":"AppBar"},{"name":"AppShell"},{"name":"Avatar"},{"name":"Badge"},{"name":"Banner"},{"name":"BarChart"},{"name":"BottomSheet"},{"name":"Breadcrumb"},{"name":"Button"},{"name":"Calendar"},{"name":"Card"},{"name":"CardGrid"},{"name":"Carousel"},{"name":"CepInput"},{"name":"ChannelStrip"},{"name":"ChatComposer"},{"name":"ChatMessage"},{"name":"ChatThread"},{"name":"Checkbox"},{"name":"ChoiceCards"},{"name":"CnpjInput"},{"name":"CodeBlock"},{"name":"ColorPicker"},{"name":"Combobox"},{"name":"Command"},{"name":"CommandDialog"},{"name":"ContextMenu"},{"name":"CpfInput"},{"name":"DataList"},{"name":"DatePicker"},{"name":"DateRangePicker"},{"name":"DayView"},{"name":"Dialog"},{"name":"DownloadButton"},{"name":"DropdownMenu"},{"name":"EmptyState"},{"name":"Fader"},{"name":"FileInput"},{"name":"FlowGraph"},{"name":"Form"},{"name":"Group"},{"name":"HoldButton"},{"name":"HoverCard"},{"name":"IconButton"},{"name":"Input"},{"name":"InputCheckbox"},{"name":"InputChoice"},{"name":"InputColor"},{"name":"InputCombobox"},{"name":"InputDate"},{"name":"InputDateRange"},{"name":"InputEmail"},{"name":"InputFile"},{"name":"InputMask"},{"name":"InputMultiSelect"},{"name":"InputNumber"},{"name":"InputOTP"},{"name":"InputPassword"},{"name":"InputPhoto"},{"name":"InputRadio"},{"name":"InputSearch"},{"name":"InputSelect"},{"name":"InputSlider"},{"name":"InputSwitch"},{"name":"InputTel"},{"name":"InputTextArea"},{"name":"InputTime"},{"name":"InputUrl"},{"name":"InstallPrompt"},{"name":"Kanban"},{"name":"Knob"},{"name":"LineChart"},{"name":"List"},{"name":"MaskedInput"},{"name":"Menubar"},{"name":"Meter"},{"name":"MonthView"},{"name":"MultiSelect"},{"name":"NativeSelect"},{"name":"NavigationMenu"},{"name":"NotificationBell"},{"name":"NotificationCenter"},{"name":"NotificationPrompt"},{"name":"NumberInput"},{"name":"Pad"},{"name":"PadGrid"},{"name":"PageHeader"},{"name":"Pagination"},{"name":"PhoneInput"},{"name":"PixPayment"},{"name":"Popover"},{"name":"Progress"},{"name":"QrCode"},{"name":"RadioGroup"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"ScheduleToolbar"},{"name":"SegmentedControl"},{"name":"Select"},{"name":"SendMatrix"},{"name":"Separator"},{"name":"Sheet"},{"name":"Sidebar"},{"name":"Skeleton"},{"name":"Slider"},{"name":"Sortable"},{"name":"Sparkline"},{"name":"Spectrum"},{"name":"Spinner"},{"name":"Stat"},{"name":"Stepper"},{"name":"Switch"},{"name":"TabBar"},{"name":"Table"},{"name":"TableToolbar"},{"name":"Tabs"},{"name":"Textarea"},{"name":"TilePicker"},{"name":"TimePicker"},{"name":"Timeline"},{"name":"Toaster"},{"name":"Toggle"},{"name":"ToggleGroup"},{"name":"Toolbar"},{"name":"Tooltip"},{"name":"Transport"},{"name":"Tree"},{"name":"Waveform"},{"name":"WeekView"},{"name":"XYPad"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Accordion"},{"name":"ActionSheet"},{"name":"Agenda"},{"name":"Alert"},{"name":"AlertDialog"},{"name":"AppBar"},{"name":"AppShell"},{"name":"Avatar"},{"name":"Badge"},{"name":"Banner"},{"name":"BarChart"},{"name":"BottomSheet"},{"name":"Breadcrumb"},{"name":"Button"},{"name":"Calendar"},{"name":"Card"},{"name":"CardGrid"},{"name":"Carousel"},{"name":"ChannelStrip"},{"name":"ChatComposer"},{"name":"ChatMessage"},{"name":"ChatThread"},{"name":"CodeBlock"},{"name":"Command"},{"name":"CommandDialog"},{"name":"ContextMenu"},{"name":"DataList"},{"name":"DayView"},{"name":"Dialog"},{"name":"DownloadButton"},{"name":"DropdownMenu"},{"name":"EmptyState"},{"name":"Fader"},{"name":"FlowGraph"},{"name":"Form"},{"name":"Group"},{"name":"HoldButton"},{"name":"HoverCard"},{"name":"IconButton"},{"name":"Input"},{"name":"InputCheckbox"},{"name":"InputChoice"},{"name":"InputColor"},{"name":"InputCombobox"},{"name":"InputDate"},{"name":"InputDateRange"},{"name":"InputEmail"},{"name":"InputFile"},{"name":"InputMask"},{"name":"InputMultiSelect"},{"name":"InputNumber"},{"name":"InputOTP"},{"name":"InputPassword"},{"name":"InputPhoto"},{"name":"InputRadio"},{"name":"InputSearch"},{"name":"InputSelect"},{"name":"InputSlider"},{"name":"InputSwitch"},{"name":"InputTel"},{"name":"InputTextArea"},{"name":"InputTime"},{"name":"InputUrl"},{"name":"InstallPrompt"},{"name":"Kanban"},{"name":"Knob"},{"name":"LineChart"},{"name":"List"},{"name":"Menubar"},{"name":"Meter"},{"name":"MonthView"},{"name":"NavigationMenu"},{"name":"NotificationBell"},{"name":"NotificationCenter"},{"name":"NotificationPrompt"},{"name":"Pad"},{"name":"PadGrid"},{"name":"PageHeader"},{"name":"Pagination"},{"name":"PixPayment"},{"name":"Popover"},{"name":"Progress"},{"name":"QrCode"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"ScheduleToolbar"},{"name":"SegmentedControl"},{"name":"SendMatrix"},{"name":"Separator"},{"name":"Sheet"},{"name":"Sidebar"},{"name":"Skeleton"},{"name":"Sortable"},{"name":"Sparkline"},{"name":"Spectrum"},{"name":"Spinner"},{"name":"Stat"},{"name":"Stepper"},{"name":"TabBar"},{"name":"Table"},{"name":"TableToolbar"},{"name":"Tabs"},{"name":"TilePicker"},{"name":"Timeline"},{"name":"Toaster"},{"name":"Toggle"},{"name":"ToggleGroup"},{"name":"Toolbar"},{"name":"Tooltip"},{"name":"Transport"},{"name":"Tree"},{"name":"Waveform"},{"name":"WeekView"},{"name":"XYPad"}]} */
 (function () {
   var React = window.React;
   var h = React.createElement;
@@ -463,16 +463,6 @@
   }
 
   // react/shared/input.js
-  var INPUT_TOP = ['label', 'hint', 'error', 'prefix', 'suffix', 'size', 'className', 'style', 'id', 'name', 'value', 'defaultValue', 'onValueChange', 'onChange', 'onBlur', 'onFocus', 'onKeyDown', 'placeholder', 'required', 'disabled', 'locked', 'autoFocus', 'autoComplete', 'aria-label', 'data-testid', 'nativeProps'];
-
-  // Splits props into the shared top-level set and the rest, which becomes native attributes. For wrappers of the old components.
-  function inputSplit(p) {
-    var top = {}, native = {};
-    for (var k in p) { if (INPUT_TOP.indexOf(k) >= 0) top[k] = p[k]; else native[k] = p[k]; }
-    top.nativeProps = Object.assign(native, p.nativeProps);
-    return top;
-  }
-
   function inputId(p) {
     var auto = useId();
     return p.id || auto;
@@ -1961,38 +1951,57 @@
 
   function brDigits(s) { return String(s == null ? '' : s).replace(/\D/g, ''); }
 
-  function brDocInput(p, cfg) {
-    var t = useT();
-    var vs = useControlled(p.value, p.defaultValue || ''), setValue = vs[1];
-    var bs = useState(false), blurred = bs[0], setBlurred = bs[1];
-    var raw = brClean(cfg.mask, String(vs[0] == null ? '' : vs[0]), cfg.upper);
-    var valid = cfg.test(raw);
-    var prev = useRef(false);
+  var BR_CPF_MASK = '000.000.000-00';
 
-    useEffect(function () {
-      if (prev.current === valid) return;
-      prev.current = valid;
-      if (p.onValidChange) p.onValidChange(valid);
-    }, [valid]);
-
-    var live = p.validateOn === 'change' && raw.length >= cfg.length;
-    var error = p.error || (raw && !valid && (blurred || live) ? t(cfg.key, cfg.fallback) : undefined);
-
-    return h(MaskedInput, Object.assign({ placeholder: cfg.mask.replace(/\*/g, '0') }, omit(p, ['validateOn', 'onValidChange', 'value', 'defaultValue', 'onValueChange', 'error', 'onBlur']), {
-      mask: cfg.mask,
-      uppercase: cfg.upper,
-      value: raw,
-      error: error,
-      onValueChange: function (r, f) {
-        setValue(r);
-        if (p.onValueChange) p.onValueChange(r, f);
-      },
-      onBlur: function (e) {
-        setBlurred(true);
-        if (p.onBlur) p.onBlur(e);
-      }
-    }));
+  function isCpf(value) {
+    var d = brDigits(value);
+    if (d.length !== 11 || /^(\d)\1+$/.test(d)) return false;
+    for (var t = 9; t < 11; t++) {
+      var s = 0;
+      for (var i = 0; i < t; i++) s += +d.charAt(i) * (t + 1 - i);
+      if ((s * 10) % 11 % 10 !== +d.charAt(t)) return false;
+    }
+    return true;
   }
+
+  function formatCpf(value) { return brFormat(BR_CPF_MASK, String(value == null ? '' : value)); }
+
+  var BR_CNPJ_MASK = '**.***.***/****-00';
+
+  var BR_CNPJ_W1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+
+  var BR_CNPJ_W2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+
+  function brCnpjDv(chars, weights) {
+    var s = 0;
+    for (var i = 0; i < weights.length; i++) s += (chars.charCodeAt(i) - 48) * weights[i];
+    var r = s % 11;
+    return r < 2 ? 0 : 11 - r;
+  }
+
+  // Digits and letters, so it accepts the numeric CNPJ and the alphanumeric one (letters count as ASCII code - 48).
+  function isCnpj(value) {
+    var c = String(value == null ? '' : value).toUpperCase().replace(/[^0-9A-Z]/g, '');
+    if (!/^[0-9A-Z]{12}[0-9]{2}$/.test(c) || /^(.)\1+$/.test(c)) return false;
+    return brCnpjDv(c, BR_CNPJ_W1) === +c.charAt(12) && brCnpjDv(c, BR_CNPJ_W2) === +c.charAt(13);
+  }
+
+  function formatCnpj(value) { return brFormat(BR_CNPJ_MASK, String(value == null ? '' : value), true); }
+
+  var BR_CEP_MASK = '00000-000';
+
+  function formatCep(value) { return brFormat(BR_CEP_MASK, String(value == null ? '' : value)); }
+
+  function brPhoneMask(raw) { return raw.length > 10 ? '(00) 00000-0000' : '(00) 0000-0000'; }
+
+  // Drops the country code from "+55 11 ..." and from pasted "5511..." numbers.
+  function brPhoneStrip(text, paste) {
+    var t = String(text == null ? '' : text), d = brDigits(t);
+    if (/^\s*\+\s*55/.test(t) || (paste && d.length > 11 && d.slice(0, 2) === '55')) return d.slice(2);
+    return t;
+  }
+
+  function formatPhone(value) { return brFormat(brPhoneMask, brPhoneStrip(value, true)); }
 
   // react/shared/pwa.js
   var pwaDeferred = null, pwaListening = false, pwaSubs = [];
@@ -2790,25 +2799,6 @@
         h(IconButton, { icon: 'right', 'aria-label': t('carousel.next'), onClick: function () { step(1); } })));
   }
 
-  // react/components/CepInput/CepInput.js
-  var BR_CEP_MASK = '00000-000';
-
-  function formatCep(value) { return brFormat(BR_CEP_MASK, String(value == null ? '' : value)); }
-
-  function CepInput(p) {
-    var vs = useControlled(p.value, p.defaultValue || ''), setValue = vs[1];
-    var raw = brClean(BR_CEP_MASK, String(vs[0] == null ? '' : vs[0]));
-    return h(MaskedInput, Object.assign({ placeholder: '00000-000', autoComplete: 'postal-code' }, omit(p, ['onComplete', 'value', 'defaultValue', 'onValueChange']), {
-      mask: BR_CEP_MASK,
-      value: raw,
-      onValueChange: function (r, f) {
-        setValue(r);
-        if (p.onValueChange) p.onValueChange(r, f);
-        if (r.length === 8 && p.onComplete) p.onComplete(r, f);
-      }
-    }));
-  }
-
   // react/components/ChannelStrip/ChannelStrip.js
   function ChannelStrip(p) {
     var t = useT();
@@ -2946,72 +2936,6 @@
       h('div', { className: 'gds-sr', 'aria-live': 'polite', role: 'status' }, said));
   }
 
-  // react/components/Checkbox/Checkbox.js
-  function Checkbox(p) {
-    var auto = useId(), id = p.id || auto;
-    var ref = useRef(null);
-    useEffect(function () { if (ref.current) ref.current.indeterminate = !!p.indeterminate; }, [p.indeterminate]);
-    var rest = omit(p, ['label', 'indeterminate', 'className', 'id']);
-    return h('label', { className: cx('gds-check', p.disabled && 'is-disabled', p.className), htmlFor: id },
-      h('input', Object.assign({ type: 'checkbox' }, rest, { id: id, ref: ref, className: 'gds-check-input' })),
-      h('span', { className: 'gds-check-box', 'aria-hidden': true },
-        h(Icon, { name: 'check', className: 'gds-check-mark', size: 12 }),
-        h('span', { className: 'gds-check-dash' })),
-      p.label && h('span', { className: 'gds-check-label' }, p.label));
-  }
-
-  // react/components/ChoiceCards/ChoiceCards.js
-  function ChoiceCards(p) {
-    var multi = p.type === 'checkbox', auto = useId(), name = p.name || auto;
-    var vs = useControlled(p.value, p.defaultValue != null ? p.defaultValue : (multi ? [] : undefined)), value = vs[0], setValue = vs[1];
-    function isOn(v) { return multi ? (value || []).indexOf(v) >= 0 : value === v; }
-    function toggle(v) {
-      var nv = multi ? (isOn(v) ? value.filter(function (x) { return x !== v; }) : (value || []).concat(v)) : v;
-      setValue(nv);
-      if (p.onChange) p.onChange(nv);
-    }
-    return h('fieldset', { className: cx('gds-choices', p.className), style: p.minWidth ? { '--gds-min': p.minWidth + 'px' } : undefined },
-      p.label && h('legend', { className: 'gds-label' }, p.label),
-      h('div', { className: 'gds-choices-grid' }, (p.options || []).map(function (o) {
-        return h('label', { key: o.value, className: cx('gds-choice', o.disabled && 'is-disabled') },
-          h('input', {
-            type: multi ? 'checkbox' : 'radio', name: name, value: o.value, checked: isOn(o.value), disabled: o.disabled,
-            className: 'gds-check-input', onChange: function () { toggle(o.value); }
-          }),
-          h('span', { className: multi ? 'gds-check-box' : 'gds-radio-dot', 'aria-hidden': true }, multi && h(Icon, { name: 'check', className: 'gds-check-mark', size: 12 })),
-          h('span', { className: 'gds-choice-text' },
-            h('span', { className: 'gds-choice-title' }, o.label),
-            o.description && h('span', { className: 'gds-choice-desc' }, o.description)));
-      })));
-  }
-
-  // react/components/CnpjInput/CnpjInput.js
-  var BR_CNPJ_MASK = '**.***.***/****-00';
-
-  var BR_CNPJ_W1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
-
-  var BR_CNPJ_W2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
-
-  function brCnpjDv(chars, weights) {
-    var s = 0;
-    for (var i = 0; i < weights.length; i++) s += (chars.charCodeAt(i) - 48) * weights[i];
-    var r = s % 11;
-    return r < 2 ? 0 : 11 - r;
-  }
-
-  // Digits and letters, so it accepts the numeric CNPJ and the alphanumeric one (letters count as ASCII code - 48).
-  function isCnpj(value) {
-    var c = String(value == null ? '' : value).toUpperCase().replace(/[^0-9A-Z]/g, '');
-    if (!/^[0-9A-Z]{12}[0-9]{2}$/.test(c) || /^(.)\1+$/.test(c)) return false;
-    return brCnpjDv(c, BR_CNPJ_W1) === +c.charAt(12) && brCnpjDv(c, BR_CNPJ_W2) === +c.charAt(13);
-  }
-
-  function formatCnpj(value) { return brFormat(BR_CNPJ_MASK, String(value == null ? '' : value), true); }
-
-  function CnpjInput(p) {
-    return brDocInput(p, { mask: BR_CNPJ_MASK, length: 14, test: isCnpj, upper: true, key: 'br.cnpj.invalid', fallback: 'Invalid CNPJ' });
-  }
-
   // react/components/CodeBlock/CodeBlock.js
   function codeCopy(text) {
     function legacy() {
@@ -3055,188 +2979,6 @@
           h('code', { className: p.language ? 'language-' + p.language : undefined }, lines.map(function (l, i) {
             return h('span', { key: i, className: 'gds-cb-line' }, l || ' ');
           })))));
-  }
-
-  // react/components/ColorPicker/ColorPicker.js
-  function hexToHsv(x) {
-    var n = parseInt(x.slice(1), 16);
-    var r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
-    var mx = Math.max(r, g, b), d = mx - Math.min(r, g, b), hue = 0;
-    if (d) {
-      if (mx === r) hue = ((g - b) / d) % 6;
-      else if (mx === g) hue = (b - r) / d + 2;
-      else hue = (r - g) / d + 4;
-      hue *= 60;
-      if (hue < 0) hue += 360;
-    }
-    return { h: hue, s: mx ? d / mx : 0, v: mx };
-  }
-
-  function hsvToHex(c) {
-    function f(n) { var k = (n + c.h / 60) % 6; return c.v - c.v * c.s * Math.max(0, Math.min(k, 4 - k, 1)); }
-    return '#' + [f(5), f(3), f(1)].map(function (v) { var s = Math.round(v * 255).toString(16); return s.length < 2 ? '0' + s : s; }).join('');
-  }
-
-  var HEX = /^#[0-9a-f]{6}$/i;
-
-  var PRESETS = ['#111111', '#5e5e5e', '#c62828', '#9a4a00', '#157030', '#1f5fbf', '#6b3fa0', '#ffffff'];
-
-  function ColorPicker(p) {
-    var t = useT();
-    var auto = useId(), id = p.id || auto;
-    var vs = useControlled(p.value, p.defaultValue || '#111111'), value = vs[0], setValue = vs[1];
-    var hs = useState(function () { return hexToHsv(value); }), hsv = hs[0], setHsv = hs[1];
-    var ts = useState(value.toLowerCase()), text = ts[0], setText = ts[1];
-    var os = useState(!!p.defaultOpen), open = os[0], setOpen = os[1];
-    var wrap = useRef(null), btn = useRef(null), area = useRef(null), hue = useRef(null);
-    useDismiss(wrap, open, function () { setOpen(false); });
-
-    useEffect(function () {
-      if (value.toLowerCase() !== hsvToHex(hsv)) setHsv(hexToHsv(value));
-      setText(value.toLowerCase());
-    }, [value]);
-
-    function commit(c) {
-      var x = hsvToHex(c);
-      setHsv(c);
-      setValue(x);
-      setText(x);
-      if (p.onChange) p.onChange(x);
-    }
-    function drag(ref, fn) {
-      return {
-        onPointerDown: function (e) { ref.current.setPointerCapture(e.pointerId); fn(e, ref.current.getBoundingClientRect()); },
-        onPointerMove: function (e) { if (e.buttons & 1) fn(e, ref.current.getBoundingClientRect()); }
-      };
-    }
-    function onArea(e, r) { commit({ h: hsv.h, s: clamp((e.clientX - r.left) / r.width), v: 1 - clamp((e.clientY - r.top) / r.height) }); }
-    function onHue(e, r) { commit({ h: Math.min(359.9, clamp((e.clientX - r.left) / r.width) * 360), s: hsv.s, v: hsv.v }); }
-    function areaKey(e) {
-      var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
-      if (!d) return;
-      e.preventDefault();
-      var m = e.shiftKey ? 0.1 : 0.01;
-      commit({ h: hsv.h, s: clamp(hsv.s + d[0] * m), v: clamp(hsv.v + d[1] * m) });
-    }
-    function hueKey(e) {
-      var d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
-      if (!d) return;
-      e.preventDefault();
-      commit({ h: (hsv.h + d * (e.shiftKey ? 10 : 1) + 360) % 360, s: hsv.s, v: hsv.v });
-    }
-    var pure = hsvToHex({ h: hsv.h, s: 1, v: 1 });
-
-    return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
-      h('div', { className: 'gds-pop-wrap', ref: wrap },
-        h('button', {
-          type: 'button', id: id, ref: btn, disabled: p.disabled,
-          className: 'gds-input gds-trigger', 'aria-haspopup': 'dialog', 'aria-expanded': open,
-          onClick: function () { setOpen(!open); }
-        },
-          h('span', { className: 'gds-color-val' }, h('span', { className: 'gds-swatch', style: { background: value } }), h('span', { className: 'gds-mono' }, value.toLowerCase())),
-          h(Icon, { name: 'caret' })),
-        open && h('div', {
-          className: 'gds-pop gds-color', role: 'dialog', 'aria-label': p.label || t('colorPicker.label'),
-          onKeyDown: function (e) { if (e.key === 'Escape') { e.preventDefault(); setOpen(false); if (btn.current) btn.current.focus(); } }
-        },
-          h('div', Object.assign({
-            ref: area, className: 'gds-color-area', role: 'slider', tabIndex: 0,
-            'aria-label': t('colorPicker.area'),
-            'aria-valuetext': t('colorPicker.areaValue', { s: Math.round(hsv.s * 100), v: Math.round(hsv.v * 100) }),
-            style: { backgroundColor: pure }, onKeyDown: areaKey
-          }, drag(area, onArea)),
-            h('span', { className: 'gds-color-thumb', style: { left: hsv.s * 100 + '%', top: (1 - hsv.v) * 100 + '%', background: value } })),
-          h('div', Object.assign({
-            ref: hue, className: 'gds-color-hue', role: 'slider', tabIndex: 0,
-            'aria-label': t('colorPicker.hue'), 'aria-valuemin': 0, 'aria-valuemax': 360, 'aria-valuenow': Math.round(hsv.h),
-            onKeyDown: hueKey
-          }, drag(hue, onHue)),
-            h('span', { className: 'gds-color-thumb gds-color-thumb--bar', style: { left: hsv.h / 360 * 100 + '%', background: pure } })),
-          h('div', { className: 'gds-color-presets' }, (p.presets || PRESETS).map(function (c) {
-            return h('button', {
-              key: c, type: 'button', className: 'gds-color-preset', 'aria-label': c,
-              'aria-pressed': c.toLowerCase() === value.toLowerCase(), style: { background: c },
-              onClick: function () { commit(hexToHsv(c)); }
-            });
-          })),
-          h('input', {
-            className: 'gds-input gds-mono', 'aria-label': t('colorPicker.hex'), value: text, spellCheck: false,
-            onChange: function (e) {
-              var t = e.target.value, x = t.charAt(0) === '#' ? t : '#' + t;
-              setText(t);
-              if (HEX.test(x)) commit(hexToHsv(x));
-            },
-            onBlur: function () { setText(value.toLowerCase()); }
-          }))));
-  }
-
-  // react/components/Combobox/Combobox.js
-  function Combobox(p) {
-    var t = useT();
-    var auto = useId(), id = p.id || auto;
-    var opts = p.options || [];
-    var vs = useControlled(p.value, p.defaultValue), value = vs[0], setValue = vs[1];
-    var selected = opts.find(function (o) { return o.value === value; });
-    var qs = useState(p.defaultQuery != null ? p.defaultQuery : (selected ? selected.label : '')), query = qs[0], setQuery = qs[1];
-    var os = useState(!!p.defaultOpen), open = os[0], setOpen = os[1];
-    var as = useState(0), active = as[0], setActive = as[1];
-    var wrap = useRef(null), list = useRef(null);
-    useDismiss(wrap, open, function () { setOpen(false); });
-    var q = norm(query.trim());
-    var shown = !q || (selected && query === selected.label) ? opts : opts.filter(function (o) { return norm(o.label).indexOf(q) >= 0; });
-
-    useEffect(function () {
-      var l = list.current; if (!open || !l) return;
-      var el = l.children[active]; if (!el) return;
-      if (el.offsetTop < l.scrollTop) l.scrollTop = el.offsetTop;
-      else if (el.offsetTop + el.offsetHeight > l.scrollTop + l.clientHeight) l.scrollTop = el.offsetTop + el.offsetHeight - l.clientHeight;
-    }, [active, open]);
-
-    function choose(o) {
-      if (!o || o.disabled) return;
-      setValue(o.value);
-      setQuery(o.label);
-      if (p.onChange) p.onChange(o.value);
-      setOpen(false);
-    }
-    function onKey(e) {
-      if (e.key === 'ArrowDown') { e.preventDefault(); if (!open) { setOpen(true); setActive(0); } else setActive(Math.min(active + 1, shown.length - 1)); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(Math.max(active - 1, 0)); }
-      else if (e.key === 'Enter') { if (open && shown[active]) { e.preventDefault(); choose(shown[active]); } }
-      else if (e.key === 'Escape') { if (open) { e.preventDefault(); setOpen(false); } else setQuery(''); }
-    }
-    function mark(o) {
-      var i = q ? norm(o.label).indexOf(q) : -1;
-      if (i < 0) return o.label;
-      return [o.label.slice(0, i), h('mark', { key: 'm', className: 'gds-match' }, o.label.slice(i, i + q.length)), o.label.slice(i + q.length)];
-    }
-
-    return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
-      h('div', { className: 'gds-pop-wrap', ref: wrap },
-        h('div', { className: 'gds-combo' },
-          h(Icon, { name: 'search', className: 'gds-combo-icon' }),
-          h('input', {
-            id: id, className: 'gds-input gds-combo-input', role: 'combobox', autoComplete: 'off',
-            'aria-autocomplete': 'list', 'aria-expanded': open, 'aria-controls': id + '-l',
-            'aria-activedescendant': open && shown[active] ? id + '-o' + active : undefined,
-            'aria-invalid': p.error ? true : undefined,
-            'aria-describedby': (p.error || p.hint) ? id + '-d' : undefined,
-            placeholder: p.placeholder, value: query, disabled: p.disabled,
-            onChange: function (e) { setQuery(e.target.value); setOpen(true); setActive(0); },
-            onClick: function () { setOpen(true); },
-            onKeyDown: onKey
-          })),
-        open && h('ul', { id: id + '-l', role: shown.length ? 'listbox' : 'presentation', ref: list, className: 'gds-pop gds-list' },
-          shown.length ? shown.map(function (o, i) {
-            return h('li', {
-              key: o.value, id: id + '-o' + i, role: 'option',
-              'aria-selected': o.value === value, 'aria-disabled': o.disabled || undefined,
-              className: cx('gds-option', i === active && 'is-active'),
-              onPointerMove: function () { if (!o.disabled) setActive(i); },
-              onPointerDown: function (e) { e.preventDefault(); },
-              onClick: function () { choose(o); }
-            }, h('span', null, mark(o)), o.value === value && h(Icon, { name: 'check' }));
-          }) : h('li', { className: 'gds-option gds-empty', role: 'presentation' }, p.emptyText || t('combobox.empty')))));
   }
 
   // react/components/Command/Command.js
@@ -3334,260 +3076,11 @@
         h(Menu, { items: p.items, autoFocus: !!pos.user, label: p.label, style: { top: 0, left: 0 }, onClose: function () { setPos(null); } })));
   }
 
-  // react/components/CpfInput/CpfInput.js
-  var BR_CPF_MASK = '000.000.000-00';
-
-  function isCpf(value) {
-    var d = brDigits(value);
-    if (d.length !== 11 || /^(\d)\1+$/.test(d)) return false;
-    for (var t = 9; t < 11; t++) {
-      var s = 0;
-      for (var i = 0; i < t; i++) s += +d.charAt(i) * (t + 1 - i);
-      if ((s * 10) % 11 % 10 !== +d.charAt(t)) return false;
-    }
-    return true;
-  }
-
-  function formatCpf(value) { return brFormat(BR_CPF_MASK, String(value == null ? '' : value)); }
-
-  function CpfInput(p) {
-    return brDocInput(p, { mask: BR_CPF_MASK, length: 11, test: isCpf, key: 'br.cpf.invalid', fallback: 'Invalid CPF' });
-  }
-
   // react/components/DataList/DataList.js
   function DataList(p) {
     return h('dl', { className: cx('gds-datalist', p.className) }, (p.items || []).map(function (it, i) {
       return h('div', { key: i, className: 'gds-datalist-row' }, h('dt', null, it.label), h('dd', null, it.value));
     }));
-  }
-
-  // react/components/DatePicker/DatePicker.js
-  function DatePicker(p) {
-    var t = useT();
-    var auto = useId(), id = p.id || auto;
-    var vs = useControlled(p.value, p.defaultValue || ''), value = vs[0], setValue = vs[1];
-    var selected = fromISO(value);
-    var os = useState(!!p.defaultOpen), open = os[0], setOpen = os[1];
-    var fs = useState(selected || new Date()), focus = fs[0], setFocus = fs[1];
-    var wrap = useRef(null), btn = useRef(null), userOpen = useRef(false);
-    useDismiss(wrap, open, function () { setOpen(false); });
-    var fmt = new Intl.DateTimeFormat(useLocale(p.locale), { day: '2-digit', month: 'short', year: 'numeric' });
-
-    function close() { setOpen(false); if (btn.current) btn.current.focus(); }
-    function toggle() {
-      if (open) { setOpen(false); return; }
-      userOpen.current = true;
-      setFocus(selected || new Date());
-      setOpen(true);
-    }
-    function select(d) {
-      var v = toISO(d);
-      setValue(v);
-      if (p.onChange) p.onChange(v);
-      close();
-    }
-
-    return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
-      h('div', { className: 'gds-pop-wrap', ref: wrap },
-        h('button', {
-          type: 'button', id: id, ref: btn, disabled: p.disabled,
-          className: 'gds-input gds-trigger',
-          'aria-haspopup': 'dialog', 'aria-expanded': open,
-          'aria-invalid': p.error ? true : undefined,
-          'aria-describedby': (p.error || p.hint) ? id + '-d' : undefined,
-          onClick: toggle,
-          onKeyDown: function (e) { if (e.key === 'ArrowDown' && !open) { e.preventDefault(); toggle(); } }
-        },
-          h('span', { className: selected ? 'gds-value gds-tnum' : 'gds-placeholder' }, selected ? fmt.format(selected) : (p.placeholder || t('datePicker.placeholder'))),
-          h(Icon, { name: 'calendar' })),
-        open && h('div', { className: 'gds-pop gds-pop--fit', role: 'dialog', 'aria-label': p.label || t('datePicker.label') },
-          h(Calendar, {
-            value: selected, focus: focus, setFocus: setFocus, onSelect: select, onClose: close,
-            locale: p.locale, weekStart: p.weekStart, min: fromISO(p.min), max: fromISO(p.max),
-            autoFocus: userOpen.current
-          }))));
-  }
-
-  // react/components/DateRangePicker/DateRangePicker.js
-  function datesMonthIndex(d) { return d.getFullYear() * 12 + d.getMonth(); }
-
-  function datesFirst(d) { return new Date(d.getFullYear(), d.getMonth(), 1); }
-
-  function datesPresets(t) {
-    var now = new Date();
-    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    return [
-      { label: t('dateRange.today'), value: { start: toISO(today), end: toISO(today) } },
-      { label: t('dateRange.last7'), value: { start: toISO(addDays(today, -6)), end: toISO(today) } },
-      { label: t('dateRange.last30'), value: { start: toISO(addDays(today, -29)), end: toISO(today) } },
-      { label: t('dateRange.thisMonth'), value: { start: toISO(datesFirst(today)), end: toISO(new Date(today.getFullYear(), today.getMonth() + 1, 0)) } },
-      { label: t('dateRange.lastMonth'), value: { start: toISO(new Date(today.getFullYear(), today.getMonth() - 1, 1)), end: toISO(new Date(today.getFullYear(), today.getMonth(), 0)) } }
-    ];
-  }
-
-  function datesWide() {
-    return typeof window === 'undefined' || !window.matchMedia || window.matchMedia('(min-width: 640px)').matches;
-  }
-
-  function DateRangeMonth(p) {
-    var t = useT();
-    var y = p.month.getFullYear(), m = p.month.getMonth();
-    var first = new Date(y, m, 1), ws = p.weekStart || 0;
-    var lead = (first.getDay() - ws + 7) % 7;
-    var wd = new Intl.DateTimeFormat(p.locale, { weekday: 'short' });
-    var full = new Intl.DateTimeFormat(p.locale, { dateStyle: 'full' });
-    var title = new Intl.DateTimeFormat(p.locale, { month: 'long', year: 'numeric' }).format(first);
-    var today = new Date(), cells = [];
-    for (var i = 0; i < 42; i++) cells.push(addDays(first, i - lead));
-    function nav(dir, label, icon) {
-      return h('button', { type: 'button', className: 'gds-btn gds-btn--ghost gds-cal-nav', 'aria-label': label, onClick: function () { p.onNav(dir); } }, h(Icon, { name: icon }));
-    }
-    var spacer = h('span', { className: 'gds-cal-nav', 'aria-hidden': true });
-    return h('div', { className: 'gds-drp-month' },
-      h('div', { className: 'gds-cal-head' },
-        p.showPrev ? nav(-1, t('calendar.previous'), 'left') : spacer,
-        h('div', { className: 'gds-cal-title', 'aria-live': 'polite' }, title),
-        p.showNext ? nav(1, t('calendar.next'), 'right') : spacer),
-      h('div', { className: 'gds-cal-grid' },
-        cells.slice(0, 7).map(function (d, j) { return h('div', { key: 'w' + j, className: 'gds-cal-wd', 'aria-hidden': true }, wd.format(d)); }),
-        cells.map(function (d) {
-          if (d.getMonth() !== m) return h('div', { key: toISO(d), className: 'gds-drp-pad', 'aria-hidden': true });
-          var isStart = sameDay(d, p.lo), isEnd = sameDay(d, p.hi);
-          var inside = p.lo && p.hi && d > p.lo && d < p.hi;
-          var isToday = sameDay(d, today);
-          return h('button', {
-            key: toISO(d), type: 'button',
-            tabIndex: sameDay(d, p.focus) ? 0 : -1,
-            className: cx('gds-day', inside && 'is-range', isToday && 'is-today'),
-            'aria-pressed': isStart || isEnd,
-            'aria-current': isToday ? 'date' : undefined,
-            'aria-label': full.format(d),
-            disabled: (p.min && d < p.min) || (p.max && d > p.max),
-            onClick: function () { p.onPick(d); },
-            onPointerEnter: function () { p.onHover(d); },
-            onPointerLeave: function () { p.onHover(null); }
-          }, d.getDate());
-        })));
-  }
-
-  function DateRangePicker(p) {
-    var t = useT(), locale = useLocale(p.locale);
-    var auto = useId(), id = p.id || auto;
-    var vs = useControlled(p.value, p.defaultValue || null), value = vs[0], setValue = vs[1];
-    var start = value && fromISO(value.start), end = value && fromISO(value.end);
-    var os = useState(!!p.defaultOpen), open = os[0], setOpen = os[1];
-    var ws = useState(datesWide), wide = ws[0], setWide = ws[1];
-    var vw = useState(datesFirst(start || new Date())), view = vw[0], setView = vw[1];
-    var fs = useState(start || new Date()), focus = fs[0], setFocusRaw = fs[1];
-    var as = useState(null), anchor = as[0], setAnchor = as[1];
-    var hs = useState(null), hover = hs[0], setHover = hs[1];
-    var wrap = useRef(null), btn = useRef(null), months = useRef(null), userOpen = useRef(false);
-    var min = fromISO(p.min), max = fromISO(p.max);
-    var presets = p.presets === false ? [] : (p.presets || datesPresets(t));
-    var span = wide ? 1 : 0;
-    var fmt = new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short', year: 'numeric' });
-    useDismiss(wrap, open, function () { setOpen(false); setAnchor(null); });
-
-    useEffect(function () {
-      if (!window.matchMedia) return;
-      var mq = window.matchMedia('(min-width: 640px)');
-      function on() { setWide(mq.matches); }
-      mq.addEventListener('change', on);
-      return function () { mq.removeEventListener('change', on); };
-    }, []);
-
-    useEffect(function () {
-      var box = months.current; if (!open || !box) return;
-      if (!userOpen.current && !(document.activeElement && box.contains(document.activeElement) && document.activeElement.classList.contains('gds-day'))) return;
-      var b = box.querySelector('.gds-day[tabindex="0"]'); if (b) b.focus({ preventScroll: true });
-    }, [focus.getTime(), open]);
-
-    function reveal(d, v) {
-      var i = datesMonthIndex(d), lo = datesMonthIndex(v);
-      if (i < lo) return datesFirst(d);
-      if (i > lo + span) return datesFirst(addMonths(d, -span));
-      return v;
-    }
-    function setFocus(d) {
-      if (min && d < min) d = min;
-      if (max && d > max) d = max;
-      setFocusRaw(d); setView(reveal(d, view));
-    }
-    function close() { setOpen(false); setAnchor(null); setHover(null); if (btn.current) btn.current.focus(); }
-    function toggle() {
-      if (open) { setOpen(false); setAnchor(null); return; }
-      userOpen.current = true;
-      var f = start || new Date();
-      setFocusRaw(f); setView(datesFirst(f)); setAnchor(null); setOpen(true);
-    }
-    function commit(v) {
-      setValue(v);
-      if (p.onChange) p.onChange(v);
-      close();
-    }
-    function pick(d) {
-      setFocusRaw(d);
-      if (!anchor) { setAnchor(d); return; }
-      var a = anchor < d ? anchor : d, b = anchor < d ? d : anchor;
-      commit({ start: toISO(a), end: toISO(b) });
-    }
-    function nav(dir) {
-      setView(addMonths(view, dir));
-      var f = addMonths(focus, dir);
-      if ((min && f < min) || (max && f > max)) f = focus;
-      setFocusRaw(f);
-    }
-    function onKey(e) {
-      var steps = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
-      var wk = p.weekStart || 0, dow = (focus.getDay() - wk + 7) % 7, d = null;
-      if (steps[e.key] !== undefined) d = addDays(focus, steps[e.key]);
-      else if (e.key === 'PageUp') d = addMonths(focus, -1);
-      else if (e.key === 'PageDown') d = addMonths(focus, 1);
-      else if (e.key === 'Home') d = addDays(focus, -dow);
-      else if (e.key === 'End') d = addDays(focus, 6 - dow);
-      if (d && e.target.classList && e.target.classList.contains('gds-day')) { e.preventDefault(); setFocus(d); }
-    }
-
-    var shown = anchor ? (hover || focus) : null;
-    var lo = start, hi = end;
-    if (anchor) { lo = shown < anchor ? shown : anchor; hi = shown < anchor ? anchor : shown; }
-    var label = start && end ? t('dateRange.to', { start: fmt.format(start), end: fmt.format(end) }) : null;
-    var panels = [view];
-    if (wide) panels.push(addMonths(datesFirst(view), 1));
-
-    return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
-      h('div', {
-        className: 'gds-pop-wrap', ref: wrap,
-        onKeyDown: function (e) { if (e.key === 'Escape' && open) { e.preventDefault(); e.stopPropagation(); close(); } }
-      },
-        h('button', {
-          type: 'button', id: id, ref: btn, disabled: p.disabled,
-          className: 'gds-input gds-trigger',
-          'aria-haspopup': 'dialog', 'aria-expanded': open,
-          'aria-invalid': p.error ? true : undefined,
-          'aria-describedby': (p.error || p.hint) ? id + '-d' : undefined,
-          onClick: toggle,
-          onKeyDown: function (e) { if (e.key === 'ArrowDown' && !open) { e.preventDefault(); toggle(); } }
-        },
-          h('span', { className: label ? 'gds-value gds-tnum' : 'gds-placeholder' }, label || (p.placeholder || t('dateRange.placeholder'))),
-          h(Icon, { name: 'calendar' })),
-        open && h('div', { className: 'gds-pop gds-pop--fit gds-drp', role: 'dialog', 'aria-label': p.label || t('dateRange.label'), onKeyDown: onKey },
-          presets.length > 0 && h('div', { className: 'gds-drp-presets' },
-            presets.map(function (pr) {
-              var v = typeof pr.value === 'function' ? pr.value() : pr.value;
-              var off = (min && fromISO(v.end) < min) || (max && fromISO(v.start) > max);
-              var on = !!value && value.start === v.start && value.end === v.end;
-              return h('button', { key: pr.label, type: 'button', className: 'gds-drp-preset', 'aria-pressed': on, disabled: off, onClick: function () { commit(v); } }, pr.label);
-            })),
-          h('div', { className: 'gds-drp-months', ref: months, onPointerLeave: function () { setHover(null); } },
-            panels.map(function (mo, i) {
-              return h(DateRangeMonth, {
-                key: i, month: mo, focus: focus, lo: lo, hi: hi, min: min, max: max,
-                locale: locale, weekStart: p.weekStart,
-                showPrev: i === 0, showNext: i === panels.length - 1,
-                onNav: nav, onPick: pick, onHover: setHover
-              });
-            })))));
   }
 
   // react/components/DayView/DayView.js
@@ -3823,113 +3316,6 @@
         }, h('span', { className: 'gds-fader-cap' })),
         meter),
       p.showValue !== false && h('output', { className: 'gds-fader-val' }, fmt(value)));
-  }
-
-  // react/components/FileInput/FileInput.js
-  function inputsSize(b) {
-    if (b < 1024) return b + ' B';
-    if (b < 1048576) return (b / 1024).toFixed(b < 10240 ? 1 : 0) + ' KB';
-    return (b / 1048576).toFixed(1) + ' MB';
-  }
-
-  function inputsAccepts(file, accept) {
-    if (!accept) return true;
-    var name = file.name.toLowerCase(), type = (file.type || '').toLowerCase();
-    return accept.split(',').some(function (t) {
-      t = t.trim().toLowerCase();
-      if (!t) return false;
-      if (t.charAt(0) === '.') return name.slice(-t.length) === t;
-      if (t.slice(-2) === '/*') return type.indexOf(t.slice(0, -1)) === 0;
-      return type === t;
-    });
-  }
-
-  function inputsSameFile(a, b) { return a.name === b.name && a.size === b.size && a.lastModified === b.lastModified; }
-
-  function FileInput(p) {
-    var t = useT();
-    var auto = useId(), id = p.id || auto;
-    var fs = useControlled(p.files, p.defaultFiles || []), files = fs[0], setFiles = fs[1];
-    var rs = useState([]), rejected = rs[0], setRejected = rs[1];
-    var os = useState(false), over = os[0], setOver = os[1];
-    var input = useRef(null);
-    var compact = p.variant === 'button';
-    var prog = p.progress || {};
-    var desc = (p.error || p.hint) ? id + '-d' : undefined;
-
-    function commit(next) { setFiles(next); if (p.onChange) p.onChange(next); }
-
-    function add(list) {
-      if (p.disabled) return;
-      var base = p.multiple ? files.slice() : [];
-      var limit = p.multiple ? p.maxFiles : 1;
-      var bad = [], added = 0;
-      Array.prototype.slice.call(list).forEach(function (f) {
-        if (!inputsAccepts(f, p.accept)) bad.push(t('fileInput.rejectType', { name: f.name }));
-        else if (p.maxSize != null && f.size > p.maxSize) bad.push(t('fileInput.rejectSize', { name: f.name, size: inputsSize(p.maxSize) }));
-        else if (base.some(function (x) { return inputsSameFile(x, f); })) return;
-        else if (limit != null && base.length >= limit) bad.push(limit === 1 ? t('fileInput.rejectOne', { name: f.name }) : t('fileInput.rejectLimit', { name: f.name, n: limit }));
-        else { base.push(f); added++; }
-      });
-      setRejected(bad);
-      if (added) commit(base);
-    }
-    function removeAt(i) {
-      setRejected([]);
-      commit(files.filter(function (f, k) { return k !== i; }));
-    }
-    function browse() { if (input.current) input.current.click(); }
-    function hasFiles(e) { return Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0; }
-
-    var native = h('input', {
-      type: 'file', ref: input, className: 'gds-file-native', tabIndex: -1, 'aria-hidden': true,
-      accept: p.accept, multiple: p.multiple, disabled: p.disabled,
-      onChange: function (e) { var l = Array.prototype.slice.call(e.target.files); e.target.value = ''; add(l); }
-    });
-
-    var top;
-    if (compact) {
-      var label = !files.length ? t('fileInput.none') : files.length === 1 ? files[0].name : t('fileInput.count', { n: files.length });
-      top = h('div', { className: 'gds-file-btn' },
-        native,
-        h(Button, { id: id, icon: 'upload', disabled: p.disabled, onClick: browse, 'aria-describedby': desc }, t(p.multiple ? 'fileInput.chooseMany' : 'fileInput.chooseOne')),
-        h('span', { className: cx('gds-file-btn-name', !files.length && 'is-empty'), title: label }, label),
-        files.length > 0 && h(IconButton, {
-          icon: 'close', variant: 'ghost', size: 'sm', disabled: p.disabled,
-          'aria-label': files.length === 1 ? t('fileInput.remove', { name: files[0].name }) : t('fileInput.removeAll'),
-          onClick: function () { setRejected([]); commit([]); }
-        }));
-    } else {
-      top = h('div', {
-        className: cx('gds-drop', over && 'is-over', p.disabled && 'is-disabled'),
-        onDragEnter: function (e) { if (p.disabled || !hasFiles(e)) return; e.preventDefault(); setOver(true); },
-        onDragOver: function (e) { if (p.disabled || !hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; setOver(true); },
-        onDragLeave: function (e) { if (!e.currentTarget.contains(e.relatedTarget)) setOver(false); },
-        onDrop: function (e) { e.preventDefault(); setOver(false); add(e.dataTransfer.files); }
-      },
-        native,
-        h(Icon, { name: 'upload', className: 'gds-drop-icon' }),
-        h('div', { className: 'gds-drop-text' }, t('fileInput.drop') + ' ',
-          h('button', { type: 'button', id: id, className: 'gds-drop-browse', disabled: p.disabled, onClick: browse, 'aria-describedby': desc }, t('fileInput.browse'))));
-    }
-
-    return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
-      top,
-      rejected.length > 0 && h('div', { className: 'gds-file-rejected gds-error', role: 'alert' },
-        rejected.map(function (m, i) { return h('p', { key: i }, m); })),
-      !compact && files.length > 0 && h('ul', { className: 'gds-files', 'aria-label': t('fileInput.list') }, files.map(function (f, i) {
-        var st = prog[f.name], busy = st && (st.status === 'uploading' || (!st.status && st.value != null));
-        return h('li', { key: f.name + i, className: 'gds-file' },
-          h(Icon, { name: 'description', className: 'gds-file-icon' }),
-          h('span', { className: 'gds-file-name', title: f.name }, f.name),
-          h('span', { className: 'gds-file-size gds-mono' }, inputsSize(f.size)),
-          st && h('span', { className: cx('gds-file-status', st.status === 'done' && 'is-done', st.status === 'error' && 'is-error') },
-            busy && st.value != null && h('span', { className: 'gds-mono gds-tnum' }, Math.round(st.value) + '%'),
-            st.status === 'done' && [h(Icon, { key: 'i', name: 'check' }), st.message || t('fileInput.uploaded')],
-            st.status === 'error' && (st.message || t('fileInput.failed'))),
-          h(IconButton, { icon: 'close', variant: 'ghost', size: 'sm', disabled: p.disabled, 'aria-label': t('fileInput.remove', { name: f.name }), onClick: function () { removeAt(i); } }),
-          busy && h(Progress, { className: 'gds-file-bar', value: st.value, label: t('fileInput.uploading', { name: f.name }) }));
-      })));
   }
 
   // react/components/FlowGraph/FlowGraph.js
@@ -6606,63 +5992,6 @@
     }));
   }
 
-  // react/components/MaskedInput/MaskedInput.js
-  // Caret index right after the n-th filled slot.
-  function brCaret(mask, raw, n) {
-    if (n <= 0) return 0;
-    var m = brResolve(mask, raw), k = 0;
-    for (var i = 0; i < m.length; i++) {
-      if (brIsSlot(m.charAt(i)) && ++k === n) return i + 1;
-    }
-    return brFormat(mask, raw).length;
-  }
-
-  function MaskedInput(p) {
-    var auto = useId(), id = p.id || auto;
-    var vs = useControlled(p.value, p.defaultValue || ''), setValue = vs[1];
-    var ts = useState(0), tick = ts[0], setTick = ts[1];
-    var caret = useRef(null);
-    var mask = p.mask, upper = !!p.uppercase;
-    var raw = brClean(mask, String(vs[0] == null ? '' : vs[0]), upper);
-    var digitsOnly = brSlots(brResolve(mask, '')).every(function (s) { return s === '0'; });
-
-    React.useLayoutEffect(function () {
-      var el = document.getElementById(id);
-      if (caret.current != null && el && document.activeElement === el) el.setSelectionRange(caret.current, caret.current);
-      caret.current = null;
-    });
-
-    function onChange(e) {
-      var el = e.target, text = el.value;
-      var type = (e.nativeEvent && e.nativeEvent.inputType) || '';
-      var paste = type === 'insertFromPaste' || type === 'insertFromDrop';
-      var clean = p.sanitize ? p.sanitize(text, paste) : text;
-      var next = brClean(mask, clean, upper), n;
-      if (clean !== text) n = next.length;
-      else {
-        n = brClean(mask, text.slice(0, el.selectionStart), upper).length;
-        // Deleting only a separator leaves the raw value as is: remove the digit next to it instead.
-        if (next === raw && type === 'deleteContentBackward' && n > 0) { next = raw.slice(0, n - 1) + raw.slice(n); n--; }
-        else if (next === raw && type === 'deleteContentForward' && n < raw.length) next = raw.slice(0, n) + raw.slice(n + 1);
-      }
-      caret.current = brCaret(mask, next, n);
-      setTick(tick + 1);
-      if (next === raw) return;
-      setValue(next);
-      if (p.onValueChange) p.onValueChange(next, brFormat(mask, next, upper));
-    }
-
-    var top = inputSplit(omit(p, ['mask', 'value', 'defaultValue', 'onValueChange', 'uppercase', 'sanitize', 'className', 'id']));
-    if (top.nativeProps.readOnly) top.locked = true;
-    top.nativeProps = Object.assign({ type: 'text', inputMode: digitsOnly ? 'numeric' : undefined, autoCapitalize: upper ? 'characters' : undefined }, omit(top.nativeProps, ['readOnly']));
-    return h(Input, Object.assign(top, {
-      id: id,
-      className: cx('gds-masked', p.className),
-      value: brFormat(mask, raw, upper),
-      onChange: onChange
-    }));
-  }
-
   // react/components/Menubar/Menubar.js
   function Menubar(p) {
     var menus = p.menus || [];
@@ -6865,131 +6194,6 @@
                 h('ul', { className: 'gds-month-pop-list' }, evs.map(function (it) { return h('li', { key: it.id }, chip(it, true, true)); })))));
         }));
       }));
-  }
-
-  // react/components/MultiSelect/MultiSelect.js
-  function MultiSelect(p) {
-    var t = useT();
-    var auto = useId(), id = p.id || auto;
-    var opts = p.options || [];
-    var vs = useControlled(p.value, p.defaultValue || []), value = vs[0], setValue = vs[1];
-    var qs = useState(''), query = qs[0], setQuery = qs[1];
-    var os = useState(!!p.defaultOpen), open = os[0], setOpen = os[1];
-    var as = useState(0), active = as[0], setActive = as[1];
-    var ms = useState(''), msg = ms[0], setMsg = ms[1];
-    var wrap = useRef(null), list = useRef(null), input = useRef(null);
-    useDismiss(wrap, open, function () { setOpen(false); });
-
-    function labelOf(v) {
-      var o = opts.find(function (x) { return x.value === v; });
-      return o ? o.label : v;
-    }
-    var raw = query.trim(), q = norm(raw);
-    var full = p.max != null && value.length >= p.max;
-    var items = opts.filter(function (o) {
-      return value.indexOf(o.value) < 0 && (!q || norm(o.label).indexOf(q) >= 0);
-    });
-    if (p.creatable && raw) {
-      var exists = opts.some(function (o) { return norm(o.label) === q || norm(o.value) === q; })
-        || value.some(function (v) { return norm(labelOf(v)) === q; });
-      if (!exists) items = items.concat([{ value: raw, label: raw, create: true }]);
-    }
-    var act = Math.min(active, items.length - 1);
-    var show = open && !full && !p.disabled;
-
-    useEffect(function () {
-      var l = list.current; if (!show || !l) return;
-      var el = l.children[act]; if (!el) return;
-      if (el.offsetTop < l.scrollTop) l.scrollTop = el.offsetTop;
-      else if (el.offsetTop + el.offsetHeight > l.scrollTop + l.clientHeight) l.scrollTop = el.offsetTop + el.offsetHeight - l.clientHeight;
-    }, [act, show]);
-
-    function change(next) { setValue(next); if (p.onChange) p.onChange(next); }
-    function add(it) {
-      if (!it || it.disabled || full) return;
-      change(value.concat([it.value]));
-      setMsg(t('multiSelect.added', { name: it.label }));
-      setQuery('');
-      setActive(0);
-    }
-    function remove(v) {
-      change(value.filter(function (x) { return x !== v; }));
-      setMsg(t('multiSelect.removed', { name: labelOf(v) }));
-      if (input.current) input.current.focus();
-    }
-    function onKey(e) {
-      var k = e.key;
-      if (k === 'ArrowDown') { e.preventDefault(); if (!show) { setOpen(true); setActive(0); } else setActive(Math.min(act + 1, items.length - 1)); }
-      else if (k === 'ArrowUp') { e.preventDefault(); setActive(Math.max(act - 1, 0)); }
-      else if (k === 'Enter') {
-        if (show && items[act]) { e.preventDefault(); add(items[act]); }
-        else if (raw) e.preventDefault();
-      }
-      else if (k === ',' && p.creatable && raw) {
-        e.preventDefault();
-        add(items.filter(function (i) { return i.create; })[0]);
-      }
-      else if (k === 'Backspace' && !query && value.length && !p.disabled) remove(value[value.length - 1]);
-      else if (k === 'Escape') { if (open) { e.preventDefault(); setOpen(false); } else if (query) setQuery(''); }
-    }
-    function mark(o) {
-      var i = q ? norm(o.label).indexOf(q) : -1;
-      if (i < 0) return o.label;
-      return [o.label.slice(0, i), h('mark', { key: 'm', className: 'gds-match' }, o.label.slice(i, i + q.length)), o.label.slice(i + q.length)];
-    }
-
-    return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
-      h('div', {
-        className: 'gds-pop-wrap', ref: wrap,
-        onBlur: function (e) { if (!wrap.current.contains(e.relatedTarget)) setOpen(false); }
-      },
-        h('div', {
-          className: cx('gds-ms', p.error && 'is-invalid', p.disabled && 'is-disabled'),
-          onClick: function (e) { if (p.disabled) return; if (e.target.tagName !== 'BUTTON' && input.current) { input.current.focus(); setOpen(true); } }
-        },
-          value.map(function (v) {
-            var label = labelOf(v);
-            return h('span', { key: v, className: 'gds-tag' },
-              h('span', { className: 'gds-tag-label', title: label }, label),
-              h('button', { type: 'button', className: 'gds-tag-x', disabled: p.disabled, 'aria-label': t('multiSelect.remove', { name: label }), onClick: function () { remove(v); } }, h(Icon, { name: 'close', size: 12 })));
-          }),
-          h('input', {
-            id: id, ref: input, className: 'gds-ms-input', role: 'combobox', autoComplete: 'off',
-            'aria-autocomplete': 'list', 'aria-expanded': show, 'aria-controls': id + '-l',
-            'aria-activedescendant': show && items[act] ? id + '-o' + act : undefined,
-            'aria-invalid': p.error ? true : undefined,
-            'aria-describedby': (p.error || p.hint) ? id + '-d' : undefined,
-            placeholder: value.length ? undefined : p.placeholder, value: query, disabled: p.disabled,
-            onChange: function (e) { setQuery(e.target.value); setOpen(true); setActive(0); },
-            onKeyDown: onKey
-          })),
-        show && h('ul', { id: id + '-l', role: 'listbox', 'aria-multiselectable': true, 'aria-label': p.label, ref: list, className: 'gds-pop gds-list' },
-          items.length ? items.map(function (o, i) {
-            return h('li', {
-              key: (o.create ? 'new:' : '') + o.value, id: id + '-o' + i, role: 'option', 'aria-selected': false, 'aria-disabled': o.disabled || undefined,
-              className: cx('gds-option', i === act && 'is-active'),
-              onPointerMove: function () { if (!o.disabled) setActive(i); },
-              onPointerDown: function (e) { e.preventDefault(); },
-              onClick: function () { add(o); }
-            }, o.create ? h('span', null, t('multiSelect.create', { name: o.label })) : h('span', null, mark(o)), o.create && h(Icon, { name: 'plus' }));
-          }) : h('li', { className: 'gds-option gds-empty', role: 'presentation' }, p.emptyText || t('multiSelect.empty'))),
-        h('div', { className: 'gds-sr', 'aria-live': 'polite' }, msg)));
-  }
-
-  // react/components/NativeSelect/NativeSelect.js
-  function NativeSelect(p) {
-    var auto = useId(), id = p.id || auto;
-    var rest = omit(p, ['label', 'hint', 'error', 'className', 'id', 'options', 'placeholder']);
-    return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
-      h('div', { className: 'gds-native' },
-        h('select', Object.assign({}, rest, {
-          id: id, className: cx('gds-input gds-native-select', p.className),
-          'aria-invalid': p.error ? true : undefined,
-          'aria-describedby': (p.error || p.hint) ? id + '-d' : undefined
-        }),
-          p.placeholder && h('option', { value: '', disabled: true }, p.placeholder),
-          (p.options || []).map(function (o) { return h('option', { key: o.value, value: o.value, disabled: o.disabled }, o.label); })),
-        h(Icon, { name: 'caret', className: 'gds-native-icon' })));
   }
 
   // react/components/NavigationMenu/NavigationMenu.js
@@ -7401,141 +6605,6 @@
     }, body, failed && h('div', { role: 'alert', className: 'gds-pwa-error' }, t('pwa.notify.error', 'Could not turn on notifications. Try again.')));
   }
 
-  // react/components/NumberInput/NumberInput.js
-  function inputsDecimals(n) {
-    var m = String(n).match(/(?:\.(\d+))?(?:e-(\d+))?$/);
-    return (m[1] ? m[1].length : 0) + (m[2] ? +m[2] : 0);
-  }
-
-  function inputsSeps(locale) {
-    var seps = { dec: '.', group: ',' };
-    new Intl.NumberFormat(locale).formatToParts(1000000.1).forEach(function (x) {
-      if (x.type === 'decimal') seps.dec = x.value;
-      else if (x.type === 'group') seps.group = x.value;
-    });
-    return seps;
-  }
-
-  function inputsParse(text, seps) {
-    var s = text.replace(/[\s  ]/g, '');
-    if (!s) return null;
-    if (s.indexOf(seps.dec) >= 0) s = s.split(seps.group).join('').replace(seps.dec, '.');
-    else if (seps.group === '.') { if (/^[+-]?\d{1,3}(\.\d{3})+$/.test(s)) s = s.split('.').join(''); }
-    else s = s.split(seps.group).join('');
-    return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : NaN;
-  }
-
-  function NumberInput(p) {
-    var t = useT();
-    var auto = useId(), id = p.id || auto;
-    var step = p.step || 1, locale = useLocale(p.locale) || 'en-US';
-    var digits = p.precision != null ? p.precision : inputsDecimals(step);
-    var vs = useControlled(p.value, p.defaultValue == null ? null : p.defaultValue), value = vs[0], setValue = vs[1];
-    var seps = inputsSeps(locale);
-    function fmt(n) {
-      if (n == null) return '';
-      return new Intl.NumberFormat(locale, {
-        minimumFractionDigits: p.precision != null ? p.precision : 0,
-        maximumFractionDigits: p.precision != null ? p.precision : Math.max(digits, 10)
-      }).format(n);
-    }
-    var ts = useState(function () { return fmt(value); }), text = ts[0], setText = ts[1];
-    var editing = useRef(false), cur = useRef(value), input = useRef(null), delay = useRef(0), tick = useRef(0);
-    cur.current = value;
-    useEffect(function () { if (!editing.current) setText(fmt(value)); }, [value, locale, p.precision, step]);
-    useEffect(function () { return stop; }, []);
-
-    function clampv(n) {
-      if (p.min != null) n = Math.max(p.min, n);
-      if (p.max != null) n = Math.min(p.max, n);
-      return n;
-    }
-    function snap(n) { return +n.toFixed(digits); }
-    function emit(n) {
-      if (n === cur.current) return false;
-      cur.current = n;
-      setValue(n);
-      if (p.onChange) p.onChange(n);
-      return true;
-    }
-    function stepBy(k) {
-      var n = clampv(snap((cur.current == null ? 0 : cur.current) + k * step));
-      var changed = emit(n);
-      setText(fmt(n));
-      return changed;
-    }
-    function stop() { clearTimeout(delay.current); clearInterval(tick.current); }
-    function start(dir, e) {
-      if (e.button !== 0 || p.disabled || p.readOnly) return;
-      if (e.currentTarget.setPointerCapture) e.currentTarget.setPointerCapture(e.pointerId);
-      if (input.current) input.current.focus();
-      stop();
-      stepBy(dir);
-      delay.current = setTimeout(function () {
-        tick.current = setInterval(function () { if (!stepBy(dir)) stop(); }, 60);
-      }, 400);
-    }
-    function onText(e) {
-      var t = e.target.value, n = inputsParse(t, seps);
-      setText(t);
-      if (n === null) emit(null);
-      else if (!isNaN(n)) emit(n);
-    }
-    function onBlur() {
-      editing.current = false;
-      var n = inputsParse(text, seps);
-      if (n === null) { emit(null); setText(''); }
-      else if (isNaN(n)) setText(fmt(cur.current));
-      else {
-        n = clampv(p.precision != null ? snap(n) : n);
-        emit(n);
-        setText(fmt(n));
-      }
-    }
-    function onKey(e) {
-      if (p.readOnly || e.altKey || e.ctrlKey || e.metaKey) return;
-      var k = e.key;
-      if (k === 'ArrowUp' || k === 'ArrowDown' || k === 'PageUp' || k === 'PageDown') {
-        e.preventDefault();
-        stepBy((k === 'ArrowUp' || k === 'PageUp' ? 1 : -1) * (k.charAt(0) === 'P' ? 10 : 1));
-      } else if ((k === 'Home' && p.min != null) || (k === 'End' && p.max != null)) {
-        e.preventDefault();
-        var n = k === 'Home' ? p.min : p.max;
-        emit(n);
-        setText(fmt(n));
-      }
-    }
-
-    var atMin = value != null && p.min != null && value <= p.min;
-    var atMax = value != null && p.max != null && value >= p.max;
-    function stepper(dir, icon, label, off) {
-      return h(IconButton, {
-        icon: icon, 'aria-label': label, className: 'gds-num-btn', tabIndex: -1, disabled: p.disabled,
-        'aria-disabled': off || p.readOnly || undefined,
-        onMouseDown: function (e) { e.preventDefault(); },
-        onPointerDown: function (e) { start(dir, e); },
-        onPointerUp: stop, onPointerCancel: stop, onLostPointerCapture: stop,
-        onClick: function (e) { if (e.detail === 0 && !off && !p.readOnly) stepBy(dir); }
-      });
-    }
-
-    return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
-      h('div', { className: 'gds-num' },
-        stepper(-1, 'remove', p.decrementLabel || t('numberInput.decrease'), atMin),
-        p.prefix && h('span', { className: 'gds-addon' }, p.prefix),
-        h('input', {
-          id: id, ref: input, className: 'gds-input gds-num-input', type: 'text', role: 'spinbutton', inputMode: 'decimal', autoComplete: 'off',
-          name: p.name, placeholder: p.placeholder, disabled: p.disabled, readOnly: p.readOnly, value: text,
-          'aria-valuenow': value == null ? undefined : value, 'aria-valuemin': p.min, 'aria-valuemax': p.max,
-          'aria-valuetext': value == null ? undefined : fmt(value),
-          'aria-invalid': p.error ? true : undefined,
-          'aria-describedby': (p.error || p.hint) ? id + '-d' : undefined,
-          onFocus: function () { editing.current = true; }, onBlur: onBlur, onChange: onText, onKeyDown: onKey
-        }),
-        p.suffix && h('span', { className: 'gds-addon' }, p.suffix),
-        stepper(1, 'add', p.incrementLabel || t('numberInput.increase'), atMax)));
-  }
-
   // react/components/Pad/Pad.js
   function Pad(p) {
     var t = useT(), auto = useId();
@@ -7629,26 +6698,6 @@
           }, n);
         }),
         h('button', { type: 'button', className: 'gds-btn gds-btn--md gds-btn--icon', 'aria-label': p.nextLabel || t('pagination.next'), disabled: page >= count, onClick: function () { go(page + 1); } }, h(Icon, { name: 'right' }))));
-  }
-
-  // react/components/PhoneInput/PhoneInput.js
-  function brPhoneMask(raw) { return raw.length > 10 ? '(00) 00000-0000' : '(00) 0000-0000'; }
-
-  // Drops the country code from "+55 11 ..." and from pasted "5511..." numbers.
-  function brPhoneStrip(text, paste) {
-    var t = String(text == null ? '' : text), d = brDigits(t);
-    if (/^\s*\+\s*55/.test(t) || (paste && d.length > 11 && d.slice(0, 2) === '55')) return d.slice(2);
-    return t;
-  }
-
-  function formatPhone(value) { return brFormat(brPhoneMask, brPhoneStrip(value, true)); }
-
-  function PhoneInput(p) {
-    return h(MaskedInput, Object.assign({ type: 'tel', inputMode: 'tel', autoComplete: 'tel-national', placeholder: '(00) 00000-0000' }, omit(p, ['showCountryCode']), {
-      mask: brPhoneMask,
-      sanitize: brPhoneStrip,
-      prefix: p.showCountryCode ? '+55' : p.prefix
-    }));
   }
 
   // react/components/PixPayment/PixPayment.js
@@ -7798,8 +6847,8 @@
             action: h(Button, { size: 'sm', onClick: p.onRegenerate }, t('pix.regenerate', 'Generate new code'))
           }, t('pix.expiredHint', 'Generate a new code to pay with Pix.')),
           !built.error && status === 'waiting' && h('div', { className: 'gds-pix-copy' },
-            h(Textarea, {
-              label: t('pix.code.label', 'Pix copy and paste code'), value: built.code, readOnly: true, rows: 4, className: 'gds-pix-code',
+            h(InputTextArea, {
+              label: t('pix.code.label', 'Pix copy and paste code'), value: built.code, locked: true, nativeProps: { rows: 4 }, className: 'gds-pix-code',
               onFocus: function (e) { e.target.select(); }
             }),
             h(Button, { icon: copied ? 'check' : 'content_copy', onClick: copy }, copyLabel),
@@ -8072,24 +7121,6 @@
     }, h('rect', { width: n, height: n, fill: '#fff' }), h('path', { d: pixQrPath(m, 4), fill: '#111' }));
   }
 
-  // react/components/RadioGroup/RadioGroup.js
-  function RadioGroup(p) {
-    var auto = useId(), name = p.name || auto;
-    var vs = useControlled(p.value, p.defaultValue), value = vs[0], setValue = vs[1];
-    return h('fieldset', { className: cx('gds-radios', p.orientation === 'horizontal' && 'is-row', p.className), disabled: p.disabled },
-      p.label && h('legend', { className: 'gds-label' }, p.label),
-      (p.options || []).map(function (o) {
-        return h('label', { key: o.value, className: cx('gds-check', (o.disabled || p.disabled) && 'is-disabled') },
-          h('input', {
-            type: 'radio', name: name, value: o.value, checked: value === o.value, disabled: o.disabled,
-            className: 'gds-check-input',
-            onChange: function () { setValue(o.value); if (p.onChange) p.onChange(o.value); }
-          }),
-          h('span', { className: 'gds-radio-dot', 'aria-hidden': true }),
-          h('span', { className: 'gds-check-label' }, o.label));
-      }));
-  }
-
   // react/components/Resizable/Resizable.js
   function ResizablePanel(p) {
     return h(React.Fragment, null, p.children);
@@ -8247,86 +7278,6 @@
       }));
   }
 
-  // react/components/Select/Select.js
-  function Select(p) {
-    var t = useT();
-    var auto = useId(), id = p.id || auto;
-    var opts = p.options || [];
-    var vs = useControlled(p.value, p.defaultValue), value = vs[0], setValue = vs[1];
-    var os = useState(!!p.defaultOpen), open = os[0], setOpen = os[1];
-    var as = useState(0), active = as[0], setActive = as[1];
-    var wrap = useRef(null), btn = useRef(null), list = useRef(null), userOpen = useRef(false);
-    useDismiss(wrap, open, function () { setOpen(false); });
-    var selected = opts.find(function (o) { return o.value === value; });
-
-    useEffect(function () { if (open && userOpen.current && list.current) list.current.focus({ preventScroll: true }); }, [open]);
-    useEffect(function () {
-      var l = list.current; if (!open || !l) return;
-      var el = l.children[active]; if (!el) return;
-      if (el.offsetTop < l.scrollTop) l.scrollTop = el.offsetTop;
-      else if (el.offsetTop + el.offsetHeight > l.scrollTop + l.clientHeight) l.scrollTop = el.offsetTop + el.offsetHeight - l.clientHeight;
-    }, [active, open]);
-
-    function openList() {
-      var i = opts.findIndex(function (o) { return o.value === value; });
-      setActive(i < 0 ? 0 : i);
-      userOpen.current = true;
-      setOpen(true);
-    }
-    function close() { setOpen(false); if (btn.current) btn.current.focus(); }
-    function choose(o) {
-      if (!o || o.disabled) return;
-      setValue(o.value);
-      if (p.onChange) p.onChange(o.value);
-      close();
-    }
-    function move(dir) {
-      var i = active;
-      for (var k = 0; k < opts.length; k++) { i = (i + dir + opts.length) % opts.length; if (!opts[i].disabled) break; }
-      setActive(i);
-    }
-    function onTrigKey(e) {
-      if (['ArrowDown', 'ArrowUp', 'Enter', ' '].indexOf(e.key) >= 0) { e.preventDefault(); openList(); }
-    }
-    function onListKey(e) {
-      if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
-      else if (e.key === 'Home') { e.preventDefault(); setActive(0); }
-      else if (e.key === 'End') { e.preventDefault(); setActive(opts.length - 1); }
-      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(opts[active]); }
-      else if (e.key === 'Escape') { e.preventDefault(); close(); }
-      else if (e.key === 'Tab') setOpen(false);
-    }
-
-    return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
-      h('div', { className: 'gds-pop-wrap', ref: wrap },
-        h('button', {
-          type: 'button', id: id, ref: btn, disabled: p.disabled,
-          className: 'gds-input gds-trigger',
-          'aria-haspopup': 'listbox', 'aria-expanded': open,
-          'aria-invalid': p.error ? true : undefined,
-          'aria-describedby': (p.error || p.hint) ? id + '-d' : undefined,
-          onClick: function () { if (open) setOpen(false); else openList(); },
-          onKeyDown: onTrigKey
-        },
-          h('span', { className: selected ? 'gds-value' : 'gds-placeholder' }, selected ? selected.label : (p.placeholder || t('select.placeholder'))),
-          h(Icon, { name: 'caret' })),
-        open && h('ul', {
-          className: 'gds-pop gds-list', role: 'listbox', ref: list, tabIndex: -1,
-          'aria-labelledby': id, 'aria-activedescendant': id + '-o' + active,
-          onKeyDown: onListKey
-        }, opts.map(function (o, i) {
-          return h('li', {
-            key: o.value, id: id + '-o' + i, role: 'option',
-            'aria-selected': o.value === value,
-            'aria-disabled': o.disabled || undefined,
-            className: cx('gds-option', i === active && 'is-active'),
-            onPointerMove: function () { if (!o.disabled) setActive(i); },
-            onClick: function () { choose(o); }
-          }, h('span', null, o.label), o.value === value && h(Icon, { name: 'check' }));
-        }))));
-  }
-
   // react/components/SendMatrix/SendMatrix.js
   function audioSendMeter(level, v, unit, min) {
     var gain = unit === 'percent' ? (v <= 0 ? min : 20 * Math.log(v / 100) / Math.LN10) : v;
@@ -8457,23 +7408,6 @@
   // react/components/Skeleton/Skeleton.js
   function Skeleton(p) {
     return h('span', { className: cx('gds-skeleton', p.className), style: { width: p.width, height: p.height }, 'aria-hidden': true });
-  }
-
-  // react/components/Slider/Slider.js
-  function Slider(p) {
-    var auto = useId(), id = p.id || auto;
-    var min = p.min == null ? 0 : p.min, max = p.max == null ? 100 : p.max;
-    var vs = useControlled(p.value, p.defaultValue == null ? min : p.defaultValue), value = vs[0], setValue = vs[1];
-    var pct = (value - min) / (max - min) * 100;
-    return h('div', { className: cx('gds-field', p.className) },
-      (p.label || p.showValue !== false) && h('div', { className: 'gds-slider-head' },
-        p.label && h('label', { className: 'gds-label', htmlFor: id }, p.label),
-        p.showValue !== false && h('output', { className: 'gds-slider-val', htmlFor: id }, p.format ? p.format(value) : value)),
-      h('input', {
-        type: 'range', id: id, min: min, max: max, step: p.step || 1, value: value, disabled: p.disabled,
-        className: 'gds-slider', style: { '--p': pct + '%' },
-        onChange: function (e) { var v = +e.target.value; setValue(v); if (p.onChange) p.onChange(v); }
-      }));
   }
 
   // react/components/Sortable/Sortable.js
@@ -8834,19 +7768,6 @@
       }));
   }
 
-  // react/components/Switch/Switch.js
-  function Switch(p) {
-    var auto = useId(), id = p.id || auto;
-    var vs = useControlled(p.checked, !!p.defaultChecked), on = vs[0], setOn = vs[1];
-    return h('div', { className: cx('gds-switch-row', p.disabled && 'is-disabled', p.className) },
-      h('button', {
-        type: 'button', role: 'switch', id: id, disabled: p.disabled,
-        'aria-checked': on, 'aria-label': p['aria-label'], 'aria-labelledby': p['aria-labelledby'], className: 'gds-switch',
-        onClick: function () { setOn(!on); if (p.onChange) p.onChange(!on); }
-      }, h('span', { className: 'gds-switch-thumb' })),
-      p.label && h('label', { htmlFor: id, className: 'gds-check-label' }, p.label));
-  }
-
   // react/components/TabBar/TabBar.js
   function mobileCount(n) { return n > 99 ? '99+' : String(n); }
 
@@ -9174,19 +8095,6 @@
       current && current.content !== undefined && h('div', { role: 'tabpanel', id: auto + 'p', 'aria-labelledby': auto + 't' + value, tabIndex: 0, className: 'gds-tabpanel' }, current.content));
   }
 
-  // react/components/Textarea/Textarea.js
-  function Textarea(p) {
-    var auto = useId(), id = p.id || auto;
-    var rest = omit(p, ['label', 'hint', 'error', 'className', 'id']);
-    return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
-      h('textarea', Object.assign({ rows: 4 }, rest, {
-        id: id,
-        className: cx('gds-input gds-textarea', p.className),
-        'aria-invalid': p.error ? true : undefined,
-        'aria-describedby': (p.error || p.hint) ? id + '-d' : undefined
-      })));
-  }
-
   // react/components/TilePicker/TilePicker.js
   function TilePicker(p) {
     var multi = p.type === 'checkbox', items = p.items || [], ref = useRef(null);
@@ -9231,77 +8139,6 @@
           h('span', { className: 'gds-tile-title' }, it.label),
           it.description && h('span', { className: 'gds-tile-desc' }, it.description)));
     }));
-  }
-
-  // react/components/TimePicker/TimePicker.js
-  function TimePicker(p) {
-    var t = useT();
-    var auto = useId(), id = p.id || auto;
-    var step = p.step || 15;
-    var vs = useControlled(p.value, p.defaultValue || ''), value = vs[0], setValue = vs[1];
-    var os = useState(!!p.defaultOpen), open = os[0], setOpen = os[1];
-    var wrap = useRef(null), btn = useRef(null), pop = useRef(null), userOpen = useRef(false);
-    useDismiss(wrap, open, function () { setOpen(false); });
-    var parts = value ? value.split(':') : [], hh = parts[0], mm = parts[1];
-    var hours = [], mins = [];
-    for (var i = 0; i < 24; i++) hours.push(pad(i));
-    for (var j = 0; j < 60; j += step) mins.push(pad(j));
-
-    useEffect(function () {
-      if (!open || !pop.current) return;
-      pop.current.querySelectorAll('.gds-time-col').forEach(function (col) {
-        var s = col.querySelector('[aria-pressed="true"]');
-        if (!s) return;
-        var head = col.querySelector('.gds-time-head').offsetHeight, row = s.offsetHeight;
-        var rows = Math.floor((col.clientHeight - head) / row);
-        col.scrollTop = Math.max(0, (s.offsetTop - head) / row - Math.floor((rows - 1) / 2)) * row;
-      });
-      if (userOpen.current) {
-        var f = pop.current.querySelector('[aria-pressed="true"]') || pop.current.querySelector('.gds-time-opt');
-        if (f) f.focus({ preventScroll: true });
-      }
-    }, [open]);
-
-    function close() { setOpen(false); if (btn.current) btn.current.focus(); }
-    function set(nh, nm, done) {
-      var v = nh + ':' + nm;
-      setValue(v);
-      if (p.onChange) p.onChange(v);
-      if (done) close();
-    }
-    function onKey(e) {
-      var t = e.target;
-      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
-      if (t.classList.contains('gds-time-opt') && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
-        e.preventDefault();
-        var n = e.key === 'ArrowDown' ? t.nextElementSibling : t.previousElementSibling;
-        if (n && n.classList.contains('gds-time-opt')) n.focus();
-      }
-    }
-    function column(label, items, current, pick) {
-      return h('div', { className: 'gds-time-col', role: 'group', 'aria-label': label },
-        h('div', { className: 'gds-time-head', 'aria-hidden': true }, label),
-        items.map(function (x) {
-          return h('button', { key: x, type: 'button', className: 'gds-time-opt', 'aria-pressed': x === current, onClick: function () { pick(x); } }, x);
-        }));
-    }
-
-    return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
-      h('div', { className: 'gds-pop-wrap', ref: wrap },
-        h('button', {
-          type: 'button', id: id, ref: btn, disabled: p.disabled,
-          className: 'gds-input gds-trigger',
-          'aria-haspopup': 'dialog', 'aria-expanded': open,
-          'aria-invalid': p.error ? true : undefined,
-          'aria-describedby': (p.error || p.hint) ? id + '-d' : undefined,
-          onClick: function () { if (open) setOpen(false); else { userOpen.current = true; setOpen(true); } },
-          onKeyDown: function (e) { if (e.key === 'ArrowDown' && !open) { e.preventDefault(); userOpen.current = true; setOpen(true); } }
-        },
-          h('span', { className: value ? 'gds-value gds-mono' : 'gds-placeholder' }, value || (p.placeholder || '--:--')),
-          h(Icon, { name: 'clock' })),
-        open && h('div', { className: 'gds-pop gds-time', ref: pop, role: 'dialog', 'aria-label': p.label || t('timePicker.label'), onKeyDown: onKey },
-          column(p.hourLabel || t('timePicker.hour'), hours, hh, function (x) { set(x, mm || mins[0], false); }),
-          column(p.minuteLabel || t('timePicker.minute'), mins, mm, function (x) { set(hh || '09', x, true); }))));
   }
 
   // react/components/Timeline/Timeline.js
@@ -9799,6 +8636,6 @@
   }
 
   window.Grid = Object.assign(window.Grid || {}, {
-    fmt: gridFmt, strings: gridStrings, useField: useField, useForm: useForm, pwa: pwa, Accordion: Accordion, ActionSheet: ActionSheet, Agenda: Agenda, Alert: Alert, AlertDialog: AlertDialog, AppBar: AppBar, AppShell: AppShell, Avatar: Avatar, Badge: Badge, Banner: Banner, BarChart: BarChart, BottomSheet: BottomSheet, Breadcrumb: Breadcrumb, Button: Button, Calendar: CalendarBox, Card: Card, CardGrid: CardGrid, Carousel: Carousel, CepInput: CepInput, formatCep: formatCep, ChannelStrip: ChannelStrip, ChatComposer: ChatComposer, ChatMessage: ChatMessage, ChatThread: ChatThread, Checkbox: Checkbox, ChoiceCards: ChoiceCards, CnpjInput: CnpjInput, isCnpj: isCnpj, formatCnpj: formatCnpj, CodeBlock: CodeBlock, ColorPicker: ColorPicker, Combobox: Combobox, Command: Command, CommandDialog: CommandDialog, ContextMenu: ContextMenu, CpfInput: CpfInput, isCpf: isCpf, formatCpf: formatCpf, DataList: DataList, DatePicker: DatePicker, DateRangePicker: DateRangePicker, DayView: DayView, Dialog: Dialog, DownloadButton: DownloadButton, DropdownMenu: DropdownMenu, EmptyState: EmptyState, Fader: Fader, FileInput: FileInput, FlowGraph: FlowGraph, Form: Form, createForm: createForm, GridProvider: GridProvider, Group: Group, HoldButton: HoldButton, HoverCard: HoverCard, IconButton: IconButton, Input: Input, InputCheckbox: InputCheckbox, InputChoice: InputChoice, InputColor: InputColor, InputCombobox: InputCombobox, InputDate: InputDate, InputDateRange: InputDateRange, InputEmail: InputEmail, InputFile: InputFile, InputMask: InputMask, defineMasks: defineMasks, InputMultiSelect: InputMultiSelect, InputNumber: InputNumber, InputOTP: InputOTP, InputPassword: InputPassword, InputPhoto: InputPhoto, InputRadio: InputRadio, InputSearch: InputSearch, InputSelect: InputSelect, InputSlider: InputSlider, InputSwitch: InputSwitch, InputTel: InputTel, InputTextArea: InputTextArea, InputTime: InputTime, InputUrl: InputUrl, InstallPrompt: InstallPrompt, Kanban: Kanban, Knob: Knob, LineChart: LineChart, List: List, MaskedInput: MaskedInput, Menubar: Menubar, Meter: Meter, MonthView: MonthView, MultiSelect: MultiSelect, NativeSelect: NativeSelect, NavigationMenu: NavigationMenu, NotificationBell: NotificationBell, NotificationCenter: NotificationCenter, NotificationPrompt: NotificationPrompt, NumberInput: NumberInput, Pad: Pad, PadGrid: PadGrid, PageHeader: PageHeader, Pagination: Pagination, PhoneInput: PhoneInput, formatPhone: formatPhone, PixPayment: PixPayment, pixPayload: pixPayload, pixCrc16: pixCrc16, Popover: Popover, Progress: Progress, QrCode: QrCode, RadioGroup: RadioGroup, Resizable: Resizable, ResizablePanel: ResizablePanel, ScheduleToolbar: ScheduleToolbar, SegmentedControl: SegmentedControl, Select: Select, SendMatrix: SendMatrix, Separator: Separator, Sheet: Sheet, Sidebar: Sidebar, Skeleton: Skeleton, Slider: Slider, Sortable: Sortable, Sparkline: Sparkline, Spectrum: Spectrum, Spinner: Spinner, Stat: Stat, Stepper: Stepper, Switch: Switch, TabBar: TabBar, Table: Table, TableToolbar: TableToolbar, Tabs: Tabs, Textarea: Textarea, TilePicker: TilePicker, TimePicker: TimePicker, Timeline: Timeline, Toaster: Toaster, toast: toast, Toggle: Toggle, ToggleGroup: ToggleGroup, Toolbar: Toolbar, Tooltip: Tooltip, Transport: Transport, Tree: Tree, Waveform: Waveform, WeekView: WeekView, XYPad: XYPad
+    fmt: gridFmt, strings: gridStrings, useField: useField, useForm: useForm, isCpf: isCpf, isCnpj: isCnpj, formatCpf: formatCpf, formatCnpj: formatCnpj, formatPhone: formatPhone, formatCep: formatCep, pwa: pwa, Accordion: Accordion, ActionSheet: ActionSheet, Agenda: Agenda, Alert: Alert, AlertDialog: AlertDialog, AppBar: AppBar, AppShell: AppShell, Avatar: Avatar, Badge: Badge, Banner: Banner, BarChart: BarChart, BottomSheet: BottomSheet, Breadcrumb: Breadcrumb, Button: Button, Calendar: CalendarBox, Card: Card, CardGrid: CardGrid, Carousel: Carousel, ChannelStrip: ChannelStrip, ChatComposer: ChatComposer, ChatMessage: ChatMessage, ChatThread: ChatThread, CodeBlock: CodeBlock, Command: Command, CommandDialog: CommandDialog, ContextMenu: ContextMenu, DataList: DataList, DayView: DayView, Dialog: Dialog, DownloadButton: DownloadButton, DropdownMenu: DropdownMenu, EmptyState: EmptyState, Fader: Fader, FlowGraph: FlowGraph, Form: Form, createForm: createForm, GridProvider: GridProvider, Group: Group, HoldButton: HoldButton, HoverCard: HoverCard, IconButton: IconButton, Input: Input, InputCheckbox: InputCheckbox, InputChoice: InputChoice, InputColor: InputColor, InputCombobox: InputCombobox, InputDate: InputDate, InputDateRange: InputDateRange, InputEmail: InputEmail, InputFile: InputFile, InputMask: InputMask, defineMasks: defineMasks, InputMultiSelect: InputMultiSelect, InputNumber: InputNumber, InputOTP: InputOTP, InputPassword: InputPassword, InputPhoto: InputPhoto, InputRadio: InputRadio, InputSearch: InputSearch, InputSelect: InputSelect, InputSlider: InputSlider, InputSwitch: InputSwitch, InputTel: InputTel, InputTextArea: InputTextArea, InputTime: InputTime, InputUrl: InputUrl, InstallPrompt: InstallPrompt, Kanban: Kanban, Knob: Knob, LineChart: LineChart, List: List, Menubar: Menubar, Meter: Meter, MonthView: MonthView, NavigationMenu: NavigationMenu, NotificationBell: NotificationBell, NotificationCenter: NotificationCenter, NotificationPrompt: NotificationPrompt, Pad: Pad, PadGrid: PadGrid, PageHeader: PageHeader, Pagination: Pagination, PixPayment: PixPayment, pixPayload: pixPayload, pixCrc16: pixCrc16, Popover: Popover, Progress: Progress, QrCode: QrCode, Resizable: Resizable, ResizablePanel: ResizablePanel, ScheduleToolbar: ScheduleToolbar, SegmentedControl: SegmentedControl, SendMatrix: SendMatrix, Separator: Separator, Sheet: Sheet, Sidebar: Sidebar, Skeleton: Skeleton, Sortable: Sortable, Sparkline: Sparkline, Spectrum: Spectrum, Spinner: Spinner, Stat: Stat, Stepper: Stepper, TabBar: TabBar, Table: Table, TableToolbar: TableToolbar, Tabs: Tabs, TilePicker: TilePicker, Timeline: Timeline, Toaster: Toaster, toast: toast, Toggle: Toggle, ToggleGroup: ToggleGroup, Toolbar: Toolbar, Tooltip: Tooltip, Transport: Transport, Tree: Tree, Waveform: Waveform, WeekView: WeekView, XYPad: XYPad
   });
 })();

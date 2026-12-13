@@ -25,7 +25,7 @@ function Login() {
       failed && email && h(G.Alert, {tone: 'danger', title: 'Incorrect email or password'}, 'Check your details and try again, or reset your password.'),
       h(G.InputEmail, {label: 'Email', placeholder: 'ana@acme.com.br', value: email, error: emailError, onValueChange: setEmail}),
       h(G.InputPassword, {label: 'Password', autoComplete: 'current-password', value: pw, onValueChange: setPw}),
-      h('div', {className: 'row'}, h(G.Checkbox, {label: 'Remember me'}), h('a', {href: '#', className: 'gds-link gds-text'}, 'Forgot password?')),
+      h('div', {className: 'row'}, h(G.InputCheckbox, {label: 'Remember me'}), h('a', {href: '#', className: 'gds-link gds-text'}, 'Forgot password?')),
       h(G.Button, {type: 'submit', variant: 'primary', className: 'full', loading: loading}, loading ? 'Signing in' : 'Sign in'),
       h('div', {className: 'or'}, h('hr', {className: 'gds-sep'}), 'or', h('hr', {className: 'gds-sep'})),
       h(G.Button, {className: 'full', icon: 'key'}, 'Continue with SSO')),

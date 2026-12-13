@@ -14,4 +14,4 @@ Selectable tiles with a picture area, a title and a caption, for choosing a wind
 - Roles are `radiogroup` with `radio`, or `group` with `checkbox`. One tab stop; arrows move focus (and select in radio mode), by row with up and down, Home and End jump. Space or Enter selects.
 
 Do: show a real preview of what each tile picks; keep captions to a few words.
-Don't: use it for more than about 30 tiles, or for options that need only text; use `ChoiceCards` or `RadioGroup`.
+Don't: use it for more than about 30 tiles, or for options that need only text; use `Input.Choice` or `Input.Radio`.

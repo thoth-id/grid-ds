@@ -7,4 +7,4 @@ Button that opens a list of actions.
 - Keyboard: Enter, Space or Down opens it; arrows, Home, End move; Esc closes and returns focus.
 
 Do: put destructive items last, after a separator.
-Don't: use it to pick a value; use `Select`.
+Don't: use it to pick a value; use `Input.Select`.

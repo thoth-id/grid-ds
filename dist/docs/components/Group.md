@@ -12,7 +12,7 @@ export interface GroupProps { label?: string; orientation?: 'horizontal' | 'vert
 
 Joins neighbouring controls so they share one border line, the core of the grid look.
 
-- Children: `Button`, `Input`, `Select` or any element with a 1px border. Each overlaps the previous by 1px.
+- Children: `Button`, `Input`, `Input.Select` or any element with a 1px border. Each overlaps the previous by 1px.
 - `orientation`: `horizontal` (default) or `vertical` for stacked fields.
 - `label` becomes the group's `aria-label`.
 

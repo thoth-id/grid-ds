@@ -16,16 +16,16 @@ function Section(p) {
 function Toggle(p) {
   return h('div', {className: 'switch-row'},
     h('div', null, h('div', {className: 'gds-label'}, p.title), h('div', {className: 'gds-hint'}, p.hint)),
-    h(G.Switch, Object.assign({'aria-label': p.title}, p.sw)));
+    h(G.InputSwitch, Object.assign({'aria-label': p.title}, p.sw)));
 }
 var general = h('div', null,
   h(Section, {title: 'Workspace', description: 'How your workspace appears to members.'},
     h(G.Input, {label: 'Workspace name', defaultValue: 'Acme Ltda.'}),
     h(G.Input, {label: 'Address', prefix: 'acme.app/', defaultValue: 'acme', hint: 'Lowercase letters, numbers and dashes.'}),
-    h(G.NativeSelect, {label: 'Time zone', defaultValue: 'sp', options: [{value: 'sp', label: 'America/Sao_Paulo (UTC-3)'}, {value: 'ma', label: 'America/Manaus (UTC-4)'}, {value: 'lis', label: 'Europe/Lisbon (UTC+0)'}]})),
+    h(G.InputSelect, {native: true, label: 'Time zone', defaultValue: 'sp', options: [{value: 'sp', label: 'America/Sao_Paulo (UTC-3)'}, {value: 'ma', label: 'America/Manaus (UTC-4)'}, {value: 'lis', label: 'Europe/Lisbon (UTC+0)'}]})),
   h(Section, {title: 'Notifications', description: 'Choose what we email you about.', className: 'sec-fields toggles'},
-    h(Toggle, {title: 'New orders', hint: 'An email for every order above R$ 1.000,00.', sw: {defaultChecked: true}}),
-    h(Toggle, {title: 'Weekly report', hint: 'Sent on Mondays at 8:00.', sw: {defaultChecked: true}}),
+    h(Toggle, {title: 'New orders', hint: 'An email for every order above R$ 1.000,00.', sw: {defaultValue: true}}),
+    h(Toggle, {title: 'Weekly report', hint: 'Sent on Mondays at 8:00.', sw: {defaultValue: true}}),
     h(Toggle, {title: 'Product updates', hint: 'News about features and changes.', sw: {}})),
   h(Section, {title: 'Danger zone', description: 'Actions here cannot be undone.'},
     h('div', {className: 'danger'},

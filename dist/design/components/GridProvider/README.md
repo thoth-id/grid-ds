@@ -7,7 +7,7 @@ h(Grid.GridProvider, { locale: 'pt-BR', strings: Grid.strings.ptBR }, app)
 ```
 
 - `strings`: a (partial) dictionary keyed by `component.name`. Missing keys fall back to English. `Grid.strings.en` lists every key with its default and `Grid.strings.ptBR` is a complete Brazilian Portuguese dictionary.
-- `locale`: a BCP 47 tag. `Calendar`, `DatePicker`, `DateRangePicker`, `NumberInput` and the charts use it when their own `locale` prop is missing.
+- `locale`: a BCP 47 tag. `Calendar`, `Input.Date`, `Input.DateRange`, `Input.Number` and the charts use it when their own `locale` prop is missing.
 - Override single texts by spreading: `strings: { ...Grid.strings.ptBR, 'dialog.close': 'Sair' }`.
 - A text prop (`placeholder`, `label`, `emptyText`, `previousLabel`...) on a component always wins over the dictionary.
 - Texts with values use `{name}` placeholders, for example `'{n} selected'`. Keys ending in `.one` are used when `n` is 1. `Grid.fmt(template, vars)` fills them in your own code.

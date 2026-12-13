@@ -164,7 +164,7 @@ window.__tests['input_pickers'] = async function () {
 
   w = frame('InputFile'); d = w.document; G = w.Grid; h = w.React.createElement;
   var fl = [], fref = w.React.createRef(), vref = w.React.createRef(), nclicks = [];
-  box = mount(w, h(G.Input.File, { ref: fref, label: 'One', name: 'single', accept: '.pdf', maxSize: 1000, onValueChange: function (v) { fl.push(v); } }));
+  box = mount(w, h(G.Input.File, { ref: fref, label: 'One', name: 'single', accept: ['.pdf'], maxSize: 1000, onValueChange: function (v) { fl.push(v); } }));
   await wait();
   var fin = box.querySelector('input[type=file]');
   var fbtn = box.querySelector('.gds-drop-browse');
@@ -180,6 +180,28 @@ window.__tests['input_pickers'] = async function () {
   is('file_input_kept', [fin.files.length, fin.files[0] && fin.files[0].name], [1, 'b.pdf']);
   box.querySelector('.gds-file button').click(); await wait();
   is('file_single_clear', [fl[2], fin.files.length], [null, 0]);
+
+  var ac = [], abox = mount(w, h('div', null,
+    h(G.Input.File, { label: 'Vec', accept: ['.SVG', ' .pdf '], onValueChange: function (v) { ac.push(v); } }),
+    h(G.Input.File, { label: 'Img', accept: ['image/*'] }),
+    h(G.Input.File, { label: 'Any', accept: '*' })));
+  await wait();
+  var ains = abox.querySelectorAll('input[type=file]');
+  is('file_accept_attr', [ains[0].accept, ains[1].accept, ains[2].accept], ['.svg,.pdf', 'image/*', '']);
+  function dropFiles(zone, files) {
+    var ev = new w.Event('drop', { bubbles: true, cancelable: true });
+    ev.dataTransfer = { types: ['Files'], files: files };
+    zone.dispatchEvent(ev);
+  }
+  var azones = abox.querySelectorAll('.gds-drop');
+  dropFiles(azones[0], [file('Logo.SVG', 5, 'image/svg+xml'), file('a.png', 5, 'image/png')]); await wait();
+  is('file_accept_drop_ext', [ac.length, ac[0] && ac[0].name, abox.querySelector('.gds-file-rejected').textContent], [1, 'Logo.SVG', 'a.png: file type not accepted']);
+  dropFiles(azones[1], [file('x.txt', 5, 'text/plain')]); await wait();
+  is('file_accept_drop_mime_rejected', [azones[1].parentNode.querySelectorAll('.gds-file').length, azones[1].parentNode.querySelector('.gds-file-rejected').textContent], [0, 'x.txt: file type not accepted']);
+  dropFiles(azones[1], [file('x.webp', 5, 'image/webp')]); await wait();
+  is('file_accept_drop_mime', azones[1].parentNode.querySelector('.gds-file-name').textContent, 'x.webp');
+  dropFiles(azones[2], [file('x.bin', 5, '')]); await wait();
+  is('file_accept_any', azones[2].parentNode.querySelector('.gds-file-name').textContent, 'x.bin');
 
   var ml = [], mref = w.React.createRef();
   var mbox = mount(w, h(G.Input.File, { ref: mref, label: 'Many', name: 'many', multiple: true, maxFiles: 2, onValueChange: function (v) { ml.push(v); } }));

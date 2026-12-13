@@ -7,9 +7,9 @@ function inputFileSize(b) {
 
 // The only place that reads `accept`: the native attribute and the check of a dropped file.
 function inputFileAccept(accept) {
-  var rules = accept ? accept.split(',').map(function (s) { return s.trim().toLowerCase(); }).filter(Boolean) : [];
+  var rules = Array.isArray(accept) ? accept.map(function (s) { return String(s).trim().toLowerCase(); }).filter(function (r) { return r && r !== '*' && r !== '*/*'; }) : [];
   return {
-    attr: accept || undefined,
+    attr: rules.length ? rules.join(',') : undefined,
     allows: function (file) {
       if (!rules.length) return true;
       var name = file.name.toLowerCase(), type = (file.type || '').toLowerCase();

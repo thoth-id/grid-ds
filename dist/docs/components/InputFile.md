@@ -7,7 +7,9 @@ Import: `import { InputFile } from '@thoth-dev/grid-ds';`
 A dashed drop zone with a real "browse" button, and a joined list of the chosen files below it. Also exported as `InputFile`.
 
 - `value`/`defaultValue` hold a `File` or `null`. With `multiple` they hold a `File[]`. `onValueChange(value)` gets the same shape; removing the last file gives `null` (or `[]` with `multiple`).
-- `accept` uses the native format (`.pdf,image/*`). `maxSize` (bytes) and `maxFiles` are checked on drop and on browse.
+- `accept` is an array of extensions, MIME types or `'*'` for any file: `['.svg', '.pdf']`, `['image/*']`. Extensions match the file name without case, `image/*` matches the whole family. Grid builds the native attribute (`.svg,.pdf`) for the dialog and applies the same filter to dropped files, which the native attribute does not filter. `maxSize` (bytes) and `maxFiles` are checked on drop and on browse.
+- Files with no MIME type (the browser could not tell) only match extension rules.
+- `accept` is a convenience, not security: the server must validate the type and size again.
 - Rejected files are not added. A danger message says why for each one (type, size or limit) and is announced to screen readers.
 - `progress` is an object keyed by file name: `{value, status: 'uploading' | 'done' | 'error', message}`. It draws a progress bar, a percentage and a status next to the size.
 - Each row shows the name, the size in KB or MB (mono) and a remove button.

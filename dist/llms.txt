@@ -124,6 +124,7 @@ Read the rules below before writing UI, then open the doc of each component you 
 - [InputMultiSelect](docs/components/InputMultiSelect.md): A tags input.
 - [InputNumber](docs/components/InputNumber.md): A number field with joined minus and plus buttons.
 - [InputOTP](docs/components/InputOTP.md): Also exported as `InputOTP`.
+- [InputPhoto](docs/components/InputPhoto.md): Takes a photo with the device camera inside the page: no file dialog, no `capture` attribute.
 - [InputRadio](docs/components/InputRadio.md): One choice from 2 to 5 visible options.
 - [InputSelect](docs/components/InputSelect.md): Single choice from a short list, opened as a square listbox under the trigger.
 - [InputSlider](docs/components/InputSlider.md): Native range input with a square thumb and a filled track.

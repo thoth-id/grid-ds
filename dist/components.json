@@ -1010,6 +1010,14 @@
       "doc": "docs/components/InputOTP.md"
     },
     {
+      "name": "InputPhoto",
+      "group": "Forms",
+      "summary": "Takes a photo with the device camera inside the page: no file dialog, no `capture` attribute.",
+      "import": "import { InputPhoto } from '@thoth-dev/grid-ds'",
+      "props": [],
+      "doc": "docs/components/InputPhoto.md"
+    },
+    {
       "name": "InputRadio",
       "group": "Forms",
       "summary": "One choice from 2 to 5 visible options.",

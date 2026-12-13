@@ -1,6 +1,6 @@
 export interface InputFileOwnProps {
-  /** Same format as the native attribute: ".pdf,image/*" */
-  accept?: string;
+  /** Extensions, MIME types or `'*'` for any file: `['.svg', '.pdf']`, `['image/*']`. Filters the dialog and dropped files. */
+  accept?: readonly string[] | '*';
   /** Bytes */
   maxSize?: number;
   maxFiles?: number;

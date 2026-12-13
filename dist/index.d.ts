@@ -15,7 +15,7 @@ export type GridStringKey =
   | 'stepper.error' | 'fileInput.none' | 'fileInput.count' | 'fileInput.chooseOne' | 'fileInput.chooseMany'
   | 'fileInput.remove' | 'fileInput.removeAll' | 'fileInput.drop' | 'fileInput.browse' | 'fileInput.list'
   | 'avatar.label' | 'fileInput.uploaded' | 'fileInput.failed' | 'fileInput.uploading' | 'fileInput.rejectType'
-  | 'fileInput.rejectSize' | 'fileInput.rejectOne' | 'fileInput.rejectLimit' | 'download.label' | 'download.progress'
+  | 'fileInput.rejectSize' | 'fileInput.rejectOne' | 'fileInput.rejectLimit' | 'photo.take' | 'photo.capture' | 'photo.use' | 'photo.retake' | 'photo.remove' | 'photo.cancel' | 'photo.switch' | 'photo.camera' | 'photo.alt' | 'photo.preview' | 'photo.starting' | 'photo.denied' | 'photo.busy' | 'photo.noCamera' | 'photo.insecure' | 'photo.failed' | 'photo.gone' | 'download.label' | 'download.progress'
   | 'download.done' | 'download.retry' | 'download.failed' | 'numberInput.decrease' | 'numberInput.increase'
   | 'input.showPassword' | 'input.clearSearch' | 'input.invalidEmail' | 'input.invalidUrl'
   | 'multiSelect.remove' | 'multiSelect.added' | 'multiSelect.removed' | 'multiSelect.create' | 'multiSelect.empty'
@@ -998,8 +998,8 @@ export declare const InputEmail: React.ForwardRefExoticComponent<InputEmailProps
 export interface InputNamespace { Email: typeof InputEmail }
 
 export interface InputFileOwnProps {
-  /** Same format as the native attribute: ".pdf,image/*" */
-  accept?: string;
+  /** Extensions, MIME types or `'*'` for any file: `['.svg', '.pdf']`, `['image/*']`. Filters the dialog and dropped files. */
+  accept?: readonly string[] | '*';
   /** Bytes */
   maxSize?: number;
   maxFiles?: number;
@@ -1093,6 +1093,24 @@ export interface InputNamespace { OTP: typeof InputOTP }
 export type InputPasswordProps = InputTextProps<HTMLInputElement, InputAffixProps & { maxLength?: number; minLength?: number }, InputTextNative>;
 export declare const InputPassword: React.ForwardRefExoticComponent<InputPasswordProps & React.RefAttributes<HTMLInputElement>>;
 export interface InputNamespace { Password: typeof InputPassword }
+
+/** A camera the browser can use. `id` works as a `camera` value. */
+export interface InputPhotoCamera {
+  id: string;
+  label: string;
+}
+export interface InputPhotoOwnProps {
+  /** `'back'` (default) or `'front'` pick by direction; any other string is a camera `id` from `onCamerasChange`. Desktops use the camera they have. */
+  camera?: 'front' | 'back' | (string & {});
+  /** Cameras the browser reports. Runs after the camera is allowed, since names are hidden before. Use it for your own picker. */
+  onCamerasChange?: (cameras: InputPhotoCamera[]) => void;
+}
+/** Native attributes of the main button */
+export type InputPhotoNative = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'type'>;
+/** The value is the `File` (JPEG) taken, or `null` */
+export type InputPhotoProps = InputBaseProps<File | null, HTMLButtonElement, InputPhotoOwnProps, InputPhotoNative>;
+export declare const InputPhoto: React.ForwardRefExoticComponent<InputPhotoProps & React.RefAttributes<HTMLButtonElement>>;
+export interface InputNamespace { Photo: typeof InputPhoto }
 
 export type InputRadioProps = InputBaseProps<string | null, HTMLInputElement, {
   options: InputOption[];

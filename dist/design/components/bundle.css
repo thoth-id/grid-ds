@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@20,400,1,0&icon_names=account_balance_wallet,add,add_box,add_to_home_screen,arrow_back,arrow_downward,arrow_drop_down,arrow_left,arrow_right,arrow_upward,attach_file,bar_chart,block,bolt,box,browse,business,calendar_today,call,campaign,cancel,chat_bubble,check,check_circle,close,code,content_copy,delete,description,desktop_windows,done,done_all,download,draft,drag_indicator,edit,email,enterprise,error,explore,favorite,fiber_manual_record,files,filter_list,fitness_center,folder,folder_open,function,graphic_eq,group,headphones,help,home,inbox,info,input,ios_share,key,label,list,local_shipping,lock,logout,mail,menu,mic,more,more_horiz,more_vert,music_note,notifications,notifications_active,notifications_off,output,overview,paid,password,pause,person,person_add,play_arrow,public,radio,receipt_long,refresh,remove,repeat,replay,save,schedule,search,select,send,sensors,settings,share,skip_next,skip_previous,sms,speaker,star,start,step,stop,support_agent,switch,tab,table,terminal,tooltip,tune,upcoming,upload,videocam,visibility,visibility_off,volume_off,volume_up,warning,web&display=block");
+@import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@20,400,1,0&icon_names=account_balance_wallet,add,add_box,add_to_home_screen,arrow_back,arrow_downward,arrow_drop_down,arrow_left,arrow_right,arrow_upward,attach_file,bar_chart,block,bolt,box,browse,business,calendar_today,call,cameraswitch,campaign,cancel,chat_bubble,check,check_circle,close,code,content_copy,delete,description,desktop_windows,done,done_all,download,draft,drag_indicator,edit,email,enterprise,error,explore,favorite,fiber_manual_record,files,filter_list,fitness_center,folder,folder_open,function,graphic_eq,group,headphones,help,home,inbox,info,input,ios_share,key,label,list,local_shipping,lock,logout,mail,menu,mic,more,more_horiz,more_vert,music_note,notifications,notifications_active,notifications_off,output,overview,paid,password,pause,person,person_add,photo_camera,play_arrow,public,radio,receipt_long,refresh,remove,repeat,replay,save,schedule,search,select,send,sensors,settings,share,skip_next,skip_previous,sms,speaker,star,start,step,stop,support_agent,switch,tab,table,terminal,tooltip,tune,upcoming,upload,videocam,visibility,visibility_off,volume_off,volume_up,warning,web&display=block");
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap");
 
 :root{--gds-h:var(--gds-control-md);--gds-fs:14px;--gds-lh:20px;--gds-px:12px;--gds-cell:36px;--gds-tr:32px;--gds-th:28px;--gds-tw:64px;--gds-fast:120ms;--gds-ease:cubic-bezier(.2,0,0,1)}
@@ -879,6 +879,23 @@ button.gds-agenda-row{transition:none!important}
 .gds-otp-cell+.gds-otp-cell{margin-left:-1px}
 .gds-otp-sep{width:8px;height:2px;background:var(--gds-line-strong)}
 .gds-otp .gds-otp-cell{box-sizing:border-box;width:var(--gds-h);height:var(--gds-h);padding:0;font-size:max(var(--gds-fs),16px)}
+
+/* react/components/InputPhoto/InputPhoto.css */
+.gds-photo{display:flex;flex-direction:column;gap:var(--gds-space-2);max-width:360px}
+.gds-photo-frame{position:relative;box-sizing:border-box;aspect-ratio:4/3;overflow:hidden;border:1px solid var(--gds-line-strong);background:var(--gds-surface)}
+.gds-photo-frame.is-live{background:var(--gds-ink)}
+.gds-photo-frame.is-empty{border-style:dashed;background:var(--gds-bg)}
+.gds-photo-media{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.gds-photo-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--gds-space-3);color:var(--gds-ink-muted)}
+.gds-photo-mirror{transform:scaleX(-1)}
+.gds-photo-icon{font-size:32px}
+.gds-photo-status{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:var(--gds-space-2);background:var(--gds-surface);color:var(--gds-ink-muted);font-size:var(--gds-fs)}
+.gds-photo-bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--gds-space-2)}
+.gds-photo-switch{flex:1;min-width:140px}
+.gds-photo-msg{margin:0}
+.gds-photo.is-disabled .gds-photo-frame.is-empty{background:var(--gds-surface);color:var(--gds-ink-subtle);cursor:not-allowed}
+.is-locked .gds-photo-frame,.is-locked .gds-photo-frame.is-empty{border-style:solid;border-color:var(--gds-line)}
+.is-locked .gds-photo-frame.is-empty{background:var(--gds-surface)}
 
 /* react/components/InputRadio/InputRadio.css */
 .is-locked .gds-radios .gds-check{cursor:default}

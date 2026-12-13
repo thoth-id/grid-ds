@@ -13,7 +13,7 @@ export type GridStringKey =
   | 'stepper.error' | 'fileInput.none' | 'fileInput.count' | 'fileInput.chooseOne' | 'fileInput.chooseMany'
   | 'fileInput.remove' | 'fileInput.removeAll' | 'fileInput.drop' | 'fileInput.browse' | 'fileInput.list'
   | 'avatar.label' | 'fileInput.uploaded' | 'fileInput.failed' | 'fileInput.uploading' | 'fileInput.rejectType'
-  | 'fileInput.rejectSize' | 'fileInput.rejectOne' | 'fileInput.rejectLimit' | 'download.label' | 'download.progress'
+  | 'fileInput.rejectSize' | 'fileInput.rejectOne' | 'fileInput.rejectLimit' | 'photo.take' | 'photo.capture' | 'photo.use' | 'photo.retake' | 'photo.remove' | 'photo.cancel' | 'photo.switch' | 'photo.camera' | 'photo.alt' | 'photo.preview' | 'photo.starting' | 'photo.denied' | 'photo.busy' | 'photo.noCamera' | 'photo.insecure' | 'photo.failed' | 'photo.gone' | 'download.label' | 'download.progress'
   | 'download.done' | 'download.retry' | 'download.failed' | 'numberInput.decrease' | 'numberInput.increase'
   | 'input.showPassword' | 'input.clearSearch' | 'input.invalidEmail' | 'input.invalidUrl'
   | 'multiSelect.remove' | 'multiSelect.added' | 'multiSelect.removed' | 'multiSelect.create' | 'multiSelect.empty'

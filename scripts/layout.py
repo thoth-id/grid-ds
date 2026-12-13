@@ -1,6 +1,6 @@
 """Where the sources live, and the order they are pasted into the bundle.
 
-Shared code comes first, then each group in GROUPS order; inside a group `_shared.*` comes first, then the components by name.
+Shared code comes first (SHARED_ORDER, then the rest by name), then the components by name.
 """
 import os
 
@@ -9,15 +9,10 @@ SHARED = ROOT + '/react/shared'
 COMPONENTS = ROOT + '/react/components'
 EXAMPLES = ROOT + '/examples'
 DESIGN = ROOT + '/dist/design'
-GROUPS = ['actions', 'inputs', 'forms', 'dates', 'overlays', 'navigation', 'feedback', 'data', 'charts', 'chat', 'layout', 'mobile', 'audio', 'brazil', 'pwa']
+TESTS = ROOT + '/react/tests'
 EXTS = ['.js', '.css', '.d.ts']
-SHARED_ORDER = ['i18n', 'utils', 'icon', 'hooks', 'field', 'popup', 'check', 'menu', 'hold']
-
-
-def groups_on_disk():
-    found = sorted(d for d in os.listdir(COMPONENTS) if os.path.isdir(f'{COMPONENTS}/{d}'))
-    assert found == sorted(GROUPS), f'groups on disk differ from GROUPS: {found}'
-    return GROUPS
+SHARED_ORDER = ['i18n', 'utils', 'icon', 'hooks', 'field', 'popup', 'check', 'menu', 'hold',
+                'actions', 'inputs', 'forms', 'dates', 'overlays', 'navigation', 'feedback', 'data', 'charts', 'chat', 'layout', 'mobile', 'audio', 'brazil', 'pwa']
 
 
 def _unexpected(folder, allowed):
@@ -27,21 +22,20 @@ def _unexpected(folder, allowed):
 
 
 def component_dirs():
-    """[(group, name, dir)] in paste order."""
+    """[(name, dir)] in paste order."""
+    _unexpected(COMPONENTS, {n for n in os.listdir(COMPONENTS) if os.path.isdir(f'{COMPONENTS}/{n}')})
     out = []
-    for g in groups_on_disk():
-        subdirs = [n for n in sorted(os.listdir(f'{COMPONENTS}/{g}')) if os.path.isdir(f'{COMPONENTS}/{g}/{n}')]
-        _unexpected(f'{COMPONENTS}/{g}', set(subdirs) | {f'_shared{e}' for e in EXTS} | {f'{g}.test.js'})
-        for n in subdirs:
-            d = f'{COMPONENTS}/{g}/{n}'
-            _unexpected(d, {f'{n}{e}' for e in EXTS} | {f'{n}.test.js', 'preview.html', 'README.md'})
-            out.append((g, n, d))
+    for n in sorted(os.listdir(COMPONENTS)):
+        d = f'{COMPONENTS}/{n}'
+        if os.path.isdir(d):
+            _unexpected(d, {f'{n}{e}' for e in EXTS} | {'preview.html', 'README.md'})
+            out.append((n, d))
     return out
 
 
 def previews():
     """{name: folder holding preview.html and README.md}: components first, then the page examples."""
-    found = {n: d for _, n, d in component_dirs() if os.path.isfile(d + '/preview.html')}
+    found = {n: d for n, d in component_dirs() if os.path.isfile(d + '/preview.html')}
     for n in sorted(os.listdir(EXAMPLES)):
         d = f'{EXAMPLES}/{n}'
         if not os.path.isdir(d):
@@ -59,22 +53,17 @@ def sources(ext):
     out = []
     names = sorted((f[:-len(ext)] for f in os.listdir(SHARED) if f.endswith(ext)), key=lambda n: (SHARED_ORDER.index(n) if n in SHARED_ORDER else len(SHARED_ORDER), n))
     out += [(f'react/shared/{n}{ext}', f'{SHARED}/{n}{ext}') for n in names]
-    for g in groups_on_disk():
-        p = f'{COMPONENTS}/{g}/_shared{ext}'
+    for n, d in component_dirs():
+        p = f'{d}/{n}{ext}'
         if os.path.isfile(p):
-            out.append((f'react/components/{g}/_shared{ext}', p))
-        for n in sorted(os.listdir(f'{COMPONENTS}/{g}')):
-            p = f'{COMPONENTS}/{g}/{n}/{n}{ext}'
-            if os.path.isfile(p):
-                out.append((f'react/components/{g}/{n}/{n}{ext}', p))
+            out.append((f'react/components/{n}/{n}{ext}', p))
     return out
 
 
-def tests(group):
-    """Browser test files of a group."""
-    d = f'{COMPONENTS}/{group}'
-    out = [f'{d}/{f}' for f in sorted(os.listdir(d)) if f.endswith('.test.js')]
-    for n in sorted(os.listdir(d)):
-        if os.path.isdir(f'{d}/{n}'):
-            out += [f'{d}/{n}/{f}' for f in sorted(os.listdir(f'{d}/{n}')) if f.endswith('.test.js')]
-    return out
+def suites():
+    """Names of the browser test suites in react/tests."""
+    return sorted(f[:-len('.test.js')] for f in os.listdir(TESTS) if f.endswith('.test.js'))
+
+
+def test_file(suite):
+    return f'{TESTS}/{suite}.test.js'

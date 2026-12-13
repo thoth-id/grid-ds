@@ -11,8 +11,8 @@ Read before changing anything:
 
 - `core/`: `tokens.json`, `base.css` (fonts, density variables, focus, utilities), `rules.md`, `densities.md`, and the files copied into `dist/design/` (`design-system.json`, `package-readme.md`, `cover/`).
 - `react/shared/`: code shared by many components, split by concern (`i18n.js` with the `STRINGS` table, `utils.js`, `icon.js`, `hooks.js`, `field.js`, `menu.js`, `hold.js`), with its `.css` and `.d.ts`.
-- `react/components/<group>/<Name>/`: one folder per component with `<Name>.js`, `<Name>.css`, `<Name>.d.ts`, `preview.html`, `README.md`. A helper used by several components of a group lives in `react/components/<group>/_shared.*`. Groups: actions, inputs, forms, dates, overlays, navigation, feedback, data, charts, chat, layout, mobile, audio, brazil, pwa.
-- `react/components/<group>/<group>.test.js`: browser tests of the group, run by `scripts/check.py <group>`.
+- `react/components/<Name>/`: one folder per component with `<Name>.js`, `<Name>.css`, `<Name>.d.ts`, `preview.html`, `README.md`. The group of a component is only the `<!-- @dsCard group="..." -->` tag on line 1 of its preview. A helper used by several components lives in `react/shared/<group>.{js,css,d.ts}`, named after the family (actions, inputs, forms, dates, overlays, navigation, feedback, data, charts, chat, layout, mobile, audio, brazil, pwa).
+- `react/tests/<suite>.test.js`: browser tests, run by `scripts/check.py <suite>`.
 - `examples/<Name>/`: page examples (`preview.html`, `README.md`), not exported components.
 - `pwa/`, `agents/skill/grid-ui/`, `scripts/`: PWA templates and CLI, the Agent Skill, the Python build and checks.
 - Edit only those sources, plus `dist/README.md`. Never edit generated files: `dist/` (the npm package) and `dist/design/` (the Claude Design export). Rebuild them with the scripts.
@@ -31,11 +31,11 @@ Read before changing anything:
 ## Before saying a change works
 
 ```fish
-python3 -I scripts/verify.py --quick   # build, previews light and dark, group tests, pwa templates, accessibility
+python3 -I scripts/verify.py --quick   # build, previews light and dark, test suites, pwa templates, accessibility
 python3 -I scripts/verify.py           # also every density and the screenshot comparison
 ```
 
-Look at the screenshots of what you changed (`python3 -I scripts/check.py <group> --comp <Name> --theme dark --density comfortable` prints the path) in light and dark. Update the component README and `core/rules.md` when behaviour or usage changes.
+Look at the screenshots of what you changed (`python3 -I scripts/check.py <suite> --comp <Name> --theme dark --density comfortable` prints the path) in light and dark. Update the component README and `core/rules.md` when behaviour or usage changes.
 
 ## Commits
 

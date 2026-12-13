@@ -1,4 +1,4 @@
-/* @last */
+/* @after AppShell */
 .gds-pageheader{border-bottom:1px solid var(--gds-line);padding:var(--gds-space-6) var(--gds-space-6) 0}
 .gds-pageheader:not(:has(.gds-pageheader-tabs)){padding-bottom:var(--gds-space-4)}
 .gds-pageheader-crumbs{margin-bottom:var(--gds-space-2);font-size:13px}

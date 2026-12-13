@@ -1,3 +1,4 @@
+/* @after Button */
 .gds-mob-appbar{position:sticky;top:0;z-index:30;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);border-bottom:1px solid var(--gds-line);background:var(--gds-bg);color:var(--gds-ink);font-family:var(--gds-font-sans)}
 .gds-mob-appbar-row{display:flex;align-items:center;gap:var(--gds-space-1);box-sizing:border-box;min-height:56px;padding:0 var(--gds-space-2) 0 var(--gds-space-4)}
 .gds-mob-back{margin-left:calc(var(--gds-space-2) * -1)}

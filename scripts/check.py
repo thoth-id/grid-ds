@@ -1,39 +1,39 @@
-"""Render the component previews of a group in headless Chrome and report errors, test results and a screenshot.
+"""Render component previews in headless Chrome and report errors, test results and a screenshot.
 
-usage: python3 -I scripts/check.py <group|all> [--theme light|dark] [--comp A,B] [--test a,b] [--density compact|comfortable] [--width 900] [--tag name]
-- Builds the whole bundle into harness/<group>/.
-- Previews: every component folder of the group (or --comp), plus the previews that its tests open with frame('<Name>'). Those come first, in
-  the order the tests open them: a preview that animates only while on screen (Meter) must be near the top.
+usage: python3 -I scripts/check.py <suite|all> [--theme light|dark] [--comp A,B] [--test a,b] [--density compact|comfortable] [--width 900] [--tag name]
+- Builds the whole bundle into harness/<suite>/.
+- Previews: the ones that the tests of the suite open with frame('<Name>'), in the order the tests open them (a preview that animates only
+  while on screen, like Meter, must be near the top), then any other preview whose name a test writes as a string, or the ones in --comp.
   `all` renders every preview and runs only the `all` test (every string has English and Portuguese).
-- Tests live next to the components, in react/components/<group>/<group>.test.js. A file registers units with
+- Tests live in react/tests/<suite>.test.js, a suite named after what it covers. A file registers units with
   `window.__tests['name'] = async function () { return {...} }`; they run 600ms after render, one after the other, and their results are printed.
   Use them to click, type and dispatch pointer or keyboard events in the page.
 """
 import argparse, html, json, os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from assemble import build
-from layout import ROOT, COMPONENTS, GROUPS, previews, tests
+from layout import ROOT, previews, suites, test_file
 
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 a = argparse.ArgumentParser()
-a.add_argument('target', help='a group (actions, inputs...) or all'); a.add_argument('--theme', default='light'); a.add_argument('--comp'); a.add_argument('--test')
+a.add_argument('target', help='a test suite (a file in react/tests) or all'); a.add_argument('--theme', default='light'); a.add_argument('--comp'); a.add_argument('--test')
 a.add_argument('--density'); a.add_argument('--width', type=int, default=900); a.add_argument('--tag', help='output folder suffix, so parallel runs do not overwrite each other')
 o = a.parse_args()
-if o.target != 'all' and o.target not in GROUPS:
-    sys.exit(f'unknown group {o.target}; use one of: all, ' + ', '.join(GROUPS))
+if o.target != 'all' and o.target not in suites():
+    sys.exit(f'unknown suite {o.target}; use one of: all, ' + ', '.join(suites()))
 out = f'{ROOT}/harness/{o.target}' + (f'-{o.tag}' if o.tag else '')
 build(out)
 folders = previews()
-test = ''.join(open(f).read() + '\n' for g in (GROUPS if o.target == 'all' else [o.target]) for f in tests(g))
+test = ''.join(open(test_file(g)).read() + '\n' for g in (suites() if o.target == 'all' else [o.target]))
 units = o.test.split(',') if o.test else ['all'] if o.target == 'all' else re.findall(r"window\.__tests\['(\w+)'\]", test)
 if o.comp:
     comps = o.comp.split(',')
 elif o.target == 'all':
     comps = sorted(folders)
 else:
-    wanted = {n for n, d in folders.items() if d.startswith(f'{COMPONENTS}/{o.target}/')} | set(re.findall(r"frame\('(\w+)'\)", test))
-    opened = list(dict.fromkeys(re.findall(r"frame\('(\w+)'\)", test)))
-    comps = [c for c in opened if c in wanted] + sorted(wanted - set(opened))
+    opened = re.findall(r"frame\('(\w+)'\)", test)
+    named = [n for n in re.findall(r"'(\w+)'", test) if n in folders]
+    comps = list(dict.fromkeys(opened + named))
 comps = [c for c in comps if c in folders]
 t = json.load(open(ROOT + '/core/tokens.json'))
 def val(tok, th):

@@ -1,3 +1,4 @@
+/* @after Popover */
 .gds-nc-wrap{vertical-align:middle}
 .gds-nc-pop{width:400px;max-width:calc(100vw - 32px);padding:0}
 .gds-nc{display:flex;flex-direction:column;min-height:0;background:var(--gds-bg);color:var(--gds-ink);font-size:var(--gds-fs);line-height:var(--gds-lh);outline:none}

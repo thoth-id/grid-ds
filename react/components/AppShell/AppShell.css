@@ -1,4 +1,4 @@
-/* @last */
+/* @after Toolbar */
 .gds-shell{display:flex;box-sizing:border-box;height:100vh;min-height:0;background:var(--gds-bg);color:var(--gds-ink)}
 .gds-shell-side{display:flex;flex:none}
 .gds-shell-side .gds-sidebar{height:auto}

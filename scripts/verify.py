@@ -6,7 +6,7 @@ usage: python3 -I scripts/verify.py [--quick]
 import argparse, json, os, subprocess, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from layout import ROOT, GROUPS, tests
+from layout import ROOT, suites
 KNOWN_EMPTY = {'Progress', 'Skeleton'}
 
 
@@ -35,12 +35,12 @@ def previews(theme, density=None):
 
 
 def parts():
-    names = [g for g in GROUPS if tests(g)]
+    names = suites()
     failed = []
     for g in names:
         _, out = run(['scripts/check.py', g])
         if 'THREW' in out or 'Uncaught' in out or 'no result' in out: failed.append(g)
-    return not failed, f'{len(names)} group tests' if not failed else 'failed: ' + ', '.join(failed)
+    return not failed, f'{len(names)} test suites' if not failed else 'failed: ' + ', '.join(failed)
 
 
 def node(path):
@@ -55,7 +55,7 @@ def main():
     steps += [(f'previews {t}', lambda t=t: previews(t)) for t in ('light', 'dark')]
     if not o.quick:
         steps += [(f'previews {t} {d}', lambda t=t, d=d: previews(t, d)) for t in ('light', 'dark') for d in ('compact', 'comfortable')]
-    steps += [('group tests', parts), ('pwa templates', lambda: node('pwa/check.mjs')),
+    steps += [('test suites', parts), ('pwa templates', lambda: node('pwa/check.mjs')),
               ('accessibility', lambda: (lambda r: (r[0] == 0, r[1].strip().splitlines()[-1]))(run(['scripts/a11y.py'])))]
     if not o.quick:
         steps.append(('screenshots', lambda: (lambda r: (r[0] == 0, r[1].strip()[-1500:]))(run(['scripts/visual.py', 'check']))))

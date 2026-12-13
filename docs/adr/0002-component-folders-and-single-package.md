@@ -1,7 +1,9 @@
 # 0002. One folder per component and a single package
 
-- Status: Accepted
+- Status: Accepted, partly superseded by 0003
 - Date: 2026-12-12
+
+The group folders under `react/components/` were replaced by flat component folders in [0003](0003-flat-component-folders.md).
 
 ## Context
 

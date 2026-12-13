@@ -7,9 +7,9 @@ A square, quiet design system: one core and three densities (Product `compact`, 
 | Path | What it is |
 | --- | --- |
 | `core/` | Tokens (`tokens.json`), `base.css` (fonts, density variables, focus, utilities), the design rules (`rules.md`) and the densities (`densities.md`). |
-| `react/shared/` | Code shared by many components: strings and `GridProvider` helpers, utilities, icons, hooks, field and menu. |
-| `react/components/<group>/<Name>/` | One folder per component: `<Name>.js`, `.css`, `.d.ts`, `preview.html` and `README.md`. Groups: actions, inputs, forms, dates, overlays, navigation, feedback, data, charts, chat, layout, mobile, audio, brazil, pwa. |
-| `react/components/<group>/<group>.test.js` | Browser tests of the group, run by `scripts/check.py <group>`. |
+| `react/shared/` | Code shared by many components: strings and `GridProvider` helpers, utilities, icons, hooks, field and menu, plus one `<group>.*` helper file for each family of components (`audio.js`, `charts.css`...). |
+| `react/components/<Name>/` | One folder per component: `<Name>.js`, `.css`, `.d.ts`, `preview.html` and `README.md`. The group of a component is the `@dsCard group` tag on line 1 of its preview. |
+| `react/tests/<suite>.test.js` | Browser tests, run by `scripts/check.py <suite>`. |
 | `examples/` | Page examples (login, dashboard, checkout...), not exported components. |
 | `pwa/` | Service worker, manifest, head snippet and the `grid-pwa` CLI. |
 | `agents/skill/grid-ui/` | The Agent Skill that tells an agent how to use Grid. |
@@ -31,7 +31,7 @@ python3 -I scripts/package.py             # dist/design/package/ (grid.css, toke
 python3 -I scripts/design.py              # the rest of dist/design/ (rules, tokens, a preview and README per component)
 python3 -I scripts/npm.py                 # dist/ (the @thoth-dev/grid-ds package: index.js, index.d.ts, CSS, Tailwind files)
 python3 -I scripts/check.py all           # render every preview in headless Chrome, print errors
-python3 -I scripts/check.py audio --theme dark --density compact   # one group, with its tests
+python3 -I scripts/check.py audio --theme dark --density compact   # one test suite, with its previews
 python3 -I scripts/visual.py update       # render every preview to tests/visual/ (the baseline); --comp A,B for some
 python3 -I scripts/visual.py check        # render to harness/visual/ and compare with the baseline, diffs in harness/visual/diff/
 python3 -I scripts/a11y.py                # axe-core on every preview, light and dark; exit 1 on serious or critical; --json FILE

@@ -6,3 +6,9 @@
 .gds-spinner i:nth-child(4){animation-delay:.5s}
 .gds-spinner i:nth-child(3){animation-delay:.75s}
 @keyframes gds-step{0%{opacity:1}50%,100%{opacity:.2}}
+@media (prefers-reduced-motion:reduce){
+.gds-spinner i{animation-duration:3s}
+.gds-spinner i:nth-child(2){animation-delay:.75s}
+.gds-spinner i:nth-child(4){animation-delay:1.5s}
+.gds-spinner i:nth-child(3){animation-delay:2.25s}
+}

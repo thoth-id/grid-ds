@@ -1013,8 +1013,10 @@ button.gds-agenda-row{transition:none!important}
 .gds-progress--danger .gds-progress-bar{background:var(--gds-danger)}
 .gds-progress.is-indeterminate .gds-progress-bar{width:30%;animation:gds-slide 1.2s var(--gds-ease) infinite}
 @keyframes gds-slide{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
+@keyframes gds-pulse{0%,100%{opacity:.35}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){
 .gds-progress-bar{transition:none}
+.gds-progress.is-indeterminate .gds-progress-bar{width:100%;animation:gds-pulse 2.4s ease-in-out infinite}
 }
 
 /* react/components/Pad/Pad.css */
@@ -1224,6 +1226,12 @@ button.gds-agenda-row{transition:none!important}
 .gds-spinner i:nth-child(4){animation-delay:.5s}
 .gds-spinner i:nth-child(3){animation-delay:.75s}
 @keyframes gds-step{0%{opacity:1}50%,100%{opacity:.2}}
+@media (prefers-reduced-motion:reduce){
+.gds-spinner i{animation-duration:3s}
+.gds-spinner i:nth-child(2){animation-delay:.75s}
+.gds-spinner i:nth-child(4){animation-delay:1.5s}
+.gds-spinner i:nth-child(3){animation-delay:2.25s}
+}
 
 /* react/components/Stat/Stat.css */
 .gds-stat{padding:var(--gds-space-4);gap:var(--gds-space-1)}

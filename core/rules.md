@@ -78,7 +78,7 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 ## Motion
 
 - 120ms, `cubic-bezier(.2,0,0,1)`, for colour, border and the switch thumb. Popovers fade in over 120ms with a 2px drop.
-- No springs, scaling or shimmer. Transitions turn off under `prefers-reduced-motion`; the spinner keeps stepping because it carries meaning.
+- No springs, scaling or shimmer. Transitions turn off under `prefers-reduced-motion`; loaders keep animating, slower and without travel: the spinner steps at a third of the speed and an indeterminate progress bar pulses in place, because they carry meaning.
 
 ## Content
 

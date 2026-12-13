@@ -101,7 +101,7 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 ## Motion
 
 - 120ms, `cubic-bezier(.2,0,0,1)`, for colour, border and the switch thumb. Popovers fade in over 120ms with a 2px drop.
-- No springs, scaling or shimmer. Transitions turn off under `prefers-reduced-motion`; the spinner keeps stepping because it carries meaning.
+- No springs, scaling or shimmer. Transitions turn off under `prefers-reduced-motion`; loaders keep animating, slower and without travel: the spinner steps at a third of the speed and an indeterminate progress bar pulses in place, because they carry meaning.
 
 ## Content
 
@@ -181,7 +181,7 @@ Triggers an action; one `primary` per view, everything else `secondary` or `ghos
 
 - `variant`: `primary` (main action, `primary` fill), `secondary` (default, `line-strong` outline), `ghost` (toolbars, tertiary), `danger` (only for actions that cannot be undone).
 - `size`: `sm`, `md`, `lg`. Leave it unset to follow the density; set it only to match a neighbour.
-- `loading` shows the square spinner and disables the button; keep the label, change it to the ongoing verb ("Saving").
+- `loading` shows the square spinner and disables the button; keep the label, change it to the ongoing verb ("Saving"). Under `prefers-reduced-motion` the spinner keeps stepping, slower.
 - `icon` puts a 16px glyph before the label. Icon-only buttons need `aria-label`.
 - Takes every native button prop; `type` defaults to `button`.
 
@@ -1785,6 +1785,7 @@ export interface ProgressProps { value?: number; label?: string; tone?: Exclude<
 4px bar for a task's progress; indeterminate when there is no `value`.
 
 - `value` (0 to 100), `label` (for screen readers), `tone` (`success`, `warning`, `danger`) for quotas.
+- Indeterminate: the bar slides across the track; under `prefers-reduced-motion` it fills the track and pulses in place.
 
 Do: show the number next to it when it matters ("64%").
 Don't: use for short waits; use `Spinner`.
@@ -1825,6 +1826,7 @@ Four squares that light up in turn; shows that something is in progress.
 - `size`: `sm` (in buttons), `md`, `lg` (page or panel).
 - `label` is read by screen readers (default "Loading"); pass `null` when visible text already says it.
 - Takes the current text colour.
+- Under `prefers-reduced-motion` it keeps stepping at a third of the speed.
 
 Do: show it after about 300ms, and say what is loading.
 Don't: use for content with a known shape; show the layout with empty `surface` blocks instead.

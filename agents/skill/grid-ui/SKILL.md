@@ -28,8 +28,10 @@ Grid is a square, quiet React design system. The package ships its own docs; rea
 - Sentence case. No all-caps labels, no emoji.
 - Font is IBM Plex Sans (Mono for codes and figures). Icons are Material Symbols Sharp names (`download`, `mic`).
 - Brazilian products: wrap the app in `GridProvider` with `locale="pt-BR"` and `strings={strings.ptBR}`, and write your own UI text in Portuguese with correct accents.
-- Brazilian fields use `Input.Mask` (`cpf`, `cnpj`, `cep`) and `Input.Tel`, not a plain `Input` with a hand-made mask.
-- Forms use `createForm(schema)` (or `Form`) with `Input.X` fields that have a `name`, and `Form.Submit`, `Form.Reset`, `Form.Error`. Do not write your own validation state.
+- Every field is `Input` or a variation: `Input.Email`, `Input.Select`, `Input.Date`, `Input.Number`, `Input.Checkbox`... Never a plain `Input` with a `type`, and no `readOnly`: use `locked`. Values go through `value`, `defaultValue` and `onValueChange`; rare native attributes go in `nativeProps`.
+- Brazilian fields use `Input.Mask` (`cpf`, `cnpj`, `cep`) and `Input.Tel`, not a plain `Input` with a hand-made mask. Masks of the app (a plate, a SKU) are registered once with `defineMasks`, passed as `GridProvider masks` and used by name in `Input.Mask`; a one-off pattern can be a string such as `"00/00/0000"`.
+- Forms use `createForm(schema)`: `const f = createForm({...})`, then `f.Form`, `f.Input.X` with a `name` (nested with `f.Scope` and `f.List`), `f.Submit`, `f.Reset` and `f.Error`. Rules come from the field props (`required`, `min`, `maxLength`, `validate`) or the schema. Do not write your own validation state.
+- Next.js Server Components: `Input.X` fails there, so import the prefixed export (`InputEmail`, `InputSelect`, `InputMask`...).
 - Density comes from `data-gds-density` on `<html>`. Do not size controls by hand; leave `size` unset unless matching a neighbour.
 - On touch apps never mix in `control-sm`; keep inputs at 16px.
 
@@ -42,7 +44,7 @@ Skip what the project already has.
 - `<html data-gds-theme="light" data-gds-density="compact">`. `data-gds-theme` is `light` or `dark`. `data-gds-density` is `compact` (Product), `comfortable` (App) or absent (Site).
 - Wrap the app in `GridProvider` (language and locale for dates, numbers and charts).
 - Icons: `grid.css` loads the whole Material Symbols font. In production add `&icon_names=` with only the names used to the font URL.
-- `Input.DateRange` reads `window` while rendering: render it on the client only.
+- `Input.DateRange` checks the screen width in the browser, so on a phone its popover can differ from the server markup; that is the only SSR caveat.
 - For an installable app, see "Install and notifications" in `node_modules/@thoth-dev/grid-ds/README.md`.
 
 ## Check the result

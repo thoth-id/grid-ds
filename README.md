@@ -17,7 +17,7 @@ A square, quiet design system: one core and three densities (Product `compact`, 
 | `tests/visual/` | Screenshot baseline. |
 | `dist/` | Generated npm package (`@thoth-dev/grid-ds`), committed. `dist/design/` is the generated Claude Design export and is left out of the package. |
 | `docs/adding-a-component.md` | Rules for adding a component. |
-| `docs/adr/` | Architecture decisions (package name and prefix, source layout). |
+| `docs/adr/` | Architecture decisions (package name and prefix, source layout, flat component folders, `createForm`). |
 
 ## Commands
 

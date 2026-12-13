@@ -25,6 +25,24 @@ export function Save() {
 }
 ```
 
+Fields are `Input` and its variations (`Input.Email`, `Input.Select`, `Input.Date`...), and forms use `createForm`:
+
+```tsx
+import { createForm, Input } from '@thoth-dev/grid-ds'
+
+const signup = createForm({ name: 'string', email: 'string' })
+
+export function Signup() {
+  return (
+    <signup.Form onSubmit={(values) => save(values)}>
+      <signup.Input name="name" label="Name" required />
+      <signup.Input.Email name="email" label="Email" required />
+      <signup.Submit>Create account</signup.Submit>
+    </signup.Form>
+  )
+}
+```
+
 `grid.css` has the fonts, tokens and every `g-*` style. Use `@thoth-dev/grid-ds/tokens.css` instead if you only want the tokens.
 
 Set the theme and density on `<html>`:
@@ -85,7 +103,27 @@ module.exports = { presets: [require('@thoth-dev/grid-ds/tailwind.preset.js')] }
 
 ## Server rendering
 
-Importing the package is safe on the server. Most components render on the server; `Input.DateRange` reads `window` while rendering, so render it on the client only.
+Importing the package is safe on the server, and components render on the server. `Input.DateRange` checks the screen width in the browser (two months from 640px, one below), so its open popover can differ from the server markup on a phone.
+
+`index.js` starts with `'use client'`, so in Next.js a Server Component can render Grid components and they run as client components. Props must be serializable there: no functions such as `onValueChange` or `onSubmit`, so forms belong in a client component. `Input.Email` and the other `Input.X` members fail in a Server Component, because a client module's exports cannot be read as properties there. Import the prefixed export instead: `InputEmail`, `InputSelect`, `InputDate`, `InputMask`... (every variation has one). `Input.X` works in client components.
+
+### Masks
+
+Register the masks of your app once with `defineMasks`, pass them to `GridProvider` and use them by name in `Input.Mask`:
+
+```tsx
+import { defineMasks, GridProvider, InputMask } from '@thoth-dev/grid-ds'
+
+export const masks = defineMasks({ placa: { mask: 'AAA-0A00' } })
+
+declare module '@thoth-dev/grid-ds' {
+  interface Register { masks: typeof masks }
+}
+
+// <GridProvider masks={masks}><InputMask mask="placa" /></GridProvider>
+```
+
+`mask` is a registered name, then a preset (`cpf`, `cnpj`, `phone`, `cep`), then a one-off string such as `"00/00/0000"`.
 
 ## Install and notifications
 

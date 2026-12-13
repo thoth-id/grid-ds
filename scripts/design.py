@@ -1,4 +1,5 @@
 """Write the rest of dist/design/, the Claude Design export: rules, tokens, design-system.json and a preview and README per component.
+Page examples (examples/) are not exported: the Design System shows components only.
 
 The bundle and the package files come from assemble.py and package.py. The layout must stay what project/ had, because the
 Claude Design "Grid" artifact is synced from this folder.
@@ -10,10 +11,10 @@ The Claude Design page compiles its own tokens.css from tokens.json with unprefi
 import json, os, shutil, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from layout import ROOT, DESIGN, previews
+from layout import ROOT, DESIGN, component_dirs
 
 COPIES = [('core/tokens.json', 'tokens.json'), ('core/rules.md', 'README.md'), ('core/densities.md', 'variants.md'),
-          ('core/design-system.json', 'design-system.json'), ('core/package-readme.md', 'package/README.md'), ('core/cover/preview.html', 'components/Cover/preview.html')]
+          ('core/design-system.json', 'design-system.json'), ('core/package-readme.md', 'package/README.md')]
 ALIAS_MARK = '/* Claude Design page aliases */'
 
 
@@ -36,8 +37,10 @@ def main():
     for src, dst in COPIES:
         os.makedirs(os.path.dirname(f'{DESIGN}/{dst}'), exist_ok=True)
         shutil.copyfile(f'{ROOT}/{src}', f'{DESIGN}/{dst}')
-    names = {'Cover'}
-    for name, folder in previews().items():
+    names = set()
+    for name, folder in component_dirs():
+        if not os.path.isfile(folder + '/preview.html'):
+            continue
         names.add(name)
         os.makedirs(f'{DESIGN}/components/{name}', exist_ok=True)
         for f in ('preview.html', 'README.md'):

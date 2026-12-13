@@ -26,8 +26,8 @@
   },
   "lastChange": {
     "by": "Geison Oriani",
-    "at": "2026-12-13T12:00:00Z",
+    "at": "2026-12-13T23:00:00Z",
     "via": "Claude Code",
-    "note": "gds- prefix for classes, variables and theme attributes; merge marker removed from base.css (IBM Plex and default density load again); TilePicker preview height"
+    "note": "Input.* fields with value/onValueChange, locked and nativeProps; masks registry; Input.File accept array and Input.Photo; createForm; old field and Form* cards removed; Template and Cover cards removed; loaders slow down under reduced motion"
   }
 }

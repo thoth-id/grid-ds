@@ -9,7 +9,7 @@ Read before changing anything:
 
 ## Where things live
 
-- `core/`: `tokens.json`, `base.css` (fonts, density variables, focus, utilities), `rules.md`, `densities.md`, and the files copied into `dist/design/` (`design-system.json`, `package-readme.md`, `cover/`).
+- `core/`: `tokens.json`, `base.css` (fonts, density variables, focus, utilities), `rules.md`, `densities.md`, and the files copied into `dist/design/` (`design-system.json`, `package-readme.md`).
 - `react/shared/`: code shared by many components, split by concern (`i18n.js` with the `STRINGS` table, `utils.js`, `icon.js`, `hooks.js`, `field.js`, `menu.js`, `hold.js`), with its `.css` and `.d.ts`.
 - `react/components/<Name>/`: one folder per component with `<Name>.js`, `<Name>.css`, `<Name>.d.ts`, `preview.html`, `README.md`. The group of a component is only the `<!-- @dsCard group="..." -->` tag on line 1 of its preview. A helper used by several components lives in `react/shared/<group>.{js,css,d.ts}`, named after the family (actions, inputs, forms, dates, overlays, navigation, feedback, data, charts, chat, layout, mobile, audio, brazil, pwa).
 - `react/tests/<suite>.test.js`: browser tests, run by `scripts/check.py <suite>`.

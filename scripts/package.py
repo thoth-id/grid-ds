@@ -1,9 +1,11 @@
-"""Write project/package/: tokens.css, grid.css (tokens + component styles), tailwind.css (v4) and tailwind.preset.js (v3)."""
-import json, os, re
+"""Write dist/design/package/: tokens.css, grid.css (tokens + component styles), tailwind.css (v4) and tailwind.preset.js (v3). Run assemble.py first."""
+import json, os, re, sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/project'
-OUT = ROOT + '/package'
-t = json.load(open(ROOT + '/tokens.json'))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from layout import ROOT, DESIGN
+
+OUT = DESIGN + '/package'
+t = json.load(open(ROOT + '/core/tokens.json'))
 
 
 def val(v, th):
@@ -23,7 +25,7 @@ tokens = '\n'.join(lines)
 os.makedirs(OUT, exist_ok=True)
 open(OUT + '/tokens.css', 'w').write(tokens)
 
-bundle = open(ROOT + '/components/bundle.css').read()
+bundle = open(DESIGN + '/components/bundle.css').read()
 imports = re.findall(r'@import[^;]+;\n', bundle)
 imports = [re.sub(r'&icon_names=[^&"]+', '', i) for i in imports]
 rest = re.sub(r'@import[^;]+;\n', '', bundle)

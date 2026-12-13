@@ -1,0 +1,42 @@
+<!-- @dsCard group="Forms" height=800 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Form</title>
+<style>body{margin:0;padding:16px}.col{display:flex;flex-direction:column;gap:16px;max-width:440px}.actions{display:flex;gap:12px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+var PT = {'form.required': 'Este campo é obrigatório', 'form.minLength': 'Digite pelo menos {n} caracteres', 'form.maxLength': 'Digite no máximo {n} caracteres', 'form.min': 'Digite {n} ou mais', 'form.max': 'Digite {n} ou menos', 'form.pattern': 'Formato inválido', 'form.email': 'Digite um e-mail válido', 'form.invalid': 'Valor inválido', 'form.checking': 'Verificando...', 'form.summary.title': 'Corrija {n} erros para continuar', 'form.error.generic': 'Não foi possível enviar o formulário. Tente novamente.', 'form.submit': 'Enviar', 'form.reset': 'Limpar'};
+var calls = 0;
+function save(values) {
+  return new Promise(function (resolve) {
+    setTimeout(function () {
+      calls++;
+      resolve(calls === 1 ? {fieldErrors: {email: 'Este e-mail já está em uso. Entre ou use outro.'}} : undefined);
+    }, 600);
+  });
+}
+var Cpf = G.CpfInput || G.Input, Phone = G.PhoneInput || G.Input;
+function Account() {
+  var ds = React.useState(false), done = ds[0], setDone = ds[1];
+  if (done) return h(G.Alert, {tone: 'success', title: 'Conta criada'}, 'Enviamos um e-mail de confirmação.');
+  return h(G.Form, {
+    initialValues: {nome: '', email: '', cpf: '', telefone: '', plano: '', termos: false},
+    onSubmit: function (values) { return save(values).then(function (r) { if (r) return r; setDone(true); }); }
+  },
+    h(G.FormError),
+    h(G.FormField, {name: 'nome', label: 'Nome completo', rules: {required: true, minLength: 3}}, h(G.Input, {autoComplete: 'name'})),
+    h(G.FormField, {name: 'email', label: 'E-mail', hint: 'Usado para entrar.', rules: {required: true, email: true}}, h(G.Input, {type: 'email', autoComplete: 'email'})),
+    h(G.FormField, {name: 'cpf', label: 'CPF', rules: {required: true, validate: function (v) { if (G.isCpf && v && !G.isCpf(v)) return 'CPF inválido'; }}}, h(Cpf, {placeholder: '000.000.000-00'})),
+    h(G.FormField, {name: 'telefone', label: 'Telefone', rules: {required: true}}, h(Phone, null)),
+    h(G.FormField, {name: 'plano', label: 'Plano', rules: {required: 'Escolha um plano'}}, h(G.Select, {placeholder: 'Selecione', options: [{value: 'gratis', label: 'Grátis'}, {value: 'pro', label: 'Pro, R$ 49 por mês'}, {value: 'equipe', label: 'Equipe, R$ 199 por mês'}]})),
+    h(G.FormField, {name: 'termos', rules: {required: 'Aceite os termos para continuar'}}, h(G.Checkbox, {label: 'Li e aceito os termos de uso'})),
+    h('div', {className: 'actions'}, h(G.FormSubmit, null, 'Criar conta'), h(G.FormReset, null, 'Limpar')));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(
+  h(G.GridProvider, {locale: 'pt-BR', strings: Object.assign({}, G.strings.ptBR, PT)}, h('div', {className: 'col'}, h(Account))));
+</script>
+</body>
+</html>

@@ -1,11 +1,14 @@
-"""Write npm/: the @thoth-dev/grid-ds package (ES module, typings, CSS, Tailwind files, docs for AI agents) from the same sources as assemble.py."""
+"""Write dist/: the @thoth-dev/grid-ds package (ES module, typings, CSS, Tailwind files, docs for AI agents) from the same sources as assemble.py.
+
+dist/README.md is written by hand; dist/design/ is the Claude Design export and stays out of the package (see `files`). Run package.py first."""
 import json, os, re, shutil, sys, tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from assemble import ROOT, build
+from assemble import build
+from layout import ROOT, DESIGN, previews
 
-OUT = ROOT + '/npm'
-PKG = ROOT + '/project/package'
+OUT = ROOT + '/dist'
+PKG = DESIGN + '/package'
 
 GLOBAL_START = 'declare global {'
 CLOSER = '})();'
@@ -18,7 +21,7 @@ package = {
     'private': True,
     'description': 'Grid design system: square, quiet React 18 components, tokens and a Tailwind theme.',
     'license': 'MIT',
-    'repository': {'type': 'git', 'url': 'git+https://github.com/thoth-id/grid-ds.git', 'directory': 'npm'},
+    'repository': {'type': 'git', 'url': 'git+https://github.com/thoth-id/grid-ds.git', 'directory': 'dist'},
     'type': 'module',
     'main': './index.js',
     'types': './index.d.ts',
@@ -38,8 +41,7 @@ package = {
 }
 
 
-COMPONENTS = ROOT + '/project/components'
-SKILL = ROOT + '/skill'
+SKILL = ROOT + '/agents/skill'
 IMPORT = "import {{ {} }} from '@thoth-dev/grid-ds'"
 TITLE = 'Grid'
 SUMMARY = 'Grid is a quiet, square design system of React 18 components, design tokens and a Tailwind theme for product dashboards, mobile apps and marketing sites.'
@@ -112,18 +114,19 @@ def write_docs(dts, code):
     docs = OUT + '/docs'
     shutil.rmtree(docs, ignore_errors=True)
     os.makedirs(docs + '/components')
-    rules = open(ROOT + '/project/README.md').read()
-    variants = open(ROOT + '/project/variants.md').read()
+    rules = open(ROOT + '/core/rules.md').read()
+    variants = open(ROOT + '/core/densities.md').read()
     open(docs + '/README.md', 'w').write('# Grid design rules\n\n' + rules)
     open(docs + '/variants.md', 'w').write(variants)
 
     comps = []
-    for name in sorted(os.listdir(COMPONENTS)):
-        readme_path = f'{COMPONENTS}/{name}/README.md'
-        if name == 'Cover' or not os.path.isfile(readme_path):
+    folders = previews()
+    for name in sorted(folders):
+        readme_path = f'{folders[name]}/README.md'
+        if not os.path.isfile(readme_path):
             continue
         readme = open(readme_path).read()
-        card = re.match(r'<!-- @dsCard group="([^"]+)"', open(f'{COMPONENTS}/{name}/preview.html').readline())
+        card = re.match(r'<!-- @dsCard group="([^"]+)"', open(f'{folders[name]}/preview.html').readline())
         group = card.group(1) if card else 'Other'
         imp = IMPORT.format(name) + ';' if name in exported else None
         props_src, props = find_props(dts, name)
@@ -183,7 +186,7 @@ def write_skill():
 def main():
     tmp = tempfile.mkdtemp()
     try:
-        build(None, tmp)
+        build(tmp)
         js = open(tmp + '/bundle.js').read()
         dts = open(tmp + '/index.d.ts').read()
     finally:

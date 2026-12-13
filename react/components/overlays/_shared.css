@@ -1,0 +1,4 @@
+.gds-overlay{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:var(--gds-space-4);background:var(--gds-scrim);animation:gds-fade var(--gds-fast) var(--gds-ease)}
+@media (prefers-reduced-motion:reduce){
+.gds-overlay{animation:none}
+}

@@ -1,0 +1,27 @@
+.gds-check{position:relative;display:inline-flex;align-items:center;gap:var(--gds-space-2);min-height:var(--gds-check-h,24px);font-size:var(--gds-fs);line-height:20px;cursor:pointer}
+.gds-check-input{position:absolute;width:1px;height:1px;margin:0;opacity:0;pointer-events:none}
+.gds-check-box,.gds-radio-dot{display:grid;place-items:center;flex:none;box-sizing:border-box;width:16px;height:16px;border:1px solid var(--gds-line-strong);background:var(--gds-bg);transition:background-color var(--gds-fast) var(--gds-ease),border-color var(--gds-fast) var(--gds-ease)}
+.gds-check-box{color:var(--gds-on-primary)}
+.gds-check-mark,.gds-check-dash{grid-area:1/1;opacity:0;transition:opacity var(--gds-fast) var(--gds-ease)}
+.gds-check-dash{width:8px;height:2px;background:currentColor}
+.gds-check:hover .gds-check-box,.gds-check:hover .gds-radio-dot{border-color:var(--gds-ink-muted)}
+.gds-check-input:checked+.gds-check-box,.gds-check-input:indeterminate+.gds-check-box{border-color:var(--gds-primary);background:var(--gds-primary)}
+.gds-check-input:checked+.gds-check-box .gds-check-mark{opacity:1}
+.gds-check-input:indeterminate+.gds-check-box .gds-check-mark{opacity:0}
+.gds-check-input:indeterminate+.gds-check-box .gds-check-dash{opacity:1}
+.gds-check-input:focus-visible+.gds-check-box,.gds-check-input:focus-visible+.gds-radio-dot{outline:2px solid var(--gds-focus);outline-offset:2px}
+.gds-check.is-disabled{opacity:.45;cursor:not-allowed}
+.gds-radio-dot{border-radius:var(--gds-radius-round)}
+.gds-radio-dot::after{content:"";width:6px;height:6px;border-radius:var(--gds-radius-round);background:var(--gds-on-primary);transform:scale(0);transition:transform var(--gds-fast) var(--gds-ease)}
+.gds-check-input:checked+.gds-radio-dot{border-color:var(--gds-primary);background:var(--gds-primary)}
+.gds-check-input:checked+.gds-radio-dot::after{transform:scale(1)}
+.gds-radios{display:flex;flex-direction:column;gap:var(--gds-space-2);min-width:0;margin:0;padding:0;border:0}
+.gds-radios legend{margin-bottom:var(--gds-space-2);padding:0}
+.gds-radios.is-row{flex-direction:row;flex-wrap:wrap;gap:var(--gds-space-4)}
+@media (prefers-reduced-motion:reduce){
+.gds-check-box{transition:none}
+.gds-radio-dot{transition:none}
+.gds-check-mark{transition:none}
+.gds-check-dash{transition:none}
+.gds-radio-dot::after{transition:none}
+}

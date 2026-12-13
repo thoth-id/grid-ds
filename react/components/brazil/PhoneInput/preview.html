@@ -1,0 +1,24 @@
+<!-- @dsCard group="Forms" height=230 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>PhoneInput</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}.col{display:flex;flex-direction:column;gap:16px;max-width:360px;flex:1 1 300px}.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;max-width:760px}.wide{grid-column:1/-1}.box{border:1px solid var(--gds-line);padding:16px}.box h3{margin:0 0 12px;font:600 14px/20px var(--gds-font-sans)}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+function Live(p) {
+  var s = React.useState(p.initial || ''), v = s[0], set = s[1];
+  return h(G.PhoneInput, Object.assign({}, p, {value: v, onValueChange: function (r) { set(r); }, hint: p.hint + ' Raw: ' + (v || '(empty)')}));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'},
+  h('div', {className: 'col'},
+    h(Live, {label: 'Celular', initial: '11912345678', hint: '11 digits.'}),
+    h(Live, {label: 'Telefone fixo', initial: '1134567890', hint: '10 digits.'})),
+  h('div', {className: 'col'},
+    h(Live, {label: 'WhatsApp', showCountryCode: true, initial: '21987654321', hint: 'With +55.'}),
+    h(G.PhoneInput, {label: 'Contato', defaultValue: '119', error: 'Enter the area code and the number.'}))));
+</script>
+</body>
+</html>

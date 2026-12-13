@@ -1,0 +1,23 @@
+.gds-pix{container-type:inline-size}
+.gds-pix-box{display:grid;grid-template-columns:auto minmax(0,1fr);border:1px solid var(--gds-line);background:var(--gds-bg);font-size:var(--gds-fs);line-height:var(--gds-lh);color:var(--gds-ink)}
+.gds-pix-media{display:grid;place-items:start center;padding:var(--gds-space-4);border-right:1px solid var(--gds-line);background:var(--gds-surface)}
+.gds-pix-state{display:grid;place-items:center;box-sizing:border-box;border:1px solid var(--gds-line)}
+.gds-pix-state.is-paid{background:var(--gds-success-bg);color:var(--gds-success)}
+.gds-pix-state.is-expired{background:var(--gds-warning-bg);color:var(--gds-warning)}
+.gds-pix-main{display:flex;flex-direction:column;gap:var(--gds-space-4);min-width:0;padding:var(--gds-space-4)}
+.gds-pix-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--gds-space-3) var(--gds-space-6)}
+.gds-pix-amountbox,.gds-pix-countdown{display:flex;flex-direction:column;gap:var(--gds-space-1)}
+.gds-pix-label{color:var(--gds-ink-muted);font-size:calc(var(--gds-fs) - 1px);font-weight:400;line-height:var(--gds-lh)}
+.gds-pix-amount{font:600 24px/30px var(--gds-font-sans);letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gds-pix-time{font:500 20px/30px var(--gds-font-mono);font-variant-numeric:tabular-nums}
+.gds-pix-status{display:flex;align-items:center;gap:var(--gds-space-2);color:var(--gds-ink-muted)}
+.gds-pix-copy{display:flex;flex-direction:column;align-items:flex-start;gap:var(--gds-space-3)}
+.gds-pix-copy .gds-field{align-self:stretch}
+.gds-pix-code{font-family:var(--gds-font-mono);font-size:calc(var(--gds-fs) - 1px);word-break:break-all;resize:none}
+.gds-pix-steps{display:flex;flex-direction:column;gap:var(--gds-space-2)}
+.gds-pix-steps ol{margin:0;padding-left:var(--gds-space-6);color:var(--gds-ink-muted)}
+.gds-pix-steps li+li{margin-top:var(--gds-space-1)}
+@container (max-width:520px){
+.gds-pix-box{grid-template-columns:minmax(0,1fr)}
+.gds-pix-media{place-items:center;border-right:0;border-bottom:1px solid var(--gds-line)}
+}

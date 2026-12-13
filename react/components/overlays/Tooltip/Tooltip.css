@@ -1,0 +1,6 @@
+.gds-tip-wrap{position:relative;display:inline-flex}
+.gds-tip{position:absolute;bottom:calc(100% + 6px);left:50%;z-index:30;padding:4px 8px;background:var(--gds-ink);color:var(--gds-bg);font:400 12px/16px var(--gds-font-sans);white-space:nowrap;transform:translateX(-50%);pointer-events:none;animation:gds-fade var(--gds-fast) var(--gds-ease)}
+.gds-tip.is-bottom{top:calc(100% + 6px);bottom:auto}
+@media (prefers-reduced-motion:reduce){
+.gds-tip{animation:none}
+}

@@ -6,25 +6,32 @@ A square, quiet design system: one core and three densities (Product `compact`, 
 
 | Path | What it is |
 | --- | --- |
-| `src/base.*` | Core components, styles and types. |
-| `src/parts/<part>.*` | Larger groups (audio, charts, structure, flow, kanban...), pasted into the bundle. |
-| `src/tests/<part>.js` | Browser tests run by `scripts/check.py`. |
-| `project/` | The published design system: rules (`README.md`, `variants.md`), `tokens.json`, a preview and README per component, and the generated `components/bundle.*` and `package/`. |
+| `core/` | Tokens (`tokens.json`), `base.css` (fonts, density variables, focus, utilities), the design rules (`rules.md`) and the densities (`densities.md`). |
+| `react/shared/` | Code shared by many components: strings and `GridProvider` helpers, utilities, icons, hooks, field and menu. |
+| `react/components/<group>/<Name>/` | One folder per component: `<Name>.js`, `.css`, `.d.ts`, `preview.html` and `README.md`. Groups: actions, inputs, forms, dates, overlays, navigation, feedback, data, charts, chat, layout, mobile, audio, brazil, pwa. |
+| `react/components/<group>/<group>.test.js` | Browser tests of the group, run by `scripts/check.py <group>`. |
+| `examples/` | Page examples (login, dashboard, checkout...), not exported components. |
+| `pwa/` | Service worker, manifest, head snippet and the `grid-pwa` CLI. |
+| `agents/skill/grid-ui/` | The Agent Skill that tells an agent how to use Grid. |
 | `scripts/` | Build and check scripts (Python 3, standard library only). |
-| `docs/adding-a-part.md` | Rules for adding a component group. |
+| `tests/visual/` | Screenshot baseline. |
+| `dist/` | Generated npm package (`@thoth-dev/grid-ds`), committed. `dist/design/` is the generated Claude Design export and is left out of the package. |
+| `docs/adding-a-component.md` | Rules for adding a component. |
+| `docs/adr/` | Architecture decisions (package name and prefix, source layout). |
 
 ## Commands
 
 Agents: start with `AGENTS.md`. To build and run every check: `python3 -I scripts/verify.py` (`--quick` skips all densities and screenshots).
 
-Edit `src/`, never the generated files, then:
+Edit the sources, never `dist/`, then:
 
 ```fish
-python3 -I scripts/assemble.py            # project/components/bundle.js, bundle.css, index.d.ts
-python3 -I scripts/package.py             # project/package/ (grid.css, tokens.css, Tailwind theme and preset)
-python3 -I scripts/npm.py                 # npm/ (the @thoth-dev/grid-ds package: index.js, index.d.ts, CSS, Tailwind files)
+python3 -I scripts/assemble.py            # dist/design/components/bundle.js, bundle.css, index.d.ts
+python3 -I scripts/package.py             # dist/design/package/ (grid.css, tokens.css, Tailwind theme and preset)
+python3 -I scripts/design.py              # the rest of dist/design/ (rules, tokens, a preview and README per component)
+python3 -I scripts/npm.py                 # dist/ (the @thoth-dev/grid-ds package: index.js, index.d.ts, CSS, Tailwind files)
 python3 -I scripts/check.py all           # render every preview in headless Chrome, print errors
-python3 -I scripts/check.py audio --theme dark --density compact
+python3 -I scripts/check.py audio --theme dark --density compact   # one group, with its tests
 python3 -I scripts/visual.py update       # render every preview to tests/visual/ (the baseline); --comp A,B for some
 python3 -I scripts/visual.py check        # render to harness/visual/ and compare with the baseline, diffs in harness/visual/diff/
 python3 -I scripts/a11y.py                # axe-core on every preview, light and dark; exit 1 on serious or critical; --json FILE
@@ -36,7 +43,7 @@ python3 -I scripts/a11y.py                # axe-core on every preview, light and
 
 ## Using it in a project
 
-See `project/package/README.md`.
+See `dist/README.md` for the npm package (`pnpm add 'github:thoth-id/grid-ds#path:/dist'`) and `core/package-readme.md` for the plain files.
 
 
 ## License

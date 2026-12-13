@@ -1,0 +1,7 @@
+.gds-dl{display:inline-flex;align-items:center;gap:var(--gds-space-3)}
+.gds-dl-btn{overflow:hidden}
+.gds-dl-size{padding-left:var(--gds-space-2);border-left:1px solid currentColor;font-size:12px;font-weight:400;opacity:.75}
+.gds-dl-bar{position:absolute;left:0;bottom:0;height:2px;background:currentColor;transition:width 200ms var(--gds-ease)}
+@media (prefers-reduced-motion:reduce){
+.gds-dl-bar{transition:none}
+}

@@ -1,0 +1,20 @@
+.gds-wave{display:block;width:100%;box-sizing:border-box}
+.gds-wave-track{position:relative;box-sizing:border-box;border:1px solid var(--gds-line);background:var(--gds-bg);cursor:pointer;touch-action:pan-y;-webkit-user-select:none;user-select:none;outline:none;overflow:hidden}
+.gds-wave-track:focus-visible{outline:2px solid var(--gds-focus);outline-offset:1px}
+.gds-wave-ruler{position:relative;height:21px;border-bottom:1px solid var(--gds-line)}
+.gds-wave-mark{position:absolute;top:0;bottom:0}
+.gds-wave-mark i{position:absolute;left:0;bottom:0;width:1px;height:6px;background:var(--gds-line-strong)}
+.gds-wave-mark em{position:absolute;left:4px;top:3px;color:var(--gds-ink-muted);font:400 11px/14px var(--gds-font-mono);font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gds-wave-plot{position:relative;height:var(--h)}
+.gds-wave-plot svg{position:absolute;left:0;top:0;display:block}
+.gds-wave-base path{stroke:var(--gds-line-strong);stroke-width:1;shape-rendering:crispEdges}
+.gds-wave-played path{stroke:var(--gds-ink);stroke-width:1;shape-rendering:crispEdges}
+.gds-wave-zero{stroke:var(--gds-line);stroke-width:1}
+.gds-wave-sel{position:absolute;top:0;bottom:0;box-sizing:border-box;border-left:1px solid var(--gds-ink-muted);border-right:1px solid var(--gds-ink-muted);background:var(--gds-surface-pressed)}
+.gds-wave-sel.is-ruler{top:auto;bottom:-1px;height:2px;border:0;background:var(--gds-ink)}
+.gds-wave-head{position:absolute;top:0;bottom:0;width:0;pointer-events:none}
+.gds-wave-head i{position:absolute;left:-0.5px;top:0;bottom:0;width:1px;background:var(--gds-ink)}
+.gds-wave-head::before{content:"";position:absolute;left:-4px;top:0;width:9px;height:9px;box-sizing:border-box;background:var(--gds-ink)}
+.gds-wave-foot{display:flex;justify-content:space-between;gap:var(--gds-space-3);margin-top:6px;color:var(--gds-ink-muted);font:400 12px/16px var(--gds-font-mono);font-variant-numeric:tabular-nums}
+.gds-wave.is-disabled{opacity:.45}
+.gds-wave.is-disabled .gds-wave-track{cursor:not-allowed}

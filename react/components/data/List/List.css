@@ -1,0 +1,12 @@
+.gds-listview{margin:0;padding:0;border-top:1px solid var(--gds-line);list-style:none}
+.gds-li{display:flex;align-items:center;gap:var(--gds-space-3);box-sizing:border-box;width:100%;min-height:var(--gds-h);margin:0;padding:10px var(--gds-space-4);border:0;border-bottom:1px solid var(--gds-line);background:var(--gds-bg);color:var(--gds-ink);font:400 var(--gds-fs)/20px var(--gds-font-sans);text-align:left;text-decoration:none}
+.gds-li--action{cursor:pointer;transition:background-color var(--gds-fast) var(--gds-ease)}
+.gds-li--action:hover{background:var(--gds-surface-hover)}
+.gds-li--action:focus-visible{outline:2px solid var(--gds-focus);outline-offset:-2px}
+.gds-li-lead,.gds-li-trail{display:flex;align-items:center;flex:none;color:var(--gds-ink-muted)}
+.gds-li-text{display:flex;flex:1;flex-direction:column;min-width:0}
+.gds-li-title{font-weight:500}
+.gds-li-desc{overflow:hidden;color:var(--gds-ink-muted);font-size:13px;line-height:18px;text-overflow:ellipsis;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){
+.gds-li--action{transition:none}
+}

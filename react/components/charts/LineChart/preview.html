@@ -1,0 +1,21 @@
+<!-- @dsCard group="Data" height=600 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>LineChart</title>
+<style>body{margin:0;padding:16px}.col{display:flex;flex-direction:column;gap:32px;max-width:900px}.k{color:var(--gds-ink-muted);font-size:12px;line-height:16px;margin-bottom:8px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+var cur = [212, 198, 240, 231, 260, 255, 249, 281, 276, 302, 295, 318, 301, 340, 329, 352, 338, 361, 349, 377, 366, 391, 384, 402, 395, 418, 409, 436, 421, 447];
+var prev = [180, 176, 201, 194, 215, 209, 207, 226, 221, 244, 238, 252, 246, 268, 259, 275, 270, 288, 281, 299, 292, 310, 305, 321, 316, 334, 327, 342, 338, 355];
+function day(i) { var d = new Date(2026, 10, 1 + i); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+var orders = [{name: "This month", data: cur.map(function (y, i) { return {x: day(i), y: y}; })}, {name: "Previous period", data: prev.map(function (y, i) { return {x: day(i), y: y}; })}];
+var latency = [{name: "p95 latency", data: [212, 205, 230, 244, 238, 262, 301, 356, 342, 298, 276, 251, 247, 233, 229, 240, 268, 289, 273, 255, 244, 236].map(function (y, i) { return {x: i, y: y}; })}];
+ReactDOM.createRoot(document.getElementById("root")).render(h("div", {className: "col"},
+  h("div", null, h("div", {className: "k"}, "Orders per day, November"), h(G.LineChart, {label: "Orders per day in November", series: orders, locale: "pt-BR", height: 240})),
+  h("div", null, h("div", {className: "k"}, "Checkout API p95 latency by hour, with a limit"), h(G.LineChart, {label: "Checkout API p95 latency by hour", series: latency, format: function (v) { return v + " ms"; }, axisFormat: function (v) { return v + ""; }, xFormat: function (t) { return ("0" + t).slice(-2) + ":00"; }, thresholds: [{value: 300, label: "SLO 300 ms", tone: "danger"}], height: 220}))));
+</script>
+</body>
+</html>

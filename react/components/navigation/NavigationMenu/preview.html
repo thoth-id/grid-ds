@@ -1,0 +1,28 @@
+<!-- @dsCard group="Navigation" height=250 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>NavigationMenu</title>
+<style>body{margin:0;padding:16px}.head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 0 0 16px;border:1px solid var(--gds-line);background:var(--gds-bg)}.logo{display:flex;align-items:center;gap:8px;font:600 16px/1 var(--gds-font-sans);margin-right:24px}.logo i{display:block;width:16px;height:16px;background:var(--gds-ink)}.left{display:flex;align-items:center}.right{display:flex;align-items:center}.right .gds-btn{height:var(--gds-control-lg)}.right .gds-btn+.gds-btn{margin-left:-1px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+var items = [
+  {label: 'Product', links: [
+    {label: 'Invoicing', description: 'Issue NF-e and NFS-e in seconds.', icon: 'description', href: '#invoicing'},
+    {label: 'Bank reconciliation', description: 'Match Pix and boletos with no spreadsheet.', icon: 'paid', href: '#reconciliation'},
+    {label: 'Payroll', description: 'Salaries, vacation and 13th pay on time.', icon: 'group', href: '#payroll'},
+    {label: 'Reports', description: 'Cash flow and DRE for your accountant.', icon: 'bar_chart', href: '#reports'}]},
+  {label: 'Solutions', links: [
+    {label: 'For accountants', description: 'Manage up to 200 clients in one place.', href: '#accountants'},
+    {label: 'For retail', description: 'Tax receipts at the counter.', href: '#retail'},
+    {label: 'For startups', description: 'From MEI to Ltda without migrating.', href: '#startups'}]},
+  {label: 'Pricing', href: '#pricing', active: true},
+  {label: 'Docs', href: '#docs'}];
+ReactDOM.createRoot(document.getElementById('root')).render(h('header', {className: 'head'},
+  h('div', {className: 'left'}, h('span', {className: 'logo'}, h('i'), 'Contaflow'), h(G.NavigationMenu, {label: 'Site', items: items, defaultOpen: 0})),
+  h('div', {className: 'right'}, h(G.Button, {variant: 'ghost', size: 'lg'}, 'Sign in'), h(G.Button, {variant: 'primary', size: 'lg'}, 'Start free, R$ 0'))));
+</script>
+</body>
+</html>

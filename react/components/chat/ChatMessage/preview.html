@@ -1,0 +1,19 @@
+<!-- @dsCard group="Data" height=330 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>ChatMessage</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:900px}.col{max-width:520px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+var pt = {'extras.chat.messages': 'Mensagens', 'extras.chat.today': 'Hoje', 'extras.chat.yesterday': 'Ontem', 'extras.chat.newMessage': 'Nova mensagem de {author}', 'extras.chat.sent': 'Enviada', 'extras.chat.delivered': 'Entregue', 'extras.chat.read': 'Lida', 'extras.chat.message': 'Mensagem', 'extras.chat.attach': 'Anexar arquivo', 'extras.chat.send': 'Enviar', 'extras.chat.placeholder': 'Escreva uma mensagem'};
+var t = new Date(2026, 10, 14, 9, 20).toISOString();
+ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, {strings: pt}, h('div', {className: 'col'},
+  h(G.ChatMessage, {author: 'Marina Souza', time: t, locale: 'pt-BR'}, 'Você consegue me mandar a nota fiscal?'),
+  h(G.ChatMessage, {own: true, time: t, status: 'read', locale: 'pt-BR'}, 'Claro, segue em anexo.'),
+  h(G.ChatMessage, {own: true, grouped: true, status: 'delivered', attachments: [{name: 'nota-fiscal-4821.pdf', size: '184 KB', href: '#'}, {name: 'comprovante-pix.png', size: '96 KB', href: '#'}]}, 'Os dois arquivos do pedido.'))));
+</script>
+</body>
+</html>

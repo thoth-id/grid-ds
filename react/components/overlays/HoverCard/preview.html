@@ -1,0 +1,19 @@
+<!-- @dsCard group="Overlays" height=260 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>HoverCard</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:900px}.link{color:var(--gds-ink);text-decoration:underline}.who{display:flex;gap:12px;align-items:flex-start}.who p{margin:0}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'},
+  h('p', {className: 'gds-text', style: {margin: 0}}, 'Revisado por ',
+    h(G.HoverCard, {trigger: h('a', {href: '#', className: 'gds-link', id: 'hc1'}, '@marina.souza'), children: h('div', {className: 'who'}, h(G.Avatar, {name: 'Marina Souza'}),
+      h('div', null, h('p', {className: 'gds-text'}, h('strong', null, 'Marina Souza')), h('p', {className: 'gds-text gds-muted'}, 'Financeiro, Padaria Estrela. Entrou em março de 2024.'), h('p', {className: 'gds-text', style: {marginTop: 8}}, h(G.Badge, {tone: 'success', dot: true}, 'Disponível'))))})),
+  h(G.HoverCard, {defaultOpen: true, align: 'end', width: 260, trigger: h(G.Button, {variant: 'ghost', id: 'hc2'}, 'Pedido PED-4821'),
+    children: h('div', null, h('p', {className: 'gds-text'}, h('strong', null, 'R$ 1.280,00')), h('p', {className: 'gds-text gds-muted'}, 'Pago em 14 de novembro por Marina Souza. Entrega prevista para 21 de novembro.'))})));
+</script>
+</body>
+</html>

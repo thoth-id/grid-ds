@@ -1,0 +1,22 @@
+// @exports Sidebar
+function Sidebar(p) {
+  var t = useT();
+  return h('nav', { 'aria-label': p.label || t('sidebar.label'), className: cx('gds-sidebar', p.className) },
+    p.header && h('div', { className: 'gds-sidebar-head' }, p.header),
+    h('div', { className: 'gds-sidebar-body gds-scroll' }, (p.sections || []).map(function (s, si) {
+      return h('div', { key: si, className: 'gds-sidebar-section' },
+        s.label && h('div', { className: 'gds-menu-label' }, s.label),
+        h('ul', null, s.items.map(function (it, i) {
+          return h('li', { key: i },
+            h(it.href ? 'a' : 'button', {
+              type: it.href ? undefined : 'button', href: it.href, onClick: it.onClick,
+              'aria-current': it.active ? 'page' : undefined, className: 'gds-side-item'
+            },
+              it.icon && h(Icon, { name: it.icon }),
+              h('span', { className: 'gds-menu-text' }, it.label),
+              it.badge != null && h('span', { className: 'gds-side-badge' }, it.badge),
+              it.shortcut && h('kbd', { className: 'gds-kbd gds-side-kbd' }, it.shortcut)));
+        })));
+    })),
+    p.footer && h('div', { className: 'gds-sidebar-foot' }, p.footer));
+}

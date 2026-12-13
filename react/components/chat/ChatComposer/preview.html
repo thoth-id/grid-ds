@@ -1,0 +1,21 @@
+<!-- @dsCard group="Data" height=150 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>ChatComposer</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:900px}.col{max-width:520px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+var pt = {'extras.chat.messages': 'Mensagens', 'extras.chat.today': 'Hoje', 'extras.chat.yesterday': 'Ontem', 'extras.chat.newMessage': 'Nova mensagem de {author}', 'extras.chat.sent': 'Enviada', 'extras.chat.delivered': 'Entregue', 'extras.chat.read': 'Lida', 'extras.chat.message': 'Mensagem', 'extras.chat.attach': 'Anexar arquivo', 'extras.chat.send': 'Enviar', 'extras.chat.placeholder': 'Escreva uma mensagem'};
+function App() {
+  var s = React.useState([]), sent = s[0], set = s[1];
+  return h('div', {className: 'col'},
+    h(G.ChatComposer, {onSend: function (t) { set(sent.concat(t)); }, onAttach: function () {}, defaultValue: 'Pode me enviar a segunda via do boleto?\nVence dia 10.'}),
+    h('p', {className: 'gds-text gds-muted', style: {margin: 0}, id: 'sent'}, sent.length ? 'Enviadas: ' + sent.length : 'Enter envia, Shift+Enter quebra a linha.'));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, {strings: pt}, h(App)));
+</script>
+</body>
+</html>

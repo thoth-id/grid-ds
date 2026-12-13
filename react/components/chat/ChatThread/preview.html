@@ -1,0 +1,32 @@
+<!-- @dsCard group="Data" height=470 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>ChatThread</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:900px}.chat{max-width:560px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+var pt = {'extras.chat.messages': 'Mensagens', 'extras.chat.today': 'Hoje', 'extras.chat.yesterday': 'Ontem', 'extras.chat.newMessage': 'Nova mensagem de {author}', 'extras.chat.sent': 'Enviada', 'extras.chat.delivered': 'Entregue', 'extras.chat.read': 'Lida', 'extras.chat.message': 'Mensagem', 'extras.chat.attach': 'Anexar arquivo', 'extras.chat.send': 'Enviar', 'extras.chat.placeholder': 'Escreva uma mensagem'};
+function at(daysAgo, hh, mm) { var d = new Date(); d.setDate(d.getDate() - daysAgo); d.setHours(hh, mm, 0, 0); return d.toISOString(); }
+var initial = [
+  {id: 1, author: 'Marina Souza', time: at(1, 17, 40), text: 'Boa tarde! O pedido PED-4821 já saiu para entrega?'},
+  {id: 2, own: true, time: at(1, 17, 44), text: 'Boa tarde, Marina. Saiu hoje cedo do centro de distribuição.', status: 'read'},
+  {id: 3, own: true, time: at(1, 17, 45), text: 'A previsão é chegar amanhã até as 18h.', status: 'read'},
+  {id: 4, author: 'Marina Souza', time: at(0, 9, 12), text: 'Perfeito, obrigada!'},
+  {id: 5, author: 'Marina Souza', time: at(0, 9, 13), text: 'Você consegue me mandar a nota fiscal?'},
+  {id: 6, own: true, time: at(0, 9, 20), text: 'Claro, segue em anexo.', status: 'delivered', attachments: [{name: 'nota-fiscal-4821.pdf', size: '184 KB', href: '#'}]}];
+function App() {
+  var s = React.useState(initial), msgs = s[0], set = s[1];
+  function send(text) {
+    var id = Date.now();
+    set(function (m) { return m.concat({id: id, own: true, time: new Date().toISOString(), text: text, status: 'sent'}); });
+    setTimeout(function () { set(function (m) { return m.map(function (x) { return x.id === id ? Object.assign({}, x, {status: 'delivered'}) : x; }); }); }, 300);
+  }
+  return h('div', {className: 'chat gds-chat-demo'}, h(G.ChatThread, {messages: msgs, locale: 'pt-BR', height: 360}), h(G.ChatComposer, {onSend: send, onAttach: function () {}}));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, {strings: pt}, h(App)));
+</script>
+</body>
+</html>

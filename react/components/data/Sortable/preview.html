@@ -1,0 +1,35 @@
+<!-- @dsCard group="Data" height=640 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Sortable</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:900px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+function Priority() {
+  var st = React.useState([
+    {id: 'wifi', label: 'Office Wi-Fi', use: true}, {id: 'eth', label: 'Ethernet'}, {id: 'lte', label: 'Mobile hotspot'},
+    {id: 'sat', label: 'Satellite link', locked: true}, {id: 'off', label: 'Offline mode', locked: true}]), items = st[0], set = st[1];
+  return h(G.Sortable, {label: 'Connection priority', handle: true, items: items, onChange: set, locked: function (it) { return !!it.locked; },
+    renderItem: function (it) { return h(React.Fragment, null,
+      h('span', {className: 'gds-text gds-muted', style: {width: 20, fontFamily: 'var(--gds-font-mono)'}}, items.indexOf(it) + 1),
+      h('span', {style: {flex: 1}}, it.label),
+      it.use && h(G.Badge, {tone: 'success', dot: true}, 'In use')); }});
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'col', style: {gap: 24}},
+  h(G.Sortable, {label: 'Release checklist', handle: true, defaultItems: [
+    {id: 'a', label: 'Write changelog', tone: 'success', status: 'Done'},
+    {id: 'b', label: 'Run migrations on staging', tone: 'warning', status: 'In progress'},
+    {id: 'c', label: 'Update the pricing page', tone: 'neutral', status: 'To do'},
+    {id: 'd', label: 'Announce to customers', tone: 'neutral', status: 'To do'}],
+    renderItem: function (it) { return h(React.Fragment, null, h('span', {style: {flex: 1}}, it.label), h(G.Badge, {tone: it.tone, dot: it.tone !== 'neutral'}, it.status)); }}),
+  h(G.Sortable, {label: 'Dashboard widgets', layout: 'grid', minWidth: 150, defaultItems: [
+    {id: 'rev', label: 'Revenue', value: 'R$ 48.2k'}, {id: 'cus', label: 'Customers', value: '1,284'},
+    {id: 'chu', label: 'Churn', value: '2.1%'}, {id: 'tic', label: 'Open tickets', value: '37'}],
+    renderItem: function (it) { return h('div', null, h('div', {className: 'gds-text gds-muted'}, it.label), h('div', {className: 'gds-h2'}, it.value)); }}),
+  h(Priority)));
+</script>
+</body>
+</html>

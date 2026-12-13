@@ -1,0 +1,3 @@
+.gds-native{position:relative}
+.gds-native-select{padding-right:calc(var(--gds-px) + 24px);cursor:pointer}
+.gds-native-icon{position:absolute;top:50%;right:var(--gds-px);z-index:2;color:var(--gds-ink-muted);transform:translateY(-50%);pointer-events:none}

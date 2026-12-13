@@ -1,0 +1,44 @@
+<!-- @dsCard group="Data" height=760 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Agenda</title>
+<style>body{margin:0;padding:16px}.col{display:flex;flex-direction:column;gap:12px}.code{margin:0;font:12px var(--gds-font-mono);color:var(--gds-ink-muted)}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+var PT = Object.assign({}, G.strings.ptBR, {
+  'schedule.today': 'Hoje', 'schedule.previous': 'Anterior', 'schedule.next': 'Próximo', 'schedule.day': 'Dia', 'schedule.week': 'Semana',
+  'schedule.month': 'Mês', 'schedule.agenda': 'Agenda', 'schedule.view': 'Visualização', 'schedule.toolbar': 'Navegação do calendário',
+  'schedule.allDay': 'Dia inteiro', 'schedule.pending': 'Pendente', 'schedule.confirmed': 'Confirmado', 'schedule.cancelled': 'Cancelado',
+  'schedule.more': '+{n} mais', 'schedule.loadMore': 'Carregar mais', 'schedule.empty': 'Nenhum compromisso',
+  'schedule.changed': '{title} alterado para {when}',
+  'schedule.events': '{n} compromissos', 'schedule.events.one': '1 compromisso', 'schedule.weekLabel': 'Agenda da semana',
+  'schedule.dayLabel': 'Agenda do dia', 'schedule.monthLabel': 'Calendário do mês', 'schedule.agendaLabel': 'Compromissos'
+});
+var AGENDA = [
+  {id: 'a1', title: 'Luiza Martins', start: '2026-12-16T08:30', end: '2026-12-16T09:00', resourceId: 'camila', location: 'Sala 1'},
+  {id: 'a2', title: 'Carlos Eduardo', start: '2026-12-16T11:00', end: '2026-12-16T12:00', resourceId: 'andre', location: 'Sala 2'},
+  {id: 'a3', title: 'Helena Barros', start: '2026-12-16T11:30', end: '2026-12-16T12:30', resourceId: 'camila', location: 'Sala 1', tone: 'danger'},
+  {id: 'a4', title: 'Sofia Ramos', start: '2026-12-16T14:00', end: '2026-12-16T15:30', resourceId: 'andre', location: 'Sala 2', tone: 'warning'},
+  {id: 'a5', title: 'Gabriel Nunes', start: '2026-12-17T09:00', end: '2026-12-17T09:30', resourceId: 'andre', location: 'Sala 2'},
+  {id: 'a6', title: 'Patrícia Moura', start: '2026-12-17T15:00', end: '2026-12-17T16:00', resourceId: 'camila', location: 'Sala 1'},
+  {id: 'a7', title: 'Treinamento da equipe', start: '2026-12-18', end: '2026-12-18', allDay: true},
+  {id: 'a8', title: 'Marcos Vieira', start: '2026-12-18T10:00', end: '2026-12-18T11:30', resourceId: 'camila', location: 'Sala 1'},
+  {id: 'a9', title: 'Beatriz Campos', start: '2026-12-19T09:00', end: '2026-12-19T10:00', resourceId: 'andre', location: 'Sala 2'},
+  {id: 'a10', title: 'Patrícia Nunes', start: '2026-12-21T09:00', end: '2026-12-21T10:00', resourceId: 'marina', location: 'Sala de fisioterapia', tone: 'warning'},
+  {id: 'a11', title: 'Marcelo Tavares', start: '2026-12-21T13:00', end: '2026-12-21T14:30', resourceId: 'marina', location: 'Sala de fisioterapia'},
+  {id: 'a12', title: 'Ana Beatriz Lima', start: '2026-12-22T10:00', end: '2026-12-22T11:00', resourceId: 'camila', location: 'Sala 1'}
+];
+var PROS = [{id: 'camila', name: 'Dra. Camila Rocha'}, {id: 'andre', name: 'Dr. André Souza'}, {id: 'marina', name: 'Marina Alves'}];
+function App() {
+  var ls = React.useState('Clique em um compromisso para abrir.'), last = ls[0], setLast = ls[1];
+  return h(G.GridProvider, {locale: 'pt-BR', strings: PT}, h('div', {className: 'col'},
+    h('p', {className: 'code', id: 'last'}, last),
+    h(G.Agenda, {events: AGENDA, resources: PROS, date: '2026-12-16', now: '2026-12-16T10:20', pageSize: 6, onOpen: function (ev) { setLast('open ' + ev.id); }})));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>

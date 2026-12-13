@@ -1,0 +1,20 @@
+<!-- @dsCard group="Data" height=330 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Stat</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:900px}.kpi{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:900px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+var pt = {'extras.stat.up': 'Subiu', 'extras.stat.down': 'Caiu', 'extras.stat.flat': 'Sem variação'};
+var spark = function (data, label) { return G.Sparkline ? h(G.Sparkline, {data: data, label: label}) : null; };
+ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, {strings: pt}, h(G.CardGrid, {className: 'kpi', minWidth: 160},
+  h(G.Stat, {label: 'Receita', value: 'R$ 248.310', delta: '+12,4%', trend: 'up', caption: 'vs. últimos 30 dias', sparkline: spark([6.1, 6.8, 6.4, 7.2, 7.9, 7.5, 8.3, 8.1, 8.9, 9.4], 'Receita')}),
+  h(G.Stat, {label: 'Pedidos', value: '1.482', delta: '+3,1%', trend: 'up', caption: 'vs. últimos 30 dias', sparkline: spark([41, 44, 39, 47, 45, 48, 46, 50, 49, 52], 'Pedidos')}),
+  h(G.Stat, {label: 'Taxa de reembolso', value: '2,3%', delta: '+0,2 p.p.', trend: 'up', good: 'down', caption: 'vs. últimos 30 dias', sparkline: spark([2.0, 2.1, 2.1, 2.2, 2.1, 2.3, 2.2, 2.4, 2.2, 2.3], 'Taxa de reembolso')}),
+  h(G.Stat, {label: 'Tempo de entrega', value: '3,2 dias', delta: '-0,4 dia', trend: 'down', good: 'down', caption: 'melhor da série'}))));
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+.gds-datalist{margin:0;border-top:1px solid var(--gds-line);font-size:var(--gds-fs);line-height:var(--gds-lh)}
+.gds-datalist-row{display:grid;grid-template-columns:minmax(120px,30%) minmax(0,1fr);gap:var(--gds-space-4);padding:var(--gds-dl-py,var(--gds-space-2)) 0;border-bottom:1px solid var(--gds-line)}
+.gds-datalist dt{color:var(--gds-ink-muted)}
+.gds-datalist dd{min-width:0;margin:0}

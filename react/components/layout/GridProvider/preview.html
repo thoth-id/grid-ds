@@ -1,0 +1,45 @@
+<!-- @dsCard group="Foundations" height=900 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>GridProvider</title>
+<style>body{margin:0;padding:16px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}.col{display:flex;flex-direction:column;gap:16px;min-width:0}.cap{margin:0;font:600 13px var(--gds-font-sans);color:var(--gds-ink)}.note{margin:4px 0 0;font:12px var(--gds-font-mono);color:var(--gds-ink-muted)}.pop{min-height:140px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+var CLIENTS = [['0042', 'Acme Ltda'], ['0043', 'Studio Norte'], ['0044', 'Casa Verde']].map(function (c) { return {id: c[0], client: c[1]}; });
+
+function Labels() {
+  var ref = React.useRef(null), s = React.useState('');
+  React.useEffect(function () {
+    var nav = ref.current.parentNode.querySelector('nav');
+    var names = Array.prototype.map.call(nav.querySelectorAll('button[aria-label]'), function (b) { return b.getAttribute('aria-label'); });
+    s[1](nav.getAttribute('aria-label') + ': ' + names.join(' / '));
+  }, []);
+  return h('p', {ref: ref, className: 'note'}, s[0]);
+}
+
+function Column(p) {
+  return h('div', {className: 'col'},
+    h('p', {className: 'cap'}, p.title),
+    h(G.GridProvider, {locale: p.locale, strings: p.strings},
+      h(G.DatePicker, {label: 'Due date'}),
+      h(G.DatePicker, {label: 'Issued on', defaultValue: '2026-12-14'}),
+      h(G.FileInput, {label: 'Proof of payment'}),
+      h(G.FileInput, {label: 'Attachment', variant: 'button'}),
+      h('div', {className: 'pop'}, h(G.Combobox, {label: 'Client', options: [{value: 'a', label: 'Acme Ltda'}, {value: 'b', label: 'Casa Verde'}], defaultOpen: true, defaultQuery: 'zzz'})),
+      h(G.Table, {
+        caption: 'Clients', selectable: true, defaultSelected: ['0042', '0043'], rows: CLIENTS,
+        toolbar: h(G.TableToolbar, {}),
+        columns: [{key: 'id', label: 'Code', width: 90}, {key: 'client', label: 'Client'}]
+      }),
+      h('div', null, h(G.Pagination, {pageCount: 8, defaultPage: 3}), h(Labels))));
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'cols'},
+  h(Column, {title: 'English (default)'}),
+  h(Column, {title: 'Português (pt-BR)', locale: 'pt-BR', strings: G.strings.ptBR})));
+</script>
+</body>
+</html>

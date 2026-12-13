@@ -1,0 +1,24 @@
+<!-- @dsCard group="Actions" height=190 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>HoldButton</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:900px}.cap{color:var(--gds-ink-muted);font:400 12px/16px var(--gds-font-sans);margin-bottom:8px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+function Demo() {
+  var s = React.useState({on: false, how: 'none'}), st = s[0], set = s[1];
+  return h('div', {className: 'col'},
+    h('div', null, h('div', {className: 'cap'}, 'Tap to latch, hold to talk. Last change: ' + st.how),
+      h('div', {className: 'row'},
+        h(G.HoldButton, {icon: 'mic', pressed: st.on, onPressedChange: function (on, how) { set({on: on, how: (on ? 'on' : 'off') + ' (' + how + ')'}); }}, 'Talk'),
+        h(G.HoldButton, {icon: 'mic', variant: 'primary', defaultPressed: true}, 'Talk'),
+        h(G.HoldButton, {icon: 'fiber_manual_record', size: 'sm', releaseDelay: 400}, 'Record'),
+        h(G.HoldButton, {icon: 'mic', disabled: true}, 'Talk'))));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

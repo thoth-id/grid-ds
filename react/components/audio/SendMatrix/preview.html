@@ -1,0 +1,86 @@
+<!-- @dsCard group="Audio" height=1020 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>SendMatrix</title>
+<style>body{margin:0;padding:16px}.cap{color:var(--gds-ink-muted);font:400 12px/16px var(--gds-font-sans);margin:0 0 8px}.cap:not(:first-child){margin-top:24px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+function useLevels(n, speed) {
+  var s = React.useState(function () {
+    var out = new Array(n).fill(-60);
+    return window.__GRID_STILL ? out.map(function (_, i) { return -22 + 12 * Math.sin(1 + i * 1.3); }) : out;
+  }), v = s[0], set = s[1];
+  React.useEffect(function () {
+    if (window.__GRID_STILL) return;
+    var t0 = performance.now(), id = 0, seen = false;
+    function step() {
+      var t = (performance.now() - t0) / 1000;
+      set(v.map(function (_, i) {
+        var base = -22 + 14 * Math.sin(t * speed * (1 + i * 0.37) + i) + 6 * Math.sin(t * speed * 3.1 + i * 2);
+        var burst = Math.sin(t * 0.9 + i * 1.7) > 0.92 ? 12 : 0;
+        return Math.max(-60, Math.min(0, base + burst + (Math.random() - 0.5) * 5));
+      }));
+    }
+    // Animate only while the card is on screen, so a page of previews stays light.
+    function sync() {
+      var on = seen && !document.hidden;
+      if (on && !id) { id = setInterval(step, 80); }
+      if (!on && id) { clearInterval(id); id = 0; }
+    }
+    var io = new IntersectionObserver(function (e) { seen = e[0].isIntersecting; sync(); });
+    io.observe(document.body);
+    document.addEventListener('visibilitychange', sync);
+    return function () { io.disconnect(); document.removeEventListener('visibilitychange', sync); clearInterval(id); };
+  }, []);
+  return v;
+}
+var SOURCES = [
+  {id: 'mic', label: 'Mic', icon: 'mic', description: 'Shure SM7B'},
+  {id: 'system', label: 'System', icon: 'desktop_windows', description: 'All other apps'},
+  {id: 'browser', label: 'Browser', icon: 'public', description: 'Chrome'},
+  {id: 'music', label: 'Music', icon: 'music_note', description: 'Spotify'},
+  {id: 'voice', label: 'Voice', icon: 'chat_bubble', description: 'Discord'},
+  {id: 'sfx', label: 'Soundboard', icon: 'graphic_eq', description: 'Stream Deck'}];
+var MIXES = [
+  {id: 'personal', label: 'Personal', icon: 'headphones', description: 'Headphones'},
+  {id: 'chat', label: 'Chat', icon: 'chat_bubble', description: 'Discord output'},
+  {id: 'stream', label: 'Stream', icon: 'sensors', description: 'OBS'}];
+function seed() {
+  var v = {};
+  SOURCES.forEach(function (r, i) {
+    v[r.id] = {};
+    MIXES.forEach(function (c, j) { v[r.id][c.id] = {level: [80, 55, 100, 30, 65, 45][(i + j * 2) % 6], on: (i + j) % 4 !== 3}; });
+  });
+  return v;
+}
+function Mixer(p) {
+  var l = useLevels(SOURCES.length, 1.1);
+  var vs = React.useState(seed), value = vs[0], setValue = vs[1];
+  var ms = React.useState({personal: 90, chat: 70, stream: 100}), master = ms[0], setMaster = ms[1];
+  var hs = React.useState(p.hide || {}), hidden = hs[0], setHidden = hs[1];
+  var us = React.useState({sfx: p.mutedSfx}), muted = us[0], setMuted = us[1];
+  var rows = SOURCES.map(function (r, i) { return Object.assign({}, r, {level: l[i], muted: !!muted[r.id]}); });
+  var cols = MIXES.map(function (c) { return Object.assign({}, c, {hidden: !!hidden[c.id]}); });
+  return h(G.SendMatrix, {
+    label: p.label, rows: rows, columns: cols, value: value, onChange: setValue, control: p.control,
+    master: master, onMasterChange: setMaster,
+    onHiddenChange: function (id, hid) { setHidden(Object.assign({}, hidden, {[id]: hid})); },
+    rowActions: function (r) {
+      return h(G.Toggle, {size: 'sm', icon: 'volume_off', 'aria-label': 'Mute ' + r.label, pressed: !!muted[r.id], onChange: function (m) { setMuted(Object.assign({}, muted, {[r.id]: m})); }});
+    }
+  });
+}
+function Demo() {
+  return h('div', null,
+    h('p', {className: 'cap'}, 'Fader sends in percent. Mute a row to dim it, hide a column to collapse it.'),
+    h(Mixer, {label: 'Stream mixer sends', mutedSfx: true}),
+    h('p', {className: 'cap'}, 'Knob sends, one column hidden.'),
+    h(Mixer, {label: 'Compact mixer sends', control: 'knob', hide: {chat: true}}));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+.gds-carousel-track{display:flex;overflow-x:auto;border:1px solid var(--gds-line);scroll-snap-type:x mandatory;scrollbar-width:none}
+.gds-carousel-track::-webkit-scrollbar{display:none}
+.gds-carousel-track:focus-visible{outline:2px solid var(--gds-focus);outline-offset:2px}
+.gds-carousel-slide{flex:0 0 var(--gds-slide);min-width:0;border-right:1px solid var(--gds-line);scroll-snap-align:start}
+.gds-carousel-slide:last-child{border-right:0}
+.gds-carousel-nav{display:flex;justify-content:flex-end;margin-top:var(--gds-space-2)}

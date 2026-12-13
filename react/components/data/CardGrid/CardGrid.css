@@ -1,0 +1,2 @@
+.gds-cardgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(var(--gds-min,200px),1fr));border-top:1px solid var(--gds-line);border-left:1px solid var(--gds-line)}
+.gds-cardgrid>.gds-card{border:0;border-right:1px solid var(--gds-line);border-bottom:1px solid var(--gds-line)}

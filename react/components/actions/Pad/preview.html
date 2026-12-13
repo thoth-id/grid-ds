@@ -1,0 +1,33 @@
+<!-- @dsCard group="Actions" height=330 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Pad</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:900px}.cap{color:var(--gds-ink-muted);font:400 12px/16px var(--gds-font-sans);margin-bottom:8px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+function Demo() {
+  var s = React.useState('applause'), sel = s[0], setSel = s[1];
+  var pl = React.useState('drum'), playing = pl[0], setPlaying = pl[1];
+  var pads = [
+    {id: 'applause', label: 'Applause', key: 'Q', meta: '0:06', icon: 'volume_up'},
+    {id: 'drum', label: 'Drum roll', key: 'W', meta: '0:04', icon: 'music_note'},
+    {id: 'rimshot', label: 'Rimshot', key: 'E', meta: '0:02', icon: 'graphic_eq'},
+    {id: 'airhorn', label: 'Air horn', key: 'R', meta: '0:03', icon: 'campaign', disabled: true}];
+  return h('div', {className: 'col'},
+    h('div', null, h('div', {className: 'cap'}, 'Soundboard: click or press a key to play, right-click or Shift+Enter to select'),
+      h(G.PadGrid, {label: 'Soundboard'}, pads.map(function (p) {
+        return h(G.Pad, {key: p.id, label: p.label, shortcut: p.key, meta: p.meta, icon: p.icon, disabled: p.disabled,
+          active: playing === p.id, progress: playing === p.id ? 42 : 0, selected: sel === p.id,
+          onTrigger: function () { setPlaying(playing === p.id ? null : p.id); }, onSelect: function () { setSel(p.id); }});
+      }))),
+    h('div', null, h('div', {className: 'cap'}, 'Scene launcher, no shortcuts'),
+      h(G.PadGrid, {label: 'Scenes', minWidth: 150},
+        ['Intro', 'Interview', 'Screen share'].map(function (n) { return h(G.Pad, {key: n, label: n, icon: 'videocam', onTrigger: function () {}}); }))));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+</script>
+</body>
+</html>

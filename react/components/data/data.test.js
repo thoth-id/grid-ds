@@ -1,0 +1,412 @@
+window.__tests = window.__tests || {};
+
+window.__tests['extras'] = async function () {
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms || 60); }); };
+  var r = {};
+  function key(w, el, k, shift) { el.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, shiftKey: !!shift, bubbles: true, cancelable: true })); }
+  function type(w, ta, v) {
+    Object.getOwnPropertyDescriptor(w.HTMLTextAreaElement.prototype, 'value').set.call(ta, v);
+    ta.dispatchEvent(new w.Event('input', { bubbles: true }));
+  }
+
+  var wa = frame('AlertDialog'), da = wa.document;
+  var dlg = function () { return da.querySelector('[role=alertdialog]'); };
+  var btns = da.querySelectorAll('.row > button');
+  r.ad = { role: dlg() && dlg().getAttribute('role'), modal: dlg() && dlg().getAttribute('aria-modal'), labelled: !!(dlg() && da.getElementById(dlg().getAttribute('aria-labelledby'))), described: !!(dlg() && da.getElementById(dlg().getAttribute('aria-describedby'))) };
+  r.ad.focusOnCancel = da.activeElement && da.activeElement.textContent;
+  r.ad.noClose = !dlg().querySelector('.gds-dialog-x');
+  da.querySelector('.gds-overlay').dispatchEvent(new wa.PointerEvent('pointerdown', { bubbles: true }));
+  await wait();
+  r.ad.openAfterScrim = !!dlg();
+  key(wa, dlg(), 'Escape'); await wait();
+  r.ad.closedByEscape = !dlg();
+  btns[0].focus(); btns[0].click(); await wait();
+  r.ad.reopened = !!dlg();
+  dlg().querySelector('.gds-btn--secondary').click(); await wait();
+  r.ad.closedByCancel = !dlg();
+  r.ad.focusReturned = da.activeElement === btns[0];
+  btns[0].click(); await wait();
+  var act = dlg().querySelector('.gds-btn--danger');
+  act.click(); await wait(100);
+  r.ad.busy = { spinner: !!act.querySelector('.gds-spinner'), disabled: act.disabled, stillOpen: !!dlg() };
+  key(wa, dlg(), 'Escape'); await wait(20);
+  r.ad.escapeIgnoredWhileBusy = !!dlg();
+  await wait(450);
+  r.ad.closedAfterResolve = !dlg();
+  btns[1].click(); await wait();
+  dlg().querySelector('.gds-btn--danger').click(); await wait(500);
+  r.ad.rejected = { open: !!dlg(), error: (dlg().querySelector('.gds-ad-error') || {}).textContent, role: dlg().querySelector('.gds-ad-error') && dlg().querySelector('.gds-ad-error').getAttribute('role'), focusOnCancel: da.activeElement.textContent, retryEnabled: !dlg().querySelector('.gds-btn--danger').disabled };
+
+  var wh = frame('HoverCard'), dh = wh.document, t1 = dh.getElementById('hc1'), box = t1.parentNode;
+  var card = function () { return dh.querySelectorAll('.gds-hovercard').length; };
+  var base = card();
+  box.dispatchEvent(new wh.PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
+  await wait(400);
+  r.hc = { beforeDelay: card() - base };
+  await wait(350);
+  r.hc.afterOpenDelay = card() - base;
+  r.hc.describedby = !!t1.getAttribute('aria-describedby');
+  box.dispatchEvent(new wh.PointerEvent('pointerout', { bubbles: true, pointerType: 'mouse' }));
+  await wait(150);
+  box.dispatchEvent(new wh.PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
+  await wait(400);
+  r.hc.stayedOpenWhenReentered = card() - base;
+  box.dispatchEvent(new wh.PointerEvent('pointerout', { bubbles: true, pointerType: 'mouse' }));
+  await wait(150);
+  r.hc.beforeCloseDelay = card() - base;
+  await wait(200);
+  r.hc.afterCloseDelay = card() - base;
+  t1.focus(); await wait(760);
+  r.hc.openOnFocus = card() - base;
+  key(wh, t1, 'Escape'); await wait();
+  r.hc.escapeCloses = card() - base;
+  t1.blur();
+  box.dispatchEvent(new wh.PointerEvent('pointerover', { bubbles: true, pointerType: 'touch' }));
+  await wait(760);
+  r.hc.touchIgnored = card() - base;
+
+  var ws = frame('Stat'), ds = ws.document, st = ds.querySelectorAll('.gds-stat');
+  r.stat = {
+    count: st.length,
+    tones: Array.prototype.map.call(st, function (s) { return (s.querySelector('.gds-badge') || {}).className.replace('gds-badge gds-badge--', ''); }).join(','),
+    srDirection: st[0].querySelector('.gds-badge .gds-sr').textContent,
+    valueFont: ws.getComputedStyle(st[0].querySelector('.gds-stat-value')).fontVariantNumeric + ' ' + ws.getComputedStyle(st[0].querySelector('.gds-stat-value')).fontWeight
+  };
+
+  var wt = frame('Timeline'), dt = wt.document, ol = dt.querySelectorAll('.gds-tl-list');
+  var more = dt.querySelector('.gds-tl-more');
+  r.tl = { before: ol[0].children.length, compactItems: ol[1].children.length, statusSr: ol[0].querySelector('.gds-sr').textContent };
+  var ln = wt.getComputedStyle(ol[1].children[0], '::after');
+  r.tl.line = ln.width + ' x ' + ln.height + ' ' + ln.backgroundColor;
+  more.click(); await wait();
+  r.tl.after = ol[0].children.length; r.tl.expanded = more.getAttribute('aria-expanded'); r.tl.label = more.textContent;
+
+  var wc = frame('ChatThread'), dc = wc.document, ta = dc.querySelector('.gds-chat-input');
+  var count = function () { return dc.querySelectorAll('.gds-chat-msg').length; };
+  var send = dc.querySelector('.gds-chat-composer .gds-btn--primary');
+  var c0 = count();
+  r.chat = { initial: c0, sendDisabledEmpty: send.disabled, role: dc.querySelector('.gds-chat-list').getAttribute('role'), days: dc.querySelectorAll('.gds-chat-day').length, grouped: dc.querySelectorAll('.gds-chat-msg.is-grouped').length, ownRight: wc.getComputedStyle(dc.querySelector('.gds-chat-msg.is-own')).alignSelf };
+  type(wc, ta, 'Olá'); await wait();
+  r.chat.sendEnabled = !send.disabled;
+  key(wc, ta, 'Enter', true); await wait();
+  r.chat.shiftEnterSends = count() - c0;
+  type(wc, ta, 'a\nb\nc\nd\ne\nf\ng\nh\ni\nj'); await wait();
+  var cs = wc.getComputedStyle(ta);
+  r.chat.maxHeight = ta.offsetHeight + ' of max ' + (20 * 6 + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + 2);
+  type(wc, ta, 'Pode ser às 14h'); await wait();
+  key(wc, ta, 'Enter'); await wait(400);
+  r.chat.enterSends = count() - c0;
+  r.chat.cleared = ta.value === '';
+  r.chat.lastText = dc.querySelector('.gds-chat-list').lastElementChild.querySelector('.gds-chat-text').textContent;
+  r.chat.status = dc.querySelector('.gds-chat-list').lastElementChild.querySelector('.gds-chat-state').getAttribute('aria-label');
+
+  var wk = frame('ChatComposer'), dk = wk.document, tk = dk.querySelector('.gds-chat-input');
+  r.composer = { grownTo: tk.offsetHeight, attach: !!dk.querySelector('[aria-label="Anexar arquivo"]') };
+  key(wk, tk, 'Enter'); await wait();
+  r.composer.sentLine = dk.getElementById('sent').textContent;
+
+  var wb = frame('CodeBlock'), db = wb.document, cb = db.querySelectorAll('.gds-cb');
+  var written = null;
+  Object.defineProperty(wb.navigator, 'clipboard', { configurable: true, value: { writeText: function (x) { written = x; return Promise.resolve(); } } });
+  var cbtn = cb[0].querySelector('.gds-btn');
+  r.code = { before: cbtn.textContent, lines: cb[1].querySelectorAll('.gds-cb-line').length, scroll: cb[0].querySelector('.gds-cb-scroll').className.indexOf('gds-scroll') > -1, lineNumbers: cb[1].classList.contains('has-lines') };
+  cbtn.click(); await wait(100);
+  r.code.after = cbtn.textContent;
+  r.code.copied = written && written.slice(0, 20);
+  r.code.announced = cb[0].querySelector('[role=status]').textContent;
+  await wait(1450);
+  r.code.reset = cbtn.textContent;
+
+  var wn = frame('Banner'), dn = wn.document, bn = dn.querySelectorAll('.gds-banner');
+  r.banner = { count: bn.length, roles: Array.prototype.map.call(bn, function (b) { return b.getAttribute('role'); }).join(',') };
+  bn[0].querySelector('[aria-label=Dispensar]').click(); await wait();
+  r.banner.afterDismiss = dn.querySelectorAll('.gds-banner').length;
+  return r;
+};
+
+window.__tests['flow'] = async function () {
+  var w = frame('FlowGraph'), d = w.document, wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms || 60); }); };
+  var node = function (id) { return d.querySelector('[data-flow-node="' + id + '"]'); };
+  var dimN = function () { return d.querySelectorAll('.gds-flow-node.is-dim').length; };
+  var dimE = function () { return d.querySelectorAll('.gds-flow-edgeg.is-dim').length; };
+  var key = function (el, k) { el.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true })); };
+  var r = {};
+  await wait(300);
+  r.nodes = d.querySelectorAll('.gds-flow-node').length;
+  r.edges = d.querySelectorAll('.gds-flow-edgeg').length;
+  r.tabStops = d.querySelectorAll('.gds-flow-node[tabindex="0"]').length;
+  var a = node('i-code').getBoundingClientRect(), b = node('c-sys').getBoundingClientRect();
+  var p = d.querySelector('.gds-flow-edgeg:nth-child(3) path').getAttribute('d').match(/^M([\d.]+),([\d.]+)/);
+  var inner = d.querySelector('.gds-flow-inner').getBoundingClientRect();
+  r.edgeStartsAtRightEdge = Math.abs(+p[1] - (a.right - inner.left)) < 1.5;
+  node('i-code').click(); await wait();
+  r.pressed = node('i-code').getAttribute('aria-pressed');
+  r.dimNodes = dimN(); r.dimEdges = dimE();
+  r.pathKept = ['c-sys', 'm-me', 'm-stream', 'o-spk', 'o-stream'].every(function (id) { return !node(id).classList.contains('is-dim'); }) && node('i-mic').classList.contains('is-dim');
+  r.live = d.querySelector('[role=status]').textContent;
+  key(node('i-code'), 'Escape'); await wait();
+  r.afterEscape = dimN() + '/' + dimE();
+  node('c-mic').focus(); await wait(20);
+  key(node('c-mic'), 'ArrowDown'); r.down = d.activeElement.getAttribute('data-flow-node');
+  key(d.activeElement, 'ArrowUp'); r.up = d.activeElement.getAttribute('data-flow-node');
+  key(d.activeElement, 'ArrowRight'); r.right = d.activeElement.getAttribute('data-flow-node');
+  key(d.activeElement, 'ArrowLeft'); r.left = d.activeElement.getAttribute('data-flow-node');
+  r.roving = d.querySelectorAll('.gds-flow-node[tabindex="0"]').length + ':' + d.querySelector('.gds-flow-node[tabindex="0"]').getAttribute('data-flow-node');
+  d.activeElement.click(); await wait();
+  r.selectedByKey = d.querySelector('.gds-flow-node.is-on') && d.querySelector('.gds-flow-node.is-on').getAttribute('data-flow-node');
+  d.querySelector('.gds-flow-inner').click(); await wait();
+  r.afterEmptyClick = dimN() + '/' + d.querySelectorAll('.gds-flow-node.is-on').length;
+  var video = Array.prototype.filter.call(d.querySelectorAll('[role=radio]'), function (x) { return x.textContent === 'Video'; })[0];
+  video.click(); await wait(300);
+  r.videoNodes = d.querySelectorAll('.gds-flow-node').length; r.videoEdges = d.querySelectorAll('.gds-flow-edgeg').length;
+  var audio = Array.prototype.filter.call(d.querySelectorAll('[role=radio]'), function (x) { return x.textContent === 'Audio'; })[0];
+  audio.click(); await wait(300);
+  node('i-code').click(); await wait();
+  return r;
+};
+
+window.__tests['kanban'] = async function () {
+  var w = frame('Kanban'), d = w.document, wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms || 60); }); };
+  function titles() {
+    return Array.prototype.map.call(d.querySelectorAll('.gds-kanban-col'), function (c) {
+      return Array.prototype.map.call(c.querySelectorAll('.gds-kanban-card'), function (li) { return li.textContent.slice(0, 12); });
+    });
+  }
+  function counts() { return Array.prototype.map.call(d.querySelectorAll('.gds-kanban-head'), function (x) { return x.textContent.trim(); }); }
+  function card(i) { return d.querySelectorAll('.gds-kanban-card')[i]; }
+  function ptr(type, x, y, t) {
+    (t || w).dispatchEvent(new w.PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', button: 0, clientX: x, clientY: y }));
+  }
+  function key(el, k) { el.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); }
+  var r = {};
+  r.initial = counts();
+  r.warn = !!d.querySelector('.gds-kanban-head .gds-badge--warning');
+
+  var el = card(0), b = el.getBoundingClientRect(), x = b.left + 20, y = b.top + 20;
+  ptr('pointerdown', x, y, el);
+  ptr('pointermove', x + 2, y + 2);
+  await wait();
+  r.belowThreshold = !d.querySelector('.gds-sort-ghost');
+  var col2 = d.querySelectorAll('.gds-kanban-col')[2].getBoundingClientRect();
+  ptr('pointermove', col2.left + 40, col2.top + 120);
+  await wait();
+  r.ghost = !!d.querySelector('.gds-sort-ghost');
+  r.placeholder = !!d.querySelector('.gds-kanban-card.is-placeholder');
+  ptr('pointerup', col2.left + 40, col2.top + 120);
+  await wait(250);
+  r.afterDrag = titles();
+  r.live = d.querySelector('[aria-live]').textContent;
+
+  var f = card(0);
+  f.focus();
+  key(f, ' ');
+  await wait();
+  r.lifted = !!d.querySelector('.is-lifted');
+  var cur = d.querySelector('.is-lifted');
+  key(cur, 'ArrowRight');
+  await wait();
+  key(d.querySelector('.is-lifted'), 'ArrowDown');
+  await wait();
+  r.kbLive = d.querySelector('[aria-live]').textContent;
+  r.focusKept = d.activeElement === d.querySelector('.is-lifted');
+  key(d.querySelector('.is-lifted'), ' ');
+  await wait(250);
+  r.afterKey = titles();
+
+  var g = card(1);
+  g.focus();
+  key(g, ' ');
+  await wait();
+  key(d.querySelector('.is-lifted'), 'ArrowLeft');
+  await wait();
+  key(d.querySelector('.is-lifted'), 'Escape');
+  await wait(250);
+  r.afterEscape = titles();
+  r.escFocus = d.activeElement && d.activeElement.classList.contains('gds-kanban-card');
+
+  var last = card(0);
+  last.focus();
+  key(last, ' ');
+  await wait();
+  key(d.querySelector('.is-lifted'), 'ArrowRight');
+  await wait();
+  key(d.querySelector('.is-lifted'), ' ');
+  await wait(250);
+  r.afterEmpty = counts();
+  r.emptyAreas = d.querySelectorAll('.gds-kanban-empty').length;
+
+  function tptr(type, x, y, t) {
+    (t || w).dispatchEvent(new w.PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'touch', button: 0, clientX: x, clientY: y }));
+  }
+  var tc = card(0), tb = tc.getBoundingClientRect();
+  tptr('pointerdown', tb.left + 20, tb.top + 20, tc);
+  tptr('pointermove', tb.left + 20, tb.top + 40);
+  await wait(400);
+  tptr('pointermove', tb.left + 20, tb.top + 60);
+  await wait();
+  r.touchSlipNoDrag = !d.querySelector('.gds-sort-ghost') && !tc.classList.contains('is-armed');
+  tptr('pointerup', tb.left + 20, tb.top + 60);
+  tptr('pointerdown', tb.left + 20, tb.top + 20, tc);
+  await wait(150);
+  r.touchEarlyNotArmed = !tc.classList.contains('is-armed');
+  await wait(250);
+  r.touchArmed = tc.classList.contains('is-armed');
+  tptr('pointermove', tb.left + 30, tb.top + 30);
+  await wait();
+  r.touchGhost = !!d.querySelector('.gds-sort-ghost');
+  tptr('pointerup', tb.left + 30, tb.top + 30);
+  await wait(250);
+  r.touchCleared = !d.querySelector('.is-armed') && !d.querySelector('.gds-sort-ghost');
+
+  var btns = d.querySelectorAll('.gds-kanban-foot button');
+  btns[3].click();
+  await wait();
+  r.added = counts();
+  return r;
+};
+
+window.__tests['table'] = async function () {
+  var w = frame('Table'), d = w.document, wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms || 60); }); };
+  var A = d.getElementById('a'), r = {};
+  function ptr(el, type, x) { el.dispatchEvent(new w.PointerEvent(type, { pointerId: 1, pointerType: 'mouse', button: 0, clientX: x, clientY: 5, bubbles: true, cancelable: true })); }
+  function key(el, k, shift) { el.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, shiftKey: !!shift, bubbles: true, cancelable: true })); }
+  function setInput(el, v) { Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype, 'value').set.call(el, v); el.dispatchEvent(new w.Event('input', { bubbles: true })); }
+  function bodyRows(root) { return root.querySelectorAll('tbody tr:not(.gds-table-spacer)'); }
+  function click(el) { el.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); }
+
+  r.rows = bodyRows(A).length;
+  r.count = A.querySelector('.gds-table-count').textContent;
+  r.bulk = Array.prototype.map.call(A.querySelectorAll('.gds-table-toolbar .gds-btn'), function (b) { return b.textContent; });
+  setInput(A.querySelector('input[type=search]'), 'casa');
+  await wait();
+  r.searchRows = bodyRows(A).length;
+  setInput(A.querySelector('input[type=search]'), 'zzz');
+  await wait();
+  r.emptyText = A.querySelector('.gds-table-empty') && A.querySelector('.gds-table-empty').textContent;
+  setInput(A.querySelector('input[type=search]'), '');
+  click(A.querySelector('.gds-toggle'));
+  await wait();
+  r.paidRows = bodyRows(A).length;
+  r.chipPressed = A.querySelector('.gds-toggle').getAttribute('aria-pressed');
+  click(A.querySelector('.gds-toggle'));
+  await wait();
+  click(Array.prototype.find.call(A.querySelectorAll('.gds-table-toolbar .gds-btn'), function (b) { return b.textContent === 'Clear'; }));
+  await wait();
+  r.afterClear = A.querySelector('.gds-table-count').textContent || '(empty)';
+  r.bulkGone = !Array.prototype.some.call(A.querySelectorAll('.gds-table-toolbar .gds-btn'), function (b) { return b.textContent === 'Export'; });
+
+  var th = A.querySelector('th[data-col=client]'), hd = th.querySelector('[role=separator]');
+  r.separator = hd.getAttribute('aria-orientation') + ' ' + hd.getAttribute('aria-label') + ' touch=' + w.getComputedStyle(hd).touchAction;
+  var w0 = th.getBoundingClientRect().width, x0 = hd.getBoundingClientRect().left + 4;
+  ptr(hd, 'pointerdown', x0);
+  ptr(hd, 'pointermove', x0 + 40);
+  await wait();
+  var w1 = th.getBoundingClientRect().width;
+  ptr(hd, 'pointerup', x0 + 40);
+  r.dragDelta = Math.round(w1 - w0);
+  var tableBox = A.querySelector('table').getBoundingClientRect().width, cells = 0;
+  Array.prototype.forEach.call(A.querySelectorAll('thead th'), function (t) { cells += t.getBoundingClientRect().width; });
+  r.tableMatchesCells = Math.abs(tableBox - cells) < 3;
+  ptr(hd, 'pointerdown', x0 + 40);
+  ptr(hd, 'pointermove', x0 - 600);
+  await wait();
+  ptr(hd, 'pointerup', x0 - 600);
+  r.minClamp = Math.round(th.getBoundingClientRect().width);
+  hd.focus();
+  key(hd, 'ArrowRight');
+  await wait();
+  r.afterArrow = Math.round(th.getBoundingClientRect().width) + ' now=' + hd.getAttribute('aria-valuenow') + ' min=' + hd.getAttribute('aria-valuemin');
+  key(hd, 'ArrowRight', true);
+  await wait();
+  r.afterShiftArrow = Math.round(th.getBoundingClientRect().width);
+  key(hd, 'Home');
+  await wait();
+  r.afterHome = Math.round(th.getBoundingClientRect().width);
+
+  A.style.width = '300px';
+  await wait(100);
+  var th3 = A.querySelector('th[data-col=client]'), hd3 = th3.querySelector('[role=separator]');
+  var sw0 = th3.getBoundingClientRect().width, sx = hd3.getBoundingClientRect().left + 4;
+  ptr(hd3, 'pointerdown', sx);
+  ptr(hd3, 'pointermove', sx + 50);
+  await wait();
+  r.squeezedDelta = Math.round(th3.getBoundingClientRect().width - sw0) + ' from ' + Math.round(sw0);
+  ptr(hd3, 'pointerup', sx + 50);
+  A.style.width = '';
+  await wait();
+
+  var host = d.createElement('div');
+  d.body.appendChild(host);
+  var h = w.React.createElement, G = w.Grid, big = [], i, resized = [], sels = [];
+  for (i = 0; i < 10000; i++) big.push({ id: 'r' + i, name: 'Row ' + i, n: (i * 7919) % 10007 });
+  var cols = [{ key: 'name', label: 'Name', sortable: true, minWidth: 60 }, { key: 'n', label: 'Value', numeric: true, sortable: true }];
+  var t0 = performance.now();
+  w.ReactDOM.createRoot(host).render(h(G.Table, { caption: 'Big', virtual: true, maxHeight: 240, selectable: true, rows: big, columns: cols, resizable: true,
+    onColumnResize: function (k, v) { resized.push(k + ':' + v); }, onSelectionChange: function (s) { sels.push(s.length); } }));
+  await wait(200);
+  r.renderMs = Math.round(performance.now() - t0 - 200);
+  var wrap = host.querySelector('.gds-table-wrap'), tbl = host.querySelector('table');
+  r.mounted = bodyRows(host).length;
+  r.rowcount = tbl.getAttribute('aria-rowcount');
+  r.headerIndex = tbl.querySelector('thead tr').getAttribute('aria-rowindex');
+  r.firstIndex = bodyRows(host)[0].getAttribute('aria-rowindex');
+  r.tabStops = host.querySelectorAll('tbody tr[tabindex="0"]').length;
+  r.scrollClass = wrap.classList.contains('gds-scroll') + ' max=' + wrap.style.maxHeight;
+  var rh = bodyRows(host)[0].getBoundingClientRect().height;
+  r.rowHeight = rh;
+  r.rowEqualsDensity = Math.abs(rh - w.parseFloat(w.getComputedStyle(d.documentElement).getPropertyValue('--gds-h') || 0)) < 2 || 'measured';
+  wrap.scrollTop = 5000 * rh;
+  wrap.dispatchEvent(new w.Event('scroll'));
+  await wait(100);
+  var idx = Array.prototype.map.call(bodyRows(host), function (tr) { return +tr.getAttribute('data-index'); });
+  r.afterScroll = { mounted: idx.length, from: idx[0], to: idx[idx.length - 1], ariaFirst: bodyRows(host)[0].getAttribute('aria-rowindex') };
+  r.afterScroll.inWindow = idx[0] <= 5000 && idx[idx.length - 1] >= 5000 + 5;
+  wrap.scrollTop = 0;
+  wrap.dispatchEvent(new w.Event('scroll'));
+  await wait(100);
+  var row0 = host.querySelector('tr[data-index="0"]');
+  row0.focus();
+  key(row0, 'ArrowDown');
+  await wait(80);
+  r.arrowDown = d.activeElement.getAttribute('data-index');
+  key(d.activeElement, 'ArrowUp');
+  await wait(80);
+  r.arrowUp = d.activeElement.getAttribute('data-index');
+  key(d.activeElement, 'PageDown');
+  await wait(80);
+  r.pageDown = d.activeElement.getAttribute('data-index');
+  key(d.activeElement, 'End');
+  await wait(100);
+  var last = d.activeElement;
+  r.end = last.getAttribute('data-index') + ' aria=' + last.getAttribute('aria-rowindex');
+  var lb = last.getBoundingClientRect(), wb = wrap.getBoundingClientRect();
+  r.endVisible = lb.bottom <= wb.bottom + 1 && lb.top >= wb.top;
+  r.tabStopAfterEnd = host.querySelectorAll('tbody tr[tabindex="0"]').length + ' on ' + (host.querySelector('tbody tr[tabindex="0"]') || d.body).getAttribute('data-index');
+  key(d.activeElement, ' ');
+  await wait(80);
+  r.spaceSelected = sels.slice(-1)[0];
+  r.checked = d.activeElement.querySelector('input').checked;
+  key(d.activeElement, 'Home');
+  await wait(100);
+  r.home = d.activeElement.getAttribute('data-index') + ' scroll=' + Math.round(wrap.scrollTop);
+  key(d.activeElement, 'ArrowUp');
+  r.homeEdge = d.activeElement.getAttribute('data-index');
+
+  var t1 = performance.now();
+  click(host.querySelector('thead input[type=checkbox]'));
+  await wait(100);
+  r.selectAllMs = Math.round(performance.now() - t1 - 100);
+  r.selectAll = sels.slice(-1)[0] + ' checked=' + host.querySelector('thead input').checked;
+  var t2 = performance.now();
+  click(host.querySelectorAll('.gds-sort')[1]);
+  await wait(100);
+  r.sortMs = Math.round(performance.now() - t2 - 100);
+  r.sortedFirst = bodyRows(host)[0].textContent.slice(0, 20);
+  r.sortAria = host.querySelectorAll('th')[2].getAttribute('aria-sort');
+  var big2 = host.querySelector('th[data-col=name] [role=separator]');
+  key(big2, 'ArrowLeft', true);
+  await wait();
+  r.resizeCb = resized.slice();
+  r.errorsInPage = (w.__errors || []).slice();
+  return r;
+};

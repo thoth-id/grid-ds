@@ -1,0 +1,25 @@
+<!-- @dsCard group="Forms" height=300 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>MaskedInput</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}.col{display:flex;flex-direction:column;gap:16px;max-width:360px;flex:1 1 300px}.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;max-width:760px}.wide{grid-column:1/-1}.box{border:1px solid var(--gds-line);padding:16px}.box h3{margin:0 0 12px;font:600 14px/20px var(--gds-font-sans)}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+function Live(p) {
+  var s = React.useState(p.initial || ''), v = s[0], set = s[1];
+  return h(G.MaskedInput, Object.assign({}, p, {value: v, onValueChange: function (r, f) { set(r); }, hint: 'Raw value: ' + (v || '(empty)')}));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'},
+  h('div', {className: 'col'},
+    h(Live, {label: 'Placa do veículo', mask: 'AAA-0*00', uppercase: true, placeholder: 'ABC-1D23', initial: 'bra2e19'}),
+    h(Live, {label: 'Data de nascimento', mask: '00/00/0000', placeholder: 'dd/mm/aaaa'}),
+    h(Live, {label: 'Cartão', mask: '0000 0000 0000 0000', suffix: 'Visa', initial: '4111111111111111'})),
+  h('div', {className: 'col'},
+    h(Live, {label: 'Código do pedido', mask: 'AA-000000', uppercase: true, error: 'Use duas letras e seis números.', initial: 'PD12'}),
+    h(G.MaskedInput, {label: 'Protocolo', mask: '0000.0000', defaultValue: '20240917', disabled: true}))));
+</script>
+</body>
+</html>

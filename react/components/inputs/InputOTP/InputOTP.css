@@ -1,0 +1,6 @@
+.gds-otp{display:flex;align-items:center;gap:var(--gds-space-2)}
+.gds-otp-group{display:flex}
+.gds-otp-cell{width:40px;height:44px;padding:0;font:500 18px/1 var(--gds-font-mono);text-align:center}
+.gds-otp-cell+.gds-otp-cell{margin-left:-1px}
+.gds-otp-sep{width:8px;height:2px;background:var(--gds-line-strong)}
+.gds-otp .gds-otp-cell{box-sizing:border-box;width:var(--gds-h);height:var(--gds-h);padding:0;font-size:max(var(--gds-fs),16px)}

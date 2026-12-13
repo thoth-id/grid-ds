@@ -1,0 +1,6 @@
+.gds-hovercard{width:280px;min-width:0;padding:var(--gds-space-3) var(--gds-space-4);font-size:var(--gds-fs);line-height:var(--gds-lh);color:var(--gds-ink)}
+.gds-hovercard::before{content:"";position:absolute;left:0;right:0;top:-5px;height:5px}
+.gds-hovercard.is-end{right:0;left:auto}
+@media (prefers-reduced-motion:reduce){
+.gds-hovercard{animation:none}
+}

@@ -1,0 +1,3 @@
+.gds-page{width:auto;min-width:var(--gds-h);padding:0 8px}
+.gds-page-gap{color:var(--gds-ink-subtle);cursor:default}
+.gds-page-gap:hover{background:var(--gds-bg)}

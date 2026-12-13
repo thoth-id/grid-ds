@@ -1,0 +1,6 @@
+.gds-card{display:flex;flex-direction:column;min-width:0;border:1px solid var(--gds-line);background:var(--gds-bg);font-size:var(--gds-fs);line-height:var(--gds-lh)}
+.gds-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--gds-space-3);padding:var(--gds-space-3) var(--gds-space-4);border-bottom:1px solid var(--gds-line)}
+.gds-card-title{margin:0;font:600 calc(var(--gds-fs) + 1px)/var(--gds-lh) var(--gds-font-sans)}
+.gds-card-desc{margin:2px 0 0;color:var(--gds-ink-muted);font-size:calc(var(--gds-fs) - 1px);line-height:calc(var(--gds-lh) - 2px)}
+.gds-card-body{flex:1;padding:var(--gds-space-4)}
+.gds-card-foot{display:flex;justify-content:flex-end;gap:var(--gds-space-2);padding:var(--gds-space-3) var(--gds-space-4);border-top:1px solid var(--gds-line);background:var(--gds-surface)}

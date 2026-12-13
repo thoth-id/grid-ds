@@ -1,0 +1,10 @@
+.gds-progress{position:relative;height:4px;overflow:hidden;background:var(--gds-surface-pressed)}
+.gds-progress-bar{height:100%;background:var(--gds-primary);transition:width 200ms var(--gds-ease)}
+.gds-progress--success .gds-progress-bar{background:var(--gds-success)}
+.gds-progress--warning .gds-progress-bar{background:var(--gds-warning)}
+.gds-progress--danger .gds-progress-bar{background:var(--gds-danger)}
+.gds-progress.is-indeterminate .gds-progress-bar{width:30%;animation:gds-slide 1.2s var(--gds-ease) infinite}
+@keyframes gds-slide{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
+@media (prefers-reduced-motion:reduce){
+.gds-progress-bar{transition:none}
+}

@@ -1,0 +1,2 @@
+.gds-nc-bell{position:relative}
+.gds-nc-badge{position:absolute;top:-5px;right:-5px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:16px;height:16px;padding:0 3px;border:1px solid var(--gds-bg);background:var(--gds-primary);color:var(--gds-on-primary);font:600 10px/1 var(--gds-font-mono);font-variant-numeric:tabular-nums;pointer-events:none}

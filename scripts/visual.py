@@ -10,10 +10,10 @@ before any script runs (demo hooks with live motion should check it and stay sti
 """
 import argparse, concurrent.futures, hashlib, html, json, os, re, shutil, struct, subprocess, sys, tempfile, time, urllib.request, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from assemble import build, ROOT
+from assemble import build
+from layout import ROOT, previews
 
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-P = ROOT + '/project'
 BASE = ROOT + '/tests/visual'
 OUT = ROOT + '/harness/visual'
 WIDTH = 900
@@ -31,12 +31,12 @@ PRELUDE = ('window.__GRID_STILL=true;(function(){var s=123456789;Math.random=fun
 
 
 def list_previews(only=None):
-    names = sorted(d for d in os.listdir(P + '/components') if d != 'Cover' and os.path.isfile(f'{P}/components/{d}/preview.html'))
+    names = sorted(previews())
     return [n for n in names if n in only] if only else names
 
 
 def tokens_css():
-    t = json.load(open(P + '/tokens.json'))
+    t = json.load(open(ROOT + '/core/tokens.json'))
     def val(tok, th):
         v = tok['value']; v = v if isinstance(v, str) else v.get(th, v['light'])
         mm = re.fullmatch(r'\{(.+)\}', v)
@@ -72,19 +72,19 @@ def localize_fonts(out):
 
 def prepare(out):
     """Builds the bundle and tokens into `out`, so pages can link them relatively."""
-    build(None, out)
+    build(out)
     localize_fonts(out)
     open(out + '/tokens.css', 'w').write(tokens_css())
     os.makedirs(out + '/pages', exist_ok=True)
 
 
 def preview_height(name):
-    return int(re.search(r'height=(\d+)', open(f'{P}/components/{name}/preview.html').read()).group(1))
+    return int(re.search(r'height=(\d+)', open(f'{previews()[name]}/preview.html').read()).group(1))
 
 
 def write_page(out, name, theme, density, tail=''):
     """Writes a standalone page for one preview, wrapped like check.py does, and returns its path. `tail` goes after the body."""
-    src = open(f'{P}/components/{name}/preview.html').read()
+    src = open(f'{previews()[name]}/preview.html').read()
     style = re.search(r'<style>(.*?)</style>', src, re.S).group(1).replace('body{margin:0;padding:16px}', '')
     body = re.search(r'<body>(.*?)</body>', src, re.S).group(1)
     dens = '' if density == 'default' else f' data-gds-density="{density}"'

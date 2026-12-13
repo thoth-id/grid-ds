@@ -1,0 +1,2 @@
+.gds-qr{display:block;flex:none;max-width:100%;height:auto}
+.gds-qr--error{display:grid;place-items:center;box-sizing:border-box;padding:var(--gds-space-4);border:1px solid var(--gds-line);background:var(--gds-danger-bg);color:var(--gds-danger);font-size:var(--gds-fs);text-align:center}

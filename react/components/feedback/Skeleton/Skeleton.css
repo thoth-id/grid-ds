@@ -1,0 +1,5 @@
+.gds-skeleton{display:block;width:100%;height:16px;background:var(--gds-surface-pressed);animation:gds-pulse 1.4s ease-in-out infinite}
+@keyframes gds-pulse{50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){
+.gds-skeleton{animation:none}
+}

@@ -2,14 +2,33 @@
 
 The bundle and the package files come from assemble.py and package.py. The layout must stay what project/ had, because the
 Claude Design "Grid" artifact is synced from this folder.
+
+The Claude Design page compiles its own tokens.css from tokens.json with unprefixed names (`--ink`, `--font-sans`) and sets
+`data-theme` on <html>, while Grid's CSS reads `--gds-*`. The export's bundle.css gets an alias block scoped to
+`[data-theme]`, so it only applies inside that page.
 """
-import os, shutil, sys
+import json, os, shutil, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from layout import ROOT, DESIGN, previews
 
 COPIES = [('core/tokens.json', 'tokens.json'), ('core/rules.md', 'README.md'), ('core/densities.md', 'variants.md'),
           ('core/design-system.json', 'design-system.json'), ('core/package-readme.md', 'package/README.md'), ('core/cover/preview.html', 'components/Cover/preview.html')]
+ALIAS_MARK = '/* Claude Design page aliases */'
+
+
+def token_aliases():
+    t = json.load(open(ROOT + '/core/tokens.json'))
+    names = [c['name'] for k, fam in t.items() if k != 'type' and isinstance(fam, dict) for c in fam.get('tokens', [])]
+    decls = [f'--gds-{n}:var(--{n})' for n in names] + [f'--gds-font-{k}:var(--font-{k})' for k in t['type']['families']]
+    return f'{ALIAS_MARK}\n[data-theme]{{{";".join(decls)}}}\n'
+
+
+def add_aliases():
+    path = DESIGN + '/components/bundle.css'
+    css = open(path).read()
+    if ALIAS_MARK not in css:
+        open(path, 'w').write(css.rstrip('\n') + '\n\n' + token_aliases())
 
 
 def main():
@@ -27,6 +46,7 @@ def main():
     for d in os.listdir(DESIGN + '/components'):
         if os.path.isdir(f'{DESIGN}/components/{d}') and d not in names:
             shutil.rmtree(f'{DESIGN}/components/{d}')
+    add_aliases()
     print(len(names), 'component folders')
 
 

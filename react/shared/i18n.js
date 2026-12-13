@@ -187,6 +187,8 @@ var STRINGS = [
   ['appShell.openMenu', 'Open menu', 'Abrir menu'],
   ['br.cpf.invalid', 'Invalid CPF', 'CPF inválido'],
   ['br.cnpj.invalid', 'Invalid CNPJ', 'CNPJ inválido'],
+  ['br.phone.invalid', 'Invalid phone number', 'Telefone inválido'],
+  ['br.cep.invalid', 'Invalid CEP', 'CEP inválido'],
   ['mobile.back', 'Back', 'Voltar'],
   ['mobile.tabbar.label', 'Main navigation', 'Navegação principal'],
   ['mobile.tabbar.unread', 'unread', 'não lidas'],

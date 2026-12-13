@@ -1,38 +1,43 @@
-function brIsSlot(c) { return c === '0' || c === 'A' || c === '*'; }
+var BR_TOKENS = { '0': /[0-9]/, 'A': /[A-Za-z]/, '*': /[0-9A-Za-z]/ };
 
-function brAccepts(slot, ch) {
-  if (slot === '0') return /[0-9]/.test(ch);
-  if (slot === 'A') return /[A-Za-z]/.test(ch);
-  return /[0-9A-Za-z]/.test(ch);
+var MasksCtx = React.createContext(null);
+
+function brToken(tokens, c) {
+  if (tokens && Object.prototype.hasOwnProperty.call(tokens, c)) return tokens[c];
+  return BR_TOKENS[c];
 }
+
+function brIsSlot(c, tokens) { return !!brToken(tokens, c); }
+
+function brAccepts(slot, ch, tokens) { return brToken(tokens, slot).test(ch); }
 
 function brResolve(mask, s) { return typeof mask === 'function' ? mask(s) : mask; }
 
-function brSlots(m) { return m.split('').filter(brIsSlot); }
+function brSlots(m, tokens) { return m.split('').filter(function (c) { return brIsSlot(c, tokens); }); }
 
 // Greedy: each typed character fills the next slot if it fits, otherwise it is dropped (separators, typos).
-function brCleanWith(m, text, upper) {
-  var slots = brSlots(m), raw = '';
+function brCleanWith(m, text, upper, tokens) {
+  var slots = brSlots(m, tokens), raw = '';
   for (var i = 0; i < text.length; i++) {
     var ch = text.charAt(i);
-    if (raw.length < slots.length && brAccepts(slots[raw.length], ch)) raw += upper ? ch.toUpperCase() : ch;
+    if (raw.length < slots.length && brAccepts(slots[raw.length], ch, tokens)) raw += upper ? ch.toUpperCase() : ch;
   }
   return raw;
 }
 
-function brClean(mask, text, upper) {
+function brClean(mask, text, upper, tokens) {
   var m = brResolve(mask, text.replace(/[^0-9A-Za-z]/g, ''));
-  var raw = brCleanWith(m, text, upper);
+  var raw = brCleanWith(m, text, upper, tokens);
   var m2 = brResolve(mask, raw);
-  return m2 === m ? raw : brCleanWith(m2, text, upper);
+  return m2 === m ? raw : brCleanWith(m2, text, upper, tokens);
 }
 
 // A separator is written only when a character follows it, so "123" stays "123" and not "123.".
-function brFormat(mask, text, upper) {
-  var raw = brClean(mask, text, upper), m = brResolve(mask, raw), out = '', k = 0;
+function brFormat(mask, text, upper, tokens) {
+  var raw = brClean(mask, text, upper, tokens), m = brResolve(mask, raw), out = '', k = 0;
   for (var i = 0; i < m.length && k < raw.length; i++) {
     var c = m.charAt(i);
-    if (brIsSlot(c)) out += raw.charAt(k++); else out += c;
+    if (brIsSlot(c, tokens)) out += raw.charAt(k++); else out += c;
   }
   return out;
 }

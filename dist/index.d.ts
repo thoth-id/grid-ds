@@ -34,7 +34,7 @@ export type GridStringKey =
   | 'transport.back' | 'transport.play' | 'transport.pause' | 'transport.stop' | 'transport.record'
   | 'transport.forward' | 'transport.loop' | 'transport.position' | 'xy.pan' | 'xy.send' | 'xy.label'
   | 'resizable.resize' | 'resizable.resizePanels' | 'navigationMenu.label' | 'appShell.menu' | 'appShell.openMenu'
-  | 'br.cpf.invalid' | 'br.cnpj.invalid' | 'mobile.back' | 'mobile.tabbar.label' | 'mobile.tabbar.unread' | 'mobile.sheet.resize' | 'mobile.sheet.close'
+  | 'br.cpf.invalid' | 'br.cnpj.invalid' | 'br.phone.invalid' | 'br.cep.invalid' | 'mobile.back' | 'mobile.tabbar.label' | 'mobile.tabbar.unread' | 'mobile.sheet.resize' | 'mobile.sheet.close'
   | 'mobile.action.cancel' | 'extras.alertDialog.error' | 'extras.alertDialog.cancel' | 'extras.alertDialog.confirm'
   | 'extras.stat.up' | 'extras.stat.down' | 'extras.stat.flat' | 'extras.timeline.status.success'
   | 'extras.timeline.status.warning' | 'extras.timeline.status.danger' | 'extras.timeline.status.current'
@@ -876,6 +876,8 @@ export interface GridProviderProps {
   strings?: Partial<GridStrings>;
   /** BCP 47 tag used by date, number and chart components that have no locale prop of their own, e.g. 'pt-BR'. */
   locale?: string;
+  /** Masks registered for every `Input.Mask` below, by name. Build them with `defineMasks`. A nested provider adds to its parent's. */
+  masks?: Record<string, MaskDefinition>;
   children?: React.ReactNode;
 }
 export declare function GridProvider(props: GridProviderProps): React.ReactElement;
@@ -1016,9 +1018,24 @@ export type InputFileProps = InputFileSingleProps | InputFileMultipleProps;
 export declare const InputFile: React.ForwardRefExoticComponent<InputFileProps & React.RefAttributes<HTMLButtonElement>>;
 export interface InputNamespace { File: typeof InputFile }
 
-export type InputMaskName = 'cpf' | 'cnpj' | 'phone' | 'cep';
+/** Augment this in your app to list your masks in the IDE: `interface Register { masks: typeof masks }` */
+export interface Register {}
+export type RegisteredMasks = Register extends { masks: infer M } ? M : {};
+export type InputMaskName = keyof RegisteredMasks | 'cpf' | 'cnpj' | 'phone' | 'cep';
+export interface MaskDefinition {
+  /** `0` digit, `A` letter, `*` letter or digit, plus the keys of `tokens`; any other character is a fixed separator. A function picks the mask from the raw value. */
+  mask: string | ((raw: string) => string);
+  /** Extra tokens by character, e.g. `{ H: /[0-9a-f]/i }`. Each regex tests one typed character. */
+  tokens?: Record<string, RegExp>;
+  /** Returns `true`, or the message to show. Runs on blur and when the field is full. */
+  validate?: (raw: string) => true | string;
+  /** Upper-case every letter typed */
+  uppercase?: boolean;
+}
+/** Returns the masks unchanged, typed so their names can be listed in `Register` */
+export declare function defineMasks<T extends Record<string, MaskDefinition>>(defs: T): T;
 export type InputMaskProps = InputTextProps<HTMLInputElement, InputAffixProps & {
-  /** `0` digit, `A` letter, `*` letter or digit; any other character is a fixed separator. A function picks the mask from the raw value. A name picks a preset. */
+  /** A registered name, a preset (`cpf`, `cnpj`, `phone`, `cep`) or a one-off mask: `0` digit, `A` letter, `*` letter or digit, any other character is a fixed separator. A function picks the mask from the raw value. */
   mask: InputMaskName | (string & {}) | ((raw: string) => string);
   /** Raw value, without separators */
   value?: string;

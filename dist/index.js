@@ -192,6 +192,8 @@ import * as React from 'react';
     ['appShell.openMenu', 'Open menu', 'Abrir menu'],
     ['br.cpf.invalid', 'Invalid CPF', 'CPF inválido'],
     ['br.cnpj.invalid', 'Invalid CNPJ', 'CNPJ inválido'],
+    ['br.phone.invalid', 'Invalid phone number', 'Telefone inválido'],
+    ['br.cep.invalid', 'Invalid CEP', 'CEP inválido'],
     ['mobile.back', 'Back', 'Voltar'],
     ['mobile.tabbar.label', 'Main navigation', 'Navegação principal'],
     ['mobile.tabbar.unread', 'unread', 'não lidas'],
@@ -1276,41 +1278,46 @@ import * as React from 'react';
   }
 
   // react/shared/brazil.js
-  function brIsSlot(c) { return c === '0' || c === 'A' || c === '*'; }
+  var BR_TOKENS = { '0': /[0-9]/, 'A': /[A-Za-z]/, '*': /[0-9A-Za-z]/ };
 
-  function brAccepts(slot, ch) {
-    if (slot === '0') return /[0-9]/.test(ch);
-    if (slot === 'A') return /[A-Za-z]/.test(ch);
-    return /[0-9A-Za-z]/.test(ch);
+  var MasksCtx = React.createContext(null);
+
+  function brToken(tokens, c) {
+    if (tokens && Object.prototype.hasOwnProperty.call(tokens, c)) return tokens[c];
+    return BR_TOKENS[c];
   }
+
+  function brIsSlot(c, tokens) { return !!brToken(tokens, c); }
+
+  function brAccepts(slot, ch, tokens) { return brToken(tokens, slot).test(ch); }
 
   function brResolve(mask, s) { return typeof mask === 'function' ? mask(s) : mask; }
 
-  function brSlots(m) { return m.split('').filter(brIsSlot); }
+  function brSlots(m, tokens) { return m.split('').filter(function (c) { return brIsSlot(c, tokens); }); }
 
   // Greedy: each typed character fills the next slot if it fits, otherwise it is dropped (separators, typos).
-  function brCleanWith(m, text, upper) {
-    var slots = brSlots(m), raw = '';
+  function brCleanWith(m, text, upper, tokens) {
+    var slots = brSlots(m, tokens), raw = '';
     for (var i = 0; i < text.length; i++) {
       var ch = text.charAt(i);
-      if (raw.length < slots.length && brAccepts(slots[raw.length], ch)) raw += upper ? ch.toUpperCase() : ch;
+      if (raw.length < slots.length && brAccepts(slots[raw.length], ch, tokens)) raw += upper ? ch.toUpperCase() : ch;
     }
     return raw;
   }
 
-  function brClean(mask, text, upper) {
+  function brClean(mask, text, upper, tokens) {
     var m = brResolve(mask, text.replace(/[^0-9A-Za-z]/g, ''));
-    var raw = brCleanWith(m, text, upper);
+    var raw = brCleanWith(m, text, upper, tokens);
     var m2 = brResolve(mask, raw);
-    return m2 === m ? raw : brCleanWith(m2, text, upper);
+    return m2 === m ? raw : brCleanWith(m2, text, upper, tokens);
   }
 
   // A separator is written only when a character follows it, so "123" stays "123" and not "123.".
-  function brFormat(mask, text, upper) {
-    var raw = brClean(mask, text, upper), m = brResolve(mask, raw), out = '', k = 0;
+  function brFormat(mask, text, upper, tokens) {
+    var raw = brClean(mask, text, upper, tokens), m = brResolve(mask, raw), out = '', k = 0;
     for (var i = 0; i < m.length && k < raw.length; i++) {
       var c = m.charAt(i);
-      if (brIsSlot(c)) out += raw.charAt(k++); else out += c;
+      if (brIsSlot(c, tokens)) out += raw.charAt(k++); else out += c;
     }
     return out;
   }
@@ -3903,7 +3910,9 @@ import * as React from 'react';
   // react/components/GridProvider/GridProvider.js
   function GridProvider(p) {
     var value = React.useMemo(function () { return { strings: p.strings || null, locale: p.locale }; }, [p.strings, p.locale]);
-    return h(StringsCtx.Provider, { value: value }, p.children);
+    var parent = React.useContext(MasksCtx);
+    var masks = React.useMemo(function () { return p.masks ? Object.assign({}, parent, p.masks) : parent; }, [p.masks, parent]);
+    return h(MasksCtx.Provider, { value: masks }, h(StringsCtx.Provider, { value: value }, p.children));
   }
 
   // react/components/Group/Group.js
@@ -4643,33 +4652,59 @@ import * as React from 'react';
   Input.File = InputFile;
 
   // react/components/InputMask/InputMask.js
-  function inputMaskPreset(mask) {
-    if (mask === 'phone') return { mask: brPhoneMask, sanitize: brPhoneStrip, placeholder: '(00) 00000-0000', numeric: true };
-    if (mask === 'cpf') return { mask: '000.000.000-00', placeholder: '000.000.000-00', numeric: true };
-    if (mask === 'cnpj') return { mask: '**.***.***/****-00', upper: true, placeholder: '00.000.000/0000-00' };
-    if (mask === 'cep') return { mask: '00000-000', placeholder: '00000-000', numeric: true };
-    return { mask: mask };
+  function defineMasks(defs) { return defs; }
+
+  function inputMaskPreset(name) {
+    if (name === 'phone') {
+      return {
+        mask: brPhoneMask, sanitize: brPhoneStrip, placeholder: '(00) 00000-0000',
+        validate: function (raw, t) { var n = brDigits(raw).length; return n === 10 || n === 11 || t('br.phone.invalid'); }
+      };
+    }
+    if (name === 'cpf') {
+      return { mask: '000.000.000-00', placeholder: '000.000.000-00', validate: function (raw, t) { return isCpf(raw) || t('br.cpf.invalid'); } };
+    }
+    if (name === 'cnpj') {
+      return { mask: '**.***.***/****-00', uppercase: true, placeholder: '00.000.000/0000-00', validate: function (raw, t) { return isCnpj(raw) || t('br.cnpj.invalid'); } };
+    }
+    if (name === 'cep') {
+      return { mask: '00000-000', placeholder: '00000-000', validate: function (raw, t) { return raw.length === 8 || t('br.cep.invalid'); } };
+    }
+    return null;
+  }
+
+  // Registered name, then preset name, then a one-off mask string or function.
+  function inputMaskDef(mask, registry) {
+    if (typeof mask === 'function') return { mask: mask };
+    if (registry && Object.prototype.hasOwnProperty.call(registry, mask)) return registry[mask];
+    return inputMaskPreset(mask) || { mask: mask };
   }
 
   // Caret index right after the n-th filled slot.
-  function inputMaskCaret(mask, raw, n) {
+  function inputMaskCaret(mask, raw, n, tokens) {
     if (n <= 0) return 0;
     var m = brResolve(mask, raw), k = 0;
     for (var i = 0; i < m.length; i++) {
-      if (brIsSlot(m.charAt(i)) && ++k === n) return i + 1;
+      if (brIsSlot(m.charAt(i), tokens) && ++k === n) return i + 1;
     }
-    return brFormat(mask, raw).length;
+    return brFormat(mask, raw, false, tokens).length;
   }
 
   var InputMask = React.forwardRef(function InputMask(p, ref) {
-    var id = inputId(p);
-    var preset = inputMaskPreset(p.mask), mask = preset.mask, upper = p.uppercase != null ? !!p.uppercase : !!preset.upper;
-    var sanitize = p.sanitize || preset.sanitize;
+    var id = inputId(p), t = useT();
+    var def = inputMaskDef(p.mask, React.useContext(MasksCtx));
+    var mask = def.mask, tokens = def.tokens, upper = p.uppercase != null ? !!p.uppercase : !!def.uppercase;
+    var sanitize = p.sanitize || def.sanitize;
     var vs = useControlled(p.value, p.defaultValue == null ? '' : p.defaultValue), setValue = vs[1];
     var ts = useState(0), tick = ts[0], setTick = ts[1];
+    var bs = useState(false), blurred = bs[0], setBlurred = bs[1];
     var caret = useRef(null), own = useRef(null), setRef = inputRef(ref, own);
-    var raw = brClean(mask, String(vs[0] == null ? '' : vs[0]), upper);
-    var digitsOnly = preset.numeric || brSlots(brResolve(mask, '')).every(function (s) { return s === '0'; });
+    var raw = brClean(mask, String(vs[0] == null ? '' : vs[0]), upper, tokens);
+    var slots = brSlots(brResolve(mask, ''), tokens);
+    var digitsOnly = slots.every(function (s) { return brToken(tokens, s) === BR_TOKENS['0']; });
+    var full = raw.length >= brSlots(brResolve(mask, raw), tokens).length;
+    var found = raw && !p.locked && def.validate ? def.validate(raw, t) : true;
+    var error = p.error || (typeof found === 'string' && (blurred || full) ? found : undefined);
 
     React.useLayoutEffect(function () {
       var el = own.current;
@@ -4683,15 +4718,15 @@ import * as React from 'react';
       var type = (e.nativeEvent && e.nativeEvent.inputType) || '';
       var paste = type === 'insertFromPaste' || type === 'insertFromDrop';
       var clean = sanitize ? sanitize(text, paste) : text;
-      var next = brClean(mask, clean, upper), n;
+      var next = brClean(mask, clean, upper, tokens), n;
       if (clean !== text) n = next.length;
       else {
-        n = brClean(mask, text.slice(0, el.selectionStart), upper).length;
+        n = brClean(mask, text.slice(0, el.selectionStart), upper, tokens).length;
         // Deleting only a separator leaves the raw value as is: remove the digit next to it instead.
         if (next === raw && type === 'deleteContentBackward' && n > 0) { next = raw.slice(0, n - 1) + raw.slice(n); n--; }
         else if (next === raw && type === 'deleteContentForward' && n < raw.length) next = raw.slice(0, n) + raw.slice(n + 1);
       }
-      caret.current = inputMaskCaret(mask, next, n);
+      caret.current = inputMaskCaret(mask, next, n, tokens);
       setTick(tick + 1);
       inputCall(p, 'onChange', e);
       if (next === raw) return;
@@ -4699,13 +4734,17 @@ import * as React from 'react';
       if (p.onValueChange) p.onValueChange(next);
     }
 
-    var el = h('input', Object.assign(inputAttrs(p, id, {
+    var q = Object.assign({}, p, {
+      error: error,
+      onBlur: function (e) { setBlurred(true); if (p.onBlur) p.onBlur(e); }
+    });
+    var el = h('input', Object.assign(inputAttrs(q, id, {
       type: 'text', inputMode: digitsOnly ? 'numeric' : undefined, autoCapitalize: upper ? 'characters' : undefined,
-      placeholder: preset.placeholder
+      placeholder: def.placeholder
     }), {
-      ref: setRef, className: 'gds-input', name: undefined, value: brFormat(mask, raw, upper), onChange: onChange
+      ref: setRef, className: 'gds-input', name: undefined, value: brFormat(mask, raw, upper, tokens), onChange: onChange
     }));
-    return inputWrap(p, id, h(React.Fragment, null, inputBox(p, el), inputHidden(p.name, raw, p.disabled)), 'gds-masked');
+    return inputWrap(q, id, h(React.Fragment, null, inputBox(q, el), inputHidden(p.name, raw, p.disabled)), 'gds-masked');
   });
   Input.Mask = InputMask;
 
@@ -9103,4 +9142,4 @@ import * as React from 'react';
         h('output', null, h('span', null, yl), fy(v.y))));
   }
 
-export { Accordion, ActionSheet, Agenda, Alert, AlertDialog, AppBar, AppShell, Avatar, Badge, Banner, BarChart, BottomSheet, Breadcrumb, Button, CalendarBox as Calendar, Card, CardGrid, Carousel, CepInput, ChannelStrip, ChatComposer, ChatMessage, ChatThread, Checkbox, ChoiceCards, CnpjInput, CodeBlock, ColorPicker, Combobox, Command, CommandDialog, ContextMenu, CpfInput, DataList, DatePicker, DateRangePicker, DayView, Dialog, DownloadButton, DropdownMenu, EmptyState, Fader, FileInput, FlowGraph, Form, FormError, FormField, FormReset, FormSubmit, GridProvider, Group, HoldButton, HoverCard, IconButton, Input, InputCheckbox, InputChoice, InputColor, InputCombobox, InputDate, InputDateRange, InputEmail, InputFile, InputMask, InputMultiSelect, InputNumber, InputOTP, InputPassword, InputRadio, InputSearch, InputSelect, InputSlider, InputSwitch, InputTel, InputTextArea, InputTime, InputUrl, InstallPrompt, Kanban, Knob, LineChart, List, MaskedInput, Menubar, Meter, MonthView, MultiSelect, NativeSelect, NavigationMenu, NotificationBell, NotificationCenter, NotificationPrompt, NumberInput, Pad, PadGrid, PageHeader, Pagination, PhoneInput, PixPayment, Popover, Progress, QrCode, RadioGroup, Resizable, ResizablePanel, ScheduleToolbar, SegmentedControl, Select, SendMatrix, Separator, Sheet, Sidebar, Skeleton, Slider, Sortable, Sparkline, Spectrum, Spinner, Stat, Stepper, Switch, TabBar, Table, TableToolbar, Tabs, Textarea, TilePicker, TimePicker, Timeline, Toaster, Toggle, ToggleGroup, Toolbar, Tooltip, Transport, Tree, Waveform, WeekView, XYPad, gridFmt as fmt, formatCep, formatCnpj, formatCpf, formatPhone, isCnpj, isCpf, pixCrc16, pixPayload, pwa, gridStrings as strings, toast, useFormContext };
+export { Accordion, ActionSheet, Agenda, Alert, AlertDialog, AppBar, AppShell, Avatar, Badge, Banner, BarChart, BottomSheet, Breadcrumb, Button, CalendarBox as Calendar, Card, CardGrid, Carousel, CepInput, ChannelStrip, ChatComposer, ChatMessage, ChatThread, Checkbox, ChoiceCards, CnpjInput, CodeBlock, ColorPicker, Combobox, Command, CommandDialog, ContextMenu, CpfInput, DataList, DatePicker, DateRangePicker, DayView, Dialog, DownloadButton, DropdownMenu, EmptyState, Fader, FileInput, FlowGraph, Form, FormError, FormField, FormReset, FormSubmit, GridProvider, Group, HoldButton, HoverCard, IconButton, Input, InputCheckbox, InputChoice, InputColor, InputCombobox, InputDate, InputDateRange, InputEmail, InputFile, InputMask, InputMultiSelect, InputNumber, InputOTP, InputPassword, InputRadio, InputSearch, InputSelect, InputSlider, InputSwitch, InputTel, InputTextArea, InputTime, InputUrl, InstallPrompt, Kanban, Knob, LineChart, List, MaskedInput, Menubar, Meter, MonthView, MultiSelect, NativeSelect, NavigationMenu, NotificationBell, NotificationCenter, NotificationPrompt, NumberInput, Pad, PadGrid, PageHeader, Pagination, PhoneInput, PixPayment, Popover, Progress, QrCode, RadioGroup, Resizable, ResizablePanel, ScheduleToolbar, SegmentedControl, Select, SendMatrix, Separator, Sheet, Sidebar, Skeleton, Slider, Sortable, Sparkline, Spectrum, Spinner, Stat, Stepper, Switch, TabBar, Table, TableToolbar, Tabs, Textarea, TilePicker, TimePicker, Timeline, Toaster, Toggle, ToggleGroup, Toolbar, Tooltip, Transport, Tree, Waveform, WeekView, XYPad, defineMasks, gridFmt as fmt, formatCep, formatCnpj, formatCpf, formatPhone, isCnpj, isCpf, pixCrc16, pixPayload, pwa, gridStrings as strings, toast, useFormContext };

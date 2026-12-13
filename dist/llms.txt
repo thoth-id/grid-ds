@@ -120,7 +120,7 @@ Read the rules below before writing UI, then open the doc of each component you 
 - [InputDate](docs/components/InputDate.md): Date field that opens a month grid of joined square cells.
 - [InputDateRange](docs/components/InputDateRange.md): Date field for a start and an end day.
 - [InputFile](docs/components/InputFile.md): A dashed drop zone with a real "browse" button, and a joined list of the chosen files below it.
-- [InputMask](docs/components/InputMask.md): Text field that formats what you type with a mask.
+- [InputMask](docs/components/InputMask.md): Text field that formats what you type with a mask and can check the result.
 - [InputMultiSelect](docs/components/InputMultiSelect.md): A tags input.
 - [InputNumber](docs/components/InputNumber.md): A number field with joined minus and plus buttons.
 - [InputOTP](docs/components/InputOTP.md): Also exported as `InputOTP`.

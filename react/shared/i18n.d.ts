@@ -32,7 +32,7 @@ export type GridStringKey =
   | 'transport.back' | 'transport.play' | 'transport.pause' | 'transport.stop' | 'transport.record'
   | 'transport.forward' | 'transport.loop' | 'transport.position' | 'xy.pan' | 'xy.send' | 'xy.label'
   | 'resizable.resize' | 'resizable.resizePanels' | 'navigationMenu.label' | 'appShell.menu' | 'appShell.openMenu'
-  | 'br.cpf.invalid' | 'br.cnpj.invalid' | 'mobile.back' | 'mobile.tabbar.label' | 'mobile.tabbar.unread' | 'mobile.sheet.resize' | 'mobile.sheet.close'
+  | 'br.cpf.invalid' | 'br.cnpj.invalid' | 'br.phone.invalid' | 'br.cep.invalid' | 'mobile.back' | 'mobile.tabbar.label' | 'mobile.tabbar.unread' | 'mobile.sheet.resize' | 'mobile.sheet.close'
   | 'mobile.action.cancel' | 'extras.alertDialog.error' | 'extras.alertDialog.cancel' | 'extras.alertDialog.confirm'
   | 'extras.stat.up' | 'extras.stat.down' | 'extras.stat.flat' | 'extras.timeline.status.success'
   | 'extras.timeline.status.warning' | 'extras.timeline.status.danger' | 'extras.timeline.status.current'

@@ -11,6 +11,7 @@ h(Grid.GridProvider, { locale: 'pt-BR', strings: Grid.strings.ptBR }, app)
 - Override single texts by spreading: `strings: { ...Grid.strings.ptBR, 'dialog.close': 'Sair' }`.
 - A text prop (`placeholder`, `label`, `emptyText`, `previousLabel`...) on a component always wins over the dictionary.
 - Texts with values use `{name}` placeholders, for example `'{n} selected'`. Keys ending in `.one` are used when `n` is 1. `Grid.fmt(template, vars)` fills them in your own code.
+- `masks`: masks of your app for `Input.Mask`, built with `defineMasks` and listed in the IDE through `interface Register { masks: typeof masks }` (see the `Input.Mask` README). A nested provider adds to the masks of its parent.
 - Wrap the app once, at the root. Texts you pass as children or props (button captions, table headings) stay yours to translate.
 
 Do: set `locale` and `strings` together so the words and the date formats agree.

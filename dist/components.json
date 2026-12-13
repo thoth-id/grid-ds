@@ -980,7 +980,7 @@
     {
       "name": "InputMask",
       "group": "Forms",
-      "summary": "Text field that formats what you type with a mask.",
+      "summary": "Text field that formats what you type with a mask and can check the result.",
       "import": "import { InputMask } from '@thoth-dev/grid-ds'",
       "props": [],
       "doc": "docs/components/InputMask.md"
@@ -1180,6 +1180,7 @@
       "props": [
         "strings",
         "locale",
+        "masks",
         "children"
       ],
       "doc": "docs/components/GridProvider.md"

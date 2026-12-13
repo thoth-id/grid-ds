@@ -35,6 +35,8 @@ python3 -I scripts/verify.py --quick   # build, previews light and dark, dist/gr
 python3 -I scripts/verify.py           # also every density and the screenshot comparison
 ```
 
+The documentation site (GitHub Pages, deployed by `.github/workflows/pages.yml`) is built by `python3 -I scripts/site.py` into `harness/site/` after the build scripts; serve it with `python3 -m http.server -d harness/site`.
+
 Look at the screenshots of what you changed (`python3 -I scripts/check.py <suite> --comp <Name> --theme dark --density comfortable` prints the path) in light and dark. Update the component README and `core/rules.md` when behaviour or usage changes.
 
 ## Commits

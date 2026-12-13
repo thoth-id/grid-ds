@@ -35,6 +35,7 @@ python3 -I scripts/check.py audio --theme dark --density compact   # one test su
 python3 -I scripts/visual.py update       # render every preview to tests/visual/ (the baseline); --comp A,B for some
 python3 -I scripts/visual.py check        # render to harness/visual/ and compare with the baseline, diffs in harness/visual/diff/
 python3 -I scripts/a11y.py                # axe-core on every preview, light and dark; exit 1 on serious or critical; --json FILE
+python3 -I scripts/site.py                # documentation site in harness/site/ (after the four build scripts); serve it with `python3 -m http.server -d harness/site`
 ```
 
 `check.py` needs Google Chrome in `/Applications` and loads React from jsDelivr. Its output goes to `harness/` (ignored). "rendered nothing" for Progress and Skeleton is a known false positive.

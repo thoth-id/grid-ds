@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Accordion"},{"name":"ActionSheet"},{"name":"Agenda"},{"name":"Alert"},{"name":"AlertDialog"},{"name":"AppBar"},{"name":"AppShell"},{"name":"Avatar"},{"name":"Badge"},{"name":"Banner"},{"name":"BarChart"},{"name":"BottomSheet"},{"name":"Breadcrumb"},{"name":"Button"},{"name":"Calendar"},{"name":"Card"},{"name":"CardGrid"},{"name":"Carousel"},{"name":"CepInput"},{"name":"ChannelStrip"},{"name":"ChatComposer"},{"name":"ChatMessage"},{"name":"ChatThread"},{"name":"Checkbox"},{"name":"ChoiceCards"},{"name":"CnpjInput"},{"name":"CodeBlock"},{"name":"ColorPicker"},{"name":"Combobox"},{"name":"Command"},{"name":"CommandDialog"},{"name":"ContextMenu"},{"name":"CpfInput"},{"name":"DataList"},{"name":"DatePicker"},{"name":"DateRangePicker"},{"name":"DayView"},{"name":"Dialog"},{"name":"DownloadButton"},{"name":"DropdownMenu"},{"name":"EmptyState"},{"name":"Fader"},{"name":"FileInput"},{"name":"FlowGraph"},{"name":"Form"},{"name":"FormError"},{"name":"FormField"},{"name":"FormReset"},{"name":"FormSubmit"},{"name":"Group"},{"name":"HoldButton"},{"name":"HoverCard"},{"name":"IconButton"},{"name":"Input"},{"name":"InputOTP"},{"name":"InstallPrompt"},{"name":"Kanban"},{"name":"Knob"},{"name":"LineChart"},{"name":"List"},{"name":"MaskedInput"},{"name":"Menubar"},{"name":"Meter"},{"name":"MonthView"},{"name":"MultiSelect"},{"name":"NativeSelect"},{"name":"NavigationMenu"},{"name":"NotificationBell"},{"name":"NotificationCenter"},{"name":"NotificationPrompt"},{"name":"NumberInput"},{"name":"Pad"},{"name":"PadGrid"},{"name":"PageHeader"},{"name":"Pagination"},{"name":"PhoneInput"},{"name":"PixPayment"},{"name":"Popover"},{"name":"Progress"},{"name":"QrCode"},{"name":"RadioGroup"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"ScheduleToolbar"},{"name":"SegmentedControl"},{"name":"Select"},{"name":"SendMatrix"},{"name":"Separator"},{"name":"Sheet"},{"name":"Sidebar"},{"name":"Skeleton"},{"name":"Slider"},{"name":"Sortable"},{"name":"Sparkline"},{"name":"Spectrum"},{"name":"Spinner"},{"name":"Stat"},{"name":"Stepper"},{"name":"Switch"},{"name":"TabBar"},{"name":"Table"},{"name":"TableToolbar"},{"name":"Tabs"},{"name":"Textarea"},{"name":"TilePicker"},{"name":"TimePicker"},{"name":"Timeline"},{"name":"Toaster"},{"name":"Toggle"},{"name":"ToggleGroup"},{"name":"Toolbar"},{"name":"Tooltip"},{"name":"Transport"},{"name":"Tree"},{"name":"Waveform"},{"name":"WeekView"},{"name":"XYPad"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Accordion"},{"name":"ActionSheet"},{"name":"Agenda"},{"name":"Alert"},{"name":"AlertDialog"},{"name":"AppBar"},{"name":"AppShell"},{"name":"Avatar"},{"name":"Badge"},{"name":"Banner"},{"name":"BarChart"},{"name":"BottomSheet"},{"name":"Breadcrumb"},{"name":"Button"},{"name":"Calendar"},{"name":"Card"},{"name":"CardGrid"},{"name":"Carousel"},{"name":"CepInput"},{"name":"ChannelStrip"},{"name":"ChatComposer"},{"name":"ChatMessage"},{"name":"ChatThread"},{"name":"Checkbox"},{"name":"ChoiceCards"},{"name":"CnpjInput"},{"name":"CodeBlock"},{"name":"ColorPicker"},{"name":"Combobox"},{"name":"Command"},{"name":"CommandDialog"},{"name":"ContextMenu"},{"name":"CpfInput"},{"name":"DataList"},{"name":"DatePicker"},{"name":"DateRangePicker"},{"name":"DayView"},{"name":"Dialog"},{"name":"DownloadButton"},{"name":"DropdownMenu"},{"name":"EmptyState"},{"name":"Fader"},{"name":"FileInput"},{"name":"FlowGraph"},{"name":"Form"},{"name":"FormError"},{"name":"FormField"},{"name":"FormReset"},{"name":"FormSubmit"},{"name":"Group"},{"name":"HoldButton"},{"name":"HoverCard"},{"name":"IconButton"},{"name":"Input"},{"name":"InputCheckbox"},{"name":"InputChoice"},{"name":"InputColor"},{"name":"InputCombobox"},{"name":"InputDate"},{"name":"InputDateRange"},{"name":"InputEmail"},{"name":"InputFile"},{"name":"InputMask"},{"name":"InputMultiSelect"},{"name":"InputNumber"},{"name":"InputOTP"},{"name":"InputPassword"},{"name":"InputRadio"},{"name":"InputSearch"},{"name":"InputSelect"},{"name":"InputSlider"},{"name":"InputSwitch"},{"name":"InputTel"},{"name":"InputTextArea"},{"name":"InputTime"},{"name":"InputUrl"},{"name":"InstallPrompt"},{"name":"Kanban"},{"name":"Knob"},{"name":"LineChart"},{"name":"List"},{"name":"MaskedInput"},{"name":"Menubar"},{"name":"Meter"},{"name":"MonthView"},{"name":"MultiSelect"},{"name":"NativeSelect"},{"name":"NavigationMenu"},{"name":"NotificationBell"},{"name":"NotificationCenter"},{"name":"NotificationPrompt"},{"name":"NumberInput"},{"name":"Pad"},{"name":"PadGrid"},{"name":"PageHeader"},{"name":"Pagination"},{"name":"PhoneInput"},{"name":"PixPayment"},{"name":"Popover"},{"name":"Progress"},{"name":"QrCode"},{"name":"RadioGroup"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"ScheduleToolbar"},{"name":"SegmentedControl"},{"name":"Select"},{"name":"SendMatrix"},{"name":"Separator"},{"name":"Sheet"},{"name":"Sidebar"},{"name":"Skeleton"},{"name":"Slider"},{"name":"Sortable"},{"name":"Sparkline"},{"name":"Spectrum"},{"name":"Spinner"},{"name":"Stat"},{"name":"Stepper"},{"name":"Switch"},{"name":"TabBar"},{"name":"Table"},{"name":"TableToolbar"},{"name":"Tabs"},{"name":"Textarea"},{"name":"TilePicker"},{"name":"TimePicker"},{"name":"Timeline"},{"name":"Toaster"},{"name":"Toggle"},{"name":"ToggleGroup"},{"name":"Toolbar"},{"name":"Tooltip"},{"name":"Transport"},{"name":"Tree"},{"name":"Waveform"},{"name":"WeekView"},{"name":"XYPad"}]} */
 (function () {
   var React = window.React;
   var h = React.createElement;
@@ -21,6 +21,7 @@
     ['colorPicker.areaValue', 'Saturation {s}%, brightness {v}%', 'Saturação {s}%, brilho {v}%'],
     ['colorPicker.hue', 'Hue', 'Matiz'],
     ['colorPicker.hex', 'Hex', 'Hexadecimal'],
+    ['inputPicker.clear', 'Clear', 'Limpar'],
     ['dialog.close', 'Close', 'Fechar'],
     ['combobox.empty', 'No results', 'Nenhum resultado'],
     ['table.empty', 'Nothing here yet', 'Nada por aqui ainda'],
@@ -96,6 +97,10 @@
     ['download.failed', 'Download failed', 'Falha no download'],
     ['numberInput.decrease', 'Decrease', 'Diminuir'],
     ['numberInput.increase', 'Increase', 'Aumentar'],
+    ['input.showPassword', 'Show password', 'Mostrar senha'],
+    ['input.clearSearch', 'Clear search', 'Limpar busca'],
+    ['input.invalidEmail', 'Enter a valid email address.', 'Informe um e-mail válido.'],
+    ['input.invalidUrl', 'Enter a valid URL, such as https://example.com.', 'Informe uma URL válida, como https://exemplo.com.'],
     ['multiSelect.remove', 'Remove {name}', 'Remover {name}'],
     ['multiSelect.added', 'Added {name}', '{name} adicionado'],
     ['multiSelect.removed', 'Removed {name}', '{name} removido'],
@@ -432,10 +437,160 @@
   // react/shared/field.js
   function Field(p) {
     var desc = p.error || p.hint;
-    return h('div', { className: cx('gds-field', p.error && 'is-invalid') },
-      p.label && h('label', { className: 'gds-label', htmlFor: p.id }, p.label),
+    return h('div', { className: cx('gds-field', p.error && 'is-invalid', p.className), style: p.style },
+      p.label && h('label', { className: 'gds-label', id: p.id && p.id + '-label', htmlFor: p.id }, p.label),
       p.children,
       desc && h('div', { className: p.error ? 'gds-error' : 'gds-hint', id: p.id + '-d' }, desc));
+  }
+
+  // react/shared/input.js
+  var INPUT_TOP = ['label', 'hint', 'error', 'prefix', 'suffix', 'size', 'className', 'style', 'id', 'name', 'value', 'defaultValue', 'onValueChange', 'onChange', 'onBlur', 'onFocus', 'onKeyDown', 'placeholder', 'required', 'disabled', 'locked', 'autoFocus', 'autoComplete', 'aria-label', 'data-testid', 'nativeProps'];
+
+  // Splits props into the shared top-level set and the rest, which becomes native attributes. For wrappers of the old components.
+  function inputSplit(p) {
+    var top = {}, native = {};
+    for (var k in p) { if (INPUT_TOP.indexOf(k) >= 0) top[k] = p[k]; else native[k] = p[k]; }
+    top.nativeProps = Object.assign(native, p.nativeProps);
+    return top;
+  }
+
+  function inputId(p) {
+    var auto = useId();
+    return p.id || auto;
+  }
+
+  function inputDefined(o) {
+    var r = {};
+    for (var k in o) { if (o[k] !== undefined) r[k] = o[k]; }
+    return r;
+  }
+
+  // Calls the nativeProps handler, then the top-level one, for components that own the event.
+  function inputCall(p, name, e) {
+    var n = p.nativeProps && p.nativeProps[name];
+    if (n) n(e);
+    if (p[name]) p[name](e);
+  }
+
+  function inputBoth(p, name) {
+    if (!p[name] && !(p.nativeProps && p.nativeProps[name])) return undefined;
+    return function (e) { inputCall(p, name, e); };
+  }
+
+  // Handler that runs the nativeProps one first and skips fn when it called preventDefault.
+  function inputChain(p, name, fn) {
+    return function (e) {
+      var n = p.nativeProps && p.nativeProps[name];
+      if (n) n(e);
+      if (!e.defaultPrevented) fn(e);
+    };
+  }
+
+  var INPUT_KEYS_MOVE = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown', ' '];
+
+  // Blocks the keys that change the value of a locked control, and nothing else (copy, find, reload, Tab, Escape and Enter go through).
+  function inputLockKeys(e, typeahead) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (INPUT_KEYS_MOVE.indexOf(e.key) >= 0 || (typeahead && e.key.length === 1)) e.preventDefault();
+  }
+
+  // Native attributes of the field element. Later sources win: defaults, then nativeProps, then the top-level props.
+  function inputAttrs(p, id, defaults) {
+    return Object.assign({}, defaults, p.nativeProps, inputDefined({
+      id: id, name: p.name, placeholder: p.placeholder, autoFocus: p.autoFocus, autoComplete: p.autoComplete,
+      maxLength: p.maxLength, minLength: p.minLength,
+      required: p.required || undefined,
+      disabled: p.disabled || undefined,
+      readOnly: p.locked || undefined, 'aria-readonly': p.locked || undefined,
+      'aria-label': p['aria-label'], 'data-testid': p['data-testid'],
+      'aria-invalid': p.error ? true : undefined,
+      'aria-describedby': (p.error || p.hint) ? id + '-d' : undefined,
+      onBlur: inputBoth(p, 'onBlur'), onFocus: inputBoth(p, 'onFocus'), onKeyDown: inputBoth(p, 'onKeyDown')
+    }));
+  }
+
+  // Attributes of a fieldset that holds native inputs (radio, choice cards). The inputs take the focus, so autoFocus and the text-only attributes stay off it.
+  function inputGroupAttrs(p, id) {
+    return Object.assign(inputAttrs(p, id), {
+      name: undefined, placeholder: undefined, autoComplete: undefined, autoFocus: undefined, required: undefined, readOnly: undefined,
+      'aria-readonly': undefined
+    });
+  }
+
+  // Index of the option that takes the tab stop: the selected one, else the first enabled one.
+  function inputGroupStop(opts, isOn) {
+    var first = -1;
+    for (var i = 0; i < opts.length; i++) {
+      if (opts[i].disabled) continue;
+      if (isOn(opts[i].value)) return i;
+      if (first < 0) first = i;
+    }
+    return first;
+  }
+
+  // Label, hint and error around a control, with className and style on the outer wrapper.
+  function inputWrap(p, id, body, cls) {
+    return h(Field, {
+      id: id, label: p.label, hint: p.hint, error: p.error, style: p.style,
+      className: cx(cls, p.size === 'sm' && 'gds-size-sm', p.size === 'lg' && 'gds-size-lg', p.locked && 'is-locked', p.className)
+    }, body);
+  }
+
+  function inputAddon(node) { return h('span', { className: 'gds-addon' }, node); }
+
+  // Joins prefix, suffix and extra nodes to a control.
+  function inputBox(p, control, lead, trail) {
+    var l = p.prefix ? inputAddon(p.prefix) : lead, r = p.suffix ? inputAddon(p.suffix) : null;
+    if (!l && !r && !trail) return control;
+    return h('div', { className: 'gds-affix' }, l, control, r, trail);
+  }
+
+  // Hidden native input so a plain HTML form submits the value of a custom widget (an array makes one input per item).
+  function inputHidden(name, value, disabled) {
+    if (!name) return null;
+    return (Array.isArray(value) ? value : [value]).map(function (v, i) {
+      return h('input', { key: i, type: 'hidden', name: name, value: v == null ? '' : String(v), disabled: disabled || undefined });
+    });
+  }
+
+  // One stable ref callback that fills both the forwarded ref and an internal one.
+  function inputRef(ref, own) {
+    return React.useCallback(function (el) {
+      own.current = el;
+      if (typeof ref === 'function') ref(el);
+      else if (ref) ref.current = el;
+    }, [ref]);
+  }
+
+  // Shared body of the text variations. cfg: tag, attrs (defaults), cls, wrap, check + message, lead(ctx), trail(ctx), keydown(e, ctx).
+  function inputText(p, ref, cfg) {
+    var id = inputId(p);
+    var vs = useControlled(p.value, p.defaultValue == null ? '' : p.defaultValue), value = vs[0], setValue = vs[1];
+    var bs = useState(false), blurred = bs[0], setBlurred = bs[1];
+    var own = useRef(null), setRef = inputRef(ref, own);
+    var bad = cfg.check && value && !p.locked && !cfg.check(value) ? cfg.message : '';
+    var q = bad && blurred && !p.error ? Object.assign({}, p, { error: bad }) : p;
+    var ctx = {
+      value: value,
+      set: function (v) { setValue(v); if (p.onValueChange) p.onValueChange(v); },
+      focus: function () { if (own.current) own.current.focus(); }
+    };
+    var el = h(cfg.tag || 'input', Object.assign(inputAttrs(q, id, cfg.attrs), {
+      ref: setRef, value: value, className: cx('gds-input', cfg.cls),
+      onChange: function (e) {
+        if (p.locked) return;
+        setValue(e.target.value);
+        inputCall(p, 'onChange', e);
+        if (p.onValueChange) p.onValueChange(e.target.value);
+      },
+      onBlur: function (e) { setBlurred(true); inputCall(p, 'onBlur', e); },
+      onKeyDown: function (e) {
+        inputCall(p, 'onKeyDown', e);
+        if (cfg.keydown && !p.locked && !p.disabled) cfg.keydown(e, ctx);
+      }
+    }));
+    var body = cfg.tag === 'textarea' ? el : inputBox(q, el, cfg.lead && cfg.lead(ctx), cfg.trail && cfg.trail(ctx));
+    return inputWrap(q, id, body, cfg.wrap);
   }
 
   // react/shared/menu.js
@@ -1328,6 +1483,68 @@
         h('div', { className: 'gds-pwa-body' }, p.children),
         p.action && h('div', { className: 'gds-pwa-action' }, p.action)),
       p.onDismiss && h(IconButton, { icon: 'close', variant: 'ghost', size: 'sm', 'aria-label': p.dismissLabel, onClick: p.onDismiss }));
+  }
+
+  // react/shared/pickers.js
+  // State of a picker with a popover. onShow and onShut run when it opens and closes (to set up and reset what the popover keeps).
+  function pickerState(p, ref, onShow, onShut) {
+    var frozen = !!(p.locked || p.disabled);
+    var os = useState(!!p.defaultOpen && !frozen), raw = os[0], setOpen = os[1];
+    var wrap = useRef(null), btn = useRef(null), user = useRef(false), setRef = inputRef(ref, btn);
+    var open = raw && !frozen;
+    function shut() { setOpen(false); if (onShut) onShut(); }
+    useDismiss(wrap, open, shut);
+    useEffect(function () { if (frozen && raw) shut(); }, [frozen]);
+    var st = {
+      open: open, frozen: frozen, wrap: wrap, btn: btn, setRef: setRef, user: user, shut: shut,
+      show: function () { if (frozen) return; user.current = true; if (onShow) onShow(); setOpen(true); },
+      close: function () { shut(); if (btn.current) btn.current.focus(); }
+    };
+    st.toggle = function () { if (open) shut(); else st.show(); };
+    return st;
+  }
+
+  // Native attributes of a button that stands in for an input (the trigger of a picker, the browse button of a file field).
+  function pickerAttrs(p, id) {
+    return Object.assign(inputAttrs(p, id, {}), {
+      required: undefined, 'aria-required': p.required || undefined, name: undefined, placeholder: undefined, autoComplete: undefined, readOnly: undefined, maxLength: undefined, minLength: undefined
+    });
+  }
+
+  // The button that opens the popover. clear, when given, runs on Delete and Backspace.
+  function pickerTrigger(p, id, st, body, icon, clear) {
+    return h('button', Object.assign(pickerAttrs(p, id), {
+      ref: st.setRef, type: 'button', className: 'gds-input gds-trigger',
+      role: 'combobox', 'aria-haspopup': 'dialog', 'aria-expanded': st.open, 'aria-controls': st.open ? id + '-pop' : undefined,
+      onClick: inputChain(p, 'onClick', st.toggle),
+      onKeyDown: function (e) {
+        inputCall(p, 'onKeyDown', e);
+        if (e.defaultPrevented || st.frozen) return;
+        if (e.key === 'ArrowDown' && !st.open) { e.preventDefault(); st.show(); }
+        else if (clear && (e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); clear(); }
+      }
+    }), body, h(Icon, { name: icon }));
+  }
+
+  // Trigger and popover in one box, with prefix, suffix, a clear button and the hidden inputs around it.
+  // The affix is always there so the trigger is not remounted when the clear button comes and goes.
+  function pickerShell(p, id, st, trigger, pop, trail, hidden) {
+    var box = h('div', {
+      className: 'gds-pop-wrap', ref: st.wrap,
+      onKeyDown: function (e) { if (e.key === 'Escape' && st.open) { e.preventDefault(); e.stopPropagation(); st.close(); } }
+    }, trigger, pop);
+    var affix = h('div', { className: 'gds-affix' }, p.prefix ? inputAddon(p.prefix) : null, box, p.suffix ? inputAddon(p.suffix) : null, trail);
+    return inputWrap(p, id, h(React.Fragment, null, affix, hidden));
+  }
+
+  // Accessible name of a popover: aria-label, else the field label by id (a ReactNode label cannot go in aria-label), else the fallback text.
+  function pickerName(p, id, fallback) {
+    if (p['aria-label']) return { 'aria-label': p['aria-label'] };
+    return p.label ? { 'aria-labelledby': id + '-label' } : { 'aria-label': fallback };
+  }
+
+  function pickerClear(label, on) {
+    return h(IconButton, { icon: 'close', 'aria-label': label, onClick: on });
   }
 
   // react/components/Accordion/Accordion.js
@@ -3571,9 +3788,17 @@
       var masked = { own: true, empty: '', reveal: false, handler: 'onValueChange' };
       var flag = { own: false, labelIn: true, get: 'checked', reveal: true };
       var bare = { own: false, reveal: true };
-      add(typeof Input === 'function' && Input, text);
+      add(typeof Input !== 'undefined' && Input, text);
       add(typeof Textarea === 'function' && Textarea, text);
-      add(typeof InputOTP === 'function' && InputOTP, text);
+      add(typeof InputEmail !== 'undefined' && InputEmail, text);
+      add(typeof InputPassword !== 'undefined' && InputPassword, text);
+      add(typeof InputSearch !== 'undefined' && InputSearch, text);
+      add(typeof InputUrl !== 'undefined' && InputUrl, text);
+      add(typeof InputTextArea !== 'undefined' && InputTextArea, text);
+      add(typeof InputOTP !== 'undefined' && InputOTP, masked);
+      add(typeof InputNumber !== 'undefined' && InputNumber, { own: true, empty: null, reveal: false, handler: 'onValueChange' });
+      add(typeof InputMask !== 'undefined' && InputMask, masked);
+      add(typeof InputTel !== 'undefined' && InputTel, masked);
       add(typeof NumberInput === 'function' && NumberInput, { own: true, empty: null, reveal: false });
       add(typeof MultiSelect === 'function' && MultiSelect, { own: true, empty: [], reveal: true });
       add(typeof Select === 'function' && Select, pick);
@@ -3786,51 +4011,990 @@
   }
 
   // react/components/Input/Input.js
-  function Input(p) {
-    var auto = useId(), id = p.id || auto;
-    var rest = omit(p, ['label', 'hint', 'error', 'className', 'id', 'prefix', 'suffix']);
-    var input = h('input', Object.assign({}, rest, {
-      id: id,
-      className: cx('gds-input', p.className),
-      'aria-invalid': p.error ? true : undefined,
-      'aria-describedby': (p.error || p.hint) ? id + '-d' : undefined
-    }));
-    return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
-      p.prefix || p.suffix
-        ? h('div', { className: 'gds-affix' },
-          p.prefix && h('span', { className: 'gds-addon' }, p.prefix),
-          input,
-          p.suffix && h('span', { className: 'gds-addon' }, p.suffix))
-        : input);
+  var Input = React.forwardRef(function Input(p, ref) {
+    return inputText(p, ref, { attrs: { type: 'text' } });
+  });
+
+  // react/components/InputCheckbox/InputCheckbox.js
+  var InputCheckbox = React.forwardRef(function InputCheckbox(p, ref) {
+    var id = inputId(p);
+    var vs = useControlled(p.value, p.defaultValue === undefined ? false : p.defaultValue), value = vs[0], setValue = vs[1];
+    var own = useRef(null), setRef = inputRef(ref, own);
+    useEffect(function () { if (own.current) own.current.indeterminate = value == null; });
+    var frozen = p.locked || p.disabled;
+    var box = h('label', { className: cx('gds-check', p.disabled && 'is-disabled'), htmlFor: id },
+      h('input', Object.assign(inputAttrs(p, id), {
+        type: 'checkbox', ref: setRef, className: 'gds-check-input', checked: value === true, placeholder: undefined, readOnly: undefined,
+        'aria-checked': value == null ? 'mixed' : undefined,
+        onChange: inputChain(p, 'onChange', function (e) {
+          if (frozen) { e.target.indeterminate = value == null; return; }
+          var next = value !== true;
+          setValue(next);
+          if (p.onValueChange) p.onValueChange(next);
+        })
+      })),
+      h('span', { className: 'gds-check-box', 'aria-hidden': true },
+        h(Icon, { name: 'check', className: 'gds-check-mark', size: 12 }),
+        h('span', { className: 'gds-check-dash' })),
+      p.label && h('span', { className: 'gds-check-label' }, p.label));
+    return inputWrap(Object.assign({}, p, { label: null }), id, box);
+  });
+  Input.Checkbox = InputCheckbox;
+
+  // react/components/InputChoice/InputChoice.js
+  var InputChoice = React.forwardRef(function InputChoice(p, ref) {
+    var id = inputId(p), auto = useId(), name = p.name || auto;
+    var multi = !!p.multiple, opts = p.options || [];
+    var vs = useControlled(p.value, p.defaultValue != null ? p.defaultValue : (multi ? [] : null)), value = vs[0], setValue = vs[1];
+    var frozen = p.locked || p.disabled;
+    function isOn(v) { return multi ? value.indexOf(v) >= 0 : value === v; }
+    var stop = inputGroupStop(opts, isOn);
+    function toggle(v) {
+      if (frozen) return;
+      var next = multi ? (isOn(v) ? value.filter(function (x) { return x !== v; }) : value.concat(v)) : v;
+      setValue(next);
+      if (p.onValueChange) p.onValueChange(next);
+    }
+    function onKey(e) {
+      inputCall(p, 'onKeyDown', e);
+      if (p.locked) inputLockKeys(e);
+    }
+    var group = h('fieldset', Object.assign(inputGroupAttrs(p, id), {
+      className: 'gds-choices', role: multi ? undefined : 'radiogroup', onKeyDown: onKey,
+      'aria-required': !multi && p.required || undefined, 'aria-readonly': !multi && p.locked || undefined
+    }),
+      p.label && h('legend', { className: 'gds-label' }, p.label),
+      h('div', { className: 'gds-choices-grid', style: p.minWidth ? { '--gds-min': p.minWidth + 'px' } : undefined }, opts.map(function (o, i) {
+        var off = o.disabled || p.disabled;
+        return h('label', { key: o.value, className: cx('gds-choice', off && 'is-disabled') },
+          h('input', {
+            type: multi ? 'checkbox' : 'radio', name: name, value: o.value, checked: isOn(o.value), disabled: off || undefined,
+            ref: i === stop ? ref : undefined, autoFocus: i === stop ? p.autoFocus : undefined,
+            'aria-readonly': multi && p.locked || undefined, className: 'gds-check-input', onChange: function () { toggle(o.value); }
+          }),
+          h('span', { className: multi ? 'gds-check-box' : 'gds-radio-dot', 'aria-hidden': true }, multi && h(Icon, { name: 'check', className: 'gds-check-mark', size: 12 })),
+          h('span', { className: 'gds-choice-text' },
+            h('span', { className: 'gds-choice-title' }, o.label),
+            o.description && h('span', { className: 'gds-choice-desc' }, o.description)));
+      })));
+    return inputWrap(Object.assign({}, p, { label: null }), id, group);
+  });
+  Input.Choice = InputChoice;
+
+  // react/components/InputColor/InputColor.js
+  function inputColorHsv(x) {
+    var n = parseInt(x.slice(1), 16);
+    var r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+    var mx = Math.max(r, g, b), d = mx - Math.min(r, g, b), hue = 0;
+    if (d) {
+      if (mx === r) hue = ((g - b) / d) % 6;
+      else if (mx === g) hue = (b - r) / d + 2;
+      else hue = (r - g) / d + 4;
+      hue *= 60;
+      if (hue < 0) hue += 360;
+    }
+    return { h: hue, s: mx ? d / mx : 0, v: mx };
   }
 
-  // react/components/InputOTP/InputOTP.js
-  function InputOTP(p) {
+  function inputColorHex(c) {
+    function f(n) { var k = (n + c.h / 60) % 6; return c.v - c.v * c.s * Math.max(0, Math.min(k, 4 - k, 1)); }
+    return '#' + [f(5), f(3), f(1)].map(function (v) { var s = Math.round(v * 255).toString(16); return s.length < 2 ? '0' + s : s; }).join('');
+  }
+
+  var INPUT_COLOR_HEX = /^#[0-9a-f]{6}$/i;
+
+  // Lowercase #rrggbb from #rgb or #rrggbb, or the fallback when the text is not a colour.
+  function inputColorNorm(v, fallback) {
+    var s = typeof v === 'string' ? v.trim().toLowerCase() : '';
+    if (/^#[0-9a-f]{3}$/.test(s)) s = '#' + s.charAt(1) + s.charAt(1) + s.charAt(2) + s.charAt(2) + s.charAt(3) + s.charAt(3);
+    return INPUT_COLOR_HEX.test(s) ? s : fallback;
+  }
+
+  var INPUT_COLOR_PRESETS = ['#111111', '#5e5e5e', '#c62828', '#9a4a00', '#157030', '#1f5fbf', '#6b3fa0', '#ffffff'];
+
+  var InputColor = React.forwardRef(function InputColor(p, ref) {
     var t = useT();
-    var len = p.length || 6, auto = useId(), id = p.id || auto;
+    var id = inputId(p);
+    var vs = useControlled(p.value, inputColorNorm(p.defaultValue, '#111111')), value = inputColorNorm(vs[0], '#111111'), setValue = vs[1];
+    var hs = useState(function () { return inputColorHsv(value); }), hsv = hs[0], setHsv = hs[1];
+    var ts = useState(value), text = ts[0], setText = ts[1];
+    var st = pickerState(p, ref);
+    var area = useRef(null), hue = useRef(null);
+
+    useEffect(function () {
+      if (value !== inputColorHex(hsv)) setHsv(inputColorHsv(value));
+      setText(value);
+    }, [value]);
+
+    function commit(c) {
+      if (p.locked) return;
+      var x = inputColorHex(c);
+      setHsv(c);
+      setValue(x);
+      setText(x);
+      if (p.onValueChange) p.onValueChange(x);
+    }
+    function drag(r, fn) {
+      return {
+        onPointerDown: function (e) { r.current.setPointerCapture(e.pointerId); fn(e, r.current.getBoundingClientRect()); },
+        onPointerMove: function (e) { if (e.buttons & 1) fn(e, r.current.getBoundingClientRect()); }
+      };
+    }
+    function onArea(e, r) { commit({ h: hsv.h, s: clamp((e.clientX - r.left) / r.width), v: 1 - clamp((e.clientY - r.top) / r.height) }); }
+    function onHue(e, r) { commit({ h: Math.min(359.9, clamp((e.clientX - r.left) / r.width) * 360), s: hsv.s, v: hsv.v }); }
+    function areaKey(e) {
+      var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      var m = e.shiftKey ? 0.1 : 0.01;
+      commit({ h: hsv.h, s: clamp(hsv.s + d[0] * m), v: clamp(hsv.v + d[1] * m) });
+    }
+    function hueKey(e) {
+      var d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      commit({ h: (hsv.h + d * (e.shiftKey ? 10 : 1) + 360) % 360, s: hsv.s, v: hsv.v });
+    }
+    var pure = inputColorHex({ h: hsv.h, s: 1, v: 1 });
+
+    var trigger = pickerTrigger(p, id, st,
+      h('span', { className: 'gds-color-val' }, h('span', { className: 'gds-swatch', style: { background: value } }), h('span', { className: 'gds-mono' }, value)),
+      'caret');
+    var pop = st.open && h('div', Object.assign({ id: id + '-pop', className: 'gds-pop gds-color', role: 'dialog' }, pickerName(p, id, t('colorPicker.label'))),
+      h('div', Object.assign({
+        ref: area, className: 'gds-color-area', role: 'slider', tabIndex: 0,
+        'aria-label': t('colorPicker.area'), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(hsv.s * 100),
+        'aria-valuetext': t('colorPicker.areaValue', { s: Math.round(hsv.s * 100), v: Math.round(hsv.v * 100) }),
+        style: { backgroundColor: pure }, onKeyDown: areaKey
+      }, drag(area, onArea)),
+        h('span', { className: 'gds-color-thumb', style: { left: hsv.s * 100 + '%', top: (1 - hsv.v) * 100 + '%', background: value } })),
+      h('div', Object.assign({
+        ref: hue, className: 'gds-color-hue', role: 'slider', tabIndex: 0,
+        'aria-label': t('colorPicker.hue'), 'aria-valuemin': 0, 'aria-valuemax': 360, 'aria-valuenow': Math.round(hsv.h),
+        onKeyDown: hueKey
+      }, drag(hue, onHue)),
+        h('span', { className: 'gds-color-thumb gds-color-thumb--bar', style: { left: hsv.h / 360 * 100 + '%', background: pure } })),
+      h('div', { className: 'gds-color-presets' }, (p.presets || INPUT_COLOR_PRESETS).map(function (c) {
+        return h('button', {
+          key: c, type: 'button', className: 'gds-color-preset', 'aria-label': c,
+          'aria-pressed': inputColorNorm(c, '') === value, style: { background: c },
+          onClick: function () { commit(inputColorHsv(c)); }
+        });
+      })),
+      h('input', {
+        className: 'gds-input gds-mono', 'aria-label': t('colorPicker.hex'), value: text, spellCheck: false,
+        onChange: function (e) {
+          var s = e.target.value, x = s.charAt(0) === '#' ? s : '#' + s;
+          setText(s);
+          if (INPUT_COLOR_HEX.test(x)) commit(inputColorHsv(x));
+        },
+        onBlur: function () { setText(value); }
+      }));
+    return pickerShell(p, id, st, trigger, pop, null, inputHidden(p.name, value, p.disabled));
+  });
+  Input.Color = InputColor;
+
+  // react/components/InputCombobox/InputCombobox.js
+  var InputCombobox = React.forwardRef(function InputCombobox(p, ref) {
+    var t = useT();
+    var id = inputId(p);
+    var opts = p.options || [];
+    var vs = useControlled(p.value, p.defaultValue == null ? null : p.defaultValue), value = vs[0], setValue = vs[1];
+    var selected = opts.find(function (o) { return o.value === value; });
+    var qs = useState(p.defaultQuery != null ? p.defaultQuery : (selected ? selected.label : '')), query = qs[0], setQuery = qs[1];
+    var os = useState(!!p.defaultOpen), open = os[0], setOpen = os[1];
+    var as = useState(0), active = as[0], setActive = as[1];
+    var wrap = useRef(null), list = useRef(null), prev = useRef(value);
+    var frozen = p.locked || p.disabled, show = open && !frozen;
+    useDismiss(wrap, show, function () { setOpen(false); });
+    useEffect(function () { if (frozen && open) setOpen(false); }, [frozen]);
+    var q = norm(query.trim());
+    var shown = !q || (selected && query === selected.label) ? opts : opts.filter(function (o) { return norm(o.label).indexOf(q) >= 0; });
+
+    useEffect(function () {
+      if (prev.current === value) return;
+      prev.current = value;
+      setQuery(selected ? selected.label : '');
+    }, [value]);
+    useEffect(function () {
+      if (selected && !query && value === prev.current) setQuery(selected.label);
+    }, [selected ? selected.label : null]);
+    useEffect(function () {
+      var l = list.current; if (!show || !l) return;
+      var el = l.children[active]; if (!el) return;
+      if (el.offsetTop < l.scrollTop) l.scrollTop = el.offsetTop;
+      else if (el.offsetTop + el.offsetHeight > l.scrollTop + l.clientHeight) l.scrollTop = el.offsetTop + el.offsetHeight - l.clientHeight;
+    }, [active, show]);
+
+    function change(v) { setValue(v); if (p.onValueChange) p.onValueChange(v); }
+    function choose(o) {
+      if (!o || o.disabled) return;
+      prev.current = o.value;
+      if (o.value !== value) change(o.value);
+      setQuery(o.label);
+      setOpen(false);
+    }
+    function onKey(e) {
+      inputCall(p, 'onKeyDown', e);
+      if (p.locked || p.disabled) return;
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (!open) { setOpen(true); setActive(0); } else setActive(Math.min(active + 1, shown.length - 1)); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(Math.max(active - 1, 0)); }
+      else if (e.key === 'Enter') { if (open && shown[active]) { e.preventDefault(); choose(shown[active]); } }
+      else if (e.key === 'Escape') { if (open) { e.preventDefault(); e.stopPropagation(); setOpen(false); } else setQuery(''); }
+    }
+    function mark(o) {
+      var i = q ? norm(o.label).indexOf(q) : -1;
+      if (i < 0) return o.label;
+      return [o.label.slice(0, i), h('mark', { key: 'm', className: 'gds-match' }, o.label.slice(i, i + q.length)), o.label.slice(i + q.length)];
+    }
+
+    var input = h('input', Object.assign(inputAttrs(p, id, { type: 'text', autoComplete: 'off' }), {
+      ref: ref, name: undefined, className: 'gds-input gds-combo-input', role: 'combobox',
+      'aria-autocomplete': 'list', 'aria-expanded': show, 'aria-controls': id + '-l',
+      'aria-activedescendant': show && shown[active] ? id + '-o' + active : undefined,
+      value: query,
+      onChange: inputChain(p, 'onChange', function (e) {
+        if (p.locked) return;
+        setQuery(e.target.value);
+        setOpen(true);
+        setActive(0);
+        if (!e.target.value && value != null) { prev.current = null; change(null); }
+      }),
+      onClick: inputChain(p, 'onClick', function () { if (!frozen) setOpen(true); }),
+      onBlur: function (e) {
+        setQuery(selected ? selected.label : '');
+        if (!wrap.current || !wrap.current.contains(e.relatedTarget)) setOpen(false);
+        inputCall(p, 'onBlur', e);
+      },
+      onKeyDown: onKey
+    }));
+
+    return inputWrap(p, id, h('div', { className: 'gds-pop-wrap', ref: wrap },
+      inputBox(p, h('div', { className: 'gds-combo' }, h(Icon, { name: 'search', className: 'gds-combo-icon' }), input)),
+      show && h('ul', { id: id + '-l', role: shown.length ? 'listbox' : 'presentation', ref: list, className: 'gds-pop gds-list' },
+        shown.length ? shown.map(function (o, i) {
+          return h('li', {
+            key: o.value, id: id + '-o' + i, role: 'option',
+            'aria-selected': o.value === value, 'aria-disabled': o.disabled || undefined,
+            className: cx('gds-option', i === active && 'is-active'),
+            onPointerMove: function () { if (!o.disabled) setActive(i); },
+            onPointerDown: function (e) { e.preventDefault(); },
+            onClick: function () { choose(o); }
+          }, h('span', null, mark(o)), o.value === value && h(Icon, { name: 'check' }));
+        }) : h('li', { className: 'gds-option gds-empty', role: 'presentation' }, p.emptyText || t('combobox.empty'))),
+      inputHidden(p.name, value, p.disabled)));
+  });
+  Input.Combobox = InputCombobox;
+
+  // react/components/InputDate/InputDate.js
+  var InputDate = React.forwardRef(function InputDate(p, ref) {
+    var t = useT();
+    var id = inputId(p), locale = useLocale(p.locale);
+    var vs = useControlled(p.value, p.defaultValue === undefined ? null : p.defaultValue), value = vs[0], setValue = vs[1];
+    var selected = fromISO(value);
+    var fs = useState(selected || new Date()), focus = fs[0], setFocus = fs[1];
+    var st = pickerState(p, ref, function () { setFocus(selected || new Date()); });
+    var fmt = new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short', year: 'numeric' });
+
+    function commit(v) {
+      if (p.locked) return;
+      setValue(v);
+      if (p.onValueChange) p.onValueChange(v);
+    }
+    function clear() { commit(null); }
+
+    var trigger = pickerTrigger(p, id, st, h('span', { className: selected ? 'gds-value gds-tnum' : 'gds-placeholder' }, selected ? fmt.format(selected) : (p.placeholder || t('datePicker.placeholder'))), 'calendar', clear);
+    var pop = st.open && h('div', Object.assign({ id: id + '-pop', className: 'gds-pop gds-pop--fit', role: 'dialog' }, pickerName(p, id, t('datePicker.label'))),
+      h(Calendar, {
+        value: selected, focus: focus, setFocus: setFocus, locale: p.locale, weekStart: p.weekStart,
+        min: fromISO(p.min), max: fromISO(p.max), autoFocus: st.user.current, onClose: st.close,
+        onSelect: function (d) { commit(toISO(d)); st.close(); }
+      }));
+    var trail = value != null && !st.frozen ? pickerClear(t('inputPicker.clear'), function () { clear(); st.btn.current.focus(); }) : null;
+    return pickerShell(p, id, st, trigger, pop, trail, inputHidden(p.name, value, p.disabled));
+  });
+  Input.Date = InputDate;
+
+  // react/components/InputDateRange/InputDateRange.js
+  function inputRangeIndex(d) { return d.getFullYear() * 12 + d.getMonth(); }
+
+  function inputRangeFirst(d) { return new Date(d.getFullYear(), d.getMonth(), 1); }
+
+  function inputRangePresets(t) {
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return [
+      { label: t('dateRange.today'), value: { start: toISO(today), end: toISO(today) } },
+      { label: t('dateRange.last7'), value: { start: toISO(addDays(today, -6)), end: toISO(today) } },
+      { label: t('dateRange.last30'), value: { start: toISO(addDays(today, -29)), end: toISO(today) } },
+      { label: t('dateRange.thisMonth'), value: { start: toISO(inputRangeFirst(today)), end: toISO(new Date(today.getFullYear(), today.getMonth() + 1, 0)) } },
+      { label: t('dateRange.lastMonth'), value: { start: toISO(new Date(today.getFullYear(), today.getMonth() - 1, 1)), end: toISO(new Date(today.getFullYear(), today.getMonth(), 0)) } }
+    ];
+  }
+
+  function inputRangeWide() {
+    return typeof window === 'undefined' || !window.matchMedia || window.matchMedia('(min-width: 640px)').matches;
+  }
+
+  function InputDateRangeMonth(p) {
+    var t = useT();
+    var y = p.month.getFullYear(), m = p.month.getMonth();
+    var first = new Date(y, m, 1), ws = p.weekStart || 0;
+    var lead = (first.getDay() - ws + 7) % 7;
+    var wd = new Intl.DateTimeFormat(p.locale, { weekday: 'short' });
+    var full = new Intl.DateTimeFormat(p.locale, { dateStyle: 'full' });
+    var title = new Intl.DateTimeFormat(p.locale, { month: 'long', year: 'numeric' }).format(first);
+    var today = new Date(), cells = [];
+    for (var i = 0; i < 42; i++) cells.push(addDays(first, i - lead));
+    function nav(dir, label, icon) {
+      return h('button', { type: 'button', className: 'gds-btn gds-btn--ghost gds-cal-nav', 'aria-label': label, onClick: function () { p.onNav(dir); } }, h(Icon, { name: icon }));
+    }
+    var spacer = h('span', { className: 'gds-cal-nav', 'aria-hidden': true });
+    return h('div', { className: 'gds-drp-month' },
+      h('div', { className: 'gds-cal-head' },
+        p.showPrev ? nav(-1, t('calendar.previous'), 'left') : spacer,
+        h('div', { className: 'gds-cal-title', 'aria-live': 'polite' }, title),
+        p.showNext ? nav(1, t('calendar.next'), 'right') : spacer),
+      h('div', { className: 'gds-cal-grid' },
+        cells.slice(0, 7).map(function (d, j) { return h('div', { key: 'w' + j, className: 'gds-cal-wd', 'aria-hidden': true }, wd.format(d)); }),
+        cells.map(function (d) {
+          if (d.getMonth() !== m) return h('div', { key: toISO(d), className: 'gds-drp-pad', 'aria-hidden': true });
+          var isStart = sameDay(d, p.lo), isEnd = sameDay(d, p.hi);
+          var inside = p.lo && p.hi && d > p.lo && d < p.hi;
+          var isToday = sameDay(d, today);
+          return h('button', {
+            key: toISO(d), type: 'button',
+            tabIndex: sameDay(d, p.focus) ? 0 : -1,
+            className: cx('gds-day', inside && 'is-range', isToday && 'is-today'),
+            'aria-pressed': isStart || isEnd,
+            'aria-current': isToday ? 'date' : undefined,
+            'aria-label': full.format(d),
+            disabled: (p.min && d < p.min) || (p.max && d > p.max),
+            onClick: function () { p.onPick(d); },
+            onPointerEnter: function () { p.onHover(d); },
+            onPointerLeave: function () { p.onHover(null); }
+          }, d.getDate());
+        })));
+  }
+
+  var InputDateRange = React.forwardRef(function InputDateRange(p, ref) {
+    var t = useT(), locale = useLocale(p.locale);
+    var id = inputId(p);
+    var vs = useControlled(p.value, p.defaultValue === undefined ? null : p.defaultValue), value = vs[0], setValue = vs[1];
+    var start = value && fromISO(value.start), end = value && fromISO(value.end);
+    var ws = useState(inputRangeWide), wide = ws[0], setWide = ws[1];
+    var vw = useState(inputRangeFirst(start || new Date())), view = vw[0], setView = vw[1];
+    var fs = useState(start || new Date()), focus = fs[0], setFocusRaw = fs[1];
+    var as = useState(null), anchor = as[0], setAnchor = as[1];
+    var hs = useState(null), hover = hs[0], setHover = hs[1];
+    var months = useRef(null);
+    var st = pickerState(p, ref, function () {
+      var f = start || new Date();
+      setFocusRaw(f); setView(inputRangeFirst(f)); setAnchor(null);
+    }, function () { setAnchor(null); setHover(null); });
+    var min = fromISO(p.min), max = fromISO(p.max);
+    var presets = p.presets === false ? [] : (p.presets || inputRangePresets(t));
+    var span = wide ? 1 : 0;
+    var fmt = new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short', year: 'numeric' });
+
+    useEffect(function () {
+      if (!window.matchMedia) return;
+      var mq = window.matchMedia('(min-width: 640px)');
+      function on() { setWide(mq.matches); }
+      mq.addEventListener('change', on);
+      return function () { mq.removeEventListener('change', on); };
+    }, []);
+
+    useEffect(function () {
+      var box = months.current; if (!st.open || !box) return;
+      if (!st.user.current && !(document.activeElement && box.contains(document.activeElement) && document.activeElement.classList.contains('gds-day'))) return;
+      var b = box.querySelector('.gds-day[tabindex="0"]'); if (b) b.focus({ preventScroll: true });
+    }, [focus.getTime(), st.open]);
+
+    function reveal(d, v) {
+      var i = inputRangeIndex(d), lo = inputRangeIndex(v);
+      if (i < lo) return inputRangeFirst(d);
+      if (i > lo + span) return inputRangeFirst(addMonths(d, -span));
+      return v;
+    }
+    function setFocus(d) {
+      if (min && d < min) d = min;
+      if (max && d > max) d = max;
+      setFocusRaw(d); setView(reveal(d, view));
+    }
+    function commit(v) {
+      if (p.locked) return;
+      setValue(v);
+      if (p.onValueChange) p.onValueChange(v);
+    }
+    function pick(d) {
+      setFocusRaw(d);
+      if (!anchor) { setAnchor(d); return; }
+      var a = anchor < d ? anchor : d, b = anchor < d ? d : anchor;
+      commit({ start: toISO(a), end: toISO(b) });
+      st.close();
+    }
+    function nav(dir) {
+      setView(addMonths(view, dir));
+      var f = addMonths(focus, dir);
+      if ((min && f < min) || (max && f > max)) f = focus;
+      setFocusRaw(f);
+    }
+    function onKey(e) {
+      var steps = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+      var wk = p.weekStart || 0, dow = (focus.getDay() - wk + 7) % 7, d = null;
+      if (steps[e.key] !== undefined) d = addDays(focus, steps[e.key]);
+      else if (e.key === 'PageUp') d = addMonths(focus, -1);
+      else if (e.key === 'PageDown') d = addMonths(focus, 1);
+      else if (e.key === 'Home') d = addDays(focus, -dow);
+      else if (e.key === 'End') d = addDays(focus, 6 - dow);
+      if (d && e.target.classList && e.target.classList.contains('gds-day')) { e.preventDefault(); setFocus(d); }
+    }
+
+    var shown = anchor ? (hover || focus) : null;
+    var lo = start, hi = end;
+    if (anchor) { lo = shown < anchor ? shown : anchor; hi = shown < anchor ? anchor : shown; }
+    var label = start && end ? t('dateRange.to', { start: fmt.format(start), end: fmt.format(end) }) : null;
+    var panels = [view];
+    if (wide) panels.push(addMonths(inputRangeFirst(view), 1));
+
+    var trigger = pickerTrigger(p, id, st, h('span', { className: label ? 'gds-value gds-tnum' : 'gds-placeholder' }, label || p.placeholder || t('dateRange.placeholder')), 'calendar', function () { commit(null); });
+    var pop = st.open && h('div', Object.assign({ id: id + '-pop', className: 'gds-pop gds-pop--fit gds-drp', role: 'dialog', onKeyDown: onKey }, pickerName(p, id, t('dateRange.label'))),
+      presets.length > 0 && h('div', { className: 'gds-drp-presets' },
+        presets.map(function (pr) {
+          var v = typeof pr.value === 'function' ? pr.value() : pr.value;
+          var off = (min && fromISO(v.end) < min) || (max && fromISO(v.start) > max);
+          var on = !!value && value.start === v.start && value.end === v.end;
+          return h('button', { key: pr.label, type: 'button', className: 'gds-drp-preset', 'aria-pressed': on, disabled: off, onClick: function () { commit(v); st.close(); } }, pr.label);
+        })),
+      h('div', { className: 'gds-drp-months', ref: months, onPointerLeave: function () { setHover(null); } },
+        panels.map(function (mo, i) {
+          return h(InputDateRangeMonth, {
+            key: i, month: mo, focus: focus, lo: lo, hi: hi, min: min, max: max,
+            locale: locale, weekStart: p.weekStart,
+            showPrev: i === 0, showNext: i === panels.length - 1,
+            onNav: nav, onPick: pick, onHover: setHover
+          });
+        })));
+    var trail = value != null && !st.frozen ? pickerClear(t('inputPicker.clear'), function () { commit(null); st.btn.current.focus(); }) : null;
+    var hidden = p.name ? [
+      h('input', { key: 's', type: 'hidden', name: p.name + '.start', value: value ? value.start : '', disabled: p.disabled || undefined }),
+      h('input', { key: 'e', type: 'hidden', name: p.name + '.end', value: value ? value.end : '', disabled: p.disabled || undefined })
+    ] : null;
+    return pickerShell(p, id, st, trigger, pop, trail, hidden);
+  });
+  Input.DateRange = InputDateRange;
+
+  // react/components/InputEmail/InputEmail.js
+  function inputEmailValid(v, multiple) {
+    return (multiple ? v.split(',') : [v]).every(function (x) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.trim()); });
+  }
+
+  var InputEmail = React.forwardRef(function InputEmail(p, ref) {
+    var t = useT();
+    return inputText(p, ref, {
+      attrs: { type: 'email', inputMode: 'email', autoComplete: 'email', multiple: p.multiple || undefined },
+      check: function (v) { return inputEmailValid(v, p.multiple); },
+      message: t('input.invalidEmail')
+    });
+  });
+  Input.Email = InputEmail;
+
+  // react/components/InputFile/InputFile.js
+  function inputFileSize(b) {
+    if (b < 1024) return b + ' B';
+    if (b < 1048576) return (b / 1024).toFixed(b < 10240 ? 1 : 0) + ' KB';
+    return (b / 1048576).toFixed(1) + ' MB';
+  }
+
+  // The only place that reads `accept`: the native attribute and the check of a dropped file.
+  function inputFileAccept(accept) {
+    var rules = accept ? accept.split(',').map(function (s) { return s.trim().toLowerCase(); }).filter(Boolean) : [];
+    return {
+      attr: accept || undefined,
+      allows: function (file) {
+        if (!rules.length) return true;
+        var name = file.name.toLowerCase(), type = (file.type || '').toLowerCase();
+        return rules.some(function (r) {
+          if (r.charAt(0) === '.') return name.slice(-r.length) === r;
+          if (r.slice(-2) === '/*') return type.indexOf(r.slice(0, -1)) === 0;
+          return type === r;
+        });
+      }
+    };
+  }
+
+  function inputFileSame(a, b) { return a.name === b.name && a.size === b.size && a.lastModified === b.lastModified; }
+
+  function inputFileList(v) { return v == null ? [] : Array.isArray(v) ? v : [v]; }
+
+  var InputFile = React.forwardRef(function InputFile(p, ref) {
+    var t = useT();
+    var id = inputId(p), multi = !!p.multiple;
+    var vs = useControlled(p.value, p.defaultValue === undefined ? (multi ? [] : null) : p.defaultValue), setValue = vs[1];
+    var files = inputFileList(vs[0]);
+    var rs = useState([]), rejected = rs[0], setRejected = rs[1];
+    var os = useState(false), over = os[0], setOver = os[1];
+    var input = useRef(null);
+    var compact = p.variant === 'button';
+    var prog = p.progress || {};
+    var accept = inputFileAccept(p.accept);
+    var frozen = p.locked || p.disabled;
+
+    function mirror(list) {
+      var el = input.current;
+      if (!el || typeof DataTransfer === 'undefined') return;
+      var cur = Array.prototype.slice.call(el.files || []);
+      if (cur.length === list.length && cur.every(function (f, i) { return f === list[i]; })) return;
+      var dt = new DataTransfer();
+      list.forEach(function (f) { dt.items.add(f); });
+      el.files = dt.files;
+    }
+    useEffect(function () { mirror(files); });
+
+    function commit(next) {
+      var v = multi ? next : (next[0] || null);
+      setValue(v);
+      if (p.onValueChange) p.onValueChange(v);
+    }
+    function add(list) {
+      if (frozen) return;
+      var base = multi ? files.slice() : [];
+      var limit = multi ? p.maxFiles : 1;
+      var bad = [], added = 0;
+      Array.prototype.slice.call(list).forEach(function (f) {
+        if (!accept.allows(f)) bad.push(t('fileInput.rejectType', { name: f.name }));
+        else if (p.maxSize != null && f.size > p.maxSize) bad.push(t('fileInput.rejectSize', { name: f.name, size: inputFileSize(p.maxSize) }));
+        else if (base.some(function (x) { return inputFileSame(x, f); })) return;
+        else if (limit != null && base.length >= limit) bad.push(limit === 1 ? t('fileInput.rejectOne', { name: f.name }) : t('fileInput.rejectLimit', { name: f.name, n: limit }));
+        else { base.push(f); added++; }
+      });
+      setRejected(bad);
+      if (added) commit(base);
+    }
+    function removeAt(i) {
+      if (p.locked) return;
+      setRejected([]);
+      commit(files.filter(function (f, k) { return k !== i; }));
+    }
+    function browse() { if (!frozen && input.current) input.current.click(); }
+    function hasFiles(e) { return Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0; }
+
+    var native = h('input', {
+      type: 'file', ref: input, className: 'gds-file-native', tabIndex: -1, 'aria-hidden': true,
+      name: p.name, accept: accept.attr, multiple: multi, required: p.required || undefined, disabled: p.disabled || undefined,
+      onChange: function (e) {
+        var l = Array.prototype.slice.call(e.target.files);
+        e.target.value = '';
+        add(l);
+        mirror(files);
+      }
+    });
+    var trigger = Object.assign(pickerAttrs(p, id), { ref: ref, 'aria-readonly': undefined, 'aria-disabled': p.locked || undefined, onClick: inputChain(p, 'onClick', browse) });
+
+    var top;
+    if (compact) {
+      var label = !files.length ? t('fileInput.none') : files.length === 1 ? files[0].name : t('fileInput.count', { n: files.length });
+      top = h('div', { className: 'gds-file-btn' },
+        native,
+        h('button', Object.assign(trigger, { type: 'button', className: 'gds-btn gds-btn--secondary gds-btn--md' }), h(Icon, { name: 'upload' }), t(multi ? 'fileInput.chooseMany' : 'fileInput.chooseOne')),
+        h('span', { className: cx('gds-file-btn-name', !files.length && 'is-empty'), title: label }, label),
+        files.length > 0 && !p.locked && h(IconButton, {
+          icon: 'close', variant: 'ghost', size: 'sm', disabled: p.disabled,
+          'aria-label': files.length === 1 ? t('fileInput.remove', { name: files[0].name }) : t('fileInput.removeAll'),
+          onClick: function () { setRejected([]); commit([]); }
+        }));
+    } else {
+      top = h('div', {
+        className: cx('gds-drop', over && 'is-over', p.disabled && 'is-disabled'),
+        onDragEnter: function (e) { if (!hasFiles(e)) return; e.preventDefault(); if (!frozen) setOver(true); },
+        onDragOver: function (e) {
+          if (!hasFiles(e)) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = frozen ? 'none' : 'copy';
+          if (!frozen) setOver(true);
+        },
+        onDragLeave: function (e) { if (!e.currentTarget.contains(e.relatedTarget)) setOver(false); },
+        onDrop: function (e) { e.preventDefault(); setOver(false); add(e.dataTransfer.files); }
+      },
+        native,
+        h(Icon, { name: 'upload', className: 'gds-drop-icon' }),
+        h('div', { className: 'gds-drop-text' }, t('fileInput.drop') + ' ',
+          h('button', Object.assign(trigger, { type: 'button', className: 'gds-drop-browse' }), t('fileInput.browse'))));
+    }
+
+    return inputWrap(p, id, h(React.Fragment, null,
+      top,
+      rejected.length > 0 && h('div', { className: 'gds-file-rejected gds-error', role: 'alert' },
+        rejected.map(function (m, i) { return h('p', { key: i }, m); })),
+      !compact && files.length > 0 && h('ul', { className: 'gds-files', 'aria-label': t('fileInput.list') }, files.map(function (f, i) {
+        var s = prog[f.name], busy = s && (s.status === 'uploading' || (!s.status && s.value != null));
+        return h('li', { key: f.name + i, className: 'gds-file' },
+          h(Icon, { name: 'description', className: 'gds-file-icon' }),
+          h('span', { className: 'gds-file-name', title: f.name }, f.name),
+          h('span', { className: 'gds-file-size gds-mono' }, inputFileSize(f.size)),
+          s && h('span', { className: cx('gds-file-status', s.status === 'done' && 'is-done', s.status === 'error' && 'is-error') },
+            busy && s.value != null && h('span', { className: 'gds-mono gds-tnum' }, Math.round(s.value) + '%'),
+            s.status === 'done' && [h(Icon, { key: 'i', name: 'check' }), s.message || t('fileInput.uploaded')],
+            s.status === 'error' && (s.message || t('fileInput.failed'))),
+          !p.locked && h(IconButton, { icon: 'close', variant: 'ghost', size: 'sm', disabled: p.disabled, 'aria-label': t('fileInput.remove', { name: f.name }), onClick: function () { removeAt(i); } }),
+          busy && h(Progress, { className: 'gds-file-bar', value: s.value, label: t('fileInput.uploading', { name: f.name }) }));
+      }))));
+  });
+  Input.File = InputFile;
+
+  // react/components/InputMask/InputMask.js
+  function inputMaskPreset(mask) {
+    if (mask === 'phone') return { mask: brPhoneMask, sanitize: brPhoneStrip, placeholder: '(00) 00000-0000', numeric: true };
+    if (mask === 'cpf') return { mask: '000.000.000-00', placeholder: '000.000.000-00', numeric: true };
+    if (mask === 'cnpj') return { mask: '**.***.***/****-00', upper: true, placeholder: '00.000.000/0000-00' };
+    if (mask === 'cep') return { mask: '00000-000', placeholder: '00000-000', numeric: true };
+    return { mask: mask };
+  }
+
+  // Caret index right after the n-th filled slot.
+  function inputMaskCaret(mask, raw, n) {
+    if (n <= 0) return 0;
+    var m = brResolve(mask, raw), k = 0;
+    for (var i = 0; i < m.length; i++) {
+      if (brIsSlot(m.charAt(i)) && ++k === n) return i + 1;
+    }
+    return brFormat(mask, raw).length;
+  }
+
+  var InputMask = React.forwardRef(function InputMask(p, ref) {
+    var id = inputId(p);
+    var preset = inputMaskPreset(p.mask), mask = preset.mask, upper = p.uppercase != null ? !!p.uppercase : !!preset.upper;
+    var sanitize = p.sanitize || preset.sanitize;
+    var vs = useControlled(p.value, p.defaultValue == null ? '' : p.defaultValue), setValue = vs[1];
+    var ts = useState(0), tick = ts[0], setTick = ts[1];
+    var caret = useRef(null), own = useRef(null), setRef = inputRef(ref, own);
+    var raw = brClean(mask, String(vs[0] == null ? '' : vs[0]), upper);
+    var digitsOnly = preset.numeric || brSlots(brResolve(mask, '')).every(function (s) { return s === '0'; });
+
+    React.useLayoutEffect(function () {
+      var el = own.current;
+      if (caret.current != null && el && document.activeElement === el) el.setSelectionRange(caret.current, caret.current);
+      caret.current = null;
+    });
+
+    function onChange(e) {
+      if (p.locked) return;
+      var el = e.target, text = el.value;
+      var type = (e.nativeEvent && e.nativeEvent.inputType) || '';
+      var paste = type === 'insertFromPaste' || type === 'insertFromDrop';
+      var clean = sanitize ? sanitize(text, paste) : text;
+      var next = brClean(mask, clean, upper), n;
+      if (clean !== text) n = next.length;
+      else {
+        n = brClean(mask, text.slice(0, el.selectionStart), upper).length;
+        // Deleting only a separator leaves the raw value as is: remove the digit next to it instead.
+        if (next === raw && type === 'deleteContentBackward' && n > 0) { next = raw.slice(0, n - 1) + raw.slice(n); n--; }
+        else if (next === raw && type === 'deleteContentForward' && n < raw.length) next = raw.slice(0, n) + raw.slice(n + 1);
+      }
+      caret.current = inputMaskCaret(mask, next, n);
+      setTick(tick + 1);
+      inputCall(p, 'onChange', e);
+      if (next === raw) return;
+      setValue(next);
+      if (p.onValueChange) p.onValueChange(next);
+    }
+
+    var el = h('input', Object.assign(inputAttrs(p, id, {
+      type: 'text', inputMode: digitsOnly ? 'numeric' : undefined, autoCapitalize: upper ? 'characters' : undefined,
+      placeholder: preset.placeholder
+    }), {
+      ref: setRef, className: 'gds-input', name: undefined, value: brFormat(mask, raw, upper), onChange: onChange
+    }));
+    return inputWrap(p, id, h(React.Fragment, null, inputBox(p, el), inputHidden(p.name, raw, p.disabled)), 'gds-masked');
+  });
+  Input.Mask = InputMask;
+
+  // react/components/InputMultiSelect/InputMultiSelect.js
+  var InputMultiSelect = React.forwardRef(function InputMultiSelect(p, ref) {
+    var t = useT();
+    var id = inputId(p);
+    var opts = p.options || [];
+    var vs = useControlled(p.value, p.defaultValue || []), value = vs[0], setValue = vs[1];
+    var qs = useState(''), query = qs[0], setQuery = qs[1];
+    var os = useState(!!p.defaultOpen), open = os[0], setOpen = os[1];
+    var as = useState(0), active = as[0], setActive = as[1];
+    var ms = useState(''), msg = ms[0], setMsg = ms[1];
+    var wrap = useRef(null), list = useRef(null), input = useRef(null), setRef = inputRef(ref, input);
+    var frozen = p.locked || p.disabled;
+    useDismiss(wrap, open, function () { setOpen(false); });
+
+    function labelOf(v) {
+      var o = opts.find(function (x) { return x.value === v; });
+      return o ? o.label : v;
+    }
+    var raw = query.trim(), q = norm(raw);
+    var full = p.max != null && value.length >= p.max;
+    var items = opts.filter(function (o) {
+      return value.indexOf(o.value) < 0 && (!q || norm(o.label).indexOf(q) >= 0);
+    });
+    if (p.creatable && raw) {
+      var exists = opts.some(function (o) { return norm(o.label) === q || norm(o.value) === q; })
+        || value.some(function (v) { return norm(labelOf(v)) === q; });
+      if (!exists) items = items.concat([{ value: raw, label: raw, create: true }]);
+    }
+    var act = Math.min(active, items.length - 1);
+    var show = open && !full && !frozen;
+
+    useEffect(function () {
+      var l = list.current; if (!show || !l) return;
+      var el = l.children[act]; if (!el) return;
+      if (el.offsetTop < l.scrollTop) l.scrollTop = el.offsetTop;
+      else if (el.offsetTop + el.offsetHeight > l.scrollTop + l.clientHeight) l.scrollTop = el.offsetTop + el.offsetHeight - l.clientHeight;
+    }, [act, show]);
+
+    function change(next) { setValue(next); if (p.onValueChange) p.onValueChange(next); }
+    function add(it) {
+      if (!it || it.disabled || full || frozen) return;
+      change(value.concat([it.value]));
+      setMsg(t('multiSelect.added', { name: it.label }));
+      setQuery('');
+      setActive(0);
+    }
+    function remove(v) {
+      if (frozen) return;
+      change(value.filter(function (x) { return x !== v; }));
+      setMsg(t('multiSelect.removed', { name: labelOf(v) }));
+      if (input.current) input.current.focus();
+    }
+    function onKey(e) {
+      inputCall(p, 'onKeyDown', e);
+      if (frozen) return;
+      var k = e.key;
+      if (k === 'ArrowDown') { e.preventDefault(); if (!show) { setOpen(true); setActive(0); } else setActive(Math.min(act + 1, items.length - 1)); }
+      else if (k === 'ArrowUp') { e.preventDefault(); setActive(Math.max(act - 1, 0)); }
+      else if (k === 'Enter') {
+        if (show && items[act]) { e.preventDefault(); add(items[act]); }
+        else if (raw) e.preventDefault();
+      }
+      else if (k === ',' && p.creatable && raw) {
+        e.preventDefault();
+        add(items.filter(function (i) { return i.create; })[0]);
+      }
+      else if (k === 'Backspace' && !query && value.length) remove(value[value.length - 1]);
+      else if (k === 'Escape') { if (open) { e.preventDefault(); e.stopPropagation(); setOpen(false); } else if (query) setQuery(''); }
+    }
+    function mark(o) {
+      var i = q ? norm(o.label).indexOf(q) : -1;
+      if (i < 0) return o.label;
+      return [o.label.slice(0, i), h('mark', { key: 'm', className: 'gds-match' }, o.label.slice(i, i + q.length)), o.label.slice(i + q.length)];
+    }
+
+    return inputWrap(p, id, h('div', {
+      className: 'gds-pop-wrap', ref: wrap,
+      onBlur: function (e) { if (!wrap.current.contains(e.relatedTarget)) setOpen(false); }
+    },
+      h('div', {
+        className: cx('gds-ms', p.error && 'is-invalid', p.disabled && 'is-disabled'),
+        onClick: function (e) { if (frozen) return; if (!e.target.closest('button') && input.current) { input.current.focus(); setOpen(true); } }
+      },
+        value.map(function (v) {
+          var label = labelOf(v);
+          return h('span', { key: v, className: 'gds-tag' },
+            h('span', { className: 'gds-tag-label', title: label }, label),
+            !p.locked && h('button', { type: 'button', className: 'gds-tag-x', disabled: p.disabled, 'aria-label': t('multiSelect.remove', { name: label }), onClick: function () { remove(v); } }, h(Icon, { name: 'close', size: 12 })));
+        }),
+        h('input', Object.assign(inputAttrs(p, id, { type: 'text', autoComplete: 'off' }), {
+          ref: setRef, name: undefined, required: undefined, className: 'gds-ms-input', role: 'combobox', 'aria-required': p.required || undefined,
+          'aria-autocomplete': 'list', 'aria-expanded': show, 'aria-controls': id + '-l',
+          'aria-activedescendant': show && items[act] ? id + '-o' + act : undefined,
+          placeholder: value.length ? undefined : p.placeholder, value: query,
+          onChange: inputChain(p, 'onChange', function (e) { if (frozen) return; setQuery(e.target.value); setOpen(true); setActive(0); }),
+          onKeyDown: onKey
+        }))),
+      show && h('ul', { id: id + '-l', role: 'listbox', 'aria-multiselectable': true, 'aria-label': p['aria-label'], 'aria-labelledby': !p['aria-label'] && p.label ? id + '-label' : undefined, ref: list, className: 'gds-pop gds-list' },
+        items.length ? items.map(function (o, i) {
+          return h('li', {
+            key: (o.create ? 'new:' : '') + o.value, id: id + '-o' + i, role: 'option', 'aria-selected': false, 'aria-disabled': o.disabled || undefined,
+            className: cx('gds-option', i === act && 'is-active'),
+            onPointerMove: function () { if (!o.disabled) setActive(i); },
+            onPointerDown: function (e) { e.preventDefault(); },
+            onClick: function () { add(o); }
+          }, o.create ? h('span', null, t('multiSelect.create', { name: o.label })) : h('span', null, mark(o)), o.create && h(Icon, { name: 'plus' }));
+        }) : h('li', { className: 'gds-option gds-empty', role: 'presentation' }, p.emptyText || t('multiSelect.empty'))),
+      h('div', { className: 'gds-sr', 'aria-live': 'polite' }, msg),
+      inputHidden(p.name, value, p.disabled)));
+  });
+  Input.MultiSelect = InputMultiSelect;
+
+  // react/components/InputNumber/InputNumber.js
+  function inputNumberDecimals(n) {
+    var m = String(n).match(/(?:\.(\d+))?(?:e-(\d+))?$/);
+    return (m[1] ? m[1].length : 0) + (m[2] ? +m[2] : 0);
+  }
+
+  function inputNumberSeps(locale) {
+    var seps = { dec: '.', group: ',' };
+    new Intl.NumberFormat(locale).formatToParts(1000000.1).forEach(function (x) {
+      if (x.type === 'decimal') seps.dec = x.value;
+      else if (x.type === 'group') seps.group = x.value;
+    });
+    return seps;
+  }
+
+  function inputNumberParse(text, seps) {
+    var s = text.replace(/[\s  ]/g, '');
+    if (!s) return null;
+    if (s.indexOf(seps.dec) >= 0) s = s.split(seps.group).join('').replace(seps.dec, '.');
+    else if (seps.group === '.') { if (/^[+-]?\d{1,3}(\.\d{3})+$/.test(s)) s = s.split('.').join(''); }
+    else s = s.split(seps.group).join('');
+    return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : NaN;
+  }
+
+  var InputNumber = React.forwardRef(function InputNumber(p, ref) {
+    var t = useT();
+    var id = inputId(p);
+    var step = p.step || 1, locale = useLocale(p.locale) || 'en-US';
+    var digits = p.precision != null ? p.precision : inputNumberDecimals(step);
+    var vs = useControlled(p.value, p.defaultValue == null ? null : p.defaultValue), value = vs[0], setValue = vs[1];
+    var seps = inputNumberSeps(locale);
+    function fmt(n) {
+      if (n == null) return '';
+      return new Intl.NumberFormat(locale, {
+        minimumFractionDigits: p.precision != null ? p.precision : 0,
+        maximumFractionDigits: p.precision != null ? p.precision : Math.max(digits, 10)
+      }).format(n);
+    }
+    var ts = useState(function () { return fmt(value); }), text = ts[0], setText = ts[1];
+    var editing = useRef(false), cur = useRef(value), input = useRef(null), delay = useRef(0), tick = useRef(0);
+    var setRef = inputRef(ref, input);
+    var frozen = p.locked || p.disabled;
+    cur.current = value;
+    useEffect(function () { if (!editing.current) setText(fmt(value)); }, [value, locale, p.precision, step]);
+    useEffect(function () { return stop; }, []);
+
+    function clampv(n) {
+      if (p.min != null) n = Math.max(p.min, n);
+      if (p.max != null) n = Math.min(p.max, n);
+      return n;
+    }
+    function snap(n) { return +n.toFixed(digits); }
+    function emit(n) {
+      if (n === cur.current) return false;
+      cur.current = n;
+      setValue(n);
+      if (p.onValueChange) p.onValueChange(n);
+      return true;
+    }
+    function stepBy(k) {
+      var n = clampv(snap((cur.current == null ? 0 : cur.current) + k * step));
+      var changed = emit(n);
+      setText(fmt(n));
+      return changed;
+    }
+    function stop() { clearTimeout(delay.current); clearInterval(tick.current); }
+    function start(dir, e) {
+      if (e.button !== 0 || frozen) return;
+      if (e.currentTarget.setPointerCapture) e.currentTarget.setPointerCapture(e.pointerId);
+      if (input.current) input.current.focus();
+      stop();
+      stepBy(dir);
+      delay.current = setTimeout(function () {
+        tick.current = setInterval(function () { if (!stepBy(dir)) stop(); }, 60);
+      }, 400);
+    }
+    function onText(e) {
+      if (p.locked) return;
+      var s = e.target.value, n = inputNumberParse(s, seps);
+      setText(s);
+      if (n === null) emit(null);
+      else if (!isNaN(n)) emit(n);
+    }
+    function onBlur(e) {
+      editing.current = false;
+      if (!p.locked) {
+        var n = inputNumberParse(text, seps);
+        if (n === null) { emit(null); setText(''); }
+        else if (isNaN(n)) setText(fmt(cur.current));
+        else {
+          n = clampv(p.precision != null ? snap(n) : n);
+          emit(n);
+          setText(fmt(n));
+        }
+      }
+      inputCall(p, 'onBlur', e);
+    }
+    function onKey(e) {
+      inputCall(p, 'onKeyDown', e);
+      if (p.locked || e.altKey || e.ctrlKey || e.metaKey) return;
+      var k = e.key;
+      if (k === 'ArrowUp' || k === 'ArrowDown' || k === 'PageUp' || k === 'PageDown') {
+        e.preventDefault();
+        stepBy((k === 'ArrowUp' || k === 'PageUp' ? 1 : -1) * (k.charAt(0) === 'P' ? 10 : 1));
+      } else if ((k === 'Home' && p.min != null) || (k === 'End' && p.max != null)) {
+        e.preventDefault();
+        var n = k === 'Home' ? p.min : p.max;
+        emit(n);
+        setText(fmt(n));
+      }
+    }
+
+    var atMin = value != null && p.min != null && value <= p.min;
+    var atMax = value != null && p.max != null && value >= p.max;
+    function stepper(dir, icon, label, off) {
+      return h(IconButton, {
+        icon: icon, 'aria-label': label, className: 'gds-num-btn', tabIndex: -1, disabled: p.disabled,
+        'aria-disabled': off || p.locked || undefined,
+        onMouseDown: function (e) { e.preventDefault(); },
+        onPointerDown: function (e) { start(dir, e); },
+        onPointerUp: stop, onPointerCancel: stop, onLostPointerCapture: stop,
+        onClick: function (e) { if (e.detail === 0 && !off && !p.locked) stepBy(dir); }
+      });
+    }
+
+    return inputWrap(p, id, h('div', { className: 'gds-num' },
+      stepper(-1, 'remove', p.decrementLabel || t('numberInput.decrease'), atMin),
+      p.prefix && inputAddon(p.prefix),
+      h('input', Object.assign(inputAttrs(p, id, { type: 'text', inputMode: 'decimal', autoComplete: 'off' }), {
+        ref: setRef, className: 'gds-input gds-num-input', role: 'spinbutton', name: undefined, value: text,
+        'aria-valuenow': value == null ? undefined : value, 'aria-valuemin': p.min, 'aria-valuemax': p.max,
+        'aria-valuetext': value == null ? undefined : fmt(value),
+        onFocus: function (e) { editing.current = true; inputCall(p, 'onFocus', e); }, onBlur: onBlur, onChange: onText, onKeyDown: onKey
+      })),
+      p.suffix && inputAddon(p.suffix),
+      stepper(1, 'add', p.incrementLabel || t('numberInput.increase'), atMax),
+      inputHidden(p.name, value, p.disabled)));
+  });
+  Input.Number = InputNumber;
+
+  // react/components/InputOTP/InputOTP.js
+  var InputOTP = React.forwardRef(function InputOTP(p, ref) {
+    var t = useT();
+    var len = p.length || 6, id = inputId(p);
     var alnum = p.pattern === 'alphanumeric';
     var vs = useControlled(p.value, p.defaultValue || ''), value = vs[0], setValue = vs[1];
-    var refs = useRef([]), pending = useRef(null);
+    var refs = useRef([]), first = useRef(null), setFirst = inputRef(ref, first), pending = useRef(null);
     useEffect(function () { if (pending.current != null) { focusAt(pending.current); pending.current = null; } }, [value]);
     function clean(s) { return (alnum ? s.replace(/[^0-9a-z]/gi, '').toUpperCase() : s.replace(/\D/g, '')); }
     function update(v) {
       v = v.slice(0, len);
       setValue(v);
-      if (p.onChange) p.onChange(v);
+      if (p.onValueChange) p.onValueChange(v);
       if (v.length === len && p.onComplete) p.onComplete(v);
     }
-    function focusAt(i) { var el = refs.current[Math.max(0, Math.min(len - 1, i))]; if (el) { el.focus(); el.select(); } }
+    function focusAt(i) { var at = Math.max(0, Math.min(len - 1, i)), el = at === 0 ? first.current : refs.current[at]; if (el) { el.focus(); el.select(); } }
     function onChange(i, e) {
-      var t = clean(e.target.value), old = value.charAt(i);
-      if (!t) return;
-      if (old && t.length > 1 && t.charAt(0) === old) t = t.slice(1);
+      if (p.locked) return;
+      var s = clean(e.target.value), old = value.charAt(i);
+      if (!s) {
+        if (!e.target.value && old) update(value.slice(0, i) + value.slice(i + 1));
+        return;
+      }
+      if (old && s.length > 1 && s.charAt(0) === old) s = s.slice(1);
       var at = Math.min(i, value.length);
-      pending.current = at + t.length;
-      update(value.slice(0, at) + t + value.slice(at + t.length));
+      pending.current = at + s.length;
+      update(value.slice(0, at) + s + value.slice(at + s.length));
     }
     function onKey(i, e) {
+      inputCall(p, 'onKeyDown', e);
       if (e.key === 'Backspace') {
         e.preventDefault();
+        if (p.locked) return;
         if (i < value.length) { update(value.slice(0, i) + value.slice(i + 1)); }
         else if (i > 0) { pending.current = i - 1; update(value.slice(0, i - 1)); }
       }
@@ -3842,25 +5006,374 @@
     var groups = [];
     for (var g = 0; g < len; g += size) groups.push(cells.slice(g, g + size));
 
-    return h(Field, { id: id, label: p.label, hint: p.hint, error: p.error },
-      h('div', { className: 'gds-otp', role: 'group', 'aria-label': p.label ? undefined : t('otp.label') },
-        groups.map(function (cellsOf, gi) {
-          return h(React.Fragment, { key: gi },
-            gi > 0 && h('span', { className: 'gds-otp-sep', 'aria-hidden': true }),
-            h('div', { className: 'gds-otp-group' }, cellsOf.map(function (ci) {
-              return h('input', {
-                key: ci, id: ci === 0 ? id : undefined, ref: function (el) { refs.current[ci] = el; },
-                className: 'gds-input gds-otp-cell', value: value.charAt(ci), disabled: p.disabled,
-                inputMode: alnum ? 'text' : 'numeric', autoComplete: ci === 0 ? 'one-time-code' : 'off',
-                'aria-label': t('otp.character', { i: ci + 1, n: len }),
-                'aria-invalid': p.error ? true : undefined,
-                onFocus: function (e) { if (ci > value.length) focusAt(value.length); else e.target.select(); },
-                onChange: function (e) { onChange(ci, e); },
-                onKeyDown: function (e) { onKey(ci, e); }
-              });
-            })));
-        })));
+    return inputWrap(p, id, h('div', { className: 'gds-otp', role: 'group', 'aria-label': p['aria-label'] || (p.label ? undefined : t('otp.label')), 'aria-labelledby': !p['aria-label'] && p.label ? id + '-label' : undefined, 'aria-describedby': (p.error || p.hint) ? id + '-d' : undefined, 'data-testid': p['data-testid'] },
+      groups.map(function (cellsOf, gi) {
+        return h(React.Fragment, { key: gi },
+          gi > 0 && h('span', { className: 'gds-otp-sep', 'aria-hidden': true }),
+          h('div', { className: 'gds-otp-group' }, cellsOf.map(function (ci) {
+            return h('input', Object.assign(inputAttrs(p, ci === 0 ? id : undefined, { inputMode: alnum ? 'text' : 'numeric' }), {
+              key: ci, ref: ci === 0 ? setFirst : function (el) { refs.current[ci] = el; },
+              className: 'gds-input gds-otp-cell', value: value.charAt(ci),
+              name: undefined, placeholder: undefined, autoComplete: ci === 0 ? 'one-time-code' : 'off', 'aria-label': t('otp.character', { i: ci + 1, n: len }),
+              'data-testid': undefined, 'aria-describedby': undefined,
+              onFocus: function (e) {
+                if (ci > value.length) focusAt(value.length); else e.target.select();
+                inputCall(p, 'onFocus', e);
+              },
+              onChange: function (e) { onChange(ci, e); },
+              onKeyDown: function (e) { onKey(ci, e); }
+            }));
+          })));
+      }),
+      inputHidden(p.name, value, p.disabled)));
+  });
+  Input.OTP = InputOTP;
+
+  // react/components/InputPassword/InputPassword.js
+  var InputPassword = React.forwardRef(function InputPassword(p, ref) {
+    var t = useT();
+    var ss = useState(false), shown = ss[0], setShown = ss[1];
+    return inputText(p, ref, {
+      attrs: { type: shown ? 'text' : 'password' },
+      trail: function () {
+        return h(IconButton, {
+          icon: shown ? 'visibility_off' : 'visibility', 'aria-label': t('input.showPassword'),
+          'aria-pressed': shown, disabled: p.disabled, onClick: function () { setShown(!shown); }
+        });
+      }
+    });
+  });
+  Input.Password = InputPassword;
+
+  // react/components/InputRadio/InputRadio.js
+  var InputRadio = React.forwardRef(function InputRadio(p, ref) {
+    var id = inputId(p), auto = useId(), name = p.name || auto;
+    var opts = p.options || [];
+    var vs = useControlled(p.value, p.defaultValue == null ? null : p.defaultValue), value = vs[0], setValue = vs[1];
+    var stop = inputGroupStop(opts, function (v) { return v === value; });
+    var frozen = p.locked || p.disabled;
+    function onKey(e) {
+      inputCall(p, 'onKeyDown', e);
+      if (p.locked) inputLockKeys(e);
+    }
+    var group = h('fieldset', Object.assign(inputGroupAttrs(p, id), {
+      className: cx('gds-radios', p.orientation === 'horizontal' && 'is-row'), role: 'radiogroup',
+      'aria-required': p.required || undefined, 'aria-readonly': p.locked || undefined, onKeyDown: onKey
+    }),
+      p.label && h('legend', { className: 'gds-label' }, p.label),
+      opts.map(function (o, i) {
+        return h('label', { key: o.value, className: cx('gds-check', (o.disabled || p.disabled) && 'is-disabled') },
+          h('input', {
+            type: 'radio', name: name, value: o.value, checked: value === o.value, disabled: o.disabled || p.disabled || undefined,
+            ref: i === stop ? ref : undefined, autoFocus: i === stop ? p.autoFocus : undefined, className: 'gds-check-input',
+            onChange: function () {
+              if (frozen) return;
+              setValue(o.value);
+              if (p.onValueChange) p.onValueChange(o.value);
+            }
+          }),
+          h('span', { className: 'gds-radio-dot', 'aria-hidden': true }),
+          h('span', { className: 'gds-check-label' }, o.label));
+      }));
+    return inputWrap(Object.assign({}, p, { label: null }), id, group);
+  });
+  Input.Radio = InputRadio;
+
+  // react/components/InputSearch/InputSearch.js
+  var InputSearch = React.forwardRef(function InputSearch(p, ref) {
+    var t = useT();
+    return inputText(p, ref, {
+      attrs: { type: 'search', inputMode: 'search', enterKeyHint: 'search' },
+      cls: 'gds-search',
+      lead: function () { return inputAddon(h(Icon, { name: 'search' })); },
+      trail: function (c) {
+        return c.value && !p.locked && !p.disabled
+          ? h(IconButton, { icon: 'close', 'aria-label': t('input.clearSearch'), onClick: function () { c.set(''); c.focus(); } })
+          : null;
+      },
+      keydown: function (e, c) {
+        if (e.key === 'Escape' && c.value) { e.preventDefault(); e.stopPropagation(); c.set(''); }
+      }
+    });
+  });
+  Input.Search = InputSearch;
+
+  // react/components/InputSelect/InputSelect.js
+  var InputSelectNative = React.forwardRef(function InputSelectNative(p, ref) {
+    var id = inputId(p);
+    var vs = useControlled(p.value, p.defaultValue == null ? null : p.defaultValue), value = vs[0], setValue = vs[1];
+    var el = h('select', Object.assign(inputAttrs(p, id), {
+      ref: ref, className: 'gds-input gds-native-select', value: value == null ? '' : value, placeholder: undefined,
+      onChange: inputChain(p, 'onChange', function (e) {
+        if (p.locked) return;
+        var v = e.target.value === '' ? null : e.target.value;
+        setValue(v);
+        if (p.onValueChange) p.onValueChange(v);
+      }),
+      onMouseDown: inputChain(p, 'onMouseDown', function (e) { if (p.locked) { e.preventDefault(); e.currentTarget.focus(); } }),
+      onKeyDown: function (e) {
+        inputCall(p, 'onKeyDown', e);
+        if (p.locked) inputLockKeys(e, true);
+      }
+    }),
+      (p.placeholder || value == null) && h('option', { value: '', disabled: !!p.placeholder }, p.placeholder),
+      (p.options || []).map(function (o) { return h('option', { key: o.value, value: o.value, disabled: o.disabled }, o.label); }));
+    return inputWrap(p, id, inputBox(p, h('div', { className: 'gds-native' }, el, h(Icon, { name: 'caret', className: 'gds-native-icon' }))));
+  });
+
+  var InputSelectList = React.forwardRef(function InputSelectList(p, ref) {
+    var t = useT();
+    var id = inputId(p);
+    var opts = p.options || [];
+    var vs = useControlled(p.value, p.defaultValue == null ? null : p.defaultValue), value = vs[0], setValue = vs[1];
+    var os = useState(!!p.defaultOpen), open = os[0], setOpen = os[1];
+    var as = useState(0), active = as[0], setActive = as[1];
+    var wrap = useRef(null), btn = useRef(null), list = useRef(null), userOpen = useRef(false);
+    var setRef = inputRef(ref, btn);
+    var frozen = p.locked || p.disabled, show = open && !frozen;
+    useDismiss(wrap, show, function () { setOpen(false); });
+    useEffect(function () { if (frozen && open) setOpen(false); }, [frozen]);
+    var selected = opts.find(function (o) { return o.value === value; });
+
+    useEffect(function () { if (show && userOpen.current && list.current) list.current.focus({ preventScroll: true }); }, [show]);
+    useEffect(function () {
+      var l = list.current; if (!show || !l) return;
+      var el = l.children[active]; if (!el) return;
+      if (el.offsetTop < l.scrollTop) l.scrollTop = el.offsetTop;
+      else if (el.offsetTop + el.offsetHeight > l.scrollTop + l.clientHeight) l.scrollTop = el.offsetTop + el.offsetHeight - l.clientHeight;
+    }, [active, show]);
+
+    function openList() {
+      var i = opts.findIndex(function (o) { return o.value === value; });
+      setActive(i < 0 ? 0 : i);
+      userOpen.current = true;
+      setOpen(true);
+    }
+    function close() { setOpen(false); if (btn.current) btn.current.focus(); }
+    function choose(o) {
+      if (!o || o.disabled) return;
+      if (o.value !== value) {
+        setValue(o.value);
+        if (p.onValueChange) p.onValueChange(o.value);
+      }
+      close();
+    }
+    function move(dir) {
+      var i = active;
+      for (var k = 0; k < opts.length; k++) { i = (i + dir + opts.length) % opts.length; if (!opts[i].disabled) break; }
+      setActive(i);
+    }
+    function edge(dir) {
+      var i = dir > 0 ? 0 : opts.length - 1;
+      while (i >= 0 && i < opts.length && opts[i].disabled) i += dir;
+      return i >= 0 && i < opts.length ? i : active;
+    }
+    function onTrigKey(e) {
+      inputCall(p, 'onKeyDown', e);
+      if (!frozen && ['ArrowDown', 'ArrowUp', 'Enter', ' '].indexOf(e.key) >= 0) { e.preventDefault(); openList(); }
+    }
+    function onListKey(e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
+      else if (e.key === 'Home') { e.preventDefault(); setActive(edge(1)); }
+      else if (e.key === 'End') { e.preventDefault(); setActive(edge(-1)); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(opts[active]); }
+      else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+      else if (e.key === 'Tab') setOpen(false);
+    }
+
+    var trigger = h('button', Object.assign(inputAttrs(p, id, { type: 'button' }), {
+      ref: setRef, name: undefined, placeholder: undefined, autoComplete: undefined, required: undefined, readOnly: undefined,
+      className: 'gds-input gds-trigger', role: 'combobox', 'aria-required': p.required || undefined,
+      'aria-haspopup': 'listbox', 'aria-expanded': show, 'aria-controls': show ? id + '-l' : undefined,
+      onClick: inputChain(p, 'onClick', function () { if (frozen) return; if (open) setOpen(false); else openList(); }),
+      onKeyDown: onTrigKey
+    }),
+      h('span', { className: selected ? 'gds-value' : 'gds-placeholder' }, selected ? selected.label : (p.placeholder || t('select.placeholder'))),
+      h(Icon, { name: 'caret' }));
+
+    return inputWrap(p, id, h('div', { className: 'gds-pop-wrap', ref: wrap },
+      inputBox(p, trigger),
+      show && h('ul', {
+        className: 'gds-pop gds-list', id: id + '-l', role: 'listbox', ref: list, tabIndex: -1,
+        'aria-labelledby': id, 'aria-activedescendant': id + '-o' + active,
+        onKeyDown: onListKey
+      }, opts.map(function (o, i) {
+        return h('li', {
+          key: o.value, id: id + '-o' + i, role: 'option',
+          'aria-selected': o.value === value,
+          'aria-disabled': o.disabled || undefined,
+          className: cx('gds-option', i === active && 'is-active'),
+          onPointerMove: function () { if (!o.disabled) setActive(i); },
+          onClick: function () { choose(o); }
+        }, h('span', null, o.label), o.value === value && h(Icon, { name: 'check' }));
+      })),
+      inputHidden(p.name, value, p.disabled)));
+  });
+
+  var InputSelect = React.forwardRef(function InputSelect(p, ref) {
+    return h(p.native ? InputSelectNative : InputSelectList, Object.assign({}, p, { ref: ref }));
+  });
+  Input.Select = InputSelect;
+
+  // react/components/InputSlider/InputSlider.js
+  var InputSlider = React.forwardRef(function InputSlider(p, ref) {
+    var id = inputId(p);
+    var min = p.min == null ? 0 : p.min, max = p.max == null ? 100 : p.max;
+    var vs = useControlled(p.value, p.defaultValue == null ? min : p.defaultValue), value = vs[0], setValue = vs[1];
+    var pct = max > min ? (value - min) / (max - min) * 100 : 0;
+    var head = (p.label || p.showValue !== false) && h('div', { className: 'gds-slider-head' },
+      p.label && h('label', { className: 'gds-label', htmlFor: id }, p.label),
+      p.showValue !== false && h('output', { className: 'gds-slider-val', htmlFor: id }, p.format ? p.format(value) : value));
+    var el = h('input', Object.assign(inputAttrs(p, id), {
+      type: 'range', ref: ref, min: min, max: max, step: p.step || 1, value: value, className: 'gds-slider', style: { '--p': pct + '%' },
+      placeholder: undefined, autoComplete: undefined, required: undefined, readOnly: undefined,
+      'aria-valuetext': p.format ? String(p.format(value)) : undefined,
+      onChange: inputChain(p, 'onChange', function (e) {
+        if (p.locked) return;
+        var v = +e.target.value;
+        setValue(v);
+        if (p.onValueChange) p.onValueChange(v);
+      }),
+      onMouseDown: inputChain(p, 'onMouseDown', function (e) { if (p.locked) { e.preventDefault(); e.currentTarget.focus(); } }),
+      onKeyDown: function (e) {
+        inputCall(p, 'onKeyDown', e);
+        if (p.locked) inputLockKeys(e);
+      }
+    }));
+    return inputWrap(Object.assign({}, p, { label: null }), id, h(React.Fragment, null, head, el));
+  });
+  Input.Slider = InputSlider;
+
+  // react/components/InputSwitch/InputSwitch.js
+  var InputSwitch = React.forwardRef(function InputSwitch(p, ref) {
+    var id = inputId(p);
+    var vs = useControlled(p.value, !!p.defaultValue), on = vs[0], setOn = vs[1];
+    var frozen = p.locked || p.disabled;
+    var row = h('div', { className: cx('gds-switch-row', p.disabled && 'is-disabled') },
+      h('button', Object.assign(inputAttrs(p, id, { type: 'button' }), {
+        ref: ref, role: 'switch', className: 'gds-switch', name: undefined, placeholder: undefined, autoComplete: undefined,
+        required: undefined, readOnly: undefined, 'aria-required': p.required || undefined, 'aria-checked': on,
+        onClick: inputChain(p, 'onClick', function () {
+          if (frozen) return;
+          setOn(!on);
+          if (p.onValueChange) p.onValueChange(!on);
+        })
+      }), h('span', { className: 'gds-switch-thumb' })),
+      p.label && h('label', { htmlFor: id, className: 'gds-check-label' }, p.label));
+    var native = p.nativeProps && p.nativeProps.value;
+    return inputWrap(Object.assign({}, p, { label: null }), id, h(React.Fragment, null, row, on && inputHidden(p.name, native || 'on', p.disabled)));
+  });
+  Input.Switch = InputSwitch;
+
+  // react/components/InputTel/InputTel.js
+  var InputTel = React.forwardRef(function InputTel(p, ref) {
+    return h(InputMask, Object.assign({ autoComplete: 'tel-national' }, omit(p, ['showCountryCode', 'nativeProps']), {
+      ref: ref,
+      mask: p.mask || 'phone',
+      prefix: p.showCountryCode ? '+55' : p.prefix,
+      nativeProps: Object.assign({ type: 'tel', inputMode: 'tel' }, p.nativeProps)
+    }));
+  });
+  Input.Tel = InputTel;
+
+  // react/components/InputTextArea/InputTextArea.js
+  var InputTextArea = React.forwardRef(function InputTextArea(p, ref) {
+    return inputText(p, ref, { tag: 'textarea', attrs: { rows: 4 }, cls: 'gds-textarea' });
+  });
+  Input.TextArea = InputTextArea;
+
+  // react/components/InputTime/InputTime.js
+  function inputTimeMinutes(s) {
+    var m = /^(\d\d):(\d\d)$/.exec(s || '');
+    return m ? +m[1] * 60 + +m[2] : null;
   }
+
+  var InputTime = React.forwardRef(function InputTime(p, ref) {
+    var t = useT();
+    var id = inputId(p);
+    var step = p.step || 15;
+    var vs = useControlled(p.value, p.defaultValue === undefined ? null : p.defaultValue), value = vs[0], setValue = vs[1];
+    var st = pickerState(p, ref);
+    var pop = useRef(null);
+    var parts = value ? value.split(':') : [], hh = parts[0], mm = parts[1];
+    var lo = inputTimeMinutes(p.min), hi = inputTimeMinutes(p.max);
+    var hours = [], mins = [];
+    for (var i = 0; i < 24; i++) hours.push(pad(i));
+    for (var j = 0; j < 60; j += step) mins.push(pad(j));
+
+    function ok(h24, m) {
+      var n = +h24 * 60 + +m;
+      return (lo == null || n >= lo) && (hi == null || n <= hi);
+    }
+    function firstMin(h24) { return mins.filter(function (m) { return ok(h24, m); })[0]; }
+    function hourOff(x) { return firstMin(x) === undefined; }
+
+    useEffect(function () {
+      if (!st.open || !pop.current) return;
+      pop.current.querySelectorAll('.gds-time-col').forEach(function (col) {
+        var s = col.querySelector('[aria-pressed="true"]');
+        if (!s) return;
+        var head = col.querySelector('.gds-time-head').offsetHeight, row = s.offsetHeight;
+        var rows = Math.floor((col.clientHeight - head) / row);
+        col.scrollTop = Math.max(0, (s.offsetTop - head) / row - Math.floor((rows - 1) / 2)) * row;
+      });
+      if (st.user.current) {
+        var f = pop.current.querySelector('[aria-pressed="true"]') || pop.current.querySelector('.gds-time-opt:not(:disabled)');
+        if (f) f.focus({ preventScroll: true });
+      }
+    }, [st.open]);
+
+    function commit(v) {
+      if (p.locked) return;
+      setValue(v);
+      if (p.onValueChange) p.onValueChange(v);
+    }
+    function pickHour(x) {
+      commit(x + ':' + (mm && ok(x, mm) ? mm : firstMin(x)));
+    }
+    function pickMinute(x) {
+      var h24 = hh || hours.filter(function (k) { return ok(k, x); })[0];
+      commit(h24 + ':' + x);
+      st.close();
+    }
+    function onKey(e) {
+      var el = e.target;
+      if (e.key === 'Escape') { e.preventDefault(); st.close(); return; }
+      if (el.classList.contains('gds-time-opt') && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+        e.preventDefault();
+        var n = e.key === 'ArrowDown' ? el.nextElementSibling : el.previousElementSibling;
+        while (n && n.disabled) n = e.key === 'ArrowDown' ? n.nextElementSibling : n.previousElementSibling;
+        if (n && n.classList.contains('gds-time-opt')) n.focus();
+      }
+    }
+    function column(label, items, current, off, pick) {
+      return h('div', { className: 'gds-time-col', role: 'group', 'aria-label': label },
+        h('div', { className: 'gds-time-head', 'aria-hidden': true }, label),
+        items.map(function (x) {
+          return h('button', { key: x, type: 'button', className: 'gds-time-opt', 'aria-pressed': x === current, disabled: off(x), onClick: function () { pick(x); } }, x);
+        }));
+    }
+
+    var trigger = pickerTrigger(p, id, st, h('span', { className: value ? 'gds-value gds-mono' : 'gds-placeholder' }, value || p.placeholder || '--:--'), 'clock', function () { commit(null); });
+    var popover = st.open && h('div', Object.assign({ id: id + '-pop', className: 'gds-pop gds-time', ref: pop, role: 'dialog', onKeyDown: onKey }, pickerName(p, id, t('timePicker.label'))),
+      column(p.hourLabel || t('timePicker.hour'), hours, hh, hourOff, pickHour),
+      column(p.minuteLabel || t('timePicker.minute'), mins, mm, function (x) { return hh ? !ok(hh, x) : hours.every(function (k) { return !ok(k, x); }); }, pickMinute));
+    var trail = value != null && !st.frozen ? pickerClear(t('inputPicker.clear'), function () { commit(null); st.btn.current.focus(); }) : null;
+    return pickerShell(p, id, st, trigger, popover, trail, inputHidden(p.name, value, p.disabled));
+  });
+  Input.Time = InputTime;
+
+  // react/components/InputUrl/InputUrl.js
+  var InputUrl = React.forwardRef(function InputUrl(p, ref) {
+    var t = useT();
+    return inputText(p, ref, {
+      attrs: { type: 'url', inputMode: 'url' },
+      check: function (v) { return /^[a-z][a-z0-9+.-]*:\/\/[^\s\/?#]+\S*$/i.test(v.trim()); },
+      message: t('input.invalidUrl')
+    });
+  });
+  Input.Url = InputUrl;
 
   // react/components/InstallPrompt/InstallPrompt.js
   function pwaSubscribe(f) {
@@ -4445,8 +5958,10 @@
       if (p.onValueChange) p.onValueChange(next, brFormat(mask, next, upper));
     }
 
-    var rest = omit(p, ['mask', 'value', 'defaultValue', 'onValueChange', 'uppercase', 'sanitize', 'className', 'id']);
-    return h(Input, Object.assign({ type: 'text', inputMode: digitsOnly ? 'numeric' : undefined, autoCapitalize: upper ? 'characters' : undefined }, rest, {
+    var top = inputSplit(omit(p, ['mask', 'value', 'defaultValue', 'onValueChange', 'uppercase', 'sanitize', 'className', 'id']));
+    if (top.nativeProps.readOnly) top.locked = true;
+    top.nativeProps = Object.assign({ type: 'text', inputMode: digitsOnly ? 'numeric' : undefined, autoCapitalize: upper ? 'characters' : undefined }, omit(top.nativeProps, ['readOnly']));
+    return h(Input, Object.assign(top, {
       id: id,
       className: cx('gds-masked', p.className),
       value: brFormat(mask, raw, upper),
@@ -6932,9 +8447,9 @@
     return h('div', { className: cx('gds-table-toolbar', selCount > 0 && 'is-selecting', p.className) },
       h('div', { className: 'gds-table-tools' },
         p.onSearchChange && h('div', { className: 'gds-table-search' },
-          h(Input, {
-            type: 'search', value: q, placeholder: p.searchPlaceholder || t('table.search'), 'aria-label': p.searchLabel || t('table.search'), prefix: h(Icon, { name: 'search' }),
-            onChange: function (e) { setQ(e.target.value); p.onSearchChange(e.target.value); }
+          h(InputSearch, {
+            value: q, placeholder: p.searchPlaceholder || t('table.search'), 'aria-label': p.searchLabel || t('table.search'),
+            onValueChange: function (v) { setQ(v); p.onSearchChange(v); }
           })),
         p.filters && h(ToggleGroup, {
           items: p.filters, type: p.filterType, label: p.filterLabel || t('table.filters'), value: p.filterValue, defaultValue: p.defaultFilterValue, onChange: p.onFilterChange
@@ -7590,6 +9105,6 @@
   }
 
   window.Grid = Object.assign(window.Grid || {}, {
-    fmt: gridFmt, strings: gridStrings, useFormContext: useFormContext, pwa: pwa, Accordion: Accordion, ActionSheet: ActionSheet, Agenda: Agenda, Alert: Alert, AlertDialog: AlertDialog, AppBar: AppBar, AppShell: AppShell, Avatar: Avatar, Badge: Badge, Banner: Banner, BarChart: BarChart, BottomSheet: BottomSheet, Breadcrumb: Breadcrumb, Button: Button, Calendar: CalendarBox, Card: Card, CardGrid: CardGrid, Carousel: Carousel, CepInput: CepInput, formatCep: formatCep, ChannelStrip: ChannelStrip, ChatComposer: ChatComposer, ChatMessage: ChatMessage, ChatThread: ChatThread, Checkbox: Checkbox, ChoiceCards: ChoiceCards, CnpjInput: CnpjInput, isCnpj: isCnpj, formatCnpj: formatCnpj, CodeBlock: CodeBlock, ColorPicker: ColorPicker, Combobox: Combobox, Command: Command, CommandDialog: CommandDialog, ContextMenu: ContextMenu, CpfInput: CpfInput, isCpf: isCpf, formatCpf: formatCpf, DataList: DataList, DatePicker: DatePicker, DateRangePicker: DateRangePicker, DayView: DayView, Dialog: Dialog, DownloadButton: DownloadButton, DropdownMenu: DropdownMenu, EmptyState: EmptyState, Fader: Fader, FileInput: FileInput, FlowGraph: FlowGraph, Form: Form, FormError: FormError, FormField: FormField, FormReset: FormReset, FormSubmit: FormSubmit, GridProvider: GridProvider, Group: Group, HoldButton: HoldButton, HoverCard: HoverCard, IconButton: IconButton, Input: Input, InputOTP: InputOTP, InstallPrompt: InstallPrompt, Kanban: Kanban, Knob: Knob, LineChart: LineChart, List: List, MaskedInput: MaskedInput, Menubar: Menubar, Meter: Meter, MonthView: MonthView, MultiSelect: MultiSelect, NativeSelect: NativeSelect, NavigationMenu: NavigationMenu, NotificationBell: NotificationBell, NotificationCenter: NotificationCenter, NotificationPrompt: NotificationPrompt, NumberInput: NumberInput, Pad: Pad, PadGrid: PadGrid, PageHeader: PageHeader, Pagination: Pagination, PhoneInput: PhoneInput, formatPhone: formatPhone, PixPayment: PixPayment, pixPayload: pixPayload, pixCrc16: pixCrc16, Popover: Popover, Progress: Progress, QrCode: QrCode, RadioGroup: RadioGroup, Resizable: Resizable, ResizablePanel: ResizablePanel, ScheduleToolbar: ScheduleToolbar, SegmentedControl: SegmentedControl, Select: Select, SendMatrix: SendMatrix, Separator: Separator, Sheet: Sheet, Sidebar: Sidebar, Skeleton: Skeleton, Slider: Slider, Sortable: Sortable, Sparkline: Sparkline, Spectrum: Spectrum, Spinner: Spinner, Stat: Stat, Stepper: Stepper, Switch: Switch, TabBar: TabBar, Table: Table, TableToolbar: TableToolbar, Tabs: Tabs, Textarea: Textarea, TilePicker: TilePicker, TimePicker: TimePicker, Timeline: Timeline, Toaster: Toaster, toast: toast, Toggle: Toggle, ToggleGroup: ToggleGroup, Toolbar: Toolbar, Tooltip: Tooltip, Transport: Transport, Tree: Tree, Waveform: Waveform, WeekView: WeekView, XYPad: XYPad
+    fmt: gridFmt, strings: gridStrings, useFormContext: useFormContext, pwa: pwa, Accordion: Accordion, ActionSheet: ActionSheet, Agenda: Agenda, Alert: Alert, AlertDialog: AlertDialog, AppBar: AppBar, AppShell: AppShell, Avatar: Avatar, Badge: Badge, Banner: Banner, BarChart: BarChart, BottomSheet: BottomSheet, Breadcrumb: Breadcrumb, Button: Button, Calendar: CalendarBox, Card: Card, CardGrid: CardGrid, Carousel: Carousel, CepInput: CepInput, formatCep: formatCep, ChannelStrip: ChannelStrip, ChatComposer: ChatComposer, ChatMessage: ChatMessage, ChatThread: ChatThread, Checkbox: Checkbox, ChoiceCards: ChoiceCards, CnpjInput: CnpjInput, isCnpj: isCnpj, formatCnpj: formatCnpj, CodeBlock: CodeBlock, ColorPicker: ColorPicker, Combobox: Combobox, Command: Command, CommandDialog: CommandDialog, ContextMenu: ContextMenu, CpfInput: CpfInput, isCpf: isCpf, formatCpf: formatCpf, DataList: DataList, DatePicker: DatePicker, DateRangePicker: DateRangePicker, DayView: DayView, Dialog: Dialog, DownloadButton: DownloadButton, DropdownMenu: DropdownMenu, EmptyState: EmptyState, Fader: Fader, FileInput: FileInput, FlowGraph: FlowGraph, Form: Form, FormError: FormError, FormField: FormField, FormReset: FormReset, FormSubmit: FormSubmit, GridProvider: GridProvider, Group: Group, HoldButton: HoldButton, HoverCard: HoverCard, IconButton: IconButton, Input: Input, InputCheckbox: InputCheckbox, InputChoice: InputChoice, InputColor: InputColor, InputCombobox: InputCombobox, InputDate: InputDate, InputDateRange: InputDateRange, InputEmail: InputEmail, InputFile: InputFile, InputMask: InputMask, InputMultiSelect: InputMultiSelect, InputNumber: InputNumber, InputOTP: InputOTP, InputPassword: InputPassword, InputRadio: InputRadio, InputSearch: InputSearch, InputSelect: InputSelect, InputSlider: InputSlider, InputSwitch: InputSwitch, InputTel: InputTel, InputTextArea: InputTextArea, InputTime: InputTime, InputUrl: InputUrl, InstallPrompt: InstallPrompt, Kanban: Kanban, Knob: Knob, LineChart: LineChart, List: List, MaskedInput: MaskedInput, Menubar: Menubar, Meter: Meter, MonthView: MonthView, MultiSelect: MultiSelect, NativeSelect: NativeSelect, NavigationMenu: NavigationMenu, NotificationBell: NotificationBell, NotificationCenter: NotificationCenter, NotificationPrompt: NotificationPrompt, NumberInput: NumberInput, Pad: Pad, PadGrid: PadGrid, PageHeader: PageHeader, Pagination: Pagination, PhoneInput: PhoneInput, formatPhone: formatPhone, PixPayment: PixPayment, pixPayload: pixPayload, pixCrc16: pixCrc16, Popover: Popover, Progress: Progress, QrCode: QrCode, RadioGroup: RadioGroup, Resizable: Resizable, ResizablePanel: ResizablePanel, ScheduleToolbar: ScheduleToolbar, SegmentedControl: SegmentedControl, Select: Select, SendMatrix: SendMatrix, Separator: Separator, Sheet: Sheet, Sidebar: Sidebar, Skeleton: Skeleton, Slider: Slider, Sortable: Sortable, Sparkline: Sparkline, Spectrum: Spectrum, Spinner: Spinner, Stat: Stat, Stepper: Stepper, Switch: Switch, TabBar: TabBar, Table: Table, TableToolbar: TableToolbar, Tabs: Tabs, Textarea: Textarea, TilePicker: TilePicker, TimePicker: TimePicker, Timeline: Timeline, Toaster: Toaster, toast: toast, Toggle: Toggle, ToggleGroup: ToggleGroup, Toolbar: Toolbar, Tooltip: Tooltip, Transport: Transport, Tree: Tree, Waveform: Waveform, WeekView: WeekView, XYPad: XYPad
   });
 })();

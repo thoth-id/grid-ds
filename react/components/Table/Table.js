@@ -251,9 +251,9 @@ function TableToolbar(p) {
   return h('div', { className: cx('gds-table-toolbar', selCount > 0 && 'is-selecting', p.className) },
     h('div', { className: 'gds-table-tools' },
       p.onSearchChange && h('div', { className: 'gds-table-search' },
-        h(Input, {
-          type: 'search', value: q, placeholder: p.searchPlaceholder || t('table.search'), 'aria-label': p.searchLabel || t('table.search'), prefix: h(Icon, { name: 'search' }),
-          onChange: function (e) { setQ(e.target.value); p.onSearchChange(e.target.value); }
+        h(InputSearch, {
+          value: q, placeholder: p.searchPlaceholder || t('table.search'), 'aria-label': p.searchLabel || t('table.search'),
+          onValueChange: function (v) { setQ(v); p.onSearchChange(v); }
         })),
       p.filters && h(ToggleGroup, {
         items: p.filters, type: p.filterType, label: p.filterLabel || t('table.filters'), value: p.filterValue, defaultValue: p.defaultFilterValue, onChange: p.onFilterChange

@@ -1,0 +1,14 @@
+# Input.MultiSelect
+
+A tags input. Chosen values are square tags with a remove button inside the field; typing filters a list. Also exported as `InputMultiSelect`.
+
+- `options` are `{value, label}`. `value`/`defaultValue` are arrays of values; `onValueChange(values)` gets the new array.
+- Enter adds the highlighted option. Arrow keys move, Escape closes. Backspace on an empty input removes the last tag.
+- Filtering ignores case and accents: "juri" finds "Jurídico". Chosen options leave the list.
+- `creatable` adds a `Create "text"` row; Enter or comma creates the value. `max` stops adding once reached.
+- `name` submits one hidden input per value. `locked` keeps the tags and focus but hides the remove buttons and ignores typing.
+- `label`, `hint`, `error`, `placeholder`, `emptyText`, `size`, `required`, `disabled`, `defaultOpen`. `ref` points to the text input.
+- Adds and removals are announced to screen readers.
+
+Do: use it when people pick several values from a known set.
+Don't: use it for fewer than four options; use `Input.Choice` with `multiple`.

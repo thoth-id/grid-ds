@@ -1,0 +1,3 @@
+.is-locked .gds-check{cursor:default}
+.is-locked .gds-check:hover .gds-check-box{border-color:var(--gds-line-strong)}
+.is-locked .gds-check-input:checked+.gds-check-box,.is-locked .gds-check-input:indeterminate+.gds-check-box{border-color:var(--gds-line);background:var(--gds-surface);color:var(--gds-ink)}

@@ -1,0 +1,20 @@
+<!-- @dsCard group="Forms" height=270 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>InputRadio</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:24px 48px;align-items:flex-start}.col{display:flex;flex-direction:column;gap:16px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+var billing = [{value: 'monthly', label: 'Monthly'}, {value: 'yearly', label: 'Yearly'}, {value: 'custom', label: 'Custom', disabled: true}];
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'},
+  h(G.InputRadio, {label: 'Billing', defaultValue: 'monthly', options: billing}),
+  h('div', {className: 'col'},
+    h(G.InputRadio, {label: 'Cycle', defaultValue: 'yearly', orientation: 'horizontal', options: billing}),
+    h(G.InputRadio, {label: 'Locked cycle', defaultValue: 'yearly', locked: true, orientation: 'horizontal', options: billing, hint: 'Set by your contract.'}),
+    h(G.InputRadio, {label: 'Contact by', orientation: 'horizontal', error: 'Pick one option.', options: [{value: 'email', label: 'Email'}, {value: 'phone', label: 'Phone'}]}))));
+</script>
+</body>
+</html>

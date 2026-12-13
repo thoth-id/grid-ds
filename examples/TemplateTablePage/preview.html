@@ -47,7 +47,7 @@ function TablePage() {
     h('div', {className: 'gds-shell-page gds-shell-stack'},
       h('div', {className: 'tools'},
         h('div', {className: 'filters'}, h(G.Group, {label: 'Filters'},
-          h(G.Input, {className: 'search', type: 'search', 'aria-label': 'Search members', placeholder: 'Search name or email', value: q, onChange: function (e) { reset(setQ)(e.target.value); }}),
+          h(G.InputSearch, {className: 'search', 'aria-label': 'Search members', placeholder: 'Search name or email', value: q, onValueChange: reset(setQ)}),
           h(G.NativeSelect, {'aria-label': 'Status', value: status, onChange: function (e) { reset(setStatus)(e.target.value); }, options: [{value: 'all', label: 'All statuses'}, {value: 'Active', label: 'Active'}, {value: 'Invited', label: 'Invited'}, {value: 'Suspended', label: 'Suspended'}]}),
           h(G.NativeSelect, {'aria-label': 'Role', value: role, onChange: function (e) { reset(setRole)(e.target.value); }, options: [{value: 'all', label: 'All roles'}, {value: 'Admin', label: 'Admin'}, {value: 'Editor', label: 'Editor'}, {value: 'Viewer', label: 'Viewer'}]}))),
         h(G.Switch, {label: 'Show empty state', checked: forceEmpty, onChange: setForceEmpty})),

@@ -1,7 +1,7 @@
 export type GridStringKey =
   | 'spinner.loading' | 'select.placeholder' | 'calendar.previous' | 'calendar.next' | 'datePicker.placeholder'
   | 'datePicker.label' | 'timePicker.label' | 'timePicker.hour' | 'timePicker.minute' | 'colorPicker.label'
-  | 'colorPicker.area' | 'colorPicker.areaValue' | 'colorPicker.hue' | 'colorPicker.hex' | 'dialog.close'
+  | 'colorPicker.area' | 'colorPicker.areaValue' | 'colorPicker.hue' | 'colorPicker.hex' | 'inputPicker.clear' | 'dialog.close'
   | 'combobox.empty' | 'table.empty' | 'table.selectRow' | 'table.selectAll' | 'table.resize' | 'table.search'
   | 'table.filters' | 'table.selected' | 'table.selected.one' | 'table.clear' | 'breadcrumb.label' | 'command.search'
   | 'command.placeholder' | 'command.list' | 'command.empty' | 'command.dialog' | 'toast.region' | 'toast.dismiss'
@@ -15,6 +15,7 @@ export type GridStringKey =
   | 'avatar.label' | 'fileInput.uploaded' | 'fileInput.failed' | 'fileInput.uploading' | 'fileInput.rejectType'
   | 'fileInput.rejectSize' | 'fileInput.rejectOne' | 'fileInput.rejectLimit' | 'download.label' | 'download.progress'
   | 'download.done' | 'download.retry' | 'download.failed' | 'numberInput.decrease' | 'numberInput.increase'
+  | 'input.showPassword' | 'input.clearSearch' | 'input.invalidEmail' | 'input.invalidUrl'
   | 'multiSelect.remove' | 'multiSelect.added' | 'multiSelect.removed' | 'multiSelect.create' | 'multiSelect.empty'
   | 'kanban.help' | 'kanban.card' | 'kanban.cards' | 'kanban.move' | 'kanban.moved' | 'kanban.pickedKeyboard'
   | 'kanban.position' | 'kanban.overLimit' | 'kanban.empty' | 'flow.label' | 'flow.cleared' | 'flow.selected'

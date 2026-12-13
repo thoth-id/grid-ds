@@ -1,0 +1,4 @@
+.gds-affix>.gds-pop-wrap{position:static;flex:1;min-width:0}
+.gds-affix:has(>.gds-pop-wrap>[aria-invalid=true])::after{content:"";position:absolute;inset:0;z-index:2;border:1px solid var(--gds-danger);pointer-events:none}
+.gds-affix>.gds-pop-wrap>.gds-input[aria-invalid=true]{border-color:var(--gds-line-strong)}
+.is-locked .gds-trigger{cursor:default}

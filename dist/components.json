@@ -916,28 +916,130 @@
     {
       "name": "Input",
       "group": "Forms",
-      "summary": "Single-line text field with label, hint and error built in.",
+      "summary": "Text field with label, hint and error built in.",
       "import": "import { Input } from '@thoth-dev/grid-ds'",
-      "props": [
-        "prefix",
-        "suffix"
-      ],
+      "props": [],
       "doc": "docs/components/Input.md"
+    },
+    {
+      "name": "InputCheckbox",
+      "group": "Forms",
+      "summary": "Square box for independent on/off choices and multi-select lists.",
+      "import": "import { InputCheckbox } from '@thoth-dev/grid-ds'",
+      "props": [],
+      "doc": "docs/components/InputCheckbox.md"
+    },
+    {
+      "name": "InputChoice",
+      "group": "Forms",
+      "summary": "Options laid out as joined cells, each with a title and a short description.",
+      "import": "import { InputChoice } from '@thoth-dev/grid-ds'",
+      "props": [],
+      "doc": "docs/components/InputChoice.md"
+    },
+    {
+      "name": "InputColor",
+      "group": "Forms",
+      "summary": "Colour field that opens a saturation and brightness area, a hue bar, preset swatches and a hex input.",
+      "import": "import { InputColor } from '@thoth-dev/grid-ds'",
+      "props": [],
+      "doc": "docs/components/InputColor.md"
+    },
+    {
+      "name": "InputCombobox",
+      "group": "Forms",
+      "summary": "Autocomplete: a text field that filters a list of options as you type.",
+      "import": "import { InputCombobox } from '@thoth-dev/grid-ds'",
+      "props": [],
+      "doc": "docs/components/InputCombobox.md"
+    },
+    {
+      "name": "InputDate",
+      "group": "Forms",
+      "summary": "Date field that opens a month grid of joined square cells.",
+      "import": "import { InputDate } from '@thoth-dev/grid-ds'",
+      "props": [],
+      "doc": "docs/components/InputDate.md"
+    },
+    {
+      "name": "InputDateRange",
+      "group": "Forms",
+      "summary": "Date field for a start and an end day.",
+      "import": "import { InputDateRange } from '@thoth-dev/grid-ds'",
+      "props": [],
+      "doc": "docs/components/InputDateRange.md"
+    },
+    {
+      "name": "InputFile",
+      "group": "Forms",
+      "summary": "A dashed drop zone with a real \"browse\" button, and a joined list of the chosen files below it.",
+      "import": "import { InputFile } from '@thoth-dev/grid-ds'",
+      "props": [],
+      "doc": "docs/components/InputFile.md"
+    },
+    {
+      "name": "InputMask",
+      "group": "Forms",
+      "summary": "Text field that formats what you type with a mask.",
+      "import": "import { InputMask } from '@thoth-dev/grid-ds'",
+      "props": [],
+      "doc": "docs/components/InputMask.md"
+    },
+    {
+      "name": "InputMultiSelect",
+      "group": "Forms",
+      "summary": "A tags input.",
+      "import": "import { InputMultiSelect } from '@thoth-dev/grid-ds'",
+      "props": [],
+      "doc": "docs/components/InputMultiSelect.md"
+    },
+    {
+      "name": "InputNumber",
+      "group": "Forms",
+      "summary": "A number field with joined minus and plus buttons.",
+      "import": "import { InputNumber } from '@thoth-dev/grid-ds'",
+      "props": [],
+      "doc": "docs/components/InputNumber.md"
     },
     {
       "name": "InputOTP",
       "group": "Forms",
-      "summary": "One square cell per character of a code, joined, in IBM Plex Mono.",
+      "summary": "Also exported as `InputOTP`.",
       "import": "import { InputOTP } from '@thoth-dev/grid-ds'",
-      "props": [
-        "length",
-        "groupSize",
-        "pattern",
-        "value",
-        "defaultValue",
-        "onChange"
-      ],
+      "props": [],
       "doc": "docs/components/InputOTP.md"
+    },
+    {
+      "name": "InputRadio",
+      "group": "Forms",
+      "summary": "One choice from 2 to 5 visible options.",
+      "import": "import { InputRadio } from '@thoth-dev/grid-ds'",
+      "props": [],
+      "doc": "docs/components/InputRadio.md"
+    },
+    {
+      "name": "InputSelect",
+      "group": "Forms",
+      "summary": "Single choice from a short list, opened as a square listbox under the trigger.",
+      "import": "import { InputSelect } from '@thoth-dev/grid-ds'",
+      "props": [],
+      "doc": "docs/components/InputSelect.md"
+    },
+    {
+      "name": "InputSlider",
+      "group": "Forms",
+      "summary": "Native range input with a square thumb and a filled track.",
+      "import": "import { InputSlider } from '@thoth-dev/grid-ds'",
+      "props": [],
+      "doc": "docs/components/InputSlider.md"
+    },
+    {
+      "name": "InputTime",
+      "group": "Forms",
+      "summary": "24-hour time field that opens two scrolling columns, hours and minutes, in IBM Plex Mono.",
+      "import": "import { InputTime } from '@thoth-dev/grid-ds'",
+      "props": [],
+      "doc": "docs/components/InputTime.md"
     },
     {
       "name": "MaskedInput",
@@ -945,6 +1047,8 @@
       "summary": "Text field that formats what you type with a mask.",
       "import": "import { MaskedInput } from '@thoth-dev/grid-ds'",
       "props": [
+        "prefix",
+        "suffix",
         "mask",
         "formatted"
       ],

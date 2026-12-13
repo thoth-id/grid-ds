@@ -1,5 +1,2 @@
-export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'prefix'>, FieldProps {
-  prefix?: React.ReactNode;
-  suffix?: React.ReactNode;
-}
-export declare function Input(props: InputProps): React.ReactElement;
+export type InputProps = InputTextProps<HTMLInputElement, InputAffixProps & { maxLength?: number; minLength?: number }, InputTextNative>;
+export declare const Input: React.ForwardRefExoticComponent<InputProps & React.RefAttributes<HTMLInputElement>> & InputNamespace;

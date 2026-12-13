@@ -3,7 +3,7 @@ import type * as React from 'react';
 export type GridStringKey =
   | 'spinner.loading' | 'select.placeholder' | 'calendar.previous' | 'calendar.next' | 'datePicker.placeholder'
   | 'datePicker.label' | 'timePicker.label' | 'timePicker.hour' | 'timePicker.minute' | 'colorPicker.label'
-  | 'colorPicker.area' | 'colorPicker.areaValue' | 'colorPicker.hue' | 'colorPicker.hex' | 'dialog.close'
+  | 'colorPicker.area' | 'colorPicker.areaValue' | 'colorPicker.hue' | 'colorPicker.hex' | 'inputPicker.clear' | 'dialog.close'
   | 'combobox.empty' | 'table.empty' | 'table.selectRow' | 'table.selectAll' | 'table.resize' | 'table.search'
   | 'table.filters' | 'table.selected' | 'table.selected.one' | 'table.clear' | 'breadcrumb.label' | 'command.search'
   | 'command.placeholder' | 'command.list' | 'command.empty' | 'command.dialog' | 'toast.region' | 'toast.dismiss'
@@ -17,6 +17,7 @@ export type GridStringKey =
   | 'avatar.label' | 'fileInput.uploaded' | 'fileInput.failed' | 'fileInput.uploading' | 'fileInput.rejectType'
   | 'fileInput.rejectSize' | 'fileInput.rejectOne' | 'fileInput.rejectLimit' | 'download.label' | 'download.progress'
   | 'download.done' | 'download.retry' | 'download.failed' | 'numberInput.decrease' | 'numberInput.increase'
+  | 'input.showPassword' | 'input.clearSearch' | 'input.invalidEmail' | 'input.invalidUrl'
   | 'multiSelect.remove' | 'multiSelect.added' | 'multiSelect.removed' | 'multiSelect.create' | 'multiSelect.empty'
   | 'kanban.help' | 'kanban.card' | 'kanban.cards' | 'kanban.move' | 'kanban.moved' | 'kanban.pickedKeyboard'
   | 'kanban.position' | 'kanban.overLimit' | 'kanban.empty' | 'flow.label' | 'flow.cleared' | 'flow.selected'
@@ -156,6 +157,63 @@ export declare const strings: { en: GridStrings; ptBR: GridStrings };
 export type IconName = 'caret' | 'left' | 'right' | 'check' | 'calendar' | 'clock' | 'info' | 'warning' | 'success' | 'danger' | 'plus' | 'close' | 'more' | 'search' | 'user' | 'home' | 'folder' | 'chart' | 'inbox' | 'menu' | 'settings' | 'grip' | (string & {});
 
 type FieldProps = { label?: React.ReactNode; hint?: React.ReactNode; error?: React.ReactNode };
+
+export type InputSize = 'sm' | 'md' | 'lg';
+
+/** Props every Input variation takes at the top level. `V` is the value type, `E` the native element. */
+export interface InputCommonProps<V, E extends HTMLElement> extends FieldProps {
+  id?: string;
+  /** Binds the field to Form and to a plain HTML form */
+  name?: string;
+  /** Controls the field. Without it the field keeps its own state from `defaultValue`. */
+  value?: V;
+  defaultValue?: V;
+  onValueChange?: (value: V) => void;
+  onBlur?: React.FocusEventHandler<E>;
+  onFocus?: React.FocusEventHandler<E>;
+  onKeyDown?: React.KeyboardEventHandler<E>;
+  placeholder?: string;
+  required?: boolean;
+  disabled?: boolean;
+  /** Value locked: no edit border, neutral background. Still focusable, selectable and submitted; ignores every change. */
+  locked?: boolean;
+  autoFocus?: boolean;
+  autoComplete?: string;
+  /** Same scale as Button. `md` follows the density. */
+  size?: InputSize;
+  /** Goes to the outer wrapper */
+  className?: string;
+  /** Goes to the outer wrapper */
+  style?: React.CSSProperties;
+  'aria-label'?: string;
+  'data-testid'?: string;
+}
+
+/** Adornments of the variations that draw a text box */
+export interface InputAffixProps {
+  prefix?: React.ReactNode;
+  suffix?: React.ReactNode;
+}
+
+/**
+ * `X` holds the props of one variation (they may replace common ones). `N` is the native attributes of the element:
+ * `nativeProps` omits every top-level key, so repeating a top-level prop inside it is a type error.
+ */
+export type InputBaseProps<V, E extends HTMLElement, X extends object = {}, N extends object = React.HTMLAttributes<E>> =
+  Omit<InputCommonProps<V, E>, keyof X> & X & {
+    /** Rare native props: inputMode, enterKeyHint, pattern, form, tabIndex, other aria-* and data-*... */
+    nativeProps?: Omit<N, keyof InputCommonProps<V, E> | keyof X | 'value' | 'defaultValue' | 'onChange' | 'prefix' | 'suffix' | 'readOnly' | 'checked' | 'defaultChecked' | 'children' | 'dangerouslySetInnerHTML'>;
+  };
+
+/** Text variations also take the native change event */
+export type InputTextProps<E extends HTMLElement, X extends object = {}, N extends object = React.HTMLAttributes<E>> =
+  InputBaseProps<string, E, X & { onChange?: React.ChangeEventHandler<E> }, N>;
+
+/** Native attributes of the text input variations (the element type is fixed by each variation) */
+export type InputTextNative = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'>;
+
+/** Each variation adds its member here, so `Input.Email` and the like type-check next to `<Input />`. */
+export interface InputNamespace {}
 
 export interface FormContextValue {
   values: FormValues;
@@ -854,14 +912,256 @@ export declare function HoverCard(props: HoverCardProps): React.ReactElement;
 export interface IconButtonProps extends Omit<ButtonProps, 'icon' | 'loading'> { icon: IconName; 'aria-label': string }
 export declare function IconButton(props: IconButtonProps): React.ReactElement;
 
-export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'prefix'>, FieldProps {
-  prefix?: React.ReactNode;
-  suffix?: React.ReactNode;
-}
-export declare function Input(props: InputProps): React.ReactElement;
+export type InputProps = InputTextProps<HTMLInputElement, InputAffixProps & { maxLength?: number; minLength?: number }, InputTextNative>;
+export declare const Input: React.ForwardRefExoticComponent<InputProps & React.RefAttributes<HTMLInputElement>> & InputNamespace;
 
-export interface InputOTPProps extends FieldProps { length?: number; groupSize?: number; pattern?: 'numeric' | 'alphanumeric'; value?: string; defaultValue?: string; onChange?: (value: string) => void; onComplete?: (value: string) => void; disabled?: boolean; id?: string }
-export declare function InputOTP(props: InputOTPProps): React.ReactElement;
+export type InputCheckboxProps = InputBaseProps<boolean | null, HTMLInputElement, {
+  /** Text next to the box. Unlike other fields it is not drawn above. */
+  label?: React.ReactNode;
+  /** Gets a boolean: a click on `null` (indeterminate) gives `true` */
+  onValueChange?: (value: boolean) => void;
+}, InputTextNative> & {
+  /** The native `value` that a form submits when checked. Default "on". */
+  nativeProps?: { value?: string };
+};
+export declare const InputCheckbox: React.ForwardRefExoticComponent<InputCheckboxProps & React.RefAttributes<HTMLInputElement>>;
+export interface InputNamespace { Checkbox: typeof InputCheckbox }
+
+export interface InputChoiceOption extends InputOption { description?: React.ReactNode }
+type InputChoiceShared = {
+  options: InputChoiceOption[];
+  /** Legend of the group */
+  label?: React.ReactNode;
+  /** Width of each cell in px. Default 180. */
+  minWidth?: number;
+};
+export type InputChoiceProps =
+  | InputBaseProps<string | null, HTMLInputElement, InputChoiceShared & { multiple?: false }, React.HTMLAttributes<HTMLFieldSetElement>>
+  | InputBaseProps<string[], HTMLInputElement, InputChoiceShared & { multiple: true }, React.HTMLAttributes<HTMLFieldSetElement>>;
+export declare const InputChoice: React.ForwardRefExoticComponent<InputChoiceProps & React.RefAttributes<HTMLInputElement>>;
+export interface InputNamespace { Choice: typeof InputChoice }
+
+export type InputColorProps = InputBaseProps<string, HTMLButtonElement, InputAffixProps & {
+  /** Swatches in the popover, as #rrggbb. 8 fit one row. */
+  presets?: string[];
+  defaultOpen?: boolean;
+}>;
+export declare const InputColor: React.ForwardRefExoticComponent<InputColorProps & React.RefAttributes<HTMLButtonElement>>;
+export interface InputNamespace { Color: typeof InputColor }
+
+export type InputComboboxProps = InputBaseProps<string | null, HTMLInputElement, InputAffixProps & {
+  options: InputOption[];
+  /** Shown when the search finds nothing. Default "No results" */
+  emptyText?: string;
+  /** Opens the list at first render, for previews and docs */
+  defaultOpen?: boolean;
+  /** Search text at first render */
+  defaultQuery?: string;
+}, InputTextNative>;
+export declare const InputCombobox: React.ForwardRefExoticComponent<InputComboboxProps & React.RefAttributes<HTMLInputElement>>;
+export interface InputNamespace { Combobox: typeof InputCombobox }
+
+export type InputDateProps = InputBaseProps<string | null, HTMLButtonElement, InputAffixProps & {
+  /** ISO date, YYYY-MM-DD */
+  min?: string;
+  /** ISO date, YYYY-MM-DD */
+  max?: string;
+  /** BCP 47 tag. Defaults to the GridProvider locale. */
+  locale?: string;
+  /** 0 = Sunday, 1 = Monday */
+  weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  defaultOpen?: boolean;
+}>;
+export declare const InputDate: React.ForwardRefExoticComponent<InputDateProps & React.RefAttributes<HTMLButtonElement>>;
+export interface InputNamespace { Date: typeof InputDate }
+
+export type InputDateRangeProps = InputBaseProps<DateRange | null, HTMLButtonElement, InputAffixProps & {
+  /** Quick ranges listed beside the calendars. Pass false to hide them. */
+  presets?: DateRangePreset[] | false;
+  /** ISO date, YYYY-MM-DD */
+  min?: string;
+  /** ISO date, YYYY-MM-DD */
+  max?: string;
+  /** BCP 47 tag. Defaults to the GridProvider locale. */
+  locale?: string;
+  /** 0 = Sunday, 1 = Monday */
+  weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  defaultOpen?: boolean;
+}>;
+export declare const InputDateRange: React.ForwardRefExoticComponent<InputDateRangeProps & React.RefAttributes<HTMLButtonElement>>;
+export interface InputNamespace { DateRange: typeof InputDateRange }
+
+export type InputEmailProps = InputTextProps<HTMLInputElement, InputAffixProps & { multiple?: boolean }, InputTextNative>;
+export declare const InputEmail: React.ForwardRefExoticComponent<InputEmailProps & React.RefAttributes<HTMLInputElement>>;
+export interface InputNamespace { Email: typeof InputEmail }
+
+export interface InputFileOwnProps {
+  /** Same format as the native attribute: ".pdf,image/*" */
+  accept?: string;
+  /** Bytes */
+  maxSize?: number;
+  maxFiles?: number;
+  /** `dropzone` (default) or a compact button with the file name */
+  variant?: 'dropzone' | 'button';
+  /** Upload state per file, keyed by file name */
+  progress?: Record<string, FileProgress>;
+}
+/** Native attributes of the browse button */
+export type InputFileNative = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'type'>;
+/** One file: the value is a `File` or `null` */
+export type InputFileSingleProps = InputBaseProps<File | null, HTMLButtonElement, InputFileOwnProps & { multiple?: false }, InputFileNative>;
+/** Several files: the value is a `File[]` */
+export type InputFileMultipleProps = InputBaseProps<File[], HTMLButtonElement, InputFileOwnProps & { multiple: true }, InputFileNative>;
+export type InputFileProps = InputFileSingleProps | InputFileMultipleProps;
+export declare const InputFile: React.ForwardRefExoticComponent<InputFileProps & React.RefAttributes<HTMLButtonElement>>;
+export interface InputNamespace { File: typeof InputFile }
+
+export type InputMaskName = 'cpf' | 'cnpj' | 'phone' | 'cep';
+export type InputMaskProps = InputTextProps<HTMLInputElement, InputAffixProps & {
+  /** `0` digit, `A` letter, `*` letter or digit; any other character is a fixed separator. A function picks the mask from the raw value. A name picks a preset. */
+  mask: InputMaskName | (string & {}) | ((raw: string) => string);
+  /** Raw value, without separators */
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (raw: string) => void;
+  /** Upper-case every letter typed */
+  uppercase?: boolean;
+  /** Rewrites the typed or pasted text before it is masked */
+  sanitize?: (text: string, pasted: boolean) => string;
+}, InputTextNative>;
+export declare const InputMask: React.ForwardRefExoticComponent<InputMaskProps & React.RefAttributes<HTMLInputElement>>;
+export interface InputNamespace { Mask: typeof InputMask }
+
+export type InputMultiSelectProps = InputBaseProps<string[], HTMLInputElement, {
+  options: InputOption[];
+  /** Let people add values that are not in `options` */
+  creatable?: boolean;
+  /** Most values that can be selected */
+  max?: number;
+  /** Shown when the search finds nothing. Default "No results" */
+  emptyText?: string;
+  /** Opens the list at first render, for previews and docs */
+  defaultOpen?: boolean;
+}, InputTextNative>;
+export declare const InputMultiSelect: React.ForwardRefExoticComponent<InputMultiSelectProps & React.RefAttributes<HTMLInputElement>>;
+export interface InputNamespace { MultiSelect: typeof InputMultiSelect }
+
+export type InputNumberProps = InputBaseProps<number | null, HTMLInputElement, InputAffixProps & {
+  min?: number;
+  max?: number;
+  /** Default 1 */
+  step?: number;
+  /** Fixed decimal places. Default: the decimals of `step` */
+  precision?: number;
+  /** Format and parse locale. Defaults to the GridProvider locale, then "en-US". */
+  locale?: string;
+  decrementLabel?: string;
+  incrementLabel?: string;
+}, InputTextNative>;
+export declare const InputNumber: React.ForwardRefExoticComponent<InputNumberProps & React.RefAttributes<HTMLInputElement>>;
+export interface InputNamespace { Number: typeof InputNumber }
+
+export type InputOTPProps = InputBaseProps<string, HTMLInputElement, {
+  /** Number of cells. Default 6 */
+  length?: number;
+  /** Splits the cells with a dash: 3 gives 123-456 */
+  groupSize?: number;
+  /** Characters accepted. Default `numeric` */
+  pattern?: 'numeric' | 'alphanumeric';
+  onComplete?: (value: string) => void;
+}, InputTextNative>;
+export declare const InputOTP: React.ForwardRefExoticComponent<InputOTPProps & React.RefAttributes<HTMLInputElement>>;
+export interface InputNamespace { OTP: typeof InputOTP }
+
+export type InputPasswordProps = InputTextProps<HTMLInputElement, InputAffixProps & { maxLength?: number; minLength?: number }, InputTextNative>;
+export declare const InputPassword: React.ForwardRefExoticComponent<InputPasswordProps & React.RefAttributes<HTMLInputElement>>;
+export interface InputNamespace { Password: typeof InputPassword }
+
+export type InputRadioProps = InputBaseProps<string | null, HTMLInputElement, {
+  options: InputOption[];
+  /** Legend of the group */
+  label?: React.ReactNode;
+  orientation?: 'vertical' | 'horizontal';
+}, React.HTMLAttributes<HTMLFieldSetElement>>;
+export declare const InputRadio: React.ForwardRefExoticComponent<InputRadioProps & React.RefAttributes<HTMLInputElement>>;
+export interface InputNamespace { Radio: typeof InputRadio }
+
+export type InputSearchProps = InputTextProps<HTMLInputElement, InputAffixProps & { maxLength?: number; minLength?: number }, InputTextNative>;
+export declare const InputSearch: React.ForwardRefExoticComponent<InputSearchProps & React.RefAttributes<HTMLInputElement>>;
+export interface InputNamespace { Search: typeof InputSearch }
+
+export interface InputOption { value: string; label: string; disabled?: boolean }
+/** The custom list: `ref` points to the trigger button */
+export type InputSelectListProps = InputBaseProps<string | null, HTMLButtonElement, InputAffixProps & {
+  options: InputOption[];
+  native?: false;
+  /** Opens the list at first render, for previews and docs */
+  defaultOpen?: boolean;
+}>;
+/** The browser's own select, which opens the system picker on phones: `ref` points to the select */
+export type InputSelectNativeProps = InputBaseProps<string | null, HTMLSelectElement, InputAffixProps & {
+  options: InputOption[];
+  native: true;
+}>;
+export type InputSelectProps = InputSelectListProps | InputSelectNativeProps;
+export declare const InputSelect: React.ForwardRefExoticComponent<
+  (InputSelectListProps & React.RefAttributes<HTMLButtonElement>) | (InputSelectNativeProps & React.RefAttributes<HTMLSelectElement>)
+>;
+export interface InputNamespace { Select: typeof InputSelect }
+
+export type InputSliderProps = InputBaseProps<number, HTMLInputElement, {
+  min?: number;
+  max?: number;
+  /** Default 1 */
+  step?: number;
+  /** Shows the value above the track, on the right. Default true. */
+  showValue?: boolean;
+  /** Changes how the value is shown */
+  format?: (value: number) => React.ReactNode;
+}, InputTextNative>;
+export declare const InputSlider: React.ForwardRefExoticComponent<InputSliderProps & React.RefAttributes<HTMLInputElement>>;
+export interface InputNamespace { Slider: typeof InputSlider }
+
+export type InputSwitchProps = InputBaseProps<boolean, HTMLButtonElement, {
+  /** Text next to the switch. Unlike other fields it is not drawn above. */
+  label?: React.ReactNode;
+}> & {
+  /** The native `value` that a form submits when on. Default "on". */
+  nativeProps?: { value?: string };
+};
+export declare const InputSwitch: React.ForwardRefExoticComponent<InputSwitchProps & React.RefAttributes<HTMLButtonElement>>;
+export interface InputNamespace { Switch: typeof InputSwitch }
+
+export type InputTelProps = Omit<InputMaskProps, 'mask'> & {
+  /** Defaults to the `phone` mask */
+  mask?: InputMaskProps['mask'];
+  /** Shows +55 as a fixed prefix */
+  showCountryCode?: boolean;
+};
+export declare const InputTel: React.ForwardRefExoticComponent<InputTelProps & React.RefAttributes<HTMLInputElement>>;
+export interface InputNamespace { Tel: typeof InputTel }
+
+export type InputTextAreaProps = InputTextProps<HTMLTextAreaElement, { maxLength?: number; minLength?: number }, React.TextareaHTMLAttributes<HTMLTextAreaElement>>;
+export declare const InputTextArea: React.ForwardRefExoticComponent<InputTextAreaProps & React.RefAttributes<HTMLTextAreaElement>>;
+export interface InputNamespace { TextArea: typeof InputTextArea }
+
+export type InputTimeProps = InputBaseProps<string | null, HTMLButtonElement, InputAffixProps & {
+  /** 24-hour HH:mm */
+  min?: string;
+  /** 24-hour HH:mm */
+  max?: string;
+  /** Minute step, default 15 */
+  step?: number;
+  hourLabel?: string;
+  minuteLabel?: string;
+  defaultOpen?: boolean;
+}>;
+export declare const InputTime: React.ForwardRefExoticComponent<InputTimeProps & React.RefAttributes<HTMLButtonElement>>;
+export interface InputNamespace { Time: typeof InputTime }
+
+export type InputUrlProps = InputTextProps<HTMLInputElement, InputAffixProps, InputTextNative>;
+export declare const InputUrl: React.ForwardRefExoticComponent<InputUrlProps & React.RefAttributes<HTMLInputElement>>;
+export interface InputNamespace { Url: typeof InputUrl }
 
 export interface InstallPromptProps {
   name?: string;
@@ -950,7 +1250,9 @@ export interface ListItem { title: React.ReactNode; description?: React.ReactNod
 export interface ListProps { items: ListItem[]; label?: string; className?: string }
 export declare function List(props: ListProps): React.ReactElement;
 
-export interface MaskedInputProps extends Omit<InputProps, 'value' | 'defaultValue' | 'onChange'> {
+export interface MaskedInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'prefix' | 'value' | 'defaultValue' | 'onChange'>, FieldProps {
+  prefix?: React.ReactNode;
+  suffix?: React.ReactNode;
   /** `0` digit, `A` letter, `*` letter or digit; any other character is a fixed separator. A function picks the mask from the raw value. */
   mask: string | ((raw: string) => string);
   /** Raw value, without separators */

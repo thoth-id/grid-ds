@@ -1,0 +1,20 @@
+<!-- @dsCard group="Forms" height=420 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>InputDate</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}.col{display:flex;flex-direction:column;gap:16px;width:300px;max-width:100%}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'},
+  h('div', {className: 'col'}, h(G.InputDate, {label: 'Due date', defaultValue: '2026-12-18', defaultOpen: true, locale: 'en-US', name: 'due'})),
+  h('div', {className: 'col'},
+    h(G.InputDate, {label: 'Start date', locale: 'en-US', min: '2026-01-01', max: '2027-03-31', hint: 'Within the fiscal year.'}),
+    h(G.InputDate, {label: 'Signed on', defaultValue: '2026-11-03', locale: 'en-US', locked: true, name: 'signed', hint: 'Set by the contract.'}),
+    h(G.InputDate, {label: 'Review', size: 'sm', locale: 'en-US', error: 'Pick a date after today.'}),
+    h(G.InputDate, {label: 'Archived on', defaultValue: '2026-05-20', locale: 'en-US', disabled: true}))));
+</script>
+</body>
+</html>

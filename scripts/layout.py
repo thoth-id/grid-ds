@@ -11,7 +11,7 @@ EXAMPLES = ROOT + '/examples'
 DESIGN = ROOT + '/dist/design'
 TESTS = ROOT + '/react/tests'
 EXTS = ['.js', '.css', '.d.ts']
-SHARED_ORDER = ['i18n', 'utils', 'icon', 'hooks', 'field', 'popup', 'check', 'menu', 'hold',
+SHARED_ORDER = ['i18n', 'utils', 'icon', 'hooks', 'field', 'input', 'popup', 'check', 'menu', 'hold',
                 'actions', 'inputs', 'forms', 'dates', 'overlays', 'navigation', 'feedback', 'data', 'charts', 'chat', 'layout', 'mobile', 'audio', 'brazil', 'pwa']
 
 

@@ -1,0 +1,25 @@
+<!-- @dsCard group="Forms" height=420 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>InputSelect</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}.col{display:flex;flex-direction:column;gap:16px;width:300px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+var plans = [
+  {value: 'free', label: 'Free'}, {value: 'pro', label: 'Pro'}, {value: 'team', label: 'Team'},
+  {value: 'business', label: 'Business'}, {value: 'enterprise', label: 'Enterprise', disabled: true}];
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'},
+  h('div', {className: 'col'},
+    h(G.InputSelect, {label: 'Plan', defaultValue: 'team', defaultOpen: true, options: plans})),
+  h('div', {className: 'col'},
+    h(G.InputSelect, {label: 'Country', native: true, defaultValue: 'br', options: [{value: 'br', label: 'Brazil'}, {value: 'pt', label: 'Portugal'}, {value: 'us', label: 'United States'}]}),
+    h(G.InputSelect, {label: 'Currency', prefix: 'R$', placeholder: 'Choose a currency', options: [{value: 'brl', label: 'Real'}, {value: 'usd', label: 'Dollar'}]}),
+    h(G.InputSelect, {label: 'Billing plan', defaultValue: 'pro', locked: true, options: plans, hint: 'Managed by your admin.'}),
+    h(G.InputSelect, {label: 'Region', error: 'Pick a region.', options: [{value: 'sa', label: 'South America'}]}),
+    h(G.InputSelect, {label: 'Size', size: 'sm', defaultValue: 'free', options: plans}))));
+</script>
+</body>
+</html>

@@ -112,8 +112,22 @@ Read the rules below before writing UI, then open the doc of each component you 
 - [FormField](docs/components/FormField.md): One field of a `Form`: label, hint, error, and the control wired to the form state.
 - [FormReset](docs/components/FormReset.md): A `Button` that sets every field back to `initialValues` and clears errors, touched state and server messages.
 - [FormSubmit](docs/components/FormSubmit.md): The submit `Button` of a `Form` (primary, `type="submit"`).
-- [Input](docs/components/Input.md): Single-line text field with label, hint and error built in.
-- [InputOTP](docs/components/InputOTP.md): One square cell per character of a code, joined, in IBM Plex Mono.
+- [Input](docs/components/Input.md): Text field with label, hint and error built in.
+- [InputCheckbox](docs/components/InputCheckbox.md): Square box for independent on/off choices and multi-select lists.
+- [InputChoice](docs/components/InputChoice.md): Options laid out as joined cells, each with a title and a short description.
+- [InputColor](docs/components/InputColor.md): Colour field that opens a saturation and brightness area, a hue bar, preset swatches and a hex input.
+- [InputCombobox](docs/components/InputCombobox.md): Autocomplete: a text field that filters a list of options as you type.
+- [InputDate](docs/components/InputDate.md): Date field that opens a month grid of joined square cells.
+- [InputDateRange](docs/components/InputDateRange.md): Date field for a start and an end day.
+- [InputFile](docs/components/InputFile.md): A dashed drop zone with a real "browse" button, and a joined list of the chosen files below it.
+- [InputMask](docs/components/InputMask.md): Text field that formats what you type with a mask.
+- [InputMultiSelect](docs/components/InputMultiSelect.md): A tags input.
+- [InputNumber](docs/components/InputNumber.md): A number field with joined minus and plus buttons.
+- [InputOTP](docs/components/InputOTP.md): Also exported as `InputOTP`.
+- [InputRadio](docs/components/InputRadio.md): One choice from 2 to 5 visible options.
+- [InputSelect](docs/components/InputSelect.md): Single choice from a short list, opened as a square listbox under the trigger.
+- [InputSlider](docs/components/InputSlider.md): Native range input with a square thumb and a filled track.
+- [InputTime](docs/components/InputTime.md): 24-hour time field that opens two scrolling columns, hours and minutes, in IBM Plex Mono.
 - [MaskedInput](docs/components/MaskedInput.md): Text field that formats what you type with a mask.
 - [MultiSelect](docs/components/MultiSelect.md): A tags input.
 - [NativeSelect](docs/components/NativeSelect.md): The browser's own select, styled like `Input`.

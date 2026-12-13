@@ -28,7 +28,7 @@ function Account() {
   },
     h(G.FormError),
     h(G.FormField, {name: 'nome', label: 'Nome completo', rules: {required: true, minLength: 3}}, h(G.Input, {autoComplete: 'name'})),
-    h(G.FormField, {name: 'email', label: 'E-mail', hint: 'Usado para entrar.', rules: {required: true, email: true}}, h(G.Input, {type: 'email', autoComplete: 'email'})),
+    h(G.FormField, {name: 'email', label: 'E-mail', hint: 'Usado para entrar.', rules: {required: true, email: true}}, h(G.InputEmail)),
     h(G.FormField, {name: 'cpf', label: 'CPF', rules: {required: true, validate: function (v) { if (G.isCpf && v && !G.isCpf(v)) return 'CPF inválido'; }}}, h(Cpf, {placeholder: '000.000.000-00'})),
     h(G.FormField, {name: 'telefone', label: 'Telefone', rules: {required: true}}, h(Phone, null)),
     h(G.FormField, {name: 'plano', label: 'Plano', rules: {required: 'Escolha um plano'}}, h(G.Select, {placeholder: 'Selecione', options: [{value: 'gratis', label: 'Grátis'}, {value: 'pro', label: 'Pro, R$ 49 por mês'}, {value: 'equipe', label: 'Equipe, R$ 199 por mês'}]})),

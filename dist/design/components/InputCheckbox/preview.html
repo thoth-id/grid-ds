@@ -1,0 +1,34 @@
+<!-- @dsCard group="Forms" height=250 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>InputCheckbox</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-start}.row+.row{margin-top:16px}.col{display:flex;flex-direction:column;gap:12px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+function Parent() {
+  var s = React.useState([true, false]), on = s[0], set = s[1];
+  var all = on.every(Boolean) ? true : on.some(Boolean) ? null : false;
+  return h('div', {className: 'col'},
+    h(G.InputCheckbox, {label: 'Select all', value: all, onValueChange: function (v) { set([v, v]); }}),
+    h(G.InputCheckbox, {label: 'Invoices', value: on[0], onValueChange: function (v) { set([v, on[1]]); }}),
+    h(G.InputCheckbox, {label: 'Receipts', value: on[1], onValueChange: function (v) { set([on[0], v]); }}));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+  h('div', {className: 'row'},
+    h(G.InputCheckbox, {label: 'Email me a weekly summary', defaultValue: true}),
+    h(G.InputCheckbox, {label: 'Include archived'}),
+    h(G.InputCheckbox, {label: 'Locked', locked: true, defaultValue: true}),
+    h(G.InputCheckbox, {label: 'Disabled', disabled: true, defaultValue: true}),
+    h(G.InputCheckbox, {label: 'Accept the terms', error: 'You must accept to continue.'})),
+  h('div', {className: 'row'}, h(Parent)),
+  h('div', {className: 'row'},
+    h(G.InputSwitch, {label: 'Notifications', defaultValue: true}),
+    h(G.InputSwitch, {label: 'Dark mode'}),
+    h(G.InputSwitch, {label: 'Managed by admin', locked: true, defaultValue: true}),
+    h(G.InputSwitch, {label: 'Beta features', disabled: true}))));
+</script>
+</body>
+</html>

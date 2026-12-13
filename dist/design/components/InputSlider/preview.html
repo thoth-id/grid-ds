@@ -1,0 +1,19 @@
+<!-- @dsCard group="Forms" height=380 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>InputSlider</title>
+<style>body{margin:0;padding:16px}.col{display:flex;flex-direction:column;gap:20px;max-width:420px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'col'},
+  h(G.InputSlider, {label: 'Volume', defaultValue: 64}),
+  h(G.InputSlider, {label: 'Budget', min: 0, max: 5000, step: 100, defaultValue: 1800, format: function (v) { return 'R$ ' + v.toLocaleString('pt-BR'); }}),
+  h(G.InputSlider, {label: 'Quota', defaultValue: 40, locked: true, hint: 'Set by your plan.'}),
+  h(G.InputSlider, {label: 'Brightness', defaultValue: 70, disabled: true}),
+  h(G.InputSlider, {label: 'Opacity', defaultValue: 20, error: 'Keep it above 30.'})));
+</script>
+</body>
+</html>

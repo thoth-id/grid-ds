@@ -1,17 +1,33 @@
-<!-- @dsCard group="Forms" height=320 -->
+<!-- @dsCard group="Forms" height=510 -->
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>Input</title>
-<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:360px}</style>
+<style>body{margin:0;padding:16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px 24px;max-width:860px}.col{display:flex;flex-direction:column;gap:16px}.wide{grid-column:1/-1}.cap{font:500 13px/16px var(--gds-font-sans);color:var(--gds-ink-muted);margin:8px 0 0}</style>
 </head>
 <body>
 <div id="root"></div>
 <script>
 var G = window.Grid, h = React.createElement;
-ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'col'},
-  h(G.Input, {label: 'Email', placeholder: 'name@company.com', hint: 'We send receipts here.'}),
-  h(G.Input, {label: 'Project name', defaultValue: 'Q4 report', error: 'A project with this name already exists.'}),
-  h(G.Input, {label: 'Price', prefix: 'R$', suffix: 'per month', defaultValue: '29,00'})));
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'grid'},
+  h('div', {className: 'col'},
+    h(G.Input, {label: 'Project name', defaultValue: 'Q4 report', hint: 'Shown on invoices.'}),
+    h(G.Input, {label: 'Price', prefix: 'R$', suffix: 'per month', defaultValue: '29,00'}),
+    h(G.Input.Email, {label: 'Email', placeholder: 'name@company.com', defaultValue: 'ana@acme'}),
+    h(G.Input.Password, {label: 'Password', defaultValue: 'secret123'}),
+    h(G.Input.Search, {label: 'Search', placeholder: 'Search invoices', defaultValue: 'Acme'})),
+  h('div', {className: 'col'},
+    h(G.Input.Tel, {label: 'Phone', defaultValue: '11912345678'}),
+    h(G.Input.Url, {label: 'Website', defaultValue: 'acme.com.br'}),
+    h(G.Input.TextArea, {label: 'Notes', placeholder: 'Anything the team should know', hint: 'Visible to everyone in the project.'}),
+    h(G.Input, {label: 'Required', required: true, placeholder: 'Cannot be empty'}),
+    h(G.Input, {label: 'With error', defaultValue: 'Q4 report', error: 'A project with this name already exists.'})),
+  h('div', {className: 'col'},
+    h(G.Input, {label: 'Disabled', disabled: true, defaultValue: 'Not editable'}),
+    h(G.Input, {label: 'Locked', locked: true, defaultValue: 'grid.app/p/42', hint: 'Select and copy it.'}),
+    h(G.Input.Email, {label: 'Locked email', locked: true, defaultValue: 'ana@acme.com.br'}),
+    h(G.Input, {label: 'Small', size: 'sm', defaultValue: 'size sm'}),
+    h(G.Input, {label: 'Medium', size: 'md', defaultValue: 'size md'}),
+    h(G.Input, {label: 'Large', size: 'lg', defaultValue: 'size lg'}))));
 </script>
 </body>
 </html>

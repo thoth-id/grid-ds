@@ -67,10 +67,12 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - One choice: 2 to 5 options `RadioGroup` or `SegmentedControl` (view switch), up to about 12 `Select` (`NativeSelect` on phones), more `Combobox`. Options that need a description: `ChoiceCards`.
 - Several choices: `Checkbox`, `ToggleGroup` for filters, or `ChoiceCards` with `type="checkbox"`.
 - On/off that applies now: `Switch`; a pressed state in a toolbar: `Toggle`. Approximate number: `Slider`.
-- Numbers and sets: `NumberInput` for quantities and money with steps, `MultiSelect` for several values from a list (tags).
-- Files: `FileInput` to pick or drop files, `DownloadButton` to save one with progress and a retry.
-- Dates and codes: `DatePicker` in forms, `DateRangePicker` for periods with presets, `Calendar` always visible, `TimePicker`, `InputOTP` for verification codes. Units and currency: `Input` with `prefix` or `suffix`.
-- Brazilian fields: `CpfInput`, `CnpjInput` (also the alphanumeric CNPJ), `PhoneInput` and `CepInput` format while typing and check digits; `MaskedInput` for any other fixed pattern. `isCpf`, `isCnpj` and the `format*` helpers work outside forms.
+- Input variations for choices (same props as `Input`): `Input.Radio` (2 to 5 options), `Input.Select` (up to about 12; `native` for the system picker), `Input.Combobox` (search), `Input.MultiSelect` (tags), `Input.Choice` (cards, `multiple` for several), `Input.Checkbox` (`null` is the "some" dash), `Input.Switch` (applies now) and `Input.Slider` (approximate number).
+- Text fields: `Input` is plain text; `Input.Email`, `Input.Password`, `Input.Search`, `Input.Tel`, `Input.Url` and `Input.TextArea` add their own keyboard, button or check. Every field takes `size`, `required`, `disabled` and `locked` (value fixed but focusable and copyable, no edit border; never `readOnly`).
+- Numbers and sets: `NumberInput` (or `Input.Number`) for quantities and money with steps, `MultiSelect` for several values from a list (tags).
+- Files: `FileInput` (or `Input.File`, one `File` or a `File[]` with `multiple`) to pick or drop files, `DownloadButton` to save one with progress and a retry.
+- Dates and codes: `DatePicker` (or `Input.Date`) in forms, `DateRangePicker` (or `Input.DateRange`) for periods with presets, `Calendar` always visible, `TimePicker` (or `Input.Time`), `Input.Color` for user colours, `InputOTP` (`Input.OTP`) for verification codes. Units and currency: `Input` with `prefix` or `suffix`.
+- Brazilian fields: `CpfInput`, `CnpjInput` (also the alphanumeric CNPJ), `PhoneInput` and `CepInput` format while typing and check digits; `MaskedInput` (or `Input.Mask`, which also takes `cpf`, `cnpj`, `phone` and `cep`) for any other fixed pattern. `isCpf`, `isCnpj` and the `format*` helpers work outside forms.
 - Whole forms: `Form` holds values, errors and the sending state; `FormField` wraps any Grid control with rules (required, length, min, max, pattern, email, async `validate`); `FormSubmit`, `FormReset` and `FormError` finish it. Errors show on blur after a change and on submit, the first invalid field takes focus, and 3 or more errors get a linked summary.
 - Triggers: `Pad` and `PadGrid` for soundboards, scene launchers and shortcut grids (key cap, duration, playing progress), `HoldButton` for push-to-talk and hold to record (tap to latch, hold for momentary). Pictures to choose from (windows, sources, icons): `TilePicker`.
 - Actions: one `primary` `Button`; more actions in a `DropdownMenu`; the same actions on right-click with `ContextMenu`; every page and action in `Command` (Cmd+K with `CommandDialog`).
@@ -2305,45 +2307,311 @@ Group: Forms
 
 Import: `import { Input } from '@thoth-dev/grid-ds';`
 
-Props:
+Text field with label, hint and error built in. `Input` is plain text; every other kind of field is a variation, `Input.Email`, `Input.Password`, `Input.Search`, `Input.Tel`, `Input.Url`, `Input.TextArea` (here), `Input.Number`, `Input.OTP` and `Input.Mask` (own pages). Each is also exported with the prefix (`InputEmail`, `InputPassword`...) for Server Components, where `Input.X` does not work.
 
-```ts
-export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'prefix'>, FieldProps {
-  prefix?: React.ReactNode;
-  suffix?: React.ReactNode;
-}
-```
-
-Single-line text field with label, hint and error built in.
-
+Props are the same on every variation:
 - `label`, `hint`, `error`: `error` replaces the hint, turns the border `danger` and sets `aria-invalid`.
-- `prefix`, `suffix`: text or a node joined to the field (units, currency, a `Button`).
-- Takes every native input prop (`type`, `placeholder`, `value`, `onChange`...).
-- Height follows the density; in the App variant text is 16px so iOS does not zoom.
+- `prefix`, `suffix`: text or a node joined to the box (units, currency, a `Button`).
+- `value`, `defaultValue`, `onValueChange(value)`: without `value` the field keeps its own state. `onChange(event)` is the native event, on text variations only.
+- `name`, `id`, `placeholder`, `autoComplete`, `autoFocus`, `onBlur`, `onFocus`, `onKeyDown`, `aria-label`, `data-testid`.
+- `size`: `sm`, `md` or `lg`, the scale of `Button`. `md` follows the density; in the App variant text is 16px so iOS does not zoom.
+- `className` and `style` go to the outer wrapper. `ref` points to the native element.
+- `maxLength` and `minLength` on `Input`, `Input.Password`, `Input.Search` and `Input.TextArea`.
+- `nativeProps`: rare native attributes (`inputMode`, `enterKeyHint`, `pattern`, `form`, `tabIndex`, `aria-*`, `data-*`, `onPaste`...). A prop never lives in both places: repeating a top-level prop inside `nativeProps` is a type error, and so is `type` on `Input`.
+
+States:
+- `required` sets `required` and `aria-required`.
+- `disabled`: faded, not focusable, not submitted.
+- `locked`: the value cannot change but the field keeps focus, can be selected and copied, and is submitted. It has no edit border and a neutral background, and sets `aria-readonly`. Use it instead of `readOnly`, which looks editable.
+
+Variations:
+- `Input.Email`: email keyboard, `autoComplete="email"`, shows a message after blur when the address is not valid. `multiple` accepts a comma list.
+- `Input.Password`: a button shows or hides the text.
+- `Input.Search`: magnifier, a clear button once there is text, and Esc clears.
+- `Input.Tel`: Brazilian phone, value is the digits only, `showCountryCode` adds a fixed `+55`. A `mask` prop replaces the default `phone` mask.
+- `Input.Url`: url keyboard and a message after blur when the address has no scheme.
+- `Input.TextArea`: several lines (`rows` in `nativeProps`, default 4), resizes vertically only.
 
 Do: write errors that say what to do. Put a unit or action next to it with `Group`.
 Don't: use placeholder text as the label.
 
-# Component: InputOTP
+# Component: Input.Checkbox
+
+Group: Forms
+
+Import: `import { InputCheckbox } from '@thoth-dev/grid-ds';`
+
+Square box for independent on/off choices and multi-select lists. Also exported as `InputCheckbox`. `Input.Switch` shares this preview.
+
+- `value`/`defaultValue` are `true`, `false` or `null`. `null` is the dash of a "select all" parent: the element is `indeterminate` and has `aria-checked="mixed"`. A click on it gives `true`. There is no `checked` prop.
+- `onValueChange(boolean)`. `label` goes next to the box, not above it.
+- Native input underneath: `ref` points to it, and `name` submits `on` when checked (set `nativeProps={{ value }}` to change it).
+- `locked` keeps focus and the value but ignores clicks and Space; `disabled` fades it.
+
+Do: use it for options that take effect on save.
+Don't: use it for a setting that applies immediately; use `Input.Switch`.
+
+# Component: Input.Choice
+
+Group: Forms
+
+Import: `import { InputChoice } from '@thoth-dev/grid-ds';`
+
+Options laid out as joined cells, each with a title and a short description. Also exported as `InputChoice`.
+
+- Default: one choice, `value` is a string or `null`. With `multiple`, `value` is a string array. Both are typed together: a string array without `multiple` is a type error.
+- `options`: `{value, label, description?, disabled?}[]`, `onValueChange(value)`, `label` (legend), `minWidth` (px per cell, default 180).
+- Native radios or checkboxes inside, so `name` submits the choice (one entry per chosen value with `multiple`). `ref` points to the first tab stop.
+- The selected cell gets a 2px `primary` outline that covers the shared lines. `locked` keeps focus but ignores clicks and keys.
+- `required` is exposed to assistive technology (`aria-required`) and to `Form`, not enforced by native browser validation.
+
+Do: use it when each option needs a line of explanation (plans, delivery methods).
+Don't: use it for long lists; use `Input.Select` or `Input.Combobox`.
+
+# Component: Input.Color
+
+Group: Forms
+
+Import: `import { InputColor } from '@thoth-dev/grid-ds';`
+
+Colour field that opens a saturation and brightness area, a hue bar, preset swatches and a hex input. Also exported as `InputColor`.
+
+- `value`/`defaultValue` are `#rrggbb` strings (default `#111111`). `onValueChange(hex)` gets the lower-case hex while dragging, typing or picking a swatch.
+- `presets`: array of hex colours (8 fit one row).
+- Keyboard: Down arrow opens, arrows move the area and hue thumbs (Shift for bigger steps), Esc closes. The hex input accepts values with or without `#`.
+- `ref` goes to the trigger button. `name` submits the hex through a hidden input.
+- `required` is exposed to assistive technology (`aria-required`) and to `Form`, not enforced by native browser validation.
+- `locked` keeps focus and `aria-readonly` but the popover does not open and nothing changes; the value is still submitted.
+- `prefix`, `suffix`, `size`, `label`, `hint`, `error` work as on Input.
+
+Do: use it for user content (labels, tags, charts).
+Don't: let users recolour the interface itself; Grid stays neutral.
+
+# Component: Input.Combobox
+
+Group: Forms
+
+Import: `import { InputCombobox } from '@thoth-dev/grid-ds';`
+
+Autocomplete: a text field that filters a list of options as you type. Also exported as `InputCombobox`.
+
+- `options`: `{value, label, disabled?}[]`. `value`/`defaultValue` are a string or `null`; `onValueChange(value)` fires when an option is picked, and with `null` when the text is emptied.
+- Matching ignores case and accents ("sao" finds "São Paulo") and bolds the matched part. Leaving the field puts the chosen label back.
+- `placeholder`, `emptyText` (default "No results"), `prefix`, `suffix`, `size`, `label`, `hint`, `error`, `required`, `disabled`, `locked`.
+- Keyboard: Down opens, arrows move, Enter picks, Esc closes, then clears the text. `ref` points to the text input.
+- `name` submits the chosen value through a hidden input, not the typed text.
+- For server search, filter `options` yourself on change; the component shows what it gets.
+
+Do: use it when there are more than about 12 options.
+Don't: use it for 2 to 5 options; use `Input.Radio`.
+
+# Component: Input.Date
+
+Group: Forms
+
+Import: `import { InputDate } from '@thoth-dev/grid-ds';`
+
+Date field that opens a month grid of joined square cells. Also exported as `InputDate`.
+
+- `value`/`defaultValue` are ISO `YYYY-MM-DD` strings or `null`. `onValueChange(value)` gets the string, or `null` when cleared.
+- `min`, `max` disable days outside the range. `locale` (e.g. `pt-BR`) formats the trigger, month and weekday names; `weekStart` (0 Sunday, 1 Monday).
+- Clear with the button beside the field, or with Delete or Backspace on the trigger.
+- Keyboard: Down arrow opens, arrows move a day or week, PageUp and PageDown a month, Home and End the week, Enter picks, Esc closes.
+- `ref` goes to the trigger button. `name` submits the ISO string (empty when there is no date) through a hidden input.
+- `required` is exposed to assistive technology (`aria-required`) and to `Form`, not enforced by native browser validation.
+- `locked` keeps focus and `aria-readonly` but the popover does not open and nothing changes; the value is still submitted. `disabled` is not submitted.
+- `prefix`, `suffix`, `size`, `label`, `hint`, `error` and the other common props work as on Input.
+
+Do: set `locale` from the product's language.
+Don't: use it for birth dates far in the past; use three fields or `Input.Mask`.
+
+# Component: Input.DateRange
+
+Group: Forms
+
+Import: `import { InputDateRange } from '@thoth-dev/grid-ds';`
+
+Date field for a start and an end day. It opens a popover with two months side by side (one on narrow screens) and a column of presets. Also exported as `InputDateRange`.
+
+- `value`/`defaultValue` are `{start, end}` in ISO `YYYY-MM-DD`, or `null`. `onValueChange(range)` gets the range, or `null` when cleared.
+- First click sets the start, hover previews the range, second click sets the end and closes. Picking the later day first also works.
+- `presets`: array of `{label, value}` where `value` is a range or a function returning one. Default: Today, Last 7 days, Last 30 days, This month, Last month. `presets: false` hides the column.
+- `min`, `max` disable days outside the limits. `locale` and `weekStart` work as on Input.Date.
+- Clear with the button beside the field, or with Delete or Backspace on the trigger.
+- Keyboard: Down arrow opens, arrows move a day or week, PageUp and PageDown a month, Home and End the week, Esc closes.
+- `ref` goes to the trigger button. `name` submits two hidden inputs, `name.start` and `name.end`.
+- `required` is exposed to assistive technology (`aria-required`) and to `Form`, not enforced by native browser validation.
+- `locked` keeps focus and `aria-readonly` but the popover does not open and nothing changes; the value is still submitted.
+
+Do: offer presets that match how the product reports (last 30 days, this month).
+Don't: use it for a single date; use Input.Date.
+
+# Component: Input.File
+
+Group: Forms
+
+Import: `import { InputFile } from '@thoth-dev/grid-ds';`
+
+A dashed drop zone with a real "browse" button, and a joined list of the chosen files below it. Also exported as `InputFile`.
+
+- `value`/`defaultValue` hold a `File` or `null`. With `multiple` they hold a `File[]`. `onValueChange(value)` gets the same shape; removing the last file gives `null` (or `[]` with `multiple`).
+- `accept` uses the native format (`.pdf,image/*`). `maxSize` (bytes) and `maxFiles` are checked on drop and on browse.
+- Rejected files are not added. A danger message says why for each one (type, size or limit) and is announced to screen readers.
+- `progress` is an object keyed by file name: `{value, status: 'uploading' | 'done' | 'error', message}`. It draws a progress bar, a percentage and a status next to the size.
+- Each row shows the name, the size in KB or MB (mono) and a remove button.
+- `variant="button"` is a compact button with the chosen file name beside it.
+- `ref` goes to the visible browse button. `name` is set on a hidden file input whose files follow the value, so a plain HTML form submits them.
+- `required` is exposed to assistive technology (`aria-required`) and to `Form`, not enforced by native browser validation.
+- `locked` keeps focus and marks the browse button `aria-disabled` (a button cannot be `aria-readonly`); browsing, dropping and removing do nothing, and the files are still submitted. `disabled` is not submitted.
+- Built-in texts (drop zone, buttons, rejection reasons, upload states) come from `GridProvider`.
+
+Do: say the limits in `hint` before people pick a file.
+Don't: use it to upload on its own; start the upload in `onValueChange` and report it through `progress`.
+
+# Component: Input.Mask
+
+Group: Forms
+
+Import: `import { InputMask } from '@thoth-dev/grid-ds';`
+
+Text field that formats what you type with a mask. Also exported as `InputMask`. `Input.Tel` is the same field with the `phone` mask.
+
+- `mask`: `0` is a digit, `A` a letter, `*` a letter or digit; anything else is a fixed separator (`'000.000.000-00'`). Pass a function `(raw) => mask` to switch masks by length. The names `cpf`, `cnpj`, `phone` and `cep` pick a ready mask with its placeholder.
+- `value`/`defaultValue` hold the raw text without separators; `onValueChange(raw)` reports the raw text; format it with `formatCpf`, `formatPhone` and the like. `onChange(event)` is the native event.
+- The caret stays next to the character you typed, even in the middle. Paste accepts formatted or raw text. Backspace over a separator deletes the character before it.
+- `uppercase` upper-cases letters. `sanitize(text, pasted)` rewrites the text before it is masked.
+- Digit-only masks set `inputMode="numeric"`. The common props (`label`, `hint`, `error`, `prefix`, `suffix`, `size`, `locked`...) work as in `Input`.
+- `name` submits the raw value (no separators) through a hidden input; the visible field has no `name`.
+
+Do: store the raw value and format only for display.
+Don't: validate in the mask; use `CpfInput` or `CnpjInput` for documents.
+
+# Component: Input.MultiSelect
+
+Group: Forms
+
+Import: `import { InputMultiSelect } from '@thoth-dev/grid-ds';`
+
+A tags input. Chosen values are square tags with a remove button inside the field; typing filters a list. Also exported as `InputMultiSelect`.
+
+- `options` are `{value, label}`. `value`/`defaultValue` are arrays of values; `onValueChange(values)` gets the new array.
+- Enter adds the highlighted option. Arrow keys move, Escape closes. Backspace on an empty input removes the last tag.
+- Filtering ignores case and accents: "juri" finds "Jurídico". Chosen options leave the list.
+- `creatable` adds a `Create "text"` row; Enter or comma creates the value. `max` stops adding once reached.
+- `name` submits one hidden input per value. `locked` keeps the tags and focus but hides the remove buttons and ignores typing.
+- `label`, `hint`, `error`, `placeholder`, `emptyText`, `size`, `required`, `disabled`, `defaultOpen`. `ref` points to the text input.
+- Adds and removals are announced to screen readers.
+
+Do: use it when people pick several values from a known set.
+Don't: use it for fewer than four options; use `Input.Choice` with `multiple`.
+
+# Component: Input.Number
+
+Group: Forms
+
+Import: `import { InputNumber } from '@thoth-dev/grid-ds';`
+
+A number field with joined minus and plus buttons. Also exported as `InputNumber`.
+
+- `value`/`defaultValue` are numbers or `null`. `onValueChange(value)` fires while typing (not clamped) and on every step.
+- `min`, `max` and `step` (default 1). Values are clamped on blur and when stepping. `precision` fixes the decimal places; by default it follows `step`.
+- `locale` formats on blur and reads what people type: `locale="pt-BR"` shows `1.234,5`.
+- Keyboard: Up and Down step, PageUp and PageDown step by 10, Home and End jump to `min` and `max`.
+- Hold a button to repeat. The buttons are not tab stops; the field is the spinbutton.
+- `name` submits the plain number (not the formatted text) through a hidden input. `locked` ignores typing, steps and keys but keeps focus.
+- `prefix`, `suffix`, `size`, `label`, `hint`, `error` and the other common props work as on Input.
+
+Do: set `min` and `max` whenever the real limit is known.
+Don't: use it for codes or phone numbers; use Input.
+
+# Component: Input.OTP
 
 Group: Forms
 
 Import: `import { InputOTP } from '@thoth-dev/grid-ds';`
 
-Props:
-
-```ts
-export interface InputOTPProps extends FieldProps { length?: number; groupSize?: number; pattern?: 'numeric' | 'alphanumeric'; value?: string; defaultValue?: string; onChange?: (value: string) => void; onComplete?: (value: string) => void; disabled?: boolean; id?: string }
-```
+Also exported as `InputOTP`.
 
 One square cell per character of a code, joined, in IBM Plex Mono.
 
-- `length` (6), `groupSize` to split with a dash (3 gives 123-456), `value`/`defaultValue`, `onChange`, `onComplete(code)`.
+- `length` (6), `groupSize` to split with a dash (3 gives 123-456), `value`/`defaultValue`, `onValueChange(code)`, `onComplete(code)`.
 - `pattern`: `numeric` (default) or `alphanumeric`. Paste fills every cell; Backspace goes back.
+- `name` submits the code through a hidden input. `locked` keeps focus and selection but ignores typing and paste. `ref` points to the first cell.
 - The first cell has `autocomplete="one-time-code"`, so phones offer the SMS code.
 
 Do: submit automatically on `onComplete`.
 Don't: use for passwords.
+
+# Component: Input.Radio
+
+Group: Forms
+
+Import: `import { InputRadio } from '@thoth-dev/grid-ds';`
+
+One choice from 2 to 5 visible options. The only round shape in the system (`radius-round`), because round is what tells a radio from a checkbox. Also exported as `InputRadio`.
+
+- `options`: `{value, label, disabled?}[]`. `value`/`defaultValue` are a string or `null` (none chosen); `onValueChange(value)`.
+- `label` is the legend; `orientation` is `vertical` (default) or `horizontal`.
+- Native radios in a fieldset: arrow keys move between options and `name` submits the chosen one. `ref` points to the radio that holds the tab stop.
+- `locked` keeps focus and `aria-readonly` but ignores clicks and arrow keys.
+- `required` is exposed to assistive technology (`aria-required`) and to `Form`, not enforced by native browser validation.
+
+Do: pick a sensible default.
+Don't: use it for more than 5 options; use `Input.Select`.
+
+# Component: Input.Select
+
+Group: Forms
+
+Import: `import { InputSelect } from '@thoth-dev/grid-ds';`
+
+Single choice from a short list, opened as a square listbox under the trigger. Also exported as `InputSelect`.
+
+- `options`: `{value, label, disabled?}[]`. `value`/`defaultValue` are a string or `null` (nothing chosen); `onValueChange(value)` gets the chosen string.
+- `native` renders the browser's own `<select>` (the system picker on phones). `ref` points to the `<select>`, or to the trigger button of the list.
+- `placeholder`, `prefix`, `suffix`, `size`, `label`, `hint`, `error`, `required`, `disabled`, `locked`. `defaultOpen` is for previews and docs.
+- Keyboard: Arrow keys, Home, End, Enter or Space to choose, Esc to close. Outside click closes. The trigger is a `combobox`.
+- `name` submits the chosen value (an empty string when none) through a hidden input; the native select submits itself.
+- `locked` keeps focus and the submitted value but never opens.
+
+Do: keep labels short; past about 12 options use `Input.Combobox`.
+Don't: use it for two or three options; use `Input.Radio` or `Input.Switch`.
+
+# Component: Input.Slider
+
+Group: Forms
+
+Import: `import { InputSlider } from '@thoth-dev/grid-ds';`
+
+Native range input with a square thumb and a filled track. Also exported as `InputSlider`.
+
+- `min` (0), `max` (100), `step` (1), `value`/`defaultValue` (numbers), `onValueChange(number)`, `label`, `hint`, `error`, `size`.
+- Shows the value on the right; `format(value)` changes how, `showValue={false}` hides it.
+- `ref` points to the range input (the thumb), and `name` submits its value.
+- `locked` keeps focus and `aria-readonly` but ignores drags, clicks and keys.
+
+Do: use it where an approximate value is fine.
+Don't: use it for exact numbers; use `Input.Number`.
+
+# Component: Input.Time
+
+Group: Forms
+
+Import: `import { InputTime } from '@thoth-dev/grid-ds';`
+
+24-hour time field that opens two scrolling columns, hours and minutes, in IBM Plex Mono. Also exported as `InputTime`.
+
+- `value`/`defaultValue` are `HH:mm` strings or `null`. `onValueChange(value)` gets the string, or `null` when cleared.
+- `step` is the minute step (default 15). `min` and `max` (`HH:mm`) disable the hours and minutes outside the range.
+- Picking an hour keeps the popover open; picking minutes closes it. Clear with the button beside the field, or with Delete or Backspace on the trigger.
+- `hourLabel`, `minuteLabel` for translation.
+- Keyboard: Down arrow opens, arrows move within a column, Tab moves between columns, Esc closes.
+- `ref` goes to the trigger button. `name` submits the `HH:mm` string through a hidden input.
+- `required` is exposed to assistive technology (`aria-required`) and to `Form`, not enforced by native browser validation.
+- `locked` keeps focus and `aria-readonly` but the popover does not open and nothing changes; the value is still submitted.
+
+Do: use `step` 5, 10, 15 or 30 to match what the product accepts.
+Don't: use it for durations; use Input.Number with a `suffix`.
 
 # Component: MaskedInput
 
@@ -2354,7 +2622,9 @@ Import: `import { MaskedInput } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface MaskedInputProps extends Omit<InputProps, 'value' | 'defaultValue' | 'onChange'> {
+export interface MaskedInputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'prefix' | 'value' | 'defaultValue' | 'onChange'>, FieldProps {
+  prefix?: React.ReactNode;
+  suffix?: React.ReactNode;
   /** `0` digit, `A` letter, `*` letter or digit; any other character is a fixed separator. A function picks the mask from the raw value. */
   mask: string | ((raw: string) => string);
   /** Raw value, without separators */

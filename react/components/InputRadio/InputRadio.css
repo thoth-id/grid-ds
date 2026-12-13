@@ -1,0 +1,4 @@
+.is-locked .gds-radios .gds-check{cursor:default}
+.is-locked .gds-radios .gds-check:hover .gds-radio-dot{border-color:var(--gds-line-strong)}
+.is-locked .gds-check-input:checked+.gds-radio-dot{border-color:var(--gds-line);background:var(--gds-surface)}
+.is-locked .gds-check-input:checked+.gds-radio-dot::after{background:var(--gds-ink)}

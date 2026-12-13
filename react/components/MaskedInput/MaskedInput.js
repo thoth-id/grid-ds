@@ -44,8 +44,10 @@ function MaskedInput(p) {
     if (p.onValueChange) p.onValueChange(next, brFormat(mask, next, upper));
   }
 
-  var rest = omit(p, ['mask', 'value', 'defaultValue', 'onValueChange', 'uppercase', 'sanitize', 'className', 'id']);
-  return h(Input, Object.assign({ type: 'text', inputMode: digitsOnly ? 'numeric' : undefined, autoCapitalize: upper ? 'characters' : undefined }, rest, {
+  var top = inputSplit(omit(p, ['mask', 'value', 'defaultValue', 'onValueChange', 'uppercase', 'sanitize', 'className', 'id']));
+  if (top.nativeProps.readOnly) top.locked = true;
+  top.nativeProps = Object.assign({ type: 'text', inputMode: digitsOnly ? 'numeric' : undefined, autoCapitalize: upper ? 'characters' : undefined }, omit(top.nativeProps, ['readOnly']));
+  return h(Input, Object.assign(top, {
     id: id,
     className: cx('gds-masked', p.className),
     value: brFormat(mask, raw, upper),

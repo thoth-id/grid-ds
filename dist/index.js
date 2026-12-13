@@ -1,3 +1,4 @@
+'use client';
 import * as React from 'react';
 
   var h = React.createElement;

@@ -201,7 +201,7 @@ def main():
     body = body[:m.start()] + body[m.end():]
     names = ', '.join(k if k == v else f'{v} as {k}' for k, v in sorted(pairs))
 
-    code = "import * as React from 'react';\n\n" + body.rstrip() + f'\n\nexport {{ {names} }};\n'
+    code = "'use client';\nimport * as React from 'react';\n\n" + body.rstrip() + f'\n\nexport {{ {names} }};\n'
 
     i = dts.index(GLOBAL_START)
     types = dts[:i].rstrip() + '\n'

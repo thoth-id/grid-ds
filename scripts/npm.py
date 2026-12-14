@@ -17,7 +17,7 @@ HEAD = '(function () {\n  var React = window.React;\n  var ReactDOM = window.Rea
 
 package = {
     'name': '@thoth-dev/grid-ds',
-    'version': '0.2.1',
+    'version': '0.3.0',
     'private': True,
     'description': 'Grid design system: square, quiet React 18 components, tokens and a Tailwind theme.',
     'license': 'MIT',

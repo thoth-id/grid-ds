@@ -10,7 +10,7 @@ Not on npm yet. Install it from GitHub with pnpm (npm can't install from a subfo
 pnpm add 'github:thoth-id/grid-ds#path:/dist'
 ```
 
-Add `&<tag or commit>` after `path:/dist` to pin a version, e.g. `#v0.2.1&path:/dist`. From a local checkout: `pnpm add ../grid-ds/dist`.
+Add `&<tag or commit>` after `path:/dist` to pin a version, e.g. `#v0.3.0&path:/dist`. From a local checkout: `pnpm add ../grid-ds/dist`.
 
 React 18 or newer is a peer dependency.
 

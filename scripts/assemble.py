@@ -9,7 +9,7 @@ that overrides rules of another (`.gds-combo-input` over `.gds-input`).
 import argparse, json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from layout import ROOT, DESIGN, sources
+from layout import ROOT, DESIGN, SHARED, sources
 
 HEAD = ('(function () {\n  var React = window.React;\n  var ReactDOM = window.ReactDOM;\n  var h = React.createElement;\n'
         '  var useState = React.useState, useRef = React.useRef, useEffect = React.useEffect, useId = React.useId;\n\n')
@@ -63,8 +63,22 @@ def check_order(files):
                     raise SystemExit(f'{label}: var {n} reads {other}, declared in a later file')
 
 
+def icon_names():
+    """Short names of react/shared/icon.js, then the sorted `&icon_names=` list of core/base.css."""
+    short = re.findall(r'(\w+): \'', re.search(r'var ICONS = \{(.*?)\};', open(SHARED + '/icon.js').read(), re.S).group(1))
+    font = re.search(r'&icon_names=([^&"]+)', open(ROOT + '/core/base.css').read()).group(1).split(',')
+    return short, [n for n in font if n not in short]
+
+
+def fill_icon_names(text, ts):
+    short, font = icon_names()
+    names = font if not ts else short + font
+    lit = ' | '.join(f"'{n}'" for n in names) + ' | ' if ts else ', '.join(f"'{n}'" for n in font)
+    return text.replace('/* @icon-names */', lit)
+
+
 def build(out):
-    files = [(label, open(path).read()) for label, path in sources('.js')]
+    files = [(label, fill_icon_names(open(path).read(), False) if label == 'react/shared/icon.js' else open(path).read()) for label, path in sources('.js')]
     check_order(files)
     code, pairs, meta = '', [], []
     for label, js in files:
@@ -92,7 +106,7 @@ def build(out):
     for label, text in ordered:
         css += f'\n/* {label} */\n' + text
 
-    dts = "import type * as React from 'react';\n\n" + '\n'.join(open(p).read().rstrip() + '\n' for _, p in sources('.d.ts'))
+    dts = "import type * as React from 'react';\n\n" + '\n'.join((fill_icon_names(open(p).read(), True) if label == 'react/shared/icon.d.ts' else open(p).read()).rstrip() + '\n' for label, p in sources('.d.ts'))
     names = [k for k, _ in pairs if re.search(r'declare (?:function|const) ' + re.escape(k) + r'\b', dts)]
     assert names == [k for k, _ in pairs], 'exports without a declaration: ' + ', '.join(set(k for k, _ in pairs) - set(names))
     dts += '\n' + GLOBAL % '\n'.join(f'      {k}: typeof {k};' for k in names)

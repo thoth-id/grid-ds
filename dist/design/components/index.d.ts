@@ -153,8 +153,21 @@ export type GridStrings = Record<GridStringKey, string>;
 export declare function fmt(template: string, vars?: Record<string, string | number>): string;
 export declare const strings: { en: GridStrings; ptBR: GridStrings };
 
-/** Short Grid names, or any Material Symbols name such as 'download' or 'mic'. */
-export type IconName = 'caret' | 'left' | 'right' | 'check' | 'calendar' | 'clock' | 'info' | 'warning' | 'success' | 'danger' | 'plus' | 'close' | 'more' | 'search' | 'user' | 'home' | 'folder' | 'chart' | 'inbox' | 'menu' | 'settings' | 'grip' | (string & {});
+/** Short Grid names, any name of the icon font list (`iconNames`), or any other Material Symbols name such as 'download' or 'mic'. */
+export type IconName = 'caret' | 'left' | 'right' | 'check' | 'calendar' | 'clock' | 'info' | 'warning' | 'success' | 'danger' | 'plus' | 'close' | 'more' | 'search' | 'user' | 'home' | 'folder' | 'chart' | 'inbox' | 'menu' | 'settings' | 'grip' | 'account_balance_wallet' | 'account_tree' | 'add' | 'add_box' | 'add_to_home_screen' | 'adjust' | 'airplay' | 'arrow_back' | 'arrow_downward' | 'arrow_drop_down' | 'arrow_forward' | 'arrow_left' | 'arrow_right' | 'arrow_upward' | 'attach_file' | 'bar_chart' | 'battery_alert' | 'battery_full' | 'block' | 'bluetooth' | 'bolt' | 'bookmark' | 'box' | 'browse' | 'business' | 'cable' | 'calendar_today' | 'call' | 'cameraswitch' | 'campaign' | 'cancel' | 'chat_bubble' | 'check_circle' | 'chevron_right' | 'code' | 'content_copy' | 'delete' | 'description' | 'desktop_windows' | 'directions_car' | 'dns' | 'done' | 'done_all' | 'download' | 'draft' | 'drag_indicator' | 'edit' | 'email' | 'enterprise' | 'error' | 'expand_less' | 'expand_more' | 'explore' | 'favorite' | 'fiber_manual_record' | 'files' | 'filter_list' | 'fitness_center' | 'folder_open' | 'forward_10' | 'function' | 'graphic_eq' | 'grid_view' | 'group' | 'headphones' | 'headset_mic' | 'help' | 'image' | 'input' | 'inventory_2' | 'ios_share' | 'key' | 'keyboard' | 'keyboard_arrow_down' | 'label' | 'lan' | 'laptop_mac' | 'layers' | 'list' | 'local_shipping' | 'lock' | 'logout' | 'mail' | 'memory' | 'menu_book' | 'mic' | 'mic_off' | 'mobile_2' | 'monitoring' | 'more_horiz' | 'more_vert' | 'movie' | 'music_note' | 'notifications' | 'notifications_active' | 'notifications_off' | 'output' | 'overview' | 'paid' | 'palette' | 'password' | 'pause' | 'person' | 'person_add' | 'photo_camera' | 'piano' | 'play_arrow' | 'podcasts' | 'power' | 'power_settings_new' | 'public' | 'radio' | 'receipt_long' | 'refresh' | 'remove' | 'repeat' | 'replay' | 'replay_10' | 'save' | 'schedule' | 'screen_share' | 'select' | 'send' | 'sensors' | 'share' | 'skip_next' | 'skip_previous' | 'sms' | 'speaker' | 'speed' | 'sports_esports' | 'star' | 'start' | 'step' | 'stop' | 'support_agent' | 'switch' | 'tab' | 'table' | 'terminal' | 'tooltip' | 'tune' | 'tv' | 'upcoming' | 'upload' | 'usb' | 'verified_user' | 'videocam' | 'visibility' | 'visibility_off' | 'volume_off' | 'volume_up' | 'web' | 'web_asset' |  (string & {});
+
+export interface IconProps {
+  name: IconName;
+  /** Font size in px. Default 16 */
+  size?: number;
+  className?: string;
+}
+
+/** The names that autocomplete: the short Grid names and the ones in the icon font list of `core/base.css`. */
+export declare const iconNames: readonly IconName[];
+
+/** A Material Symbols Sharp glyph. Hidden from assistive tech: put a label on the control around it. */
+export declare function Icon(props: IconProps): React.ReactElement;
 
 type FieldProps = { label?: React.ReactNode; hint?: React.ReactNode; error?: React.ReactNode };
 
@@ -2137,6 +2150,8 @@ declare global {
     Grid: {
       fmt: typeof fmt;
       strings: typeof strings;
+      Icon: typeof Icon;
+      iconNames: typeof iconNames;
       useField: typeof useField;
       useForm: typeof useForm;
       isCpf: typeof isCpf;

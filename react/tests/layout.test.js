@@ -179,3 +179,17 @@ window.__tests['alertRole'] = async function () {
   host.remove();
   return out;
 };
+
+window.__tests['icon'] = async function () {
+  var w = frame('GridProvider'), G = w.Grid, d = w.document, out = {};
+  var host = d.createElement('div');
+  d.body.appendChild(host);
+  w.ReactDOM.createRoot(host).render(w.React.createElement(G.Icon, { name: 'caret', size: 20, className: 'x-icon' }));
+  await new Promise(function (r) { setTimeout(r, 100); });
+  var el = host.querySelector('.gds-icon.x-icon');
+  out.exported = typeof G.Icon === 'function';
+  out.renders = !!el && el.textContent === 'arrow_drop_down' && el.style.fontSize === '20px' && el.getAttribute('aria-hidden') === 'true';
+  out.names = Array.isArray(G.iconNames) && G.iconNames.indexOf('caret') >= 0 && G.iconNames.indexOf('sports_esports') >= 0 && G.iconNames.indexOf('add') >= 0;
+  out.unique = G.iconNames.length === new Set(G.iconNames).size;
+  return out;
+};

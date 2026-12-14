@@ -97,7 +97,7 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - Use Material Symbols Sharp, filled (FILL 1, weight 400, grade 0, optical size 20), from Google Fonts. Sharp keeps corners square; filled shapes read clearly at 16 to 20px.
 - Icons take the text colour, `ink` or `ink-muted`. Status colours only inside status components.
 - 16px inside controls, 20px in navigation. No emoji.
-- `Icon` and every `icon` prop take any Material Symbols name (`download`, `mic`, `headphones`). The short names from the first release (`caret`, `calendar`, `settings` and so on) still work.
+- `Icon` and every `icon` prop take any Material Symbols name (`download`, `mic`, `headphones`). The short names from the first release (`caret`, `calendar`, `settings` and so on) still work. `Icon` is exported (`<Icon name="download" size={20} />`, hidden from assistive tech), with `iconNames` (the short names and the names in the font list) and the `IconName` type, which autocompletes those names and still accepts any string. Both are generated from `core/base.css`.
 - `components/bundle.css` loads only the icons Grid itself uses (8 KB instead of 390 KB); add names to its `&icon_names=` list to use others. `package/grid.css` loads the whole font; in production, add `&icon_names=` there too.
 
 ## Motion

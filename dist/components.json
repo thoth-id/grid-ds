@@ -1,6 +1,6 @@
 {
   "package": "@thoth-dev/grid-ds",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "rules": "docs/README.md",
   "components": [
     {

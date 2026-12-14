@@ -1762,6 +1762,56 @@
       h('div', { className: 'gds-sr', 'aria-live': 'polite' }, msg));
   }
 
+  // react/shared/overlays.js
+  var OVERLAY_FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled):not([type=hidden]), select:not(:disabled), textarea:not(:disabled), summary, iframe, [contenteditable]:not([contenteditable="false"]), [tabindex]:not([tabindex^="-"])';
+  var overlayInertState = new WeakMap();
+
+  function overlayChain(trigger, run) {
+    return function (e) {
+      if (trigger.props.onClick) trigger.props.onClick(e);
+      if (!e || !e.defaultPrevented) run();
+    };
+  }
+
+  function overlayFocusables(panel) {
+    return Array.prototype.filter.call(panel.querySelectorAll(OVERLAY_FOCUSABLE), function (el) {
+      return !el.closest('[inert], [hidden]') && el.getClientRects().length > 0;
+    });
+  }
+
+  function overlayTrap(e, panel) {
+    var f = overlayFocusables(panel), a = document.activeElement;
+    if (!f.length) { e.preventDefault(); panel.focus(); return; }
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && (a === first || a === panel)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+  }
+
+  function overlayInert(root) {
+    var held = [];
+    // The toaster stays live, so a sibling that holds it is covered child by child.
+    function cover(el) {
+      if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.classList.contains('gds-toaster')) return;
+      if (el.querySelector('.gds-toaster')) { Array.prototype.forEach.call(el.children, cover); return; }
+      var s = overlayInertState.get(el);
+      if (s) s.n++;
+      else { overlayInertState.set(el, { n: 1, was: el.inert }); el.inert = true; }
+      held.push(el);
+    }
+    for (var node = root; node && node !== document.body; node = node.parentNode) {
+      var kids = node.parentNode ? node.parentNode.children : [];
+      for (var i = 0; i < kids.length; i++) if (kids[i] !== node) cover(kids[i]);
+    }
+    return function () {
+      held.forEach(function (el) {
+        var s = overlayInertState.get(el);
+        if (!s || --s.n) return;
+        overlayInertState.delete(el);
+        el.inert = s.was;
+      });
+    };
+  }
+
   // react/shared/feedback.js
   var ALERT_ICON = { neutral: 'info', info: 'info', success: 'success', warning: 'warning', danger: 'danger' };
 
@@ -3126,24 +3176,21 @@
     useEffect(function () {
       if (!open) return;
       back.current = document.activeElement;
-      var f = panel.current.querySelector('[data-autofocus], input, select, textarea, .gds-dialog-foot button');
+      var f = panel.current.querySelector('[data-autofocus], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), .gds-dialog-foot button');
+      var release = overlayInert(panel.current.parentNode);
       (f || panel.current).focus({ preventScroll: true });
-      return function () { if (back.current && back.current.focus) back.current.focus(); };
+      return function () { release(); if (back.current && back.current.focus) back.current.focus(); };
     }, [open]);
 
     function onKey(e) {
       if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); return; }
       if (e.key !== 'Tab') return;
-      var f = panel.current.querySelectorAll('button:not(:disabled), input:not(:disabled), select, textarea, a[href], [tabindex="0"]');
-      if (!f.length) return;
-      var first = f[0], last = f[f.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      overlayTrap(e, panel.current);
     }
     function close() { setOpen(false); }
 
     return h(React.Fragment, null,
-      p.trigger && React.cloneElement(p.trigger, { onClick: function () { setOpen(true); }, 'aria-haspopup': 'dialog' }),
+      p.trigger && React.cloneElement(p.trigger, { onClick: overlayChain(p.trigger, function () { setOpen(true); }), 'aria-haspopup': 'dialog' }),
       open && h('div', { className: cx('gds-overlay', p.side && 'gds-overlay--' + p.side), onPointerDown: function (e) { if (e.target === e.currentTarget && !p.alert) close(); } },
         h('div', {
           ref: panel, role: p.alert ? 'alertdialog' : 'dialog', 'aria-modal': true,

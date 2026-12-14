@@ -8,24 +8,21 @@ function Dialog(p) {
   useEffect(function () {
     if (!open) return;
     back.current = document.activeElement;
-    var f = panel.current.querySelector('[data-autofocus], input, select, textarea, .gds-dialog-foot button');
+    var f = panel.current.querySelector('[data-autofocus], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), .gds-dialog-foot button');
+    var release = overlayInert(panel.current.parentNode);
     (f || panel.current).focus({ preventScroll: true });
-    return function () { if (back.current && back.current.focus) back.current.focus(); };
+    return function () { release(); if (back.current && back.current.focus) back.current.focus(); };
   }, [open]);
 
   function onKey(e) {
     if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); return; }
     if (e.key !== 'Tab') return;
-    var f = panel.current.querySelectorAll('button:not(:disabled), input:not(:disabled), select, textarea, a[href], [tabindex="0"]');
-    if (!f.length) return;
-    var first = f[0], last = f[f.length - 1];
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    overlayTrap(e, panel.current);
   }
   function close() { setOpen(false); }
 
   return h(React.Fragment, null,
-    p.trigger && React.cloneElement(p.trigger, { onClick: function () { setOpen(true); }, 'aria-haspopup': 'dialog' }),
+    p.trigger && React.cloneElement(p.trigger, { onClick: overlayChain(p.trigger, function () { setOpen(true); }), 'aria-haspopup': 'dialog' }),
     open && h('div', { className: cx('gds-overlay', p.side && 'gds-overlay--' + p.side), onPointerDown: function (e) { if (e.target === e.currentTarget && !p.alert) close(); } },
       h('div', {
         ref: panel, role: p.alert ? 'alertdialog' : 'dialog', 'aria-modal': true,

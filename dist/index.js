@@ -503,6 +503,15 @@ import * as React from 'react';
     if (INPUT_KEYS_MOVE.indexOf(e.key) >= 0 || (typeahead && e.key.length === 1)) e.preventDefault();
   }
 
+  // Ids of the hint or error text plus the ones passed in nativeProps, space separated, no duplicates.
+  function inputDescribedBy(p, id) {
+    var ids = [];
+    ((p.nativeProps && p.nativeProps['aria-describedby']) || '').split(/\s+/).concat((p.error || p.hint) ? [id + '-d'] : []).forEach(function (x) {
+      if (x && ids.indexOf(x) < 0) ids.push(x);
+    });
+    return ids.length ? ids.join(' ') : undefined;
+  }
+
   // Native attributes of the field element. Later sources win: defaults, then nativeProps, then the top-level props.
   function inputAttrs(p, id, defaults) {
     return Object.assign({}, defaults, p.nativeProps, inputDefined({
@@ -513,7 +522,7 @@ import * as React from 'react';
       readOnly: p.locked || undefined, 'aria-readonly': p.locked || undefined,
       'aria-label': p['aria-label'], 'data-testid': p['data-testid'],
       'aria-invalid': p.error ? true : undefined,
-      'aria-describedby': (p.error || p.hint) ? id + '-d' : undefined,
+      'aria-describedby': inputDescribedBy(p, id),
       onBlur: inputBoth(p, 'onBlur'), onFocus: inputBoth(p, 'onFocus'), onKeyDown: inputBoth(p, 'onKeyDown')
     }));
   }

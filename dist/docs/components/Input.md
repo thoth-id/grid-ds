@@ -14,7 +14,7 @@ Props are the same on every variation:
 - `size`: `sm`, `md` or `lg`, the scale of `Button`. `md` follows the density; in the App variant text is 16px so iOS does not zoom.
 - `className` and `style` go to the outer wrapper. `ref` points to the native element.
 - `maxLength` and `minLength` on `Input`, `Input.Password`, `Input.Search` and `Input.TextArea`.
-- `nativeProps`: rare native attributes (`inputMode`, `enterKeyHint`, `pattern`, `form`, `tabIndex`, `aria-*`, `data-*`, `onPaste`...). A prop never lives in both places: repeating a top-level prop inside `nativeProps` is a type error, and so is `type` on `Input`.
+- `nativeProps`: rare native attributes (`inputMode`, `enterKeyHint`, `pattern`, `form`, `tabIndex`, `aria-*`, `data-*`, `onPaste`...). An `aria-describedby` there is joined with the hint or error id, not replaced. A prop never lives in both places: repeating a top-level prop inside `nativeProps` is a type error, and so is `type` on `Input`.
 
 States:
 - `required` sets `required` and `aria-required`.

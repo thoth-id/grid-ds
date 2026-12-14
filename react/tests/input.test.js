@@ -125,6 +125,16 @@ window.__tests['input'] = async function () {
   var wrap = r.closest('.gds-field');
   is('wrapper', [wrap.classList.contains('outer'), wrap.style.width, r.classList.contains('outer')], [true, '123px', false]);
 
+  box = mount(w, h('div', null,
+    h(G.Input, { 'aria-label': 'D1', hint: 'Help', nativeProps: { 'aria-describedby': 'ext1 ext2' } }),
+    h(G.Input, { 'aria-label': 'D2', nativeProps: { 'aria-describedby': 'ext1' } }),
+    h(G.Input, { 'aria-label': 'D3', error: 'Bad', hint: 'Help' })));
+  await wait();
+  var dd = box.querySelectorAll('input'), d1 = dd[0].getAttribute('aria-describedby').split(' ');
+  is('describedby_merge', [d1.length, d1.indexOf('ext1') === 0, d1.indexOf('ext2') === 1, !!d.getElementById(d1[2]), new Set(d1).size === d1.length], [3, true, true, true, true]);
+  is('describedby_native_only', dd[1].getAttribute('aria-describedby'), 'ext1');
+  is('describedby_own_only', !!d.getElementById(dd[2].getAttribute('aria-describedby')), true);
+
   w = frame('InputNumber'); d = w.document; G = w.Grid; h = w.React.createElement;
   var qty = byLabel(w, 'Quantity'), btns = qty.closest('.gds-num').querySelectorAll('button');
   is('number_start', [qty.value, qty.getAttribute('role')], ['3', 'spinbutton']);

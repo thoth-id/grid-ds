@@ -5793,6 +5793,8 @@ import * as React from 'react';
       if (p.onChange) p.onChange(v);
     }
     wheel.current = function (e) {
+      if (document.activeElement !== dial.current || !e.deltaY) return;
+      if (e.deltaY > 0 ? value <= min : value >= max) return;
       e.preventDefault();
       commit(value + (e.deltaY < 0 ? 1 : -1) * step * (e.shiftKey ? 1 : 5));
     };

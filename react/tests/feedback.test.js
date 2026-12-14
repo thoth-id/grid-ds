@@ -119,3 +119,46 @@ window.__tests['notify'] = async function () {
   host.remove();
   return out;
 };
+
+window.__tests['toast-dismiss'] = async function () {
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms || 60); }); };
+  var w = frame('Toaster'), d = w.document, G = w.Grid, out = {};
+  var calls = { api: 0, timeout: 0, user: 0, pushed: 0 };
+  function titles() { return Array.prototype.map.call(d.querySelectorAll('.gds-toast-title'), function (n) { return n.textContent; }); }
+  await wait(100);
+
+  var a = G.toast({ title: 'api', duration: Infinity, onDismiss: function () { calls.api++; } });
+  await wait();
+  out.returnsId = typeof a === 'number' && titles().indexOf('api') >= 0;
+  out.hasDismiss = typeof G.toast.dismiss === 'function';
+  G.toast.dismiss(a);
+  await wait();
+  out.apiClosed = titles().indexOf('api') < 0 && calls.api === 1;
+  G.toast.dismiss(a);
+  G.toast.dismiss(99999);
+  await wait();
+  out.secondDismissNoop = calls.api === 1;
+
+  G.toast({ title: 'timeout', duration: 80, onDismiss: function () { calls.timeout++; } });
+  await wait(200);
+  out.timeoutClosed = titles().indexOf('timeout') < 0 && calls.timeout === 1;
+
+  G.toast({ title: 'user', duration: Infinity, onDismiss: function () { calls.user++; } });
+  await wait();
+  var box = Array.prototype.filter.call(d.querySelectorAll('.gds-toast'), function (n) { return n.textContent.indexOf('user') >= 0; })[0];
+  box.querySelector('button[aria-label]:last-child').click();
+  await wait();
+  out.userClosed = titles().indexOf('user') < 0 && calls.user === 1;
+
+  var first = G.toast({ title: 'first', duration: Infinity, onDismiss: function () { calls.pushed++; } });
+  G.toast({ title: 'p2', duration: Infinity });
+  G.toast({ title: 'p3', duration: Infinity });
+  G.toast({ title: 'p4', duration: Infinity });
+  await wait();
+  out.pushedOut = titles().indexOf('first') < 0 && calls.pushed === 1;
+  out.maxThree = d.querySelectorAll('.gds-toast').length === 3;
+  G.toast.dismiss(first);
+  await wait();
+  out.pushedOnce = calls.pushed === 1;
+  return out;
+};

@@ -8272,16 +8272,26 @@
 
   function emitToasts() { toasts.subs.forEach(function (f) { f(toasts.items.slice()); }); }
 
-  function dismissToast(id) { toasts.items = toasts.items.filter(function (t) { return t.id !== id; }); emitToasts(); }
+  function dismissToast(id) {
+    var gone = toasts.items.filter(function (t) { return t.id === id; });
+    if (!gone.length) return;
+    toasts.items = toasts.items.filter(function (t) { return t.id !== id; });
+    emitToasts();
+    if (gone[0].onDismiss) gone[0].onDismiss();
+  }
 
   function toast(t) {
     var id = ++toasts.id;
     var item = Object.assign({ id: id, tone: 'neutral', duration: 5000 }, typeof t === 'string' ? { title: t } : t);
-    toasts.items = toasts.items.concat(item).slice(-3);
+    var all = toasts.items.concat(item);
+    toasts.items = all.slice(-3);
     emitToasts();
+    all.slice(0, -3).forEach(function (old) { if (old.onDismiss) old.onDismiss(); });
     if (item.duration !== Infinity) setTimeout(function () { dismissToast(id); }, item.duration);
     return id;
   }
+
+  toast.dismiss = dismissToast;
 
   function Toaster() {
     var t = useT();

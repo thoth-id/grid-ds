@@ -1,6 +1,7 @@
 /* @after Progress */
 .gds-padgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(var(--gds-min,190px),1fr));border-top:1px solid var(--gds-line);border-left:1px solid var(--gds-line)}
 .gds-pad-cell{position:relative;display:flex;box-sizing:border-box;min-width:0;border:1px solid var(--gds-line);background:var(--gds-bg)}
+.gds-padgrid[hidden],.gds-pad-cell[hidden],.gds-pad[hidden]{display:none}
 .gds-padgrid>.gds-pad-cell{border:0;border-right:1px solid var(--gds-line);border-bottom:1px solid var(--gds-line)}
 .gds-pad{position:relative;display:flex;flex:1;flex-direction:column;justify-content:space-between;gap:var(--gds-space-4);box-sizing:border-box;min-width:0;min-height:88px;margin:0;padding:var(--gds-space-3) var(--gds-space-4);border:0;border-radius:var(--gds-radius-none);background:transparent;color:var(--gds-ink);font:400 var(--gds-fs)/20px var(--gds-font-sans);text-align:left;cursor:pointer;transition:background-color var(--gds-fast) var(--gds-ease)}
 .gds-pad:hover{background:var(--gds-surface-hover)}

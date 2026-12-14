@@ -122,3 +122,23 @@ window.__tests['accordion'] = async function () {
   out.toggled = panels[0].inert === true && panels[1].inert === false;
   return out;
 };
+
+window.__tests['hiddenAttr'] = async function () {
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms || 60); }); };
+  var w = frame('Pad'), d = w.document, G = w.Grid, h = w.React.createElement;
+  var host = d.createElement('div');
+  d.body.appendChild(host);
+  var root = w.ReactDOM.createRoot(host);
+  root.render(h('div', null,
+    h('div', { className: 'gds-padgrid', hidden: true, id: 'a' }),
+    h('div', { className: 'gds-acc-panel', hidden: true, id: 'b' }),
+    h(G.Button, { hidden: true, id: 'c' }, 'x'),
+    h('form', { className: 'gds-form', hidden: true, id: 'd' })));
+  await wait();
+  var out = {};
+  ['a', 'b', 'c', 'd'].forEach(function (k) { out[k] = w.getComputedStyle(host.querySelector('#' + k)).display; });
+  out.ok = ['a', 'b', 'c', 'd'].every(function (k) { return out[k] === 'none'; });
+  root.unmount();
+  host.remove();
+  return out;
+};

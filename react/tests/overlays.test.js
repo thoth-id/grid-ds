@@ -150,3 +150,67 @@ window.__tests['dialogToaster'] = async function () {
   out.nestedRestored = !d.querySelector('[inert]');
   return out;
 };
+
+window.__tests['popover'] = async function () {
+  var k = overlaysKit(frame('Popover')), d = k.d, h = k.h, G = k.G, out = {};
+  var clicks = 0, veto = false;
+  var m = k.mount(h('div', { id: 'pop-app' },
+    h(G.Popover, { label: 'Form', trigger: h('button', { id: 'pop-trg', onClick: function (e) { clicks++; if (veto) e.preventDefault(); } }, 'Open') },
+      h('input', { id: 'pop-in', 'aria-label': 'in' }), h('button', { id: 'pop-last' }, 'Last')),
+    h(G.Popover, { label: 'Text', trigger: h('button', { id: 'pop-trg2' }, 'Text') }, h('p', null, 'No controls')),
+    h('button', { id: 'pop-out' }, 'Outside')));
+  await k.wait(100);
+  var trg = d.getElementById('pop-trg'), out1 = d.getElementById('pop-out');
+  function pop() { return d.querySelector('#pop-app [role=dialog]'); }
+
+  trg.focus(); trg.click(); await k.wait();
+  out.opens = !!pop();
+  out.triggerOnClickCalled = clicks === 1;
+  out.focusMovesIn = d.activeElement === d.getElementById('pop-in');
+  k.key(pop(), 'Escape'); await k.wait();
+  out.escapeCloses = !pop();
+  out.focusReturnsToTrigger = d.activeElement === trg;
+
+  trg.click(); await k.wait();
+  d.getElementById('pop-last').focus();
+  out.shiftTabBackToTriggerStaysOpen = (trg.focus(), await k.wait(), !!pop());
+  d.getElementById('pop-in').focus();
+  out1.focus(); await k.wait();
+  out.tabOutCloses = !pop();
+  out.focusStaysOutside = d.activeElement === out1;
+
+  veto = true; trg.click(); await k.wait();
+  out.preventDefaultKeepsClosed = clicks === 3 && !pop();
+  veto = false;
+
+  d.getElementById('pop-trg2').click(); await k.wait();
+  out.panelFocusedWithoutControls = d.activeElement === pop() && pop().getAttribute('tabindex') === '-1';
+  d.getElementById('pop-trg2').click(); await k.wait();
+  out.toggleCloses = !pop();
+  out.toggleFocusReturns = d.activeElement === d.getElementById('pop-trg2') || d.activeElement === d.body;
+  m.unmount();
+  return out;
+};
+
+window.__tests['popoverDefaultOpen'] = async function () {
+  var k = overlaysKit(frame('Popover')), d = k.d, h = k.h, G = k.G, out = {};
+  var m = k.mount(h(k.w.React.StrictMode, null, h('div', { id: 'pdo-app' },
+    h('button', { id: 'pdo-before' }, 'Before'),
+    h(G.Popover, { defaultOpen: true, label: 'Default', trigger: h('button', { id: 'pdo-trg' }, 'Open') }, h('input', { id: 'pdo-in', 'aria-label': 'in' })))));
+  d.getElementById('pdo-before') && d.getElementById('pdo-before').focus();
+  await k.wait(100);
+  var before = d.getElementById('pdo-before');
+  before.focus(); await k.wait();
+  var pop = function () { return d.querySelector('#pdo-app [role=dialog]'); };
+  out.openOnMount = !!pop();
+  out.focusNotStolen = d.activeElement === before;
+  k.key(pop(), 'Escape'); await k.wait();
+  out.closeWithoutFocusDoesNotMoveFocus = !pop() && d.activeElement === before;
+  var trg = d.getElementById('pdo-trg');
+  trg.click(); await k.wait();
+  out.laterOpenMovesFocus = d.activeElement === d.getElementById('pdo-in');
+  k.key(pop(), 'Escape'); await k.wait();
+  out.laterCloseReturnsFocus = d.activeElement === trg;
+  m.unmount();
+  return out;
+};

@@ -142,3 +142,20 @@ window.__tests['hiddenAttr'] = async function () {
   host.remove();
   return out;
 };
+
+window.__tests['minSizes'] = async function () {
+  var w = frame('InputCheckbox'), d = w.document, out = {};
+  ['compact', 'default', 'comfortable'].forEach(function (dens) {
+    if (dens === 'default') d.documentElement.removeAttribute('data-gds-density'); else d.documentElement.setAttribute('data-gds-density', dens);
+    var sw = d.querySelector('.gds-switch'), k = d.createElement('kbd');
+    k.className = 'gds-kbd';
+    k.textContent = 'K';
+    d.body.appendChild(k);
+    var cs = w.getComputedStyle(sw, '::after'), hit = parseFloat(cs.height);
+    out[dens] = { hit: hit, kbd: parseFloat(w.getComputedStyle(k).fontSize) };
+    k.remove();
+  });
+  d.documentElement.removeAttribute('data-gds-density');
+  out.ok = ['compact', 'default', 'comfortable'].every(function (k) { return out[k].hit >= 24 && out[k].kbd >= 12; });
+  return out;
+};

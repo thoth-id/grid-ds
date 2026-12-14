@@ -8,7 +8,7 @@
 .gds-link:hover{text-decoration-color:var(--gds-ink)}
 .gds-link:focus-visible{outline:2px solid var(--gds-focus);outline-offset:2px}
 .gds-code{padding:1px 4px;border:1px solid var(--gds-line);background:var(--gds-surface);font:400 calc(var(--gds-fs) - 1px)/1 var(--gds-font-mono)}
-.gds-kbd{display:inline-block;box-sizing:border-box;min-width:calc(var(--gds-fs) + 6px);padding:3px 5px;border:1px solid var(--gds-line-strong);border-bottom-width:2px;background:var(--gds-bg);font:500 calc(var(--gds-fs) - 2px)/1 var(--gds-font-mono);text-align:center}
+.gds-kbd{display:inline-block;box-sizing:border-box;min-width:calc(var(--gds-fs) + 6px);padding:3px 5px;border:1px solid var(--gds-line-strong);border-bottom-width:2px;background:var(--gds-bg);font:500 max(12px,calc(var(--gds-fs) - 2px))/1 var(--gds-font-mono);text-align:center}
 .gds-quote{margin:0;padding-left:var(--gds-space-4);border-left:2px solid var(--gds-ink);font-size:16px;line-height:24px}
 .gds-pre{margin:0;padding:var(--gds-space-3) var(--gds-space-4);overflow:auto;border:1px solid var(--gds-line);background:var(--gds-surface);font:400 calc(var(--gds-fs) - 1px)/var(--gds-lh) var(--gds-font-mono)}
 @media (prefers-reduced-motion:reduce){

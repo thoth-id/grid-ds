@@ -1,7 +1,7 @@
 .gds-switch-row{display:inline-flex;align-items:center;gap:var(--gds-space-2);min-height:var(--gds-sw-hit,0);font-size:var(--gds-fs)}
 .gds-switch-row.is-disabled{opacity:.45}
 .gds-switch{position:relative;flex:none;box-sizing:border-box;width:32px;height:18px;margin:0;padding:2px;border:1px solid var(--gds-line-strong);border-radius:var(--gds-radius-none);background:var(--gds-surface-pressed);cursor:pointer;transition:background-color var(--gds-fast) var(--gds-ease),border-color var(--gds-fast) var(--gds-ease)}
-.gds-switch::after{content:"";position:absolute;inset:var(--gds-sw-inset,0)}
+.gds-switch::after{content:"";position:absolute;inset:var(--gds-sw-inset,-4px 0)}
 .gds-switch:disabled{cursor:not-allowed}
 .gds-switch:focus-visible{outline:2px solid var(--gds-focus);outline-offset:2px}
 .gds-switch-thumb{display:block;width:12px;height:12px;background:var(--gds-ink-muted);transition:transform var(--gds-fast) var(--gds-ease),background-color var(--gds-fast) var(--gds-ease)}

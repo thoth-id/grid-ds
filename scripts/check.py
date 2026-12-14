@@ -1,6 +1,6 @@
 """Render component previews in headless Chrome and report errors, test results and a screenshot.
 
-usage: python3 -I scripts/check.py <suite|all> [--theme light|dark] [--comp A,B] [--test a,b] [--density compact|comfortable] [--width 900] [--tag name]
+usage: python3 -I scripts/check.py <suite|all> [--theme light|dark] [--comp A,B] [--test a,b] [--density compact|comfortable] [--width 900] [--tag name] [--react 18|19]
 - Builds the whole bundle into harness/<suite>/.
 - Previews: the ones that the tests of the suite open with frame('<Name>'), in the order the tests open them (a preview that animates only
   while on screen, like Meter, must be near the top), then any other preview whose name a test writes as a string, or the ones in --comp.
@@ -13,16 +13,19 @@ import argparse, html, json, os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from assemble import build
 from layout import ROOT, previews, suites, test_file
+from react import scripts as react_scripts
 
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 a = argparse.ArgumentParser()
 a.add_argument('target', help='a test suite (a file in react/tests) or all'); a.add_argument('--theme', default='light'); a.add_argument('--comp'); a.add_argument('--test')
 a.add_argument('--density'); a.add_argument('--width', type=int, default=900); a.add_argument('--tag', help='output folder suffix, so parallel runs do not overwrite each other')
+a.add_argument('--react', choices=['18', '19'], default='18', help='React version the previews load')
 o = a.parse_args()
 if o.target != 'all' and o.target not in suites():
     sys.exit(f'unknown suite {o.target}; use one of: all, ' + ', '.join(suites()))
-out = f'{ROOT}/harness/{o.target}' + (f'-{o.tag}' if o.tag else '')
+out = f'{ROOT}/harness/{o.target}' + (f'-{o.tag}' if o.tag else '') + ('-r19' if o.react == '19' else '')
 build(out)
+react = react_scripts(out, o.react)
 folders = previews()
 test = ''.join(open(test_file(g)).read() + '\n' for g in (suites() if o.target == 'all' else [o.target]))
 units = o.test.split(',') if o.test else ['all'] if o.target == 'all' else re.findall(r"window\.__tests\['(\w+)'\]", test)
@@ -54,7 +57,7 @@ for c in comps:
     hgt = int(re.search(r'height=(\d+)', src).group(1))
     blocks.append((c, hgt, style, body)); total += hgt + 24
 frames = ''.join(f'<iframe id="f-{c}" style="display:block;width:100%;height:{hgt}px;border:0;border-bottom:4px solid #f0f" srcdoc="{html.escape(page)}"></iframe>'
-                 for c, hgt, page in [(c, hgt, f'<!doctype html><html data-gds-theme="{o.theme}"' + (f' data-gds-density="{o.density}"' if o.density else '') + f'><head><meta charset="utf-8"><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="bundle.css"><style>body{{margin:0;padding:16px;background:var(--gds-bg);color:var(--gds-ink);font-family:var(--gds-font-sans)}}{st}</style><script>window.__errors=[];var ce=console.error;console.error=function(){{__errors.push([].map.call(arguments,String).join(" ").slice(0,300));ce.apply(console,arguments)}};window.onerror=function(m){{__errors.push(String(m))}};</script><script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script><script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script><script src="bundle.js"></script></head><body>{b}</body></html>') for c, hgt, st, b in blocks])
+                 for c, hgt, page in [(c, hgt, f'<!doctype html><html data-gds-theme="{o.theme}"' + (f' data-gds-density="{o.density}"' if o.density else '') + f'><head><meta charset="utf-8"><link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="bundle.css"><style>body{{margin:0;padding:16px;background:var(--gds-bg);color:var(--gds-ink);font-family:var(--gds-font-sans)}}{st}</style><script>window.__errors=[];var ce=console.error;console.error=function(){{__errors.push([].map.call(arguments,String).join(" ").slice(0,300));ce.apply(console,arguments)}};window.onerror=function(m){{__errors.push(String(m))}};</script>{react}<script src="bundle.js"></script></head><body>{b}</body></html>') for c, hgt, st, b in blocks])
 page = f'''<!doctype html><html><head><meta charset="utf-8"><base href="file://{out}/"></head><body style="margin:0;width:{o.width}px">{frames}
 <pre id="__out"></pre><script>
 window.frame = function (name) {{ return document.getElementById('f-' + name).contentWindow; }};

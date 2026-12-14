@@ -34,11 +34,11 @@ def previews(theme, density=None):
     return not bad, f'{len(j["errors"])} previews' if not bad else json.dumps(bad, indent=1)[:3000]
 
 
-def parts():
+def parts(react='18'):
     names = suites()
     failed = []
     for g in names:
-        _, out = run(['scripts/check.py', g])
+        _, out = run(['scripts/check.py', g, '--react', react])
         if 'THREW' in out or 'Uncaught' in out or 'no result' in out: failed.append(g)
     return not failed, f'{len(names)} test suites' if not failed else 'failed: ' + ', '.join(failed)
 
@@ -61,7 +61,7 @@ def main():
     steps += [(f'previews {t}', lambda t=t: previews(t)) for t in ('light', 'dark')]
     if not o.quick:
         steps += [(f'previews {t} {d}', lambda t=t, d=d: previews(t, d)) for t in ('light', 'dark') for d in ('compact', 'comfortable')]
-    steps += [('standalone css', standalone), ('test suites', parts), ('pwa templates', lambda: node('pwa/check.mjs')),
+    steps += [('standalone css', standalone), ('test suites', parts), ('test suites react 19', lambda: parts('19')), ('pwa templates', lambda: node('pwa/check.mjs')),
               ('accessibility', lambda: (lambda r: (r[0] == 0, r[1].strip().splitlines()[-1]))(run(['scripts/a11y.py'])))]
     if not o.quick:
         steps.append(('screenshots', lambda: (lambda r: (r[0] == 0, r[1].strip()[-1500:]))(run(['scripts/visual.py', 'check']))))

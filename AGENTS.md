@@ -25,6 +25,7 @@ Read before changing anything:
 - Every text a component writes goes through `t('<key>')` with a row in the `STRINGS` table in `react/shared/i18n.js` (English and pt-BR with correct accents) and in the `GridStringKey` union in `react/shared/i18n.d.ts`.
 - Tokens only (`var(--gds-ink)`, `var(--gds-line)`...), no hard-coded colours. Radius 0 except radio dots and the record mark. No shadows outside floating layers, no gradients, no glow.
 - New Material Symbols names go in the sorted `&icon_names=` list in `core/base.css`, or they render as text.
+- Code must work on React 18 and 19 (`check.py <suite> --react 19`; verify.py runs the suites on both).
 - Types in `.d.ts` with no `any`. Keyboard, ARIA and pointer support like Radix.
 - Previews that move must stay still when `window.__GRID_STILL` is true.
 

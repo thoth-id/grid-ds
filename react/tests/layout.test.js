@@ -111,3 +111,14 @@ window.__tests['templates'] = async function () {
   out.header = !!frame('PageHeader').document.querySelector('.gds-pageheader-tabs [role=tab]');
   return out;
 };
+
+window.__tests['accordion'] = async function () {
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms || 60); }); };
+  var w = frame('Accordion'), d = w.document;
+  var panels = d.querySelectorAll('.gds-acc-panel');
+  var out = { openFirst: panels[0].inert === false, closedRest: panels[1].inert === true && panels[2].inert === true };
+  d.querySelectorAll('.gds-acc-trigger')[1].click();
+  await wait();
+  out.toggled = panels[0].inert === true && panels[1].inert === false;
+  return out;
+};

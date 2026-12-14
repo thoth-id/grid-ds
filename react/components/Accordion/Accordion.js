@@ -14,7 +14,13 @@ function Accordion(p) {
       h('h3', { className: 'gds-acc-h' },
         h('button', { type: 'button', id: id + 'b', className: 'gds-acc-trigger', 'aria-expanded': open, 'aria-controls': id + 'p', disabled: it.disabled, onClick: function () { toggle(it.value); } },
           h('span', null, it.title), h(Icon, { name: 'caret', className: 'gds-acc-icon' }))),
-      h('div', { id: id + 'p', role: 'region', 'aria-labelledby': id + 'b', className: 'gds-acc-panel', inert: open ? undefined : '' },
-        h('div', { className: 'gds-acc-inner' }, h('div', { className: 'gds-acc-content' }, it.content))));
+      h(AccordionPanel, { id: id + 'p', labelledBy: id + 'b', open: open }, it.content));
   }));
+}
+
+function AccordionPanel(p) {
+  var ref = useRef(null);
+  useEffect(function () { ref.current.inert = !p.open; }, [p.open]);
+  return h('div', { ref: ref, id: p.id, role: 'region', 'aria-labelledby': p.labelledBy, className: 'gds-acc-panel' },
+    h('div', { className: 'gds-acc-inner' }, h('div', { className: 'gds-acc-content' }, p.children)));
 }

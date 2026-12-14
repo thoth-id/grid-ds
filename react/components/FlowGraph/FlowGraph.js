@@ -57,7 +57,7 @@ function FlowGraph(p) {
     setGeo(next);
   }
 
-  React.useLayoutEffect(measure);
+  useIsoLayoutEffect(measure);
 
   useEffect(function () {
     if (typeof ResizeObserver === 'undefined') return;

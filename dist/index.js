@@ -422,6 +422,8 @@ import * as ReactDOM from 'react-dom';
   }
 
   // react/shared/hooks.js
+  var useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : React.useLayoutEffect;
+
   function useDismiss(ref, open, close) {
     useEffect(function () {
       if (!open) return;
@@ -1474,7 +1476,7 @@ import * as ReactDOM from 'react-dom';
     useHoldGuard(rootRef);
   useEffect(function () { return function () { if (stopDrag.current) stopDrag.current(); }; }, []);
 
-    React.useLayoutEffect(function () {
+    useIsoLayoutEffect(function () {
       var id = focusId.current;
       if (id == null) return;
       focusId.current = null;
@@ -2904,7 +2906,7 @@ import * as ReactDOM from 'react-dom';
     var ref = useRef(null);
     var empty = !value.trim();
 
-    React.useLayoutEffect(function () {
+    useIsoLayoutEffect(function () {
       var el = ref.current, cs = getComputedStyle(el);
       var frame = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
       var max = (parseFloat(cs.lineHeight) || 20) * (p.maxRows || 6) + frame;
@@ -2964,7 +2966,7 @@ import * as ReactDOM from 'react-dom';
     var last = msgs[msgs.length - 1];
     var lastId = last && last.id;
 
-    React.useLayoutEffect(function () {
+    useIsoLayoutEffect(function () {
       var el = box.current;
       if (el && (near.current || (last && last.own))) el.scrollTop = el.scrollHeight;
     }, [msgs.length]);
@@ -3439,7 +3441,7 @@ import * as ReactDOM from 'react-dom';
       setGeo(next);
     }
 
-    React.useLayoutEffect(measure);
+    useIsoLayoutEffect(measure);
 
     useEffect(function () {
       if (typeof ResizeObserver === 'undefined') return;
@@ -4560,7 +4562,7 @@ import * as ReactDOM from 'react-dom';
     inputReport(p, typeof found === 'string' ? found : '');
     var error = p.error || (typeof found === 'string' && (blurred || full) ? found : undefined);
 
-    React.useLayoutEffect(function () {
+    useIsoLayoutEffect(function () {
       var el = own.current;
       if (caret.current != null && el && document.activeElement === el) el.setSelectionRange(caret.current, caret.current);
       caret.current = null;
@@ -5621,7 +5623,7 @@ import * as ReactDOM from 'react-dom';
     var view = kanbanView(cols, drag);
 
     // FLIP: cards that changed slot start at their old position and slide to the new one.
-    React.useLayoutEffect(function () {
+    useIsoLayoutEffect(function () {
       var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var next = {}, board = boardRef.current, br = board.getBoundingClientRect(), sy = window.scrollY;
       Object.keys(els.current).forEach(function (id) {
@@ -7529,7 +7531,7 @@ import * as ReactDOM from 'react-dom';
     var order = drag ? moveItem(list, drag.from, drag.over) : list;
 
     // FLIP: items that changed slot start at their old position and slide to the new one.
-    React.useLayoutEffect(function () {
+    useIsoLayoutEffect(function () {
       var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       var next = {}, sx = window.scrollX, sy = window.scrollY;
       Object.keys(els.current).forEach(function (id) {
@@ -7963,7 +7965,7 @@ import * as ReactDOM from 'react-dom';
       return Object.assign({}, widths, w);
     }
     var aw = useState({}), autoW = aw[0], setAutoW = aw[1];
-    React.useLayoutEffect(function () {
+    useIsoLayoutEffect(function () {
       if (!resizable || !wrap.current) return;
       var el = wrap.current;
       function read() {
@@ -8026,7 +8028,7 @@ import * as ReactDOM from 'react-dom';
       b = Math.min(n, f + Math.ceil(vh / rh) + TABLE_OVERSCAN + 1);
       act = Math.max(a, Math.min(b - 1, active));
     }
-    React.useLayoutEffect(function () {
+    useIsoLayoutEffect(function () {
       var el = wrap.current;
       if (!virtual || !el) return;
       var tr = el.querySelector('tbody tr[data-index]'), th = el.querySelector('thead');
@@ -8379,7 +8381,7 @@ import * as ReactDOM from 'react-dom';
     var wrap = useRef(null), timer = useRef(0), auto = useId();
     var bottom = p.side === 'bottom';
     useEffect(function () { return function () { clearTimeout(timer.current); }; }, []);
-    React.useLayoutEffect(function () {
+    useIsoLayoutEffect(function () {
       if (!open) return;
       function place() {
         var r = wrap.current.getBoundingClientRect();

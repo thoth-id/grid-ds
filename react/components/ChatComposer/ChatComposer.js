@@ -5,7 +5,7 @@ function ChatComposer(p) {
   var ref = useRef(null);
   var empty = !value.trim();
 
-  React.useLayoutEffect(function () {
+  useIsoLayoutEffect(function () {
     var el = ref.current, cs = getComputedStyle(el);
     var frame = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
     var max = (parseFloat(cs.lineHeight) || 20) * (p.maxRows || 6) + frame;

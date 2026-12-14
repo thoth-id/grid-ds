@@ -129,7 +129,7 @@ function SchedGrid(p) {
   useHoldGuard(rootRef);
 useEffect(function () { return function () { if (stopDrag.current) stopDrag.current(); }; }, []);
 
-  React.useLayoutEffect(function () {
+  useIsoLayoutEffect(function () {
     var id = focusId.current;
     if (id == null) return;
     focusId.current = null;

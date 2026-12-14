@@ -54,7 +54,7 @@ var InputMask = inputField(function InputMask(p, ref) {
   inputReport(p, typeof found === 'string' ? found : '');
   var error = p.error || (typeof found === 'string' && (blurred || full) ? found : undefined);
 
-  React.useLayoutEffect(function () {
+  useIsoLayoutEffect(function () {
     var el = own.current;
     if (caret.current != null && el && document.activeElement === el) el.setSelectionRange(caret.current, caret.current);
     caret.current = null;

@@ -21,7 +21,7 @@ function Sortable(p) {
   var order = drag ? moveItem(list, drag.from, drag.over) : list;
 
   // FLIP: items that changed slot start at their old position and slide to the new one.
-  React.useLayoutEffect(function () {
+  useIsoLayoutEffect(function () {
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var next = {}, sx = window.scrollX, sy = window.scrollY;
     Object.keys(els.current).forEach(function (id) {

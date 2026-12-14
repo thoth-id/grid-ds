@@ -10,7 +10,7 @@ function Tooltip(p) {
   var wrap = useRef(null), timer = useRef(0), auto = useId();
   var bottom = p.side === 'bottom';
   useEffect(function () { return function () { clearTimeout(timer.current); }; }, []);
-  React.useLayoutEffect(function () {
+  useIsoLayoutEffect(function () {
     if (!open) return;
     function place() {
       var r = wrap.current.getBoundingClientRect();

@@ -56,7 +56,7 @@ function Table(p) {
     return Object.assign({}, widths, w);
   }
   var aw = useState({}), autoW = aw[0], setAutoW = aw[1];
-  React.useLayoutEffect(function () {
+  useIsoLayoutEffect(function () {
     if (!resizable || !wrap.current) return;
     var el = wrap.current;
     function read() {
@@ -119,7 +119,7 @@ function Table(p) {
     b = Math.min(n, f + Math.ceil(vh / rh) + TABLE_OVERSCAN + 1);
     act = Math.max(a, Math.min(b - 1, active));
   }
-  React.useLayoutEffect(function () {
+  useIsoLayoutEffect(function () {
     var el = wrap.current;
     if (!virtual || !el) return;
     var tr = el.querySelector('tbody tr[data-index]'), th = el.querySelector('thead');

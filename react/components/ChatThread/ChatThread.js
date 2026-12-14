@@ -7,7 +7,7 @@ function ChatThread(p) {
   var last = msgs[msgs.length - 1];
   var lastId = last && last.id;
 
-  React.useLayoutEffect(function () {
+  useIsoLayoutEffect(function () {
     var el = box.current;
     if (el && (near.current || (last && last.own))) el.scrollTop = el.scrollHeight;
   }, [msgs.length]);

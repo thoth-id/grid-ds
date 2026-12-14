@@ -1,3 +1,5 @@
+var useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : React.useLayoutEffect;
+
 function useDismiss(ref, open, close) {
   useEffect(function () {
     if (!open) return;

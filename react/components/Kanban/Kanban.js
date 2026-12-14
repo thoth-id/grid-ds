@@ -26,7 +26,7 @@ function Kanban(p) {
   var view = kanbanView(cols, drag);
 
   // FLIP: cards that changed slot start at their old position and slide to the new one.
-  React.useLayoutEffect(function () {
+  useIsoLayoutEffect(function () {
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var next = {}, board = boardRef.current, br = board.getBoundingClientRect(), sy = window.scrollY;
     Object.keys(els.current).forEach(function (id) {

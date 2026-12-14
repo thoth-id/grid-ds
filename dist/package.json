@@ -18,6 +18,8 @@
       "import": "./index.js"
     },
     "./grid.css": "./grid.css",
+    "./grid.local.css": "./grid.local.css",
+    "./fonts/*": "./fonts/*",
     "./tokens.css": "./tokens.css",
     "./tailwind.css": "./tailwind.css",
     "./tailwind.preset.js": "./tailwind.preset.cjs",
@@ -34,6 +36,8 @@
     "index.js",
     "index.d.ts",
     "grid.css",
+    "grid.local.css",
+    "fonts",
     "tokens.css",
     "tailwind.css",
     "tailwind.preset.cjs",

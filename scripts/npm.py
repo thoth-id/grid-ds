@@ -1,6 +1,6 @@
 """Write dist/: the @thoth-dev/grid-ds package (ES module, typings, CSS, Tailwind files, docs for AI agents) from the same sources as assemble.py.
 
-dist/README.md is written by hand; dist/design/ is the Claude Design export and stays out of the package (see `files`). Run package.py first."""
+dist/README.md is written by hand; dist/design/ is the Claude Design export and stays out of the package (see `files`). Run package.py first: it also writes dist/grid.local.css and dist/fonts/."""
 import json, os, re, shutil, sys, tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -28,6 +28,8 @@ package = {
     'exports': {
         '.': {'types': './index.d.ts', 'import': './index.js'},
         './grid.css': './grid.css',
+        './grid.local.css': './grid.local.css',
+        './fonts/*': './fonts/*',
         './tokens.css': './tokens.css',
         './tailwind.css': './tailwind.css',
         './tailwind.preset.js': './tailwind.preset.cjs',
@@ -36,7 +38,7 @@ package = {
     },
     'bin': {'grid-pwa': './bin/grid-pwa.mjs'},
     'sideEffects': ['*.css'],
-    'files': ['index.js', 'index.d.ts', 'grid.css', 'tokens.css', 'tailwind.css', 'tailwind.preset.cjs', 'bin', 'pwa', 'docs', 'components.json', 'llms.txt', 'llms-full.txt', 'skill', 'README.md', 'LICENSE'],
+    'files': ['index.js', 'index.d.ts', 'grid.css', 'grid.local.css', 'fonts', 'tokens.css', 'tailwind.css', 'tailwind.preset.cjs', 'bin', 'pwa', 'docs', 'components.json', 'llms.txt', 'llms-full.txt', 'skill', 'README.md', 'LICENSE'],
     'peerDependencies': {'react': '>=18', 'react-dom': '>=18'},
 }
 

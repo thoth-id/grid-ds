@@ -45,6 +45,16 @@ export function Signup() {
 
 `grid.css` has the fonts, tokens and every `g-*` style. Use `@thoth-dev/grid-ds/tokens.css` instead if you only want the tokens.
 
+### Self-hosted fonts
+
+`grid.css` loads IBM Plex and Material Symbols from Google Fonts. Use `grid.local.css` instead when the app has a strict CSP (`default-src 'self'`, no Google) or must work offline, such as a PWA:
+
+```ts
+import '@thoth-dev/grid-ds/grid.local.css'
+```
+
+It has the same tokens and styles, and its `@font-face` rules point at `fonts/*.woff2` relative to the stylesheet. Keep `fonts/` next to the file when you copy it, or serve `@thoth-dev/grid-ds/fonts/*` (exported) at the same relative path. The files are the IBM Plex Sans (400, 500, 600) and Mono (400, 500) `latin` and `latin-ext` subsets and one Material Symbols Sharp file with only the icons Grid uses; any other icon name renders as text. Add a name to the `&icon_names=` list in `core/base.css` and run `scripts/fonts.py`, then the build scripts. Licenses are in `fonts/`: OFL 1.1 for IBM Plex, Apache 2.0 for Material Symbols. Use one of `grid.css` and `grid.local.css`, not both.
+
 Set the theme and density on `<html>`:
 
 ```html

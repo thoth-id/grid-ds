@@ -92,6 +92,7 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 
 - In a new project, start from `package/`: `grid.css` (fonts, tokens and component styles) and a Tailwind v4 theme or v3 preset. See `package/README.md`.
 - Otherwise load `tokens.css`, the IBM Plex fonts and `components/bundle.css`. Set `data-gds-theme="light"` or `"dark"` on `<html>`.
+- `grid.css` loads IBM Plex and Material Symbols from Google Fonts. For an app with a strict CSP (`default-src 'self'`) or an offline PWA, use `grid.local.css` of the npm package with its `fonts/` folder beside it: the same styles with the fonts self-hosted. Its icon font has only the names in the `&icon_names=` list of `core/base.css`.
 - Choose the variant with `data-gds-density` on `<html>` (see Variants).
 - Wrap the app in `GridProvider` to set the language and locale (see Language).
 - The components here are plain React on `window.Grid`. In a codebase, keep the `g-*` classes and token names, and either keep the components hand-written or rebuild their behaviour on Radix primitives.

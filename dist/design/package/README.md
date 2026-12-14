@@ -5,7 +5,7 @@ Files here are generated from `tokens.json` and `components/bundle.css`. Copy th
 | File | What it is |
 | --- | --- |
 | `tokens.css` | Only the tokens as CSS variables, light and dark. |
-| `grid.css` | Fonts, tokens and every `g-*` component style. Use this or `tokens.css`, not both. |
+| `grid.css` | Fonts, tokens and every `gds-*` component style. Use this or `tokens.css`, not both. |
 | `tailwind.css` | Tailwind v4 theme: colours, type scale, square radius, `shadow-popover`, 4px spacing, `h-control-md`. |
 | `tailwind.preset.js` | The same for Tailwind v3 (`presets: [require('./tailwind.preset.js')]`). |
 
@@ -13,7 +13,7 @@ Files here are generated from `tokens.json` and `components/bundle.css`. Copy th
 
 1. Global stylesheet: `@import "./grid.css";` (Tailwind v4: `@import "tailwindcss";` first, `@import "./tailwind.css";` after).
 2. `<html data-gds-theme="light" data-gds-density="compact">`. Leave out `data-gds-density` for the Site variant, `comfortable` for touch apps.
-3. Components: either load `components/bundle.js` (plain React 18 on `window.Grid`) or rebuild them in the codebase on Radix primitives, keeping the `g-*` classes so `grid.css` styles them.
+3. Components: either load `components/bundle.js` (plain React 18 on `window.Grid`) or rebuild them in the codebase on Radix primitives, keeping the `gds-*` classes so `grid.css` styles them.
 
 ## Tailwind classes
 

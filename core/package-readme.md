@@ -13,7 +13,7 @@ Files here are generated from `tokens.json` and `components/bundle.css`. Copy th
 
 1. Global stylesheet: `@import "./grid.css";` (Tailwind v4: `@import "tailwindcss";` first, `@import "./tailwind.css";` after).
 2. `<html data-gds-theme="light" data-gds-density="compact">`. Leave out `data-gds-density` for the Site variant, `comfortable` for touch apps.
-3. Components: either load `components/bundle.js` (plain React 18 on `window.Grid`) or rebuild them in the codebase on Radix primitives, keeping the `gds-*` classes so `grid.css` styles them.
+3. Components: either load `components/bundle.js` (plain React 18 or 19 on `window.Grid`, with the `React` and `ReactDOM` globals loaded first) or rebuild them in the codebase on Radix primitives, keeping the `gds-*` classes so `grid.css` styles them.
 
 ## Tailwind classes
 

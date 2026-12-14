@@ -1,6 +1,7 @@
 /* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Accordion"},{"name":"ActionSheet"},{"name":"Agenda"},{"name":"Alert"},{"name":"AlertDialog"},{"name":"AppBar"},{"name":"AppShell"},{"name":"Avatar"},{"name":"Badge"},{"name":"Banner"},{"name":"BarChart"},{"name":"BottomSheet"},{"name":"Breadcrumb"},{"name":"Button"},{"name":"Calendar"},{"name":"Card"},{"name":"CardGrid"},{"name":"Carousel"},{"name":"ChannelStrip"},{"name":"ChatComposer"},{"name":"ChatMessage"},{"name":"ChatThread"},{"name":"CodeBlock"},{"name":"Command"},{"name":"CommandDialog"},{"name":"ContextMenu"},{"name":"DataList"},{"name":"DayView"},{"name":"Dialog"},{"name":"DownloadButton"},{"name":"DropdownMenu"},{"name":"EmptyState"},{"name":"Fader"},{"name":"FlowGraph"},{"name":"Form"},{"name":"Group"},{"name":"HoldButton"},{"name":"HoverCard"},{"name":"IconButton"},{"name":"Input"},{"name":"InputCheckbox"},{"name":"InputChoice"},{"name":"InputColor"},{"name":"InputCombobox"},{"name":"InputDate"},{"name":"InputDateRange"},{"name":"InputEmail"},{"name":"InputFile"},{"name":"InputMask"},{"name":"InputMultiSelect"},{"name":"InputNumber"},{"name":"InputOTP"},{"name":"InputPassword"},{"name":"InputPhoto"},{"name":"InputRadio"},{"name":"InputSearch"},{"name":"InputSelect"},{"name":"InputSlider"},{"name":"InputSwitch"},{"name":"InputTel"},{"name":"InputTextArea"},{"name":"InputTime"},{"name":"InputUrl"},{"name":"InstallPrompt"},{"name":"Kanban"},{"name":"Knob"},{"name":"LineChart"},{"name":"List"},{"name":"Menubar"},{"name":"Meter"},{"name":"MonthView"},{"name":"NavigationMenu"},{"name":"NotificationBell"},{"name":"NotificationCenter"},{"name":"NotificationPrompt"},{"name":"Pad"},{"name":"PadGrid"},{"name":"PageHeader"},{"name":"Pagination"},{"name":"PixPayment"},{"name":"Popover"},{"name":"Progress"},{"name":"QrCode"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"ScheduleToolbar"},{"name":"SegmentedControl"},{"name":"SendMatrix"},{"name":"Separator"},{"name":"Sheet"},{"name":"Sidebar"},{"name":"Skeleton"},{"name":"Sortable"},{"name":"Sparkline"},{"name":"Spectrum"},{"name":"Spinner"},{"name":"Stat"},{"name":"Stepper"},{"name":"TabBar"},{"name":"Table"},{"name":"TableToolbar"},{"name":"Tabs"},{"name":"TilePicker"},{"name":"Timeline"},{"name":"Toaster"},{"name":"Toggle"},{"name":"ToggleGroup"},{"name":"Toolbar"},{"name":"Tooltip"},{"name":"Transport"},{"name":"Tree"},{"name":"Waveform"},{"name":"WeekView"},{"name":"XYPad"}]} */
 (function () {
   var React = window.React;
+  var ReactDOM = window.ReactDOM;
   var h = React.createElement;
   var useState = React.useState, useRef = React.useRef, useEffect = React.useEffect, useId = React.useId;
 
@@ -8367,15 +8368,34 @@
   }
 
   // react/components/Tooltip/Tooltip.js
+  function tipInPortal(node) {
+    var dom = ReactDOM || window.ReactDOM;
+    return dom ? dom.createPortal(node, document.body) : node;
+  }
+
   function Tooltip(p) {
     var os = useState(!!p.defaultOpen), open = os[0], setOpen = os[1];
-    var timer = useRef(0), auto = useId();
+    var ps = useState(null), pos = ps[0], setPos = ps[1];
+    var wrap = useRef(null), timer = useRef(0), auto = useId();
+    var bottom = p.side === 'bottom';
     useEffect(function () { return function () { clearTimeout(timer.current); }; }, []);
+    React.useLayoutEffect(function () {
+      if (!open) return;
+      function place() {
+        var r = wrap.current.getBoundingClientRect();
+        var th = wrap.current.closest('[data-gds-theme]'), dn = wrap.current.closest('[data-gds-density]');
+        setPos({ left: r.left + r.width / 2, top: bottom ? r.bottom + 6 : r.top - 6, theme: th && th.getAttribute('data-gds-theme'), density: dn && dn.getAttribute('data-gds-density') });
+      }
+      place();
+      window.addEventListener('scroll', place, true);
+      window.addEventListener('resize', place);
+      return function () { window.removeEventListener('scroll', place, true); window.removeEventListener('resize', place); };
+    }, [open, bottom]);
     function show() { clearTimeout(timer.current); timer.current = setTimeout(function () { setOpen(true); }, p.delay == null ? 400 : p.delay); }
     function hide() { clearTimeout(timer.current); setOpen(false); }
-    return h('span', { className: 'gds-tip-wrap', onMouseEnter: show, onMouseLeave: hide, onFocus: show, onBlur: hide, onKeyDown: function (e) { if (e.key === 'Escape') hide(); } },
+    return h('span', { ref: wrap, className: 'gds-tip-wrap', onMouseEnter: show, onMouseLeave: hide, onFocus: show, onBlur: hide, onKeyDown: function (e) { if (e.key === 'Escape') hide(); } },
       React.cloneElement(p.children, { 'aria-describedby': open ? auto : undefined }),
-      open && h('span', { id: auto, role: 'tooltip', className: cx('gds-tip', p.side === 'bottom' && 'is-bottom') }, p.content));
+      open && tipInPortal(h('span', { id: auto, role: 'tooltip', className: cx('gds-tip', bottom && 'is-bottom'), 'data-gds-theme': pos ? pos.theme || undefined : undefined, 'data-gds-density': pos ? pos.density || undefined : undefined, style: pos ? { left: pos.left, top: pos.top } : { visibility: 'hidden' } }, p.content)));
   }
 
   // react/components/Transport/Transport.js

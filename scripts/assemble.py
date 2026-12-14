@@ -11,7 +11,7 @@ import argparse, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from layout import ROOT, DESIGN, sources
 
-HEAD = ('(function () {\n  var React = window.React;\n  var h = React.createElement;\n'
+HEAD = ('(function () {\n  var React = window.React;\n  var ReactDOM = window.ReactDOM;\n  var h = React.createElement;\n'
         '  var useState = React.useState, useRef = React.useRef, useEffect = React.useEffect, useId = React.useId;\n\n')
 TAIL = '  window.Grid = Object.assign(window.Grid || {}, {\n%s\n  });\n})();\n'
 GLOBAL = 'declare global {\n  interface Window {\n    Grid: {\n%s\n    };\n  }\n}\n'

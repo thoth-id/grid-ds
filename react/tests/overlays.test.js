@@ -214,3 +214,52 @@ window.__tests['popoverDefaultOpen'] = async function () {
   m.unmount();
   return out;
 };
+
+window.__tests['tooltip'] = async function () {
+  var k = overlaysKit(frame('Tooltip')), d = k.d, h = k.h, G = k.G, out = {};
+  var m = k.mount(h('div', { id: 'tip-app', style: { overflow: 'hidden', width: 120, height: 40, paddingTop: 30, paddingLeft: 40 } },
+    h(G.Tooltip, { content: 'Hello', delay: 0 }, h('button', { id: 'tip-btn' }, 'Hi')),
+    h(G.Tooltip, { content: 'Below', delay: 0, side: 'bottom' }, h('button', { id: 'tip-btn2' }, 'Lo'))));
+  await k.wait(100);
+  var btn = d.getElementById('tip-btn'), btn2 = d.getElementById('tip-btn2');
+  function tipOf(b) { var id = b.getAttribute('aria-describedby'); return id && d.getElementById(id); }
+  out.closedByDefault = !tipOf(btn);
+  btn.focus(); await k.wait(100);
+  var tip = tipOf(btn);
+  out.opens = !!tip && tip.getAttribute('role') === 'tooltip';
+  out.parentIsBody = !!tip && tip.parentNode === d.body;
+  out.outsideClippingParent = !!tip && !d.getElementById('tip-app').contains(tip);
+  var b = btn.getBoundingClientRect(), r = tip.getBoundingClientRect();
+  out.centeredAbove = Math.abs((r.left + r.width / 2) - (b.left + b.width / 2)) < 2 && r.bottom <= b.top && b.top - r.bottom < 10;
+  btn2.focus(); await k.wait(100);
+  var tip2 = tipOf(btn2);
+  var b2 = btn2.getBoundingClientRect(), r2 = tip2.getBoundingClientRect();
+  out.belowSide = !tipOf(btn) && tip2.parentNode === d.body && r2.top >= b2.bottom && r2.top - b2.bottom < 10 && Math.abs((r2.left + r2.width / 2) - (b2.left + b2.width / 2)) < 2;
+  k.key(btn2.parentNode, 'Escape'); await k.wait();
+  out.escapeHides = !tipOf(btn2) && !d.getElementById(tip2.id);
+  btn.focus(); await k.wait(100);
+  var id = tipOf(btn).id;
+  m.unmount(); await k.wait();
+  out.removedOnUnmount = !d.getElementById(id);
+  return out;
+};
+
+window.__tests['tooltipTheme'] = async function () {
+  var k = overlaysKit(frame('Tooltip')), d = k.d, h = k.h, G = k.G, out = {};
+  var m = k.mount(h('section', { 'data-gds-theme': 'dark', 'data-gds-density': 'compact' },
+    h('div', null, h(G.Tooltip, { content: 'Themed', delay: 0 }, h('button', { id: 'tt-btn' }, 'T')))));
+  await k.wait(100);
+  var btn = d.getElementById('tt-btn');
+  btn.focus(); await k.wait(100);
+  var tip = d.getElementById(btn.getAttribute('aria-describedby'));
+  out.inheritsDark = !!tip && tip.getAttribute('data-gds-theme') === 'dark';
+  out.inheritsDensity = !!tip && tip.getAttribute('data-gds-density') === 'compact';
+  var probe = d.createElement('div');
+  probe.setAttribute('data-gds-theme', 'dark');
+  d.body.appendChild(probe);
+  var want = getComputedStyle(probe).getPropertyValue('--gds-ink').trim();
+  probe.remove();
+  out.darkTokensApply = !!tip && !!want && getComputedStyle(tip).getPropertyValue('--gds-ink').trim() === want;
+  m.unmount();
+  return out;
+};

@@ -13,7 +13,7 @@ PKG = DESIGN + '/package'
 GLOBAL_START = 'declare global {'
 CLOSER = '})();'
 LITERAL = re.compile(r'  window\.Grid = Object\.assign\(window\.Grid \|\| \{\}, \{\n(.*?)\n  \}\);\n', re.S)
-HEAD = '(function () {\n  var React = window.React;\n'
+HEAD = '(function () {\n  var React = window.React;\n  var ReactDOM = window.ReactDOM;\n'
 
 package = {
     'name': '@thoth-dev/grid-ds',
@@ -203,7 +203,7 @@ def main():
     body = body[:m.start()] + body[m.end():]
     names = ', '.join(k if k == v else f'{v} as {k}' for k, v in sorted(pairs))
 
-    code = "'use client';\nimport * as React from 'react';\n\n" + body.rstrip() + f'\n\nexport {{ {names} }};\n'
+    code = "'use client';\nimport * as React from 'react';\nimport * as ReactDOM from 'react-dom';\n\n" + body.rstrip() + f'\n\nexport {{ {names} }};\n'
 
     i = dts.index(GLOBAL_START)
     types = dts[:i].rstrip() + '\n'

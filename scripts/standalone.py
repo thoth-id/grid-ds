@@ -15,7 +15,7 @@ CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 
 PAGE = '''<!doctype html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="grid.css">
-<script type="importmap">{"imports":{"react":"data:text/javascript,SHIM"}}</script>
+<script type="importmap">{"imports":{"react":"data:text/javascript,SHIM","react-dom":"data:text/javascript,const D=window.ReactDOM;export default D;export const createPortal=D.createPortal;"}}</script>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
 </head><body><div id="root"></div><pre id="__out"></pre>

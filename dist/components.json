@@ -610,6 +610,7 @@
       "import": "import { Alert } from '@thoth-dev/grid-ds'",
       "props": [
         "tone",
+        "role",
         "title",
         "action",
         "className",

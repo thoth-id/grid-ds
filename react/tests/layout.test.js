@@ -159,3 +159,23 @@ window.__tests['minSizes'] = async function () {
   out.ok = ['compact', 'default', 'comfortable'].every(function (k) { return out[k].hit >= 24 && out[k].kbd >= 12; });
   return out;
 };
+
+window.__tests['alertRole'] = async function () {
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms || 60); }); };
+  var w = frame('Alert'), d = w.document, G = w.Grid, h = w.React.createElement;
+  var host = d.createElement('div');
+  d.body.appendChild(host);
+  var root = w.ReactDOM.createRoot(host);
+  root.render(h('div', null,
+    h(G.Alert, { tone: 'danger', title: 'A' }),
+    h(G.Alert, { tone: 'neutral', title: 'B' }),
+    h(G.Alert, { tone: 'danger', role: 'status', title: 'C' }),
+    h(G.Alert, { tone: 'danger', role: null, title: 'D' })));
+  await wait();
+  var els = host.querySelectorAll('.gds-alert');
+  var out = { roles: Array.prototype.map.call(els, function (e) { return e.getAttribute('role'); }) };
+  out.ok = JSON.stringify(out.roles) === JSON.stringify(['alert', 'status', 'status', null]);
+  root.unmount();
+  host.remove();
+  return out;
+};

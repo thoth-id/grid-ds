@@ -115,3 +115,67 @@ window.__tests['controls'] = async function () {
   out.prioOrder = names();
   return out;
 };
+
+window.__tests['holdbutton'] = async function () {
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms || 50); }); };
+  var out = {}, w = frame('HoldButton'), d = w.document, R = w.React, G = w.Grid;
+  function mount(props, kids) {
+    var box = d.createElement('div');
+    d.body.appendChild(box);
+    var root = w.ReactDOM.createRoot(box);
+    root.render(R.createElement(G.HoldButton, props, kids));
+    return { box: box, root: root };
+  }
+  function ptr(el, type) { el.dispatchEvent(new w.PointerEvent(type, { pointerId: 1, button: 0, bubbles: true, cancelable: true })); }
+  function key(el, type, k) { el.dispatchEvent(new w.KeyboardEvent(type, { key: k, bubbles: true, cancelable: true })); }
+
+  var log = [], seen = [];
+  var m = mount({ onPressedChange: function (v, how) { log.push(v + ':' + how); }, onPointerDown: function () { seen.push('pd'); }, onPointerUp: function () { seen.push('pu'); }, onPointerCancel: function () { seen.push('pc'); }, onKeyDown: function () { seen.push('kd'); }, onKeyUp: function () { seen.push('ku'); }, onBlur: function () { seen.push('bl'); } }, 'Talk');
+  await wait();
+  var b = m.box.querySelector('button');
+  b.setPointerCapture = function () {};
+  ptr(b, 'pointerdown'); await wait(20);
+  ptr(b, 'pointercancel'); await wait(20);
+  out.cancelReported = log.join();
+  log.length = 0;
+  ptr(b, 'pointerdown'); await wait(400); ptr(b, 'pointerup'); await wait(20);
+  out.holdStillHold = log.join();
+  log.length = 0;
+  key(b, 'keydown', ' '); await wait(400); key(b, 'keyup', ' ');
+  b.focus(); b.blur(); await wait(20);
+  out.chained = seen.join();
+  log.length = 0;
+  ptr(b, 'pointerdown'); await wait(20);
+  w.dispatchEvent(new w.Event('blur')); await wait(20);
+  out.windowBlurCancels = log.join();
+  log.length = 0;
+  ptr(b, 'pointerdown'); await wait(20);
+  Object.defineProperty(d, 'visibilityState', { configurable: true, get: function () { return 'hidden'; } });
+  d.dispatchEvent(new w.Event('visibilitychange')); await wait(20);
+  delete d.visibilityState;
+  out.hiddenCancels = log.join();
+  log.length = 0;
+  ptr(b, 'pointerdown'); await wait(20);
+  m.root.unmount(); await wait(20);
+  out.unmountCancels = log.join();
+  ptr(b, 'pointerup');
+  out.unmountedQuiet = log.length === 2;
+
+  var late = [];
+  var m2 = mount({ releaseDelay: 300, onPressedChange: function (v, how) { late.push(v + ':' + how); } }, 'Rec');
+  await wait();
+  var b2 = m2.box.querySelector('button');
+  b2.setPointerCapture = function () {};
+  ptr(b2, 'pointerdown'); await wait(400); ptr(b2, 'pointerup'); await wait(20);
+  m2.root.unmount(); await wait(400);
+  out.unmountFlushesDelay = late.join();
+
+  var m3 = mount({ icon: 'mic', 'aria-label': 'Talk' });
+  var m4 = mount({ icon: 'mic' }, 'Talk');
+  await wait();
+  var r3 = m3.box.querySelector('button').getBoundingClientRect();
+  out.iconOnlySquare = Math.abs(r3.width - r3.height) < 1;
+  out.iconOnlyClass = m3.box.querySelector('button').classList.contains('gds-btn--icon') && !m4.box.querySelector('button').classList.contains('gds-btn--icon');
+  [m3, m4].forEach(function (x) { x.root.unmount(); x.box.remove(); });
+  return out;
+};

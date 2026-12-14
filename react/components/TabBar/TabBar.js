@@ -27,7 +27,7 @@ function TabBar(p) {
       var props = {
         className: cx('gds-mob-tab', on && 'is-on'), disabled: it.disabled,
         'aria-current': on ? 'page' : undefined, tabIndex: on || (value == null && it === items[0]) ? 0 : -1,
-        'aria-label': count ? it.label + ', ' + count + ' ' + t('mobile.tabbar.unread', 'unread') : undefined,
+        'aria-label': count ? it.label + ', ' + (it.badgeLabel || count) : undefined,
         onClick: function (e) { pick(it.value); if (it.onClick) it.onClick(e); }
       };
       var inner = [

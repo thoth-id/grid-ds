@@ -18,7 +18,7 @@ function Phone(p) {
 ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'},
   h(Phone, {start: 'home', hint: 'Seus pedidos e ofertas perto de você.', items: [
     {value: 'home', label: 'Início', icon: 'home'},
-    {value: 'orders', label: 'Pedidos', icon: 'receipt_long', badge: 3},
+    {value: 'orders', label: 'Pedidos', icon: 'receipt_long', badge: 3, badgeLabel: '3 pedidos novos'},
     {value: 'profile', label: 'Perfil', icon: 'person'}]}),
   h(Phone, {start: 'wallet', hint: 'Saldo, cartões e extrato.', items: [
     {value: 'home', label: 'Início', icon: 'home'},

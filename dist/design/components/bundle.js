@@ -214,7 +214,6 @@
     ['br.cep.invalid', 'Invalid CEP', 'CEP inválido'],
     ['mobile.back', 'Back', 'Voltar'],
     ['mobile.tabbar.label', 'Main navigation', 'Navegação principal'],
-    ['mobile.tabbar.unread', 'unread', 'não lidas'],
     ['mobile.sheet.resize', 'Resize sheet', 'Redimensionar painel'],
     ['mobile.sheet.close', 'Close', 'Fechar'],
     ['mobile.action.cancel', 'Cancel', 'Cancelar'],
@@ -7812,7 +7811,7 @@
         var props = {
           className: cx('gds-mob-tab', on && 'is-on'), disabled: it.disabled,
           'aria-current': on ? 'page' : undefined, tabIndex: on || (value == null && it === items[0]) ? 0 : -1,
-          'aria-label': count ? it.label + ', ' + count + ' ' + t('mobile.tabbar.unread', 'unread') : undefined,
+          'aria-label': count ? it.label + ', ' + (it.badgeLabel || count) : undefined,
           onClick: function (e) { pick(it.value); if (it.onClick) it.onClick(e); }
         };
         var inner = [

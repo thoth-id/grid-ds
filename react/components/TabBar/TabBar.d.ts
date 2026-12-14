@@ -3,6 +3,8 @@ export interface TabBarItem {
   label: string;
   icon: IconName;
   badge?: number;
+  /** Accessible text of the badge, such as "3 unread messages". Read after the label. Without it, the count is read as is. */
+  badgeLabel?: string;
   href?: string;
   disabled?: boolean;
   onClick?: (e: React.MouseEvent) => void;

@@ -13,7 +13,8 @@ window.__tests['mobile'] = async function () {
     var navs = d.querySelectorAll('nav.gds-mob-tabbar'), nav = navs[0];
     var tabs = nav.querySelectorAll('.gds-mob-tab');
     function cur(n) { return Array.prototype.map.call(n.querySelectorAll('[aria-current]'), function (b) { return b.textContent; }); }
-    var t = { nav: !!nav, tag: tabs[0].tagName, items: [tabs.length, navs[1].querySelectorAll('.gds-mob-tab').length], current: cur(nav), badge: nav.querySelector('.gds-mob-tab-badge').textContent, badge99: navs[1].querySelector('.gds-mob-tab-badge').textContent, label: tabs[1].getAttribute('aria-label') };
+    var t = { nav: !!nav, tag: tabs[0].tagName, items: [tabs.length, navs[1].querySelectorAll('.gds-mob-tab').length], current: cur(nav), badge: nav.querySelector('.gds-mob-tab-badge').textContent, badge99: navs[1].querySelector('.gds-mob-tab-badge').textContent, label: tabs[1].getAttribute('aria-label'), labelFallback: navs[1].querySelectorAll('.gds-mob-tab')[1].getAttribute('aria-label') };
+    t.labelsOk = t.label === 'Pedidos, 3 pedidos novos' && t.labelFallback === 'Pedidos, 120';
     t.height = Math.round(tabs[0].getBoundingClientRect().height);
     t.width = Math.round(navs[1].querySelectorAll('.gds-mob-tab')[0].getBoundingClientRect().width);
     t.tabindex = Array.prototype.map.call(tabs, function (b) { return b.tabIndex; });

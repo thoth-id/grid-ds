@@ -208,7 +208,6 @@ var STRINGS = [
   ['br.cep.invalid', 'Invalid CEP', 'CEP inválido'],
   ['mobile.back', 'Back', 'Voltar'],
   ['mobile.tabbar.label', 'Main navigation', 'Navegação principal'],
-  ['mobile.tabbar.unread', 'unread', 'não lidas'],
   ['mobile.sheet.resize', 'Resize sheet', 'Redimensionar painel'],
   ['mobile.sheet.close', 'Close', 'Fechar'],
   ['mobile.action.cancel', 'Cancel', 'Cancelar'],

@@ -7,7 +7,14 @@ Import: `import { Tabs } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface TabsProps { items: TabItem[]; value?: string; defaultValue?: string; onChange?: (value: string) => void; label?: string; className?: string }
+export interface TabsProps {
+  items: TabItem[];
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+  label?: string;
+  className?: string;
+}
 ```
 
 Switches between panels of one page; the active tab has a 2px `ink` underline.

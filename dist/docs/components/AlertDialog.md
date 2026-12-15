@@ -8,9 +8,9 @@ Props:
 
 ```ts
 export interface AlertDialogProps {
-  title: React.ReactNode;
-  description: React.ReactNode;
-  trigger?: React.ReactElement;
+  title: ReactNode;
+  description: ReactNode;
+  trigger?: ReactElement;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -19,7 +19,7 @@ export interface AlertDialogProps {
   destructive?: boolean;
   onAction?: () => void | Promise<unknown>;
   width?: number | string;
-  children?: React.ReactNode;
+  children?: ReactNode;
 }
 ```
 

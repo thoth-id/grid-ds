@@ -7,7 +7,19 @@ Import: `import { Command } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface CommandProps { groups: { label?: string; items: CommandItem[] }[]; placeholder?: string; emptyText?: string; label?: string; onSelect?: (item: CommandItem) => void; defaultQuery?: string; autoFocus?: boolean; className?: string }
+export interface CommandProps {
+  groups: {
+    label?: string;
+    items: CommandItem[];
+  }[];
+  placeholder?: string;
+  emptyText?: string;
+  label?: string;
+  onSelect?: (item: CommandItem) => void;
+  defaultQuery?: string;
+  autoFocus?: boolean;
+  className?: string;
+}
 ```
 
 Search box over a grouped list of pages and actions, run with the keyboard. `CommandDialog` shows it over the page.

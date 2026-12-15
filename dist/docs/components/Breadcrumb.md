@@ -7,7 +7,15 @@ Import: `import { Breadcrumb } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface BreadcrumbProps { items: { label: React.ReactNode; href?: string; onClick?: () => void }[]; label?: string; className?: string }
+export interface BreadcrumbProps {
+  items: {
+    label: ReactNode;
+    href?: string;
+    onClick?: () => void;
+  }[];
+  label?: string;
+  className?: string;
+}
 ```
 
 Path from the top of the app to the current page, separated by `/`.

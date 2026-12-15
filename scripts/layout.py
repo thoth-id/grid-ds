@@ -10,7 +10,7 @@ COMPONENTS = ROOT + '/react/components'
 EXAMPLES = ROOT + '/examples'
 DESIGN = ROOT + '/dist/design'
 TESTS = ROOT + '/react/tests'
-EXTS = ['.js', '.css', '.d.ts']
+EXTS = ['.ts', '.tsx', '.css']
 SHARED_ORDER = ['i18n', 'utils', 'icon', 'hooks', 'field', 'input', 'popup', 'check', 'menu', 'hold',
                 'actions', 'inputs', 'forms', 'dates', 'overlays', 'navigation', 'feedback', 'data', 'charts', 'chat', 'layout', 'mobile', 'audio', 'brazil', 'pwa']
 
@@ -49,7 +49,7 @@ def previews():
 
 
 def sources(ext):
-    """Files with this extension (`.js`, `.css`, `.d.ts`) in paste order, as [(label, path)]."""
+    """Files with this extension (`.css`) in paste order, as [(label, path)]."""
     out = []
     names = sorted((f[:-len(ext)] for f in os.listdir(SHARED) if f.endswith(ext)), key=lambda n: (SHARED_ORDER.index(n) if n in SHARED_ORDER else len(SHARED_ORDER), n))
     out += [(f'react/shared/{n}{ext}', f'{SHARED}/{n}{ext}') for n in names]

@@ -15,9 +15,9 @@ export interface FlowGraphProps {
   defaultSelected?: string | null;
   onSelect?: (id: string | null) => void;
   legend?: FlowLegendItem[];
-  title?: React.ReactNode;
-  description?: React.ReactNode;
-  actions?: React.ReactNode;
+  title?: ReactNode;
+  description?: ReactNode;
+  actions?: ReactNode;
   label?: string;
   className?: string;
 }

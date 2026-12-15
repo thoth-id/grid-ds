@@ -7,7 +7,13 @@ Import: `import { DataList } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface DataListProps { items: { label: React.ReactNode; value: React.ReactNode }[]; className?: string }
+export interface DataListProps {
+  items: {
+    label: ReactNode;
+    value: ReactNode;
+  }[];
+  className?: string;
+}
 ```
 
 Label and value pairs in rows split by `line`, for detail pages and summaries.

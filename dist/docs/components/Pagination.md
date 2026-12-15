@@ -7,7 +7,16 @@ Import: `import { Pagination } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface PaginationProps { pageCount: number; page?: number; defaultPage?: number; onChange?: (page: number) => void; label?: string; previousLabel?: string; nextLabel?: string; className?: string }
+export interface PaginationProps {
+  pageCount: number;
+  page?: number;
+  defaultPage?: number;
+  onChange?: (page: number) => void;
+  label?: string;
+  previousLabel?: string;
+  nextLabel?: string;
+  className?: string;
+}
 ```
 
 Joined page buttons with previous and next; long ranges collapse with an ellipsis.

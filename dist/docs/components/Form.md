@@ -7,7 +7,7 @@ Import: `import { Form } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface FormProps<V = FormValues, I = V> extends Omit<React.FormHTMLAttributes<HTMLFormElement>, 'onSubmit' | 'children'> {
+export interface FormProps<V = FormValues, I = V> extends Omit<FormHTMLAttributes<HTMLFormElement>, 'onSubmit' | 'children'> {
   /** Starting values, shaped like `V`; any part may be left out. `reset` returns to them */
   initialValues?: FormInitial<I>;
   /** Form-level check: returns `{ 'field.path': message }`. Runs on every change; keep it synchronous */
@@ -16,7 +16,7 @@ export interface FormProps<V = FormValues, I = V> extends Omit<React.FormHTMLAtt
   onSubmit: (values: V, helpers: FormHelpers<I>) => void | FormServerErrors | Promise<void | FormServerErrors>;
   /** Wait before an async rule runs after typing (default 300) */
   validateDelay?: number;
-  children?: React.ReactNode;
+  children?: ReactNode;
 }
 ```
 

@@ -7,7 +7,15 @@ Import: `import { Popover } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface PopoverProps { trigger: React.ReactElement; label?: string; align?: 'start' | 'end'; width?: number | string; openOn?: 'click' | 'hover'; defaultOpen?: boolean; children?: React.ReactNode }
+export interface PopoverProps {
+  trigger: ReactElement;
+  label?: string;
+  align?: 'start' | 'end';
+  width?: number | string;
+  openOn?: 'click' | 'hover';
+  defaultOpen?: boolean;
+  children?: ReactNode;
+}
 ```
 
 Floating panel anchored under a trigger, for small forms and details.

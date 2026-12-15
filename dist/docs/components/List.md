@@ -7,7 +7,11 @@ Import: `import { List } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface ListProps { items: ListItem[]; label?: string; className?: string }
+export interface ListProps {
+  items: ListItem[];
+  label?: string;
+  className?: string;
+}
 ```
 
 Full-width rows split by `line`, each with a title, an optional description and leading and trailing slots.

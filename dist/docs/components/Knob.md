@@ -18,7 +18,7 @@ export interface KnobProps {
   layout?: 'stack' | 'inline';
   label?: string;
   'aria-label'?: string;
-  format?: (value: number) => React.ReactNode;
+  format?: (value: number) => ReactNode;
   showValue?: boolean;
   size?: 'sm' | 'md' | 'lg';
   disabled?: boolean;

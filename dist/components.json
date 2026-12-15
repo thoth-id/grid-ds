@@ -950,6 +950,7 @@
       "import": "import { Card } from '@thoth-dev/grid-ds'",
       "props": [
         "title",
+        "headingLevel",
         "description",
         "actions",
         "footer",

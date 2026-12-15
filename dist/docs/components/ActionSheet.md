@@ -10,14 +10,14 @@ Props:
 export interface ActionSheetProps {
   title?: string;
   label?: string;
-  description?: React.ReactNode;
+  description?: ReactNode;
   actions: ActionSheetAction[];
   cancelLabel?: string;
   onSelect?: (action: ActionSheetAction) => void;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  trigger?: React.ReactElement;
+  trigger?: ReactElement;
   contained?: boolean;
   className?: string;
 }

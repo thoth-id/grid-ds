@@ -19,7 +19,7 @@ export interface TreeProps {
   folderIcon?: IconName;
   openIcon?: IconName;
   fileIcon?: IconName;
-  renderLabel?: (node: TreeNode) => React.ReactNode;
+  renderLabel?: (node: TreeNode) => ReactNode;
   className?: string;
 }
 ```

@@ -7,7 +7,14 @@ Import: `import { SegmentedControl } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface SegmentedControlProps { items: InputOption[]; value?: string; defaultValue?: string; onChange?: (value: string) => void; label?: string; className?: string }
+export interface SegmentedControlProps {
+  items: SegmentedItem[];
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+  label?: string;
+  className?: string;
+}
 ```
 
 Joined row of 2 to 5 mutually exclusive options that switch a view immediately.

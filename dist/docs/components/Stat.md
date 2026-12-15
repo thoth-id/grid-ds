@@ -8,14 +8,14 @@ Props:
 
 ```ts
 export interface StatProps {
-  label: React.ReactNode;
-  value: React.ReactNode;
-  delta?: React.ReactNode;
+  label: ReactNode;
+  value: ReactNode;
+  delta?: ReactNode;
   trend?: 'up' | 'down' | 'flat';
   good?: 'up' | 'down';
   tone?: Tone;
-  caption?: React.ReactNode;
-  sparkline?: React.ReactNode;
+  caption?: ReactNode;
+  sparkline?: ReactNode;
   className?: string;
 }
 ```

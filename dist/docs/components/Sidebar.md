@@ -7,7 +7,16 @@ Import: `import { Sidebar } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface SidebarProps { sections: { label?: string; items: SidebarItem[] }[]; header?: React.ReactNode; footer?: React.ReactNode; label?: string; className?: string }
+export interface SidebarProps {
+  sections: {
+    label?: string;
+    items: SidebarItem[];
+  }[];
+  header?: ReactNode;
+  footer?: ReactNode;
+  label?: string;
+  className?: string;
+}
 ```
 
 Left navigation column on `surface`, with sections, icons, counts, a header and a footer.

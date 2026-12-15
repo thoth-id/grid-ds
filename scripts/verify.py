@@ -1,4 +1,4 @@
-"""Build everything and run every check. Exit code 1 if any step fails.
+"""Build everything, type-check and run every check. Exit code 1 if any step fails.
 
 usage: python3 -I scripts/verify.py [--quick]
 --quick skips the slow steps (all densities, screenshots), for a check while working.
@@ -43,6 +43,12 @@ def parts(react='18'):
     return not failed, f'{len(names)} test suites' if not failed else 'failed: ' + ', '.join(failed)
 
 
+def typecheck():
+    r = subprocess.run([ROOT + '/node_modules/.bin/tsc', '-p', ROOT], cwd=ROOT, capture_output=True, text=True)
+    out = (r.stdout + r.stderr).strip()
+    return r.returncode == 0, 'tsc clean' if r.returncode == 0 else out[-3000:]
+
+
 def node(path):
     r = subprocess.run(['node', path], cwd=ROOT, capture_output=True, text=True)
     return r.returncode == 0, (r.stdout + r.stderr).strip()[-1000:]
@@ -57,7 +63,7 @@ def standalone():
 def main():
     a = argparse.ArgumentParser(); a.add_argument('--quick', action='store_true')
     o = a.parse_args()
-    steps = [('build', build)]
+    steps = [('build', build), ('typecheck', typecheck)]
     steps += [(f'previews {t}', lambda t=t: previews(t)) for t in ('light', 'dark')]
     if not o.quick:
         steps += [(f'previews {t} {d}', lambda t=t, d=d: previews(t, d)) for t in ('light', 'dark') for d in ('compact', 'comfortable')]

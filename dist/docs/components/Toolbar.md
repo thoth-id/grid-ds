@@ -11,7 +11,7 @@ export interface ToolbarProps {
   label?: string;
   orientation?: 'horizontal' | 'vertical';
   className?: string;
-  children?: React.ReactNode;
+  children?: ReactNode;
 }
 ```
 

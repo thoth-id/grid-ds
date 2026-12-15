@@ -9,16 +9,16 @@ Props:
 ```ts
 export interface AppShellProps {
   sections: SidebarProps['sections'];
-  header?: React.ReactNode;
-  footer?: React.ReactNode;
+  header?: ReactNode;
+  footer?: ReactNode;
   breadcrumb?: BreadcrumbProps['items'];
-  search?: React.ReactNode;
-  actions?: React.ReactNode;
+  search?: ReactNode;
+  actions?: ReactNode;
   label?: string;
   menuTitle?: string;
   height?: number | string;
   className?: string;
-  children?: React.ReactNode;
+  children?: ReactNode;
 }
 ```
 

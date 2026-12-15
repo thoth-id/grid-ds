@@ -7,10 +7,10 @@ Import: `import { Pad } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface PadProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'onSelect' | 'children'> {
-  label: React.ReactNode;
+export interface PadProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onSelect' | 'children'> {
+  label: ReactNode;
   shortcut?: string;
-  meta?: React.ReactNode;
+  meta?: ReactNode;
   icon?: IconName;
   active?: boolean;
   progress?: number;

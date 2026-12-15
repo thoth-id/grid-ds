@@ -13,7 +13,7 @@ export interface AppBarProps {
   backLabel?: string;
   actions?: AppBarAction[];
   large?: boolean;
-  scrollRef?: React.RefObject<HTMLElement>;
+  scrollRef?: RefObject<HTMLElement>;
   className?: string;
 }
 ```

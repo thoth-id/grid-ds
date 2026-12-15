@@ -8,8 +8,8 @@ Props:
 
 ```ts
 export interface HoverCardProps {
-  trigger: React.ReactElement;
-  children: React.ReactNode;
+  trigger: ReactElement;
+  children: ReactNode;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;

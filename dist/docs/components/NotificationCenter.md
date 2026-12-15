@@ -9,8 +9,8 @@ Props:
 ```ts
 export interface NotificationCenterProps {
   items: NotificationItem[];
-  onRead?: (id: RowId) => void;
-  onUnread?: (id: RowId) => void;
+  onRead?: (id: NotificationId) => void;
+  onUnread?: (id: NotificationId) => void;
   onReadAll?: () => void;
   onOpen?: (item: NotificationItem) => void;
   onLoadMore?: () => void;

@@ -15,8 +15,8 @@ export interface ResizableProps {
   /** Percent moved by one arrow key press (default 5). */
   step?: number;
   className?: string;
-  style?: React.CSSProperties;
-  children?: React.ReactNode;
+  style?: CSSProperties;
+  children?: ReactNode;
 }
 ```
 

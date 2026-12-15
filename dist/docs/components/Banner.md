@@ -9,14 +9,14 @@ Props:
 ```ts
 export interface BannerProps {
   tone?: 'neutral' | 'info' | 'warning' | 'danger';
-  title?: React.ReactNode;
+  title?: ReactNode;
   icon?: IconName;
-  action?: React.ReactNode;
+  action?: ReactNode;
   dismissible?: boolean;
   onDismiss?: () => void;
   sticky?: boolean;
   className?: string;
-  children?: React.ReactNode;
+  children?: ReactNode;
 }
 ```
 

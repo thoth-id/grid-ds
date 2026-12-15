@@ -8,16 +8,16 @@ Props:
 
 ```ts
 export interface DialogProps {
-  title: React.ReactNode;
-  description?: React.ReactNode;
-  footer?: React.ReactNode | ((close: () => void) => React.ReactNode);
-  trigger?: React.ReactElement;
+  title: ReactNode;
+  description?: ReactNode;
+  footer?: ReactNode | ((close: () => void) => ReactNode);
+  trigger?: ReactElement;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   alert?: boolean;
   width?: number | string;
-  children?: React.ReactNode;
+  children?: ReactNode;
 }
 ```
 

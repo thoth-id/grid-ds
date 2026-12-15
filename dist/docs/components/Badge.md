@@ -7,7 +7,12 @@ Import: `import { Badge } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface BadgeProps { tone?: Tone; dot?: boolean; className?: string; children?: React.ReactNode }
+export interface BadgeProps {
+  tone?: Tone;
+  dot?: boolean;
+  className?: string;
+  children?: ReactNode;
+}
 ```
 
 Short status label; the main place where status colour appears.

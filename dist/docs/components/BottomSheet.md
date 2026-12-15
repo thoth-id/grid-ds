@@ -17,12 +17,12 @@ export interface BottomSheetProps {
   snap?: number;
   defaultSnap?: number;
   onSnapChange?: (index: number) => void;
-  trigger?: React.ReactElement;
-  footer?: React.ReactNode | ((close: () => void) => React.ReactNode);
+  trigger?: ReactElement;
+  footer?: ReactNode | ((close: () => void) => ReactNode);
   hideClose?: boolean;
   contained?: boolean;
   className?: string;
-  children?: React.ReactNode | ((close: () => void) => React.ReactNode);
+  children?: ReactNode | ((close: () => void) => ReactNode);
 }
 ```
 

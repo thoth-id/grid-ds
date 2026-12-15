@@ -7,7 +7,11 @@ Import: `import { Spinner } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface SpinnerProps { size?: 'sm' | 'md' | 'lg'; label?: string | null; className?: string }
+export interface SpinnerProps {
+  size?: 'sm' | 'md' | 'lg';
+  label?: string | null;
+  className?: string;
+}
 ```
 
 Four squares that light up in turn; shows that something is in progress.

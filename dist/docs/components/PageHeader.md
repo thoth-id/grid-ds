@@ -8,9 +8,9 @@ Props:
 
 ```ts
 export interface PageHeaderProps {
-  title: React.ReactNode;
-  description?: React.ReactNode;
-  actions?: React.ReactNode;
+  title: ReactNode;
+  description?: ReactNode;
+  actions?: ReactNode;
   breadcrumb?: BreadcrumbProps['items'];
   tabs?: TabsProps;
   className?: string;

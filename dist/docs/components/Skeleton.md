@@ -7,7 +7,11 @@ Import: `import { Skeleton } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface SkeletonProps { width?: number | string; height?: number | string; className?: string }
+export interface SkeletonProps {
+  width?: number | string;
+  height?: number | string;
+  className?: string;
+}
 ```
 
 Flat `surface-pressed` block that holds the place of content while it loads.

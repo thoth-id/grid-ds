@@ -16,7 +16,7 @@ export interface ChatMessageProps {
   grouped?: boolean;
   locale?: string;
   className?: string;
-  children?: React.ReactNode;
+  children?: ReactNode;
 }
 ```
 

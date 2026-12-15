@@ -7,7 +7,12 @@ Import: `import { Carousel } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface CarouselProps { label?: string; slideWidth?: string; className?: string; children?: React.ReactNode }
+export interface CarouselProps {
+  label?: string;
+  slideWidth?: string;
+  className?: string;
+  children?: ReactNode;
+}
 ```
 
 Row of slides that scrolls sideways and snaps, with joined previous and next buttons.

@@ -11,9 +11,6 @@ OUT = ROOT + '/dist'
 PKG = DESIGN + '/package'
 
 GLOBAL_START = 'declare global {'
-CLOSER = '})();'
-LITERAL = re.compile(r'  window\.Grid = Object\.assign\(window\.Grid \|\| \{\}, \{\n(.*?)\n  \}\);\n', re.S)
-HEAD = '(function () {\n  var React = window.React;\n  var ReactDOM = window.ReactDOM;\n'
 
 package = {
     'name': '@thoth-dev/grid-ds',
@@ -67,13 +64,13 @@ CORE_RULES = [
 
 
 def exported_names(code):
-    m = re.search(r'\nexport \{ (.*?) \};\n', code, re.S)
+    m = re.search(r'\nexport \{ (.*?) \};\s*$', code, re.S)
     return set(n.strip().split(' as ')[-1] for n in m.group(1).split(','))
 
 
 def find_props(dts, name):
     """Return (source, member names) of `export interface <Name>Props`, or (None, [])."""
-    m = re.search(r'^export interface ' + name + r'Props\b[^{]*\{', dts, re.M)
+    m = re.search(r'^(?:export )?interface ' + name + r'Props\b[^{]*\{', dts, re.M)
     if not m:
         return None, []
     i, depth = m.end(), 1
@@ -82,7 +79,9 @@ def find_props(dts, name):
         depth += (c == '{') - (c == '}')
         i += 1
     src = dts[m.start():i]
-    body = src[src.index('{', len(f'export interface {name}Props')) + 1:-1]
+    if not src.startswith('export '):
+        src = 'export ' + src
+    body = src[src.index('{', src.index(f'interface {name}Props')) + 1:-1]
     members, buf, d = [], '', 0
     for c in body:
         if c in '{([<':
@@ -188,24 +187,14 @@ def write_skill():
 def main():
     tmp = tempfile.mkdtemp()
     try:
-        build(tmp)
-        js = open(tmp + '/bundle.js').read()
+        names = build(tmp, esm=True)
+        code = open(tmp + '/index.js').read()
         dts = open(tmp + '/index.d.ts').read()
     finally:
         shutil.rmtree(tmp)
+    assert exported_names(code) == set(names), 'index.js exports differ from react/index.js'
 
-    meta, body = js.split('\n', 1)
-    assert body.startswith(HEAD) and body.rstrip().endswith(CLOSER)
-    body = body[len(HEAD):body.rstrip().rindex(CLOSER)]
-    m = LITERAL.search(body)
-    assert m, 'window.Grid block not found'
-    pairs = [p.strip().split(': ') for p in m.group(1).split(',') if p.strip()]
-    body = body[:m.start()] + body[m.end():]
-    names = ', '.join(k if k == v else f'{v} as {k}' for k, v in sorted(pairs))
-
-    code = "'use client';\nimport * as React from 'react';\nimport * as ReactDOM from 'react-dom';\n\n" + body.rstrip() + f'\n\nexport {{ {names} }};\n'
-
-    i = dts.index(GLOBAL_START)
+    i = dts.rindex(GLOBAL_START)
     types = dts[:i].rstrip() + '\n'
 
     os.makedirs(OUT, exist_ok=True)
@@ -226,7 +215,7 @@ def main():
     os.chmod(OUT + '/bin/grid-pwa.mjs', 0o755)
     comps = write_docs(types, code)
     write_skill()
-    print(sorted(os.listdir(OUT)), len(pairs), 'exports', len(comps), 'component docs')
+    print(sorted(os.listdir(OUT)), len(names), 'exports', len(comps), 'component docs')
 
 
 if __name__ == '__main__':

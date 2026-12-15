@@ -129,7 +129,7 @@ Every built-in text (labels, placeholders, empty states, screen reader announcem
 - Override single keys by spreading: `strings: { ...Grid.strings.ptBR, 'dialog.close': 'Sair' }`. Missing keys fall back to English.
 - A text prop on a component (`placeholder`, `label`, `emptyText`, `previousLabel`...) always beats the dictionary.
 - Texts with values use `{name}` placeholders, like `'{n} selected'`; `Grid.fmt(template, vars)` fills them. A key ending in `.one` is used when `n` is 1.
-- A new component takes its texts with `var t = useT();` and `t('component.name', vars)`, and adds a row to `STRINGS` in `react/shared/i18n.js` (key, English, pt-BR). The `all` test in `react/tests/layout.test.js` fails if the two dictionaries drift.
+- A new component takes its texts with `var t = useT();` and `t('component.name', vars)`, and adds a row to `STRINGS` in `core/lib/i18n.ts` (key, English, pt-BR). The `all` test in `react/tests/layout.test.js` fails if the two dictionaries drift.
 
 # Variants
 
@@ -172,7 +172,7 @@ Import: `import { Button } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
   size?: 'sm' | 'md' | 'lg';
   loading?: boolean;
@@ -200,7 +200,16 @@ Import: `import { ContextMenu } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface ContextMenuProps { items: MenuItem[]; label?: string; defaultPosition?: { x: number; y: number }; className?: string; children?: React.ReactNode }
+export interface ContextMenuProps {
+  items: MenuItem[];
+  label?: string;
+  defaultPosition?: {
+    x: number;
+    y: number;
+  };
+  className?: string;
+  children?: ReactNode;
+}
 ```
 
 Right-click menu over an area, using the same items as `DropdownMenu`.
@@ -235,7 +244,7 @@ export interface DownloadButtonProps {
   disabled?: boolean;
   className?: string;
   /** Idle label, default "Download" */
-  children?: React.ReactNode;
+  children?: ReactNode;
 }
 ```
 
@@ -288,7 +297,12 @@ Import: `import { Group } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface GroupProps { label?: string; orientation?: 'horizontal' | 'vertical'; className?: string; children?: React.ReactNode }
+export interface GroupProps {
+  label?: string;
+  orientation?: 'horizontal' | 'vertical';
+  className?: string;
+  children?: ReactNode;
+}
 ```
 
 Joins neighbouring controls so they share one border line, the core of the grid look.
@@ -309,7 +323,7 @@ Import: `import { HoldButton } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface HoldButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'> {
+export interface HoldButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'> {
   pressed?: boolean;
   defaultPressed?: boolean;
   onPressedChange?: (pressed: boolean, how: 'press' | 'latch' | 'hold' | 'cancel') => void;
@@ -343,7 +357,10 @@ Import: `import { IconButton } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface IconButtonProps extends Omit<ButtonProps, 'icon' | 'loading'> { icon: IconName; 'aria-label': string }
+export interface IconButtonProps extends Omit<ButtonProps, 'icon' | 'loading'> {
+  icon: IconName;
+  'aria-label': string;
+}
 ```
 
 Square button holding one 16px glyph; same variants and sizes as `Button`.
@@ -363,10 +380,10 @@ Import: `import { Pad } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface PadProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'onSelect' | 'children'> {
-  label: React.ReactNode;
+export interface PadProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onSelect' | 'children'> {
+  label: ReactNode;
   shortcut?: string;
-  meta?: React.ReactNode;
+  meta?: ReactNode;
   icon?: IconName;
   active?: boolean;
   progress?: number;
@@ -400,7 +417,14 @@ Import: `import { SegmentedControl } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface SegmentedControlProps { items: InputOption[]; value?: string; defaultValue?: string; onChange?: (value: string) => void; label?: string; className?: string }
+export interface SegmentedControlProps {
+  items: SegmentedItem[];
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+  label?: string;
+  className?: string;
+}
 ```
 
 Joined row of 2 to 5 mutually exclusive options that switch a view immediately.
@@ -438,7 +462,13 @@ Import: `import { Toggle } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface ToggleProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'onChange'> { pressed?: boolean; defaultPressed?: boolean; onChange?: (pressed: boolean) => void; icon?: IconName; size?: ButtonProps['size'] }
+export interface ToggleProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onChange'> {
+  pressed?: boolean;
+  defaultPressed?: boolean;
+  onChange?: (pressed: boolean) => void;
+  icon?: IconName;
+  size?: ButtonProps['size'];
+}
 ```
 
 Button that stays pressed or not; pressed shows `surface-pressed` with an `ink` border.
@@ -474,7 +504,7 @@ export interface ToolbarProps {
   label?: string;
   orientation?: 'horizontal' | 'vertical';
   className?: string;
-  children?: React.ReactNode;
+  children?: ReactNode;
 }
 ```
 
@@ -552,7 +582,7 @@ export interface FaderProps {
   label?: string;
   meter?: MeterValue;
   meterProps?: Partial<Omit<MeterProps, 'value' | 'orientation' | 'length'>>;
-  format?: (value: number) => React.ReactNode;
+  format?: (value: number) => ReactNode;
   showValue?: boolean;
   disabled?: boolean;
   id?: string;
@@ -594,7 +624,7 @@ export interface KnobProps {
   layout?: 'stack' | 'inline';
   label?: string;
   'aria-label'?: string;
-  format?: (value: number) => React.ReactNode;
+  format?: (value: number) => ReactNode;
   showValue?: boolean;
   size?: 'sm' | 'md' | 'lg';
   disabled?: boolean;
@@ -682,7 +712,7 @@ export interface SendMatrixProps {
   onMasterChange?: (next: Record<string, number>) => void;
   masterLabel?: string;
   onHiddenChange?: (columnId: string, hidden: boolean) => void;
-  rowActions?: (row: SendMatrixRow) => React.ReactNode;
+  rowActions?: (row: SendMatrixRow) => ReactNode;
   label: string;
   className?: string;
 }
@@ -916,7 +946,12 @@ Import: `import { Avatar } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface AvatarProps { name?: string; src?: string; size?: 'sm' | 'md' | 'lg'; className?: string }
+export interface AvatarProps {
+  name?: string;
+  src?: string;
+  size?: 'sm' | 'md' | 'lg';
+  className?: string;
+}
 ```
 
 Square picture of a person or team, with initials when there is no image.
@@ -1015,7 +1050,7 @@ export interface ChatMessageProps {
   grouped?: boolean;
   locale?: string;
   className?: string;
-  children?: React.ReactNode;
+  children?: ReactNode;
 }
 ```
 
@@ -1089,7 +1124,13 @@ Import: `import { DataList } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface DataListProps { items: { label: React.ReactNode; value: React.ReactNode }[]; className?: string }
+export interface DataListProps {
+  items: {
+    label: ReactNode;
+    value: ReactNode;
+  }[];
+  className?: string;
+}
 ```
 
 Label and value pairs in rows split by `line`, for detail pages and summaries.
@@ -1142,9 +1183,9 @@ export interface FlowGraphProps {
   defaultSelected?: string | null;
   onSelect?: (id: string | null) => void;
   legend?: FlowLegendItem[];
-  title?: React.ReactNode;
-  description?: React.ReactNode;
-  actions?: React.ReactNode;
+  title?: ReactNode;
+  description?: ReactNode;
+  actions?: ReactNode;
   label?: string;
   className?: string;
 }
@@ -1174,7 +1215,9 @@ Import: `import { Kanban } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface KanbanProps<Item extends { id: RowId }
+export interface KanbanProps<Item extends {
+  id: RowId;
+}
 ```
 
 A board of columns that share borders. Drag cards inside a column or between columns: a ghost follows the pointer, a dashed slot shows where the card will land and the others slide out of the way in 150ms.
@@ -1239,7 +1282,11 @@ Import: `import { List } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface ListProps { items: ListItem[]; label?: string; className?: string }
+export interface ListProps {
+  items: ListItem[];
+  label?: string;
+  className?: string;
+}
 ```
 
 Full-width rows split by `line`, each with a title, an optional description and leading and trailing slots.
@@ -1334,7 +1381,9 @@ Import: `import { Sortable } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface SortableProps<Item extends { id: RowId }
+export interface SortableProps<Item extends {
+  id: RowId;
+}
 ```
 
 Reorder items by dragging: a ghost follows the pointer, a dashed slot shows where the item will land and the others slide out of the way in 150ms.
@@ -1395,14 +1444,14 @@ Props:
 
 ```ts
 export interface StatProps {
-  label: React.ReactNode;
-  value: React.ReactNode;
-  delta?: React.ReactNode;
+  label: ReactNode;
+  value: ReactNode;
+  delta?: ReactNode;
   trend?: 'up' | 'down' | 'flat';
   good?: 'up' | 'down';
   tone?: Tone;
-  caption?: React.ReactNode;
-  sparkline?: React.ReactNode;
+  caption?: ReactNode;
+  sparkline?: ReactNode;
   className?: string;
 }
 ```
@@ -1430,13 +1479,16 @@ export interface TableProps<Row extends Record<string, unknown>> {
   columns: TableColumn<Row>[];
   rows: Row[];
   caption?: string;
-  empty?: React.ReactNode;
-  defaultSort?: { key: string; dir: 'asc' | 'desc' };
+  empty?: ReactNode;
+  defaultSort?: {
+    key: string;
+    dir: 'asc' | 'desc';
+  };
   selectable?: boolean;
   selected?: RowId[];
   defaultSelected?: RowId[];
   onSelectionChange?: (ids: RowId[]) => void;
-  toolbar?: React.ReactNode | ((context: TableContext) => React.ReactNode);
+  toolbar?: ReactNode | ((context: TableContext) => ReactNode);
   resizable?: boolean;
   onColumnResize?: (key: string, width: number) => void;
   stickyHeader?: boolean;
@@ -1520,7 +1572,7 @@ export interface TreeProps {
   folderIcon?: IconName;
   openIcon?: IconName;
   fileIcon?: IconName;
-  renderLabel?: (node: TreeNode) => React.ReactNode;
+  renderLabel?: (node: TreeNode) => ReactNode;
   className?: string;
 }
 ```
@@ -1578,7 +1630,14 @@ Import: `import { Alert } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface AlertProps { tone?: Tone; role?: 'alert' | 'status' | 'note' | null; title?: React.ReactNode; action?: React.ReactNode; className?: string; children?: React.ReactNode }
+export interface AlertProps {
+  tone?: Tone;
+  role?: 'alert' | 'status' | 'note' | null;
+  title?: ReactNode;
+  action?: ReactNode;
+  className?: string;
+  children?: ReactNode;
+}
 ```
 
 Inline message about the current page, with a square status icon.
@@ -1600,9 +1659,9 @@ Props:
 
 ```ts
 export interface AlertDialogProps {
-  title: React.ReactNode;
-  description: React.ReactNode;
-  trigger?: React.ReactElement;
+  title: ReactNode;
+  description: ReactNode;
+  trigger?: ReactElement;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -1611,7 +1670,7 @@ export interface AlertDialogProps {
   destructive?: boolean;
   onAction?: () => void | Promise<unknown>;
   width?: number | string;
-  children?: React.ReactNode;
+  children?: ReactNode;
 }
 ```
 
@@ -1636,7 +1695,12 @@ Import: `import { Badge } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface BadgeProps { tone?: Tone; dot?: boolean; className?: string; children?: React.ReactNode }
+export interface BadgeProps {
+  tone?: Tone;
+  dot?: boolean;
+  className?: string;
+  children?: ReactNode;
+}
 ```
 
 Short status label; the main place where status colour appears.
@@ -1658,14 +1722,14 @@ Props:
 ```ts
 export interface BannerProps {
   tone?: 'neutral' | 'info' | 'warning' | 'danger';
-  title?: React.ReactNode;
+  title?: ReactNode;
   icon?: IconName;
-  action?: React.ReactNode;
+  action?: ReactNode;
   dismissible?: boolean;
   onDismiss?: () => void;
   sticky?: boolean;
   className?: string;
-  children?: React.ReactNode;
+  children?: ReactNode;
 }
 ```
 
@@ -1688,7 +1752,13 @@ Import: `import { EmptyState } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface EmptyStateProps { title: React.ReactNode; description?: React.ReactNode; icon?: IconName; action?: React.ReactNode; className?: string }
+export interface EmptyStateProps {
+  title: ReactNode;
+  description?: ReactNode;
+  icon?: IconName;
+  action?: ReactNode;
+  className?: string;
+}
 ```
 
 What a list or page shows when it has nothing yet: a square icon, a title, one sentence and an action.
@@ -1734,8 +1804,8 @@ Props:
 ```ts
 export interface NotificationCenterProps {
   items: NotificationItem[];
-  onRead?: (id: RowId) => void;
-  onUnread?: (id: RowId) => void;
+  onRead?: (id: NotificationId) => void;
+  onUnread?: (id: NotificationId) => void;
   onReadAll?: () => void;
   onOpen?: (item: NotificationItem) => void;
   onLoadMore?: () => void;
@@ -1783,7 +1853,12 @@ Import: `import { Progress } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface ProgressProps { value?: number; label?: string; tone?: Exclude<Tone, 'neutral'>; className?: string }
+export interface ProgressProps {
+  value?: number;
+  label?: string;
+  tone?: Exclude<Tone, 'neutral'>;
+  className?: string;
+}
 ```
 
 4px bar for a task's progress; indeterminate when there is no `value`.
@@ -1803,7 +1878,11 @@ Import: `import { Skeleton } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface SkeletonProps { width?: number | string; height?: number | string; className?: string }
+export interface SkeletonProps {
+  width?: number | string;
+  height?: number | string;
+  className?: string;
+}
 ```
 
 Flat `surface-pressed` block that holds the place of content while it loads.
@@ -1822,7 +1901,11 @@ Import: `import { Spinner } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface SpinnerProps { size?: 'sm' | 'md' | 'lg'; label?: string | null; className?: string }
+export interface SpinnerProps {
+  size?: 'sm' | 'md' | 'lg';
+  label?: string | null;
+  className?: string;
+}
 ```
 
 Four squares that light up in turn; shows that something is in progress.
@@ -1861,7 +1944,17 @@ Import: `import { Calendar } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface CalendarProps { value?: string; defaultValue?: string; onChange?: (value: string) => void; /** Defaults to the GridProvider locale. */ locale?: string; weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6; min?: string; max?: string; className?: string }
+export interface CalendarProps {
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+  /** Defaults to the GridProvider locale. */
+  locale?: string;
+  weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  min?: string;
+  max?: string;
+  className?: string;
+}
 ```
 
 The `Input.Date` month grid on its own, for pages where the calendar is always visible.
@@ -1881,7 +1974,7 @@ Import: `import { Form } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface FormProps<V = FormValues, I = V> extends Omit<React.FormHTMLAttributes<HTMLFormElement>, 'onSubmit' | 'children'> {
+export interface FormProps<V = FormValues, I = V> extends Omit<FormHTMLAttributes<HTMLFormElement>, 'onSubmit' | 'children'> {
   /** Starting values, shaped like `V`; any part may be left out. `reset` returns to them */
   initialValues?: FormInitial<I>;
   /** Form-level check: returns `{ 'field.path': message }`. Runs on every change; keep it synchronous */
@@ -1890,7 +1983,7 @@ export interface FormProps<V = FormValues, I = V> extends Omit<React.FormHTMLAtt
   onSubmit: (values: V, helpers: FormHelpers<I>) => void | FormServerErrors | Promise<void | FormServerErrors>;
   /** Wait before an async rule runs after typing (default 300) */
   validateDelay?: number;
-  children?: React.ReactNode;
+  children?: ReactNode;
 }
 ```
 
@@ -2410,7 +2503,7 @@ export interface GridProviderProps {
   locale?: string;
   /** Masks registered for every `Input.Mask` below, by name. Build them with `defineMasks`. A nested provider adds to its parent's. */
   masks?: Record<string, MaskDefinition>;
-  children?: React.ReactNode;
+  children?: ReactNode;
 }
 ```
 
@@ -2457,16 +2550,16 @@ Props:
 ```ts
 export interface AppShellProps {
   sections: SidebarProps['sections'];
-  header?: React.ReactNode;
-  footer?: React.ReactNode;
+  header?: ReactNode;
+  footer?: ReactNode;
   breadcrumb?: BreadcrumbProps['items'];
-  search?: React.ReactNode;
-  actions?: React.ReactNode;
+  search?: ReactNode;
+  actions?: ReactNode;
   label?: string;
   menuTitle?: string;
   height?: number | string;
   className?: string;
-  children?: React.ReactNode;
+  children?: ReactNode;
 }
 ```
 
@@ -2489,7 +2582,15 @@ Import: `import { Card } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface CardProps { title?: React.ReactNode; /** Heading level of the title, 2 to 6. Defaults to 3. */ headingLevel?: 2 | 3 | 4 | 5 | 6; description?: React.ReactNode; actions?: React.ReactNode; footer?: React.ReactNode; className?: string; children?: React.ReactNode }
+export interface CardProps {
+  title?: ReactNode; /** Heading level of the title, 2 to 6. Defaults to 3. */
+  headingLevel?: 2 | 3 | 4 | 5 | 6;
+  description?: ReactNode;
+  actions?: ReactNode;
+  footer?: ReactNode;
+  className?: string;
+  children?: ReactNode;
+}
 ```
 
 Bordered container with optional header, body and footer, each split by `line`.
@@ -2509,7 +2610,11 @@ Import: `import { CardGrid } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface CardGridProps { minWidth?: number; className?: string; children?: React.ReactNode }
+export interface CardGridProps {
+  minWidth?: number;
+  className?: string;
+  children?: ReactNode;
+}
 ```
 
 Lays cards out in a responsive grid where neighbours share one border line instead of gaps.
@@ -2528,7 +2633,12 @@ Import: `import { Carousel } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface CarouselProps { label?: string; slideWidth?: string; className?: string; children?: React.ReactNode }
+export interface CarouselProps {
+  label?: string;
+  slideWidth?: string;
+  className?: string;
+  children?: ReactNode;
+}
 ```
 
 Row of slides that scrolls sideways and snaps, with joined previous and next buttons.
@@ -2549,9 +2659,9 @@ Props:
 
 ```ts
 export interface PageHeaderProps {
-  title: React.ReactNode;
-  description?: React.ReactNode;
-  actions?: React.ReactNode;
+  title: ReactNode;
+  description?: ReactNode;
+  actions?: ReactNode;
   breadcrumb?: BreadcrumbProps['items'];
   tabs?: TabsProps;
   className?: string;
@@ -2584,8 +2694,8 @@ export interface ResizableProps {
   /** Percent moved by one arrow key press (default 5). */
   step?: number;
   className?: string;
-  style?: React.CSSProperties;
-  children?: React.ReactNode;
+  style?: CSSProperties;
+  children?: ReactNode;
 }
 ```
 
@@ -2610,7 +2720,10 @@ Import: `import { Separator } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface SeparatorProps { orientation?: 'horizontal' | 'vertical'; className?: string }
+export interface SeparatorProps {
+  orientation?: 'horizontal' | 'vertical';
+  className?: string;
+}
 ```
 
 1px `line` rule, horizontal or vertical.
@@ -2647,14 +2760,14 @@ Props:
 export interface ActionSheetProps {
   title?: string;
   label?: string;
-  description?: React.ReactNode;
+  description?: ReactNode;
   actions: ActionSheetAction[];
   cancelLabel?: string;
   onSelect?: (action: ActionSheetAction) => void;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  trigger?: React.ReactElement;
+  trigger?: ReactElement;
   contained?: boolean;
   className?: string;
 }
@@ -2686,7 +2799,7 @@ export interface AppBarProps {
   backLabel?: string;
   actions?: AppBarAction[];
   large?: boolean;
-  scrollRef?: React.RefObject<HTMLElement>;
+  scrollRef?: RefObject<HTMLElement>;
   className?: string;
 }
 ```
@@ -2721,12 +2834,12 @@ export interface BottomSheetProps {
   snap?: number;
   defaultSnap?: number;
   onSnapChange?: (index: number) => void;
-  trigger?: React.ReactElement;
-  footer?: React.ReactNode | ((close: () => void) => React.ReactNode);
+  trigger?: ReactElement;
+  footer?: ReactNode | ((close: () => void) => ReactNode);
   hideClose?: boolean;
   contained?: boolean;
   className?: string;
-  children?: React.ReactNode | ((close: () => void) => React.ReactNode);
+  children?: ReactNode | ((close: () => void) => ReactNode);
 }
 ```
 
@@ -2862,7 +2975,15 @@ Import: `import { Breadcrumb } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface BreadcrumbProps { items: { label: React.ReactNode; href?: string; onClick?: () => void }[]; label?: string; className?: string }
+export interface BreadcrumbProps {
+  items: {
+    label: ReactNode;
+    href?: string;
+    onClick?: () => void;
+  }[];
+  label?: string;
+  className?: string;
+}
 ```
 
 Path from the top of the app to the current page, separated by `/`.
@@ -2881,7 +3002,19 @@ Import: `import { Command } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface CommandProps { groups: { label?: string; items: CommandItem[] }[]; placeholder?: string; emptyText?: string; label?: string; onSelect?: (item: CommandItem) => void; defaultQuery?: string; autoFocus?: boolean; className?: string }
+export interface CommandProps {
+  groups: {
+    label?: string;
+    items: CommandItem[];
+  }[];
+  placeholder?: string;
+  emptyText?: string;
+  label?: string;
+  onSelect?: (item: CommandItem) => void;
+  defaultQuery?: string;
+  autoFocus?: boolean;
+  className?: string;
+}
 ```
 
 Search box over a grouped list of pages and actions, run with the keyboard. `CommandDialog` shows it over the page.
@@ -2961,7 +3094,16 @@ Import: `import { Pagination } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface PaginationProps { pageCount: number; page?: number; defaultPage?: number; onChange?: (page: number) => void; label?: string; previousLabel?: string; nextLabel?: string; className?: string }
+export interface PaginationProps {
+  pageCount: number;
+  page?: number;
+  defaultPage?: number;
+  onChange?: (page: number) => void;
+  label?: string;
+  previousLabel?: string;
+  nextLabel?: string;
+  className?: string;
+}
 ```
 
 Joined page buttons with previous and next; long ranges collapse with an ellipsis.
@@ -2981,7 +3123,16 @@ Import: `import { Sidebar } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface SidebarProps { sections: { label?: string; items: SidebarItem[] }[]; header?: React.ReactNode; footer?: React.ReactNode; label?: string; className?: string }
+export interface SidebarProps {
+  sections: {
+    label?: string;
+    items: SidebarItem[];
+  }[];
+  header?: ReactNode;
+  footer?: ReactNode;
+  label?: string;
+  className?: string;
+}
 ```
 
 Left navigation column on `surface`, with sections, icons, counts, a header and a footer.
@@ -3035,7 +3186,14 @@ Import: `import { Tabs } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface TabsProps { items: TabItem[]; value?: string; defaultValue?: string; onChange?: (value: string) => void; label?: string; className?: string }
+export interface TabsProps {
+  items: TabItem[];
+  value?: string;
+  defaultValue?: string;
+  onChange?: (value: string) => void;
+  label?: string;
+  className?: string;
+}
 ```
 
 Switches between panels of one page; the active tab has a 2px `ink` underline.
@@ -3057,16 +3215,16 @@ Props:
 
 ```ts
 export interface DialogProps {
-  title: React.ReactNode;
-  description?: React.ReactNode;
-  footer?: React.ReactNode | ((close: () => void) => React.ReactNode);
-  trigger?: React.ReactElement;
+  title: ReactNode;
+  description?: ReactNode;
+  footer?: ReactNode | ((close: () => void) => ReactNode);
+  trigger?: ReactElement;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   alert?: boolean;
   width?: number | string;
-  children?: React.ReactNode;
+  children?: ReactNode;
 }
 ```
 
@@ -3090,8 +3248,8 @@ Props:
 
 ```ts
 export interface HoverCardProps {
-  trigger: React.ReactElement;
-  children: React.ReactNode;
+  trigger: ReactElement;
+  children: ReactNode;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -3122,7 +3280,15 @@ Import: `import { Popover } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface PopoverProps { trigger: React.ReactElement; label?: string; align?: 'start' | 'end'; width?: number | string; openOn?: 'click' | 'hover'; defaultOpen?: boolean; children?: React.ReactNode }
+export interface PopoverProps {
+  trigger: ReactElement;
+  label?: string;
+  align?: 'start' | 'end';
+  width?: number | string;
+  openOn?: 'click' | 'hover';
+  defaultOpen?: boolean;
+  children?: ReactNode;
+}
 ```
 
 Floating panel anchored under a trigger, for small forms and details.
@@ -3144,7 +3310,9 @@ Import: `import { Sheet } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface SheetProps extends DialogProps { side?: 'right' | 'left' | 'bottom' }
+export interface SheetProps extends DialogProps {
+  side?: DialogSide;
+}
 ```
 
 Panel that slides in from an edge over an `scrim`: filters, details, mobile menus. A `Dialog` with `side`.
@@ -3164,7 +3332,13 @@ Import: `import { Tooltip } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface TooltipProps { content: React.ReactNode; side?: 'top' | 'bottom'; delay?: number; defaultOpen?: boolean; children: React.ReactElement }
+export interface TooltipProps {
+  content: ReactNode;
+  side?: 'top' | 'bottom';
+  delay?: number;
+  defaultOpen?: boolean;
+  children: ReactElement;
+}
 ```
 
 Short `ink` label that names a control on hover or focus.

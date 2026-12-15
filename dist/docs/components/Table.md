@@ -11,13 +11,16 @@ export interface TableProps<Row extends Record<string, unknown>> {
   columns: TableColumn<Row>[];
   rows: Row[];
   caption?: string;
-  empty?: React.ReactNode;
-  defaultSort?: { key: string; dir: 'asc' | 'desc' };
+  empty?: ReactNode;
+  defaultSort?: {
+    key: string;
+    dir: 'asc' | 'desc';
+  };
   selectable?: boolean;
   selected?: RowId[];
   defaultSelected?: RowId[];
   onSelectionChange?: (ids: RowId[]) => void;
-  toolbar?: React.ReactNode | ((context: TableContext) => React.ReactNode);
+  toolbar?: ReactNode | ((context: TableContext) => ReactNode);
   resizable?: boolean;
   onColumnResize?: (key: string, width: number) => void;
   stickyHeader?: boolean;

@@ -7,7 +7,10 @@ Import: `import { IconButton } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface IconButtonProps extends Omit<ButtonProps, 'icon' | 'loading'> { icon: IconName; 'aria-label': string }
+export interface IconButtonProps extends Omit<ButtonProps, 'icon' | 'loading'> {
+  icon: IconName;
+  'aria-label': string;
+}
 ```
 
 Square button holding one 16px glyph; same variants and sizes as `Button`.

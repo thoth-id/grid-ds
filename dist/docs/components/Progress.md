@@ -7,7 +7,12 @@ Import: `import { Progress } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface ProgressProps { value?: number; label?: string; tone?: Exclude<Tone, 'neutral'>; className?: string }
+export interface ProgressProps {
+  value?: number;
+  label?: string;
+  tone?: Exclude<Tone, 'neutral'>;
+  className?: string;
+}
 ```
 
 4px bar for a task's progress; indeterminate when there is no `value`.

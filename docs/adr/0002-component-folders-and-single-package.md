@@ -1,9 +1,9 @@
 # 0002. One folder per component and a single package
 
-- Status: Accepted, partly superseded by 0003
+- Status: Accepted, partly superseded by 0003 and 0006
 - Date: 2026-12-12
 
-The group folders under `react/components/` were replaced by flat component folders in [0003](0003-flat-component-folders.md).
+The group folders under `react/components/` were replaced by flat component folders in [0003](0003-flat-component-folders.md). The ES5 closure and the paste order were replaced by ES modules bundled with tsdown in [0006](0006-typescript-modules-and-tsdown.md).
 
 ## Context
 

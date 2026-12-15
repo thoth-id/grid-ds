@@ -23,7 +23,7 @@ export interface DownloadButtonProps {
   disabled?: boolean;
   className?: string;
   /** Idle label, default "Download" */
-  children?: React.ReactNode;
+  children?: ReactNode;
 }
 ```
 

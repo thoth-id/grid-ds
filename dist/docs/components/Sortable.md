@@ -7,7 +7,9 @@ Import: `import { Sortable } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface SortableProps<Item extends { id: RowId }
+export interface SortableProps<Item extends {
+  id: RowId;
+}
 ```
 
 Reorder items by dragging: a ghost follows the pointer, a dashed slot shows where the item will land and the others slide out of the way in 150ms.

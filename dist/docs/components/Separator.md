@@ -7,7 +7,10 @@ Import: `import { Separator } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface SeparatorProps { orientation?: 'horizontal' | 'vertical'; className?: string }
+export interface SeparatorProps {
+  orientation?: 'horizontal' | 'vertical';
+  className?: string;
+}
 ```
 
 1px `line` rule, horizontal or vertical.

@@ -7,7 +7,13 @@ Import: `import { Tooltip } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface TooltipProps { content: React.ReactNode; side?: 'top' | 'bottom'; delay?: number; defaultOpen?: boolean; children: React.ReactElement }
+export interface TooltipProps {
+  content: ReactNode;
+  side?: 'top' | 'bottom';
+  delay?: number;
+  defaultOpen?: boolean;
+  children: ReactElement;
+}
 ```
 
 Short `ink` label that names a control on hover or focus.

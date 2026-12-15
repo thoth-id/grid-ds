@@ -7,7 +7,13 @@ Import: `import { Toggle } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface ToggleProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'onChange'> { pressed?: boolean; defaultPressed?: boolean; onChange?: (pressed: boolean) => void; icon?: IconName; size?: ButtonProps['size'] }
+export interface ToggleProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onChange'> {
+  pressed?: boolean;
+  defaultPressed?: boolean;
+  onChange?: (pressed: boolean) => void;
+  icon?: IconName;
+  size?: ButtonProps['size'];
+}
 ```
 
 Button that stays pressed or not; pressed shows `surface-pressed` with an `ink` border.

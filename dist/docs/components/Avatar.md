@@ -7,7 +7,12 @@ Import: `import { Avatar } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface AvatarProps { name?: string; src?: string; size?: 'sm' | 'md' | 'lg'; className?: string }
+export interface AvatarProps {
+  name?: string;
+  src?: string;
+  size?: 'sm' | 'md' | 'lg';
+  className?: string;
+}
 ```
 
 Square picture of a person or team, with initials when there is no image.

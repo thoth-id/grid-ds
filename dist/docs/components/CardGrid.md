@@ -7,7 +7,11 @@ Import: `import { CardGrid } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface CardGridProps { minWidth?: number; className?: string; children?: React.ReactNode }
+export interface CardGridProps {
+  minWidth?: number;
+  className?: string;
+  children?: ReactNode;
+}
 ```
 
 Lays cards out in a responsive grid where neighbours share one border line instead of gaps.

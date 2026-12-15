@@ -7,7 +7,12 @@ Import: `import { Group } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface GroupProps { label?: string; orientation?: 'horizontal' | 'vertical'; className?: string; children?: React.ReactNode }
+export interface GroupProps {
+  label?: string;
+  orientation?: 'horizontal' | 'vertical';
+  className?: string;
+  children?: ReactNode;
+}
 ```
 
 Joins neighbouring controls so they share one border line, the core of the grid look.

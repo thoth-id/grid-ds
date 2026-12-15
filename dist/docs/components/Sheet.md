@@ -7,7 +7,9 @@ Import: `import { Sheet } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface SheetProps extends DialogProps { side?: 'right' | 'left' | 'bottom' }
+export interface SheetProps extends DialogProps {
+  side?: DialogSide;
+}
 ```
 
 Panel that slides in from an edge over an `scrim`: filters, details, mobile menus. A `Dialog` with `side`.

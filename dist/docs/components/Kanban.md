@@ -7,7 +7,9 @@ Import: `import { Kanban } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface KanbanProps<Item extends { id: RowId }
+export interface KanbanProps<Item extends {
+  id: RowId;
+}
 ```
 
 A board of columns that share borders. Drag cards inside a column or between columns: a ghost follows the pointer, a dashed slot shows where the card will land and the others slide out of the way in 150ms.

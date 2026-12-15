@@ -14,7 +14,7 @@ export interface GridProviderProps {
   locale?: string;
   /** Masks registered for every `Input.Mask` below, by name. Build them with `defineMasks`. A nested provider adds to its parent's. */
   masks?: Record<string, MaskDefinition>;
-  children?: React.ReactNode;
+  children?: ReactNode;
 }
 ```
 

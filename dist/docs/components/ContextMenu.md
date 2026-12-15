@@ -7,7 +7,16 @@ Import: `import { ContextMenu } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface ContextMenuProps { items: MenuItem[]; label?: string; defaultPosition?: { x: number; y: number }; className?: string; children?: React.ReactNode }
+export interface ContextMenuProps {
+  items: MenuItem[];
+  label?: string;
+  defaultPosition?: {
+    x: number;
+    y: number;
+  };
+  className?: string;
+  children?: ReactNode;
+}
 ```
 
 Right-click menu over an area, using the same items as `DropdownMenu`.

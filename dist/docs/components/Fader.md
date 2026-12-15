@@ -21,7 +21,7 @@ export interface FaderProps {
   label?: string;
   meter?: MeterValue;
   meterProps?: Partial<Omit<MeterProps, 'value' | 'orientation' | 'length'>>;
-  format?: (value: number) => React.ReactNode;
+  format?: (value: number) => ReactNode;
   showValue?: boolean;
   disabled?: boolean;
   id?: string;

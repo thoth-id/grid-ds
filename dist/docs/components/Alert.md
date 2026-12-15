@@ -7,7 +7,14 @@ Import: `import { Alert } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface AlertProps { tone?: Tone; role?: 'alert' | 'status' | 'note' | null; title?: React.ReactNode; action?: React.ReactNode; className?: string; children?: React.ReactNode }
+export interface AlertProps {
+  tone?: Tone;
+  role?: 'alert' | 'status' | 'note' | null;
+  title?: ReactNode;
+  action?: ReactNode;
+  className?: string;
+  children?: ReactNode;
+}
 ```
 
 Inline message about the current page, with a square status icon.

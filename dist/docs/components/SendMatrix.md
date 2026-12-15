@@ -19,7 +19,7 @@ export interface SendMatrixProps {
   onMasterChange?: (next: Record<string, number>) => void;
   masterLabel?: string;
   onHiddenChange?: (columnId: string, hidden: boolean) => void;
-  rowActions?: (row: SendMatrixRow) => React.ReactNode;
+  rowActions?: (row: SendMatrixRow) => ReactNode;
   label: string;
   className?: string;
 }

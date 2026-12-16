@@ -75,6 +75,9 @@ open(out + f'/{o.theme}.html', 'w').write(page)
 url = f'file://{out}/{o.theme}.html'
 budget = 8000 + 6000 * len(units)
 flags = ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--allow-file-access-from-files', f'--virtual-time-budget={budget}', f'--user-data-dir={out}/.chrome']
+# Tests that click a download button would otherwise save into ~/Downloads, even in headless mode.
+os.makedirs(f'{out}/.chrome/Default', exist_ok=True)
+json.dump({'download': {'default_directory': f'{out}/.chrome/downloads', 'prompt_for_download': False}}, open(f'{out}/.chrome/Default/Preferences', 'w'))
 dom = subprocess.run([CHROME, *flags, '--dump-dom', url], capture_output=True, text=True, timeout=300).stdout
 mm = re.search(r'<pre id="__out">(.*?)</pre>', dom, re.S)
 res = json.loads(html.unescape(mm.group(1))) if mm and mm.group(1) else {'errors': 'no result: page did not finish'}

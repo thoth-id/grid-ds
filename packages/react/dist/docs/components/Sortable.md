@@ -25,7 +25,7 @@ export interface SortableProps<Item extends SortableItem> {
 
 Reorder items by dragging: a ghost follows the pointer, a dashed slot shows where the item will land and the others slide out of the way in 150ms.
 
-- `items`/`defaultItems`: objects with a unique `id`. `onChange(items)` gets the new order.
+- `items`/`defaultItems`: objects with a unique `id`. `onChange(items)` gets the new order. `label` names the list.
 - `renderItem(item)` draws the content. `itemLabel(item)` names it for screen readers (default `label`, `title` or `id`).
 - `layout`: `vertical` (default), `horizontal` or `grid` (`minWidth` per cell, default 160px).
 - `handle`: drag only by the grip on the left. Use it when rows have buttons or links. The grip starts a drag at once, also on touch.

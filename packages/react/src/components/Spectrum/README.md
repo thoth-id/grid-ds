@@ -2,7 +2,7 @@
 
 Frequency analyser on a log axis (100, 1k, 10k) with ink bars or one line over `line` gridlines. The level axis is in dB.
 
-- `bins`: dB values from low to high frequency, spread linearly up to `sampleRate / 2` (48000 by default), like `AnalyserNode.getFloatFrequencyData`.
+- `bins`: dB values from low to high frequency, spread linearly up to `sampleRate / 2` (`sampleRate` is 48000 by default), like `AnalyserNode.getFloatFrequencyData`.
 - `analyser`: pass a Web Audio `AnalyserNode` instead and the chart redraws on `requestAnimationFrame`. It stops while the chart is off screen or the tab is hidden.
 - `mode`: `bars` (default, 48 bands) or `line` (120 points). `bands` overrides the count.
 - `min` (-80) and `max` (0) in dB, `fMin` (20) and `fMax` (20000), `height` in px (160).

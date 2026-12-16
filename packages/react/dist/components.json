@@ -1432,7 +1432,7 @@
     {
       "name": "Sheet",
       "group": "Overlays",
-      "summary": "Panel that slides in from an edge over an `scrim`: filters, details, mobile menus.",
+      "summary": "Panel that slides in from an edge over a `scrim`: filters, details, mobile menus.",
       "import": "import { Sheet } from '@thoth-dev/grid-ds'",
       "props": [
         "side"

@@ -192,7 +192,7 @@ def main():
         dts = open(tmp + '/index.d.ts').read()
     finally:
         shutil.rmtree(tmp)
-    assert exported_names(code) == set(names), 'index.js exports differ from react/index.js'
+    assert exported_names(code) == set(names), 'index.js exports differ from packages/react/src/index.ts'
 
     i = dts.rindex(GLOBAL_START)
     types = dts[:i].rstrip() + '\n'

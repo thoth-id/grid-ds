@@ -12,7 +12,7 @@ pnpm add 'github:thoth-id/grid-ds#react-v0.4.0&path:/packages/react/dist'
 
 Releases are tagged `react-v<version>`; put a commit in place of the tag to try unreleased work. Versions up to 0.3.0 were tagged `v<version>` and live in `path:/dist` (`#v0.3.0&path:/dist`). From a local checkout: `pnpm add ../grid-ds/packages/react/dist`.
 
-React 18 or newer and `react-dom` are peer dependencies. Plain script pages need the `React` and `ReactDOM` globals loaded before the bundle.
+React 18 or newer and `react-dom` are peer dependencies.
 
 ## Use
 
@@ -243,4 +243,4 @@ The `sw.js` template reads `title`, `body`, `icon`, `badge`, `tag` and `url` fro
 
 ## License
 
-MIT, see `LICENSE`. IBM Plex is under the SIL Open Font License and Material Symbols under Apache 2.0; both load from Google Fonts.
+MIT, see `LICENSE`. IBM Plex is under the SIL Open Font License and Material Symbols under Apache 2.0; `grid.css` loads them from Google Fonts and `grid.local.css` serves them from the package.

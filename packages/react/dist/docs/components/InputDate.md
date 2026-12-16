@@ -14,6 +14,7 @@ Date field that opens a month grid of joined square cells. Also exported as `Inp
 - `required` is exposed to assistive technology (`aria-required`) and to `Form`, not enforced by native browser validation.
 - `locked` keeps focus and `aria-readonly` but the popover does not open and nothing changes; the value is still submitted. `disabled` is not submitted.
 - `prefix`, `suffix`, `size`, `label`, `hint`, `error` and the other common props work as on Input.
+- `defaultOpen` starts it open.
 
 Do: set `locale` from the product's language.
 Don't: use it for birth dates far in the past; use three fields or `Input.Mask`.

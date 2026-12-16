@@ -9,7 +9,7 @@ The first Form needed a `FormField` around every control and kept all values in 
 
 ## Decision
 
-- A field registers itself in the enclosing `Form` by `name` through context. The registration lives once in `inputField` (`react/shared/input.js`), which wraps the render function of every `Input` variation; custom widgets use `useField(name)`. The value lives in the field. The form keeps per-field entries and reads values when it validates, submits, resets or runs `setValue`; each field re-renders only for its own error, checking and submitting state.
+- A field registers itself in the enclosing `Form` by `name` through context. The registration lives once in `inputField` (`packages/react/src/shared/input.ts`), which wraps the render function of every `Input` variation; custom widgets use `useField(name)`. The value lives in the field. The form keeps per-field entries and reads values when it validates, submits, resets or runs `setValue`; each field re-renders only for its own error, checking and submitting state.
 - Names are nested (`endereco.cidade`, `telefones[0].numero`) through `Form.Scope` and `Form.List`; values submit nested.
 - `createForm(schema)` returns `Form`, `Input`, `Scope`, `List`, `Submit`, `Reset`, `Error` and `useField`, typed from the schema. The schema is an object in code, a JSON import, or a Standard Schema v1 object. The Standard Schema interface is copied into `forms.d.ts`, so Grid has no dependency.
 - Per-field rules come from the Input props (`required`, `min`, `max`, `minLength`, `maxLength`, async `validate`) or the schema; the form has `validate(values)` for cross-field checks.

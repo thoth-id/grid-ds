@@ -3,7 +3,7 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 ## Principles
 
 - Square by default. Every control, card, popover and badge uses `radius-none`. Only radio dots use `radius-round`, because round is what tells a radio from a checkbox, and the record mark stays a circle because a square means stop.
-- Borders, not shadows. Separate things with a 1px `line`. Neighbours share that line, so a screen reads as one grid. The only shadow is `shadow-pop`, on floating layers.
+- Borders, not shadows. Separate things with a 1px `line`. Neighbours share that line, so a screen reads as one grid. The only drop shadow is `shadow-pop`, on floating layers. A 1px or 2px inset `box-shadow` is allowed as a focus ring or an underline (Input, Tabs, Calendar, NavigationMenu, FlowGraph).
 - Neutral first. Build screens from `bg`, `surface`, `line` and `ink`. The primary action is `ink` itself, not a brand hue.
 - Colour means state. `info`, `success`, `warning` and `danger` appear only on badges, alerts, banners, validation and destructive actions, never as decoration, and always next to a word or an icon.
 - Quiet motion. Colour and position changes take 120ms. Nothing bounces, grows or glows.
@@ -38,6 +38,7 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - Options, list rows, calendar days and time slots are cells split by `line`.
 - Never put a coloured border on one side of a card.
 - Avatars are square too. The only round shape is the radio dot.
+- No gradients. The exceptions are functional: the colour area and hue strip in `Input.Color` and the hard-stop fill of the `Input.Slider` track.
 
 ## Choosing a component
 
@@ -52,12 +53,14 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - Brazilian fields: `Input.Mask` with `cpf`, `cnpj` (also the alphanumeric CNPJ) or `cep`, and `Input.Tel`, format while typing and check digits; `Input.Mask` also takes masks the app registers with `defineMasks` and `GridProvider masks`, or a one-off string, for any other fixed pattern. `isCpf`, `isCnpj` and the `format*` helpers work outside forms.
 - Whole forms: `createForm(schema)` returns `Form`, `Input` (every variation), `Scope`, `List`, `Submit`, `Reset` and `Error` typed from the schema (an object, JSON or a Standard Schema such as zod). An `Input.X` with a `name` registers itself in the `Form`, values submit nested like the API JSON, and typing re-renders only that field. Rules come from the field props (`required`, `min`, `max`, `minLength`, `maxLength`, async `validate`) or the schema; `useField(name)` binds a custom widget. Errors show on blur after a change and on submit, the first invalid field takes focus, and 3 or more errors get a linked summary.
 - Triggers: `Pad` and `PadGrid` for soundboards, scene launchers and shortcut grids (key cap, duration, playing progress), `HoldButton` for push-to-talk and hold to record (tap to latch, hold for momentary). Pictures to choose from (windows, sources, icons): `TilePicker`.
+- People: `Avatar` for a person or team (initials when there is no picture), in a `List` row or next to a name.
+- Icon-only actions: `IconButton` with an `aria-label`, in a toolbar or a `Group`; wrap it in `Tooltip` when the icon is not obvious.
 - Actions: one `primary` `Button`; more actions in a `DropdownMenu`; the same actions on right-click with `ContextMenu`; every page and action in `Command` (Cmd+K with `CommandDialog`).
 - Layers: `Tooltip` names a control, `HoverCard` previews a person or link on hover (never essential information), `Popover` holds a small task, `Dialog` blocks the page for a decision, `AlertDialog` confirms a destructive action (focus on Cancel), `Sheet` slides in for filters and details.
 - Navigation: `AppShell` for the frame, `PageHeader` at the top of each page, `Stepper` for multi-step flows, `Sidebar` for the app, `Tabs` within a page, `Breadcrumb` for depth, `Pagination` under long tables.
 - Mobile (App variant): `TabBar` for the 3 to 5 main destinations, `AppBar` with back, title and up to two actions, `BottomSheet` for a task that slides up with snap points, `ActionSheet` for a short list of actions with Cancel. Start from `TemplateMobile`.
 - Install and notifications: `InstallPrompt` (Install button on Android and desktop, Share steps on iPhone), `NotificationPrompt` (explains first, then asks the browser on click), `Grid.pwa` helpers for the service worker and push, and `npx grid-pwa init` to write the manifest and service worker. In-app: `NotificationBell` and `NotificationCenter` (popover on wide screens, sheet on phones).
-- Status: `Badge` in lists and tables, `Alert` for the page, `toast()` for results of actions, `Progress` for a task, `Spinner` for a short wait, `Skeleton` while content loads, `EmptyState` when there is nothing yet, `Banner` for a notice across the whole page.
+- Status: `Badge` in lists and tables, `Alert` for the page, `toast()` (with `<Toaster />` mounted once) for results of actions, `Progress` for a task, `Spinner` for a short wait, `Skeleton` while content loads, `EmptyState` when there is nothing yet, `Banner` for a notice across the whole page.
 - Data: `Sortable` to reorder by drag (lists, grids, rows), `Kanban` to move cards between status columns, `FlowGraph` for routing between groups (inputs to channels to outputs), `Table` to compare, sort and select records (with `TableToolbar` for search and bulk actions, resizable columns, a sticky header and `virtual` rows for thousands), `DataList` for one record, `List` for people and mobile rows, `Card` and `CardGrid` for summaries.
 - More data: `Stat` for a metric whose delta colour means good or bad (not up or down), `Timeline` for activity and order history, `CodeBlock` for code with a copy button, `ChatThread` with `ChatMessage` and `ChatComposer` for conversations.
 - Scheduling: `WeekView` and `DayView` for a time grid (DayView with one column per professional or room) with drag to create, move and resize, `MonthView` with "+N more", `Agenda` for phones, `ScheduleToolbar` for Today, previous/next and the view switch.
@@ -75,7 +78,7 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - Icons take the text colour, `ink` or `ink-muted`. Status colours only inside status components.
 - 16px inside controls, 20px in navigation. No emoji.
 - `Icon` and every `icon` prop take any Material Symbols name (`download`, `mic`, `headphones`). The short names from the first release (`caret`, `calendar`, `settings` and so on) still work. `Icon` is exported (`<Icon name="download" size={20} />`, hidden from assistive tech), with `iconNames` (the short names and the names in the font list) and the `IconName` type, which autocompletes those names and still accepts any string. Both are generated from `packages/core/base.css`.
-- `components/bundle.css` loads only the icons Grid itself uses (8 KB instead of 390 KB); add names to its `&icon_names=` list to use others. `package/grid.css` loads the whole font; in production, add `&icon_names=` there too.
+- `components/bundle.css` (design export) loads only the icons Grid itself uses (8 KB instead of 390 KB); add names to its `&icon_names=` list to use others. `package/grid.css` (design export) and `grid.css` (npm) load the whole font; in production, add `&icon_names=` there too.
 
 ## Motion
 
@@ -90,12 +93,12 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 
 ## Using it
 
-- In a new project, start from `package/`: `grid.css` (fonts, tokens and component styles) and a Tailwind v4 theme or v3 preset. See `package/README.md`.
-- Otherwise load `tokens.css`, the IBM Plex fonts and `components/bundle.css`. Set `data-gds-theme="light"` or `"dark"` on `<html>`.
-- `grid.css` loads IBM Plex and Material Symbols from Google Fonts. For an app with a strict CSP (`default-src 'self'`) or an offline PWA, use `grid.local.css` of the npm package with its `fonts/` folder beside it: the same styles with the fonts self-hosted. Its icon font has only the names in the `&icon_names=` list of `packages/core/base.css`.
+- In the design export, start a new project from `package/`: `grid.css` (fonts, tokens and component styles) and a Tailwind v4 theme (`tailwind.css`) or v3 preset (`tailwind.preset.js`). See `package/README.md`. From npm, the same files sit at the package root: `grid.css`, `tokens.css`, `tailwind.css` and `tailwind.preset.cjs` (imported as `@thoth-dev/grid-ds/tailwind.preset.js`).
+- Otherwise, in the design export, load `package/tokens.css`, the IBM Plex fonts and `components/bundle.css`. Set `data-gds-theme="light"` or `"dark"` on `<html>`.
+- `grid.css` loads IBM Plex and Material Symbols from Google Fonts. For an app with a strict CSP (`default-src 'self'`) or an offline PWA, use `grid.local.css` of the npm package (at its root) with its `fonts/` folder beside it: the same styles with the fonts self-hosted. Its icon font has only the names in the `&icon_names=` list of `packages/core/base.css`.
 - Choose the variant with `data-gds-density` on `<html>` (see Variants).
 - Wrap the app in `GridProvider` to set the language and locale (see Language).
-- The components here are plain React on `window.Grid`. In a codebase, keep the `g-*` classes and token names, and either keep the components hand-written or rebuild their behaviour on Radix primitives.
+- The components here are plain React on `window.Grid`. In a codebase, keep the `gds-*` classes and token names, and either keep the components hand-written or rebuild their behaviour on Radix primitives.
 
 ## Language
 
@@ -106,4 +109,4 @@ Every built-in text (labels, placeholders, empty states, screen reader announcem
 - Override single keys by spreading: `strings: { ...Grid.strings.ptBR, 'dialog.close': 'Sair' }`. Missing keys fall back to English.
 - A text prop on a component (`placeholder`, `label`, `emptyText`, `previousLabel`...) always beats the dictionary.
 - Texts with values use `{name}` placeholders, like `'{n} selected'`; `Grid.fmt(template, vars)` fills them. A key ending in `.one` is used when `n` is 1.
-- A new component takes its texts with `var t = useT();` and `t('component.name', vars)`, and adds a row to `STRINGS` in `packages/core/src/i18n.ts` (key, English, pt-BR). The `all` test in `packages/react/test/layout.test.js` fails if the two dictionaries drift.
+- A new component takes its texts with `const t = useT()` and `t('component.name', vars)`, and adds a row to `STRINGS` in `packages/core/src/i18n.ts` (key, English, pt-BR). The `all` test in `packages/react/test/layout.test.js` fails if the two dictionaries drift.

@@ -42,7 +42,7 @@ python3 -I scripts/a11y.py                # axe-core on every preview, light and
 python3 -I scripts/site.py                # documentation site in harness/site/ (after the four build scripts); serve it with `python3 -m http.server -d harness/site`
 ```
 
-`check.py` needs Google Chrome in `/Applications` and loads React from jsDelivr. Its output goes to `harness/` (ignored). "rendered nothing" for Progress and Skeleton is a known false positive.
+`check.py` needs Google Chrome in `/Applications` and loads React 18 from jsDelivr, or React 19 from the npm registry with `--react 19`. Its output goes to `harness/` (ignored). "rendered nothing" for Progress and Skeleton is a known false positive.
 
 `visual.py` and `a11y.py` also need Chrome, and download React, axe-core and the Google fonts once into `harness/visual/vendor/`, so renders do not depend on the network. Previews with live motion (timers, animation frames) should stay still when `window.__GRID_STILL` is true.
 
@@ -53,4 +53,4 @@ See `packages/react/dist/README.md` for the npm package (`pnpm add 'github:thoth
 
 ## License
 
-MIT, see `LICENSE`. IBM Plex is under the SIL Open Font License and Material Symbols under Apache 2.0; both load from Google Fonts.
+MIT, see `LICENSE`. IBM Plex is under the SIL Open Font License and Material Symbols under Apache 2.0; `grid.css` loads them from Google Fonts and `grid.local.css` serves them from the package.

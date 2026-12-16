@@ -63,7 +63,7 @@ declare module '@thoth-dev/grid-ds' {
 </GridProvider>
 ```
 
-`mask` resolves as: registered name, then preset name, then a one-off string. A registered name may shadow a preset. A `MaskDefinition` is `{ mask, tokens?, validate?, uppercase? }`.
+`mask` resolves as: registered name, then preset name, then a one-off string. A registered name may shadow a preset. A `MaskDefinition` is `{ mask, tokens?, validate?, uppercase?, placeholder?, sanitize? }`.
 
 JSON works for masks without `validate` and without regex tokens: `defineMasks(jsonFile)`.
 

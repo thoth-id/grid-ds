@@ -25,7 +25,7 @@ export interface AlertDialogProps {
 
 A modal that interrupts for a decision that matters. Like `Dialog` with `alert`, but with the buttons built in.
 
-- `title` and `description` are required. `actionLabel` (default Confirm) and `cancelLabel` (default Cancel).
+- `title` and `description` are required. `actionLabel` (default Confirm) and `cancelLabel` (default Cancel). `width` (number or CSS length) sets the dialog width; `children` render below the description.
 - `destructive` makes the action a danger button.
 - Focus starts on Cancel. Escape and Cancel close it; a click on the scrim does not.
 - `onAction` may return a promise: the button shows a Spinner and the dialog stays open (Cancel and Escape are off) until it resolves. If it rejects, the error message shows inline and focus returns to Cancel.

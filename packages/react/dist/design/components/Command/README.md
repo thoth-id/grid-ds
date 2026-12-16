@@ -2,7 +2,7 @@
 
 Search box over a grouped list of pages and actions, run with the keyboard. `CommandDialog` shows it over the page.
 
-- `groups`: `{label?, items: {label, onSelect?, icon?, shortcut?, keywords?, disabled?}[]}[]`. `placeholder`, `emptyText`, `onSelect(item)`.
+- `groups`: `{label?, items: {label, onSelect?, icon?, shortcut?, keywords?, disabled?}[]}[]`. `placeholder`, `emptyText`, `onSelect(item)`. `label` names the list for screen readers, `autoFocus` focuses the search box, `defaultQuery` sets the first text.
 - Filtering ignores case and accents and also searches `keywords`.
 - `CommandDialog`: same props plus `open`/`defaultOpen`, `onOpenChange` and `hotkey` (e.g. `"k"` for Cmd+K or Ctrl+K). It closes after a choice.
 

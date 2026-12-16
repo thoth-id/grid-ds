@@ -11,6 +11,7 @@ Date field for a start and an end day. It opens a popover with two months side b
 - `ref` goes to the trigger button. `name` submits two hidden inputs, `name.start` and `name.end`.
 - `required` is exposed to assistive technology (`aria-required`) and to `Form`, not enforced by native browser validation.
 - `locked` keeps focus and `aria-readonly` but the popover does not open and nothing changes; the value is still submitted.
+- `defaultOpen` starts it open.
 
 Do: offer presets that match how the product reports (last 30 days, this month).
 Don't: use it for a single date; use Input.Date.

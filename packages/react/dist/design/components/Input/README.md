@@ -1,15 +1,15 @@
 # Input
 
-Text field with label, hint and error built in. `Input` is plain text; every other kind of field is a variation, `Input.Email`, `Input.Password`, `Input.Search`, `Input.Tel`, `Input.Url`, `Input.TextArea` (here), `Input.Number`, `Input.OTP` and `Input.Mask` (own pages). Each is also exported with the prefix (`InputEmail`, `InputPassword`...) for Server Components, where `Input.X` does not work.
+Text field with label, hint and error built in. `Input` is plain text; every other kind of field is a variation, `Input.Email`, `Input.Password`, `Input.Search`, `Input.Tel`, `Input.Url`, `Input.TextArea` (here), `Input.Number`, `Input.OTP` and `Input.Mask`, plus the choice and picker variations `Input.Checkbox`, `Input.Choice`, `Input.Color`, `Input.Combobox`, `Input.Date`, `Input.DateRange`, `Input.File`, `Input.MultiSelect`, `Input.Photo`, `Input.Radio`, `Input.Select`, `Input.Slider`, `Input.Switch` and `Input.Time` (own pages). Each is also exported with the prefix (`InputEmail`, `InputPassword`...) for Server Components, where `Input.X` does not work.
 
-Props are the same on every variation:
+Common props are the same on every variation:
 - `label`, `hint`, `error`: `error` replaces the hint, turns the border `danger` and sets `aria-invalid`.
-- `prefix`, `suffix`: text or a node joined to the box (units, currency, a `Button`).
+- `prefix`, `suffix` (text variations except `Input.TextArea`, plus `Select`, `Combobox`, `Date`, `DateRange`, `Time`, `Color`, `Number` and `Mask`): text or a node joined to the box (units, currency, a `Button`).
 - `value`, `defaultValue`, `onValueChange(value)`: without `value` the field keeps its own state. `onChange(event)` is the native event, on text variations only.
 - `name`, `id`, `placeholder`, `autoComplete`, `autoFocus`, `onBlur`, `onFocus`, `onKeyDown`, `aria-label`, `data-testid`.
 - `size`: `sm`, `md` or `lg`, the scale of `Button`. `md` follows the density; in the App variant text is 16px so iOS does not zoom.
 - `className` and `style` go to the outer wrapper. `ref` points to the native element.
-- `maxLength` and `minLength` on `Input`, `Input.Password`, `Input.Search` and `Input.TextArea`.
+- `maxLength` and `minLength` on `Input`, `Input.Password`, `Input.Search` and `Input.TextArea`. Not on `Input.Email`, `Input.Url` or `Input.Tel`: use `validate` or a mask.
 - `nativeProps`: rare native attributes (`inputMode`, `enterKeyHint`, `pattern`, `form`, `tabIndex`, `aria-*`, `data-*`, `onPaste`...). An `aria-describedby` there is joined with the hint or error id, not replaced. A prop never lives in both places: repeating a top-level prop inside `nativeProps` is a type error, and so is `type` on `Input`.
 
 States:

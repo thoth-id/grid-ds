@@ -25,7 +25,7 @@ export interface ActionSheetProps {
 
 A `BottomSheet` preset for a short list of actions, with a Cancel button at the bottom. Choosing an action closes the sheet and calls it.
 
-- `actions`: `{label, icon?, tone?, disabled?, onSelect?}`. `tone: 'danger'` sets the label in `danger` and goes last.
+- `actions`: `{label, icon?, tone?, disabled?, onSelect?}`. `tone: 'danger'` sets the label in `danger`; put that action last.
 - `title` or `label` names the sheet; `description` adds a muted line above the actions.
 - `cancelLabel`: default "Cancel" (key `mobile.action.cancel`).
 - `onSelect(action)`: called when an action has no `onSelect` of its own.

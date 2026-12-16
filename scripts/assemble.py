@@ -1,7 +1,7 @@
 """Build bundle.js, bundle.css and index.d.ts from packages/core/base.css, packages/core/src, packages/react/src/shared and packages/react/src/components.
 
-The TypeScript is bundled by tsdown (tsdown.config.ts): react/global.ts puts every export of react/index.ts on window.Grid
-(bundle.js, an IIFE that reads window.React and window.ReactDOM), and react/index.ts is the npm entry (index.js) whose
+The TypeScript is bundled by tsdown (tsdown.config.ts): packages/react/src/global.ts puts every export of packages/react/src/index.ts on
+window.Grid (bundle.js, an IIFE that reads window.React and window.ReactDOM), and packages/react/src/index.ts is the npm entry (index.js) whose
 declarations tsdown generates (index.d.ts).
 A .css file whose first line is `/* @last */` is pasted after all the others: use it for rules like `.gds-toolbar>*+*` that must
 win over the rules of the components they contain. `/* @after Input */` pastes the file right after that component's CSS, for a component
@@ -20,7 +20,7 @@ CORE_LIB = ROOT + '/packages/core/src'
 
 
 def exports():
-    """[(public name, source label)] from the `export { ... } from` lines of react/index.ts (values only, not `export type`)."""
+    """[(public name, source label)] from the `export { ... } from` lines of packages/react/src/index.ts (values only, not `export type`)."""
     pairs = []
     for names, src in re.findall(r"^export \{([^}]*)\} from '(.*?)';?$", open(ROOT + '/packages/react/src/index.ts').read(), re.M):
         for n in names.split(','):
@@ -48,8 +48,12 @@ def write_icon_names():
 def check_core():
     """packages/core/src must not depend on React or on packages/react, so another framework can use it."""
     for f in sorted(os.listdir(CORE_LIB)):
-        for spec in re.findall(r"^import [^;]*? from '(.*?)';?$", open(f'{CORE_LIB}/{f}').read(), re.M):
-            if not spec.startswith('./'):
+        code = open(f'{CORE_LIB}/{f}').read()
+        specs = re.findall(r"""^(?:import|export)(?:\s+type)?\s*(?:\{[^}]*\}|\*(?:\s+as\s+\w+)?|\w+(?:\s*,\s*\{[^}]*\})?)\s*from\s*['"]([^'"]+)['"]""", code, re.M)
+        specs += re.findall(r"""^import\s*['"]([^'"]+)['"]""", code, re.M)
+        for spec in specs:
+            target = os.path.normpath(os.path.join(CORE_LIB, spec))
+            if not spec.startswith('./') or os.path.dirname(target) != CORE_LIB:
                 raise SystemExit(f'packages/core/src/{f} imports {spec}: packages/core/src may only import packages/core/src')
 
 

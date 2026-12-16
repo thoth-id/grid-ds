@@ -13,6 +13,7 @@ Colour field that opens a saturation and brightness area, a hue bar, preset swat
 - `required` is exposed to assistive technology (`aria-required`) and to `Form`, not enforced by native browser validation.
 - `locked` keeps focus and `aria-readonly` but the popover does not open and nothing changes; the value is still submitted.
 - `prefix`, `suffix`, `size`, `label`, `hint`, `error` work as on Input.
+- `defaultOpen` starts it open.
 
 Do: use it for user content (labels, tags, charts).
 Don't: let users recolour the interface itself; Grid stays neutral.

@@ -2,7 +2,7 @@
 
 Bars for comparing amounts across categories: revenue per month, orders per channel. Hand-drawn SVG that fills the width of its container.
 
-- `categories` and `data` for one series, or `series: [{name, data}]` for grouped bars. The first series is `ink`, the next ones `ink-muted` and `ink-subtle`. A legend appears when there is more than one series.
+- `categories` and `data` for one series, or `series: [{name, data}]` for grouped bars. The first series is `ink`, the next ones `ink-muted` and `ink-subtle`. A legend appears when there is more than one series. `name` names the single series in the popover and the screen reader table (default "Value").
 - `orientation`: `vertical` (default) or `horizontal`. Use horizontal for long category names.
 - `height` in px (default 240). The width follows the container.
 - `format` writes values in the popover and the labels (default `toLocaleString(locale)`); `axisFormat` shortens axis ticks ("R$ 40 mil"). `locale` sets the default format.

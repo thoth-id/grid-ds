@@ -12,7 +12,7 @@ export interface SheetProps extends DialogProps {
 }
 ```
 
-Panel that slides in from an edge over an `scrim`: filters, details, mobile menus. A `Dialog` with `side`.
+Panel that slides in from an edge over a `scrim`: filters, details, mobile menus. A `Dialog` with `side`.
 
 - `side`: `right` (default), `left` or `bottom` (a drawer on phones). Other props as `Dialog`: `title`, `children`, `footer`, `trigger`, `open`, `onOpenChange`.
 - The body scrolls; header and footer stay.

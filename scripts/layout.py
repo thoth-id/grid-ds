@@ -11,8 +11,8 @@ EXAMPLES = ROOT + '/examples'
 DESIGN = ROOT + '/packages/react/dist/design'
 TESTS = ROOT + '/packages/react/test'
 EXTS = ['.ts', '.tsx', '.css']
-SHARED_ORDER = ['i18n', 'utils', 'icon', 'hooks', 'field', 'input', 'popup', 'check', 'menu', 'hold',
-                'actions', 'inputs', 'forms', 'dates', 'overlays', 'navigation', 'feedback', 'data', 'charts', 'chat', 'layout', 'mobile', 'audio', 'brazil', 'pwa']
+SHARED_ORDER = ['i18n', 'icon', 'hooks', 'field', 'input', 'popup', 'check', 'menu', 'hold',
+                'forms', 'dates', 'overlays', 'feedback', 'charts', 'chat', 'layout', 'mobile', 'brazil', 'pwa']
 
 
 def _unexpected(folder, allowed):

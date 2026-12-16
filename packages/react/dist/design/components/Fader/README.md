@@ -7,6 +7,7 @@ Volume slider with a square cap and a dB scale in IBM Plex Mono. It can show a `
 - `ticks` lists the marked values between the ends (default 0, -6, -12, -24, -40). They are spaced evenly, so the travel is finer near 0 dB, like a real fader.
 - `orientation`: `vertical` (default) or `horizontal`. `length` sets the track length in px (200 or 240).
 - `meter`: a number or `[left, right]` in dB, drawn beside the track; `meterProps` passes options to the `Meter`.
+- `id` goes to the slider element.
 - `label` names the slider for screen readers; `format(db)` and `showValue` change the readout; `disabled`.
 - Click the track to jump, drag the cap to move it (Shift for fine control). Arrow keys move one step, PageUp and PageDown ten, Home and End go to the ends. Double-click resets to `defaultValue`.
 - Exposed as `role="slider"` with `aria-valuetext` such as "-6.0 dB".

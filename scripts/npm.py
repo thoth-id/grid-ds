@@ -14,7 +14,7 @@ GLOBAL_START = 'declare global {'
 
 package = {
     'name': '@thoth-dev/grid-ds',
-    'version': '0.3.0',
+    'version': '0.4.0',
     'private': True,
     'description': 'Grid design system: square, quiet React 18 components, tokens and a Tailwind theme.',
     'license': 'MIT',

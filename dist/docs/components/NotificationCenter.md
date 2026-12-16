@@ -8,28 +8,28 @@ Props:
 
 ```ts
 export interface NotificationCenterProps {
-  items: NotificationItem[];
-  onRead?: (id: NotificationId) => void;
-  onUnread?: (id: NotificationId) => void;
-  onReadAll?: () => void;
-  onOpen?: (item: NotificationItem) => void;
-  onLoadMore?: () => void;
-  infinite?: boolean;
-  loading?: boolean;
-  filter?: 'all' | 'unread';
-  defaultFilter?: 'all' | 'unread';
-  onFilterChange?: (filter: 'all' | 'unread') => void;
-  open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
+  align?: 'start' | 'end';
+  className?: string;
   closeOnOpen?: boolean;
-  unreadCount?: number;
+  defaultFilter?: 'all' | 'unread';
+  defaultOpen?: boolean;
+  filter?: 'all' | 'unread';
+  infinite?: boolean;
+  items: NotificationItem[];
   label?: string;
+  loading?: boolean;
   locale?: string;
   now?: Date | number;
-  align?: 'start' | 'end';
+  open?: boolean;
+  unreadCount?: number;
   width?: number | string;
-  className?: string;
+  onFilterChange?: (filter: 'all' | 'unread') => void;
+  onLoadMore?: () => void;
+  onOpen?: (item: NotificationItem) => void;
+  onOpenChange?: (open: boolean) => void;
+  onRead?: (id: NotificationId) => void;
+  onReadAll?: () => void;
+  onUnread?: (id: NotificationId) => void;
 }
 ```
 

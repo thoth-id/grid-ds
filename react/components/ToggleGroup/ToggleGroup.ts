@@ -1,41 +1,121 @@
-import type { IconName } from '../../../core/lib/icons';
-import { cx } from '../../../core/lib/utils';
-import type { ButtonProps } from '../Button/Button';
-import { useControlled } from '../../shared/hooks';
-import { Icon } from '../../shared/icon';
-import { h } from '../../shared/react';
-import type { ReactElement, ReactNode } from 'react';
+import type { IconName } from '../../../core/lib/icons'
+import { cx } from '../../../core/lib/utils'
+import type { ButtonProps } from '../Button/Button'
+import { useControlled } from '../../shared/hooks'
+import { Icon } from '../../shared/icon'
+import { h } from '../../shared/react'
+import type { ReactElement, ReactNode } from 'react'
 
-export interface ToggleItem { value: string; label?: ReactNode; icon?: IconName; 'aria-label'?: string; disabled?: boolean }
-export type ToggleGroupProps = { items: ToggleItem[]; label?: string; size?: ButtonProps['size']; className?: string } & (
-  | { type?: 'multiple'; value?: string[]; defaultValue?: string[]; onChange?: (value: string[]) => void }
-  | { type: 'single'; value?: string | null; defaultValue?: string | null; onChange?: (value: string | null) => void }
-);
-
-function ToggleGroup(p: ToggleGroupProps): ReactElement {
-  const multi = p.type !== 'single';
-  const [value, setValue] = useControlled<string[] | string | null>(p.value, p.defaultValue != null ? p.defaultValue : (multi ? [] : null));
-  function isOn(v: string) { return multi ? (Array.isArray(value) ? value : []).indexOf(v) >= 0 : value === v; }
-  function toggle(v: string) {
-    if (p.type === 'single') {
-      const nv = isOn(v) ? null : v;
-      setValue(nv);
-      if (p.onChange) p.onChange(nv);
-    } else {
-      const cur = Array.isArray(value) ? value : [];
-      const nv = isOn(v) ? cur.filter((x) => x !== v) : cur.concat(v);
-      setValue(nv);
-      if (p.onChange) p.onChange(nv);
-    }
-  }
-  return h('div', { role: 'group', 'aria-label': p.label, className: cx('gds-group', p.className) }, (p.items || []).map((it) => {
-    return h('button', {
-      key: it.value, type: 'button', 'aria-pressed': isOn(it.value), disabled: it.disabled,
-      'aria-label': it.label ? undefined : it['aria-label'],
-      className: cx('gds-btn gds-toggle', 'gds-btn--' + (p.size || 'md'), !it.label && 'gds-btn--icon'),
-      onClick: () => { toggle(it.value); }
-    }, it.icon && h(Icon, { name: it.icon }), it.label);
-  }));
+export interface ToggleItem {
+  'aria-label'?: string
+  disabled?: boolean
+  icon?: IconName
+  label?: ReactNode
+  value: string
 }
 
-export { ToggleGroup };
+interface ToggleGroupBaseProps {
+  className?: string
+  items: ToggleItem[]
+  label?: string
+  size?: ButtonProps['size']
+}
+
+export interface ToggleGroupMultipleProps extends ToggleGroupBaseProps {
+  defaultValue?: string[]
+  type?: 'multiple'
+  value?: string[]
+  onChange?: (value: string[]) => void
+}
+
+export interface ToggleGroupSingleProps extends ToggleGroupBaseProps {
+  defaultValue?: string | null
+  type: 'single'
+  value?: string | null
+  onChange?: (value: string | null) => void
+}
+
+export type ToggleGroupProps = ToggleGroupMultipleProps | ToggleGroupSingleProps
+
+function getToggleGroupValues(value: string[] | string | null): string[] {
+  if (Array.isArray(value)) {
+    return value
+  }
+
+  return []
+}
+
+function ToggleGroup(props: ToggleGroupProps): ReactElement {
+  const {
+    className,
+    items: itemsProp,
+    label,
+    size: sizeProp
+  } = props
+  const items = itemsProp || []
+  const size = sizeProp || 'md'
+  const isMultiple = props.type !== 'single'
+  const fallback = isMultiple ? [] : null
+  const [value, setValue] = useControlled<string[] | string | null>(
+    props.value,
+    props.defaultValue ?? fallback
+  )
+
+  function isOn(itemValue: string): boolean {
+    if (isMultiple) {
+      return getToggleGroupValues(value).includes(itemValue)
+    }
+
+    return value === itemValue
+  }
+
+  function toggle(itemValue: string): void {
+    if (props.type === 'single') {
+      const nextValue = isOn(itemValue) ? null : itemValue
+
+      setValue(nextValue)
+      props.onChange?.(nextValue)
+
+      return
+    }
+
+    const current = getToggleGroupValues(value)
+    const nextValue = isOn(itemValue)
+      ? current.filter((currentValue) => currentValue !== itemValue)
+      : current.concat(itemValue)
+
+    setValue(nextValue)
+    props.onChange?.(nextValue)
+  }
+
+  return h('div', {
+    'aria-label': label,
+    className: cx('gds-group', className),
+    role: 'group'
+  },
+    items.map((item) => {
+      function onClick(): void {
+        toggle(item.value)
+      }
+
+      return h('button', {
+        key: item.value,
+        'aria-label': item.label ? undefined : item['aria-label'],
+        'aria-pressed': isOn(item.value),
+        className: cx(
+          'gds-btn gds-toggle',
+          `gds-btn--${size}`,
+          !item.label && 'gds-btn--icon'
+        ),
+        disabled: item.disabled,
+        type: 'button',
+        onClick
+      },
+        item.icon && h(Icon, { name: item.icon }),
+        item.label
+      )
+    })
+  )
+}
+
+export { ToggleGroup }

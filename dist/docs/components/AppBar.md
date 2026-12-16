@@ -8,13 +8,13 @@ Props:
 
 ```ts
 export interface AppBarProps {
-  title: string;
-  onBack?: () => void;
-  backLabel?: string;
   actions?: AppBarAction[];
+  backLabel?: string;
+  className?: string;
   large?: boolean;
   scrollRef?: RefObject<HTMLElement>;
-  className?: string;
+  title: string;
+  onBack?: () => void;
 }
 ```
 

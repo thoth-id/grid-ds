@@ -8,19 +8,19 @@ Props:
 
 ```ts
 export interface MonthViewProps {
-  events?: ScheduleEvent[];
+  className?: string;
   /** Any day of the month shown. */
   date?: ScheduleDate;
-  weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  events?: ScheduleEvent[];
+  label?: string;
+  locale?: string;
   /** Events per day before "+N more". Default 3. */
   maxEvents?: number;
   now?: ScheduleDate;
+  weekStart?: ScheduleWeekStart;
   /** Click on a day, with its ISO date. */
   onDayClick?: (date: string) => void;
   onOpen?: (event: ScheduleEvent) => void;
-  label?: string;
-  locale?: string;
-  className?: string;
 }
 ```
 

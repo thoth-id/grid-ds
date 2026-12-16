@@ -1,633 +1,1259 @@
-import { gridFmt } from './i18n';
-import type { Translate } from './i18n';
+import { gridFmt } from './i18n'
+import type { Translate } from './i18n'
 
-export type FormValues = Record<string, unknown>;
+export type FormValues = Record<string, unknown>
 
 export interface FormRuleOption<T> {
-  value: T;
   /** Replaces the built-in message */
-  message?: string;
+  message?: string
+  value: T
 }
 
-export type FormValidateResult = string | boolean | null | undefined | void;
+export interface FormRuleMessage {
+  message?: string
+}
+
+export type FormRuleBound = number | string | FormRuleOption<number | string>
+
+export type FormRuleEmail = boolean | string | FormRuleMessage
+
+export type FormRulePattern = RegExp | string | FormRuleOption<RegExp>
+
+export type FormValidateResult = string | boolean | null | undefined | void
 
 export interface FormRules {
-  /** `true`, or the message to show. Empty text, `null`, `false` and empty lists fail */
-  required?: boolean | string;
-  minLength?: number | FormRuleOption<number>;
-  maxLength?: number | FormRuleOption<number>;
-  /** Numbers compare as numbers; strings (ISO dates) as text */
-  min?: number | string | FormRuleOption<number | string>;
-  max?: number | string | FormRuleOption<number | string>;
-  /** A RegExp, or a pattern string (from JSON) */
-  pattern?: RegExp | string | FormRuleOption<RegExp>;
   /** `true`, or the message to show */
-  email?: boolean | string | { message?: string };
+  email?: FormRuleEmail
+  /** Numbers compare as numbers; strings (ISO dates) as text */
+  max?: FormRuleBound
+  maxLength?: number | FormRuleOption<number>
+  /** Numbers compare as numbers; strings (ISO dates) as text */
+  min?: FormRuleBound
+  minLength?: number | FormRuleOption<number>
+  /** A RegExp, or a pattern string (from JSON) */
+  pattern?: FormRulePattern
+  /** `true`, or the message to show. Empty text, `null`, `false` and empty lists fail */
+  required?: boolean | string
   /** Return the error message, or nothing when valid. May return a promise; it runs 300ms after the last change (at once on blur and submit) and only the latest call counts. `values` is the whole form, nested */
-  validate?: (value: unknown, values: FormValues) => FormValidateResult | Promise<FormValidateResult>;
+  validate?: (value: unknown, values: FormValues) => FormValidateResult | Promise<FormValidateResult>
 }
 
 /** What `onSubmit` returns or throws to show a server response on the form. Keys are field paths like `endereco.cidade` or `telefones[0].numero` */
 export interface FormServerErrors {
-  fieldErrors?: Record<string, string>;
-  formError?: string;
+  fieldErrors?: Record<string, string>
+  formError?: string
 }
 
 export interface FormHelpers<I = FormValues> {
-  setFieldError: (path: string, message?: string) => void;
-  setFormError: (message?: string) => void;
-  setValue: (path: string, value: unknown) => void;
   /** The raw values of the mounted fields, before any schema parsing */
-  getValues: () => I;
-  reset: () => void;
+  getValues: () => I
+  reset: () => void
+  setFieldError: (path: string, message?: string) => void
+  setFormError: (message?: string) => void
+  setValue: (path: string, value: unknown) => void
 }
 
 /** Standard Schema v1 (standardschema.dev), copied here so Grid needs no dependency. zod, valibot and arktype implement it. */
 export interface StandardSchemaV1<Input = unknown, Output = Input> {
-  readonly '~standard': StandardSchemaV1Props<Input, Output>;
+  readonly '~standard': StandardSchemaV1Props<Input, Output>
 }
+
 export interface StandardSchemaV1Props<Input = unknown, Output = Input> {
-  readonly version: 1;
-  readonly vendor: string;
-  readonly validate: (value: unknown) => StandardSchemaV1Result<Output> | Promise<StandardSchemaV1Result<Output>>;
-  readonly types?: StandardSchemaV1Types<Input, Output> | undefined;
+  readonly types?: StandardSchemaV1Types<Input, Output> | undefined
+  readonly validate: (value: unknown) => StandardSchemaV1Result<Output> | Promise<StandardSchemaV1Result<Output>>
+  readonly vendor: string
+  readonly version: 1
 }
-export type StandardSchemaV1Result<Output> = StandardSchemaV1Success<Output> | StandardSchemaV1Failure;
+
+export type StandardSchemaV1Result<Output> = StandardSchemaV1Success<Output> | StandardSchemaV1Failure
+
 export interface StandardSchemaV1Success<Output> {
-  readonly value: Output;
-  readonly issues?: undefined;
+  readonly issues?: undefined
+  readonly value: Output
 }
+
 export interface StandardSchemaV1Failure {
-  readonly issues: ReadonlyArray<StandardSchemaV1Issue>;
+  readonly issues: ReadonlyArray<StandardSchemaV1Issue>
 }
+
 export interface StandardSchemaV1Issue {
-  readonly message: string;
-  readonly path?: ReadonlyArray<PropertyKey | StandardSchemaV1PathSegment> | undefined;
+  readonly message: string
+  readonly path?: ReadonlyArray<PropertyKey | StandardSchemaV1PathSegment> | undefined
 }
+
 export interface StandardSchemaV1PathSegment {
-  readonly key: PropertyKey;
+  readonly key: PropertyKey
 }
+
 export interface StandardSchemaV1Types<Input = unknown, Output = Input> {
-  readonly input: Input;
-  readonly output: Output;
+  readonly input: Input
+  readonly output: Output
 }
+
 /** What the form holds while editing (before parsing) */
-export type StandardSchemaV1Input<S extends StandardSchemaV1> = NonNullable<S['~standard']['types']>['input'];
-export type StandardSchemaV1Output<S extends StandardSchemaV1> = NonNullable<S['~standard']['types']>['output'];
+export type StandardSchemaV1Input<S extends StandardSchemaV1> = NonNullable<S['~standard']['types']>['input']
+
+export type StandardSchemaV1Output<S extends StandardSchemaV1> = NonNullable<S['~standard']['types']>['output']
 
 /** A schema node: a type name, an object (a leaf is `{ type }`) or a list holding the item node. */
-export type FormShapeNode = string | readonly unknown[] | { readonly [key: string]: unknown };
+export type FormShapeNode = string | readonly unknown[] | { readonly [key: string]: unknown }
 
 export interface FormEntry {
-  path: string;
-  id: string;
-  label: string;
-  value: unknown;
-  rules: FormRules;
-  builtin: string;
-  seenBuiltin: string;
-  pick: boolean;
-  dirty: boolean;
-  touched: boolean;
-  revealed: boolean;
-  serverErr: string;
-  asyncErr: { value: unknown; msg: string } | null;
-  validating: boolean;
-  token: number;
-  timer: number;
-  set: ((value: unknown) => void) | null;
+  asyncErr: { value: unknown; msg: string } | null
+  builtin: string
+  dirty: boolean
+  id: string
+  label: string
+  path: string
+  pick: boolean
+  revealed: boolean
+  rules: FormRules
+  seenBuiltin: string
+  serverErr: string
+  set: ((value: unknown) => void) | null
+  timer: number
+  token: number
+  touched: boolean
+  validating: boolean
+  value: unknown
 }
 
-export interface FormListener { key: FormEntry | '*'; fn: () => void }
+export interface FormListener {
+  fn: () => void
+  key: FormEntry | '*'
+}
 
 export interface FormStoreProps {
-  validate?: (values: FormValues) => Record<string, unknown> | null | undefined;
-  onSubmit?: (values: unknown, helpers: FormHelpers) => unknown;
-  validateDelay?: number;
+  validate?: (values: FormValues) => Record<string, unknown> | null | undefined
+  validateDelay?: number
+  onSubmit?: (values: unknown, helpers: FormHelpers) => unknown
 }
 
 export interface FormStore {
-  fields: Record<string, FormEntry>;
-  lists: Record<string, unknown>;
-  ruleCache: Record<string, { node: unknown; rules: FormRules }>;
-  dead: boolean;
-  structured: boolean;
-  extraErr: unknown;
-  schemaFailed: boolean;
-  listeners: FormListener[];
-  props: FormStoreProps;
-  t: Translate;
-  shape: FormShapeNode | null | undefined;
-  std: StandardSchemaV1Props | null;
-  form: HTMLFormElement | null;
-  setForm?: (el: HTMLFormElement | null) => void;
-  onReset: (() => void) | null;
-  warned: Record<string, boolean>;
-  submitting: boolean;
-  submitCount: number;
-  formError: string;
-  slots: number;
-  busy: boolean;
-  gen: number;
-  version: number;
-  extra: Record<string, unknown>;
-  extraV: number;
-  schemaErr: Record<string, string>;
-  schemaAsync: boolean;
-  schemaTok: number;
-  schemaTimer: number;
-  focus: FormEntry | null;
-  helpers: FormHelpers | null;
+  busy: boolean
+  dead: boolean
+  extra: Record<string, unknown>
+  extraErr: unknown
+  extraV: number
+  fields: Record<string, FormEntry>
+  focus: FormEntry | null
+  form: HTMLFormElement | null
+  formError: string
+  gen: number
+  helpers: FormHelpers | null
+  listeners: FormListener[]
+  lists: Record<string, unknown>
+  props: FormStoreProps
+  ruleCache: Record<string, { node: unknown; rules: FormRules }>
+  schemaAsync: boolean
+  schemaErr: Record<string, string>
+  schemaFailed: boolean
+  schemaTimer: number
+  schemaTok: number
+  setForm?: (el: HTMLFormElement | null) => void
+  shape: FormShapeNode | null | undefined
+  slots: number
+  std: StandardSchemaV1Props | null
+  structured: boolean
+  submitCount: number
+  submitting: boolean
+  t: Translate
+  version: number
+  warned: Record<string, boolean>
+  onReset: (() => void) | null
 }
 
-interface FormRuleHit<V = unknown> { value: V; message?: string }
+interface FormRuleHit<V = unknown> {
+  message?: string
+  value: V
+}
 
-type FormRuleInput = boolean | string | number | RegExp | { value?: string | number | RegExp; message?: string };
+type FormRuleInput =
+  | boolean
+  | string
+  | number
+  | RegExp
+  | { message?: string; value?: string | number | RegExp }
+
+const FORM_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+const FORM_FOCUSABLE = 'input:not([type=hidden]),select,textarea,button,[tabindex]:not([tabindex="-1"])'
+
+export const FORM_RULE_KEYS: (keyof FormRules)[] = [
+  'required',
+  'min',
+  'max',
+  'minLength',
+  'maxLength',
+  'pattern',
+  'email',
+  'validate'
+]
+
+export const FORM_NONE = {
+  error: '',
+  checking: false,
+  submitting: false
+}
 
 // Rules and shape of one schema source: an object (in code or from JSON) or a Standard Schema.
-function formIsStandard(src: unknown): src is StandardSchemaV1 {
-  return !!src && typeof src === 'object' && '~standard' in src && !!src['~standard'] && typeof (src['~standard'] as StandardSchemaV1Props).validate === 'function';
+function formIsStandard(source: unknown): source is StandardSchemaV1 {
+  if (!source || typeof source !== 'object' || !('~standard' in source)) {
+    return false
+  }
+
+  const standard = source['~standard']
+
+  if (!standard) {
+    return false
+  }
+
+  return typeof (standard as StandardSchemaV1Props).validate === 'function'
 }
 
-export function formSource(src: StandardSchemaV1 | FormShapeNode | null | undefined): { std: StandardSchemaV1Props | null; shape: FormShapeNode | null | undefined } {
-  if (formIsStandard(src)) return { std: src['~standard'], shape: null };
-  return { std: null, shape: src };
+export function formSource(
+  source: StandardSchemaV1 | FormShapeNode | null | undefined
+): { std: StandardSchemaV1Props | null; shape: FormShapeNode | null | undefined } {
+  if (formIsStandard(source)) {
+    return {
+      shape: null,
+      std: source['~standard']
+    }
+  }
+
+  return {
+    shape: source,
+    std: null
+  }
 }
 
-const FORM_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function formHas(object: object, key: string | number): boolean {
+  return Object.prototype.hasOwnProperty.call(object, key)
+}
 
-const FORM_FOCUSABLE = 'input:not([type=hidden]),select,textarea,button,[tabindex]:not([tabindex="-1"])';
+function formEmpty(value: unknown): boolean {
+  const isBlank = typeof value === 'string' && !value.trim()
+  const isEmptyList = Array.isArray(value) && !value.length
 
-export const FORM_RULE_KEYS: (keyof FormRules)[] = ['required', 'min', 'max', 'minLength', 'maxLength', 'pattern', 'email', 'validate'];
-
-export const FORM_NONE = { error: '', checking: false, submitting: false };
-
-function formHas(o: object, k: string | number): boolean { return Object.prototype.hasOwnProperty.call(o, k); }
-
-function formEmpty(v: unknown): boolean {
-  return v == null || v === false || (typeof v === 'string' && !v.trim()) || (Array.isArray(v) && !v.length);
+  return value == null || value === false || isBlank || isEmptyList
 }
 
 export function formJoin(prefix: string, name: string): string {
-  return prefix ? prefix + (name.charAt(0) === '[' ? '' : '.') + name : name;
+  if (!prefix) {
+    return name
+  }
+
+  const separator = name.charAt(0) === '[' ? '' : '.'
+
+  return prefix + separator + name
 }
 
 // 'telefones[0].numero' -> ['telefones', 0, 'numero']
 function formParts(path: string): (string | number)[] {
-  return String(path).replace(/\[(\d+)\]/g, '.$1').split('.').filter(Boolean).map((k) => /^\d+$/.test(k) ? Number(k) : k);
+  return String(path)
+    .replace(/\[(\d+)\]/g, '.$1')
+    .split('.')
+    .filter(Boolean)
+    .map((part) => /^\d+$/.test(part) ? Number(part) : part)
 }
 
-export function formGet(obj: unknown, path: string): unknown {
-  const parts = formParts(path);
-  for (let i = 0; i < parts.length; i++) {
-    if (obj == null || typeof obj !== 'object') return undefined;
-    obj = Reflect.get(obj, parts[i]);
+export function formGet(object: unknown, path: string): unknown {
+  let current = object
+
+  for (const part of formParts(path)) {
+    if (current == null || typeof current !== 'object') {
+      return undefined
+    }
+
+    current = Reflect.get(current, part)
   }
-  return obj;
+
+  return current
 }
 
-function formPut(obj: object, path: string, value: unknown): void {
-  const parts = formParts(path);
-  let cur = obj;
+function formPut(object: object, path: string, value: unknown): void {
+  const parts = formParts(path)
+  let current = object
+
   for (let i = 0; i < parts.length - 1; i++) {
-    if (Reflect.get(cur, parts[i]) == null) Reflect.set(cur, parts[i], typeof parts[i + 1] === 'number' ? [] : {});
-    cur = Reflect.get(cur, parts[i]);
+    if (Reflect.get(current, parts[i]) == null) {
+      const isNextIndex = typeof parts[i + 1] === 'number'
+
+      Reflect.set(current, parts[i], isNextIndex ? [] : {})
+    }
+
+    current = Reflect.get(current, parts[i])
   }
-  Reflect.set(cur, parts[parts.length - 1], value);
+
+  Reflect.set(current, parts[parts.length - 1], value)
 }
 
-function formRegExp(src: string | RegExp): RegExp | null {
-  if (src instanceof RegExp) return src;
-  try { return new RegExp(src); } catch (x) { return null; }
+function formRegExp(source: string | RegExp): RegExp | null {
+  if (source instanceof RegExp) {
+    return source
+  }
+
+  try {
+    return new RegExp(source)
+  } catch {
+    return null
+  }
 }
 
 // Rule config: `true`, a message, a bare value or {value, message}. A string is the message for required and email, the value for the others.
-export function formRule(key: 'required' | 'email', cfg: FormRuleInput | null | undefined): { message?: string } | null;
-export function formRule(key: 'minLength' | 'maxLength', cfg: FormRuleInput | null | undefined): FormRuleHit<number> | null;
-export function formRule(key: 'min' | 'max', cfg: FormRuleInput | null | undefined): FormRuleHit<number | string> | null;
-export function formRule(key: 'pattern', cfg: FormRuleInput | null | undefined): FormRuleHit<RegExp> | null;
-export function formRule(key: string, cfg: FormRuleInput | null | undefined): { value?: unknown; message?: string } | null {
-  if (cfg == null || cfg === false) return null;
-  if (cfg === true) return {};
-  if (key === 'pattern') {
-    const src = cfg && typeof cfg === 'object' && !(cfg instanceof RegExp) ? cfg.value : cfg;
-    // JSON rules can hold any value here; RegExp coerces it to text.
-    const re = formRegExp(src as string | RegExp);
-    return re ? { value: re, message: cfg && typeof cfg === 'object' && 'message' in cfg ? cfg.message : undefined } : null;
+export function formRule(
+  key: 'required' | 'email',
+  config: FormRuleInput | null | undefined
+): { message?: string } | null
+export function formRule(
+  key: 'minLength' | 'maxLength',
+  config: FormRuleInput | null | undefined
+): FormRuleHit<number> | null
+export function formRule(
+  key: 'min' | 'max',
+  config: FormRuleInput | null | undefined
+): FormRuleHit<number | string> | null
+export function formRule(
+  key: 'pattern',
+  config: FormRuleInput | null | undefined
+): FormRuleHit<RegExp> | null
+export function formRule(
+  key: string,
+  config: FormRuleInput | null | undefined
+): { value?: unknown; message?: string } | null {
+  if (config == null || config === false) {
+    return null
   }
-  if (typeof cfg === 'string') return key === 'required' || key === 'email' ? { message: cfg } : { value: cfg };
-  if (typeof cfg === 'number' || cfg instanceof RegExp) return { value: cfg };
-  return cfg;
+
+  if (config === true) {
+    return {}
+  }
+
+  if (key === 'pattern') {
+    const isRuleObject = config && typeof config === 'object' && !(config instanceof RegExp)
+    const source = isRuleObject ? config.value : config
+    // JSON rules can hold any value here; RegExp coerces it to text.
+    const regExp = formRegExp(source as string | RegExp)
+
+    if (!regExp) {
+      return null
+    }
+
+    return {
+      message: config && typeof config === 'object' && 'message' in config ? config.message : undefined,
+      value: regExp
+    }
+  }
+
+  if (typeof config === 'string') {
+    return key === 'required' || key === 'email' ? { message: config } : { value: config }
+  }
+
+  if (typeof config === 'number' || config instanceof RegExp) {
+    return { value: config }
+  }
+
+  return config
 }
 
 // Numbers compare as numbers, ISO dates and other strings as text. NaN never fails a bound.
-function formCompare(v: unknown, bound: number | string): number {
-  if (typeof bound === 'string') return String(v) < bound ? -1 : String(v) > bound ? 1 : 0;
-  const n = Number(v);
-  return isNaN(n) ? 0 : n < bound ? -1 : n > bound ? 1 : 0;
+function formCompare(value: unknown, bound: number | string): number {
+  if (typeof bound === 'string') {
+    const text = String(value)
+
+    if (text < bound) {
+      return -1
+    }
+
+    return text > bound ? 1 : 0
+  }
+
+  const number = Number(value)
+
+  if (isNaN(number)) {
+    return 0
+  }
+
+  if (number < bound) {
+    return -1
+  }
+
+  return number > bound ? 1 : 0
 }
 
-function formSync(r: FormRules | null | undefined, v: unknown, t: Translate): string {
-  if (!r) return '';
-  const req = formRule('required', r.required);
-  if (req && formEmpty(v)) return req.message || t('form.required', 'This field is required');
-  if (formEmpty(v)) return '';
-  const len = Array.isArray(v) ? v.length : String(v).length;
-  const minLen = formRule('minLength', r.minLength);
-  if (minLen && len < minLen.value) return minLen.message || gridFmt(t('form.minLength', 'Enter at least {n} characters'), { n: minLen.value });
-  const maxLen = formRule('maxLength', r.maxLength);
-  if (maxLen && len > maxLen.value) return maxLen.message || gridFmt(t('form.maxLength', 'Enter at most {n} characters'), { n: maxLen.value });
-  const min = formRule('min', r.min);
-  if (min && formCompare(v, min.value) < 0) return min.message || gridFmt(t('form.min', 'Enter {n} or more'), { n: min.value });
-  const max = formRule('max', r.max);
-  if (max && formCompare(v, max.value) > 0) return max.message || gridFmt(t('form.max', 'Enter {n} or less'), { n: max.value });
-  const pattern = formRule('pattern', r.pattern);
-  if (pattern && !pattern.value.test(String(v))) return pattern.message || t('form.pattern', 'Invalid format');
-  const email = formRule('email', r.email);
-  if (email && !FORM_EMAIL.test(String(v).trim())) return email.message || t('form.email', 'Enter a valid email address');
-  return '';
+function formSync(rules: FormRules | null | undefined, value: unknown, t: Translate): string {
+  if (!rules) {
+    return ''
+  }
+
+  const required = formRule('required', rules.required)
+
+  if (required && formEmpty(value)) {
+    return required.message || t('form.required', 'This field is required')
+  }
+
+  if (formEmpty(value)) {
+    return ''
+  }
+
+  const length = Array.isArray(value) ? value.length : String(value).length
+  const minLength = formRule('minLength', rules.minLength)
+
+  if (minLength && length < minLength.value) {
+    const template = t('form.minLength', 'Enter at least {n} characters')
+
+    return minLength.message || gridFmt(template, { n: minLength.value })
+  }
+
+  const maxLength = formRule('maxLength', rules.maxLength)
+
+  if (maxLength && length > maxLength.value) {
+    const template = t('form.maxLength', 'Enter at most {n} characters')
+
+    return maxLength.message || gridFmt(template, { n: maxLength.value })
+  }
+
+  const min = formRule('min', rules.min)
+
+  if (min && formCompare(value, min.value) < 0) {
+    const template = t('form.min', 'Enter {n} or more')
+
+    return min.message || gridFmt(template, { n: min.value })
+  }
+
+  const max = formRule('max', rules.max)
+
+  if (max && formCompare(value, max.value) > 0) {
+    const template = t('form.max', 'Enter {n} or less')
+
+    return max.message || gridFmt(template, { n: max.value })
+  }
+
+  const pattern = formRule('pattern', rules.pattern)
+
+  if (pattern && !pattern.value.test(String(value))) {
+    return pattern.message || t('form.pattern', 'Invalid format')
+  }
+
+  const email = formRule('email', rules.email)
+
+  if (email && !FORM_EMAIL.test(String(value).trim())) {
+    return email.message || t('form.email', 'Enter a valid email address')
+  }
+
+  return ''
 }
 
-function formAsyncMsg(r: FormValidateResult, t: Translate): string {
-  if (typeof r === 'string' && r) return r;
-  return r === false ? t('form.invalid', 'Invalid value') : '';
+function formAsyncMsg(result: FormValidateResult, t: Translate): string {
+  if (typeof result === 'string' && result) {
+    return result
+  }
+
+  return result === false ? t('form.invalid', 'Invalid value') : ''
 }
 
-function formCopyRule<K extends keyof FormRules>(out: FormRules, b: FormRules, k: K): void { out[k] = b[k]; }
+function formCopyRule<K extends keyof FormRules>(target: FormRules, source: FormRules, key: K): void {
+  target[key] = source[key]
+}
 
-export function formMergeRules(a: FormRules | null | undefined, b: FormRules | null | undefined): FormRules {
-  const out: FormRules = { ...a };
-  FORM_RULE_KEYS.forEach((k) => { if (b && b[k] !== undefined) formCopyRule(out, b, k); });
-  return out;
+export function formMergeRules(base: FormRules | null | undefined, override: FormRules | null | undefined): FormRules {
+  const merged: FormRules = { ...base }
+
+  for (const key of FORM_RULE_KEYS) {
+    if (override && override[key] !== undefined) {
+      formCopyRule(merged, override, key)
+    }
+  }
+
+  return merged
 }
 
 export function formIsLeaf(node: unknown): node is string | { type: string } {
-  return typeof node === 'string' || (!!node && typeof node === 'object' && !Array.isArray(node) && 'type' in node && typeof node.type === 'string');
+  if (typeof node === 'string') {
+    return true
+  }
+
+  if (!node || typeof node !== 'object' || Array.isArray(node)) {
+    return false
+  }
+
+  return 'type' in node && typeof node.type === 'string'
 }
 
 // The schema node of a field path ('telefones[0].numero' finds the item of the list 'telefones').
 export function formShapeAt(shape: unknown, path: string): unknown {
-  let node = shape;
-  const parts = formParts(path);
-  for (let i = 0; i < parts.length && node != null; i++) {
-    if (Array.isArray(node)) node = typeof parts[i] === 'number' ? node[0] : undefined;
-    else if (typeof node === 'object' && !formIsLeaf(node) && formHas(node, parts[i])) node = Reflect.get(node, parts[i]);
-    else return undefined;
+  let node = shape
+
+  for (const part of formParts(path)) {
+    if (node == null) {
+      break
+    }
+
+    if (Array.isArray(node)) {
+      node = typeof part === 'number' ? node[0] : undefined
+    } else if (typeof node === 'object' && !formIsLeaf(node) && formHas(node, part)) {
+      node = Reflect.get(node, part)
+    } else {
+      return undefined
+    }
   }
-  return node;
+
+  return node
 }
 
 export function formTypeEmpty(type: string): string | boolean | never[] | null {
-  if (type === 'string') return '';
-  if (type === 'boolean') return false;
-  if (type === 'files' || type === 'strings') return [];
-  return null;
+  if (type === 'string') {
+    return ''
+  }
+
+  if (type === 'boolean') {
+    return false
+  }
+
+  if (type === 'files' || type === 'strings') {
+    return []
+  }
+
+  return null
 }
 
-export function formLeafType(node: string | { type: string }): string { return typeof node === 'string' ? node : node.type; }
+export function formLeafType(node: string | { type: string }): string {
+  return typeof node === 'string' ? node : node.type
+}
 
 export function formEntry(): FormEntry {
   return {
-    path: '', id: '', label: '', value: undefined, rules: {}, builtin: '', seenBuiltin: '', pick: false,
-    dirty: false, touched: false, revealed: false, serverErr: '', asyncErr: null, validating: false, token: 0, timer: 0, set: null
-  };
+    asyncErr: null,
+    builtin: '',
+    dirty: false,
+    id: '',
+    label: '',
+    path: '',
+    pick: false,
+    revealed: false,
+    rules: {},
+    seenBuiltin: '',
+    serverErr: '',
+    set: null,
+    timer: 0,
+    token: 0,
+    touched: false,
+    validating: false,
+    value: undefined
+  }
 }
 
 export function formStore(): FormStore {
   return {
-    fields: {}, lists: {}, ruleCache: {}, dead: false, structured: false, extraErr: null, schemaFailed: false, listeners: [], props: {}, t: (key) => key, shape: null, std: null, form: null, onReset: null, warned: {},
-    submitting: false, submitCount: 0, formError: '', slots: 0, busy: false, gen: 0, version: 0,
-    extra: {}, extraV: -1, schemaErr: {}, schemaAsync: false, schemaTok: 0, schemaTimer: 0, focus: null, helpers: null
-  };
+    busy: false,
+    dead: false,
+    extra: {},
+    extraErr: null,
+    extraV: -1,
+    fields: {},
+    focus: null,
+    form: null,
+    formError: '',
+    gen: 0,
+    helpers: null,
+    listeners: [],
+    lists: {},
+    onReset: null,
+    props: {},
+    ruleCache: {},
+    schemaAsync: false,
+    schemaErr: {},
+    schemaFailed: false,
+    schemaTimer: 0,
+    schemaTok: 0,
+    shape: null,
+    slots: 0,
+    std: null,
+    structured: false,
+    submitCount: 0,
+    submitting: false,
+    t: (key) => key,
+    version: 0,
+    warned: {}
+  }
 }
 
-function formEntries(s: FormStore): FormEntry[] { return Object.keys(s.fields).map((k) => s.fields[k]); }
+function formEntries(store: FormStore): FormEntry[] {
+  return Object.keys(store.fields).map((path) => store.fields[path])
+}
 
-function formEl(s: FormStore, e: FormEntry): HTMLElement | null { return s.form ? s.form.ownerDocument.getElementById(e.id) : null; }
+function formEl(store: FormStore, entry: FormEntry): HTMLElement | null {
+  return store.form ? store.form.ownerDocument.getElementById(entry.id) : null
+}
 
-function formByDom(s: FormStore, list: FormEntry[]): FormEntry[] {
-  return list.slice().sort((a, b) => {
-    const x = formEl(s, a), y = formEl(s, b);
-    if (!x || !y || x === y) return 0;
-    return x.compareDocumentPosition(y) & 4 ? -1 : 1;
-  });
+function formByDom(store: FormStore, entries: FormEntry[]): FormEntry[] {
+  return entries.slice().sort((a, b) => {
+    const first = formEl(store, a)
+    const second = formEl(store, b)
+
+    if (!first || !second || first === second) {
+      return 0
+    }
+
+    return first.compareDocumentPosition(second) & 4 ? -1 : 1
+  })
 }
 
 // Values of the mounted fields, shaped like the paths: nested objects and lists.
-function formValues(s: FormStore): FormValues {
-  const out: FormValues = {};
-  Object.keys(s.lists).sort((a, b) => a.length - b.length).forEach((p) => {
-    if (!Array.isArray(formGet(out, p))) formPut(out, p, []);
-  });
-  formEntries(s).forEach((e) => { formPut(out, e.path, e.value); });
-  return out;
+function formValues(store: FormStore): FormValues {
+  const values: FormValues = {}
+  const listPaths = Object.keys(store.lists).sort((a, b) => a.length - b.length)
+
+  for (const path of listPaths) {
+    if (!Array.isArray(formGet(values, path))) {
+      formPut(values, path, [])
+    }
+  }
+
+  for (const entry of formEntries(store)) {
+    formPut(values, entry.path, entry.value)
+  }
+
+  return values
 }
 
-export function formNotify(s: FormStore, e?: FormEntry | null): void {
-  s.listeners.slice().forEach((l) => { if (!e || l.key === '*' || l.key === e) l.fn(); });
+export function formNotify(store: FormStore, entry?: FormEntry | null): void {
+  for (const listener of store.listeners.slice()) {
+    const isWildcard = listener.key === '*'
+    const isOwner = listener.key === entry
+
+    if (!entry || isWildcard || isOwner) {
+      listener.fn()
+    }
+  }
 }
 
-export function formClearTimers(s: FormStore): void {
-  clearTimeout(s.schemaTimer);
-  s.schemaTimer = 0;
-  formEntries(s).forEach((e) => { clearTimeout(e.timer); e.timer = 0; e.token++; });
-  s.schemaTok++;
+export function formClearTimers(store: FormStore): void {
+  clearTimeout(store.schemaTimer)
+  store.schemaTimer = 0
+
+  for (const entry of formEntries(store)) {
+    clearTimeout(entry.timer)
+    entry.timer = 0
+    entry.token++
+  }
+
+  store.schemaTok++
 }
 
 // Form-level validate(values), computed once per change.
-function formExtra(s: FormStore): Record<string, unknown> {
-  if (!s.props.validate) return {};
-  if (s.extraV !== s.version) {
-    s.extraErr = null;
-    try { s.extra = s.props.validate(formValues(s)) || {}; } catch (x) {
-      s.extra = {};
-      s.extraErr = x;
-      if (typeof console !== 'undefined') console.error(x);
-    }
-    s.extraV = s.version;
+function formExtra(store: FormStore): Record<string, unknown> {
+  if (!store.props.validate) {
+    return {}
   }
-  return s.extra;
+
+  if (store.extraV !== store.version) {
+    store.extraErr = null
+
+    try {
+      const values = formValues(store)
+
+      store.extra = store.props.validate(values) || {}
+    } catch (error) {
+      store.extra = {}
+      store.extraErr = error
+
+      if (typeof console !== 'undefined') {
+        console.error(error)
+      }
+    }
+
+    store.extraV = store.version
+  }
+
+  return store.extra
 }
 
-function formRuleError(s: FormStore, e: FormEntry): string {
-  const extra = formExtra(s);
-  const fromExtra = extra[e.path];
-  return formSync(e.rules, e.value, s.t) || e.builtin || (typeof fromExtra === 'string' ? fromExtra : '');
+function formRuleError(store: FormStore, entry: FormEntry): string {
+  const extra = formExtra(store)
+  const fromExtra = extra[entry.path]
+
+  const fromRules = formSync(entry.rules, entry.value, store.t)
+  const fromSchema = typeof fromExtra === 'string' ? fromExtra : ''
+
+  return fromRules || entry.builtin || fromSchema
 }
 
-function formMessage(s: FormStore, e: FormEntry): string {
-  if (e.serverErr) return e.serverErr;
-  const m = formRuleError(s, e) || s.schemaErr[e.path] || '';
-  if (m) return m;
-  return e.asyncErr && e.asyncErr.value === e.value ? e.asyncErr.msg : '';
+function formMessage(store: FormStore, entry: FormEntry): string {
+  if (entry.serverErr) {
+    return entry.serverErr
+  }
+
+  const message = formRuleError(store, entry) || store.schemaErr[entry.path] || ''
+
+  if (message) {
+    return message
+  }
+
+  if (entry.asyncErr && entry.asyncErr.value === entry.value) {
+    return entry.asyncErr.msg
+  }
+
+  return ''
 }
 
-export function formView(s: FormStore, e: FormEntry): { error: string; checking: boolean; submitting: boolean } {
-  const m = formMessage(s, e), open = s.submitCount > 0 || e.revealed;
-  const show = !!m && (open || !!e.serverErr);
-  return { error: show ? m : '', checking: !!e.validating && open && !show, submitting: s.submitting };
+export function formView(
+  store: FormStore,
+  entry: FormEntry
+): { error: string; checking: boolean; submitting: boolean } {
+  const message = formMessage(store, entry)
+  const isOpen = store.submitCount > 0 || entry.revealed
+  const shouldShow = Boolean(message) && (isOpen || Boolean(entry.serverErr))
+
+  return {
+    error: shouldShow ? message : '',
+    checking: Boolean(entry.validating) && isOpen && !shouldShow,
+    submitting: store.submitting
+  }
 }
 
 export function formShallow(a: Record<string, unknown>, b: Record<string, unknown>): boolean {
-  for (const k in a) if (a[k] !== b[k]) return false;
-  for (const k in b) if (!(k in a)) return false;
-  return true;
+  for (const key of Object.keys(a)) {
+    if (a[key] !== b[key]) {
+      return false
+    }
+  }
+
+  for (const key of Object.keys(b)) {
+    if (!(key in a)) {
+      return false
+    }
+  }
+
+  return true
 }
 
-function formHasAsync(e: FormEntry): boolean { return typeof e.rules.validate === 'function'; }
+function formHasAsync(entry: FormEntry): boolean {
+  return typeof entry.rules.validate === 'function'
+}
 
-function formRunAsync(s: FormStore, e: FormEntry): Promise<string> {
-  const v = e.value, tok = ++e.token;
-  function done(msg: string): string {
-    if (e.token === tok) {
-      e.asyncErr = { value: v, msg };
-      e.validating = false;
-      formNotify(s, e);
+function formRunAsync(store: FormStore, entry: FormEntry): Promise<string> {
+  const value = entry.value
+  const token = ++entry.token
+
+  function done(message: string): string {
+    if (entry.token === token) {
+      entry.asyncErr = {
+        msg: message,
+        value
+      }
+      entry.validating = false
+      formNotify(store, entry)
     }
-    return msg;
+
+    return message
   }
-  return Promise.resolve().then(() => e.rules.validate!(v, formValues(s))).then(
-    (r) => done(formAsyncMsg(r, s.t)),
-    (x: unknown) => {
-      const m = typeof x === 'object' && x !== null && 'message' in x ? x.message : '';
-      return done((typeof m === 'string' && m) || s.t('form.invalid', 'Invalid value'));
-    });
+
+  function onValidate(): FormValidateResult | Promise<FormValidateResult> {
+    const values = formValues(store)
+
+    if (!entry.rules.validate) {
+      return undefined
+    }
+
+    return entry.rules.validate(value, values)
+  }
+
+  function onSuccess(result: FormValidateResult): string {
+    return done(formAsyncMsg(result, store.t))
+  }
+
+  function onFailure(error: unknown): string {
+    const message = typeof error === 'object' && error !== null && 'message' in error ? error.message : ''
+
+    return done((typeof message === 'string' && message) || store.t('form.invalid', 'Invalid value'))
+  }
+
+  return Promise.resolve().then(onValidate).then(onSuccess, onFailure)
 }
 
 // Later calls win: every call bumps the token, so slower earlier answers are dropped.
-function formSchedule(s: FormStore, e: FormEntry, now: boolean): void {
-  clearTimeout(e.timer);
-  e.timer = 0;
-  if (!formHasAsync(e)) return;
-  e.token++;
-  if (formSync(e.rules, e.value, s.t)) { e.validating = false; return; }
-  e.validating = true;
-  function fire(): void {
-    if (formSync(e.rules, e.value, s.t) || e.builtin) { e.validating = false; formNotify(s, e); return; }
-    formRunAsync(s, e);
+function formSchedule(store: FormStore, entry: FormEntry, isNow: boolean): void {
+  clearTimeout(entry.timer)
+  entry.timer = 0
+
+  if (!formHasAsync(entry)) {
+    return
   }
-  if (now) fire();
-  else {
-    const wait = s.props.validateDelay != null ? s.props.validateDelay : 300;
-    e.timer = setTimeout(() => { e.timer = 0; fire(); }, wait);
+
+  entry.token++
+
+  if (formSync(entry.rules, entry.value, store.t)) {
+    entry.validating = false
+
+    return
+  }
+
+  entry.validating = true
+
+  function fire(): void {
+    if (formSync(entry.rules, entry.value, store.t) || entry.builtin) {
+      entry.validating = false
+      formNotify(store, entry)
+
+      return
+    }
+
+    formRunAsync(store, entry)
+  }
+
+  function onTimeout(): void {
+    entry.timer = 0
+    fire()
+  }
+
+  if (isNow) {
+    fire()
+  } else {
+    entry.timer = setTimeout(onTimeout, store.props.validateDelay ?? 300)
   }
 }
 
 // 'telefones[0].numero' from a Standard Schema issue path
 function formIssueMap(issues?: readonly StandardSchemaV1Issue[]): Record<string, string> {
-  const out: Record<string, string> = {};
-  (issues || []).forEach((i) => {
-    let path = '';
-    (i.path || []).forEach((seg) => {
-      const k = seg && typeof seg === 'object' ? seg.key : seg;
-      path += typeof k === 'number' ? '[' + k + ']' : (path ? '.' : '') + String(k);
-    });
-    if (!formHas(out, path)) out[path] = i.message;
-  });
-  return out;
+  const map: Record<string, string> = {}
+
+  for (const issue of issues || []) {
+    let path = ''
+
+    for (const segment of issue.path || []) {
+      const key = segment && typeof segment === 'object' ? segment.key : segment
+
+      if (typeof key === 'number') {
+        path += '[' + key + ']'
+      } else {
+        path += (path ? '.' : '') + String(key)
+      }
+    }
+
+    if (!formHas(map, path)) {
+      map[path] = issue.message
+    }
+  }
+
+  return map
 }
 
 // A validator that throws or rejects must not leave the form locked: report it and show the generic message.
-function formCrash(s: FormStore, x: unknown): void {
-  s.busy = false;
-  s.submitting = false;
-  s.formError = s.t('form.error.generic', 'Could not send the form. Try again.');
-  if (typeof console !== 'undefined') console.error(x);
-  formNotify(s, null);
+function formCrash(store: FormStore, error: unknown): void {
+  store.busy = false
+  store.submitting = false
+  store.formError = store.t('form.error.generic', 'Could not send the form. Try again.')
+
+  if (typeof console !== 'undefined') {
+    console.error(error)
+  }
+
+  formNotify(store, null)
 }
 
 function formStdRun(std: StandardSchemaV1Props, values: FormValues): Promise<StandardSchemaV1Result<unknown>> {
-  return new Promise((resolve) => { resolve(std.validate(values)); });
+  return new Promise((resolve) => {
+    resolve(std.validate(values))
+  })
 }
 
-function formIsThenable<T>(r: T | PromiseLike<T>): r is PromiseLike<T> {
-  return !!r && typeof r === 'object' && 'then' in r && typeof r.then === 'function';
+function formIsThenable<T>(value: T | PromiseLike<T>): value is PromiseLike<T> {
+  return !!value && typeof value === 'object' && 'then' in value && typeof value.then === 'function'
+}
+
+function formSchemaFail(store: FormStore, error: unknown): void {
+  if (!store.schemaFailed) {
+    store.schemaFailed = true
+
+    if (typeof console !== 'undefined') {
+      console.error(error)
+    }
+  }
+
+  store.formError = store.t('form.error.generic', 'Could not send the form. Try again.')
+  formNotify(store, null)
+}
+
+function formSchemaApply(store: FormStore, result: StandardSchemaV1Result<unknown> | null): void {
+  store.schemaFailed = false
+  store.schemaErr = result && result.issues ? formIssueMap(result.issues) : {}
+  formNotify(store, null)
+}
+
+function formSchemaRun(store: FormStore, std: StandardSchemaV1Props, token: number): void {
+  let result: StandardSchemaV1Result<unknown> | Promise<StandardSchemaV1Result<unknown>>
+
+  store.schemaTimer = 0
+
+  try {
+    const values = formValues(store)
+
+    result = std.validate(values)
+  } catch (error) {
+    formSchemaFail(store, error)
+
+    return
+  }
+
+  if (!formIsThenable(result)) {
+    formSchemaApply(store, result)
+
+    return
+  }
+
+  store.schemaAsync = true
+  result.then(
+    (resolved) => {
+      if (token === store.schemaTok) {
+        formSchemaApply(store, resolved)
+      }
+    },
+    (error: unknown) => {
+      if (token === store.schemaTok) {
+        formSchemaFail(store, error)
+      }
+    }
+  )
 }
 
 // Standard Schema check while editing. A synchronous schema runs at once; an async one waits like an async rule.
-function formSchemaCheck(s: FormStore, now: boolean): void {
-  const std = s.std;
-  if (!std) return;
-  clearTimeout(s.schemaTimer);
-  s.schemaTimer = 0;
-  const tok = ++s.schemaTok;
-  function fail(x: unknown): void {
-    if (!s.schemaFailed) {
-      s.schemaFailed = true;
-      if (typeof console !== 'undefined') console.error(x);
-    }
-    s.formError = s.t('form.error.generic', 'Could not send the form. Try again.');
-    formNotify(s, null);
+function formSchemaCheck(store: FormStore, isNow: boolean): void {
+  const std = store.std
+
+  if (!std) {
+    return
   }
-  function apply(res: StandardSchemaV1Result<unknown> | null): void {
-    s.schemaFailed = false;
-    s.schemaErr = res && res.issues ? formIssueMap(res.issues) : {};
-    formNotify(s, null);
+
+  clearTimeout(store.schemaTimer)
+  store.schemaTimer = 0
+
+  const token = ++store.schemaTok
+
+  if (store.schemaAsync && !isNow) {
+    store.schemaTimer = setTimeout(() => {
+      formSchemaRun(store, std, token)
+    }, store.props.validateDelay ?? 300)
+  } else {
+    formSchemaRun(store, std, token)
   }
-  function run(): void {
-    s.schemaTimer = 0;
-    let r: StandardSchemaV1Result<unknown> | Promise<StandardSchemaV1Result<unknown>>;
-    try { r = std!.validate(formValues(s)); } catch (x) { fail(x); return; }
-    if (formIsThenable(r)) {
-      s.schemaAsync = true;
-      r.then((res) => { if (tok === s.schemaTok) apply(res); }, (x: unknown) => { if (tok === s.schemaTok) fail(x); });
-    } else apply(r);
-  }
-  if (s.schemaAsync && !now) s.schemaTimer = setTimeout(run, s.props.validateDelay != null ? s.props.validateDelay : 300);
-  else run();
 }
 
 // A field or list item appeared, left or moved: values and form-level errors change with it.
-export function formStructure(s: FormStore): void {
-  s.version++;
-  if (s.structured) return;
-  s.structured = true;
-  Promise.resolve().then(() => {
-    s.structured = false;
-    if (s.dead) return;
-    formSchemaCheck(s, true);
-    formNotify(s, null);
-  });
-}
+export function formStructure(store: FormStore): void {
+  store.version++
 
-export function formChanged(s: FormStore, e: FormEntry, reveal?: boolean): void {
-  s.version++;
-  e.dirty = true;
-  e.serverErr = '';
-  if (reveal) e.revealed = true;
-  formSchedule(s, e, false);
-  formSchemaCheck(s, false);
-  formNotify(s, s.props.validate || s.std ? null : e);
-}
-
-export function formBlur(s: FormStore, e: FormEntry): void {
-  e.touched = true;
-  if (e.dirty) e.revealed = true;
-  if (e.timer) formSchedule(s, e, true);
-  if (s.schemaTimer) formSchemaCheck(s, true);
-  formNotify(s, e);
-}
-
-export function formFocus(s: FormStore, e: FormEntry): void {
-  let el = formEl(s, e);
-  if (el && !el.matches(FORM_FOCUSABLE)) el = el.querySelector<HTMLElement>(FORM_FOCUSABLE);
-  if (el && el.focus) el.focus();
-}
-
-function formSetFieldError(s: FormStore, path: string, msg?: string): void {
-  const e = s.fields[path];
-  if (!e) return;
-  e.serverErr = msg || '';
-  formNotify(s, e);
-}
-
-function formSetValue(s: FormStore, path: string, v: unknown): void {
-  const e = s.fields[path];
-  if (!e || !e.set) return;
-  e.set(v);
-  formChanged(s, e, false);
-}
-
-export function formReset(s: FormStore): void {
-  formClearTimers(s);
-  s.gen++;
-  s.busy = false;
-  s.fields = {};
-  s.submitting = false; s.submitCount = 0; s.formError = ''; s.schemaErr = {}; s.version++; s.focus = null;
-  if (s.onReset) s.onReset();
-  formNotify(s, null);
-}
-
-export function formHelpers(s: FormStore): FormHelpers {
-  if (!s.helpers) {
-    s.helpers = {
-      setFieldError: (path, msg) => { formSetFieldError(s, path, msg); },
-      setFormError: (msg) => { s.formError = msg || ''; formNotify(s, null); },
-      setValue: (path, v) => { formSetValue(s, path, v); },
-      getValues: () => formValues(s),
-      reset: () => { formReset(s); }
-    };
+  if (store.structured) {
+    return
   }
-  return s.helpers;
+
+  store.structured = true
+  Promise.resolve().then(() => {
+    store.structured = false
+
+    if (store.dead) {
+      return
+    }
+
+    formSchemaCheck(store, true)
+    formNotify(store, null)
+  })
 }
 
-function formFinish(s: FormStore, r: unknown, thrown: boolean, g: number): void {
-  if (s.gen !== g) return;
-  s.busy = false;
-  s.submitting = false;
-  // What onSubmit returned or threw: the user's code, so the shape is only checked by use.
-  const obj = r && typeof r === 'object' ? r as FormServerErrors : null;
-  const fe = obj && obj.fieldErrors, ge = obj && typeof obj.formError === 'string' ? obj.formError : '';
-  if (fe || ge) {
-    const known: FormEntry[] = [], rest: string[] = [];
-    Object.keys(fe || {}).forEach((p) => {
-      if (s.fields[p]) { s.fields[p].serverErr = fe![p]; known.push(s.fields[p]); } else rest.push(fe![p]);
-    });
-    s.formError = ge || rest.join(' ');
-    s.focus = formByDom(s, known)[0] || null;
-  } else if (thrown) s.formError = s.t('form.error.generic', 'Could not send the form. Try again.');
-  formNotify(s, null);
+export function formChanged(store: FormStore, entry: FormEntry, shouldReveal?: boolean): void {
+  const hasFormLevel = Boolean(store.props.validate || store.std)
+
+  store.version++
+  entry.dirty = true
+  entry.serverErr = ''
+
+  if (shouldReveal) {
+    entry.revealed = true
+  }
+
+  formSchedule(store, entry, false)
+  formSchemaCheck(store, false)
+  formNotify(store, hasFormLevel ? null : entry)
 }
 
-function formSend(s: FormStore, values: unknown, g: number): Promise<void> {
-  return new Promise((resolve) => { resolve(s.props.onSubmit && s.props.onSubmit(values, formHelpers(s))); })
-    .then((r) => { formFinish(s, r, false, g); }, (x: unknown) => { formFinish(s, x, true, g); });
+export function formBlur(store: FormStore, entry: FormEntry): void {
+  entry.touched = true
+
+  if (entry.dirty) {
+    entry.revealed = true
+  }
+
+  if (entry.timer) {
+    formSchedule(store, entry, true)
+  }
+
+  if (store.schemaTimer) {
+    formSchemaCheck(store, true)
+  }
+
+  formNotify(store, entry)
 }
 
-export function formSubmit(s: FormStore, ev?: { preventDefault?: () => void } | null): Promise<void> {
-  if (ev && ev.preventDefault) ev.preventDefault();
-  if (s.busy) return Promise.resolve();
-  s.busy = true;
-  const g = s.gen;
-  function crash(x: unknown): void { if (s.gen === g) formCrash(s, x); }
-  try {
-    formClearTimers(s);
-    s.submitCount++; s.formError = ''; s.submitting = true;
-    s.extraV = -1;
-    const entries = formEntries(s), snap = formValues(s), sync: Record<string, string> = {};
-    entries.forEach((e) => {
-      e.serverErr = '';
-      const m = formRuleError(s, e);
-      if (m) sync[e.path] = m;
-    });
-    if (s.extraErr) throw s.extraErr;
-    formNotify(s, null);
-    const jobs = entries.filter((e) => !sync[e.path] && formHasAsync(e)).map((e) => {
-      return formRunAsync(s, e).then((msg) => ({ e, msg }));
-    });
-    const schema = s.std ? formStdRun(s.std, snap) : Promise.resolve(null);
-    return Promise.all([Promise.all(jobs), schema]).then((r) => {
-      if (s.gen !== g) return;
-      const bad: Record<string, string> = { ...sync }, rest: string[] = [], res = r[1];
-      r[0].forEach((x) => { if (x.msg) bad[x.e.path] = x.msg; });
-      s.schemaErr = res && res.issues ? formIssueMap(res.issues) : {};
-      Object.keys(s.schemaErr).forEach((p) => {
-        if (!s.fields[p]) rest.push(s.schemaErr[p]);
-        else if (!bad[p]) bad[p] = s.schemaErr[p];
-      });
-      const list = Object.keys(bad).map((p) => s.fields[p]).filter(Boolean);
-      if (list.length || rest.length) {
-        s.busy = false;
-        s.submitting = false;
-        if (rest.length) s.formError = rest.join(' ');
-        s.focus = formByDom(s, list)[0] || null;
-        formNotify(s, null);
-        return;
+export function formFocus(store: FormStore, entry: FormEntry): void {
+  let element = formEl(store, entry)
+
+  if (element && !element.matches(FORM_FOCUSABLE)) {
+    element = element.querySelector<HTMLElement>(FORM_FOCUSABLE)
+  }
+
+  if (element && element.focus) {
+    element.focus()
+  }
+}
+
+function formSetFieldError(store: FormStore, path: string, message?: string): void {
+  const entry = store.fields[path]
+
+  if (!entry) {
+    return
+  }
+
+  entry.serverErr = message || ''
+  formNotify(store, entry)
+}
+
+function formSetValue(store: FormStore, path: string, value: unknown): void {
+  const entry = store.fields[path]
+
+  if (!entry || !entry.set) {
+    return
+  }
+
+  entry.set(value)
+  formChanged(store, entry, false)
+}
+
+export function formReset(store: FormStore): void {
+  formClearTimers(store)
+  store.gen++
+  store.busy = false
+  store.fields = {}
+  store.submitting = false
+  store.submitCount = 0
+  store.formError = ''
+  store.schemaErr = {}
+  store.version++
+  store.focus = null
+
+  if (store.onReset) {
+    store.onReset()
+  }
+
+  formNotify(store, null)
+}
+
+export function formHelpers(store: FormStore): FormHelpers {
+  if (!store.helpers) {
+    store.helpers = {
+      setFieldError: (path, message) => {
+        formSetFieldError(store, path, message)
+      },
+      setFormError: (message) => {
+        store.formError = message || ''
+        formNotify(store, null)
+      },
+      setValue: (path, value) => {
+        formSetValue(store, path, value)
+      },
+      getValues: () => formValues(store),
+      reset: () => {
+        formReset(store)
       }
-      return formSend(s, res && res.issues === undefined && 'value' in res ? res.value : snap, g);
-    }).then(undefined, crash);
-  } catch (x) {
-    crash(x);
-    return Promise.resolve();
+    }
+  }
+
+  return store.helpers
+}
+
+function formFinish(store: FormStore, result: unknown, isThrown: boolean, generation: number): void {
+  if (store.gen !== generation) {
+    return
+  }
+
+  store.busy = false
+  store.submitting = false
+
+  // What onSubmit returned or threw: the user's code, so the shape is only checked by use.
+  const errors = result && typeof result === 'object' ? result as FormServerErrors : null
+  const fieldErrors = errors && errors.fieldErrors
+  const formError = errors && typeof errors.formError === 'string' ? errors.formError : ''
+
+  if (fieldErrors || formError) {
+    const known: FormEntry[] = []
+    const rest: string[] = []
+
+    for (const [path, message] of Object.entries(fieldErrors || {})) {
+      const entry = store.fields[path]
+
+      if (entry) {
+        entry.serverErr = message
+        known.push(entry)
+      } else {
+        rest.push(message)
+      }
+    }
+
+    store.formError = formError || rest.join(' ')
+    store.focus = formByDom(store, known)[0] || null
+  } else if (isThrown) {
+    store.formError = store.t('form.error.generic', 'Could not send the form. Try again.')
+  }
+
+  formNotify(store, null)
+}
+
+function formSend(store: FormStore, values: unknown, generation: number): Promise<void> {
+  const submission = new Promise((resolve) => {
+    resolve(store.props.onSubmit && store.props.onSubmit(values, formHelpers(store)))
+  })
+
+  return submission.then(
+    (result) => {
+      formFinish(store, result, false, generation)
+    },
+    (error: unknown) => {
+      formFinish(store, error, true, generation)
+    }
+  )
+}
+
+function formSettle(
+  store: FormStore,
+  generation: number,
+  sync: Record<string, string>,
+  snapshot: FormValues,
+  results: [{ entry: FormEntry; message: string }[], StandardSchemaV1Result<unknown> | null]
+): Promise<void> | undefined {
+  if (store.gen !== generation) {
+    return undefined
+  }
+
+  const jobResults = results[0]
+  const schemaResult = results[1]
+  const bad: Record<string, string> = { ...sync }
+  const rest: string[] = []
+
+  for (const job of jobResults) {
+    if (job.message) {
+      bad[job.entry.path] = job.message
+    }
+  }
+
+  store.schemaErr = schemaResult && schemaResult.issues ? formIssueMap(schemaResult.issues) : {}
+
+  for (const path of Object.keys(store.schemaErr)) {
+    if (!store.fields[path]) {
+      rest.push(store.schemaErr[path])
+    } else if (!bad[path]) {
+      bad[path] = store.schemaErr[path]
+    }
+  }
+
+  const failed = Object.keys(bad).map((path) => store.fields[path]).filter(Boolean)
+
+  if (failed.length || rest.length) {
+    store.busy = false
+    store.submitting = false
+
+    if (rest.length) {
+      store.formError = rest.join(' ')
+    }
+
+    store.focus = formByDom(store, failed)[0] || null
+    formNotify(store, null)
+
+    return undefined
+  }
+
+  let values: unknown = snapshot
+
+  if (schemaResult && schemaResult.issues === undefined && 'value' in schemaResult) {
+    values = schemaResult.value
+  }
+
+  return formSend(store, values, generation)
+}
+
+export function formSubmit(store: FormStore, event?: { preventDefault?: () => void } | null): Promise<void> {
+  if (event && event.preventDefault) {
+    event.preventDefault()
+  }
+
+  if (store.busy) {
+    return Promise.resolve()
+  }
+
+  store.busy = true
+
+  const generation = store.gen
+
+  function crash(error: unknown): void {
+    if (store.gen === generation) {
+      formCrash(store, error)
+    }
+  }
+
+  try {
+    formClearTimers(store)
+    store.submitCount++
+    store.formError = ''
+    store.submitting = true
+    store.extraV = -1
+
+    const entries = formEntries(store)
+    const snapshot = formValues(store)
+    const sync: Record<string, string> = {}
+
+    for (const entry of entries) {
+      entry.serverErr = ''
+
+      const message = formRuleError(store, entry)
+
+      if (message) {
+        sync[entry.path] = message
+      }
+    }
+
+    if (store.extraErr) {
+      throw store.extraErr
+    }
+
+    formNotify(store, null)
+
+    const jobs = entries
+      .filter((entry) => !sync[entry.path] && formHasAsync(entry))
+      .map((entry) => formRunAsync(store, entry).then((message) => ({ entry, message })))
+    const schema = store.std ? formStdRun(store.std, snapshot) : Promise.resolve(null)
+
+    return Promise.all([Promise.all(jobs), schema])
+      .then((results) => formSettle(store, generation, sync, snapshot, results))
+      .then(undefined, crash)
+  } catch (error) {
+    crash(error)
+
+    return Promise.resolve()
   }
 }
 
 // Fields with a visible error, in document order.
-export function formErrorList(s: FormStore): { e: FormEntry; msg: string }[] {
-  const out: { e: FormEntry; msg: string }[] = [];
-  formByDom(s, formEntries(s)).forEach((e) => {
-    const v = formView(s, e);
-    if (v.error) out.push({ e, msg: v.error });
-  });
-  return out;
+export function formErrorList(store: FormStore): { e: FormEntry; msg: string }[] {
+  const list: { e: FormEntry; msg: string }[] = []
+
+  for (const entry of formByDom(store, formEntries(store))) {
+    const view = formView(store, entry)
+
+    if (view.error) {
+      list.push({
+        e: entry,
+        msg: view.error
+      })
+    }
+  }
+
+  return list
 }

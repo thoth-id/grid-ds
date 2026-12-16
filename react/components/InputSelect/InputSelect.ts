@@ -1,160 +1,472 @@
-import { cx } from '../../../core/lib/utils';
-import { Input } from '../Input/Input';
-import { useControlled, useDismiss } from '../../shared/hooks';
-import { useT } from '../../shared/i18n';
-import { Icon } from '../../shared/icon';
-import { inputAttrs, inputBox, inputCall, inputChain, inputField, inputHidden, inputId, inputLockKeys, inputRef, inputWrap } from '../../shared/input';
-import type { InputAffixProps, InputBaseProps } from '../../shared/input';
-import { React, h, useEffect, useRef, useState } from '../../shared/react';
-import type { ButtonHTMLAttributes, ForwardRefExoticComponent, InputHTMLAttributes, KeyboardEvent, MouseEvent, Ref, RefAttributes, SelectHTMLAttributes } from 'react';
+import { cx } from '../../../core/lib/utils'
+import { Input } from '../Input/Input'
+import { useControlled, useDismiss } from '../../shared/hooks'
+import { useT } from '../../shared/i18n'
+import { Icon } from '../../shared/icon'
+import {
+  inputAttrs,
+  inputBox,
+  inputCall,
+  inputChain,
+  inputField,
+  inputHidden,
+  inputId,
+  inputLockKeys,
+  inputRef,
+  inputWrap
+} from '../../shared/input'
+import type { InputAffixProps, InputBaseProps } from '../../shared/input'
+import { React, h, useEffect, useRef, useState } from '../../shared/react'
+import type {
+  ButtonHTMLAttributes,
+  ChangeEvent,
+  ForwardedRef,
+  ForwardRefExoticComponent,
+  InputHTMLAttributes,
+  KeyboardEvent,
+  MouseEvent,
+  ReactElement,
+  Ref,
+  RefAttributes,
+  SelectHTMLAttributes
+} from 'react'
 
-export interface InputOption { value: string; label: string; disabled?: boolean }
-/** The custom list: `ref` points to the trigger button */
-export type InputSelectListProps = InputBaseProps<string | null, HTMLButtonElement, InputAffixProps & {
-  options: InputOption[];
-  native?: false;
+export interface InputOption {
+  disabled?: boolean
+  label: string
+  value: string
+}
+
+export interface InputSelectListOwnProps extends InputAffixProps {
   /** Opens the list at first render, for previews and docs */
-  defaultOpen?: boolean;
-}>;
+  defaultOpen?: boolean
+  native?: false
+  options: InputOption[]
+}
+
+export interface InputSelectNativeOwnProps extends InputAffixProps {
+  native: true
+  options: InputOption[]
+}
+
+/** The custom list: `ref` points to the trigger button */
+export type InputSelectListProps = InputBaseProps<string | null, HTMLButtonElement, InputSelectListOwnProps>
+
 /** The browser's own select, which opens the system picker on phones: `ref` points to the select */
-export type InputSelectNativeProps = InputBaseProps<string | null, HTMLSelectElement, InputAffixProps & {
-  options: InputOption[];
-  native: true;
-}>;
-export type InputSelectProps = InputSelectListProps | InputSelectNativeProps;
+export type InputSelectNativeProps = InputBaseProps<string | null, HTMLSelectElement, InputSelectNativeOwnProps>
 
-const InputSelectNative = React.forwardRef<HTMLSelectElement, InputSelectNativeProps>(function InputSelectNative(p, ref) {
-  const id = inputId(p);
-  const vs = useControlled(p.value, p.defaultValue == null ? null : p.defaultValue), value = vs[0], setValue = vs[1];
-  const attrs: SelectHTMLAttributes<HTMLSelectElement> & RefAttributes<HTMLSelectElement> & Pick<InputHTMLAttributes<HTMLSelectElement>, 'placeholder'> = {
-    ...inputAttrs(p, id),
-    ref: ref, className: 'gds-input gds-native-select', value: value == null ? '' : value, placeholder: undefined,
-    onChange: inputChain(p, 'onChange', function (e) {
-      if (p.locked) return;
-      const v = e.target.value === '' ? null : e.target.value;
-      setValue(v);
-      if (p.onValueChange) p.onValueChange(v);
-    }),
-    onMouseDown: function (e: MouseEvent<HTMLSelectElement>) {
-      const n = p.nativeProps && p.nativeProps.onMouseDown;
-      if (n) n(e);
-      if (!e.defaultPrevented && p.locked) { e.preventDefault(); e.currentTarget.focus(); }
+export type InputSelectProps = InputSelectListProps | InputSelectNativeProps
+
+interface InputSelectHostOwnProps extends InputAffixProps {
+  defaultOpen?: boolean
+  native?: boolean
+  options: InputOption[]
+}
+
+// One field for both elements: the helpers see the events of either, and
+// `native` picks the body and the ref.
+type InputSelectHost = InputBaseProps<string | null, HTMLButtonElement | HTMLSelectElement, InputSelectHostOwnProps>
+
+type InputSelectNativeAttrs = SelectHTMLAttributes<HTMLSelectElement>
+  & RefAttributes<HTMLSelectElement>
+  & Pick<InputHTMLAttributes<HTMLSelectElement>, 'placeholder'>
+
+type InputSelectTriggerAttrs = ButtonHTMLAttributes<HTMLButtonElement>
+  & RefAttributes<HTMLButtonElement>
+  & Pick<InputHTMLAttributes<HTMLButtonElement>, 'autoComplete' | 'placeholder' | 'readOnly' | 'required'>
+
+const INPUT_SELECT_OPEN_KEYS = [' ', 'ArrowDown', 'ArrowUp', 'Enter']
+
+function scrollInputSelectActive(list: HTMLUListElement, index: number): void {
+  const element = list.children[index]
+
+  if (!(element instanceof HTMLElement)) {
+    return
+  }
+
+  const bottom = element.offsetTop + element.offsetHeight
+  const isAbove = element.offsetTop < list.scrollTop
+  const isBelow = bottom > list.scrollTop + list.clientHeight
+
+  if (isAbove) {
+    list.scrollTop = element.offsetTop
+  } else if (isBelow) {
+    list.scrollTop = bottom - list.clientHeight
+  }
+}
+
+function InputSelectNativeField(
+  props: InputSelectNativeProps,
+  ref: ForwardedRef<HTMLSelectElement>
+): ReactElement {
+  const {
+    defaultValue: defaultValueProp,
+    locked,
+    nativeProps,
+    options: optionsProp,
+    placeholder,
+    value: controlledValue,
+    onValueChange
+  } = props
+  const defaultValue = defaultValueProp ?? null
+  const options = optionsProp || []
+  const id = inputId(props)
+  const [value, setValue] = useControlled(controlledValue, defaultValue)
+  const onNativeMouseDown = nativeProps?.onMouseDown
+
+  function onChange(event: ChangeEvent<HTMLSelectElement>): void {
+    if (locked) {
+      return
+    }
+
+    const next = event.target.value === '' ? null : event.target.value
+
+    setValue(next)
+    onValueChange?.(next)
+  }
+
+  function onMouseDown(event: MouseEvent<HTMLSelectElement>): void {
+    onNativeMouseDown?.(event)
+
+    if (!event.defaultPrevented && locked) {
+      event.preventDefault()
+      event.currentTarget.focus()
+    }
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLSelectElement>): void {
+    inputCall(props, 'onKeyDown', event)
+
+    if (locked) {
+      inputLockKeys(event, true)
+    }
+  }
+
+  function renderOption(option: InputOption): ReactElement {
+    return h('option', {
+      key: option.value,
+      disabled: option.disabled,
+      value: option.value
+    }, option.label)
+  }
+
+  const attrs: InputSelectNativeAttrs = {
+    ...inputAttrs(props, id),
+    ref,
+    className: 'gds-input gds-native-select',
+    placeholder: undefined,
+    value: value ?? '',
+    onChange: inputChain(props, 'onChange', onChange),
+    onKeyDown,
+    onMouseDown
+  }
+  const select = h('select', attrs,
+    (placeholder || value === null || value === undefined) && h('option', {
+      disabled: Boolean(placeholder),
+      value: ''
+    }, placeholder),
+    options.map(renderOption)
+  )
+  const box = h('div', { className: 'gds-native' },
+    select,
+    h(Icon, {
+      className: 'gds-native-icon',
+      name: 'caret'
+    })
+  )
+
+  return inputWrap(props, id, inputBox(props, box))
+}
+
+const InputSelectNative = React.forwardRef<HTMLSelectElement, InputSelectNativeProps>(InputSelectNativeField)
+
+function InputSelectListField(
+  props: InputSelectListProps,
+  ref: ForwardedRef<HTMLButtonElement>
+): ReactElement {
+  const {
+    defaultOpen,
+    defaultValue: defaultValueProp,
+    disabled,
+    locked,
+    name,
+    options: optionsProp,
+    placeholder,
+    required,
+    value: controlledValue,
+    onValueChange
+  } = props
+  const defaultValue = defaultValueProp ?? null
+  const options = optionsProp || []
+  const t = useT()
+  const id = inputId(props)
+  const [value, setValue] = useControlled(controlledValue, defaultValue)
+  const [isOpen, setIsOpen] = useState(Boolean(defaultOpen))
+  const [active, setActive] = useState(0)
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const listRef = useRef<HTMLUListElement>(null)
+  const isUserOpenRef = useRef(false)
+  const setRef = inputRef(ref, buttonRef)
+  const isFrozen = locked || disabled
+  const isShown = isOpen && !isFrozen
+  const selected = options.find((option) => option.value === value)
+
+  useDismiss(wrapRef, isShown, () => setIsOpen(false))
+
+  useEffect(() => {
+    if (isFrozen && isOpen) {
+      setIsOpen(false)
+    }
+  }, [isFrozen])
+
+  useEffect(() => {
+    if (isShown && isUserOpenRef.current && listRef.current) {
+      listRef.current.focus({ preventScroll: true })
+    }
+  }, [isShown])
+
+  useEffect(() => {
+    const list = listRef.current
+
+    if (!isShown || !list) {
+      return
+    }
+
+    scrollInputSelectActive(list, active)
+  }, [active, isShown])
+
+  function openList(): void {
+    const index = options.findIndex((option) => option.value === value)
+
+    setActive(Math.max(index, 0))
+    isUserOpenRef.current = true
+    setIsOpen(true)
+  }
+
+  function close(): void {
+    setIsOpen(false)
+    buttonRef.current?.focus()
+  }
+
+  function choose(option: InputOption | undefined): void {
+    if (!option || option.disabled) {
+      return
+    }
+
+    if (option.value !== value) {
+      setValue(option.value)
+      onValueChange?.(option.value)
+    }
+
+    close()
+  }
+
+  function move(direction: number): void {
+    let index = active
+
+    for (let step = 0; step < options.length; step++) {
+      index = (index + direction + options.length) % options.length
+
+      if (!options[index].disabled) {
+        break
+      }
+    }
+
+    setActive(index)
+  }
+
+  function isInRange(index: number): boolean {
+    return index >= 0 && index < options.length
+  }
+
+  function getEdge(direction: number): number {
+    let index = direction > 0 ? 0 : options.length - 1
+
+    while (isInRange(index) && options[index].disabled) {
+      index += direction
+    }
+
+    if (isInRange(index)) {
+      return index
+    }
+
+    return active
+  }
+
+  function onTriggerKeyDown(event: KeyboardEvent<HTMLButtonElement>): void {
+    inputCall(props, 'onKeyDown', event)
+
+    if (!isFrozen && INPUT_SELECT_OPEN_KEYS.includes(event.key)) {
+      event.preventDefault()
+      openList()
+    }
+  }
+
+  function onListKeyDown(event: KeyboardEvent<HTMLUListElement>): void {
+    const isChoose = event.key === 'Enter' || event.key === ' '
+
+    if (isChoose) {
+      event.preventDefault()
+      choose(options[active])
+
+      return
+    }
+
+    switch (event.key) {
+      case 'ArrowDown':
+        event.preventDefault()
+        move(1)
+        break
+
+      case 'ArrowUp':
+        event.preventDefault()
+        move(-1)
+        break
+
+      case 'Home':
+        event.preventDefault()
+        setActive(getEdge(1))
+        break
+
+      case 'End':
+        event.preventDefault()
+        setActive(getEdge(-1))
+        break
+
+      case 'Escape':
+        event.preventDefault()
+        event.stopPropagation()
+        close()
+        break
+
+      case 'Tab':
+        setIsOpen(false)
+        break
+    }
+  }
+
+  function onTriggerClick(): void {
+    if (isFrozen) {
+      return
+    }
+
+    if (isOpen) {
+      setIsOpen(false)
+    } else {
+      openList()
+    }
+  }
+
+  function getLabel(): string {
+    if (selected) {
+      return selected.label
+    }
+
+    return placeholder || t('select.placeholder')
+  }
+
+  function renderOption(option: InputOption, index: number): ReactElement {
+    const isSelected = option.value === value
+
+    function onPointerMove(): void {
+      if (!option.disabled) {
+        setActive(index)
+      }
+    }
+
+    function onClick(): void {
+      choose(option)
+    }
+
+    return h('li', {
+      key: option.value,
+      'aria-disabled': option.disabled || undefined,
+      'aria-selected': isSelected,
+      className: cx('gds-option', index === active && 'is-active'),
+      id: `${id}-o${index}`,
+      role: 'option',
+      onClick,
+      onPointerMove
     },
-    onKeyDown: function (e: KeyboardEvent<HTMLSelectElement>) {
-      inputCall(p, 'onKeyDown', e);
-      if (p.locked) inputLockKeys(e, true);
-    }
-  };
-  const el = h('select', attrs,
-    (p.placeholder || value == null) && h('option', { value: '', disabled: !!p.placeholder }, p.placeholder),
-    (p.options || []).map(function (o) { return h('option', { key: o.value, value: o.value, disabled: o.disabled }, o.label); }));
-  return inputWrap(p, id, inputBox(p, h('div', { className: 'gds-native' }, el, h(Icon, { name: 'caret', className: 'gds-native-icon' }))));
-});
-
-const InputSelectList = React.forwardRef<HTMLButtonElement, InputSelectListProps>(function InputSelectList(p, ref) {
-  const t = useT();
-  const id = inputId(p);
-  const opts = p.options || [];
-  const vs = useControlled(p.value, p.defaultValue == null ? null : p.defaultValue), value = vs[0], setValue = vs[1];
-  const os = useState(!!p.defaultOpen), open = os[0], setOpen = os[1];
-  const as = useState(0), active = as[0], setActive = as[1];
-  const wrap = useRef<HTMLDivElement>(null), btn = useRef<HTMLButtonElement>(null), list = useRef<HTMLUListElement>(null), userOpen = useRef(false);
-  const setRef = inputRef(ref, btn);
-  const frozen = p.locked || p.disabled, show = open && !frozen;
-  useDismiss(wrap, show, function () { setOpen(false); });
-  useEffect(function () { if (frozen && open) setOpen(false); }, [frozen]);
-  const selected = opts.find(function (o) { return o.value === value; });
-
-  useEffect(function () { if (show && userOpen.current && list.current) list.current.focus({ preventScroll: true }); }, [show]);
-  useEffect(function () {
-    const l = list.current; if (!show || !l) return;
-    const el = l.children[active]; if (!(el instanceof HTMLElement)) return;
-    if (el.offsetTop < l.scrollTop) l.scrollTop = el.offsetTop;
-    else if (el.offsetTop + el.offsetHeight > l.scrollTop + l.clientHeight) l.scrollTop = el.offsetTop + el.offsetHeight - l.clientHeight;
-  }, [active, show]);
-
-  function openList() {
-    const i = opts.findIndex(function (o) { return o.value === value; });
-    setActive(i < 0 ? 0 : i);
-    userOpen.current = true;
-    setOpen(true);
-  }
-  function close() { setOpen(false); if (btn.current) btn.current.focus(); }
-  function choose(o: InputOption | undefined) {
-    if (!o || o.disabled) return;
-    if (o.value !== value) {
-      setValue(o.value);
-      if (p.onValueChange) p.onValueChange(o.value);
-    }
-    close();
-  }
-  function move(dir: number) {
-    let i = active;
-    for (let k = 0; k < opts.length; k++) { i = (i + dir + opts.length) % opts.length; if (!opts[i].disabled) break; }
-    setActive(i);
-  }
-  function edge(dir: number) {
-    let i = dir > 0 ? 0 : opts.length - 1;
-    while (i >= 0 && i < opts.length && opts[i].disabled) i += dir;
-    return i >= 0 && i < opts.length ? i : active;
-  }
-  function onTrigKey(e: KeyboardEvent<HTMLButtonElement>) {
-    inputCall(p, 'onKeyDown', e);
-    if (!frozen && ['ArrowDown', 'ArrowUp', 'Enter', ' '].indexOf(e.key) >= 0) { e.preventDefault(); openList(); }
-  }
-  function onListKey(e: KeyboardEvent<HTMLUListElement>) {
-    if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
-    else if (e.key === 'Home') { e.preventDefault(); setActive(edge(1)); }
-    else if (e.key === 'End') { e.preventDefault(); setActive(edge(-1)); }
-    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(opts[active]); }
-    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
-    else if (e.key === 'Tab') setOpen(false);
+      h('span', null, option.label),
+      isSelected && h(Icon, { name: 'check' })
+    )
   }
 
-  const attrs: ButtonHTMLAttributes<HTMLButtonElement> & RefAttributes<HTMLButtonElement> & Pick<InputHTMLAttributes<HTMLButtonElement>, 'placeholder' | 'autoComplete' | 'readOnly' | 'required'> = {
-    ...inputAttrs(p, id, { type: 'button' }),
-    ref: setRef, name: undefined, placeholder: undefined, autoComplete: undefined, required: undefined, readOnly: undefined,
-    className: 'gds-input gds-trigger', role: 'combobox', 'aria-required': p.required || undefined,
-    'aria-haspopup': 'listbox', 'aria-expanded': show, 'aria-controls': show ? id + '-l' : undefined,
-    onClick: inputChain(p, 'onClick', function () { if (frozen) return; if (open) setOpen(false); else openList(); }),
-    onKeyDown: onTrigKey
-  };
+  const attrs: InputSelectTriggerAttrs = {
+    ...inputAttrs(props, id, { type: 'button' }),
+    ref: setRef,
+    'aria-controls': isShown ? `${id}-l` : undefined,
+    'aria-expanded': isShown,
+    'aria-haspopup': 'listbox',
+    'aria-required': required || undefined,
+    autoComplete: undefined,
+    className: 'gds-input gds-trigger',
+    name: undefined,
+    placeholder: undefined,
+    readOnly: undefined,
+    required: undefined,
+    role: 'combobox',
+    onClick: inputChain(props, 'onClick', onTriggerClick),
+    onKeyDown: onTriggerKeyDown
+  }
   const trigger = h('button', attrs,
-    h('span', { className: selected ? 'gds-value' : 'gds-placeholder' }, selected ? selected.label : (p.placeholder || t('select.placeholder'))),
-    h(Icon, { name: 'caret' }));
+    h('span', { className: selected ? 'gds-value' : 'gds-placeholder' }, getLabel()),
+    h(Icon, { name: 'caret' })
+  )
 
-  return inputWrap(p, id, h('div', { className: 'gds-pop-wrap', ref: wrap },
-    inputBox(p, trigger),
-    show && h('ul', {
-      className: 'gds-pop gds-list', id: id + '-l', role: 'listbox', ref: list, tabIndex: -1,
-      'aria-labelledby': id, 'aria-activedescendant': id + '-o' + active,
-      onKeyDown: onListKey
-    }, opts.map(function (o, i) {
-      return h('li', {
-        key: o.value, id: id + '-o' + i, role: 'option',
-        'aria-selected': o.value === value,
-        'aria-disabled': o.disabled || undefined,
-        className: cx('gds-option', i === active && 'is-active'),
-        onPointerMove: function () { if (!o.disabled) setActive(i); },
-        onClick: function () { choose(o); }
-      }, h('span', null, o.label), o.value === value && h(Icon, { name: 'check' }));
-    })),
-    inputHidden(p.name, value, p.disabled)));
-});
+  return inputWrap(props, id, h('div', {
+    ref: wrapRef,
+    className: 'gds-pop-wrap'
+  },
+    inputBox(props, trigger),
+    isShown && h('ul', {
+      ref: listRef,
+      'aria-activedescendant': `${id}-o${active}`,
+      'aria-labelledby': id,
+      className: 'gds-pop gds-list',
+      id: `${id}-l`,
+      role: 'listbox',
+      tabIndex: -1,
+      onKeyDown: onListKeyDown
+    }, options.map(renderOption)),
+    inputHidden(name, value, disabled)
+  ))
+}
 
-// One field for both elements: the helpers see the events of either, and `native` picks the body and the ref.
-type InputSelectHost = InputBaseProps<string | null, HTMLButtonElement | HTMLSelectElement, InputAffixProps & {
-  options: InputOption[];
-  native?: boolean;
-  defaultOpen?: boolean;
-}>;
+const InputSelectList = React.forwardRef<HTMLButtonElement, InputSelectListProps>(InputSelectListField)
 
-const InputSelect = inputField<string | null, HTMLButtonElement | HTMLSelectElement, InputSelectHost>(function InputSelect(p, ref) {
-  return p.native
-    ? h(InputSelectNative, { ...p, native: true, ref: ref as Ref<HTMLSelectElement> })
-    : h(InputSelectList, { ...p, native: false, ref: ref as Ref<HTMLButtonElement> });
-}, { empty: null, pick: true }) as ForwardRefExoticComponent<(InputSelectListProps & RefAttributes<HTMLButtonElement>) | (InputSelectNativeProps & RefAttributes<HTMLSelectElement>)>;
-Input.Select = InputSelect;
+function InputSelectField(
+  props: InputSelectHost,
+  ref: ForwardedRef<HTMLButtonElement | HTMLSelectElement>
+): ReactElement {
+  if (props.native) {
+    return h(InputSelectNative, {
+      ...props,
+      native: true,
+      ref: ref as Ref<HTMLSelectElement>
+    })
+  }
 
-export { InputSelect };
+  return h(InputSelectList, {
+    ...props,
+    native: false,
+    ref: ref as Ref<HTMLButtonElement>
+  })
+}
+
+const InputSelect = inputField<string | null, HTMLButtonElement | HTMLSelectElement, InputSelectHost>(
+  InputSelectField,
+  {
+    empty: null,
+    pick: true
+  }
+) as ForwardRefExoticComponent<
+  | (InputSelectListProps & RefAttributes<HTMLButtonElement>)
+  | (InputSelectNativeProps & RefAttributes<HTMLSelectElement>)
+>
+
+Input.Select = InputSelect
+
+export { InputSelect }

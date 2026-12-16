@@ -8,18 +8,18 @@ Props:
 
 ```ts
 export interface FlowGraphProps {
-  columns: FlowColumn[];
-  nodes: FlowNode[];
-  edges: FlowEdge[];
-  selected?: string | null;
-  defaultSelected?: string | null;
-  onSelect?: (id: string | null) => void;
-  legend?: FlowLegendItem[];
-  title?: ReactNode;
-  description?: ReactNode;
   actions?: ReactNode;
-  label?: string;
   className?: string;
+  columns: FlowColumn[];
+  defaultSelected?: string | null;
+  description?: ReactNode;
+  edges: FlowEdge[];
+  label?: string;
+  legend?: FlowLegendItem[];
+  nodes: FlowNode[];
+  selected?: string | null;
+  title?: ReactNode;
+  onSelect?: (id: string | null) => void;
 }
 ```
 

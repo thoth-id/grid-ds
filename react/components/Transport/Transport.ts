@@ -1,82 +1,249 @@
-import { audioTime } from '../../../core/lib/audio';
-import type { IconName } from '../../../core/lib/icons';
-import { cx } from '../../../core/lib/utils';
-import { Button } from '../Button/Button';
-import { Group } from '../Group/Group';
-import { Toggle } from '../Toggle/Toggle';
-import { useControlled } from '../../shared/hooks';
-import { useT } from '../../shared/i18n';
-import { Icon } from '../../shared/icon';
-import { h } from '../../shared/react';
-import type { KeyboardEvent, ReactElement } from 'react';
+import { audioTime } from '../../../core/lib/audio'
+import type { IconName } from '../../../core/lib/icons'
+import { cx } from '../../../core/lib/utils'
+import { Button } from '../Button/Button'
+import { Group } from '../Group/Group'
+import { Toggle } from '../Toggle/Toggle'
+import { useControlled } from '../../shared/hooks'
+import { useT } from '../../shared/i18n'
+import { Icon } from '../../shared/icon'
+import { h } from '../../shared/react'
+import type { KeyboardEvent, ReactElement } from 'react'
+
+export type TransportControl =
+  | 'back'
+  | 'forward'
+  | 'loop'
+  | 'record'
+
+export type TransportSize =
+  | 'sm'
+  | 'md'
+  | 'lg'
 
 export interface TransportProps {
-  playing?: boolean;
-  defaultPlaying?: boolean;
-  onPlayingChange?: (playing: boolean) => void;
-  recording?: boolean;
-  defaultRecording?: boolean;
-  onRecordingChange?: (recording: boolean) => void;
-  loop?: boolean;
-  defaultLoop?: boolean;
-  onLoopChange?: (loop: boolean) => void;
-  onStop?: () => void;
-  onBack?: () => void;
-  onForward?: () => void;
-  controls?: Array<'back' | 'record' | 'forward' | 'loop'>;
-  time?: number;
-  duration?: number;
-  size?: 'sm' | 'md' | 'lg';
-  label?: string;
-  disabled?: boolean;
-  className?: string;
+  className?: string
+  controls?: TransportControl[]
+  defaultLoop?: boolean
+  defaultPlaying?: boolean
+  defaultRecording?: boolean
+  disabled?: boolean
+  duration?: number
+  label?: string
+  loop?: boolean
+  playing?: boolean
+  recording?: boolean
+  size?: TransportSize
+  time?: number
+  onBack?: () => void
+  onForward?: () => void
+  onLoopChange?: (loop: boolean) => void
+  onPlayingChange?: (playing: boolean) => void
+  onRecordingChange?: (recording: boolean) => void
+  onStop?: () => void
 }
 
-const AUDIO_ICONS: Record<'prev' | 'play' | 'pause' | 'stop' | 'rec' | 'next' | 'loop', IconName> = { prev: 'skip_previous', play: 'play_arrow', pause: 'pause', stop: 'stop', rec: 'fiber_manual_record', next: 'skip_next', loop: 'repeat' };
+type TransportGlyph =
+  | 'loop'
+  | 'next'
+  | 'pause'
+  | 'play'
+  | 'prev'
+  | 'rec'
+  | 'stop'
 
-function audioGlyph(name: keyof typeof AUDIO_ICONS): ReactElement { return h(Icon, { name: AUDIO_ICONS[name], size: 16 }); }
+const TRANSPORT_ICONS: Record<TransportGlyph, IconName> = {
+  loop: 'repeat',
+  next: 'skip_next',
+  pause: 'pause',
+  play: 'play_arrow',
+  prev: 'skip_previous',
+  rec: 'fiber_manual_record',
+  stop: 'stop'
+}
 
-function Transport(p: TransportProps): ReactElement {
-  const t = useT();
-  const [playing, setPlaying] = useControlled(p.playing, !!p.defaultPlaying);
-  const [rec, setRec] = useControlled(p.recording, !!p.defaultRecording);
-  const [loop, setLoop] = useControlled(p.loop, !!p.defaultLoop);
-  const dis = p.disabled, size = p.size || 'md';
-  const has = (n: 'back' | 'record' | 'forward' | 'loop') => (p.controls || ['back', 'record', 'forward', 'loop']).indexOf(n) >= 0;
-  function togglePlay() {
-    const v = !playing;
-    setPlaying(v);
-    if (p.onPlayingChange) p.onPlayingChange(v);
+const TRANSPORT_CONTROLS: TransportControl[] = [
+  'back',
+  'record',
+  'forward',
+  'loop'
+]
+
+function renderTransportGlyph(name: TransportGlyph): ReactElement {
+  return h(Icon, {
+    name: TRANSPORT_ICONS[name],
+    size: 16
+  })
+}
+
+function Transport(props: TransportProps): ReactElement {
+  const {
+    className,
+    controls: controlsProp,
+    defaultLoop: defaultLoopProp,
+    defaultPlaying: defaultPlayingProp,
+    defaultRecording: defaultRecordingProp,
+    disabled,
+    duration,
+    label,
+    loop: loopProp,
+    playing: playingProp,
+    recording: recordingProp,
+    size: sizeProp,
+    time,
+    onBack,
+    onForward,
+    onLoopChange,
+    onPlayingChange,
+    onRecordingChange,
+    onStop
+  } = props
+  const controls = controlsProp || TRANSPORT_CONTROLS
+  const defaultLoop = Boolean(defaultLoopProp)
+  const defaultPlaying = Boolean(defaultPlayingProp)
+  const defaultRecording = Boolean(defaultRecordingProp)
+  const size = sizeProp || 'md'
+  const t = useT()
+  const [isPlaying, setPlaying] = useControlled(playingProp, defaultPlaying)
+  const [isRecording, setRecording] = useControlled(
+    recordingProp,
+    defaultRecording
+  )
+  const [isLooping, setLooping] = useControlled(loopProp, defaultLoop)
+
+  function hasControl(control: TransportControl): boolean {
+    return controls.indexOf(control) >= 0
   }
-  function space(e: KeyboardEvent<HTMLDivElement>) {
-    const el = e.target;
-    if (e.key !== ' ' || dis || !(el instanceof Element) || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.closest('button, a, [role="button"]')) return;
-    e.preventDefault();
-    if (e.type === 'keydown' && !e.repeat) togglePlay();
+
+  function togglePlay(): void {
+    const next = !isPlaying
+
+    setPlaying(next)
+    onPlayingChange?.(next)
   }
-  return h('div', { className: cx('gds-transport', p.className), onKeyDown: space, onKeyUp: space },
-    h(Group, { label: p.label || t('transport.label') },
-      has('back') && h(Button, { size: size, disabled: dis, className: 'gds-btn--icon', 'aria-label': t('transport.back'), onClick: p.onBack }, audioGlyph('prev')),
-      h(Button, { size: size, disabled: dis, className: 'gds-btn--icon gds-tr-play', 'aria-label': t(playing ? 'transport.pause' : 'transport.play'), onClick: togglePlay }, audioGlyph(playing ? 'pause' : 'play')),
+
+  function onStopClick(): void {
+    setPlaying(false)
+
+    if (isRecording) {
+      setRecording(false)
+      onRecordingChange?.(false)
+    }
+
+    if (isPlaying) {
+      onPlayingChange?.(false)
+    }
+
+    onStop?.()
+  }
+
+  function onRecordChange(next: boolean): void {
+    setRecording(next)
+    onRecordingChange?.(next)
+  }
+
+  function onLoopToggle(next: boolean): void {
+    setLooping(next)
+    onLoopChange?.(next)
+  }
+
+  function onSpace(event: KeyboardEvent<HTMLDivElement>): void {
+    const isNotSpace = event.key !== ' '
+
+    if (isNotSpace || disabled) {
+      return
+    }
+
+    const target = event.target
+
+    if (!(target instanceof Element)) {
+      return
+    }
+
+    const isField = /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)
+    const isControl = Boolean(target.closest('button, a, [role="button"]'))
+
+    if (isField || isControl) {
+      return
+    }
+
+    event.preventDefault()
+
+    if (event.type === 'keydown' && !event.repeat) {
+      togglePlay()
+    }
+  }
+
+  return h('div', {
+    className: cx('gds-transport', className),
+    onKeyDown: onSpace,
+    onKeyUp: onSpace
+  },
+    h(Group, { label: label || t('transport.label') },
+      hasControl('back') && h(Button, {
+        'aria-label': t('transport.back'),
+        className: 'gds-btn--icon',
+        disabled,
+        size,
+        onClick: onBack
+      },
+        renderTransportGlyph('prev')
+      ),
       h(Button, {
-        size: size, disabled: dis, className: 'gds-btn--icon', 'aria-label': t('transport.stop'),
-        onClick: () => {
-          setPlaying(false);
-          if (rec) { setRec(false); if (p.onRecordingChange) p.onRecordingChange(false); }
-          if (playing && p.onPlayingChange) p.onPlayingChange(false);
-          if (p.onStop) p.onStop();
-        }
-      }, audioGlyph('stop')),
-      has('record') && h(Toggle, {
-        size: size, disabled: dis, className: 'gds-btn--icon gds-tr-rec', 'aria-label': t('transport.record'), pressed: rec,
-        onChange: (v) => { setRec(v); if (p.onRecordingChange) p.onRecordingChange(v); }
-      }, audioGlyph('rec')),
-      has('forward') && h(Button, { size: size, disabled: dis, className: 'gds-btn--icon', 'aria-label': t('transport.forward'), onClick: p.onForward }, audioGlyph('next')),
-      has('loop') && h(Toggle, {
-        size: size, disabled: dis, className: 'gds-btn--icon', 'aria-label': t('transport.loop'), pressed: loop,
-        onChange: (v) => { setLoop(v); if (p.onLoopChange) p.onLoopChange(v); }
-      }, audioGlyph('loop')),
-      p.time != null && h('output', { className: cx('gds-transport-time', 'gds-btn--' + size), 'aria-label': t('transport.position') }, audioTime(p.time, true, p.duration))));
+        'aria-label': t(isPlaying ? 'transport.pause' : 'transport.play'),
+        className: 'gds-btn--icon gds-tr-play',
+        disabled,
+        size,
+        onClick: togglePlay
+      },
+        renderTransportGlyph(isPlaying ? 'pause' : 'play')
+      ),
+      h(Button, {
+        'aria-label': t('transport.stop'),
+        className: 'gds-btn--icon',
+        disabled,
+        size,
+        onClick: onStopClick
+      },
+        renderTransportGlyph('stop')
+      ),
+      hasControl('record') && h(Toggle, {
+        'aria-label': t('transport.record'),
+        className: 'gds-btn--icon gds-tr-rec',
+        disabled,
+        pressed: isRecording,
+        size,
+        onChange: onRecordChange
+      },
+        renderTransportGlyph('rec')
+      ),
+      hasControl('forward') && h(Button, {
+        'aria-label': t('transport.forward'),
+        className: 'gds-btn--icon',
+        disabled,
+        size,
+        onClick: onForward
+      },
+        renderTransportGlyph('next')
+      ),
+      hasControl('loop') && h(Toggle, {
+        'aria-label': t('transport.loop'),
+        className: 'gds-btn--icon',
+        disabled,
+        pressed: isLooping,
+        size,
+        onChange: onLoopToggle
+      },
+        renderTransportGlyph('loop')
+      ),
+      time != null && h('output', {
+        'aria-label': t('transport.position'),
+        className: cx('gds-transport-time', `gds-btn--${size}`)
+      },
+        audioTime(time, true, duration)
+      )
+    )
+  )
 }
 
-export { Transport };
+export { Transport }

@@ -8,12 +8,12 @@ Props:
 
 ```ts
 export interface TabsProps {
-  items: TabItem[];
-  value?: string;
-  defaultValue?: string;
-  onChange?: (value: string) => void;
-  label?: string;
   className?: string;
+  defaultValue?: string;
+  items: TabItem[];
+  label?: string;
+  value?: string;
+  onChange?: (value: string) => void;
 }
 ```
 

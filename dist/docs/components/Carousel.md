@@ -8,10 +8,10 @@ Props:
 
 ```ts
 export interface CarouselProps {
+  children?: ReactNode;
+  className?: string;
   label?: string;
   slideWidth?: string;
-  className?: string;
-  children?: ReactNode;
 }
 ```
 

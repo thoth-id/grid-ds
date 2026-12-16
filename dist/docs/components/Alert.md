@@ -8,12 +8,12 @@ Props:
 
 ```ts
 export interface AlertProps {
-  tone?: Tone;
-  role?: 'alert' | 'status' | 'note' | null;
-  title?: ReactNode;
   action?: ReactNode;
-  className?: string;
   children?: ReactNode;
+  className?: string;
+  role?: AlertRole | null;
+  title?: ReactNode;
+  tone?: Tone;
 }
 ```
 

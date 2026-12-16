@@ -8,18 +8,18 @@ Props:
 
 ```ts
 export interface AlertDialogProps {
-  title: ReactNode;
-  description: ReactNode;
-  trigger?: ReactElement;
-  open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
   actionLabel?: string;
   cancelLabel?: string;
-  destructive?: boolean;
-  onAction?: () => void | Promise<unknown>;
-  width?: number | string;
   children?: ReactNode;
+  defaultOpen?: boolean;
+  description: ReactNode;
+  destructive?: boolean;
+  open?: boolean;
+  title: ReactNode;
+  trigger?: ReactElement;
+  width?: number | string;
+  onAction?: () => void | Promise<unknown>;
+  onOpenChange?: (open: boolean) => void;
 }
 ```
 

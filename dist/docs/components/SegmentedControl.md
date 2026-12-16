@@ -8,12 +8,12 @@ Props:
 
 ```ts
 export interface SegmentedControlProps {
-  items: SegmentedItem[];
-  value?: string;
-  defaultValue?: string;
-  onChange?: (value: string) => void;
-  label?: string;
   className?: string;
+  defaultValue?: string;
+  items: SegmentedItem[];
+  label?: string;
+  value?: string;
+  onChange?: (value: string) => void;
 }
 ```
 

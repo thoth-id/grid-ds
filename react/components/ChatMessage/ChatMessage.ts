@@ -1,69 +1,203 @@
-import { chatTime } from '../../../core/lib/dates';
-import type { IconName } from '../../../core/lib/icons';
-import { cx } from '../../../core/lib/utils';
-import type { RowId } from '../Table/Table';
-import { useLocale, useT } from '../../shared/i18n';
-import { Icon } from '../../shared/icon';
-import { React, h } from '../../shared/react';
-import type { ReactElement, ReactNode } from 'react';
+import { chatTime } from '../../../core/lib/dates'
+import type { IconName } from '../../../core/lib/icons'
+import { cx } from '../../../core/lib/utils'
+import type { RowId } from '../Table/Table'
+import { useLocale, useT } from '../../shared/i18n'
+import { Icon } from '../../shared/icon'
+import { React, h } from '../../shared/react'
+import type { ReactElement, ReactNode } from 'react'
 
-export interface ChatAttachment { name: string; size?: string; href?: string }
-export type ChatStatus = 'sent' | 'delivered' | 'read';
+export interface ChatAttachment {
+  href?: string
+  name: string
+  size?: string
+}
+
+export type ChatStatus =
+  | 'delivered'
+  | 'read'
+  | 'sent'
+
 export interface ChatMessageData {
-  id: RowId;
-  author?: string;
-  own?: boolean;
-  time: string | number | Date;
-  text: string;
-  status?: ChatStatus;
-  attachments?: ChatAttachment[];
+  attachments?: ChatAttachment[]
+  author?: string
+  id: RowId
+  own?: boolean
+  status?: ChatStatus
+  text: string
+  time: string | number | Date
 }
+
 export interface ChatMessageProps {
-  author?: string;
-  own?: boolean;
-  time?: string | number | Date;
-  status?: ChatStatus;
-  attachments?: ChatAttachment[];
-  grouped?: boolean;
-  locale?: string;
-  className?: string;
+  attachments?: ChatAttachment[]
+  author?: string
   /** Message content. `ChatMessage.Actions` renders below the bubble. */
-  children?: ReactNode;
+  children?: ReactNode
+  className?: string
+  grouped?: boolean
+  locale?: string
+  own?: boolean
+  status?: ChatStatus
+  time?: string | number | Date
 }
-export interface ChatMessageActionsProps { children?: ReactNode }
+
+export interface ChatMessageActionsProps {
+  children?: ReactNode
+}
+
 export interface ChatMessageComponent {
-  (props: ChatMessageProps): ReactElement;
-  Actions: (props: ChatMessageActionsProps) => ReactElement;
+  (props: ChatMessageProps): ReactElement
+  Actions: (props: ChatMessageActionsProps) => ReactElement
 }
 
-const CHAT_STATE: Record<ChatStatus, IconName> = { sent: 'check', delivered: 'done_all', read: 'done_all' };
+const CHAT_MESSAGE_STATE: Record<ChatStatus, IconName> = {
+  delivered: 'done_all',
+  read: 'done_all',
+  sent: 'check'
+}
 
-function ChatMessageActions(p: ChatMessageActionsProps): ReactElement { return h(React.Fragment, null, p.children); }
+function ChatMessageActions(props: ChatMessageActionsProps): ReactElement {
+  const {
+    children
+  } = props
 
-function ChatMessage(p: ChatMessageProps): ReactElement {
-  const t = useT(), locale = useLocale(p.locale);
-  let actions: ReactElement<ChatMessageActionsProps> | null = null;
-  const content: ReactNode[] = [];
-  React.Children.toArray(p.children).forEach(function (c) {
-    if (React.isValidElement(c) && c.type === ChatMessageActions) actions = c as ReactElement<ChatMessageActionsProps>;
-    else content.push(c);
-  });
-  const d = p.time == null ? null : new Date(p.time);
-  const stateLabel = { sent: t('extras.chat.sent', 'Sent'), delivered: t('extras.chat.delivered', 'Delivered'), read: t('extras.chat.read', 'Read') };
-  return h('div', { className: cx('gds-chat-msg', p.own && 'is-own', p.grouped && 'is-grouped', p.className) },
-    !p.grouped && h('div', { className: 'gds-chat-meta' },
-      !p.own && p.author && h('strong', { className: 'gds-chat-author' }, p.author),
-      d && h('time', { className: 'gds-chat-time', dateTime: d.toISOString() }, chatTime(d, locale))),
+  return h(React.Fragment, null, children)
+}
+
+function isChatMessageActions(
+  child: ReactNode
+): child is ReactElement<ChatMessageActionsProps> {
+  return React.isValidElement(child) && child.type === ChatMessageActions
+}
+
+function getChatMessageDate(time: ChatMessageProps['time'] | null): Date | null {
+  if (time === undefined || time === null) {
+    return null
+  }
+
+  return new Date(time)
+}
+
+function renderChatMessageAttachment(
+  attachment: ChatAttachment,
+  index: number
+): ReactElement {
+  const {
+    href,
+    name,
+    size
+  } = attachment
+  const inner = [
+    h(Icon, {
+      key: 'i',
+      name: 'description'
+    }),
+    h('span', {
+      key: 'n',
+      className: 'gds-chat-file-name'
+    },
+      name
+    ),
+    size && h('span', {
+      key: 's',
+      className: 'gds-chat-file-size'
+    },
+      size
+    )
+  ]
+
+  if (href) {
+    return h('li', { key: index },
+      h('a', {
+        className: 'gds-chat-file',
+        download: name,
+        href
+      },
+        inner
+      )
+    )
+  }
+
+  return h('li', { key: index },
+    h('span', { className: 'gds-chat-file' }, inner)
+  )
+}
+
+function ChatMessage(props: ChatMessageProps): ReactElement {
+  const {
+    attachments,
+    author,
+    children,
+    className,
+    grouped: isGrouped,
+    locale: localeProp,
+    own: isOwn,
+    status,
+    time
+  } = props
+  const t = useT()
+  const locale = useLocale(localeProp)
+  const content: ReactNode[] = []
+  let actions: ReactElement<ChatMessageActionsProps> | null = null
+
+  for (const child of React.Children.toArray(children)) {
+    if (isChatMessageActions(child)) {
+      actions = child
+    } else {
+      content.push(child)
+    }
+  }
+
+  const date = getChatMessageDate(time)
+  const stateLabel = {
+    delivered: t('extras.chat.delivered', 'Delivered'),
+    read: t('extras.chat.read', 'Read'),
+    sent: t('extras.chat.sent', 'Sent')
+  }
+
+  function renderTime(value: Date): ReactElement {
+    const text = chatTime(value, locale)
+    const dateTime = value.toISOString()
+
+    return h('time', {
+      className: 'gds-chat-time',
+      dateTime
+    },
+      text
+    )
+  }
+
+  function renderState(value: ChatStatus): ReactElement {
+    return h('span', {
+      'aria-label': stateLabel[value],
+      className: cx('gds-chat-state', 'is-' + value),
+      role: 'img'
+    },
+      h(Icon, {
+        name: CHAT_MESSAGE_STATE[value],
+        size: 14
+      })
+    )
+  }
+
+  return h('div', { className: cx('gds-chat-msg', isOwn && 'is-own', isGrouped && 'is-grouped', className) },
+    !isGrouped && h('div', { className: 'gds-chat-meta' },
+      !isOwn && author && h('strong', { className: 'gds-chat-author' }, author),
+      date && renderTime(date)
+    ),
     h('div', { className: 'gds-chat-bubble' },
       content.length > 0 && h('div', { className: 'gds-chat-text' }, content),
-      p.attachments && p.attachments.length > 0 && h('ul', { className: 'gds-chat-files' }, p.attachments.map(function (a, i) {
-        const inner = [h(Icon, { key: 'i', name: 'description' }), h('span', { key: 'n', className: 'gds-chat-file-name' }, a.name), a.size && h('span', { key: 's', className: 'gds-chat-file-size' }, a.size)];
-        return h('li', { key: i }, a.href ? h('a', { className: 'gds-chat-file', href: a.href, download: a.name }, inner) : h('span', { className: 'gds-chat-file' }, inner));
-      })),
-      p.own && p.status && h('span', { className: cx('gds-chat-state', 'is-' + p.status), role: 'img', 'aria-label': stateLabel[p.status] }, h(Icon, { name: CHAT_STATE[p.status], size: 14 }))),
-    actions && h('div', { className: 'gds-chat-actions' }, (actions as ReactElement<ChatMessageActionsProps>).props.children));
+      attachments && attachments.length > 0 && h('ul', { className: 'gds-chat-files' },
+        attachments.map(renderChatMessageAttachment)
+      ),
+      isOwn && status && renderState(status)
+    ),
+    actions && h('div', { className: 'gds-chat-actions' }, actions.props.children)
+  )
 }
 
-const ChatMessageExport: ChatMessageComponent = Object.assign(ChatMessage, { Actions: ChatMessageActions });
+const ChatMessageExport: ChatMessageComponent = Object.assign(ChatMessage, {
+  Actions: ChatMessageActions
+})
 
-export { ChatMessageExport as ChatMessage };
+export { ChatMessageExport as ChatMessage }

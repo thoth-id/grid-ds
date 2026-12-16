@@ -8,14 +8,11 @@ Props:
 
 ```ts
 export interface SidebarProps {
-  sections: {
-    label?: string;
-    items: SidebarItem[];
-  }[];
-  header?: ReactNode;
-  footer?: ReactNode;
-  label?: string;
   className?: string;
+  footer?: ReactNode;
+  header?: ReactNode;
+  label?: string;
+  sections: SidebarSection[];
 }
 ```
 

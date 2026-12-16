@@ -8,9 +8,9 @@ Props:
 
 ```ts
 export interface SkeletonProps {
-  width?: number | string;
-  height?: number | string;
   className?: string;
+  height?: number | string;
+  width?: number | string;
 }
 ```
 

@@ -1,108 +1,260 @@
-import { cx } from '../../../core/lib/utils';
-import { IconButton } from '../IconButton/IconButton';
-import { useControlled, useIsoLayoutEffect } from '../../shared/hooks';
-import { useT } from '../../shared/i18n';
-import { React, h, useRef } from '../../shared/react';
-import type { ChangeEvent, KeyboardEvent as ReactKeyboardEvent, ReactElement, ReactNode, Ref } from 'react';
+import { cx } from '../../../core/lib/utils'
+import { IconButton } from '../IconButton/IconButton'
+import { useControlled, useIsoLayoutEffect } from '../../shared/hooks'
+import { useT } from '../../shared/i18n'
+import { React, h, useRef } from '../../shared/react'
+import type {
+  ChangeEvent,
+  KeyboardEvent as ReactKeyboardEvent,
+  ReactElement,
+  ReactNode,
+  Ref
+} from 'react'
 
 export interface ChatComposerActionContext {
-  send: () => void;
-  value: string;
-  empty: boolean;
-  disabled: boolean;
-}
-export interface ChatComposerProps {
-  value?: string;
-  defaultValue?: string;
-  onChange?: (value: string) => void;
-  onSend?: (text: string) => void;
-  onAttach?: () => void;
-  /** Ref to the textarea, to focus it or read the selection. */
-  textareaRef?: Ref<HTMLTextAreaElement>;
-  autoFocus?: boolean;
-  /** `ChatComposer.Leading`, `.Trailing` and `.Action` slots. */
-  children?: ReactNode;
-  placeholder?: string;
-  label?: string;
-  maxRows?: number;
-  disabled?: boolean;
-  className?: string;
+  disabled: boolean
+  empty: boolean
+  send: () => void
+  value: string
 }
 
-export interface ChatComposerSlotProps { children?: ReactNode }
+export interface ChatComposerProps {
+  autoFocus?: boolean
+  /** `ChatComposer.Leading`, `.Trailing` and `.Action` slots. */
+  children?: ReactNode
+  className?: string
+  defaultValue?: string
+  disabled?: boolean
+  label?: string
+  maxRows?: number
+  placeholder?: string
+  /** Ref to the textarea, to focus it or read the selection. */
+  textareaRef?: Ref<HTMLTextAreaElement>
+  value?: string
+  onAttach?: () => void
+  onChange?: (value: string) => void
+  onSend?: (text: string) => void
+}
+
+export interface ChatComposerSlotProps {
+  children?: ReactNode
+}
+
 export interface ChatComposerActionProps {
   /** Replaces the send button. A function receives `send`, `value`, `empty` and `disabled`. */
-  children?: ReactNode | ((context: ChatComposerActionContext) => ReactNode);
+  children?: ReactNode | ((context: ChatComposerActionContext) => ReactNode)
 }
+
 export interface ChatComposerComponent {
-  (props: ChatComposerProps): ReactElement;
-  Leading: (props: ChatComposerSlotProps) => ReactElement;
-  Trailing: (props: ChatComposerSlotProps) => ReactElement;
-  Action: (props: ChatComposerActionProps) => ReactElement;
+  (props: ChatComposerProps): ReactElement
+  Action: (props: ChatComposerActionProps) => ReactElement
+  Leading: (props: ChatComposerSlotProps) => ReactElement
+  Trailing: (props: ChatComposerSlotProps) => ReactElement
 }
 
-function ChatComposerLeading(p: ChatComposerSlotProps): ReactElement { return h(React.Fragment, null, p.children); }
-function ChatComposerTrailing(p: ChatComposerSlotProps): ReactElement { return h(React.Fragment, null, p.children); }
-function ChatComposerAction(p: ChatComposerActionProps): ReactElement { return h(React.Fragment, null, typeof p.children === 'function' ? null : p.children); }
+interface ChatComposerSlots {
+  action?: ReactElement<ChatComposerActionProps>
+  leading?: ReactElement<ChatComposerSlotProps>
+  trailing?: ReactElement<ChatComposerSlotProps>
+}
 
-function ChatComposer(p: ChatComposerProps): ReactElement {
-  const t = useT();
-  const slots: { leading?: ReactElement<ChatComposerSlotProps>; trailing?: ReactElement<ChatComposerSlotProps>; action?: ReactElement<ChatComposerActionProps> } = {};
-  React.Children.toArray(p.children).forEach(function (c) {
-    if (!React.isValidElement(c)) return;
-    if (c.type === ChatComposerLeading) slots.leading = c as ReactElement<ChatComposerSlotProps>;
-    else if (c.type === ChatComposerTrailing) slots.trailing = c as ReactElement<ChatComposerSlotProps>;
-    else if (c.type === ChatComposerAction) slots.action = c as ReactElement<ChatComposerActionProps>;
-  });
-  const vs = useControlled(p.value, p.defaultValue || ''), value = vs[0], setValue = vs[1];
-  const ref = useRef<HTMLTextAreaElement>(null);
-  const empty = !value.trim();
-  const blocked = !!p.disabled || empty || !p.onSend;
+function ChatComposerLeading(props: ChatComposerSlotProps): ReactElement {
+  const {
+    children
+  } = props
 
-  function setRefs(el: HTMLTextAreaElement | null) {
-    ref.current = el;
-    const r = p.textareaRef;
-    if (typeof r === 'function') r(el);
-    else if (r) (r as { current: HTMLTextAreaElement | null }).current = el;
+  return h(React.Fragment, null, children)
+}
+
+function ChatComposerTrailing(props: ChatComposerSlotProps): ReactElement {
+  const {
+    children
+  } = props
+
+  return h(React.Fragment, null, children)
+}
+
+function ChatComposerAction(props: ChatComposerActionProps): ReactElement {
+  const {
+    children
+  } = props
+
+  return h(React.Fragment, null, typeof children === 'function' ? null : children)
+}
+
+function isChatComposerLeading(
+  child: ReactNode
+): child is ReactElement<ChatComposerSlotProps> {
+  return React.isValidElement(child) && child.type === ChatComposerLeading
+}
+
+function isChatComposerTrailing(
+  child: ReactNode
+): child is ReactElement<ChatComposerSlotProps> {
+  return React.isValidElement(child) && child.type === ChatComposerTrailing
+}
+
+function isChatComposerAction(
+  child: ReactNode
+): child is ReactElement<ChatComposerActionProps> {
+  return React.isValidElement(child) && child.type === ChatComposerAction
+}
+
+function getChatComposerSlots(children: ReactNode): ChatComposerSlots {
+  const slots: ChatComposerSlots = {}
+
+  for (const child of React.Children.toArray(children)) {
+    if (isChatComposerLeading(child)) {
+      slots.leading = child
+    }
+
+    if (isChatComposerTrailing(child)) {
+      slots.trailing = child
+    }
+
+    if (isChatComposerAction(child)) {
+      slots.action = child
+    }
   }
 
-  useIsoLayoutEffect(function () {
-    const el = ref.current;
-    if (!el) return;
-    const cs = getComputedStyle(el);
-    const frame = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
-    const max = (parseFloat(cs.lineHeight) || 20) * (p.maxRows || 6) + frame;
-    el.style.height = 'auto';
-    const full = el.scrollHeight + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
-    el.style.height = Math.min(full, max) + 'px';
-    el.style.overflowY = full > max ? 'auto' : 'hidden';
-  }, [value]);
+  return slots
+}
 
-  function send() {
-    const text = value.trim();
-    if (blocked || !p.onSend) return;
-    p.onSend(text);
-    setValue('');
+function ChatComposer(props: ChatComposerProps): ReactElement {
+  const {
+    autoFocus,
+    children,
+    className,
+    defaultValue: defaultValueProp,
+    disabled,
+    label,
+    maxRows,
+    placeholder,
+    textareaRef,
+    value: valueProp,
+    onAttach,
+    onChange,
+    onSend
+  } = props
+  const defaultValue = defaultValueProp || ''
+  const t = useT()
+  const [value, setValue] = useControlled(valueProp, defaultValue)
+  const inputRef = useRef<HTMLTextAreaElement>(null)
+  const slots = getChatComposerSlots(children)
+  const isEmpty = !value.trim()
+  const isDisabled = Boolean(disabled)
+  const isBlocked = isDisabled || isEmpty || !onSend
+
+  useIsoLayoutEffect(() => {
+    const element = inputRef.current
+
+    if (!element) {
+      return
+    }
+
+    const style = getComputedStyle(element)
+    const borders = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)
+    const paddings = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom)
+    const lineHeight = parseFloat(style.lineHeight) || 20
+    const max = lineHeight * (maxRows || 6) + paddings + borders
+
+    element.style.height = 'auto'
+
+    const full = element.scrollHeight + borders
+
+    element.style.height = Math.min(full, max) + 'px'
+    element.style.overflowY = full > max ? 'auto' : 'hidden'
+  }, [value])
+
+  function setRefs(element: HTMLTextAreaElement | null): void {
+    inputRef.current = element
+
+    if (typeof textareaRef === 'function') {
+      textareaRef(element)
+    } else if (textareaRef) {
+      (textareaRef as { current: HTMLTextAreaElement | null }).current = element
+    }
   }
-  const custom = slots.action && slots.action.props.children;
-  const action = !slots.action
-    ? h(IconButton, { icon: 'send', variant: 'primary', 'aria-label': t('extras.chat.send', 'Send'), disabled: blocked, onClick: send })
-    : typeof custom === 'function' ? custom({ send: send, value: value, empty: empty, disabled: !!p.disabled }) : custom;
-  return h('div', { className: cx('gds-chat-composer', p.className) },
-    p.onAttach && h(IconButton, { icon: 'attach_file', 'aria-label': t('extras.chat.attach', 'Attach file'), disabled: p.disabled, onClick: p.onAttach }),
+
+  function send(): void {
+    const text = value.trim()
+
+    if (isBlocked || !onSend) {
+      return
+    }
+
+    onSend(text)
+    setValue('')
+  }
+
+  function onTextChange(event: ChangeEvent<HTMLTextAreaElement>): void {
+    setValue(event.target.value)
+    onChange?.(event.target.value)
+  }
+
+  function onKeyDown(event: ReactKeyboardEvent<HTMLTextAreaElement>): void {
+    const isSendKey = event.key === 'Enter' && !event.shiftKey
+
+    if (isSendKey && !event.nativeEvent.isComposing) {
+      event.preventDefault()
+      send()
+    }
+  }
+
+  function renderAction(): ReactNode {
+    if (!slots.action) {
+      return h(IconButton, {
+        'aria-label': t('extras.chat.send', 'Send'),
+        disabled: isBlocked,
+        icon: 'send',
+        variant: 'primary',
+        onClick: send
+      })
+    }
+
+    const custom = slots.action.props.children
+
+    if (typeof custom === 'function') {
+      return custom({
+        send,
+        value,
+        empty: isEmpty,
+        disabled: isDisabled
+      })
+    }
+
+    return custom
+  }
+
+  return h('div', { className: cx('gds-chat-composer', className) },
+    onAttach && h(IconButton, {
+      'aria-label': t('extras.chat.attach', 'Attach file'),
+      disabled,
+      icon: 'attach_file',
+      onClick: onAttach
+    }),
     slots.leading && h('div', { className: 'gds-chat-slot' }, slots.leading.props.children),
     h('textarea', {
-      ref: setRefs, rows: 1, value: value, disabled: p.disabled, autoFocus: p.autoFocus, className: 'gds-input gds-textarea gds-chat-input',
-      placeholder: p.placeholder || t('extras.chat.placeholder', 'Write a message'), 'aria-label': p.label || t('extras.chat.message', 'Message'),
-      onChange: function (e: ChangeEvent<HTMLTextAreaElement>) { setValue(e.target.value); if (p.onChange) p.onChange(e.target.value); },
-      onKeyDown: function (e: ReactKeyboardEvent<HTMLTextAreaElement>) {
-        if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); }
-      }
+      ref: setRefs,
+      'aria-label': label || t('extras.chat.message', 'Message'),
+      autoFocus,
+      className: 'gds-input gds-textarea gds-chat-input',
+      disabled,
+      placeholder: placeholder || t('extras.chat.placeholder', 'Write a message'),
+      rows: 1,
+      value,
+      onChange: onTextChange,
+      onKeyDown
     }),
     slots.trailing && h('div', { className: 'gds-chat-slot' }, slots.trailing.props.children),
-    action);
+    renderAction()
+  )
 }
 
-const ChatComposerExport: ChatComposerComponent = Object.assign(ChatComposer, { Leading: ChatComposerLeading, Trailing: ChatComposerTrailing, Action: ChatComposerAction });
+const ChatComposerExport: ChatComposerComponent = Object.assign(ChatComposer, {
+  Action: ChatComposerAction,
+  Leading: ChatComposerLeading,
+  Trailing: ChatComposerTrailing
+})
 
-export { ChatComposerExport as ChatComposer };
+export { ChatComposerExport as ChatComposer }

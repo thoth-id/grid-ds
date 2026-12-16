@@ -8,25 +8,22 @@ Props:
 
 ```ts
 export interface TableProps<Row extends Record<string, unknown>> {
-  columns: TableColumn<Row>[];
-  rows: Row[];
   caption?: string;
+  className?: string;
+  columns: TableColumn<Row>[];
+  defaultSelected?: RowId[];
+  defaultSort?: TableSort;
   empty?: ReactNode;
-  defaultSort?: {
-    key: string;
-    dir: 'asc' | 'desc';
-  };
+  maxHeight?: number | string;
+  resizable?: boolean;
+  rows: Row[];
   selectable?: boolean;
   selected?: RowId[];
-  defaultSelected?: RowId[];
-  onSelectionChange?: (ids: RowId[]) => void;
-  toolbar?: ReactNode | ((context: TableContext) => ReactNode);
-  resizable?: boolean;
-  onColumnResize?: (key: string, width: number) => void;
   stickyHeader?: boolean;
-  maxHeight?: number | string;
+  toolbar?: ReactNode | ((context: TableContext) => ReactNode);
   virtual?: boolean;
-  className?: string;
+  onColumnResize?: (key: string, width: number) => void;
+  onSelectionChange?: (ids: RowId[]) => void;
 }
 ```
 

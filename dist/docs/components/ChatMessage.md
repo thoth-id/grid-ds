@@ -8,16 +8,16 @@ Props:
 
 ```ts
 export interface ChatMessageProps {
-  author?: string;
-  own?: boolean;
-  time?: string | number | Date;
-  status?: ChatStatus;
   attachments?: ChatAttachment[];
-  grouped?: boolean;
-  locale?: string;
-  className?: string;
+  author?: string;
   /** Message content. `ChatMessage.Actions` renders below the bubble. */
   children?: ReactNode;
+  className?: string;
+  grouped?: boolean;
+  locale?: string;
+  own?: boolean;
+  status?: ChatStatus;
+  time?: string | number | Date;
 }
 ```
 

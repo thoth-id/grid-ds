@@ -8,25 +8,25 @@ Props:
 
 ```ts
 export interface XYPadProps {
-  value?: XYValue;
-  defaultValue?: XYValue;
-  onChange?: (value: XYValue) => void;
-  xMin?: number;
-  xMax?: number;
-  yMin?: number;
-  yMax?: number;
-  step?: number;
   bigStep?: number;
-  xLabel?: string;
-  yLabel?: string;
+  className?: string;
+  defaultValue?: XYValue;
+  disabled?: boolean;
   formatX?: (x: number) => string;
   formatY?: (y: number) => string;
-  size?: number;
-  showValue?: boolean;
-  label?: string;
-  disabled?: boolean;
   id?: string;
-  className?: string;
+  label?: string;
+  showValue?: boolean;
+  size?: number;
+  step?: number;
+  value?: XYValue;
+  xLabel?: string;
+  xMax?: number;
+  xMin?: number;
+  yLabel?: string;
+  yMax?: number;
+  yMin?: number;
+  onChange?: (value: XYValue) => void;
 }
 ```
 

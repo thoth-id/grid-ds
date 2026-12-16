@@ -8,8 +8,8 @@ Props:
 
 ```ts
 export interface SeparatorProps {
-  orientation?: 'horizontal' | 'vertical';
   className?: string;
+  orientation?: 'horizontal' | 'vertical';
 }
 ```
 

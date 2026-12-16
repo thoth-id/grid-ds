@@ -8,19 +8,19 @@ Props:
 
 ```ts
 export interface TreeProps {
+  className?: string;
+  defaultExpanded?: RowId[];
+  defaultSelected?: RowId | null;
+  expanded?: RowId[];
+  fileIcon?: IconName;
+  folderIcon?: IconName;
   items: TreeNode[];
   label?: string;
-  expanded?: RowId[];
-  defaultExpanded?: RowId[];
-  onExpandedChange?: (expanded: RowId[]) => void;
-  selected?: RowId | null;
-  defaultSelected?: RowId | null;
-  onSelect?: (id: RowId, node: TreeNode) => void;
-  folderIcon?: IconName;
   openIcon?: IconName;
-  fileIcon?: IconName;
   renderLabel?: (node: TreeNode) => ReactNode;
-  className?: string;
+  selected?: RowId | null;
+  onExpandedChange?: (expanded: RowId[]) => void;
+  onSelect?: (id: RowId, node: TreeNode) => void;
 }
 ```
 

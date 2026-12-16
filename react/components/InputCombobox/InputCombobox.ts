@@ -1,115 +1,348 @@
-import { cx, norm } from '../../../core/lib/utils';
-import { Input } from '../Input/Input';
-import { useControlled, useDismiss } from '../../shared/hooks';
-import { useT } from '../../shared/i18n';
-import { Icon } from '../../shared/icon';
-import { inputAttrs, inputBox, inputCall, inputChain, inputField, inputHidden, inputId, inputWrap } from '../../shared/input';
-import type { InputAffixProps, InputBaseProps, InputTextNative } from '../../shared/input';
-import type { InputOption } from '../InputSelect/InputSelect';
-import { h, useEffect, useRef, useState } from '../../shared/react';
-import type { FocusEvent, ForwardRefExoticComponent, InputHTMLAttributes, KeyboardEvent, PointerEvent, ReactNode, RefAttributes } from 'react';
+import { cx, norm } from '../../../core/lib/utils'
+import { Input } from '../Input/Input'
+import { useControlled, useDismiss } from '../../shared/hooks'
+import { useT } from '../../shared/i18n'
+import { Icon } from '../../shared/icon'
+import {
+  inputAttrs,
+  inputBox,
+  inputCall,
+  inputChain,
+  inputField,
+  inputHidden,
+  inputId,
+  inputWrap
+} from '../../shared/input'
+import type { InputAffixProps, InputBaseProps, InputTextNative } from '../../shared/input'
+import type { InputOption } from '../InputSelect/InputSelect'
+import { h, useEffect, useRef, useState } from '../../shared/react'
+import type {
+  ChangeEvent,
+  FocusEvent,
+  ForwardedRef,
+  ForwardRefExoticComponent,
+  InputHTMLAttributes,
+  KeyboardEvent,
+  PointerEvent,
+  ReactElement,
+  ReactNode,
+  RefAttributes
+} from 'react'
 
-export type InputComboboxProps = InputBaseProps<string | null, HTMLInputElement, InputAffixProps & {
-  options: InputOption[];
-  /** Shown when the search finds nothing. Default "No results" */
-  emptyText?: string;
+export interface InputComboboxOwnProps extends InputAffixProps {
   /** Opens the list at first render, for previews and docs */
-  defaultOpen?: boolean;
+  defaultOpen?: boolean
   /** Search text at first render */
-  defaultQuery?: string;
-}, InputTextNative>;
+  defaultQuery?: string
+  /** Shown when the search finds nothing. Default "No results" */
+  emptyText?: string
+  options: InputOption[]
+}
 
-const InputCombobox: ForwardRefExoticComponent<InputComboboxProps & RefAttributes<HTMLInputElement>> = inputField<string | null, HTMLInputElement, InputComboboxProps>(function InputCombobox(p, ref) {
-  const t = useT();
-  const id = inputId(p);
-  const opts = p.options || [];
-  const vs = useControlled(p.value, p.defaultValue == null ? null : p.defaultValue), value = vs[0], setValue = vs[1];
-  const selected = opts.find(function (o) { return o.value === value; });
-  const qs = useState(p.defaultQuery != null ? p.defaultQuery : (selected ? selected.label : '')), query = qs[0], setQuery = qs[1];
-  const os = useState(!!p.defaultOpen), open = os[0], setOpen = os[1];
-  const as = useState(0), active = as[0], setActive = as[1];
-  const wrap = useRef<HTMLDivElement>(null), list = useRef<HTMLUListElement>(null), prev = useRef(value);
-  const frozen = p.locked || p.disabled, show = open && !frozen;
-  useDismiss(wrap, show, function () { setOpen(false); });
-  useEffect(function () { if (frozen && open) setOpen(false); }, [frozen]);
-  const q = norm(query.trim());
-  const shown = !q || (selected && query === selected.label) ? opts : opts.filter(function (o) { return norm(o.label).indexOf(q) >= 0; });
+export type InputComboboxProps = InputBaseProps<string | null, HTMLInputElement, InputComboboxOwnProps, InputTextNative>
 
-  useEffect(function () {
-    if (prev.current === value) return;
-    prev.current = value;
-    setQuery(selected ? selected.label : '');
-  }, [value]);
-  useEffect(function () {
-    if (selected && !query && value === prev.current) setQuery(selected.label);
-  }, [selected ? selected.label : null]);
-  useEffect(function () {
-    const l = list.current; if (!show || !l) return;
-    const el = l.children[active]; if (!(el instanceof HTMLElement)) return;
-    if (el.offsetTop < l.scrollTop) l.scrollTop = el.offsetTop;
-    else if (el.offsetTop + el.offsetHeight > l.scrollTop + l.clientHeight) l.scrollTop = el.offsetTop + el.offsetHeight - l.clientHeight;
-  }, [active, show]);
+function scrollInputComboboxActive(list: HTMLUListElement, index: number): void {
+  const element = list.children[index]
 
-  function change(v: string | null) { setValue(v); if (p.onValueChange) p.onValueChange(v); }
-  function choose(o: InputOption | undefined) {
-    if (!o || o.disabled) return;
-    prev.current = o.value;
-    if (o.value !== value) change(o.value);
-    setQuery(o.label);
-    setOpen(false);
+  if (!(element instanceof HTMLElement)) {
+    return
   }
-  function onKey(e: KeyboardEvent<HTMLInputElement>) {
-    inputCall(p, 'onKeyDown', e);
-    if (p.locked || p.disabled) return;
-    if (e.key === 'ArrowDown') { e.preventDefault(); if (!open) { setOpen(true); setActive(0); } else setActive(Math.min(active + 1, shown.length - 1)); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(Math.max(active - 1, 0)); }
-    else if (e.key === 'Enter') { if (open && shown[active]) { e.preventDefault(); choose(shown[active]); } }
-    else if (e.key === 'Escape') { if (open) { e.preventDefault(); e.stopPropagation(); setOpen(false); } else setQuery(''); }
+
+  const bottom = element.offsetTop + element.offsetHeight
+  const isAbove = element.offsetTop < list.scrollTop
+  const isBelow = bottom > list.scrollTop + list.clientHeight
+
+  if (isAbove) {
+    list.scrollTop = element.offsetTop
+  } else if (isBelow) {
+    list.scrollTop = bottom - list.clientHeight
   }
-  function mark(o: InputOption): ReactNode {
-    const i = q ? norm(o.label).indexOf(q) : -1;
-    if (i < 0) return o.label;
-    return [o.label.slice(0, i), h('mark', { key: 'm', className: 'gds-match' }, o.label.slice(i, i + q.length)), o.label.slice(i + q.length)];
+}
+
+function InputComboboxField(
+  props: InputComboboxProps,
+  ref: ForwardedRef<HTMLInputElement>
+): ReactElement {
+  const {
+    defaultOpen,
+    defaultQuery,
+    defaultValue: defaultValueProp,
+    disabled,
+    emptyText,
+    locked,
+    name,
+    options: optionsProp,
+    value: controlledValue,
+    onValueChange
+  } = props
+  const defaultValue = defaultValueProp ?? null
+  const options = optionsProp || []
+  const t = useT()
+  const id = inputId(props)
+  const [value, setValue] = useControlled(controlledValue, defaultValue)
+  const selected = options.find((option) => option.value === value)
+  const selectedLabel = selected ? selected.label : null
+  const [query, setQuery] = useState(defaultQuery ?? selectedLabel ?? '')
+  const [isOpen, setIsOpen] = useState(Boolean(defaultOpen))
+  const [active, setActive] = useState(0)
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const listRef = useRef<HTMLUListElement>(null)
+  const previousRef = useRef(value)
+  const isFrozen = locked || disabled
+  const isShown = isOpen && !isFrozen
+  const search = norm(query.trim())
+  const isSelectedQuery = Boolean(selected && query === selected.label)
+  const shown = !search || isSelectedQuery
+    ? options
+    : options.filter((option) => norm(option.label).indexOf(search) >= 0)
+  const hasActive = isShown && Boolean(shown[active])
+
+  useDismiss(wrapRef, isShown, () => setIsOpen(false))
+
+  useEffect(() => {
+    if (isFrozen && isOpen) {
+      setIsOpen(false)
+    }
+  }, [isFrozen])
+
+  useEffect(() => {
+    if (previousRef.current === value) {
+      return
+    }
+
+    previousRef.current = value
+    setQuery(selectedLabel ?? '')
+  }, [value])
+
+  useEffect(() => {
+    if (selected && !query && value === previousRef.current) {
+      setQuery(selected.label)
+    }
+  }, [selectedLabel])
+
+  useEffect(() => {
+    const list = listRef.current
+
+    if (!isShown || !list) {
+      return
+    }
+
+    scrollInputComboboxActive(list, active)
+  }, [active, isShown])
+
+  function change(next: string | null): void {
+    setValue(next)
+    onValueChange?.(next)
+  }
+
+  function choose(option: InputOption | undefined): void {
+    if (!option || option.disabled) {
+      return
+    }
+
+    previousRef.current = option.value
+
+    if (option.value !== value) {
+      change(option.value)
+    }
+
+    setQuery(option.label)
+    setIsOpen(false)
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
+    inputCall(props, 'onKeyDown', event)
+
+    if (isFrozen) {
+      return
+    }
+
+    const item = shown[active]
+
+    switch (event.key) {
+      case 'ArrowDown':
+        event.preventDefault()
+
+        if (isOpen) {
+          setActive(Math.min(active + 1, shown.length - 1))
+        } else {
+          setIsOpen(true)
+          setActive(0)
+        }
+
+        break
+
+      case 'ArrowUp':
+        event.preventDefault()
+        setActive(Math.max(active - 1, 0))
+        break
+
+      case 'Enter':
+        if (isOpen && item) {
+          event.preventDefault()
+          choose(item)
+        }
+
+        break
+
+      case 'Escape':
+        if (isOpen) {
+          event.preventDefault()
+          event.stopPropagation()
+          setIsOpen(false)
+        } else {
+          setQuery('')
+        }
+
+        break
+    }
+  }
+
+  function onInputChange(event: ChangeEvent<HTMLInputElement>): void {
+    if (locked) {
+      return
+    }
+
+    const typed = event.target.value
+
+    setQuery(typed)
+    setIsOpen(true)
+    setActive(0)
+
+    if (!typed && value !== null && value !== undefined) {
+      previousRef.current = null
+      change(null)
+    }
+  }
+
+  function onClick(): void {
+    if (!isFrozen) {
+      setIsOpen(true)
+    }
+  }
+
+  function onBlur(event: FocusEvent<HTMLInputElement>): void {
+    const isOutside = !wrapRef.current || !wrapRef.current.contains(event.relatedTarget)
+
+    setQuery(selectedLabel ?? '')
+
+    if (isOutside) {
+      setIsOpen(false)
+    }
+
+    inputCall(props, 'onBlur', event)
+  }
+
+  function renderMark(option: InputOption): ReactNode {
+    const index = search ? norm(option.label).indexOf(search) : -1
+
+    if (index < 0) {
+      return option.label
+    }
+
+    return [
+      option.label.slice(0, index),
+      h('mark', {
+        key: 'm',
+        className: 'gds-match'
+      }, option.label.slice(index, index + search.length)),
+      option.label.slice(index + search.length)
+    ]
+  }
+
+  function renderOption(option: InputOption, index: number): ReactElement {
+    const isSelected = option.value === value
+
+    function onPointerMove(): void {
+      if (!option.disabled) {
+        setActive(index)
+      }
+    }
+
+    function onPointerDown(event: PointerEvent<HTMLLIElement>): void {
+      event.preventDefault()
+    }
+
+    function onOptionClick(): void {
+      choose(option)
+    }
+
+    return h('li', {
+      key: option.value,
+      'aria-disabled': option.disabled || undefined,
+      'aria-selected': isSelected,
+      className: cx('gds-option', index === active && 'is-active'),
+      id: `${id}-o${index}`,
+      role: 'option',
+      onClick: onOptionClick,
+      onPointerDown,
+      onPointerMove
+    },
+      h('span', null, renderMark(option)),
+      isSelected && h(Icon, { name: 'check' })
+    )
+  }
+
+  function renderItems(): ReactNode {
+    if (shown.length) {
+      return shown.map(renderOption)
+    }
+
+    return h('li', {
+      className: 'gds-option gds-empty',
+      role: 'presentation'
+    }, emptyText || t('combobox.empty'))
   }
 
   const attrs: InputHTMLAttributes<HTMLInputElement> & RefAttributes<HTMLInputElement> = {
-    ...inputAttrs(p, id, { type: 'text', autoComplete: 'off' }),
-    ref: ref, name: undefined, className: 'gds-input gds-combo-input', role: 'combobox',
-    'aria-autocomplete': 'list', 'aria-expanded': show, 'aria-controls': id + '-l',
-    'aria-activedescendant': show && shown[active] ? id + '-o' + active : undefined,
-    value: query,
-    onChange: inputChain(p, 'onChange', function (e) {
-      if (p.locked) return;
-      setQuery(e.target.value);
-      setOpen(true);
-      setActive(0);
-      if (!e.target.value && value != null) { prev.current = null; change(null); }
+    ...inputAttrs(props, id, {
+      autoComplete: 'off',
+      type: 'text'
     }),
-    onClick: inputChain(p, 'onClick', function () { if (!frozen) setOpen(true); }),
-    onBlur: function (e: FocusEvent<HTMLInputElement>) {
-      setQuery(selected ? selected.label : '');
-      if (!wrap.current || !wrap.current.contains(e.relatedTarget)) setOpen(false);
-      inputCall(p, 'onBlur', e);
-    },
-    onKeyDown: onKey
-  };
-  const input = h('input', attrs);
+    ref,
+    'aria-activedescendant': hasActive ? `${id}-o${active}` : undefined,
+    'aria-autocomplete': 'list',
+    'aria-controls': `${id}-l`,
+    'aria-expanded': isShown,
+    className: 'gds-input gds-combo-input',
+    name: undefined,
+    role: 'combobox',
+    value: query,
+    onBlur,
+    onChange: inputChain(props, 'onChange', onInputChange),
+    onClick: inputChain(props, 'onClick', onClick),
+    onKeyDown
+  }
+  const input = h('input', attrs)
+  const combo = h('div', { className: 'gds-combo' },
+    h(Icon, {
+      className: 'gds-combo-icon',
+      name: 'search'
+    }),
+    input
+  )
 
-  return inputWrap(p, id, h('div', { className: 'gds-pop-wrap', ref: wrap },
-    inputBox(p, h('div', { className: 'gds-combo' }, h(Icon, { name: 'search', className: 'gds-combo-icon' }), input)),
-    show && h('ul', { id: id + '-l', role: shown.length ? 'listbox' : 'presentation', ref: list, className: 'gds-pop gds-list' },
-      shown.length ? shown.map(function (o, i) {
-        return h('li', {
-          key: o.value, id: id + '-o' + i, role: 'option',
-          'aria-selected': o.value === value, 'aria-disabled': o.disabled || undefined,
-          className: cx('gds-option', i === active && 'is-active'),
-          onPointerMove: function () { if (!o.disabled) setActive(i); },
-          onPointerDown: function (e: PointerEvent<HTMLLIElement>) { e.preventDefault(); },
-          onClick: function () { choose(o); }
-        }, h('span', null, mark(o)), o.value === value && h(Icon, { name: 'check' }));
-      }) : h('li', { className: 'gds-option gds-empty', role: 'presentation' }, p.emptyText || t('combobox.empty'))),
-    inputHidden(p.name, value, p.disabled)));
-}, { empty: null, pick: true });
-Input.Combobox = InputCombobox;
+  return inputWrap(props, id, h('div', {
+    ref: wrapRef,
+    className: 'gds-pop-wrap'
+  },
+    inputBox(props, combo),
+    isShown && h('ul', {
+      ref: listRef,
+      className: 'gds-pop gds-list',
+      id: `${id}-l`,
+      role: shown.length ? 'listbox' : 'presentation'
+    }, renderItems()),
+    inputHidden(name, value, disabled)
+  ))
+}
 
-export { InputCombobox };
+const InputCombobox: ForwardRefExoticComponent<InputComboboxProps & RefAttributes<HTMLInputElement>> =
+  inputField<string | null, HTMLInputElement, InputComboboxProps>(InputComboboxField, {
+    empty: null,
+    pick: true
+  })
+
+Input.Combobox = InputCombobox
+
+export { InputCombobox }

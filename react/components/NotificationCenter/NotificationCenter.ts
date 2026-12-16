@@ -1,250 +1,665 @@
-import type { IconName } from '../../../core/lib/icons';
-import { NOTIFY_KEYS, notifyAgo, notifyDate, notifyGroups } from '../../../core/lib/dates';
-import { notifyPlural } from '../../../core/lib/i18n';
-import { cx } from '../../../core/lib/utils';
-import { Button } from '../Button/Button';
-import { EmptyState } from '../EmptyState/EmptyState';
-import { NotificationBell } from '../NotificationBell/NotificationBell';
-import { SegmentedControl } from '../SegmentedControl/SegmentedControl';
-import { Sheet } from '../Sheet/Sheet';
-import { Spinner } from '../Spinner/Spinner';
-import { useControlled, useDismiss } from '../../shared/hooks';
-import { useLocale, useT } from '../../shared/i18n';
-import { Icon } from '../../shared/icon';
-import { h, useEffect, useId, useRef, useState } from '../../shared/react';
-import type { Tone } from '../../shared/types';
-import type { KeyboardEvent, ReactElement, ReactNode } from 'react';
-import type { BottomSheetProps } from '../BottomSheet/BottomSheet';
+import type { IconName } from '../../../core/lib/icons'
+import { NOTIFY_KEYS, notifyAgo, notifyDate, notifyGroups } from '../../../core/lib/dates'
+import { notifyPlural } from '../../../core/lib/i18n'
+import { cx } from '../../../core/lib/utils'
+import { Button } from '../Button/Button'
+import { EmptyState } from '../EmptyState/EmptyState'
+import type { EmptyStateProps } from '../EmptyState/EmptyState'
+import { NotificationBell } from '../NotificationBell/NotificationBell'
+import { SegmentedControl } from '../SegmentedControl/SegmentedControl'
+import { Sheet } from '../Sheet/Sheet'
+import { Spinner } from '../Spinner/Spinner'
+import { useControlled, useDismiss } from '../../shared/hooks'
+import { useLocale, useT } from '../../shared/i18n'
+import { Icon } from '../../shared/icon'
+import { h, useEffect, useId, useRef, useState } from '../../shared/react'
+import type { Tone } from '../../shared/types'
+import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
+import type { BottomSheetProps } from '../BottomSheet/BottomSheet'
 
-export type NotificationId = string | number;
+export type NotificationId = string | number
+
+export type NotificationTone = Exclude<Tone, 'neutral'>
 
 export interface NotificationItem {
-  id: NotificationId;
-  title: ReactNode;
-  body?: ReactNode;
-  time?: Date | string | number;
-  icon?: IconName;
-  tone?: Exclude<Tone, 'neutral'>;
-  read?: boolean;
+  body?: ReactNode
+  icon?: IconName
+  id: NotificationId
+  read?: boolean
+  time?: Date | string | number
+  title: ReactNode
+  tone?: NotificationTone
 }
+
 export interface NotificationCenterProps {
-  items: NotificationItem[];
-  onRead?: (id: NotificationId) => void;
-  onUnread?: (id: NotificationId) => void;
-  onReadAll?: () => void;
-  onOpen?: (item: NotificationItem) => void;
-  onLoadMore?: () => void;
-  infinite?: boolean;
-  loading?: boolean;
-  filter?: 'all' | 'unread';
-  defaultFilter?: 'all' | 'unread';
-  onFilterChange?: (filter: 'all' | 'unread') => void;
-  open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  closeOnOpen?: boolean;
-  unreadCount?: number;
-  label?: string;
-  locale?: string;
-  now?: Date | number;
-  align?: 'start' | 'end';
-  width?: number | string;
-  className?: string;
+  align?: 'start' | 'end'
+  className?: string
+  closeOnOpen?: boolean
+  defaultFilter?: 'all' | 'unread'
+  defaultOpen?: boolean
+  filter?: 'all' | 'unread'
+  infinite?: boolean
+  items: NotificationItem[]
+  label?: string
+  loading?: boolean
+  locale?: string
+  now?: Date | number
+  open?: boolean
+  unreadCount?: number
+  width?: number | string
+  onFilterChange?: (filter: 'all' | 'unread') => void
+  onLoadMore?: () => void
+  onOpen?: (item: NotificationItem) => void
+  onOpenChange?: (open: boolean) => void
+  onRead?: (id: NotificationId) => void
+  onReadAll?: () => void
+  onUnread?: (id: NotificationId) => void
 }
 
-function notifyNarrow(): boolean {
-  const mq = useRef<MediaQueryList | null>(null);
-  if (!mq.current && typeof window !== 'undefined' && window.matchMedia) mq.current = window.matchMedia('(max-width: 639px)');
-  const rerender = useState(0)[1];
-  useEffect(function () {
-    const q = mq.current;
-    if (!q) return;
-    function on() { rerender(function (n) { return n + 1; }); }
-    q.addEventListener('change', on);
-    return function () { q.removeEventListener('change', on); };
-  }, []);
-  return !!mq.current && mq.current.matches;
+type NotificationKind =
+  | 'mob'
+  | 'pop'
+  | 'sheet'
+
+type NotificationSheet = (props: BottomSheetProps) => ReactElement
+
+interface NotificationGrid {
+  BottomSheet?: NotificationSheet
 }
 
-function NotificationCenter(p: NotificationCenterProps): ReactElement {
-  const t = useT(), locale = useLocale(p.locale);
-  const items = p.items || [];
-  const [open, setOpenRaw] = useControlled(p.open, !!p.defaultOpen);
-  const [filter, setFilterRaw] = useControlled<'all' | 'unread'>(p.filter, p.defaultFilter || 'all');
-  const [activeId, setActiveId] = useState<NotificationId | null>(null);
-  const [live, setLive] = useState('');
-  const narrow = notifyNarrow();
-  const wrap = useRef<HTMLDivElement>(null), box = useRef<HTMLDivElement>(null), sentinel = useRef<HTMLDivElement>(null);
-  const known = useRef<NotificationId[] | null>(null), refocus = useRef<{ id: NotificationId | null; i: number } | null>(null), keepTimer = useRef(0), backToBell = useRef(false), auto = useId();
-  const now = p.now != null ? new Date(p.now) : new Date();
-  const unread = p.unreadCount != null ? p.unreadCount : items.filter(function (it) { return !it.read; }).length;
-  const shown = filter === 'unread' ? items.filter(function (it) { return !it.read; }) : items;
-  const tabId = shown.some(function (it) { return it.id === activeId; }) ? activeId : shown[0] && shown[0].id;
-  const title = p.label || t('notify.title', 'Notifications');
-  const grid: Window & { Grid?: { BottomSheet?: (props: BottomSheetProps) => ReactElement } } | null = typeof window !== 'undefined' ? window : null;
-  const Mobile = narrow && grid && grid.Grid && grid.Grid.BottomSheet;
+type NotificationWindow = Window & { Grid?: NotificationGrid }
 
-  function setOpen(v: boolean, returnFocus: boolean) {
-    setOpenRaw(v);
-    if (!v && returnFocus) backToBell.current = true;
-    if (!v) setLive('');
-    if (p.onOpenChange) p.onOpenChange(v);
+interface NotificationRefocus {
+  id: NotificationId | null
+  index: number
+}
+
+function isNotificationFilter(value: string): value is 'all' | 'unread' {
+  const isAll = value === 'all'
+  const isUnread = value === 'unread'
+
+  return isAll || isUnread
+}
+
+function getNotificationSheet(isNarrow: boolean): NotificationSheet | undefined {
+  const hasWindow = typeof window !== 'undefined'
+
+  if (!isNarrow || !hasWindow) {
+    return undefined
   }
-  function setFilter(v: string) { if (v !== 'all' && v !== 'unread') return; setFilterRaw(v); if (p.onFilterChange) p.onFilterChange(v); }
-  function keep(id: NotificationId | null, i: number) {
-    refocus.current = { id: id, i: i };
-    clearTimeout(keepTimer.current);
-    keepTimer.current = setTimeout(function () { refocus.current = null; }, 300);
+
+  const notificationWindow: NotificationWindow = window
+
+  return notificationWindow.Grid?.BottomSheet
+}
+
+function getNotificationTabId(
+  shown: NotificationItem[],
+  activeId: NotificationId | null
+): NotificationId | null | undefined {
+  const hasActive = shown.some((item) => item.id === activeId)
+
+  if (hasActive) {
+    return activeId
   }
-  useEffect(function () { return function () { clearTimeout(keepTimer.current); }; }, []);
 
-  useDismiss(wrap, open && !narrow, function () { setOpen(false, false); });
+  return shown[0]?.id
+}
 
-  useEffect(function () {
-    if (!open && backToBell.current) {
-      backToBell.current = false;
-      const b = wrap.current && wrap.current.querySelector<HTMLElement>('.gds-nc-bell');
-      if (b) b.focus();
+function getNotificationNavTarget(
+  key: string,
+  mains: HTMLElement[],
+  index: number,
+  item: Element,
+  source: HTMLElement
+): HTMLElement | null {
+  if (key === 'ArrowDown') {
+    return mains[Math.min(index + 1, mains.length - 1)]
+  }
+
+  if (key === 'ArrowUp') {
+    return mains[Math.max(index - 1, 0)]
+  }
+
+  if (key === 'Home') {
+    return mains[0]
+  }
+
+  if (key === 'End') {
+    return mains[mains.length - 1]
+  }
+
+  const isMain = source.classList.contains('gds-nc-main')
+  const isToggle = source.classList.contains('gds-nc-toggle')
+
+  if (key === 'ArrowRight' && isMain) {
+    return item.querySelector<HTMLElement>('.gds-nc-toggle')
+  }
+
+  if (key === 'ArrowLeft' && isToggle) {
+    return item.querySelector<HTMLElement>('.gds-nc-main')
+  }
+
+  return null
+}
+
+function getNotificationEmptyProps(
+  isUnreadFilter: boolean,
+  t: ReturnType<typeof useT>
+): EmptyStateProps {
+  if (isUnreadFilter) {
+    return {
+      className: 'gds-nc-empty',
+      description: t('notify.emptyUnread.desc', 'Switch to All to see earlier ones.'),
+      icon: 'notifications',
+      title: t('notify.emptyUnread.title', 'No unread notifications')
     }
-  }, [open]);
+  }
 
-  useEffect(function () {
-    if (!open || narrow || !box.current) return;
-    (box.current.querySelector<HTMLElement>('.gds-nc-main') || box.current).focus({ preventScroll: true });
-  }, [open, narrow]);
+  return {
+    className: 'gds-nc-empty',
+    description: t('notify.empty.desc', 'New notifications will show up here.'),
+    icon: 'notifications',
+    title: t('notify.empty.title', 'You are all caught up')
+  }
+}
 
-  useEffect(function () {
-    const ids = items.map(function (it) { return it.id; });
-    const prev = known.current;
-    if (prev && open) {
-      const fresh = ids.filter(function (id) { return prev.indexOf(id) < 0; }).length;
-      if (fresh) setLive(notifyPlural(t, 'notify.new', fresh, '1 new notification', '{n} new notifications'));
+function useNotificationNarrow(): boolean {
+  const queryRef = useRef<MediaQueryList | null>(null)
+  const [, rerender] = useState(0)
+  const hasWindow = typeof window !== 'undefined'
+
+  if (!queryRef.current && hasWindow && window.matchMedia) {
+    queryRef.current = window.matchMedia('(max-width: 639px)')
+  }
+
+  useEffect(() => {
+    const query = queryRef.current
+
+    if (!query) {
+      return
     }
-    known.current = ids;
-    const r = refocus.current;
-    if (r && open && box.current) {
-      refocus.current = null;
-      let el: HTMLElement | null = null;
-      if (r.id != null) {
-        for (const b of box.current.querySelectorAll<HTMLElement>('.gds-nc-toggle')) { if (b.dataset.id === String(r.id)) el = b; }
+
+    function onChange(): void {
+      rerender((count) => count + 1)
+    }
+
+    query.addEventListener('change', onChange)
+
+    return () => query.removeEventListener('change', onChange)
+  }, [])
+
+  return queryRef.current?.matches ?? false
+}
+
+function NotificationCenter(props: NotificationCenterProps): ReactElement {
+  const {
+    align,
+    className,
+    closeOnOpen,
+    defaultFilter: defaultFilterProp,
+    defaultOpen: defaultOpenProp,
+    filter: filterProp,
+    infinite,
+    items: itemsProp,
+    label,
+    loading,
+    locale: localeProp,
+    now: nowProp,
+    open: openProp,
+    unreadCount,
+    width,
+    onFilterChange,
+    onLoadMore,
+    onOpen,
+    onOpenChange,
+    onRead,
+    onReadAll,
+    onUnread
+  } = props
+  const defaultFilter = defaultFilterProp || 'all'
+  const defaultOpen = Boolean(defaultOpenProp)
+  const t = useT()
+  const locale = useLocale(localeProp)
+  const autoId = useId()
+  const narrow = useNotificationNarrow()
+  const [open, setOpenRaw] = useControlled(openProp, defaultOpen)
+  const [filter, setFilterRaw] = useControlled<'all' | 'unread'>(filterProp, defaultFilter)
+  const [activeId, setActiveId] = useState<NotificationId | null>(null)
+  const [live, setLive] = useState('')
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const boxRef = useRef<HTMLDivElement>(null)
+  const sentinelRef = useRef<HTMLDivElement>(null)
+  const knownRef = useRef<NotificationId[] | null>(null)
+  const refocusRef = useRef<NotificationRefocus | null>(null)
+  const keepTimerRef = useRef(0)
+  const backToBellRef = useRef(false)
+  const items = itemsProp || []
+  const now = new Date(nowProp ?? Date.now())
+  const unreadItems = items.filter((item) => !item.read)
+  const unread = unreadCount ?? unreadItems.length
+  const shown = filter === 'unread' ? unreadItems : items
+  const tabId = getNotificationTabId(shown, activeId)
+  const title = label || t('notify.title', 'Notifications')
+  const MobileSheet = getNotificationSheet(narrow)
+
+  function changeOpen(next: boolean, shouldReturnFocus: boolean): void {
+    setOpenRaw(next)
+
+    if (!next && shouldReturnFocus) {
+      backToBellRef.current = true
+    }
+
+    if (!next) {
+      setLive('')
+    }
+
+    onOpenChange?.(next)
+  }
+
+  function onFilter(value: string): void {
+    if (!isNotificationFilter(value)) {
+      return
+    }
+
+    setFilterRaw(value)
+    onFilterChange?.(value)
+  }
+
+  function keepFocus(id: NotificationId | null, index: number): void {
+    refocusRef.current = {
+      id,
+      index
+    }
+    clearTimeout(keepTimerRef.current)
+    keepTimerRef.current = setTimeout(() => {
+      refocusRef.current = null
+    }, 300)
+  }
+
+  useEffect(() => () => clearTimeout(keepTimerRef.current), [])
+
+  useDismiss(wrapRef, open && !narrow, () => changeOpen(false, false))
+
+  useEffect(() => {
+    if (!open && backToBellRef.current) {
+      backToBellRef.current = false
+      wrapRef.current?.querySelector<HTMLElement>('.gds-nc-bell')?.focus()
+    }
+  }, [open])
+
+  useEffect(() => {
+    const box = boxRef.current
+
+    if (!open || narrow || !box) {
+      return
+    }
+
+    const main = box.querySelector<HTMLElement>('.gds-nc-main')
+    const target = main || box
+
+    target.focus({ preventScroll: true })
+  }, [open, narrow])
+
+  useEffect(() => {
+    const ids = items.map((item) => item.id)
+    const previous = knownRef.current
+
+    if (previous && open) {
+      const fresh = ids.filter((id) => previous.indexOf(id) < 0).length
+
+      if (fresh) {
+        setLive(notifyPlural(t, 'notify.new', fresh, '1 new notification', '{n} new notifications'))
       }
-      if (!el) {
-        const m = box.current.querySelectorAll<HTMLElement>('.gds-nc-main');
-        el = m[Math.min(r.i, m.length - 1)] || box.current.querySelector<HTMLElement>('.gds-seg-item[aria-checked=true]');
-      }
-      if (el) el.focus({ preventScroll: true });
     }
-  }, [p.items]);
 
-  useEffect(function () {
-    const more = p.onLoadMore;
-    if (!open || !p.infinite || !more || p.loading || !sentinel.current || typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) more(); });
-    io.observe(sentinel.current);
-    return function () { io.disconnect(); };
-  }, [open, p.infinite, p.onLoadMore, p.loading, shown.length]);
+    knownRef.current = ids
 
-  function openItem(it: NotificationItem) {
-    if (p.onOpen) p.onOpen(it);
-    if (p.closeOnOpen !== false) setOpen(false, true);
+    const refocus = refocusRef.current
+    const box = boxRef.current
+
+    if (refocus && open && box) {
+      refocusRef.current = null
+
+      let target: HTMLElement | null = null
+
+      if (refocus.id !== null) {
+        for (const toggle of box.querySelectorAll<HTMLElement>('.gds-nc-toggle')) {
+          if (toggle.dataset.id === String(refocus.id)) {
+            target = toggle
+          }
+        }
+      }
+
+      if (!target) {
+        const mains = box.querySelectorAll<HTMLElement>('.gds-nc-main')
+        const index = Math.min(refocus.index, mains.length - 1)
+
+        target = mains[index] || box.querySelector<HTMLElement>('.gds-seg-item[aria-checked=true]')
+      }
+
+      target?.focus({ preventScroll: true })
+    }
+  }, [itemsProp])
+
+  useEffect(() => {
+    const more = onLoadMore
+    const sentinel = sentinelRef.current
+    const isObserverMissing = typeof IntersectionObserver === 'undefined'
+
+    if (!open || !infinite || !more || loading || !sentinel || isObserverMissing) {
+      return
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting) {
+        more()
+      }
+    })
+
+    observer.observe(sentinel)
+
+    return () => observer.disconnect()
+  }, [open, infinite, onLoadMore, loading, shown.length])
+
+  function onOpenItem(item: NotificationItem): void {
+    const shouldClose = closeOnOpen !== false
+
+    onOpen?.(item)
+
+    if (shouldClose) {
+      changeOpen(false, true)
+    }
   }
-  function toggle(it: NotificationItem, i: number) {
-    keep(it.id, i);
-    if (it.read) { if (p.onUnread) p.onUnread(it.id); }
-    else if (p.onRead) p.onRead(it.id);
-  }
-  function markAll() { keep(null, 0); if (p.onReadAll) p.onReadAll(); }
 
-  function onKey(e: KeyboardEvent<HTMLDivElement>) {
-    if (NOTIFY_KEYS.indexOf(e.key) < 0 || !box.current) return;
-    const tg = e.target as HTMLElement;
-    const li = tg.closest('.gds-nc-item');
-    if (!li) return;
-    const mains = Array.from(box.current.querySelectorAll<HTMLElement>('.gds-nc-main'));
-    const main = li.querySelector('.gds-nc-main');
-    const i = mains.findIndex(function (m) { return m === main; });
-    let to: HTMLElement | null = null;
-    if (e.key === 'ArrowDown') to = mains[Math.min(i + 1, mains.length - 1)];
-    else if (e.key === 'ArrowUp') to = mains[Math.max(i - 1, 0)];
-    else if (e.key === 'Home') to = mains[0];
-    else if (e.key === 'End') to = mains[mains.length - 1];
-    else if (e.key === 'ArrowRight' && tg.classList.contains('gds-nc-main')) to = li.querySelector<HTMLElement>('.gds-nc-toggle');
-    else if (e.key === 'ArrowLeft' && tg.classList.contains('gds-nc-toggle')) to = li.querySelector<HTMLElement>('.gds-nc-main');
-    if (!to) return;
-    e.preventDefault();
-    to.focus();
+  function onToggle(item: NotificationItem, index: number): void {
+    keepFocus(item.id, index)
+
+    if (item.read) {
+      onUnread?.(item.id)
+
+      return
+    }
+
+    onRead?.(item.id)
   }
 
-  function row(it: NotificationItem, i: number, first: boolean) {
-    const d = notifyDate(it.time), tab = it.id === tabId ? 0 : -1;
-    return h('li', { key: it.id, className: cx('gds-nc-item', !it.read && 'is-unread', it.tone && 'is-' + it.tone) },
+  function onMarkAll(): void {
+    keepFocus(null, 0)
+    onReadAll?.()
+  }
+
+  function onKey(event: KeyboardEvent<HTMLDivElement>): void {
+    const box = boxRef.current
+    const isNavKey = NOTIFY_KEYS.indexOf(event.key) >= 0
+
+    if (!isNavKey || !box) {
+      return
+    }
+
+    const source = event.target as HTMLElement
+    const item = source.closest('.gds-nc-item')
+
+    if (!item) {
+      return
+    }
+
+    const mains = Array.from(box.querySelectorAll<HTMLElement>('.gds-nc-main'))
+    const main = item.querySelector('.gds-nc-main')
+    const index = mains.findIndex((entry) => entry === main)
+    const target = getNotificationNavTarget(event.key, mains, index, item, source)
+
+    if (!target) {
+      return
+    }
+
+    event.preventDefault()
+    target.focus()
+  }
+
+  function renderTime(date: Date | null): ReactElement | null {
+    if (!date) {
+      return null
+    }
+
+    const iso = date.toISOString()
+    const full = date.toLocaleString(locale)
+    const ago = notifyAgo(date, now, locale)
+
+    return h('time', {
+      className: 'gds-nc-time',
+      dateTime: iso,
+      title: full
+    }, ago)
+  }
+
+  function renderItem(item: NotificationItem, index: number, isFirst: boolean): ReactElement {
+    const date = notifyDate(item.time)
+    const tabIndex = item.id === tabId ? 0 : -1
+    const toggleLabel = item.read
+      ? t('notify.markUnread', 'Mark as unread')
+      : t('notify.markRead', 'Mark as read')
+
+    return h('li', {
+      key: item.id,
+      className: cx('gds-nc-item', !item.read && 'is-unread', item.tone && 'is-' + item.tone)
+    },
       h('button', {
-        type: 'button', className: 'gds-nc-main', tabIndex: tab, 'data-autofocus': first ? true : undefined,
-        onFocus: function () { setActiveId(it.id); }, onClick: function () { openItem(it); }
+        'data-autofocus': isFirst ? true : undefined,
+        className: 'gds-nc-main',
+        tabIndex,
+        type: 'button',
+        onClick: () => onOpenItem(item),
+        onFocus: () => setActiveId(item.id)
       },
-        h('span', { className: 'gds-nc-icon', 'aria-hidden': true }, h(Icon, { name: it.icon || 'notifications', size: 18 })),
+        h('span', {
+          'aria-hidden': true,
+          className: 'gds-nc-icon'
+        },
+          h(Icon, {
+            name: item.icon || 'notifications',
+            size: 18
+          })
+        ),
         h('span', { className: 'gds-nc-text' },
-          h('span', { className: 'gds-nc-name' }, !it.read && h('span', { className: 'gds-sr' }, t('notify.unreadItem', 'Unread') + ': '), it.title),
-          it.body && h('span', { className: 'gds-nc-desc' }, it.body),
-          d && h('time', { className: 'gds-nc-time', dateTime: d.toISOString(), title: d.toLocaleString(locale) }, notifyAgo(d, now, locale))),
-        !it.read && h('span', { className: 'gds-nc-dot', 'aria-hidden': true })),
+          h('span', { className: 'gds-nc-name' },
+            !item.read && h('span', { className: 'gds-sr' }, t('notify.unreadItem', 'Unread') + ': '),
+            item.title
+          ),
+          item.body && h('span', { className: 'gds-nc-desc' }, item.body),
+          renderTime(date)
+        ),
+        !item.read && h('span', {
+          'aria-hidden': true,
+          className: 'gds-nc-dot'
+        })
+      ),
       h('button', {
-        type: 'button', className: 'gds-btn gds-btn--ghost gds-btn--sm gds-btn--icon gds-nc-toggle', tabIndex: tab, 'data-id': it.id,
-        'aria-label': it.read ? t('notify.markUnread', 'Mark as unread') : t('notify.markRead', 'Mark as read'),
-        title: it.read ? t('notify.markUnread', 'Mark as unread') : t('notify.markRead', 'Mark as read'),
-        onClick: function () { toggle(it, i); }
-      }, h(Icon, { name: it.read ? 'mail' : 'done' })));
+        'aria-label': toggleLabel,
+        'data-id': item.id,
+        className: 'gds-btn gds-btn--ghost gds-btn--sm gds-btn--icon gds-nc-toggle',
+        tabIndex,
+        title: toggleLabel,
+        type: 'button',
+        onClick: () => onToggle(item, index)
+      }, h(Icon, { name: item.read ? 'mail' : 'done' }))
+    )
   }
 
-  function content(kind: 'pop' | 'mob' | 'sheet') {
-    const groups = notifyGroups(shown, now, locale, t);
-    let idx = 0;
-    return h('div', { ref: box, className: cx('gds-nc', 'is-' + kind), tabIndex: -1, onKeyDown: onKey },
+  function renderMore(): ReactElement | null {
+    if (!onLoadMore || loading) {
+      return null
+    }
+
+    if (infinite) {
+      return h('div', {
+        ref: sentinelRef,
+        'aria-hidden': true,
+        className: 'gds-nc-sentinel'
+      })
+    }
+
+    return h('div', { className: 'gds-nc-more' },
+      h(Button, {
+        size: 'sm',
+        variant: 'ghost',
+        onClick: onLoadMore
+      }, t('notify.loadMore', 'Load more'))
+    )
+  }
+
+  function renderContent(kind: NotificationKind): ReactElement {
+    const groups = notifyGroups(shown, now, locale, t)
+    const unreadLabel = notifyPlural(t, 'notify.unread', unread, '1 unread', '{n} unread')
+    let itemIndex = 0
+
+    return h('div', {
+      ref: boxRef,
+      className: cx('gds-nc', 'is-' + kind),
+      tabIndex: -1,
+      onKeyDown: onKey
+    },
       h('div', { className: 'gds-nc-top' },
         h('div', { className: 'gds-nc-head' },
           kind === 'pop' && h('h2', { className: 'gds-nc-h' }, title),
-          h('span', { className: 'gds-nc-count' }, notifyPlural(t, 'notify.unread', unread, '1 unread', '{n} unread')),
-          h(Button, { variant: 'ghost', size: 'sm', icon: 'done_all', className: 'gds-nc-all', disabled: unread === 0, onClick: markAll }, t('notify.markAll', 'Mark all as read'))),
+          h('span', { className: 'gds-nc-count' }, unreadLabel),
+          h(Button, {
+            className: 'gds-nc-all',
+            disabled: unread === 0,
+            icon: 'done_all',
+            size: 'sm',
+            variant: 'ghost',
+            onClick: onMarkAll
+          }, t('notify.markAll', 'Mark all as read'))
+        ),
         h('div', { className: 'gds-nc-filter' },
           h(SegmentedControl, {
-            label: t('notify.filter.label', 'Filter notifications'), value: filter, onChange: setFilter,
-            items: [{ value: 'all', label: t('notify.filter.all', 'All') }, { value: 'unread', label: t('notify.filter.unread', 'Unread') }]
-          }))),
-      h('div', { className: 'gds-nc-scroll gds-scroll', 'aria-busy': p.loading || undefined },
-        shown.length === 0 && !p.loading && h(EmptyState, filter === 'unread'
-          ? { className: 'gds-nc-empty', icon: 'notifications', title: t('notify.emptyUnread.title', 'No unread notifications'), description: t('notify.emptyUnread.desc', 'Switch to All to see earlier ones.') }
-          : { className: 'gds-nc-empty', icon: 'notifications', title: t('notify.empty.title', 'You are all caught up'), description: t('notify.empty.desc', 'New notifications will show up here.') }),
-        groups.map(function (g, gi) {
-          const hid = auto + 'g' + gi;
-          return h('section', { key: g.key || 'none', className: 'gds-nc-group', 'aria-labelledby': g.label ? hid : undefined, 'aria-label': g.label ? undefined : title },
-            g.label && h('h3', { id: hid, className: 'gds-nc-day' }, g.label),
-            h('ul', { className: 'gds-nc-list' }, g.items.map(function (it) { const n = idx++; return row(it, n, n === 0); })));
+            items: [
+              {
+                label: t('notify.filter.all', 'All'),
+                value: 'all'
+              },
+              {
+                label: t('notify.filter.unread', 'Unread'),
+                value: 'unread'
+              }
+            ],
+            label: t('notify.filter.label', 'Filter notifications'),
+            value: filter,
+            onChange: onFilter
+          })
+        )
+      ),
+      h('div', {
+        'aria-busy': loading || undefined,
+        className: 'gds-nc-scroll gds-scroll'
+      },
+        shown.length === 0 && !loading && h(EmptyState, getNotificationEmptyProps(filter === 'unread', t)),
+        groups.map((group, groupIndex) => {
+          const headingId = autoId + 'g' + groupIndex
+
+          return h('section', {
+            key: group.key || 'none',
+            'aria-label': group.label ? undefined : title,
+            'aria-labelledby': group.label ? headingId : undefined,
+            className: 'gds-nc-group'
+          },
+            group.label && h('h3', {
+              className: 'gds-nc-day',
+              id: headingId
+            }, group.label),
+            h('ul', { className: 'gds-nc-list' },
+              group.items.map((item) => {
+                const position = itemIndex
+
+                itemIndex += 1
+
+                return renderItem(item, position, position === 0)
+              })
+            )
+          )
         }),
-        p.loading && h('div', { className: 'gds-nc-loading' }, h(Spinner, { size: 'sm', label: null }), h('span', null, t('notify.loading', 'Loading notifications'))),
-        p.onLoadMore && !p.loading && (p.infinite
-          ? h('div', { ref: sentinel, className: 'gds-nc-sentinel', 'aria-hidden': true })
-          : h('div', { className: 'gds-nc-more' }, h(Button, { variant: 'ghost', size: 'sm', onClick: p.onLoadMore }, t('notify.loadMore', 'Load more'))))));
+        loading && h('div', { className: 'gds-nc-loading' },
+          h(Spinner, {
+            label: null,
+            size: 'sm'
+          }),
+          h('span', null, t('notify.loading', 'Loading notifications'))
+        ),
+        renderMore()
+      )
+    )
   }
 
+  function onBellClick(): void {
+    changeOpen(!open, false)
+  }
+
+  function onPopKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
+    if (event.key === 'Escape') {
+      event.stopPropagation()
+      changeOpen(false, true)
+    }
+  }
+
+  function onLayerOpenChange(next: boolean): void {
+    changeOpen(next, true)
+  }
+
+  function renderLayer(): ReactElement | null {
+    if (!open) {
+      return null
+    }
+
+    if (!narrow) {
+      return h('div', {
+        'aria-label': title,
+        className: cx('gds-pop gds-popover gds-nc-pop', align !== 'start' && 'is-end'),
+        id: autoId,
+        role: 'dialog',
+        style: width ? { width } : undefined,
+        onKeyDown: onPopKeyDown
+      }, renderContent('pop'))
+    }
+
+    if (MobileSheet) {
+      return h(MobileSheet, {
+        open: true,
+        snapPoints: ['85%'],
+        title,
+        onOpenChange: onLayerOpenChange
+      }, renderContent('mob'))
+    }
+
+    return h(Sheet, {
+      open: true,
+      side: 'right',
+      title,
+      onOpenChange: onLayerOpenChange
+    }, renderContent('sheet'))
+  }
+
+  const isPopover = open && !narrow
   const bell = h(NotificationBell, {
-    count: unread, onClick: function () { setOpen(!open, false); }, 'aria-expanded': open, 'aria-haspopup': 'dialog', 'aria-controls': open && !narrow ? auto : undefined
-  });
-  let layer: ReactElement | null = null;
-  if (open && !narrow) {
-    layer = h('div', {
-      id: auto, role: 'dialog', 'aria-label': title, className: 'gds-pop gds-popover gds-nc-pop' + (p.align === 'start' ? '' : ' is-end'), style: p.width ? { width: p.width } : undefined,
-      onKeyDown: function (e: KeyboardEvent<HTMLDivElement>) { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false, true); } }
-    }, content('pop'));
-  } else if (open && Mobile) {
-    layer = h(Mobile, { open: true, title: title, snapPoints: ['85%'], onOpenChange: function (v: boolean) { setOpen(v, true); } }, content('mob'));
-  } else if (open) {
-    layer = h(Sheet, { open: true, side: 'right', title: title, onOpenChange: function (v: boolean) { setOpen(v, true); } }, content('sheet'));
-  }
+    'aria-controls': isPopover ? autoId : undefined,
+    'aria-expanded': open,
+    'aria-haspopup': 'dialog',
+    count: unread,
+    onClick: onBellClick
+  })
 
-  return h('div', { className: cx('gds-pop-wrap gds-inline gds-nc-wrap', p.className), ref: wrap },
+  return h('div', {
+    ref: wrapRef,
+    className: cx('gds-pop-wrap gds-inline gds-nc-wrap', className)
+  },
     bell,
-    h('div', { className: 'gds-sr', role: 'status', 'aria-live': 'polite' }, live),
-    layer);
+    h('div', {
+      'aria-live': 'polite',
+      className: 'gds-sr',
+      role: 'status'
+    }, live),
+    renderLayer()
+  )
 }
 
-export { NotificationCenter };
+export { NotificationCenter }

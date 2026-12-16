@@ -8,18 +8,18 @@ Props:
 
 ```ts
 export interface SpectrumProps {
-  bins?: number[];
   analyser?: AnalyserNode;
-  sampleRate?: number;
-  mode?: 'bars' | 'line';
-  min?: number;
-  max?: number;
-  fMin?: number;
-  fMax?: number;
   bands?: number;
+  bins?: number[];
+  className?: string;
+  fMax?: number;
+  fMin?: number;
   height?: number;
   label?: string;
-  className?: string;
+  max?: number;
+  min?: number;
+  mode?: 'bars' | 'line';
+  sampleRate?: number;
 }
 ```
 

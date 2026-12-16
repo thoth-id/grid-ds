@@ -8,14 +8,11 @@ Props:
 
 ```ts
 export interface ContextMenuProps {
+  children?: ReactNode;
+  className?: string;
+  defaultPosition?: ContextMenuPosition;
   items: MenuItem[];
   label?: string;
-  defaultPosition?: {
-    x: number;
-    y: number;
-  };
-  className?: string;
-  children?: ReactNode;
 }
 ```
 

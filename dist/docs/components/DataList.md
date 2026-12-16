@@ -8,11 +8,8 @@ Props:
 
 ```ts
 export interface DataListProps {
-  items: {
-    label: ReactNode;
-    value: ReactNode;
-  }[];
   className?: string;
+  items: DataListItem[];
 }
 ```
 

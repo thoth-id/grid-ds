@@ -1,141 +1,432 @@
-import { cx, norm } from '../../../core/lib/utils';
-import { Input } from '../Input/Input';
-import { useControlled, useDismiss } from '../../shared/hooks';
-import { useT } from '../../shared/i18n';
-import { Icon } from '../../shared/icon';
-import { inputAttrs, inputCall, inputChain, inputField, inputHidden, inputId, inputRef, inputWrap } from '../../shared/input';
-import type { InputBaseProps, InputTextNative } from '../../shared/input';
-import type { InputOption } from '../InputSelect/InputSelect';
-import { h, useEffect, useRef, useState } from '../../shared/react';
-import type { FocusEvent, ForwardRefExoticComponent, InputHTMLAttributes, KeyboardEvent, MouseEvent, PointerEvent, ReactNode, RefAttributes } from 'react';
+import { cx, norm } from '../../../core/lib/utils'
+import { Input } from '../Input/Input'
+import { useControlled, useDismiss } from '../../shared/hooks'
+import { useT } from '../../shared/i18n'
+import { Icon } from '../../shared/icon'
+import {
+  inputAttrs,
+  inputCall,
+  inputChain,
+  inputField,
+  inputHidden,
+  inputId,
+  inputRef,
+  inputWrap
+} from '../../shared/input'
+import type { InputBaseProps, InputTextNative } from '../../shared/input'
+import type { InputOption } from '../InputSelect/InputSelect'
+import { h, useEffect, useRef, useState } from '../../shared/react'
+import type {
+  ChangeEvent,
+  FocusEvent,
+  ForwardedRef,
+  ForwardRefExoticComponent,
+  InputHTMLAttributes,
+  KeyboardEvent,
+  MouseEvent,
+  PointerEvent,
+  ReactElement,
+  ReactNode,
+  RefAttributes
+} from 'react'
 
-export type InputMultiSelectProps = InputBaseProps<string[], HTMLInputElement, {
-  options: InputOption[];
+export interface InputMultiSelectOwnProps {
   /** Let people add values that are not in `options` */
-  creatable?: boolean;
-  /** Most values that can be selected */
-  max?: number;
-  /** Shown when the search finds nothing. Default "No results" */
-  emptyText?: string;
+  creatable?: boolean
   /** Opens the list at first render, for previews and docs */
-  defaultOpen?: boolean;
-}, InputTextNative>;
+  defaultOpen?: boolean
+  /** Shown when the search finds nothing. Default "No results" */
+  emptyText?: string
+  /** Most values that can be selected */
+  max?: number
+  options: InputOption[]
+}
+
+export type InputMultiSelectProps = InputBaseProps<
+  string[],
+  HTMLInputElement,
+  InputMultiSelectOwnProps,
+  InputTextNative
+>
 
 // An option, or the "create" row for the text typed.
-interface InputMultiSelectItem extends InputOption { create?: boolean }
+interface InputMultiSelectItem extends InputOption {
+  create?: boolean
+}
 
-const InputMultiSelect: ForwardRefExoticComponent<InputMultiSelectProps & RefAttributes<HTMLInputElement>> = inputField<string[], HTMLInputElement, InputMultiSelectProps>(function InputMultiSelect(p, ref) {
-  const t = useT();
-  const id = inputId(p);
-  const opts = p.options || [];
-  const vs = useControlled(p.value, p.defaultValue || []), value = vs[0], setValue = vs[1];
-  const qs = useState(''), query = qs[0], setQuery = qs[1];
-  const os = useState(!!p.defaultOpen), open = os[0], setOpen = os[1];
-  const as = useState(0), active = as[0], setActive = as[1];
-  const ms = useState(''), msg = ms[0], setMsg = ms[1];
-  const wrap = useRef<HTMLDivElement>(null), list = useRef<HTMLUListElement>(null), input = useRef<HTMLInputElement | null>(null), setRef = inputRef(ref, input);
-  const frozen = p.locked || p.disabled;
-  useDismiss(wrap, open, function () { setOpen(false); });
+function scrollInputMultiSelectActive(list: HTMLUListElement, index: number): void {
+  const element = list.children[index]
 
-  function labelOf(v: string): string {
-    const o = opts.find(function (x) { return x.value === v; });
-    return o ? o.label : v;
+  if (!(element instanceof HTMLElement)) {
+    return
   }
-  const raw = query.trim(), q = norm(raw);
-  const full = p.max != null && value.length >= p.max;
-  let items: InputMultiSelectItem[] = opts.filter(function (o) {
-    return value.indexOf(o.value) < 0 && (!q || norm(o.label).indexOf(q) >= 0);
-  });
-  if (p.creatable && raw) {
-    const exists = opts.some(function (o) { return norm(o.label) === q || norm(o.value) === q; })
-      || value.some(function (v) { return norm(labelOf(v)) === q; });
-    if (!exists) items = items.concat([{ value: raw, label: raw, create: true }]);
-  }
-  const act = Math.min(active, items.length - 1);
-  const show = open && !full && !frozen;
 
-  useEffect(function () {
-    const l = list.current; if (!show || !l) return;
-    const el = l.children[act]; if (!(el instanceof HTMLElement)) return;
-    if (el.offsetTop < l.scrollTop) l.scrollTop = el.offsetTop;
-    else if (el.offsetTop + el.offsetHeight > l.scrollTop + l.clientHeight) l.scrollTop = el.offsetTop + el.offsetHeight - l.clientHeight;
-  }, [act, show]);
+  const bottom = element.offsetTop + element.offsetHeight
+  const isAbove = element.offsetTop < list.scrollTop
+  const isBelow = bottom > list.scrollTop + list.clientHeight
 
-  function change(next: string[]) { setValue(next); if (p.onValueChange) p.onValueChange(next); }
-  function add(it: InputMultiSelectItem | undefined) {
-    if (!it || it.disabled || full || frozen) return;
-    change(value.concat([it.value]));
-    setMsg(t('multiSelect.added', { name: it.label }));
-    setQuery('');
-    setActive(0);
+  if (isAbove) {
+    list.scrollTop = element.offsetTop
+  } else if (isBelow) {
+    list.scrollTop = bottom - list.clientHeight
   }
-  function remove(v: string) {
-    if (frozen) return;
-    change(value.filter(function (x) { return x !== v; }));
-    setMsg(t('multiSelect.removed', { name: labelOf(v) }));
-    if (input.current) input.current.focus();
+}
+
+function InputMultiSelectField(
+  props: InputMultiSelectProps,
+  ref: ForwardedRef<HTMLInputElement>
+): ReactElement {
+  const {
+    creatable,
+    defaultOpen,
+    defaultValue,
+    disabled,
+    emptyText,
+    error,
+    label,
+    locked,
+    max,
+    name,
+    options: optionsProp,
+    placeholder,
+    required,
+    value: controlledValue,
+    onValueChange
+  } = props
+  const options = optionsProp || []
+  const t = useT()
+  const id = inputId(props)
+  const ariaLabel = props['aria-label']
+  const [value, setValue] = useControlled(controlledValue, defaultValue || [])
+  const [query, setQuery] = useState('')
+  const [isOpen, setIsOpen] = useState(Boolean(defaultOpen))
+  const [active, setActive] = useState(0)
+  const [message, setMessage] = useState('')
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const listRef = useRef<HTMLUListElement>(null)
+  const inputElementRef = useRef<HTMLInputElement | null>(null)
+  const setRef = inputRef(ref, inputElementRef)
+  const isFrozen = locked || disabled
+
+  useDismiss(wrapRef, isOpen, () => setIsOpen(false))
+
+  function getLabel(optionValue: string): string {
+    const option = options.find((item) => item.value === optionValue)
+
+    return option?.label ?? optionValue
   }
-  function onKey(e: KeyboardEvent<HTMLInputElement>) {
-    inputCall(p, 'onKeyDown', e);
-    if (frozen) return;
-    const k = e.key;
-    if (k === 'ArrowDown') { e.preventDefault(); if (!show) { setOpen(true); setActive(0); } else setActive(Math.min(act + 1, items.length - 1)); }
-    else if (k === 'ArrowUp') { e.preventDefault(); setActive(Math.max(act - 1, 0)); }
-    else if (k === 'Enter') {
-      if (show && items[act]) { e.preventDefault(); add(items[act]); }
-      else if (raw) e.preventDefault();
+
+  const raw = query.trim()
+  const search = norm(raw)
+  const isFull = value.length >= (max ?? Infinity)
+  let items: InputMultiSelectItem[] = options.filter((option) => {
+    const isPicked = value.indexOf(option.value) >= 0
+    const isMatch = !search || norm(option.label).indexOf(search) >= 0
+
+    return !isPicked && isMatch
+  })
+
+  if (creatable && raw) {
+    const isOption = options.some((option) => norm(option.label) === search || norm(option.value) === search)
+    const isValue = value.some((item) => norm(getLabel(item)) === search)
+
+    if (!isOption && !isValue) {
+      items = items.concat([{
+        value: raw,
+        label: raw,
+        create: true
+      }])
     }
-    else if (k === ',' && p.creatable && raw) {
-      e.preventDefault();
-      add(items.filter(function (i) { return i.create; })[0]);
-    }
-    else if (k === 'Backspace' && !query && value.length) remove(value[value.length - 1]);
-    else if (k === 'Escape') { if (open) { e.preventDefault(); e.stopPropagation(); setOpen(false); } else if (query) setQuery(''); }
   }
-  function mark(o: InputOption): ReactNode {
-    const i = q ? norm(o.label).indexOf(q) : -1;
-    if (i < 0) return o.label;
-    return [o.label.slice(0, i), h('mark', { key: 'm', className: 'gds-match' }, o.label.slice(i, i + q.length)), o.label.slice(i + q.length)];
+
+  const current = Math.min(active, items.length - 1)
+  const isShown = isOpen && !isFull && !isFrozen
+
+  useEffect(() => {
+    const list = listRef.current
+
+    if (!isShown || !list) {
+      return
+    }
+
+    scrollInputMultiSelectActive(list, current)
+  }, [current, isShown])
+
+  function change(next: string[]): void {
+    setValue(next)
+    onValueChange?.(next)
+  }
+
+  function add(item: InputMultiSelectItem | undefined): void {
+    if (!item || item.disabled || isFull || isFrozen) {
+      return
+    }
+
+    change(value.concat([item.value]))
+    setMessage(t('multiSelect.added', { name: item.label }))
+    setQuery('')
+    setActive(0)
+  }
+
+  function remove(item: string): void {
+    if (isFrozen) {
+      return
+    }
+
+    change(value.filter((entry) => entry !== item))
+    setMessage(t('multiSelect.removed', { name: getLabel(item) }))
+    inputElementRef.current?.focus()
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
+    inputCall(props, 'onKeyDown', event)
+
+    if (isFrozen) {
+      return
+    }
+
+    const item = items[current]
+
+    switch (event.key) {
+      case 'ArrowDown':
+        event.preventDefault()
+
+        if (isShown) {
+          setActive(Math.min(current + 1, items.length - 1))
+        } else {
+          setIsOpen(true)
+          setActive(0)
+        }
+
+        break
+
+      case 'ArrowUp':
+        event.preventDefault()
+        setActive(Math.max(current - 1, 0))
+        break
+
+      case 'Enter':
+        if (isShown && item) {
+          event.preventDefault()
+          add(item)
+        } else if (raw) {
+          event.preventDefault()
+        }
+
+        break
+
+      case ',':
+        if (creatable && raw) {
+          event.preventDefault()
+          add(items.find((entry) => entry.create))
+        }
+
+        break
+
+      case 'Backspace':
+        if (!query && value.length) {
+          remove(value[value.length - 1])
+        }
+
+        break
+
+      case 'Escape':
+        if (isOpen) {
+          event.preventDefault()
+          event.stopPropagation()
+          setIsOpen(false)
+        } else if (query) {
+          setQuery('')
+        }
+
+        break
+    }
+  }
+
+  function onInputChange(event: ChangeEvent<HTMLInputElement>): void {
+    if (isFrozen) {
+      return
+    }
+
+    setQuery(event.target.value)
+    setIsOpen(true)
+    setActive(0)
+  }
+
+  function onWrapBlur(event: FocusEvent<HTMLDivElement>): void {
+    if (wrapRef.current && !wrapRef.current.contains(event.relatedTarget)) {
+      setIsOpen(false)
+    }
+  }
+
+  function onBoxClick(event: MouseEvent<HTMLDivElement>): void {
+    if (isFrozen) {
+      return
+    }
+
+    const isButton = Boolean((event.target as HTMLElement).closest('button'))
+
+    if (!isButton && inputElementRef.current) {
+      inputElementRef.current.focus()
+      setIsOpen(true)
+    }
+  }
+
+  function renderMark(option: InputOption): ReactNode {
+    const index = search ? norm(option.label).indexOf(search) : -1
+
+    if (index < 0) {
+      return option.label
+    }
+
+    return [
+      option.label.slice(0, index),
+      h('mark', {
+        key: 'm',
+        className: 'gds-match'
+      }, option.label.slice(index, index + search.length)),
+      option.label.slice(index + search.length)
+    ]
+  }
+
+  function renderTag(item: string): ReactElement {
+    const text = getLabel(item)
+
+    function onRemove(): void {
+      remove(item)
+    }
+
+    return h('span', {
+      key: item,
+      className: 'gds-tag'
+    },
+      h('span', {
+        className: 'gds-tag-label',
+        title: text
+      }, text),
+      !locked && h('button', {
+        'aria-label': t('multiSelect.remove', { name: text }),
+        className: 'gds-tag-x',
+        disabled,
+        type: 'button',
+        onClick: onRemove
+      },
+        h(Icon, {
+          name: 'close',
+          size: 12
+        })
+      )
+    )
+  }
+
+  function renderOptionContent(option: InputMultiSelectItem): ReactElement {
+    if (option.create) {
+      return h('span', null, t('multiSelect.create', { name: option.label }))
+    }
+
+    return h('span', null, renderMark(option))
+  }
+
+  function renderOption(option: InputMultiSelectItem, index: number): ReactElement {
+    const prefix = option.create ? 'new:' : ''
+
+    function onPointerMove(): void {
+      if (!option.disabled) {
+        setActive(index)
+      }
+    }
+
+    function onPointerDown(event: PointerEvent<HTMLLIElement>): void {
+      event.preventDefault()
+    }
+
+    function onClick(): void {
+      add(option)
+    }
+
+    return h('li', {
+      key: prefix + option.value,
+      'aria-disabled': option.disabled || undefined,
+      'aria-selected': false,
+      className: cx('gds-option', index === current && 'is-active'),
+      id: `${id}-o${index}`,
+      role: 'option',
+      onClick,
+      onPointerDown,
+      onPointerMove
+    },
+      renderOptionContent(option),
+      option.create && h(Icon, { name: 'plus' })
+    )
+  }
+
+  function renderItems(): ReactNode {
+    if (items.length) {
+      return items.map(renderOption)
+    }
+
+    return h('li', {
+      className: 'gds-option gds-empty',
+      role: 'presentation'
+    }, emptyText || t('multiSelect.empty'))
   }
 
   const attrs: InputHTMLAttributes<HTMLInputElement> & RefAttributes<HTMLInputElement> = {
-    ...inputAttrs(p, id, { type: 'text', autoComplete: 'off' }),
-    ref: setRef, name: undefined, required: undefined, className: 'gds-ms-input', role: 'combobox', 'aria-required': p.required || undefined,
-    'aria-autocomplete': 'list', 'aria-expanded': show, 'aria-controls': id + '-l',
-    'aria-activedescendant': show && items[act] ? id + '-o' + act : undefined,
-    placeholder: value.length ? undefined : p.placeholder, value: query,
-    onChange: inputChain(p, 'onChange', function (e) { if (frozen) return; setQuery(e.target.value); setOpen(true); setActive(0); }),
-    onKeyDown: onKey
-  };
+    ...inputAttrs(props, id, {
+      autoComplete: 'off',
+      type: 'text'
+    }),
+    ref: setRef,
+    'aria-activedescendant': isShown && items[current] ? `${id}-o${current}` : undefined,
+    'aria-autocomplete': 'list',
+    'aria-controls': `${id}-l`,
+    'aria-expanded': isShown,
+    'aria-required': required || undefined,
+    className: 'gds-ms-input',
+    name: undefined,
+    placeholder: value.length ? undefined : placeholder,
+    required: undefined,
+    role: 'combobox',
+    value: query,
+    onChange: inputChain(props, 'onChange', onInputChange),
+    onKeyDown
+  }
 
-  return inputWrap(p, id, h('div', {
-    className: 'gds-pop-wrap', ref: wrap,
-    onBlur: function (e: FocusEvent<HTMLDivElement>) { if (wrap.current && !wrap.current.contains(e.relatedTarget)) setOpen(false); }
+  return inputWrap(props, id, h('div', {
+    ref: wrapRef,
+    className: 'gds-pop-wrap',
+    onBlur: onWrapBlur
   },
     h('div', {
-      className: cx('gds-ms', p.error && 'is-invalid', p.disabled && 'is-disabled'),
-      onClick: function (e: MouseEvent<HTMLDivElement>) { if (frozen) return; if (!(e.target as HTMLElement).closest('button') && input.current) { input.current.focus(); setOpen(true); } }
+      className: cx('gds-ms', error && 'is-invalid', disabled && 'is-disabled'),
+      onClick: onBoxClick
     },
-      value.map(function (v) {
-        const label = labelOf(v);
-        return h('span', { key: v, className: 'gds-tag' },
-          h('span', { className: 'gds-tag-label', title: label }, label),
-          !p.locked && h('button', { type: 'button', className: 'gds-tag-x', disabled: p.disabled, 'aria-label': t('multiSelect.remove', { name: label }), onClick: function () { remove(v); } }, h(Icon, { name: 'close', size: 12 })));
-      }),
-      h('input', attrs)),
-    show && h('ul', { id: id + '-l', role: 'listbox', 'aria-multiselectable': true, 'aria-label': p['aria-label'], 'aria-labelledby': !p['aria-label'] && p.label ? id + '-label' : undefined, ref: list, className: 'gds-pop gds-list' },
-      items.length ? items.map(function (o, i) {
-        return h('li', {
-          key: (o.create ? 'new:' : '') + o.value, id: id + '-o' + i, role: 'option', 'aria-selected': false, 'aria-disabled': o.disabled || undefined,
-          className: cx('gds-option', i === act && 'is-active'),
-          onPointerMove: function () { if (!o.disabled) setActive(i); },
-          onPointerDown: function (e: PointerEvent<HTMLLIElement>) { e.preventDefault(); },
-          onClick: function () { add(o); }
-        }, o.create ? h('span', null, t('multiSelect.create', { name: o.label })) : h('span', null, mark(o)), o.create && h(Icon, { name: 'plus' }));
-      }) : h('li', { className: 'gds-option gds-empty', role: 'presentation' }, p.emptyText || t('multiSelect.empty'))),
-    h('div', { className: 'gds-sr', 'aria-live': 'polite' }, msg),
-    inputHidden(p.name, value, p.disabled)));
-}, { empty: [], pick: true });
-Input.MultiSelect = InputMultiSelect;
+      value.map(renderTag),
+      h('input', attrs)
+    ),
+    isShown && h('ul', {
+      ref: listRef,
+      'aria-label': ariaLabel,
+      'aria-labelledby': !ariaLabel && label ? `${id}-label` : undefined,
+      'aria-multiselectable': true,
+      className: 'gds-pop gds-list',
+      id: `${id}-l`,
+      role: 'listbox'
+    }, renderItems()),
+    h('div', {
+      'aria-live': 'polite',
+      className: 'gds-sr'
+    }, message),
+    inputHidden(name, value, disabled)
+  ))
+}
 
-export { InputMultiSelect };
+const InputMultiSelect: ForwardRefExoticComponent<InputMultiSelectProps & RefAttributes<HTMLInputElement>> =
+  inputField<string[], HTMLInputElement, InputMultiSelectProps>(InputMultiSelectField, {
+    empty: [],
+    pick: true
+  })
+
+Input.MultiSelect = InputMultiSelect
+
+export { InputMultiSelect }

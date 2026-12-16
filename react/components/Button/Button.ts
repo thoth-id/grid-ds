@@ -1,28 +1,77 @@
-import type { IconName } from '../../../core/lib/icons';
-import { cx, omit } from '../../../core/lib/utils';
-import { Spinner } from '../Spinner/Spinner';
-import { Icon } from '../../shared/icon';
-import { h } from '../../shared/react';
-import type { ButtonHTMLAttributes, ReactElement } from 'react';
+import type { IconName } from '../../../core/lib/icons'
+import { cx } from '../../../core/lib/utils'
+import { Spinner } from '../Spinner/Spinner'
+import { Icon } from '../../shared/icon'
+import { h } from '../../shared/react'
+import type { ButtonHTMLAttributes, ReactElement } from 'react'
+
+export type ButtonSize =
+  | 'sm'
+  | 'md'
+  | 'lg'
+
+export type ButtonVariant =
+  | 'danger'
+  | 'ghost'
+  | 'primary'
+  | 'secondary'
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
-  size?: 'sm' | 'md' | 'lg';
-  loading?: boolean;
-  icon?: IconName;
+  icon?: IconName
+  loading?: boolean
+  size?: ButtonSize
+  variant?: ButtonVariant
 }
 
-function Button(p: ButtonProps): ReactElement {
-  const rest = omit(p, ['variant', 'size', 'loading', 'icon', 'className', 'children', 'disabled']);
+function getButtonLeading(
+  isLoading: boolean | undefined,
+  icon: IconName | undefined
+): ReactElement | null {
+  if (isLoading) {
+    return h(Spinner, {
+      label: null,
+      size: 'sm'
+    })
+  }
+
+  if (icon) {
+    return h(Icon, { name: icon })
+  }
+
+  return null
+}
+
+function Button(props: ButtonProps): ReactElement {
+  const {
+    children,
+    className,
+    disabled,
+    icon,
+    loading,
+    size: sizeProp,
+    variant: variantProp,
+    ...rest
+  } = props
+  const size = sizeProp || 'md'
+  const variant = variantProp || 'secondary'
+  const leading = getButtonLeading(loading, icon)
+
   return h('button', {
     type: 'button',
     ...rest,
-    className: cx('gds-btn', 'gds-btn--' + (p.variant || 'secondary'), 'gds-btn--' + (p.size || 'md'), p.loading && 'is-loading', p.className),
-    disabled: p.disabled || p.loading,
-    'aria-busy': p.loading || undefined
+    'aria-busy': loading || undefined,
+    className: cx(
+      'gds-btn',
+      `gds-btn--${variant}`,
+      `gds-btn--${size}`,
+      loading && 'is-loading',
+      className
+    ),
+    disabled: disabled || loading
   },
-    p.loading ? h(Spinner, { size: 'sm', label: null }) : p.icon ? h(Icon, { name: p.icon }) : null,
-    p.children);
+    leading,
+    children
+  )
 }
 
-export { Button };
+export { Button }

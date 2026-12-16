@@ -8,15 +8,15 @@ Props:
 
 ```ts
 export interface ResizableProps {
+  children?: ReactNode;
+  className?: string;
+  defaultSizes?: number[];
   direction?: 'horizontal' | 'vertical';
   sizes?: number[];
-  defaultSizes?: number[];
-  onLayout?: (sizes: number[]) => void;
   /** Percent moved by one arrow key press (default 5). */
   step?: number;
-  className?: string;
   style?: CSSProperties;
-  children?: ReactNode;
+  onLayout?: (sizes: number[]) => void;
 }
 ```
 

@@ -8,10 +8,10 @@ Props:
 
 ```ts
 export interface BadgeProps {
-  tone?: Tone;
-  dot?: boolean;
-  className?: string;
   children?: ReactNode;
+  className?: string;
+  dot?: boolean;
+  tone?: Tone;
 }
 ```
 

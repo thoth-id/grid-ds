@@ -1,43 +1,112 @@
-import type { IconName } from '../../../core/lib/icons';
-import { cx } from '../../../core/lib/utils';
-import type { ButtonProps } from '../Button/Button';
-import { useDismiss } from '../../shared/hooks';
-import { Icon } from '../../shared/icon';
-import { Menu } from '../../shared/menu';
-import type { MenuItem } from '../../shared/menu';
-import { h, useRef, useState } from '../../shared/react';
-import type { ReactElement } from 'react';
+import type { IconName } from '../../../core/lib/icons'
+import { cx } from '../../../core/lib/utils'
+import type { ButtonProps } from '../Button/Button'
+import { useDismiss } from '../../shared/hooks'
+import { Icon } from '../../shared/icon'
+import { Menu } from '../../shared/menu'
+import type { MenuItem } from '../../shared/menu'
+import { h, useRef, useState } from '../../shared/react'
+import type { KeyboardEvent as ReactKeyboardEvent, ReactElement } from 'react'
 
 export interface DropdownMenuProps {
-  items: MenuItem[];
-  label?: string;
-  icon?: IconName;
-  'aria-label'?: string;
-  variant?: ButtonProps['variant'];
-  size?: ButtonProps['size'];
-  align?: 'start' | 'end';
-  defaultOpen?: boolean;
+  align?: 'start' | 'end'
+  'aria-label'?: string
+  defaultOpen?: boolean
+  icon?: IconName
+  items: MenuItem[]
+  label?: string
+  size?: ButtonProps['size']
+  variant?: ButtonProps['variant']
 }
 
-function DropdownMenu(p: DropdownMenuProps): ReactElement {
-  const [open, setOpen] = useState(!!p.defaultOpen);
-  const wrap = useRef<HTMLDivElement>(null), btn = useRef<HTMLButtonElement>(null), userOpen = useRef(false);
-  useDismiss(wrap, open, () => { setOpen(false); });
-  function close(refocus: boolean) { setOpen(false); if (refocus && btn.current) btn.current.focus(); }
-  function show() { userOpen.current = true; setOpen(true); }
-  return h('div', { className: 'gds-pop-wrap gds-inline', ref: wrap },
+const DROPDOWN_MENU_OPEN_KEYS = ['ArrowDown', 'Enter', ' ']
+
+function DropdownMenu(props: DropdownMenuProps): ReactElement {
+  const {
+    align,
+    'aria-label': ariaLabel,
+    defaultOpen: defaultOpenProp,
+    icon,
+    items,
+    label,
+    size: sizeProp,
+    variant: variantProp
+  } = props
+  const defaultOpen = Boolean(defaultOpenProp)
+  const size = sizeProp || 'md'
+  const variant = variantProp || 'secondary'
+  const [isOpen, setIsOpen] = useState(defaultOpen)
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const isUserOpenRef = useRef(false)
+
+  function onDismiss(): void {
+    setIsOpen(false)
+  }
+
+  useDismiss(wrapRef, isOpen, onDismiss)
+
+  function close(shouldRefocus: boolean): void {
+    setIsOpen(false)
+
+    if (shouldRefocus && buttonRef.current) {
+      buttonRef.current.focus()
+    }
+  }
+
+  function show(): void {
+    isUserOpenRef.current = true
+    setIsOpen(true)
+  }
+
+  function onClick(): void {
+    if (isOpen) {
+      setIsOpen(false)
+    } else {
+      show()
+    }
+  }
+
+  function onKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>): void {
+    const isOpenKey = DROPDOWN_MENU_OPEN_KEYS.includes(event.key)
+
+    if (!isOpen && isOpenKey) {
+      event.preventDefault()
+      show()
+    }
+  }
+
+  return h('div', {
+    ref: wrapRef,
+    className: 'gds-pop-wrap gds-inline'
+  },
     h('button', {
-      type: 'button', ref: btn,
-      className: cx('gds-btn', 'gds-btn--' + (p.variant || 'secondary'), 'gds-btn--' + (p.size || 'md'), !p.label && 'gds-btn--icon'),
-      'aria-haspopup': 'menu', 'aria-expanded': open,
-      'aria-label': p.label ? undefined : p['aria-label'],
-      onClick: () => { if (open) setOpen(false); else show(); },
-      onKeyDown: (e) => { if (!open && ['ArrowDown', 'Enter', ' '].indexOf(e.key) >= 0) { e.preventDefault(); show(); } }
+      ref: buttonRef,
+      'aria-expanded': isOpen,
+      'aria-haspopup': 'menu',
+      'aria-label': label ? undefined : ariaLabel,
+      className: cx(
+        'gds-btn',
+        `gds-btn--${variant}`,
+        `gds-btn--${size}`,
+        !label && 'gds-btn--icon'
+      ),
+      type: 'button',
+      onClick,
+      onKeyDown
     },
-      p.icon && h(Icon, { name: p.icon }),
-      p.label,
-      p.label && h(Icon, { name: 'caret' })),
-    open && h(Menu, { items: p.items, onClose: close, autoFocus: userOpen.current, label: p.label || p['aria-label'], className: p.align === 'end' ? 'is-end' : '' }));
+      icon && h(Icon, { name: icon }),
+      label,
+      label && h(Icon, { name: 'caret' })
+    ),
+    isOpen && h(Menu, {
+      autoFocus: isUserOpenRef.current,
+      className: align === 'end' ? 'is-end' : '',
+      items,
+      label: label || ariaLabel,
+      onClose: close
+    })
+  )
 }
 
-export { DropdownMenu };
+export { DropdownMenu }

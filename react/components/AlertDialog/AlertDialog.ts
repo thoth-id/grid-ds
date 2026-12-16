@@ -1,66 +1,142 @@
-import { Alert } from '../Alert/Alert';
-import { Button } from '../Button/Button';
-import type { ButtonProps } from '../Button/Button';
-import { Dialog } from '../Dialog/Dialog';
-import { useControlled } from '../../shared/hooks';
-import { useT } from '../../shared/i18n';
-import { React, h, useEffect, useId, useRef, useState } from '../../shared/react';
-import type { ReactElement, ReactNode } from 'react';
+import { Alert } from '../Alert/Alert'
+import { Button } from '../Button/Button'
+import type { ButtonProps } from '../Button/Button'
+import { Dialog } from '../Dialog/Dialog'
+import { useControlled } from '../../shared/hooks'
+import { useT } from '../../shared/i18n'
+import { React, h, useEffect, useId, useRef, useState } from '../../shared/react'
+import type { ReactElement, ReactNode } from 'react'
 
 export interface AlertDialogProps {
-  title: ReactNode;
-  description: ReactNode;
-  trigger?: ReactElement;
-  open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  actionLabel?: string;
-  cancelLabel?: string;
-  destructive?: boolean;
-  onAction?: () => void | Promise<unknown>;
-  width?: number | string;
-  children?: ReactNode;
+  actionLabel?: string
+  cancelLabel?: string
+  children?: ReactNode
+  defaultOpen?: boolean
+  description: ReactNode
+  destructive?: boolean
+  open?: boolean
+  title: ReactNode
+  trigger?: ReactElement
+  width?: number | string
+  onAction?: () => void | Promise<unknown>
+  onOpenChange?: (open: boolean) => void
 }
 
-function AlertDialog(p: AlertDialogProps): ReactElement {
-  const t = useT();
-  const [open, setOpen] = useControlled(p.open, !!p.defaultOpen);
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
-  const busyRef = useRef(false), auto = useId();
+function AlertDialog(props: AlertDialogProps): ReactElement {
+  const {
+    actionLabel,
+    cancelLabel,
+    children,
+    defaultOpen: defaultOpenProp,
+    description,
+    destructive,
+    open: openProp,
+    title,
+    trigger,
+    width,
+    onAction,
+    onOpenChange
+  } = props
+  const defaultOpen = Boolean(defaultOpenProp)
+  const t = useT()
+  const autoId = useId()
+  const [open, setOpen] = useControlled(openProp, defaultOpen)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const busyRef = useRef(false)
 
-  function change(v: boolean) {
-    if (busyRef.current && !v) return;
-    setOpen(v);
-    if (!v) setErr(null);
-    if (p.onOpenChange) p.onOpenChange(v);
-  }
-  function fail(e: unknown) {
-    busyRef.current = false; setBusy(false);
-    setErr((e instanceof Error && e.message) || t('extras.alertDialog.error', 'Something went wrong. Try again.'));
-  }
-  function run() {
-    let r: void | Promise<unknown>;
-    setErr(null);
-    try { r = p.onAction ? p.onAction() : undefined; } catch (e) { fail(e); return; }
-    if (r && typeof r.then === 'function') {
-      busyRef.current = true; setBusy(true);
-      r.then(function () { busyRef.current = false; setBusy(false); change(false); }, fail);
-    } else change(false);
-  }
-  useEffect(function () {
-    const c = err && document.getElementById(auto + 'c');
-    if (c) c.focus();
-  }, [err]);
+  useEffect(() => {
+    const cancel = error && document.getElementById(autoId + 'c')
 
-  const cancelProps: ButtonProps & { 'data-autofocus': boolean } = { id: auto + 'c', 'data-autofocus': true, disabled: busy, onClick: function () { change(false); } };
+    if (cancel) {
+      cancel.focus()
+    }
+  }, [error])
+
+  function onChange(next: boolean): void {
+    if (busyRef.current && !next) {
+      return
+    }
+
+    setOpen(next)
+
+    if (!next) {
+      setError(null)
+    }
+
+    onOpenChange?.(next)
+  }
+
+  function fail(reason: unknown): void {
+    const message = reason instanceof Error ? reason.message : ''
+
+    busyRef.current = false
+    setBusy(false)
+    setError(message || t('extras.alertDialog.error', 'Something went wrong. Try again.'))
+  }
+
+  function runAction(): void {
+    let result: void | Promise<unknown>
+
+    setError(null)
+
+    try {
+      result = onAction?.()
+    } catch (reason) {
+      fail(reason)
+
+      return
+    }
+
+    if (result && typeof result.then === 'function') {
+      busyRef.current = true
+      setBusy(true)
+      result.then(() => {
+        busyRef.current = false
+        setBusy(false)
+        onChange(false)
+      }, fail)
+
+      return
+    }
+
+    onChange(false)
+  }
+
+  function onCancel(): void {
+    onChange(false)
+  }
+
+  const cancelProps: ButtonProps & { 'data-autofocus': boolean } = {
+    'data-autofocus': true,
+    disabled: busy,
+    id: autoId + 'c',
+    onClick: onCancel
+  }
 
   return h(Dialog, {
-    alert: true, open: open, onOpenChange: change, trigger: p.trigger, title: p.title, description: p.description, width: p.width,
+    alert: true,
+    description,
     footer: h(React.Fragment, null,
-      h(Button, cancelProps, p.cancelLabel || t('extras.alertDialog.cancel', 'Cancel')),
-      h(Button, { variant: p.destructive ? 'danger' : 'primary', loading: busy, onClick: run }, p.actionLabel || t('extras.alertDialog.confirm', 'Confirm')))
-  }, p.children, err && h(Alert, { tone: 'danger', className: 'gds-ad-error' }, err));
+      h(Button, cancelProps, cancelLabel || t('extras.alertDialog.cancel', 'Cancel')),
+      h(Button, {
+        loading: busy,
+        variant: destructive ? 'danger' : 'primary',
+        onClick: runAction
+      }, actionLabel || t('extras.alertDialog.confirm', 'Confirm'))
+    ),
+    open,
+    title,
+    trigger,
+    width,
+    onOpenChange: onChange
+  },
+    children,
+    error && h(Alert, {
+      className: 'gds-ad-error',
+      tone: 'danger'
+    }, error)
+  )
 }
 
-export { AlertDialog };
+export { AlertDialog }

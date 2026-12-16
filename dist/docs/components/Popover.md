@@ -8,13 +8,13 @@ Props:
 
 ```ts
 export interface PopoverProps {
-  trigger: ReactElement;
-  label?: string;
   align?: 'start' | 'end';
-  width?: number | string;
-  openOn?: 'click' | 'hover';
-  defaultOpen?: boolean;
   children?: ReactNode;
+  defaultOpen?: boolean;
+  label?: string;
+  openOn?: 'click' | 'hover';
+  trigger: ReactElement;
+  width?: number | string;
 }
 ```
 

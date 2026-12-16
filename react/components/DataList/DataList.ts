@@ -1,13 +1,40 @@
-import { cx } from '../../../core/lib/utils';
-import { h } from '../../shared/react';
-import type { ReactElement, ReactNode } from 'react';
+import { cx } from '../../../core/lib/utils'
+import { h } from '../../shared/react'
+import type { ReactElement, ReactNode } from 'react'
 
-export interface DataListProps { items: { label: ReactNode; value: ReactNode }[]; className?: string }
-
-function DataList(p: DataListProps): ReactElement {
-  return h('dl', { className: cx('gds-datalist', p.className) }, (p.items || []).map(function (it, i) {
-    return h('div', { key: i, className: 'gds-datalist-row' }, h('dt', null, it.label), h('dd', null, it.value));
-  }));
+export interface DataListItem {
+  label: ReactNode
+  value: ReactNode
 }
 
-export { DataList };
+export interface DataListProps {
+  className?: string
+  items: DataListItem[]
+}
+
+function renderDataListItem(item: DataListItem, index: number): ReactElement {
+  const {
+    label,
+    value
+  } = item
+
+  return h('div', {
+    key: index,
+    className: 'gds-datalist-row'
+  },
+    h('dt', null, label),
+    h('dd', null, value)
+  )
+}
+
+function DataList(props: DataListProps): ReactElement {
+  const {
+    className,
+    items: itemsProp
+  } = props
+  const items = itemsProp || []
+
+  return h('dl', { className: cx('gds-datalist', className) }, items.map(renderDataListItem))
+}
+
+export { DataList }

@@ -8,10 +8,10 @@ Props:
 
 ```ts
 export interface GroupProps {
+  children?: ReactNode;
+  className?: string;
   label?: string;
   orientation?: 'horizontal' | 'vertical';
-  className?: string;
-  children?: ReactNode;
 }
 ```
 

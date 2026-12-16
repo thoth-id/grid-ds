@@ -8,13 +8,9 @@ Props:
 
 ```ts
 export interface BreadcrumbProps {
-  items: {
-    label: ReactNode;
-    href?: string;
-    onClick?: () => void;
-  }[];
-  label?: string;
   className?: string;
+  items: BreadcrumbItem[];
+  label?: string;
 }
 ```
 

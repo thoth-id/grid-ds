@@ -8,28 +8,28 @@ Props:
 
 ```ts
 export interface PixPaymentProps {
-  /** A ready "copia e cola" string. When omitted, it is built from the fields below. */
-  payload?: string;
-  pixKey?: string;
-  name?: string;
-  city?: string;
   amount?: number | string;
-  txid?: string;
+  city?: string;
+  className?: string;
   description?: string;
   /** Date, timestamp in ms or ISO string. Shows a countdown and expires the code at zero. */
   expiresAt?: Date | number | string;
+  name?: string;
   /** Fixes the clock for the countdown (no timer runs). Useful for tests and still previews. */
   now?: Date | number | string;
+  /** A ready "copia e cola" string. When omitted, it is built from the fields below. */
+  payload?: string;
+  pixKey?: string;
+  /** QR size in px. Defaults to 192. */
+  size?: number;
   /** Controlled status. Without it the code is waiting until the countdown ends. */
-  status?: 'waiting' | 'paid' | 'expired';
+  status?: PixPaymentStatus;
+  txid?: string;
   onCopy?: (payload: string) => void;
   /** Called once when the countdown reaches zero. */
   onExpire?: () => void;
   /** Called by the "Generate new code" button of the expired state. */
   onRegenerate?: () => void;
-  /** QR size in px. Defaults to 192. */
-  size?: number;
-  className?: string;
 }
 ```
 

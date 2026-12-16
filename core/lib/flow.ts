@@ -1,24 +1,48 @@
-export interface FlowEdgeRef { from: string; to: string }
+export interface FlowEdgeRef {
+  from: string
+  to: string
+}
 
-export function flowTrace(edges: FlowEdgeRef[], from: string, dir: string): { nodes: Record<string, boolean>; edges: Record<number, boolean> } {
-  const seen: Record<string, boolean> = {}, hit: Record<number, boolean> = {}, stack = [from], a = dir === 'down' ? 'from' : 'to', b = dir === 'down' ? 'to' : 'from';
-  seen[from] = true;
+export function flowTrace(
+  edges: FlowEdgeRef[],
+  from: string,
+  dir: string
+): { nodes: Record<string, boolean>; edges: Record<number, boolean> } {
+  const seen: Record<string, boolean> = {}
+  const hit: Record<number, boolean> = {}
+  const stack = [from]
+  const source = dir === 'down' ? 'from' : 'to'
+  const target = dir === 'down' ? 'to' : 'from'
+
+  seen[from] = true
+
   while (stack.length) {
-    const cur = stack.pop();
-    edges.forEach((e, i) => {
-      if (e[a] !== cur) return;
-      hit[i] = true;
-      if (!seen[e[b]]) { seen[e[b]] = true; stack.push(e[b]); }
-    });
+    const current = stack.pop()
+
+    for (const [index, edge] of edges.entries()) {
+      if (edge[source] === current) {
+        hit[index] = true
+
+        if (!seen[edge[target]]) {
+          seen[edge[target]] = true
+          stack.push(edge[target])
+        }
+      }
+    }
   }
-  return { nodes: seen, edges: hit };
+
+  return {
+    edges: hit,
+    nodes: seen
+  }
 }
 
 export function flowPath(x1: number, y1: number, x2: number, y2: number): string {
-  const dx = Math.max(24, Math.abs(x2 - x1) / 2);
-  return 'M' + x1 + ',' + y1 + 'C' + (x1 + dx) + ',' + y1 + ' ' + (x2 - dx) + ',' + y2 + ' ' + x2 + ',' + y2;
+  const dx = Math.max(24, Math.abs(x2 - x1) / 2)
+
+  return 'M' + x1 + ',' + y1 + 'C' + (x1 + dx) + ',' + y1 + ' ' + (x2 - dx) + ',' + y2 + ' ' + x2 + ',' + y2
 }
 
 export function flowEdgeClass(style?: string | null, tone?: string | null): string {
-  return 'gds-flow-edge gds-flow-edge--' + (style || 'solid') + ' gds-flow-tone--' + (tone || 'ink');
+  return 'gds-flow-edge gds-flow-edge--' + (style || 'solid') + ' gds-flow-tone--' + (tone || 'ink')
 }

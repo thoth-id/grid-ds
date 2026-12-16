@@ -1,23 +1,51 @@
-import { Input } from '../Input/Input';
-import { useT } from '../../shared/i18n';
-import { inputField, inputText } from '../../shared/input';
-import type { InputAffixProps, InputTextNative, InputTextProps } from '../../shared/input';
-import type { ForwardRefExoticComponent, RefAttributes } from 'react';
+import { Input } from '../Input/Input'
+import { useT } from '../../shared/i18n'
+import { inputField, inputText } from '../../shared/input'
+import type { InputAffixProps, InputTextNative, InputTextProps } from '../../shared/input'
+import type { ForwardedRef, ForwardRefExoticComponent, ReactElement, RefAttributes } from 'react'
 
-export type InputEmailProps = InputTextProps<HTMLInputElement, InputAffixProps & { multiple?: boolean }, InputTextNative>;
-
-function inputEmailValid(v: string, multiple?: boolean): boolean {
-  return (multiple ? v.split(',') : [v]).every(function (x) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.trim()); });
+export interface InputEmailOwnProps extends InputAffixProps {
+  multiple?: boolean
 }
 
-const InputEmail: ForwardRefExoticComponent<InputEmailProps & RefAttributes<HTMLInputElement>> = inputField<string, HTMLInputElement, InputEmailProps>(function InputEmail(p, ref) {
-  const t = useT();
-  return inputText(p, ref, {
-    attrs: { type: 'email', inputMode: 'email', autoComplete: 'email', multiple: p.multiple || undefined },
-    check: function (v) { return inputEmailValid(v, p.multiple); },
-    message: t('input.invalidEmail')
-  });
-}, { empty: '' });
-Input.Email = InputEmail;
+export type InputEmailProps = InputTextProps<HTMLInputElement, InputEmailOwnProps, InputTextNative>
 
-export { InputEmail };
+const INPUT_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+function isInputEmailValid(value: string, isMultiple: boolean | undefined): boolean {
+  const emails = isMultiple ? value.split(',') : [value]
+
+  return emails.every((email) => INPUT_EMAIL_PATTERN.test(email.trim()))
+}
+
+function InputEmailField(
+  props: InputEmailProps,
+  ref: ForwardedRef<HTMLInputElement>
+): ReactElement {
+  const {
+    multiple
+  } = props
+  const t = useT()
+
+  function check(value: string): boolean {
+    return isInputEmailValid(value, multiple)
+  }
+
+  return inputText(props, ref, {
+    attrs: {
+      autoComplete: 'email',
+      inputMode: 'email',
+      multiple: multiple || undefined,
+      type: 'email'
+    },
+    check,
+    message: t('input.invalidEmail')
+  })
+}
+
+const InputEmail: ForwardRefExoticComponent<InputEmailProps & RefAttributes<HTMLInputElement>> =
+  inputField<string, HTMLInputElement, InputEmailProps>(InputEmailField, { empty: '' })
+
+Input.Email = InputEmail
+
+export { InputEmail }

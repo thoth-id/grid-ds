@@ -1,53 +1,133 @@
-import type { IconName } from '../../../core/lib/icons';
-import { cx } from '../../../core/lib/utils';
-import { IconButton } from '../IconButton/IconButton';
-import { useT } from '../../shared/i18n';
-import { React, h, useEffect, useRef, useState } from '../../shared/react';
-import type { ReactElement, RefObject } from 'react';
+import type { IconName } from '../../../core/lib/icons'
+import { cx } from '../../../core/lib/utils'
+import { IconButton } from '../IconButton/IconButton'
+import { useT } from '../../shared/i18n'
+import { React, h, useEffect, useRef, useState } from '../../shared/react'
+import type { ReactElement, RefObject } from 'react'
 
 export interface AppBarAction {
-  icon: IconName;
-  label: string;
-  onClick?: () => void;
+  icon: IconName
+  label: string
+  onClick?: () => void
 }
+
 export interface AppBarProps {
-  title: string;
-  onBack?: () => void;
-  backLabel?: string;
-  actions?: AppBarAction[];
-  large?: boolean;
-  scrollRef?: RefObject<HTMLElement>;
-  className?: string;
+  actions?: AppBarAction[]
+  backLabel?: string
+  className?: string
+  large?: boolean
+  scrollRef?: RefObject<HTMLElement>
+  title: string
+  onBack?: () => void
 }
 
-function AppBar(p: AppBarProps): ReactElement {
-  const t = useT();
-  const bar = useRef<HTMLElement>(null), large = useRef<HTMLDivElement>(null);
-  const [collapsed, setCollapsed] = useState(false);
-  const actions = (p.actions || []).slice(0, 2);
-  const isLarge = !!p.large;
-  useEffect(function () {
-    if (!isLarge) { setCollapsed(false); return; }
-    const target: EventTarget = (p.scrollRef && p.scrollRef.current) || window;
-    function update() {
-      if (!large.current || !bar.current) return;
-      setCollapsed(large.current.getBoundingClientRect().bottom <= bar.current.getBoundingClientRect().bottom + 8);
+function AppBar(props: AppBarProps): ReactElement {
+  const {
+    actions: actionsProp,
+    backLabel,
+    className,
+    large,
+    scrollRef,
+    title,
+    onBack
+  } = props
+  const t = useT()
+  const [isCollapsed, setCollapsed] = useState(false)
+  const barRef = useRef<HTMLElement>(null)
+  const largeRef = useRef<HTMLDivElement>(null)
+  const actions = (actionsProp || []).slice(0, 2)
+  const isLarge = Boolean(large)
+
+  useEffect(() => {
+    if (!isLarge) {
+      setCollapsed(false)
+
+      return
     }
-    update();
-    target.addEventListener('scroll', update, { passive: true });
-    return function () { target.removeEventListener('scroll', update); };
-  }, [isLarge, p.scrollRef]);
+
+    const target: EventTarget = scrollRef?.current || window
+
+    function update(): void {
+      const largeElement = largeRef.current
+      const barElement = barRef.current
+
+      if (!largeElement || !barElement) {
+        return
+      }
+
+      const largeBottom = largeElement.getBoundingClientRect().bottom
+      const barBottom = barElement.getBoundingClientRect().bottom
+
+      setCollapsed(largeBottom <= barBottom + 8)
+    }
+
+    update()
+    target.addEventListener('scroll', update, { passive: true })
+
+    return () => {
+      target.removeEventListener('scroll', update)
+    }
+  }, [isLarge, scrollRef])
+
+  function renderTitle(): ReactElement {
+    if (isLarge) {
+      return h('span', {
+        'aria-hidden': true,
+        className: 'gds-mob-appbar-title'
+      },
+        title
+      )
+    }
+
+    return h('h1', { className: 'gds-mob-appbar-title' },
+      title
+    )
+  }
+
+  function renderAction(action: AppBarAction, index: number): ReactElement {
+    return h(IconButton, {
+      key: index,
+      'aria-label': action.label,
+      className: 'gds-mob-act',
+      icon: action.icon,
+      variant: 'ghost',
+      onClick: action.onClick
+    })
+  }
+
   return h(React.Fragment, null,
-    h('header', { ref: bar, className: cx('gds-mob-appbar', isLarge && 'has-large', collapsed && 'is-collapsed', p.className) },
+    h('header', {
+      ref: barRef,
+      className: cx(
+        'gds-mob-appbar',
+        isLarge && 'has-large',
+        isCollapsed && 'is-collapsed',
+        className
+      )
+    },
       h('div', { className: 'gds-mob-appbar-row' },
-        p.onBack && h(IconButton, { icon: 'arrow_back', variant: 'ghost', className: 'gds-mob-act gds-mob-back', 'aria-label': p.backLabel || t('mobile.back', 'Back'), onClick: p.onBack }),
-        isLarge
-          ? h('span', { className: 'gds-mob-appbar-title', 'aria-hidden': true }, p.title)
-          : h('h1', { className: 'gds-mob-appbar-title' }, p.title),
-        h('div', { className: 'gds-mob-appbar-actions' }, actions.map(function (a, i) {
-          return h(IconButton, { key: i, icon: a.icon, variant: 'ghost', className: 'gds-mob-act', 'aria-label': a.label, onClick: a.onClick });
-        })))),
-    isLarge && h('div', { ref: large, className: 'gds-mob-large' }, h('h1', { className: 'gds-mob-large-title' }, p.title)));
+        onBack && h(IconButton, {
+          'aria-label': backLabel || t('mobile.back', 'Back'),
+          className: 'gds-mob-act gds-mob-back',
+          icon: 'arrow_back',
+          variant: 'ghost',
+          onClick: onBack
+        }),
+        renderTitle(),
+        h('div', { className: 'gds-mob-appbar-actions' },
+          actions.map(renderAction)
+        )
+      )
+    ),
+    isLarge && h('div', {
+      ref: largeRef,
+      className: 'gds-mob-large'
+    },
+      h('h1', { className: 'gds-mob-large-title' },
+        title
+      )
+    )
+  )
 }
 
-export { AppBar };
+export { AppBar }

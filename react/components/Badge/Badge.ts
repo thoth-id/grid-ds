@@ -1,14 +1,31 @@
-import { cx } from '../../../core/lib/utils';
-import { h } from '../../shared/react';
-import type { Tone } from '../../shared/types';
-import type { ReactElement, ReactNode } from 'react';
+import { cx } from '../../../core/lib/utils'
+import { h } from '../../shared/react'
+import type { Tone } from '../../shared/types'
+import type { ReactElement, ReactNode } from 'react'
 
-export interface BadgeProps { tone?: Tone; dot?: boolean; className?: string; children?: ReactNode }
-
-function Badge(p: BadgeProps): ReactElement {
-  return h('span', { className: cx('gds-badge', 'gds-badge--' + (p.tone || 'neutral'), p.className) },
-    p.dot && h('span', { className: 'gds-badge-dot', 'aria-hidden': true }),
-    p.children);
+export interface BadgeProps {
+  children?: ReactNode
+  className?: string
+  dot?: boolean
+  tone?: Tone
 }
 
-export { Badge };
+function Badge(props: BadgeProps): ReactElement {
+  const {
+    children,
+    className,
+    dot,
+    tone: toneProp
+  } = props
+  const tone = toneProp || 'neutral'
+
+  return h('span', { className: cx('gds-badge', 'gds-badge--' + tone, className) },
+    dot && h('span', {
+      'aria-hidden': true,
+      className: 'gds-badge-dot'
+    }),
+    children
+  )
+}
+
+export { Badge }

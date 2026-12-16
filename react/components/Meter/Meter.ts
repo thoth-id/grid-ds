@@ -1,128 +1,336 @@
-import { audioClamp, audioDb } from '../../../core/lib/audio';
-import { cx } from '../../../core/lib/utils';
-import { useT } from '../../shared/i18n';
-import { h, useEffect, useRef, useState } from '../../shared/react';
-import type { CSSProperties, ReactElement } from 'react';
+import { audioClamp, audioDb } from '../../../core/lib/audio'
+import { cx } from '../../../core/lib/utils'
+import { useT } from '../../shared/i18n'
+import { h, useEffect, useRef, useState } from '../../shared/react'
+import type { CSSProperties, ReactElement } from 'react'
 
-export type MeterValue = number | [number, number];
+export type MeterValue = number | [number, number]
 
 export interface MeterProps {
-  value: MeterValue;
-  unit?: 'db' | 'linear';
-  min?: number;
-  max?: number;
-  orientation?: 'vertical' | 'horizontal';
-  segments?: number;
-  length?: number;
-  thickness?: number;
-  warnAt?: number;
-  clipAt?: number;
-  peak?: boolean;
-  peakHold?: number;
-  peakDecay?: number;
-  peakStyle?: 'cell' | 'tick';
-  clip?: boolean;
-  onClipReset?: () => void;
-  labels?: boolean;
-  label?: string;
-  className?: string;
+  className?: string
+  clip?: boolean
+  clipAt?: number
+  label?: string
+  labels?: boolean
+  length?: number
+  max?: number
+  min?: number
+  orientation?: 'vertical' | 'horizontal'
+  peak?: boolean
+  peakDecay?: number
+  peakHold?: number
+  peakStyle?: 'cell' | 'tick'
+  segments?: number
+  thickness?: number
+  unit?: 'db' | 'linear'
+  value: MeterValue
+  warnAt?: number
+  onClipReset?: () => void
 }
 
-interface PeakState {
-  v: number[];
-  t: number[];
-  last: number;
-  raf: number;
-  fracs: number[];
-  n: number;
-  hold: number;
-  decay: number;
-  tick: boolean;
-  set: ((u: (old: number[]) => number[]) => void) | null;
+interface MeterPeakState {
+  count: number
+  decay: number
+  fracs: number[]
+  hold: number
+  isTick: boolean
+  last: number
+  raf: number
+  setPeaks: ((update: (old: number[]) => number[]) => void) | null
+  times: number[]
+  values: number[]
 }
 
-function Meter(p: MeterProps): ReactElement {
-  const t = useT();
-  const db = p.unit !== 'linear';
-  const min = p.min != null ? p.min : db ? -60 : 0, max = p.max != null ? p.max : db ? 0 : 1;
-  const vert = p.orientation !== 'horizontal';
-  const n = p.segments || (vert ? 24 : 32);
-  const vals = Array.isArray(p.value) ? p.value : [p.value == null ? min : p.value];
-  const fmt = (v: number) => db ? audioDb(v, min) : v.toFixed(2);
-  const frac = (v: number) => audioClamp((v - min) / (max - min), 0, 1);
-  const fracs = vals.map(frac);
-  const warn = frac(p.warnAt != null ? p.warnAt : db ? -12 : 0.7), clip = frac(p.clipAt != null ? p.clipAt : db ? -3 : 0.92);
-  const peakOn = p.peak !== false, tick = p.peakStyle === 'tick';
-  const [clipped, setClipped] = useState(false);
-  const [peaks, setPeaks] = useState<number[]>([]);
-  const pk = useRef<PeakState>({ v: [], t: [], last: 0, raf: 0, fracs: fracs, n: n, hold: 0, decay: 0, tick: false, set: null });
-  const key = fracs.join(',');
-  pk.current.fracs = fracs; pk.current.n = n; pk.current.set = setPeaks;
-  pk.current.hold = p.peakHold != null ? p.peakHold : tick ? 1500 : 1200;
-  pk.current.tick = tick;
-  pk.current.decay = p.peakDecay != null ? p.peakDecay : 0.5;
+type MeterVars = CSSProperties & Record<`--${string}`, string | number>
+
+function getMeterCellTone(
+  position: number,
+  warn: number,
+  clip: number
+): string | null {
+  if (position > clip + 1e-9) {
+    return 'is-clip'
+  }
+
+  if (position > warn + 1e-9) {
+    return 'is-warn'
+  }
+
+  return null
+}
+
+function getMeterPeakIndex(
+  state: MeterPeakState,
+  index: number,
+  fraction: number
+): number {
+  const peak = state.values[index]
+
+  if (state.isTick) {
+    if (peak > fraction + 0.004) {
+      return Math.round(peak * 1000) / 1000
+    }
+
+    return -1
+  }
+
+  const cell = Math.ceil(peak * state.count - 1e-9) - 1
+  const isAbove = peak > fraction
+  const isPastLit = cell >= Math.ceil(fraction * state.count - 1e-9)
+
+  if (isAbove && isPastLit) {
+    return cell
+  }
+
+  return -1
+}
+
+function Meter(props: MeterProps): ReactElement {
+  const {
+    className,
+    clip: hasClip = false,
+    clipAt,
+    label,
+    labels: hasLabels,
+    length,
+    max: maxProp,
+    min: minProp,
+    orientation,
+    peak: peakProp,
+    peakDecay: peakDecayProp,
+    peakHold,
+    peakStyle,
+    segments,
+    thickness,
+    unit,
+    value,
+    warnAt,
+    onClipReset
+  } = props
+  const hasPeak = peakProp !== false
+  const peakDecay = peakDecayProp ?? 0.5
+  const t = useT()
+  const isDb = unit !== 'linear'
+  const min = minProp ?? (isDb ? -60 : 0)
+  const max = maxProp ?? (isDb ? 0 : 1)
+  const isVertical = orientation !== 'horizontal'
+  const count = segments || (isVertical ? 24 : 32)
+  const isTick = peakStyle === 'tick'
+  const values = Array.isArray(value) ? value : [value ?? min]
+
+  function formatLevel(level: number): string {
+    if (isDb) {
+      return audioDb(level, min)
+    }
+
+    return level.toFixed(2)
+  }
+
+  function getFraction(level: number): number {
+    return audioClamp((level - min) / (max - min), 0, 1)
+  }
+
+  const fracs = values.map(getFraction)
+  const warn = getFraction(warnAt ?? (isDb ? -12 : 0.7))
+  const clipFraction = getFraction(clipAt ?? (isDb ? -3 : 0.92))
+  const [isClipped, setClipped] = useState(false)
+  const [peaks, setPeaks] = useState<number[]>([])
+  const stateRef = useRef<MeterPeakState>({
+    count,
+    decay: 0,
+    fracs,
+    hold: 0,
+    isTick: false,
+    last: 0,
+    raf: 0,
+    setPeaks: null,
+    times: [],
+    values: []
+  })
+  const key = fracs.join(',')
+  const state = stateRef.current
+
+  state.fracs = fracs
+  state.count = count
+  state.setPeaks = setPeaks
+  state.hold = peakHold ?? (isTick ? 1500 : 1200)
+  state.isTick = isTick
+  state.decay = peakDecay
 
   useEffect(() => {
-    if (!peakOn) return;
-    const s = pk.current, now = performance.now();
-    fracs.forEach((f, i) => {
-      if (s.v[i] == null || f >= s.v[i]) { s.v[i] = f; s.t[i] = now; }
-    });
-    if (s.raf) return;
-    s.last = now;
-    function tick(t: number) {
-      const dt = (t - s.last) / 1000, idx: number[] = [];
-      let busy = false;
-      s.last = t;
-      s.fracs.forEach((f, i) => {
-        if (s.v[i] > f) {
-          busy = true;
-          if (t - s.t[i] > s.hold) s.v[i] = Math.max(f, s.v[i] - s.decay * dt);
-        }
-        const cell = Math.ceil(s.v[i] * s.n - 1e-9) - 1;
-        if (s.tick) idx.push(s.v[i] > f + 0.004 ? Math.round(s.v[i] * 1000) / 1000 : -1);
-        else idx.push(s.v[i] > f && cell >= Math.ceil(f * s.n - 1e-9) ? cell : -1);
-      });
-      if (s.set) s.set((old) => old.join() === idx.join() ? old : idx);
-      s.raf = busy ? requestAnimationFrame(tick) : 0;
+    if (!hasPeak) {
+      return
     }
-    s.raf = requestAnimationFrame(tick);
-  }, [key, peakOn, tick]);
-  useEffect(() => () => { cancelAnimationFrame(pk.current.raf); pk.current.raf = 0; }, []);
 
-  const top = Math.max(...vals);
-  const hit = p.clip && top >= max - (max - min) * 0.002;
-  useEffect(() => { if (hit && !clipped) setClipped(true); }, [hit, clipped]);
-  const names = vals.length > 1 ? [t('audio.left'), t('audio.right')] : [];
-  const text = vals.map((v, i) => (names[i] ? names[i] + ' ' : '') + fmt(v)).join(', ');
-  const style: CSSProperties & Record<`--${string}`, string | number> = { '--len': (p.length || (vert ? 160 : 200)) + 'px', '--th': (p.thickness || 10) + 'px' };
-  const meter = h('div', {
-    role: 'meter', className: cx('gds-meter', vert ? 'gds-meter--v' : 'gds-meter--h', p.className),
-    'aria-label': p.label || t('meter.label'), 'aria-valuemin': min, 'aria-valuemax': max,
-    'aria-valuenow': Math.round(audioClamp(top, min, max) * 100) / 100, 'aria-valuetext': text,
-    style: style
-  }, vals.map((v, c) => {
-    const lit = Math.ceil(fracs[c] * n - 1e-9), cells: ReactElement[] = [];
-    for (let i = 0; i < n; i++) {
-      const up = (i + 1) / n;
-      cells.push(h('i', {
-        key: i,
-        className: cx(up > clip + 1e-9 ? 'is-clip' : up > warn + 1e-9 ? 'is-warn' : null, i < lit && 'is-on', peakOn && !tick && peaks[c] === i && 'is-peak')
-      }));
+    const peakState = stateRef.current
+    const now = performance.now()
+
+    for (let index = 0; index < fracs.length; index++) {
+      const fraction = fracs[index]
+      const current = peakState.values[index]
+
+      if (current == null || fraction >= current) {
+        peakState.values[index] = fraction
+        peakState.times[index] = now
+      }
     }
-    const tickStyle: CSSProperties & Record<`--${string}`, string | number> = { '--pk': peaks[c] };
-    return h('div', { key: c, className: 'gds-meter-c', 'aria-hidden': true },
-      p.labels && names[c] && h('span', { className: 'gds-meter-lab' }, names[c]),
-      h('span', { className: 'gds-meter-ch' }, cells,
-        peakOn && tick && peaks[c] >= 0 && h('b', { className: 'gds-meter-tick', style: tickStyle })));
-  }));
-  if (!p.clip) return meter;
-  return h('div', { className: cx('gds-meter-wrap', vert ? 'is-v' : 'is-h') }, meter,
+
+    if (peakState.raf) {
+      return
+    }
+
+    peakState.last = now
+
+    function step(time: number): void {
+      const delta = (time - peakState.last) / 1000
+      const indexes: number[] = []
+      let isBusy = false
+
+      peakState.last = time
+
+      for (let index = 0; index < peakState.fracs.length; index++) {
+        const fraction = peakState.fracs[index]
+
+        if (peakState.values[index] > fraction) {
+          isBusy = true
+
+          if (time - peakState.times[index] > peakState.hold) {
+            peakState.values[index] = Math.max(
+              fraction,
+              peakState.values[index] - peakState.decay * delta
+            )
+          }
+        }
+
+        indexes.push(getMeterPeakIndex(peakState, index, fraction))
+      }
+
+      if (peakState.setPeaks) {
+        peakState.setPeaks((old) => {
+          if (old.join() === indexes.join()) {
+            return old
+          }
+
+          return indexes
+        })
+      }
+
+      if (isBusy) {
+        peakState.raf = requestAnimationFrame(step)
+      } else {
+        peakState.raf = 0
+      }
+    }
+
+    peakState.raf = requestAnimationFrame(step)
+  }, [key, hasPeak, isTick])
+
+  useEffect(() => () => {
+    cancelAnimationFrame(stateRef.current.raf)
+    stateRef.current.raf = 0
+  }, [])
+
+  const top = Math.max(...values)
+  const isHit = hasClip && top >= max - (max - min) * 0.002
+
+  useEffect(() => {
+    if (isHit && !isClipped) {
+      setClipped(true)
+    }
+  }, [isHit, isClipped])
+
+  const names = values.length > 1 ? [t('audio.left'), t('audio.right')] : []
+  const style: MeterVars = {
+    '--len': `${length || (isVertical ? 160 : 200)}px`,
+    '--th': `${thickness || 10}px`
+  }
+  const valueNow = Math.round(audioClamp(top, min, max) * 100) / 100
+
+  function formatChannel(level: number, index: number): string {
+    const name = names[index]
+
+    if (name) {
+      return `${name} ${formatLevel(level)}`
+    }
+
+    return formatLevel(level)
+  }
+
+  function onReset(): void {
+    setClipped(false)
+    onClipReset?.()
+  }
+
+  function renderChannel(fraction: number, channel: number): ReactElement {
+    const lit = Math.ceil(fraction * count - 1e-9)
+    const cells: ReactElement[] = []
+    const tickStyle: MeterVars = { '--pk': peaks[channel] }
+
+    for (let index = 0; index < count; index++) {
+      const position = (index + 1) / count
+
+      cells.push(h('i', {
+        key: index,
+        className: cx(
+          getMeterCellTone(position, warn, clipFraction),
+          index < lit && 'is-on',
+          hasPeak && !isTick && peaks[channel] === index && 'is-peak'
+        )
+      }))
+    }
+
+    return h('div', {
+      key: channel,
+      'aria-hidden': true,
+      className: 'gds-meter-c'
+    },
+      hasLabels && names[channel] && h('span', { className: 'gds-meter-lab' },
+        names[channel]
+      ),
+      h('span', { className: 'gds-meter-ch' },
+        cells,
+        hasPeak && isTick && peaks[channel] >= 0 && h('b', {
+          className: 'gds-meter-tick',
+          style: tickStyle
+        })
+      )
+    )
+  }
+
+  const meter = h('div', {
+    'aria-label': label || t('meter.label'),
+    'aria-valuemax': max,
+    'aria-valuemin': min,
+    'aria-valuenow': valueNow,
+    'aria-valuetext': values.map(formatChannel).join(', '),
+    className: cx(
+      'gds-meter',
+      isVertical ? 'gds-meter--v' : 'gds-meter--h',
+      className
+    ),
+    role: 'meter',
+    style
+  },
+    fracs.map(renderChannel)
+  )
+
+  if (!hasClip) {
+    return meter
+  }
+
+  const wrapClass = cx('gds-meter-wrap', isVertical ? 'is-v' : 'is-h')
+
+  return h('div', { className: wrapClass },
+    meter,
     h('button', {
-      type: 'button', className: cx('gds-meter-clip', clipped && 'is-on'),
-      'aria-label': t(clipped ? 'meter.clipped' : 'meter.clip', { label: p.label || t('meter.label') }),
-      onClick: () => { setClipped(false); if (p.onClipReset) p.onClipReset(); }
-    }));
+      'aria-label': t(isClipped ? 'meter.clipped' : 'meter.clip', {
+        label: label || t('meter.label')
+      }),
+      className: cx('gds-meter-clip', isClipped && 'is-on'),
+      type: 'button',
+      onClick: onReset
+    })
+  )
 }
 
-export { Meter };
+export { Meter }

@@ -1,99 +1,278 @@
-import { timeMinutes } from '../../../core/lib/dates';
-import { pad } from '../../../core/lib/utils';
-import { Input } from '../Input/Input';
-import { useControlled } from '../../shared/hooks';
-import { useT } from '../../shared/i18n';
-import { inputField, inputHidden, inputId } from '../../shared/input';
-import type { InputAffixProps, InputBaseProps } from '../../shared/input';
-import { pickerClear, pickerName, pickerShell, pickerState, pickerTrigger } from '../../shared/pickers';
-import { h, useEffect, useRef } from '../../shared/react';
-import type { ForwardRefExoticComponent, KeyboardEvent, RefAttributes } from 'react';
+import { timeMinutes } from '../../../core/lib/dates'
+import { pad } from '../../../core/lib/utils'
+import { Input } from '../Input/Input'
+import { useControlled } from '../../shared/hooks'
+import { useT } from '../../shared/i18n'
+import { inputField, inputHidden, inputId } from '../../shared/input'
+import type { InputAffixProps, InputBaseProps } from '../../shared/input'
+import { pickerClear, pickerName, pickerShell, pickerState, pickerTrigger } from '../../shared/pickers'
+import { h, useEffect, useRef } from '../../shared/react'
+import type { ForwardedRef, ForwardRefExoticComponent, KeyboardEvent, ReactElement, RefAttributes } from 'react'
 
-export type InputTimeProps = InputBaseProps<string | null, HTMLButtonElement, InputAffixProps & {
+export interface InputTimeOwnProps extends InputAffixProps {
+  defaultOpen?: boolean
+  hourLabel?: string
   /** 24-hour HH:mm */
-  min?: string;
+  max?: string
   /** 24-hour HH:mm */
-  max?: string;
+  min?: string
+  minuteLabel?: string
   /** Minute step, default 15 */
-  step?: number;
-  hourLabel?: string;
-  minuteLabel?: string;
-  defaultOpen?: boolean;
-}>;
+  step?: number
+}
 
-const InputTime: ForwardRefExoticComponent<InputTimeProps & RefAttributes<HTMLButtonElement>> = inputField<string | null, HTMLButtonElement, InputTimeProps>(function InputTime(p, ref) {
-  const t = useT();
-  const id = inputId(p);
-  const step = p.step || 15;
-  const vs = useControlled(p.value, p.defaultValue === undefined ? null : p.defaultValue), value = vs[0], setValue = vs[1];
-  const st = pickerState(p, ref);
-  const pop = useRef<HTMLDivElement>(null);
-  const parts = value ? value.split(':') : [], hh = parts[0], mm = parts[1];
-  const lo = timeMinutes(p.min), hi = timeMinutes(p.max);
-  const hours: string[] = [], mins: string[] = [];
-  for (let i = 0; i < 24; i++) hours.push(pad(i));
-  for (let j = 0; j < 60; j += step) mins.push(pad(j));
+export type InputTimeProps = InputBaseProps<string | null, HTMLButtonElement, InputTimeOwnProps>
 
-  function ok(h24: string, m: string): boolean {
-    const n = +h24 * 60 + +m;
-    return (lo == null || n >= lo) && (hi == null || n <= hi);
+function getInputTimeHours(): string[] {
+  const hours: string[] = []
+
+  for (let hour = 0; hour < 24; hour++) {
+    hours.push(pad(hour))
   }
-  function firstMin(h24: string): string | undefined { return mins.filter(function (m) { return ok(h24, m); })[0]; }
-  function hourOff(x: string): boolean { return firstMin(x) === undefined; }
 
-  useEffect(function () {
-    if (!st.open || !pop.current) return;
-    pop.current.querySelectorAll<HTMLElement>('.gds-time-col').forEach(function (col) {
-      const s = col.querySelector<HTMLElement>('[aria-pressed="true"]'), hd = col.querySelector<HTMLElement>('.gds-time-head');
-      if (!s || !hd) return;
-      const head = hd.offsetHeight, row = s.offsetHeight;
-      const rows = Math.floor((col.clientHeight - head) / row);
-      col.scrollTop = Math.max(0, (s.offsetTop - head) / row - Math.floor((rows - 1) / 2)) * row;
-    });
-    if (st.user.current) {
-      const f = pop.current.querySelector<HTMLElement>('[aria-pressed="true"]') || pop.current.querySelector<HTMLElement>('.gds-time-opt:not(:disabled)');
-      if (f) f.focus({ preventScroll: true });
+  return hours
+}
+
+function getInputTimeMinutes(step: number): string[] {
+  const minutes: string[] = []
+
+  for (let minute = 0; minute < 60; minute += step) {
+    minutes.push(pad(minute))
+  }
+
+  return minutes
+}
+
+function getInputTimeSibling(element: Element, isDown: boolean): Element | null {
+  if (isDown) {
+    return element.nextElementSibling
+  }
+
+  return element.previousElementSibling
+}
+
+function scrollInputTimeColumns(popover: HTMLDivElement): void {
+  for (const column of popover.querySelectorAll<HTMLElement>('.gds-time-col')) {
+    const selected = column.querySelector<HTMLElement>('[aria-pressed="true"]')
+    const header = column.querySelector<HTMLElement>('.gds-time-head')
+
+    if (!selected || !header) {
+      continue
     }
-  }, [st.open]);
 
-  function commit(v: string | null) {
-    if (p.locked) return;
-    setValue(v);
-    if (p.onValueChange) p.onValueChange(v);
+    const head = header.offsetHeight
+    const row = selected.offsetHeight
+    const rows = Math.floor((column.clientHeight - head) / row)
+
+    column.scrollTop = Math.max(0, (selected.offsetTop - head) / row - Math.floor((rows - 1) / 2)) * row
   }
-  function pickHour(x: string) {
-    commit(x + ':' + (mm && ok(x, mm) ? mm : firstMin(x)));
+}
+
+function InputTimeField(
+  props: InputTimeProps,
+  ref: ForwardedRef<HTMLButtonElement>
+): ReactElement {
+  const {
+    defaultValue = null,
+    disabled,
+    hourLabel,
+    locked,
+    max,
+    min,
+    minuteLabel,
+    name,
+    placeholder,
+    step: stepProp,
+    value: controlledValue,
+    onValueChange
+  } = props
+  const t = useT()
+  const id = inputId(props)
+  const step = stepProp || 15
+  const [value, setValue] = useControlled(controlledValue, defaultValue)
+  const state = pickerState(props, ref)
+  const popRef = useRef<HTMLDivElement>(null)
+  const parts = value ? value.split(':') : []
+  const hour = parts[0]
+  const minute = parts[1]
+  const low = timeMinutes(min)
+  const high = timeMinutes(max)
+  const hours = getInputTimeHours()
+  const minutes = getInputTimeMinutes(step)
+
+  useEffect(() => {
+    const popover = popRef.current
+
+    if (!state.open || !popover) {
+      return
+    }
+
+    scrollInputTimeColumns(popover)
+
+    if (state.user.current) {
+      const target = popover.querySelector<HTMLElement>('[aria-pressed="true"]')
+        || popover.querySelector<HTMLElement>('.gds-time-opt:not(:disabled)')
+
+      target?.focus({ preventScroll: true })
+    }
+  }, [state.open])
+
+  function isAllowed(hour24: string, minuteText: string): boolean {
+    const total = Number(hour24) * 60 + Number(minuteText)
+    const isAfterMin = low === null || total >= low
+    const isBeforeMax = high === null || total <= high
+
+    return isAfterMin && isBeforeMax
   }
-  function pickMinute(x: string) {
-    const h24 = hh || hours.filter(function (k) { return ok(k, x); })[0];
-    commit(h24 + ':' + x);
-    st.close();
+
+  function getFirstMinute(hour24: string): string | undefined {
+    return minutes.find((item) => isAllowed(hour24, item))
   }
-  function onKey(e: KeyboardEvent<HTMLDivElement>) {
-    const el = e.target as HTMLElement;
-    if (e.key === 'Escape') { e.preventDefault(); st.close(); return; }
-    if (el.classList.contains('gds-time-opt') && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
-      e.preventDefault();
-      let n = e.key === 'ArrowDown' ? el.nextElementSibling : el.previousElementSibling;
-      while (n instanceof HTMLButtonElement && n.disabled) n = e.key === 'ArrowDown' ? n.nextElementSibling : n.previousElementSibling;
-      if (n instanceof HTMLElement && n.classList.contains('gds-time-opt')) n.focus();
+
+  function isHourOff(item: string): boolean {
+    return getFirstMinute(item) === undefined
+  }
+
+  function isMinuteOff(item: string): boolean {
+    if (hour) {
+      return !isAllowed(hour, item)
+    }
+
+    return hours.every((candidate) => !isAllowed(candidate, item))
+  }
+
+  function commit(next: string | null): void {
+    if (locked) {
+      return
+    }
+
+    setValue(next)
+    onValueChange?.(next)
+  }
+
+  function clear(): void {
+    commit(null)
+  }
+
+  function onClear(): void {
+    clear()
+    state.btn.current?.focus()
+  }
+
+  function pickHour(item: string): void {
+    const canKeep = minute && isAllowed(item, minute)
+    const nextMinute = canKeep ? minute : getFirstMinute(item)
+
+    commit(`${item}:${nextMinute}`)
+  }
+
+  function pickMinute(item: string): void {
+    const nextHour = hour || hours.find((candidate) => isAllowed(candidate, item))
+
+    commit(`${nextHour}:${item}`)
+    state.close()
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      state.close()
+
+      return
+    }
+
+    const element = event.target as HTMLElement
+    const isDown = event.key === 'ArrowDown'
+    const isVertical = isDown || event.key === 'ArrowUp'
+    const isOption = element.classList.contains('gds-time-opt')
+
+    if (!isOption || !isVertical) {
+      return
+    }
+
+    event.preventDefault()
+
+    let sibling = getInputTimeSibling(element, isDown)
+
+    while (sibling instanceof HTMLButtonElement && sibling.disabled) {
+      sibling = getInputTimeSibling(sibling, isDown)
+    }
+
+    if (sibling instanceof HTMLElement && sibling.classList.contains('gds-time-opt')) {
+      sibling.focus()
     }
   }
-  function column(label: string, items: string[], current: string | undefined, off: (x: string) => boolean, pick: (x: string) => void) {
-    return h('div', { className: 'gds-time-col', role: 'group', 'aria-label': label },
-      h('div', { className: 'gds-time-head', 'aria-hidden': true }, label),
-      items.map(function (x) {
-        return h('button', { key: x, type: 'button', className: 'gds-time-opt', 'aria-pressed': x === current, disabled: off(x), onClick: function () { pick(x); } }, x);
-      }));
+
+  function renderColumn(
+    label: string,
+    items: string[],
+    current: string | undefined,
+    isOff: (item: string) => boolean,
+    pick: (item: string) => void
+  ): ReactElement {
+    function renderItem(item: string): ReactElement {
+      function onClick(): void {
+        pick(item)
+      }
+
+      return h('button', {
+        key: item,
+        'aria-pressed': item === current,
+        className: 'gds-time-opt',
+        disabled: isOff(item),
+        type: 'button',
+        onClick
+      }, item)
+    }
+
+    return h('div', {
+      'aria-label': label,
+      className: 'gds-time-col',
+      role: 'group'
+    },
+      h('div', {
+        'aria-hidden': true,
+        className: 'gds-time-head'
+      }, label),
+      items.map(renderItem)
+    )
   }
 
-  const trigger = pickerTrigger(p, id, st, h('span', { className: value ? 'gds-value gds-mono' : 'gds-placeholder' }, value || p.placeholder || '--:--'), 'clock', function () { commit(null); });
-  const popover = st.open && h('div', { id: id + '-pop', className: 'gds-pop gds-time', ref: pop, role: 'dialog', onKeyDown: onKey, ...pickerName(p, id, t('timePicker.label')) },
-    column(p.hourLabel || t('timePicker.hour'), hours, hh, hourOff, pickHour),
-    column(p.minuteLabel || t('timePicker.minute'), mins, mm, function (x) { return hh ? !ok(hh, x) : hours.every(function (k) { return !ok(k, x); }); }, pickMinute));
-  const trail = value != null && !st.frozen ? pickerClear(t('inputPicker.clear'), function () { commit(null); if (st.btn.current) st.btn.current.focus(); }) : null;
-  return pickerShell(p, id, st, trigger, popover, trail, inputHidden(p.name, value, p.disabled));
-}, { empty: null, pick: true });
-Input.Time = InputTime;
+  function renderTrail(): ReactElement | null {
+    if (value === null || value === undefined || state.frozen) {
+      return null
+    }
 
-export { InputTime };
+    return pickerClear(t('inputPicker.clear'), onClear)
+  }
+
+  const body = h('span', {
+    className: value ? 'gds-value gds-mono' : 'gds-placeholder'
+  }, value || placeholder || '--:--')
+  const trigger = pickerTrigger(props, id, state, body, 'clock', clear)
+  const popName = pickerName(props, id, t('timePicker.label'))
+  const popover = state.open && h('div', {
+    ...popName,
+    ref: popRef,
+    className: 'gds-pop gds-time',
+    id: `${id}-pop`,
+    role: 'dialog',
+    onKeyDown
+  },
+    renderColumn(hourLabel || t('timePicker.hour'), hours, hour, isHourOff, pickHour),
+    renderColumn(minuteLabel || t('timePicker.minute'), minutes, minute, isMinuteOff, pickMinute)
+  )
+  const hidden = inputHidden(name, value, disabled)
+
+  return pickerShell(props, id, state, trigger, popover, renderTrail(), hidden)
+}
+
+const InputTime: ForwardRefExoticComponent<InputTimeProps & RefAttributes<HTMLButtonElement>> =
+  inputField<string | null, HTMLButtonElement, InputTimeProps>(InputTimeField, {
+    empty: null,
+    pick: true
+  })
+
+Input.Time = InputTime
+
+export { InputTime }

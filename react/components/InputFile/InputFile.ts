@@ -1,160 +1,476 @@
-import { fileAccept, fileList, fileSame, fileSize } from '../../../core/lib/files';
-import { cx } from '../../../core/lib/utils';
-import { IconButton } from '../IconButton/IconButton';
-import { Input } from '../Input/Input';
-import { Progress } from '../Progress/Progress';
-import { useControlled } from '../../shared/hooks';
-import { useT } from '../../shared/i18n';
-import { Icon } from '../../shared/icon';
-import { inputChain, inputField, inputId, inputWrap } from '../../shared/input';
-import type { InputBaseProps } from '../../shared/input';
-import { pickerAttrs } from '../../shared/pickers';
-import { React, h, useEffect, useRef, useState } from '../../shared/react';
-import type { ButtonHTMLAttributes, ChangeEvent, DragEvent, ForwardRefExoticComponent, ReactElement, RefAttributes } from 'react';
+import { fileAccept, fileList, fileSame, fileSize } from '../../../core/lib/files'
+import { cx } from '../../../core/lib/utils'
+import { IconButton } from '../IconButton/IconButton'
+import { Input } from '../Input/Input'
+import { Progress } from '../Progress/Progress'
+import { useControlled } from '../../shared/hooks'
+import { useT } from '../../shared/i18n'
+import { Icon } from '../../shared/icon'
+import { inputChain, inputField, inputId, inputWrap } from '../../shared/input'
+import type { InputBaseProps } from '../../shared/input'
+import { pickerAttrs } from '../../shared/pickers'
+import { React, h, useEffect, useRef, useState } from '../../shared/react'
+import type {
+  ButtonHTMLAttributes,
+  ChangeEvent,
+  DragEvent,
+  ForwardedRef,
+  ForwardRefExoticComponent,
+  ReactElement,
+  RefAttributes
+} from 'react'
+
+export type FileProgressStatus =
+  | 'done'
+  | 'error'
+  | 'uploading'
 
 export interface FileProgress {
-  /** 0 to 100. Leave out for an indeterminate bar */
-  value?: number;
-  status?: 'uploading' | 'done' | 'error';
   /** Replaces the default "Uploaded" or "Failed" text */
-  message?: string;
+  message?: string
+  status?: FileProgressStatus
+  /** 0 to 100. Leave out for an indeterminate bar */
+  value?: number
 }
+
 export interface InputFileOwnProps {
-  /** Extensions, MIME types or `'*'` for any file: `['.svg', '.pdf']`, `['image/*']`. Filters the dialog and dropped files. */
-  accept?: readonly string[] | '*';
+  /**
+   * Extensions, MIME types or `'*'` for any file: `['.svg', '.pdf']`, `['image/*']`. Filters the
+   * dialog and dropped files.
+   */
+  accept?: readonly string[] | '*'
+  maxFiles?: number
   /** Bytes */
-  maxSize?: number;
-  maxFiles?: number;
-  /** `dropzone` (default) or a compact button with the file name */
-  variant?: 'dropzone' | 'button';
+  maxSize?: number
   /** Upload state per file, keyed by file name */
-  progress?: Record<string, FileProgress>;
+  progress?: Record<string, FileProgress>
+  /** `dropzone` (default) or a compact button with the file name */
+  variant?: 'button' | 'dropzone'
 }
+
+export interface InputFileSingleOwnProps extends InputFileOwnProps {
+  multiple?: false
+}
+
+export interface InputFileMultipleOwnProps extends InputFileOwnProps {
+  multiple: true
+}
+
 /** Native attributes of the browse button */
-export type InputFileNative = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'>;
+export type InputFileNative = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'>
+
 /** One file: the value is a `File` or `null` */
-export type InputFileSingleProps = InputBaseProps<File | null, HTMLButtonElement, InputFileOwnProps & { multiple?: false }, InputFileNative>;
+export type InputFileSingleProps = InputBaseProps<
+  File | null,
+  HTMLButtonElement,
+  InputFileSingleOwnProps,
+  InputFileNative
+>
+
 /** Several files: the value is a `File[]` */
-export type InputFileMultipleProps = InputBaseProps<File[], HTMLButtonElement, InputFileOwnProps & { multiple: true }, InputFileNative>;
-export type InputFileProps = InputFileSingleProps | InputFileMultipleProps;
+export type InputFileMultipleProps = InputBaseProps<
+  File[],
+  HTMLButtonElement,
+  InputFileMultipleOwnProps,
+  InputFileNative
+>
+
+export type InputFileProps = InputFileSingleProps | InputFileMultipleProps
+
+interface InputFileHostOwnProps extends InputFileOwnProps {
+  multiple?: boolean
+}
 
 // One body for both shapes: the value is a File or null, or an array when `multiple`.
-type InputFileHost = InputBaseProps<File | File[] | null, HTMLButtonElement, InputFileOwnProps & { multiple?: boolean }, InputFileNative>;
+type InputFileHost = InputBaseProps<File | File[] | null, HTMLButtonElement, InputFileHostOwnProps, InputFileNative>
 
-const InputFile = inputField<File | File[] | null, HTMLButtonElement, InputFileHost>(function InputFile(p, ref) {
-  const t = useT();
-  const id = inputId(p), multi = !!p.multiple;
-  const vs = useControlled(p.value, p.defaultValue === undefined ? (multi ? [] : null) : p.defaultValue), setValue = vs[1];
-  const files = fileList(vs[0]);
-  const rs = useState<string[]>([]), rejected = rs[0], setRejected = rs[1];
-  const os = useState(false), over = os[0], setOver = os[1];
-  const input = useRef<HTMLInputElement>(null);
-  const compact = p.variant === 'button';
-  const prog = p.progress || {};
-  const accept = fileAccept(Array.isArray(p.accept) ? p.accept.slice() : undefined);
-  const frozen = p.locked || p.disabled;
+function getInputFileEmpty(props: InputFileHost): File[] | null {
+  return props.multiple ? [] : null
+}
 
-  function mirror(list: File[]) {
-    const el = input.current;
-    if (!el || typeof DataTransfer === 'undefined') return;
-    const cur = Array.from(el.files || []);
-    if (cur.length === list.length && cur.every(function (f, i) { return f === list[i]; })) return;
-    const dt = new DataTransfer();
-    list.forEach(function (f) { dt.items.add(f); });
-    el.files = dt.files;
-  }
-  useEffect(function () { mirror(files); });
+function hasInputFileTypes(event: DragEvent<HTMLElement>): boolean {
+  const types = event.dataTransfer.types || []
 
-  function commit(next: File[]) {
-    const v = multi ? next : (next[0] || null);
-    setValue(v);
-    if (p.onValueChange) p.onValueChange(v);
+  return Array.prototype.indexOf.call(types, 'Files') >= 0
+}
+
+function InputFileField(
+  props: InputFileHost,
+  ref: ForwardedRef<HTMLButtonElement>
+): ReactElement {
+  const {
+    accept,
+    defaultValue,
+    disabled,
+    locked,
+    maxFiles,
+    maxSize,
+    multiple,
+    name,
+    progress: progressProp,
+    required,
+    value: controlledValue,
+    variant,
+    onValueChange
+  } = props
+  const progress = progressProp || {}
+  const t = useT()
+  const id = inputId(props)
+  const isMultiple = Boolean(multiple)
+  const emptyValue = isMultiple ? [] : null
+  const initial = defaultValue === undefined ? emptyValue : defaultValue
+  const [value, setValue] = useControlled(controlledValue, initial)
+  const files = fileList(value)
+  const [rejected, setRejected] = useState<string[]>([])
+  const [isOver, setIsOver] = useState(false)
+  const nativeRef = useRef<HTMLInputElement>(null)
+  const isCompact = variant === 'button'
+  const filter = fileAccept(Array.isArray(accept) ? accept.slice() : undefined)
+  const isFrozen = locked || disabled
+
+  function mirror(list: File[]): void {
+    const element = nativeRef.current
+
+    if (!element || typeof DataTransfer === 'undefined') {
+      return
+    }
+
+    const current = Array.from(element.files || [])
+    const isSame = current.length === list.length && current.every((file, index) => file === list[index])
+
+    if (isSame) {
+      return
+    }
+
+    const transfer = new DataTransfer()
+
+    for (const file of list) {
+      transfer.items.add(file)
+    }
+
+    element.files = transfer.files
   }
-  function add(list: ArrayLike<File>) {
-    if (frozen) return;
-    const base = multi ? files.slice() : [];
-    const limit = multi ? p.maxFiles : 1;
-    const bad: string[] = [];
-    let added = 0;
-    Array.from(list).forEach(function (f) {
-      if (!accept.allows(f)) bad.push(t('fileInput.rejectType', { name: f.name }));
-      else if (p.maxSize != null && f.size > p.maxSize) bad.push(t('fileInput.rejectSize', { name: f.name, size: fileSize(p.maxSize) }));
-      else if (base.some(function (x) { return fileSame(x, f); })) return;
-      else if (limit != null && base.length >= limit) bad.push(limit === 1 ? t('fileInput.rejectOne', { name: f.name }) : t('fileInput.rejectLimit', { name: f.name, n: limit }));
-      else { base.push(f); added++; }
-    });
-    setRejected(bad);
-    if (added) commit(base);
+
+  useEffect(() => {
+    mirror(files)
+  })
+
+  function commit(next: File[]): void {
+    const result = isMultiple ? next : next[0] || null
+
+    setValue(result)
+    onValueChange?.(result)
   }
-  function removeAt(i: number) {
-    if (p.locked) return;
-    setRejected([]);
-    commit(files.filter(function (f, k) { return k !== i; }));
+
+  function add(list: ArrayLike<File>): void {
+    if (isFrozen) {
+      return
+    }
+
+    const base = isMultiple ? files.slice() : []
+    const limit = isMultiple ? maxFiles : 1
+    const sizeLimit = maxSize ?? Infinity
+    const bad: string[] = []
+    let added = 0
+
+    for (const file of Array.from(list)) {
+      if (!filter.allows(file)) {
+        bad.push(t('fileInput.rejectType', { name: file.name }))
+        continue
+      }
+
+      if (file.size > sizeLimit) {
+        bad.push(t('fileInput.rejectSize', {
+          name: file.name,
+          size: fileSize(sizeLimit)
+        }))
+        continue
+      }
+
+      if (base.some((item) => fileSame(item, file))) {
+        continue
+      }
+
+      if (base.length >= (limit ?? Infinity)) {
+        if (limit === 1) {
+          bad.push(t('fileInput.rejectOne', { name: file.name }))
+        } else {
+          bad.push(t('fileInput.rejectLimit', {
+            name: file.name,
+            n: limit
+          }))
+        }
+
+        continue
+      }
+
+      base.push(file)
+      added++
+    }
+
+    setRejected(bad)
+
+    if (added) {
+      commit(base)
+    }
   }
-  function browse() { if (!frozen && input.current) input.current.click(); }
-  function hasFiles(e: DragEvent<HTMLElement>): boolean { return Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') >= 0; }
+
+  function removeAt(index: number): void {
+    if (locked) {
+      return
+    }
+
+    setRejected([])
+    commit(files.filter((item, position) => position !== index))
+  }
+
+  function onBrowse(): void {
+    if (!isFrozen) {
+      nativeRef.current?.click()
+    }
+  }
+
+  function onClearAll(): void {
+    setRejected([])
+    commit([])
+  }
+
+  function onNativeChange(event: ChangeEvent<HTMLInputElement>): void {
+    const selected = Array.from(event.target.files || [])
+
+    event.target.value = ''
+    add(selected)
+    mirror(files)
+  }
+
+  function onDragEnter(event: DragEvent<HTMLDivElement>): void {
+    if (!hasInputFileTypes(event)) {
+      return
+    }
+
+    event.preventDefault()
+
+    if (!isFrozen) {
+      setIsOver(true)
+    }
+  }
+
+  function onDragOver(event: DragEvent<HTMLDivElement>): void {
+    if (!hasInputFileTypes(event)) {
+      return
+    }
+
+    event.preventDefault()
+    event.dataTransfer.dropEffect = isFrozen ? 'none' : 'copy'
+
+    if (!isFrozen) {
+      setIsOver(true)
+    }
+  }
+
+  function onDragLeave(event: DragEvent<HTMLDivElement>): void {
+    const related = event.relatedTarget
+    const isInside = related instanceof Node && event.currentTarget.contains(related)
+
+    if (!isInside) {
+      setIsOver(false)
+    }
+  }
+
+  function onDrop(event: DragEvent<HTMLDivElement>): void {
+    event.preventDefault()
+    setIsOver(false)
+    add(event.dataTransfer.files)
+  }
+
+  function getCompactLabel(): string {
+    if (!files.length) {
+      return t('fileInput.none')
+    }
+
+    if (files.length === 1) {
+      return files[0].name
+    }
+
+    return t('fileInput.count', { n: files.length })
+  }
+
+  function getRemoveLabel(): string {
+    if (files.length === 1) {
+      return t('fileInput.remove', { name: files[0].name })
+    }
+
+    return t('fileInput.removeAll')
+  }
 
   const native = h('input', {
-    type: 'file', ref: input, className: 'gds-file-native', tabIndex: -1, 'aria-hidden': true,
-    name: p.name, accept: accept.attr, multiple: multi, required: p.required || undefined, disabled: p.disabled || undefined,
-    onChange: function (e: ChangeEvent<HTMLInputElement>) {
-      const l = Array.from(e.target.files || []);
-      e.target.value = '';
-      add(l);
-      mirror(files);
-    }
-  });
-  const trigger: ButtonHTMLAttributes<HTMLButtonElement> & RefAttributes<HTMLButtonElement> = { ...pickerAttrs(p, id), ref: ref, 'aria-readonly': undefined, 'aria-disabled': p.locked || undefined, onClick: inputChain(p, 'onClick', browse) };
-
-  let top: ReactElement;
-  if (compact) {
-    const label = !files.length ? t('fileInput.none') : files.length === 1 ? files[0].name : t('fileInput.count', { n: files.length });
-    top = h('div', { className: 'gds-file-btn' },
-      native,
-      h('button', { ...trigger, type: 'button', className: 'gds-btn gds-btn--secondary gds-btn--md' }, h(Icon, { name: 'upload' }), t(multi ? 'fileInput.chooseMany' : 'fileInput.chooseOne')),
-      h('span', { className: cx('gds-file-btn-name', !files.length && 'is-empty'), title: label }, label),
-      files.length > 0 && !p.locked && h(IconButton, {
-        icon: 'close', variant: 'ghost', size: 'sm', disabled: p.disabled,
-        'aria-label': files.length === 1 ? t('fileInput.remove', { name: files[0].name }) : t('fileInput.removeAll'),
-        onClick: function () { setRejected([]); commit([]); }
-      }));
-  } else {
-    top = h('div', {
-      className: cx('gds-drop', over && 'is-over', p.disabled && 'is-disabled'),
-      onDragEnter: function (e: DragEvent<HTMLDivElement>) { if (!hasFiles(e)) return; e.preventDefault(); if (!frozen) setOver(true); },
-      onDragOver: function (e: DragEvent<HTMLDivElement>) {
-        if (!hasFiles(e)) return;
-        e.preventDefault();
-        e.dataTransfer.dropEffect = frozen ? 'none' : 'copy';
-        if (!frozen) setOver(true);
-      },
-      onDragLeave: function (e: DragEvent<HTMLDivElement>) { if (!(e.relatedTarget instanceof Node) || !e.currentTarget.contains(e.relatedTarget)) setOver(false); },
-      onDrop: function (e: DragEvent<HTMLDivElement>) { e.preventDefault(); setOver(false); add(e.dataTransfer.files); }
-    },
-      native,
-      h(Icon, { name: 'upload', className: 'gds-drop-icon' }),
-      h('div', { className: 'gds-drop-text' }, t('fileInput.drop') + ' ',
-        h('button', { ...trigger, type: 'button', className: 'gds-drop-browse' }, t('fileInput.browse'))));
+    ref: nativeRef,
+    accept: filter.attr,
+    'aria-hidden': true,
+    className: 'gds-file-native',
+    disabled: disabled || undefined,
+    multiple: isMultiple,
+    name,
+    required: required || undefined,
+    tabIndex: -1,
+    type: 'file',
+    onChange: onNativeChange
+  })
+  const trigger: ButtonHTMLAttributes<HTMLButtonElement> & RefAttributes<HTMLButtonElement> = {
+    ...pickerAttrs(props, id),
+    ref,
+    'aria-disabled': locked || undefined,
+    'aria-readonly': undefined,
+    onClick: inputChain(props, 'onClick', onBrowse)
   }
 
-  return inputWrap(p, id, h(React.Fragment, null,
-    top,
-    rejected.length > 0 && h('div', { className: 'gds-file-rejected gds-error', role: 'alert' },
-      rejected.map(function (m, i) { return h('p', { key: i }, m); })),
-    !compact && files.length > 0 && h('ul', { className: 'gds-files', 'aria-label': t('fileInput.list') }, files.map(function (f, i) {
-      const s = prog[f.name], busy = s && (s.status === 'uploading' || (!s.status && s.value != null));
-      return h('li', { key: f.name + i, className: 'gds-file' },
-        h(Icon, { name: 'description', className: 'gds-file-icon' }),
-        h('span', { className: 'gds-file-name', title: f.name }, f.name),
-        h('span', { className: 'gds-file-size gds-mono' }, fileSize(f.size)),
-        s && h('span', { className: cx('gds-file-status', s.status === 'done' && 'is-done', s.status === 'error' && 'is-error') },
-          busy && s.value != null && h('span', { className: 'gds-mono gds-tnum' }, Math.round(s.value) + '%'),
-          s.status === 'done' && [h(Icon, { key: 'i', name: 'check' }), s.message || t('fileInput.uploaded')],
-          s.status === 'error' && (s.message || t('fileInput.failed'))),
-        !p.locked && h(IconButton, { icon: 'close', variant: 'ghost', size: 'sm', disabled: p.disabled, 'aria-label': t('fileInput.remove', { name: f.name }), onClick: function () { removeAt(i); } }),
-        busy && h(Progress, { className: 'gds-file-bar', value: s.value, label: t('fileInput.uploading', { name: f.name }) }));
-    }))));
-}, { empty: function (p) { return p.multiple ? [] : null; }, pick: true }) as ForwardRefExoticComponent<InputFileProps & RefAttributes<HTMLButtonElement>>;
-Input.File = InputFile;
+  function renderCompact(): ReactElement {
+    const label = getCompactLabel()
 
-export { InputFile };
+    return h('div', { className: 'gds-file-btn' },
+      native,
+      h('button', {
+        ...trigger,
+        className: 'gds-btn gds-btn--secondary gds-btn--md',
+        type: 'button'
+      },
+        h(Icon, { name: 'upload' }),
+        t(isMultiple ? 'fileInput.chooseMany' : 'fileInput.chooseOne')
+      ),
+      h('span', {
+        className: cx('gds-file-btn-name', !files.length && 'is-empty'),
+        title: label
+      }, label),
+      files.length > 0 && !locked && h(IconButton, {
+        'aria-label': getRemoveLabel(),
+        disabled,
+        icon: 'close',
+        size: 'sm',
+        variant: 'ghost',
+        onClick: onClearAll
+      })
+    )
+  }
+
+  function renderDropzone(): ReactElement {
+    const dropText = `${t('fileInput.drop')} `
+
+    return h('div', {
+      className: cx('gds-drop', isOver && 'is-over', disabled && 'is-disabled'),
+      onDragEnter,
+      onDragLeave,
+      onDragOver,
+      onDrop
+    },
+      native,
+      h(Icon, {
+        className: 'gds-drop-icon',
+        name: 'upload'
+      }),
+      h('div', { className: 'gds-drop-text' },
+        dropText,
+        h('button', {
+          ...trigger,
+          className: 'gds-drop-browse',
+          type: 'button'
+        }, t('fileInput.browse'))
+      )
+    )
+  }
+
+  function renderStatus(state: FileProgress, isBusy: boolean): ReactElement {
+    const hasValue = state.value !== undefined && state.value !== null
+    const doneIcon = h(Icon, {
+      key: 'i',
+      name: 'check'
+    })
+
+    const className = cx(
+      'gds-file-status',
+      state.status === 'done' && 'is-done',
+      state.status === 'error' && 'is-error'
+    )
+
+    return h('span', { className },
+      isBusy && hasValue && h('span', { className: 'gds-mono gds-tnum' }, `${Math.round(state.value ?? 0)}%`),
+      state.status === 'done' && [doneIcon, state.message || t('fileInput.uploaded')],
+      state.status === 'error' && (state.message || t('fileInput.failed'))
+    )
+  }
+
+  function renderFile(file: File, index: number): ReactElement {
+    const state = progress[file.name]
+    const stateValue = state?.value
+    const hasStateValue = stateValue !== undefined && stateValue !== null
+    const isUploading = state?.status === 'uploading'
+    const isPending = state !== undefined && !state.status && hasStateValue
+    const isBusy = isUploading || isPending
+
+    function onRemove(): void {
+      removeAt(index)
+    }
+
+    return h('li', {
+      key: file.name + index,
+      className: 'gds-file'
+    },
+      h(Icon, {
+        className: 'gds-file-icon',
+        name: 'description'
+      }),
+      h('span', {
+        className: 'gds-file-name',
+        title: file.name
+      }, file.name),
+      h('span', { className: 'gds-file-size gds-mono' }, fileSize(file.size)),
+      state && renderStatus(state, isBusy),
+      !locked && h(IconButton, {
+        'aria-label': t('fileInput.remove', { name: file.name }),
+        disabled,
+        icon: 'close',
+        size: 'sm',
+        variant: 'ghost',
+        onClick: onRemove
+      }),
+      isBusy && h(Progress, {
+        className: 'gds-file-bar',
+        label: t('fileInput.uploading', { name: file.name }),
+        value: stateValue
+      })
+    )
+  }
+
+  function renderRejected(message: string, index: number): ReactElement {
+    return h('p', { key: index }, message)
+  }
+
+  const top = isCompact ? renderCompact() : renderDropzone()
+
+  return inputWrap(props, id, h(React.Fragment, null,
+    top,
+    rejected.length > 0 && h('div', {
+      className: 'gds-file-rejected gds-error',
+      role: 'alert'
+    },
+      rejected.map(renderRejected)
+    ),
+    !isCompact && files.length > 0 && h('ul', {
+      'aria-label': t('fileInput.list'),
+      className: 'gds-files'
+    },
+      files.map(renderFile)
+    )
+  ))
+}
+
+const InputFile = inputField<File | File[] | null, HTMLButtonElement, InputFileHost>(
+  InputFileField,
+  {
+    empty: getInputFileEmpty,
+    pick: true
+  }
+) as ForwardRefExoticComponent<InputFileProps & RefAttributes<HTMLButtonElement>>
+
+Input.File = InputFile
+
+export { InputFile }

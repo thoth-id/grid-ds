@@ -1,91 +1,268 @@
-import { audioBands, audioClamp, audioDb, audioVisible } from '../../../core/lib/audio';
-import { cx } from '../../../core/lib/utils';
-import { useT } from '../../shared/i18n';
-import { h, useEffect, useRef, useState } from '../../shared/react';
-import type { CSSProperties, ReactElement, ReactNode } from 'react';
+import { audioBands, audioClamp, audioDb, audioVisible } from '../../../core/lib/audio'
+import { cx } from '../../../core/lib/utils'
+import { useT } from '../../shared/i18n'
+import { h, useEffect, useRef, useState } from '../../shared/react'
+import type { CSSProperties, ReactElement, ReactNode } from 'react'
 
 export interface SpectrumProps {
-  bins?: number[];
-  analyser?: AnalyserNode;
-  sampleRate?: number;
-  mode?: 'bars' | 'line';
-  min?: number;
-  max?: number;
-  fMin?: number;
-  fMax?: number;
-  bands?: number;
-  height?: number;
-  label?: string;
-  className?: string;
+  analyser?: AnalyserNode
+  bands?: number
+  bins?: number[]
+  className?: string
+  fMax?: number
+  fMin?: number
+  height?: number
+  label?: string
+  max?: number
+  min?: number
+  mode?: 'bars' | 'line'
+  sampleRate?: number
 }
 
-function Spectrum(p: SpectrumProps): ReactElement {
-  const t = useT();
-  const min = p.min != null ? p.min : -80, max = p.max != null ? p.max : 0;
-  const line = p.mode === 'line';
-  const [live, setLive] = useState<{ bins: number[]; rate: number } | null>(null);
-  const root = useRef<HTMLDivElement>(null);
-  const an = p.analyser;
-  useEffect(() => {
-    if (!an) { setLive(null); return; }
-    const buf = new Float32Array(an.frequencyBinCount);
-    let raf = 0;
-    function frame() {
-      an!.getFloatFrequencyData(buf);
-      setLive({ bins: Array.from(buf), rate: an!.context.sampleRate });
-      raf = requestAnimationFrame(frame);
-    }
-    const stop = audioVisible(root.current!, (on) => {
-      if (on && !raf) raf = requestAnimationFrame(frame);
-      if (!on && raf) { cancelAnimationFrame(raf); raf = 0; }
-    });
-    return () => { stop(); cancelAnimationFrame(raf); };
-  }, [an]);
+interface SpectrumLive {
+  bins: number[]
+  rate: number
+}
 
-  const bins = live ? live.bins : p.bins || [], rate = live ? live.rate : p.sampleRate || 48000;
-  const fmin = p.fMin || 20, fmax = Math.min(p.fMax || 20000, rate / 2);
-  const n = p.bands || (line ? 120 : 48);
-  const vals = bins.length > 1 ? audioBands(bins, rate, n, fmin, fmax, min) : [];
-  const span = Math.log(fmax / fmin);
-  const px = (f: number) => Math.log(f / fmin) / span;
-  const fr = (v: number) => audioClamp((v - min) / (max - min), 0, 1);
-  let hi = 0;
-  vals.forEach((v, i) => { if (v > vals[hi]) hi = i; });
-  const peakF = vals.length ? fmin * Math.pow(fmax / fmin, (hi + 0.5) / n) : 0;
-  const summary = vals.length && vals[hi] > min ? t('spectrum.peak', { freq: peakF >= 1000 ? (peakF / 1000).toFixed(1) + ' kHz' : Math.round(peakF) + ' Hz', level: audioDb(vals[hi], min - 1) }) : t('spectrum.none');
-  const freqs = [100, 1000, 10000].filter((f) => f > fmin && f < fmax);
-  const rows: number[] = [];
-  for (let d = max; d >= min; d -= 20) rows.push(d);
+type SpectrumVars = CSSProperties & Record<`--${string}`, string | number>
 
-  let shape: ReactNode;
-  if (line) {
-    shape = vals.length ? h('polyline', {
-      className: 'gds-spec-line', fill: 'none',
-      points: vals.map((v, i) => ((i + 0.5) / n * 1000).toFixed(1) + ',' + ((1 - fr(v)) * 100).toFixed(2)).join(' ')
-    }) : null;
-  } else {
-    shape = vals.map((v, i) => {
-      const f = fr(v) * 100;
-      return h('rect', { key: i, className: 'gds-spec-bar', x: (i * 1000 / n + 0.75).toFixed(2), width: (1000 / n - 1.5).toFixed(2), y: (100 - f).toFixed(2), height: f.toFixed(2) });
-    });
+function getSpectrumFrequency(frequency: number): string {
+  if (frequency >= 1000) {
+    return `${(frequency / 1000).toFixed(1)} kHz`
   }
-  const style: CSSProperties & Record<`--${string}`, string | number> = { '--h': (p.height || 160) + 'px' };
+
+  return `${Math.round(frequency)} Hz`
+}
+
+function Spectrum(props: SpectrumProps): ReactElement {
+  const {
+    analyser,
+    bands,
+    bins: binsProp,
+    className,
+    fMax,
+    fMin,
+    height,
+    label,
+    max: maxProp,
+    min: minProp,
+    mode,
+    sampleRate
+  } = props
+  const t = useT()
+  const min = minProp ?? -80
+  const max = maxProp ?? 0
+  const isLine = mode === 'line'
+  const [live, setLive] = useState<SpectrumLive | null>(null)
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!analyser) {
+      setLive(null)
+
+      return
+    }
+
+    const element = rootRef.current
+
+    if (!element) {
+      return
+    }
+
+    const source = analyser
+    const buffer = new Float32Array(source.frequencyBinCount)
+    let raf = 0
+
+    function frame(): void {
+      source.getFloatFrequencyData(buffer)
+      setLive({
+        bins: Array.from(buffer),
+        rate: source.context.sampleRate
+      })
+      raf = requestAnimationFrame(frame)
+    }
+
+    const stop = audioVisible(element, (isVisible) => {
+      if (isVisible && !raf) {
+        raf = requestAnimationFrame(frame)
+      }
+
+      if (!isVisible && raf) {
+        cancelAnimationFrame(raf)
+        raf = 0
+      }
+    })
+
+    return () => {
+      stop()
+      cancelAnimationFrame(raf)
+    }
+  }, [analyser])
+
+  const bins = live ? live.bins : binsProp || []
+  const rate = live ? live.rate : sampleRate || 48000
+  const fmin = fMin || 20
+  const fmax = Math.min(fMax || 20000, rate / 2)
+  const count = bands || (isLine ? 120 : 48)
+  const hasBins = bins.length > 1
+  const values = hasBins ? audioBands(bins, rate, count, fmin, fmax, min) : []
+  const span = Math.log(fmax / fmin)
+  const hasValues = values.length > 0
+  let highest = 0
+
+  for (let index = 0; index < values.length; index++) {
+    if (values[index] > values[highest]) {
+      highest = index
+    }
+  }
+
+  function getX(frequency: number): number {
+    return Math.log(frequency / fmin) / span
+  }
+
+  function getFraction(level: number): number {
+    return audioClamp((level - min) / (max - min), 0, 1)
+  }
+
+  const peakFrequency = hasValues
+    ? fmin * Math.pow(fmax / fmin, (highest + 0.5) / count)
+    : 0
+  let summary = t('spectrum.none')
+
+  if (hasValues && values[highest] > min) {
+    summary = t('spectrum.peak', {
+      freq: getSpectrumFrequency(peakFrequency),
+      level: audioDb(values[highest], min - 1)
+    })
+  }
+
+  const freqs = [100, 1000, 10000].filter((freq) => freq > fmin && freq < fmax)
+  const rows: number[] = []
+
+  for (let level = max; level >= min; level -= 20) {
+    rows.push(level)
+  }
+
+  function formatPoint(level: number, index: number): string {
+    const x = ((index + 0.5) / count * 1000).toFixed(1)
+    const y = ((1 - getFraction(level)) * 100).toFixed(2)
+
+    return `${x},${y}`
+  }
+
+  function renderBar(level: number, index: number): ReactElement {
+    const fraction = getFraction(level) * 100
+
+    return h('rect', {
+      key: index,
+      className: 'gds-spec-bar',
+      height: fraction.toFixed(2),
+      width: (1000 / count - 1.5).toFixed(2),
+      x: (index * 1000 / count + 0.75).toFixed(2),
+      y: (100 - fraction).toFixed(2)
+    })
+  }
+
+  function renderShape(): ReactNode {
+    if (!isLine) {
+      return values.map(renderBar)
+    }
+
+    if (!hasValues) {
+      return null
+    }
+
+    return h('polyline', {
+      className: 'gds-spec-line',
+      fill: 'none',
+      points: values.map(formatPoint).join(' ')
+    })
+  }
+
+  function renderRowLabel(level: number): ReactElement {
+    return h('span', {
+      key: level,
+      style: { top: `${(1 - getFraction(level)) * 100}%` }
+    },
+      level
+    )
+  }
+
+  function renderRowLine(level: number): ReactElement {
+    const y = (1 - getFraction(level)) * 100
+
+    return h('line', {
+      key: `y${level}`,
+      className: 'gds-spec-grid',
+      x1: 0,
+      x2: 1000,
+      y1: y,
+      y2: y
+    })
+  }
+
+  function renderFreqLine(freq: number): ReactElement {
+    const x = getX(freq) * 1000
+
+    return h('line', {
+      key: `x${freq}`,
+      className: 'gds-spec-grid',
+      x1: x,
+      x2: x,
+      y1: 0,
+      y2: 100
+    })
+  }
+
+  function renderFreqLabel(freq: number): ReactElement {
+    return h('span', {
+      key: freq,
+      style: { left: `${getX(freq) * 100}%` }
+    },
+      freq >= 1000 ? `${freq / 1000}k` : freq
+    )
+  }
+
+  const style: SpectrumVars = { '--h': `${height || 160}px` }
+  const shape = renderShape()
 
   return h('div', {
-    ref: root, role: 'img', 'aria-label': t('spectrum.summary', { label: p.label || t('spectrum.label'), summary: summary }),
-    className: cx('gds-spec', p.className), style: style
+    ref: rootRef,
+    'aria-label': t('spectrum.summary', {
+      label: label || t('spectrum.label'),
+      summary
+    }),
+    className: cx('gds-spec', className),
+    role: 'img',
+    style
   },
-    h('div', { className: 'gds-spec-y', 'aria-hidden': true }, rows.map((d) => {
-      return h('span', { key: d, style: { top: (1 - fr(d)) * 100 + '%' } }, d);
-    })),
-    h('div', { className: 'gds-spec-plot', 'aria-hidden': true },
-      h('svg', { viewBox: '0 0 1000 100', preserveAspectRatio: 'none', focusable: 'false' },
-        rows.map((d) => h('line', { key: 'y' + d, className: 'gds-spec-grid', x1: 0, x2: 1000, y1: (1 - fr(d)) * 100, y2: (1 - fr(d)) * 100 })),
-        freqs.map((f) => h('line', { key: 'x' + f, className: 'gds-spec-grid', x1: px(f) * 1000, x2: px(f) * 1000, y1: 0, y2: 100 })),
-        shape)),
-    h('div', { className: 'gds-spec-x', 'aria-hidden': true }, freqs.map((f) => {
-      return h('span', { key: f, style: { left: px(f) * 100 + '%' } }, f >= 1000 ? f / 1000 + 'k' : f);
-    })));
+    h('div', {
+      'aria-hidden': true,
+      className: 'gds-spec-y'
+    },
+      rows.map(renderRowLabel)
+    ),
+    h('div', {
+      'aria-hidden': true,
+      className: 'gds-spec-plot'
+    },
+      h('svg', {
+        focusable: 'false',
+        preserveAspectRatio: 'none',
+        viewBox: '0 0 1000 100'
+      },
+        rows.map(renderRowLine),
+        freqs.map(renderFreqLine),
+        shape
+      )
+    ),
+    h('div', {
+      'aria-hidden': true,
+      className: 'gds-spec-x'
+    },
+      freqs.map(renderFreqLabel)
+    )
+  )
 }
 
-export { Spectrum };
+export { Spectrum }

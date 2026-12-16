@@ -8,18 +8,18 @@ Props:
 
 ```ts
 export interface NotificationPromptProps {
-  title?: string;
+  className?: string;
   description?: string;
-  vapidPublicKey?: string;
-  serviceWorkerUrl?: string;
-  state?: 'default' | 'granted' | 'denied' | 'unsupported' | 'needs-install';
-  platform?: PwaPlatform;
   dismissDays?: number;
+  platform?: PwaPlatform;
+  serviceWorkerUrl?: string;
+  state?: NotificationPromptState;
   storageKey?: string;
+  title?: string;
+  vapidPublicKey?: string;
+  onError?: (error: unknown) => void;
   onPermission?: (permission: PwaPermission) => void;
   onSubscribe?: (subscription: PwaPushSubscription) => void;
-  onError?: (error: unknown) => void;
-  className?: string;
 }
 ```
 

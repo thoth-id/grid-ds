@@ -8,14 +8,14 @@ Props:
 
 ```ts
 export interface SparklineProps {
+  className?: string;
   data: number[];
-  height?: number;
-  showLast?: boolean;
   format?: (value: number) => string;
+  height?: number;
+  label?: string;
   /** BCP 47 tag. Defaults to the GridProvider locale. */
   locale?: string;
-  label?: string;
-  className?: string;
+  showLast?: boolean;
 }
 ```
 

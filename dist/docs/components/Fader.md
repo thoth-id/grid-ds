@@ -8,24 +8,24 @@ Props:
 
 ```ts
 export interface FaderProps {
-  unit?: 'db' | 'percent';
-  value?: number;
+  className?: string;
   defaultValue?: number;
-  onChange?: (value: number) => void;
-  min?: number;
-  max?: number;
-  step?: number;
-  ticks?: number[];
-  orientation?: 'vertical' | 'horizontal';
-  length?: number;
+  disabled?: boolean;
+  format?: (value: number) => ReactNode;
+  id?: string;
   label?: string;
+  length?: number;
+  max?: number;
   meter?: MeterValue;
   meterProps?: Partial<Omit<MeterProps, 'value' | 'orientation' | 'length'>>;
-  format?: (value: number) => ReactNode;
+  min?: number;
+  orientation?: 'vertical' | 'horizontal';
   showValue?: boolean;
-  disabled?: boolean;
-  id?: string;
-  className?: string;
+  step?: number;
+  ticks?: number[];
+  unit?: 'db' | 'percent';
+  value?: number;
+  onChange?: (value: number) => void;
 }
 ```
 

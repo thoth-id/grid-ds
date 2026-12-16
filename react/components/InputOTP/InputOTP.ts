@@ -1,88 +1,262 @@
-import { Input } from '../Input/Input';
-import { useControlled } from '../../shared/hooks';
-import { useT } from '../../shared/i18n';
-import { inputAttrs, inputCall, inputField, inputHidden, inputId, inputRef, inputWrap } from '../../shared/input';
-import type { InputBaseProps, InputTextNative } from '../../shared/input';
-import { React, h, useEffect, useRef } from '../../shared/react';
-import type { ChangeEvent, FocusEvent, ForwardRefExoticComponent, InputHTMLAttributes, KeyboardEvent, RefAttributes } from 'react';
+import { Input } from '../Input/Input'
+import { useControlled } from '../../shared/hooks'
+import { useT } from '../../shared/i18n'
+import { inputAttrs, inputCall, inputField, inputHidden, inputId, inputRef, inputWrap } from '../../shared/input'
+import type { InputBaseProps, InputTextNative } from '../../shared/input'
+import { React, h, useEffect, useRef } from '../../shared/react'
+import type {
+  ChangeEvent,
+  FocusEvent,
+  ForwardedRef,
+  ForwardRefExoticComponent,
+  InputHTMLAttributes,
+  KeyboardEvent,
+  ReactElement,
+  RefAttributes
+} from 'react'
 
-export type InputOTPProps = InputBaseProps<string, HTMLInputElement, {
-  /** Number of cells. Default 6 */
-  length?: number;
+export interface InputOTPOwnProps {
   /** Splits the cells with a dash: 3 gives 123-456 */
-  groupSize?: number;
+  groupSize?: number
+  /** Number of cells. Default 6 */
+  length?: number
   /** Characters accepted. Default `numeric` */
-  pattern?: 'numeric' | 'alphanumeric';
-  onComplete?: (value: string) => void;
-}, InputTextNative>;
+  pattern?: 'alphanumeric' | 'numeric'
+  onComplete?: (value: string) => void
+}
 
-const InputOTP: ForwardRefExoticComponent<InputOTPProps & RefAttributes<HTMLInputElement>> = inputField<string, HTMLInputElement, InputOTPProps>(function InputOTP(p, ref) {
-  const t = useT();
-  const len = p.length || 6, id = inputId(p);
-  const alnum = p.pattern === 'alphanumeric';
-  const vs = useControlled(p.value, p.defaultValue || ''), value = vs[0], setValue = vs[1];
-  const refs = useRef<(HTMLInputElement | null)[]>([]), first = useRef<HTMLInputElement | null>(null), setFirst = inputRef(ref, first), pending = useRef<number | null>(null);
-  useEffect(function () { if (pending.current != null) { focusAt(pending.current); pending.current = null; } }, [value]);
-  function clean(s: string): string { return (alnum ? s.replace(/[^0-9a-z]/gi, '').toUpperCase() : s.replace(/\D/g, '')); }
-  function update(v: string) {
-    v = v.slice(0, len);
-    setValue(v);
-    if (p.onValueChange) p.onValueChange(v);
-    if (v.length === len && p.onComplete) p.onComplete(v);
+export type InputOTPProps = InputBaseProps<string, HTMLInputElement, InputOTPOwnProps, InputTextNative>
+
+type InputOTPCellAttrs = InputHTMLAttributes<HTMLInputElement>
+  & RefAttributes<HTMLInputElement>
+  & { 'data-testid'?: undefined }
+
+function cleanInputOTP(text: string, isAlphanumeric: boolean): string {
+  if (isAlphanumeric) {
+    return text.replace(/[^0-9a-z]/gi, '').toUpperCase()
   }
-  function focusAt(i: number) { const at = Math.max(0, Math.min(len - 1, i)), el = at === 0 ? first.current : refs.current[at]; if (el) { el.focus(); el.select(); } }
-  function onChange(i: number, e: ChangeEvent<HTMLInputElement>) {
-    if (p.locked) return;
-    let s = clean(e.target.value), old = value.charAt(i);
-    if (!s) {
-      if (!e.target.value && old) update(value.slice(0, i) + value.slice(i + 1));
-      return;
+
+  return text.replace(/\D/g, '')
+}
+
+function getInputOTPGroups(length: number, size: number): number[][] {
+  const cells: number[] = []
+  const groups: number[][] = []
+
+  for (let index = 0; index < length; index++) {
+    cells.push(index)
+  }
+
+  for (let start = 0; start < length; start += size) {
+    groups.push(cells.slice(start, start + size))
+  }
+
+  return groups
+}
+
+function InputOTPField(
+  props: InputOTPProps,
+  ref: ForwardedRef<HTMLInputElement>
+): ReactElement {
+  const {
+    defaultValue,
+    disabled,
+    error,
+    groupSize,
+    hint,
+    label,
+    length,
+    locked,
+    name,
+    pattern,
+    value: controlledValue,
+    onComplete,
+    onValueChange
+  } = props
+  const t = useT()
+  const cellCount = length || 6
+  const id = inputId(props)
+  const isAlphanumeric = pattern === 'alphanumeric'
+  const ariaLabel = props['aria-label']
+  const [value, setValue] = useControlled(controlledValue, defaultValue || '')
+  const cellRefs = useRef<(HTMLInputElement | null)[]>([])
+  const firstRef = useRef<HTMLInputElement | null>(null)
+  const setFirst = inputRef(ref, firstRef)
+  const pendingRef = useRef<number | null>(null)
+  const groups = getInputOTPGroups(cellCount, groupSize || cellCount)
+
+  useEffect(() => {
+    if (pendingRef.current !== null) {
+      focusAt(pendingRef.current)
+      pendingRef.current = null
     }
-    if (old && s.length > 1 && s.charAt(0) === old) s = s.slice(1);
-    const at = Math.min(i, value.length);
-    pending.current = at + s.length;
-    update(value.slice(0, at) + s + value.slice(at + s.length));
-  }
-  function onKey(i: number, e: KeyboardEvent<HTMLInputElement>) {
-    inputCall(p, 'onKeyDown', e);
-    if (e.key === 'Backspace') {
-      e.preventDefault();
-      if (p.locked) return;
-      if (i < value.length) { update(value.slice(0, i) + value.slice(i + 1)); }
-      else if (i > 0) { pending.current = i - 1; update(value.slice(0, i - 1)); }
+  }, [value])
+
+  function update(text: string): void {
+    const next = text.slice(0, cellCount)
+
+    setValue(next)
+    onValueChange?.(next)
+
+    if (next.length === cellCount && onComplete) {
+      onComplete(next)
     }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); focusAt(i - 1); }
-    else if (e.key === 'ArrowRight') { e.preventDefault(); focusAt(Math.min(i + 1, value.length)); }
   }
-  const size = p.groupSize || len, cells: number[] = [];
-  for (let i = 0; i < len; i++) cells.push(i);
-  const groups: number[][] = [];
-  for (let g = 0; g < len; g += size) groups.push(cells.slice(g, g + size));
 
-  return inputWrap(p, id, h('div', { className: 'gds-otp', role: 'group', 'aria-label': p['aria-label'] || (p.label ? undefined : t('otp.label')), 'aria-labelledby': !p['aria-label'] && p.label ? id + '-label' : undefined, 'aria-describedby': (p.error || p.hint) ? id + '-d' : undefined, 'data-testid': p['data-testid'] },
-    groups.map(function (cellsOf, gi) {
-      return h(React.Fragment, { key: gi },
-        gi > 0 && h('span', { className: 'gds-otp-sep', 'aria-hidden': true }),
-        h('div', { className: 'gds-otp-group' }, cellsOf.map(function (ci) {
-          const attrs: InputHTMLAttributes<HTMLInputElement> & RefAttributes<HTMLInputElement> & { 'data-testid'?: undefined } = {
-            ...inputAttrs(p, id, { inputMode: alnum ? 'text' : 'numeric' }),
-            id: ci === 0 ? id : undefined,
-            key: ci, ref: ci === 0 ? setFirst : function (el: HTMLInputElement | null) { refs.current[ci] = el; },
-            className: 'gds-input gds-otp-cell', value: value.charAt(ci),
-            name: undefined, placeholder: undefined, autoComplete: ci === 0 ? 'one-time-code' : 'off', 'aria-label': t('otp.character', { i: ci + 1, n: len }),
-            'data-testid': undefined, 'aria-describedby': undefined,
-            onFocus: function (e: FocusEvent<HTMLInputElement>) {
-              if (ci > value.length) focusAt(value.length); else e.target.select();
-              inputCall(p, 'onFocus', e);
-            },
-            onChange: function (e: ChangeEvent<HTMLInputElement>) { onChange(ci, e); },
-            onKeyDown: function (e: KeyboardEvent<HTMLInputElement>) { onKey(ci, e); }
-          };
-          return h('input', attrs);
-        })));
-    }),
-    inputHidden(p.name, value, p.disabled)));
-}, { empty: '' });
-Input.OTP = InputOTP;
+  function focusAt(index: number): void {
+    const at = Math.max(0, Math.min(cellCount - 1, index))
+    const element = at === 0 ? firstRef.current : cellRefs.current[at]
 
-export { InputOTP };
+    if (element) {
+      element.focus()
+      element.select()
+    }
+  }
+
+  function onCellChange(index: number, event: ChangeEvent<HTMLInputElement>): void {
+    if (locked) {
+      return
+    }
+
+    const typed = event.target.value
+    const old = value.charAt(index)
+    let text = cleanInputOTP(typed, isAlphanumeric)
+
+    if (!text) {
+      if (!typed && old) {
+        update(value.slice(0, index) + value.slice(index + 1))
+      }
+
+      return
+    }
+
+    if (old && text.length > 1 && text.charAt(0) === old) {
+      text = text.slice(1)
+    }
+
+    const at = Math.min(index, value.length)
+
+    pendingRef.current = at + text.length
+    update(value.slice(0, at) + text + value.slice(at + text.length))
+  }
+
+  function onCellKeyDown(index: number, event: KeyboardEvent<HTMLInputElement>): void {
+    inputCall(props, 'onKeyDown', event)
+
+    switch (event.key) {
+      case 'Backspace':
+        event.preventDefault()
+
+        if (locked) {
+          return
+        }
+
+        if (index < value.length) {
+          update(value.slice(0, index) + value.slice(index + 1))
+        } else if (index > 0) {
+          pendingRef.current = index - 1
+          update(value.slice(0, index - 1))
+        }
+
+        break
+
+      case 'ArrowLeft':
+        event.preventDefault()
+        focusAt(index - 1)
+        break
+
+      case 'ArrowRight':
+        event.preventDefault()
+        focusAt(Math.min(index + 1, value.length))
+        break
+    }
+  }
+
+  function getLabel(): string | undefined {
+    if (ariaLabel) {
+      return ariaLabel
+    }
+
+    if (label) {
+      return undefined
+    }
+
+    return t('otp.label')
+  }
+
+  function renderCell(index: number): ReactElement {
+    function setCell(element: HTMLInputElement | null): void {
+      cellRefs.current[index] = element
+    }
+
+    function onFocus(event: FocusEvent<HTMLInputElement>): void {
+      if (index > value.length) {
+        focusAt(value.length)
+      } else {
+        event.target.select()
+      }
+
+      inputCall(props, 'onFocus', event)
+    }
+
+    function onChange(event: ChangeEvent<HTMLInputElement>): void {
+      onCellChange(index, event)
+    }
+
+    function onKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
+      onCellKeyDown(index, event)
+    }
+
+    const attrs: InputOTPCellAttrs = {
+      ...inputAttrs(props, id, { inputMode: isAlphanumeric ? 'text' : 'numeric' }),
+      key: index,
+      ref: index === 0 ? setFirst : setCell,
+      'aria-describedby': undefined,
+      'aria-label': t('otp.character', {
+        i: index + 1,
+        n: cellCount
+      }),
+      autoComplete: index === 0 ? 'one-time-code' : 'off',
+      className: 'gds-input gds-otp-cell',
+      'data-testid': undefined,
+      id: index === 0 ? id : undefined,
+      name: undefined,
+      placeholder: undefined,
+      value: value.charAt(index),
+      onChange,
+      onFocus,
+      onKeyDown
+    }
+
+    return h('input', attrs)
+  }
+
+  function renderGroup(cells: number[], groupIndex: number): ReactElement {
+    return h(React.Fragment, { key: groupIndex },
+      groupIndex > 0 && h('span', {
+        'aria-hidden': true,
+        className: 'gds-otp-sep'
+      }),
+      h('div', { className: 'gds-otp-group' }, cells.map(renderCell))
+    )
+  }
+
+  return inputWrap(props, id, h('div', {
+    'aria-describedby': error || hint ? `${id}-d` : undefined,
+    'aria-label': getLabel(),
+    'aria-labelledby': !ariaLabel && label ? `${id}-label` : undefined,
+    className: 'gds-otp',
+    'data-testid': props['data-testid'],
+    role: 'group'
+  },
+    groups.map(renderGroup),
+    inputHidden(name, value, disabled)
+  ))
+}
+
+const InputOTP: ForwardRefExoticComponent<InputOTPProps & RefAttributes<HTMLInputElement>> =
+  inputField<string, HTMLInputElement, InputOTPProps>(InputOTPField, { empty: '' })
+
+Input.OTP = InputOTP
+
+export { InputOTP }

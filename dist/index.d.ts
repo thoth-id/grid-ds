@@ -45,34 +45,39 @@ type IconName = keyof typeof ICONS | (typeof fontIconNames)[number] | (string & 
 /** The names that autocomplete: the short Grid names and the ones in the icon font list of `core/base.css`. */
 export declare const iconNames: readonly IconName[];
 interface IconProps {
+  className?: string;
   name: IconName;
   /** Font size in px. Default 16 */
   size?: number;
-  className?: string;
 }
 /** A Material Symbols Sharp glyph. Hidden from assistive tech: put a label on the control around it. */
-declare function Icon(p: IconProps): ReactElement;
+declare function Icon(props: IconProps): ReactElement;
 type FormValues = Record<string, unknown>;
 interface FormRuleOption<T> {
-  value: T;
   /** Replaces the built-in message */
   message?: string;
+  value: T;
 }
+interface FormRuleMessage {
+  message?: string;
+}
+type FormRuleBound = number | string | FormRuleOption<number | string>;
+type FormRuleEmail = boolean | string | FormRuleMessage;
+type FormRulePattern = RegExp | string | FormRuleOption<RegExp>;
 type FormValidateResult = string | boolean | null | undefined | void;
 interface FormRules {
-  /** `true`, or the message to show. Empty text, `null`, `false` and empty lists fail */
-  required?: boolean | string;
-  minLength?: number | FormRuleOption<number>;
+  /** `true`, or the message to show */
+  email?: FormRuleEmail;
+  /** Numbers compare as numbers; strings (ISO dates) as text */
+  max?: FormRuleBound;
   maxLength?: number | FormRuleOption<number>;
   /** Numbers compare as numbers; strings (ISO dates) as text */
-  min?: number | string | FormRuleOption<number | string>;
-  max?: number | string | FormRuleOption<number | string>;
+  min?: FormRuleBound;
+  minLength?: number | FormRuleOption<number>;
   /** A RegExp, or a pattern string (from JSON) */
-  pattern?: RegExp | string | FormRuleOption<RegExp>;
-  /** `true`, or the message to show */
-  email?: boolean | string | {
-    message?: string;
-  };
+  pattern?: FormRulePattern;
+  /** `true`, or the message to show. Empty text, `null`, `false` and empty lists fail */
+  required?: boolean | string;
   /** Return the error message, or nothing when valid. May return a promise; it runs 300ms after the last change (at once on blur and submit) and only the latest call counts. `values` is the whole form, nested */
   validate?: (value: unknown, values: FormValues) => FormValidateResult | Promise<FormValidateResult>;
 }
@@ -82,27 +87,27 @@ interface FormServerErrors {
   formError?: string;
 }
 interface FormHelpers<I = FormValues> {
-  setFieldError: (path: string, message?: string) => void;
-  setFormError: (message?: string) => void;
-  setValue: (path: string, value: unknown) => void;
   /** The raw values of the mounted fields, before any schema parsing */
   getValues: () => I;
   reset: () => void;
+  setFieldError: (path: string, message?: string) => void;
+  setFormError: (message?: string) => void;
+  setValue: (path: string, value: unknown) => void;
 }
 /** Standard Schema v1 (standardschema.dev), copied here so Grid needs no dependency. zod, valibot and arktype implement it. */
 interface StandardSchemaV1<Input = unknown, Output = Input> {
   readonly '~standard': StandardSchemaV1Props<Input, Output>;
 }
 interface StandardSchemaV1Props<Input = unknown, Output = Input> {
-  readonly version: 1;
-  readonly vendor: string;
-  readonly validate: (value: unknown) => StandardSchemaV1Result<Output> | Promise<StandardSchemaV1Result<Output>>;
   readonly types?: StandardSchemaV1Types<Input, Output> | undefined;
+  readonly validate: (value: unknown) => StandardSchemaV1Result<Output> | Promise<StandardSchemaV1Result<Output>>;
+  readonly vendor: string;
+  readonly version: 1;
 }
 type StandardSchemaV1Result<Output> = StandardSchemaV1Success<Output> | StandardSchemaV1Failure;
 interface StandardSchemaV1Success<Output> {
-  readonly value: Output;
   readonly issues?: undefined;
+  readonly value: Output;
 }
 interface StandardSchemaV1Failure {
   readonly issues: ReadonlyArray<StandardSchemaV1Issue>;
@@ -131,30 +136,30 @@ interface UseFieldOptions<T> {
   id?: string;
   /** Name shown in the error summary */
   label?: string;
-  rules?: FormRules;
   /** The error shows on change instead of on blur (controls without typing) */
   pick?: boolean;
+  rules?: FormRules;
 }
 interface FieldState<T> {
-  id: string;
-  /** Full path, with the enclosing Scope and List: `telefones[0].numero` */
-  name: string;
-  value: T;
-  setValue: (value: T) => void;
-  onBlur: () => void;
-  /** The error to show now, if any */
-  error: string | undefined;
   /** An async rule is running */
   checking: boolean;
   /** True while the form submits */
   disabled: boolean;
+  /** The error to show now, if any */
+  error: string | undefined;
+  id: string;
   invalid: boolean;
+  /** Full path, with the enclosing Scope and List: `telefones[0].numero` */
+  name: string;
+  setValue: (value: T) => void;
+  value: T;
+  onBlur: () => void;
 }
 interface FormState extends FormHelpers {
-  submitting: boolean;
-  submitCount: number;
   formError: string;
   submit: () => Promise<void>;
+  submitCount: number;
+  submitting: boolean;
 }
 declare function useField<T = unknown>(name: string, options?: UseFieldOptions<T>): FieldState<T>;
 declare function useForm(): FormState;
@@ -167,8 +172,8 @@ export declare function formatCnpj(value: unknown): string;
 export declare function formatCep(value: unknown): string;
 export declare function formatPhone(value: unknown): string;
 interface PwaPushOptions {
-  vapidPublicKey: string;
   serviceWorkerUrl?: string;
+  vapidPublicKey: string;
 }
 type PwaPlatform = 'ios' | 'android' | 'desktop';
 type PwaInstallOutcome = 'accepted' | 'dismissed' | 'unavailable';
@@ -202,135 +207,144 @@ export declare const pwa: {
   notificationPermission(): PwaPermission;
   requestNotifications(): Promise<PwaPermission>;
   registerServiceWorker(url?: string, options?: RegistrationOptions): Promise<ServiceWorkerRegistration | null>;
-  subscribePush(opts: PwaPushOptions): Promise<PwaPushSubscription>;
+  subscribePush(options: PwaPushOptions): Promise<PwaPushSubscription>;
   unsubscribePush(): Promise<PwaPushSubscription | null>;
   showNotification(title: string, options?: NotificationOptions): Promise<boolean>;
 };
 interface AccordionItem {
-  value: string;
-  title: ReactNode;
   content: ReactNode;
   disabled?: boolean;
+  title: ReactNode;
+  value: string;
 }
-type AccordionProps = {
-  items: AccordionItem[];
+interface AccordionBaseProps {
   className?: string;
-} & ({
-  type?: 'single';
-  value?: string | null;
-  defaultValue?: string | null;
-  onChange?: (value: string | null) => void;
-} | {
+  items: AccordionItem[];
+}
+interface AccordionMultipleProps extends AccordionBaseProps {
+  defaultValue?: string[];
   type: 'multiple';
   value?: string[];
-  defaultValue?: string[];
   onChange?: (value: string[]) => void;
-});
-declare function Accordion(p: AccordionProps): ReactElement;
+}
+interface AccordionSingleProps extends AccordionBaseProps {
+  defaultValue?: string | null;
+  type?: 'single';
+  value?: string | null;
+  onChange?: (value: string | null) => void;
+}
+type AccordionProps = AccordionMultipleProps | AccordionSingleProps;
+declare function Accordion(props: AccordionProps): ReactElement;
 interface ActionSheetAction {
-  label: string;
-  icon?: IconName;
-  tone?: 'default' | 'danger';
   disabled?: boolean;
+  icon?: IconName;
+  label: string;
+  tone?: 'default' | 'danger';
   onSelect?: () => void;
 }
 interface ActionSheetProps {
-  title?: string;
-  label?: string;
-  description?: ReactNode;
   actions: ActionSheetAction[];
   cancelLabel?: string;
-  onSelect?: (action: ActionSheetAction) => void;
-  open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  trigger?: ReactElement;
-  contained?: boolean;
   className?: string;
+  contained?: boolean;
+  defaultOpen?: boolean;
+  description?: ReactNode;
+  label?: string;
+  open?: boolean;
+  title?: string;
+  trigger?: ReactElement;
+  onOpenChange?: (open: boolean) => void;
+  onSelect?: (action: ActionSheetAction) => void;
 }
-declare function ActionSheet(p: ActionSheetProps): ReactElement;
+declare function ActionSheet(props: ActionSheetProps): ReactElement;
 type Tone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
+type TableAlign = 'center' | 'left' | 'right';
+type RowId = string | number;
+type TableFilterValue = string | string[] | null;
 interface TableColumn<Row> {
+  align?: TableAlign;
   key: string;
   label: ReactNode;
-  width?: number | string;
-  align?: 'left' | 'center' | 'right';
+  maxWidth?: number;
+  minWidth?: number;
   numeric?: boolean;
+  render?: (row: Row) => ReactNode;
+  resizable?: boolean;
   sortable?: boolean;
   sortValue?: (row: Row) => string | number;
-  render?: (row: Row) => ReactNode;
-  minWidth?: number;
-  maxWidth?: number;
-  resizable?: boolean;
+  width?: number | string;
 }
-type RowId = string | number;
 interface TableContext {
-  selected: RowId[];
   clear: () => void;
+  selected: RowId[];
+}
+interface TableSort {
+  dir: 'asc' | 'desc';
+  key: string;
 }
 interface TableProps<Row extends Record<string, unknown>> {
-  columns: TableColumn<Row>[];
-  rows: Row[];
   caption?: string;
+  className?: string;
+  columns: TableColumn<Row>[];
+  defaultSelected?: RowId[];
+  defaultSort?: TableSort;
   empty?: ReactNode;
-  defaultSort?: {
-    key: string;
-    dir: 'asc' | 'desc';
-  };
+  maxHeight?: number | string;
+  resizable?: boolean;
+  rows: Row[];
   selectable?: boolean;
   selected?: RowId[];
-  defaultSelected?: RowId[];
-  onSelectionChange?: (ids: RowId[]) => void;
-  toolbar?: ReactNode | ((context: TableContext) => ReactNode);
-  resizable?: boolean;
-  onColumnResize?: (key: string, width: number) => void;
   stickyHeader?: boolean;
-  maxHeight?: number | string;
+  toolbar?: ReactNode | ((context: TableContext) => ReactNode);
   virtual?: boolean;
-  className?: string;
+  onColumnResize?: (key: string, width: number) => void;
+  onSelectionChange?: (ids: RowId[]) => void;
+}
+interface TableFilter {
+  disabled?: boolean;
+  label: string;
+  value: string;
 }
 interface TableToolbarProps {
-  search?: string;
-  defaultSearch?: string;
-  onSearchChange?: (value: string) => void;
-  searchLabel?: string;
-  searchPlaceholder?: string;
-  filters?: {
-    value: string;
-    label: string;
-    disabled?: boolean;
-  }[];
-  filterType?: 'single' | 'multiple';
-  filterLabel?: string;
-  filterValue?: string | string[] | null;
-  defaultFilterValue?: string | string[] | null;
-  onFilterChange?: (value: string | string[] | null) => void;
-  selectedCount?: number;
-  onClearSelection?: () => void;
   bulkActions?: ReactNode;
   children?: ReactNode;
   className?: string;
+  defaultFilterValue?: TableFilterValue;
+  defaultSearch?: string;
+  filterLabel?: string;
+  filters?: TableFilter[];
+  filterType?: 'single' | 'multiple';
+  filterValue?: TableFilterValue;
+  search?: string;
+  searchLabel?: string;
+  searchPlaceholder?: string;
+  selectedCount?: number;
+  onClearSelection?: () => void;
+  onFilterChange?: (value: TableFilterValue) => void;
+  onSearchChange?: (value: string) => void;
 }
-declare function Table<Row extends Record<string, unknown>>(p: TableProps<Row>): ReactElement;
-declare function TableToolbar(p: TableToolbarProps): ReactElement;
+declare function Table<Row extends Record<string, unknown>>(props: TableProps<Row>): ReactElement;
+declare function TableToolbar(props: TableToolbarProps): ReactElement;
 /** Local date and time: a Date, 'YYYY-MM-DD' or 'YYYY-MM-DDTHH:mm'. */
 type ScheduleDate = Date | string;
+type ScheduleSlot = 15 | 30 | 60;
+type ScheduleWeekStart = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 interface ScheduleEvent {
-  id: RowId;
-  title: string;
-  /** Local start. */
-  start: ScheduleDate;
+  allDay?: boolean;
   /** Local end. Defaults to start. For an all-day event, the last day it covers. */
   end?: ScheduleDate;
-  allDay?: boolean;
-  /** neutral is confirmed, warning is pending, danger is cancelled (struck through). */
-  tone?: Tone;
-  /** Text for the status Badge in Agenda and for screen readers. Defaults to a text for the tone. */
-  status?: string;
+  id: RowId;
   /** Shown under the title in tall events and in Agenda. */
   location?: string;
   /** Column in DayView, row detail in Agenda. */
   resourceId?: RowId;
+  /** Local start. */
+  start: ScheduleDate;
+  /** Text for the status Badge in Agenda and for screen readers. Defaults to a text for the tone. */
+  status?: string;
+  title: string;
+  /** neutral is confirmed, warning is pending, danger is cancelled (struck through). */
+  tone?: Tone;
 }
 interface ScheduleResource {
   id: RowId;
@@ -339,333 +353,343 @@ interface ScheduleResource {
   sub?: string;
 }
 interface ScheduleChange {
-  /** Local 'YYYY-MM-DDTHH:mm'. */
-  start: string;
   end: string;
   resourceId?: RowId;
+  /** Local 'YYYY-MM-DDTHH:mm'. */
+  start: string;
 }
 interface ScheduleGridProps {
-  events?: ScheduleEvent[];
-  /** Any day of the week or day shown. */
-  date?: ScheduleDate;
-  /** First visible hour. Default 8. */
-  startHour?: number;
-  /** Hour where the grid ends, up to 24. Default 18. */
-  endHour?: number;
-  /** Minutes per slot: 15, 30 or 60. Events snap to it. Default 30. */
-  slot?: 15 | 30 | 60;
-  /** Hours outside workStart and workEnd are shaded. */
-  workStart?: number;
-  workEnd?: number;
-  /** Weekdays (0 = Sunday) that are working days. Others are shaded. */
-  workDays?: number[];
-  /** Current time for the line. Defaults to the clock, refreshed every minute. */
-  now?: ScheduleDate;
-  /** Click on an empty slot. resourceId is the DayView column. */
-  onSlotClick?: (start: string, resourceId?: RowId) => void;
-  /** Drag over empty slots. */
-  onCreate?: (start: string, end: string, resourceId?: RowId) => void;
-  /** An event was dragged or resized. Update `events` to keep it. */
-  onChange?: (event: ScheduleEvent, change: ScheduleChange) => void;
-  /** Click or Enter on an event. */
-  onOpen?: (event: ScheduleEvent) => void;
-  renderEvent?: (event: ScheduleEvent) => ReactNode;
-  /** Turns dragging, resizing and slot clicks off. Events can still be opened. */
-  readOnly?: boolean;
   /** Always show the all-day row. It also shows when an event needs it. */
   allDayRow?: boolean;
+  className?: string;
+  /** Any day of the week or day shown. */
+  date?: ScheduleDate;
+  /** Hour where the grid ends, up to 24. Default 18. */
+  endHour?: number;
+  events?: ScheduleEvent[];
   /** Maximum height in px; the grid scrolls and the header stays. */
   height?: number;
   /** Accessible name of the grid. */
   label?: string;
   /** BCP 47 tag. Defaults to the GridProvider locale. */
   locale?: string;
-  className?: string;
+  /** Current time for the line. Defaults to the clock, refreshed every minute. */
+  now?: ScheduleDate;
+  /** Turns dragging, resizing and slot clicks off. Events can still be opened. */
+  readOnly?: boolean;
+  renderEvent?: (event: ScheduleEvent) => ReactNode;
+  /** Minutes per slot: 15, 30 or 60. Events snap to it. Default 30. */
+  slot?: ScheduleSlot;
+  /** First visible hour. Default 8. */
+  startHour?: number;
+  /** Weekdays (0 = Sunday) that are working days. Others are shaded. */
+  workDays?: number[];
+  workEnd?: number;
+  /** Hours outside workStart and workEnd are shaded. */
+  workStart?: number;
+  /** An event was dragged or resized. Update `events` to keep it. */
+  onChange?: (event: ScheduleEvent, change: ScheduleChange) => void;
+  /** Drag over empty slots. */
+  onCreate?: (start: string, end: string, resourceId?: RowId) => void;
+  /** Click or Enter on an event. */
+  onOpen?: (event: ScheduleEvent) => void;
+  /** Click on an empty slot. resourceId is the DayView column. */
+  onSlotClick?: (start: string, resourceId?: RowId) => void;
 }
 interface WeekViewProps extends ScheduleGridProps {
   /** 0 = Sunday, 1 = Monday */
-  weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  weekStart?: ScheduleWeekStart;
 }
-declare function WeekView(p: WeekViewProps): ReactElement;
+declare function WeekView(props: WeekViewProps): ReactElement;
 interface AgendaProps {
-  events?: ScheduleEvent[];
+  className?: string;
   /** Only list events from this day on. */
   date?: ScheduleDate;
   /** With date, only list this many days. */
   days?: number;
-  /** Names for resourceId. */
-  resources?: ScheduleResource[];
-  /** Events shown first and added by each "Load more". Default 8. */
-  pageSize?: number;
-  onLoadMore?: () => void;
-  onOpen?: (event: ScheduleEvent) => void;
-  now?: ScheduleDate;
+  events?: ScheduleEvent[];
   label?: string;
   locale?: string;
-  className?: string;
+  now?: ScheduleDate;
+  /** Events shown first and added by each "Load more". Default 8. */
+  pageSize?: number;
+  /** Names for resourceId. */
+  resources?: ScheduleResource[];
+  onLoadMore?: () => void;
+  onOpen?: (event: ScheduleEvent) => void;
 }
-declare function Agenda(p: AgendaProps): ReactElement;
+declare function Agenda(props: AgendaProps): ReactElement;
+type AlertRole = 'alert' | 'note' | 'status';
 interface AlertProps {
-  tone?: Tone;
-  role?: 'alert' | 'status' | 'note' | null;
-  title?: ReactNode;
   action?: ReactNode;
-  className?: string;
   children?: ReactNode;
+  className?: string;
+  role?: AlertRole | null;
+  title?: ReactNode;
+  tone?: Tone;
 }
-declare function Alert(p: AlertProps): ReactElement;
+declare function Alert(props: AlertProps): ReactElement;
 interface AlertDialogProps {
-  title: ReactNode;
-  description: ReactNode;
-  trigger?: ReactElement;
-  open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
   actionLabel?: string;
   cancelLabel?: string;
-  destructive?: boolean;
-  onAction?: () => void | Promise<unknown>;
-  width?: number | string;
   children?: ReactNode;
+  defaultOpen?: boolean;
+  description: ReactNode;
+  destructive?: boolean;
+  open?: boolean;
+  title: ReactNode;
+  trigger?: ReactElement;
+  width?: number | string;
+  onAction?: () => void | Promise<unknown>;
+  onOpenChange?: (open: boolean) => void;
 }
-declare function AlertDialog(p: AlertDialogProps): ReactElement;
+declare function AlertDialog(props: AlertDialogProps): ReactElement;
 interface AppBarAction {
   icon: IconName;
   label: string;
   onClick?: () => void;
 }
 interface AppBarProps {
-  title: string;
-  onBack?: () => void;
-  backLabel?: string;
   actions?: AppBarAction[];
+  backLabel?: string;
+  className?: string;
   large?: boolean;
   scrollRef?: RefObject<HTMLElement>;
-  className?: string;
+  title: string;
+  onBack?: () => void;
 }
-declare function AppBar(p: AppBarProps): ReactElement;
-interface BreadcrumbProps {
-  items: {
-    label: ReactNode;
-    href?: string;
-    onClick?: () => void;
-  }[];
-  label?: string;
-  className?: string;
-}
-declare function Breadcrumb(p: BreadcrumbProps): ReactElement;
-interface SidebarItem {
-  label: ReactNode;
-  icon?: IconName;
+declare function AppBar(props: AppBarProps): ReactElement;
+interface BreadcrumbItem {
   href?: string;
+  label: ReactNode;
   onClick?: () => void;
+}
+interface BreadcrumbProps {
+  className?: string;
+  items: BreadcrumbItem[];
+  label?: string;
+}
+declare function Breadcrumb(props: BreadcrumbProps): ReactElement;
+interface SidebarItem {
   active?: boolean;
   badge?: ReactNode;
+  href?: string;
+  icon?: IconName;
+  label: ReactNode;
   shortcut?: string;
+  onClick?: () => void;
+}
+interface SidebarSection {
+  items: SidebarItem[];
+  label?: string;
 }
 interface SidebarProps {
-  sections: {
-    label?: string;
-    items: SidebarItem[];
-  }[];
-  header?: ReactNode;
-  footer?: ReactNode;
-  label?: string;
   className?: string;
-}
-declare function Sidebar(p: SidebarProps): ReactElement;
-interface AppShellProps {
-  sections: SidebarProps['sections'];
-  header?: ReactNode;
   footer?: ReactNode;
-  breadcrumb?: BreadcrumbProps['items'];
-  search?: ReactNode;
+  header?: ReactNode;
+  label?: string;
+  sections: SidebarSection[];
+}
+declare function Sidebar(props: SidebarProps): ReactElement;
+interface AppShellProps {
   actions?: ReactNode;
+  breadcrumb?: BreadcrumbProps['items'];
+  children?: ReactNode;
+  className?: string;
+  footer?: ReactNode;
+  header?: ReactNode;
+  height?: number | string;
   label?: string;
   menuTitle?: string;
-  height?: number | string;
-  className?: string;
-  children?: ReactNode;
+  search?: ReactNode;
+  sections: SidebarProps['sections'];
 }
-declare function AppShell(p: AppShellProps): ReactElement;
+declare function AppShell(props: AppShellProps): ReactElement;
+type AvatarSize = 'sm' | 'md' | 'lg';
 interface AvatarProps {
+  className?: string;
   name?: string;
+  size?: AvatarSize;
   src?: string;
-  size?: 'sm' | 'md' | 'lg';
-  className?: string;
 }
-declare function Avatar(p: AvatarProps): ReactElement;
+declare function Avatar(props: AvatarProps): ReactElement;
 interface BadgeProps {
-  tone?: Tone;
+  children?: ReactNode;
+  className?: string;
   dot?: boolean;
-  className?: string;
-  children?: ReactNode;
+  tone?: Tone;
 }
-declare function Badge(p: BadgeProps): ReactElement;
+declare function Badge(props: BadgeProps): ReactElement;
+type BannerTone = 'danger' | 'info' | 'neutral' | 'warning';
 interface BannerProps {
-  tone?: 'neutral' | 'info' | 'warning' | 'danger';
-  title?: ReactNode;
-  icon?: IconName;
   action?: ReactNode;
-  dismissible?: boolean;
-  onDismiss?: () => void;
-  sticky?: boolean;
-  className?: string;
   children?: ReactNode;
+  className?: string;
+  dismissible?: boolean;
+  icon?: IconName;
+  sticky?: boolean;
+  title?: ReactNode;
+  tone?: BannerTone;
+  onDismiss?: () => void;
 }
-declare function Banner(p: BannerProps): ReactElement | null;
+declare function Banner(props: BannerProps): ReactElement | null;
+type ChartThresholdTone = 'danger' | 'success' | 'warning';
 interface ChartThreshold {
-  value: number;
   label?: string;
-  tone?: 'danger' | 'warning' | 'success';
+  tone?: ChartThresholdTone;
+  value: number;
 }
 interface BarSeries {
-  name: string;
   data: number[];
+  name: string;
 }
 interface BarChartProps {
-  categories: string[];
-  series?: BarSeries[];
-  data?: number[];
-  name?: string;
-  orientation?: 'vertical' | 'horizontal';
-  height?: number;
-  format?: (value: number) => string;
   axisFormat?: (value: number) => string;
+  categories: string[];
+  className?: string;
+  data?: number[];
+  format?: (value: number) => string;
+  height?: number;
+  label?: string;
   /** BCP 47 tag. Defaults to the GridProvider locale. */
   locale?: string;
+  name?: string;
+  orientation?: 'horizontal' | 'vertical';
+  series?: BarSeries[];
   thresholds?: ChartThreshold[];
-  label?: string;
-  className?: string;
 }
-declare function BarChart(p: BarChartProps): ReactElement;
+declare function BarChart(props: BarChartProps): ReactElement;
 interface BottomSheetProps {
-  title?: string;
-  label?: string;
-  open?: boolean;
+  children?: ReactNode | ((close: () => void) => ReactNode);
+  className?: string;
+  contained?: boolean;
   defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  snapPoints?: Array<string | number>;
-  snap?: number;
   defaultSnap?: number;
-  onSnapChange?: (index: number) => void;
-  trigger?: ReactElement;
   footer?: ReactNode | ((close: () => void) => ReactNode);
   hideClose?: boolean;
-  contained?: boolean;
+  label?: string;
+  open?: boolean;
   /** Adds padding to the body. */
   padded?: boolean;
-  className?: string;
-  children?: ReactNode | ((close: () => void) => ReactNode);
+  snap?: number;
+  snapPoints?: Array<string | number>;
+  title?: string;
+  trigger?: ReactElement;
+  onOpenChange?: (open: boolean) => void;
+  onSnapChange?: (index: number) => void;
 }
-declare function BottomSheet(p: BottomSheetProps): ReactElement;
+declare function BottomSheet(props: BottomSheetProps): ReactElement;
+type ButtonSize = 'sm' | 'md' | 'lg';
+type ButtonVariant = 'danger' | 'ghost' | 'primary' | 'secondary';
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
-  size?: 'sm' | 'md' | 'lg';
-  loading?: boolean;
   icon?: IconName;
+  loading?: boolean;
+  size?: ButtonSize;
+  variant?: ButtonVariant;
 }
-declare function Button(p: ButtonProps): ReactElement;
+declare function Button(props: ButtonProps): ReactElement;
+type CalendarWeekStart = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 interface CalendarProps {
-  value?: string;
+  className?: string;
   defaultValue?: string;
-  onChange?: (value: string) => void;
   /** Defaults to the GridProvider locale. */
   locale?: string;
-  weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
-  min?: string;
   max?: string;
-  className?: string;
+  min?: string;
+  value?: string;
+  weekStart?: CalendarWeekStart;
+  onChange?: (value: string) => void;
 }
-declare function CalendarBox(p: CalendarProps): ReactElement;
+declare function CalendarBox(props: CalendarProps): ReactElement;
 interface CardProps {
-  title?: ReactNode; /** Heading level of the title, 2 to 6. Defaults to 3. */
-  headingLevel?: 2 | 3 | 4 | 5 | 6;
-  description?: ReactNode;
   actions?: ReactNode;
+  children?: ReactNode;
+  className?: string;
+  description?: ReactNode;
   footer?: ReactNode;
-  className?: string;
-  children?: ReactNode;
+  /** Heading level of the title, 2 to 6. Defaults to 3. */
+  headingLevel?: 2 | 3 | 4 | 5 | 6;
+  title?: ReactNode;
 }
-declare function Card(p: CardProps): ReactElement;
+declare function Card(props: CardProps): ReactElement;
 interface CardGridProps {
-  minWidth?: number;
-  className?: string;
   children?: ReactNode;
+  className?: string;
+  minWidth?: number;
 }
-declare function CardGrid(p: CardGridProps): ReactElement;
+declare function CardGrid(props: CardGridProps): ReactElement;
 interface CarouselProps {
+  children?: ReactNode;
+  className?: string;
   label?: string;
   slideWidth?: string;
-  className?: string;
-  children?: ReactNode;
 }
-declare function Carousel(p: CarouselProps): ReactElement;
+declare function Carousel(props: CarouselProps): ReactElement;
 type MeterValue = number | [number, number];
 interface MeterProps {
-  value: MeterValue;
-  unit?: 'db' | 'linear';
-  min?: number;
-  max?: number;
-  orientation?: 'vertical' | 'horizontal';
-  segments?: number;
-  length?: number;
-  thickness?: number;
-  warnAt?: number;
-  clipAt?: number;
-  peak?: boolean;
-  peakHold?: number;
-  peakDecay?: number;
-  peakStyle?: 'cell' | 'tick';
+  className?: string;
   clip?: boolean;
-  onClipReset?: () => void;
-  labels?: boolean;
+  clipAt?: number;
   label?: string;
-  className?: string;
-}
-declare function Meter(p: MeterProps): ReactElement;
-interface ChannelStripProps {
-  label: string;
-  level?: MeterValue;
-  volume?: number;
-  defaultVolume?: number;
-  onVolumeChange?: (db: number) => void;
-  pan?: number;
-  defaultPan?: number;
-  onPanChange?: (pan: number) => void;
-  muted?: boolean;
-  defaultMuted?: boolean;
-  onMutedChange?: (muted: boolean) => void;
-  solo?: boolean;
-  defaultSolo?: boolean;
-  onSoloChange?: (solo: boolean) => void;
+  labels?: boolean;
   length?: number;
-  disabled?: boolean;
-  className?: string;
+  max?: number;
+  min?: number;
+  orientation?: 'vertical' | 'horizontal';
+  peak?: boolean;
+  peakDecay?: number;
+  peakHold?: number;
+  peakStyle?: 'cell' | 'tick';
+  segments?: number;
+  thickness?: number;
+  unit?: 'db' | 'linear';
+  value: MeterValue;
+  warnAt?: number;
+  onClipReset?: () => void;
 }
-declare function ChannelStrip(p: ChannelStripProps): ReactElement;
+declare function Meter(props: MeterProps): ReactElement;
+interface ChannelStripProps {
+  className?: string;
+  defaultMuted?: boolean;
+  defaultPan?: number;
+  defaultSolo?: boolean;
+  defaultVolume?: number;
+  disabled?: boolean;
+  label: string;
+  length?: number;
+  level?: MeterValue;
+  muted?: boolean;
+  pan?: number;
+  solo?: boolean;
+  volume?: number;
+  onMutedChange?: (muted: boolean) => void;
+  onPanChange?: (pan: number) => void;
+  onSoloChange?: (solo: boolean) => void;
+  onVolumeChange?: (db: number) => void;
+}
+declare function ChannelStrip(props: ChannelStripProps): ReactElement;
 interface ChatComposerActionContext {
+  disabled: boolean;
+  empty: boolean;
   send: () => void;
   value: string;
-  empty: boolean;
-  disabled: boolean;
 }
 interface ChatComposerProps {
-  value?: string;
-  defaultValue?: string;
-  onChange?: (value: string) => void;
-  onSend?: (text: string) => void;
-  onAttach?: () => void;
-  /** Ref to the textarea, to focus it or read the selection. */
-  textareaRef?: Ref<HTMLTextAreaElement>;
   autoFocus?: boolean;
   /** `ChatComposer.Leading`, `.Trailing` and `.Action` slots. */
   children?: ReactNode;
-  placeholder?: string;
+  className?: string;
+  defaultValue?: string;
+  disabled?: boolean;
   label?: string;
   maxRows?: number;
-  disabled?: boolean;
-  className?: string;
+  placeholder?: string;
+  /** Ref to the textarea, to focus it or read the selection. */
+  textareaRef?: Ref<HTMLTextAreaElement>;
+  value?: string;
+  onAttach?: () => void;
+  onChange?: (value: string) => void;
+  onSend?: (text: string) => void;
 }
 interface ChatComposerSlotProps {
   children?: ReactNode;
@@ -676,37 +700,37 @@ interface ChatComposerActionProps {
 }
 interface ChatComposerComponent {
   (props: ChatComposerProps): ReactElement;
+  Action: (props: ChatComposerActionProps) => ReactElement;
   Leading: (props: ChatComposerSlotProps) => ReactElement;
   Trailing: (props: ChatComposerSlotProps) => ReactElement;
-  Action: (props: ChatComposerActionProps) => ReactElement;
 }
 declare const ChatComposerExport: ChatComposerComponent;
 interface ChatAttachment {
+  href?: string;
   name: string;
   size?: string;
-  href?: string;
 }
-type ChatStatus = 'sent' | 'delivered' | 'read';
+type ChatStatus = 'delivered' | 'read' | 'sent';
 interface ChatMessageData {
-  id: RowId;
-  author?: string;
-  own?: boolean;
-  time: string | number | Date;
-  text: string;
-  status?: ChatStatus;
   attachments?: ChatAttachment[];
+  author?: string;
+  id: RowId;
+  own?: boolean;
+  status?: ChatStatus;
+  text: string;
+  time: string | number | Date;
 }
 interface ChatMessageProps {
-  author?: string;
-  own?: boolean;
-  time?: string | number | Date;
-  status?: ChatStatus;
   attachments?: ChatAttachment[];
-  grouped?: boolean;
-  locale?: string;
-  className?: string;
+  author?: string;
   /** Message content. `ChatMessage.Actions` renders below the bubble. */
   children?: ReactNode;
+  className?: string;
+  grouped?: boolean;
+  locale?: string;
+  own?: boolean;
+  status?: ChatStatus;
+  time?: string | number | Date;
 }
 interface ChatMessageActionsProps {
   children?: ReactNode;
@@ -717,270 +741,284 @@ interface ChatMessageComponent {
 }
 declare const ChatMessageExport: ChatMessageComponent;
 interface ChatThreadItem {
-  id: RowId;
   author?: string;
+  id: RowId;
   own?: boolean;
   time: string | number | Date;
 }
 interface ChatThreadContext {
   grouped: boolean;
-  newDay: boolean;
-  locale?: string;
   index: number;
+  locale?: string;
+  newDay: boolean;
 }
 interface ChatThreadProps<M extends ChatThreadItem = ChatMessageData> {
+  /** Text read to screen readers when a message from someone else arrives. Return null to stay silent. */
+  announce?(message: M): string | null;
+  className?: string;
+  height?: number | string;
+  label?: string;
+  locale?: string;
   messages: M[];
   /** Renders each message yourself. Required when messages are not `ChatMessageData`. */
   renderMessage?(message: M, context: ChatThreadContext): ReactNode;
-  /** Text read to screen readers when a message from someone else arrives. Return null to stay silent. */
-  announce?(message: M): string | null;
-  locale?: string;
-  label?: string;
-  height?: number | string;
-  className?: string;
 }
-declare function ChatThread(p: ChatThreadProps<ChatMessageData>): ReactElement;
-declare function ChatThread<M extends ChatThreadItem>(p: ChatThreadProps<M> & {
+declare function ChatThread(props: ChatThreadProps<ChatMessageData>): ReactElement;
+declare function ChatThread<M extends ChatThreadItem>(props: ChatThreadProps<M> & {
   renderMessage: (message: M, context: ChatThreadContext) => ReactNode;
 }): ReactElement;
 interface CodeBlockProps {
+  className?: string;
   code: string;
-  title?: string;
+  copy?: boolean;
   language?: string;
   lineNumbers?: boolean;
-  copy?: boolean;
-  className?: string;
+  title?: string;
 }
-declare function CodeBlock(p: CodeBlockProps): ReactElement;
+declare function CodeBlock(props: CodeBlockProps): ReactElement;
 interface CommandItem {
-  label: string;
-  onSelect?: () => void;
-  icon?: IconName;
-  shortcut?: string;
-  keywords?: string;
   disabled?: boolean;
+  icon?: IconName;
+  keywords?: string;
+  label: string;
+  shortcut?: string;
+  onSelect?: () => void;
+}
+interface CommandGroup {
+  items: CommandItem[];
+  label?: string;
 }
 interface CommandProps {
-  groups: {
-    label?: string;
-    items: CommandItem[];
-  }[];
-  placeholder?: string;
-  emptyText?: string;
-  label?: string;
-  onSelect?: (item: CommandItem) => void;
-  defaultQuery?: string;
   autoFocus?: boolean;
   className?: string;
+  defaultQuery?: string;
+  emptyText?: string;
+  groups: CommandGroup[];
+  label?: string;
+  placeholder?: string;
+  onSelect?: (item: CommandItem) => void;
 }
 interface CommandDialogProps extends CommandProps {
-  open?: boolean;
   defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
   hotkey?: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
-declare function Command(p: CommandProps & {
+interface CommandContentProps extends CommandProps {
   onClose?: () => void;
-}): ReactElement;
-declare function CommandDialog(p: CommandDialogProps): ReactElement | null;
-type MenuItem = {
-  label: string;
-  onSelect?: () => void;
-  icon?: IconName;
-  shortcut?: string;
+}
+declare function Command(props: CommandContentProps): ReactElement;
+declare function CommandDialog(props: CommandDialogProps): ReactElement | null;
+interface MenuAction {
   danger?: boolean;
   disabled?: boolean;
-  type?: undefined;
-} | {
-  type: 'separator';
-} | {
-  type: 'label';
+  icon?: IconName;
   label: string;
-};
+  shortcut?: string;
+  type?: undefined;
+  onSelect?: () => void;
+}
+interface MenuLabel {
+  label: string;
+  type: 'label';
+}
+interface MenuSeparator {
+  type: 'separator';
+}
+type MenuItem = MenuAction | MenuLabel | MenuSeparator;
+interface ContextMenuPosition {
+  x: number;
+  y: number;
+}
 interface ContextMenuProps {
+  children?: ReactNode;
+  className?: string;
+  defaultPosition?: ContextMenuPosition;
   items: MenuItem[];
   label?: string;
-  defaultPosition?: {
-    x: number;
-    y: number;
-  };
-  className?: string;
-  children?: ReactNode;
 }
-declare function ContextMenu(p: ContextMenuProps): ReactElement;
+declare function ContextMenu(props: ContextMenuProps): ReactElement;
+interface DataListItem {
+  label: ReactNode;
+  value: ReactNode;
+}
 interface DataListProps {
-  items: {
-    label: ReactNode;
-    value: ReactNode;
-  }[];
   className?: string;
+  items: DataListItem[];
 }
-declare function DataList(p: DataListProps): ReactElement;
+declare function DataList(props: DataListProps): ReactElement;
 interface DayViewProps extends ScheduleGridProps {
   /** One column per resource. Events match by resourceId. Without it, one column. */
   resources?: ScheduleResource[];
 }
-declare function DayView(p: DayViewProps): ReactElement;
+declare function DayView(props: DayViewProps): ReactElement;
+type DialogSide = 'bottom' | 'left' | 'right';
 interface DialogProps {
-  title: ReactNode;
+  alert?: boolean;
+  children?: ReactNode;
+  defaultOpen?: boolean;
   description?: ReactNode;
   footer?: ReactNode | ((close: () => void) => ReactNode);
-  trigger?: ReactElement;
   open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  alert?: boolean;
+  title: ReactNode;
+  trigger?: ReactElement;
   width?: number | string;
-  children?: ReactNode;
+  onOpenChange?: (open: boolean) => void;
 }
-type DialogSide = 'right' | 'left' | 'bottom';
-declare function Dialog(p: DialogProps & {
+interface DialogSideProps extends DialogProps {
   side?: DialogSide;
-}): ReactElement;
+}
+declare function Dialog(props: DialogSideProps): ReactElement;
 interface DownloadButtonProps {
-  /** URL to save. Use with `filename` */
-  href?: string;
-  filename?: string;
-  /** Resolve with a Blob or a URL to save it, or with nothing if you saved it yourself. Reject to show the error and a retry */
-  onDownload?: () => Promise<Blob | string | void>;
-  /** Shown beside the label, e.g. "PDF, 1.2 MB" */
-  sizeLabel?: string;
-  /** 0 to 100 while working */
-  progress?: number;
-  errorText?: string;
-  variant?: ButtonProps['variant'];
-  size?: ButtonProps['size'];
-  disabled?: boolean;
-  className?: string;
   /** Idle label, default "Download" */
   children?: ReactNode;
+  className?: string;
+  disabled?: boolean;
+  errorText?: string;
+  filename?: string;
+  /** URL to save. Use with `filename` */
+  href?: string;
+  /** 0 to 100 while working */
+  progress?: number;
+  size?: ButtonProps['size'];
+  /** Shown beside the label, e.g. "PDF, 1.2 MB" */
+  sizeLabel?: string;
+  variant?: ButtonProps['variant'];
+  /** Resolve with a Blob or a URL to save it, or with nothing if you saved it yourself. Reject to show the error and a retry */
+  onDownload?: () => Promise<Blob | string | void>;
 }
-declare function DownloadButton(p: DownloadButtonProps): ReactElement;
+declare function DownloadButton(props: DownloadButtonProps): ReactElement;
 interface DropdownMenuProps {
+  align?: 'start' | 'end';
+  'aria-label'?: string;
+  defaultOpen?: boolean;
+  icon?: IconName;
   items: MenuItem[];
   label?: string;
-  icon?: IconName;
-  'aria-label'?: string;
-  variant?: ButtonProps['variant'];
   size?: ButtonProps['size'];
-  align?: 'start' | 'end';
-  defaultOpen?: boolean;
+  variant?: ButtonProps['variant'];
 }
-declare function DropdownMenu(p: DropdownMenuProps): ReactElement;
+declare function DropdownMenu(props: DropdownMenuProps): ReactElement;
 interface EmptyStateProps {
-  title: ReactNode;
-  description?: ReactNode;
-  icon?: IconName;
   action?: ReactNode;
   className?: string;
+  description?: ReactNode;
+  icon?: IconName;
+  title: ReactNode;
 }
-declare function EmptyState(p: EmptyStateProps): ReactElement;
+declare function EmptyState(props: EmptyStateProps): ReactElement;
 interface FaderProps {
-  unit?: 'db' | 'percent';
-  value?: number;
+  className?: string;
   defaultValue?: number;
-  onChange?: (value: number) => void;
-  min?: number;
-  max?: number;
-  step?: number;
-  ticks?: number[];
-  orientation?: 'vertical' | 'horizontal';
-  length?: number;
+  disabled?: boolean;
+  format?: (value: number) => ReactNode;
+  id?: string;
   label?: string;
+  length?: number;
+  max?: number;
   meter?: MeterValue;
   meterProps?: Partial<Omit<MeterProps, 'value' | 'orientation' | 'length'>>;
-  format?: (value: number) => ReactNode;
+  min?: number;
+  orientation?: 'vertical' | 'horizontal';
   showValue?: boolean;
-  disabled?: boolean;
-  id?: string;
-  className?: string;
+  step?: number;
+  ticks?: number[];
+  unit?: 'db' | 'percent';
+  value?: number;
+  onChange?: (value: number) => void;
 }
-declare function Fader(p: FaderProps): ReactElement;
+declare function Fader(props: FaderProps): ReactElement;
 type FlowTone = 'ink' | 'quiet' | 'muted' | 'success' | 'warning' | 'danger';
 type FlowEdgeStyle = 'solid' | 'dashed' | 'dotted' | 'dashdot';
 interface FlowColumn {
+  align?: 'center' | 'start';
+  icon?: IconName;
   id: string;
   label: string;
-  icon?: IconName;
-  align?: 'start' | 'center';
 }
 interface FlowNode {
-  id: string;
   column: string;
-  title: string;
-  subtitle?: string;
   icon?: IconName;
+  id: string;
+  subtitle?: string;
+  title: string;
   tone?: FlowTone;
 }
 interface FlowEdge {
-  from: string;
-  to: string;
-  style?: FlowEdgeStyle;
-  tone?: FlowTone;
   animated?: boolean;
+  from: string;
+  style?: FlowEdgeStyle;
+  to: string;
+  tone?: FlowTone;
 }
 interface FlowLegendItem {
+  label: string;
   style?: FlowEdgeStyle;
   tone?: FlowTone;
-  label: string;
 }
 interface FlowGraphProps {
-  columns: FlowColumn[];
-  nodes: FlowNode[];
-  edges: FlowEdge[];
-  selected?: string | null;
-  defaultSelected?: string | null;
-  onSelect?: (id: string | null) => void;
-  legend?: FlowLegendItem[];
-  title?: ReactNode;
-  description?: ReactNode;
   actions?: ReactNode;
-  label?: string;
   className?: string;
+  columns: FlowColumn[];
+  defaultSelected?: string | null;
+  description?: ReactNode;
+  edges: FlowEdge[];
+  label?: string;
+  legend?: FlowLegendItem[];
+  nodes: FlowNode[];
+  selected?: string | null;
+  title?: ReactNode;
+  onSelect?: (id: string | null) => void;
 }
-declare function FlowGraph(p: FlowGraphProps): ReactElement;
+declare function FlowGraph(props: FlowGraphProps): ReactElement;
 /** The texts around a control */
 interface FieldTexts {
-  label?: ReactNode;
-  hint?: ReactNode;
   error?: ReactNode;
+  hint?: ReactNode;
+  label?: ReactNode;
 }
 interface FieldProps extends FieldTexts {
+  children?: ReactNode;
+  className?: string;
   id?: string;
   style?: CSSProperties;
-  className?: string;
-  children?: ReactNode;
 }
 type InputSize = 'sm' | 'md' | 'lg';
 /** Props every Input variation takes at the top level. `V` is the value type, `E` the native element. */
 interface InputCommonProps<V, E extends HTMLElement> extends FieldTexts {
+  'aria-label'?: string;
+  autoComplete?: string;
+  autoFocus?: boolean;
+  /** Goes to the outer wrapper */
+  className?: string;
+  'data-testid'?: string;
+  defaultValue?: V;
+  disabled?: boolean;
   id?: string;
+  /**
+   * Value locked: no edit border, neutral background.
+   * Still focusable, selectable and submitted; ignores every change.
+   */
+  locked?: boolean;
   /** Binds the field to Form and to a plain HTML form */
   name?: string;
-  /** Controls the field. Without it the field keeps its own state from `defaultValue`. */
-  value?: V;
-  defaultValue?: V;
-  onValueChange?: (value: V) => void;
-  onBlur?: FocusEventHandler<E>;
-  onFocus?: FocusEventHandler<E>;
-  onKeyDown?: KeyboardEventHandler<E>;
   placeholder?: string;
   required?: boolean;
-  /** Inside a Form, with a `name`: returns the error message or nothing when valid, and may return a promise (it runs 300ms after the last change, at once on blur and submit). Ignored outside a Form. */
-  validate?: (value: V, values: FormValues) => FormValidateResult | Promise<FormValidateResult>;
-  disabled?: boolean;
-  /** Value locked: no edit border, neutral background. Still focusable, selectable and submitted; ignores every change. */
-  locked?: boolean;
-  autoFocus?: boolean;
-  autoComplete?: string;
   /** Same scale as Button. `md` follows the density. */
   size?: InputSize;
   /** Goes to the outer wrapper */
-  className?: string;
-  /** Goes to the outer wrapper */
   style?: CSSProperties;
-  'aria-label'?: string;
-  'data-testid'?: string;
+  /**
+   * Inside a Form, with a `name`: returns the error message or nothing when valid, and may return a promise
+   * (it runs 300ms after the last change, at once on blur and submit). Ignored outside a Form.
+   */
+  validate?: (value: V, values: FormValues) => FormValidateResult | Promise<FormValidateResult>;
+  /** Controls the field. Without it the field keeps its own state from `defaultValue`. */
+  value?: V;
+  onBlur?: FocusEventHandler<E>;
+  onFocus?: FocusEventHandler<E>;
+  onKeyDown?: KeyboardEventHandler<E>;
+  onValueChange?: (value: V) => void;
 }
 /** Adornments of the variations that draw a text box */
 interface InputAffixProps {
@@ -993,7 +1031,7 @@ interface InputAffixProps {
  */
 type InputBaseProps<V, E extends HTMLElement, X extends object = Record<never, never>, N extends object = HTMLAttributes<E>> = Omit<InputCommonProps<V, E>, keyof X> & X & {
   /** Rare native props: inputMode, enterKeyHint, pattern, form, tabIndex, other aria-* and data-*... */
-  nativeProps?: Omit<N, keyof InputCommonProps<V, E> | keyof X | 'value' | 'defaultValue' | 'onChange' | 'prefix' | 'suffix' | 'readOnly' | 'checked' | 'defaultChecked' | 'children' | 'dangerouslySetInnerHTML'>;
+  nativeProps?: Omit<N, keyof InputCommonProps<V, E> | keyof X | 'checked' | 'children' | 'dangerouslySetInnerHTML' | 'defaultChecked' | 'defaultValue' | 'onChange' | 'prefix' | 'readOnly' | 'suffix' | 'value'>;
 };
 /** Text variations also take the native change event */
 type InputTextProps<E extends HTMLElement, X extends object = Record<never, never>, N extends object = HTMLAttributes<E>> = InputBaseProps<string, E, X & {
@@ -1001,137 +1039,154 @@ type InputTextProps<E extends HTMLElement, X extends object = Record<never, neve
 }, N>;
 /** Native attributes of the text input variations (the element type is fixed by each variation) */
 type InputTextNative = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>;
-type InputCheckboxProps = InputBaseProps<boolean | null, HTMLInputElement, {
+interface InputCheckboxOwnProps {
   /** Text next to the box. Unlike other fields it is not drawn above. */
   label?: ReactNode;
   /** Gets a boolean: a click on `null` (indeterminate) gives `true` */
   onValueChange?: (value: boolean) => void;
-}, InputTextNative> & {
+}
+interface InputCheckboxNativeProps {
+  value?: string;
+}
+type InputCheckboxProps = InputBaseProps<boolean | null, HTMLInputElement, InputCheckboxOwnProps, InputTextNative> & {
   /** The native `value` that a form submits when checked. Default "on". */
-  nativeProps?: {
-    value?: string;
-  };
+  nativeProps?: InputCheckboxNativeProps;
 };
 declare const InputCheckbox: ForwardRefExoticComponent<InputCheckboxProps & RefAttributes<HTMLInputElement>>;
 interface InputOption {
-  value: string;
-  label: string;
   disabled?: boolean;
+  label: string;
+  value: string;
 }
-/** The custom list: `ref` points to the trigger button */
-type InputSelectListProps = InputBaseProps<string | null, HTMLButtonElement, InputAffixProps & {
-  options: InputOption[];
-  native?: false;
+interface InputSelectListOwnProps extends InputAffixProps {
   /** Opens the list at first render, for previews and docs */
   defaultOpen?: boolean;
-}>;
-/** The browser's own select, which opens the system picker on phones: `ref` points to the select */
-type InputSelectNativeProps = InputBaseProps<string | null, HTMLSelectElement, InputAffixProps & {
+  native?: false;
   options: InputOption[];
+}
+interface InputSelectNativeOwnProps extends InputAffixProps {
   native: true;
-}>;
+  options: InputOption[];
+}
+/** The custom list: `ref` points to the trigger button */
+type InputSelectListProps = InputBaseProps<string | null, HTMLButtonElement, InputSelectListOwnProps>;
+/** The browser's own select, which opens the system picker on phones: `ref` points to the select */
+type InputSelectNativeProps = InputBaseProps<string | null, HTMLSelectElement, InputSelectNativeOwnProps>;
 type InputSelectProps = InputSelectListProps | InputSelectNativeProps;
 declare const InputSelect: ForwardRefExoticComponent<(InputSelectListProps & RefAttributes<HTMLButtonElement>) | (InputSelectNativeProps & RefAttributes<HTMLSelectElement>)>;
 interface InputChoiceOption extends InputOption {
   description?: ReactNode;
 }
-type InputChoiceShared = {
-  options: InputChoiceOption[];
+interface InputChoiceOwnProps {
   /** Legend of the group */
   label?: ReactNode;
   /** Width of each cell in px. Default 180. */
   minWidth?: number;
-};
-type InputChoiceProps = InputBaseProps<string | null, HTMLInputElement, InputChoiceShared & {
+  options: InputChoiceOption[];
+}
+interface InputChoiceSingleOwnProps extends InputChoiceOwnProps {
   multiple?: false;
-}, HTMLAttributes<HTMLFieldSetElement>> | InputBaseProps<string[], HTMLInputElement, InputChoiceShared & {
+}
+interface InputChoiceMultipleOwnProps extends InputChoiceOwnProps {
   multiple: true;
-}, HTMLAttributes<HTMLFieldSetElement>>;
+}
+type InputChoiceProps = InputBaseProps<string | null, HTMLInputElement, InputChoiceSingleOwnProps, HTMLAttributes<HTMLFieldSetElement>> | InputBaseProps<string[], HTMLInputElement, InputChoiceMultipleOwnProps, HTMLAttributes<HTMLFieldSetElement>>;
 declare const InputChoice: ForwardRefExoticComponent<InputChoiceProps & RefAttributes<HTMLInputElement>>;
-type InputColorProps = InputBaseProps<string, HTMLButtonElement, InputAffixProps & {
+interface InputColorOwnProps extends InputAffixProps {
+  defaultOpen?: boolean;
   /** Swatches in the popover, as #rrggbb. 8 fit one row. */
   presets?: string[];
-  defaultOpen?: boolean;
-}>;
+}
+type InputColorProps = InputBaseProps<string, HTMLButtonElement, InputColorOwnProps>;
 declare const InputColor: ForwardRefExoticComponent<InputColorProps & RefAttributes<HTMLButtonElement>>;
-type InputComboboxProps = InputBaseProps<string | null, HTMLInputElement, InputAffixProps & {
-  options: InputOption[];
-  /** Shown when the search finds nothing. Default "No results" */
-  emptyText?: string;
+interface InputComboboxOwnProps extends InputAffixProps {
   /** Opens the list at first render, for previews and docs */
   defaultOpen?: boolean;
   /** Search text at first render */
   defaultQuery?: string;
-}, InputTextNative>;
+  /** Shown when the search finds nothing. Default "No results" */
+  emptyText?: string;
+  options: InputOption[];
+}
+type InputComboboxProps = InputBaseProps<string | null, HTMLInputElement, InputComboboxOwnProps, InputTextNative>;
 declare const InputCombobox: ForwardRefExoticComponent<InputComboboxProps & RefAttributes<HTMLInputElement>>;
-type InputDateProps = InputBaseProps<string | null, HTMLButtonElement, InputAffixProps & {
-  /** ISO date, YYYY-MM-DD */
-  min?: string;
-  /** ISO date, YYYY-MM-DD */
-  max?: string;
+interface InputDateOwnProps extends InputAffixProps {
+  defaultOpen?: boolean;
   /** BCP 47 tag. Defaults to the GridProvider locale. */
   locale?: string;
+  /** ISO date, YYYY-MM-DD */
+  max?: string;
+  /** ISO date, YYYY-MM-DD */
+  min?: string;
   /** 0 = Sunday, 1 = Monday */
-  weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
-  defaultOpen?: boolean;
-}>;
+  weekStart?: CalendarWeekStart;
+}
+type InputDateProps = InputBaseProps<string | null, HTMLButtonElement, InputDateOwnProps>;
 declare const InputDate: ForwardRefExoticComponent<InputDateProps & RefAttributes<HTMLButtonElement>>;
 interface DateRange {
   /** ISO date, YYYY-MM-DD */
-  start: string;
-  /** ISO date, YYYY-MM-DD */
   end: string;
+  /** ISO date, YYYY-MM-DD */
+  start: string;
 }
 interface DateRangePreset {
   label: string;
   value: DateRange | (() => DateRange);
 }
-type InputDateRangeProps = InputBaseProps<DateRange | null, HTMLButtonElement, InputAffixProps & {
-  /** Quick ranges listed beside the calendars. Pass false to hide them. */
-  presets?: DateRangePreset[] | false;
-  /** ISO date, YYYY-MM-DD */
-  min?: string;
-  /** ISO date, YYYY-MM-DD */
-  max?: string;
+interface InputDateRangeOwnProps extends InputAffixProps {
+  defaultOpen?: boolean;
   /** BCP 47 tag. Defaults to the GridProvider locale. */
   locale?: string;
+  /** ISO date, YYYY-MM-DD */
+  max?: string;
+  /** ISO date, YYYY-MM-DD */
+  min?: string;
+  /** Quick ranges listed beside the calendars. Pass false to hide them. */
+  presets?: DateRangePreset[] | false;
   /** 0 = Sunday, 1 = Monday */
-  weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
-  defaultOpen?: boolean;
-}>;
+  weekStart?: CalendarWeekStart;
+}
+type InputDateRangeProps = InputBaseProps<DateRange | null, HTMLButtonElement, InputDateRangeOwnProps>;
 declare const InputDateRange: ForwardRefExoticComponent<InputDateRangeProps & RefAttributes<HTMLButtonElement>>;
-type InputEmailProps = InputTextProps<HTMLInputElement, InputAffixProps & {
+interface InputEmailOwnProps extends InputAffixProps {
   multiple?: boolean;
-}, InputTextNative>;
+}
+type InputEmailProps = InputTextProps<HTMLInputElement, InputEmailOwnProps, InputTextNative>;
 declare const InputEmail: ForwardRefExoticComponent<InputEmailProps & RefAttributes<HTMLInputElement>>;
+type FileProgressStatus = 'done' | 'error' | 'uploading';
 interface FileProgress {
-  /** 0 to 100. Leave out for an indeterminate bar */
-  value?: number;
-  status?: 'uploading' | 'done' | 'error';
   /** Replaces the default "Uploaded" or "Failed" text */
   message?: string;
+  status?: FileProgressStatus;
+  /** 0 to 100. Leave out for an indeterminate bar */
+  value?: number;
 }
 interface InputFileOwnProps {
-  /** Extensions, MIME types or `'*'` for any file: `['.svg', '.pdf']`, `['image/*']`. Filters the dialog and dropped files. */
+  /**
+   * Extensions, MIME types or `'*'` for any file: `['.svg', '.pdf']`, `['image/*']`. Filters the
+   * dialog and dropped files.
+   */
   accept?: readonly string[] | '*';
+  maxFiles?: number;
   /** Bytes */
   maxSize?: number;
-  maxFiles?: number;
-  /** `dropzone` (default) or a compact button with the file name */
-  variant?: 'dropzone' | 'button';
   /** Upload state per file, keyed by file name */
   progress?: Record<string, FileProgress>;
+  /** `dropzone` (default) or a compact button with the file name */
+  variant?: 'button' | 'dropzone';
+}
+interface InputFileSingleOwnProps extends InputFileOwnProps {
+  multiple?: false;
+}
+interface InputFileMultipleOwnProps extends InputFileOwnProps {
+  multiple: true;
 }
 /** Native attributes of the browse button */
 type InputFileNative = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'>;
 /** One file: the value is a `File` or `null` */
-type InputFileSingleProps = InputBaseProps<File | null, HTMLButtonElement, InputFileOwnProps & {
-  multiple?: false;
-}, InputFileNative>;
+type InputFileSingleProps = InputBaseProps<File | null, HTMLButtonElement, InputFileSingleOwnProps, InputFileNative>;
 /** Several files: the value is a `File[]` */
-type InputFileMultipleProps = InputBaseProps<File[], HTMLButtonElement, InputFileOwnProps & {
-  multiple: true;
-}, InputFileNative>;
+type InputFileMultipleProps = InputBaseProps<File[], HTMLButtonElement, InputFileMultipleOwnProps, InputFileNative>;
 type InputFileProps = InputFileSingleProps | InputFileMultipleProps;
 declare const InputFile: ForwardRefExoticComponent<InputFileProps & RefAttributes<HTMLButtonElement>>;
 /** Augment this in your app to list your masks in the IDE: `interface Register { masks: typeof masks }` */
@@ -1139,69 +1194,86 @@ interface Register {}
 type RegisteredMasks = Register extends {
   masks: infer M;
 } ? M : Record<never, never>;
-type InputMaskName = keyof RegisteredMasks | 'cpf' | 'cnpj' | 'phone' | 'cep';
-type InputMaskProps = InputTextProps<HTMLInputElement, InputAffixProps & {
-  /** A registered name, a preset (`cpf`, `cnpj`, `phone`, `cep`) or a one-off mask: `0` digit, `A` letter, `*` letter or digit, any other character is a fixed separator. A function picks the mask from the raw value. */
-  mask: InputMaskName | (string & Record<never, never>) | ((raw: string) => string);
-  /** Raw value, without separators */
-  value?: string;
+type InputMaskName = keyof RegisteredMasks | 'cep' | 'cnpj' | 'cpf' | 'phone';
+type InputMaskDefinition = InputMaskName | (string & Record<never, never>) | ((raw: string) => string);
+interface InputMaskOwnProps extends InputAffixProps {
   defaultValue?: string;
-  onValueChange?: (raw: string) => void;
-  /** Upper-case every letter typed */
-  uppercase?: boolean;
+  /**
+   * A registered name, a preset (`cpf`, `cnpj`, `phone`, `cep`) or a one-off mask: `0` digit, `A`
+   * letter, `*` letter or digit, any other character is a fixed separator. A function picks the
+   * mask from the raw value.
+   */
+  mask: InputMaskDefinition;
   /** Rewrites the typed or pasted text before it is masked */
   sanitize?: (text: string, pasted: boolean) => string;
-}, InputTextNative>;
+  /** Upper-case every letter typed */
+  uppercase?: boolean;
+  /** Raw value, without separators */
+  value?: string;
+  onValueChange?: (raw: string) => void;
+}
+type InputMaskProps = InputTextProps<HTMLInputElement, InputMaskOwnProps, InputTextNative>;
 declare const InputMask: ForwardRefExoticComponent<InputMaskProps & RefAttributes<HTMLInputElement>>;
-type InputMultiSelectProps = InputBaseProps<string[], HTMLInputElement, {
-  options: InputOption[];
+interface InputMultiSelectOwnProps {
   /** Let people add values that are not in `options` */
   creatable?: boolean;
-  /** Most values that can be selected */
-  max?: number;
-  /** Shown when the search finds nothing. Default "No results" */
-  emptyText?: string;
   /** Opens the list at first render, for previews and docs */
   defaultOpen?: boolean;
-}, InputTextNative>;
-declare const InputMultiSelect: ForwardRefExoticComponent<InputMultiSelectProps & RefAttributes<HTMLInputElement>>;
-type InputNumberProps = InputBaseProps<number | null, HTMLInputElement, InputAffixProps & {
-  min?: number;
+  /** Shown when the search finds nothing. Default "No results" */
+  emptyText?: string;
+  /** Most values that can be selected */
   max?: number;
-  /** Default 1 */
-  step?: number;
-  /** Fixed decimal places. Default: the decimals of `step` */
-  precision?: number;
-  /** Format and parse locale. Defaults to the GridProvider locale, then "en-US". */
-  locale?: string;
+  options: InputOption[];
+}
+type InputMultiSelectProps = InputBaseProps<string[], HTMLInputElement, InputMultiSelectOwnProps, InputTextNative>;
+declare const InputMultiSelect: ForwardRefExoticComponent<InputMultiSelectProps & RefAttributes<HTMLInputElement>>;
+interface InputNumberOwnProps extends InputAffixProps {
   decrementLabel?: string;
   incrementLabel?: string;
-}, InputTextNative>;
+  /** Format and parse locale. Defaults to the GridProvider locale, then "en-US". */
+  locale?: string;
+  max?: number;
+  min?: number;
+  /** Fixed decimal places. Default: the decimals of `step` */
+  precision?: number;
+  /** Default 1 */
+  step?: number;
+}
+type InputNumberProps = InputBaseProps<number | null, HTMLInputElement, InputNumberOwnProps, InputTextNative>;
 declare const InputNumber: ForwardRefExoticComponent<InputNumberProps & RefAttributes<HTMLInputElement>>;
-type InputOTPProps = InputBaseProps<string, HTMLInputElement, {
-  /** Number of cells. Default 6 */
-  length?: number;
+interface InputOTPOwnProps {
   /** Splits the cells with a dash: 3 gives 123-456 */
   groupSize?: number;
+  /** Number of cells. Default 6 */
+  length?: number;
   /** Characters accepted. Default `numeric` */
-  pattern?: 'numeric' | 'alphanumeric';
+  pattern?: 'alphanumeric' | 'numeric';
   onComplete?: (value: string) => void;
-}, InputTextNative>;
+}
+type InputOTPProps = InputBaseProps<string, HTMLInputElement, InputOTPOwnProps, InputTextNative>;
 declare const InputOTP: ForwardRefExoticComponent<InputOTPProps & RefAttributes<HTMLInputElement>>;
-type InputPasswordProps = InputTextProps<HTMLInputElement, InputAffixProps & {
+interface InputPasswordOwnProps extends InputAffixProps {
   maxLength?: number;
   minLength?: number;
-}, InputTextNative>;
+}
+type InputPasswordProps = InputTextProps<HTMLInputElement, InputPasswordOwnProps, InputTextNative>;
 declare const InputPassword: ForwardRefExoticComponent<InputPasswordProps & RefAttributes<HTMLInputElement>>;
 /** A camera the browser can use. `id` works as a `camera` value. */
 interface InputPhotoCamera {
   id: string;
   label: string;
 }
+type InputPhotoCameraName = 'back' | 'front' | (string & Record<never, never>);
 interface InputPhotoOwnProps {
-  /** `'back'` (default) or `'front'` pick by direction; any other string is a camera `id` from `onCamerasChange`. Desktops use the camera they have. */
-  camera?: 'front' | 'back' | (string & Record<never, never>);
-  /** Cameras the browser reports. Runs after the camera is allowed, since names are hidden before. Use it for your own picker. */
+  /**
+   * `'back'` (default) or `'front'` pick by direction; any other string is a camera `id` from
+   * `onCamerasChange`. Desktops use the camera they have.
+   */
+  camera?: InputPhotoCameraName;
+  /**
+   * Cameras the browser reports. Runs after the camera is allowed, since names are hidden before.
+   * Use it for your own picker.
+   */
   onCamerasChange?: (cameras: InputPhotoCamera[]) => void;
 }
 /** Native attributes of the main button */
@@ -1209,69 +1281,78 @@ type InputPhotoNative = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'>;
 /** The value is the `File` (JPEG) taken, or `null` */
 type InputPhotoProps = InputBaseProps<File | null, HTMLButtonElement, InputPhotoOwnProps, InputPhotoNative>;
 declare const InputPhoto: ForwardRefExoticComponent<InputPhotoProps & RefAttributes<HTMLButtonElement>>;
-type InputRadioProps = InputBaseProps<string | null, HTMLInputElement, {
-  options: InputOption[];
+interface InputRadioOwnProps {
   /** Legend of the group */
   label?: ReactNode;
-  orientation?: 'vertical' | 'horizontal';
-}, HTMLAttributes<HTMLFieldSetElement>>;
+  options: InputOption[];
+  orientation?: 'horizontal' | 'vertical';
+}
+type InputRadioProps = InputBaseProps<string | null, HTMLInputElement, InputRadioOwnProps, HTMLAttributes<HTMLFieldSetElement>>;
 declare const InputRadio: ForwardRefExoticComponent<InputRadioProps & RefAttributes<HTMLInputElement>>;
-type InputSearchProps = InputTextProps<HTMLInputElement, InputAffixProps & {
+interface InputSearchOwnProps extends InputAffixProps {
   maxLength?: number;
   minLength?: number;
-}, InputTextNative>;
+}
+type InputSearchProps = InputTextProps<HTMLInputElement, InputSearchOwnProps, InputTextNative>;
 declare const InputSearch: ForwardRefExoticComponent<InputSearchProps & RefAttributes<HTMLInputElement>>;
-type InputSliderProps = InputBaseProps<number, HTMLInputElement, {
-  min?: number;
-  max?: number;
-  /** Default 1 */
-  step?: number;
-  /** Shows the value above the track, on the right. Default true. */
-  showValue?: boolean;
+interface InputSliderOwnProps {
   /** Changes how the value is shown */
   format?: (value: number) => ReactNode;
-}, InputTextNative>;
+  max?: number;
+  min?: number;
+  /** Shows the value above the track, on the right. Default true. */
+  showValue?: boolean;
+  /** Default 1 */
+  step?: number;
+}
+type InputSliderProps = InputBaseProps<number, HTMLInputElement, InputSliderOwnProps, InputTextNative>;
 declare const InputSlider: ForwardRefExoticComponent<InputSliderProps & RefAttributes<HTMLInputElement>>;
-type InputSwitchProps = InputBaseProps<boolean, HTMLButtonElement, {
+interface InputSwitchOwnProps {
   /** Text next to the switch. Unlike other fields it is not drawn above. */
   label?: ReactNode;
-}> & {
+}
+interface InputSwitchNativeProps {
+  value?: string;
+}
+type InputSwitchProps = InputBaseProps<boolean, HTMLButtonElement, InputSwitchOwnProps> & {
   /** The native `value` that a form submits when on. Default "on". */
-  nativeProps?: {
-    value?: string;
-  };
+  nativeProps?: InputSwitchNativeProps;
 };
 declare const InputSwitch: ForwardRefExoticComponent<InputSwitchProps & RefAttributes<HTMLButtonElement>>;
-type InputTelProps = Omit<InputMaskProps, 'mask'> & {
+interface InputTelOwnProps {
   /** Defaults to the `phone` mask */
   mask?: InputMaskProps['mask'];
   /** Shows +55 as a fixed prefix */
   showCountryCode?: boolean;
-};
+}
+type InputTelProps = Omit<InputMaskProps, 'mask'> & InputTelOwnProps;
 declare const InputTel: ForwardRefExoticComponent<InputTelProps & RefAttributes<HTMLInputElement>>;
-type InputTextAreaProps = InputTextProps<HTMLTextAreaElement, {
+interface InputTextAreaOwnProps {
   maxLength?: number;
   minLength?: number;
-}, TextareaHTMLAttributes<HTMLTextAreaElement>>;
+}
+type InputTextAreaProps = InputTextProps<HTMLTextAreaElement, InputTextAreaOwnProps, TextareaHTMLAttributes<HTMLTextAreaElement>>;
 declare const InputTextArea: ForwardRefExoticComponent<InputTextAreaProps & RefAttributes<HTMLTextAreaElement>>;
-type InputTimeProps = InputBaseProps<string | null, HTMLButtonElement, InputAffixProps & {
-  /** 24-hour HH:mm */
-  min?: string;
+interface InputTimeOwnProps extends InputAffixProps {
+  defaultOpen?: boolean;
+  hourLabel?: string;
   /** 24-hour HH:mm */
   max?: string;
+  /** 24-hour HH:mm */
+  min?: string;
+  minuteLabel?: string;
   /** Minute step, default 15 */
   step?: number;
-  hourLabel?: string;
-  minuteLabel?: string;
-  defaultOpen?: boolean;
-}>;
+}
+type InputTimeProps = InputBaseProps<string | null, HTMLButtonElement, InputTimeOwnProps>;
 declare const InputTime: ForwardRefExoticComponent<InputTimeProps & RefAttributes<HTMLButtonElement>>;
 type InputUrlProps = InputTextProps<HTMLInputElement, InputAffixProps, InputTextNative>;
 declare const InputUrl: ForwardRefExoticComponent<InputUrlProps & RefAttributes<HTMLInputElement>>;
-type InputProps = InputTextProps<HTMLInputElement, InputAffixProps & {
+interface InputOwnProps extends InputAffixProps {
   maxLength?: number;
   minLength?: number;
-}, InputTextNative>;
+}
+type InputProps = InputTextProps<HTMLInputElement, InputOwnProps, InputTextNative>;
 /** The variations attached to Input, so `Input.Email` and the like work next to `<Input />`. */
 interface InputNamespace {
   Checkbox: typeof InputCheckbox;
@@ -1301,17 +1382,17 @@ interface InputNamespace {
 declare const Input: ForwardRefExoticComponent<InputProps & RefAttributes<HTMLInputElement>> & InputNamespace;
 /** Value types of the leaf names of a schema in code or JSON */
 interface FormTypeMap {
-  string: string;
-  number: number | null;
   boolean: boolean;
   /** YYYY-MM-DD */
   date: string | null;
-  /** HH:mm */
-  time: string | null;
+  dateRange: DateRange | null;
   file: File | null;
   files: File[];
+  number: number | null;
+  string: string;
   strings: string[];
-  dateRange: DateRange | null;
+  /** HH:mm */
+  time: string | null;
 }
 type FormTypeName = keyof FormTypeMap;
 /** A leaf with rules: `{ type: 'string', required: true, minLength: 3 }` */
@@ -1340,7 +1421,7 @@ type FormNode<N> = N extends readonly (infer I)[] ? FormNode<I>[] : N extends st
 /** The values type of a schema (what `onSubmit` receives) */
 type FormValuesOf<S> = '~values' extends keyof S ? NonNullable<S['~values']> : FormNode<S>;
 /** What counts as a leaf value: everything an Input variation holds */
-type FormLeafValue = string | number | boolean | bigint | Date | File | Blob | DateRange | null | undefined | readonly (string | number | boolean | File | null)[];
+type FormLeafValue = bigint | Blob | boolean | Date | DateRange | File | null | number | readonly (boolean | File | number | string | null)[] | string | undefined;
 type FormStrip<T> = Exclude<T, null | undefined>;
 type FormKind<T> = [T] extends [FormLeafValue] ? 'leaf' : T extends readonly (infer I)[] ? ([FormStrip<I>] extends [FormLeafValue] ? 'leaf' : 'list') : T extends object ? 'group' : 'leaf';
 type FormItem<T> = T extends readonly (infer I)[] ? FormStrip<I> : never;
@@ -1365,10 +1446,10 @@ type FormBind<C, N extends string> = C extends ForwardRefExoticComponent<infer P
 /** `Input` and every `Input.X` with `name` limited to `N` */
 type FormInput<N extends string> = FormBind<typeof Input, N> & { [K in keyof InputNamespace]: FormBind<InputNamespace[K], N>; };
 interface FormListItem {
-  index: number;
   count: number;
-  remove: () => void;
+  index: number;
   move: (to: number) => void;
+  remove: () => void;
 }
 interface FormListAddState {
   count: number;
@@ -1378,39 +1459,53 @@ interface FormListAddState {
 /** What the function form of Scope and List gives: only the names of that group */
 interface FormScoped<V> {
   Input: FormInput<FormNames<V>>;
-  Scope: FormScopeOf<V>;
   List: FormListOf<V>;
+  Scope: FormScopeOf<V>;
   useField: <N extends FormNames<V>>(name: N, options?: UseFieldOptions<FormValueAt<V, N>>) => FieldState<FormValueAt<V, N>>;
 }
+interface FormScopeProps<V, N extends FormGroupNames<V>> {
+  children?: ReactNode | ((scope: FormScoped<FormGroupAt<V, N>>) => ReactNode);
+  /** A group of the values: its fields get the name as a prefix (`endereco.cidade`) */
+  name: N;
+}
 interface FormScopeOf<V> {
-  <N extends FormGroupNames<V>>(props: {
-    /** A group of the values: its fields get the name as a prefix (`endereco.cidade`) */
-    name: N;
-    children?: ReactNode | ((scope: FormScoped<FormGroupAt<V, N>>) => ReactNode);
-  }): ReactElement;
+  <N extends FormGroupNames<V>>(props: FormScopeProps<V, N>): ReactElement;
+}
+interface FormListProps<V, N extends FormListNames<V>> {
+  /**
+   * Adds a secondary button with this label below the items, or a function that draws your own
+   * control from `add(initialItem?)`
+   */
+  add?: ReactNode | ((add: (initial?: FormInitial<FormListAt<V, N>>) => void, state: FormListAddState) => ReactNode);
+  children?: ReactNode | ((scope: FormScoped<FormListAt<V, N>>, item: FormListItem) => ReactNode);
+  /** Most items allowed: the built-in button disables and `add` does nothing past it */
+  max?: number;
+  /**
+   * A list of the values: every item repeats the children with the names prefixed by its index
+   * (`telefones[0].numero`)
+   */
+  name: N;
 }
 interface FormListOf<V> {
-  <N extends FormListNames<V>>(props: {
-    /** A list of the values: every item repeats the children with the names prefixed by its index (`telefones[0].numero`) */
-    name: N;
-    children?: ReactNode | ((scope: FormScoped<FormListAt<V, N>>, item: FormListItem) => ReactNode);
-    /** Adds a secondary button with this label below the items, or a function that draws your own control from `add(initialItem?)` */
-    add?: ReactNode | ((add: (initial?: FormInitial<FormListAt<V, N>>) => void, state: FormListAddState) => ReactNode);
-    /** Most items allowed: the built-in button disables and `add` does nothing past it */
-    max?: number;
-  }): ReactElement;
+  <N extends FormListNames<V>>(props: FormListProps<V, N>): ReactElement;
 }
-/** `V` is what `onSubmit` receives; `I` the raw values the fields hold while editing (the same unless a Standard Schema transforms them) */
-interface FormProps<V = FormValues, I = V> extends Omit<FormHTMLAttributes<HTMLFormElement>, 'onSubmit' | 'children'> {
+/**
+ * `V` is what `onSubmit` receives; `I` the raw values the fields hold while editing (the same
+ * unless a Standard Schema transforms them)
+ */
+interface FormProps<V = FormValues, I = V> extends Omit<FormHTMLAttributes<HTMLFormElement>, 'children' | 'onSubmit'> {
+  children?: ReactNode;
   /** Starting values, shaped like `V`; any part may be left out. `reset` returns to them */
   initialValues?: FormInitial<I>;
   /** Form-level check: returns `{ 'field.path': message }`. Runs on every change; keep it synchronous */
   validate?: (values: I) => Record<string, string | undefined> | void;
-  /** Runs when every field is valid. May return a promise; return or throw `{ fieldErrors, formError }` to show server errors */
-  onSubmit: (values: V, helpers: FormHelpers<I>) => void | FormServerErrors | Promise<void | FormServerErrors>;
   /** Wait before an async rule runs after typing (default 300) */
   validateDelay?: number;
-  children?: ReactNode;
+  /**
+   * Runs when every field is valid. May return a promise; return or throw `{ fieldErrors, formError
+   * }` to show server errors
+   */
+  onSubmit: (values: V, helpers: FormHelpers<I>) => void | FormServerErrors | Promise<void | FormServerErrors>;
 }
 type FormSubmitProps = Omit<ButtonProps, 'type'>;
 type FormResetProps = Omit<ButtonProps, 'type'>;
@@ -1419,45 +1514,47 @@ interface FormErrorProps {
 }
 interface FormLooseScoped {
   Input: FormInput<string>;
-  Scope: FormLooseScope;
   List: FormLooseList;
+  Scope: FormLooseScope;
   useField: <T = unknown>(name: string, options?: UseFieldOptions<T>) => FieldState<T>;
 }
+interface FormLooseScopeProps {
+  children?: ReactNode | ((scope: FormLooseScoped) => ReactNode);
+  name: string;
+}
+interface FormLooseListProps {
+  add?: ReactNode | ((add: (initial?: FormValues) => void, state: FormListAddState) => ReactNode);
+  children?: ReactNode | ((scope: FormLooseScoped, item: FormListItem) => ReactNode);
+  max?: number;
+  name: string;
+}
 interface FormLooseScope {
-  (props: {
-    name: string;
-    children?: ReactNode | ((scope: FormLooseScoped) => ReactNode);
-  }): ReactElement;
+  (props: FormLooseScopeProps): ReactElement;
 }
 interface FormLooseList {
-  (props: {
-    name: string;
-    children?: ReactNode | ((scope: FormLooseScoped, item: FormListItem) => ReactNode);
-    add?: ReactNode | ((add: (initial?: FormValues) => void, state: FormListAddState) => ReactNode);
-    max?: number;
-  }): ReactElement;
+  (props: FormLooseListProps): ReactElement;
 }
 interface FormParts {
-  Submit: (props: FormSubmitProps) => ReactElement;
-  Reset: (props: FormResetProps) => ReactElement;
   Error: (props: FormErrorProps) => ReactElement | null;
+  Reset: (props: FormResetProps) => ReactElement;
+  Submit: (props: FormSubmitProps) => ReactElement;
 }
 interface FormComponent<V = FormValues, I = V> extends FormParts {
   (props: FormProps<V, I>): ReactElement;
-  Scope: FormScopeOf<V>;
   List: FormListOf<V>;
+  Scope: FormScopeOf<V>;
 }
 interface FormLooseComponent extends FormParts {
   (props: FormProps): ReactElement;
-  Scope: FormLooseScope;
   List: FormLooseList;
+  Scope: FormLooseScope;
 }
 /** What `createForm` returns: the components typed from the values */
 interface FormKit<V, I = V> extends FormParts {
   Form: FormComponent<V, I>;
   Input: FormInput<FormNames<V>>;
-  Scope: FormScopeOf<V>;
   List: FormListOf<V>;
+  Scope: FormScopeOf<V>;
   useField: <N extends FormNames<V>>(name: N, options?: UseFieldOptions<FormRaw<I, N>>) => FieldState<FormRaw<I, N>>;
 }
 export declare function createForm<S extends StandardSchemaV1>(schema: S): FormKit<StandardSchemaV1Output<S>, StandardSchemaV1Input<S>>;
@@ -1467,472 +1564,478 @@ declare const FormExport: FormLooseComponent;
 interface MaskDefinition {
   /** `0` digit, `A` letter, `*` letter or digit, plus the keys of `tokens`; any other character is a fixed separator. A function picks the mask from the raw value. */
   mask: BrMask;
-  /** Extra tokens by character, e.g. `{ H: /[0-9a-f]/i }`. Each regex tests one typed character. */
-  tokens?: BrTokens;
-  /** Returns `true`, or the message to show. Runs on blur and when the field is full. */
-  validate?: (raw: string, t: Translate) => true | string;
-  /** Upper-case every letter typed */
-  uppercase?: boolean;
+  placeholder?: string;
   /** Rewrites the typed or pasted text before it is masked */
   sanitize?: (text: string, pasted: boolean) => string;
-  placeholder?: string;
+  /** Extra tokens by character, e.g. `{ H: /[0-9a-f]/i }`. Each regex tests one typed character. */
+  tokens?: BrTokens;
+  /** Upper-case every letter typed */
+  uppercase?: boolean;
+  /** Returns `true`, or the message to show. Runs on blur and when the field is full. */
+  validate?: (raw: string, t: Translate) => true | string;
 }
 /** Returns the masks unchanged, typed so their names can be listed in `Register` */
-export declare function defineMasks<T extends Record<string, MaskDefinition>>(defs: T): T;
+export declare function defineMasks<T extends Record<string, MaskDefinition>>(definitions: T): T;
 interface GridProviderProps {
-  /** Overrides for built-in texts. Missing keys fall back to English. Use Grid.strings.ptBR for Brazilian Portuguese. */
-  strings?: Partial<GridStrings>;
+  children?: ReactNode;
   /** BCP 47 tag used by date, number and chart components that have no locale prop of their own, e.g. 'pt-BR'. */
   locale?: string;
   /** Masks registered for every `Input.Mask` below, by name. Build them with `defineMasks`. A nested provider adds to its parent's. */
   masks?: Record<string, MaskDefinition>;
-  children?: ReactNode;
+  /** Overrides for built-in texts. Missing keys fall back to English. Use Grid.strings.ptBR for Brazilian Portuguese. */
+  strings?: Partial<GridStrings>;
 }
-declare function GridProvider(p: GridProviderProps): ReactElement;
+declare function GridProvider(props: GridProviderProps): ReactElement;
 interface GroupProps {
+  children?: ReactNode;
+  className?: string;
   label?: string;
   orientation?: 'horizontal' | 'vertical';
-  className?: string;
-  children?: ReactNode;
 }
-declare function Group(p: GroupProps): ReactElement;
+declare function Group(props: GroupProps): ReactElement;
+type HoldButtonHow = 'cancel' | 'hold' | 'latch' | 'press';
+type HoldButtonSize = 'sm' | 'md' | 'lg';
+type HoldButtonVariant = 'danger' | 'ghost' | 'primary' | 'secondary';
 interface HoldButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'> {
-  pressed?: boolean;
   defaultPressed?: boolean;
-  onPressedChange?: (pressed: boolean, how: 'press' | 'latch' | 'hold' | 'cancel') => void;
   holdThreshold?: number;
-  releaseDelay?: number;
   icon?: IconName;
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
-  size?: 'sm' | 'md' | 'lg';
+  pressed?: boolean;
+  releaseDelay?: number;
+  size?: HoldButtonSize;
+  variant?: HoldButtonVariant;
+  onPressedChange?: (pressed: boolean, how: HoldButtonHow) => void;
 }
-declare function HoldButton(p: HoldButtonProps): ReactElement;
+declare function HoldButton(props: HoldButtonProps): ReactElement;
 interface HoverCardProps {
-  trigger: ReactElement;
-  children: ReactNode;
-  open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  openDelay?: number;
-  closeDelay?: number;
   align?: 'start' | 'end';
+  children: ReactNode;
+  className?: string;
+  closeDelay?: number;
+  defaultOpen?: boolean;
+  open?: boolean;
+  openDelay?: number;
+  trigger: ReactElement;
   width?: number | string;
-  className?: string;
+  onOpenChange?: (open: boolean) => void;
 }
-declare function HoverCard(p: HoverCardProps): ReactElement;
+declare function HoverCard(props: HoverCardProps): ReactElement;
 interface IconButtonProps extends Omit<ButtonProps, 'icon' | 'loading'> {
-  icon: IconName;
   'aria-label': string;
+  icon: IconName;
 }
-declare function IconButton(p: IconButtonProps): ReactElement;
+declare function IconButton(props: IconButtonProps): ReactElement;
 interface InstallPromptProps {
-  name?: string;
-  variant?: 'card' | 'sheet';
-  dismissDays?: number;
-  storageKey?: string;
-  platform?: PwaPlatform;
-  demo?: boolean;
-  onInstall?: (outcome: PwaInstallOutcome) => void;
-  onDismiss?: () => void;
   className?: string;
+  demo?: boolean;
+  dismissDays?: number;
+  name?: string;
+  platform?: PwaPlatform;
+  storageKey?: string;
+  variant?: 'card' | 'sheet';
+  onDismiss?: () => void;
+  onInstall?: (outcome: PwaInstallOutcome) => void;
 }
-declare function InstallPrompt(p: InstallPromptProps): ReactElement | null;
+declare function InstallPrompt(props: InstallPromptProps): ReactElement | null;
 interface KanbanColumn<Item extends {
   id: RowId;
 }> {
   id: RowId;
-  title: string;
-  limit?: number;
   items: Item[];
+  limit?: number;
+  title: string;
+}
+interface KanbanPosition {
+  column: RowId;
+  index: number;
 }
 interface KanbanMove {
+  from: KanbanPosition;
   itemId: RowId;
-  from: {
-    column: RowId;
-    index: number;
-  };
-  to: {
-    column: RowId;
-    index: number;
-  };
+  to: KanbanPosition;
 }
 interface KanbanProps<Item extends {
   id: RowId;
 }> {
+  cardLabel?: (item: Item) => string;
+  className?: string;
   columns?: KanbanColumn<Item>[];
   defaultColumns?: KanbanColumn<Item>[];
-  onChange?: (columns: KanbanColumn<Item>[], move: KanbanMove) => void;
-  renderCard?: (item: Item) => ReactNode;
-  cardLabel?: (item: Item) => string;
+  disabled?: boolean;
   footer?: (column: KanbanColumn<Item>) => ReactNode;
   handle?: boolean;
-  disabled?: boolean;
-  className?: string;
+  renderCard?: (item: Item) => ReactNode;
+  onChange?: (columns: KanbanColumn<Item>[], move: KanbanMove) => void;
 }
 declare function Kanban<Item extends {
   id: RowId;
-}>(p: KanbanProps<Item>): ReactElement;
+}>(props: KanbanProps<Item>): ReactElement;
+type KnobSize = 'sm' | 'md' | 'lg';
 interface KnobProps {
-  value?: number;
-  defaultValue?: number;
-  onChange?: (value: number) => void;
-  min?: number;
-  max?: number;
-  step?: number;
-  bipolar?: boolean;
-  layout?: 'stack' | 'inline';
-  label?: string;
   'aria-label'?: string;
-  format?: (value: number) => ReactNode;
-  showValue?: boolean;
-  size?: 'sm' | 'md' | 'lg';
-  disabled?: boolean;
-  id?: string;
+  bipolar?: boolean;
   className?: string;
+  defaultValue?: number;
+  disabled?: boolean;
+  format?: (value: number) => ReactNode;
+  id?: string;
+  label?: string;
+  layout?: 'stack' | 'inline';
+  max?: number;
+  min?: number;
+  showValue?: boolean;
+  size?: KnobSize;
+  step?: number;
+  value?: number;
+  onChange?: (value: number) => void;
 }
-declare function Knob(p: KnobProps): ReactElement;
+declare function Knob(props: KnobProps): ReactElement;
 interface LinePoint {
   x: number | string;
   y: number;
 }
 interface LineSeries {
-  name: string;
   data: LinePoint[];
+  name: string;
 }
 interface LineChartProps {
-  series: LineSeries[];
-  height?: number;
-  format?: (value: number) => string;
   axisFormat?: (value: number) => string;
-  xFormat?: (x: number, full?: boolean) => string;
+  className?: string;
+  format?: (value: number) => string;
+  height?: number;
+  label?: string;
   /** BCP 47 tag. Defaults to the GridProvider locale. */
   locale?: string;
-  yMin?: number;
-  yMax?: number;
+  series: LineSeries[];
   thresholds?: ChartThreshold[];
-  label?: string;
-  className?: string;
+  xFormat?: (x: number, full?: boolean) => string;
+  yMax?: number;
+  yMin?: number;
 }
-declare function LineChart(p: LineChartProps): ReactElement;
+declare function LineChart(props: LineChartProps): ReactElement;
 interface ListItem {
-  title: ReactNode;
   description?: ReactNode;
-  leading?: ReactNode;
-  trailing?: ReactNode;
-  onClick?: () => void;
   href?: string;
   id?: RowId;
+  leading?: ReactNode;
+  title: ReactNode;
+  trailing?: ReactNode;
+  onClick?: () => void;
 }
 interface ListProps {
+  className?: string;
   items: ListItem[];
   label?: string;
-  className?: string;
 }
-declare function List(p: ListProps): ReactElement;
+declare function List(props: ListProps): ReactElement;
 interface MenubarMenu {
-  label: string;
   items: MenuItem[];
+  label: string;
 }
 interface MenubarProps {
-  menus: MenubarMenu[];
-  label?: string;
+  className?: string;
   /** Index of the menu that starts open. */
   defaultOpen?: number;
-  className?: string;
+  label?: string;
+  menus: MenubarMenu[];
 }
-declare function Menubar(p: MenubarProps): ReactElement;
+declare function Menubar(props: MenubarProps): ReactElement;
 interface MonthViewProps {
-  events?: ScheduleEvent[];
+  className?: string;
   /** Any day of the month shown. */
   date?: ScheduleDate;
-  weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  events?: ScheduleEvent[];
+  label?: string;
+  locale?: string;
   /** Events per day before "+N more". Default 3. */
   maxEvents?: number;
   now?: ScheduleDate;
+  weekStart?: ScheduleWeekStart;
   /** Click on a day, with its ISO date. */
   onDayClick?: (date: string) => void;
   onOpen?: (event: ScheduleEvent) => void;
-  label?: string;
-  locale?: string;
-  className?: string;
 }
-declare function MonthView(p: MonthViewProps): ReactElement;
+declare function MonthView(props: MonthViewProps): ReactElement;
 interface NavigationLink {
-  label: string;
+  active?: boolean;
   description?: string;
   href?: string;
   icon?: IconName;
-  active?: boolean;
+  label: string;
   onClick?: MouseEventHandler<HTMLAnchorElement>;
 }
 interface NavigationItem {
+  active?: boolean;
+  align?: 'start' | 'end';
+  /** Panel columns, 1 or 2 (default 2 for more than 3 links). */
+  columns?: 1 | 2;
+  href?: string;
   label: string;
   /** Items with links open a panel; items without are plain links. */
   links?: NavigationLink[];
-  href?: string;
-  active?: boolean;
   onClick?: MouseEventHandler<HTMLAnchorElement>;
-  /** Panel columns, 1 or 2 (default 2 for more than 3 links). */
-  columns?: 1 | 2;
-  align?: 'start' | 'end';
 }
 interface NavigationMenuProps {
-  items: NavigationItem[];
-  label?: string;
+  className?: string;
   /** Index of the item whose panel starts open. */
   defaultOpen?: number;
-  className?: string;
+  items: NavigationItem[];
+  label?: string;
 }
-declare function NavigationMenu(p: NavigationMenuProps): ReactElement;
+declare function NavigationMenu(props: NavigationMenuProps): ReactElement;
 interface NotificationBellProps extends Omit<ButtonProps, 'icon' | 'loading' | 'children'> {
   count?: number;
   label?: string;
 }
-declare function NotificationBell(p: NotificationBellProps): ReactElement;
+declare function NotificationBell(props: NotificationBellProps): ReactElement;
 type NotificationId = string | number;
+type NotificationTone = Exclude<Tone, 'neutral'>;
 interface NotificationItem {
-  id: NotificationId;
-  title: ReactNode;
   body?: ReactNode;
-  time?: Date | string | number;
   icon?: IconName;
-  tone?: Exclude<Tone, 'neutral'>;
+  id: NotificationId;
   read?: boolean;
+  time?: Date | string | number;
+  title: ReactNode;
+  tone?: NotificationTone;
 }
 interface NotificationCenterProps {
-  items: NotificationItem[];
-  onRead?: (id: NotificationId) => void;
-  onUnread?: (id: NotificationId) => void;
-  onReadAll?: () => void;
-  onOpen?: (item: NotificationItem) => void;
-  onLoadMore?: () => void;
-  infinite?: boolean;
-  loading?: boolean;
-  filter?: 'all' | 'unread';
-  defaultFilter?: 'all' | 'unread';
-  onFilterChange?: (filter: 'all' | 'unread') => void;
-  open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
+  align?: 'start' | 'end';
+  className?: string;
   closeOnOpen?: boolean;
-  unreadCount?: number;
+  defaultFilter?: 'all' | 'unread';
+  defaultOpen?: boolean;
+  filter?: 'all' | 'unread';
+  infinite?: boolean;
+  items: NotificationItem[];
   label?: string;
+  loading?: boolean;
   locale?: string;
   now?: Date | number;
-  align?: 'start' | 'end';
+  open?: boolean;
+  unreadCount?: number;
   width?: number | string;
-  className?: string;
+  onFilterChange?: (filter: 'all' | 'unread') => void;
+  onLoadMore?: () => void;
+  onOpen?: (item: NotificationItem) => void;
+  onOpenChange?: (open: boolean) => void;
+  onRead?: (id: NotificationId) => void;
+  onReadAll?: () => void;
+  onUnread?: (id: NotificationId) => void;
 }
-declare function NotificationCenter(p: NotificationCenterProps): ReactElement;
+declare function NotificationCenter(props: NotificationCenterProps): ReactElement;
+type NotificationPromptState = 'default' | 'denied' | 'granted' | 'needs-install' | 'unsupported';
 interface NotificationPromptProps {
-  title?: string;
+  className?: string;
   description?: string;
-  vapidPublicKey?: string;
-  serviceWorkerUrl?: string;
-  state?: 'default' | 'granted' | 'denied' | 'unsupported' | 'needs-install';
-  platform?: PwaPlatform;
   dismissDays?: number;
+  platform?: PwaPlatform;
+  serviceWorkerUrl?: string;
+  state?: NotificationPromptState;
   storageKey?: string;
+  title?: string;
+  vapidPublicKey?: string;
+  onError?: (error: unknown) => void;
   onPermission?: (permission: PwaPermission) => void;
   onSubscribe?: (subscription: PwaPushSubscription) => void;
-  onError?: (error: unknown) => void;
-  className?: string;
 }
-declare function NotificationPrompt(p: NotificationPromptProps): ReactElement | null;
+declare function NotificationPrompt(props: NotificationPromptProps): ReactElement | null;
 interface PadProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onSelect' | 'children'> {
-  label: ReactNode;
-  shortcut?: string;
-  meta?: ReactNode;
-  icon?: IconName;
   active?: boolean;
+  disabled?: boolean;
+  icon?: IconName;
+  label: ReactNode;
+  meta?: ReactNode;
   progress?: number;
   selected?: boolean;
-  disabled?: boolean;
-  onTrigger?: () => void;
+  shortcut?: string;
   onSelect?: () => void;
+  onTrigger?: () => void;
 }
 interface PadGridProps {
+  children?: ReactNode;
+  className?: string;
   label: string;
   minWidth?: number;
-  className?: string;
-  children?: ReactNode;
 }
-declare function Pad(p: PadProps): ReactElement;
-declare function PadGrid(p: PadGridProps): ReactElement;
+declare function Pad(props: PadProps): ReactElement;
+declare function PadGrid(props: PadGridProps): ReactElement;
 interface TabItem {
-  value: string;
-  label: ReactNode;
   content?: ReactNode;
   count?: number;
   disabled?: boolean;
+  label: ReactNode;
+  value: string;
 }
 interface TabsProps {
-  items: TabItem[];
-  value?: string;
-  defaultValue?: string;
-  onChange?: (value: string) => void;
-  label?: string;
   className?: string;
+  defaultValue?: string;
+  items: TabItem[];
+  label?: string;
+  value?: string;
+  onChange?: (value: string) => void;
 }
-declare function Tabs(p: TabsProps): ReactElement;
+declare function Tabs(props: TabsProps): ReactElement;
 interface PageHeaderProps {
-  title: ReactNode;
-  description?: ReactNode;
   actions?: ReactNode;
   breadcrumb?: BreadcrumbProps['items'];
+  className?: string;
+  description?: ReactNode;
   tabs?: TabsProps;
-  className?: string;
+  title: ReactNode;
 }
-declare function PageHeader(p: PageHeaderProps): ReactElement;
+declare function PageHeader(props: PageHeaderProps): ReactElement;
 interface PaginationProps {
-  pageCount: number;
-  page?: number;
-  defaultPage?: number;
-  onChange?: (page: number) => void;
-  label?: string;
-  previousLabel?: string;
-  nextLabel?: string;
   className?: string;
+  defaultPage?: number;
+  label?: string;
+  nextLabel?: string;
+  page?: number;
+  pageCount: number;
+  previousLabel?: string;
+  onChange?: (page: number) => void;
 }
-declare function Pagination(p: PaginationProps): ReactElement;
+declare function Pagination(props: PaginationProps): ReactElement;
+type PixPaymentStatus = 'expired' | 'paid' | 'waiting';
 interface PixPaymentProps {
-  /** A ready "copia e cola" string. When omitted, it is built from the fields below. */
-  payload?: string;
-  pixKey?: string;
-  name?: string;
-  city?: string;
   amount?: number | string;
-  txid?: string;
+  city?: string;
+  className?: string;
   description?: string;
   /** Date, timestamp in ms or ISO string. Shows a countdown and expires the code at zero. */
   expiresAt?: Date | number | string;
+  name?: string;
   /** Fixes the clock for the countdown (no timer runs). Useful for tests and still previews. */
   now?: Date | number | string;
+  /** A ready "copia e cola" string. When omitted, it is built from the fields below. */
+  payload?: string;
+  pixKey?: string;
+  /** QR size in px. Defaults to 192. */
+  size?: number;
   /** Controlled status. Without it the code is waiting until the countdown ends. */
-  status?: 'waiting' | 'paid' | 'expired';
+  status?: PixPaymentStatus;
+  txid?: string;
   onCopy?: (payload: string) => void;
   /** Called once when the countdown reaches zero. */
   onExpire?: () => void;
   /** Called by the "Generate new code" button of the expired state. */
   onRegenerate?: () => void;
-  /** QR size in px. Defaults to 192. */
-  size?: number;
-  className?: string;
 }
-declare function PixPayment(p: PixPaymentProps): ReactElement;
+declare function PixPayment(props: PixPaymentProps): ReactElement;
 interface PixPayloadArgs {
+  /** Omit for a code where the payer types the amount. */
+  amount?: number | string;
+  /** Receiver city, up to 15 characters after removing accents. */
+  city: string;
+  description?: string;
   /** The Pix key: CPF, CNPJ, phone (+55...), email or random key. */
   key: string;
   /** Receiver name, up to 25 characters after removing accents. */
   name: string;
-  /** Receiver city, up to 15 characters after removing accents. */
-  city: string;
-  /** Omit for a code where the payer types the amount. */
-  amount?: number | string;
   /** 1 to 25 letters or digits. Defaults to '***'. */
   txid?: string;
-  description?: string;
 }
 export declare function pixCrc16(text: string): string;
 export declare function pixPayload(args: PixPayloadArgs): string;
 interface PopoverProps {
-  trigger: ReactElement;
-  label?: string;
   align?: 'start' | 'end';
-  width?: number | string;
-  openOn?: 'click' | 'hover';
-  defaultOpen?: boolean;
   children?: ReactNode;
-}
-declare function Popover(p: PopoverProps): ReactElement;
-interface ProgressProps {
-  value?: number;
+  defaultOpen?: boolean;
   label?: string;
-  tone?: Exclude<Tone, 'neutral'>;
-  className?: string;
+  openOn?: 'click' | 'hover';
+  trigger: ReactElement;
+  width?: number | string;
 }
-declare function Progress(p: ProgressProps): ReactElement;
+declare function Popover(props: PopoverProps): ReactElement;
+type ProgressTone = Exclude<Tone, 'neutral'>;
+interface ProgressProps {
+  className?: string;
+  label?: string;
+  tone?: ProgressTone;
+  value?: number;
+}
+declare function Progress(props: ProgressProps): ReactElement;
 interface QrCodeProps {
-  value: string;
-  /** Width and height in px, quiet zone included. Defaults to 192. */
-  size?: number;
+  className?: string;
   /** Accessible name. Defaults to the built-in text. */
   label?: string;
-  className?: string;
+  /** Width and height in px, quiet zone included. Defaults to 192. */
+  size?: number;
+  value: string;
 }
-declare function QrCode(p: QrCodeProps): ReactElement;
+declare function QrCode(props: QrCodeProps): ReactElement;
 interface ResizablePanelProps {
+  children?: ReactNode;
+  className?: string;
   /** Starting size in percent. Panels without one share what is left. */
   defaultSize?: number;
-  /** Smallest size in percent (default 10). */
-  minSize?: number;
-  /** Largest size in percent (default 100). */
-  maxSize?: number;
   /** Names the handle after this panel for screen readers. */
   label?: string;
-  className?: string;
-  children?: ReactNode;
+  /** Largest size in percent (default 100). */
+  maxSize?: number;
+  /** Smallest size in percent (default 10). */
+  minSize?: number;
 }
 interface ResizableProps {
+  children?: ReactNode;
+  className?: string;
+  defaultSizes?: number[];
   direction?: 'horizontal' | 'vertical';
   sizes?: number[];
-  defaultSizes?: number[];
-  onLayout?: (sizes: number[]) => void;
   /** Percent moved by one arrow key press (default 5). */
   step?: number;
-  className?: string;
   style?: CSSProperties;
-  children?: ReactNode;
+  onLayout?: (sizes: number[]) => void;
 }
-declare function ResizablePanel(p: ResizablePanelProps): ReactElement;
-declare function Resizable(p: ResizableProps): ReactElement;
+declare function ResizablePanel(props: ResizablePanelProps): ReactElement;
+declare function Resizable(props: ResizableProps): ReactElement;
 type ScheduleViewName = 'day' | 'week' | 'month' | 'agenda';
 interface ScheduleToolbarProps {
-  view?: ScheduleViewName;
+  /** Days an agenda page covers, used for the title and prev/next. Default 14. */
+  agendaDays?: number;
+  className?: string;
   /** Any day inside the range shown; for agenda, its first day. */
   date?: ScheduleDate;
+  locale?: string;
+  /** What Today goes to. Defaults to the clock. */
+  now?: ScheduleDate;
+  view?: ScheduleViewName;
+  /** Views in the switch. Default all four. */
+  views?: ScheduleViewName[];
+  weekStart?: ScheduleWeekStart;
   /** Called with an ISO date (YYYY-MM-DD). */
   onDateChange?: (date: string) => void;
   onViewChange?: (view: ScheduleViewName) => void;
-  /** Views in the switch. Default all four. */
-  views?: ScheduleViewName[];
-  weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
-  /** Days an agenda page covers, used for the title and prev/next. Default 14. */
-  agendaDays?: number;
-  /** What Today goes to. Defaults to the clock. */
-  now?: ScheduleDate;
-  locale?: string;
-  className?: string;
 }
-declare function ScheduleToolbar(p: ScheduleToolbarProps): ReactElement;
+declare function ScheduleToolbar(props: ScheduleToolbarProps): ReactElement;
 interface SegmentedItem {
-  value: string;
-  label: string;
   disabled?: boolean;
+  label: string;
+  value: string;
 }
 interface SegmentedControlProps {
-  items: SegmentedItem[];
-  value?: string;
-  defaultValue?: string;
-  onChange?: (value: string) => void;
-  label?: string;
   className?: string;
+  defaultValue?: string;
+  items: SegmentedItem[];
+  label?: string;
+  value?: string;
+  onChange?: (value: string) => void;
 }
-declare function SegmentedControl(p: SegmentedControlProps): ReactElement;
+declare function SegmentedControl(props: SegmentedControlProps): ReactElement;
 interface SendMatrixRow {
+  description?: string;
+  icon?: IconName;
   id: string;
   label: string;
-  icon?: IconName;
-  description?: string;
   level?: MeterValue;
   muted?: boolean;
 }
 interface SendMatrixColumn {
-  id: string;
-  label: string;
-  icon?: IconName;
   description?: string;
   hidden?: boolean;
+  icon?: IconName;
+  id: string;
+  label: string;
 }
 interface SendMatrixCell {
   level: number;
@@ -1940,351 +2043,361 @@ interface SendMatrixCell {
 }
 type SendMatrixValue = Record<string, Record<string, SendMatrixCell>>;
 interface SendMatrixProps {
-  rows: SendMatrixRow[];
+  className?: string;
   columns: SendMatrixColumn[];
-  value?: SendMatrixValue;
-  defaultValue?: SendMatrixValue;
-  onChange?: (next: SendMatrixValue) => void;
   control?: 'fader' | 'knob';
-  unit?: 'db' | 'percent';
-  master?: Record<string, number>;
-  onMasterChange?: (next: Record<string, number>) => void;
-  masterLabel?: string;
-  onHiddenChange?: (columnId: string, hidden: boolean) => void;
-  rowActions?: (row: SendMatrixRow) => ReactNode;
+  defaultValue?: SendMatrixValue;
   label: string;
-  className?: string;
+  master?: Record<string, number>;
+  masterLabel?: string;
+  rowActions?: (row: SendMatrixRow) => ReactNode;
+  rows: SendMatrixRow[];
+  unit?: 'db' | 'percent';
+  value?: SendMatrixValue;
+  onChange?: (next: SendMatrixValue) => void;
+  onHiddenChange?: (columnId: string, hidden: boolean) => void;
+  onMasterChange?: (next: Record<string, number>) => void;
 }
-declare function SendMatrix(p: SendMatrixProps): ReactElement;
+declare function SendMatrix(props: SendMatrixProps): ReactElement;
 interface SeparatorProps {
-  orientation?: 'horizontal' | 'vertical';
   className?: string;
+  orientation?: 'horizontal' | 'vertical';
 }
-declare function Separator(p: SeparatorProps): ReactElement;
+declare function Separator(props: SeparatorProps): ReactElement;
 interface SheetProps extends DialogProps {
   side?: DialogSide;
 }
-declare function Sheet(p: SheetProps): ReactElement;
+declare function Sheet(props: SheetProps): ReactElement;
 interface SkeletonProps {
-  width?: number | string;
-  height?: number | string;
   className?: string;
+  height?: number | string;
+  width?: number | string;
 }
-declare function Skeleton(p: SkeletonProps): ReactElement;
+declare function Skeleton(props: SkeletonProps): ReactElement;
+type SortableLayout = 'grid' | 'horizontal' | 'vertical';
 interface SortableProps<Item extends {
   id: RowId;
 }> {
-  items?: Item[];
-  defaultItems?: Item[];
-  onChange?: (items: Item[]) => void;
-  renderItem?: (item: Item) => ReactNode;
-  itemLabel?: (item: Item) => string;
-  layout?: 'vertical' | 'horizontal' | 'grid';
-  minWidth?: number;
-  handle?: boolean;
-  locked?: (item: Item) => boolean;
-  disabled?: boolean;
-  label?: string;
   className?: string;
+  defaultItems?: Item[];
+  disabled?: boolean;
+  handle?: boolean;
+  itemLabel?: (item: Item) => string;
+  items?: Item[];
+  label?: string;
+  layout?: SortableLayout;
+  locked?: (item: Item) => boolean;
+  minWidth?: number;
+  renderItem?: (item: Item) => ReactNode;
+  onChange?: (items: Item[]) => void;
 }
 declare function Sortable<Item extends {
   id: RowId;
-}>(p: SortableProps<Item>): ReactElement;
-type ChartTone = 'danger' | 'warning' | 'success';
+}>(props: SortableProps<Item>): ReactElement;
+type ChartTone = 'danger' | 'success' | 'warning';
 interface SparklineProps {
+  className?: string;
   data: number[];
-  height?: number;
-  showLast?: boolean;
   format?: (value: number) => string;
+  height?: number;
+  label?: string;
   /** BCP 47 tag. Defaults to the GridProvider locale. */
   locale?: string;
-  label?: string;
-  className?: string;
+  showLast?: boolean;
 }
-declare function Sparkline(p: SparklineProps): ReactElement;
+declare function Sparkline(props: SparklineProps): ReactElement;
 interface SpectrumProps {
-  bins?: number[];
   analyser?: AnalyserNode;
-  sampleRate?: number;
-  mode?: 'bars' | 'line';
-  min?: number;
-  max?: number;
-  fMin?: number;
-  fMax?: number;
   bands?: number;
+  bins?: number[];
+  className?: string;
+  fMax?: number;
+  fMin?: number;
   height?: number;
   label?: string;
-  className?: string;
+  max?: number;
+  min?: number;
+  mode?: 'bars' | 'line';
+  sampleRate?: number;
 }
-declare function Spectrum(p: SpectrumProps): ReactElement;
+declare function Spectrum(props: SpectrumProps): ReactElement;
+type SpinnerSize = 'sm' | 'md' | 'lg';
 interface SpinnerProps {
-  size?: 'sm' | 'md' | 'lg';
+  className?: string;
   label?: string | null;
-  className?: string;
+  size?: SpinnerSize;
 }
-declare function Spinner(p: SpinnerProps): ReactElement;
+declare function Spinner(props: SpinnerProps): ReactElement;
+type StatTrend = 'up' | 'down' | 'flat';
 interface StatProps {
-  label: ReactNode;
-  value: ReactNode;
-  delta?: ReactNode;
-  trend?: 'up' | 'down' | 'flat';
-  good?: 'up' | 'down';
-  tone?: Tone;
   caption?: ReactNode;
-  sparkline?: ReactNode;
   className?: string;
-}
-declare function Stat(p: StatProps): ReactElement;
-interface StepperStep {
+  delta?: ReactNode;
+  good?: 'down' | 'up';
   label: ReactNode;
+  sparkline?: ReactNode;
+  tone?: Tone;
+  trend?: StatTrend;
+  value: ReactNode;
+}
+declare function Stat(props: StatProps): ReactElement;
+interface StepperStep {
   description?: ReactNode;
   /** Marks the step as failed. */
   error?: boolean;
+  label: ReactNode;
 }
 interface StepperProps {
-  steps: StepperStep[];
+  className?: string;
   /** Index of the current step. Earlier steps are complete. */
   current: number;
+  label?: string;
   orientation?: 'horizontal' | 'vertical';
+  steps: StepperStep[];
   /** Called with the index of a completed step; only completed steps are clickable. */
   onStepClick?: (index: number) => void;
-  label?: string;
-  className?: string;
 }
-declare function Stepper(p: StepperProps): ReactElement;
+declare function Stepper(props: StepperProps): ReactElement;
 interface TabBarItem {
-  value: string;
-  label: string;
-  icon: IconName;
   badge?: number;
   /** Accessible text of the badge, such as "3 unread messages". Read after the label. Without it, the count is read as is. */
   badgeLabel?: string;
-  href?: string;
   disabled?: boolean;
+  href?: string;
+  icon: IconName;
+  label: string;
+  value: string;
   onClick?: (e: MouseEvent) => void;
 }
 interface TabBarProps {
-  items: TabBarItem[];
-  value?: string;
-  defaultValue?: string;
-  onChange?: (value: string) => void;
-  label?: string;
-  fixed?: boolean;
   className?: string;
+  defaultValue?: string;
+  fixed?: boolean;
+  items: TabBarItem[];
+  label?: string;
+  value?: string;
+  onChange?: (value: string) => void;
 }
-declare function TabBar(p: TabBarProps): ReactElement;
+declare function TabBar(props: TabBarProps): ReactElement;
 interface TileItem {
-  value: string;
-  label: string;
   description?: ReactNode;
+  disabled?: boolean;
   icon?: IconName;
   image?: string;
+  label: string;
   preview?: ReactNode;
-  disabled?: boolean;
+  value: string;
 }
 interface TilePickerBase {
+  aspect?: string;
+  className?: string;
+  columns?: number;
   items: TileItem[];
   label: string;
-  columns?: number;
   minWidth?: number;
-  aspect?: string;
   size?: 'sm' | 'md';
-  className?: string;
 }
 interface TilePickerRadioProps extends TilePickerBase {
+  defaultValue?: string;
   type?: 'radio';
   value?: string;
-  defaultValue?: string;
   onChange?: (value: string) => void;
 }
 interface TilePickerCheckboxProps extends TilePickerBase {
+  defaultValue?: string[];
   type: 'checkbox';
   value?: string[];
-  defaultValue?: string[];
   onChange?: (value: string[]) => void;
 }
 type TilePickerProps = TilePickerRadioProps | TilePickerCheckboxProps;
-declare function TilePicker(p: TilePickerProps): ReactElement;
+declare function TilePicker(props: TilePickerProps): ReactElement;
+type TimelineStatus = 'current' | 'danger' | 'success' | 'warning';
 interface TimelineItem {
-  id?: RowId;
-  title: ReactNode;
-  description?: ReactNode;
-  time?: string;
   dateTime?: string;
+  description?: ReactNode;
   icon?: IconName;
-  status?: 'success' | 'warning' | 'danger' | 'current';
+  id?: RowId;
+  status?: TimelineStatus;
+  time?: string;
+  title: ReactNode;
 }
 interface TimelineProps {
+  className?: string;
+  compact?: boolean;
   items: TimelineItem[];
   label?: string;
-  compact?: boolean;
   limit?: number;
-  className?: string;
 }
-declare function Timeline(p: TimelineProps): ReactElement;
+declare function Timeline(props: TimelineProps): ReactElement;
 /** `title` and `description` are React nodes in the components: core does not depend on React, so the node type is a parameter. */
 interface ToastOptions$1<N = unknown> {
-  title: N;
-  description?: N;
-  tone?: string;
   action?: {
     label: string;
     onClick: () => void;
   };
+  description?: N;
   duration?: number;
+  title: N;
+  tone?: string;
   /** Called once when the toast closes: by the user, the timeout, `dismissToast` or when a newer toast pushes it out */
   onDismiss?: () => void;
 }
 interface ToastOptions extends Omit<ToastOptions$1<ReactNode>, 'tone'> {
   tone?: Tone;
 }
-/** Shows a toast and returns its id. `toast.dismiss(id)` closes it; it does nothing when it is already closed. */
-declare const toast: {
+interface ToastFunction {
   (options: string | ToastOptions): number;
   dismiss(id: number): void;
-};
+}
+/** Shows a toast and returns its id. `toast.dismiss(id)` closes it; it does nothing when it is already closed. */
+declare const toast: ToastFunction;
 declare function Toaster(): ReactElement;
 interface ToggleProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onChange'> {
-  pressed?: boolean;
   defaultPressed?: boolean;
-  onChange?: (pressed: boolean) => void;
   icon?: IconName;
+  pressed?: boolean;
   size?: ButtonProps['size'];
+  onChange?: (pressed: boolean) => void;
 }
-declare function Toggle(p: ToggleProps): ReactElement;
+declare function Toggle(props: ToggleProps): ReactElement;
 interface ToggleItem {
-  value: string;
-  label?: ReactNode;
-  icon?: IconName;
   'aria-label'?: string;
   disabled?: boolean;
+  icon?: IconName;
+  label?: ReactNode;
+  value: string;
 }
-type ToggleGroupProps = {
+interface ToggleGroupBaseProps {
+  className?: string;
   items: ToggleItem[];
   label?: string;
   size?: ButtonProps['size'];
-  className?: string;
-} & ({
+}
+interface ToggleGroupMultipleProps extends ToggleGroupBaseProps {
+  defaultValue?: string[];
   type?: 'multiple';
   value?: string[];
-  defaultValue?: string[];
   onChange?: (value: string[]) => void;
-} | {
+}
+interface ToggleGroupSingleProps extends ToggleGroupBaseProps {
+  defaultValue?: string | null;
   type: 'single';
   value?: string | null;
-  defaultValue?: string | null;
   onChange?: (value: string | null) => void;
-});
-declare function ToggleGroup(p: ToggleGroupProps): ReactElement;
+}
+type ToggleGroupProps = ToggleGroupMultipleProps | ToggleGroupSingleProps;
+declare function ToggleGroup(props: ToggleGroupProps): ReactElement;
 interface ToolbarProps {
+  children?: ReactNode;
+  className?: string;
   label?: string;
   orientation?: 'horizontal' | 'vertical';
-  className?: string;
-  children?: ReactNode;
 }
-declare function Toolbar(p: ToolbarProps): ReactElement;
+declare function Toolbar(props: ToolbarProps): ReactElement;
 interface TooltipProps {
-  content: ReactNode;
-  side?: 'top' | 'bottom';
-  delay?: number;
-  defaultOpen?: boolean;
   children: ReactElement;
+  content: ReactNode;
+  defaultOpen?: boolean;
+  delay?: number;
+  side?: 'top' | 'bottom';
 }
-declare function Tooltip(p: TooltipProps): ReactElement;
+declare function Tooltip(props: TooltipProps): ReactElement;
+type TransportControl = 'back' | 'forward' | 'loop' | 'record';
+type TransportSize = 'sm' | 'md' | 'lg';
 interface TransportProps {
-  playing?: boolean;
-  defaultPlaying?: boolean;
-  onPlayingChange?: (playing: boolean) => void;
-  recording?: boolean;
-  defaultRecording?: boolean;
-  onRecordingChange?: (recording: boolean) => void;
-  loop?: boolean;
+  className?: string;
+  controls?: TransportControl[];
   defaultLoop?: boolean;
-  onLoopChange?: (loop: boolean) => void;
-  onStop?: () => void;
+  defaultPlaying?: boolean;
+  defaultRecording?: boolean;
+  disabled?: boolean;
+  duration?: number;
+  label?: string;
+  loop?: boolean;
+  playing?: boolean;
+  recording?: boolean;
+  size?: TransportSize;
+  time?: number;
   onBack?: () => void;
   onForward?: () => void;
-  controls?: Array<'back' | 'record' | 'forward' | 'loop'>;
-  time?: number;
-  duration?: number;
-  size?: 'sm' | 'md' | 'lg';
-  label?: string;
-  disabled?: boolean;
-  className?: string;
+  onLoopChange?: (loop: boolean) => void;
+  onPlayingChange?: (playing: boolean) => void;
+  onRecordingChange?: (recording: boolean) => void;
+  onStop?: () => void;
 }
-declare function Transport(p: TransportProps): ReactElement;
+declare function Transport(props: TransportProps): ReactElement;
 interface TreeNode {
-  id: RowId;
-  label: string;
-  icon?: IconName;
-  disabled?: boolean;
   /** A node with a children array is a folder, even when it is empty. */
   children?: TreeNode[];
+  disabled?: boolean;
+  icon?: IconName;
+  id: RowId;
+  label: string;
 }
 interface TreeProps {
+  className?: string;
+  defaultExpanded?: RowId[];
+  defaultSelected?: RowId | null;
+  expanded?: RowId[];
+  fileIcon?: IconName;
+  folderIcon?: IconName;
   items: TreeNode[];
   label?: string;
-  expanded?: RowId[];
-  defaultExpanded?: RowId[];
-  onExpandedChange?: (expanded: RowId[]) => void;
-  selected?: RowId | null;
-  defaultSelected?: RowId | null;
-  onSelect?: (id: RowId, node: TreeNode) => void;
-  folderIcon?: IconName;
   openIcon?: IconName;
-  fileIcon?: IconName;
   renderLabel?: (node: TreeNode) => ReactNode;
-  className?: string;
+  selected?: RowId | null;
+  onExpandedChange?: (expanded: RowId[]) => void;
+  onSelect?: (id: RowId, node: TreeNode) => void;
 }
-declare function Tree(p: TreeProps): ReactElement;
+declare function Tree(props: TreeProps): ReactElement;
 interface WaveformSelection {
-  start: number;
   end: number;
+  start: number;
 }
 interface WaveformProps {
-  peaks: number[];
-  format?: 'abs' | 'pairs';
-  duration: number;
-  value?: number;
+  className?: string;
+  defaultSelection?: WaveformSelection | null;
   defaultValue?: number;
-  onChange?: (seconds: number) => void;
+  disabled?: boolean;
+  duration: number;
+  format?: 'abs' | 'pairs';
+  height?: number;
+  id?: string;
+  label?: string;
+  peaks: number[];
   selectable?: boolean;
   selection?: WaveformSelection | null;
-  defaultSelection?: WaveformSelection | null;
-  onSelectionChange?: (selection: WaveformSelection | null) => void;
-  step?: number;
-  height?: number;
   showTime?: boolean;
-  label?: string;
-  disabled?: boolean;
-  id?: string;
-  className?: string;
+  step?: number;
+  value?: number;
+  onChange?: (seconds: number) => void;
+  onSelectionChange?: (selection: WaveformSelection | null) => void;
 }
-declare function Waveform(p: WaveformProps): ReactElement;
+declare function Waveform(props: WaveformProps): ReactElement;
 interface XYValue {
   x: number;
   y: number;
 }
 interface XYPadProps {
-  value?: XYValue;
-  defaultValue?: XYValue;
-  onChange?: (value: XYValue) => void;
-  xMin?: number;
-  xMax?: number;
-  yMin?: number;
-  yMax?: number;
-  step?: number;
   bigStep?: number;
-  xLabel?: string;
-  yLabel?: string;
+  className?: string;
+  defaultValue?: XYValue;
+  disabled?: boolean;
   formatX?: (x: number) => string;
   formatY?: (y: number) => string;
-  size?: number;
-  showValue?: boolean;
-  label?: string;
-  disabled?: boolean;
   id?: string;
-  className?: string;
+  label?: string;
+  showValue?: boolean;
+  size?: number;
+  step?: number;
+  value?: XYValue;
+  xLabel?: string;
+  xMax?: number;
+  xMin?: number;
+  yLabel?: string;
+  yMax?: number;
+  yMin?: number;
+  onChange?: (value: XYValue) => void;
 }
-declare function XYPad(p: XYPadProps): ReactElement;
-export { Accordion, type AccordionItem, type AccordionProps, ActionSheet, type ActionSheetAction, type ActionSheetProps, Agenda, type AgendaProps, Alert, AlertDialog, type AlertDialogProps, type AlertProps, AppBar, type AppBarAction, type AppBarProps, AppShell, type AppShellProps, Avatar, type AvatarProps, Badge, type BadgeProps, Banner, type BannerProps, BarChart, type BarChartProps, type BarSeries, BottomSheet, type BottomSheetProps, Breadcrumb, type BreadcrumbProps, Button, type ButtonProps, CalendarBox as Calendar, type CalendarProps, Card, CardGrid, type CardGridProps, type CardProps, Carousel, type CarouselProps, ChannelStrip, type ChannelStripProps, type ChartThreshold, type ChartTone, type ChatAttachment, ChatComposerExport as ChatComposer, type ChatComposerActionContext, type ChatComposerActionProps, type ChatComposerComponent, type ChatComposerProps, type ChatComposerSlotProps, ChatMessageExport as ChatMessage, type ChatMessageActionsProps, type ChatMessageComponent, type ChatMessageData, type ChatMessageProps, type ChatStatus, ChatThread, type ChatThreadContext, type ChatThreadItem, type ChatThreadProps, CodeBlock, type CodeBlockProps, Command, CommandDialog, type CommandDialogProps, type CommandItem, type CommandProps, ContextMenu, type ContextMenuProps, DataList, type DataListProps, type DateRange, type DateRangePreset, DayView, type DayViewProps, Dialog, type DialogProps, type DialogSide, DownloadButton, type DownloadButtonProps, DropdownMenu, type DropdownMenuProps, EmptyState, type EmptyStateProps, Fader, type FaderProps, type FieldProps, type FieldState, type FileProgress, type FlowColumn, type FlowEdge, type FlowEdgeStyle, FlowGraph, type FlowGraphProps, type FlowLegendItem, type FlowNode, type FlowTone, FormExport as Form, type FormComponent, type FormErrorProps, type FormGroupAt, type FormGroupNames, type FormHelpers, type FormInitial, type FormInput, type FormKit, type FormLeafJson, type FormLeafSchema, type FormLeafValue, type FormListAddState, type FormListAt, type FormListItem, type FormListNames, type FormListOf, type FormLooseComponent, type FormLooseList, type FormLooseScope, type FormLooseScoped, type FormNames, type FormParts, type FormProps, type FormResetProps, type FormRuleOption, type FormRules, type FormSchema, type FormSchemaJson, type FormScopeOf, type FormScoped, type FormServerErrors, type FormState, type FormSubmitProps, type FormTypeMap, type FormTypeName, type FormTyped, type FormValidateResult, type FormValueAt, type FormValues, type FormValuesOf, type FormatVars, GridProvider, type GridProviderProps, type GridStringKey, type GridStrings, type GridStringsInput, Group, type GroupProps, HoldButton, type HoldButtonProps, HoverCard, type HoverCardProps, Icon, IconButton, type IconButtonProps, type IconName, type IconProps, Input, type InputAffixProps, type InputBaseProps, InputCheckbox, type InputCheckboxProps, InputChoice, type InputChoiceOption, type InputChoiceProps, InputColor, type InputColorProps, InputCombobox, type InputComboboxProps, type InputCommonProps, InputDate, type InputDateProps, InputDateRange, type InputDateRangeProps, InputEmail, type InputEmailProps, InputFile, type InputFileMultipleProps, type InputFileNative, type InputFileOwnProps, type InputFileProps, type InputFileSingleProps, InputMask, type InputMaskName, type InputMaskProps, InputMultiSelect, type InputMultiSelectProps, type InputNamespace, InputNumber, type InputNumberProps, InputOTP, type InputOTPProps, type InputOption, InputPassword, type InputPasswordProps, InputPhoto, type InputPhotoCamera, type InputPhotoNative, type InputPhotoOwnProps, type InputPhotoProps, type InputProps, InputRadio, type InputRadioProps, InputSearch, type InputSearchProps, InputSelect, type InputSelectListProps, type InputSelectNativeProps, type InputSelectProps, type InputSize, InputSlider, type InputSliderProps, InputSwitch, type InputSwitchProps, InputTel, type InputTelProps, InputTextArea, type InputTextAreaProps, type InputTextNative, type InputTextProps, InputTime, type InputTimeProps, InputUrl, type InputUrlProps, InstallPrompt, type InstallPromptProps, Kanban, type KanbanColumn, type KanbanMove, type KanbanProps, Knob, type KnobProps, LineChart, type LineChartProps, type LinePoint, type LineSeries, List, type ListItem, type ListProps, type MaskDefinition, type MenuItem, Menubar, type MenubarMenu, type MenubarProps, Meter, type MeterProps, type MeterValue, MonthView, type MonthViewProps, type NavigationItem, type NavigationLink, NavigationMenu, type NavigationMenuProps, NotificationBell, type NotificationBellProps, NotificationCenter, type NotificationCenterProps, type NotificationItem, NotificationPrompt, type NotificationPromptProps, Pad, PadGrid, type PadGridProps, type PadProps, PageHeader, type PageHeaderProps, Pagination, type PaginationProps, type PixPayloadArgs, PixPayment, type PixPaymentProps, Popover, type PopoverProps, Progress, type ProgressProps, type PwaInstallOutcome, type PwaPermission, type PwaPlatform, type PwaPushOptions, type PwaPushSubscription, QrCode, type QrCodeProps, type Register, type RegisteredMasks, Resizable, ResizablePanel, type ResizablePanelProps, type ResizableProps, type RowId, type ScheduleChange, type ScheduleDate, type ScheduleEvent, type ScheduleGridProps, type ScheduleResource, ScheduleToolbar, type ScheduleToolbarProps, type ScheduleViewName, SegmentedControl, type SegmentedControlProps, SendMatrix, type SendMatrixCell, type SendMatrixColumn, type SendMatrixProps, type SendMatrixRow, type SendMatrixValue, Separator, type SeparatorProps, Sheet, type SheetProps, Sidebar, type SidebarItem, type SidebarProps, Skeleton, type SkeletonProps, Sortable, type SortableProps, Sparkline, type SparklineProps, Spectrum, type SpectrumProps, Spinner, type SpinnerProps, type StandardSchemaV1, type StandardSchemaV1Failure, type StandardSchemaV1Input, type StandardSchemaV1Issue, type StandardSchemaV1Output, type StandardSchemaV1PathSegment, type StandardSchemaV1Props, type StandardSchemaV1Result, type StandardSchemaV1Success, type StandardSchemaV1Types, Stat, type StatProps, Stepper, type StepperProps, type StepperStep, TabBar, type TabBarItem, type TabBarProps, type TabItem, Table, type TableColumn, type TableContext, type TableProps, TableToolbar, type TableToolbarProps, Tabs, type TabsProps, type TileItem, TilePicker, type TilePickerCheckboxProps, type TilePickerProps, type TilePickerRadioProps, Timeline, type TimelineItem, type TimelineProps, type ToastOptions, Toaster, Toggle, ToggleGroup, type ToggleGroupProps, type ToggleItem, type ToggleProps, type Tone, Toolbar, type ToolbarProps, Tooltip, type TooltipProps, type Translate, Transport, type TransportProps, Tree, type TreeNode, type TreeProps, type UseFieldOptions, Waveform, type WaveformProps, type WaveformSelection, WeekView, type WeekViewProps, XYPad, type XYPadProps, type XYValue, gridFmt as fmt, gridStrings as strings, toast, useField, useForm };
+declare function XYPad(props: XYPadProps): ReactElement;
+export { Accordion, type AccordionItem, type AccordionProps, ActionSheet, type ActionSheetAction, type ActionSheetProps, Agenda, type AgendaProps, Alert, AlertDialog, type AlertDialogProps, type AlertProps, type AlertRole, AppBar, type AppBarAction, type AppBarProps, AppShell, type AppShellProps, Avatar, type AvatarProps, type AvatarSize, Badge, type BadgeProps, Banner, type BannerProps, type BannerTone, BarChart, type BarChartProps, type BarSeries, BottomSheet, type BottomSheetProps, Breadcrumb, type BreadcrumbItem, type BreadcrumbProps, Button, type ButtonProps, type ButtonSize, type ButtonVariant, CalendarBox as Calendar, type CalendarProps, type CalendarWeekStart, Card, CardGrid, type CardGridProps, type CardProps, Carousel, type CarouselProps, ChannelStrip, type ChannelStripProps, type ChartThreshold, type ChartTone, type ChatAttachment, ChatComposerExport as ChatComposer, type ChatComposerActionContext, type ChatComposerActionProps, type ChatComposerComponent, type ChatComposerProps, type ChatComposerSlotProps, ChatMessageExport as ChatMessage, type ChatMessageActionsProps, type ChatMessageComponent, type ChatMessageData, type ChatMessageProps, type ChatStatus, ChatThread, type ChatThreadContext, type ChatThreadItem, type ChatThreadProps, CodeBlock, type CodeBlockProps, Command, CommandDialog, type CommandDialogProps, type CommandGroup, type CommandItem, type CommandProps, ContextMenu, type ContextMenuPosition, type ContextMenuProps, DataList, type DataListItem, type DataListProps, type DateRange, type DateRangePreset, DayView, type DayViewProps, Dialog, type DialogProps, type DialogSide, DownloadButton, type DownloadButtonProps, DropdownMenu, type DropdownMenuProps, EmptyState, type EmptyStateProps, Fader, type FaderProps, type FieldProps, type FieldState, type FileProgress, type FileProgressStatus, type FlowColumn, type FlowEdge, type FlowEdgeStyle, FlowGraph, type FlowGraphProps, type FlowLegendItem, type FlowNode, type FlowTone, FormExport as Form, type FormComponent, type FormErrorProps, type FormGroupAt, type FormGroupNames, type FormHelpers, type FormInitial, type FormInput, type FormKit, type FormLeafJson, type FormLeafSchema, type FormLeafValue, type FormListAddState, type FormListAt, type FormListItem, type FormListNames, type FormListOf, type FormLooseComponent, type FormLooseList, type FormLooseScope, type FormLooseScoped, type FormNames, type FormParts, type FormProps, type FormResetProps, type FormRuleBound, type FormRuleEmail, type FormRuleMessage, type FormRuleOption, type FormRulePattern, type FormRules, type FormSchema, type FormSchemaJson, type FormScopeOf, type FormScoped, type FormServerErrors, type FormState, type FormSubmitProps, type FormTypeMap, type FormTypeName, type FormTyped, type FormValidateResult, type FormValueAt, type FormValues, type FormValuesOf, type FormatVars, GridProvider, type GridProviderProps, type GridStringKey, type GridStrings, type GridStringsInput, Group, type GroupProps, HoldButton, type HoldButtonHow, type HoldButtonProps, type HoldButtonSize, type HoldButtonVariant, HoverCard, type HoverCardProps, Icon, IconButton, type IconButtonProps, type IconName, type IconProps, Input, type InputAffixProps, type InputBaseProps, InputCheckbox, type InputCheckboxProps, InputChoice, type InputChoiceOption, type InputChoiceProps, InputColor, type InputColorProps, InputCombobox, type InputComboboxProps, type InputCommonProps, InputDate, type InputDateProps, InputDateRange, type InputDateRangeProps, InputEmail, type InputEmailProps, InputFile, type InputFileMultipleProps, type InputFileNative, type InputFileOwnProps, type InputFileProps, type InputFileSingleProps, InputMask, type InputMaskName, type InputMaskProps, InputMultiSelect, type InputMultiSelectProps, type InputNamespace, InputNumber, type InputNumberProps, InputOTP, type InputOTPProps, type InputOption, InputPassword, type InputPasswordProps, InputPhoto, type InputPhotoCamera, type InputPhotoNative, type InputPhotoOwnProps, type InputPhotoProps, type InputProps, InputRadio, type InputRadioProps, InputSearch, type InputSearchProps, InputSelect, type InputSelectListProps, type InputSelectNativeProps, type InputSelectProps, type InputSize, InputSlider, type InputSliderProps, InputSwitch, type InputSwitchProps, InputTel, type InputTelProps, InputTextArea, type InputTextAreaProps, type InputTextNative, type InputTextProps, InputTime, type InputTimeProps, InputUrl, type InputUrlProps, InstallPrompt, type InstallPromptProps, Kanban, type KanbanColumn, type KanbanMove, type KanbanPosition, type KanbanProps, Knob, type KnobProps, type KnobSize, LineChart, type LineChartProps, type LinePoint, type LineSeries, List, type ListItem, type ListProps, type MaskDefinition, type MenuItem, Menubar, type MenubarMenu, type MenubarProps, Meter, type MeterProps, type MeterValue, MonthView, type MonthViewProps, type NavigationItem, type NavigationLink, NavigationMenu, type NavigationMenuProps, NotificationBell, type NotificationBellProps, NotificationCenter, type NotificationCenterProps, type NotificationItem, NotificationPrompt, type NotificationPromptProps, type NotificationPromptState, type NotificationTone, Pad, PadGrid, type PadGridProps, type PadProps, PageHeader, type PageHeaderProps, Pagination, type PaginationProps, type PixPayloadArgs, PixPayment, type PixPaymentProps, type PixPaymentStatus, Popover, type PopoverProps, Progress, type ProgressProps, type ProgressTone, type PwaInstallOutcome, type PwaPermission, type PwaPlatform, type PwaPushOptions, type PwaPushSubscription, QrCode, type QrCodeProps, type Register, type RegisteredMasks, Resizable, ResizablePanel, type ResizablePanelProps, type ResizableProps, type RowId, type ScheduleChange, type ScheduleDate, type ScheduleEvent, type ScheduleGridProps, type ScheduleResource, type ScheduleSlot, ScheduleToolbar, type ScheduleToolbarProps, type ScheduleViewName, type ScheduleWeekStart, SegmentedControl, type SegmentedControlProps, SendMatrix, type SendMatrixCell, type SendMatrixColumn, type SendMatrixProps, type SendMatrixRow, type SendMatrixValue, Separator, type SeparatorProps, Sheet, type SheetProps, Sidebar, type SidebarItem, type SidebarProps, type SidebarSection, Skeleton, type SkeletonProps, Sortable, type SortableLayout, type SortableProps, Sparkline, type SparklineProps, Spectrum, type SpectrumProps, Spinner, type SpinnerProps, type SpinnerSize, type StandardSchemaV1, type StandardSchemaV1Failure, type StandardSchemaV1Input, type StandardSchemaV1Issue, type StandardSchemaV1Output, type StandardSchemaV1PathSegment, type StandardSchemaV1Props, type StandardSchemaV1Result, type StandardSchemaV1Success, type StandardSchemaV1Types, Stat, type StatProps, type StatTrend, Stepper, type StepperProps, type StepperStep, TabBar, type TabBarItem, type TabBarProps, type TabItem, Table, type TableAlign, type TableColumn, type TableContext, type TableFilter, type TableFilterValue, type TableProps, type TableSort, TableToolbar, type TableToolbarProps, Tabs, type TabsProps, type TileItem, TilePicker, type TilePickerCheckboxProps, type TilePickerProps, type TilePickerRadioProps, Timeline, type TimelineItem, type TimelineProps, type TimelineStatus, type ToastOptions, Toaster, Toggle, ToggleGroup, type ToggleGroupProps, type ToggleItem, type ToggleProps, type Tone, Toolbar, type ToolbarProps, Tooltip, type TooltipProps, type Translate, Transport, type TransportControl, type TransportProps, type TransportSize, Tree, type TreeNode, type TreeProps, type UseFieldOptions, Waveform, type WaveformProps, type WaveformSelection, WeekView, type WeekViewProps, XYPad, type XYPadProps, type XYValue, gridFmt as fmt, gridStrings as strings, toast, useField, useForm };

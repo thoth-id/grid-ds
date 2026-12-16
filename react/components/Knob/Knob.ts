@@ -1,107 +1,301 @@
-import { audioClamp, audioKey, audioSnap } from '../../../core/lib/audio';
-import { cx } from '../../../core/lib/utils';
-import { useControlled } from '../../shared/hooks';
-import { h, useEffect, useRef, useState } from '../../shared/react';
-import type { ReactElement, ReactNode } from 'react';
+import { audioClamp, audioKey, audioSnap } from '../../../core/lib/audio'
+import { cx } from '../../../core/lib/utils'
+import { useControlled } from '../../shared/hooks'
+import { h, useEffect, useRef, useState } from '../../shared/react'
+import type {
+  KeyboardEvent,
+  PointerEvent,
+  ReactElement,
+  ReactNode
+} from 'react'
+
+export type KnobSize =
+  | 'sm'
+  | 'md'
+  | 'lg'
 
 export interface KnobProps {
-  value?: number;
-  defaultValue?: number;
-  onChange?: (value: number) => void;
-  min?: number;
-  max?: number;
-  step?: number;
-  bipolar?: boolean;
-  layout?: 'stack' | 'inline';
-  label?: string;
-  'aria-label'?: string;
-  format?: (value: number) => ReactNode;
-  showValue?: boolean;
-  size?: 'sm' | 'md' | 'lg';
-  disabled?: boolean;
-  id?: string;
-  className?: string;
+  'aria-label'?: string
+  bipolar?: boolean
+  className?: string
+  defaultValue?: number
+  disabled?: boolean
+  format?: (value: number) => ReactNode
+  id?: string
+  label?: string
+  layout?: 'stack' | 'inline'
+  max?: number
+  min?: number
+  showValue?: boolean
+  size?: KnobSize
+  step?: number
+  value?: number
+  onChange?: (value: number) => void
 }
 
-function Knob(p: KnobProps): ReactElement {
-  const min = p.min == null ? 0 : p.min, max = p.max == null ? 100 : p.max, step = p.step || 1;
-  const bipolar = !!p.bipolar && min < 0 && max > 0;
-  const def = p.defaultValue != null ? p.defaultValue : bipolar ? 0 : min;
-  const [value, setValue] = useControlled(p.value, def);
-  const [drag, setDrag] = useState(false);
-  const dial = useRef<HTMLDivElement>(null), wheel = useRef<((e: WheelEvent) => void) | null>(null), dragRef = useRef<{ y: number; raw: number } | null>(null);
+interface KnobDrag {
+  raw: number
+  y: number
+}
 
-  function commit(v: number) {
-    v = audioSnap(v, min, max, step);
-    if (v === value) return;
-    setValue(v);
-    if (p.onChange) p.onChange(v);
+function getKnobPoint(fraction: number, radius: number): [number, number] {
+  const angle = (-135 + 270 * fraction) * Math.PI / 180
+
+  return [24 + radius * Math.sin(angle), 24 - radius * Math.cos(angle)]
+}
+
+function getKnobArc(first: number, second: number): string | null {
+  const low = Math.min(first, second)
+  const high = Math.max(first, second)
+
+  if (high - low < 0.002) {
+    return null
   }
-  wheel.current = (e) => {
-    if (document.activeElement !== dial.current || !e.deltaY) return;
-    if (e.deltaY > 0 ? value <= min : value >= max) return;
-    e.preventDefault();
-    commit(value + (e.deltaY < 0 ? 1 : -1) * step * (e.shiftKey ? 1 : 5));
-  };
-  useEffect(() => {
-    const el = dial.current!;
-    function onWheel(e: WheelEvent) { if (!p.disabled && wheel.current) wheel.current(e); }
-    el.addEventListener('wheel', onWheel, { passive: false });
-    return () => { el.removeEventListener('wheel', onWheel); };
-  }, [p.disabled]);
 
-  const f = (value - min) / (max - min), c = bipolar ? -min / (max - min) : 0;
-  const pt = (fr: number, r: number) => {
-    const a = (-135 + 270 * fr) * Math.PI / 180;
-    return [24 + r * Math.sin(a), 24 - r * Math.cos(a)];
-  };
-  const arc = (a: number, b: number) => {
-    const lo = Math.min(a, b), hi = Math.max(a, b);
-    if (hi - lo < 0.002) return null;
-    const s = pt(lo, 17), e = pt(hi, 17);
-    return 'M' + s[0].toFixed(2) + ' ' + s[1].toFixed(2) + 'A17 17 0 ' + ((hi - lo) * 270 > 180 ? 1 : 0) + ' 1 ' + e[0].toFixed(2) + ' ' + e[1].toFixed(2);
-  };
-  const tip = pt(f, 14), root = pt(f, 5);
-  const shown = p.format ? p.format(value) : String(value);
-  const text = typeof shown === 'string' ? shown : String(value);
+  const start = getKnobPoint(low, 17)
+  const end = getKnobPoint(high, 17)
+  const flag = (high - low) * 270 > 180 ? 1 : 0
 
-  return h('div', { className: cx('gds-knob', 'gds-knob--' + (p.size || 'md'), p.layout === 'inline' && 'gds-knob--inline', p.disabled && 'is-disabled', p.className) },
-    h('div', {
-      ref: dial, id: p.id, role: 'slider', tabIndex: p.disabled ? -1 : 0, className: cx('gds-knob-dial', drag && 'is-drag'),
-      'aria-label': p['aria-label'] || p.label, 'aria-valuemin': min, 'aria-valuemax': max, 'aria-valuenow': value, 'aria-valuetext': text,
-      'aria-disabled': p.disabled || undefined,
-      onPointerDown: (e) => {
-        if (p.disabled || e.button !== 0) return;
-        e.currentTarget.setPointerCapture(e.pointerId);
-        dragRef.current = { y: e.clientY, raw: value };
-        setDrag(true);
-      },
-      onPointerMove: (e) => {
-        const d = dragRef.current;
-        if (!d) return;
-        d.raw = audioClamp(d.raw + (d.y - e.clientY) * (max - min) / (e.shiftKey ? 1500 : 150), min, max);
-        d.y = e.clientY;
-        commit(d.raw);
-      },
-      onPointerUp: () => { dragRef.current = null; setDrag(false); },
-      onPointerCancel: () => { dragRef.current = null; setDrag(false); },
-      onKeyDown: (e) => {
-        if (p.disabled) return;
-        const v = audioKey(e, value, min, max, step);
-        if (v == null) return;
-        e.preventDefault();
-        commit(v);
-      },
-      onDoubleClick: () => { if (!p.disabled) commit(def); }
-    }, h('svg', { viewBox: '0 0 48 48', 'aria-hidden': true, focusable: 'false' },
-      h('rect', { className: 'gds-knob-body', x: 0.5, y: 0.5, width: 47, height: 47 }),
-      h('path', { className: 'gds-knob-track', d: arc(0, 1) ?? undefined }),
-      bipolar && h('line', { className: 'gds-knob-mid', x1: 24, y1: 3.5, x2: 24, y2: 8 }),
-      arc(c, f) && h('path', { className: 'gds-knob-arc', d: arc(c, f) ?? undefined }),
-      h('line', { className: 'gds-knob-ind', x1: root[0], y1: root[1], x2: tip[0], y2: tip[1] }))),
-    (p.label || p.showValue !== false) && h('div', { className: 'gds-knob-txt' },
-      p.label && h('span', { className: 'gds-knob-lab' }, p.label),
-      p.showValue !== false && h('output', { className: 'gds-knob-val' }, shown)));
+  return 'M' + start[0].toFixed(2) + ' ' + start[1].toFixed(2)
+    + 'A17 17 0 ' + flag + ' 1 '
+    + end[0].toFixed(2) + ' ' + end[1].toFixed(2)
 }
 
-export { Knob };
+function Knob(props: KnobProps): ReactElement {
+  const {
+    'aria-label': ariaLabel,
+    bipolar: bipolarProp,
+    className,
+    defaultValue,
+    disabled,
+    format,
+    id,
+    label,
+    layout,
+    max: maxProp,
+    min: minProp,
+    showValue: showValueProp,
+    size: sizeProp,
+    step: stepProp,
+    value: valueProp,
+    onChange
+  } = props
+  const min = minProp ?? 0
+  const max = maxProp ?? 100
+  const step = stepProp || 1
+  const shouldBeBipolar = Boolean(bipolarProp)
+  const shouldShowValue = showValueProp !== false
+  const size = sizeProp || 'md'
+  const hasNegativeMin = min < 0
+  const hasPositiveMax = max > 0
+  const isBipolar = shouldBeBipolar && hasNegativeMin && hasPositiveMax
+  const fallback = isBipolar ? 0 : min
+  const initial = defaultValue ?? fallback
+  const [value, setValue] = useControlled(valueProp, initial)
+  const [isDragging, setDragging] = useState(false)
+  const dialRef = useRef<HTMLDivElement>(null)
+  const wheelRef = useRef<((event: WheelEvent) => void) | null>(null)
+  const dragRef = useRef<KnobDrag | null>(null)
+
+  function commit(next: number): void {
+    const snapped = audioSnap(next, min, max, step)
+
+    if (snapped === value) {
+      return
+    }
+
+    setValue(snapped)
+    onChange?.(snapped)
+  }
+
+  function onWheelMove(event: WheelEvent): void {
+    const isFocused = document.activeElement === dialRef.current
+
+    if (!isFocused || !event.deltaY) {
+      return
+    }
+
+    const isAtEdge = event.deltaY > 0 ? value <= min : value >= max
+
+    if (isAtEdge) {
+      return
+    }
+
+    const direction = event.deltaY < 0 ? 1 : -1
+    const multiplier = event.shiftKey ? 1 : 5
+
+    event.preventDefault()
+    commit(value + direction * step * multiplier)
+  }
+
+  wheelRef.current = onWheelMove
+
+  useEffect(() => {
+    const element = dialRef.current
+
+    if (!element) {
+      return
+    }
+
+    function onWheel(event: WheelEvent): void {
+      if (!disabled && wheelRef.current) {
+        wheelRef.current(event)
+      }
+    }
+
+    element.addEventListener('wheel', onWheel, { passive: false })
+
+    return () => {
+      element.removeEventListener('wheel', onWheel)
+    }
+  }, [disabled])
+
+  function onPointerDown(event: PointerEvent<HTMLDivElement>): void {
+    const isNotPrimary = event.button !== 0
+
+    if (disabled || isNotPrimary) {
+      return
+    }
+
+    event.currentTarget.setPointerCapture(event.pointerId)
+    dragRef.current = {
+      raw: value,
+      y: event.clientY
+    }
+    setDragging(true)
+  }
+
+  function onPointerMove(event: PointerEvent<HTMLDivElement>): void {
+    const drag = dragRef.current
+
+    if (!drag) {
+      return
+    }
+
+    const divisor = event.shiftKey ? 1500 : 150
+
+    drag.raw = audioClamp(
+      drag.raw + (drag.y - event.clientY) * (max - min) / divisor,
+      min,
+      max
+    )
+    drag.y = event.clientY
+    commit(drag.raw)
+  }
+
+  function onPointerEnd(): void {
+    dragRef.current = null
+    setDragging(false)
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
+    if (disabled) {
+      return
+    }
+
+    const next = audioKey(event, value, min, max, step)
+
+    if (next === null) {
+      return
+    }
+
+    event.preventDefault()
+    commit(next)
+  }
+
+  function onDoubleClick(): void {
+    if (!disabled) {
+      commit(initial)
+    }
+  }
+
+  const fraction = (value - min) / (max - min)
+  const center = isBipolar ? -min / (max - min) : 0
+  const tip = getKnobPoint(fraction, 14)
+  const base = getKnobPoint(fraction, 5)
+  const trackArc = getKnobArc(0, 1)
+  const activeArc = getKnobArc(center, fraction)
+  let shown: ReactNode = String(value)
+
+  if (format) {
+    shown = format(value)
+  }
+
+  const text = typeof shown === 'string' ? shown : String(value)
+
+  return h('div', {
+    className: cx(
+      'gds-knob',
+      `gds-knob--${size}`,
+      layout === 'inline' && 'gds-knob--inline',
+      disabled && 'is-disabled',
+      className
+    )
+  },
+    h('div', {
+      'aria-disabled': disabled || undefined,
+      'aria-label': ariaLabel || label,
+      'aria-valuemax': max,
+      'aria-valuemin': min,
+      'aria-valuenow': value,
+      'aria-valuetext': text,
+      className: cx('gds-knob-dial', isDragging && 'is-drag'),
+      id,
+      ref: dialRef,
+      role: 'slider',
+      tabIndex: disabled ? -1 : 0,
+      onDoubleClick,
+      onKeyDown,
+      onPointerCancel: onPointerEnd,
+      onPointerDown,
+      onPointerMove,
+      onPointerUp: onPointerEnd
+    },
+      h('svg', {
+        'aria-hidden': true,
+        focusable: 'false',
+        viewBox: '0 0 48 48'
+      },
+        h('rect', {
+          className: 'gds-knob-body',
+          height: 47,
+          width: 47,
+          x: 0.5,
+          y: 0.5
+        }),
+        h('path', {
+          className: 'gds-knob-track',
+          d: trackArc ?? undefined
+        }),
+        isBipolar && h('line', {
+          className: 'gds-knob-mid',
+          x1: 24,
+          x2: 24,
+          y1: 3.5,
+          y2: 8
+        }),
+        activeArc && h('path', {
+          className: 'gds-knob-arc',
+          d: activeArc
+        }),
+        h('line', {
+          className: 'gds-knob-ind',
+          x1: base[0],
+          x2: tip[0],
+          y1: base[1],
+          y2: tip[1]
+        })
+      )
+    ),
+    (label || shouldShowValue) && h('div', { className: 'gds-knob-txt' },
+      label && h('span', { className: 'gds-knob-lab' },
+        label
+      ),
+      shouldShowValue && h('output', { className: 'gds-knob-val' },
+        shown
+      )
+    )
+  )
+}
+
+export { Knob }

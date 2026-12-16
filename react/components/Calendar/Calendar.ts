@@ -1,103 +1,254 @@
-import { addDays, addMonths, fromISO, sameDay, toISO } from '../../../core/lib/dates';
-import { cx } from '../../../core/lib/utils';
-import { useControlled } from '../../shared/hooks';
-import { useLocale, useT } from '../../shared/i18n';
-import { Icon } from '../../shared/icon';
-import { h, useEffect, useRef, useState } from '../../shared/react';
-import type { KeyboardEvent, ReactElement } from 'react';
+import { addDays, addMonths, fromISO, sameDay, toISO } from '../../../core/lib/dates'
+import type { IconName } from '../../../core/lib/icons'
+import { cx } from '../../../core/lib/utils'
+import { useControlled } from '../../shared/hooks'
+import { useLocale, useT } from '../../shared/i18n'
+import { Icon } from '../../shared/icon'
+import { h, useEffect, useRef, useState } from '../../shared/react'
+import type { KeyboardEvent, ReactElement } from 'react'
+
+export type CalendarWeekStart = 0 | 1 | 2 | 3 | 4 | 5 | 6
 
 export interface CalendarProps {
-  value?: string;
-  defaultValue?: string;
-  onChange?: (value: string) => void;
+  className?: string
+  defaultValue?: string
   /** Defaults to the GridProvider locale. */
-  locale?: string;
-  weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
-  min?: string;
-  max?: string;
-  className?: string;
+  locale?: string
+  max?: string
+  min?: string
+  value?: string
+  weekStart?: CalendarWeekStart
+  onChange?: (value: string) => void
 }
 
 /** The month grid: the day in focus and the selected day are kept by the caller. */
 export interface CalendarGridProps {
-  value?: Date | null;
-  focus: Date;
-  setFocus: (d: Date) => void;
-  locale?: string;
-  weekStart?: number;
-  min?: Date | null;
-  max?: Date | null;
-  autoFocus?: boolean;
-  onClose: () => void;
-  onSelect: (d: Date) => void;
+  autoFocus?: boolean
+  focus: Date
+  locale?: string
+  max?: Date | null
+  min?: Date | null
+  setFocus: (date: Date) => void
+  value?: Date | null
+  weekStart?: number
+  onClose: () => void
+  onSelect: (date: Date) => void
 }
 
-function Calendar(p: CalendarGridProps): ReactElement {
-  const t = useT(), locale = useLocale(p.locale);
-  const focus = p.focus, ws = p.weekStart || 0;
-  const y = focus.getFullYear(), m = focus.getMonth();
-  const first = new Date(y, m, 1);
-  const start = addDays(first, -((first.getDay() - ws + 7) % 7));
-  const days: Date[] = [];
-  for (let i = 0; i < 42; i++) days.push(addDays(start, i));
-  const wd = new Intl.DateTimeFormat(locale, { weekday: 'short' });
-  const full = new Intl.DateTimeFormat(locale, { dateStyle: 'full' });
-  const title = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(first);
-  const today = new Date();
-  const grid = useRef<HTMLDivElement>(null);
+const CALENDAR_DAYS = 42
 
-  useEffect(function () {
-    const g = grid.current; if (!g) return;
-    if (!p.autoFocus && !g.contains(document.activeElement)) return;
-    const b = g.querySelector<HTMLElement>('[tabindex="0"]'); if (b) b.focus({ preventScroll: true });
-  }, [focus.getTime()]);
+const CALENDAR_STEPS: Record<string, number> = {
+  ArrowDown: 7,
+  ArrowLeft: -1,
+  ArrowRight: 1,
+  ArrowUp: -7
+}
 
-  function blocked(d: Date): boolean { return !!((p.min && d < p.min) || (p.max && d > p.max)); }
-  function onKey(e: KeyboardEvent<HTMLDivElement>) {
-    const steps: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
-    const dow = (focus.getDay() - ws + 7) % 7;
-    let d: Date | null = null;
-    if (steps[e.key] !== undefined) d = addDays(focus, steps[e.key]);
-    else if (e.key === 'PageUp') d = addMonths(focus, -1);
-    else if (e.key === 'PageDown') d = addMonths(focus, 1);
-    else if (e.key === 'Home') d = addDays(focus, -dow);
-    else if (e.key === 'End') d = addDays(focus, 6 - dow);
-    else if (e.key === 'Escape') { e.preventDefault(); p.onClose(); return; }
-    if (d) { e.preventDefault(); p.setFocus(d); }
+function getCalendarTarget(key: string, focus: Date, weekStart: number): Date | null {
+  const step = CALENDAR_STEPS[key]
+  const weekday = (focus.getDay() - weekStart + 7) % 7
+
+  if (step !== undefined) {
+    return addDays(focus, step)
+  }
+
+  if (key === 'PageUp') {
+    return addMonths(focus, -1)
+  }
+
+  if (key === 'PageDown') {
+    return addMonths(focus, 1)
+  }
+
+  if (key === 'Home') {
+    return addDays(focus, -weekday)
+  }
+
+  if (key === 'End') {
+    return addDays(focus, 6 - weekday)
+  }
+
+  return null
+}
+
+function Calendar(props: CalendarGridProps): ReactElement {
+  const {
+    autoFocus,
+    focus,
+    locale: localeProp,
+    max,
+    min,
+    setFocus,
+    value,
+    weekStart: weekStartProp,
+    onClose,
+    onSelect
+  } = props
+  const weekStart = weekStartProp || 0
+  const t = useT()
+  const locale = useLocale(localeProp)
+  const gridRef = useRef<HTMLDivElement>(null)
+  const year = focus.getFullYear()
+  const month = focus.getMonth()
+  const first = new Date(year, month, 1)
+  const start = addDays(first, -((first.getDay() - weekStart + 7) % 7))
+  const days: Date[] = []
+  const weekdayFormat = new Intl.DateTimeFormat(locale, { weekday: 'short' })
+  const fullFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'full' })
+  const titleFormat = new Intl.DateTimeFormat(locale, {
+    month: 'long',
+    year: 'numeric'
+  })
+  const title = titleFormat.format(first)
+  const today = new Date()
+
+  for (let index = 0; index < CALENDAR_DAYS; index++) {
+    days.push(addDays(start, index))
+  }
+
+  useEffect(() => {
+    const element = gridRef.current
+
+    if (!element) {
+      return
+    }
+
+    const isInside = element.contains(document.activeElement)
+
+    if (!autoFocus && !isInside) {
+      return
+    }
+
+    const button = element.querySelector<HTMLElement>('[tabindex="0"]')
+
+    button?.focus({ preventScroll: true })
+  }, [focus.getTime()])
+
+  function isBlocked(date: Date): boolean {
+    const isBeforeMin = Boolean(min && date < min)
+    const isAfterMax = Boolean(max && date > max)
+
+    return isBeforeMin || isAfterMax
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      onClose()
+
+      return
+    }
+
+    const target = getCalendarTarget(event.key, focus, weekStart)
+
+    if (target) {
+      event.preventDefault()
+      setFocus(target)
+    }
+  }
+
+  function renderNav(label: string, icon: IconName, offset: number): ReactElement {
+    function onClick(): void {
+      setFocus(addMonths(focus, offset))
+    }
+
+    return h('button', {
+      'aria-label': label,
+      className: 'gds-btn gds-btn--ghost gds-cal-nav',
+      type: 'button',
+      onClick
+    },
+      h(Icon, { name: icon })
+    )
+  }
+
+  function renderWeekday(date: Date, index: number): ReactElement {
+    return h('div', {
+      key: `w${index}`,
+      'aria-hidden': true,
+      className: 'gds-cal-wd'
+    }, weekdayFormat.format(date))
+  }
+
+  function renderDay(date: Date): ReactElement {
+    const isToday = sameDay(date, today)
+
+    function onClick(): void {
+      onSelect(date)
+    }
+
+    return h('button', {
+      key: toISO(date),
+      'aria-current': isToday ? 'date' : undefined,
+      'aria-label': fullFormat.format(date),
+      'aria-pressed': sameDay(date, value),
+      className: cx('gds-day', date.getMonth() !== month && 'is-out', isToday && 'is-today'),
+      disabled: isBlocked(date),
+      tabIndex: sameDay(date, focus) ? 0 : -1,
+      type: 'button',
+      onClick
+    }, date.getDate())
   }
 
   return h('div', { className: 'gds-cal' },
     h('div', { className: 'gds-cal-head' },
-      h('button', { type: 'button', className: 'gds-btn gds-btn--ghost gds-cal-nav', 'aria-label': t('calendar.previous'), onClick: function () { p.setFocus(addMonths(focus, -1)); } }, h(Icon, { name: 'left' })),
-      h('div', { className: 'gds-cal-title', 'aria-live': 'polite' }, title),
-      h('button', { type: 'button', className: 'gds-btn gds-btn--ghost gds-cal-nav', 'aria-label': t('calendar.next'), onClick: function () { p.setFocus(addMonths(focus, 1)); } }, h(Icon, { name: 'right' }))),
-    h('div', { className: 'gds-cal-grid', ref: grid, onKeyDown: onKey },
-      days.slice(0, 7).map(function (d, j) { return h('div', { key: 'w' + j, className: 'gds-cal-wd', 'aria-hidden': true }, wd.format(d)); }),
-      days.map(function (d) {
-        const isToday = sameDay(d, today);
-        return h('button', {
-          key: toISO(d), type: 'button',
-          tabIndex: sameDay(d, focus) ? 0 : -1,
-          className: cx('gds-day', d.getMonth() !== m && 'is-out', isToday && 'is-today'),
-          'aria-pressed': sameDay(d, p.value),
-          'aria-current': isToday ? 'date' : undefined,
-          'aria-label': full.format(d),
-          disabled: blocked(d),
-          onClick: function () { p.onSelect(d); }
-        }, d.getDate());
-      })));
+      renderNav(t('calendar.previous'), 'left', -1),
+      h('div', {
+        'aria-live': 'polite',
+        className: 'gds-cal-title'
+      }, title),
+      renderNav(t('calendar.next'), 'right', 1)
+    ),
+    h('div', {
+      ref: gridRef,
+      className: 'gds-cal-grid',
+      onKeyDown
+    },
+      days.slice(0, 7).map(renderWeekday),
+      days.map(renderDay)
+    )
+  )
 }
 
-function CalendarBox(p: CalendarProps): ReactElement {
-  const vs = useControlled(p.value, p.defaultValue || ''), value = vs[0], setValue = vs[1];
-  const selected = fromISO(value);
-  const fs = useState(selected || new Date()), focus = fs[0], setFocus = fs[1];
-  return h('div', { className: cx('gds-cal-box', p.className) },
+function CalendarBox(props: CalendarProps): ReactElement {
+  const {
+    className,
+    defaultValue: defaultValueProp,
+    locale,
+    max,
+    min,
+    value: controlledValue,
+    weekStart,
+    onChange
+  } = props
+  const defaultValue = defaultValueProp || ''
+  const [value, setValue] = useControlled(controlledValue, defaultValue)
+  const selected = fromISO(value)
+  const [focus, setFocus] = useState(selected || new Date())
+  const minDate = fromISO(min)
+  const maxDate = fromISO(max)
+
+  function onSelect(date: Date): void {
+    const iso = toISO(date)
+
+    setValue(iso)
+    setFocus(date)
+    onChange?.(iso)
+  }
+
+  return h('div', { className: cx('gds-cal-box', className) },
     h(Calendar, {
-      value: selected, focus: focus, setFocus: setFocus, locale: p.locale, weekStart: p.weekStart,
-      min: fromISO(p.min), max: fromISO(p.max), onClose: function () {},
-      onSelect: function (d) { const v = toISO(d); setValue(v); setFocus(d); if (p.onChange) p.onChange(v); }
-    }));
+      focus,
+      locale,
+      max: maxDate,
+      min: minDate,
+      setFocus,
+      value: selected,
+      weekStart,
+      onClose: () => {},
+      onSelect
+    })
+  )
 }
 
-export { Calendar, CalendarBox };
+export { Calendar, CalendarBox }

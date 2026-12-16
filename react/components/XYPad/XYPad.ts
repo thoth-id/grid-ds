@@ -1,95 +1,259 @@
-import { audioClamp, audioPan, audioSnap } from '../../../core/lib/audio';
-import { cx } from '../../../core/lib/utils';
-import { useControlled } from '../../shared/hooks';
-import { useT } from '../../shared/i18n';
-import { h, useRef } from '../../shared/react';
-import type { CSSProperties, PointerEvent, ReactElement } from 'react';
+import { audioClamp, audioPan, audioSnap } from '../../../core/lib/audio'
+import { cx } from '../../../core/lib/utils'
+import { useControlled } from '../../shared/hooks'
+import { useT } from '../../shared/i18n'
+import { h, useRef } from '../../shared/react'
+import type {
+  CSSProperties,
+  KeyboardEvent,
+  PointerEvent,
+  ReactElement
+} from 'react'
 
-export interface XYValue { x: number; y: number }
+export interface XYValue {
+  x: number
+  y: number
+}
 
 export interface XYPadProps {
-  value?: XYValue;
-  defaultValue?: XYValue;
-  onChange?: (value: XYValue) => void;
-  xMin?: number;
-  xMax?: number;
-  yMin?: number;
-  yMax?: number;
-  step?: number;
-  bigStep?: number;
-  xLabel?: string;
-  yLabel?: string;
-  formatX?: (x: number) => string;
-  formatY?: (y: number) => string;
-  size?: number;
-  showValue?: boolean;
-  label?: string;
-  disabled?: boolean;
-  id?: string;
-  className?: string;
+  bigStep?: number
+  className?: string
+  defaultValue?: XYValue
+  disabled?: boolean
+  formatX?: (x: number) => string
+  formatY?: (y: number) => string
+  id?: string
+  label?: string
+  showValue?: boolean
+  size?: number
+  step?: number
+  value?: XYValue
+  xLabel?: string
+  xMax?: number
+  xMin?: number
+  yLabel?: string
+  yMax?: number
+  yMin?: number
+  onChange?: (value: XYValue) => void
 }
 
-function XYPad(p: XYPadProps): ReactElement {
-  const t = useT();
-  const xmin = p.xMin != null ? p.xMin : -100, xmax = p.xMax != null ? p.xMax : 100;
-  const ymin = p.yMin != null ? p.yMin : 0, ymax = p.yMax != null ? p.yMax : 100;
-  const step = p.step || 1, big = p.bigStep || step * 10, size = p.size || 200;
-  const def = p.defaultValue || { x: audioClamp(0, xmin, xmax), y: ymin };
-  const [v, setV] = useControlled<XYValue>(p.value, def);
-  const xl = p.xLabel || t('xy.pan'), yl = p.yLabel || t('xy.send');
-  const fx = p.formatX || (xmin === -100 && xmax === 100 ? (n: number) => audioPan(n, t) : (n: number) => String(n));
-  const fy = p.formatY || ((n: number) => n + '%');
-  const surf = useRef<HTMLDivElement>(null), drag = useRef(false);
+type XYPadVars = CSSProperties & Record<`--${string}`, string | number>
 
-  function commit(x: number, y: number) {
-    x = audioSnap(x, xmin, xmax, step); y = audioSnap(y, ymin, ymax, step);
-    if (x === v.x && y === v.y) return;
-    const next = { x: x, y: y };
-    setV(next);
-    if (p.onChange) p.onChange(next);
+function XYPad(props: XYPadProps): ReactElement {
+  const {
+    bigStep,
+    className,
+    defaultValue,
+    disabled,
+    formatX: formatXProp,
+    formatY: formatYProp,
+    id,
+    label,
+    showValue: showValueProp,
+    size: sizeProp,
+    step: stepProp,
+    value: valueProp,
+    xLabel,
+    xMax,
+    xMin,
+    yLabel,
+    yMax,
+    yMin,
+    onChange
+  } = props
+  const shouldShowValue = showValueProp !== false
+  const t = useT()
+  const minX = xMin ?? -100
+  const maxX = xMax ?? 100
+  const minY = yMin ?? 0
+  const maxY = yMax ?? 100
+  const step = stepProp || 1
+  const bigStepSize = bigStep || step * 10
+  const size = sizeProp || 200
+  const initial = defaultValue || {
+    x: audioClamp(0, minX, maxX),
+    y: minY
   }
-  function from(e: PointerEvent<HTMLDivElement>) {
-    const r = surf.current!.getBoundingClientRect();
-    commit(xmin + audioClamp((e.clientX - r.left) / r.width, 0, 1) * (xmax - xmin), ymin + audioClamp(1 - (e.clientY - r.top) / r.height, 0, 1) * (ymax - ymin));
-  }
-  const left = (v.x - xmin) / (xmax - xmin) * 100 + '%', top = (1 - (v.y - ymin) / (ymax - ymin)) * 100 + '%';
-  const text = xl + ' ' + fx(v.x) + ', ' + yl + ' ' + fy(v.y);
-  const style: CSSProperties & Record<`--${string}`, string | number> = { '--s': size + 'px' };
+  const [value, setValue] = useControlled<XYValue>(valueProp, initial)
+  const dragRef = useRef(false)
+  const nameX = xLabel || t('xy.pan')
+  const nameY = yLabel || t('xy.send')
+  const isPanRange = minX === -100 && maxX === 100
 
-  return h('div', { className: cx('gds-xy', p.disabled && 'is-disabled', p.className), style: style },
+  function formatX(x: number): string {
+    if (formatXProp) {
+      return formatXProp(x)
+    }
+
+    if (isPanRange) {
+      return audioPan(x, t)
+    }
+
+    return String(x)
+  }
+
+  function formatY(y: number): string {
+    if (formatYProp) {
+      return formatYProp(y)
+    }
+
+    return `${y}%`
+  }
+
+  function commit(nextX: number, nextY: number): void {
+    const x = audioSnap(nextX, minX, maxX, step)
+    const y = audioSnap(nextY, minY, maxY, step)
+
+    if (x === value.x && y === value.y) {
+      return
+    }
+
+    const next = {
+      x,
+      y
+    }
+
+    setValue(next)
+    onChange?.(next)
+  }
+
+  function moveTo(event: PointerEvent<HTMLDivElement>): void {
+    const rect = event.currentTarget.getBoundingClientRect()
+    const fractionX = audioClamp((event.clientX - rect.left) / rect.width, 0, 1)
+    const fractionY = audioClamp(1 - (event.clientY - rect.top) / rect.height, 0, 1)
+
+    commit(
+      minX + fractionX * (maxX - minX),
+      minY + fractionY * (maxY - minY)
+    )
+  }
+
+  function onPointerDown(event: PointerEvent<HTMLDivElement>): void {
+    const isNotPrimary = event.button !== 0
+
+    if (disabled || isNotPrimary) {
+      return
+    }
+
+    event.currentTarget.setPointerCapture(event.pointerId)
+    dragRef.current = true
+    moveTo(event)
+  }
+
+  function onPointerMove(event: PointerEvent<HTMLDivElement>): void {
+    if (dragRef.current) {
+      moveTo(event)
+    }
+  }
+
+  function onPointerEnd(): void {
+    dragRef.current = false
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
+    if (disabled) {
+      return
+    }
+
+    if (event.key === 'Home') {
+      event.preventDefault()
+      commit(initial.x, initial.y)
+
+      return
+    }
+
+    const amount = event.shiftKey ? bigStepSize : step
+    const deltas: Record<string, [number, number] | undefined> = {
+      ArrowDown: [0, -amount],
+      ArrowLeft: [-amount, 0],
+      ArrowRight: [amount, 0],
+      ArrowUp: [0, amount]
+    }
+    const delta = deltas[event.key]
+
+    if (!delta) {
+      return
+    }
+
+    event.preventDefault()
+    commit(
+      audioClamp(value.x + delta[0], minX, maxX),
+      audioClamp(value.y + delta[1], minY, maxY)
+    )
+  }
+
+  function onDoubleClick(): void {
+    if (!disabled) {
+      commit(initial.x, initial.y)
+    }
+  }
+
+  const left = `${(value.x - minX) / (maxX - minX) * 100}%`
+  const top = `${(1 - (value.y - minY) / (maxY - minY)) * 100}%`
+  const textX = formatX(value.x)
+  const textY = formatY(value.y)
+  const text = `${nameX} ${textX}, ${nameY} ${textY}`
+  const style: XYPadVars = { '--s': `${size}px` }
+
+  return h('div', {
+    className: cx('gds-xy', disabled && 'is-disabled', className),
+    style
+  },
     h('div', {
-      ref: surf, role: 'slider', tabIndex: p.disabled ? -1 : 0, className: 'gds-xy-pad', id: p.id,
-      'aria-label': p.label || t('xy.label', { x: xl, y: yl.toLowerCase() }), 'aria-valuemin': xmin, 'aria-valuemax': xmax, 'aria-valuenow': v.x, 'aria-valuetext': text,
-      'aria-disabled': p.disabled || undefined,
-      onPointerDown: (e) => {
-        if (p.disabled || e.button !== 0) return;
-        e.currentTarget.setPointerCapture(e.pointerId);
-        drag.current = true;
-        from(e);
-      },
-      onPointerMove: (e) => { if (drag.current) from(e); },
-      onPointerUp: () => { drag.current = false; },
-      onPointerCancel: () => { drag.current = false; },
-      onKeyDown: (e) => {
-        if (p.disabled) return;
-        const s = e.shiftKey ? big : step;
-        let dx = 0, dy = 0;
-        if (e.key === 'ArrowRight') dx = s; else if (e.key === 'ArrowLeft') dx = -s;
-        else if (e.key === 'ArrowUp') dy = s; else if (e.key === 'ArrowDown') dy = -s;
-        else if (e.key === 'Home') { e.preventDefault(); commit(def.x, def.y); return; }
-        else return;
-        e.preventDefault();
-        commit(audioClamp(v.x + dx, xmin, xmax), audioClamp(v.y + dy, ymin, ymax));
-      },
-      onDoubleClick: () => { if (!p.disabled) commit(def.x, def.y); }
+      'aria-disabled': disabled || undefined,
+      'aria-label': label || t('xy.label', {
+        x: nameX,
+        y: nameY.toLowerCase()
+      }),
+      'aria-valuemax': maxX,
+      'aria-valuemin': minX,
+      'aria-valuenow': value.x,
+      'aria-valuetext': text,
+      className: 'gds-xy-pad',
+      id,
+      role: 'slider',
+      tabIndex: disabled ? -1 : 0,
+      onDoubleClick,
+      onKeyDown,
+      onPointerCancel: onPointerEnd,
+      onPointerDown,
+      onPointerMove,
+      onPointerUp: onPointerEnd
     },
-      h('span', { className: 'gds-xy-q', 'aria-hidden': true }),
-      h('span', { className: 'gds-xy-h', 'aria-hidden': true, style: { top: top } }),
-      h('span', { className: 'gds-xy-v', 'aria-hidden': true, style: { left: left } }),
-      h('span', { className: 'gds-xy-dot', 'aria-hidden': true, style: { left: left, top: top } })),
-    p.showValue !== false && h('div', { className: 'gds-xy-vals' },
-      h('output', null, h('span', null, xl), fx(v.x)),
-      h('output', null, h('span', null, yl), fy(v.y))));
+      h('span', {
+        'aria-hidden': true,
+        className: 'gds-xy-q'
+      }),
+      h('span', {
+        'aria-hidden': true,
+        className: 'gds-xy-h',
+        style: { top }
+      }),
+      h('span', {
+        'aria-hidden': true,
+        className: 'gds-xy-v',
+        style: { left }
+      }),
+      h('span', {
+        'aria-hidden': true,
+        className: 'gds-xy-dot',
+        style: {
+          left,
+          top
+        }
+      })
+    ),
+    shouldShowValue && h('div', { className: 'gds-xy-vals' },
+      h('output', null,
+        h('span', null, nameX),
+        textX
+      ),
+      h('output', null,
+        h('span', null, nameY),
+        textY
+      )
+    )
+  )
 }
 
-export { XYPad };
+export { XYPad }

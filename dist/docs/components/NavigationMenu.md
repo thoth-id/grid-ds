@@ -8,11 +8,11 @@ Props:
 
 ```ts
 export interface NavigationMenuProps {
-  items: NavigationItem[];
-  label?: string;
+  className?: string;
   /** Index of the item whose panel starts open. */
   defaultOpen?: number;
-  className?: string;
+  items: NavigationItem[];
+  label?: string;
 }
 ```
 

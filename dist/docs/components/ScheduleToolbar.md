@@ -8,21 +8,21 @@ Props:
 
 ```ts
 export interface ScheduleToolbarProps {
-  view?: ScheduleViewName;
+  /** Days an agenda page covers, used for the title and prev/next. Default 14. */
+  agendaDays?: number;
+  className?: string;
   /** Any day inside the range shown; for agenda, its first day. */
   date?: ScheduleDate;
+  locale?: string;
+  /** What Today goes to. Defaults to the clock. */
+  now?: ScheduleDate;
+  view?: ScheduleViewName;
+  /** Views in the switch. Default all four. */
+  views?: ScheduleViewName[];
+  weekStart?: ScheduleWeekStart;
   /** Called with an ISO date (YYYY-MM-DD). */
   onDateChange?: (date: string) => void;
   onViewChange?: (view: ScheduleViewName) => void;
-  /** Views in the switch. Default all four. */
-  views?: ScheduleViewName[];
-  weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
-  /** Days an agenda page covers, used for the title and prev/next. Default 14. */
-  agendaDays?: number;
-  /** What Today goes to. Defaults to the clock. */
-  now?: ScheduleDate;
-  locale?: string;
-  className?: string;
 }
 ```
 

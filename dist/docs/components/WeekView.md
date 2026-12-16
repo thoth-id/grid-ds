@@ -9,7 +9,7 @@ Props:
 ```ts
 export interface WeekViewProps extends ScheduleGridProps {
   /** 0 = Sunday, 1 = Monday */
-  weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  weekStart?: ScheduleWeekStart;
 }
 ```
 

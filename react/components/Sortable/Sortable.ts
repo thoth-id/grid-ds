@@ -1,223 +1,588 @@
-import { dragHold } from '../../../core/lib/hold';
-import { moveItem } from '../../../core/lib/lists';
-import { cx } from '../../../core/lib/utils';
-import type { RowId } from '../Table/Table';
-import { useHoldGuard } from '../../shared/hold';
-import { useControlled, useIsoLayoutEffect } from '../../shared/hooks';
-import { useT } from '../../shared/i18n';
-import { Icon } from '../../shared/icon';
-import { h, useId, useRef, useState } from '../../shared/react';
-import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, ReactElement, ReactNode } from 'react';
+import { dragHold } from '../../../core/lib/hold'
+import { moveItem } from '../../../core/lib/lists'
+import { cx } from '../../../core/lib/utils'
+import type { RowId } from '../Table/Table'
+import { useHoldGuard } from '../../shared/hold'
+import { useControlled, useIsoLayoutEffect } from '../../shared/hooks'
+import { useT } from '../../shared/i18n'
+import { Icon } from '../../shared/icon'
+import { h, useId, useRef, useState } from '../../shared/react'
+import type {
+  CSSProperties,
+  KeyboardEvent as ReactKeyboardEvent,
+  PointerEvent as ReactPointerEvent,
+  ReactElement,
+  ReactNode
+} from 'react'
+
+export type SortableLayout =
+  | 'grid'
+  | 'horizontal'
+  | 'vertical'
 
 export interface SortableProps<Item extends { id: RowId }> {
-  items?: Item[];
-  defaultItems?: Item[];
-  onChange?: (items: Item[]) => void;
-  renderItem?: (item: Item) => ReactNode;
-  itemLabel?: (item: Item) => string;
-  layout?: 'vertical' | 'horizontal' | 'grid';
-  minWidth?: number;
-  handle?: boolean;
-  locked?: (item: Item) => boolean;
-  disabled?: boolean;
-  label?: string;
-  className?: string;
+  className?: string
+  defaultItems?: Item[]
+  disabled?: boolean
+  handle?: boolean
+  itemLabel?: (item: Item) => string
+  items?: Item[]
+  label?: string
+  layout?: SortableLayout
+  locked?: (item: Item) => boolean
+  minWidth?: number
+  renderItem?: (item: Item) => ReactNode
+  onChange?: (items: Item[]) => void
 }
 
-interface SortBase { id: RowId; from: number; over: number }
-type SortDrag = (SortBase & { kb: true }) | (SortBase & { kb?: false; x: number; y: number; offX: number; offY: number; w: number; h: number });
+interface SortPoint {
+  x: number
+  y: number
+}
 
-function Sortable<Item extends { id: RowId }>(p: SortableProps<Item>): ReactElement {
-  const t = useT();
-  const vs = useControlled<Item[]>(p.items, p.defaultItems || []), list = vs[0], setList = vs[1];
-  const ds = useState<SortDrag | null>(null), drag = ds[0], setDrag = ds[1];
-  const ms = useState(''), msg = ms[0], setMsg = ms[1];
-  const auto = useId();
-  const els = useRef<Record<string, HTMLElement>>({}), prev = useRef<Record<string, { x: number; y: number }>>({}), slots = useRef<{ x: number; y: number; w: number; h: number }[]>([]), dragRef = useRef<SortDrag | null>(null), rootRef = useRef<HTMLDivElement>(null);
-  dragRef.current = drag;
-  useHoldGuard(rootRef);
-  const layout = p.layout || 'vertical';
-  const name = p.itemLabel || function (it: Item) {
-    const o: { label?: unknown; title?: unknown; id: RowId } = it;
-    return String(o.label || o.title || o.id);
-  };
-  const isLocked = p.locked || function () { return false; };
-  const firstLocked = list.findIndex(isLocked), maxOver = firstLocked < 0 ? list.length - 1 : firstLocked - 1;
-  const order = drag ? moveItem(list, drag.from, drag.over) : list;
+interface SortSlot {
+  height: number
+  width: number
+  x: number
+  y: number
+}
+
+interface SortBase {
+  from: number
+  id: RowId
+  over: number
+}
+
+interface SortKeyboard extends SortBase {
+  kb: true
+}
+
+interface SortPointer extends SortBase {
+  height: number
+  kb?: false
+  offX: number
+  offY: number
+  width: number
+  x: number
+  y: number
+}
+
+interface SortLabelSource {
+  id: RowId
+  label?: unknown
+  title?: unknown
+}
+
+type SortDrag = SortKeyboard | SortPointer
+
+const SORTABLE_EDGE = 48
+
+function isSortableNeverLocked(): boolean {
+  return false
+}
+
+function getSortableLabel(item: { id: RowId }): string {
+  const source: SortLabelSource = item
+
+  return String(source.label || source.title || source.id)
+}
+
+function getSortableDistance(
+  layout: SortableLayout,
+  slot: SortSlot,
+  pointerX: number,
+  pointerY: number
+): number {
+  const centerX = slot.x + slot.width / 2
+  const centerY = slot.y + slot.height / 2
+
+  if (layout === 'vertical') {
+    return Math.abs(centerY - pointerY)
+  }
+
+  if (layout === 'horizontal') {
+    return Math.abs(centerX - pointerX)
+  }
+
+  return (centerX - pointerX) * (centerX - pointerX) + (centerY - pointerY) * (centerY - pointerY)
+}
+
+function getSortableStep(key: string, layout: SortableLayout, columns: number): number {
+  if (key === 'ArrowUp' && layout !== 'horizontal') {
+    return -columns
+  }
+
+  if (key === 'ArrowDown' && layout !== 'horizontal') {
+    return columns
+  }
+
+  if (key === 'ArrowLeft' && layout !== 'vertical') {
+    return -1
+  }
+
+  if (key === 'ArrowRight' && layout !== 'vertical') {
+    return 1
+  }
+
+  return 0
+}
+
+function Sortable<Item extends { id: RowId }>(props: SortableProps<Item>): ReactElement {
+  const {
+    className,
+    defaultItems: defaultItemsProp,
+    disabled: isDisabled = false,
+    handle: handleProp,
+    itemLabel,
+    items,
+    label,
+    layout: layoutProp,
+    locked,
+    minWidth,
+    renderItem,
+    onChange
+  } = props
+  const defaultItems = defaultItemsProp || []
+  const hasHandle = Boolean(handleProp)
+  const layout = layoutProp || 'vertical'
+  const t = useT()
+  const [list, setList] = useControlled<Item[]>(items, defaultItems)
+  const auto = useId()
+  const [drag, setDrag] = useState<SortDrag | null>(null)
+  const [message, setMessage] = useState('')
+  const itemRefs = useRef<Record<string, HTMLElement>>({})
+  const previousRef = useRef<Record<string, SortPoint>>({})
+  const slotsRef = useRef<SortSlot[]>([])
+  const dragRef = useRef<SortDrag | null>(null)
+  const rootRef = useRef<HTMLDivElement>(null)
+
+  dragRef.current = drag
+  useHoldGuard(rootRef)
+
+  const getName = itemLabel || getSortableLabel
+  const isLocked = locked || isSortableNeverLocked
+  const firstLocked = list.findIndex(isLocked)
+  const maxOver = firstLocked < 0 ? list.length - 1 : firstLocked - 1
+  const order = drag ? moveItem(list, drag.from, drag.over) : list
 
   // FLIP: items that changed slot start at their old position and slide to the new one.
-  useIsoLayoutEffect(function () {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const next: Record<string, { x: number; y: number }> = {}, sx = window.scrollX, sy = window.scrollY;
-    Object.keys(els.current).forEach(function (id) {
-      const el = els.current[id];
-      const r = el.getBoundingClientRect();
-      next[id] = { x: r.left + sx, y: r.top + sy };
-      const o = prev.current[id];
-      if (!o || reduce || (drag && !drag.kb && String(drag.id) === id)) return;
-      const dx = o.x - next[id].x, dy = o.y - next[id].y;
-      if (!dx && !dy) return;
-      el.style.transition = 'none';
-      el.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-      el.getBoundingClientRect();
-      el.style.transition = 'transform 150ms cubic-bezier(.2,0,0,1)';
-      el.style.transform = '';
-    });
-    prev.current = next;
+  useIsoLayoutEffect(() => {
+    const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const next: Record<string, SortPoint> = {}
+    const scrollX = window.scrollX
+    const scrollY = window.scrollY
+
+    for (const [id, element] of Object.entries(itemRefs.current)) {
+      const box = element.getBoundingClientRect()
+      const isDragged = Boolean(drag && !drag.kb && String(drag.id) === id)
+
+      next[id] = {
+        x: box.left + scrollX,
+        y: box.top + scrollY
+      }
+
+      const old = previousRef.current[id]
+
+      if (!old || isReduced || isDragged) {
+        continue
+      }
+
+      const deltaX = old.x - next[id].x
+      const deltaY = old.y - next[id].y
+
+      if (!deltaX && !deltaY) {
+        continue
+      }
+
+      element.style.transition = 'none'
+      element.style.transform = 'translate(' + deltaX + 'px,' + deltaY + 'px)'
+      element.getBoundingClientRect()
+      element.style.transition = 'transform 150ms cubic-bezier(.2,0,0,1)'
+      element.style.transform = ''
+    }
+
+    previousRef.current = next
+
     if (drag && drag.kb) {
-      const f = els.current[String(drag.id)], t = f && (f.querySelector<HTMLElement>('.gds-sort-handle') || f);
-      if (t && document.activeElement !== t) t.focus({ preventScroll: true });
-    }
-  });
+      const card = itemRefs.current[String(drag.id)]
+      let target: HTMLElement | null = null
 
-  function measure() {
-    const sx = window.scrollX, sy = window.scrollY;
-    slots.current = list.map(function (it) {
-      const r = els.current[String(it.id)].getBoundingClientRect();
-      return { x: r.left + sx, y: r.top + sy, w: r.width, h: r.height };
-    });
-  }
-  function target(px: number, py: number) {
-    const s = slots.current;
-    let best = 0, bd = Infinity;
-    for (let i = 0; i < s.length; i++) {
-      const cx = s[i].x + s[i].w / 2, cy = s[i].y + s[i].h / 2;
-      const d = layout === 'vertical' ? Math.abs(cy - py) : layout === 'horizontal' ? Math.abs(cx - px) : (cx - px) * (cx - px) + (cy - py) * (cy - py);
-      if (d < bd) { bd = d; best = i; }
+      if (card) {
+        target = card.querySelector<HTMLElement>('.gds-sort-handle') || card
+      }
+
+      if (target && document.activeElement !== target) {
+        target.focus({ preventScroll: true })
+      }
     }
-    return Math.min(best, maxOver);
-  }
-  function commit(from: number, to: number, item: Item) {
-    if (from !== to) {
-      const next = moveItem(list, from, to);
-      setList(next);
-      if (p.onChange) p.onChange(next);
-      setMsg(t('sortable.moved', { name: name(item), pos: to + 1, n: list.length }));
-    } else setMsg(t('sortable.dropped', { name: name(item) }));
+  })
+
+  function measure(): void {
+    const scrollX = window.scrollX
+    const scrollY = window.scrollY
+
+    slotsRef.current = list.map((item) => {
+      const box = itemRefs.current[String(item.id)].getBoundingClientRect()
+
+      return {
+        height: box.height,
+        width: box.width,
+        x: box.left + scrollX,
+        y: box.top + scrollY
+      }
+    })
   }
 
-  function onPointerDown(e: ReactPointerEvent<HTMLElement>, item: Item, index: number) {
-    if (e.button !== 0 || p.disabled) return;
-    if (!p.handle && e.target instanceof Element && e.target.closest('button, a, input, select, textarea, [data-no-drag]')) return;
-    const startX = e.clientX, startY = e.clientY, pid = e.pointerId;
-    let started = false;
-    const r = els.current[String(item.id)].getBoundingClientRect();
-    const hold = dragHold(e, els.current[String(item.id)], !!p.handle);
-    function move(ev: PointerEvent) {
-      if (ev.pointerId !== pid) return;
+  function getTarget(pointerX: number, pointerY: number): number {
+    const slots = slotsRef.current
+    let best = 0
+    let bestDistance = Infinity
+
+    for (let index = 0; index < slots.length; index++) {
+      const distance = getSortableDistance(layout, slots[index], pointerX, pointerY)
+
+      if (distance < bestDistance) {
+        bestDistance = distance
+        best = index
+      }
+    }
+
+    return Math.min(best, maxOver)
+  }
+
+  function commit(from: number, to: number, item: Item): void {
+    if (from === to) {
+      setMessage(t('sortable.dropped', { name: getName(item) }))
+
+      return
+    }
+
+    const next = moveItem(list, from, to)
+
+    setList(next)
+    onChange?.(next)
+    setMessage(t('sortable.moved', {
+      n: list.length,
+      name: getName(item),
+      pos: to + 1
+    }))
+  }
+
+  function onItemPointerDown(event: ReactPointerEvent<HTMLElement>, item: Item, index: number): void {
+    if (event.button !== 0 || isDisabled) {
+      return
+    }
+
+    const isInteractive = event.target instanceof Element
+      && event.target.closest('button, a, input, select, textarea, [data-no-drag]')
+
+    if (!hasHandle && isInteractive) {
+      return
+    }
+
+    const startX = event.clientX
+    const startY = event.clientY
+    const pointerId = event.pointerId
+    const card = itemRefs.current[String(item.id)]
+    const cardBox = card.getBoundingClientRect()
+    const hold = dragHold(event, card, hasHandle)
+    let isStarted = false
+
+    function onMove(moveEvent: PointerEvent): void {
+      if (moveEvent.pointerId !== pointerId) {
+        return
+      }
+
       if (!hold.armed) {
-        if (hold.slipped(ev)) stop();
-        return;
+        if (hold.slipped(moveEvent)) {
+          stop()
+        }
+
+        return
       }
-      if (!started) {
-        if (Math.abs(ev.clientX - startX) + Math.abs(ev.clientY - startY) < 5) return;
-        started = true;
-        measure();
-        document.body.classList.add('gds-dragging');
-        setMsg(t('sortable.picked', { name: name(item) }));
+
+      if (!isStarted) {
+        const distance = Math.abs(moveEvent.clientX - startX) + Math.abs(moveEvent.clientY - startY)
+
+        if (distance < 5) {
+          return
+        }
+
+        isStarted = true
+        measure()
+        document.body.classList.add('gds-dragging')
+        setMessage(t('sortable.picked', { name: getName(item) }))
       }
-      ev.preventDefault();
-      if (ev.clientY < 48) window.scrollBy(0, -12);
-      else if (ev.clientY > window.innerHeight - 48) window.scrollBy(0, 12);
-      const over = target(ev.clientX + window.scrollX, ev.clientY + window.scrollY);
-      setDrag({ id: item.id, from: index, over: over, x: ev.clientX, y: ev.clientY, offX: startX - r.left, offY: startY - r.top, w: r.width, h: r.height });
+
+      moveEvent.preventDefault()
+
+      if (moveEvent.clientY < SORTABLE_EDGE) {
+        window.scrollBy(0, -12)
+      } else if (moveEvent.clientY > window.innerHeight - SORTABLE_EDGE) {
+        window.scrollBy(0, 12)
+      }
+
+      const over = getTarget(moveEvent.clientX + window.scrollX, moveEvent.clientY + window.scrollY)
+
+      setDrag({
+        from: index,
+        height: cardBox.height,
+        id: item.id,
+        offX: startX - cardBox.left,
+        offY: startY - cardBox.top,
+        over,
+        width: cardBox.width,
+        x: moveEvent.clientX,
+        y: moveEvent.clientY
+      })
     }
-    function stop() {
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-      window.removeEventListener('pointercancel', up);
-      hold.end();
+
+    function stop(): void {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      window.removeEventListener('pointercancel', onUp)
+      hold.end()
     }
-    function up(ev: PointerEvent) {
-      if (ev.pointerId !== pid) return;
-      stop();
-      document.body.classList.remove('gds-dragging');
-      if (!started) return;
-      const d = dragRef.current;
-      if (d) commit(d.from, ev.type === 'pointercancel' ? d.from : d.over, item);
-      setDrag(null);
+
+    function onUp(upEvent: PointerEvent): void {
+      if (upEvent.pointerId !== pointerId) {
+        return
+      }
+
+      stop()
+      document.body.classList.remove('gds-dragging')
+
+      if (!isStarted) {
+        return
+      }
+
+      const current = dragRef.current
+
+      if (current) {
+        const to = upEvent.type === 'pointercancel' ? current.from : current.over
+
+        commit(current.from, to, item)
+      }
+
+      setDrag(null)
     }
-    window.addEventListener('pointermove', move, { passive: false });
-    window.addEventListener('pointerup', up);
-    window.addEventListener('pointercancel', up);
+
+    window.addEventListener('pointermove', onMove, { passive: false })
+    window.addEventListener('pointerup', onUp)
+    window.addEventListener('pointercancel', onUp)
   }
 
-  function onKey(e: ReactKeyboardEvent<HTMLElement>, item: Item, index: number) {
-    const d = drag;
-    if (e.key === ' ' || e.key === 'Enter') {
-      if (e.target !== e.currentTarget) return;
-      e.preventDefault();
-      if (d && d.kb) { commit(d.from, d.over, item); setDrag(null); }
-      else {
-        measure();
-        setDrag({ id: item.id, from: index, over: index, kb: true });
-        setMsg(t('sortable.pickedKeyboard', { name: name(item), pos: index + 1, n: list.length }));
+  function onItemKeyDown(event: ReactKeyboardEvent<HTMLElement>, item: Item, index: number): void {
+    const current = drag
+
+    if (event.key === ' ' || event.key === 'Enter') {
+      if (event.target !== event.currentTarget) {
+        return
       }
-      return;
+
+      event.preventDefault()
+
+      if (current && current.kb) {
+        commit(current.from, current.over, item)
+        setDrag(null)
+      } else {
+        measure()
+        setDrag({
+          from: index,
+          id: item.id,
+          kb: true,
+          over: index
+        })
+        setMessage(t('sortable.pickedKeyboard', {
+          n: list.length,
+          name: getName(item),
+          pos: index + 1
+        }))
+      }
+
+      return
     }
-    if (!d || !d.kb) return;
-    if (e.key === 'Escape' || e.key === 'Tab') {
-      if (e.key === 'Escape') e.preventDefault();
-      setDrag(null);
-      setMsg(t('sortable.cancelled'));
-      return;
+
+    if (!current || !current.kb) {
+      return
     }
-    let cols = 1;
+
+    if (event.key === 'Escape' || event.key === 'Tab') {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+      }
+
+      setDrag(null)
+      setMessage(t('sortable.cancelled'))
+
+      return
+    }
+
+    let columns = 1
+
     if (layout === 'grid') {
-      const s = slots.current;
-      cols = s.filter(function (x) { return Math.abs(x.y - s[0].y) < 1; }).length || 1;
+      const slots = slotsRef.current
+
+      columns = slots.filter((slot) => Math.abs(slot.y - slots[0].y) < 1).length || 1
     }
-    const steps: Record<string, number | undefined> = {
-      ArrowUp: layout === 'horizontal' ? 0 : -cols, ArrowDown: layout === 'horizontal' ? 0 : cols,
-      ArrowLeft: layout === 'vertical' ? 0 : -1, ArrowRight: layout === 'vertical' ? 0 : 1
-    };
-    const step = steps[e.key];
-    if (!step) return;
-    e.preventDefault();
-    const over = Math.max(0, Math.min(maxOver, d.over + step));
-    setDrag({ ...d, over: over });
-    setMsg(t('sortable.position', { name: name(item), pos: over + 1, n: list.length }));
+
+    const step = getSortableStep(event.key, layout, columns)
+
+    if (!step) {
+      return
+    }
+
+    event.preventDefault()
+
+    const over = Math.max(0, Math.min(maxOver, current.over + step))
+
+    setDrag({
+      ...current,
+      over
+    })
+    setMessage(t('sortable.position', {
+      n: list.length,
+      name: getName(item),
+      pos: over + 1
+    }))
   }
 
-  function content(it: Item): ReactElement {
-    return h('div', { className: 'gds-sortable-content' }, p.renderItem ? p.renderItem(it) : name(it));
-  }
-  const ptr = drag && !drag.kb ? drag : null;
-  const ghostItem = ptr ? list[ptr.from] : null;
+  function renderContent(item: Item): ReactElement {
+    if (renderItem) {
+      return h('div', { className: 'gds-sortable-content' }, renderItem(item))
+    }
 
-  return h('div', { ref: rootRef, className: cx('gds-sortable', 'gds-sortable--' + layout, p.className), style: layout === 'grid' ? { '--gds-min': (p.minWidth || 160) + 'px' } as CSSProperties : undefined },
-    h('p', { id: auto + 'help', className: 'gds-sr' }, t('sortable.help')),
-    h('ul', { className: 'gds-sortable-list', 'aria-label': p.label }, order.map(function (it) {
-      const id = String(it.id);
-      const idx = list.findIndex(function (x) { return x.id === it.id; });
-      const isDrag = drag && drag.id === it.id;
-      if (isLocked(it)) return h('li', { key: id, ref: function (el: HTMLLIElement | null) { if (el) els.current[id] = el; else delete els.current[id]; }, className: 'gds-sortable-item is-locked' },
-        p.handle && h('span', { className: 'gds-sort-handle', role: 'img', 'aria-label': t('sortable.locked') }, h(Icon, { name: 'lock' })),
-        content(it));
-      const handlers = {
-        tabIndex: p.disabled ? -1 : 0,
-        'aria-roledescription': t('sortable.item'),
-        'aria-describedby': auto + 'help',
-        'aria-pressed': isDrag && drag.kb ? true : undefined,
-        onPointerDown: function (e: ReactPointerEvent<HTMLElement>) { onPointerDown(e, it, idx); },
-        onKeyDown: function (e: ReactKeyboardEvent<HTMLElement>) { onKey(e, it, idx); }
-      };
+    return h('div', { className: 'gds-sortable-content' }, getName(item))
+  }
+
+  function renderItemNode(item: Item): ReactElement {
+    const id = String(item.id)
+    const index = list.findIndex((candidate) => candidate.id === item.id)
+    let activeDrag: SortDrag | null = null
+
+    if (drag && drag.id === item.id) {
+      activeDrag = drag
+    }
+
+    function setRef(element: HTMLLIElement | null): void {
+      if (element) {
+        itemRefs.current[id] = element
+      } else {
+        delete itemRefs.current[id]
+      }
+    }
+
+    function onPointerDown(event: ReactPointerEvent<HTMLElement>): void {
+      onItemPointerDown(event, item, index)
+    }
+
+    function onKeyDown(event: ReactKeyboardEvent<HTMLElement>): void {
+      onItemKeyDown(event, item, index)
+    }
+
+    if (isLocked(item)) {
       return h('li', {
         key: id,
-        ref: function (el: HTMLLIElement | null) { if (el) els.current[id] = el; else delete els.current[id]; },
-        className: cx('gds-sortable-item', isDrag && (drag.kb ? 'is-lifted' : 'is-placeholder'), !p.handle && 'gds-sortable-grab'),
-        ...(p.handle ? {} : handlers)
+        ref: setRef,
+        className: 'gds-sortable-item is-locked'
       },
-        p.handle && h('button', { type: 'button', className: 'gds-sort-handle', 'aria-label': t('sortable.reorder', { name: name(it) }), ...handlers }, h(Icon, { name: 'grip' })),
-        content(it));
-    })),
-    ghostItem && ptr && h('div', {
-      className: 'gds-sort-ghost', 'aria-hidden': true,
-      style: { left: ptr.x - ptr.offX, top: ptr.y - ptr.offY, width: ptr.w, height: ptr.h }
-    }, h('div', { className: 'gds-sortable-item' },
-      p.handle && h('span', { className: 'gds-sort-handle' }, h(Icon, { name: 'grip' })),
-      content(ghostItem))),
-    h('div', { className: 'gds-sr', 'aria-live': 'assertive' }, msg));
+        hasHandle && h('span', {
+          'aria-label': t('sortable.locked'),
+          className: 'gds-sort-handle',
+          role: 'img'
+        },
+          h(Icon, { name: 'lock' })
+        ),
+        renderContent(item)
+      )
+    }
+
+    let stateClass = ''
+
+    if (activeDrag) {
+      stateClass = activeDrag.kb ? 'is-lifted' : 'is-placeholder'
+    }
+
+    const handlers = {
+      'aria-describedby': auto + 'help',
+      'aria-pressed': activeDrag?.kb ? true : undefined,
+      'aria-roledescription': t('sortable.item'),
+      tabIndex: isDisabled ? -1 : 0,
+      onKeyDown,
+      onPointerDown
+    }
+    const itemHandlers = hasHandle ? {} : handlers
+
+    return h('li', {
+      ...itemHandlers,
+      key: id,
+      ref: setRef,
+      className: cx('gds-sortable-item', stateClass, !hasHandle && 'gds-sortable-grab')
+    },
+      hasHandle && h('button', {
+        ...handlers,
+        'aria-label': t('sortable.reorder', { name: getName(item) }),
+        className: 'gds-sort-handle',
+        type: 'button'
+      },
+        h(Icon, { name: 'grip' })
+      ),
+      renderContent(item)
+    )
+  }
+
+  let pointerDrag: SortPointer | null = null
+  let style: CSSProperties | undefined
+
+  if (drag && !drag.kb) {
+    pointerDrag = drag
+  }
+
+  if (layout === 'grid') {
+    style = { '--gds-min': (minWidth || 160) + 'px' } as CSSProperties
+  }
+
+  const ghostItem = pointerDrag ? list[pointerDrag.from] : null
+
+  return h('div', {
+    ref: rootRef,
+    className: cx('gds-sortable', 'gds-sortable--' + layout, className),
+    style
+  },
+    h('p', {
+      className: 'gds-sr',
+      id: auto + 'help'
+    },
+      t('sortable.help')
+    ),
+    h('ul', {
+      'aria-label': label,
+      className: 'gds-sortable-list'
+    },
+      order.map(renderItemNode)
+    ),
+    ghostItem && pointerDrag && h('div', {
+      'aria-hidden': true,
+      className: 'gds-sort-ghost',
+      style: {
+        height: pointerDrag.height,
+        left: pointerDrag.x - pointerDrag.offX,
+        top: pointerDrag.y - pointerDrag.offY,
+        width: pointerDrag.width
+      }
+    },
+      h('div', { className: 'gds-sortable-item' },
+        hasHandle && h('span', { className: 'gds-sort-handle' }, h(Icon, { name: 'grip' })),
+        renderContent(ghostItem)
+      )
+    ),
+    h('div', {
+      'aria-live': 'assertive',
+      className: 'gds-sr'
+    },
+      message
+    )
+  )
 }
 
-export { Sortable };
+export { Sortable }

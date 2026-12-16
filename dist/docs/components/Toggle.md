@@ -8,11 +8,11 @@ Props:
 
 ```ts
 export interface ToggleProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onChange'> {
-  pressed?: boolean;
   defaultPressed?: boolean;
-  onChange?: (pressed: boolean) => void;
   icon?: IconName;
+  pressed?: boolean;
   size?: ButtonProps['size'];
+  onChange?: (pressed: boolean) => void;
 }
 ```
 

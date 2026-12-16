@@ -8,8 +8,8 @@ Props:
 
 ```ts
 export interface IconButtonProps extends Omit<ButtonProps, 'icon' | 'loading'> {
-  icon: IconName;
   'aria-label': string;
+  icon: IconName;
 }
 ```
 

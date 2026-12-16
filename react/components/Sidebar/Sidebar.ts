@@ -1,33 +1,100 @@
-import type { IconName } from '../../../core/lib/icons';
-import { cx } from '../../../core/lib/utils';
-import { useT } from '../../shared/i18n';
-import { Icon } from '../../shared/icon';
-import { h } from '../../shared/react';
-import type { ReactElement, ReactNode } from 'react';
+import type { IconName } from '../../../core/lib/icons'
+import { cx } from '../../../core/lib/utils'
+import { useT } from '../../shared/i18n'
+import { Icon } from '../../shared/icon'
+import { h } from '../../shared/react'
+import type { ReactElement, ReactNode } from 'react'
 
-export interface SidebarItem { label: ReactNode; icon?: IconName; href?: string; onClick?: () => void; active?: boolean; badge?: ReactNode; shortcut?: string }
-export interface SidebarProps { sections: { label?: string; items: SidebarItem[] }[]; header?: ReactNode; footer?: ReactNode; label?: string; className?: string }
-
-function Sidebar(p: SidebarProps): ReactElement {
-  const t = useT();
-  return h('nav', { 'aria-label': p.label || t('sidebar.label'), className: cx('gds-sidebar', p.className) },
-    p.header && h('div', { className: 'gds-sidebar-head' }, p.header),
-    h('div', { className: 'gds-sidebar-body gds-scroll' }, (p.sections || []).map(function (s, si) {
-      return h('div', { key: si, className: 'gds-sidebar-section' },
-        s.label && h('div', { className: 'gds-menu-label' }, s.label),
-        h('ul', null, s.items.map(function (it, i) {
-          return h('li', { key: i },
-            h(it.href ? 'a' : 'button', {
-              type: it.href ? undefined : 'button', href: it.href, onClick: it.onClick,
-              'aria-current': it.active ? 'page' : undefined, className: 'gds-side-item'
-            },
-              it.icon && h(Icon, { name: it.icon }),
-              h('span', { className: 'gds-menu-text' }, it.label),
-              it.badge != null && h('span', { className: 'gds-side-badge' }, it.badge),
-              it.shortcut && h('kbd', { className: 'gds-kbd gds-side-kbd' }, it.shortcut)));
-        })));
-    })),
-    p.footer && h('div', { className: 'gds-sidebar-foot' }, p.footer));
+export interface SidebarItem {
+  active?: boolean
+  badge?: ReactNode
+  href?: string
+  icon?: IconName
+  label: ReactNode
+  shortcut?: string
+  onClick?: () => void
 }
 
-export { Sidebar };
+export interface SidebarSection {
+  items: SidebarItem[]
+  label?: string
+}
+
+export interface SidebarProps {
+  className?: string
+  footer?: ReactNode
+  header?: ReactNode
+  label?: string
+  sections: SidebarSection[]
+}
+
+function renderSidebarItem(item: SidebarItem, index: number): ReactElement {
+  const hasBadge = item.badge !== undefined && item.badge !== null
+
+  return h('li', { key: index },
+    h(item.href ? 'a' : 'button', {
+      'aria-current': item.active ? 'page' : undefined,
+      className: 'gds-side-item',
+      href: item.href,
+      type: item.href ? undefined : 'button',
+      onClick: item.onClick
+    },
+      item.icon && h(Icon, { name: item.icon }),
+      h('span', { className: 'gds-menu-text' },
+        item.label
+      ),
+      hasBadge && h('span', { className: 'gds-side-badge' },
+        item.badge
+      ),
+      item.shortcut && h('kbd', { className: 'gds-kbd gds-side-kbd' },
+        item.shortcut
+      )
+    )
+  )
+}
+
+function renderSidebarSection(
+  section: SidebarSection,
+  index: number
+): ReactElement {
+  return h('div', {
+    key: index,
+    className: 'gds-sidebar-section'
+  },
+    section.label && h('div', { className: 'gds-menu-label' },
+      section.label
+    ),
+    h('ul', null,
+      section.items.map(renderSidebarItem)
+    )
+  )
+}
+
+function Sidebar(props: SidebarProps): ReactElement {
+  const {
+    className,
+    footer,
+    header,
+    label,
+    sections: sectionsProp
+  } = props
+  const sections = sectionsProp || []
+  const t = useT()
+
+  return h('nav', {
+    'aria-label': label || t('sidebar.label'),
+    className: cx('gds-sidebar', className)
+  },
+    header && h('div', { className: 'gds-sidebar-head' },
+      header
+    ),
+    h('div', { className: 'gds-sidebar-body gds-scroll' },
+      sections.map(renderSidebarSection)
+    ),
+    footer && h('div', { className: 'gds-sidebar-foot' },
+      footer
+    )
+  )
+}
+
+export { Sidebar }

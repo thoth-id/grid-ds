@@ -8,16 +8,16 @@ Props:
 
 ```ts
 export interface PadProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onSelect' | 'children'> {
-  label: ReactNode;
-  shortcut?: string;
-  meta?: ReactNode;
-  icon?: IconName;
   active?: boolean;
+  disabled?: boolean;
+  icon?: IconName;
+  label: ReactNode;
+  meta?: ReactNode;
   progress?: number;
   selected?: boolean;
-  disabled?: boolean;
-  onTrigger?: () => void;
+  shortcut?: string;
   onSelect?: () => void;
+  onTrigger?: () => void;
 }
 ```
 

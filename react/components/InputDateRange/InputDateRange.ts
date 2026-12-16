@@ -1,209 +1,583 @@
-import { addDays, addMonths, dateRangeFirst, dateRangeIndex, dateRangePresets, fromISO, sameDay, toISO } from '../../../core/lib/dates';
-import { cx } from '../../../core/lib/utils';
-import { Input } from '../Input/Input';
-import { useControlled } from '../../shared/hooks';
-import { useLocale, useT } from '../../shared/i18n';
-import { Icon } from '../../shared/icon';
-import { inputField, inputId } from '../../shared/input';
-import type { InputAffixProps, InputBaseProps } from '../../shared/input';
-import { pickerClear, pickerName, pickerShell, pickerState, pickerTrigger } from '../../shared/pickers';
-import { h, useEffect, useRef, useState } from '../../shared/react';
-import type { ForwardRefExoticComponent, KeyboardEvent, RefAttributes } from 'react';
-import type { IconName } from '../../../core/lib/icons';
+import {
+  addDays,
+  addMonths,
+  dateRangeFirst,
+  dateRangeIndex,
+  dateRangePresets,
+  fromISO,
+  sameDay,
+  toISO
+} from '../../../core/lib/dates'
+import { cx } from '../../../core/lib/utils'
+import type { CalendarWeekStart } from '../Calendar/Calendar'
+import { Input } from '../Input/Input'
+import { useControlled } from '../../shared/hooks'
+import { useLocale, useT } from '../../shared/i18n'
+import { Icon } from '../../shared/icon'
+import { inputField, inputId } from '../../shared/input'
+import type { InputAffixProps, InputBaseProps } from '../../shared/input'
+import { pickerClear, pickerName, pickerShell, pickerState, pickerTrigger } from '../../shared/pickers'
+import { h, useEffect, useRef, useState } from '../../shared/react'
+import type { ForwardedRef, ForwardRefExoticComponent, KeyboardEvent, ReactElement, RefAttributes } from 'react'
+import type { IconName } from '../../../core/lib/icons'
 
 export interface DateRange {
   /** ISO date, YYYY-MM-DD */
-  start: string;
+  end: string
   /** ISO date, YYYY-MM-DD */
-  end: string;
+  start: string
 }
+
 export interface DateRangePreset {
-  label: string;
-  value: DateRange | (() => DateRange);
+  label: string
+  value: DateRange | (() => DateRange)
 }
-export type InputDateRangeProps = InputBaseProps<DateRange | null, HTMLButtonElement, InputAffixProps & {
-  /** Quick ranges listed beside the calendars. Pass false to hide them. */
-  presets?: DateRangePreset[] | false;
-  /** ISO date, YYYY-MM-DD */
-  min?: string;
-  /** ISO date, YYYY-MM-DD */
-  max?: string;
+
+export interface InputDateRangeOwnProps extends InputAffixProps {
+  defaultOpen?: boolean
   /** BCP 47 tag. Defaults to the GridProvider locale. */
-  locale?: string;
+  locale?: string
+  /** ISO date, YYYY-MM-DD */
+  max?: string
+  /** ISO date, YYYY-MM-DD */
+  min?: string
+  /** Quick ranges listed beside the calendars. Pass false to hide them. */
+  presets?: DateRangePreset[] | false
   /** 0 = Sunday, 1 = Monday */
-  weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
-  defaultOpen?: boolean;
-}>;
+  weekStart?: CalendarWeekStart
+}
+
+export type InputDateRangeProps = InputBaseProps<DateRange | null, HTMLButtonElement, InputDateRangeOwnProps>
 
 interface InputDateRangeMonthProps {
-  month: Date;
-  focus: Date;
-  lo: Date | null;
-  hi: Date | null;
-  min: Date | null;
-  max: Date | null;
-  locale?: string;
-  weekStart?: number;
-  showPrev: boolean;
-  showNext: boolean;
-  onNav: (dir: number) => void;
-  onPick: (d: Date) => void;
-  onHover: (d: Date | null) => void;
+  focus: Date
+  hi: Date | null
+  lo: Date | null
+  locale?: string
+  max: Date | null
+  min: Date | null
+  month: Date
+  showNext: boolean
+  showPrev: boolean
+  weekStart?: number
+  onHover: (date: Date | null) => void
+  onNav: (direction: number) => void
+  onPick: (date: Date) => void
 }
 
-function inputRangeWide() {
-  return typeof window === 'undefined' || !window.matchMedia || window.matchMedia('(min-width: 640px)').matches;
+const INPUT_DATE_RANGE_STEPS: Record<string, number> = {
+  ArrowDown: 7,
+  ArrowLeft: -1,
+  ArrowRight: 1,
+  ArrowUp: -7
 }
 
-function InputDateRangeMonth(p: InputDateRangeMonthProps) {
-  const t = useT();
-  const y = p.month.getFullYear(), m = p.month.getMonth();
-  const first = new Date(y, m, 1), ws = p.weekStart || 0;
-  const lead = (first.getDay() - ws + 7) % 7;
-  const wd = new Intl.DateTimeFormat(p.locale, { weekday: 'short' });
-  const full = new Intl.DateTimeFormat(p.locale, { dateStyle: 'full' });
-  const title = new Intl.DateTimeFormat(p.locale, { month: 'long', year: 'numeric' }).format(first);
-  const today = new Date(), cells: Date[] = [];
-  for (let i = 0; i < 42; i++) cells.push(addDays(first, i - lead));
-  function nav(dir: number, label: string, icon: IconName) {
-    return h('button', { type: 'button', className: 'gds-btn gds-btn--ghost gds-cal-nav', 'aria-label': label, onClick: function () { p.onNav(dir); } }, h(Icon, { name: icon }));
+function isInputDateRangeWide(): boolean {
+  if (typeof window === 'undefined') {
+    return true
   }
-  const spacer = h('span', { className: 'gds-cal-nav', 'aria-hidden': true });
+
+  if (!window.matchMedia) {
+    return true
+  }
+
+  return window.matchMedia('(min-width: 640px)').matches
+}
+
+function isInputDateRangeDayFocused(box: HTMLElement): boolean {
+  const active = document.activeElement
+
+  if (!active) {
+    return false
+  }
+
+  if (!box.contains(active)) {
+    return false
+  }
+
+  return active.classList.contains('gds-day')
+}
+
+function getInputDateRangeTarget(key: string, focus: Date, weekStart: number): Date | null {
+  const step = INPUT_DATE_RANGE_STEPS[key]
+  const weekday = (focus.getDay() - weekStart + 7) % 7
+
+  if (step !== undefined) {
+    return addDays(focus, step)
+  }
+
+  if (key === 'PageUp') {
+    return addMonths(focus, -1)
+  }
+
+  if (key === 'PageDown') {
+    return addMonths(focus, 1)
+  }
+
+  if (key === 'Home') {
+    return addDays(focus, -weekday)
+  }
+
+  if (key === 'End') {
+    return addDays(focus, 6 - weekday)
+  }
+
+  return null
+}
+
+function InputDateRangeMonth(props: InputDateRangeMonthProps): ReactElement {
+  const {
+    focus,
+    hi,
+    lo,
+    locale,
+    max,
+    min,
+    month,
+    showNext,
+    showPrev,
+    weekStart: weekStartProp,
+    onHover,
+    onNav,
+    onPick
+  } = props
+  const weekStart = weekStartProp || 0
+  const t = useT()
+  const monthIndex = month.getMonth()
+  const first = new Date(month.getFullYear(), monthIndex, 1)
+  const lead = (first.getDay() - weekStart + 7) % 7
+  const weekdayFormat = new Intl.DateTimeFormat(locale, { weekday: 'short' })
+  const fullFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'full' })
+  const titleFormat = new Intl.DateTimeFormat(locale, {
+    month: 'long',
+    year: 'numeric'
+  })
+  const title = titleFormat.format(first)
+  const today = new Date()
+  const cells: Date[] = []
+
+  for (let index = 0; index < 42; index++) {
+    cells.push(addDays(first, index - lead))
+  }
+
+  function renderNav(direction: number, label: string, icon: IconName): ReactElement {
+    function onClick(): void {
+      onNav(direction)
+    }
+
+    return h('button', {
+      'aria-label': label,
+      className: 'gds-btn gds-btn--ghost gds-cal-nav',
+      type: 'button',
+      onClick
+    },
+      h(Icon, { name: icon })
+    )
+  }
+
+  function renderWeekday(date: Date, index: number): ReactElement {
+    return h('div', {
+      key: `w${index}`,
+      'aria-hidden': true,
+      className: 'gds-cal-wd'
+    }, weekdayFormat.format(date))
+  }
+
+  function renderCell(date: Date): ReactElement {
+    if (date.getMonth() !== monthIndex) {
+      return h('div', {
+        key: toISO(date),
+        'aria-hidden': true,
+        className: 'gds-drp-pad'
+      })
+    }
+
+    const isStart = sameDay(date, lo)
+    const isEnd = sameDay(date, hi)
+    const isAfterLow = lo !== null && date > lo
+    const isBeforeHigh = hi !== null && date < hi
+    const isInside = isAfterLow && isBeforeHigh
+    const isToday = sameDay(date, today)
+    const isBeforeMin = Boolean(min && date < min)
+    const isAfterMax = Boolean(max && date > max)
+
+    function onClick(): void {
+      onPick(date)
+    }
+
+    function onPointerEnter(): void {
+      onHover(date)
+    }
+
+    function onPointerLeave(): void {
+      onHover(null)
+    }
+
+    return h('button', {
+      key: toISO(date),
+      'aria-current': isToday ? 'date' : undefined,
+      'aria-label': fullFormat.format(date),
+      'aria-pressed': isStart || isEnd,
+      className: cx('gds-day', isInside && 'is-range', isToday && 'is-today'),
+      disabled: isBeforeMin || isAfterMax,
+      tabIndex: sameDay(date, focus) ? 0 : -1,
+      type: 'button',
+      onClick,
+      onPointerEnter,
+      onPointerLeave
+    }, date.getDate())
+  }
+
+  const spacer = h('span', {
+    'aria-hidden': true,
+    className: 'gds-cal-nav'
+  })
+
   return h('div', { className: 'gds-drp-month' },
     h('div', { className: 'gds-cal-head' },
-      p.showPrev ? nav(-1, t('calendar.previous'), 'left') : spacer,
-      h('div', { className: 'gds-cal-title', 'aria-live': 'polite' }, title),
-      p.showNext ? nav(1, t('calendar.next'), 'right') : spacer),
+      showPrev ? renderNav(-1, t('calendar.previous'), 'left') : spacer,
+      h('div', {
+        'aria-live': 'polite',
+        className: 'gds-cal-title'
+      }, title),
+      showNext ? renderNav(1, t('calendar.next'), 'right') : spacer
+    ),
     h('div', { className: 'gds-cal-grid' },
-      cells.slice(0, 7).map(function (d, j) { return h('div', { key: 'w' + j, className: 'gds-cal-wd', 'aria-hidden': true }, wd.format(d)); }),
-      cells.map(function (d) {
-        if (d.getMonth() !== m) return h('div', { key: toISO(d), className: 'gds-drp-pad', 'aria-hidden': true });
-        const isStart = sameDay(d, p.lo), isEnd = sameDay(d, p.hi);
-        const inside = p.lo && p.hi && d > p.lo && d < p.hi;
-        const isToday = sameDay(d, today);
-        return h('button', {
-          key: toISO(d), type: 'button',
-          tabIndex: sameDay(d, p.focus) ? 0 : -1,
-          className: cx('gds-day', inside && 'is-range', isToday && 'is-today'),
-          'aria-pressed': isStart || isEnd,
-          'aria-current': isToday ? 'date' : undefined,
-          'aria-label': full.format(d),
-          disabled: !!((p.min && d < p.min) || (p.max && d > p.max)),
-          onClick: function () { p.onPick(d); },
-          onPointerEnter: function () { p.onHover(d); },
-          onPointerLeave: function () { p.onHover(null); }
-        }, d.getDate());
-      })));
+      cells.slice(0, 7).map(renderWeekday),
+      cells.map(renderCell)
+    )
+  )
 }
 
-const InputDateRange: ForwardRefExoticComponent<InputDateRangeProps & RefAttributes<HTMLButtonElement>> = inputField<DateRange | null, HTMLButtonElement, InputDateRangeProps>(function InputDateRange(p, ref) {
-  const t = useT(), locale = useLocale(p.locale);
-  const id = inputId(p);
-  const vs = useControlled(p.value, p.defaultValue === undefined ? null : p.defaultValue), value = vs[0], setValue = vs[1];
-  const start = value && fromISO(value.start), end = value && fromISO(value.end);
-  const ws = useState(inputRangeWide), wide = ws[0], setWide = ws[1];
-  const vw = useState(dateRangeFirst(start || new Date())), view = vw[0], setView = vw[1];
-  const fs = useState(start || new Date()), focus = fs[0], setFocusRaw = fs[1];
-  const as = useState<Date | null>(null), anchor = as[0], setAnchor = as[1];
-  const hs = useState<Date | null>(null), hover = hs[0], setHover = hs[1];
-  const months = useRef<HTMLDivElement>(null);
-  const st = pickerState(p, ref, function () {
-    const f = start || new Date();
-    setFocusRaw(f); setView(dateRangeFirst(f)); setAnchor(null);
-  }, function () { setAnchor(null); setHover(null); });
-  const min = fromISO(p.min), max = fromISO(p.max);
-  const presets = p.presets === false ? [] : (p.presets || dateRangePresets(t));
-  const span = wide ? 1 : 0;
-  const fmt = new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short', year: 'numeric' });
+function InputDateRangeField(
+  props: InputDateRangeProps,
+  ref: ForwardedRef<HTMLButtonElement>
+): ReactElement {
+  const {
+    defaultValue = null,
+    disabled,
+    locale: localeProp,
+    locked,
+    max,
+    min,
+    name,
+    placeholder,
+    presets: presetsProp,
+    value: controlledValue,
+    weekStart: weekStartProp,
+    onValueChange
+  } = props
+  const weekStart = weekStartProp || 0
+  const t = useT()
+  const locale = useLocale(localeProp)
+  const id = inputId(props)
+  const [value, setValue] = useControlled(controlledValue, defaultValue)
+  const start = value ? fromISO(value.start) : null
+  const end = value ? fromISO(value.end) : null
+  const [isWide, setIsWide] = useState(isInputDateRangeWide)
+  const [view, setView] = useState(dateRangeFirst(start || new Date()))
+  const [focus, setFocusRaw] = useState(start || new Date())
+  const [anchor, setAnchor] = useState<Date | null>(null)
+  const [hover, setHover] = useState<Date | null>(null)
+  const monthsRef = useRef<HTMLDivElement>(null)
+  const state = pickerState(props, ref, onShow, onShut)
+  const minDate = fromISO(min)
+  const maxDate = fromISO(max)
+  const span = isWide ? 1 : 0
+  const format = new Intl.DateTimeFormat(locale, {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric'
+  })
 
-  useEffect(function () {
-    if (!window.matchMedia) return;
-    const mq = window.matchMedia('(min-width: 640px)');
-    function on() { setWide(mq.matches); }
-    mq.addEventListener('change', on);
-    return function () { mq.removeEventListener('change', on); };
-  }, []);
+  useEffect(() => {
+    if (!window.matchMedia) {
+      return
+    }
 
-  useEffect(function () {
-    const box = months.current; if (!st.open || !box) return;
-    if (!st.user.current && !(document.activeElement && box.contains(document.activeElement) && document.activeElement.classList.contains('gds-day'))) return;
-    const b = box.querySelector<HTMLElement>('.gds-day[tabindex="0"]'); if (b) b.focus({ preventScroll: true });
-  }, [focus.getTime(), st.open]);
+    const query = window.matchMedia('(min-width: 640px)')
 
-  function reveal(d: Date, v: Date): Date {
-    const i = dateRangeIndex(d), lo = dateRangeIndex(v);
-    if (i < lo) return dateRangeFirst(d);
-    if (i > lo + span) return dateRangeFirst(addMonths(d, -span));
-    return v;
-  }
-  function setFocus(d: Date) {
-    if (min && d < min) d = min;
-    if (max && d > max) d = max;
-    setFocusRaw(d); setView(reveal(d, view));
-  }
-  function commit(v: DateRange | null) {
-    if (p.locked) return;
-    setValue(v);
-    if (p.onValueChange) p.onValueChange(v);
-  }
-  function pick(d: Date) {
-    setFocusRaw(d);
-    if (!anchor) { setAnchor(d); return; }
-    const a = anchor < d ? anchor : d, b = anchor < d ? d : anchor;
-    commit({ start: toISO(a), end: toISO(b) });
-    st.close();
-  }
-  function nav(dir: number) {
-    setView(addMonths(view, dir));
-    let f = addMonths(focus, dir);
-    if ((min && f < min) || (max && f > max)) f = focus;
-    setFocusRaw(f);
-  }
-  function onKey(e: KeyboardEvent<HTMLDivElement>) {
-    const steps: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
-    const wk = p.weekStart || 0, dow = (focus.getDay() - wk + 7) % 7;
-    let d: Date | null = null;
-    if (steps[e.key] !== undefined) d = addDays(focus, steps[e.key]);
-    else if (e.key === 'PageUp') d = addMonths(focus, -1);
-    else if (e.key === 'PageDown') d = addMonths(focus, 1);
-    else if (e.key === 'Home') d = addDays(focus, -dow);
-    else if (e.key === 'End') d = addDays(focus, 6 - dow);
-    if (d && e.target instanceof Element && e.target.classList.contains('gds-day')) { e.preventDefault(); setFocus(d); }
+    function onChange(): void {
+      setIsWide(query.matches)
+    }
+
+    query.addEventListener('change', onChange)
+
+    return () => {
+      query.removeEventListener('change', onChange)
+    }
+  }, [])
+
+  useEffect(() => {
+    const box = monthsRef.current
+
+    if (!state.open || !box) {
+      return
+    }
+
+    if (!state.user.current && !isInputDateRangeDayFocused(box)) {
+      return
+    }
+
+    const button = box.querySelector<HTMLElement>('.gds-day[tabindex="0"]')
+
+    button?.focus({ preventScroll: true })
+  }, [focus.getTime(), state.open])
+
+  function onShow(): void {
+    const next = start || new Date()
+
+    setFocusRaw(next)
+    setView(dateRangeFirst(next))
+    setAnchor(null)
   }
 
-  const shown = anchor ? (hover || focus) : null;
-  let lo = start, hi = end;
-  if (anchor && shown) { lo = shown < anchor ? shown : anchor; hi = shown < anchor ? anchor : shown; }
-  const label = start && end ? t('dateRange.to', { start: fmt.format(start), end: fmt.format(end) }) : null;
-  const panels = [view];
-  if (wide) panels.push(addMonths(dateRangeFirst(view), 1));
+  function onShut(): void {
+    setAnchor(null)
+    setHover(null)
+  }
 
-  const trigger = pickerTrigger(p, id, st, h('span', { className: label ? 'gds-value gds-tnum' : 'gds-placeholder' }, label || p.placeholder || t('dateRange.placeholder')), 'calendar', function () { commit(null); });
-  const pop = st.open && h('div', { id: id + '-pop', className: 'gds-pop gds-pop--fit gds-drp', role: 'dialog', onKeyDown: onKey, ...pickerName(p, id, t('dateRange.label')) },
+  function reveal(date: Date, current: Date): Date {
+    const index = dateRangeIndex(date)
+    const low = dateRangeIndex(current)
+
+    if (index < low) {
+      return dateRangeFirst(date)
+    }
+
+    if (index > low + span) {
+      return dateRangeFirst(addMonths(date, -span))
+    }
+
+    return current
+  }
+
+  function getBounded(date: Date): Date {
+    let bounded = date
+
+    if (minDate && bounded < minDate) {
+      bounded = minDate
+    }
+
+    if (maxDate && bounded > maxDate) {
+      bounded = maxDate
+    }
+
+    return bounded
+  }
+
+  function setFocus(date: Date): void {
+    const bounded = getBounded(date)
+
+    setFocusRaw(bounded)
+    setView(reveal(bounded, view))
+  }
+
+  function commit(next: DateRange | null): void {
+    if (locked) {
+      return
+    }
+
+    setValue(next)
+    onValueChange?.(next)
+  }
+
+  function clear(): void {
+    commit(null)
+  }
+
+  function onClear(): void {
+    clear()
+    state.btn.current?.focus()
+  }
+
+  function onPick(date: Date): void {
+    setFocusRaw(date)
+
+    if (!anchor) {
+      setAnchor(date)
+
+      return
+    }
+
+    const isForward = anchor < date
+    const from = isForward ? anchor : date
+    const to = isForward ? date : anchor
+
+    commit({
+      start: toISO(from),
+      end: toISO(to)
+    })
+    state.close()
+  }
+
+  function onNav(direction: number): void {
+    const moved = addMonths(focus, direction)
+    const isBeforeMin = Boolean(minDate && moved < minDate)
+    const isAfterMax = Boolean(maxDate && moved > maxDate)
+
+    setView(addMonths(view, direction))
+    setFocusRaw(isBeforeMin || isAfterMax ? focus : moved)
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
+    const target = getInputDateRangeTarget(event.key, focus, weekStart)
+    const isDay = event.target instanceof Element && event.target.classList.contains('gds-day')
+
+    if (target && isDay) {
+      event.preventDefault()
+      setFocus(target)
+    }
+  }
+
+  function onMonthsPointerLeave(): void {
+    setHover(null)
+  }
+
+  function getPresets(): DateRangePreset[] {
+    if (presetsProp === false) {
+      return []
+    }
+
+    return presetsProp || dateRangePresets(t)
+  }
+
+  function getLabel(): string | null {
+    if (start && end) {
+      return t('dateRange.to', {
+        end: format.format(end),
+        start: format.format(start)
+      })
+    }
+
+    return null
+  }
+
+  function renderPreset(preset: DateRangePreset): ReactElement {
+    const range = typeof preset.value === 'function' ? preset.value() : preset.value
+    const presetStart = fromISO(range.start)
+    const presetEnd = fromISO(range.end)
+    const isBeforeMin = Boolean(minDate && (!presetEnd || presetEnd < minDate))
+    const isAfterMax = Boolean(maxDate && presetStart && presetStart > maxDate)
+    const isActive = value !== null && value.start === range.start && value.end === range.end
+
+    function onClick(): void {
+      commit(range)
+      state.close()
+    }
+
+    return h('button', {
+      key: preset.label,
+      'aria-pressed': isActive,
+      className: 'gds-drp-preset',
+      disabled: isBeforeMin || isAfterMax,
+      type: 'button',
+      onClick
+    }, preset.label)
+  }
+
+  function renderTrail(): ReactElement | null {
+    if (value === null || value === undefined || state.frozen) {
+      return null
+    }
+
+    return pickerClear(t('inputPicker.clear'), onClear)
+  }
+
+  function renderHidden(): ReactElement[] | null {
+    if (!name) {
+      return null
+    }
+
+    return [
+      h('input', {
+        key: 's',
+        disabled: disabled || undefined,
+        name: `${name}.start`,
+        type: 'hidden',
+        value: value?.start ?? ''
+      }),
+      h('input', {
+        key: 'e',
+        disabled: disabled || undefined,
+        name: `${name}.end`,
+        type: 'hidden',
+        value: value?.end ?? ''
+      })
+    ]
+  }
+
+  const shown = anchor ? hover || focus : null
+  let lo = start
+  let hi = end
+
+  if (anchor && shown) {
+    const isBefore = shown < anchor
+
+    lo = isBefore ? shown : anchor
+    hi = isBefore ? anchor : shown
+  }
+
+  const label = getLabel()
+  const panels = [view]
+
+  if (isWide) {
+    panels.push(addMonths(dateRangeFirst(view), 1))
+  }
+
+  function renderMonth(month: Date, index: number): ReactElement {
+    return h(InputDateRangeMonth, {
+      key: index,
+      focus,
+      hi,
+      lo,
+      locale,
+      max: maxDate,
+      min: minDate,
+      month,
+      showNext: index === panels.length - 1,
+      showPrev: index === 0,
+      weekStart: props.weekStart,
+      onHover: setHover,
+      onNav,
+      onPick
+    })
+  }
+
+  const presets = getPresets()
+  const body = h('span', {
+    className: label ? 'gds-value gds-tnum' : 'gds-placeholder'
+  }, label || placeholder || t('dateRange.placeholder'))
+  const trigger = pickerTrigger(props, id, state, body, 'calendar', clear)
+  const popName = pickerName(props, id, t('dateRange.label'))
+  const pop = state.open && h('div', {
+    ...popName,
+    className: 'gds-pop gds-pop--fit gds-drp',
+    id: `${id}-pop`,
+    role: 'dialog',
+    onKeyDown
+  },
     presets.length > 0 && h('div', { className: 'gds-drp-presets' },
-      presets.map(function (pr) {
-        const v = typeof pr.value === 'function' ? pr.value() : pr.value;
-        const vs0 = fromISO(v.start), ve = fromISO(v.end);
-        const off = (min && (!ve || ve < min)) || (max && vs0 && vs0 > max);
-        const on = !!value && value.start === v.start && value.end === v.end;
-        return h('button', { key: pr.label, type: 'button', className: 'gds-drp-preset', 'aria-pressed': on, disabled: off, onClick: function () { commit(v); st.close(); } }, pr.label);
-      })),
-    h('div', { className: 'gds-drp-months', ref: months, onPointerLeave: function () { setHover(null); } },
-      panels.map(function (mo, i) {
-        return h(InputDateRangeMonth, {
-          key: i, month: mo, focus: focus, lo: lo, hi: hi, min: min, max: max,
-          locale: locale, weekStart: p.weekStart,
-          showPrev: i === 0, showNext: i === panels.length - 1,
-          onNav: nav, onPick: pick, onHover: setHover
-        });
-      })));
-  const trail = value != null && !st.frozen ? pickerClear(t('inputPicker.clear'), function () { commit(null); if (st.btn.current) st.btn.current.focus(); }) : null;
-  const hidden = p.name ? [
-    h('input', { key: 's', type: 'hidden', name: p.name + '.start', value: value ? value.start : '', disabled: p.disabled || undefined }),
-    h('input', { key: 'e', type: 'hidden', name: p.name + '.end', value: value ? value.end : '', disabled: p.disabled || undefined })
-  ] : null;
-  return pickerShell(p, id, st, trigger, pop, trail, hidden);
-}, { empty: null, pick: true });
-Input.DateRange = InputDateRange;
+      presets.map(renderPreset)
+    ),
+    h('div', {
+      ref: monthsRef,
+      className: 'gds-drp-months',
+      onPointerLeave: onMonthsPointerLeave
+    },
+      panels.map(renderMonth)
+    )
+  )
 
-export { InputDateRange };
+  return pickerShell(props, id, state, trigger, pop, renderTrail(), renderHidden())
+}
+
+const InputDateRange: ForwardRefExoticComponent<InputDateRangeProps & RefAttributes<HTMLButtonElement>> =
+  inputField<DateRange | null, HTMLButtonElement, InputDateRangeProps>(InputDateRangeField, {
+    empty: null,
+    pick: true
+  })
+
+Input.DateRange = InputDateRange
+
+export { InputDateRange }

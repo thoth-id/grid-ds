@@ -1,24 +1,51 @@
-export interface NumberSeps { dec: string; group: string }
+export interface NumberSeps {
+  dec: string
+  group: string
+}
 
-export function numberDecimals(n: number | string): number {
-  const m = String(n).match(/(?:\.(\d+))?(?:e-(\d+))?$/)!;
-  return (m[1] ? m[1].length : 0) + (m[2] ? +m[2] : 0);
+export function numberDecimals(value: number | string): number {
+  const match = String(value).match(/(?:\.(\d+))?(?:e-(\d+))?$/)
+
+  if (!match) {
+    return 0
+  }
+
+  return (match[1] ? match[1].length : 0) + (match[2] ? +match[2] : 0)
 }
 
 export function numberSeps(locale?: string): NumberSeps {
-  const seps: NumberSeps = { dec: '.', group: ',' };
-  new Intl.NumberFormat(locale).formatToParts(1000000.1).forEach((x) => {
-    if (x.type === 'decimal') seps.dec = x.value;
-    else if (x.type === 'group') seps.group = x.value;
-  });
-  return seps;
+  const seps: NumberSeps = {
+    dec: '.',
+    group: ','
+  }
+
+  for (const part of new Intl.NumberFormat(locale).formatToParts(1000000.1)) {
+    if (part.type === 'decimal') {
+      seps.dec = part.value
+    } else if (part.type === 'group') {
+      seps.group = part.value
+    }
+  }
+
+  return seps
 }
 
 export function numberParse(text: string, seps: NumberSeps): number | null {
-  let s = text.replace(/[\s  ]/g, '');
-  if (!s) return null;
-  if (s.indexOf(seps.dec) >= 0) s = s.split(seps.group).join('').replace(seps.dec, '.');
-  else if (seps.group === '.') { if (/^[+-]?\d{1,3}(\.\d{3})+$/.test(s)) s = s.split('.').join(''); }
-  else s = s.split(seps.group).join('');
-  return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : NaN;
+  let normalized = text.replace(/[\s  ]/g, '')
+
+  if (!normalized) {
+    return null
+  }
+
+  if (normalized.indexOf(seps.dec) >= 0) {
+    normalized = normalized.split(seps.group).join('').replace(seps.dec, '.')
+  } else if (seps.group === '.') {
+    if (/^[+-]?\d{1,3}(\.\d{3})+$/.test(normalized)) {
+      normalized = normalized.split('.').join('')
+    }
+  } else {
+    normalized = normalized.split(seps.group).join('')
+  }
+
+  return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(normalized) ? Number(normalized) : NaN
 }

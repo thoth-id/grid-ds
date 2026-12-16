@@ -8,11 +8,11 @@ Props:
 
 ```ts
 export interface EmptyStateProps {
-  title: ReactNode;
-  description?: ReactNode;
-  icon?: IconName;
   action?: ReactNode;
   className?: string;
+  description?: ReactNode;
+  icon?: IconName;
+  title: ReactNode;
 }
 ```
 

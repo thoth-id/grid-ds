@@ -8,13 +8,14 @@ Props:
 
 ```ts
 export interface CardProps {
-  title?: ReactNode; /** Heading level of the title, 2 to 6. Defaults to 3. */
-  headingLevel?: 2 | 3 | 4 | 5 | 6;
-  description?: ReactNode;
   actions?: ReactNode;
-  footer?: ReactNode;
-  className?: string;
   children?: ReactNode;
+  className?: string;
+  description?: ReactNode;
+  footer?: ReactNode;
+  /** Heading level of the title, 2 to 6. Defaults to 3. */
+  headingLevel?: 2 | 3 | 4 | 5 | 6;
+  title?: ReactNode;
 }
 ```
 

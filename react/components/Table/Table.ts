@@ -1,350 +1,1052 @@
-import { cx } from '../../../core/lib/utils';
-import { Button } from '../Button/Button';
-import { InputSearch } from '../InputSearch/InputSearch';
-import { ToggleGroup } from '../ToggleGroup/ToggleGroup';
-import { useControlled, useIsoLayoutEffect } from '../../shared/hooks';
-import { useT } from '../../shared/i18n';
-import { Icon } from '../../shared/icon';
-import { React, h, useEffect, useRef, useState } from '../../shared/react';
-import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, ReactElement, ReactNode, UIEvent } from 'react';
+import { cx } from '../../../core/lib/utils'
+import { Button } from '../Button/Button'
+import { InputSearch } from '../InputSearch/InputSearch'
+import { ToggleGroup } from '../ToggleGroup/ToggleGroup'
+import { useControlled, useIsoLayoutEffect } from '../../shared/hooks'
+import { useT } from '../../shared/i18n'
+import { Icon } from '../../shared/icon'
+import { React, h, useEffect, useRef, useState } from '../../shared/react'
+import type {
+  KeyboardEvent as ReactKeyboardEvent,
+  PointerEvent as ReactPointerEvent,
+  ReactElement,
+  ReactNode,
+  UIEvent
+} from 'react'
+
+export type TableAlign =
+  | 'center'
+  | 'left'
+  | 'right'
+
+export type RowId = string | number
+
+export type TableFilterValue = string | string[] | null
 
 export interface TableColumn<Row> {
-  key: string;
-  label: ReactNode;
-  width?: number | string;
-  align?: 'left' | 'center' | 'right';
-  numeric?: boolean;
-  sortable?: boolean;
-  sortValue?: (row: Row) => string | number;
-  render?: (row: Row) => ReactNode;
-  minWidth?: number;
-  maxWidth?: number;
-  resizable?: boolean;
+  align?: TableAlign
+  key: string
+  label: ReactNode
+  maxWidth?: number
+  minWidth?: number
+  numeric?: boolean
+  render?: (row: Row) => ReactNode
+  resizable?: boolean
+  sortable?: boolean
+  sortValue?: (row: Row) => string | number
+  width?: number | string
 }
-export type RowId = string | number;
-export interface TableContext { selected: RowId[]; clear: () => void }
+
+export interface TableContext {
+  clear: () => void
+  selected: RowId[]
+}
+
+export interface TableSort {
+  dir: 'asc' | 'desc'
+  key: string
+}
+
 export interface TableProps<Row extends Record<string, unknown>> {
-  columns: TableColumn<Row>[];
-  rows: Row[];
-  caption?: string;
-  empty?: ReactNode;
-  defaultSort?: { key: string; dir: 'asc' | 'desc' };
-  selectable?: boolean;
-  selected?: RowId[];
-  defaultSelected?: RowId[];
-  onSelectionChange?: (ids: RowId[]) => void;
-  toolbar?: ReactNode | ((context: TableContext) => ReactNode);
-  resizable?: boolean;
-  onColumnResize?: (key: string, width: number) => void;
-  stickyHeader?: boolean;
-  maxHeight?: number | string;
-  virtual?: boolean;
-  className?: string;
+  caption?: string
+  className?: string
+  columns: TableColumn<Row>[]
+  defaultSelected?: RowId[]
+  defaultSort?: TableSort
+  empty?: ReactNode
+  maxHeight?: number | string
+  resizable?: boolean
+  rows: Row[]
+  selectable?: boolean
+  selected?: RowId[]
+  stickyHeader?: boolean
+  toolbar?: ReactNode | ((context: TableContext) => ReactNode)
+  virtual?: boolean
+  onColumnResize?: (key: string, width: number) => void
+  onSelectionChange?: (ids: RowId[]) => void
 }
+
+export interface TableFilter {
+  disabled?: boolean
+  label: string
+  value: string
+}
+
 export interface TableToolbarProps {
-  search?: string;
-  defaultSearch?: string;
-  onSearchChange?: (value: string) => void;
-  searchLabel?: string;
-  searchPlaceholder?: string;
-  filters?: { value: string; label: string; disabled?: boolean }[];
-  filterType?: 'single' | 'multiple';
-  filterLabel?: string;
-  filterValue?: string | string[] | null;
-  defaultFilterValue?: string | string[] | null;
-  onFilterChange?: (value: string | string[] | null) => void;
-  selectedCount?: number;
-  onClearSelection?: () => void;
-  bulkActions?: ReactNode;
-  children?: ReactNode;
-  className?: string;
+  bulkActions?: ReactNode
+  children?: ReactNode
+  className?: string
+  defaultFilterValue?: TableFilterValue
+  defaultSearch?: string
+  filterLabel?: string
+  filters?: TableFilter[]
+  filterType?: 'single' | 'multiple'
+  filterValue?: TableFilterValue
+  search?: string
+  searchLabel?: string
+  searchPlaceholder?: string
+  selectedCount?: number
+  onClearSelection?: () => void
+  onFilterChange?: (value: TableFilterValue) => void
+  onSearchChange?: (value: string) => void
 }
 
-interface TableDrag { id: number; key: string; x: number; w: number; base: Record<string, number>; last: number }
-
-function checkBox(): ReactElement {
-  return h('span', { className: 'gds-check-box', 'aria-hidden': true },
-    h(Icon, { name: 'check', className: 'gds-check-mark', size: 12 }),
-    h('span', { className: 'gds-check-dash' }));
+interface TableDrag {
+  baseWidths: Record<string, number>
+  key: string
+  lastWidth: number
+  pointerId: number
+  startWidth: number
+  startX: number
 }
 
-const TableCtx = React.createContext<TableContext | null>(null);
+interface TableEntry<Row> {
+  id: RowId
+  row: Row
+}
 
-const TABLE_OVERSCAN = 6;
+interface TableMetrics {
+  headerHeight: number
+  rowHeight: number
+  viewportHeight: number
+}
 
-function Table<Row extends Record<string, unknown>>(p: TableProps<Row>): ReactElement {
-  const t = useT();
-  const cols = p.columns || [], rows = p.rows || [];
-  const virtual = !!p.virtual, resizable = !!p.resizable, sticky = !!p.stickyHeader || virtual;
-  const ss = useState<TableProps<Row>['defaultSort'] | null>(p.defaultSort || null), sort = ss[0], setSort = ss[1];
-  const vs = useControlled<RowId[]>(p.selected, p.defaultSelected || []), selected = vs[0], setSelectedRaw = vs[1];
-  const ws = useState<Record<string, number>>({}), widths = ws[0], setWidths = ws[1];
-  const fs = useState(0), first = fs[0], setFirst = fs[1];
-  const as = useState(0), active = as[0], setActive = as[1];
-  const ms = useState({ rh: 36, hh: 36, vh: 400 }), metrics = ms[0], setMetrics = ms[1];
-  const head = useRef<HTMLInputElement>(null), wrap = useRef<HTMLDivElement>(null), drag = useRef<TableDrag | null>(null), pending = useRef<number | null>(null), tries = useRef(0);
-  function rowId(r: Row, i: number): RowId { return r.id != null ? r.id as RowId : i; }
-  const ids = React.useMemo(function () { return rows.map(rowId); }, [rows]);
-  const selSet = React.useMemo(function () { return new Set(selected); }, [selected]);
-  let count = 0;
-  ids.forEach(function (id) { if (selSet.has(id)) count++; });
-  const all = ids.length > 0 && count === ids.length, some = count > 0 && !all;
-  useEffect(function () { if (head.current) head.current.indeterminate = some; }, [some]);
-  function setSelected(v: RowId[]) { setSelectedRaw(v); if (p.onSelectionChange) p.onSelectionChange(v); }
-  function toggleRow(id: RowId) { setSelected(selSet.has(id) ? selected.filter(function (x) { return x !== id; }) : selected.concat(id)); }
-  function sortBy(key: string) { setSort(!sort || sort.key !== key ? { key: key, dir: 'asc' } : sort.dir === 'asc' ? { key: key, dir: 'desc' } : null); }
+const TABLE_CONTEXT = React.createContext<TableContext | null>(null)
 
-  const shown = React.useMemo(function () {
-    const list = rows.map(function (r, i) { return { r: r, id: ids[i] }; });
-    if (sort) {
-      const col = cols.find(function (c) { return c.key === sort.key; });
-      const get: (r: Row) => unknown = col && col.sortValue ? col.sortValue : function (r) { return r[sort.key]; };
-      list.sort(function (a, b) {
-        const x = get(a.r), y = get(b.r);
-        const d = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true });
-        return sort.dir === 'asc' ? d : -d;
-      });
-    }
-    return list;
-  }, [rows, ids, cols, sort]);
-  const n = shown.length;
-  const span = cols.length + (p.selectable ? 1 : 0);
+const TABLE_ARIA_SORT: Record<TableSort['dir'], 'ascending' | 'descending'> = {
+  asc: 'ascending',
+  desc: 'descending'
+}
 
-  function minOf(c: TableColumn<Row>) { return c.minWidth != null ? c.minWidth : 48; }
-  function maxOf(c: TableColumn<Row>) { return c.maxWidth != null ? c.maxWidth : Infinity; }
-  function measure(): Record<string, number> {
-    const w: Record<string, number> = {};
-    if (wrap.current) wrap.current.querySelectorAll('thead th[data-col]').forEach(function (th) { w[th.getAttribute('data-col') || ''] = th.getBoundingClientRect().width; });
-    return { ...widths, ...w };
-  }
-  const aw = useState<Record<string, number>>({}), autoW = aw[0], setAutoW = aw[1];
-  useIsoLayoutEffect(function () {
-    if (!resizable || !wrap.current) return;
-    const el = wrap.current;
-    function read() {
-      const w: Record<string, number> = {};
-      el.querySelectorAll('thead th[data-col]').forEach(function (th) { w[th.getAttribute('data-col') || ''] = Math.round(th.getBoundingClientRect().width); });
-      setAutoW(w);
-    }
-    read();
-    if (typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(read);
-    ro.observe(el);
-    return function () { ro.disconnect(); };
-  }, [resizable, cols.length]);
-  function setWidth(key: string, w: number, base: Record<string, number>) {
-    const o = { ...base };
-    o[key] = w;
-    setWidths(o);
-  }
-  function dragStart(e: ReactPointerEvent<HTMLElement>, c: TableColumn<Row>) {
-    if (e.button !== 0) return;
-    e.preventDefault();
-    const base = measure();
-    e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { id: e.pointerId, key: c.key, x: e.clientX, w: base[c.key], base: base, last: base[c.key] };
-    setWidths(base);
-    e.currentTarget.classList.add('is-active');
-  }
-  function dragMove(e: ReactPointerEvent<HTMLElement>, c: TableColumn<Row>) {
-    const d = drag.current;
-    if (!d || d.id !== e.pointerId) return;
-    d.last = Math.round(Math.max(Math.min(minOf(c), d.w), Math.min(maxOf(c), d.w + e.clientX - d.x)));
-    setWidth(d.key, d.last, d.base);
-  }
-  function dragEnd(e: ReactPointerEvent<HTMLElement>) {
-    const d = drag.current;
-    if (!d || d.id !== e.pointerId) return;
-    drag.current = null;
-    e.currentTarget.classList.remove('is-active');
-    if (d.last !== Math.round(d.w) && p.onColumnResize) p.onColumnResize(d.key, d.last);
-  }
-  function resizeKey(e: ReactKeyboardEvent<HTMLElement>, c: TableColumn<Row>) {
-    const k = e.key, base = measure(), cur = Math.round(base[c.key]);
-    let w: number;
-    const step = e.shiftKey ? 50 : 10;
-    if (k === 'ArrowRight') w = cur + step;
-    else if (k === 'ArrowLeft') w = cur - step;
-    else if (k === 'Home') w = minOf(c);
-    else if (k === 'End' && maxOf(c) !== Infinity) w = maxOf(c);
-    else return;
-    e.preventDefault();
-    w = Math.max(minOf(c), Math.min(maxOf(c), w));
-    setWidth(c.key, w, base);
-    if (w !== cur && p.onColumnResize) p.onColumnResize(c.key, w);
+const TABLE_MIN_WIDTH = 48
+
+const TABLE_OVERSCAN = 6
+
+const TABLE_SELECT_WIDTH = 40
+
+const TABLE_VIEWPORT_HEIGHT = 400
+
+function isTableRowId(value: unknown): value is RowId {
+  return typeof value === 'string' || typeof value === 'number'
+}
+
+function getTableRowId(row: Record<string, unknown>, index: number): RowId {
+  const { id } = row
+
+  if (isTableRowId(id)) {
+    return id
   }
 
-  const rh = metrics.rh, hh = metrics.hh, vh = metrics.vh;
-  let a = 0, b = n, act = -1;
-  if (virtual) {
-    const f = Math.min(first, Math.max(0, n - 1));
-    a = Math.max(0, f - TABLE_OVERSCAN);
-    b = Math.min(n, f + Math.ceil(vh / rh) + TABLE_OVERSCAN + 1);
-    act = Math.max(a, Math.min(b - 1, active));
-  }
-  useIsoLayoutEffect(function () {
-    const el = wrap.current;
-    if (!virtual || !el) return;
-    const tr = el.querySelector('tbody tr[data-index]'), th = el.querySelector('thead');
-    const next = { rh: tr ? tr.getBoundingClientRect().height || rh : rh, hh: th ? th.getBoundingClientRect().height : hh, vh: el.clientHeight || vh };
-    if (Math.abs(next.rh - rh) > 0.5 || Math.abs(next.hh - hh) > 0.5 || next.vh !== vh) setMetrics(next);
-  });
-  useEffect(function () {
-    const el = wrap.current;
-    if (!virtual || !el || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(function () { setMetrics(function (m) { return el.clientHeight && el.clientHeight !== m.vh ? { ...m, vh: el.clientHeight } : m; }); });
-    ro.observe(el);
-    return function () { ro.disconnect(); };
-  }, [virtual]);
-  useEffect(function () {
-    const t = pending.current;
-    if (t == null || !wrap.current) return;
-    const el = wrap.current.querySelector<HTMLElement>('tr[data-index="' + t + '"]');
-    if (el) { pending.current = null; el.focus({ preventScroll: true }); }
-    else if (++tries.current > 3) pending.current = null;
-  });
-  function onScroll(e: UIEvent<HTMLDivElement>) {
-    if (!virtual) return;
-    const f = Math.floor(e.currentTarget.scrollTop / rh);
-    if (f !== first) setFirst(f);
-  }
-  function goTo(t: number) {
-    const el = wrap.current;
-    if (!el) return;
-    let top = el.scrollTop;
-    if (t * rh < top) top = t * rh;
-    else if (hh + (t + 1) * rh > top + el.clientHeight) top = hh + (t + 1) * rh - el.clientHeight;
-    el.scrollTop = top;
-    pending.current = t;
-    tries.current = 0;
-    setActive(t);
-    setFirst(Math.floor(el.scrollTop / rh));
-  }
-  function rowKey(e: ReactKeyboardEvent<HTMLTableRowElement>) {
-    if (e.target !== e.currentTarget) return;
-    const i = +(e.currentTarget.getAttribute('data-index') || 0), k = e.key, page = Math.max(1, Math.floor((vh - hh) / rh) - 1);
-    let t: number;
-    if (k === 'ArrowDown') t = i + 1;
-    else if (k === 'ArrowUp') t = i - 1;
-    else if (k === 'PageDown') t = i + page;
-    else if (k === 'PageUp') t = i - page;
-    else if (k === 'Home') t = 0;
-    else if (k === 'End') t = n - 1;
-    else if (k === ' ' && p.selectable) { e.preventDefault(); toggleRow(shown[i].id); return; }
-    else return;
-    e.preventDefault();
-    goTo(Math.max(0, Math.min(n - 1, t)));
+  return index
+}
+
+function getTableMinWidth<Row>(column: TableColumn<Row>): number {
+  return column.minWidth ?? TABLE_MIN_WIDTH
+}
+
+function getTableMaxWidth<Row>(column: TableColumn<Row>): number {
+  return column.maxWidth ?? Infinity
+}
+
+function getTableSortValue<Row extends Record<string, unknown>>(
+  row: Row,
+  column: TableColumn<Row> | undefined,
+  key: string
+): unknown {
+  if (column?.sortValue) {
+    return column.sortValue(row)
   }
 
-  function renderRow(x: { r: Row; id: RowId }, i: number): ReactElement {
-    const isSel = selSet.has(x.id);
-    return h('tr', {
-      key: x.id, className: isSel ? 'is-selected' : undefined,
-      'data-index': virtual ? i : undefined, 'aria-rowindex': virtual ? i + 2 : undefined,
-      tabIndex: virtual ? (i === act ? 0 : -1) : undefined,
-      onFocus: virtual ? function () { if (active !== i) setActive(i); } : undefined,
-      onKeyDown: virtual ? rowKey : undefined
-    },
-      p.selectable && h('td', { className: 'gds-table-check' },
-        h('label', { className: 'gds-check' },
-          h('input', { type: 'checkbox', className: 'gds-check-input', checked: isSel, tabIndex: virtual ? -1 : undefined, 'aria-label': t('table.selectRow'), onChange: function () { toggleRow(x.id); } }),
-          checkBox())),
-      cols.map(function (c) {
-        return h('td', { key: c.key, className: c.numeric ? 'gds-tnum' : undefined, style: { textAlign: c.align } }, c.render ? c.render(x.r) : x.r[c.key] as ReactNode);
-      }));
-  }
-  function spacer(key: string, px: number): ReactElement {
-    return h('tr', { key: key, className: 'gds-table-spacer', 'aria-hidden': true, style: { height: px } }, h('td', { colSpan: span, style: { height: px } }));
-  }
-  let body: ReactNode;
-  if (n) {
-    const out: ReactElement[] = [];
-    if (a > 0) out.push(spacer('sp-top', a * rh));
-    for (let i = a; i < b; i++) out.push(renderRow(shown[i], i));
-    if (b < n) out.push(spacer('sp-bottom', (n - b) * rh));
-    body = out;
-  } else body = h('tr', null, h('td', { colSpan: span, className: 'gds-table-empty' }, p.empty || t('table.empty')));
+  return row[key]
+}
 
-  let total: number | null = null;
-  if (resizable && cols.length && cols.every(function (c) { return widths[c.key] != null; })) {
-    total = cols.reduce(function (s, c) { return s + widths[c.key]; }, p.selectable ? 40 : 0);
+function compareTableValues(first: unknown, second: unknown): number {
+  if (typeof first === 'number' && typeof second === 'number') {
+    return first - second
   }
-  const maxHeight = p.maxHeight != null ? p.maxHeight : virtual ? 400 : undefined;
-  const ctx: TableContext = { selected: selected, clear: function () { setSelected([]); } };
-  const tb = typeof p.toolbar === 'function' ? p.toolbar(ctx) : p.toolbar;
 
-  const grid = h('div', {
-    ref: wrap, className: cx('gds-table-wrap', sticky && 'gds-scroll', !tb && p.className), style: maxHeight != null ? { maxHeight: maxHeight } : undefined, onScroll: virtual ? onScroll : undefined,
-    tabIndex: sticky && !virtual ? 0 : undefined, role: sticky && !virtual && p.caption ? 'region' : undefined, 'aria-label': sticky && !virtual && p.caption ? p.caption : undefined
+  return String(first).localeCompare(String(second), undefined, { numeric: true })
+}
+
+function getTableCellContent<Row extends Record<string, unknown>>(
+  column: TableColumn<Row>,
+  row: Row
+): ReactNode {
+  if (column.render) {
+    return column.render(row)
+  }
+
+  return row[column.key] as ReactNode
+}
+
+function getTableHeaderWidths(
+  root: HTMLElement,
+  shouldRound: boolean
+): Record<string, number> {
+  const widths: Record<string, number> = {}
+  const headers = root.querySelectorAll('thead th[data-col]')
+
+  for (const header of headers) {
+    const key = header.getAttribute('data-col') ?? ''
+    const { width } = header.getBoundingClientRect()
+
+    widths[key] = shouldRound ? Math.round(width) : width
+  }
+
+  return widths
+}
+
+function getTableResizeWidth<Row>(
+  key: string,
+  current: number,
+  step: number,
+  column: TableColumn<Row>
+): number | null {
+  const max = getTableMaxWidth(column)
+
+  if (key === 'ArrowRight') {
+    return current + step
+  }
+
+  if (key === 'ArrowLeft') {
+    return current - step
+  }
+
+  if (key === 'Home') {
+    return getTableMinWidth(column)
+  }
+
+  if (key === 'End' && max !== Infinity) {
+    return max
+  }
+
+  return null
+}
+
+function getTableSingleValue(
+  value: TableFilterValue | undefined
+): string | null | undefined {
+  return Array.isArray(value) ? undefined : value
+}
+
+function getTableMultiValue(
+  value: TableFilterValue | undefined
+): string[] | undefined {
+  return Array.isArray(value) ? value : undefined
+}
+
+function renderTableCheckBox(): ReactElement {
+  return h('span', {
+    'aria-hidden': true,
+    className: 'gds-check-box'
   },
-    h('table', { className: cx('gds-table', sticky && 'gds-table--sticky', virtual && 'gds-table--virtual', resizable && 'gds-table--fixed'), style: total != null ? { width: total } : undefined, 'aria-rowcount': virtual && n ? n + 1 : undefined },
-      p.caption && h('caption', { className: 'gds-sr' }, p.caption),
-      h('thead', null, h('tr', { 'aria-rowindex': virtual ? 1 : undefined },
-        p.selectable && h('th', { scope: 'col', className: 'gds-table-check' },
-          h('label', { className: 'gds-check' },
-            h('input', { type: 'checkbox', ref: head, className: 'gds-check-input', checked: all, 'aria-label': t('table.selectAll'), onChange: function () { setSelected(all ? [] : ids); } }),
-            checkBox())),
-        cols.map(function (c) {
-          const cur = sort && sort.key === c.key ? sort : null;
-          const name = typeof c.label === 'string' ? c.label : c.key;
-          return h('th', {
-            key: c.key, scope: 'col', 'data-col': c.key, style: { width: widths[c.key] != null ? widths[c.key] : c.width, textAlign: c.align },
-            'aria-sort': cur ? (cur.dir === 'asc' ? 'ascending' : 'descending') : undefined
-          }, c.sortable
-            ? h('button', { type: 'button', className: 'gds-sort', onClick: function () { sortBy(c.key); } },
-              c.label, h(Icon, { name: 'caret', className: cx('gds-sort-icon', cur && 'is-' + cur.dir) }))
-            : c.label,
-            resizable && c.resizable !== false && h('span', {
-              role: 'separator', 'aria-orientation': 'vertical', 'aria-label': t('table.resize', { name: name }), tabIndex: 0, className: 'gds-col-resize',
-              'aria-valuenow': widths[c.key] != null ? Math.round(widths[c.key]) : autoW[c.key], 'aria-valuemin': minOf(c), 'aria-valuemax': maxOf(c) === Infinity ? undefined : maxOf(c),
-              onFocus: function () { if (widths[c.key] == null) setWidths(measure()); },
-              onPointerDown: function (e: ReactPointerEvent<HTMLElement>) { dragStart(e, c); }, onPointerMove: function (e: ReactPointerEvent<HTMLElement>) { dragMove(e, c); },
-              onPointerUp: dragEnd, onPointerCancel: dragEnd, onLostPointerCapture: dragEnd,
-              onKeyDown: function (e: ReactKeyboardEvent<HTMLElement>) { resizeKey(e, c); }
-            }));
-        }))),
-      h('tbody', null, body)));
-
-  return tb
-    ? h(TableCtx.Provider, { value: ctx }, h('div', { className: cx('gds-table-box', p.className) }, tb, grid))
-    : grid;
+    h(Icon, {
+      className: 'gds-check-mark',
+      name: 'check',
+      size: 12
+    }),
+    h('span', { className: 'gds-check-dash' })
+  )
 }
 
-function tableSingle(v: string | string[] | null | undefined): string | null | undefined {
-  return Array.isArray(v) ? undefined : v;
-}
+function Table<Row extends Record<string, unknown>>(
+  props: TableProps<Row>
+): ReactElement {
+  const {
+    caption,
+    className,
+    columns: columnsProp,
+    defaultSelected: defaultSelectedProp,
+    defaultSort,
+    empty,
+    maxHeight,
+    resizable: resizableProp,
+    rows: rowsProp,
+    selectable,
+    selected: selectedProp,
+    stickyHeader: stickyHeaderProp,
+    toolbar,
+    virtual: virtualProp,
+    onColumnResize,
+    onSelectionChange
+  } = props
+  const columns = columnsProp || []
+  const rows = rowsProp || []
+  const defaultSelected = defaultSelectedProp || []
+  const isResizable = Boolean(resizableProp)
+  const hasStickyHeader = Boolean(stickyHeaderProp)
+  const isVirtual = Boolean(virtualProp)
+  const t = useT()
+  const isSticky = hasStickyHeader || isVirtual
+  const [sort, setSort] = useState<TableSort | null>(defaultSort || null)
+  const [selected, setControlledSelected] = useControlled<RowId[]>(
+    selectedProp,
+    defaultSelected
+  )
+  const [widths, setWidths] = useState<Record<string, number>>({})
+  const [autoWidths, setAutoWidths] = useState<Record<string, number>>({})
+  const [firstRow, setFirstRow] = useState(0)
+  const [activeRow, setActiveRow] = useState(0)
+  const [metrics, setMetrics] = useState<TableMetrics>({
+    headerHeight: 36,
+    rowHeight: 36,
+    viewportHeight: TABLE_VIEWPORT_HEIGHT
+  })
+  const selectAllRef = useRef<HTMLInputElement>(null)
+  const wrapperRef = useRef<HTMLDivElement>(null)
+  const dragRef = useRef<TableDrag | null>(null)
+  const pendingFocusRef = useRef<number | null>(null)
+  const focusTriesRef = useRef(0)
+  const ids = React.useMemo(() => rows.map(getTableRowId), [rows])
+  const selectedSet = React.useMemo(() => new Set(selected), [selected])
+  const selectedCount = ids.filter((id) => selectedSet.has(id)).length
+  const hasRows = ids.length > 0
+  const isEveryRowSelected = selectedCount === ids.length
+  const isAllSelected = hasRows && isEveryRowSelected
+  const isSomeSelected = selectedCount > 0 && !isAllSelected
 
-function tableMulti(v: string | string[] | null | undefined): string[] | undefined {
-  return Array.isArray(v) ? v : undefined;
-}
+  useEffect(() => {
+    if (selectAllRef.current) {
+      selectAllRef.current.indeterminate = isSomeSelected
+    }
+  }, [isSomeSelected])
 
-function TableToolbar(p: TableToolbarProps): ReactElement {
-  const t = useT();
-  const ctx = React.useContext(TableCtx);
-  const qs = useControlled(p.search, p.defaultSearch || ''), q = qs[0], setQ = qs[1];
-  const selCount = p.selectedCount != null ? p.selectedCount : ctx ? ctx.selected.length : 0;
-  const clear = p.onClearSelection || (ctx && ctx.clear);
-  const onSearch = p.onSearchChange;
-  return h('div', { className: cx('gds-table-toolbar', selCount > 0 && 'is-selecting', p.className) },
-    h('div', { className: 'gds-table-tools' },
-      onSearch && h('div', { className: 'gds-table-search' },
-        h(InputSearch, {
-          value: q, placeholder: p.searchPlaceholder || t('table.search'), 'aria-label': p.searchLabel || t('table.search'),
-          onValueChange: function (v: string) { setQ(v); onSearch(v); }
-        })),
-      p.filters && (p.filterType === 'single'
-        ? h(ToggleGroup, {
-          items: p.filters, type: 'single', label: p.filterLabel || t('table.filters'),
-          value: tableSingle(p.filterValue), defaultValue: tableSingle(p.defaultFilterValue), onChange: p.onFilterChange
+  function setSelected(nextSelected: RowId[]): void {
+    setControlledSelected(nextSelected)
+    onSelectionChange?.(nextSelected)
+  }
+
+  function clearSelection(): void {
+    setSelected([])
+  }
+
+  function toggleRow(id: RowId): void {
+    if (selectedSet.has(id)) {
+      setSelected(selected.filter((selectedId) => selectedId !== id))
+
+      return
+    }
+
+    setSelected(selected.concat(id))
+  }
+
+  function sortBy(key: string): void {
+    const isNewKey = sort === null || sort.key !== key
+
+    if (isNewKey) {
+      setSort({
+        key,
+        dir: 'asc'
+      })
+
+      return
+    }
+
+    if (sort.dir === 'asc') {
+      setSort({
+        key,
+        dir: 'desc'
+      })
+
+      return
+    }
+
+    setSort(null)
+  }
+
+  const shown = React.useMemo(() => {
+    const entries: TableEntry<Row>[] = rows.map((row, index) => ({
+      id: ids[index],
+      row
+    }))
+
+    if (sort) {
+      const column = columns.find((item) => item.key === sort.key)
+
+      entries.sort((first, second) => {
+        const firstValue = getTableSortValue(first.row, column, sort.key)
+        const secondValue = getTableSortValue(second.row, column, sort.key)
+        const diff = compareTableValues(firstValue, secondValue)
+
+        return sort.dir === 'asc' ? diff : -diff
+      })
+    }
+
+    return entries
+  }, [rows, ids, columns, sort])
+  const rowCount = shown.length
+  const columnSpan = columns.length + (selectable ? 1 : 0)
+  const {
+    headerHeight,
+    rowHeight,
+    viewportHeight
+  } = metrics
+
+  function measure(): Record<string, number> {
+    const element = wrapperRef.current
+
+    if (!element) {
+      return { ...widths }
+    }
+
+    return {
+      ...widths,
+      ...getTableHeaderWidths(element, false)
+    }
+  }
+
+  useIsoLayoutEffect(() => {
+    if (!isResizable || !wrapperRef.current) {
+      return
+    }
+
+    const element = wrapperRef.current
+
+    function readWidths(): void {
+      setAutoWidths(getTableHeaderWidths(element, true))
+    }
+
+    readWidths()
+
+    if (typeof ResizeObserver === 'undefined') {
+      return
+    }
+
+    const observer = new ResizeObserver(readWidths)
+
+    observer.observe(element)
+
+    return () => {
+      observer.disconnect()
+    }
+  }, [isResizable, columns.length])
+
+  function setWidth(
+    key: string,
+    width: number,
+    baseWidths: Record<string, number>
+  ): void {
+    setWidths({
+      ...baseWidths,
+      [key]: width
+    })
+  }
+
+  function onDragStart(
+    event: ReactPointerEvent<HTMLElement>,
+    column: TableColumn<Row>
+  ): void {
+    if (event.button !== 0) {
+      return
+    }
+
+    event.preventDefault()
+
+    const baseWidths = measure()
+
+    event.currentTarget.setPointerCapture(event.pointerId)
+    dragRef.current = {
+      baseWidths,
+      key: column.key,
+      lastWidth: baseWidths[column.key],
+      pointerId: event.pointerId,
+      startWidth: baseWidths[column.key],
+      startX: event.clientX
+    }
+    setWidths(baseWidths)
+    event.currentTarget.classList.add('is-active')
+  }
+
+  function onDragMove(
+    event: ReactPointerEvent<HTMLElement>,
+    column: TableColumn<Row>
+  ): void {
+    const drag = dragRef.current
+
+    if (!drag) {
+      return
+    }
+
+    const isOtherPointer = drag.pointerId !== event.pointerId
+
+    if (isOtherPointer) {
+      return
+    }
+
+    const nextWidth = drag.startWidth + event.clientX - drag.startX
+    const lower = Math.min(getTableMinWidth(column), drag.startWidth)
+    const upper = Math.min(getTableMaxWidth(column), nextWidth)
+
+    drag.lastWidth = Math.round(Math.max(lower, upper))
+    setWidth(drag.key, drag.lastWidth, drag.baseWidths)
+  }
+
+  function onDragEnd(event: ReactPointerEvent<HTMLElement>): void {
+    const drag = dragRef.current
+
+    if (!drag) {
+      return
+    }
+
+    const isOtherPointer = drag.pointerId !== event.pointerId
+
+    if (isOtherPointer) {
+      return
+    }
+
+    dragRef.current = null
+    event.currentTarget.classList.remove('is-active')
+
+    const hasChanged = drag.lastWidth !== Math.round(drag.startWidth)
+
+    if (hasChanged) {
+      onColumnResize?.(drag.key, drag.lastWidth)
+    }
+  }
+
+  function onResizeKeyDown(
+    event: ReactKeyboardEvent<HTMLElement>,
+    column: TableColumn<Row>
+  ): void {
+    const baseWidths = measure()
+    const current = Math.round(baseWidths[column.key])
+    const step = event.shiftKey ? 50 : 10
+    const resizeWidth = getTableResizeWidth(event.key, current, step, column)
+
+    if (resizeWidth === null) {
+      return
+    }
+
+    event.preventDefault()
+
+    const min = getTableMinWidth(column)
+    const max = getTableMaxWidth(column)
+    const width = Math.max(min, Math.min(max, resizeWidth))
+
+    setWidth(column.key, width, baseWidths)
+
+    if (width !== current) {
+      onColumnResize?.(column.key, width)
+    }
+  }
+
+  let start = 0
+  let end = rowCount
+  let tabbableRow = -1
+
+  if (isVirtual) {
+    const lastVisible = Math.ceil(viewportHeight / rowHeight)
+    const first = Math.min(firstRow, Math.max(0, rowCount - 1))
+
+    start = Math.max(0, first - TABLE_OVERSCAN)
+    end = Math.min(rowCount, first + lastVisible + TABLE_OVERSCAN + 1)
+    tabbableRow = Math.max(start, Math.min(end - 1, activeRow))
+  }
+
+  useIsoLayoutEffect(() => {
+    const element = wrapperRef.current
+
+    if (!isVirtual || !element) {
+      return
+    }
+
+    const row = element.querySelector('tbody tr[data-index]')
+    const header = element.querySelector('thead')
+    const next = {
+      headerHeight: header?.getBoundingClientRect().height ?? headerHeight,
+      rowHeight: row?.getBoundingClientRect().height || rowHeight,
+      viewportHeight: element.clientHeight || viewportHeight
+    }
+    const hasRowChanged = Math.abs(next.rowHeight - rowHeight) > 0.5
+    const hasHeaderChanged = Math.abs(next.headerHeight - headerHeight) > 0.5
+    const hasViewportChanged = next.viewportHeight !== viewportHeight
+
+    if (hasRowChanged || hasHeaderChanged || hasViewportChanged) {
+      setMetrics(next)
+    }
+  })
+
+  useEffect(() => {
+    const element = wrapperRef.current
+    const isObserverMissing = typeof ResizeObserver === 'undefined'
+
+    if (!isVirtual || !element || isObserverMissing) {
+      return
+    }
+
+    const observer = new ResizeObserver(() => {
+      setMetrics((current) => {
+        const height = element.clientHeight
+        const hasChanged = height !== 0 && height !== current.viewportHeight
+
+        if (hasChanged) {
+          return {
+            ...current,
+            viewportHeight: height
+          }
+        }
+
+        return current
+      })
+    })
+
+    observer.observe(element)
+
+    return () => {
+      observer.disconnect()
+    }
+  }, [isVirtual])
+
+  useEffect(() => {
+    const target = pendingFocusRef.current
+
+    if (target === null || !wrapperRef.current) {
+      return
+    }
+
+    const element = wrapperRef.current.querySelector<HTMLElement>(
+      `tr[data-index="${target}"]`
+    )
+
+    if (element) {
+      pendingFocusRef.current = null
+      element.focus({ preventScroll: true })
+
+      return
+    }
+
+    focusTriesRef.current += 1
+
+    if (focusTriesRef.current > 3) {
+      pendingFocusRef.current = null
+    }
+  })
+
+  function onScroll(event: UIEvent<HTMLDivElement>): void {
+    if (!isVirtual) {
+      return
+    }
+
+    const row = Math.floor(event.currentTarget.scrollTop / rowHeight)
+
+    if (row !== firstRow) {
+      setFirstRow(row)
+    }
+  }
+
+  function scrollToRow(index: number): void {
+    const element = wrapperRef.current
+
+    if (!element) {
+      return
+    }
+
+    let top = element.scrollTop
+
+    const rowTop = index * rowHeight
+    const rowBottom = headerHeight + (index + 1) * rowHeight
+    const isAbove = rowTop < top
+    const isBelow = rowBottom > top + element.clientHeight
+
+    if (isAbove) {
+      top = rowTop
+    } else if (isBelow) {
+      top = rowBottom - element.clientHeight
+    }
+
+    element.scrollTop = top
+    pendingFocusRef.current = index
+    focusTriesRef.current = 0
+    setActiveRow(index)
+    setFirstRow(Math.floor(element.scrollTop / rowHeight))
+  }
+
+  function onRowKeyDown(event: ReactKeyboardEvent<HTMLTableRowElement>): void {
+    if (event.target !== event.currentTarget) {
+      return
+    }
+
+    const index = Number(event.currentTarget.getAttribute('data-index') ?? 0)
+
+    if (event.key === ' ' && selectable) {
+      event.preventDefault()
+      toggleRow(shown[index].id)
+
+      return
+    }
+
+    const bodyHeight = viewportHeight - headerHeight
+    const page = Math.max(1, Math.floor(bodyHeight / rowHeight) - 1)
+    const targets: Record<string, number | undefined> = {
+      ArrowDown: index + 1,
+      ArrowUp: index - 1,
+      End: rowCount - 1,
+      Home: 0,
+      PageDown: index + page,
+      PageUp: index - page
+    }
+    const target = targets[event.key]
+
+    if (target === undefined) {
+      return
+    }
+
+    event.preventDefault()
+    scrollToRow(Math.max(0, Math.min(rowCount - 1, target)))
+  }
+
+  function renderRow(entry: TableEntry<Row>, index: number): ReactElement {
+    const isSelected = selectedSet.has(entry.id)
+    const rowTabIndex = index === tabbableRow ? 0 : -1
+
+    function onFocus(): void {
+      if (activeRow !== index) {
+        setActiveRow(index)
+      }
+    }
+
+    function onToggle(): void {
+      toggleRow(entry.id)
+    }
+
+    return h('tr', {
+      key: entry.id,
+      'aria-rowindex': isVirtual ? index + 2 : undefined,
+      className: isSelected ? 'is-selected' : undefined,
+      'data-index': isVirtual ? index : undefined,
+      tabIndex: isVirtual ? rowTabIndex : undefined,
+      onFocus: isVirtual ? onFocus : undefined,
+      onKeyDown: isVirtual ? onRowKeyDown : undefined
+    },
+      selectable && h('td', { className: 'gds-table-check' },
+        h('label', { className: 'gds-check' },
+          h('input', {
+            'aria-label': t('table.selectRow'),
+            checked: isSelected,
+            className: 'gds-check-input',
+            tabIndex: isVirtual ? -1 : undefined,
+            type: 'checkbox',
+            onChange: onToggle
+          }),
+          renderTableCheckBox()
+        )
+      ),
+      columns.map((column) => {
+        const content = getTableCellContent(column, entry.row)
+
+        return h('td', {
+          key: column.key,
+          className: column.numeric ? 'gds-tnum' : undefined,
+          style: { textAlign: column.align }
+        },
+          content
+        )
+      })
+    )
+  }
+
+  function renderSpacer(key: string, height: number): ReactElement {
+    return h('tr', {
+      key,
+      'aria-hidden': true,
+      className: 'gds-table-spacer',
+      style: { height }
+    },
+      h('td', {
+        colSpan: columnSpan,
+        style: { height }
+      })
+    )
+  }
+
+  function renderBody(): ReactNode {
+    if (rowCount === 0) {
+      return h('tr', null,
+        h('td', {
+          className: 'gds-table-empty',
+          colSpan: columnSpan
+        },
+          empty || t('table.empty')
+        )
+      )
+    }
+
+    const items: ReactElement[] = []
+
+    if (start > 0) {
+      items.push(renderSpacer('sp-top', start * rowHeight))
+    }
+
+    for (let index = start; index < end; index++) {
+      items.push(renderRow(shown[index], index))
+    }
+
+    if (end < rowCount) {
+      items.push(renderSpacer('sp-bottom', (rowCount - end) * rowHeight))
+    }
+
+    return items
+  }
+
+  function renderResizeHandle(column: TableColumn<Row>): ReactElement {
+    const name = typeof column.label === 'string' ? column.label : column.key
+    const hasWidth = widths[column.key] !== undefined
+    const valueNow = hasWidth ? Math.round(widths[column.key]) : autoWidths[column.key]
+    const max = getTableMaxWidth(column)
+    const valueMax = max === Infinity ? undefined : max
+
+    function onFocus(): void {
+      if (!hasWidth) {
+        setWidths(measure())
+      }
+    }
+
+    function onKeyDown(event: ReactKeyboardEvent<HTMLElement>): void {
+      onResizeKeyDown(event, column)
+    }
+
+    function onPointerDown(event: ReactPointerEvent<HTMLElement>): void {
+      onDragStart(event, column)
+    }
+
+    function onPointerMove(event: ReactPointerEvent<HTMLElement>): void {
+      onDragMove(event, column)
+    }
+
+    return h('span', {
+      'aria-label': t('table.resize', { name }),
+      'aria-orientation': 'vertical',
+      'aria-valuemax': valueMax,
+      'aria-valuemin': getTableMinWidth(column),
+      'aria-valuenow': valueNow,
+      className: 'gds-col-resize',
+      role: 'separator',
+      tabIndex: 0,
+      onFocus,
+      onKeyDown,
+      onLostPointerCapture: onDragEnd,
+      onPointerCancel: onDragEnd,
+      onPointerDown,
+      onPointerMove,
+      onPointerUp: onDragEnd
+    })
+  }
+
+  function renderHeaderCell(column: TableColumn<Row>): ReactElement {
+    const currentSort = sort?.key === column.key ? sort : null
+    const canResize = isResizable && column.resizable !== false
+    let content: ReactNode = column.label
+
+    function onSort(): void {
+      sortBy(column.key)
+    }
+
+    if (column.sortable) {
+      content = h('button', {
+        className: 'gds-sort',
+        type: 'button',
+        onClick: onSort
+      },
+        column.label,
+        h(Icon, {
+          className: cx('gds-sort-icon', currentSort && `is-${currentSort.dir}`),
+          name: 'caret'
         })
-        : h(ToggleGroup, {
-          items: p.filters, type: p.filterType, label: p.filterLabel || t('table.filters'),
-          value: tableMulti(p.filterValue), defaultValue: tableMulti(p.defaultFilterValue), onChange: p.onFilterChange
-        }))),
-    h('div', { className: 'gds-table-tools' },
-      h('span', { className: 'gds-table-count', role: 'status' }, selCount > 0 ? t('table.selected', { n: selCount }) : null),
-      selCount > 0 ? p.bulkActions : p.children,
-      selCount > 0 && clear && h(Button, { variant: 'ghost', onClick: clear }, t('table.clear'))));
+      )
+    }
+
+    return h('th', {
+      key: column.key,
+      'aria-sort': currentSort ? TABLE_ARIA_SORT[currentSort.dir] : undefined,
+      'data-col': column.key,
+      scope: 'col',
+      style: {
+        textAlign: column.align,
+        width: widths[column.key] ?? column.width
+      }
+    },
+      content,
+      canResize && renderResizeHandle(column)
+    )
+  }
+
+  function onSelectAllChange(): void {
+    setSelected(isAllSelected ? [] : ids)
+  }
+
+  let totalWidth: number | null = null
+  const hasAllWidths = columns.length > 0
+    && columns.every((column) => widths[column.key] !== undefined)
+
+  if (isResizable && hasAllWidths) {
+    totalWidth = columns.reduce(
+      (sum, column) => sum + widths[column.key],
+      selectable ? TABLE_SELECT_WIDTH : 0
+    )
+  }
+
+  const defaultMaxHeight = isVirtual ? TABLE_VIEWPORT_HEIGHT : undefined
+  const scrollMaxHeight = maxHeight ?? defaultMaxHeight
+  const context: TableContext = {
+    selected,
+    clear: clearSelection
+  }
+  let toolbarNode: ReactNode
+
+  if (typeof toolbar === 'function') {
+    toolbarNode = toolbar(context)
+  } else {
+    toolbarNode = toolbar
+  }
+
+  const isFocusable = isSticky && !isVirtual
+  const isRegion = isFocusable && Boolean(caption)
+  const hasVirtualRows = isVirtual && rowCount > 0
+  const body = renderBody()
+  const grid = h('div', {
+    ref: wrapperRef,
+    'aria-label': isRegion ? caption : undefined,
+    className: cx('gds-table-wrap', isSticky && 'gds-scroll', !toolbarNode && className),
+    role: isRegion ? 'region' : undefined,
+    style: scrollMaxHeight !== undefined ? { maxHeight: scrollMaxHeight } : undefined,
+    tabIndex: isFocusable ? 0 : undefined,
+    onScroll: isVirtual ? onScroll : undefined
+  },
+    h('table', {
+      'aria-rowcount': hasVirtualRows ? rowCount + 1 : undefined,
+      className: cx(
+        'gds-table',
+        isSticky && 'gds-table--sticky',
+        isVirtual && 'gds-table--virtual',
+        isResizable && 'gds-table--fixed'
+      ),
+      style: totalWidth !== null ? { width: totalWidth } : undefined
+    },
+      caption && h('caption', { className: 'gds-sr' }, caption),
+      h('thead', null,
+        h('tr', { 'aria-rowindex': isVirtual ? 1 : undefined },
+          selectable && h('th', {
+            className: 'gds-table-check',
+            scope: 'col'
+          },
+            h('label', { className: 'gds-check' },
+              h('input', {
+                ref: selectAllRef,
+                'aria-label': t('table.selectAll'),
+                checked: isAllSelected,
+                className: 'gds-check-input',
+                type: 'checkbox',
+                onChange: onSelectAllChange
+              }),
+              renderTableCheckBox()
+            )
+          ),
+          columns.map(renderHeaderCell)
+        )
+      ),
+      h('tbody', null, body)
+    )
+  )
+
+  if (toolbarNode) {
+    return h(TABLE_CONTEXT.Provider, { value: context },
+      h('div', { className: cx('gds-table-box', className) },
+        toolbarNode,
+        grid
+      )
+    )
+  }
+
+  return grid
 }
 
-export { Table, TableToolbar };
+function TableToolbar(props: TableToolbarProps): ReactElement {
+  const {
+    bulkActions,
+    children,
+    className,
+    defaultFilterValue,
+    defaultSearch: defaultSearchProp,
+    filterLabel,
+    filters,
+    filterType,
+    filterValue,
+    search,
+    searchLabel,
+    searchPlaceholder,
+    selectedCount,
+    onClearSelection,
+    onFilterChange,
+    onSearchChange
+  } = props
+  const defaultSearch = defaultSearchProp || ''
+  const t = useT()
+  const context = React.useContext(TABLE_CONTEXT)
+  const [query, setQuery] = useControlled(search, defaultSearch)
+  const count = selectedCount ?? context?.selected.length ?? 0
+  const isSelecting = count > 0
+  const clear = onClearSelection || context?.clear
+  const searchText = t('table.search')
+  const filtersLabel = filterLabel || t('table.filters')
+  const selectedText = isSelecting ? t('table.selected', { n: count }) : null
+
+  function onValueChange(value: string): void {
+    setQuery(value)
+    onSearchChange?.(value)
+  }
+
+  function renderFilters(items: TableFilter[]): ReactElement {
+    if (filterType === 'single') {
+      return h(ToggleGroup, {
+        defaultValue: getTableSingleValue(defaultFilterValue),
+        items,
+        label: filtersLabel,
+        type: 'single',
+        value: getTableSingleValue(filterValue),
+        onChange: onFilterChange
+      })
+    }
+
+    return h(ToggleGroup, {
+      defaultValue: getTableMultiValue(defaultFilterValue),
+      items,
+      label: filtersLabel,
+      type: filterType,
+      value: getTableMultiValue(filterValue),
+      onChange: onFilterChange
+    })
+  }
+
+  return h('div', {
+    className: cx('gds-table-toolbar', isSelecting && 'is-selecting', className)
+  },
+    h('div', { className: 'gds-table-tools' },
+      onSearchChange && h('div', { className: 'gds-table-search' },
+        h(InputSearch, {
+          'aria-label': searchLabel || searchText,
+          placeholder: searchPlaceholder || searchText,
+          value: query,
+          onValueChange
+        })
+      ),
+      filters && renderFilters(filters)
+    ),
+    h('div', { className: 'gds-table-tools' },
+      h('span', {
+        className: 'gds-table-count',
+        role: 'status'
+      },
+        selectedText
+      ),
+      isSelecting ? bulkActions : children,
+      isSelecting && clear && h(Button, {
+        variant: 'ghost',
+        onClick: clear
+      },
+        t('table.clear')
+      )
+    )
+  )
+}
+
+export { Table, TableToolbar }

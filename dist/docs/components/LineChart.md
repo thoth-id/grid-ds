@@ -8,18 +8,18 @@ Props:
 
 ```ts
 export interface LineChartProps {
-  series: LineSeries[];
-  height?: number;
-  format?: (value: number) => string;
   axisFormat?: (value: number) => string;
-  xFormat?: (x: number, full?: boolean) => string;
+  className?: string;
+  format?: (value: number) => string;
+  height?: number;
+  label?: string;
   /** BCP 47 tag. Defaults to the GridProvider locale. */
   locale?: string;
-  yMin?: number;
-  yMax?: number;
+  series: LineSeries[];
   thresholds?: ChartThreshold[];
-  label?: string;
-  className?: string;
+  xFormat?: (x: number, full?: boolean) => string;
+  yMax?: number;
+  yMin?: number;
 }
 ```
 

@@ -8,9 +8,9 @@ Props:
 
 ```ts
 export interface SpinnerProps {
-  size?: 'sm' | 'md' | 'lg';
-  label?: string | null;
   className?: string;
+  label?: string | null;
+  size?: SpinnerSize;
 }
 ```
 

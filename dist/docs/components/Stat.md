@@ -8,15 +8,15 @@ Props:
 
 ```ts
 export interface StatProps {
-  label: ReactNode;
-  value: ReactNode;
-  delta?: ReactNode;
-  trend?: 'up' | 'down' | 'flat';
-  good?: 'up' | 'down';
-  tone?: Tone;
   caption?: ReactNode;
-  sparkline?: ReactNode;
   className?: string;
+  delta?: ReactNode;
+  good?: 'down' | 'up';
+  label: ReactNode;
+  sparkline?: ReactNode;
+  tone?: Tone;
+  trend?: StatTrend;
+  value: ReactNode;
 }
 ```
 

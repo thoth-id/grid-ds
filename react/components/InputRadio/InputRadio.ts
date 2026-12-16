@@ -1,54 +1,143 @@
-import { cx } from '../../../core/lib/utils';
-import { Input } from '../Input/Input';
-import type { InputOption } from '../InputSelect/InputSelect';
-import { useControlled } from '../../shared/hooks';
-import { inputCall, inputField, inputGroupAttrs, inputGroupStop, inputId, inputLockKeys, inputWrap } from '../../shared/input';
-import type { InputBaseProps } from '../../shared/input';
-import { h, useId } from '../../shared/react';
-import type { ForwardRefExoticComponent, HTMLAttributes, KeyboardEvent, ReactNode, RefAttributes } from 'react';
+import { cx } from '../../../core/lib/utils'
+import { Input } from '../Input/Input'
+import type { InputOption } from '../InputSelect/InputSelect'
+import { useControlled } from '../../shared/hooks'
+import {
+  inputCall,
+  inputField,
+  inputGroupAttrs,
+  inputGroupStop,
+  inputId,
+  inputLockKeys,
+  inputWrap
+} from '../../shared/input'
+import type { InputBaseProps } from '../../shared/input'
+import { h, useId } from '../../shared/react'
+import type {
+  ForwardedRef,
+  ForwardRefExoticComponent,
+  HTMLAttributes,
+  KeyboardEvent,
+  ReactElement,
+  ReactNode,
+  RefAttributes
+} from 'react'
 
-export type InputRadioProps = InputBaseProps<string | null, HTMLInputElement, {
-  options: InputOption[];
+export interface InputRadioOwnProps {
   /** Legend of the group */
-  label?: ReactNode;
-  orientation?: 'vertical' | 'horizontal';
-}, HTMLAttributes<HTMLFieldSetElement>>;
+  label?: ReactNode
+  options: InputOption[]
+  orientation?: 'horizontal' | 'vertical'
+}
 
-// The helpers type the native props and events by the element of the ref, so the fieldset is typed as that element too.
-type InputRadioHost = Omit<InputRadioProps, 'nativeProps'> & { nativeProps?: HTMLAttributes<HTMLInputElement> };
+export type InputRadioProps = InputBaseProps<
+  string | null,
+  HTMLInputElement,
+  InputRadioOwnProps,
+  HTMLAttributes<HTMLFieldSetElement>
+>
 
-const InputRadio = inputField<string | null, HTMLInputElement, InputRadioHost>(function InputRadio(p, ref) {
-  const id = inputId(p), auto = useId(), name = p.name || auto;
-  const opts = p.options || [];
-  const vs = useControlled(p.value, p.defaultValue == null ? null : p.defaultValue), value = vs[0], setValue = vs[1];
-  const stop = inputGroupStop(opts, function (v) { return v === value; });
-  const frozen = p.locked || p.disabled;
-  function onKey(e: KeyboardEvent<HTMLInputElement>) {
-    inputCall(p, 'onKeyDown', e);
-    if (p.locked) inputLockKeys(e);
+// The helpers type the native props and events by the element of the ref, so
+// the fieldset is typed as that element too.
+type InputRadioHost = Omit<InputRadioProps, 'nativeProps'> & {
+  nativeProps?: HTMLAttributes<HTMLInputElement>
+}
+
+function InputRadioField(
+  props: InputRadioHost,
+  ref: ForwardedRef<HTMLInputElement>
+): ReactElement {
+  const {
+    autoFocus,
+    defaultValue: defaultValueProp,
+    disabled,
+    label,
+    locked,
+    name,
+    options: optionsProp,
+    orientation,
+    required,
+    value: controlledValue,
+    onValueChange
+  } = props
+  const defaultValue = defaultValueProp ?? null
+  const options = optionsProp || []
+  const id = inputId(props)
+  const autoName = useId()
+  const groupName = name || autoName
+  const [value, setValue] = useControlled(controlledValue, defaultValue)
+  const stop = inputGroupStop(options, (optionValue) => optionValue === value)
+  const isFrozen = locked || disabled
+
+  function onKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
+    inputCall(props, 'onKeyDown', event)
+
+    if (locked) {
+      inputLockKeys(event)
+    }
   }
-  const group = h<HTMLAttributes<HTMLInputElement>, HTMLInputElement>('fieldset', {
-    ...inputGroupAttrs(p, id),
-    className: cx('gds-radios', p.orientation === 'horizontal' && 'is-row'), role: 'radiogroup',
-    'aria-required': p.required || undefined, 'aria-readonly': p.locked || undefined, onKeyDown: onKey
-  },
-    p.label && h('legend', { className: 'gds-label' }, p.label),
-    opts.map(function (o, i) {
-      return h('label', { key: o.value, className: cx('gds-check', (o.disabled || p.disabled) && 'is-disabled') },
-        h('input', {
-          type: 'radio', name: name, value: o.value, checked: value === o.value, disabled: o.disabled || p.disabled || undefined,
-          ref: i === stop ? ref : undefined, autoFocus: i === stop ? p.autoFocus : undefined, className: 'gds-check-input',
-          onChange: function () {
-            if (frozen) return;
-            setValue(o.value);
-            if (p.onValueChange) p.onValueChange(o.value);
-          }
-        }),
-        h('span', { className: 'gds-radio-dot', 'aria-hidden': true }),
-        h('span', { className: 'gds-check-label' }, o.label));
-    }));
-  return inputWrap({ ...p, label: null }, id, group);
-}, { empty: null, pick: true }) as ForwardRefExoticComponent<InputRadioProps & RefAttributes<HTMLInputElement>>;
-Input.Radio = InputRadio;
 
-export { InputRadio };
+  function renderOption(option: InputOption, index: number): ReactElement {
+    const isDisabled = option.disabled || disabled
+
+    function onChange(): void {
+      if (isFrozen) {
+        return
+      }
+
+      setValue(option.value)
+      onValueChange?.(option.value)
+    }
+
+    return h('label', {
+      key: option.value,
+      className: cx('gds-check', isDisabled && 'is-disabled')
+    },
+      h('input', {
+        ref: index === stop ? ref : undefined,
+        autoFocus: index === stop ? autoFocus : undefined,
+        checked: value === option.value,
+        className: 'gds-check-input',
+        disabled: isDisabled || undefined,
+        name: groupName,
+        type: 'radio',
+        value: option.value,
+        onChange
+      }),
+      h('span', {
+        'aria-hidden': true,
+        className: 'gds-radio-dot'
+      }),
+      h('span', { className: 'gds-check-label' }, option.label)
+    )
+  }
+
+  const group = h<HTMLAttributes<HTMLInputElement>, HTMLInputElement>('fieldset', {
+    ...inputGroupAttrs(props, id),
+    'aria-readonly': locked || undefined,
+    'aria-required': required || undefined,
+    className: cx('gds-radios', orientation === 'horizontal' && 'is-row'),
+    role: 'radiogroup',
+    onKeyDown
+  },
+    label && h('legend', { className: 'gds-label' }, label),
+    options.map(renderOption)
+  )
+
+  return inputWrap({
+    ...props,
+    label: null
+  }, id, group)
+}
+
+const InputRadio = inputField<string | null, HTMLInputElement, InputRadioHost>(
+  InputRadioField,
+  {
+    empty: null,
+    pick: true
+  }
+) as ForwardRefExoticComponent<InputRadioProps & RefAttributes<HTMLInputElement>>
+
+Input.Radio = InputRadio
+
+export { InputRadio }

@@ -8,23 +8,23 @@ Props:
 
 ```ts
 export interface BottomSheetProps {
-  title?: string;
-  label?: string;
-  open?: boolean;
+  children?: ReactNode | ((close: () => void) => ReactNode);
+  className?: string;
+  contained?: boolean;
   defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  snapPoints?: Array<string | number>;
-  snap?: number;
   defaultSnap?: number;
-  onSnapChange?: (index: number) => void;
-  trigger?: ReactElement;
   footer?: ReactNode | ((close: () => void) => ReactNode);
   hideClose?: boolean;
-  contained?: boolean;
+  label?: string;
+  open?: boolean;
   /** Adds padding to the body. */
   padded?: boolean;
-  className?: string;
-  children?: ReactNode | ((close: () => void) => ReactNode);
+  snap?: number;
+  snapPoints?: Array<string | number>;
+  title?: string;
+  trigger?: ReactElement;
+  onOpenChange?: (open: boolean) => void;
+  onSnapChange?: (index: number) => void;
 }
 ```
 

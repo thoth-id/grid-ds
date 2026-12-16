@@ -8,12 +8,12 @@ Props:
 
 ```ts
 export interface QrCodeProps {
-  value: string;
-  /** Width and height in px, quiet zone included. Defaults to 192. */
-  size?: number;
+  className?: string;
   /** Accessible name. Defaults to the built-in text. */
   label?: string;
-  className?: string;
+  /** Width and height in px, quiet zone included. Defaults to 192. */
+  size?: number;
+  value: string;
 }
 ```
 

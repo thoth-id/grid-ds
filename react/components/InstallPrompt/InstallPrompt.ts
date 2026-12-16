@@ -1,72 +1,155 @@
-import { gridFmt } from '../../../core/lib/i18n';
-import { pwa, pwaRecall, pwaRemember, pwaSubscribe } from '../../../core/lib/pwa';
-import type { PwaInstallOutcome, PwaPlatform } from '../../../core/lib/pwa';
-import { Button } from '../Button/Button';
-import { useT } from '../../shared/i18n';
-import { Icon } from '../../shared/icon';
-import { PwaCard } from '../../shared/pwa';
-import { h, useEffect, useState } from '../../shared/react';
-import type { ReactElement } from 'react';
+import { gridFmt } from '../../../core/lib/i18n'
+import { pwa, pwaRecall, pwaRemember, pwaSubscribe } from '../../../core/lib/pwa'
+import type { PwaInstallOutcome, PwaPlatform } from '../../../core/lib/pwa'
+import { Button } from '../Button/Button'
+import { useT } from '../../shared/i18n'
+import { Icon } from '../../shared/icon'
+import { PwaCard } from '../../shared/pwa'
+import { h, useEffect, useState } from '../../shared/react'
+import type { ReactElement } from 'react'
 
 export interface InstallPromptProps {
-  name?: string;
-  variant?: 'card' | 'sheet';
-  dismissDays?: number;
-  storageKey?: string;
-  platform?: PwaPlatform;
-  demo?: boolean;
-  onInstall?: (outcome: PwaInstallOutcome) => void;
-  onDismiss?: () => void;
-  className?: string;
+  className?: string
+  demo?: boolean
+  dismissDays?: number
+  name?: string
+  platform?: PwaPlatform
+  storageKey?: string
+  variant?: 'card' | 'sheet'
+  onDismiss?: () => void
+  onInstall?: (outcome: PwaInstallOutcome) => void
 }
 
-function pwaUse() {
-  const set = useState(0)[1];
-  useEffect(function () { return pwaSubscribe(function () { set(function (n) { return n + 1; }); }); }, []);
+function usePwaSubscription(): void {
+  const [, setCount] = useState(0)
+
+  useEffect(() => {
+    return pwaSubscribe(() => {
+      setCount((count) => count + 1)
+    })
+  }, [])
 }
 
-function InstallPrompt(p: InstallPromptProps): ReactElement | null {
-  const t = useT();
-  const [mounted, setMounted] = useState(false);
-  const [hidden, setHidden] = useState(false);
-  const key = p.storageKey || 'grid-pwa-install-dismissed', days = p.dismissDays == null ? 30 : p.dismissDays;
-  pwaUse();
-  useEffect(function () { pwa.init(); setMounted(true); }, []);
-  if (!mounted || hidden) return null;
+function InstallPrompt(props: InstallPromptProps): ReactElement | null {
+  const {
+    className,
+    demo,
+    dismissDays,
+    name,
+    platform,
+    storageKey,
+    variant,
+    onDismiss,
+    onInstall
+  } = props
+  const t = useT()
+  const [isMounted, setMounted] = useState(false)
+  const [isHidden, setHidden] = useState(false)
+  const key = storageKey || 'grid-pwa-install-dismissed'
+  const days = dismissDays ?? 30
 
-  const plat = p.platform || pwa.platform();
-  if (!p.demo && (pwa.isStandalone() || pwaRecall(key, days))) return null;
-  const ios = plat === 'ios';
-  if (!ios && !p.demo && !pwa.canPromptInstall()) return null;
+  usePwaSubscription()
 
-  function close() {
-    if (!p.demo) pwaRemember(key);
-    setHidden(true);
-    if (p.onDismiss) p.onDismiss();
+  useEffect(() => {
+    pwa.init()
+    setMounted(true)
+  }, [])
+
+  if (!isMounted || isHidden) {
+    return null
   }
-  function install() {
-    pwa.promptInstall().then(function (outcome) {
-      if (outcome === 'accepted') setHidden(true);
-      if (p.onInstall) p.onInstall(outcome);
-    });
-  }
-  const name = p.name ? gridFmt(t('pwa.install.titleNamed', 'Install {name}'), { name: p.name }) : t('pwa.install.title', 'Install the app');
 
-  if (ios) {
+  const currentPlatform = platform || pwa.platform()
+  const isInstalled = !demo && (pwa.isStandalone() || pwaRecall(key, days))
+
+  if (isInstalled) {
+    return null
+  }
+
+  const isIos = currentPlatform === 'ios'
+
+  if (!isIos && !demo && !pwa.canPromptInstall()) {
+    return null
+  }
+
+  function onClose(): void {
+    if (!demo) {
+      pwaRemember(key)
+    }
+
+    setHidden(true)
+    onDismiss?.()
+  }
+
+  function onInstallClick(): void {
+    pwa.promptInstall().then((outcome) => {
+      if (outcome === 'accepted') {
+        setHidden(true)
+      }
+
+      onInstall?.(outcome)
+    })
+  }
+
+  let title = t('pwa.install.title', 'Install the app')
+
+  if (name) {
+    title = gridFmt(t('pwa.install.titleNamed', 'Install {name}'), { name })
+  }
+
+  const isSheet = variant === 'sheet'
+  const dismissLabel = t('pwa.install.dismiss', 'Dismiss')
+
+  if (isIos) {
     return h(PwaCard, {
-      className: p.className, sheet: p.variant === 'sheet', icon: 'add_to_home_screen', title: p.name ? name : t('pwa.install.ios.title', 'Install on your iPhone'),
-      onDismiss: close, dismissLabel: t('pwa.install.dismiss', 'Dismiss')
+      className,
+      dismissLabel,
+      icon: 'add_to_home_screen',
+      sheet: isSheet,
+      title: name ? title : t('pwa.install.ios.title', 'Install on your iPhone'),
+      onDismiss: onClose
     },
       h('ol', { className: 'gds-pwa-steps' },
-        h('li', null, t('pwa.install.ios.step1', 'Tap the Share button in the browser bar.'), ' ', h(Icon, { name: 'ios_share', className: 'gds-pwa-inline' })),
-        h('li', null, t('pwa.install.ios.step2', 'Choose Add to Home Screen.'), ' ', h(Icon, { name: 'add_box', className: 'gds-pwa-inline' })),
-        h('li', null, t('pwa.install.ios.step3', 'Tap Add.'))));
+        h('li', null,
+          t('pwa.install.ios.step1', 'Tap the Share button in the browser bar.'),
+          ' ',
+          h(Icon, {
+            className: 'gds-pwa-inline',
+            name: 'ios_share'
+          })
+        ),
+        h('li', null,
+          t('pwa.install.ios.step2', 'Choose Add to Home Screen.'),
+          ' ',
+          h(Icon, {
+            className: 'gds-pwa-inline',
+            name: 'add_box'
+          })
+        ),
+        h('li', null, t('pwa.install.ios.step3', 'Tap Add.'))
+      )
+    )
   }
+
+  const action = h(Button, {
+    size: 'sm',
+    variant: 'primary',
+    onClick: onInstallClick
+  },
+    t('pwa.install.button', 'Install')
+  )
+
   return h(PwaCard, {
-    className: p.className, sheet: p.variant === 'sheet', icon: 'add_to_home_screen', title: name,
-    onDismiss: close, dismissLabel: t('pwa.install.dismiss', 'Dismiss'),
-    action: h(Button, { variant: 'primary', size: 'sm', onClick: install }, t('pwa.install.button', 'Install'))
-  }, t('pwa.install.body', 'Add it to your home screen for quicker access and a full-screen view.'));
+    action,
+    className,
+    dismissLabel,
+    icon: 'add_to_home_screen',
+    sheet: isSheet,
+    title,
+    onDismiss: onClose
+  },
+    t('pwa.install.body', 'Add it to your home screen for quicker access and a full-screen view.')
+  )
 }
 
-export { InstallPrompt };
+export { InstallPrompt }

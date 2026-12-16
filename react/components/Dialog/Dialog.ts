@@ -1,68 +1,208 @@
-import { overlayChain, overlayInert, overlayTrap } from '../../../core/lib/focus';
-import { cx } from '../../../core/lib/utils';
-import { useControlled } from '../../shared/hooks';
-import { useT } from '../../shared/i18n';
-import { Icon } from '../../shared/icon';
-import { React, h, useEffect, useId, useRef } from '../../shared/react';
-import type { KeyboardEvent, MouseEvent, PointerEvent, ReactElement, ReactNode } from 'react';
+import { overlayChain, overlayInert, overlayTrap } from '../../../core/lib/focus'
+import { cx } from '../../../core/lib/utils'
+import { useControlled } from '../../shared/hooks'
+import { useT } from '../../shared/i18n'
+import { Icon } from '../../shared/icon'
+import { React, h, useEffect, useId, useRef } from '../../shared/react'
+import type {
+  KeyboardEvent,
+  MouseEvent,
+  PointerEvent,
+  ReactElement,
+  ReactNode
+} from 'react'
+
+export type DialogSide =
+  | 'bottom'
+  | 'left'
+  | 'right'
 
 export interface DialogProps {
-  title: ReactNode;
-  description?: ReactNode;
-  footer?: ReactNode | ((close: () => void) => ReactNode);
-  trigger?: ReactElement;
-  open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  alert?: boolean;
-  width?: number | string;
-  children?: ReactNode;
+  alert?: boolean
+  children?: ReactNode
+  defaultOpen?: boolean
+  description?: ReactNode
+  footer?: ReactNode | ((close: () => void) => ReactNode)
+  open?: boolean
+  title: ReactNode
+  trigger?: ReactElement
+  width?: number | string
+  onOpenChange?: (open: boolean) => void
 }
 
-export type DialogSide = 'right' | 'left' | 'bottom';
+export interface DialogSideProps extends DialogProps {
+  side?: DialogSide
+}
 
-interface TriggerProps { onClick?: (e: MouseEvent) => void; 'aria-haspopup'?: 'dialog' }
+interface DialogTriggerProps {
+  'aria-haspopup'?: 'dialog'
+  onClick?: (event: MouseEvent) => void
+}
 
-function Dialog(p: DialogProps & { side?: DialogSide }): ReactElement {
-  const t = useT();
-  const [open, setOpenRaw] = useControlled(p.open, !!p.defaultOpen);
-  const panel = useRef<HTMLDivElement>(null), back = useRef<HTMLElement | SVGElement | null>(null), auto = useId();
-  function setOpen(v: boolean) { setOpenRaw(v); if (p.onOpenChange) p.onOpenChange(v); }
+const DIALOG_AUTOFOCUS = [
+  '[data-autofocus]',
+  'input:not(:disabled)',
+  'select:not(:disabled)',
+  'textarea:not(:disabled)',
+  '.gds-dialog-foot button'
+].join(', ')
 
-  useEffect(function () {
-    const pn = panel.current;
-    if (!open || !pn) return;
-    const active = document.activeElement;
-    back.current = active instanceof HTMLElement || active instanceof SVGElement ? active : null;
-    const f = pn.querySelector<HTMLElement>('[data-autofocus], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), .gds-dialog-foot button');
-    const release = overlayInert(pn.parentNode);
-    (f || pn).focus({ preventScroll: true });
-    return function () { release(); if (back.current && back.current.focus) back.current.focus(); };
-  }, [open]);
-
-  function onKey(e: KeyboardEvent<HTMLDivElement>) {
-    if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); return; }
-    if (e.key !== 'Tab' || !panel.current) return;
-    overlayTrap(e, panel.current);
+function renderDialogTrigger(
+  trigger: ReactElement<DialogTriggerProps> | undefined,
+  onOpen: () => void
+): ReactElement | undefined {
+  if (!trigger) {
+    return undefined
   }
-  function close() { setOpen(false); }
 
-  const trigger = p.trigger as ReactElement<TriggerProps> | undefined;
+  const onClick = overlayChain(trigger, onOpen)
+
+  return React.cloneElement(trigger, {
+    'aria-haspopup': 'dialog',
+    onClick
+  })
+}
+
+function renderDialogFooter(
+  footer: DialogProps['footer'],
+  onClose: () => void
+): ReactElement | null {
+  if (!footer) {
+    return null
+  }
+
+  const content = typeof footer === 'function' ? footer(onClose) : footer
+
+  return h('footer', { className: 'gds-dialog-foot' }, content)
+}
+
+function Dialog(props: DialogSideProps): ReactElement {
+  const {
+    alert: isAlert,
+    children,
+    defaultOpen: defaultOpenProp,
+    description,
+    footer,
+    open: openProp,
+    side,
+    title,
+    trigger,
+    width,
+    onOpenChange
+  } = props
+  const defaultOpen = Boolean(defaultOpenProp)
+  const t = useT()
+  const autoId = useId()
+  const [open, setOpenRaw] = useControlled(openProp, defaultOpen)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const backRef = useRef<HTMLElement | SVGElement | null>(null)
+
+  useEffect(() => {
+    const panel = panelRef.current
+
+    if (!open || !panel) {
+      return
+    }
+
+    const active = document.activeElement
+    const isHtml = active instanceof HTMLElement
+    const isSvg = active instanceof SVGElement
+
+    backRef.current = isHtml || isSvg ? active : null
+
+    const focusable = panel.querySelector<HTMLElement>(DIALOG_AUTOFOCUS)
+    const release = overlayInert(panel.parentNode)
+    const target = focusable || panel
+
+    target.focus({ preventScroll: true })
+
+    return () => {
+      release()
+      backRef.current?.focus()
+    }
+  }, [open])
+
+  function setOpen(next: boolean): void {
+    setOpenRaw(next)
+    onOpenChange?.(next)
+  }
+
+  function onClose(): void {
+    setOpen(false)
+  }
+
+  function onOpen(): void {
+    setOpen(true)
+  }
+
+  function onKey(event: KeyboardEvent<HTMLDivElement>): void {
+    const panel = panelRef.current
+    const isTab = event.key === 'Tab'
+
+    if (event.key === 'Escape') {
+      event.stopPropagation()
+      setOpen(false)
+
+      return
+    }
+
+    if (!isTab || !panel) {
+      return
+    }
+
+    overlayTrap(event, panel)
+  }
+
+  function onBackdropDown(event: PointerEvent<HTMLDivElement>): void {
+    const isBackdrop = event.target === event.currentTarget
+
+    if (isBackdrop && !isAlert) {
+      onClose()
+    }
+  }
+
+  const triggerElement = trigger as ReactElement<DialogTriggerProps> | undefined
+
   return h(React.Fragment, null,
-    trigger && React.cloneElement(trigger, { onClick: overlayChain(trigger, function () { setOpen(true); }), 'aria-haspopup': 'dialog' }),
-    open && h('div', { className: cx('gds-overlay', p.side && 'gds-overlay--' + p.side), onPointerDown: function (e: PointerEvent<HTMLDivElement>) { if (e.target === e.currentTarget && !p.alert) close(); } },
+    renderDialogTrigger(triggerElement, onOpen),
+    open && h('div', {
+      className: cx('gds-overlay', side && 'gds-overlay--' + side),
+      onPointerDown: onBackdropDown
+    },
       h('div', {
-        ref: panel, role: p.alert ? 'alertdialog' : 'dialog', 'aria-modal': true,
-        'aria-labelledby': auto + 't', 'aria-describedby': p.description ? auto + 'd' : undefined,
-        tabIndex: -1, className: cx('gds-dialog', p.side && 'gds-sheet gds-sheet--' + p.side), style: p.width ? { width: p.width } : undefined, onKeyDown: onKey
+        ref: panelRef,
+        'aria-describedby': description ? autoId + 'd' : undefined,
+        'aria-labelledby': autoId + 't',
+        'aria-modal': true,
+        className: cx('gds-dialog', side && 'gds-sheet gds-sheet--' + side),
+        role: isAlert ? 'alertdialog' : 'dialog',
+        style: width ? { width } : undefined,
+        tabIndex: -1,
+        onKeyDown: onKey
       },
         h('header', { className: 'gds-dialog-head' },
-          h('h2', { id: auto + 't', className: 'gds-dialog-title' }, p.title),
-          !p.alert && h('button', { type: 'button', className: 'gds-btn gds-btn--ghost gds-btn--icon gds-dialog-x', 'aria-label': t('dialog.close'), onClick: close }, h(Icon, { name: 'close' }))),
-        (p.description || p.children) && h('div', { className: 'gds-dialog-body' },
-          p.description && h('p', { id: auto + 'd', className: 'gds-dialog-desc' }, p.description),
-          p.children),
-        p.footer && h('footer', { className: 'gds-dialog-foot' }, typeof p.footer === 'function' ? p.footer(close) : p.footer))));
+          h('h2', {
+            className: 'gds-dialog-title',
+            id: autoId + 't'
+          }, title),
+          !isAlert && h('button', {
+            'aria-label': t('dialog.close'),
+            className: 'gds-btn gds-btn--ghost gds-btn--icon gds-dialog-x',
+            type: 'button',
+            onClick: onClose
+          }, h(Icon, { name: 'close' }))
+        ),
+        (description || children) && h('div', { className: 'gds-dialog-body' },
+          description && h('p', {
+            className: 'gds-dialog-desc',
+            id: autoId + 'd'
+          }, description),
+          children
+        ),
+        renderDialogFooter(footer, onClose)
+      )
+    )
+  )
 }
 
-export { Dialog };
+export { Dialog }

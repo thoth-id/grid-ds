@@ -8,21 +8,21 @@ Props:
 
 ```ts
 export interface AgendaProps {
-  events?: ScheduleEvent[];
+  className?: string;
   /** Only list events from this day on. */
   date?: ScheduleDate;
   /** With date, only list this many days. */
   days?: number;
-  /** Names for resourceId. */
-  resources?: ScheduleResource[];
-  /** Events shown first and added by each "Load more". Default 8. */
-  pageSize?: number;
-  onLoadMore?: () => void;
-  onOpen?: (event: ScheduleEvent) => void;
-  now?: ScheduleDate;
+  events?: ScheduleEvent[];
   label?: string;
   locale?: string;
-  className?: string;
+  now?: ScheduleDate;
+  /** Events shown first and added by each "Load more". Default 8. */
+  pageSize?: number;
+  /** Names for resourceId. */
+  resources?: ScheduleResource[];
+  onLoadMore?: () => void;
+  onOpen?: (event: ScheduleEvent) => void;
 }
 ```
 

@@ -1,38 +1,85 @@
-import { cx } from '../../../core/lib/utils';
-import type { IconName } from '../../../core/lib/icons';
-import { Badge } from '../Badge/Badge';
-import { useT } from '../../shared/i18n';
-import { Icon } from '../../shared/icon';
-import { h } from '../../shared/react';
-import type { Tone } from '../../shared/types';
-import type { ReactElement, ReactNode } from 'react';
+import { cx } from '../../../core/lib/utils'
+import type { IconName } from '../../../core/lib/icons'
+import { Badge } from '../Badge/Badge'
+import { useT } from '../../shared/i18n'
+import { Icon } from '../../shared/icon'
+import { h } from '../../shared/react'
+import type { Tone } from '../../shared/types'
+import type { ReactElement, ReactNode } from 'react'
+
+export type StatTrend =
+  | 'up'
+  | 'down'
+  | 'flat'
 
 export interface StatProps {
-  label: ReactNode;
-  value: ReactNode;
-  delta?: ReactNode;
-  trend?: 'up' | 'down' | 'flat';
-  good?: 'up' | 'down';
-  tone?: Tone;
-  caption?: ReactNode;
-  sparkline?: ReactNode;
-  className?: string;
+  caption?: ReactNode
+  className?: string
+  delta?: ReactNode
+  good?: 'down' | 'up'
+  label: ReactNode
+  sparkline?: ReactNode
+  tone?: Tone
+  trend?: StatTrend
+  value: ReactNode
 }
 
-const STAT_ICON: Record<'up' | 'down' | 'flat', IconName> = { up: 'arrow_upward', down: 'arrow_downward', flat: 'remove' };
-
-function Stat(p: StatProps): ReactElement {
-  const t = useT();
-  const trend = p.trend || 'flat', good = p.good || 'up';
-  const tone = p.tone || (trend === 'flat' ? 'neutral' : trend === good ? 'success' : 'danger');
-  const dir = trend === 'up' ? t('extras.stat.up', 'Up') : trend === 'down' ? t('extras.stat.down', 'Down') : t('extras.stat.flat', 'No change');
-  return h('div', { className: cx('gds-card gds-stat', p.className) },
-    h('p', { className: 'gds-stat-label' }, p.label),
-    h('div', { className: 'gds-stat-value' }, p.value),
-    (p.delta || p.caption) && h('div', { className: 'gds-stat-meta' },
-      p.delta && h(Badge, { tone: tone }, h(Icon, { name: STAT_ICON[trend], size: 12 }), h('span', { className: 'gds-sr' }, dir + ' '), p.delta),
-      p.caption && h('span', { className: 'gds-stat-caption' }, p.caption)),
-    p.sparkline && h('div', { className: 'gds-stat-spark' }, p.sparkline));
+const STAT_ICON: Record<StatTrend, IconName> = {
+  down: 'arrow_downward',
+  flat: 'remove',
+  up: 'arrow_upward'
 }
 
-export { Stat };
+function getStatTone(trend: StatTrend, good: 'down' | 'up'): Tone {
+  if (trend === 'flat') {
+    return 'neutral'
+  }
+
+  if (trend === good) {
+    return 'success'
+  }
+
+  return 'danger'
+}
+
+function Stat(props: StatProps): ReactElement {
+  const {
+    caption,
+    className,
+    delta,
+    good: goodProp,
+    label,
+    sparkline,
+    tone,
+    trend: trendProp,
+    value
+  } = props
+  const good = goodProp || 'up'
+  const trend = trendProp || 'flat'
+  const t = useT()
+  const statTone = tone || getStatTone(trend, good)
+  const direction = {
+    down: t('extras.stat.down', 'Down'),
+    flat: t('extras.stat.flat', 'No change'),
+    up: t('extras.stat.up', 'Up')
+  }[trend]
+
+  return h('div', { className: cx('gds-card gds-stat', className) },
+    h('p', { className: 'gds-stat-label' }, label),
+    h('div', { className: 'gds-stat-value' }, value),
+    (delta || caption) && h('div', { className: 'gds-stat-meta' },
+      delta && h(Badge, { tone: statTone },
+        h(Icon, {
+          name: STAT_ICON[trend],
+          size: 12
+        }),
+        h('span', { className: 'gds-sr' }, direction + ' '),
+        delta
+      ),
+      caption && h('span', { className: 'gds-stat-caption' }, caption)
+    ),
+    sparkline && h('div', { className: 'gds-stat-spark' }, sparkline)
+  )
+}
+
+export { Stat }

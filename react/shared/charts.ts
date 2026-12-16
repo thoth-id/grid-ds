@@ -1,84 +1,241 @@
-import { CHARTS_TONE, chartsStyle } from '../../core/lib/charts';
-import { h, useEffect, useState } from './react';
-import type { ReactElement, ReactNode } from 'react';
+import { CHARTS_TONE, chartsStyle } from '../../core/lib/charts'
+import { h, useEffect, useState } from './react'
+import type { ReactElement, ReactNode } from 'react'
+
+export type ChartThresholdTone =
+  | 'danger'
+  | 'success'
+  | 'warning'
 
 export interface ChartThreshold {
-  value: number;
-  label?: string;
-  tone?: 'danger' | 'warning' | 'success';
+  label?: string
+  tone?: ChartThresholdTone
+  value: number
 }
 
-export type ChartKind = 'bar' | 'line';
+export type ChartKind = 'bar' | 'line'
 
 export interface ChartTipRow {
-  i: number;
-  name: string;
-  value: ReactNode;
+  i: number
+  name: string
+  value: ReactNode
 }
 
 function chartsWidth(ref: { current: Element | null }): number {
-  const st = useState(0);
-  useEffect(function () {
-    const el = ref.current;
-    if (!el) return;
-    function measure() { if (el) st[1](Math.round(el.getBoundingClientRect().width)); }
-    measure();
-    if (window.ResizeObserver) {
-      const ro = new window.ResizeObserver(measure);
-      ro.observe(el);
-      return function () { ro.disconnect(); };
+  const [width, setWidth] = useState(0)
+
+  useEffect(() => {
+    if (!ref.current) {
+      return
     }
-    window.addEventListener('resize', measure);
-    return function () { window.removeEventListener('resize', measure); };
-  }, []);
-  return st[0];
+
+    const element = ref.current
+
+    function measure(): void {
+      setWidth(Math.round(element.getBoundingClientRect().width))
+    }
+
+    measure()
+
+    if (window.ResizeObserver) {
+      const observer = new window.ResizeObserver(measure)
+
+      observer.observe(element)
+
+      return () => {
+        observer.disconnect()
+      }
+    }
+
+    window.addEventListener('resize', measure)
+
+    return () => {
+      window.removeEventListener('resize', measure)
+    }
+  }, [])
+
+  return width
 }
 
-function chartsSwatch(i: number, kind: ChartKind): ReactElement {
-  const s = chartsStyle(i);
-  return kind === 'bar'
-    ? h('svg', { width: 8, height: 8, 'aria-hidden': true, className: 'gds-chart-sw' }, h('rect', { width: 8, height: 8, fill: s.c }))
-    : h('svg', { width: 16, height: 8, 'aria-hidden': true, className: 'gds-chart-sw' }, h('line', { x1: 0, x2: 16, y1: 4, y2: 4, stroke: s.c, strokeWidth: 2, strokeDasharray: s.d || undefined }));
+function chartsSwatch(index: number, kind: ChartKind): ReactElement {
+  const style = chartsStyle(index)
+
+  if (kind === 'bar') {
+    return h('svg', {
+      'aria-hidden': true,
+      className: 'gds-chart-sw',
+      height: 8,
+      width: 8
+    },
+      h('rect', {
+        fill: style.c,
+        height: 8,
+        width: 8
+      })
+    )
+  }
+
+  return h('svg', {
+    'aria-hidden': true,
+    className: 'gds-chart-sw',
+    height: 8,
+    width: 16
+  },
+    h('line', {
+      stroke: style.c,
+      strokeDasharray: style.d || undefined,
+      strokeWidth: 2,
+      x1: 0,
+      x2: 16,
+      y1: 4,
+      y2: 4
+    })
+  )
 }
 
 function chartsLegend(series: { name: string }[], kind: ChartKind): ReactElement {
-  return h('ul', { className: 'gds-chart-legend' }, series.map(function (s, i) {
-    return h('li', { key: i }, chartsSwatch(i, kind), s.name);
-  }));
+  return h('ul', { className: 'gds-chart-legend' },
+    series.map((item, index) => {
+      return h('li', { key: index },
+        chartsSwatch(index, kind),
+        item.name
+      )
+    })
+  )
 }
 
-function chartsTip(title: string, rows: ChartTipRow[], x: number, y: number, w: number, kind: ChartKind): ReactElement {
-  const flip = x > w / 2;
-  return h('div', { className: 'gds-chart-tip', 'aria-hidden': true, style: { left: flip ? x - 10 : x + 10, top: Math.max(0, y), transform: flip ? 'translateX(-100%)' : undefined } },
+function chartsTip(
+  title: string,
+  rows: ChartTipRow[],
+  x: number,
+  y: number,
+  width: number,
+  kind: ChartKind
+): ReactElement {
+  const shouldFlip = x > width / 2
+
+  return h('div', {
+    'aria-hidden': true,
+    className: 'gds-chart-tip',
+    style: {
+      left: shouldFlip ? x - 10 : x + 10,
+      top: Math.max(0, y),
+      transform: shouldFlip ? 'translateX(-100%)' : undefined
+    }
+  },
     h('div', { className: 'gds-chart-tip-t' }, title),
-    rows.map(function (r, i) {
-      return h('div', { className: 'gds-chart-tip-r', key: i }, chartsSwatch(r.i, kind), h('span', { className: 'gds-chart-tip-n' }, r.name), h('span', { className: 'gds-chart-tip-v' }, r.value));
-    }));
+    rows.map((row, index) => {
+      return h('div', {
+        key: index,
+        className: 'gds-chart-tip-r'
+      },
+        chartsSwatch(row.i, kind),
+        h('span', { className: 'gds-chart-tip-n' }, row.name),
+        h('span', { className: 'gds-chart-tip-v' }, row.value)
+      )
+    })
+  )
 }
 
-function chartsTable(label: string, head: ReactNode[], rows: ReactNode[][]): ReactElement {
+function renderChartsCell(cell: ReactNode, index: number): ReactElement {
+  if (index === 0) {
+    return h('th', {
+      key: index,
+      scope: 'row'
+    }, cell)
+  }
+
+  return h('td', { key: index }, cell)
+}
+
+function chartsTable(
+  label: string,
+  head: ReactNode[],
+  rows: ReactNode[][]
+): ReactElement {
   return h('table', { className: 'gds-sr' },
     h('caption', null, label),
-    h('thead', null, h('tr', null, head.map(function (c, i) { return h('th', { key: i, scope: 'col' }, c); }))),
-    h('tbody', null, rows.map(function (r, i) {
-      return h('tr', { key: i }, r.map(function (c, j) { return j === 0 ? h('th', { key: j, scope: 'row' }, c) : h('td', { key: j }, c); }));
-    })));
+    h('thead', null,
+      h('tr', null,
+        head.map((cell, index) => {
+          return h('th', {
+            key: index,
+            scope: 'col'
+          }, cell)
+        })
+      )
+    ),
+    h('tbody', null,
+      rows.map((row, index) => {
+        return h('tr', { key: index },
+          row.map(renderChartsCell)
+        )
+      })
+    )
+  )
 }
 
-function chartsThresholds(list: ChartThreshold[] | undefined, sc: (v: number) => number, horiz: boolean, x0: number, x1: number, y0: number, y1: number, fmt: (v: number) => string): ReactElement[] {
-  return (list || []).map(function (t, i) {
-    const col = CHARTS_TONE[t.tone || 'danger'], p = sc(t.value), txt = t.label || fmt(t.value);
-    if (horiz) {
-      const end = p > x1 - txt.length * 7 - 8;
-      return h('g', { key: 't' + i, className: 'gds-chart-thr' },
-        h('line', { x1: p, x2: p, y1: y0, y2: y1, stroke: col, strokeDasharray: '4 3' }),
-        h('text', { x: end ? p - 4 : p + 4, y: y0 - 6, textAnchor: end ? 'end' : 'start', fill: col }, txt));
+function chartsThresholds(
+  thresholds: ChartThreshold[] | undefined,
+  scale: (value: number) => number,
+  isHorizontal: boolean,
+  x0: number,
+  x1: number,
+  y0: number,
+  y1: number,
+  format: (value: number) => string
+): ReactElement[] {
+  return (thresholds ?? []).map((threshold, index) => {
+    const color = CHARTS_TONE[threshold.tone || 'danger']
+    const position = scale(threshold.value)
+    const text = threshold.label || format(threshold.value)
+
+    if (isHorizontal) {
+      const isEnd = position > x1 - text.length * 7 - 8
+
+      return h('g', {
+        key: 't' + index,
+        className: 'gds-chart-thr'
+      },
+        h('line', {
+          stroke: color,
+          strokeDasharray: '4 3',
+          x1: position,
+          x2: position,
+          y1: y0,
+          y2: y1
+        }),
+        h('text', {
+          fill: color,
+          textAnchor: isEnd ? 'end' : 'start',
+          x: isEnd ? position - 4 : position + 4,
+          y: y0 - 6
+        }, text)
+      )
     }
-    const below = p < y0 + 14;
-    return h('g', { key: 't' + i, className: 'gds-chart-thr' },
-      h('line', { x1: x0, x2: x1, y1: p, y2: p, stroke: col, strokeDasharray: '4 3' }),
-      h('text', { x: x1 - 4, y: below ? p + 13 : p - 5, textAnchor: 'end', fill: col }, txt));
-  });
+
+    const isBelow = position < y0 + 14
+
+    return h('g', {
+      key: 't' + index,
+      className: 'gds-chart-thr'
+    },
+      h('line', {
+        stroke: color,
+        strokeDasharray: '4 3',
+        x1: x0,
+        x2: x1,
+        y1: position,
+        y2: position
+      }),
+      h('text', {
+        fill: color,
+        textAnchor: 'end',
+        x: x1 - 4,
+        y: isBelow ? position + 13 : position - 5
+      }, text)
+    )
+  })
 }
 
-export { chartsLegend, chartsTable, chartsThresholds, chartsTip, chartsWidth };
+export { chartsLegend, chartsTable, chartsThresholds, chartsTip, chartsWidth }

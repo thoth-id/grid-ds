@@ -173,10 +173,10 @@ Props:
 
 ```ts
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
-  size?: 'sm' | 'md' | 'lg';
-  loading?: boolean;
   icon?: IconName;
+  loading?: boolean;
+  size?: ButtonSize;
+  variant?: ButtonVariant;
 }
 ```
 
@@ -201,14 +201,11 @@ Props:
 
 ```ts
 export interface ContextMenuProps {
+  children?: ReactNode;
+  className?: string;
+  defaultPosition?: ContextMenuPosition;
   items: MenuItem[];
   label?: string;
-  defaultPosition?: {
-    x: number;
-    y: number;
-  };
-  className?: string;
-  children?: ReactNode;
 }
 ```
 
@@ -229,22 +226,22 @@ Props:
 
 ```ts
 export interface DownloadButtonProps {
-  /** URL to save. Use with `filename` */
-  href?: string;
-  filename?: string;
-  /** Resolve with a Blob or a URL to save it, or with nothing if you saved it yourself. Reject to show the error and a retry */
-  onDownload?: () => Promise<Blob | string | void>;
-  /** Shown beside the label, e.g. "PDF, 1.2 MB" */
-  sizeLabel?: string;
-  /** 0 to 100 while working */
-  progress?: number;
-  errorText?: string;
-  variant?: ButtonProps['variant'];
-  size?: ButtonProps['size'];
-  disabled?: boolean;
-  className?: string;
   /** Idle label, default "Download" */
   children?: ReactNode;
+  className?: string;
+  disabled?: boolean;
+  errorText?: string;
+  filename?: string;
+  /** URL to save. Use with `filename` */
+  href?: string;
+  /** 0 to 100 while working */
+  progress?: number;
+  size?: ButtonProps['size'];
+  /** Shown beside the label, e.g. "PDF, 1.2 MB" */
+  sizeLabel?: string;
+  variant?: ButtonProps['variant'];
+  /** Resolve with a Blob or a URL to save it, or with nothing if you saved it yourself. Reject to show the error and a retry */
+  onDownload?: () => Promise<Blob | string | void>;
 }
 ```
 
@@ -268,14 +265,14 @@ Props:
 
 ```ts
 export interface DropdownMenuProps {
+  align?: 'start' | 'end';
+  'aria-label'?: string;
+  defaultOpen?: boolean;
+  icon?: IconName;
   items: MenuItem[];
   label?: string;
-  icon?: IconName;
-  'aria-label'?: string;
-  variant?: ButtonProps['variant'];
   size?: ButtonProps['size'];
-  align?: 'start' | 'end';
-  defaultOpen?: boolean;
+  variant?: ButtonProps['variant'];
 }
 ```
 
@@ -298,10 +295,10 @@ Props:
 
 ```ts
 export interface GroupProps {
+  children?: ReactNode;
+  className?: string;
   label?: string;
   orientation?: 'horizontal' | 'vertical';
-  className?: string;
-  children?: ReactNode;
 }
 ```
 
@@ -324,14 +321,14 @@ Props:
 
 ```ts
 export interface HoldButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'> {
-  pressed?: boolean;
   defaultPressed?: boolean;
-  onPressedChange?: (pressed: boolean, how: 'press' | 'latch' | 'hold' | 'cancel') => void;
   holdThreshold?: number;
-  releaseDelay?: number;
   icon?: IconName;
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
-  size?: 'sm' | 'md' | 'lg';
+  pressed?: boolean;
+  releaseDelay?: number;
+  size?: HoldButtonSize;
+  variant?: HoldButtonVariant;
+  onPressedChange?: (pressed: boolean, how: HoldButtonHow) => void;
 }
 ```
 
@@ -358,8 +355,8 @@ Props:
 
 ```ts
 export interface IconButtonProps extends Omit<ButtonProps, 'icon' | 'loading'> {
-  icon: IconName;
   'aria-label': string;
+  icon: IconName;
 }
 ```
 
@@ -381,16 +378,16 @@ Props:
 
 ```ts
 export interface PadProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onSelect' | 'children'> {
-  label: ReactNode;
-  shortcut?: string;
-  meta?: ReactNode;
-  icon?: IconName;
   active?: boolean;
+  disabled?: boolean;
+  icon?: IconName;
+  label: ReactNode;
+  meta?: ReactNode;
   progress?: number;
   selected?: boolean;
-  disabled?: boolean;
-  onTrigger?: () => void;
+  shortcut?: string;
   onSelect?: () => void;
+  onTrigger?: () => void;
 }
 ```
 
@@ -418,12 +415,12 @@ Props:
 
 ```ts
 export interface SegmentedControlProps {
-  items: SegmentedItem[];
-  value?: string;
-  defaultValue?: string;
-  onChange?: (value: string) => void;
-  label?: string;
   className?: string;
+  defaultValue?: string;
+  items: SegmentedItem[];
+  label?: string;
+  value?: string;
+  onChange?: (value: string) => void;
 }
 ```
 
@@ -463,11 +460,11 @@ Props:
 
 ```ts
 export interface ToggleProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onChange'> {
-  pressed?: boolean;
   defaultPressed?: boolean;
-  onChange?: (pressed: boolean) => void;
   icon?: IconName;
+  pressed?: boolean;
   size?: ButtonProps['size'];
+  onChange?: (pressed: boolean) => void;
 }
 ```
 
@@ -501,10 +498,10 @@ Props:
 
 ```ts
 export interface ToolbarProps {
+  children?: ReactNode;
+  className?: string;
   label?: string;
   orientation?: 'horizontal' | 'vertical';
-  className?: string;
-  children?: ReactNode;
 }
 ```
 
@@ -528,23 +525,23 @@ Props:
 
 ```ts
 export interface ChannelStripProps {
-  label: string;
-  level?: MeterValue;
-  volume?: number;
-  defaultVolume?: number;
-  onVolumeChange?: (db: number) => void;
-  pan?: number;
-  defaultPan?: number;
-  onPanChange?: (pan: number) => void;
-  muted?: boolean;
-  defaultMuted?: boolean;
-  onMutedChange?: (muted: boolean) => void;
-  solo?: boolean;
-  defaultSolo?: boolean;
-  onSoloChange?: (solo: boolean) => void;
-  length?: number;
-  disabled?: boolean;
   className?: string;
+  defaultMuted?: boolean;
+  defaultPan?: number;
+  defaultSolo?: boolean;
+  defaultVolume?: number;
+  disabled?: boolean;
+  label: string;
+  length?: number;
+  level?: MeterValue;
+  muted?: boolean;
+  pan?: number;
+  solo?: boolean;
+  volume?: number;
+  onMutedChange?: (muted: boolean) => void;
+  onPanChange?: (pan: number) => void;
+  onSoloChange?: (solo: boolean) => void;
+  onVolumeChange?: (db: number) => void;
 }
 ```
 
@@ -569,24 +566,24 @@ Props:
 
 ```ts
 export interface FaderProps {
-  unit?: 'db' | 'percent';
-  value?: number;
+  className?: string;
   defaultValue?: number;
-  onChange?: (value: number) => void;
-  min?: number;
-  max?: number;
-  step?: number;
-  ticks?: number[];
-  orientation?: 'vertical' | 'horizontal';
-  length?: number;
+  disabled?: boolean;
+  format?: (value: number) => ReactNode;
+  id?: string;
   label?: string;
+  length?: number;
+  max?: number;
   meter?: MeterValue;
   meterProps?: Partial<Omit<MeterProps, 'value' | 'orientation' | 'length'>>;
-  format?: (value: number) => ReactNode;
+  min?: number;
+  orientation?: 'vertical' | 'horizontal';
   showValue?: boolean;
-  disabled?: boolean;
-  id?: string;
-  className?: string;
+  step?: number;
+  ticks?: number[];
+  unit?: 'db' | 'percent';
+  value?: number;
+  onChange?: (value: number) => void;
 }
 ```
 
@@ -614,22 +611,22 @@ Props:
 
 ```ts
 export interface KnobProps {
-  value?: number;
-  defaultValue?: number;
-  onChange?: (value: number) => void;
-  min?: number;
-  max?: number;
-  step?: number;
-  bipolar?: boolean;
-  layout?: 'stack' | 'inline';
-  label?: string;
   'aria-label'?: string;
-  format?: (value: number) => ReactNode;
-  showValue?: boolean;
-  size?: 'sm' | 'md' | 'lg';
-  disabled?: boolean;
-  id?: string;
+  bipolar?: boolean;
   className?: string;
+  defaultValue?: number;
+  disabled?: boolean;
+  format?: (value: number) => ReactNode;
+  id?: string;
+  label?: string;
+  layout?: 'stack' | 'inline';
+  max?: number;
+  min?: number;
+  showValue?: boolean;
+  size?: KnobSize;
+  step?: number;
+  value?: number;
+  onChange?: (value: number) => void;
 }
 ```
 
@@ -655,25 +652,25 @@ Props:
 
 ```ts
 export interface MeterProps {
-  value: MeterValue;
-  unit?: 'db' | 'linear';
-  min?: number;
-  max?: number;
-  orientation?: 'vertical' | 'horizontal';
-  segments?: number;
-  length?: number;
-  thickness?: number;
-  warnAt?: number;
-  clipAt?: number;
-  peak?: boolean;
-  peakHold?: number;
-  peakDecay?: number;
-  peakStyle?: 'cell' | 'tick';
-  clip?: boolean;
-  onClipReset?: () => void;
-  labels?: boolean;
-  label?: string;
   className?: string;
+  clip?: boolean;
+  clipAt?: number;
+  label?: string;
+  labels?: boolean;
+  length?: number;
+  max?: number;
+  min?: number;
+  orientation?: 'vertical' | 'horizontal';
+  peak?: boolean;
+  peakDecay?: number;
+  peakHold?: number;
+  peakStyle?: 'cell' | 'tick';
+  segments?: number;
+  thickness?: number;
+  unit?: 'db' | 'linear';
+  value: MeterValue;
+  warnAt?: number;
+  onClipReset?: () => void;
 }
 ```
 
@@ -701,20 +698,20 @@ Props:
 
 ```ts
 export interface SendMatrixProps {
-  rows: SendMatrixRow[];
-  columns: SendMatrixColumn[];
-  value?: SendMatrixValue;
-  defaultValue?: SendMatrixValue;
-  onChange?: (next: SendMatrixValue) => void;
-  control?: 'fader' | 'knob';
-  unit?: 'db' | 'percent';
-  master?: Record<string, number>;
-  onMasterChange?: (next: Record<string, number>) => void;
-  masterLabel?: string;
-  onHiddenChange?: (columnId: string, hidden: boolean) => void;
-  rowActions?: (row: SendMatrixRow) => ReactNode;
-  label: string;
   className?: string;
+  columns: SendMatrixColumn[];
+  control?: 'fader' | 'knob';
+  defaultValue?: SendMatrixValue;
+  label: string;
+  master?: Record<string, number>;
+  masterLabel?: string;
+  rowActions?: (row: SendMatrixRow) => ReactNode;
+  rows: SendMatrixRow[];
+  unit?: 'db' | 'percent';
+  value?: SendMatrixValue;
+  onChange?: (next: SendMatrixValue) => void;
+  onHiddenChange?: (columnId: string, hidden: boolean) => void;
+  onMasterChange?: (next: Record<string, number>) => void;
 }
 ```
 
@@ -742,18 +739,18 @@ Props:
 
 ```ts
 export interface SpectrumProps {
-  bins?: number[];
   analyser?: AnalyserNode;
-  sampleRate?: number;
-  mode?: 'bars' | 'line';
-  min?: number;
-  max?: number;
-  fMin?: number;
-  fMax?: number;
   bands?: number;
+  bins?: number[];
+  className?: string;
+  fMax?: number;
+  fMin?: number;
   height?: number;
   label?: string;
-  className?: string;
+  max?: number;
+  min?: number;
+  mode?: 'bars' | 'line';
+  sampleRate?: number;
 }
 ```
 
@@ -778,25 +775,25 @@ Props:
 
 ```ts
 export interface TransportProps {
-  playing?: boolean;
-  defaultPlaying?: boolean;
-  onPlayingChange?: (playing: boolean) => void;
-  recording?: boolean;
-  defaultRecording?: boolean;
-  onRecordingChange?: (recording: boolean) => void;
-  loop?: boolean;
+  className?: string;
+  controls?: TransportControl[];
   defaultLoop?: boolean;
-  onLoopChange?: (loop: boolean) => void;
-  onStop?: () => void;
+  defaultPlaying?: boolean;
+  defaultRecording?: boolean;
+  disabled?: boolean;
+  duration?: number;
+  label?: string;
+  loop?: boolean;
+  playing?: boolean;
+  recording?: boolean;
+  size?: TransportSize;
+  time?: number;
   onBack?: () => void;
   onForward?: () => void;
-  controls?: Array<'back' | 'record' | 'forward' | 'loop'>;
-  time?: number;
-  duration?: number;
-  size?: 'sm' | 'md' | 'lg';
-  label?: string;
-  disabled?: boolean;
-  className?: string;
+  onLoopChange?: (loop: boolean) => void;
+  onPlayingChange?: (playing: boolean) => void;
+  onRecordingChange?: (recording: boolean) => void;
+  onStop?: () => void;
 }
 ```
 
@@ -823,23 +820,23 @@ Props:
 
 ```ts
 export interface WaveformProps {
-  peaks: number[];
-  format?: 'abs' | 'pairs';
-  duration: number;
-  value?: number;
+  className?: string;
+  defaultSelection?: WaveformSelection | null;
   defaultValue?: number;
-  onChange?: (seconds: number) => void;
+  disabled?: boolean;
+  duration: number;
+  format?: 'abs' | 'pairs';
+  height?: number;
+  id?: string;
+  label?: string;
+  peaks: number[];
   selectable?: boolean;
   selection?: WaveformSelection | null;
-  defaultSelection?: WaveformSelection | null;
-  onSelectionChange?: (selection: WaveformSelection | null) => void;
-  step?: number;
-  height?: number;
   showTime?: boolean;
-  label?: string;
-  disabled?: boolean;
-  id?: string;
-  className?: string;
+  step?: number;
+  value?: number;
+  onChange?: (seconds: number) => void;
+  onSelectionChange?: (selection: WaveformSelection | null) => void;
 }
 ```
 
@@ -864,25 +861,25 @@ Props:
 
 ```ts
 export interface XYPadProps {
-  value?: XYValue;
-  defaultValue?: XYValue;
-  onChange?: (value: XYValue) => void;
-  xMin?: number;
-  xMax?: number;
-  yMin?: number;
-  yMax?: number;
-  step?: number;
   bigStep?: number;
-  xLabel?: string;
-  yLabel?: string;
+  className?: string;
+  defaultValue?: XYValue;
+  disabled?: boolean;
   formatX?: (x: number) => string;
   formatY?: (y: number) => string;
-  size?: number;
-  showValue?: boolean;
-  label?: string;
-  disabled?: boolean;
   id?: string;
-  className?: string;
+  label?: string;
+  showValue?: boolean;
+  size?: number;
+  step?: number;
+  value?: XYValue;
+  xLabel?: string;
+  xMax?: number;
+  xMin?: number;
+  yLabel?: string;
+  yMax?: number;
+  yMin?: number;
+  onChange?: (value: XYValue) => void;
 }
 ```
 
@@ -906,21 +903,21 @@ Props:
 
 ```ts
 export interface AgendaProps {
-  events?: ScheduleEvent[];
+  className?: string;
   /** Only list events from this day on. */
   date?: ScheduleDate;
   /** With date, only list this many days. */
   days?: number;
-  /** Names for resourceId. */
-  resources?: ScheduleResource[];
-  /** Events shown first and added by each "Load more". Default 8. */
-  pageSize?: number;
-  onLoadMore?: () => void;
-  onOpen?: (event: ScheduleEvent) => void;
-  now?: ScheduleDate;
+  events?: ScheduleEvent[];
   label?: string;
   locale?: string;
-  className?: string;
+  now?: ScheduleDate;
+  /** Events shown first and added by each "Load more". Default 8. */
+  pageSize?: number;
+  /** Names for resourceId. */
+  resources?: ScheduleResource[];
+  onLoadMore?: () => void;
+  onOpen?: (event: ScheduleEvent) => void;
 }
 ```
 
@@ -947,10 +944,10 @@ Props:
 
 ```ts
 export interface AvatarProps {
-  name?: string;
-  src?: string;
-  size?: 'sm' | 'md' | 'lg';
   className?: string;
+  name?: string;
+  size?: AvatarSize;
+  src?: string;
 }
 ```
 
@@ -971,19 +968,19 @@ Props:
 
 ```ts
 export interface BarChartProps {
-  categories: string[];
-  series?: BarSeries[];
-  data?: number[];
-  name?: string;
-  orientation?: 'vertical' | 'horizontal';
-  height?: number;
-  format?: (value: number) => string;
   axisFormat?: (value: number) => string;
+  categories: string[];
+  className?: string;
+  data?: number[];
+  format?: (value: number) => string;
+  height?: number;
+  label?: string;
   /** BCP 47 tag. Defaults to the GridProvider locale. */
   locale?: string;
+  name?: string;
+  orientation?: 'horizontal' | 'vertical';
+  series?: BarSeries[];
   thresholds?: ChartThreshold[];
-  label?: string;
-  className?: string;
 }
 ```
 
@@ -1011,21 +1008,21 @@ Props:
 
 ```ts
 export interface ChatComposerProps {
-  value?: string;
-  defaultValue?: string;
-  onChange?: (value: string) => void;
-  onSend?: (text: string) => void;
-  onAttach?: () => void;
-  /** Ref to the textarea, to focus it or read the selection. */
-  textareaRef?: Ref<HTMLTextAreaElement>;
   autoFocus?: boolean;
   /** `ChatComposer.Leading`, `.Trailing` and `.Action` slots. */
   children?: ReactNode;
-  placeholder?: string;
+  className?: string;
+  defaultValue?: string;
+  disabled?: boolean;
   label?: string;
   maxRows?: number;
-  disabled?: boolean;
-  className?: string;
+  placeholder?: string;
+  /** Ref to the textarea, to focus it or read the selection. */
+  textareaRef?: Ref<HTMLTextAreaElement>;
+  value?: string;
+  onAttach?: () => void;
+  onChange?: (value: string) => void;
+  onSend?: (text: string) => void;
 }
 ```
 
@@ -1050,16 +1047,16 @@ Props:
 
 ```ts
 export interface ChatMessageProps {
-  author?: string;
-  own?: boolean;
-  time?: string | number | Date;
-  status?: ChatStatus;
   attachments?: ChatAttachment[];
-  grouped?: boolean;
-  locale?: string;
-  className?: string;
+  author?: string;
   /** Message content. `ChatMessage.Actions` renders below the bubble. */
   children?: ReactNode;
+  className?: string;
+  grouped?: boolean;
+  locale?: string;
+  own?: boolean;
+  status?: ChatStatus;
+  time?: string | number | Date;
 }
 ```
 
@@ -1081,15 +1078,15 @@ Props:
 
 ```ts
 export interface ChatThreadProps<M extends ChatThreadItem = ChatMessageData> {
+  /** Text read to screen readers when a message from someone else arrives. Return null to stay silent. */
+  announce?(message: M): string | null;
+  className?: string;
+  height?: number | string;
+  label?: string;
+  locale?: string;
   messages: M[];
   /** Renders each message yourself. Required when messages are not `ChatMessageData`. */
   renderMessage?(message: M, context: ChatThreadContext): ReactNode;
-  /** Text read to screen readers when a message from someone else arrives. Return null to stay silent. */
-  announce?(message: M): string | null;
-  locale?: string;
-  label?: string;
-  height?: number | string;
-  className?: string;
 }
 ```
 
@@ -1113,12 +1110,12 @@ Props:
 
 ```ts
 export interface CodeBlockProps {
+  className?: string;
   code: string;
-  title?: string;
+  copy?: boolean;
   language?: string;
   lineNumbers?: boolean;
-  copy?: boolean;
-  className?: string;
+  title?: string;
 }
 ```
 
@@ -1141,11 +1138,8 @@ Props:
 
 ```ts
 export interface DataListProps {
-  items: {
-    label: ReactNode;
-    value: ReactNode;
-  }[];
   className?: string;
+  items: DataListItem[];
 }
 ```
 
@@ -1192,18 +1186,18 @@ Props:
 
 ```ts
 export interface FlowGraphProps {
-  columns: FlowColumn[];
-  nodes: FlowNode[];
-  edges: FlowEdge[];
-  selected?: string | null;
-  defaultSelected?: string | null;
-  onSelect?: (id: string | null) => void;
-  legend?: FlowLegendItem[];
-  title?: ReactNode;
-  description?: ReactNode;
   actions?: ReactNode;
-  label?: string;
   className?: string;
+  columns: FlowColumn[];
+  defaultSelected?: string | null;
+  description?: ReactNode;
+  edges: FlowEdge[];
+  label?: string;
+  legend?: FlowLegendItem[];
+  nodes: FlowNode[];
+  selected?: string | null;
+  title?: ReactNode;
+  onSelect?: (id: string | null) => void;
 }
 ```
 
@@ -1261,18 +1255,18 @@ Props:
 
 ```ts
 export interface LineChartProps {
-  series: LineSeries[];
-  height?: number;
-  format?: (value: number) => string;
   axisFormat?: (value: number) => string;
-  xFormat?: (x: number, full?: boolean) => string;
+  className?: string;
+  format?: (value: number) => string;
+  height?: number;
+  label?: string;
   /** BCP 47 tag. Defaults to the GridProvider locale. */
   locale?: string;
-  yMin?: number;
-  yMax?: number;
+  series: LineSeries[];
   thresholds?: ChartThreshold[];
-  label?: string;
-  className?: string;
+  xFormat?: (x: number, full?: boolean) => string;
+  yMax?: number;
+  yMin?: number;
 }
 ```
 
@@ -1299,9 +1293,9 @@ Props:
 
 ```ts
 export interface ListProps {
+  className?: string;
   items: ListItem[];
   label?: string;
-  className?: string;
 }
 ```
 
@@ -1322,19 +1316,19 @@ Props:
 
 ```ts
 export interface MonthViewProps {
-  events?: ScheduleEvent[];
+  className?: string;
   /** Any day of the month shown. */
   date?: ScheduleDate;
-  weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  events?: ScheduleEvent[];
+  label?: string;
+  locale?: string;
   /** Events per day before "+N more". Default 3. */
   maxEvents?: number;
   now?: ScheduleDate;
+  weekStart?: ScheduleWeekStart;
   /** Click on a day, with its ISO date. */
   onDayClick?: (date: string) => void;
   onOpen?: (event: ScheduleEvent) => void;
-  label?: string;
-  locale?: string;
-  className?: string;
 }
 ```
 
@@ -1360,21 +1354,21 @@ Props:
 
 ```ts
 export interface ScheduleToolbarProps {
-  view?: ScheduleViewName;
+  /** Days an agenda page covers, used for the title and prev/next. Default 14. */
+  agendaDays?: number;
+  className?: string;
   /** Any day inside the range shown; for agenda, its first day. */
   date?: ScheduleDate;
+  locale?: string;
+  /** What Today goes to. Defaults to the clock. */
+  now?: ScheduleDate;
+  view?: ScheduleViewName;
+  /** Views in the switch. Default all four. */
+  views?: ScheduleViewName[];
+  weekStart?: ScheduleWeekStart;
   /** Called with an ISO date (YYYY-MM-DD). */
   onDateChange?: (date: string) => void;
   onViewChange?: (view: ScheduleViewName) => void;
-  /** Views in the switch. Default all four. */
-  views?: ScheduleViewName[];
-  weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
-  /** Days an agenda page covers, used for the title and prev/next. Default 14. */
-  agendaDays?: number;
-  /** What Today goes to. Defaults to the clock. */
-  now?: ScheduleDate;
-  locale?: string;
-  className?: string;
 }
 ```
 
@@ -1428,14 +1422,14 @@ Props:
 
 ```ts
 export interface SparklineProps {
+  className?: string;
   data: number[];
-  height?: number;
-  showLast?: boolean;
   format?: (value: number) => string;
+  height?: number;
+  label?: string;
   /** BCP 47 tag. Defaults to the GridProvider locale. */
   locale?: string;
-  label?: string;
-  className?: string;
+  showLast?: boolean;
 }
 ```
 
@@ -1460,15 +1454,15 @@ Props:
 
 ```ts
 export interface StatProps {
-  label: ReactNode;
-  value: ReactNode;
-  delta?: ReactNode;
-  trend?: 'up' | 'down' | 'flat';
-  good?: 'up' | 'down';
-  tone?: Tone;
   caption?: ReactNode;
-  sparkline?: ReactNode;
   className?: string;
+  delta?: ReactNode;
+  good?: 'down' | 'up';
+  label: ReactNode;
+  sparkline?: ReactNode;
+  tone?: Tone;
+  trend?: StatTrend;
+  value: ReactNode;
 }
 ```
 
@@ -1492,25 +1486,22 @@ Props:
 
 ```ts
 export interface TableProps<Row extends Record<string, unknown>> {
-  columns: TableColumn<Row>[];
-  rows: Row[];
   caption?: string;
+  className?: string;
+  columns: TableColumn<Row>[];
+  defaultSelected?: RowId[];
+  defaultSort?: TableSort;
   empty?: ReactNode;
-  defaultSort?: {
-    key: string;
-    dir: 'asc' | 'desc';
-  };
+  maxHeight?: number | string;
+  resizable?: boolean;
+  rows: Row[];
   selectable?: boolean;
   selected?: RowId[];
-  defaultSelected?: RowId[];
-  onSelectionChange?: (ids: RowId[]) => void;
-  toolbar?: ReactNode | ((context: TableContext) => ReactNode);
-  resizable?: boolean;
-  onColumnResize?: (key: string, width: number) => void;
   stickyHeader?: boolean;
-  maxHeight?: number | string;
+  toolbar?: ReactNode | ((context: TableContext) => ReactNode);
   virtual?: boolean;
-  className?: string;
+  onColumnResize?: (key: string, width: number) => void;
+  onSelectionChange?: (ids: RowId[]) => void;
 }
 ```
 
@@ -1548,11 +1539,11 @@ Props:
 
 ```ts
 export interface TimelineProps {
+  className?: string;
+  compact?: boolean;
   items: TimelineItem[];
   label?: string;
-  compact?: boolean;
   limit?: number;
-  className?: string;
 }
 ```
 
@@ -1577,19 +1568,19 @@ Props:
 
 ```ts
 export interface TreeProps {
+  className?: string;
+  defaultExpanded?: RowId[];
+  defaultSelected?: RowId | null;
+  expanded?: RowId[];
+  fileIcon?: IconName;
+  folderIcon?: IconName;
   items: TreeNode[];
   label?: string;
-  expanded?: RowId[];
-  defaultExpanded?: RowId[];
-  onExpandedChange?: (expanded: RowId[]) => void;
-  selected?: RowId | null;
-  defaultSelected?: RowId | null;
-  onSelect?: (id: RowId, node: TreeNode) => void;
-  folderIcon?: IconName;
   openIcon?: IconName;
-  fileIcon?: IconName;
   renderLabel?: (node: TreeNode) => ReactNode;
-  className?: string;
+  selected?: RowId | null;
+  onExpandedChange?: (expanded: RowId[]) => void;
+  onSelect?: (id: RowId, node: TreeNode) => void;
 }
 ```
 
@@ -1616,7 +1607,7 @@ Props:
 ```ts
 export interface WeekViewProps extends ScheduleGridProps {
   /** 0 = Sunday, 1 = Monday */
-  weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  weekStart?: ScheduleWeekStart;
 }
 ```
 
@@ -1647,12 +1638,12 @@ Props:
 
 ```ts
 export interface AlertProps {
-  tone?: Tone;
-  role?: 'alert' | 'status' | 'note' | null;
-  title?: ReactNode;
   action?: ReactNode;
-  className?: string;
   children?: ReactNode;
+  className?: string;
+  role?: AlertRole | null;
+  title?: ReactNode;
+  tone?: Tone;
 }
 ```
 
@@ -1675,18 +1666,18 @@ Props:
 
 ```ts
 export interface AlertDialogProps {
-  title: ReactNode;
-  description: ReactNode;
-  trigger?: ReactElement;
-  open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
   actionLabel?: string;
   cancelLabel?: string;
-  destructive?: boolean;
-  onAction?: () => void | Promise<unknown>;
-  width?: number | string;
   children?: ReactNode;
+  defaultOpen?: boolean;
+  description: ReactNode;
+  destructive?: boolean;
+  open?: boolean;
+  title: ReactNode;
+  trigger?: ReactElement;
+  width?: number | string;
+  onAction?: () => void | Promise<unknown>;
+  onOpenChange?: (open: boolean) => void;
 }
 ```
 
@@ -1712,10 +1703,10 @@ Props:
 
 ```ts
 export interface BadgeProps {
-  tone?: Tone;
-  dot?: boolean;
-  className?: string;
   children?: ReactNode;
+  className?: string;
+  dot?: boolean;
+  tone?: Tone;
 }
 ```
 
@@ -1737,15 +1728,15 @@ Props:
 
 ```ts
 export interface BannerProps {
-  tone?: 'neutral' | 'info' | 'warning' | 'danger';
-  title?: ReactNode;
-  icon?: IconName;
   action?: ReactNode;
-  dismissible?: boolean;
-  onDismiss?: () => void;
-  sticky?: boolean;
-  className?: string;
   children?: ReactNode;
+  className?: string;
+  dismissible?: boolean;
+  icon?: IconName;
+  sticky?: boolean;
+  title?: ReactNode;
+  tone?: BannerTone;
+  onDismiss?: () => void;
 }
 ```
 
@@ -1769,11 +1760,11 @@ Props:
 
 ```ts
 export interface EmptyStateProps {
-  title: ReactNode;
-  description?: ReactNode;
-  icon?: IconName;
   action?: ReactNode;
   className?: string;
+  description?: ReactNode;
+  icon?: IconName;
+  title: ReactNode;
 }
 ```
 
@@ -1819,28 +1810,28 @@ Props:
 
 ```ts
 export interface NotificationCenterProps {
-  items: NotificationItem[];
-  onRead?: (id: NotificationId) => void;
-  onUnread?: (id: NotificationId) => void;
-  onReadAll?: () => void;
-  onOpen?: (item: NotificationItem) => void;
-  onLoadMore?: () => void;
-  infinite?: boolean;
-  loading?: boolean;
-  filter?: 'all' | 'unread';
-  defaultFilter?: 'all' | 'unread';
-  onFilterChange?: (filter: 'all' | 'unread') => void;
-  open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
+  align?: 'start' | 'end';
+  className?: string;
   closeOnOpen?: boolean;
-  unreadCount?: number;
+  defaultFilter?: 'all' | 'unread';
+  defaultOpen?: boolean;
+  filter?: 'all' | 'unread';
+  infinite?: boolean;
+  items: NotificationItem[];
   label?: string;
+  loading?: boolean;
   locale?: string;
   now?: Date | number;
-  align?: 'start' | 'end';
+  open?: boolean;
+  unreadCount?: number;
   width?: number | string;
-  className?: string;
+  onFilterChange?: (filter: 'all' | 'unread') => void;
+  onLoadMore?: () => void;
+  onOpen?: (item: NotificationItem) => void;
+  onOpenChange?: (open: boolean) => void;
+  onRead?: (id: NotificationId) => void;
+  onReadAll?: () => void;
+  onUnread?: (id: NotificationId) => void;
 }
 ```
 
@@ -1870,10 +1861,10 @@ Props:
 
 ```ts
 export interface ProgressProps {
-  value?: number;
-  label?: string;
-  tone?: Exclude<Tone, 'neutral'>;
   className?: string;
+  label?: string;
+  tone?: ProgressTone;
+  value?: number;
 }
 ```
 
@@ -1895,9 +1886,9 @@ Props:
 
 ```ts
 export interface SkeletonProps {
-  width?: number | string;
-  height?: number | string;
   className?: string;
+  height?: number | string;
+  width?: number | string;
 }
 ```
 
@@ -1918,9 +1909,9 @@ Props:
 
 ```ts
 export interface SpinnerProps {
-  size?: 'sm' | 'md' | 'lg';
-  label?: string | null;
   className?: string;
+  label?: string | null;
+  size?: SpinnerSize;
 }
 ```
 
@@ -1961,15 +1952,15 @@ Props:
 
 ```ts
 export interface CalendarProps {
-  value?: string;
+  className?: string;
   defaultValue?: string;
-  onChange?: (value: string) => void;
   /** Defaults to the GridProvider locale. */
   locale?: string;
-  weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
-  min?: string;
   max?: string;
-  className?: string;
+  min?: string;
+  value?: string;
+  weekStart?: CalendarWeekStart;
+  onChange?: (value: string) => void;
 }
 ```
 
@@ -1990,16 +1981,19 @@ Import: `import { Form } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface FormProps<V = FormValues, I = V> extends Omit<FormHTMLAttributes<HTMLFormElement>, 'onSubmit' | 'children'> {
+export interface FormProps<V = FormValues, I = V> extends Omit<FormHTMLAttributes<HTMLFormElement>, 'children' | 'onSubmit'> {
+  children?: ReactNode;
   /** Starting values, shaped like `V`; any part may be left out. `reset` returns to them */
   initialValues?: FormInitial<I>;
   /** Form-level check: returns `{ 'field.path': message }`. Runs on every change; keep it synchronous */
   validate?: (values: I) => Record<string, string | undefined> | void;
-  /** Runs when every field is valid. May return a promise; return or throw `{ fieldErrors, formError }` to show server errors */
-  onSubmit: (values: V, helpers: FormHelpers<I>) => void | FormServerErrors | Promise<void | FormServerErrors>;
   /** Wait before an async rule runs after typing (default 300) */
   validateDelay?: number;
-  children?: ReactNode;
+  /**
+   * Runs when every field is valid. May return a promise; return or throw `{ fieldErrors, formError
+   * }` to show server errors
+   */
+  onSubmit: (values: V, helpers: FormHelpers<I>) => void | FormServerErrors | Promise<void | FormServerErrors>;
 }
 ```
 
@@ -2513,13 +2507,13 @@ Props:
 
 ```ts
 export interface GridProviderProps {
-  /** Overrides for built-in texts. Missing keys fall back to English. Use Grid.strings.ptBR for Brazilian Portuguese. */
-  strings?: Partial<GridStrings>;
+  children?: ReactNode;
   /** BCP 47 tag used by date, number and chart components that have no locale prop of their own, e.g. 'pt-BR'. */
   locale?: string;
   /** Masks registered for every `Input.Mask` below, by name. Build them with `defineMasks`. A nested provider adds to its parent's. */
   masks?: Record<string, MaskDefinition>;
-  children?: ReactNode;
+  /** Overrides for built-in texts. Missing keys fall back to English. Use Grid.strings.ptBR for Brazilian Portuguese. */
+  strings?: Partial<GridStrings>;
 }
 ```
 
@@ -2565,17 +2559,17 @@ Props:
 
 ```ts
 export interface AppShellProps {
-  sections: SidebarProps['sections'];
-  header?: ReactNode;
-  footer?: ReactNode;
-  breadcrumb?: BreadcrumbProps['items'];
-  search?: ReactNode;
   actions?: ReactNode;
+  breadcrumb?: BreadcrumbProps['items'];
+  children?: ReactNode;
+  className?: string;
+  footer?: ReactNode;
+  header?: ReactNode;
+  height?: number | string;
   label?: string;
   menuTitle?: string;
-  height?: number | string;
-  className?: string;
-  children?: ReactNode;
+  search?: ReactNode;
+  sections: SidebarProps['sections'];
 }
 ```
 
@@ -2599,13 +2593,14 @@ Props:
 
 ```ts
 export interface CardProps {
-  title?: ReactNode; /** Heading level of the title, 2 to 6. Defaults to 3. */
-  headingLevel?: 2 | 3 | 4 | 5 | 6;
-  description?: ReactNode;
   actions?: ReactNode;
-  footer?: ReactNode;
-  className?: string;
   children?: ReactNode;
+  className?: string;
+  description?: ReactNode;
+  footer?: ReactNode;
+  /** Heading level of the title, 2 to 6. Defaults to 3. */
+  headingLevel?: 2 | 3 | 4 | 5 | 6;
+  title?: ReactNode;
 }
 ```
 
@@ -2627,9 +2622,9 @@ Props:
 
 ```ts
 export interface CardGridProps {
-  minWidth?: number;
-  className?: string;
   children?: ReactNode;
+  className?: string;
+  minWidth?: number;
 }
 ```
 
@@ -2650,10 +2645,10 @@ Props:
 
 ```ts
 export interface CarouselProps {
+  children?: ReactNode;
+  className?: string;
   label?: string;
   slideWidth?: string;
-  className?: string;
-  children?: ReactNode;
 }
 ```
 
@@ -2675,12 +2670,12 @@ Props:
 
 ```ts
 export interface PageHeaderProps {
-  title: ReactNode;
-  description?: ReactNode;
   actions?: ReactNode;
   breadcrumb?: BreadcrumbProps['items'];
-  tabs?: TabsProps;
   className?: string;
+  description?: ReactNode;
+  tabs?: TabsProps;
+  title: ReactNode;
 }
 ```
 
@@ -2703,15 +2698,15 @@ Props:
 
 ```ts
 export interface ResizableProps {
+  children?: ReactNode;
+  className?: string;
+  defaultSizes?: number[];
   direction?: 'horizontal' | 'vertical';
   sizes?: number[];
-  defaultSizes?: number[];
-  onLayout?: (sizes: number[]) => void;
   /** Percent moved by one arrow key press (default 5). */
   step?: number;
-  className?: string;
   style?: CSSProperties;
-  children?: ReactNode;
+  onLayout?: (sizes: number[]) => void;
 }
 ```
 
@@ -2737,8 +2732,8 @@ Props:
 
 ```ts
 export interface SeparatorProps {
-  orientation?: 'horizontal' | 'vertical';
   className?: string;
+  orientation?: 'horizontal' | 'vertical';
 }
 ```
 
@@ -2774,18 +2769,18 @@ Props:
 
 ```ts
 export interface ActionSheetProps {
-  title?: string;
-  label?: string;
-  description?: ReactNode;
   actions: ActionSheetAction[];
   cancelLabel?: string;
-  onSelect?: (action: ActionSheetAction) => void;
-  open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  trigger?: ReactElement;
-  contained?: boolean;
   className?: string;
+  contained?: boolean;
+  defaultOpen?: boolean;
+  description?: ReactNode;
+  label?: string;
+  open?: boolean;
+  title?: string;
+  trigger?: ReactElement;
+  onOpenChange?: (open: boolean) => void;
+  onSelect?: (action: ActionSheetAction) => void;
 }
 ```
 
@@ -2810,13 +2805,13 @@ Props:
 
 ```ts
 export interface AppBarProps {
-  title: string;
-  onBack?: () => void;
-  backLabel?: string;
   actions?: AppBarAction[];
+  backLabel?: string;
+  className?: string;
   large?: boolean;
   scrollRef?: RefObject<HTMLElement>;
-  className?: string;
+  title: string;
+  onBack?: () => void;
 }
 ```
 
@@ -2841,23 +2836,23 @@ Props:
 
 ```ts
 export interface BottomSheetProps {
-  title?: string;
-  label?: string;
-  open?: boolean;
+  children?: ReactNode | ((close: () => void) => ReactNode);
+  className?: string;
+  contained?: boolean;
   defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  snapPoints?: Array<string | number>;
-  snap?: number;
   defaultSnap?: number;
-  onSnapChange?: (index: number) => void;
-  trigger?: ReactElement;
   footer?: ReactNode | ((close: () => void) => ReactNode);
   hideClose?: boolean;
-  contained?: boolean;
+  label?: string;
+  open?: boolean;
   /** Adds padding to the body. */
   padded?: boolean;
-  className?: string;
-  children?: ReactNode | ((close: () => void) => ReactNode);
+  snap?: number;
+  snapPoints?: Array<string | number>;
+  title?: string;
+  trigger?: ReactElement;
+  onOpenChange?: (open: boolean) => void;
+  onSnapChange?: (index: number) => void;
 }
 ```
 
@@ -2886,15 +2881,15 @@ Props:
 
 ```ts
 export interface InstallPromptProps {
-  name?: string;
-  variant?: 'card' | 'sheet';
-  dismissDays?: number;
-  storageKey?: string;
-  platform?: PwaPlatform;
-  demo?: boolean;
-  onInstall?: (outcome: PwaInstallOutcome) => void;
-  onDismiss?: () => void;
   className?: string;
+  demo?: boolean;
+  dismissDays?: number;
+  name?: string;
+  platform?: PwaPlatform;
+  storageKey?: string;
+  variant?: 'card' | 'sheet';
+  onDismiss?: () => void;
+  onInstall?: (outcome: PwaInstallOutcome) => void;
 }
 ```
 
@@ -2923,18 +2918,18 @@ Props:
 
 ```ts
 export interface NotificationPromptProps {
-  title?: string;
+  className?: string;
   description?: string;
-  vapidPublicKey?: string;
-  serviceWorkerUrl?: string;
-  state?: 'default' | 'granted' | 'denied' | 'unsupported' | 'needs-install';
-  platform?: PwaPlatform;
   dismissDays?: number;
+  platform?: PwaPlatform;
+  serviceWorkerUrl?: string;
+  state?: NotificationPromptState;
   storageKey?: string;
+  title?: string;
+  vapidPublicKey?: string;
+  onError?: (error: unknown) => void;
   onPermission?: (permission: PwaPermission) => void;
   onSubscribe?: (subscription: PwaPushSubscription) => void;
-  onError?: (error: unknown) => void;
-  className?: string;
 }
 ```
 
@@ -2963,13 +2958,13 @@ Props:
 
 ```ts
 export interface TabBarProps {
-  items: TabBarItem[];
-  value?: string;
-  defaultValue?: string;
-  onChange?: (value: string) => void;
-  label?: string;
-  fixed?: boolean;
   className?: string;
+  defaultValue?: string;
+  fixed?: boolean;
+  items: TabBarItem[];
+  label?: string;
+  value?: string;
+  onChange?: (value: string) => void;
 }
 ```
 
@@ -2995,13 +2990,9 @@ Props:
 
 ```ts
 export interface BreadcrumbProps {
-  items: {
-    label: ReactNode;
-    href?: string;
-    onClick?: () => void;
-  }[];
-  label?: string;
   className?: string;
+  items: BreadcrumbItem[];
+  label?: string;
 }
 ```
 
@@ -3022,17 +3013,14 @@ Props:
 
 ```ts
 export interface CommandProps {
-  groups: {
-    label?: string;
-    items: CommandItem[];
-  }[];
-  placeholder?: string;
-  emptyText?: string;
-  label?: string;
-  onSelect?: (item: CommandItem) => void;
-  defaultQuery?: string;
   autoFocus?: boolean;
   className?: string;
+  defaultQuery?: string;
+  emptyText?: string;
+  groups: CommandGroup[];
+  label?: string;
+  placeholder?: string;
+  onSelect?: (item: CommandItem) => void;
 }
 ```
 
@@ -3055,11 +3043,11 @@ Props:
 
 ```ts
 export interface MenubarProps {
-  menus: MenubarMenu[];
-  label?: string;
+  className?: string;
   /** Index of the menu that starts open. */
   defaultOpen?: number;
-  className?: string;
+  label?: string;
+  menus: MenubarMenu[];
 }
 ```
 
@@ -3084,11 +3072,11 @@ Props:
 
 ```ts
 export interface NavigationMenuProps {
-  items: NavigationItem[];
-  label?: string;
+  className?: string;
   /** Index of the item whose panel starts open. */
   defaultOpen?: number;
-  className?: string;
+  items: NavigationItem[];
+  label?: string;
 }
 ```
 
@@ -3114,14 +3102,14 @@ Props:
 
 ```ts
 export interface PaginationProps {
-  pageCount: number;
-  page?: number;
-  defaultPage?: number;
-  onChange?: (page: number) => void;
-  label?: string;
-  previousLabel?: string;
-  nextLabel?: string;
   className?: string;
+  defaultPage?: number;
+  label?: string;
+  nextLabel?: string;
+  page?: number;
+  pageCount: number;
+  previousLabel?: string;
+  onChange?: (page: number) => void;
 }
 ```
 
@@ -3143,14 +3131,11 @@ Props:
 
 ```ts
 export interface SidebarProps {
-  sections: {
-    label?: string;
-    items: SidebarItem[];
-  }[];
-  header?: ReactNode;
-  footer?: ReactNode;
-  label?: string;
   className?: string;
+  footer?: ReactNode;
+  header?: ReactNode;
+  label?: string;
+  sections: SidebarSection[];
 }
 ```
 
@@ -3174,14 +3159,14 @@ Props:
 
 ```ts
 export interface StepperProps {
-  steps: StepperStep[];
+  className?: string;
   /** Index of the current step. Earlier steps are complete. */
   current: number;
+  label?: string;
   orientation?: 'horizontal' | 'vertical';
+  steps: StepperStep[];
   /** Called with the index of a completed step; only completed steps are clickable. */
   onStepClick?: (index: number) => void;
-  label?: string;
-  className?: string;
 }
 ```
 
@@ -3206,12 +3191,12 @@ Props:
 
 ```ts
 export interface TabsProps {
-  items: TabItem[];
-  value?: string;
-  defaultValue?: string;
-  onChange?: (value: string) => void;
-  label?: string;
   className?: string;
+  defaultValue?: string;
+  items: TabItem[];
+  label?: string;
+  value?: string;
+  onChange?: (value: string) => void;
 }
 ```
 
@@ -3234,16 +3219,16 @@ Props:
 
 ```ts
 export interface DialogProps {
-  title: ReactNode;
+  alert?: boolean;
+  children?: ReactNode;
+  defaultOpen?: boolean;
   description?: ReactNode;
   footer?: ReactNode | ((close: () => void) => ReactNode);
-  trigger?: ReactElement;
   open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  alert?: boolean;
+  title: ReactNode;
+  trigger?: ReactElement;
   width?: number | string;
-  children?: ReactNode;
+  onOpenChange?: (open: boolean) => void;
 }
 ```
 
@@ -3267,16 +3252,16 @@ Props:
 
 ```ts
 export interface HoverCardProps {
-  trigger: ReactElement;
-  children: ReactNode;
-  open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  openDelay?: number;
-  closeDelay?: number;
   align?: 'start' | 'end';
-  width?: number | string;
+  children: ReactNode;
   className?: string;
+  closeDelay?: number;
+  defaultOpen?: boolean;
+  open?: boolean;
+  openDelay?: number;
+  trigger: ReactElement;
+  width?: number | string;
+  onOpenChange?: (open: boolean) => void;
 }
 ```
 
@@ -3300,13 +3285,13 @@ Props:
 
 ```ts
 export interface PopoverProps {
-  trigger: ReactElement;
-  label?: string;
   align?: 'start' | 'end';
-  width?: number | string;
-  openOn?: 'click' | 'hover';
-  defaultOpen?: boolean;
   children?: ReactNode;
+  defaultOpen?: boolean;
+  label?: string;
+  openOn?: 'click' | 'hover';
+  trigger: ReactElement;
+  width?: number | string;
 }
 ```
 
@@ -3352,11 +3337,11 @@ Props:
 
 ```ts
 export interface TooltipProps {
-  content: ReactNode;
-  side?: 'top' | 'bottom';
-  delay?: number;
-  defaultOpen?: boolean;
   children: ReactElement;
+  content: ReactNode;
+  defaultOpen?: boolean;
+  delay?: number;
+  side?: 'top' | 'bottom';
 }
 ```
 
@@ -3378,28 +3363,28 @@ Props:
 
 ```ts
 export interface PixPaymentProps {
-  /** A ready "copia e cola" string. When omitted, it is built from the fields below. */
-  payload?: string;
-  pixKey?: string;
-  name?: string;
-  city?: string;
   amount?: number | string;
-  txid?: string;
+  city?: string;
+  className?: string;
   description?: string;
   /** Date, timestamp in ms or ISO string. Shows a countdown and expires the code at zero. */
   expiresAt?: Date | number | string;
+  name?: string;
   /** Fixes the clock for the countdown (no timer runs). Useful for tests and still previews. */
   now?: Date | number | string;
+  /** A ready "copia e cola" string. When omitted, it is built from the fields below. */
+  payload?: string;
+  pixKey?: string;
+  /** QR size in px. Defaults to 192. */
+  size?: number;
   /** Controlled status. Without it the code is waiting until the countdown ends. */
-  status?: 'waiting' | 'paid' | 'expired';
+  status?: PixPaymentStatus;
+  txid?: string;
   onCopy?: (payload: string) => void;
   /** Called once when the countdown reaches zero. */
   onExpire?: () => void;
   /** Called by the "Generate new code" button of the expired state. */
   onRegenerate?: () => void;
-  /** QR size in px. Defaults to 192. */
-  size?: number;
-  className?: string;
 }
 ```
 
@@ -3426,12 +3411,12 @@ Props:
 
 ```ts
 export interface QrCodeProps {
-  value: string;
-  /** Width and height in px, quiet zone included. Defaults to 192. */
-  size?: number;
+  className?: string;
   /** Accessible name. Defaults to the built-in text. */
   label?: string;
-  className?: string;
+  /** Width and height in px, quiet zone included. Defaults to 192. */
+  size?: number;
+  value: string;
 }
 ```
 

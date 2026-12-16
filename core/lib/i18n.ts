@@ -340,44 +340,61 @@ export const STRINGS = [
   ['schedule.weekLabel', 'Week schedule', 'Agenda da semana'],
   ['schedule.dayLabel', 'Day schedule', 'Agenda do dia'],
   ['schedule.monthLabel', 'Month calendar', 'Calendário do mês'],
-  ['schedule.agendaLabel', 'Agenda', 'Compromissos'],
-] as const;
+  ['schedule.agendaLabel', 'Agenda', 'Compromissos']
+] as const
 
 /** Every built-in text key of the library. */
-export type GridStringKey = (typeof STRINGS)[number][0];
+export type GridStringKey = (typeof STRINGS)[number][0]
 
 /** Every built-in text of the library, by key. */
-export type GridStrings = Record<GridStringKey, string>;
+export type GridStrings = Record<GridStringKey, string>
 
 /** A dictionary passed to GridProvider: some or all keys. */
-export type GridStringsInput = Partial<Record<GridStringKey, string>>;
+export type GridStringsInput = Partial<Record<GridStringKey, string>>
 
-export type FormatVars = Record<string, string | number | null | undefined>;
+export type FormatVars = Record<string, string | number | null | undefined>
 
 /** t(key), t(key, fallback) or t(key, vars). */
-export type Translate = (key: GridStringKey, arg?: string | FormatVars) => string;
+export type Translate = (key: GridStringKey, arg?: string | FormatVars) => string
 
-type PluralKey = { [K in GridStringKey]: K extends `${infer B}.one` ? B : never }[GridStringKey];
+type PluralKey = { [K in GridStringKey]: K extends `${infer B}.one` ? B : never }[GridStringKey]
 
-function table(col: 1 | 2): GridStrings {
-  const r: Partial<GridStrings> = {};
-  for (const row of STRINGS) r[row[0]] = row[col];
-  return r as GridStrings;
+function table(column: 1 | 2): GridStrings {
+  const strings: Partial<GridStrings> = {}
+
+  for (const row of STRINGS) {
+    strings[row[0]] = row[column]
+  }
+
+  return strings as GridStrings
 }
 
-export const STR_EN: GridStrings = table(1);
-export const STR_PT_BR: GridStrings = table(2);
+export const STR_EN: GridStrings = table(1)
 
-export const gridStrings: { en: GridStrings; ptBR: GridStrings } = { en: STR_EN, ptBR: STR_PT_BR };
+export const STR_PT_BR: GridStrings = table(2)
+
+export const gridStrings: { en: GridStrings; ptBR: GridStrings } = {
+  en: STR_EN,
+  ptBR: STR_PT_BR
+}
 
 // Replaces {name} placeholders in str with vars.name; unknown names stay as written.
 export function gridFmt(str: string, vars?: FormatVars): string {
-  return String(str).replace(/\{(\w+)\}/g, (m, k: string) => {
-    const v = vars ? vars[k] : undefined;
-    return v != null ? String(v) : m;
-  });
+  return String(str).replace(/\{(\w+)\}/g, (match, name: string) => {
+    const value = vars ? vars[name] : undefined
+
+    return value != null ? String(value) : match
+  })
 }
 
-export function notifyPlural(t: Translate, key: PluralKey, n: number, one: string, other: string): string {
-  return gridFmt(n === 1 ? t(`${key}.one`, one) : t(key, other), { n });
+export function notifyPlural(t: Translate, key: PluralKey, count: number, one: string, other: string): string {
+  if (count === 1) {
+    const text = t(`${key}.one`, one)
+
+    return gridFmt(text, { n: count })
+  }
+
+  const text = t(key, other)
+
+  return gridFmt(text, { n: count })
 }

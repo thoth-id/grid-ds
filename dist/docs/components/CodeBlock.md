@@ -8,12 +8,12 @@ Props:
 
 ```ts
 export interface CodeBlockProps {
+  className?: string;
   code: string;
-  title?: string;
+  copy?: boolean;
   language?: string;
   lineNumbers?: boolean;
-  copy?: boolean;
-  className?: string;
+  title?: string;
 }
 ```
 

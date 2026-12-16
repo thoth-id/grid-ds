@@ -8,17 +8,14 @@ Props:
 
 ```ts
 export interface CommandProps {
-  groups: {
-    label?: string;
-    items: CommandItem[];
-  }[];
-  placeholder?: string;
-  emptyText?: string;
-  label?: string;
-  onSelect?: (item: CommandItem) => void;
-  defaultQuery?: string;
   autoFocus?: boolean;
   className?: string;
+  defaultQuery?: string;
+  emptyText?: string;
+  groups: CommandGroup[];
+  label?: string;
+  placeholder?: string;
+  onSelect?: (item: CommandItem) => void;
 }
 ```
 

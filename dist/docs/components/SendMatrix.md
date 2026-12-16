@@ -8,20 +8,20 @@ Props:
 
 ```ts
 export interface SendMatrixProps {
-  rows: SendMatrixRow[];
-  columns: SendMatrixColumn[];
-  value?: SendMatrixValue;
-  defaultValue?: SendMatrixValue;
-  onChange?: (next: SendMatrixValue) => void;
-  control?: 'fader' | 'knob';
-  unit?: 'db' | 'percent';
-  master?: Record<string, number>;
-  onMasterChange?: (next: Record<string, number>) => void;
-  masterLabel?: string;
-  onHiddenChange?: (columnId: string, hidden: boolean) => void;
-  rowActions?: (row: SendMatrixRow) => ReactNode;
-  label: string;
   className?: string;
+  columns: SendMatrixColumn[];
+  control?: 'fader' | 'knob';
+  defaultValue?: SendMatrixValue;
+  label: string;
+  master?: Record<string, number>;
+  masterLabel?: string;
+  rowActions?: (row: SendMatrixRow) => ReactNode;
+  rows: SendMatrixRow[];
+  unit?: 'db' | 'percent';
+  value?: SendMatrixValue;
+  onChange?: (next: SendMatrixValue) => void;
+  onHiddenChange?: (columnId: string, hidden: boolean) => void;
+  onMasterChange?: (next: Record<string, number>) => void;
 }
 ```
 

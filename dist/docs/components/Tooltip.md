@@ -8,11 +8,11 @@ Props:
 
 ```ts
 export interface TooltipProps {
-  content: ReactNode;
-  side?: 'top' | 'bottom';
-  delay?: number;
-  defaultOpen?: boolean;
   children: ReactElement;
+  content: ReactNode;
+  defaultOpen?: boolean;
+  delay?: number;
+  side?: 'top' | 'bottom';
 }
 ```
 

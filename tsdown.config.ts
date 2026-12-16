@@ -1,26 +1,37 @@
-import { defineConfig } from 'tsdown';
+import { defineConfig } from 'tsdown'
 
-const deps = { neverBundle: ['react', 'react-dom'] };
+const deps = {
+  neverBundle: ['react', 'react-dom']
+}
 
 export default defineConfig([
   {
-    entry: { bundle: 'react/global.ts' },
-    format: 'iife',
-    platform: 'browser',
-    target: 'es2018',
+    clean: false,
     deps,
     dts: false,
-    clean: false,
-    outputOptions: { entryFileNames: '[name].js', globals: { react: 'React', 'react-dom': 'ReactDOM' } },
+    entry: { bundle: 'react/global.ts' },
+    format: 'iife',
+    outputOptions: {
+      entryFileNames: '[name].js',
+      globals: {
+        react: 'React',
+        'react-dom': 'ReactDOM'
+      }
+    },
+    platform: 'browser',
+    target: 'es2018'
   },
   {
-    entry: { index: 'react/index.ts' },
-    format: 'esm',
-    platform: 'browser',
-    target: 'es2018',
+    clean: false,
     deps,
     dts: true,
-    clean: false,
-    outputOptions: { entryFileNames: '[name].js', banner: "'use client';" },
-  },
-]);
+    entry: { index: 'react/index.ts' },
+    format: 'esm',
+    outputOptions: {
+      banner: "'use client';",
+      entryFileNames: '[name].js'
+    },
+    platform: 'browser',
+    target: 'es2018'
+  }
+])

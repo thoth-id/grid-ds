@@ -153,5 +153,5 @@ export const fontIconNames = [
   'volume_off',
   'volume_up',
   'web',
-  'web_asset',
-] as const;
+  'web_asset'
+] as const

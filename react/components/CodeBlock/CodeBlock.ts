@@ -1,45 +1,103 @@
-import { copyText } from '../../../core/lib/clipboard';
-import { cx } from '../../../core/lib/utils';
-import { Button } from '../Button/Button';
-import { useT } from '../../shared/i18n';
-import { h, useEffect, useRef, useState } from '../../shared/react';
-import type { CSSProperties, ReactElement } from 'react';
+import { copyText } from '../../../core/lib/clipboard'
+import { cx } from '../../../core/lib/utils'
+import { Button } from '../Button/Button'
+import { useT } from '../../shared/i18n'
+import { h, useEffect, useRef, useState } from '../../shared/react'
+import type { CSSProperties, ReactElement } from 'react'
 
 export interface CodeBlockProps {
-  code: string;
-  title?: string;
-  language?: string;
-  lineNumbers?: boolean;
-  copy?: boolean;
-  className?: string;
+  className?: string
+  code: string
+  copy?: boolean
+  language?: string
+  lineNumbers?: boolean
+  title?: string
 }
 
-function CodeBlock(p: CodeBlockProps): ReactElement {
-  const t = useT();
-  const cs = useState(false), copied = cs[0], setCopied = cs[1];
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(function () { return function () { clearTimeout(timer.current); }; }, []);
-  const code = p.code || '';
-  const lines = code.replace(/\n$/, '').split('\n');
-  function copy() {
-    copyText(code).then(function (ok) {
-      if (!ok) return;
-      setCopied(true);
-      clearTimeout(timer.current);
-      timer.current = setTimeout(function () { setCopied(false); }, 1500);
-    });
+const CODE_BLOCK_COPIED_MS = 1500
+
+function renderCodeBlockLine(line: string, index: number): ReactElement {
+  return h('span', {
+    key: index,
+    className: 'gds-cb-line'
+  },
+    line || ' '
+  )
+}
+
+function CodeBlock(props: CodeBlockProps): ReactElement {
+  const {
+    className,
+    code: codeProp,
+    copy,
+    language,
+    lineNumbers,
+    title
+  } = props
+  const code = codeProp || ''
+  const t = useT()
+  const [isCopied, setIsCopied] = useState(false)
+  const timerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const lines = code.replace(/\n$/, '').split('\n')
+  const hasCopy = copy !== false
+  const hasHead = Boolean(title) || hasCopy
+  const copiedLabel = t('extras.code.copied', 'Copied')
+  const style = { '--gds-ln': String(lines.length).length } as CSSProperties
+
+  useEffect(() => {
+    return () => {
+      clearTimeout(timerRef.current)
+    }
+  }, [])
+
+  function onCopy(): void {
+    copyText(code).then((isOk) => {
+      if (!isOk) {
+        return
+      }
+
+      setIsCopied(true)
+      clearTimeout(timerRef.current)
+      timerRef.current = setTimeout(() => {
+        setIsCopied(false)
+      }, CODE_BLOCK_COPIED_MS)
+    })
   }
-  const copyOn = p.copy !== false;
-  return h('figure', { className: cx('gds-cb', p.lineNumbers && 'has-lines', p.className) },
-    (p.title || copyOn) && h('figcaption', { className: 'gds-cb-head' },
-      h('span', { className: 'gds-cb-title' }, p.title),
-      copyOn && h(Button, { size: 'sm', variant: 'ghost', icon: copied ? 'check' : 'content_copy', onClick: copy }, copied ? t('extras.code.copied', 'Copied') : t('extras.code.copy', 'Copy')),
-      h('span', { className: 'gds-sr', role: 'status' }, copied ? t('extras.code.copied', 'Copied') : '')),
-    h('div', { className: 'gds-cb-scroll gds-scroll', tabIndex: 0, role: 'region', 'aria-label': p.title || t('extras.code.label', 'Code') },
-      h('pre', { className: 'gds-cb-pre', style: { '--gds-ln': String(lines.length).length } as CSSProperties },
-        h('code', { className: p.language ? 'language-' + p.language : undefined }, lines.map(function (l, i) {
-          return h('span', { key: i, className: 'gds-cb-line' }, l || ' ');
-        })))));
+
+  return h('figure', { className: cx('gds-cb', lineNumbers && 'has-lines', className) },
+    hasHead && h('figcaption', { className: 'gds-cb-head' },
+      h('span', { className: 'gds-cb-title' }, title),
+      hasCopy && h(Button, {
+        icon: isCopied ? 'check' : 'content_copy',
+        size: 'sm',
+        variant: 'ghost',
+        onClick: onCopy
+      },
+        isCopied ? copiedLabel : t('extras.code.copy', 'Copy')
+      ),
+      h('span', {
+        className: 'gds-sr',
+        role: 'status'
+      },
+        isCopied ? copiedLabel : ''
+      )
+    ),
+    h('div', {
+      'aria-label': title || t('extras.code.label', 'Code'),
+      className: 'gds-cb-scroll gds-scroll',
+      role: 'region',
+      tabIndex: 0
+    },
+      h('pre', {
+        className: 'gds-cb-pre',
+        style
+      },
+        h('code', { className: language ? 'language-' + language : undefined },
+          lines.map(renderCodeBlockLine)
+        )
+      )
+    )
+  )
 }
 
-export { CodeBlock };
+export { CodeBlock }

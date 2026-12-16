@@ -1,103 +1,299 @@
-import { COLOR_HEX, COLOR_PRESETS, colorHex, colorHsv, colorNorm } from '../../../core/lib/color';
-import type { Hsv } from '../../../core/lib/color';
-import { clamp } from '../../../core/lib/utils';
-import { Input } from '../Input/Input';
-import { useControlled } from '../../shared/hooks';
-import { useT } from '../../shared/i18n';
-import { inputField, inputHidden, inputId } from '../../shared/input';
-import type { InputAffixProps, InputBaseProps } from '../../shared/input';
-import { pickerName, pickerShell, pickerState, pickerTrigger } from '../../shared/pickers';
-import { h, useEffect, useRef, useState } from '../../shared/react';
-import type { ChangeEvent, ForwardRefExoticComponent, KeyboardEvent, PointerEvent, RefAttributes, RefObject } from 'react';
+import { COLOR_HEX, COLOR_PRESETS, colorHex, colorHsv, colorNorm } from '../../../core/lib/color'
+import type { Hsv } from '../../../core/lib/color'
+import { clamp } from '../../../core/lib/utils'
+import { Input } from '../Input/Input'
+import { useControlled } from '../../shared/hooks'
+import { useT } from '../../shared/i18n'
+import { inputField, inputHidden, inputId } from '../../shared/input'
+import type { InputAffixProps, InputBaseProps } from '../../shared/input'
+import { pickerName, pickerShell, pickerState, pickerTrigger } from '../../shared/pickers'
+import { h, useEffect, useRef, useState } from '../../shared/react'
+import type {
+  ChangeEvent,
+  ForwardedRef,
+  ForwardRefExoticComponent,
+  KeyboardEvent,
+  PointerEvent,
+  ReactElement,
+  RefAttributes,
+  RefObject
+} from 'react'
 
-export type InputColorProps = InputBaseProps<string, HTMLButtonElement, InputAffixProps & {
+export interface InputColorOwnProps extends InputAffixProps {
+  defaultOpen?: boolean
   /** Swatches in the popover, as #rrggbb. 8 fit one row. */
-  presets?: string[];
-  defaultOpen?: boolean;
-}>;
+  presets?: string[]
+}
 
-const InputColor: ForwardRefExoticComponent<InputColorProps & RefAttributes<HTMLButtonElement>> = inputField<string, HTMLButtonElement, InputColorProps>(function InputColor(p, ref) {
-  const t = useT();
-  const id = inputId(p);
-  const vs = useControlled(p.value, colorNorm(p.defaultValue, '#111111')), value = colorNorm(vs[0], '#111111'), setValue = vs[1];
-  const hs = useState(function () { return colorHsv(value); }), hsv = hs[0], setHsv = hs[1];
-  const ts = useState(value), text = ts[0], setText = ts[1];
-  const st = pickerState(p, ref);
-  const area = useRef<HTMLDivElement>(null), hue = useRef<HTMLDivElement>(null);
+export type InputColorProps = InputBaseProps<string, HTMLButtonElement, InputColorOwnProps>
 
-  useEffect(function () {
-    if (value !== colorHex(hsv)) setHsv(colorHsv(value));
-    setText(value);
-  }, [value]);
+type InputColorDragHandler = (event: PointerEvent<HTMLDivElement>, rect: DOMRect) => void
 
-  function commit(c: Hsv) {
-    if (p.locked) return;
-    const x = colorHex(c);
-    setHsv(c);
-    setValue(x);
-    setText(x);
-    if (p.onValueChange) p.onValueChange(x);
-  }
-  function drag(r: RefObject<HTMLDivElement | null>, fn: (e: PointerEvent<HTMLDivElement>, r: DOMRect) => void) {
-    return {
-      onPointerDown: function (e: PointerEvent<HTMLDivElement>) { if (!r.current) return; r.current.setPointerCapture(e.pointerId); fn(e, r.current.getBoundingClientRect()); },
-      onPointerMove: function (e: PointerEvent<HTMLDivElement>) { if (r.current && e.buttons & 1) fn(e, r.current.getBoundingClientRect()); }
-    };
-  }
-  function onArea(e: PointerEvent<HTMLDivElement>, r: DOMRect) { commit({ h: hsv.h, s: clamp((e.clientX - r.left) / r.width), v: 1 - clamp((e.clientY - r.top) / r.height) }); }
-  function onHue(e: PointerEvent<HTMLDivElement>, r: DOMRect) { commit({ h: Math.min(359.9, clamp((e.clientX - r.left) / r.width) * 360), s: hsv.s, v: hsv.v }); }
-  function areaKey(e: KeyboardEvent<HTMLDivElement>) {
-    const steps: Record<string, number[] | undefined> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
-    const d = steps[e.key];
-    if (!d) return;
-    e.preventDefault();
-    const m = e.shiftKey ? 0.1 : 0.01;
-    commit({ h: hsv.h, s: clamp(hsv.s + d[0] * m), v: clamp(hsv.v + d[1] * m) });
-  }
-  function hueKey(e: KeyboardEvent<HTMLDivElement>) {
-    const steps: Record<string, number | undefined> = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 };
-    const d = steps[e.key];
-    if (!d) return;
-    e.preventDefault();
-    commit({ h: (hsv.h + d * (e.shiftKey ? 10 : 1) + 360) % 360, s: hsv.s, v: hsv.v });
-  }
-  const pure = colorHex({ h: hsv.h, s: 1, v: 1 });
+const INPUT_COLOR_DEFAULT = '#111111'
 
-  const trigger = pickerTrigger(p, id, st,
-    h('span', { className: 'gds-color-val' }, h('span', { className: 'gds-swatch', style: { background: value } }), h('span', { className: 'gds-mono' }, value)),
-    'caret');
-  const pop = st.open && h('div', { id: id + '-pop', className: 'gds-pop gds-color', role: 'dialog', ...pickerName(p, id, t('colorPicker.label')) },
+const INPUT_COLOR_AREA_STEPS: Record<string, number[] | undefined> = {
+  ArrowDown: [0, -1],
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, 1]
+}
+
+const INPUT_COLOR_HUE_STEPS: Record<string, number | undefined> = {
+  ArrowDown: -1,
+  ArrowLeft: -1,
+  ArrowRight: 1,
+  ArrowUp: 1
+}
+
+function getInputColorDrag(
+  ref: RefObject<HTMLDivElement | null>,
+  handler: InputColorDragHandler
+) {
+  function onPointerDown(event: PointerEvent<HTMLDivElement>): void {
+    if (!ref.current) {
+      return
+    }
+
+    ref.current.setPointerCapture(event.pointerId)
+    handler(event, ref.current.getBoundingClientRect())
+  }
+
+  function onPointerMove(event: PointerEvent<HTMLDivElement>): void {
+    const isPressed = (event.buttons & 1) !== 0
+
+    if (ref.current && isPressed) {
+      handler(event, ref.current.getBoundingClientRect())
+    }
+  }
+
+  return {
+    onPointerDown,
+    onPointerMove
+  }
+}
+
+function InputColorField(
+  props: InputColorProps,
+  ref: ForwardedRef<HTMLButtonElement>
+): ReactElement {
+  const {
+    defaultValue,
+    disabled,
+    locked,
+    name,
+    presets,
+    value: controlledValue,
+    onValueChange
+  } = props
+  const t = useT()
+  const id = inputId(props)
+  const [rawValue, setValue] = useControlled(controlledValue, colorNorm(defaultValue, INPUT_COLOR_DEFAULT))
+  const value = colorNorm(rawValue, INPUT_COLOR_DEFAULT)
+  const [hsv, setHsv] = useState(() => colorHsv(value))
+  const [text, setText] = useState(value)
+  const state = pickerState(props, ref)
+  const areaRef = useRef<HTMLDivElement>(null)
+  const hueRef = useRef<HTMLDivElement>(null)
+  const pure = colorHex({
+    h: hsv.h,
+    s: 1,
+    v: 1
+  })
+  const saturation = Math.round(hsv.s * 100)
+  const brightness = Math.round(hsv.v * 100)
+
+  useEffect(() => {
+    if (value !== colorHex(hsv)) {
+      setHsv(colorHsv(value))
+    }
+
+    setText(value)
+  }, [value])
+
+  function commit(color: Hsv): void {
+    if (locked) {
+      return
+    }
+
+    const hex = colorHex(color)
+
+    setHsv(color)
+    setValue(hex)
+    setText(hex)
+    onValueChange?.(hex)
+  }
+
+  function onArea(event: PointerEvent<HTMLDivElement>, rect: DOMRect): void {
+    commit({
+      h: hsv.h,
+      s: clamp((event.clientX - rect.left) / rect.width),
+      v: 1 - clamp((event.clientY - rect.top) / rect.height)
+    })
+  }
+
+  function onHue(event: PointerEvent<HTMLDivElement>, rect: DOMRect): void {
+    commit({
+      h: Math.min(359.9, clamp((event.clientX - rect.left) / rect.width) * 360),
+      s: hsv.s,
+      v: hsv.v
+    })
+  }
+
+  function onAreaKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
+    const step = INPUT_COLOR_AREA_STEPS[event.key]
+
+    if (!step) {
+      return
+    }
+
+    event.preventDefault()
+
+    const amount = event.shiftKey ? 0.1 : 0.01
+
+    commit({
+      h: hsv.h,
+      s: clamp(hsv.s + step[0] * amount),
+      v: clamp(hsv.v + step[1] * amount)
+    })
+  }
+
+  function onHueKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
+    const step = INPUT_COLOR_HUE_STEPS[event.key]
+
+    if (!step) {
+      return
+    }
+
+    event.preventDefault()
+
+    const amount = event.shiftKey ? 10 : 1
+
+    commit({
+      h: (hsv.h + step * amount + 360) % 360,
+      s: hsv.s,
+      v: hsv.v
+    })
+  }
+
+  function onHexChange(event: ChangeEvent<HTMLInputElement>): void {
+    const typed = event.target.value
+    const hex = typed.charAt(0) === '#' ? typed : `#${typed}`
+
+    setText(typed)
+
+    if (COLOR_HEX.test(hex)) {
+      commit(colorHsv(hex))
+    }
+  }
+
+  function onHexBlur(): void {
+    setText(value)
+  }
+
+  function renderPreset(color: string): ReactElement {
+    function onClick(): void {
+      commit(colorHsv(color))
+    }
+
+    return h('button', {
+      key: color,
+      'aria-label': color,
+      'aria-pressed': colorNorm(color, '') === value,
+      className: 'gds-color-preset',
+      style: { background: color },
+      type: 'button',
+      onClick
+    })
+  }
+
+  const areaDrag = getInputColorDrag(areaRef, onArea)
+  const hueDrag = getInputColorDrag(hueRef, onHue)
+  const swatch = h('span', {
+    className: 'gds-swatch',
+    style: { background: value }
+  })
+  const body = h('span', { className: 'gds-color-val' },
+    swatch,
+    h('span', { className: 'gds-mono' }, value)
+  )
+  const trigger = pickerTrigger(props, id, state, body, 'caret')
+  const popName = pickerName(props, id, t('colorPicker.label'))
+  const areaValueText = t('colorPicker.areaValue', {
+    s: saturation,
+    v: brightness
+  })
+  const pop = state.open && h('div', {
+    ...popName,
+    className: 'gds-pop gds-color',
+    id: `${id}-pop`,
+    role: 'dialog'
+  },
     h('div', {
-      ref: area, className: 'gds-color-area', role: 'slider', tabIndex: 0,
-      'aria-label': t('colorPicker.area'), 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(hsv.s * 100),
-      'aria-valuetext': t('colorPicker.areaValue', { s: Math.round(hsv.s * 100), v: Math.round(hsv.v * 100) }),
-      style: { backgroundColor: pure }, onKeyDown: areaKey, ...drag(area, onArea)
+      ...areaDrag,
+      ref: areaRef,
+      'aria-label': t('colorPicker.area'),
+      'aria-valuemax': 100,
+      'aria-valuemin': 0,
+      'aria-valuenow': saturation,
+      'aria-valuetext': areaValueText,
+      className: 'gds-color-area',
+      role: 'slider',
+      style: { backgroundColor: pure },
+      tabIndex: 0,
+      onKeyDown: onAreaKeyDown
     },
-      h('span', { className: 'gds-color-thumb', style: { left: hsv.s * 100 + '%', top: (1 - hsv.v) * 100 + '%', background: value } })),
+      h('span', {
+        className: 'gds-color-thumb',
+        style: {
+          background: value,
+          left: `${hsv.s * 100}%`,
+          top: `${(1 - hsv.v) * 100}%`
+        }
+      })
+    ),
     h('div', {
-      ref: hue, className: 'gds-color-hue', role: 'slider', tabIndex: 0,
-      'aria-label': t('colorPicker.hue'), 'aria-valuemin': 0, 'aria-valuemax': 360, 'aria-valuenow': Math.round(hsv.h),
-      onKeyDown: hueKey, ...drag(hue, onHue)
+      ...hueDrag,
+      ref: hueRef,
+      'aria-label': t('colorPicker.hue'),
+      'aria-valuemax': 360,
+      'aria-valuemin': 0,
+      'aria-valuenow': Math.round(hsv.h),
+      className: 'gds-color-hue',
+      role: 'slider',
+      tabIndex: 0,
+      onKeyDown: onHueKeyDown
     },
-      h('span', { className: 'gds-color-thumb gds-color-thumb--bar', style: { left: hsv.h / 360 * 100 + '%', background: pure } })),
-    h('div', { className: 'gds-color-presets' }, (p.presets || COLOR_PRESETS).map(function (c) {
-      return h('button', {
-        key: c, type: 'button', className: 'gds-color-preset', 'aria-label': c,
-        'aria-pressed': colorNorm(c, '') === value, style: { background: c },
-        onClick: function () { commit(colorHsv(c)); }
-      });
-    })),
+      h('span', {
+        className: 'gds-color-thumb gds-color-thumb--bar',
+        style: {
+          background: pure,
+          left: `${hsv.h / 360 * 100}%`
+        }
+      })
+    ),
+    h('div', { className: 'gds-color-presets' },
+      (presets || COLOR_PRESETS).map(renderPreset)
+    ),
     h('input', {
-      className: 'gds-input gds-mono', 'aria-label': t('colorPicker.hex'), value: text, spellCheck: false,
-      onChange: function (e: ChangeEvent<HTMLInputElement>) {
-        const s = e.target.value, x = s.charAt(0) === '#' ? s : '#' + s;
-        setText(s);
-        if (COLOR_HEX.test(x)) commit(colorHsv(x));
-      },
-      onBlur: function () { setText(value); }
-    }));
-  return pickerShell(p, id, st, trigger, pop, null, inputHidden(p.name, value, p.disabled));
-}, { empty: '#111111', pick: true });
-Input.Color = InputColor;
+      'aria-label': t('colorPicker.hex'),
+      className: 'gds-input gds-mono',
+      spellCheck: false,
+      value: text,
+      onBlur: onHexBlur,
+      onChange: onHexChange
+    })
+  )
+  const hidden = inputHidden(name, value, disabled)
 
-export { InputColor };
+  return pickerShell(props, id, state, trigger, pop, null, hidden)
+}
+
+const InputColor: ForwardRefExoticComponent<InputColorProps & RefAttributes<HTMLButtonElement>> =
+  inputField<string, HTMLButtonElement, InputColorProps>(InputColorField, {
+    empty: INPUT_COLOR_DEFAULT,
+    pick: true
+  })
+
+Input.Color = InputColor
+
+export { InputColor }

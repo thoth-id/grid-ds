@@ -1742,10 +1742,10 @@
 			"Compromissos"
 		]
 	];
-	function table(col) {
-		const r = {};
-		for (const row of STRINGS) r[row[0]] = row[col];
-		return r;
+	function table(column) {
+		const strings = {};
+		for (const row of STRINGS) strings[row[0]] = row[column];
+		return strings;
 	}
 	const STR_EN = table(1);
 	const gridStrings = {
@@ -1753,13 +1753,14 @@
 		ptBR: table(2)
 	};
 	function gridFmt(str, vars) {
-		return String(str).replace(/\{(\w+)\}/g, (m, k) => {
-			const v = vars ? vars[k] : void 0;
-			return v != null ? String(v) : m;
+		return String(str).replace(/\{(\w+)\}/g, (match, name) => {
+			const value = vars ? vars[name] : void 0;
+			return value != null ? String(value) : match;
 		});
 	}
-	function notifyPlural(t, key, n, one, other) {
-		return gridFmt(n === 1 ? t(`${key}.one`, one) : t(key, other), { n });
+	function notifyPlural(t, key, count, one, other) {
+		if (count === 1) return gridFmt(t(`${key}.one`, one), { n: count });
+		return gridFmt(t(key, other), { n: count });
 	}
 	// core/lib/icon-names.ts
 	const fontIconNames = [
@@ -1945,29 +1946,29 @@
 	};
 	/** The names that autocomplete: the short Grid names and the ones in the icon font list of `core/base.css`. */
 	const iconNames = [...Object.keys(ICONS), ...fontIconNames];
-	const glyphs = ICONS;
+	const ICON_GLYPHS = ICONS;
 	function iconGlyph(name) {
-		var _glyphs$name;
-		return (_glyphs$name = glyphs[name]) !== null && _glyphs$name !== void 0 ? _glyphs$name : name;
+		var _ICON_GLYPHS$name;
+		return (_ICON_GLYPHS$name = ICON_GLYPHS[name]) !== null && _ICON_GLYPHS$name !== void 0 ? _ICON_GLYPHS$name : name;
 	}
 	// core/lib/utils.ts
 	function cx(...names) {
 		return names.filter(Boolean).join(" ");
 	}
-	function omit(o, keys) {
-		const skip = new Set(keys);
-		const r = {};
-		for (const k in o) if (!skip.has(k)) r[k] = o[k];
-		return r;
+	function omit(source, keys) {
+		const skipped = new Set(keys);
+		const result = {};
+		for (const [key, value] of Object.entries(source)) if (!skipped.has(key)) result[key] = value;
+		return result;
 	}
-	function pad(n) {
-		return (n < 10 ? "0" : "") + n;
+	function pad(value) {
+		return (value < 10 ? "0" : "") + value;
 	}
-	function clamp(n) {
-		return Math.max(0, Math.min(1, n));
+	function clamp(value) {
+		return Math.max(0, Math.min(1, value));
 	}
-	function norm(s) {
-		return String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+	function norm(value) {
+		return String(value).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 	}
 	// react/shared/react.ts
 	const h = react.createElement;
@@ -1977,27 +1978,16 @@
 	const useState = react.useState;
 	// react/shared/icon.ts
 	/** A Material Symbols Sharp glyph. Hidden from assistive tech: put a label on the control around it. */
-	function Icon(p) {
+	function Icon(props) {
+		const { className, name, size } = props;
+		const glyph = iconGlyph(name);
 		return h("span", {
-			className: cx("gds-icon", p.className),
 			"aria-hidden": true,
-			style: p.size ? { fontSize: p.size } : void 0
-		}, iconGlyph(p.name));
+			className: cx("gds-icon", className),
+			style: size ? { fontSize: size } : void 0
+		}, glyph);
 	}
 	// core/lib/forms.ts
-	function formIsStandard(src) {
-		return !!src && typeof src === "object" && "~standard" in src && !!src["~standard"] && typeof src["~standard"].validate === "function";
-	}
-	function formSource(src) {
-		if (formIsStandard(src)) return {
-			std: src["~standard"],
-			shape: null
-		};
-		return {
-			std: null,
-			shape: src
-		};
-	}
 	const FORM_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 	const FORM_FOCUSABLE = "input:not([type=hidden]),select,textarea,button,[tabindex]:not([tabindex=\"-1\"])";
 	const FORM_RULE_KEYS = [
@@ -2015,105 +2005,148 @@
 		checking: false,
 		submitting: false
 	};
-	function formHas(o, k) {
-		return Object.prototype.hasOwnProperty.call(o, k);
+	function formIsStandard(source) {
+		if (!source || typeof source !== "object" || !("~standard" in source)) return false;
+		const standard = source["~standard"];
+		if (!standard) return false;
+		return typeof standard.validate === "function";
 	}
-	function formEmpty(v) {
-		return v == null || v === false || typeof v === "string" && !v.trim() || Array.isArray(v) && !v.length;
+	function formSource(source) {
+		if (formIsStandard(source)) return {
+			shape: null,
+			std: source["~standard"]
+		};
+		return {
+			shape: source,
+			std: null
+		};
+	}
+	function formHas(object, key) {
+		return Object.prototype.hasOwnProperty.call(object, key);
+	}
+	function formEmpty(value) {
+		const isBlank = typeof value === "string" && !value.trim();
+		const isEmptyList = Array.isArray(value) && !value.length;
+		return value == null || value === false || isBlank || isEmptyList;
 	}
 	function formJoin(prefix, name) {
-		return prefix ? prefix + (name.charAt(0) === "[" ? "" : ".") + name : name;
+		if (!prefix) return name;
+		return prefix + (name.charAt(0) === "[" ? "" : ".") + name;
 	}
 	function formParts(path) {
-		return String(path).replace(/\[(\d+)\]/g, ".$1").split(".").filter(Boolean).map((k) => /^\d+$/.test(k) ? Number(k) : k);
+		return String(path).replace(/\[(\d+)\]/g, ".$1").split(".").filter(Boolean).map((part) => /^\d+$/.test(part) ? Number(part) : part);
 	}
-	function formGet(obj, path) {
-		const parts = formParts(path);
-		for (let i = 0; i < parts.length; i++) {
-			if (obj == null || typeof obj !== "object") return void 0;
-			obj = Reflect.get(obj, parts[i]);
+	function formGet(object, path) {
+		let current = object;
+		for (const part of formParts(path)) {
+			if (current == null || typeof current !== "object") return;
+			current = Reflect.get(current, part);
 		}
-		return obj;
+		return current;
 	}
-	function formPut(obj, path, value) {
+	function formPut(object, path, value) {
 		const parts = formParts(path);
-		let cur = obj;
+		let current = object;
 		for (let i = 0; i < parts.length - 1; i++) {
-			if (Reflect.get(cur, parts[i]) == null) Reflect.set(cur, parts[i], typeof parts[i + 1] === "number" ? [] : {});
-			cur = Reflect.get(cur, parts[i]);
+			if (Reflect.get(current, parts[i]) == null) {
+				const isNextIndex = typeof parts[i + 1] === "number";
+				Reflect.set(current, parts[i], isNextIndex ? [] : {});
+			}
+			current = Reflect.get(current, parts[i]);
 		}
-		Reflect.set(cur, parts[parts.length - 1], value);
+		Reflect.set(current, parts[parts.length - 1], value);
 	}
-	function formRegExp(src) {
-		if (src instanceof RegExp) return src;
+	function formRegExp(source) {
+		if (source instanceof RegExp) return source;
 		try {
-			return new RegExp(src);
-		} catch (x) {
+			return new RegExp(source);
+		} catch (_unused) {
 			return null;
 		}
 	}
-	function formRule(key, cfg) {
-		if (cfg == null || cfg === false) return null;
-		if (cfg === true) return {};
+	function formRule(key, config) {
+		if (config == null || config === false) return null;
+		if (config === true) return {};
 		if (key === "pattern") {
-			const re = formRegExp(cfg && typeof cfg === "object" && !(cfg instanceof RegExp) ? cfg.value : cfg);
-			return re ? {
-				value: re,
-				message: cfg && typeof cfg === "object" && "message" in cfg ? cfg.message : void 0
-			} : null;
+			const regExp = formRegExp(config && typeof config === "object" && !(config instanceof RegExp) ? config.value : config);
+			if (!regExp) return null;
+			return {
+				message: config && typeof config === "object" && "message" in config ? config.message : void 0,
+				value: regExp
+			};
 		}
-		if (typeof cfg === "string") return key === "required" || key === "email" ? { message: cfg } : { value: cfg };
-		if (typeof cfg === "number" || cfg instanceof RegExp) return { value: cfg };
-		return cfg;
+		if (typeof config === "string") return key === "required" || key === "email" ? { message: config } : { value: config };
+		if (typeof config === "number" || config instanceof RegExp) return { value: config };
+		return config;
 	}
-	function formCompare(v, bound) {
-		if (typeof bound === "string") return String(v) < bound ? -1 : String(v) > bound ? 1 : 0;
-		const n = Number(v);
-		return isNaN(n) ? 0 : n < bound ? -1 : n > bound ? 1 : 0;
+	function formCompare(value, bound) {
+		if (typeof bound === "string") {
+			const text = String(value);
+			if (text < bound) return -1;
+			return text > bound ? 1 : 0;
+		}
+		const number = Number(value);
+		if (isNaN(number)) return 0;
+		if (number < bound) return -1;
+		return number > bound ? 1 : 0;
 	}
-	function formSync(r, v, t) {
-		if (!r) return "";
-		const req = formRule("required", r.required);
-		if (req && formEmpty(v)) return req.message || t("form.required", "This field is required");
-		if (formEmpty(v)) return "";
-		const len = Array.isArray(v) ? v.length : String(v).length;
-		const minLen = formRule("minLength", r.minLength);
-		if (minLen && len < minLen.value) return minLen.message || gridFmt(t("form.minLength", "Enter at least {n} characters"), { n: minLen.value });
-		const maxLen = formRule("maxLength", r.maxLength);
-		if (maxLen && len > maxLen.value) return maxLen.message || gridFmt(t("form.maxLength", "Enter at most {n} characters"), { n: maxLen.value });
-		const min = formRule("min", r.min);
-		if (min && formCompare(v, min.value) < 0) return min.message || gridFmt(t("form.min", "Enter {n} or more"), { n: min.value });
-		const max = formRule("max", r.max);
-		if (max && formCompare(v, max.value) > 0) return max.message || gridFmt(t("form.max", "Enter {n} or less"), { n: max.value });
-		const pattern = formRule("pattern", r.pattern);
-		if (pattern && !pattern.value.test(String(v))) return pattern.message || t("form.pattern", "Invalid format");
-		const email = formRule("email", r.email);
-		if (email && !FORM_EMAIL.test(String(v).trim())) return email.message || t("form.email", "Enter a valid email address");
+	function formSync(rules, value, t) {
+		if (!rules) return "";
+		const required = formRule("required", rules.required);
+		if (required && formEmpty(value)) return required.message || t("form.required", "This field is required");
+		if (formEmpty(value)) return "";
+		const length = Array.isArray(value) ? value.length : String(value).length;
+		const minLength = formRule("minLength", rules.minLength);
+		if (minLength && length < minLength.value) {
+			const template = t("form.minLength", "Enter at least {n} characters");
+			return minLength.message || gridFmt(template, { n: minLength.value });
+		}
+		const maxLength = formRule("maxLength", rules.maxLength);
+		if (maxLength && length > maxLength.value) {
+			const template = t("form.maxLength", "Enter at most {n} characters");
+			return maxLength.message || gridFmt(template, { n: maxLength.value });
+		}
+		const min = formRule("min", rules.min);
+		if (min && formCompare(value, min.value) < 0) {
+			const template = t("form.min", "Enter {n} or more");
+			return min.message || gridFmt(template, { n: min.value });
+		}
+		const max = formRule("max", rules.max);
+		if (max && formCompare(value, max.value) > 0) {
+			const template = t("form.max", "Enter {n} or less");
+			return max.message || gridFmt(template, { n: max.value });
+		}
+		const pattern = formRule("pattern", rules.pattern);
+		if (pattern && !pattern.value.test(String(value))) return pattern.message || t("form.pattern", "Invalid format");
+		const email = formRule("email", rules.email);
+		if (email && !FORM_EMAIL.test(String(value).trim())) return email.message || t("form.email", "Enter a valid email address");
 		return "";
 	}
-	function formAsyncMsg(r, t) {
-		if (typeof r === "string" && r) return r;
-		return r === false ? t("form.invalid", "Invalid value") : "";
+	function formAsyncMsg(result, t) {
+		if (typeof result === "string" && result) return result;
+		return result === false ? t("form.invalid", "Invalid value") : "";
 	}
-	function formCopyRule(out, b, k) {
-		out[k] = b[k];
+	function formCopyRule(target, source, key) {
+		target[key] = source[key];
 	}
-	function formMergeRules(a, b) {
-		const out = { ...a };
-		FORM_RULE_KEYS.forEach((k) => {
-			if (b && b[k] !== void 0) formCopyRule(out, b, k);
-		});
-		return out;
+	function formMergeRules(base, override) {
+		const merged = { ...base };
+		for (const key of FORM_RULE_KEYS) if (override && override[key] !== void 0) formCopyRule(merged, override, key);
+		return merged;
 	}
 	function formIsLeaf(node) {
-		return typeof node === "string" || !!node && typeof node === "object" && !Array.isArray(node) && "type" in node && typeof node.type === "string";
+		if (typeof node === "string") return true;
+		if (!node || typeof node !== "object" || Array.isArray(node)) return false;
+		return "type" in node && typeof node.type === "string";
 	}
 	function formShapeAt(shape, path) {
 		let node = shape;
-		const parts = formParts(path);
-		for (let i = 0; i < parts.length && node != null; i++) if (Array.isArray(node)) node = typeof parts[i] === "number" ? node[0] : void 0;
-		else if (typeof node === "object" && !formIsLeaf(node) && formHas(node, parts[i])) node = Reflect.get(node, parts[i]);
-		else return void 0;
+		for (const part of formParts(path)) {
+			if (node == null) break;
+			if (Array.isArray(node)) node = typeof part === "number" ? node[0] : void 0;
+			else if (typeof node === "object" && !formIsLeaf(node) && formHas(node, part)) node = Reflect.get(node, part);
+			else return;
+		}
 		return node;
 	}
 	function formTypeEmpty(type) {
@@ -2127,547 +2160,599 @@
 	}
 	function formEntry() {
 		return {
-			path: "",
+			asyncErr: null,
+			builtin: "",
+			dirty: false,
 			id: "",
 			label: "",
-			value: void 0,
-			rules: {},
-			builtin: "",
-			seenBuiltin: "",
+			path: "",
 			pick: false,
-			dirty: false,
-			touched: false,
 			revealed: false,
+			rules: {},
+			seenBuiltin: "",
 			serverErr: "",
-			asyncErr: null,
-			validating: false,
-			token: 0,
+			set: null,
 			timer: 0,
-			set: null
+			token: 0,
+			touched: false,
+			validating: false,
+			value: void 0
 		};
 	}
 	function formStore() {
 		return {
-			fields: {},
-			lists: {},
-			ruleCache: {},
-			dead: false,
-			structured: false,
-			extraErr: null,
-			schemaFailed: false,
-			listeners: [],
-			props: {},
-			t: (key) => key,
-			shape: null,
-			std: null,
-			form: null,
-			onReset: null,
-			warned: {},
-			submitting: false,
-			submitCount: 0,
-			formError: "",
-			slots: 0,
 			busy: false,
-			gen: 0,
-			version: 0,
+			dead: false,
 			extra: {},
+			extraErr: null,
 			extraV: -1,
-			schemaErr: {},
-			schemaAsync: false,
-			schemaTok: 0,
-			schemaTimer: 0,
+			fields: {},
 			focus: null,
-			helpers: null
+			form: null,
+			formError: "",
+			gen: 0,
+			helpers: null,
+			listeners: [],
+			lists: {},
+			onReset: null,
+			props: {},
+			ruleCache: {},
+			schemaAsync: false,
+			schemaErr: {},
+			schemaFailed: false,
+			schemaTimer: 0,
+			schemaTok: 0,
+			shape: null,
+			slots: 0,
+			std: null,
+			structured: false,
+			submitCount: 0,
+			submitting: false,
+			t: (key) => key,
+			version: 0,
+			warned: {}
 		};
 	}
-	function formEntries(s) {
-		return Object.keys(s.fields).map((k) => s.fields[k]);
+	function formEntries(store) {
+		return Object.keys(store.fields).map((path) => store.fields[path]);
 	}
-	function formEl(s, e) {
-		return s.form ? s.form.ownerDocument.getElementById(e.id) : null;
+	function formEl(store, entry) {
+		return store.form ? store.form.ownerDocument.getElementById(entry.id) : null;
 	}
-	function formByDom(s, list) {
-		return list.slice().sort((a, b) => {
-			const x = formEl(s, a), y = formEl(s, b);
-			if (!x || !y || x === y) return 0;
-			return x.compareDocumentPosition(y) & 4 ? -1 : 1;
+	function formByDom(store, entries) {
+		return entries.slice().sort((a, b) => {
+			const first = formEl(store, a);
+			const second = formEl(store, b);
+			if (!first || !second || first === second) return 0;
+			return first.compareDocumentPosition(second) & 4 ? -1 : 1;
 		});
 	}
-	function formValues(s) {
-		const out = {};
-		Object.keys(s.lists).sort((a, b) => a.length - b.length).forEach((p) => {
-			if (!Array.isArray(formGet(out, p))) formPut(out, p, []);
-		});
-		formEntries(s).forEach((e) => {
-			formPut(out, e.path, e.value);
-		});
-		return out;
+	function formValues(store) {
+		const values = {};
+		const listPaths = Object.keys(store.lists).sort((a, b) => a.length - b.length);
+		for (const path of listPaths) if (!Array.isArray(formGet(values, path))) formPut(values, path, []);
+		for (const entry of formEntries(store)) formPut(values, entry.path, entry.value);
+		return values;
 	}
-	function formNotify(s, e) {
-		s.listeners.slice().forEach((l) => {
-			if (!e || l.key === "*" || l.key === e) l.fn();
-		});
-	}
-	function formClearTimers(s) {
-		clearTimeout(s.schemaTimer);
-		s.schemaTimer = 0;
-		formEntries(s).forEach((e) => {
-			clearTimeout(e.timer);
-			e.timer = 0;
-			e.token++;
-		});
-		s.schemaTok++;
-	}
-	function formExtra(s) {
-		if (!s.props.validate) return {};
-		if (s.extraV !== s.version) {
-			s.extraErr = null;
-			try {
-				s.extra = s.props.validate(formValues(s)) || {};
-			} catch (x) {
-				s.extra = {};
-				s.extraErr = x;
-				if (typeof console !== "undefined") console.error(x);
-			}
-			s.extraV = s.version;
+	function formNotify(store, entry) {
+		for (const listener of store.listeners.slice()) {
+			const isWildcard = listener.key === "*";
+			const isOwner = listener.key === entry;
+			if (!entry || isWildcard || isOwner) listener.fn();
 		}
-		return s.extra;
 	}
-	function formRuleError(s, e) {
-		const fromExtra = formExtra(s)[e.path];
-		return formSync(e.rules, e.value, s.t) || e.builtin || (typeof fromExtra === "string" ? fromExtra : "");
+	function formClearTimers(store) {
+		clearTimeout(store.schemaTimer);
+		store.schemaTimer = 0;
+		for (const entry of formEntries(store)) {
+			clearTimeout(entry.timer);
+			entry.timer = 0;
+			entry.token++;
+		}
+		store.schemaTok++;
 	}
-	function formMessage(s, e) {
-		if (e.serverErr) return e.serverErr;
-		const m = formRuleError(s, e) || s.schemaErr[e.path] || "";
-		if (m) return m;
-		return e.asyncErr && e.asyncErr.value === e.value ? e.asyncErr.msg : "";
+	function formExtra(store) {
+		if (!store.props.validate) return {};
+		if (store.extraV !== store.version) {
+			store.extraErr = null;
+			try {
+				const values = formValues(store);
+				store.extra = store.props.validate(values) || {};
+			} catch (error) {
+				store.extra = {};
+				store.extraErr = error;
+				if (typeof console !== "undefined") console.error(error);
+			}
+			store.extraV = store.version;
+		}
+		return store.extra;
 	}
-	function formView(s, e) {
-		const m = formMessage(s, e), open = s.submitCount > 0 || e.revealed;
-		const show = !!m && (open || !!e.serverErr);
+	function formRuleError(store, entry) {
+		const fromExtra = formExtra(store)[entry.path];
+		const fromRules = formSync(entry.rules, entry.value, store.t);
+		const fromSchema = typeof fromExtra === "string" ? fromExtra : "";
+		return fromRules || entry.builtin || fromSchema;
+	}
+	function formMessage(store, entry) {
+		if (entry.serverErr) return entry.serverErr;
+		const message = formRuleError(store, entry) || store.schemaErr[entry.path] || "";
+		if (message) return message;
+		if (entry.asyncErr && entry.asyncErr.value === entry.value) return entry.asyncErr.msg;
+		return "";
+	}
+	function formView(store, entry) {
+		const message = formMessage(store, entry);
+		const isOpen = store.submitCount > 0 || entry.revealed;
+		const shouldShow = Boolean(message) && (isOpen || Boolean(entry.serverErr));
 		return {
-			error: show ? m : "",
-			checking: !!e.validating && open && !show,
-			submitting: s.submitting
+			error: shouldShow ? message : "",
+			checking: Boolean(entry.validating) && isOpen && !shouldShow,
+			submitting: store.submitting
 		};
 	}
 	function formShallow(a, b) {
-		for (const k in a) if (a[k] !== b[k]) return false;
-		for (const k in b) if (!(k in a)) return false;
+		for (const key of Object.keys(a)) if (a[key] !== b[key]) return false;
+		for (const key of Object.keys(b)) if (!(key in a)) return false;
 		return true;
 	}
-	function formHasAsync(e) {
-		return typeof e.rules.validate === "function";
+	function formHasAsync(entry) {
+		return typeof entry.rules.validate === "function";
 	}
-	function formRunAsync(s, e) {
-		const v = e.value, tok = ++e.token;
-		function done(msg) {
-			if (e.token === tok) {
-				e.asyncErr = {
-					value: v,
-					msg
+	function formRunAsync(store, entry) {
+		const value = entry.value;
+		const token = ++entry.token;
+		function done(message) {
+			if (entry.token === token) {
+				entry.asyncErr = {
+					msg: message,
+					value
 				};
-				e.validating = false;
-				formNotify(s, e);
+				entry.validating = false;
+				formNotify(store, entry);
 			}
-			return msg;
+			return message;
 		}
-		return Promise.resolve().then(() => e.rules.validate(v, formValues(s))).then((r) => done(formAsyncMsg(r, s.t)), (x) => {
-			const m = typeof x === "object" && x !== null && "message" in x ? x.message : "";
-			return done(typeof m === "string" && m || s.t("form.invalid", "Invalid value"));
-		});
+		function onValidate() {
+			const values = formValues(store);
+			if (!entry.rules.validate) return;
+			return entry.rules.validate(value, values);
+		}
+		function onSuccess(result) {
+			return done(formAsyncMsg(result, store.t));
+		}
+		function onFailure(error) {
+			const message = typeof error === "object" && error !== null && "message" in error ? error.message : "";
+			return done(typeof message === "string" && message || store.t("form.invalid", "Invalid value"));
+		}
+		return Promise.resolve().then(onValidate).then(onSuccess, onFailure);
 	}
-	function formSchedule(s, e, now) {
-		clearTimeout(e.timer);
-		e.timer = 0;
-		if (!formHasAsync(e)) return;
-		e.token++;
-		if (formSync(e.rules, e.value, s.t)) {
-			e.validating = false;
+	function formSchedule(store, entry, isNow) {
+		clearTimeout(entry.timer);
+		entry.timer = 0;
+		if (!formHasAsync(entry)) return;
+		entry.token++;
+		if (formSync(entry.rules, entry.value, store.t)) {
+			entry.validating = false;
 			return;
 		}
-		e.validating = true;
+		entry.validating = true;
 		function fire() {
-			if (formSync(e.rules, e.value, s.t) || e.builtin) {
-				e.validating = false;
-				formNotify(s, e);
+			if (formSync(entry.rules, entry.value, store.t) || entry.builtin) {
+				entry.validating = false;
+				formNotify(store, entry);
 				return;
 			}
-			formRunAsync(s, e);
+			formRunAsync(store, entry);
 		}
-		if (now) fire();
+		function onTimeout() {
+			entry.timer = 0;
+			fire();
+		}
+		if (isNow) fire();
 		else {
-			const wait = s.props.validateDelay != null ? s.props.validateDelay : 300;
-			e.timer = setTimeout(() => {
-				e.timer = 0;
-				fire();
-			}, wait);
+			var _store$props$validate;
+			entry.timer = setTimeout(onTimeout, (_store$props$validate = store.props.validateDelay) !== null && _store$props$validate !== void 0 ? _store$props$validate : 300);
 		}
 	}
 	function formIssueMap(issues) {
-		const out = {};
-		(issues || []).forEach((i) => {
+		const map = {};
+		for (const issue of issues || []) {
 			let path = "";
-			(i.path || []).forEach((seg) => {
-				const k = seg && typeof seg === "object" ? seg.key : seg;
-				path += typeof k === "number" ? "[" + k + "]" : (path ? "." : "") + String(k);
-			});
-			if (!formHas(out, path)) out[path] = i.message;
-		});
-		return out;
+			for (const segment of issue.path || []) {
+				const key = segment && typeof segment === "object" ? segment.key : segment;
+				if (typeof key === "number") path += "[" + key + "]";
+				else path += (path ? "." : "") + String(key);
+			}
+			if (!formHas(map, path)) map[path] = issue.message;
+		}
+		return map;
 	}
-	function formCrash(s, x) {
-		s.busy = false;
-		s.submitting = false;
-		s.formError = s.t("form.error.generic", "Could not send the form. Try again.");
-		if (typeof console !== "undefined") console.error(x);
-		formNotify(s, null);
+	function formCrash(store, error) {
+		store.busy = false;
+		store.submitting = false;
+		store.formError = store.t("form.error.generic", "Could not send the form. Try again.");
+		if (typeof console !== "undefined") console.error(error);
+		formNotify(store, null);
 	}
 	function formStdRun(std, values) {
 		return new Promise((resolve) => {
 			resolve(std.validate(values));
 		});
 	}
-	function formIsThenable(r) {
-		return !!r && typeof r === "object" && "then" in r && typeof r.then === "function";
+	function formIsThenable(value) {
+		return !!value && typeof value === "object" && "then" in value && typeof value.then === "function";
 	}
-	function formSchemaCheck(s, now) {
-		const std = s.std;
-		if (!std) return;
-		clearTimeout(s.schemaTimer);
-		s.schemaTimer = 0;
-		const tok = ++s.schemaTok;
-		function fail(x) {
-			if (!s.schemaFailed) {
-				s.schemaFailed = true;
-				if (typeof console !== "undefined") console.error(x);
-			}
-			s.formError = s.t("form.error.generic", "Could not send the form. Try again.");
-			formNotify(s, null);
+	function formSchemaFail(store, error) {
+		if (!store.schemaFailed) {
+			store.schemaFailed = true;
+			if (typeof console !== "undefined") console.error(error);
 		}
-		function apply(res) {
-			s.schemaFailed = false;
-			s.schemaErr = res && res.issues ? formIssueMap(res.issues) : {};
-			formNotify(s, null);
-		}
-		function run() {
-			s.schemaTimer = 0;
-			let r;
-			try {
-				r = std.validate(formValues(s));
-			} catch (x) {
-				fail(x);
-				return;
-			}
-			if (formIsThenable(r)) {
-				s.schemaAsync = true;
-				r.then((res) => {
-					if (tok === s.schemaTok) apply(res);
-				}, (x) => {
-					if (tok === s.schemaTok) fail(x);
-				});
-			} else apply(r);
-		}
-		if (s.schemaAsync && !now) s.schemaTimer = setTimeout(run, s.props.validateDelay != null ? s.props.validateDelay : 300);
-		else run();
+		store.formError = store.t("form.error.generic", "Could not send the form. Try again.");
+		formNotify(store, null);
 	}
-	function formStructure(s) {
-		s.version++;
-		if (s.structured) return;
-		s.structured = true;
-		Promise.resolve().then(() => {
-			s.structured = false;
-			if (s.dead) return;
-			formSchemaCheck(s, true);
-			formNotify(s, null);
+	function formSchemaApply(store, result) {
+		store.schemaFailed = false;
+		store.schemaErr = result && result.issues ? formIssueMap(result.issues) : {};
+		formNotify(store, null);
+	}
+	function formSchemaRun(store, std, token) {
+		let result;
+		store.schemaTimer = 0;
+		try {
+			const values = formValues(store);
+			result = std.validate(values);
+		} catch (error) {
+			formSchemaFail(store, error);
+			return;
+		}
+		if (!formIsThenable(result)) {
+			formSchemaApply(store, result);
+			return;
+		}
+		store.schemaAsync = true;
+		result.then((resolved) => {
+			if (token === store.schemaTok) formSchemaApply(store, resolved);
+		}, (error) => {
+			if (token === store.schemaTok) formSchemaFail(store, error);
 		});
 	}
-	function formChanged(s, e, reveal) {
-		s.version++;
-		e.dirty = true;
-		e.serverErr = "";
-		if (reveal) e.revealed = true;
-		formSchedule(s, e, false);
-		formSchemaCheck(s, false);
-		formNotify(s, s.props.validate || s.std ? null : e);
+	function formSchemaCheck(store, isNow) {
+		const std = store.std;
+		if (!std) return;
+		clearTimeout(store.schemaTimer);
+		store.schemaTimer = 0;
+		const token = ++store.schemaTok;
+		if (store.schemaAsync && !isNow) {
+			var _store$props$validate2;
+			store.schemaTimer = setTimeout(() => {
+				formSchemaRun(store, std, token);
+			}, (_store$props$validate2 = store.props.validateDelay) !== null && _store$props$validate2 !== void 0 ? _store$props$validate2 : 300);
+		} else formSchemaRun(store, std, token);
 	}
-	function formBlur(s, e) {
-		e.touched = true;
-		if (e.dirty) e.revealed = true;
-		if (e.timer) formSchedule(s, e, true);
-		if (s.schemaTimer) formSchemaCheck(s, true);
-		formNotify(s, e);
+	function formStructure(store) {
+		store.version++;
+		if (store.structured) return;
+		store.structured = true;
+		Promise.resolve().then(() => {
+			store.structured = false;
+			if (store.dead) return;
+			formSchemaCheck(store, true);
+			formNotify(store, null);
+		});
 	}
-	function formFocus(s, e) {
-		let el = formEl(s, e);
-		if (el && !el.matches(FORM_FOCUSABLE)) el = el.querySelector(FORM_FOCUSABLE);
-		if (el && el.focus) el.focus();
+	function formChanged(store, entry, shouldReveal) {
+		const hasFormLevel = Boolean(store.props.validate || store.std);
+		store.version++;
+		entry.dirty = true;
+		entry.serverErr = "";
+		if (shouldReveal) entry.revealed = true;
+		formSchedule(store, entry, false);
+		formSchemaCheck(store, false);
+		formNotify(store, hasFormLevel ? null : entry);
 	}
-	function formSetFieldError(s, path, msg) {
-		const e = s.fields[path];
-		if (!e) return;
-		e.serverErr = msg || "";
-		formNotify(s, e);
+	function formBlur(store, entry) {
+		entry.touched = true;
+		if (entry.dirty) entry.revealed = true;
+		if (entry.timer) formSchedule(store, entry, true);
+		if (store.schemaTimer) formSchemaCheck(store, true);
+		formNotify(store, entry);
 	}
-	function formSetValue(s, path, v) {
-		const e = s.fields[path];
-		if (!e || !e.set) return;
-		e.set(v);
-		formChanged(s, e, false);
+	function formFocus(store, entry) {
+		let element = formEl(store, entry);
+		if (element && !element.matches(FORM_FOCUSABLE)) element = element.querySelector(FORM_FOCUSABLE);
+		if (element && element.focus) element.focus();
 	}
-	function formReset(s) {
-		formClearTimers(s);
-		s.gen++;
-		s.busy = false;
-		s.fields = {};
-		s.submitting = false;
-		s.submitCount = 0;
-		s.formError = "";
-		s.schemaErr = {};
-		s.version++;
-		s.focus = null;
-		if (s.onReset) s.onReset();
-		formNotify(s, null);
+	function formSetFieldError(store, path, message) {
+		const entry = store.fields[path];
+		if (!entry) return;
+		entry.serverErr = message || "";
+		formNotify(store, entry);
 	}
-	function formHelpers(s) {
-		if (!s.helpers) s.helpers = {
-			setFieldError: (path, msg) => {
-				formSetFieldError(s, path, msg);
+	function formSetValue(store, path, value) {
+		const entry = store.fields[path];
+		if (!entry || !entry.set) return;
+		entry.set(value);
+		formChanged(store, entry, false);
+	}
+	function formReset(store) {
+		formClearTimers(store);
+		store.gen++;
+		store.busy = false;
+		store.fields = {};
+		store.submitting = false;
+		store.submitCount = 0;
+		store.formError = "";
+		store.schemaErr = {};
+		store.version++;
+		store.focus = null;
+		if (store.onReset) store.onReset();
+		formNotify(store, null);
+	}
+	function formHelpers(store) {
+		if (!store.helpers) store.helpers = {
+			setFieldError: (path, message) => {
+				formSetFieldError(store, path, message);
 			},
-			setFormError: (msg) => {
-				s.formError = msg || "";
-				formNotify(s, null);
+			setFormError: (message) => {
+				store.formError = message || "";
+				formNotify(store, null);
 			},
-			setValue: (path, v) => {
-				formSetValue(s, path, v);
+			setValue: (path, value) => {
+				formSetValue(store, path, value);
 			},
-			getValues: () => formValues(s),
+			getValues: () => formValues(store),
 			reset: () => {
-				formReset(s);
+				formReset(store);
 			}
 		};
-		return s.helpers;
+		return store.helpers;
 	}
-	function formFinish(s, r, thrown, g) {
-		if (s.gen !== g) return;
-		s.busy = false;
-		s.submitting = false;
-		const obj = r && typeof r === "object" ? r : null;
-		const fe = obj && obj.fieldErrors, ge = obj && typeof obj.formError === "string" ? obj.formError : "";
-		if (fe || ge) {
-			const known = [], rest = [];
-			Object.keys(fe || {}).forEach((p) => {
-				if (s.fields[p]) {
-					s.fields[p].serverErr = fe[p];
-					known.push(s.fields[p]);
-				} else rest.push(fe[p]);
-			});
-			s.formError = ge || rest.join(" ");
-			s.focus = formByDom(s, known)[0] || null;
-		} else if (thrown) s.formError = s.t("form.error.generic", "Could not send the form. Try again.");
-		formNotify(s, null);
+	function formFinish(store, result, isThrown, generation) {
+		if (store.gen !== generation) return;
+		store.busy = false;
+		store.submitting = false;
+		const errors = result && typeof result === "object" ? result : null;
+		const fieldErrors = errors && errors.fieldErrors;
+		const formError = errors && typeof errors.formError === "string" ? errors.formError : "";
+		if (fieldErrors || formError) {
+			const known = [];
+			const rest = [];
+			for (const [path, message] of Object.entries(fieldErrors || {})) {
+				const entry = store.fields[path];
+				if (entry) {
+					entry.serverErr = message;
+					known.push(entry);
+				} else rest.push(message);
+			}
+			store.formError = formError || rest.join(" ");
+			store.focus = formByDom(store, known)[0] || null;
+		} else if (isThrown) store.formError = store.t("form.error.generic", "Could not send the form. Try again.");
+		formNotify(store, null);
 	}
-	function formSend(s, values, g) {
+	function formSend(store, values, generation) {
 		return new Promise((resolve) => {
-			resolve(s.props.onSubmit && s.props.onSubmit(values, formHelpers(s)));
-		}).then((r) => {
-			formFinish(s, r, false, g);
-		}, (x) => {
-			formFinish(s, x, true, g);
+			resolve(store.props.onSubmit && store.props.onSubmit(values, formHelpers(store)));
+		}).then((result) => {
+			formFinish(store, result, false, generation);
+		}, (error) => {
+			formFinish(store, error, true, generation);
 		});
 	}
-	function formSubmit(s, ev) {
-		if (ev && ev.preventDefault) ev.preventDefault();
-		if (s.busy) return Promise.resolve();
-		s.busy = true;
-		const g = s.gen;
-		function crash(x) {
-			if (s.gen === g) formCrash(s, x);
+	function formSettle(store, generation, sync, snapshot, results) {
+		if (store.gen !== generation) return;
+		const jobResults = results[0];
+		const schemaResult = results[1];
+		const bad = { ...sync };
+		const rest = [];
+		for (const job of jobResults) if (job.message) bad[job.entry.path] = job.message;
+		store.schemaErr = schemaResult && schemaResult.issues ? formIssueMap(schemaResult.issues) : {};
+		for (const path of Object.keys(store.schemaErr)) if (!store.fields[path]) rest.push(store.schemaErr[path]);
+		else if (!bad[path]) bad[path] = store.schemaErr[path];
+		const failed = Object.keys(bad).map((path) => store.fields[path]).filter(Boolean);
+		if (failed.length || rest.length) {
+			store.busy = false;
+			store.submitting = false;
+			if (rest.length) store.formError = rest.join(" ");
+			store.focus = formByDom(store, failed)[0] || null;
+			formNotify(store, null);
+			return;
+		}
+		let values = snapshot;
+		if (schemaResult && schemaResult.issues === void 0 && "value" in schemaResult) values = schemaResult.value;
+		return formSend(store, values, generation);
+	}
+	function formSubmit(store, event) {
+		if (event && event.preventDefault) event.preventDefault();
+		if (store.busy) return Promise.resolve();
+		store.busy = true;
+		const generation = store.gen;
+		function crash(error) {
+			if (store.gen === generation) formCrash(store, error);
 		}
 		try {
-			formClearTimers(s);
-			s.submitCount++;
-			s.formError = "";
-			s.submitting = true;
-			s.extraV = -1;
-			const entries = formEntries(s), snap = formValues(s), sync = {};
-			entries.forEach((e) => {
-				e.serverErr = "";
-				const m = formRuleError(s, e);
-				if (m) sync[e.path] = m;
-			});
-			if (s.extraErr) throw s.extraErr;
-			formNotify(s, null);
-			const jobs = entries.filter((e) => !sync[e.path] && formHasAsync(e)).map((e) => {
-				return formRunAsync(s, e).then((msg) => ({
-					e,
-					msg
-				}));
-			});
-			const schema = s.std ? formStdRun(s.std, snap) : Promise.resolve(null);
-			return Promise.all([Promise.all(jobs), schema]).then((r) => {
-				if (s.gen !== g) return;
-				const bad = { ...sync }, rest = [], res = r[1];
-				r[0].forEach((x) => {
-					if (x.msg) bad[x.e.path] = x.msg;
-				});
-				s.schemaErr = res && res.issues ? formIssueMap(res.issues) : {};
-				Object.keys(s.schemaErr).forEach((p) => {
-					if (!s.fields[p]) rest.push(s.schemaErr[p]);
-					else if (!bad[p]) bad[p] = s.schemaErr[p];
-				});
-				const list = Object.keys(bad).map((p) => s.fields[p]).filter(Boolean);
-				if (list.length || rest.length) {
-					s.busy = false;
-					s.submitting = false;
-					if (rest.length) s.formError = rest.join(" ");
-					s.focus = formByDom(s, list)[0] || null;
-					formNotify(s, null);
-					return;
-				}
-				return formSend(s, res && res.issues === void 0 && "value" in res ? res.value : snap, g);
-			}).then(void 0, crash);
-		} catch (x) {
-			crash(x);
+			formClearTimers(store);
+			store.submitCount++;
+			store.formError = "";
+			store.submitting = true;
+			store.extraV = -1;
+			const entries = formEntries(store);
+			const snapshot = formValues(store);
+			const sync = {};
+			for (const entry of entries) {
+				entry.serverErr = "";
+				const message = formRuleError(store, entry);
+				if (message) sync[entry.path] = message;
+			}
+			if (store.extraErr) throw store.extraErr;
+			formNotify(store, null);
+			const jobs = entries.filter((entry) => !sync[entry.path] && formHasAsync(entry)).map((entry) => formRunAsync(store, entry).then((message) => ({
+				entry,
+				message
+			})));
+			const schema = store.std ? formStdRun(store.std, snapshot) : Promise.resolve(null);
+			return Promise.all([Promise.all(jobs), schema]).then((results) => formSettle(store, generation, sync, snapshot, results)).then(void 0, crash);
+		} catch (error) {
+			crash(error);
 			return Promise.resolve();
 		}
 	}
-	function formErrorList(s) {
-		const out = [];
-		formByDom(s, formEntries(s)).forEach((e) => {
-			const v = formView(s, e);
-			if (v.error) out.push({
-				e,
-				msg: v.error
+	function formErrorList(store) {
+		const list = [];
+		for (const entry of formByDom(store, formEntries(store))) {
+			const view = formView(store, entry);
+			if (view.error) list.push({
+				e: entry,
+				msg: view.error
 			});
-		});
-		return out;
+		}
+		return list;
 	}
 	// react/shared/forms.ts
 	const FormCtx = react.createContext(null);
 	const FormScopeCtx = react.createContext(null);
 	function formDev() {
-		if (typeof window !== "undefined" && window.__GRID_DEV !== void 0) return !!window.__GRID_DEV;
+		if (typeof window !== "undefined" && window.__GRID_DEV !== void 0) return Boolean(window.__GRID_DEV);
 		return Object.isFrozen(react.createElement("i", null).props);
 	}
-	function formWarn(s, key, text) {
-		if (!formDev() || s.warned[key]) return;
-		s.warned[key] = true;
+	function formWarn(store, key, text) {
+		if (!formDev() || store.warned[key]) return;
+		store.warned[key] = true;
 		if (typeof console !== "undefined") console.warn("Grid Form: " + text);
 	}
-	function formLeafRules(s, path, node) {
+	function formLeafRules(store, path, node) {
 		if (!node || typeof node !== "object") return {};
-		const hit = s.ruleCache[path];
+		const hit = store.ruleCache[path];
 		if (hit && hit.node === node) return hit.rules;
-		const out = {};
-		FORM_RULE_KEYS.forEach(function(k) {
-			if (node[k] === void 0) return;
-			if (k !== "pattern") {
-				out[k] = node[k];
-				return;
+		const rules = {};
+		for (const ruleKey of FORM_RULE_KEYS) {
+			const value = node[ruleKey];
+			if (value === void 0) continue;
+			if (ruleKey !== "pattern") {
+				rules[ruleKey] = value;
+				continue;
 			}
-			const c = formRule("pattern", node[k]);
-			if (c) out[k] = c;
-			else formWarn(s, "pattern:" + path, "the pattern of \"" + path + "\" is not a valid regular expression.");
-		});
-		s.ruleCache[path] = {
+			const pattern = formRule("pattern", value);
+			if (pattern) rules[ruleKey] = pattern;
+			else formWarn(store, "pattern:" + path, "the pattern of \"" + path + "\" is not a valid regular expression.");
+		}
+		store.ruleCache[path] = {
 			node,
-			rules: out
+			rules
 		};
-		return out;
+		return rules;
 	}
-	function formUse(s, select, key) {
-		const bump = useState(0)[1];
-		const sel = useRef(select);
-		sel.current = select;
+	function formUse(store, select, key) {
+		const [, bump] = useState(0);
+		const selectRef = useRef(select);
+		selectRef.current = select;
 		const now = select();
-		const last = useRef(now);
-		last.current = now;
-		useEffect(function() {
-			if (!s) return;
-			function fn() {
-				const n = sel.current();
-				if (!formShallow(last.current, n)) {
-					last.current = n;
-					bump(function(x) {
-						return x + 1;
-					});
+		const lastRef = useRef(now);
+		lastRef.current = now;
+		useEffect(() => {
+			if (!store) return;
+			function onChange() {
+				const next = selectRef.current();
+				if (!formShallow(lastRef.current, next)) {
+					lastRef.current = next;
+					bump((count) => count + 1);
 				}
 			}
-			const l = {
-				key,
-				fn
+			const listener = {
+				fn: onChange,
+				key
 			};
-			s.listeners.push(l);
-			fn();
-			return function() {
-				s.listeners.splice(s.listeners.indexOf(l), 1);
+			store.listeners.push(listener);
+			onChange();
+			return () => {
+				store.listeners.splice(store.listeners.indexOf(listener), 1);
 			};
-		}, [s, key]);
+		}, [store, key]);
 		return now;
 	}
-	function useFormField(o) {
-		const s = react.useContext(FormCtx), sc = react.useContext(FormScopeCtx);
-		const auto = useId(), id = o.id || auto;
-		const path = s && sc ? formJoin(sc.prefix, o.name) : o.name;
-		const box = useRef(null);
-		if (!box.current) box.current = formEntry();
-		const e = box.current;
-		const vs = useState(function() {
-			let init = s && sc ? formGet(sc.initial, o.name) : void 0;
-			if (init === void 0) init = o.defaultValue;
-			if (init === void 0 && o.empty !== void 0) init = typeof o.empty === "function" ? o.empty() : o.empty;
-			if (init === void 0 && s && s.shape) {
-				const node = formShapeAt(s.shape, path);
-				if (formIsLeaf(node)) init = formTypeEmpty(formLeafType(node));
-			}
-			return init;
-		});
-		const controlled = o.value !== void 0;
-		const value = o.value !== void 0 ? o.value : vs[0];
-		const node = s && s.shape ? formShapeAt(s.shape, path) : void 0;
-		e.path = path;
-		e.id = id;
-		e.value = value;
-		e.pick = !!o.pick;
-		e.label = typeof o.label === "string" ? o.label : o.name;
-		e.rules = formMergeRules(s ? formLeafRules(s, path, formIsLeaf(node) ? node : null) : {}, o.rules);
-		e.set = function(v) {
-			e.value = v;
-			vs[1](v);
+	function getFormInitialValue(store, scope, options, path) {
+		const { defaultValue, empty, name } = options;
+		let initial = store && scope ? formGet(scope.initial, name) : void 0;
+		if (initial === void 0) initial = defaultValue;
+		if (initial === void 0 && empty !== void 0) {
+			if (typeof empty === "function") initial = empty();
+			else initial = empty;
+		}
+		if (initial === void 0 && store && store.shape) {
+			const node = formShapeAt(store.shape, path);
+			if (formIsLeaf(node)) initial = formTypeEmpty(formLeafType(node));
+		}
+		return initial;
+	}
+	function useFormField(options) {
+		const { id: idProp, label, name, pick, rules, value: valueProp } = options;
+		const store = react.useContext(FormCtx);
+		const scope = react.useContext(FormScopeCtx);
+		const autoId = useId();
+		const id = idProp || autoId;
+		const path = store && scope ? formJoin(scope.prefix, name) : name;
+		const [state, setState] = useState(() => getFormInitialValue(store, scope, options, path));
+		const entryRef = useRef(null);
+		if (!entryRef.current) entryRef.current = formEntry();
+		const entry = entryRef.current;
+		const isControlled = valueProp !== void 0;
+		const value = isControlled ? valueProp : state;
+		const node = store && store.shape ? formShapeAt(store.shape, path) : void 0;
+		const leaf = formIsLeaf(node) ? node : null;
+		const leafRules = store ? formLeafRules(store, path, leaf) : {};
+		entry.path = path;
+		entry.id = id;
+		entry.value = value;
+		entry.pick = Boolean(pick);
+		entry.label = typeof label === "string" ? label : name;
+		entry.rules = formMergeRules(leafRules, rules);
+		entry.set = (next) => {
+			entry.value = next;
+			setState(next);
 		};
-		useEffect(function() {
-			if (!s) return;
-			s.fields[path] = e;
-			if (s.shape && !formIsLeaf(formShapeAt(s.shape, path))) formWarn(s, path, "the field \"" + o.name + "\" is not in the schema at \"" + path + "\". Check the name and the Scope or List around it.");
-			formStructure(s);
-			formNotify(s, null);
-			return function() {
-				if (s.fields[path] === e) delete s.fields[path];
-				formStructure(s);
-				formNotify(s, null);
+		useEffect(() => {
+			if (!store) return;
+			store.fields[path] = entry;
+			if (store.shape) {
+				if (!formIsLeaf(formShapeAt(store.shape, path))) formWarn(store, path, "the field \"" + name + "\" is not in the schema at \"" + path + "\". Check the name and the Scope or List around it.");
+			}
+			formStructure(store);
+			formNotify(store, null);
+			return () => {
+				if (store.fields[path] === entry) delete store.fields[path];
+				formStructure(store);
+				formNotify(store, null);
 			};
-		}, [s, path]);
-		useEffect(function() {
-			return function() {
-				clearTimeout(e.timer);
-				e.token++;
+		}, [store, path]);
+		useEffect(() => {
+			return () => {
+				clearTimeout(entry.timer);
+				entry.token++;
 			};
 		}, []);
-		const view = formUse(s, function() {
-			return s ? formView(s, e) : FORM_NONE;
-		}, e);
-		useEffect(function() {
-			if (s && s.focus === e && !s.submitting) {
-				s.focus = null;
-				formFocus(s, e);
+		function selectView() {
+			if (!store) return FORM_NONE;
+			return formView(store, entry);
+		}
+		const view = formUse(store, selectView, entry);
+		useEffect(() => {
+			if (!store) return;
+			if (store.focus === entry && !store.submitting) {
+				store.focus = null;
+				formFocus(store, entry);
 			}
-			if (s && e.seenBuiltin !== e.builtin) {
-				e.seenBuiltin = e.builtin;
-				formNotify(s, e);
+			if (entry.seenBuiltin !== entry.builtin) {
+				entry.seenBuiltin = entry.builtin;
+				formNotify(store, entry);
 			}
 		});
+		function setValue(next) {
+			if (isControlled) entry.value = next;
+			else if (entry.set) entry.set(next);
+			if (store) formChanged(store, entry, entry.pick);
+		}
+		function onBlur() {
+			if (store) formBlur(store, entry);
+		}
 		return {
 			id,
 			name: path,
@@ -2675,56 +2760,46 @@
 			error: view.error || void 0,
 			checking: view.checking,
 			disabled: view.submitting,
-			invalid: !!view.error,
-			entry: e,
-			setValue: function(v) {
-				if (!controlled) e.set && e.set(v);
-				else e.value = v;
-				if (s) formChanged(s, e, e.pick);
-			},
-			onBlur: function() {
-				if (s) formBlur(s, e);
-			}
+			invalid: Boolean(view.error),
+			entry,
+			setValue,
+			onBlur
 		};
 	}
 	function useField(name, options) {
-		const o = options || {};
-		const f = useFormField({
+		const { defaultValue, id, label, pick, rules } = options || {};
+		const field = useFormField({
+			defaultValue,
+			id,
+			label,
 			name,
-			id: o.id,
-			defaultValue: o.defaultValue,
-			rules: o.rules,
-			label: o.label,
-			pick: o.pick
+			pick,
+			rules
 		});
 		return {
-			id: f.id,
-			name: f.name,
-			value: f.value,
-			setValue: f.setValue,
-			onBlur: f.onBlur,
-			error: f.error,
-			checking: f.checking,
-			disabled: f.disabled,
-			invalid: f.invalid
+			id: field.id,
+			name: field.name,
+			value: field.value,
+			setValue: field.setValue,
+			onBlur: field.onBlur,
+			error: field.error,
+			checking: field.checking,
+			disabled: field.disabled,
+			invalid: field.invalid
 		};
 	}
 	function useForm() {
-		const s = react.useContext(FormCtx);
-		if (!s) throw new Error("useForm must be used inside Form");
-		const v = formUse(s, function() {
-			return {
-				submitting: s.submitting,
-				submitCount: s.submitCount,
-				formError: s.formError
-			};
-		}, "*");
+		const store = react.useContext(FormCtx);
+		if (!store) throw new Error("useForm must be used inside Form");
+		const state = formUse(store, () => ({
+			submitting: store.submitting,
+			submitCount: store.submitCount,
+			formError: store.formError
+		}), "*");
 		return {
-			submit: function() {
-				return formSubmit(s);
-			},
-			...formHelpers(s),
-			...v
+			submit: () => formSubmit(store),
+			...formHelpers(store),
+			...state
 		};
 	}
 	// core/lib/brazil.ts
@@ -2733,65 +2808,7 @@
 		"A": /[A-Za-z]/,
 		"*": /[0-9A-Za-z]/
 	};
-	function brToken(tokens, c) {
-		if (tokens && Object.prototype.hasOwnProperty.call(tokens, c)) return tokens[c];
-		return BR_TOKENS[c];
-	}
-	function brIsSlot(c, tokens) {
-		return !!brToken(tokens, c);
-	}
-	function brAccepts(slot, ch, tokens) {
-		var _brToken;
-		return !!((_brToken = brToken(tokens, slot)) === null || _brToken === void 0 ? void 0 : _brToken.test(ch));
-	}
-	function brResolve(mask, s) {
-		return typeof mask === "function" ? mask(s) : mask;
-	}
-	function brSlots(m, tokens) {
-		return m.split("").filter((c) => brIsSlot(c, tokens));
-	}
-	function brCleanWith(m, text, upper, tokens) {
-		const slots = brSlots(m, tokens);
-		let raw = "";
-		for (let i = 0; i < text.length; i++) {
-			const ch = text.charAt(i);
-			if (raw.length < slots.length && brAccepts(slots[raw.length], ch, tokens)) raw += upper ? ch.toUpperCase() : ch;
-		}
-		return raw;
-	}
-	function brClean(mask, text, upper, tokens) {
-		const m = brResolve(mask, text.replace(/[^0-9A-Za-z]/g, ""));
-		const raw = brCleanWith(m, text, upper, tokens);
-		const m2 = brResolve(mask, raw);
-		return m2 === m ? raw : brCleanWith(m2, text, upper, tokens);
-	}
-	function brFormat(mask, text, upper, tokens) {
-		const raw = brClean(mask, text, upper, tokens), m = brResolve(mask, raw);
-		let out = "", k = 0;
-		for (let i = 0; i < m.length && k < raw.length; i++) {
-			const c = m.charAt(i);
-			if (brIsSlot(c, tokens)) out += raw.charAt(k++);
-			else out += c;
-		}
-		return out;
-	}
-	function brDigits(s) {
-		return String(s == null ? "" : s).replace(/\D/g, "");
-	}
 	const BR_CPF_MASK = "000.000.000-00";
-	function isCpf(value) {
-		const d = brDigits(value);
-		if (d.length !== 11 || /^(\d)\1+$/.test(d)) return false;
-		for (let t = 9; t < 11; t++) {
-			let s = 0;
-			for (let i = 0; i < t; i++) s += +d.charAt(i) * (t + 1 - i);
-			if (s * 10 % 11 % 10 !== +d.charAt(t)) return false;
-		}
-		return true;
-	}
-	function formatCpf(value) {
-		return brFormat(BR_CPF_MASK, String(value == null ? "" : value));
-	}
 	const BR_CNPJ_MASK = "**.***.***/****-00";
 	const BR_CNPJ_W1 = [
 		5,
@@ -2822,31 +2839,101 @@
 		3,
 		2
 	];
+	const BR_CEP_MASK = "00000-000";
+	function brToken(tokens, char) {
+		if (tokens && Object.prototype.hasOwnProperty.call(tokens, char)) return tokens[char];
+		return BR_TOKENS[char];
+	}
+	function brIsSlot(char, tokens) {
+		return Boolean(brToken(tokens, char));
+	}
+	function brAccepts(slot, char, tokens) {
+		var _brToken;
+		return Boolean((_brToken = brToken(tokens, slot)) === null || _brToken === void 0 ? void 0 : _brToken.test(char));
+	}
+	function brResolve(mask, text) {
+		if (typeof mask === "function") return mask(text);
+		return mask;
+	}
+	function brSlots(mask, tokens) {
+		return mask.split("").filter((char) => brIsSlot(char, tokens));
+	}
+	function brCleanWith(mask, text, isUpper, tokens) {
+		const slots = brSlots(mask, tokens);
+		let raw = "";
+		for (let i = 0; i < text.length; i++) {
+			const char = text.charAt(i);
+			if (raw.length < slots.length && brAccepts(slots[raw.length], char, tokens)) raw += isUpper ? char.toUpperCase() : char;
+		}
+		return raw;
+	}
+	function brClean(mask, text, isUpper, tokens) {
+		const resolved = brResolve(mask, text.replace(/[^0-9A-Za-z]/g, ""));
+		const raw = brCleanWith(resolved, text, isUpper, tokens);
+		const next = brResolve(mask, raw);
+		if (next === resolved) return raw;
+		return brCleanWith(next, text, isUpper, tokens);
+	}
+	function brFormat(mask, text, isUpper, tokens) {
+		const raw = brClean(mask, text, isUpper, tokens);
+		const resolved = brResolve(mask, raw);
+		let formatted = "";
+		let used = 0;
+		for (let i = 0; i < resolved.length && used < raw.length; i++) {
+			const char = resolved.charAt(i);
+			if (brIsSlot(char, tokens)) formatted += raw.charAt(used++);
+			else formatted += char;
+		}
+		return formatted;
+	}
+	function brDigits(value) {
+		return String(value !== null && value !== void 0 ? value : "").replace(/\D/g, "");
+	}
+	function isCpf(value) {
+		const digits = brDigits(value);
+		if (digits.length !== 11 || /^(\d)\1+$/.test(digits)) return false;
+		for (let length = 9; length < 11; length++) {
+			let sum = 0;
+			for (let i = 0; i < length; i++) sum += +digits.charAt(i) * (length + 1 - i);
+			if (sum * 10 % 11 % 10 !== +digits.charAt(length)) return false;
+		}
+		return true;
+	}
+	function formatCpf(value) {
+		return brFormat(BR_CPF_MASK, String(value !== null && value !== void 0 ? value : ""));
+	}
 	function brCnpjDv(chars, weights) {
-		let s = 0;
-		for (let i = 0; i < weights.length; i++) s += (chars.charCodeAt(i) - 48) * weights[i];
-		const r = s % 11;
-		return r < 2 ? 0 : 11 - r;
+		let sum = 0;
+		for (let i = 0; i < weights.length; i++) sum += (chars.charCodeAt(i) - 48) * weights[i];
+		const remainder = sum % 11;
+		return remainder < 2 ? 0 : 11 - remainder;
 	}
 	function isCnpj(value) {
-		const c = String(value == null ? "" : value).toUpperCase().replace(/[^0-9A-Z]/g, "");
-		if (!/^[0-9A-Z]{12}[0-9]{2}$/.test(c) || /^(.)\1+$/.test(c)) return false;
-		return brCnpjDv(c, BR_CNPJ_W1) === +c.charAt(12) && brCnpjDv(c, BR_CNPJ_W2) === +c.charAt(13);
+		const chars = String(value !== null && value !== void 0 ? value : "").toUpperCase().replace(/[^0-9A-Z]/g, "");
+		const isShapeValid = /^[0-9A-Z]{12}[0-9]{2}$/.test(chars);
+		const isRepeated = /^(.)\1+$/.test(chars);
+		if (!isShapeValid || isRepeated) return false;
+		const isFirstValid = brCnpjDv(chars, BR_CNPJ_W1) === +chars.charAt(12);
+		const isSecondValid = brCnpjDv(chars, BR_CNPJ_W2) === +chars.charAt(13);
+		return isFirstValid && isSecondValid;
 	}
 	function formatCnpj(value) {
-		return brFormat(BR_CNPJ_MASK, String(value == null ? "" : value), true);
+		return brFormat(BR_CNPJ_MASK, String(value !== null && value !== void 0 ? value : ""), true);
 	}
-	const BR_CEP_MASK = "00000-000";
 	function formatCep(value) {
-		return brFormat(BR_CEP_MASK, String(value == null ? "" : value));
+		return brFormat(BR_CEP_MASK, String(value !== null && value !== void 0 ? value : ""));
 	}
 	function brPhoneMask(raw) {
-		return raw.length > 10 ? "(00) 00000-0000" : "(00) 0000-0000";
+		if (raw.length > 10) return "(00) 00000-0000";
+		return "(00) 0000-0000";
 	}
-	function brPhoneStrip(text, paste) {
-		const t = String(text == null ? "" : text), d = brDigits(t);
-		if (/^\s*\+\s*55/.test(t) || paste && d.length > 11 && d.slice(0, 2) === "55") return d.slice(2);
-		return t;
+	function brPhoneStrip(text, isPaste) {
+		const source = String(text !== null && text !== void 0 ? text : "");
+		const digits = brDigits(source);
+		const hasPlus = /^\s*\+\s*55/.test(source);
+		const isPasted = Boolean(isPaste) && digits.length > 11 && digits.slice(0, 2) === "55";
+		if (hasPlus || isPasted) return digits.slice(2);
+		return source;
 	}
 	function formatPhone(value) {
 		return brFormat(brPhoneMask, brPhoneStrip(value, true));
@@ -2859,118 +2946,131 @@
 		return typeof window !== "undefined" ? window : null;
 	}
 	function pwaEmit() {
-		pwaSubs.slice().forEach((f) => {
-			f();
-		});
+		for (const subscriber of pwaSubs.slice()) subscriber();
 	}
-	function pwaSubscribe(f) {
-		pwaSubs.push(f);
-		return () => {
-			pwaSubs = pwaSubs.filter((x) => x !== f);
-		};
+	function pwaMatches(win, query) {
+		return Boolean(win.matchMedia && win.matchMedia(query).matches);
+	}
+	function pwaSubscribe(subscriber) {
+		pwaSubs.push(subscriber);
+		function unsubscribe() {
+			pwaSubs = pwaSubs.filter((other) => other !== subscriber);
+		}
+		return unsubscribe;
 	}
 	function pwaB64(key) {
-		const pad = "=".repeat((4 - key.length % 4) % 4);
-		const raw = atob((key + pad).replace(/-/g, "+").replace(/_/g, "/"));
-		const out = new Uint8Array(raw.length);
-		for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
-		return out;
+		const padding = "=".repeat((4 - key.length % 4) % 4);
+		const raw = atob((key + padding).replace(/-/g, "+").replace(/_/g, "/"));
+		const bytes = new Uint8Array(raw.length);
+		for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+		return bytes;
 	}
 	function pwaWhenReady(url) {
-		const sw = navigator.serviceWorker;
-		return sw.getRegistration().then((r) => r || pwa.registerServiceWorker(url)).then(() => sw.ready);
+		const worker = navigator.serviceWorker;
+		return worker.getRegistration().then((registration) => registration || pwa.registerServiceWorker(url)).then(() => worker.ready);
 	}
 	const pwa = {
 		init() {
-			const w = pwaWin();
-			if (!w || pwaListening) return;
+			const win = pwaWin();
+			if (!win || pwaListening) return;
 			pwaListening = true;
-			w.addEventListener("beforeinstallprompt", (e) => {
-				e.preventDefault();
-				pwaDeferred = e;
+			function onInstallPrompt(event) {
+				event.preventDefault();
+				pwaDeferred = event;
 				pwaEmit();
-			});
-			w.addEventListener("appinstalled", () => {
+			}
+			function onInstalled() {
 				pwaDeferred = null;
 				pwaEmit();
-			});
+			}
+			win.addEventListener("beforeinstallprompt", onInstallPrompt);
+			win.addEventListener("appinstalled", onInstalled);
 		},
 		isStandalone() {
-			const w = pwaWin();
-			if (!w) return false;
-			const mq = (q) => !!(w.matchMedia && w.matchMedia(q).matches);
-			return mq("(display-mode: standalone)") || mq("(display-mode: fullscreen)") || "standalone" in w.navigator && w.navigator.standalone === true;
+			const win = pwaWin();
+			if (!win) return false;
+			const isStandalone = pwaMatches(win, "(display-mode: standalone)");
+			const isFullscreen = pwaMatches(win, "(display-mode: fullscreen)");
+			const isIosStandalone = "standalone" in win.navigator && win.navigator.standalone === true;
+			return isStandalone || isFullscreen || isIosStandalone;
 		},
 		platform() {
-			const w = pwaWin();
-			if (!w) return "desktop";
-			const n = w.navigator, ua = n.userAgent || "";
-			if (/iPhone|iPad|iPod/.test(ua) || n.platform === "MacIntel" && n.maxTouchPoints > 1) return "ios";
-			if (/Android/i.test(ua)) return "android";
+			const win = pwaWin();
+			if (!win) return "desktop";
+			const nav = win.navigator;
+			const userAgent = nav.userAgent || "";
+			const isIosAgent = /iPhone|iPad|iPod/.test(userAgent);
+			const isIpadOs = nav.platform === "MacIntel" && nav.maxTouchPoints > 1;
+			if (isIosAgent || isIpadOs) return "ios";
+			if (/Android/i.test(userAgent)) return "android";
 			return "desktop";
 		},
 		canPromptInstall() {
-			return !!pwaDeferred;
+			return Boolean(pwaDeferred);
 		},
 		promptInstall() {
-			const e = pwaDeferred;
-			if (!e) return Promise.resolve("unavailable");
+			const event = pwaDeferred;
+			if (!event) return Promise.resolve("unavailable");
 			pwaDeferred = null;
 			pwaEmit();
-			return Promise.resolve(e.prompt()).then(() => e.userChoice).then((c) => c && c.outcome || "dismissed");
+			return Promise.resolve(event.prompt()).then(() => event.userChoice).then((choice) => choice && choice.outcome || "dismissed");
 		},
 		notificationsSupported() {
-			const w = pwaWin();
-			return !!w && "Notification" in w;
+			const win = pwaWin();
+			if (!win) return false;
+			return "Notification" in win;
 		},
 		notificationPermission() {
-			const w = pwaWin();
-			return w && "Notification" in w ? w.Notification.permission : "unsupported";
+			const win = pwaWin();
+			if (win && "Notification" in win) return win.Notification.permission;
+			return "unsupported";
 		},
 		requestNotifications() {
-			const w = pwaWin();
-			if (!w || !("Notification" in w)) return Promise.resolve("unsupported");
+			const win = pwaWin();
+			if (!win || !("Notification" in win)) return Promise.resolve("unsupported");
 			return new Promise((resolve) => {
-				const r = w.Notification.requestPermission(resolve);
-				if (r && typeof r.then === "function") r.then(resolve);
+				const request = win.Notification.requestPermission(resolve);
+				if (request && typeof request.then === "function") request.then(resolve);
 			});
 		},
 		registerServiceWorker(url, options) {
-			const w = pwaWin();
-			if (!w || !w.navigator.serviceWorker) return Promise.resolve(null);
-			return w.navigator.serviceWorker.register(url || "/sw.js", options);
+			const win = pwaWin();
+			if (!win || !win.navigator.serviceWorker) return Promise.resolve(null);
+			return win.navigator.serviceWorker.register(url || "/sw.js", options);
 		},
-		subscribePush(opts) {
-			const w = pwaWin();
-			if (!w || !w.navigator.serviceWorker || !("PushManager" in w)) return Promise.reject(/* @__PURE__ */ new Error("Push is not supported in this browser"));
-			if (!opts || !opts.vapidPublicKey) return Promise.reject(/* @__PURE__ */ new Error("vapidPublicKey is required"));
-			return pwaWhenReady(opts.serviceWorkerUrl).then((reg) => {
-				return reg.pushManager.getSubscription().then((sub) => {
-					return sub || reg.pushManager.subscribe({
-						userVisibleOnly: true,
-						applicationServerKey: pwaB64(opts.vapidPublicKey)
+		subscribePush(options) {
+			const win = pwaWin();
+			if (!win || !win.navigator.serviceWorker || !("PushManager" in win)) return Promise.reject(/* @__PURE__ */ new Error("Push is not supported in this browser"));
+			if (!options || !options.vapidPublicKey) return Promise.reject(/* @__PURE__ */ new Error("vapidPublicKey is required"));
+			return pwaWhenReady(options.serviceWorkerUrl).then((registration) => {
+				return registration.pushManager.getSubscription().then((subscription) => {
+					if (subscription) return subscription;
+					const applicationServerKey = pwaB64(options.vapidPublicKey);
+					return registration.pushManager.subscribe({
+						applicationServerKey,
+						userVisibleOnly: true
 					});
 				});
-			}).then((sub) => sub.toJSON());
+			}).then((subscription) => subscription.toJSON());
 		},
 		unsubscribePush() {
-			const w = pwaWin();
-			if (!w || !w.navigator.serviceWorker) return Promise.resolve(null);
-			return w.navigator.serviceWorker.getRegistration().then((reg) => {
-				return reg ? reg.pushManager.getSubscription() : null;
-			}).then((sub) => {
-				if (!sub) return null;
-				const json = sub.toJSON();
-				return sub.unsubscribe().then(() => json);
+			const win = pwaWin();
+			if (!win || !win.navigator.serviceWorker) return Promise.resolve(null);
+			return win.navigator.serviceWorker.getRegistration().then((registration) => {
+				return registration ? registration.pushManager.getSubscription() : null;
+			}).then((subscription) => {
+				if (!subscription) return null;
+				const json = subscription.toJSON();
+				return subscription.unsubscribe().then(() => json);
 			});
 		},
 		showNotification(title, options) {
-			const w = pwaWin();
-			if (!w || !("Notification" in w) || w.Notification.permission !== "granted") return Promise.resolve(false);
-			const sw = w.navigator.serviceWorker;
-			return (sw ? sw.getRegistration() : Promise.resolve(null)).then((reg) => {
-				if (reg) return reg.showNotification(title, options).then(() => true);
-				new w.Notification(title, options);
+			const win = pwaWin();
+			if (!win || !("Notification" in win) || win.Notification.permission !== "granted") return Promise.resolve(false);
+			const worker = win.navigator.serviceWorker;
+			return (worker ? worker.getRegistration() : Promise.resolve(null)).then((registration) => {
+				if (registration) return registration.showNotification(title, options).then(() => true);
+				new win.Notification(title, options);
 				return true;
 			});
 		}
@@ -2978,520 +3078,542 @@
 	function pwaRecall(key, days) {
 		try {
 			const at = Number(localStorage.getItem(key));
-			return !!at && Date.now() - at < days * 864e5;
-		} catch (e) {
+			return Boolean(at) && Date.now() - at < days * 864e5;
+		} catch (_unused) {
 			return false;
 		}
 	}
 	function pwaRemember(key) {
 		try {
 			localStorage.setItem(key, String(Date.now()));
-		} catch (e) {}
+		} catch (_unused2) {}
 	}
 	// react/shared/hooks.ts
 	const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : react.useLayoutEffect;
-	function useDismiss(ref, open, close) {
-		useEffect(function() {
-			if (!open) return;
-			function onDown(e) {
-				if (ref.current && e.target instanceof Node && !ref.current.contains(e.target)) close();
+	function useDismiss(ref, isOpen, close) {
+		useEffect(() => {
+			if (!isOpen) return;
+			function onPointerDown(event) {
+				const { target } = event;
+				if (!ref.current || !(target instanceof Node)) return;
+				if (!ref.current.contains(target)) close();
 			}
-			document.addEventListener("pointerdown", onDown);
-			return function() {
-				document.removeEventListener("pointerdown", onDown);
+			document.addEventListener("pointerdown", onPointerDown);
+			return () => {
+				document.removeEventListener("pointerdown", onPointerDown);
 			};
-		}, [open]);
+		}, [isOpen]);
 	}
 	function useControlled(value, initial) {
-		const st = useState(initial);
-		const ctl = value !== void 0;
-		return [ctl ? value : st[0], function(v) {
-			if (!ctl) st[1](v);
-		}];
+		const [state, setState] = useState(initial);
+		const isControlled = value !== void 0;
+		function setValue(next) {
+			if (!isControlled) setState(next);
+		}
+		return [isControlled ? value : state, setValue];
 	}
 	function useRoving(items, value, pick) {
-		return function(e) {
-			const en = items.filter(function(t) {
-				return !t.disabled;
-			});
-			const i = en.findIndex(function(t) {
-				return t.value === value;
-			});
-			let n;
-			if (e.key === "ArrowRight" || e.key === "ArrowDown") n = en[(i + 1) % en.length];
-			else if (e.key === "ArrowLeft" || e.key === "ArrowUp") n = en[(i - 1 + en.length) % en.length];
-			else if (e.key === "Home") n = en[0];
-			else if (e.key === "End") n = en[en.length - 1];
-			if (!n) return;
-			e.preventDefault();
-			pick(n.value);
-			const b = e.currentTarget.querySelector("[data-v=\"" + n.value + "\"]");
-			if (b) b.focus();
-		};
+		function onKeyDown(event) {
+			const { key } = event;
+			const enabled = items.filter((item) => !item.disabled);
+			const index = enabled.findIndex((item) => item.value === value);
+			const count = enabled.length;
+			let next;
+			if (key === "ArrowRight" || key === "ArrowDown") next = enabled[(index + 1) % count];
+			else if (key === "ArrowLeft" || key === "ArrowUp") next = enabled[(index - 1 + count) % count];
+			else if (key === "Home") next = enabled[0];
+			else if (key === "End") next = enabled[count - 1];
+			if (!next) return;
+			event.preventDefault();
+			pick(next.value);
+			const button = event.currentTarget.querySelector("[data-v=\"" + next.value + "\"]");
+			if (button) button.focus();
+		}
+		return onKeyDown;
 	}
 	// react/components/Accordion/Accordion.ts
-	function Accordion(p) {
-		const multi = p.type === "multiple", auto = useId();
-		const [value, setValue] = useControlled(p.value, p.defaultValue != null ? p.defaultValue : multi ? [] : null);
-		function isOpen(v) {
-			return multi ? (Array.isArray(value) ? value : []).indexOf(v) >= 0 : value === v;
+	function Accordion(props) {
+		const { className, defaultValue, items: itemsProp, type, value: valueProp } = props;
+		const items = itemsProp || [];
+		const isMultiple = type === "multiple";
+		const autoId = useId();
+		const [value, setValue] = useControlled(valueProp, defaultValue !== null && defaultValue !== void 0 ? defaultValue : isMultiple ? [] : null);
+		function isOpen(itemValue) {
+			if (isMultiple) return (Array.isArray(value) ? value : []).indexOf(itemValue) >= 0;
+			return value === itemValue;
 		}
-		function toggle(v) {
-			if (p.type === "multiple") {
-				const cur = Array.isArray(value) ? value : [];
-				const nv = isOpen(v) ? cur.filter(function(x) {
-					return x !== v;
-				}) : cur.concat(v);
-				setValue(nv);
-				if (p.onChange) p.onChange(nv);
-			} else {
-				const nv = isOpen(v) ? null : v;
-				setValue(nv);
-				if (p.onChange) p.onChange(nv);
+		function onToggle(itemValue) {
+			var _props$onChange2;
+			if (props.type === "multiple") {
+				var _props$onChange;
+				const current = Array.isArray(value) ? value : [];
+				const next = isOpen(itemValue) ? current.filter((entry) => entry !== itemValue) : current.concat(itemValue);
+				setValue(next);
+				(_props$onChange = props.onChange) === null || _props$onChange === void 0 || _props$onChange.call(props, next);
+				return;
 			}
+			const next = isOpen(itemValue) ? null : itemValue;
+			setValue(next);
+			(_props$onChange2 = props.onChange) === null || _props$onChange2 === void 0 || _props$onChange2.call(props, next);
 		}
-		return h("div", { className: cx("gds-accordion", p.className) }, (p.items || []).map(function(it) {
-			const open = isOpen(it.value), id = auto + it.value;
+		return h("div", { className: cx("gds-accordion", className) }, items.map((item) => {
+			const open = isOpen(item.value);
+			const id = autoId + item.value;
 			return h("div", {
-				key: it.value,
+				key: item.value,
 				className: cx("gds-acc-item", open && "is-open")
 			}, h("h3", { className: "gds-acc-h" }, h("button", {
-				type: "button",
-				id: id + "b",
-				className: "gds-acc-trigger",
-				"aria-expanded": open,
 				"aria-controls": id + "p",
-				disabled: it.disabled,
-				onClick: function() {
-					toggle(it.value);
-				}
-			}, h("span", null, it.title), h(Icon, {
-				name: "caret",
-				className: "gds-acc-icon"
+				"aria-expanded": open,
+				className: "gds-acc-trigger",
+				disabled: item.disabled,
+				id: id + "b",
+				type: "button",
+				onClick: () => onToggle(item.value)
+			}, h("span", null, item.title), h(Icon, {
+				className: "gds-acc-icon",
+				name: "caret"
 			}))), h(AccordionPanel, {
 				id: id + "p",
 				labelledBy: id + "b",
 				open
-			}, it.content));
+			}, item.content));
 		}));
 	}
-	function AccordionPanel(p) {
-		const ref = useRef(null);
-		useEffect(function() {
-			if (ref.current) ref.current.inert = !p.open;
-		}, [p.open]);
+	function AccordionPanel(props) {
+		const { children, id, labelledBy, open } = props;
+		const panelRef = useRef(null);
+		useEffect(() => {
+			if (panelRef.current) panelRef.current.inert = !open;
+		}, [open]);
 		return h("div", {
-			ref,
-			id: p.id,
-			role: "region",
-			"aria-labelledby": p.labelledBy,
-			className: "gds-acc-panel"
-		}, h("div", { className: "gds-acc-inner" }, h("div", { className: "gds-acc-content" }, p.children)));
+			ref: panelRef,
+			"aria-labelledby": labelledBy,
+			className: "gds-acc-panel",
+			id,
+			role: "region"
+		}, h("div", { className: "gds-acc-inner" }, h("div", { className: "gds-acc-content" }, children)));
 	}
 	// core/lib/layout.ts
-	function mobileSnapPx(s, H, auto) {
-		const px = s === "auto" ? auto : typeof s === "number" ? s : /%$/.test(s) ? H * parseFloat(s) / 100 : parseFloat(s);
-		return Math.max(0, Math.min(H, px));
+	function getMobileSnap(snap, height, auto) {
+		if (snap === "auto") return auto;
+		if (typeof snap === "number") return snap;
+		if (/%$/.test(snap)) return height * parseFloat(snap) / 100;
+		return parseFloat(snap);
+	}
+	function mobileSnapPx(snap, height, auto) {
+		const px = getMobileSnap(snap, height, auto);
+		return Math.max(0, Math.min(height, px));
 	}
 	function resizableInit(panels, given) {
-		let free = 0, fixed = 0;
-		const sizes = panels.map((c, i) => {
-			const v = given && given[i] != null ? given[i] : c.props.defaultSize;
-			if (v == null) free++;
-			else fixed += v;
-			return v == null ? null : v;
-		});
+		const sizes = [];
+		let free = 0;
+		let fixed = 0;
+		for (const [index, panel] of panels.entries()) {
+			const size = given && given[index] != null ? given[index] : panel.props.defaultSize;
+			if (size == null) free++;
+			else fixed += size;
+			sizes.push(size !== null && size !== void 0 ? size : null);
+		}
 		const each = free ? Math.max(0, 100 - fixed) / free : 0;
-		const filled = sizes.map((v) => v == null ? each : v);
-		const sum = filled.reduce((a, b) => a + b, 0) || 1;
-		return filled.map((v) => v * 100 / sum);
+		const filled = sizes.map((size) => size !== null && size !== void 0 ? size : each);
+		const sum = filled.reduce((total, size) => total + size, 0) || 1;
+		return filled.map((size) => size * 100 / sum);
 	}
-	function resizableRange(base, lims, i) {
-		const sum = base[i] + base[i + 1];
-		const lo = Math.max(lims[i].min, sum - lims[i + 1].max), hi = Math.min(lims[i].max, sum - lims[i + 1].min);
-		return hi < lo ? {
-			lo: base[i],
-			hi: base[i]
-		} : {
-			lo,
-			hi
+	function resizableRange(base, limits, index) {
+		const sum = base[index] + base[index + 1];
+		const lo = Math.max(limits[index].min, sum - limits[index + 1].max);
+		const hi = Math.min(limits[index].max, sum - limits[index + 1].min);
+		if (hi < lo) return {
+			hi: base[index],
+			lo: base[index]
+		};
+		return {
+			hi,
+			lo
 		};
 	}
-	function resizableSplit(base, lims, i, want) {
-		const r = resizableRange(base, lims, i), sum = base[i] + base[i + 1];
-		const a = Math.max(r.lo, Math.min(r.hi, want)), next = base.slice();
-		next[i] = a;
-		next[i + 1] = sum - a;
+	function resizableSplit(base, limits, index, want) {
+		const range = resizableRange(base, limits, index);
+		const sum = base[index] + base[index + 1];
+		const size = Math.max(range.lo, Math.min(range.hi, want));
+		const next = base.slice();
+		next[index] = size;
+		next[index + 1] = sum - size;
 		return next;
 	}
 	// react/shared/i18n.ts
 	const StringsCtx = react.createContext({
-		strings: null,
-		locale: void 0
+		locale: void 0,
+		strings: null
 	});
 	function useT() {
-		const s = react.useContext(StringsCtx).strings;
-		const en = STR_EN;
-		return function(key, arg) {
-			const own = !!s && s[key] != null, src = own && s ? s : en;
-			let v = own && s ? s[key] : typeof arg === "string" ? arg : en[key];
-			if (v == null) return key;
-			if (!arg || typeof arg !== "object") return v;
-			const one = src[key + ".one"];
-			if (arg.n === 1 && one != null) v = one;
-			return gridFmt(v, arg);
+		const { strings } = react.useContext(StringsCtx);
+		const english = STR_EN;
+		const translate = (key, arg) => {
+			const hasOwn = !!strings && strings[key] != null;
+			const source = hasOwn && strings ? strings : english;
+			let text = source[key];
+			if (!hasOwn && typeof arg === "string") text = arg;
+			if (text == null) return key;
+			if (!arg || typeof arg !== "object") return text;
+			const one = source[key + ".one"];
+			if (arg.n === 1 && one != null) text = one;
+			return gridFmt(text, arg);
 		};
+		return translate;
 	}
 	function useLocale(prop) {
-		return prop || react.useContext(StringsCtx).locale;
+		const { locale } = react.useContext(StringsCtx);
+		return prop || locale;
 	}
 	// react/components/Spinner/Spinner.ts
-	function Spinner(p) {
+	function Spinner(props) {
 		const t = useT();
-		const label = p.label === void 0 ? t("spinner.loading") : p.label;
+		const { className, label = t("spinner.loading"), size: sizeProp } = props;
 		return h("span", {
-			className: cx("gds-spinner", "gds-spinner--" + (p.size || "md"), p.className),
-			role: label ? "status" : void 0,
+			"aria-hidden": label ? void 0 : true,
 			"aria-label": label || void 0,
-			"aria-hidden": label ? void 0 : true
+			className: cx("gds-spinner", "gds-spinner--" + (sizeProp || "md"), className),
+			role: label ? "status" : void 0
 		}, h("i"), h("i"), h("i"), h("i"));
 	}
 	// react/components/Button/Button.ts
-	function Button(p) {
-		const rest = omit(p, [
-			"variant",
-			"size",
-			"loading",
-			"icon",
-			"className",
-			"children",
-			"disabled"
-		]);
+	function getButtonLeading(isLoading, icon) {
+		if (isLoading) return h(Spinner, {
+			label: null,
+			size: "sm"
+		});
+		if (icon) return h(Icon, { name: icon });
+		return null;
+	}
+	function Button(props) {
+		const { children, className, disabled, icon, loading, size: sizeProp, variant: variantProp, ...rest } = props;
+		const size = sizeProp || "md";
+		const variant = variantProp || "secondary";
+		const leading = getButtonLeading(loading, icon);
 		return h("button", {
 			type: "button",
 			...rest,
-			className: cx("gds-btn", "gds-btn--" + (p.variant || "secondary"), "gds-btn--" + (p.size || "md"), p.loading && "is-loading", p.className),
-			disabled: p.disabled || p.loading,
-			"aria-busy": p.loading || void 0
-		}, p.loading ? h(Spinner, {
-			size: "sm",
-			label: null
-		}) : p.icon ? h(Icon, { name: p.icon }) : null, p.children);
+			"aria-busy": loading || void 0,
+			className: cx("gds-btn", `gds-btn--${variant}`, `gds-btn--${size}`, loading && "is-loading", className),
+			disabled: disabled || loading
+		}, leading, children);
 	}
 	// react/components/IconButton/IconButton.ts
-	function IconButton(p) {
-		const rest = omit(p, ["icon"]);
+	function IconButton(props) {
+		const { className, icon, ...rest } = props;
 		return h(Button, {
 			...rest,
-			className: cx("gds-btn--icon", p.className)
-		}, h(Icon, { name: p.icon }));
+			className: cx("gds-btn--icon", className)
+		}, h(Icon, { name: icon }));
 	}
 	// react/components/BottomSheet/BottomSheet.ts
-	function BottomSheet(p) {
+	const BOTTOM_SHEET_DEFAULT_SNAPS = ["50%"];
+	const BOTTOM_SHEET_FOCUSABLE = [
+		"button:not(:disabled)",
+		"input:not(:disabled)",
+		"select",
+		"textarea",
+		"a[href]",
+		"[tabindex=\"0\"]"
+	].join(", ");
+	function getBottomSheetSlot(slot, close) {
+		if (typeof slot === "function") return slot(close);
+		return slot;
+	}
+	function getBottomSheetHeight(dragHeight, snap) {
+		if (dragHeight != null) return `${dragHeight}px`;
+		if (snap === "auto") return "auto";
+		if (typeof snap === "number") return `${snap}px`;
+		return snap;
+	}
+	function BottomSheet(props) {
+		const { children, className, contained, defaultOpen: defaultOpenProp, defaultSnap: defaultSnapProp, footer, hideClose: hideCloseProp, label, open: openProp, padded, snap: snapProp, snapPoints, title, trigger, onOpenChange, onSnapChange } = props;
+		const defaultOpen = Boolean(defaultOpenProp);
+		const defaultSnap = defaultSnapProp || 0;
+		const shouldHideClose = hideCloseProp === true;
 		const t = useT();
-		const [open, setOpenRaw] = useControlled(p.open, !!p.defaultOpen);
-		const [snap, setSnapRaw] = useControlled(p.snap, p.defaultSnap || 0);
-		const [dragH, setDragH] = useState(null);
-		const overlay = useRef(null), panel = useRef(null), back = useRef(null), drag = useRef(null), moved = useRef(false), dragEnd = useRef(0), auto = useId();
-		const snaps = p.snapPoints && p.snapPoints.length ? p.snapPoints : ["50%"];
-		const idx = Math.max(0, Math.min(snaps.length - 1, snap));
-		function setOpen(v) {
-			setOpenRaw(v);
-			if (p.onOpenChange) p.onOpenChange(v);
+		const autoId = useId();
+		const [isOpen, setOpenRaw] = useControlled(openProp, defaultOpen);
+		const [snap, setSnapRaw] = useControlled(snapProp, defaultSnap);
+		const [dragHeight, setDragHeight] = useState(null);
+		const overlayRef = useRef(null);
+		const panelRef = useRef(null);
+		const backRef = useRef(null);
+		const dragRef = useRef(null);
+		const hasMovedRef = useRef(false);
+		const dragEndRef = useRef(0);
+		let snaps = BOTTOM_SHEET_DEFAULT_SNAPS;
+		if (snapPoints === null || snapPoints === void 0 ? void 0 : snapPoints.length) snaps = snapPoints;
+		const index = Math.max(0, Math.min(snaps.length - 1, snap));
+		function setOpen(value) {
+			setOpenRaw(value);
+			onOpenChange === null || onOpenChange === void 0 || onOpenChange(value);
 		}
-		function setSnap(i) {
-			setSnapRaw(i);
-			if (p.onSnapChange) p.onSnapChange(i);
+		function setSnap(next) {
+			setSnapRaw(next);
+			onSnapChange === null || onSnapChange === void 0 || onSnapChange(next);
 		}
 		function close() {
 			setOpen(false);
 		}
-		useEffect(function() {
-			const pn = panel.current;
-			if (!open || !pn) return;
+		useEffect(() => {
+			const panel = panelRef.current;
+			if (!isOpen || !panel) return;
 			const active = document.activeElement;
-			back.current = active instanceof HTMLElement || active instanceof SVGElement ? active : null;
-			(pn.querySelector("[data-autofocus]") || pn).focus({ preventScroll: true });
-			const root = document.documentElement, prev = root.style.overflow;
-			if (!p.contained) root.style.overflow = "hidden";
-			return function() {
-				root.style.overflow = prev;
-				if (back.current && back.current.focus) back.current.focus();
+			const canRestore = active instanceof HTMLElement || active instanceof SVGElement;
+			backRef.current = canRestore ? active : null;
+			(panel.querySelector("[data-autofocus]") || panel).focus({ preventScroll: true });
+			const root = document.documentElement;
+			const previous = root.style.overflow;
+			if (!contained) root.style.overflow = "hidden";
+			return () => {
+				root.style.overflow = previous;
+				if (backRef.current && backRef.current.focus) backRef.current.focus();
 			};
-		}, [open]);
-		function onKey(e) {
-			if (e.key === "Escape") {
-				e.stopPropagation();
+		}, [isOpen]);
+		function onKeyDown(event) {
+			if (event.key === "Escape") {
+				event.stopPropagation();
 				close();
 				return;
 			}
-			if (e.key !== "Tab" || !panel.current) return;
-			const f = panel.current.querySelectorAll("button:not(:disabled), input:not(:disabled), select, textarea, a[href], [tabindex=\"0\"]");
-			if (!f.length) return;
-			const first = f[0], last = f[f.length - 1];
-			if (e.shiftKey && (document.activeElement === first || document.activeElement === panel.current)) {
-				e.preventDefault();
+			const panel = panelRef.current;
+			if (event.key !== "Tab" || !panel) return;
+			const focusable = panel.querySelectorAll(BOTTOM_SHEET_FOCUSABLE);
+			if (!focusable.length) return;
+			const first = focusable[0];
+			const last = focusable[focusable.length - 1];
+			const active = document.activeElement;
+			const isOnFirst = active === first || active === panel;
+			const isOnLast = active === last;
+			if (event.shiftKey && isOnFirst) {
+				event.preventDefault();
 				last.focus();
-			} else if (!e.shiftKey && document.activeElement === last) {
-				e.preventDefault();
+			} else if (!event.shiftKey && isOnLast) {
+				event.preventDefault();
 				first.focus();
 			}
 		}
-		function px() {
-			if (!overlay.current || !panel.current) return null;
-			const H = overlay.current.clientHeight, nat = panel.current.offsetHeight;
+		function getMetrics() {
+			const overlay = overlayRef.current;
+			const panel = panelRef.current;
+			if (!overlay || !panel) return null;
+			const overlayHeight = overlay.clientHeight;
+			const height = panel.offsetHeight;
 			return {
-				H,
-				h: panel.current.offsetHeight,
-				list: snaps.map(function(s) {
-					return mobileSnapPx(s, H, nat);
+				height,
+				snapHeights: snaps.map((point) => {
+					return mobileSnapPx(point, overlayHeight, height);
 				})
 			};
 		}
-		function onDown(e) {
-			const tg = e.target instanceof Element ? e.target : null;
-			if (e.button > 0 || tg && tg.closest("button") && !tg.closest("[data-handle]")) return;
-			const m = px();
-			if (!m) return;
-			drag.current = {
-				y0: e.clientY,
-				h0: m.h,
-				list: m.list,
-				lastY: e.clientY,
-				lastT: e.timeStamp,
-				v: 0
+		function onPointerDown(event) {
+			const target = event.target instanceof Element ? event.target : null;
+			const isNotPrimary = event.button > 0;
+			const isOnButton = Boolean(target && target.closest("button") && !target.closest("[data-handle]"));
+			if (isNotPrimary || isOnButton) return;
+			const metrics = getMetrics();
+			if (!metrics) return;
+			dragRef.current = {
+				lastTime: event.timeStamp,
+				lastY: event.clientY,
+				snapHeights: metrics.snapHeights,
+				startHeight: metrics.height,
+				startY: event.clientY,
+				velocity: 0
 			};
-			moved.current = false;
+			hasMovedRef.current = false;
 			try {
-				e.currentTarget.setPointerCapture(e.pointerId);
-			} catch (err) {}
+				event.currentTarget.setPointerCapture(event.pointerId);
+			} catch (_unused) {}
 		}
-		function onMove(e) {
-			const d = drag.current;
-			if (!d) return;
-			const dy = e.clientY - d.y0;
-			if (Math.abs(dy) >= 4) moved.current = true;
-			if (!moved.current) return;
-			const dt = Math.max(e.timeStamp - d.lastT, 1);
-			d.v = Math.max(-3, Math.min(3, (e.clientY - d.lastY) / dt));
-			d.lastY = e.clientY;
-			d.lastT = e.timeStamp;
-			setDragH(Math.max(0, Math.min(Math.max(...d.list), d.h0 - dy)));
+		function onPointerMove(event) {
+			const drag = dragRef.current;
+			if (!drag) return;
+			const delta = event.clientY - drag.startY;
+			if (Math.abs(delta) >= 4) hasMovedRef.current = true;
+			if (!hasMovedRef.current) return;
+			const elapsed = Math.max(event.timeStamp - drag.lastTime, 1);
+			const tallest = Math.max(...drag.snapHeights);
+			drag.velocity = Math.max(-3, Math.min(3, (event.clientY - drag.lastY) / elapsed));
+			drag.lastY = event.clientY;
+			drag.lastTime = event.timeStamp;
+			setDragHeight(Math.max(0, Math.min(tallest, drag.startHeight - delta)));
 		}
-		function onUp(e) {
-			const d = drag.current;
-			drag.current = null;
+		function onPointerUp(event) {
+			const drag = dragRef.current;
+			dragRef.current = null;
 			try {
-				e.currentTarget.releasePointerCapture(e.pointerId);
-			} catch (err) {}
-			if (!d || !moved.current) {
-				setDragH(null);
+				event.currentTarget.releasePointerCapture(event.pointerId);
+			} catch (_unused2) {}
+			if (!drag || !hasMovedRef.current) {
+				setDragHeight(null);
 				return;
 			}
-			dragEnd.current = performance.now();
-			const fin = Math.max(0, Math.min(Math.max(...d.list), d.h0 - (e.clientY - d.y0))) - d.v * 120;
-			let best = -1, bd = Math.abs(fin);
-			d.list.forEach(function(s, i) {
-				if (Math.abs(fin - s) < bd) {
-					bd = Math.abs(fin - s);
-					best = i;
+			dragEndRef.current = performance.now();
+			const tallest = Math.max(...drag.snapHeights);
+			const delta = event.clientY - drag.startY;
+			const settled = Math.max(0, Math.min(tallest, drag.startHeight - delta)) - drag.velocity * 120;
+			let best = -1;
+			let bestDistance = Math.abs(settled);
+			for (let position = 0; position < drag.snapHeights.length; position++) {
+				const distance = Math.abs(settled - drag.snapHeights[position]);
+				if (distance < bestDistance) {
+					bestDistance = distance;
+					best = position;
 				}
-			});
-			setDragH(null);
+			}
+			setDragHeight(null);
 			if (best < 0) {
 				close();
 				return;
 			}
-			if (best !== idx) setSnap(best);
+			if (best !== index) setSnap(best);
 		}
-		function onCancel() {
-			drag.current = null;
-			setDragH(null);
+		function onPointerCancel() {
+			dragRef.current = null;
+			setDragHeight(null);
 		}
-		function stepSnap(dir) {
-			const n = Math.max(0, Math.min(snaps.length - 1, idx + dir));
-			if (n !== idx) setSnap(n);
+		function stepSnap(direction) {
+			const next = Math.max(0, Math.min(snaps.length - 1, index + direction));
+			if (next !== index) setSnap(next);
 		}
-		function onHandleKey(e) {
-			if (e.key === "ArrowUp") {
-				e.preventDefault();
+		function onHandleKeyDown(event) {
+			if (event.key === "ArrowUp") {
+				event.preventDefault();
 				stepSnap(1);
-			} else if (e.key === "ArrowDown") {
-				e.preventDefault();
+			} else if (event.key === "ArrowDown") {
+				event.preventDefault();
 				stepSnap(-1);
 			}
 		}
 		function onHandleClick() {
-			if (performance.now() - dragEnd.current < 100) return;
-			setSnap((idx + 1) % snaps.length);
+			if (performance.now() - dragEndRef.current < 100) return;
+			setSnap((index + 1) % snaps.length);
 		}
-		const snapCss = snaps[idx];
-		const height = dragH != null ? dragH + "px" : snapCss === "auto" ? "auto" : typeof snapCss === "number" ? snapCss + "px" : snapCss;
-		const resizable = snaps.length > 1;
-		return h(react.Fragment, null, p.trigger && react.cloneElement(p.trigger, {
-			onClick: function() {
-				setOpen(true);
-			},
-			"aria-haspopup": "dialog"
-		}), open && h("div", {
-			ref: overlay,
-			className: cx("gds-mob-scrim", p.contained && "is-contained"),
-			onPointerDown: function(e) {
-				if (e.target === e.currentTarget) close();
-			}
+		function onOpen() {
+			setOpen(true);
+		}
+		function onScrimPointerDown(event) {
+			if (event.target === event.currentTarget) close();
+		}
+		function renderGrab() {
+			const bar = h("span", { className: "gds-mob-grab-bar" });
+			if (snaps.length > 1) return h("button", {
+				"aria-label": t("mobile.sheet.resize", "Resize sheet"),
+				className: "gds-mob-grab",
+				"data-handle": true,
+				type: "button",
+				onClick: onHandleClick,
+				onKeyDown: onHandleKeyDown
+			}, bar);
+			return h("div", {
+				"aria-hidden": true,
+				className: "gds-mob-grab",
+				"data-handle": true
+			}, bar);
+		}
+		function renderTitle() {
+			if (title) return h("h2", {
+				className: "gds-mob-sheet-title",
+				id: `${autoId}t`
+			}, title);
+			return h("span", { className: "gds-mob-sheet-title" });
+		}
+		const height = getBottomSheetHeight(dragHeight, snaps[index]);
+		return h(react.Fragment, null, trigger && react.cloneElement(trigger, {
+			"aria-haspopup": "dialog",
+			onClick: onOpen
+		}), isOpen && h("div", {
+			ref: overlayRef,
+			className: cx("gds-mob-scrim", contained && "is-contained"),
+			onPointerDown: onScrimPointerDown
 		}, h("div", {
-			ref: panel,
-			role: "dialog",
+			ref: panelRef,
+			"aria-label": title ? void 0 : label,
+			"aria-labelledby": title ? `${autoId}t` : void 0,
 			"aria-modal": true,
-			"aria-labelledby": p.title ? auto + "t" : void 0,
-			"aria-label": p.title ? void 0 : p.label,
-			tabIndex: -1,
-			className: cx("gds-mob-sheet", dragH != null && "is-drag", p.className),
+			className: cx("gds-mob-sheet", dragHeight != null && "is-drag", className),
+			role: "dialog",
 			style: { height },
-			onKeyDown: onKey
+			tabIndex: -1,
+			onKeyDown
 		}, h("div", {
 			className: "gds-mob-sheet-head",
-			onPointerDown: onDown,
-			onPointerMove: onMove,
-			onPointerUp: onUp,
-			onPointerCancel: onCancel
-		}, resizable ? h("button", {
-			type: "button",
-			className: "gds-mob-grab",
-			"data-handle": true,
-			"aria-label": t("mobile.sheet.resize", "Resize sheet"),
-			onClick: onHandleClick,
-			onKeyDown: onHandleKey
-		}, h("span", { className: "gds-mob-grab-bar" })) : h("div", {
-			className: "gds-mob-grab",
-			"data-handle": true,
-			"aria-hidden": true
-		}, h("span", { className: "gds-mob-grab-bar" })), (p.title || p.hideClose !== true) && h("div", { className: "gds-mob-sheet-bar" }, p.title ? h("h2", {
-			id: auto + "t",
-			className: "gds-mob-sheet-title"
-		}, p.title) : h("span", { className: "gds-mob-sheet-title" }), p.hideClose !== true && h(IconButton, {
+			onPointerCancel,
+			onPointerDown,
+			onPointerMove,
+			onPointerUp
+		}, renderGrab(), (title || !shouldHideClose) && h("div", { className: "gds-mob-sheet-bar" }, renderTitle(), !shouldHideClose && h(IconButton, {
+			"aria-label": t("mobile.sheet.close", "Close"),
+			className: "gds-mob-act",
 			icon: "close",
 			variant: "ghost",
-			className: "gds-mob-act",
-			"aria-label": t("mobile.sheet.close", "Close"),
 			onClick: close
-		}))), h("div", { className: cx("gds-mob-sheet-body", p.padded && "is-padded") }, typeof p.children === "function" ? p.children(close) : p.children), p.footer && h("footer", { className: "gds-mob-sheet-foot" }, typeof p.footer === "function" ? p.footer(close) : p.footer))));
+		}))), h("div", { className: cx("gds-mob-sheet-body", padded && "is-padded") }, getBottomSheetSlot(children, close)), footer && h("footer", { className: "gds-mob-sheet-foot" }, getBottomSheetSlot(footer, close)))));
 	}
 	// react/components/ActionSheet/ActionSheet.ts
-	function ActionSheet(p) {
+	function ActionSheet(props) {
+		const { actions: actionsProp, cancelLabel, className, contained, defaultOpen, description, label, open, title, trigger, onOpenChange, onSelect } = props;
+		const actions = actionsProp || [];
 		const t = useT();
-		const actions = p.actions || [];
-		const first = actions.findIndex(function(a) {
-			return !a.disabled;
-		});
-		return h(BottomSheet, {
-			open: p.open,
-			defaultOpen: p.defaultOpen,
-			onOpenChange: p.onOpenChange,
-			trigger: p.trigger,
-			contained: p.contained,
-			title: p.title,
-			label: p.label,
-			snapPoints: ["auto"],
-			hideClose: true,
-			className: cx("gds-mob-actions", p.className),
-			children: function(close) {
-				return [
-					p.description && h("p", {
-						key: "d",
-						className: "gds-mob-actions-desc"
-					}, p.description),
-					h("ul", {
-						key: "a",
-						className: "gds-mob-actions-list"
-					}, actions.map(function(a, i) {
-						const props = {
-							type: "button",
-							disabled: a.disabled,
-							"data-autofocus": i === first ? true : void 0,
-							className: cx("gds-mob-action", a.tone === "danger" && "is-danger"),
-							onClick: function() {
-								close();
-								if (a.onSelect) a.onSelect();
-								else if (p.onSelect) p.onSelect(a);
-							}
-						};
-						return h("li", { key: i }, h("button", props, a.icon && h(Icon, {
-							name: a.icon,
-							size: 20
-						}), a.label));
-					})),
-					h("button", {
-						key: "c",
-						type: "button",
-						className: "gds-mob-action gds-mob-cancel",
-						onClick: close
-					}, p.cancelLabel || t("mobile.action.cancel", "Cancel"))
-				];
+		const first = actions.findIndex((action) => !action.disabled);
+		function renderContent(close) {
+			function renderAction(action, index) {
+				function onClick() {
+					close();
+					if (action.onSelect) {
+						action.onSelect();
+						return;
+					}
+					onSelect === null || onSelect === void 0 || onSelect(action);
+				}
+				const buttonProps = {
+					className: cx("gds-mob-action", action.tone === "danger" && "is-danger"),
+					"data-autofocus": index === first ? true : void 0,
+					disabled: action.disabled,
+					type: "button",
+					onClick
+				};
+				return h("li", { key: index }, h("button", buttonProps, action.icon && h(Icon, {
+					name: action.icon,
+					size: 20
+				}), action.label));
 			}
+			return [
+				description && h("p", {
+					key: "d",
+					className: "gds-mob-actions-desc"
+				}, description),
+				h("ul", {
+					key: "a",
+					className: "gds-mob-actions-list"
+				}, actions.map(renderAction)),
+				h("button", {
+					key: "c",
+					className: "gds-mob-action gds-mob-cancel",
+					type: "button",
+					onClick: close
+				}, cancelLabel || t("mobile.action.cancel", "Cancel"))
+			];
+		}
+		return h(BottomSheet, {
+			children: renderContent,
+			className: cx("gds-mob-actions", className),
+			contained,
+			defaultOpen,
+			hideClose: true,
+			label,
+			open,
+			snapPoints: ["auto"],
+			title,
+			trigger,
+			onOpenChange
 		});
 	}
 	// core/lib/dates.ts
-	function chatTime(d, locale) {
-		return d.toLocaleTimeString(locale, {
-			hour: "2-digit",
-			minute: "2-digit"
-		});
-	}
-	function dateRangeIndex(d) {
-		return d.getFullYear() * 12 + d.getMonth();
-	}
-	function dateRangeFirst(d) {
-		return new Date(d.getFullYear(), d.getMonth(), 1);
-	}
-	function dateRangePresets(t) {
-		const now = /* @__PURE__ */ new Date();
-		const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-		return [
-			{
-				label: t("dateRange.today"),
-				value: {
-					start: toISO(today),
-					end: toISO(today)
-				}
-			},
-			{
-				label: t("dateRange.last7"),
-				value: {
-					start: toISO(addDays(today, -6)),
-					end: toISO(today)
-				}
-			},
-			{
-				label: t("dateRange.last30"),
-				value: {
-					start: toISO(addDays(today, -29)),
-					end: toISO(today)
-				}
-			},
-			{
-				label: t("dateRange.thisMonth"),
-				value: {
-					start: toISO(dateRangeFirst(today)),
-					end: toISO(new Date(today.getFullYear(), today.getMonth() + 1, 0))
-				}
-			},
-			{
-				label: t("dateRange.lastMonth"),
-				value: {
-					start: toISO(new Date(today.getFullYear(), today.getMonth() - 1, 1)),
-					end: toISO(new Date(today.getFullYear(), today.getMonth(), 0))
-				}
-			}
-		];
-	}
-	function timeMinutes(s) {
-		const m = /^(\d\d):(\d\d)$/.exec(s || "");
-		return m ? +m[1] * 60 + +m[2] : null;
-	}
-	function schedCount(t, n) {
-		return n === 1 ? t("schedule.events.one", "1 event") : gridFmt(t("schedule.events", "{n} events"), { n });
-	}
 	const NOTIFY_KEYS = [
 		"ArrowDown",
 		"ArrowUp",
@@ -3500,56 +3622,6 @@
 		"Home",
 		"End"
 	];
-	function notifyDate(v) {
-		if (v == null) return null;
-		const d = v instanceof Date ? v : new Date(v);
-		return isNaN(d.getTime()) ? null : d;
-	}
-	function notifyAgo(d, now, locale) {
-		const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
-		const s = (d.getTime() - now.getTime()) / 1e3, a = Math.abs(s), sign = s < 0 ? -1 : 1;
-		function span(div) {
-			return sign * Math.max(1, Math.floor(a / div));
-		}
-		if (a < 45) return rtf.format(0, "second");
-		if (a < 3600) return rtf.format(span(60), "minute");
-		if (a < 86400) return rtf.format(span(3600), "hour");
-		if (a < 604800) return rtf.format(span(86400), "day");
-		return d.toLocaleDateString(locale, d.getFullYear() === now.getFullYear() ? {
-			day: "numeric",
-			month: "short"
-		} : {
-			day: "numeric",
-			month: "short",
-			year: "numeric"
-		});
-	}
-	function notifyGroups(items, now, locale, t) {
-		const groups = [];
-		items.forEach((it) => {
-			const d = notifyDate(it.time), key = d ? toISO(d) : "";
-			let last = groups[groups.length - 1];
-			if (!last || last.key !== key) {
-				let label = "";
-				if (d) label = sameDay(d, now) ? t("notify.today", "Today") : sameDay(d, addDays(now, -1)) ? t("notify.yesterday", "Yesterday") : d.toLocaleDateString(locale, d.getFullYear() === now.getFullYear() ? {
-					day: "numeric",
-					month: "long"
-				} : {
-					day: "numeric",
-					month: "long",
-					year: "numeric"
-				});
-				last = {
-					key,
-					label,
-					items: []
-				};
-				groups.push(last);
-			}
-			last.items.push(it);
-		});
-		return groups;
-	}
 	const SCHED_SLOT_PX = {
 		15: 18,
 		30: 28,
@@ -3565,1222 +3637,1579 @@
 		warning: "schedule",
 		danger: "cancel"
 	};
-	function schedDate(v) {
-		if (!v) return null;
-		if (v instanceof Date) return new Date(v.getTime());
-		const m = /^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d))?/.exec(v);
-		return m ? new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)) : null;
+	const DATES_SHORT_FORMAT = {
+		day: "numeric",
+		month: "short"
+	};
+	const DATES_SHORT_YEAR_FORMAT = {
+		day: "numeric",
+		month: "short",
+		year: "numeric"
+	};
+	const DATES_LONG_FORMAT = {
+		day: "numeric",
+		month: "long"
+	};
+	const DATES_LONG_YEAR_FORMAT = {
+		day: "numeric",
+		month: "long",
+		year: "numeric"
+	};
+	function getDateRangePreset(label, start, end) {
+		return {
+			label,
+			value: {
+				start: toISO(start),
+				end: toISO(end)
+			}
+		};
 	}
-	function schedStr(d) {
-		return toISO(d) + "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+	function getNotifySpan(sign, seconds, divisor) {
+		return sign * Math.max(1, Math.floor(seconds / divisor));
 	}
-	function schedDay(d) {
-		return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+	function getNotifyLabel(date, now, locale, t) {
+		if (sameDay(date, now)) return t("notify.today", "Today");
+		if (sameDay(date, addDays(now, -1))) return t("notify.yesterday", "Yesterday");
+		const isSameYear = date.getFullYear() === now.getFullYear();
+		return date.toLocaleDateString(locale, isSameYear ? DATES_LONG_FORMAT : DATES_LONG_YEAR_FORMAT);
 	}
-	function schedAt(day, min) {
-		return new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, min);
+	function getSchedPercent(minutes, from, to) {
+		return Math.max(0, Math.min(100, (minutes - from) / (to - from) * 100));
 	}
-	function schedWall(d) {
-		return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes());
+	function schedWall(date) {
+		return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), date.getHours(), date.getMinutes());
+	}
+	function schedLast(item) {
+		const day = schedDay(item.e);
+		return !item.allDay && item.e > item.s && item.e.getTime() === day.getTime() ? addDays(day, -1) : day;
+	}
+	function chatTime(date, locale) {
+		return date.toLocaleTimeString(locale, {
+			hour: "2-digit",
+			minute: "2-digit"
+		});
+	}
+	function dateRangeIndex(date) {
+		return date.getFullYear() * 12 + date.getMonth();
+	}
+	function dateRangeFirst(date) {
+		return new Date(date.getFullYear(), date.getMonth(), 1);
+	}
+	function dateRangePresets(t) {
+		const now = /* @__PURE__ */ new Date();
+		const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+		const lastWeek = addDays(today, -6);
+		const lastMonthDays = addDays(today, -29);
+		const monthStart = dateRangeFirst(today);
+		const monthEnd = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+		const previousStart = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+		const previousEnd = new Date(today.getFullYear(), today.getMonth(), 0);
+		return [
+			getDateRangePreset(t("dateRange.today"), today, today),
+			getDateRangePreset(t("dateRange.last7"), lastWeek, today),
+			getDateRangePreset(t("dateRange.last30"), lastMonthDays, today),
+			getDateRangePreset(t("dateRange.thisMonth"), monthStart, monthEnd),
+			getDateRangePreset(t("dateRange.lastMonth"), previousStart, previousEnd)
+		];
+	}
+	function timeMinutes(text) {
+		const match = /^(\d\d):(\d\d)$/.exec(text || "");
+		if (!match) return null;
+		return +match[1] * 60 + +match[2];
+	}
+	function schedCount(t, count) {
+		if (count === 1) return t("schedule.events.one", "1 event");
+		return gridFmt(t("schedule.events", "{n} events"), { n: count });
+	}
+	function notifyDate(value) {
+		if (value == null) return null;
+		const date = value instanceof Date ? value : new Date(value);
+		return isNaN(date.getTime()) ? null : date;
+	}
+	function notifyAgo(date, now, locale) {
+		const formatter = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+		const seconds = (date.getTime() - now.getTime()) / 1e3;
+		const distance = Math.abs(seconds);
+		const sign = seconds < 0 ? -1 : 1;
+		if (distance < 45) return formatter.format(0, "second");
+		if (distance < 3600) return formatter.format(getNotifySpan(sign, distance, 60), "minute");
+		if (distance < 86400) return formatter.format(getNotifySpan(sign, distance, 3600), "hour");
+		if (distance < 604800) return formatter.format(getNotifySpan(sign, distance, 86400), "day");
+		const isSameYear = date.getFullYear() === now.getFullYear();
+		return date.toLocaleDateString(locale, isSameYear ? DATES_SHORT_FORMAT : DATES_SHORT_YEAR_FORMAT);
+	}
+	function notifyGroups(items, now, locale, t) {
+		const groups = [];
+		for (const item of items) {
+			const date = notifyDate(item.time);
+			const key = date ? toISO(date) : "";
+			let last = groups[groups.length - 1];
+			if (!last || last.key !== key) {
+				last = {
+					key,
+					label: date ? getNotifyLabel(date, now, locale, t) : "",
+					items: []
+				};
+				groups.push(last);
+			}
+			last.items.push(item);
+		}
+		return groups;
+	}
+	function schedDate(value) {
+		if (!value) return null;
+		if (value instanceof Date) return new Date(value.getTime());
+		const match = /^(\d{4})-(\d\d)-(\d\d)(?:[T ](\d\d):(\d\d))?/.exec(value);
+		if (!match) return null;
+		return new Date(+match[1], +match[2] - 1, +match[3], +(match[4] || 0), +(match[5] || 0));
+	}
+	function schedStr(date) {
+		return toISO(date) + "T" + pad(date.getHours()) + ":" + pad(date.getMinutes());
+	}
+	function schedDay(date) {
+		return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+	}
+	function schedAt(day, minutes) {
+		return new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, minutes);
 	}
 	function schedDiff(a, b) {
 		return Math.round((schedWall(a) - schedWall(b)) / 6e4);
 	}
-	function schedMin(d, day) {
-		return Math.round((schedWall(d) - Date.UTC(day.getFullYear(), day.getMonth(), day.getDate())) / 6e4);
+	function schedMin(date, day) {
+		const dayStart = Date.UTC(day.getFullYear(), day.getMonth(), day.getDate());
+		return Math.round((schedWall(date) - dayStart) / 6e4);
 	}
-	function schedAdd(d, min) {
-		return new Date(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes() + min);
+	function schedAdd(date, minutes) {
+		return new Date(date.getFullYear(), date.getMonth(), date.getDate(), date.getHours(), date.getMinutes() + minutes);
 	}
 	function schedKey(id, col) {
 		return id + "@" + col.key;
 	}
 	function schedNorm(events) {
-		return (events || []).map((ev) => {
-			const s = schedDate(ev.start), e = schedDate(ev.end) || s;
-			return s && e && {
-				ev,
-				id: String(ev.id),
-				s,
-				e: e < s ? s : e,
-				allDay: !!ev.allDay,
-				rid: ev.resourceId
-			};
-		}).filter((x) => !!x);
+		const items = [];
+		for (const event of events || []) {
+			const start = schedDate(event.start);
+			const end = schedDate(event.end) || start;
+			if (start && end) items.push({
+				ev: event,
+				id: String(event.id),
+				s: start,
+				e: end < start ? start : end,
+				allDay: Boolean(event.allDay),
+				rid: event.resourceId
+			});
+		}
+		return items;
 	}
 	function schedCmp(a, b) {
-		return +b.allDay - +a.allDay || a.s.getTime() - b.s.getTime() || a.e.getTime() - b.e.getTime();
+		const byAllDay = Number(b.allDay) - Number(a.allDay);
+		const byStart = a.s.getTime() - b.s.getTime();
+		const byEnd = a.e.getTime() - b.e.getTime();
+		return byAllDay || byStart || byEnd;
 	}
-	function schedLast(it) {
-		const d = schedDay(it.e);
-		return !it.allDay && it.e > it.s && it.e.getTime() === d.getTime() ? addDays(d, -1) : d;
+	function schedOn(item, day) {
+		const isAfterStart = schedDay(item.s) <= day;
+		const isBeforeEnd = day <= schedLast(item);
+		return isAfterStart && isBeforeEnd;
 	}
-	function schedOn(it, day) {
-		return schedDay(it.s) <= day && day <= schedLast(it);
-	}
-	function schedStatus(t, ev, neutral) {
-		const tone = ev.tone || "neutral";
-		if (ev.status) return ev.status;
+	function schedStatus(t, event, isNeutral) {
+		const tone = event.tone || "neutral";
+		if (event.status) return event.status;
 		if (tone === "warning") return t("schedule.pending", "Pending");
 		if (tone === "danger") return t("schedule.cancelled", "Cancelled");
-		return neutral ? t("schedule.confirmed", "Confirmed") : "";
+		return isNeutral ? t("schedule.confirmed", "Confirmed") : "";
 	}
-	function schedRange(tf, it) {
-		if (it.allDay) return "";
-		return it.e > it.s ? tf.format(it.s) + " - " + tf.format(it.e) : tf.format(it.s);
+	function schedRange(formatter, item) {
+		if (item.allDay) return "";
+		if (item.e > item.s) return formatter.format(item.s) + " - " + formatter.format(item.e);
+		return formatter.format(item.s);
 	}
 	function schedLayout(segs) {
-		const list = segs.slice().sort((a, b) => a.s - b.s || b.e - a.e);
-		let cluster = [], ends = [], clusterEnd = 0;
+		const sorted = segs.slice().sort((a, b) => a.s - b.s || b.e - a.e);
+		let cluster = [];
+		let ends = [];
+		let clusterEnd = 0;
 		function flush() {
-			cluster.forEach((x) => {
-				x.cols = ends.length;
-			});
+			for (const seg of cluster) seg.cols = ends.length;
 			cluster = [];
 			ends = [];
 		}
-		list.forEach((x) => {
-			if (cluster.length && x.s >= clusterEnd) flush();
-			let c = 0;
-			while (c < ends.length && ends[c] > x.s) c++;
-			ends[c] = x.e;
-			x.col = c;
-			cluster.push(x);
-			clusterEnd = cluster.length === 1 ? x.e : Math.max(clusterEnd, x.e);
-		});
+		for (const seg of sorted) {
+			if (cluster.length && seg.s >= clusterEnd) flush();
+			let column = 0;
+			while (column < ends.length && ends[column] > seg.s) column++;
+			ends[column] = seg.e;
+			seg.col = column;
+			cluster.push(seg);
+			clusterEnd = cluster.length === 1 ? seg.e : Math.max(clusterEnd, seg.e);
+		}
 		flush();
 	}
 	function schedSegs(items, col, r0, r1) {
-		const out = [];
-		items.forEach((it) => {
-			if (it.allDay || col.rid !== void 0 && it.rid !== col.rid) return;
-			const s = schedMin(it.s, col.date), e = Math.max(schedMin(it.e, col.date), s + 15);
-			if (e <= r0 || s >= r1) return;
-			out.push({
-				it,
-				s: Math.max(s, r0),
-				e: Math.min(e, r1),
-				bot: e > r1
+		const segs = [];
+		for (const item of items) {
+			const isOtherResource = col.rid !== void 0 && item.rid !== col.rid;
+			if (item.allDay || isOtherResource) continue;
+			const start = schedMin(item.s, col.date);
+			const end = Math.max(schedMin(item.e, col.date), start + 15);
+			if (end <= r0 || start >= r1) continue;
+			segs.push({
+				it: item,
+				s: Math.max(start, r0),
+				e: Math.min(end, r1),
+				bot: end > r1
 			});
-		});
-		return out;
-	}
-	function schedOff(col, p, r0, r1) {
-		const out = [];
-		function pct(m) {
-			return Math.max(0, Math.min(100, (m - r0) / (r1 - r0) * 100));
 		}
-		if (p.workDays && p.workDays.indexOf(col.date.getDay()) < 0) return [[0, 100]];
-		if (p.workStart != null && p.workStart * 60 > r0) out.push([0, pct(p.workStart * 60)]);
-		if (p.workEnd != null && p.workEnd * 60 < r1) out.push([pct(p.workEnd * 60), 100]);
-		return out;
+		return segs;
 	}
-	function toISO(d) {
-		return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+	function schedOff(col, options, r0, r1) {
+		const { workDays, workEnd, workStart } = options;
+		const ranges = [];
+		if (workDays && workDays.indexOf(col.date.getDay()) < 0) return [[0, 100]];
+		if (workStart != null && workStart * 60 > r0) ranges.push([0, getSchedPercent(workStart * 60, r0, r1)]);
+		if (workEnd != null && workEnd * 60 < r1) ranges.push([getSchedPercent(workEnd * 60, r0, r1), 100]);
+		return ranges;
 	}
-	function fromISO(s) {
-		if (!s) return null;
-		const a = s.split("-");
-		return new Date(+a[0], +a[1] - 1, +a[2]);
+	function toISO(date) {
+		return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate());
+	}
+	function fromISO(text) {
+		if (!text) return null;
+		const parts = text.split("-");
+		return new Date(+parts[0], +parts[1] - 1, +parts[2]);
 	}
 	function sameDay(a, b) {
-		return !!a && !!b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+		if (!a || !b) return false;
+		const isSameYear = a.getFullYear() === b.getFullYear();
+		const isSameMonth = a.getMonth() === b.getMonth();
+		const isSameDate = a.getDate() === b.getDate();
+		return isSameYear && isSameMonth && isSameDate;
 	}
-	function addDays(d, n) {
-		return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+	function addDays(date, days) {
+		return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
 	}
-	function addMonths(d, n) {
-		const x = new Date(d.getFullYear(), d.getMonth() + n, 1);
-		const last = new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate();
-		return new Date(x.getFullYear(), x.getMonth(), Math.min(d.getDate(), last));
+	function addMonths(date, months) {
+		const first = new Date(date.getFullYear(), date.getMonth() + months, 1);
+		const lastDay = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+		return new Date(first.getFullYear(), first.getMonth(), Math.min(date.getDate(), lastDay));
 	}
 	// react/components/Badge/Badge.ts
-	function Badge(p) {
-		return h("span", { className: cx("gds-badge", "gds-badge--" + (p.tone || "neutral"), p.className) }, p.dot && h("span", {
-			className: "gds-badge-dot",
-			"aria-hidden": true
-		}), p.children);
+	function Badge(props) {
+		const { children, className, dot, tone: toneProp } = props;
+		return h("span", { className: cx("gds-badge", "gds-badge--" + (toneProp || "neutral"), className) }, dot && h("span", {
+			"aria-hidden": true,
+			className: "gds-badge-dot"
+		}), children);
 	}
 	// core/lib/hold.ts
 	const HOLD_MS = 300;
 	const HOLD_SLOP = 8;
 	let activeHold = null;
-	function holdBlock(ev) {
-		if (activeHold && activeHold.armed && ev.cancelable) ev.preventDefault();
+	function holdBlock(event) {
+		if (activeHold !== null && activeHold.armed && event.cancelable) event.preventDefault();
 	}
-	function dragHold(e, card, immediate) {
-		const el = e.target, x = e.clientX, y = e.clientY;
+	function dragHold(event, card, isImmediate) {
+		const target = event.target;
+		const startX = event.clientX;
+		const startY = event.clientY;
 		const hold = {
-			armed: immediate || e.pointerType !== "touch",
-			t: 0,
-			slipped(ev) {
-				const dx = ev.clientX - x, dy = ev.clientY - y;
-				return !hold.armed && Math.sqrt(dx * dx + dy * dy) > HOLD_SLOP;
-			},
+			armed: isImmediate || event.pointerType !== "touch",
 			end() {
 				clearTimeout(hold.t);
 				card.classList.remove("is-armed");
-				if (el) el.removeEventListener("touchmove", holdBlock);
+				if (target) target.removeEventListener("touchmove", holdBlock);
 				if (activeHold === hold) activeHold = null;
-			}
+			},
+			slipped(moveEvent) {
+				const dx = moveEvent.clientX - startX;
+				const dy = moveEvent.clientY - startY;
+				return !hold.armed && Math.sqrt(dx * dx + dy * dy) > HOLD_SLOP;
+			},
+			t: 0
 		};
-		activeHold = hold;
-		if (!hold.armed) hold.t = setTimeout(() => {
+		function onArm() {
 			hold.armed = true;
 			card.classList.add("is-armed");
-			if (el) el.addEventListener("touchmove", holdBlock, { passive: false });
-		}, HOLD_MS);
+			if (target) target.addEventListener("touchmove", holdBlock, { passive: false });
+		}
+		activeHold = hold;
+		if (!hold.armed) hold.t = setTimeout(onArm, HOLD_MS);
 		return hold;
 	}
 	// react/shared/hold.ts
 	function useHoldGuard(ref) {
-		useEffect(function() {
-			const el = ref.current;
-			if (!el) return;
-			el.addEventListener("touchmove", holdBlock, { passive: false });
-			return function() {
-				el.removeEventListener("touchmove", holdBlock);
+		useEffect(() => {
+			const element = ref.current;
+			if (!element) return;
+			element.addEventListener("touchmove", holdBlock, { passive: false });
+			return () => {
+				element.removeEventListener("touchmove", holdBlock);
 			};
 		}, []);
 	}
 	// react/shared/dates.ts
-	const schedIcons = SCHED_ICON;
+	const SCHED_ICONS = SCHED_ICON;
+	const SCHED_HELP = "Use the arrow keys to move between events and Enter to open one. Alt and arrows move an event, Shift, Alt and up or down arrows change its end.";
+	const SCHED_ARROWS = {
+		ArrowDown: {
+			column: 0,
+			row: 1
+		},
+		ArrowLeft: {
+			column: -1,
+			row: 0
+		},
+		ArrowRight: {
+			column: 1,
+			row: 0
+		},
+		ArrowUp: {
+			column: 0,
+			row: -1
+		}
+	};
 	function useSchedNow(prop) {
-		const cs = useState(function() {
-			return /* @__PURE__ */ new Date();
-		}), clock = cs[0], setClock = cs[1], fixed = !!prop;
-		useEffect(function() {
-			if (fixed) return;
-			const id = setInterval(function() {
+		const [clock, setClock] = useState(() => /* @__PURE__ */ new Date());
+		const isFixed = Boolean(prop);
+		useEffect(() => {
+			if (isFixed) return;
+			const id = setInterval(() => {
 				setClock(/* @__PURE__ */ new Date());
 			}, 6e4);
-			return function() {
+			return () => {
 				clearInterval(id);
 			};
-		}, [fixed]);
+		}, [isFixed]);
 		return schedDate(prop) || clock;
 	}
-	function SchedGrid(p) {
-		const t = useT(), locale = useLocale(p.locale), auto = useId();
-		const slot = p.slot || 30, canEdit = !p.readOnly;
-		const r0 = (p.startHour == null ? 8 : p.startHour) * 60, r1 = Math.min(24, p.endHour == null ? 18 : p.endHour) * 60, range = r1 - r0;
-		const slotPx = SCHED_SLOT_PX[slot] || 28, hourPx = slotPx * 60 / slot;
-		const tf = new Intl.DateTimeFormat(locale, {
+	function getSchedDistance(x, rect) {
+		if (x < rect.left) return rect.left - x;
+		if (x > rect.right) return x - rect.right;
+		return 0;
+	}
+	function getSchedResourceId(column, fallback) {
+		if (column.rid !== void 0) return column.rid;
+		return fallback;
+	}
+	function getSchedNearest(list, from) {
+		let nearest = null;
+		for (const entry of list) if (!nearest || Math.abs(entry.s - from) < Math.abs(nearest.s - from)) nearest = entry;
+		return nearest;
+	}
+	function renderSchedIcon(tone) {
+		const icon = SCHED_ICONS[tone];
+		if (!icon) return;
+		return h(Icon, {
+			name: icon,
+			size: 12
+		});
+	}
+	function SchedGrid(props) {
+		const { allDayRow: hasAllDayRow = false, className, cols, endHour, height, items, label, locale: localeProp, now, readOnly: isReadOnly = false, renderEvent, slot: slotProp, startHour, workDays, workEnd, workStart, onChange, onCreate, onOpen, onSlotClick } = props;
+		const t = useT();
+		const locale = useLocale(localeProp);
+		const autoId = useId();
+		const slot = slotProp || 30;
+		const canEdit = !isReadOnly;
+		const rangeStart = (startHour !== null && startHour !== void 0 ? startHour : 8) * 60;
+		const rangeEnd = Math.min(24, endHour !== null && endHour !== void 0 ? endHour : 18) * 60;
+		const range = rangeEnd - rangeStart;
+		const slotPx = SCHED_SLOT_PX[slot] || 28;
+		const hourPx = slotPx * 60 / slot;
+		const timeFormat = new Intl.DateTimeFormat(locale, {
 			hour: "2-digit",
 			minute: "2-digit"
 		});
-		const df = new Intl.DateTimeFormat(locale, {
-			weekday: "short",
+		const dateFormat = new Intl.DateTimeFormat(locale, {
 			day: "numeric",
-			month: "short"
+			month: "short",
+			weekday: "short"
 		});
-		const cols = p.cols, now = p.now;
-		const ds = useState(null), drag = ds[0], setDrag = ds[1];
-		const as = useState(null), active = as[0], setActive = as[1];
-		const ms = useState(""), msg = ms[0], setMsg = ms[1];
-		const rootRef = useRef(null), colEls = useRef([]), els = useRef({}), nav = useRef([]);
-		const focusId = useRef(null), dragged = useRef(false), latest = useRef(null), stopDrag = useRef(null);
+		const [drag, setDrag] = useState(null);
+		const [active, setActive] = useState(null);
+		const [message, setMessage] = useState("");
+		const rootRef = useRef(null);
+		const columnsRef = useRef([]);
+		const elementsRef = useRef({});
+		const navRef = useRef([]);
+		const focusIdRef = useRef(null);
+		const draggedRef = useRef(false);
+		const latestRef = useRef(null);
+		const stopDragRef = useRef(null);
 		useHoldGuard(rootRef);
-		useEffect(function() {
-			return function() {
-				if (stopDrag.current) stopDrag.current();
+		useEffect(() => {
+			return () => {
+				if (stopDragRef.current) stopDragRef.current();
 			};
 		}, []);
-		useIsoLayoutEffect(function() {
-			const id = focusId.current;
+		useIsoLayoutEffect(() => {
+			const id = focusIdRef.current;
 			if (id == null) return;
-			focusId.current = null;
-			const k = Object.keys(els.current).find(function(x) {
-				return els.current[x].getAttribute("data-eid") === id;
+			focusIdRef.current = null;
+			const key = Object.keys(elementsRef.current).find((name) => {
+				return elementsRef.current[name].getAttribute("data-eid") === id;
 			});
-			if (k) els.current[k].focus({ preventScroll: true });
+			if (key) elementsRef.current[key].focus({ preventScroll: true });
 		});
-		const shown = drag && drag.kind !== "create" ? p.items.map(function(it) {
-			return it.id === drag.id ? {
-				...it,
-				s: drag.s,
-				e: drag.e,
-				rid: drag.rid
-			} : it;
-		}) : p.items;
-		const data = cols.map(function(col) {
-			const segs = schedSegs(shown, col, r0, r1);
+		let shown = items;
+		if (drag && drag.kind !== "create") {
+			const { e, id, rid, s } = drag;
+			shown = items.map((item) => {
+				if (item.id === id) return {
+					...item,
+					e,
+					rid,
+					s
+				};
+				return item;
+			});
+		}
+		const data = cols.map((col) => {
+			const segs = schedSegs(shown, col, rangeStart, rangeEnd);
 			schedLayout(segs);
 			return {
-				col,
-				segs,
-				all: shown.filter(function(it) {
-					return it.allDay && schedOn(it, col.date) && (col.rid === void 0 || it.rid === col.rid);
+				all: shown.filter((item) => {
+					return item.allDay && schedOn(item, col.date) && (col.rid === void 0 || item.rid === col.rid);
 				}).sort(schedCmp),
-				off: schedOff(col, p, r0, r1)
+				col,
+				off: schedOff(col, {
+					workDays,
+					workEnd,
+					workStart
+				}, rangeStart, rangeEnd),
+				segs
 			};
 		});
-		const hasAll = p.allDayRow || data.some(function(c) {
-			return c.all.length;
-		});
-		nav.current = data.map(function(c) {
-			const timed = c.segs.slice().sort(function(a, b) {
-				return a.s - b.s || a.e - b.e;
-			});
-			return c.all.map(function(it) {
-				return {
-					key: schedKey(it.id, c.col),
-					s: -1
-				};
-			}).concat(timed.map(function(sg) {
-				return {
-					key: schedKey(sg.it.id, c.col),
-					s: sg.s
-				};
+		const hasAll = hasAllDayRow || data.some((column) => column.all.length > 0);
+		navRef.current = data.map((column) => {
+			const timed = column.segs.slice().sort((first, second) => first.s - second.s || first.e - second.e);
+			const allNav = column.all.map((item) => ({
+				key: schedKey(item.id, column.col),
+				s: -1
 			}));
+			const timedNav = timed.map((seg) => ({
+				key: schedKey(seg.it.id, column.col),
+				s: seg.s
+			}));
+			return allNav.concat(timedNav);
 		});
+		const isActiveKnown = navRef.current.some((list) => {
+			return list.some((entry) => entry.key === active);
+		});
+		const firstList = navRef.current.find((list) => list.length > 0);
 		let activeKey = "";
-		if (nav.current.some(function(l) {
-			return l.some(function(x) {
-				return x.key === active;
-			});
-		})) activeKey = active || "";
-		else nav.current.some(function(l) {
-			if (l.length) {
-				activeKey = l[0].key;
-				return true;
-			}
-			return false;
-		});
-		function openEv(ev) {
-			if (p.onOpen) p.onOpen(ev);
+		if (isActiveKnown) activeKey = active || "";
+		else if (firstList) activeKey = firstList[0].key;
+		function openEvent(event) {
+			if (onOpen) onOpen(event);
 		}
-		function rect(ci) {
-			return colEls.current[ci].getBoundingClientRect();
+		function getColumnRect(columnIndex) {
+			return columnsRef.current[columnIndex].getBoundingClientRect();
 		}
-		function rawAt(ci, y) {
-			const r = rect(ci);
-			return r0 + clamp((y - r.top) / r.height) * range;
+		function getRawMinute(columnIndex, y) {
+			const rect = getColumnRect(columnIndex);
+			return rangeStart + clamp((y - rect.top) / rect.height) * range;
 		}
-		function snap(m) {
-			return Math.round(m / slot) * slot;
+		function snapMinute(minute) {
+			return Math.round(minute / slot) * slot;
 		}
-		function floorSlot(m) {
-			return Math.min(Math.floor(m / slot) * slot, r1 - slot);
+		function floorMinute(minute) {
+			return Math.min(Math.floor(minute / slot) * slot, rangeEnd - slot);
 		}
-		function nearest(x) {
-			let ci = 0, best = 1e400;
-			colEls.current.forEach(function(el, i) {
-				const r = el.getBoundingClientRect(), d = x < r.left ? r.left - x : x > r.right ? x - r.right : 0;
-				if (d < best) {
-					best = d;
-					ci = i;
+		function getNearestColumn(x) {
+			let nearest = 0;
+			let best = 1e400;
+			for (let index = 0; index < columnsRef.current.length; index++) {
+				const distance = getSchedDistance(x, columnsRef.current[index].getBoundingClientRect());
+				if (distance < best) {
+					best = distance;
+					nearest = index;
 				}
-			});
-			return ci;
+			}
+			return nearest;
 		}
-		function track(e, el, handlers) {
-			const pid = e.pointerId, sx = e.clientX, sy = e.clientY;
-			let started = false;
-			const hold = dragHold(e, el, false);
-			dragged.current = false;
+		function trackPointer(event, element, handlers) {
+			const { pointerId } = event;
+			const startX = event.clientX;
+			const startY = event.clientY;
+			const hold = dragHold(event, element, false);
+			let isStarted = false;
+			draggedRef.current = false;
 			function stop() {
-				window.removeEventListener("pointermove", move);
-				window.removeEventListener("pointerup", up);
-				window.removeEventListener("pointercancel", up);
-				window.removeEventListener("keydown", key);
+				window.removeEventListener("pointermove", onMove);
+				window.removeEventListener("pointerup", onUp);
+				window.removeEventListener("pointercancel", onUp);
+				window.removeEventListener("keydown", onKey);
 				hold.end();
 				document.body.classList.remove("gds-dragging");
-				stopDrag.current = null;
+				stopDragRef.current = null;
 			}
-			function move(ev) {
-				if (ev.pointerId !== pid) return;
+			function onMove(moveEvent) {
+				if (moveEvent.pointerId !== pointerId) return;
 				if (!hold.armed) {
-					if (hold.slipped(ev)) stop();
+					if (hold.slipped(moveEvent)) stop();
 					return;
 				}
-				if (!started) {
-					if (Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) < 5) return;
-					started = true;
-					dragged.current = true;
+				if (!isStarted) {
+					if (Math.abs(moveEvent.clientX - startX) + Math.abs(moveEvent.clientY - startY) < 5) return;
+					isStarted = true;
+					draggedRef.current = true;
 					try {
-						if (rootRef.current) rootRef.current.setPointerCapture(pid);
-					} catch (err) {}
+						if (rootRef.current) rootRef.current.setPointerCapture(pointerId);
+					} catch (_unused) {}
 					document.body.classList.add("gds-dragging");
 				}
-				ev.preventDefault();
-				handlers.move(ev.clientX, ev.clientY);
+				moveEvent.preventDefault();
+				handlers.move(moveEvent.clientX, moveEvent.clientY);
 			}
-			function up(ev) {
-				if (ev.pointerId !== pid) return;
+			function onUp(upEvent) {
+				if (upEvent.pointerId !== pointerId) return;
 				stop();
-				handlers.end(ev.type === "pointercancel", started);
+				handlers.end(upEvent.type === "pointercancel", isStarted);
 			}
-			function key(ev) {
-				if (ev.key !== "Escape") return;
+			function onKey(keyEvent) {
+				if (keyEvent.key !== "Escape") return;
 				stop();
-				handlers.end(true, started);
+				handlers.end(true, isStarted);
 			}
-			window.addEventListener("pointermove", move, { passive: false });
-			window.addEventListener("pointerup", up);
-			window.addEventListener("pointercancel", up);
-			window.addEventListener("keydown", key);
-			stopDrag.current = stop;
+			window.addEventListener("pointermove", onMove, { passive: false });
+			window.addEventListener("pointerup", onUp);
+			window.addEventListener("pointercancel", onUp);
+			window.addEventListener("keydown", onKey);
+			stopDragRef.current = stop;
 		}
-		function onColDown(e, ci) {
-			if (e.button !== 0 || !canEdit || e.target instanceof Element && e.target.closest(".gds-sched-ev, .gds-sched-chip")) return;
-			const col = cols[ci], a = floorSlot(rawAt(ci, e.clientY));
-			track(e, colEls.current[ci], {
-				move: function(x, y) {
-					const b = floorSlot(rawAt(ci, y));
-					const l = {
-						kind: "create",
-						ci,
-						s: Math.min(a, b),
-						e: Math.min(Math.max(a, b) + slot, r1)
-					};
-					latest.current = l;
-					setDrag(l);
-				},
-				end: function(cancelled, started) {
-					const l = latest.current;
-					latest.current = null;
-					setDrag(null);
-					if (cancelled) return;
-					if (!started || !l || l.kind !== "create") {
-						if (p.onSlotClick) p.onSlotClick(schedStr(schedAt(col.date, a)), col.rid);
-						return;
+		function onColumnDown(event, columnIndex) {
+			const { target } = event;
+			const isOnEvent = target instanceof Element && Boolean(target.closest(".gds-sched-ev, .gds-sched-chip"));
+			if (event.button !== 0 || !canEdit || isOnEvent) return;
+			const col = cols[columnIndex];
+			const anchor = floorMinute(getRawMinute(columnIndex, event.clientY));
+			function onMove(x, y) {
+				const current = floorMinute(getRawMinute(columnIndex, y));
+				const next = {
+					ci: columnIndex,
+					e: Math.min(Math.max(anchor, current) + slot, rangeEnd),
+					kind: "create",
+					s: Math.min(anchor, current)
+				};
+				latestRef.current = next;
+				setDrag(next);
+			}
+			function onEnd(isCancelled, isStarted) {
+				const last = latestRef.current;
+				latestRef.current = null;
+				setDrag(null);
+				if (isCancelled) return;
+				if (!isStarted || !last || last.kind !== "create") {
+					if (onSlotClick) {
+						const start = schedAt(col.date, anchor);
+						onSlotClick(schedStr(start), col.rid);
 					}
-					if (p.onCreate) p.onCreate(schedStr(schedAt(col.date, l.s)), schedStr(schedAt(col.date, l.e)), col.rid);
+					return;
 				}
+				if (onCreate) {
+					const start = schedAt(col.date, last.s);
+					const end = schedAt(col.date, last.e);
+					onCreate(schedStr(start), schedStr(end), col.rid);
+				}
+			}
+			trackPointer(event, columnsRef.current[columnIndex], {
+				end: onEnd,
+				move: onMove
 			});
 		}
-		function onEvDown(e, sg, ci, kind) {
-			dragged.current = false;
-			if (e.button !== 0 || !canEdit) return;
-			const it = sg.it, col = cols[ci], el = e.currentTarget.closest(".gds-sched-ev");
-			if (!el) return;
-			const dur = Math.max(schedDiff(it.e, it.s), 15), startMin = schedMin(it.s, col.date);
-			const grab = rawAt(ci, e.clientY) - startMin;
-			track(e, el, {
-				move: function(x, y) {
-					let l;
-					if (kind === "move") {
-						const k = nearest(x), m = Math.max(r0, Math.min(r1 - slot, snap(rawAt(k, y) - grab))), s = schedAt(cols[k].date, m);
-						l = {
-							kind: "move",
-							id: it.id,
-							s,
-							e: schedAdd(s, dur),
-							rid: cols[k].rid !== void 0 ? cols[k].rid : it.rid
-						};
-					} else {
-						const em = Math.max(startMin + slot, Math.min(r1, snap(rawAt(ci, y))));
-						l = {
-							kind: "resize",
-							id: it.id,
-							s: it.s,
-							e: schedAt(col.date, em),
-							rid: it.rid
-						};
-					}
-					latest.current = l;
-					setDrag(l);
-				},
-				end: function(cancelled, started) {
-					const l = latest.current;
-					latest.current = null;
-					setDrag(null);
-					if (cancelled || !started || !l || l.kind === "create") return;
-					commit(it, l);
-				}
-			});
-		}
-		function commit(it, l) {
-			if (l.s.getTime() === it.s.getTime() && l.e.getTime() === it.e.getTime() && l.rid === it.rid) return;
-			focusId.current = it.id;
-			if (p.onChange) p.onChange(it.ev, {
-				start: schedStr(l.s),
-				end: schedStr(l.e),
-				resourceId: l.rid
-			});
-			setMsg(gridFmt(t("schedule.changed", "{title} changed to {when}"), {
-				title: it.ev.title,
-				when: df.format(l.s) + ", " + tf.format(l.s) + " - " + tf.format(l.e)
+		function commitMove(item, move) {
+			const isSameStart = move.s.getTime() === item.s.getTime();
+			const isSameEnd = move.e.getTime() === item.e.getTime();
+			const isSameResource = move.rid === item.rid;
+			if (isSameStart && isSameEnd && isSameResource) return;
+			focusIdRef.current = item.id;
+			if (onChange) {
+				const change = {
+					start: schedStr(move.s),
+					end: schedStr(move.e),
+					resourceId: move.rid
+				};
+				onChange(item.ev, change);
+			}
+			const template = t("schedule.changed", "{title} changed to {when}");
+			const startText = timeFormat.format(move.s);
+			const endText = timeFormat.format(move.e);
+			const when = dateFormat.format(move.s) + ", " + startText + " - " + endText;
+			setMessage(gridFmt(template, {
+				title: item.ev.title,
+				when
 			}));
 		}
-		function nudge(e, sg, ci) {
-			const it = sg.it, col = cols[ci], startMin = schedMin(it.s, col.date), dur = Math.max(schedDiff(it.e, it.s), 15);
-			const up = e.key === "ArrowUp", down = e.key === "ArrowDown";
-			let l;
-			if (e.shiftKey) {
-				if (!up && !down) return;
-				const em = Math.max(startMin + slot, Math.min(r1, (down ? Math.floor(schedMin(it.e, col.date) / slot) + 1 : Math.ceil(schedMin(it.e, col.date) / slot) - 1) * slot));
-				l = {
-					id: it.id,
-					s: it.s,
-					e: schedAt(col.date, em),
-					rid: it.rid
+		function onEventDown(event, seg, columnIndex, kind) {
+			draggedRef.current = false;
+			if (event.button !== 0 || !canEdit) return;
+			const item = seg.it;
+			const col = cols[columnIndex];
+			const element = event.currentTarget.closest(".gds-sched-ev");
+			if (!element) return;
+			const duration = Math.max(schedDiff(item.e, item.s), 15);
+			const startMinute = schedMin(item.s, col.date);
+			const grab = getRawMinute(columnIndex, event.clientY) - startMinute;
+			function onMove(x, y) {
+				let next;
+				if (kind === "move") {
+					const target = getNearestColumn(x);
+					const targetCol = cols[target];
+					const rawMinute = getRawMinute(target, y);
+					const minute = Math.max(rangeStart, Math.min(rangeEnd - slot, snapMinute(rawMinute - grab)));
+					const start = schedAt(targetCol.date, minute);
+					next = {
+						e: schedAdd(start, duration),
+						id: item.id,
+						kind: "move",
+						rid: getSchedResourceId(targetCol, item.rid),
+						s: start
+					};
+				} else {
+					const rawMinute = getRawMinute(columnIndex, y);
+					const endMinute = Math.max(startMinute + slot, Math.min(rangeEnd, snapMinute(rawMinute)));
+					next = {
+						e: schedAt(col.date, endMinute),
+						id: item.id,
+						kind: "resize",
+						rid: item.rid,
+						s: item.s
+					};
+				}
+				latestRef.current = next;
+				setDrag(next);
+			}
+			function onEnd(isCancelled, isStarted) {
+				const last = latestRef.current;
+				latestRef.current = null;
+				setDrag(null);
+				if (isCancelled || !isStarted || !last || last.kind === "create") return;
+				commitMove(item, last);
+			}
+			trackPointer(event, element, {
+				end: onEnd,
+				move: onMove
+			});
+		}
+		function nudge(event, seg, columnIndex) {
+			const item = seg.it;
+			const col = cols[columnIndex];
+			const startMinute = schedMin(item.s, col.date);
+			const duration = Math.max(schedDiff(item.e, item.s), 15);
+			const isUp = event.key === "ArrowUp";
+			const isDown = event.key === "ArrowDown";
+			let move;
+			if (event.shiftKey) {
+				if (!isUp && !isDown) return;
+				const itemEnd = schedMin(item.e, col.date);
+				const steppedEnd = isDown ? Math.floor(itemEnd / slot) + 1 : Math.ceil(itemEnd / slot) - 1;
+				const endMinute = Math.max(startMinute + slot, Math.min(rangeEnd, steppedEnd * slot));
+				move = {
+					e: schedAt(col.date, endMinute),
+					id: item.id,
+					rid: item.rid,
+					s: item.s
 				};
-			} else if (up || down) {
-				const sm = Math.max(r0, Math.min(r1 - slot, (down ? Math.floor(startMin / slot) + 1 : Math.ceil(startMin / slot) - 1) * slot)), s = schedAt(col.date, sm);
-				l = {
-					id: it.id,
-					s,
-					e: schedAdd(s, dur),
-					rid: it.rid
+			} else if (isUp || isDown) {
+				const steppedStart = isDown ? Math.floor(startMinute / slot) + 1 : Math.ceil(startMinute / slot) - 1;
+				const minute = Math.max(rangeStart, Math.min(rangeEnd - slot, steppedStart * slot));
+				const start = schedAt(col.date, minute);
+				move = {
+					e: schedAdd(start, duration),
+					id: item.id,
+					rid: item.rid,
+					s: start
 				};
 			} else {
-				const k = ci + (e.key === "ArrowRight" ? 1 : -1);
-				if (k < 0 || k >= cols.length) return;
-				const s2 = schedAt(cols[k].date, startMin);
-				l = {
-					id: it.id,
-					s: s2,
-					e: schedAdd(s2, dur),
-					rid: cols[k].rid !== void 0 ? cols[k].rid : it.rid
+				const target = columnIndex + (event.key === "ArrowRight" ? 1 : -1);
+				if (target < 0 || target >= cols.length) return;
+				const targetCol = cols[target];
+				const start = schedAt(targetCol.date, startMinute);
+				move = {
+					e: schedAdd(start, duration),
+					id: item.id,
+					rid: getSchedResourceId(targetCol, item.rid),
+					s: start
 				};
 			}
-			commit(it, l);
+			commitMove(item, move);
 		}
-		function onEvKey(e, key, ev, sg, ci) {
-			if (e.key === "Enter" || e.key === " ") {
-				e.preventDefault();
-				openEv(ev);
+		function onEventKey(event, entryKey, schedEvent, seg, columnIndex) {
+			const { key } = event;
+			if (key === "Enter" || key === " ") {
+				event.preventDefault();
+				openEvent(schedEvent);
 				return;
 			}
-			if (e.altKey && !e.ctrlKey && !e.metaKey && sg && ci !== void 0 && NUDGE_KEYS.indexOf(e.key) >= 0) {
-				e.preventDefault();
-				if (canEdit) nudge(e, sg, ci);
+			const hasModifier = event.altKey && !event.ctrlKey && !event.metaKey;
+			const isNudgeKey = NUDGE_KEYS.includes(key);
+			if (hasModifier && isNudgeKey && seg && columnIndex !== void 0) {
+				event.preventDefault();
+				if (canEdit) nudge(event, seg, columnIndex);
 				return;
 			}
-			const dir = {
-				ArrowDown: [0, 1],
-				ArrowUp: [0, -1],
-				ArrowRight: [1, 0],
-				ArrowLeft: [-1, 0]
-			}[e.key];
-			if (!dir) return;
-			let cur = -1, i = -1;
-			nav.current.forEach(function(l, c) {
-				l.forEach(function(x, j) {
-					if (x.key === key) {
-						cur = c;
-						i = j;
+			const arrow = SCHED_ARROWS[key];
+			if (!arrow) return;
+			let listIndex = -1;
+			let entryIndex = -1;
+			navRef.current.forEach((list, listPosition) => {
+				list.forEach((entry, entryPosition) => {
+					if (entry.key === entryKey) {
+						listIndex = listPosition;
+						entryIndex = entryPosition;
 					}
 				});
 			});
-			if (cur < 0) return;
+			if (listIndex < 0) return;
+			const lists = navRef.current;
 			let target = null;
-			if (dir[1]) target = nav.current[cur][i + dir[1]];
+			if (arrow.row) target = lists[listIndex][entryIndex + arrow.row];
 			else {
-				let c = cur + dir[0];
-				const from = nav.current[cur][i].s;
-				while (c >= 0 && c < nav.current.length && !nav.current[c].length) c += dir[0];
-				if (c >= 0 && c < nav.current.length) target = nav.current[c].reduce(function(b, x) {
-					return !b || Math.abs(x.s - from) < Math.abs(b.s - from) ? x : b;
-				}, null);
+				let nextIndex = listIndex + arrow.column;
+				const from = lists[listIndex][entryIndex].s;
+				while (lists[nextIndex] && lists[nextIndex].length === 0) nextIndex += arrow.column;
+				if (lists[nextIndex]) target = getSchedNearest(lists[nextIndex], from);
 			}
 			if (!target) return;
-			e.preventDefault();
-			els.current[target.key].focus();
+			event.preventDefault();
+			elementsRef.current[target.key].focus();
 		}
-		function ref(key) {
-			return function(el) {
-				if (el) els.current[key] = el;
-				else delete els.current[key];
-			};
+		function getEventRef(key) {
+			function setEventRef(element) {
+				if (element) elementsRef.current[key] = element;
+				else delete elementsRef.current[key];
+			}
+			return setEventRef;
 		}
-		function renderSeg(sg, ci) {
-			const it = sg.it, ev = it.ev, tone = ev.tone || "neutral", key = schedKey(it.id, cols[ci]);
-			const mins = sg.e - sg.s, status = schedStatus(t, ev), time = schedRange(tf, it);
-			const isDrag = drag && drag.kind !== "create" && drag.id === it.id;
+		function renderEventContent(schedEvent, tone, time) {
+			if (renderEvent) return renderEvent(schedEvent);
+			return h(react.Fragment, null, h("span", { className: "gds-sched-ev-main" }, renderSchedIcon(tone), h("span", { className: "gds-sched-ev-title" }, schedEvent.title)), h("span", { className: "gds-sched-ev-time" }, time), schedEvent.location && h("span", { className: "gds-sched-ev-loc" }, schedEvent.location));
+		}
+		function renderSeg(seg, columnIndex) {
+			const item = seg.it;
+			const schedEvent = item.ev;
+			const tone = schedEvent.tone || "neutral";
+			const key = schedKey(item.id, cols[columnIndex]);
+			const minutes = seg.e - seg.s;
+			const status = schedStatus(t, schedEvent);
+			const time = schedRange(timeFormat, item);
+			const isDragging = drag && drag.kind !== "create" && drag.id === item.id;
+			const label = [
+				schedEvent.title,
+				time,
+				status
+			].filter(Boolean).join(", ");
+			function onFocus() {
+				setActive(key);
+			}
+			function onPointerDown(event) {
+				onEventDown(event, seg, columnIndex, "move");
+			}
+			function onClick() {
+				if (draggedRef.current) draggedRef.current = false;
+				else openEvent(schedEvent);
+			}
+			function onKeyDown(event) {
+				onEventKey(event, key, schedEvent, seg, columnIndex);
+			}
+			function onResizeDown(event) {
+				event.stopPropagation();
+				onEventDown(event, seg, columnIndex, "resize");
+			}
 			return h("div", {
 				key,
-				ref: ref(key),
+				ref: getEventRef(key),
+				"aria-label": label,
+				className: cx("gds-sched-ev", "gds-sched-ev--" + tone, minutes <= 30 && "is-short", minutes >= 60 && "is-tall", (seg.col || 0) > 0 && "is-sub", isDragging && "is-dragging", canEdit && "gds-sched-grab"),
+				"data-eid": item.id,
 				role: "button",
-				tabIndex: key === activeKey ? 0 : -1,
-				"data-eid": it.id,
-				"aria-label": [
-					ev.title,
-					time,
-					status
-				].filter(Boolean).join(", "),
-				className: cx("gds-sched-ev", "gds-sched-ev--" + tone, mins <= 30 && "is-short", mins >= 60 && "is-tall", (sg.col || 0) > 0 && "is-sub", isDrag && "is-dragging", canEdit && "gds-sched-grab"),
 				style: {
-					top: (sg.s - r0) / range * 100 + "%",
-					height: mins / range * 100 + "%",
-					left: (sg.col || 0) / (sg.cols || 1) * 100 + "%",
-					width: 100 / (sg.cols || 1) + "%"
+					height: minutes / range * 100 + "%",
+					left: (seg.col || 0) / (seg.cols || 1) * 100 + "%",
+					top: (seg.s - rangeStart) / range * 100 + "%",
+					width: 100 / (seg.cols || 1) + "%"
 				},
-				onFocus: function() {
-					setActive(key);
-				},
-				onPointerDown: function(e) {
-					onEvDown(e, sg, ci, "move");
-				},
-				onClick: function() {
-					if (dragged.current) dragged.current = false;
-					else openEv(ev);
-				},
-				onKeyDown: function(e) {
-					onEvKey(e, key, ev, sg, ci);
-				}
-			}, p.renderEvent ? p.renderEvent(ev) : h(react.Fragment, null, h("span", { className: "gds-sched-ev-main" }, schedIcons[tone] && h(Icon, {
-				name: schedIcons[tone],
-				size: 12
-			}), h("span", { className: "gds-sched-ev-title" }, ev.title)), h("span", { className: "gds-sched-ev-time" }, time), ev.location && h("span", { className: "gds-sched-ev-loc" }, ev.location)), status && h("span", { className: "gds-sr" }, ", " + status), canEdit && !sg.bot && h("span", {
-				className: "gds-sched-resize",
+				tabIndex: key === activeKey ? 0 : -1,
+				onClick,
+				onFocus,
+				onKeyDown,
+				onPointerDown
+			}, renderEventContent(schedEvent, tone, time), status && h("span", { className: "gds-sr" }, ", " + status), canEdit && !seg.bot && h("span", {
 				"aria-hidden": true,
-				onPointerDown: function(e) {
-					e.stopPropagation();
-					onEvDown(e, sg, ci, "resize");
-				}
+				className: "gds-sched-resize",
+				onPointerDown: onResizeDown
 			}));
 		}
-		function renderAll(it, ci) {
-			const ev = it.ev, tone = ev.tone || "neutral", key = schedKey(it.id, cols[ci]), status = schedStatus(t, ev);
+		function renderAll(item, columnIndex) {
+			const schedEvent = item.ev;
+			const tone = schedEvent.tone || "neutral";
+			const key = schedKey(item.id, cols[columnIndex]);
+			const status = schedStatus(t, schedEvent);
+			const label = [
+				schedEvent.title,
+				t("schedule.allDay", "All day"),
+				status
+			].filter(Boolean).join(", ");
+			function onFocus() {
+				setActive(key);
+			}
+			function onClick() {
+				openEvent(schedEvent);
+			}
+			function onKeyDown(event) {
+				onEventKey(event, key, schedEvent);
+			}
 			return h("div", {
 				key,
-				ref: ref(key),
+				ref: getEventRef(key),
+				"aria-label": label,
+				className: cx("gds-sched-chip", "gds-sched-chip--" + tone),
+				"data-eid": item.id,
 				role: "button",
 				tabIndex: key === activeKey ? 0 : -1,
-				"data-eid": it.id,
-				"aria-label": [
-					ev.title,
-					t("schedule.allDay", "All day"),
-					status
-				].filter(Boolean).join(", "),
-				className: cx("gds-sched-chip", "gds-sched-chip--" + tone),
-				onFocus: function() {
-					setActive(key);
-				},
-				onClick: function() {
-					openEv(ev);
-				},
-				onKeyDown: function(e) {
-					onEvKey(e, key, ev);
-				}
-			}, schedIcons[tone] && h(Icon, {
-				name: schedIcons[tone],
-				size: 12
-			}), h("span", { className: "gds-sched-chip-title" }, ev.title));
+				onClick,
+				onFocus,
+				onKeyDown
+			}, renderSchedIcon(tone), h("span", { className: "gds-sched-chip-title" }, schedEvent.title));
 		}
-		const hours = [], rules = [], hourRules = [];
-		for (let hr = Math.ceil(r0 / 60); hr * 60 < r1; hr++) hours.push(hr);
-		for (let rm = r0; rm < r1; rm += slot) {
-			const isHour = (rm - r0) % 60 === 0, ln = h("div", {
-				key: rm,
+		const hours = [];
+		const rules = [];
+		const hourRules = [];
+		for (let hour = Math.ceil(rangeStart / 60); hour * 60 < rangeEnd; hour++) hours.push(hour);
+		for (let minute = rangeStart; minute < rangeEnd; minute += slot) {
+			const isHour = (minute - rangeStart) % 60 === 0;
+			const line = h("div", {
+				key: minute,
 				className: cx("gds-sched-ln", isHour && "is-hour"),
-				style: { top: (rm - r0) / range * 100 + "%" }
+				style: { top: (minute - rangeStart) / range * 100 + "%" }
 			});
-			rules.push(ln);
-			if (isHour) hourRules.push(ln);
+			rules.push(line);
+			if (isHour) hourRules.push(line);
 		}
-		const colRules = h("div", {
-			className: "gds-sched-lines",
-			"aria-hidden": true
-		}, rules), gutterRules = h("div", { className: "gds-sched-lines" }, hourRules);
+		const columnRules = h("div", {
+			"aria-hidden": true,
+			className: "gds-sched-lines"
+		}, rules);
+		const gutterRules = h("div", { className: "gds-sched-lines" }, hourRules);
 		const rootStyle = {
-			"--sched-n": cols.length,
-			"--sched-hours": range / 60,
 			"--sched-hour": hourPx + "px",
+			"--sched-hours": range / 60,
+			"--sched-n": cols.length,
 			"--sched-slot": slotPx + "px",
-			maxHeight: p.height
+			maxHeight: height
 		};
-		return h(react.Fragment, null, h("div", {
-			ref: rootRef,
-			role: "grid",
-			"aria-label": p.label,
-			"aria-describedby": auto + "h",
-			"aria-readonly": p.readOnly || void 0,
-			className: cx("gds-sched", p.className),
-			style: rootStyle
-		}, h("p", {
-			id: auto + "h",
-			className: "gds-sr",
-			"aria-hidden": true
-		}, t("schedule.help", "Use the arrow keys to move between events and Enter to open one. Alt and arrows move an event, Shift, Alt and up or down arrows change its end.")), h("div", {
-			className: "gds-sched-inner",
-			role: "presentation"
-		}, h("div", {
-			role: "row",
-			className: "gds-sched-row gds-sched-head"
-		}, h("div", {
-			className: "gds-sched-gutter",
-			"aria-hidden": true
-		}), cols.map(function(col) {
+		function renderHeadRow() {
 			return h("div", {
-				key: col.key,
-				role: "columnheader",
-				"aria-current": col.today ? "date" : void 0,
-				className: cx("gds-sched-colhead", col.today && "is-today")
-			}, col.head);
-		})), hasAll && h("div", {
-			role: "row",
-			className: "gds-sched-row gds-sched-allday"
-		}, h("div", {
-			role: "rowheader",
-			className: "gds-sched-gutter gds-sched-alldaylabel"
-		}, t("schedule.allDay", "All day")), data.map(function(c, ci) {
-			return h("div", {
-				key: c.col.key,
-				role: "gridcell",
-				"aria-label": c.col.aria,
-				className: "gds-sched-adcell"
-			}, c.all.map(function(it) {
-				return renderAll(it, ci);
-			}));
-		})), h("div", {
-			role: "row",
-			className: "gds-sched-row gds-sched-body"
-		}, h("div", {
-			className: "gds-sched-gutter gds-sched-hours",
-			"aria-hidden": true
-		}, gutterRules, hours.map(function(hrs) {
-			return h("span", {
-				key: hrs,
-				className: "gds-sched-hr",
-				style: { top: (hrs * 60 - r0) / range * 100 + "%" }
-			}, tf.format(new Date(2e3, 0, 1, hrs)));
-		})), data.map(function(c, ci) {
-			const nm = now && sameDay(now, c.col.date) ? schedMin(now, c.col.date) : -1;
-			return h("div", {
-				key: c.col.key,
-				role: "gridcell",
-				"aria-label": c.col.aria,
-				"data-col": ci,
-				ref: function(el) {
-					if (el) colEls.current[ci] = el;
-				},
-				className: cx("gds-sched-col", canEdit && "gds-sched-grab"),
-				onPointerDown: function(e) {
-					onColDown(e, ci);
-				}
-			}, colRules, c.off.map(function(o, i) {
+				className: "gds-sched-row gds-sched-head",
+				role: "row"
+			}, h("div", {
+				"aria-hidden": true,
+				className: "gds-sched-gutter"
+			}), cols.map((col) => {
 				return h("div", {
-					key: "o" + i,
+					key: col.key,
+					"aria-current": col.today ? "date" : void 0,
+					className: cx("gds-sched-colhead", col.today && "is-today"),
+					role: "columnheader"
+				}, col.head);
+			}));
+		}
+		function renderAllDayRow() {
+			return h("div", {
+				className: "gds-sched-row gds-sched-allday",
+				role: "row"
+			}, h("div", {
+				className: "gds-sched-gutter gds-sched-alldaylabel",
+				role: "rowheader"
+			}, t("schedule.allDay", "All day")), data.map((column, columnIndex) => {
+				return h("div", {
+					key: column.col.key,
+					"aria-label": column.col.aria,
+					className: "gds-sched-adcell",
+					role: "gridcell"
+				}, column.all.map((item) => renderAll(item, columnIndex)));
+			}));
+		}
+		function getCreateDrag(columnIndex) {
+			if (drag && drag.kind === "create" && drag.ci === columnIndex) return drag;
+			return null;
+		}
+		function renderBodyColumn(column, columnIndex) {
+			const nowMinute = Boolean(now) && sameDay(now, column.col.date) ? schedMin(now, column.col.date) : -1;
+			const hasNow = nowMinute >= rangeStart && nowMinute <= rangeEnd;
+			const ghost = getCreateDrag(columnIndex);
+			const ghostStart = ghost ? timeFormat.format(schedAt(column.col.date, ghost.s)) : "";
+			const ghostEnd = ghost ? timeFormat.format(schedAt(column.col.date, ghost.e)) : "";
+			function setColumnRef(element) {
+				if (element) columnsRef.current[columnIndex] = element;
+			}
+			function onPointerDown(event) {
+				onColumnDown(event, columnIndex);
+			}
+			return h("div", {
+				key: column.col.key,
+				ref: setColumnRef,
+				"aria-label": column.col.aria,
+				className: cx("gds-sched-col", canEdit && "gds-sched-grab"),
+				"data-col": columnIndex,
+				role: "gridcell",
+				onPointerDown
+			}, columnRules, column.off.map((offRange, index) => {
+				return h("div", {
+					key: "o" + index,
 					className: "gds-sched-off",
 					style: {
-						top: o[0] + "%",
-						height: o[1] - o[0] + "%"
+						height: offRange[1] - offRange[0] + "%",
+						top: offRange[0] + "%"
 					}
 				});
-			}), c.segs.map(function(sg) {
-				return renderSeg(sg, ci);
-			}), nm >= r0 && nm <= r1 && h("div", {
+			}), column.segs.map((seg) => renderSeg(seg, columnIndex)), hasNow && h("div", {
 				className: "gds-sched-now",
-				style: { top: (nm - r0) / range * 100 + "%" }
-			}), drag && drag.kind === "create" && drag.ci === ci && h("div", {
-				className: "gds-sched-ghost",
+				style: { top: (nowMinute - rangeStart) / range * 100 + "%" }
+			}), ghost && h("div", {
 				"aria-hidden": true,
+				className: "gds-sched-ghost",
 				style: {
-					top: (drag.s - r0) / range * 100 + "%",
-					height: (drag.e - drag.s) / range * 100 + "%"
+					height: (ghost.e - ghost.s) / range * 100 + "%",
+					top: (ghost.s - rangeStart) / range * 100 + "%"
 				}
-			}, tf.format(schedAt(c.col.date, drag.s)) + " - " + tf.format(schedAt(c.col.date, drag.e))));
-		})))), h("div", {
+			}, ghostStart + " - " + ghostEnd));
+		}
+		function renderBodyRow() {
+			return h("div", {
+				className: "gds-sched-row gds-sched-body",
+				role: "row"
+			}, h("div", {
+				"aria-hidden": true,
+				className: "gds-sched-gutter gds-sched-hours"
+			}, gutterRules, hours.map((hour) => {
+				return h("span", {
+					key: hour,
+					className: "gds-sched-hr",
+					style: { top: (hour * 60 - rangeStart) / range * 100 + "%" }
+				}, timeFormat.format(new Date(2e3, 0, 1, hour)));
+			})), data.map(renderBodyColumn));
+		}
+		return h(react.Fragment, null, h("div", {
+			ref: rootRef,
+			"aria-describedby": autoId + "h",
+			"aria-label": label,
+			"aria-readonly": isReadOnly || void 0,
+			className: cx("gds-sched", className),
+			role: "grid",
+			style: rootStyle
+		}, h("p", {
+			"aria-hidden": true,
 			className: "gds-sr",
-			"aria-live": "polite"
-		}, msg));
+			id: autoId + "h"
+		}, t("schedule.help", SCHED_HELP)), h("div", {
+			className: "gds-sched-inner",
+			role: "presentation"
+		}, renderHeadRow(), hasAll && renderAllDayRow(), renderBodyRow())), h("div", {
+			"aria-live": "polite",
+			className: "gds-sr"
+		}, message));
 	}
 	// react/components/Agenda/Agenda.ts
-	function Agenda(p) {
-		const t = useT(), locale = useLocale(p.locale), now = useSchedNow(p.now);
-		const step = p.pageSize || 8;
-		const ls = useState(step), limit = ls[0], setLimit = ls[1];
-		const tf = new Intl.DateTimeFormat(locale, {
+	function compareAgendaItems(first, second) {
+		return schedDay(first.s).getTime() - schedDay(second.s).getTime() || schedCmp(first, second);
+	}
+	function isAgendaItemShown(item, from, to) {
+		if (!from) return true;
+		const day = schedDay(item.s);
+		return day >= from && (!to || day < to);
+	}
+	function getAgendaNames(resources) {
+		const names = {};
+		for (const resource of resources) names[resource.id] = resource.name;
+		return names;
+	}
+	function groupAgendaItems(items) {
+		const groups = [];
+		for (const item of items) {
+			const day = schedDay(item.s);
+			const last = groups[groups.length - 1];
+			if (last && last.day.getTime() === day.getTime()) last.items.push(item);
+			else groups.push({
+				day,
+				items: [item]
+			});
+		}
+		return groups;
+	}
+	function Agenda(props) {
+		const { className, date: dateProp, days, events, label, locale: localeProp, now: nowProp, pageSize, resources: resourcesProp, onLoadMore, onOpen } = props;
+		const resources = resourcesProp || [];
+		const t = useT();
+		const locale = useLocale(localeProp);
+		const now = useSchedNow(nowProp);
+		const step = pageSize || 8;
+		const [limit, setLimit] = useState(step);
+		const timeFormat = new Intl.DateTimeFormat(locale, {
 			hour: "2-digit",
 			minute: "2-digit"
 		});
-		const df = new Intl.DateTimeFormat(locale, {
-			weekday: "short",
+		const dayFormat = new Intl.DateTimeFormat(locale, {
 			day: "numeric",
-			month: "short"
+			month: "short",
+			weekday: "short"
 		});
-		const date = schedDate(p.date);
-		const from = date && schedDay(date), to = from && p.days ? addDays(from, p.days) : null;
-		const names = {};
-		(p.resources || []).forEach(function(r) {
-			names[r.id] = r.name;
-		});
-		const items = schedNorm(p.events).filter(function(it) {
-			const d = schedDay(it.s);
-			return !from || d >= from && (!to || d < to);
-		}).sort(function(a, b) {
-			return schedDay(a.s).getTime() - schedDay(b.s).getTime() || schedCmp(a, b);
-		});
-		const shown = items.slice(0, limit), groups = [];
-		shown.forEach(function(it) {
-			const day = schedDay(it.s);
-			let g = groups[groups.length - 1];
-			if (!g || g.day.getTime() !== day.getTime()) groups.push(g = {
-				day,
-				items: []
-			});
-			g.items.push(it);
-		});
-		const Row = p.onOpen ? "button" : "div";
-		const onOpen = p.onOpen;
-		return h("section", {
-			"aria-label": p.label || t("schedule.agendaLabel", "Agenda"),
-			className: cx("gds-agenda", p.className)
-		}, groups.map(function(g) {
+		const date = schedDate(dateProp);
+		const from = date ? schedDay(date) : null;
+		let to = null;
+		if (from && days) to = addDays(from, days);
+		const names = getAgendaNames(resources);
+		const items = schedNorm(events).filter((item) => isAgendaItemShown(item, from, to)).sort(compareAgendaItems);
+		const shown = items.slice(0, limit);
+		const groups = groupAgendaItems(shown);
+		const rowTag = onOpen ? "button" : "div";
+		function onLoadMoreClick() {
+			setLimit(limit + step);
+			onLoadMore === null || onLoadMore === void 0 || onLoadMore();
+		}
+		function renderItem(item) {
+			const event = item.ev;
+			const tone = event.tone || "neutral";
+			const sub = [event.location, names[String(item.rid)]].filter(Boolean).join(", ");
+			const time = item.allDay ? t("schedule.allDay", "All day") : schedRange(timeFormat, item);
+			const status = schedStatus(t, event, true);
+			const rowProps = {};
+			function onClick() {
+				onOpen === null || onOpen === void 0 || onOpen(event);
+			}
+			if (onOpen) {
+				rowProps.onClick = onClick;
+				rowProps.type = "button";
+			}
+			return h("li", { key: item.id }, h(rowTag, {
+				...rowProps,
+				className: "gds-agenda-row"
+			}, h("span", { className: "gds-agenda-time" }, time), h("span", { className: "gds-agenda-main" }, h("span", { className: cx("gds-agenda-title", tone === "danger" && "is-cancelled") }, event.title), sub && h("span", { className: "gds-agenda-sub" }, sub)), h(Badge, { tone }, status)));
+		}
+		function renderGroup(group) {
+			const key = toISO(group.day);
+			const isToday = sameDay(group.day, now);
+			const heading = dayFormat.format(group.day);
 			return h("div", {
-				key: toISO(g.day),
+				key,
 				className: "gds-agenda-day"
 			}, h("h3", {
-				className: "gds-agenda-head",
-				"aria-current": sameDay(g.day, now) ? "date" : void 0
-			}, df.format(g.day)), h("ul", { className: "gds-agenda-list" }, g.items.map(function(it) {
-				const ev = it.ev, tone = ev.tone || "neutral";
-				const sub = [ev.location, names[String(it.rid)]].filter(Boolean).join(", ");
-				return h("li", { key: it.id }, h(Row, {
-					className: "gds-agenda-row",
-					...onOpen ? {
-						type: "button",
-						onClick: function() {
-							onOpen(ev);
-						}
-					} : {}
-				}, h("span", { className: "gds-agenda-time" }, it.allDay ? t("schedule.allDay", "All day") : schedRange(tf, it)), h("span", { className: "gds-agenda-main" }, h("span", { className: cx("gds-agenda-title", tone === "danger" && "is-cancelled") }, ev.title), sub && h("span", { className: "gds-agenda-sub" }, sub)), h(Badge, { tone }, schedStatus(t, ev, true))));
-			})));
-		}), !items.length && h("div", { className: "gds-agenda-empty" }, t("schedule.empty", "No events")), items.length > shown.length && h("div", { className: "gds-agenda-foot" }, h(Button, { onClick: function() {
-			setLimit(limit + step);
-			if (p.onLoadMore) p.onLoadMore();
-		} }, t("schedule.loadMore", "Load more"))));
+				"aria-current": isToday ? "date" : void 0,
+				className: "gds-agenda-head"
+			}, heading), h("ul", { className: "gds-agenda-list" }, group.items.map(renderItem)));
+		}
+		return h("section", {
+			"aria-label": label || t("schedule.agendaLabel", "Agenda"),
+			className: cx("gds-agenda", className)
+		}, groups.map(renderGroup), !items.length && h("div", { className: "gds-agenda-empty" }, t("schedule.empty", "No events")), items.length > shown.length && h("div", { className: "gds-agenda-foot" }, h(Button, { onClick: onLoadMoreClick }, t("schedule.loadMore", "Load more"))));
 	}
 	// react/shared/feedback.ts
 	const ALERT_ICON = {
-		neutral: "info",
+		danger: "danger",
 		info: "info",
+		neutral: "info",
 		success: "success",
-		warning: "warning",
-		danger: "danger"
+		warning: "warning"
 	};
 	// react/components/Alert/Alert.ts
-	function Alert(p) {
-		const tone = p.tone || "neutral";
-		const role = p.role !== void 0 ? p.role : tone === "danger" || tone === "warning" ? "alert" : "status";
+	function getAlertRole(tone) {
+		if (tone === "danger" || tone === "warning") return "alert";
+		return "status";
+	}
+	function Alert(props) {
+		const { action, children, className, role: roleProp, title, tone: toneProp } = props;
+		const tone = toneProp || "neutral";
+		const role = roleProp === void 0 ? getAlertRole(tone) : roleProp;
 		return h("div", {
-			role: role !== null && role !== void 0 ? role : void 0,
-			className: cx("gds-alert", "gds-alert--" + tone, p.className)
-		}, h(Icon, { name: ALERT_ICON[tone] }), h("div", { className: "gds-alert-body" }, p.title && h("strong", { className: "gds-alert-title" }, p.title), p.children && h("div", { className: "gds-alert-text" }, p.children)), p.action && h("div", { className: "gds-alert-action" }, p.action));
+			className: cx("gds-alert", "gds-alert--" + tone, className),
+			role: role !== null && role !== void 0 ? role : void 0
+		}, h(Icon, { name: ALERT_ICON[tone] }), h("div", { className: "gds-alert-body" }, title && h("strong", { className: "gds-alert-title" }, title), children && h("div", { className: "gds-alert-text" }, children)), action && h("div", { className: "gds-alert-action" }, action));
 	}
 	// core/lib/focus.ts
-	const OVERLAY_FOCUSABLE = "a[href], button:not(:disabled), input:not(:disabled):not([type=hidden]), select:not(:disabled), textarea:not(:disabled), summary, iframe, [contenteditable]:not([contenteditable=\"false\"]), [tabindex]:not([tabindex^=\"-\"])";
-	const overlayInertState = /* @__PURE__ */ new WeakMap();
+	const OVERLAY_FOCUSABLE = [
+		"a[href]",
+		"button:not(:disabled)",
+		"input:not(:disabled):not([type=hidden])",
+		"select:not(:disabled)",
+		"textarea:not(:disabled)",
+		"summary",
+		"iframe",
+		"[contenteditable]:not([contenteditable=\"false\"])",
+		"[tabindex]:not([tabindex^=\"-\"])"
+	].join(", ");
+	const OVERLAY_INERT_STATE = /* @__PURE__ */ new WeakMap();
 	function overlayChain(trigger, run) {
-		return (e) => {
-			if (trigger.props.onClick) trigger.props.onClick(e);
-			if (!e || !e.defaultPrevented) run();
-		};
+		function onClick(event) {
+			if (trigger.props.onClick) trigger.props.onClick(event);
+			if (!event || !event.defaultPrevented) run();
+		}
+		return onClick;
 	}
 	function overlayFocusables(panel) {
-		return Array.from(panel.querySelectorAll(OVERLAY_FOCUSABLE)).filter((el) => {
-			return !el.closest("[inert], [hidden]") && el.getClientRects().length > 0;
+		return Array.from(panel.querySelectorAll(OVERLAY_FOCUSABLE)).filter((element) => {
+			return !element.closest("[inert], [hidden]") && element.getClientRects().length > 0;
 		});
 	}
-	function overlayTrap(e, panel) {
-		const f = overlayFocusables(panel), a = document.activeElement;
-		if (!f.length) {
-			e.preventDefault();
+	function overlayTrap(event, panel) {
+		const focusables = overlayFocusables(panel);
+		const active = document.activeElement;
+		if (!focusables.length) {
+			event.preventDefault();
 			panel.focus();
 			return;
 		}
-		const first = f[0], last = f[f.length - 1];
-		if (e.shiftKey && (a === first || a === panel)) {
-			e.preventDefault();
+		const first = focusables[0];
+		const last = focusables[focusables.length - 1];
+		const isFirst = active === first;
+		const isPanel = active === panel;
+		const isLast = active === last;
+		if (event.shiftKey && (isFirst || isPanel)) {
+			event.preventDefault();
 			last.focus();
-		} else if (!e.shiftKey && a === last) {
-			e.preventDefault();
+		} else if (!event.shiftKey && isLast) {
+			event.preventDefault();
 			first.focus();
 		}
 	}
 	function overlayInert(root) {
 		const held = [];
-		function cover(el) {
-			if (el.tagName === "SCRIPT" || el.tagName === "STYLE" || el.classList.contains("gds-toaster")) return;
-			if (el.querySelector(".gds-toaster")) {
-				Array.prototype.forEach.call(el.children, cover);
+		function cover(element) {
+			const isScript = element.tagName === "SCRIPT";
+			const isStyle = element.tagName === "STYLE";
+			if (isScript || isStyle || element.classList.contains("gds-toaster")) return;
+			if (element.querySelector(".gds-toaster")) {
+				for (const child of Array.from(element.children)) cover(child);
 				return;
 			}
-			const s = overlayInertState.get(el);
-			if (s) s.n++;
+			const state = OVERLAY_INERT_STATE.get(element);
+			if (state) state.n++;
 			else {
-				overlayInertState.set(el, {
+				OVERLAY_INERT_STATE.set(element, {
 					n: 1,
-					was: el.inert
+					was: element.inert
 				});
-				el.inert = true;
+				element.inert = true;
 			}
-			held.push(el);
+			held.push(element);
+		}
+		function release() {
+			for (const element of held) {
+				const state = OVERLAY_INERT_STATE.get(element);
+				if (!state) continue;
+				state.n--;
+				if (state.n === 0) {
+					OVERLAY_INERT_STATE.delete(element);
+					element.inert = state.was;
+				}
+			}
 		}
 		for (let node = root; node && node !== document.body; node = node.parentNode) {
-			const kids = node.parentNode ? node.parentNode.children : [];
-			for (let i = 0; i < kids.length; i++) if (kids[i] !== node) cover(kids[i]);
+			const siblings = node.parentNode ? node.parentNode.children : [];
+			for (const sibling of siblings) if (sibling !== node) cover(sibling);
 		}
-		return () => {
-			held.forEach((el) => {
-				const s = overlayInertState.get(el);
-				if (!s || --s.n) return;
-				overlayInertState.delete(el);
-				el.inert = s.was;
-			});
-		};
+		return release;
 	}
 	// react/components/Dialog/Dialog.ts
-	function Dialog(p) {
+	const DIALOG_AUTOFOCUS = [
+		"[data-autofocus]",
+		"input:not(:disabled)",
+		"select:not(:disabled)",
+		"textarea:not(:disabled)",
+		".gds-dialog-foot button"
+	].join(", ");
+	function renderDialogTrigger(trigger, onOpen) {
+		if (!trigger) return;
+		const onClick = overlayChain(trigger, onOpen);
+		return react.cloneElement(trigger, {
+			"aria-haspopup": "dialog",
+			onClick
+		});
+	}
+	function renderDialogFooter(footer, onClose) {
+		if (!footer) return null;
+		const content = typeof footer === "function" ? footer(onClose) : footer;
+		return h("footer", { className: "gds-dialog-foot" }, content);
+	}
+	function Dialog(props) {
+		const { alert: isAlert, children, defaultOpen: defaultOpenProp, description, footer, open: openProp, side, title, trigger, width, onOpenChange } = props;
+		const defaultOpen = Boolean(defaultOpenProp);
 		const t = useT();
-		const [open, setOpenRaw] = useControlled(p.open, !!p.defaultOpen);
-		const panel = useRef(null), back = useRef(null), auto = useId();
-		function setOpen(v) {
-			setOpenRaw(v);
-			if (p.onOpenChange) p.onOpenChange(v);
-		}
-		useEffect(function() {
-			const pn = panel.current;
-			if (!open || !pn) return;
+		const autoId = useId();
+		const [open, setOpenRaw] = useControlled(openProp, defaultOpen);
+		const panelRef = useRef(null);
+		const backRef = useRef(null);
+		useEffect(() => {
+			const panel = panelRef.current;
+			if (!open || !panel) return;
 			const active = document.activeElement;
-			back.current = active instanceof HTMLElement || active instanceof SVGElement ? active : null;
-			const f = pn.querySelector("[data-autofocus], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), .gds-dialog-foot button");
-			const release = overlayInert(pn.parentNode);
-			(f || pn).focus({ preventScroll: true });
-			return function() {
+			const isHtml = active instanceof HTMLElement;
+			const isSvg = active instanceof SVGElement;
+			backRef.current = isHtml || isSvg ? active : null;
+			const focusable = panel.querySelector(DIALOG_AUTOFOCUS);
+			const release = overlayInert(panel.parentNode);
+			(focusable || panel).focus({ preventScroll: true });
+			return () => {
+				var _backRef$current;
 				release();
-				if (back.current && back.current.focus) back.current.focus();
+				(_backRef$current = backRef.current) === null || _backRef$current === void 0 || _backRef$current.focus();
 			};
 		}, [open]);
-		function onKey(e) {
-			if (e.key === "Escape") {
-				e.stopPropagation();
+		function setOpen(next) {
+			setOpenRaw(next);
+			onOpenChange === null || onOpenChange === void 0 || onOpenChange(next);
+		}
+		function onClose() {
+			setOpen(false);
+		}
+		function onOpen() {
+			setOpen(true);
+		}
+		function onKey(event) {
+			const panel = panelRef.current;
+			const isTab = event.key === "Tab";
+			if (event.key === "Escape") {
+				event.stopPropagation();
 				setOpen(false);
 				return;
 			}
-			if (e.key !== "Tab" || !panel.current) return;
-			overlayTrap(e, panel.current);
+			if (!isTab || !panel) return;
+			overlayTrap(event, panel);
 		}
-		function close() {
-			setOpen(false);
+		function onBackdropDown(event) {
+			if (event.target === event.currentTarget && !isAlert) onClose();
 		}
-		const trigger = p.trigger;
-		return h(react.Fragment, null, trigger && react.cloneElement(trigger, {
-			onClick: overlayChain(trigger, function() {
-				setOpen(true);
-			}),
-			"aria-haspopup": "dialog"
-		}), open && h("div", {
-			className: cx("gds-overlay", p.side && "gds-overlay--" + p.side),
-			onPointerDown: function(e) {
-				if (e.target === e.currentTarget && !p.alert) close();
-			}
+		const triggerElement = trigger;
+		return h(react.Fragment, null, renderDialogTrigger(triggerElement, onOpen), open && h("div", {
+			className: cx("gds-overlay", side && "gds-overlay--" + side),
+			onPointerDown: onBackdropDown
 		}, h("div", {
-			ref: panel,
-			role: p.alert ? "alertdialog" : "dialog",
+			ref: panelRef,
+			"aria-describedby": description ? autoId + "d" : void 0,
+			"aria-labelledby": autoId + "t",
 			"aria-modal": true,
-			"aria-labelledby": auto + "t",
-			"aria-describedby": p.description ? auto + "d" : void 0,
+			className: cx("gds-dialog", side && "gds-sheet gds-sheet--" + side),
+			role: isAlert ? "alertdialog" : "dialog",
+			style: width ? { width } : void 0,
 			tabIndex: -1,
-			className: cx("gds-dialog", p.side && "gds-sheet gds-sheet--" + p.side),
-			style: p.width ? { width: p.width } : void 0,
 			onKeyDown: onKey
 		}, h("header", { className: "gds-dialog-head" }, h("h2", {
-			id: auto + "t",
-			className: "gds-dialog-title"
-		}, p.title), !p.alert && h("button", {
-			type: "button",
-			className: "gds-btn gds-btn--ghost gds-btn--icon gds-dialog-x",
+			className: "gds-dialog-title",
+			id: autoId + "t"
+		}, title), !isAlert && h("button", {
 			"aria-label": t("dialog.close"),
-			onClick: close
-		}, h(Icon, { name: "close" }))), (p.description || p.children) && h("div", { className: "gds-dialog-body" }, p.description && h("p", {
-			id: auto + "d",
-			className: "gds-dialog-desc"
-		}, p.description), p.children), p.footer && h("footer", { className: "gds-dialog-foot" }, typeof p.footer === "function" ? p.footer(close) : p.footer))));
+			className: "gds-btn gds-btn--ghost gds-btn--icon gds-dialog-x",
+			type: "button",
+			onClick: onClose
+		}, h(Icon, { name: "close" }))), (description || children) && h("div", { className: "gds-dialog-body" }, description && h("p", {
+			className: "gds-dialog-desc",
+			id: autoId + "d"
+		}, description), children), renderDialogFooter(footer, onClose))));
 	}
 	// react/components/AlertDialog/AlertDialog.ts
-	function AlertDialog(p) {
+	function AlertDialog(props) {
+		const { actionLabel, cancelLabel, children, defaultOpen: defaultOpenProp, description, destructive, open: openProp, title, trigger, width, onAction, onOpenChange } = props;
+		const defaultOpen = Boolean(defaultOpenProp);
 		const t = useT();
-		const [open, setOpen] = useControlled(p.open, !!p.defaultOpen);
+		const autoId = useId();
+		const [open, setOpen] = useControlled(openProp, defaultOpen);
 		const [busy, setBusy] = useState(false);
-		const [err, setErr] = useState(null);
-		const busyRef = useRef(false), auto = useId();
-		function change(v) {
-			if (busyRef.current && !v) return;
-			setOpen(v);
-			if (!v) setErr(null);
-			if (p.onOpenChange) p.onOpenChange(v);
+		const [error, setError] = useState(null);
+		const busyRef = useRef(false);
+		useEffect(() => {
+			const cancel = error && document.getElementById(autoId + "c");
+			if (cancel) cancel.focus();
+		}, [error]);
+		function onChange(next) {
+			if (busyRef.current && !next) return;
+			setOpen(next);
+			if (!next) setError(null);
+			onOpenChange === null || onOpenChange === void 0 || onOpenChange(next);
 		}
-		function fail(e) {
+		function fail(reason) {
+			const message = reason instanceof Error ? reason.message : "";
 			busyRef.current = false;
 			setBusy(false);
-			setErr(e instanceof Error && e.message || t("extras.alertDialog.error", "Something went wrong. Try again."));
+			setError(message || t("extras.alertDialog.error", "Something went wrong. Try again."));
 		}
-		function run() {
-			let r;
-			setErr(null);
+		function runAction() {
+			let result;
+			setError(null);
 			try {
-				r = p.onAction ? p.onAction() : void 0;
-			} catch (e) {
-				fail(e);
+				result = onAction === null || onAction === void 0 ? void 0 : onAction();
+			} catch (reason) {
+				fail(reason);
 				return;
 			}
-			if (r && typeof r.then === "function") {
+			if (result && typeof result.then === "function") {
 				busyRef.current = true;
 				setBusy(true);
-				r.then(function() {
+				result.then(() => {
 					busyRef.current = false;
 					setBusy(false);
-					change(false);
+					onChange(false);
 				}, fail);
-			} else change(false);
+				return;
+			}
+			onChange(false);
 		}
-		useEffect(function() {
-			const c = err && document.getElementById(auto + "c");
-			if (c) c.focus();
-		}, [err]);
+		function onCancel() {
+			onChange(false);
+		}
 		const cancelProps = {
-			id: auto + "c",
 			"data-autofocus": true,
 			disabled: busy,
-			onClick: function() {
-				change(false);
-			}
+			id: autoId + "c",
+			onClick: onCancel
 		};
 		return h(Dialog, {
 			alert: true,
-			open,
-			onOpenChange: change,
-			trigger: p.trigger,
-			title: p.title,
-			description: p.description,
-			width: p.width,
-			footer: h(react.Fragment, null, h(Button, cancelProps, p.cancelLabel || t("extras.alertDialog.cancel", "Cancel")), h(Button, {
-				variant: p.destructive ? "danger" : "primary",
+			description,
+			footer: h(react.Fragment, null, h(Button, cancelProps, cancelLabel || t("extras.alertDialog.cancel", "Cancel")), h(Button, {
 				loading: busy,
-				onClick: run
-			}, p.actionLabel || t("extras.alertDialog.confirm", "Confirm")))
-		}, p.children, err && h(Alert, {
-			tone: "danger",
-			className: "gds-ad-error"
-		}, err));
+				variant: destructive ? "danger" : "primary",
+				onClick: runAction
+			}, actionLabel || t("extras.alertDialog.confirm", "Confirm"))),
+			open,
+			title,
+			trigger,
+			width,
+			onOpenChange: onChange
+		}, children, error && h(Alert, {
+			className: "gds-ad-error",
+			tone: "danger"
+		}, error));
 	}
 	// react/components/AppBar/AppBar.ts
-	function AppBar(p) {
+	function AppBar(props) {
+		const { actions: actionsProp, backLabel, className, large, scrollRef, title, onBack } = props;
 		const t = useT();
-		const bar = useRef(null), large = useRef(null);
-		const [collapsed, setCollapsed] = useState(false);
-		const actions = (p.actions || []).slice(0, 2);
-		const isLarge = !!p.large;
-		useEffect(function() {
+		const [isCollapsed, setCollapsed] = useState(false);
+		const barRef = useRef(null);
+		const largeRef = useRef(null);
+		const actions = (actionsProp || []).slice(0, 2);
+		const isLarge = Boolean(large);
+		useEffect(() => {
 			if (!isLarge) {
 				setCollapsed(false);
 				return;
 			}
-			const target = p.scrollRef && p.scrollRef.current || window;
+			const target = (scrollRef === null || scrollRef === void 0 ? void 0 : scrollRef.current) || window;
 			function update() {
-				if (!large.current || !bar.current) return;
-				setCollapsed(large.current.getBoundingClientRect().bottom <= bar.current.getBoundingClientRect().bottom + 8);
+				const largeElement = largeRef.current;
+				const barElement = barRef.current;
+				if (!largeElement || !barElement) return;
+				const largeBottom = largeElement.getBoundingClientRect().bottom;
+				const barBottom = barElement.getBoundingClientRect().bottom;
+				setCollapsed(largeBottom <= barBottom + 8);
 			}
 			update();
 			target.addEventListener("scroll", update, { passive: true });
-			return function() {
+			return () => {
 				target.removeEventListener("scroll", update);
 			};
-		}, [isLarge, p.scrollRef]);
+		}, [isLarge, scrollRef]);
+		function renderTitle() {
+			if (isLarge) return h("span", {
+				"aria-hidden": true,
+				className: "gds-mob-appbar-title"
+			}, title);
+			return h("h1", { className: "gds-mob-appbar-title" }, title);
+		}
+		function renderAction(action, index) {
+			return h(IconButton, {
+				key: index,
+				"aria-label": action.label,
+				className: "gds-mob-act",
+				icon: action.icon,
+				variant: "ghost",
+				onClick: action.onClick
+			});
+		}
 		return h(react.Fragment, null, h("header", {
-			ref: bar,
-			className: cx("gds-mob-appbar", isLarge && "has-large", collapsed && "is-collapsed", p.className)
-		}, h("div", { className: "gds-mob-appbar-row" }, p.onBack && h(IconButton, {
+			ref: barRef,
+			className: cx("gds-mob-appbar", isLarge && "has-large", isCollapsed && "is-collapsed", className)
+		}, h("div", { className: "gds-mob-appbar-row" }, onBack && h(IconButton, {
+			"aria-label": backLabel || t("mobile.back", "Back"),
+			className: "gds-mob-act gds-mob-back",
 			icon: "arrow_back",
 			variant: "ghost",
-			className: "gds-mob-act gds-mob-back",
-			"aria-label": p.backLabel || t("mobile.back", "Back"),
-			onClick: p.onBack
-		}), isLarge ? h("span", {
-			className: "gds-mob-appbar-title",
-			"aria-hidden": true
-		}, p.title) : h("h1", { className: "gds-mob-appbar-title" }, p.title), h("div", { className: "gds-mob-appbar-actions" }, actions.map(function(a, i) {
-			return h(IconButton, {
-				key: i,
-				icon: a.icon,
-				variant: "ghost",
-				className: "gds-mob-act",
-				"aria-label": a.label,
-				onClick: a.onClick
-			});
-		})))), isLarge && h("div", {
-			ref: large,
+			onClick: onBack
+		}), renderTitle(), h("div", { className: "gds-mob-appbar-actions" }, actions.map(renderAction)))), isLarge && h("div", {
+			ref: largeRef,
 			className: "gds-mob-large"
-		}, h("h1", { className: "gds-mob-large-title" }, p.title)));
+		}, h("h1", { className: "gds-mob-large-title" }, title)));
 	}
 	// react/components/Breadcrumb/Breadcrumb.ts
-	function Breadcrumb(p) {
+	function renderBreadcrumbLink(item, isLast) {
+		if (isLast) return h("span", { "aria-current": "page" }, item.label);
+		return h("a", {
+			className: "gds-crumb-link",
+			href: item.href,
+			onClick: item.onClick
+		}, item.label);
+	}
+	function Breadcrumb(props) {
+		const { className, items: itemsProp, label } = props;
+		const items = itemsProp || [];
 		const t = useT();
-		const items = p.items || [];
 		return h("nav", {
-			"aria-label": p.label || t("breadcrumb.label"),
-			className: cx("gds-crumbs", p.className)
-		}, h("ol", null, items.map(function(it, i) {
-			const last = i === items.length - 1;
-			return h("li", { key: i }, last ? h("span", { "aria-current": "page" }, it.label) : h("a", {
-				href: it.href,
-				onClick: it.onClick,
-				className: "gds-crumb-link"
-			}, it.label), !last && h("span", {
-				className: "gds-crumb-sep",
-				"aria-hidden": true
+			"aria-label": label || t("breadcrumb.label"),
+			className: cx("gds-crumbs", className)
+		}, h("ol", null, items.map((item, index) => {
+			const isLast = index === items.length - 1;
+			return h("li", { key: index }, renderBreadcrumbLink(item, isLast), !isLast && h("span", {
+				"aria-hidden": true,
+				className: "gds-crumb-sep"
 			}, "/"));
 		})));
 	}
 	// react/components/Sheet/Sheet.ts
-	function Sheet(p) {
+	function Sheet(props) {
+		const { side: sideProp, ...rest } = props;
+		const side = sideProp || "right";
 		return h(Dialog, {
-			...p,
-			side: p.side || "right"
+			...rest,
+			side
 		});
 	}
 	// react/components/Sidebar/Sidebar.ts
-	function Sidebar(p) {
+	function renderSidebarItem(item, index) {
+		const hasBadge = item.badge !== void 0 && item.badge !== null;
+		return h("li", { key: index }, h(item.href ? "a" : "button", {
+			"aria-current": item.active ? "page" : void 0,
+			className: "gds-side-item",
+			href: item.href,
+			type: item.href ? void 0 : "button",
+			onClick: item.onClick
+		}, item.icon && h(Icon, { name: item.icon }), h("span", { className: "gds-menu-text" }, item.label), hasBadge && h("span", { className: "gds-side-badge" }, item.badge), item.shortcut && h("kbd", { className: "gds-kbd gds-side-kbd" }, item.shortcut)));
+	}
+	function renderSidebarSection(section, index) {
+		return h("div", {
+			key: index,
+			className: "gds-sidebar-section"
+		}, section.label && h("div", { className: "gds-menu-label" }, section.label), h("ul", null, section.items.map(renderSidebarItem)));
+	}
+	function Sidebar(props) {
+		const { className, footer, header, label, sections: sectionsProp } = props;
+		const sections = sectionsProp || [];
 		const t = useT();
 		return h("nav", {
-			"aria-label": p.label || t("sidebar.label"),
-			className: cx("gds-sidebar", p.className)
-		}, p.header && h("div", { className: "gds-sidebar-head" }, p.header), h("div", { className: "gds-sidebar-body gds-scroll" }, (p.sections || []).map(function(s, si) {
-			return h("div", {
-				key: si,
-				className: "gds-sidebar-section"
-			}, s.label && h("div", { className: "gds-menu-label" }, s.label), h("ul", null, s.items.map(function(it, i) {
-				return h("li", { key: i }, h(it.href ? "a" : "button", {
-					type: it.href ? void 0 : "button",
-					href: it.href,
-					onClick: it.onClick,
-					"aria-current": it.active ? "page" : void 0,
-					className: "gds-side-item"
-				}, it.icon && h(Icon, { name: it.icon }), h("span", { className: "gds-menu-text" }, it.label), it.badge != null && h("span", { className: "gds-side-badge" }, it.badge), it.shortcut && h("kbd", { className: "gds-kbd gds-side-kbd" }, it.shortcut)));
-			})));
-		})), p.footer && h("div", { className: "gds-sidebar-foot" }, p.footer));
+			"aria-label": label || t("sidebar.label"),
+			className: cx("gds-sidebar", className)
+		}, header && h("div", { className: "gds-sidebar-head" }, header), h("div", { className: "gds-sidebar-body gds-scroll" }, sections.map(renderSidebarSection)), footer && h("div", { className: "gds-sidebar-foot" }, footer));
 	}
 	// react/components/AppShell/AppShell.ts
-	function AppShell(p) {
+	function AppShell(props) {
+		const { actions, breadcrumb, children, className, footer, header, height, label, menuTitle, search, sections } = props;
 		const t = useT();
 		const [open, setOpen] = useState(false);
 		const nav = {
-			sections: p.sections || [],
-			header: p.header,
-			footer: p.footer,
-			label: p.label
+			footer,
+			header,
+			label,
+			sections: sections || []
 		};
+		function onOpenMenu() {
+			setOpen(true);
+		}
 		return h("div", {
-			className: cx("gds-shell", p.className),
-			style: p.height ? { height: p.height } : void 0
+			className: cx("gds-shell", className),
+			style: height ? { height } : void 0
 		}, h("div", { className: "gds-shell-side" }, h(Sidebar, nav)), h(Sheet, {
+			children: h("div", { className: "gds-shell-nav" }, h(Sidebar, nav)),
 			open,
-			onOpenChange: setOpen,
 			side: "left",
-			title: p.menuTitle || t("appShell.menu"),
-			children: h("div", { className: "gds-shell-nav" }, h(Sidebar, nav))
+			title: menuTitle || t("appShell.menu"),
+			onOpenChange: setOpen
 		}), h("div", { className: "gds-shell-main" }, h("div", { className: "gds-shell-bar" }, h(IconButton, {
+			"aria-haspopup": "dialog",
+			"aria-label": t("appShell.openMenu"),
+			className: "gds-shell-menu",
 			icon: "menu",
 			variant: "ghost",
-			className: "gds-shell-menu",
-			"aria-label": t("appShell.openMenu"),
-			"aria-haspopup": "dialog",
-			onClick: function() {
-				setOpen(true);
-			}
-		}), p.breadcrumb && h(Breadcrumb, {
-			items: p.breadcrumb,
-			className: "gds-shell-crumbs"
-		}), h("div", { className: "gds-shell-search" }, p.search), p.actions && h("div", { className: "gds-shell-actions" }, p.actions)), h("main", { className: "gds-shell-content gds-scroll" }, p.children)));
+			onClick: onOpenMenu
+		}), breadcrumb && h(Breadcrumb, {
+			className: "gds-shell-crumbs",
+			items: breadcrumb
+		}), h("div", { className: "gds-shell-search" }, search), actions && h("div", { className: "gds-shell-actions" }, actions)), h("main", { className: "gds-shell-content gds-scroll" }, children)));
 	}
 	// react/components/Avatar/Avatar.ts
-	function Avatar(p) {
+	function getAvatarInitials(name) {
+		return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part.charAt(0)).join("").toUpperCase();
+	}
+	function Avatar(props) {
+		const { className, name, size, src } = props;
 		const t = useT();
-		const fs = useState(false), failed = fs[0], setFailed = fs[1];
-		const initials = (p.name || "").split(/\s+/).filter(Boolean).slice(0, 2).map(function(s) {
-			return s.charAt(0);
-		}).join("").toUpperCase();
-		return h("span", {
-			className: cx("gds-avatar", "gds-avatar--" + (p.size || "md"), p.className),
-			role: "img",
-			"aria-label": p.name || t("avatar.label")
-		}, p.src && !failed ? h("img", {
-			src: p.src,
+		const [hasFailed, setHasFailed] = useState(false);
+		const initials = getAvatarInitials(name || "");
+		const hasImage = src && !hasFailed;
+		function onError() {
+			setHasFailed(true);
+		}
+		let content = initials || h(Icon, { name: "user" });
+		if (hasImage) content = h("img", {
 			alt: "",
-			onError: function() {
-				setFailed(true);
-			}
-		}) : initials || h(Icon, { name: "user" }));
+			src,
+			onError
+		});
+		return h("span", {
+			"aria-label": name || t("avatar.label"),
+			className: cx("gds-avatar", "gds-avatar--" + (size || "md"), className),
+			role: "img"
+		}, content);
 	}
 	// react/components/Banner/Banner.ts
 	const BANNER_ICON = {
-		neutral: "info",
+		danger: "danger",
 		info: "info",
-		warning: "warning",
-		danger: "danger"
+		neutral: "info",
+		warning: "warning"
 	};
-	function Banner(p) {
+	function Banner(props) {
+		const { action, children, className, dismissible, icon, sticky, title, tone: toneProp, onDismiss } = props;
+		const tone = toneProp || "neutral";
 		const t = useT();
 		const [hidden, setHidden] = useState(false);
-		const tone = p.tone || "neutral";
+		const isUrgent = tone === "danger" || tone === "warning";
+		function onHide() {
+			setHidden(true);
+			onDismiss === null || onDismiss === void 0 || onDismiss();
+		}
 		if (hidden) return null;
 		return h("div", {
-			role: tone === "danger" || tone === "warning" ? "alert" : "status",
-			className: cx("gds-banner", "gds-banner--" + tone, p.sticky && "is-sticky", p.className)
-		}, h(Icon, { name: p.icon || BANNER_ICON[tone] }), h("div", { className: "gds-banner-text" }, p.title && h("strong", { className: "gds-banner-title" }, p.title), p.children), p.action && h("div", { className: "gds-banner-action" }, p.action), p.dismissible && h(IconButton, {
-			icon: "close",
-			variant: "ghost",
-			size: "sm",
+			className: cx("gds-banner", "gds-banner--" + tone, sticky && "is-sticky", className),
+			role: isUrgent ? "alert" : "status"
+		}, h(Icon, { name: icon || BANNER_ICON[tone] }), h("div", { className: "gds-banner-text" }, title && h("strong", { className: "gds-banner-title" }, title), children), action && h("div", { className: "gds-banner-action" }, action), dismissible && h(IconButton, {
 			"aria-label": t("extras.banner.dismiss", "Dismiss"),
-			onClick: function() {
-				setHidden(true);
-				if (p.onDismiss) p.onDismiss();
-			}
+			icon: "close",
+			size: "sm",
+			variant: "ghost",
+			onClick: onHide
 		}));
 	}
 	// core/lib/charts.ts
-	function chartsPoint(x) {
-		if (typeof x === "number") return x;
-		const s = String(x);
-		if (s.length > 10) return new Date(s).getTime();
-		const d = fromISO(s), a = s.split("-");
-		return d && d.getMonth() === +a[1] - 1 && d.getDate() === +a[2] ? d.getTime() : NaN;
-	}
-	function chartsDateTicks(lo, hi, max, locale) {
-		const plans = [
-			{ d: 1 },
-			{ d: 2 },
-			{ d: 7 },
-			{ d: 14 },
-			{ m: 1 },
-			{ m: 2 },
-			{ m: 3 },
-			{ m: 6 },
-			{ m: 12 },
-			{ m: 24 },
-			{ m: 60 }
-		];
-		const start = new Date(lo);
-		let out = [], plan = plans[0];
-		if (!isFinite(lo) || !isFinite(hi)) return [];
-		for (let i = 0; i < plans.length; i++) {
-			plan = plans[i];
-			out = [];
-			for (let k = 0;; k++) {
-				var _plan$m;
-				const t = plan.d ? addDays(start, k * plan.d) : addMonths(start, k * ((_plan$m = plan.m) !== null && _plan$m !== void 0 ? _plan$m : 0));
-				if (t.getTime() > hi) break;
-				out.push(t.getTime());
-			}
-			if (out.length <= max) break;
-		}
-		const opts = plan.d ? {
-			day: "numeric",
-			month: "short"
-		} : {
-			month: "short",
-			year: "2-digit"
-		};
-		return out.map((t) => ({
-			t,
-			label: new Date(t).toLocaleDateString(locale, opts)
-		}));
-	}
+	const CHARTS_PLANS = [
+		["days", 1],
+		["days", 2],
+		["days", 7],
+		["days", 14],
+		["months", 1],
+		["months", 2],
+		["months", 3],
+		["months", 6],
+		["months", 12],
+		["months", 24],
+		["months", 60]
+	];
+	const CHARTS_DAY_FORMAT = {
+		day: "numeric",
+		month: "short"
+	};
+	const CHARTS_MONTH_FORMAT = {
+		month: "short",
+		year: "2-digit"
+	};
 	const CHARTS_SERIES = [
 		{
 			c: "var(--gds-ink)",
@@ -4807,1929 +5236,2329 @@
 		5,
 		10
 	];
-	function chartsStyle(i) {
-		return CHARTS_SERIES[i % CHARTS_SERIES.length];
+	function getChartsPlanDate(start, plan, index) {
+		const [unit, amount] = plan;
+		if (unit === "days") return addDays(start, index * amount);
+		return addMonths(start, index * amount);
+	}
+	function getChartsNext(key, index, count) {
+		if (key === "ArrowRight" || key === "ArrowDown") return Math.min(count - 1, index + 1);
+		if (key === "ArrowLeft" || key === "ArrowUp") return Math.max(0, index - 1);
+		if (key === "Home") return 0;
+		if (key === "End") return count - 1;
+		return null;
+	}
+	function chartsPoint(value) {
+		if (typeof value === "number") return value;
+		const text = String(value);
+		if (text.length > 10) return new Date(text).getTime();
+		const date = fromISO(text);
+		const parts = text.split("-");
+		if (!date) return NaN;
+		const isMonth = date.getMonth() === +parts[1] - 1;
+		const isDay = date.getDate() === +parts[2];
+		return isMonth && isDay ? date.getTime() : NaN;
+	}
+	function chartsDateTicks(lo, hi, max, locale) {
+		const start = new Date(lo);
+		let ticks = [];
+		let plan = CHARTS_PLANS[0];
+		if (!isFinite(lo) || !isFinite(hi)) return [];
+		for (const current of CHARTS_PLANS) {
+			plan = current;
+			ticks = [];
+			for (let index = 0;; index++) {
+				const time = getChartsPlanDate(start, plan, index).getTime();
+				if (time > hi) break;
+				ticks.push(time);
+			}
+			if (ticks.length <= max) break;
+		}
+		const options = plan[0] === "days" ? CHARTS_DAY_FORMAT : CHARTS_MONTH_FORMAT;
+		return ticks.map((t) => ({
+			t,
+			label: new Date(t).toLocaleDateString(locale, options)
+		}));
+	}
+	function chartsStyle(index) {
+		return CHARTS_SERIES[index % CHARTS_SERIES.length];
 	}
 	function chartsFormat(locale) {
-		return (v) => Number(v).toLocaleString(locale);
+		return (value) => Number(value).toLocaleString(locale);
 	}
 	function chartsTicks(lo, hi, count) {
-		if (hi === lo) hi = lo + 1;
-		const raw = (hi - lo) / Math.max(1, count - 1);
-		const mag = Math.pow(10, Math.floor(Math.log10(raw)));
-		let step = mag;
-		for (let i = 0; i < CHARTS_STEPS.length; i++) {
-			step = CHARTS_STEPS[i] * mag;
+		const top = hi === lo ? lo + 1 : hi;
+		const raw = (top - lo) / Math.max(1, count - 1);
+		const magnitude = Math.pow(10, Math.floor(Math.log10(raw)));
+		let step = magnitude;
+		for (const factor of CHARTS_STEPS) {
+			step = factor * magnitude;
 			if (step >= raw) break;
 		}
-		const dec = Math.max(0, -Math.floor(Math.log10(step)) + 1);
-		const a = Math.floor(lo / step + 1e-9) * step, b = Math.ceil(hi / step - 1e-9) * step;
+		const decimals = Math.max(0, -Math.floor(Math.log10(step)) + 1);
+		const first = Math.floor(lo / step + 1e-9) * step;
+		const last = Math.ceil(top / step - 1e-9) * step;
 		const ticks = [];
-		for (let v = a; v <= b + step / 2; v += step) ticks.push(Number(v.toFixed(dec)));
+		for (let value = first; value <= last + step / 2; value += step) ticks.push(Number(value.toFixed(decimals)));
 		return {
-			ticks,
+			hi: ticks[ticks.length - 1],
 			lo: ticks[0],
-			hi: ticks[ticks.length - 1]
+			ticks
 		};
 	}
-	function chartsKey(e, i, n) {
-		const k = e.key;
-		let j = null;
-		if (k === "ArrowRight" || k === "ArrowDown") j = Math.min(n - 1, i + 1);
-		else if (k === "ArrowLeft" || k === "ArrowUp") j = Math.max(0, i - 1);
-		else if (k === "Home") j = 0;
-		else if (k === "End") j = n - 1;
-		if (j !== null) e.preventDefault();
-		return j;
+	function chartsKey(event, index, count) {
+		const next = getChartsNext(event.key, index, count);
+		if (next !== null) event.preventDefault();
+		return next;
 	}
 	// react/shared/charts.ts
 	function chartsWidth(ref) {
-		const st = useState(0);
-		useEffect(function() {
-			const el = ref.current;
-			if (!el) return;
+		const [width, setWidth] = useState(0);
+		useEffect(() => {
+			if (!ref.current) return;
+			const element = ref.current;
 			function measure() {
-				if (el) st[1](Math.round(el.getBoundingClientRect().width));
+				setWidth(Math.round(element.getBoundingClientRect().width));
 			}
 			measure();
 			if (window.ResizeObserver) {
-				const ro = new window.ResizeObserver(measure);
-				ro.observe(el);
-				return function() {
-					ro.disconnect();
+				const observer = new window.ResizeObserver(measure);
+				observer.observe(element);
+				return () => {
+					observer.disconnect();
 				};
 			}
 			window.addEventListener("resize", measure);
-			return function() {
+			return () => {
 				window.removeEventListener("resize", measure);
 			};
 		}, []);
-		return st[0];
+		return width;
 	}
-	function chartsSwatch(i, kind) {
-		const s = chartsStyle(i);
-		return kind === "bar" ? h("svg", {
-			width: 8,
-			height: 8,
+	function chartsSwatch(index, kind) {
+		const style = chartsStyle(index);
+		if (kind === "bar") return h("svg", {
 			"aria-hidden": true,
-			className: "gds-chart-sw"
+			className: "gds-chart-sw",
+			height: 8,
+			width: 8
 		}, h("rect", {
-			width: 8,
+			fill: style.c,
 			height: 8,
-			fill: s.c
-		})) : h("svg", {
-			width: 16,
-			height: 8,
+			width: 8
+		}));
+		return h("svg", {
 			"aria-hidden": true,
-			className: "gds-chart-sw"
+			className: "gds-chart-sw",
+			height: 8,
+			width: 16
 		}, h("line", {
+			stroke: style.c,
+			strokeDasharray: style.d || void 0,
+			strokeWidth: 2,
 			x1: 0,
 			x2: 16,
 			y1: 4,
-			y2: 4,
-			stroke: s.c,
-			strokeWidth: 2,
-			strokeDasharray: s.d || void 0
+			y2: 4
 		}));
 	}
 	function chartsLegend(series, kind) {
-		return h("ul", { className: "gds-chart-legend" }, series.map(function(s, i) {
-			return h("li", { key: i }, chartsSwatch(i, kind), s.name);
+		return h("ul", { className: "gds-chart-legend" }, series.map((item, index) => {
+			return h("li", { key: index }, chartsSwatch(index, kind), item.name);
 		}));
 	}
-	function chartsTip(title, rows, x, y, w, kind) {
-		const flip = x > w / 2;
+	function chartsTip(title, rows, x, y, width, kind) {
+		const shouldFlip = x > width / 2;
 		return h("div", {
-			className: "gds-chart-tip",
 			"aria-hidden": true,
+			className: "gds-chart-tip",
 			style: {
-				left: flip ? x - 10 : x + 10,
+				left: shouldFlip ? x - 10 : x + 10,
 				top: Math.max(0, y),
-				transform: flip ? "translateX(-100%)" : void 0
+				transform: shouldFlip ? "translateX(-100%)" : void 0
 			}
-		}, h("div", { className: "gds-chart-tip-t" }, title), rows.map(function(r, i) {
+		}, h("div", { className: "gds-chart-tip-t" }, title), rows.map((row, index) => {
 			return h("div", {
-				className: "gds-chart-tip-r",
-				key: i
-			}, chartsSwatch(r.i, kind), h("span", { className: "gds-chart-tip-n" }, r.name), h("span", { className: "gds-chart-tip-v" }, r.value));
+				key: index,
+				className: "gds-chart-tip-r"
+			}, chartsSwatch(row.i, kind), h("span", { className: "gds-chart-tip-n" }, row.name), h("span", { className: "gds-chart-tip-v" }, row.value));
 		}));
+	}
+	function renderChartsCell(cell, index) {
+		if (index === 0) return h("th", {
+			key: index,
+			scope: "row"
+		}, cell);
+		return h("td", { key: index }, cell);
 	}
 	function chartsTable(label, head, rows) {
-		return h("table", { className: "gds-sr" }, h("caption", null, label), h("thead", null, h("tr", null, head.map(function(c, i) {
+		return h("table", { className: "gds-sr" }, h("caption", null, label), h("thead", null, h("tr", null, head.map((cell, index) => {
 			return h("th", {
-				key: i,
+				key: index,
 				scope: "col"
-			}, c);
-		}))), h("tbody", null, rows.map(function(r, i) {
-			return h("tr", { key: i }, r.map(function(c, j) {
-				return j === 0 ? h("th", {
-					key: j,
-					scope: "row"
-				}, c) : h("td", { key: j }, c);
-			}));
+			}, cell);
+		}))), h("tbody", null, rows.map((row, index) => {
+			return h("tr", { key: index }, row.map(renderChartsCell));
 		})));
 	}
-	function chartsThresholds(list, sc, horiz, x0, x1, y0, y1, fmt) {
-		return (list || []).map(function(t, i) {
-			const col = CHARTS_TONE[t.tone || "danger"], p = sc(t.value), txt = t.label || fmt(t.value);
-			if (horiz) {
-				const end = p > x1 - txt.length * 7 - 8;
+	function chartsThresholds(thresholds, scale, isHorizontal, x0, x1, y0, y1, format) {
+		return (thresholds !== null && thresholds !== void 0 ? thresholds : []).map((threshold, index) => {
+			const color = CHARTS_TONE[threshold.tone || "danger"];
+			const position = scale(threshold.value);
+			const text = threshold.label || format(threshold.value);
+			if (isHorizontal) {
+				const isEnd = position > x1 - text.length * 7 - 8;
 				return h("g", {
-					key: "t" + i,
+					key: "t" + index,
 					className: "gds-chart-thr"
 				}, h("line", {
-					x1: p,
-					x2: p,
+					stroke: color,
+					strokeDasharray: "4 3",
+					x1: position,
+					x2: position,
 					y1: y0,
-					y2: y1,
-					stroke: col,
-					strokeDasharray: "4 3"
+					y2: y1
 				}), h("text", {
-					x: end ? p - 4 : p + 4,
-					y: y0 - 6,
-					textAnchor: end ? "end" : "start",
-					fill: col
-				}, txt));
+					fill: color,
+					textAnchor: isEnd ? "end" : "start",
+					x: isEnd ? position - 4 : position + 4,
+					y: y0 - 6
+				}, text));
 			}
-			const below = p < y0 + 14;
+			const isBelow = position < y0 + 14;
 			return h("g", {
-				key: "t" + i,
+				key: "t" + index,
 				className: "gds-chart-thr"
 			}, h("line", {
+				stroke: color,
+				strokeDasharray: "4 3",
 				x1: x0,
 				x2: x1,
-				y1: p,
-				y2: p,
-				stroke: col,
-				strokeDasharray: "4 3"
+				y1: position,
+				y2: position
 			}), h("text", {
-				x: x1 - 4,
-				y: below ? p + 13 : p - 5,
+				fill: color,
 				textAnchor: "end",
-				fill: col
-			}, txt));
+				x: x1 - 4,
+				y: isBelow ? position + 13 : position - 5
+			}, text));
 		});
 	}
 	// react/components/BarChart/BarChart.ts
-	function BarChart(p) {
-		const t = useT(), locale = useLocale(p.locale);
-		const ref = useRef(null), w = chartsWidth(ref), refs = useRef([]);
-		const hs = useState(null), hov = hs[0], setHov = hs[1];
-		const fs = useState(null), foc = fs[0], setFoc = fs[1];
-		const cs = useState(false), closed = cs[0], setClosed = cs[1];
-		const horiz = p.orientation === "horizontal", height = p.height || 240;
-		const cats = p.categories || [];
-		const series = p.series || [{
-			name: p.name || t("charts.value"),
-			data: p.data || []
+	const BAR_MARGIN_BOTTOM = 26;
+	const BAR_MARGIN_RIGHT = 14;
+	function getBarActive(isClosed, hover, focus) {
+		if (isClosed) return null;
+		if (hover !== null) return hover;
+		if (focus) return focus.category;
+		return null;
+	}
+	function BarChart(props) {
+		const { axisFormat, categories: categoriesProp, className, data: dataProp, format, height, label, locale: localeProp, name, orientation, series: seriesProp, thresholds: thresholdsProp } = props;
+		const categories = categoriesProp || [];
+		const data = dataProp || [];
+		const thresholds = thresholdsProp || [];
+		const t = useT();
+		const locale = useLocale(localeProp);
+		const plotRef = useRef(null);
+		const barRefs = useRef([]);
+		const width = chartsWidth(plotRef);
+		const [hover, setHover] = useState(null);
+		const [focus, setFocus] = useState(null);
+		const [isClosed, setIsClosed] = useState(false);
+		const isHorizontal = orientation === "horizontal";
+		const chartHeight = height || 240;
+		const series = seriesProp || [{
+			data,
+			name: name || t("charts.value")
 		}];
-		const ns = series.length, n = cats.length;
-		const fmt = p.format || chartsFormat(locale), afmt = p.axisFormat || fmt;
-		let vals = [0];
-		series.forEach(function(s) {
-			vals = vals.concat(s.data);
-		});
-		(p.thresholds || []).forEach(function(t) {
-			vals.push(t.value);
-		});
-		let maxLen = 0;
-		cats.forEach(function(c) {
-			maxLen = Math.max(maxLen, String(c).length);
-		});
-		const mt = horiz && (p.thresholds || []).length ? 22 : 10, mr = 14, mb = 26;
-		const plotH0 = height - mt - mb;
-		const tk = chartsTicks(Math.min(...vals), Math.max(...vals), horiz ? 5 : Math.max(3, Math.min(6, Math.floor(plotH0 / 44) + 1)));
-		let tickW = 0;
-		tk.ticks.forEach(function(t) {
-			tickW = Math.max(tickW, afmt(t).length);
-		});
-		const ml = horiz ? Math.min(150, Math.max(48, maxLen * 6.6 + 16)) : tickW * 7.2 + 14;
-		const x0 = ml, x1 = w - mr, y0 = mt, y1 = height - mb;
-		const sc = horiz ? function(v) {
-			return x0 + (v - tk.lo) / (tk.hi - tk.lo) * (x1 - x0);
-		} : function(v) {
-			return y1 - (v - tk.lo) / (tk.hi - tk.lo) * (y1 - y0);
-		};
-		const band = (horiz ? y1 - y0 : x1 - x0) / Math.max(1, n);
-		const barW = Math.min(horiz ? 28 : 56, band * .72 / ns), total = barW * ns + (ns - 1);
+		const seriesCount = series.length;
+		const count = categories.length;
+		const formatValue = format || chartsFormat(locale);
+		const formatAxis = axisFormat || formatValue;
+		const values = [0];
+		for (const item of series) values.push(...item.data);
+		for (const threshold of thresholds) values.push(threshold.value);
+		let maxLength = 0;
+		for (const category of categories) maxLength = Math.max(maxLength, String(category).length);
+		const marginTop = isHorizontal && thresholds.length > 0 ? 22 : 10;
+		const plotHeight = chartHeight - marginTop - BAR_MARGIN_BOTTOM;
+		let tickCount = 5;
+		if (!isHorizontal) tickCount = Math.max(3, Math.min(6, Math.floor(plotHeight / 44) + 1));
+		const axis = chartsTicks(Math.min(...values), Math.max(...values), tickCount);
+		let tickWidth = 0;
+		for (const tick of axis.ticks) tickWidth = Math.max(tickWidth, formatAxis(tick).length);
+		const marginLeft = isHorizontal ? Math.min(150, Math.max(48, maxLength * 6.6 + 16)) : tickWidth * 7.2 + 14;
+		const x0 = marginLeft;
+		const x1 = width - BAR_MARGIN_RIGHT;
+		const y0 = marginTop;
+		const y1 = chartHeight - BAR_MARGIN_BOTTOM;
+		const band = (isHorizontal ? y1 - y0 : x1 - x0) / Math.max(1, count);
+		const barWidth = Math.min(isHorizontal ? 28 : 56, band * .72 / seriesCount);
+		const groupWidth = barWidth * seriesCount + (seriesCount - 1);
 		const rects = [];
-		cats.forEach(function(c, ci) {
-			const off = (horiz ? y0 : x0) + band * ci + (band - total) / 2;
-			series.forEach(function(s, si) {
-				const b = sc(s.data[ci]), o = off + si * (barW + 1), z = sc(0);
-				rects.push(horiz ? {
-					c: ci,
-					s: si,
-					x: Math.min(z, b),
-					y: o,
-					w: Math.abs(b - z),
-					h: barW
-				} : {
-					c: ci,
-					s: si,
-					x: o,
-					y: Math.min(z, b),
-					w: barW,
-					h: Math.abs(b - z)
-				});
-			});
-		});
-		const step = Math.max(1, Math.ceil((horiz ? 18 : maxLen * 6.6 + 10) / Math.max(1, band)));
-		const act = closed ? null : hov !== null ? hov : foc ? foc.c : null;
-		const focI = foc ? foc.c * ns + foc.s : 0;
-		const title = p.label || t("charts.bar");
-		const summary = ns > 1 ? t("charts.barSummaryMulti", {
+		const labelSize = isHorizontal ? 18 : maxLength * 6.6 + 10;
+		const labelStep = Math.max(1, Math.ceil(labelSize / Math.max(1, band)));
+		const active = getBarActive(isClosed, hover, focus);
+		const focusIndex = focus ? focus.category * seriesCount + focus.series : 0;
+		const title = label || t("charts.bar");
+		const seriesNames = series.map((item) => item.name);
+		let summary = t("charts.barSummary", {
 			label: title,
-			n,
-			names: series.map(function(s) {
-				return s.name;
-			}).join(" " + t("charts.and") + " ")
-		}) : t("charts.barSummary", {
-			label: title,
-			n
+			n: count
 		});
-		function focusBar(i) {
-			if (refs.current[i]) refs.current[i].focus();
+		function scale(value) {
+			const ratio = (value - axis.lo) / (axis.hi - axis.lo);
+			if (isHorizontal) return x0 + ratio * (x1 - x0);
+			return y1 - ratio * (y1 - y0);
 		}
-		function onKey(e, i) {
-			if (e.key === "Escape") {
-				setClosed(true);
-				setHov(null);
+		if (seriesCount > 1) summary = t("charts.barSummaryMulti", {
+			label: title,
+			n: count,
+			names: seriesNames.join(" " + t("charts.and") + " ")
+		});
+		for (let categoryIndex = 0; categoryIndex < count; categoryIndex++) {
+			const offset = (isHorizontal ? y0 : x0) + band * categoryIndex + (band - groupWidth) / 2;
+			for (let seriesIndex = 0; seriesIndex < seriesCount; seriesIndex++) {
+				const end = scale(series[seriesIndex].data[categoryIndex]);
+				const start = scale(0);
+				const position = offset + seriesIndex * (barWidth + 1);
+				const length = Math.abs(end - start);
+				const lower = Math.min(start, end);
+				if (isHorizontal) rects.push({
+					category: categoryIndex,
+					height: barWidth,
+					series: seriesIndex,
+					width: length,
+					x: lower,
+					y: position
+				});
+				else rects.push({
+					category: categoryIndex,
+					height: length,
+					series: seriesIndex,
+					width: barWidth,
+					x: position,
+					y: lower
+				});
+			}
+		}
+		function focusBar(index) {
+			var _barRefs$current$inde;
+			(_barRefs$current$inde = barRefs.current[index]) === null || _barRefs$current$inde === void 0 || _barRefs$current$inde.focus();
+		}
+		function onKey(event, index) {
+			if (event.key === "Escape") {
+				setIsClosed(true);
+				setHover(null);
 				return;
 			}
-			const j = chartsKey(e, i, n * ns);
-			if (j !== null) {
-				setClosed(false);
-				focusBar(j);
+			const next = chartsKey(event, index, count * seriesCount);
+			if (next !== null) {
+				setIsClosed(false);
+				focusBar(next);
 			}
 		}
-		let body = null;
-		if (w > 0) {
-			const grid = tk.ticks.map(function(t) {
-				const q = sc(t);
-				return horiz ? h("g", { key: "g" + t }, h("line", {
-					x1: q,
-					x2: q,
-					y1: y0,
-					y2: y1,
-					className: "gds-chart-grid"
-				}), h("text", {
-					x: q,
-					y: y1 + 16,
-					textAnchor: "middle",
-					className: "gds-chart-tick"
-				}, afmt(t))) : h("g", { key: "g" + t }, h("line", {
-					x1: x0,
-					x2: x1,
-					y1: q,
-					y2: q,
-					className: "gds-chart-grid"
-				}), h("text", {
-					x: x0 - 8,
-					y: q + 4,
-					textAnchor: "end",
-					className: "gds-chart-tick"
-				}, afmt(t)));
-			});
-			const labels = cats.map(function(c, ci) {
-				if (ci % step) return null;
-				const m = (horiz ? y0 : x0) + band * (ci + .5);
-				let txt = String(c);
-				if (horiz && txt.length * 6.6 > ml - 16) txt = txt.slice(0, Math.floor((ml - 16) / 6.6) - 1) + "…";
-				return horiz ? h("text", {
-					key: "c" + ci,
-					x: x0 - 8,
-					y: m + 4,
-					textAnchor: "end",
-					className: "gds-chart-cat"
-				}, txt) : h("text", {
-					key: "c" + ci,
-					x: m,
-					y: y1 + 16,
-					textAnchor: "middle",
-					className: "gds-chart-cat"
-				}, txt);
-			});
-			const hl = act !== null && (horiz ? h("rect", {
-				x: x0,
-				y: y0 + band * act,
-				width: x1 - x0,
-				height: band,
-				className: "gds-chart-hl"
-			}) : h("rect", {
-				x: x0 + band * act,
-				y: y0,
-				width: band,
-				height: y1 - y0,
-				className: "gds-chart-hl"
-			}));
-			const z = sc(0);
-			const svg = h("svg", {
-				className: "gds-chart-svg",
-				width: w,
-				height,
-				role: "img",
-				"aria-label": summary
-			}, hl, grid, horiz ? h("line", {
-				x1: z,
-				x2: z,
+		function onHitPointerLeave(event) {
+			if (event.pointerType === "mouse") setHover(null);
+		}
+		function renderTick(tick) {
+			const position = scale(tick);
+			const text = formatAxis(tick);
+			if (isHorizontal) return h("g", { key: "g" + tick }, h("line", {
+				className: "gds-chart-grid",
+				x1: position,
+				x2: position,
 				y1: y0,
-				y2: y1,
-				className: "gds-chart-axis"
-			}) : h("line", {
+				y2: y1
+			}), h("text", {
+				className: "gds-chart-tick",
+				textAnchor: "middle",
+				x: position,
+				y: y1 + 16
+			}, text));
+			return h("g", { key: "g" + tick }, h("line", {
+				className: "gds-chart-grid",
 				x1: x0,
 				x2: x1,
-				y1: z,
-				y2: z,
-				className: "gds-chart-axis"
-			}), rects.map(function(r) {
-				return h("rect", {
-					key: r.c + "-" + r.s,
-					x: r.x,
-					y: r.y,
-					width: r.w,
-					height: r.h,
-					fill: chartsStyle(r.s).c
-				});
-			}), labels, chartsThresholds(p.thresholds, sc, horiz, x0, x1, y0, y1, fmt));
-			let tip = null;
-			if (act !== null) {
-				let tx, ty;
-				const ext = rects.slice(act * ns, act * ns + ns);
-				if (horiz) {
-					tx = Math.max(...ext.map(function(r) {
-						return r.x + r.w;
-					}));
-					ty = y0 + band * act;
-				} else {
-					tx = x0 + band * (act + .5);
-					ty = Math.min(...ext.map(function(r) {
-						return r.y;
-					})) - 8;
-				}
-				tip = chartsTip(String(cats[act]), series.map(function(s, si) {
-					return {
-						i: si,
-						name: s.name,
-						value: fmt(s.data[act])
-					};
-				}), tx, ty, w, "bar");
+				y1: position,
+				y2: position
+			}), h("text", {
+				className: "gds-chart-tick",
+				textAnchor: "end",
+				x: x0 - 8,
+				y: position + 4
+			}, text));
+		}
+		function renderCategoryLabel(category, index) {
+			if (index % labelStep !== 0) return null;
+			const middle = (isHorizontal ? y0 : x0) + band * (index + .5);
+			let text = String(category);
+			if (isHorizontal && text.length * 6.6 > marginLeft - 16) text = text.slice(0, Math.floor((marginLeft - 16) / 6.6) - 1) + "…";
+			if (isHorizontal) return h("text", {
+				key: "c" + index,
+				className: "gds-chart-cat",
+				textAnchor: "end",
+				x: x0 - 8,
+				y: middle + 4
+			}, text);
+			return h("text", {
+				key: "c" + index,
+				className: "gds-chart-cat",
+				textAnchor: "middle",
+				x: middle,
+				y: y1 + 16
+			}, text);
+		}
+		function renderHighlight() {
+			if (active === null) return null;
+			if (isHorizontal) return h("rect", {
+				className: "gds-chart-hl",
+				height: band,
+				width: x1 - x0,
+				x: x0,
+				y: y0 + band * active
+			});
+			return h("rect", {
+				className: "gds-chart-hl",
+				height: y1 - y0,
+				width: band,
+				x: x0 + band * active,
+				y: y0
+			});
+		}
+		function renderAxisLine() {
+			const zero = scale(0);
+			if (isHorizontal) return h("line", {
+				className: "gds-chart-axis",
+				x1: zero,
+				x2: zero,
+				y1: y0,
+				y2: y1
+			});
+			return h("line", {
+				className: "gds-chart-axis",
+				x1: x0,
+				x2: x1,
+				y1: zero,
+				y2: zero
+			});
+		}
+		function renderRect(rect) {
+			return h("rect", {
+				key: rect.category + "-" + rect.series,
+				fill: chartsStyle(rect.series).c,
+				height: rect.height,
+				width: rect.width,
+				x: rect.x,
+				y: rect.y
+			});
+		}
+		function renderTip(index) {
+			const extent = rects.slice(index * seriesCount, index * seriesCount + seriesCount);
+			const rows = series.map((item, seriesIndex) => ({
+				i: seriesIndex,
+				name: item.name,
+				value: formatValue(item.data[index])
+			}));
+			let tipX = x0 + band * (index + .5);
+			let tipY = Math.min(...extent.map((rect) => rect.y)) - 8;
+			if (isHorizontal) {
+				tipX = Math.max(...extent.map((rect) => rect.x + rect.width));
+				tipY = y0 + band * index;
 			}
-			body = h(react.Fragment, null, svg, h("div", {
+			return chartsTip(String(categories[index]), rows, tipX, tipY, width, "bar");
+		}
+		function renderBand(index) {
+			function onPointer() {
+				setIsClosed(false);
+				setHover(index);
+			}
+			let style = {
+				height: y1 - y0,
+				left: x0 + band * index,
+				top: y0,
+				width: band
+			};
+			if (isHorizontal) style = {
+				height: band,
+				left: x0,
+				top: y0 + band * index,
+				width: x1 - x0
+			};
+			return h("div", {
+				key: "b" + index,
+				className: "gds-chart-band",
+				style,
+				onPointerDown: onPointer,
+				onPointerMove: onPointer
+			});
+		}
+		function renderFocus(rect, index) {
+			const seriesLabel = seriesCount > 1 ? ", " + series[rect.series].name : "";
+			const value = formatValue(series[rect.series].data[rect.category]);
+			function setRef(element) {
+				barRefs.current[index] = element;
+			}
+			function onFocus() {
+				setIsClosed(false);
+				setFocus({
+					category: rect.category,
+					series: rect.series
+				});
+			}
+			function onBlur() {
+				setFocus(null);
+			}
+			function onKeyDown(event) {
+				onKey(event, index);
+			}
+			return h("div", {
+				key: "f" + index,
+				ref: setRef,
+				"aria-label": categories[rect.category] + seriesLabel + ": " + value,
+				className: "gds-chart-focus",
+				role: "img",
+				style: {
+					height: Math.max(rect.height, 1) + 4,
+					left: rect.x - 2,
+					top: rect.y - 2,
+					width: Math.max(rect.width, 1) + 4
+				},
+				tabIndex: index === focusIndex ? 0 : -1,
+				onBlur,
+				onFocus,
+				onKeyDown
+			});
+		}
+		function renderBody() {
+			if (width <= 0) return null;
+			const svg = h("svg", {
+				"aria-label": summary,
+				className: "gds-chart-svg",
+				height: chartHeight,
+				role: "img",
+				width
+			}, renderHighlight(), axis.ticks.map(renderTick), renderAxisLine(), rects.map(renderRect), categories.map(renderCategoryLabel), chartsThresholds(thresholds, scale, isHorizontal, x0, x1, y0, y1, formatValue));
+			const hit = h("div", {
+				"aria-label": t("charts.barValues", { label: title }),
 				className: "gds-chart-hit",
 				role: "group",
-				"aria-label": t("charts.barValues", { label: title }),
-				onPointerLeave: function(e) {
-					if (e.pointerType === "mouse") setHov(null);
-				}
-			}, cats.map(function(c, ci) {
-				return h("div", {
-					key: "b" + ci,
-					className: "gds-chart-band",
-					style: horiz ? {
-						left: x0,
-						top: y0 + band * ci,
-						width: x1 - x0,
-						height: band
-					} : {
-						left: x0 + band * ci,
-						top: y0,
-						width: band,
-						height: y1 - y0
-					},
-					onPointerMove: function() {
-						setClosed(false);
-						setHov(ci);
-					},
-					onPointerDown: function() {
-						setClosed(false);
-						setHov(ci);
-					}
-				});
-			}), rects.map(function(r, i) {
-				return h("div", {
-					key: "f" + i,
-					ref: function(el) {
-						refs.current[i] = el;
-					},
-					className: "gds-chart-focus",
-					role: "img",
-					tabIndex: i === focI ? 0 : -1,
-					"aria-label": cats[r.c] + (ns > 1 ? ", " + series[r.s].name : "") + ": " + fmt(series[r.s].data[r.c]),
-					style: {
-						left: r.x - 2,
-						top: r.y - 2,
-						width: Math.max(r.w, 1) + 4,
-						height: Math.max(r.h, 1) + 4
-					},
-					onFocus: function() {
-						setClosed(false);
-						setFoc({
-							c: r.c,
-							s: r.s
-						});
-					},
-					onBlur: function() {
-						setFoc(null);
-					},
-					onKeyDown: function(e) {
-						onKey(e, i);
-					}
-				});
-			})), tip);
+				onPointerLeave: onHitPointerLeave
+			}, categories.map((_, index) => renderBand(index)), rects.map(renderFocus));
+			return h(react.Fragment, null, svg, hit, active === null ? null : renderTip(active));
 		}
-		return h("div", { className: cx("gds-chart", p.className) }, ns > 1 && chartsLegend(series, "bar"), h("div", {
-			ref,
+		const body = renderBody();
+		const tableHead = [t("charts.category")].concat(seriesNames);
+		const tableRows = categories.map((category, index) => {
+			const cells = series.map((item) => formatValue(item.data[index]));
+			return [String(category)].concat(cells);
+		});
+		return h("div", { className: cx("gds-chart", className) }, seriesCount > 1 && chartsLegend(series, "bar"), h("div", {
+			ref: plotRef,
 			className: "gds-chart-plot",
-			style: { height }
-		}, body), chartsTable(title, [t("charts.category")].concat(series.map(function(s) {
-			return s.name;
-		})), cats.map(function(c, ci) {
-			return [String(c)].concat(series.map(function(s) {
-				return fmt(s.data[ci]);
-			}));
-		})));
+			style: { height: chartHeight }
+		}, body), chartsTable(title, tableHead, tableRows));
 	}
 	// react/components/Calendar/Calendar.ts
-	function Calendar(p) {
-		const t = useT(), locale = useLocale(p.locale);
-		const focus = p.focus, ws = p.weekStart || 0;
-		const y = focus.getFullYear(), m = focus.getMonth();
-		const first = new Date(y, m, 1);
-		const start = addDays(first, -((first.getDay() - ws + 7) % 7));
+	const CALENDAR_DAYS = 42;
+	const CALENDAR_STEPS = {
+		ArrowDown: 7,
+		ArrowLeft: -1,
+		ArrowRight: 1,
+		ArrowUp: -7
+	};
+	function getCalendarTarget(key, focus, weekStart) {
+		const step = CALENDAR_STEPS[key];
+		const weekday = (focus.getDay() - weekStart + 7) % 7;
+		if (step !== void 0) return addDays(focus, step);
+		if (key === "PageUp") return addMonths(focus, -1);
+		if (key === "PageDown") return addMonths(focus, 1);
+		if (key === "Home") return addDays(focus, -weekday);
+		if (key === "End") return addDays(focus, 6 - weekday);
+		return null;
+	}
+	function Calendar(props) {
+		const { autoFocus, focus, locale: localeProp, max, min, setFocus, value, weekStart: weekStartProp, onClose, onSelect } = props;
+		const weekStart = weekStartProp || 0;
+		const t = useT();
+		const locale = useLocale(localeProp);
+		const gridRef = useRef(null);
+		const year = focus.getFullYear();
+		const month = focus.getMonth();
+		const first = new Date(year, month, 1);
+		const start = addDays(first, -((first.getDay() - weekStart + 7) % 7));
 		const days = [];
-		for (let i = 0; i < 42; i++) days.push(addDays(start, i));
-		const wd = new Intl.DateTimeFormat(locale, { weekday: "short" });
-		const full = new Intl.DateTimeFormat(locale, { dateStyle: "full" });
+		const weekdayFormat = new Intl.DateTimeFormat(locale, { weekday: "short" });
+		const fullFormat = new Intl.DateTimeFormat(locale, { dateStyle: "full" });
 		const title = new Intl.DateTimeFormat(locale, {
 			month: "long",
 			year: "numeric"
 		}).format(first);
 		const today = /* @__PURE__ */ new Date();
-		const grid = useRef(null);
-		useEffect(function() {
-			const g = grid.current;
-			if (!g) return;
-			if (!p.autoFocus && !g.contains(document.activeElement)) return;
-			const b = g.querySelector("[tabindex=\"0\"]");
-			if (b) b.focus({ preventScroll: true });
+		for (let index = 0; index < CALENDAR_DAYS; index++) days.push(addDays(start, index));
+		useEffect(() => {
+			const element = gridRef.current;
+			if (!element) return;
+			const isInside = element.contains(document.activeElement);
+			if (!autoFocus && !isInside) return;
+			const button = element.querySelector("[tabindex=\"0\"]");
+			button === null || button === void 0 || button.focus({ preventScroll: true });
 		}, [focus.getTime()]);
-		function blocked(d) {
-			return !!(p.min && d < p.min || p.max && d > p.max);
+		function isBlocked(date) {
+			return Boolean(min && date < min) || Boolean(max && date > max);
 		}
-		function onKey(e) {
-			const steps = {
-				ArrowLeft: -1,
-				ArrowRight: 1,
-				ArrowUp: -7,
-				ArrowDown: 7
-			};
-			const dow = (focus.getDay() - ws + 7) % 7;
-			let d = null;
-			if (steps[e.key] !== void 0) d = addDays(focus, steps[e.key]);
-			else if (e.key === "PageUp") d = addMonths(focus, -1);
-			else if (e.key === "PageDown") d = addMonths(focus, 1);
-			else if (e.key === "Home") d = addDays(focus, -dow);
-			else if (e.key === "End") d = addDays(focus, 6 - dow);
-			else if (e.key === "Escape") {
-				e.preventDefault();
-				p.onClose();
+		function onKeyDown(event) {
+			if (event.key === "Escape") {
+				event.preventDefault();
+				onClose();
 				return;
 			}
-			if (d) {
-				e.preventDefault();
-				p.setFocus(d);
+			const target = getCalendarTarget(event.key, focus, weekStart);
+			if (target) {
+				event.preventDefault();
+				setFocus(target);
 			}
 		}
-		return h("div", { className: "gds-cal" }, h("div", { className: "gds-cal-head" }, h("button", {
-			type: "button",
-			className: "gds-btn gds-btn--ghost gds-cal-nav",
-			"aria-label": t("calendar.previous"),
-			onClick: function() {
-				p.setFocus(addMonths(focus, -1));
+		function renderNav(label, icon, offset) {
+			function onClick() {
+				setFocus(addMonths(focus, offset));
 			}
-		}, h(Icon, { name: "left" })), h("div", {
-			className: "gds-cal-title",
-			"aria-live": "polite"
-		}, title), h("button", {
-			type: "button",
-			className: "gds-btn gds-btn--ghost gds-cal-nav",
-			"aria-label": t("calendar.next"),
-			onClick: function() {
-				p.setFocus(addMonths(focus, 1));
-			}
-		}, h(Icon, { name: "right" }))), h("div", {
-			className: "gds-cal-grid",
-			ref: grid,
-			onKeyDown: onKey
-		}, days.slice(0, 7).map(function(d, j) {
-			return h("div", {
-				key: "w" + j,
-				className: "gds-cal-wd",
-				"aria-hidden": true
-			}, wd.format(d));
-		}), days.map(function(d) {
-			const isToday = sameDay(d, today);
 			return h("button", {
-				key: toISO(d),
+				"aria-label": label,
+				className: "gds-btn gds-btn--ghost gds-cal-nav",
 				type: "button",
-				tabIndex: sameDay(d, focus) ? 0 : -1,
-				className: cx("gds-day", d.getMonth() !== m && "is-out", isToday && "is-today"),
-				"aria-pressed": sameDay(d, p.value),
-				"aria-current": isToday ? "date" : void 0,
-				"aria-label": full.format(d),
-				disabled: blocked(d),
-				onClick: function() {
-					p.onSelect(d);
-				}
-			}, d.getDate());
-		})));
-	}
-	function CalendarBox(p) {
-		const vs = useControlled(p.value, p.defaultValue || ""), value = vs[0], setValue = vs[1];
-		const selected = fromISO(value);
-		const fs = useState(selected || /* @__PURE__ */ new Date()), focus = fs[0], setFocus = fs[1];
-		return h("div", { className: cx("gds-cal-box", p.className) }, h(Calendar, {
-			value: selected,
-			focus,
-			setFocus,
-			locale: p.locale,
-			weekStart: p.weekStart,
-			min: fromISO(p.min),
-			max: fromISO(p.max),
-			onClose: function() {},
-			onSelect: function(d) {
-				const v = toISO(d);
-				setValue(v);
-				setFocus(d);
-				if (p.onChange) p.onChange(v);
+				onClick
+			}, h(Icon, { name: icon }));
+		}
+		function renderWeekday(date, index) {
+			return h("div", {
+				key: `w${index}`,
+				"aria-hidden": true,
+				className: "gds-cal-wd"
+			}, weekdayFormat.format(date));
+		}
+		function renderDay(date) {
+			const isToday = sameDay(date, today);
+			function onClick() {
+				onSelect(date);
 			}
+			return h("button", {
+				key: toISO(date),
+				"aria-current": isToday ? "date" : void 0,
+				"aria-label": fullFormat.format(date),
+				"aria-pressed": sameDay(date, value),
+				className: cx("gds-day", date.getMonth() !== month && "is-out", isToday && "is-today"),
+				disabled: isBlocked(date),
+				tabIndex: sameDay(date, focus) ? 0 : -1,
+				type: "button",
+				onClick
+			}, date.getDate());
+		}
+		return h("div", { className: "gds-cal" }, h("div", { className: "gds-cal-head" }, renderNav(t("calendar.previous"), "left", -1), h("div", {
+			"aria-live": "polite",
+			className: "gds-cal-title"
+		}, title), renderNav(t("calendar.next"), "right", 1)), h("div", {
+			ref: gridRef,
+			className: "gds-cal-grid",
+			onKeyDown
+		}, days.slice(0, 7).map(renderWeekday), days.map(renderDay)));
+	}
+	function CalendarBox(props) {
+		const { className, defaultValue: defaultValueProp, locale, max, min, value: controlledValue, weekStart, onChange } = props;
+		const [value, setValue] = useControlled(controlledValue, defaultValueProp || "");
+		const selected = fromISO(value);
+		const [focus, setFocus] = useState(selected || /* @__PURE__ */ new Date());
+		const minDate = fromISO(min);
+		const maxDate = fromISO(max);
+		function onSelect(date) {
+			const iso = toISO(date);
+			setValue(iso);
+			setFocus(date);
+			onChange === null || onChange === void 0 || onChange(iso);
+		}
+		return h("div", { className: cx("gds-cal-box", className) }, h(Calendar, {
+			focus,
+			locale,
+			max: maxDate,
+			min: minDate,
+			setFocus,
+			value: selected,
+			weekStart,
+			onClose: () => {},
+			onSelect
 		}));
 	}
 	// react/components/Card/Card.ts
-	function Card(p) {
-		return h("section", { className: cx("gds-card", p.className) }, (p.title || p.actions) && h("header", { className: "gds-card-head" }, h("div", null, p.title && h("h" + (p.headingLevel || 3), { className: "gds-card-title" }, p.title), p.description && h("p", { className: "gds-card-desc" }, p.description)), p.actions), h("div", { className: "gds-card-body" }, p.children), p.footer && h("footer", { className: "gds-card-foot" }, p.footer));
+	function Card(props) {
+		const { actions, children, className, description, footer, headingLevel, title } = props;
+		return h("section", { className: cx("gds-card", className) }, (title || actions) && h("header", { className: "gds-card-head" }, h("div", null, title && h("h" + (headingLevel || 3), { className: "gds-card-title" }, title), description && h("p", { className: "gds-card-desc" }, description)), actions), h("div", { className: "gds-card-body" }, children), footer && h("footer", { className: "gds-card-foot" }, footer));
 	}
 	// react/components/CardGrid/CardGrid.ts
-	function CardGrid(p) {
-		const style = p.minWidth ? { "--gds-min": p.minWidth + "px" } : void 0;
+	function CardGrid(props) {
+		const { children, className, minWidth } = props;
+		const style = minWidth ? { "--gds-min": minWidth + "px" } : void 0;
 		return h("div", {
-			className: cx("gds-cardgrid", p.className),
+			className: cx("gds-cardgrid", className),
 			style
-		}, p.children);
+		}, children);
 	}
 	// react/components/Carousel/Carousel.ts
-	function Carousel(p) {
+	function Carousel(props) {
+		const { children, className, label, slideWidth } = props;
 		const t = useT();
-		const track = useRef(null);
-		const kids = react.Children.toArray(p.children);
-		function step(dir) {
-			const t = track.current;
-			if (!t || !(t.firstChild instanceof Element)) return;
-			const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-			t.scrollBy({
-				left: dir * t.firstChild.getBoundingClientRect().width,
-				behavior: smooth ? "smooth" : "auto"
+		const trackRef = useRef(null);
+		const slides = react.Children.toArray(children);
+		const trackStyle = { "--gds-slide": slideWidth || "80%" };
+		function step(direction) {
+			const track = trackRef.current;
+			if (!track || !(track.firstChild instanceof Element)) return;
+			const isReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+			const slideSize = track.firstChild.getBoundingClientRect().width;
+			track.scrollBy({
+				behavior: isReducedMotion ? "auto" : "smooth",
+				left: direction * slideSize
 			});
 		}
-		const trackStyle = { "--gds-slide": p.slideWidth || "80%" };
-		return h("section", {
-			className: cx("gds-carousel", p.className),
-			"aria-roledescription": "carousel",
-			"aria-label": p.label,
-			onKeyDown: function(e) {
-				if (e.key === "ArrowRight") {
-					e.preventDefault();
-					step(1);
-				} else if (e.key === "ArrowLeft") {
-					e.preventDefault();
-					step(-1);
-				}
+		function onKeyDown(event) {
+			if (event.key === "ArrowRight") {
+				event.preventDefault();
+				step(1);
+				return;
 			}
-		}, h("div", {
-			className: "gds-carousel-track",
-			ref: track,
-			tabIndex: 0,
-			style: trackStyle
-		}, kids.map(function(k, i) {
-			return h("div", {
-				key: i,
-				className: "gds-carousel-slide",
-				role: "group",
-				"aria-roledescription": "slide",
-				"aria-label": t("carousel.slide", {
-					i: i + 1,
-					n: kids.length
-				})
-			}, k);
-		})), h("div", { className: "gds-carousel-nav gds-group" }, h(IconButton, {
-			icon: "left",
-			"aria-label": t("carousel.previous"),
-			onClick: function() {
+			if (event.key === "ArrowLeft") {
+				event.preventDefault();
 				step(-1);
 			}
+		}
+		function onPrevious() {
+			step(-1);
+		}
+		function onNext() {
+			step(1);
+		}
+		return h("section", {
+			"aria-label": label,
+			"aria-roledescription": "carousel",
+			className: cx("gds-carousel", className),
+			onKeyDown
+		}, h("div", {
+			ref: trackRef,
+			className: "gds-carousel-track",
+			style: trackStyle,
+			tabIndex: 0
+		}, slides.map((slide, index) => h("div", {
+			key: index,
+			"aria-label": t("carousel.slide", {
+				i: index + 1,
+				n: slides.length
+			}),
+			"aria-roledescription": "slide",
+			className: "gds-carousel-slide",
+			role: "group"
+		}, slide))), h("div", { className: "gds-carousel-nav gds-group" }, h(IconButton, {
+			"aria-label": t("carousel.previous"),
+			icon: "left",
+			onClick: onPrevious
 		}), h(IconButton, {
-			icon: "right",
 			"aria-label": t("carousel.next"),
-			onClick: function() {
-				step(1);
-			}
+			icon: "right",
+			onClick: onNext
 		})));
 	}
 	// core/lib/audio.ts
+	function getAudioGain(volume, unit, min) {
+		if (unit !== "percent") return volume;
+		if (volume <= 0) return min;
+		return 20 * Math.log(volume / 100) / Math.LN10;
+	}
 	function audioStops(min, max, ticks) {
-		const mid = ticks.filter((t) => t > min && t < max).sort((a, b) => b - a);
-		return [max].concat(mid, [min]);
+		const middle = ticks.filter((tick) => tick > min && tick < max).sort((a, b) => b - a);
+		return [max].concat(middle, [min]);
 	}
-	function audioToFrac(v, s) {
-		v = audioClamp(v, s[s.length - 1], s[0]);
-		let i = 0;
-		for (; i < s.length - 2 && v < s[i + 1]; i++);
-		return 1 - (i + (s[i] - v) / (s[i] - s[i + 1])) / (s.length - 1);
+	function audioToFrac(value, stops) {
+		const clamped = audioClamp(value, stops[stops.length - 1], stops[0]);
+		let index = 0;
+		while (index < stops.length - 2 && clamped < stops[index + 1]) index++;
+		const position = (stops[index] - clamped) / (stops[index] - stops[index + 1]);
+		return 1 - (index + position) / (stops.length - 1);
 	}
-	function audioFromFrac(f, s) {
-		const g = (1 - audioClamp(f, 0, 1)) * (s.length - 1), i = Math.min(Math.floor(g), s.length - 2);
-		return s[i] - (g - i) * (s[i] - s[i + 1]);
+	function audioFromFrac(fraction, stops) {
+		const scaled = (1 - audioClamp(fraction, 0, 1)) * (stops.length - 1);
+		const index = Math.min(Math.floor(scaled), stops.length - 2);
+		return stops[index] - (scaled - index) * (stops[index] - stops[index + 1]);
 	}
-	function audioSendMeter(level, v, unit, min) {
-		const gain = unit === "percent" ? v <= 0 ? min : 20 * Math.log(v / 100) / Math.LN10 : v;
-		const add = (x) => audioClamp(x + gain, min, 0);
-		return Array.isArray(level) ? [add(level[0]), add(level[1])] : add(level);
-	}
-	function audioVisible(ref, cb) {
-		let seen = false;
-		function sync() {
-			cb(seen && !document.hidden);
+	function audioSendMeter(level, volume, unit, min) {
+		const gain = getAudioGain(volume, unit, min);
+		function add(value) {
+			return audioClamp(value + gain, min, 0);
 		}
-		const io = new IntersectionObserver((e) => {
-			seen = e[0].isIntersecting;
+		if (Array.isArray(level)) return [add(level[0]), add(level[1])];
+		return add(level);
+	}
+	function audioVisible(element, onChange) {
+		let isSeen = false;
+		function sync() {
+			onChange(isSeen && !document.hidden);
+		}
+		const observer = new IntersectionObserver((entries) => {
+			isSeen = entries[0].isIntersecting;
 			sync();
 		});
-		io.observe(ref);
+		observer.observe(element);
 		document.addEventListener("visibilitychange", sync);
 		return () => {
-			io.disconnect();
+			observer.disconnect();
 			document.removeEventListener("visibilitychange", sync);
-			cb(false);
+			onChange(false);
 		};
 	}
-	function audioBands(bins, rate, n, fmin, fmax, min) {
-		const N = bins.length, bw = rate / 2 / N, out = [], ratio = fmax / fmin;
-		for (let k = 0; k < n; k++) {
-			const lo = fmin * Math.pow(ratio, k / n) / bw, hi = fmin * Math.pow(ratio, (k + 1) / n) / bw;
-			let v = -1e400;
+	function audioBands(bins, rate, count, minFreq, maxFreq, min) {
+		const binCount = bins.length;
+		const binWidth = rate / 2 / binCount;
+		const ratio = maxFreq / minFreq;
+		const bands = [];
+		for (let band = 0; band < count; band++) {
+			const lo = minFreq * Math.pow(ratio, band / count) / binWidth;
+			const hi = minFreq * Math.pow(ratio, (band + 1) / count) / binWidth;
+			let value = -1e400;
 			if (hi - lo < 1) {
-				const x = (lo + hi) / 2, i = Math.min(N - 2, Math.max(0, Math.floor(x))), a = bins[i];
-				v = a + (bins[i + 1] - a) * Math.min(1, Math.max(0, x - i));
-			} else for (let j = Math.max(0, Math.floor(lo)); j <= Math.min(N - 1, Math.floor(hi)); j++) if (bins[j] > v) v = bins[j];
-			out.push(isFinite(v) ? v : min);
+				const center = (lo + hi) / 2;
+				const index = Math.min(binCount - 2, Math.max(0, Math.floor(center)));
+				const a = bins[index];
+				value = a + (bins[index + 1] - a) * Math.min(1, Math.max(0, center - index));
+			} else {
+				const first = Math.max(0, Math.floor(lo));
+				const last = Math.min(binCount - 1, Math.floor(hi));
+				for (let bin = first; bin <= last; bin++) if (bins[bin] > value) value = bins[bin];
+			}
+			bands.push(isFinite(value) ? value : min);
 		}
-		return out;
+		return bands;
 	}
-	function audioClamp(v, lo, hi) {
-		return Math.min(hi, Math.max(lo, v));
+	function audioClamp(value, lo, hi) {
+		return Math.min(hi, Math.max(lo, value));
 	}
-	function audioSnap(v, lo, hi, step) {
-		const r = Math.round((v - lo) / step) * step + lo;
-		return audioClamp(Math.round(r * 1e4) / 1e4, lo, hi);
+	function audioSnap(value, lo, hi, step) {
+		const snapped = Math.round((value - lo) / step) * step + lo;
+		return audioClamp(Math.round(snapped * 1e4) / 1e4, lo, hi);
 	}
-	function audioDb(v, min) {
-		if (v <= min) return "-inf";
-		return (Math.abs(v) < .05 ? "0.0" : (v > 0 ? "+" : "") + v.toFixed(1)) + " dB";
+	function audioDb(value, min) {
+		if (value <= min) return "-inf";
+		if (Math.abs(value) < .05) return "0.0 dB";
+		return (value > 0 ? "+" : "") + value.toFixed(1) + " dB";
 	}
-	function audioKey(e, v, lo, hi, step) {
-		const k = e.key;
-		let n;
-		if (k === "ArrowUp" || k === "ArrowRight") n = v + step;
-		else if (k === "ArrowDown" || k === "ArrowLeft") n = v - step;
-		else if (k === "PageUp") n = v + step * 10;
-		else if (k === "PageDown") n = v - step * 10;
-		else if (k === "Home") n = lo;
-		else if (k === "End") n = hi;
-		else return null;
-		return audioClamp(n, lo, hi);
+	function audioKey(event, value, lo, hi, step) {
+		const { key } = event;
+		if (key === "ArrowUp" || key === "ArrowRight") return audioClamp(value + step, lo, hi);
+		if (key === "ArrowDown" || key === "ArrowLeft") return audioClamp(value - step, lo, hi);
+		if (key === "PageUp") return audioClamp(value + step * 10, lo, hi);
+		if (key === "PageDown") return audioClamp(value - step * 10, lo, hi);
+		if (key === "Home") return audioClamp(lo, lo, hi);
+		if (key === "End") return audioClamp(hi, lo, hi);
+		return null;
 	}
-	function audioPan(v, t) {
-		return v === 0 ? t("audio.center") : t(v < 0 ? "audio.left" : "audio.right") + Math.abs(v);
+	function audioPan(value, t) {
+		if (value === 0) return t("audio.center");
+		return t(value < 0 ? "audio.left" : "audio.right") + Math.abs(value);
 	}
-	function audioTime(t, ms, total) {
-		t = Math.max(0, t || 0);
-		let m = Math.floor(t / 60), hr = 0;
-		const sec = t - m * 60;
-		if ((total != null ? total : t) >= 3600) {
-			hr = Math.floor(m / 60);
-			m -= hr * 60;
+	function audioTime(time, hasMs, total) {
+		const seconds = Math.max(0, time || 0);
+		const rest = seconds - Math.floor(seconds / 60) * 60;
+		const reference = total !== null && total !== void 0 ? total : seconds;
+		let minutes = Math.floor(seconds / 60);
+		let hours = 0;
+		if (reference >= 3600) {
+			hours = Math.floor(minutes / 60);
+			minutes -= hours * 60;
 		}
-		return (hr ? hr + ":" + pad(m) : pad(m)) + ":" + (ms ? pad(Math.floor(sec)) + "." + String(Math.floor(sec % 1 * 1e3 + 1e-6)).padStart(3, "0") : pad(Math.floor(sec + 1e-6)));
+		const head = hours ? hours + ":" + pad(minutes) : pad(minutes);
+		if (!hasMs) return head + ":" + pad(Math.floor(rest + 1e-6));
+		const millis = String(Math.floor(rest % 1 * 1e3 + 1e-6)).padStart(3, "0");
+		return head + ":" + pad(Math.floor(rest)) + "." + millis;
 	}
 	// react/components/Meter/Meter.ts
-	function Meter(p) {
+	function getMeterCellTone(position, warn, clip) {
+		if (position > clip + 1e-9) return "is-clip";
+		if (position > warn + 1e-9) return "is-warn";
+		return null;
+	}
+	function getMeterPeakIndex(state, index, fraction) {
+		const peak = state.values[index];
+		if (state.isTick) {
+			if (peak > fraction + .004) return Math.round(peak * 1e3) / 1e3;
+			return -1;
+		}
+		const cell = Math.ceil(peak * state.count - 1e-9) - 1;
+		const isAbove = peak > fraction;
+		const isPastLit = cell >= Math.ceil(fraction * state.count - 1e-9);
+		if (isAbove && isPastLit) return cell;
+		return -1;
+	}
+	function Meter(props) {
+		const { className, clip: hasClip = false, clipAt, label, labels: hasLabels, length, max: maxProp, min: minProp, orientation, peak: peakProp, peakDecay: peakDecayProp, peakHold, peakStyle, segments, thickness, unit, value, warnAt, onClipReset } = props;
+		const hasPeak = peakProp !== false;
+		const peakDecay = peakDecayProp !== null && peakDecayProp !== void 0 ? peakDecayProp : .5;
 		const t = useT();
-		const db = p.unit !== "linear";
-		const min = p.min != null ? p.min : db ? -60 : 0, max = p.max != null ? p.max : db ? 0 : 1;
-		const vert = p.orientation !== "horizontal";
-		const n = p.segments || (vert ? 24 : 32);
-		const vals = Array.isArray(p.value) ? p.value : [p.value == null ? min : p.value];
-		const fmt = (v) => db ? audioDb(v, min) : v.toFixed(2);
-		const frac = (v) => audioClamp((v - min) / (max - min), 0, 1);
-		const fracs = vals.map(frac);
-		const warn = frac(p.warnAt != null ? p.warnAt : db ? -12 : .7), clip = frac(p.clipAt != null ? p.clipAt : db ? -3 : .92);
-		const peakOn = p.peak !== false, tick = p.peakStyle === "tick";
-		const [clipped, setClipped] = useState(false);
+		const isDb = unit !== "linear";
+		const min = minProp !== null && minProp !== void 0 ? minProp : isDb ? -60 : 0;
+		const max = maxProp !== null && maxProp !== void 0 ? maxProp : isDb ? 0 : 1;
+		const isVertical = orientation !== "horizontal";
+		const count = segments || (isVertical ? 24 : 32);
+		const isTick = peakStyle === "tick";
+		const values = Array.isArray(value) ? value : [value !== null && value !== void 0 ? value : min];
+		function formatLevel(level) {
+			if (isDb) return audioDb(level, min);
+			return level.toFixed(2);
+		}
+		function getFraction(level) {
+			return audioClamp((level - min) / (max - min), 0, 1);
+		}
+		const fracs = values.map(getFraction);
+		const warn = getFraction(warnAt !== null && warnAt !== void 0 ? warnAt : isDb ? -12 : .7);
+		const clipFraction = getFraction(clipAt !== null && clipAt !== void 0 ? clipAt : isDb ? -3 : .92);
+		const [isClipped, setClipped] = useState(false);
 		const [peaks, setPeaks] = useState([]);
-		const pk = useRef({
-			v: [],
-			t: [],
+		const stateRef = useRef({
+			count,
+			decay: 0,
+			fracs,
+			hold: 0,
+			isTick: false,
 			last: 0,
 			raf: 0,
-			fracs,
-			n,
-			hold: 0,
-			decay: 0,
-			tick: false,
-			set: null
+			setPeaks: null,
+			times: [],
+			values: []
 		});
 		const key = fracs.join(",");
-		pk.current.fracs = fracs;
-		pk.current.n = n;
-		pk.current.set = setPeaks;
-		pk.current.hold = p.peakHold != null ? p.peakHold : tick ? 1500 : 1200;
-		pk.current.tick = tick;
-		pk.current.decay = p.peakDecay != null ? p.peakDecay : .5;
+		const state = stateRef.current;
+		state.fracs = fracs;
+		state.count = count;
+		state.setPeaks = setPeaks;
+		state.hold = peakHold !== null && peakHold !== void 0 ? peakHold : isTick ? 1500 : 1200;
+		state.isTick = isTick;
+		state.decay = peakDecay;
 		useEffect(() => {
-			if (!peakOn) return;
-			const s = pk.current, now = performance.now();
-			fracs.forEach((f, i) => {
-				if (s.v[i] == null || f >= s.v[i]) {
-					s.v[i] = f;
-					s.t[i] = now;
+			if (!hasPeak) return;
+			const peakState = stateRef.current;
+			const now = performance.now();
+			for (let index = 0; index < fracs.length; index++) {
+				const fraction = fracs[index];
+				const current = peakState.values[index];
+				if (current == null || fraction >= current) {
+					peakState.values[index] = fraction;
+					peakState.times[index] = now;
 				}
-			});
-			if (s.raf) return;
-			s.last = now;
-			function tick(t) {
-				const dt = (t - s.last) / 1e3, idx = [];
-				let busy = false;
-				s.last = t;
-				s.fracs.forEach((f, i) => {
-					if (s.v[i] > f) {
-						busy = true;
-						if (t - s.t[i] > s.hold) s.v[i] = Math.max(f, s.v[i] - s.decay * dt);
-					}
-					const cell = Math.ceil(s.v[i] * s.n - 1e-9) - 1;
-					if (s.tick) idx.push(s.v[i] > f + .004 ? Math.round(s.v[i] * 1e3) / 1e3 : -1);
-					else idx.push(s.v[i] > f && cell >= Math.ceil(f * s.n - 1e-9) ? cell : -1);
-				});
-				if (s.set) s.set((old) => old.join() === idx.join() ? old : idx);
-				s.raf = busy ? requestAnimationFrame(tick) : 0;
 			}
-			s.raf = requestAnimationFrame(tick);
+			if (peakState.raf) return;
+			peakState.last = now;
+			function step(time) {
+				const delta = (time - peakState.last) / 1e3;
+				const indexes = [];
+				let isBusy = false;
+				peakState.last = time;
+				for (let index = 0; index < peakState.fracs.length; index++) {
+					const fraction = peakState.fracs[index];
+					if (peakState.values[index] > fraction) {
+						isBusy = true;
+						if (time - peakState.times[index] > peakState.hold) peakState.values[index] = Math.max(fraction, peakState.values[index] - peakState.decay * delta);
+					}
+					indexes.push(getMeterPeakIndex(peakState, index, fraction));
+				}
+				if (peakState.setPeaks) peakState.setPeaks((old) => {
+					if (old.join() === indexes.join()) return old;
+					return indexes;
+				});
+				if (isBusy) peakState.raf = requestAnimationFrame(step);
+				else peakState.raf = 0;
+			}
+			peakState.raf = requestAnimationFrame(step);
 		}, [
 			key,
-			peakOn,
-			tick
+			hasPeak,
+			isTick
 		]);
 		useEffect(() => () => {
-			cancelAnimationFrame(pk.current.raf);
-			pk.current.raf = 0;
+			cancelAnimationFrame(stateRef.current.raf);
+			stateRef.current.raf = 0;
 		}, []);
-		const top = Math.max(...vals);
-		const hit = p.clip && top >= max - (max - min) * .002;
+		const top = Math.max(...values);
+		const isHit = hasClip && top >= max - (max - min) * .002;
 		useEffect(() => {
-			if (hit && !clipped) setClipped(true);
-		}, [hit, clipped]);
-		const names = vals.length > 1 ? [t("audio.left"), t("audio.right")] : [];
-		const text = vals.map((v, i) => (names[i] ? names[i] + " " : "") + fmt(v)).join(", ");
+			if (isHit && !isClipped) setClipped(true);
+		}, [isHit, isClipped]);
+		const names = values.length > 1 ? [t("audio.left"), t("audio.right")] : [];
 		const style = {
-			"--len": (p.length || (vert ? 160 : 200)) + "px",
-			"--th": (p.thickness || 10) + "px"
+			"--len": `${length || (isVertical ? 160 : 200)}px`,
+			"--th": `${thickness || 10}px`
 		};
-		const meter = h("div", {
-			role: "meter",
-			className: cx("gds-meter", vert ? "gds-meter--v" : "gds-meter--h", p.className),
-			"aria-label": p.label || t("meter.label"),
-			"aria-valuemin": min,
-			"aria-valuemax": max,
-			"aria-valuenow": Math.round(audioClamp(top, min, max) * 100) / 100,
-			"aria-valuetext": text,
-			style
-		}, vals.map((v, c) => {
-			const lit = Math.ceil(fracs[c] * n - 1e-9), cells = [];
-			for (let i = 0; i < n; i++) {
-				const up = (i + 1) / n;
+		const valueNow = Math.round(audioClamp(top, min, max) * 100) / 100;
+		function formatChannel(level, index) {
+			const name = names[index];
+			if (name) return `${name} ${formatLevel(level)}`;
+			return formatLevel(level);
+		}
+		function onReset() {
+			setClipped(false);
+			onClipReset === null || onClipReset === void 0 || onClipReset();
+		}
+		function renderChannel(fraction, channel) {
+			const lit = Math.ceil(fraction * count - 1e-9);
+			const cells = [];
+			const tickStyle = { "--pk": peaks[channel] };
+			for (let index = 0; index < count; index++) {
+				const position = (index + 1) / count;
 				cells.push(h("i", {
-					key: i,
-					className: cx(up > clip + 1e-9 ? "is-clip" : up > warn + 1e-9 ? "is-warn" : null, i < lit && "is-on", peakOn && !tick && peaks[c] === i && "is-peak")
+					key: index,
+					className: cx(getMeterCellTone(position, warn, clipFraction), index < lit && "is-on", hasPeak && !isTick && peaks[channel] === index && "is-peak")
 				}));
 			}
-			const tickStyle = { "--pk": peaks[c] };
 			return h("div", {
-				key: c,
-				className: "gds-meter-c",
-				"aria-hidden": true
-			}, p.labels && names[c] && h("span", { className: "gds-meter-lab" }, names[c]), h("span", { className: "gds-meter-ch" }, cells, peakOn && tick && peaks[c] >= 0 && h("b", {
+				key: channel,
+				"aria-hidden": true,
+				className: "gds-meter-c"
+			}, hasLabels && names[channel] && h("span", { className: "gds-meter-lab" }, names[channel]), h("span", { className: "gds-meter-ch" }, cells, hasPeak && isTick && peaks[channel] >= 0 && h("b", {
 				className: "gds-meter-tick",
 				style: tickStyle
 			})));
-		}));
-		if (!p.clip) return meter;
-		return h("div", { className: cx("gds-meter-wrap", vert ? "is-v" : "is-h") }, meter, h("button", {
+		}
+		const meter = h("div", {
+			"aria-label": label || t("meter.label"),
+			"aria-valuemax": max,
+			"aria-valuemin": min,
+			"aria-valuenow": valueNow,
+			"aria-valuetext": values.map(formatChannel).join(", "),
+			className: cx("gds-meter", isVertical ? "gds-meter--v" : "gds-meter--h", className),
+			role: "meter",
+			style
+		}, fracs.map(renderChannel));
+		if (!hasClip) return meter;
+		const wrapClass = cx("gds-meter-wrap", isVertical ? "is-v" : "is-h");
+		return h("div", { className: wrapClass }, meter, h("button", {
+			"aria-label": t(isClipped ? "meter.clipped" : "meter.clip", { label: label || t("meter.label") }),
+			className: cx("gds-meter-clip", isClipped && "is-on"),
 			type: "button",
-			className: cx("gds-meter-clip", clipped && "is-on"),
-			"aria-label": t(clipped ? "meter.clipped" : "meter.clip", { label: p.label || t("meter.label") }),
-			onClick: () => {
-				setClipped(false);
-				if (p.onClipReset) p.onClipReset();
-			}
+			onClick: onReset
 		}));
 	}
 	// react/components/Fader/Fader.ts
-	function Fader(p) {
+	const FADER_PERCENT_TICKS = [
+		0,
+		25,
+		50,
+		75,
+		100
+	];
+	const FADER_DB_TICKS = [
+		0,
+		-6,
+		-12,
+		-24,
+		-40
+	];
+	function getFaderTickLabel(tick, min, isPercent) {
+		if (isPercent) return `${tick}%`;
+		if (tick <= min) return "-inf";
+		if (tick > 0) return `+${tick}`;
+		return String(tick);
+	}
+	function Fader(props) {
+		const { className, defaultValue, disabled, format, id, label, length, max: maxProp, meter: meterValue, meterProps, min: minProp, orientation, showValue: showValueProp, step: stepProp, ticks, unit, value: valueProp, onChange } = props;
+		const shouldShowValue = showValueProp !== false;
 		const t = useT();
-		const vert = p.orientation !== "horizontal";
-		const pct = p.unit === "percent";
-		const min = p.min == null ? pct ? 0 : -60 : p.min, max = p.max == null ? pct ? 100 : 6 : p.max, step = p.step || (pct ? 1 : .5);
-		const def = p.defaultValue != null ? p.defaultValue : audioClamp(0, min, max);
-		const [value, setValue] = useControlled(p.value, def);
-		const stops = audioStops(min, max, p.ticks || (pct ? [
-			0,
-			25,
-			50,
-			75,
-			100
-		] : [
-			0,
-			-6,
-			-12,
-			-24,
-			-40
-		]));
-		const len = p.length || (vert ? 200 : 240);
-		const track = useRef(null), drag = useRef(null);
-		const fmt = p.format || ((v) => pct ? v + "%" : audioDb(v, min));
-		function commit(v) {
-			v = audioSnap(v, min, max, step);
-			if (v === value) return;
-			setValue(v);
-			if (p.onChange) p.onChange(v);
+		const isVertical = orientation !== "horizontal";
+		const isPercent = unit === "percent";
+		const min = minProp !== null && minProp !== void 0 ? minProp : isPercent ? 0 : -60;
+		const max = maxProp !== null && maxProp !== void 0 ? maxProp : isPercent ? 100 : 6;
+		const step = stepProp || (isPercent ? 1 : .5);
+		const initial = defaultValue !== null && defaultValue !== void 0 ? defaultValue : audioClamp(0, min, max);
+		const [value, setValue] = useControlled(valueProp, initial);
+		const dragRef = useRef(null);
+		const stops = audioStops(min, max, ticks || (isPercent ? FADER_PERCENT_TICKS : FADER_DB_TICKS));
+		const size = length || (isVertical ? 200 : 240);
+		const fraction = audioToFrac(value, stops);
+		const bodyStyle = { "--len": `${size}px` };
+		const trackStyle = { "--p": `${fraction * 100}%` };
+		function formatValue(next) {
+			if (format) return format(next);
+			if (isPercent) return `${next}%`;
+			return audioDb(next, min);
 		}
-		function at(e) {
-			const r = track.current.getBoundingClientRect();
-			return vert ? 1 - (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width;
+		const formatted = formatValue(value);
+		function commit(next) {
+			const snapped = audioSnap(next, min, max, step);
+			if (snapped === value) return;
+			setValue(snapped);
+			onChange === null || onChange === void 0 || onChange(snapped);
 		}
-		const fr = audioToFrac(value, stops);
-		const meter = p.meter != null && h(Meter, {
+		function getPosition(event) {
+			const rect = event.currentTarget.getBoundingClientRect();
+			if (isVertical) return 1 - (event.clientY - rect.top) / rect.height;
+			return (event.clientX - rect.left) / rect.width;
+		}
+		function onPointerDown(event) {
+			const isNotPrimary = event.button !== 0;
+			if (disabled || isNotPrimary) return;
+			event.currentTarget.setPointerCapture(event.pointerId);
+			const isOnCap = event.target instanceof Element && event.target.classList.contains("gds-fader-cap");
+			const position = getPosition(event);
+			const drag = {
+				at: position,
+				fraction: isOnCap ? fraction : position
+			};
+			dragRef.current = drag;
+			if (!isOnCap) commit(audioFromFrac(drag.fraction, stops));
+		}
+		function onPointerMove(event) {
+			const drag = dragRef.current;
+			if (!drag) return;
+			const position = getPosition(event);
+			const scale = event.shiftKey ? .1 : 1;
+			drag.fraction = audioClamp(drag.fraction + (position - drag.at) * scale, 0, 1);
+			drag.at = position;
+			commit(audioFromFrac(drag.fraction, stops));
+		}
+		function onPointerEnd() {
+			dragRef.current = null;
+		}
+		function onKeyDown(event) {
+			if (disabled) return;
+			const next = audioKey(event, value, min, max, step);
+			if (next === null) return;
+			event.preventDefault();
+			commit(next);
+		}
+		function onDoubleClick() {
+			if (!disabled) commit(initial);
+		}
+		function renderTick(tick, index) {
+			const tickStyle = { "--p": `${audioToFrac(tick, stops) * 100}%` };
+			return h("span", {
+				key: index,
+				className: cx("gds-fader-tick", !isPercent && tick === 0 && "is-zero"),
+				style: tickStyle
+			}, h("span", null, getFaderTickLabel(tick, min, isPercent)), h("i"));
+		}
+		const meter = meterValue != null && h(Meter, {
+			label: t("fader.level", { label: label || t("fader.label") }),
+			length: size,
+			orientation: isVertical ? "vertical" : "horizontal",
 			unit: "db",
-			orientation: vert ? "vertical" : "horizontal",
-			length: len,
-			label: t("fader.level", { label: p.label || t("fader.label") }),
-			...p.meterProps,
-			value: p.meter
+			...meterProps,
+			value: meterValue
 		});
-		const bodyStyle = { "--len": len + "px" };
-		const trackStyle = { "--p": fr * 100 + "%" };
-		return h("div", { className: cx("gds-fader", vert ? "gds-fader--v" : "gds-fader--h", p.disabled && "is-disabled", p.className) }, h("div", {
+		return h("div", { className: cx("gds-fader", isVertical ? "gds-fader--v" : "gds-fader--h", disabled && "is-disabled", className) }, h("div", {
 			className: "gds-fader-body",
 			style: bodyStyle
 		}, h("div", {
-			className: "gds-fader-scale",
-			"aria-hidden": true
-		}, stops.map((t, i) => {
-			const tickStyle = { "--p": audioToFrac(t, stops) * 100 + "%" };
-			return h("span", {
-				key: i,
-				className: cx("gds-fader-tick", !pct && t === 0 && "is-zero"),
-				style: tickStyle
-			}, h("span", null, pct ? t + "%" : t <= min ? "-inf" : t > 0 ? "+" + t : String(t)), h("i"));
-		})), h("div", {
-			ref: track,
-			role: "slider",
-			tabIndex: p.disabled ? -1 : 0,
-			className: "gds-fader-track",
-			id: p.id,
-			"aria-label": p.label || t("fader.volume"),
-			"aria-orientation": vert ? "vertical" : "horizontal",
-			"aria-valuemin": min,
+			"aria-hidden": true,
+			className: "gds-fader-scale"
+		}, stops.map(renderTick)), h("div", {
+			"aria-disabled": disabled || void 0,
+			"aria-label": label || t("fader.volume"),
+			"aria-orientation": isVertical ? "vertical" : "horizontal",
 			"aria-valuemax": max,
+			"aria-valuemin": min,
 			"aria-valuenow": value,
-			"aria-valuetext": String(fmt(value)),
-			"aria-disabled": p.disabled || void 0,
+			"aria-valuetext": String(formatted),
+			className: "gds-fader-track",
+			id,
+			role: "slider",
 			style: trackStyle,
-			onPointerDown: (e) => {
-				if (p.disabled || e.button !== 0) return;
-				e.currentTarget.setPointerCapture(e.pointerId);
-				const onCap = e.target instanceof Element && e.target.classList.contains("gds-fader-cap");
-				const d = {
-					at: at(e),
-					fr: onCap ? fr : at(e)
-				};
-				drag.current = d;
-				if (!onCap) commit(audioFromFrac(d.fr, stops));
-			},
-			onPointerMove: (e) => {
-				const d = drag.current;
-				if (!d) return;
-				const a = at(e);
-				d.fr = audioClamp(d.fr + (a - d.at) * (e.shiftKey ? .1 : 1), 0, 1);
-				d.at = a;
-				commit(audioFromFrac(d.fr, stops));
-			},
-			onPointerUp: () => {
-				drag.current = null;
-			},
-			onPointerCancel: () => {
-				drag.current = null;
-			},
-			onKeyDown: (e) => {
-				if (p.disabled) return;
-				const v = audioKey(e, value, min, max, step);
-				if (v == null) return;
-				e.preventDefault();
-				commit(v);
-			},
-			onDoubleClick: () => {
-				if (!p.disabled) commit(def);
-			}
-		}, h("span", { className: "gds-fader-cap" })), meter), p.showValue !== false && h("output", { className: "gds-fader-val" }, fmt(value)));
+			tabIndex: disabled ? -1 : 0,
+			onDoubleClick,
+			onKeyDown,
+			onPointerCancel: onPointerEnd,
+			onPointerDown,
+			onPointerMove,
+			onPointerUp: onPointerEnd
+		}, h("span", { className: "gds-fader-cap" })), meter), shouldShowValue && h("output", { className: "gds-fader-val" }, formatted));
 	}
 	// react/components/Group/Group.ts
-	function Group(p) {
+	function Group(props) {
+		const { children, className, label, orientation } = props;
 		return h("div", {
-			role: "group",
-			"aria-label": p.label,
-			className: cx("gds-group", p.orientation === "vertical" && "gds-group--v", p.className)
-		}, p.children);
+			"aria-label": label,
+			className: cx("gds-group", orientation === "vertical" && "gds-group--v", className),
+			role: "group"
+		}, children);
 	}
 	// react/components/Knob/Knob.ts
-	function Knob(p) {
-		var _arc, _arc2;
-		const min = p.min == null ? 0 : p.min, max = p.max == null ? 100 : p.max, step = p.step || 1;
-		const bipolar = !!p.bipolar && min < 0 && max > 0;
-		const def = p.defaultValue != null ? p.defaultValue : bipolar ? 0 : min;
-		const [value, setValue] = useControlled(p.value, def);
-		const [drag, setDrag] = useState(false);
-		const dial = useRef(null), wheel = useRef(null), dragRef = useRef(null);
-		function commit(v) {
-			v = audioSnap(v, min, max, step);
-			if (v === value) return;
-			setValue(v);
-			if (p.onChange) p.onChange(v);
+	function getKnobPoint(fraction, radius) {
+		const angle = (-135 + 270 * fraction) * Math.PI / 180;
+		return [24 + radius * Math.sin(angle), 24 - radius * Math.cos(angle)];
+	}
+	function getKnobArc(first, second) {
+		const low = Math.min(first, second);
+		const high = Math.max(first, second);
+		if (high - low < .002) return null;
+		const start = getKnobPoint(low, 17);
+		const end = getKnobPoint(high, 17);
+		const flag = (high - low) * 270 > 180 ? 1 : 0;
+		return "M" + start[0].toFixed(2) + " " + start[1].toFixed(2) + "A17 17 0 " + flag + " 1 " + end[0].toFixed(2) + " " + end[1].toFixed(2);
+	}
+	function Knob(props) {
+		const { "aria-label": ariaLabel, bipolar: bipolarProp, className, defaultValue, disabled, format, id, label, layout, max: maxProp, min: minProp, showValue: showValueProp, size: sizeProp, step: stepProp, value: valueProp, onChange } = props;
+		const min = minProp !== null && minProp !== void 0 ? minProp : 0;
+		const max = maxProp !== null && maxProp !== void 0 ? maxProp : 100;
+		const step = stepProp || 1;
+		const shouldBeBipolar = Boolean(bipolarProp);
+		const shouldShowValue = showValueProp !== false;
+		const size = sizeProp || "md";
+		const isBipolar = shouldBeBipolar && min < 0 && max > 0;
+		const initial = defaultValue !== null && defaultValue !== void 0 ? defaultValue : isBipolar ? 0 : min;
+		const [value, setValue] = useControlled(valueProp, initial);
+		const [isDragging, setDragging] = useState(false);
+		const dialRef = useRef(null);
+		const wheelRef = useRef(null);
+		const dragRef = useRef(null);
+		function commit(next) {
+			const snapped = audioSnap(next, min, max, step);
+			if (snapped === value) return;
+			setValue(snapped);
+			onChange === null || onChange === void 0 || onChange(snapped);
 		}
-		wheel.current = (e) => {
-			if (document.activeElement !== dial.current || !e.deltaY) return;
-			if (e.deltaY > 0 ? value <= min : value >= max) return;
-			e.preventDefault();
-			commit(value + (e.deltaY < 0 ? 1 : -1) * step * (e.shiftKey ? 1 : 5));
-		};
+		function onWheelMove(event) {
+			if (!(document.activeElement === dialRef.current) || !event.deltaY) return;
+			if (event.deltaY > 0 ? value <= min : value >= max) return;
+			const direction = event.deltaY < 0 ? 1 : -1;
+			const multiplier = event.shiftKey ? 1 : 5;
+			event.preventDefault();
+			commit(value + direction * step * multiplier);
+		}
+		wheelRef.current = onWheelMove;
 		useEffect(() => {
-			const el = dial.current;
-			function onWheel(e) {
-				if (!p.disabled && wheel.current) wheel.current(e);
+			const element = dialRef.current;
+			if (!element) return;
+			function onWheel(event) {
+				if (!disabled && wheelRef.current) wheelRef.current(event);
 			}
-			el.addEventListener("wheel", onWheel, { passive: false });
+			element.addEventListener("wheel", onWheel, { passive: false });
 			return () => {
-				el.removeEventListener("wheel", onWheel);
+				element.removeEventListener("wheel", onWheel);
 			};
-		}, [p.disabled]);
-		const f = (value - min) / (max - min), c = bipolar ? -min / (max - min) : 0;
-		const pt = (fr, r) => {
-			const a = (-135 + 270 * fr) * Math.PI / 180;
-			return [24 + r * Math.sin(a), 24 - r * Math.cos(a)];
-		};
-		const arc = (a, b) => {
-			const lo = Math.min(a, b), hi = Math.max(a, b);
-			if (hi - lo < .002) return null;
-			const s = pt(lo, 17), e = pt(hi, 17);
-			return "M" + s[0].toFixed(2) + " " + s[1].toFixed(2) + "A17 17 0 " + ((hi - lo) * 270 > 180 ? 1 : 0) + " 1 " + e[0].toFixed(2) + " " + e[1].toFixed(2);
-		};
-		const tip = pt(f, 14), root = pt(f, 5);
-		const shown = p.format ? p.format(value) : String(value);
+		}, [disabled]);
+		function onPointerDown(event) {
+			const isNotPrimary = event.button !== 0;
+			if (disabled || isNotPrimary) return;
+			event.currentTarget.setPointerCapture(event.pointerId);
+			dragRef.current = {
+				raw: value,
+				y: event.clientY
+			};
+			setDragging(true);
+		}
+		function onPointerMove(event) {
+			const drag = dragRef.current;
+			if (!drag) return;
+			const divisor = event.shiftKey ? 1500 : 150;
+			drag.raw = audioClamp(drag.raw + (drag.y - event.clientY) * (max - min) / divisor, min, max);
+			drag.y = event.clientY;
+			commit(drag.raw);
+		}
+		function onPointerEnd() {
+			dragRef.current = null;
+			setDragging(false);
+		}
+		function onKeyDown(event) {
+			if (disabled) return;
+			const next = audioKey(event, value, min, max, step);
+			if (next === null) return;
+			event.preventDefault();
+			commit(next);
+		}
+		function onDoubleClick() {
+			if (!disabled) commit(initial);
+		}
+		const fraction = (value - min) / (max - min);
+		const center = isBipolar ? -min / (max - min) : 0;
+		const tip = getKnobPoint(fraction, 14);
+		const base = getKnobPoint(fraction, 5);
+		const trackArc = getKnobArc(0, 1);
+		const activeArc = getKnobArc(center, fraction);
+		let shown = String(value);
+		if (format) shown = format(value);
 		const text = typeof shown === "string" ? shown : String(value);
-		return h("div", { className: cx("gds-knob", "gds-knob--" + (p.size || "md"), p.layout === "inline" && "gds-knob--inline", p.disabled && "is-disabled", p.className) }, h("div", {
-			ref: dial,
-			id: p.id,
-			role: "slider",
-			tabIndex: p.disabled ? -1 : 0,
-			className: cx("gds-knob-dial", drag && "is-drag"),
-			"aria-label": p["aria-label"] || p.label,
-			"aria-valuemin": min,
+		return h("div", { className: cx("gds-knob", `gds-knob--${size}`, layout === "inline" && "gds-knob--inline", disabled && "is-disabled", className) }, h("div", {
+			"aria-disabled": disabled || void 0,
+			"aria-label": ariaLabel || label,
 			"aria-valuemax": max,
+			"aria-valuemin": min,
 			"aria-valuenow": value,
 			"aria-valuetext": text,
-			"aria-disabled": p.disabled || void 0,
-			onPointerDown: (e) => {
-				if (p.disabled || e.button !== 0) return;
-				e.currentTarget.setPointerCapture(e.pointerId);
-				dragRef.current = {
-					y: e.clientY,
-					raw: value
-				};
-				setDrag(true);
-			},
-			onPointerMove: (e) => {
-				const d = dragRef.current;
-				if (!d) return;
-				d.raw = audioClamp(d.raw + (d.y - e.clientY) * (max - min) / (e.shiftKey ? 1500 : 150), min, max);
-				d.y = e.clientY;
-				commit(d.raw);
-			},
-			onPointerUp: () => {
-				dragRef.current = null;
-				setDrag(false);
-			},
-			onPointerCancel: () => {
-				dragRef.current = null;
-				setDrag(false);
-			},
-			onKeyDown: (e) => {
-				if (p.disabled) return;
-				const v = audioKey(e, value, min, max, step);
-				if (v == null) return;
-				e.preventDefault();
-				commit(v);
-			},
-			onDoubleClick: () => {
-				if (!p.disabled) commit(def);
-			}
+			className: cx("gds-knob-dial", isDragging && "is-drag"),
+			id,
+			ref: dialRef,
+			role: "slider",
+			tabIndex: disabled ? -1 : 0,
+			onDoubleClick,
+			onKeyDown,
+			onPointerCancel: onPointerEnd,
+			onPointerDown,
+			onPointerMove,
+			onPointerUp: onPointerEnd
 		}, h("svg", {
-			viewBox: "0 0 48 48",
 			"aria-hidden": true,
-			focusable: "false"
+			focusable: "false",
+			viewBox: "0 0 48 48"
 		}, h("rect", {
 			className: "gds-knob-body",
-			x: .5,
-			y: .5,
+			height: 47,
 			width: 47,
-			height: 47
+			x: .5,
+			y: .5
 		}), h("path", {
 			className: "gds-knob-track",
-			d: (_arc = arc(0, 1)) !== null && _arc !== void 0 ? _arc : void 0
-		}), bipolar && h("line", {
+			d: trackArc !== null && trackArc !== void 0 ? trackArc : void 0
+		}), isBipolar && h("line", {
 			className: "gds-knob-mid",
 			x1: 24,
-			y1: 3.5,
 			x2: 24,
+			y1: 3.5,
 			y2: 8
-		}), arc(c, f) && h("path", {
+		}), activeArc && h("path", {
 			className: "gds-knob-arc",
-			d: (_arc2 = arc(c, f)) !== null && _arc2 !== void 0 ? _arc2 : void 0
+			d: activeArc
 		}), h("line", {
 			className: "gds-knob-ind",
-			x1: root[0],
-			y1: root[1],
+			x1: base[0],
 			x2: tip[0],
+			y1: base[1],
 			y2: tip[1]
-		}))), (p.label || p.showValue !== false) && h("div", { className: "gds-knob-txt" }, p.label && h("span", { className: "gds-knob-lab" }, p.label), p.showValue !== false && h("output", { className: "gds-knob-val" }, shown)));
+		}))), (label || shouldShowValue) && h("div", { className: "gds-knob-txt" }, label && h("span", { className: "gds-knob-lab" }, label), shouldShowValue && h("output", { className: "gds-knob-val" }, shown)));
 	}
 	// react/components/Toggle/Toggle.ts
-	function Toggle(p) {
-		const [on, setOn] = useControlled(p.pressed, !!p.defaultPressed);
-		const rest = omit(p, [
-			"pressed",
-			"defaultPressed",
-			"onChange",
-			"icon",
-			"className",
-			"children",
-			"size"
-		]);
+	function Toggle(props) {
+		const { children, className, defaultPressed: defaultPressedProp, icon, pressed, size: sizeProp, onChange, ...rest } = props;
+		const defaultPressed = Boolean(defaultPressedProp);
+		const size = sizeProp || "md";
+		const [isOn, setIsOn] = useControlled(pressed, defaultPressed);
+		function onClick() {
+			setIsOn(!isOn);
+			onChange === null || onChange === void 0 || onChange(!isOn);
+		}
 		return h("button", {
 			type: "button",
 			...rest,
-			"aria-pressed": on,
-			className: cx("gds-btn gds-toggle", "gds-btn--" + (p.size || "md"), !p.children && "gds-btn--icon", p.className),
-			onClick: () => {
-				setOn(!on);
-				if (p.onChange) p.onChange(!on);
-			}
-		}, p.icon && h(Icon, { name: p.icon }), p.children);
+			"aria-pressed": isOn,
+			className: cx("gds-btn gds-toggle", `gds-btn--${size}`, !children && "gds-btn--icon", className),
+			onClick
+		}, icon && h(Icon, { name: icon }), children);
 	}
 	// react/components/ChannelStrip/ChannelStrip.ts
-	function ChannelStrip(p) {
+	function ChannelStrip(props) {
+		const { className, defaultMuted: defaultMutedProp, defaultPan: defaultPanProp, defaultSolo: defaultSoloProp, defaultVolume: defaultVolumeProp, disabled, label: name, length, level, muted, pan: panProp, solo: soloProp, volume: volumeProp, onMutedChange, onPanChange, onSoloChange, onVolumeChange } = props;
+		const defaultMuted = Boolean(defaultMutedProp);
+		const defaultPan = defaultPanProp || 0;
+		const defaultSolo = Boolean(defaultSoloProp);
+		const defaultVolume = defaultVolumeProp !== null && defaultVolumeProp !== void 0 ? defaultVolumeProp : 0;
 		const t = useT();
-		const vol = useControlled(p.volume, p.defaultVolume != null ? p.defaultVolume : 0);
-		const pan = useControlled(p.pan, p.defaultPan || 0);
-		const mute = useControlled(p.muted, !!p.defaultMuted);
-		const solo = useControlled(p.solo, !!p.defaultSolo);
-		const name = p.label;
+		const [volume, setVolume] = useControlled(volumeProp, defaultVolume);
+		const [pan, setPan] = useControlled(panProp, defaultPan);
+		const [isMuted, setMuted] = useControlled(muted, defaultMuted);
+		const [isSolo, setSolo] = useControlled(soloProp, defaultSolo);
+		function onChangePan(value) {
+			setPan(value);
+			onPanChange === null || onPanChange === void 0 || onPanChange(value);
+		}
+		function onChangeVolume(value) {
+			setVolume(value);
+			onVolumeChange === null || onVolumeChange === void 0 || onVolumeChange(value);
+		}
+		function onChangeMuted(value) {
+			setMuted(value);
+			onMutedChange === null || onMutedChange === void 0 || onMutedChange(value);
+		}
+		function onChangeSolo(value) {
+			setSolo(value);
+			onSoloChange === null || onSoloChange === void 0 || onSoloChange(value);
+		}
 		return h("div", {
-			role: "group",
 			"aria-label": name,
-			className: cx("gds-strip", mute[0] && "is-muted", p.className)
+			className: cx("gds-strip", isMuted && "is-muted", className),
+			role: "group"
 		}, h("div", {
 			className: "gds-strip-name",
 			title: name
 		}, name), h("div", { className: "gds-strip-pan" }, h(Knob, {
-			size: "sm",
-			label: t("strip.pan"),
 			"aria-label": t("strip.panOf", { name }),
-			min: -100,
-			max: 100,
 			bipolar: true,
-			disabled: p.disabled,
-			value: pan[0],
-			format: (v) => audioPan(v, t),
-			onChange: (v) => {
-				pan[1](v);
-				if (p.onPanChange) p.onPanChange(v);
-			}
+			disabled,
+			format: (value) => audioPan(value, t),
+			label: t("strip.pan"),
+			max: 100,
+			min: -100,
+			size: "sm",
+			value: pan,
+			onChange: onChangePan
 		})), h("div", { className: "gds-strip-fader" }, h(Fader, {
+			disabled,
 			label: t("strip.volume", { name }),
-			length: p.length || 160,
-			meter: p.level,
-			disabled: p.disabled,
+			length: length || 160,
+			meter: level,
 			meterProps: {
-				thickness: 8,
-				label: t("strip.level", { name })
+				label: t("strip.level", { name }),
+				thickness: 8
 			},
-			value: vol[0],
-			onChange: (v) => {
-				vol[1](v);
-				if (p.onVolumeChange) p.onVolumeChange(v);
-			}
+			value: volume,
+			onChange: onChangeVolume
 		})), h(Group, {
-			label: t("strip.switches", { name }),
-			className: "gds-strip-btns"
+			className: "gds-strip-btns",
+			label: t("strip.switches", { name })
 		}, h(Toggle, {
-			size: "sm",
-			disabled: p.disabled,
 			"aria-label": t("strip.mute", { name }),
-			pressed: mute[0],
-			onChange: (v) => {
-				mute[1](v);
-				if (p.onMutedChange) p.onMutedChange(v);
-			}
-		}, t("strip.muteShort")), h(Toggle, {
+			disabled,
+			pressed: isMuted,
 			size: "sm",
-			disabled: p.disabled,
+			onChange: onChangeMuted
+		}, t("strip.muteShort")), h(Toggle, {
 			"aria-label": t("strip.solo", { name }),
-			pressed: solo[0],
-			onChange: (v) => {
-				solo[1](v);
-				if (p.onSoloChange) p.onSoloChange(v);
-			}
+			disabled,
+			pressed: isSolo,
+			size: "sm",
+			onChange: onChangeSolo
 		}, t("strip.soloShort"))));
 	}
 	// react/components/ChatComposer/ChatComposer.ts
-	function ChatComposerLeading(p) {
-		return h(react.Fragment, null, p.children);
+	function ChatComposerLeading(props) {
+		const { children } = props;
+		return h(react.Fragment, null, children);
 	}
-	function ChatComposerTrailing(p) {
-		return h(react.Fragment, null, p.children);
+	function ChatComposerTrailing(props) {
+		const { children } = props;
+		return h(react.Fragment, null, children);
 	}
-	function ChatComposerAction(p) {
-		return h(react.Fragment, null, typeof p.children === "function" ? null : p.children);
+	function ChatComposerAction(props) {
+		const { children } = props;
+		return h(react.Fragment, null, typeof children === "function" ? null : children);
 	}
-	function ChatComposer(p) {
-		const t = useT();
+	function isChatComposerLeading(child) {
+		return react.isValidElement(child) && child.type === ChatComposerLeading;
+	}
+	function isChatComposerTrailing(child) {
+		return react.isValidElement(child) && child.type === ChatComposerTrailing;
+	}
+	function isChatComposerAction(child) {
+		return react.isValidElement(child) && child.type === ChatComposerAction;
+	}
+	function getChatComposerSlots(children) {
 		const slots = {};
-		react.Children.toArray(p.children).forEach(function(c) {
-			if (!react.isValidElement(c)) return;
-			if (c.type === ChatComposerLeading) slots.leading = c;
-			else if (c.type === ChatComposerTrailing) slots.trailing = c;
-			else if (c.type === ChatComposerAction) slots.action = c;
-		});
-		const vs = useControlled(p.value, p.defaultValue || ""), value = vs[0], setValue = vs[1];
-		const ref = useRef(null);
-		const empty = !value.trim();
-		const blocked = !!p.disabled || empty || !p.onSend;
-		function setRefs(el) {
-			ref.current = el;
-			const r = p.textareaRef;
-			if (typeof r === "function") r(el);
-			else if (r) r.current = el;
+		for (const child of react.Children.toArray(children)) {
+			if (isChatComposerLeading(child)) slots.leading = child;
+			if (isChatComposerTrailing(child)) slots.trailing = child;
+			if (isChatComposerAction(child)) slots.action = child;
 		}
-		useIsoLayoutEffect(function() {
-			const el = ref.current;
-			if (!el) return;
-			const cs = getComputedStyle(el);
-			const frame = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
-			const max = (parseFloat(cs.lineHeight) || 20) * (p.maxRows || 6) + frame;
-			el.style.height = "auto";
-			const full = el.scrollHeight + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
-			el.style.height = Math.min(full, max) + "px";
-			el.style.overflowY = full > max ? "auto" : "hidden";
+		return slots;
+	}
+	function ChatComposer(props) {
+		const { autoFocus, children, className, defaultValue: defaultValueProp, disabled, label, maxRows, placeholder, textareaRef, value: valueProp, onAttach, onChange, onSend } = props;
+		const defaultValue = defaultValueProp || "";
+		const t = useT();
+		const [value, setValue] = useControlled(valueProp, defaultValue);
+		const inputRef = useRef(null);
+		const slots = getChatComposerSlots(children);
+		const isEmpty = !value.trim();
+		const isDisabled = Boolean(disabled);
+		const isBlocked = isDisabled || isEmpty || !onSend;
+		useIsoLayoutEffect(() => {
+			const element = inputRef.current;
+			if (!element) return;
+			const style = getComputedStyle(element);
+			const borders = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+			const paddings = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+			const max = (parseFloat(style.lineHeight) || 20) * (maxRows || 6) + paddings + borders;
+			element.style.height = "auto";
+			const full = element.scrollHeight + borders;
+			element.style.height = Math.min(full, max) + "px";
+			element.style.overflowY = full > max ? "auto" : "hidden";
 		}, [value]);
+		function setRefs(element) {
+			inputRef.current = element;
+			if (typeof textareaRef === "function") textareaRef(element);
+			else if (textareaRef) textareaRef.current = element;
+		}
 		function send() {
 			const text = value.trim();
-			if (blocked || !p.onSend) return;
-			p.onSend(text);
+			if (isBlocked || !onSend) return;
+			onSend(text);
 			setValue("");
 		}
-		const custom = slots.action && slots.action.props.children;
-		const action = !slots.action ? h(IconButton, {
-			icon: "send",
-			variant: "primary",
-			"aria-label": t("extras.chat.send", "Send"),
-			disabled: blocked,
-			onClick: send
-		}) : typeof custom === "function" ? custom({
-			send,
-			value,
-			empty,
-			disabled: !!p.disabled
-		}) : custom;
-		return h("div", { className: cx("gds-chat-composer", p.className) }, p.onAttach && h(IconButton, {
-			icon: "attach_file",
+		function onTextChange(event) {
+			setValue(event.target.value);
+			onChange === null || onChange === void 0 || onChange(event.target.value);
+		}
+		function onKeyDown(event) {
+			if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+				event.preventDefault();
+				send();
+			}
+		}
+		function renderAction() {
+			if (!slots.action) return h(IconButton, {
+				"aria-label": t("extras.chat.send", "Send"),
+				disabled: isBlocked,
+				icon: "send",
+				variant: "primary",
+				onClick: send
+			});
+			const custom = slots.action.props.children;
+			if (typeof custom === "function") return custom({
+				send,
+				value,
+				empty: isEmpty,
+				disabled: isDisabled
+			});
+			return custom;
+		}
+		return h("div", { className: cx("gds-chat-composer", className) }, onAttach && h(IconButton, {
 			"aria-label": t("extras.chat.attach", "Attach file"),
-			disabled: p.disabled,
-			onClick: p.onAttach
+			disabled,
+			icon: "attach_file",
+			onClick: onAttach
 		}), slots.leading && h("div", { className: "gds-chat-slot" }, slots.leading.props.children), h("textarea", {
 			ref: setRefs,
+			"aria-label": label || t("extras.chat.message", "Message"),
+			autoFocus,
+			className: "gds-input gds-textarea gds-chat-input",
+			disabled,
+			placeholder: placeholder || t("extras.chat.placeholder", "Write a message"),
 			rows: 1,
 			value,
-			disabled: p.disabled,
-			autoFocus: p.autoFocus,
-			className: "gds-input gds-textarea gds-chat-input",
-			placeholder: p.placeholder || t("extras.chat.placeholder", "Write a message"),
-			"aria-label": p.label || t("extras.chat.message", "Message"),
-			onChange: function(e) {
-				setValue(e.target.value);
-				if (p.onChange) p.onChange(e.target.value);
-			},
-			onKeyDown: function(e) {
-				if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-					e.preventDefault();
-					send();
-				}
-			}
-		}), slots.trailing && h("div", { className: "gds-chat-slot" }, slots.trailing.props.children), action);
+			onChange: onTextChange,
+			onKeyDown
+		}), slots.trailing && h("div", { className: "gds-chat-slot" }, slots.trailing.props.children), renderAction());
 	}
 	const ChatComposerExport = Object.assign(ChatComposer, {
+		Action: ChatComposerAction,
 		Leading: ChatComposerLeading,
-		Trailing: ChatComposerTrailing,
-		Action: ChatComposerAction
+		Trailing: ChatComposerTrailing
 	});
 	// react/components/ChatMessage/ChatMessage.ts
-	const CHAT_STATE = {
-		sent: "check",
+	const CHAT_MESSAGE_STATE = {
 		delivered: "done_all",
-		read: "done_all"
+		read: "done_all",
+		sent: "check"
 	};
-	function ChatMessageActions(p) {
-		return h(react.Fragment, null, p.children);
+	function ChatMessageActions(props) {
+		const { children } = props;
+		return h(react.Fragment, null, children);
 	}
-	function ChatMessage(p) {
-		const t = useT(), locale = useLocale(p.locale);
-		let actions = null;
+	function isChatMessageActions(child) {
+		return react.isValidElement(child) && child.type === ChatMessageActions;
+	}
+	function getChatMessageDate(time) {
+		if (time === void 0 || time === null) return null;
+		return new Date(time);
+	}
+	function renderChatMessageAttachment(attachment, index) {
+		const { href, name, size } = attachment;
+		const inner = [
+			h(Icon, {
+				key: "i",
+				name: "description"
+			}),
+			h("span", {
+				key: "n",
+				className: "gds-chat-file-name"
+			}, name),
+			size && h("span", {
+				key: "s",
+				className: "gds-chat-file-size"
+			}, size)
+		];
+		if (href) return h("li", { key: index }, h("a", {
+			className: "gds-chat-file",
+			download: name,
+			href
+		}, inner));
+		return h("li", { key: index }, h("span", { className: "gds-chat-file" }, inner));
+	}
+	function ChatMessage(props) {
+		const { attachments, author, children, className, grouped: isGrouped, locale: localeProp, own: isOwn, status, time } = props;
+		const t = useT();
+		const locale = useLocale(localeProp);
 		const content = [];
-		react.Children.toArray(p.children).forEach(function(c) {
-			if (react.isValidElement(c) && c.type === ChatMessageActions) actions = c;
-			else content.push(c);
-		});
-		const d = p.time == null ? null : new Date(p.time);
+		let actions = null;
+		for (const child of react.Children.toArray(children)) if (isChatMessageActions(child)) actions = child;
+		else content.push(child);
+		const date = getChatMessageDate(time);
 		const stateLabel = {
-			sent: t("extras.chat.sent", "Sent"),
 			delivered: t("extras.chat.delivered", "Delivered"),
-			read: t("extras.chat.read", "Read")
+			read: t("extras.chat.read", "Read"),
+			sent: t("extras.chat.sent", "Sent")
 		};
-		return h("div", { className: cx("gds-chat-msg", p.own && "is-own", p.grouped && "is-grouped", p.className) }, !p.grouped && h("div", { className: "gds-chat-meta" }, !p.own && p.author && h("strong", { className: "gds-chat-author" }, p.author), d && h("time", {
-			className: "gds-chat-time",
-			dateTime: d.toISOString()
-		}, chatTime(d, locale))), h("div", { className: "gds-chat-bubble" }, content.length > 0 && h("div", { className: "gds-chat-text" }, content), p.attachments && p.attachments.length > 0 && h("ul", { className: "gds-chat-files" }, p.attachments.map(function(a, i) {
-			const inner = [
-				h(Icon, {
-					key: "i",
-					name: "description"
-				}),
-				h("span", {
-					key: "n",
-					className: "gds-chat-file-name"
-				}, a.name),
-				a.size && h("span", {
-					key: "s",
-					className: "gds-chat-file-size"
-				}, a.size)
-			];
-			return h("li", { key: i }, a.href ? h("a", {
-				className: "gds-chat-file",
-				href: a.href,
-				download: a.name
-			}, inner) : h("span", { className: "gds-chat-file" }, inner));
-		})), p.own && p.status && h("span", {
-			className: cx("gds-chat-state", "is-" + p.status),
-			role: "img",
-			"aria-label": stateLabel[p.status]
-		}, h(Icon, {
-			name: CHAT_STATE[p.status],
-			size: 14
-		}))), actions && h("div", { className: "gds-chat-actions" }, actions.props.children));
+		function renderTime(value) {
+			const text = chatTime(value, locale);
+			const dateTime = value.toISOString();
+			return h("time", {
+				className: "gds-chat-time",
+				dateTime
+			}, text);
+		}
+		function renderState(value) {
+			return h("span", {
+				"aria-label": stateLabel[value],
+				className: cx("gds-chat-state", "is-" + value),
+				role: "img"
+			}, h(Icon, {
+				name: CHAT_MESSAGE_STATE[value],
+				size: 14
+			}));
+		}
+		return h("div", { className: cx("gds-chat-msg", isOwn && "is-own", isGrouped && "is-grouped", className) }, !isGrouped && h("div", { className: "gds-chat-meta" }, !isOwn && author && h("strong", { className: "gds-chat-author" }, author), date && renderTime(date)), h("div", { className: "gds-chat-bubble" }, content.length > 0 && h("div", { className: "gds-chat-text" }, content), attachments && attachments.length > 0 && h("ul", { className: "gds-chat-files" }, attachments.map(renderChatMessageAttachment)), isOwn && status && renderState(status)), actions && h("div", { className: "gds-chat-actions" }, actions.props.children));
 	}
 	const ChatMessageExport = Object.assign(ChatMessage, { Actions: ChatMessageActions });
 	// react/components/ChatThread/ChatThread.ts
-	function ChatThread(p) {
-		const t = useT(), locale = useLocale(p.locale);
-		const msgs = p.messages || [];
-		const box = useRef(null), seen = useRef(null), near = useRef(true);
-		const as = useState(""), said = as[0], setSaid = as[1];
-		const last = msgs[msgs.length - 1];
-		const lastId = last && last.id;
-		useIsoLayoutEffect(function() {
-			const el = box.current;
-			if (el && (near.current || last && last.own)) el.scrollTop = el.scrollHeight;
-		}, [msgs.length]);
-		useEffect(function() {
-			if (seen.current !== null && lastId !== seen.current && last && !last.own) {
-				const msg = p.announce ? p.announce(last) : last.text == null ? null : t("extras.chat.newMessage", "New message from {author}").replace("{author}", last.author || "") + ": " + last.text;
-				if (msg != null) setSaid(msg);
+	const CHAT_THREAD_GROUP_MS = 3e5;
+	const CHAT_THREAD_NEAR_PX = 48;
+	function isChatThreadGrouped(previous, message, date, isNewDay) {
+		if (!previous || isNewDay) return false;
+		const isSameAuthor = previous.message.author === message.author;
+		const isSameOwner = Boolean(previous.message.own) === Boolean(message.own);
+		const isClose = date.getTime() - previous.date.getTime() < CHAT_THREAD_GROUP_MS;
+		return isSameAuthor && isSameOwner && isClose;
+	}
+	function ChatThread(props) {
+		const { announce, className, height, label, locale: localeProp, messages: messagesProp, renderMessage } = props;
+		const messages = messagesProp || [];
+		const t = useT();
+		const locale = useLocale(localeProp);
+		const [said, setSaid] = useState("");
+		const boxRef = useRef(null);
+		const seenRef = useRef(null);
+		const nearRef = useRef(true);
+		const last = messages[messages.length - 1];
+		const lastId = last === null || last === void 0 ? void 0 : last.id;
+		useIsoLayoutEffect(() => {
+			const element = boxRef.current;
+			const shouldScroll = nearRef.current || Boolean(last === null || last === void 0 ? void 0 : last.own);
+			if (element && shouldScroll) element.scrollTop = element.scrollHeight;
+		}, [messages.length]);
+		useEffect(() => {
+			const isNotFirst = seenRef.current !== null;
+			const hasChanged = lastId !== seenRef.current;
+			if (isNotFirst && hasChanged && last && !last.own) {
+				const spoken = getAnnouncement(last);
+				if (spoken !== null && spoken !== void 0) setSaid(spoken);
 			}
-			seen.current = lastId == null ? "" : lastId;
+			seenRef.current = lastId !== null && lastId !== void 0 ? lastId : "";
 		}, [lastId]);
-		function dayLabel(d) {
+		function getAnnouncement(message) {
+			if (announce) return announce(message);
+			if (message.text === void 0 || message.text === null) return null;
+			return t("extras.chat.newMessage", "New message from {author}").replace("{author}", message.author || "") + ": " + message.text;
+		}
+		function getDayLabel(date) {
 			const now = /* @__PURE__ */ new Date();
-			if (sameDay(d, now)) return t("extras.chat.today", "Today");
-			if (sameDay(d, addDays(now, -1))) return t("extras.chat.yesterday", "Yesterday");
-			return d.toLocaleDateString(locale, {
+			if (sameDay(date, now)) return t("extras.chat.today", "Today");
+			if (sameDay(date, addDays(now, -1))) return t("extras.chat.yesterday", "Yesterday");
+			const isSameYear = date.getFullYear() === now.getFullYear();
+			return date.toLocaleDateString(locale, {
 				day: "numeric",
 				month: "long",
-				year: d.getFullYear() === now.getFullYear() ? void 0 : "numeric"
+				year: isSameYear ? void 0 : "numeric"
 			});
 		}
-		let prev = null;
+		function onScroll(event) {
+			const element = event.currentTarget;
+			const distance = element.scrollHeight - element.scrollTop - element.clientHeight;
+			nearRef.current = distance < CHAT_THREAD_NEAR_PX;
+		}
 		const rows = [];
-		msgs.forEach(function(m, i) {
-			const d = new Date(m.time), newDay = !prev || !sameDay(prev.d, d);
-			if (newDay) rows.push(h("div", {
-				key: "day" + m.id,
-				role: "separator",
-				className: "gds-chat-day"
-			}, h("span", null, dayLabel(d))));
-			const grouped = !!prev && !newDay && prev.m.author === m.author && !!prev.m.own === !!m.own && d.getTime() - prev.d.getTime() < 3e5;
-			if (p.renderMessage) rows.push(h(react.Fragment, { key: m.id }, p.renderMessage(m, {
-				grouped,
-				newDay,
+		let previous = null;
+		for (let index = 0; index < messages.length; index++) {
+			const message = messages[index];
+			const date = new Date(message.time);
+			const isNewDay = !previous || !sameDay(previous.date, date);
+			const isGrouped = isChatThreadGrouped(previous, message, date, isNewDay);
+			if (isNewDay) rows.push(h("div", {
+				key: "day" + message.id,
+				className: "gds-chat-day",
+				role: "separator"
+			}, h("span", null, getDayLabel(date))));
+			if (renderMessage) {
+				const context = {
+					grouped: isGrouped,
+					index,
+					locale,
+					newDay: isNewDay
+				};
+				rows.push(h(react.Fragment, { key: message.id }, renderMessage(message, context)));
+			} else rows.push(h(ChatMessageExport, {
+				key: message.id,
+				attachments: message.attachments,
+				author: message.author,
+				grouped: isGrouped,
 				locale,
-				index: i
-			})));
-			else rows.push(h(ChatMessageExport, {
-				key: m.id,
-				author: m.author,
-				own: m.own,
-				time: m.time,
-				status: m.status,
-				attachments: m.attachments,
-				grouped,
-				locale
-			}, m.text));
-			prev = {
-				m,
-				d
+				own: message.own,
+				status: message.status,
+				time: message.time
+			}, message.text));
+			previous = {
+				date,
+				message
 			};
-		});
-		return h("div", { className: cx("gds-chat", p.className) }, h("div", {
-			ref: box,
-			role: "log",
+		}
+		return h("div", { className: cx("gds-chat", className) }, h("div", {
+			ref: boxRef,
+			"aria-label": label || t("extras.chat.messages", "Messages"),
 			"aria-live": "off",
-			"aria-label": p.label || t("extras.chat.messages", "Messages"),
-			tabIndex: 0,
 			className: "gds-chat-list gds-scroll",
-			style: p.height ? { height: p.height } : void 0,
-			onScroll: function(e) {
-				const el = e.currentTarget;
-				near.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48;
-			}
+			role: "log",
+			style: height ? { height } : void 0,
+			tabIndex: 0,
+			onScroll
 		}, rows), h("div", {
-			className: "gds-sr",
 			"aria-live": "polite",
+			className: "gds-sr",
 			role: "status"
 		}, said));
 	}
 	// core/lib/clipboard.ts
-	function copyText(text) {
-		function legacy() {
-			const ta = document.createElement("textarea");
-			ta.value = text;
-			ta.setAttribute("readonly", "");
-			ta.style.cssText = "position:fixed;top:0;opacity:0";
-			document.body.appendChild(ta);
-			ta.select();
-			let ok = false;
-			try {
-				ok = document.execCommand("copy");
-			} catch (e) {
-				ok = false;
-			}
-			document.body.removeChild(ta);
-			return ok;
+	function copyLegacy(text) {
+		const textarea = document.createElement("textarea");
+		let isCopied = false;
+		textarea.value = text;
+		textarea.setAttribute("readonly", "");
+		textarea.style.cssText = "position:fixed;top:0;opacity:0";
+		document.body.appendChild(textarea);
+		textarea.select();
+		try {
+			isCopied = document.execCommand("copy");
+		} catch (_unused) {
+			isCopied = false;
 		}
-		if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(() => true, () => legacy());
-		return Promise.resolve(legacy());
+		document.body.removeChild(textarea);
+		return isCopied;
+	}
+	function copyText(text) {
+		var _navigator$clipboard;
+		if ((_navigator$clipboard = navigator.clipboard) === null || _navigator$clipboard === void 0 ? void 0 : _navigator$clipboard.writeText) return navigator.clipboard.writeText(text).then(() => true, () => copyLegacy(text));
+		return Promise.resolve(copyLegacy(text));
 	}
 	// react/components/CodeBlock/CodeBlock.ts
-	function CodeBlock(p) {
+	const CODE_BLOCK_COPIED_MS = 1500;
+	function renderCodeBlockLine(line, index) {
+		return h("span", {
+			key: index,
+			className: "gds-cb-line"
+		}, line || " ");
+	}
+	function CodeBlock(props) {
+		const { className, code: codeProp, copy, language, lineNumbers, title } = props;
+		const code = codeProp || "";
 		const t = useT();
-		const cs = useState(false), copied = cs[0], setCopied = cs[1];
-		const timer = useRef(void 0);
-		useEffect(function() {
-			return function() {
-				clearTimeout(timer.current);
+		const [isCopied, setIsCopied] = useState(false);
+		const timerRef = useRef(void 0);
+		const lines = code.replace(/\n$/, "").split("\n");
+		const hasCopy = copy !== false;
+		const hasHead = Boolean(title) || hasCopy;
+		const copiedLabel = t("extras.code.copied", "Copied");
+		const style = { "--gds-ln": String(lines.length).length };
+		useEffect(() => {
+			return () => {
+				clearTimeout(timerRef.current);
 			};
 		}, []);
-		const code = p.code || "";
-		const lines = code.replace(/\n$/, "").split("\n");
-		function copy() {
-			copyText(code).then(function(ok) {
-				if (!ok) return;
-				setCopied(true);
-				clearTimeout(timer.current);
-				timer.current = setTimeout(function() {
-					setCopied(false);
-				}, 1500);
+		function onCopy() {
+			copyText(code).then((isOk) => {
+				if (!isOk) return;
+				setIsCopied(true);
+				clearTimeout(timerRef.current);
+				timerRef.current = setTimeout(() => {
+					setIsCopied(false);
+				}, CODE_BLOCK_COPIED_MS);
 			});
 		}
-		const copyOn = p.copy !== false;
-		return h("figure", { className: cx("gds-cb", p.lineNumbers && "has-lines", p.className) }, (p.title || copyOn) && h("figcaption", { className: "gds-cb-head" }, h("span", { className: "gds-cb-title" }, p.title), copyOn && h(Button, {
+		return h("figure", { className: cx("gds-cb", lineNumbers && "has-lines", className) }, hasHead && h("figcaption", { className: "gds-cb-head" }, h("span", { className: "gds-cb-title" }, title), hasCopy && h(Button, {
+			icon: isCopied ? "check" : "content_copy",
 			size: "sm",
 			variant: "ghost",
-			icon: copied ? "check" : "content_copy",
-			onClick: copy
-		}, copied ? t("extras.code.copied", "Copied") : t("extras.code.copy", "Copy")), h("span", {
+			onClick: onCopy
+		}, isCopied ? copiedLabel : t("extras.code.copy", "Copy")), h("span", {
 			className: "gds-sr",
 			role: "status"
-		}, copied ? t("extras.code.copied", "Copied") : "")), h("div", {
+		}, isCopied ? copiedLabel : "")), h("div", {
+			"aria-label": title || t("extras.code.label", "Code"),
 			className: "gds-cb-scroll gds-scroll",
-			tabIndex: 0,
 			role: "region",
-			"aria-label": p.title || t("extras.code.label", "Code")
+			tabIndex: 0
 		}, h("pre", {
 			className: "gds-cb-pre",
-			style: { "--gds-ln": String(lines.length).length }
-		}, h("code", { className: p.language ? "language-" + p.language : void 0 }, lines.map(function(l, i) {
-			return h("span", {
-				key: i,
-				className: "gds-cb-line"
-			}, l || " ");
-		})))));
+			style
+		}, h("code", { className: language ? "language-" + language : void 0 }, lines.map(renderCodeBlockLine)))));
 	}
 	// react/components/Command/Command.ts
-	function Command(p) {
-		const t = useT();
-		const auto = useId();
-		const [query, setQuery] = useState(p.defaultQuery || "");
-		const [active, setActive] = useState(0);
-		const list = useRef(null), input = useRef(null);
-		const q = norm(query.trim()), flat = [];
-		const groups = (p.groups || []).map(function(g) {
-			const items = g.items.filter(function(it) {
-				return !q || norm(it.label + " " + (it.keywords || "")).indexOf(q) >= 0;
-			});
-			return {
-				label: g.label,
-				items: items.map(function(it) {
-					flat.push(it);
-					return {
-						it,
-						i: flat.length - 1
-					};
-				})
-			};
-		}).filter(function(g) {
-			return g.items.length;
-		});
-		useEffect(function() {
-			if (p.autoFocus && input.current) input.current.focus({ preventScroll: true });
-		}, []);
-		useEffect(function() {
-			const l = list.current, el = l && l.querySelector("[data-i=\"" + active + "\"]");
-			if (!l || !el) return;
-			if (el.offsetTop < l.scrollTop) l.scrollTop = el.offsetTop;
-			else if (el.offsetTop + el.offsetHeight > l.scrollTop + l.clientHeight) l.scrollTop = el.offsetTop + el.offsetHeight - l.clientHeight;
-		}, [active]);
-		function run(it) {
-			if (!it || it.disabled) return;
-			if (it.onSelect) it.onSelect();
-			if (p.onSelect) p.onSelect(it);
-		}
-		function onKey(e) {
-			if (e.key === "ArrowDown") {
-				e.preventDefault();
-				setActive(Math.min(active + 1, flat.length - 1));
-			} else if (e.key === "ArrowUp") {
-				e.preventDefault();
-				setActive(Math.max(active - 1, 0));
-			} else if (e.key === "Enter") {
-				e.preventDefault();
-				run(flat[active]);
-			} else if (e.key === "Escape" && p.onClose) {
-				e.preventDefault();
-				p.onClose();
-			}
-		}
-		return h("div", { className: cx("gds-command", p.className) }, h("div", { className: "gds-command-search" }, h(Icon, { name: "search" }), h("input", {
-			ref: input,
-			className: "gds-command-input",
-			role: "combobox",
-			"aria-expanded": true,
-			"aria-controls": auto + "l",
-			"aria-activedescendant": flat[active] ? auto + "o" + active : void 0,
-			"aria-label": p.label || t("command.search"),
-			placeholder: p.placeholder || t("command.placeholder"),
-			value: query,
-			onChange: function(e) {
-				setQuery(e.target.value);
-				setActive(0);
-			},
-			onKeyDown: onKey
-		})), h("div", {
-			id: auto + "l",
-			role: "listbox",
-			ref: list,
-			className: "gds-command-list",
-			"aria-label": p.label || t("command.list")
-		}, groups.length ? groups.map(function(g, gi) {
-			return h("div", {
-				key: gi,
-				role: "group",
-				"aria-label": g.label,
-				className: "gds-command-group"
-			}, g.label && h("div", {
-				className: "gds-menu-label",
-				"aria-hidden": true
-			}, g.label), g.items.map(function(x) {
-				return h("div", {
-					key: x.i,
-					id: auto + "o" + x.i,
-					"data-i": x.i,
-					role: "option",
-					"aria-selected": x.i === active,
-					"aria-disabled": x.it.disabled || void 0,
-					className: cx("gds-menu-item", x.i === active && "is-active"),
-					onPointerMove: function() {
-						setActive(x.i);
-					},
-					onClick: function() {
-						run(x.it);
-					}
-				}, x.it.icon && h(Icon, { name: x.it.icon }), h("span", { className: "gds-menu-text" }, x.it.label), x.it.shortcut && h("kbd", { className: "gds-menu-kbd" }, x.it.shortcut));
-			}));
-		}) : h("div", { className: "gds-command-empty" }, p.emptyText || t("command.empty"))));
-	}
-	function CommandDialog(p) {
-		const t = useT();
-		const [open, setOpenRaw] = useControlled(p.open, !!p.defaultOpen);
-		function setOpen(v) {
-			setOpenRaw(v);
-			if (p.onOpenChange) p.onOpenChange(v);
-		}
-		useEffect(function() {
-			if (!p.hotkey) return;
-			function onKey(e) {
-				if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === p.hotkey) {
-					e.preventDefault();
-					setOpen(!open);
+	function getCommandMatches(groups, query) {
+		const search = norm(query.trim());
+		const flat = [];
+		const sections = [];
+		for (const group of groups) {
+			const entries = [];
+			for (const item of group.items) {
+				const text = norm(`${item.label} ${item.keywords || ""}`);
+				if (!search || text.includes(search)) {
+					entries.push({
+						index: flat.length,
+						item
+					});
+					flat.push(item);
 				}
 			}
-			document.addEventListener("keydown", onKey);
-			return function() {
-				document.removeEventListener("keydown", onKey);
+			if (entries.length) sections.push({
+				entries,
+				label: group.label
+			});
+		}
+		return {
+			flat,
+			sections
+		};
+	}
+	function Command(props) {
+		const { autoFocus, className, defaultQuery: defaultQueryProp, emptyText, groups: groupsProp, label, placeholder, onClose, onSelect } = props;
+		const defaultQuery = defaultQueryProp || "";
+		const groups = groupsProp || [];
+		const t = useT();
+		const baseId = useId();
+		const [query, setQuery] = useState(defaultQuery);
+		const [active, setActive] = useState(0);
+		const listRef = useRef(null);
+		const inputRef = useRef(null);
+		const { flat, sections } = getCommandMatches(groups, query);
+		useEffect(() => {
+			if (autoFocus && inputRef.current) inputRef.current.focus({ preventScroll: true });
+		}, []);
+		useEffect(() => {
+			const list = listRef.current;
+			const element = list === null || list === void 0 ? void 0 : list.querySelector(`[data-i="${active}"]`);
+			if (!list || !element) return;
+			const top = element.offsetTop;
+			const bottom = top + element.offsetHeight;
+			if (top < list.scrollTop) list.scrollTop = top;
+			else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
+		}, [active]);
+		function run(item) {
+			var _item$onSelect;
+			if (!item || item.disabled) return;
+			(_item$onSelect = item.onSelect) === null || _item$onSelect === void 0 || _item$onSelect.call(item);
+			onSelect === null || onSelect === void 0 || onSelect(item);
+		}
+		function onKeyDown(event) {
+			switch (event.key) {
+				case "ArrowDown":
+					event.preventDefault();
+					setActive(Math.min(active + 1, flat.length - 1));
+					break;
+				case "ArrowUp":
+					event.preventDefault();
+					setActive(Math.max(active - 1, 0));
+					break;
+				case "Enter":
+					event.preventDefault();
+					run(flat[active]);
+					break;
+				case "Escape": if (onClose) {
+					event.preventDefault();
+					onClose();
+				}
+			}
+		}
+		function onChange(event) {
+			setQuery(event.target.value);
+			setActive(0);
+		}
+		function renderEntry(entry) {
+			const isActive = entry.index === active;
+			function onClick() {
+				run(entry.item);
+			}
+			function onPointerMove() {
+				setActive(entry.index);
+			}
+			return h("div", {
+				key: entry.index,
+				"aria-disabled": entry.item.disabled || void 0,
+				"aria-selected": isActive,
+				className: cx("gds-menu-item", isActive && "is-active"),
+				"data-i": entry.index,
+				id: `${baseId}o${entry.index}`,
+				role: "option",
+				onClick,
+				onPointerMove
+			}, entry.item.icon && h(Icon, { name: entry.item.icon }), h("span", { className: "gds-menu-text" }, entry.item.label), entry.item.shortcut && h("kbd", { className: "gds-menu-kbd" }, entry.item.shortcut));
+		}
+		function renderOptions() {
+			if (!sections.length) return h("div", { className: "gds-command-empty" }, emptyText || t("command.empty"));
+			return sections.map((section, index) => {
+				return h("div", {
+					key: index,
+					"aria-label": section.label,
+					className: "gds-command-group",
+					role: "group"
+				}, section.label && h("div", {
+					"aria-hidden": true,
+					className: "gds-menu-label"
+				}, section.label), section.entries.map(renderEntry));
+			});
+		}
+		return h("div", { className: cx("gds-command", className) }, h("div", { className: "gds-command-search" }, h(Icon, { name: "search" }), h("input", {
+			ref: inputRef,
+			"aria-activedescendant": flat[active] ? `${baseId}o${active}` : void 0,
+			"aria-controls": `${baseId}l`,
+			"aria-expanded": true,
+			"aria-label": label || t("command.search"),
+			className: "gds-command-input",
+			placeholder: placeholder || t("command.placeholder"),
+			role: "combobox",
+			value: query,
+			onChange,
+			onKeyDown
+		})), h("div", {
+			ref: listRef,
+			"aria-label": label || t("command.list"),
+			className: "gds-command-list",
+			id: `${baseId}l`,
+			role: "listbox"
+		}, renderOptions()));
+	}
+	function CommandDialog(props) {
+		const { defaultOpen: defaultOpenProp, hotkey, label, open: openProp, onOpenChange, onSelect } = props;
+		const defaultOpen = Boolean(defaultOpenProp);
+		const t = useT();
+		const [isOpen, setIsOpenRaw] = useControlled(openProp, defaultOpen);
+		function setOpen(nextOpen) {
+			setIsOpenRaw(nextOpen);
+			onOpenChange === null || onOpenChange === void 0 || onOpenChange(nextOpen);
+		}
+		useEffect(() => {
+			if (!hotkey) return;
+			function onKeyDown(event) {
+				const isModified = event.metaKey || event.ctrlKey;
+				const isHotkey = event.key.toLowerCase() === hotkey;
+				if (isModified && isHotkey) {
+					event.preventDefault();
+					setOpen(!isOpen);
+				}
+			}
+			document.addEventListener("keydown", onKeyDown);
+			return () => {
+				document.removeEventListener("keydown", onKeyDown);
 			};
-		}, [open, p.hotkey]);
-		if (!open) return null;
+		}, [isOpen, hotkey]);
+		if (!isOpen) return null;
+		function onPointerDown(event) {
+			if (event.target === event.currentTarget) setOpen(false);
+		}
+		function onClose() {
+			setOpen(false);
+		}
+		function onItemSelect(item) {
+			setOpen(false);
+			onSelect === null || onSelect === void 0 || onSelect(item);
+		}
 		return h("div", {
 			className: "gds-overlay gds-overlay--top",
-			onPointerDown: function(e) {
-				if (e.target === e.currentTarget) setOpen(false);
-			}
+			onPointerDown
 		}, h("div", {
-			role: "dialog",
+			"aria-label": label || t("command.dialog"),
 			"aria-modal": true,
-			"aria-label": p.label || t("command.dialog"),
-			className: "gds-dialog gds-command-dialog"
+			className: "gds-dialog gds-command-dialog",
+			role: "dialog"
 		}, h(Command, {
-			...p,
+			...props,
 			autoFocus: true,
-			onClose: function() {
-				setOpen(false);
-			},
-			onSelect: function(it) {
-				setOpen(false);
-				if (p.onSelect) p.onSelect(it);
-			}
+			onClose,
+			onSelect: onItemSelect
 		})));
 	}
 	// react/shared/menu.ts
 	const MENU_ITEM = "[role=\"menuitem\"]:not([aria-disabled=\"true\"])";
-	function Menu(p) {
-		const ref = useRef(null);
-		useEffect(function() {
-			if (!p.autoFocus || !ref.current) return;
-			const f = ref.current.querySelector(MENU_ITEM);
-			if (f) f.focus();
+	function renderMenuAction(item, index, onClose) {
+		function onClick() {
+			if (item.disabled) return;
+			if (item.onSelect) item.onSelect();
+			onClose(true);
+		}
+		return h("button", {
+			key: index,
+			"aria-disabled": item.disabled || void 0,
+			className: cx("gds-menu-item", item.danger && "is-danger"),
+			role: "menuitem",
+			tabIndex: -1,
+			type: "button",
+			onClick
+		}, item.icon && h(Icon, { name: item.icon }), h("span", { className: "gds-menu-text" }, item.label), item.shortcut && h("kbd", { className: "gds-menu-kbd" }, item.shortcut));
+	}
+	function renderMenuItem(item, index, onClose) {
+		if (item.type === "separator") return h("div", {
+			key: index,
+			className: "gds-menu-sep",
+			role: "separator"
+		});
+		if (item.type === "label") return h("div", {
+			key: index,
+			className: "gds-menu-label"
+		}, item.label);
+		return renderMenuAction(item, index, onClose);
+	}
+	function Menu(props) {
+		const { autoFocus, className, items, label, style, onClose } = props;
+		const rootRef = useRef(null);
+		useEffect(() => {
+			if (!autoFocus || !rootRef.current) return;
+			const first = rootRef.current.querySelector(MENU_ITEM);
+			if (first) first.focus();
 		}, []);
-		function onKey(e) {
-			if (!ref.current) return;
-			const list = Array.from(ref.current.querySelectorAll(MENU_ITEM));
-			const i = list.findIndex(function(el) {
-				return el === document.activeElement;
-			});
-			let n;
-			if (e.key === "ArrowDown") n = list[(i + 1) % list.length];
-			else if (e.key === "ArrowUp") n = list[(i - 1 + list.length) % list.length];
-			else if (e.key === "Home") n = list[0];
-			else if (e.key === "End") n = list[list.length - 1];
-			else if (e.key === "Escape") {
-				e.preventDefault();
-				p.onClose(true);
+		function onKeyDown(event) {
+			if (!rootRef.current) return;
+			const { key } = event;
+			const elements = Array.from(rootRef.current.querySelectorAll(MENU_ITEM));
+			const count = elements.length;
+			const index = elements.findIndex((element) => element === document.activeElement);
+			let next;
+			if (key === "ArrowDown") next = elements[(index + 1) % count];
+			else if (key === "ArrowUp") next = elements[(index - 1 + count) % count];
+			else if (key === "Home") next = elements[0];
+			else if (key === "End") next = elements[count - 1];
+			else if (key === "Escape") {
+				event.preventDefault();
+				onClose(true);
 				return;
-			} else if (e.key === "Tab") {
-				p.onClose(false);
+			} else if (key === "Tab") {
+				onClose(false);
 				return;
 			}
-			if (n) {
-				e.preventDefault();
-				n.focus();
+			if (next) {
+				event.preventDefault();
+				next.focus();
 			}
 		}
 		return h("div", {
-			className: cx("gds-pop gds-menu", p.className),
+			ref: rootRef,
+			"aria-label": label,
+			className: cx("gds-pop gds-menu", className),
 			role: "menu",
-			ref,
-			style: p.style,
-			"aria-label": p.label,
-			onKeyDown: onKey
-		}, p.items.map(function(it, i) {
-			if (it.type === "separator") return h("div", {
-				key: i,
-				role: "separator",
-				className: "gds-menu-sep"
-			});
-			if (it.type === "label") return h("div", {
-				key: i,
-				className: "gds-menu-label"
-			}, it.label);
-			return h("button", {
-				key: i,
-				type: "button",
-				role: "menuitem",
-				tabIndex: -1,
-				"aria-disabled": it.disabled || void 0,
-				className: cx("gds-menu-item", it.danger && "is-danger"),
-				onClick: function() {
-					if (it.disabled) return;
-					if (it.onSelect) it.onSelect();
-					p.onClose(true);
-				}
-			}, it.icon && h(Icon, { name: it.icon }), h("span", { className: "gds-menu-text" }, it.label), it.shortcut && h("kbd", { className: "gds-menu-kbd" }, it.shortcut));
-		}));
+			style,
+			onKeyDown
+		}, items.map((item, index) => renderMenuItem(item, index, onClose)));
 	}
 	// react/components/ContextMenu/ContextMenu.ts
-	function ContextMenu(p) {
-		const [pos, setPos] = useState(p.defaultPosition || null);
-		const anchor = useRef(null), area = useRef(null);
-		useDismiss(anchor, !!pos, () => {
-			setPos(null);
-		});
+	function ContextMenu(props) {
+		var _position$isUser;
+		const { children, className, defaultPosition, items, label } = props;
+		const [position, setPosition] = useState(defaultPosition || null);
+		const anchorRef = useRef(null);
+		const areaRef = useRef(null);
+		function onClose() {
+			setPosition(null);
+		}
+		useDismiss(anchorRef, position !== null, onClose);
+		function onContextMenu(event) {
+			event.preventDefault();
+			if (!areaRef.current) return;
+			const rect = areaRef.current.getBoundingClientRect();
+			setPosition({
+				isUser: true,
+				x: event.clientX - rect.left,
+				y: event.clientY - rect.top
+			});
+		}
 		return h("div", {
-			className: cx("gds-context", p.className),
-			ref: area,
-			onContextMenu: (e) => {
-				e.preventDefault();
-				const r = area.current.getBoundingClientRect();
-				setPos({
-					x: e.clientX - r.left,
-					y: e.clientY - r.top,
-					user: true
-				});
-			}
-		}, p.children, pos && h("div", {
+			ref: areaRef,
+			className: cx("gds-context", className),
+			onContextMenu
+		}, children, position && h("div", {
+			ref: anchorRef,
 			className: "gds-context-anchor",
-			ref: anchor,
 			style: {
-				left: pos.x,
-				top: pos.y
+				left: position.x,
+				top: position.y
 			}
 		}, h(Menu, {
-			items: p.items,
-			autoFocus: !!pos.user,
-			label: p.label,
+			autoFocus: (_position$isUser = position.isUser) !== null && _position$isUser !== void 0 ? _position$isUser : false,
+			items,
+			label,
 			style: {
-				top: 0,
-				left: 0
+				left: 0,
+				top: 0
 			},
-			onClose: () => {
-				setPos(null);
-			}
+			onClose
 		})));
 	}
 	// react/components/DataList/DataList.ts
-	function DataList(p) {
-		return h("dl", { className: cx("gds-datalist", p.className) }, (p.items || []).map(function(it, i) {
-			return h("div", {
-				key: i,
-				className: "gds-datalist-row"
-			}, h("dt", null, it.label), h("dd", null, it.value));
-		}));
+	function renderDataListItem(item, index) {
+		const { label, value } = item;
+		return h("div", {
+			key: index,
+			className: "gds-datalist-row"
+		}, h("dt", null, label), h("dd", null, value));
+	}
+	function DataList(props) {
+		const { className, items: itemsProp } = props;
+		const items = itemsProp || [];
+		return h("dl", { className: cx("gds-datalist", className) }, items.map(renderDataListItem));
 	}
 	// react/components/DayView/DayView.ts
-	function DayView(p) {
-		const t = useT(), locale = useLocale(p.locale), now = useSchedNow(p.now);
-		const d = schedDay(schedDate(p.date) || /* @__PURE__ */ new Date());
-		const wd = new Intl.DateTimeFormat(locale, { weekday: "short" }), dn = new Intl.DateTimeFormat(locale, { day: "numeric" });
+	function DayView(props) {
+		const { date: dateProp, events, label, locale: localeProp, now: nowProp, resources } = props;
+		const t = useT();
+		const locale = useLocale(localeProp);
+		const now = useSchedNow(nowProp);
+		const day = schedDay(schedDate(dateProp) || /* @__PURE__ */ new Date());
+		const weekdayFormat = new Intl.DateTimeFormat(locale, { weekday: "short" });
+		const dayNumberFormat = new Intl.DateTimeFormat(locale, { day: "numeric" });
 		const full = new Intl.DateTimeFormat(locale, {
-			weekday: "long",
 			day: "numeric",
-			month: "long"
-		}).format(d);
-		const today = sameDay(d, now), resources = p.resources;
-		const cols = resources && resources.length ? resources.map(function(r) {
+			month: "long",
+			weekday: "long"
+		}).format(day);
+		const isToday = sameDay(day, now);
+		let cols;
+		function getResourceCol(resource) {
 			return {
-				key: String(r.id),
-				date: d,
-				rid: r.id,
-				today,
-				aria: r.name + ", " + full,
-				head: h("span", { className: "gds-sched-res" }, h("span", { className: "gds-sched-res-name" }, r.name), r.sub && h("span", { className: "gds-sched-res-sub" }, r.sub))
+				aria: resource.name + ", " + full,
+				date: day,
+				head: h("span", { className: "gds-sched-res" }, h("span", { className: "gds-sched-res-name" }, resource.name), resource.sub && h("span", { className: "gds-sched-res-sub" }, resource.sub)),
+				key: String(resource.id),
+				rid: resource.id,
+				today: isToday
 			};
-		}) : [{
-			key: toISO(d),
-			date: d,
-			today,
+		}
+		if (resources === null || resources === void 0 ? void 0 : resources.length) cols = resources.map(getResourceCol);
+		else cols = [{
 			aria: full,
-			head: h(react.Fragment, null, h("span", { className: "gds-sched-wd" }, wd.format(d)), h("span", { className: "gds-sched-dn gds-tnum" }, dn.format(d)))
+			date: day,
+			head: h(react.Fragment, null, h("span", { className: "gds-sched-wd" }, weekdayFormat.format(day)), h("span", { className: "gds-sched-dn gds-tnum" }, dayNumberFormat.format(day))),
+			key: toISO(day),
+			today: isToday
 		}];
 		return h(SchedGrid, {
-			...p,
+			...props,
 			cols,
-			items: schedNorm(p.events),
-			now,
-			label: p.label || t("schedule.dayLabel", "Day schedule")
+			items: schedNorm(events),
+			label: label || t("schedule.dayLabel", "Day schedule"),
+			now
 		});
 	}
 	// core/lib/files.ts
 	function saveFile(data, filename) {
 		const url = typeof data === "string" ? data : URL.createObjectURL(data);
-		const a = document.createElement("a");
-		a.href = url;
-		a.download = filename || "";
-		a.rel = "noopener";
-		a.style.display = "none";
-		document.body.appendChild(a);
-		a.click();
-		a.remove();
+		const link = document.createElement("a");
+		link.href = url;
+		link.download = filename || "";
+		link.rel = "noopener";
+		link.style.display = "none";
+		document.body.appendChild(link);
+		link.click();
+		link.remove();
 		if (typeof data !== "string") setTimeout(() => {
 			URL.revokeObjectURL(url);
 		}, 1e3);
 	}
-	function fileSize(b) {
-		if (b < 1024) return b + " B";
-		if (b < 1048576) return (b / 1024).toFixed(b < 10240 ? 1 : 0) + " KB";
-		return (b / 1048576).toFixed(1) + " MB";
+	function fileSize(bytes) {
+		if (bytes < 1024) return bytes + " B";
+		if (bytes < 1048576) return (bytes / 1024).toFixed(bytes < 10240 ? 1 : 0) + " KB";
+		return (bytes / 1048576).toFixed(1) + " MB";
 	}
 	function fileAccept(accept) {
-		const rules = Array.isArray(accept) ? accept.map((s) => String(s).trim().toLowerCase()).filter((r) => r && r !== "*" && r !== "*/*") : [];
+		let rules = [];
+		if (Array.isArray(accept)) rules = accept.map((rule) => String(rule).trim().toLowerCase()).filter((rule) => rule && rule !== "*" && rule !== "*/*");
+		function allows(file) {
+			if (!rules.length) return true;
+			const name = file.name.toLowerCase();
+			const type = (file.type || "").toLowerCase();
+			return rules.some((rule) => {
+				if (rule.charAt(0) === ".") return name.slice(-rule.length) === rule;
+				if (rule.slice(-2) === "/*") return type.indexOf(rule.slice(0, -1)) === 0;
+				return type === rule;
+			});
+		}
 		return {
-			attr: rules.length ? rules.join(",") : void 0,
-			allows(file) {
-				if (!rules.length) return true;
-				const name = file.name.toLowerCase(), type = (file.type || "").toLowerCase();
-				return rules.some((r) => {
-					if (r.charAt(0) === ".") return name.slice(-r.length) === r;
-					if (r.slice(-2) === "/*") return type.indexOf(r.slice(0, -1)) === 0;
-					return type === r;
-				});
-			}
+			allows,
+			attr: rules.length ? rules.join(",") : void 0
 		};
 	}
 	function fileSame(a, b) {
-		return a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
+		const isSameName = a.name === b.name;
+		const isSameSize = a.size === b.size;
+		const isSameDate = a.lastModified === b.lastModified;
+		return isSameName && isSameSize && isSameDate;
 	}
-	function fileList(v) {
-		return v == null ? [] : Array.isArray(v) ? v : [v];
+	function fileList(value) {
+		if (value == null) return [];
+		if (Array.isArray(value)) return value;
+		return [value];
 	}
 	// react/components/DownloadButton/DownloadButton.ts
-	function DownloadButton(p) {
+	const DOWNLOAD_ICON = {
+		done: "check",
+		error: "refresh",
+		idle: "download",
+		working: "download"
+	};
+	function DownloadButton(props) {
+		const { children, className, disabled, errorText, filename, href, progress, size, sizeLabel, variant, onDownload } = props;
 		const t = useT();
-		const auto = useId();
+		const baseId = useId();
 		const [status, setStatus] = useState("idle");
-		const alive = useRef(true), timer = useRef(0);
+		const isAliveRef = useRef(true);
+		const timerRef = useRef(0);
+		const isWorking = status === "working";
+		const hasProgress = progress !== void 0 && progress !== null;
+		const errorId = `${baseId}-e`;
 		useEffect(() => {
-			alive.current = true;
+			isAliveRef.current = true;
 			return () => {
-				alive.current = false;
-				clearTimeout(timer.current);
+				isAliveRef.current = false;
+				clearTimeout(timerRef.current);
 			};
 		}, []);
 		function finish() {
 			setStatus("done");
-			clearTimeout(timer.current);
-			timer.current = setTimeout(() => {
-				if (alive.current) setStatus("idle");
+			clearTimeout(timerRef.current);
+			timerRef.current = setTimeout(() => {
+				if (isAliveRef.current) setStatus("idle");
 			}, 2e3);
 		}
 		function run() {
-			if (status === "working") return;
-			if (p.onDownload) {
+			if (isWorking) return;
+			if (onDownload) {
 				setStatus("working");
-				Promise.resolve().then(p.onDownload).then((data) => {
-					if (data != null) saveFile(data, p.filename);
-					if (alive.current) finish();
+				Promise.resolve().then(onDownload).then((data) => {
+					if (data !== void 0 && data !== null) saveFile(data, filename);
+					if (isAliveRef.current) finish();
 				}, () => {
-					if (alive.current) setStatus("error");
+					if (isAliveRef.current) setStatus("error");
 				});
-			} else if (p.href) {
-				saveFile(p.href, p.filename);
+				return;
+			}
+			if (href) {
+				saveFile(href, filename);
 				finish();
 			}
 		}
-		const working = status === "working", pr = p.progress;
-		const label = status === "done" ? t("download.done") : status === "error" ? t("download.retry") : working && pr != null ? t("download.progress", { n: Math.round(pr) }) : p.children || t("download.label");
-		return h("span", { className: cx("gds-dl", p.className) }, h(Button, {
-			variant: p.variant,
-			size: p.size,
-			disabled: p.disabled,
-			loading: working,
-			onClick: run,
-			icon: status === "done" ? "check" : status === "error" ? "refresh" : "download",
+		function getLabel() {
+			if (status === "done") return t("download.done");
+			if (status === "error") return t("download.retry");
+			if (isWorking && hasProgress) return t("download.progress", { n: Math.round(progress) });
+			return children || t("download.label");
+		}
+		const label = getLabel();
+		return h("span", { className: cx("gds-dl", className) }, h(Button, {
+			"aria-describedby": status === "error" ? errorId : void 0,
 			className: "gds-dl-btn",
-			"aria-describedby": status === "error" ? auto + "-e" : void 0
-		}, h("span", null, label), status === "idle" && p.sizeLabel && h("span", { className: "gds-dl-size gds-mono" }, p.sizeLabel), working && pr != null && h("span", {
-			className: "gds-dl-bar",
+			disabled,
+			icon: DOWNLOAD_ICON[status],
+			loading: isWorking,
+			size,
+			variant,
+			onClick: run
+		}, h("span", null, label), status === "idle" && sizeLabel && h("span", { className: "gds-dl-size gds-mono" }, sizeLabel), isWorking && hasProgress && h("span", {
 			"aria-hidden": true,
-			style: { width: Math.max(0, Math.min(100, pr)) + "%" }
+			className: "gds-dl-bar",
+			style: { width: `${Math.max(0, Math.min(100, progress))}%` }
 		})), status === "error" && h("span", {
-			id: auto + "-e",
 			className: "gds-error",
+			id: errorId,
 			role: "alert"
-		}, p.errorText || t("download.failed")), h("span", {
-			className: "gds-sr",
-			"aria-live": "polite"
+		}, errorText || t("download.failed")), h("span", {
+			"aria-live": "polite",
+			className: "gds-sr"
 		}, status === "done" ? t("download.done") : ""));
 	}
 	// react/components/DropdownMenu/DropdownMenu.ts
-	function DropdownMenu(p) {
-		const [open, setOpen] = useState(!!p.defaultOpen);
-		const wrap = useRef(null), btn = useRef(null), userOpen = useRef(false);
-		useDismiss(wrap, open, () => {
-			setOpen(false);
-		});
-		function close(refocus) {
-			setOpen(false);
-			if (refocus && btn.current) btn.current.focus();
+	const DROPDOWN_MENU_OPEN_KEYS = [
+		"ArrowDown",
+		"Enter",
+		" "
+	];
+	function DropdownMenu(props) {
+		const { align, "aria-label": ariaLabel, defaultOpen: defaultOpenProp, icon, items, label, size: sizeProp, variant: variantProp } = props;
+		const defaultOpen = Boolean(defaultOpenProp);
+		const size = sizeProp || "md";
+		const variant = variantProp || "secondary";
+		const [isOpen, setIsOpen] = useState(defaultOpen);
+		const wrapRef = useRef(null);
+		const buttonRef = useRef(null);
+		const isUserOpenRef = useRef(false);
+		function onDismiss() {
+			setIsOpen(false);
+		}
+		useDismiss(wrapRef, isOpen, onDismiss);
+		function close(shouldRefocus) {
+			setIsOpen(false);
+			if (shouldRefocus && buttonRef.current) buttonRef.current.focus();
 		}
 		function show() {
-			userOpen.current = true;
-			setOpen(true);
+			isUserOpenRef.current = true;
+			setIsOpen(true);
+		}
+		function onClick() {
+			if (isOpen) setIsOpen(false);
+			else show();
+		}
+		function onKeyDown(event) {
+			const isOpenKey = DROPDOWN_MENU_OPEN_KEYS.includes(event.key);
+			if (!isOpen && isOpenKey) {
+				event.preventDefault();
+				show();
+			}
 		}
 		return h("div", {
-			className: "gds-pop-wrap gds-inline",
-			ref: wrap
+			ref: wrapRef,
+			className: "gds-pop-wrap gds-inline"
 		}, h("button", {
-			type: "button",
-			ref: btn,
-			className: cx("gds-btn", "gds-btn--" + (p.variant || "secondary"), "gds-btn--" + (p.size || "md"), !p.label && "gds-btn--icon"),
+			ref: buttonRef,
+			"aria-expanded": isOpen,
 			"aria-haspopup": "menu",
-			"aria-expanded": open,
-			"aria-label": p.label ? void 0 : p["aria-label"],
-			onClick: () => {
-				if (open) setOpen(false);
-				else show();
-			},
-			onKeyDown: (e) => {
-				if (!open && [
-					"ArrowDown",
-					"Enter",
-					" "
-				].indexOf(e.key) >= 0) {
-					e.preventDefault();
-					show();
-				}
-			}
-		}, p.icon && h(Icon, { name: p.icon }), p.label, p.label && h(Icon, { name: "caret" })), open && h(Menu, {
-			items: p.items,
-			onClose: close,
-			autoFocus: userOpen.current,
-			label: p.label || p["aria-label"],
-			className: p.align === "end" ? "is-end" : ""
+			"aria-label": label ? void 0 : ariaLabel,
+			className: cx("gds-btn", `gds-btn--${variant}`, `gds-btn--${size}`, !label && "gds-btn--icon"),
+			type: "button",
+			onClick,
+			onKeyDown
+		}, icon && h(Icon, { name: icon }), label, label && h(Icon, { name: "caret" })), isOpen && h(Menu, {
+			autoFocus: isUserOpenRef.current,
+			className: align === "end" ? "is-end" : "",
+			items,
+			label: label || ariaLabel,
+			onClose: close
 		}));
 	}
 	// react/components/EmptyState/EmptyState.ts
-	function EmptyState(p) {
-		return h("div", { className: cx("gds-empty-state", p.className) }, h("span", {
-			className: "gds-empty-icon",
-			"aria-hidden": true
+	function EmptyState(props) {
+		const { action, className, description, icon: iconProp, title } = props;
+		const icon = iconProp || "inbox";
+		return h("div", { className: cx("gds-empty-state", className) }, h("span", {
+			"aria-hidden": true,
+			className: "gds-empty-icon"
 		}, h(Icon, {
-			name: p.icon || "inbox",
+			name: icon,
 			size: 20
-		})), h("p", { className: "gds-empty-title" }, p.title), p.description && h("p", { className: "gds-empty-desc" }, p.description), p.action && h("div", { className: "gds-empty-action" }, p.action));
+		})), h("p", { className: "gds-empty-title" }, title), description && h("p", { className: "gds-empty-desc" }, description), action && h("div", { className: "gds-empty-action" }, action));
 	}
 	// core/lib/flow.ts
 	function flowTrace(edges, from, dir) {
-		const seen = {}, hit = {}, stack = [from], a = dir === "down" ? "from" : "to", b = dir === "down" ? "to" : "from";
+		const seen = {};
+		const hit = {};
+		const stack = [from];
+		const source = dir === "down" ? "from" : "to";
+		const target = dir === "down" ? "to" : "from";
 		seen[from] = true;
 		while (stack.length) {
-			const cur = stack.pop();
-			edges.forEach((e, i) => {
-				if (e[a] !== cur) return;
-				hit[i] = true;
-				if (!seen[e[b]]) {
-					seen[e[b]] = true;
-					stack.push(e[b]);
+			const current = stack.pop();
+			for (const [index, edge] of edges.entries()) if (edge[source] === current) {
+				hit[index] = true;
+				if (!seen[edge[target]]) {
+					seen[edge[target]] = true;
+					stack.push(edge[target]);
 				}
-			});
+			}
 		}
 		return {
-			nodes: seen,
-			edges: hit
+			edges: hit,
+			nodes: seen
 		};
 	}
 	function flowPath(x1, y1, x2, y2) {
@@ -6740,291 +7569,335 @@
 		return "gds-flow-edge gds-flow-edge--" + (style || "solid") + " gds-flow-tone--" + (tone || "ink");
 	}
 	// react/components/FlowGraph/FlowGraph.ts
-	function FlowGraph(p) {
+	function roundFlowValue(value) {
+		return Math.round(value * 10) / 10;
+	}
+	function getFlowTabId(current, selected, byId, nodes) {
+		var _nodes$;
+		if (current !== null && byId[current]) return current;
+		if (selected !== null && byId[selected]) return selected;
+		return (_nodes$ = nodes[0]) === null || _nodes$ === void 0 ? void 0 : _nodes$.id;
+	}
+	function FlowGraph(props) {
+		const { actions, className, columns: columnsProp, defaultSelected, description, edges: edgesProp, label, legend, nodes: nodesProp, selected: selectedProp, title, onSelect } = props;
+		const columns = columnsProp || [];
+		const edges = edgesProp || [];
+		const nodes = nodesProp || [];
 		const t = useT();
-		const columns = p.columns || [], nodes = p.nodes || [], edges = p.edges || [];
-		const sv = useControlled(p.selected, p.defaultSelected), sel = sv[0] == null ? null : sv[0], setSel = sv[1];
-		const curS = useState(null), cur = curS[0], setCur = curS[1];
-		const geoS = useState(null), geo = geoS[0], setGeo = geoS[1];
-		const msgS = useState(""), msg = msgS[0], setMsg = msgS[1];
-		const inner = useRef(null), els = useRef({}), lastKey = useRef(""), prevSel = useRef(null);
+		const [selectedValue, setSelected] = useControlled(selectedProp, defaultSelected);
 		const uid = useId();
+		const [current, setCurrent] = useState(null);
+		const [geo, setGeo] = useState(null);
+		const [message, setMessage] = useState("");
+		const innerRef = useRef(null);
+		const elementsRef = useRef({});
+		const lastKeyRef = useRef("");
+		const prevSelectedRef = useRef(null);
+		const selected = selectedValue !== null && selectedValue !== void 0 ? selectedValue : null;
 		const byId = {};
-		nodes.forEach(function(n) {
-			byId[n.id] = n;
-		});
-		const colNodes = columns.map(function(c) {
-			return nodes.filter(function(n) {
-				return n.column === c.id;
-			});
-		});
-		const nodeKey = nodes.map(function(n) {
-			return n.id;
-		}).join("|");
+		for (const node of nodes) byId[node.id] = node;
+		const columnNodes = columns.map((column) => nodes.filter((node) => node.column === column.id));
+		const nodeKey = nodes.map((node) => node.id).join("|");
 		function select(id) {
-			setSel(id);
-			if (p.onSelect) p.onSelect(id);
+			setSelected(id);
+			onSelect === null || onSelect === void 0 || onSelect(id);
 		}
 		function measure() {
-			const root = inner.current;
+			const root = innerRef.current;
 			if (!root) return;
-			const r = root.getBoundingClientRect(), pos = {};
-			Object.keys(els.current).forEach(function(id) {
-				const el = els.current[id];
-				if (!el) return;
-				const b = el.getBoundingClientRect();
+			const rootBox = root.getBoundingClientRect();
+			const pos = {};
+			for (const id of Object.keys(elementsRef.current)) {
+				const element = elementsRef.current[id];
+				if (!element) continue;
+				const box = element.getBoundingClientRect();
 				pos[id] = {
-					x1: Math.round((b.left - r.left) * 10) / 10,
-					x2: Math.round((b.right - r.left) * 10) / 10,
-					y: Math.round(((b.top + b.bottom) / 2 - r.top) * 10) / 10
+					x1: roundFlowValue(box.left - rootBox.left),
+					x2: roundFlowValue(box.right - rootBox.left),
+					y: roundFlowValue((box.top + box.bottom) / 2 - rootBox.top)
 				};
-			});
+			}
 			const next = {
-				w: root.offsetWidth,
-				h: root.offsetHeight,
-				pos
-			}, key = JSON.stringify(next);
-			if (key === lastKey.current) return;
-			lastKey.current = key;
+				height: root.offsetHeight,
+				pos,
+				width: root.offsetWidth
+			};
+			const key = JSON.stringify(next);
+			if (key === lastKeyRef.current) return;
+			lastKeyRef.current = key;
 			setGeo(next);
 		}
 		useIsoLayoutEffect(measure);
-		useEffect(function() {
-			const root = inner.current;
+		useEffect(() => {
+			const root = innerRef.current;
 			if (typeof ResizeObserver === "undefined" || !root) return;
-			const ro = new ResizeObserver(measure);
-			ro.observe(root);
-			Object.keys(els.current).forEach(function(id) {
-				const el = els.current[id];
-				if (el) ro.observe(el);
-			});
-			if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
-			return function() {
-				ro.disconnect();
+			const observer = new ResizeObserver(measure);
+			const fonts = document.fonts;
+			observer.observe(root);
+			for (const id of Object.keys(elementsRef.current)) {
+				const element = elementsRef.current[id];
+				if (element) observer.observe(element);
+			}
+			if (fonts === null || fonts === void 0 ? void 0 : fonts.ready) fonts.ready.then(measure);
+			return () => {
+				observer.disconnect();
 			};
 		}, [nodeKey]);
 		let path = null;
-		if (sel != null && byId[sel]) {
-			const up = flowTrace(edges, sel, "up"), down = flowTrace(edges, sel, "down");
+		if (selected !== null && byId[selected]) {
+			const up = flowTrace(edges, selected, "up");
+			const down = flowTrace(edges, selected, "down");
 			path = {
-				nodes: {
-					...up.nodes,
-					...down.nodes
-				},
 				edges: {
 					...up.edges,
 					...down.edges
+				},
+				nodes: {
+					...up.nodes,
+					...down.nodes
 				}
 			};
 		}
-		useEffect(function() {
-			if (sel === prevSel.current) return;
-			prevSel.current = sel;
-			const n = sel != null ? byId[sel] : null;
-			if (!n) {
-				setMsg(t("flow.cleared"));
+		useEffect(() => {
+			if (selected === prevSelectedRef.current) return;
+			prevSelectedRef.current = selected;
+			const node = selected === null ? null : byId[selected];
+			if (!node) {
+				setMessage(t("flow.cleared"));
 				return;
 			}
-			const col = columns.filter(function(c) {
-				return c.id === n.column;
-			})[0];
-			const fed = [], feeds = [];
-			edges.forEach(function(e) {
-				if (e.to === n.id && byId[e.from]) fed.push(byId[e.from].title);
-				if (e.from === n.id && byId[e.to]) feeds.push(byId[e.to].title);
+			const column = columns.find((item) => item.id === node.column);
+			const fed = [];
+			const feeds = [];
+			const selectedKey = column ? "flow.selectedIn" : "flow.selected";
+			for (const edge of edges) {
+				if (edge.to === node.id && byId[edge.from]) fed.push(byId[edge.from].title);
+				if (edge.from === node.id && byId[edge.to]) feeds.push(byId[edge.to].title);
+			}
+			const selectedText = t(selectedKey, {
+				column: column === null || column === void 0 ? void 0 : column.label,
+				title: node.title
 			});
-			setMsg(t(col ? "flow.selectedIn" : "flow.selected", {
-				title: n.title,
-				column: col && col.label
-			}) + " " + (fed.length ? t("flow.fedBy", { list: fed.join(", ") }) : t("flow.noInputs")) + " " + (feeds.length ? t("flow.feeds", { list: feeds.join(", ") }) : t("flow.noOutputs")));
-		}, [sel]);
-		const tabId = cur != null && byId[cur] ? cur : sel != null && byId[sel] ? sel : nodes[0] && nodes[0].id;
+			let fedText = t("flow.noInputs");
+			let feedsText = t("flow.noOutputs");
+			if (fed.length) fedText = t("flow.fedBy", { list: fed.join(", ") });
+			if (feeds.length) feedsText = t("flow.feeds", { list: feeds.join(", ") });
+			setMessage(selectedText + " " + fedText + " " + feedsText);
+		}, [selected]);
+		const tabId = getFlowTabId(current, selected, byId, nodes);
+		const minWidth = columns.length * 160 + Math.max(0, columns.length - 1) * 40;
 		function focusNode(id) {
-			const el = els.current[id];
-			if (el) el.focus();
+			var _elementsRef$current$;
+			(_elementsRef$current$ = elementsRef.current[id]) === null || _elementsRef$current$ === void 0 || _elementsRef$current$.focus();
 		}
-		function onKeyDown(e) {
-			if (e.key === "Escape") {
-				if (sel != null) {
-					e.preventDefault();
+		function getNodeY(id) {
+			var _geo$pos$id$y, _geo$pos$id;
+			return (_geo$pos$id$y = geo === null || geo === void 0 || (_geo$pos$id = geo.pos[id]) === null || _geo$pos$id === void 0 ? void 0 : _geo$pos$id.y) !== null && _geo$pos$id$y !== void 0 ? _geo$pos$id$y : 0;
+		}
+		function onKeyDown(event) {
+			if (event.key === "Escape") {
+				if (selected !== null) {
+					event.preventDefault();
 					select(null);
 				}
 				return;
 			}
-			const t = e.target instanceof Element ? e.target.closest("[data-flow-node]") : null;
-			if (!t) return;
-			const id = t.getAttribute("data-flow-node") || "", n = byId[id];
-			if (!n) return;
-			const ci = columns.map(function(c) {
-				return c.id;
-			}).indexOf(n.column);
+			const target = event.target instanceof Element ? event.target.closest("[data-flow-node]") : null;
+			if (!target) return;
+			const id = target.getAttribute("data-flow-node") || "";
+			const node = byId[id];
+			if (!node) return;
+			const columnIndex = columns.map((column) => column.id).indexOf(node.column);
+			const isVertical = event.key === "ArrowUp" || event.key === "ArrowDown";
+			const isHorizontal = event.key === "ArrowLeft" || event.key === "ArrowRight";
+			const isEdge = event.key === "Home" || event.key === "End";
 			let next;
-			if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-				const list = colNodes[ci], i = list.indexOf(n) + (e.key === "ArrowDown" ? 1 : -1);
-				next = list[Math.max(0, Math.min(list.length - 1, i))];
-			} else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-				const step = e.key === "ArrowRight" ? 1 : -1;
-				let j = ci + step;
-				while (j >= 0 && j < columns.length && !colNodes[j].length) j += step;
-				if (j < 0 || j >= columns.length) {
-					e.preventDefault();
+			if (isVertical) {
+				const list = columnNodes[columnIndex];
+				const step = event.key === "ArrowDown" ? 1 : -1;
+				const index = list.indexOf(node) + step;
+				next = list[Math.max(0, Math.min(list.length - 1, index))];
+			} else if (isHorizontal) {
+				const step = event.key === "ArrowRight" ? 1 : -1;
+				let targetColumn = columnIndex + step;
+				while (targetColumn >= 0 && targetColumn < columns.length && !columnNodes[targetColumn].length) targetColumn += step;
+				if (targetColumn < 0 || targetColumn >= columns.length) {
+					event.preventDefault();
 					return;
 				}
 				const linked = {};
-				edges.forEach(function(ed) {
-					if (ed.from === id) linked[ed.to] = true;
-					if (ed.to === id) linked[ed.from] = true;
-				});
-				const near = colNodes[j].filter(function(c) {
-					return linked[c.id];
-				});
-				const pool = near.length ? near : colNodes[j];
-				const y = geo && geo.pos[id] ? geo.pos[id].y : 0;
-				next = pool.slice().sort(function(a, b) {
-					const ya = geo && geo.pos[a.id] ? geo.pos[a.id].y : 0, yb = geo && geo.pos[b.id] ? geo.pos[b.id].y : 0;
-					return Math.abs(ya - y) - Math.abs(yb - y);
+				for (const edge of edges) {
+					if (edge.from === id) linked[edge.to] = true;
+					if (edge.to === id) linked[edge.from] = true;
+				}
+				const near = columnNodes[targetColumn].filter((item) => linked[item.id]);
+				const pool = near.length ? near : columnNodes[targetColumn];
+				const y = getNodeY(id);
+				next = pool.slice().sort((first, second) => {
+					return Math.abs(getNodeY(first.id) - y) - Math.abs(getNodeY(second.id) - y);
 				})[0];
-			} else if (e.key === "Home" || e.key === "End") {
-				const l2 = colNodes[ci];
-				next = e.key === "Home" ? l2[0] : l2[l2.length - 1];
+			} else if (isEdge) {
+				const list = columnNodes[columnIndex];
+				next = event.key === "Home" ? list[0] : list[list.length - 1];
 			}
 			if (!next) return;
-			e.preventDefault();
+			event.preventDefault();
 			focusNode(next.id);
 		}
-		function onRootClick(e) {
-			if (sel != null && !(e.target instanceof Element && e.target.closest("[data-flow-node]"))) select(null);
+		function onRootClick(event) {
+			const isOnNode = event.target instanceof Element && event.target.closest("[data-flow-node]");
+			if (selected !== null && !isOnNode) select(null);
 		}
-		const minW = columns.length * 160 + Math.max(0, columns.length - 1) * 40;
-		const head = (p.title || p.description || p.actions) && h("header", { className: "gds-flow-head" }, h("div", { className: "gds-flow-headtext" }, p.title && h("h3", {
-			className: "gds-card-title",
-			id: uid + "-t"
-		}, p.title), p.description && h("p", { className: "gds-card-desc" }, p.description)), p.actions);
-		return h("section", {
-			className: cx("gds-flow", p.className),
-			"aria-labelledby": p.title ? uid + "-t" : void 0,
-			"aria-label": p.title ? void 0 : p.label || t("flow.label")
-		}, head, h("div", { className: "gds-flow-scroll gds-scroll" }, h("div", {
-			ref: inner,
-			className: "gds-flow-inner",
-			style: { minWidth: minW },
-			onClick: onRootClick,
-			onKeyDown
-		}, geo && h("svg", {
-			className: "gds-flow-svg",
-			width: geo.w,
-			height: geo.h,
-			viewBox: "0 0 " + geo.w + " " + geo.h,
-			"aria-hidden": true,
-			focusable: "false"
-		}, edges.map(function(e, i) {
-			const a = geo.pos[e.from], b = geo.pos[e.to];
-			if (!a || !b) return null;
-			const d = flowPath(a.x2, a.y, b.x1, b.y), solid = (e.style || "solid") === "solid";
+		function renderEdge(geoValue, edge, index) {
+			const from = geoValue.pos[edge.from];
+			const to = geoValue.pos[edge.to];
+			if (!from || !to) return null;
+			const pathData = flowPath(from.x2, from.y, to.x1, to.y);
+			const isSolid = (edge.style || "solid") === "solid";
+			const edgeClass = flowEdgeClass(edge.style, edge.tone);
 			return h("g", {
-				key: i,
-				className: cx("gds-flow-edgeg", path && !path.edges[i] && "is-dim")
+				key: index,
+				className: cx("gds-flow-edgeg", path && !path.edges[index] && "is-dim")
 			}, h("path", {
-				d,
-				className: flowEdgeClass(e.style, e.tone)
-			}), e.animated && solid && h("path", {
-				d,
-				className: "gds-flow-flow gds-flow-tone--" + (e.tone || "ink")
+				className: edgeClass,
+				d: pathData
+			}), edge.animated && isSolid && h("path", {
+				className: "gds-flow-flow gds-flow-tone--" + (edge.tone || "ink"),
+				d: pathData
 			}));
-		})), h("div", { className: "gds-flow-cols" }, columns.map(function(c, ci) {
+		}
+		function renderGraph(geoValue) {
+			return h("svg", {
+				"aria-hidden": true,
+				className: "gds-flow-svg",
+				focusable: "false",
+				height: geoValue.height,
+				viewBox: "0 0 " + geoValue.width + " " + geoValue.height,
+				width: geoValue.width
+			}, edges.map((edge, index) => renderEdge(geoValue, edge, index)));
+		}
+		function renderNode(node) {
+			const isSelected = selected === node.id;
+			function setRef(element) {
+				elementsRef.current[node.id] = element;
+			}
+			function onFocus() {
+				setCurrent(node.id);
+			}
+			function onClick() {
+				select(isSelected ? null : node.id);
+			}
+			return h("button", {
+				key: node.id,
+				ref: setRef,
+				"aria-pressed": isSelected,
+				className: cx("gds-flow-node", "gds-flow-tone--" + (node.tone || "ink"), isSelected && "is-on", path && !path.nodes[node.id] && "is-dim"),
+				"data-flow-node": node.id,
+				tabIndex: node.id === tabId ? 0 : -1,
+				type: "button",
+				onClick,
+				onFocus
+			}, node.icon && h(Icon, {
+				className: "gds-flow-nodeicon",
+				name: node.icon
+			}), h("span", { className: "gds-flow-nodetext" }, h("span", { className: "gds-flow-nodetitle" }, node.title), node.subtitle && h("span", { className: "gds-flow-nodesub" }, node.subtitle)));
+		}
+		function renderColumn(column, index) {
 			return h("div", {
-				key: c.id,
-				role: "group",
-				"aria-label": c.label,
-				className: "gds-flow-col"
-			}, h("div", { className: "gds-flow-colhead" }, c.icon && h(Icon, { name: c.icon }), h("span", null, c.label)), h("div", { className: cx("gds-flow-colbody", c.align === "start" && "is-start") }, colNodes[ci].map(function(n) {
-				const on = sel === n.id;
-				return h("button", {
-					key: n.id,
-					type: "button",
-					ref: function(el) {
-						els.current[n.id] = el;
-					},
-					"data-flow-node": n.id,
-					tabIndex: n.id === tabId ? 0 : -1,
-					"aria-pressed": on,
-					className: cx("gds-flow-node", "gds-flow-tone--" + (n.tone || "ink"), on && "is-on", path && !path.nodes[n.id] && "is-dim"),
-					onFocus: function() {
-						setCur(n.id);
-					},
-					onClick: function() {
-						select(on ? null : n.id);
-					}
-				}, n.icon && h(Icon, {
-					name: n.icon,
-					className: "gds-flow-nodeicon"
-				}), h("span", { className: "gds-flow-nodetext" }, h("span", { className: "gds-flow-nodetitle" }, n.title), n.subtitle && h("span", { className: "gds-flow-nodesub" }, n.subtitle)));
-			})));
-		})))), p.legend && p.legend.length > 0 && h("ul", { className: "gds-flow-legend" }, p.legend.map(function(l, i) {
+				key: column.id,
+				"aria-label": column.label,
+				className: "gds-flow-col",
+				role: "group"
+			}, h("div", { className: "gds-flow-colhead" }, column.icon && h(Icon, { name: column.icon }), h("span", null, column.label)), h("div", { className: cx("gds-flow-colbody", column.align === "start" && "is-start") }, columnNodes[index].map(renderNode)));
+		}
+		function renderLegendItem(item, index) {
 			return h("li", {
-				key: i,
+				key: index,
 				className: "gds-flow-legenditem"
 			}, h("svg", {
-				width: 28,
+				"aria-hidden": true,
+				focusable: "false",
 				height: 8,
 				viewBox: "0 0 28 8",
-				"aria-hidden": true,
-				focusable: "false"
+				width: 28
 			}, h("path", {
-				d: "M0,4H28",
-				className: flowEdgeClass(l.style, l.tone)
-			})), h("span", null, l.label));
-		})), h("div", {
+				className: flowEdgeClass(item.style, item.tone),
+				d: "M0,4H28"
+			})), h("span", null, item.label));
+		}
+		const head = (title || description || actions) && h("header", { className: "gds-flow-head" }, h("div", { className: "gds-flow-headtext" }, title && h("h3", {
+			className: "gds-card-title",
+			id: uid + "-t"
+		}, title), description && h("p", { className: "gds-card-desc" }, description)), actions);
+		return h("section", {
+			"aria-label": title ? void 0 : label || t("flow.label"),
+			"aria-labelledby": title ? uid + "-t" : void 0,
+			className: cx("gds-flow", className)
+		}, head, h("div", { className: "gds-flow-scroll gds-scroll" }, h("div", {
+			ref: innerRef,
+			className: "gds-flow-inner",
+			style: { minWidth },
+			onClick: onRootClick,
+			onKeyDown
+		}, geo && renderGraph(geo), h("div", { className: "gds-flow-cols" }, columns.map(renderColumn)))), legend && legend.length > 0 && h("ul", { className: "gds-flow-legend" }, legend.map(renderLegendItem)), h("div", {
+			"aria-live": "polite",
 			className: "gds-sr",
-			role: "status",
-			"aria-live": "polite"
-		}, msg));
+			role: "status"
+		}, message));
 	}
 	// react/shared/field.ts
-	function Field(p) {
-		const desc = p.error || p.hint;
+	function Field(props) {
+		const { children, className, error, hint, id, label, style } = props;
+		const description = error || hint;
 		return h("div", {
-			className: cx("gds-field", p.error && "is-invalid", p.className),
-			style: p.style
-		}, p.label && h("label", {
+			className: cx("gds-field", error && "is-invalid", className),
+			style
+		}, label && h("label", {
 			className: "gds-label",
-			id: p.id && p.id + "-label",
-			htmlFor: p.id
-		}, p.label), p.children, desc && h("div", {
-			className: p.error ? "gds-error" : "gds-hint",
-			id: p.id + "-d"
-		}, desc));
+			htmlFor: id,
+			id: id && id + "-label"
+		}, label), children, description && h("div", {
+			className: error ? "gds-error" : "gds-hint",
+			id: id + "-d"
+		}, description));
 	}
 	// react/shared/input.ts
-	function inputId(p) {
-		const auto = useId();
-		return p.id || auto;
+	function inputId(props) {
+		const autoId = useId();
+		return props.id || autoId;
 	}
-	function inputDefined(o) {
-		const r = {};
-		for (const k in o) if (o[k] !== void 0) r[k] = o[k];
-		return r;
+	function inputDefined(source) {
+		const result = {};
+		for (const [key, value] of Object.entries(source)) if (value !== void 0) result[key] = value;
+		return result;
 	}
-	function inputCall(p, name, e) {
-		const top = p;
-		const n = (p.nativeProps || {})[name], own = top[name];
-		if (n) n(e);
-		if (own) own(e);
+	function inputCall(props, name, event) {
+		var _props$nativeProps;
+		const top = props;
+		const nativeHandler = ((_props$nativeProps = props.nativeProps) !== null && _props$nativeProps !== void 0 ? _props$nativeProps : {})[name];
+		const ownHandler = top[name];
+		if (nativeHandler) nativeHandler(event);
+		if (ownHandler) ownHandler(event);
 	}
-	function inputBoth(p, name) {
-		const top = p, native = p.nativeProps || {};
-		if (!top[name] && !native[name]) return void 0;
-		return function(e) {
-			inputCall(p, name, e);
-		};
+	function inputBoth(props, name) {
+		var _props$nativeProps2;
+		const top = props;
+		const native = (_props$nativeProps2 = props.nativeProps) !== null && _props$nativeProps2 !== void 0 ? _props$nativeProps2 : {};
+		if (!top[name] && !native[name]) return;
+		function onEvent(event) {
+			inputCall(props, name, event);
+		}
+		return onEvent;
 	}
-	function inputChain(p, name, fn) {
-		const native = p.nativeProps || {};
-		return function(e) {
-			const n = native[name];
-			if (n) n(e);
-			if (!e.defaultPrevented) fn(e);
-		};
+	function inputChain(props, name, fn) {
+		var _props$nativeProps3;
+		const native = (_props$nativeProps3 = props.nativeProps) !== null && _props$nativeProps3 !== void 0 ? _props$nativeProps3 : {};
+		function onEvent(event) {
+			const nativeHandler = native[name];
+			if (nativeHandler) nativeHandler(event);
+			if (!event.defaultPrevented) fn(event);
+		}
+		return onEvent;
 	}
 	const INPUT_KEYS_MOVE = [
 		"ArrowUp",
@@ -7037,221 +7910,264 @@
 		"PageDown",
 		" "
 	];
-	function inputLockKeys(e, typeahead) {
-		if (e.ctrlKey || e.metaKey || e.altKey) return;
-		if (INPUT_KEYS_MOVE.indexOf(e.key) >= 0 || typeahead && e.key.length === 1) e.preventDefault();
+	function inputLockKeys(event, hasTypeahead) {
+		if (event.ctrlKey || event.metaKey || event.altKey) return;
+		const isMoveKey = INPUT_KEYS_MOVE.includes(event.key);
+		const isTypeKey = Boolean(hasTypeahead) && event.key.length === 1;
+		if (isMoveKey || isTypeKey) event.preventDefault();
 	}
-	function inputDescribedBy(p, id) {
+	function inputDescribedBy(props, id) {
+		var _props$nativeProps$ar, _props$nativeProps4;
+		const nativeIds = (_props$nativeProps$ar = (_props$nativeProps4 = props.nativeProps) === null || _props$nativeProps4 === void 0 ? void 0 : _props$nativeProps4["aria-describedby"]) !== null && _props$nativeProps$ar !== void 0 ? _props$nativeProps$ar : "";
+		const ownIds = Boolean(props.error || props.hint) ? [id + "-d"] : [];
 		const ids = [];
-		(p.nativeProps && p.nativeProps["aria-describedby"] || "").split(/\s+/).concat(p.error || p.hint ? [id + "-d"] : []).forEach(function(x) {
-			if (x && ids.indexOf(x) < 0) ids.push(x);
-		});
-		return ids.length ? ids.join(" ") : void 0;
+		for (const item of nativeIds.split(/\s+/).concat(ownIds)) if (item && !ids.includes(item)) ids.push(item);
+		if (ids.length === 0) return;
+		return ids.join(" ");
 	}
-	function inputAttrs(p, id, defaults) {
+	function inputAttrs(props, id, defaults) {
+		const describedBy = inputDescribedBy(props, id);
+		const onBlur = inputBoth(props, "onBlur");
+		const onFocus = inputBoth(props, "onFocus");
+		const onKeyDown = inputBoth(props, "onKeyDown");
+		const defined = inputDefined({
+			"aria-describedby": describedBy,
+			"aria-invalid": props.error ? true : void 0,
+			"aria-label": props["aria-label"],
+			"aria-readonly": props.locked || void 0,
+			autoComplete: props.autoComplete,
+			autoFocus: props.autoFocus,
+			"data-testid": props["data-testid"],
+			disabled: props.disabled || void 0,
+			id,
+			maxLength: props.maxLength,
+			minLength: props.minLength,
+			name: props.name,
+			placeholder: props.placeholder,
+			readOnly: props.locked || void 0,
+			required: props.required || void 0,
+			onBlur,
+			onFocus,
+			onKeyDown
+		});
 		return {
 			...defaults,
-			...p.nativeProps,
-			...inputDefined({
-				id,
-				name: p.name,
-				placeholder: p.placeholder,
-				autoFocus: p.autoFocus,
-				autoComplete: p.autoComplete,
-				maxLength: p.maxLength,
-				minLength: p.minLength,
-				required: p.required || void 0,
-				disabled: p.disabled || void 0,
-				readOnly: p.locked || void 0,
-				"aria-readonly": p.locked || void 0,
-				"aria-label": p["aria-label"],
-				"data-testid": p["data-testid"],
-				"aria-invalid": p.error ? true : void 0,
-				"aria-describedby": inputDescribedBy(p, id),
-				onBlur: inputBoth(p, "onBlur"),
-				onFocus: inputBoth(p, "onFocus"),
-				onKeyDown: inputBoth(p, "onKeyDown")
-			})
+			...props.nativeProps,
+			...defined
 		};
 	}
-	function inputGroupAttrs(p, id) {
+	function inputGroupAttrs(props, id) {
 		return {
-			...inputAttrs(p, id),
-			name: void 0,
-			placeholder: void 0,
+			...inputAttrs(props, id),
+			"aria-readonly": void 0,
 			autoComplete: void 0,
 			autoFocus: void 0,
-			required: void 0,
+			name: void 0,
+			placeholder: void 0,
 			readOnly: void 0,
-			"aria-readonly": void 0
+			required: void 0
 		};
 	}
-	function inputGroupStop(opts, isOn) {
+	function inputGroupStop(options, isOn) {
 		let first = -1;
-		for (let i = 0; i < opts.length; i++) {
-			if (opts[i].disabled) continue;
-			if (isOn(opts[i].value)) return i;
-			if (first < 0) first = i;
+		for (let index = 0; index < options.length; index++) {
+			const option = options[index];
+			if (!option.disabled) {
+				if (isOn(option.value)) return index;
+				if (first < 0) first = index;
+			}
 		}
 		return first;
 	}
-	function inputWrap(p, id, body, cls) {
+	function inputWrap(props, id, body, cls) {
 		return h(Field, {
+			className: cx(cls, props.size === "sm" && "gds-size-sm", props.size === "lg" && "gds-size-lg", props.locked && "is-locked", props.className),
+			error: props.error,
+			hint: props.hint,
 			id,
-			label: p.label,
-			hint: p.hint,
-			error: p.error,
-			style: p.style,
-			className: cx(cls, p.size === "sm" && "gds-size-sm", p.size === "lg" && "gds-size-lg", p.locked && "is-locked", p.className)
+			label: props.label,
+			style: props.style
 		}, body);
 	}
 	function inputAddon(node) {
 		return h("span", { className: "gds-addon" }, node);
 	}
-	function inputBox(p, control, lead, trail) {
-		const l = p.prefix ? inputAddon(p.prefix) : lead, r = p.suffix ? inputAddon(p.suffix) : null;
-		if (!l && !r && !trail) return control;
-		return h("div", { className: "gds-affix" }, l, control, r, trail);
+	function inputBox(props, control, lead, trail) {
+		const left = props.prefix ? inputAddon(props.prefix) : lead;
+		const right = props.suffix ? inputAddon(props.suffix) : null;
+		if (!left && !right && !trail) return control;
+		return h("div", { className: "gds-affix" }, left, control, right, trail);
 	}
-	function inputHidden(name, value, disabled) {
+	function inputHidden(name, value, isDisabled) {
 		if (!name) return null;
-		return (Array.isArray(value) ? value : [value]).map(function(v, i) {
+		return (Array.isArray(value) ? value : [value]).map((item, index) => {
 			return h("input", {
-				key: i,
-				type: "hidden",
+				key: index,
+				disabled: isDisabled || void 0,
 				name,
-				value: v == null ? "" : String(v),
-				disabled: disabled || void 0
+				type: "hidden",
+				value: item == null ? "" : String(item)
 			});
 		});
 	}
 	function inputRef(ref, own) {
-		return react.useCallback(function(el) {
-			own.current = el;
-			if (typeof ref === "function") ref(el);
-			else if (ref) ref.current = el;
+		return react.useCallback((element) => {
+			own.current = element;
+			if (typeof ref === "function") ref(element);
+			else if (ref) ref.current = element;
 		}, [ref]);
 	}
-	function inputText(p, ref, cfg) {
-		const id = inputId(p);
-		const vs = useControlled(p.value, p.defaultValue == null ? "" : p.defaultValue), value = vs[0], setValue = vs[1];
-		const bs = useState(false), blurred = bs[0], setBlurred = bs[1];
-		const own = useRef(null), setRef = inputRef(ref, own);
-		const bad = cfg.check && value && !p.locked && !cfg.check(value) ? cfg.message : "";
-		inputReport(p, bad);
-		const q = bad && blurred && !p.error ? {
-			...p,
-			error: bad
-		} : p;
-		const ctx = {
-			value,
-			set: function(v) {
-				setValue(v);
-				if (p.onValueChange) p.onValueChange(v);
-			},
-			focus: function() {
-				if (own.current) own.current.focus();
-			}
-		};
-		const el = h(cfg.tag || "input", {
-			...inputAttrs(q, id, cfg.attrs),
-			ref: setRef,
-			value,
-			className: cx("gds-input", cfg.cls),
-			onChange: function(e) {
-				if (p.locked) return;
-				setValue(e.target.value);
-				inputCall(p, "onChange", e);
-				if (p.onValueChange) p.onValueChange(e.target.value);
-			},
-			onBlur: function(e) {
-				setBlurred(true);
-				inputCall(p, "onBlur", e);
-			},
-			onKeyDown: function(e) {
-				inputCall(p, "onKeyDown", e);
-				if (cfg.keydown && !p.locked && !p.disabled) cfg.keydown(e, ctx);
-			}
-		});
-		return inputWrap(q, id, cfg.tag === "textarea" ? el : inputBox(q, el, cfg.lead && cfg.lead(ctx), cfg.trail && cfg.trail(ctx)), cfg.wrap);
-	}
-	function inputRules(p) {
-		const r = {};
-		function on(v) {
-			return v != null && v !== false;
+	function inputText(props, ref, config) {
+		var _props$defaultValue;
+		const { check, keydown, lead, tag: tagProp, trail } = config;
+		const tag = tagProp || "input";
+		const id = inputId(props);
+		const [value, setValue] = useControlled(props.value, (_props$defaultValue = props.defaultValue) !== null && _props$defaultValue !== void 0 ? _props$defaultValue : "");
+		const [isBlurred, setIsBlurred] = useState(false);
+		const ownRef = useRef(null);
+		const setRef = inputRef(ref, ownRef);
+		const message = Boolean(check && value && !props.locked && !check(value)) ? config.message : "";
+		const hasFormatError = Boolean(message) && isBlurred && !props.error;
+		inputReport(props, message);
+		const hostProps = hasFormatError ? {
+			...props,
+			error: message
+		} : props;
+		const attrs = inputAttrs(hostProps, id, config.attrs);
+		function setText(next) {
+			setValue(next);
+			if (props.onValueChange) props.onValueChange(next);
 		}
-		if (on(p.required)) r.required = p.required;
-		if (on(p.minLength)) r.minLength = p.minLength;
-		if (on(p.maxLength)) r.maxLength = p.maxLength;
-		if (on(p.min)) r.min = p.min;
-		if (on(p.max)) r.max = p.max;
-		if (on(p.validate)) r.validate = p.validate;
-		return r;
-	}
-	function inputReport(p, message) {
-		if (p.formEntry) p.formEntry.builtin = message || "";
-	}
-	function inputField(render, cfg) {
-		const o = cfg || {};
-		const empty = o.empty;
-		const Plain = react.forwardRef(function(p, ref) {
-			return render(p, ref);
+		function focusInput() {
+			if (ownRef.current) ownRef.current.focus();
+		}
+		const context = {
+			focus: focusInput,
+			set: setText,
+			value
+		};
+		function onChange(event) {
+			if (props.locked) return;
+			setValue(event.target.value);
+			inputCall(props, "onChange", event);
+			if (props.onValueChange) props.onValueChange(event.target.value);
+		}
+		function onBlur(event) {
+			setIsBlurred(true);
+			inputCall(props, "onBlur", event);
+		}
+		function onKeyDown(event) {
+			inputCall(props, "onKeyDown", event);
+			if (keydown && !props.locked && !props.disabled) keydown(event, context);
+		}
+		const element = h(tag, {
+			...attrs,
+			ref: setRef,
+			className: cx("gds-input", config.cls),
+			value,
+			onBlur,
+			onChange,
+			onKeyDown
 		});
-		const Bound = react.forwardRef(function InputBound(props, ref) {
-			const p = props;
+		if (tag === "textarea") return inputWrap(hostProps, id, element, config.wrap);
+		return inputWrap(hostProps, id, inputBox(hostProps, element, lead === null || lead === void 0 ? void 0 : lead(context), trail === null || trail === void 0 ? void 0 : trail(context)), config.wrap);
+	}
+	function isInputRuleSet(value) {
+		return value != null && value !== false;
+	}
+	function inputRules(props) {
+		const rules = {};
+		if (isInputRuleSet(props.required)) rules.required = props.required;
+		if (isInputRuleSet(props.minLength)) rules.minLength = props.minLength;
+		if (isInputRuleSet(props.maxLength)) rules.maxLength = props.maxLength;
+		if (isInputRuleSet(props.min)) rules.min = props.min;
+		if (isInputRuleSet(props.max)) rules.max = props.max;
+		if (isInputRuleSet(props.validate)) rules.validate = props.validate;
+		return rules;
+	}
+	function inputReport(props, message) {
+		if (props.formEntry) props.formEntry.builtin = message || "";
+	}
+	function inputField(render, config) {
+		const { empty, pick } = config || {};
+		const Plain = react.forwardRef((props, ref) => render(props, ref));
+		const Bound = react.forwardRef(function InputBound(rawProps, ref) {
+			const props = rawProps;
 			const t = useT();
-			const f = useFormField({
-				name: p.name || "",
-				id: p.id,
-				value: p.value,
-				defaultValue: p.defaultValue,
-				rules: inputRules(p),
-				label: typeof p.label === "string" ? p.label : void 0,
-				pick: o.pick,
-				empty: typeof empty === "function" ? function() {
-					return empty(p);
-				} : empty
+			const rules = inputRules(props);
+			const label = typeof props.label === "string" ? props.label : void 0;
+			function getEmpty() {
+				return empty(props);
+			}
+			const field = useFormField({
+				defaultValue: props.defaultValue,
+				empty: typeof empty === "function" ? getEmpty : empty,
+				id: props.id,
+				label,
+				name: props.name || "",
+				pick,
+				rules,
+				value: props.value
 			});
+			const hint = field.checking ? t("form.checking", "Checking...") : props.hint;
+			function onValueChange(value) {
+				field.setValue(value);
+				if (props.onValueChange) props.onValueChange(value);
+			}
+			function onBlur(event) {
+				field.onBlur();
+				if (props.onBlur) props.onBlur(event);
+			}
 			return render({
-				...p,
-				id: f.id,
-				name: f.name,
-				value: f.value,
+				...props,
 				defaultValue: void 0,
+				disabled: field.disabled || props.disabled,
+				error: field.error || props.error,
+				formEntry: field.entry,
+				hint,
+				id: field.id,
+				name: field.name,
 				validate: void 0,
-				formEntry: f.entry,
-				error: f.error || p.error,
-				hint: f.checking ? t("form.checking", "Checking...") : p.hint,
-				disabled: f.disabled || p.disabled,
-				onValueChange: function(v) {
-					f.setValue(v);
-					if (p.onValueChange) p.onValueChange(v);
-				},
-				onBlur: function(e) {
-					f.onBlur();
-					if (p.onBlur) p.onBlur(e);
-				}
+				value: field.value,
+				onBlur,
+				onValueChange
 			}, ref);
 		});
-		return react.forwardRef(function InputField(p, ref) {
-			const bound = !!react.useContext(FormCtx) && !!p.name;
-			return h(bound ? Bound : Plain, {
-				...p,
+		return react.forwardRef(function InputField(props, ref) {
+			const Component = Boolean(react.useContext(FormCtx)) && Boolean(props.name) ? Bound : Plain;
+			return h(Component, {
+				...props,
 				ref
 			});
 		});
 	}
 	// react/components/Input/Input.ts
-	const Input = inputField(function Input(p, ref) {
-		return inputText(p, ref, { attrs: { type: "text" } });
-	}, { empty: "" });
-	// react/components/Form/Form.ts
-	function formNeed(name) {
-		const s = react.useContext(FormCtx);
-		if (!s) throw new Error(name + " must be used inside Form");
-		return s;
+	function InputField(props, ref) {
+		return inputText(props, ref, { attrs: { type: "text" } });
 	}
-	function formKit() {
+	const Input = inputField(InputField, { empty: "" });
+	// react/components/Form/Form.ts
+	const FORM_OMITTED_PROPS = [
+		"children",
+		"className",
+		"initialValues",
+		"onSubmit",
+		"schema",
+		"validate",
+		"validateDelay"
+	];
+	function useFormStore(name) {
+		const store = react.useContext(FormCtx);
+		if (!store) throw new Error(`${name} must be used inside Form`);
+		return store;
+	}
+	function useFormScope() {
+		return react.useContext(FormScopeCtx) || {
+			initial: {},
+			prefix: ""
+		};
+	}
+	function getFormKit() {
 		return {
 			Input,
 			Scope: FormScope,
@@ -7259,246 +8175,238 @@
 			useField
 		};
 	}
-	function FormSummary(p) {
-		const s = p.s, t = useT();
-		formUse(s, function() {
-			const l = formErrorList(s);
-			return {
-				n: l.length,
-				key: l.map(function(x) {
-					return x.e.path + x.msg;
-				}).join("|"),
-				formError: s.formError,
-				slots: s.slots,
-				submitCount: s.submitCount
-			};
-		}, "*");
-		const list = formErrorList(s);
-		const showList = s.submitCount > 0 && list.length >= 3;
-		if (!(showList || !!s.formError && s.slots === 0)) return null;
-		return h(Alert, {
-			tone: "danger",
-			className: "gds-form-summary",
-			title: showList ? gridFmt(t("form.summary.title", "Fix {n} errors to continue"), { n: list.length }) : void 0
-		}, showList && s.formError && s.slots === 0 && h("p", { className: "gds-form-summary-msg" }, s.formError), showList && h("ul", { className: "gds-form-summary-list" }, list.map(function(x) {
-			return h("li", { key: x.e.path }, h("a", {
-				className: "gds-link",
-				href: "#" + x.e.id,
-				onClick: function(ev) {
-					ev.preventDefault();
-					formFocus(s, x.e);
-				}
-			}, x.e.label + ": " + x.msg));
-		})), !showList && s.formError);
+	function getFormListMoved(entries, key, to) {
+		const index = entries.findIndex((entry) => entry.key === key);
+		if (index < 0 || to < 0 || to >= entries.length) return entries;
+		const moved = entries.slice();
+		const entry = moved.splice(index, 1)[0];
+		moved.splice(to, 0, entry);
+		return moved;
 	}
-	function Form(p) {
+	function FormSummary(props) {
+		const { store } = props;
 		const t = useT();
-		const box = useRef(null);
-		if (!box.current) box.current = formStore();
-		const s = box.current;
-		const ks = useState(0), key = ks[0], setKey = ks[1];
-		if (!s.setForm) s.setForm = function(el) {
-			s.form = el;
+		function getSnapshot() {
+			const list = formErrorList(store);
+			return {
+				formError: store.formError,
+				key: list.map((item) => item.e.path + item.msg).join("|"),
+				n: list.length,
+				slots: store.slots,
+				submitCount: store.submitCount
+			};
+		}
+		formUse(store, getSnapshot, "*");
+		const list = formErrorList(store);
+		const showList = store.submitCount > 0 && list.length >= 3;
+		const hasLoneError = Boolean(store.formError) && store.slots === 0;
+		if (!(showList || hasLoneError)) return null;
+		function renderError(item) {
+			function onClick(event) {
+				event.preventDefault();
+				formFocus(store, item.e);
+			}
+			return h("li", { key: item.e.path }, h("a", {
+				className: "gds-link",
+				href: `#${item.e.id}`,
+				onClick
+			}, `${item.e.label}: ${item.msg}`));
+		}
+		const title = t("form.summary.title", "Fix {n} errors to continue");
+		const hasMessage = showList && store.formError && store.slots === 0;
+		return h(Alert, {
+			className: "gds-form-summary",
+			title: showList ? gridFmt(title, { n: list.length }) : void 0,
+			tone: "danger"
+		}, hasMessage && h("p", { className: "gds-form-summary-msg" }, store.formError), showList && h("ul", { className: "gds-form-summary-list" }, list.map(renderError)), !showList && store.formError);
+	}
+	function Form(props) {
+		const { children, className, initialValues, schema } = props;
+		const t = useT();
+		const [key, setKey] = useState(0);
+		const storeRef = useRef(null);
+		if (!storeRef.current) storeRef.current = formStore();
+		const store = storeRef.current;
+		if (!store.setForm) store.setForm = (element) => {
+			store.form = element;
 		};
-		s.props = p;
-		s.t = t;
-		s.shape = p.schema ? p.schema.shape : null;
-		s.std = p.schema ? p.schema.std : null;
-		s.onReset = function() {
-			setKey(function(n) {
-				return n + 1;
-			});
+		store.props = props;
+		store.t = t;
+		store.shape = schema ? schema.shape : null;
+		store.std = schema ? schema.std : null;
+		store.onReset = () => {
+			setKey((current) => current + 1);
 		};
-		useEffect(function() {
-			s.dead = false;
-			return function() {
-				s.dead = true;
-				formClearTimers(s);
-				s.gen++;
+		useEffect(() => {
+			store.dead = false;
+			return () => {
+				store.dead = true;
+				formClearTimers(store);
+				store.gen++;
 			};
 		}, []);
-		const rest = omit(p, [
-			"initialValues",
-			"validate",
-			"onSubmit",
-			"validateDelay",
-			"children",
-			"className",
-			"schema"
-		]);
-		return h(FormCtx.Provider, { value: s }, h(FormScopeCtx.Provider, { value: {
-			prefix: "",
-			initial: p.initialValues || {}
+		function onSubmit(event) {
+			formSubmit(store, event);
+		}
+		const rest = omit(props, FORM_OMITTED_PROPS);
+		return h(FormCtx.Provider, { value: store }, h(FormScopeCtx.Provider, { value: {
+			initial: initialValues || {},
+			prefix: ""
 		} }, h("form", {
 			noValidate: true,
 			...rest,
-			className: cx("gds-form", p.className),
-			onSubmit: function(e) {
-				formSubmit(s, e);
-			},
-			ref: s.setForm
-		}, h(FormSummary, { s }), h(react.Fragment, { key }, p.children))));
+			ref: store.setForm,
+			className: cx("gds-form", className),
+			onSubmit
+		}, h(FormSummary, { store }), h(react.Fragment, { key }, children))));
 	}
-	function FormSubmit(p) {
-		const s = formNeed("Form.Submit"), t = useT();
-		const st = formUse(s, function() {
-			return { submitting: s.submitting };
-		}, "*");
+	function FormSubmit(props) {
+		const { children, disabled, loading, ...rest } = props;
+		const store = useFormStore("Form.Submit");
+		const t = useT();
+		const state = formUse(store, () => ({ submitting: store.submitting }), "*");
 		return h(Button, {
 			type: "submit",
 			variant: "primary",
-			...omit(p, ["children", "disabled"]),
-			loading: st.submitting || p.loading,
-			disabled: p.disabled
-		}, p.children == null ? t("form.submit", "Submit") : p.children);
+			...rest,
+			disabled,
+			loading: state.submitting || loading
+		}, children !== null && children !== void 0 ? children : t("form.submit", "Submit"));
 	}
-	function FormResetButton(p) {
-		const s = formNeed("Form.Reset"), t = useT();
-		const st = formUse(s, function() {
-			return { submitting: s.submitting };
-		}, "*");
+	function FormResetButton(props) {
+		const { children, disabled, onClick, ...rest } = props;
+		const store = useFormStore("Form.Reset");
+		const t = useT();
+		const state = formUse(store, () => ({ submitting: store.submitting }), "*");
+		function onResetClick(event) {
+			if (onClick) onClick(event);
+			formReset(store);
+		}
 		return h(Button, {
 			type: "button",
-			...omit(p, [
-				"children",
-				"onClick",
-				"disabled"
-			]),
-			disabled: st.submitting || p.disabled,
-			onClick: function(e) {
-				if (p.onClick) p.onClick(e);
-				formReset(s);
-			}
-		}, p.children == null ? t("form.reset", "Reset") : p.children);
+			...rest,
+			disabled: state.submitting || disabled,
+			onClick: onResetClick
+		}, children !== null && children !== void 0 ? children : t("form.reset", "Reset"));
 	}
-	function FormError(p) {
-		const s = formNeed("Form.Error");
-		const st = formUse(s, function() {
-			return { formError: s.formError };
-		}, "*");
-		useEffect(function() {
-			s.slots++;
-			formNotify(s, null);
-			return function() {
-				s.slots--;
-				formNotify(s, null);
+	function FormError(props) {
+		const { className } = props;
+		const store = useFormStore("Form.Error");
+		const state = formUse(store, () => ({ formError: store.formError }), "*");
+		useEffect(() => {
+			store.slots++;
+			formNotify(store, null);
+			return () => {
+				store.slots--;
+				formNotify(store, null);
 			};
 		}, []);
-		return st.formError ? h(Alert, {
-			tone: "danger",
-			className: cx("gds-form-error", p.className)
-		}, st.formError) : null;
+		if (!state.formError) return null;
+		return h(Alert, {
+			className: cx("gds-form-error", className),
+			tone: "danger"
+		}, state.formError);
 	}
-	const FormScope = function FormScope(p) {
-		const sc = react.useContext(FormScopeCtx) || {
-			prefix: "",
-			initial: {}
-		};
+	function FormScope(props) {
+		const { children, name } = props;
+		const scope = useFormScope();
 		const inner = {
-			prefix: formJoin(sc.prefix, p.name),
-			initial: formGet(sc.initial, p.name) || {}
+			initial: formGet(scope.initial, name) || {},
+			prefix: formJoin(scope.prefix, name)
 		};
-		return h(FormScopeCtx.Provider, { value: inner }, typeof p.children === "function" ? p.children(formKit()) : p.children);
-	};
-	const FormList = function FormList(p) {
-		const s = react.useContext(FormCtx), sc = react.useContext(FormScopeCtx) || {
-			prefix: "",
-			initial: {}
-		};
-		const path = formJoin(sc.prefix, p.name);
-		const seq = useRef(0);
-		const ls = useState(function() {
-			const arr = formGet(sc.initial, p.name);
-			return (Array.isArray(arr) ? arr : []).map(function(item) {
-				return {
-					key: ++seq.current,
-					initial: item || {}
-				};
-			});
-		}), items = ls[0], setItems = ls[1];
-		useEffect(function() {
-			if (!s) return;
-			s.lists[path] = true;
-			if (s.shape) {
-				const node = formShapeAt(s.shape, path);
-				if (!Array.isArray(node)) formWarn(s, "list:" + path, "the list \"" + p.name + "\" is not in the schema at \"" + path + "\".");
+		const content = typeof children === "function" ? children(getFormKit()) : children;
+		return h(FormScopeCtx.Provider, { value: inner }, content);
+	}
+	function FormList(props) {
+		const { add: addProp, children, max, name } = props;
+		const store = react.useContext(FormCtx);
+		const scope = useFormScope();
+		const path = formJoin(scope.prefix, name);
+		const sequenceRef = useRef(0);
+		const [items, setItems] = useState(() => {
+			const initial = formGet(scope.initial, name);
+			return (Array.isArray(initial) ? initial : []).map((item) => ({
+				initial: item || {},
+				key: ++sequenceRef.current
+			}));
+		});
+		const isFull = items.length >= (max !== null && max !== void 0 ? max : 1e400);
+		useEffect(() => {
+			if (!store) return;
+			store.lists[path] = true;
+			if (store.shape) {
+				const node = formShapeAt(store.shape, path);
+				if (!Array.isArray(node)) formWarn(store, `list:${path}`, `the list "${name}" is not in the schema at "${path}".`);
 			}
-			formStructure(s);
-			return function() {
-				delete s.lists[path];
-				formStructure(s);
+			formStructure(store);
+			return () => {
+				delete store.lists[path];
+				formStructure(store);
 			};
-		}, [s, path]);
+		}, [store, path]);
 		function add(initial) {
-			if (p.max != null && items.length >= p.max) return;
-			setItems(function(a) {
-				return a.concat([{
-					key: ++seq.current,
-					initial: initial || {}
-				}]);
-			});
+			if (items.length >= (max !== null && max !== void 0 ? max : 1e400)) return;
+			setItems((current) => current.concat([{
+				initial: initial || {},
+				key: ++sequenceRef.current
+			}]));
 		}
 		function removeKey(key) {
-			if (s) s.schemaErr = {};
-			setItems(function(a) {
-				return a.filter(function(x) {
-					return x.key !== key;
-				});
-			});
+			if (store) store.schemaErr = {};
+			setItems((current) => current.filter((entry) => entry.key !== key));
 		}
 		function moveKey(key, to) {
-			if (s) s.schemaErr = {};
-			setItems(function(a) {
-				const i = a.findIndex(function(x) {
-					return x.key === key;
-				});
-				if (i < 0 || to < 0 || to >= a.length) return a;
-				const b = a.slice(), x = b.splice(i, 1)[0];
-				b.splice(to, 0, x);
-				return b;
-			});
+			if (store) store.schemaErr = {};
+			setItems((current) => getFormListMoved(current, key, to));
 		}
-		const full = p.max != null && items.length >= p.max;
-		const control = typeof p.add === "function" ? p.add(add, {
-			count: items.length,
-			full
-		}) : p.add ? h(Button, {
-			type: "button",
-			variant: "secondary",
-			disabled: full,
-			onClick: function() {
-				add();
-			}
-		}, p.add) : null;
-		return h(react.Fragment, null, items.map(function(item, i) {
-			const helpers = {
-				index: i,
+		function onAdd() {
+			add();
+		}
+		function renderControl() {
+			if (typeof addProp === "function") return addProp(add, {
 				count: items.length,
-				remove: function() {
+				full: isFull
+			});
+			if (addProp) return h(Button, {
+				disabled: isFull,
+				type: "button",
+				variant: "secondary",
+				onClick: onAdd
+			}, addProp);
+			return null;
+		}
+		function renderItem(item, index) {
+			const helpers = {
+				index,
+				count: items.length,
+				remove: () => {
 					removeKey(item.key);
 				},
-				move: function(to) {
+				move: (to) => {
 					moveKey(item.key, to);
 				}
 			};
+			const content = typeof children === "function" ? children(getFormKit(), helpers) : children;
 			return h(FormScopeCtx.Provider, {
 				key: item.key,
 				value: {
-					prefix: path + "[" + i + "]",
-					initial: item.initial
+					initial: item.initial,
+					prefix: `${path}[${index}]`
 				}
-			}, typeof p.children === "function" ? p.children(formKit(), helpers) : p.children);
-		}), control);
-	};
+			}, content);
+		}
+		return h(react.Fragment, null, items.map(renderItem), renderControl());
+	}
 	function createForm(source) {
 		const schema = formSource(source);
+		function SchemaForm(props) {
+			return h(Form, {
+				...props,
+				schema
+			});
+		}
 		return {
-			Form: Object.assign(function SchemaForm(p) {
-				return h(Form, {
-					...p,
-					schema
-				});
-			}, {
+			Form: Object.assign(SchemaForm, {
 				Submit: FormSubmit,
 				Reset: FormResetButton,
 				Error: FormError,
@@ -7524,376 +8432,369 @@
 	// react/shared/brazil.ts
 	const MasksCtx = react.createContext(null);
 	// react/components/GridProvider/GridProvider.ts
-	function GridProvider(p) {
-		const value = react.useMemo(() => ({
-			strings: p.strings || null,
-			locale: p.locale
-		}), [p.strings, p.locale]);
-		const parent = react.useContext(MasksCtx);
-		const masks = react.useMemo(() => p.masks ? {
-			...parent,
-			...p.masks
-		} : parent, [p.masks, parent]);
-		return h(MasksCtx.Provider, { value: masks }, h(StringsCtx.Provider, { value }, p.children));
+	function GridProvider(props) {
+		const { children, locale, masks, strings } = props;
+		const parentMasks = react.useContext(MasksCtx);
+		const stringsValue = react.useMemo(() => {
+			return {
+				locale,
+				strings: strings || null
+			};
+		}, [strings, locale]);
+		const masksValue = react.useMemo(() => {
+			if (masks) return {
+				...parentMasks,
+				...masks
+			};
+			return parentMasks;
+		}, [masks, parentMasks]);
+		return h(MasksCtx.Provider, { value: masksValue }, h(StringsCtx.Provider, { value: stringsValue }, children));
 	}
 	// react/components/HoldButton/HoldButton.ts
-	function HoldButton(p) {
-		const t = useT(), auto = useId();
-		const [on, setOn] = useControlled(p.pressed, !!p.defaultPressed);
-		const s = useRef({
-			on,
-			down: false,
-			was: false,
-			at: 0,
-			skip: false,
-			rel: 0,
-			wait: false,
+	function getHoldHandler(name, userHandler, handler) {
+		const isGuarded = name === "onPointerDown" || name === "onKeyDown";
+		function onEvent(event) {
+			userHandler === null || userHandler === void 0 || userHandler(event);
+			if (!event.defaultPrevented || !isGuarded) handler(event);
+		}
+		return onEvent;
+	}
+	function HoldButton(props) {
+		const { children, className, defaultPressed: defaultPressedProp, disabled: isDisabled, holdThreshold, icon, pressed, releaseDelay: releaseDelayProp, size: sizeProp, variant: variantProp, onBlur, onKeyDown, onKeyUp, onPointerCancel, onPointerDown, onPointerUp, onPressedChange, ...rest } = props;
+		const defaultPressed = Boolean(defaultPressedProp);
+		const releaseDelay = releaseDelayProp || 0;
+		const size = sizeProp || "md";
+		const variant = variantProp || "secondary";
+		const t = useT();
+		const helpId = useId();
+		const [isPressed, setIsPressed] = useControlled(pressed, defaultPressed);
+		const state = useRef({
+			downAt: 0,
 			end: null,
-			p
+			isDown: false,
+			isPressed,
+			isWaiting: false,
+			onPressedChange,
+			releaseTimer: 0,
+			shouldSkipClick: false,
+			wasPressed: false
 		}).current;
-		s.on = on;
-		s.p = p;
-		const threshold = p.holdThreshold != null ? p.holdThreshold : 300, delay = p.releaseDelay || 0;
-		function set(v, how) {
-			s.on = v;
-			setOn(v);
-			if (p.onPressedChange) p.onPressedChange(v, how);
+		const threshold = holdThreshold !== null && holdThreshold !== void 0 ? holdThreshold : 300;
+		state.isPressed = isPressed;
+		state.onPressedChange = onPressedChange;
+		function setPressed(value, how) {
+			state.isPressed = value;
+			setIsPressed(value);
+			onPressedChange === null || onPressedChange === void 0 || onPressedChange(value, how);
 		}
 		function start() {
-			if (s.down) return;
-			clearTimeout(s.rel);
-			s.wait = false;
-			s.down = true;
-			s.was = s.on;
-			s.at = Date.now();
-			if (!s.on) set(true, "press");
+			if (state.isDown) return;
+			clearTimeout(state.releaseTimer);
+			state.isWaiting = false;
+			state.isDown = true;
+			state.wasPressed = state.isPressed;
+			state.downAt = Date.now();
+			if (!state.isPressed) setPressed(true, "press");
 		}
-		function end(cancel) {
-			if (!s.down) return;
-			s.down = false;
-			if (s.was) {
-				if (!cancel) set(false, "latch");
+		function end(isCancel) {
+			if (!state.isDown) return;
+			state.isDown = false;
+			if (state.wasPressed) {
+				if (!isCancel) setPressed(false, "latch");
 				return;
 			}
-			if (cancel) {
-				set(false, "cancel");
+			if (isCancel) {
+				setPressed(false, "cancel");
 				return;
 			}
-			if (Date.now() - s.at < threshold) {
-				if (p.onPressedChange) p.onPressedChange(true, "latch");
+			if (Date.now() - state.downAt < threshold) {
+				onPressedChange === null || onPressedChange === void 0 || onPressedChange(true, "latch");
 				return;
 			}
-			if (delay > 0) {
-				s.wait = true;
-				s.rel = setTimeout(() => {
-					s.wait = false;
-					set(false, "hold");
-				}, delay);
-			} else set(false, "hold");
+			if (releaseDelay > 0) {
+				state.isWaiting = true;
+				state.releaseTimer = setTimeout(() => {
+					state.isWaiting = false;
+					setPressed(false, "hold");
+				}, releaseDelay);
+				return;
+			}
+			setPressed(false, "hold");
 		}
-		s.end = end;
+		state.end = end;
 		useEffect(() => {
 			function release() {
-				if (s.down && s.end) s.end(true);
+				if (state.isDown && state.end) state.end(true);
 			}
-			function hidden() {
+			function onVisibilityChange() {
 				if (document.visibilityState === "hidden") release();
 			}
 			window.addEventListener("blur", release);
-			document.addEventListener("visibilitychange", hidden);
+			document.addEventListener("visibilitychange", onVisibilityChange);
 			return () => {
 				window.removeEventListener("blur", release);
-				document.removeEventListener("visibilitychange", hidden);
-				clearTimeout(s.rel);
-				const cb = s.p.onPressedChange;
-				if (cb && s.wait) cb(false, "hold");
-				else if (cb && s.down && !s.was) cb(false, "cancel");
+				document.removeEventListener("visibilitychange", onVisibilityChange);
+				clearTimeout(state.releaseTimer);
+				const callback = state.onPressedChange;
+				const isCancelled = state.isDown && !state.wasPressed;
+				if (callback && state.isWaiting) callback(false, "hold");
+				else if (callback && isCancelled) callback(false, "cancel");
 			};
 		}, []);
-		function chain(name, user, fn) {
-			return (e) => {
-				if (user) user(e);
-				if (!e.defaultPrevented || name !== "onPointerDown" && name !== "onKeyDown") fn(e);
-			};
+		function onPress(event) {
+			if (!(event.button === 0) || isDisabled) return;
+			if (event.currentTarget.setPointerCapture) try {
+				event.currentTarget.setPointerCapture(event.pointerId);
+			} catch (_unused) {}
+			start();
 		}
-		const props = {
-			type: "button",
-			...omit(p, [
-				"pressed",
-				"defaultPressed",
-				"onPressedChange",
-				"holdThreshold",
-				"releaseDelay",
-				"icon",
-				"variant",
-				"size",
-				"className",
-				"children",
-				"disabled",
-				"onPointerDown",
-				"onPointerUp",
-				"onPointerCancel",
-				"onKeyDown",
-				"onKeyUp",
-				"onBlur"
-			]),
-			className: cx("gds-btn gds-hold", "gds-btn--" + (p.variant || "secondary"), "gds-btn--" + (p.size || "md"), p.className, !p.children && "gds-btn--icon"),
-			disabled: p.disabled,
-			"aria-pressed": on,
-			"aria-describedby": auto,
-			onPointerDown: chain("onPointerDown", p.onPointerDown, (e) => {
-				if (e.button !== 0 || p.disabled) return;
-				if (e.currentTarget.setPointerCapture) try {
-					e.currentTarget.setPointerCapture(e.pointerId);
-				} catch (x) {}
-				start();
-			}),
-			onPointerUp: chain("onPointerUp", p.onPointerUp, () => {
-				if (s.down) {
-					s.skip = true;
-					setTimeout(() => {
-						s.skip = false;
-					}, 0);
-				}
-				end(false);
-			}),
-			onPointerCancel: chain("onPointerCancel", p.onPointerCancel, () => {
-				end(true);
-			}),
-			onKeyDown: chain("onKeyDown", p.onKeyDown, (e) => {
-				if (e.key !== " " && e.key !== "Enter") return;
-				e.preventDefault();
-				if (!e.repeat && !p.disabled) start();
-			}),
-			onKeyUp: chain("onKeyUp", p.onKeyUp, (e) => {
-				if (e.key !== " " && e.key !== "Enter") return;
-				e.preventDefault();
-				end(false);
-			}),
-			onBlur: chain("onBlur", p.onBlur, () => {
-				if (s.down) end(true);
-			}),
-			onClick: () => {
-				if (s.skip) {
-					s.skip = false;
-					return;
-				}
-				if (!p.disabled) set(!s.on, "latch");
+		function onRelease() {
+			if (state.isDown) {
+				state.shouldSkipClick = true;
+				setTimeout(() => {
+					state.shouldSkipClick = false;
+				}, 0);
 			}
+			end(false);
+		}
+		function onAbort() {
+			end(true);
+		}
+		function onKeyPress(event) {
+			if (!(event.key === " " || event.key === "Enter")) return;
+			event.preventDefault();
+			if (!event.repeat && !isDisabled) start();
+		}
+		function onKeyRelease(event) {
+			if (!(event.key === " " || event.key === "Enter")) return;
+			event.preventDefault();
+			end(false);
+		}
+		function onFocusLost() {
+			if (state.isDown) end(true);
+		}
+		function onClick() {
+			if (state.shouldSkipClick) {
+				state.shouldSkipClick = false;
+				return;
+			}
+			if (!isDisabled) setPressed(!state.isPressed, "latch");
+		}
+		const buttonProps = {
+			type: "button",
+			...rest,
+			"aria-describedby": helpId,
+			"aria-pressed": isPressed,
+			className: cx("gds-btn gds-hold", `gds-btn--${variant}`, `gds-btn--${size}`, className, !children && "gds-btn--icon"),
+			disabled: isDisabled,
+			onBlur: getHoldHandler("onBlur", onBlur, onFocusLost),
+			onClick,
+			onKeyDown: getHoldHandler("onKeyDown", onKeyDown, onKeyPress),
+			onKeyUp: getHoldHandler("onKeyUp", onKeyUp, onKeyRelease),
+			onPointerCancel: getHoldHandler("onPointerCancel", onPointerCancel, onAbort),
+			onPointerDown: getHoldHandler("onPointerDown", onPointerDown, onPress),
+			onPointerUp: getHoldHandler("onPointerUp", onPointerUp, onRelease)
 		};
-		return h(react.Fragment, null, h("button", props, p.icon && h(Icon, { name: p.icon }), p.children), h("span", {
-			id: auto,
-			className: "gds-sr"
+		return h(react.Fragment, null, h("button", buttonProps, icon && h(Icon, { name: icon }), children), h("span", {
+			className: "gds-sr",
+			id: helpId
 		}, t("hold.help")));
 	}
 	// react/components/HoverCard/HoverCard.ts
-	function HoverCard(p) {
-		const [open, setOpen] = useControlled(p.open, !!p.defaultOpen);
-		const wrap = useRef(null), timer = useRef(0), auto = useId();
-		useEffect(function() {
-			return function() {
-				clearTimeout(timer.current);
-			};
-		}, []);
-		function set(v) {
-			setOpen(v);
-			if (p.onOpenChange) p.onOpenChange(v);
+	function HoverCard(props) {
+		const { align, children, className, closeDelay, defaultOpen: defaultOpenProp, open: openProp, openDelay, trigger, width, onOpenChange } = props;
+		const defaultOpen = Boolean(defaultOpenProp);
+		const autoId = useId();
+		const [open, setOpen] = useControlled(openProp, defaultOpen);
+		const wrapRef = useRef(null);
+		const timerRef = useRef(0);
+		const openAfter = openDelay !== null && openDelay !== void 0 ? openDelay : 700;
+		const closeAfter = closeDelay !== null && closeDelay !== void 0 ? closeDelay : 300;
+		useEffect(() => () => clearTimeout(timerRef.current), []);
+		function updateOpen(next) {
+			setOpen(next);
+			onOpenChange === null || onOpenChange === void 0 || onOpenChange(next);
 		}
-		function later(v, ms) {
-			clearTimeout(timer.current);
-			timer.current = setTimeout(function() {
-				set(v);
-			}, ms);
+		function later(next, ms) {
+			clearTimeout(timerRef.current);
+			timerRef.current = setTimeout(() => updateOpen(next), ms);
 		}
-		const openDelay = p.openDelay == null ? 700 : p.openDelay, closeDelay = p.closeDelay == null ? 300 : p.closeDelay;
-		function mouse(e, v) {
-			if (e.pointerType !== "touch") later(v, v ? openDelay : closeDelay);
+		function onPointer(event, next) {
+			if (event.pointerType !== "touch") later(next, next ? openAfter : closeAfter);
+		}
+		function onPointerEnter(event) {
+			onPointer(event, true);
+		}
+		function onPointerLeave(event) {
+			onPointer(event, false);
+		}
+		function onFocus() {
+			later(true, openAfter);
+		}
+		function onBlur(event) {
+			const wrapper = wrapRef.current;
+			const next = event.relatedTarget instanceof Node ? event.relatedTarget : null;
+			if (wrapper && !wrapper.contains(next)) later(false, closeAfter);
+		}
+		function onKeyDown(event) {
+			if (event.key === "Escape" && open) {
+				event.stopPropagation();
+				clearTimeout(timerRef.current);
+				updateOpen(false);
+			}
 		}
 		return h("span", {
-			ref: wrap,
+			ref: wrapRef,
 			className: "gds-pop-wrap gds-inline",
-			onPointerEnter: function(e) {
-				mouse(e, true);
-			},
-			onPointerLeave: function(e) {
-				mouse(e, false);
-			},
-			onFocus: function() {
-				later(true, openDelay);
-			},
-			onBlur: function(e) {
-				if (wrap.current && !wrap.current.contains(e.relatedTarget instanceof Node ? e.relatedTarget : null)) later(false, closeDelay);
-			},
-			onKeyDown: function(e) {
-				if (e.key === "Escape" && open) {
-					e.stopPropagation();
-					clearTimeout(timer.current);
-					set(false);
-				}
-			}
-		}, react.cloneElement(p.trigger, { "aria-describedby": open ? auto : void 0 }), open && h("div", {
-			id: auto,
-			className: cx("gds-pop gds-hovercard", p.align === "end" && "is-end", p.className),
-			style: p.width ? { width: p.width } : void 0
-		}, p.children));
+			onBlur,
+			onFocus,
+			onKeyDown,
+			onPointerEnter,
+			onPointerLeave
+		}, react.cloneElement(trigger, { "aria-describedby": open ? autoId : void 0 }), open && h("div", {
+			className: cx("gds-pop gds-hovercard", align === "end" && "is-end", className),
+			id: autoId,
+			style: width ? { width } : void 0
+		}, children));
 	}
 	// react/components/InputCheckbox/InputCheckbox.ts
-	const InputCheckbox = inputField(function InputCheckbox(p, ref) {
-		const id = inputId(p);
-		const vs = useControlled(p.value, p.defaultValue === void 0 ? false : p.defaultValue), value = vs[0], setValue = vs[1];
-		const own = useRef(null), setRef = inputRef(ref, own);
-		useEffect(function() {
-			if (own.current) own.current.indeterminate = value == null;
+	function InputCheckboxField(props, ref) {
+		const { defaultValue = false, disabled, label, locked, value: valueProp, onValueChange } = props;
+		const id = inputId(props);
+		const [value, setValue] = useControlled(valueProp, defaultValue);
+		const ownRef = useRef(null);
+		const setRef = inputRef(ref, ownRef);
+		const isFrozen = locked || disabled;
+		const isIndeterminate = value === null || value === void 0;
+		useEffect(() => {
+			if (ownRef.current) ownRef.current.indeterminate = isIndeterminate;
 		});
-		const frozen = p.locked || p.disabled;
+		function onChange(event) {
+			if (isFrozen) {
+				event.target.indeterminate = isIndeterminate;
+				return;
+			}
+			const next = value !== true;
+			setValue(next);
+			onValueChange === null || onValueChange === void 0 || onValueChange(next);
+		}
 		const box = h("label", {
-			className: cx("gds-check", p.disabled && "is-disabled"),
+			className: cx("gds-check", disabled && "is-disabled"),
 			htmlFor: id
 		}, h("input", {
-			...inputAttrs(p, id),
-			type: "checkbox",
+			...inputAttrs(props, id),
 			ref: setRef,
-			className: "gds-check-input",
+			"aria-checked": isIndeterminate ? "mixed" : void 0,
 			checked: value === true,
+			className: "gds-check-input",
 			placeholder: void 0,
 			readOnly: void 0,
-			"aria-checked": value == null ? "mixed" : void 0,
-			onChange: inputChain(p, "onChange", function(e) {
-				if (frozen) {
-					e.target.indeterminate = value == null;
-					return;
-				}
-				const next = value !== true;
-				setValue(next);
-				if (p.onValueChange) p.onValueChange(next);
-			})
+			type: "checkbox",
+			onChange: inputChain(props, "onChange", onChange)
 		}), h("span", {
-			className: "gds-check-box",
-			"aria-hidden": true
+			"aria-hidden": true,
+			className: "gds-check-box"
 		}, h(Icon, {
-			name: "check",
 			className: "gds-check-mark",
+			name: "check",
 			size: 12
-		}), h("span", { className: "gds-check-dash" })), p.label && h("span", { className: "gds-check-label" }, p.label));
+		}), h("span", { className: "gds-check-dash" })), label && h("span", { className: "gds-check-label" }, label));
 		return inputWrap({
-			...p,
+			...props,
 			label: null
 		}, id, box);
-	}, {
+	}
+	const InputCheckbox = inputField(InputCheckboxField, {
 		empty: false,
 		pick: true
 	});
 	Input.Checkbox = InputCheckbox;
 	// react/components/InputChoice/InputChoice.ts
-	const InputChoice = inputField(function InputChoice(p, ref) {
-		const id = inputId(p), auto = useId(), name = p.name || auto;
-		const multi = !!p.multiple, opts = p.options || [];
-		const vs = useControlled(p.value, p.defaultValue != null ? p.defaultValue : multi ? [] : null), value = vs[0], setValue = vs[1];
-		const frozen = p.locked || p.disabled;
-		function isOn(v) {
-			return Array.isArray(value) ? value.indexOf(v) >= 0 : value === v;
+	function getInputChoiceEmpty(props) {
+		return props.multiple ? [] : null;
+	}
+	function InputChoiceField(props, ref) {
+		const { autoFocus, defaultValue, disabled, label, locked, minWidth, multiple, name, options: optionsProp, required, value: controlledValue, onValueChange } = props;
+		const options = optionsProp || [];
+		const id = inputId(props);
+		const autoName = useId();
+		const groupName = name || autoName;
+		const isMultiple = Boolean(multiple);
+		const isSingle = !isMultiple;
+		const [value, setValue] = useControlled(controlledValue, defaultValue !== null && defaultValue !== void 0 ? defaultValue : isMultiple ? [] : null);
+		const isFrozen = locked || disabled;
+		function isOn(optionValue) {
+			if (Array.isArray(value)) return value.indexOf(optionValue) >= 0;
+			return value === optionValue;
 		}
-		const stop = inputGroupStop(opts, isOn);
-		function toggle(v) {
-			if (frozen) return;
-			const next = Array.isArray(value) ? isOn(v) ? value.filter(function(x) {
-				return x !== v;
-			}) : value.concat(v) : v;
+		const stop = inputGroupStop(options, isOn);
+		const style = minWidth ? { "--gds-min": `${minWidth}px` } : void 0;
+		function getNext(optionValue) {
+			if (!Array.isArray(value)) return optionValue;
+			if (isOn(optionValue)) return value.filter((item) => item !== optionValue);
+			return value.concat(optionValue);
+		}
+		function toggle(optionValue) {
+			if (isFrozen) return;
+			const next = getNext(optionValue);
 			setValue(next);
-			if (p.onValueChange) p.onValueChange(next);
+			onValueChange === null || onValueChange === void 0 || onValueChange(next);
 		}
-		function onKey(e) {
-			inputCall(p, "onKeyDown", e);
-			if (p.locked) inputLockKeys(e);
+		function onKeyDown(event) {
+			inputCall(props, "onKeyDown", event);
+			if (locked) inputLockKeys(event);
 		}
-		const style = p.minWidth ? { "--gds-min": p.minWidth + "px" } : void 0;
+		function renderOption(option, index) {
+			const isDisabled = option.disabled || disabled;
+			function onChange() {
+				toggle(option.value);
+			}
+			return h("label", {
+				key: option.value,
+				className: cx("gds-choice", isDisabled && "is-disabled")
+			}, h("input", {
+				ref: index === stop ? ref : void 0,
+				"aria-readonly": isMultiple && locked || void 0,
+				autoFocus: index === stop ? autoFocus : void 0,
+				checked: isOn(option.value),
+				className: "gds-check-input",
+				disabled: isDisabled || void 0,
+				name: groupName,
+				type: isMultiple ? "checkbox" : "radio",
+				value: option.value,
+				onChange
+			}), h("span", {
+				"aria-hidden": true,
+				className: isMultiple ? "gds-check-box" : "gds-radio-dot"
+			}, isMultiple && h(Icon, {
+				className: "gds-check-mark",
+				name: "check",
+				size: 12
+			})), h("span", { className: "gds-choice-text" }, h("span", { className: "gds-choice-title" }, option.label), option.description && h("span", { className: "gds-choice-desc" }, option.description)));
+		}
 		const group = h("fieldset", {
-			...inputGroupAttrs(p, id),
+			...inputGroupAttrs(props, id),
+			"aria-readonly": isSingle && locked || void 0,
+			"aria-required": isSingle && required || void 0,
 			className: "gds-choices",
-			role: multi ? void 0 : "radiogroup",
-			onKeyDown: onKey,
-			"aria-required": !multi && p.required || void 0,
-			"aria-readonly": !multi && p.locked || void 0
-		}, p.label && h("legend", { className: "gds-label" }, p.label), h("div", {
+			role: isMultiple ? void 0 : "radiogroup",
+			onKeyDown
+		}, label && h("legend", { className: "gds-label" }, label), h("div", {
 			className: "gds-choices-grid",
 			style
-		}, opts.map(function(o, i) {
-			const off = o.disabled || p.disabled;
-			return h("label", {
-				key: o.value,
-				className: cx("gds-choice", off && "is-disabled")
-			}, h("input", {
-				type: multi ? "checkbox" : "radio",
-				name,
-				value: o.value,
-				checked: isOn(o.value),
-				disabled: off || void 0,
-				ref: i === stop ? ref : void 0,
-				autoFocus: i === stop ? p.autoFocus : void 0,
-				"aria-readonly": multi && p.locked || void 0,
-				className: "gds-check-input",
-				onChange: function() {
-					toggle(o.value);
-				}
-			}), h("span", {
-				className: multi ? "gds-check-box" : "gds-radio-dot",
-				"aria-hidden": true
-			}, multi && h(Icon, {
-				name: "check",
-				className: "gds-check-mark",
-				size: 12
-			})), h("span", { className: "gds-choice-text" }, h("span", { className: "gds-choice-title" }, o.label), o.description && h("span", { className: "gds-choice-desc" }, o.description)));
-		})));
+		}, options.map(renderOption)));
 		return inputWrap({
-			...p,
+			...props,
 			label: null
 		}, id, group);
-	}, {
-		empty: function(p) {
-			return p.multiple ? [] : null;
-		},
+	}
+	const InputChoice = inputField(InputChoiceField, {
+		empty: getInputChoiceEmpty,
 		pick: true
 	});
 	Input.Choice = InputChoice;
 	// core/lib/color.ts
-	function colorHsv(x) {
-		const n = parseInt(x.slice(1), 16);
-		const r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
-		const mx = Math.max(r, g, b), d = mx - Math.min(r, g, b);
-		let hue = 0;
-		if (d) {
-			if (mx === r) hue = (g - b) / d % 6;
-			else if (mx === g) hue = (b - r) / d + 2;
-			else hue = (r - g) / d + 4;
-			hue *= 60;
-			if (hue < 0) hue += 360;
-		}
-		return {
-			h: hue,
-			s: mx ? d / mx : 0,
-			v: mx
-		};
-	}
-	function colorHex(c) {
-		function f(n) {
-			const k = (n + c.h / 60) % 6;
-			return c.v - c.v * c.s * Math.max(0, Math.min(k, 4 - k, 1));
-		}
-		return "#" + [
-			f(5),
-			f(3),
-			f(1)
-		].map((v) => {
-			const s = Math.round(v * 255).toString(16);
-			return s.length < 2 ? "0" + s : s;
-		}).join("");
-	}
 	const COLOR_HEX = /^#[0-9a-f]{6}$/i;
-	function colorNorm(v, fallback) {
-		let s = typeof v === "string" ? v.trim().toLowerCase() : "";
-		if (/^#[0-9a-f]{3}$/.test(s)) s = "#" + s.charAt(1) + s.charAt(1) + s.charAt(2) + s.charAt(2) + s.charAt(3) + s.charAt(3);
-		return COLOR_HEX.test(s) ? s : fallback;
-	}
 	const COLOR_PRESETS = [
 		"#111111",
 		"#5e5e5e",
@@ -7904,979 +8805,1231 @@
 		"#6b3fa0",
 		"#ffffff"
 	];
+	function getColorChannel(color, offset) {
+		const k = (offset + color.h / 60) % 6;
+		return color.v - color.v * color.s * Math.max(0, Math.min(k, 4 - k, 1));
+	}
+	function colorHsv(hex) {
+		const number = parseInt(hex.slice(1), 16);
+		const red = (number >> 16 & 255) / 255;
+		const green = (number >> 8 & 255) / 255;
+		const blue = (number & 255) / 255;
+		const max = Math.max(red, green, blue);
+		const delta = max - Math.min(red, green, blue);
+		let hue = 0;
+		if (delta) {
+			if (max === red) hue = (green - blue) / delta % 6;
+			else if (max === green) hue = (blue - red) / delta + 2;
+			else hue = (red - green) / delta + 4;
+			hue *= 60;
+			if (hue < 0) hue += 360;
+		}
+		return {
+			h: hue,
+			s: max ? delta / max : 0,
+			v: max
+		};
+	}
+	function colorHex(color) {
+		const channels = [
+			getColorChannel(color, 5),
+			getColorChannel(color, 3),
+			getColorChannel(color, 1)
+		];
+		let hex = "#";
+		for (const channel of channels) {
+			const part = Math.round(channel * 255).toString(16);
+			hex += part.length < 2 ? "0" + part : part;
+		}
+		return hex;
+	}
+	function colorNorm(value, fallback) {
+		let text = typeof value === "string" ? value.trim().toLowerCase() : "";
+		if (/^#[0-9a-f]{3}$/.test(text)) text = "#" + text.charAt(1) + text.charAt(1) + text.charAt(2) + text.charAt(2) + text.charAt(3) + text.charAt(3);
+		return COLOR_HEX.test(text) ? text : fallback;
+	}
 	// react/shared/pickers.ts
-	function pickerState(p, ref, onShow, onShut) {
-		const frozen = !!(p.locked || p.disabled);
-		const os = useState(!!p.defaultOpen && !frozen), raw = os[0], setOpen = os[1];
-		const wrap = useRef(null), btn = useRef(null), user = useRef(false), setRef = inputRef(ref, btn);
-		const open = raw && !frozen;
+	function pickerState(props, ref, onShow, onShut) {
+		const isFrozen = Boolean(props.locked || props.disabled);
+		const [isOpenRaw, setOpen] = useState(Boolean(props.defaultOpen) && !isFrozen);
+		const wrapRef = useRef(null);
+		const buttonRef = useRef(null);
+		const userRef = useRef(false);
+		const setRef = inputRef(ref, buttonRef);
+		const isOpen = isOpenRaw && !isFrozen;
 		function shut() {
 			setOpen(false);
 			if (onShut) onShut();
 		}
-		useDismiss(wrap, open, shut);
-		useEffect(function() {
-			if (frozen && raw) shut();
-		}, [frozen]);
-		const st = {
-			open,
-			frozen,
-			wrap,
-			btn,
-			setRef,
-			user,
-			shut,
-			show: function() {
-				if (frozen) return;
-				user.current = true;
-				if (onShow) onShow();
-				setOpen(true);
-			},
-			close: function() {
-				shut();
-				if (btn.current) btn.current.focus();
-			},
-			toggle: function() {
-				if (open) shut();
-				else st.show();
-			}
-		};
-		return st;
-	}
-	function pickerAttrs(p, id) {
+		function show() {
+			if (isFrozen) return;
+			userRef.current = true;
+			if (onShow) onShow();
+			setOpen(true);
+		}
+		function close() {
+			shut();
+			if (buttonRef.current) buttonRef.current.focus();
+		}
+		function toggle() {
+			if (isOpen) shut();
+			else show();
+		}
+		useDismiss(wrapRef, isOpen, shut);
+		useEffect(() => {
+			if (isFrozen && isOpenRaw) shut();
+		}, [isFrozen]);
 		return {
-			...inputAttrs(p, id, {}),
-			required: void 0,
-			"aria-required": p.required || void 0,
+			btn: buttonRef,
+			close,
+			frozen: isFrozen,
+			open: isOpen,
+			setRef,
+			show,
+			shut,
+			toggle,
+			user: userRef,
+			wrap: wrapRef
+		};
+	}
+	function pickerAttrs(props, id) {
+		return {
+			...inputAttrs(props, id, {}),
+			"aria-required": props.required || void 0,
+			autoComplete: void 0,
+			maxLength: void 0,
+			minLength: void 0,
 			name: void 0,
 			placeholder: void 0,
-			autoComplete: void 0,
 			readOnly: void 0,
-			maxLength: void 0,
-			minLength: void 0
+			required: void 0
 		};
 	}
-	function pickerTrigger(p, id, st, body, icon, clear) {
-		const attrs = {
-			...pickerAttrs(p, id),
-			ref: st.setRef,
-			type: "button",
+	function pickerTrigger(props, id, state, body, icon, clear) {
+		const attrs = pickerAttrs(props, id);
+		const onClick = inputChain(props, "onClick", state.toggle);
+		function onKeyDown(event) {
+			inputCall(props, "onKeyDown", event);
+			if (event.defaultPrevented || state.frozen) return;
+			const { key } = event;
+			if (key === "ArrowDown" && !state.open) {
+				event.preventDefault();
+				state.show();
+			} else if (clear && (key === "Delete" || key === "Backspace")) {
+				event.preventDefault();
+				clear();
+			}
+		}
+		const triggerAttrs = {
+			...attrs,
+			ref: state.setRef,
+			"aria-controls": state.open ? id + "-pop" : void 0,
+			"aria-expanded": state.open,
+			"aria-haspopup": "dialog",
 			className: "gds-input gds-trigger",
 			role: "combobox",
-			"aria-haspopup": "dialog",
-			"aria-expanded": st.open,
-			"aria-controls": st.open ? id + "-pop" : void 0,
-			onClick: inputChain(p, "onClick", st.toggle),
-			onKeyDown: function(e) {
-				inputCall(p, "onKeyDown", e);
-				if (e.defaultPrevented || st.frozen) return;
-				if (e.key === "ArrowDown" && !st.open) {
-					e.preventDefault();
-					st.show();
-				} else if (clear && (e.key === "Delete" || e.key === "Backspace")) {
-					e.preventDefault();
-					clear();
-				}
-			}
+			type: "button",
+			onClick,
+			onKeyDown
 		};
-		return h("button", attrs, body, h(Icon, { name: icon }));
+		return h("button", triggerAttrs, body, h(Icon, { name: icon }));
 	}
-	function pickerShell(p, id, st, trigger, pop, trail, hidden) {
-		const box = h("div", {
-			className: "gds-pop-wrap",
-			ref: st.wrap,
-			onKeyDown: function(e) {
-				if (e.key === "Escape" && st.open) {
-					e.preventDefault();
-					e.stopPropagation();
-					st.close();
-				}
+	function pickerShell(props, id, state, trigger, pop, trail, hidden) {
+		const prefix = props.prefix ? inputAddon(props.prefix) : null;
+		const suffix = props.suffix ? inputAddon(props.suffix) : null;
+		function onKeyDown(event) {
+			if (event.key === "Escape" && state.open) {
+				event.preventDefault();
+				event.stopPropagation();
+				state.close();
 			}
+		}
+		const box = h("div", {
+			ref: state.wrap,
+			className: "gds-pop-wrap",
+			onKeyDown
 		}, trigger, pop);
-		const affix = h("div", { className: "gds-affix" }, p.prefix ? inputAddon(p.prefix) : null, box, p.suffix ? inputAddon(p.suffix) : null, trail);
-		return inputWrap(p, id, h(react.Fragment, null, affix, hidden));
+		const affix = h("div", { className: "gds-affix" }, prefix, box, suffix, trail);
+		return inputWrap(props, id, h(react.Fragment, null, affix, hidden));
 	}
-	function pickerName(p, id, fallback) {
-		if (p["aria-label"]) return { "aria-label": p["aria-label"] };
-		return p.label ? { "aria-labelledby": id + "-label" } : { "aria-label": fallback };
+	function pickerName(props, id, fallback) {
+		if (props["aria-label"]) return { "aria-label": props["aria-label"] };
+		if (props.label) return { "aria-labelledby": id + "-label" };
+		return { "aria-label": fallback };
 	}
-	function pickerClear(label, on) {
+	function pickerClear(label, onClick) {
 		return h(IconButton, {
-			icon: "close",
 			"aria-label": label,
-			onClick: on
+			icon: "close",
+			onClick
 		});
 	}
 	// react/components/InputColor/InputColor.ts
-	const InputColor = inputField(function InputColor(p, ref) {
+	const INPUT_COLOR_DEFAULT = "#111111";
+	const INPUT_COLOR_AREA_STEPS = {
+		ArrowDown: [0, -1],
+		ArrowLeft: [-1, 0],
+		ArrowRight: [1, 0],
+		ArrowUp: [0, 1]
+	};
+	const INPUT_COLOR_HUE_STEPS = {
+		ArrowDown: -1,
+		ArrowLeft: -1,
+		ArrowRight: 1,
+		ArrowUp: 1
+	};
+	function getInputColorDrag(ref, handler) {
+		function onPointerDown(event) {
+			if (!ref.current) return;
+			ref.current.setPointerCapture(event.pointerId);
+			handler(event, ref.current.getBoundingClientRect());
+		}
+		function onPointerMove(event) {
+			const isPressed = (event.buttons & 1) !== 0;
+			if (ref.current && isPressed) handler(event, ref.current.getBoundingClientRect());
+		}
+		return {
+			onPointerDown,
+			onPointerMove
+		};
+	}
+	function InputColorField(props, ref) {
+		const { defaultValue, disabled, locked, name, presets, value: controlledValue, onValueChange } = props;
 		const t = useT();
-		const id = inputId(p);
-		const vs = useControlled(p.value, colorNorm(p.defaultValue, "#111111")), value = colorNorm(vs[0], "#111111"), setValue = vs[1];
-		const hs = useState(function() {
-			return colorHsv(value);
-		}), hsv = hs[0], setHsv = hs[1];
-		const ts = useState(value), text = ts[0], setText = ts[1];
-		const st = pickerState(p, ref);
-		const area = useRef(null), hue = useRef(null);
-		useEffect(function() {
-			if (value !== colorHex(hsv)) setHsv(colorHsv(value));
-			setText(value);
-		}, [value]);
-		function commit(c) {
-			if (p.locked) return;
-			const x = colorHex(c);
-			setHsv(c);
-			setValue(x);
-			setText(x);
-			if (p.onValueChange) p.onValueChange(x);
-		}
-		function drag(r, fn) {
-			return {
-				onPointerDown: function(e) {
-					if (!r.current) return;
-					r.current.setPointerCapture(e.pointerId);
-					fn(e, r.current.getBoundingClientRect());
-				},
-				onPointerMove: function(e) {
-					if (r.current && e.buttons & 1) fn(e, r.current.getBoundingClientRect());
-				}
-			};
-		}
-		function onArea(e, r) {
-			commit({
-				h: hsv.h,
-				s: clamp((e.clientX - r.left) / r.width),
-				v: 1 - clamp((e.clientY - r.top) / r.height)
-			});
-		}
-		function onHue(e, r) {
-			commit({
-				h: Math.min(359.9, clamp((e.clientX - r.left) / r.width) * 360),
-				s: hsv.s,
-				v: hsv.v
-			});
-		}
-		function areaKey(e) {
-			const d = {
-				ArrowLeft: [-1, 0],
-				ArrowRight: [1, 0],
-				ArrowUp: [0, 1],
-				ArrowDown: [0, -1]
-			}[e.key];
-			if (!d) return;
-			e.preventDefault();
-			const m = e.shiftKey ? .1 : .01;
-			commit({
-				h: hsv.h,
-				s: clamp(hsv.s + d[0] * m),
-				v: clamp(hsv.v + d[1] * m)
-			});
-		}
-		function hueKey(e) {
-			const d = {
-				ArrowLeft: -1,
-				ArrowDown: -1,
-				ArrowRight: 1,
-				ArrowUp: 1
-			}[e.key];
-			if (!d) return;
-			e.preventDefault();
-			commit({
-				h: (hsv.h + d * (e.shiftKey ? 10 : 1) + 360) % 360,
-				s: hsv.s,
-				v: hsv.v
-			});
-		}
+		const id = inputId(props);
+		const [rawValue, setValue] = useControlled(controlledValue, colorNorm(defaultValue, INPUT_COLOR_DEFAULT));
+		const value = colorNorm(rawValue, INPUT_COLOR_DEFAULT);
+		const [hsv, setHsv] = useState(() => colorHsv(value));
+		const [text, setText] = useState(value);
+		const state = pickerState(props, ref);
+		const areaRef = useRef(null);
+		const hueRef = useRef(null);
 		const pure = colorHex({
 			h: hsv.h,
 			s: 1,
 			v: 1
 		});
-		return pickerShell(p, id, st, pickerTrigger(p, id, st, h("span", { className: "gds-color-val" }, h("span", {
+		const saturation = Math.round(hsv.s * 100);
+		const brightness = Math.round(hsv.v * 100);
+		useEffect(() => {
+			if (value !== colorHex(hsv)) setHsv(colorHsv(value));
+			setText(value);
+		}, [value]);
+		function commit(color) {
+			if (locked) return;
+			const hex = colorHex(color);
+			setHsv(color);
+			setValue(hex);
+			setText(hex);
+			onValueChange === null || onValueChange === void 0 || onValueChange(hex);
+		}
+		function onArea(event, rect) {
+			commit({
+				h: hsv.h,
+				s: clamp((event.clientX - rect.left) / rect.width),
+				v: 1 - clamp((event.clientY - rect.top) / rect.height)
+			});
+		}
+		function onHue(event, rect) {
+			commit({
+				h: Math.min(359.9, clamp((event.clientX - rect.left) / rect.width) * 360),
+				s: hsv.s,
+				v: hsv.v
+			});
+		}
+		function onAreaKeyDown(event) {
+			const step = INPUT_COLOR_AREA_STEPS[event.key];
+			if (!step) return;
+			event.preventDefault();
+			const amount = event.shiftKey ? .1 : .01;
+			commit({
+				h: hsv.h,
+				s: clamp(hsv.s + step[0] * amount),
+				v: clamp(hsv.v + step[1] * amount)
+			});
+		}
+		function onHueKeyDown(event) {
+			const step = INPUT_COLOR_HUE_STEPS[event.key];
+			if (!step) return;
+			event.preventDefault();
+			const amount = event.shiftKey ? 10 : 1;
+			commit({
+				h: (hsv.h + step * amount + 360) % 360,
+				s: hsv.s,
+				v: hsv.v
+			});
+		}
+		function onHexChange(event) {
+			const typed = event.target.value;
+			const hex = typed.charAt(0) === "#" ? typed : `#${typed}`;
+			setText(typed);
+			if (COLOR_HEX.test(hex)) commit(colorHsv(hex));
+		}
+		function onHexBlur() {
+			setText(value);
+		}
+		function renderPreset(color) {
+			function onClick() {
+				commit(colorHsv(color));
+			}
+			return h("button", {
+				key: color,
+				"aria-label": color,
+				"aria-pressed": colorNorm(color, "") === value,
+				className: "gds-color-preset",
+				style: { background: color },
+				type: "button",
+				onClick
+			});
+		}
+		const areaDrag = getInputColorDrag(areaRef, onArea);
+		const hueDrag = getInputColorDrag(hueRef, onHue);
+		const swatch = h("span", {
 			className: "gds-swatch",
 			style: { background: value }
-		}), h("span", { className: "gds-mono" }, value)), "caret"), st.open && h("div", {
-			id: id + "-pop",
+		});
+		const trigger = pickerTrigger(props, id, state, h("span", { className: "gds-color-val" }, swatch, h("span", { className: "gds-mono" }, value)), "caret");
+		const popName = pickerName(props, id, t("colorPicker.label"));
+		const areaValueText = t("colorPicker.areaValue", {
+			s: saturation,
+			v: brightness
+		});
+		return pickerShell(props, id, state, trigger, state.open && h("div", {
+			...popName,
 			className: "gds-pop gds-color",
-			role: "dialog",
-			...pickerName(p, id, t("colorPicker.label"))
+			id: `${id}-pop`,
+			role: "dialog"
 		}, h("div", {
-			ref: area,
+			...areaDrag,
+			ref: areaRef,
+			"aria-label": t("colorPicker.area"),
+			"aria-valuemax": 100,
+			"aria-valuemin": 0,
+			"aria-valuenow": saturation,
+			"aria-valuetext": areaValueText,
 			className: "gds-color-area",
 			role: "slider",
-			tabIndex: 0,
-			"aria-label": t("colorPicker.area"),
-			"aria-valuemin": 0,
-			"aria-valuemax": 100,
-			"aria-valuenow": Math.round(hsv.s * 100),
-			"aria-valuetext": t("colorPicker.areaValue", {
-				s: Math.round(hsv.s * 100),
-				v: Math.round(hsv.v * 100)
-			}),
 			style: { backgroundColor: pure },
-			onKeyDown: areaKey,
-			...drag(area, onArea)
+			tabIndex: 0,
+			onKeyDown: onAreaKeyDown
 		}, h("span", {
 			className: "gds-color-thumb",
 			style: {
-				left: hsv.s * 100 + "%",
-				top: (1 - hsv.v) * 100 + "%",
-				background: value
+				background: value,
+				left: `${hsv.s * 100}%`,
+				top: `${(1 - hsv.v) * 100}%`
 			}
 		})), h("div", {
-			ref: hue,
+			...hueDrag,
+			ref: hueRef,
+			"aria-label": t("colorPicker.hue"),
+			"aria-valuemax": 360,
+			"aria-valuemin": 0,
+			"aria-valuenow": Math.round(hsv.h),
 			className: "gds-color-hue",
 			role: "slider",
 			tabIndex: 0,
-			"aria-label": t("colorPicker.hue"),
-			"aria-valuemin": 0,
-			"aria-valuemax": 360,
-			"aria-valuenow": Math.round(hsv.h),
-			onKeyDown: hueKey,
-			...drag(hue, onHue)
+			onKeyDown: onHueKeyDown
 		}, h("span", {
 			className: "gds-color-thumb gds-color-thumb--bar",
 			style: {
-				left: hsv.h / 360 * 100 + "%",
-				background: pure
+				background: pure,
+				left: `${hsv.h / 360 * 100}%`
 			}
-		})), h("div", { className: "gds-color-presets" }, (p.presets || COLOR_PRESETS).map(function(c) {
-			return h("button", {
-				key: c,
-				type: "button",
-				className: "gds-color-preset",
-				"aria-label": c,
-				"aria-pressed": colorNorm(c, "") === value,
-				style: { background: c },
-				onClick: function() {
-					commit(colorHsv(c));
-				}
-			});
-		})), h("input", {
-			className: "gds-input gds-mono",
+		})), h("div", { className: "gds-color-presets" }, (presets || COLOR_PRESETS).map(renderPreset)), h("input", {
 			"aria-label": t("colorPicker.hex"),
-			value: text,
+			className: "gds-input gds-mono",
 			spellCheck: false,
-			onChange: function(e) {
-				const s = e.target.value, x = s.charAt(0) === "#" ? s : "#" + s;
-				setText(s);
-				if (COLOR_HEX.test(x)) commit(colorHsv(x));
-			},
-			onBlur: function() {
-				setText(value);
-			}
-		})), null, inputHidden(p.name, value, p.disabled));
-	}, {
-		empty: "#111111",
+			value: text,
+			onBlur: onHexBlur,
+			onChange: onHexChange
+		})), null, inputHidden(name, value, disabled));
+	}
+	const InputColor = inputField(InputColorField, {
+		empty: INPUT_COLOR_DEFAULT,
 		pick: true
 	});
 	Input.Color = InputColor;
 	// react/components/InputCombobox/InputCombobox.ts
-	const InputCombobox = inputField(function InputCombobox(p, ref) {
+	function scrollInputComboboxActive(list, index) {
+		const element = list.children[index];
+		if (!(element instanceof HTMLElement)) return;
+		const bottom = element.offsetTop + element.offsetHeight;
+		const isAbove = element.offsetTop < list.scrollTop;
+		const isBelow = bottom > list.scrollTop + list.clientHeight;
+		if (isAbove) list.scrollTop = element.offsetTop;
+		else if (isBelow) list.scrollTop = bottom - list.clientHeight;
+	}
+	function InputComboboxField(props, ref) {
+		var _ref;
+		const { defaultOpen, defaultQuery, defaultValue: defaultValueProp, disabled, emptyText, locked, name, options: optionsProp, value: controlledValue, onValueChange } = props;
+		const defaultValue = defaultValueProp !== null && defaultValueProp !== void 0 ? defaultValueProp : null;
+		const options = optionsProp || [];
 		const t = useT();
-		const id = inputId(p);
-		const opts = p.options || [];
-		const vs = useControlled(p.value, p.defaultValue == null ? null : p.defaultValue), value = vs[0], setValue = vs[1];
-		const selected = opts.find(function(o) {
-			return o.value === value;
-		});
-		const qs = useState(p.defaultQuery != null ? p.defaultQuery : selected ? selected.label : ""), query = qs[0], setQuery = qs[1];
-		const os = useState(!!p.defaultOpen), open = os[0], setOpen = os[1];
-		const as = useState(0), active = as[0], setActive = as[1];
-		const wrap = useRef(null), list = useRef(null), prev = useRef(value);
-		const frozen = p.locked || p.disabled, show = open && !frozen;
-		useDismiss(wrap, show, function() {
-			setOpen(false);
-		});
-		useEffect(function() {
-			if (frozen && open) setOpen(false);
-		}, [frozen]);
-		const q = norm(query.trim());
-		const shown = !q || selected && query === selected.label ? opts : opts.filter(function(o) {
-			return norm(o.label).indexOf(q) >= 0;
-		});
-		useEffect(function() {
-			if (prev.current === value) return;
-			prev.current = value;
-			setQuery(selected ? selected.label : "");
+		const id = inputId(props);
+		const [value, setValue] = useControlled(controlledValue, defaultValue);
+		const selected = options.find((option) => option.value === value);
+		const selectedLabel = selected ? selected.label : null;
+		const [query, setQuery] = useState((_ref = defaultQuery !== null && defaultQuery !== void 0 ? defaultQuery : selectedLabel) !== null && _ref !== void 0 ? _ref : "");
+		const [isOpen, setIsOpen] = useState(Boolean(defaultOpen));
+		const [active, setActive] = useState(0);
+		const wrapRef = useRef(null);
+		const listRef = useRef(null);
+		const previousRef = useRef(value);
+		const isFrozen = locked || disabled;
+		const isShown = isOpen && !isFrozen;
+		const search = norm(query.trim());
+		const isSelectedQuery = Boolean(selected && query === selected.label);
+		const shown = !search || isSelectedQuery ? options : options.filter((option) => norm(option.label).indexOf(search) >= 0);
+		const hasActive = isShown && Boolean(shown[active]);
+		useDismiss(wrapRef, isShown, () => setIsOpen(false));
+		useEffect(() => {
+			if (isFrozen && isOpen) setIsOpen(false);
+		}, [isFrozen]);
+		useEffect(() => {
+			if (previousRef.current === value) return;
+			previousRef.current = value;
+			setQuery(selectedLabel !== null && selectedLabel !== void 0 ? selectedLabel : "");
 		}, [value]);
-		useEffect(function() {
-			if (selected && !query && value === prev.current) setQuery(selected.label);
-		}, [selected ? selected.label : null]);
-		useEffect(function() {
-			const l = list.current;
-			if (!show || !l) return;
-			const el = l.children[active];
-			if (!(el instanceof HTMLElement)) return;
-			if (el.offsetTop < l.scrollTop) l.scrollTop = el.offsetTop;
-			else if (el.offsetTop + el.offsetHeight > l.scrollTop + l.clientHeight) l.scrollTop = el.offsetTop + el.offsetHeight - l.clientHeight;
-		}, [active, show]);
-		function change(v) {
-			setValue(v);
-			if (p.onValueChange) p.onValueChange(v);
+		useEffect(() => {
+			if (selected && !query && value === previousRef.current) setQuery(selected.label);
+		}, [selectedLabel]);
+		useEffect(() => {
+			const list = listRef.current;
+			if (!isShown || !list) return;
+			scrollInputComboboxActive(list, active);
+		}, [active, isShown]);
+		function change(next) {
+			setValue(next);
+			onValueChange === null || onValueChange === void 0 || onValueChange(next);
 		}
-		function choose(o) {
-			if (!o || o.disabled) return;
-			prev.current = o.value;
-			if (o.value !== value) change(o.value);
-			setQuery(o.label);
-			setOpen(false);
+		function choose(option) {
+			if (!option || option.disabled) return;
+			previousRef.current = option.value;
+			if (option.value !== value) change(option.value);
+			setQuery(option.label);
+			setIsOpen(false);
 		}
-		function onKey(e) {
-			inputCall(p, "onKeyDown", e);
-			if (p.locked || p.disabled) return;
-			if (e.key === "ArrowDown") {
-				e.preventDefault();
-				if (!open) {
-					setOpen(true);
-					setActive(0);
-				} else setActive(Math.min(active + 1, shown.length - 1));
-			} else if (e.key === "ArrowUp") {
-				e.preventDefault();
-				setActive(Math.max(active - 1, 0));
-			} else if (e.key === "Enter") {
-				if (open && shown[active]) {
-					e.preventDefault();
-					choose(shown[active]);
-				}
-			} else if (e.key === "Escape") {
-				if (open) {
-					e.preventDefault();
-					e.stopPropagation();
-					setOpen(false);
+		function onKeyDown(event) {
+			inputCall(props, "onKeyDown", event);
+			if (isFrozen) return;
+			const item = shown[active];
+			switch (event.key) {
+				case "ArrowDown":
+					event.preventDefault();
+					if (isOpen) setActive(Math.min(active + 1, shown.length - 1));
+					else {
+						setIsOpen(true);
+						setActive(0);
+					}
+					break;
+				case "ArrowUp":
+					event.preventDefault();
+					setActive(Math.max(active - 1, 0));
+					break;
+				case "Enter":
+					if (isOpen && item) {
+						event.preventDefault();
+						choose(item);
+					}
+					break;
+				case "Escape": if (isOpen) {
+					event.preventDefault();
+					event.stopPropagation();
+					setIsOpen(false);
 				} else setQuery("");
 			}
 		}
-		function mark(o) {
-			const i = q ? norm(o.label).indexOf(q) : -1;
-			if (i < 0) return o.label;
+		function onInputChange(event) {
+			if (locked) return;
+			const typed = event.target.value;
+			setQuery(typed);
+			setIsOpen(true);
+			setActive(0);
+			if (!typed && value !== null && value !== void 0) {
+				previousRef.current = null;
+				change(null);
+			}
+		}
+		function onClick() {
+			if (!isFrozen) setIsOpen(true);
+		}
+		function onBlur(event) {
+			const isOutside = !wrapRef.current || !wrapRef.current.contains(event.relatedTarget);
+			setQuery(selectedLabel !== null && selectedLabel !== void 0 ? selectedLabel : "");
+			if (isOutside) setIsOpen(false);
+			inputCall(props, "onBlur", event);
+		}
+		function renderMark(option) {
+			const index = search ? norm(option.label).indexOf(search) : -1;
+			if (index < 0) return option.label;
 			return [
-				o.label.slice(0, i),
+				option.label.slice(0, index),
 				h("mark", {
 					key: "m",
 					className: "gds-match"
-				}, o.label.slice(i, i + q.length)),
-				o.label.slice(i + q.length)
+				}, option.label.slice(index, index + search.length)),
+				option.label.slice(index + search.length)
 			];
 		}
+		function renderOption(option, index) {
+			const isSelected = option.value === value;
+			function onPointerMove() {
+				if (!option.disabled) setActive(index);
+			}
+			function onPointerDown(event) {
+				event.preventDefault();
+			}
+			function onOptionClick() {
+				choose(option);
+			}
+			return h("li", {
+				key: option.value,
+				"aria-disabled": option.disabled || void 0,
+				"aria-selected": isSelected,
+				className: cx("gds-option", index === active && "is-active"),
+				id: `${id}-o${index}`,
+				role: "option",
+				onClick: onOptionClick,
+				onPointerDown,
+				onPointerMove
+			}, h("span", null, renderMark(option)), isSelected && h(Icon, { name: "check" }));
+		}
+		function renderItems() {
+			if (shown.length) return shown.map(renderOption);
+			return h("li", {
+				className: "gds-option gds-empty",
+				role: "presentation"
+			}, emptyText || t("combobox.empty"));
+		}
 		const attrs = {
-			...inputAttrs(p, id, {
-				type: "text",
-				autoComplete: "off"
+			...inputAttrs(props, id, {
+				autoComplete: "off",
+				type: "text"
 			}),
 			ref,
-			name: void 0,
-			className: "gds-input gds-combo-input",
-			role: "combobox",
+			"aria-activedescendant": hasActive ? `${id}-o${active}` : void 0,
 			"aria-autocomplete": "list",
-			"aria-expanded": show,
-			"aria-controls": id + "-l",
-			"aria-activedescendant": show && shown[active] ? id + "-o" + active : void 0,
+			"aria-controls": `${id}-l`,
+			"aria-expanded": isShown,
+			className: "gds-input gds-combo-input",
+			name: void 0,
+			role: "combobox",
 			value: query,
-			onChange: inputChain(p, "onChange", function(e) {
-				if (p.locked) return;
-				setQuery(e.target.value);
-				setOpen(true);
-				setActive(0);
-				if (!e.target.value && value != null) {
-					prev.current = null;
-					change(null);
-				}
-			}),
-			onClick: inputChain(p, "onClick", function() {
-				if (!frozen) setOpen(true);
-			}),
-			onBlur: function(e) {
-				setQuery(selected ? selected.label : "");
-				if (!wrap.current || !wrap.current.contains(e.relatedTarget)) setOpen(false);
-				inputCall(p, "onBlur", e);
-			},
-			onKeyDown: onKey
+			onBlur,
+			onChange: inputChain(props, "onChange", onInputChange),
+			onClick: inputChain(props, "onClick", onClick),
+			onKeyDown
 		};
 		const input = h("input", attrs);
-		return inputWrap(p, id, h("div", {
-			className: "gds-pop-wrap",
-			ref: wrap
-		}, inputBox(p, h("div", { className: "gds-combo" }, h(Icon, {
-			name: "search",
-			className: "gds-combo-icon"
-		}), input)), show && h("ul", {
-			id: id + "-l",
-			role: shown.length ? "listbox" : "presentation",
-			ref: list,
-			className: "gds-pop gds-list"
-		}, shown.length ? shown.map(function(o, i) {
-			return h("li", {
-				key: o.value,
-				id: id + "-o" + i,
-				role: "option",
-				"aria-selected": o.value === value,
-				"aria-disabled": o.disabled || void 0,
-				className: cx("gds-option", i === active && "is-active"),
-				onPointerMove: function() {
-					if (!o.disabled) setActive(i);
-				},
-				onPointerDown: function(e) {
-					e.preventDefault();
-				},
-				onClick: function() {
-					choose(o);
-				}
-			}, h("span", null, mark(o)), o.value === value && h(Icon, { name: "check" }));
-		}) : h("li", {
-			className: "gds-option gds-empty",
-			role: "presentation"
-		}, p.emptyText || t("combobox.empty"))), inputHidden(p.name, value, p.disabled)));
-	}, {
+		const combo = h("div", { className: "gds-combo" }, h(Icon, {
+			className: "gds-combo-icon",
+			name: "search"
+		}), input);
+		return inputWrap(props, id, h("div", {
+			ref: wrapRef,
+			className: "gds-pop-wrap"
+		}, inputBox(props, combo), isShown && h("ul", {
+			ref: listRef,
+			className: "gds-pop gds-list",
+			id: `${id}-l`,
+			role: shown.length ? "listbox" : "presentation"
+		}, renderItems()), inputHidden(name, value, disabled)));
+	}
+	const InputCombobox = inputField(InputComboboxField, {
 		empty: null,
 		pick: true
 	});
 	Input.Combobox = InputCombobox;
 	// react/components/InputDate/InputDate.ts
-	const InputDate = inputField(function InputDate(p, ref) {
+	function InputDateField(props, ref) {
+		const { defaultValue = null, disabled, locale: localeProp, locked, max, min, name, placeholder, value: controlledValue, weekStart, onValueChange } = props;
 		const t = useT();
-		const id = inputId(p), locale = useLocale(p.locale);
-		const vs = useControlled(p.value, p.defaultValue === void 0 ? null : p.defaultValue), value = vs[0], setValue = vs[1];
+		const id = inputId(props);
+		const locale = useLocale(localeProp);
+		const [value, setValue] = useControlled(controlledValue, defaultValue);
 		const selected = fromISO(value);
-		const fs = useState(selected || /* @__PURE__ */ new Date()), focus = fs[0], setFocus = fs[1];
-		const st = pickerState(p, ref, function() {
-			setFocus(selected || /* @__PURE__ */ new Date());
-		});
-		const fmt = new Intl.DateTimeFormat(locale, {
+		const [focus, setFocus] = useState(selected || /* @__PURE__ */ new Date());
+		const format = new Intl.DateTimeFormat(locale, {
 			day: "2-digit",
 			month: "short",
 			year: "numeric"
 		});
-		function commit(v) {
-			if (p.locked) return;
-			setValue(v);
-			if (p.onValueChange) p.onValueChange(v);
+		function onShow() {
+			setFocus(selected || /* @__PURE__ */ new Date());
+		}
+		const state = pickerState(props, ref, onShow);
+		function commit(next) {
+			if (locked) return;
+			setValue(next);
+			onValueChange === null || onValueChange === void 0 || onValueChange(next);
 		}
 		function clear() {
 			commit(null);
 		}
-		return pickerShell(p, id, st, pickerTrigger(p, id, st, h("span", { className: selected ? "gds-value gds-tnum" : "gds-placeholder" }, selected ? fmt.format(selected) : p.placeholder || t("datePicker.placeholder")), "calendar", clear), st.open && h("div", {
-			id: id + "-pop",
-			className: "gds-pop gds-pop--fit",
-			role: "dialog",
-			...pickerName(p, id, t("datePicker.label"))
-		}, h(Calendar, {
-			value: selected,
-			focus,
-			setFocus,
-			locale: p.locale,
-			weekStart: p.weekStart,
-			min: fromISO(p.min),
-			max: fromISO(p.max),
-			autoFocus: st.user.current,
-			onClose: st.close,
-			onSelect: function(d) {
-				commit(toISO(d));
-				st.close();
-			}
-		})), value != null && !st.frozen ? pickerClear(t("inputPicker.clear"), function() {
+		function onSelect(date) {
+			commit(toISO(date));
+			state.close();
+		}
+		function onClear() {
+			var _state$btn$current;
 			clear();
-			if (st.btn.current) st.btn.current.focus();
-		}) : null, inputHidden(p.name, value, p.disabled));
-	}, {
+			(_state$btn$current = state.btn.current) === null || _state$btn$current === void 0 || _state$btn$current.focus();
+		}
+		function getLabel() {
+			if (selected) return format.format(selected);
+			return placeholder || t("datePicker.placeholder");
+		}
+		function renderTrail() {
+			if (value === null || value === void 0 || state.frozen) return null;
+			return pickerClear(t("inputPicker.clear"), onClear);
+		}
+		const label = getLabel();
+		const trigger = pickerTrigger(props, id, state, h("span", { className: selected ? "gds-value gds-tnum" : "gds-placeholder" }, label), "calendar", clear);
+		const popName = pickerName(props, id, t("datePicker.label"));
+		const minDate = fromISO(min);
+		const maxDate = fromISO(max);
+		const pop = state.open && h("div", {
+			...popName,
+			className: "gds-pop gds-pop--fit",
+			id: `${id}-pop`,
+			role: "dialog"
+		}, h(Calendar, {
+			autoFocus: state.user.current,
+			focus,
+			locale: localeProp,
+			max: maxDate,
+			min: minDate,
+			setFocus,
+			value: selected,
+			weekStart,
+			onClose: state.close,
+			onSelect
+		}));
+		const hidden = inputHidden(name, value, disabled);
+		return pickerShell(props, id, state, trigger, pop, renderTrail(), hidden);
+	}
+	const InputDate = inputField(InputDateField, {
 		empty: null,
 		pick: true
 	});
 	Input.Date = InputDate;
 	// react/components/InputDateRange/InputDateRange.ts
-	function inputRangeWide() {
-		return typeof window === "undefined" || !window.matchMedia || window.matchMedia("(min-width: 640px)").matches;
+	const INPUT_DATE_RANGE_STEPS = {
+		ArrowDown: 7,
+		ArrowLeft: -1,
+		ArrowRight: 1,
+		ArrowUp: -7
+	};
+	function isInputDateRangeWide() {
+		if (typeof window === "undefined") return true;
+		if (!window.matchMedia) return true;
+		return window.matchMedia("(min-width: 640px)").matches;
 	}
-	function InputDateRangeMonth(p) {
+	function isInputDateRangeDayFocused(box) {
+		const active = document.activeElement;
+		if (!active) return false;
+		if (!box.contains(active)) return false;
+		return active.classList.contains("gds-day");
+	}
+	function getInputDateRangeTarget(key, focus, weekStart) {
+		const step = INPUT_DATE_RANGE_STEPS[key];
+		const weekday = (focus.getDay() - weekStart + 7) % 7;
+		if (step !== void 0) return addDays(focus, step);
+		if (key === "PageUp") return addMonths(focus, -1);
+		if (key === "PageDown") return addMonths(focus, 1);
+		if (key === "Home") return addDays(focus, -weekday);
+		if (key === "End") return addDays(focus, 6 - weekday);
+		return null;
+	}
+	function InputDateRangeMonth(props) {
+		const { focus, hi, lo, locale, max, min, month, showNext, showPrev, weekStart: weekStartProp, onHover, onNav, onPick } = props;
+		const weekStart = weekStartProp || 0;
 		const t = useT();
-		const y = p.month.getFullYear(), m = p.month.getMonth();
-		const first = new Date(y, m, 1), ws = p.weekStart || 0;
-		const lead = (first.getDay() - ws + 7) % 7;
-		const wd = new Intl.DateTimeFormat(p.locale, { weekday: "short" });
-		const full = new Intl.DateTimeFormat(p.locale, { dateStyle: "full" });
-		const title = new Intl.DateTimeFormat(p.locale, {
+		const monthIndex = month.getMonth();
+		const first = new Date(month.getFullYear(), monthIndex, 1);
+		const lead = (first.getDay() - weekStart + 7) % 7;
+		const weekdayFormat = new Intl.DateTimeFormat(locale, { weekday: "short" });
+		const fullFormat = new Intl.DateTimeFormat(locale, { dateStyle: "full" });
+		const title = new Intl.DateTimeFormat(locale, {
 			month: "long",
 			year: "numeric"
 		}).format(first);
-		const today = /* @__PURE__ */ new Date(), cells = [];
-		for (let i = 0; i < 42; i++) cells.push(addDays(first, i - lead));
-		function nav(dir, label, icon) {
+		const today = /* @__PURE__ */ new Date();
+		const cells = [];
+		for (let index = 0; index < 42; index++) cells.push(addDays(first, index - lead));
+		function renderNav(direction, label, icon) {
+			function onClick() {
+				onNav(direction);
+			}
 			return h("button", {
-				type: "button",
-				className: "gds-btn gds-btn--ghost gds-cal-nav",
 				"aria-label": label,
-				onClick: function() {
-					p.onNav(dir);
-				}
+				className: "gds-btn gds-btn--ghost gds-cal-nav",
+				type: "button",
+				onClick
 			}, h(Icon, { name: icon }));
 		}
-		const spacer = h("span", {
-			className: "gds-cal-nav",
-			"aria-hidden": true
-		});
-		return h("div", { className: "gds-drp-month" }, h("div", { className: "gds-cal-head" }, p.showPrev ? nav(-1, t("calendar.previous"), "left") : spacer, h("div", {
-			className: "gds-cal-title",
-			"aria-live": "polite"
-		}, title), p.showNext ? nav(1, t("calendar.next"), "right") : spacer), h("div", { className: "gds-cal-grid" }, cells.slice(0, 7).map(function(d, j) {
+		function renderWeekday(date, index) {
 			return h("div", {
-				key: "w" + j,
-				className: "gds-cal-wd",
-				"aria-hidden": true
-			}, wd.format(d));
-		}), cells.map(function(d) {
-			if (d.getMonth() !== m) return h("div", {
-				key: toISO(d),
-				className: "gds-drp-pad",
-				"aria-hidden": true
+				key: `w${index}`,
+				"aria-hidden": true,
+				className: "gds-cal-wd"
+			}, weekdayFormat.format(date));
+		}
+		function renderCell(date) {
+			if (date.getMonth() !== monthIndex) return h("div", {
+				key: toISO(date),
+				"aria-hidden": true,
+				className: "gds-drp-pad"
 			});
-			const isStart = sameDay(d, p.lo), isEnd = sameDay(d, p.hi);
-			const inside = p.lo && p.hi && d > p.lo && d < p.hi;
-			const isToday = sameDay(d, today);
+			const isStart = sameDay(date, lo);
+			const isEnd = sameDay(date, hi);
+			const isInside = lo !== null && date > lo && hi !== null && date < hi;
+			const isToday = sameDay(date, today);
+			const isBeforeMin = Boolean(min && date < min);
+			const isAfterMax = Boolean(max && date > max);
+			function onClick() {
+				onPick(date);
+			}
+			function onPointerEnter() {
+				onHover(date);
+			}
+			function onPointerLeave() {
+				onHover(null);
+			}
 			return h("button", {
-				key: toISO(d),
-				type: "button",
-				tabIndex: sameDay(d, p.focus) ? 0 : -1,
-				className: cx("gds-day", inside && "is-range", isToday && "is-today"),
-				"aria-pressed": isStart || isEnd,
+				key: toISO(date),
 				"aria-current": isToday ? "date" : void 0,
-				"aria-label": full.format(d),
-				disabled: !!(p.min && d < p.min || p.max && d > p.max),
-				onClick: function() {
-					p.onPick(d);
-				},
-				onPointerEnter: function() {
-					p.onHover(d);
-				},
-				onPointerLeave: function() {
-					p.onHover(null);
-				}
-			}, d.getDate());
-		})));
-	}
-	const InputDateRange = inputField(function InputDateRange(p, ref) {
-		const t = useT(), locale = useLocale(p.locale);
-		const id = inputId(p);
-		const vs = useControlled(p.value, p.defaultValue === void 0 ? null : p.defaultValue), value = vs[0], setValue = vs[1];
-		const start = value && fromISO(value.start), end = value && fromISO(value.end);
-		const ws = useState(inputRangeWide), wide = ws[0], setWide = ws[1];
-		const vw = useState(dateRangeFirst(start || /* @__PURE__ */ new Date())), view = vw[0], setView = vw[1];
-		const fs = useState(start || /* @__PURE__ */ new Date()), focus = fs[0], setFocusRaw = fs[1];
-		const as = useState(null), anchor = as[0], setAnchor = as[1];
-		const hs = useState(null), hover = hs[0], setHover = hs[1];
-		const months = useRef(null);
-		const st = pickerState(p, ref, function() {
-			const f = start || /* @__PURE__ */ new Date();
-			setFocusRaw(f);
-			setView(dateRangeFirst(f));
-			setAnchor(null);
-		}, function() {
-			setAnchor(null);
-			setHover(null);
+				"aria-label": fullFormat.format(date),
+				"aria-pressed": isStart || isEnd,
+				className: cx("gds-day", isInside && "is-range", isToday && "is-today"),
+				disabled: isBeforeMin || isAfterMax,
+				tabIndex: sameDay(date, focus) ? 0 : -1,
+				type: "button",
+				onClick,
+				onPointerEnter,
+				onPointerLeave
+			}, date.getDate());
+		}
+		const spacer = h("span", {
+			"aria-hidden": true,
+			className: "gds-cal-nav"
 		});
-		const min = fromISO(p.min), max = fromISO(p.max);
-		const presets = p.presets === false ? [] : p.presets || dateRangePresets(t);
-		const span = wide ? 1 : 0;
-		const fmt = new Intl.DateTimeFormat(locale, {
+		return h("div", { className: "gds-drp-month" }, h("div", { className: "gds-cal-head" }, showPrev ? renderNav(-1, t("calendar.previous"), "left") : spacer, h("div", {
+			"aria-live": "polite",
+			className: "gds-cal-title"
+		}, title), showNext ? renderNav(1, t("calendar.next"), "right") : spacer), h("div", { className: "gds-cal-grid" }, cells.slice(0, 7).map(renderWeekday), cells.map(renderCell)));
+	}
+	function InputDateRangeField(props, ref) {
+		const { defaultValue = null, disabled, locale: localeProp, locked, max, min, name, placeholder, presets: presetsProp, value: controlledValue, weekStart: weekStartProp, onValueChange } = props;
+		const weekStart = weekStartProp || 0;
+		const t = useT();
+		const locale = useLocale(localeProp);
+		const id = inputId(props);
+		const [value, setValue] = useControlled(controlledValue, defaultValue);
+		const start = value ? fromISO(value.start) : null;
+		const end = value ? fromISO(value.end) : null;
+		const [isWide, setIsWide] = useState(isInputDateRangeWide);
+		const [view, setView] = useState(dateRangeFirst(start || /* @__PURE__ */ new Date()));
+		const [focus, setFocusRaw] = useState(start || /* @__PURE__ */ new Date());
+		const [anchor, setAnchor] = useState(null);
+		const [hover, setHover] = useState(null);
+		const monthsRef = useRef(null);
+		const state = pickerState(props, ref, onShow, onShut);
+		const minDate = fromISO(min);
+		const maxDate = fromISO(max);
+		const span = isWide ? 1 : 0;
+		const format = new Intl.DateTimeFormat(locale, {
 			day: "2-digit",
 			month: "short",
 			year: "numeric"
 		});
-		useEffect(function() {
+		useEffect(() => {
 			if (!window.matchMedia) return;
-			const mq = window.matchMedia("(min-width: 640px)");
-			function on() {
-				setWide(mq.matches);
+			const query = window.matchMedia("(min-width: 640px)");
+			function onChange() {
+				setIsWide(query.matches);
 			}
-			mq.addEventListener("change", on);
-			return function() {
-				mq.removeEventListener("change", on);
+			query.addEventListener("change", onChange);
+			return () => {
+				query.removeEventListener("change", onChange);
 			};
 		}, []);
-		useEffect(function() {
-			const box = months.current;
-			if (!st.open || !box) return;
-			if (!st.user.current && !(document.activeElement && box.contains(document.activeElement) && document.activeElement.classList.contains("gds-day"))) return;
-			const b = box.querySelector(".gds-day[tabindex=\"0\"]");
-			if (b) b.focus({ preventScroll: true });
-		}, [focus.getTime(), st.open]);
-		function reveal(d, v) {
-			const i = dateRangeIndex(d), lo = dateRangeIndex(v);
-			if (i < lo) return dateRangeFirst(d);
-			if (i > lo + span) return dateRangeFirst(addMonths(d, -span));
-			return v;
+		useEffect(() => {
+			const box = monthsRef.current;
+			if (!state.open || !box) return;
+			if (!state.user.current && !isInputDateRangeDayFocused(box)) return;
+			const button = box.querySelector(".gds-day[tabindex=\"0\"]");
+			button === null || button === void 0 || button.focus({ preventScroll: true });
+		}, [focus.getTime(), state.open]);
+		function onShow() {
+			const next = start || /* @__PURE__ */ new Date();
+			setFocusRaw(next);
+			setView(dateRangeFirst(next));
+			setAnchor(null);
 		}
-		function setFocus(d) {
-			if (min && d < min) d = min;
-			if (max && d > max) d = max;
-			setFocusRaw(d);
-			setView(reveal(d, view));
+		function onShut() {
+			setAnchor(null);
+			setHover(null);
 		}
-		function commit(v) {
-			if (p.locked) return;
-			setValue(v);
-			if (p.onValueChange) p.onValueChange(v);
+		function reveal(date, current) {
+			const index = dateRangeIndex(date);
+			const low = dateRangeIndex(current);
+			if (index < low) return dateRangeFirst(date);
+			if (index > low + span) return dateRangeFirst(addMonths(date, -span));
+			return current;
 		}
-		function pick(d) {
-			setFocusRaw(d);
+		function getBounded(date) {
+			let bounded = date;
+			if (minDate && bounded < minDate) bounded = minDate;
+			if (maxDate && bounded > maxDate) bounded = maxDate;
+			return bounded;
+		}
+		function setFocus(date) {
+			const bounded = getBounded(date);
+			setFocusRaw(bounded);
+			setView(reveal(bounded, view));
+		}
+		function commit(next) {
+			if (locked) return;
+			setValue(next);
+			onValueChange === null || onValueChange === void 0 || onValueChange(next);
+		}
+		function clear() {
+			commit(null);
+		}
+		function onClear() {
+			var _state$btn$current;
+			clear();
+			(_state$btn$current = state.btn.current) === null || _state$btn$current === void 0 || _state$btn$current.focus();
+		}
+		function onPick(date) {
+			setFocusRaw(date);
 			if (!anchor) {
-				setAnchor(d);
+				setAnchor(date);
 				return;
 			}
-			const a = anchor < d ? anchor : d, b = anchor < d ? d : anchor;
+			const isForward = anchor < date;
+			const from = isForward ? anchor : date;
+			const to = isForward ? date : anchor;
 			commit({
-				start: toISO(a),
-				end: toISO(b)
+				start: toISO(from),
+				end: toISO(to)
 			});
-			st.close();
+			state.close();
 		}
-		function nav(dir) {
-			setView(addMonths(view, dir));
-			let f = addMonths(focus, dir);
-			if (min && f < min || max && f > max) f = focus;
-			setFocusRaw(f);
+		function onNav(direction) {
+			const moved = addMonths(focus, direction);
+			const isBeforeMin = Boolean(minDate && moved < minDate);
+			const isAfterMax = Boolean(maxDate && moved > maxDate);
+			setView(addMonths(view, direction));
+			setFocusRaw(isBeforeMin || isAfterMax ? focus : moved);
 		}
-		function onKey(e) {
-			const steps = {
-				ArrowLeft: -1,
-				ArrowRight: 1,
-				ArrowUp: -7,
-				ArrowDown: 7
-			};
-			const wk = p.weekStart || 0, dow = (focus.getDay() - wk + 7) % 7;
-			let d = null;
-			if (steps[e.key] !== void 0) d = addDays(focus, steps[e.key]);
-			else if (e.key === "PageUp") d = addMonths(focus, -1);
-			else if (e.key === "PageDown") d = addMonths(focus, 1);
-			else if (e.key === "Home") d = addDays(focus, -dow);
-			else if (e.key === "End") d = addDays(focus, 6 - dow);
-			if (d && e.target instanceof Element && e.target.classList.contains("gds-day")) {
-				e.preventDefault();
-				setFocus(d);
+		function onKeyDown(event) {
+			const target = getInputDateRangeTarget(event.key, focus, weekStart);
+			const isDay = event.target instanceof Element && event.target.classList.contains("gds-day");
+			if (target && isDay) {
+				event.preventDefault();
+				setFocus(target);
 			}
+		}
+		function onMonthsPointerLeave() {
+			setHover(null);
+		}
+		function getPresets() {
+			if (presetsProp === false) return [];
+			return presetsProp || dateRangePresets(t);
+		}
+		function getLabel() {
+			if (start && end) return t("dateRange.to", {
+				end: format.format(end),
+				start: format.format(start)
+			});
+			return null;
+		}
+		function renderPreset(preset) {
+			const range = typeof preset.value === "function" ? preset.value() : preset.value;
+			const presetStart = fromISO(range.start);
+			const presetEnd = fromISO(range.end);
+			const isBeforeMin = Boolean(minDate && (!presetEnd || presetEnd < minDate));
+			const isAfterMax = Boolean(maxDate && presetStart && presetStart > maxDate);
+			const isActive = value !== null && value.start === range.start && value.end === range.end;
+			function onClick() {
+				commit(range);
+				state.close();
+			}
+			return h("button", {
+				key: preset.label,
+				"aria-pressed": isActive,
+				className: "gds-drp-preset",
+				disabled: isBeforeMin || isAfterMax,
+				type: "button",
+				onClick
+			}, preset.label);
+		}
+		function renderTrail() {
+			if (value === null || value === void 0 || state.frozen) return null;
+			return pickerClear(t("inputPicker.clear"), onClear);
+		}
+		function renderHidden() {
+			var _value$start, _value$end;
+			if (!name) return null;
+			return [h("input", {
+				key: "s",
+				disabled: disabled || void 0,
+				name: `${name}.start`,
+				type: "hidden",
+				value: (_value$start = value === null || value === void 0 ? void 0 : value.start) !== null && _value$start !== void 0 ? _value$start : ""
+			}), h("input", {
+				key: "e",
+				disabled: disabled || void 0,
+				name: `${name}.end`,
+				type: "hidden",
+				value: (_value$end = value === null || value === void 0 ? void 0 : value.end) !== null && _value$end !== void 0 ? _value$end : ""
+			})];
 		}
 		const shown = anchor ? hover || focus : null;
-		let lo = start, hi = end;
+		let lo = start;
+		let hi = end;
 		if (anchor && shown) {
-			lo = shown < anchor ? shown : anchor;
-			hi = shown < anchor ? anchor : shown;
+			const isBefore = shown < anchor;
+			lo = isBefore ? shown : anchor;
+			hi = isBefore ? anchor : shown;
 		}
-		const label = start && end ? t("dateRange.to", {
-			start: fmt.format(start),
-			end: fmt.format(end)
-		}) : null;
+		const label = getLabel();
 		const panels = [view];
-		if (wide) panels.push(addMonths(dateRangeFirst(view), 1));
-		return pickerShell(p, id, st, pickerTrigger(p, id, st, h("span", { className: label ? "gds-value gds-tnum" : "gds-placeholder" }, label || p.placeholder || t("dateRange.placeholder")), "calendar", function() {
-			commit(null);
-		}), st.open && h("div", {
-			id: id + "-pop",
-			className: "gds-pop gds-pop--fit gds-drp",
-			role: "dialog",
-			onKeyDown: onKey,
-			...pickerName(p, id, t("dateRange.label"))
-		}, presets.length > 0 && h("div", { className: "gds-drp-presets" }, presets.map(function(pr) {
-			const v = typeof pr.value === "function" ? pr.value() : pr.value;
-			const vs0 = fromISO(v.start), ve = fromISO(v.end);
-			const off = min && (!ve || ve < min) || max && vs0 && vs0 > max;
-			const on = !!value && value.start === v.start && value.end === v.end;
-			return h("button", {
-				key: pr.label,
-				type: "button",
-				className: "gds-drp-preset",
-				"aria-pressed": on,
-				disabled: off,
-				onClick: function() {
-					commit(v);
-					st.close();
-				}
-			}, pr.label);
-		})), h("div", {
-			className: "gds-drp-months",
-			ref: months,
-			onPointerLeave: function() {
-				setHover(null);
-			}
-		}, panels.map(function(mo, i) {
+		if (isWide) panels.push(addMonths(dateRangeFirst(view), 1));
+		function renderMonth(month, index) {
 			return h(InputDateRangeMonth, {
-				key: i,
-				month: mo,
+				key: index,
 				focus,
-				lo,
 				hi,
-				min,
-				max,
+				lo,
 				locale,
-				weekStart: p.weekStart,
-				showPrev: i === 0,
-				showNext: i === panels.length - 1,
-				onNav: nav,
-				onPick: pick,
-				onHover: setHover
+				max: maxDate,
+				min: minDate,
+				month,
+				showNext: index === panels.length - 1,
+				showPrev: index === 0,
+				weekStart: props.weekStart,
+				onHover: setHover,
+				onNav,
+				onPick
 			});
-		}))), value != null && !st.frozen ? pickerClear(t("inputPicker.clear"), function() {
-			commit(null);
-			if (st.btn.current) st.btn.current.focus();
-		}) : null, p.name ? [h("input", {
-			key: "s",
-			type: "hidden",
-			name: p.name + ".start",
-			value: value ? value.start : "",
-			disabled: p.disabled || void 0
-		}), h("input", {
-			key: "e",
-			type: "hidden",
-			name: p.name + ".end",
-			value: value ? value.end : "",
-			disabled: p.disabled || void 0
-		})] : null);
-	}, {
+		}
+		const presets = getPresets();
+		const trigger = pickerTrigger(props, id, state, h("span", { className: label ? "gds-value gds-tnum" : "gds-placeholder" }, label || placeholder || t("dateRange.placeholder")), "calendar", clear);
+		const popName = pickerName(props, id, t("dateRange.label"));
+		return pickerShell(props, id, state, trigger, state.open && h("div", {
+			...popName,
+			className: "gds-pop gds-pop--fit gds-drp",
+			id: `${id}-pop`,
+			role: "dialog",
+			onKeyDown
+		}, presets.length > 0 && h("div", { className: "gds-drp-presets" }, presets.map(renderPreset)), h("div", {
+			ref: monthsRef,
+			className: "gds-drp-months",
+			onPointerLeave: onMonthsPointerLeave
+		}, panels.map(renderMonth))), renderTrail(), renderHidden());
+	}
+	const InputDateRange = inputField(InputDateRangeField, {
 		empty: null,
 		pick: true
 	});
 	Input.DateRange = InputDateRange;
 	// react/components/InputEmail/InputEmail.ts
-	function inputEmailValid(v, multiple) {
-		return (multiple ? v.split(",") : [v]).every(function(x) {
-			return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x.trim());
-		});
+	const INPUT_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+	function isInputEmailValid(value, isMultiple) {
+		return (isMultiple ? value.split(",") : [value]).every((email) => INPUT_EMAIL_PATTERN.test(email.trim()));
 	}
-	const InputEmail = inputField(function InputEmail(p, ref) {
+	function InputEmailField(props, ref) {
+		const { multiple } = props;
 		const t = useT();
-		return inputText(p, ref, {
+		function check(value) {
+			return isInputEmailValid(value, multiple);
+		}
+		return inputText(props, ref, {
 			attrs: {
-				type: "email",
-				inputMode: "email",
 				autoComplete: "email",
-				multiple: p.multiple || void 0
+				inputMode: "email",
+				multiple: multiple || void 0,
+				type: "email"
 			},
-			check: function(v) {
-				return inputEmailValid(v, p.multiple);
-			},
+			check,
 			message: t("input.invalidEmail")
 		});
-	}, { empty: "" });
+	}
+	const InputEmail = inputField(InputEmailField, { empty: "" });
 	Input.Email = InputEmail;
 	// react/components/Progress/Progress.ts
-	function Progress(p) {
-		const ind = p.value == null;
+	function getProgressBarStyle(value) {
+		if (value === void 0 || value === null) return;
+		return { width: Math.max(0, Math.min(100, value)) + "%" };
+	}
+	function Progress(props) {
+		const { className, label, tone, value } = props;
 		return h("div", {
-			className: cx("gds-progress", ind && "is-indeterminate", p.tone && "gds-progress--" + p.tone, p.className),
-			role: "progressbar",
-			"aria-label": p.label,
-			"aria-valuemin": 0,
+			"aria-label": label,
 			"aria-valuemax": 100,
-			"aria-valuenow": p.value == null ? void 0 : p.value
+			"aria-valuemin": 0,
+			"aria-valuenow": value !== null && value !== void 0 ? value : void 0,
+			className: cx("gds-progress", (value === void 0 || value === null) && "is-indeterminate", tone && "gds-progress--" + tone, className),
+			role: "progressbar"
 		}, h("div", {
 			className: "gds-progress-bar",
-			style: p.value == null ? void 0 : { width: Math.max(0, Math.min(100, p.value)) + "%" }
+			style: getProgressBarStyle(value)
 		}));
 	}
 	// react/components/InputFile/InputFile.ts
-	const InputFile = inputField(function InputFile(p, ref) {
+	function getInputFileEmpty(props) {
+		return props.multiple ? [] : null;
+	}
+	function hasInputFileTypes(event) {
+		const types = event.dataTransfer.types || [];
+		return Array.prototype.indexOf.call(types, "Files") >= 0;
+	}
+	function InputFileField(props, ref) {
+		const { accept, defaultValue, disabled, locked, maxFiles, maxSize, multiple, name, progress: progressProp, required, value: controlledValue, variant, onValueChange } = props;
+		const progress = progressProp || {};
 		const t = useT();
-		const id = inputId(p), multi = !!p.multiple;
-		const vs = useControlled(p.value, p.defaultValue === void 0 ? multi ? [] : null : p.defaultValue), setValue = vs[1];
-		const files = fileList(vs[0]);
-		const rs = useState([]), rejected = rs[0], setRejected = rs[1];
-		const os = useState(false), over = os[0], setOver = os[1];
-		const input = useRef(null);
-		const compact = p.variant === "button";
-		const prog = p.progress || {};
-		const accept = fileAccept(Array.isArray(p.accept) ? p.accept.slice() : void 0);
-		const frozen = p.locked || p.disabled;
+		const id = inputId(props);
+		const isMultiple = Boolean(multiple);
+		const [value, setValue] = useControlled(controlledValue, defaultValue === void 0 ? isMultiple ? [] : null : defaultValue);
+		const files = fileList(value);
+		const [rejected, setRejected] = useState([]);
+		const [isOver, setIsOver] = useState(false);
+		const nativeRef = useRef(null);
+		const isCompact = variant === "button";
+		const filter = fileAccept(Array.isArray(accept) ? accept.slice() : void 0);
+		const isFrozen = locked || disabled;
 		function mirror(list) {
-			const el = input.current;
-			if (!el || typeof DataTransfer === "undefined") return;
-			const cur = Array.from(el.files || []);
-			if (cur.length === list.length && cur.every(function(f, i) {
-				return f === list[i];
-			})) return;
-			const dt = new DataTransfer();
-			list.forEach(function(f) {
-				dt.items.add(f);
-			});
-			el.files = dt.files;
+			const element = nativeRef.current;
+			if (!element || typeof DataTransfer === "undefined") return;
+			const current = Array.from(element.files || []);
+			if (current.length === list.length && current.every((file, index) => file === list[index])) return;
+			const transfer = new DataTransfer();
+			for (const file of list) transfer.items.add(file);
+			element.files = transfer.files;
 		}
-		useEffect(function() {
+		useEffect(() => {
 			mirror(files);
 		});
 		function commit(next) {
-			const v = multi ? next : next[0] || null;
-			setValue(v);
-			if (p.onValueChange) p.onValueChange(v);
+			const result = isMultiple ? next : next[0] || null;
+			setValue(result);
+			onValueChange === null || onValueChange === void 0 || onValueChange(result);
 		}
 		function add(list) {
-			if (frozen) return;
-			const base = multi ? files.slice() : [];
-			const limit = multi ? p.maxFiles : 1;
+			if (isFrozen) return;
+			const base = isMultiple ? files.slice() : [];
+			const limit = isMultiple ? maxFiles : 1;
+			const sizeLimit = maxSize !== null && maxSize !== void 0 ? maxSize : 1e400;
 			const bad = [];
 			let added = 0;
-			Array.from(list).forEach(function(f) {
-				if (!accept.allows(f)) bad.push(t("fileInput.rejectType", { name: f.name }));
-				else if (p.maxSize != null && f.size > p.maxSize) bad.push(t("fileInput.rejectSize", {
-					name: f.name,
-					size: fileSize(p.maxSize)
-				}));
-				else if (base.some(function(x) {
-					return fileSame(x, f);
-				})) return;
-				else if (limit != null && base.length >= limit) bad.push(limit === 1 ? t("fileInput.rejectOne", { name: f.name }) : t("fileInput.rejectLimit", {
-					name: f.name,
-					n: limit
-				}));
-				else {
-					base.push(f);
-					added++;
+			for (const file of Array.from(list)) {
+				if (!filter.allows(file)) {
+					bad.push(t("fileInput.rejectType", { name: file.name }));
+					continue;
 				}
-			});
+				if (file.size > sizeLimit) {
+					bad.push(t("fileInput.rejectSize", {
+						name: file.name,
+						size: fileSize(sizeLimit)
+					}));
+					continue;
+				}
+				if (base.some((item) => fileSame(item, file))) continue;
+				if (base.length >= (limit !== null && limit !== void 0 ? limit : 1e400)) {
+					if (limit === 1) bad.push(t("fileInput.rejectOne", { name: file.name }));
+					else bad.push(t("fileInput.rejectLimit", {
+						name: file.name,
+						n: limit
+					}));
+					continue;
+				}
+				base.push(file);
+				added++;
+			}
 			setRejected(bad);
 			if (added) commit(base);
 		}
-		function removeAt(i) {
-			if (p.locked) return;
+		function removeAt(index) {
+			if (locked) return;
 			setRejected([]);
-			commit(files.filter(function(f, k) {
-				return k !== i;
-			}));
+			commit(files.filter((item, position) => position !== index));
 		}
-		function browse() {
-			if (!frozen && input.current) input.current.click();
+		function onBrowse() {
+			if (!isFrozen) {
+				var _nativeRef$current;
+				(_nativeRef$current = nativeRef.current) === null || _nativeRef$current === void 0 || _nativeRef$current.click();
+			}
 		}
-		function hasFiles(e) {
-			return Array.prototype.indexOf.call(e.dataTransfer.types || [], "Files") >= 0;
+		function onClearAll() {
+			setRejected([]);
+			commit([]);
+		}
+		function onNativeChange(event) {
+			const selected = Array.from(event.target.files || []);
+			event.target.value = "";
+			add(selected);
+			mirror(files);
+		}
+		function onDragEnter(event) {
+			if (!hasInputFileTypes(event)) return;
+			event.preventDefault();
+			if (!isFrozen) setIsOver(true);
+		}
+		function onDragOver(event) {
+			if (!hasInputFileTypes(event)) return;
+			event.preventDefault();
+			event.dataTransfer.dropEffect = isFrozen ? "none" : "copy";
+			if (!isFrozen) setIsOver(true);
+		}
+		function onDragLeave(event) {
+			const related = event.relatedTarget;
+			if (!(related instanceof Node && event.currentTarget.contains(related))) setIsOver(false);
+		}
+		function onDrop(event) {
+			event.preventDefault();
+			setIsOver(false);
+			add(event.dataTransfer.files);
+		}
+		function getCompactLabel() {
+			if (!files.length) return t("fileInput.none");
+			if (files.length === 1) return files[0].name;
+			return t("fileInput.count", { n: files.length });
+		}
+		function getRemoveLabel() {
+			if (files.length === 1) return t("fileInput.remove", { name: files[0].name });
+			return t("fileInput.removeAll");
 		}
 		const native = h("input", {
-			type: "file",
-			ref: input,
-			className: "gds-file-native",
-			tabIndex: -1,
+			ref: nativeRef,
+			accept: filter.attr,
 			"aria-hidden": true,
-			name: p.name,
-			accept: accept.attr,
-			multiple: multi,
-			required: p.required || void 0,
-			disabled: p.disabled || void 0,
-			onChange: function(e) {
-				const l = Array.from(e.target.files || []);
-				e.target.value = "";
-				add(l);
-				mirror(files);
-			}
+			className: "gds-file-native",
+			disabled: disabled || void 0,
+			multiple: isMultiple,
+			name,
+			required: required || void 0,
+			tabIndex: -1,
+			type: "file",
+			onChange: onNativeChange
 		});
 		const trigger = {
-			...pickerAttrs(p, id),
+			...pickerAttrs(props, id),
 			ref,
+			"aria-disabled": locked || void 0,
 			"aria-readonly": void 0,
-			"aria-disabled": p.locked || void 0,
-			onClick: inputChain(p, "onClick", browse)
+			onClick: inputChain(props, "onClick", onBrowse)
 		};
-		let top;
-		if (compact) {
-			const label = !files.length ? t("fileInput.none") : files.length === 1 ? files[0].name : t("fileInput.count", { n: files.length });
-			top = h("div", { className: "gds-file-btn" }, native, h("button", {
+		function renderCompact() {
+			const label = getCompactLabel();
+			return h("div", { className: "gds-file-btn" }, native, h("button", {
 				...trigger,
-				type: "button",
-				className: "gds-btn gds-btn--secondary gds-btn--md"
-			}, h(Icon, { name: "upload" }), t(multi ? "fileInput.chooseMany" : "fileInput.chooseOne")), h("span", {
+				className: "gds-btn gds-btn--secondary gds-btn--md",
+				type: "button"
+			}, h(Icon, { name: "upload" }), t(isMultiple ? "fileInput.chooseMany" : "fileInput.chooseOne")), h("span", {
 				className: cx("gds-file-btn-name", !files.length && "is-empty"),
 				title: label
-			}, label), files.length > 0 && !p.locked && h(IconButton, {
+			}, label), files.length > 0 && !locked && h(IconButton, {
+				"aria-label": getRemoveLabel(),
+				disabled,
 				icon: "close",
-				variant: "ghost",
 				size: "sm",
-				disabled: p.disabled,
-				"aria-label": files.length === 1 ? t("fileInput.remove", { name: files[0].name }) : t("fileInput.removeAll"),
-				onClick: function() {
-					setRejected([]);
-					commit([]);
-				}
+				variant: "ghost",
+				onClick: onClearAll
 			}));
-		} else top = h("div", {
-			className: cx("gds-drop", over && "is-over", p.disabled && "is-disabled"),
-			onDragEnter: function(e) {
-				if (!hasFiles(e)) return;
-				e.preventDefault();
-				if (!frozen) setOver(true);
-			},
-			onDragOver: function(e) {
-				if (!hasFiles(e)) return;
-				e.preventDefault();
-				e.dataTransfer.dropEffect = frozen ? "none" : "copy";
-				if (!frozen) setOver(true);
-			},
-			onDragLeave: function(e) {
-				if (!(e.relatedTarget instanceof Node) || !e.currentTarget.contains(e.relatedTarget)) setOver(false);
-			},
-			onDrop: function(e) {
-				e.preventDefault();
-				setOver(false);
-				add(e.dataTransfer.files);
-			}
-		}, native, h(Icon, {
-			name: "upload",
-			className: "gds-drop-icon"
-		}), h("div", { className: "gds-drop-text" }, t("fileInput.drop") + " ", h("button", {
-			...trigger,
-			type: "button",
-			className: "gds-drop-browse"
-		}, t("fileInput.browse"))));
-		return inputWrap(p, id, h(react.Fragment, null, top, rejected.length > 0 && h("div", {
-			className: "gds-file-rejected gds-error",
-			role: "alert"
-		}, rejected.map(function(m, i) {
-			return h("p", { key: i }, m);
-		})), !compact && files.length > 0 && h("ul", {
-			className: "gds-files",
-			"aria-label": t("fileInput.list")
-		}, files.map(function(f, i) {
-			const s = prog[f.name], busy = s && (s.status === "uploading" || !s.status && s.value != null);
-			return h("li", {
-				key: f.name + i,
-				className: "gds-file"
-			}, h(Icon, {
-				name: "description",
-				className: "gds-file-icon"
-			}), h("span", {
-				className: "gds-file-name",
-				title: f.name
-			}, f.name), h("span", { className: "gds-file-size gds-mono" }, fileSize(f.size)), s && h("span", { className: cx("gds-file-status", s.status === "done" && "is-done", s.status === "error" && "is-error") }, busy && s.value != null && h("span", { className: "gds-mono gds-tnum" }, Math.round(s.value) + "%"), s.status === "done" && [h(Icon, {
+		}
+		function renderDropzone() {
+			const dropText = `${t("fileInput.drop")} `;
+			return h("div", {
+				className: cx("gds-drop", isOver && "is-over", disabled && "is-disabled"),
+				onDragEnter,
+				onDragLeave,
+				onDragOver,
+				onDrop
+			}, native, h(Icon, {
+				className: "gds-drop-icon",
+				name: "upload"
+			}), h("div", { className: "gds-drop-text" }, dropText, h("button", {
+				...trigger,
+				className: "gds-drop-browse",
+				type: "button"
+			}, t("fileInput.browse"))));
+		}
+		function renderStatus(state, isBusy) {
+			var _state$value;
+			const hasValue = state.value !== void 0 && state.value !== null;
+			const doneIcon = h(Icon, {
 				key: "i",
 				name: "check"
-			}), s.message || t("fileInput.uploaded")], s.status === "error" && (s.message || t("fileInput.failed"))), !p.locked && h(IconButton, {
+			});
+			const className = cx("gds-file-status", state.status === "done" && "is-done", state.status === "error" && "is-error");
+			return h("span", { className }, isBusy && hasValue && h("span", { className: "gds-mono gds-tnum" }, `${Math.round((_state$value = state.value) !== null && _state$value !== void 0 ? _state$value : 0)}%`), state.status === "done" && [doneIcon, state.message || t("fileInput.uploaded")], state.status === "error" && (state.message || t("fileInput.failed")));
+		}
+		function renderFile(file, index) {
+			const state = progress[file.name];
+			const stateValue = state === null || state === void 0 ? void 0 : state.value;
+			const hasStateValue = stateValue !== void 0 && stateValue !== null;
+			const isUploading = (state === null || state === void 0 ? void 0 : state.status) === "uploading";
+			const isPending = state !== void 0 && !state.status && hasStateValue;
+			const isBusy = isUploading || isPending;
+			function onRemove() {
+				removeAt(index);
+			}
+			return h("li", {
+				key: file.name + index,
+				className: "gds-file"
+			}, h(Icon, {
+				className: "gds-file-icon",
+				name: "description"
+			}), h("span", {
+				className: "gds-file-name",
+				title: file.name
+			}, file.name), h("span", { className: "gds-file-size gds-mono" }, fileSize(file.size)), state && renderStatus(state, isBusy), !locked && h(IconButton, {
+				"aria-label": t("fileInput.remove", { name: file.name }),
+				disabled,
 				icon: "close",
-				variant: "ghost",
 				size: "sm",
-				disabled: p.disabled,
-				"aria-label": t("fileInput.remove", { name: f.name }),
-				onClick: function() {
-					removeAt(i);
-				}
-			}), busy && h(Progress, {
+				variant: "ghost",
+				onClick: onRemove
+			}), isBusy && h(Progress, {
 				className: "gds-file-bar",
-				value: s.value,
-				label: t("fileInput.uploading", { name: f.name })
+				label: t("fileInput.uploading", { name: file.name }),
+				value: stateValue
 			}));
-		}))));
-	}, {
-		empty: function(p) {
-			return p.multiple ? [] : null;
-		},
+		}
+		function renderRejected(message, index) {
+			return h("p", { key: index }, message);
+		}
+		const top = isCompact ? renderCompact() : renderDropzone();
+		return inputWrap(props, id, h(react.Fragment, null, top, rejected.length > 0 && h("div", {
+			className: "gds-file-rejected gds-error",
+			role: "alert"
+		}, rejected.map(renderRejected)), !isCompact && files.length > 0 && h("ul", {
+			"aria-label": t("fileInput.list"),
+			className: "gds-files"
+		}, files.map(renderFile))));
+	}
+	const InputFile = inputField(InputFileField, {
+		empty: getInputFileEmpty,
 		pick: true
 	});
 	Input.File = InputFile;
 	// core/lib/masks.ts
 	/** Returns the masks unchanged, typed so their names can be listed in `Register` */
-	function defineMasks(defs) {
-		return defs;
+	function defineMasks(definitions) {
+		return definitions;
 	}
 	function maskPreset(name) {
 		if (name === "phone") return {
 			mask: brPhoneMask,
-			sanitize: brPhoneStrip,
 			placeholder: "(00) 00000-0000",
+			sanitize: brPhoneStrip,
 			validate: (raw, t) => {
-				const n = brDigits(raw).length;
-				return n === 10 || n === 11 || t("br.phone.invalid");
+				const length = brDigits(raw).length;
+				return length === 10 || length === 11 || t("br.phone.invalid");
 			}
 		};
 		if (name === "cpf") return {
@@ -8886,8 +10039,8 @@
 		};
 		if (name === "cnpj") return {
 			mask: "**.***.***/****-00",
-			uppercase: true,
 			placeholder: "00.000.000/0000-00",
+			uppercase: true,
 			validate: (raw, t) => isCnpj(raw) || t("br.cnpj.invalid")
 		};
 		if (name === "cep") return {
@@ -8902,3471 +10055,4041 @@
 		if (registry && Object.prototype.hasOwnProperty.call(registry, mask)) return registry[mask];
 		return maskPreset(mask) || { mask };
 	}
-	function maskCaret(mask, raw, n, tokens) {
-		if (n <= 0) return 0;
-		const m = brResolve(mask, raw);
-		let k = 0;
-		for (let i = 0; i < m.length; i++) if (brIsSlot(m.charAt(i), tokens) && ++k === n) return i + 1;
+	function maskCaret(mask, raw, count, tokens) {
+		if (count <= 0) return 0;
+		const resolved = brResolve(mask, raw);
+		let filled = 0;
+		for (let i = 0; i < resolved.length; i++) if (brIsSlot(resolved.charAt(i), tokens)) {
+			filled++;
+			if (filled === count) return i + 1;
+		}
 		return brFormat(mask, raw, false, tokens).length;
 	}
 	// react/components/InputMask/InputMask.ts
-	const InputMask = inputField(function InputMask(p, ref) {
-		const id = inputId(p), t = useT();
-		const def = maskDef(p.mask, react.useContext(MasksCtx));
-		const mask = def.mask, tokens = def.tokens, upper = p.uppercase != null ? !!p.uppercase : !!def.uppercase;
-		const sanitize = p.sanitize || def.sanitize;
-		const vs = useControlled(p.value, p.defaultValue == null ? "" : p.defaultValue), setValue = vs[1];
-		const ts = useState(0), tick = ts[0], setTick = ts[1];
-		const bs = useState(false), blurred = bs[0], setBlurred = bs[1];
-		const caret = useRef(null), own = useRef(null), setRef = inputRef(ref, own);
-		const raw = brClean(mask, String(vs[0] == null ? "" : vs[0]), upper, tokens);
-		const digitsOnly = brSlots(brResolve(mask, ""), tokens).every(function(s) {
-			return brToken(tokens, s) === BR_TOKENS["0"];
+	function getInputMaskType(event) {
+		const native = event.nativeEvent;
+		if (!("inputType" in native)) return "";
+		const { inputType } = native;
+		if (typeof inputType === "string") return inputType;
+		return "";
+	}
+	function getInputMaskError(found, isVisible) {
+		if (typeof found === "string" && isVisible) return found;
+	}
+	function InputMaskField(props, ref) {
+		const { defaultValue: defaultValueProp, disabled, locked, mask: maskDefinition, name, sanitize: sanitizeProp, uppercase, value: controlledValue, onValueChange } = props;
+		const defaultValue = defaultValueProp !== null && defaultValueProp !== void 0 ? defaultValueProp : "";
+		const id = inputId(props);
+		const t = useT();
+		const definition = maskDef(maskDefinition, react.useContext(MasksCtx));
+		const { mask, tokens } = definition;
+		const isUpper = Boolean(uppercase !== null && uppercase !== void 0 ? uppercase : definition.uppercase);
+		const sanitize = sanitizeProp || definition.sanitize;
+		const [value, setValue] = useControlled(controlledValue, defaultValue);
+		const [tick, setTick] = useState(0);
+		const [isBlurred, setIsBlurred] = useState(false);
+		const caretRef = useRef(null);
+		const ownRef = useRef(null);
+		const setRef = inputRef(ref, ownRef);
+		const raw = brClean(mask, String(value !== null && value !== void 0 ? value : ""), isUpper, tokens);
+		const emptyMask = brResolve(mask, "");
+		const rawMask = brResolve(mask, raw);
+		const emptySlots = brSlots(emptyMask, tokens);
+		const rawSlots = brSlots(rawMask, tokens);
+		const isDigitsOnly = emptySlots.every((slot) => brToken(tokens, slot) === BR_TOKENS["0"]);
+		const isFull = raw.length >= rawSlots.length;
+		let found = true;
+		if (raw && !locked && definition.validate) found = definition.validate(raw, t);
+		inputReport(props, typeof found === "string" ? found : "");
+		const error = props.error || getInputMaskError(found, isBlurred || isFull);
+		useIsoLayoutEffect(() => {
+			const element = ownRef.current;
+			const caret = caretRef.current;
+			if (caret !== null && element && document.activeElement === element) element.setSelectionRange(caret, caret);
+			caretRef.current = null;
 		});
-		const full = raw.length >= brSlots(brResolve(mask, raw), tokens).length;
-		const found = raw && !p.locked && def.validate ? def.validate(raw, t) : true;
-		inputReport(p, typeof found === "string" ? found : "");
-		const error = p.error || (typeof found === "string" && (blurred || full) ? found : void 0);
-		useIsoLayoutEffect(function() {
-			const el = own.current;
-			if (caret.current != null && el && document.activeElement === el) el.setSelectionRange(caret.current, caret.current);
-			caret.current = null;
-		});
-		function onChange(e) {
-			if (p.locked) return;
-			const el = e.target, text = el.value;
-			const type = "inputType" in e.nativeEvent && typeof e.nativeEvent.inputType === "string" ? e.nativeEvent.inputType : "";
+		function onChange(event) {
+			if (locked) return;
+			const element = event.target;
+			const text = element.value;
+			const type = getInputMaskType(event);
 			const clean = sanitize ? sanitize(text, type === "insertFromPaste" || type === "insertFromDrop") : text;
-			let next = brClean(mask, clean, upper, tokens), n;
-			if (clean !== text) n = next.length;
-			else {
-				n = brClean(mask, text.slice(0, el.selectionStart || 0), upper, tokens).length;
-				if (next === raw && type === "deleteContentBackward" && n > 0) {
-					next = raw.slice(0, n - 1) + raw.slice(n);
-					n--;
-				} else if (next === raw && type === "deleteContentForward" && n < raw.length) next = raw.slice(0, n) + raw.slice(n + 1);
+			let next = brClean(mask, clean, isUpper, tokens);
+			let position = next.length;
+			if (clean === text) {
+				const before = text.slice(0, element.selectionStart || 0);
+				position = brClean(mask, before, isUpper, tokens).length;
+				const isSame = next === raw;
+				const isBackspace = isSame && type === "deleteContentBackward" && position > 0;
+				const isDelete = isSame && type === "deleteContentForward" && position < raw.length;
+				if (isBackspace) {
+					next = raw.slice(0, position - 1) + raw.slice(position);
+					position--;
+				} else if (isDelete) next = raw.slice(0, position) + raw.slice(position + 1);
 			}
-			caret.current = maskCaret(mask, next, n, tokens);
+			caretRef.current = maskCaret(mask, next, position, tokens);
 			setTick(tick + 1);
-			inputCall(p, "onChange", e);
+			inputCall(props, "onChange", event);
 			if (next === raw) return;
 			setValue(next);
-			if (p.onValueChange) p.onValueChange(next);
+			onValueChange === null || onValueChange === void 0 || onValueChange(next);
 		}
-		const q = {
-			...p,
+		function onBlur(event) {
+			var _props$onBlur;
+			setIsBlurred(true);
+			(_props$onBlur = props.onBlur) === null || _props$onBlur === void 0 || _props$onBlur.call(props, event);
+		}
+		const hostProps = {
+			...props,
 			error,
-			onBlur: function(e) {
-				setBlurred(true);
-				if (p.onBlur) p.onBlur(e);
-			}
+			onBlur
 		};
+		const formatted = brFormat(mask, raw, isUpper, tokens);
 		const attrs = {
-			...inputAttrs(q, id, {
-				type: "text",
-				inputMode: digitsOnly ? "numeric" : void 0,
-				autoCapitalize: upper ? "characters" : void 0,
-				placeholder: def.placeholder
+			...inputAttrs(hostProps, id, {
+				autoCapitalize: isUpper ? "characters" : void 0,
+				inputMode: isDigitsOnly ? "numeric" : void 0,
+				placeholder: definition.placeholder,
+				type: "text"
 			}),
 			ref: setRef,
 			className: "gds-input",
 			name: void 0,
-			value: brFormat(mask, raw, upper, tokens),
+			value: formatted,
 			onChange
 		};
-		const el = h("input", attrs);
-		return inputWrap(q, id, h(react.Fragment, null, inputBox(q, el), inputHidden(p.name, raw, p.disabled)), "gds-masked");
-	}, { empty: "" });
+		const input = h("input", attrs);
+		return inputWrap(hostProps, id, h(react.Fragment, null, inputBox(hostProps, input), inputHidden(name, raw, disabled)), "gds-masked");
+	}
+	const InputMask = inputField(InputMaskField, { empty: "" });
 	Input.Mask = InputMask;
 	// react/components/InputMultiSelect/InputMultiSelect.ts
-	const InputMultiSelect = inputField(function InputMultiSelect(p, ref) {
+	function scrollInputMultiSelectActive(list, index) {
+		const element = list.children[index];
+		if (!(element instanceof HTMLElement)) return;
+		const bottom = element.offsetTop + element.offsetHeight;
+		const isAbove = element.offsetTop < list.scrollTop;
+		const isBelow = bottom > list.scrollTop + list.clientHeight;
+		if (isAbove) list.scrollTop = element.offsetTop;
+		else if (isBelow) list.scrollTop = bottom - list.clientHeight;
+	}
+	function InputMultiSelectField(props, ref) {
+		const { creatable, defaultOpen, defaultValue, disabled, emptyText, error, label, locked, max, name, options: optionsProp, placeholder, required, value: controlledValue, onValueChange } = props;
+		const options = optionsProp || [];
 		const t = useT();
-		const id = inputId(p);
-		const opts = p.options || [];
-		const vs = useControlled(p.value, p.defaultValue || []), value = vs[0], setValue = vs[1];
-		const qs = useState(""), query = qs[0], setQuery = qs[1];
-		const os = useState(!!p.defaultOpen), open = os[0], setOpen = os[1];
-		const as = useState(0), active = as[0], setActive = as[1];
-		const ms = useState(""), msg = ms[0], setMsg = ms[1];
-		const wrap = useRef(null), list = useRef(null), input = useRef(null), setRef = inputRef(ref, input);
-		const frozen = p.locked || p.disabled;
-		useDismiss(wrap, open, function() {
-			setOpen(false);
-		});
-		function labelOf(v) {
-			const o = opts.find(function(x) {
-				return x.value === v;
-			});
-			return o ? o.label : v;
+		const id = inputId(props);
+		const ariaLabel = props["aria-label"];
+		const [value, setValue] = useControlled(controlledValue, defaultValue || []);
+		const [query, setQuery] = useState("");
+		const [isOpen, setIsOpen] = useState(Boolean(defaultOpen));
+		const [active, setActive] = useState(0);
+		const [message, setMessage] = useState("");
+		const wrapRef = useRef(null);
+		const listRef = useRef(null);
+		const inputElementRef = useRef(null);
+		const setRef = inputRef(ref, inputElementRef);
+		const isFrozen = locked || disabled;
+		useDismiss(wrapRef, isOpen, () => setIsOpen(false));
+		function getLabel(optionValue) {
+			var _option$label;
+			const option = options.find((item) => item.value === optionValue);
+			return (_option$label = option === null || option === void 0 ? void 0 : option.label) !== null && _option$label !== void 0 ? _option$label : optionValue;
 		}
-		const raw = query.trim(), q = norm(raw);
-		const full = p.max != null && value.length >= p.max;
-		let items = opts.filter(function(o) {
-			return value.indexOf(o.value) < 0 && (!q || norm(o.label).indexOf(q) >= 0);
+		const raw = query.trim();
+		const search = norm(raw);
+		const isFull = value.length >= (max !== null && max !== void 0 ? max : 1e400);
+		let items = options.filter((option) => {
+			const isPicked = value.indexOf(option.value) >= 0;
+			const isMatch = !search || norm(option.label).indexOf(search) >= 0;
+			return !isPicked && isMatch;
 		});
-		if (p.creatable && raw) {
-			if (!(opts.some(function(o) {
-				return norm(o.label) === q || norm(o.value) === q;
-			}) || value.some(function(v) {
-				return norm(labelOf(v)) === q;
-			}))) items = items.concat([{
+		if (creatable && raw) {
+			const isOption = options.some((option) => norm(option.label) === search || norm(option.value) === search);
+			const isValue = value.some((item) => norm(getLabel(item)) === search);
+			if (!isOption && !isValue) items = items.concat([{
 				value: raw,
 				label: raw,
 				create: true
 			}]);
 		}
-		const act = Math.min(active, items.length - 1);
-		const show = open && !full && !frozen;
-		useEffect(function() {
-			const l = list.current;
-			if (!show || !l) return;
-			const el = l.children[act];
-			if (!(el instanceof HTMLElement)) return;
-			if (el.offsetTop < l.scrollTop) l.scrollTop = el.offsetTop;
-			else if (el.offsetTop + el.offsetHeight > l.scrollTop + l.clientHeight) l.scrollTop = el.offsetTop + el.offsetHeight - l.clientHeight;
-		}, [act, show]);
+		const current = Math.min(active, items.length - 1);
+		const isShown = isOpen && !isFull && !isFrozen;
+		useEffect(() => {
+			const list = listRef.current;
+			if (!isShown || !list) return;
+			scrollInputMultiSelectActive(list, current);
+		}, [current, isShown]);
 		function change(next) {
 			setValue(next);
-			if (p.onValueChange) p.onValueChange(next);
+			onValueChange === null || onValueChange === void 0 || onValueChange(next);
 		}
-		function add(it) {
-			if (!it || it.disabled || full || frozen) return;
-			change(value.concat([it.value]));
-			setMsg(t("multiSelect.added", { name: it.label }));
+		function add(item) {
+			if (!item || item.disabled || isFull || isFrozen) return;
+			change(value.concat([item.value]));
+			setMessage(t("multiSelect.added", { name: item.label }));
 			setQuery("");
 			setActive(0);
 		}
-		function remove(v) {
-			if (frozen) return;
-			change(value.filter(function(x) {
-				return x !== v;
-			}));
-			setMsg(t("multiSelect.removed", { name: labelOf(v) }));
-			if (input.current) input.current.focus();
+		function remove(item) {
+			var _inputElementRef$curr;
+			if (isFrozen) return;
+			change(value.filter((entry) => entry !== item));
+			setMessage(t("multiSelect.removed", { name: getLabel(item) }));
+			(_inputElementRef$curr = inputElementRef.current) === null || _inputElementRef$curr === void 0 || _inputElementRef$curr.focus();
 		}
-		function onKey(e) {
-			inputCall(p, "onKeyDown", e);
-			if (frozen) return;
-			const k = e.key;
-			if (k === "ArrowDown") {
-				e.preventDefault();
-				if (!show) {
-					setOpen(true);
-					setActive(0);
-				} else setActive(Math.min(act + 1, items.length - 1));
-			} else if (k === "ArrowUp") {
-				e.preventDefault();
-				setActive(Math.max(act - 1, 0));
-			} else if (k === "Enter") {
-				if (show && items[act]) {
-					e.preventDefault();
-					add(items[act]);
-				} else if (raw) e.preventDefault();
-			} else if (k === "," && p.creatable && raw) {
-				e.preventDefault();
-				add(items.filter(function(i) {
-					return i.create;
-				})[0]);
-			} else if (k === "Backspace" && !query && value.length) remove(value[value.length - 1]);
-			else if (k === "Escape") {
-				if (open) {
-					e.preventDefault();
-					e.stopPropagation();
-					setOpen(false);
+		function onKeyDown(event) {
+			inputCall(props, "onKeyDown", event);
+			if (isFrozen) return;
+			const item = items[current];
+			switch (event.key) {
+				case "ArrowDown":
+					event.preventDefault();
+					if (isShown) setActive(Math.min(current + 1, items.length - 1));
+					else {
+						setIsOpen(true);
+						setActive(0);
+					}
+					break;
+				case "ArrowUp":
+					event.preventDefault();
+					setActive(Math.max(current - 1, 0));
+					break;
+				case "Enter":
+					if (isShown && item) {
+						event.preventDefault();
+						add(item);
+					} else if (raw) event.preventDefault();
+					break;
+				case ",":
+					if (creatable && raw) {
+						event.preventDefault();
+						add(items.find((entry) => entry.create));
+					}
+					break;
+				case "Backspace":
+					if (!query && value.length) remove(value[value.length - 1]);
+					break;
+				case "Escape": if (isOpen) {
+					event.preventDefault();
+					event.stopPropagation();
+					setIsOpen(false);
 				} else if (query) setQuery("");
 			}
 		}
-		function mark(o) {
-			const i = q ? norm(o.label).indexOf(q) : -1;
-			if (i < 0) return o.label;
+		function onInputChange(event) {
+			if (isFrozen) return;
+			setQuery(event.target.value);
+			setIsOpen(true);
+			setActive(0);
+		}
+		function onWrapBlur(event) {
+			if (wrapRef.current && !wrapRef.current.contains(event.relatedTarget)) setIsOpen(false);
+		}
+		function onBoxClick(event) {
+			if (isFrozen) return;
+			if (!Boolean(event.target.closest("button")) && inputElementRef.current) {
+				inputElementRef.current.focus();
+				setIsOpen(true);
+			}
+		}
+		function renderMark(option) {
+			const index = search ? norm(option.label).indexOf(search) : -1;
+			if (index < 0) return option.label;
 			return [
-				o.label.slice(0, i),
+				option.label.slice(0, index),
 				h("mark", {
 					key: "m",
 					className: "gds-match"
-				}, o.label.slice(i, i + q.length)),
-				o.label.slice(i + q.length)
+				}, option.label.slice(index, index + search.length)),
+				option.label.slice(index + search.length)
 			];
 		}
-		const attrs = {
-			...inputAttrs(p, id, {
-				type: "text",
-				autoComplete: "off"
-			}),
-			ref: setRef,
-			name: void 0,
-			required: void 0,
-			className: "gds-ms-input",
-			role: "combobox",
-			"aria-required": p.required || void 0,
-			"aria-autocomplete": "list",
-			"aria-expanded": show,
-			"aria-controls": id + "-l",
-			"aria-activedescendant": show && items[act] ? id + "-o" + act : void 0,
-			placeholder: value.length ? void 0 : p.placeholder,
-			value: query,
-			onChange: inputChain(p, "onChange", function(e) {
-				if (frozen) return;
-				setQuery(e.target.value);
-				setOpen(true);
-				setActive(0);
-			}),
-			onKeyDown: onKey
-		};
-		return inputWrap(p, id, h("div", {
-			className: "gds-pop-wrap",
-			ref: wrap,
-			onBlur: function(e) {
-				if (wrap.current && !wrap.current.contains(e.relatedTarget)) setOpen(false);
+		function renderTag(item) {
+			const text = getLabel(item);
+			function onRemove() {
+				remove(item);
 			}
-		}, h("div", {
-			className: cx("gds-ms", p.error && "is-invalid", p.disabled && "is-disabled"),
-			onClick: function(e) {
-				if (frozen) return;
-				if (!e.target.closest("button") && input.current) {
-					input.current.focus();
-					setOpen(true);
-				}
-			}
-		}, value.map(function(v) {
-			const label = labelOf(v);
 			return h("span", {
-				key: v,
+				key: item,
 				className: "gds-tag"
 			}, h("span", {
 				className: "gds-tag-label",
-				title: label
-			}, label), !p.locked && h("button", {
-				type: "button",
+				title: text
+			}, text), !locked && h("button", {
+				"aria-label": t("multiSelect.remove", { name: text }),
 				className: "gds-tag-x",
-				disabled: p.disabled,
-				"aria-label": t("multiSelect.remove", { name: label }),
-				onClick: function() {
-					remove(v);
-				}
+				disabled,
+				type: "button",
+				onClick: onRemove
 			}, h(Icon, {
 				name: "close",
 				size: 12
 			})));
-		}), h("input", attrs)), show && h("ul", {
-			id: id + "-l",
-			role: "listbox",
-			"aria-multiselectable": true,
-			"aria-label": p["aria-label"],
-			"aria-labelledby": !p["aria-label"] && p.label ? id + "-label" : void 0,
-			ref: list,
-			className: "gds-pop gds-list"
-		}, items.length ? items.map(function(o, i) {
+		}
+		function renderOptionContent(option) {
+			if (option.create) return h("span", null, t("multiSelect.create", { name: option.label }));
+			return h("span", null, renderMark(option));
+		}
+		function renderOption(option, index) {
+			const prefix = option.create ? "new:" : "";
+			function onPointerMove() {
+				if (!option.disabled) setActive(index);
+			}
+			function onPointerDown(event) {
+				event.preventDefault();
+			}
+			function onClick() {
+				add(option);
+			}
 			return h("li", {
-				key: (o.create ? "new:" : "") + o.value,
-				id: id + "-o" + i,
-				role: "option",
+				key: prefix + option.value,
+				"aria-disabled": option.disabled || void 0,
 				"aria-selected": false,
-				"aria-disabled": o.disabled || void 0,
-				className: cx("gds-option", i === act && "is-active"),
-				onPointerMove: function() {
-					if (!o.disabled) setActive(i);
-				},
-				onPointerDown: function(e) {
-					e.preventDefault();
-				},
-				onClick: function() {
-					add(o);
-				}
-			}, o.create ? h("span", null, t("multiSelect.create", { name: o.label })) : h("span", null, mark(o)), o.create && h(Icon, { name: "plus" }));
-		}) : h("li", {
-			className: "gds-option gds-empty",
-			role: "presentation"
-		}, p.emptyText || t("multiSelect.empty"))), h("div", {
-			className: "gds-sr",
-			"aria-live": "polite"
-		}, msg), inputHidden(p.name, value, p.disabled)));
-	}, {
+				className: cx("gds-option", index === current && "is-active"),
+				id: `${id}-o${index}`,
+				role: "option",
+				onClick,
+				onPointerDown,
+				onPointerMove
+			}, renderOptionContent(option), option.create && h(Icon, { name: "plus" }));
+		}
+		function renderItems() {
+			if (items.length) return items.map(renderOption);
+			return h("li", {
+				className: "gds-option gds-empty",
+				role: "presentation"
+			}, emptyText || t("multiSelect.empty"));
+		}
+		const attrs = {
+			...inputAttrs(props, id, {
+				autoComplete: "off",
+				type: "text"
+			}),
+			ref: setRef,
+			"aria-activedescendant": isShown && items[current] ? `${id}-o${current}` : void 0,
+			"aria-autocomplete": "list",
+			"aria-controls": `${id}-l`,
+			"aria-expanded": isShown,
+			"aria-required": required || void 0,
+			className: "gds-ms-input",
+			name: void 0,
+			placeholder: value.length ? void 0 : placeholder,
+			required: void 0,
+			role: "combobox",
+			value: query,
+			onChange: inputChain(props, "onChange", onInputChange),
+			onKeyDown
+		};
+		return inputWrap(props, id, h("div", {
+			ref: wrapRef,
+			className: "gds-pop-wrap",
+			onBlur: onWrapBlur
+		}, h("div", {
+			className: cx("gds-ms", error && "is-invalid", disabled && "is-disabled"),
+			onClick: onBoxClick
+		}, value.map(renderTag), h("input", attrs)), isShown && h("ul", {
+			ref: listRef,
+			"aria-label": ariaLabel,
+			"aria-labelledby": !ariaLabel && label ? `${id}-label` : void 0,
+			"aria-multiselectable": true,
+			className: "gds-pop gds-list",
+			id: `${id}-l`,
+			role: "listbox"
+		}, renderItems()), h("div", {
+			"aria-live": "polite",
+			className: "gds-sr"
+		}, message), inputHidden(name, value, disabled)));
+	}
+	const InputMultiSelect = inputField(InputMultiSelectField, {
 		empty: [],
 		pick: true
 	});
 	Input.MultiSelect = InputMultiSelect;
 	// core/lib/numbers.ts
-	function numberDecimals(n) {
-		const m = String(n).match(/(?:\.(\d+))?(?:e-(\d+))?$/);
-		return (m[1] ? m[1].length : 0) + (m[2] ? +m[2] : 0);
+	function numberDecimals(value) {
+		const match = String(value).match(/(?:\.(\d+))?(?:e-(\d+))?$/);
+		if (!match) return 0;
+		return (match[1] ? match[1].length : 0) + (match[2] ? +match[2] : 0);
 	}
 	function numberSeps(locale) {
 		const seps = {
 			dec: ".",
 			group: ","
 		};
-		new Intl.NumberFormat(locale).formatToParts(1000000.1).forEach((x) => {
-			if (x.type === "decimal") seps.dec = x.value;
-			else if (x.type === "group") seps.group = x.value;
-		});
+		for (const part of new Intl.NumberFormat(locale).formatToParts(1000000.1)) if (part.type === "decimal") seps.dec = part.value;
+		else if (part.type === "group") seps.group = part.value;
 		return seps;
 	}
 	function numberParse(text, seps) {
-		let s = text.replace(/[\s  ]/g, "");
-		if (!s) return null;
-		if (s.indexOf(seps.dec) >= 0) s = s.split(seps.group).join("").replace(seps.dec, ".");
+		let normalized = text.replace(/[\s  ]/g, "");
+		if (!normalized) return null;
+		if (normalized.indexOf(seps.dec) >= 0) normalized = normalized.split(seps.group).join("").replace(seps.dec, ".");
 		else if (seps.group === ".") {
-			if (/^[+-]?\d{1,3}(\.\d{3})+$/.test(s)) s = s.split(".").join("");
-		} else s = s.split(seps.group).join("");
-		return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(s) ? Number(s) : NaN;
+			if (/^[+-]?\d{1,3}(\.\d{3})+$/.test(normalized)) normalized = normalized.split(".").join("");
+		} else normalized = normalized.split(seps.group).join("");
+		return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(normalized) ? Number(normalized) : NaN;
 	}
 	// react/components/InputNumber/InputNumber.ts
-	const InputNumber = inputField(function InputNumber(p, ref) {
+	function hasInputNumber(value) {
+		return value !== void 0 && value !== null;
+	}
+	function InputNumberField(props, ref) {
+		const { decrementLabel, defaultValue: defaultValueProp, disabled, incrementLabel, locale: localeProp, locked, max, min, name, precision, prefix, step: stepProp, suffix, value: controlledValue, onValueChange } = props;
+		const defaultValue = defaultValueProp !== null && defaultValueProp !== void 0 ? defaultValueProp : null;
 		const t = useT();
-		const id = inputId(p);
-		const step = p.step || 1, locale = useLocale(p.locale) || "en-US";
-		const digits = p.precision != null ? p.precision : numberDecimals(step);
-		const vs = useControlled(p.value, p.defaultValue == null ? null : p.defaultValue), value = vs[0], setValue = vs[1];
-		const seps = numberSeps(locale);
-		function fmt(n) {
-			if (n == null) return "";
-			return new Intl.NumberFormat(locale, {
-				minimumFractionDigits: p.precision != null ? p.precision : 0,
-				maximumFractionDigits: p.precision != null ? p.precision : Math.max(digits, 10)
-			}).format(n);
-		}
-		const ts = useState(function() {
-			return fmt(value);
-		}), text = ts[0], setText = ts[1];
-		const editing = useRef(false), cur = useRef(value), input = useRef(null), delay = useRef(0), tick = useRef(0);
-		const setRef = inputRef(ref, input);
-		const frozen = p.locked || p.disabled;
-		cur.current = value;
-		useEffect(function() {
-			if (!editing.current) setText(fmt(value));
+		const id = inputId(props);
+		const step = stepProp || 1;
+		const locale = useLocale(localeProp) || "en-US";
+		const digits = precision !== null && precision !== void 0 ? precision : numberDecimals(step);
+		const [value, setValue] = useControlled(controlledValue, defaultValue);
+		const separators = numberSeps(locale);
+		const [text, setText] = useState(() => format(value));
+		const isEditingRef = useRef(false);
+		const currentRef = useRef(value);
+		const ownRef = useRef(null);
+		const delayRef = useRef(0);
+		const tickRef = useRef(0);
+		const setRef = inputRef(ref, ownRef);
+		const isFrozen = locked || disabled;
+		const isAtMin = hasInputNumber(value) && hasInputNumber(min) && value <= min;
+		const isAtMax = hasInputNumber(value) && hasInputNumber(max) && value >= max;
+		currentRef.current = value;
+		useEffect(() => {
+			if (!isEditingRef.current) setText(format(value));
 		}, [
 			value,
 			locale,
-			p.precision,
+			precision,
 			step
 		]);
-		useEffect(function() {
-			return stop;
-		}, []);
-		function clampv(n) {
-			if (p.min != null) n = Math.max(p.min, n);
-			if (p.max != null) n = Math.min(p.max, n);
-			return n;
+		useEffect(() => stop, []);
+		function format(target) {
+			if (target === null || target === void 0) return "";
+			return new Intl.NumberFormat(locale, {
+				maximumFractionDigits: precision !== null && precision !== void 0 ? precision : Math.max(digits, 10),
+				minimumFractionDigits: precision !== null && precision !== void 0 ? precision : 0
+			}).format(target);
 		}
-		function snap(n) {
-			return +n.toFixed(digits);
+		function clampValue(target) {
+			return Math.min(max !== null && max !== void 0 ? max : 1e400, Math.max(min !== null && min !== void 0 ? min : -1e400, target));
 		}
-		function emit(n) {
-			if (n === cur.current) return false;
-			cur.current = n;
-			setValue(n);
-			if (p.onValueChange) p.onValueChange(n);
+		function snap(target) {
+			return Number(target.toFixed(digits));
+		}
+		function emit(next) {
+			if (next === currentRef.current) return false;
+			currentRef.current = next;
+			setValue(next);
+			onValueChange === null || onValueChange === void 0 || onValueChange(next);
 			return true;
 		}
-		function stepBy(k) {
-			const n = clampv(snap((cur.current == null ? 0 : cur.current) + k * step));
-			const changed = emit(n);
-			setText(fmt(n));
-			return changed;
+		function stepBy(count) {
+			var _currentRef$current;
+			const next = clampValue(snap(((_currentRef$current = currentRef.current) !== null && _currentRef$current !== void 0 ? _currentRef$current : 0) + count * step));
+			const hasChanged = emit(next);
+			setText(format(next));
+			return hasChanged;
 		}
 		function stop() {
-			clearTimeout(delay.current);
-			clearInterval(tick.current);
+			clearTimeout(delayRef.current);
+			clearInterval(tickRef.current);
 		}
-		function start(dir, e) {
-			if (e.button !== 0 || frozen) return;
-			if (e.currentTarget.setPointerCapture) e.currentTarget.setPointerCapture(e.pointerId);
-			if (input.current) input.current.focus();
+		function onStepStart(direction, event) {
+			var _event$currentTarget$, _event$currentTarget, _ownRef$current;
+			if (event.button !== 0 || isFrozen) return;
+			(_event$currentTarget$ = (_event$currentTarget = event.currentTarget).setPointerCapture) === null || _event$currentTarget$ === void 0 || _event$currentTarget$.call(_event$currentTarget, event.pointerId);
+			(_ownRef$current = ownRef.current) === null || _ownRef$current === void 0 || _ownRef$current.focus();
 			stop();
-			stepBy(dir);
-			delay.current = setTimeout(function() {
-				tick.current = setInterval(function() {
-					if (!stepBy(dir)) stop();
+			stepBy(direction);
+			delayRef.current = setTimeout(() => {
+				tickRef.current = setInterval(() => {
+					if (!stepBy(direction)) stop();
 				}, 60);
 			}, 400);
 		}
-		function onText(e) {
-			if (p.locked) return;
-			const s = e.target.value, n = numberParse(s, seps);
-			setText(s);
-			if (n === null) emit(null);
-			else if (!isNaN(n)) emit(n);
+		function onTextChange(event) {
+			if (locked) return;
+			const typed = event.target.value;
+			const parsed = numberParse(typed, separators);
+			setText(typed);
+			if (parsed === null) emit(null);
+			else if (!Number.isNaN(parsed)) emit(parsed);
 		}
-		function onBlur(e) {
-			editing.current = false;
-			if (!p.locked) {
-				let n = numberParse(text, seps);
-				if (n === null) {
+		function onFocus(event) {
+			isEditingRef.current = true;
+			inputCall(props, "onFocus", event);
+		}
+		function onBlur(event) {
+			isEditingRef.current = false;
+			if (!locked) {
+				const parsed = numberParse(text, separators);
+				if (parsed === null) {
 					emit(null);
 					setText("");
-				} else if (isNaN(n)) setText(fmt(cur.current));
+				} else if (Number.isNaN(parsed)) setText(format(currentRef.current));
 				else {
-					n = clampv(p.precision != null ? snap(n) : n);
-					emit(n);
-					setText(fmt(n));
+					const next = clampValue(hasInputNumber(precision) ? snap(parsed) : parsed);
+					emit(next);
+					setText(format(next));
 				}
 			}
-			inputCall(p, "onBlur", e);
+			inputCall(props, "onBlur", event);
 		}
-		function onKey(e) {
-			inputCall(p, "onKeyDown", e);
-			if (p.locked || e.altKey || e.ctrlKey || e.metaKey) return;
-			const k = e.key;
-			if (k === "ArrowUp" || k === "ArrowDown" || k === "PageUp" || k === "PageDown") {
-				e.preventDefault();
-				stepBy((k === "ArrowUp" || k === "PageUp" ? 1 : -1) * (k.charAt(0) === "P" ? 10 : 1));
-			} else if (k === "Home" && p.min != null || k === "End" && p.max != null) {
-				e.preventDefault();
-				const n = k === "Home" ? p.min : p.max;
-				if (n == null) return;
-				emit(n);
-				setText(fmt(n));
+		function getEdge(key) {
+			if (key === "Home") return min !== null && min !== void 0 ? min : void 0;
+			if (key === "End") return max !== null && max !== void 0 ? max : void 0;
+		}
+		function onKeyDown(event) {
+			inputCall(props, "onKeyDown", event);
+			if (locked || event.altKey || event.ctrlKey || event.metaKey) return;
+			const key = event.key;
+			const isUp = key === "ArrowUp" || key === "PageUp";
+			if (isUp || key === "ArrowDown" || key === "PageDown") {
+				const direction = isUp ? 1 : -1;
+				const amount = key.charAt(0) === "P" ? 10 : 1;
+				event.preventDefault();
+				stepBy(direction * amount);
+				return;
 			}
+			const edge = getEdge(key);
+			if (edge === void 0) return;
+			event.preventDefault();
+			emit(edge);
+			setText(format(edge));
 		}
-		const atMin = value != null && p.min != null && value <= p.min;
-		const atMax = value != null && p.max != null && value >= p.max;
-		function stepper(dir, icon, label, off) {
+		function renderStepper(direction, icon, label, isOff) {
+			function onMouseDown(event) {
+				event.preventDefault();
+			}
+			function onPointerDown(event) {
+				onStepStart(direction, event);
+			}
+			function onClick(event) {
+				if (event.detail === 0 && !isOff && !locked) stepBy(direction);
+			}
 			return h(IconButton, {
-				icon,
+				"aria-disabled": isOff || locked || void 0,
 				"aria-label": label,
 				className: "gds-num-btn",
+				disabled,
+				icon,
 				tabIndex: -1,
-				disabled: p.disabled,
-				"aria-disabled": off || p.locked || void 0,
-				onMouseDown: function(e) {
-					e.preventDefault();
-				},
-				onPointerDown: function(e) {
-					start(dir, e);
-				},
-				onPointerUp: stop,
-				onPointerCancel: stop,
+				onClick,
 				onLostPointerCapture: stop,
-				onClick: function(e) {
-					if (e.detail === 0 && !off && !p.locked) stepBy(dir);
-				}
+				onMouseDown,
+				onPointerCancel: stop,
+				onPointerDown,
+				onPointerUp: stop
 			});
 		}
 		const attrs = {
-			...inputAttrs(p, id, {
-				type: "text",
+			...inputAttrs(props, id, {
+				autoComplete: "off",
 				inputMode: "decimal",
-				autoComplete: "off"
+				type: "text"
 			}),
 			ref: setRef,
+			"aria-valuemax": max,
+			"aria-valuemin": min,
+			"aria-valuenow": value !== null && value !== void 0 ? value : void 0,
+			"aria-valuetext": hasInputNumber(value) ? format(value) : void 0,
 			className: "gds-input gds-num-input",
-			role: "spinbutton",
 			name: void 0,
+			role: "spinbutton",
 			value: text,
-			"aria-valuenow": value == null ? void 0 : value,
-			"aria-valuemin": p.min,
-			"aria-valuemax": p.max,
-			"aria-valuetext": value == null ? void 0 : fmt(value),
-			onFocus: function(e) {
-				editing.current = true;
-				inputCall(p, "onFocus", e);
-			},
 			onBlur,
-			onChange: onText,
-			onKeyDown: onKey
+			onChange: onTextChange,
+			onFocus,
+			onKeyDown
 		};
-		return inputWrap(p, id, h("div", { className: "gds-num" }, stepper(-1, "remove", p.decrementLabel || t("numberInput.decrease"), atMin), p.prefix && inputAddon(p.prefix), h("input", attrs), p.suffix && inputAddon(p.suffix), stepper(1, "add", p.incrementLabel || t("numberInput.increase"), atMax), inputHidden(p.name, value, p.disabled)));
-	}, { empty: null });
+		return inputWrap(props, id, h("div", { className: "gds-num" }, renderStepper(-1, "remove", decrementLabel || t("numberInput.decrease"), isAtMin), prefix && inputAddon(prefix), h("input", attrs), suffix && inputAddon(suffix), renderStepper(1, "add", incrementLabel || t("numberInput.increase"), isAtMax), inputHidden(name, value, disabled)));
+	}
+	const InputNumber = inputField(InputNumberField, { empty: null });
 	Input.Number = InputNumber;
 	// react/components/InputOTP/InputOTP.ts
-	const InputOTP = inputField(function InputOTP(p, ref) {
+	function cleanInputOTP(text, isAlphanumeric) {
+		if (isAlphanumeric) return text.replace(/[^0-9a-z]/gi, "").toUpperCase();
+		return text.replace(/\D/g, "");
+	}
+	function getInputOTPGroups(length, size) {
+		const cells = [];
+		const groups = [];
+		for (let index = 0; index < length; index++) cells.push(index);
+		for (let start = 0; start < length; start += size) groups.push(cells.slice(start, start + size));
+		return groups;
+	}
+	function InputOTPField(props, ref) {
+		const { defaultValue, disabled, error, groupSize, hint, label, length, locked, name, pattern, value: controlledValue, onComplete, onValueChange } = props;
 		const t = useT();
-		const len = p.length || 6, id = inputId(p);
-		const alnum = p.pattern === "alphanumeric";
-		const vs = useControlled(p.value, p.defaultValue || ""), value = vs[0], setValue = vs[1];
-		const refs = useRef([]), first = useRef(null), setFirst = inputRef(ref, first), pending = useRef(null);
-		useEffect(function() {
-			if (pending.current != null) {
-				focusAt(pending.current);
-				pending.current = null;
+		const cellCount = length || 6;
+		const id = inputId(props);
+		const isAlphanumeric = pattern === "alphanumeric";
+		const ariaLabel = props["aria-label"];
+		const [value, setValue] = useControlled(controlledValue, defaultValue || "");
+		const cellRefs = useRef([]);
+		const firstRef = useRef(null);
+		const setFirst = inputRef(ref, firstRef);
+		const pendingRef = useRef(null);
+		const groups = getInputOTPGroups(cellCount, groupSize || cellCount);
+		useEffect(() => {
+			if (pendingRef.current !== null) {
+				focusAt(pendingRef.current);
+				pendingRef.current = null;
 			}
 		}, [value]);
-		function clean(s) {
-			return alnum ? s.replace(/[^0-9a-z]/gi, "").toUpperCase() : s.replace(/\D/g, "");
+		function update(text) {
+			const next = text.slice(0, cellCount);
+			setValue(next);
+			onValueChange === null || onValueChange === void 0 || onValueChange(next);
+			if (next.length === cellCount && onComplete) onComplete(next);
 		}
-		function update(v) {
-			v = v.slice(0, len);
-			setValue(v);
-			if (p.onValueChange) p.onValueChange(v);
-			if (v.length === len && p.onComplete) p.onComplete(v);
-		}
-		function focusAt(i) {
-			const at = Math.max(0, Math.min(len - 1, i)), el = at === 0 ? first.current : refs.current[at];
-			if (el) {
-				el.focus();
-				el.select();
+		function focusAt(index) {
+			const at = Math.max(0, Math.min(cellCount - 1, index));
+			const element = at === 0 ? firstRef.current : cellRefs.current[at];
+			if (element) {
+				element.focus();
+				element.select();
 			}
 		}
-		function onChange(i, e) {
-			if (p.locked) return;
-			let s = clean(e.target.value), old = value.charAt(i);
-			if (!s) {
-				if (!e.target.value && old) update(value.slice(0, i) + value.slice(i + 1));
+		function onCellChange(index, event) {
+			if (locked) return;
+			const typed = event.target.value;
+			const old = value.charAt(index);
+			let text = cleanInputOTP(typed, isAlphanumeric);
+			if (!text) {
+				if (!typed && old) update(value.slice(0, index) + value.slice(index + 1));
 				return;
 			}
-			if (old && s.length > 1 && s.charAt(0) === old) s = s.slice(1);
-			const at = Math.min(i, value.length);
-			pending.current = at + s.length;
-			update(value.slice(0, at) + s + value.slice(at + s.length));
+			if (old && text.length > 1 && text.charAt(0) === old) text = text.slice(1);
+			const at = Math.min(index, value.length);
+			pendingRef.current = at + text.length;
+			update(value.slice(0, at) + text + value.slice(at + text.length));
 		}
-		function onKey(i, e) {
-			inputCall(p, "onKeyDown", e);
-			if (e.key === "Backspace") {
-				e.preventDefault();
-				if (p.locked) return;
-				if (i < value.length) update(value.slice(0, i) + value.slice(i + 1));
-				else if (i > 0) {
-					pending.current = i - 1;
-					update(value.slice(0, i - 1));
-				}
-			} else if (e.key === "ArrowLeft") {
-				e.preventDefault();
-				focusAt(i - 1);
-			} else if (e.key === "ArrowRight") {
-				e.preventDefault();
-				focusAt(Math.min(i + 1, value.length));
+		function onCellKeyDown(index, event) {
+			inputCall(props, "onKeyDown", event);
+			switch (event.key) {
+				case "Backspace":
+					event.preventDefault();
+					if (locked) return;
+					if (index < value.length) update(value.slice(0, index) + value.slice(index + 1));
+					else if (index > 0) {
+						pendingRef.current = index - 1;
+						update(value.slice(0, index - 1));
+					}
+					break;
+				case "ArrowLeft":
+					event.preventDefault();
+					focusAt(index - 1);
+					break;
+				case "ArrowRight":
+					event.preventDefault();
+					focusAt(Math.min(index + 1, value.length));
 			}
 		}
-		const size = p.groupSize || len, cells = [];
-		for (let i = 0; i < len; i++) cells.push(i);
-		const groups = [];
-		for (let g = 0; g < len; g += size) groups.push(cells.slice(g, g + size));
-		return inputWrap(p, id, h("div", {
+		function getLabel() {
+			if (ariaLabel) return ariaLabel;
+			if (label) return;
+			return t("otp.label");
+		}
+		function renderCell(index) {
+			function setCell(element) {
+				cellRefs.current[index] = element;
+			}
+			function onFocus(event) {
+				if (index > value.length) focusAt(value.length);
+				else event.target.select();
+				inputCall(props, "onFocus", event);
+			}
+			function onChange(event) {
+				onCellChange(index, event);
+			}
+			function onKeyDown(event) {
+				onCellKeyDown(index, event);
+			}
+			const attrs = {
+				...inputAttrs(props, id, { inputMode: isAlphanumeric ? "text" : "numeric" }),
+				key: index,
+				ref: index === 0 ? setFirst : setCell,
+				"aria-describedby": void 0,
+				"aria-label": t("otp.character", {
+					i: index + 1,
+					n: cellCount
+				}),
+				autoComplete: index === 0 ? "one-time-code" : "off",
+				className: "gds-input gds-otp-cell",
+				"data-testid": void 0,
+				id: index === 0 ? id : void 0,
+				name: void 0,
+				placeholder: void 0,
+				value: value.charAt(index),
+				onChange,
+				onFocus,
+				onKeyDown
+			};
+			return h("input", attrs);
+		}
+		function renderGroup(cells, groupIndex) {
+			return h(react.Fragment, { key: groupIndex }, groupIndex > 0 && h("span", {
+				"aria-hidden": true,
+				className: "gds-otp-sep"
+			}), h("div", { className: "gds-otp-group" }, cells.map(renderCell)));
+		}
+		return inputWrap(props, id, h("div", {
+			"aria-describedby": error || hint ? `${id}-d` : void 0,
+			"aria-label": getLabel(),
+			"aria-labelledby": !ariaLabel && label ? `${id}-label` : void 0,
 			className: "gds-otp",
-			role: "group",
-			"aria-label": p["aria-label"] || (p.label ? void 0 : t("otp.label")),
-			"aria-labelledby": !p["aria-label"] && p.label ? id + "-label" : void 0,
-			"aria-describedby": p.error || p.hint ? id + "-d" : void 0,
-			"data-testid": p["data-testid"]
-		}, groups.map(function(cellsOf, gi) {
-			return h(react.Fragment, { key: gi }, gi > 0 && h("span", {
-				className: "gds-otp-sep",
-				"aria-hidden": true
-			}), h("div", { className: "gds-otp-group" }, cellsOf.map(function(ci) {
-				const attrs = {
-					...inputAttrs(p, id, { inputMode: alnum ? "text" : "numeric" }),
-					id: ci === 0 ? id : void 0,
-					key: ci,
-					ref: ci === 0 ? setFirst : function(el) {
-						refs.current[ci] = el;
-					},
-					className: "gds-input gds-otp-cell",
-					value: value.charAt(ci),
-					name: void 0,
-					placeholder: void 0,
-					autoComplete: ci === 0 ? "one-time-code" : "off",
-					"aria-label": t("otp.character", {
-						i: ci + 1,
-						n: len
-					}),
-					"data-testid": void 0,
-					"aria-describedby": void 0,
-					onFocus: function(e) {
-						if (ci > value.length) focusAt(value.length);
-						else e.target.select();
-						inputCall(p, "onFocus", e);
-					},
-					onChange: function(e) {
-						onChange(ci, e);
-					},
-					onKeyDown: function(e) {
-						onKey(ci, e);
-					}
-				};
-				return h("input", attrs);
-			})));
-		}), inputHidden(p.name, value, p.disabled)));
-	}, { empty: "" });
+			"data-testid": props["data-testid"],
+			role: "group"
+		}, groups.map(renderGroup), inputHidden(name, value, disabled)));
+	}
+	const InputOTP = inputField(InputOTPField, { empty: "" });
 	Input.OTP = InputOTP;
 	// react/components/InputPassword/InputPassword.ts
-	const InputPassword = inputField(function InputPassword(p, ref) {
+	function InputPasswordField(props, ref) {
+		const { disabled } = props;
 		const t = useT();
-		const ss = useState(false), shown = ss[0], setShown = ss[1];
-		return inputText(p, ref, {
-			attrs: { type: shown ? "text" : "password" },
-			trail: function() {
-				return h(IconButton, {
-					icon: shown ? "visibility_off" : "visibility",
-					"aria-label": t("input.showPassword"),
-					"aria-pressed": shown,
-					disabled: p.disabled,
-					onClick: function() {
-						setShown(!shown);
-					}
-				});
-			}
+		const [isShown, setIsShown] = useState(false);
+		function onToggle() {
+			setIsShown(!isShown);
+		}
+		function renderTrail() {
+			return h(IconButton, {
+				"aria-label": t("input.showPassword"),
+				"aria-pressed": isShown,
+				disabled,
+				icon: isShown ? "visibility_off" : "visibility",
+				onClick: onToggle
+			});
+		}
+		return inputText(props, ref, {
+			attrs: { type: isShown ? "text" : "password" },
+			trail: renderTrail
 		});
-	}, { empty: "" });
+	}
+	const InputPassword = inputField(InputPasswordField, { empty: "" });
 	Input.Password = InputPassword;
 	// core/lib/camera.ts
 	function cameraConstraints(camera) {
 		if (camera === "front") return {
-			video: { facingMode: { ideal: "user" } },
-			audio: false
+			audio: false,
+			video: { facingMode: { ideal: "user" } }
 		};
 		if (camera === "back" || !camera) return {
-			video: { facingMode: { ideal: "environment" } },
-			audio: false
+			audio: false,
+			video: { facingMode: { ideal: "environment" } }
 		};
 		return {
-			video: { deviceId: { exact: camera } },
-			audio: false
+			audio: false,
+			video: { deviceId: { exact: camera } }
 		};
 	}
-	function cameraError(e, custom) {
-		const n = typeof e === "object" && e !== null && "name" in e ? e.name : void 0;
-		if (n === "NotAllowedError" || n === "SecurityError") return "photo.denied";
-		if (n === "NotReadableError" || n === "TrackStartError" || n === "AbortError") return "photo.busy";
-		if (n === "OverconstrainedError" || n === "NotFoundError" || n === "DevicesNotFoundError") return custom ? "photo.gone" : "photo.noCamera";
+	function cameraError(error, isCustom) {
+		const name = typeof error === "object" && error !== null && "name" in error ? error.name : void 0;
+		if (name === "NotAllowedError" || name === "SecurityError") return "photo.denied";
+		if (name === "NotReadableError" || name === "TrackStartError" || name === "AbortError") return "photo.busy";
+		if (name === "OverconstrainedError" || name === "NotFoundError" || name === "DevicesNotFoundError") return isCustom ? "photo.gone" : "photo.noCamera";
 		return "photo.failed";
 	}
 	function cameraStop(stream) {
-		if (stream) stream.getTracks().forEach((tr) => {
-			tr.stop();
-		});
+		if (!stream) return;
+		for (const track of stream.getTracks()) track.stop();
 	}
 	// react/components/InputPhoto/InputPhoto.ts
-	const InputPhoto = inputField(function InputPhoto(p, ref) {
+	function getInputPhotoSettings(track) {
+		if (track && track.getSettings) return track.getSettings();
+		return {};
+	}
+	function InputPhotoField(props, ref) {
+		const { camera: cameraProp, defaultValue = null, disabled, locked, name, value: controlledValue, onCamerasChange, onValueChange } = props;
 		const t = useT();
-		const id = inputId(p);
-		const vs = useControlled(p.value, p.defaultValue === void 0 ? null : p.defaultValue), file = vs[0], setValue = vs[1];
-		const ss = useState("idle"), stage = ss[0], setStage = ss[1];
-		const es = useState(null), err = es[0], setErr = es[1];
-		const cs = useState([]), cams = cs[0], setCams = cs[1];
-		const as = useState(""), active = as[0], setActive = as[1];
-		const shs = useState(null), shot = shs[0], setShot = shs[1];
-		const us = useState(null), url = us[0], setUrl = us[1];
-		const rs = useState(false), ready = rs[0], setReady = rs[1];
-		const ms = useState(false), mirror = ms[0], setMirror = ms[1];
-		const frozen = !!(p.locked || p.disabled);
-		const input = useRef(null), main = useRef(null), video = useRef(null), stream = useRef(null);
-		const run = useRef(0), focusNext = useRef(false), seen = useRef("");
-		const cam = useRef(p.camera), running = useRef(null), track = useRef({
+		const id = inputId(props);
+		const [file, setValue] = useControlled(controlledValue, defaultValue);
+		const [stage, setStage] = useState("idle");
+		const [error, setError] = useState(null);
+		const [cameras, setCameras] = useState([]);
+		const [active, setActive] = useState("");
+		const [shot, setShot] = useState(null);
+		const [url, setUrl] = useState(null);
+		const [isReady, setIsReady] = useState(false);
+		const [isMirrored, setIsMirrored] = useState(false);
+		const isFrozen = Boolean(locked || disabled);
+		const nativeRef = useRef(null);
+		const mainRef = useRef(null);
+		const videoRef = useRef(null);
+		const streamRef = useRef(null);
+		const runRef = useRef(0);
+		const focusNextRef = useRef(false);
+		const seenRef = useRef("");
+		const cameraRef = useRef(cameraProp);
+		const runningRef = useRef(null);
+		const trackRef = useRef({
 			id: "",
 			label: ""
 		});
-		const setMain = inputRef(ref, main);
-		const onCams = useRef(void 0);
-		onCams.current = p.onCamerasChange;
+		const setMain = inputRef(ref, mainRef);
+		const onCamerasRef = useRef(void 0);
+		const cameraPropRef = useRef(cameraProp);
+		onCamerasRef.current = onCamerasChange;
 		function stop() {
-			run.current++;
-			cameraStop(stream.current);
-			stream.current = null;
+			runRef.current++;
+			cameraStop(streamRef.current);
+			streamRef.current = null;
 		}
 		function reset() {
 			stop();
 			setStage("idle");
 			setShot(null);
 		}
-		useEffect(function() {
-			return stop;
-		}, []);
-		useEffect(function() {
-			if (frozen) reset();
-		}, [frozen]);
-		useEffect(function() {
+		useEffect(() => stop, []);
+		useEffect(() => {
+			if (isFrozen) reset();
+		}, [isFrozen]);
+		useEffect(() => {
 			if (!file) {
 				setUrl(null);
 				return;
 			}
-			const u = URL.createObjectURL(file);
-			setUrl(u);
-			return function() {
-				URL.revokeObjectURL(u);
+			const objectUrl = URL.createObjectURL(file);
+			setUrl(objectUrl);
+			return () => {
+				URL.revokeObjectURL(objectUrl);
 			};
 		}, [file]);
-		useEffect(function() {
-			if (!shot) return void 0;
-			return function() {
+		useEffect(() => {
+			if (!shot) return;
+			return () => {
 				URL.revokeObjectURL(shot.url);
 			};
 		}, [shot]);
-		useEffect(function() {
-			const el = input.current;
-			if (!el || typeof DataTransfer === "undefined") return;
-			const cur = Array.from(el.files || []);
+		useEffect(() => {
+			const element = nativeRef.current;
+			if (!element || typeof DataTransfer === "undefined") return;
+			const current = Array.from(element.files || []);
 			const list = file ? [file] : [];
-			if (cur.length === list.length && cur.every(function(f, i) {
-				return f === list[i];
-			})) return;
-			const dt = new DataTransfer();
-			list.forEach(function(f) {
-				dt.items.add(f);
-			});
-			el.files = dt.files;
+			if (current.length === list.length && current.every((item, index) => item === list[index])) return;
+			const transfer = new DataTransfer();
+			for (const item of list) transfer.items.add(item);
+			element.files = transfer.files;
 		});
-		useEffect(function() {
-			if (!focusNext.current) return;
-			focusNext.current = false;
-			if (main.current) main.current.focus();
+		useEffect(() => {
+			var _mainRef$current;
+			if (!focusNextRef.current) return;
+			focusNextRef.current = false;
+			(_mainRef$current = mainRef.current) === null || _mainRef$current === void 0 || _mainRef$current.focus();
 		}, [
 			stage,
 			shot,
 			file
 		]);
 		function listCameras(mine) {
-			const md = navigator.mediaDevices;
-			if (!md || !md.enumerateDevices) return;
-			md.enumerateDevices().then(function(all) {
-				if (mine !== run.current) return;
-				const list = all.filter(function(d) {
-					return d.kind === "videoinput";
-				}).map(function(d, i) {
-					return {
-						id: d.deviceId,
-						label: d.label || t("photo.camera", { n: i + 1 })
-					};
-				});
-				setCams(list);
-				if (!track.current.id && track.current.label) {
-					const hit = list.filter(function(c) {
-						return c.label === track.current.label;
-					})[0];
+			const devices = navigator.mediaDevices;
+			if (!devices || !devices.enumerateDevices) return;
+			function onDevices(all) {
+				if (mine !== runRef.current) return;
+				const list = all.filter((device) => device.kind === "videoinput").map((device, index) => ({
+					id: device.deviceId,
+					label: device.label || t("photo.camera", { n: index + 1 })
+				}));
+				setCameras(list);
+				if (!trackRef.current.id && trackRef.current.label) {
+					const hit = list.find((camera) => camera.label === trackRef.current.label);
 					if (hit) setActive(hit.id);
 				}
 				const key = JSON.stringify(list);
-				if (key !== seen.current) {
-					seen.current = key;
-					if (onCams.current) onCams.current(list);
+				if (key !== seenRef.current) {
+					var _onCamerasRef$current;
+					seenRef.current = key;
+					(_onCamerasRef$current = onCamerasRef.current) === null || _onCamerasRef$current === void 0 || _onCamerasRef$current.call(onCamerasRef, list);
 				}
-			}, function() {});
+			}
+			devices.enumerateDevices().then(onDevices, () => {});
 		}
-		function lost(mine, key) {
-			if (mine !== run.current) return;
+		function onLost(mine, key) {
+			if (mine !== runRef.current) return;
 			stop();
 			setShot(null);
 			setStage("idle");
-			setErr(key);
+			setError(key);
 		}
 		function start(camera) {
-			if (frozen) return;
-			const md = typeof navigator !== "undefined" ? navigator.mediaDevices : null;
+			if (isFrozen) return;
+			const devices = typeof navigator !== "undefined" ? navigator.mediaDevices : null;
 			stop();
 			setShot(null);
-			setReady(false);
-			if (!md || !md.getUserMedia) {
-				setErr(window.isSecureContext === false ? "photo.insecure" : "photo.noCamera");
+			setIsReady(false);
+			if (!devices || !devices.getUserMedia) {
+				setError(window.isSecureContext === false ? "photo.insecure" : "photo.noCamera");
 				setStage("idle");
 				return;
 			}
-			const want = camera === void 0 ? cam.current : camera;
-			const custom = want !== "front" && want !== "back" && !!want;
-			cam.current = want;
-			const mine = ++run.current;
-			setErr(null);
+			const want = camera === void 0 ? cameraRef.current : camera;
+			const isCustom = !(want === "front") && !(want === "back") && Boolean(want);
+			const mine = ++runRef.current;
+			cameraRef.current = want;
+			setError(null);
 			setStage("starting");
-			let req;
-			try {
-				req = md.getUserMedia(cameraConstraints(want));
-			} catch (e) {
-				req = Promise.reject(e);
-			}
-			req.then(function(s) {
-				if (mine !== run.current) {
-					cameraStop(s);
+			function onStream(stream) {
+				if (mine !== runRef.current) {
+					cameraStop(stream);
 					return;
 				}
-				stream.current = s;
-				running.current = want;
-				const tr = s.getVideoTracks()[0], st = tr && tr.getSettings ? tr.getSettings() : {};
-				track.current = {
-					id: st.deviceId || "",
-					label: tr && tr.label || ""
+				streamRef.current = stream;
+				runningRef.current = want;
+				const videoTrack = stream.getVideoTracks()[0];
+				const settings = getInputPhotoSettings(videoTrack);
+				trackRef.current = {
+					id: settings.deviceId || "",
+					label: (videoTrack === null || videoTrack === void 0 ? void 0 : videoTrack.label) || ""
 				};
-				setActive(track.current.id);
-				setMirror(st.facingMode === "user");
-				if (tr && tr.addEventListener) tr.addEventListener("ended", function() {
-					lost(mine, "photo.noCamera");
+				setActive(trackRef.current.id);
+				setIsMirrored(settings.facingMode === "user");
+				if (videoTrack && videoTrack.addEventListener) videoTrack.addEventListener("ended", () => {
+					onLost(mine, "photo.noCamera");
 				});
 				setStage("live");
 				listCameras(mine);
-			}, function(e) {
-				if (mine !== run.current) return;
-				if (custom) cam.current = p.camera;
-				setErr(cameraError(e, custom));
-				setStage("idle");
-			});
-		}
-		const camProp = useRef(p.camera);
-		useEffect(function() {
-			if (camProp.current === p.camera) return;
-			camProp.current = p.camera;
-			cam.current = p.camera;
-			if ((stage === "live" || stage === "starting") && !shot) start(p.camera);
-		}, [p.camera]);
-		useEffect(function() {
-			const md = typeof navigator !== "undefined" ? navigator.mediaDevices : null;
-			if (stage !== "live" || !md || !md.addEventListener) return void 0;
-			function changed() {
-				listCameras(run.current);
 			}
-			md.addEventListener("devicechange", changed);
-			return function() {
-				md.removeEventListener("devicechange", changed);
+			function onFailure(failure) {
+				if (mine !== runRef.current) return;
+				if (isCustom) cameraRef.current = cameraProp;
+				setError(cameraError(failure, isCustom));
+				setStage("idle");
+			}
+			let request;
+			try {
+				request = devices.getUserMedia(cameraConstraints(want));
+			} catch (failure) {
+				request = Promise.reject(failure);
+			}
+			request.then(onStream, onFailure);
+		}
+		useEffect(() => {
+			if (cameraPropRef.current === cameraProp) return;
+			cameraPropRef.current = cameraProp;
+			cameraRef.current = cameraProp;
+			if ((stage === "live" || stage === "starting") && !shot) start(cameraProp);
+		}, [cameraProp]);
+		useEffect(() => {
+			const devices = typeof navigator !== "undefined" ? navigator.mediaDevices : null;
+			if (stage !== "live" || !devices || !devices.addEventListener) return;
+			function onChange() {
+				listCameras(runRef.current);
+			}
+			devices.addEventListener("devicechange", onChange);
+			return () => {
+				devices.removeEventListener("devicechange", onChange);
 			};
 		}, [stage]);
-		function attach(el) {
-			video.current = el;
-			if (el && stream.current && el.srcObject !== stream.current) {
-				el.srcObject = stream.current;
-				const pl = el.play && el.play();
-				if (pl && pl.catch) pl.catch(function() {});
+		function attach(element) {
+			videoRef.current = element;
+			if (element && streamRef.current && element.srcObject !== streamRef.current) {
+				element.srcObject = streamRef.current;
+				const playing = element.play && element.play();
+				if (playing && playing.catch) playing.catch(() => {});
 			}
 		}
-		function capture() {
-			const v = video.current;
-			if (frozen || !ready) return;
-			if (!v || !v.videoWidth) {
-				setErr("photo.failed");
+		function onCapture() {
+			const video = videoRef.current;
+			if (isFrozen || !isReady) return;
+			if (!video || !video.videoWidth) {
+				setError("photo.failed");
 				return;
 			}
-			const mine = run.current;
-			const cv = document.createElement("canvas");
-			cv.width = v.videoWidth;
-			cv.height = v.videoHeight;
-			const ctx = cv.getContext("2d");
-			if (ctx) ctx.drawImage(v, 0, 0, cv.width, cv.height);
-			cv.toBlob(function(blob) {
-				if (mine !== run.current) return;
+			const mine = runRef.current;
+			const canvas = document.createElement("canvas");
+			canvas.width = video.videoWidth;
+			canvas.height = video.videoHeight;
+			const context = canvas.getContext("2d");
+			context === null || context === void 0 || context.drawImage(video, 0, 0, canvas.width, canvas.height);
+			function onBlob(blob) {
+				if (mine !== runRef.current) return;
 				if (!blob) {
-					setErr("photo.failed");
+					setError("photo.failed");
 					return;
 				}
 				const now = Date.now();
-				const f = new File([blob], "photo-" + now + ".jpg", {
-					type: "image/jpeg",
-					lastModified: now
+				const taken = new File([blob], `photo-${now}.jpg`, {
+					lastModified: now,
+					type: "image/jpeg"
 				});
-				focusNext.current = true;
-				setErr(null);
+				focusNextRef.current = true;
+				setError(null);
 				setShot({
-					file: f,
-					url: URL.createObjectURL(f)
+					file: taken,
+					url: URL.createObjectURL(taken)
 				});
-			}, "image/jpeg", .92);
+			}
+			canvas.toBlob(onBlob, "image/jpeg", .92);
 		}
-		function confirm() {
-			if (frozen || !shot) return;
-			const f = shot.file;
+		function onConfirm() {
+			if (isFrozen || !shot) return;
+			const taken = shot.file;
 			stop();
-			focusNext.current = true;
+			focusNextRef.current = true;
 			setShot(null);
 			setStage("idle");
-			setValue(f);
-			if (p.onValueChange) p.onValueChange(f);
+			setValue(taken);
+			onValueChange === null || onValueChange === void 0 || onValueChange(taken);
 		}
-		function retake() {
-			if (frozen) return;
-			focusNext.current = true;
-			if (!shot) start();
-			else if (running.current !== cam.current) start();
+		function onRetake() {
+			if (isFrozen) return;
+			focusNextRef.current = true;
+			if (!shot || runningRef.current !== cameraRef.current) start();
 			else setShot(null);
 		}
-		function cancel() {
-			focusNext.current = true;
+		function onCancel() {
+			focusNextRef.current = true;
 			reset();
 		}
-		function remove() {
-			if (p.locked) return;
-			focusNext.current = true;
+		function onRemove() {
+			if (locked) return;
+			focusNextRef.current = true;
 			setValue(null);
-			if (p.onValueChange) p.onValueChange(null);
+			onValueChange === null || onValueChange === void 0 || onValueChange(null);
+		}
+		function onTake() {
+			focusNextRef.current = true;
+			start();
+		}
+		function onReady() {
+			setIsReady(true);
+		}
+		function onCameraChange(event) {
+			start(event.target.value);
 		}
 		const trigger = {
-			...pickerAttrs(p, id),
+			...pickerAttrs(props, id),
 			ref: setMain,
-			type: "button",
+			"aria-disabled": locked || void 0,
 			"aria-readonly": void 0,
-			"aria-disabled": p.locked || void 0
+			type: "button"
 		};
-		function btn(cls, onClick) {
+		function getButtonProps(variant, onClick) {
 			return {
 				...trigger,
-				className: "gds-btn gds-btn--" + cls + " gds-btn--md",
-				onClick: inputChain(p, "onClick", onClick)
+				className: `gds-btn gds-btn--${variant} gds-btn--md`,
+				onClick: inputChain(props, "onClick", onClick)
 			};
 		}
-		function plain(cls, label, icon, onClick, extra) {
+		function renderButton(variant, label, icon, onClick, extra) {
+			function onPlainClick() {
+				if (!isFrozen) onClick();
+			}
 			return h("button", {
+				...extra,
+				"aria-disabled": locked || void 0,
+				className: `gds-btn gds-btn--${variant} gds-btn--md`,
+				disabled: disabled || void 0,
 				type: "button",
-				className: "gds-btn gds-btn--" + cls + " gds-btn--md",
-				disabled: p.disabled || void 0,
-				"aria-disabled": p.locked || void 0,
-				onClick: function() {
-					if (!frozen) onClick();
-				},
-				...extra
+				onClick: onPlainClick
 			}, h(Icon, { name: icon }), label);
 		}
-		const say = err ? t(err) : stage !== "idle" && !ready && !shot ? t("photo.starting") : shot ? t("photo.alt") : "";
-		let frame, bar;
-		if (stage === "live" || stage === "starting") {
-			frame = [
+		function getMessage() {
+			if (error) return t(error);
+			if (stage !== "idle" && !isReady && !shot) return t("photo.starting");
+			if (shot) return t("photo.alt");
+			return "";
+		}
+		function renderCameraOption(camera) {
+			return h("option", {
+				key: camera.id,
+				value: camera.id
+			}, camera.label);
+		}
+		function renderLive() {
+			const frame = [
 				h("video", {
 					key: "v",
 					ref: attach,
-					className: cx("gds-photo-media", mirror && "gds-photo-mirror"),
-					playsInline: true,
-					muted: true,
-					autoPlay: true,
 					"aria-hidden": true,
-					onLoadedMetadata: function() {
-						setReady(true);
-					},
-					onPlaying: function() {
-						setReady(true);
-					}
+					autoPlay: true,
+					className: cx("gds-photo-media", isMirrored && "gds-photo-mirror"),
+					muted: true,
+					playsInline: true,
+					onLoadedMetadata: onReady,
+					onPlaying: onReady
 				}),
 				shot && h("img", {
 					key: "i",
+					alt: t("photo.alt"),
 					className: "gds-photo-media gds-photo-shot",
-					src: shot.url,
-					alt: t("photo.alt")
+					src: shot.url
 				}),
-				!ready && h("div", {
+				!isReady && h("div", {
 					key: "s",
-					className: "gds-photo-status",
-					"aria-hidden": true
+					"aria-hidden": true,
+					className: "gds-photo-status"
 				}, h(Spinner, {
-					size: "sm",
-					label: null
+					label: null,
+					size: "sm"
 				}), t("photo.starting"))
 			];
-			bar = shot ? [h("button", {
-				...btn("primary", confirm),
-				key: "u"
-			}, h(Icon, { name: "check" }), t("photo.use")), plain("secondary", t("photo.retake"), "replay", retake, { key: "r" })] : [
-				h("button", {
-					...btn("primary", capture),
-					key: "c",
-					"aria-disabled": p.locked || !ready || void 0
-				}, h(Icon, { name: "photo_camera" }), t("photo.capture")),
-				cams.length > 1 && h("div", {
-					key: "w",
-					className: "gds-native gds-photo-switch"
-				}, h("select", {
-					className: "gds-input gds-native-select",
-					value: active,
-					"aria-label": t("photo.switch"),
-					onChange: function(e) {
-						start(e.target.value);
-					}
-				}, cams.map(function(c) {
-					return h("option", {
-						key: c.id,
-						value: c.id
-					}, c.label);
-				})), h(Icon, {
-					name: "cameraswitch",
-					className: "gds-native-icon"
-				})),
-				plain("ghost", t("photo.cancel"), "close", cancel, { key: "x" })
-			];
-		} else if (file) {
-			frame = url && h("img", {
-				className: "gds-photo-media",
-				src: url,
-				alt: t("photo.alt")
-			});
-			bar = [h("button", {
-				...btn("secondary", retake),
-				key: "r"
-			}, h(Icon, { name: "replay" }), t("photo.retake")), !p.locked && plain("ghost", t("photo.remove"), "delete", remove, { key: "d" })];
-		} else {
-			frame = h("div", { className: "gds-photo-empty" }, h(Icon, {
-				name: "photo_camera",
-				className: "gds-photo-icon"
-			}), h("button", btn("secondary", function() {
-				focusNext.current = true;
-				start();
-			}), t("photo.take")));
-			bar = null;
+			if (shot) return {
+				bar: [h("button", {
+					key: "u",
+					...getButtonProps("primary", onConfirm)
+				}, h(Icon, { name: "check" }), t("photo.use")), renderButton("secondary", t("photo.retake"), "replay", onRetake, { key: "r" })],
+				frame
+			};
+			return {
+				bar: [
+					h("button", {
+						key: "c",
+						...getButtonProps("primary", onCapture),
+						"aria-disabled": locked || !isReady || void 0
+					}, h(Icon, { name: "photo_camera" }), t("photo.capture")),
+					cameras.length > 1 && h("div", {
+						key: "w",
+						className: "gds-native gds-photo-switch"
+					}, h("select", {
+						"aria-label": t("photo.switch"),
+						className: "gds-input gds-native-select",
+						value: active,
+						onChange: onCameraChange
+					}, cameras.map(renderCameraOption)), h(Icon, {
+						className: "gds-native-icon",
+						name: "cameraswitch"
+					})),
+					renderButton("ghost", t("photo.cancel"), "close", onCancel, { key: "x" })
+				],
+				frame
+			};
 		}
-		return inputWrap(p, id, h("div", { className: cx("gds-photo", p.disabled && "is-disabled") }, h("input", {
-			type: "file",
-			ref: input,
-			className: "gds-file-native",
-			tabIndex: -1,
-			"aria-hidden": true,
-			name: p.name,
+		function renderTaken() {
+			const frame = url && h("img", {
+				alt: t("photo.alt"),
+				className: "gds-photo-media",
+				src: url
+			});
+			return {
+				bar: [h("button", {
+					key: "r",
+					...getButtonProps("secondary", onRetake)
+				}, h(Icon, { name: "replay" }), t("photo.retake")), !locked && renderButton("ghost", t("photo.remove"), "delete", onRemove, { key: "d" })],
+				frame
+			};
+		}
+		function renderEmpty() {
+			return {
+				bar: null,
+				frame: h("div", { className: "gds-photo-empty" }, h(Icon, {
+					className: "gds-photo-icon",
+					name: "photo_camera"
+				}), h("button", getButtonProps("secondary", onTake), t("photo.take")))
+			};
+		}
+		function getParts() {
+			if (stage === "live" || stage === "starting") return renderLive();
+			if (file) return renderTaken();
+			return renderEmpty();
+		}
+		const { bar, frame } = getParts();
+		const message = getMessage();
+		const frameClassName = cx("gds-photo-frame", stage !== "idle" && "is-live", stage === "idle" && !file && "is-empty");
+		return inputWrap(props, id, h("div", { className: cx("gds-photo", disabled && "is-disabled") }, h("input", {
+			ref: nativeRef,
 			accept: "image/jpeg",
-			disabled: p.disabled || void 0
-		}), h("div", { className: cx("gds-photo-frame", stage !== "idle" && "is-live", stage === "idle" && !file && "is-empty") }, frame), bar && h("div", { className: "gds-photo-bar" }, bar), h("p", {
-			className: cx("gds-photo-msg", err ? "gds-error" : "gds-sr"),
-			"aria-live": "polite"
-		}, say)));
-	}, {
+			"aria-hidden": true,
+			className: "gds-file-native",
+			disabled: disabled || void 0,
+			name,
+			tabIndex: -1,
+			type: "file"
+		}), h("div", { className: frameClassName }, frame), bar && h("div", { className: "gds-photo-bar" }, bar), h("p", {
+			"aria-live": "polite",
+			className: cx("gds-photo-msg", error ? "gds-error" : "gds-sr")
+		}, message)));
+	}
+	const InputPhoto = inputField(InputPhotoField, {
 		empty: null,
 		pick: true
 	});
 	Input.Photo = InputPhoto;
 	// react/components/InputRadio/InputRadio.ts
-	const InputRadio = inputField(function InputRadio(p, ref) {
-		const id = inputId(p), auto = useId(), name = p.name || auto;
-		const opts = p.options || [];
-		const vs = useControlled(p.value, p.defaultValue == null ? null : p.defaultValue), value = vs[0], setValue = vs[1];
-		const stop = inputGroupStop(opts, function(v) {
-			return v === value;
-		});
-		const frozen = p.locked || p.disabled;
-		function onKey(e) {
-			inputCall(p, "onKeyDown", e);
-			if (p.locked) inputLockKeys(e);
+	function InputRadioField(props, ref) {
+		const { autoFocus, defaultValue: defaultValueProp, disabled, label, locked, name, options: optionsProp, orientation, required, value: controlledValue, onValueChange } = props;
+		const defaultValue = defaultValueProp !== null && defaultValueProp !== void 0 ? defaultValueProp : null;
+		const options = optionsProp || [];
+		const id = inputId(props);
+		const autoName = useId();
+		const groupName = name || autoName;
+		const [value, setValue] = useControlled(controlledValue, defaultValue);
+		const stop = inputGroupStop(options, (optionValue) => optionValue === value);
+		const isFrozen = locked || disabled;
+		function onKeyDown(event) {
+			inputCall(props, "onKeyDown", event);
+			if (locked) inputLockKeys(event);
+		}
+		function renderOption(option, index) {
+			const isDisabled = option.disabled || disabled;
+			function onChange() {
+				if (isFrozen) return;
+				setValue(option.value);
+				onValueChange === null || onValueChange === void 0 || onValueChange(option.value);
+			}
+			return h("label", {
+				key: option.value,
+				className: cx("gds-check", isDisabled && "is-disabled")
+			}, h("input", {
+				ref: index === stop ? ref : void 0,
+				autoFocus: index === stop ? autoFocus : void 0,
+				checked: value === option.value,
+				className: "gds-check-input",
+				disabled: isDisabled || void 0,
+				name: groupName,
+				type: "radio",
+				value: option.value,
+				onChange
+			}), h("span", {
+				"aria-hidden": true,
+				className: "gds-radio-dot"
+			}), h("span", { className: "gds-check-label" }, option.label));
 		}
 		const group = h("fieldset", {
-			...inputGroupAttrs(p, id),
-			className: cx("gds-radios", p.orientation === "horizontal" && "is-row"),
+			...inputGroupAttrs(props, id),
+			"aria-readonly": locked || void 0,
+			"aria-required": required || void 0,
+			className: cx("gds-radios", orientation === "horizontal" && "is-row"),
 			role: "radiogroup",
-			"aria-required": p.required || void 0,
-			"aria-readonly": p.locked || void 0,
-			onKeyDown: onKey
-		}, p.label && h("legend", { className: "gds-label" }, p.label), opts.map(function(o, i) {
-			return h("label", {
-				key: o.value,
-				className: cx("gds-check", (o.disabled || p.disabled) && "is-disabled")
-			}, h("input", {
-				type: "radio",
-				name,
-				value: o.value,
-				checked: value === o.value,
-				disabled: o.disabled || p.disabled || void 0,
-				ref: i === stop ? ref : void 0,
-				autoFocus: i === stop ? p.autoFocus : void 0,
-				className: "gds-check-input",
-				onChange: function() {
-					if (frozen) return;
-					setValue(o.value);
-					if (p.onValueChange) p.onValueChange(o.value);
-				}
-			}), h("span", {
-				className: "gds-radio-dot",
-				"aria-hidden": true
-			}), h("span", { className: "gds-check-label" }, o.label));
-		}));
+			onKeyDown
+		}, label && h("legend", { className: "gds-label" }, label), options.map(renderOption));
 		return inputWrap({
-			...p,
+			...props,
 			label: null
 		}, id, group);
-	}, {
+	}
+	const InputRadio = inputField(InputRadioField, {
 		empty: null,
 		pick: true
 	});
 	Input.Radio = InputRadio;
 	// react/components/InputSearch/InputSearch.ts
-	const InputSearch = inputField(function InputSearch(p, ref) {
+	function renderInputSearchLead() {
+		return inputAddon(h(Icon, { name: "search" }));
+	}
+	function InputSearchField(props, ref) {
+		const { disabled, locked } = props;
 		const t = useT();
-		return inputText(p, ref, {
+		function renderTrail(context) {
+			function onClear() {
+				context.set("");
+				context.focus();
+			}
+			if (!(context.value && !locked && !disabled)) return null;
+			return h(IconButton, {
+				"aria-label": t("input.clearSearch"),
+				icon: "close",
+				onClick: onClear
+			});
+		}
+		function onKeyDown(event, context) {
+			if (event.key === "Escape" && context.value) {
+				event.preventDefault();
+				event.stopPropagation();
+				context.set("");
+			}
+		}
+		return inputText(props, ref, {
 			attrs: {
-				type: "search",
+				enterKeyHint: "search",
 				inputMode: "search",
-				enterKeyHint: "search"
+				type: "search"
 			},
 			cls: "gds-search",
-			lead: function() {
-				return inputAddon(h(Icon, { name: "search" }));
-			},
-			trail: function(c) {
-				return c.value && !p.locked && !p.disabled ? h(IconButton, {
-					icon: "close",
-					"aria-label": t("input.clearSearch"),
-					onClick: function() {
-						c.set("");
-						c.focus();
-					}
-				}) : null;
-			},
-			keydown: function(e, c) {
-				if (e.key === "Escape" && c.value) {
-					e.preventDefault();
-					e.stopPropagation();
-					c.set("");
-				}
-			}
+			keydown: onKeyDown,
+			lead: renderInputSearchLead,
+			trail: renderTrail
 		});
-	}, { empty: "" });
+	}
+	const InputSearch = inputField(InputSearchField, { empty: "" });
 	Input.Search = InputSearch;
 	// react/components/InputSelect/InputSelect.ts
-	const InputSelectNative = react.forwardRef(function InputSelectNative(p, ref) {
-		const id = inputId(p);
-		const vs = useControlled(p.value, p.defaultValue == null ? null : p.defaultValue), value = vs[0], setValue = vs[1];
+	const INPUT_SELECT_OPEN_KEYS = [
+		" ",
+		"ArrowDown",
+		"ArrowUp",
+		"Enter"
+	];
+	function scrollInputSelectActive(list, index) {
+		const element = list.children[index];
+		if (!(element instanceof HTMLElement)) return;
+		const bottom = element.offsetTop + element.offsetHeight;
+		const isAbove = element.offsetTop < list.scrollTop;
+		const isBelow = bottom > list.scrollTop + list.clientHeight;
+		if (isAbove) list.scrollTop = element.offsetTop;
+		else if (isBelow) list.scrollTop = bottom - list.clientHeight;
+	}
+	function InputSelectNativeField(props, ref) {
+		const { defaultValue: defaultValueProp, locked, nativeProps, options: optionsProp, placeholder, value: controlledValue, onValueChange } = props;
+		const defaultValue = defaultValueProp !== null && defaultValueProp !== void 0 ? defaultValueProp : null;
+		const options = optionsProp || [];
+		const id = inputId(props);
+		const [value, setValue] = useControlled(controlledValue, defaultValue);
+		const onNativeMouseDown = nativeProps === null || nativeProps === void 0 ? void 0 : nativeProps.onMouseDown;
+		function onChange(event) {
+			if (locked) return;
+			const next = event.target.value === "" ? null : event.target.value;
+			setValue(next);
+			onValueChange === null || onValueChange === void 0 || onValueChange(next);
+		}
+		function onMouseDown(event) {
+			onNativeMouseDown === null || onNativeMouseDown === void 0 || onNativeMouseDown(event);
+			if (!event.defaultPrevented && locked) {
+				event.preventDefault();
+				event.currentTarget.focus();
+			}
+		}
+		function onKeyDown(event) {
+			inputCall(props, "onKeyDown", event);
+			if (locked) inputLockKeys(event, true);
+		}
+		function renderOption(option) {
+			return h("option", {
+				key: option.value,
+				disabled: option.disabled,
+				value: option.value
+			}, option.label);
+		}
 		const attrs = {
-			...inputAttrs(p, id),
+			...inputAttrs(props, id),
 			ref,
 			className: "gds-input gds-native-select",
-			value: value == null ? "" : value,
 			placeholder: void 0,
-			onChange: inputChain(p, "onChange", function(e) {
-				if (p.locked) return;
-				const v = e.target.value === "" ? null : e.target.value;
-				setValue(v);
-				if (p.onValueChange) p.onValueChange(v);
-			}),
-			onMouseDown: function(e) {
-				const n = p.nativeProps && p.nativeProps.onMouseDown;
-				if (n) n(e);
-				if (!e.defaultPrevented && p.locked) {
-					e.preventDefault();
-					e.currentTarget.focus();
-				}
-			},
-			onKeyDown: function(e) {
-				inputCall(p, "onKeyDown", e);
-				if (p.locked) inputLockKeys(e, true);
-			}
+			value: value !== null && value !== void 0 ? value : "",
+			onChange: inputChain(props, "onChange", onChange),
+			onKeyDown,
+			onMouseDown
 		};
-		const el = h("select", attrs, (p.placeholder || value == null) && h("option", {
-			value: "",
-			disabled: !!p.placeholder
-		}, p.placeholder), (p.options || []).map(function(o) {
-			return h("option", {
-				key: o.value,
-				value: o.value,
-				disabled: o.disabled
-			}, o.label);
-		}));
-		return inputWrap(p, id, inputBox(p, h("div", { className: "gds-native" }, el, h(Icon, {
-			name: "caret",
-			className: "gds-native-icon"
+		const select = h("select", attrs, (placeholder || value === null || value === void 0) && h("option", {
+			disabled: Boolean(placeholder),
+			value: ""
+		}, placeholder), options.map(renderOption));
+		return inputWrap(props, id, inputBox(props, h("div", { className: "gds-native" }, select, h(Icon, {
+			className: "gds-native-icon",
+			name: "caret"
 		}))));
-	});
-	const InputSelectList = react.forwardRef(function InputSelectList(p, ref) {
+	}
+	const InputSelectNative = react.forwardRef(InputSelectNativeField);
+	function InputSelectListField(props, ref) {
+		const { defaultOpen, defaultValue: defaultValueProp, disabled, locked, name, options: optionsProp, placeholder, required, value: controlledValue, onValueChange } = props;
+		const defaultValue = defaultValueProp !== null && defaultValueProp !== void 0 ? defaultValueProp : null;
+		const options = optionsProp || [];
 		const t = useT();
-		const id = inputId(p);
-		const opts = p.options || [];
-		const vs = useControlled(p.value, p.defaultValue == null ? null : p.defaultValue), value = vs[0], setValue = vs[1];
-		const os = useState(!!p.defaultOpen), open = os[0], setOpen = os[1];
-		const as = useState(0), active = as[0], setActive = as[1];
-		const wrap = useRef(null), btn = useRef(null), list = useRef(null), userOpen = useRef(false);
-		const setRef = inputRef(ref, btn);
-		const frozen = p.locked || p.disabled, show = open && !frozen;
-		useDismiss(wrap, show, function() {
-			setOpen(false);
-		});
-		useEffect(function() {
-			if (frozen && open) setOpen(false);
-		}, [frozen]);
-		const selected = opts.find(function(o) {
-			return o.value === value;
-		});
-		useEffect(function() {
-			if (show && userOpen.current && list.current) list.current.focus({ preventScroll: true });
-		}, [show]);
-		useEffect(function() {
-			const l = list.current;
-			if (!show || !l) return;
-			const el = l.children[active];
-			if (!(el instanceof HTMLElement)) return;
-			if (el.offsetTop < l.scrollTop) l.scrollTop = el.offsetTop;
-			else if (el.offsetTop + el.offsetHeight > l.scrollTop + l.clientHeight) l.scrollTop = el.offsetTop + el.offsetHeight - l.clientHeight;
-		}, [active, show]);
+		const id = inputId(props);
+		const [value, setValue] = useControlled(controlledValue, defaultValue);
+		const [isOpen, setIsOpen] = useState(Boolean(defaultOpen));
+		const [active, setActive] = useState(0);
+		const wrapRef = useRef(null);
+		const buttonRef = useRef(null);
+		const listRef = useRef(null);
+		const isUserOpenRef = useRef(false);
+		const setRef = inputRef(ref, buttonRef);
+		const isFrozen = locked || disabled;
+		const isShown = isOpen && !isFrozen;
+		const selected = options.find((option) => option.value === value);
+		useDismiss(wrapRef, isShown, () => setIsOpen(false));
+		useEffect(() => {
+			if (isFrozen && isOpen) setIsOpen(false);
+		}, [isFrozen]);
+		useEffect(() => {
+			if (isShown && isUserOpenRef.current && listRef.current) listRef.current.focus({ preventScroll: true });
+		}, [isShown]);
+		useEffect(() => {
+			const list = listRef.current;
+			if (!isShown || !list) return;
+			scrollInputSelectActive(list, active);
+		}, [active, isShown]);
 		function openList() {
-			const i = opts.findIndex(function(o) {
-				return o.value === value;
-			});
-			setActive(i < 0 ? 0 : i);
-			userOpen.current = true;
-			setOpen(true);
+			const index = options.findIndex((option) => option.value === value);
+			setActive(Math.max(index, 0));
+			isUserOpenRef.current = true;
+			setIsOpen(true);
 		}
 		function close() {
-			setOpen(false);
-			if (btn.current) btn.current.focus();
+			var _buttonRef$current;
+			setIsOpen(false);
+			(_buttonRef$current = buttonRef.current) === null || _buttonRef$current === void 0 || _buttonRef$current.focus();
 		}
-		function choose(o) {
-			if (!o || o.disabled) return;
-			if (o.value !== value) {
-				setValue(o.value);
-				if (p.onValueChange) p.onValueChange(o.value);
+		function choose(option) {
+			if (!option || option.disabled) return;
+			if (option.value !== value) {
+				setValue(option.value);
+				onValueChange === null || onValueChange === void 0 || onValueChange(option.value);
 			}
 			close();
 		}
-		function move(dir) {
-			let i = active;
-			for (let k = 0; k < opts.length; k++) {
-				i = (i + dir + opts.length) % opts.length;
-				if (!opts[i].disabled) break;
+		function move(direction) {
+			let index = active;
+			for (let step = 0; step < options.length; step++) {
+				index = (index + direction + options.length) % options.length;
+				if (!options[index].disabled) break;
 			}
-			setActive(i);
+			setActive(index);
 		}
-		function edge(dir) {
-			let i = dir > 0 ? 0 : opts.length - 1;
-			while (i >= 0 && i < opts.length && opts[i].disabled) i += dir;
-			return i >= 0 && i < opts.length ? i : active;
+		function isInRange(index) {
+			return index >= 0 && index < options.length;
 		}
-		function onTrigKey(e) {
-			inputCall(p, "onKeyDown", e);
-			if (!frozen && [
-				"ArrowDown",
-				"ArrowUp",
-				"Enter",
-				" "
-			].indexOf(e.key) >= 0) {
-				e.preventDefault();
+		function getEdge(direction) {
+			let index = direction > 0 ? 0 : options.length - 1;
+			while (isInRange(index) && options[index].disabled) index += direction;
+			if (isInRange(index)) return index;
+			return active;
+		}
+		function onTriggerKeyDown(event) {
+			inputCall(props, "onKeyDown", event);
+			if (!isFrozen && INPUT_SELECT_OPEN_KEYS.includes(event.key)) {
+				event.preventDefault();
 				openList();
 			}
 		}
-		function onListKey(e) {
-			if (e.key === "ArrowDown") {
-				e.preventDefault();
-				move(1);
-			} else if (e.key === "ArrowUp") {
-				e.preventDefault();
-				move(-1);
-			} else if (e.key === "Home") {
-				e.preventDefault();
-				setActive(edge(1));
-			} else if (e.key === "End") {
-				e.preventDefault();
-				setActive(edge(-1));
-			} else if (e.key === "Enter" || e.key === " ") {
-				e.preventDefault();
-				choose(opts[active]);
-			} else if (e.key === "Escape") {
-				e.preventDefault();
-				e.stopPropagation();
-				close();
-			} else if (e.key === "Tab") setOpen(false);
+		function onListKeyDown(event) {
+			if (event.key === "Enter" || event.key === " ") {
+				event.preventDefault();
+				choose(options[active]);
+				return;
+			}
+			switch (event.key) {
+				case "ArrowDown":
+					event.preventDefault();
+					move(1);
+					break;
+				case "ArrowUp":
+					event.preventDefault();
+					move(-1);
+					break;
+				case "Home":
+					event.preventDefault();
+					setActive(getEdge(1));
+					break;
+				case "End":
+					event.preventDefault();
+					setActive(getEdge(-1));
+					break;
+				case "Escape":
+					event.preventDefault();
+					event.stopPropagation();
+					close();
+					break;
+				case "Tab": setIsOpen(false);
+			}
+		}
+		function onTriggerClick() {
+			if (isFrozen) return;
+			if (isOpen) setIsOpen(false);
+			else openList();
+		}
+		function getLabel() {
+			if (selected) return selected.label;
+			return placeholder || t("select.placeholder");
+		}
+		function renderOption(option, index) {
+			const isSelected = option.value === value;
+			function onPointerMove() {
+				if (!option.disabled) setActive(index);
+			}
+			function onClick() {
+				choose(option);
+			}
+			return h("li", {
+				key: option.value,
+				"aria-disabled": option.disabled || void 0,
+				"aria-selected": isSelected,
+				className: cx("gds-option", index === active && "is-active"),
+				id: `${id}-o${index}`,
+				role: "option",
+				onClick,
+				onPointerMove
+			}, h("span", null, option.label), isSelected && h(Icon, { name: "check" }));
 		}
 		const attrs = {
-			...inputAttrs(p, id, { type: "button" }),
+			...inputAttrs(props, id, { type: "button" }),
 			ref: setRef,
+			"aria-controls": isShown ? `${id}-l` : void 0,
+			"aria-expanded": isShown,
+			"aria-haspopup": "listbox",
+			"aria-required": required || void 0,
+			autoComplete: void 0,
+			className: "gds-input gds-trigger",
 			name: void 0,
 			placeholder: void 0,
-			autoComplete: void 0,
-			required: void 0,
 			readOnly: void 0,
-			className: "gds-input gds-trigger",
+			required: void 0,
 			role: "combobox",
-			"aria-required": p.required || void 0,
-			"aria-haspopup": "listbox",
-			"aria-expanded": show,
-			"aria-controls": show ? id + "-l" : void 0,
-			onClick: inputChain(p, "onClick", function() {
-				if (frozen) return;
-				if (open) setOpen(false);
-				else openList();
-			}),
-			onKeyDown: onTrigKey
+			onClick: inputChain(props, "onClick", onTriggerClick),
+			onKeyDown: onTriggerKeyDown
 		};
-		const trigger = h("button", attrs, h("span", { className: selected ? "gds-value" : "gds-placeholder" }, selected ? selected.label : p.placeholder || t("select.placeholder")), h(Icon, { name: "caret" }));
-		return inputWrap(p, id, h("div", {
-			className: "gds-pop-wrap",
-			ref: wrap
-		}, inputBox(p, trigger), show && h("ul", {
-			className: "gds-pop gds-list",
-			id: id + "-l",
-			role: "listbox",
-			ref: list,
-			tabIndex: -1,
+		const trigger = h("button", attrs, h("span", { className: selected ? "gds-value" : "gds-placeholder" }, getLabel()), h(Icon, { name: "caret" }));
+		return inputWrap(props, id, h("div", {
+			ref: wrapRef,
+			className: "gds-pop-wrap"
+		}, inputBox(props, trigger), isShown && h("ul", {
+			ref: listRef,
+			"aria-activedescendant": `${id}-o${active}`,
 			"aria-labelledby": id,
-			"aria-activedescendant": id + "-o" + active,
-			onKeyDown: onListKey
-		}, opts.map(function(o, i) {
-			return h("li", {
-				key: o.value,
-				id: id + "-o" + i,
-				role: "option",
-				"aria-selected": o.value === value,
-				"aria-disabled": o.disabled || void 0,
-				className: cx("gds-option", i === active && "is-active"),
-				onPointerMove: function() {
-					if (!o.disabled) setActive(i);
-				},
-				onClick: function() {
-					choose(o);
-				}
-			}, h("span", null, o.label), o.value === value && h(Icon, { name: "check" }));
-		})), inputHidden(p.name, value, p.disabled)));
-	});
-	const InputSelect = inputField(function InputSelect(p, ref) {
-		return p.native ? h(InputSelectNative, {
-			...p,
+			className: "gds-pop gds-list",
+			id: `${id}-l`,
+			role: "listbox",
+			tabIndex: -1,
+			onKeyDown: onListKeyDown
+		}, options.map(renderOption)), inputHidden(name, value, disabled)));
+	}
+	const InputSelectList = react.forwardRef(InputSelectListField);
+	function InputSelectField(props, ref) {
+		if (props.native) return h(InputSelectNative, {
+			...props,
 			native: true,
 			ref
-		}) : h(InputSelectList, {
-			...p,
+		});
+		return h(InputSelectList, {
+			...props,
 			native: false,
 			ref
 		});
-	}, {
+	}
+	const InputSelect = inputField(InputSelectField, {
 		empty: null,
 		pick: true
 	});
 	Input.Select = InputSelect;
 	// react/components/InputSlider/InputSlider.ts
-	const InputSlider = inputField(function InputSlider(p, ref) {
-		const id = inputId(p);
-		const min = p.min == null ? 0 : p.min, max = p.max == null ? 100 : p.max;
-		const vs = useControlled(p.value, p.defaultValue == null ? min : p.defaultValue), value = vs[0], setValue = vs[1];
-		const pct = max > min ? (value - min) / (max - min) * 100 : 0;
-		const head = (p.label || p.showValue !== false) && h("div", { className: "gds-slider-head" }, p.label && h("label", {
+	function getInputSliderEmpty(props) {
+		var _props$min;
+		return (_props$min = props.min) !== null && _props$min !== void 0 ? _props$min : 0;
+	}
+	function InputSliderField(props, ref) {
+		const { defaultValue, format, label, locked, max: maxProp, min: minProp, nativeProps, showValue: showValueProp, step, value: controlledValue, onValueChange } = props;
+		const max = maxProp !== null && maxProp !== void 0 ? maxProp : 100;
+		const min = minProp !== null && minProp !== void 0 ? minProp : 0;
+		const shouldShowValue = showValueProp !== false;
+		const id = inputId(props);
+		const [value, setValue] = useControlled(controlledValue, defaultValue !== null && defaultValue !== void 0 ? defaultValue : min);
+		const style = { "--p": `${max > min ? (value - min) / (max - min) * 100 : 0}%` };
+		const onNativeMouseDown = nativeProps === null || nativeProps === void 0 ? void 0 : nativeProps.onMouseDown;
+		const head = (label || shouldShowValue) && h("div", { className: "gds-slider-head" }, label && h("label", {
 			className: "gds-label",
 			htmlFor: id
-		}, p.label), p.showValue !== false && h("output", {
+		}, label), shouldShowValue && h("output", {
 			className: "gds-slider-val",
 			htmlFor: id
-		}, p.format ? p.format(value) : value));
-		const style = { "--p": pct + "%" };
-		const el = h("input", {
-			...inputAttrs(p, id),
-			type: "range",
-			ref,
-			min,
-			max,
-			step: p.step || 1,
-			value,
-			className: "gds-slider",
-			style,
-			placeholder: void 0,
-			autoComplete: void 0,
-			required: void 0,
-			readOnly: void 0,
-			"aria-valuetext": p.format ? String(p.format(value)) : void 0,
-			onChange: inputChain(p, "onChange", function(e) {
-				if (p.locked) return;
-				const v = +e.target.value;
-				setValue(v);
-				if (p.onValueChange) p.onValueChange(v);
-			}),
-			onMouseDown: function(e) {
-				const n = p.nativeProps && p.nativeProps.onMouseDown;
-				if (n) n(e);
-				if (!e.defaultPrevented && p.locked) {
-					e.preventDefault();
-					e.currentTarget.focus();
-				}
-			},
-			onKeyDown: function(e) {
-				inputCall(p, "onKeyDown", e);
-				if (p.locked) inputLockKeys(e);
+		}, format ? format(value) : value));
+		function onChange(event) {
+			if (locked) return;
+			const next = Number(event.target.value);
+			setValue(next);
+			onValueChange === null || onValueChange === void 0 || onValueChange(next);
+		}
+		function onMouseDown(event) {
+			onNativeMouseDown === null || onNativeMouseDown === void 0 || onNativeMouseDown(event);
+			if (!event.defaultPrevented && locked) {
+				event.preventDefault();
+				event.currentTarget.focus();
 			}
+		}
+		function onKeyDown(event) {
+			inputCall(props, "onKeyDown", event);
+			if (locked) inputLockKeys(event);
+		}
+		const input = h("input", {
+			...inputAttrs(props, id),
+			ref,
+			"aria-valuetext": format ? String(format(value)) : void 0,
+			autoComplete: void 0,
+			className: "gds-slider",
+			max,
+			min,
+			placeholder: void 0,
+			readOnly: void 0,
+			required: void 0,
+			step: step || 1,
+			style,
+			type: "range",
+			value,
+			onChange: inputChain(props, "onChange", onChange),
+			onKeyDown,
+			onMouseDown
 		});
 		return inputWrap({
-			...p,
+			...props,
 			label: null
-		}, id, h(react.Fragment, null, head, el));
-	}, {
-		empty: function(p) {
-			return p.min == null ? 0 : p.min;
-		},
+		}, id, h(react.Fragment, null, head, input));
+	}
+	const InputSlider = inputField(InputSliderField, {
+		empty: getInputSliderEmpty,
 		pick: true
 	});
 	Input.Slider = InputSlider;
 	// react/components/InputSwitch/InputSwitch.ts
-	const InputSwitch = inputField(function InputSwitch(p, ref) {
-		const id = inputId(p);
-		const vs = useControlled(p.value, !!p.defaultValue), on = vs[0], setOn = vs[1];
-		const frozen = p.locked || p.disabled;
+	function InputSwitchField(props, ref) {
+		const { defaultValue: defaultValueProp, disabled, label, locked, name, nativeProps, required, value: controlledValue, onValueChange } = props;
+		const defaultValue = Boolean(defaultValueProp);
+		const id = inputId(props);
+		const [isOn, setIsOn] = useControlled(controlledValue, defaultValue);
+		const isFrozen = locked || disabled;
+		const nativeValue = nativeProps === null || nativeProps === void 0 ? void 0 : nativeProps.value;
+		function onClick() {
+			if (isFrozen) return;
+			setIsOn(!isOn);
+			onValueChange === null || onValueChange === void 0 || onValueChange(!isOn);
+		}
 		const attrs = {
-			...inputAttrs(p, id, { type: "button" }),
+			...inputAttrs(props, id, { type: "button" }),
 			ref,
-			role: "switch",
+			"aria-checked": isOn,
+			"aria-required": required || void 0,
+			autoComplete: void 0,
 			className: "gds-switch",
 			name: void 0,
 			placeholder: void 0,
-			autoComplete: void 0,
-			required: void 0,
 			readOnly: void 0,
-			"aria-required": p.required || void 0,
-			"aria-checked": on,
-			onClick: inputChain(p, "onClick", function() {
-				if (frozen) return;
-				setOn(!on);
-				if (p.onValueChange) p.onValueChange(!on);
-			})
+			required: void 0,
+			role: "switch",
+			onClick: inputChain(props, "onClick", onClick)
 		};
-		const row = h("div", { className: cx("gds-switch-row", p.disabled && "is-disabled") }, h("button", attrs, h("span", { className: "gds-switch-thumb" })), p.label && h("label", {
-			htmlFor: id,
-			className: "gds-check-label"
-		}, p.label));
-		const native = p.nativeProps && p.nativeProps.value;
+		const row = h("div", { className: cx("gds-switch-row", disabled && "is-disabled") }, h("button", attrs, h("span", { className: "gds-switch-thumb" })), label && h("label", {
+			className: "gds-check-label",
+			htmlFor: id
+		}, label));
+		const body = h(react.Fragment, null, row, isOn && inputHidden(name, nativeValue || "on", disabled));
 		return inputWrap({
-			...p,
+			...props,
 			label: null
-		}, id, h(react.Fragment, null, row, on && inputHidden(p.name, native || "on", p.disabled)));
-	}, {
+		}, id, body);
+	}
+	const InputSwitch = inputField(InputSwitchField, {
 		empty: false,
 		pick: true
 	});
 	Input.Switch = InputSwitch;
 	// react/components/InputTel/InputTel.ts
-	const InputTel = react.forwardRef(function InputTel(p, ref) {
+	function InputTelField(props, ref) {
+		const { mask, nativeProps, prefix, showCountryCode: hasCountryCode, ...rest } = props;
 		const native = {
-			type: "tel",
 			inputMode: "tel",
-			...p.nativeProps
+			type: "tel",
+			...nativeProps
 		};
 		return h(InputMask, {
 			autoComplete: "tel-national",
-			...omit(p, ["showCountryCode", "nativeProps"]),
+			...rest,
 			ref,
-			mask: p.mask || "phone",
-			prefix: p.showCountryCode ? "+55" : p.prefix,
-			nativeProps: native
+			mask: mask || "phone",
+			nativeProps: native,
+			prefix: hasCountryCode ? "+55" : prefix
 		});
-	});
+	}
+	const InputTel = react.forwardRef(InputTelField);
 	Input.Tel = InputTel;
 	// react/components/InputTextArea/InputTextArea.ts
-	const InputTextArea = inputField(function InputTextArea(p, ref) {
-		return inputText(p, ref, {
-			tag: "textarea",
+	function InputTextAreaField(props, ref) {
+		return inputText(props, ref, {
 			attrs: { rows: 4 },
-			cls: "gds-textarea"
+			cls: "gds-textarea",
+			tag: "textarea"
 		});
-	}, { empty: "" });
+	}
+	const InputTextArea = inputField(InputTextAreaField, { empty: "" });
 	Input.TextArea = InputTextArea;
 	// react/components/InputTime/InputTime.ts
-	const InputTime = inputField(function InputTime(p, ref) {
+	function getInputTimeHours() {
+		const hours = [];
+		for (let hour = 0; hour < 24; hour++) hours.push(pad(hour));
+		return hours;
+	}
+	function getInputTimeMinutes(step) {
+		const minutes = [];
+		for (let minute = 0; minute < 60; minute += step) minutes.push(pad(minute));
+		return minutes;
+	}
+	function getInputTimeSibling(element, isDown) {
+		if (isDown) return element.nextElementSibling;
+		return element.previousElementSibling;
+	}
+	function scrollInputTimeColumns(popover) {
+		for (const column of popover.querySelectorAll(".gds-time-col")) {
+			const selected = column.querySelector("[aria-pressed=\"true\"]");
+			const header = column.querySelector(".gds-time-head");
+			if (!selected || !header) continue;
+			const head = header.offsetHeight;
+			const row = selected.offsetHeight;
+			const rows = Math.floor((column.clientHeight - head) / row);
+			column.scrollTop = Math.max(0, (selected.offsetTop - head) / row - Math.floor((rows - 1) / 2)) * row;
+		}
+	}
+	function InputTimeField(props, ref) {
+		const { defaultValue = null, disabled, hourLabel, locked, max, min, minuteLabel, name, placeholder, step: stepProp, value: controlledValue, onValueChange } = props;
 		const t = useT();
-		const id = inputId(p);
-		const step = p.step || 15;
-		const vs = useControlled(p.value, p.defaultValue === void 0 ? null : p.defaultValue), value = vs[0], setValue = vs[1];
-		const st = pickerState(p, ref);
-		const pop = useRef(null);
-		const parts = value ? value.split(":") : [], hh = parts[0], mm = parts[1];
-		const lo = timeMinutes(p.min), hi = timeMinutes(p.max);
-		const hours = [], mins = [];
-		for (let i = 0; i < 24; i++) hours.push(pad(i));
-		for (let j = 0; j < 60; j += step) mins.push(pad(j));
-		function ok(h24, m) {
-			const n = +h24 * 60 + +m;
-			return (lo == null || n >= lo) && (hi == null || n <= hi);
-		}
-		function firstMin(h24) {
-			return mins.filter(function(m) {
-				return ok(h24, m);
-			})[0];
-		}
-		function hourOff(x) {
-			return firstMin(x) === void 0;
-		}
-		useEffect(function() {
-			if (!st.open || !pop.current) return;
-			pop.current.querySelectorAll(".gds-time-col").forEach(function(col) {
-				const s = col.querySelector("[aria-pressed=\"true\"]"), hd = col.querySelector(".gds-time-head");
-				if (!s || !hd) return;
-				const head = hd.offsetHeight, row = s.offsetHeight;
-				const rows = Math.floor((col.clientHeight - head) / row);
-				col.scrollTop = Math.max(0, (s.offsetTop - head) / row - Math.floor((rows - 1) / 2)) * row;
-			});
-			if (st.user.current) {
-				const f = pop.current.querySelector("[aria-pressed=\"true\"]") || pop.current.querySelector(".gds-time-opt:not(:disabled)");
-				if (f) f.focus({ preventScroll: true });
+		const id = inputId(props);
+		const step = stepProp || 15;
+		const [value, setValue] = useControlled(controlledValue, defaultValue);
+		const state = pickerState(props, ref);
+		const popRef = useRef(null);
+		const parts = value ? value.split(":") : [];
+		const hour = parts[0];
+		const minute = parts[1];
+		const low = timeMinutes(min);
+		const high = timeMinutes(max);
+		const hours = getInputTimeHours();
+		const minutes = getInputTimeMinutes(step);
+		useEffect(() => {
+			const popover = popRef.current;
+			if (!state.open || !popover) return;
+			scrollInputTimeColumns(popover);
+			if (state.user.current) {
+				const target = popover.querySelector("[aria-pressed=\"true\"]") || popover.querySelector(".gds-time-opt:not(:disabled)");
+				target === null || target === void 0 || target.focus({ preventScroll: true });
 			}
-		}, [st.open]);
-		function commit(v) {
-			if (p.locked) return;
-			setValue(v);
-			if (p.onValueChange) p.onValueChange(v);
+		}, [state.open]);
+		function isAllowed(hour24, minuteText) {
+			const total = Number(hour24) * 60 + Number(minuteText);
+			return (low === null || total >= low) && (high === null || total <= high);
 		}
-		function pickHour(x) {
-			commit(x + ":" + (mm && ok(x, mm) ? mm : firstMin(x)));
+		function getFirstMinute(hour24) {
+			return minutes.find((item) => isAllowed(hour24, item));
 		}
-		function pickMinute(x) {
-			commit((hh || hours.filter(function(k) {
-				return ok(k, x);
-			})[0]) + ":" + x);
-			st.close();
+		function isHourOff(item) {
+			return getFirstMinute(item) === void 0;
 		}
-		function onKey(e) {
-			const el = e.target;
-			if (e.key === "Escape") {
-				e.preventDefault();
-				st.close();
+		function isMinuteOff(item) {
+			if (hour) return !isAllowed(hour, item);
+			return hours.every((candidate) => !isAllowed(candidate, item));
+		}
+		function commit(next) {
+			if (locked) return;
+			setValue(next);
+			onValueChange === null || onValueChange === void 0 || onValueChange(next);
+		}
+		function clear() {
+			commit(null);
+		}
+		function onClear() {
+			var _state$btn$current;
+			clear();
+			(_state$btn$current = state.btn.current) === null || _state$btn$current === void 0 || _state$btn$current.focus();
+		}
+		function pickHour(item) {
+			commit(`${item}:${minute && isAllowed(item, minute) ? minute : getFirstMinute(item)}`);
+		}
+		function pickMinute(item) {
+			commit(`${hour || hours.find((candidate) => isAllowed(candidate, item))}:${item}`);
+			state.close();
+		}
+		function onKeyDown(event) {
+			if (event.key === "Escape") {
+				event.preventDefault();
+				state.close();
 				return;
 			}
-			if (el.classList.contains("gds-time-opt") && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
-				e.preventDefault();
-				let n = e.key === "ArrowDown" ? el.nextElementSibling : el.previousElementSibling;
-				while (n instanceof HTMLButtonElement && n.disabled) n = e.key === "ArrowDown" ? n.nextElementSibling : n.previousElementSibling;
-				if (n instanceof HTMLElement && n.classList.contains("gds-time-opt")) n.focus();
-			}
+			const element = event.target;
+			const isDown = event.key === "ArrowDown";
+			const isVertical = isDown || event.key === "ArrowUp";
+			if (!element.classList.contains("gds-time-opt") || !isVertical) return;
+			event.preventDefault();
+			let sibling = getInputTimeSibling(element, isDown);
+			while (sibling instanceof HTMLButtonElement && sibling.disabled) sibling = getInputTimeSibling(sibling, isDown);
+			if (sibling instanceof HTMLElement && sibling.classList.contains("gds-time-opt")) sibling.focus();
 		}
-		function column(label, items, current, off, pick) {
-			return h("div", {
-				className: "gds-time-col",
-				role: "group",
-				"aria-label": label
-			}, h("div", {
-				className: "gds-time-head",
-				"aria-hidden": true
-			}, label), items.map(function(x) {
+		function renderColumn(label, items, current, isOff, pick) {
+			function renderItem(item) {
+				function onClick() {
+					pick(item);
+				}
 				return h("button", {
-					key: x,
-					type: "button",
+					key: item,
+					"aria-pressed": item === current,
 					className: "gds-time-opt",
-					"aria-pressed": x === current,
-					disabled: off(x),
-					onClick: function() {
-						pick(x);
-					}
-				}, x);
-			}));
+					disabled: isOff(item),
+					type: "button",
+					onClick
+				}, item);
+			}
+			return h("div", {
+				"aria-label": label,
+				className: "gds-time-col",
+				role: "group"
+			}, h("div", {
+				"aria-hidden": true,
+				className: "gds-time-head"
+			}, label), items.map(renderItem));
 		}
-		return pickerShell(p, id, st, pickerTrigger(p, id, st, h("span", { className: value ? "gds-value gds-mono" : "gds-placeholder" }, value || p.placeholder || "--:--"), "clock", function() {
-			commit(null);
-		}), st.open && h("div", {
-			id: id + "-pop",
+		function renderTrail() {
+			if (value === null || value === void 0 || state.frozen) return null;
+			return pickerClear(t("inputPicker.clear"), onClear);
+		}
+		const trigger = pickerTrigger(props, id, state, h("span", { className: value ? "gds-value gds-mono" : "gds-placeholder" }, value || placeholder || "--:--"), "clock", clear);
+		const popName = pickerName(props, id, t("timePicker.label"));
+		const popover = state.open && h("div", {
+			...popName,
+			ref: popRef,
 			className: "gds-pop gds-time",
-			ref: pop,
+			id: `${id}-pop`,
 			role: "dialog",
-			onKeyDown: onKey,
-			...pickerName(p, id, t("timePicker.label"))
-		}, column(p.hourLabel || t("timePicker.hour"), hours, hh, hourOff, pickHour), column(p.minuteLabel || t("timePicker.minute"), mins, mm, function(x) {
-			return hh ? !ok(hh, x) : hours.every(function(k) {
-				return !ok(k, x);
-			});
-		}, pickMinute)), value != null && !st.frozen ? pickerClear(t("inputPicker.clear"), function() {
-			commit(null);
-			if (st.btn.current) st.btn.current.focus();
-		}) : null, inputHidden(p.name, value, p.disabled));
-	}, {
+			onKeyDown
+		}, renderColumn(hourLabel || t("timePicker.hour"), hours, hour, isHourOff, pickHour), renderColumn(minuteLabel || t("timePicker.minute"), minutes, minute, isMinuteOff, pickMinute));
+		const hidden = inputHidden(name, value, disabled);
+		return pickerShell(props, id, state, trigger, popover, renderTrail(), hidden);
+	}
+	const InputTime = inputField(InputTimeField, {
 		empty: null,
 		pick: true
 	});
 	Input.Time = InputTime;
 	// react/components/InputUrl/InputUrl.ts
-	const InputUrl = inputField(function InputUrl(p, ref) {
-		return inputText(p, ref, {
+	const INPUT_URL_PATTERN = /^[a-z][a-z0-9+.-]*:\/\/[^\s\/?#]+\S*$/i;
+	function InputUrlField(props, ref) {
+		function check(value) {
+			return INPUT_URL_PATTERN.test(value.trim());
+		}
+		return inputText(props, ref, {
 			attrs: {
-				type: "url",
-				inputMode: "url"
+				inputMode: "url",
+				type: "url"
 			},
-			check: function(v) {
-				return /^[a-z][a-z0-9+.-]*:\/\/[^\s\/?#]+\S*$/i.test(v.trim());
-			},
+			check,
 			message: useT()("input.invalidUrl")
 		});
-	}, { empty: "" });
+	}
+	const InputUrl = inputField(InputUrlField, { empty: "" });
 	Input.Url = InputUrl;
 	// react/shared/pwa.ts
-	function PwaCard(p) {
+	function PwaCard(props) {
+		const { action, children, className, dismissLabel, icon, sheet, title, onDismiss } = props;
 		return h("div", {
-			role: "region",
-			"aria-label": p.title,
-			className: cx("gds-pwa", p.sheet && "is-sheet", p.className)
+			"aria-label": title,
+			className: cx("gds-pwa", sheet && "is-sheet", className),
+			role: "region"
 		}, h(Icon, {
-			name: p.icon,
-			className: "gds-pwa-icon"
-		}), h("div", { className: "gds-pwa-text" }, h("strong", { className: "gds-pwa-title" }, p.title), h("div", { className: "gds-pwa-body" }, p.children), p.action && h("div", { className: "gds-pwa-action" }, p.action)), p.onDismiss && h(IconButton, {
+			className: "gds-pwa-icon",
+			name: icon
+		}), h("div", { className: "gds-pwa-text" }, h("strong", { className: "gds-pwa-title" }, title), h("div", { className: "gds-pwa-body" }, children), action && h("div", { className: "gds-pwa-action" }, action)), onDismiss && h(IconButton, {
+			"aria-label": dismissLabel,
 			icon: "close",
-			variant: "ghost",
 			size: "sm",
-			"aria-label": p.dismissLabel,
-			onClick: p.onDismiss
+			variant: "ghost",
+			onClick: onDismiss
 		}));
 	}
 	// react/components/InstallPrompt/InstallPrompt.ts
-	function pwaUse() {
-		const set = useState(0)[1];
-		useEffect(function() {
-			return pwaSubscribe(function() {
-				set(function(n) {
-					return n + 1;
-				});
+	function usePwaSubscription() {
+		const [, setCount] = useState(0);
+		useEffect(() => {
+			return pwaSubscribe(() => {
+				setCount((count) => count + 1);
 			});
 		}, []);
 	}
-	function InstallPrompt(p) {
+	function InstallPrompt(props) {
+		const { className, demo, dismissDays, name, platform, storageKey, variant, onDismiss, onInstall } = props;
 		const t = useT();
-		const [mounted, setMounted] = useState(false);
-		const [hidden, setHidden] = useState(false);
-		const key = p.storageKey || "grid-pwa-install-dismissed", days = p.dismissDays == null ? 30 : p.dismissDays;
-		pwaUse();
-		useEffect(function() {
+		const [isMounted, setMounted] = useState(false);
+		const [isHidden, setHidden] = useState(false);
+		const key = storageKey || "grid-pwa-install-dismissed";
+		const days = dismissDays !== null && dismissDays !== void 0 ? dismissDays : 30;
+		usePwaSubscription();
+		useEffect(() => {
 			pwa.init();
 			setMounted(true);
 		}, []);
-		if (!mounted || hidden) return null;
-		const plat = p.platform || pwa.platform();
-		if (!p.demo && (pwa.isStandalone() || pwaRecall(key, days))) return null;
-		const ios = plat === "ios";
-		if (!ios && !p.demo && !pwa.canPromptInstall()) return null;
-		function close() {
-			if (!p.demo) pwaRemember(key);
+		if (!isMounted || isHidden) return null;
+		const currentPlatform = platform || pwa.platform();
+		if (!demo && (pwa.isStandalone() || pwaRecall(key, days))) return null;
+		const isIos = currentPlatform === "ios";
+		if (!isIos && !demo && !pwa.canPromptInstall()) return null;
+		function onClose() {
+			if (!demo) pwaRemember(key);
 			setHidden(true);
-			if (p.onDismiss) p.onDismiss();
+			onDismiss === null || onDismiss === void 0 || onDismiss();
 		}
-		function install() {
-			pwa.promptInstall().then(function(outcome) {
+		function onInstallClick() {
+			pwa.promptInstall().then((outcome) => {
 				if (outcome === "accepted") setHidden(true);
-				if (p.onInstall) p.onInstall(outcome);
+				onInstall === null || onInstall === void 0 || onInstall(outcome);
 			});
 		}
-		const name = p.name ? gridFmt(t("pwa.install.titleNamed", "Install {name}"), { name: p.name }) : t("pwa.install.title", "Install the app");
-		if (ios) return h(PwaCard, {
-			className: p.className,
-			sheet: p.variant === "sheet",
+		let title = t("pwa.install.title", "Install the app");
+		if (name) title = gridFmt(t("pwa.install.titleNamed", "Install {name}"), { name });
+		const isSheet = variant === "sheet";
+		const dismissLabel = t("pwa.install.dismiss", "Dismiss");
+		if (isIos) return h(PwaCard, {
+			className,
+			dismissLabel,
 			icon: "add_to_home_screen",
-			title: p.name ? name : t("pwa.install.ios.title", "Install on your iPhone"),
-			onDismiss: close,
-			dismissLabel: t("pwa.install.dismiss", "Dismiss")
+			sheet: isSheet,
+			title: name ? title : t("pwa.install.ios.title", "Install on your iPhone"),
+			onDismiss: onClose
 		}, h("ol", { className: "gds-pwa-steps" }, h("li", null, t("pwa.install.ios.step1", "Tap the Share button in the browser bar."), " ", h(Icon, {
-			name: "ios_share",
-			className: "gds-pwa-inline"
+			className: "gds-pwa-inline",
+			name: "ios_share"
 		})), h("li", null, t("pwa.install.ios.step2", "Choose Add to Home Screen."), " ", h(Icon, {
-			name: "add_box",
-			className: "gds-pwa-inline"
+			className: "gds-pwa-inline",
+			name: "add_box"
 		})), h("li", null, t("pwa.install.ios.step3", "Tap Add."))));
+		const action = h(Button, {
+			size: "sm",
+			variant: "primary",
+			onClick: onInstallClick
+		}, t("pwa.install.button", "Install"));
 		return h(PwaCard, {
-			className: p.className,
-			sheet: p.variant === "sheet",
+			action,
+			className,
+			dismissLabel,
 			icon: "add_to_home_screen",
-			title: name,
-			onDismiss: close,
-			dismissLabel: t("pwa.install.dismiss", "Dismiss"),
-			action: h(Button, {
-				variant: "primary",
-				size: "sm",
-				onClick: install
-			}, t("pwa.install.button", "Install"))
+			sheet: isSheet,
+			title,
+			onDismiss: onClose
 		}, t("pwa.install.body", "Add it to your home screen for quicker access and a full-screen view."));
 	}
 	// core/lib/lists.ts
-	function kanbanView(cols, d) {
-		if (!d) return cols.map((c) => c.items);
-		const item = cols[d.fromCol].items[d.fromIdx];
-		return cols.map((c, ci) => {
-			const a = c.items.filter((x) => x.id !== d.id);
-			if (ci === d.col) a.splice(d.over, 0, item);
-			return a;
+	function kanbanView(columns, drag) {
+		if (!drag) return columns.map((column) => column.items);
+		const item = columns[drag.fromCol].items[drag.fromIdx];
+		return columns.map((column, index) => {
+			const items = column.items.filter((other) => other.id !== drag.id);
+			if (index === drag.col) items.splice(drag.over, 0, item);
+			return items;
 		});
 	}
 	function pageList(page, count) {
-		const out = [];
-		let i;
+		const pages = [];
 		if (count <= 7) {
-			for (i = 1; i <= count; i++) out.push(i);
-			return out;
+			for (let i = 1; i <= count; i++) pages.push(i);
+			return pages;
 		}
-		const s = page <= 3 ? 2 : page >= count - 2 ? count - 4 : page - 1;
-		const e = page <= 3 ? 5 : page >= count - 2 ? count - 1 : page + 1;
-		out.push(1);
-		if (s > 2) out.push("gap-s");
-		for (i = s; i <= e; i++) out.push(i);
-		if (e < count - 1) out.push("gap-e");
-		out.push(count);
-		return out;
+		let start = page - 1;
+		let end = page + 1;
+		if (page >= count - 2) {
+			start = count - 4;
+			end = count - 1;
+		}
+		if (page <= 3) {
+			start = 2;
+			end = 5;
+		}
+		pages.push(1);
+		if (start > 2) pages.push("gap-s");
+		for (let i = start; i <= end; i++) pages.push(i);
+		if (end < count - 1) pages.push("gap-e");
+		pages.push(count);
+		return pages;
 	}
-	function moveItem(arr, from, to) {
-		const a = arr.slice();
-		a.splice(to, 0, a.splice(from, 1)[0]);
-		return a;
+	function moveItem(items, from, to) {
+		const copy = items.slice();
+		const moved = copy.splice(from, 1)[0];
+		copy.splice(to, 0, moved);
+		return copy;
 	}
-	function treeFlat(nodes, open, level, parentId, out) {
-		nodes.forEach((n, i) => {
-			const folder = Array.isArray(n.children), on = folder && open.indexOf(n.id) >= 0;
-			out.push({
-				node: n,
+	function treeFlat(nodes, openIds, level, parentId, rows) {
+		for (const [index, node] of nodes.entries()) {
+			const isFolder = Array.isArray(node.children);
+			const isOpen = isFolder && openIds.indexOf(node.id) >= 0;
+			rows.push({
+				node,
 				level,
 				parentId,
-				pos: i + 1,
+				pos: index + 1,
 				size: nodes.length,
-				folder,
-				open: on
+				folder: isFolder,
+				open: isOpen
 			});
-			if (on && n.children) treeFlat(n.children, open, level + 1, n.id, out);
-		});
-		return out;
+			if (isOpen && node.children) treeFlat(node.children, openIds, level + 1, node.id, rows);
+		}
+		return rows;
 	}
 	// react/components/Kanban/Kanban.ts
 	const KANBAN_ZONE = 48;
-	function kanbanRamp(depth) {
+	function getKanbanRamp(depth) {
 		return Math.round(2 + 8 * clamp(depth / KANBAN_ZONE));
 	}
-	function Kanban(p) {
+	function getKanbanLabel(item) {
+		const source = item;
+		return String(source.title || source.label || source.id);
+	}
+	function getKanbanDistance(x, box) {
+		if (x < box.left) return box.left - x;
+		if (x > box.right) return x - box.right;
+		return 0;
+	}
+	function getKanbanStep(key, backKey, forwardKey) {
+		if (key === backKey) return -1;
+		if (key === forwardKey) return 1;
+		return 0;
+	}
+	function Kanban(props) {
+		const { cardLabel, className, columns: columnsProp, defaultColumns: defaultColumnsProp, disabled: isDisabled = false, footer, handle: handleProp, renderCard, onChange } = props;
+		const defaultColumns = defaultColumnsProp || [];
+		const hasHandle = Boolean(handleProp);
 		const t = useT();
-		const vs = useControlled(p.columns, p.defaultColumns || []), cols = vs[0], setCols = vs[1];
-		const ds = useState(null), drag = ds[0], setDrag = ds[1];
-		const ms = useState(""), msg = ms[0], setMsg = ms[1];
+		const [columns, setColumns] = useControlled(columnsProp, defaultColumns);
 		const auto = useId();
-		const boardRef = useRef(null), colEls = useRef([]), listEls = useRef([]);
-		const els = useRef({}), prev = useRef({}), latest = useRef(null), focusId = useRef(null);
+		const [drag, setDrag] = useState(null);
+		const [message, setMessage] = useState("");
+		const boardRef = useRef(null);
+		const columnRefs = useRef([]);
+		const listRefs = useRef([]);
+		const itemRefs = useRef({});
+		const previousRef = useRef({});
+		const latestRef = useRef(null);
+		const focusIdRef = useRef(null);
+		const getName = cardLabel || getKanbanLabel;
+		const view = kanbanView(columns, drag);
 		useHoldGuard(boardRef);
-		const name = p.cardLabel || function(it) {
-			const o = it;
-			return String(o.title || o.label || o.id);
-		};
-		const view = kanbanView(cols, drag);
-		useIsoLayoutEffect(function() {
+		useIsoLayoutEffect(() => {
 			const board = boardRef.current;
 			if (!board) return;
-			const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-			const next = {}, br = board.getBoundingClientRect(), sy = window.scrollY;
-			Object.keys(els.current).forEach(function(id) {
-				const el = els.current[id];
-				const r = el.getBoundingClientRect();
+			const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+			const next = {};
+			const boardBox = board.getBoundingClientRect();
+			const scrollY = window.scrollY;
+			for (const [id, element] of Object.entries(itemRefs.current)) {
+				const box = element.getBoundingClientRect();
+				const isDragged = Boolean(drag && !drag.kb && String(drag.id) === id);
 				next[id] = {
-					x: r.left - br.left + board.scrollLeft,
-					y: r.top + sy
+					x: box.left - boardBox.left + board.scrollLeft,
+					y: box.top + scrollY
 				};
-				const o = prev.current[id];
-				if (!o || reduce || drag && !drag.kb && String(drag.id) === id) return;
-				const dx = o.x - next[id].x, dy = o.y - next[id].y;
-				if (!dx && !dy) return;
-				el.style.transition = "none";
-				el.style.transform = "translate(" + dx + "px," + dy + "px)";
-				el.getBoundingClientRect();
-				el.style.transition = "transform 150ms cubic-bezier(.2,0,0,1)";
-				el.style.transform = "";
-			});
-			prev.current = next;
-			if (focusId.current != null) {
-				const f = els.current[String(focusId.current)], t = f && (f.querySelector(".gds-sort-handle") || f);
-				focusId.current = null;
-				if (t && document.activeElement !== t) t.focus({ preventScroll: true });
+				const old = previousRef.current[id];
+				if (!old || isReduced || isDragged) continue;
+				const deltaX = old.x - next[id].x;
+				const deltaY = old.y - next[id].y;
+				if (!deltaX && !deltaY) continue;
+				element.style.transition = "none";
+				element.style.transform = "translate(" + deltaX + "px," + deltaY + "px)";
+				element.getBoundingClientRect();
+				element.style.transition = "transform 150ms cubic-bezier(.2,0,0,1)";
+				element.style.transform = "";
+			}
+			previousRef.current = next;
+			if (focusIdRef.current !== null) {
+				const card = itemRefs.current[String(focusIdRef.current)];
+				let target = null;
+				if (card) target = card.querySelector(".gds-sort-handle") || card;
+				focusIdRef.current = null;
+				if (target && document.activeElement !== target) target.focus({ preventScroll: true });
 			}
 		});
-		function locate(id, px, py) {
-			let col = 0, bd = 1e400, over = 0;
-			colEls.current.forEach(function(el, i) {
-				const r = el.getBoundingClientRect();
-				const d = px < r.left ? r.left - px : px > r.right ? px - r.right : 0;
-				if (d < bd) {
-					bd = d;
-					col = i;
+		function locate(id, pointerX, pointerY) {
+			let column = 0;
+			let bestDistance = 1e400;
+			let over = 0;
+			for (let index = 0; index < columnRefs.current.length; index++) {
+				const element = columnRefs.current[index];
+				if (!element) continue;
+				const distance = getKanbanDistance(pointerX, element.getBoundingClientRect());
+				if (distance < bestDistance) {
+					bestDistance = distance;
+					column = index;
 				}
-			});
-			const ul = listEls.current[col], y = py - ul.getBoundingClientRect().top;
-			Array.from(ul.children).forEach(function(li) {
-				if (!(li instanceof HTMLElement)) return;
-				if (li.getAttribute("data-id") === String(id)) return;
-				if (li.offsetTop + li.offsetHeight / 2 < y) over++;
-			});
+			}
+			const list = listRefs.current[column];
+			const y = pointerY - list.getBoundingClientRect().top;
+			for (const child of Array.from(list.children)) {
+				if (!(child instanceof HTMLElement)) continue;
+				if (child.getAttribute("data-id") === String(id)) continue;
+				if (child.offsetTop + child.offsetHeight / 2 < y) over++;
+			}
 			return {
-				col,
+				column,
 				over
 			};
 		}
-		function commit(d, item) {
+		function commit(result, item) {
 			const from = {
-				column: cols[d.fromCol].id,
-				index: d.fromIdx
-			}, to = {
-				column: cols[d.col].id,
-				index: d.over
+				column: columns[result.fromCol].id,
+				index: result.fromIdx
 			};
-			if (d.fromCol === d.col && d.fromIdx === d.over) {
-				setMsg(t("sortable.dropped", { name: name(item) }));
+			const to = {
+				column: columns[result.col].id,
+				index: result.over
+			};
+			if (result.fromCol === result.col && result.fromIdx === result.over) {
+				setMessage(t("sortable.dropped", { name: getName(item) }));
 				return;
 			}
-			const items = kanbanView(cols, d);
-			const next = cols.map(function(c, ci) {
-				return {
-					...c,
-					items: items[ci]
-				};
-			});
-			setCols(next);
-			if (p.onChange) p.onChange(next, {
+			const items = kanbanView(columns, result);
+			const next = columns.map((column, index) => ({
+				...column,
+				items: items[index]
+			}));
+			setColumns(next);
+			onChange === null || onChange === void 0 || onChange(next, {
 				itemId: item.id,
 				from,
 				to
 			});
-			setMsg(t("kanban.moved", {
-				name: name(item),
-				column: cols[d.col].title,
-				pos: d.over + 1,
-				n: items[d.col].length
+			setMessage(t("kanban.moved", {
+				column: columns[result.col].title,
+				n: items[result.col].length,
+				name: getName(item),
+				pos: result.over + 1
 			}));
 		}
-		function onPointerDown(e, item, ci, idx) {
-			if (e.button !== 0 || p.disabled) return;
-			if (!p.handle && e.target instanceof Element && e.target.closest("button, a, input, select, textarea, [data-no-drag]")) return;
-			const startX = e.clientX, startY = e.clientY, pid = e.pointerId;
-			let started = false, raf = 0, last = null;
-			const r = els.current[String(item.id)].getBoundingClientRect();
-			const hold = dragHold(e, els.current[String(item.id)], !!p.handle);
+		function onCardPointerDown(event, item, columnIndex, index) {
+			if (event.button !== 0 || isDisabled) return;
+			const isInteractive = event.target instanceof Element && event.target.closest("button, a, input, select, textarea, [data-no-drag]");
+			if (!hasHandle && isInteractive) return;
+			const startX = event.clientX;
+			const startY = event.clientY;
+			const pointerId = event.pointerId;
+			const card = itemRefs.current[String(item.id)];
+			const cardBox = card.getBoundingClientRect();
+			const hold = dragHold(event, card, hasHandle);
+			let isStarted = false;
+			let frame = 0;
+			let lastPoint = null;
 			function update(x, y) {
-				const loc = locate(item.id, x, y);
-				const d = {
+				const location = locate(item.id, x, y);
+				const next = {
+					col: location.column,
+					fromCol: columnIndex,
+					fromIdx: index,
+					height: cardBox.height,
 					id: item.id,
-					fromCol: ci,
-					fromIdx: idx,
-					col: loc.col,
-					over: loc.over,
+					offX: startX - cardBox.left,
+					offY: startY - cardBox.top,
+					over: location.over,
+					width: cardBox.width,
 					x,
-					y,
-					offX: startX - r.left,
-					offY: startY - r.top,
-					w: r.width,
-					h: r.height
+					y
 				};
-				latest.current = d;
-				setDrag(d);
+				latestRef.current = next;
+				setDrag(next);
 			}
 			function tick() {
-				raf = 0;
+				frame = 0;
 				const board = boardRef.current;
-				if (!started || !last || !board) return;
-				const br = board.getBoundingClientRect();
-				let moved = false;
-				if (last.y < KANBAN_ZONE) {
-					window.scrollBy(0, -kanbanRamp(KANBAN_ZONE - last.y));
-					moved = true;
-				} else if (last.y > window.innerHeight - KANBAN_ZONE) {
-					window.scrollBy(0, kanbanRamp(last.y - window.innerHeight + KANBAN_ZONE));
-					moved = true;
+				if (!isStarted || !lastPoint || !board) return;
+				const boardBox = board.getBoundingClientRect();
+				const scrollLeft = board.scrollLeft;
+				let isMoved = false;
+				if (lastPoint.y < KANBAN_ZONE) {
+					window.scrollBy(0, -getKanbanRamp(KANBAN_ZONE - lastPoint.y));
+					isMoved = true;
+				} else if (lastPoint.y > window.innerHeight - KANBAN_ZONE) {
+					window.scrollBy(0, getKanbanRamp(lastPoint.y - window.innerHeight + KANBAN_ZONE));
+					isMoved = true;
 				}
-				const sl = board.scrollLeft;
-				if (last.x < br.left + KANBAN_ZONE) board.scrollLeft -= kanbanRamp(br.left + KANBAN_ZONE - last.x);
-				else if (last.x > br.right - KANBAN_ZONE) board.scrollLeft += kanbanRamp(last.x - br.right + KANBAN_ZONE);
-				if (board.scrollLeft !== sl) moved = true;
-				if (moved) update(last.x, last.y);
-				raf = requestAnimationFrame(tick);
+				if (lastPoint.x < boardBox.left + KANBAN_ZONE) board.scrollLeft -= getKanbanRamp(boardBox.left + KANBAN_ZONE - lastPoint.x);
+				else if (lastPoint.x > boardBox.right - KANBAN_ZONE) board.scrollLeft += getKanbanRamp(lastPoint.x - boardBox.right + KANBAN_ZONE);
+				if (board.scrollLeft !== scrollLeft) isMoved = true;
+				if (isMoved) update(lastPoint.x, lastPoint.y);
+				frame = requestAnimationFrame(tick);
 			}
-			function move(ev) {
-				if (ev.pointerId !== pid) return;
+			function onMove(moveEvent) {
+				if (moveEvent.pointerId !== pointerId) return;
 				if (!hold.armed) {
-					if (hold.slipped(ev)) stop();
+					if (hold.slipped(moveEvent)) stop();
 					return;
 				}
-				if (!started) {
-					if (Math.abs(ev.clientX - startX) + Math.abs(ev.clientY - startY) < 5) return;
-					started = true;
+				if (!isStarted) {
+					if (Math.abs(moveEvent.clientX - startX) + Math.abs(moveEvent.clientY - startY) < 5) return;
+					isStarted = true;
 					const board = boardRef.current;
-					if (board && board.setPointerCapture) board.setPointerCapture(pid);
+					if (board && board.setPointerCapture) board.setPointerCapture(pointerId);
 					document.body.classList.add("gds-dragging");
-					setMsg(t("sortable.picked", { name: name(item) }));
+					setMessage(t("sortable.picked", { name: getName(item) }));
 				}
-				ev.preventDefault();
-				last = {
-					x: ev.clientX,
-					y: ev.clientY
+				moveEvent.preventDefault();
+				lastPoint = {
+					x: moveEvent.clientX,
+					y: moveEvent.clientY
 				};
-				update(last.x, last.y);
-				if (!raf) raf = requestAnimationFrame(tick);
+				update(lastPoint.x, lastPoint.y);
+				if (!frame) frame = requestAnimationFrame(tick);
 			}
 			function stop() {
-				window.removeEventListener("pointermove", move);
-				window.removeEventListener("pointerup", up);
-				window.removeEventListener("pointercancel", up);
+				window.removeEventListener("pointermove", onMove);
+				window.removeEventListener("pointerup", onUp);
+				window.removeEventListener("pointercancel", onUp);
 				hold.end();
-				if (raf) cancelAnimationFrame(raf);
+				if (frame) cancelAnimationFrame(frame);
 			}
-			function up(ev) {
-				if (ev.pointerId !== pid) return;
+			function onUp(upEvent) {
+				if (upEvent.pointerId !== pointerId) return;
 				stop();
 				document.body.classList.remove("gds-dragging");
-				if (!started) return;
-				const d = latest.current;
-				if (d) commit(ev.type === "pointercancel" ? {
-					...d,
-					col: d.fromCol,
-					over: d.fromIdx
-				} : d, item);
+				if (!isStarted) return;
+				const latest = latestRef.current;
+				if (latest) {
+					let result = latest;
+					if (upEvent.type === "pointercancel") result = {
+						...latest,
+						col: latest.fromCol,
+						over: latest.fromIdx
+					};
+					commit(result, item);
+				}
 				setDrag(null);
 			}
-			window.addEventListener("pointermove", move, { passive: false });
-			window.addEventListener("pointerup", up);
-			window.addEventListener("pointercancel", up);
+			window.addEventListener("pointermove", onMove, { passive: false });
+			window.addEventListener("pointerup", onUp);
+			window.addEventListener("pointercancel", onUp);
 		}
-		function onKey(e, item, ci, idx) {
-			const d = drag;
-			if (e.key === " " || e.key === "Enter") {
-				if (e.target !== e.currentTarget) return;
-				e.preventDefault();
-				focusId.current = item.id;
-				if (d && d.kb) {
-					commit(d, item);
+		function onCardKeyDown(event, item, columnIndex, index) {
+			const current = drag;
+			if (event.key === " " || event.key === "Enter") {
+				if (event.target !== event.currentTarget) return;
+				event.preventDefault();
+				focusIdRef.current = item.id;
+				if (current && current.kb) {
+					commit(current, item);
 					setDrag(null);
 				} else {
 					setDrag({
+						col: columnIndex,
+						fromCol: columnIndex,
+						fromIdx: index,
 						id: item.id,
-						fromCol: ci,
-						fromIdx: idx,
-						col: ci,
-						over: idx,
-						kb: true
+						kb: true,
+						over: index
 					});
-					setMsg(t("kanban.pickedKeyboard", {
-						name: name(item),
-						column: cols[ci].title,
-						pos: idx + 1,
-						n: cols[ci].items.length
+					setMessage(t("kanban.pickedKeyboard", {
+						column: columns[columnIndex].title,
+						n: columns[columnIndex].items.length,
+						name: getName(item),
+						pos: index + 1
 					}));
 				}
 				return;
 			}
-			if (!d || !d.kb) return;
-			if (e.key === "Escape" || e.key === "Tab") {
-				if (e.key === "Escape") {
-					e.preventDefault();
-					focusId.current = item.id;
+			if (!current || !current.kb) return;
+			if (event.key === "Escape" || event.key === "Tab") {
+				if (event.key === "Escape") {
+					event.preventDefault();
+					focusIdRef.current = item.id;
 				}
 				setDrag(null);
-				setMsg(t("sortable.cancelled"));
+				setMessage(t("sortable.cancelled"));
 				return;
 			}
-			const dc = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
-			const dr = e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0;
-			if (!dc && !dr) return;
-			e.preventDefault();
-			const col = Math.max(0, Math.min(cols.length - 1, d.col + dc));
-			const size = view[col].length - (col === d.col ? 1 : 0);
-			let over = col === d.col ? d.over + dr : Math.min(d.over, size);
-			over = Math.max(0, Math.min(size, over));
-			if (col === d.col && over === d.over) return;
-			focusId.current = item.id;
+			const columnStep = getKanbanStep(event.key, "ArrowLeft", "ArrowRight");
+			const rowStep = getKanbanStep(event.key, "ArrowUp", "ArrowDown");
+			if (!columnStep && !rowStep) return;
+			event.preventDefault();
+			const column = Math.max(0, Math.min(columns.length - 1, current.col + columnStep));
+			const isSameColumn = column === current.col;
+			const size = view[column].length - (isSameColumn ? 1 : 0);
+			const target = isSameColumn ? current.over + rowStep : Math.min(current.over, size);
+			const over = Math.max(0, Math.min(size, target));
+			if (isSameColumn && over === current.over) return;
+			focusIdRef.current = item.id;
 			setDrag({
-				...d,
-				col,
+				...current,
+				col: column,
 				over
 			});
-			setMsg(t("kanban.position", {
-				name: name(item),
-				column: cols[col].title,
-				pos: over + 1,
-				n: size + 1
+			setMessage(t("kanban.position", {
+				column: columns[column].title,
+				n: size + 1,
+				name: getName(item),
+				pos: over + 1
 			}));
 		}
-		function content(it) {
-			return h("div", { className: "gds-kanban-content" }, p.renderCard ? p.renderCard(it) : name(it));
+		function renderContent(item) {
+			if (renderCard) return h("div", { className: "gds-kanban-content" }, renderCard(item));
+			return h("div", { className: "gds-kanban-content" }, getName(item));
 		}
-		const ptr = drag && !drag.kb ? drag : null;
-		const ghostItem = ptr ? cols[ptr.fromCol].items[ptr.fromIdx] : null;
-		return h("div", { className: cx("gds-kanban", p.className) }, h("p", {
-			id: auto + "help",
-			className: "gds-sr"
-		}, t("kanban.help")), h("div", {
-			className: "gds-kanban-board",
-			ref: boardRef
-		}, cols.map(function(col, ci) {
-			const items = view[ci], n = items.length, over = col.limit != null && n > col.limit;
-			return h("section", {
-				key: col.id,
-				className: "gds-kanban-col",
-				"aria-label": col.title,
-				ref: function(el) {
-					if (el) colEls.current[ci] = el;
-				}
-			}, h("header", { className: "gds-kanban-head" }, h("h3", { className: "gds-kanban-title" }, col.title), over ? h(Badge, {
-				tone: "warning",
-				dot: true
-			}, n + " / " + col.limit, h("span", { className: "gds-sr" }, t("kanban.overLimit"))) : h("span", { className: "gds-kanban-count" }, n, col.limit != null && " / " + col.limit)), h("ul", {
-				className: "gds-kanban-list",
-				"aria-label": t("kanban.cards", { title: col.title }),
-				ref: function(el) {
-					if (el) listEls.current[ci] = el;
-				}
-			}, items.map(function(it) {
-				const id = String(it.id);
-				const idx = col.items.findIndex(function(x) {
-					return x.id === it.id;
-				});
-				const isDrag = drag && drag.id === it.id;
-				const fromIdx = isDrag ? drag.fromIdx : idx, fromCol = isDrag ? drag.fromCol : ci;
-				const handlers = {
-					tabIndex: p.disabled ? -1 : 0,
-					"aria-roledescription": t("kanban.card"),
-					"aria-describedby": auto + "help",
-					"aria-pressed": isDrag && drag.kb ? true : void 0,
-					onPointerDown: function(e) {
-						onPointerDown(e, it, fromCol, fromIdx);
-					},
-					onKeyDown: function(e) {
-						onKey(e, it, fromCol, fromIdx);
-					}
-				};
-				return h("li", {
-					key: id,
-					"data-id": id,
-					ref: function(el) {
-						if (el) els.current[id] = el;
-						else delete els.current[id];
-					},
-					className: cx("gds-kanban-card", isDrag && (drag.kb ? "is-lifted" : "is-placeholder"), !p.handle && !p.disabled && "gds-kanban-grab"),
-					...p.handle ? {} : handlers
-				}, p.handle && h("button", {
-					type: "button",
-					className: "gds-sort-handle",
-					"aria-label": t("kanban.move", { name: name(it) }),
-					...handlers
-				}, h(Icon, { name: "grip" })), content(it));
-			})), n === 0 && h("div", { className: "gds-kanban-empty" }, t("kanban.empty")), p.footer && h("div", { className: "gds-kanban-foot" }, p.footer(col)));
-		})), ghostItem && ptr && h("div", {
-			className: "gds-sort-ghost",
-			"aria-hidden": true,
-			style: {
-				left: ptr.x - ptr.offX,
-				top: ptr.y - ptr.offY,
-				width: ptr.w,
-				height: ptr.h
+		function renderCardItem(column, columnIndex, item) {
+			const id = String(item.id);
+			const index = column.items.findIndex((candidate) => candidate.id === item.id);
+			let activeDrag = null;
+			if (drag && drag.id === item.id) activeDrag = drag;
+			const fromIndex = activeDrag ? activeDrag.fromIdx : index;
+			const fromColumn = activeDrag ? activeDrag.fromCol : columnIndex;
+			let stateClass = "";
+			if (activeDrag) stateClass = activeDrag.kb ? "is-lifted" : "is-placeholder";
+			function setRef(element) {
+				if (element) itemRefs.current[id] = element;
+				else delete itemRefs.current[id];
 			}
-		}, h("div", { className: "gds-kanban-card" }, p.handle && h("span", { className: "gds-sort-handle" }, h(Icon, { name: "grip" })), content(ghostItem))), h("div", {
+			function onPointerDown(event) {
+				onCardPointerDown(event, item, fromColumn, fromIndex);
+			}
+			function onKeyDown(event) {
+				onCardKeyDown(event, item, fromColumn, fromIndex);
+			}
+			const handlers = {
+				"aria-describedby": auto + "help",
+				"aria-pressed": (activeDrag === null || activeDrag === void 0 ? void 0 : activeDrag.kb) ? true : void 0,
+				"aria-roledescription": t("kanban.card"),
+				tabIndex: isDisabled ? -1 : 0,
+				onKeyDown,
+				onPointerDown
+			};
+			return h("li", {
+				...hasHandle ? {} : handlers,
+				key: id,
+				ref: setRef,
+				className: cx("gds-kanban-card", stateClass, !hasHandle && !isDisabled && "gds-kanban-grab"),
+				"data-id": id
+			}, hasHandle && h("button", {
+				...handlers,
+				"aria-label": t("kanban.move", { name: getName(item) }),
+				className: "gds-sort-handle",
+				type: "button"
+			}, h(Icon, { name: "grip" })), renderContent(item));
+		}
+		function renderColumn(column, columnIndex) {
+			var _column$limit;
+			const items = view[columnIndex];
+			const count = items.length;
+			const limit = (_column$limit = column.limit) !== null && _column$limit !== void 0 ? _column$limit : null;
+			const isOverLimit = limit !== null && count > limit;
+			function setColumnRef(element) {
+				if (element) columnRefs.current[columnIndex] = element;
+			}
+			function setListRef(element) {
+				if (element) listRefs.current[columnIndex] = element;
+			}
+			function renderCardOf(item) {
+				return renderCardItem(column, columnIndex, item);
+			}
+			let counter = h("span", { className: "gds-kanban-count" }, count, limit !== null && " / " + limit);
+			if (isOverLimit) counter = h(Badge, {
+				dot: true,
+				tone: "warning"
+			}, count + " / " + limit, h("span", { className: "gds-sr" }, t("kanban.overLimit")));
+			return h("section", {
+				key: column.id,
+				ref: setColumnRef,
+				"aria-label": column.title,
+				className: "gds-kanban-col"
+			}, h("header", { className: "gds-kanban-head" }, h("h3", { className: "gds-kanban-title" }, column.title), counter), h("ul", {
+				ref: setListRef,
+				"aria-label": t("kanban.cards", { title: column.title }),
+				className: "gds-kanban-list"
+			}, items.map(renderCardOf)), count === 0 && h("div", { className: "gds-kanban-empty" }, t("kanban.empty")), footer && h("div", { className: "gds-kanban-foot" }, footer(column)));
+		}
+		let pointerDrag = null;
+		if (drag && !drag.kb) pointerDrag = drag;
+		const ghostItem = pointerDrag ? columns[pointerDrag.fromCol].items[pointerDrag.fromIdx] : null;
+		return h("div", { className: cx("gds-kanban", className) }, h("p", {
 			className: "gds-sr",
-			"aria-live": "assertive"
-		}, msg));
+			id: auto + "help"
+		}, t("kanban.help")), h("div", {
+			ref: boardRef,
+			className: "gds-kanban-board"
+		}, columns.map(renderColumn)), ghostItem && pointerDrag && h("div", {
+			"aria-hidden": true,
+			className: "gds-sort-ghost",
+			style: {
+				height: pointerDrag.height,
+				left: pointerDrag.x - pointerDrag.offX,
+				top: pointerDrag.y - pointerDrag.offY,
+				width: pointerDrag.width
+			}
+		}, h("div", { className: "gds-kanban-card" }, hasHandle && h("span", { className: "gds-sort-handle" }, h(Icon, { name: "grip" })), renderContent(ghostItem))), h("div", {
+			"aria-live": "assertive",
+			className: "gds-sr"
+		}, message));
 	}
 	// react/components/LineChart/LineChart.ts
-	function LineChart(p) {
+	const LINE_MARGIN_BOTTOM = 26;
+	const LINE_MARGIN_RIGHT = 16;
+	const LINE_MARGIN_TOP = 10;
+	function getLineActive(isClosed, hover, focus) {
+		if (isClosed) return null;
+		if (hover !== null) return hover;
+		return focus;
+	}
+	function getLineAnchor(index, position, label, x0, width) {
+		const half = label.length * 3.6;
+		if (index === 0 && position - half < x0 - 8) return "start";
+		if (position + half > width + 8) return "end";
+		return "middle";
+	}
+	function LineChart(props) {
+		const { axisFormat, className, format, height, label, locale: localeProp, series: seriesProp, thresholds: thresholdsProp, xFormat, yMax, yMin } = props;
+		const thresholds = thresholdsProp || [];
 		const t = useT();
-		const ref = useRef(null), w = chartsWidth(ref), refs = useRef([]);
-		const hs = useState(null), hov = hs[0], setHov = hs[1];
-		const fs = useState(null), foc = fs[0], setFoc = fs[1];
-		const cs = useState(false), closed = cs[0], setClosed = cs[1];
-		const height = p.height || 240, locale = useLocale(p.locale);
-		const series = (p.series || []).map(function(s) {
-			return {
-				name: s.name,
-				data: s.data.filter(function(d) {
-					return isFinite(chartsPoint(d.x)) && isFinite(d.y);
-				})
-			};
-		});
-		const fmt = p.format || chartsFormat(locale), afmt = p.axisFormat || fmt;
+		const locale = useLocale(localeProp);
+		const plotRef = useRef(null);
+		const pointRefs = useRef([]);
+		const width = chartsWidth(plotRef);
+		const [hover, setHover] = useState(null);
+		const [focus, setFocus] = useState(null);
+		const [isClosed, setIsClosed] = useState(false);
+		const chartHeight = height || 240;
+		const series = (seriesProp || []).map((item) => ({
+			data: item.data.filter((point) => isFinite(chartsPoint(point.x)) && isFinite(point.y)),
+			name: item.name
+		}));
+		const formatValue = format || chartsFormat(locale);
+		const formatAxis = axisFormat || formatValue;
 		const isDate = series.length > 0 && series[0].data.length > 0 && typeof series[0].data[0].x === "string";
-		const xs = [], seen = {};
-		series.forEach(function(s) {
-			s.data.forEach(function(d) {
-				const t = chartsPoint(d.x);
-				if (!seen[t]) {
-					seen[t] = true;
-					xs.push(t);
-				}
-			});
-		});
-		xs.sort(function(a, b) {
-			return a - b;
-		});
-		const n = xs.length;
-		const lookup = series.map(function(s) {
-			const m = {};
-			s.data.forEach(function(d) {
-				m[chartsPoint(d.x)] = d.y;
-			});
-			return m;
+		const xs = [];
+		const seen = {};
+		for (const item of series) for (const point of item.data) {
+			const value = chartsPoint(point.x);
+			if (!seen[value]) {
+				seen[value] = true;
+				xs.push(value);
+			}
+		}
+		xs.sort((first, second) => first - second);
+		const count = xs.length;
+		const lookup = series.map((item) => {
+			const values = {};
+			for (const point of item.data) values[chartsPoint(point.x)] = point.y;
+			return values;
 		});
 		const ys = [];
-		series.forEach(function(s) {
-			s.data.forEach(function(d) {
-				ys.push(d.y);
-			});
-		});
-		(p.thresholds || []).forEach(function(t) {
-			ys.push(t.value);
-		});
-		if (p.yMin != null) ys.push(p.yMin);
-		if (p.yMax != null) ys.push(p.yMax);
-		const mt = 10, mr = 16, mb = 26;
-		const tk = chartsTicks(Math.min(...ys), Math.max(...ys), Math.max(3, Math.min(6, Math.floor((height - mt - mb) / 44) + 1)));
-		let tickW = 0;
-		tk.ticks.forEach(function(t) {
-			tickW = Math.max(tickW, afmt(t).length);
-		});
-		const x0 = tickW * 7.2 + 14, x1 = w - mr, y0 = mt, y1 = height - mb;
-		const xlo = xs[0], xhi = xs[n - 1], xspan = xhi - xlo || 1;
-		const px = function(t) {
-			return n < 2 ? (x0 + x1) / 2 : x0 + (t - xlo) / xspan * (x1 - x0);
-		};
-		const py = function(v) {
-			return y1 - (v - tk.lo) / (tk.hi - tk.lo) * (y1 - y0);
-		};
-		const xfmt = p.xFormat || function(t, full) {
-			if (isDate) return new Date(t).toLocaleDateString(locale, full ? {
+		for (const item of series) for (const point of item.data) ys.push(point.y);
+		for (const threshold of thresholds) ys.push(threshold.value);
+		if (yMin !== void 0 && yMin !== null) ys.push(yMin);
+		if (yMax !== void 0 && yMax !== null) ys.push(yMax);
+		const plotHeight = chartHeight - LINE_MARGIN_TOP - LINE_MARGIN_BOTTOM;
+		const tickCount = Math.max(3, Math.min(6, Math.floor(plotHeight / 44) + 1));
+		const axis = chartsTicks(Math.min(...ys), Math.max(...ys), tickCount);
+		let tickWidth = 0;
+		for (const tick of axis.ticks) tickWidth = Math.max(tickWidth, formatAxis(tick).length);
+		const x0 = tickWidth * 7.2 + 14;
+		const x1 = width - LINE_MARGIN_RIGHT;
+		const y0 = LINE_MARGIN_TOP;
+		const y1 = chartHeight - LINE_MARGIN_BOTTOM;
+		const xLow = xs[0];
+		const xHigh = xs[count - 1];
+		const xSpan = xHigh - xLow || 1;
+		const active = getLineActive(isClosed, hover, focus);
+		const title = label || t("charts.line");
+		const focusIndex = focus !== null && focus !== void 0 ? focus : 0;
+		const seriesNames = series.map((item) => item.name);
+		function px(value) {
+			if (count < 2) return (x0 + x1) / 2;
+			return x0 + (value - xLow) / xSpan * (x1 - x0);
+		}
+		function py(value) {
+			return y1 - (value - axis.lo) / (axis.hi - axis.lo) * (y1 - y0);
+		}
+		function formatDefaultX(value, isFull) {
+			if (!isDate) return Number(value).toLocaleString(locale);
+			let options = {
+				day: "numeric",
+				month: "short"
+			};
+			if (isFull) options = {
 				day: "numeric",
 				month: "short",
 				year: "numeric"
-			} : {
-				day: "numeric",
-				month: "short"
-			});
-			return Number(t).toLocaleString(locale);
-		};
-		const act = closed ? null : hov !== null ? hov : foc;
-		const title = p.label || t("charts.line");
+			};
+			return new Date(value).toLocaleDateString(locale, options);
+		}
+		const formatX = xFormat || formatDefaultX;
 		const summary = t(series.length === 1 ? "charts.lineSummary" : "charts.lineSummaryMulti", {
-			label: title,
 			count: series.length,
-			names: series.map(function(s) {
-				return s.name;
-			}).join(", "),
-			n,
-			from: n ? xfmt(xlo, true) : "",
-			to: n ? xfmt(xhi, true) : ""
+			from: count ? formatX(xLow, true) : "",
+			label: title,
+			n: count,
+			names: seriesNames.join(", "),
+			to: count ? formatX(xHigh, true) : ""
 		});
-		const tabI = foc !== null ? foc : 0;
-		function onKey(e, i) {
-			if (e.key === "Escape") {
-				setClosed(true);
-				setHov(null);
+		function formatPoint(seriesIndex, x) {
+			const value = lookup[seriesIndex][x];
+			if (value === void 0 || value === null) return "-";
+			return formatValue(value);
+		}
+		function onKey(event, index) {
+			if (event.key === "Escape") {
+				setIsClosed(true);
+				setHover(null);
 				return;
 			}
-			const j = chartsKey(e, i, n);
-			if (j !== null && j !== i) {
-				setClosed(false);
-				if (refs.current[j]) refs.current[j].focus();
+			const next = chartsKey(event, index, count);
+			if (next !== null && next !== index) {
+				var _pointRefs$current$ne;
+				setIsClosed(false);
+				(_pointRefs$current$ne = pointRefs.current[next]) === null || _pointRefs$current$ne === void 0 || _pointRefs$current$ne.focus();
 			}
 		}
-		let body = null;
-		if (w > 0 && n > 0) {
-			let xt;
-			if (isDate) xt = chartsDateTicks(xlo, xhi, Math.max(2, Math.floor((x1 - x0) / 88)), locale);
-			else xt = chartsTicks(xlo, xhi, Math.max(2, Math.min(8, Math.floor((x1 - x0) / 72)))).ticks.filter(function(t) {
-				return t >= xlo && t <= xhi;
-			}).map(function(t) {
-				return {
-					t,
-					label: xfmt(t)
-				};
-			});
-			const grid = tk.ticks.map(function(t) {
-				const q = py(t);
-				return h("g", { key: "g" + t }, h("line", {
-					x1: x0,
-					x2: x1,
-					y1: q,
-					y2: q,
-					className: "gds-chart-grid"
-				}), h("text", {
-					x: x0 - 8,
-					y: q + 4,
-					textAnchor: "end",
-					className: "gds-chart-tick"
-				}, afmt(t)));
-			});
-			const xl = xt.map(function(t, i) {
-				const q = px(t.t), anchor = i === 0 && q - t.label.length * 3.6 < x0 - 8 ? "start" : q + t.label.length * 3.6 > w + 8 ? "end" : "middle";
-				return h("text", {
-					key: "x" + i,
-					x: q,
-					y: y1 + 16,
-					textAnchor: anchor,
-					className: "gds-chart-tick"
-				}, t.label);
-			});
-			const many = n > 16;
-			const lines = series.map(function(s, si) {
-				const st = chartsStyle(si);
-				const pts = s.data.slice().sort(function(a, b) {
-					return chartsPoint(a.x) - chartsPoint(b.x);
-				});
-				const d = pts.map(function(q, i) {
-					return (i ? "L" : "M") + px(chartsPoint(q.x)).toFixed(1) + " " + py(q.y).toFixed(1);
-				}).join("");
-				return h("g", { key: "s" + si }, h("path", {
-					d,
-					className: "gds-chart-line",
-					stroke: st.c,
-					strokeDasharray: st.d || void 0
-				}), !many && pts.map(function(q, i) {
-					return h("rect", {
-						key: i,
-						x: px(chartsPoint(q.x)) - 2,
-						y: py(q.y) - 2,
-						width: 4,
-						height: 4,
-						fill: st.c
-					});
-				}));
-			});
-			const cross = act !== null && h("g", { key: "cross" }, h("line", {
-				x1: px(xs[act]),
-				x2: px(xs[act]),
-				y1: y0,
-				y2: y1,
-				className: "gds-chart-cross"
-			}), series.map(function(s, si) {
-				const v = lookup[si][xs[act]];
-				return v == null ? null : h("rect", {
-					key: si,
-					x: px(xs[act]) - 4,
-					y: py(v) - 4,
-					width: 8,
-					height: 8,
-					fill: "var(--gds-bg)",
-					stroke: chartsStyle(si).c,
-					strokeWidth: 2
-				});
+		function onHitPointerLeave(event) {
+			if (event.pointerType === "mouse") setHover(null);
+		}
+		function getXTicks() {
+			if (isDate) return chartsDateTicks(xLow, xHigh, Math.max(2, Math.floor((x1 - x0) / 88)), locale);
+			return chartsTicks(xLow, xHigh, Math.max(2, Math.min(8, Math.floor((x1 - x0) / 72)))).ticks.filter((tick) => tick >= xLow && tick <= xHigh).map((tick) => ({
+				label: formatX(tick),
+				t: tick
 			}));
-			const svg = h("svg", {
-				className: "gds-chart-svg",
-				width: w,
-				height,
+		}
+		function renderGridLine(tick) {
+			const position = py(tick);
+			return h("g", { key: "g" + tick }, h("line", {
+				className: "gds-chart-grid",
+				x1: x0,
+				x2: x1,
+				y1: position,
+				y2: position
+			}), h("text", {
+				className: "gds-chart-tick",
+				textAnchor: "end",
+				x: x0 - 8,
+				y: position + 4
+			}, formatAxis(tick)));
+		}
+		function renderXLabel(tick, index) {
+			const position = px(tick.t);
+			return h("text", {
+				key: "x" + index,
+				className: "gds-chart-tick",
+				textAnchor: getLineAnchor(index, position, tick.label, x0, width),
+				x: position,
+				y: y1 + 16
+			}, tick.label);
+		}
+		function renderLine(item, seriesIndex) {
+			const style = chartsStyle(seriesIndex);
+			const points = item.data.slice().sort((first, second) => chartsPoint(first.x) - chartsPoint(second.x));
+			const d = points.map((point, index) => {
+				return (index === 0 ? "M" : "L") + px(chartsPoint(point.x)).toFixed(1) + " " + py(point.y).toFixed(1);
+			}).join("");
+			function renderMarker(point, index) {
+				return h("rect", {
+					key: index,
+					fill: style.c,
+					height: 4,
+					width: 4,
+					x: px(chartsPoint(point.x)) - 2,
+					y: py(point.y) - 2
+				});
+			}
+			return h("g", { key: "s" + seriesIndex }, h("path", {
+				className: "gds-chart-line",
+				d,
+				stroke: style.c,
+				strokeDasharray: style.d || void 0
+			}), count <= 16 && points.map(renderMarker));
+		}
+		function renderCrossMarker(index, seriesIndex) {
+			const value = lookup[seriesIndex][xs[index]];
+			if (value === void 0 || value === null) return null;
+			return h("rect", {
+				key: seriesIndex,
+				fill: "var(--gds-bg)",
+				height: 8,
+				stroke: chartsStyle(seriesIndex).c,
+				strokeWidth: 2,
+				width: 8,
+				x: px(xs[index]) - 4,
+				y: py(value) - 4
+			});
+		}
+		function renderCross(index) {
+			const x = px(xs[index]);
+			return h("g", { key: "cross" }, h("line", {
+				className: "gds-chart-cross",
+				x1: x,
+				x2: x,
+				y1: y0,
+				y2: y1
+			}), series.map((_, seriesIndex) => renderCrossMarker(index, seriesIndex)));
+		}
+		function renderTip(index) {
+			const rows = series.map((item, seriesIndex) => ({
+				i: seriesIndex,
+				name: item.name,
+				value: formatPoint(seriesIndex, xs[index])
+			}));
+			return chartsTip(formatX(xs[index], true), rows, px(xs[index]), y0, width, "line");
+		}
+		function renderHit(value, index) {
+			const bandWidth = count < 2 ? x1 - x0 : (x1 - x0) / (count - 1);
+			const left = Math.max(x0 - 4, px(value) - bandWidth / 2);
+			const right = Math.min(x1 + 4, px(value) + bandWidth / 2);
+			const values = series.map((item, seriesIndex) => item.name + " " + formatPoint(seriesIndex, value));
+			function setRef(element) {
+				pointRefs.current[index] = element;
+			}
+			function onPointer() {
+				setIsClosed(false);
+				setHover(index);
+			}
+			function onFocus() {
+				setIsClosed(false);
+				setFocus(index);
+			}
+			function onBlur() {
+				setFocus(null);
+			}
+			function onKeyDown(event) {
+				onKey(event, index);
+			}
+			return h("div", {
+				key: index,
+				ref: setRef,
+				"aria-label": formatX(value, true) + ": " + values.join(", "),
+				className: "gds-chart-focus gds-chart-focus--col",
 				role: "img",
-				"aria-label": summary
-			}, grid, xl, h("line", {
+				style: {
+					height: y1 - y0,
+					left,
+					top: y0,
+					width: right - left
+				},
+				tabIndex: index === focusIndex ? 0 : -1,
+				onBlur,
+				onFocus,
+				onKeyDown,
+				onPointerDown: onPointer,
+				onPointerMove: onPointer
+			});
+		}
+		function renderBody() {
+			if (!(width > 0) || !(count > 0)) return null;
+			const xTicks = getXTicks();
+			const svg = h("svg", {
+				"aria-label": summary,
+				className: "gds-chart-svg",
+				height: chartHeight,
+				role: "img",
+				width
+			}, axis.ticks.map(renderGridLine), xTicks.map(renderXLabel), h("line", {
+				className: "gds-chart-axis",
 				x1: x0,
 				x2: x1,
 				y1,
-				y2: y1,
-				className: "gds-chart-axis"
-			}), chartsThresholds(p.thresholds, py, false, x0, x1, y0, y1, fmt), lines, cross);
-			let tip = null;
-			if (act !== null) {
-				const rows = series.map(function(s, si) {
-					const v = lookup[si][xs[act]];
-					return {
-						i: si,
-						name: s.name,
-						value: v == null ? "-" : fmt(v)
-					};
-				});
-				tip = chartsTip(xfmt(xs[act], true), rows, px(xs[act]), y0, w, "line");
-			}
-			const bw = n < 2 ? x1 - x0 : (x1 - x0) / (n - 1);
-			body = h(react.Fragment, null, svg, h("div", {
+				y2: y1
+			}), chartsThresholds(thresholds, py, false, x0, x1, y0, y1, formatValue), series.map(renderLine), active === null ? false : renderCross(active));
+			const hit = h("div", {
+				"aria-label": t("charts.linePoints", { label: title }),
 				className: "gds-chart-hit",
 				role: "group",
-				"aria-label": t("charts.linePoints", { label: title }),
-				onPointerLeave: function(e) {
-					if (e.pointerType === "mouse") setHov(null);
-				}
-			}, xs.map(function(t, i) {
-				const left = Math.max(x0 - 4, px(t) - bw / 2), right = Math.min(x1 + 4, px(t) + bw / 2);
-				return h("div", {
-					key: i,
-					ref: function(el) {
-						refs.current[i] = el;
-					},
-					className: "gds-chart-focus gds-chart-focus--col",
-					role: "img",
-					tabIndex: i === tabI ? 0 : -1,
-					"aria-label": xfmt(t, true) + ": " + series.map(function(s, si) {
-						const v = lookup[si][t];
-						return s.name + " " + (v == null ? "-" : fmt(v));
-					}).join(", "),
-					style: {
-						left,
-						top: y0,
-						width: right - left,
-						height: y1 - y0
-					},
-					onPointerMove: function() {
-						setClosed(false);
-						setHov(i);
-					},
-					onPointerDown: function() {
-						setClosed(false);
-						setHov(i);
-					},
-					onFocus: function() {
-						setClosed(false);
-						setFoc(i);
-					},
-					onBlur: function() {
-						setFoc(null);
-					},
-					onKeyDown: function(e) {
-						onKey(e, i);
-					}
-				});
-			})), tip);
+				onPointerLeave: onHitPointerLeave
+			}, xs.map(renderHit));
+			return h(react.Fragment, null, svg, hit, active === null ? null : renderTip(active));
 		}
-		const head = [t("charts.point")].concat(series.map(function(s) {
-			return s.name;
-		}));
-		return h("div", { className: cx("gds-chart", p.className) }, series.length > 1 && chartsLegend(series, "line"), h("div", {
-			ref,
+		const body = renderBody();
+		const tableHead = [t("charts.point")].concat(seriesNames);
+		const tableRows = xs.map((value) => {
+			const cells = series.map((_, seriesIndex) => formatPoint(seriesIndex, value));
+			return [formatX(value, true)].concat(cells);
+		});
+		return h("div", { className: cx("gds-chart", className) }, series.length > 1 && chartsLegend(series, "line"), h("div", {
+			ref: plotRef,
 			className: "gds-chart-plot",
-			style: { height }
-		}, body), chartsTable(title, head, xs.map(function(t, i) {
-			return [xfmt(t, true)].concat(series.map(function(s, si) {
-				const v = lookup[si][t];
-				return v == null ? "-" : fmt(v);
-			}));
-		})));
+			style: { height: chartHeight }
+		}, body), chartsTable(title, tableHead, tableRows));
 	}
 	// react/components/List/List.ts
-	function List(p) {
+	function renderListItem(item, index) {
+		const { description, href, id, leading, title, trailing, onClick } = item;
+		const inner = [
+			leading && h("span", {
+				key: "l",
+				className: "gds-li-lead"
+			}, leading),
+			h("span", {
+				key: "t",
+				className: "gds-li-text"
+			}, h("span", { className: "gds-li-title" }, title), description && h("span", { className: "gds-li-desc" }, description)),
+			trailing && h("span", {
+				key: "r",
+				className: "gds-li-trail"
+			}, trailing)
+		];
+		const key = id !== null && id !== void 0 ? id : index;
+		if (onClick || href) return h("li", { key }, h(href ? "a" : "button", {
+			className: "gds-li gds-li--action",
+			href,
+			type: href ? void 0 : "button",
+			onClick
+		}, inner));
+		return h("li", { key }, h("div", { className: "gds-li" }, inner));
+	}
+	function List(props) {
+		const { className, items: itemsProp, label } = props;
+		const items = itemsProp || [];
 		return h("ul", {
-			className: cx("gds-listview", p.className),
-			"aria-label": p.label
-		}, (p.items || []).map(function(it, i) {
-			const inner = [
-				it.leading && h("span", {
-					key: "l",
-					className: "gds-li-lead"
-				}, it.leading),
-				h("span", {
-					key: "t",
-					className: "gds-li-text"
-				}, h("span", { className: "gds-li-title" }, it.title), it.description && h("span", { className: "gds-li-desc" }, it.description)),
-				it.trailing && h("span", {
-					key: "r",
-					className: "gds-li-trail"
-				}, it.trailing)
-			];
-			return h("li", { key: it.id != null ? it.id : i }, it.onClick || it.href ? h(it.href ? "a" : "button", {
-				type: it.href ? void 0 : "button",
-				href: it.href,
-				onClick: it.onClick,
-				className: "gds-li gds-li--action"
-			}, inner) : h("div", { className: "gds-li" }, inner));
-		}));
+			"aria-label": label,
+			className: cx("gds-listview", className)
+		}, items.map(renderListItem));
 	}
 	// react/components/Menubar/Menubar.ts
-	function Menubar(p) {
-		const menus = p.menus || [];
-		const [open, setOpen] = useState(p.defaultOpen != null ? p.defaultOpen : -1);
-		const [cur, setCur] = useState(0);
-		const root = useRef(null), btns = useRef([]), viaKey = useRef(false);
-		useDismiss(root, open >= 0, function() {
-			setOpen(-1);
-		});
-		function show(i, kb) {
-			viaKey.current = !!kb;
-			setCur(i);
-			setOpen(i);
+	const MENUBAR_ITEMS = "[role=\"menu\"] [role=\"menuitem\"]:not([aria-disabled=\"true\"])";
+	const MENUBAR_NAV_KEYS = [
+		"ArrowLeft",
+		"ArrowRight",
+		"Home",
+		"End"
+	];
+	const MENUBAR_TRIGGER_KEYS = [
+		"ArrowDown",
+		"ArrowUp",
+		"Enter",
+		" "
+	];
+	function getMenubarTarget(key, index, count) {
+		if (key === "ArrowRight") return (index + 1) % count;
+		if (key === "ArrowLeft") return (index - 1 + count) % count;
+		if (key === "Home") return 0;
+		return count - 1;
+	}
+	function Menubar(props) {
+		const { className, defaultOpen, label, menus: menusProp } = props;
+		const menus = menusProp || [];
+		const [openIndex, setOpenIndex] = useState(defaultOpen !== null && defaultOpen !== void 0 ? defaultOpen : -1);
+		const [currentIndex, setCurrentIndex] = useState(0);
+		const rootRef = useRef(null);
+		const buttonsRef = useRef([]);
+		const isKeyboardRef = useRef(false);
+		function onDismiss() {
+			setOpenIndex(-1);
 		}
-		function onBlur(e) {
-			if (open >= 0 && e.relatedTarget instanceof Node && root.current && !root.current.contains(e.relatedTarget)) setOpen(-1);
+		useDismiss(rootRef, openIndex >= 0, onDismiss);
+		function show(index, isKeyboard) {
+			isKeyboardRef.current = isKeyboard;
+			setCurrentIndex(index);
+			setOpenIndex(index);
 		}
-		function onKeyDown(e) {
-			const k = e.key;
-			if ([
-				"ArrowLeft",
-				"ArrowRight",
-				"Home",
-				"End"
-			].indexOf(k) < 0) return;
-			const inMenu = e.target instanceof Element && !!e.target.closest("[role=\"menu\"]");
-			if (inMenu && (k === "Home" || k === "End")) return;
-			const i = inMenu ? open : btns.current.indexOf(e.target), n = menus.length;
-			if (i < 0) return;
-			const to = k === "ArrowRight" ? (i + 1) % n : k === "ArrowLeft" ? (i - 1 + n) % n : k === "Home" ? 0 : n - 1;
-			e.preventDefault();
-			if (open >= 0) show(to, true);
+		function onBlur(event) {
+			const { relatedTarget } = event;
+			const isOutside = relatedTarget instanceof Node && rootRef.current !== null && !rootRef.current.contains(relatedTarget);
+			if (openIndex >= 0 && isOutside) setOpenIndex(-1);
+		}
+		function onKeyDown(event) {
+			const { key } = event;
+			if (!MENUBAR_NAV_KEYS.includes(key)) return;
+			const isInMenu = event.target instanceof Element && event.target.closest("[role=\"menu\"]") !== null;
+			if (isInMenu && (key === "Home" || key === "End")) return;
+			const buttons = buttonsRef.current;
+			const index = event.target instanceof HTMLButtonElement ? buttons.indexOf(event.target) : -1;
+			const current = isInMenu ? openIndex : index;
+			if (current < 0) return;
+			const target = getMenubarTarget(key, current, menus.length);
+			event.preventDefault();
+			if (openIndex >= 0) show(target, true);
 			else {
-				setCur(to);
-				const b = btns.current[to];
-				if (b) b.focus();
+				var _buttons$target;
+				setCurrentIndex(target);
+				(_buttons$target = buttons[target]) === null || _buttons$target === void 0 || _buttons$target.focus();
 			}
 		}
-		return h("div", {
-			role: "menubar",
-			"aria-label": p.label,
-			className: cx("gds-menubar", p.className),
-			ref: root,
-			onKeyDown,
-			onBlur
-		}, menus.map(function(m, i) {
+		function renderMenu(menu, index) {
+			const isOpen = openIndex === index;
+			function setButton(element) {
+				buttonsRef.current[index] = element;
+			}
+			function onFocus() {
+				setCurrentIndex(index);
+			}
+			function onClick() {
+				if (isOpen) setOpenIndex(-1);
+				else show(index, false);
+			}
+			function onPointerEnter(event) {
+				if (openIndex >= 0 && openIndex !== index && event.pointerType === "mouse") show(index, false);
+			}
+			function onTriggerKeyDown(event) {
+				if (!MENUBAR_TRIGGER_KEYS.includes(event.key)) return;
+				event.preventDefault();
+				if (!isOpen) {
+					show(index, true);
+					return;
+				}
+				const parent = event.currentTarget.parentElement;
+				const list = parent ? parent.querySelectorAll(MENUBAR_ITEMS) : [];
+				const target = list[event.key === "ArrowUp" ? list.length - 1 : 0];
+				target === null || target === void 0 || target.focus();
+			}
+			function onClose(shouldRefocus) {
+				const button = buttonsRef.current[index];
+				setOpenIndex(-1);
+				if (shouldRefocus && button) button.focus();
+			}
 			return h("div", {
-				key: i,
+				key: index,
 				className: "gds-pop-wrap gds-menubar-menu"
 			}, h("button", {
-				type: "button",
-				role: "menuitem",
+				ref: setButton,
+				"aria-expanded": isOpen,
 				"aria-haspopup": "menu",
-				"aria-expanded": open === i,
-				tabIndex: cur === i ? 0 : -1,
 				className: "gds-menubar-trigger",
-				ref: function(el) {
-					btns.current[i] = el;
-				},
-				onFocus: function() {
-					setCur(i);
-				},
-				onClick: function() {
-					if (open === i) setOpen(-1);
-					else show(i, false);
-				},
-				onPointerEnter: function(e) {
-					if (open >= 0 && open !== i && e.pointerType === "mouse") show(i, false);
-				},
-				onKeyDown: function(e) {
-					if ([
-						"ArrowDown",
-						"ArrowUp",
-						"Enter",
-						" "
-					].indexOf(e.key) < 0) return;
-					e.preventDefault();
-					if (open !== i) {
-						show(i, true);
-						return;
-					}
-					const parent = e.currentTarget.parentElement;
-					const list = parent ? parent.querySelectorAll("[role=\"menu\"] [role=\"menuitem\"]:not([aria-disabled=\"true\"])") : [];
-					const t = list[e.key === "ArrowUp" ? list.length - 1 : 0];
-					if (t) t.focus();
-				}
-			}, m.label), open === i && h(Menu, {
-				items: m.items,
-				label: m.label,
-				autoFocus: viaKey.current,
-				className: "gds-menubar-pop",
-				onClose: function(refocus) {
-					setOpen(-1);
-					const b = btns.current[i];
-					if (refocus && b) b.focus();
-				}
-			}));
-		}));
-	}
-	// react/components/Popover/Popover.ts
-	function Popover(p) {
-		const [open, setOpen] = useState(!!p.defaultOpen);
-		const wrap = useRef(null), panel = useRef(null), timer = useRef(0), fresh = useRef(!!p.defaultOpen), entered = useRef(false), auto = useId();
-		const hover = p.openOn === "hover";
-		useDismiss(wrap, open, function() {
-			setOpen(false);
-		});
-		useEffect(function() {
-			return function() {
-				clearTimeout(timer.current);
-			};
-		}, []);
-		useEffect(function() {
-			if (!open) fresh.current = false;
-			if (!open || hover || !wrap.current || !panel.current) return;
-			const first = wrap.current.firstElementChild;
-			const trig = first instanceof HTMLElement || first instanceof SVGElement ? first : null;
-			const pn = panel.current;
-			if (!fresh.current) (pn.querySelector("a[href], button:not(:disabled), input:not(:disabled):not([type=hidden]), select:not(:disabled), textarea:not(:disabled), summary, iframe, [contenteditable]:not([contenteditable=\"false\"]), [tabindex]:not([tabindex^=\"-\"])") || pn).focus({ preventScroll: true });
-			return function() {
-				const a = document.activeElement;
-				if (entered.current && trig && trig.isConnected && (!a || a === document.body || wrap.current && wrap.current.contains(a))) trig.focus({ preventScroll: true });
-				entered.current = false;
-			};
-		}, [open]);
-		function later(v, ms) {
-			clearTimeout(timer.current);
-			timer.current = setTimeout(function() {
-				setOpen(v);
-			}, ms);
-		}
-		const source = p.trigger;
-		const trigger = react.cloneElement(source, hover ? { "aria-describedby": open ? auto : void 0 } : {
-			onClick: overlayChain(source, function() {
-				setOpen(!open);
-			}),
-			"aria-expanded": open,
-			"aria-controls": auto,
-			"aria-haspopup": "dialog"
-		});
-		return h("div", {
-			className: "gds-pop-wrap gds-inline",
-			ref: wrap,
-			onMouseEnter: hover ? function() {
-				later(true, 300);
-			} : void 0,
-			onMouseLeave: hover ? function() {
-				later(false, 150);
-			} : void 0,
-			onFocus: hover ? function() {
-				later(true, 0);
-			} : void 0,
-			onBlur: hover ? function() {
-				later(false, 0);
-			} : function(e) {
-				if (open && e.relatedTarget instanceof Node && wrap.current && !wrap.current.contains(e.relatedTarget)) setOpen(false);
-			},
-			onKeyDown: function(e) {
-				if (e.key === "Escape" && open) {
-					e.stopPropagation();
-					setOpen(false);
-				}
-			}
-		}, trigger, open && h("div", {
-			id: auto,
-			ref: panel,
-			role: hover ? void 0 : "dialog",
-			"aria-label": hover ? void 0 : p.label,
-			tabIndex: hover ? void 0 : -1,
-			onFocus: function() {
-				entered.current = true;
-			},
-			className: cx("gds-pop gds-popover", p.align === "end" && "is-end"),
-			style: p.width ? { width: p.width } : void 0
-		}, p.children));
-	}
-	// react/components/MonthView/MonthView.ts
-	function MonthView(p) {
-		const t = useT(), locale = useLocale(p.locale), ws = p.weekStart || 0, now = useSchedNow(p.now), max = p.maxEvents || 3;
-		const base = schedDay(schedDate(p.date) || /* @__PURE__ */ new Date()), y = base.getFullYear(), m = base.getMonth();
-		const first = new Date(y, m, 1), last = new Date(y, m + 1, 0);
-		const start = addDays(first, -((first.getDay() - ws + 7) % 7)), end = addDays(last, 6 - (last.getDay() - ws + 7) % 7);
-		const count = Math.round((end.getTime() - start.getTime()) / 864e5) + 1, weeks = [];
-		for (let i = 0; i < count; i += 7) weeks.push(Array.from({ length: 7 }, function(_, j) {
-			return addDays(start, i + j);
-		}));
-		const wdf = new Intl.DateTimeFormat(locale, { weekday: "short" });
-		const full = new Intl.DateTimeFormat(locale, {
-			weekday: "long",
-			day: "numeric",
-			month: "long"
-		});
-		const tf = new Intl.DateTimeFormat(locale, {
-			hour: "2-digit",
-			minute: "2-digit"
-		});
-		const items = schedNorm(p.events).sort(schedCmp);
-		const fs = useState(null), focusIso = fs[0], setFocus = fs[1];
-		const rootRef = useRef(null);
-		const roving = focusIso && focusIso >= toISO(start) && focusIso <= toISO(end) ? focusIso : toISO(base);
-		function onDayKey(e, d) {
-			const step = {
-				ArrowLeft: -1,
-				ArrowRight: 1,
-				ArrowUp: -7,
-				ArrowDown: 7
-			}[e.key];
-			if (!step) return;
-			const n = addDays(d, step);
-			if (n < start || n > end) return;
-			e.preventDefault();
-			const b = rootRef.current && rootRef.current.querySelector("[data-iso=\"" + toISO(n) + "\"]");
-			if (b) b.focus();
-		}
-		function chip(it, tab, wide) {
-			const ev = it.ev, tone = ev.tone || "neutral", status = schedStatus(t, ev);
-			const icon = SCHED_ICON[tone];
-			return h("button", {
-				key: it.id,
+				role: "menuitem",
+				tabIndex: currentIndex === index ? 0 : -1,
 				type: "button",
-				tabIndex: tab ? 0 : -1,
-				className: cx("gds-sched-chip", "gds-sched-chip--" + tone, wide && "is-wide"),
-				"aria-label": [
-					ev.title,
-					it.allDay ? t("schedule.allDay", "All day") : schedRange(tf, it),
-					status
-				].filter(Boolean).join(", "),
-				onClick: function() {
-					if (p.onOpen) p.onOpen(ev);
-				}
-			}, icon && h(Icon, {
-				name: icon,
-				size: 12
-			}), !it.allDay && h("span", { className: "gds-sched-chip-time" }, wide ? schedRange(tf, it) : tf.format(it.s)), h("span", { className: "gds-sched-chip-title" }, ev.title));
+				onClick,
+				onFocus,
+				onKeyDown: onTriggerKeyDown,
+				onPointerEnter
+			}, menu.label), isOpen && h(Menu, {
+				autoFocus: isKeyboardRef.current,
+				className: "gds-menubar-pop",
+				items: menu.items,
+				label: menu.label,
+				onClose
+			}));
 		}
 		return h("div", {
 			ref: rootRef,
-			role: "grid",
-			"aria-label": p.label || t("schedule.monthLabel", "Month calendar"),
-			className: cx("gds-month", p.className)
-		}, h("div", {
-			role: "row",
-			className: "gds-month-row gds-month-head"
-		}, weeks[0].map(function(d) {
+			"aria-label": label,
+			className: cx("gds-menubar", className),
+			role: "menubar",
+			onBlur,
+			onKeyDown
+		}, menus.map(renderMenu));
+	}
+	// react/components/Popover/Popover.ts
+	function isPopoverElement(node) {
+		const isHtml = node instanceof HTMLElement;
+		const isSvg = node instanceof SVGElement;
+		return isHtml || isSvg;
+	}
+	function Popover(props) {
+		const { align, children, defaultOpen: defaultOpenProp, label, openOn, trigger, width } = props;
+		const defaultOpen = Boolean(defaultOpenProp);
+		const autoId = useId();
+		const [open, setOpen] = useState(defaultOpen);
+		const wrapRef = useRef(null);
+		const panelRef = useRef(null);
+		const timerRef = useRef(0);
+		const freshRef = useRef(defaultOpen);
+		const enteredRef = useRef(false);
+		const isHover = openOn === "hover";
+		useDismiss(wrapRef, open, () => setOpen(false));
+		useEffect(() => () => clearTimeout(timerRef.current), []);
+		useEffect(() => {
+			const wrapper = wrapRef.current;
+			const panel = panelRef.current;
+			if (!open) freshRef.current = false;
+			if (!open || isHover || !wrapper || !panel) return;
+			const first = wrapper.firstElementChild;
+			const triggerElement = isPopoverElement(first) ? first : null;
+			if (!freshRef.current) (panel.querySelector(OVERLAY_FOCUSABLE) || panel).focus({ preventScroll: true });
+			return () => {
+				const active = document.activeElement;
+				const hasNoFocus = !active || active === document.body;
+				const isInside = Boolean(wrapRef.current && wrapRef.current.contains(active));
+				const isFocusLost = hasNoFocus || isInside;
+				if (enteredRef.current && (triggerElement === null || triggerElement === void 0 ? void 0 : triggerElement.isConnected) && isFocusLost) triggerElement.focus({ preventScroll: true });
+				enteredRef.current = false;
+			};
+		}, [open]);
+		function later(next, ms) {
+			clearTimeout(timerRef.current);
+			timerRef.current = setTimeout(() => setOpen(next), ms);
+		}
+		const source = trigger;
+		function getTriggerProps() {
+			if (isHover) return { "aria-describedby": open ? autoId : void 0 };
+			const onClick = overlayChain(source, () => setOpen(!open));
+			return {
+				"aria-controls": autoId,
+				"aria-expanded": open,
+				"aria-haspopup": "dialog",
+				onClick
+			};
+		}
+		function onHoverEnter() {
+			later(true, 300);
+		}
+		function onHoverLeave() {
+			later(false, 150);
+		}
+		function onHoverFocus() {
+			later(true, 0);
+		}
+		function onBlur(event) {
+			if (isHover) {
+				later(false, 0);
+				return;
+			}
+			const wrapper = wrapRef.current;
+			const next = event.relatedTarget;
+			if (!open || !wrapper || !(next instanceof Node)) return;
+			if (!wrapper.contains(next)) setOpen(false);
+		}
+		function onKeyDown(event) {
+			if (event.key === "Escape" && open) {
+				event.stopPropagation();
+				setOpen(false);
+			}
+		}
+		function onPanelFocus() {
+			enteredRef.current = true;
+		}
+		const triggerNode = react.cloneElement(source, getTriggerProps());
+		return h("div", {
+			ref: wrapRef,
+			className: "gds-pop-wrap gds-inline",
+			onBlur,
+			onFocus: isHover ? onHoverFocus : void 0,
+			onKeyDown,
+			onMouseEnter: isHover ? onHoverEnter : void 0,
+			onMouseLeave: isHover ? onHoverLeave : void 0
+		}, triggerNode, open && h("div", {
+			ref: panelRef,
+			"aria-label": isHover ? void 0 : label,
+			className: cx("gds-pop gds-popover", align === "end" && "is-end"),
+			id: autoId,
+			role: isHover ? void 0 : "dialog",
+			style: width ? { width } : void 0,
+			tabIndex: isHover ? void 0 : -1,
+			onFocus: onPanelFocus
+		}, children));
+	}
+	// react/components/MonthView/MonthView.ts
+	const MONTH_VIEW_DAY_MS = 864e5;
+	const MONTH_VIEW_KEY_STEPS = {
+		ArrowDown: 7,
+		ArrowLeft: -1,
+		ArrowRight: 1,
+		ArrowUp: -7
+	};
+	function MonthView(props) {
+		const { className, date: dateProp, events, label, locale: localeProp, maxEvents, now: nowProp, weekStart: weekStartProp, onDayClick, onOpen } = props;
+		const weekStart = weekStartProp || 0;
+		const t = useT();
+		const locale = useLocale(localeProp);
+		const now = useSchedNow(nowProp);
+		const [focusIso, setFocusIso] = useState(null);
+		const rootRef = useRef(null);
+		const max = maxEvents || 3;
+		const base = schedDay(schedDate(dateProp) || /* @__PURE__ */ new Date());
+		const month = base.getMonth();
+		const first = new Date(base.getFullYear(), month, 1);
+		const last = new Date(base.getFullYear(), month + 1, 0);
+		const start = addDays(first, -((first.getDay() - weekStart + 7) % 7));
+		const end = addDays(last, 6 - (last.getDay() - weekStart + 7) % 7);
+		const dayCount = Math.round((end.getTime() - start.getTime()) / MONTH_VIEW_DAY_MS) + 1;
+		const weeks = [];
+		for (let index = 0; index < dayCount; index += 7) weeks.push(Array.from({ length: 7 }, (_, offset) => addDays(start, index + offset)));
+		const weekdayFormat = new Intl.DateTimeFormat(locale, { weekday: "short" });
+		const fullFormat = new Intl.DateTimeFormat(locale, {
+			day: "numeric",
+			month: "long",
+			weekday: "long"
+		});
+		const timeFormat = new Intl.DateTimeFormat(locale, {
+			hour: "2-digit",
+			minute: "2-digit"
+		});
+		const items = schedNorm(events).sort(schedCmp);
+		const startIso = toISO(start);
+		const endIso = toISO(end);
+		const isAfterStart = focusIso !== null && focusIso >= startIso;
+		const isBeforeEnd = focusIso !== null && focusIso <= endIso;
+		let rovingIso = toISO(base);
+		if (focusIso && isAfterStart && isBeforeEnd) rovingIso = focusIso;
+		function onDayKeyDown(event, day) {
+			var _rootRef$current;
+			const step = MONTH_VIEW_KEY_STEPS[event.key];
+			if (!step) return;
+			const next = addDays(day, step);
+			if (next < start || next > end) return;
+			event.preventDefault();
+			const button = (_rootRef$current = rootRef.current) === null || _rootRef$current === void 0 ? void 0 : _rootRef$current.querySelector("[data-iso=\"" + toISO(next) + "\"]");
+			button === null || button === void 0 || button.focus();
+		}
+		function renderChip(item, isTabbable, isWide) {
+			const event = item.ev;
+			const tone = event.tone || "neutral";
+			const status = schedStatus(t, event);
+			const icon = SCHED_ICON[tone];
+			const when = item.allDay ? t("schedule.allDay", "All day") : schedRange(timeFormat, item);
+			const time = isWide ? schedRange(timeFormat, item) : timeFormat.format(item.s);
+			const ariaLabel = [
+				event.title,
+				when,
+				status
+			].filter(Boolean).join(", ");
+			function onClick() {
+				onOpen === null || onOpen === void 0 || onOpen(event);
+			}
+			return h("button", {
+				key: item.id,
+				"aria-label": ariaLabel,
+				className: cx("gds-sched-chip", "gds-sched-chip--" + tone, isWide && "is-wide"),
+				tabIndex: isTabbable ? 0 : -1,
+				type: "button",
+				onClick
+			}, icon && h(Icon, {
+				name: icon,
+				size: 12
+			}), !item.allDay && h("span", { className: "gds-sched-chip-time" }, time), h("span", { className: "gds-sched-chip-title" }, event.title));
+		}
+		function renderWeekday(day) {
 			return h("div", {
-				key: d.getDay(),
-				role: "columnheader",
-				className: "gds-month-wd"
-			}, wdf.format(d));
-		})), weeks.map(function(week) {
+				key: day.getDay(),
+				className: "gds-month-wd",
+				role: "columnheader"
+			}, weekdayFormat.format(day));
+		}
+		function renderDay(day, column) {
+			const iso = toISO(day);
+			const dayEvents = items.filter((item) => schedOn(item, day));
+			const isTabbable = iso === rovingIso;
+			const isToday = sameDay(day, now);
+			const fullDate = fullFormat.format(day);
+			const hasOverflow = dayEvents.length > max;
+			const countLabel = dayEvents.length ? ", " + schedCount(t, dayEvents.length) : "";
+			const moreText = gridFmt(t("schedule.more", "+{n} more"), { n: dayEvents.length - max });
+			function onFocus() {
+				setFocusIso(iso);
+			}
+			function onClick() {
+				onDayClick === null || onDayClick === void 0 || onDayClick(iso);
+			}
+			function onKeyDown(event) {
+				onDayKeyDown(event, day);
+			}
+			function renderVisibleChip(item) {
+				return renderChip(item, isTabbable);
+			}
+			function renderPopoverItem(item) {
+				return h("li", { key: item.id }, renderChip(item, true, true));
+			}
+			return h("div", {
+				key: iso,
+				className: cx("gds-month-cell", day.getMonth() !== month && "is-out"),
+				role: "gridcell"
+			}, h("button", {
+				"aria-current": isToday ? "date" : void 0,
+				"aria-label": fullDate + countLabel,
+				className: cx("gds-month-day gds-tnum", isToday && "is-today"),
+				"data-iso": iso,
+				tabIndex: isTabbable ? 0 : -1,
+				type: "button",
+				onClick,
+				onFocus,
+				onKeyDown
+			}, day.getDate()), dayEvents.slice(0, max).map(renderVisibleChip), hasOverflow && h(Popover, {
+				align: column > 3 ? "end" : void 0,
+				label: fullDate,
+				trigger: h("button", {
+					className: "gds-sched-more",
+					tabIndex: isTabbable ? 0 : -1,
+					type: "button"
+				}, moreText),
+				width: 280
+			}, h("div", { className: "gds-month-pop" }, h("strong", { className: "gds-month-pop-title" }, fullDate), h("ul", { className: "gds-month-pop-list" }, dayEvents.map(renderPopoverItem)))));
+		}
+		function renderWeek(week) {
 			return h("div", {
 				key: toISO(week[0]),
-				role: "row",
-				className: "gds-month-row"
-			}, week.map(function(d, col) {
-				const iso = toISO(d), evs = items.filter(function(it) {
-					return schedOn(it, d);
-				}), tab = iso === roving, today = sameDay(d, now);
-				return h("div", {
-					key: iso,
-					role: "gridcell",
-					className: cx("gds-month-cell", d.getMonth() !== m && "is-out")
-				}, h("button", {
-					type: "button",
-					"data-iso": iso,
-					tabIndex: tab ? 0 : -1,
-					"aria-current": today ? "date" : void 0,
-					className: cx("gds-month-day gds-tnum", today && "is-today"),
-					"aria-label": full.format(d) + (evs.length ? ", " + schedCount(t, evs.length) : ""),
-					onFocus: function() {
-						setFocus(iso);
-					},
-					onClick: function() {
-						if (p.onDayClick) p.onDayClick(iso);
-					},
-					onKeyDown: function(e) {
-						onDayKey(e, d);
-					}
-				}, d.getDate()), evs.slice(0, max).map(function(it) {
-					return chip(it, tab);
-				}), evs.length > max && h(Popover, {
-					label: full.format(d),
-					align: col > 3 ? "end" : void 0,
-					width: 280,
-					trigger: h("button", {
-						type: "button",
-						tabIndex: tab ? 0 : -1,
-						className: "gds-sched-more"
-					}, gridFmt(t("schedule.more", "+{n} more"), { n: evs.length - max }))
-				}, h("div", { className: "gds-month-pop" }, h("strong", { className: "gds-month-pop-title" }, full.format(d)), h("ul", { className: "gds-month-pop-list" }, evs.map(function(it) {
-					return h("li", { key: it.id }, chip(it, true, true));
-				})))));
-			}));
-		}));
+				className: "gds-month-row",
+				role: "row"
+			}, week.map(renderDay));
+		}
+		return h("div", {
+			ref: rootRef,
+			"aria-label": label || t("schedule.monthLabel", "Month calendar"),
+			className: cx("gds-month", className),
+			role: "grid"
+		}, h("div", {
+			className: "gds-month-row gds-month-head",
+			role: "row"
+		}, weeks[0].map(renderWeekday)), weeks.map(renderWeek));
 	}
 	// react/components/NavigationMenu/NavigationMenu.ts
-	function NavigationMenu(p) {
+	function getNavigationColumns(item) {
+		if (!item.links) return;
+		if (item.columns) return item.columns;
+		return item.links.length > 3 ? 2 : 1;
+	}
+	function getNavigationLinkTarget(links, key, index) {
+		if (key === "ArrowDown" || key === "ArrowRight") {
+			var _links;
+			return (_links = links[(index + 1) % links.length]) !== null && _links !== void 0 ? _links : null;
+		}
+		if (key === "ArrowUp" || key === "ArrowLeft") {
+			var _links2;
+			return (_links2 = links[(index - 1 + links.length) % links.length]) !== null && _links2 !== void 0 ? _links2 : null;
+		}
+		if (key === "Home") {
+			var _links$;
+			return (_links$ = links[0]) !== null && _links$ !== void 0 ? _links$ : null;
+		}
+		if (key === "End") {
+			var _links3;
+			return (_links3 = links[links.length - 1]) !== null && _links3 !== void 0 ? _links3 : null;
+		}
+		return null;
+	}
+	function getNavigationTopTarget(key, index, count) {
+		if (key === "ArrowRight") return (index + 1) % count;
+		if (key === "ArrowLeft") return (index - 1 + count) % count;
+		if (key === "Home") return 0;
+		if (key === "End") return count - 1;
+		return -1;
+	}
+	function renderNavigationLink(link, index) {
+		return h("li", { key: index }, h("a", {
+			"aria-current": link.active ? "page" : void 0,
+			className: "gds-navmenu-link",
+			href: link.href,
+			onClick: link.onClick
+		}, link.icon && h(Icon, { name: link.icon }), h("span", { className: "gds-navmenu-link-text" }, h("span", { className: "gds-navmenu-link-title" }, link.label), link.description && h("span", { className: "gds-navmenu-link-desc" }, link.description))));
+	}
+	function NavigationMenu(props) {
+		const { className, defaultOpen, items: itemsProp, label } = props;
+		const items = itemsProp || [];
 		const t = useT();
-		const items = p.items || [];
-		const auto = useId();
-		const [open, setOpen] = useState(p.defaultOpen != null ? p.defaultOpen : -1);
-		const root = useRef(null), timer = useRef(0), pinned = useRef(false), wantFocus = useRef(false);
+		const baseId = useId();
+		const [openIndex, setOpenIndex] = useState(defaultOpen !== null && defaultOpen !== void 0 ? defaultOpen : -1);
+		const rootRef = useRef(null);
+		const timerRef = useRef(0);
+		const isPinnedRef = useRef(false);
+		const wantsFocusRef = useRef(false);
 		function stop() {
-			clearTimeout(timer.current);
+			clearTimeout(timerRef.current);
 		}
 		function close() {
 			stop();
-			pinned.current = false;
-			setOpen(-1);
+			isPinnedRef.current = false;
+			setOpenIndex(-1);
 		}
-		function later(v, ms) {
+		function later(index, delay) {
 			stop();
-			timer.current = setTimeout(function() {
-				if (v < 0) pinned.current = false;
-				wantFocus.current = false;
-				setOpen(v);
-			}, ms);
+			timerRef.current = setTimeout(() => {
+				if (index < 0) isPinnedRef.current = false;
+				wantsFocusRef.current = false;
+				setOpenIndex(index);
+			}, delay);
 		}
-		useDismiss(root, open >= 0, close);
-		useEffect(function() {
+		useDismiss(rootRef, openIndex >= 0, close);
+		useEffect(() => {
 			return stop;
 		}, []);
 		function focusPanel() {
-			const a = root.current && root.current.querySelector(".gds-navmenu-panel a");
-			if (a) a.focus();
+			var _rootRef$current;
+			const link = (_rootRef$current = rootRef.current) === null || _rootRef$current === void 0 ? void 0 : _rootRef$current.querySelector(".gds-navmenu-panel a");
+			link === null || link === void 0 || link.focus();
 		}
-		useEffect(function() {
-			if (!wantFocus.current) return;
-			wantFocus.current = false;
+		useEffect(() => {
+			if (!wantsFocusRef.current) return;
+			wantsFocusRef.current = false;
 			focusPanel();
-		}, [open]);
-		function tops() {
-			return root.current ? Array.from(root.current.querySelectorAll("[data-top]")) : [];
+		}, [openIndex]);
+		function getTops() {
+			if (!rootRef.current) return [];
+			return Array.from(rootRef.current.querySelectorAll("[data-top]"));
 		}
-		function onKeyDown(e) {
-			const k = e.key, t = e.target;
-			if (k === "Escape" && open >= 0) {
-				e.preventDefault();
-				const back = root.current && root.current.querySelector("[data-top=\"" + open + "\"]");
+		function onKeyDown(event) {
+			const { key } = event;
+			if (key === "Escape" && openIndex >= 0) {
+				var _rootRef$current2;
+				event.preventDefault();
+				const back = (_rootRef$current2 = rootRef.current) === null || _rootRef$current2 === void 0 ? void 0 : _rootRef$current2.querySelector(`[data-top="${openIndex}"]`);
 				close();
-				if (back) back.focus();
+				back === null || back === void 0 || back.focus();
 				return;
 			}
-			const panel = t.closest(".gds-navmenu-panel");
+			const { target } = event;
+			if (!(target instanceof HTMLElement)) return;
+			const panel = target.closest(".gds-navmenu-panel");
 			if (panel) {
-				const links = Array.from(panel.querySelectorAll("a")), i = links.indexOf(t);
-				let to = null;
-				if (k === "ArrowDown" || k === "ArrowRight") to = links[(i + 1) % links.length];
-				else if (k === "ArrowUp" || k === "ArrowLeft") to = links[(i - 1 + links.length) % links.length];
-				else if (k === "Home") to = links[0];
-				else if (k === "End") to = links[links.length - 1];
+				const links = Array.from(panel.querySelectorAll("a"));
+				const to = getNavigationLinkTarget(links, key, links.indexOf(target));
 				if (to) {
-					e.preventDefault();
+					event.preventDefault();
 					to.focus();
 				}
 				return;
 			}
-			const all = tops(), at = all.indexOf(t), n = all.length;
+			const tops = getTops();
+			const at = tops.indexOf(target);
 			if (at < 0) return;
-			const next = k === "ArrowRight" ? (at + 1) % n : k === "ArrowLeft" ? (at - 1 + n) % n : k === "Home" ? 0 : k === "End" ? n - 1 : -1;
+			const next = getNavigationTopTarget(key, at, tops.length);
 			if (next >= 0) {
-				e.preventDefault();
-				all[next].focus();
-				if (open >= 0) {
-					const ni = Number(all[next].getAttribute("data-top"));
-					if (items[ni].links) setOpen(ni);
+				event.preventDefault();
+				tops[next].focus();
+				if (openIndex >= 0) {
+					const nextItem = Number(tops[next].getAttribute("data-top"));
+					if (items[nextItem].links) setOpenIndex(nextItem);
 					else close();
 				}
-			} else if (k === "ArrowDown" && items[Number(t.getAttribute("data-top"))].links) {
-				e.preventDefault();
-				pinned.current = true;
-				const ti = Number(t.getAttribute("data-top"));
-				if (open === ti) focusPanel();
-				else {
-					wantFocus.current = true;
-					setOpen(ti);
-				}
+				return;
+			}
+			if (key !== "ArrowDown") return;
+			const topIndex = Number(target.getAttribute("data-top"));
+			if (!items[topIndex].links) return;
+			event.preventDefault();
+			isPinnedRef.current = true;
+			if (openIndex === topIndex) focusPanel();
+			else {
+				wantsFocusRef.current = true;
+				setOpenIndex(topIndex);
 			}
 		}
-		function onBlur(e) {
-			if (open >= 0 && e.relatedTarget instanceof Node && root.current && !root.current.contains(e.relatedTarget)) close();
+		function onBlur(event) {
+			const { relatedTarget } = event;
+			const isOutside = relatedTarget instanceof Node && rootRef.current !== null && !rootRef.current.contains(relatedTarget);
+			if (openIndex >= 0 && isOutside) close();
+		}
+		function renderItem(item, index) {
+			const { links } = item;
+			const isOn = openIndex === index;
+			const panelId = `${baseId}p${index}`;
+			const columns = getNavigationColumns(item);
+			const panelStyle = { "--cols": columns };
+			function onPointerEnter(event) {
+				if (event.pointerType !== "mouse") return;
+				if (links) {
+					if (openIndex >= 0 && !isOn) {
+						stop();
+						wantsFocusRef.current = false;
+						setOpenIndex(index);
+					} else if (!isOn) later(index, 100);
+					else stop();
+					return;
+				}
+				if (openIndex >= 0 && !isPinnedRef.current) later(-1, 150);
+			}
+			function onPointerLeave(event) {
+				if (event.pointerType === "mouse" && links && !isPinnedRef.current) later(-1, 150);
+			}
+			function onTopClick(event) {
+				const isKeyboard = event.detail === 0;
+				stop();
+				if (isOn && isPinnedRef.current) {
+					close();
+					return;
+				}
+				isPinnedRef.current = true;
+				if (isKeyboard && isOn) {
+					focusPanel();
+					return;
+				}
+				wantsFocusRef.current = isKeyboard;
+				setOpenIndex(index);
+			}
+			function renderTop() {
+				if (links) return h("button", {
+					"aria-controls": isOn ? panelId : void 0,
+					"aria-expanded": isOn,
+					className: "gds-navmenu-top",
+					"data-top": index,
+					type: "button",
+					onClick: onTopClick
+				}, item.label, h(Icon, { name: "caret" }));
+				return h("a", {
+					"aria-current": item.active ? "page" : void 0,
+					className: "gds-navmenu-top",
+					"data-top": index,
+					href: item.href,
+					onClick: item.onClick
+				}, item.label);
+			}
+			return h("li", {
+				key: index,
+				className: "gds-navmenu-item",
+				onPointerEnter,
+				onPointerLeave
+			}, renderTop(), isOn && links && h("div", {
+				className: cx("gds-pop gds-navmenu-panel", item.align === "end" && "is-end"),
+				"data-cols": columns,
+				id: panelId,
+				style: panelStyle
+			}, h("ul", { className: "gds-navmenu-links" }, links.map(renderNavigationLink))));
 		}
 		return h("nav", {
-			"aria-label": p.label || t("navigationMenu.label"),
-			className: cx("gds-navmenu", p.className),
-			ref: root,
-			onKeyDown,
-			onBlur
-		}, h("ul", { className: "gds-navmenu-list" }, items.map(function(it, i) {
-			const links = it.links, on = open === i, pid = auto + "p" + i;
-			const cols = links && (it.columns || (links.length > 3 ? 2 : 1));
-			const panelStyle = { "--cols": cols };
-			return h("li", {
-				key: i,
-				className: "gds-navmenu-item",
-				onPointerEnter: function(e) {
-					if (e.pointerType !== "mouse") return;
-					if (links) {
-						if (open >= 0 && !on) {
-							stop();
-							wantFocus.current = false;
-							setOpen(i);
-						} else if (!on) later(i, 100);
-						else stop();
-					} else if (open >= 0 && !pinned.current) later(-1, 150);
-				},
-				onPointerLeave: function(e) {
-					if (e.pointerType === "mouse" && links && !pinned.current) later(-1, 150);
-				}
-			}, links ? h("button", {
-				type: "button",
-				"data-top": i,
-				className: "gds-navmenu-top",
-				"aria-expanded": on,
-				"aria-controls": on ? pid : void 0,
-				onClick: function(e) {
-					stop();
-					if (on && pinned.current) {
-						close();
-						return;
-					}
-					pinned.current = true;
-					if (e.detail === 0 && on) {
-						focusPanel();
-						return;
-					}
-					wantFocus.current = e.detail === 0;
-					setOpen(i);
-				}
-			}, it.label, h(Icon, { name: "caret" })) : h("a", {
-				href: it.href,
-				"data-top": i,
-				className: "gds-navmenu-top",
-				"aria-current": it.active ? "page" : void 0,
-				onClick: it.onClick
-			}, it.label), on && links && h("div", {
-				id: pid,
-				className: cx("gds-pop gds-navmenu-panel", it.align === "end" && "is-end"),
-				"data-cols": cols,
-				style: panelStyle
-			}, h("ul", { className: "gds-navmenu-links" }, links.map(function(l, j) {
-				return h("li", { key: j }, h("a", {
-					href: l.href,
-					className: "gds-navmenu-link",
-					"aria-current": l.active ? "page" : void 0,
-					onClick: l.onClick
-				}, l.icon && h(Icon, { name: l.icon }), h("span", { className: "gds-navmenu-link-text" }, h("span", { className: "gds-navmenu-link-title" }, l.label), l.description && h("span", { className: "gds-navmenu-link-desc" }, l.description))));
-			}))));
-		})));
+			ref: rootRef,
+			"aria-label": label || t("navigationMenu.label"),
+			className: cx("gds-navmenu", className),
+			onBlur,
+			onKeyDown
+		}, h("ul", { className: "gds-navmenu-list" }, items.map(renderItem)));
 	}
 	// react/components/NotificationBell/NotificationBell.ts
-	function notifyCount(n) {
-		return n > 99 ? "99+" : String(n);
+	function getNotificationBellCount(count) {
+		return count > 99 ? "99+" : String(count);
 	}
-	function NotificationBell(p) {
+	function NotificationBell(props) {
+		const { className, count: countProp, label, ...rest } = props;
+		const count = countProp || 0;
 		const t = useT();
-		const n = p.count || 0;
-		const label = p.label || (n > 0 ? notifyPlural(t, "notify.bell.unread", n, "Notifications, {n} unread", "Notifications, {n} unread") : t("notify.title", "Notifications"));
-		const rest = omit(p, [
-			"count",
-			"label",
-			"className"
-		]);
+		const hasUnread = count > 0;
+		function getLabel() {
+			if (label) return label;
+			if (hasUnread) return notifyPlural(t, "notify.bell.unread", count, "Notifications, {n} unread", "Notifications, {n} unread");
+			return t("notify.title", "Notifications");
+		}
 		return h(Button, {
 			variant: "ghost",
 			...rest,
-			className: cx("gds-btn--icon gds-nc-bell", p.className),
-			"aria-label": label
-		}, h(Icon, { name: "notifications" }), n > 0 && h("span", {
-			className: "gds-nc-badge",
-			"aria-hidden": true
-		}, notifyCount(n)));
+			"aria-label": getLabel(),
+			className: cx("gds-btn--icon gds-nc-bell", className)
+		}, h(Icon, { name: "notifications" }), hasUnread && h("span", {
+			"aria-hidden": true,
+			className: "gds-nc-badge"
+		}, getNotificationBellCount(count)));
 	}
 	// react/components/SegmentedControl/SegmentedControl.ts
-	function SegmentedControl(p) {
-		const items = p.items || [];
-		const [value, setValue] = useControlled(p.value, p.defaultValue || items[0] && items[0].value);
-		function pick(v) {
-			setValue(v);
-			if (p.onChange) p.onChange(v);
+	function SegmentedControl(props) {
+		var _items$;
+		const { className, defaultValue, items: itemsProp, label, value: valueProp, onChange } = props;
+		const items = itemsProp || [];
+		const [value, setValue] = useControlled(valueProp, defaultValue || ((_items$ = items[0]) === null || _items$ === void 0 ? void 0 : _items$.value));
+		function pick(nextValue) {
+			setValue(nextValue);
+			onChange === null || onChange === void 0 || onChange(nextValue);
 		}
+		const onKeyDown = useRoving(items, value, pick);
 		return h("div", {
+			"aria-label": label,
+			className: cx("gds-seg", className),
 			role: "radiogroup",
-			"aria-label": p.label,
-			className: cx("gds-seg", p.className),
-			onKeyDown: useRoving(items, value, pick)
-		}, items.map((t) => {
-			const on = t.value === value;
+			onKeyDown
+		}, items.map((item) => {
+			const isOn = item.value === value;
+			function onClick() {
+				pick(item.value);
+			}
 			return h("button", {
-				key: t.value,
-				type: "button",
-				role: "radio",
-				"aria-checked": on,
-				tabIndex: on ? 0 : -1,
-				"data-v": t.value,
-				disabled: t.disabled,
+				key: item.value,
+				"aria-checked": isOn,
 				className: "gds-seg-item",
-				onClick: () => {
-					pick(t.value);
-				}
-			}, t.label);
+				"data-v": item.value,
+				disabled: item.disabled,
+				role: "radio",
+				tabIndex: isOn ? 0 : -1,
+				type: "button",
+				onClick
+			}, item.label);
 		}));
 	}
 	// react/components/NotificationCenter/NotificationCenter.ts
-	function notifyNarrow() {
-		const mq = useRef(null);
-		if (!mq.current && typeof window !== "undefined" && window.matchMedia) mq.current = window.matchMedia("(max-width: 639px)");
-		const rerender = useState(0)[1];
-		useEffect(function() {
-			const q = mq.current;
-			if (!q) return;
-			function on() {
-				rerender(function(n) {
-					return n + 1;
-				});
-			}
-			q.addEventListener("change", on);
-			return function() {
-				q.removeEventListener("change", on);
-			};
-		}, []);
-		return !!mq.current && mq.current.matches;
+	function isNotificationFilter(value) {
+		return value === "all" || value === "unread";
 	}
-	function NotificationCenter(p) {
-		const t = useT(), locale = useLocale(p.locale);
-		const items = p.items || [];
-		const [open, setOpenRaw] = useControlled(p.open, !!p.defaultOpen);
-		const [filter, setFilterRaw] = useControlled(p.filter, p.defaultFilter || "all");
+	function getNotificationSheet(isNarrow) {
+		var _notificationWindow$G;
+		if (!isNarrow || !(typeof window !== "undefined")) return;
+		return (_notificationWindow$G = window.Grid) === null || _notificationWindow$G === void 0 ? void 0 : _notificationWindow$G.BottomSheet;
+	}
+	function getNotificationTabId(shown, activeId) {
+		var _shown$;
+		if (shown.some((item) => item.id === activeId)) return activeId;
+		return (_shown$ = shown[0]) === null || _shown$ === void 0 ? void 0 : _shown$.id;
+	}
+	function getNotificationNavTarget(key, mains, index, item, source) {
+		if (key === "ArrowDown") return mains[Math.min(index + 1, mains.length - 1)];
+		if (key === "ArrowUp") return mains[Math.max(index - 1, 0)];
+		if (key === "Home") return mains[0];
+		if (key === "End") return mains[mains.length - 1];
+		const isMain = source.classList.contains("gds-nc-main");
+		const isToggle = source.classList.contains("gds-nc-toggle");
+		if (key === "ArrowRight" && isMain) return item.querySelector(".gds-nc-toggle");
+		if (key === "ArrowLeft" && isToggle) return item.querySelector(".gds-nc-main");
+		return null;
+	}
+	function getNotificationEmptyProps(isUnreadFilter, t) {
+		if (isUnreadFilter) return {
+			className: "gds-nc-empty",
+			description: t("notify.emptyUnread.desc", "Switch to All to see earlier ones."),
+			icon: "notifications",
+			title: t("notify.emptyUnread.title", "No unread notifications")
+		};
+		return {
+			className: "gds-nc-empty",
+			description: t("notify.empty.desc", "New notifications will show up here."),
+			icon: "notifications",
+			title: t("notify.empty.title", "You are all caught up")
+		};
+	}
+	function useNotificationNarrow() {
+		var _queryRef$current$mat, _queryRef$current;
+		const queryRef = useRef(null);
+		const [, rerender] = useState(0);
+		const hasWindow = typeof window !== "undefined";
+		if (!queryRef.current && hasWindow && window.matchMedia) queryRef.current = window.matchMedia("(max-width: 639px)");
+		useEffect(() => {
+			const query = queryRef.current;
+			if (!query) return;
+			function onChange() {
+				rerender((count) => count + 1);
+			}
+			query.addEventListener("change", onChange);
+			return () => query.removeEventListener("change", onChange);
+		}, []);
+		return (_queryRef$current$mat = (_queryRef$current = queryRef.current) === null || _queryRef$current === void 0 ? void 0 : _queryRef$current.matches) !== null && _queryRef$current$mat !== void 0 ? _queryRef$current$mat : false;
+	}
+	function NotificationCenter(props) {
+		const { align, className, closeOnOpen, defaultFilter: defaultFilterProp, defaultOpen: defaultOpenProp, filter: filterProp, infinite, items: itemsProp, label, loading, locale: localeProp, now: nowProp, open: openProp, unreadCount, width, onFilterChange, onLoadMore, onOpen, onOpenChange, onRead, onReadAll, onUnread } = props;
+		const defaultFilter = defaultFilterProp || "all";
+		const defaultOpen = Boolean(defaultOpenProp);
+		const t = useT();
+		const locale = useLocale(localeProp);
+		const autoId = useId();
+		const narrow = useNotificationNarrow();
+		const [open, setOpenRaw] = useControlled(openProp, defaultOpen);
+		const [filter, setFilterRaw] = useControlled(filterProp, defaultFilter);
 		const [activeId, setActiveId] = useState(null);
 		const [live, setLive] = useState("");
-		const narrow = notifyNarrow();
-		const wrap = useRef(null), box = useRef(null), sentinel = useRef(null);
-		const known = useRef(null), refocus = useRef(null), keepTimer = useRef(0), backToBell = useRef(false), auto = useId();
-		const now = p.now != null ? new Date(p.now) : /* @__PURE__ */ new Date();
-		const unread = p.unreadCount != null ? p.unreadCount : items.filter(function(it) {
-			return !it.read;
-		}).length;
-		const shown = filter === "unread" ? items.filter(function(it) {
-			return !it.read;
-		}) : items;
-		const tabId = shown.some(function(it) {
-			return it.id === activeId;
-		}) ? activeId : shown[0] && shown[0].id;
-		const title = p.label || t("notify.title", "Notifications");
-		const grid = typeof window !== "undefined" ? window : null;
-		const Mobile = narrow && grid && grid.Grid && grid.Grid.BottomSheet;
-		function setOpen(v, returnFocus) {
-			setOpenRaw(v);
-			if (!v && returnFocus) backToBell.current = true;
-			if (!v) setLive("");
-			if (p.onOpenChange) p.onOpenChange(v);
+		const wrapRef = useRef(null);
+		const boxRef = useRef(null);
+		const sentinelRef = useRef(null);
+		const knownRef = useRef(null);
+		const refocusRef = useRef(null);
+		const keepTimerRef = useRef(0);
+		const backToBellRef = useRef(false);
+		const items = itemsProp || [];
+		const now = new Date(nowProp !== null && nowProp !== void 0 ? nowProp : Date.now());
+		const unreadItems = items.filter((item) => !item.read);
+		const unread = unreadCount !== null && unreadCount !== void 0 ? unreadCount : unreadItems.length;
+		const shown = filter === "unread" ? unreadItems : items;
+		const tabId = getNotificationTabId(shown, activeId);
+		const title = label || t("notify.title", "Notifications");
+		const MobileSheet = getNotificationSheet(narrow);
+		function changeOpen(next, shouldReturnFocus) {
+			setOpenRaw(next);
+			if (!next && shouldReturnFocus) backToBellRef.current = true;
+			if (!next) setLive("");
+			onOpenChange === null || onOpenChange === void 0 || onOpenChange(next);
 		}
-		function setFilter(v) {
-			if (v !== "all" && v !== "unread") return;
-			setFilterRaw(v);
-			if (p.onFilterChange) p.onFilterChange(v);
+		function onFilter(value) {
+			if (!isNotificationFilter(value)) return;
+			setFilterRaw(value);
+			onFilterChange === null || onFilterChange === void 0 || onFilterChange(value);
 		}
-		function keep(id, i) {
-			refocus.current = {
+		function keepFocus(id, index) {
+			refocusRef.current = {
 				id,
-				i
+				index
 			};
-			clearTimeout(keepTimer.current);
-			keepTimer.current = setTimeout(function() {
-				refocus.current = null;
+			clearTimeout(keepTimerRef.current);
+			keepTimerRef.current = setTimeout(() => {
+				refocusRef.current = null;
 			}, 300);
 		}
-		useEffect(function() {
-			return function() {
-				clearTimeout(keepTimer.current);
-			};
-		}, []);
-		useDismiss(wrap, open && !narrow, function() {
-			setOpen(false, false);
-		});
-		useEffect(function() {
-			if (!open && backToBell.current) {
-				backToBell.current = false;
-				const b = wrap.current && wrap.current.querySelector(".gds-nc-bell");
-				if (b) b.focus();
+		useEffect(() => () => clearTimeout(keepTimerRef.current), []);
+		useDismiss(wrapRef, open && !narrow, () => changeOpen(false, false));
+		useEffect(() => {
+			if (!open && backToBellRef.current) {
+				var _wrapRef$current;
+				backToBellRef.current = false;
+				(_wrapRef$current = wrapRef.current) === null || _wrapRef$current === void 0 || (_wrapRef$current = _wrapRef$current.querySelector(".gds-nc-bell")) === null || _wrapRef$current === void 0 || _wrapRef$current.focus();
 			}
 		}, [open]);
-		useEffect(function() {
-			if (!open || narrow || !box.current) return;
-			(box.current.querySelector(".gds-nc-main") || box.current).focus({ preventScroll: true });
+		useEffect(() => {
+			const box = boxRef.current;
+			if (!open || narrow || !box) return;
+			(box.querySelector(".gds-nc-main") || box).focus({ preventScroll: true });
 		}, [open, narrow]);
-		useEffect(function() {
-			const ids = items.map(function(it) {
-				return it.id;
-			});
-			const prev = known.current;
-			if (prev && open) {
-				const fresh = ids.filter(function(id) {
-					return prev.indexOf(id) < 0;
-				}).length;
+		useEffect(() => {
+			const ids = items.map((item) => item.id);
+			const previous = knownRef.current;
+			if (previous && open) {
+				const fresh = ids.filter((id) => previous.indexOf(id) < 0).length;
 				if (fresh) setLive(notifyPlural(t, "notify.new", fresh, "1 new notification", "{n} new notifications"));
 			}
-			known.current = ids;
-			const r = refocus.current;
-			if (r && open && box.current) {
-				refocus.current = null;
-				let el = null;
-				if (r.id != null) {
-					for (const b of box.current.querySelectorAll(".gds-nc-toggle")) if (b.dataset.id === String(r.id)) el = b;
+			knownRef.current = ids;
+			const refocus = refocusRef.current;
+			const box = boxRef.current;
+			if (refocus && open && box) {
+				refocusRef.current = null;
+				let target = null;
+				if (refocus.id !== null) {
+					for (const toggle of box.querySelectorAll(".gds-nc-toggle")) if (toggle.dataset.id === String(refocus.id)) target = toggle;
 				}
-				if (!el) {
-					const m = box.current.querySelectorAll(".gds-nc-main");
-					el = m[Math.min(r.i, m.length - 1)] || box.current.querySelector(".gds-seg-item[aria-checked=true]");
+				if (!target) {
+					const mains = box.querySelectorAll(".gds-nc-main");
+					target = mains[Math.min(refocus.index, mains.length - 1)] || box.querySelector(".gds-seg-item[aria-checked=true]");
 				}
-				if (el) el.focus({ preventScroll: true });
+				target === null || target === void 0 || target.focus({ preventScroll: true });
 			}
-		}, [p.items]);
-		useEffect(function() {
-			const more = p.onLoadMore;
-			if (!open || !p.infinite || !more || p.loading || !sentinel.current || typeof IntersectionObserver === "undefined") return;
-			const io = new IntersectionObserver(function(es) {
-				if (es[0].isIntersecting) more();
+		}, [itemsProp]);
+		useEffect(() => {
+			const more = onLoadMore;
+			const sentinel = sentinelRef.current;
+			if (!open || !infinite || !more || loading || !sentinel || typeof IntersectionObserver === "undefined") return;
+			const observer = new IntersectionObserver((entries) => {
+				if (entries[0].isIntersecting) more();
 			});
-			io.observe(sentinel.current);
-			return function() {
-				io.disconnect();
-			};
+			observer.observe(sentinel);
+			return () => observer.disconnect();
 		}, [
 			open,
-			p.infinite,
-			p.onLoadMore,
-			p.loading,
+			infinite,
+			onLoadMore,
+			loading,
 			shown.length
 		]);
-		function openItem(it) {
-			if (p.onOpen) p.onOpen(it);
-			if (p.closeOnOpen !== false) setOpen(false, true);
+		function onOpenItem(item) {
+			const shouldClose = closeOnOpen !== false;
+			onOpen === null || onOpen === void 0 || onOpen(item);
+			if (shouldClose) changeOpen(false, true);
 		}
-		function toggle(it, i) {
-			keep(it.id, i);
-			if (it.read) {
-				if (p.onUnread) p.onUnread(it.id);
-			} else if (p.onRead) p.onRead(it.id);
+		function onToggle(item, index) {
+			keepFocus(item.id, index);
+			if (item.read) {
+				onUnread === null || onUnread === void 0 || onUnread(item.id);
+				return;
+			}
+			onRead === null || onRead === void 0 || onRead(item.id);
 		}
-		function markAll() {
-			keep(null, 0);
-			if (p.onReadAll) p.onReadAll();
+		function onMarkAll() {
+			keepFocus(null, 0);
+			onReadAll === null || onReadAll === void 0 || onReadAll();
 		}
-		function onKey(e) {
-			if (NOTIFY_KEYS.indexOf(e.key) < 0 || !box.current) return;
-			const tg = e.target;
-			const li = tg.closest(".gds-nc-item");
-			if (!li) return;
-			const mains = Array.from(box.current.querySelectorAll(".gds-nc-main"));
-			const main = li.querySelector(".gds-nc-main");
-			const i = mains.findIndex(function(m) {
-				return m === main;
-			});
-			let to = null;
-			if (e.key === "ArrowDown") to = mains[Math.min(i + 1, mains.length - 1)];
-			else if (e.key === "ArrowUp") to = mains[Math.max(i - 1, 0)];
-			else if (e.key === "Home") to = mains[0];
-			else if (e.key === "End") to = mains[mains.length - 1];
-			else if (e.key === "ArrowRight" && tg.classList.contains("gds-nc-main")) to = li.querySelector(".gds-nc-toggle");
-			else if (e.key === "ArrowLeft" && tg.classList.contains("gds-nc-toggle")) to = li.querySelector(".gds-nc-main");
-			if (!to) return;
-			e.preventDefault();
-			to.focus();
+		function onKey(event) {
+			const box = boxRef.current;
+			if (!(NOTIFY_KEYS.indexOf(event.key) >= 0) || !box) return;
+			const source = event.target;
+			const item = source.closest(".gds-nc-item");
+			if (!item) return;
+			const mains = Array.from(box.querySelectorAll(".gds-nc-main"));
+			const main = item.querySelector(".gds-nc-main");
+			const index = mains.findIndex((entry) => entry === main);
+			const target = getNotificationNavTarget(event.key, mains, index, item, source);
+			if (!target) return;
+			event.preventDefault();
+			target.focus();
 		}
-		function row(it, i, first) {
-			const d = notifyDate(it.time), tab = it.id === tabId ? 0 : -1;
-			return h("li", {
-				key: it.id,
-				className: cx("gds-nc-item", !it.read && "is-unread", it.tone && "is-" + it.tone)
-			}, h("button", {
-				type: "button",
-				className: "gds-nc-main",
-				tabIndex: tab,
-				"data-autofocus": first ? true : void 0,
-				onFocus: function() {
-					setActiveId(it.id);
-				},
-				onClick: function() {
-					openItem(it);
-				}
-			}, h("span", {
-				className: "gds-nc-icon",
-				"aria-hidden": true
-			}, h(Icon, {
-				name: it.icon || "notifications",
-				size: 18
-			})), h("span", { className: "gds-nc-text" }, h("span", { className: "gds-nc-name" }, !it.read && h("span", { className: "gds-sr" }, t("notify.unreadItem", "Unread") + ": "), it.title), it.body && h("span", { className: "gds-nc-desc" }, it.body), d && h("time", {
+		function renderTime(date) {
+			if (!date) return null;
+			const iso = date.toISOString();
+			const full = date.toLocaleString(locale);
+			const ago = notifyAgo(date, now, locale);
+			return h("time", {
 				className: "gds-nc-time",
-				dateTime: d.toISOString(),
-				title: d.toLocaleString(locale)
-			}, notifyAgo(d, now, locale))), !it.read && h("span", {
-				className: "gds-nc-dot",
-				"aria-hidden": true
-			})), h("button", {
-				type: "button",
-				className: "gds-btn gds-btn--ghost gds-btn--sm gds-btn--icon gds-nc-toggle",
-				tabIndex: tab,
-				"data-id": it.id,
-				"aria-label": it.read ? t("notify.markUnread", "Mark as unread") : t("notify.markRead", "Mark as read"),
-				title: it.read ? t("notify.markUnread", "Mark as unread") : t("notify.markRead", "Mark as read"),
-				onClick: function() {
-					toggle(it, i);
-				}
-			}, h(Icon, { name: it.read ? "mail" : "done" })));
+				dateTime: iso,
+				title: full
+			}, ago);
 		}
-		function content(kind) {
+		function renderItem(item, index, isFirst) {
+			const date = notifyDate(item.time);
+			const tabIndex = item.id === tabId ? 0 : -1;
+			const toggleLabel = item.read ? t("notify.markUnread", "Mark as unread") : t("notify.markRead", "Mark as read");
+			return h("li", {
+				key: item.id,
+				className: cx("gds-nc-item", !item.read && "is-unread", item.tone && "is-" + item.tone)
+			}, h("button", {
+				"data-autofocus": isFirst ? true : void 0,
+				className: "gds-nc-main",
+				tabIndex,
+				type: "button",
+				onClick: () => onOpenItem(item),
+				onFocus: () => setActiveId(item.id)
+			}, h("span", {
+				"aria-hidden": true,
+				className: "gds-nc-icon"
+			}, h(Icon, {
+				name: item.icon || "notifications",
+				size: 18
+			})), h("span", { className: "gds-nc-text" }, h("span", { className: "gds-nc-name" }, !item.read && h("span", { className: "gds-sr" }, t("notify.unreadItem", "Unread") + ": "), item.title), item.body && h("span", { className: "gds-nc-desc" }, item.body), renderTime(date)), !item.read && h("span", {
+				"aria-hidden": true,
+				className: "gds-nc-dot"
+			})), h("button", {
+				"aria-label": toggleLabel,
+				"data-id": item.id,
+				className: "gds-btn gds-btn--ghost gds-btn--sm gds-btn--icon gds-nc-toggle",
+				tabIndex,
+				title: toggleLabel,
+				type: "button",
+				onClick: () => onToggle(item, index)
+			}, h(Icon, { name: item.read ? "mail" : "done" })));
+		}
+		function renderMore() {
+			if (!onLoadMore || loading) return null;
+			if (infinite) return h("div", {
+				ref: sentinelRef,
+				"aria-hidden": true,
+				className: "gds-nc-sentinel"
+			});
+			return h("div", { className: "gds-nc-more" }, h(Button, {
+				size: "sm",
+				variant: "ghost",
+				onClick: onLoadMore
+			}, t("notify.loadMore", "Load more")));
+		}
+		function renderContent(kind) {
 			const groups = notifyGroups(shown, now, locale, t);
-			let idx = 0;
+			const unreadLabel = notifyPlural(t, "notify.unread", unread, "1 unread", "{n} unread");
+			let itemIndex = 0;
 			return h("div", {
-				ref: box,
+				ref: boxRef,
 				className: cx("gds-nc", "is-" + kind),
 				tabIndex: -1,
 				onKeyDown: onKey
-			}, h("div", { className: "gds-nc-top" }, h("div", { className: "gds-nc-head" }, kind === "pop" && h("h2", { className: "gds-nc-h" }, title), h("span", { className: "gds-nc-count" }, notifyPlural(t, "notify.unread", unread, "1 unread", "{n} unread")), h(Button, {
-				variant: "ghost",
-				size: "sm",
-				icon: "done_all",
+			}, h("div", { className: "gds-nc-top" }, h("div", { className: "gds-nc-head" }, kind === "pop" && h("h2", { className: "gds-nc-h" }, title), h("span", { className: "gds-nc-count" }, unreadLabel), h(Button, {
 				className: "gds-nc-all",
 				disabled: unread === 0,
-				onClick: markAll
+				icon: "done_all",
+				size: "sm",
+				variant: "ghost",
+				onClick: onMarkAll
 			}, t("notify.markAll", "Mark all as read"))), h("div", { className: "gds-nc-filter" }, h(SegmentedControl, {
+				items: [{
+					label: t("notify.filter.all", "All"),
+					value: "all"
+				}, {
+					label: t("notify.filter.unread", "Unread"),
+					value: "unread"
+				}],
 				label: t("notify.filter.label", "Filter notifications"),
 				value: filter,
-				onChange: setFilter,
-				items: [{
-					value: "all",
-					label: t("notify.filter.all", "All")
-				}, {
-					value: "unread",
-					label: t("notify.filter.unread", "Unread")
-				}]
+				onChange: onFilter
 			}))), h("div", {
-				className: "gds-nc-scroll gds-scroll",
-				"aria-busy": p.loading || void 0
-			}, shown.length === 0 && !p.loading && h(EmptyState, filter === "unread" ? {
-				className: "gds-nc-empty",
-				icon: "notifications",
-				title: t("notify.emptyUnread.title", "No unread notifications"),
-				description: t("notify.emptyUnread.desc", "Switch to All to see earlier ones.")
-			} : {
-				className: "gds-nc-empty",
-				icon: "notifications",
-				title: t("notify.empty.title", "You are all caught up"),
-				description: t("notify.empty.desc", "New notifications will show up here.")
-			}), groups.map(function(g, gi) {
-				const hid = auto + "g" + gi;
+				"aria-busy": loading || void 0,
+				className: "gds-nc-scroll gds-scroll"
+			}, shown.length === 0 && !loading && h(EmptyState, getNotificationEmptyProps(filter === "unread", t)), groups.map((group, groupIndex) => {
+				const headingId = autoId + "g" + groupIndex;
 				return h("section", {
-					key: g.key || "none",
-					className: "gds-nc-group",
-					"aria-labelledby": g.label ? hid : void 0,
-					"aria-label": g.label ? void 0 : title
-				}, g.label && h("h3", {
-					id: hid,
-					className: "gds-nc-day"
-				}, g.label), h("ul", { className: "gds-nc-list" }, g.items.map(function(it) {
-					const n = idx++;
-					return row(it, n, n === 0);
+					key: group.key || "none",
+					"aria-label": group.label ? void 0 : title,
+					"aria-labelledby": group.label ? headingId : void 0,
+					className: "gds-nc-group"
+				}, group.label && h("h3", {
+					className: "gds-nc-day",
+					id: headingId
+				}, group.label), h("ul", { className: "gds-nc-list" }, group.items.map((item) => {
+					const position = itemIndex;
+					itemIndex += 1;
+					return renderItem(item, position, position === 0);
 				})));
-			}), p.loading && h("div", { className: "gds-nc-loading" }, h(Spinner, {
-				size: "sm",
-				label: null
-			}), h("span", null, t("notify.loading", "Loading notifications"))), p.onLoadMore && !p.loading && (p.infinite ? h("div", {
-				ref: sentinel,
-				className: "gds-nc-sentinel",
-				"aria-hidden": true
-			}) : h("div", { className: "gds-nc-more" }, h(Button, {
-				variant: "ghost",
-				size: "sm",
-				onClick: p.onLoadMore
-			}, t("notify.loadMore", "Load more"))))));
+			}), loading && h("div", { className: "gds-nc-loading" }, h(Spinner, {
+				label: null,
+				size: "sm"
+			}), h("span", null, t("notify.loading", "Loading notifications"))), renderMore()));
+		}
+		function onBellClick() {
+			changeOpen(!open, false);
+		}
+		function onPopKeyDown(event) {
+			if (event.key === "Escape") {
+				event.stopPropagation();
+				changeOpen(false, true);
+			}
+		}
+		function onLayerOpenChange(next) {
+			changeOpen(next, true);
+		}
+		function renderLayer() {
+			if (!open) return null;
+			if (!narrow) return h("div", {
+				"aria-label": title,
+				className: cx("gds-pop gds-popover gds-nc-pop", align !== "start" && "is-end"),
+				id: autoId,
+				role: "dialog",
+				style: width ? { width } : void 0,
+				onKeyDown: onPopKeyDown
+			}, renderContent("pop"));
+			if (MobileSheet) return h(MobileSheet, {
+				open: true,
+				snapPoints: ["85%"],
+				title,
+				onOpenChange: onLayerOpenChange
+			}, renderContent("mob"));
+			return h(Sheet, {
+				open: true,
+				side: "right",
+				title,
+				onOpenChange: onLayerOpenChange
+			}, renderContent("sheet"));
 		}
 		const bell = h(NotificationBell, {
-			count: unread,
-			onClick: function() {
-				setOpen(!open, false);
-			},
+			"aria-controls": open && !narrow ? autoId : void 0,
 			"aria-expanded": open,
 			"aria-haspopup": "dialog",
-			"aria-controls": open && !narrow ? auto : void 0
+			count: unread,
+			onClick: onBellClick
 		});
-		let layer = null;
-		if (open && !narrow) layer = h("div", {
-			id: auto,
-			role: "dialog",
-			"aria-label": title,
-			className: "gds-pop gds-popover gds-nc-pop" + (p.align === "start" ? "" : " is-end"),
-			style: p.width ? { width: p.width } : void 0,
-			onKeyDown: function(e) {
-				if (e.key === "Escape") {
-					e.stopPropagation();
-					setOpen(false, true);
-				}
-			}
-		}, content("pop"));
-		else if (open && Mobile) layer = h(Mobile, {
-			open: true,
-			title,
-			snapPoints: ["85%"],
-			onOpenChange: function(v) {
-				setOpen(v, true);
-			}
-		}, content("mob"));
-		else if (open) layer = h(Sheet, {
-			open: true,
-			side: "right",
-			title,
-			onOpenChange: function(v) {
-				setOpen(v, true);
-			}
-		}, content("sheet"));
 		return h("div", {
-			className: cx("gds-pop-wrap gds-inline gds-nc-wrap", p.className),
-			ref: wrap
+			ref: wrapRef,
+			className: cx("gds-pop-wrap gds-inline gds-nc-wrap", className)
 		}, bell, h("div", {
+			"aria-live": "polite",
 			className: "gds-sr",
-			role: "status",
-			"aria-live": "polite"
-		}, live), layer);
+			role: "status"
+		}, live), renderLayer());
 	}
 	// react/components/NotificationPrompt/NotificationPrompt.ts
-	const PWA_NOTIFY_ICON = {
+	const NOTIFICATION_PROMPT_ICONS = {
 		"default": "notifications",
-		granted: "notifications_active",
 		denied: "notifications_off",
-		unsupported: "block",
-		"needs-install": "add_to_home_screen"
+		granted: "notifications_active",
+		"needs-install": "add_to_home_screen",
+		unsupported: "block"
 	};
-	function NotificationPrompt(p) {
+	function NotificationPrompt(props) {
+		const { className, description, dismissDays, platform, serviceWorkerUrl, state: stateProp, storageKey, title, vapidPublicKey, onError, onPermission, onSubscribe } = props;
 		const t = useT();
-		const [mounted, setMounted] = useState(false);
-		const [perm, setPerm] = useState(null);
-		const [busy, setBusy] = useState(false);
-		const [failed, setFailed] = useState(false);
-		const [hidden, setHidden] = useState(false);
-		const key = p.storageKey || "grid-pwa-notify-dismissed", days = p.dismissDays == null ? 14 : p.dismissDays;
-		useEffect(function() {
-			setPerm(pwa.notificationPermission());
+		const [isMounted, setMounted] = useState(false);
+		const [permission, setPermission] = useState(null);
+		const [isBusy, setBusy] = useState(false);
+		const [hasFailed, setFailed] = useState(false);
+		const [isHidden, setHidden] = useState(false);
+		const key = storageKey || "grid-pwa-notify-dismissed";
+		const days = dismissDays !== null && dismissDays !== void 0 ? dismissDays : 14;
+		useEffect(() => {
+			setPermission(pwa.notificationPermission());
 			setMounted(true);
 		}, []);
-		if (!mounted || hidden) return null;
-		const plat = p.platform || pwa.platform();
-		const state = p.state || (plat === "ios" && !pwa.isStandalone() ? "needs-install" : perm === "unsupported" ? "unsupported" : perm);
-		if (state === "default" && !p.state && pwaRecall(key, days)) return null;
-		function enable() {
+		if (!isMounted || isHidden) return null;
+		const currentPlatform = platform || pwa.platform();
+		function getState() {
+			if (stateProp) return stateProp;
+			if (currentPlatform === "ios" && !pwa.isStandalone()) return "needs-install";
+			if (permission === "unsupported") return "unsupported";
+			return permission;
+		}
+		const state = getState();
+		if (state === "default" && !stateProp && pwaRecall(key, days)) return null;
+		function onEnable() {
 			setBusy(true);
 			setFailed(false);
-			pwa.requestNotifications().then(function(r) {
-				setPerm(r);
-				if (p.onPermission) p.onPermission(r);
-				if (r === "granted" && p.vapidPublicKey) return pwa.subscribePush({
-					vapidPublicKey: p.vapidPublicKey,
-					serviceWorkerUrl: p.serviceWorkerUrl
-				}).then(function(sub) {
-					if (p.onSubscribe) p.onSubscribe(sub);
+			pwa.requestNotifications().then((result) => {
+				setPermission(result);
+				onPermission === null || onPermission === void 0 || onPermission(result);
+				if (result === "granted" && vapidPublicKey) return pwa.subscribePush({
+					serviceWorkerUrl,
+					vapidPublicKey
+				}).then((subscription) => {
+					onSubscribe === null || onSubscribe === void 0 || onSubscribe(subscription);
 				});
-			}).catch(function(e) {
+			}).catch((error) => {
 				setFailed(true);
-				if (p.onError) p.onError(e);
-			}).then(function() {
+				onError === null || onError === void 0 || onError(error);
+			}).then(() => {
 				setBusy(false);
 			});
 		}
-		function later() {
-			if (!p.state) pwaRemember(key);
+		function onLater() {
+			if (!stateProp) pwaRemember(key);
 			setHidden(true);
 		}
-		let title, body, action, dismiss;
-		if (state === "granted") {
-			title = t("pwa.notify.granted.title", "Notifications are on");
-			body = t("pwa.notify.granted.body", "You will get notices on this device.");
-		} else if (state === "denied") {
-			title = t("pwa.notify.denied.title", "Notifications are blocked");
-			body = [
-				t("pwa.notify.denied.body", "To turn them back on, change the permission in your settings."),
-				" ",
-				plat === "ios" ? t("pwa.notify.denied.ios", "Open Settings, find this app, tap Notifications and allow them.") : plat === "android" ? t("pwa.notify.denied.android", "Open Android Settings, Apps, this app, Notifications, and allow them. In the browser, use the lock icon next to the address.") : t("pwa.notify.denied.desktop", "Click the lock icon next to the address and set Notifications to Allow.")
-			].join("");
-		} else if (state === "unsupported") {
-			title = t("pwa.notify.unsupported.title", "Notifications are not available");
-			body = t("pwa.notify.unsupported.body", "This browser cannot show notifications. Try Chrome, Edge, Firefox or Safari.");
-		} else if (state === "needs-install") {
-			title = t("pwa.notify.install.title", "Install the app first");
-			body = t("pwa.notify.install.body", "On iPhone and iPad, notifications only work after you add the app to your home screen. Tap Share, then Add to Home Screen, and open it from there.");
-		} else {
-			title = p.title || t("pwa.notify.title", "Stay up to date");
-			body = p.description || t("pwa.notify.body", "Get a notice when something needs your attention. You can turn it off at any time.");
-			action = h(Button, {
-				variant: "primary",
-				size: "sm",
-				loading: busy,
-				onClick: enable
-			}, t("pwa.notify.enable", "Turn on"));
-			dismiss = later;
+		function getDeniedHint() {
+			if (currentPlatform === "ios") return t("pwa.notify.denied.ios", "Open Settings, find this app, tap Notifications and allow them.");
+			if (currentPlatform === "android") return t("pwa.notify.denied.android", "Open Android Settings, Apps, this app, Notifications, and allow them. In the browser, use the lock icon next to the address.");
+			return t("pwa.notify.denied.desktop", "Click the lock icon next to the address and set Notifications to Allow.");
 		}
+		function getContent() {
+			if (state === "granted") return {
+				body: t("pwa.notify.granted.body", "You will get notices on this device."),
+				title: t("pwa.notify.granted.title", "Notifications are on")
+			};
+			if (state === "denied") {
+				const hint = getDeniedHint();
+				return {
+					body: `${t("pwa.notify.denied.body", "To turn them back on, change the permission in your settings.")} ${hint}`,
+					title: t("pwa.notify.denied.title", "Notifications are blocked")
+				};
+			}
+			if (state === "unsupported") return {
+				body: t("pwa.notify.unsupported.body", "This browser cannot show notifications. Try Chrome, Edge, Firefox or Safari."),
+				title: t("pwa.notify.unsupported.title", "Notifications are not available")
+			};
+			if (state === "needs-install") return {
+				body: t("pwa.notify.install.body", "On iPhone and iPad, notifications only work after you add the app to your home screen. Tap Share, then Add to Home Screen, and open it from there."),
+				title: t("pwa.notify.install.title", "Install the app first")
+			};
+			return {
+				action: h(Button, {
+					loading: isBusy,
+					size: "sm",
+					variant: "primary",
+					onClick: onEnable
+				}, t("pwa.notify.enable", "Turn on")),
+				body: description || t("pwa.notify.body", "Get a notice when something needs your attention. You can turn it off at any time."),
+				onDismiss: onLater,
+				title: title || t("pwa.notify.title", "Stay up to date")
+			};
+		}
+		const content = getContent();
+		const icon = state && NOTIFICATION_PROMPT_ICONS[state] || NOTIFICATION_PROMPT_ICONS.default;
 		return h(PwaCard, {
-			className: p.className,
-			icon: state && PWA_NOTIFY_ICON[state] || PWA_NOTIFY_ICON["default"],
-			title,
-			action,
-			onDismiss: dismiss,
-			dismissLabel: t("pwa.notify.later", "Not now")
-		}, body, failed && h("div", {
-			role: "alert",
-			className: "gds-pwa-error"
+			action: content.action,
+			className,
+			dismissLabel: t("pwa.notify.later", "Not now"),
+			icon,
+			title: content.title,
+			onDismiss: content.onDismiss
+		}, content.body, hasFailed && h("div", {
+			className: "gds-pwa-error",
+			role: "alert"
 		}, t("pwa.notify.error", "Could not turn on notifications. Try again.")));
 	}
 	// core/lib/keyboard.ts
-	function controlsMove(root, selector, e, wrap) {
-		const els = Array.from(root.querySelectorAll(selector)).filter((x) => !x.disabled);
-		const i = els.findIndex((x) => x === document.activeElement);
-		let n = null;
-		if (i < 0 || !els.length) return null;
-		const k = e.key;
-		if (k === "ArrowRight") n = els[wrap ? (i + 1) % els.length : Math.min(i + 1, els.length - 1)];
-		else if (k === "ArrowLeft") n = els[wrap ? (i - 1 + els.length) % els.length : Math.max(i - 1, 0)];
-		else if (k === "Home") n = els[0];
-		else if (k === "End") n = els[els.length - 1];
-		else if (k === "ArrowDown" || k === "ArrowUp") {
-			const cur = els[i].getBoundingClientRect(), dir = k === "ArrowDown" ? 1 : -1;
-			let best = null, bd = 1e400;
-			els.forEach((x) => {
-				const r = x.getBoundingClientRect(), dy = (r.top - cur.top) * dir;
-				if (dy < 2) return;
-				const d = dy * 1e3 + Math.abs(r.left - cur.left);
-				if (d < bd) {
-					bd = d;
-					best = x;
+	function getControlsTarget(elements, index, key, shouldWrap) {
+		const last = elements.length - 1;
+		if (key === "ArrowRight") return elements[shouldWrap ? (index + 1) % elements.length : Math.min(index + 1, last)];
+		if (key === "ArrowLeft") return elements[shouldWrap ? (index - 1 + elements.length) % elements.length : Math.max(index - 1, 0)];
+		if (key === "Home") return elements[0];
+		if (key === "End") return elements[last];
+		if (key !== "ArrowDown" && key !== "ArrowUp") return null;
+		const current = elements[index].getBoundingClientRect();
+		const direction = key === "ArrowDown" ? 1 : -1;
+		let best = null;
+		let bestDistance = 1e400;
+		for (const element of elements) {
+			const rect = element.getBoundingClientRect();
+			const dy = (rect.top - current.top) * direction;
+			if (dy >= 2) {
+				const distance = dy * 1e3 + Math.abs(rect.left - current.left);
+				if (distance < bestDistance) {
+					bestDistance = distance;
+					best = element;
 				}
-			});
-			n = best;
+			}
 		}
-		if (!n) return null;
-		e.preventDefault();
-		n.focus();
-		return n;
+		return best;
+	}
+	function controlsMove(root, selector, event, shouldWrap) {
+		const elements = Array.from(root.querySelectorAll(selector)).filter((element) => !element.disabled);
+		const index = elements.findIndex((element) => element === document.activeElement);
+		if (index < 0 || !elements.length) return null;
+		const next = getControlsTarget(elements, index, event.key, shouldWrap);
+		if (!next) return null;
+		event.preventDefault();
+		next.focus();
+		return next;
 	}
 	function controlsRove(root, selector, active) {
-		const els = Array.from(root.querySelectorAll(selector));
-		let cur = els.find((x) => x === active);
-		if (!cur) cur = els.filter((x) => !x.disabled && x.getAttribute("aria-checked") === "true")[0] || els.filter((x) => !x.disabled)[0];
-		els.forEach((x) => {
-			x.tabIndex = x === cur ? 0 : -1;
-		});
+		const elements = Array.from(root.querySelectorAll(selector));
+		let current = elements.find((element) => element === active);
+		if (!current) {
+			const enabled = elements.filter((element) => !element.disabled);
+			current = enabled.filter((element) => element.getAttribute("aria-checked") === "true")[0] || enabled[0];
+		}
+		for (const element of elements) element.tabIndex = element === current ? 0 : -1;
 	}
 	// react/components/Pad/Pad.ts
-	function Pad(p) {
-		const t = useT(), auto = useId();
-		const hasState = p.active !== void 0;
-		const rest = omit(p, [
-			"label",
-			"shortcut",
-			"meta",
-			"icon",
-			"active",
-			"progress",
-			"selected",
-			"onTrigger",
-			"onSelect",
-			"className",
-			"disabled"
-		]);
-		function onClick(e) {
-			if (p.disabled) return;
-			if (e.shiftKey && p.onSelect) p.onSelect();
-			else if (p.onTrigger) p.onTrigger();
+	const PAD_SELECTOR = ".gds-pad";
+	function isPadElement(target) {
+		return target instanceof Element && target.matches(PAD_SELECTOR);
+	}
+	function Pad(props) {
+		const { active, className, disabled: isDisabled, icon, label, meta, progress, selected: isSelected, shortcut, onSelect, onTrigger, ...rest } = props;
+		const t = useT();
+		const helpId = useId();
+		const hasState = active !== void 0;
+		const progressValue = Math.max(0, Math.min(100, progress !== null && progress !== void 0 ? progress : 0));
+		function onClick(event) {
+			if (isDisabled) return;
+			if (event.shiftKey && onSelect) onSelect();
+			else if (onTrigger) onTrigger();
 		}
-		return h("div", { className: cx("gds-pad-cell", p.className) }, h("button", {
+		function onKeyDown(event) {
+			if (event.key === "Enter" && event.shiftKey && onSelect) {
+				event.preventDefault();
+				onSelect();
+			}
+		}
+		function onContextMenu(event) {
+			if (!onSelect) return;
+			event.preventDefault();
+			if (!isDisabled) onSelect();
+		}
+		return h("div", { className: cx("gds-pad-cell", className) }, h("button", {
 			type: "button",
 			...rest,
-			className: cx("gds-pad", p.selected && "is-selected", p.active && "is-active"),
-			disabled: p.disabled,
-			"aria-pressed": hasState ? !!p.active : void 0,
-			"aria-current": p.selected ? "true" : void 0,
-			"aria-keyshortcuts": p.shortcut || void 0,
-			"aria-describedby": p.onSelect ? auto : void 0,
+			"aria-current": isSelected ? "true" : void 0,
+			"aria-describedby": onSelect ? helpId : void 0,
+			"aria-keyshortcuts": shortcut || void 0,
+			"aria-pressed": hasState ? Boolean(active) : void 0,
+			className: cx("gds-pad", isSelected && "is-selected", active && "is-active"),
+			disabled: isDisabled,
 			onClick,
-			onKeyDown: (e) => {
-				if (e.key === "Enter" && e.shiftKey && p.onSelect) {
-					e.preventDefault();
-					p.onSelect();
-				}
-			},
-			onContextMenu: (e) => {
-				if (!p.onSelect) return;
-				e.preventDefault();
-				if (!p.disabled) p.onSelect();
-			}
-		}, h("span", { className: "gds-pad-top" }, p.icon ? h(Icon, { name: p.icon }) : h("span"), p.shortcut && h("kbd", { className: "gds-kbd" }, p.shortcut)), h("span", { className: "gds-pad-text" }, h("span", { className: "gds-pad-label" }, p.label), p.meta && h("span", { className: "gds-pad-meta" }, p.meta))), p.onSelect && h("span", {
-			id: auto,
-			className: "gds-sr"
-		}, t("pad.help")), p.active && h(Progress, {
+			onContextMenu,
+			onKeyDown
+		}, h("span", { className: "gds-pad-top" }, icon ? h(Icon, { name: icon }) : h("span"), shortcut && h("kbd", { className: "gds-kbd" }, shortcut)), h("span", { className: "gds-pad-text" }, h("span", { className: "gds-pad-label" }, label), meta && h("span", { className: "gds-pad-meta" }, meta))), onSelect && h("span", {
+			className: "gds-sr",
+			id: helpId
+		}, t("pad.help")), active && h(Progress, {
 			className: "gds-pad-bar",
-			value: p.progress == null ? 0 : Math.max(0, Math.min(100, p.progress)),
-			label: t("pad.progress", { name: String(p.label) })
+			label: t("pad.progress", { name: String(label) }),
+			value: progressValue
 		}));
 	}
-	function PadGrid(p) {
+	function PadGrid(props) {
+		const { children, className, label, minWidth } = props;
 		const ref = useRef(null);
-		const SEL = ".gds-pad";
+		const style = { "--gds-min": `${minWidth || 190}px` };
 		useEffect(() => {
-			if (ref.current) controlsRove(ref.current, SEL, document.activeElement);
+			if (ref.current) controlsRove(ref.current, PAD_SELECTOR, document.activeElement);
 		});
-		const style = { "--gds-min": (p.minWidth || 190) + "px" };
+		function onFocus(event) {
+			if (ref.current && isPadElement(event.target)) controlsRove(ref.current, PAD_SELECTOR, event.target);
+		}
+		function onKeyDown(event) {
+			if (ref.current && isPadElement(event.target)) controlsMove(ref.current, PAD_SELECTOR, event, true);
+		}
 		return h("div", {
 			ref,
+			"aria-label": label,
+			className: cx("gds-padgrid", className),
 			role: "group",
-			"aria-label": p.label,
-			className: cx("gds-padgrid", p.className),
 			style,
-			onFocus: (e) => {
-				if (ref.current && e.target instanceof Element && e.target.matches(SEL)) controlsRove(ref.current, SEL, e.target);
-			},
-			onKeyDown: (e) => {
-				if (ref.current && e.target instanceof Element && e.target.matches(SEL)) controlsMove(ref.current, SEL, e, true);
-			}
-		}, p.children);
+			onFocus,
+			onKeyDown
+		}, children);
 	}
 	// react/components/Tabs/Tabs.ts
-	function Tabs(p) {
-		const items = p.items || [];
-		const [value, setValue] = useControlled(p.value, p.defaultValue || items[0] && items[0].value);
-		const auto = useId();
-		function pick(v) {
-			setValue(v);
-			if (p.onChange) p.onChange(v);
+	function Tabs(props) {
+		var _items$;
+		const { className, defaultValue, items: itemsProp, label, value: valueProp, onChange } = props;
+		const items = itemsProp || [];
+		const baseId = useId();
+		const [value, setValue] = useControlled(valueProp, defaultValue || ((_items$ = items[0]) === null || _items$ === void 0 ? void 0 : _items$.value));
+		const current = items.find((item) => item.value === value);
+		const hasPanel = current !== void 0 && current.content !== void 0;
+		const panelId = `${baseId}p`;
+		function pick(nextValue) {
+			setValue(nextValue);
+			onChange === null || onChange === void 0 || onChange(nextValue);
 		}
-		const current = items.find(function(t) {
-			return t.value === value;
-		});
-		return h("div", { className: cx("gds-tabs", p.className) }, h("div", {
-			role: "tablist",
-			"aria-label": p.label,
+		const onKeyDown = useRoving(items, value, pick);
+		return h("div", { className: cx("gds-tabs", className) }, h("div", {
+			"aria-label": label,
 			className: "gds-tablist",
-			onKeyDown: useRoving(items, value, pick)
-		}, items.map(function(t) {
-			const on = t.value === value;
+			role: "tablist",
+			onKeyDown
+		}, items.map((item) => {
+			const isSelected = item.value === value;
+			const hasCount = item.count !== void 0 && item.count !== null;
+			function onClick() {
+				pick(item.value);
+			}
 			return h("button", {
-				key: t.value,
-				type: "button",
-				role: "tab",
-				id: auto + "t" + t.value,
-				"data-v": t.value,
-				"aria-selected": on,
-				"aria-controls": on && current && current.content !== void 0 ? auto + "p" : void 0,
-				tabIndex: on ? 0 : -1,
-				disabled: t.disabled,
+				key: item.value,
+				"aria-controls": isSelected && hasPanel ? panelId : void 0,
+				"aria-selected": isSelected,
 				className: "gds-tab",
-				onClick: function() {
-					pick(t.value);
-				}
-			}, t.label, t.count != null && h("span", { className: "gds-tab-count" }, t.count));
-		})), current && current.content !== void 0 && h("div", {
+				"data-v": item.value,
+				disabled: item.disabled,
+				id: `${baseId}t${item.value}`,
+				role: "tab",
+				tabIndex: isSelected ? 0 : -1,
+				type: "button",
+				onClick
+			}, item.label, hasCount && h("span", { className: "gds-tab-count" }, item.count));
+		})), hasPanel && h("div", {
+			"aria-labelledby": `${baseId}t${value}`,
+			className: "gds-tabpanel",
+			id: panelId,
 			role: "tabpanel",
-			id: auto + "p",
-			"aria-labelledby": auto + "t" + value,
-			tabIndex: 0,
-			className: "gds-tabpanel"
+			tabIndex: 0
 		}, current.content));
 	}
 	// react/components/PageHeader/PageHeader.ts
-	function PageHeader(p) {
-		return h("header", { className: cx("gds-pageheader", p.className) }, p.breadcrumb && h(Breadcrumb, {
-			items: p.breadcrumb,
-			className: "gds-pageheader-crumbs"
-		}), h("div", { className: "gds-pageheader-row" }, h("div", { className: "gds-pageheader-text" }, h("h1", { className: "gds-h1" }, p.title), p.description && h("p", { className: "gds-text gds-muted" }, p.description)), p.actions && h("div", { className: "gds-pageheader-actions" }, p.actions)), p.tabs && h(Tabs, {
-			...p.tabs,
+	function PageHeader(props) {
+		const { actions, breadcrumb, className, description, tabs, title } = props;
+		return h("header", { className: cx("gds-pageheader", className) }, breadcrumb && h(Breadcrumb, {
+			className: "gds-pageheader-crumbs",
+			items: breadcrumb
+		}), h("div", { className: "gds-pageheader-row" }, h("div", { className: "gds-pageheader-text" }, h("h1", { className: "gds-h1" }, title), description && h("p", { className: "gds-text gds-muted" }, description)), actions && h("div", { className: "gds-pageheader-actions" }, actions)), tabs && h(Tabs, {
+			...tabs,
 			className: "gds-pageheader-tabs"
 		}));
 	}
 	// react/components/Pagination/Pagination.ts
-	function Pagination(p) {
+	function Pagination(props) {
+		const { className, defaultPage, label, nextLabel, page: pageProp, pageCount, previousLabel, onChange } = props;
 		const t = useT();
-		const [page, setPage] = useControlled(p.page, p.defaultPage || 1);
-		const count = p.pageCount || 1;
-		function go(n) {
-			if (n < 1 || n > count || n === page) return;
-			setPage(n);
-			if (p.onChange) p.onChange(n);
+		const [page, setPage] = useControlled(pageProp, defaultPage || 1);
+		const count = pageCount || 1;
+		const pages = pageList(page, count);
+		function go(next) {
+			if (next < 1 || next > count || next === page) return;
+			setPage(next);
+			onChange === null || onChange === void 0 || onChange(next);
+		}
+		function onPrevious() {
+			go(page - 1);
+		}
+		function onNext() {
+			go(page + 1);
 		}
 		return h("nav", {
-			"aria-label": p.label || t("pagination.label"),
-			className: cx("gds-pagination", p.className)
+			"aria-label": label || t("pagination.label"),
+			className: cx("gds-pagination", className)
 		}, h("div", { className: "gds-group" }, h("button", {
-			type: "button",
+			"aria-label": previousLabel || t("pagination.previous"),
 			className: "gds-btn gds-btn--md gds-btn--icon",
-			"aria-label": p.previousLabel || t("pagination.previous"),
 			disabled: page <= 1,
-			onClick: function() {
-				go(page - 1);
-			}
-		}, h(Icon, { name: "left" })), pageList(page, count).map(function(n) {
-			if (typeof n === "string") return h("span", {
-				key: n,
-				className: "gds-btn gds-btn--md gds-page gds-page-gap",
-				"aria-hidden": true
-			}, "…");
-			return h("button", {
-				key: n,
-				type: "button",
-				"aria-current": n === page ? "page" : void 0,
-				className: cx("gds-btn gds-btn--md gds-page gds-tnum", n === page && "gds-btn--primary"),
-				onClick: function() {
-					go(n);
-				}
-			}, n);
-		}), h("button", {
 			type: "button",
-			className: "gds-btn gds-btn--md gds-btn--icon",
-			"aria-label": p.nextLabel || t("pagination.next"),
-			disabled: page >= count,
-			onClick: function() {
-				go(page + 1);
+			onClick: onPrevious
+		}, h(Icon, { name: "left" })), pages.map((item) => {
+			if (typeof item === "string") return h("span", {
+				key: item,
+				"aria-hidden": true,
+				className: "gds-btn gds-btn--md gds-page gds-page-gap"
+			}, "…");
+			const pageNumber = item;
+			function onPage() {
+				go(pageNumber);
 			}
+			return h("button", {
+				key: item,
+				"aria-current": item === page ? "page" : void 0,
+				className: cx("gds-btn gds-btn--md gds-page gds-tnum", item === page && "gds-btn--primary"),
+				type: "button",
+				onClick: onPage
+			}, item);
+		}), h("button", {
+			"aria-label": nextLabel || t("pagination.next"),
+			className: "gds-btn gds-btn--md gds-btn--icon",
+			disabled: page >= count,
+			type: "button",
+			onClick: onNext
 		}, h(Icon, { name: "right" }))));
 	}
 	// core/lib/pix.ts
+	const PIX_BRL = new Intl.NumberFormat("pt-BR", {
+		currency: "BRL",
+		style: "currency"
+	});
 	function pixTlv(id, value) {
-		const n = String(value.length);
-		return id + (n.length < 2 ? "0" : "") + n + value;
+		const length = String(value.length);
+		return id + (length.length < 2 ? "0" : "") + length + value;
+	}
+	function getPixMillis(value) {
+		if (value instanceof Date) return value.getTime();
+		if (typeof value === "number") return value;
+		return new Date(value).getTime();
 	}
 	function pixCrc16(text) {
 		let crc = 65535;
 		for (let i = 0; i < text.length; i++) {
 			crc ^= text.charCodeAt(i) << 8;
-			for (let b = 0; b < 8; b++) crc = crc & 32768 ? (crc << 1 ^ 4129) & 65535 : crc << 1 & 65535;
+			for (let bit = 0; bit < 8; bit++) if (crc & 32768) crc = (crc << 1 ^ 4129) & 65535;
+			else crc = crc << 1 & 65535;
 		}
 		return ("000" + crc.toString(16).toUpperCase()).slice(-4);
 	}
-	function pixRound(v) {
-		return Math.round(Number(v) * 100) / 100;
+	function pixRound(value) {
+		return Math.round(Number(value) * 100) / 100;
 	}
-	function pixAscii(value, field, max, upper) {
-		let s = String(value == null ? "" : value).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\x20-\x7e]/g, "").replace(/\s+/g, " ").trim();
-		if (upper) s = s.toUpperCase();
-		if (!s) throw new Error("pixPayload: \"" + field + "\" is required");
-		if (upper) return s.slice(0, max).replace(/\s+$/, "");
-		if (s.length > max) throw new Error("pixPayload: \"" + field + "\" has " + s.length + " characters, the maximum is " + max);
-		return s;
+	function pixAscii(value, field, max, isUpper) {
+		let text = String(value !== null && value !== void 0 ? value : "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\x20-\x7e]/g, "").replace(/\s+/g, " ").trim();
+		if (isUpper) text = text.toUpperCase();
+		if (!text) throw new Error("pixPayload: \"" + field + "\" is required");
+		if (isUpper) return text.slice(0, max).replace(/\s+$/, "");
+		if (text.length > max) throw new Error("pixPayload: \"" + field + "\" has " + text.length + " characters, the maximum is " + max);
+		return text;
 	}
 	function pixPayload(args) {
-		const o = args || {};
-		const key = String(o.key == null ? "" : o.key).trim();
+		var _options$key;
+		const options = args || {};
+		const key = String((_options$key = options.key) !== null && _options$key !== void 0 ? _options$key : "").trim();
 		if (!key) throw new Error("pixPayload: \"key\" is required");
 		if (!/^[\x21-\x7e]+$/.test(key)) throw new Error("pixPayload: \"key\" must be plain ASCII without spaces");
-		const desc = o.description ? pixAscii(o.description, "description", 72) : "";
-		const account = pixTlv("00", "br.gov.bcb.pix") + pixTlv("01", key) + (desc ? pixTlv("02", desc) : "");
+		const description = options.description ? pixAscii(options.description, "description", 72) : "";
+		const account = pixTlv("00", "br.gov.bcb.pix") + pixTlv("01", key) + (description ? pixTlv("02", description) : "");
 		if (account.length > 99) throw new Error("pixPayload: \"key\" and \"description\" are too long together (the merchant account field holds 99 characters)");
 		let amount = "";
-		if (o.amount != null && o.amount !== "") {
-			const n = pixRound(o.amount);
-			if (!isFinite(n) || n <= 0) throw new Error("pixPayload: \"amount\" must be a number greater than zero");
-			amount = n.toFixed(2);
+		if (options.amount != null && options.amount !== "") {
+			const value = pixRound(options.amount);
+			if (!isFinite(value) || value <= 0) throw new Error("pixPayload: \"amount\" must be a number greater than zero");
+			amount = value.toFixed(2);
 			if (amount.length > 13) throw new Error("pixPayload: \"amount\" is too large");
 		}
-		const txid = o.txid == null || o.txid === "" ? "***" : String(o.txid);
+		const txid = options.txid != null && options.txid !== "" ? String(options.txid) : "***";
 		if (txid !== "***" && !/^[A-Za-z0-9]{1,25}$/.test(txid)) throw new Error("pixPayload: \"txid\" must be 1 to 25 letters or digits");
-		const body = pixTlv("00", "01") + pixTlv("26", account) + pixTlv("52", "0000") + pixTlv("53", "986") + (amount ? pixTlv("54", amount) : "") + pixTlv("58", "BR") + pixTlv("59", pixAscii(o.name, "name", 25, true)) + pixTlv("60", pixAscii(o.city, "city", 15, true)) + pixTlv("62", pixTlv("05", txid)) + "6304";
+		const name = pixAscii(options.name, "name", 25, true);
+		const city = pixAscii(options.city, "city", 15, true);
+		const body = pixTlv("00", "01") + pixTlv("26", account) + pixTlv("52", "0000") + pixTlv("53", "986") + (amount ? pixTlv("54", amount) : "") + pixTlv("58", "BR") + pixTlv("59", name) + pixTlv("60", city) + pixTlv("62", pixTlv("05", txid)) + "6304";
 		return body + pixCrc16(body);
 	}
-	function pixTime(v) {
-		if (v == null || v === "") return null;
-		const n = v instanceof Date ? v.getTime() : typeof v === "number" ? v : new Date(v).getTime();
-		return isNaN(n) ? null : n;
+	function pixTime(value) {
+		if (value == null || value === "") return null;
+		const time = getPixMillis(value);
+		return isNaN(time) ? null : time;
 	}
-	function pixClock(sec) {
-		const m = Math.floor(sec / 60), s = sec % 60;
-		return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+	function pixClock(seconds) {
+		const minutes = Math.floor(seconds / 60);
+		const rest = seconds % 60;
+		return pad(minutes) + ":" + pad(rest);
 	}
-	const PIX_BRL = new Intl.NumberFormat("pt-BR", {
-		style: "currency",
-		currency: "BRL"
-	});
 	// core/lib/qr.ts
 	const QR_M = [
 		[],
@@ -12532,1147 +14255,1270 @@
 			70
 		]
 	];
-	function qrUtf8(s) {
-		const e = encodeURIComponent(s), out = [];
-		for (let i = 0; i < e.length; i++) if (e.charAt(i) === "%") {
-			out.push(parseInt(e.substr(i + 1, 2), 16));
+	const QR_MASKS = [
+		(x, y) => (x + y) % 2 === 0,
+		(x, y) => y % 2 === 0,
+		(x) => x % 3 === 0,
+		(x, y) => (x + y) % 3 === 0,
+		(x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0,
+		(x, y) => x * y % 2 + x * y % 3 === 0,
+		(x, y) => (x * y % 2 + x * y % 3) % 2 === 0,
+		(x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0
+	];
+	function qrUtf8(text) {
+		const encoded = encodeURIComponent(text);
+		const bytes = [];
+		for (let i = 0; i < encoded.length; i++) if (encoded.charAt(i) === "%") {
+			bytes.push(parseInt(encoded.slice(i + 1, i + 3), 16));
 			i += 2;
-		} else out.push(e.charCodeAt(i));
-		return out;
+		} else bytes.push(encoded.charCodeAt(i));
+		return bytes;
 	}
 	function qrGfMul(x, y) {
-		let z = 0;
+		let product = 0;
 		for (let i = 7; i >= 0; i--) {
-			z = z << 1 ^ (z >>> 7) * 285;
-			z ^= (y >>> i & 1) * x;
+			product = product << 1 ^ (product >>> 7) * 285;
+			product ^= (y >>> i & 1) * x;
 		}
-		return z;
+		return product;
 	}
 	function qrRsDivisor(degree) {
-		const r = [];
+		const divisor = [];
 		let root = 1;
-		for (let i = 0; i < degree; i++) r.push(0);
-		r[degree - 1] = 1;
+		for (let i = 0; i < degree; i++) divisor.push(0);
+		divisor[degree - 1] = 1;
 		for (let i = 0; i < degree; i++) {
 			for (let j = 0; j < degree; j++) {
-				r[j] = qrGfMul(r[j], root);
-				if (j + 1 < degree) r[j] ^= r[j + 1];
+				divisor[j] = qrGfMul(divisor[j], root);
+				if (j + 1 < degree) divisor[j] ^= divisor[j + 1];
 			}
 			root = qrGfMul(root, 2);
 		}
-		return r;
+		return divisor;
 	}
-	function qrRsRemainder(data, div) {
-		const r = div.map(() => 0);
-		data.forEach((b) => {
-			const f = b ^ r.shift();
-			r.push(0);
-			div.forEach((c, i) => {
-				r[i] ^= qrGfMul(c, f);
+	function qrRsRemainder(data, divisor) {
+		const remainder = divisor.map(() => 0);
+		for (const byte of data) {
+			var _remainder$shift;
+			const factor = byte ^ ((_remainder$shift = remainder.shift()) !== null && _remainder$shift !== void 0 ? _remainder$shift : 0);
+			remainder.push(0);
+			divisor.forEach((coefficient, i) => {
+				remainder[i] ^= qrGfMul(coefficient, factor);
 			});
-		});
-		return r;
+		}
+		return remainder;
+	}
+	function qrBit(value, index) {
+		return value >>> index & 1;
 	}
 	function qrCodewords(bytes) {
-		let ver = 1, info = QR_M[1], dataCw = 0, cc = 8;
-		for (ver = 1; ver <= 15; ver++) {
-			info = QR_M[ver];
-			dataCw = info[1] * info[2] + info[3] * info[4];
-			cc = ver < 10 ? 8 : 16;
-			if (4 + cc + 8 * bytes.length <= dataCw * 8) break;
+		let version = 1;
+		let info = QR_M[1];
+		let dataCount = 0;
+		let countBits = 8;
+		for (version = 1; version <= 15; version++) {
+			info = QR_M[version];
+			dataCount = info[1] * info[2] + info[3] * info[4];
+			countBits = version < 10 ? 8 : 16;
+			if (4 + countBits + 8 * bytes.length <= dataCount * 8) break;
 		}
-		if (ver > 15) throw new Error("QrCode: the value is too long (" + bytes.length + " bytes, the maximum is 412)");
+		if (version > 15) throw new Error("QrCode: the value is too long (" + bytes.length + " bytes, the maximum is 412)");
 		const bits = [];
-		function put(v, len) {
-			for (let i = len - 1; i >= 0; i--) bits.push(v >>> i & 1);
+		function put(value, length) {
+			for (let i = length - 1; i >= 0; i--) bits.push(value >>> i & 1);
 		}
 		put(4, 4);
-		put(bytes.length, cc);
-		bytes.forEach((b) => {
-			put(b, 8);
-		});
-		put(0, Math.min(4, dataCw * 8 - bits.length));
+		put(bytes.length, countBits);
+		for (const byte of bytes) put(byte, 8);
+		put(0, Math.min(4, dataCount * 8 - bits.length));
 		while (bits.length % 8) bits.push(0);
-		for (let pad = 236; bits.length < dataCw * 8; pad ^= 253) put(pad, 8);
+		for (let padding = 236; bits.length < dataCount * 8; padding ^= 253) put(padding, 8);
 		const data = [];
-		let i = 0;
-		for (; i < bits.length; i += 8) {
-			let v = 0;
-			for (let j = 0; j < 8; j++) v = v << 1 | bits[i + j];
-			data.push(v);
+		for (let i = 0; i < bits.length; i += 8) {
+			let value = 0;
+			for (let j = 0; j < 8; j++) value = value << 1 | bits[i + j];
+			data.push(value);
 		}
 		const blocks = [];
-		let k = 0;
-		for (i = 0; i < info[1] + info[3]; i++) {
-			const len = i < info[1] ? info[2] : info[4];
-			blocks.push(data.slice(k, k + len));
-			k += len;
+		let offset = 0;
+		for (let i = 0; i < info[1] + info[3]; i++) {
+			const length = i < info[1] ? info[2] : info[4];
+			blocks.push(data.slice(offset, offset + length));
+			offset += length;
 		}
-		const div = qrRsDivisor(info[0]);
-		const ecc = blocks.map((b) => qrRsRemainder(b, div));
-		const out = [], longest = info[3] ? info[4] : info[2];
-		for (i = 0; i < longest; i++) blocks.forEach((b) => {
-			if (i < b.length) out.push(b[i]);
-		});
-		for (i = 0; i < info[0]; i++) ecc.forEach((e) => {
-			out.push(e[i]);
-		});
+		const divisor = qrRsDivisor(info[0]);
+		const ecc = blocks.map((block) => qrRsRemainder(block, divisor));
+		const longest = info[3] ? info[4] : info[2];
+		const codewords = [];
+		for (let i = 0; i < longest; i++) for (const block of blocks) if (i < block.length) codewords.push(block[i]);
+		for (let i = 0; i < info[0]; i++) for (const block of ecc) codewords.push(block[i]);
 		return {
-			version: ver,
-			codewords: out
+			codewords,
+			version
 		};
 	}
-	function qrMatrix(text) {
-		const cw = qrCodewords(qrUtf8(text)), ver = cw.version, size = ver * 4 + 17;
-		const m = [], fn = [];
-		let x, y, i, j;
-		for (y = 0; y < size; y++) {
-			m.push([]);
-			fn.push([]);
-			for (x = 0; x < size; x++) {
-				m[y].push(0);
-				fn[y].push(false);
+	function applyQrMask(modules, isFunction, size, mask) {
+		for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (QR_MASKS[mask](x, y) && !isFunction[y][x]) modules[y][x] ^= 1;
+	}
+	function getQrLinePenalty(size, get) {
+		let penalty = 0;
+		for (let a = 0; a < size; a++) {
+			const line = [];
+			let run = 1;
+			for (let c = 0; c < size; c++) {
+				line.push(get(a, c));
+				if (c > 0 && line[c] === line[c - 1]) {
+					run++;
+					if (run === 5) penalty += 3;
+					else if (run > 5) penalty++;
+				} else run = 1;
+			}
+			const text = line.join("");
+			for (let c = 0; c + 11 <= size; c++) {
+				const window = text.slice(c, c + 11);
+				if (window === "10111010000" || window === "00001011101") penalty += 40;
 			}
 		}
-		function setFn(x, y, dark) {
-			m[y][x] = dark ? 1 : 0;
-			fn[y][x] = true;
+		return penalty;
+	}
+	function getQrPenalty(modules, size) {
+		let penalty = getQrLinePenalty(size, (a, c) => modules[a][c]);
+		let dark = 0;
+		penalty += getQrLinePenalty(size, (a, c) => modules[c][a]);
+		for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+			dark += modules[y][x];
+			if (x < size - 1 && y < size - 1) {
+				const isRight = modules[y][x] === modules[y][x + 1];
+				const isBelow = modules[y][x] === modules[y + 1][x];
+				const isDiagonal = modules[y][x] === modules[y + 1][x + 1];
+				if (isRight && isBelow && isDiagonal) penalty += 3;
+			}
 		}
-		function bit(v, i) {
-			return v >>> i & 1;
+		const total = size * size;
+		return penalty + (Math.ceil(Math.abs(dark * 20 - total * 10) / total) - 1) * 10;
+	}
+	function qrMatrix(text) {
+		const encoded = qrCodewords(qrUtf8(text));
+		const version = encoded.version;
+		const size = version * 4 + 17;
+		const modules = [];
+		const isFunction = [];
+		for (let y = 0; y < size; y++) {
+			modules.push([]);
+			isFunction.push([]);
+			for (let x = 0; x < size; x++) {
+				modules[y].push(0);
+				isFunction[y].push(false);
+			}
 		}
-		function formatBits(mask) {
-			const d = mask;
-			let rem = d, i = 0;
-			for (; i < 10; i++) rem = rem << 1 ^ (rem >>> 9) * 1335;
-			const bits = (d << 10 | rem) ^ 21522;
-			for (i = 0; i <= 5; i++) setFn(8, i, bit(bits, i));
-			setFn(8, 7, bit(bits, 6));
-			setFn(8, 8, bit(bits, 7));
-			setFn(7, 8, bit(bits, 8));
-			for (i = 9; i < 15; i++) setFn(14 - i, 8, bit(bits, i));
-			for (i = 0; i < 8; i++) setFn(size - 1 - i, 8, bit(bits, i));
-			for (i = 8; i < 15; i++) setFn(8, size - 15 + i, bit(bits, i));
-			setFn(8, size - 8, true);
+		function setFunction(x, y, isDark) {
+			modules[y][x] = isDark ? 1 : 0;
+			isFunction[y][x] = true;
 		}
-		for (i = 0; i < size; i++) {
-			setFn(6, i, i % 2 === 0);
-			setFn(i, 6, i % 2 === 0);
+		function setFormat(mask) {
+			let remainder = mask;
+			for (let i = 0; i < 10; i++) remainder = remainder << 1 ^ (remainder >>> 9) * 1335;
+			const bits = (mask << 10 | remainder) ^ 21522;
+			for (let i = 0; i <= 5; i++) setFunction(8, i, qrBit(bits, i));
+			setFunction(8, 7, qrBit(bits, 6));
+			setFunction(8, 8, qrBit(bits, 7));
+			setFunction(7, 8, qrBit(bits, 8));
+			for (let i = 9; i < 15; i++) setFunction(14 - i, 8, qrBit(bits, i));
+			for (let i = 0; i < 8; i++) setFunction(size - 1 - i, 8, qrBit(bits, i));
+			for (let i = 8; i < 15; i++) setFunction(8, size - 15 + i, qrBit(bits, i));
+			setFunction(8, size - 8, true);
 		}
-		[
+		for (let i = 0; i < size; i++) {
+			setFunction(6, i, i % 2 === 0);
+			setFunction(i, 6, i % 2 === 0);
+		}
+		const finders = [
 			[3, 3],
 			[size - 4, 3],
 			[3, size - 4]
-		].forEach((c) => {
-			for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
-				const d = Math.max(Math.abs(dx), Math.abs(dy)), xx = c[0] + dx, yy = c[1] + dy;
-				if (xx >= 0 && xx < size && yy >= 0 && yy < size) setFn(xx, yy, d !== 2 && d !== 4);
-			}
-		});
-		const ap = QR_ALIGN[ver], na = ap.length;
-		for (i = 0; i < na; i++) for (j = 0; j < na; j++) {
-			if (i === 0 && j === 0 || i === 0 && j === na - 1 || i === na - 1 && j === 0) continue;
-			for (let ay = -2; ay <= 2; ay++) for (let ax = -2; ax <= 2; ax++) setFn(ap[i] + ax, ap[j] + ay, Math.max(Math.abs(ax), Math.abs(ay)) !== 1);
+		];
+		for (const center of finders) for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+			const distance = Math.max(Math.abs(dx), Math.abs(dy));
+			const x = center[0] + dx;
+			const y = center[1] + dy;
+			if (x >= 0 && x < size && y >= 0 && y < size) setFunction(x, y, distance !== 2 && distance !== 4);
 		}
-		formatBits(0);
-		if (ver >= 7) {
-			let vr = ver;
-			for (i = 0; i < 12; i++) vr = vr << 1 ^ (vr >>> 11) * 7973;
-			const vbits = ver << 12 | vr;
-			for (i = 0; i < 18; i++) {
-				const a = size - 11 + i % 3, b = Math.floor(i / 3);
-				setFn(a, b, bit(vbits, i));
-				setFn(b, a, bit(vbits, i));
+		const positions = QR_ALIGN[version];
+		const last = positions.length - 1;
+		for (let i = 0; i <= last; i++) for (let j = 0; j <= last; j++) if (!(i === 0 && j === 0) && !(i === 0 && j === last) && !(i === last && j === 0)) for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) setFunction(positions[i] + dx, positions[j] + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+		setFormat(0);
+		if (version >= 7) {
+			let remainder = version;
+			for (let i = 0; i < 12; i++) remainder = remainder << 1 ^ (remainder >>> 11) * 7973;
+			const versionBits = version << 12 | remainder;
+			for (let i = 0; i < 18; i++) {
+				const a = size - 11 + i % 3;
+				const b = Math.floor(i / 3);
+				setFunction(a, b, qrBit(versionBits, i));
+				setFunction(b, a, qrBit(versionBits, i));
 			}
 		}
-		let n = 0;
+		let bitIndex = 0;
 		for (let right = size - 1; right >= 1; right -= 2) {
 			if (right === 6) right = 5;
-			for (let vert = 0; vert < size; vert++) for (j = 0; j < 2; j++) {
-				x = right - j;
-				y = (right + 1 & 2) === 0 ? size - 1 - vert : vert;
-				if (!fn[y][x] && n < cw.codewords.length * 8) {
-					m[y][x] = bit(cw.codewords[n >>> 3], 7 - (n & 7));
-					n++;
+			for (let vertical = 0; vertical < size; vertical++) for (let j = 0; j < 2; j++) {
+				const x = right - j;
+				const y = (right + 1 & 2) === 0 ? size - 1 - vertical : vertical;
+				if (!isFunction[y][x] && bitIndex < encoded.codewords.length * 8) {
+					modules[y][x] = qrBit(encoded.codewords[bitIndex >>> 3], 7 - (bitIndex & 7));
+					bitIndex++;
 				}
 			}
 		}
-		function applyMask(mask) {
-			for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-				let inv;
-				switch (mask) {
-					case 0:
-						inv = (x + y) % 2 === 0;
-						break;
-					case 1:
-						inv = y % 2 === 0;
-						break;
-					case 2:
-						inv = x % 3 === 0;
-						break;
-					case 3:
-						inv = (x + y) % 3 === 0;
-						break;
-					case 4:
-						inv = (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0;
-						break;
-					case 5:
-						inv = x * y % 2 + x * y % 3 === 0;
-						break;
-					case 6:
-						inv = (x * y % 2 + x * y % 3) % 2 === 0;
-						break;
-					default: inv = ((x + y) % 2 + x * y % 3) % 2 === 0;
-				}
-				if (inv && !fn[y][x]) m[y][x] ^= 1;
-			}
-		}
-		function penalty() {
-			let p = 0, x, y, run, line, dark = 0;
-			function lines(get) {
-				for (let a = 0; a < size; a++) {
-					run = 1;
-					line = [];
-					let c = 0;
-					for (; c < size; c++) {
-						line.push(get(a, c));
-						if (c > 0 && line[c] === line[c - 1]) {
-							run++;
-							if (run === 5) p += 3;
-							else if (run > 5) p++;
-						} else run = 1;
-					}
-					const s = line.join("");
-					for (c = 0; c + 11 <= size; c++) {
-						const w = s.substr(c, 11);
-						if (w === "10111010000" || w === "00001011101") p += 40;
-					}
-				}
-			}
-			lines((a, c) => m[a][c]);
-			lines((a, c) => m[c][a]);
-			for (y = 0; y < size; y++) for (x = 0; x < size; x++) {
-				dark += m[y][x];
-				if (x < size - 1 && y < size - 1 && m[y][x] === m[y][x + 1] && m[y][x] === m[y + 1][x] && m[y][x] === m[y + 1][x + 1]) p += 3;
-			}
-			const total = size * size;
-			return p + (Math.ceil(Math.abs(dark * 20 - total * 10) / total) - 1) * 10;
-		}
-		let best = 0, bestScore = 1e400;
+		let best = 0;
+		let bestScore = 1e400;
 		for (let mask = 0; mask < 8; mask++) {
-			applyMask(mask);
-			formatBits(mask);
-			const score = penalty();
+			applyQrMask(modules, isFunction, size, mask);
+			setFormat(mask);
+			const score = getQrPenalty(modules, size);
 			if (score < bestScore) {
 				best = mask;
 				bestScore = score;
 			}
-			applyMask(mask);
+			applyQrMask(modules, isFunction, size, mask);
 		}
-		applyMask(best);
-		formatBits(best);
-		return m;
+		applyQrMask(modules, isFunction, size, best);
+		setFormat(best);
+		return modules;
 	}
-	function qrPath(m, quiet) {
-		let d = "";
-		for (let y = 0; y < m.length; y++) for (let x = 0; x < m.length; x++) {
-			if (!m[y][x]) continue;
-			const x0 = x;
-			while (x + 1 < m.length && m[y][x + 1]) x++;
-			d += "M" + (x0 + quiet) + " " + (y + quiet) + "h" + (x - x0 + 1) + "v1h-" + (x - x0 + 1) + "z";
+	function qrPath(modules, quiet) {
+		let path = "";
+		for (let y = 0; y < modules.length; y++) for (let x = 0; x < modules.length; x++) if (modules[y][x]) {
+			const start = x;
+			while (x + 1 < modules.length && modules[y][x + 1]) x++;
+			const length = x - start + 1;
+			path += "M" + (start + quiet) + " " + (y + quiet) + "h" + length + "v1h-" + length + "z";
 		}
-		return d;
+		return path;
 	}
 	// react/components/QrCode/QrCode.ts
-	function QrCode(p) {
+	function QrCode(props) {
+		const { className, label, size: sizeProp, value } = props;
 		const t = useT();
-		const m = react.useMemo(() => {
+		const matrix = react.useMemo(() => {
 			try {
-				return p.value ? qrMatrix(String(p.value)) : null;
-			} catch (e) {
+				return value ? qrMatrix(String(value)) : null;
+			} catch (_unused) {
 				return null;
 			}
-		}, [p.value]);
-		const size = p.size || 192;
-		if (!m) return h("div", {
-			className: cx("gds-qr gds-qr--error", p.className),
+		}, [value]);
+		const size = sizeProp || 192;
+		if (!matrix) return h("div", {
+			className: cx("gds-qr gds-qr--error", className),
 			role: "alert",
 			style: {
-				width: size,
-				height: size
+				height: size,
+				width: size
 			}
 		}, t("pix.qr.error", "Could not draw the QR code"));
-		const n = m.length + 8;
+		const side = matrix.length + 8;
+		const path = qrPath(matrix, 4);
 		return h("svg", {
-			className: cx("gds-qr", p.className),
-			role: "img",
-			"aria-label": p.label || t("pix.qr.label", "QR code"),
-			width: size,
+			"aria-label": label || t("pix.qr.label", "QR code"),
+			className: cx("gds-qr", className),
 			height: size,
-			viewBox: "0 0 " + n + " " + n,
-			shapeRendering: "crispEdges"
+			role: "img",
+			shapeRendering: "crispEdges",
+			viewBox: `0 0 ${side} ${side}`,
+			width: size
 		}, h("rect", {
-			width: n,
-			height: n,
-			fill: "#fff"
+			fill: "#fff",
+			height: side,
+			width: side
 		}), h("path", {
-			d: qrPath(m, 4),
+			d: path,
 			fill: "#111"
 		}));
 	}
 	// react/components/PixPayment/PixPayment.ts
-	function PixPayment(p) {
-		var _built$code;
+	function getPixStatus(status, left) {
+		if (status === "paid") return "paid";
+		if (status === "expired" || left === 0) return "expired";
+		return "waiting";
+	}
+	function PixPayment(props) {
+		const { amount, city, className, description, expiresAt, name, now: nowProp, payload, pixKey, size: sizeProp, status: statusProp, txid, onCopy, onExpire, onRegenerate } = props;
 		const t = useT();
+		const [tickNow, setTickNow] = useState(Date.now);
+		const [isCopied, setCopied] = useState(false);
+		const firedRef = useRef(null);
+		const timerRef = useRef(0);
 		const built = react.useMemo(() => {
-			if (p.payload) return { code: p.payload };
+			if (payload) return { code: payload };
 			try {
-				var _p$pixKey, _p$name, _p$city;
 				return { code: pixPayload({
-					key: (_p$pixKey = p.pixKey) !== null && _p$pixKey !== void 0 ? _p$pixKey : "",
-					name: (_p$name = p.name) !== null && _p$name !== void 0 ? _p$name : "",
-					city: (_p$city = p.city) !== null && _p$city !== void 0 ? _p$city : "",
-					amount: p.amount,
-					txid: p.txid,
-					description: p.description
+					amount,
+					city: city !== null && city !== void 0 ? city : "",
+					description,
+					key: pixKey !== null && pixKey !== void 0 ? pixKey : "",
+					name: name !== null && name !== void 0 ? name : "",
+					txid
 				}) };
-			} catch (e) {
-				return { error: e instanceof Error ? e.message : String(e) };
+			} catch (error) {
+				if (error instanceof Error) return { error: error.message };
+				return { error: String(error) };
 			}
 		}, [
-			p.payload,
-			p.pixKey,
-			p.name,
-			p.city,
-			p.amount,
-			p.txid,
-			p.description
+			payload,
+			pixKey,
+			name,
+			city,
+			amount,
+			txid,
+			description
 		]);
-		const exp = pixTime(p.expiresAt), fixedNow = pixTime(p.now);
-		const [tick, setTick] = useState(Date.now);
-		const left = exp == null ? null : Math.max(0, Math.ceil((exp - (fixedNow != null ? fixedNow : tick)) / 1e3));
-		const status = p.status === "paid" ? "paid" : p.status === "expired" || left === 0 ? "expired" : "waiting";
-		const live = fixedNow == null && exp != null && status === "waiting";
+		const expiry = pixTime(expiresAt);
+		const fixedNow = pixTime(nowProp);
+		const left = expiry === null ? null : Math.max(0, Math.ceil((expiry - (fixedNow !== null && fixedNow !== void 0 ? fixedNow : tickNow)) / 1e3));
+		const status = getPixStatus(statusProp, left);
+		const isFixedClock = fixedNow !== null;
+		const hasExpiry = expiry !== null;
+		const isWaiting = status === "waiting";
+		const isLive = !isFixedClock && hasExpiry && isWaiting;
+		const isTimedOut = left === 0 && statusProp !== "paid";
 		useEffect(() => {
-			if (!live) return;
-			setTick(Date.now());
+			if (!isLive) return;
+			setTickNow(Date.now());
 			const id = setInterval(() => {
-				setTick(Date.now());
+				setTickNow(Date.now());
 			}, 1e3);
 			return () => {
 				clearInterval(id);
 			};
-		}, [live, exp]);
-		const fired = useRef(null);
-		const timedOut = left === 0 && p.status !== "paid";
+		}, [isLive, expiry]);
 		useEffect(() => {
-			if (!timedOut) {
-				fired.current = null;
+			if (!isTimedOut) {
+				firedRef.current = null;
 				return;
 			}
-			if (fired.current === exp) return;
-			fired.current = exp;
-			if (p.onExpire) p.onExpire();
-		}, [timedOut, exp]);
-		const [copied, setCopied] = useState(false);
-		const timer = useRef(0);
-		useEffect(() => {
-			return () => {
-				clearTimeout(timer.current);
-			};
+			if (firedRef.current === expiry) return;
+			firedRef.current = expiry;
+			onExpire === null || onExpire === void 0 || onExpire();
+		}, [isTimedOut, expiry]);
+		useEffect(() => () => {
+			clearTimeout(timerRef.current);
 		}, []);
-		function copy() {
+		function onCopyClick() {
 			const code = built.code;
 			if (code === void 0) return;
 			copyText(code).then((ok) => {
 				if (!ok) return;
 				setCopied(true);
-				clearTimeout(timer.current);
-				timer.current = setTimeout(() => {
+				clearTimeout(timerRef.current);
+				timerRef.current = setTimeout(() => {
 					setCopied(false);
 				}, 1500);
-				if (p.onCopy) p.onCopy(code);
+				onCopy === null || onCopy === void 0 || onCopy(code);
 			});
 		}
-		const size = p.size || 192;
-		const amount = p.amount != null && p.amount !== "" ? PIX_BRL.format(pixRound(p.amount)) : null;
-		let media;
-		if (built.error) media = null;
-		else if (status === "paid") media = h("div", {
-			className: "gds-pix-state is-paid",
-			style: {
-				width: size,
-				height: size
-			}
-		}, h(Icon, {
-			name: "check_circle",
-			size: 48
-		}));
-		else if (status === "expired") media = h("div", {
-			className: "gds-pix-state is-expired",
-			style: {
-				width: size,
-				height: size
-			}
-		}, h(Icon, {
-			name: "warning",
-			size: 48
-		}));
-		else media = h(QrCode, {
-			value: (_built$code = built.code) !== null && _built$code !== void 0 ? _built$code : "",
-			size,
-			label: t("pix.qr.label", "QR code")
-		});
-		const copyLabel = copied ? t("pix.copied", "Copied") : t("pix.copy", "Copy");
-		return h("div", { className: cx("gds-pix", p.className) }, h("div", {
-			className: "gds-pix-box is-" + status,
-			role: "group",
-			"aria-label": t("pix.title", "Pay with Pix")
+		function onCodeFocus(event) {
+			event.target.select();
+		}
+		const size = sizeProp || 192;
+		const amountText = amount != null && amount !== "" ? PIX_BRL.format(pixRound(amount)) : null;
+		const copyLabel = isCopied ? t("pix.copied", "Copied") : t("pix.copy", "Copy");
+		function renderState(stateClass, icon) {
+			return h("div", {
+				className: `gds-pix-state ${stateClass}`,
+				style: {
+					height: size,
+					width: size
+				}
+			}, h(Icon, {
+				name: icon,
+				size: 48
+			}));
+		}
+		function renderMedia() {
+			var _built$code;
+			if (built.error) return null;
+			if (status === "paid") return renderState("is-paid", "check_circle");
+			if (status === "expired") return renderState("is-expired", "warning");
+			return h(QrCode, {
+				label: t("pix.qr.label", "QR code"),
+				size,
+				value: (_built$code = built.code) !== null && _built$code !== void 0 ? _built$code : ""
+			});
+		}
+		const media = renderMedia();
+		const regenerate = h(Button, {
+			size: "sm",
+			onClick: onRegenerate
+		}, t("pix.regenerate", "Generate new code"));
+		return h("div", { className: cx("gds-pix", className) }, h("div", {
+			"aria-label": t("pix.title", "Pay with Pix"),
+			className: `gds-pix-box is-${status}`,
+			role: "group"
 		}, media && h("div", { className: "gds-pix-media" }, media), h("div", { className: "gds-pix-main" }, built.error && h(Alert, {
-			tone: "danger",
-			title: t("pix.error", "Could not build the Pix code")
-		}, built.error), !built.error && h("div", { className: "gds-pix-head" }, amount && h("div", { className: "gds-pix-amountbox" }, h("span", { className: "gds-pix-label" }, t("pix.amount", "Amount to pay")), h("span", { className: "gds-pix-amount" }, amount)), status === "waiting" && left != null && h("div", { className: "gds-pix-countdown" }, h("span", { className: "gds-pix-label" }, t("pix.expiresIn", "Expires in")), h("span", {
+			title: t("pix.error", "Could not build the Pix code"),
+			tone: "danger"
+		}, built.error), !built.error && h("div", { className: "gds-pix-head" }, amountText && h("div", { className: "gds-pix-amountbox" }, h("span", { className: "gds-pix-label" }, t("pix.amount", "Amount to pay")), h("span", { className: "gds-pix-amount" }, amountText)), isWaiting && left != null && h("div", { className: "gds-pix-countdown" }, h("span", { className: "gds-pix-label" }, t("pix.expiresIn", "Expires in")), h("span", {
 			className: "gds-pix-time",
 			role: "timer"
-		}, pixClock(left)))), !built.error && status === "waiting" && h("div", {
+		}, pixClock(left)))), !built.error && isWaiting && h("div", {
 			className: "gds-pix-status",
 			role: "status"
 		}, h(Spinner, {
-			size: "sm",
-			label: ""
+			label: "",
+			size: "sm"
 		}), t("pix.waiting", "Waiting for payment")), !built.error && status === "paid" && h(Alert, {
-			tone: "success",
-			title: t("pix.paid", "Payment received")
+			title: t("pix.paid", "Payment received"),
+			tone: "success"
 		}, t("pix.paidHint", "Your Pix payment was confirmed.")), !built.error && status === "expired" && h(Alert, {
-			tone: "warning",
+			action: regenerate,
 			title: t("pix.expired", "This code expired"),
-			action: h(Button, {
-				size: "sm",
-				onClick: p.onRegenerate
-			}, t("pix.regenerate", "Generate new code"))
-		}, t("pix.expiredHint", "Generate a new code to pay with Pix.")), !built.error && status === "waiting" && h("div", { className: "gds-pix-copy" }, h(InputTextArea, {
+			tone: "warning"
+		}, t("pix.expiredHint", "Generate a new code to pay with Pix.")), !built.error && isWaiting && h("div", { className: "gds-pix-copy" }, h(InputTextArea, {
+			className: "gds-pix-code",
 			label: t("pix.code.label", "Pix copy and paste code"),
-			value: built.code,
 			locked: true,
 			nativeProps: { rows: 4 },
-			className: "gds-pix-code",
-			onFocus: (e) => {
-				e.target.select();
-			}
+			value: built.code,
+			onFocus: onCodeFocus
 		}), h(Button, {
-			icon: copied ? "check" : "content_copy",
-			onClick: copy
+			icon: isCopied ? "check" : "content_copy",
+			onClick: onCopyClick
 		}, copyLabel), h("span", {
 			className: "gds-sr",
 			role: "status"
-		}, copied ? t("pix.copied", "Copied") : "")), !built.error && status === "waiting" && h("div", { className: "gds-pix-steps" }, h("strong", { className: "gds-pix-label" }, t("pix.steps.title", "How to pay")), h("ol", null, h("li", null, t("pix.step1", "Open your bank app and choose Pix.")), h("li", null, t("pix.step2", "Scan the QR code, or choose Pix copy and paste and paste the code.")), h("li", null, t("pix.step3", "Check the amount and confirm the payment.")))))));
+		}, isCopied ? copyLabel : "")), !built.error && isWaiting && h("div", { className: "gds-pix-steps" }, h("strong", { className: "gds-pix-label" }, t("pix.steps.title", "How to pay")), h("ol", null, h("li", null, t("pix.step1", "Open your bank app and choose Pix.")), h("li", null, t("pix.step2", "Scan the QR code, or choose Pix copy and paste and paste the code.")), h("li", null, t("pix.step3", "Check the amount and confirm the payment.")))))));
 	}
 	// react/components/Resizable/Resizable.ts
-	function ResizablePanel(p) {
-		return h(react.Fragment, null, p.children);
+	function getResizableTarget(key, decrementKey, incrementKey, current, step, range) {
+		if (key === decrementKey) return current - step;
+		if (key === incrementKey) return current + step;
+		if (key === "Home") return range.lo;
+		if (key === "End") return range.hi;
+		return null;
 	}
-	function Resizable(p) {
+	function ResizablePanel(props) {
+		const { children } = props;
+		return h(react.Fragment, null, children);
+	}
+	function Resizable(props) {
+		const { children, className, defaultSizes, direction, sizes: sizesProp, step, style, onLayout } = props;
 		const t = useT();
-		const panels = react.Children.toArray(p.children).filter(react.isValidElement);
-		const vertical = p.direction === "vertical", auto = useId();
-		const [sizesProp, setSizes] = useControlled(p.sizes, null);
-		const sizes = sizesProp && sizesProp.length === panels.length ? sizesProp : resizableInit(panels, p.defaultSizes);
+		const panels = react.Children.toArray(children).filter(react.isValidElement);
+		const isVertical = direction === "vertical";
+		const autoId = useId();
+		const [storedSizes, setSizes] = useControlled(sizesProp, null);
+		const sizes = storedSizes && storedSizes.length === panels.length ? storedSizes : resizableInit(panels, defaultSizes);
 		const [dragging, setDragging] = useState(-1);
-		const root = useRef(null), drag = useRef(null);
-		const step = p.step || 5;
-		const lims = panels.map(function(c) {
+		const rootRef = useRef(null);
+		const dragRef = useRef(null);
+		const stepSize = step || 5;
+		const limits = panels.map((panel) => {
+			var _panel$props$maxSize, _panel$props$minSize;
 			return {
-				min: c.props.minSize == null ? 10 : c.props.minSize,
-				max: c.props.maxSize == null ? 100 : c.props.maxSize
+				max: (_panel$props$maxSize = panel.props.maxSize) !== null && _panel$props$maxSize !== void 0 ? _panel$props$maxSize : 100,
+				min: (_panel$props$minSize = panel.props.minSize) !== null && _panel$props$minSize !== void 0 ? _panel$props$minSize : 10
 			};
 		});
 		function commit(next) {
 			setSizes(next);
-			if (p.onLayout) p.onLayout(next.map(function(v) {
-				return Math.round(v * 100) / 100;
-			}));
+			if (onLayout) onLayout(next.map((value) => Math.round(value * 100) / 100));
 		}
-		function onDown(i, e) {
-			if (e.button !== 0 || !root.current) return;
-			const r = root.current.getBoundingClientRect();
+		function onDown(index, event) {
+			const isPrimaryButton = event.button === 0;
+			const root = rootRef.current;
+			if (!isPrimaryButton || !root) return;
+			const rect = root.getBoundingClientRect();
 			try {
-				e.currentTarget.setPointerCapture(e.pointerId);
-			} catch (err) {}
-			e.currentTarget.focus();
-			drag.current = {
-				i,
+				event.currentTarget.setPointerCapture(event.pointerId);
+			} catch (_unused) {}
+			event.currentTarget.focus();
+			dragRef.current = {
+				available: Math.max(1, (isVertical ? rect.height : rect.width) - 2 - (panels.length - 1)),
 				base: sizes.slice(),
-				from: vertical ? e.clientY : e.clientX,
-				avail: Math.max(1, (vertical ? r.height : r.width) - 2 - (panels.length - 1))
+				from: isVertical ? event.clientY : event.clientX,
+				index
 			};
-			setDragging(i);
+			setDragging(index);
 		}
-		function onMove(e) {
-			const d = drag.current;
-			if (!d) return;
-			const delta = ((vertical ? e.clientY : e.clientX) - d.from) / d.avail * 100;
-			commit(resizableSplit(d.base, lims, d.i, d.base[d.i] + delta));
+		function onMove(event) {
+			const drag = dragRef.current;
+			if (!drag) return;
+			const delta = ((isVertical ? event.clientY : event.clientX) - drag.from) / drag.available * 100;
+			commit(resizableSplit(drag.base, limits, drag.index, drag.base[drag.index] + delta));
 		}
-		function onUp(e) {
-			if (!drag.current) return;
-			drag.current = null;
+		function onUp(event) {
+			if (!dragRef.current) return;
+			dragRef.current = null;
 			setDragging(-1);
 			try {
-				e.currentTarget.releasePointerCapture(e.pointerId);
-			} catch (err) {}
+				event.currentTarget.releasePointerCapture(event.pointerId);
+			} catch (_unused2) {}
 		}
-		function onKey(i, e) {
-			const dec = vertical ? "ArrowUp" : "ArrowLeft", inc = vertical ? "ArrowDown" : "ArrowRight";
-			const r = resizableRange(sizes, lims, i);
-			let want;
-			if (e.key === dec) want = sizes[i] - step;
-			else if (e.key === inc) want = sizes[i] + step;
-			else if (e.key === "Home") want = r.lo;
-			else if (e.key === "End") want = r.hi;
-			else return;
-			e.preventDefault();
-			commit(resizableSplit(sizes, lims, i, want));
+		function onKey(index, event) {
+			const decrementKey = isVertical ? "ArrowUp" : "ArrowLeft";
+			const incrementKey = isVertical ? "ArrowDown" : "ArrowRight";
+			const range = resizableRange(sizes, limits, index);
+			const target = getResizableTarget(event.key, decrementKey, incrementKey, sizes[index], stepSize, range);
+			if (target === null) return;
+			event.preventDefault();
+			commit(resizableSplit(sizes, limits, index, target));
 		}
-		const kids = [];
-		panels.forEach(function(c, i) {
-			if (i) {
-				const j = i - 1, r = resizableRange(sizes, lims, j);
-				kids.push(h("div", {
-					key: "h" + j,
+		function getHandleLabel(label) {
+			if (label) return t("resizable.resize", { name: label });
+			return t("resizable.resizePanels");
+		}
+		const nodes = [];
+		for (const [index, panel] of panels.entries()) {
+			if (index > 0) {
+				const handle = index - 1;
+				const range = resizableRange(sizes, limits, handle);
+				nodes.push(h("div", {
+					key: "h" + handle,
+					"aria-controls": autoId + "p" + handle,
+					"aria-label": getHandleLabel(panels[handle].props.label),
+					"aria-orientation": isVertical ? "horizontal" : "vertical",
+					"aria-valuemax": Math.round(range.hi),
+					"aria-valuemin": Math.round(range.lo),
+					"aria-valuenow": Math.round(sizes[handle]),
+					className: cx("gds-resize-handle", dragging === handle && "is-drag"),
 					role: "separator",
 					tabIndex: 0,
-					"aria-orientation": vertical ? "horizontal" : "vertical",
-					"aria-label": panels[j].props.label ? t("resizable.resize", { name: panels[j].props.label }) : t("resizable.resizePanels"),
-					"aria-controls": auto + "p" + j,
-					"aria-valuenow": Math.round(sizes[j]),
-					"aria-valuemin": Math.round(r.lo),
-					"aria-valuemax": Math.round(r.hi),
-					className: cx("gds-resize-handle", dragging === j && "is-drag"),
-					onPointerDown: function(e) {
-						onDown(j, e);
-					},
-					onPointerMove: onMove,
-					onPointerUp: onUp,
-					onPointerCancel: onUp,
+					onKeyDown: (event) => onKey(handle, event),
 					onLostPointerCapture: onUp,
-					onKeyDown: function(e) {
-						onKey(j, e);
-					}
+					onPointerCancel: onUp,
+					onPointerDown: (event) => onDown(handle, event),
+					onPointerMove: onMove,
+					onPointerUp: onUp
 				}));
 			}
-			kids.push(h("div", {
-				key: "p" + i,
-				id: auto + "p" + i,
-				className: cx("gds-resize-panel", c.props.className),
-				style: { flex: sizes[i] + " 1 0px" }
-			}, c.props.children));
-		});
+			nodes.push(h("div", {
+				key: "p" + index,
+				className: cx("gds-resize-panel", panel.props.className),
+				id: autoId + "p" + index,
+				style: { flex: sizes[index] + " 1 0px" }
+			}, panel.props.children));
+		}
 		return h("div", {
-			ref: root,
-			className: cx("gds-resize", vertical ? "gds-resize--v" : "gds-resize--h", dragging >= 0 && "is-drag", p.className),
-			style: p.style
-		}, kids);
+			ref: rootRef,
+			className: cx("gds-resize", isVertical ? "gds-resize--v" : "gds-resize--h", dragging >= 0 && "is-drag", className),
+			style
+		}, nodes);
 	}
 	// react/components/ScheduleToolbar/ScheduleToolbar.ts
-	function ScheduleToolbar(p) {
-		const t = useT(), locale = useLocale(p.locale), view = p.view || "week", ws = p.weekStart || 0, span = p.agendaDays || 14;
-		const d = schedDay(schedDate(p.date) || /* @__PURE__ */ new Date());
-		const views = p.views || [
-			"day",
-			"week",
-			"month",
-			"agenda"
-		];
+	const SCHEDULE_TOOLBAR_VIEWS = [
+		"day",
+		"week",
+		"month",
+		"agenda"
+	];
+	function ScheduleToolbar(props) {
+		const { agendaDays, className, date: dateProp, locale: localeProp, now, view: viewProp, views: viewsProp, weekStart: weekStartProp, onDateChange, onViewChange } = props;
+		const view = viewProp || "week";
+		const views = viewsProp || SCHEDULE_TOOLBAR_VIEWS;
+		const weekStart = weekStartProp || 0;
+		const t = useT();
+		const locale = useLocale(localeProp);
+		const span = agendaDays || 14;
+		const day = schedDay(schedDate(dateProp) || /* @__PURE__ */ new Date());
 		const labels = {
+			agenda: t("schedule.agenda", "Agenda"),
 			day: t("schedule.day", "Day"),
-			week: t("schedule.week", "Week"),
 			month: t("schedule.month", "Month"),
-			agenda: t("schedule.agenda", "Agenda")
+			week: t("schedule.week", "Week")
 		};
 		const range = new Intl.DateTimeFormat(locale, {
 			day: "numeric",
 			month: "short",
 			year: "numeric"
 		});
-		let title;
-		if (view === "day") title = new Intl.DateTimeFormat(locale, {
-			weekday: "long",
-			day: "numeric",
-			month: "long",
-			year: "numeric"
-		}).format(d);
-		else if (view === "month") title = new Intl.DateTimeFormat(locale, {
-			month: "long",
-			year: "numeric"
-		}).format(d);
-		else {
-			const a = view === "week" ? addDays(d, -((d.getDay() - ws + 7) % 7)) : d;
-			title = range.formatRange(a, addDays(a, view === "week" ? 6 : span - 1));
+		function getTitle() {
+			if (view === "day") return new Intl.DateTimeFormat(locale, {
+				day: "numeric",
+				month: "long",
+				weekday: "long",
+				year: "numeric"
+			}).format(day);
+			if (view === "month") return new Intl.DateTimeFormat(locale, {
+				month: "long",
+				year: "numeric"
+			}).format(day);
+			const isWeek = view === "week";
+			const start = isWeek ? addDays(day, -((day.getDay() - weekStart + 7) % 7)) : day;
+			const end = addDays(start, isWeek ? 6 : span - 1);
+			return range.formatRange(start, end);
+		}
+		function getMoved(step) {
+			if (view === "day") return addDays(day, step);
+			if (view === "week") return addDays(day, 7 * step);
+			if (view === "month") return addMonths(day, step);
+			return addDays(day, span * step);
 		}
 		function go(next) {
-			if (p.onDateChange) p.onDateChange(toISO(next));
+			onDateChange === null || onDateChange === void 0 || onDateChange(toISO(next));
 		}
-		function move(n) {
-			go(view === "day" ? addDays(d, n) : view === "week" ? addDays(d, 7 * n) : view === "month" ? addMonths(d, n) : addDays(d, span * n));
+		function onToday() {
+			go(schedDay(schedDate(now) || /* @__PURE__ */ new Date()));
 		}
-		return h("div", { className: cx("gds-sched-bar", p.className) }, h(Group, { label: t("schedule.toolbar", "Calendar navigation") }, h(Button, { onClick: function() {
-			go(schedDay(schedDate(p.now) || /* @__PURE__ */ new Date()));
-		} }, t("schedule.today", "Today")), h(IconButton, {
-			icon: "left",
+		function onPrevious() {
+			go(getMoved(-1));
+		}
+		function onNext() {
+			go(getMoved(1));
+		}
+		function onChange(value) {
+			const next = views.find((item) => item === value);
+			if (next && onViewChange) onViewChange(next);
+		}
+		const title = getTitle();
+		const items = views.map((item) => ({
+			label: labels[item],
+			value: item
+		}));
+		return h("div", { className: cx("gds-sched-bar", className) }, h(Group, { label: t("schedule.toolbar", "Calendar navigation") }, h(Button, { onClick: onToday }, t("schedule.today", "Today")), h(IconButton, {
 			"aria-label": t("schedule.previous", "Previous"),
-			onClick: function() {
-				move(-1);
-			}
+			icon: "left",
+			onClick: onPrevious
 		}), h(IconButton, {
-			icon: "right",
 			"aria-label": t("schedule.next", "Next"),
-			onClick: function() {
-				move(1);
-			}
+			icon: "right",
+			onClick: onNext
 		})), h("h2", {
-			className: "gds-sched-title gds-tnum",
-			"aria-live": "polite"
+			"aria-live": "polite",
+			className: "gds-sched-title gds-tnum"
 		}, title), h(SegmentedControl, {
+			items,
 			label: t("schedule.view", "View"),
 			value: view,
-			items: views.map(function(v) {
-				return {
-					value: v,
-					label: labels[v]
-				};
-			}),
-			onChange: function(v) {
-				const next = views.find(function(x) {
-					return x === v;
-				});
-				if (next && p.onViewChange) p.onViewChange(next);
-			}
+			onChange
 		}));
 	}
 	// react/components/SendMatrix/SendMatrix.ts
-	function SendMatrix(p) {
+	const SEND_MATRIX_HIDDEN_WIDTH = 48;
+	const SEND_MATRIX_KNOB_WIDTH = 168;
+	const SEND_MATRIX_FADER_WIDTH = 216;
+	const SEND_MATRIX_ROW_HEAD_WIDTH = 208;
+	function SendMatrix(props) {
+		const { className, columns, control: controlType, defaultValue: defaultValueProp, label, master, masterLabel: masterLabelProp, rowActions, rows, unit: unitProp, value: valueProp, onChange, onHiddenChange, onMasterChange } = props;
+		const defaultValue = defaultValueProp || {};
+		const unit = unitProp || "percent";
 		const t = useT();
-		const pct = (p.unit || "percent") === "percent", unit = pct ? "percent" : "db";
-		const knob = p.control === "knob";
-		const lo = pct ? 0 : -60, hi = pct ? 100 : 6, step = pct ? 1 : .5;
-		const [value, setValue] = useControlled(p.value, p.defaultValue || {});
-		const cols = p.columns, rows = p.rows;
-		const fmt = (v) => pct ? v + "%" : audioDb(v, lo);
-		const tpl = "minmax(208px,240px) " + cols.map((c) => c.hidden ? "48px" : "minmax(" + (knob ? 168 : 216) + "px,1fr)").join(" ");
-		const minW = 208 + cols.reduce((n, c) => n + (c.hidden ? 48 : knob ? 168 : 216), 0);
-		function cell(r, c) {
-			return value[r.id] && value[r.id][c.id] || {
+		const isPercent = unit === "percent";
+		const faderUnit = isPercent ? "percent" : "db";
+		const isKnob = controlType === "knob";
+		const low = isPercent ? 0 : -60;
+		const high = isPercent ? 100 : 6;
+		const step = isPercent ? 1 : .5;
+		const [value, setValue] = useControlled(valueProp, defaultValue);
+		const columnWidth = isKnob ? SEND_MATRIX_KNOB_WIDTH : SEND_MATRIX_FADER_WIDTH;
+		const template = `minmax(208px,240px) ${columns.map((column) => {
+			if (column.hidden) return `${SEND_MATRIX_HIDDEN_WIDTH}px`;
+			return `minmax(${columnWidth}px,1fr)`;
+		}).join(" ")}`;
+		const minWidth = SEND_MATRIX_ROW_HEAD_WIDTH + columns.reduce((total, column) => {
+			return total + (column.hidden ? SEND_MATRIX_HIDDEN_WIDTH : columnWidth);
+		}, 0);
+		const masterLabel = masterLabelProp || t("smx.master");
+		const tableStyle = {
+			"--cols": template,
+			gridTemplateColumns: template,
+			minWidth: `${minWidth}px`
+		};
+		function formatLevel(level) {
+			if (isPercent) return `${level}%`;
+			return audioDb(level, low);
+		}
+		function getCell(row, column) {
+			var _value$row$id$column$, _value$row$id;
+			return (_value$row$id$column$ = (_value$row$id = value[row.id]) === null || _value$row$id === void 0 ? void 0 : _value$row$id[column.id]) !== null && _value$row$id$column$ !== void 0 ? _value$row$id$column$ : {
 				level: 0,
 				on: false
 			};
 		}
-		function patch(r, c, d) {
-			const next = { ...value }, row = { ...next[r.id] };
-			row[c.id] = {
-				...cell(r, c),
-				...d
+		function patch(row, column, change) {
+			const next = {
+				...value,
+				[row.id]: {
+					...value[row.id],
+					[column.id]: {
+						...getCell(row, column),
+						...change
+					}
+				}
 			};
-			next[r.id] = row;
 			setValue(next);
-			if (p.onChange) p.onChange(next);
+			onChange === null || onChange === void 0 || onChange(next);
 		}
-		function control(label, v, off, onChange, meter) {
-			if (knob) return h(Knob, {
-				size: "sm",
+		function getMeter(row, cell, isOff) {
+			if (isKnob || row.level == null) return;
+			if (isOff) return low;
+			return audioSendMeter(row.level, cell.level, faderUnit, -60);
+		}
+		function renderControl(name, level, isOff, onLevelChange, meter) {
+			if (isKnob) return h(Knob, {
+				"aria-label": name,
+				disabled: isOff,
+				format: formatLevel,
 				layout: "inline",
-				"aria-label": label,
-				min: lo,
-				max: hi,
+				max: high,
+				min: low,
+				size: "sm",
 				step,
-				value: v,
-				disabled: off,
-				format: fmt,
-				onChange
+				value: level,
+				onChange: onLevelChange
 			});
 			return h(Fader, {
-				orientation: "horizontal",
-				unit,
-				label,
-				value: v,
-				disabled: off,
-				onChange,
+				disabled: isOff,
+				label: name,
 				meter,
 				meterProps: {
-					thickness: 6,
+					peak: false,
 					segments: 24,
-					peak: false
-				}
+					thickness: 6
+				},
+				orientation: "horizontal",
+				unit: faderUnit,
+				value: level,
+				onChange: onLevelChange
 			});
 		}
-		function head(c) {
-			const hid = !!c.hidden;
-			const btn = h(IconButton, {
-				variant: "ghost",
-				size: "sm",
-				icon: hid ? "visibility" : "visibility_off",
-				title: t(hid ? "smx.show" : "smx.hide", { column: c.label }),
-				"aria-label": t(hid ? "smx.show" : "smx.hide", { column: c.label }),
-				onClick: () => {
-					if (p.onHiddenChange) p.onHiddenChange(c.id, !hid);
-				}
-			});
+		function renderHead(column) {
+			const isHidden = Boolean(column.hidden);
+			const action = t(isHidden ? "smx.show" : "smx.hide", { column: column.label });
+			function onToggleHidden() {
+				onHiddenChange === null || onHiddenChange === void 0 || onHiddenChange(column.id, !isHidden);
+			}
 			return h("div", {
-				key: c.id,
-				role: "columnheader",
-				className: cx("gds-smx-c gds-smx-head", hid && "is-hidden")
-			}, c.icon && h(Icon, { name: c.icon }), !hid && h("div", { className: "gds-smx-txt" }, h("span", { className: "gds-smx-lab" }, c.label), c.description && h("span", { className: "gds-smx-desc" }, c.description)), hid && h("span", { className: "gds-smx-sr" }, c.label), btn);
+				key: column.id,
+				className: cx("gds-smx-c gds-smx-head", isHidden && "is-hidden"),
+				role: "columnheader"
+			}, column.icon && h(Icon, { name: column.icon }), !isHidden && h("div", { className: "gds-smx-txt" }, h("span", { className: "gds-smx-lab" }, column.label), column.description && h("span", { className: "gds-smx-desc" }, column.description)), isHidden && h("span", { className: "gds-smx-sr" }, column.label), h(IconButton, {
+				"aria-label": action,
+				icon: isHidden ? "visibility" : "visibility_off",
+				size: "sm",
+				title: action,
+				variant: "ghost",
+				onClick: onToggleHidden
+			}));
 		}
-		const master = p.master;
-		const masterLabel = p.masterLabel || t("smx.master");
-		const tableStyle = {
-			gridTemplateColumns: tpl,
-			minWidth: minW + "px",
-			"--cols": tpl
-		};
-		return h("div", { className: cx("gds-smx", p.className) }, h("div", {
-			role: "table",
-			"aria-label": p.label,
+		function renderCell(row, column) {
+			if (column.hidden) return h("div", {
+				key: column.id,
+				className: "gds-smx-c gds-smx-off-col",
+				role: "cell"
+			});
+			const cell = getCell(row, column);
+			const name = t("smx.send", {
+				column: column.label,
+				row: row.label
+			});
+			const isOff = !cell.on || Boolean(row.muted);
+			const meter = getMeter(row, cell, isOff);
+			function onLevelChange(level) {
+				patch(row, column, { level });
+			}
+			function onToggle(on) {
+				patch(row, column, { on });
+			}
+			return h("div", {
+				key: column.id,
+				className: "gds-smx-c gds-smx-cell",
+				role: "cell"
+			}, h("div", { className: cx("gds-smx-ctl", isOff && "is-off") }, renderControl(name, cell.level, isOff, onLevelChange, meter)), h(Toggle, {
+				"aria-label": name,
+				icon: cell.on ? "volume_up" : "volume_off",
+				pressed: cell.on,
+				size: "sm",
+				onChange: onToggle
+			}));
+		}
+		function renderRow(row) {
+			return h("div", {
+				key: row.id,
+				className: cx("gds-smx-r", row.muted && "is-muted"),
+				role: "row"
+			}, h("div", {
+				className: "gds-smx-c gds-smx-rowhead",
+				role: "rowheader"
+			}, row.icon && h("span", {
+				"aria-hidden": true,
+				className: "gds-smx-tile"
+			}, h(Icon, { name: row.icon })), h("div", { className: "gds-smx-txt" }, h("span", { className: "gds-smx-lab" }, row.label), row.description && h("span", { className: "gds-smx-desc" }, row.description), row.level != null && h(Meter, {
+				className: "gds-smx-lvl",
+				label: t("strip.level", { name: row.label }),
+				orientation: "horizontal",
+				peak: false,
+				segments: 24,
+				thickness: 4,
+				value: row.level
+			})), rowActions && h("div", { className: "gds-smx-act" }, rowActions(row))), columns.map((column) => renderCell(row, column)));
+		}
+		function renderMasterCell(masterValues, column) {
+			var _masterValues$column$;
+			if (column.hidden) return h("div", {
+				key: column.id,
+				className: "gds-smx-c gds-smx-off-col",
+				role: "cell"
+			});
+			const name = t("smx.masterOf", {
+				column: column.label,
+				master: masterLabel
+			});
+			function onLevelChange(level) {
+				onMasterChange === null || onMasterChange === void 0 || onMasterChange({
+					...masterValues,
+					[column.id]: level
+				});
+			}
+			return h("div", {
+				key: column.id,
+				className: "gds-smx-c gds-smx-cell",
+				role: "cell"
+			}, h("div", { className: "gds-smx-ctl" }, renderControl(name, (_masterValues$column$ = masterValues[column.id]) !== null && _masterValues$column$ !== void 0 ? _masterValues$column$ : 0, false, onLevelChange)));
+		}
+		function renderMasterRow(masterValues) {
+			return h("div", {
+				className: "gds-smx-r gds-smx-master",
+				role: "row"
+			}, h("div", {
+				className: "gds-smx-c gds-smx-rowhead",
+				role: "rowheader"
+			}, h("span", { className: "gds-smx-lab" }, masterLabel)), columns.map((column) => renderMasterCell(masterValues, column)));
+		}
+		return h("div", { className: cx("gds-smx", className) }, h("div", {
+			"aria-label": label,
 			className: "gds-smx-t",
+			role: "table",
 			style: tableStyle
 		}, h("div", {
-			role: "row",
-			className: "gds-smx-r"
+			className: "gds-smx-r",
+			role: "row"
 		}, h("div", {
-			role: "columnheader",
-			className: "gds-smx-c gds-smx-corner"
-		}, t("smx.source")), cols.map(head)), rows.map((r) => {
-			return h("div", {
-				key: r.id,
-				role: "row",
-				className: cx("gds-smx-r", r.muted && "is-muted")
-			}, h("div", {
-				role: "rowheader",
-				className: "gds-smx-c gds-smx-rowhead"
-			}, r.icon && h("span", {
-				className: "gds-smx-tile",
-				"aria-hidden": true
-			}, h(Icon, { name: r.icon })), h("div", { className: "gds-smx-txt" }, h("span", { className: "gds-smx-lab" }, r.label), r.description && h("span", { className: "gds-smx-desc" }, r.description), r.level != null && h(Meter, {
-				value: r.level,
-				orientation: "horizontal",
-				thickness: 4,
-				segments: 24,
-				peak: false,
-				label: t("strip.level", { name: r.label }),
-				className: "gds-smx-lvl"
-			})), p.rowActions && h("div", { className: "gds-smx-act" }, p.rowActions(r))), cols.map((c) => {
-				if (c.hidden) return h("div", {
-					key: c.id,
-					role: "cell",
-					className: "gds-smx-c gds-smx-off-col"
-				});
-				const v = cell(r, c), label = t("smx.send", {
-					row: r.label,
-					column: c.label
-				}), off = !v.on || !!r.muted;
-				const meter = !knob && r.level != null ? off ? lo : audioSendMeter(r.level, v.level, unit, -60) : void 0;
-				return h("div", {
-					key: c.id,
-					role: "cell",
-					className: "gds-smx-c gds-smx-cell"
-				}, h("div", { className: cx("gds-smx-ctl", off && "is-off") }, control(label, v.level, off, (n) => {
-					patch(r, c, { level: n });
-				}, meter)), h(Toggle, {
-					size: "sm",
-					icon: v.on ? "volume_up" : "volume_off",
-					"aria-label": label,
-					pressed: v.on,
-					onChange: (on) => {
-						patch(r, c, { on });
-					}
-				}));
-			}));
-		}), master != null && h("div", {
-			role: "row",
-			className: "gds-smx-r gds-smx-master"
-		}, h("div", {
-			role: "rowheader",
-			className: "gds-smx-c gds-smx-rowhead"
-		}, h("span", { className: "gds-smx-lab" }, masterLabel)), cols.map((c) => {
-			if (c.hidden) return h("div", {
-				key: c.id,
-				role: "cell",
-				className: "gds-smx-c gds-smx-off-col"
-			});
-			return h("div", {
-				key: c.id,
-				role: "cell",
-				className: "gds-smx-c gds-smx-cell"
-			}, h("div", { className: "gds-smx-ctl" }, control(t("smx.masterOf", {
-				column: c.label,
-				master: masterLabel
-			}), master[c.id] != null ? master[c.id] : 0, false, (n) => {
-				const next = { ...master };
-				next[c.id] = n;
-				if (p.onMasterChange) p.onMasterChange(next);
-			})));
-		}))));
+			className: "gds-smx-c gds-smx-corner",
+			role: "columnheader"
+		}, t("smx.source")), columns.map(renderHead)), rows.map(renderRow), master != null && renderMasterRow(master)));
 	}
 	// react/components/Separator/Separator.ts
-	function Separator(p) {
-		const v = p.orientation === "vertical";
-		return h(v ? "span" : "hr", {
-			className: cx("gds-sep", v && "gds-sep--v", p.className),
-			role: v ? "separator" : void 0,
-			"aria-orientation": v ? "vertical" : void 0
+	function Separator(props) {
+		const { className, orientation } = props;
+		const isVertical = orientation === "vertical";
+		return h(isVertical ? "span" : "hr", {
+			"aria-orientation": isVertical ? "vertical" : void 0,
+			className: cx("gds-sep", isVertical && "gds-sep--v", className),
+			role: isVertical ? "separator" : void 0
 		});
 	}
 	// react/components/Skeleton/Skeleton.ts
-	function Skeleton(p) {
+	function Skeleton(props) {
+		const { className, height, width } = props;
 		return h("span", {
-			className: cx("gds-skeleton", p.className),
+			"aria-hidden": true,
+			className: cx("gds-skeleton", className),
 			style: {
-				width: p.width,
-				height: p.height
-			},
-			"aria-hidden": true
+				height,
+				width
+			}
 		});
 	}
 	// react/components/Sortable/Sortable.ts
-	function Sortable(p) {
+	const SORTABLE_EDGE = 48;
+	function isSortableNeverLocked() {
+		return false;
+	}
+	function getSortableLabel(item) {
+		const source = item;
+		return String(source.label || source.title || source.id);
+	}
+	function getSortableDistance(layout, slot, pointerX, pointerY) {
+		const centerX = slot.x + slot.width / 2;
+		const centerY = slot.y + slot.height / 2;
+		if (layout === "vertical") return Math.abs(centerY - pointerY);
+		if (layout === "horizontal") return Math.abs(centerX - pointerX);
+		return (centerX - pointerX) * (centerX - pointerX) + (centerY - pointerY) * (centerY - pointerY);
+	}
+	function getSortableStep(key, layout, columns) {
+		if (key === "ArrowUp" && layout !== "horizontal") return -columns;
+		if (key === "ArrowDown" && layout !== "horizontal") return columns;
+		if (key === "ArrowLeft" && layout !== "vertical") return -1;
+		if (key === "ArrowRight" && layout !== "vertical") return 1;
+		return 0;
+	}
+	function Sortable(props) {
+		const { className, defaultItems: defaultItemsProp, disabled: isDisabled = false, handle: handleProp, itemLabel, items, label, layout: layoutProp, locked, minWidth, renderItem, onChange } = props;
+		const defaultItems = defaultItemsProp || [];
+		const hasHandle = Boolean(handleProp);
+		const layout = layoutProp || "vertical";
 		const t = useT();
-		const vs = useControlled(p.items, p.defaultItems || []), list = vs[0], setList = vs[1];
-		const ds = useState(null), drag = ds[0], setDrag = ds[1];
-		const ms = useState(""), msg = ms[0], setMsg = ms[1];
+		const [list, setList] = useControlled(items, defaultItems);
 		const auto = useId();
-		const els = useRef({}), prev = useRef({}), slots = useRef([]), dragRef = useRef(null), rootRef = useRef(null);
+		const [drag, setDrag] = useState(null);
+		const [message, setMessage] = useState("");
+		const itemRefs = useRef({});
+		const previousRef = useRef({});
+		const slotsRef = useRef([]);
+		const dragRef = useRef(null);
+		const rootRef = useRef(null);
 		dragRef.current = drag;
 		useHoldGuard(rootRef);
-		const layout = p.layout || "vertical";
-		const name = p.itemLabel || function(it) {
-			const o = it;
-			return String(o.label || o.title || o.id);
-		};
-		const isLocked = p.locked || function() {
-			return false;
-		};
-		const firstLocked = list.findIndex(isLocked), maxOver = firstLocked < 0 ? list.length - 1 : firstLocked - 1;
+		const getName = itemLabel || getSortableLabel;
+		const isLocked = locked || isSortableNeverLocked;
+		const firstLocked = list.findIndex(isLocked);
+		const maxOver = firstLocked < 0 ? list.length - 1 : firstLocked - 1;
 		const order = drag ? moveItem(list, drag.from, drag.over) : list;
-		useIsoLayoutEffect(function() {
-			const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-			const next = {}, sx = window.scrollX, sy = window.scrollY;
-			Object.keys(els.current).forEach(function(id) {
-				const el = els.current[id];
-				const r = el.getBoundingClientRect();
+		useIsoLayoutEffect(() => {
+			const isReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+			const next = {};
+			const scrollX = window.scrollX;
+			const scrollY = window.scrollY;
+			for (const [id, element] of Object.entries(itemRefs.current)) {
+				const box = element.getBoundingClientRect();
+				const isDragged = Boolean(drag && !drag.kb && String(drag.id) === id);
 				next[id] = {
-					x: r.left + sx,
-					y: r.top + sy
+					x: box.left + scrollX,
+					y: box.top + scrollY
 				};
-				const o = prev.current[id];
-				if (!o || reduce || drag && !drag.kb && String(drag.id) === id) return;
-				const dx = o.x - next[id].x, dy = o.y - next[id].y;
-				if (!dx && !dy) return;
-				el.style.transition = "none";
-				el.style.transform = "translate(" + dx + "px," + dy + "px)";
-				el.getBoundingClientRect();
-				el.style.transition = "transform 150ms cubic-bezier(.2,0,0,1)";
-				el.style.transform = "";
-			});
-			prev.current = next;
+				const old = previousRef.current[id];
+				if (!old || isReduced || isDragged) continue;
+				const deltaX = old.x - next[id].x;
+				const deltaY = old.y - next[id].y;
+				if (!deltaX && !deltaY) continue;
+				element.style.transition = "none";
+				element.style.transform = "translate(" + deltaX + "px," + deltaY + "px)";
+				element.getBoundingClientRect();
+				element.style.transition = "transform 150ms cubic-bezier(.2,0,0,1)";
+				element.style.transform = "";
+			}
+			previousRef.current = next;
 			if (drag && drag.kb) {
-				const f = els.current[String(drag.id)], t = f && (f.querySelector(".gds-sort-handle") || f);
-				if (t && document.activeElement !== t) t.focus({ preventScroll: true });
+				const card = itemRefs.current[String(drag.id)];
+				let target = null;
+				if (card) target = card.querySelector(".gds-sort-handle") || card;
+				if (target && document.activeElement !== target) target.focus({ preventScroll: true });
 			}
 		});
 		function measure() {
-			const sx = window.scrollX, sy = window.scrollY;
-			slots.current = list.map(function(it) {
-				const r = els.current[String(it.id)].getBoundingClientRect();
+			const scrollX = window.scrollX;
+			const scrollY = window.scrollY;
+			slotsRef.current = list.map((item) => {
+				const box = itemRefs.current[String(item.id)].getBoundingClientRect();
 				return {
-					x: r.left + sx,
-					y: r.top + sy,
-					w: r.width,
-					h: r.height
+					height: box.height,
+					width: box.width,
+					x: box.left + scrollX,
+					y: box.top + scrollY
 				};
 			});
 		}
-		function target(px, py) {
-			const s = slots.current;
-			let best = 0, bd = 1e400;
-			for (let i = 0; i < s.length; i++) {
-				const cx = s[i].x + s[i].w / 2, cy = s[i].y + s[i].h / 2;
-				const d = layout === "vertical" ? Math.abs(cy - py) : layout === "horizontal" ? Math.abs(cx - px) : (cx - px) * (cx - px) + (cy - py) * (cy - py);
-				if (d < bd) {
-					bd = d;
-					best = i;
+		function getTarget(pointerX, pointerY) {
+			const slots = slotsRef.current;
+			let best = 0;
+			let bestDistance = 1e400;
+			for (let index = 0; index < slots.length; index++) {
+				const distance = getSortableDistance(layout, slots[index], pointerX, pointerY);
+				if (distance < bestDistance) {
+					bestDistance = distance;
+					best = index;
 				}
 			}
 			return Math.min(best, maxOver);
 		}
 		function commit(from, to, item) {
-			if (from !== to) {
-				const next = moveItem(list, from, to);
-				setList(next);
-				if (p.onChange) p.onChange(next);
-				setMsg(t("sortable.moved", {
-					name: name(item),
-					pos: to + 1,
-					n: list.length
-				}));
-			} else setMsg(t("sortable.dropped", { name: name(item) }));
+			if (from === to) {
+				setMessage(t("sortable.dropped", { name: getName(item) }));
+				return;
+			}
+			const next = moveItem(list, from, to);
+			setList(next);
+			onChange === null || onChange === void 0 || onChange(next);
+			setMessage(t("sortable.moved", {
+				n: list.length,
+				name: getName(item),
+				pos: to + 1
+			}));
 		}
-		function onPointerDown(e, item, index) {
-			if (e.button !== 0 || p.disabled) return;
-			if (!p.handle && e.target instanceof Element && e.target.closest("button, a, input, select, textarea, [data-no-drag]")) return;
-			const startX = e.clientX, startY = e.clientY, pid = e.pointerId;
-			let started = false;
-			const r = els.current[String(item.id)].getBoundingClientRect();
-			const hold = dragHold(e, els.current[String(item.id)], !!p.handle);
-			function move(ev) {
-				if (ev.pointerId !== pid) return;
+		function onItemPointerDown(event, item, index) {
+			if (event.button !== 0 || isDisabled) return;
+			const isInteractive = event.target instanceof Element && event.target.closest("button, a, input, select, textarea, [data-no-drag]");
+			if (!hasHandle && isInteractive) return;
+			const startX = event.clientX;
+			const startY = event.clientY;
+			const pointerId = event.pointerId;
+			const card = itemRefs.current[String(item.id)];
+			const cardBox = card.getBoundingClientRect();
+			const hold = dragHold(event, card, hasHandle);
+			let isStarted = false;
+			function onMove(moveEvent) {
+				if (moveEvent.pointerId !== pointerId) return;
 				if (!hold.armed) {
-					if (hold.slipped(ev)) stop();
+					if (hold.slipped(moveEvent)) stop();
 					return;
 				}
-				if (!started) {
-					if (Math.abs(ev.clientX - startX) + Math.abs(ev.clientY - startY) < 5) return;
-					started = true;
+				if (!isStarted) {
+					if (Math.abs(moveEvent.clientX - startX) + Math.abs(moveEvent.clientY - startY) < 5) return;
+					isStarted = true;
 					measure();
 					document.body.classList.add("gds-dragging");
-					setMsg(t("sortable.picked", { name: name(item) }));
+					setMessage(t("sortable.picked", { name: getName(item) }));
 				}
-				ev.preventDefault();
-				if (ev.clientY < 48) window.scrollBy(0, -12);
-				else if (ev.clientY > window.innerHeight - 48) window.scrollBy(0, 12);
-				const over = target(ev.clientX + window.scrollX, ev.clientY + window.scrollY);
+				moveEvent.preventDefault();
+				if (moveEvent.clientY < SORTABLE_EDGE) window.scrollBy(0, -12);
+				else if (moveEvent.clientY > window.innerHeight - SORTABLE_EDGE) window.scrollBy(0, 12);
+				const over = getTarget(moveEvent.clientX + window.scrollX, moveEvent.clientY + window.scrollY);
 				setDrag({
-					id: item.id,
 					from: index,
+					height: cardBox.height,
+					id: item.id,
+					offX: startX - cardBox.left,
+					offY: startY - cardBox.top,
 					over,
-					x: ev.clientX,
-					y: ev.clientY,
-					offX: startX - r.left,
-					offY: startY - r.top,
-					w: r.width,
-					h: r.height
+					width: cardBox.width,
+					x: moveEvent.clientX,
+					y: moveEvent.clientY
 				});
 			}
 			function stop() {
-				window.removeEventListener("pointermove", move);
-				window.removeEventListener("pointerup", up);
-				window.removeEventListener("pointercancel", up);
+				window.removeEventListener("pointermove", onMove);
+				window.removeEventListener("pointerup", onUp);
+				window.removeEventListener("pointercancel", onUp);
 				hold.end();
 			}
-			function up(ev) {
-				if (ev.pointerId !== pid) return;
+			function onUp(upEvent) {
+				if (upEvent.pointerId !== pointerId) return;
 				stop();
 				document.body.classList.remove("gds-dragging");
-				if (!started) return;
-				const d = dragRef.current;
-				if (d) commit(d.from, ev.type === "pointercancel" ? d.from : d.over, item);
+				if (!isStarted) return;
+				const current = dragRef.current;
+				if (current) {
+					const to = upEvent.type === "pointercancel" ? current.from : current.over;
+					commit(current.from, to, item);
+				}
 				setDrag(null);
 			}
-			window.addEventListener("pointermove", move, { passive: false });
-			window.addEventListener("pointerup", up);
-			window.addEventListener("pointercancel", up);
+			window.addEventListener("pointermove", onMove, { passive: false });
+			window.addEventListener("pointerup", onUp);
+			window.addEventListener("pointercancel", onUp);
 		}
-		function onKey(e, item, index) {
-			const d = drag;
-			if (e.key === " " || e.key === "Enter") {
-				if (e.target !== e.currentTarget) return;
-				e.preventDefault();
-				if (d && d.kb) {
-					commit(d.from, d.over, item);
+		function onItemKeyDown(event, item, index) {
+			const current = drag;
+			if (event.key === " " || event.key === "Enter") {
+				if (event.target !== event.currentTarget) return;
+				event.preventDefault();
+				if (current && current.kb) {
+					commit(current.from, current.over, item);
 					setDrag(null);
 				} else {
 					measure();
 					setDrag({
-						id: item.id,
 						from: index,
-						over: index,
-						kb: true
+						id: item.id,
+						kb: true,
+						over: index
 					});
-					setMsg(t("sortable.pickedKeyboard", {
-						name: name(item),
-						pos: index + 1,
-						n: list.length
+					setMessage(t("sortable.pickedKeyboard", {
+						n: list.length,
+						name: getName(item),
+						pos: index + 1
 					}));
 				}
 				return;
 			}
-			if (!d || !d.kb) return;
-			if (e.key === "Escape" || e.key === "Tab") {
-				if (e.key === "Escape") e.preventDefault();
+			if (!current || !current.kb) return;
+			if (event.key === "Escape" || event.key === "Tab") {
+				if (event.key === "Escape") event.preventDefault();
 				setDrag(null);
-				setMsg(t("sortable.cancelled"));
+				setMessage(t("sortable.cancelled"));
 				return;
 			}
-			let cols = 1;
+			let columns = 1;
 			if (layout === "grid") {
-				const s = slots.current;
-				cols = s.filter(function(x) {
-					return Math.abs(x.y - s[0].y) < 1;
-				}).length || 1;
+				const slots = slotsRef.current;
+				columns = slots.filter((slot) => Math.abs(slot.y - slots[0].y) < 1).length || 1;
 			}
-			const step = {
-				ArrowUp: layout === "horizontal" ? 0 : -cols,
-				ArrowDown: layout === "horizontal" ? 0 : cols,
-				ArrowLeft: layout === "vertical" ? 0 : -1,
-				ArrowRight: layout === "vertical" ? 0 : 1
-			}[e.key];
+			const step = getSortableStep(event.key, layout, columns);
 			if (!step) return;
-			e.preventDefault();
-			const over = Math.max(0, Math.min(maxOver, d.over + step));
+			event.preventDefault();
+			const over = Math.max(0, Math.min(maxOver, current.over + step));
 			setDrag({
-				...d,
+				...current,
 				over
 			});
-			setMsg(t("sortable.position", {
-				name: name(item),
-				pos: over + 1,
-				n: list.length
+			setMessage(t("sortable.position", {
+				n: list.length,
+				name: getName(item),
+				pos: over + 1
 			}));
 		}
-		function content(it) {
-			return h("div", { className: "gds-sortable-content" }, p.renderItem ? p.renderItem(it) : name(it));
+		function renderContent(item) {
+			if (renderItem) return h("div", { className: "gds-sortable-content" }, renderItem(item));
+			return h("div", { className: "gds-sortable-content" }, getName(item));
 		}
-		const ptr = drag && !drag.kb ? drag : null;
-		const ghostItem = ptr ? list[ptr.from] : null;
-		return h("div", {
-			ref: rootRef,
-			className: cx("gds-sortable", "gds-sortable--" + layout, p.className),
-			style: layout === "grid" ? { "--gds-min": (p.minWidth || 160) + "px" } : void 0
-		}, h("p", {
-			id: auto + "help",
-			className: "gds-sr"
-		}, t("sortable.help")), h("ul", {
-			className: "gds-sortable-list",
-			"aria-label": p.label
-		}, order.map(function(it) {
-			const id = String(it.id);
-			const idx = list.findIndex(function(x) {
-				return x.id === it.id;
-			});
-			const isDrag = drag && drag.id === it.id;
-			if (isLocked(it)) return h("li", {
+		function renderItemNode(item) {
+			const id = String(item.id);
+			const index = list.findIndex((candidate) => candidate.id === item.id);
+			let activeDrag = null;
+			if (drag && drag.id === item.id) activeDrag = drag;
+			function setRef(element) {
+				if (element) itemRefs.current[id] = element;
+				else delete itemRefs.current[id];
+			}
+			function onPointerDown(event) {
+				onItemPointerDown(event, item, index);
+			}
+			function onKeyDown(event) {
+				onItemKeyDown(event, item, index);
+			}
+			if (isLocked(item)) return h("li", {
 				key: id,
-				ref: function(el) {
-					if (el) els.current[id] = el;
-					else delete els.current[id];
-				},
+				ref: setRef,
 				className: "gds-sortable-item is-locked"
-			}, p.handle && h("span", {
+			}, hasHandle && h("span", {
+				"aria-label": t("sortable.locked"),
 				className: "gds-sort-handle",
-				role: "img",
-				"aria-label": t("sortable.locked")
-			}, h(Icon, { name: "lock" })), content(it));
+				role: "img"
+			}, h(Icon, { name: "lock" })), renderContent(item));
+			let stateClass = "";
+			if (activeDrag) stateClass = activeDrag.kb ? "is-lifted" : "is-placeholder";
 			const handlers = {
-				tabIndex: p.disabled ? -1 : 0,
-				"aria-roledescription": t("sortable.item"),
 				"aria-describedby": auto + "help",
-				"aria-pressed": isDrag && drag.kb ? true : void 0,
-				onPointerDown: function(e) {
-					onPointerDown(e, it, idx);
-				},
-				onKeyDown: function(e) {
-					onKey(e, it, idx);
-				}
+				"aria-pressed": (activeDrag === null || activeDrag === void 0 ? void 0 : activeDrag.kb) ? true : void 0,
+				"aria-roledescription": t("sortable.item"),
+				tabIndex: isDisabled ? -1 : 0,
+				onKeyDown,
+				onPointerDown
 			};
 			return h("li", {
+				...hasHandle ? {} : handlers,
 				key: id,
-				ref: function(el) {
-					if (el) els.current[id] = el;
-					else delete els.current[id];
-				},
-				className: cx("gds-sortable-item", isDrag && (drag.kb ? "is-lifted" : "is-placeholder"), !p.handle && "gds-sortable-grab"),
-				...p.handle ? {} : handlers
-			}, p.handle && h("button", {
-				type: "button",
+				ref: setRef,
+				className: cx("gds-sortable-item", stateClass, !hasHandle && "gds-sortable-grab")
+			}, hasHandle && h("button", {
+				...handlers,
+				"aria-label": t("sortable.reorder", { name: getName(item) }),
 				className: "gds-sort-handle",
-				"aria-label": t("sortable.reorder", { name: name(it) }),
-				...handlers
-			}, h(Icon, { name: "grip" })), content(it));
-		})), ghostItem && ptr && h("div", {
-			className: "gds-sort-ghost",
-			"aria-hidden": true,
-			style: {
-				left: ptr.x - ptr.offX,
-				top: ptr.y - ptr.offY,
-				width: ptr.w,
-				height: ptr.h
-			}
-		}, h("div", { className: "gds-sortable-item" }, p.handle && h("span", { className: "gds-sort-handle" }, h(Icon, { name: "grip" })), content(ghostItem))), h("div", {
+				type: "button"
+			}, h(Icon, { name: "grip" })), renderContent(item));
+		}
+		let pointerDrag = null;
+		let style;
+		if (drag && !drag.kb) pointerDrag = drag;
+		if (layout === "grid") style = { "--gds-min": (minWidth || 160) + "px" };
+		const ghostItem = pointerDrag ? list[pointerDrag.from] : null;
+		return h("div", {
+			ref: rootRef,
+			className: cx("gds-sortable", "gds-sortable--" + layout, className),
+			style
+		}, h("p", {
 			className: "gds-sr",
-			"aria-live": "assertive"
-		}, msg));
+			id: auto + "help"
+		}, t("sortable.help")), h("ul", {
+			"aria-label": label,
+			className: "gds-sortable-list"
+		}, order.map(renderItemNode)), ghostItem && pointerDrag && h("div", {
+			"aria-hidden": true,
+			className: "gds-sort-ghost",
+			style: {
+				height: pointerDrag.height,
+				left: pointerDrag.x - pointerDrag.offX,
+				top: pointerDrag.y - pointerDrag.offY,
+				width: pointerDrag.width
+			}
+		}, h("div", { className: "gds-sortable-item" }, hasHandle && h("span", { className: "gds-sort-handle" }, h(Icon, { name: "grip" })), renderContent(ghostItem))), h("div", {
+			"aria-live": "assertive",
+			className: "gds-sr"
+		}, message));
 	}
 	// react/components/Sparkline/Sparkline.ts
-	function Sparkline(p) {
-		const t = useT(), locale = useLocale(p.locale);
-		const ref = useRef(null), w = chartsWidth(ref);
-		const data = p.data || [], height = p.height || 32, pd = 3;
-		const fmt = p.format || chartsFormat(locale);
-		const lo = Math.min(...data), hi = Math.max(...data);
-		const span = hi - lo || 1, n = data.length;
-		const px = function(i) {
-			return pd + (n < 2 ? 0 : i * (w - 6) / (n - 1));
-		};
-		const py = function(v) {
-			return hi === lo ? height / 2 : height - pd - (v - lo) / span * (height - 6);
-		};
-		const d = data.map(function(v, i) {
-			return (i ? "L" : "M") + px(i).toFixed(1) + " " + py(v).toFixed(1);
+	const SPARKLINE_PADDING = 3;
+	function Sparkline(props) {
+		const { className, data: dataProp, format, height, label, locale: localeProp, showLast } = props;
+		const data = dataProp || [];
+		const t = useT();
+		const locale = useLocale(localeProp);
+		const svgRef = useRef(null);
+		const width = chartsWidth(svgRef);
+		const chartHeight = height || 32;
+		const formatValue = format || chartsFormat(locale);
+		const low = Math.min(...data);
+		const high = Math.max(...data);
+		const span = high - low || 1;
+		const count = data.length;
+		const last = data[count - 1];
+		const prefix = label ? label + ": " : "";
+		let text = t("charts.noData");
+		function px(index) {
+			if (count < 2) return SPARKLINE_PADDING;
+			return SPARKLINE_PADDING + index * (width - 6) / (count - 1);
+		}
+		function py(value) {
+			if (high === low) return chartHeight / 2;
+			return chartHeight - SPARKLINE_PADDING - (value - low) / span * (chartHeight - 6);
+		}
+		const path = data.map((value, index) => {
+			return (index === 0 ? "M" : "L") + px(index).toFixed(1) + " " + py(value).toFixed(1);
 		}).join("");
-		const last = data[n - 1];
-		const summary = (p.label ? p.label + ": " : "") + (n ? t("charts.sparkline", {
-			n,
-			last: fmt(last),
-			lowest: fmt(lo),
-			highest: fmt(hi)
-		}) : t("charts.noData"));
+		if (count) text = t("charts.sparkline", {
+			highest: formatValue(high),
+			last: formatValue(last),
+			lowest: formatValue(low),
+			n: count
+		});
+		const lastText = count > 0 ? formatValue(last) : "";
 		return h("span", {
-			className: cx("gds-spark", p.className),
-			role: "img",
-			"aria-label": summary
+			"aria-label": prefix + text,
+			className: cx("gds-spark", className),
+			role: "img"
 		}, h("svg", {
-			ref,
+			ref: svgRef,
+			"aria-hidden": true,
 			className: "gds-spark-svg",
-			height,
-			"aria-hidden": true
-		}, w > 0 && n > 0 && h(react.Fragment, null, h("path", {
-			d,
-			className: "gds-spark-line"
-		}), p.showLast && h("rect", {
-			x: px(n - 1) - 2.5,
-			y: py(last) - 2.5,
-			width: 5,
+			height: chartHeight
+		}, width > 0 && count > 0 && h(react.Fragment, null, h("path", {
+			className: "gds-spark-line",
+			d: path
+		}), showLast && h("rect", {
+			fill: "var(--gds-ink)",
 			height: 5,
-			fill: "var(--gds-ink)"
-		}))), p.showLast && n > 0 && h("span", {
-			className: "gds-spark-val",
-			"aria-hidden": true
-		}, fmt(last)));
+			width: 5,
+			x: px(count - 1) - 2.5,
+			y: py(last) - 2.5
+		}))), showLast && count > 0 && h("span", {
+			"aria-hidden": true,
+			className: "gds-spark-val"
+		}, lastText));
 	}
 	// react/components/Spectrum/Spectrum.ts
-	function Spectrum(p) {
+	function getSpectrumFrequency(frequency) {
+		if (frequency >= 1e3) return `${(frequency / 1e3).toFixed(1)} kHz`;
+		return `${Math.round(frequency)} Hz`;
+	}
+	function Spectrum(props) {
+		const { analyser, bands, bins: binsProp, className, fMax, fMin, height, label, max: maxProp, min: minProp, mode, sampleRate } = props;
 		const t = useT();
-		const min = p.min != null ? p.min : -80, max = p.max != null ? p.max : 0;
-		const line = p.mode === "line";
+		const min = minProp !== null && minProp !== void 0 ? minProp : -80;
+		const max = maxProp !== null && maxProp !== void 0 ? maxProp : 0;
+		const isLine = mode === "line";
 		const [live, setLive] = useState(null);
-		const root = useRef(null);
-		const an = p.analyser;
+		const rootRef = useRef(null);
 		useEffect(() => {
-			if (!an) {
+			if (!analyser) {
 				setLive(null);
 				return;
 			}
-			const buf = new Float32Array(an.frequencyBinCount);
+			const element = rootRef.current;
+			if (!element) return;
+			const source = analyser;
+			const buffer = new Float32Array(source.frequencyBinCount);
 			let raf = 0;
 			function frame() {
-				an.getFloatFrequencyData(buf);
+				source.getFloatFrequencyData(buffer);
 				setLive({
-					bins: Array.from(buf),
-					rate: an.context.sampleRate
+					bins: Array.from(buffer),
+					rate: source.context.sampleRate
 				});
 				raf = requestAnimationFrame(frame);
 			}
-			const stop = audioVisible(root.current, (on) => {
-				if (on && !raf) raf = requestAnimationFrame(frame);
-				if (!on && raf) {
+			const stop = audioVisible(element, (isVisible) => {
+				if (isVisible && !raf) raf = requestAnimationFrame(frame);
+				if (!isVisible && raf) {
 					cancelAnimationFrame(raf);
 					raf = 0;
 				}
@@ -13681,1223 +15527,1521 @@
 				stop();
 				cancelAnimationFrame(raf);
 			};
-		}, [an]);
-		const bins = live ? live.bins : p.bins || [], rate = live ? live.rate : p.sampleRate || 48e3;
-		const fmin = p.fMin || 20, fmax = Math.min(p.fMax || 2e4, rate / 2);
-		const n = p.bands || (line ? 120 : 48);
-		const vals = bins.length > 1 ? audioBands(bins, rate, n, fmin, fmax, min) : [];
+		}, [analyser]);
+		const bins = live ? live.bins : binsProp || [];
+		const rate = live ? live.rate : sampleRate || 48e3;
+		const fmin = fMin || 20;
+		const fmax = Math.min(fMax || 2e4, rate / 2);
+		const count = bands || (isLine ? 120 : 48);
+		const values = bins.length > 1 ? audioBands(bins, rate, count, fmin, fmax, min) : [];
 		const span = Math.log(fmax / fmin);
-		const px = (f) => Math.log(f / fmin) / span;
-		const fr = (v) => audioClamp((v - min) / (max - min), 0, 1);
-		let hi = 0;
-		vals.forEach((v, i) => {
-			if (v > vals[hi]) hi = i;
+		const hasValues = values.length > 0;
+		let highest = 0;
+		for (let index = 0; index < values.length; index++) if (values[index] > values[highest]) highest = index;
+		function getX(frequency) {
+			return Math.log(frequency / fmin) / span;
+		}
+		function getFraction(level) {
+			return audioClamp((level - min) / (max - min), 0, 1);
+		}
+		const peakFrequency = hasValues ? fmin * Math.pow(fmax / fmin, (highest + .5) / count) : 0;
+		let summary = t("spectrum.none");
+		if (hasValues && values[highest] > min) summary = t("spectrum.peak", {
+			freq: getSpectrumFrequency(peakFrequency),
+			level: audioDb(values[highest], min - 1)
 		});
-		const peakF = vals.length ? fmin * Math.pow(fmax / fmin, (hi + .5) / n) : 0;
-		const summary = vals.length && vals[hi] > min ? t("spectrum.peak", {
-			freq: peakF >= 1e3 ? (peakF / 1e3).toFixed(1) + " kHz" : Math.round(peakF) + " Hz",
-			level: audioDb(vals[hi], min - 1)
-		}) : t("spectrum.none");
 		const freqs = [
 			100,
 			1e3,
 			1e4
-		].filter((f) => f > fmin && f < fmax);
+		].filter((freq) => freq > fmin && freq < fmax);
 		const rows = [];
-		for (let d = max; d >= min; d -= 20) rows.push(d);
-		let shape;
-		if (line) shape = vals.length ? h("polyline", {
-			className: "gds-spec-line",
-			fill: "none",
-			points: vals.map((v, i) => ((i + .5) / n * 1e3).toFixed(1) + "," + ((1 - fr(v)) * 100).toFixed(2)).join(" ")
-		}) : null;
-		else shape = vals.map((v, i) => {
-			const f = fr(v) * 100;
+		for (let level = max; level >= min; level -= 20) rows.push(level);
+		function formatPoint(level, index) {
+			return `${((index + .5) / count * 1e3).toFixed(1)},${((1 - getFraction(level)) * 100).toFixed(2)}`;
+		}
+		function renderBar(level, index) {
+			const fraction = getFraction(level) * 100;
 			return h("rect", {
-				key: i,
+				key: index,
 				className: "gds-spec-bar",
-				x: (i * 1e3 / n + .75).toFixed(2),
-				width: (1e3 / n - 1.5).toFixed(2),
-				y: (100 - f).toFixed(2),
-				height: f.toFixed(2)
+				height: fraction.toFixed(2),
+				width: (1e3 / count - 1.5).toFixed(2),
+				x: (index * 1e3 / count + .75).toFixed(2),
+				y: (100 - fraction).toFixed(2)
 			});
-		});
-		const style = { "--h": (p.height || 160) + "px" };
+		}
+		function renderShape() {
+			if (!isLine) return values.map(renderBar);
+			if (!hasValues) return null;
+			return h("polyline", {
+				className: "gds-spec-line",
+				fill: "none",
+				points: values.map(formatPoint).join(" ")
+			});
+		}
+		function renderRowLabel(level) {
+			return h("span", {
+				key: level,
+				style: { top: `${(1 - getFraction(level)) * 100}%` }
+			}, level);
+		}
+		function renderRowLine(level) {
+			const y = (1 - getFraction(level)) * 100;
+			return h("line", {
+				key: `y${level}`,
+				className: "gds-spec-grid",
+				x1: 0,
+				x2: 1e3,
+				y1: y,
+				y2: y
+			});
+		}
+		function renderFreqLine(freq) {
+			const x = getX(freq) * 1e3;
+			return h("line", {
+				key: `x${freq}`,
+				className: "gds-spec-grid",
+				x1: x,
+				x2: x,
+				y1: 0,
+				y2: 100
+			});
+		}
+		function renderFreqLabel(freq) {
+			return h("span", {
+				key: freq,
+				style: { left: `${getX(freq) * 100}%` }
+			}, freq >= 1e3 ? `${freq / 1e3}k` : freq);
+		}
+		const style = { "--h": `${height || 160}px` };
+		const shape = renderShape();
 		return h("div", {
-			ref: root,
-			role: "img",
+			ref: rootRef,
 			"aria-label": t("spectrum.summary", {
-				label: p.label || t("spectrum.label"),
+				label: label || t("spectrum.label"),
 				summary
 			}),
-			className: cx("gds-spec", p.className),
+			className: cx("gds-spec", className),
+			role: "img",
 			style
 		}, h("div", {
-			className: "gds-spec-y",
-			"aria-hidden": true
-		}, rows.map((d) => {
-			return h("span", {
-				key: d,
-				style: { top: (1 - fr(d)) * 100 + "%" }
-			}, d);
-		})), h("div", {
-			className: "gds-spec-plot",
-			"aria-hidden": true
+			"aria-hidden": true,
+			className: "gds-spec-y"
+		}, rows.map(renderRowLabel)), h("div", {
+			"aria-hidden": true,
+			className: "gds-spec-plot"
 		}, h("svg", {
-			viewBox: "0 0 1000 100",
+			focusable: "false",
 			preserveAspectRatio: "none",
-			focusable: "false"
-		}, rows.map((d) => h("line", {
-			key: "y" + d,
-			className: "gds-spec-grid",
-			x1: 0,
-			x2: 1e3,
-			y1: (1 - fr(d)) * 100,
-			y2: (1 - fr(d)) * 100
-		})), freqs.map((f) => h("line", {
-			key: "x" + f,
-			className: "gds-spec-grid",
-			x1: px(f) * 1e3,
-			x2: px(f) * 1e3,
-			y1: 0,
-			y2: 100
-		})), shape)), h("div", {
-			className: "gds-spec-x",
-			"aria-hidden": true
-		}, freqs.map((f) => {
-			return h("span", {
-				key: f,
-				style: { left: px(f) * 100 + "%" }
-			}, f >= 1e3 ? f / 1e3 + "k" : f);
-		})));
+			viewBox: "0 0 1000 100"
+		}, rows.map(renderRowLine), freqs.map(renderFreqLine), shape)), h("div", {
+			"aria-hidden": true,
+			className: "gds-spec-x"
+		}, freqs.map(renderFreqLabel)));
 	}
 	// react/components/Stat/Stat.ts
 	const STAT_ICON = {
-		up: "arrow_upward",
 		down: "arrow_downward",
-		flat: "remove"
+		flat: "remove",
+		up: "arrow_upward"
 	};
-	function Stat(p) {
+	function getStatTone(trend, good) {
+		if (trend === "flat") return "neutral";
+		if (trend === good) return "success";
+		return "danger";
+	}
+	function Stat(props) {
+		const { caption, className, delta, good: goodProp, label, sparkline, tone, trend: trendProp, value } = props;
+		const good = goodProp || "up";
+		const trend = trendProp || "flat";
 		const t = useT();
-		const trend = p.trend || "flat", good = p.good || "up";
-		const tone = p.tone || (trend === "flat" ? "neutral" : trend === good ? "success" : "danger");
-		const dir = trend === "up" ? t("extras.stat.up", "Up") : trend === "down" ? t("extras.stat.down", "Down") : t("extras.stat.flat", "No change");
-		return h("div", { className: cx("gds-card gds-stat", p.className) }, h("p", { className: "gds-stat-label" }, p.label), h("div", { className: "gds-stat-value" }, p.value), (p.delta || p.caption) && h("div", { className: "gds-stat-meta" }, p.delta && h(Badge, { tone }, h(Icon, {
+		const statTone = tone || getStatTone(trend, good);
+		const direction = {
+			down: t("extras.stat.down", "Down"),
+			flat: t("extras.stat.flat", "No change"),
+			up: t("extras.stat.up", "Up")
+		}[trend];
+		return h("div", { className: cx("gds-card gds-stat", className) }, h("p", { className: "gds-stat-label" }, label), h("div", { className: "gds-stat-value" }, value), (delta || caption) && h("div", { className: "gds-stat-meta" }, delta && h(Badge, { tone: statTone }, h(Icon, {
 			name: STAT_ICON[trend],
 			size: 12
-		}), h("span", { className: "gds-sr" }, dir + " "), p.delta), p.caption && h("span", { className: "gds-stat-caption" }, p.caption)), p.sparkline && h("div", { className: "gds-stat-spark" }, p.sparkline));
+		}), h("span", { className: "gds-sr" }, direction + " "), delta), caption && h("span", { className: "gds-stat-caption" }, caption)), sparkline && h("div", { className: "gds-stat-spark" }, sparkline));
 	}
 	// react/components/Stepper/Stepper.ts
-	function Stepper(p) {
+	function getStepperState(step, index, current) {
+		if (step.error) return "error";
+		if (index < current) return "complete";
+		if (index === current) return "current";
+		return "upcoming";
+	}
+	function renderStepperMark(state, index) {
+		if (state === "complete") return h(Icon, { name: "check" });
+		if (state === "error") return h(Icon, { name: "danger" });
+		return index + 1;
+	}
+	function Stepper(props) {
+		const { className, current: currentProp, label, orientation, steps: stepsProp, onStepClick } = props;
+		const steps = stepsProp || [];
 		const t = useT();
-		const steps = p.steps || [], cur = p.current || 0;
-		const vertical = p.orientation === "vertical";
+		const current = currentProp || 0;
 		return h("ol", {
-			className: cx("gds-stepper", vertical && "gds-stepper--v", p.className),
-			"aria-label": p.label
-		}, steps.map(function(s, i) {
-			const state = s.error ? "error" : i < cur ? "complete" : i === cur ? "current" : "upcoming";
-			const onStepClick = p.onStepClick;
-			const icon = state === "complete" ? h(Icon, { name: "check" }) : state === "error" ? h(Icon, { name: "danger" }) : i + 1;
+			"aria-label": label,
+			className: cx("gds-stepper", orientation === "vertical" && "gds-stepper--v", className)
+		}, steps.map((step, index) => {
+			const state = getStepperState(step, index, current);
+			const isCurrent = index === current;
+			const isComplete = state === "complete";
+			const isError = state === "error";
 			const body = [h("span", {
 				key: "i",
 				className: "gds-step-mark gds-tnum"
-			}, icon), h("span", {
+			}, renderStepperMark(state, index)), h("span", {
 				key: "t",
 				className: "gds-step-text"
-			}, h("span", { className: "gds-step-label" }, s.label), s.description && h("span", { className: "gds-step-desc" }, s.description), (state === "complete" || state === "error") && h("span", { className: "gds-sr" }, t(state === "error" ? "stepper.error" : "stepper.complete")))];
+			}, h("span", { className: "gds-step-label" }, step.label), step.description && h("span", { className: "gds-step-desc" }, step.description), (isComplete || isError) && h("span", { className: "gds-sr" }, t(isError ? "stepper.error" : "stepper.complete")))];
+			function onClick() {
+				onStepClick === null || onStepClick === void 0 || onStepClick(index);
+			}
+			function renderContent() {
+				if (onStepClick && index < current) return h("button", {
+					className: "gds-step-in",
+					type: "button",
+					onClick
+				}, body);
+				return h("div", { className: "gds-step-in" }, body);
+			}
 			return h("li", {
-				key: i,
-				className: cx("gds-step", "is-" + state, state === "error" && i === cur && "is-current"),
-				"aria-current": i === cur ? "step" : void 0
-			}, onStepClick && i < cur ? h("button", {
-				type: "button",
-				className: "gds-step-in",
-				onClick: function() {
-					onStepClick(i);
-				}
-			}, body) : h("div", { className: "gds-step-in" }, body));
+				key: index,
+				"aria-current": isCurrent ? "step" : void 0,
+				className: cx("gds-step", `is-${state}`, isError && isCurrent && "is-current")
+			}, renderContent());
 		}));
 	}
 	// react/components/TabBar/TabBar.ts
-	function mobileCount(n) {
-		return n > 99 ? "99+" : String(n);
+	function getTabBarCount(count) {
+		if (count > 99) return "99+";
+		return String(count);
 	}
-	function TabBar(p) {
+	function getTabBarTarget(key, elements, index) {
+		if (key === "ArrowRight") return elements[(index + 1) % elements.length];
+		if (key === "ArrowLeft") return elements[(index - 1 + elements.length) % elements.length];
+		if (key === "Home") return elements[0];
+		if (key === "End") return elements[elements.length - 1];
+		return null;
+	}
+	function TabBar(props) {
+		var _items$;
+		const { className, defaultValue, fixed, items: itemsProp, label, value: valueProp, onChange } = props;
+		const items = itemsProp || [];
 		const t = useT();
-		const items = p.items || [];
-		const [value, setValue] = useControlled(p.value, p.defaultValue != null ? p.defaultValue : items[0] && items[0].value);
-		function pick(v) {
-			setValue(v);
-			if (p.onChange) p.onChange(v);
+		const [value, setValue] = useControlled(valueProp, defaultValue !== null && defaultValue !== void 0 ? defaultValue : (_items$ = items[0]) === null || _items$ === void 0 ? void 0 : _items$.value);
+		function onSelect(next) {
+			setValue(next);
+			onChange === null || onChange === void 0 || onChange(next);
 		}
-		function onKey(e) {
-			const els = Array.from(e.currentTarget.querySelectorAll(".gds-mob-tab:not(:disabled)"));
-			const i = els.findIndex(function(el) {
-				return el === document.activeElement;
+		function onKeyDown(event) {
+			const elements = Array.from(event.currentTarget.querySelectorAll(".gds-mob-tab:not(:disabled)"));
+			const index = elements.findIndex((element) => {
+				return element === document.activeElement;
 			});
-			let n = null;
-			if (e.key === "ArrowRight") n = els[(i + 1) % els.length];
-			else if (e.key === "ArrowLeft") n = els[(i - 1 + els.length) % els.length];
-			else if (e.key === "Home") n = els[0];
-			else if (e.key === "End") n = els[els.length - 1];
-			if (!n) return;
-			e.preventDefault();
-			n.focus();
+			const target = getTabBarTarget(event.key, elements, index);
+			if (!target) return;
+			event.preventDefault();
+			target.focus();
 		}
-		return h("nav", {
-			"aria-label": p.label || t("mobile.tabbar.label", "Main navigation"),
-			className: cx("gds-mob-tabbar", p.fixed === false && "is-static", p.className),
-			onKeyDown: onKey
-		}, h("ul", { className: "gds-mob-tabs" }, items.slice(0, 5).map(function(it) {
-			const on = it.value === value;
-			const count = it.badge && it.badge > 0 ? it.badge : 0;
-			const props = {
-				className: cx("gds-mob-tab", on && "is-on"),
-				disabled: it.disabled,
-				"aria-current": on ? "page" : void 0,
-				tabIndex: on || value == null && it === items[0] ? 0 : -1,
-				"aria-label": count ? it.label + ", " + (it.badgeLabel || count) : void 0,
-				onClick: function(e) {
-					pick(it.value);
-					if (it.onClick) it.onClick(e);
-				}
+		function renderItem(item) {
+			var _item$badge;
+			const isOn = item.value === value;
+			const badge = (_item$badge = item.badge) !== null && _item$badge !== void 0 ? _item$badge : 0;
+			const count = badge > 0 ? badge : 0;
+			const isFirst = (value === void 0 || value === null) && item === items[0];
+			function onClick(event) {
+				var _item$onClick;
+				onSelect(item.value);
+				(_item$onClick = item.onClick) === null || _item$onClick === void 0 || _item$onClick.call(item, event);
+			}
+			const itemProps = {
+				"aria-current": isOn ? "page" : void 0,
+				"aria-label": count ? `${item.label}, ${item.badgeLabel || count}` : void 0,
+				className: cx("gds-mob-tab", isOn && "is-on"),
+				disabled: item.disabled,
+				tabIndex: isOn || isFirst ? 0 : -1,
+				onClick
 			};
 			const inner = [h("span", {
 				key: "i",
 				className: "gds-mob-tab-icon"
 			}, h(Icon, {
-				name: it.icon,
+				name: item.icon,
 				size: 24
 			}), count > 0 && h("span", {
-				className: "gds-mob-tab-badge",
-				"aria-hidden": true
-			}, mobileCount(count))), h("span", {
+				"aria-hidden": true,
+				className: "gds-mob-tab-badge"
+			}, getTabBarCount(count))), h("span", {
 				key: "l",
 				className: "gds-mob-tab-label"
-			}, it.label)];
-			return h("li", {
-				key: it.value,
-				className: "gds-mob-tabs-item"
-			}, it.href ? h("a", {
-				href: it.href,
-				...props
-			}, inner) : h("button", {
+			}, item.label)];
+			let control;
+			if (item.href) control = h("a", {
+				href: item.href,
+				...itemProps
+			}, inner);
+			else control = h("button", {
 				type: "button",
-				...props
-			}, inner));
-		})));
+				...itemProps
+			}, inner);
+			return h("li", {
+				key: item.value,
+				className: "gds-mob-tabs-item"
+			}, control);
+		}
+		return h("nav", {
+			"aria-label": label || t("mobile.tabbar.label", "Main navigation"),
+			className: cx("gds-mob-tabbar", fixed === false && "is-static", className),
+			onKeyDown
+		}, h("ul", { className: "gds-mob-tabs" }, items.slice(0, 5).map(renderItem)));
 	}
 	// react/components/ToggleGroup/ToggleGroup.ts
-	function ToggleGroup(p) {
-		const multi = p.type !== "single";
-		const [value, setValue] = useControlled(p.value, p.defaultValue != null ? p.defaultValue : multi ? [] : null);
-		function isOn(v) {
-			return multi ? (Array.isArray(value) ? value : []).indexOf(v) >= 0 : value === v;
+	function getToggleGroupValues(value) {
+		if (Array.isArray(value)) return value;
+		return [];
+	}
+	function ToggleGroup(props) {
+		var _props$defaultValue;
+		const { className, items: itemsProp, label, size: sizeProp } = props;
+		const items = itemsProp || [];
+		const size = sizeProp || "md";
+		const isMultiple = props.type !== "single";
+		const fallback = isMultiple ? [] : null;
+		const [value, setValue] = useControlled(props.value, (_props$defaultValue = props.defaultValue) !== null && _props$defaultValue !== void 0 ? _props$defaultValue : fallback);
+		function isOn(itemValue) {
+			if (isMultiple) return getToggleGroupValues(value).includes(itemValue);
+			return value === itemValue;
 		}
-		function toggle(v) {
-			if (p.type === "single") {
-				const nv = isOn(v) ? null : v;
-				setValue(nv);
-				if (p.onChange) p.onChange(nv);
-			} else {
-				const cur = Array.isArray(value) ? value : [];
-				const nv = isOn(v) ? cur.filter((x) => x !== v) : cur.concat(v);
-				setValue(nv);
-				if (p.onChange) p.onChange(nv);
+		function toggle(itemValue) {
+			var _props$onChange2;
+			if (props.type === "single") {
+				var _props$onChange;
+				const nextValue = isOn(itemValue) ? null : itemValue;
+				setValue(nextValue);
+				(_props$onChange = props.onChange) === null || _props$onChange === void 0 || _props$onChange.call(props, nextValue);
+				return;
 			}
+			const current = getToggleGroupValues(value);
+			const nextValue = isOn(itemValue) ? current.filter((currentValue) => currentValue !== itemValue) : current.concat(itemValue);
+			setValue(nextValue);
+			(_props$onChange2 = props.onChange) === null || _props$onChange2 === void 0 || _props$onChange2.call(props, nextValue);
 		}
 		return h("div", {
-			role: "group",
-			"aria-label": p.label,
-			className: cx("gds-group", p.className)
-		}, (p.items || []).map((it) => {
+			"aria-label": label,
+			className: cx("gds-group", className),
+			role: "group"
+		}, items.map((item) => {
+			function onClick() {
+				toggle(item.value);
+			}
 			return h("button", {
-				key: it.value,
+				key: item.value,
+				"aria-label": item.label ? void 0 : item["aria-label"],
+				"aria-pressed": isOn(item.value),
+				className: cx("gds-btn gds-toggle", `gds-btn--${size}`, !item.label && "gds-btn--icon"),
+				disabled: item.disabled,
 				type: "button",
-				"aria-pressed": isOn(it.value),
-				disabled: it.disabled,
-				"aria-label": it.label ? void 0 : it["aria-label"],
-				className: cx("gds-btn gds-toggle", "gds-btn--" + (p.size || "md"), !it.label && "gds-btn--icon"),
-				onClick: () => {
-					toggle(it.value);
-				}
-			}, it.icon && h(Icon, { name: it.icon }), it.label);
+				onClick
+			}, item.icon && h(Icon, { name: item.icon }), item.label);
 		}));
 	}
 	// react/components/Table/Table.ts
-	function checkBox() {
+	const TABLE_CONTEXT = react.createContext(null);
+	const TABLE_ARIA_SORT = {
+		asc: "ascending",
+		desc: "descending"
+	};
+	const TABLE_MIN_WIDTH = 48;
+	const TABLE_OVERSCAN = 6;
+	const TABLE_SELECT_WIDTH = 40;
+	const TABLE_VIEWPORT_HEIGHT = 400;
+	function isTableRowId(value) {
+		return typeof value === "string" || typeof value === "number";
+	}
+	function getTableRowId(row, index) {
+		const { id } = row;
+		if (isTableRowId(id)) return id;
+		return index;
+	}
+	function getTableMinWidth(column) {
+		var _column$minWidth;
+		return (_column$minWidth = column.minWidth) !== null && _column$minWidth !== void 0 ? _column$minWidth : TABLE_MIN_WIDTH;
+	}
+	function getTableMaxWidth(column) {
+		var _column$maxWidth;
+		return (_column$maxWidth = column.maxWidth) !== null && _column$maxWidth !== void 0 ? _column$maxWidth : 1e400;
+	}
+	function getTableSortValue(row, column, key) {
+		if (column === null || column === void 0 ? void 0 : column.sortValue) return column.sortValue(row);
+		return row[key];
+	}
+	function compareTableValues(first, second) {
+		if (typeof first === "number" && typeof second === "number") return first - second;
+		return String(first).localeCompare(String(second), void 0, { numeric: true });
+	}
+	function getTableCellContent(column, row) {
+		if (column.render) return column.render(row);
+		return row[column.key];
+	}
+	function getTableHeaderWidths(root, shouldRound) {
+		const widths = {};
+		const headers = root.querySelectorAll("thead th[data-col]");
+		for (const header of headers) {
+			var _header$getAttribute;
+			const key = (_header$getAttribute = header.getAttribute("data-col")) !== null && _header$getAttribute !== void 0 ? _header$getAttribute : "";
+			const { width } = header.getBoundingClientRect();
+			widths[key] = shouldRound ? Math.round(width) : width;
+		}
+		return widths;
+	}
+	function getTableResizeWidth(key, current, step, column) {
+		const max = getTableMaxWidth(column);
+		if (key === "ArrowRight") return current + step;
+		if (key === "ArrowLeft") return current - step;
+		if (key === "Home") return getTableMinWidth(column);
+		if (key === "End" && max !== 1e400) return max;
+		return null;
+	}
+	function getTableSingleValue(value) {
+		return Array.isArray(value) ? void 0 : value;
+	}
+	function getTableMultiValue(value) {
+		return Array.isArray(value) ? value : void 0;
+	}
+	function renderTableCheckBox() {
 		return h("span", {
-			className: "gds-check-box",
-			"aria-hidden": true
+			"aria-hidden": true,
+			className: "gds-check-box"
 		}, h(Icon, {
-			name: "check",
 			className: "gds-check-mark",
+			name: "check",
 			size: 12
 		}), h("span", { className: "gds-check-dash" }));
 	}
-	const TableCtx = react.createContext(null);
-	const TABLE_OVERSCAN = 6;
-	function Table(p) {
+	function Table(props) {
+		const { caption, className, columns: columnsProp, defaultSelected: defaultSelectedProp, defaultSort, empty, maxHeight, resizable: resizableProp, rows: rowsProp, selectable, selected: selectedProp, stickyHeader: stickyHeaderProp, toolbar, virtual: virtualProp, onColumnResize, onSelectionChange } = props;
+		const columns = columnsProp || [];
+		const rows = rowsProp || [];
+		const defaultSelected = defaultSelectedProp || [];
+		const isResizable = Boolean(resizableProp);
+		const hasStickyHeader = Boolean(stickyHeaderProp);
+		const isVirtual = Boolean(virtualProp);
 		const t = useT();
-		const cols = p.columns || [], rows = p.rows || [];
-		const virtual = !!p.virtual, resizable = !!p.resizable, sticky = !!p.stickyHeader || virtual;
-		const ss = useState(p.defaultSort || null), sort = ss[0], setSort = ss[1];
-		const vs = useControlled(p.selected, p.defaultSelected || []), selected = vs[0], setSelectedRaw = vs[1];
-		const ws = useState({}), widths = ws[0], setWidths = ws[1];
-		const fs = useState(0), first = fs[0], setFirst = fs[1];
-		const as = useState(0), active = as[0], setActive = as[1];
-		const ms = useState({
-			rh: 36,
-			hh: 36,
-			vh: 400
-		}), metrics = ms[0], setMetrics = ms[1];
-		const head = useRef(null), wrap = useRef(null), drag = useRef(null), pending = useRef(null), tries = useRef(0);
-		function rowId(r, i) {
-			return r.id != null ? r.id : i;
-		}
-		const ids = react.useMemo(function() {
-			return rows.map(rowId);
-		}, [rows]);
-		const selSet = react.useMemo(function() {
-			return new Set(selected);
-		}, [selected]);
-		let count = 0;
-		ids.forEach(function(id) {
-			if (selSet.has(id)) count++;
+		const isSticky = hasStickyHeader || isVirtual;
+		const [sort, setSort] = useState(defaultSort || null);
+		const [selected, setControlledSelected] = useControlled(selectedProp, defaultSelected);
+		const [widths, setWidths] = useState({});
+		const [autoWidths, setAutoWidths] = useState({});
+		const [firstRow, setFirstRow] = useState(0);
+		const [activeRow, setActiveRow] = useState(0);
+		const [metrics, setMetrics] = useState({
+			headerHeight: 36,
+			rowHeight: 36,
+			viewportHeight: TABLE_VIEWPORT_HEIGHT
 		});
-		const all = ids.length > 0 && count === ids.length, some = count > 0 && !all;
-		useEffect(function() {
-			if (head.current) head.current.indeterminate = some;
-		}, [some]);
-		function setSelected(v) {
-			setSelectedRaw(v);
-			if (p.onSelectionChange) p.onSelectionChange(v);
+		const selectAllRef = useRef(null);
+		const wrapperRef = useRef(null);
+		const dragRef = useRef(null);
+		const pendingFocusRef = useRef(null);
+		const focusTriesRef = useRef(0);
+		const ids = react.useMemo(() => rows.map(getTableRowId), [rows]);
+		const selectedSet = react.useMemo(() => new Set(selected), [selected]);
+		const selectedCount = ids.filter((id) => selectedSet.has(id)).length;
+		const hasRows = ids.length > 0;
+		const isEveryRowSelected = selectedCount === ids.length;
+		const isAllSelected = hasRows && isEveryRowSelected;
+		const isSomeSelected = selectedCount > 0 && !isAllSelected;
+		useEffect(() => {
+			if (selectAllRef.current) selectAllRef.current.indeterminate = isSomeSelected;
+		}, [isSomeSelected]);
+		function setSelected(nextSelected) {
+			setControlledSelected(nextSelected);
+			onSelectionChange === null || onSelectionChange === void 0 || onSelectionChange(nextSelected);
+		}
+		function clearSelection() {
+			setSelected([]);
 		}
 		function toggleRow(id) {
-			setSelected(selSet.has(id) ? selected.filter(function(x) {
-				return x !== id;
-			}) : selected.concat(id));
+			if (selectedSet.has(id)) {
+				setSelected(selected.filter((selectedId) => selectedId !== id));
+				return;
+			}
+			setSelected(selected.concat(id));
 		}
 		function sortBy(key) {
-			setSort(!sort || sort.key !== key ? {
-				key,
-				dir: "asc"
-			} : sort.dir === "asc" ? {
-				key,
-				dir: "desc"
-			} : null);
-		}
-		const shown = react.useMemo(function() {
-			const list = rows.map(function(r, i) {
-				return {
-					r,
-					id: ids[i]
-				};
-			});
-			if (sort) {
-				const col = cols.find(function(c) {
-					return c.key === sort.key;
+			if (sort === null || sort.key !== key) {
+				setSort({
+					key,
+					dir: "asc"
 				});
-				const get = col && col.sortValue ? col.sortValue : function(r) {
-					return r[sort.key];
-				};
-				list.sort(function(a, b) {
-					const x = get(a.r), y = get(b.r);
-					const d = typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), void 0, { numeric: true });
-					return sort.dir === "asc" ? d : -d;
+				return;
+			}
+			if (sort.dir === "asc") {
+				setSort({
+					key,
+					dir: "desc"
+				});
+				return;
+			}
+			setSort(null);
+		}
+		const shown = react.useMemo(() => {
+			const entries = rows.map((row, index) => ({
+				id: ids[index],
+				row
+			}));
+			if (sort) {
+				const column = columns.find((item) => item.key === sort.key);
+				entries.sort((first, second) => {
+					const diff = compareTableValues(getTableSortValue(first.row, column, sort.key), getTableSortValue(second.row, column, sort.key));
+					return sort.dir === "asc" ? diff : -diff;
 				});
 			}
-			return list;
+			return entries;
 		}, [
 			rows,
 			ids,
-			cols,
+			columns,
 			sort
 		]);
-		const n = shown.length;
-		const span = cols.length + (p.selectable ? 1 : 0);
-		function minOf(c) {
-			return c.minWidth != null ? c.minWidth : 48;
-		}
-		function maxOf(c) {
-			return c.maxWidth != null ? c.maxWidth : 1e400;
-		}
+		const rowCount = shown.length;
+		const columnSpan = columns.length + (selectable ? 1 : 0);
+		const { headerHeight, rowHeight, viewportHeight } = metrics;
 		function measure() {
-			const w = {};
-			if (wrap.current) wrap.current.querySelectorAll("thead th[data-col]").forEach(function(th) {
-				w[th.getAttribute("data-col") || ""] = th.getBoundingClientRect().width;
-			});
+			const element = wrapperRef.current;
+			if (!element) return { ...widths };
 			return {
 				...widths,
-				...w
+				...getTableHeaderWidths(element, false)
 			};
 		}
-		const aw = useState({}), autoW = aw[0], setAutoW = aw[1];
-		useIsoLayoutEffect(function() {
-			if (!resizable || !wrap.current) return;
-			const el = wrap.current;
-			function read() {
-				const w = {};
-				el.querySelectorAll("thead th[data-col]").forEach(function(th) {
-					w[th.getAttribute("data-col") || ""] = Math.round(th.getBoundingClientRect().width);
-				});
-				setAutoW(w);
+		useIsoLayoutEffect(() => {
+			if (!isResizable || !wrapperRef.current) return;
+			const element = wrapperRef.current;
+			function readWidths() {
+				setAutoWidths(getTableHeaderWidths(element, true));
 			}
-			read();
+			readWidths();
 			if (typeof ResizeObserver === "undefined") return;
-			const ro = new ResizeObserver(read);
-			ro.observe(el);
-			return function() {
-				ro.disconnect();
+			const observer = new ResizeObserver(readWidths);
+			observer.observe(element);
+			return () => {
+				observer.disconnect();
 			};
-		}, [resizable, cols.length]);
-		function setWidth(key, w, base) {
-			const o = { ...base };
-			o[key] = w;
-			setWidths(o);
+		}, [isResizable, columns.length]);
+		function setWidth(key, width, baseWidths) {
+			setWidths({
+				...baseWidths,
+				[key]: width
+			});
 		}
-		function dragStart(e, c) {
-			if (e.button !== 0) return;
-			e.preventDefault();
-			const base = measure();
-			e.currentTarget.setPointerCapture(e.pointerId);
-			drag.current = {
-				id: e.pointerId,
-				key: c.key,
-				x: e.clientX,
-				w: base[c.key],
-				base,
-				last: base[c.key]
+		function onDragStart(event, column) {
+			if (event.button !== 0) return;
+			event.preventDefault();
+			const baseWidths = measure();
+			event.currentTarget.setPointerCapture(event.pointerId);
+			dragRef.current = {
+				baseWidths,
+				key: column.key,
+				lastWidth: baseWidths[column.key],
+				pointerId: event.pointerId,
+				startWidth: baseWidths[column.key],
+				startX: event.clientX
 			};
-			setWidths(base);
-			e.currentTarget.classList.add("is-active");
+			setWidths(baseWidths);
+			event.currentTarget.classList.add("is-active");
 		}
-		function dragMove(e, c) {
-			const d = drag.current;
-			if (!d || d.id !== e.pointerId) return;
-			d.last = Math.round(Math.max(Math.min(minOf(c), d.w), Math.min(maxOf(c), d.w + e.clientX - d.x)));
-			setWidth(d.key, d.last, d.base);
+		function onDragMove(event, column) {
+			const drag = dragRef.current;
+			if (!drag) return;
+			if (drag.pointerId !== event.pointerId) return;
+			const nextWidth = drag.startWidth + event.clientX - drag.startX;
+			const lower = Math.min(getTableMinWidth(column), drag.startWidth);
+			const upper = Math.min(getTableMaxWidth(column), nextWidth);
+			drag.lastWidth = Math.round(Math.max(lower, upper));
+			setWidth(drag.key, drag.lastWidth, drag.baseWidths);
 		}
-		function dragEnd(e) {
-			const d = drag.current;
-			if (!d || d.id !== e.pointerId) return;
-			drag.current = null;
-			e.currentTarget.classList.remove("is-active");
-			if (d.last !== Math.round(d.w) && p.onColumnResize) p.onColumnResize(d.key, d.last);
+		function onDragEnd(event) {
+			const drag = dragRef.current;
+			if (!drag) return;
+			if (drag.pointerId !== event.pointerId) return;
+			dragRef.current = null;
+			event.currentTarget.classList.remove("is-active");
+			if (drag.lastWidth !== Math.round(drag.startWidth)) onColumnResize === null || onColumnResize === void 0 || onColumnResize(drag.key, drag.lastWidth);
 		}
-		function resizeKey(e, c) {
-			const k = e.key, base = measure(), cur = Math.round(base[c.key]);
-			let w;
-			const step = e.shiftKey ? 50 : 10;
-			if (k === "ArrowRight") w = cur + step;
-			else if (k === "ArrowLeft") w = cur - step;
-			else if (k === "Home") w = minOf(c);
-			else if (k === "End" && maxOf(c) !== 1e400) w = maxOf(c);
-			else return;
-			e.preventDefault();
-			w = Math.max(minOf(c), Math.min(maxOf(c), w));
-			setWidth(c.key, w, base);
-			if (w !== cur && p.onColumnResize) p.onColumnResize(c.key, w);
+		function onResizeKeyDown(event, column) {
+			const baseWidths = measure();
+			const current = Math.round(baseWidths[column.key]);
+			const step = event.shiftKey ? 50 : 10;
+			const resizeWidth = getTableResizeWidth(event.key, current, step, column);
+			if (resizeWidth === null) return;
+			event.preventDefault();
+			const min = getTableMinWidth(column);
+			const max = getTableMaxWidth(column);
+			const width = Math.max(min, Math.min(max, resizeWidth));
+			setWidth(column.key, width, baseWidths);
+			if (width !== current) onColumnResize === null || onColumnResize === void 0 || onColumnResize(column.key, width);
 		}
-		const rh = metrics.rh, hh = metrics.hh, vh = metrics.vh;
-		let a = 0, b = n, act = -1;
-		if (virtual) {
-			const f = Math.min(first, Math.max(0, n - 1));
-			a = Math.max(0, f - TABLE_OVERSCAN);
-			b = Math.min(n, f + Math.ceil(vh / rh) + TABLE_OVERSCAN + 1);
-			act = Math.max(a, Math.min(b - 1, active));
+		let start = 0;
+		let end = rowCount;
+		let tabbableRow = -1;
+		if (isVirtual) {
+			const lastVisible = Math.ceil(viewportHeight / rowHeight);
+			const first = Math.min(firstRow, Math.max(0, rowCount - 1));
+			start = Math.max(0, first - TABLE_OVERSCAN);
+			end = Math.min(rowCount, first + lastVisible + TABLE_OVERSCAN + 1);
+			tabbableRow = Math.max(start, Math.min(end - 1, activeRow));
 		}
-		useIsoLayoutEffect(function() {
-			const el = wrap.current;
-			if (!virtual || !el) return;
-			const tr = el.querySelector("tbody tr[data-index]"), th = el.querySelector("thead");
+		useIsoLayoutEffect(() => {
+			var _header$getBoundingCl;
+			const element = wrapperRef.current;
+			if (!isVirtual || !element) return;
+			const row = element.querySelector("tbody tr[data-index]");
+			const header = element.querySelector("thead");
 			const next = {
-				rh: tr ? tr.getBoundingClientRect().height || rh : rh,
-				hh: th ? th.getBoundingClientRect().height : hh,
-				vh: el.clientHeight || vh
+				headerHeight: (_header$getBoundingCl = header === null || header === void 0 ? void 0 : header.getBoundingClientRect().height) !== null && _header$getBoundingCl !== void 0 ? _header$getBoundingCl : headerHeight,
+				rowHeight: (row === null || row === void 0 ? void 0 : row.getBoundingClientRect().height) || rowHeight,
+				viewportHeight: element.clientHeight || viewportHeight
 			};
-			if (Math.abs(next.rh - rh) > .5 || Math.abs(next.hh - hh) > .5 || next.vh !== vh) setMetrics(next);
+			const hasRowChanged = Math.abs(next.rowHeight - rowHeight) > .5;
+			const hasHeaderChanged = Math.abs(next.headerHeight - headerHeight) > .5;
+			const hasViewportChanged = next.viewportHeight !== viewportHeight;
+			if (hasRowChanged || hasHeaderChanged || hasViewportChanged) setMetrics(next);
 		});
-		useEffect(function() {
-			const el = wrap.current;
-			if (!virtual || !el || typeof ResizeObserver === "undefined") return;
-			const ro = new ResizeObserver(function() {
-				setMetrics(function(m) {
-					return el.clientHeight && el.clientHeight !== m.vh ? {
-						...m,
-						vh: el.clientHeight
-					} : m;
+		useEffect(() => {
+			const element = wrapperRef.current;
+			if (!isVirtual || !element || typeof ResizeObserver === "undefined") return;
+			const observer = new ResizeObserver(() => {
+				setMetrics((current) => {
+					const height = element.clientHeight;
+					if (height !== 0 && height !== current.viewportHeight) return {
+						...current,
+						viewportHeight: height
+					};
+					return current;
 				});
 			});
-			ro.observe(el);
-			return function() {
-				ro.disconnect();
+			observer.observe(element);
+			return () => {
+				observer.disconnect();
 			};
-		}, [virtual]);
-		useEffect(function() {
-			const t = pending.current;
-			if (t == null || !wrap.current) return;
-			const el = wrap.current.querySelector("tr[data-index=\"" + t + "\"]");
-			if (el) {
-				pending.current = null;
-				el.focus({ preventScroll: true });
-			} else if (++tries.current > 3) pending.current = null;
-		});
-		function onScroll(e) {
-			if (!virtual) return;
-			const f = Math.floor(e.currentTarget.scrollTop / rh);
-			if (f !== first) setFirst(f);
-		}
-		function goTo(t) {
-			const el = wrap.current;
-			if (!el) return;
-			let top = el.scrollTop;
-			if (t * rh < top) top = t * rh;
-			else if (hh + (t + 1) * rh > top + el.clientHeight) top = hh + (t + 1) * rh - el.clientHeight;
-			el.scrollTop = top;
-			pending.current = t;
-			tries.current = 0;
-			setActive(t);
-			setFirst(Math.floor(el.scrollTop / rh));
-		}
-		function rowKey(e) {
-			if (e.target !== e.currentTarget) return;
-			const i = +(e.currentTarget.getAttribute("data-index") || 0), k = e.key, page = Math.max(1, Math.floor((vh - hh) / rh) - 1);
-			let t;
-			if (k === "ArrowDown") t = i + 1;
-			else if (k === "ArrowUp") t = i - 1;
-			else if (k === "PageDown") t = i + page;
-			else if (k === "PageUp") t = i - page;
-			else if (k === "Home") t = 0;
-			else if (k === "End") t = n - 1;
-			else if (k === " " && p.selectable) {
-				e.preventDefault();
-				toggleRow(shown[i].id);
+		}, [isVirtual]);
+		useEffect(() => {
+			const target = pendingFocusRef.current;
+			if (target === null || !wrapperRef.current) return;
+			const element = wrapperRef.current.querySelector(`tr[data-index="${target}"]`);
+			if (element) {
+				pendingFocusRef.current = null;
+				element.focus({ preventScroll: true });
 				return;
-			} else return;
-			e.preventDefault();
-			goTo(Math.max(0, Math.min(n - 1, t)));
+			}
+			focusTriesRef.current += 1;
+			if (focusTriesRef.current > 3) pendingFocusRef.current = null;
+		});
+		function onScroll(event) {
+			if (!isVirtual) return;
+			const row = Math.floor(event.currentTarget.scrollTop / rowHeight);
+			if (row !== firstRow) setFirstRow(row);
 		}
-		function renderRow(x, i) {
-			const isSel = selSet.has(x.id);
+		function scrollToRow(index) {
+			const element = wrapperRef.current;
+			if (!element) return;
+			let top = element.scrollTop;
+			const rowTop = index * rowHeight;
+			const rowBottom = headerHeight + (index + 1) * rowHeight;
+			const isAbove = rowTop < top;
+			const isBelow = rowBottom > top + element.clientHeight;
+			if (isAbove) top = rowTop;
+			else if (isBelow) top = rowBottom - element.clientHeight;
+			element.scrollTop = top;
+			pendingFocusRef.current = index;
+			focusTriesRef.current = 0;
+			setActiveRow(index);
+			setFirstRow(Math.floor(element.scrollTop / rowHeight));
+		}
+		function onRowKeyDown(event) {
+			var _event$currentTarget$;
+			if (event.target !== event.currentTarget) return;
+			const index = Number((_event$currentTarget$ = event.currentTarget.getAttribute("data-index")) !== null && _event$currentTarget$ !== void 0 ? _event$currentTarget$ : 0);
+			if (event.key === " " && selectable) {
+				event.preventDefault();
+				toggleRow(shown[index].id);
+				return;
+			}
+			const bodyHeight = viewportHeight - headerHeight;
+			const page = Math.max(1, Math.floor(bodyHeight / rowHeight) - 1);
+			const target = {
+				ArrowDown: index + 1,
+				ArrowUp: index - 1,
+				End: rowCount - 1,
+				Home: 0,
+				PageDown: index + page,
+				PageUp: index - page
+			}[event.key];
+			if (target === void 0) return;
+			event.preventDefault();
+			scrollToRow(Math.max(0, Math.min(rowCount - 1, target)));
+		}
+		function renderRow(entry, index) {
+			const isSelected = selectedSet.has(entry.id);
+			const rowTabIndex = index === tabbableRow ? 0 : -1;
+			function onFocus() {
+				if (activeRow !== index) setActiveRow(index);
+			}
+			function onToggle() {
+				toggleRow(entry.id);
+			}
 			return h("tr", {
-				key: x.id,
-				className: isSel ? "is-selected" : void 0,
-				"data-index": virtual ? i : void 0,
-				"aria-rowindex": virtual ? i + 2 : void 0,
-				tabIndex: virtual ? i === act ? 0 : -1 : void 0,
-				onFocus: virtual ? function() {
-					if (active !== i) setActive(i);
-				} : void 0,
-				onKeyDown: virtual ? rowKey : void 0
-			}, p.selectable && h("td", { className: "gds-table-check" }, h("label", { className: "gds-check" }, h("input", {
-				type: "checkbox",
-				className: "gds-check-input",
-				checked: isSel,
-				tabIndex: virtual ? -1 : void 0,
+				key: entry.id,
+				"aria-rowindex": isVirtual ? index + 2 : void 0,
+				className: isSelected ? "is-selected" : void 0,
+				"data-index": isVirtual ? index : void 0,
+				tabIndex: isVirtual ? rowTabIndex : void 0,
+				onFocus: isVirtual ? onFocus : void 0,
+				onKeyDown: isVirtual ? onRowKeyDown : void 0
+			}, selectable && h("td", { className: "gds-table-check" }, h("label", { className: "gds-check" }, h("input", {
 				"aria-label": t("table.selectRow"),
-				onChange: function() {
-					toggleRow(x.id);
-				}
-			}), checkBox())), cols.map(function(c) {
+				checked: isSelected,
+				className: "gds-check-input",
+				tabIndex: isVirtual ? -1 : void 0,
+				type: "checkbox",
+				onChange: onToggle
+			}), renderTableCheckBox())), columns.map((column) => {
+				const content = getTableCellContent(column, entry.row);
 				return h("td", {
-					key: c.key,
-					className: c.numeric ? "gds-tnum" : void 0,
-					style: { textAlign: c.align }
-				}, c.render ? c.render(x.r) : x.r[c.key]);
+					key: column.key,
+					className: column.numeric ? "gds-tnum" : void 0,
+					style: { textAlign: column.align }
+				}, content);
 			}));
 		}
-		function spacer(key, px) {
+		function renderSpacer(key, height) {
 			return h("tr", {
 				key,
-				className: "gds-table-spacer",
 				"aria-hidden": true,
-				style: { height: px }
+				className: "gds-table-spacer",
+				style: { height }
 			}, h("td", {
-				colSpan: span,
-				style: { height: px }
+				colSpan: columnSpan,
+				style: { height }
 			}));
 		}
-		let body;
-		if (n) {
-			const out = [];
-			if (a > 0) out.push(spacer("sp-top", a * rh));
-			for (let i = a; i < b; i++) out.push(renderRow(shown[i], i));
-			if (b < n) out.push(spacer("sp-bottom", (n - b) * rh));
-			body = out;
-		} else body = h("tr", null, h("td", {
-			colSpan: span,
-			className: "gds-table-empty"
-		}, p.empty || t("table.empty")));
-		let total = null;
-		if (resizable && cols.length && cols.every(function(c) {
-			return widths[c.key] != null;
-		})) total = cols.reduce(function(s, c) {
-			return s + widths[c.key];
-		}, p.selectable ? 40 : 0);
-		const maxHeight = p.maxHeight != null ? p.maxHeight : virtual ? 400 : void 0;
-		const ctx = {
-			selected,
-			clear: function() {
-				setSelected([]);
+		function renderBody() {
+			if (rowCount === 0) return h("tr", null, h("td", {
+				className: "gds-table-empty",
+				colSpan: columnSpan
+			}, empty || t("table.empty")));
+			const items = [];
+			if (start > 0) items.push(renderSpacer("sp-top", start * rowHeight));
+			for (let index = start; index < end; index++) items.push(renderRow(shown[index], index));
+			if (end < rowCount) items.push(renderSpacer("sp-bottom", (rowCount - end) * rowHeight));
+			return items;
+		}
+		function renderResizeHandle(column) {
+			const name = typeof column.label === "string" ? column.label : column.key;
+			const hasWidth = widths[column.key] !== void 0;
+			const valueNow = hasWidth ? Math.round(widths[column.key]) : autoWidths[column.key];
+			const max = getTableMaxWidth(column);
+			const valueMax = max === 1e400 ? void 0 : max;
+			function onFocus() {
+				if (!hasWidth) setWidths(measure());
 			}
-		};
-		const tb = typeof p.toolbar === "function" ? p.toolbar(ctx) : p.toolbar;
-		const grid = h("div", {
-			ref: wrap,
-			className: cx("gds-table-wrap", sticky && "gds-scroll", !tb && p.className),
-			style: maxHeight != null ? { maxHeight } : void 0,
-			onScroll: virtual ? onScroll : void 0,
-			tabIndex: sticky && !virtual ? 0 : void 0,
-			role: sticky && !virtual && p.caption ? "region" : void 0,
-			"aria-label": sticky && !virtual && p.caption ? p.caption : void 0
-		}, h("table", {
-			className: cx("gds-table", sticky && "gds-table--sticky", virtual && "gds-table--virtual", resizable && "gds-table--fixed"),
-			style: total != null ? { width: total } : void 0,
-			"aria-rowcount": virtual && n ? n + 1 : void 0
-		}, p.caption && h("caption", { className: "gds-sr" }, p.caption), h("thead", null, h("tr", { "aria-rowindex": virtual ? 1 : void 0 }, p.selectable && h("th", {
-			scope: "col",
-			className: "gds-table-check"
-		}, h("label", { className: "gds-check" }, h("input", {
-			type: "checkbox",
-			ref: head,
-			className: "gds-check-input",
-			checked: all,
-			"aria-label": t("table.selectAll"),
-			onChange: function() {
-				setSelected(all ? [] : ids);
+			function onKeyDown(event) {
+				onResizeKeyDown(event, column);
 			}
-		}), checkBox())), cols.map(function(c) {
-			const cur = sort && sort.key === c.key ? sort : null;
-			const name = typeof c.label === "string" ? c.label : c.key;
-			return h("th", {
-				key: c.key,
-				scope: "col",
-				"data-col": c.key,
-				style: {
-					width: widths[c.key] != null ? widths[c.key] : c.width,
-					textAlign: c.align
-				},
-				"aria-sort": cur ? cur.dir === "asc" ? "ascending" : "descending" : void 0
-			}, c.sortable ? h("button", {
-				type: "button",
-				className: "gds-sort",
-				onClick: function() {
-					sortBy(c.key);
-				}
-			}, c.label, h(Icon, {
-				name: "caret",
-				className: cx("gds-sort-icon", cur && "is-" + cur.dir)
-			})) : c.label, resizable && c.resizable !== false && h("span", {
-				role: "separator",
-				"aria-orientation": "vertical",
+			function onPointerDown(event) {
+				onDragStart(event, column);
+			}
+			function onPointerMove(event) {
+				onDragMove(event, column);
+			}
+			return h("span", {
 				"aria-label": t("table.resize", { name }),
-				tabIndex: 0,
+				"aria-orientation": "vertical",
+				"aria-valuemax": valueMax,
+				"aria-valuemin": getTableMinWidth(column),
+				"aria-valuenow": valueNow,
 				className: "gds-col-resize",
-				"aria-valuenow": widths[c.key] != null ? Math.round(widths[c.key]) : autoW[c.key],
-				"aria-valuemin": minOf(c),
-				"aria-valuemax": maxOf(c) === 1e400 ? void 0 : maxOf(c),
-				onFocus: function() {
-					if (widths[c.key] == null) setWidths(measure());
-				},
-				onPointerDown: function(e) {
-					dragStart(e, c);
-				},
-				onPointerMove: function(e) {
-					dragMove(e, c);
-				},
-				onPointerUp: dragEnd,
-				onPointerCancel: dragEnd,
-				onLostPointerCapture: dragEnd,
-				onKeyDown: function(e) {
-					resizeKey(e, c);
-				}
-			}));
-		}))), h("tbody", null, body)));
-		return tb ? h(TableCtx.Provider, { value: ctx }, h("div", { className: cx("gds-table-box", p.className) }, tb, grid)) : grid;
-	}
-	function tableSingle(v) {
-		return Array.isArray(v) ? void 0 : v;
-	}
-	function tableMulti(v) {
-		return Array.isArray(v) ? v : void 0;
-	}
-	function TableToolbar(p) {
-		const t = useT();
-		const ctx = react.useContext(TableCtx);
-		const qs = useControlled(p.search, p.defaultSearch || ""), q = qs[0], setQ = qs[1];
-		const selCount = p.selectedCount != null ? p.selectedCount : ctx ? ctx.selected.length : 0;
-		const clear = p.onClearSelection || ctx && ctx.clear;
-		const onSearch = p.onSearchChange;
-		return h("div", { className: cx("gds-table-toolbar", selCount > 0 && "is-selecting", p.className) }, h("div", { className: "gds-table-tools" }, onSearch && h("div", { className: "gds-table-search" }, h(InputSearch, {
-			value: q,
-			placeholder: p.searchPlaceholder || t("table.search"),
-			"aria-label": p.searchLabel || t("table.search"),
-			onValueChange: function(v) {
-				setQ(v);
-				onSearch(v);
+				role: "separator",
+				tabIndex: 0,
+				onFocus,
+				onKeyDown,
+				onLostPointerCapture: onDragEnd,
+				onPointerCancel: onDragEnd,
+				onPointerDown,
+				onPointerMove,
+				onPointerUp: onDragEnd
+			});
+		}
+		function renderHeaderCell(column) {
+			var _widths$column$key;
+			const currentSort = (sort === null || sort === void 0 ? void 0 : sort.key) === column.key ? sort : null;
+			const canResize = isResizable && column.resizable !== false;
+			let content = column.label;
+			function onSort() {
+				sortBy(column.key);
 			}
-		})), p.filters && (p.filterType === "single" ? h(ToggleGroup, {
-			items: p.filters,
-			type: "single",
-			label: p.filterLabel || t("table.filters"),
-			value: tableSingle(p.filterValue),
-			defaultValue: tableSingle(p.defaultFilterValue),
-			onChange: p.onFilterChange
-		}) : h(ToggleGroup, {
-			items: p.filters,
-			type: p.filterType,
-			label: p.filterLabel || t("table.filters"),
-			value: tableMulti(p.filterValue),
-			defaultValue: tableMulti(p.defaultFilterValue),
-			onChange: p.onFilterChange
-		}))), h("div", { className: "gds-table-tools" }, h("span", {
+			if (column.sortable) content = h("button", {
+				className: "gds-sort",
+				type: "button",
+				onClick: onSort
+			}, column.label, h(Icon, {
+				className: cx("gds-sort-icon", currentSort && `is-${currentSort.dir}`),
+				name: "caret"
+			}));
+			return h("th", {
+				key: column.key,
+				"aria-sort": currentSort ? TABLE_ARIA_SORT[currentSort.dir] : void 0,
+				"data-col": column.key,
+				scope: "col",
+				style: {
+					textAlign: column.align,
+					width: (_widths$column$key = widths[column.key]) !== null && _widths$column$key !== void 0 ? _widths$column$key : column.width
+				}
+			}, content, canResize && renderResizeHandle(column));
+		}
+		function onSelectAllChange() {
+			setSelected(isAllSelected ? [] : ids);
+		}
+		let totalWidth = null;
+		const hasAllWidths = columns.length > 0 && columns.every((column) => widths[column.key] !== void 0);
+		if (isResizable && hasAllWidths) totalWidth = columns.reduce((sum, column) => sum + widths[column.key], selectable ? TABLE_SELECT_WIDTH : 0);
+		const scrollMaxHeight = maxHeight !== null && maxHeight !== void 0 ? maxHeight : isVirtual ? TABLE_VIEWPORT_HEIGHT : void 0;
+		const context = {
+			selected,
+			clear: clearSelection
+		};
+		let toolbarNode;
+		if (typeof toolbar === "function") toolbarNode = toolbar(context);
+		else toolbarNode = toolbar;
+		const isFocusable = isSticky && !isVirtual;
+		const isRegion = isFocusable && Boolean(caption);
+		const hasVirtualRows = isVirtual && rowCount > 0;
+		const body = renderBody();
+		const grid = h("div", {
+			ref: wrapperRef,
+			"aria-label": isRegion ? caption : void 0,
+			className: cx("gds-table-wrap", isSticky && "gds-scroll", !toolbarNode && className),
+			role: isRegion ? "region" : void 0,
+			style: scrollMaxHeight !== void 0 ? { maxHeight: scrollMaxHeight } : void 0,
+			tabIndex: isFocusable ? 0 : void 0,
+			onScroll: isVirtual ? onScroll : void 0
+		}, h("table", {
+			"aria-rowcount": hasVirtualRows ? rowCount + 1 : void 0,
+			className: cx("gds-table", isSticky && "gds-table--sticky", isVirtual && "gds-table--virtual", isResizable && "gds-table--fixed"),
+			style: totalWidth !== null ? { width: totalWidth } : void 0
+		}, caption && h("caption", { className: "gds-sr" }, caption), h("thead", null, h("tr", { "aria-rowindex": isVirtual ? 1 : void 0 }, selectable && h("th", {
+			className: "gds-table-check",
+			scope: "col"
+		}, h("label", { className: "gds-check" }, h("input", {
+			ref: selectAllRef,
+			"aria-label": t("table.selectAll"),
+			checked: isAllSelected,
+			className: "gds-check-input",
+			type: "checkbox",
+			onChange: onSelectAllChange
+		}), renderTableCheckBox())), columns.map(renderHeaderCell))), h("tbody", null, body)));
+		if (toolbarNode) return h(TABLE_CONTEXT.Provider, { value: context }, h("div", { className: cx("gds-table-box", className) }, toolbarNode, grid));
+		return grid;
+	}
+	function TableToolbar(props) {
+		var _ref;
+		const { bulkActions, children, className, defaultFilterValue, defaultSearch: defaultSearchProp, filterLabel, filters, filterType, filterValue, search, searchLabel, searchPlaceholder, selectedCount, onClearSelection, onFilterChange, onSearchChange } = props;
+		const defaultSearch = defaultSearchProp || "";
+		const t = useT();
+		const context = react.useContext(TABLE_CONTEXT);
+		const [query, setQuery] = useControlled(search, defaultSearch);
+		const count = (_ref = selectedCount !== null && selectedCount !== void 0 ? selectedCount : context === null || context === void 0 ? void 0 : context.selected.length) !== null && _ref !== void 0 ? _ref : 0;
+		const isSelecting = count > 0;
+		const clear = onClearSelection || (context === null || context === void 0 ? void 0 : context.clear);
+		const searchText = t("table.search");
+		const filtersLabel = filterLabel || t("table.filters");
+		const selectedText = isSelecting ? t("table.selected", { n: count }) : null;
+		function onValueChange(value) {
+			setQuery(value);
+			onSearchChange === null || onSearchChange === void 0 || onSearchChange(value);
+		}
+		function renderFilters(items) {
+			if (filterType === "single") return h(ToggleGroup, {
+				defaultValue: getTableSingleValue(defaultFilterValue),
+				items,
+				label: filtersLabel,
+				type: "single",
+				value: getTableSingleValue(filterValue),
+				onChange: onFilterChange
+			});
+			return h(ToggleGroup, {
+				defaultValue: getTableMultiValue(defaultFilterValue),
+				items,
+				label: filtersLabel,
+				type: filterType,
+				value: getTableMultiValue(filterValue),
+				onChange: onFilterChange
+			});
+		}
+		return h("div", { className: cx("gds-table-toolbar", isSelecting && "is-selecting", className) }, h("div", { className: "gds-table-tools" }, onSearchChange && h("div", { className: "gds-table-search" }, h(InputSearch, {
+			"aria-label": searchLabel || searchText,
+			placeholder: searchPlaceholder || searchText,
+			value: query,
+			onValueChange
+		})), filters && renderFilters(filters)), h("div", { className: "gds-table-tools" }, h("span", {
 			className: "gds-table-count",
 			role: "status"
-		}, selCount > 0 ? t("table.selected", { n: selCount }) : null), selCount > 0 ? p.bulkActions : p.children, selCount > 0 && clear && h(Button, {
+		}, selectedText), isSelecting ? bulkActions : children, isSelecting && clear && h(Button, {
 			variant: "ghost",
 			onClick: clear
 		}, t("table.clear"))));
 	}
 	// react/components/TilePicker/TilePicker.ts
-	function TilePicker(p) {
-		const multi = p.type === "checkbox", items = p.items || [], ref = useRef(null);
-		const [value, setValue] = useControlled(p.value, p.defaultValue != null ? p.defaultValue : multi ? [] : void 0);
-		const sm = p.size === "sm";
-		function isOn(v) {
-			return multi ? (Array.isArray(value) ? value : []).indexOf(v) >= 0 : value === v;
-		}
-		function pick(v) {
-			if (p.type === "checkbox") {
-				const cur = Array.isArray(value) ? value : [];
-				const nv = isOn(v) ? cur.filter((x) => x !== v) : cur.concat(v);
-				setValue(nv);
-				if (p.onChange) p.onChange(nv);
-			} else {
-				if (v === value) return;
-				setValue(v);
-				if (p.onChange) p.onChange(v);
-			}
-		}
-		const SEL = ".gds-tile";
-		useEffect(() => {
-			if (ref.current) controlsRove(ref.current, SEL, document.activeElement);
+	const TILE_PICKER_SELECTOR = ".gds-tile";
+	function isTileElement(target) {
+		return target instanceof Element && target.matches(TILE_PICKER_SELECTOR);
+	}
+	function getTileValues(value) {
+		if (Array.isArray(value)) return value;
+		return [];
+	}
+	function renderTilePreview(item, isSmall) {
+		if (item.preview) return item.preview;
+		if (item.image) return h("img", {
+			alt: "",
+			draggable: false,
+			src: item.image
 		});
+		if (item.icon) return h(Icon, {
+			name: item.icon,
+			size: isSmall ? 20 : 32
+		});
+		return null;
+	}
+	function TilePicker(props) {
+		var _props$defaultValue;
+		const { aspect, className, columns, items: itemsProp, label, minWidth, size } = props;
+		const items = itemsProp || [];
+		const isMultiple = props.type === "checkbox";
+		const isSmall = size === "sm";
+		const fallback = isMultiple ? [] : void 0;
+		const ref = useRef(null);
+		const [value, setValue] = useControlled(props.value, (_props$defaultValue = props.defaultValue) !== null && _props$defaultValue !== void 0 ? _props$defaultValue : fallback);
 		const style = {};
-		if (p.columns) style["--gds-cols"] = p.columns;
-		else style["--gds-min"] = (p.minWidth || (sm ? 52 : 160)) + "px";
-		if (!sm) style["--gds-aspect"] = p.aspect || "16/10";
+		useEffect(() => {
+			if (ref.current) controlsRove(ref.current, TILE_PICKER_SELECTOR, document.activeElement);
+		});
+		function isOn(itemValue) {
+			if (isMultiple) return getTileValues(value).includes(itemValue);
+			return value === itemValue;
+		}
+		function pick(itemValue) {
+			var _props$onChange2;
+			if (props.type === "checkbox") {
+				var _props$onChange;
+				const current = getTileValues(value);
+				const nextValue = isOn(itemValue) ? current.filter((currentValue) => currentValue !== itemValue) : current.concat(itemValue);
+				setValue(nextValue);
+				(_props$onChange = props.onChange) === null || _props$onChange === void 0 || _props$onChange.call(props, nextValue);
+				return;
+			}
+			if (itemValue === value) return;
+			setValue(itemValue);
+			(_props$onChange2 = props.onChange) === null || _props$onChange2 === void 0 || _props$onChange2.call(props, itemValue);
+		}
+		function onFocus(event) {
+			if (ref.current && isTileElement(event.target)) controlsRove(ref.current, TILE_PICKER_SELECTOR, event.target);
+		}
+		function onKeyDown(event) {
+			if (!ref.current || !isTileElement(event.target)) return;
+			const next = controlsMove(ref.current, TILE_PICKER_SELECTOR, event, true);
+			const itemValue = next === null || next === void 0 ? void 0 : next.getAttribute("data-v");
+			if (!isMultiple && typeof itemValue === "string") pick(itemValue);
+		}
+		if (columns) style["--gds-cols"] = columns;
+		else style["--gds-min"] = `${minWidth || (isSmall ? 52 : 160)}px`;
+		if (!isSmall) style["--gds-aspect"] = aspect || "16/10";
 		return h("div", {
 			ref,
-			role: multi ? "group" : "radiogroup",
-			"aria-label": p.label,
-			className: cx("gds-tiles", sm && "gds-tiles--sm", p.columns && "has-cols", p.className),
+			"aria-label": label,
+			className: cx("gds-tiles", isSmall && "gds-tiles--sm", columns && "has-cols", className),
+			role: isMultiple ? "group" : "radiogroup",
 			style,
-			onFocus: (e) => {
-				if (ref.current && e.target instanceof Element && e.target.matches(SEL)) controlsRove(ref.current, SEL, e.target);
-			},
-			onKeyDown: (e) => {
-				if (!ref.current || !(e.target instanceof Element) || !e.target.matches(SEL)) return;
-				const n = controlsMove(ref.current, SEL, e, true);
-				const v = n && n.getAttribute("data-v");
-				if (n && !multi && v != null) pick(v);
+			onFocus,
+			onKeyDown
+		}, items.map((item) => {
+			const isChecked = isOn(item.value);
+			function onClick() {
+				pick(item.value);
 			}
-		}, items.map((it) => {
-			const on = isOn(it.value);
 			return h("button", {
-				key: it.value,
-				type: "button",
-				role: multi ? "checkbox" : "radio",
-				"aria-checked": on,
-				"data-v": it.value,
-				disabled: it.disabled,
+				key: item.value,
+				"aria-checked": isChecked,
+				"aria-label": isSmall ? item.label : void 0,
+				className: cx("gds-tile", isChecked && "is-on"),
+				"data-v": item.value,
+				disabled: item.disabled,
+				role: isMultiple ? "checkbox" : "radio",
 				tabIndex: -1,
-				className: cx("gds-tile", on && "is-on"),
-				"aria-label": sm ? it.label : void 0,
-				title: sm ? it.label : void 0,
-				onClick: () => {
-					pick(it.value);
-				}
-			}, h("span", { className: "gds-tile-pic" }, it.preview ? it.preview : it.image ? h("img", {
-				src: it.image,
-				alt: "",
-				draggable: false
-			}) : it.icon ? h(Icon, {
-				name: it.icon,
-				size: sm ? 20 : 32
-			}) : null, !sm && on && h("span", {
-				className: "gds-tile-mark",
-				"aria-hidden": true
+				title: isSmall ? item.label : void 0,
+				type: "button",
+				onClick
+			}, h("span", { className: "gds-tile-pic" }, renderTilePreview(item, isSmall), !isSmall && isChecked && h("span", {
+				"aria-hidden": true,
+				className: "gds-tile-mark"
 			}, h(Icon, {
 				name: "check",
 				size: 14
-			}))), !sm && h("span", { className: "gds-tile-text" }, h("span", { className: "gds-tile-title" }, it.label), it.description && h("span", { className: "gds-tile-desc" }, it.description)));
+			}))), !isSmall && h("span", { className: "gds-tile-text" }, h("span", { className: "gds-tile-title" }, item.label), item.description && h("span", { className: "gds-tile-desc" }, item.description)));
 		}));
 	}
 	// react/components/Timeline/Timeline.ts
-	function Timeline(p) {
+	function Timeline(props) {
+		const { className, compact, items: itemsProp, label, limit } = props;
+		const items = itemsProp || [];
 		const t = useT();
-		const items = p.items || [];
-		const es = useState(false), expanded = es[0], setExpanded = es[1];
-		const shown = p.limit && items.length > p.limit && !expanded ? items.slice(0, p.limit) : items;
-		const label = {
-			success: t("extras.timeline.status.success", "Completed"),
-			warning: t("extras.timeline.status.warning", "Needs attention"),
+		const [isExpanded, setIsExpanded] = useState(false);
+		const isOverLimit = limit && items.length > limit;
+		const isCut = isOverLimit && !isExpanded;
+		const statusLabel = {
+			current: t("extras.timeline.status.current", "Current"),
 			danger: t("extras.timeline.status.danger", "Failed"),
-			current: t("extras.timeline.status.current", "Current")
+			success: t("extras.timeline.status.success", "Completed"),
+			warning: t("extras.timeline.status.warning", "Needs attention")
 		};
-		return h("div", { className: cx("gds-tl", p.compact && "is-compact", p.className) }, h("ol", {
-			className: "gds-tl-list",
-			"aria-label": p.label
-		}, shown.map(function(it, i) {
+		let shown = items;
+		if (isCut) shown = items.slice(0, limit);
+		function onToggle() {
+			setIsExpanded(!isExpanded);
+		}
+		function renderItem(item, index) {
+			var _item$id;
+			const status = item.status;
 			return h("li", {
-				key: it.id == null ? i : it.id,
-				className: cx("gds-tl-item", it.status && "is-" + it.status)
+				key: (_item$id = item.id) !== null && _item$id !== void 0 ? _item$id : index,
+				className: cx("gds-tl-item", status && "is-" + status)
 			}, h("span", {
-				className: "gds-tl-mark",
-				"aria-hidden": true
-			}, it.icon && h(Icon, {
-				name: it.icon,
+				"aria-hidden": true,
+				className: "gds-tl-mark"
+			}, item.icon && h(Icon, {
+				name: item.icon,
 				size: 12
-			})), h("div", { className: "gds-tl-body" }, h("div", { className: "gds-tl-head" }, h("strong", { className: "gds-tl-title" }, it.title), it.status && label[it.status] && h("span", { className: "gds-sr" }, " (" + label[it.status] + ")"), it.time && h("time", {
+			})), h("div", { className: "gds-tl-body" }, h("div", { className: "gds-tl-head" }, h("strong", { className: "gds-tl-title" }, item.title), status && statusLabel[status] && h("span", { className: "gds-sr" }, " (" + statusLabel[status] + ")"), item.time && h("time", {
 				className: "gds-tl-time",
-				dateTime: it.dateTime
-			}, it.time)), it.description && h("div", { className: "gds-tl-desc" }, it.description)));
-		})), p.limit && items.length > p.limit && h(Button, {
-			variant: "ghost",
-			size: "sm",
+				dateTime: item.dateTime
+			}, item.time)), item.description && h("div", { className: "gds-tl-desc" }, item.description)));
+		}
+		return h("div", { className: cx("gds-tl", compact && "is-compact", className) }, h("ol", {
+			"aria-label": label,
+			className: "gds-tl-list"
+		}, shown.map(renderItem)), isOverLimit && h(Button, {
+			"aria-expanded": isExpanded,
 			className: "gds-tl-more",
-			"aria-expanded": expanded,
-			onClick: function() {
-				setExpanded(!expanded);
-			}
-		}, expanded ? t("extras.timeline.showLess", "Show less") : t("extras.timeline.showMore", "Show more")));
+			size: "sm",
+			variant: "ghost",
+			onClick: onToggle
+		}, isExpanded ? t("extras.timeline.showLess", "Show less") : t("extras.timeline.showMore", "Show more")));
 	}
 	// core/lib/toast.ts
 	const toasts = {
+		id: 0,
 		items: [],
-		subs: [],
-		id: 0
+		subs: []
 	};
 	function emitToasts() {
-		toasts.subs.forEach((f) => {
-			f(toasts.items.slice());
-		});
+		for (const subscriber of toasts.subs) subscriber(toasts.items.slice());
 	}
 	function dismissToast(id) {
-		const gone = toasts.items.filter((t) => t.id === id);
+		const gone = toasts.items.filter((item) => item.id === id);
 		if (!gone.length) return;
-		toasts.items = toasts.items.filter((t) => t.id !== id);
+		toasts.items = toasts.items.filter((item) => item.id !== id);
 		emitToasts();
 		if (gone[0].onDismiss) gone[0].onDismiss();
 	}
-	function toast$1(t) {
+	function toast$1(options) {
 		const id = ++toasts.id;
 		const item = {
 			id,
 			tone: "neutral",
 			duration: 5e3,
-			...typeof t === "string" ? { title: t } : t
+			...typeof options === "string" ? { title: options } : options
 		};
 		const all = toasts.items.concat(item);
 		toasts.items = all.slice(-3);
 		emitToasts();
-		all.slice(0, -3).forEach((old) => {
-			if (old.onDismiss) old.onDismiss();
-		});
+		for (const old of all.slice(0, -3)) if (old.onDismiss) old.onDismiss();
 		if (item.duration !== 1e400) setTimeout(() => {
 			dismissToast(id);
 		}, item.duration);
 		return id;
 	}
 	// react/components/Toaster/Toaster.ts
-	/** Shows a toast and returns its id. `toast.dismiss(id)` closes it; it does nothing when it is already closed. */
-	const toast = Object.assign(function(options) {
+	function showToastOptions(options) {
 		return toast$1(options);
-	}, { dismiss: dismissToast });
+	}
+	/** Shows a toast and returns its id. `toast.dismiss(id)` closes it; it does nothing when it is already closed. */
+	const toast = Object.assign(showToastOptions, { dismiss: dismissToast });
 	function Toaster() {
 		const t = useT();
-		const [items, set] = useState(toasts.items);
-		useEffect(function() {
-			toasts.subs.push(set);
-			return function() {
-				toasts.subs = toasts.subs.filter(function(f) {
-					return f !== set;
-				});
+		const [items, setItems] = useState(toasts.items);
+		useEffect(() => {
+			toasts.subs.push(setItems);
+			return () => {
+				toasts.subs = toasts.subs.filter((sub) => sub !== setItems);
 			};
 		}, []);
 		return h("div", {
+			"aria-label": t("toast.region"),
 			className: "gds-toaster",
-			role: "region",
-			"aria-label": t("toast.region")
-		}, items.map(function(x) {
-			const tone = x.tone;
-			const action = x.action, title = x.title, description = x.description;
+			role: "region"
+		}, items.map((item) => {
+			const tone = item.tone;
+			const description = item.description;
+			const title = item.title;
+			const { action } = item;
 			return h("div", {
-				key: x.id,
-				role: tone === "danger" ? "alert" : "status",
-				className: cx("gds-toast", "gds-toast--" + tone)
+				key: item.id,
+				className: cx("gds-toast", "gds-toast--" + tone),
+				role: tone === "danger" ? "alert" : "status"
 			}, tone !== "neutral" && h(Icon, { name: ALERT_ICON[tone] }), h("div", { className: "gds-toast-body" }, h("strong", { className: "gds-toast-title" }, title), description && h("div", { className: "gds-toast-desc" }, description)), action && h(Button, {
 				size: "sm",
-				onClick: function() {
+				onClick: () => {
 					action.onClick();
-					dismissToast(x.id);
+					dismissToast(item.id);
 				}
 			}, action.label), h("button", {
-				type: "button",
-				className: "gds-btn gds-btn--ghost gds-btn--sm gds-btn--icon",
 				"aria-label": t("toast.dismiss"),
-				onClick: function() {
-					dismissToast(x.id);
-				}
+				className: "gds-btn gds-btn--ghost gds-btn--sm gds-btn--icon",
+				type: "button",
+				onClick: () => dismissToast(item.id)
 			}, h(Icon, { name: "close" })));
 		}));
 	}
 	// react/components/Toolbar/Toolbar.ts
-	function Toolbar(p) {
-		const ref = useRef(null), cur = useRef(0);
-		const vertical = p.orientation === "vertical";
-		function controls() {
-			return Array.from(ref.current.querySelectorAll("button:not(:disabled):not([role=\"menuitem\"]), a[href], [role=\"button\"]:not([aria-disabled=\"true\"])"));
+	const TOOLBAR_CONTROLS = "button:not(:disabled):not([role=\"menuitem\"]), a[href], [role=\"button\"]:not([aria-disabled=\"true\"])";
+	const TOOLBAR_SKIPPED = "[role=\"menu\"], input, textarea, select, [contenteditable]";
+	function Toolbar(props) {
+		const { children, className, label, orientation } = props;
+		const ref = useRef(null);
+		const currentRef = useRef(0);
+		const isVertical = orientation === "vertical";
+		function getControls() {
+			if (!ref.current) return [];
+			return Array.from(ref.current.querySelectorAll(TOOLBAR_CONTROLS));
 		}
 		function apply() {
-			const list = controls();
-			if (cur.current > list.length - 1) cur.current = Math.max(0, list.length - 1);
-			list.forEach((el, i) => {
-				el.setAttribute("data-v", String(i));
-				el.tabIndex = i === cur.current ? 0 : -1;
-			});
+			const controls = getControls();
+			if (currentRef.current > controls.length - 1) currentRef.current = Math.max(0, controls.length - 1);
+			for (let index = 0; index < controls.length; index += 1) {
+				controls[index].setAttribute("data-v", String(index));
+				controls[index].tabIndex = index === currentRef.current ? 0 : -1;
+			}
 		}
 		useEffect(apply);
-		function onKeyDown(e) {
-			if (e.defaultPrevented || e.target instanceof Element && e.target.closest("[role=\"menu\"], input, textarea, select, [contenteditable]")) return;
-			if ([
-				vertical ? "ArrowUp" : "ArrowLeft",
-				vertical ? "ArrowDown" : "ArrowRight",
+		function onKeyDown(event) {
+			const isInSkipped = event.target instanceof Element && event.target.closest(TOOLBAR_SKIPPED) !== null;
+			if (event.defaultPrevented || isInSkipped) return;
+			if (![
+				isVertical ? "ArrowUp" : "ArrowLeft",
+				isVertical ? "ArrowDown" : "ArrowRight",
 				"Home",
 				"End"
-			].indexOf(e.key) < 0) return;
-			useRoving(controls().map((el, i) => ({ value: i })), cur.current, (v) => {
-				cur.current = v;
+			].includes(event.key)) return;
+			useRoving(getControls().map((_, index) => ({ value: index })), currentRef.current, (value) => {
+				currentRef.current = value;
 				apply();
-			})(e);
+			})(event);
 		}
-		function onFocus(e) {
-			const i = e.target instanceof HTMLElement ? controls().indexOf(e.target) : -1;
-			if (i >= 0 && i !== cur.current) {
-				cur.current = i;
+		function onFocus(event) {
+			const index = event.target instanceof HTMLElement ? getControls().indexOf(event.target) : -1;
+			if (index >= 0 && index !== currentRef.current) {
+				currentRef.current = index;
 				apply();
 			}
 		}
-		const kids = react.Children.map(p.children, (c) => {
-			return react.isValidElement(c) && c.type === Separator && !c.props.orientation ? react.cloneElement(c, { orientation: vertical ? "horizontal" : "vertical" }) : c;
+		const kids = react.Children.map(children, (child) => {
+			if (react.isValidElement(child) && child.type === Separator && !child.props.orientation) return react.cloneElement(child, { orientation: isVertical ? "horizontal" : "vertical" });
+			return child;
 		});
 		return h("div", {
-			role: "toolbar",
-			"aria-label": p.label,
-			"aria-orientation": vertical ? "vertical" : "horizontal",
-			className: cx("gds-toolbar", vertical && "gds-toolbar--v", p.className),
 			ref,
-			onKeyDown,
-			onFocus
+			"aria-label": label,
+			"aria-orientation": isVertical ? "vertical" : "horizontal",
+			className: cx("gds-toolbar", isVertical && "gds-toolbar--v", className),
+			role: "toolbar",
+			onFocus,
+			onKeyDown
 		}, kids);
 	}
 	// react/components/Tooltip/Tooltip.ts
-	function tipInPortal(node) {
+	function renderTooltipPortal(node) {
 		return react_dom.createPortal(node, document.body);
 	}
-	function Tooltip(p) {
-		const [open, setOpen] = useState(!!p.defaultOpen);
+	function Tooltip(props) {
+		const { children, content, defaultOpen: defaultOpenProp, delay, side } = props;
+		const defaultOpen = Boolean(defaultOpenProp);
+		const autoId = useId();
+		const [open, setOpen] = useState(defaultOpen);
 		const [pos, setPos] = useState(null);
-		const wrap = useRef(null), timer = useRef(0), auto = useId();
-		const bottom = p.side === "bottom";
-		useEffect(function() {
-			return function() {
-				clearTimeout(timer.current);
-			};
-		}, []);
-		useIsoLayoutEffect(function() {
+		const wrapRef = useRef(null);
+		const timerRef = useRef(0);
+		const isBottom = side === "bottom";
+		useEffect(() => () => clearTimeout(timerRef.current), []);
+		useIsoLayoutEffect(() => {
 			if (!open) return;
 			function place() {
-				if (!wrap.current) return;
-				const r = wrap.current.getBoundingClientRect();
-				const th = wrap.current.closest("[data-gds-theme]"), dn = wrap.current.closest("[data-gds-density]");
+				var _densityRoot$getAttri, _themeRoot$getAttribu;
+				const wrapper = wrapRef.current;
+				if (!wrapper) return;
+				const rect = wrapper.getBoundingClientRect();
+				const themeRoot = wrapper.closest("[data-gds-theme]");
+				const densityRoot = wrapper.closest("[data-gds-density]");
 				setPos({
-					left: r.left + r.width / 2,
-					top: bottom ? r.bottom + 6 : r.top - 6,
-					theme: th && th.getAttribute("data-gds-theme"),
-					density: dn && dn.getAttribute("data-gds-density")
+					density: (_densityRoot$getAttri = densityRoot === null || densityRoot === void 0 ? void 0 : densityRoot.getAttribute("data-gds-density")) !== null && _densityRoot$getAttri !== void 0 ? _densityRoot$getAttri : null,
+					left: rect.left + rect.width / 2,
+					theme: (_themeRoot$getAttribu = themeRoot === null || themeRoot === void 0 ? void 0 : themeRoot.getAttribute("data-gds-theme")) !== null && _themeRoot$getAttribu !== void 0 ? _themeRoot$getAttribu : null,
+					top: isBottom ? rect.bottom + 6 : rect.top - 6
 				});
 			}
 			place();
 			window.addEventListener("scroll", place, true);
 			window.addEventListener("resize", place);
-			return function() {
+			return () => {
 				window.removeEventListener("scroll", place, true);
 				window.removeEventListener("resize", place);
 			};
-		}, [open, bottom]);
+		}, [open, isBottom]);
 		function show() {
-			clearTimeout(timer.current);
-			timer.current = setTimeout(function() {
-				setOpen(true);
-			}, p.delay == null ? 400 : p.delay);
+			clearTimeout(timerRef.current);
+			timerRef.current = setTimeout(() => setOpen(true), delay !== null && delay !== void 0 ? delay : 400);
 		}
 		function hide() {
-			clearTimeout(timer.current);
+			clearTimeout(timerRef.current);
 			setOpen(false);
 		}
+		function onKeyDown(event) {
+			if (event.key === "Escape") hide();
+		}
 		return h("span", {
-			ref: wrap,
+			ref: wrapRef,
 			className: "gds-tip-wrap",
-			onMouseEnter: show,
-			onMouseLeave: hide,
-			onFocus: show,
 			onBlur: hide,
-			onKeyDown: function(e) {
-				if (e.key === "Escape") hide();
-			}
-		}, react.cloneElement(p.children, { "aria-describedby": open ? auto : void 0 }), open && tipInPortal(h("span", {
-			id: auto,
+			onFocus: show,
+			onKeyDown,
+			onMouseEnter: show,
+			onMouseLeave: hide
+		}, react.cloneElement(children, { "aria-describedby": open ? autoId : void 0 }), open && renderTooltipPortal(h("span", {
+			"data-gds-density": (pos === null || pos === void 0 ? void 0 : pos.density) || void 0,
+			"data-gds-theme": (pos === null || pos === void 0 ? void 0 : pos.theme) || void 0,
+			className: cx("gds-tip", isBottom && "is-bottom"),
+			id: autoId,
 			role: "tooltip",
-			className: cx("gds-tip", bottom && "is-bottom"),
-			"data-gds-theme": pos ? pos.theme || void 0 : void 0,
-			"data-gds-density": pos ? pos.density || void 0 : void 0,
 			style: pos ? {
 				left: pos.left,
 				top: pos.top
 			} : { visibility: "hidden" }
-		}, p.content)));
+		}, content)));
 	}
 	// react/components/Transport/Transport.ts
-	const AUDIO_ICONS = {
-		prev: "skip_previous",
-		play: "play_arrow",
-		pause: "pause",
-		stop: "stop",
-		rec: "fiber_manual_record",
+	const TRANSPORT_ICONS = {
+		loop: "repeat",
 		next: "skip_next",
-		loop: "repeat"
+		pause: "pause",
+		play: "play_arrow",
+		prev: "skip_previous",
+		rec: "fiber_manual_record",
+		stop: "stop"
 	};
-	function audioGlyph(name) {
+	const TRANSPORT_CONTROLS = [
+		"back",
+		"record",
+		"forward",
+		"loop"
+	];
+	function renderTransportGlyph(name) {
 		return h(Icon, {
-			name: AUDIO_ICONS[name],
+			name: TRANSPORT_ICONS[name],
 			size: 16
 		});
 	}
-	function Transport(p) {
+	function Transport(props) {
+		const { className, controls: controlsProp, defaultLoop: defaultLoopProp, defaultPlaying: defaultPlayingProp, defaultRecording: defaultRecordingProp, disabled, duration, label, loop: loopProp, playing: playingProp, recording: recordingProp, size: sizeProp, time, onBack, onForward, onLoopChange, onPlayingChange, onRecordingChange, onStop } = props;
+		const controls = controlsProp || TRANSPORT_CONTROLS;
+		const defaultLoop = Boolean(defaultLoopProp);
+		const defaultPlaying = Boolean(defaultPlayingProp);
+		const defaultRecording = Boolean(defaultRecordingProp);
+		const size = sizeProp || "md";
 		const t = useT();
-		const [playing, setPlaying] = useControlled(p.playing, !!p.defaultPlaying);
-		const [rec, setRec] = useControlled(p.recording, !!p.defaultRecording);
-		const [loop, setLoop] = useControlled(p.loop, !!p.defaultLoop);
-		const dis = p.disabled, size = p.size || "md";
-		const has = (n) => (p.controls || [
-			"back",
-			"record",
-			"forward",
-			"loop"
-		]).indexOf(n) >= 0;
-		function togglePlay() {
-			const v = !playing;
-			setPlaying(v);
-			if (p.onPlayingChange) p.onPlayingChange(v);
+		const [isPlaying, setPlaying] = useControlled(playingProp, defaultPlaying);
+		const [isRecording, setRecording] = useControlled(recordingProp, defaultRecording);
+		const [isLooping, setLooping] = useControlled(loopProp, defaultLoop);
+		function hasControl(control) {
+			return controls.indexOf(control) >= 0;
 		}
-		function space(e) {
-			const el = e.target;
-			if (e.key !== " " || dis || !(el instanceof Element) || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.closest("button, a, [role=\"button\"]")) return;
-			e.preventDefault();
-			if (e.type === "keydown" && !e.repeat) togglePlay();
+		function togglePlay() {
+			const next = !isPlaying;
+			setPlaying(next);
+			onPlayingChange === null || onPlayingChange === void 0 || onPlayingChange(next);
+		}
+		function onStopClick() {
+			setPlaying(false);
+			if (isRecording) {
+				setRecording(false);
+				onRecordingChange === null || onRecordingChange === void 0 || onRecordingChange(false);
+			}
+			if (isPlaying) onPlayingChange === null || onPlayingChange === void 0 || onPlayingChange(false);
+			onStop === null || onStop === void 0 || onStop();
+		}
+		function onRecordChange(next) {
+			setRecording(next);
+			onRecordingChange === null || onRecordingChange === void 0 || onRecordingChange(next);
+		}
+		function onLoopToggle(next) {
+			setLooping(next);
+			onLoopChange === null || onLoopChange === void 0 || onLoopChange(next);
+		}
+		function onSpace(event) {
+			if (event.key !== " " || disabled) return;
+			const target = event.target;
+			if (!(target instanceof Element)) return;
+			const isField = /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
+			const isControl = Boolean(target.closest("button, a, [role=\"button\"]"));
+			if (isField || isControl) return;
+			event.preventDefault();
+			if (event.type === "keydown" && !event.repeat) togglePlay();
 		}
 		return h("div", {
-			className: cx("gds-transport", p.className),
-			onKeyDown: space,
-			onKeyUp: space
-		}, h(Group, { label: p.label || t("transport.label") }, has("back") && h(Button, {
-			size,
-			disabled: dis,
-			className: "gds-btn--icon",
+			className: cx("gds-transport", className),
+			onKeyDown: onSpace,
+			onKeyUp: onSpace
+		}, h(Group, { label: label || t("transport.label") }, hasControl("back") && h(Button, {
 			"aria-label": t("transport.back"),
-			onClick: p.onBack
-		}, audioGlyph("prev")), h(Button, {
+			className: "gds-btn--icon",
+			disabled,
 			size,
-			disabled: dis,
+			onClick: onBack
+		}, renderTransportGlyph("prev")), h(Button, {
+			"aria-label": t(isPlaying ? "transport.pause" : "transport.play"),
 			className: "gds-btn--icon gds-tr-play",
-			"aria-label": t(playing ? "transport.pause" : "transport.play"),
+			disabled,
+			size,
 			onClick: togglePlay
-		}, audioGlyph(playing ? "pause" : "play")), h(Button, {
-			size,
-			disabled: dis,
-			className: "gds-btn--icon",
+		}, renderTransportGlyph(isPlaying ? "pause" : "play")), h(Button, {
 			"aria-label": t("transport.stop"),
-			onClick: () => {
-				setPlaying(false);
-				if (rec) {
-					setRec(false);
-					if (p.onRecordingChange) p.onRecordingChange(false);
-				}
-				if (playing && p.onPlayingChange) p.onPlayingChange(false);
-				if (p.onStop) p.onStop();
-			}
-		}, audioGlyph("stop")), has("record") && h(Toggle, {
+			className: "gds-btn--icon",
+			disabled,
 			size,
-			disabled: dis,
-			className: "gds-btn--icon gds-tr-rec",
+			onClick: onStopClick
+		}, renderTransportGlyph("stop")), hasControl("record") && h(Toggle, {
 			"aria-label": t("transport.record"),
-			pressed: rec,
-			onChange: (v) => {
-				setRec(v);
-				if (p.onRecordingChange) p.onRecordingChange(v);
-			}
-		}, audioGlyph("rec")), has("forward") && h(Button, {
+			className: "gds-btn--icon gds-tr-rec",
+			disabled,
+			pressed: isRecording,
 			size,
-			disabled: dis,
-			className: "gds-btn--icon",
+			onChange: onRecordChange
+		}, renderTransportGlyph("rec")), hasControl("forward") && h(Button, {
 			"aria-label": t("transport.forward"),
-			onClick: p.onForward
-		}, audioGlyph("next")), has("loop") && h(Toggle, {
-			size,
-			disabled: dis,
 			className: "gds-btn--icon",
+			disabled,
+			size,
+			onClick: onForward
+		}, renderTransportGlyph("next")), hasControl("loop") && h(Toggle, {
 			"aria-label": t("transport.loop"),
-			pressed: loop,
-			onChange: (v) => {
-				setLoop(v);
-				if (p.onLoopChange) p.onLoopChange(v);
-			}
-		}, audioGlyph("loop")), p.time != null && h("output", {
-			className: cx("gds-transport-time", "gds-btn--" + size),
-			"aria-label": t("transport.position")
-		}, audioTime(p.time, true, p.duration))));
+			className: "gds-btn--icon",
+			disabled,
+			pressed: isLooping,
+			size,
+			onChange: onLoopToggle
+		}, renderTransportGlyph("loop")), time != null && h("output", {
+			"aria-label": t("transport.position"),
+			className: cx("gds-transport-time", `gds-btn--${size}`)
+		}, audioTime(time, true, duration))));
 	}
 	// react/components/Tree/Tree.ts
-	function Tree(p) {
-		const es = useControlled(p.expanded, p.defaultExpanded || []), expanded = es[0], setExpanded = es[1];
-		const ss = useControlled(p.selected, p.defaultSelected != null ? p.defaultSelected : null), selected = ss[0], setSelected = ss[1];
-		const fs = useState(null), fid = fs[0], setFid = fs[1];
-		const els = useRef({}), ahead = useRef({
-			text: "",
-			at: 0
+	const TREE_AHEAD_MS = 600;
+	function getTreeOpenIcon(openIcon, folderIcon) {
+		if (openIcon) return openIcon;
+		if (folderIcon) return folderIcon;
+		return "folder_open";
+	}
+	function Tree(props) {
+		const { className, defaultExpanded: defaultExpandedProp, defaultSelected, expanded: expandedProp, fileIcon: fileIconProp, folderIcon, items: itemsProp, label, openIcon, renderLabel, selected: selectedProp, onExpandedChange, onSelect } = props;
+		const defaultExpanded = defaultExpandedProp || [];
+		const fileIcon = fileIconProp || "description";
+		const items = itemsProp || [];
+		const [expanded, setExpanded] = useControlled(expandedProp, defaultExpanded);
+		const [selected, setSelected] = useControlled(selectedProp, defaultSelected !== null && defaultSelected !== void 0 ? defaultSelected : null);
+		const [focusId, setFocusId] = useState(null);
+		const itemRefs = useRef({});
+		const aheadRef = useRef({
+			at: 0,
+			text: ""
 		});
-		const rows = treeFlat(p.items || [], expanded, 0, null, []);
-		const has = function(id) {
-			return id != null && rows.some(function(r) {
-				return r.node.id === id;
-			});
-		};
-		const tabbable = has(fid) ? fid : has(selected) ? selected : rows[0] && rows[0].node.id;
-		const folderIcon = p.folderIcon || "folder", openIcon = p.openIcon || (p.folderIcon ? folderIcon : "folder_open"), fileIcon = p.fileIcon || "description";
-		function setOpen(id, want) {
-			if (expanded.indexOf(id) >= 0 === want) return;
-			const next = want ? expanded.concat(id) : expanded.filter(function(x) {
-				return x !== id;
-			});
+		const rows = treeFlat(items, expanded, 0, null, []);
+		const closedIcon = folderIcon || "folder";
+		const openedIcon = getTreeOpenIcon(openIcon, folderIcon);
+		function hasRow(id) {
+			return id !== null && rows.some((row) => row.node.id === id);
+		}
+		function getTabbable() {
+			var _rows$;
+			if (hasRow(focusId)) return focusId;
+			if (hasRow(selected)) return selected;
+			return (_rows$ = rows[0]) === null || _rows$ === void 0 ? void 0 : _rows$.node.id;
+		}
+		function getRowIcon(row) {
+			if (row.node.icon) return row.node.icon;
+			if (!row.folder) return fileIcon;
+			return row.open ? openedIcon : closedIcon;
+		}
+		function setOpen(id, shouldOpen) {
+			if (expanded.indexOf(id) >= 0 === shouldOpen) return;
+			let next = expanded.filter((item) => item !== id);
+			if (shouldOpen) next = expanded.concat(id);
 			setExpanded(next);
-			if (p.onExpandedChange) p.onExpandedChange(next);
+			onExpandedChange === null || onExpandedChange === void 0 || onExpandedChange(next);
 		}
-		function pick(r) {
-			if (r.node.disabled) return;
-			setSelected(r.node.id);
-			if (p.onSelect) p.onSelect(r.node.id, r.node);
+		function pick(row) {
+			if (row.node.disabled) return;
+			setSelected(row.node.id);
+			onSelect === null || onSelect === void 0 || onSelect(row.node.id, row.node);
 		}
-		function activate(r) {
-			pick(r);
-			if (r.folder && !r.node.disabled) setOpen(r.node.id, !r.open);
+		function activate(row) {
+			pick(row);
+			if (row.folder && !row.node.disabled) setOpen(row.node.id, !row.open);
 		}
-		function focusRow(r) {
-			if (!r) return;
-			setFid(r.node.id);
-			if (els.current[r.node.id]) els.current[r.node.id].focus();
-		}
-		function onKeyDown(e) {
-			const row = e.target instanceof Element ? e.target.closest("[role=\"treeitem\"]") : null;
+		function focusRow(row) {
+			var _itemRefs$current$row;
 			if (!row) return;
-			const i = +(row.getAttribute("data-i") || 0), r = rows[i], k = e.key;
-			if (!r) return;
-			if (k === "ArrowDown") focusRow(rows[Math.min(rows.length - 1, i + 1)]);
-			else if (k === "ArrowUp") focusRow(rows[Math.max(0, i - 1)]);
-			else if (k === "Home") focusRow(rows[0]);
-			else if (k === "End") focusRow(rows[rows.length - 1]);
-			else if (k === "ArrowRight") {
-				if (!r.folder) return;
-				if (!r.open) setOpen(r.node.id, true);
-				else if (rows[i + 1] && rows[i + 1].parentId === r.node.id) focusRow(rows[i + 1]);
-			} else if (k === "ArrowLeft") {
-				if (r.folder && r.open) setOpen(r.node.id, false);
-				else if (r.level > 0) focusRow(rows.filter(function(x) {
-					return x.node.id === r.parentId;
-				})[0]);
-			} else if (k === "Enter" || k === " ") activate(r);
-			else if (k === "*") {
-				const next = expanded.slice();
-				rows.forEach(function(x) {
-					if (x.folder && x.level === r.level && x.parentId === r.parentId && next.indexOf(x.node.id) < 0) next.push(x.node.id);
-				});
-				setExpanded(next);
-				if (p.onExpandedChange) p.onExpandedChange(next);
-			} else if (k.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-				const now = Date.now(), a = ahead.current;
-				a.text = now - a.at > 600 ? k : a.text + k;
-				a.at = now;
-				const q = norm(a.text), start = a.text.length === 1 ? i + 1 : i;
-				let hit;
-				for (let s = 0; s < rows.length && !hit; s++) {
-					const c = rows[(start + s) % rows.length];
-					if (norm(c.node.label).indexOf(q) === 0) hit = c;
-				}
-				focusRow(hit);
-			} else return;
-			e.preventDefault();
+			setFocusId(row.node.id);
+			(_itemRefs$current$row = itemRefs.current[row.node.id]) === null || _itemRefs$current$row === void 0 || _itemRefs$current$row.focus();
 		}
-		return h("div", {
-			role: "tree",
-			"aria-label": p.label,
-			className: cx("gds-tree", p.className),
-			onKeyDown
-		}, rows.map(function(r, i) {
-			const n = r.node, sel = n.id === selected;
-			return h("div", {
-				key: n.id,
-				role: "treeitem",
-				"data-i": i,
-				tabIndex: n.id === tabbable ? 0 : -1,
-				"aria-level": r.level + 1,
-				"aria-posinset": r.pos,
-				"aria-setsize": r.size,
-				"aria-expanded": r.folder ? r.open : void 0,
-				"aria-selected": sel,
-				"aria-disabled": n.disabled || void 0,
-				className: cx("gds-tree-item", sel && "is-selected"),
-				style: { "--lvl": r.level },
-				ref: function(el) {
-					if (el) els.current[n.id] = el;
-					else delete els.current[n.id];
-				},
-				onFocus: function(e) {
-					if (e.target === e.currentTarget) setFid(n.id);
-				},
-				onClick: function() {
-					activate(r);
+		function expandSiblings(row) {
+			const next = expanded.slice();
+			for (const item of rows) if (item.folder && item.level === row.level && item.parentId === row.parentId && next.indexOf(item.node.id) < 0) next.push(item.node.id);
+			setExpanded(next);
+			onExpandedChange === null || onExpandedChange === void 0 || onExpandedChange(next);
+		}
+		function focusTypeAhead(key, index) {
+			const now = Date.now();
+			const ahead = aheadRef.current;
+			ahead.text = now - ahead.at > TREE_AHEAD_MS ? key : ahead.text + key;
+			ahead.at = now;
+			const query = norm(ahead.text);
+			const start = ahead.text.length === 1 ? index + 1 : index;
+			let hit;
+			for (let offset = 0; offset < rows.length && !hit; offset++) {
+				const candidate = rows[(start + offset) % rows.length];
+				if (norm(candidate.node.label).indexOf(query) === 0) hit = candidate;
+			}
+			focusRow(hit);
+		}
+		function onKeyDown(event) {
+			const target = event.target instanceof Element ? event.target.closest("[role=\"treeitem\"]") : null;
+			if (!target) return;
+			const index = Number(target.getAttribute("data-i") || 0);
+			const row = rows[index];
+			const key = event.key;
+			if (!row) return;
+			switch (key) {
+				case "ArrowDown":
+					focusRow(rows[Math.min(rows.length - 1, index + 1)]);
+					break;
+				case "ArrowUp":
+					focusRow(rows[Math.max(0, index - 1)]);
+					break;
+				case "Home":
+					focusRow(rows[0]);
+					break;
+				case "End":
+					focusRow(rows[rows.length - 1]);
+					break;
+				case "ArrowRight":
+					if (!row.folder) return;
+					if (!row.open) setOpen(row.node.id, true);
+					else if (rows[index + 1] && rows[index + 1].parentId === row.node.id) focusRow(rows[index + 1]);
+					break;
+				case "ArrowLeft":
+					if (row.folder && row.open) setOpen(row.node.id, false);
+					else if (row.level > 0) focusRow(rows.filter((item) => item.node.id === row.parentId)[0]);
+					break;
+				case "Enter":
+				case " ":
+					activate(row);
+					break;
+				case "*":
+					expandSiblings(row);
+					break;
+				default: {
+					const hasModifier = event.ctrlKey || event.metaKey || event.altKey;
+					if (key.length !== 1 || hasModifier) return;
+					focusTypeAhead(key, index);
+					break;
 				}
-			}, r.folder ? h("span", {
+			}
+			event.preventDefault();
+		}
+		function renderRow(row, index) {
+			const node = row.node;
+			const isSelected = node.id === selected;
+			function setRef(element) {
+				if (element) itemRefs.current[node.id] = element;
+				else delete itemRefs.current[node.id];
+			}
+			function onFocus(event) {
+				if (event.target === event.currentTarget) setFocusId(node.id);
+			}
+			function onClick() {
+				activate(row);
+			}
+			function onCaretClick(event) {
+				var _itemRefs$current$nod;
+				event.stopPropagation();
+				setFocusId(node.id);
+				(_itemRefs$current$nod = itemRefs.current[node.id]) === null || _itemRefs$current$nod === void 0 || _itemRefs$current$nod.focus();
+				setOpen(node.id, !row.open);
+			}
+			let caret = h("span", { className: "gds-tree-caret" });
+			if (row.folder) caret = h("span", {
 				className: "gds-tree-caret",
-				onClick: function(e) {
-					e.stopPropagation();
-					setFid(n.id);
-					if (els.current[n.id]) els.current[n.id].focus();
-					setOpen(n.id, !r.open);
-				}
+				onClick: onCaretClick
 			}, h(Icon, {
-				name: r.open ? "arrow_drop_down" : "arrow_right",
+				name: row.open ? "arrow_drop_down" : "arrow_right",
 				size: 20
-			})) : h("span", { className: "gds-tree-caret" }), h(Icon, {
-				name: n.icon || (r.folder ? r.open ? openIcon : folderIcon : fileIcon),
-				className: "gds-tree-icon"
-			}), h("span", { className: "gds-tree-label" }, p.renderLabel ? p.renderLabel(n) : n.label));
-		}));
+			}));
+			return h("div", {
+				key: node.id,
+				ref: setRef,
+				"aria-disabled": node.disabled || void 0,
+				"aria-expanded": row.folder ? row.open : void 0,
+				"aria-level": row.level + 1,
+				"aria-posinset": row.pos,
+				"aria-selected": isSelected,
+				"aria-setsize": row.size,
+				className: cx("gds-tree-item", isSelected && "is-selected"),
+				"data-i": index,
+				role: "treeitem",
+				style: { "--lvl": row.level },
+				tabIndex: node.id === tabbable ? 0 : -1,
+				onClick,
+				onFocus
+			}, caret, h(Icon, {
+				className: "gds-tree-icon",
+				name: getRowIcon(row)
+			}), h("span", { className: "gds-tree-label" }, renderLabel ? renderLabel(node) : node.label));
+		}
+		const tabbable = getTabbable();
+		return h("div", {
+			"aria-label": label,
+			className: cx("gds-tree", className),
+			role: "tree",
+			onKeyDown
+		}, rows.map(renderRow));
 	}
 	// react/components/Waveform/Waveform.ts
-	const AUDIO_RULER = [
+	const WAVEFORM_RULER = [
 		1,
 		2,
 		5,
@@ -14911,342 +17055,428 @@
 		1800,
 		3600
 	];
-	function Waveform(p) {
+	function getWaveformPath(peaks, isPairs, columns, middle) {
+		const count = isPairs ? Math.floor(peaks.length / 2) : peaks.length;
+		let path = "";
+		for (let column = 0; column < columns && count; column++) {
+			const first = Math.floor(column * count / columns);
+			const last = Math.max(first + 1, Math.floor((column + 1) * count / columns));
+			let low = 0;
+			let high = 0;
+			for (let index = first; index < last && index < count; index++) {
+				const minimum = isPairs ? peaks[index * 2] : -Math.abs(peaks[index]);
+				const maximum = isPairs ? peaks[index * 2 + 1] : Math.abs(peaks[index]);
+				if (minimum < low) low = minimum;
+				if (maximum > high) high = maximum;
+			}
+			let top = middle - audioClamp(high, 0, 1) * (middle - 1);
+			let bottom = middle - audioClamp(low, -1, 0) * (middle - 1);
+			if (bottom - top < 1) {
+				top = middle - .5;
+				bottom = middle + .5;
+			}
+			path += `M${column * 3 + 1.5} ${top.toFixed(1)}V${bottom.toFixed(1)}`;
+		}
+		return path;
+	}
+	function getWaveformKeyTime(key, time, step, duration) {
+		if (key === "ArrowRight") return time + step;
+		if (key === "ArrowLeft") return time - step;
+		if (key === "PageUp") return time + 10 * step;
+		if (key === "PageDown") return time + -10 * step;
+		if (key === "Home") return 0;
+		if (key === "End") return duration;
+		return null;
+	}
+	function getWaveformAnchor(selection, time) {
+		if (selection && Math.abs(selection.start - time) < 1e-6) return selection.end;
+		if (selection && Math.abs(selection.end - time) < 1e-6) return selection.start;
+		return time;
+	}
+	function Waveform(props) {
+		var _WAVEFORM_RULER$find;
+		const { className, defaultSelection: defaultSelectionProp, defaultValue: defaultValueProp, disabled, duration: durationProp, format, height: heightProp, id, label, peaks, selectable, selection: selectionProp, showTime: showTimeProp, step: stepProp, value, onChange, onSelectionChange } = props;
+		const defaultSelection = defaultSelectionProp || null;
+		const defaultValue = defaultValueProp || 0;
+		const shouldShowTime = showTimeProp !== false;
 		const tr = useT();
-		const dur = Math.max(.001, p.duration);
-		const pairs = p.format === "pairs";
-		const step = p.step || 1, height = p.height || 96;
-		const [rawTime, setTime] = useControlled(p.value, p.defaultValue || 0), time = audioClamp(rawTime, 0, dur);
-		const [sel, setSel] = useControlled(p.selection, p.defaultSelection || null);
-		const [w, setW] = useState(600);
-		const track = useRef(null), drag = useRef(null), anchor = useRef(null);
+		const duration = Math.max(.001, durationProp);
+		const isPairs = format === "pairs";
+		const step = stepProp || 1;
+		const height = heightProp || 96;
+		const [rawTime, setTime] = useControlled(value, defaultValue);
+		const [selection, setSelection] = useControlled(selectionProp, defaultSelection);
+		const [width, setWidth] = useState(600);
+		const trackRef = useRef(null);
+		const dragRef = useRef(null);
+		const anchorRef = useRef(null);
+		const time = audioClamp(rawTime, 0, duration);
 		useEffect(() => {
-			const el = track.current;
-			setW(el.clientWidth || 600);
-			const ro = new ResizeObserver(() => {
-				setW(el.clientWidth || 600);
+			const element = trackRef.current;
+			if (!element) return;
+			setWidth(element.clientWidth || 600);
+			const observer = new ResizeObserver(() => {
+				setWidth(element.clientWidth || 600);
 			});
-			ro.observe(el);
+			observer.observe(element);
 			return () => {
-				ro.disconnect();
+				observer.disconnect();
 			};
 		}, []);
-		function seek(t) {
-			t = audioClamp(t, 0, dur);
-			if (t === time) return;
-			setTime(t);
-			if (p.onChange) p.onChange(t);
+		function seek(next) {
+			const clamped = audioClamp(next, 0, duration);
+			if (clamped === time) return;
+			setTime(clamped);
+			onChange === null || onChange === void 0 || onChange(clamped);
 		}
-		function pick(a, b) {
-			const next = a == null ? null : {
-				start: Math.min(a, b),
-				end: Math.max(a, b)
+		function updateSelection(next) {
+			setSelection(next);
+			onSelectionChange === null || onSelectionChange === void 0 || onSelectionChange(next);
+		}
+		function selectRange(first, second) {
+			updateSelection({
+				end: Math.max(first, second),
+				start: Math.min(first, second)
+			});
+		}
+		function getPosition(event) {
+			const rect = event.currentTarget.getBoundingClientRect();
+			return audioClamp((event.clientX - rect.left) / rect.width, 0, 1) * duration;
+		}
+		function formatPercent(seconds) {
+			return `${seconds / duration * 100}%`;
+		}
+		function onPointerDown(event) {
+			const isNotPrimary = event.button !== 0;
+			if (disabled || isNotPrimary) return;
+			event.currentTarget.setPointerCapture(event.pointerId);
+			const rect = event.currentTarget.getBoundingClientRect();
+			const isInRuler = event.clientY - rect.top < 22;
+			const position = getPosition(event);
+			dragRef.current = {
+				hasMoved: false,
+				isSelecting: Boolean(selectable) && !isInRuler,
+				startTime: position,
+				x: event.clientX
 			};
-			setSel(next);
-			if (p.onSelectionChange) p.onSelectionChange(next);
+			anchorRef.current = null;
+			seek(position);
 		}
-		function at(e) {
-			const r = track.current.getBoundingClientRect();
-			return audioClamp((e.clientX - r.left) / r.width, 0, 1) * dur;
-		}
-		const cols = Math.max(1, Math.floor(w / 3)), mid = height / 2;
-		let path = "";
-		const count = pairs ? Math.floor(p.peaks.length / 2) : p.peaks.length;
-		for (let c = 0; c < cols && count; c++) {
-			const a = Math.floor(c * count / cols), b = Math.max(a + 1, Math.floor((c + 1) * count / cols));
-			let lo = 0, hi = 0;
-			for (let i = a; i < b && i < count; i++) {
-				const mn = pairs ? p.peaks[i * 2] : -Math.abs(p.peaks[i]), mx = pairs ? p.peaks[i * 2 + 1] : Math.abs(p.peaks[i]);
-				if (mn < lo) lo = mn;
-				if (mx > hi) hi = mx;
+		function onPointerMove(event) {
+			const drag = dragRef.current;
+			if (!drag) return;
+			const position = getPosition(event);
+			if (!drag.isSelecting) {
+				seek(position);
+				return;
 			}
-			let y1 = mid - audioClamp(hi, 0, 1) * (mid - 1), y2 = mid - audioClamp(lo, -1, 0) * (mid - 1);
-			if (y2 - y1 < 1) {
-				y1 = mid - .5;
-				y2 = mid + .5;
-			}
-			path += "M" + (c * 3 + 1.5) + " " + y1.toFixed(1) + "V" + y2.toFixed(1);
+			const isSmallMove = Math.abs(event.clientX - drag.x) < 4;
+			if (!drag.hasMoved && isSmallMove) return;
+			drag.hasMoved = true;
+			selectRange(drag.startTime, position);
 		}
-		const span = AUDIO_RULER.find((s) => s / dur * w >= 72) || AUDIO_RULER[AUDIO_RULER.length - 1];
-		const marks = [];
-		for (let t = 0; t <= dur + 1e-6; t += span) marks.push(t);
-		const pct = (t) => t / dur * 100 + "%";
-		const text = sel ? tr("waveform.valueSelection", {
-			time: audioTime(time, false, dur),
-			total: audioTime(dur, false, dur),
-			start: audioTime(sel.start, false, dur),
-			end: audioTime(sel.end, false, dur)
-		}) : tr("waveform.value", {
-			time: audioTime(time, false, dur),
-			total: audioTime(dur, false, dur)
-		});
-		function key(e) {
-			const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-			let t;
-			if (e.key === "Escape") {
-				if (sel) {
-					e.preventDefault();
-					pick(null);
+		function onPointerUp() {
+			const drag = dragRef.current;
+			dragRef.current = null;
+			if (drag && drag.isSelecting && !drag.hasMoved && selection) updateSelection(null);
+		}
+		function onPointerCancel() {
+			dragRef.current = null;
+		}
+		function onKeyDown(event) {
+			if (disabled) return;
+			if (event.key === "Escape") {
+				if (selection) {
+					event.preventDefault();
+					updateSelection(null);
 				}
 				return;
 			}
-			if (dir) t = time + dir * step;
-			else if (e.key === "PageUp" || e.key === "PageDown") t = time + (e.key === "PageUp" ? 10 : -10) * step;
-			else if (e.key === "Home") t = 0;
-			else if (e.key === "End") t = dur;
-			else return;
-			e.preventDefault();
-			t = audioClamp(t, 0, dur);
-			if (p.selectable && e.shiftKey) {
-				if (anchor.current == null) anchor.current = sel && Math.abs(sel.start - time) < 1e-6 ? sel.end : sel && Math.abs(sel.end - time) < 1e-6 ? sel.start : time;
-				pick(anchor.current, t);
+			const next = getWaveformKeyTime(event.key, time, step, duration);
+			if (next === null) return;
+			event.preventDefault();
+			const target = audioClamp(next, 0, duration);
+			if (selectable && event.shiftKey) {
+				if (anchorRef.current == null) anchorRef.current = getWaveformAnchor(selection, time);
+				selectRange(anchorRef.current, target);
 			} else {
-				anchor.current = null;
-				if (sel) pick(null);
+				anchorRef.current = null;
+				if (selection) updateSelection(null);
 			}
-			seek(t);
+			seek(target);
 		}
-		const style = { "--h": height + "px" };
+		function onBlur() {
+			anchorRef.current = null;
+		}
+		function renderMark(mark) {
+			const text = audioTime(mark, false, duration);
+			return h("span", {
+				key: mark,
+				className: "gds-wave-mark",
+				style: { left: formatPercent(mark) }
+			}, h("i"), h("em", null, text));
+		}
+		function renderSelection(selectionClass) {
+			if (!selection) return null;
+			return h("div", {
+				className: selectionClass,
+				style: {
+					left: formatPercent(selection.start),
+					width: `${(selection.end - selection.start) / duration * 100}%`
+				}
+			});
+		}
+		const columns = Math.max(1, Math.floor(width / 3));
+		const middle = height / 2;
+		const path = getWaveformPath(peaks, isPairs, columns, middle);
+		const span = (_WAVEFORM_RULER$find = WAVEFORM_RULER.find((seconds) => seconds / duration * width >= 72)) !== null && _WAVEFORM_RULER$find !== void 0 ? _WAVEFORM_RULER$find : WAVEFORM_RULER[WAVEFORM_RULER.length - 1];
+		const marks = [];
+		for (let mark = 0; mark <= duration + 1e-6; mark += span) marks.push(mark);
+		const timeText = audioTime(time, false, duration);
+		const totalText = audioTime(duration, false, duration);
+		let text = tr("waveform.value", {
+			time: timeText,
+			total: totalText
+		});
+		if (selection) text = tr("waveform.valueSelection", {
+			end: audioTime(selection.end, false, duration),
+			start: audioTime(selection.start, false, duration),
+			time: timeText,
+			total: totalText
+		});
+		const style = { "--h": `${height}px` };
+		const viewBox = `0 0 ${width} ${height}`;
+		const playedClip = `inset(0 ${100 - time / duration * 100}% 0 0)`;
+		const timeFull = audioTime(time, true, duration);
+		function renderFooter() {
+			let range = null;
+			if (selection) {
+				const rangeText = tr("waveform.range", {
+					end: audioTime(selection.end, true, duration),
+					start: audioTime(selection.start, true, duration)
+				});
+				range = h("output", null, rangeText);
+			}
+			return h("div", {
+				"aria-hidden": true,
+				className: "gds-wave-foot"
+			}, h("output", null, timeFull), range);
+		}
 		return h("div", {
-			className: cx("gds-wave", p.disabled && "is-disabled", p.className),
+			className: cx("gds-wave", disabled && "is-disabled", className),
 			style
 		}, h("div", {
-			ref: track,
-			role: "slider",
-			tabIndex: p.disabled ? -1 : 0,
-			className: "gds-wave-track",
-			id: p.id,
-			"aria-label": p.label || tr("waveform.label"),
+			"aria-disabled": disabled || void 0,
+			"aria-label": label || tr("waveform.label"),
+			"aria-valuemax": duration,
 			"aria-valuemin": 0,
-			"aria-valuemax": dur,
 			"aria-valuenow": Math.round(time * 100) / 100,
 			"aria-valuetext": text,
-			"aria-disabled": p.disabled || void 0,
-			onPointerDown: (e) => {
-				if (p.disabled || e.button !== 0) return;
-				e.currentTarget.setPointerCapture(e.pointerId);
-				const inRuler = e.clientY - track.current.getBoundingClientRect().top < 22, t = at(e);
-				drag.current = {
-					x: e.clientX,
-					t0: t,
-					select: !!p.selectable && !inRuler,
-					moved: false
-				};
-				anchor.current = null;
-				seek(t);
-			},
-			onPointerMove: (e) => {
-				const d = drag.current;
-				if (!d) return;
-				const t = at(e);
-				if (d.select) {
-					if (!d.moved && Math.abs(e.clientX - d.x) < 4) return;
-					d.moved = true;
-					pick(d.t0, t);
-				} else seek(t);
-			},
-			onPointerUp: () => {
-				const d = drag.current;
-				drag.current = null;
-				if (d && d.select && !d.moved && sel) pick(null);
-			},
-			onPointerCancel: () => {
-				drag.current = null;
-			},
-			onKeyDown: (e) => {
-				if (!p.disabled) key(e);
-			},
-			onBlur: () => {
-				anchor.current = null;
-			}
+			className: "gds-wave-track",
+			id,
+			ref: trackRef,
+			role: "slider",
+			tabIndex: disabled ? -1 : 0,
+			onBlur,
+			onKeyDown,
+			onPointerCancel,
+			onPointerDown,
+			onPointerMove,
+			onPointerUp
 		}, h("div", {
-			className: "gds-wave-ruler",
-			"aria-hidden": true
-		}, marks.map((m) => {
-			return h("span", {
-				key: m,
-				className: "gds-wave-mark",
-				style: { left: pct(m) }
-			}, h("i"), h("em", null, audioTime(m, false, dur)));
-		}), sel && h("div", {
-			className: "gds-wave-sel is-ruler",
-			style: {
-				left: pct(sel.start),
-				width: (sel.end - sel.start) / dur * 100 + "%"
-			}
-		})), h("div", {
-			className: "gds-wave-plot",
-			"aria-hidden": true
-		}, sel && h("div", {
-			className: "gds-wave-sel",
-			style: {
-				left: pct(sel.start),
-				width: (sel.end - sel.start) / dur * 100 + "%"
-			}
-		}), h("svg", {
+			"aria-hidden": true,
+			className: "gds-wave-ruler"
+		}, marks.map(renderMark), renderSelection("gds-wave-sel is-ruler")), h("div", {
+			"aria-hidden": true,
+			className: "gds-wave-plot"
+		}, renderSelection("gds-wave-sel"), h("svg", {
 			className: "gds-wave-base",
-			width: w,
+			focusable: "false",
 			height,
-			viewBox: "0 0 " + w + " " + height,
-			focusable: "false"
+			viewBox,
+			width
 		}, h("line", {
 			className: "gds-wave-zero",
 			x1: 0,
-			x2: w,
-			y1: mid,
-			y2: mid
+			x2: width,
+			y1: middle,
+			y2: middle
 		}), h("path", { d: path })), h("svg", {
 			className: "gds-wave-played",
-			width: w,
-			height,
-			viewBox: "0 0 " + w + " " + height,
 			focusable: "false",
-			style: { clipPath: "inset(0 " + (100 - time / dur * 100) + "% 0 0)" }
+			height,
+			style: { clipPath: playedClip },
+			viewBox,
+			width
 		}, h("path", { d: path })), h("span", {
 			className: "gds-wave-head",
-			style: { left: pct(time) }
-		}, h("i")))), p.showTime !== false && h("div", {
-			className: "gds-wave-foot",
-			"aria-hidden": true
-		}, h("output", null, audioTime(time, true, dur)), sel && h("output", null, tr("waveform.range", {
-			start: audioTime(sel.start, true, dur),
-			end: audioTime(sel.end, true, dur)
-		}))));
+			style: { left: formatPercent(time) }
+		}, h("i")))), shouldShowTime && renderFooter());
 	}
 	// react/components/WeekView/WeekView.ts
-	function WeekView(p) {
-		const t = useT(), locale = useLocale(p.locale), ws = p.weekStart || 0, now = useSchedNow(p.now);
-		const base = schedDay(schedDate(p.date) || /* @__PURE__ */ new Date());
-		const first = addDays(base, -((base.getDay() - ws + 7) % 7));
-		const wd = new Intl.DateTimeFormat(locale, { weekday: "short" }), dn = new Intl.DateTimeFormat(locale, { day: "numeric" });
-		const full = new Intl.DateTimeFormat(locale, {
-			weekday: "long",
+	function WeekView(props) {
+		const { date: dateProp, events, label, locale: localeProp, now: nowProp, weekStart: weekStartProp } = props;
+		const weekStart = weekStartProp || 0;
+		const t = useT();
+		const locale = useLocale(localeProp);
+		const now = useSchedNow(nowProp);
+		const base = schedDay(schedDate(dateProp) || /* @__PURE__ */ new Date());
+		const first = addDays(base, -((base.getDay() - weekStart + 7) % 7));
+		const weekdayFormat = new Intl.DateTimeFormat(locale, { weekday: "short" });
+		const dayNumberFormat = new Intl.DateTimeFormat(locale, { day: "numeric" });
+		const fullFormat = new Intl.DateTimeFormat(locale, {
 			day: "numeric",
-			month: "long"
+			month: "long",
+			weekday: "long"
 		});
 		const cols = [];
-		for (let i = 0; i < 7; i++) {
-			const d = addDays(first, i), today = sameDay(d, now);
+		for (let index = 0; index < 7; index++) {
+			const day = addDays(first, index);
 			cols.push({
-				key: toISO(d),
-				date: d,
-				today,
-				aria: full.format(d),
-				head: h(react.Fragment, null, h("span", { className: "gds-sched-wd" }, wd.format(d)), h("span", { className: "gds-sched-dn gds-tnum" }, dn.format(d)))
+				aria: fullFormat.format(day),
+				date: day,
+				head: h(react.Fragment, null, h("span", { className: "gds-sched-wd" }, weekdayFormat.format(day)), h("span", { className: "gds-sched-dn gds-tnum" }, dayNumberFormat.format(day))),
+				key: toISO(day),
+				today: sameDay(day, now)
 			});
 		}
 		return h(SchedGrid, {
-			...p,
+			...props,
 			cols,
-			items: schedNorm(p.events),
-			now,
-			label: p.label || t("schedule.weekLabel", "Week schedule")
+			items: schedNorm(events),
+			label: label || t("schedule.weekLabel", "Week schedule"),
+			now
 		});
 	}
 	// react/components/XYPad/XYPad.ts
-	function XYPad(p) {
+	function XYPad(props) {
+		const { bigStep, className, defaultValue, disabled, formatX: formatXProp, formatY: formatYProp, id, label, showValue: showValueProp, size: sizeProp, step: stepProp, value: valueProp, xLabel, xMax, xMin, yLabel, yMax, yMin, onChange } = props;
+		const shouldShowValue = showValueProp !== false;
 		const t = useT();
-		const xmin = p.xMin != null ? p.xMin : -100, xmax = p.xMax != null ? p.xMax : 100;
-		const ymin = p.yMin != null ? p.yMin : 0, ymax = p.yMax != null ? p.yMax : 100;
-		const step = p.step || 1, big = p.bigStep || step * 10, size = p.size || 200;
-		const def = p.defaultValue || {
-			x: audioClamp(0, xmin, xmax),
-			y: ymin
+		const minX = xMin !== null && xMin !== void 0 ? xMin : -100;
+		const maxX = xMax !== null && xMax !== void 0 ? xMax : 100;
+		const minY = yMin !== null && yMin !== void 0 ? yMin : 0;
+		const maxY = yMax !== null && yMax !== void 0 ? yMax : 100;
+		const step = stepProp || 1;
+		const bigStepSize = bigStep || step * 10;
+		const size = sizeProp || 200;
+		const initial = defaultValue || {
+			x: audioClamp(0, minX, maxX),
+			y: minY
 		};
-		const [v, setV] = useControlled(p.value, def);
-		const xl = p.xLabel || t("xy.pan"), yl = p.yLabel || t("xy.send");
-		const fx = p.formatX || (xmin === -100 && xmax === 100 ? (n) => audioPan(n, t) : (n) => String(n));
-		const fy = p.formatY || ((n) => n + "%");
-		const surf = useRef(null), drag = useRef(false);
-		function commit(x, y) {
-			x = audioSnap(x, xmin, xmax, step);
-			y = audioSnap(y, ymin, ymax, step);
-			if (x === v.x && y === v.y) return;
+		const [value, setValue] = useControlled(valueProp, initial);
+		const dragRef = useRef(false);
+		const nameX = xLabel || t("xy.pan");
+		const nameY = yLabel || t("xy.send");
+		const isPanRange = minX === -100 && maxX === 100;
+		function formatX(x) {
+			if (formatXProp) return formatXProp(x);
+			if (isPanRange) return audioPan(x, t);
+			return String(x);
+		}
+		function formatY(y) {
+			if (formatYProp) return formatYProp(y);
+			return `${y}%`;
+		}
+		function commit(nextX, nextY) {
+			const x = audioSnap(nextX, minX, maxX, step);
+			const y = audioSnap(nextY, minY, maxY, step);
+			if (x === value.x && y === value.y) return;
 			const next = {
 				x,
 				y
 			};
-			setV(next);
-			if (p.onChange) p.onChange(next);
+			setValue(next);
+			onChange === null || onChange === void 0 || onChange(next);
 		}
-		function from(e) {
-			const r = surf.current.getBoundingClientRect();
-			commit(xmin + audioClamp((e.clientX - r.left) / r.width, 0, 1) * (xmax - xmin), ymin + audioClamp(1 - (e.clientY - r.top) / r.height, 0, 1) * (ymax - ymin));
+		function moveTo(event) {
+			const rect = event.currentTarget.getBoundingClientRect();
+			const fractionX = audioClamp((event.clientX - rect.left) / rect.width, 0, 1);
+			const fractionY = audioClamp(1 - (event.clientY - rect.top) / rect.height, 0, 1);
+			commit(minX + fractionX * (maxX - minX), minY + fractionY * (maxY - minY));
 		}
-		const left = (v.x - xmin) / (xmax - xmin) * 100 + "%", top = (1 - (v.y - ymin) / (ymax - ymin)) * 100 + "%";
-		const text = xl + " " + fx(v.x) + ", " + yl + " " + fy(v.y);
-		const style = { "--s": size + "px" };
+		function onPointerDown(event) {
+			const isNotPrimary = event.button !== 0;
+			if (disabled || isNotPrimary) return;
+			event.currentTarget.setPointerCapture(event.pointerId);
+			dragRef.current = true;
+			moveTo(event);
+		}
+		function onPointerMove(event) {
+			if (dragRef.current) moveTo(event);
+		}
+		function onPointerEnd() {
+			dragRef.current = false;
+		}
+		function onKeyDown(event) {
+			if (disabled) return;
+			if (event.key === "Home") {
+				event.preventDefault();
+				commit(initial.x, initial.y);
+				return;
+			}
+			const amount = event.shiftKey ? bigStepSize : step;
+			const delta = {
+				ArrowDown: [0, -amount],
+				ArrowLeft: [-amount, 0],
+				ArrowRight: [amount, 0],
+				ArrowUp: [0, amount]
+			}[event.key];
+			if (!delta) return;
+			event.preventDefault();
+			commit(audioClamp(value.x + delta[0], minX, maxX), audioClamp(value.y + delta[1], minY, maxY));
+		}
+		function onDoubleClick() {
+			if (!disabled) commit(initial.x, initial.y);
+		}
+		const left = `${(value.x - minX) / (maxX - minX) * 100}%`;
+		const top = `${(1 - (value.y - minY) / (maxY - minY)) * 100}%`;
+		const textX = formatX(value.x);
+		const textY = formatY(value.y);
+		const text = `${nameX} ${textX}, ${nameY} ${textY}`;
+		const style = { "--s": `${size}px` };
 		return h("div", {
-			className: cx("gds-xy", p.disabled && "is-disabled", p.className),
+			className: cx("gds-xy", disabled && "is-disabled", className),
 			style
 		}, h("div", {
-			ref: surf,
-			role: "slider",
-			tabIndex: p.disabled ? -1 : 0,
-			className: "gds-xy-pad",
-			id: p.id,
-			"aria-label": p.label || t("xy.label", {
-				x: xl,
-				y: yl.toLowerCase()
+			"aria-disabled": disabled || void 0,
+			"aria-label": label || t("xy.label", {
+				x: nameX,
+				y: nameY.toLowerCase()
 			}),
-			"aria-valuemin": xmin,
-			"aria-valuemax": xmax,
-			"aria-valuenow": v.x,
+			"aria-valuemax": maxX,
+			"aria-valuemin": minX,
+			"aria-valuenow": value.x,
 			"aria-valuetext": text,
-			"aria-disabled": p.disabled || void 0,
-			onPointerDown: (e) => {
-				if (p.disabled || e.button !== 0) return;
-				e.currentTarget.setPointerCapture(e.pointerId);
-				drag.current = true;
-				from(e);
-			},
-			onPointerMove: (e) => {
-				if (drag.current) from(e);
-			},
-			onPointerUp: () => {
-				drag.current = false;
-			},
-			onPointerCancel: () => {
-				drag.current = false;
-			},
-			onKeyDown: (e) => {
-				if (p.disabled) return;
-				const s = e.shiftKey ? big : step;
-				let dx = 0, dy = 0;
-				if (e.key === "ArrowRight") dx = s;
-				else if (e.key === "ArrowLeft") dx = -s;
-				else if (e.key === "ArrowUp") dy = s;
-				else if (e.key === "ArrowDown") dy = -s;
-				else if (e.key === "Home") {
-					e.preventDefault();
-					commit(def.x, def.y);
-					return;
-				} else return;
-				e.preventDefault();
-				commit(audioClamp(v.x + dx, xmin, xmax), audioClamp(v.y + dy, ymin, ymax));
-			},
-			onDoubleClick: () => {
-				if (!p.disabled) commit(def.x, def.y);
-			}
+			className: "gds-xy-pad",
+			id,
+			role: "slider",
+			tabIndex: disabled ? -1 : 0,
+			onDoubleClick,
+			onKeyDown,
+			onPointerCancel: onPointerEnd,
+			onPointerDown,
+			onPointerMove,
+			onPointerUp: onPointerEnd
 		}, h("span", {
-			className: "gds-xy-q",
-			"aria-hidden": true
-		}), h("span", {
-			className: "gds-xy-h",
 			"aria-hidden": true,
+			className: "gds-xy-q"
+		}), h("span", {
+			"aria-hidden": true,
+			className: "gds-xy-h",
 			style: { top }
 		}), h("span", {
-			className: "gds-xy-v",
 			"aria-hidden": true,
+			className: "gds-xy-v",
 			style: { left }
 		}), h("span", {
-			className: "gds-xy-dot",
 			"aria-hidden": true,
+			className: "gds-xy-dot",
 			style: {
 				left,
 				top
 			}
-		})), p.showValue !== false && h("div", { className: "gds-xy-vals" }, h("output", null, h("span", null, xl), fx(v.x)), h("output", null, h("span", null, yl), fy(v.y))));
+		})), shouldShowValue && h("div", { className: "gds-xy-vals" }, h("output", null, h("span", null, nameX), textX), h("output", null, h("span", null, nameY), textY)));
 	}
 	// react/index.ts
 	var react_exports = /* @__PURE__ */ __exportAll({

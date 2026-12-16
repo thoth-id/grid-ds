@@ -8,15 +8,15 @@ Props:
 
 ```ts
 export interface InstallPromptProps {
-  name?: string;
-  variant?: 'card' | 'sheet';
-  dismissDays?: number;
-  storageKey?: string;
-  platform?: PwaPlatform;
-  demo?: boolean;
-  onInstall?: (outcome: PwaInstallOutcome) => void;
-  onDismiss?: () => void;
   className?: string;
+  demo?: boolean;
+  dismissDays?: number;
+  name?: string;
+  platform?: PwaPlatform;
+  storageKey?: string;
+  variant?: 'card' | 'sheet';
+  onDismiss?: () => void;
+  onInstall?: (outcome: PwaInstallOutcome) => void;
 }
 ```
 

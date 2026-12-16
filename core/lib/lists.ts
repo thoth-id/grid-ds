@@ -1,52 +1,124 @@
-export interface KanbanDrag { id: string | number; fromCol: number; fromIdx: number; col: number; over: number }
+export interface KanbanDrag {
+  col: number
+  fromCol: number
+  fromIdx: number
+  id: string | number
+  over: number
+}
 
-export function kanbanView<I extends { id: string | number }>(cols: { items: I[] }[], d?: KanbanDrag | null): I[][] {
-  if (!d) return cols.map((c) => c.items);
-  const item = cols[d.fromCol].items[d.fromIdx];
-  return cols.map((c, ci) => {
-    const a = c.items.filter((x) => x.id !== d.id);
-    if (ci === d.col) a.splice(d.over, 0, item);
-    return a;
-  });
+export interface TreeNodeLike<N> {
+  children?: N[]
+  id: string | number
+}
+
+export interface TreeRow<N extends TreeNodeLike<N>> {
+  folder: boolean
+  level: number
+  node: N
+  open: boolean
+  parentId: string | number | null | undefined
+  pos: number
+  size: number
+}
+
+export function kanbanView<I extends { id: string | number }>(
+  columns: { items: I[] }[],
+  drag?: KanbanDrag | null
+): I[][] {
+  if (!drag) {
+    return columns.map((column) => column.items)
+  }
+
+  const item = columns[drag.fromCol].items[drag.fromIdx]
+
+  return columns.map((column, index) => {
+    const items = column.items.filter((other) => other.id !== drag.id)
+
+    if (index === drag.col) {
+      items.splice(drag.over, 0, item)
+    }
+
+    return items
+  })
 }
 
 export function pageList(page: number, count: number): (number | string)[] {
-  const out: (number | string)[] = [];
-  let i: number;
-  if (count <= 7) { for (i = 1; i <= count; i++) out.push(i); return out; }
-  const s = page <= 3 ? 2 : page >= count - 2 ? count - 4 : page - 1;
-  const e = page <= 3 ? 5 : page >= count - 2 ? count - 1 : page + 1;
-  out.push(1);
-  if (s > 2) out.push('gap-s');
-  for (i = s; i <= e; i++) out.push(i);
-  if (e < count - 1) out.push('gap-e');
-  out.push(count);
-  return out;
+  const pages: (number | string)[] = []
+
+  if (count <= 7) {
+    for (let i = 1; i <= count; i++) {
+      pages.push(i)
+    }
+
+    return pages
+  }
+
+  let start = page - 1
+  let end = page + 1
+
+  if (page >= count - 2) {
+    start = count - 4
+    end = count - 1
+  }
+
+  if (page <= 3) {
+    start = 2
+    end = 5
+  }
+
+  pages.push(1)
+
+  if (start > 2) {
+    pages.push('gap-s')
+  }
+
+  for (let i = start; i <= end; i++) {
+    pages.push(i)
+  }
+
+  if (end < count - 1) {
+    pages.push('gap-e')
+  }
+
+  pages.push(count)
+
+  return pages
 }
 
-export function moveItem<T>(arr: T[], from: number, to: number): T[] {
-  const a = arr.slice();
-  a.splice(to, 0, a.splice(from, 1)[0]);
-  return a;
+export function moveItem<T>(items: T[], from: number, to: number): T[] {
+  const copy = items.slice()
+  const moved = copy.splice(from, 1)[0]
+
+  copy.splice(to, 0, moved)
+
+  return copy
 }
 
-export interface TreeNodeLike<N> { id: string | number; children?: N[] }
+export function treeFlat<N extends TreeNodeLike<N>>(
+  nodes: N[],
+  openIds: (string | number)[],
+  level: number,
+  parentId: string | number | null | undefined,
+  rows: TreeRow<N>[]
+): TreeRow<N>[] {
+  for (const [index, node] of nodes.entries()) {
+    const isFolder = Array.isArray(node.children)
+    const isOpen = isFolder && openIds.indexOf(node.id) >= 0
 
-export interface TreeRow<N extends TreeNodeLike<N>> {
-  node: N;
-  level: number;
-  parentId: string | number | null | undefined;
-  pos: number;
-  size: number;
-  folder: boolean;
-  open: boolean;
-}
+    rows.push({
+      node,
+      level,
+      parentId,
+      pos: index + 1,
+      size: nodes.length,
+      folder: isFolder,
+      open: isOpen
+    })
 
-export function treeFlat<N extends TreeNodeLike<N>>(nodes: N[], open: (string | number)[], level: number, parentId: string | number | null | undefined, out: TreeRow<N>[]): TreeRow<N>[] {
-  nodes.forEach((n, i) => {
-    const folder = Array.isArray(n.children), on = folder && open.indexOf(n.id) >= 0;
-    out.push({ node: n, level, parentId, pos: i + 1, size: nodes.length, folder, open: on });
-    if (on && n.children) treeFlat(n.children, open, level + 1, n.id, out);
-  });
-  return out;
+    if (isOpen && node.children) {
+      treeFlat(node.children, openIds, level + 1, node.id, rows)
+    }
+  }
+
+  return rows
 }

@@ -8,14 +8,14 @@ Props:
 
 ```ts
 export interface PaginationProps {
-  pageCount: number;
-  page?: number;
-  defaultPage?: number;
-  onChange?: (page: number) => void;
-  label?: string;
-  previousLabel?: string;
-  nextLabel?: string;
   className?: string;
+  defaultPage?: number;
+  label?: string;
+  nextLabel?: string;
+  page?: number;
+  pageCount: number;
+  previousLabel?: string;
+  onChange?: (page: number) => void;
 }
 ```
 

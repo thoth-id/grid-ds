@@ -1,45 +1,116 @@
-import { cx } from '../../../core/lib/utils';
-import { useControlled } from '../../shared/hooks';
-import { React, h, useEffect, useId, useRef } from '../../shared/react';
-import type { FocusEvent, KeyboardEvent, PointerEvent, ReactElement, ReactNode } from 'react';
+import { cx } from '../../../core/lib/utils'
+import { useControlled } from '../../shared/hooks'
+import { React, h, useEffect, useId, useRef } from '../../shared/react'
+import type {
+  FocusEvent,
+  KeyboardEvent,
+  PointerEvent,
+  ReactElement,
+  ReactNode
+} from 'react'
 
 export interface HoverCardProps {
-  trigger: ReactElement;
-  children: ReactNode;
-  open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  openDelay?: number;
-  closeDelay?: number;
-  align?: 'start' | 'end';
-  width?: number | string;
-  className?: string;
+  align?: 'start' | 'end'
+  children: ReactNode
+  className?: string
+  closeDelay?: number
+  defaultOpen?: boolean
+  open?: boolean
+  openDelay?: number
+  trigger: ReactElement
+  width?: number | string
+  onOpenChange?: (open: boolean) => void
 }
 
-function HoverCard(p: HoverCardProps): ReactElement {
-  const [open, setOpen] = useControlled(p.open, !!p.defaultOpen);
-  const wrap = useRef<HTMLSpanElement>(null), timer = useRef(0), auto = useId();
-  useEffect(function () { return function () { clearTimeout(timer.current); }; }, []);
-  function set(v: boolean) { setOpen(v); if (p.onOpenChange) p.onOpenChange(v); }
-  function later(v: boolean, ms: number) {
-    clearTimeout(timer.current);
-    timer.current = setTimeout(function () { set(v); }, ms);
+function HoverCard(props: HoverCardProps): ReactElement {
+  const {
+    align,
+    children,
+    className,
+    closeDelay,
+    defaultOpen: defaultOpenProp,
+    open: openProp,
+    openDelay,
+    trigger,
+    width,
+    onOpenChange
+  } = props
+  const defaultOpen = Boolean(defaultOpenProp)
+  const autoId = useId()
+  const [open, setOpen] = useControlled(openProp, defaultOpen)
+  const wrapRef = useRef<HTMLSpanElement>(null)
+  const timerRef = useRef(0)
+  const openAfter = openDelay ?? 700
+  const closeAfter = closeDelay ?? 300
+
+  useEffect(() => () => clearTimeout(timerRef.current), [])
+
+  function updateOpen(next: boolean): void {
+    setOpen(next)
+    onOpenChange?.(next)
   }
-  const openDelay = p.openDelay == null ? 700 : p.openDelay, closeDelay = p.closeDelay == null ? 300 : p.closeDelay;
-  function mouse(e: PointerEvent<HTMLSpanElement>, v: boolean) { if (e.pointerType !== 'touch') later(v, v ? openDelay : closeDelay); }
+
+  function later(next: boolean, ms: number): void {
+    clearTimeout(timerRef.current)
+    timerRef.current = setTimeout(() => updateOpen(next), ms)
+  }
+
+  function onPointer(event: PointerEvent<HTMLSpanElement>, next: boolean): void {
+    if (event.pointerType !== 'touch') {
+      later(next, next ? openAfter : closeAfter)
+    }
+  }
+
+  function onPointerEnter(event: PointerEvent<HTMLSpanElement>): void {
+    onPointer(event, true)
+  }
+
+  function onPointerLeave(event: PointerEvent<HTMLSpanElement>): void {
+    onPointer(event, false)
+  }
+
+  function onFocus(): void {
+    later(true, openAfter)
+  }
+
+  function onBlur(event: FocusEvent<HTMLSpanElement>): void {
+    const wrapper = wrapRef.current
+    const next = event.relatedTarget instanceof Node ? event.relatedTarget : null
+
+    if (wrapper && !wrapper.contains(next)) {
+      later(false, closeAfter)
+    }
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLSpanElement>): void {
+    const isEscape = event.key === 'Escape'
+
+    if (isEscape && open) {
+      event.stopPropagation()
+      clearTimeout(timerRef.current)
+      updateOpen(false)
+    }
+  }
+
   return h('span', {
-    ref: wrap, className: 'gds-pop-wrap gds-inline',
-    onPointerEnter: function (e: PointerEvent<HTMLSpanElement>) { mouse(e, true); },
-    onPointerLeave: function (e: PointerEvent<HTMLSpanElement>) { mouse(e, false); },
-    onFocus: function () { later(true, openDelay); },
-    onBlur: function (e: FocusEvent<HTMLSpanElement>) { if (wrap.current && !wrap.current.contains(e.relatedTarget instanceof Node ? e.relatedTarget : null)) later(false, closeDelay); },
-    onKeyDown: function (e: KeyboardEvent<HTMLSpanElement>) { if (e.key === 'Escape' && open) { e.stopPropagation(); clearTimeout(timer.current); set(false); } }
+    ref: wrapRef,
+    className: 'gds-pop-wrap gds-inline',
+    onBlur,
+    onFocus,
+    onKeyDown,
+    onPointerEnter,
+    onPointerLeave
   },
-    React.cloneElement(p.trigger as ReactElement<{ 'aria-describedby'?: string }>, { 'aria-describedby': open ? auto : undefined }),
+    React.cloneElement(
+      trigger as ReactElement<{ 'aria-describedby'?: string }>,
+      { 'aria-describedby': open ? autoId : undefined }
+    ),
     open && h('div', {
-      id: auto, className: cx('gds-pop gds-hovercard', p.align === 'end' && 'is-end', p.className),
-      style: p.width ? { width: p.width } : undefined
-    }, p.children));
+      className: cx('gds-pop gds-hovercard', align === 'end' && 'is-end', className),
+      id: autoId,
+      style: width ? { width } : undefined
+    }, children)
+  )
 }
 
-export { HoverCard };
+export { HoverCard }

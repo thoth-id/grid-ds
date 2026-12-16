@@ -1,91 +1,226 @@
-import { BR_TOKENS, brClean, brFormat, brResolve, brSlots, brToken } from '../../../core/lib/brazil';
-import { maskCaret, maskDef } from '../../../core/lib/masks';
-import { Input } from '../Input/Input';
-import { MasksCtx } from '../../shared/brazil';
-import { useControlled, useIsoLayoutEffect } from '../../shared/hooks';
-import { useT } from '../../shared/i18n';
-import { inputAttrs, inputBox, inputCall, inputField, inputHidden, inputId, inputRef, inputReport, inputWrap } from '../../shared/input';
-import type { InputAffixProps, InputTextNative, InputTextProps } from '../../shared/input';
-import { React, h, useRef, useState } from '../../shared/react';
-import type { ChangeEvent, FocusEvent, ForwardRefExoticComponent, InputHTMLAttributes, RefAttributes } from 'react';
+import { BR_TOKENS, brClean, brFormat, brResolve, brSlots, brToken } from '../../../core/lib/brazil'
+import { maskCaret, maskDef } from '../../../core/lib/masks'
+import { Input } from '../Input/Input'
+import { MasksCtx } from '../../shared/brazil'
+import { useControlled, useIsoLayoutEffect } from '../../shared/hooks'
+import { useT } from '../../shared/i18n'
+import {
+  inputAttrs,
+  inputBox,
+  inputCall,
+  inputField,
+  inputHidden,
+  inputId,
+  inputRef,
+  inputReport,
+  inputWrap
+} from '../../shared/input'
+import type { InputAffixProps, InputTextNative, InputTextProps } from '../../shared/input'
+import { React, h, useRef, useState } from '../../shared/react'
+import type {
+  ChangeEvent,
+  FocusEvent,
+  ForwardedRef,
+  ForwardRefExoticComponent,
+  InputHTMLAttributes,
+  ReactElement,
+  RefAttributes
+} from 'react'
 
 /** Augment this in your app to list your masks in the IDE: `interface Register { masks: typeof masks }` */
 export interface Register {}
-export type RegisteredMasks = Register extends { masks: infer M } ? M : Record<never, never>;
-export type InputMaskName = keyof RegisteredMasks | 'cpf' | 'cnpj' | 'phone' | 'cep';
-export type InputMaskProps = InputTextProps<HTMLInputElement, InputAffixProps & {
-  /** A registered name, a preset (`cpf`, `cnpj`, `phone`, `cep`) or a one-off mask: `0` digit, `A` letter, `*` letter or digit, any other character is a fixed separator. A function picks the mask from the raw value. */
-  mask: InputMaskName | (string & Record<never, never>) | ((raw: string) => string);
-  /** Raw value, without separators */
-  value?: string;
-  defaultValue?: string;
-  onValueChange?: (raw: string) => void;
-  /** Upper-case every letter typed */
-  uppercase?: boolean;
+
+export type RegisteredMasks = Register extends { masks: infer M } ? M : Record<never, never>
+
+export type InputMaskName = keyof RegisteredMasks | 'cep' | 'cnpj' | 'cpf' | 'phone'
+
+export type InputMaskDefinition = InputMaskName | (string & Record<never, never>) | ((raw: string) => string)
+
+export interface InputMaskOwnProps extends InputAffixProps {
+  defaultValue?: string
+  /**
+   * A registered name, a preset (`cpf`, `cnpj`, `phone`, `cep`) or a one-off mask: `0` digit, `A`
+   * letter, `*` letter or digit, any other character is a fixed separator. A function picks the
+   * mask from the raw value.
+   */
+  mask: InputMaskDefinition
   /** Rewrites the typed or pasted text before it is masked */
-  sanitize?: (text: string, pasted: boolean) => string;
-}, InputTextNative>;
+  sanitize?: (text: string, pasted: boolean) => string
+  /** Upper-case every letter typed */
+  uppercase?: boolean
+  /** Raw value, without separators */
+  value?: string
+  onValueChange?: (raw: string) => void
+}
 
-const InputMask: ForwardRefExoticComponent<InputMaskProps & RefAttributes<HTMLInputElement>> = inputField<string, HTMLInputElement, InputMaskProps>(function InputMask(p, ref) {
-  const id = inputId(p), t = useT();
-  const def = maskDef(p.mask, React.useContext(MasksCtx));
-  const mask = def.mask, tokens = def.tokens, upper = p.uppercase != null ? !!p.uppercase : !!def.uppercase;
-  const sanitize = p.sanitize || def.sanitize;
-  const vs = useControlled(p.value, p.defaultValue == null ? '' : p.defaultValue), setValue = vs[1];
-  const ts = useState(0), tick = ts[0], setTick = ts[1];
-  const bs = useState(false), blurred = bs[0], setBlurred = bs[1];
-  const caret = useRef<number | null>(null), own = useRef<HTMLInputElement | null>(null), setRef = inputRef(ref, own);
-  const raw = brClean(mask, String(vs[0] == null ? '' : vs[0]), upper, tokens);
-  const slots = brSlots(brResolve(mask, ''), tokens);
-  const digitsOnly = slots.every(function (s) { return brToken(tokens, s) === BR_TOKENS['0']; });
-  const full = raw.length >= brSlots(brResolve(mask, raw), tokens).length;
-  const found = raw && !p.locked && def.validate ? def.validate(raw, t) : true;
-  inputReport(p, typeof found === 'string' ? found : '');
-  const error = p.error || (typeof found === 'string' && (blurred || full) ? found : undefined);
+export type InputMaskProps = InputTextProps<HTMLInputElement, InputMaskOwnProps, InputTextNative>
 
-  useIsoLayoutEffect(function () {
-    const el = own.current;
-    if (caret.current != null && el && document.activeElement === el) el.setSelectionRange(caret.current, caret.current);
-    caret.current = null;
-  });
+function getInputMaskType(event: ChangeEvent<HTMLInputElement>): string {
+  const native = event.nativeEvent
 
-  function onChange(e: ChangeEvent<HTMLInputElement>) {
-    if (p.locked) return;
-    const el = e.target, text = el.value;
-    const type = 'inputType' in e.nativeEvent && typeof e.nativeEvent.inputType === 'string' ? e.nativeEvent.inputType : '';
-    const paste = type === 'insertFromPaste' || type === 'insertFromDrop';
-    const clean = sanitize ? sanitize(text, paste) : text;
-    let next = brClean(mask, clean, upper, tokens), n: number;
-    if (clean !== text) n = next.length;
-    else {
-      n = brClean(mask, text.slice(0, el.selectionStart || 0), upper, tokens).length;
-      // Deleting only a separator leaves the raw value as is: remove the digit next to it instead.
-      if (next === raw && type === 'deleteContentBackward' && n > 0) { next = raw.slice(0, n - 1) + raw.slice(n); n--; }
-      else if (next === raw && type === 'deleteContentForward' && n < raw.length) next = raw.slice(0, n) + raw.slice(n + 1);
-    }
-    caret.current = maskCaret(mask, next, n, tokens);
-    setTick(tick + 1);
-    inputCall(p, 'onChange', e);
-    if (next === raw) return;
-    setValue(next);
-    if (p.onValueChange) p.onValueChange(next);
+  if (!('inputType' in native)) {
+    return ''
   }
 
-  const q: InputMaskProps = {
-    ...p,
-    error: error,
-    onBlur: function (e: FocusEvent<HTMLInputElement>) { setBlurred(true); if (p.onBlur) p.onBlur(e); }
-  };
-  const attrs: InputHTMLAttributes<HTMLInputElement> & RefAttributes<HTMLInputElement> = {
-    ...inputAttrs(q, id, {
-      type: 'text', inputMode: digitsOnly ? 'numeric' : undefined, autoCapitalize: upper ? 'characters' : undefined,
-      placeholder: def.placeholder
-    }),
-    ref: setRef, className: 'gds-input', name: undefined, value: brFormat(mask, raw, upper, tokens), onChange: onChange
-  };
-  const el = h('input', attrs);
-  return inputWrap(q, id, h(React.Fragment, null, inputBox(q, el), inputHidden(p.name, raw, p.disabled)), 'gds-masked');
-}, { empty: '' });
-Input.Mask = InputMask;
+  const {
 
-export { InputMask };
+    inputType
+
+  } = native
+
+  if (typeof inputType === 'string') {
+    return inputType
+  }
+
+  return ''
+}
+
+function getInputMaskError(found: true | string, isVisible: boolean): string | undefined {
+  if (typeof found === 'string' && isVisible) {
+    return found
+  }
+
+  return undefined
+}
+
+function InputMaskField(
+  props: InputMaskProps,
+  ref: ForwardedRef<HTMLInputElement>
+): ReactElement {
+  const {
+    defaultValue: defaultValueProp,
+    disabled,
+    locked,
+    mask: maskDefinition,
+    name,
+    sanitize: sanitizeProp,
+    uppercase,
+    value: controlledValue,
+    onValueChange
+  } = props
+  const defaultValue = defaultValueProp ?? ''
+  const id = inputId(props)
+  const t = useT()
+  const definition = maskDef(maskDefinition, React.useContext(MasksCtx))
+  const {
+    mask,
+    tokens
+  } = definition
+  const isUpper = Boolean(uppercase ?? definition.uppercase)
+  const sanitize = sanitizeProp || definition.sanitize
+  const [value, setValue] = useControlled(controlledValue, defaultValue)
+  const [tick, setTick] = useState(0)
+  const [isBlurred, setIsBlurred] = useState(false)
+  const caretRef = useRef<number | null>(null)
+  const ownRef = useRef<HTMLInputElement | null>(null)
+  const setRef = inputRef(ref, ownRef)
+  const raw = brClean(mask, String(value ?? ''), isUpper, tokens)
+  const emptyMask = brResolve(mask, '')
+  const rawMask = brResolve(mask, raw)
+  const emptySlots = brSlots(emptyMask, tokens)
+  const rawSlots = brSlots(rawMask, tokens)
+  const isDigitsOnly = emptySlots.every((slot) => brToken(tokens, slot) === BR_TOKENS['0'])
+  const isFull = raw.length >= rawSlots.length
+  let found: true | string = true
+
+  if (raw && !locked && definition.validate) {
+    found = definition.validate(raw, t)
+  }
+
+  inputReport(props, typeof found === 'string' ? found : '')
+
+  const error = props.error || getInputMaskError(found, isBlurred || isFull)
+
+  useIsoLayoutEffect(() => {
+    const element = ownRef.current
+    const caret = caretRef.current
+
+    if (caret !== null && element && document.activeElement === element) {
+      element.setSelectionRange(caret, caret)
+    }
+
+    caretRef.current = null
+  })
+
+  function onChange(event: ChangeEvent<HTMLInputElement>): void {
+    if (locked) {
+      return
+    }
+
+    const element = event.target
+    const text = element.value
+    const type = getInputMaskType(event)
+    const isPaste = type === 'insertFromPaste' || type === 'insertFromDrop'
+    const clean = sanitize ? sanitize(text, isPaste) : text
+    let next = brClean(mask, clean, isUpper, tokens)
+    let position = next.length
+
+    if (clean === text) {
+      const before = text.slice(0, element.selectionStart || 0)
+
+      position = brClean(mask, before, isUpper, tokens).length
+
+      // Deleting only a separator leaves the raw value as is: remove the digit next to it instead.
+      const isSame = next === raw
+      const isBackspace = isSame && type === 'deleteContentBackward' && position > 0
+      const isDelete = isSame && type === 'deleteContentForward' && position < raw.length
+
+      if (isBackspace) {
+        next = raw.slice(0, position - 1) + raw.slice(position)
+        position--
+      } else if (isDelete) {
+        next = raw.slice(0, position) + raw.slice(position + 1)
+      }
+    }
+
+    caretRef.current = maskCaret(mask, next, position, tokens)
+    setTick(tick + 1)
+    inputCall(props, 'onChange', event)
+
+    if (next === raw) {
+      return
+    }
+
+    setValue(next)
+    onValueChange?.(next)
+  }
+
+  function onBlur(event: FocusEvent<HTMLInputElement>): void {
+    setIsBlurred(true)
+    props.onBlur?.(event)
+  }
+
+  const hostProps: InputMaskProps = {
+    ...props,
+    error,
+    onBlur
+  }
+  const formatted = brFormat(mask, raw, isUpper, tokens)
+  const attrs: InputHTMLAttributes<HTMLInputElement> & RefAttributes<HTMLInputElement> = {
+    ...inputAttrs(hostProps, id, {
+      autoCapitalize: isUpper ? 'characters' : undefined,
+      inputMode: isDigitsOnly ? 'numeric' : undefined,
+      placeholder: definition.placeholder,
+      type: 'text'
+    }),
+    ref: setRef,
+    className: 'gds-input',
+    name: undefined,
+    value: formatted,
+    onChange
+  }
+  const input = h('input', attrs)
+  const body = h(React.Fragment, null,
+    inputBox(hostProps, input),
+    inputHidden(name, raw, disabled)
+  )
+
+  return inputWrap(hostProps, id, body, 'gds-masked')
+}
+
+const InputMask: ForwardRefExoticComponent<InputMaskProps & RefAttributes<HTMLInputElement>> =
+  inputField<string, HTMLInputElement, InputMaskProps>(InputMaskField, { empty: '' })
+
+Input.Mask = InputMask
+
+export { InputMask }

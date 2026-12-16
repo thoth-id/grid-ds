@@ -1,12 +1,27 @@
-import { cx } from '../../../core/lib/utils';
-import { h } from '../../shared/react';
-import type { CSSProperties, ReactElement, ReactNode } from 'react';
+import { cx } from '../../../core/lib/utils'
+import { h } from '../../shared/react'
+import type { CSSProperties, ReactElement, ReactNode } from 'react'
 
-export interface CardGridProps { minWidth?: number; className?: string; children?: ReactNode }
-
-function CardGrid(p: CardGridProps): ReactElement {
-  const style: (CSSProperties & { '--gds-min': string }) | undefined = p.minWidth ? { '--gds-min': p.minWidth + 'px' } : undefined;
-  return h('div', { className: cx('gds-cardgrid', p.className), style: style }, p.children);
+export interface CardGridProps {
+  children?: ReactNode
+  className?: string
+  minWidth?: number
 }
 
-export { CardGrid };
+function CardGrid(props: CardGridProps): ReactElement {
+  const {
+    children,
+    className,
+    minWidth
+  } = props
+  const style: (CSSProperties & { '--gds-min': string }) | undefined = minWidth
+    ? { '--gds-min': minWidth + 'px' }
+    : undefined
+
+  return h('div', {
+    className: cx('gds-cardgrid', className),
+    style
+  }, children)
+}
+
+export { CardGrid }

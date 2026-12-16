@@ -1,64 +1,169 @@
-import { addDays, addMonths, schedDate, schedDay, toISO } from '../../../core/lib/dates';
-import { cx } from '../../../core/lib/utils';
-import { Button } from '../Button/Button';
-import { Group } from '../Group/Group';
-import { IconButton } from '../IconButton/IconButton';
-import { SegmentedControl } from '../SegmentedControl/SegmentedControl';
-import type { ScheduleDate } from '../WeekView/WeekView';
-import { useLocale, useT } from '../../shared/i18n';
-import { h } from '../../shared/react';
-import type { ReactElement } from 'react';
+import { addDays, addMonths, schedDate, schedDay, toISO } from '../../../core/lib/dates'
+import { cx } from '../../../core/lib/utils'
+import { Button } from '../Button/Button'
+import { Group } from '../Group/Group'
+import { IconButton } from '../IconButton/IconButton'
+import { SegmentedControl } from '../SegmentedControl/SegmentedControl'
+import type { ScheduleDate, ScheduleWeekStart } from '../WeekView/WeekView'
+import { useLocale, useT } from '../../shared/i18n'
+import { h } from '../../shared/react'
+import type { ReactElement } from 'react'
 
-export type ScheduleViewName = 'day' | 'week' | 'month' | 'agenda';
+export type ScheduleViewName =
+  | 'day'
+  | 'week'
+  | 'month'
+  | 'agenda'
+
 export interface ScheduleToolbarProps {
-  view?: ScheduleViewName;
-  /** Any day inside the range shown; for agenda, its first day. */
-  date?: ScheduleDate;
-  /** Called with an ISO date (YYYY-MM-DD). */
-  onDateChange?: (date: string) => void;
-  onViewChange?: (view: ScheduleViewName) => void;
-  /** Views in the switch. Default all four. */
-  views?: ScheduleViewName[];
-  weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
   /** Days an agenda page covers, used for the title and prev/next. Default 14. */
-  agendaDays?: number;
+  agendaDays?: number
+  className?: string
+  /** Any day inside the range shown; for agenda, its first day. */
+  date?: ScheduleDate
+  locale?: string
   /** What Today goes to. Defaults to the clock. */
-  now?: ScheduleDate;
-  locale?: string;
-  className?: string;
+  now?: ScheduleDate
+  view?: ScheduleViewName
+  /** Views in the switch. Default all four. */
+  views?: ScheduleViewName[]
+  weekStart?: ScheduleWeekStart
+  /** Called with an ISO date (YYYY-MM-DD). */
+  onDateChange?: (date: string) => void
+  onViewChange?: (view: ScheduleViewName) => void
 }
 
-function ScheduleToolbar(p: ScheduleToolbarProps): ReactElement {
-  const t = useT(), locale = useLocale(p.locale), view = p.view || 'week', ws = p.weekStart || 0, span = p.agendaDays || 14;
-  const d = schedDay(schedDate(p.date) || new Date());
-  const views = p.views || ['day', 'week', 'month', 'agenda'];
-  const labels: Record<ScheduleViewName, string> = { day: t('schedule.day', 'Day'), week: t('schedule.week', 'Week'), month: t('schedule.month', 'Month'), agenda: t('schedule.agenda', 'Agenda') };
-  const range = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' });
-  let title: string;
-  if (view === 'day') title = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(d);
-  else if (view === 'month') title = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }).format(d);
-  else {
-    const a = view === 'week' ? addDays(d, -((d.getDay() - ws + 7) % 7)) : d;
-    title = range.formatRange(a, addDays(a, view === 'week' ? 6 : span - 1));
+const SCHEDULE_TOOLBAR_VIEWS: ScheduleViewName[] = ['day', 'week', 'month', 'agenda']
+
+function ScheduleToolbar(props: ScheduleToolbarProps): ReactElement {
+  const {
+    agendaDays,
+    className,
+    date: dateProp,
+    locale: localeProp,
+    now,
+    view: viewProp,
+    views: viewsProp,
+    weekStart: weekStartProp,
+    onDateChange,
+    onViewChange
+  } = props
+  const view = viewProp || 'week'
+  const views = viewsProp || SCHEDULE_TOOLBAR_VIEWS
+  const weekStart = weekStartProp || 0
+  const t = useT()
+  const locale = useLocale(localeProp)
+  const span = agendaDays || 14
+  const day = schedDay(schedDate(dateProp) || new Date())
+  const labels: Record<ScheduleViewName, string> = {
+    agenda: t('schedule.agenda', 'Agenda'),
+    day: t('schedule.day', 'Day'),
+    month: t('schedule.month', 'Month'),
+    week: t('schedule.week', 'Week')
   }
-  function go(next: Date) { if (p.onDateChange) p.onDateChange(toISO(next)); }
-  function move(n: number) {
-    go(view === 'day' ? addDays(d, n) : view === 'week' ? addDays(d, 7 * n) : view === 'month' ? addMonths(d, n) : addDays(d, span * n));
+  const range = new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+  })
+
+  function getTitle(): string {
+    if (view === 'day') {
+      return new Intl.DateTimeFormat(locale, {
+        day: 'numeric',
+        month: 'long',
+        weekday: 'long',
+        year: 'numeric'
+      }).format(day)
+    }
+
+    if (view === 'month') {
+      return new Intl.DateTimeFormat(locale, {
+        month: 'long',
+        year: 'numeric'
+      }).format(day)
+    }
+
+    const isWeek = view === 'week'
+    const start = isWeek ? addDays(day, -((day.getDay() - weekStart + 7) % 7)) : day
+    const end = addDays(start, isWeek ? 6 : span - 1)
+
+    return range.formatRange(start, end)
   }
-  return h('div', { className: cx('gds-sched-bar', p.className) },
+
+  function getMoved(step: number): Date {
+    if (view === 'day') {
+      return addDays(day, step)
+    }
+
+    if (view === 'week') {
+      return addDays(day, 7 * step)
+    }
+
+    if (view === 'month') {
+      return addMonths(day, step)
+    }
+
+    return addDays(day, span * step)
+  }
+
+  function go(next: Date): void {
+    onDateChange?.(toISO(next))
+  }
+
+  function onToday(): void {
+    go(schedDay(schedDate(now) || new Date()))
+  }
+
+  function onPrevious(): void {
+    go(getMoved(-1))
+  }
+
+  function onNext(): void {
+    go(getMoved(1))
+  }
+
+  function onChange(value: string): void {
+    const next = views.find((item) => item === value)
+
+    if (next && onViewChange) {
+      onViewChange(next)
+    }
+  }
+
+  const title = getTitle()
+  const items = views.map((item) => ({
+    label: labels[item],
+    value: item
+  }))
+
+  return h('div', { className: cx('gds-sched-bar', className) },
     h(Group, { label: t('schedule.toolbar', 'Calendar navigation') },
-      h(Button, { onClick: function () { go(schedDay(schedDate(p.now) || new Date())); } }, t('schedule.today', 'Today')),
-      h(IconButton, { icon: 'left', 'aria-label': t('schedule.previous', 'Previous'), onClick: function () { move(-1); } }),
-      h(IconButton, { icon: 'right', 'aria-label': t('schedule.next', 'Next'), onClick: function () { move(1); } })),
-    h('h2', { className: 'gds-sched-title gds-tnum', 'aria-live': 'polite' }, title),
+      h(Button, { onClick: onToday }, t('schedule.today', 'Today')),
+      h(IconButton, {
+        'aria-label': t('schedule.previous', 'Previous'),
+        icon: 'left',
+        onClick: onPrevious
+      }),
+      h(IconButton, {
+        'aria-label': t('schedule.next', 'Next'),
+        icon: 'right',
+        onClick: onNext
+      })
+    ),
+    h('h2', {
+      'aria-live': 'polite',
+      className: 'gds-sched-title gds-tnum'
+    },
+      title
+    ),
     h(SegmentedControl, {
-      label: t('schedule.view', 'View'), value: view,
-      items: views.map(function (v) { return { value: v, label: labels[v] }; }),
-      onChange: function (v: string) {
-        const next = views.find(function (x) { return x === v; });
-        if (next && p.onViewChange) p.onViewChange(next);
-      }
-    }));
+      items,
+      label: t('schedule.view', 'View'),
+      value: view,
+      onChange
+    })
+  )
 }
 
-export { ScheduleToolbar };
+export { ScheduleToolbar }

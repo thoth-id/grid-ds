@@ -1,53 +1,121 @@
-import { cx } from '../../../core/lib/utils';
-import { Separator } from '../Separator/Separator';
-import { useRoving } from '../../shared/hooks';
-import { React, h, useEffect, useRef } from '../../shared/react';
-import type { ReactElement, ReactNode } from 'react';
+import { cx } from '../../../core/lib/utils'
+import { Separator } from '../Separator/Separator'
+import { useRoving } from '../../shared/hooks'
+import { React, h, useEffect, useRef } from '../../shared/react'
+import type {
+  FocusEvent as ReactFocusEvent,
+  KeyboardEvent as ReactKeyboardEvent,
+  ReactElement,
+  ReactNode
+} from 'react'
 
 export interface ToolbarProps {
-  label?: string;
-  orientation?: 'horizontal' | 'vertical';
-  className?: string;
-  children?: ReactNode;
+  children?: ReactNode
+  className?: string
+  label?: string
+  orientation?: 'horizontal' | 'vertical'
 }
 
-function Toolbar(p: ToolbarProps): ReactElement {
-  const ref = useRef<HTMLDivElement>(null), cur = useRef(0);
-  const vertical = p.orientation === 'vertical';
-  function controls() {
-    return Array.from(ref.current!.querySelectorAll<HTMLElement>('button:not(:disabled):not([role="menuitem"]), a[href], [role="button"]:not([aria-disabled="true"])'));
-  }
-  function apply() {
-    const list = controls();
-    if (cur.current > list.length - 1) cur.current = Math.max(0, list.length - 1);
-    list.forEach((el, i) => {
-      el.setAttribute('data-v', String(i));
-      el.tabIndex = i === cur.current ? 0 : -1;
-    });
-  }
-  useEffect(apply);
+const TOOLBAR_CONTROLS = 'button:not(:disabled):not([role="menuitem"]), a[href], [role="button"]:not([aria-disabled="true"])'
 
-  function onKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
-    if (e.defaultPrevented || (e.target instanceof Element && e.target.closest('[role="menu"], input, textarea, select, [contenteditable]'))) return;
-    const prev = vertical ? 'ArrowUp' : 'ArrowLeft', next = vertical ? 'ArrowDown' : 'ArrowRight';
-    if ([prev, next, 'Home', 'End'].indexOf(e.key) < 0) return;
-    const items = controls().map((el, i) => ({ value: i }));
-    useRoving(items, cur.current, (v) => { cur.current = v; apply(); })(e);
-  }
-  function onFocus(e: React.FocusEvent<HTMLDivElement>) {
-    const i = e.target instanceof HTMLElement ? controls().indexOf(e.target) : -1;
-    if (i >= 0 && i !== cur.current) { cur.current = i; apply(); }
+const TOOLBAR_SKIPPED = '[role="menu"], input, textarea, select, [contenteditable]'
+
+function Toolbar(props: ToolbarProps): ReactElement {
+  const {
+    children,
+    className,
+    label,
+    orientation
+  } = props
+  const ref = useRef<HTMLDivElement>(null)
+  const currentRef = useRef(0)
+  const isVertical = orientation === 'vertical'
+
+  function getControls(): HTMLElement[] {
+    if (!ref.current) {
+      return []
+    }
+
+    return Array.from(ref.current.querySelectorAll<HTMLElement>(TOOLBAR_CONTROLS))
   }
 
-  const kids = React.Children.map(p.children, (c) => {
-    return React.isValidElement<{ orientation?: string }>(c) && c.type === Separator && !c.props.orientation
-      ? React.cloneElement(c, { orientation: vertical ? 'horizontal' : 'vertical' })
-      : c;
-  });
+  function apply(): void {
+    const controls = getControls()
+
+    if (currentRef.current > controls.length - 1) {
+      currentRef.current = Math.max(0, controls.length - 1)
+    }
+
+    for (let index = 0; index < controls.length; index += 1) {
+      controls[index].setAttribute('data-v', String(index))
+      controls[index].tabIndex = index === currentRef.current ? 0 : -1
+    }
+  }
+
+  useEffect(apply)
+
+  function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
+    const isInSkipped = event.target instanceof Element
+      && event.target.closest(TOOLBAR_SKIPPED) !== null
+
+    if (event.defaultPrevented || isInSkipped) {
+      return
+    }
+
+    const previousKey = isVertical ? 'ArrowUp' : 'ArrowLeft'
+    const nextKey = isVertical ? 'ArrowDown' : 'ArrowRight'
+    const keys = [previousKey, nextKey, 'Home', 'End']
+
+    if (!keys.includes(event.key)) {
+      return
+    }
+
+    const items = getControls().map((_, index) => ({ value: index }))
+    const onRoving = useRoving(items, currentRef.current, (value) => {
+      currentRef.current = value
+      apply()
+    })
+
+    onRoving(event)
+  }
+
+  function onFocus(event: ReactFocusEvent<HTMLDivElement>): void {
+    const index = event.target instanceof HTMLElement
+      ? getControls().indexOf(event.target)
+      : -1
+    const hasMoved = index >= 0 && index !== currentRef.current
+
+    if (hasMoved) {
+      currentRef.current = index
+      apply()
+    }
+  }
+
+  const kids = React.Children.map(children, (child) => {
+    const isPlainSeparator = React.isValidElement<{ orientation?: string }>(child)
+      && child.type === Separator
+      && !child.props.orientation
+
+    if (isPlainSeparator) {
+      return React.cloneElement(child, {
+        orientation: isVertical ? 'horizontal' : 'vertical'
+      })
+    }
+
+    return child
+  })
+
   return h('div', {
-    role: 'toolbar', 'aria-label': p.label, 'aria-orientation': vertical ? 'vertical' : 'horizontal',
-    className: cx('gds-toolbar', vertical && 'gds-toolbar--v', p.className), ref: ref, onKeyDown: onKeyDown, onFocus: onFocus
-  }, kids);
+    ref,
+    'aria-label': label,
+    'aria-orientation': isVertical ? 'vertical' : 'horizontal',
+    className: cx('gds-toolbar', isVertical && 'gds-toolbar--v', className),
+    role: 'toolbar',
+    onFocus,
+    onKeyDown
+  },
+    kids
+  )
 }
 
-export { Toolbar };
+export { Toolbar }

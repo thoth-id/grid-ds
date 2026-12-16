@@ -1,156 +1,525 @@
-import { chartsFormat, chartsKey, chartsStyle, chartsTicks } from '../../../core/lib/charts';
-import { cx } from '../../../core/lib/utils';
-import { chartsLegend, chartsTable, chartsThresholds, chartsTip, chartsWidth } from '../../shared/charts';
-import { useLocale, useT } from '../../shared/i18n';
-import { React, h, useRef, useState } from '../../shared/react';
-import type { ChartThreshold } from '../../shared/charts';
-import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, ReactElement, ReactNode } from 'react';
+import { chartsFormat, chartsKey, chartsStyle, chartsTicks } from '../../../core/lib/charts'
+import { cx } from '../../../core/lib/utils'
+import { chartsLegend, chartsTable, chartsThresholds, chartsTip, chartsWidth } from '../../shared/charts'
+import { useLocale, useT } from '../../shared/i18n'
+import { React, h, useRef, useState } from '../../shared/react'
+import type { ChartThreshold } from '../../shared/charts'
+import type {
+  KeyboardEvent as ReactKeyboardEvent,
+  PointerEvent as ReactPointerEvent,
+  ReactElement,
+  ReactNode
+} from 'react'
 
 export interface BarSeries {
-  name: string;
-  data: number[];
+  data: number[]
+  name: string
 }
 
 export interface BarChartProps {
-  categories: string[];
-  series?: BarSeries[];
-  data?: number[];
-  name?: string;
-  orientation?: 'vertical' | 'horizontal';
-  height?: number;
-  format?: (value: number) => string;
-  axisFormat?: (value: number) => string;
+  axisFormat?: (value: number) => string
+  categories: string[]
+  className?: string
+  data?: number[]
+  format?: (value: number) => string
+  height?: number
+  label?: string
   /** BCP 47 tag. Defaults to the GridProvider locale. */
-  locale?: string;
-  thresholds?: ChartThreshold[];
-  label?: string;
-  className?: string;
+  locale?: string
+  name?: string
+  orientation?: 'horizontal' | 'vertical'
+  series?: BarSeries[]
+  thresholds?: ChartThreshold[]
 }
 
-interface BarRect { c: number; s: number; x: number; y: number; w: number; h: number }
+interface BarFocus {
+  category: number
+  series: number
+}
 
-function BarChart(p: BarChartProps): ReactElement {
-  const t = useT(), locale = useLocale(p.locale);
-  const ref = useRef<HTMLDivElement>(null), w = chartsWidth(ref), refs = useRef<(HTMLDivElement | null)[]>([]);
-  const hs = useState<number | null>(null), hov = hs[0], setHov = hs[1];
-  const fs = useState<{ c: number; s: number } | null>(null), foc = fs[0], setFoc = fs[1];
-  const cs = useState(false), closed = cs[0], setClosed = cs[1];
-  const horiz = p.orientation === 'horizontal', height = p.height || 240;
-  const cats = p.categories || [];
-  const series = p.series || [{ name: p.name || t('charts.value'), data: p.data || [] }];
-  const ns = series.length, n = cats.length;
-  const fmt = p.format || chartsFormat(locale), afmt = p.axisFormat || fmt;
-  let vals = [0];
-  series.forEach(function (s) { vals = vals.concat(s.data); });
-  (p.thresholds || []).forEach(function (t) { vals.push(t.value); });
-  let maxLen = 0;
-  cats.forEach(function (c) { maxLen = Math.max(maxLen, String(c).length); });
-  const mt = horiz && (p.thresholds || []).length ? 22 : 10, mr = 14, mb = 26;
-  const plotH0 = height - mt - mb;
-  const tk = chartsTicks(Math.min(...vals), Math.max(...vals), horiz ? 5 : Math.max(3, Math.min(6, Math.floor(plotH0 / 44) + 1)));
-  let tickW = 0;
-  tk.ticks.forEach(function (t) { tickW = Math.max(tickW, afmt(t).length); });
-  const ml = horiz ? Math.min(150, Math.max(48, maxLen * 6.6 + 16)) : tickW * 7.2 + 14;
-  const x0 = ml, x1 = w - mr, y0 = mt, y1 = height - mb;
-  const sc = horiz
-    ? function (v: number) { return x0 + (v - tk.lo) / (tk.hi - tk.lo) * (x1 - x0); }
-    : function (v: number) { return y1 - (v - tk.lo) / (tk.hi - tk.lo) * (y1 - y0); };
-  const band = (horiz ? (y1 - y0) : (x1 - x0)) / Math.max(1, n);
-  const barW = Math.min(horiz ? 28 : 56, band * 0.72 / ns), total = barW * ns + (ns - 1);
-  const rects: BarRect[] = [];
-  cats.forEach(function (c, ci) {
-    const off = (horiz ? y0 : x0) + band * ci + (band - total) / 2;
-    series.forEach(function (s, si) {
-      const b = sc(s.data[ci]), o = off + si * (barW + 1), z = sc(0);
-      rects.push(horiz
-        ? { c: ci, s: si, x: Math.min(z, b), y: o, w: Math.abs(b - z), h: barW }
-        : { c: ci, s: si, x: o, y: Math.min(z, b), w: barW, h: Math.abs(b - z) });
-    });
-  });
-  const step = Math.max(1, Math.ceil((horiz ? 18 : maxLen * 6.6 + 10) / Math.max(1, band)));
-  const act = closed ? null : hov !== null ? hov : foc ? foc.c : null;
-  const focI = foc ? foc.c * ns + foc.s : 0;
-  const title = p.label || t('charts.bar');
-  const summary = ns > 1
-    ? t('charts.barSummaryMulti', { label: title, n: n, names: series.map(function (s) { return s.name; }).join(' ' + t('charts.and') + ' ') })
-    : t('charts.barSummary', { label: title, n: n });
+interface BarRect {
+  category: number
+  height: number
+  series: number
+  width: number
+  x: number
+  y: number
+}
 
-  function focusBar(i: number) { if (refs.current[i]) refs.current[i].focus(); }
-  function onKey(e: ReactKeyboardEvent<HTMLDivElement>, i: number) {
-    if (e.key === 'Escape') { setClosed(true); setHov(null); return; }
-    const j = chartsKey(e, i, n * ns);
-    if (j !== null) { setClosed(false); focusBar(j); }
+const BAR_MARGIN_BOTTOM = 26
+
+const BAR_MARGIN_RIGHT = 14
+
+function getBarActive(
+  isClosed: boolean,
+  hover: number | null,
+  focus: BarFocus | null
+): number | null {
+  if (isClosed) {
+    return null
   }
 
-  let body: ReactNode = null;
-  if (w > 0) {
-    const grid = tk.ticks.map(function (t) {
-      const q = sc(t);
-      return horiz
-        ? h('g', { key: 'g' + t }, h('line', { x1: q, x2: q, y1: y0, y2: y1, className: 'gds-chart-grid' }), h('text', { x: q, y: y1 + 16, textAnchor: 'middle', className: 'gds-chart-tick' }, afmt(t)))
-        : h('g', { key: 'g' + t }, h('line', { x1: x0, x2: x1, y1: q, y2: q, className: 'gds-chart-grid' }), h('text', { x: x0 - 8, y: q + 4, textAnchor: 'end', className: 'gds-chart-tick' }, afmt(t)));
-    });
-    const labels = cats.map(function (c, ci) {
-      if (ci % step) return null;
-      const m = (horiz ? y0 : x0) + band * (ci + 0.5);
-      let txt = String(c);
-      if (horiz && txt.length * 6.6 > ml - 16) txt = txt.slice(0, Math.floor((ml - 16) / 6.6) - 1) + '…';
-      return horiz
-        ? h('text', { key: 'c' + ci, x: x0 - 8, y: m + 4, textAnchor: 'end', className: 'gds-chart-cat' }, txt)
-        : h('text', { key: 'c' + ci, x: m, y: y1 + 16, textAnchor: 'middle', className: 'gds-chart-cat' }, txt);
-    });
-    const hl = act !== null && (horiz
-      ? h('rect', { x: x0, y: y0 + band * act, width: x1 - x0, height: band, className: 'gds-chart-hl' })
-      : h('rect', { x: x0 + band * act, y: y0, width: band, height: y1 - y0, className: 'gds-chart-hl' }));
-    const z = sc(0);
-    const svg = h('svg', { className: 'gds-chart-svg', width: w, height: height, role: 'img', 'aria-label': summary },
-      hl, grid,
-      horiz ? h('line', { x1: z, x2: z, y1: y0, y2: y1, className: 'gds-chart-axis' }) : h('line', { x1: x0, x2: x1, y1: z, y2: z, className: 'gds-chart-axis' }),
-      rects.map(function (r) { return h('rect', { key: r.c + '-' + r.s, x: r.x, y: r.y, width: r.w, height: r.h, fill: chartsStyle(r.s).c }); }),
-      labels,
-      chartsThresholds(p.thresholds, sc, horiz, x0, x1, y0, y1, fmt));
-    let tip: ReactElement | null = null;
-    if (act !== null) {
-      let tx: number, ty: number;
-      const ext = rects.slice(act * ns, act * ns + ns);
-      if (horiz) {
-        tx = Math.max(...ext.map(function (r) { return r.x + r.w; }));
-        ty = y0 + band * act;
-      } else {
-        tx = x0 + band * (act + 0.5);
-        ty = Math.min(...ext.map(function (r) { return r.y; })) - 8;
-      }
-      tip = chartsTip(String(cats[act]), series.map(function (s, si) { return { i: si, name: s.name, value: fmt(s.data[act]) }; }), tx, ty, w, 'bar');
+  if (hover !== null) {
+    return hover
+  }
+
+  if (focus) {
+    return focus.category
+  }
+
+  return null
+}
+
+function BarChart(props: BarChartProps): ReactElement {
+  const {
+    axisFormat,
+    categories: categoriesProp,
+    className,
+    data: dataProp,
+    format,
+    height,
+    label,
+    locale: localeProp,
+    name,
+    orientation,
+    series: seriesProp,
+    thresholds: thresholdsProp
+  } = props
+  const categories = categoriesProp || []
+  const data = dataProp || []
+  const thresholds = thresholdsProp || []
+  const t = useT()
+  const locale = useLocale(localeProp)
+  const plotRef = useRef<HTMLDivElement>(null)
+  const barRefs = useRef<(HTMLDivElement | null)[]>([])
+  const width = chartsWidth(plotRef)
+  const [hover, setHover] = useState<number | null>(null)
+  const [focus, setFocus] = useState<BarFocus | null>(null)
+  const [isClosed, setIsClosed] = useState(false)
+  const isHorizontal = orientation === 'horizontal'
+  const chartHeight = height || 240
+  const series = seriesProp || [{
+    data,
+    name: name || t('charts.value')
+  }]
+  const seriesCount = series.length
+  const count = categories.length
+  const formatValue = format || chartsFormat(locale)
+  const formatAxis = axisFormat || formatValue
+  const values = [0]
+
+  for (const item of series) {
+    values.push(...item.data)
+  }
+
+  for (const threshold of thresholds) {
+    values.push(threshold.value)
+  }
+
+  let maxLength = 0
+
+  for (const category of categories) {
+    maxLength = Math.max(maxLength, String(category).length)
+  }
+
+  const hasThresholdLabels = isHorizontal && thresholds.length > 0
+  const marginTop = hasThresholdLabels ? 22 : 10
+  const plotHeight = chartHeight - marginTop - BAR_MARGIN_BOTTOM
+  let tickCount = 5
+
+  if (!isHorizontal) {
+    tickCount = Math.max(3, Math.min(6, Math.floor(plotHeight / 44) + 1))
+  }
+
+  const axis = chartsTicks(Math.min(...values), Math.max(...values), tickCount)
+  let tickWidth = 0
+
+  for (const tick of axis.ticks) {
+    tickWidth = Math.max(tickWidth, formatAxis(tick).length)
+  }
+
+  const marginLeft = isHorizontal
+    ? Math.min(150, Math.max(48, maxLength * 6.6 + 16))
+    : tickWidth * 7.2 + 14
+  const x0 = marginLeft
+  const x1 = width - BAR_MARGIN_RIGHT
+  const y0 = marginTop
+  const y1 = chartHeight - BAR_MARGIN_BOTTOM
+  const span = isHorizontal ? y1 - y0 : x1 - x0
+  const band = span / Math.max(1, count)
+  const maxBarWidth = isHorizontal ? 28 : 56
+  const barWidth = Math.min(maxBarWidth, band * 0.72 / seriesCount)
+  const groupWidth = barWidth * seriesCount + (seriesCount - 1)
+  const rects: BarRect[] = []
+  const labelSize = isHorizontal ? 18 : maxLength * 6.6 + 10
+  const labelStep = Math.max(1, Math.ceil(labelSize / Math.max(1, band)))
+  const active = getBarActive(isClosed, hover, focus)
+  const focusIndex = focus ? focus.category * seriesCount + focus.series : 0
+  const title = label || t('charts.bar')
+  const seriesNames = series.map((item) => item.name)
+  let summary = t('charts.barSummary', {
+    label: title,
+    n: count
+  })
+
+  function scale(value: number): number {
+    const ratio = (value - axis.lo) / (axis.hi - axis.lo)
+
+    if (isHorizontal) {
+      return x0 + ratio * (x1 - x0)
     }
-    body = h(React.Fragment, null, svg,
-      h('div', { className: 'gds-chart-hit', role: 'group', 'aria-label': t('charts.barValues', { label: title }), onPointerLeave: function (e: ReactPointerEvent<HTMLDivElement>) { if (e.pointerType === 'mouse') setHov(null); } },
-        cats.map(function (c, ci) {
-          return h('div', {
-            key: 'b' + ci, className: 'gds-chart-band',
-            style: horiz ? { left: x0, top: y0 + band * ci, width: x1 - x0, height: band } : { left: x0 + band * ci, top: y0, width: band, height: y1 - y0 },
-            onPointerMove: function () { setClosed(false); setHov(ci); },
-            onPointerDown: function () { setClosed(false); setHov(ci); }
-          });
-        }),
-        rects.map(function (r, i) {
-          return h('div', {
-            key: 'f' + i, ref: function (el: HTMLDivElement | null) { refs.current[i] = el; },
-            className: 'gds-chart-focus', role: 'img', tabIndex: i === focI ? 0 : -1,
-            'aria-label': cats[r.c] + (ns > 1 ? ', ' + series[r.s].name : '') + ': ' + fmt(series[r.s].data[r.c]),
-            style: { left: r.x - 2, top: r.y - 2, width: Math.max(r.w, 1) + 4, height: Math.max(r.h, 1) + 4 },
-            onFocus: function () { setClosed(false); setFoc({ c: r.c, s: r.s }); },
-            onBlur: function () { setFoc(null); },
-            onKeyDown: function (e: ReactKeyboardEvent<HTMLDivElement>) { onKey(e, i); }
-          });
-        })),
-      tip);
+
+    return y1 - ratio * (y1 - y0)
   }
 
-  return h('div', { className: cx('gds-chart', p.className) },
-    ns > 1 && chartsLegend(series, 'bar'),
-    h('div', { ref: ref, className: 'gds-chart-plot', style: { height: height } }, body),
-    chartsTable(title, [t('charts.category')].concat(series.map(function (s) { return s.name; })),
-      cats.map(function (c, ci) { return [String(c)].concat(series.map(function (s) { return fmt(s.data[ci]); })); })));
+  if (seriesCount > 1) {
+    summary = t('charts.barSummaryMulti', {
+      label: title,
+      n: count,
+      names: seriesNames.join(' ' + t('charts.and') + ' ')
+    })
+  }
+
+  for (let categoryIndex = 0; categoryIndex < count; categoryIndex++) {
+    const offset = (isHorizontal ? y0 : x0) + band * categoryIndex + (band - groupWidth) / 2
+
+    for (let seriesIndex = 0; seriesIndex < seriesCount; seriesIndex++) {
+      const end = scale(series[seriesIndex].data[categoryIndex])
+      const start = scale(0)
+      const position = offset + seriesIndex * (barWidth + 1)
+      const length = Math.abs(end - start)
+      const lower = Math.min(start, end)
+
+      if (isHorizontal) {
+        rects.push({
+          category: categoryIndex,
+          height: barWidth,
+          series: seriesIndex,
+          width: length,
+          x: lower,
+          y: position
+        })
+      } else {
+        rects.push({
+          category: categoryIndex,
+          height: length,
+          series: seriesIndex,
+          width: barWidth,
+          x: position,
+          y: lower
+        })
+      }
+    }
+  }
+
+  function focusBar(index: number): void {
+    barRefs.current[index]?.focus()
+  }
+
+  function onKey(event: ReactKeyboardEvent<HTMLDivElement>, index: number): void {
+    if (event.key === 'Escape') {
+      setIsClosed(true)
+      setHover(null)
+
+      return
+    }
+
+    const next = chartsKey(event, index, count * seriesCount)
+
+    if (next !== null) {
+      setIsClosed(false)
+      focusBar(next)
+    }
+  }
+
+  function onHitPointerLeave(event: ReactPointerEvent<HTMLDivElement>): void {
+    if (event.pointerType === 'mouse') {
+      setHover(null)
+    }
+  }
+
+  function renderTick(tick: number): ReactElement {
+    const position = scale(tick)
+    const text = formatAxis(tick)
+
+    if (isHorizontal) {
+      return h('g', { key: 'g' + tick },
+        h('line', {
+          className: 'gds-chart-grid',
+          x1: position,
+          x2: position,
+          y1: y0,
+          y2: y1
+        }),
+        h('text', {
+          className: 'gds-chart-tick',
+          textAnchor: 'middle',
+          x: position,
+          y: y1 + 16
+        },
+          text
+        )
+      )
+    }
+
+    return h('g', { key: 'g' + tick },
+      h('line', {
+        className: 'gds-chart-grid',
+        x1: x0,
+        x2: x1,
+        y1: position,
+        y2: position
+      }),
+      h('text', {
+        className: 'gds-chart-tick',
+        textAnchor: 'end',
+        x: x0 - 8,
+        y: position + 4
+      },
+        text
+      )
+    )
+  }
+
+  function renderCategoryLabel(category: string, index: number): ReactElement | null {
+    if (index % labelStep !== 0) {
+      return null
+    }
+
+    const middle = (isHorizontal ? y0 : x0) + band * (index + 0.5)
+    let text = String(category)
+
+    if (isHorizontal && text.length * 6.6 > marginLeft - 16) {
+      text = text.slice(0, Math.floor((marginLeft - 16) / 6.6) - 1) + '…'
+    }
+
+    if (isHorizontal) {
+      return h('text', {
+        key: 'c' + index,
+        className: 'gds-chart-cat',
+        textAnchor: 'end',
+        x: x0 - 8,
+        y: middle + 4
+      },
+        text
+      )
+    }
+
+    return h('text', {
+      key: 'c' + index,
+      className: 'gds-chart-cat',
+      textAnchor: 'middle',
+      x: middle,
+      y: y1 + 16
+    },
+      text
+    )
+  }
+
+  function renderHighlight(): ReactElement | null {
+    if (active === null) {
+      return null
+    }
+
+    if (isHorizontal) {
+      return h('rect', {
+        className: 'gds-chart-hl',
+        height: band,
+        width: x1 - x0,
+        x: x0,
+        y: y0 + band * active
+      })
+    }
+
+    return h('rect', {
+      className: 'gds-chart-hl',
+      height: y1 - y0,
+      width: band,
+      x: x0 + band * active,
+      y: y0
+    })
+  }
+
+  function renderAxisLine(): ReactElement {
+    const zero = scale(0)
+
+    if (isHorizontal) {
+      return h('line', {
+        className: 'gds-chart-axis',
+        x1: zero,
+        x2: zero,
+        y1: y0,
+        y2: y1
+      })
+    }
+
+    return h('line', {
+      className: 'gds-chart-axis',
+      x1: x0,
+      x2: x1,
+      y1: zero,
+      y2: zero
+    })
+  }
+
+  function renderRect(rect: BarRect): ReactElement {
+    return h('rect', {
+      key: rect.category + '-' + rect.series,
+      fill: chartsStyle(rect.series).c,
+      height: rect.height,
+      width: rect.width,
+      x: rect.x,
+      y: rect.y
+    })
+  }
+
+  function renderTip(index: number): ReactElement {
+    const extent = rects.slice(index * seriesCount, index * seriesCount + seriesCount)
+    const rows = series.map((item, seriesIndex) => ({
+      i: seriesIndex,
+      name: item.name,
+      value: formatValue(item.data[index])
+    }))
+    let tipX = x0 + band * (index + 0.5)
+    let tipY = Math.min(...extent.map((rect) => rect.y)) - 8
+
+    if (isHorizontal) {
+      tipX = Math.max(...extent.map((rect) => rect.x + rect.width))
+      tipY = y0 + band * index
+    }
+
+    return chartsTip(String(categories[index]), rows, tipX, tipY, width, 'bar')
+  }
+
+  function renderBand(index: number): ReactElement {
+    function onPointer(): void {
+      setIsClosed(false)
+      setHover(index)
+    }
+
+    let style = {
+      height: y1 - y0,
+      left: x0 + band * index,
+      top: y0,
+      width: band
+    }
+
+    if (isHorizontal) {
+      style = {
+        height: band,
+        left: x0,
+        top: y0 + band * index,
+        width: x1 - x0
+      }
+    }
+
+    return h('div', {
+      key: 'b' + index,
+      className: 'gds-chart-band',
+      style,
+      onPointerDown: onPointer,
+      onPointerMove: onPointer
+    })
+  }
+
+  function renderFocus(rect: BarRect, index: number): ReactElement {
+    const seriesLabel = seriesCount > 1 ? ', ' + series[rect.series].name : ''
+    const value = formatValue(series[rect.series].data[rect.category])
+
+    function setRef(element: HTMLDivElement | null): void {
+      barRefs.current[index] = element
+    }
+
+    function onFocus(): void {
+      setIsClosed(false)
+      setFocus({
+        category: rect.category,
+        series: rect.series
+      })
+    }
+
+    function onBlur(): void {
+      setFocus(null)
+    }
+
+    function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
+      onKey(event, index)
+    }
+
+    return h('div', {
+      key: 'f' + index,
+      ref: setRef,
+      'aria-label': categories[rect.category] + seriesLabel + ': ' + value,
+      className: 'gds-chart-focus',
+      role: 'img',
+      style: {
+        height: Math.max(rect.height, 1) + 4,
+        left: rect.x - 2,
+        top: rect.y - 2,
+        width: Math.max(rect.width, 1) + 4
+      },
+      tabIndex: index === focusIndex ? 0 : -1,
+      onBlur,
+      onFocus,
+      onKeyDown
+    })
+  }
+
+  function renderBody(): ReactNode {
+    if (width <= 0) {
+      return null
+    }
+
+    const svg = h('svg', {
+      'aria-label': summary,
+      className: 'gds-chart-svg',
+      height: chartHeight,
+      role: 'img',
+      width
+    },
+      renderHighlight(),
+      axis.ticks.map(renderTick),
+      renderAxisLine(),
+      rects.map(renderRect),
+      categories.map(renderCategoryLabel),
+      chartsThresholds(thresholds, scale, isHorizontal, x0, x1, y0, y1, formatValue)
+    )
+    const hit = h('div', {
+      'aria-label': t('charts.barValues', { label: title }),
+      className: 'gds-chart-hit',
+      role: 'group',
+      onPointerLeave: onHitPointerLeave
+    },
+      categories.map((_, index) => renderBand(index)),
+      rects.map(renderFocus)
+    )
+
+    return h(React.Fragment, null,
+      svg,
+      hit,
+      active === null ? null : renderTip(active)
+    )
+  }
+
+  const body = renderBody()
+  const tableHead = [t('charts.category')].concat(seriesNames)
+  const tableRows = categories.map((category, index) => {
+    const cells = series.map((item) => formatValue(item.data[index]))
+
+    return [String(category)].concat(cells)
+  })
+
+  return h('div', { className: cx('gds-chart', className) },
+    seriesCount > 1 && chartsLegend(series, 'bar'),
+    h('div', {
+      ref: plotRef,
+      className: 'gds-chart-plot',
+      style: { height: chartHeight }
+    },
+      body
+    ),
+    chartsTable(title, tableHead, tableRows)
+  )
 }
 
-export { BarChart };
+export { BarChart }

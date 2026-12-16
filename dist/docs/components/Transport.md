@@ -8,25 +8,25 @@ Props:
 
 ```ts
 export interface TransportProps {
-  playing?: boolean;
-  defaultPlaying?: boolean;
-  onPlayingChange?: (playing: boolean) => void;
-  recording?: boolean;
-  defaultRecording?: boolean;
-  onRecordingChange?: (recording: boolean) => void;
-  loop?: boolean;
+  className?: string;
+  controls?: TransportControl[];
   defaultLoop?: boolean;
-  onLoopChange?: (loop: boolean) => void;
-  onStop?: () => void;
+  defaultPlaying?: boolean;
+  defaultRecording?: boolean;
+  disabled?: boolean;
+  duration?: number;
+  label?: string;
+  loop?: boolean;
+  playing?: boolean;
+  recording?: boolean;
+  size?: TransportSize;
+  time?: number;
   onBack?: () => void;
   onForward?: () => void;
-  controls?: Array<'back' | 'record' | 'forward' | 'loop'>;
-  time?: number;
-  duration?: number;
-  size?: 'sm' | 'md' | 'lg';
-  label?: string;
-  disabled?: boolean;
-  className?: string;
+  onLoopChange?: (loop: boolean) => void;
+  onPlayingChange?: (playing: boolean) => void;
+  onRecordingChange?: (recording: boolean) => void;
+  onStop?: () => void;
 }
 ```
 

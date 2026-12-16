@@ -8,11 +8,11 @@ Props:
 
 ```ts
 export interface MenubarProps {
-  menus: MenubarMenu[];
-  label?: string;
+  className?: string;
   /** Index of the menu that starts open. */
   defaultOpen?: number;
-  className?: string;
+  label?: string;
+  menus: MenubarMenu[];
 }
 ```
 

@@ -1,51 +1,130 @@
-export const OVERLAY_FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled):not([type=hidden]), select:not(:disabled), textarea:not(:disabled), summary, iframe, [contenteditable]:not([contenteditable="false"]), [tabindex]:not([tabindex^="-"])';
+export const OVERLAY_FOCUSABLE = [
+  'a[href]',
+  'button:not(:disabled)',
+  'input:not(:disabled):not([type=hidden])',
+  'select:not(:disabled)',
+  'textarea:not(:disabled)',
+  'summary',
+  'iframe',
+  '[contenteditable]:not([contenteditable="false"])',
+  '[tabindex]:not([tabindex^="-"])'
+].join(', ')
 
-type Inertable = Element & { inert?: boolean };
+type Inertable = Element & { inert?: boolean }
 
-const overlayInertState = new WeakMap<Element, { n: number; was: boolean | undefined }>();
+const OVERLAY_INERT_STATE = new WeakMap<Element, { n: number; was: boolean | undefined }>()
 
-export function overlayChain<E extends { defaultPrevented: boolean }>(trigger: { props: { onClick?: (e: E) => void } }, run: () => void): (e: E) => void {
-  return (e) => {
-    if (trigger.props.onClick) trigger.props.onClick(e);
-    if (!e || !e.defaultPrevented) run();
-  };
+export function overlayChain<E extends { defaultPrevented: boolean }>(
+  trigger: { props: { onClick?: (event: E) => void } },
+  run: () => void
+): (event: E) => void {
+  function onClick(event: E): void {
+    if (trigger.props.onClick) {
+      trigger.props.onClick(event)
+    }
+
+    if (!event || !event.defaultPrevented) {
+      run()
+    }
+  }
+
+  return onClick
 }
 
 function overlayFocusables(panel: HTMLElement): HTMLElement[] {
-  return Array.from(panel.querySelectorAll<HTMLElement>(OVERLAY_FOCUSABLE)).filter((el) => {
-    return !el.closest('[inert], [hidden]') && el.getClientRects().length > 0;
-  });
+  return Array.from(panel.querySelectorAll<HTMLElement>(OVERLAY_FOCUSABLE)).filter((element) => {
+    return !element.closest('[inert], [hidden]') && element.getClientRects().length > 0
+  })
 }
 
-export function overlayTrap(e: { shiftKey: boolean; preventDefault(): void }, panel: HTMLElement): void {
-  const f = overlayFocusables(panel), a = document.activeElement;
-  if (!f.length) { e.preventDefault(); panel.focus(); return; }
-  const first = f[0], last = f[f.length - 1];
-  if (e.shiftKey && (a === first || a === panel)) { e.preventDefault(); last.focus(); }
-  else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
+export function overlayTrap(event: { shiftKey: boolean; preventDefault(): void }, panel: HTMLElement): void {
+  const focusables = overlayFocusables(panel)
+  const active = document.activeElement
+
+  if (!focusables.length) {
+    event.preventDefault()
+    panel.focus()
+
+    return
+  }
+
+  const first = focusables[0]
+  const last = focusables[focusables.length - 1]
+  const isFirst = active === first
+  const isPanel = active === panel
+  const isLast = active === last
+
+  if (event.shiftKey && (isFirst || isPanel)) {
+    event.preventDefault()
+    last.focus()
+  } else if (!event.shiftKey && isLast) {
+    event.preventDefault()
+    first.focus()
+  }
 }
 
 export function overlayInert(root: Node | null): () => void {
-  const held: Inertable[] = [];
+  const held: Inertable[] = []
+
   // The toaster stays live, so a sibling that holds it is covered child by child.
-  function cover(el: Inertable): void {
-    if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.classList.contains('gds-toaster')) return;
-    if (el.querySelector('.gds-toaster')) { Array.prototype.forEach.call(el.children, cover); return; }
-    const s = overlayInertState.get(el);
-    if (s) s.n++;
-    else { overlayInertState.set(el, { n: 1, was: el.inert }); el.inert = true; }
-    held.push(el);
+  function cover(element: Inertable): void {
+    const isScript = element.tagName === 'SCRIPT'
+    const isStyle = element.tagName === 'STYLE'
+    const isIgnored = isScript || isStyle || element.classList.contains('gds-toaster')
+
+    if (isIgnored) {
+      return
+    }
+
+    if (element.querySelector('.gds-toaster')) {
+      for (const child of Array.from(element.children)) {
+        cover(child)
+      }
+
+      return
+    }
+
+    const state = OVERLAY_INERT_STATE.get(element)
+
+    if (state) {
+      state.n++
+    } else {
+      OVERLAY_INERT_STATE.set(element, {
+        n: 1,
+        was: element.inert
+      })
+      element.inert = true
+    }
+
+    held.push(element)
   }
+
+  function release(): void {
+    for (const element of held) {
+      const state = OVERLAY_INERT_STATE.get(element)
+
+      if (!state) {
+        continue
+      }
+
+      state.n--
+
+      if (state.n === 0) {
+        OVERLAY_INERT_STATE.delete(element)
+        element.inert = state.was
+      }
+    }
+  }
+
   for (let node = root; node && node !== document.body; node = node.parentNode) {
-    const kids = node.parentNode ? node.parentNode.children : [];
-    for (let i = 0; i < kids.length; i++) if (kids[i] !== node) cover(kids[i]);
+    const siblings = node.parentNode ? node.parentNode.children : []
+
+    for (const sibling of siblings) {
+      if (sibling !== node) {
+        cover(sibling)
+      }
+    }
   }
-  return () => {
-    held.forEach((el) => {
-      const s = overlayInertState.get(el);
-      if (!s || --s.n) return;
-      overlayInertState.delete(el);
-      el.inert = s.was;
-    });
-  };
+
+  return release
 }

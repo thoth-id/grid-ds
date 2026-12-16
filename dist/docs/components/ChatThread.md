@@ -8,15 +8,15 @@ Props:
 
 ```ts
 export interface ChatThreadProps<M extends ChatThreadItem = ChatMessageData> {
+  /** Text read to screen readers when a message from someone else arrives. Return null to stay silent. */
+  announce?(message: M): string | null;
+  className?: string;
+  height?: number | string;
+  label?: string;
+  locale?: string;
   messages: M[];
   /** Renders each message yourself. Required when messages are not `ChatMessageData`. */
   renderMessage?(message: M, context: ChatThreadContext): ReactNode;
-  /** Text read to screen readers when a message from someone else arrives. Return null to stay silent. */
-  announce?(message: M): string | null;
-  locale?: string;
-  label?: string;
-  height?: number | string;
-  className?: string;
 }
 ```
 

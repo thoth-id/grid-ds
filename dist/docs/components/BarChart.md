@@ -8,19 +8,19 @@ Props:
 
 ```ts
 export interface BarChartProps {
-  categories: string[];
-  series?: BarSeries[];
-  data?: number[];
-  name?: string;
-  orientation?: 'vertical' | 'horizontal';
-  height?: number;
-  format?: (value: number) => string;
   axisFormat?: (value: number) => string;
+  categories: string[];
+  className?: string;
+  data?: number[];
+  format?: (value: number) => string;
+  height?: number;
+  label?: string;
   /** BCP 47 tag. Defaults to the GridProvider locale. */
   locale?: string;
+  name?: string;
+  orientation?: 'horizontal' | 'vertical';
+  series?: BarSeries[];
   thresholds?: ChartThreshold[];
-  label?: string;
-  className?: string;
 }
 ```
 

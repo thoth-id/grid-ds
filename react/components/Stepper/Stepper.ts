@@ -1,47 +1,144 @@
-import { cx } from '../../../core/lib/utils';
-import { useT } from '../../shared/i18n';
-import { Icon } from '../../shared/icon';
-import { h } from '../../shared/react';
-import type { ReactElement, ReactNode } from 'react';
+import { cx } from '../../../core/lib/utils'
+import { useT } from '../../shared/i18n'
+import { Icon } from '../../shared/icon'
+import { h } from '../../shared/react'
+import type { ReactElement, ReactNode } from 'react'
 
 export interface StepperStep {
-  label: ReactNode;
-  description?: ReactNode;
+  description?: ReactNode
   /** Marks the step as failed. */
-  error?: boolean;
+  error?: boolean
+  label: ReactNode
 }
+
 export interface StepperProps {
-  steps: StepperStep[];
+  className?: string
   /** Index of the current step. Earlier steps are complete. */
-  current: number;
-  orientation?: 'horizontal' | 'vertical';
+  current: number
+  label?: string
+  orientation?: 'horizontal' | 'vertical'
+  steps: StepperStep[]
   /** Called with the index of a completed step; only completed steps are clickable. */
-  onStepClick?: (index: number) => void;
-  label?: string;
-  className?: string;
+  onStepClick?: (index: number) => void
 }
 
-function Stepper(p: StepperProps): ReactElement {
-  const t = useT();
-  const steps = p.steps || [], cur = p.current || 0;
-  const vertical = p.orientation === 'vertical';
-  return h('ol', { className: cx('gds-stepper', vertical && 'gds-stepper--v', p.className), 'aria-label': p.label },
-    steps.map(function (s, i) {
-      const state = s.error ? 'error' : i < cur ? 'complete' : i === cur ? 'current' : 'upcoming';
-      const onStepClick = p.onStepClick;
-      const icon = state === 'complete' ? h(Icon, { name: 'check' }) : state === 'error' ? h(Icon, { name: 'danger' }) : i + 1;
+type StepperState =
+  | 'complete'
+  | 'current'
+  | 'error'
+  | 'upcoming'
+
+function getStepperState(
+  step: StepperStep,
+  index: number,
+  current: number
+): StepperState {
+  if (step.error) {
+    return 'error'
+  }
+
+  if (index < current) {
+    return 'complete'
+  }
+
+  if (index === current) {
+    return 'current'
+  }
+
+  return 'upcoming'
+}
+
+function renderStepperMark(state: StepperState, index: number): ReactNode {
+  if (state === 'complete') {
+    return h(Icon, { name: 'check' })
+  }
+
+  if (state === 'error') {
+    return h(Icon, { name: 'danger' })
+  }
+
+  return index + 1
+}
+
+function Stepper(props: StepperProps): ReactElement {
+  const {
+    className,
+    current: currentProp,
+    label,
+    orientation,
+    steps: stepsProp,
+    onStepClick
+  } = props
+  const steps = stepsProp || []
+  const t = useT()
+  const current = currentProp || 0
+  const isVertical = orientation === 'vertical'
+
+  return h('ol', {
+    'aria-label': label,
+    className: cx('gds-stepper', isVertical && 'gds-stepper--v', className)
+  },
+    steps.map((step, index) => {
+      const state = getStepperState(step, index, current)
+      const isCurrent = index === current
+      const isComplete = state === 'complete'
+      const isError = state === 'error'
       const body = [
-        h('span', { key: 'i', className: 'gds-step-mark gds-tnum' }, icon),
-        h('span', { key: 't', className: 'gds-step-text' },
-          h('span', { className: 'gds-step-label' }, s.label),
-          s.description && h('span', { className: 'gds-step-desc' }, s.description),
-          (state === 'complete' || state === 'error') && h('span', { className: 'gds-sr' }, t(state === 'error' ? 'stepper.error' : 'stepper.complete')))
-      ];
-      return h('li', { key: i, className: cx('gds-step', 'is-' + state, state === 'error' && i === cur && 'is-current'), 'aria-current': i === cur ? 'step' : undefined },
-        onStepClick && i < cur
-          ? h('button', { type: 'button', className: 'gds-step-in', onClick: function () { onStepClick(i); } }, body)
-          : h('div', { className: 'gds-step-in' }, body));
-    }));
+        h('span', {
+          key: 'i',
+          className: 'gds-step-mark gds-tnum'
+        },
+          renderStepperMark(state, index)
+        ),
+        h('span', {
+          key: 't',
+          className: 'gds-step-text'
+        },
+          h('span', { className: 'gds-step-label' },
+            step.label
+          ),
+          step.description && h('span', { className: 'gds-step-desc' },
+            step.description
+          ),
+          (isComplete || isError) && h('span', { className: 'gds-sr' },
+            t(isError ? 'stepper.error' : 'stepper.complete')
+          )
+        )
+      ]
+
+      function onClick(): void {
+        onStepClick?.(index)
+      }
+
+      function renderContent(): ReactElement {
+        if (onStepClick && index < current) {
+          return h('button', {
+            className: 'gds-step-in',
+            type: 'button',
+            onClick
+          },
+            body
+          )
+        }
+
+        return h('div', { className: 'gds-step-in' },
+          body
+        )
+      }
+
+      return h('li', {
+        key: index,
+        'aria-current': isCurrent ? 'step' : undefined,
+        className: cx(
+          'gds-step',
+          `is-${state}`,
+          isError && isCurrent && 'is-current'
+        )
+      },
+        renderContent()
+      )
+    })
+  )
 }
 
-export { Stepper };
+export { Stepper }

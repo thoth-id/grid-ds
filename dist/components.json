@@ -9,10 +9,10 @@
       "summary": "Triggers an action; one `primary` per view, everything else `secondary` or `ghost`.",
       "import": "import { Button } from '@thoth-dev/grid-ds'",
       "props": [
-        "variant",
-        "size",
+        "icon",
         "loading",
-        "icon"
+        "size",
+        "variant"
       ],
       "doc": "docs/components/Button.md"
     },
@@ -22,11 +22,11 @@
       "summary": "Right-click menu over an area, using the same items as `DropdownMenu`.",
       "import": "import { ContextMenu } from '@thoth-dev/grid-ds'",
       "props": [
-        "items",
-        "label",
-        "defaultPosition",
+        "children",
         "className",
-        "children"
+        "defaultPosition",
+        "items",
+        "label"
       ],
       "doc": "docs/components/ContextMenu.md"
     },
@@ -36,8 +36,16 @@
       "summary": "A button that saves a file and shows what happened.",
       "import": "import { DownloadButton } from '@thoth-dev/grid-ds'",
       "props": [
-        "href",
+        "children",
+        "className",
+        "disabled",
+        "errorText",
         "filename",
+        "href",
+        "progress",
+        "size",
+        "sizeLabel",
+        "variant",
         "onDownload"
       ],
       "doc": "docs/components/DownloadButton.md"
@@ -48,14 +56,14 @@
       "summary": "Button that opens a list of actions.",
       "import": "import { DropdownMenu } from '@thoth-dev/grid-ds'",
       "props": [
+        "align",
+        "aria-label",
+        "defaultOpen",
+        "icon",
         "items",
         "label",
-        "icon",
-        "aria-label",
-        "variant",
         "size",
-        "align",
-        "defaultOpen"
+        "variant"
       ],
       "doc": "docs/components/DropdownMenu.md"
     },
@@ -65,10 +73,10 @@
       "summary": "Joins neighbouring controls so they share one border line, the core of the grid look.",
       "import": "import { Group } from '@thoth-dev/grid-ds'",
       "props": [
-        "label",
-        "orientation",
+        "children",
         "className",
-        "children"
+        "label",
+        "orientation"
       ],
       "doc": "docs/components/Group.md"
     },
@@ -78,8 +86,13 @@
       "summary": "Button that you tap to latch on or off, or hold to keep on only while pressed: push-to-talk, hold to record.",
       "import": "import { HoldButton } from '@thoth-dev/grid-ds'",
       "props": [
-        "pressed",
         "defaultPressed",
+        "holdThreshold",
+        "icon",
+        "pressed",
+        "releaseDelay",
+        "size",
+        "variant",
         "onPressedChange"
       ],
       "doc": "docs/components/HoldButton.md"
@@ -90,8 +103,8 @@
       "summary": "Square button holding one 16px glyph; same variants and sizes as `Button`.",
       "import": "import { IconButton } from '@thoth-dev/grid-ds'",
       "props": [
-        "icon",
-        "aria-label"
+        "aria-label",
+        "icon"
       ],
       "doc": "docs/components/IconButton.md"
     },
@@ -101,15 +114,15 @@
       "summary": "Trigger tile for soundboards, scene launchers and shortcut grids; a real button with a label, an optional key cap and a duration.",
       "import": "import { Pad } from '@thoth-dev/grid-ds'",
       "props": [
-        "label",
-        "shortcut",
-        "meta",
-        "icon",
         "active",
+        "disabled",
+        "icon",
+        "label",
+        "meta",
         "progress",
         "selected",
-        "disabled",
-        "onTrigger"
+        "shortcut",
+        "onSelect"
       ],
       "doc": "docs/components/Pad.md"
     },
@@ -119,9 +132,11 @@
       "summary": "Joined row of 2 to 5 mutually exclusive options that switch a view immediately.",
       "import": "import { SegmentedControl } from '@thoth-dev/grid-ds'",
       "props": [
-        "items",
-        "value",
+        "className",
         "defaultValue",
+        "items",
+        "label",
+        "value",
         "onChange"
       ],
       "doc": "docs/components/SegmentedControl.md"
@@ -140,8 +155,10 @@
       "summary": "Button that stays pressed or not; pressed shows `surface-pressed` with an `ink` border.",
       "import": "import { Toggle } from '@thoth-dev/grid-ds'",
       "props": [
-        "pressed",
         "defaultPressed",
+        "icon",
+        "pressed",
+        "size",
         "onChange"
       ],
       "doc": "docs/components/Toggle.md"
@@ -160,10 +177,10 @@
       "summary": "Row of related controls that is one tab stop.",
       "import": "import { Toolbar } from '@thoth-dev/grid-ds'",
       "props": [
-        "label",
-        "orientation",
+        "children",
         "className",
-        "children"
+        "label",
+        "orientation"
       ],
       "doc": "docs/components/Toolbar.md"
     },
@@ -173,11 +190,20 @@
       "summary": "One mixer channel as a bordered column: name, pan `Knob`, `Fader` with its `Meter`, and Mute and Solo toggles.",
       "import": "import { ChannelStrip } from '@thoth-dev/grid-ds'",
       "props": [
-        "label",
-        "level",
-        "volume",
+        "className",
+        "defaultMuted",
+        "defaultPan",
+        "defaultSolo",
         "defaultVolume",
-        "onVolumeChange"
+        "disabled",
+        "label",
+        "length",
+        "level",
+        "muted",
+        "pan",
+        "solo",
+        "volume",
+        "onMutedChange"
       ],
       "doc": "docs/components/ChannelStrip.md"
     },
@@ -187,10 +213,10 @@
       "summary": "Volume slider with a square cap and a dB scale in IBM Plex Mono.",
       "import": "import { Fader } from '@thoth-dev/grid-ds'",
       "props": [
-        "unit",
-        "value",
+        "className",
         "defaultValue",
-        "onChange"
+        "disabled",
+        "format"
       ],
       "doc": "docs/components/Fader.md"
     },
@@ -200,9 +226,12 @@
       "summary": "Rotary control with a square body, an arc track and an indicator line.",
       "import": "import { Knob } from '@thoth-dev/grid-ds'",
       "props": [
-        "value",
+        "aria-label",
+        "bipolar",
+        "className",
         "defaultValue",
-        "onChange"
+        "disabled",
+        "format"
       ],
       "doc": "docs/components/Knob.md"
     },
@@ -212,21 +241,24 @@
       "summary": "Segmented level meter: square cells split by 1px gaps, vertical or horizontal, mono or stereo.",
       "import": "import { Meter } from '@thoth-dev/grid-ds'",
       "props": [
-        "value",
-        "unit",
-        "min",
-        "max",
-        "orientation",
-        "segments",
-        "length",
-        "thickness",
-        "warnAt",
-        "clipAt",
-        "peak",
-        "peakHold",
-        "peakDecay",
-        "peakStyle",
+        "className",
         "clip",
+        "clipAt",
+        "label",
+        "labels",
+        "length",
+        "max",
+        "min",
+        "orientation",
+        "peak",
+        "peakDecay",
+        "peakHold",
+        "peakStyle",
+        "segments",
+        "thickness",
+        "unit",
+        "value",
+        "warnAt",
         "onClipReset"
       ],
       "doc": "docs/components/Meter.md"
@@ -237,11 +269,14 @@
       "summary": "Routing grid where each row is a source channel, each column a mix, and each cell one send with a level and an on/off switch.",
       "import": "import { SendMatrix } from '@thoth-dev/grid-ds'",
       "props": [
-        "rows",
+        "className",
         "columns",
-        "value",
+        "control",
         "defaultValue",
-        "onChange"
+        "label",
+        "master",
+        "masterLabel",
+        "rowActions"
       ],
       "doc": "docs/components/SendMatrix.md"
     },
@@ -251,18 +286,18 @@
       "summary": "Frequency analyser on a log axis (100, 1k, 10k) with ink bars or one line over `line` gridlines.",
       "import": "import { Spectrum } from '@thoth-dev/grid-ds'",
       "props": [
-        "bins",
         "analyser",
-        "sampleRate",
-        "mode",
-        "min",
-        "max",
-        "fMin",
-        "fMax",
         "bands",
+        "bins",
+        "className",
+        "fMax",
+        "fMin",
         "height",
         "label",
-        "className"
+        "max",
+        "min",
+        "mode",
+        "sampleRate"
       ],
       "doc": "docs/components/Spectrum.md"
     },
@@ -272,9 +307,20 @@
       "summary": "Joined play, stop, record, loop, back and forward buttons with an optional time readout (mm:ss.mmm, Mono, tabular).",
       "import": "import { Transport } from '@thoth-dev/grid-ds'",
       "props": [
-        "playing",
+        "className",
+        "controls",
+        "defaultLoop",
         "defaultPlaying",
-        "onPlayingChange"
+        "defaultRecording",
+        "disabled",
+        "duration",
+        "label",
+        "loop",
+        "playing",
+        "recording",
+        "size",
+        "time",
+        "onBack"
       ],
       "doc": "docs/components/Transport.md"
     },
@@ -284,11 +330,21 @@
       "summary": "Audio peaks with a time ruler (mm:ss, Mono), a playhead and an optional selected region.",
       "import": "import { Waveform } from '@thoth-dev/grid-ds'",
       "props": [
-        "peaks",
-        "format",
-        "duration",
-        "value",
+        "className",
+        "defaultSelection",
         "defaultValue",
+        "disabled",
+        "duration",
+        "format",
+        "height",
+        "id",
+        "label",
+        "peaks",
+        "selectable",
+        "selection",
+        "showTime",
+        "step",
+        "value",
         "onChange"
       ],
       "doc": "docs/components/Waveform.md"
@@ -299,9 +355,11 @@
       "summary": "Square 2D control with crosshair lines and a square handle, for pan on x and a send or depth on y.",
       "import": "import { XYPad } from '@thoth-dev/grid-ds'",
       "props": [
-        "value",
+        "bigStep",
+        "className",
         "defaultValue",
-        "onChange"
+        "disabled",
+        "formatX"
       ],
       "doc": "docs/components/XYPad.md"
     },
@@ -311,11 +369,15 @@
       "summary": "A list of events grouped by day, each row with its time, title, place and a status Badge.",
       "import": "import { Agenda } from '@thoth-dev/grid-ds'",
       "props": [
-        "events",
+        "className",
         "date",
         "days",
-        "resources",
+        "events",
+        "label",
+        "locale",
+        "now",
         "pageSize",
+        "resources",
         "onLoadMore"
       ],
       "doc": "docs/components/Agenda.md"
@@ -326,10 +388,10 @@
       "summary": "Square picture of a person or team, with initials when there is no image.",
       "import": "import { Avatar } from '@thoth-dev/grid-ds'",
       "props": [
+        "className",
         "name",
-        "src",
         "size",
-        "className"
+        "src"
       ],
       "doc": "docs/components/Avatar.md"
     },
@@ -339,13 +401,7 @@
       "summary": "Bars for comparing amounts across categories: revenue per month, orders per channel.",
       "import": "import { BarChart } from '@thoth-dev/grid-ds'",
       "props": [
-        "categories",
-        "series",
-        "data",
-        "name",
-        "orientation",
-        "height",
-        "format"
+        "axisFormat"
       ],
       "doc": "docs/components/BarChart.md"
     },
@@ -355,9 +411,17 @@
       "summary": "A message box: optional slots, a textarea that grows to 6 lines (`maxRows`), and a send button that stays disabled while the text is empty.",
       "import": "import { ChatComposer } from '@thoth-dev/grid-ds'",
       "props": [
-        "value",
+        "autoFocus",
+        "children",
+        "className",
         "defaultValue",
-        "onChange"
+        "disabled",
+        "label",
+        "maxRows",
+        "placeholder",
+        "textareaRef",
+        "value",
+        "onAttach"
       ],
       "doc": "docs/components/ChatComposer.md"
     },
@@ -367,15 +431,15 @@
       "summary": "One message: author, time, a square bubble, file rows and, for your own messages, a status icon.",
       "import": "import { ChatMessage } from '@thoth-dev/grid-ds'",
       "props": [
-        "author",
-        "own",
-        "time",
-        "status",
         "attachments",
+        "author",
+        "children",
+        "className",
         "grouped",
         "locale",
-        "className",
-        "children"
+        "own",
+        "status",
+        "time"
       ],
       "doc": "docs/components/ChatMessage.md"
     },
@@ -385,11 +449,11 @@
       "summary": "A scrollable conversation with day separators and grouped messages.",
       "import": "import { ChatThread } from '@thoth-dev/grid-ds'",
       "props": [
-        "messages",
-        "locale",
-        "label",
+        "className",
         "height",
-        "className"
+        "label",
+        "locale",
+        "messages"
       ],
       "doc": "docs/components/ChatThread.md"
     },
@@ -399,12 +463,12 @@
       "summary": "A block of code with an optional file name, line numbers and a copy button.",
       "import": "import { CodeBlock } from '@thoth-dev/grid-ds'",
       "props": [
+        "className",
         "code",
-        "title",
+        "copy",
         "language",
         "lineNumbers",
-        "copy",
-        "className"
+        "title"
       ],
       "doc": "docs/components/CodeBlock.md"
     },
@@ -414,8 +478,8 @@
       "summary": "Label and value pairs in rows split by `line`, for detail pages and summaries.",
       "import": "import { DataList } from '@thoth-dev/grid-ds'",
       "props": [
-        "items",
-        "className"
+        "className",
+        "items"
       ],
       "doc": "docs/components/DataList.md"
     },
@@ -435,11 +499,17 @@
       "summary": "A routing diagram in columns (for example inputs, channels, mixes, outputs).",
       "import": "import { FlowGraph } from '@thoth-dev/grid-ds'",
       "props": [
+        "actions",
+        "className",
         "columns",
-        "nodes",
-        "edges",
-        "selected",
         "defaultSelected",
+        "description",
+        "edges",
+        "label",
+        "legend",
+        "nodes",
+        "selected",
+        "title",
         "onSelect"
       ],
       "doc": "docs/components/FlowGraph.md"
@@ -460,9 +530,7 @@
       "summary": "Lines for change over time: orders per day, latency per hour.",
       "import": "import { LineChart } from '@thoth-dev/grid-ds'",
       "props": [
-        "series",
-        "height",
-        "format"
+        "axisFormat"
       ],
       "doc": "docs/components/LineChart.md"
     },
@@ -472,9 +540,9 @@
       "summary": "Full-width rows split by `line`, each with a title, an optional description and leading and trailing slots.",
       "import": "import { List } from '@thoth-dev/grid-ds'",
       "props": [
+        "className",
         "items",
-        "label",
-        "className"
+        "label"
       ],
       "doc": "docs/components/List.md"
     },
@@ -484,11 +552,14 @@
       "summary": "A month of days as cells that share borders.",
       "import": "import { MonthView } from '@thoth-dev/grid-ds'",
       "props": [
-        "events",
+        "className",
         "date",
-        "weekStart",
+        "events",
+        "label",
+        "locale",
         "maxEvents",
         "now",
+        "weekStart",
         "onDayClick"
       ],
       "doc": "docs/components/MonthView.md"
@@ -499,8 +570,14 @@
       "summary": "The controls above a schedule: Today, previous and next, the title of the range in the current locale, and a switch between Day, Week, Month and Agenda.",
       "import": "import { ScheduleToolbar } from '@thoth-dev/grid-ds'",
       "props": [
-        "view",
+        "agendaDays",
+        "className",
         "date",
+        "locale",
+        "now",
+        "view",
+        "views",
+        "weekStart",
         "onDateChange"
       ],
       "doc": "docs/components/ScheduleToolbar.md"
@@ -521,9 +598,8 @@
       "summary": "A small trend line with no axes, for a metric card or a table row.",
       "import": "import { Sparkline } from '@thoth-dev/grid-ds'",
       "props": [
+        "className",
         "data",
-        "height",
-        "showLast",
         "format"
       ],
       "doc": "docs/components/Sparkline.md"
@@ -534,15 +610,15 @@
       "summary": "A metric block: label, value, optional change, a Sparkline and a caption.",
       "import": "import { Stat } from '@thoth-dev/grid-ds'",
       "props": [
-        "label",
-        "value",
-        "delta",
-        "trend",
-        "good",
-        "tone",
         "caption",
+        "className",
+        "delta",
+        "good",
+        "label",
         "sparkline",
-        "className"
+        "tone",
+        "trend",
+        "value"
       ],
       "doc": "docs/components/Stat.md"
     },
@@ -552,15 +628,20 @@
       "summary": "Data table where every cell shares one `line`, with a `surface` header row.",
       "import": "import { Table } from '@thoth-dev/grid-ds'",
       "props": [
-        "columns",
-        "rows",
         "caption",
-        "empty",
+        "className",
+        "columns",
+        "defaultSelected",
         "defaultSort",
+        "empty",
+        "maxHeight",
+        "resizable",
+        "rows",
         "selectable",
         "selected",
-        "defaultSelected",
-        "onSelectionChange"
+        "stickyHeader",
+        "toolbar",
+        "width"
       ],
       "doc": "docs/components/Table.md"
     },
@@ -570,11 +651,11 @@
       "summary": "A vertical history of activity or an order: square markers joined by a 1px line.",
       "import": "import { Timeline } from '@thoth-dev/grid-ds'",
       "props": [
+        "className",
+        "compact",
         "items",
         "label",
-        "compact",
-        "limit",
-        "className"
+        "limit"
       ],
       "doc": "docs/components/Timeline.md"
     },
@@ -584,12 +665,16 @@
       "summary": "File and folder tree with expand, collapse and single selection, following the WAI-ARIA tree view pattern.",
       "import": "import { Tree } from '@thoth-dev/grid-ds'",
       "props": [
+        "className",
+        "defaultExpanded",
+        "defaultSelected",
+        "expanded",
+        "fileIcon",
+        "folderIcon",
         "items",
         "label",
-        "expanded",
-        "defaultExpanded",
-        "onExpandedChange",
-        "node"
+        "openIcon",
+        "renderLabel"
       ],
       "doc": "docs/components/Tree.md"
     },
@@ -609,12 +694,12 @@
       "summary": "Inline message about the current page, with a square status icon.",
       "import": "import { Alert } from '@thoth-dev/grid-ds'",
       "props": [
-        "tone",
+        "action",
+        "children",
+        "className",
         "role",
         "title",
-        "action",
-        "className",
-        "children"
+        "tone"
       ],
       "doc": "docs/components/Alert.md"
     },
@@ -624,12 +709,17 @@
       "summary": "A modal that interrupts for a decision that matters.",
       "import": "import { AlertDialog } from '@thoth-dev/grid-ds'",
       "props": [
-        "title",
-        "description",
-        "trigger",
-        "open",
+        "actionLabel",
+        "cancelLabel",
+        "children",
         "defaultOpen",
-        "onOpenChange"
+        "description",
+        "destructive",
+        "open",
+        "title",
+        "trigger",
+        "width",
+        "onAction"
       ],
       "doc": "docs/components/AlertDialog.md"
     },
@@ -639,10 +729,10 @@
       "summary": "Short status label; the main place where status colour appears.",
       "import": "import { Badge } from '@thoth-dev/grid-ds'",
       "props": [
-        "tone",
-        "dot",
+        "children",
         "className",
-        "children"
+        "dot",
+        "tone"
       ],
       "doc": "docs/components/Badge.md"
     },
@@ -652,11 +742,14 @@
       "summary": "A page-wide notice at the top of a page or app.",
       "import": "import { Banner } from '@thoth-dev/grid-ds'",
       "props": [
-        "tone",
-        "title",
-        "icon",
         "action",
+        "children",
+        "className",
         "dismissible",
+        "icon",
+        "sticky",
+        "title",
+        "tone",
         "onDismiss"
       ],
       "doc": "docs/components/Banner.md"
@@ -667,11 +760,11 @@
       "summary": "What a list or page shows when it has nothing yet: a square icon, a title, one sentence and an action.",
       "import": "import { EmptyState } from '@thoth-dev/grid-ds'",
       "props": [
-        "title",
+        "action",
+        "className",
         "description",
         "icon",
-        "action",
-        "className"
+        "title"
       ],
       "doc": "docs/components/EmptyState.md"
     },
@@ -692,8 +785,22 @@
       "summary": "An in-app notification center: a bell with a count that opens a panel of notifications grouped by day.",
       "import": "import { NotificationCenter } from '@thoth-dev/grid-ds'",
       "props": [
+        "align",
+        "className",
+        "closeOnOpen",
+        "defaultFilter",
+        "defaultOpen",
+        "filter",
+        "infinite",
         "items",
-        "onRead"
+        "label",
+        "loading",
+        "locale",
+        "now",
+        "open",
+        "unreadCount",
+        "width",
+        "onFilterChange"
       ],
       "doc": "docs/components/NotificationCenter.md"
     },
@@ -703,10 +810,10 @@
       "summary": "4px bar for a task's progress; indeterminate when there is no `value`.",
       "import": "import { Progress } from '@thoth-dev/grid-ds'",
       "props": [
-        "value",
+        "className",
         "label",
         "tone",
-        "className"
+        "value"
       ],
       "doc": "docs/components/Progress.md"
     },
@@ -716,9 +823,9 @@
       "summary": "Flat `surface-pressed` block that holds the place of content while it loads.",
       "import": "import { Skeleton } from '@thoth-dev/grid-ds'",
       "props": [
-        "width",
+        "className",
         "height",
-        "className"
+        "width"
       ],
       "doc": "docs/components/Skeleton.md"
     },
@@ -728,9 +835,9 @@
       "summary": "Four squares that light up in turn; shows that something is in progress.",
       "import": "import { Spinner } from '@thoth-dev/grid-ds'",
       "props": [
-        "size",
+        "className",
         "label",
-        "className"
+        "size"
       ],
       "doc": "docs/components/Spinner.md"
     },
@@ -748,8 +855,13 @@
       "summary": "The `Input.Date` month grid on its own, for pages where the calendar is always visible.",
       "import": "import { Calendar } from '@thoth-dev/grid-ds'",
       "props": [
-        "value",
+        "className",
         "defaultValue",
+        "locale",
+        "max",
+        "min",
+        "value",
+        "weekStart",
         "onChange"
       ],
       "doc": "docs/components/Calendar.md"
@@ -760,6 +872,7 @@
       "summary": "Fields register themselves by `name`: no wrapper around each field and no `{...register()}`.",
       "import": "import { Form } from '@thoth-dev/grid-ds'",
       "props": [
+        "children",
         "initialValues",
         "validate",
         "helpers"
@@ -908,10 +1021,10 @@
       "summary": "Translates every built-in text (labels, placeholders, screen reader announcements) and sets the default locale for dates, numbers and charts.",
       "import": "import { GridProvider } from '@thoth-dev/grid-ds'",
       "props": [
-        "strings",
+        "children",
         "locale",
         "masks",
-        "children"
+        "strings"
       ],
       "doc": "docs/components/GridProvider.md"
     },
@@ -929,17 +1042,17 @@
       "summary": "Page frame for the Product variant: a `Sidebar` on the left, a top bar and a scrolling content area.",
       "import": "import { AppShell } from '@thoth-dev/grid-ds'",
       "props": [
-        "sections",
-        "header",
-        "footer",
-        "breadcrumb",
-        "search",
         "actions",
+        "breadcrumb",
+        "children",
+        "className",
+        "footer",
+        "header",
+        "height",
         "label",
         "menuTitle",
-        "height",
-        "className",
-        "children"
+        "search",
+        "sections"
       ],
       "doc": "docs/components/AppShell.md"
     },
@@ -949,13 +1062,13 @@
       "summary": "Bordered container with optional header, body and footer, each split by `line`.",
       "import": "import { Card } from '@thoth-dev/grid-ds'",
       "props": [
-        "title",
-        "headingLevel",
-        "description",
         "actions",
-        "footer",
+        "children",
         "className",
-        "children"
+        "description",
+        "footer",
+        "headingLevel",
+        "title"
       ],
       "doc": "docs/components/Card.md"
     },
@@ -965,9 +1078,9 @@
       "summary": "Lays cards out in a responsive grid where neighbours share one border line instead of gaps.",
       "import": "import { CardGrid } from '@thoth-dev/grid-ds'",
       "props": [
-        "minWidth",
+        "children",
         "className",
-        "children"
+        "minWidth"
       ],
       "doc": "docs/components/CardGrid.md"
     },
@@ -977,10 +1090,10 @@
       "summary": "Row of slides that scrolls sideways and snaps, with joined previous and next buttons.",
       "import": "import { Carousel } from '@thoth-dev/grid-ds'",
       "props": [
-        "label",
-        "slideWidth",
+        "children",
         "className",
-        "children"
+        "label",
+        "slideWidth"
       ],
       "doc": "docs/components/Carousel.md"
     },
@@ -990,12 +1103,12 @@
       "summary": "Title block for a page: optional breadcrumb, `h1` title, description, actions on the right, optional tabs, and a `line` underneath.",
       "import": "import { PageHeader } from '@thoth-dev/grid-ds'",
       "props": [
-        "title",
-        "description",
         "actions",
         "breadcrumb",
+        "className",
+        "description",
         "tabs",
-        "className"
+        "title"
       ],
       "doc": "docs/components/PageHeader.md"
     },
@@ -1005,9 +1118,13 @@
       "summary": "Panels split by 1px lines that you drag to change their sizes.",
       "import": "import { Resizable } from '@thoth-dev/grid-ds'",
       "props": [
+        "children",
+        "className",
+        "defaultSizes",
         "direction",
         "sizes",
-        "defaultSizes",
+        "step",
+        "style",
         "onLayout"
       ],
       "doc": "docs/components/Resizable.md"
@@ -1018,8 +1135,8 @@
       "summary": "1px `line` rule, horizontal or vertical.",
       "import": "import { Separator } from '@thoth-dev/grid-ds'",
       "props": [
-        "orientation",
-        "className"
+        "className",
+        "orientation"
       ],
       "doc": "docs/components/Separator.md"
     },
@@ -1037,12 +1154,17 @@
       "summary": "A `BottomSheet` preset for a short list of actions, with a Cancel button at the bottom.",
       "import": "import { ActionSheet } from '@thoth-dev/grid-ds'",
       "props": [
-        "title",
-        "label",
-        "description",
         "actions",
         "cancelLabel",
-        "onSelect"
+        "className",
+        "contained",
+        "defaultOpen",
+        "description",
+        "label",
+        "open",
+        "title",
+        "trigger",
+        "onOpenChange"
       ],
       "doc": "docs/components/ActionSheet.md"
     },
@@ -1052,6 +1174,11 @@
       "summary": "Top app bar for the App variant: an optional back button, a title that truncates, up to two trailing actions, safe-area top padding and a 1px bottom line.",
       "import": "import { AppBar } from '@thoth-dev/grid-ds'",
       "props": [
+        "actions",
+        "backLabel",
+        "className",
+        "large",
+        "scrollRef",
         "title",
         "onBack"
       ],
@@ -1063,11 +1190,7 @@
       "summary": "A modal sheet that rises from the bottom, with a square drag handle, snap points and drag to dismiss.",
       "import": "import { BottomSheet } from '@thoth-dev/grid-ds'",
       "props": [
-        "title",
-        "label",
-        "open",
-        "defaultOpen",
-        "onOpenChange"
+        "children"
       ],
       "doc": "docs/components/BottomSheet.md"
     },
@@ -1077,13 +1200,14 @@
       "summary": "A quiet card that invites people to install the app on their home screen.",
       "import": "import { InstallPrompt } from '@thoth-dev/grid-ds'",
       "props": [
-        "name",
-        "variant",
-        "dismissDays",
-        "storageKey",
-        "platform",
+        "className",
         "demo",
-        "onInstall"
+        "dismissDays",
+        "name",
+        "platform",
+        "storageKey",
+        "variant",
+        "onDismiss"
       ],
       "doc": "docs/components/InstallPrompt.md"
     },
@@ -1093,15 +1217,16 @@
       "summary": "A soft ask for web notifications.",
       "import": "import { NotificationPrompt } from '@thoth-dev/grid-ds'",
       "props": [
-        "title",
+        "className",
         "description",
-        "vapidPublicKey",
+        "dismissDays",
+        "platform",
         "serviceWorkerUrl",
         "state",
-        "platform",
-        "dismissDays",
         "storageKey",
-        "onPermission"
+        "title",
+        "vapidPublicKey",
+        "onError"
       ],
       "doc": "docs/components/NotificationPrompt.md"
     },
@@ -1111,9 +1236,12 @@
       "summary": "Bottom navigation for the App variant: 3 to 5 items, each an icon over a label, with an optional badge count.",
       "import": "import { TabBar } from '@thoth-dev/grid-ds'",
       "props": [
-        "items",
-        "value",
+        "className",
         "defaultValue",
+        "fixed",
+        "items",
+        "label",
+        "value",
         "onChange"
       ],
       "doc": "docs/components/TabBar.md"
@@ -1124,7 +1252,9 @@
       "summary": "Path from the top of the app to the current page, separated by `/`.",
       "import": "import { Breadcrumb } from '@thoth-dev/grid-ds'",
       "props": [
-        "items"
+        "className",
+        "items",
+        "label"
       ],
       "doc": "docs/components/Breadcrumb.md"
     },
@@ -1134,10 +1264,13 @@
       "summary": "Search box over a grouped list of pages and actions, run with the keyboard.",
       "import": "import { Command } from '@thoth-dev/grid-ds'",
       "props": [
-        "groups",
-        "placeholder",
+        "autoFocus",
+        "className",
+        "defaultQuery",
         "emptyText",
+        "groups",
         "label",
+        "placeholder",
         "onSelect"
       ],
       "doc": "docs/components/Command.md"
@@ -1148,10 +1281,10 @@
       "summary": "Row of menus such as File, Edit and View for desktop-style apps.",
       "import": "import { Menubar } from '@thoth-dev/grid-ds'",
       "props": [
-        "menus",
-        "label",
+        "className",
         "defaultOpen",
-        "className"
+        "label",
+        "menus"
       ],
       "doc": "docs/components/Menubar.md"
     },
@@ -1161,10 +1294,10 @@
       "summary": "Site header navigation.",
       "import": "import { NavigationMenu } from '@thoth-dev/grid-ds'",
       "props": [
-        "items",
-        "label",
+        "className",
         "defaultOpen",
-        "className"
+        "items",
+        "label"
       ],
       "doc": "docs/components/NavigationMenu.md"
     },
@@ -1174,9 +1307,13 @@
       "summary": "Joined page buttons with previous and next; long ranges collapse with an ellipsis.",
       "import": "import { Pagination } from '@thoth-dev/grid-ds'",
       "props": [
-        "pageCount",
-        "page",
+        "className",
         "defaultPage",
+        "label",
+        "nextLabel",
+        "page",
+        "pageCount",
+        "previousLabel",
         "onChange"
       ],
       "doc": "docs/components/Pagination.md"
@@ -1187,11 +1324,11 @@
       "summary": "Left navigation column on `surface`, with sections, icons, counts, a header and a footer.",
       "import": "import { Sidebar } from '@thoth-dev/grid-ds'",
       "props": [
-        "sections",
-        "header",
+        "className",
         "footer",
+        "header",
         "label",
-        "className"
+        "sections"
       ],
       "doc": "docs/components/Sidebar.md"
     },
@@ -1201,9 +1338,11 @@
       "summary": "Step indicator for a wizard, drawn as joined square cells that share borders.",
       "import": "import { Stepper } from '@thoth-dev/grid-ds'",
       "props": [
-        "steps",
+        "className",
         "current",
+        "label",
         "orientation",
+        "steps",
         "onStepClick"
       ],
       "doc": "docs/components/Stepper.md"
@@ -1214,9 +1353,11 @@
       "summary": "Switches between panels of one page; the active tab has a 2px `ink` underline.",
       "import": "import { Tabs } from '@thoth-dev/grid-ds'",
       "props": [
-        "items",
-        "value",
+        "className",
         "defaultValue",
+        "items",
+        "label",
+        "value",
         "onChange"
       ],
       "doc": "docs/components/Tabs.md"
@@ -1227,7 +1368,9 @@
       "summary": "Modal window over an `scrim` backdrop, with header, body and footer split by `line`.",
       "import": "import { Dialog } from '@thoth-dev/grid-ds'",
       "props": [
-        "title",
+        "alert",
+        "children",
+        "defaultOpen",
         "description",
         "footer"
       ],
@@ -1239,10 +1382,15 @@
       "summary": "A square card that previews a link or a name when the pointer rests on it or it gets keyboard focus.",
       "import": "import { HoverCard } from '@thoth-dev/grid-ds'",
       "props": [
-        "trigger",
+        "align",
         "children",
-        "open",
+        "className",
+        "closeDelay",
         "defaultOpen",
+        "open",
+        "openDelay",
+        "trigger",
+        "width",
         "onOpenChange"
       ],
       "doc": "docs/components/HoverCard.md"
@@ -1253,13 +1401,13 @@
       "summary": "Floating panel anchored under a trigger, for small forms and details.",
       "import": "import { Popover } from '@thoth-dev/grid-ds'",
       "props": [
-        "trigger",
-        "label",
         "align",
-        "width",
-        "openOn",
+        "children",
         "defaultOpen",
-        "children"
+        "label",
+        "openOn",
+        "trigger",
+        "width"
       ],
       "doc": "docs/components/Popover.md"
     },
@@ -1279,11 +1427,11 @@
       "summary": "Short `ink` label that names a control on hover or focus.",
       "import": "import { Tooltip } from '@thoth-dev/grid-ds'",
       "props": [
+        "children",
         "content",
-        "side",
-        "delay",
         "defaultOpen",
-        "children"
+        "delay",
+        "side"
       ],
       "doc": "docs/components/Tooltip.md"
     },
@@ -1293,16 +1441,18 @@
       "summary": "Everything a payer needs to pay with Pix: amount, QR code, the \"copia e cola\" code with a Copy button, a countdown and the payment status.",
       "import": "import { PixPayment } from '@thoth-dev/grid-ds'",
       "props": [
-        "payload",
-        "pixKey",
-        "name",
-        "city",
         "amount",
-        "txid",
+        "city",
+        "className",
         "description",
         "expiresAt",
+        "name",
         "now",
+        "payload",
+        "pixKey",
+        "size",
         "status",
+        "txid",
         "onCopy"
       ],
       "doc": "docs/components/PixPayment.md"
@@ -1313,10 +1463,10 @@
       "summary": "A QR code drawn as one SVG path, with no dependency.",
       "import": "import { QrCode } from '@thoth-dev/grid-ds'",
       "props": [
-        "value",
-        "size",
+        "className",
         "label",
-        "className"
+        "size",
+        "value"
       ],
       "doc": "docs/components/QrCode.md"
     },

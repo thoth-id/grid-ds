@@ -1,149 +1,288 @@
 export interface PwaPushOptions {
-  vapidPublicKey: string;
-  serviceWorkerUrl?: string;
+  serviceWorkerUrl?: string
+  vapidPublicKey: string
 }
-export type PwaPlatform = 'ios' | 'android' | 'desktop';
-export type PwaInstallOutcome = 'accepted' | 'dismissed' | 'unavailable';
-export type PwaPermission = NotificationPermission | 'unsupported';
+
+export type PwaPlatform = 'ios' | 'android' | 'desktop'
+
+export type PwaInstallOutcome = 'accepted' | 'dismissed' | 'unavailable'
+
+export type PwaPermission = NotificationPermission | 'unsupported'
+
 export interface PwaPushSubscription {
-  endpoint: string;
-  expirationTime?: number | null;
-  keys?: { p256dh: string; auth: string };
+  endpoint: string
+  expirationTime?: number | null
+  keys?: { p256dh: string; auth: string }
 }
 
 interface PwaInstallEvent extends Event {
-  prompt(): Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+  prompt(): Promise<void>
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
 }
 
 declare global {
-  interface WindowEventMap { beforeinstallprompt: PwaInstallEvent }
+  interface WindowEventMap {
+    beforeinstallprompt: PwaInstallEvent
+  }
 }
 
-let pwaDeferred: PwaInstallEvent | null = null, pwaListening = false, pwaSubs: (() => void)[] = [];
+let pwaDeferred: PwaInstallEvent | null = null
+let pwaListening = false
+let pwaSubs: (() => void)[] = []
 
-function pwaWin(): (Window & typeof globalThis) | null { return typeof window !== 'undefined' ? window : null; }
+function pwaWin(): (Window & typeof globalThis) | null {
+  return typeof window !== 'undefined' ? window : null
+}
 
-function pwaEmit(): void { pwaSubs.slice().forEach((f) => { f(); }); }
+function pwaEmit(): void {
+  for (const subscriber of pwaSubs.slice()) {
+    subscriber()
+  }
+}
 
-export function pwaSubscribe(f: () => void): () => void {
-  pwaSubs.push(f);
-  return () => { pwaSubs = pwaSubs.filter((x) => x !== f); };
+function pwaMatches(win: Window, query: string): boolean {
+  return Boolean(win.matchMedia && win.matchMedia(query).matches)
+}
+
+export function pwaSubscribe(subscriber: () => void): () => void {
+  pwaSubs.push(subscriber)
+
+  function unsubscribe(): void {
+    pwaSubs = pwaSubs.filter((other) => other !== subscriber)
+  }
+
+  return unsubscribe
 }
 
 function pwaB64(key: string): Uint8Array<ArrayBuffer> {
-  const pad = '='.repeat((4 - key.length % 4) % 4);
-  const raw = atob((key + pad).replace(/-/g, '+').replace(/_/g, '/'));
-  const out = new Uint8Array(raw.length);
-  for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
-  return out;
+  const padding = '='.repeat((4 - key.length % 4) % 4)
+  const raw = atob((key + padding).replace(/-/g, '+').replace(/_/g, '/'))
+  const bytes = new Uint8Array(raw.length)
+
+  for (let i = 0; i < raw.length; i++) {
+    bytes[i] = raw.charCodeAt(i)
+  }
+
+  return bytes
 }
 
 function pwaWhenReady(url?: string): Promise<ServiceWorkerRegistration> {
-  const sw = navigator.serviceWorker;
-  return sw.getRegistration().then((r) => r || pwa.registerServiceWorker(url)).then(() => sw.ready);
+  const worker = navigator.serviceWorker
+
+  return worker
+    .getRegistration()
+    .then((registration) => registration || pwa.registerServiceWorker(url))
+    .then(() => worker.ready)
 }
 
 export const pwa = {
   // Call once at app start: the browser fires beforeinstallprompt early and only once.
   init(): void {
-    const w = pwaWin();
-    if (!w || pwaListening) return;
-    pwaListening = true;
-    w.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      pwaDeferred = e;
-      pwaEmit();
-    });
-    w.addEventListener('appinstalled', () => { pwaDeferred = null; pwaEmit(); });
+    const win = pwaWin()
+
+    if (!win || pwaListening) {
+      return
+    }
+
+    pwaListening = true
+
+    function onInstallPrompt(event: PwaInstallEvent): void {
+      event.preventDefault()
+      pwaDeferred = event
+      pwaEmit()
+    }
+
+    function onInstalled(): void {
+      pwaDeferred = null
+      pwaEmit()
+    }
+
+    win.addEventListener('beforeinstallprompt', onInstallPrompt)
+    win.addEventListener('appinstalled', onInstalled)
   },
   isStandalone(): boolean {
-    const w = pwaWin();
-    if (!w) return false;
-    const mq = (q: string) => !!(w.matchMedia && w.matchMedia(q).matches);
-    return mq('(display-mode: standalone)') || mq('(display-mode: fullscreen)') || ('standalone' in w.navigator && w.navigator.standalone === true);
+    const win = pwaWin()
+
+    if (!win) {
+      return false
+    }
+
+    const isStandalone = pwaMatches(win, '(display-mode: standalone)')
+    const isFullscreen = pwaMatches(win, '(display-mode: fullscreen)')
+    const isIosStandalone = 'standalone' in win.navigator && win.navigator.standalone === true
+
+    return isStandalone || isFullscreen || isIosStandalone
   },
   platform(): PwaPlatform {
-    const w = pwaWin();
-    if (!w) return 'desktop';
-    const n = w.navigator, ua = n.userAgent || '';
-    if (/iPhone|iPad|iPod/.test(ua) || (n.platform === 'MacIntel' && n.maxTouchPoints > 1)) return 'ios';
-    if (/Android/i.test(ua)) return 'android';
-    return 'desktop';
+    const win = pwaWin()
+
+    if (!win) {
+      return 'desktop'
+    }
+
+    const nav = win.navigator
+    const userAgent = nav.userAgent || ''
+    const isIosAgent = /iPhone|iPad|iPod/.test(userAgent)
+    const isIpadOs = nav.platform === 'MacIntel' && nav.maxTouchPoints > 1
+
+    if (isIosAgent || isIpadOs) {
+      return 'ios'
+    }
+
+    if (/Android/i.test(userAgent)) {
+      return 'android'
+    }
+
+    return 'desktop'
   },
-  canPromptInstall(): boolean { return !!pwaDeferred; },
+  canPromptInstall(): boolean {
+    return Boolean(pwaDeferred)
+  },
   // Resolves 'accepted', 'dismissed' or 'unavailable'. The event works once, so it is dropped after use.
   promptInstall(): Promise<PwaInstallOutcome> {
-    const e = pwaDeferred;
-    if (!e) return Promise.resolve('unavailable');
-    pwaDeferred = null;
-    pwaEmit();
-    return Promise.resolve(e.prompt()).then(() => e.userChoice).then((c) => (c && c.outcome) || 'dismissed');
+    const event = pwaDeferred
+
+    if (!event) {
+      return Promise.resolve('unavailable')
+    }
+
+    pwaDeferred = null
+    pwaEmit()
+
+    return Promise.resolve(event.prompt())
+      .then(() => event.userChoice)
+      .then((choice) => (choice && choice.outcome) || 'dismissed')
   },
   notificationsSupported(): boolean {
-    const w = pwaWin();
-    return !!w && 'Notification' in w;
+    const win = pwaWin()
+
+    if (!win) {
+      return false
+    }
+
+    return 'Notification' in win
   },
   notificationPermission(): PwaPermission {
-    const w = pwaWin();
-    return w && 'Notification' in w ? w.Notification.permission : 'unsupported';
+    const win = pwaWin()
+
+    if (win && 'Notification' in win) {
+      return win.Notification.permission
+    }
+
+    return 'unsupported'
   },
   // Call it straight from a click handler: browsers ignore the request without a user gesture.
   requestNotifications(): Promise<PwaPermission> {
-    const w = pwaWin();
-    if (!w || !('Notification' in w)) return Promise.resolve('unsupported');
+    const win = pwaWin()
+
+    if (!win || !('Notification' in win)) {
+      return Promise.resolve('unsupported')
+    }
+
     return new Promise((resolve) => {
-      const r = w.Notification.requestPermission(resolve);
-      if (r && typeof r.then === 'function') r.then(resolve);
-    });
+      const request = win.Notification.requestPermission(resolve)
+
+      if (request && typeof request.then === 'function') {
+        request.then(resolve)
+      }
+    })
   },
   registerServiceWorker(url?: string, options?: RegistrationOptions): Promise<ServiceWorkerRegistration | null> {
-    const w = pwaWin();
-    if (!w || !w.navigator.serviceWorker) return Promise.resolve(null);
-    return w.navigator.serviceWorker.register(url || '/sw.js', options);
+    const win = pwaWin()
+
+    if (!win || !win.navigator.serviceWorker) {
+      return Promise.resolve(null)
+    }
+
+    return win.navigator.serviceWorker.register(url || '/sw.js', options)
   },
-  subscribePush(opts: PwaPushOptions): Promise<PwaPushSubscription> {
-    const w = pwaWin();
-    if (!w || !w.navigator.serviceWorker || !('PushManager' in w)) return Promise.reject(new Error('Push is not supported in this browser'));
-    if (!opts || !opts.vapidPublicKey) return Promise.reject(new Error('vapidPublicKey is required'));
-    return pwaWhenReady(opts.serviceWorkerUrl).then((reg) => {
-      return reg.pushManager.getSubscription().then((sub) => {
-        return sub || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: pwaB64(opts.vapidPublicKey) });
-      });
-    }).then((sub) => sub.toJSON() as PwaPushSubscription);
+  subscribePush(options: PwaPushOptions): Promise<PwaPushSubscription> {
+    const win = pwaWin()
+
+    if (!win || !win.navigator.serviceWorker || !('PushManager' in win)) {
+      return Promise.reject(new Error('Push is not supported in this browser'))
+    }
+
+    if (!options || !options.vapidPublicKey) {
+      return Promise.reject(new Error('vapidPublicKey is required'))
+    }
+
+    return pwaWhenReady(options.serviceWorkerUrl)
+      .then((registration) => {
+        return registration.pushManager.getSubscription().then((subscription) => {
+          if (subscription) {
+            return subscription
+          }
+
+          const applicationServerKey = pwaB64(options.vapidPublicKey)
+
+          return registration.pushManager.subscribe({
+            applicationServerKey,
+            userVisibleOnly: true
+          })
+        })
+      })
+      .then((subscription) => subscription.toJSON() as PwaPushSubscription)
   },
   // Resolves the removed subscription (so the app can delete it on the server) or null.
   unsubscribePush(): Promise<PwaPushSubscription | null> {
-    const w = pwaWin();
-    if (!w || !w.navigator.serviceWorker) return Promise.resolve(null);
-    return w.navigator.serviceWorker.getRegistration().then((reg) => {
-      return reg ? reg.pushManager.getSubscription() : null;
-    }).then((sub) => {
-      if (!sub) return null;
-      const json = sub.toJSON() as PwaPushSubscription;
-      return sub.unsubscribe().then(() => json);
-    });
+    const win = pwaWin()
+
+    if (!win || !win.navigator.serviceWorker) {
+      return Promise.resolve(null)
+    }
+
+    return win.navigator.serviceWorker
+      .getRegistration()
+      .then((registration) => {
+        return registration ? registration.pushManager.getSubscription() : null
+      })
+      .then((subscription) => {
+        if (!subscription) {
+          return null
+        }
+
+        const json = subscription.toJSON() as PwaPushSubscription
+
+        return subscription.unsubscribe().then(() => json)
+      })
   },
   showNotification(title: string, options?: NotificationOptions): Promise<boolean> {
-    const w = pwaWin();
-    if (!w || !('Notification' in w) || w.Notification.permission !== 'granted') return Promise.resolve(false);
-    const sw = w.navigator.serviceWorker;
-    const viaWorker = sw ? sw.getRegistration() : Promise.resolve(null);
-    return viaWorker.then((reg) => {
-      if (reg) return reg.showNotification(title, options).then(() => true);
-      new w.Notification(title, options);
-      return true;
-    });
+    const win = pwaWin()
+
+    if (!win || !('Notification' in win) || win.Notification.permission !== 'granted') {
+      return Promise.resolve(false)
+    }
+
+    const worker = win.navigator.serviceWorker
+    const viaWorker = worker ? worker.getRegistration() : Promise.resolve(null)
+
+    return viaWorker.then((registration) => {
+      if (registration) {
+        return registration.showNotification(title, options).then(() => true)
+      }
+
+      new win.Notification(title, options)
+
+      return true
+    })
   }
-};
+}
 
 export function pwaRecall(key: string, days: number): boolean {
   try {
-    const at = Number(localStorage.getItem(key));
-    return !!at && Date.now() - at < days * 864e5;
-  } catch (e) { return false; }
+    const at = Number(localStorage.getItem(key))
+
+    return Boolean(at) && Date.now() - at < days * 864e5
+  } catch {
+    return false
+  }
 }
 
 export function pwaRemember(key: string): void {
-  try { localStorage.setItem(key, String(Date.now())); } catch (e) { /* storage blocked: shown again next visit */ }
+  try {
+    localStorage.setItem(key, String(Date.now()))
+  } catch {
+    // storage blocked: shown again next visit
+  }
 }

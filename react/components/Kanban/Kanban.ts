@@ -1,274 +1,727 @@
-import { dragHold } from '../../../core/lib/hold';
-import { kanbanView } from '../../../core/lib/lists';
-import type { KanbanDrag } from '../../../core/lib/lists';
-import { clamp, cx } from '../../../core/lib/utils';
-import { Badge } from '../Badge/Badge';
-import type { RowId } from '../Table/Table';
-import { useHoldGuard } from '../../shared/hold';
-import { useControlled, useIsoLayoutEffect } from '../../shared/hooks';
-import { useT } from '../../shared/i18n';
-import { Icon } from '../../shared/icon';
-import { h, useId, useRef, useState } from '../../shared/react';
-import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, ReactElement, ReactNode } from 'react';
+import { dragHold } from '../../../core/lib/hold'
+import { kanbanView } from '../../../core/lib/lists'
+import type { KanbanDrag } from '../../../core/lib/lists'
+import { clamp, cx } from '../../../core/lib/utils'
+import { Badge } from '../Badge/Badge'
+import type { RowId } from '../Table/Table'
+import { useHoldGuard } from '../../shared/hold'
+import { useControlled, useIsoLayoutEffect } from '../../shared/hooks'
+import { useT } from '../../shared/i18n'
+import { Icon } from '../../shared/icon'
+import { h, useId, useRef, useState } from '../../shared/react'
+import type {
+  KeyboardEvent as ReactKeyboardEvent,
+  PointerEvent as ReactPointerEvent,
+  ReactElement,
+  ReactNode
+} from 'react'
 
 export interface KanbanColumn<Item extends { id: RowId }> {
-  id: RowId;
-  title: string;
-  limit?: number;
-  items: Item[];
+  id: RowId
+  items: Item[]
+  limit?: number
+  title: string
 }
+
+export interface KanbanPosition {
+  column: RowId
+  index: number
+}
+
 export interface KanbanMove {
-  itemId: RowId;
-  from: { column: RowId; index: number };
-  to: { column: RowId; index: number };
+  from: KanbanPosition
+  itemId: RowId
+  to: KanbanPosition
 }
+
 export interface KanbanProps<Item extends { id: RowId }> {
-  columns?: KanbanColumn<Item>[];
-  defaultColumns?: KanbanColumn<Item>[];
-  onChange?: (columns: KanbanColumn<Item>[], move: KanbanMove) => void;
-  renderCard?: (item: Item) => ReactNode;
-  cardLabel?: (item: Item) => string;
-  footer?: (column: KanbanColumn<Item>) => ReactNode;
-  handle?: boolean;
-  disabled?: boolean;
-  className?: string;
+  cardLabel?: (item: Item) => string
+  className?: string
+  columns?: KanbanColumn<Item>[]
+  defaultColumns?: KanbanColumn<Item>[]
+  disabled?: boolean
+  footer?: (column: KanbanColumn<Item>) => ReactNode
+  handle?: boolean
+  renderCard?: (item: Item) => ReactNode
+  onChange?: (columns: KanbanColumn<Item>[], move: KanbanMove) => void
 }
 
-interface KanbanPointer extends KanbanDrag { kb?: false; x: number; y: number; offX: number; offY: number; w: number; h: number }
-interface KanbanKeyboard extends KanbanDrag { kb: true }
-type KanbanState = KanbanPointer | KanbanKeyboard;
+interface KanbanPoint {
+  x: number
+  y: number
+}
 
-const KANBAN_ZONE = 48;
+interface KanbanPointer extends KanbanDrag {
+  height: number
+  kb?: false
+  offX: number
+  offY: number
+  width: number
+  x: number
+  y: number
+}
 
-function kanbanRamp(depth: number): number { return Math.round(2 + 8 * clamp(depth / KANBAN_ZONE)); }
+interface KanbanKeyboard extends KanbanDrag {
+  kb: true
+}
 
-function Kanban<Item extends { id: RowId }>(p: KanbanProps<Item>): ReactElement {
-  const t = useT();
-  const vs = useControlled<KanbanColumn<Item>[]>(p.columns, p.defaultColumns || []), cols = vs[0], setCols = vs[1];
-  const ds = useState<KanbanState | null>(null), drag = ds[0], setDrag = ds[1];
-  const ms = useState(''), msg = ms[0], setMsg = ms[1];
-  const auto = useId();
-  const boardRef = useRef<HTMLDivElement>(null), colEls = useRef<HTMLElement[]>([]), listEls = useRef<HTMLElement[]>([]);
-  const els = useRef<Record<string, HTMLElement>>({}), prev = useRef<Record<string, { x: number; y: number }>>({}), latest = useRef<KanbanPointer | null>(null), focusId = useRef<RowId | null>(null);
-  useHoldGuard(boardRef);
-  const name = p.cardLabel || function (it: Item) {
-    const o: { title?: unknown; label?: unknown; id: RowId } = it;
-    return String(o.title || o.label || o.id);
-  };
-  const view = kanbanView(cols, drag);
+interface KanbanLocation {
+  column: number
+  over: number
+}
+
+type KanbanState = KanbanPointer | KanbanKeyboard
+
+const KANBAN_ZONE = 48
+
+function getKanbanRamp(depth: number): number {
+  return Math.round(2 + 8 * clamp(depth / KANBAN_ZONE))
+}
+
+interface KanbanLabelSource {
+  id: RowId
+  label?: unknown
+  title?: unknown
+}
+
+function getKanbanLabel(item: { id: RowId }): string {
+  const source: KanbanLabelSource = item
+
+  return String(source.title || source.label || source.id)
+}
+
+function getKanbanDistance(x: number, box: DOMRect): number {
+  if (x < box.left) {
+    return box.left - x
+  }
+
+  if (x > box.right) {
+    return x - box.right
+  }
+
+  return 0
+}
+
+function getKanbanStep(key: string, backKey: string, forwardKey: string): number {
+  if (key === backKey) {
+    return -1
+  }
+
+  if (key === forwardKey) {
+    return 1
+  }
+
+  return 0
+}
+
+function Kanban<Item extends { id: RowId }>(props: KanbanProps<Item>): ReactElement {
+  const {
+    cardLabel,
+    className,
+    columns: columnsProp,
+    defaultColumns: defaultColumnsProp,
+    disabled: isDisabled = false,
+    footer,
+    handle: handleProp,
+    renderCard,
+    onChange
+  } = props
+  const defaultColumns = defaultColumnsProp || []
+  const hasHandle = Boolean(handleProp)
+  const t = useT()
+  const [columns, setColumns] = useControlled<KanbanColumn<Item>[]>(columnsProp, defaultColumns)
+  const auto = useId()
+  const [drag, setDrag] = useState<KanbanState | null>(null)
+  const [message, setMessage] = useState('')
+  const boardRef = useRef<HTMLDivElement>(null)
+  const columnRefs = useRef<HTMLElement[]>([])
+  const listRefs = useRef<HTMLElement[]>([])
+  const itemRefs = useRef<Record<string, HTMLElement>>({})
+  const previousRef = useRef<Record<string, KanbanPoint>>({})
+  const latestRef = useRef<KanbanPointer | null>(null)
+  const focusIdRef = useRef<RowId | null>(null)
+  const getName = cardLabel || getKanbanLabel
+  const view = kanbanView(columns, drag)
+
+  useHoldGuard(boardRef)
 
   // FLIP: cards that changed slot start at their old position and slide to the new one.
-  useIsoLayoutEffect(function () {
-    const board = boardRef.current;
-    if (!board) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const next: Record<string, { x: number; y: number }> = {}, br = board.getBoundingClientRect(), sy = window.scrollY;
-    Object.keys(els.current).forEach(function (id) {
-      const el = els.current[id];
-      const r = el.getBoundingClientRect();
-      next[id] = { x: r.left - br.left + board.scrollLeft, y: r.top + sy };
-      const o = prev.current[id];
-      if (!o || reduce || (drag && !drag.kb && String(drag.id) === id)) return;
-      const dx = o.x - next[id].x, dy = o.y - next[id].y;
-      if (!dx && !dy) return;
-      el.style.transition = 'none';
-      el.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-      el.getBoundingClientRect();
-      el.style.transition = 'transform 150ms cubic-bezier(.2,0,0,1)';
-      el.style.transform = '';
-    });
-    prev.current = next;
-    if (focusId.current != null) {
-      const f = els.current[String(focusId.current)], t = f && (f.querySelector<HTMLElement>('.gds-sort-handle') || f);
-      focusId.current = null;
-      if (t && document.activeElement !== t) t.focus({ preventScroll: true });
-    }
-  });
+  useIsoLayoutEffect(() => {
+    const board = boardRef.current
 
-  function locate(id: RowId, px: number, py: number) {
-    let col = 0, bd = Infinity, over = 0;
-    colEls.current.forEach(function (el, i) {
-      const r = el.getBoundingClientRect();
-      const d = px < r.left ? r.left - px : px > r.right ? px - r.right : 0;
-      if (d < bd) { bd = d; col = i; }
-    });
-    const ul = listEls.current[col], y = py - ul.getBoundingClientRect().top;
-    Array.from(ul.children).forEach(function (li) {
-      if (!(li instanceof HTMLElement)) return;
-      if (li.getAttribute('data-id') === String(id)) return;
-      if (li.offsetTop + li.offsetHeight / 2 < y) over++;
-    });
-    return { col: col, over: over };
+    if (!board) {
+      return
+    }
+
+    const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const next: Record<string, KanbanPoint> = {}
+    const boardBox = board.getBoundingClientRect()
+    const scrollY = window.scrollY
+
+    for (const [id, element] of Object.entries(itemRefs.current)) {
+      const box = element.getBoundingClientRect()
+      const isDragged = Boolean(drag && !drag.kb && String(drag.id) === id)
+
+      next[id] = {
+        x: box.left - boardBox.left + board.scrollLeft,
+        y: box.top + scrollY
+      }
+
+      const old = previousRef.current[id]
+
+      if (!old || isReduced || isDragged) {
+        continue
+      }
+
+      const deltaX = old.x - next[id].x
+      const deltaY = old.y - next[id].y
+
+      if (!deltaX && !deltaY) {
+        continue
+      }
+
+      element.style.transition = 'none'
+      element.style.transform = 'translate(' + deltaX + 'px,' + deltaY + 'px)'
+      element.getBoundingClientRect()
+      element.style.transition = 'transform 150ms cubic-bezier(.2,0,0,1)'
+      element.style.transform = ''
+    }
+
+    previousRef.current = next
+
+    if (focusIdRef.current !== null) {
+      const card = itemRefs.current[String(focusIdRef.current)]
+      let target: HTMLElement | null = null
+
+      if (card) {
+        target = card.querySelector<HTMLElement>('.gds-sort-handle') || card
+      }
+
+      focusIdRef.current = null
+
+      if (target && document.activeElement !== target) {
+        target.focus({ preventScroll: true })
+      }
+    }
+  })
+
+  function locate(id: RowId, pointerX: number, pointerY: number): KanbanLocation {
+    let column = 0
+    let bestDistance = Infinity
+    let over = 0
+
+    for (let index = 0; index < columnRefs.current.length; index++) {
+      const element = columnRefs.current[index]
+
+      if (!element) {
+        continue
+      }
+
+      const distance = getKanbanDistance(pointerX, element.getBoundingClientRect())
+
+      if (distance < bestDistance) {
+        bestDistance = distance
+        column = index
+      }
+    }
+
+    const list = listRefs.current[column]
+    const y = pointerY - list.getBoundingClientRect().top
+
+    for (const child of Array.from(list.children)) {
+      if (!(child instanceof HTMLElement)) {
+        continue
+      }
+
+      if (child.getAttribute('data-id') === String(id)) {
+        continue
+      }
+
+      if (child.offsetTop + child.offsetHeight / 2 < y) {
+        over++
+      }
+    }
+
+    return {
+      column,
+      over
+    }
   }
 
-  function commit(d: KanbanDrag, item: Item) {
-    const from = { column: cols[d.fromCol].id, index: d.fromIdx }, to = { column: cols[d.col].id, index: d.over };
-    if (d.fromCol === d.col && d.fromIdx === d.over) { setMsg(t('sortable.dropped', { name: name(item) })); return; }
-    const items = kanbanView(cols, d);
-    const next = cols.map(function (c, ci) { return { ...c, items: items[ci] }; });
-    setCols(next);
-    if (p.onChange) p.onChange(next, { itemId: item.id, from: from, to: to });
-    setMsg(t('kanban.moved', { name: name(item), column: cols[d.col].title, pos: d.over + 1, n: items[d.col].length }));
+  function commit(result: KanbanDrag, item: Item): void {
+    const from = {
+      column: columns[result.fromCol].id,
+      index: result.fromIdx
+    }
+    const to = {
+      column: columns[result.col].id,
+      index: result.over
+    }
+
+    if (result.fromCol === result.col && result.fromIdx === result.over) {
+      setMessage(t('sortable.dropped', { name: getName(item) }))
+
+      return
+    }
+
+    const items = kanbanView(columns, result)
+    const next = columns.map((column, index) => ({
+      ...column,
+      items: items[index]
+    }))
+
+    setColumns(next)
+    onChange?.(next, {
+      itemId: item.id,
+      from,
+      to
+    })
+    setMessage(t('kanban.moved', {
+      column: columns[result.col].title,
+      n: items[result.col].length,
+      name: getName(item),
+      pos: result.over + 1
+    }))
   }
 
-  function onPointerDown(e: ReactPointerEvent<HTMLElement>, item: Item, ci: number, idx: number) {
-    if (e.button !== 0 || p.disabled) return;
-    if (!p.handle && e.target instanceof Element && e.target.closest('button, a, input, select, textarea, [data-no-drag]')) return;
-    const startX = e.clientX, startY = e.clientY, pid = e.pointerId;
-    let started = false, raf = 0, last: { x: number; y: number } | null = null;
-    const r = els.current[String(item.id)].getBoundingClientRect();
-    const hold = dragHold(e, els.current[String(item.id)], !!p.handle);
-    function update(x: number, y: number) {
-      const loc = locate(item.id, x, y);
-      const d: KanbanPointer = { id: item.id, fromCol: ci, fromIdx: idx, col: loc.col, over: loc.over, x: x, y: y, offX: startX - r.left, offY: startY - r.top, w: r.width, h: r.height };
-      latest.current = d;
-      setDrag(d);
+  function onCardPointerDown(
+    event: ReactPointerEvent<HTMLElement>,
+    item: Item,
+    columnIndex: number,
+    index: number
+  ): void {
+    if (event.button !== 0 || isDisabled) {
+      return
     }
-    function tick() {
-      raf = 0;
-      const board = boardRef.current;
-      if (!started || !last || !board) return;
-      const br = board.getBoundingClientRect();
-      let moved = false;
-      if (last.y < KANBAN_ZONE) { window.scrollBy(0, -kanbanRamp(KANBAN_ZONE - last.y)); moved = true; }
-      else if (last.y > window.innerHeight - KANBAN_ZONE) { window.scrollBy(0, kanbanRamp(last.y - window.innerHeight + KANBAN_ZONE)); moved = true; }
-      const sl = board.scrollLeft;
-      if (last.x < br.left + KANBAN_ZONE) board.scrollLeft -= kanbanRamp(br.left + KANBAN_ZONE - last.x);
-      else if (last.x > br.right - KANBAN_ZONE) board.scrollLeft += kanbanRamp(last.x - br.right + KANBAN_ZONE);
-      if (board.scrollLeft !== sl) moved = true;
-      if (moved) update(last.x, last.y);
-      raf = requestAnimationFrame(tick);
+
+    const isInteractive = event.target instanceof Element
+      && event.target.closest('button, a, input, select, textarea, [data-no-drag]')
+
+    if (!hasHandle && isInteractive) {
+      return
     }
-    function move(ev: PointerEvent) {
-      if (ev.pointerId !== pid) return;
+
+    const startX = event.clientX
+    const startY = event.clientY
+    const pointerId = event.pointerId
+    const card = itemRefs.current[String(item.id)]
+    const cardBox = card.getBoundingClientRect()
+    const hold = dragHold(event, card, hasHandle)
+    let isStarted = false
+    let frame = 0
+    let lastPoint: KanbanPoint | null = null
+
+    function update(x: number, y: number): void {
+      const location = locate(item.id, x, y)
+      const next: KanbanPointer = {
+        col: location.column,
+        fromCol: columnIndex,
+        fromIdx: index,
+        height: cardBox.height,
+        id: item.id,
+        offX: startX - cardBox.left,
+        offY: startY - cardBox.top,
+        over: location.over,
+        width: cardBox.width,
+        x,
+        y
+      }
+
+      latestRef.current = next
+      setDrag(next)
+    }
+
+    function tick(): void {
+      frame = 0
+
+      const board = boardRef.current
+
+      if (!isStarted || !lastPoint || !board) {
+        return
+      }
+
+      const boardBox = board.getBoundingClientRect()
+      const scrollLeft = board.scrollLeft
+      let isMoved = false
+
+      if (lastPoint.y < KANBAN_ZONE) {
+        window.scrollBy(0, -getKanbanRamp(KANBAN_ZONE - lastPoint.y))
+        isMoved = true
+      } else if (lastPoint.y > window.innerHeight - KANBAN_ZONE) {
+        window.scrollBy(0, getKanbanRamp(lastPoint.y - window.innerHeight + KANBAN_ZONE))
+        isMoved = true
+      }
+
+      if (lastPoint.x < boardBox.left + KANBAN_ZONE) {
+        board.scrollLeft -= getKanbanRamp(boardBox.left + KANBAN_ZONE - lastPoint.x)
+      } else if (lastPoint.x > boardBox.right - KANBAN_ZONE) {
+        board.scrollLeft += getKanbanRamp(lastPoint.x - boardBox.right + KANBAN_ZONE)
+      }
+
+      if (board.scrollLeft !== scrollLeft) {
+        isMoved = true
+      }
+
+      if (isMoved) {
+        update(lastPoint.x, lastPoint.y)
+      }
+
+      frame = requestAnimationFrame(tick)
+    }
+
+    function onMove(moveEvent: PointerEvent): void {
+      if (moveEvent.pointerId !== pointerId) {
+        return
+      }
+
       if (!hold.armed) {
-        if (hold.slipped(ev)) stop();
-        return;
+        if (hold.slipped(moveEvent)) {
+          stop()
+        }
+
+        return
       }
-      if (!started) {
-        if (Math.abs(ev.clientX - startX) + Math.abs(ev.clientY - startY) < 5) return;
-        started = true;
+
+      if (!isStarted) {
+        const distance = Math.abs(moveEvent.clientX - startX) + Math.abs(moveEvent.clientY - startY)
+
+        if (distance < 5) {
+          return
+        }
+
+        isStarted = true
+
         // A card that changes column is remounted; capture on the board so touch keeps sending events.
-        const board = boardRef.current;
-        if (board && board.setPointerCapture) board.setPointerCapture(pid);
-        document.body.classList.add('gds-dragging');
-        setMsg(t('sortable.picked', { name: name(item) }));
+        const board = boardRef.current
+
+        if (board && board.setPointerCapture) {
+          board.setPointerCapture(pointerId)
+        }
+
+        document.body.classList.add('gds-dragging')
+        setMessage(t('sortable.picked', { name: getName(item) }))
       }
-      ev.preventDefault();
-      last = { x: ev.clientX, y: ev.clientY };
-      update(last.x, last.y);
-      if (!raf) raf = requestAnimationFrame(tick);
-    }
-    function stop() {
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-      window.removeEventListener('pointercancel', up);
-      hold.end();
-      if (raf) cancelAnimationFrame(raf);
-    }
-    function up(ev: PointerEvent) {
-      if (ev.pointerId !== pid) return;
-      stop();
-      document.body.classList.remove('gds-dragging');
-      if (!started) return;
-      const d = latest.current;
-      if (d) commit(ev.type === 'pointercancel' ? { ...d, col: d.fromCol, over: d.fromIdx } : d, item);
-      setDrag(null);
-    }
-    window.addEventListener('pointermove', move, { passive: false });
-    window.addEventListener('pointerup', up);
-    window.addEventListener('pointercancel', up);
-  }
 
-  function onKey(e: ReactKeyboardEvent<HTMLElement>, item: Item, ci: number, idx: number) {
-    const d = drag;
-    if (e.key === ' ' || e.key === 'Enter') {
-      if (e.target !== e.currentTarget) return;
-      e.preventDefault();
-      focusId.current = item.id;
-      if (d && d.kb) { commit(d, item); setDrag(null); }
-      else {
-        setDrag({ id: item.id, fromCol: ci, fromIdx: idx, col: ci, over: idx, kb: true });
-        setMsg(t('kanban.pickedKeyboard', { name: name(item), column: cols[ci].title, pos: idx + 1, n: cols[ci].items.length }));
+      moveEvent.preventDefault()
+      lastPoint = {
+        x: moveEvent.clientX,
+        y: moveEvent.clientY
       }
-      return;
+      update(lastPoint.x, lastPoint.y)
+
+      if (!frame) {
+        frame = requestAnimationFrame(tick)
+      }
     }
-    if (!d || !d.kb) return;
-    if (e.key === 'Escape' || e.key === 'Tab') {
-      if (e.key === 'Escape') { e.preventDefault(); focusId.current = item.id; }
-      setDrag(null);
-      setMsg(t('sortable.cancelled'));
-      return;
+
+    function stop(): void {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      window.removeEventListener('pointercancel', onUp)
+      hold.end()
+
+      if (frame) {
+        cancelAnimationFrame(frame)
+      }
     }
-    const dc = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
-    const dr = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
-    if (!dc && !dr) return;
-    e.preventDefault();
-    const col = Math.max(0, Math.min(cols.length - 1, d.col + dc));
-    const size = view[col].length - (col === d.col ? 1 : 0);
-    let over = col === d.col ? d.over + dr : Math.min(d.over, size);
-    over = Math.max(0, Math.min(size, over));
-    if (col === d.col && over === d.over) return;
-    focusId.current = item.id;
-    setDrag({ ...d, col: col, over: over });
-    setMsg(t('kanban.position', { name: name(item), column: cols[col].title, pos: over + 1, n: size + 1 }));
+
+    function onUp(upEvent: PointerEvent): void {
+      if (upEvent.pointerId !== pointerId) {
+        return
+      }
+
+      stop()
+      document.body.classList.remove('gds-dragging')
+
+      if (!isStarted) {
+        return
+      }
+
+      const latest = latestRef.current
+
+      if (latest) {
+        let result: KanbanDrag = latest
+
+        if (upEvent.type === 'pointercancel') {
+          result = {
+            ...latest,
+            col: latest.fromCol,
+            over: latest.fromIdx
+          }
+        }
+
+        commit(result, item)
+      }
+
+      setDrag(null)
+    }
+
+    window.addEventListener('pointermove', onMove, { passive: false })
+    window.addEventListener('pointerup', onUp)
+    window.addEventListener('pointercancel', onUp)
   }
 
-  function content(it: Item): ReactElement {
-    return h('div', { className: 'gds-kanban-content' }, p.renderCard ? p.renderCard(it) : name(it));
-  }
-  const ptr = drag && !drag.kb ? drag : null;
-  const ghostItem = ptr ? cols[ptr.fromCol].items[ptr.fromIdx] : null;
+  function onCardKeyDown(
+    event: ReactKeyboardEvent<HTMLElement>,
+    item: Item,
+    columnIndex: number,
+    index: number
+  ): void {
+    const current = drag
 
-  return h('div', { className: cx('gds-kanban', p.className) },
-    h('p', { id: auto + 'help', className: 'gds-sr' }, t('kanban.help')),
-    h('div', { className: 'gds-kanban-board', ref: boardRef },
-      cols.map(function (col, ci) {
-        const items = view[ci], n = items.length, over = col.limit != null && n > col.limit;
-        return h('section', {
-          key: col.id, className: 'gds-kanban-col', 'aria-label': col.title,
-          ref: function (el: HTMLElement | null) { if (el) colEls.current[ci] = el; }
-        },
-          h('header', { className: 'gds-kanban-head' },
-            h('h3', { className: 'gds-kanban-title' }, col.title),
-            over
-              ? h(Badge, { tone: 'warning', dot: true }, n + ' / ' + col.limit, h('span', { className: 'gds-sr' }, t('kanban.overLimit')))
-              : h('span', { className: 'gds-kanban-count' }, n, col.limit != null && ' / ' + col.limit)),
-          h('ul', {
-            className: 'gds-kanban-list', 'aria-label': t('kanban.cards', { title: col.title }),
-            ref: function (el: HTMLUListElement | null) { if (el) listEls.current[ci] = el; }
-          }, items.map(function (it) {
-            const id = String(it.id);
-            const idx = col.items.findIndex(function (x) { return x.id === it.id; });
-            const isDrag = drag && drag.id === it.id;
-            const fromIdx = isDrag ? drag.fromIdx : idx, fromCol = isDrag ? drag.fromCol : ci;
-            const handlers = {
-              tabIndex: p.disabled ? -1 : 0,
-              'aria-roledescription': t('kanban.card'),
-              'aria-describedby': auto + 'help',
-              'aria-pressed': isDrag && drag.kb ? true : undefined,
-              onPointerDown: function (e: ReactPointerEvent<HTMLElement>) { onPointerDown(e, it, fromCol, fromIdx); },
-              onKeyDown: function (e: ReactKeyboardEvent<HTMLElement>) { onKey(e, it, fromCol, fromIdx); }
-            };
-            return h('li', {
-              key: id, 'data-id': id,
-              ref: function (el: HTMLLIElement | null) { if (el) els.current[id] = el; else delete els.current[id]; },
-              className: cx('gds-kanban-card', isDrag && (drag.kb ? 'is-lifted' : 'is-placeholder'), !p.handle && !p.disabled && 'gds-kanban-grab'),
-              ...(p.handle ? {} : handlers)
-            },
-              p.handle && h('button', { type: 'button', className: 'gds-sort-handle', 'aria-label': t('kanban.move', { name: name(it) }), ...handlers }, h(Icon, { name: 'grip' })),
-              content(it));
-          })),
-          n === 0 && h('div', { className: 'gds-kanban-empty' }, t('kanban.empty')),
-          p.footer && h('div', { className: 'gds-kanban-foot' }, p.footer(col)));
-      })),
-    ghostItem && ptr && h('div', {
-      className: 'gds-sort-ghost', 'aria-hidden': true,
-      style: { left: ptr.x - ptr.offX, top: ptr.y - ptr.offY, width: ptr.w, height: ptr.h }
-    }, h('div', { className: 'gds-kanban-card' },
-      p.handle && h('span', { className: 'gds-sort-handle' }, h(Icon, { name: 'grip' })),
-      content(ghostItem))),
-    h('div', { className: 'gds-sr', 'aria-live': 'assertive' }, msg));
+    if (event.key === ' ' || event.key === 'Enter') {
+      if (event.target !== event.currentTarget) {
+        return
+      }
+
+      event.preventDefault()
+      focusIdRef.current = item.id
+
+      if (current && current.kb) {
+        commit(current, item)
+        setDrag(null)
+      } else {
+        setDrag({
+          col: columnIndex,
+          fromCol: columnIndex,
+          fromIdx: index,
+          id: item.id,
+          kb: true,
+          over: index
+        })
+        setMessage(t('kanban.pickedKeyboard', {
+          column: columns[columnIndex].title,
+          n: columns[columnIndex].items.length,
+          name: getName(item),
+          pos: index + 1
+        }))
+      }
+
+      return
+    }
+
+    if (!current || !current.kb) {
+      return
+    }
+
+    if (event.key === 'Escape' || event.key === 'Tab') {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        focusIdRef.current = item.id
+      }
+
+      setDrag(null)
+      setMessage(t('sortable.cancelled'))
+
+      return
+    }
+
+    const columnStep = getKanbanStep(event.key, 'ArrowLeft', 'ArrowRight')
+    const rowStep = getKanbanStep(event.key, 'ArrowUp', 'ArrowDown')
+
+    if (!columnStep && !rowStep) {
+      return
+    }
+
+    event.preventDefault()
+
+    const column = Math.max(0, Math.min(columns.length - 1, current.col + columnStep))
+    const isSameColumn = column === current.col
+    const size = view[column].length - (isSameColumn ? 1 : 0)
+    const target = isSameColumn ? current.over + rowStep : Math.min(current.over, size)
+    const over = Math.max(0, Math.min(size, target))
+
+    if (isSameColumn && over === current.over) {
+      return
+    }
+
+    focusIdRef.current = item.id
+    setDrag({
+      ...current,
+      col: column,
+      over
+    })
+    setMessage(t('kanban.position', {
+      column: columns[column].title,
+      n: size + 1,
+      name: getName(item),
+      pos: over + 1
+    }))
+  }
+
+  function renderContent(item: Item): ReactElement {
+    if (renderCard) {
+      return h('div', { className: 'gds-kanban-content' }, renderCard(item))
+    }
+
+    return h('div', { className: 'gds-kanban-content' }, getName(item))
+  }
+
+  function renderCardItem(column: KanbanColumn<Item>, columnIndex: number, item: Item): ReactElement {
+    const id = String(item.id)
+    const index = column.items.findIndex((candidate) => candidate.id === item.id)
+    let activeDrag: KanbanState | null = null
+
+    if (drag && drag.id === item.id) {
+      activeDrag = drag
+    }
+
+    const fromIndex = activeDrag ? activeDrag.fromIdx : index
+    const fromColumn = activeDrag ? activeDrag.fromCol : columnIndex
+    let stateClass = ''
+
+    if (activeDrag) {
+      stateClass = activeDrag.kb ? 'is-lifted' : 'is-placeholder'
+    }
+
+    function setRef(element: HTMLLIElement | null): void {
+      if (element) {
+        itemRefs.current[id] = element
+      } else {
+        delete itemRefs.current[id]
+      }
+    }
+
+    function onPointerDown(event: ReactPointerEvent<HTMLElement>): void {
+      onCardPointerDown(event, item, fromColumn, fromIndex)
+    }
+
+    function onKeyDown(event: ReactKeyboardEvent<HTMLElement>): void {
+      onCardKeyDown(event, item, fromColumn, fromIndex)
+    }
+
+    const handlers = {
+      'aria-describedby': auto + 'help',
+      'aria-pressed': activeDrag?.kb ? true : undefined,
+      'aria-roledescription': t('kanban.card'),
+      tabIndex: isDisabled ? -1 : 0,
+      onKeyDown,
+      onPointerDown
+    }
+    const cardHandlers = hasHandle ? {} : handlers
+
+    return h('li', {
+      ...cardHandlers,
+      key: id,
+      ref: setRef,
+      className: cx(
+        'gds-kanban-card',
+        stateClass,
+        !hasHandle && !isDisabled && 'gds-kanban-grab'
+      ),
+      'data-id': id
+    },
+      hasHandle && h('button', {
+        ...handlers,
+        'aria-label': t('kanban.move', { name: getName(item) }),
+        className: 'gds-sort-handle',
+        type: 'button'
+      },
+        h(Icon, { name: 'grip' })
+      ),
+      renderContent(item)
+    )
+  }
+
+  function renderColumn(column: KanbanColumn<Item>, columnIndex: number): ReactElement {
+    const items = view[columnIndex]
+    const count = items.length
+    const limit = column.limit ?? null
+    const isOverLimit = limit !== null && count > limit
+
+    function setColumnRef(element: HTMLElement | null): void {
+      if (element) {
+        columnRefs.current[columnIndex] = element
+      }
+    }
+
+    function setListRef(element: HTMLUListElement | null): void {
+      if (element) {
+        listRefs.current[columnIndex] = element
+      }
+    }
+
+    function renderCardOf(item: Item): ReactElement {
+      return renderCardItem(column, columnIndex, item)
+    }
+
+    let counter: ReactElement = h('span', { className: 'gds-kanban-count' }, count, limit !== null && ' / ' + limit)
+
+    if (isOverLimit) {
+      counter = h(Badge, {
+        dot: true,
+        tone: 'warning'
+      },
+        count + ' / ' + limit,
+        h('span', { className: 'gds-sr' }, t('kanban.overLimit'))
+      )
+    }
+
+    return h('section', {
+      key: column.id,
+      ref: setColumnRef,
+      'aria-label': column.title,
+      className: 'gds-kanban-col'
+    },
+      h('header', { className: 'gds-kanban-head' },
+        h('h3', { className: 'gds-kanban-title' }, column.title),
+        counter
+      ),
+      h('ul', {
+        ref: setListRef,
+        'aria-label': t('kanban.cards', { title: column.title }),
+        className: 'gds-kanban-list'
+      },
+        items.map(renderCardOf)
+      ),
+      count === 0 && h('div', { className: 'gds-kanban-empty' }, t('kanban.empty')),
+      footer && h('div', { className: 'gds-kanban-foot' }, footer(column))
+    )
+  }
+
+  let pointerDrag: KanbanPointer | null = null
+
+  if (drag && !drag.kb) {
+    pointerDrag = drag
+  }
+
+  const ghostItem = pointerDrag ? columns[pointerDrag.fromCol].items[pointerDrag.fromIdx] : null
+
+  return h('div', { className: cx('gds-kanban', className) },
+    h('p', {
+      className: 'gds-sr',
+      id: auto + 'help'
+    },
+      t('kanban.help')
+    ),
+    h('div', {
+      ref: boardRef,
+      className: 'gds-kanban-board'
+    },
+      columns.map(renderColumn)
+    ),
+    ghostItem && pointerDrag && h('div', {
+      'aria-hidden': true,
+      className: 'gds-sort-ghost',
+      style: {
+        height: pointerDrag.height,
+        left: pointerDrag.x - pointerDrag.offX,
+        top: pointerDrag.y - pointerDrag.offY,
+        width: pointerDrag.width
+      }
+    },
+      h('div', { className: 'gds-kanban-card' },
+        hasHandle && h('span', { className: 'gds-sort-handle' }, h(Icon, { name: 'grip' })),
+        renderContent(ghostItem)
+      )
+    ),
+    h('div', {
+      'aria-live': 'assertive',
+      className: 'gds-sr'
+    },
+      message
+    )
+  )
 }
 
-export { Kanban };
+export { Kanban }

@@ -8,15 +8,15 @@ Props:
 
 ```ts
 export interface BannerProps {
-  tone?: 'neutral' | 'info' | 'warning' | 'danger';
-  title?: ReactNode;
-  icon?: IconName;
   action?: ReactNode;
-  dismissible?: boolean;
-  onDismiss?: () => void;
-  sticky?: boolean;
-  className?: string;
   children?: ReactNode;
+  className?: string;
+  dismissible?: boolean;
+  icon?: IconName;
+  sticky?: boolean;
+  title?: ReactNode;
+  tone?: BannerTone;
+  onDismiss?: () => void;
 }
 ```
 

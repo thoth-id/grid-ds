@@ -8,10 +8,10 @@ Props:
 
 ```ts
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
-  size?: 'sm' | 'md' | 'lg';
-  loading?: boolean;
   icon?: IconName;
+  loading?: boolean;
+  size?: ButtonSize;
+  variant?: ButtonVariant;
 }
 ```
 

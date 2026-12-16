@@ -8,21 +8,21 @@ Props:
 
 ```ts
 export interface ChatComposerProps {
-  value?: string;
-  defaultValue?: string;
-  onChange?: (value: string) => void;
-  onSend?: (text: string) => void;
-  onAttach?: () => void;
-  /** Ref to the textarea, to focus it or read the selection. */
-  textareaRef?: Ref<HTMLTextAreaElement>;
   autoFocus?: boolean;
   /** `ChatComposer.Leading`, `.Trailing` and `.Action` slots. */
   children?: ReactNode;
-  placeholder?: string;
+  className?: string;
+  defaultValue?: string;
+  disabled?: boolean;
   label?: string;
   maxRows?: number;
-  disabled?: boolean;
-  className?: string;
+  placeholder?: string;
+  /** Ref to the textarea, to focus it or read the selection. */
+  textareaRef?: Ref<HTMLTextAreaElement>;
+  value?: string;
+  onAttach?: () => void;
+  onChange?: (value: string) => void;
+  onSend?: (text: string) => void;
 }
 ```
 

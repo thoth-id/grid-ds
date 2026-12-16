@@ -1,37 +1,100 @@
-import { React, useEffect, useState } from './react';
+import { React, useEffect, useState } from './react'
+import type { KeyboardEvent } from 'react'
 
-const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : React.useLayoutEffect;
-
-function useDismiss(ref: { current: Node | null }, open: boolean, close: () => void): void {
-  useEffect(function () {
-    if (!open) return;
-    function onDown(e: PointerEvent) { if (ref.current && e.target instanceof Node && !ref.current.contains(e.target)) close(); }
-    document.addEventListener('pointerdown', onDown);
-    return function () { document.removeEventListener('pointerdown', onDown); };
-  }, [open]);
+export interface RovingItem<V> {
+  disabled?: boolean
+  value: V
 }
 
-function useControlled<T>(value: T | undefined, initial: T): [T, (v: T) => void] {
-  const st = useState(initial);
-  const ctl = value !== undefined;
-  return [ctl ? value : st[0], function (v) { if (!ctl) st[1](v); }];
+const useIsoLayoutEffect = typeof window === 'undefined'
+  ? useEffect
+  : React.useLayoutEffect
+
+function useDismiss(
+  ref: { current: Node | null },
+  isOpen: boolean,
+  close: () => void
+): void {
+  useEffect(() => {
+    if (!isOpen) {
+      return
+    }
+
+    function onPointerDown(event: PointerEvent): void {
+      const { target } = event
+
+      if (!ref.current || !(target instanceof Node)) {
+        return
+      }
+
+      if (!ref.current.contains(target)) {
+        close()
+      }
+    }
+
+    document.addEventListener('pointerdown', onPointerDown)
+
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+    }
+  }, [isOpen])
 }
 
-function useRoving<V extends string | number>(items: { value: V; disabled?: boolean }[], value: V | null | undefined, pick: (value: V) => void): (e: React.KeyboardEvent<HTMLElement>) => void {
-  return function (e) {
-    const en = items.filter(function (t) { return !t.disabled; });
-    const i = en.findIndex(function (t) { return t.value === value; });
-    let n: { value: V; disabled?: boolean } | undefined;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') n = en[(i + 1) % en.length];
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = en[(i - 1 + en.length) % en.length];
-    else if (e.key === 'Home') n = en[0];
-    else if (e.key === 'End') n = en[en.length - 1];
-    if (!n) return;
-    e.preventDefault();
-    pick(n.value);
-    const b = e.currentTarget.querySelector<HTMLElement>('[data-v="' + n.value + '"]');
-    if (b) b.focus();
-  };
+function useControlled<T>(
+  value: T | undefined,
+  initial: T
+): [T, (value: T) => void] {
+  const [state, setState] = useState(initial)
+  const isControlled = value !== undefined
+
+  function setValue(next: T): void {
+    if (!isControlled) {
+      setState(next)
+    }
+  }
+
+  return [isControlled ? value : state, setValue]
 }
 
-export { useControlled, useDismiss, useIsoLayoutEffect, useRoving };
+function useRoving<V extends string | number>(
+  items: RovingItem<V>[],
+  value: V | null | undefined,
+  pick: (value: V) => void
+): (event: KeyboardEvent<HTMLElement>) => void {
+  function onKeyDown(event: KeyboardEvent<HTMLElement>): void {
+    const { key } = event
+    const enabled = items.filter((item) => !item.disabled)
+    const index = enabled.findIndex((item) => item.value === value)
+    const count = enabled.length
+    let next: RovingItem<V> | undefined
+
+    if (key === 'ArrowRight' || key === 'ArrowDown') {
+      next = enabled[(index + 1) % count]
+    } else if (key === 'ArrowLeft' || key === 'ArrowUp') {
+      next = enabled[(index - 1 + count) % count]
+    } else if (key === 'Home') {
+      next = enabled[0]
+    } else if (key === 'End') {
+      next = enabled[count - 1]
+    }
+
+    if (!next) {
+      return
+    }
+
+    event.preventDefault()
+    pick(next.value)
+
+    const button = event.currentTarget.querySelector<HTMLElement>(
+      '[data-v="' + next.value + '"]'
+    )
+
+    if (button) {
+      button.focus()
+    }
+  }
+
+  return onKeyDown
+}
+
+export { useControlled, useDismiss, useIsoLayoutEffect, useRoving }

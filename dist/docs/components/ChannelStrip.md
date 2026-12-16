@@ -8,23 +8,23 @@ Props:
 
 ```ts
 export interface ChannelStripProps {
-  label: string;
-  level?: MeterValue;
-  volume?: number;
-  defaultVolume?: number;
-  onVolumeChange?: (db: number) => void;
-  pan?: number;
-  defaultPan?: number;
-  onPanChange?: (pan: number) => void;
-  muted?: boolean;
-  defaultMuted?: boolean;
-  onMutedChange?: (muted: boolean) => void;
-  solo?: boolean;
-  defaultSolo?: boolean;
-  onSoloChange?: (solo: boolean) => void;
-  length?: number;
-  disabled?: boolean;
   className?: string;
+  defaultMuted?: boolean;
+  defaultPan?: number;
+  defaultSolo?: boolean;
+  defaultVolume?: number;
+  disabled?: boolean;
+  label: string;
+  length?: number;
+  level?: MeterValue;
+  muted?: boolean;
+  pan?: number;
+  solo?: boolean;
+  volume?: number;
+  onMutedChange?: (muted: boolean) => void;
+  onPanChange?: (pan: number) => void;
+  onSoloChange?: (solo: boolean) => void;
+  onVolumeChange?: (db: number) => void;
 }
 ```
 

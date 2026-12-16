@@ -8,25 +8,25 @@ Props:
 
 ```ts
 export interface MeterProps {
-  value: MeterValue;
-  unit?: 'db' | 'linear';
-  min?: number;
-  max?: number;
-  orientation?: 'vertical' | 'horizontal';
-  segments?: number;
-  length?: number;
-  thickness?: number;
-  warnAt?: number;
-  clipAt?: number;
-  peak?: boolean;
-  peakHold?: number;
-  peakDecay?: number;
-  peakStyle?: 'cell' | 'tick';
-  clip?: boolean;
-  onClipReset?: () => void;
-  labels?: boolean;
-  label?: string;
   className?: string;
+  clip?: boolean;
+  clipAt?: number;
+  label?: string;
+  labels?: boolean;
+  length?: number;
+  max?: number;
+  min?: number;
+  orientation?: 'vertical' | 'horizontal';
+  peak?: boolean;
+  peakDecay?: number;
+  peakHold?: number;
+  peakStyle?: 'cell' | 'tick';
+  segments?: number;
+  thickness?: number;
+  unit?: 'db' | 'linear';
+  value: MeterValue;
+  warnAt?: number;
+  onClipReset?: () => void;
 }
 ```
 

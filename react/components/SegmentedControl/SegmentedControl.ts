@@ -1,25 +1,73 @@
-import { cx } from '../../../core/lib/utils';
-import { useControlled, useRoving } from '../../shared/hooks';
-import { h } from '../../shared/react';
-import type { ReactElement } from 'react';
+import { cx } from '../../../core/lib/utils'
+import { useControlled, useRoving } from '../../shared/hooks'
+import { h } from '../../shared/react'
+import type { ReactElement } from 'react'
 
-interface SegmentedItem { value: string; label: string; disabled?: boolean }
-
-export interface SegmentedControlProps { items: SegmentedItem[]; value?: string; defaultValue?: string; onChange?: (value: string) => void; label?: string; className?: string }
-
-function SegmentedControl(p: SegmentedControlProps): ReactElement {
-  const items = p.items || [];
-  const [value, setValue] = useControlled<string | undefined>(p.value, p.defaultValue || (items[0] && items[0].value));
-  function pick(v: string) { setValue(v); if (p.onChange) p.onChange(v); }
-  return h('div', { role: 'radiogroup', 'aria-label': p.label, className: cx('gds-seg', p.className), onKeyDown: useRoving(items, value, pick) },
-    items.map((t) => {
-      const on = t.value === value;
-      return h('button', {
-        key: t.value, type: 'button', role: 'radio', 'aria-checked': on, tabIndex: on ? 0 : -1,
-        'data-v': t.value, disabled: t.disabled, className: 'gds-seg-item',
-        onClick: () => { pick(t.value); }
-      }, t.label);
-    }));
+interface SegmentedItem {
+  disabled?: boolean
+  label: string
+  value: string
 }
 
-export { SegmentedControl };
+export interface SegmentedControlProps {
+  className?: string
+  defaultValue?: string
+  items: SegmentedItem[]
+  label?: string
+  value?: string
+  onChange?: (value: string) => void
+}
+
+function SegmentedControl(props: SegmentedControlProps): ReactElement {
+  const {
+    className,
+    defaultValue,
+    items: itemsProp,
+    label,
+    value: valueProp,
+    onChange
+  } = props
+  const items = itemsProp || []
+  const [value, setValue] = useControlled<string | undefined>(
+    valueProp,
+    defaultValue || items[0]?.value
+  )
+
+  function pick(nextValue: string): void {
+    setValue(nextValue)
+    onChange?.(nextValue)
+  }
+
+  const onKeyDown = useRoving(items, value, pick)
+
+  return h('div', {
+    'aria-label': label,
+    className: cx('gds-seg', className),
+    role: 'radiogroup',
+    onKeyDown
+  },
+    items.map((item) => {
+      const isOn = item.value === value
+
+      function onClick(): void {
+        pick(item.value)
+      }
+
+      return h('button', {
+        key: item.value,
+        'aria-checked': isOn,
+        className: 'gds-seg-item',
+        'data-v': item.value,
+        disabled: item.disabled,
+        role: 'radio',
+        tabIndex: isOn ? 0 : -1,
+        type: 'button',
+        onClick
+      },
+        item.label
+      )
+    })
+  )
+}
+
+export { SegmentedControl }

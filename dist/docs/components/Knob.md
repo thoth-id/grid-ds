@@ -8,22 +8,22 @@ Props:
 
 ```ts
 export interface KnobProps {
-  value?: number;
-  defaultValue?: number;
-  onChange?: (value: number) => void;
-  min?: number;
-  max?: number;
-  step?: number;
-  bipolar?: boolean;
-  layout?: 'stack' | 'inline';
-  label?: string;
   'aria-label'?: string;
-  format?: (value: number) => ReactNode;
-  showValue?: boolean;
-  size?: 'sm' | 'md' | 'lg';
-  disabled?: boolean;
-  id?: string;
+  bipolar?: boolean;
   className?: string;
+  defaultValue?: number;
+  disabled?: boolean;
+  format?: (value: number) => ReactNode;
+  id?: string;
+  label?: string;
+  layout?: 'stack' | 'inline';
+  max?: number;
+  min?: number;
+  showValue?: boolean;
+  size?: KnobSize;
+  step?: number;
+  value?: number;
+  onChange?: (value: number) => void;
 }
 ```
 

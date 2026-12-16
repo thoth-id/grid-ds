@@ -8,18 +8,18 @@ Props:
 
 ```ts
 export interface ActionSheetProps {
-  title?: string;
-  label?: string;
-  description?: ReactNode;
   actions: ActionSheetAction[];
   cancelLabel?: string;
-  onSelect?: (action: ActionSheetAction) => void;
-  open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  trigger?: ReactElement;
-  contained?: boolean;
   className?: string;
+  contained?: boolean;
+  defaultOpen?: boolean;
+  description?: ReactNode;
+  label?: string;
+  open?: boolean;
+  title?: string;
+  trigger?: ReactElement;
+  onOpenChange?: (open: boolean) => void;
+  onSelect?: (action: ActionSheetAction) => void;
 }
 ```
 

@@ -1,11 +1,28 @@
-import { cx } from '../../../core/lib/utils';
-import { h } from '../../shared/react';
-import type { ReactElement } from 'react';
+import { cx } from '../../../core/lib/utils'
+import { h } from '../../shared/react'
+import type { ReactElement } from 'react'
 
-export interface SkeletonProps { width?: number | string; height?: number | string; className?: string }
-
-function Skeleton(p: SkeletonProps): ReactElement {
-  return h('span', { className: cx('gds-skeleton', p.className), style: { width: p.width, height: p.height }, 'aria-hidden': true });
+export interface SkeletonProps {
+  className?: string
+  height?: number | string
+  width?: number | string
 }
 
-export { Skeleton };
+function Skeleton(props: SkeletonProps): ReactElement {
+  const {
+    className,
+    height,
+    width
+  } = props
+
+  return h('span', {
+    'aria-hidden': true,
+    className: cx('gds-skeleton', className),
+    style: {
+      height,
+      width
+    }
+  })
+}
+
+export { Skeleton }

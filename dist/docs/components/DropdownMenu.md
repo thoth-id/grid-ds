@@ -8,14 +8,14 @@ Props:
 
 ```ts
 export interface DropdownMenuProps {
+  align?: 'start' | 'end';
+  'aria-label'?: string;
+  defaultOpen?: boolean;
+  icon?: IconName;
   items: MenuItem[];
   label?: string;
-  icon?: IconName;
-  'aria-label'?: string;
-  variant?: ButtonProps['variant'];
   size?: ButtonProps['size'];
-  align?: 'start' | 'end';
-  defaultOpen?: boolean;
+  variant?: ButtonProps['variant'];
 }
 ```
 

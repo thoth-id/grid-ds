@@ -1,206 +1,561 @@
-import { flowEdgeClass, flowPath, flowTrace } from '../../../core/lib/flow';
-import type { IconName } from '../../../core/lib/icons';
-import { cx } from '../../../core/lib/utils';
-import { useControlled, useIsoLayoutEffect } from '../../shared/hooks';
-import { useT } from '../../shared/i18n';
-import { Icon } from '../../shared/icon';
-import { h, useEffect, useId, useRef, useState } from '../../shared/react';
-import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, ReactElement, ReactNode } from 'react';
+import { flowEdgeClass, flowPath, flowTrace } from '../../../core/lib/flow'
+import type { IconName } from '../../../core/lib/icons'
+import { cx } from '../../../core/lib/utils'
+import { useControlled, useIsoLayoutEffect } from '../../shared/hooks'
+import { useT } from '../../shared/i18n'
+import { Icon } from '../../shared/icon'
+import { h, useEffect, useId, useRef, useState } from '../../shared/react'
+import type {
+  KeyboardEvent as ReactKeyboardEvent,
+  MouseEvent as ReactMouseEvent,
+  ReactElement,
+  ReactNode
+} from 'react'
 
-export type FlowTone = 'ink' | 'quiet' | 'muted' | 'success' | 'warning' | 'danger';
-export type FlowEdgeStyle = 'solid' | 'dashed' | 'dotted' | 'dashdot';
+export type FlowTone =
+  | 'ink'
+  | 'quiet'
+  | 'muted'
+  | 'success'
+  | 'warning'
+  | 'danger'
 
-export interface FlowColumn { id: string; label: string; icon?: IconName; align?: 'start' | 'center' }
-export interface FlowNode { id: string; column: string; title: string; subtitle?: string; icon?: IconName; tone?: FlowTone }
-export interface FlowEdge { from: string; to: string; style?: FlowEdgeStyle; tone?: FlowTone; animated?: boolean }
-export interface FlowLegendItem { style?: FlowEdgeStyle; tone?: FlowTone; label: string }
+export type FlowEdgeStyle =
+  | 'solid'
+  | 'dashed'
+  | 'dotted'
+  | 'dashdot'
+
+export interface FlowColumn {
+  align?: 'center' | 'start'
+  icon?: IconName
+  id: string
+  label: string
+}
+
+export interface FlowNode {
+  column: string
+  icon?: IconName
+  id: string
+  subtitle?: string
+  title: string
+  tone?: FlowTone
+}
+
+export interface FlowEdge {
+  animated?: boolean
+  from: string
+  style?: FlowEdgeStyle
+  to: string
+  tone?: FlowTone
+}
+
+export interface FlowLegendItem {
+  label: string
+  style?: FlowEdgeStyle
+  tone?: FlowTone
+}
 
 export interface FlowGraphProps {
-  columns: FlowColumn[];
-  nodes: FlowNode[];
-  edges: FlowEdge[];
-  selected?: string | null;
-  defaultSelected?: string | null;
-  onSelect?: (id: string | null) => void;
-  legend?: FlowLegendItem[];
-  title?: ReactNode;
-  description?: ReactNode;
-  actions?: ReactNode;
-  label?: string;
-  className?: string;
+  actions?: ReactNode
+  className?: string
+  columns: FlowColumn[]
+  defaultSelected?: string | null
+  description?: ReactNode
+  edges: FlowEdge[]
+  label?: string
+  legend?: FlowLegendItem[]
+  nodes: FlowNode[]
+  selected?: string | null
+  title?: ReactNode
+  onSelect?: (id: string | null) => void
 }
 
-interface FlowPos { x1: number; x2: number; y: number }
-interface FlowGeo { w: number; h: number; pos: Record<string, FlowPos> }
+interface FlowPos {
+  x1: number
+  x2: number
+  y: number
+}
 
-function FlowGraph(p: FlowGraphProps): ReactElement {
-  const t = useT();
-  const columns = p.columns || [], nodes = p.nodes || [], edges = p.edges || [];
-  const sv = useControlled<string | null | undefined>(p.selected, p.defaultSelected), sel = sv[0] == null ? null : sv[0], setSel = sv[1];
-  const curS = useState<string | null>(null), cur = curS[0], setCur = curS[1];
-  const geoS = useState<FlowGeo | null>(null), geo = geoS[0], setGeo = geoS[1];
-  const msgS = useState(''), msg = msgS[0], setMsg = msgS[1];
-  const inner = useRef<HTMLDivElement>(null), els = useRef<Record<string, HTMLElement | null>>({}), lastKey = useRef(''), prevSel = useRef<string | null>(null);
-  const uid = useId();
-  const byId: Record<string, FlowNode> = {};
-  nodes.forEach(function (n) { byId[n.id] = n; });
-  const colNodes = columns.map(function (c) { return nodes.filter(function (n) { return n.column === c.id; }); });
-  const nodeKey = nodes.map(function (n) { return n.id; }).join('|');
+interface FlowGeo {
+  height: number
+  pos: Record<string, FlowPos>
+  width: number
+}
 
-  function select(id: string | null) {
-    setSel(id);
-    if (p.onSelect) p.onSelect(id);
+interface FlowPath {
+  edges: Record<number, boolean>
+  nodes: Record<string, boolean>
+}
+
+function roundFlowValue(value: number): number {
+  return Math.round(value * 10) / 10
+}
+
+function getFlowTabId(
+  current: string | null,
+  selected: string | null,
+  byId: Record<string, FlowNode>,
+  nodes: FlowNode[]
+): string | undefined {
+  if (current !== null && byId[current]) {
+    return current
   }
 
-  function measure() {
-    const root = inner.current;
-    if (!root) return;
-    const r = root.getBoundingClientRect(), pos: Record<string, FlowPos> = {};
-    Object.keys(els.current).forEach(function (id) {
-      const el = els.current[id];
-      if (!el) return;
-      const b = el.getBoundingClientRect();
-      pos[id] = { x1: Math.round((b.left - r.left) * 10) / 10, x2: Math.round((b.right - r.left) * 10) / 10, y: Math.round(((b.top + b.bottom) / 2 - r.top) * 10) / 10 };
-    });
-    const next = { w: root.offsetWidth, h: root.offsetHeight, pos: pos }, key = JSON.stringify(next);
-    if (key === lastKey.current) return;
-    lastKey.current = key;
-    setGeo(next);
+  if (selected !== null && byId[selected]) {
+    return selected
   }
 
-  useIsoLayoutEffect(measure);
+  return nodes[0]?.id
+}
 
-  useEffect(function () {
-    const root = inner.current;
-    if (typeof ResizeObserver === 'undefined' || !root) return;
-    const ro = new ResizeObserver(measure);
-    ro.observe(root);
-    Object.keys(els.current).forEach(function (id) { const el = els.current[id]; if (el) ro.observe(el); });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
-    return function () { ro.disconnect(); };
-  }, [nodeKey]);
+function FlowGraph(props: FlowGraphProps): ReactElement {
+  const {
+    actions,
+    className,
+    columns: columnsProp,
+    defaultSelected,
+    description,
+    edges: edgesProp,
+    label,
+    legend,
+    nodes: nodesProp,
+    selected: selectedProp,
+    title,
+    onSelect
+  } = props
+  const columns = columnsProp || []
+  const edges = edgesProp || []
+  const nodes = nodesProp || []
+  const t = useT()
+  const [selectedValue, setSelected] = useControlled<string | null | undefined>(
+    selectedProp,
+    defaultSelected
+  )
+  const uid = useId()
+  const [current, setCurrent] = useState<string | null>(null)
+  const [geo, setGeo] = useState<FlowGeo | null>(null)
+  const [message, setMessage] = useState('')
+  const innerRef = useRef<HTMLDivElement>(null)
+  const elementsRef = useRef<Record<string, HTMLElement | null>>({})
+  const lastKeyRef = useRef('')
+  const prevSelectedRef = useRef<string | null>(null)
+  const selected = selectedValue ?? null
+  const byId: Record<string, FlowNode> = {}
 
-  let path: { nodes: Record<string, boolean>; edges: Record<number, boolean> } | null = null;
-  if (sel != null && byId[sel]) {
-    const up = flowTrace(edges, sel, 'up'), down = flowTrace(edges, sel, 'down');
-    path = { nodes: { ...up.nodes, ...down.nodes }, edges: { ...up.edges, ...down.edges } };
+  for (const node of nodes) {
+    byId[node.id] = node
   }
 
-  useEffect(function () {
-    if (sel === prevSel.current) return;
-    prevSel.current = sel;
-    const n = sel != null ? byId[sel] : null;
-    if (!n) { setMsg(t('flow.cleared')); return; }
-    const col = columns.filter(function (c) { return c.id === n.column; })[0];
-    const fed: string[] = [], feeds: string[] = [];
-    edges.forEach(function (e) {
-      if (e.to === n.id && byId[e.from]) fed.push(byId[e.from].title);
-      if (e.from === n.id && byId[e.to]) feeds.push(byId[e.to].title);
-    });
-    setMsg(t(col ? 'flow.selectedIn' : 'flow.selected', { title: n.title, column: col && col.label }) + ' ' +
-      (fed.length ? t('flow.fedBy', { list: fed.join(', ') }) : t('flow.noInputs')) + ' ' +
-      (feeds.length ? t('flow.feeds', { list: feeds.join(', ') }) : t('flow.noOutputs')));
-  }, [sel]);
+  const columnNodes = columns.map((column) => nodes.filter((node) => node.column === column.id))
+  const nodeKey = nodes.map((node) => node.id).join('|')
 
-  const tabId = cur != null && byId[cur] ? cur : sel != null && byId[sel] ? sel : nodes[0] && nodes[0].id;
-
-  function focusNode(id: string) {
-    const el = els.current[id];
-    if (el) el.focus();
+  function select(id: string | null): void {
+    setSelected(id)
+    onSelect?.(id)
   }
 
-  function onKeyDown(e: ReactKeyboardEvent<HTMLDivElement>) {
-    if (e.key === 'Escape') {
-      if (sel != null) { e.preventDefault(); select(null); }
-      return;
+  function measure(): void {
+    const root = innerRef.current
+
+    if (!root) {
+      return
     }
-    const t = e.target instanceof Element ? e.target.closest('[data-flow-node]') : null;
-    if (!t) return;
-    const id = t.getAttribute('data-flow-node') || '', n = byId[id];
-    if (!n) return;
-    const ci = columns.map(function (c) { return c.id; }).indexOf(n.column);
-    let next: FlowNode | undefined;
-    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-      const list = colNodes[ci], i = list.indexOf(n) + (e.key === 'ArrowDown' ? 1 : -1);
-      next = list[Math.max(0, Math.min(list.length - 1, i))];
-    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-      const step = e.key === 'ArrowRight' ? 1 : -1;
-      let j = ci + step;
-      while (j >= 0 && j < columns.length && !colNodes[j].length) j += step;
-      if (j < 0 || j >= columns.length) { e.preventDefault(); return; }
-      const linked: Record<string, boolean> = {};
-      edges.forEach(function (ed) {
-        if (ed.from === id) linked[ed.to] = true;
-        if (ed.to === id) linked[ed.from] = true;
-      });
-      const near = colNodes[j].filter(function (c) { return linked[c.id]; });
-      const pool = near.length ? near : colNodes[j];
-      const y = geo && geo.pos[id] ? geo.pos[id].y : 0;
-      next = pool.slice().sort(function (a, b) {
-        const ya = geo && geo.pos[a.id] ? geo.pos[a.id].y : 0, yb = geo && geo.pos[b.id] ? geo.pos[b.id].y : 0;
-        return Math.abs(ya - y) - Math.abs(yb - y);
-      })[0];
-    } else if (e.key === 'Home' || e.key === 'End') {
-      const l2 = colNodes[ci];
-      next = e.key === 'Home' ? l2[0] : l2[l2.length - 1];
+
+    const rootBox = root.getBoundingClientRect()
+    const pos: Record<string, FlowPos> = {}
+
+    for (const id of Object.keys(elementsRef.current)) {
+      const element = elementsRef.current[id]
+
+      if (!element) {
+        continue
+      }
+
+      const box = element.getBoundingClientRect()
+
+      pos[id] = {
+        x1: roundFlowValue(box.left - rootBox.left),
+        x2: roundFlowValue(box.right - rootBox.left),
+        y: roundFlowValue((box.top + box.bottom) / 2 - rootBox.top)
+      }
     }
-    if (!next) return;
-    e.preventDefault();
-    focusNode(next.id);
+
+    const next: FlowGeo = {
+      height: root.offsetHeight,
+      pos,
+      width: root.offsetWidth
+    }
+    const key = JSON.stringify(next)
+
+    if (key === lastKeyRef.current) {
+      return
+    }
+
+    lastKeyRef.current = key
+    setGeo(next)
   }
 
-  function onRootClick(e: ReactMouseEvent<HTMLDivElement>) {
-    if (sel != null && !(e.target instanceof Element && e.target.closest('[data-flow-node]'))) select(null);
+  useIsoLayoutEffect(measure)
+
+  useEffect(() => {
+    const root = innerRef.current
+
+    if (typeof ResizeObserver === 'undefined' || !root) {
+      return
+    }
+
+    const observer = new ResizeObserver(measure)
+    const fonts = document.fonts
+
+    observer.observe(root)
+
+    for (const id of Object.keys(elementsRef.current)) {
+      const element = elementsRef.current[id]
+
+      if (element) {
+        observer.observe(element)
+      }
+    }
+
+    if (fonts?.ready) {
+      fonts.ready.then(measure)
+    }
+
+    return () => {
+      observer.disconnect()
+    }
+  }, [nodeKey])
+
+  let path: FlowPath | null = null
+
+  if (selected !== null && byId[selected]) {
+    const up = flowTrace(edges, selected, 'up')
+    const down = flowTrace(edges, selected, 'down')
+
+    path = {
+      edges: {
+        ...up.edges,
+        ...down.edges
+      },
+      nodes: {
+        ...up.nodes,
+        ...down.nodes
+      }
+    }
   }
 
-  const minW = columns.length * 160 + Math.max(0, columns.length - 1) * 40;
-  const head = (p.title || p.description || p.actions) && h('header', { className: 'gds-flow-head' },
+  useEffect(() => {
+    if (selected === prevSelectedRef.current) {
+      return
+    }
+
+    prevSelectedRef.current = selected
+
+    const node = selected === null ? null : byId[selected]
+
+    if (!node) {
+      setMessage(t('flow.cleared'))
+
+      return
+    }
+
+    const column = columns.find((item) => item.id === node.column)
+    const fed: string[] = []
+    const feeds: string[] = []
+    const selectedKey = column ? 'flow.selectedIn' : 'flow.selected'
+
+    for (const edge of edges) {
+      if (edge.to === node.id && byId[edge.from]) {
+        fed.push(byId[edge.from].title)
+      }
+
+      if (edge.from === node.id && byId[edge.to]) {
+        feeds.push(byId[edge.to].title)
+      }
+    }
+
+    const selectedText = t(selectedKey, {
+      column: column?.label,
+      title: node.title
+    })
+    let fedText = t('flow.noInputs')
+    let feedsText = t('flow.noOutputs')
+
+    if (fed.length) {
+      fedText = t('flow.fedBy', { list: fed.join(', ') })
+    }
+
+    if (feeds.length) {
+      feedsText = t('flow.feeds', { list: feeds.join(', ') })
+    }
+
+    setMessage(selectedText + ' ' + fedText + ' ' + feedsText)
+  }, [selected])
+
+  const tabId = getFlowTabId(current, selected, byId, nodes)
+  const minWidth = columns.length * 160 + Math.max(0, columns.length - 1) * 40
+
+  function focusNode(id: string): void {
+    elementsRef.current[id]?.focus()
+  }
+
+  function getNodeY(id: string): number {
+    return geo?.pos[id]?.y ?? 0
+  }
+
+  function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
+    if (event.key === 'Escape') {
+      if (selected !== null) {
+        event.preventDefault()
+        select(null)
+      }
+
+      return
+    }
+
+    const target = event.target instanceof Element ? event.target.closest('[data-flow-node]') : null
+
+    if (!target) {
+      return
+    }
+
+    const id = target.getAttribute('data-flow-node') || ''
+    const node = byId[id]
+
+    if (!node) {
+      return
+    }
+
+    const columnIndex = columns.map((column) => column.id).indexOf(node.column)
+    const isVertical = event.key === 'ArrowUp' || event.key === 'ArrowDown'
+    const isHorizontal = event.key === 'ArrowLeft' || event.key === 'ArrowRight'
+    const isEdge = event.key === 'Home' || event.key === 'End'
+    let next: FlowNode | undefined
+
+    if (isVertical) {
+      const list = columnNodes[columnIndex]
+      const step = event.key === 'ArrowDown' ? 1 : -1
+      const index = list.indexOf(node) + step
+
+      next = list[Math.max(0, Math.min(list.length - 1, index))]
+    } else if (isHorizontal) {
+      const step = event.key === 'ArrowRight' ? 1 : -1
+      let targetColumn = columnIndex + step
+
+      while (targetColumn >= 0 && targetColumn < columns.length && !columnNodes[targetColumn].length) {
+        targetColumn += step
+      }
+
+      if (targetColumn < 0 || targetColumn >= columns.length) {
+        event.preventDefault()
+
+        return
+      }
+
+      const linked: Record<string, boolean> = {}
+
+      for (const edge of edges) {
+        if (edge.from === id) {
+          linked[edge.to] = true
+        }
+
+        if (edge.to === id) {
+          linked[edge.from] = true
+        }
+      }
+
+      const near = columnNodes[targetColumn].filter((item) => linked[item.id])
+      const pool = near.length ? near : columnNodes[targetColumn]
+      const y = getNodeY(id)
+
+      next = pool.slice().sort((first, second) => {
+        return Math.abs(getNodeY(first.id) - y) - Math.abs(getNodeY(second.id) - y)
+      })[0]
+    } else if (isEdge) {
+      const list = columnNodes[columnIndex]
+
+      next = event.key === 'Home' ? list[0] : list[list.length - 1]
+    }
+
+    if (!next) {
+      return
+    }
+
+    event.preventDefault()
+    focusNode(next.id)
+  }
+
+  function onRootClick(event: ReactMouseEvent<HTMLDivElement>): void {
+    const isOnNode = event.target instanceof Element && event.target.closest('[data-flow-node]')
+
+    if (selected !== null && !isOnNode) {
+      select(null)
+    }
+  }
+
+  function renderEdge(geoValue: FlowGeo, edge: FlowEdge, index: number): ReactElement | null {
+    const from = geoValue.pos[edge.from]
+    const to = geoValue.pos[edge.to]
+
+    if (!from || !to) {
+      return null
+    }
+
+    const pathData = flowPath(from.x2, from.y, to.x1, to.y)
+    const isSolid = (edge.style || 'solid') === 'solid'
+    const edgeClass = flowEdgeClass(edge.style, edge.tone)
+
+    return h('g', {
+      key: index,
+      className: cx('gds-flow-edgeg', path && !path.edges[index] && 'is-dim')
+    },
+      h('path', {
+        className: edgeClass,
+        d: pathData
+      }),
+      edge.animated && isSolid && h('path', {
+        className: 'gds-flow-flow gds-flow-tone--' + (edge.tone || 'ink'),
+        d: pathData
+      })
+    )
+  }
+
+  function renderGraph(geoValue: FlowGeo): ReactElement {
+    return h('svg', {
+      'aria-hidden': true,
+      className: 'gds-flow-svg',
+      focusable: 'false',
+      height: geoValue.height,
+      viewBox: '0 0 ' + geoValue.width + ' ' + geoValue.height,
+      width: geoValue.width
+    },
+      edges.map((edge, index) => renderEdge(geoValue, edge, index))
+    )
+  }
+
+  function renderNode(node: FlowNode): ReactElement {
+    const isSelected = selected === node.id
+
+    function setRef(element: HTMLButtonElement | null): void {
+      elementsRef.current[node.id] = element
+    }
+
+    function onFocus(): void {
+      setCurrent(node.id)
+    }
+
+    function onClick(): void {
+      select(isSelected ? null : node.id)
+    }
+
+    return h('button', {
+      key: node.id,
+      ref: setRef,
+      'aria-pressed': isSelected,
+      className: cx(
+        'gds-flow-node',
+        'gds-flow-tone--' + (node.tone || 'ink'),
+        isSelected && 'is-on',
+        path && !path.nodes[node.id] && 'is-dim'
+      ),
+      'data-flow-node': node.id,
+      tabIndex: node.id === tabId ? 0 : -1,
+      type: 'button',
+      onClick,
+      onFocus
+    },
+      node.icon && h(Icon, {
+        className: 'gds-flow-nodeicon',
+        name: node.icon
+      }),
+      h('span', { className: 'gds-flow-nodetext' },
+        h('span', { className: 'gds-flow-nodetitle' }, node.title),
+        node.subtitle && h('span', { className: 'gds-flow-nodesub' }, node.subtitle)
+      )
+    )
+  }
+
+  function renderColumn(column: FlowColumn, index: number): ReactElement {
+    return h('div', {
+      key: column.id,
+      'aria-label': column.label,
+      className: 'gds-flow-col',
+      role: 'group'
+    },
+      h('div', { className: 'gds-flow-colhead' },
+        column.icon && h(Icon, { name: column.icon }),
+        h('span', null, column.label)
+      ),
+      h('div', { className: cx('gds-flow-colbody', column.align === 'start' && 'is-start') },
+        columnNodes[index].map(renderNode)
+      )
+    )
+  }
+
+  function renderLegendItem(item: FlowLegendItem, index: number): ReactElement {
+    return h('li', {
+      key: index,
+      className: 'gds-flow-legenditem'
+    },
+      h('svg', {
+        'aria-hidden': true,
+        focusable: 'false',
+        height: 8,
+        viewBox: '0 0 28 8',
+        width: 28
+      },
+        h('path', {
+          className: flowEdgeClass(item.style, item.tone),
+          d: 'M0,4H28'
+        })
+      ),
+      h('span', null, item.label)
+    )
+  }
+
+  const head = (title || description || actions) && h('header', { className: 'gds-flow-head' },
     h('div', { className: 'gds-flow-headtext' },
-      p.title && h('h3', { className: 'gds-card-title', id: uid + '-t' }, p.title),
-      p.description && h('p', { className: 'gds-card-desc' }, p.description)),
-    p.actions);
+      title && h('h3', {
+        className: 'gds-card-title',
+        id: uid + '-t'
+      },
+        title
+      ),
+      description && h('p', { className: 'gds-card-desc' }, description)
+    ),
+    actions
+  )
 
-  return h('section', { className: cx('gds-flow', p.className), 'aria-labelledby': p.title ? uid + '-t' : undefined, 'aria-label': p.title ? undefined : p.label || t('flow.label') },
+  return h('section', {
+    'aria-label': title ? undefined : label || t('flow.label'),
+    'aria-labelledby': title ? uid + '-t' : undefined,
+    className: cx('gds-flow', className)
+  },
     head,
     h('div', { className: 'gds-flow-scroll gds-scroll' },
-      h('div', { ref: inner, className: 'gds-flow-inner', style: { minWidth: minW }, onClick: onRootClick, onKeyDown: onKeyDown },
-        geo && h('svg', { className: 'gds-flow-svg', width: geo.w, height: geo.h, viewBox: '0 0 ' + geo.w + ' ' + geo.h, 'aria-hidden': true, focusable: 'false' },
-          edges.map(function (e, i) {
-            const a = geo.pos[e.from], b = geo.pos[e.to];
-            if (!a || !b) return null;
-            const d = flowPath(a.x2, a.y, b.x1, b.y), solid = (e.style || 'solid') === 'solid';
-            return h('g', { key: i, className: cx('gds-flow-edgeg', path && !path.edges[i] && 'is-dim') },
-              h('path', { d: d, className: flowEdgeClass(e.style, e.tone) }),
-              e.animated && solid && h('path', { d: d, className: 'gds-flow-flow gds-flow-tone--' + (e.tone || 'ink') }));
-          })),
-        h('div', { className: 'gds-flow-cols' },
-          columns.map(function (c, ci) {
-            return h('div', { key: c.id, role: 'group', 'aria-label': c.label, className: 'gds-flow-col' },
-              h('div', { className: 'gds-flow-colhead' }, c.icon && h(Icon, { name: c.icon }), h('span', null, c.label)),
-              h('div', { className: cx('gds-flow-colbody', c.align === 'start' && 'is-start') },
-                colNodes[ci].map(function (n) {
-                  const on = sel === n.id;
-                  return h('button', {
-                    key: n.id, type: 'button', ref: function (el: HTMLButtonElement | null) { els.current[n.id] = el; },
-                    'data-flow-node': n.id, tabIndex: n.id === tabId ? 0 : -1, 'aria-pressed': on,
-                    className: cx('gds-flow-node', 'gds-flow-tone--' + (n.tone || 'ink'), on && 'is-on', path && !path.nodes[n.id] && 'is-dim'),
-                    onFocus: function () { setCur(n.id); },
-                    onClick: function () { select(on ? null : n.id); }
-                  },
-                    n.icon && h(Icon, { name: n.icon, className: 'gds-flow-nodeicon' }),
-                    h('span', { className: 'gds-flow-nodetext' },
-                      h('span', { className: 'gds-flow-nodetitle' }, n.title),
-                      n.subtitle && h('span', { className: 'gds-flow-nodesub' }, n.subtitle)));
-                })));
-          })))),
-    p.legend && p.legend.length > 0 && h('ul', { className: 'gds-flow-legend' },
-      p.legend.map(function (l, i) {
-        return h('li', { key: i, className: 'gds-flow-legenditem' },
-          h('svg', { width: 28, height: 8, viewBox: '0 0 28 8', 'aria-hidden': true, focusable: 'false' },
-            h('path', { d: 'M0,4H28', className: flowEdgeClass(l.style, l.tone) })),
-          h('span', null, l.label));
-      })),
-    h('div', { className: 'gds-sr', role: 'status', 'aria-live': 'polite' }, msg));
+      h('div', {
+        ref: innerRef,
+        className: 'gds-flow-inner',
+        style: { minWidth },
+        onClick: onRootClick,
+        onKeyDown
+      },
+        geo && renderGraph(geo),
+        h('div', { className: 'gds-flow-cols' }, columns.map(renderColumn))
+      )
+    ),
+    legend && legend.length > 0 && h('ul', { className: 'gds-flow-legend' },
+      legend.map(renderLegendItem)
+    ),
+    h('div', {
+      'aria-live': 'polite',
+      className: 'gds-sr',
+      role: 'status'
+    },
+      message
+    )
+  )
 }
 
-export { FlowGraph };
+export { FlowGraph }

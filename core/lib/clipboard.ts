@@ -1,15 +1,28 @@
+function copyLegacy(text: string): boolean {
+  const textarea = document.createElement('textarea')
+  let isCopied = false
+
+  textarea.value = text
+  textarea.setAttribute('readonly', '')
+  textarea.style.cssText = 'position:fixed;top:0;opacity:0'
+  document.body.appendChild(textarea)
+  textarea.select()
+
+  try {
+    isCopied = document.execCommand('copy')
+  } catch {
+    isCopied = false
+  }
+
+  document.body.removeChild(textarea)
+
+  return isCopied
+}
+
 export function copyText(text: string): Promise<boolean> {
-  function legacy(): boolean {
-    const ta = document.createElement('textarea');
-    ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;opacity:0';
-    document.body.appendChild(ta); ta.select();
-    let ok = false;
-    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-    document.body.removeChild(ta);
-    return ok;
+  if (navigator.clipboard?.writeText) {
+    return navigator.clipboard.writeText(text).then(() => true, () => copyLegacy(text))
   }
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    return navigator.clipboard.writeText(text).then(() => true, () => legacy());
-  }
-  return Promise.resolve(legacy());
+
+  return Promise.resolve(copyLegacy(text))
 }

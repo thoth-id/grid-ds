@@ -1,19 +1,39 @@
-import { cx } from '../../../core/lib/utils';
-import { useT } from '../../shared/i18n';
-import { h } from '../../shared/react';
-import type { ReactElement } from 'react';
+import { cx } from '../../../core/lib/utils'
+import { useT } from '../../shared/i18n'
+import { h } from '../../shared/react'
+import type { ReactElement } from 'react'
 
-export interface SpinnerProps { size?: 'sm' | 'md' | 'lg'; label?: string | null; className?: string }
+export type SpinnerSize =
+  | 'sm'
+  | 'md'
+  | 'lg'
 
-function Spinner(p: SpinnerProps): ReactElement {
-  const t = useT();
-  const label = p.label === undefined ? t('spinner.loading') : p.label;
-  return h('span', {
-    className: cx('gds-spinner', 'gds-spinner--' + (p.size || 'md'), p.className),
-    role: label ? 'status' : undefined,
-    'aria-label': label || undefined,
-    'aria-hidden': label ? undefined : true
-  }, h('i'), h('i'), h('i'), h('i'));
+export interface SpinnerProps {
+  className?: string
+  label?: string | null
+  size?: SpinnerSize
 }
 
-export { Spinner };
+function Spinner(props: SpinnerProps): ReactElement {
+  const t = useT()
+  const {
+    className,
+    label = t('spinner.loading'),
+    size: sizeProp
+  } = props
+  const size = sizeProp || 'md'
+
+  return h('span', {
+    'aria-hidden': label ? undefined : true,
+    'aria-label': label || undefined,
+    className: cx('gds-spinner', 'gds-spinner--' + size, className),
+    role: label ? 'status' : undefined
+  },
+    h('i'),
+    h('i'),
+    h('i'),
+    h('i')
+  )
+}
+
+export { Spinner }

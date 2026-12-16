@@ -8,9 +8,9 @@ Props:
 
 ```ts
 export interface ListProps {
+  className?: string;
   items: ListItem[];
   label?: string;
-  className?: string;
 }
 ```
 

@@ -1,68 +1,222 @@
-import { cx } from '../../../core/lib/utils';
-import { useDismiss } from '../../shared/hooks';
-import { Menu } from '../../shared/menu';
-import type { MenuItem } from '../../shared/menu';
-import { h, useRef, useState } from '../../shared/react';
-import type { FocusEvent, KeyboardEvent, PointerEvent, ReactElement } from 'react';
+import { cx } from '../../../core/lib/utils'
+import { useDismiss } from '../../shared/hooks'
+import { Menu } from '../../shared/menu'
+import type { MenuItem } from '../../shared/menu'
+import { h, useRef, useState } from '../../shared/react'
+import type {
+  FocusEvent as ReactFocusEvent,
+  KeyboardEvent as ReactKeyboardEvent,
+  PointerEvent as ReactPointerEvent,
+  ReactElement
+} from 'react'
 
-export interface MenubarMenu { label: string; items: MenuItem[] }
+export interface MenubarMenu {
+  items: MenuItem[]
+  label: string
+}
+
 export interface MenubarProps {
-  menus: MenubarMenu[];
-  label?: string;
+  className?: string
   /** Index of the menu that starts open. */
-  defaultOpen?: number;
-  className?: string;
+  defaultOpen?: number
+  label?: string
+  menus: MenubarMenu[]
 }
 
-function Menubar(p: MenubarProps): ReactElement {
-  const menus = p.menus || [];
-  const [open, setOpen] = useState(p.defaultOpen != null ? p.defaultOpen : -1);
-  const [cur, setCur] = useState(0);
-  const root = useRef<HTMLDivElement>(null), btns = useRef<(HTMLButtonElement | null)[]>([]), viaKey = useRef(false);
-  useDismiss(root, open >= 0, function () { setOpen(-1); });
+const MENUBAR_ITEMS = '[role="menu"] [role="menuitem"]:not([aria-disabled="true"])'
 
-  function show(i: number, kb: boolean) { viaKey.current = !!kb; setCur(i); setOpen(i); }
-  function onBlur(e: FocusEvent<HTMLDivElement>) {
-    if (open >= 0 && e.relatedTarget instanceof Node && root.current && !root.current.contains(e.relatedTarget)) setOpen(-1);
-  }
-  function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
-    const k = e.key;
-    if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].indexOf(k) < 0) return;
-    const inMenu = e.target instanceof Element && !!e.target.closest('[role="menu"]');
-    if (inMenu && (k === 'Home' || k === 'End')) return;
-    const i = inMenu ? open : btns.current.indexOf(e.target as HTMLButtonElement), n = menus.length;
-    if (i < 0) return;
-    const to = k === 'ArrowRight' ? (i + 1) % n : k === 'ArrowLeft' ? (i - 1 + n) % n : k === 'Home' ? 0 : n - 1;
-    e.preventDefault();
-    if (open >= 0) show(to, true);
-    else { setCur(to); const b = btns.current[to]; if (b) b.focus(); }
+const MENUBAR_NAV_KEYS = ['ArrowLeft', 'ArrowRight', 'Home', 'End']
+
+const MENUBAR_TRIGGER_KEYS = ['ArrowDown', 'ArrowUp', 'Enter', ' ']
+
+function getMenubarTarget(key: string, index: number, count: number): number {
+  if (key === 'ArrowRight') {
+    return (index + 1) % count
   }
 
-  return h('div', { role: 'menubar', 'aria-label': p.label, className: cx('gds-menubar', p.className), ref: root, onKeyDown: onKeyDown, onBlur: onBlur },
-    menus.map(function (m, i) {
-      return h('div', { key: i, className: 'gds-pop-wrap gds-menubar-menu' },
-        h('button', {
-          type: 'button', role: 'menuitem', 'aria-haspopup': 'menu', 'aria-expanded': open === i,
-          tabIndex: cur === i ? 0 : -1, className: 'gds-menubar-trigger',
-          ref: function (el: HTMLButtonElement | null) { btns.current[i] = el; },
-          onFocus: function () { setCur(i); },
-          onClick: function () { if (open === i) setOpen(-1); else show(i, false); },
-          onPointerEnter: function (e: PointerEvent<HTMLButtonElement>) { if (open >= 0 && open !== i && e.pointerType === 'mouse') show(i, false); },
-          onKeyDown: function (e: KeyboardEvent<HTMLButtonElement>) {
-            if (['ArrowDown', 'ArrowUp', 'Enter', ' '].indexOf(e.key) < 0) return;
-            e.preventDefault();
-            if (open !== i) { show(i, true); return; }
-            const parent = e.currentTarget.parentElement;
-            const list = parent ? parent.querySelectorAll<HTMLElement>('[role="menu"] [role="menuitem"]:not([aria-disabled="true"])') : [];
-            const t = list[e.key === 'ArrowUp' ? list.length - 1 : 0];
-            if (t) t.focus();
-          }
-        }, m.label),
-        open === i && h(Menu, {
-          items: m.items, label: m.label, autoFocus: viaKey.current, className: 'gds-menubar-pop',
-          onClose: function (refocus) { setOpen(-1); const b = btns.current[i]; if (refocus && b) b.focus(); }
-        }));
-    }));
+  if (key === 'ArrowLeft') {
+    return (index - 1 + count) % count
+  }
+
+  if (key === 'Home') {
+    return 0
+  }
+
+  return count - 1
 }
 
-export { Menubar };
+function Menubar(props: MenubarProps): ReactElement {
+  const {
+    className,
+    defaultOpen,
+    label,
+    menus: menusProp
+  } = props
+  const menus = menusProp || []
+  const [openIndex, setOpenIndex] = useState(defaultOpen ?? -1)
+  const [currentIndex, setCurrentIndex] = useState(0)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const buttonsRef = useRef<(HTMLButtonElement | null)[]>([])
+  const isKeyboardRef = useRef(false)
+
+  function onDismiss(): void {
+    setOpenIndex(-1)
+  }
+
+  useDismiss(rootRef, openIndex >= 0, onDismiss)
+
+  function show(index: number, isKeyboard: boolean): void {
+    isKeyboardRef.current = isKeyboard
+    setCurrentIndex(index)
+    setOpenIndex(index)
+  }
+
+  function onBlur(event: ReactFocusEvent<HTMLDivElement>): void {
+    const { relatedTarget } = event
+    const isOutside = relatedTarget instanceof Node
+      && rootRef.current !== null
+      && !rootRef.current.contains(relatedTarget)
+
+    if (openIndex >= 0 && isOutside) {
+      setOpenIndex(-1)
+    }
+  }
+
+  function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
+    const { key } = event
+
+    if (!MENUBAR_NAV_KEYS.includes(key)) {
+      return
+    }
+
+    const isInMenu = event.target instanceof Element
+      && event.target.closest('[role="menu"]') !== null
+    const isEdgeKey = key === 'Home' || key === 'End'
+
+    if (isInMenu && isEdgeKey) {
+      return
+    }
+
+    const buttons = buttonsRef.current
+    const index = event.target instanceof HTMLButtonElement
+      ? buttons.indexOf(event.target)
+      : -1
+    const current = isInMenu ? openIndex : index
+
+    if (current < 0) {
+      return
+    }
+
+    const target = getMenubarTarget(key, current, menus.length)
+
+    event.preventDefault()
+
+    if (openIndex >= 0) {
+      show(target, true)
+    } else {
+      setCurrentIndex(target)
+      buttons[target]?.focus()
+    }
+  }
+
+  function renderMenu(menu: MenubarMenu, index: number): ReactElement {
+    const isOpen = openIndex === index
+
+    function setButton(element: HTMLButtonElement | null): void {
+      buttonsRef.current[index] = element
+    }
+
+    function onFocus(): void {
+      setCurrentIndex(index)
+    }
+
+    function onClick(): void {
+      if (isOpen) {
+        setOpenIndex(-1)
+      } else {
+        show(index, false)
+      }
+    }
+
+    function onPointerEnter(event: ReactPointerEvent<HTMLButtonElement>): void {
+      const isOtherMenu = openIndex >= 0 && openIndex !== index
+
+      if (isOtherMenu && event.pointerType === 'mouse') {
+        show(index, false)
+      }
+    }
+
+    function onTriggerKeyDown(
+      event: ReactKeyboardEvent<HTMLButtonElement>
+    ): void {
+      if (!MENUBAR_TRIGGER_KEYS.includes(event.key)) {
+        return
+      }
+
+      event.preventDefault()
+
+      if (!isOpen) {
+        show(index, true)
+
+        return
+      }
+
+      const parent = event.currentTarget.parentElement
+      const list = parent ? parent.querySelectorAll<HTMLElement>(MENUBAR_ITEMS) : []
+      const target = list[event.key === 'ArrowUp' ? list.length - 1 : 0]
+
+      target?.focus()
+    }
+
+    function onClose(shouldRefocus: boolean): void {
+      const button = buttonsRef.current[index]
+
+      setOpenIndex(-1)
+
+      if (shouldRefocus && button) {
+        button.focus()
+      }
+    }
+
+    return h('div', {
+      key: index,
+      className: 'gds-pop-wrap gds-menubar-menu'
+    },
+      h('button', {
+        ref: setButton,
+        'aria-expanded': isOpen,
+        'aria-haspopup': 'menu',
+        className: 'gds-menubar-trigger',
+        role: 'menuitem',
+        tabIndex: currentIndex === index ? 0 : -1,
+        type: 'button',
+        onClick,
+        onFocus,
+        onKeyDown: onTriggerKeyDown,
+        onPointerEnter
+      },
+        menu.label
+      ),
+      isOpen && h(Menu, {
+        autoFocus: isKeyboardRef.current,
+        className: 'gds-menubar-pop',
+        items: menu.items,
+        label: menu.label,
+        onClose
+      })
+    )
+  }
+
+  return h('div', {
+    ref: rootRef,
+    'aria-label': label,
+    className: cx('gds-menubar', className),
+    role: 'menubar',
+    onBlur,
+    onKeyDown
+  },
+    menus.map(renderMenu)
+  )
+}
+
+export { Menubar }

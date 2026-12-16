@@ -1,68 +1,213 @@
-import { cx } from '../../../core/lib/utils';
-import { Input } from '../Input/Input';
-import type { InputOption } from '../InputSelect/InputSelect';
-import { useControlled } from '../../shared/hooks';
-import { Icon } from '../../shared/icon';
-import { inputCall, inputField, inputGroupAttrs, inputGroupStop, inputId, inputLockKeys, inputWrap } from '../../shared/input';
-import type { InputBaseProps } from '../../shared/input';
-import { h, useId } from '../../shared/react';
-import type { CSSProperties, ForwardRefExoticComponent, HTMLAttributes, KeyboardEvent, ReactNode, RefAttributes } from 'react';
+import { cx } from '../../../core/lib/utils'
+import { Input } from '../Input/Input'
+import type { InputOption } from '../InputSelect/InputSelect'
+import { useControlled } from '../../shared/hooks'
+import { Icon } from '../../shared/icon'
+import {
+  inputCall,
+  inputField,
+  inputGroupAttrs,
+  inputGroupStop,
+  inputId,
+  inputLockKeys,
+  inputWrap
+} from '../../shared/input'
+import type { InputBaseProps } from '../../shared/input'
+import { h, useId } from '../../shared/react'
+import type {
+  CSSProperties,
+  ForwardedRef,
+  ForwardRefExoticComponent,
+  HTMLAttributes,
+  KeyboardEvent,
+  ReactElement,
+  ReactNode,
+  RefAttributes
+} from 'react'
 
-export interface InputChoiceOption extends InputOption { description?: ReactNode }
-type InputChoiceShared = {
-  options: InputChoiceOption[];
+export interface InputChoiceOption extends InputOption {
+  description?: ReactNode
+}
+
+export interface InputChoiceOwnProps {
   /** Legend of the group */
-  label?: ReactNode;
+  label?: ReactNode
   /** Width of each cell in px. Default 180. */
-  minWidth?: number;
-};
+  minWidth?: number
+  options: InputChoiceOption[]
+}
+
+export interface InputChoiceSingleOwnProps extends InputChoiceOwnProps {
+  multiple?: false
+}
+
+export interface InputChoiceMultipleOwnProps extends InputChoiceOwnProps {
+  multiple: true
+}
+
 export type InputChoiceProps =
-  | InputBaseProps<string | null, HTMLInputElement, InputChoiceShared & { multiple?: false }, HTMLAttributes<HTMLFieldSetElement>>
-  | InputBaseProps<string[], HTMLInputElement, InputChoiceShared & { multiple: true }, HTMLAttributes<HTMLFieldSetElement>>;
+  | InputBaseProps<string | null, HTMLInputElement, InputChoiceSingleOwnProps, HTMLAttributes<HTMLFieldSetElement>>
+  | InputBaseProps<string[], HTMLInputElement, InputChoiceMultipleOwnProps, HTMLAttributes<HTMLFieldSetElement>>
 
-// One body for both shapes: the value is a string or null, or an array when `multiple`.
-// The helpers type the native props and events by the element of the ref, so the fieldset is typed as that element too.
-type InputChoiceHost = InputBaseProps<string | string[] | null, HTMLInputElement, InputChoiceShared & { multiple?: boolean }, HTMLAttributes<HTMLInputElement>>;
+interface InputChoiceHostOwnProps extends InputChoiceOwnProps {
+  multiple?: boolean
+}
 
-const InputChoice = inputField<string | string[] | null, HTMLInputElement, InputChoiceHost>(function InputChoice(p, ref) {
-  const id = inputId(p), auto = useId(), name = p.name || auto;
-  const multi = !!p.multiple, opts = p.options || [];
-  const vs = useControlled(p.value, p.defaultValue != null ? p.defaultValue : (multi ? [] : null)), value = vs[0], setValue = vs[1];
-  const frozen = p.locked || p.disabled;
-  function isOn(v: string): boolean { return Array.isArray(value) ? value.indexOf(v) >= 0 : value === v; }
-  const stop = inputGroupStop(opts, isOn);
-  function toggle(v: string) {
-    if (frozen) return;
-    const next = Array.isArray(value) ? (isOn(v) ? value.filter(function (x) { return x !== v; }) : value.concat(v)) : v;
-    setValue(next);
-    if (p.onValueChange) p.onValueChange(next);
+// One body for both shapes: the value is a string or null, or an array when
+// `multiple`. The helpers type the native props and events by the element of
+// the ref, so the fieldset is typed as that element too.
+type InputChoiceHost = InputBaseProps<
+  string | string[] | null,
+  HTMLInputElement,
+  InputChoiceHostOwnProps,
+  HTMLAttributes<HTMLInputElement>
+>
+
+function getInputChoiceEmpty(props: InputChoiceHost): string[] | null {
+  return props.multiple ? [] : null
+}
+
+function InputChoiceField(
+  props: InputChoiceHost,
+  ref: ForwardedRef<HTMLInputElement>
+): ReactElement {
+  const {
+    autoFocus,
+    defaultValue,
+    disabled,
+    label,
+    locked,
+    minWidth,
+    multiple,
+    name,
+    options: optionsProp,
+    required,
+    value: controlledValue,
+    onValueChange
+  } = props
+  const options = optionsProp || []
+  const id = inputId(props)
+  const autoName = useId()
+  const groupName = name || autoName
+  const isMultiple = Boolean(multiple)
+  const isSingle = !isMultiple
+  const emptyValue = isMultiple ? [] : null
+  const [value, setValue] = useControlled(controlledValue, defaultValue ?? emptyValue)
+  const isFrozen = locked || disabled
+
+  function isOn(optionValue: string): boolean {
+    if (Array.isArray(value)) {
+      return value.indexOf(optionValue) >= 0
+    }
+
+    return value === optionValue
   }
-  function onKey(e: KeyboardEvent<HTMLInputElement>) {
-    inputCall(p, 'onKeyDown', e);
-    if (p.locked) inputLockKeys(e);
+
+  const stop = inputGroupStop(options, isOn)
+  const style: CSSProperties & { '--gds-min'?: string } | undefined = minWidth
+    ? { '--gds-min': `${minWidth}px` }
+    : undefined
+
+  function getNext(optionValue: string): string | string[] {
+    if (!Array.isArray(value)) {
+      return optionValue
+    }
+
+    if (isOn(optionValue)) {
+      return value.filter((item) => item !== optionValue)
+    }
+
+    return value.concat(optionValue)
   }
-  const style: CSSProperties & { '--gds-min'?: string } | undefined = p.minWidth ? { '--gds-min': p.minWidth + 'px' } : undefined;
+
+  function toggle(optionValue: string): void {
+    if (isFrozen) {
+      return
+    }
+
+    const next = getNext(optionValue)
+
+    setValue(next)
+    onValueChange?.(next)
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
+    inputCall(props, 'onKeyDown', event)
+
+    if (locked) {
+      inputLockKeys(event)
+    }
+  }
+
+  function renderOption(option: InputChoiceOption, index: number): ReactElement {
+    const isDisabled = option.disabled || disabled
+
+    function onChange(): void {
+      toggle(option.value)
+    }
+
+    return h('label', {
+      key: option.value,
+      className: cx('gds-choice', isDisabled && 'is-disabled')
+    },
+      h('input', {
+        ref: index === stop ? ref : undefined,
+        'aria-readonly': (isMultiple && locked) || undefined,
+        autoFocus: index === stop ? autoFocus : undefined,
+        checked: isOn(option.value),
+        className: 'gds-check-input',
+        disabled: isDisabled || undefined,
+        name: groupName,
+        type: isMultiple ? 'checkbox' : 'radio',
+        value: option.value,
+        onChange
+      }),
+      h('span', {
+        'aria-hidden': true,
+        className: isMultiple ? 'gds-check-box' : 'gds-radio-dot'
+      },
+        isMultiple && h(Icon, {
+          className: 'gds-check-mark',
+          name: 'check',
+          size: 12
+        })
+      ),
+      h('span', { className: 'gds-choice-text' },
+        h('span', { className: 'gds-choice-title' }, option.label),
+        option.description && h('span', { className: 'gds-choice-desc' }, option.description)
+      )
+    )
+  }
+
   const group = h<HTMLAttributes<HTMLInputElement>, HTMLInputElement>('fieldset', {
-    ...inputGroupAttrs(p, id),
-    className: 'gds-choices', role: multi ? undefined : 'radiogroup', onKeyDown: onKey,
-    'aria-required': !multi && p.required || undefined, 'aria-readonly': !multi && p.locked || undefined
+    ...inputGroupAttrs(props, id),
+    'aria-readonly': (isSingle && locked) || undefined,
+    'aria-required': (isSingle && required) || undefined,
+    className: 'gds-choices',
+    role: isMultiple ? undefined : 'radiogroup',
+    onKeyDown
   },
-    p.label && h('legend', { className: 'gds-label' }, p.label),
-    h('div', { className: 'gds-choices-grid', style: style }, opts.map(function (o, i) {
-      const off = o.disabled || p.disabled;
-      return h('label', { key: o.value, className: cx('gds-choice', off && 'is-disabled') },
-        h('input', {
-          type: multi ? 'checkbox' : 'radio', name: name, value: o.value, checked: isOn(o.value), disabled: off || undefined,
-          ref: i === stop ? ref : undefined, autoFocus: i === stop ? p.autoFocus : undefined,
-          'aria-readonly': multi && p.locked || undefined, className: 'gds-check-input', onChange: function () { toggle(o.value); }
-        }),
-        h('span', { className: multi ? 'gds-check-box' : 'gds-radio-dot', 'aria-hidden': true }, multi && h(Icon, { name: 'check', className: 'gds-check-mark', size: 12 })),
-        h('span', { className: 'gds-choice-text' },
-          h('span', { className: 'gds-choice-title' }, o.label),
-          o.description && h('span', { className: 'gds-choice-desc' }, o.description)));
-    })));
-  return inputWrap({ ...p, label: null }, id, group);
-}, { empty: function (p) { return p.multiple ? [] : null; }, pick: true }) as ForwardRefExoticComponent<InputChoiceProps & RefAttributes<HTMLInputElement>>;
-Input.Choice = InputChoice;
+    label && h('legend', { className: 'gds-label' }, label),
+    h('div', {
+      className: 'gds-choices-grid',
+      style
+    }, options.map(renderOption))
+  )
 
-export { InputChoice };
+  return inputWrap({
+    ...props,
+    label: null
+  }, id, group)
+}
+
+const InputChoice = inputField<string | string[] | null, HTMLInputElement, InputChoiceHost>(
+  InputChoiceField,
+  {
+    empty: getInputChoiceEmpty,
+    pick: true
+  }
+) as ForwardRefExoticComponent<InputChoiceProps & RefAttributes<HTMLInputElement>>
+
+Input.Choice = InputChoice
+
+export { InputChoice }

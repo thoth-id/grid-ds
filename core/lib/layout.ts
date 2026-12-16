@@ -1,33 +1,83 @@
-export function mobileSnapPx(s: string | number, H: number, auto: number): number {
-  const px = s === 'auto' ? auto : typeof s === 'number' ? s : /%$/.test(s) ? H * parseFloat(s) / 100 : parseFloat(s);
-  return Math.max(0, Math.min(H, px));
+export interface PanelLimits {
+  max: number
+  min: number
 }
 
-export interface PanelLimits { min: number; max: number }
+function getMobileSnap(snap: string | number, height: number, auto: number): number {
+  if (snap === 'auto') {
+    return auto
+  }
 
-export function resizableInit(panels: { props: { defaultSize?: number | null } }[], given?: (number | null | undefined)[] | null): number[] {
-  let free = 0, fixed = 0;
-  const sizes = panels.map((c, i) => {
-    const v = given && given[i] != null ? given[i] : c.props.defaultSize;
-    if (v == null) free++; else fixed += v;
-    return v == null ? null : v;
-  });
-  const each = free ? Math.max(0, 100 - fixed) / free : 0;
-  const filled = sizes.map((v) => v == null ? each : v);
-  const sum = filled.reduce((a, b) => a + b, 0) || 1;
-  return filled.map((v) => v * 100 / sum);
+  if (typeof snap === 'number') {
+    return snap
+  }
+
+  if (/%$/.test(snap)) {
+    return height * parseFloat(snap) / 100
+  }
+
+  return parseFloat(snap)
 }
 
-export function resizableRange(base: number[], lims: PanelLimits[], i: number): { lo: number; hi: number } {
-  const sum = base[i] + base[i + 1];
-  const lo = Math.max(lims[i].min, sum - lims[i + 1].max), hi = Math.min(lims[i].max, sum - lims[i + 1].min);
-  return hi < lo ? { lo: base[i], hi: base[i] } : { lo, hi };
+export function mobileSnapPx(snap: string | number, height: number, auto: number): number {
+  const px = getMobileSnap(snap, height, auto)
+
+  return Math.max(0, Math.min(height, px))
 }
 
-export function resizableSplit(base: number[], lims: PanelLimits[], i: number, want: number): number[] {
-  const r = resizableRange(base, lims, i), sum = base[i] + base[i + 1];
-  const a = Math.max(r.lo, Math.min(r.hi, want)), next = base.slice();
-  next[i] = a;
-  next[i + 1] = sum - a;
-  return next;
+export function resizableInit(
+  panels: { props: { defaultSize?: number | null } }[],
+  given?: (number | null | undefined)[] | null
+): number[] {
+  const sizes: (number | null)[] = []
+  let free = 0
+  let fixed = 0
+
+  for (const [index, panel] of panels.entries()) {
+    const size = given && given[index] != null ? given[index] : panel.props.defaultSize
+
+    if (size == null) {
+      free++
+    } else {
+      fixed += size
+    }
+
+    sizes.push(size ?? null)
+  }
+
+  const each = free ? Math.max(0, 100 - fixed) / free : 0
+  const filled = sizes.map((size) => size ?? each)
+  const sum = filled.reduce((total, size) => total + size, 0) || 1
+
+  return filled.map((size) => size * 100 / sum)
+}
+
+export function resizableRange(base: number[], limits: PanelLimits[], index: number): { lo: number; hi: number } {
+  const sum = base[index] + base[index + 1]
+  const lo = Math.max(limits[index].min, sum - limits[index + 1].max)
+  const hi = Math.min(limits[index].max, sum - limits[index + 1].min)
+
+  if (hi < lo) {
+    return {
+      hi: base[index],
+      lo: base[index]
+    }
+  }
+
+  return {
+    hi,
+    lo
+  }
+}
+
+export function resizableSplit(base: number[], limits: PanelLimits[], index: number, want: number): number[] {
+  const range = resizableRange(base, limits, index)
+  const sum = base[index] + base[index + 1]
+  const size = Math.max(range.lo, Math.min(range.hi, want))
+  const next = base.slice()
+
+  next[index] = size
+  next[index + 1] = sum - size
+
+  return next
 }

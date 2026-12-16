@@ -1,160 +1,511 @@
-import { chartsDateTicks, chartsFormat, chartsKey, chartsPoint, chartsStyle, chartsTicks } from '../../../core/lib/charts';
-import { cx } from '../../../core/lib/utils';
-import { chartsLegend, chartsTable, chartsThresholds, chartsTip, chartsWidth } from '../../shared/charts';
-import { useLocale, useT } from '../../shared/i18n';
-import { React, h, useRef, useState } from '../../shared/react';
-import type { ChartThreshold } from '../../shared/charts';
-import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, ReactElement, ReactNode } from 'react';
+import {
+  chartsDateTicks,
+  chartsFormat,
+  chartsKey,
+  chartsPoint,
+  chartsStyle,
+  chartsTicks
+} from '../../../core/lib/charts'
+import { cx } from '../../../core/lib/utils'
+import { chartsLegend, chartsTable, chartsThresholds, chartsTip, chartsWidth } from '../../shared/charts'
+import { useLocale, useT } from '../../shared/i18n'
+import { React, h, useRef, useState } from '../../shared/react'
+import type { ChartThreshold } from '../../shared/charts'
+import type {
+  KeyboardEvent as ReactKeyboardEvent,
+  PointerEvent as ReactPointerEvent,
+  ReactElement,
+  ReactNode
+} from 'react'
 
 export interface LinePoint {
-  x: number | string;
-  y: number;
+  x: number | string
+  y: number
 }
 
 export interface LineSeries {
-  name: string;
-  data: LinePoint[];
+  data: LinePoint[]
+  name: string
 }
 
 export interface LineChartProps {
-  series: LineSeries[];
-  height?: number;
-  format?: (value: number) => string;
-  axisFormat?: (value: number) => string;
-  xFormat?: (x: number, full?: boolean) => string;
+  axisFormat?: (value: number) => string
+  className?: string
+  format?: (value: number) => string
+  height?: number
+  label?: string
   /** BCP 47 tag. Defaults to the GridProvider locale. */
-  locale?: string;
-  yMin?: number;
-  yMax?: number;
-  thresholds?: ChartThreshold[];
-  label?: string;
-  className?: string;
+  locale?: string
+  series: LineSeries[]
+  thresholds?: ChartThreshold[]
+  xFormat?: (x: number, full?: boolean) => string
+  yMax?: number
+  yMin?: number
 }
 
-function LineChart(p: LineChartProps): ReactElement {
-  const t = useT();
-  const ref = useRef<HTMLDivElement>(null), w = chartsWidth(ref), refs = useRef<(HTMLDivElement | null)[]>([]);
-  const hs = useState<number | null>(null), hov = hs[0], setHov = hs[1];
-  const fs = useState<number | null>(null), foc = fs[0], setFoc = fs[1];
-  const cs = useState(false), closed = cs[0], setClosed = cs[1];
-  const height = p.height || 240, locale = useLocale(p.locale);
-  const series = (p.series || []).map(function (s) {
-    return { name: s.name, data: s.data.filter(function (d) { return isFinite(chartsPoint(d.x)) && isFinite(d.y); }) };
-  });
-  const fmt = p.format || chartsFormat(locale), afmt = p.axisFormat || fmt;
-  const isDate = series.length > 0 && series[0].data.length > 0 && typeof series[0].data[0].x === 'string';
-  const xs: number[] = [], seen: Record<number, boolean> = {};
-  series.forEach(function (s) { s.data.forEach(function (d) { const t = chartsPoint(d.x); if (!seen[t]) { seen[t] = true; xs.push(t); } }); });
-  xs.sort(function (a, b) { return a - b; });
-  const n = xs.length;
-  const lookup = series.map(function (s) {
-    const m: Record<number, number> = {};
-    s.data.forEach(function (d) { m[chartsPoint(d.x)] = d.y; });
-    return m;
-  });
-  const ys: number[] = [];
-  series.forEach(function (s) { s.data.forEach(function (d) { ys.push(d.y); }); });
-  (p.thresholds || []).forEach(function (t) { ys.push(t.value); });
-  if (p.yMin != null) ys.push(p.yMin);
-  if (p.yMax != null) ys.push(p.yMax);
-  const mt = 10, mr = 16, mb = 26;
-  const tk = chartsTicks(Math.min(...ys), Math.max(...ys), Math.max(3, Math.min(6, Math.floor((height - mt - mb) / 44) + 1)));
-  let tickW = 0;
-  tk.ticks.forEach(function (t) { tickW = Math.max(tickW, afmt(t).length); });
-  const x0 = tickW * 7.2 + 14, x1 = w - mr, y0 = mt, y1 = height - mb;
-  const xlo = xs[0], xhi = xs[n - 1], xspan = xhi - xlo || 1;
-  const px = function (t: number) { return n < 2 ? (x0 + x1) / 2 : x0 + (t - xlo) / xspan * (x1 - x0); };
-  const py = function (v: number) { return y1 - (v - tk.lo) / (tk.hi - tk.lo) * (y1 - y0); };
-  const xfmt = p.xFormat || function (t: number, full?: boolean) {
-    if (isDate) return new Date(t).toLocaleDateString(locale, full ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' });
-    return Number(t).toLocaleString(locale);
-  };
-  const act = closed ? null : hov !== null ? hov : foc;
-  const title = p.label || t('charts.line');
+interface LineTick {
+  label: string
+  t: number
+}
+
+const LINE_MARGIN_BOTTOM = 26
+
+const LINE_MARGIN_RIGHT = 16
+
+const LINE_MARGIN_TOP = 10
+
+function getLineActive(
+  isClosed: boolean,
+  hover: number | null,
+  focus: number | null
+): number | null {
+  if (isClosed) {
+    return null
+  }
+
+  if (hover !== null) {
+    return hover
+  }
+
+  return focus
+}
+
+function getLineAnchor(
+  index: number,
+  position: number,
+  label: string,
+  x0: number,
+  width: number
+): 'end' | 'middle' | 'start' {
+  const half = label.length * 3.6
+
+  if (index === 0 && position - half < x0 - 8) {
+    return 'start'
+  }
+
+  if (position + half > width + 8) {
+    return 'end'
+  }
+
+  return 'middle'
+}
+
+function LineChart(props: LineChartProps): ReactElement {
+  const {
+    axisFormat,
+    className,
+    format,
+    height,
+    label,
+    locale: localeProp,
+    series: seriesProp,
+    thresholds: thresholdsProp,
+    xFormat,
+    yMax,
+    yMin
+  } = props
+  const thresholds = thresholdsProp || []
+  const t = useT()
+  const locale = useLocale(localeProp)
+  const plotRef = useRef<HTMLDivElement>(null)
+  const pointRefs = useRef<(HTMLDivElement | null)[]>([])
+  const width = chartsWidth(plotRef)
+  const [hover, setHover] = useState<number | null>(null)
+  const [focus, setFocus] = useState<number | null>(null)
+  const [isClosed, setIsClosed] = useState(false)
+  const chartHeight = height || 240
+  const series = (seriesProp || []).map((item) => ({
+    data: item.data.filter((point) => isFinite(chartsPoint(point.x)) && isFinite(point.y)),
+    name: item.name
+  }))
+  const formatValue = format || chartsFormat(locale)
+  const formatAxis = axisFormat || formatValue
+  const hasData = series.length > 0 && series[0].data.length > 0
+  const isDate = hasData && typeof series[0].data[0].x === 'string'
+  const xs: number[] = []
+  const seen: Record<number, boolean> = {}
+
+  for (const item of series) {
+    for (const point of item.data) {
+      const value = chartsPoint(point.x)
+
+      if (!seen[value]) {
+        seen[value] = true
+        xs.push(value)
+      }
+    }
+  }
+
+  xs.sort((first, second) => first - second)
+
+  const count = xs.length
+  const lookup = series.map((item) => {
+    const values: Record<number, number> = {}
+
+    for (const point of item.data) {
+      values[chartsPoint(point.x)] = point.y
+    }
+
+    return values
+  })
+  const ys: number[] = []
+
+  for (const item of series) {
+    for (const point of item.data) {
+      ys.push(point.y)
+    }
+  }
+
+  for (const threshold of thresholds) {
+    ys.push(threshold.value)
+  }
+
+  if (yMin !== undefined && yMin !== null) {
+    ys.push(yMin)
+  }
+
+  if (yMax !== undefined && yMax !== null) {
+    ys.push(yMax)
+  }
+
+  const plotHeight = chartHeight - LINE_MARGIN_TOP - LINE_MARGIN_BOTTOM
+  const tickCount = Math.max(3, Math.min(6, Math.floor(plotHeight / 44) + 1))
+  const axis = chartsTicks(Math.min(...ys), Math.max(...ys), tickCount)
+  let tickWidth = 0
+
+  for (const tick of axis.ticks) {
+    tickWidth = Math.max(tickWidth, formatAxis(tick).length)
+  }
+
+  const x0 = tickWidth * 7.2 + 14
+  const x1 = width - LINE_MARGIN_RIGHT
+  const y0 = LINE_MARGIN_TOP
+  const y1 = chartHeight - LINE_MARGIN_BOTTOM
+  const xLow = xs[0]
+  const xHigh = xs[count - 1]
+  const xSpan = xHigh - xLow || 1
+  const active = getLineActive(isClosed, hover, focus)
+  const title = label || t('charts.line')
+  const focusIndex = focus ?? 0
+  const seriesNames = series.map((item) => item.name)
+
+  function px(value: number): number {
+    if (count < 2) {
+      return (x0 + x1) / 2
+    }
+
+    return x0 + (value - xLow) / xSpan * (x1 - x0)
+  }
+
+  function py(value: number): number {
+    return y1 - (value - axis.lo) / (axis.hi - axis.lo) * (y1 - y0)
+  }
+
+  function formatDefaultX(value: number, isFull?: boolean): string {
+    if (!isDate) {
+      return Number(value).toLocaleString(locale)
+    }
+
+    let options: Intl.DateTimeFormatOptions = {
+      day: 'numeric',
+      month: 'short'
+    }
+
+    if (isFull) {
+      options = {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric'
+      }
+    }
+
+    return new Date(value).toLocaleDateString(locale, options)
+  }
+
+  const formatX = xFormat || formatDefaultX
   const summary = t(series.length === 1 ? 'charts.lineSummary' : 'charts.lineSummaryMulti', {
-    label: title, count: series.length, names: series.map(function (s) { return s.name; }).join(', '),
-    n: n, from: n ? xfmt(xlo, true) : '', to: n ? xfmt(xhi, true) : ''
-  });
-  const tabI = foc !== null ? foc : 0;
+    count: series.length,
+    from: count ? formatX(xLow, true) : '',
+    label: title,
+    n: count,
+    names: seriesNames.join(', '),
+    to: count ? formatX(xHigh, true) : ''
+  })
 
-  function onKey(e: ReactKeyboardEvent<HTMLDivElement>, i: number) {
-    if (e.key === 'Escape') { setClosed(true); setHov(null); return; }
-    const j = chartsKey(e, i, n);
-    if (j !== null && j !== i) { setClosed(false); if (refs.current[j]) refs.current[j].focus(); }
+  function formatPoint(seriesIndex: number, x: number): string {
+    const value: number | undefined = lookup[seriesIndex][x]
+
+    if (value === undefined || value === null) {
+      return '-'
+    }
+
+    return formatValue(value)
   }
 
-  let body: ReactNode = null;
-  if (w > 0 && n > 0) {
-    let xt: { t: number; label: string }[];
+  function onKey(event: ReactKeyboardEvent<HTMLDivElement>, index: number): void {
+    if (event.key === 'Escape') {
+      setIsClosed(true)
+      setHover(null)
+
+      return
+    }
+
+    const next = chartsKey(event, index, count)
+
+    if (next !== null && next !== index) {
+      setIsClosed(false)
+      pointRefs.current[next]?.focus()
+    }
+  }
+
+  function onHitPointerLeave(event: ReactPointerEvent<HTMLDivElement>): void {
+    if (event.pointerType === 'mouse') {
+      setHover(null)
+    }
+  }
+
+  function getXTicks(): LineTick[] {
     if (isDate) {
-      xt = chartsDateTicks(xlo, xhi, Math.max(2, Math.floor((x1 - x0) / 88)), locale);
-    } else {
-      const t2 = chartsTicks(xlo, xhi, Math.max(2, Math.min(8, Math.floor((x1 - x0) / 72))));
-      xt = t2.ticks.filter(function (t) { return t >= xlo && t <= xhi; }).map(function (t) { return { t: t, label: xfmt(t) }; });
+      return chartsDateTicks(xLow, xHigh, Math.max(2, Math.floor((x1 - x0) / 88)), locale)
     }
-    const grid = tk.ticks.map(function (t) {
-      const q = py(t);
-      return h('g', { key: 'g' + t }, h('line', { x1: x0, x2: x1, y1: q, y2: q, className: 'gds-chart-grid' }), h('text', { x: x0 - 8, y: q + 4, textAnchor: 'end', className: 'gds-chart-tick' }, afmt(t)));
-    });
-    const xl = xt.map(function (t, i) {
-      const q = px(t.t), anchor = i === 0 && q - t.label.length * 3.6 < x0 - 8 ? 'start' : q + t.label.length * 3.6 > w + 8 ? 'end' : 'middle';
-      return h('text', { key: 'x' + i, x: q, y: y1 + 16, textAnchor: anchor, className: 'gds-chart-tick' }, t.label);
-    });
-    const many = n > 16;
-    const lines = series.map(function (s, si) {
-      const st = chartsStyle(si);
-      const pts = s.data.slice().sort(function (a, b) { return chartsPoint(a.x) - chartsPoint(b.x); });
-      const d = pts.map(function (q, i) { return (i ? 'L' : 'M') + px(chartsPoint(q.x)).toFixed(1) + ' ' + py(q.y).toFixed(1); }).join('');
-      return h('g', { key: 's' + si },
-        h('path', { d: d, className: 'gds-chart-line', stroke: st.c, strokeDasharray: st.d || undefined }),
-        !many && pts.map(function (q, i) { return h('rect', { key: i, x: px(chartsPoint(q.x)) - 2, y: py(q.y) - 2, width: 4, height: 4, fill: st.c }); }));
-    });
-    const cross = act !== null && h('g', { key: 'cross' },
-      h('line', { x1: px(xs[act]), x2: px(xs[act]), y1: y0, y2: y1, className: 'gds-chart-cross' }),
-      series.map(function (s, si) {
-        const v = lookup[si][xs[act]];
-        return v == null ? null : h('rect', { key: si, x: px(xs[act]) - 4, y: py(v) - 4, width: 8, height: 8, fill: 'var(--gds-bg)', stroke: chartsStyle(si).c, strokeWidth: 2 });
-      }));
-    const svg = h('svg', { className: 'gds-chart-svg', width: w, height: height, role: 'img', 'aria-label': summary },
-      grid, xl,
-      h('line', { x1: x0, x2: x1, y1: y1, y2: y1, className: 'gds-chart-axis' }),
-      chartsThresholds(p.thresholds, py, false, x0, x1, y0, y1, fmt),
-      lines, cross);
-    let tip: ReactElement | null = null;
-    if (act !== null) {
-      const rows = series.map(function (s, si) {
-        const v = lookup[si][xs[act]];
-        return { i: si, name: s.name, value: v == null ? '-' : fmt(v) };
-      });
-      tip = chartsTip(xfmt(xs[act], true), rows, px(xs[act]), y0, w, 'line');
-    }
-    const bw = n < 2 ? x1 - x0 : (x1 - x0) / (n - 1);
-    body = h(React.Fragment, null, svg,
-      h('div', { className: 'gds-chart-hit', role: 'group', 'aria-label': t('charts.linePoints', { label: title }), onPointerLeave: function (e: ReactPointerEvent<HTMLDivElement>) { if (e.pointerType === 'mouse') setHov(null); } },
-        xs.map(function (t, i) {
-          const left = Math.max(x0 - 4, px(t) - bw / 2), right = Math.min(x1 + 4, px(t) + bw / 2);
-          return h('div', {
-            key: i, ref: function (el: HTMLDivElement | null) { refs.current[i] = el; },
-            className: 'gds-chart-focus gds-chart-focus--col', role: 'img', tabIndex: i === tabI ? 0 : -1,
-            'aria-label': xfmt(t, true) + ': ' + series.map(function (s, si) { const v = lookup[si][t]; return s.name + ' ' + (v == null ? '-' : fmt(v)); }).join(', '),
-            style: { left: left, top: y0, width: right - left, height: y1 - y0 },
-            onPointerMove: function () { setClosed(false); setHov(i); },
-            onPointerDown: function () { setClosed(false); setHov(i); },
-            onFocus: function () { setClosed(false); setFoc(i); },
-            onBlur: function () { setFoc(null); },
-            onKeyDown: function (e: ReactKeyboardEvent<HTMLDivElement>) { onKey(e, i); }
-          });
-        })),
-      tip);
+
+    const xAxis = chartsTicks(xLow, xHigh, Math.max(2, Math.min(8, Math.floor((x1 - x0) / 72))))
+
+    return xAxis.ticks
+      .filter((tick) => tick >= xLow && tick <= xHigh)
+      .map((tick) => ({
+        label: formatX(tick),
+        t: tick
+      }))
   }
 
-  const head = [t('charts.point')].concat(series.map(function (s) { return s.name; }));
-  return h('div', { className: cx('gds-chart', p.className) },
+  function renderGridLine(tick: number): ReactElement {
+    const position = py(tick)
+
+    return h('g', { key: 'g' + tick },
+      h('line', {
+        className: 'gds-chart-grid',
+        x1: x0,
+        x2: x1,
+        y1: position,
+        y2: position
+      }),
+      h('text', {
+        className: 'gds-chart-tick',
+        textAnchor: 'end',
+        x: x0 - 8,
+        y: position + 4
+      },
+        formatAxis(tick)
+      )
+    )
+  }
+
+  function renderXLabel(tick: LineTick, index: number): ReactElement {
+    const position = px(tick.t)
+
+    return h('text', {
+      key: 'x' + index,
+      className: 'gds-chart-tick',
+      textAnchor: getLineAnchor(index, position, tick.label, x0, width),
+      x: position,
+      y: y1 + 16
+    },
+      tick.label
+    )
+  }
+
+  function renderLine(item: LineSeries, seriesIndex: number): ReactElement {
+    const style = chartsStyle(seriesIndex)
+    const points = item.data.slice().sort((first, second) => chartsPoint(first.x) - chartsPoint(second.x))
+    const d = points
+      .map((point, index) => {
+        const command = index === 0 ? 'M' : 'L'
+
+        return command + px(chartsPoint(point.x)).toFixed(1) + ' ' + py(point.y).toFixed(1)
+      })
+      .join('')
+
+    function renderMarker(point: LinePoint, index: number): ReactElement {
+      return h('rect', {
+        key: index,
+        fill: style.c,
+        height: 4,
+        width: 4,
+        x: px(chartsPoint(point.x)) - 2,
+        y: py(point.y) - 2
+      })
+    }
+
+    return h('g', { key: 's' + seriesIndex },
+      h('path', {
+        className: 'gds-chart-line',
+        d,
+        stroke: style.c,
+        strokeDasharray: style.d || undefined
+      }),
+      count <= 16 && points.map(renderMarker)
+    )
+  }
+
+  function renderCrossMarker(index: number, seriesIndex: number): ReactElement | null {
+    const value: number | undefined = lookup[seriesIndex][xs[index]]
+
+    if (value === undefined || value === null) {
+      return null
+    }
+
+    return h('rect', {
+      key: seriesIndex,
+      fill: 'var(--gds-bg)',
+      height: 8,
+      stroke: chartsStyle(seriesIndex).c,
+      strokeWidth: 2,
+      width: 8,
+      x: px(xs[index]) - 4,
+      y: py(value) - 4
+    })
+  }
+
+  function renderCross(index: number): ReactElement {
+    const x = px(xs[index])
+
+    return h('g', { key: 'cross' },
+      h('line', {
+        className: 'gds-chart-cross',
+        x1: x,
+        x2: x,
+        y1: y0,
+        y2: y1
+      }),
+      series.map((_, seriesIndex) => renderCrossMarker(index, seriesIndex))
+    )
+  }
+
+  function renderTip(index: number): ReactElement {
+    const rows = series.map((item, seriesIndex) => ({
+      i: seriesIndex,
+      name: item.name,
+      value: formatPoint(seriesIndex, xs[index])
+    }))
+    const tipTitle = formatX(xs[index], true)
+
+    return chartsTip(tipTitle, rows, px(xs[index]), y0, width, 'line')
+  }
+
+  function renderHit(value: number, index: number): ReactElement {
+    const bandWidth = count < 2 ? x1 - x0 : (x1 - x0) / (count - 1)
+    const left = Math.max(x0 - 4, px(value) - bandWidth / 2)
+    const right = Math.min(x1 + 4, px(value) + bandWidth / 2)
+    const values = series.map((item, seriesIndex) => item.name + ' ' + formatPoint(seriesIndex, value))
+
+    function setRef(element: HTMLDivElement | null): void {
+      pointRefs.current[index] = element
+    }
+
+    function onPointer(): void {
+      setIsClosed(false)
+      setHover(index)
+    }
+
+    function onFocus(): void {
+      setIsClosed(false)
+      setFocus(index)
+    }
+
+    function onBlur(): void {
+      setFocus(null)
+    }
+
+    function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
+      onKey(event, index)
+    }
+
+    return h('div', {
+      key: index,
+      ref: setRef,
+      'aria-label': formatX(value, true) + ': ' + values.join(', '),
+      className: 'gds-chart-focus gds-chart-focus--col',
+      role: 'img',
+      style: {
+        height: y1 - y0,
+        left,
+        top: y0,
+        width: right - left
+      },
+      tabIndex: index === focusIndex ? 0 : -1,
+      onBlur,
+      onFocus,
+      onKeyDown,
+      onPointerDown: onPointer,
+      onPointerMove: onPointer
+    })
+  }
+
+  function renderBody(): ReactNode {
+    const hasWidth = width > 0
+    const hasPoints = count > 0
+
+    if (!hasWidth || !hasPoints) {
+      return null
+    }
+
+    const xTicks = getXTicks()
+    const svg = h('svg', {
+      'aria-label': summary,
+      className: 'gds-chart-svg',
+      height: chartHeight,
+      role: 'img',
+      width
+    },
+      axis.ticks.map(renderGridLine),
+      xTicks.map(renderXLabel),
+      h('line', {
+        className: 'gds-chart-axis',
+        x1: x0,
+        x2: x1,
+        y1,
+        y2: y1
+      }),
+      chartsThresholds(thresholds, py, false, x0, x1, y0, y1, formatValue),
+      series.map(renderLine),
+      active === null ? false : renderCross(active)
+    )
+    const hit = h('div', {
+      'aria-label': t('charts.linePoints', { label: title }),
+      className: 'gds-chart-hit',
+      role: 'group',
+      onPointerLeave: onHitPointerLeave
+    },
+      xs.map(renderHit)
+    )
+
+    return h(React.Fragment, null,
+      svg,
+      hit,
+      active === null ? null : renderTip(active)
+    )
+  }
+
+  const body = renderBody()
+  const tableHead = [t('charts.point')].concat(seriesNames)
+  const tableRows = xs.map((value) => {
+    const cells = series.map((_, seriesIndex) => formatPoint(seriesIndex, value))
+
+    return [formatX(value, true)].concat(cells)
+  })
+
+  return h('div', { className: cx('gds-chart', className) },
     series.length > 1 && chartsLegend(series, 'line'),
-    h('div', { ref: ref, className: 'gds-chart-plot', style: { height: height } }, body),
-    chartsTable(title, head, xs.map(function (t, i) {
-      return [xfmt(t, true)].concat(series.map(function (s, si) { const v = lookup[si][t]; return v == null ? '-' : fmt(v); }));
-    })));
+    h('div', {
+      ref: plotRef,
+      className: 'gds-chart-plot',
+      style: { height: chartHeight }
+    },
+      body
+    ),
+    chartsTable(title, tableHead, tableRows)
+  )
 }
 
-export { LineChart };
+export { LineChart }

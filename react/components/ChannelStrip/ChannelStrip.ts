@@ -1,65 +1,148 @@
-import { audioPan } from '../../../core/lib/audio';
-import { cx } from '../../../core/lib/utils';
-import { Fader } from '../Fader/Fader';
-import { Group } from '../Group/Group';
-import { Knob } from '../Knob/Knob';
-import { Toggle } from '../Toggle/Toggle';
-import { useControlled } from '../../shared/hooks';
-import { useT } from '../../shared/i18n';
-import { h } from '../../shared/react';
-import type { MeterValue } from '../Meter/Meter';
-import type { ReactElement } from 'react';
+import { audioPan } from '../../../core/lib/audio'
+import { cx } from '../../../core/lib/utils'
+import { Fader } from '../Fader/Fader'
+import { Group } from '../Group/Group'
+import { Knob } from '../Knob/Knob'
+import { Toggle } from '../Toggle/Toggle'
+import { useControlled } from '../../shared/hooks'
+import { useT } from '../../shared/i18n'
+import { h } from '../../shared/react'
+import type { MeterValue } from '../Meter/Meter'
+import type { ReactElement } from 'react'
 
 export interface ChannelStripProps {
-  label: string;
-  level?: MeterValue;
-  volume?: number;
-  defaultVolume?: number;
-  onVolumeChange?: (db: number) => void;
-  pan?: number;
-  defaultPan?: number;
-  onPanChange?: (pan: number) => void;
-  muted?: boolean;
-  defaultMuted?: boolean;
-  onMutedChange?: (muted: boolean) => void;
-  solo?: boolean;
-  defaultSolo?: boolean;
-  onSoloChange?: (solo: boolean) => void;
-  length?: number;
-  disabled?: boolean;
-  className?: string;
+  className?: string
+  defaultMuted?: boolean
+  defaultPan?: number
+  defaultSolo?: boolean
+  defaultVolume?: number
+  disabled?: boolean
+  label: string
+  length?: number
+  level?: MeterValue
+  muted?: boolean
+  pan?: number
+  solo?: boolean
+  volume?: number
+  onMutedChange?: (muted: boolean) => void
+  onPanChange?: (pan: number) => void
+  onSoloChange?: (solo: boolean) => void
+  onVolumeChange?: (db: number) => void
 }
 
-function ChannelStrip(p: ChannelStripProps): ReactElement {
-  const t = useT();
-  const vol = useControlled(p.volume, p.defaultVolume != null ? p.defaultVolume : 0);
-  const pan = useControlled(p.pan, p.defaultPan || 0);
-  const mute = useControlled(p.muted, !!p.defaultMuted);
-  const solo = useControlled(p.solo, !!p.defaultSolo);
-  const name = p.label;
-  return h('div', { role: 'group', 'aria-label': name, className: cx('gds-strip', mute[0] && 'is-muted', p.className) },
-    h('div', { className: 'gds-strip-name', title: name }, name),
+function ChannelStrip(props: ChannelStripProps): ReactElement {
+  const {
+    className,
+    defaultMuted: defaultMutedProp,
+    defaultPan: defaultPanProp,
+    defaultSolo: defaultSoloProp,
+    defaultVolume: defaultVolumeProp,
+    disabled,
+    label: name,
+    length,
+    level,
+    muted,
+    pan: panProp,
+    solo: soloProp,
+    volume: volumeProp,
+    onMutedChange,
+    onPanChange,
+    onSoloChange,
+    onVolumeChange
+  } = props
+  const defaultMuted = Boolean(defaultMutedProp)
+  const defaultPan = defaultPanProp || 0
+  const defaultSolo = Boolean(defaultSoloProp)
+  const defaultVolume = defaultVolumeProp ?? 0
+  const t = useT()
+  const [volume, setVolume] = useControlled(volumeProp, defaultVolume)
+  const [pan, setPan] = useControlled(panProp, defaultPan)
+  const [isMuted, setMuted] = useControlled(muted, defaultMuted)
+  const [isSolo, setSolo] = useControlled(soloProp, defaultSolo)
+
+  function onChangePan(value: number): void {
+    setPan(value)
+    onPanChange?.(value)
+  }
+
+  function onChangeVolume(value: number): void {
+    setVolume(value)
+    onVolumeChange?.(value)
+  }
+
+  function onChangeMuted(value: boolean): void {
+    setMuted(value)
+    onMutedChange?.(value)
+  }
+
+  function onChangeSolo(value: boolean): void {
+    setSolo(value)
+    onSoloChange?.(value)
+  }
+
+  return h('div', {
+    'aria-label': name,
+    className: cx('gds-strip', isMuted && 'is-muted', className),
+    role: 'group'
+  },
+    h('div', {
+      className: 'gds-strip-name',
+      title: name
+    },
+      name
+    ),
     h('div', { className: 'gds-strip-pan' },
       h(Knob, {
-        size: 'sm', label: t('strip.pan'), 'aria-label': t('strip.panOf', { name }), min: -100, max: 100, bipolar: true, disabled: p.disabled,
-        value: pan[0], format: (v) => audioPan(v, t),
-        onChange: (v) => { pan[1](v); if (p.onPanChange) p.onPanChange(v); }
-      })),
+        'aria-label': t('strip.panOf', { name }),
+        bipolar: true,
+        disabled,
+        format: (value) => audioPan(value, t),
+        label: t('strip.pan'),
+        max: 100,
+        min: -100,
+        size: 'sm',
+        value: pan,
+        onChange: onChangePan
+      })
+    ),
     h('div', { className: 'gds-strip-fader' },
       h(Fader, {
-        label: t('strip.volume', { name }), length: p.length || 160, meter: p.level, disabled: p.disabled,
-        meterProps: { thickness: 8, label: t('strip.level', { name }) },
-        value: vol[0], onChange: (v) => { vol[1](v); if (p.onVolumeChange) p.onVolumeChange(v); }
-      })),
-    h(Group, { label: t('strip.switches', { name }), className: 'gds-strip-btns' },
+        disabled,
+        label: t('strip.volume', { name }),
+        length: length || 160,
+        meter: level,
+        meterProps: {
+          label: t('strip.level', { name }),
+          thickness: 8
+        },
+        value: volume,
+        onChange: onChangeVolume
+      })
+    ),
+    h(Group, {
+      className: 'gds-strip-btns',
+      label: t('strip.switches', { name })
+    },
       h(Toggle, {
-        size: 'sm', disabled: p.disabled, 'aria-label': t('strip.mute', { name }), pressed: mute[0],
-        onChange: (v) => { mute[1](v); if (p.onMutedChange) p.onMutedChange(v); }
-      }, t('strip.muteShort')),
+        'aria-label': t('strip.mute', { name }),
+        disabled,
+        pressed: isMuted,
+        size: 'sm',
+        onChange: onChangeMuted
+      },
+        t('strip.muteShort')
+      ),
       h(Toggle, {
-        size: 'sm', disabled: p.disabled, 'aria-label': t('strip.solo', { name }), pressed: solo[0],
-        onChange: (v) => { solo[1](v); if (p.onSoloChange) p.onSoloChange(v); }
-      }, t('strip.soloShort'))));
+        'aria-label': t('strip.solo', { name }),
+        disabled,
+        pressed: isSolo,
+        size: 'sm',
+        onChange: onChangeSolo
+      },
+        t('strip.soloShort')
+      )
+    )
+  )
 }
 
-export { ChannelStrip };
+export { ChannelStrip }

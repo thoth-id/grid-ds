@@ -8,9 +8,9 @@ Props:
 
 ```ts
 export interface CardGridProps {
-  minWidth?: number;
-  className?: string;
   children?: ReactNode;
+  className?: string;
+  minWidth?: number;
 }
 ```
 

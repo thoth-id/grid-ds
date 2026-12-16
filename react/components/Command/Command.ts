@@ -1,90 +1,359 @@
-import type { IconName } from '../../../core/lib/icons';
-import { cx, norm } from '../../../core/lib/utils';
-import { useControlled } from '../../shared/hooks';
-import { useT } from '../../shared/i18n';
-import { Icon } from '../../shared/icon';
-import { h, useEffect, useId, useRef, useState } from '../../shared/react';
-import type { ChangeEvent, KeyboardEvent, PointerEvent, ReactElement } from 'react';
+import type { IconName } from '../../../core/lib/icons'
+import { cx, norm } from '../../../core/lib/utils'
+import { useControlled } from '../../shared/hooks'
+import { useT } from '../../shared/i18n'
+import { Icon } from '../../shared/icon'
+import { h, useEffect, useId, useRef, useState } from '../../shared/react'
+import type {
+  ChangeEvent,
+  KeyboardEvent as ReactKeyboardEvent,
+  PointerEvent as ReactPointerEvent,
+  ReactElement,
+  ReactNode
+} from 'react'
 
-export interface CommandItem { label: string; onSelect?: () => void; icon?: IconName; shortcut?: string; keywords?: string; disabled?: boolean }
-export interface CommandProps { groups: { label?: string; items: CommandItem[] }[]; placeholder?: string; emptyText?: string; label?: string; onSelect?: (item: CommandItem) => void; defaultQuery?: string; autoFocus?: boolean; className?: string }
-export interface CommandDialogProps extends CommandProps { open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void; hotkey?: string }
+export interface CommandItem {
+  disabled?: boolean
+  icon?: IconName
+  keywords?: string
+  label: string
+  shortcut?: string
+  onSelect?: () => void
+}
 
-function Command(p: CommandProps & { onClose?: () => void }): ReactElement {
-  const t = useT();
-  const auto = useId();
-  const [query, setQuery] = useState(p.defaultQuery || '');
-  const [active, setActive] = useState(0);
-  const list = useRef<HTMLDivElement>(null), input = useRef<HTMLInputElement>(null);
-  const q = norm(query.trim()), flat: CommandItem[] = [];
-  const groups = (p.groups || []).map(function (g) {
-    const items = g.items.filter(function (it) { return !q || norm(it.label + ' ' + (it.keywords || '')).indexOf(q) >= 0; });
-    return { label: g.label, items: items.map(function (it) { flat.push(it); return { it: it, i: flat.length - 1 }; }) };
-  }).filter(function (g) { return g.items.length; });
+export interface CommandGroup {
+  items: CommandItem[]
+  label?: string
+}
 
-  useEffect(function () { if (p.autoFocus && input.current) input.current.focus({ preventScroll: true }); }, []);
-  useEffect(function () {
-    const l = list.current, el = l && l.querySelector<HTMLElement>('[data-i="' + active + '"]');
-    if (!l || !el) return;
-    if (el.offsetTop < l.scrollTop) l.scrollTop = el.offsetTop;
-    else if (el.offsetTop + el.offsetHeight > l.scrollTop + l.clientHeight) l.scrollTop = el.offsetTop + el.offsetHeight - l.clientHeight;
-  }, [active]);
+export interface CommandProps {
+  autoFocus?: boolean
+  className?: string
+  defaultQuery?: string
+  emptyText?: string
+  groups: CommandGroup[]
+  label?: string
+  placeholder?: string
+  onSelect?: (item: CommandItem) => void
+}
 
-  function run(it: CommandItem | undefined) { if (!it || it.disabled) return; if (it.onSelect) it.onSelect(); if (p.onSelect) p.onSelect(it); }
-  function onKey(e: KeyboardEvent<HTMLInputElement>) {
-    if (e.key === 'ArrowDown') { e.preventDefault(); setActive(Math.min(active + 1, flat.length - 1)); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(Math.max(active - 1, 0)); }
-    else if (e.key === 'Enter') { e.preventDefault(); run(flat[active]); }
-    else if (e.key === 'Escape' && p.onClose) { e.preventDefault(); p.onClose(); }
+export interface CommandDialogProps extends CommandProps {
+  defaultOpen?: boolean
+  hotkey?: string
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+}
+
+interface CommandContentProps extends CommandProps {
+  onClose?: () => void
+}
+
+interface CommandEntry {
+  index: number
+  item: CommandItem
+}
+
+interface CommandSection {
+  entries: CommandEntry[]
+  label?: string
+}
+
+interface CommandMatches {
+  flat: CommandItem[]
+  sections: CommandSection[]
+}
+
+function getCommandMatches(
+  groups: CommandGroup[],
+  query: string
+): CommandMatches {
+  const search = norm(query.trim())
+  const flat: CommandItem[] = []
+  const sections: CommandSection[] = []
+
+  for (const group of groups) {
+    const entries: CommandEntry[] = []
+
+    for (const item of group.items) {
+      const text = norm(`${item.label} ${item.keywords || ''}`)
+      const isMatch = !search || text.includes(search)
+
+      if (isMatch) {
+        entries.push({
+          index: flat.length,
+          item
+        })
+        flat.push(item)
+      }
+    }
+
+    if (entries.length) {
+      sections.push({
+        entries,
+        label: group.label
+      })
+    }
   }
 
-  return h('div', { className: cx('gds-command', p.className) },
+  return {
+    flat,
+    sections
+  }
+}
+
+function Command(props: CommandContentProps): ReactElement {
+  const {
+    autoFocus,
+    className,
+    defaultQuery: defaultQueryProp,
+    emptyText,
+    groups: groupsProp,
+    label,
+    placeholder,
+    onClose,
+    onSelect
+  } = props
+  const defaultQuery = defaultQueryProp || ''
+  const groups = groupsProp || []
+  const t = useT()
+  const baseId = useId()
+  const [query, setQuery] = useState(defaultQuery)
+  const [active, setActive] = useState(0)
+  const listRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
+  const {
+    flat,
+    sections
+  } = getCommandMatches(groups, query)
+
+  useEffect(() => {
+    if (autoFocus && inputRef.current) {
+      inputRef.current.focus({ preventScroll: true })
+    }
+  }, [])
+
+  useEffect(() => {
+    const list = listRef.current
+    const element = list?.querySelector<HTMLElement>(`[data-i="${active}"]`)
+
+    if (!list || !element) {
+      return
+    }
+
+    const top = element.offsetTop
+    const bottom = top + element.offsetHeight
+
+    if (top < list.scrollTop) {
+      list.scrollTop = top
+    } else if (bottom > list.scrollTop + list.clientHeight) {
+      list.scrollTop = bottom - list.clientHeight
+    }
+  }, [active])
+
+  function run(item: CommandItem | undefined): void {
+    if (!item || item.disabled) {
+      return
+    }
+
+    item.onSelect?.()
+    onSelect?.(item)
+  }
+
+  function onKeyDown(event: ReactKeyboardEvent<HTMLInputElement>): void {
+    switch (event.key) {
+      case 'ArrowDown':
+        event.preventDefault()
+        setActive(Math.min(active + 1, flat.length - 1))
+        break
+
+      case 'ArrowUp':
+        event.preventDefault()
+        setActive(Math.max(active - 1, 0))
+        break
+
+      case 'Enter':
+        event.preventDefault()
+        run(flat[active])
+        break
+
+      case 'Escape':
+        if (onClose) {
+          event.preventDefault()
+          onClose()
+        }
+
+        break
+    }
+  }
+
+  function onChange(event: ChangeEvent<HTMLInputElement>): void {
+    setQuery(event.target.value)
+    setActive(0)
+  }
+
+  function renderEntry(entry: CommandEntry): ReactElement {
+    const isActive = entry.index === active
+
+    function onClick(): void {
+      run(entry.item)
+    }
+
+    function onPointerMove(): void {
+      setActive(entry.index)
+    }
+
+    return h('div', {
+      key: entry.index,
+      'aria-disabled': entry.item.disabled || undefined,
+      'aria-selected': isActive,
+      className: cx('gds-menu-item', isActive && 'is-active'),
+      'data-i': entry.index,
+      id: `${baseId}o${entry.index}`,
+      role: 'option',
+      onClick,
+      onPointerMove
+    },
+      entry.item.icon && h(Icon, { name: entry.item.icon }),
+      h('span', { className: 'gds-menu-text' },
+        entry.item.label
+      ),
+      entry.item.shortcut && h('kbd', { className: 'gds-menu-kbd' },
+        entry.item.shortcut
+      )
+    )
+  }
+
+  function renderOptions(): ReactNode {
+    if (!sections.length) {
+      return h('div', { className: 'gds-command-empty' },
+        emptyText || t('command.empty')
+      )
+    }
+
+    return sections.map((section, index) => {
+      return h('div', {
+        key: index,
+        'aria-label': section.label,
+        className: 'gds-command-group',
+        role: 'group'
+      },
+        section.label && h('div', {
+          'aria-hidden': true,
+          className: 'gds-menu-label'
+        },
+          section.label
+        ),
+        section.entries.map(renderEntry)
+      )
+    })
+  }
+
+  return h('div', { className: cx('gds-command', className) },
     h('div', { className: 'gds-command-search' },
       h(Icon, { name: 'search' }),
       h('input', {
-        ref: input, className: 'gds-command-input', role: 'combobox', 'aria-expanded': true,
-        'aria-controls': auto + 'l', 'aria-activedescendant': flat[active] ? auto + 'o' + active : undefined,
-        'aria-label': p.label || t('command.search'), placeholder: p.placeholder || t('command.placeholder'),
-        value: query, onChange: function (e: ChangeEvent<HTMLInputElement>) { setQuery(e.target.value); setActive(0); }, onKeyDown: onKey
-      })),
-    h('div', { id: auto + 'l', role: 'listbox', ref: list, className: 'gds-command-list', 'aria-label': p.label || t('command.list') },
-      groups.length ? groups.map(function (g, gi) {
-        return h('div', { key: gi, role: 'group', 'aria-label': g.label, className: 'gds-command-group' },
-          g.label && h('div', { className: 'gds-menu-label', 'aria-hidden': true }, g.label),
-          g.items.map(function (x) {
-            return h('div', {
-              key: x.i, id: auto + 'o' + x.i, 'data-i': x.i, role: 'option',
-              'aria-selected': x.i === active, 'aria-disabled': x.it.disabled || undefined,
-              className: cx('gds-menu-item', x.i === active && 'is-active'),
-              onPointerMove: function () { setActive(x.i); },
-              onClick: function () { run(x.it); }
-            },
-              x.it.icon && h(Icon, { name: x.it.icon }),
-              h('span', { className: 'gds-menu-text' }, x.it.label),
-              x.it.shortcut && h('kbd', { className: 'gds-menu-kbd' }, x.it.shortcut));
-          }));
-      }) : h('div', { className: 'gds-command-empty' }, p.emptyText || t('command.empty'))));
+        ref: inputRef,
+        'aria-activedescendant': flat[active] ? `${baseId}o${active}` : undefined,
+        'aria-controls': `${baseId}l`,
+        'aria-expanded': true,
+        'aria-label': label || t('command.search'),
+        className: 'gds-command-input',
+        placeholder: placeholder || t('command.placeholder'),
+        role: 'combobox',
+        value: query,
+        onChange,
+        onKeyDown
+      })
+    ),
+    h('div', {
+      ref: listRef,
+      'aria-label': label || t('command.list'),
+      className: 'gds-command-list',
+      id: `${baseId}l`,
+      role: 'listbox'
+    },
+      renderOptions()
+    )
+  )
 }
 
-function CommandDialog(p: CommandDialogProps): ReactElement | null {
-  const t = useT();
-  const [open, setOpenRaw] = useControlled(p.open, !!p.defaultOpen);
-  function setOpen(v: boolean) { setOpenRaw(v); if (p.onOpenChange) p.onOpenChange(v); }
-  useEffect(function () {
-    if (!p.hotkey) return;
-    function onKey(e: globalThis.KeyboardEvent) { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === p.hotkey) { e.preventDefault(); setOpen(!open); } }
-    document.addEventListener('keydown', onKey);
-    return function () { document.removeEventListener('keydown', onKey); };
-  }, [open, p.hotkey]);
-  if (!open) return null;
-  return h('div', { className: 'gds-overlay gds-overlay--top', onPointerDown: function (e: PointerEvent<HTMLDivElement>) { if (e.target === e.currentTarget) setOpen(false); } },
-    h('div', { role: 'dialog', 'aria-modal': true, 'aria-label': p.label || t('command.dialog'), className: 'gds-dialog gds-command-dialog' },
+function CommandDialog(props: CommandDialogProps): ReactElement | null {
+  const {
+    defaultOpen: defaultOpenProp,
+    hotkey,
+    label,
+    open: openProp,
+    onOpenChange,
+    onSelect
+  } = props
+  const defaultOpen = Boolean(defaultOpenProp)
+  const t = useT()
+  const [isOpen, setIsOpenRaw] = useControlled(openProp, defaultOpen)
+
+  function setOpen(nextOpen: boolean): void {
+    setIsOpenRaw(nextOpen)
+    onOpenChange?.(nextOpen)
+  }
+
+  useEffect(() => {
+    if (!hotkey) {
+      return
+    }
+
+    function onKeyDown(event: KeyboardEvent): void {
+      const isModified = event.metaKey || event.ctrlKey
+      const isHotkey = event.key.toLowerCase() === hotkey
+
+      if (isModified && isHotkey) {
+        event.preventDefault()
+        setOpen(!isOpen)
+      }
+    }
+
+    document.addEventListener('keydown', onKeyDown)
+
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [isOpen, hotkey])
+
+  if (!isOpen) {
+    return null
+  }
+
+  function onPointerDown(event: ReactPointerEvent<HTMLDivElement>): void {
+    if (event.target === event.currentTarget) {
+      setOpen(false)
+    }
+  }
+
+  function onClose(): void {
+    setOpen(false)
+  }
+
+  function onItemSelect(item: CommandItem): void {
+    setOpen(false)
+    onSelect?.(item)
+  }
+
+  return h('div', {
+    className: 'gds-overlay gds-overlay--top',
+    onPointerDown
+  },
+    h('div', {
+      'aria-label': label || t('command.dialog'),
+      'aria-modal': true,
+      className: 'gds-dialog gds-command-dialog',
+      role: 'dialog'
+    },
       h(Command, {
-        ...p,
+        ...props,
         autoFocus: true,
-        onClose: function () { setOpen(false); },
-        onSelect: function (it) { setOpen(false); if (p.onSelect) p.onSelect(it); }
-      })));
+        onClose,
+        onSelect: onItemSelect
+      })
+    )
+  )
 }
 
-export { Command, CommandDialog };
+export { Command, CommandDialog }

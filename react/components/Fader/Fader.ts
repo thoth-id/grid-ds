@@ -1,106 +1,287 @@
-import { audioClamp, audioDb, audioFromFrac, audioKey, audioSnap, audioStops, audioToFrac } from '../../../core/lib/audio';
-import { cx } from '../../../core/lib/utils';
-import { Meter } from '../Meter/Meter';
-import type { MeterProps, MeterValue } from '../Meter/Meter';
-import { useControlled } from '../../shared/hooks';
-import { useT } from '../../shared/i18n';
-import { h, useRef } from '../../shared/react';
-import type { CSSProperties, PointerEvent, ReactElement, ReactNode } from 'react';
+import {
+  audioClamp,
+  audioDb,
+  audioFromFrac,
+  audioKey,
+  audioSnap,
+  audioStops,
+  audioToFrac
+} from '../../../core/lib/audio'
+import { cx } from '../../../core/lib/utils'
+import { Meter } from '../Meter/Meter'
+import type { MeterProps, MeterValue } from '../Meter/Meter'
+import { useControlled } from '../../shared/hooks'
+import { useT } from '../../shared/i18n'
+import { h, useRef } from '../../shared/react'
+import type {
+  CSSProperties,
+  KeyboardEvent,
+  PointerEvent,
+  ReactElement,
+  ReactNode
+} from 'react'
 
-type Vars = CSSProperties & Record<`--${string}`, string | number>;
+type FaderVars = CSSProperties & Record<`--${string}`, string | number>
 
 export interface FaderProps {
-  unit?: 'db' | 'percent';
-  value?: number;
-  defaultValue?: number;
-  onChange?: (value: number) => void;
-  min?: number;
-  max?: number;
-  step?: number;
-  ticks?: number[];
-  orientation?: 'vertical' | 'horizontal';
-  length?: number;
-  label?: string;
-  meter?: MeterValue;
-  meterProps?: Partial<Omit<MeterProps, 'value' | 'orientation' | 'length'>>;
-  format?: (value: number) => ReactNode;
-  showValue?: boolean;
-  disabled?: boolean;
-  id?: string;
-  className?: string;
+  className?: string
+  defaultValue?: number
+  disabled?: boolean
+  format?: (value: number) => ReactNode
+  id?: string
+  label?: string
+  length?: number
+  max?: number
+  meter?: MeterValue
+  meterProps?: Partial<Omit<MeterProps, 'value' | 'orientation' | 'length'>>
+  min?: number
+  orientation?: 'vertical' | 'horizontal'
+  showValue?: boolean
+  step?: number
+  ticks?: number[]
+  unit?: 'db' | 'percent'
+  value?: number
+  onChange?: (value: number) => void
 }
 
-interface FaderDrag { at: number; fr: number }
+interface FaderDrag {
+  at: number
+  fraction: number
+}
 
-function Fader(p: FaderProps): ReactElement {
-  const t = useT();
-  const vert = p.orientation !== 'horizontal';
-  const pct = p.unit === 'percent';
-  const min = p.min == null ? (pct ? 0 : -60) : p.min, max = p.max == null ? (pct ? 100 : 6) : p.max, step = p.step || (pct ? 1 : 0.5);
-  const def = p.defaultValue != null ? p.defaultValue : audioClamp(0, min, max);
-  const [value, setValue] = useControlled(p.value, def);
-  const stops = audioStops(min, max, p.ticks || (pct ? [0, 25, 50, 75, 100] : [0, -6, -12, -24, -40]));
-  const len = p.length || (vert ? 200 : 240);
-  const track = useRef<HTMLDivElement>(null), drag = useRef<FaderDrag | null>(null);
-  const fmt = p.format || ((v: number) => pct ? v + '%' : audioDb(v, min));
+const FADER_PERCENT_TICKS = [0, 25, 50, 75, 100]
 
-  function commit(v: number) {
-    v = audioSnap(v, min, max, step);
-    if (v === value) return;
-    setValue(v);
-    if (p.onChange) p.onChange(v);
+const FADER_DB_TICKS = [0, -6, -12, -24, -40]
+
+function getFaderTickLabel(
+  tick: number,
+  min: number,
+  isPercent: boolean
+): string {
+  if (isPercent) {
+    return `${tick}%`
   }
-  function at(e: PointerEvent<HTMLDivElement>) {
-    const r = track.current!.getBoundingClientRect();
-    return vert ? 1 - (e.clientY - r.top) / r.height : (e.clientX - r.left) / r.width;
-  }
-  const fr = audioToFrac(value, stops);
-  const meter = p.meter != null && h(Meter, { unit: 'db', orientation: vert ? 'vertical' : 'horizontal', length: len, label: t('fader.level', { label: p.label || t('fader.label') }), ...p.meterProps, value: p.meter });
-  const bodyStyle: Vars = { '--len': len + 'px' };
-  const trackStyle: Vars = { '--p': fr * 100 + '%' };
 
-  return h('div', { className: cx('gds-fader', vert ? 'gds-fader--v' : 'gds-fader--h', p.disabled && 'is-disabled', p.className) },
-    h('div', { className: 'gds-fader-body', style: bodyStyle },
-      h('div', { className: 'gds-fader-scale', 'aria-hidden': true }, stops.map((t, i) => {
-        const tickStyle: Vars = { '--p': audioToFrac(t, stops) * 100 + '%' };
-        return h('span', { key: i, className: cx('gds-fader-tick', !pct && t === 0 && 'is-zero'), style: tickStyle },
-          h('span', null, pct ? t + '%' : t <= min ? '-inf' : t > 0 ? '+' + t : String(t)), h('i'));
-      })),
+  if (tick <= min) {
+    return '-inf'
+  }
+
+  if (tick > 0) {
+    return `+${tick}`
+  }
+
+  return String(tick)
+}
+
+function Fader(props: FaderProps): ReactElement {
+  const {
+    className,
+    defaultValue,
+    disabled,
+    format,
+    id,
+    label,
+    length,
+    max: maxProp,
+    meter: meterValue,
+    meterProps,
+    min: minProp,
+    orientation,
+    showValue: showValueProp,
+    step: stepProp,
+    ticks,
+    unit,
+    value: valueProp,
+    onChange
+  } = props
+  const shouldShowValue = showValueProp !== false
+  const t = useT()
+  const isVertical = orientation !== 'horizontal'
+  const isPercent = unit === 'percent'
+  const min = minProp ?? (isPercent ? 0 : -60)
+  const max = maxProp ?? (isPercent ? 100 : 6)
+  const step = stepProp || (isPercent ? 1 : 0.5)
+  const initial = defaultValue ?? audioClamp(0, min, max)
+  const [value, setValue] = useControlled(valueProp, initial)
+  const dragRef = useRef<FaderDrag | null>(null)
+  const defaultTicks = isPercent ? FADER_PERCENT_TICKS : FADER_DB_TICKS
+  const stops = audioStops(min, max, ticks || defaultTicks)
+  const size = length || (isVertical ? 200 : 240)
+  const fraction = audioToFrac(value, stops)
+  const bodyStyle: FaderVars = { '--len': `${size}px` }
+  const trackStyle: FaderVars = { '--p': `${fraction * 100}%` }
+
+  function formatValue(next: number): ReactNode {
+    if (format) {
+      return format(next)
+    }
+
+    if (isPercent) {
+      return `${next}%`
+    }
+
+    return audioDb(next, min)
+  }
+
+  const formatted = formatValue(value)
+
+  function commit(next: number): void {
+    const snapped = audioSnap(next, min, max, step)
+
+    if (snapped === value) {
+      return
+    }
+
+    setValue(snapped)
+    onChange?.(snapped)
+  }
+
+  function getPosition(event: PointerEvent<HTMLDivElement>): number {
+    const rect = event.currentTarget.getBoundingClientRect()
+
+    if (isVertical) {
+      return 1 - (event.clientY - rect.top) / rect.height
+    }
+
+    return (event.clientX - rect.left) / rect.width
+  }
+
+  function onPointerDown(event: PointerEvent<HTMLDivElement>): void {
+    const isNotPrimary = event.button !== 0
+
+    if (disabled || isNotPrimary) {
+      return
+    }
+
+    event.currentTarget.setPointerCapture(event.pointerId)
+
+    const isOnCap = event.target instanceof Element
+      && event.target.classList.contains('gds-fader-cap')
+    const position = getPosition(event)
+    const drag = {
+      at: position,
+      fraction: isOnCap ? fraction : position
+    }
+
+    dragRef.current = drag
+
+    if (!isOnCap) {
+      commit(audioFromFrac(drag.fraction, stops))
+    }
+  }
+
+  function onPointerMove(event: PointerEvent<HTMLDivElement>): void {
+    const drag = dragRef.current
+
+    if (!drag) {
+      return
+    }
+
+    const position = getPosition(event)
+    const scale = event.shiftKey ? 0.1 : 1
+
+    drag.fraction = audioClamp(
+      drag.fraction + (position - drag.at) * scale,
+      0,
+      1
+    )
+    drag.at = position
+    commit(audioFromFrac(drag.fraction, stops))
+  }
+
+  function onPointerEnd(): void {
+    dragRef.current = null
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
+    if (disabled) {
+      return
+    }
+
+    const next = audioKey(event, value, min, max, step)
+
+    if (next === null) {
+      return
+    }
+
+    event.preventDefault()
+    commit(next)
+  }
+
+  function onDoubleClick(): void {
+    if (!disabled) {
+      commit(initial)
+    }
+  }
+
+  function renderTick(tick: number, index: number): ReactElement {
+    const tickStyle: FaderVars = { '--p': `${audioToFrac(tick, stops) * 100}%` }
+
+    return h('span', {
+      key: index,
+      className: cx('gds-fader-tick', !isPercent && tick === 0 && 'is-zero'),
+      style: tickStyle
+    },
+      h('span', null, getFaderTickLabel(tick, min, isPercent)),
+      h('i')
+    )
+  }
+
+  const meter = meterValue != null && h(Meter, {
+    label: t('fader.level', { label: label || t('fader.label') }),
+    length: size,
+    orientation: isVertical ? 'vertical' : 'horizontal',
+    unit: 'db',
+    ...meterProps,
+    value: meterValue
+  })
+
+  return h('div', {
+    className: cx(
+      'gds-fader',
+      isVertical ? 'gds-fader--v' : 'gds-fader--h',
+      disabled && 'is-disabled',
+      className
+    )
+  },
+    h('div', {
+      className: 'gds-fader-body',
+      style: bodyStyle
+    },
       h('div', {
-        ref: track, role: 'slider', tabIndex: p.disabled ? -1 : 0, className: 'gds-fader-track',
-        id: p.id, 'aria-label': p.label || t('fader.volume'), 'aria-orientation': vert ? 'vertical' : 'horizontal',
-        'aria-valuemin': min, 'aria-valuemax': max, 'aria-valuenow': value, 'aria-valuetext': String(fmt(value)),
-        'aria-disabled': p.disabled || undefined,
+        'aria-hidden': true,
+        className: 'gds-fader-scale'
+      },
+        stops.map(renderTick)
+      ),
+      h('div', {
+        'aria-disabled': disabled || undefined,
+        'aria-label': label || t('fader.volume'),
+        'aria-orientation': isVertical ? 'vertical' : 'horizontal',
+        'aria-valuemax': max,
+        'aria-valuemin': min,
+        'aria-valuenow': value,
+        'aria-valuetext': String(formatted),
+        className: 'gds-fader-track',
+        id,
+        role: 'slider',
         style: trackStyle,
-        onPointerDown: (e) => {
-          if (p.disabled || e.button !== 0) return;
-          e.currentTarget.setPointerCapture(e.pointerId);
-          const onCap = e.target instanceof Element && e.target.classList.contains('gds-fader-cap');
-          const d = { at: at(e), fr: onCap ? fr : at(e) };
-          drag.current = d;
-          if (!onCap) commit(audioFromFrac(d.fr, stops));
-        },
-        onPointerMove: (e) => {
-          const d = drag.current;
-          if (!d) return;
-          const a = at(e);
-          d.fr = audioClamp(d.fr + (a - d.at) * (e.shiftKey ? 0.1 : 1), 0, 1);
-          d.at = a;
-          commit(audioFromFrac(d.fr, stops));
-        },
-        onPointerUp: () => { drag.current = null; },
-        onPointerCancel: () => { drag.current = null; },
-        onKeyDown: (e) => {
-          if (p.disabled) return;
-          const v = audioKey(e, value, min, max, step);
-          if (v == null) return;
-          e.preventDefault();
-          commit(v);
-        },
-        onDoubleClick: () => { if (!p.disabled) commit(def); }
-      }, h('span', { className: 'gds-fader-cap' })),
-      meter),
-    p.showValue !== false && h('output', { className: 'gds-fader-val' }, fmt(value)));
+        tabIndex: disabled ? -1 : 0,
+        onDoubleClick,
+        onKeyDown,
+        onPointerCancel: onPointerEnd,
+        onPointerDown,
+        onPointerMove,
+        onPointerUp: onPointerEnd
+      },
+        h('span', { className: 'gds-fader-cap' })
+      ),
+      meter
+    ),
+    shouldShowValue && h('output', { className: 'gds-fader-val' },
+      formatted
+    )
+  )
 }
 
-export { Fader };
+export { Fader }

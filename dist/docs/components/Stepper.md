@@ -8,14 +8,14 @@ Props:
 
 ```ts
 export interface StepperProps {
-  steps: StepperStep[];
+  className?: string;
   /** Index of the current step. Earlier steps are complete. */
   current: number;
+  label?: string;
   orientation?: 'horizontal' | 'vertical';
+  steps: StepperStep[];
   /** Called with the index of a completed step; only completed steps are clickable. */
   onStepClick?: (index: number) => void;
-  label?: string;
-  className?: string;
 }
 ```
 

@@ -1,326 +1,726 @@
-import { cx } from '../../core/lib/utils';
-import { Field } from './field';
-import type { FieldTexts } from './field';
-import { FormCtx, useFormField } from './forms';
-import type { FormEntry, FormRules, FormValidateResult, FormValues } from './forms';
-import { useControlled } from './hooks';
-import { useT } from './i18n';
-import { React, h, useId, useRef, useState } from './react';
-import type { ChangeEvent, ChangeEventHandler, CSSProperties, FocusEvent, FocusEventHandler, ForwardedRef, HTMLAttributes, InputHTMLAttributes, KeyboardEvent, KeyboardEventHandler, MouseEvent, ReactElement, ReactNode } from 'react';
+import { cx } from '../../core/lib/utils'
+import { Field } from './field'
+import type { FieldTexts } from './field'
+import { FormCtx, useFormField } from './forms'
+import type { FormEntry, FormRules, FormValidateResult, FormValues } from './forms'
+import { useControlled } from './hooks'
+import { useT } from './i18n'
+import { React, h, useId, useRef, useState } from './react'
+import type {
+  ChangeEvent,
+  ChangeEventHandler,
+  CSSProperties,
+  FocusEvent,
+  FocusEventHandler,
+  ForwardedRef,
+  ForwardRefExoticComponent,
+  HTMLAttributes,
+  InputHTMLAttributes,
+  KeyboardEvent,
+  KeyboardEventHandler,
+  MouseEvent,
+  PropsWithoutRef,
+  ReactElement,
+  ReactNode,
+  RefAttributes
+} from 'react'
 
-export type InputSize = 'sm' | 'md' | 'lg';
+export type InputSize = 'sm' | 'md' | 'lg'
 
 /** Props every Input variation takes at the top level. `V` is the value type, `E` the native element. */
 export interface InputCommonProps<V, E extends HTMLElement> extends FieldTexts {
-  id?: string;
+  'aria-label'?: string
+  autoComplete?: string
+  autoFocus?: boolean
+  /** Goes to the outer wrapper */
+  className?: string
+  'data-testid'?: string
+  defaultValue?: V
+  disabled?: boolean
+  id?: string
+  /**
+   * Value locked: no edit border, neutral background.
+   * Still focusable, selectable and submitted; ignores every change.
+   */
+  locked?: boolean
   /** Binds the field to Form and to a plain HTML form */
-  name?: string;
-  /** Controls the field. Without it the field keeps its own state from `defaultValue`. */
-  value?: V;
-  defaultValue?: V;
-  onValueChange?: (value: V) => void;
-  onBlur?: FocusEventHandler<E>;
-  onFocus?: FocusEventHandler<E>;
-  onKeyDown?: KeyboardEventHandler<E>;
-  placeholder?: string;
-  required?: boolean;
-  /** Inside a Form, with a `name`: returns the error message or nothing when valid, and may return a promise (it runs 300ms after the last change, at once on blur and submit). Ignored outside a Form. */
-  validate?: (value: V, values: FormValues) => FormValidateResult | Promise<FormValidateResult>;
-  disabled?: boolean;
-  /** Value locked: no edit border, neutral background. Still focusable, selectable and submitted; ignores every change. */
-  locked?: boolean;
-  autoFocus?: boolean;
-  autoComplete?: string;
+  name?: string
+  placeholder?: string
+  required?: boolean
   /** Same scale as Button. `md` follows the density. */
-  size?: InputSize;
+  size?: InputSize
   /** Goes to the outer wrapper */
-  className?: string;
-  /** Goes to the outer wrapper */
-  style?: CSSProperties;
-  'aria-label'?: string;
-  'data-testid'?: string;
+  style?: CSSProperties
+  /**
+   * Inside a Form, with a `name`: returns the error message or nothing when valid, and may return a promise
+   * (it runs 300ms after the last change, at once on blur and submit). Ignored outside a Form.
+   */
+  validate?: (value: V, values: FormValues) => FormValidateResult | Promise<FormValidateResult>
+  /** Controls the field. Without it the field keeps its own state from `defaultValue`. */
+  value?: V
+  onBlur?: FocusEventHandler<E>
+  onFocus?: FocusEventHandler<E>
+  onKeyDown?: KeyboardEventHandler<E>
+  onValueChange?: (value: V) => void
 }
 
 /** Adornments of the variations that draw a text box */
 export interface InputAffixProps {
-  prefix?: ReactNode;
-  suffix?: ReactNode;
+  prefix?: ReactNode
+  suffix?: ReactNode
 }
 
 /**
  * `X` holds the props of one variation (they may replace common ones). `N` is the native attributes of the element:
  * `nativeProps` omits every top-level key, so repeating a top-level prop inside it is a type error.
  */
-export type InputBaseProps<V, E extends HTMLElement, X extends object = Record<never, never>, N extends object = HTMLAttributes<E>> =
-  Omit<InputCommonProps<V, E>, keyof X> & X & {
-    /** Rare native props: inputMode, enterKeyHint, pattern, form, tabIndex, other aria-* and data-*... */
-    nativeProps?: Omit<N, keyof InputCommonProps<V, E> | keyof X | 'value' | 'defaultValue' | 'onChange' | 'prefix' | 'suffix' | 'readOnly' | 'checked' | 'defaultChecked' | 'children' | 'dangerouslySetInnerHTML'>;
-  };
-
-/** Text variations also take the native change event */
-export type InputTextProps<E extends HTMLElement, X extends object = Record<never, never>, N extends object = HTMLAttributes<E>> =
-  InputBaseProps<string, E, X & { onChange?: ChangeEventHandler<E> }, N>;
-
-/** Native attributes of the text input variations (the element type is fixed by each variation) */
-export type InputTextNative = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>;
-
-interface InputEvents<E extends HTMLElement> {
-  onBlur: FocusEvent<E>;
-  onFocus: FocusEvent<E>;
-  onKeyDown: KeyboardEvent<E>;
-  onChange: ChangeEvent<E>;
-  onClick: MouseEvent<E>;
+export type InputBaseProps<
+  V,
+  E extends HTMLElement,
+  X extends object = Record<never, never>,
+  N extends object = HTMLAttributes<E>
+> = Omit<InputCommonProps<V, E>, keyof X> & X & {
+  /** Rare native props: inputMode, enterKeyHint, pattern, form, tabIndex, other aria-* and data-*... */
+  nativeProps?: Omit<
+    N,
+    | keyof InputCommonProps<V, E>
+    | keyof X
+    | 'checked'
+    | 'children'
+    | 'dangerouslySetInnerHTML'
+    | 'defaultChecked'
+    | 'defaultValue'
+    | 'onChange'
+    | 'prefix'
+    | 'readOnly'
+    | 'suffix'
+    | 'value'
+  >
 }
 
-type InputHandlerName = keyof InputEvents<HTMLElement>;
+/** Text variations also take the native change event */
+export type InputTextProps<
+  E extends HTMLElement,
+  X extends object = Record<never, never>,
+  N extends object = HTMLAttributes<E>
+> = InputBaseProps<string, E, X & { onChange?: ChangeEventHandler<E> }, N>
 
-type InputHandlers<E extends HTMLElement> = { [K in InputHandlerName]?: (e: InputEvents<E>[K]) => void };
+/** Native attributes of the text input variations (the element type is fixed by each variation) */
+export type InputTextNative = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>
+
+interface InputEvents<E extends HTMLElement> {
+  onBlur: FocusEvent<E>
+  onChange: ChangeEvent<E>
+  onClick: MouseEvent<E>
+  onFocus: FocusEvent<E>
+  onKeyDown: KeyboardEvent<E>
+}
+
+type InputHandlerName = keyof InputEvents<HTMLElement>
+
+type InputHandlers<E extends HTMLElement> = {
+  [K in InputHandlerName]?: (event: InputEvents<E>[K]) => void
+}
+
+export interface InputHostNativeProps<E extends HTMLElement> extends InputHandlers<E> {
+  'aria-describedby'?: string
+}
+
+export interface InputHostExtras<E extends HTMLElement> {
+  formEntry?: FormEntry
+  max?: number | string
+  maxLength?: number
+  min?: number | string
+  minLength?: number
+  nativeProps?: InputHostNativeProps<E>
+}
 
 /** The props the helpers of this file read, on top of InputCommonProps. A variation passes its own props. */
-export type InputHost<V, E extends HTMLElement> = InputCommonProps<V, E> & InputAffixProps & InputHandlers<E> & {
-  nativeProps?: InputHandlers<E> & { 'aria-describedby'?: string };
-  maxLength?: number;
-  minLength?: number;
-  min?: number | string;
-  max?: number | string;
-  formEntry?: FormEntry;
-};
+export type InputHost<V, E extends HTMLElement> =
+  & InputCommonProps<V, E>
+  & InputAffixProps
+  & InputHandlers<E>
+  & InputHostExtras<E>
 
-type InputWrapProps = Pick<InputCommonProps<unknown, HTMLElement>, 'label' | 'hint' | 'error' | 'style' | 'size' | 'locked' | 'className'>;
+type InputWrapProps = Pick<
+  InputCommonProps<unknown, HTMLElement>,
+  'className' | 'error' | 'hint' | 'label' | 'locked' | 'size' | 'style'
+>
 
-type InputAttrs = Record<string, unknown>;
+type InputAttrs = Record<string, unknown>
 
 /** Where a text variation hands its state to the lead, trail and keydown hooks of inputText. */
 export interface InputTextCtx {
-  value: string;
-  set: (value: string) => void;
-  focus: () => void;
+  focus: () => void
+  set: (value: string) => void
+  value: string
 }
 
 export interface InputTextConfig<E extends HTMLInputElement | HTMLTextAreaElement> {
-  tag?: 'input' | 'textarea';
   /** Default attributes of the element */
-  attrs?: InputAttrs;
-  cls?: string;
-  wrap?: string;
+  attrs?: InputAttrs
   /** Format check: false shows `message` once the field is blurred */
-  check?: (value: string) => boolean;
-  message?: string;
-  lead?: (ctx: InputTextCtx) => ReactNode;
-  trail?: (ctx: InputTextCtx) => ReactNode;
-  keydown?: (e: KeyboardEvent<E>, ctx: InputTextCtx) => void;
+  check?: (value: string) => boolean
+  cls?: string
+  keydown?: (event: KeyboardEvent<E>, ctx: InputTextCtx) => void
+  lead?: (ctx: InputTextCtx) => ReactNode
+  message?: string
+  tag?: 'input' | 'textarea'
+  trail?: (ctx: InputTextCtx) => ReactNode
+  wrap?: string
 }
 
 export interface InputFieldConfig<V, P> {
   /** The empty value (or a function of the props) a Form starts the field with */
-  empty?: V | ((p: P) => V);
+  empty?: V | ((props: P) => V)
   /** A control without typing, whose error shows on change */
-  pick?: boolean;
+  pick?: boolean
 }
 
-function inputId(p: { id?: string }): string {
-  const auto = useId();
-  return p.id || auto;
+export interface InputGroupOption<T> {
+  disabled?: boolean
+  value: T
 }
 
-function inputDefined(o: InputAttrs): InputAttrs {
-  const r: InputAttrs = {};
-  for (const k in o) { if (o[k] !== undefined) r[k] = o[k]; }
-  return r;
+export interface InputRuleProps<V> {
+  max?: number | string
+  maxLength?: number
+  min?: number | string
+  minLength?: number
+  required?: boolean | string
+  validate?: (value: V, values: FormValues) => FormValidateResult | Promise<FormValidateResult>
+}
+
+function inputId(props: { id?: string }): string {
+  const autoId = useId()
+
+  return props.id || autoId
+}
+
+function inputDefined(source: InputAttrs): InputAttrs {
+  const result: InputAttrs = {}
+
+  for (const [key, value] of Object.entries(source)) {
+    if (value !== undefined) {
+      result[key] = value
+    }
+  }
+
+  return result
 }
 
 // Calls the nativeProps handler, then the top-level one, for components that own the event.
-function inputCall<V, E extends HTMLElement, K extends InputHandlerName>(p: InputHost<V, E>, name: K, e: InputEvents<E>[K]): void {
-  const top: InputHandlers<E> = p, native: InputHandlers<E> = p.nativeProps || {};
-  const n = native[name], own = top[name];
-  if (n) n(e);
-  if (own) own(e);
+function inputCall<V, E extends HTMLElement, K extends InputHandlerName>(
+  props: InputHost<V, E>,
+  name: K,
+  event: InputEvents<E>[K]
+): void {
+  const top: InputHandlers<E> = props
+  const native: InputHandlers<E> = props.nativeProps ?? {}
+  const nativeHandler = native[name]
+  const ownHandler = top[name]
+
+  if (nativeHandler) {
+    nativeHandler(event)
+  }
+
+  if (ownHandler) {
+    ownHandler(event)
+  }
 }
 
-function inputBoth<V, E extends HTMLElement, K extends InputHandlerName>(p: InputHost<V, E>, name: K): ((e: InputEvents<E>[K]) => void) | undefined {
-  const top: InputHandlers<E> = p, native: InputHandlers<E> = p.nativeProps || {};
-  if (!top[name] && !native[name]) return undefined;
-  return function (e) { inputCall(p, name, e); };
+function inputBoth<V, E extends HTMLElement, K extends InputHandlerName>(
+  props: InputHost<V, E>,
+  name: K
+): ((event: InputEvents<E>[K]) => void) | undefined {
+  const top: InputHandlers<E> = props
+  const native: InputHandlers<E> = props.nativeProps ?? {}
+
+  if (!top[name] && !native[name]) {
+    return undefined
+  }
+
+  function onEvent(event: InputEvents<E>[K]): void {
+    inputCall(props, name, event)
+  }
+
+  return onEvent
 }
 
 // Handler that runs the nativeProps one first and skips fn when it called preventDefault.
-function inputChain<V, E extends HTMLElement, K extends InputHandlerName>(p: InputHost<V, E>, name: K, fn: (e: InputEvents<E>[K]) => void): (e: InputEvents<E>[K]) => void {
-  const native: InputHandlers<E> = p.nativeProps || {};
-  return function (e) {
-    const n = native[name];
-    if (n) n(e);
-    if (!e.defaultPrevented) fn(e);
-  };
+function inputChain<V, E extends HTMLElement, K extends InputHandlerName>(
+  props: InputHost<V, E>,
+  name: K,
+  fn: (event: InputEvents<E>[K]) => void
+): (event: InputEvents<E>[K]) => void {
+  const native: InputHandlers<E> = props.nativeProps ?? {}
+
+  function onEvent(event: InputEvents<E>[K]): void {
+    const nativeHandler = native[name]
+
+    if (nativeHandler) {
+      nativeHandler(event)
+    }
+
+    if (!event.defaultPrevented) {
+      fn(event)
+    }
+  }
+
+  return onEvent
 }
 
-const INPUT_KEYS_MOVE = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown', ' '];
+const INPUT_KEYS_MOVE = [
+  'ArrowUp',
+  'ArrowDown',
+  'ArrowLeft',
+  'ArrowRight',
+  'Home',
+  'End',
+  'PageUp',
+  'PageDown',
+  ' '
+]
 
-// Blocks the keys that change the value of a locked control, and nothing else (copy, find, reload, Tab, Escape and Enter go through).
-function inputLockKeys(e: KeyboardEvent<HTMLElement>, typeahead?: boolean): void {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (INPUT_KEYS_MOVE.indexOf(e.key) >= 0 || (typeahead && e.key.length === 1)) e.preventDefault();
+// Blocks the keys that change the value of a locked control, and nothing else
+// (copy, find, reload, Tab, Escape and Enter go through).
+function inputLockKeys(event: KeyboardEvent<HTMLElement>, hasTypeahead?: boolean): void {
+  if (event.ctrlKey || event.metaKey || event.altKey) {
+    return
+  }
+
+  const isMoveKey = INPUT_KEYS_MOVE.includes(event.key)
+  const isTypeKey = Boolean(hasTypeahead) && event.key.length === 1
+
+  if (isMoveKey || isTypeKey) {
+    event.preventDefault()
+  }
 }
 
 // Ids of the hint or error text plus the ones passed in nativeProps, space separated, no duplicates.
-function inputDescribedBy<V, E extends HTMLElement>(p: InputHost<V, E>, id: string): string | undefined {
-  const ids: string[] = [];
-  ((p.nativeProps && p.nativeProps['aria-describedby']) || '').split(/\s+/).concat((p.error || p.hint) ? [id + '-d'] : []).forEach(function (x) {
-    if (x && ids.indexOf(x) < 0) ids.push(x);
-  });
-  return ids.length ? ids.join(' ') : undefined;
+function inputDescribedBy<V, E extends HTMLElement>(
+  props: InputHost<V, E>,
+  id: string
+): string | undefined {
+  const nativeIds = props.nativeProps?.['aria-describedby'] ?? ''
+  const hasDescription = Boolean(props.error || props.hint)
+  const ownIds = hasDescription ? [id + '-d'] : []
+  const ids: string[] = []
+
+  for (const item of nativeIds.split(/\s+/).concat(ownIds)) {
+    if (item && !ids.includes(item)) {
+      ids.push(item)
+    }
+  }
+
+  if (ids.length === 0) {
+    return undefined
+  }
+
+  return ids.join(' ')
 }
 
 // Native attributes of the field element. Later sources win: defaults, then nativeProps, then the top-level props.
-function inputAttrs<V, E extends HTMLElement>(p: InputHost<V, E>, id: string, defaults?: InputAttrs): InputAttrs {
+function inputAttrs<V, E extends HTMLElement>(
+  props: InputHost<V, E>,
+  id: string,
+  defaults?: InputAttrs
+): InputAttrs {
+  const describedBy = inputDescribedBy(props, id)
+  const onBlur = inputBoth(props, 'onBlur')
+  const onFocus = inputBoth(props, 'onFocus')
+  const onKeyDown = inputBoth(props, 'onKeyDown')
+  const defined = inputDefined({
+    'aria-describedby': describedBy,
+    'aria-invalid': props.error ? true : undefined,
+    'aria-label': props['aria-label'],
+    'aria-readonly': props.locked || undefined,
+    autoComplete: props.autoComplete,
+    autoFocus: props.autoFocus,
+    'data-testid': props['data-testid'],
+    disabled: props.disabled || undefined,
+    id,
+    maxLength: props.maxLength,
+    minLength: props.minLength,
+    name: props.name,
+    placeholder: props.placeholder,
+    readOnly: props.locked || undefined,
+    required: props.required || undefined,
+    onBlur,
+    onFocus,
+    onKeyDown
+  })
+
   return {
-    ...defaults, ...p.nativeProps, ...inputDefined({
-      id: id, name: p.name, placeholder: p.placeholder, autoFocus: p.autoFocus, autoComplete: p.autoComplete,
-      maxLength: p.maxLength, minLength: p.minLength,
-      required: p.required || undefined,
-      disabled: p.disabled || undefined,
-      readOnly: p.locked || undefined, 'aria-readonly': p.locked || undefined,
-      'aria-label': p['aria-label'], 'data-testid': p['data-testid'],
-      'aria-invalid': p.error ? true : undefined,
-      'aria-describedby': inputDescribedBy(p, id),
-      onBlur: inputBoth(p, 'onBlur'), onFocus: inputBoth(p, 'onFocus'), onKeyDown: inputBoth(p, 'onKeyDown')
-    })
-  };
+    ...defaults,
+    ...props.nativeProps,
+    ...defined
+  }
 }
 
-// Attributes of a fieldset that holds native inputs (radio, choice cards). The inputs take the focus, so autoFocus and the text-only attributes stay off it.
-function inputGroupAttrs<V, E extends HTMLElement>(p: InputHost<V, E>, id: string): InputAttrs {
+// Attributes of a fieldset that holds native inputs (radio, choice cards).
+// The inputs take the focus, so autoFocus and the text-only attributes stay off it.
+function inputGroupAttrs<V, E extends HTMLElement>(
+  props: InputHost<V, E>,
+  id: string
+): InputAttrs {
   return {
-    ...inputAttrs(p, id),
-    name: undefined, placeholder: undefined, autoComplete: undefined, autoFocus: undefined, required: undefined, readOnly: undefined,
-    'aria-readonly': undefined
-  };
+    ...inputAttrs(props, id),
+    'aria-readonly': undefined,
+    autoComplete: undefined,
+    autoFocus: undefined,
+    name: undefined,
+    placeholder: undefined,
+    readOnly: undefined,
+    required: undefined
+  }
 }
 
 // Index of the option that takes the tab stop: the selected one, else the first enabled one.
-function inputGroupStop<T>(opts: { value: T; disabled?: boolean }[], isOn: (value: T) => boolean): number {
-  let first = -1;
-  for (let i = 0; i < opts.length; i++) {
-    if (opts[i].disabled) continue;
-    if (isOn(opts[i].value)) return i;
-    if (first < 0) first = i;
+function inputGroupStop<T>(
+  options: InputGroupOption<T>[],
+  isOn: (value: T) => boolean
+): number {
+  let first = -1
+
+  for (let index = 0; index < options.length; index++) {
+    const option = options[index]
+
+    if (!option.disabled) {
+      if (isOn(option.value)) {
+        return index
+      }
+
+      if (first < 0) {
+        first = index
+      }
+    }
   }
-  return first;
+
+  return first
 }
 
 // Label, hint and error around a control, with className and style on the outer wrapper.
-function inputWrap(p: InputWrapProps, id: string, body: ReactNode, cls?: string): ReactElement {
+function inputWrap(
+  props: InputWrapProps,
+  id: string,
+  body: ReactNode,
+  cls?: string
+): ReactElement {
   return h(Field, {
-    id: id, label: p.label, hint: p.hint, error: p.error, style: p.style,
-    className: cx(cls, p.size === 'sm' && 'gds-size-sm', p.size === 'lg' && 'gds-size-lg', p.locked && 'is-locked', p.className)
-  }, body);
+    className: cx(
+      cls,
+      props.size === 'sm' && 'gds-size-sm',
+      props.size === 'lg' && 'gds-size-lg',
+      props.locked && 'is-locked',
+      props.className
+    ),
+    error: props.error,
+    hint: props.hint,
+    id,
+    label: props.label,
+    style: props.style
+  },
+    body
+  )
 }
 
-function inputAddon(node: ReactNode): ReactElement { return h('span', { className: 'gds-addon' }, node); }
+function inputAddon(node: ReactNode): ReactElement {
+  return h('span', { className: 'gds-addon' }, node)
+}
 
 // Joins prefix, suffix and extra nodes to a control.
-function inputBox(p: InputAffixProps, control: ReactNode, lead?: ReactNode, trail?: ReactNode): ReactNode {
-  const l = p.prefix ? inputAddon(p.prefix) : lead, r = p.suffix ? inputAddon(p.suffix) : null;
-  if (!l && !r && !trail) return control;
-  return h('div', { className: 'gds-affix' }, l, control, r, trail);
+function inputBox(
+  props: InputAffixProps,
+  control: ReactNode,
+  lead?: ReactNode,
+  trail?: ReactNode
+): ReactNode {
+  const left = props.prefix ? inputAddon(props.prefix) : lead
+  const right = props.suffix ? inputAddon(props.suffix) : null
+
+  if (!left && !right && !trail) {
+    return control
+  }
+
+  return h('div', { className: 'gds-affix' },
+    left,
+    control,
+    right,
+    trail
+  )
 }
 
 // Hidden native input so a plain HTML form submits the value of a custom widget (an array makes one input per item).
-function inputHidden(name: string | undefined, value: unknown, disabled?: boolean): ReactElement[] | null {
-  if (!name) return null;
-  return (Array.isArray(value) ? value : [value]).map(function (v, i) {
-    return h('input', { key: i, type: 'hidden', name: name, value: v == null ? '' : String(v), disabled: disabled || undefined });
-  });
+function inputHidden(
+  name: string | undefined,
+  value: unknown,
+  isDisabled?: boolean
+): ReactElement[] | null {
+  if (!name) {
+    return null
+  }
+
+  const values = Array.isArray(value) ? value : [value]
+
+  return values.map((item, index) => {
+    return h('input', {
+      key: index,
+      disabled: isDisabled || undefined,
+      name,
+      type: 'hidden',
+      value: item == null ? '' : String(item)
+    })
+  })
 }
 
 // One stable ref callback that fills both the forwarded ref and an internal one.
-function inputRef<E extends HTMLElement>(ref: ForwardedRef<E> | undefined, own: { current: E | null }): (el: E | null) => void {
-  return React.useCallback(function (el: E | null) {
-    own.current = el;
-    if (typeof ref === 'function') ref(el);
-    else if (ref) ref.current = el;
-  }, [ref]);
+function inputRef<E extends HTMLElement>(
+  ref: ForwardedRef<E> | undefined,
+  own: { current: E | null }
+): (element: E | null) => void {
+  return React.useCallback((element: E | null) => {
+    own.current = element
+
+    if (typeof ref === 'function') {
+      ref(element)
+    } else if (ref) {
+      ref.current = element
+    }
+  }, [ref])
 }
 
-// Shared body of the text variations. cfg: tag, attrs (defaults), cls, wrap, check + message, lead(ctx), trail(ctx), keydown(e, ctx).
-function inputText<E extends HTMLInputElement | HTMLTextAreaElement>(p: InputHost<string, E>, ref: ForwardedRef<E>, cfg: InputTextConfig<E>): ReactElement {
-  const id = inputId(p);
-  const vs = useControlled(p.value, p.defaultValue == null ? '' : p.defaultValue), value = vs[0], setValue = vs[1];
-  const bs = useState(false), blurred = bs[0], setBlurred = bs[1];
-  const own = useRef<E | null>(null), setRef = inputRef(ref, own);
-  const bad = cfg.check && value && !p.locked && !cfg.check(value) ? cfg.message : '';
-  inputReport(p, bad);
-  const q = bad && blurred && !p.error ? { ...p, error: bad } : p;
-  const ctx: InputTextCtx = {
-    value: value,
-    set: function (v) { setValue(v); if (p.onValueChange) p.onValueChange(v); },
-    focus: function () { if (own.current) own.current.focus(); }
-  };
-  const el = h(cfg.tag || 'input', {
-    ...inputAttrs(q, id, cfg.attrs),
-    ref: setRef, value: value, className: cx('gds-input', cfg.cls),
-    onChange: function (e: ChangeEvent<E>) {
-      if (p.locked) return;
-      setValue(e.target.value);
-      inputCall(p, 'onChange', e);
-      if (p.onValueChange) p.onValueChange(e.target.value);
-    },
-    onBlur: function (e: FocusEvent<E>) { setBlurred(true); inputCall(p, 'onBlur', e); },
-    onKeyDown: function (e: KeyboardEvent<E>) {
-      inputCall(p, 'onKeyDown', e);
-      if (cfg.keydown && !p.locked && !p.disabled) cfg.keydown(e, ctx);
+// Shared body of the text variations.
+// config: tag, attrs (defaults), cls, wrap, check + message, lead(ctx), trail(ctx), keydown(e, ctx).
+function inputText<E extends HTMLInputElement | HTMLTextAreaElement>(
+  props: InputHost<string, E>,
+  ref: ForwardedRef<E>,
+  config: InputTextConfig<E>
+): ReactElement {
+  const {
+    check,
+    keydown,
+    lead,
+    tag: tagProp,
+    trail
+  } = config
+  const tag = tagProp || 'input'
+  const id = inputId(props)
+  const [value, setValue] = useControlled(props.value, props.defaultValue ?? '')
+  const [isBlurred, setIsBlurred] = useState(false)
+  const ownRef = useRef<E | null>(null)
+  const setRef = inputRef(ref, ownRef)
+  const isFormatBad = Boolean(check && value && !props.locked && !check(value))
+  const message = isFormatBad ? config.message : ''
+  const hasFormatError = Boolean(message) && isBlurred && !props.error
+
+  inputReport(props, message)
+
+  const hostProps = hasFormatError ? { ...props, error: message } : props
+  const attrs = inputAttrs(hostProps, id, config.attrs)
+
+  function setText(next: string): void {
+    setValue(next)
+
+    if (props.onValueChange) {
+      props.onValueChange(next)
     }
-  });
-  const body = cfg.tag === 'textarea' ? el : inputBox(q, el, cfg.lead && cfg.lead(ctx), cfg.trail && cfg.trail(ctx));
-  return inputWrap(q, id, body, cfg.wrap);
+  }
+
+  function focusInput(): void {
+    if (ownRef.current) {
+      ownRef.current.focus()
+    }
+  }
+
+  const context: InputTextCtx = {
+    focus: focusInput,
+    set: setText,
+    value
+  }
+
+  function onChange(event: ChangeEvent<E>): void {
+    if (props.locked) {
+      return
+    }
+
+    setValue(event.target.value)
+    inputCall(props, 'onChange', event)
+
+    if (props.onValueChange) {
+      props.onValueChange(event.target.value)
+    }
+  }
+
+  function onBlur(event: FocusEvent<E>): void {
+    setIsBlurred(true)
+    inputCall(props, 'onBlur', event)
+  }
+
+  function onKeyDown(event: KeyboardEvent<E>): void {
+    inputCall(props, 'onKeyDown', event)
+
+    if (keydown && !props.locked && !props.disabled) {
+      keydown(event, context)
+    }
+  }
+
+  const element = h(tag, {
+    ...attrs,
+    ref: setRef,
+    className: cx('gds-input', config.cls),
+    value,
+    onBlur,
+    onChange,
+    onKeyDown
+  })
+
+  if (tag === 'textarea') {
+    return inputWrap(hostProps, id, element, config.wrap)
+  }
+
+  const body = inputBox(hostProps, element, lead?.(context), trail?.(context))
+
+  return inputWrap(hostProps, id, body, config.wrap)
+}
+
+function isInputRuleSet(value: unknown): boolean {
+  return value != null && value !== false
 }
 
 // Field rules a variation exposes through its own props.
-function inputRules<V>(p: { required?: boolean | string; minLength?: number; maxLength?: number; min?: number | string; max?: number | string; validate?: (value: V, values: FormValues) => FormValidateResult | Promise<FormValidateResult> }): FormRules {
-  const r: FormRules = {};
-  function on(v: unknown) { return v != null && v !== false; }
-  if (on(p.required)) r.required = p.required;
-  if (on(p.minLength)) r.minLength = p.minLength;
-  if (on(p.maxLength)) r.maxLength = p.maxLength;
-  if (on(p.min)) r.min = p.min;
-  if (on(p.max)) r.max = p.max;
-  if (on(p.validate)) r.validate = p.validate as FormRules['validate'];
-  return r;
+function inputRules<V>(props: InputRuleProps<V>): FormRules {
+  const rules: FormRules = {}
+
+  if (isInputRuleSet(props.required)) {
+    rules.required = props.required
+  }
+
+  if (isInputRuleSet(props.minLength)) {
+    rules.minLength = props.minLength
+  }
+
+  if (isInputRuleSet(props.maxLength)) {
+    rules.maxLength = props.maxLength
+  }
+
+  if (isInputRuleSet(props.min)) {
+    rules.min = props.min
+  }
+
+  if (isInputRuleSet(props.max)) {
+    rules.max = props.max
+  }
+
+  if (isInputRuleSet(props.validate)) {
+    rules.validate = props.validate as FormRules['validate']
+  }
+
+  return rules
 }
 
 // A variation tells the Form about its own format check (email, url, mask) so submit can stop on it.
-function inputReport<V, E extends HTMLElement>(p: InputHost<V, E>, message?: string): void {
-  if (p.formEntry) p.formEntry.builtin = message || '';
+function inputReport<V, E extends HTMLElement>(
+  props: InputHost<V, E>,
+  message?: string
+): void {
+  if (props.formEntry) {
+    props.formEntry.builtin = message || ''
+  }
 }
 
 // Wraps the render function of a variation so that, inside a Form, a field with a `name` registers itself by name.
-// cfg.empty: the empty value (or a function of the props); cfg.pick: a control without typing, whose error shows on change.
+// config.empty: the empty value (or a function of the props); config.pick: a control without typing, whose error
+// shows on change.
 // Outside a Form, or without a name, the variation renders as it is.
-function inputField<V, E extends HTMLElement, P extends InputHost<V, E>>(render: (p: P, ref: ForwardedRef<E>) => ReactElement, cfg?: InputFieldConfig<V, P>) {
-  const o = cfg || {};
-  const empty = o.empty;
+function inputField<V, E extends HTMLElement, P extends InputHost<V, E>>(
+  render: (props: P, ref: ForwardedRef<E>) => ReactElement,
+  config?: InputFieldConfig<V, P>
+): ForwardRefExoticComponent<PropsWithoutRef<P> & RefAttributes<E>> {
+  const { empty, pick } = config || {}
   // forwardRef hands the render function the props without ref; P has none.
-  const Plain = React.forwardRef<E, P>(function (p, ref) { return render(p as P, ref); });
-  const Bound = React.forwardRef<E, P>(function InputBound(props, ref) {
-    const p = props as P;
-    const t = useT();
-    const f = useFormField<V>({
-      name: p.name || '', id: p.id, value: p.value, defaultValue: p.defaultValue, rules: inputRules(p), label: typeof p.label === 'string' ? p.label : undefined, pick: o.pick,
-      empty: typeof empty === 'function' ? function () { return (empty as (p: P) => V)(p); } : empty
-    });
-    const q: P = {
-      ...p, id: f.id, name: f.name, value: f.value, defaultValue: undefined, validate: undefined, formEntry: f.entry,
-      error: f.error || p.error,
-      hint: f.checking ? t('form.checking', 'Checking...') : p.hint,
-      disabled: f.disabled || p.disabled,
-      onValueChange: function (v: V) { f.setValue(v); if (p.onValueChange) p.onValueChange(v); },
-      onBlur: function (e: FocusEvent<E>) { f.onBlur(); if (p.onBlur) p.onBlur(e); }
-    };
-    return render(q, ref);
-  });
-  return React.forwardRef<E, P>(function InputField(p, ref) {
-    const bound = !!React.useContext(FormCtx) && !!p.name;
-    return h(bound ? Bound : Plain, { ...p, ref: ref });
-  });
+  const Plain = React.forwardRef<E, P>((props, ref) => render(props as P, ref))
+  const Bound = React.forwardRef<E, P>(function InputBound(rawProps, ref) {
+    const props = rawProps as P
+    const t = useT()
+    const rules = inputRules(props)
+    const label = typeof props.label === 'string' ? props.label : undefined
+
+    function getEmpty(): V {
+      return (empty as (props: P) => V)(props)
+    }
+
+    const field = useFormField<V>({
+      defaultValue: props.defaultValue,
+      empty: typeof empty === 'function' ? getEmpty : empty,
+      id: props.id,
+      label,
+      name: props.name || '',
+      pick,
+      rules,
+      value: props.value
+    })
+    const hint = field.checking ? t('form.checking', 'Checking...') : props.hint
+
+    function onValueChange(value: V): void {
+      field.setValue(value)
+
+      if (props.onValueChange) {
+        props.onValueChange(value)
+      }
+    }
+
+    function onBlur(event: FocusEvent<E>): void {
+      field.onBlur()
+
+      if (props.onBlur) {
+        props.onBlur(event)
+      }
+    }
+
+    const hostProps: P = {
+      ...props,
+      defaultValue: undefined,
+      disabled: field.disabled || props.disabled,
+      error: field.error || props.error,
+      formEntry: field.entry,
+      hint,
+      id: field.id,
+      name: field.name,
+      validate: undefined,
+      value: field.value,
+      onBlur,
+      onValueChange
+    }
+
+    return render(hostProps, ref)
+  })
+
+  return React.forwardRef<E, P>(function InputField(props, ref) {
+    const isBound = Boolean(React.useContext(FormCtx)) && Boolean(props.name)
+    const Component = isBound ? Bound : Plain
+
+    return h(Component, {
+      ...props,
+      ref
+    })
+  })
 }
 
-export { inputAddon, inputAttrs, inputBox, inputCall, inputChain, inputField, inputGroupAttrs, inputGroupStop, inputHidden, inputId, inputLockKeys, inputRef, inputReport, inputText, inputWrap };
+export {
+  inputAddon,
+  inputAttrs,
+  inputBox,
+  inputCall,
+  inputChain,
+  inputField,
+  inputGroupAttrs,
+  inputGroupStop,
+  inputHidden,
+  inputId,
+  inputLockKeys,
+  inputRef,
+  inputReport,
+  inputText,
+  inputWrap
+}

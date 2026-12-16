@@ -1,53 +1,133 @@
-import { Input } from '../Input/Input';
-import { useControlled } from '../../shared/hooks';
-import { inputAttrs, inputCall, inputChain, inputField, inputId, inputLockKeys, inputWrap } from '../../shared/input';
-import type { InputBaseProps, InputTextNative } from '../../shared/input';
-import { React, h } from '../../shared/react';
-import type { CSSProperties, ForwardRefExoticComponent, KeyboardEvent, MouseEvent, ReactNode, RefAttributes } from 'react';
+import { Input } from '../Input/Input'
+import { useControlled } from '../../shared/hooks'
+import { inputAttrs, inputCall, inputChain, inputField, inputId, inputLockKeys, inputWrap } from '../../shared/input'
+import type { InputBaseProps, InputTextNative } from '../../shared/input'
+import { React, h } from '../../shared/react'
+import type {
+  ChangeEvent,
+  CSSProperties,
+  ForwardedRef,
+  ForwardRefExoticComponent,
+  KeyboardEvent,
+  MouseEvent,
+  ReactElement,
+  ReactNode,
+  RefAttributes
+} from 'react'
 
-export type InputSliderProps = InputBaseProps<number, HTMLInputElement, {
-  min?: number;
-  max?: number;
-  /** Default 1 */
-  step?: number;
-  /** Shows the value above the track, on the right. Default true. */
-  showValue?: boolean;
+export interface InputSliderOwnProps {
   /** Changes how the value is shown */
-  format?: (value: number) => ReactNode;
-}, InputTextNative>;
+  format?: (value: number) => ReactNode
+  max?: number
+  min?: number
+  /** Shows the value above the track, on the right. Default true. */
+  showValue?: boolean
+  /** Default 1 */
+  step?: number
+}
 
-const InputSlider: ForwardRefExoticComponent<InputSliderProps & RefAttributes<HTMLInputElement>> = inputField<number, HTMLInputElement, InputSliderProps>(function InputSlider(p, ref) {
-  const id = inputId(p);
-  const min = p.min == null ? 0 : p.min, max = p.max == null ? 100 : p.max;
-  const vs = useControlled(p.value, p.defaultValue == null ? min : p.defaultValue), value = vs[0], setValue = vs[1];
-  const pct = max > min ? (value - min) / (max - min) * 100 : 0;
-  const head = (p.label || p.showValue !== false) && h('div', { className: 'gds-slider-head' },
-    p.label && h('label', { className: 'gds-label', htmlFor: id }, p.label),
-    p.showValue !== false && h('output', { className: 'gds-slider-val', htmlFor: id }, p.format ? p.format(value) : value));
-  const style: CSSProperties & { '--p': string } = { '--p': pct + '%' };
-  const el = h('input', {
-    ...inputAttrs(p, id),
-    type: 'range', ref: ref, min: min, max: max, step: p.step || 1, value: value, className: 'gds-slider', style: style,
-    placeholder: undefined, autoComplete: undefined, required: undefined, readOnly: undefined,
-    'aria-valuetext': p.format ? String(p.format(value)) : undefined,
-    onChange: inputChain(p, 'onChange', function (e) {
-      if (p.locked) return;
-      const v = +e.target.value;
-      setValue(v);
-      if (p.onValueChange) p.onValueChange(v);
-    }),
-    onMouseDown: function (e: MouseEvent<HTMLInputElement>) {
-      const n = p.nativeProps && p.nativeProps.onMouseDown;
-      if (n) n(e);
-      if (!e.defaultPrevented && p.locked) { e.preventDefault(); e.currentTarget.focus(); }
-    },
-    onKeyDown: function (e: KeyboardEvent<HTMLInputElement>) {
-      inputCall(p, 'onKeyDown', e);
-      if (p.locked) inputLockKeys(e);
+export type InputSliderProps = InputBaseProps<number, HTMLInputElement, InputSliderOwnProps, InputTextNative>
+
+function getInputSliderEmpty(props: InputSliderProps): number {
+  return props.min ?? 0
+}
+
+function InputSliderField(
+  props: InputSliderProps,
+  ref: ForwardedRef<HTMLInputElement>
+): ReactElement {
+  const {
+    defaultValue,
+    format,
+    label,
+    locked,
+    max: maxProp,
+    min: minProp,
+    nativeProps,
+    showValue: showValueProp,
+    step,
+    value: controlledValue,
+    onValueChange
+  } = props
+  const max = maxProp ?? 100
+  const min = minProp ?? 0
+  const shouldShowValue = showValueProp !== false
+  const id = inputId(props)
+  const [value, setValue] = useControlled(controlledValue, defaultValue ?? min)
+  const percent = max > min ? (value - min) / (max - min) * 100 : 0
+  const style: CSSProperties & { '--p': string } = { '--p': `${percent}%` }
+  const onNativeMouseDown = nativeProps?.onMouseDown
+  const head = (label || shouldShowValue) && h('div', { className: 'gds-slider-head' },
+    label && h('label', {
+      className: 'gds-label',
+      htmlFor: id
+    }, label),
+    shouldShowValue && h('output', {
+      className: 'gds-slider-val',
+      htmlFor: id
+    }, format ? format(value) : value)
+  )
+
+  function onChange(event: ChangeEvent<HTMLInputElement>): void {
+    if (locked) {
+      return
     }
-  });
-  return inputWrap({ ...p, label: null }, id, h(React.Fragment, null, head, el));
-}, { empty: function (p) { return p.min == null ? 0 : p.min; }, pick: true });
-Input.Slider = InputSlider;
 
-export { InputSlider };
+    const next = Number(event.target.value)
+
+    setValue(next)
+    onValueChange?.(next)
+  }
+
+  function onMouseDown(event: MouseEvent<HTMLInputElement>): void {
+    onNativeMouseDown?.(event)
+
+    if (!event.defaultPrevented && locked) {
+      event.preventDefault()
+      event.currentTarget.focus()
+    }
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
+    inputCall(props, 'onKeyDown', event)
+
+    if (locked) {
+      inputLockKeys(event)
+    }
+  }
+
+  const input = h('input', {
+    ...inputAttrs(props, id),
+    ref,
+    'aria-valuetext': format ? String(format(value)) : undefined,
+    autoComplete: undefined,
+    className: 'gds-slider',
+    max,
+    min,
+    placeholder: undefined,
+    readOnly: undefined,
+    required: undefined,
+    step: step || 1,
+    style,
+    type: 'range',
+    value,
+    onChange: inputChain(props, 'onChange', onChange),
+    onKeyDown,
+    onMouseDown
+  })
+
+  return inputWrap({
+    ...props,
+    label: null
+  }, id, h(React.Fragment, null, head, input))
+}
+
+const InputSlider: ForwardRefExoticComponent<InputSliderProps & RefAttributes<HTMLInputElement>> =
+  inputField<number, HTMLInputElement, InputSliderProps>(InputSliderField, {
+    empty: getInputSliderEmpty,
+    pick: true
+  })
+
+Input.Slider = InputSlider
+
+export { InputSlider }

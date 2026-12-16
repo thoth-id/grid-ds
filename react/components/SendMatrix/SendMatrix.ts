@@ -1,141 +1,413 @@
-import { audioDb, audioSendMeter } from '../../../core/lib/audio';
-import type { IconName } from '../../../core/lib/icons';
-import { cx } from '../../../core/lib/utils';
-import { Fader } from '../Fader/Fader';
-import { IconButton } from '../IconButton/IconButton';
-import { Knob } from '../Knob/Knob';
-import { Meter } from '../Meter/Meter';
-import type { MeterValue } from '../Meter/Meter';
-import { Toggle } from '../Toggle/Toggle';
-import { useControlled } from '../../shared/hooks';
-import { useT } from '../../shared/i18n';
-import { Icon } from '../../shared/icon';
-import { h } from '../../shared/react';
-import type { CSSProperties, ReactElement, ReactNode } from 'react';
+import { audioDb, audioSendMeter } from '../../../core/lib/audio'
+import type { IconName } from '../../../core/lib/icons'
+import { cx } from '../../../core/lib/utils'
+import { Fader } from '../Fader/Fader'
+import { IconButton } from '../IconButton/IconButton'
+import { Knob } from '../Knob/Knob'
+import { Meter } from '../Meter/Meter'
+import type { MeterValue } from '../Meter/Meter'
+import { Toggle } from '../Toggle/Toggle'
+import { useControlled } from '../../shared/hooks'
+import { useT } from '../../shared/i18n'
+import { Icon } from '../../shared/icon'
+import { h } from '../../shared/react'
+import type { CSSProperties, ReactElement, ReactNode } from 'react'
 
 export interface SendMatrixRow {
-  id: string;
-  label: string;
-  icon?: IconName;
-  description?: string;
-  level?: MeterValue;
-  muted?: boolean;
+  description?: string
+  icon?: IconName
+  id: string
+  label: string
+  level?: MeterValue
+  muted?: boolean
 }
 
 export interface SendMatrixColumn {
-  id: string;
-  label: string;
-  icon?: IconName;
-  description?: string;
-  hidden?: boolean;
+  description?: string
+  hidden?: boolean
+  icon?: IconName
+  id: string
+  label: string
 }
 
-export interface SendMatrixCell { level: number; on: boolean }
+export interface SendMatrixCell {
+  level: number
+  on: boolean
+}
 
-export type SendMatrixValue = Record<string, Record<string, SendMatrixCell>>;
+export type SendMatrixValue = Record<string, Record<string, SendMatrixCell>>
 
 export interface SendMatrixProps {
-  rows: SendMatrixRow[];
-  columns: SendMatrixColumn[];
-  value?: SendMatrixValue;
-  defaultValue?: SendMatrixValue;
-  onChange?: (next: SendMatrixValue) => void;
-  control?: 'fader' | 'knob';
-  unit?: 'db' | 'percent';
-  master?: Record<string, number>;
-  onMasterChange?: (next: Record<string, number>) => void;
-  masterLabel?: string;
-  onHiddenChange?: (columnId: string, hidden: boolean) => void;
-  rowActions?: (row: SendMatrixRow) => ReactNode;
-  label: string;
-  className?: string;
+  className?: string
+  columns: SendMatrixColumn[]
+  control?: 'fader' | 'knob'
+  defaultValue?: SendMatrixValue
+  label: string
+  master?: Record<string, number>
+  masterLabel?: string
+  rowActions?: (row: SendMatrixRow) => ReactNode
+  rows: SendMatrixRow[]
+  unit?: 'db' | 'percent'
+  value?: SendMatrixValue
+  onChange?: (next: SendMatrixValue) => void
+  onHiddenChange?: (columnId: string, hidden: boolean) => void
+  onMasterChange?: (next: Record<string, number>) => void
 }
 
-function SendMatrix(p: SendMatrixProps): ReactElement {
-  const t = useT();
-  const pct = (p.unit || 'percent') === 'percent', unit = pct ? 'percent' : 'db';
-  const knob = p.control === 'knob';
-  const lo = pct ? 0 : -60, hi = pct ? 100 : 6, step = pct ? 1 : 0.5;
-  const [value, setValue] = useControlled<SendMatrixValue>(p.value, p.defaultValue || {});
-  const cols = p.columns, rows = p.rows;
-  const fmt = (v: number) => pct ? v + '%' : audioDb(v, lo);
-  const mins = cols.map((c) => c.hidden ? '48px' : 'minmax(' + (knob ? 168 : 216) + 'px,1fr)');
-  const tpl = 'minmax(208px,240px) ' + mins.join(' ');
-  const minW = 208 + cols.reduce((n, c) => n + (c.hidden ? 48 : (knob ? 168 : 216)), 0);
+type SendMatrixVars = CSSProperties & Record<`--${string}`, string | number>
 
-  function cell(r: SendMatrixRow, c: SendMatrixColumn): SendMatrixCell { return (value[r.id] && value[r.id][c.id]) || { level: 0, on: false }; }
-  function patch(r: SendMatrixRow, c: SendMatrixColumn, d: Partial<SendMatrixCell>) {
-    const next = { ...value }, row = { ...next[r.id] };
-    row[c.id] = { ...cell(r, c), ...d };
-    next[r.id] = row;
-    setValue(next);
-    if (p.onChange) p.onChange(next);
+const SEND_MATRIX_HIDDEN_WIDTH = 48
+
+const SEND_MATRIX_KNOB_WIDTH = 168
+
+const SEND_MATRIX_FADER_WIDTH = 216
+
+const SEND_MATRIX_ROW_HEAD_WIDTH = 208
+
+function SendMatrix(props: SendMatrixProps): ReactElement {
+  const {
+    className,
+    columns,
+    control: controlType,
+    defaultValue: defaultValueProp,
+    label,
+    master,
+    masterLabel: masterLabelProp,
+    rowActions,
+    rows,
+    unit: unitProp,
+    value: valueProp,
+    onChange,
+    onHiddenChange,
+    onMasterChange
+  } = props
+  const defaultValue = defaultValueProp || {}
+  const unit = unitProp || 'percent'
+  const t = useT()
+  const isPercent = unit === 'percent'
+  const faderUnit = isPercent ? 'percent' : 'db'
+  const isKnob = controlType === 'knob'
+  const low = isPercent ? 0 : -60
+  const high = isPercent ? 100 : 6
+  const step = isPercent ? 1 : 0.5
+  const [value, setValue] = useControlled<SendMatrixValue>(
+    valueProp,
+    defaultValue
+  )
+  const columnWidth = isKnob ? SEND_MATRIX_KNOB_WIDTH : SEND_MATRIX_FADER_WIDTH
+  const widths = columns.map((column) => {
+    if (column.hidden) {
+      return `${SEND_MATRIX_HIDDEN_WIDTH}px`
+    }
+
+    return `minmax(${columnWidth}px,1fr)`
+  })
+  const template = `minmax(208px,240px) ${widths.join(' ')}`
+  const minWidth = SEND_MATRIX_ROW_HEAD_WIDTH + columns.reduce(
+    (total, column) => {
+      return total + (column.hidden ? SEND_MATRIX_HIDDEN_WIDTH : columnWidth)
+    },
+    0
+  )
+  const masterLabel = masterLabelProp || t('smx.master')
+  const tableStyle: SendMatrixVars = {
+    '--cols': template,
+    gridTemplateColumns: template,
+    minWidth: `${minWidth}px`
   }
-  function control(label: string, v: number, off: boolean, onChange: (v: number) => void, meter?: MeterValue) {
-    if (knob) return h(Knob, { size: 'sm', layout: 'inline', 'aria-label': label, min: lo, max: hi, step: step, value: v, disabled: off, format: fmt, onChange: onChange });
+
+  function formatLevel(level: number): string {
+    if (isPercent) {
+      return `${level}%`
+    }
+
+    return audioDb(level, low)
+  }
+
+  function getCell(
+    row: SendMatrixRow,
+    column: SendMatrixColumn
+  ): SendMatrixCell {
+    return value[row.id]?.[column.id] ?? {
+      level: 0,
+      on: false
+    }
+  }
+
+  function patch(
+    row: SendMatrixRow,
+    column: SendMatrixColumn,
+    change: Partial<SendMatrixCell>
+  ): void {
+    const next = {
+      ...value,
+      [row.id]: {
+        ...value[row.id],
+        [column.id]: {
+          ...getCell(row, column),
+          ...change
+        }
+      }
+    }
+
+    setValue(next)
+    onChange?.(next)
+  }
+
+  function getMeter(
+    row: SendMatrixRow,
+    cell: SendMatrixCell,
+    isOff: boolean
+  ): MeterValue | undefined {
+    if (isKnob || row.level == null) {
+      return undefined
+    }
+
+    if (isOff) {
+      return low
+    }
+
+    return audioSendMeter(row.level, cell.level, faderUnit, -60) as MeterValue
+  }
+
+  function renderControl(
+    name: string,
+    level: number,
+    isOff: boolean,
+    onLevelChange: (level: number) => void,
+    meter?: MeterValue
+  ): ReactElement {
+    if (isKnob) {
+      return h(Knob, {
+        'aria-label': name,
+        disabled: isOff,
+        format: formatLevel,
+        layout: 'inline',
+        max: high,
+        min: low,
+        size: 'sm',
+        step,
+        value: level,
+        onChange: onLevelChange
+      })
+    }
+
     return h(Fader, {
-      orientation: 'horizontal', unit: unit, label: label, value: v, disabled: off, onChange: onChange, meter: meter,
-      meterProps: { thickness: 6, segments: 24, peak: false }
-    });
+      disabled: isOff,
+      label: name,
+      meter,
+      meterProps: {
+        peak: false,
+        segments: 24,
+        thickness: 6
+      },
+      orientation: 'horizontal',
+      unit: faderUnit,
+      value: level,
+      onChange: onLevelChange
+    })
   }
-  function head(c: SendMatrixColumn) {
-    const hid = !!c.hidden;
-    const btn = h(IconButton, {
-      variant: 'ghost', size: 'sm', icon: hid ? 'visibility' : 'visibility_off', title: t(hid ? 'smx.show' : 'smx.hide', { column: c.label }),
-      'aria-label': t(hid ? 'smx.show' : 'smx.hide', { column: c.label }),
-      onClick: () => { if (p.onHiddenChange) p.onHiddenChange(c.id, !hid); }
-    });
-    return h('div', { key: c.id, role: 'columnheader', className: cx('gds-smx-c gds-smx-head', hid && 'is-hidden') },
-      c.icon && h(Icon, { name: c.icon }),
-      !hid && h('div', { className: 'gds-smx-txt' },
-        h('span', { className: 'gds-smx-lab' }, c.label),
-        c.description && h('span', { className: 'gds-smx-desc' }, c.description)),
-      hid && h('span', { className: 'gds-smx-sr' }, c.label),
-      btn);
-  }
-  const master = p.master;
-  const masterLabel = p.masterLabel || t('smx.master');
 
-  const tableStyle: CSSProperties & Record<`--${string}`, string | number> = { gridTemplateColumns: tpl, minWidth: minW + 'px', '--cols': tpl };
-  return h('div', { className: cx('gds-smx', p.className) },
-    h('div', { role: 'table', 'aria-label': p.label, className: 'gds-smx-t', style: tableStyle },
-      h('div', { role: 'row', className: 'gds-smx-r' },
-        h('div', { role: 'columnheader', className: 'gds-smx-c gds-smx-corner' }, t('smx.source')),
-        cols.map(head)),
-      rows.map((r) => {
-        return h('div', { key: r.id, role: 'row', className: cx('gds-smx-r', r.muted && 'is-muted') },
-          h('div', { role: 'rowheader', className: 'gds-smx-c gds-smx-rowhead' },
-            r.icon && h('span', { className: 'gds-smx-tile', 'aria-hidden': true }, h(Icon, { name: r.icon })),
-            h('div', { className: 'gds-smx-txt' },
-              h('span', { className: 'gds-smx-lab' }, r.label),
-              r.description && h('span', { className: 'gds-smx-desc' }, r.description),
-              r.level != null && h(Meter, { value: r.level, orientation: 'horizontal', thickness: 4, segments: 24, peak: false, label: t('strip.level', { name: r.label }), className: 'gds-smx-lvl' })),
-            p.rowActions && h('div', { className: 'gds-smx-act' }, p.rowActions(r))),
-          cols.map((c) => {
-            if (c.hidden) return h('div', { key: c.id, role: 'cell', className: 'gds-smx-c gds-smx-off-col' });
-            const v = cell(r, c), label = t('smx.send', { row: r.label, column: c.label }), off = !v.on || !!r.muted;
-            const meter = !knob && r.level != null ? (off ? lo : audioSendMeter(r.level, v.level, unit, -60) as MeterValue) : undefined;
-            return h('div', { key: c.id, role: 'cell', className: 'gds-smx-c gds-smx-cell' },
-              h('div', { className: cx('gds-smx-ctl', off && 'is-off') },
-                control(label, v.level, off, (n) => { patch(r, c, { level: n }); }, meter)),
-              h(Toggle, {
-                size: 'sm', icon: v.on ? 'volume_up' : 'volume_off', 'aria-label': label, pressed: v.on,
-                onChange: (on) => { patch(r, c, { on: on }); }
-              }));
-          }));
-      }),
-      master != null && h('div', { role: 'row', className: 'gds-smx-r gds-smx-master' },
-        h('div', { role: 'rowheader', className: 'gds-smx-c gds-smx-rowhead' }, h('span', { className: 'gds-smx-lab' }, masterLabel)),
-        cols.map((c) => {
-          if (c.hidden) return h('div', { key: c.id, role: 'cell', className: 'gds-smx-c gds-smx-off-col' });
-          return h('div', { key: c.id, role: 'cell', className: 'gds-smx-c gds-smx-cell' },
-            h('div', { className: 'gds-smx-ctl' },
-              control(t('smx.masterOf', { column: c.label, master: masterLabel }), master[c.id] != null ? master[c.id] : 0, false, (n) => {
-                const next = { ...master };
-                next[c.id] = n;
-                if (p.onMasterChange) p.onMasterChange(next);
-              })));
-        }))));
+  function renderHead(column: SendMatrixColumn): ReactElement {
+    const isHidden = Boolean(column.hidden)
+    const action = t(isHidden ? 'smx.show' : 'smx.hide', {
+      column: column.label
+    })
+
+    function onToggleHidden(): void {
+      onHiddenChange?.(column.id, !isHidden)
+    }
+
+    return h('div', {
+      key: column.id,
+      className: cx('gds-smx-c gds-smx-head', isHidden && 'is-hidden'),
+      role: 'columnheader'
+    },
+      column.icon && h(Icon, { name: column.icon }),
+      !isHidden && h('div', { className: 'gds-smx-txt' },
+        h('span', { className: 'gds-smx-lab' },
+          column.label
+        ),
+        column.description && h('span', { className: 'gds-smx-desc' },
+          column.description
+        )
+      ),
+      isHidden && h('span', { className: 'gds-smx-sr' },
+        column.label
+      ),
+      h(IconButton, {
+        'aria-label': action,
+        icon: isHidden ? 'visibility' : 'visibility_off',
+        size: 'sm',
+        title: action,
+        variant: 'ghost',
+        onClick: onToggleHidden
+      })
+    )
+  }
+
+  function renderCell(
+    row: SendMatrixRow,
+    column: SendMatrixColumn
+  ): ReactElement {
+    if (column.hidden) {
+      return h('div', {
+        key: column.id,
+        className: 'gds-smx-c gds-smx-off-col',
+        role: 'cell'
+      })
+    }
+
+    const cell = getCell(row, column)
+    const name = t('smx.send', {
+      column: column.label,
+      row: row.label
+    })
+    const isOff = !cell.on || Boolean(row.muted)
+    const meter = getMeter(row, cell, isOff)
+
+    function onLevelChange(level: number): void {
+      patch(row, column, { level })
+    }
+
+    function onToggle(on: boolean): void {
+      patch(row, column, { on })
+    }
+
+    return h('div', {
+      key: column.id,
+      className: 'gds-smx-c gds-smx-cell',
+      role: 'cell'
+    },
+      h('div', { className: cx('gds-smx-ctl', isOff && 'is-off') },
+        renderControl(name, cell.level, isOff, onLevelChange, meter)
+      ),
+      h(Toggle, {
+        'aria-label': name,
+        icon: cell.on ? 'volume_up' : 'volume_off',
+        pressed: cell.on,
+        size: 'sm',
+        onChange: onToggle
+      })
+    )
+  }
+
+  function renderRow(row: SendMatrixRow): ReactElement {
+    return h('div', {
+      key: row.id,
+      className: cx('gds-smx-r', row.muted && 'is-muted'),
+      role: 'row'
+    },
+      h('div', {
+        className: 'gds-smx-c gds-smx-rowhead',
+        role: 'rowheader'
+      },
+        row.icon && h('span', {
+          'aria-hidden': true,
+          className: 'gds-smx-tile'
+        },
+          h(Icon, { name: row.icon })
+        ),
+        h('div', { className: 'gds-smx-txt' },
+          h('span', { className: 'gds-smx-lab' },
+            row.label
+          ),
+          row.description && h('span', { className: 'gds-smx-desc' },
+            row.description
+          ),
+          row.level != null && h(Meter, {
+            className: 'gds-smx-lvl',
+            label: t('strip.level', { name: row.label }),
+            orientation: 'horizontal',
+            peak: false,
+            segments: 24,
+            thickness: 4,
+            value: row.level
+          })
+        ),
+        rowActions && h('div', { className: 'gds-smx-act' },
+          rowActions(row)
+        )
+      ),
+      columns.map((column) => renderCell(row, column))
+    )
+  }
+
+  function renderMasterCell(
+    masterValues: Record<string, number>,
+    column: SendMatrixColumn
+  ): ReactElement {
+    if (column.hidden) {
+      return h('div', {
+        key: column.id,
+        className: 'gds-smx-c gds-smx-off-col',
+        role: 'cell'
+      })
+    }
+
+    const name = t('smx.masterOf', {
+      column: column.label,
+      master: masterLabel
+    })
+
+    function onLevelChange(level: number): void {
+      onMasterChange?.({
+        ...masterValues,
+        [column.id]: level
+      })
+    }
+
+    return h('div', {
+      key: column.id,
+      className: 'gds-smx-c gds-smx-cell',
+      role: 'cell'
+    },
+      h('div', { className: 'gds-smx-ctl' },
+        renderControl(name, masterValues[column.id] ?? 0, false, onLevelChange)
+      )
+    )
+  }
+
+  function renderMasterRow(masterValues: Record<string, number>): ReactElement {
+    return h('div', {
+      className: 'gds-smx-r gds-smx-master',
+      role: 'row'
+    },
+      h('div', {
+        className: 'gds-smx-c gds-smx-rowhead',
+        role: 'rowheader'
+      },
+        h('span', { className: 'gds-smx-lab' },
+          masterLabel
+        )
+      ),
+      columns.map((column) => renderMasterCell(masterValues, column))
+    )
+  }
+
+  return h('div', { className: cx('gds-smx', className) },
+    h('div', {
+      'aria-label': label,
+      className: 'gds-smx-t',
+      role: 'table',
+      style: tableStyle
+    },
+      h('div', {
+        className: 'gds-smx-r',
+        role: 'row'
+      },
+        h('div', {
+          className: 'gds-smx-c gds-smx-corner',
+          role: 'columnheader'
+        },
+          t('smx.source')
+        ),
+        columns.map(renderHead)
+      ),
+      rows.map(renderRow),
+      master != null && renderMasterRow(master)
+    )
+  )
 }
 
-export { SendMatrix };
+export { SendMatrix }

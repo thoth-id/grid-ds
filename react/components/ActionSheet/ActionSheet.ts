@@ -1,55 +1,130 @@
-import type { IconName } from '../../../core/lib/icons';
-import { cx } from '../../../core/lib/utils';
-import { BottomSheet } from '../BottomSheet/BottomSheet';
-import { useT } from '../../shared/i18n';
-import { Icon } from '../../shared/icon';
-import { h } from '../../shared/react';
-import type { ButtonHTMLAttributes, ReactElement, ReactNode } from 'react';
+import type { IconName } from '../../../core/lib/icons'
+import { cx } from '../../../core/lib/utils'
+import { BottomSheet } from '../BottomSheet/BottomSheet'
+import { useT } from '../../shared/i18n'
+import { Icon } from '../../shared/icon'
+import { h } from '../../shared/react'
+import type { ButtonHTMLAttributes, ReactElement, ReactNode } from 'react'
 
 export interface ActionSheetAction {
-  label: string;
-  icon?: IconName;
-  tone?: 'default' | 'danger';
-  disabled?: boolean;
-  onSelect?: () => void;
+  disabled?: boolean
+  icon?: IconName
+  label: string
+  tone?: 'default' | 'danger'
+  onSelect?: () => void
 }
+
 export interface ActionSheetProps {
-  title?: string;
-  label?: string;
-  description?: ReactNode;
-  actions: ActionSheetAction[];
-  cancelLabel?: string;
-  onSelect?: (action: ActionSheetAction) => void;
-  open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
-  trigger?: ReactElement;
-  contained?: boolean;
-  className?: string;
+  actions: ActionSheetAction[]
+  cancelLabel?: string
+  className?: string
+  contained?: boolean
+  defaultOpen?: boolean
+  description?: ReactNode
+  label?: string
+  open?: boolean
+  title?: string
+  trigger?: ReactElement
+  onOpenChange?: (open: boolean) => void
+  onSelect?: (action: ActionSheetAction) => void
 }
 
-function ActionSheet(p: ActionSheetProps): ReactElement {
-  const t = useT();
-  const actions = p.actions || [];
-  const first = actions.findIndex(function (a) { return !a.disabled; });
-  return h(BottomSheet, {
-    open: p.open, defaultOpen: p.defaultOpen, onOpenChange: p.onOpenChange, trigger: p.trigger, contained: p.contained,
-    title: p.title, label: p.label, snapPoints: ['auto'], hideClose: true, className: cx('gds-mob-actions', p.className),
-    children: function (close: () => void) {
-      return [
-        p.description && h('p', { key: 'd', className: 'gds-mob-actions-desc' }, p.description),
-        h('ul', { key: 'a', className: 'gds-mob-actions-list' }, actions.map(function (a, i) {
-          const props: ButtonHTMLAttributes<HTMLButtonElement> & { 'data-autofocus'?: boolean } = {
-            type: 'button', disabled: a.disabled, 'data-autofocus': i === first ? true : undefined,
-            className: cx('gds-mob-action', a.tone === 'danger' && 'is-danger'),
-            onClick: function () { close(); if (a.onSelect) a.onSelect(); else if (p.onSelect) p.onSelect(a); }
-          };
-          return h('li', { key: i }, h('button', props, a.icon && h(Icon, { name: a.icon, size: 20 }), a.label));
-        })),
-        h('button', { key: 'c', type: 'button', className: 'gds-mob-action gds-mob-cancel', onClick: close }, p.cancelLabel || t('mobile.action.cancel', 'Cancel'))
-      ];
+type ActionSheetButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  'data-autofocus'?: boolean
+}
+
+function ActionSheet(props: ActionSheetProps): ReactElement {
+  const {
+    actions: actionsProp,
+    cancelLabel,
+    className,
+    contained,
+    defaultOpen,
+    description,
+    label,
+    open,
+    title,
+    trigger,
+    onOpenChange,
+    onSelect
+  } = props
+  const actions = actionsProp || []
+  const t = useT()
+  const first = actions.findIndex((action) => !action.disabled)
+
+  function renderContent(close: () => void): ReactNode[] {
+    function renderAction(
+      action: ActionSheetAction,
+      index: number
+    ): ReactElement {
+      function onClick(): void {
+        close()
+
+        if (action.onSelect) {
+          action.onSelect()
+
+          return
+        }
+
+        onSelect?.(action)
+      }
+
+      const buttonProps: ActionSheetButtonProps = {
+        className: cx('gds-mob-action', action.tone === 'danger' && 'is-danger'),
+        'data-autofocus': index === first ? true : undefined,
+        disabled: action.disabled,
+        type: 'button',
+        onClick
+      }
+
+      return h('li', { key: index },
+        h('button', buttonProps,
+          action.icon && h(Icon, {
+            name: action.icon,
+            size: 20
+          }),
+          action.label
+        )
+      )
     }
-  });
+
+    return [
+      description && h('p', {
+        key: 'd',
+        className: 'gds-mob-actions-desc'
+      },
+        description
+      ),
+      h('ul', {
+        key: 'a',
+        className: 'gds-mob-actions-list'
+      },
+        actions.map(renderAction)
+      ),
+      h('button', {
+        key: 'c',
+        className: 'gds-mob-action gds-mob-cancel',
+        type: 'button',
+        onClick: close
+      },
+        cancelLabel || t('mobile.action.cancel', 'Cancel')
+      )
+    ]
+  }
+
+  return h(BottomSheet, {
+    children: renderContent,
+    className: cx('gds-mob-actions', className),
+    contained,
+    defaultOpen,
+    hideClose: true,
+    label,
+    open,
+    snapPoints: ['auto'],
+    title,
+    trigger,
+    onOpenChange
+  })
 }
 
-export { ActionSheet };
+export { ActionSheet }

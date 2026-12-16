@@ -1,163 +1,491 @@
-import { audioClamp, audioTime } from '../../../core/lib/audio';
-import { cx } from '../../../core/lib/utils';
-import { useControlled } from '../../shared/hooks';
-import { useT } from '../../shared/i18n';
-import { h, useEffect, useRef, useState } from '../../shared/react';
-import type { CSSProperties, KeyboardEvent, PointerEvent, ReactElement } from 'react';
+import { audioClamp, audioTime } from '../../../core/lib/audio'
+import { cx } from '../../../core/lib/utils'
+import { useControlled } from '../../shared/hooks'
+import { useT } from '../../shared/i18n'
+import { h, useEffect, useRef, useState } from '../../shared/react'
+import type {
+  CSSProperties,
+  KeyboardEvent,
+  PointerEvent,
+  ReactElement
+} from 'react'
 
-export interface WaveformSelection { start: number; end: number }
+export interface WaveformSelection {
+  end: number
+  start: number
+}
 
 export interface WaveformProps {
-  peaks: number[];
-  format?: 'abs' | 'pairs';
-  duration: number;
-  value?: number;
-  defaultValue?: number;
-  onChange?: (seconds: number) => void;
-  selectable?: boolean;
-  selection?: WaveformSelection | null;
-  defaultSelection?: WaveformSelection | null;
-  onSelectionChange?: (selection: WaveformSelection | null) => void;
-  step?: number;
-  height?: number;
-  showTime?: boolean;
-  label?: string;
-  disabled?: boolean;
-  id?: string;
-  className?: string;
+  className?: string
+  defaultSelection?: WaveformSelection | null
+  defaultValue?: number
+  disabled?: boolean
+  duration: number
+  format?: 'abs' | 'pairs'
+  height?: number
+  id?: string
+  label?: string
+  peaks: number[]
+  selectable?: boolean
+  selection?: WaveformSelection | null
+  showTime?: boolean
+  step?: number
+  value?: number
+  onChange?: (seconds: number) => void
+  onSelectionChange?: (selection: WaveformSelection | null) => void
 }
 
-type Vars = CSSProperties & Record<`--${string}`, string | number>;
+type WaveformVars = CSSProperties & Record<`--${string}`, string | number>
 
-interface WaveDrag { x: number; t0: number; select: boolean; moved: boolean }
+interface WaveformDrag {
+  hasMoved: boolean
+  isSelecting: boolean
+  startTime: number
+  x: number
+}
 
-const AUDIO_RULER = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 1800, 3600];
+const WAVEFORM_RULER = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 1800, 3600]
 
-function Waveform(p: WaveformProps): ReactElement {
-  const tr = useT();
-  const dur = Math.max(0.001, p.duration);
-  const pairs = p.format === 'pairs';
-  const step = p.step || 1, height = p.height || 96;
-  const [rawTime, setTime] = useControlled(p.value, p.defaultValue || 0), time = audioClamp(rawTime, 0, dur);
-  const [sel, setSel] = useControlled<WaveformSelection | null>(p.selection, p.defaultSelection || null);
-  const [w, setW] = useState(600);
-  const track = useRef<HTMLDivElement>(null), drag = useRef<WaveDrag | null>(null), anchor = useRef<number | null>(null);
+function getWaveformPath(
+  peaks: number[],
+  isPairs: boolean,
+  columns: number,
+  middle: number
+): string {
+  const count = isPairs ? Math.floor(peaks.length / 2) : peaks.length
+  let path = ''
+
+  for (let column = 0; column < columns && count; column++) {
+    const first = Math.floor(column * count / columns)
+    const last = Math.max(first + 1, Math.floor((column + 1) * count / columns))
+    let low = 0
+    let high = 0
+
+    for (let index = first; index < last && index < count; index++) {
+      const minimum = isPairs ? peaks[index * 2] : -Math.abs(peaks[index])
+      const maximum = isPairs ? peaks[index * 2 + 1] : Math.abs(peaks[index])
+
+      if (minimum < low) {
+        low = minimum
+      }
+
+      if (maximum > high) {
+        high = maximum
+      }
+    }
+
+    let top = middle - audioClamp(high, 0, 1) * (middle - 1)
+    let bottom = middle - audioClamp(low, -1, 0) * (middle - 1)
+
+    if (bottom - top < 1) {
+      top = middle - 0.5
+      bottom = middle + 0.5
+    }
+
+    path += `M${column * 3 + 1.5} ${top.toFixed(1)}V${bottom.toFixed(1)}`
+  }
+
+  return path
+}
+
+function getWaveformKeyTime(
+  key: string,
+  time: number,
+  step: number,
+  duration: number
+): number | null {
+  if (key === 'ArrowRight') {
+    return time + step
+  }
+
+  if (key === 'ArrowLeft') {
+    return time - step
+  }
+
+  if (key === 'PageUp') {
+    return time + 10 * step
+  }
+
+  if (key === 'PageDown') {
+    return time + -10 * step
+  }
+
+  if (key === 'Home') {
+    return 0
+  }
+
+  if (key === 'End') {
+    return duration
+  }
+
+  return null
+}
+
+function getWaveformAnchor(
+  selection: WaveformSelection | null,
+  time: number
+): number {
+  if (selection && Math.abs(selection.start - time) < 1e-6) {
+    return selection.end
+  }
+
+  if (selection && Math.abs(selection.end - time) < 1e-6) {
+    return selection.start
+  }
+
+  return time
+}
+
+function Waveform(props: WaveformProps): ReactElement {
+  const {
+    className,
+    defaultSelection: defaultSelectionProp,
+    defaultValue: defaultValueProp,
+    disabled,
+    duration: durationProp,
+    format,
+    height: heightProp,
+    id,
+    label,
+    peaks,
+    selectable,
+    selection: selectionProp,
+    showTime: showTimeProp,
+    step: stepProp,
+    value,
+    onChange,
+    onSelectionChange
+  } = props
+  const defaultSelection = defaultSelectionProp || null
+  const defaultValue = defaultValueProp || 0
+  const shouldShowTime = showTimeProp !== false
+  const tr = useT()
+  const duration = Math.max(0.001, durationProp)
+  const isPairs = format === 'pairs'
+  const step = stepProp || 1
+  const height = heightProp || 96
+  const [rawTime, setTime] = useControlled(value, defaultValue)
+  const [selection, setSelection] = useControlled<WaveformSelection | null>(
+    selectionProp,
+    defaultSelection
+  )
+  const [width, setWidth] = useState(600)
+  const trackRef = useRef<HTMLDivElement>(null)
+  const dragRef = useRef<WaveformDrag | null>(null)
+  const anchorRef = useRef<number | null>(null)
+  const time = audioClamp(rawTime, 0, duration)
 
   useEffect(() => {
-    const el = track.current!;
-    setW(el.clientWidth || 600);
-    const ro = new ResizeObserver(() => { setW(el.clientWidth || 600); });
-    ro.observe(el);
-    return () => { ro.disconnect(); };
-  }, []);
+    const element = trackRef.current
 
-  function seek(t: number) {
-    t = audioClamp(t, 0, dur);
-    if (t === time) return;
-    setTime(t);
-    if (p.onChange) p.onChange(t);
-  }
-  function pick(a: number | null, b?: number) {
-    const next = a == null ? null : { start: Math.min(a, b!), end: Math.max(a, b!) };
-    setSel(next);
-    if (p.onSelectionChange) p.onSelectionChange(next);
-  }
-  function at(e: PointerEvent<HTMLDivElement>) {
-    const r = track.current!.getBoundingClientRect();
-    return audioClamp((e.clientX - r.left) / r.width, 0, 1) * dur;
-  }
-
-  const cols = Math.max(1, Math.floor(w / 3)), mid = height / 2;
-  let path = '';
-  const count = pairs ? Math.floor(p.peaks.length / 2) : p.peaks.length;
-  for (let c = 0; c < cols && count; c++) {
-    const a = Math.floor(c * count / cols), b = Math.max(a + 1, Math.floor((c + 1) * count / cols));
-    let lo = 0, hi = 0;
-    for (let i = a; i < b && i < count; i++) {
-      const mn = pairs ? p.peaks[i * 2] : -Math.abs(p.peaks[i]), mx = pairs ? p.peaks[i * 2 + 1] : Math.abs(p.peaks[i]);
-      if (mn < lo) lo = mn;
-      if (mx > hi) hi = mx;
+    if (!element) {
+      return
     }
-    let y1 = mid - audioClamp(hi, 0, 1) * (mid - 1), y2 = mid - audioClamp(lo, -1, 0) * (mid - 1);
-    if (y2 - y1 < 1) { y1 = mid - 0.5; y2 = mid + 0.5; }
-    path += 'M' + (c * 3 + 1.5) + ' ' + y1.toFixed(1) + 'V' + y2.toFixed(1);
-  }
-  const span = AUDIO_RULER.find((s) => s / dur * w >= 72) || AUDIO_RULER[AUDIO_RULER.length - 1];
-  const marks: number[] = [];
-  for (let t = 0; t <= dur + 1e-6; t += span) marks.push(t);
-  const pct = (t: number) => t / dur * 100 + '%';
-  const text = sel
-    ? tr('waveform.valueSelection', { time: audioTime(time, false, dur), total: audioTime(dur, false, dur), start: audioTime(sel.start, false, dur), end: audioTime(sel.end, false, dur) })
-    : tr('waveform.value', { time: audioTime(time, false, dur), total: audioTime(dur, false, dur) });
 
-  function key(e: KeyboardEvent<HTMLDivElement>) {
-    const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-    let t: number;
-    if (e.key === 'Escape') { if (sel) { e.preventDefault(); pick(null); } return; }
-    if (dir) t = time + dir * step;
-    else if (e.key === 'PageUp' || e.key === 'PageDown') t = time + (e.key === 'PageUp' ? 10 : -10) * step;
-    else if (e.key === 'Home') t = 0;
-    else if (e.key === 'End') t = dur;
-    else return;
-    e.preventDefault();
-    t = audioClamp(t, 0, dur);
-    if (p.selectable && e.shiftKey) {
-      if (anchor.current == null) anchor.current = sel && Math.abs(sel.start - time) < 1e-6 ? sel.end : sel && Math.abs(sel.end - time) < 1e-6 ? sel.start : time;
-      pick(anchor.current, t);
+    setWidth(element.clientWidth || 600)
+
+    const observer = new ResizeObserver(() => {
+      setWidth(element.clientWidth || 600)
+    })
+
+    observer.observe(element)
+
+    return () => {
+      observer.disconnect()
+    }
+  }, [])
+
+  function seek(next: number): void {
+    const clamped = audioClamp(next, 0, duration)
+
+    if (clamped === time) {
+      return
+    }
+
+    setTime(clamped)
+    onChange?.(clamped)
+  }
+
+  function updateSelection(next: WaveformSelection | null): void {
+    setSelection(next)
+    onSelectionChange?.(next)
+  }
+
+  function selectRange(first: number, second: number): void {
+    updateSelection({
+      end: Math.max(first, second),
+      start: Math.min(first, second)
+    })
+  }
+
+  function getPosition(event: PointerEvent<HTMLDivElement>): number {
+    const rect = event.currentTarget.getBoundingClientRect()
+
+    return audioClamp((event.clientX - rect.left) / rect.width, 0, 1) * duration
+  }
+
+  function formatPercent(seconds: number): string {
+    return `${seconds / duration * 100}%`
+  }
+
+  function onPointerDown(event: PointerEvent<HTMLDivElement>): void {
+    const isNotPrimary = event.button !== 0
+
+    if (disabled || isNotPrimary) {
+      return
+    }
+
+    event.currentTarget.setPointerCapture(event.pointerId)
+
+    const rect = event.currentTarget.getBoundingClientRect()
+    const isInRuler = event.clientY - rect.top < 22
+    const position = getPosition(event)
+
+    dragRef.current = {
+      hasMoved: false,
+      isSelecting: Boolean(selectable) && !isInRuler,
+      startTime: position,
+      x: event.clientX
+    }
+    anchorRef.current = null
+    seek(position)
+  }
+
+  function onPointerMove(event: PointerEvent<HTMLDivElement>): void {
+    const drag = dragRef.current
+
+    if (!drag) {
+      return
+    }
+
+    const position = getPosition(event)
+
+    if (!drag.isSelecting) {
+      seek(position)
+
+      return
+    }
+
+    const isSmallMove = Math.abs(event.clientX - drag.x) < 4
+
+    if (!drag.hasMoved && isSmallMove) {
+      return
+    }
+
+    drag.hasMoved = true
+    selectRange(drag.startTime, position)
+  }
+
+  function onPointerUp(): void {
+    const drag = dragRef.current
+
+    dragRef.current = null
+
+    if (drag && drag.isSelecting && !drag.hasMoved && selection) {
+      updateSelection(null)
+    }
+  }
+
+  function onPointerCancel(): void {
+    dragRef.current = null
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
+    if (disabled) {
+      return
+    }
+
+    if (event.key === 'Escape') {
+      if (selection) {
+        event.preventDefault()
+        updateSelection(null)
+      }
+
+      return
+    }
+
+    const next = getWaveformKeyTime(event.key, time, step, duration)
+
+    if (next === null) {
+      return
+    }
+
+    event.preventDefault()
+
+    const target = audioClamp(next, 0, duration)
+
+    if (selectable && event.shiftKey) {
+      if (anchorRef.current == null) {
+        anchorRef.current = getWaveformAnchor(selection, time)
+      }
+
+      selectRange(anchorRef.current, target)
     } else {
-      anchor.current = null;
-      if (sel) pick(null);
+      anchorRef.current = null
+
+      if (selection) {
+        updateSelection(null)
+      }
     }
-    seek(t);
+
+    seek(target)
   }
 
-  const style: Vars = { '--h': height + 'px' };
-  return h('div', { className: cx('gds-wave', p.disabled && 'is-disabled', p.className), style: style },
-    h('div', {
-      ref: track, role: 'slider', tabIndex: p.disabled ? -1 : 0, className: 'gds-wave-track', id: p.id,
-      'aria-label': p.label || tr('waveform.label'), 'aria-valuemin': 0, 'aria-valuemax': dur, 'aria-valuenow': Math.round(time * 100) / 100, 'aria-valuetext': text,
-      'aria-disabled': p.disabled || undefined,
-      onPointerDown: (e) => {
-        if (p.disabled || e.button !== 0) return;
-        e.currentTarget.setPointerCapture(e.pointerId);
-        const inRuler = e.clientY - track.current!.getBoundingClientRect().top < 22, t = at(e);
-        drag.current = { x: e.clientX, t0: t, select: !!p.selectable && !inRuler, moved: false };
-        anchor.current = null;
-        seek(t);
-      },
-      onPointerMove: (e) => {
-        const d = drag.current;
-        if (!d) return;
-        const t = at(e);
-        if (d.select) {
-          if (!d.moved && Math.abs(e.clientX - d.x) < 4) return;
-          d.moved = true;
-          pick(d.t0, t);
-        } else seek(t);
-      },
-      onPointerUp: () => {
-        const d = drag.current;
-        drag.current = null;
-        if (d && d.select && !d.moved && sel) pick(null);
-      },
-      onPointerCancel: () => { drag.current = null; },
-      onKeyDown: (e) => { if (!p.disabled) key(e); },
-      onBlur: () => { anchor.current = null; }
+  function onBlur(): void {
+    anchorRef.current = null
+  }
+
+  function renderMark(mark: number): ReactElement {
+    const text = audioTime(mark, false, duration)
+
+    return h('span', {
+      key: mark,
+      className: 'gds-wave-mark',
+      style: { left: formatPercent(mark) }
     },
-      h('div', { className: 'gds-wave-ruler', 'aria-hidden': true }, marks.map((m) => {
-        return h('span', { key: m, className: 'gds-wave-mark', style: { left: pct(m) } }, h('i'), h('em', null, audioTime(m, false, dur)));
-      }), sel && h('div', { className: 'gds-wave-sel is-ruler', style: { left: pct(sel.start), width: (sel.end - sel.start) / dur * 100 + '%' } })),
-      h('div', { className: 'gds-wave-plot', 'aria-hidden': true },
-        sel && h('div', { className: 'gds-wave-sel', style: { left: pct(sel.start), width: (sel.end - sel.start) / dur * 100 + '%' } }),
-        h('svg', { className: 'gds-wave-base', width: w, height: height, viewBox: '0 0 ' + w + ' ' + height, focusable: 'false' },
-          h('line', { className: 'gds-wave-zero', x1: 0, x2: w, y1: mid, y2: mid }),
-          h('path', { d: path })),
-        h('svg', { className: 'gds-wave-played', width: w, height: height, viewBox: '0 0 ' + w + ' ' + height, focusable: 'false', style: { clipPath: 'inset(0 ' + (100 - time / dur * 100) + '% 0 0)' } },
-          h('path', { d: path })),
-        h('span', { className: 'gds-wave-head', style: { left: pct(time) } }, h('i')))),
-    p.showTime !== false && h('div', { className: 'gds-wave-foot', 'aria-hidden': true },
-      h('output', null, audioTime(time, true, dur)),
-      sel && h('output', null, tr('waveform.range', { start: audioTime(sel.start, true, dur), end: audioTime(sel.end, true, dur) }))));
+      h('i'),
+      h('em', null, text)
+    )
+  }
+
+  function renderSelection(selectionClass: string): ReactElement | null {
+    if (!selection) {
+      return null
+    }
+
+    return h('div', {
+      className: selectionClass,
+      style: {
+        left: formatPercent(selection.start),
+        width: `${(selection.end - selection.start) / duration * 100}%`
+      }
+    })
+  }
+
+  const columns = Math.max(1, Math.floor(width / 3))
+  const middle = height / 2
+  const path = getWaveformPath(peaks, isPairs, columns, middle)
+  const span = WAVEFORM_RULER.find((seconds) => seconds / duration * width >= 72)
+    ?? WAVEFORM_RULER[WAVEFORM_RULER.length - 1]
+  const marks: number[] = []
+
+  for (let mark = 0; mark <= duration + 1e-6; mark += span) {
+    marks.push(mark)
+  }
+
+  const timeText = audioTime(time, false, duration)
+  const totalText = audioTime(duration, false, duration)
+  let text = tr('waveform.value', {
+    time: timeText,
+    total: totalText
+  })
+
+  if (selection) {
+    text = tr('waveform.valueSelection', {
+      end: audioTime(selection.end, false, duration),
+      start: audioTime(selection.start, false, duration),
+      time: timeText,
+      total: totalText
+    })
+  }
+
+  const style: WaveformVars = { '--h': `${height}px` }
+  const viewBox = `0 0 ${width} ${height}`
+  const playedClip = `inset(0 ${100 - time / duration * 100}% 0 0)`
+  const timeFull = audioTime(time, true, duration)
+
+  function renderFooter(): ReactElement {
+    let range: ReactElement | null = null
+
+    if (selection) {
+      const rangeText = tr('waveform.range', {
+        end: audioTime(selection.end, true, duration),
+        start: audioTime(selection.start, true, duration)
+      })
+
+      range = h('output', null, rangeText)
+    }
+
+    return h('div', {
+      'aria-hidden': true,
+      className: 'gds-wave-foot'
+    },
+      h('output', null, timeFull),
+      range
+    )
+  }
+
+  return h('div', {
+    className: cx('gds-wave', disabled && 'is-disabled', className),
+    style
+  },
+    h('div', {
+      'aria-disabled': disabled || undefined,
+      'aria-label': label || tr('waveform.label'),
+      'aria-valuemax': duration,
+      'aria-valuemin': 0,
+      'aria-valuenow': Math.round(time * 100) / 100,
+      'aria-valuetext': text,
+      className: 'gds-wave-track',
+      id,
+      ref: trackRef,
+      role: 'slider',
+      tabIndex: disabled ? -1 : 0,
+      onBlur,
+      onKeyDown,
+      onPointerCancel,
+      onPointerDown,
+      onPointerMove,
+      onPointerUp
+    },
+      h('div', {
+        'aria-hidden': true,
+        className: 'gds-wave-ruler'
+      },
+        marks.map(renderMark),
+        renderSelection('gds-wave-sel is-ruler')
+      ),
+      h('div', {
+        'aria-hidden': true,
+        className: 'gds-wave-plot'
+      },
+        renderSelection('gds-wave-sel'),
+        h('svg', {
+          className: 'gds-wave-base',
+          focusable: 'false',
+          height,
+          viewBox,
+          width
+        },
+          h('line', {
+            className: 'gds-wave-zero',
+            x1: 0,
+            x2: width,
+            y1: middle,
+            y2: middle
+          }),
+          h('path', { d: path })
+        ),
+        h('svg', {
+          className: 'gds-wave-played',
+          focusable: 'false',
+          height,
+          style: { clipPath: playedClip },
+          viewBox,
+          width
+        },
+          h('path', { d: path })
+        ),
+        h('span', {
+          className: 'gds-wave-head',
+          style: { left: formatPercent(time) }
+        },
+          h('i')
+        )
+      )
+    ),
+    shouldShowTime && renderFooter()
+  )
 }
 
-export { Waveform };
+export { Waveform }

@@ -1,52 +1,139 @@
-import { fromISO, toISO } from '../../../core/lib/dates';
-import { Calendar } from '../Calendar/Calendar';
-import { Input } from '../Input/Input';
-import { useControlled } from '../../shared/hooks';
-import { useLocale, useT } from '../../shared/i18n';
-import { inputField, inputHidden, inputId } from '../../shared/input';
-import type { InputAffixProps, InputBaseProps } from '../../shared/input';
-import { pickerClear, pickerName, pickerShell, pickerState, pickerTrigger } from '../../shared/pickers';
-import { h, useState } from '../../shared/react';
-import type { ForwardRefExoticComponent, RefAttributes } from 'react';
+import { fromISO, toISO } from '../../../core/lib/dates'
+import { Calendar } from '../Calendar/Calendar'
+import type { CalendarWeekStart } from '../Calendar/Calendar'
+import { Input } from '../Input/Input'
+import { useControlled } from '../../shared/hooks'
+import { useLocale, useT } from '../../shared/i18n'
+import { inputField, inputHidden, inputId } from '../../shared/input'
+import type { InputAffixProps, InputBaseProps } from '../../shared/input'
+import { pickerClear, pickerName, pickerShell, pickerState, pickerTrigger } from '../../shared/pickers'
+import { h, useState } from '../../shared/react'
+import type { ForwardedRef, ForwardRefExoticComponent, ReactElement, RefAttributes } from 'react'
 
-export type InputDateProps = InputBaseProps<string | null, HTMLButtonElement, InputAffixProps & {
-  /** ISO date, YYYY-MM-DD */
-  min?: string;
-  /** ISO date, YYYY-MM-DD */
-  max?: string;
+export interface InputDateOwnProps extends InputAffixProps {
+  defaultOpen?: boolean
   /** BCP 47 tag. Defaults to the GridProvider locale. */
-  locale?: string;
+  locale?: string
+  /** ISO date, YYYY-MM-DD */
+  max?: string
+  /** ISO date, YYYY-MM-DD */
+  min?: string
   /** 0 = Sunday, 1 = Monday */
-  weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
-  defaultOpen?: boolean;
-}>;
+  weekStart?: CalendarWeekStart
+}
 
-const InputDate: ForwardRefExoticComponent<InputDateProps & RefAttributes<HTMLButtonElement>> = inputField<string | null, HTMLButtonElement, InputDateProps>(function InputDate(p, ref) {
-  const t = useT();
-  const id = inputId(p), locale = useLocale(p.locale);
-  const vs = useControlled(p.value, p.defaultValue === undefined ? null : p.defaultValue), value = vs[0], setValue = vs[1];
-  const selected = fromISO(value);
-  const fs = useState(selected || new Date()), focus = fs[0], setFocus = fs[1];
-  const st = pickerState(p, ref, function () { setFocus(selected || new Date()); });
-  const fmt = new Intl.DateTimeFormat(locale, { day: '2-digit', month: 'short', year: 'numeric' });
+export type InputDateProps = InputBaseProps<string | null, HTMLButtonElement, InputDateOwnProps>
 
-  function commit(v: string | null) {
-    if (p.locked) return;
-    setValue(v);
-    if (p.onValueChange) p.onValueChange(v);
+function InputDateField(
+  props: InputDateProps,
+  ref: ForwardedRef<HTMLButtonElement>
+): ReactElement {
+  const {
+    defaultValue = null,
+    disabled,
+    locale: localeProp,
+    locked,
+    max,
+    min,
+    name,
+    placeholder,
+    value: controlledValue,
+    weekStart,
+    onValueChange
+  } = props
+  const t = useT()
+  const id = inputId(props)
+  const locale = useLocale(localeProp)
+  const [value, setValue] = useControlled(controlledValue, defaultValue)
+  const selected = fromISO(value)
+  const [focus, setFocus] = useState(selected || new Date())
+  const format = new Intl.DateTimeFormat(locale, {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric'
+  })
+
+  function onShow(): void {
+    setFocus(selected || new Date())
   }
-  function clear() { commit(null); }
 
-  const trigger = pickerTrigger(p, id, st, h('span', { className: selected ? 'gds-value gds-tnum' : 'gds-placeholder' }, selected ? fmt.format(selected) : (p.placeholder || t('datePicker.placeholder'))), 'calendar', clear);
-  const pop = st.open && h('div', { id: id + '-pop', className: 'gds-pop gds-pop--fit', role: 'dialog', ...pickerName(p, id, t('datePicker.label')) },
+  const state = pickerState(props, ref, onShow)
+
+  function commit(next: string | null): void {
+    if (locked) {
+      return
+    }
+
+    setValue(next)
+    onValueChange?.(next)
+  }
+
+  function clear(): void {
+    commit(null)
+  }
+
+  function onSelect(date: Date): void {
+    commit(toISO(date))
+    state.close()
+  }
+
+  function onClear(): void {
+    clear()
+    state.btn.current?.focus()
+  }
+
+  function getLabel(): string {
+    if (selected) {
+      return format.format(selected)
+    }
+
+    return placeholder || t('datePicker.placeholder')
+  }
+
+  function renderTrail(): ReactElement | null {
+    if (value === null || value === undefined || state.frozen) {
+      return null
+    }
+
+    return pickerClear(t('inputPicker.clear'), onClear)
+  }
+
+  const label = getLabel()
+  const body = h('span', { className: selected ? 'gds-value gds-tnum' : 'gds-placeholder' }, label)
+  const trigger = pickerTrigger(props, id, state, body, 'calendar', clear)
+  const popName = pickerName(props, id, t('datePicker.label'))
+  const minDate = fromISO(min)
+  const maxDate = fromISO(max)
+  const pop = state.open && h('div', {
+    ...popName,
+    className: 'gds-pop gds-pop--fit',
+    id: `${id}-pop`,
+    role: 'dialog'
+  },
     h(Calendar, {
-      value: selected, focus: focus, setFocus: setFocus, locale: p.locale, weekStart: p.weekStart,
-      min: fromISO(p.min), max: fromISO(p.max), autoFocus: st.user.current, onClose: st.close,
-      onSelect: function (d) { commit(toISO(d)); st.close(); }
-    }));
-  const trail = value != null && !st.frozen ? pickerClear(t('inputPicker.clear'), function () { clear(); if (st.btn.current) st.btn.current.focus(); }) : null;
-  return pickerShell(p, id, st, trigger, pop, trail, inputHidden(p.name, value, p.disabled));
-}, { empty: null, pick: true });
-Input.Date = InputDate;
+      autoFocus: state.user.current,
+      focus,
+      locale: localeProp,
+      max: maxDate,
+      min: minDate,
+      setFocus,
+      value: selected,
+      weekStart,
+      onClose: state.close,
+      onSelect
+    })
+  )
+  const hidden = inputHidden(name, value, disabled)
 
-export { InputDate };
+  return pickerShell(props, id, state, trigger, pop, renderTrail(), hidden)
+}
+
+const InputDate: ForwardRefExoticComponent<InputDateProps & RefAttributes<HTMLButtonElement>> =
+  inputField<string | null, HTMLButtonElement, InputDateProps>(InputDateField, {
+    empty: null,
+    pick: true
+  })
+
+Input.Date = InputDate
+
+export { InputDate }

@@ -8,14 +8,14 @@ Props:
 
 ```ts
 export interface HoldButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'> {
-  pressed?: boolean;
   defaultPressed?: boolean;
-  onPressedChange?: (pressed: boolean, how: 'press' | 'latch' | 'hold' | 'cancel') => void;
   holdThreshold?: number;
-  releaseDelay?: number;
   icon?: IconName;
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
-  size?: 'sm' | 'md' | 'lg';
+  pressed?: boolean;
+  releaseDelay?: number;
+  size?: HoldButtonSize;
+  variant?: HoldButtonVariant;
+  onPressedChange?: (pressed: boolean, how: HoldButtonHow) => void;
 }
 ```
 

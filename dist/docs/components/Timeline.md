@@ -8,11 +8,11 @@ Props:
 
 ```ts
 export interface TimelineProps {
+  className?: string;
+  compact?: boolean;
   items: TimelineItem[];
   label?: string;
-  compact?: boolean;
   limit?: number;
-  className?: string;
 }
 ```
 

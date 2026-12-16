@@ -10,41 +10,44 @@ export function numberDecimals(value: number | string): number {
     return 0
   }
 
-  return (match[1] ? match[1].length : 0) + (match[2] ? +match[2] : 0)
+  const decimals = match[1] ? match[1].length : 0
+  const exponent = match[2] ? +match[2] : 0
+
+  return decimals + exponent
 }
 
 export function numberSeps(locale?: string): NumberSeps {
-  const seps: NumberSeps = {
+  const separators: NumberSeps = {
     dec: '.',
     group: ','
   }
 
   for (const part of new Intl.NumberFormat(locale).formatToParts(1000000.1)) {
     if (part.type === 'decimal') {
-      seps.dec = part.value
+      separators.dec = part.value
     } else if (part.type === 'group') {
-      seps.group = part.value
+      separators.group = part.value
     }
   }
 
-  return seps
+  return separators
 }
 
-export function numberParse(text: string, seps: NumberSeps): number | null {
+export function numberParse(text: string, separators: NumberSeps): number | null {
   let normalized = text.replace(/[\s  ]/g, '')
 
   if (!normalized) {
     return null
   }
 
-  if (normalized.indexOf(seps.dec) >= 0) {
-    normalized = normalized.split(seps.group).join('').replace(seps.dec, '.')
-  } else if (seps.group === '.') {
+  if (normalized.indexOf(separators.dec) >= 0) {
+    normalized = normalized.split(separators.group).join('').replace(separators.dec, '.')
+  } else if (separators.group === '.') {
     if (/^[+-]?\d{1,3}(\.\d{3})+$/.test(normalized)) {
       normalized = normalized.split('.').join('')
     }
   } else {
-    normalized = normalized.split(seps.group).join('')
+    normalized = normalized.split(separators.group).join('')
   }
 
   return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(normalized) ? Number(normalized) : NaN

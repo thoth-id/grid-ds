@@ -15,8 +15,10 @@ import type {
   ReactNode
 } from 'react'
 
+type PadButtonAttributes = ButtonHTMLAttributes<HTMLButtonElement>
+
 export interface PadProps
-  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onSelect' | 'children'> {
+  extends Omit<PadButtonAttributes, 'onSelect' | 'children'> {
   active?: boolean
   disabled?: boolean
   icon?: IconName
@@ -143,31 +145,31 @@ function PadGrid(props: PadGridProps): ReactElement {
     label,
     minWidth
   } = props
-  const ref = useRef<HTMLDivElement>(null)
+  const rootRef = useRef<HTMLDivElement>(null)
   const style: CSSProperties & Record<`--${string}`, string | number> = {
     '--gds-min': `${minWidth || 190}px`
   }
 
   useEffect(() => {
-    if (ref.current) {
-      controlsRove(ref.current, PAD_SELECTOR, document.activeElement)
+    if (rootRef.current) {
+      controlsRove(rootRef.current, PAD_SELECTOR, document.activeElement)
     }
   })
 
   function onFocus(event: ReactFocusEvent<HTMLDivElement>): void {
-    if (ref.current && isPadElement(event.target)) {
-      controlsRove(ref.current, PAD_SELECTOR, event.target)
+    if (rootRef.current && isPadElement(event.target)) {
+      controlsRove(rootRef.current, PAD_SELECTOR, event.target)
     }
   }
 
   function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
-    if (ref.current && isPadElement(event.target)) {
-      controlsMove(ref.current, PAD_SELECTOR, event, true)
+    if (rootRef.current && isPadElement(event.target)) {
+      controlsMove(rootRef.current, PAD_SELECTOR, event, true)
     }
   }
 
   return h('div', {
-    ref,
+    ref: rootRef,
     'aria-label': label,
     className: cx('gds-padgrid', className),
     role: 'group',

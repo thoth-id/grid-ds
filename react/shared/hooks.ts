@@ -1,5 +1,5 @@
 import { React, useEffect, useState } from './react'
-import type { KeyboardEvent } from 'react'
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
 
 export interface RovingItem<V> {
   disabled?: boolean
@@ -13,7 +13,7 @@ const useIsoLayoutEffect = typeof window === 'undefined'
 function useDismiss(
   ref: { current: Node | null },
   isOpen: boolean,
-  close: () => void
+  dismiss: () => void
 ): void {
   useEffect(() => {
     if (!isOpen) {
@@ -28,7 +28,7 @@ function useDismiss(
       }
 
       if (!ref.current.contains(target)) {
-        close()
+        dismiss()
       }
     }
 
@@ -60,17 +60,20 @@ function useRoving<V extends string | number>(
   items: RovingItem<V>[],
   value: V | null | undefined,
   pick: (value: V) => void
-): (event: KeyboardEvent<HTMLElement>) => void {
-  function onKeyDown(event: KeyboardEvent<HTMLElement>): void {
+): (event: ReactKeyboardEvent<HTMLElement>) => void {
+  function onKeyDown(event: ReactKeyboardEvent<HTMLElement>): void {
     const { key } = event
     const enabled = items.filter((item) => !item.disabled)
     const index = enabled.findIndex((item) => item.value === value)
     const count = enabled.length
     let next: RovingItem<V> | undefined
 
-    if (key === 'ArrowRight' || key === 'ArrowDown') {
+    const isForward = key === 'ArrowRight' || key === 'ArrowDown'
+    const isBackward = key === 'ArrowLeft' || key === 'ArrowUp'
+
+    if (isForward) {
       next = enabled[(index + 1) % count]
-    } else if (key === 'ArrowLeft' || key === 'ArrowUp') {
+    } else if (isBackward) {
       next = enabled[(index - 1 + count) % count]
     } else if (key === 'Home') {
       next = enabled[0]
@@ -85,13 +88,10 @@ function useRoving<V extends string | number>(
     event.preventDefault()
     pick(next.value)
 
-    const button = event.currentTarget.querySelector<HTMLElement>(
-      '[data-v="' + next.value + '"]'
-    )
+    const selector = '[data-v="' + next.value + '"]'
+    const button = event.currentTarget.querySelector<HTMLElement>(selector)
 
-    if (button) {
-      button.focus()
-    }
+    button?.focus()
   }
 
   return onKeyDown

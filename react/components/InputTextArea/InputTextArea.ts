@@ -1,11 +1,9 @@
 import { Input } from '../Input/Input'
 import { inputField, inputText } from '../../shared/input'
-import type { InputTextProps } from '../../shared/input'
+import type { InputTextProps, InputComponent } from '../../shared/input'
 import type {
   ForwardedRef,
-  ForwardRefExoticComponent,
   ReactElement,
-  RefAttributes,
   TextareaHTMLAttributes
 } from 'react'
 
@@ -31,7 +29,7 @@ function InputTextAreaField(
   })
 }
 
-const InputTextArea: ForwardRefExoticComponent<InputTextAreaProps & RefAttributes<HTMLTextAreaElement>> =
+const InputTextArea: InputComponent<InputTextAreaProps, HTMLTextAreaElement> =
   inputField<string, HTMLTextAreaElement, InputTextAreaProps>(InputTextAreaField, { empty: '' })
 
 Input.TextArea = InputTextArea

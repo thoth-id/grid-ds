@@ -14,10 +14,14 @@ import { useLocale, useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
 import { h, useEffect, useId, useRef, useState } from '../../shared/react'
 import type { Tone } from '../../shared/types'
-import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
+import type { KeyboardEvent as ReactKeyboardEvent, ReactElement, ReactNode } from 'react'
 import type { BottomSheetProps } from '../BottomSheet/BottomSheet'
 
 export type NotificationId = string | number
+
+export type NotificationTime = Date | number | string
+
+export type NotificationFilter = 'all' | 'unread'
 
 export type NotificationTone = Exclude<Tone, 'neutral'>
 
@@ -26,7 +30,7 @@ export interface NotificationItem {
   icon?: IconName
   id: NotificationId
   read?: boolean
-  time?: Date | string | number
+  time?: NotificationTime
   title: ReactNode
   tone?: NotificationTone
 }
@@ -35,9 +39,9 @@ export interface NotificationCenterProps {
   align?: 'start' | 'end'
   className?: string
   closeOnOpen?: boolean
-  defaultFilter?: 'all' | 'unread'
+  defaultFilter?: NotificationFilter
   defaultOpen?: boolean
-  filter?: 'all' | 'unread'
+  filter?: NotificationFilter
   infinite?: boolean
   items: NotificationItem[]
   label?: string
@@ -47,7 +51,7 @@ export interface NotificationCenterProps {
   open?: boolean
   unreadCount?: number
   width?: number | string
-  onFilterChange?: (filter: 'all' | 'unread') => void
+  onFilterChange?: (filter: NotificationFilter) => void
   onLoadMore?: () => void
   onOpen?: (item: NotificationItem) => void
   onOpenChange?: (open: boolean) => void
@@ -69,12 +73,20 @@ interface NotificationGrid {
 
 type NotificationWindow = Window & { Grid?: NotificationGrid }
 
+interface NotificationGroup {
+  items: NotificationItem[]
+  key: string
+  label: string
+}
+
+type NotificationTabId = NotificationId | null | undefined
+
 interface NotificationRefocus {
   id: NotificationId | null
   index: number
 }
 
-function isNotificationFilter(value: string): value is 'all' | 'unread' {
+function isNotificationFilter(value: string): value is NotificationFilter {
   const isAll = value === 'all'
   const isUnread = value === 'unread'
 
@@ -96,7 +108,7 @@ function getNotificationSheet(isNarrow: boolean): NotificationSheet | undefined 
 function getNotificationTabId(
   shown: NotificationItem[],
   activeId: NotificationId | null
-): NotificationId | null | undefined {
+): NotificationTabId {
   const hasActive = shown.some((item) => item.id === activeId)
 
   if (hasActive) {
@@ -200,10 +212,10 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
     defaultFilter: defaultFilterProp,
     defaultOpen: defaultOpenProp,
     filter: filterProp,
-    infinite,
+    infinite: isInfinite = false,
     items: itemsProp,
     label,
-    loading,
+    loading: isLoading = false,
     locale: localeProp,
     now: nowProp,
     open: openProp,
@@ -222,9 +234,9 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
   const t = useT()
   const locale = useLocale(localeProp)
   const autoId = useId()
-  const narrow = useNotificationNarrow()
-  const [open, setOpenRaw] = useControlled(openProp, defaultOpen)
-  const [filter, setFilterRaw] = useControlled<'all' | 'unread'>(filterProp, defaultFilter)
+  const isNarrow = useNotificationNarrow()
+  const [isOpen, setOpenRaw] = useControlled(openProp, defaultOpen)
+  const [filter, setFilterRaw] = useControlled<NotificationFilter>(filterProp, defaultFilter)
   const [activeId, setActiveId] = useState<NotificationId | null>(null)
   const [live, setLive] = useState('')
   const wrapRef = useRef<HTMLDivElement>(null)
@@ -241,7 +253,7 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
   const shown = filter === 'unread' ? unreadItems : items
   const tabId = getNotificationTabId(shown, activeId)
   const title = label || t('notify.title', 'Notifications')
-  const MobileSheet = getNotificationSheet(narrow)
+  const MobileSheet = getNotificationSheet(isNarrow)
 
   function changeOpen(next: boolean, shouldReturnFocus: boolean): void {
     setOpenRaw(next)
@@ -279,19 +291,19 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
 
   useEffect(() => () => clearTimeout(keepTimerRef.current), [])
 
-  useDismiss(wrapRef, open && !narrow, () => changeOpen(false, false))
+  useDismiss(wrapRef, isOpen && !isNarrow, () => changeOpen(false, false))
 
   useEffect(() => {
-    if (!open && backToBellRef.current) {
+    if (!isOpen && backToBellRef.current) {
       backToBellRef.current = false
       wrapRef.current?.querySelector<HTMLElement>('.gds-nc-bell')?.focus()
     }
-  }, [open])
+  }, [isOpen])
 
   useEffect(() => {
     const box = boxRef.current
 
-    if (!open || narrow || !box) {
+    if (!isOpen || isNarrow || !box) {
       return
     }
 
@@ -299,13 +311,13 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
     const target = main || box
 
     target.focus({ preventScroll: true })
-  }, [open, narrow])
+  }, [isOpen, isNarrow])
 
   useEffect(() => {
     const ids = items.map((item) => item.id)
     const previous = knownRef.current
 
-    if (previous && open) {
+    if (previous && isOpen) {
       const fresh = ids.filter((id) => previous.indexOf(id) < 0).length
 
       if (fresh) {
@@ -318,7 +330,7 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
     const refocus = refocusRef.current
     const box = boxRef.current
 
-    if (refocus && open && box) {
+    if (refocus && isOpen && box) {
       refocusRef.current = null
 
       let target: HTMLElement | null = null
@@ -347,7 +359,7 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
     const sentinel = sentinelRef.current
     const isObserverMissing = typeof IntersectionObserver === 'undefined'
 
-    if (!open || !infinite || !more || loading || !sentinel || isObserverMissing) {
+    if (!isOpen || !isInfinite || !more || isLoading || !sentinel || isObserverMissing) {
       return
     }
 
@@ -360,7 +372,7 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
     observer.observe(sentinel)
 
     return () => observer.disconnect()
-  }, [open, infinite, onLoadMore, loading, shown.length])
+  }, [isOpen, isInfinite, onLoadMore, isLoading, shown.length])
 
   function onOpenItem(item: NotificationItem): void {
     const shouldClose = closeOnOpen !== false
@@ -389,7 +401,7 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
     onReadAll?.()
   }
 
-  function onKey(event: KeyboardEvent<HTMLDivElement>): void {
+  function onKey(event: ReactKeyboardEvent<HTMLDivElement>): void {
     const box = boxRef.current
     const isNavKey = NOTIFY_KEYS.indexOf(event.key) >= 0
 
@@ -430,7 +442,9 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
       className: 'gds-nc-time',
       dateTime: iso,
       title: full
-    }, ago)
+    },
+      ago
+    )
   }
 
   function renderItem(item: NotificationItem, index: number, isFirst: boolean): ReactElement {
@@ -439,6 +453,18 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
     const toggleLabel = item.read
       ? t('notify.markUnread', 'Mark as unread')
       : t('notify.markRead', 'Mark as read')
+
+    function onOpenItemClick(): void {
+      onOpenItem(item)
+    }
+
+    function onItemFocus(): void {
+      setActiveId(item.id)
+    }
+
+    function onToggleClick(): void {
+      onToggle(item, index)
+    }
 
     return h('li', {
       key: item.id,
@@ -449,8 +475,8 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
         className: 'gds-nc-main',
         tabIndex,
         type: 'button',
-        onClick: () => onOpenItem(item),
-        onFocus: () => setActiveId(item.id)
+        onClick: onOpenItemClick,
+        onFocus: onItemFocus
       },
         h('span', {
           'aria-hidden': true,
@@ -481,17 +507,19 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
         tabIndex,
         title: toggleLabel,
         type: 'button',
-        onClick: () => onToggle(item, index)
-      }, h(Icon, { name: item.read ? 'mail' : 'done' }))
+        onClick: onToggleClick
+      },
+        h(Icon, { name: item.read ? 'mail' : 'done' })
+      )
     )
   }
 
   function renderMore(): ReactElement | null {
-    if (!onLoadMore || loading) {
+    if (!onLoadMore || isLoading) {
       return null
     }
 
-    if (infinite) {
+    if (isInfinite) {
       return h('div', {
         ref: sentinelRef,
         'aria-hidden': true,
@@ -504,7 +532,9 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
         size: 'sm',
         variant: 'ghost',
         onClick: onLoadMore
-      }, t('notify.loadMore', 'Load more'))
+      },
+        t('notify.loadMore', 'Load more')
+      )
     )
   }
 
@@ -512,6 +542,35 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
     const groups = notifyGroups(shown, now, locale, t)
     const unreadLabel = notifyPlural(t, 'notify.unread', unread, '1 unread', '{n} unread')
     let itemIndex = 0
+
+    function renderGroupItem(item: NotificationItem): ReactElement {
+      const position = itemIndex
+
+      itemIndex += 1
+
+      return renderItem(item, position, position === 0)
+    }
+
+    function renderGroup(group: NotificationGroup, groupIndex: number): ReactElement {
+      const headingId = autoId + 'g' + groupIndex
+
+      return h('section', {
+        key: group.key || 'none',
+        'aria-label': group.label ? undefined : title,
+        'aria-labelledby': group.label ? headingId : undefined,
+        className: 'gds-nc-group'
+      },
+        group.label && h('h3', {
+          className: 'gds-nc-day',
+          id: headingId
+        },
+          group.label
+        ),
+        h('ul', { className: 'gds-nc-list' },
+          group.items.map(renderGroupItem)
+        )
+      )
+    }
 
     return h('div', {
       ref: boxRef,
@@ -530,7 +589,9 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
             size: 'sm',
             variant: 'ghost',
             onClick: onMarkAll
-          }, t('notify.markAll', 'Mark all as read'))
+          },
+            t('notify.markAll', 'Mark all as read')
+          )
         ),
         h('div', { className: 'gds-nc-filter' },
           h(SegmentedControl, {
@@ -551,35 +612,12 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
         )
       ),
       h('div', {
-        'aria-busy': loading || undefined,
+        'aria-busy': isLoading || undefined,
         className: 'gds-nc-scroll gds-scroll'
       },
-        shown.length === 0 && !loading && h(EmptyState, getNotificationEmptyProps(filter === 'unread', t)),
-        groups.map((group, groupIndex) => {
-          const headingId = autoId + 'g' + groupIndex
-
-          return h('section', {
-            key: group.key || 'none',
-            'aria-label': group.label ? undefined : title,
-            'aria-labelledby': group.label ? headingId : undefined,
-            className: 'gds-nc-group'
-          },
-            group.label && h('h3', {
-              className: 'gds-nc-day',
-              id: headingId
-            }, group.label),
-            h('ul', { className: 'gds-nc-list' },
-              group.items.map((item) => {
-                const position = itemIndex
-
-                itemIndex += 1
-
-                return renderItem(item, position, position === 0)
-              })
-            )
-          )
-        }),
-        loading && h('div', { className: 'gds-nc-loading' },
+        shown.length === 0 && !isLoading && h(EmptyState, getNotificationEmptyProps(filter === 'unread', t)),
+        groups.map(renderGroup),
+        isLoading && h('div', { className: 'gds-nc-loading' },
           h(Spinner, {
             label: null,
             size: 'sm'
@@ -592,10 +630,10 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
   }
 
   function onBellClick(): void {
-    changeOpen(!open, false)
+    changeOpen(!isOpen, false)
   }
 
-  function onPopKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
+  function onPopKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
     if (event.key === 'Escape') {
       event.stopPropagation()
       changeOpen(false, true)
@@ -607,11 +645,11 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
   }
 
   function renderLayer(): ReactElement | null {
-    if (!open) {
+    if (!isOpen) {
       return null
     }
 
-    if (!narrow) {
+    if (!isNarrow) {
       return h('div', {
         'aria-label': title,
         className: cx('gds-pop gds-popover gds-nc-pop', align !== 'start' && 'is-end'),
@@ -619,7 +657,9 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
         role: 'dialog',
         style: width ? { width } : undefined,
         onKeyDown: onPopKeyDown
-      }, renderContent('pop'))
+      },
+        renderContent('pop')
+      )
     }
 
     if (MobileSheet) {
@@ -628,7 +668,9 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
         snapPoints: ['85%'],
         title,
         onOpenChange: onLayerOpenChange
-      }, renderContent('mob'))
+      },
+        renderContent('mob')
+      )
     }
 
     return h(Sheet, {
@@ -636,13 +678,15 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
       side: 'right',
       title,
       onOpenChange: onLayerOpenChange
-    }, renderContent('sheet'))
+    },
+      renderContent('sheet')
+    )
   }
 
-  const isPopover = open && !narrow
+  const isPopover = isOpen && !isNarrow
   const bell = h(NotificationBell, {
     'aria-controls': isPopover ? autoId : undefined,
-    'aria-expanded': open,
+    'aria-expanded': isOpen,
     'aria-haspopup': 'dialog',
     count: unread,
     onClick: onBellClick
@@ -657,7 +701,9 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
       'aria-live': 'polite',
       className: 'gds-sr',
       role: 'status'
-    }, live),
+    },
+      live
+    ),
     renderLayer()
   )
 }

@@ -2,9 +2,9 @@ import { cx } from '../../../core/lib/utils'
 import { useControlled } from '../../shared/hooks'
 import { React, h, useEffect, useId, useRef } from '../../shared/react'
 import type {
-  FocusEvent,
-  KeyboardEvent,
-  PointerEvent,
+  FocusEvent as ReactFocusEvent,
+  KeyboardEvent as ReactKeyboardEvent,
+  PointerEvent as ReactPointerEvent,
   ReactElement,
   ReactNode
 } from 'react'
@@ -37,55 +37,59 @@ function HoverCard(props: HoverCardProps): ReactElement {
   } = props
   const defaultOpen = Boolean(defaultOpenProp)
   const autoId = useId()
-  const [open, setOpen] = useControlled(openProp, defaultOpen)
+  const [isOpen, setOpen] = useControlled(openProp, defaultOpen)
   const wrapRef = useRef<HTMLSpanElement>(null)
   const timerRef = useRef(0)
   const openAfter = openDelay ?? 700
   const closeAfter = closeDelay ?? 300
 
-  useEffect(() => () => clearTimeout(timerRef.current), [])
+  useEffect(() => {
+    return () => {
+      clearTimeout(timerRef.current)
+    }
+  }, [])
 
   function updateOpen(next: boolean): void {
     setOpen(next)
     onOpenChange?.(next)
   }
 
-  function later(next: boolean, ms: number): void {
+  function scheduleOpen(next: boolean, delay: number): void {
     clearTimeout(timerRef.current)
-    timerRef.current = setTimeout(() => updateOpen(next), ms)
+    timerRef.current = setTimeout(() => updateOpen(next), delay)
   }
 
-  function onPointer(event: PointerEvent<HTMLSpanElement>, next: boolean): void {
+  function onPointer(event: ReactPointerEvent<HTMLSpanElement>, next: boolean): void {
     if (event.pointerType !== 'touch') {
-      later(next, next ? openAfter : closeAfter)
+      scheduleOpen(next, next ? openAfter : closeAfter)
     }
   }
 
-  function onPointerEnter(event: PointerEvent<HTMLSpanElement>): void {
+  function onPointerEnter(event: ReactPointerEvent<HTMLSpanElement>): void {
     onPointer(event, true)
   }
 
-  function onPointerLeave(event: PointerEvent<HTMLSpanElement>): void {
+  function onPointerLeave(event: ReactPointerEvent<HTMLSpanElement>): void {
     onPointer(event, false)
   }
 
   function onFocus(): void {
-    later(true, openAfter)
+    scheduleOpen(true, openAfter)
   }
 
-  function onBlur(event: FocusEvent<HTMLSpanElement>): void {
+  function onBlur(event: ReactFocusEvent<HTMLSpanElement>): void {
     const wrapper = wrapRef.current
     const next = event.relatedTarget instanceof Node ? event.relatedTarget : null
 
     if (wrapper && !wrapper.contains(next)) {
-      later(false, closeAfter)
+      scheduleOpen(false, closeAfter)
     }
   }
 
-  function onKeyDown(event: KeyboardEvent<HTMLSpanElement>): void {
+  function onKeyDown(event: ReactKeyboardEvent<HTMLSpanElement>): void {
     const isEscape = event.key === 'Escape'
 
-    if (isEscape && open) {
+    if (isEscape && isOpen) {
       event.stopPropagation()
       clearTimeout(timerRef.current)
       updateOpen(false)
@@ -103,13 +107,15 @@ function HoverCard(props: HoverCardProps): ReactElement {
   },
     React.cloneElement(
       trigger as ReactElement<{ 'aria-describedby'?: string }>,
-      { 'aria-describedby': open ? autoId : undefined }
+      { 'aria-describedby': isOpen ? autoId : undefined }
     ),
-    open && h('div', {
+    isOpen && h('div', {
       className: cx('gds-pop gds-hovercard', align === 'end' && 'is-end', className),
       id: autoId,
       style: width ? { width } : undefined
-    }, children)
+    },
+      children
+    )
   )
 }
 

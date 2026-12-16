@@ -3,9 +3,9 @@ export type BrMask = string | ((raw: string) => string)
 export type BrTokens = Record<string, RegExp>
 
 export const BR_TOKENS: BrTokens = {
+  '*': /[0-9A-Za-z]/,
   '0': /[0-9]/,
-  'A': /[A-Za-z]/,
-  '*': /[0-9A-Za-z]/
+  'A': /[A-Za-z]/
 }
 
 const BR_CPF_MASK = '000.000.000-00'
@@ -56,8 +56,7 @@ function brCleanWith(
   const slots = brSlots(mask, tokens)
   let raw = ''
 
-  for (let i = 0; i < text.length; i++) {
-    const char = text.charAt(i)
+  for (const char of text.split('')) {
     const isAccepted = raw.length < slots.length && brAccepts(slots[raw.length], char, tokens)
 
     if (isAccepted) {
@@ -117,7 +116,10 @@ export function brDigits(value: unknown): string {
 export function isCpf(value: unknown): boolean {
   const digits = brDigits(value)
 
-  if (digits.length !== 11 || /^(\d)\1+$/.test(digits)) {
+  const hasWrongLength = digits.length !== 11
+  const isRepeated = /^(\d)\1+$/.test(digits)
+
+  if (hasWrongLength || isRepeated) {
     return false
   }
 
@@ -140,7 +142,7 @@ export function formatCpf(value: unknown): string {
   return brFormat(BR_CPF_MASK, String(value ?? ''))
 }
 
-function brCnpjDv(chars: string, weights: number[]): number {
+function getBrCNPJCheckDigit(chars: string, weights: number[]): number {
   let sum = 0
 
   for (let i = 0; i < weights.length; i++) {
@@ -162,8 +164,8 @@ export function isCnpj(value: unknown): boolean {
     return false
   }
 
-  const isFirstValid = brCnpjDv(chars, BR_CNPJ_W1) === +chars.charAt(12)
-  const isSecondValid = brCnpjDv(chars, BR_CNPJ_W2) === +chars.charAt(13)
+  const isFirstValid = getBrCNPJCheckDigit(chars, BR_CNPJ_W1) === +chars.charAt(12)
+  const isSecondValid = getBrCNPJCheckDigit(chars, BR_CNPJ_W2) === +chars.charAt(13)
 
   return isFirstValid && isSecondValid
 }
@@ -189,7 +191,9 @@ export function brPhoneStrip(text: unknown, isPaste?: boolean): string {
   const source = String(text ?? '')
   const digits = brDigits(source)
   const hasPlus = /^\s*\+\s*55/.test(source)
-  const isPasted = Boolean(isPaste) && digits.length > 11 && digits.slice(0, 2) === '55'
+  const hasLongDigits = digits.length > 11
+  const hasCountryCode = digits.slice(0, 2) === '55'
+  const isPasted = Boolean(isPaste) && hasLongDigits && hasCountryCode
 
   if (hasPlus || isPasted) {
     return digits.slice(2)

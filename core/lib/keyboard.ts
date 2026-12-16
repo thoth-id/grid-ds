@@ -9,11 +9,23 @@ function getControlsTarget(
   const last = elements.length - 1
 
   if (key === 'ArrowRight') {
-    return elements[shouldWrap ? (index + 1) % elements.length : Math.min(index + 1, last)]
+    let nextIndex = Math.min(index + 1, last)
+
+    if (shouldWrap) {
+      nextIndex = (index + 1) % elements.length
+    }
+
+    return elements[nextIndex]
   }
 
   if (key === 'ArrowLeft') {
-    return elements[shouldWrap ? (index - 1 + elements.length) % elements.length : Math.max(index - 1, 0)]
+    let previousIndex = Math.max(index - 1, 0)
+
+    if (shouldWrap) {
+      previousIndex = (index - 1 + elements.length) % elements.length
+    }
+
+    return elements[previousIndex]
   }
 
   if (key === 'Home') {
@@ -24,7 +36,9 @@ function getControlsTarget(
     return elements[last]
   }
 
-  if (key !== 'ArrowDown' && key !== 'ArrowUp') {
+  const isVertical = key === 'ArrowDown' || key === 'ArrowUp'
+
+  if (!isVertical) {
     return null
   }
 
@@ -56,10 +70,14 @@ export function controlsMove(
   event: { key: string; preventDefault(): void },
   shouldWrap?: boolean
 ): HTMLElement | null {
-  const elements = Array.from(root.querySelectorAll<Control>(selector)).filter((element) => !element.disabled)
+  const candidates = Array.from(root.querySelectorAll<Control>(selector))
+  const elements = candidates.filter((element) => !element.disabled)
   const index = elements.findIndex((element) => element === document.activeElement)
 
-  if (index < 0 || !elements.length) {
+  const hasNoFocus = index < 0
+  const hasNoElements = !elements.length
+
+  if (hasNoFocus || hasNoElements) {
     return null
   }
 

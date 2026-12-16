@@ -43,16 +43,35 @@ function InstallPrompt(props: InstallPromptProps): ReactElement | null {
     onInstall
   } = props
   const t = useT()
-  const [isMounted, setMounted] = useState(false)
-  const [isHidden, setHidden] = useState(false)
+  const [isMounted, setIsMounted] = useState(false)
+  const [isHidden, setIsHidden] = useState(false)
   const key = storageKey || 'grid-pwa-install-dismissed'
   const days = dismissDays ?? 30
 
   usePwaSubscription()
 
+  function onClose(): void {
+    if (!demo) {
+      pwaRemember(key)
+    }
+
+    setIsHidden(true)
+    onDismiss?.()
+  }
+
+  function onInstallClick(): void {
+    pwa.promptInstall().then((outcome) => {
+      if (outcome === 'accepted') {
+        setIsHidden(true)
+      }
+
+      onInstall?.(outcome)
+    })
+  }
+
   useEffect(() => {
     pwa.init()
-    setMounted(true)
+    setIsMounted(true)
   }, [])
 
   if (!isMounted || isHidden) {
@@ -60,7 +79,9 @@ function InstallPrompt(props: InstallPromptProps): ReactElement | null {
   }
 
   const currentPlatform = platform || pwa.platform()
-  const isInstalled = !demo && (pwa.isStandalone() || pwaRecall(key, days))
+  const isStandalone = pwa.isStandalone()
+  const wasDismissed = pwaRecall(key, days)
+  const isInstalled = !demo && (isStandalone || wasDismissed)
 
   if (isInstalled) {
     return null
@@ -68,27 +89,10 @@ function InstallPrompt(props: InstallPromptProps): ReactElement | null {
 
   const isIos = currentPlatform === 'ios'
 
-  if (!isIos && !demo && !pwa.canPromptInstall()) {
+  const canPrompt = pwa.canPromptInstall()
+
+  if (!isIos && !demo && !canPrompt) {
     return null
-  }
-
-  function onClose(): void {
-    if (!demo) {
-      pwaRemember(key)
-    }
-
-    setHidden(true)
-    onDismiss?.()
-  }
-
-  function onInstallClick(): void {
-    pwa.promptInstall().then((outcome) => {
-      if (outcome === 'accepted') {
-        setHidden(true)
-      }
-
-      onInstall?.(outcome)
-    })
   }
 
   let title = t('pwa.install.title', 'Install the app')

@@ -9,12 +9,14 @@ import { Spinner } from '../Spinner/Spinner'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
 import { React, h, useEffect, useRef, useState } from '../../shared/react'
-import type { FocusEvent, ReactElement } from 'react'
+import type { FocusEvent as ReactFocusEvent, ReactElement } from 'react'
 
 export type PixPaymentStatus =
   | 'expired'
   | 'paid'
   | 'waiting'
+
+export type PixPaymentTime = Date | number | string
 
 export interface PixPaymentProps {
   amount?: number | string
@@ -22,10 +24,10 @@ export interface PixPaymentProps {
   className?: string
   description?: string
   /** Date, timestamp in ms or ISO string. Shows a countdown and expires the code at zero. */
-  expiresAt?: Date | number | string
+  expiresAt?: PixPaymentTime
   name?: string
   /** Fixes the clock for the countdown (no timer runs). Useful for tests and still previews. */
-  now?: Date | number | string
+  now?: PixPaymentTime
   /** A ready "copia e cola" string. When omitted, it is built from the fields below. */
   payload?: string
   pixKey?: string
@@ -170,8 +172,8 @@ function PixPayment(props: PixPaymentProps): ReactElement {
       return
     }
 
-    copyText(code).then((ok) => {
-      if (!ok) {
+    copyText(code).then((wasCopied) => {
+      if (!wasCopied) {
         return
       }
 
@@ -184,12 +186,13 @@ function PixPayment(props: PixPaymentProps): ReactElement {
     })
   }
 
-  function onCodeFocus(event: FocusEvent<HTMLTextAreaElement>): void {
+  function onCodeFocus(event: ReactFocusEvent<HTMLTextAreaElement>): void {
     event.target.select()
   }
 
   const size = sizeProp || 192
-  const hasAmount = amount != null && amount !== ''
+  const isAmountSet = amount !== undefined && amount !== null
+  const hasAmount = isAmountSet && amount !== ''
   const amountText = hasAmount ? PIX_BRL.format(pixRound(amount)) : null
   const copyLabel = isCopied ? t('pix.copied', 'Copied') : t('pix.copy', 'Copy')
 
@@ -232,6 +235,7 @@ function PixPayment(props: PixPaymentProps): ReactElement {
   }
 
   const media = renderMedia()
+  const isReady = !built.error
   const regenerate = h(Button, {
     size: 'sm',
     onClick: onRegenerate
@@ -255,7 +259,7 @@ function PixPayment(props: PixPaymentProps): ReactElement {
         },
           built.error
         ),
-        !built.error && h('div', { className: 'gds-pix-head' },
+        isReady && h('div', { className: 'gds-pix-head' },
           amountText && h('div', { className: 'gds-pix-amountbox' },
             h('span', { className: 'gds-pix-label' },
               t('pix.amount', 'Amount to pay')
@@ -264,7 +268,7 @@ function PixPayment(props: PixPaymentProps): ReactElement {
               amountText
             )
           ),
-          isWaiting && left != null && h('div', { className: 'gds-pix-countdown' },
+          isWaiting && left !== null && h('div', { className: 'gds-pix-countdown' },
             h('span', { className: 'gds-pix-label' },
               t('pix.expiresIn', 'Expires in')
             ),
@@ -276,7 +280,7 @@ function PixPayment(props: PixPaymentProps): ReactElement {
             )
           )
         ),
-        !built.error && isWaiting && h('div', {
+        isReady && isWaiting && h('div', {
           className: 'gds-pix-status',
           role: 'status'
         },
@@ -286,20 +290,20 @@ function PixPayment(props: PixPaymentProps): ReactElement {
           }),
           t('pix.waiting', 'Waiting for payment')
         ),
-        !built.error && status === 'paid' && h(Alert, {
+        isReady && status === 'paid' && h(Alert, {
           title: t('pix.paid', 'Payment received'),
           tone: 'success'
         },
           t('pix.paidHint', 'Your Pix payment was confirmed.')
         ),
-        !built.error && status === 'expired' && h(Alert, {
+        isReady && status === 'expired' && h(Alert, {
           action: regenerate,
           title: t('pix.expired', 'This code expired'),
           tone: 'warning'
         },
           t('pix.expiredHint', 'Generate a new code to pay with Pix.')
         ),
-        !built.error && isWaiting && h('div', { className: 'gds-pix-copy' },
+        isReady && isWaiting && h('div', { className: 'gds-pix-copy' },
           h(InputTextArea, {
             className: 'gds-pix-code',
             label: t('pix.code.label', 'Pix copy and paste code'),
@@ -321,7 +325,7 @@ function PixPayment(props: PixPaymentProps): ReactElement {
             isCopied ? copyLabel : ''
           )
         ),
-        !built.error && isWaiting && h('div', { className: 'gds-pix-steps' },
+        isReady && isWaiting && h('div', { className: 'gds-pix-steps' },
           h('strong', { className: 'gds-pix-label' },
             t('pix.steps.title', 'How to pay')
           ),

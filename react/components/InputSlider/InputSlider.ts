@@ -1,18 +1,16 @@
 import { Input } from '../Input/Input'
 import { useControlled } from '../../shared/hooks'
 import { inputAttrs, inputCall, inputChain, inputField, inputId, inputLockKeys, inputWrap } from '../../shared/input'
-import type { InputBaseProps, InputTextNative } from '../../shared/input'
+import type { InputBaseProps, InputTextNative, InputComponent } from '../../shared/input'
 import { React, h } from '../../shared/react'
 import type {
   ChangeEvent,
   CSSProperties,
   ForwardedRef,
-  ForwardRefExoticComponent,
   KeyboardEvent,
   MouseEvent,
   ReactElement,
-  ReactNode,
-  RefAttributes
+  ReactNode
 } from 'react'
 
 export interface InputSliderOwnProps {
@@ -30,6 +28,14 @@ export type InputSliderProps = InputBaseProps<number, HTMLInputElement, InputSli
 
 function getInputSliderEmpty(props: InputSliderProps): number {
   return props.min ?? 0
+}
+
+function getInputSliderPercent(value: number, min: number, max: number): number {
+  if (max <= min) {
+    return 0
+  }
+
+  return (value - min) / (max - min) * 100
 }
 
 function InputSliderField(
@@ -54,18 +60,23 @@ function InputSliderField(
   const shouldShowValue = showValueProp !== false
   const id = inputId(props)
   const [value, setValue] = useControlled(controlledValue, defaultValue ?? min)
-  const percent = max > min ? (value - min) / (max - min) * 100 : 0
+  const percent = getInputSliderPercent(value, min, max)
   const style: CSSProperties & { '--p': string } = { '--p': `${percent}%` }
   const onNativeMouseDown = nativeProps?.onMouseDown
+  const shownValue = format ? format(value) : value
   const head = (label || shouldShowValue) && h('div', { className: 'gds-slider-head' },
     label && h('label', {
       className: 'gds-label',
       htmlFor: id
-    }, label),
+    },
+      label
+    ),
     shouldShowValue && h('output', {
       className: 'gds-slider-val',
       htmlFor: id
-    }, format ? format(value) : value)
+    },
+      shownValue
+    )
   )
 
   function onChange(event: ChangeEvent<HTMLInputElement>): void {
@@ -116,13 +127,15 @@ function InputSliderField(
     onMouseDown
   })
 
+  const body = h(React.Fragment, null, head, input)
+
   return inputWrap({
     ...props,
     label: null
-  }, id, h(React.Fragment, null, head, input))
+  }, id, body)
 }
 
-const InputSlider: ForwardRefExoticComponent<InputSliderProps & RefAttributes<HTMLInputElement>> =
+const InputSlider: InputComponent<InputSliderProps, HTMLInputElement> =
   inputField<number, HTMLInputElement, InputSliderProps>(InputSliderField, {
     empty: getInputSliderEmpty,
     pick: true

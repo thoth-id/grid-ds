@@ -48,7 +48,7 @@ function Sparkline(props: SparklineProps): ReactElement {
   const prefix = label ? label + ': ' : ''
   let text = t('charts.noData')
 
-  function px(index: number): number {
+  function getPointX(index: number): number {
     if (count < 2) {
       return SPARKLINE_PADDING
     }
@@ -56,7 +56,7 @@ function Sparkline(props: SparklineProps): ReactElement {
     return SPARKLINE_PADDING + index * (width - SPARKLINE_PADDING * 2) / (count - 1)
   }
 
-  function py(value: number): number {
+  function getPointY(value: number): number {
     if (high === low) {
       return chartHeight / 2
     }
@@ -68,7 +68,7 @@ function Sparkline(props: SparklineProps): ReactElement {
     .map((value, index) => {
       const command = index === 0 ? 'M' : 'L'
 
-      return command + px(index).toFixed(1) + ' ' + py(value).toFixed(1)
+      return command + getPointX(index).toFixed(1) + ' ' + getPointY(value).toFixed(1)
     })
     .join('')
 
@@ -81,7 +81,9 @@ function Sparkline(props: SparklineProps): ReactElement {
     })
   }
 
-  const lastText = count > 0 ? formatValue(last) : ''
+  const hasWidth = width > 0
+  const hasPoints = count > 0
+  const lastText = hasPoints ? formatValue(last) : ''
 
   return h('span', {
     'aria-label': prefix + text,
@@ -94,7 +96,7 @@ function Sparkline(props: SparklineProps): ReactElement {
       className: 'gds-spark-svg',
       height: chartHeight
     },
-      width > 0 && count > 0 && h(React.Fragment, null,
+      hasWidth && hasPoints && h(React.Fragment, null,
         h('path', {
           className: 'gds-spark-line',
           d: path
@@ -103,12 +105,12 @@ function Sparkline(props: SparklineProps): ReactElement {
           fill: 'var(--gds-ink)',
           height: 5,
           width: 5,
-          x: px(count - 1) - 2.5,
-          y: py(last) - 2.5
+          x: getPointX(count - 1) - 2.5,
+          y: getPointY(last) - 2.5
         })
       )
     ),
-    showLast && count > 0 && h('span', {
+    showLast && hasPoints && h('span', {
       'aria-hidden': true,
       className: 'gds-spark-val'
     },

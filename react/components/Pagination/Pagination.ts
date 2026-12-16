@@ -33,7 +33,7 @@ function Pagination(props: PaginationProps): ReactElement {
   const count = pageCount || 1
   const pages = pageList(page, count)
 
-  function go(next: number): void {
+  function goToPage(next: number): void {
     const isOutOfRange = next < 1 || next > count
 
     if (isOutOfRange || next === page) {
@@ -45,11 +45,42 @@ function Pagination(props: PaginationProps): ReactElement {
   }
 
   function onPrevious(): void {
-    go(page - 1)
+    goToPage(page - 1)
   }
 
   function onNext(): void {
-    go(page + 1)
+    goToPage(page + 1)
+  }
+
+  function renderPage(item: number | string): ReactElement {
+    if (typeof item === 'string') {
+      return h('span', {
+        key: item,
+        'aria-hidden': true,
+        className: 'gds-btn gds-btn--md gds-page gds-page-gap'
+      },
+        '…'
+      )
+    }
+
+    const pageNumber = item
+
+    function onPage(): void {
+      goToPage(pageNumber)
+    }
+
+    return h('button', {
+      key: item,
+      'aria-current': item === page ? 'page' : undefined,
+      className: cx(
+        'gds-btn gds-btn--md gds-page gds-tnum',
+        item === page && 'gds-btn--primary'
+      ),
+      type: 'button',
+      onClick: onPage
+    },
+      item
+    )
   }
 
   return h('nav', {
@@ -66,36 +97,7 @@ function Pagination(props: PaginationProps): ReactElement {
       },
         h(Icon, { name: 'left' })
       ),
-      pages.map((item) => {
-        if (typeof item === 'string') {
-          return h('span', {
-            key: item,
-            'aria-hidden': true,
-            className: 'gds-btn gds-btn--md gds-page gds-page-gap'
-          },
-            '…'
-          )
-        }
-
-        const pageNumber = item
-
-        function onPage(): void {
-          go(pageNumber)
-        }
-
-        return h('button', {
-          key: item,
-          'aria-current': item === page ? 'page' : undefined,
-          className: cx(
-            'gds-btn gds-btn--md gds-page gds-tnum',
-            item === page && 'gds-btn--primary'
-          ),
-          type: 'button',
-          onClick: onPage
-        },
-          item
-        )
-      }),
+      pages.map(renderPage),
       h('button', {
         'aria-label': nextLabel || t('pagination.next'),
         className: 'gds-btn gds-btn--md gds-btn--icon',

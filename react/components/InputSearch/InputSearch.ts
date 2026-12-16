@@ -3,9 +3,9 @@ import { Input } from '../Input/Input'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
 import { inputAddon, inputField, inputText } from '../../shared/input'
-import type { InputAffixProps, InputTextCtx, InputTextNative, InputTextProps } from '../../shared/input'
+import type { InputAffixProps, InputTextCtx, InputTextNative, InputTextProps, InputComponent } from '../../shared/input'
 import { h } from '../../shared/react'
-import type { ForwardedRef, ForwardRefExoticComponent, KeyboardEvent, ReactElement, RefAttributes } from 'react'
+import type { ForwardedRef, KeyboardEvent, ReactElement } from 'react'
 
 export interface InputSearchOwnProps extends InputAffixProps {
   maxLength?: number
@@ -70,7 +70,7 @@ function InputSearchField(
   })
 }
 
-const InputSearch: ForwardRefExoticComponent<InputSearchProps & RefAttributes<HTMLInputElement>> =
+const InputSearch: InputComponent<InputSearchProps, HTMLInputElement> =
   inputField<string, HTMLInputElement, InputSearchProps>(InputSearchField, { empty: '' })
 
 Input.Search = InputSearch

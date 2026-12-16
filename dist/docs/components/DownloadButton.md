@@ -22,7 +22,10 @@ export interface DownloadButtonProps {
   /** Shown beside the label, e.g. "PDF, 1.2 MB" */
   sizeLabel?: string;
   variant?: ButtonProps['variant'];
-  /** Resolve with a Blob or a URL to save it, or with nothing if you saved it yourself. Reject to show the error and a retry */
+  /**
+   * Resolve with a Blob or a URL to save it, or with nothing if you saved it yourself.
+   * Reject to show the error and a retry
+   */
   onDownload?: () => Promise<Blob | string | void>;
 }
 ```

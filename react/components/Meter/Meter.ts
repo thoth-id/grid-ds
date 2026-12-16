@@ -31,12 +31,12 @@ export interface MeterProps {
 interface MeterPeakState {
   count: number
   decay: number
-  fracs: number[]
+  fractions: number[]
   hold: number
   isTick: boolean
   last: number
-  raf: number
-  setPeaks: ((update: (old: number[]) => number[]) => void) | null
+  frameId: number
+  setPeaks: ((update: (previous: number[]) => number[]) => void) | null
   times: number[]
   values: number[]
 }
@@ -130,7 +130,7 @@ function Meter(props: MeterProps): ReactElement {
     return audioClamp((level - min) / (max - min), 0, 1)
   }
 
-  const fracs = values.map(getFraction)
+  const fractions = values.map(getFraction)
   const warn = getFraction(warnAt ?? (isDb ? -12 : 0.7))
   const clipFraction = getFraction(clipAt ?? (isDb ? -3 : 0.92))
   const [isClipped, setClipped] = useState(false)
@@ -138,19 +138,19 @@ function Meter(props: MeterProps): ReactElement {
   const stateRef = useRef<MeterPeakState>({
     count,
     decay: 0,
-    fracs,
+    fractions,
     hold: 0,
     isTick: false,
     last: 0,
-    raf: 0,
+    frameId: 0,
     setPeaks: null,
     times: [],
     values: []
   })
-  const key = fracs.join(',')
+  const key = fractions.join(',')
   const state = stateRef.current
 
-  state.fracs = fracs
+  state.fractions = fractions
   state.count = count
   state.setPeaks = setPeaks
   state.hold = peakHold ?? (isTick ? 1500 : 1200)
@@ -165,17 +165,17 @@ function Meter(props: MeterProps): ReactElement {
     const peakState = stateRef.current
     const now = performance.now()
 
-    for (let index = 0; index < fracs.length; index++) {
-      const fraction = fracs[index]
+    for (let index = 0; index < fractions.length; index++) {
+      const fraction = fractions[index]
       const current = peakState.values[index]
 
-      if (current == null || fraction >= current) {
+      if (current === undefined || fraction >= current) {
         peakState.values[index] = fraction
         peakState.times[index] = now
       }
     }
 
-    if (peakState.raf) {
+    if (peakState.frameId) {
       return
     }
 
@@ -188,8 +188,8 @@ function Meter(props: MeterProps): ReactElement {
 
       peakState.last = time
 
-      for (let index = 0; index < peakState.fracs.length; index++) {
-        const fraction = peakState.fracs[index]
+      for (let index = 0; index < peakState.fractions.length; index++) {
+        const fraction = peakState.fractions[index]
 
         if (peakState.values[index] > fraction) {
           isBusy = true
@@ -206,9 +206,9 @@ function Meter(props: MeterProps): ReactElement {
       }
 
       if (peakState.setPeaks) {
-        peakState.setPeaks((old) => {
-          if (old.join() === indexes.join()) {
-            return old
+        peakState.setPeaks((previous) => {
+          if (previous.join() === indexes.join()) {
+            return previous
           }
 
           return indexes
@@ -216,22 +216,22 @@ function Meter(props: MeterProps): ReactElement {
       }
 
       if (isBusy) {
-        peakState.raf = requestAnimationFrame(step)
+        peakState.frameId = requestAnimationFrame(step)
       } else {
-        peakState.raf = 0
+        peakState.frameId = 0
       }
     }
 
-    peakState.raf = requestAnimationFrame(step)
+    peakState.frameId = requestAnimationFrame(step)
   }, [key, hasPeak, isTick])
 
   useEffect(() => () => {
-    cancelAnimationFrame(stateRef.current.raf)
-    stateRef.current.raf = 0
+    cancelAnimationFrame(stateRef.current.frameId)
+    stateRef.current.frameId = 0
   }, [])
 
-  const top = Math.max(...values)
-  const isHit = hasClip && top >= max - (max - min) * 0.002
+  const topLevel = Math.max(...values)
+  const isHit = hasClip && topLevel >= max - (max - min) * 0.002
 
   useEffect(() => {
     if (isHit && !isClipped) {
@@ -240,17 +240,18 @@ function Meter(props: MeterProps): ReactElement {
   }, [isHit, isClipped])
 
   const names = values.length > 1 ? [t('audio.left'), t('audio.right')] : []
+  const defaultLength = isVertical ? 160 : 200
   const style: MeterVars = {
-    '--len': `${length || (isVertical ? 160 : 200)}px`,
+    '--len': `${length || defaultLength}px`,
     '--th': `${thickness || 10}px`
   }
-  const valueNow = Math.round(audioClamp(top, min, max) * 100) / 100
+  const valueNow = Math.round(audioClamp(topLevel, min, max) * 100) / 100
 
   function formatChannel(level: number, index: number): string {
-    const name = names[index]
+    const channelName = names[index]
 
-    if (name) {
-      return `${name} ${formatLevel(level)}`
+    if (channelName) {
+      return `${channelName} ${formatLevel(level)}`
     }
 
     return formatLevel(level)
@@ -311,7 +312,7 @@ function Meter(props: MeterProps): ReactElement {
     role: 'meter',
     style
   },
-    fracs.map(renderChannel)
+    fractions.map(renderChannel)
   )
 
   if (!hasClip) {
@@ -319,11 +320,12 @@ function Meter(props: MeterProps): ReactElement {
   }
 
   const wrapClass = cx('gds-meter-wrap', isVertical ? 'is-v' : 'is-h')
+  const clipKey = isClipped ? 'meter.clipped' : 'meter.clip'
 
   return h('div', { className: wrapClass },
     meter,
     h('button', {
-      'aria-label': t(isClipped ? 'meter.clipped' : 'meter.clip', {
+      'aria-label': t(clipKey, {
         label: label || t('meter.label')
       }),
       className: cx('gds-meter-clip', isClipped && 'is-on'),

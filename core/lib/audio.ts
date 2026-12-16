@@ -13,10 +13,20 @@ function getAudioGain(volume: number, unit: string, min: number): number {
   return 20 * Math.log(volume / 100) / Math.LN10
 }
 
+function isBelowNextAudioStop(stops: number[], index: number, value: number): boolean {
+  const hasNextStop = index < stops.length - 2
+
+  if (!hasNextStop) {
+    return false
+  }
+
+  return value < stops[index + 1]
+}
+
 export function audioStops(min: number, max: number, ticks: number[]): number[] {
   const middle = ticks
     .filter((tick) => tick > min && tick < max)
-    .sort((a, b) => b - a)
+    .sort((first, second) => second - first)
 
   return [max].concat(middle, [min])
 }
@@ -25,7 +35,7 @@ export function audioToFrac(value: number, stops: number[]): number {
   const clamped = audioClamp(value, stops[stops.length - 1], stops[0])
   let index = 0
 
-  while (index < stops.length - 2 && clamped < stops[index + 1]) {
+  while (isBelowNextAudioStop(stops, index, clamped)) {
     index++
   }
 
@@ -99,20 +109,20 @@ export function audioBands(
   const bands: number[] = []
 
   for (let band = 0; band < count; band++) {
-    const lo = minFreq * Math.pow(ratio, band / count) / binWidth
-    const hi = minFreq * Math.pow(ratio, (band + 1) / count) / binWidth
+    const low = minFreq * Math.pow(ratio, band / count) / binWidth
+    const high = minFreq * Math.pow(ratio, (band + 1) / count) / binWidth
     let value = -Infinity
 
-    if (hi - lo < 1) {
-      const center = (lo + hi) / 2
+    if (high - low < 1) {
+      const center = (low + high) / 2
       const index = Math.min(binCount - 2, Math.max(0, Math.floor(center)))
-      const a = bins[index]
-      const b = bins[index + 1]
+      const lowValue = bins[index]
+      const highValue = bins[index + 1]
 
-      value = a + (b - a) * Math.min(1, Math.max(0, center - index))
+      value = lowValue + (highValue - lowValue) * Math.min(1, Math.max(0, center - index))
     } else {
-      const first = Math.max(0, Math.floor(lo))
-      const last = Math.min(binCount - 1, Math.floor(hi))
+      const first = Math.max(0, Math.floor(low))
+      const last = Math.min(binCount - 1, Math.floor(high))
 
       for (let bin = first; bin <= last; bin++) {
         if (bins[bin] > value) {
@@ -127,14 +137,19 @@ export function audioBands(
   return bands
 }
 
-export function audioClamp(value: number, lo: number, hi: number): number {
-  return Math.min(hi, Math.max(lo, value))
+export function audioClamp(value: number, minValue: number, maxValue: number): number {
+  return Math.min(maxValue, Math.max(minValue, value))
 }
 
-export function audioSnap(value: number, lo: number, hi: number, step: number): number {
-  const snapped = Math.round((value - lo) / step) * step + lo
+export function audioSnap(
+  value: number,
+  minValue: number,
+  maxValue: number,
+  step: number
+): number {
+  const snapped = Math.round((value - minValue) / step) * step + minValue
 
-  return audioClamp(Math.round(snapped * 10000) / 10000, lo, hi)
+  return audioClamp(Math.round(snapped * 10000) / 10000, minValue, maxValue)
 }
 
 export function audioDb(value: number, min: number): string {
@@ -154,34 +169,36 @@ export function audioDb(value: number, min: number): string {
 export function audioKey(
   event: { key: string },
   value: number,
-  lo: number,
-  hi: number,
+  minValue: number,
+  maxValue: number,
   step: number
 ): number | null {
   const { key } = event
+  const isIncrease = key === 'ArrowUp' || key === 'ArrowRight'
+  const isDecrease = key === 'ArrowDown' || key === 'ArrowLeft'
 
-  if (key === 'ArrowUp' || key === 'ArrowRight') {
-    return audioClamp(value + step, lo, hi)
+  if (isIncrease) {
+    return audioClamp(value + step, minValue, maxValue)
   }
 
-  if (key === 'ArrowDown' || key === 'ArrowLeft') {
-    return audioClamp(value - step, lo, hi)
+  if (isDecrease) {
+    return audioClamp(value - step, minValue, maxValue)
   }
 
   if (key === 'PageUp') {
-    return audioClamp(value + step * 10, lo, hi)
+    return audioClamp(value + step * 10, minValue, maxValue)
   }
 
   if (key === 'PageDown') {
-    return audioClamp(value - step * 10, lo, hi)
+    return audioClamp(value - step * 10, minValue, maxValue)
   }
 
   if (key === 'Home') {
-    return audioClamp(lo, lo, hi)
+    return audioClamp(minValue, minValue, maxValue)
   }
 
   if (key === 'End') {
-    return audioClamp(hi, lo, hi)
+    return audioClamp(maxValue, minValue, maxValue)
   }
 
   return null

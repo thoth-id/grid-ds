@@ -13,13 +13,12 @@ import {
   inputRef,
   inputWrap
 } from '../../shared/input'
-import type { InputAffixProps, InputBaseProps, InputTextNative } from '../../shared/input'
+import type { InputAffixProps, InputBaseProps, InputTextNative, InputComponent } from '../../shared/input'
 import { h, useEffect, useRef, useState } from '../../shared/react'
 import type {
   ChangeEvent,
   FocusEvent,
   ForwardedRef,
-  ForwardRefExoticComponent,
   InputHTMLAttributes,
   KeyboardEvent,
   MouseEvent,
@@ -44,7 +43,7 @@ export interface InputNumberOwnProps extends InputAffixProps {
 
 export type InputNumberProps = InputBaseProps<number | null, HTMLInputElement, InputNumberOwnProps, InputTextNative>
 
-function hasInputNumber(value: number | null | undefined): value is number {
+function isInputNumber(value: number | null | undefined): value is number {
   return value !== undefined && value !== null
 }
 
@@ -85,8 +84,8 @@ function InputNumberField(
   const tickRef = useRef(0)
   const setRef = inputRef(ref, ownRef)
   const isFrozen = locked || disabled
-  const isAtMin = hasInputNumber(value) && hasInputNumber(min) && value <= min
-  const isAtMax = hasInputNumber(value) && hasInputNumber(max) && value >= max
+  const isAtMin = isInputNumber(value) && isInputNumber(min) && value <= min
+  const isAtMax = isInputNumber(value) && isInputNumber(max) && value >= max
 
   currentRef.current = value
 
@@ -96,7 +95,7 @@ function InputNumberField(
     }
   }, [value, locale, precision, step])
 
-  useEffect(() => stop, [])
+  useEffect(() => stopRepeat, [])
 
   function format(target: number | null | undefined): string {
     if (target === null || target === undefined) {
@@ -110,7 +109,9 @@ function InputNumberField(
   }
 
   function clampValue(target: number): number {
-    return Math.min(max ?? Infinity, Math.max(min ?? -Infinity, target))
+    const lowerBound = Math.max(min ?? -Infinity, target)
+
+    return Math.min(max ?? Infinity, lowerBound)
   }
 
   function snap(target: number): number {
@@ -130,7 +131,8 @@ function InputNumberField(
   }
 
   function stepBy(count: number): boolean {
-    const next = clampValue(snap((currentRef.current ?? 0) + count * step))
+    const snapped = snap((currentRef.current ?? 0) + count * step)
+    const next = clampValue(snapped)
     const hasChanged = emit(next)
 
     setText(format(next))
@@ -138,27 +140,33 @@ function InputNumberField(
     return hasChanged
   }
 
-  function stop(): void {
+  function stopRepeat(): void {
     clearTimeout(delayRef.current)
     clearInterval(tickRef.current)
   }
 
   function onStepStart(direction: number, event: PointerEvent<HTMLElement>): void {
-    if (event.button !== 0 || isFrozen) {
+    const isPrimaryButton = event.button === 0
+
+    if (!isPrimaryButton || isFrozen) {
       return
+    }
+
+    function onTick(): void {
+      if (!stepBy(direction)) {
+        stopRepeat()
+      }
+    }
+
+    function onDelay(): void {
+      tickRef.current = setInterval(onTick, 60)
     }
 
     event.currentTarget.setPointerCapture?.(event.pointerId)
     ownRef.current?.focus()
-    stop()
+    stopRepeat()
     stepBy(direction)
-    delayRef.current = setTimeout(() => {
-      tickRef.current = setInterval(() => {
-        if (!stepBy(direction)) {
-          stop()
-        }
-      }, 60)
-    }, 400)
+    delayRef.current = setTimeout(onDelay, 400)
   }
 
   function onTextChange(event: ChangeEvent<HTMLInputElement>): void {
@@ -195,7 +203,8 @@ function InputNumberField(
       } else if (Number.isNaN(parsed)) {
         setText(format(currentRef.current))
       } else {
-        const next = clampValue(hasInputNumber(precision) ? snap(parsed) : parsed)
+        const target = isInputNumber(precision) ? snap(parsed) : parsed
+        const next = clampValue(target)
 
         emit(next)
         setText(format(next))
@@ -264,7 +273,9 @@ function InputNumberField(
     }
 
     function onClick(event: MouseEvent<HTMLElement>): void {
-      if (event.detail === 0 && !isOff && !locked) {
+      const isKeyboardClick = event.detail === 0
+
+      if (isKeyboardClick && !isOff && !locked) {
         stepBy(direction)
       }
     }
@@ -277,11 +288,11 @@ function InputNumberField(
       icon,
       tabIndex: -1,
       onClick,
-      onLostPointerCapture: stop,
+      onLostPointerCapture: stopRepeat,
       onMouseDown,
-      onPointerCancel: stop,
+      onPointerCancel: stopRepeat,
       onPointerDown,
-      onPointerUp: stop
+      onPointerUp: stopRepeat
     })
   }
 
@@ -295,7 +306,7 @@ function InputNumberField(
     'aria-valuemax': max,
     'aria-valuemin': min,
     'aria-valuenow': value ?? undefined,
-    'aria-valuetext': hasInputNumber(value) ? format(value) : undefined,
+    'aria-valuetext': isInputNumber(value) ? format(value) : undefined,
     className: 'gds-input gds-num-input',
     name: undefined,
     role: 'spinbutton',
@@ -306,17 +317,19 @@ function InputNumberField(
     onKeyDown
   }
 
-  return inputWrap(props, id, h('div', { className: 'gds-num' },
+  const control = h('div', { className: 'gds-num' },
     renderStepper(-1, 'remove', decrementLabel || t('numberInput.decrease'), isAtMin),
     prefix && inputAddon(prefix),
     h('input', attrs),
     suffix && inputAddon(suffix),
     renderStepper(1, 'add', incrementLabel || t('numberInput.increase'), isAtMax),
     inputHidden(name, value, disabled)
-  ))
+  )
+
+  return inputWrap(props, id, control)
 }
 
-const InputNumber: ForwardRefExoticComponent<InputNumberProps & RefAttributes<HTMLInputElement>> =
+const InputNumber: InputComponent<InputNumberProps, HTMLInputElement> =
   inputField<number | null, HTMLInputElement, InputNumberProps>(InputNumberField, { empty: null })
 
 Input.Number = InputNumber

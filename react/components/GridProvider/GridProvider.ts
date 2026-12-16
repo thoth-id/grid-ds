@@ -7,9 +7,15 @@ import type { ReactElement, ReactNode } from 'react'
 
 export interface GridProviderProps {
   children?: ReactNode
-  /** BCP 47 tag used by date, number and chart components that have no locale prop of their own, e.g. 'pt-BR'. */
+  /**
+   * BCP 47 tag used by date, number and chart components that have no locale prop of their own,
+   * e.g. 'pt-BR'.
+   */
   locale?: string
-  /** Masks registered for every `Input.Mask` below, by name. Build them with `defineMasks`. A nested provider adds to its parent's. */
+  /**
+   * Masks registered for every `Input.Mask` below, by name. Build them with `defineMasks`.
+   * A nested provider adds to its parent's.
+   */
   masks?: Record<string, MaskDefinition>
   /** Overrides for built-in texts. Missing keys fall back to English. Use Grid.strings.ptBR for Brazilian Portuguese. */
   strings?: Partial<GridStrings>

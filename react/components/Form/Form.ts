@@ -39,7 +39,7 @@ import type {
   FormEvent,
   FormHTMLAttributes,
   ForwardRefExoticComponent,
-  MouseEvent,
+  MouseEvent as ReactMouseEvent,
   ReactElement,
   ReactNode
 } from 'react'
@@ -58,6 +58,7 @@ export interface FormTypeMap {
   /** HH:mm */
   time: string | null
 }
+
 export type FormTypeName = keyof FormTypeMap
 
 /** A leaf with rules: `{ type: 'string', required: true, minLength: 3 }` */
@@ -79,6 +80,7 @@ export interface FormLeafJson {
   type: string
   [rule: string]: unknown
 }
+
 /** Gives a JSON schema its values type: `createForm(json as FormTyped<Cadastro>)` */
 export type FormTyped<V> = FormSchemaJson & { readonly '~values'?: V }
 
@@ -91,6 +93,13 @@ type FormNode<N> =
 /** The values type of a schema (what `onSubmit` receives) */
 export type FormValuesOf<S> = '~values' extends keyof S ? NonNullable<S['~values']> : FormNode<S>
 
+type FormLeafItem =
+  | boolean
+  | File
+  | null
+  | number
+  | string
+
 /** What counts as a leaf value: everything an Input variation holds */
 export type FormLeafValue =
   | bigint
@@ -101,47 +110,58 @@ export type FormLeafValue =
   | File
   | null
   | number
-  | readonly (boolean | File | number | string | null)[]
+  | readonly FormLeafItem[]
   | string
   | undefined
 
 type FormStrip<T> = Exclude<T, null | undefined>
+
 type FormKind<T> = [T] extends [FormLeafValue] ? 'leaf'
   : T extends readonly (infer I)[] ? ([FormStrip<I>] extends [FormLeafValue] ? 'leaf' : 'list')
   : T extends object ? 'group' : 'leaf'
+
 type FormItem<T> = T extends readonly (infer I)[] ? FormStrip<I> : never
+
+type FormKindOf<T> = FormKind<FormStrip<T>>
+
+type FormItemOf<T> = FormItem<FormStrip<T>>
 
 /** Every leaf key anywhere in the values */
 export type FormNames<V> = V extends unknown ? {
-  [K in keyof V & string]-?: FormKind<FormStrip<V[K]>> extends 'group' ? FormNames<FormStrip<V[K]>>
-    : FormKind<FormStrip<V[K]>> extends 'list' ? FormNames<FormItem<FormStrip<V[K]>>> : K
+  [K in keyof V & string]-?: FormKindOf<V[K]> extends 'group' ? FormNames<FormStrip<V[K]>>
+    : FormKindOf<V[K]> extends 'list' ? FormNames<FormItemOf<V[K]>> : K
 }[keyof V & string] : never
+
 export type FormGroupNames<V> = V extends unknown ? {
-  [K in keyof V & string]-?: FormKind<FormStrip<V[K]>> extends 'group' ? K | FormGroupNames<FormStrip<V[K]>>
-    : FormKind<FormStrip<V[K]>> extends 'list' ? FormGroupNames<FormItem<FormStrip<V[K]>>> : never
+  [K in keyof V & string]-?: FormKindOf<V[K]> extends 'group' ? K | FormGroupNames<FormStrip<V[K]>>
+    : FormKindOf<V[K]> extends 'list' ? FormGroupNames<FormItemOf<V[K]>> : never
 }[keyof V & string] : never
+
 export type FormListNames<V> = V extends unknown ? {
-  [K in keyof V & string]-?: FormKind<FormStrip<V[K]>> extends 'group' ? FormListNames<FormStrip<V[K]>>
-    : FormKind<FormStrip<V[K]>> extends 'list' ? K | FormListNames<FormItem<FormStrip<V[K]>>> : never
+  [K in keyof V & string]-?: FormKindOf<V[K]> extends 'group' ? FormListNames<FormStrip<V[K]>>
+    : FormKindOf<V[K]> extends 'list' ? K | FormListNames<FormItemOf<V[K]>> : never
 }[keyof V & string] : never
+
 /** The values of the group called `N` */
 export type FormGroupAt<V, N extends string> = V extends unknown ? {
-  [K in keyof V & string]-?: FormKind<FormStrip<V[K]>> extends 'group'
+  [K in keyof V & string]-?: FormKindOf<V[K]> extends 'group'
     ? (K extends N ? FormStrip<V[K]> : never) | FormGroupAt<FormStrip<V[K]>, N>
-    : FormKind<FormStrip<V[K]>> extends 'list' ? FormGroupAt<FormItem<FormStrip<V[K]>>, N> : never
+    : FormKindOf<V[K]> extends 'list' ? FormGroupAt<FormItemOf<V[K]>, N> : never
 }[keyof V & string] : never
+
 /** The item values of the list called `N` */
 export type FormListAt<V, N extends string> = V extends unknown ? {
-  [K in keyof V & string]-?: FormKind<FormStrip<V[K]>> extends 'group' ? FormListAt<FormStrip<V[K]>, N>
-    : FormKind<FormStrip<V[K]>> extends 'list'
-      ? (K extends N ? FormItem<FormStrip<V[K]>> : never) | FormListAt<FormItem<FormStrip<V[K]>>, N>
+  [K in keyof V & string]-?: FormKindOf<V[K]> extends 'group' ? FormListAt<FormStrip<V[K]>, N>
+    : FormKindOf<V[K]> extends 'list'
+      ? (K extends N ? FormItemOf<V[K]> : never) | FormListAt<FormItemOf<V[K]>, N>
       : never
 }[keyof V & string] : never
+
 /** The value type of the leaf called `N` */
 export type FormValueAt<V, N extends string> = V extends unknown ? {
-  [K in keyof V & string]-?: FormKind<FormStrip<V[K]>> extends 'group' ? FormValueAt<FormStrip<V[K]>, N>
-    : FormKind<FormStrip<V[K]>> extends 'list'
-      ? FormValueAt<FormItem<FormStrip<V[K]>>, N>
+  [K in keyof V & string]-?: FormKindOf<V[K]> extends 'group' ? FormValueAt<FormStrip<V[K]>, N>
+    : FormKindOf<V[K]> extends 'list'
+      ? FormValueAt<FormItemOf<V[K]>, N>
       : (K extends N ? V[K] : never)
 }[keyof V & string] : never
 
@@ -152,9 +172,12 @@ export type FormInitial<T> = [T] extends [FormLeafValue] ? T
   : T extends object ? { [K in keyof T]?: FormInitial<T[K]> } : T
 
 type FormOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never
+
+type FormBoundProps<P, N extends string> = FormOmit<P, 'name'> & { name: N }
+
 type FormBind<C, N extends string> =
-  C extends ForwardRefExoticComponent<infer P> ? ForwardRefExoticComponent<FormOmit<P, 'name'> & { name: N }>
-  : C extends (props: infer P) => infer R ? (props: FormOmit<P, 'name'> & { name: N }) => R : never
+  C extends ForwardRefExoticComponent<infer P> ? ForwardRefExoticComponent<FormBoundProps<P, N>>
+  : C extends (props: infer P) => infer R ? (props: FormBoundProps<P, N>) => R : never
 
 /** `Input` and every `Input.X` with `name` limited to `N` */
 export type FormInput<N extends string> = FormBind<typeof Input, N>
@@ -248,6 +271,7 @@ export interface FormLooseScoped {
   Scope: FormLooseScope
   useField: <T = unknown>(name: string, options?: UseFieldOptions<T>) => FieldState<T>
 }
+
 export interface FormLooseScopeProps {
   children?: ReactNode | ((scope: FormLooseScoped) => ReactNode)
   name: string
@@ -380,9 +404,9 @@ function FormSummary(props: FormSummaryProps): ReactElement | null {
     const list = formErrorList(store)
 
     return {
+      count: list.length,
       formError: store.formError,
       key: list.map((item) => item.e.path + item.msg).join('|'),
-      n: list.length,
       slots: store.slots,
       submitCount: store.submitCount
     }
@@ -391,16 +415,20 @@ function FormSummary(props: FormSummaryProps): ReactElement | null {
   formUse(store, getSnapshot, '*')
 
   const list = formErrorList(store)
-  const showList = store.submitCount > 0 && list.length >= 3
-  const hasLoneError = Boolean(store.formError) && store.slots === 0
-  const show = showList || hasLoneError
+  const hasSubmitted = store.submitCount > 0
+  const hasManyErrors = list.length >= 3
+  const hasFormError = Boolean(store.formError)
+  const hasNoSlots = store.slots === 0
+  const shouldShowList = hasSubmitted && hasManyErrors
+  const hasLoneError = hasFormError && hasNoSlots
+  const shouldShow = shouldShowList || hasLoneError
 
-  if (!show) {
+  if (!shouldShow) {
     return null
   }
 
   function renderError(item: (typeof list)[number]): ReactElement {
-    function onClick(event: MouseEvent<HTMLAnchorElement>): void {
+    function onClick(event: ReactMouseEvent<HTMLAnchorElement>): void {
       event.preventDefault()
       formFocus(store, item.e)
     }
@@ -410,23 +438,25 @@ function FormSummary(props: FormSummaryProps): ReactElement | null {
         className: 'gds-link',
         href: `#${item.e.id}`,
         onClick
-      }, `${item.e.label}: ${item.msg}`)
+      },
+        `${item.e.label}: ${item.msg}`
+      )
     )
   }
 
   const title = t('form.summary.title', 'Fix {n} errors to continue')
-  const hasMessage = showList && store.formError && store.slots === 0
+  const hasMessage = shouldShowList && hasLoneError
 
   return h(Alert, {
     className: 'gds-form-summary',
-    title: showList ? gridFmt(title, { n: list.length }) : undefined,
+    title: shouldShowList ? gridFmt(title, { n: list.length }) : undefined,
     tone: 'danger'
   },
     hasMessage && h('p', { className: 'gds-form-summary-msg' }, store.formError),
-    showList && h('ul', { className: 'gds-form-summary-list' },
+    shouldShowList && h('ul', { className: 'gds-form-summary-list' },
       list.map(renderError)
     ),
-    !showList && store.formError
+    !shouldShowList && store.formError
   )
 }
 
@@ -447,10 +477,16 @@ function Form(props: FormInnerProps): ReactElement {
 
   const store = storeRef.current
 
+  function setForm(element: HTMLFormElement | null): void {
+    store.form = element
+  }
+
+  function onReset(): void {
+    setKey((current) => current + 1)
+  }
+
   if (!store.setForm) {
-    store.setForm = (element) => {
-      store.form = element
-    }
+    store.setForm = setForm
   }
 
   // The store reads the handlers loosely: `validate` may return nothing and `onSubmit` takes the values as unknown.
@@ -458,9 +494,7 @@ function Form(props: FormInnerProps): ReactElement {
   store.t = t
   store.shape = schema ? schema.shape : null
   store.std = schema ? schema.std : null
-  store.onReset = () => {
-    setKey((current) => current + 1)
-  }
+  store.onReset = onReset
 
   useEffect(() => {
     store.dead = false
@@ -516,7 +550,9 @@ function FormSubmit(props: FormSubmitProps): ReactElement {
     ...rest,
     disabled,
     loading: state.submitting || loading
-  }, children ?? t('form.submit', 'Submit'))
+  },
+    children ?? t('form.submit', 'Submit')
+  )
 }
 
 function FormResetButton(props: FormResetProps): ReactElement {
@@ -530,10 +566,8 @@ function FormResetButton(props: FormResetProps): ReactElement {
   const t = useT()
   const state = formUse(store, () => ({ submitting: store.submitting }), '*')
 
-  function onResetClick(event: MouseEvent<HTMLButtonElement>): void {
-    if (onClick) {
-      onClick(event)
-    }
+  function onResetClick(event: ReactMouseEvent<HTMLButtonElement>): void {
+    onClick?.(event)
 
     formReset(store)
   }
@@ -543,7 +577,9 @@ function FormResetButton(props: FormResetProps): ReactElement {
     ...rest,
     disabled: state.submitting || disabled,
     onClick: onResetClick
-  }, children ?? t('form.reset', 'Reset'))
+  },
+    children ?? t('form.reset', 'Reset')
+  )
 }
 
 function FormError(props: FormErrorProps): ReactElement | null {
@@ -570,7 +606,9 @@ function FormError(props: FormErrorProps): ReactElement | null {
   return h(Alert, {
     className: cx('gds-form-error', className),
     tone: 'danger'
-  }, state.formError)
+  },
+    state.formError
+  )
 }
 
 function FormScope(props: FormLooseScopeProps): ReactElement {
@@ -634,14 +672,16 @@ function FormList(props: FormLooseListProps): ReactElement {
   }, [store, path])
 
   function add(initial?: FormValues): void {
-    if (items.length >= (max ?? Infinity)) {
+    if (isFull) {
       return
     }
 
-    setItems((current) => current.concat([{
+    const entry: FormListEntry = {
       initial: initial || {},
       key: ++sequenceRef.current
-    }]))
+    }
+
+    setItems((current) => current.concat(entry))
   }
 
   function removeKey(key: number): void {
@@ -678,22 +718,28 @@ function FormList(props: FormLooseListProps): ReactElement {
         type: 'button',
         variant: 'secondary',
         onClick: onAdd
-      }, addProp)
+      },
+        addProp
+      )
     }
 
     return null
   }
 
   function renderItem(item: FormListEntry, index: number): ReactElement {
+    function onRemove(): void {
+      removeKey(item.key)
+    }
+
+    function onMove(to: number): void {
+      moveKey(item.key, to)
+    }
+
     const helpers: FormListItem = {
       index,
       count: items.length,
-      remove: () => {
-        removeKey(item.key)
-      },
-      move: (to) => {
-        moveKey(item.key, to)
-      }
+      remove: onRemove,
+      move: onMove
     }
     const content = typeof children === 'function' ? children(getFormKit(), helpers) : children
 
@@ -703,7 +749,9 @@ function FormList(props: FormLooseListProps): ReactElement {
         initial: item.initial,
         prefix: `${path}[${index}]`
       }
-    }, content)
+    },
+      content
+    )
   }
 
   return h(React.Fragment, null,

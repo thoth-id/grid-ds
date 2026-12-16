@@ -13,14 +13,13 @@ import {
   inputRef,
   inputWrap
 } from '../../shared/input'
-import type { InputBaseProps, InputTextNative } from '../../shared/input'
+import type { InputBaseProps, InputTextNative, InputComponent } from '../../shared/input'
 import type { InputOption } from '../InputSelect/InputSelect'
 import { h, useEffect, useRef, useState } from '../../shared/react'
 import type {
   ChangeEvent,
   FocusEvent,
   ForwardedRef,
-  ForwardRefExoticComponent,
   InputHTMLAttributes,
   KeyboardEvent,
   MouseEvent,
@@ -127,14 +126,19 @@ function InputMultiSelectField(
   })
 
   if (creatable && raw) {
-    const isOption = options.some((option) => norm(option.label) === search || norm(option.value) === search)
+    const isOption = options.some((option) => {
+      const isLabelMatch = norm(option.label) === search
+      const isValueMatch = norm(option.value) === search
+
+      return isLabelMatch || isValueMatch
+    })
     const isValue = value.some((item) => norm(getLabel(item)) === search)
 
     if (!isOption && !isValue) {
       items = items.concat([{
-        value: raw,
+        create: true,
         label: raw,
-        create: true
+        value: raw
       }])
     }
   }
@@ -186,13 +190,15 @@ function InputMultiSelectField(
     }
 
     const item = items[current]
+    const nextActive = Math.min(current + 1, items.length - 1)
+    const previousActive = Math.max(current - 1, 0)
 
     switch (event.key) {
       case 'ArrowDown':
         event.preventDefault()
 
         if (isShown) {
-          setActive(Math.min(current + 1, items.length - 1))
+          setActive(nextActive)
         } else {
           setIsOpen(true)
           setActive(0)
@@ -202,7 +208,7 @@ function InputMultiSelectField(
 
       case 'ArrowUp':
         event.preventDefault()
-        setActive(Math.max(current - 1, 0))
+        setActive(previousActive)
         break
 
       case 'Enter':
@@ -264,7 +270,7 @@ function InputMultiSelectField(
       return
     }
 
-    const isButton = Boolean((event.target as HTMLElement).closest('button'))
+    const isButton = event.target instanceof Element && Boolean(event.target.closest('button'))
 
     if (!isButton && inputElementRef.current) {
       inputElementRef.current.focus()
@@ -273,19 +279,30 @@ function InputMultiSelectField(
   }
 
   function renderMark(option: InputOption): ReactNode {
-    const index = search ? norm(option.label).indexOf(search) : -1
+    if (!search) {
+      return option.label
+    }
+
+    const index = norm(option.label).indexOf(search)
 
     if (index < 0) {
       return option.label
     }
 
+    const end = index + search.length
+    const before = option.label.slice(0, index)
+    const match = option.label.slice(index, end)
+    const after = option.label.slice(end)
+
     return [
-      option.label.slice(0, index),
+      before,
       h('mark', {
         key: 'm',
         className: 'gds-match'
-      }, option.label.slice(index, index + search.length)),
-      option.label.slice(index + search.length)
+      },
+        match
+      ),
+      after
     ]
   }
 
@@ -303,7 +320,9 @@ function InputMultiSelectField(
       h('span', {
         className: 'gds-tag-label',
         title: text
-      }, text),
+      },
+        text
+      ),
       !locked && h('button', {
         'aria-label': t('multiSelect.remove', { name: text }),
         className: 'gds-tag-x',
@@ -368,16 +387,20 @@ function InputMultiSelectField(
     return h('li', {
       className: 'gds-option gds-empty',
       role: 'presentation'
-    }, emptyText || t('multiSelect.empty'))
+    },
+      emptyText || t('multiSelect.empty')
+    )
   }
 
+  const hasActiveItem = isShown && Boolean(items[current])
+  const isLabelledByLabel = Boolean(!ariaLabel && label)
   const attrs: InputHTMLAttributes<HTMLInputElement> & RefAttributes<HTMLInputElement> = {
     ...inputAttrs(props, id, {
       autoComplete: 'off',
       type: 'text'
     }),
     ref: setRef,
-    'aria-activedescendant': isShown && items[current] ? `${id}-o${current}` : undefined,
+    'aria-activedescendant': hasActiveItem ? `${id}-o${current}` : undefined,
     'aria-autocomplete': 'list',
     'aria-controls': `${id}-l`,
     'aria-expanded': isShown,
@@ -392,7 +415,7 @@ function InputMultiSelectField(
     onKeyDown
   }
 
-  return inputWrap(props, id, h('div', {
+  const wrap = h('div', {
     ref: wrapRef,
     className: 'gds-pop-wrap',
     onBlur: onWrapBlur
@@ -407,21 +430,27 @@ function InputMultiSelectField(
     isShown && h('ul', {
       ref: listRef,
       'aria-label': ariaLabel,
-      'aria-labelledby': !ariaLabel && label ? `${id}-label` : undefined,
+      'aria-labelledby': isLabelledByLabel ? `${id}-label` : undefined,
       'aria-multiselectable': true,
       className: 'gds-pop gds-list',
       id: `${id}-l`,
       role: 'listbox'
-    }, renderItems()),
+    },
+      renderItems()
+    ),
     h('div', {
       'aria-live': 'polite',
       className: 'gds-sr'
-    }, message),
+    },
+      message
+    ),
     inputHidden(name, value, disabled)
-  ))
+  )
+
+  return inputWrap(props, id, wrap)
 }
 
-const InputMultiSelect: ForwardRefExoticComponent<InputMultiSelectProps & RefAttributes<HTMLInputElement>> =
+const InputMultiSelect: InputComponent<InputMultiSelectProps, HTMLInputElement> =
   inputField<string[], HTMLInputElement, InputMultiSelectProps>(InputMultiSelectField, {
     empty: [],
     pick: true

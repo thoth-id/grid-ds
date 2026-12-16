@@ -36,7 +36,7 @@ function Tabs(props: TabsProps): ReactElement {
     defaultValue || items[0]?.value
   )
   const current = items.find((item) => item.value === value)
-  const hasPanel = current !== undefined && current.content !== undefined
+  const hasPanel = current?.content !== undefined
   const panelId = `${baseId}p`
 
   function pick(nextValue: string): void {
@@ -46,6 +46,35 @@ function Tabs(props: TabsProps): ReactElement {
 
   const onKeyDown = useRoving(items, value, pick)
 
+  function renderTab(item: TabItem): ReactElement {
+    const isSelected = item.value === value
+    const hasCount = item.count !== undefined && item.count !== null
+    const isControlling = isSelected && hasPanel
+
+    function onClick(): void {
+      pick(item.value)
+    }
+
+    return h('button', {
+      key: item.value,
+      'aria-controls': isControlling ? panelId : undefined,
+      'aria-selected': isSelected,
+      className: 'gds-tab',
+      'data-v': item.value,
+      disabled: item.disabled,
+      id: `${baseId}t${item.value}`,
+      role: 'tab',
+      tabIndex: isSelected ? 0 : -1,
+      type: 'button',
+      onClick
+    },
+      item.label,
+      hasCount && h('span', { className: 'gds-tab-count' },
+        item.count
+      )
+    )
+  }
+
   return h('div', { className: cx('gds-tabs', className) },
     h('div', {
       'aria-label': label,
@@ -53,33 +82,7 @@ function Tabs(props: TabsProps): ReactElement {
       role: 'tablist',
       onKeyDown
     },
-      items.map((item) => {
-        const isSelected = item.value === value
-        const hasCount = item.count !== undefined && item.count !== null
-
-        function onClick(): void {
-          pick(item.value)
-        }
-
-        return h('button', {
-          key: item.value,
-          'aria-controls': isSelected && hasPanel ? panelId : undefined,
-          'aria-selected': isSelected,
-          className: 'gds-tab',
-          'data-v': item.value,
-          disabled: item.disabled,
-          id: `${baseId}t${item.value}`,
-          role: 'tab',
-          tabIndex: isSelected ? 0 : -1,
-          type: 'button',
-          onClick
-        },
-          item.label,
-          hasCount && h('span', { className: 'gds-tab-count' },
-            item.count
-          )
-        )
-      })
+      items.map(renderTab)
     ),
     hasPanel && h('div', {
       'aria-labelledby': `${baseId}t${value}`,

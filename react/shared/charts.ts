@@ -57,7 +57,7 @@ function chartsWidth(ref: { current: Element | null }): number {
   return width
 }
 
-function chartsSwatch(index: number, kind: ChartKind): ReactElement {
+function renderChartsSwatch(index: number, kind: ChartKind): ReactElement {
   const style = chartsStyle(index)
 
   if (kind === 'bar') {
@@ -97,7 +97,7 @@ function chartsLegend(series: { name: string }[], kind: ChartKind): ReactElement
   return h('ul', { className: 'gds-chart-legend' },
     series.map((item, index) => {
       return h('li', { key: index },
-        chartsSwatch(index, kind),
+        renderChartsSwatch(index, kind),
         item.name
       )
     })
@@ -129,7 +129,7 @@ function chartsTip(
         key: index,
         className: 'gds-chart-tip-r'
       },
-        chartsSwatch(row.i, kind),
+        renderChartsSwatch(row.i, kind),
         h('span', { className: 'gds-chart-tip-n' }, row.name),
         h('span', { className: 'gds-chart-tip-v' }, row.value)
       )
@@ -142,7 +142,9 @@ function renderChartsCell(cell: ReactNode, index: number): ReactElement {
     return h('th', {
       key: index,
       scope: 'row'
-    }, cell)
+    },
+      cell
+    )
   }
 
   return h('td', { key: index }, cell)
@@ -161,7 +163,9 @@ function chartsTable(
           return h('th', {
             key: index,
             scope: 'col'
-          }, cell)
+          },
+            cell
+          )
         })
       )
     ),
@@ -210,7 +214,9 @@ function chartsThresholds(
           textAnchor: isEnd ? 'end' : 'start',
           x: isEnd ? position - 4 : position + 4,
           y: y0 - 6
-        }, text)
+        },
+          text
+        )
       )
     }
 
@@ -233,7 +239,9 @@ function chartsThresholds(
         textAnchor: 'end',
         x: x1 - 4,
         y: isBelow ? position + 13 : position - 5
-      }, text)
+      },
+        text
+      )
     )
   })
 }

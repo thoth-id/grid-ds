@@ -12,10 +12,14 @@ export interface ProgressProps {
   value?: number
 }
 
+function hasProgressValue(value: number | null | undefined): value is number {
+  return value !== undefined && value !== null
+}
+
 function getProgressBarStyle(
   value: number | null | undefined
 ): CSSProperties | undefined {
-  if (value === undefined || value === null) {
+  if (!hasProgressValue(value)) {
     return undefined
   }
 
@@ -32,7 +36,7 @@ function Progress(props: ProgressProps): ReactElement {
     tone,
     value
   } = props
-  const isIndeterminate = value === undefined || value === null
+  const isIndeterminate = !hasProgressValue(value)
 
   return h('div', {
     'aria-label': label,

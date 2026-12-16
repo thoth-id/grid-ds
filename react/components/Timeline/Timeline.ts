@@ -61,7 +61,9 @@ function Timeline(props: TimelineProps): ReactElement {
   }
 
   function renderItem(item: TimelineItem, index: number): ReactElement {
-    const status = item.status
+    const {
+      status
+    } = item
 
     return h('li', {
       key: item.id ?? index,

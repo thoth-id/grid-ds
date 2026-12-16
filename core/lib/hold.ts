@@ -2,28 +2,34 @@ const HOLD_MS = 300
 
 const HOLD_SLOP = 8
 
+interface HoldPoint {
+  clientX: number
+  clientY: number
+}
+
+interface HoldPointerEvent extends HoldPoint {
+  pointerType: string
+  target: EventTarget | null
+}
+
 interface Hold {
   armed: boolean
   end(): void
-  slipped(event: { clientX: number; clientY: number }): boolean
+  slipped(event: HoldPoint): boolean
   t: number
 }
 
 let activeHold: Hold | null = null
 
 export function holdBlock(event: Event): void {
-  const isArmed = activeHold !== null && activeHold.armed
+  const isArmed = activeHold?.armed
 
   if (isArmed && event.cancelable) {
     event.preventDefault()
   }
 }
 
-export function dragHold(
-  event: { pointerType: string; target: EventTarget | null; clientX: number; clientY: number },
-  card: Element,
-  isImmediate?: boolean
-): Hold {
+export function dragHold(event: HoldPointerEvent, card: Element, isImmediate?: boolean): Hold {
   const target = event.target
   const startX = event.clientX
   const startY = event.clientY
@@ -33,9 +39,7 @@ export function dragHold(
       clearTimeout(hold.t)
       card.classList.remove('is-armed')
 
-      if (target) {
-        target.removeEventListener('touchmove', holdBlock)
-      }
+      target?.removeEventListener('touchmove', holdBlock)
 
       if (activeHold === hold) {
         activeHold = null
@@ -45,7 +49,10 @@ export function dragHold(
       const dx = moveEvent.clientX - startX
       const dy = moveEvent.clientY - startY
 
-      return !hold.armed && Math.sqrt(dx * dx + dy * dy) > HOLD_SLOP
+      const isPressed = !hold.armed
+      const hasMoved = Math.sqrt(dx * dx + dy * dy) > HOLD_SLOP
+
+      return isPressed && hasMoved
     },
     t: 0
   }
@@ -54,9 +61,7 @@ export function dragHold(
     hold.armed = true
     card.classList.add('is-armed')
 
-    if (target) {
-      target.addEventListener('touchmove', holdBlock, { passive: false })
-    }
+    target?.addEventListener('touchmove', holdBlock, { passive: false })
   }
 
   activeHold = hold

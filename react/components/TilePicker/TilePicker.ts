@@ -48,13 +48,15 @@ export interface TilePickerCheckboxProps extends TilePickerBase {
 
 export type TilePickerProps = TilePickerRadioProps | TilePickerCheckboxProps
 
+type TileValue = string[] | string | undefined
+
 const TILE_PICKER_SELECTOR = '.gds-tile'
 
 function isTileElement(target: EventTarget): target is Element {
   return target instanceof Element && target.matches(TILE_PICKER_SELECTOR)
 }
 
-function getTileValues(value: string[] | string | undefined): string[] {
+function getTileValues(value: TileValue): string[] {
   if (Array.isArray(value)) {
     return value
   }
@@ -99,16 +101,16 @@ function TilePicker(props: TilePickerProps): ReactElement {
   const isMultiple = props.type === 'checkbox'
   const isSmall = size === 'sm'
   const fallback = isMultiple ? [] : undefined
-  const ref = useRef<HTMLDivElement>(null)
-  const [value, setValue] = useControlled<string[] | string | undefined>(
+  const rootRef = useRef<HTMLDivElement>(null)
+  const [value, setValue] = useControlled<TileValue>(
     props.value,
     props.defaultValue ?? fallback
   )
   const style: CSSProperties & Record<`--${string}`, string | number> = {}
 
   useEffect(() => {
-    if (ref.current) {
-      controlsRove(ref.current, TILE_PICKER_SELECTOR, document.activeElement)
+    if (rootRef.current) {
+      controlsRove(rootRef.current, TILE_PICKER_SELECTOR, document.activeElement)
     }
   })
 
@@ -123,9 +125,11 @@ function TilePicker(props: TilePickerProps): ReactElement {
   function pick(itemValue: string): void {
     if (props.type === 'checkbox') {
       const current = getTileValues(value)
-      const nextValue = isOn(itemValue)
-        ? current.filter((currentValue) => currentValue !== itemValue)
-        : current.concat(itemValue)
+      let nextValue = current.concat(itemValue)
+
+      if (isOn(itemValue)) {
+        nextValue = current.filter((currentValue) => currentValue !== itemValue)
+      }
 
       setValue(nextValue)
       props.onChange?.(nextValue)
@@ -142,17 +146,17 @@ function TilePicker(props: TilePickerProps): ReactElement {
   }
 
   function onFocus(event: ReactFocusEvent<HTMLDivElement>): void {
-    if (ref.current && isTileElement(event.target)) {
-      controlsRove(ref.current, TILE_PICKER_SELECTOR, event.target)
+    if (rootRef.current && isTileElement(event.target)) {
+      controlsRove(rootRef.current, TILE_PICKER_SELECTOR, event.target)
     }
   }
 
   function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
-    if (!ref.current || !isTileElement(event.target)) {
+    if (!rootRef.current || !isTileElement(event.target)) {
       return
     }
 
-    const next = controlsMove(ref.current, TILE_PICKER_SELECTOR, event, true)
+    const next = controlsMove(rootRef.current, TILE_PICKER_SELECTOR, event, true)
     const itemValue = next?.getAttribute('data-v')
 
     if (!isMultiple && typeof itemValue === 'string') {
@@ -160,10 +164,55 @@ function TilePicker(props: TilePickerProps): ReactElement {
     }
   }
 
+  function renderTile(item: TileItem): ReactElement {
+    const isChecked = isOn(item.value)
+
+    function onClick(): void {
+      pick(item.value)
+    }
+
+    return h('button', {
+      key: item.value,
+      'aria-checked': isChecked,
+      'aria-label': isSmall ? item.label : undefined,
+      className: cx('gds-tile', isChecked && 'is-on'),
+      'data-v': item.value,
+      disabled: item.disabled,
+      role: isMultiple ? 'checkbox' : 'radio',
+      tabIndex: -1,
+      title: isSmall ? item.label : undefined,
+      type: 'button',
+      onClick
+    },
+      h('span', { className: 'gds-tile-pic' },
+        renderTilePreview(item, isSmall),
+        !isSmall && isChecked && h('span', {
+          'aria-hidden': true,
+          className: 'gds-tile-mark'
+        },
+          h(Icon, {
+            name: 'check',
+            size: 14
+          })
+        )
+      ),
+      !isSmall && h('span', { className: 'gds-tile-text' },
+        h('span', { className: 'gds-tile-title' },
+          item.label
+        ),
+        item.description && h('span', { className: 'gds-tile-desc' },
+          item.description
+        )
+      )
+    )
+  }
+
   if (columns) {
     style['--gds-cols'] = columns
   } else {
-    style['--gds-min'] = `${minWidth || (isSmall ? 52 : 160)}px`
+    const fallbackWidth = isSmall ? 52 : 160
+
+    style['--gds-min'] = `${minWidth || fallbackWidth}px`
   }
 
   if (!isSmall) {
@@ -171,7 +220,7 @@ function TilePicker(props: TilePickerProps): ReactElement {
   }
 
   return h('div', {
-    ref,
+    ref: rootRef,
     'aria-label': label,
     className: cx(
       'gds-tiles',
@@ -184,48 +233,7 @@ function TilePicker(props: TilePickerProps): ReactElement {
     onFocus,
     onKeyDown
   },
-    items.map((item) => {
-      const isChecked = isOn(item.value)
-
-      function onClick(): void {
-        pick(item.value)
-      }
-
-      return h('button', {
-        key: item.value,
-        'aria-checked': isChecked,
-        'aria-label': isSmall ? item.label : undefined,
-        className: cx('gds-tile', isChecked && 'is-on'),
-        'data-v': item.value,
-        disabled: item.disabled,
-        role: isMultiple ? 'checkbox' : 'radio',
-        tabIndex: -1,
-        title: isSmall ? item.label : undefined,
-        type: 'button',
-        onClick
-      },
-        h('span', { className: 'gds-tile-pic' },
-          renderTilePreview(item, isSmall),
-          !isSmall && isChecked && h('span', {
-            'aria-hidden': true,
-            className: 'gds-tile-mark'
-          },
-            h(Icon, {
-              name: 'check',
-              size: 14
-            })
-          )
-        ),
-        !isSmall && h('span', { className: 'gds-tile-text' },
-          h('span', { className: 'gds-tile-title' },
-            item.label
-          ),
-          item.description && h('span', { className: 'gds-tile-desc' },
-            item.description
-          )
-        )
-      )
-    })
+    items.map(renderTile)
   )
 }
 

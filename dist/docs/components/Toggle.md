@@ -7,7 +7,7 @@ Import: `import { Toggle } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface ToggleProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onChange'> {
+export interface ToggleProps extends Omit<ToggleButtonAttributes, 'onChange'> {
   defaultPressed?: boolean;
   icon?: IconName;
   pressed?: boolean;

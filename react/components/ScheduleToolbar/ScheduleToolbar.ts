@@ -84,11 +84,13 @@ function ScheduleToolbar(props: ScheduleToolbarProps): ReactElement {
       }).format(day)
     }
 
-    const isWeek = view === 'week'
-    const start = isWeek ? addDays(day, -((day.getDay() - weekStart + 7) % 7)) : day
-    const end = addDays(start, isWeek ? 6 : span - 1)
+    if (view === 'week') {
+      const weekFirst = addDays(day, -((day.getDay() - weekStart + 7) % 7))
 
-    return range.formatRange(start, end)
+      return range.formatRange(weekFirst, addDays(weekFirst, 6))
+    }
+
+    return range.formatRange(day, addDays(day, span - 1))
   }
 
   function getMoved(step: number): Date {
@@ -126,8 +128,8 @@ function ScheduleToolbar(props: ScheduleToolbarProps): ReactElement {
   function onChange(value: string): void {
     const next = views.find((item) => item === value)
 
-    if (next && onViewChange) {
-      onViewChange(next)
+    if (next) {
+      onViewChange?.(next)
     }
   }
 

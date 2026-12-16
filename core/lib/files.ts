@@ -29,19 +29,31 @@ export function fileSize(bytes: number): string {
   return (bytes / 1048576).toFixed(1) + ' MB'
 }
 
+export interface FileLike {
+  name: string
+  type?: string
+}
+
+export interface FileAccept {
+  allows(file: FileLike): boolean
+  attr: string | undefined
+}
+
 // The only place that reads `accept`: the native attribute and the check of a dropped file.
-export function fileAccept(
-  accept?: string[] | null
-): { attr: string | undefined; allows(file: { name: string; type?: string }): boolean } {
+export function fileAccept(accept?: string[] | null): FileAccept {
   let rules: string[] = []
 
   if (Array.isArray(accept)) {
     rules = accept
       .map((rule) => String(rule).trim().toLowerCase())
-      .filter((rule) => rule && rule !== '*' && rule !== '*/*')
+      .filter((rule) => {
+        const isWildcard = rule === '*' || rule === '*/*'
+
+        return Boolean(rule) && !isWildcard
+      })
   }
 
-  function allows(file: { name: string; type?: string }): boolean {
+  function allows(file: FileLike): boolean {
     if (!rules.length) {
       return true
     }
@@ -68,16 +80,18 @@ export function fileAccept(
   }
 }
 
-export function fileSame(a: File, b: File): boolean {
-  const isSameName = a.name === b.name
-  const isSameSize = a.size === b.size
-  const isSameDate = a.lastModified === b.lastModified
+export function fileSame(first: File, second: File): boolean {
+  const isSameName = first.name === second.name
+  const isSameSize = first.size === second.size
+  const isSameDate = first.lastModified === second.lastModified
 
   return isSameName && isSameSize && isSameDate
 }
 
 export function fileList<T>(value: T | T[] | null | undefined): T[] {
-  if (value == null) {
+  const isMissing = value === null || value === undefined
+
+  if (isMissing) {
     return []
   }
 

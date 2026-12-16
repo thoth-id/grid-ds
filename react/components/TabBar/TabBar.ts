@@ -6,21 +6,24 @@ import { Icon } from '../../shared/icon'
 import { h } from '../../shared/react'
 import type {
   HTMLAttributes,
-  KeyboardEvent,
-  MouseEvent,
+  KeyboardEvent as ReactKeyboardEvent,
+  MouseEvent as ReactMouseEvent,
   ReactElement
 } from 'react'
 
 export interface TabBarItem {
   badge?: number
-  /** Accessible text of the badge, such as "3 unread messages". Read after the label. Without it, the count is read as is. */
+  /**
+   * Accessible text of the badge, such as "3 unread messages".
+   * Read after the label. Without it, the count is read as is.
+   */
   badgeLabel?: string
   disabled?: boolean
   href?: string
   icon: IconName
   label: string
   value: string
-  onClick?: (e: MouseEvent) => void
+  onClick?: (event: ReactMouseEvent) => void
 }
 
 export interface TabBarProps {
@@ -33,7 +36,9 @@ export interface TabBarProps {
   onChange?: (value: string) => void
 }
 
-type TabBarItemProps = HTMLAttributes<HTMLElement> & { disabled?: boolean }
+interface TabBarItemProps extends HTMLAttributes<HTMLElement> {
+  disabled?: boolean
+}
 
 function getTabBarCount(count: number): string {
   if (count > 99) {
@@ -89,7 +94,7 @@ function TabBar(props: TabBarProps): ReactElement {
     onChange?.(next)
   }
 
-  function onKeyDown(event: KeyboardEvent<HTMLElement>): void {
+  function onKeyDown(event: ReactKeyboardEvent<HTMLElement>): void {
     const selector = '.gds-mob-tab:not(:disabled)'
     const elements = Array.from(
       event.currentTarget.querySelectorAll<HTMLElement>(selector)
@@ -113,8 +118,9 @@ function TabBar(props: TabBarProps): ReactElement {
     const count = badge > 0 ? badge : 0
     const hasNoValue = value === undefined || value === null
     const isFirst = hasNoValue && item === items[0]
+    const isTabbable = isOn || isFirst
 
-    function onClick(event: MouseEvent<HTMLElement>): void {
+    function onClick(event: ReactMouseEvent<HTMLElement>): void {
       onSelect(item.value)
       item.onClick?.(event)
     }
@@ -126,7 +132,7 @@ function TabBar(props: TabBarProps): ReactElement {
         : undefined,
       className: cx('gds-mob-tab', isOn && 'is-on'),
       disabled: item.disabled,
-      tabIndex: isOn || isFirst ? 0 : -1,
+      tabIndex: isTabbable ? 0 : -1,
       onClick
     }
     const inner = [

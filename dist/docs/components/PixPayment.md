@@ -13,10 +13,10 @@ export interface PixPaymentProps {
   className?: string;
   description?: string;
   /** Date, timestamp in ms or ISO string. Shows a countdown and expires the code at zero. */
-  expiresAt?: Date | number | string;
+  expiresAt?: PixPaymentTime;
   name?: string;
   /** Fixes the clock for the countdown (no timer runs). Useful for tests and still previews. */
-  now?: Date | number | string;
+  now?: PixPaymentTime;
   /** A ready "copia e cola" string. When omitted, it is built from the fields below. */
   payload?: string;
   pixKey?: string;

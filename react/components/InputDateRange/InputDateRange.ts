@@ -15,10 +15,10 @@ import { useControlled } from '../../shared/hooks'
 import { useLocale, useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
 import { inputField, inputId } from '../../shared/input'
-import type { InputAffixProps, InputBaseProps } from '../../shared/input'
+import type { InputAffixProps, InputBaseProps, InputComponent } from '../../shared/input'
 import { pickerClear, pickerName, pickerShell, pickerState, pickerTrigger } from '../../shared/pickers'
 import { h, useEffect, useRef, useState } from '../../shared/react'
-import type { ForwardedRef, ForwardRefExoticComponent, KeyboardEvent, ReactElement, RefAttributes } from 'react'
+import type { ForwardedRef, KeyboardEvent, ReactElement } from 'react'
 import type { IconName } from '../../../core/lib/icons'
 
 export interface DateRange {
@@ -51,14 +51,14 @@ export type InputDateRangeProps = InputBaseProps<DateRange | null, HTMLButtonEle
 
 interface InputDateRangeMonthProps {
   focus: Date
-  hi: Date | null
-  lo: Date | null
+  hasNext: boolean
+  hasPrev: boolean
   locale?: string
   max: Date | null
   min: Date | null
   month: Date
-  showNext: boolean
-  showPrev: boolean
+  rangeEnd: Date | null
+  rangeStart: Date | null
   weekStart?: number
   onHover: (date: Date | null) => void
   onNav: (direction: number) => void
@@ -128,14 +128,14 @@ function getInputDateRangeTarget(key: string, focus: Date, weekStart: number): D
 function InputDateRangeMonth(props: InputDateRangeMonthProps): ReactElement {
   const {
     focus,
-    hi,
-    lo,
+    hasNext,
+    hasPrev,
     locale,
     max,
     min,
     month,
-    showNext,
-    showPrev,
+    rangeEnd,
+    rangeStart,
     weekStart: weekStartProp,
     onHover,
     onNav,
@@ -180,7 +180,9 @@ function InputDateRangeMonth(props: InputDateRangeMonthProps): ReactElement {
       key: `w${index}`,
       'aria-hidden': true,
       className: 'gds-cal-wd'
-    }, weekdayFormat.format(date))
+    },
+      weekdayFormat.format(date)
+    )
   }
 
   function renderCell(date: Date): ReactElement {
@@ -192,10 +194,10 @@ function InputDateRangeMonth(props: InputDateRangeMonthProps): ReactElement {
       })
     }
 
-    const isStart = sameDay(date, lo)
-    const isEnd = sameDay(date, hi)
-    const isAfterLow = lo !== null && date > lo
-    const isBeforeHigh = hi !== null && date < hi
+    const isStart = sameDay(date, rangeStart)
+    const isEnd = sameDay(date, rangeEnd)
+    const isAfterLow = rangeStart !== null && date > rangeStart
+    const isBeforeHigh = rangeEnd !== null && date < rangeEnd
     const isInside = isAfterLow && isBeforeHigh
     const isToday = sameDay(date, today)
     const isBeforeMin = Boolean(min && date < min)
@@ -225,7 +227,9 @@ function InputDateRangeMonth(props: InputDateRangeMonthProps): ReactElement {
       onClick,
       onPointerEnter,
       onPointerLeave
-    }, date.getDate())
+    },
+      date.getDate()
+    )
   }
 
   const spacer = h('span', {
@@ -233,14 +237,27 @@ function InputDateRangeMonth(props: InputDateRangeMonthProps): ReactElement {
     className: 'gds-cal-nav'
   })
 
+  let prevNav: ReactElement = spacer
+  let nextNav: ReactElement = spacer
+
+  if (hasPrev) {
+    prevNav = renderNav(-1, t('calendar.previous'), 'left')
+  }
+
+  if (hasNext) {
+    nextNav = renderNav(1, t('calendar.next'), 'right')
+  }
+
   return h('div', { className: 'gds-drp-month' },
     h('div', { className: 'gds-cal-head' },
-      showPrev ? renderNav(-1, t('calendar.previous'), 'left') : spacer,
+      prevNav,
       h('div', {
         'aria-live': 'polite',
         className: 'gds-cal-title'
-      }, title),
-      showNext ? renderNav(1, t('calendar.next'), 'right') : spacer
+      },
+        title
+      ),
+      nextNav
     ),
     h('div', { className: 'gds-cal-grid' },
       cells.slice(0, 7).map(renderWeekday),
@@ -326,9 +343,10 @@ function InputDateRangeField(
 
   function onShow(): void {
     const next = start || new Date()
+    const nextView = dateRangeFirst(next)
 
     setFocusRaw(next)
-    setView(dateRangeFirst(next))
+    setView(nextView)
     setAnchor(null)
   }
 
@@ -369,8 +387,10 @@ function InputDateRangeField(
   function setFocus(date: Date): void {
     const bounded = getBounded(date)
 
+    const nextView = reveal(bounded, view)
+
     setFocusRaw(bounded)
-    setView(reveal(bounded, view))
+    setView(nextView)
   }
 
   function commit(next: DateRange | null): void {
@@ -415,9 +435,16 @@ function InputDateRangeField(
     const moved = addMonths(focus, direction)
     const isBeforeMin = Boolean(minDate && moved < minDate)
     const isAfterMax = Boolean(maxDate && moved > maxDate)
+    const isOutside = isBeforeMin || isAfterMax
+    const nextView = addMonths(view, direction)
+    let nextFocus = moved
 
-    setView(addMonths(view, direction))
-    setFocusRaw(isBeforeMin || isAfterMax ? focus : moved)
+    if (isOutside) {
+      nextFocus = focus
+    }
+
+    setView(nextView)
+    setFocusRaw(nextFocus)
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
@@ -457,9 +484,12 @@ function InputDateRangeField(
     const range = typeof preset.value === 'function' ? preset.value() : preset.value
     const presetStart = fromISO(range.start)
     const presetEnd = fromISO(range.end)
-    const isBeforeMin = Boolean(minDate && (!presetEnd || presetEnd < minDate))
+    const isEndBeforeMin = Boolean(presetEnd && minDate && presetEnd < minDate)
+    const isBeforeMin = Boolean(minDate) && (!presetEnd || isEndBeforeMin)
     const isAfterMax = Boolean(maxDate && presetStart && presetStart > maxDate)
-    const isActive = value !== null && value.start === range.start && value.end === range.end
+    const isSameStart = value !== null && value.start === range.start
+    const isSameEnd = value !== null && value.end === range.end
+    const isActive = isSameStart && isSameEnd
 
     function onClick(): void {
       commit(range)
@@ -473,11 +503,15 @@ function InputDateRangeField(
       disabled: isBeforeMin || isAfterMax,
       type: 'button',
       onClick
-    }, preset.label)
+    },
+      preset.label
+    )
   }
 
   function renderTrail(): ReactElement | null {
-    if (value === null || value === undefined || state.frozen) {
+    const isEmpty = value === null || value === undefined
+
+    if (isEmpty || state.frozen) {
       return null
     }
 
@@ -507,15 +541,19 @@ function InputDateRangeField(
     ]
   }
 
-  const shown = anchor ? hover || focus : null
-  let lo = start
-  let hi = end
+  let shown: Date | null = null
+  let rangeStart = start
+  let rangeEnd = end
+
+  if (anchor) {
+    shown = hover || focus
+  }
 
   if (anchor && shown) {
     const isBefore = shown < anchor
 
-    lo = isBefore ? shown : anchor
-    hi = isBefore ? anchor : shown
+    rangeStart = isBefore ? shown : anchor
+    rangeEnd = isBefore ? anchor : shown
   }
 
   const label = getLabel()
@@ -529,15 +567,15 @@ function InputDateRangeField(
     return h(InputDateRangeMonth, {
       key: index,
       focus,
-      hi,
-      lo,
+      hasNext: index === panels.length - 1,
+      hasPrev: index === 0,
       locale,
       max: maxDate,
       min: minDate,
       month,
-      showNext: index === panels.length - 1,
-      showPrev: index === 0,
-      weekStart: props.weekStart,
+      rangeEnd,
+      rangeStart,
+      weekStart: weekStartProp,
       onHover: setHover,
       onNav,
       onPick
@@ -547,7 +585,9 @@ function InputDateRangeField(
   const presets = getPresets()
   const body = h('span', {
     className: label ? 'gds-value gds-tnum' : 'gds-placeholder'
-  }, label || placeholder || t('dateRange.placeholder'))
+  },
+    label || placeholder || t('dateRange.placeholder')
+  )
   const trigger = pickerTrigger(props, id, state, body, 'calendar', clear)
   const popName = pickerName(props, id, t('dateRange.label'))
   const pop = state.open && h('div', {
@@ -569,10 +609,13 @@ function InputDateRangeField(
     )
   )
 
-  return pickerShell(props, id, state, trigger, pop, renderTrail(), renderHidden())
+  const trail = renderTrail()
+  const hiddenInputs = renderHidden()
+
+  return pickerShell(props, id, state, trigger, pop, trail, hiddenInputs)
 }
 
-const InputDateRange: ForwardRefExoticComponent<InputDateRangeProps & RefAttributes<HTMLButtonElement>> =
+const InputDateRange: InputComponent<InputDateRangeProps, HTMLButtonElement> =
   inputField<DateRange | null, HTMLButtonElement, InputDateRangeProps>(InputDateRangeField, {
     empty: null,
     pick: true

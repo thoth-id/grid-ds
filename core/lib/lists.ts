@@ -106,13 +106,13 @@ export function treeFlat<N extends TreeNodeLike<N>>(
     const isOpen = isFolder && openIds.indexOf(node.id) >= 0
 
     rows.push({
-      node,
+      folder: isFolder,
       level,
+      node,
+      open: isOpen,
       parentId,
       pos: index + 1,
-      size: nodes.length,
-      folder: isFolder,
-      open: isOpen
+      size: nodes.length
     })
 
     if (isOpen && node.children) {

@@ -122,12 +122,12 @@ function WeekView(props: WeekViewProps): ReactElement {
     month: 'long',
     weekday: 'long'
   })
-  const cols: SchedCol[] = []
+  const columns: SchedCol[] = []
 
   for (let index = 0; index < 7; index++) {
     const day = addDays(first, index)
 
-    cols.push({
+    columns.push({
       aria: fullFormat.format(day),
       date: day,
       head: h(React.Fragment, null,
@@ -142,7 +142,7 @@ function WeekView(props: WeekViewProps): ReactElement {
   // SchedGrid types its callbacks with the looser SchedEvent; the events passed in are the ScheduleEvent objects.
   return h(SchedGrid, {
     ...props,
-    cols,
+    cols: columns,
     items: schedNorm(events),
     label: label || t('schedule.weekLabel', 'Week schedule'),
     now

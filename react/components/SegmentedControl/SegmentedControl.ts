@@ -40,33 +40,35 @@ function SegmentedControl(props: SegmentedControlProps): ReactElement {
 
   const onKeyDown = useRoving(items, value, pick)
 
+  function renderItem(item: SegmentedItem): ReactElement {
+    const isOn = item.value === value
+
+    function onClick(): void {
+      pick(item.value)
+    }
+
+    return h('button', {
+      key: item.value,
+      'aria-checked': isOn,
+      className: 'gds-seg-item',
+      'data-v': item.value,
+      disabled: item.disabled,
+      role: 'radio',
+      tabIndex: isOn ? 0 : -1,
+      type: 'button',
+      onClick
+    },
+      item.label
+    )
+  }
+
   return h('div', {
     'aria-label': label,
     className: cx('gds-seg', className),
     role: 'radiogroup',
     onKeyDown
   },
-    items.map((item) => {
-      const isOn = item.value === value
-
-      function onClick(): void {
-        pick(item.value)
-      }
-
-      return h('button', {
-        key: item.value,
-        'aria-checked': isOn,
-        className: 'gds-seg-item',
-        'data-v': item.value,
-        disabled: item.disabled,
-        role: 'radio',
-        tabIndex: isOn ? 0 : -1,
-        type: 'button',
-        onClick
-      },
-        item.label
-      )
-    })
+    items.map(renderItem)
   )
 }
 

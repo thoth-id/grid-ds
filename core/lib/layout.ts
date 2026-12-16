@@ -3,6 +3,11 @@ export interface PanelLimits {
   min: number
 }
 
+export interface PanelRange {
+  hi: number
+  lo: number
+}
+
 function getMobileSnap(snap: string | number, height: number, auto: number): number {
   if (snap === 'auto') {
     return auto
@@ -20,9 +25,9 @@ function getMobileSnap(snap: string | number, height: number, auto: number): num
 }
 
 export function mobileSnapPx(snap: string | number, height: number, auto: number): number {
-  const px = getMobileSnap(snap, height, auto)
+  const pixels = getMobileSnap(snap, height, auto)
 
-  return Math.max(0, Math.min(height, px))
+  return Math.max(0, Math.min(height, pixels))
 }
 
 export function resizableInit(
@@ -34,15 +39,16 @@ export function resizableInit(
   let fixed = 0
 
   for (const [index, panel] of panels.entries()) {
-    const size = given && given[index] != null ? given[index] : panel.props.defaultSize
+    const givenSize = given?.[index] ?? null
+    const size = givenSize ?? panel.props.defaultSize ?? null
 
-    if (size == null) {
+    if (size === null) {
       free++
     } else {
       fixed += size
     }
 
-    sizes.push(size ?? null)
+    sizes.push(size)
   }
 
   const each = free ? Math.max(0, 100 - fixed) / free : 0
@@ -52,12 +58,16 @@ export function resizableInit(
   return filled.map((size) => size * 100 / sum)
 }
 
-export function resizableRange(base: number[], limits: PanelLimits[], index: number): { lo: number; hi: number } {
+export function resizableRange(
+  base: number[],
+  limits: PanelLimits[],
+  index: number
+): PanelRange {
   const sum = base[index] + base[index + 1]
-  const lo = Math.max(limits[index].min, sum - limits[index + 1].max)
-  const hi = Math.min(limits[index].max, sum - limits[index + 1].min)
+  const low = Math.max(limits[index].min, sum - limits[index + 1].max)
+  const high = Math.min(limits[index].max, sum - limits[index + 1].min)
 
-  if (hi < lo) {
+  if (high < low) {
     return {
       hi: base[index],
       lo: base[index]
@@ -65,12 +75,17 @@ export function resizableRange(base: number[], limits: PanelLimits[], index: num
   }
 
   return {
-    hi,
-    lo
+    hi: high,
+    lo: low
   }
 }
 
-export function resizableSplit(base: number[], limits: PanelLimits[], index: number, want: number): number[] {
+export function resizableSplit(
+  base: number[],
+  limits: PanelLimits[],
+  index: number,
+  want: number
+): number[] {
   const range = resizableRange(base, limits, index)
   const sum = base[index] + base[index + 1]
   const size = Math.max(range.lo, Math.min(range.hi, want))

@@ -5,8 +5,8 @@ import { useT } from '../../shared/i18n'
 import { h, useEffect, useRef, useState } from '../../shared/react'
 import type {
   CSSProperties,
-  KeyboardEvent,
-  PointerEvent,
+  KeyboardEvent as ReactKeyboardEvent,
+  PointerEvent as ReactPointerEvent,
   ReactElement
 } from 'react'
 
@@ -74,15 +74,15 @@ function getWaveformPath(
       }
     }
 
-    let top = middle - audioClamp(high, 0, 1) * (middle - 1)
-    let bottom = middle - audioClamp(low, -1, 0) * (middle - 1)
+    let topY = middle - audioClamp(high, 0, 1) * (middle - 1)
+    let bottomY = middle - audioClamp(low, -1, 0) * (middle - 1)
 
-    if (bottom - top < 1) {
-      top = middle - 0.5
-      bottom = middle + 0.5
+    if (bottomY - topY < 1) {
+      topY = middle - 0.5
+      bottomY = middle + 0.5
     }
 
-    path += `M${column * 3 + 1.5} ${top.toFixed(1)}V${bottom.toFixed(1)}`
+    path += `M${column * 3 + 1.5} ${topY.toFixed(1)}V${bottomY.toFixed(1)}`
   }
 
   return path
@@ -107,7 +107,7 @@ function getWaveformKeyTime(
   }
 
   if (key === 'PageDown') {
-    return time + -10 * step
+    return time - 10 * step
   }
 
   if (key === 'Home') {
@@ -125,11 +125,15 @@ function getWaveformAnchor(
   selection: WaveformSelection | null,
   time: number
 ): number {
-  if (selection && Math.abs(selection.start - time) < 1e-6) {
+  if (!selection) {
+    return time
+  }
+
+  if (Math.abs(selection.start - time) < 1e-6) {
     return selection.end
   }
 
-  if (selection && Math.abs(selection.end - time) < 1e-6) {
+  if (Math.abs(selection.end - time) < 1e-6) {
     return selection.start
   }
 
@@ -159,7 +163,7 @@ function Waveform(props: WaveformProps): ReactElement {
   const defaultSelection = defaultSelectionProp || null
   const defaultValue = defaultValueProp || 0
   const shouldShowTime = showTimeProp !== false
-  const tr = useT()
+  const t = useT()
   const duration = Math.max(0.001, durationProp)
   const isPairs = format === 'pairs'
   const step = stepProp || 1
@@ -218,7 +222,7 @@ function Waveform(props: WaveformProps): ReactElement {
     })
   }
 
-  function getPosition(event: PointerEvent<HTMLDivElement>): number {
+  function getPosition(event: ReactPointerEvent<HTMLDivElement>): number {
     const rect = event.currentTarget.getBoundingClientRect()
 
     return audioClamp((event.clientX - rect.left) / rect.width, 0, 1) * duration
@@ -228,7 +232,7 @@ function Waveform(props: WaveformProps): ReactElement {
     return `${seconds / duration * 100}%`
   }
 
-  function onPointerDown(event: PointerEvent<HTMLDivElement>): void {
+  function onPointerDown(event: ReactPointerEvent<HTMLDivElement>): void {
     const isNotPrimary = event.button !== 0
 
     if (disabled || isNotPrimary) {
@@ -251,7 +255,7 @@ function Waveform(props: WaveformProps): ReactElement {
     seek(position)
   }
 
-  function onPointerMove(event: PointerEvent<HTMLDivElement>): void {
+  function onPointerMove(event: ReactPointerEvent<HTMLDivElement>): void {
     const drag = dragRef.current
 
     if (!drag) {
@@ -281,7 +285,7 @@ function Waveform(props: WaveformProps): ReactElement {
 
     dragRef.current = null
 
-    if (drag && drag.isSelecting && !drag.hasMoved && selection) {
+    if (drag?.isSelecting && !drag.hasMoved && selection) {
       updateSelection(null)
     }
   }
@@ -290,7 +294,7 @@ function Waveform(props: WaveformProps): ReactElement {
     dragRef.current = null
   }
 
-  function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
+  function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
     if (disabled) {
       return
     }
@@ -315,7 +319,7 @@ function Waveform(props: WaveformProps): ReactElement {
     const target = audioClamp(next, 0, duration)
 
     if (selectable && event.shiftKey) {
-      if (anchorRef.current == null) {
+      if (anchorRef.current === null) {
         anchorRef.current = getWaveformAnchor(selection, time)
       }
 
@@ -375,13 +379,13 @@ function Waveform(props: WaveformProps): ReactElement {
 
   const timeText = audioTime(time, false, duration)
   const totalText = audioTime(duration, false, duration)
-  let text = tr('waveform.value', {
+  let text = t('waveform.value', {
     time: timeText,
     total: totalText
   })
 
   if (selection) {
-    text = tr('waveform.valueSelection', {
+    text = t('waveform.valueSelection', {
       end: audioTime(selection.end, false, duration),
       start: audioTime(selection.start, false, duration),
       time: timeText,
@@ -398,7 +402,7 @@ function Waveform(props: WaveformProps): ReactElement {
     let range: ReactElement | null = null
 
     if (selection) {
-      const rangeText = tr('waveform.range', {
+      const rangeText = t('waveform.range', {
         end: audioTime(selection.end, true, duration),
         start: audioTime(selection.start, true, duration)
       })
@@ -420,15 +424,15 @@ function Waveform(props: WaveformProps): ReactElement {
     style
   },
     h('div', {
+      ref: trackRef,
       'aria-disabled': disabled || undefined,
-      'aria-label': label || tr('waveform.label'),
+      'aria-label': label || t('waveform.label'),
       'aria-valuemax': duration,
       'aria-valuemin': 0,
       'aria-valuenow': Math.round(time * 100) / 100,
       'aria-valuetext': text,
       className: 'gds-wave-track',
       id,
-      ref: trackRef,
       role: 'slider',
       tabIndex: disabled ? -1 : 0,
       onBlur,

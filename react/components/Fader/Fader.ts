@@ -15,13 +15,20 @@ import { useT } from '../../shared/i18n'
 import { h, useRef } from '../../shared/react'
 import type {
   CSSProperties,
-  KeyboardEvent,
-  PointerEvent,
+  KeyboardEvent as ReactKeyboardEvent,
+  PointerEvent as ReactPointerEvent,
   ReactElement,
   ReactNode
 } from 'react'
 
 type FaderVars = CSSProperties & Record<`--${string}`, string | number>
+
+type FaderMeterOmittedKey =
+  | 'length'
+  | 'orientation'
+  | 'value'
+
+type FaderMeterOptions = Omit<MeterProps, FaderMeterOmittedKey>
 
 export interface FaderProps {
   className?: string
@@ -33,7 +40,7 @@ export interface FaderProps {
   length?: number
   max?: number
   meter?: MeterValue
-  meterProps?: Partial<Omit<MeterProps, 'value' | 'orientation' | 'length'>>
+  meterProps?: Partial<FaderMeterOptions>
   min?: number
   orientation?: 'vertical' | 'horizontal'
   showValue?: boolean
@@ -98,17 +105,21 @@ function Fader(props: FaderProps): ReactElement {
   const t = useT()
   const isVertical = orientation !== 'horizontal'
   const isPercent = unit === 'percent'
-  const min = minProp ?? (isPercent ? 0 : -60)
-  const max = maxProp ?? (isPercent ? 100 : 6)
-  const step = stepProp || (isPercent ? 1 : 0.5)
+  const defaultMin = isPercent ? 0 : -60
+  const defaultMax = isPercent ? 100 : 6
+  const defaultStep = isPercent ? 1 : 0.5
+  const defaultLength = isVertical ? 200 : 240
+  const min = minProp ?? defaultMin
+  const max = maxProp ?? defaultMax
+  const step = stepProp || defaultStep
   const initial = defaultValue ?? audioClamp(0, min, max)
   const [value, setValue] = useControlled(valueProp, initial)
   const dragRef = useRef<FaderDrag | null>(null)
   const defaultTicks = isPercent ? FADER_PERCENT_TICKS : FADER_DB_TICKS
   const stops = audioStops(min, max, ticks || defaultTicks)
-  const size = length || (isVertical ? 200 : 240)
+  const trackLength = length || defaultLength
   const fraction = audioToFrac(value, stops)
-  const bodyStyle: FaderVars = { '--len': `${size}px` }
+  const bodyStyle: FaderVars = { '--len': `${trackLength}px` }
   const trackStyle: FaderVars = { '--p': `${fraction * 100}%` }
 
   function formatValue(next: number): ReactNode {
@@ -136,7 +147,7 @@ function Fader(props: FaderProps): ReactElement {
     onChange?.(snapped)
   }
 
-  function getPosition(event: PointerEvent<HTMLDivElement>): number {
+  function getPosition(event: ReactPointerEvent<HTMLDivElement>): number {
     const rect = event.currentTarget.getBoundingClientRect()
 
     if (isVertical) {
@@ -146,7 +157,7 @@ function Fader(props: FaderProps): ReactElement {
     return (event.clientX - rect.left) / rect.width
   }
 
-  function onPointerDown(event: PointerEvent<HTMLDivElement>): void {
+  function onPointerDown(event: ReactPointerEvent<HTMLDivElement>): void {
     const isNotPrimary = event.button !== 0
 
     if (disabled || isNotPrimary) {
@@ -170,7 +181,7 @@ function Fader(props: FaderProps): ReactElement {
     }
   }
 
-  function onPointerMove(event: PointerEvent<HTMLDivElement>): void {
+  function onPointerMove(event: ReactPointerEvent<HTMLDivElement>): void {
     const drag = dragRef.current
 
     if (!drag) {
@@ -193,7 +204,7 @@ function Fader(props: FaderProps): ReactElement {
     dragRef.current = null
   }
 
-  function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
+  function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
     if (disabled) {
       return
     }
@@ -216,10 +227,11 @@ function Fader(props: FaderProps): ReactElement {
 
   function renderTick(tick: number, index: number): ReactElement {
     const tickStyle: FaderVars = { '--p': `${audioToFrac(tick, stops) * 100}%` }
+    const isZeroTick = !isPercent && tick === 0
 
     return h('span', {
       key: index,
-      className: cx('gds-fader-tick', !isPercent && tick === 0 && 'is-zero'),
+      className: cx('gds-fader-tick', isZeroTick && 'is-zero'),
       style: tickStyle
     },
       h('span', null, getFaderTickLabel(tick, min, isPercent)),
@@ -227,9 +239,10 @@ function Fader(props: FaderProps): ReactElement {
     )
   }
 
-  const meter = meterValue != null && h(Meter, {
+  const hasMeter = meterValue !== undefined && meterValue !== null
+  const meter = hasMeter && h(Meter, {
     label: t('fader.level', { label: label || t('fader.label') }),
-    length: size,
+    length: trackLength,
     orientation: isVertical ? 'vertical' : 'horizontal',
     unit: 'db',
     ...meterProps,

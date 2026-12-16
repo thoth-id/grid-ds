@@ -16,7 +16,11 @@ export interface ToolbarProps {
   orientation?: 'horizontal' | 'vertical'
 }
 
-const TOOLBAR_CONTROLS = 'button:not(:disabled):not([role="menuitem"]), a[href], [role="button"]:not([aria-disabled="true"])'
+const TOOLBAR_CONTROLS = [
+  'button:not(:disabled):not([role="menuitem"])',
+  'a[href]',
+  '[role="button"]:not([aria-disabled="true"])'
+].join(', ')
 
 const TOOLBAR_SKIPPED = '[role="menu"], input, textarea, select, [contenteditable]'
 
@@ -27,16 +31,16 @@ function Toolbar(props: ToolbarProps): ReactElement {
     label,
     orientation
   } = props
-  const ref = useRef<HTMLDivElement>(null)
+  const rootRef = useRef<HTMLDivElement>(null)
   const currentRef = useRef(0)
   const isVertical = orientation === 'vertical'
 
   function getControls(): HTMLElement[] {
-    if (!ref.current) {
+    if (!rootRef.current) {
       return []
     }
 
-    return Array.from(ref.current.querySelectorAll<HTMLElement>(TOOLBAR_CONTROLS))
+    return Array.from(rootRef.current.querySelectorAll<HTMLElement>(TOOLBAR_CONTROLS))
   }
 
   function apply(): void {
@@ -46,13 +50,15 @@ function Toolbar(props: ToolbarProps): ReactElement {
       currentRef.current = Math.max(0, controls.length - 1)
     }
 
-    for (let index = 0; index < controls.length; index += 1) {
+    for (let index = 0; index < controls.length; index++) {
       controls[index].setAttribute('data-v', String(index))
       controls[index].tabIndex = index === currentRef.current ? 0 : -1
     }
   }
 
-  useEffect(apply)
+  useEffect(() => {
+    apply()
+  })
 
   function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
     const isInSkipped = event.target instanceof Element
@@ -91,7 +97,7 @@ function Toolbar(props: ToolbarProps): ReactElement {
     }
   }
 
-  const kids = React.Children.map(children, (child) => {
+  const decoratedChildren = React.Children.map(children, (child) => {
     const isPlainSeparator = React.isValidElement<{ orientation?: string }>(child)
       && child.type === Separator
       && !child.props.orientation
@@ -106,7 +112,7 @@ function Toolbar(props: ToolbarProps): ReactElement {
   })
 
   return h('div', {
-    ref,
+    ref: rootRef,
     'aria-label': label,
     'aria-orientation': isVertical ? 'vertical' : 'horizontal',
     className: cx('gds-toolbar', isVertical && 'gds-toolbar--v', className),
@@ -114,7 +120,7 @@ function Toolbar(props: ToolbarProps): ReactElement {
     onFocus,
     onKeyDown
   },
-    kids
+    decoratedChildren
   )
 }
 

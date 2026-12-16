@@ -1,5 +1,5 @@
 import { STR_EN, gridFmt } from '../../core/lib/i18n'
-import type { GridStringsInput, Translate } from '../../core/lib/i18n'
+import type { FormatVars, GridStringKey, GridStringsInput, Translate } from '../../core/lib/i18n'
 import { React } from './react'
 
 interface StringsValue {
@@ -16,34 +16,49 @@ const StringsCtx = React.createContext<StringsValue>({
 // Order: provider strings, then the fallback, then the English default.
 // With vars.n === 1 the key + '.one' string is used when the same dictionary has it.
 function useT(): Translate {
-  const { strings }: { strings: Record<string, string | undefined> | null } =
-    React.useContext(StringsCtx)
+  const {
+    strings
+  } = React.useContext(StringsCtx)
+  const provided: Record<string, string | undefined> | null = strings
   const english: Record<string, string | undefined> = STR_EN
 
-  const translate: Translate = (key, arg) => {
-    const hasOwn = !!strings && strings[key] != null
-    const source = hasOwn && strings ? strings : english
+  function translate(key: GridStringKey, arg?: FormatVars | string): string {
+    const providedText = provided?.[key]
+    const hasOwn = providedText !== null && providedText !== undefined
+    let source = english
+
+    if (provided && hasOwn) {
+      source = provided
+    }
+
     let text = source[key]
 
     if (!hasOwn && typeof arg === 'string') {
       text = arg
     }
 
-    if (text == null) {
+    const resolved = text ?? null
+
+    if (resolved === null) {
       return key
     }
 
-    if (!arg || typeof arg !== 'object') {
-      return text
+    const isEmptyArg = !arg
+    const isFallback = typeof arg !== 'object'
+
+    if (isEmptyArg || isFallback) {
+      return resolved
     }
 
     const one = source[key + '.one']
+    const isSingular = arg.n === 1
+    const hasOne = one !== null && one !== undefined
 
-    if (arg.n === 1 && one != null) {
-      text = one
+    if (isSingular && hasOne) {
+      return gridFmt(one, arg)
     }
 
-    return gridFmt(text, arg)
+    return gridFmt(resolved, arg)
   }
 
   return translate
@@ -51,7 +66,9 @@ function useT(): Translate {
 
 // The locale prop of a component wins, then the provider's locale.
 function useLocale(prop?: string): string | undefined {
-  const { locale } = React.useContext(StringsCtx)
+  const {
+    locale
+  } = React.useContext(StringsCtx)
 
   return prop || locale
 }

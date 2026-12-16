@@ -135,14 +135,24 @@ function NotificationPrompt(props: NotificationPromptProps): ReactElement | null
 
   function getDeniedHint(): string {
     if (currentPlatform === 'ios') {
-      return t('pwa.notify.denied.ios', 'Open Settings, find this app, tap Notifications and allow them.')
+      return t(
+        'pwa.notify.denied.ios',
+        'Open Settings, find this app, tap Notifications and allow them.'
+      )
     }
 
     if (currentPlatform === 'android') {
-      return t('pwa.notify.denied.android', 'Open Android Settings, Apps, this app, Notifications, and allow them. In the browser, use the lock icon next to the address.')
+      return t(
+        'pwa.notify.denied.android',
+        'Open Android Settings, Apps, this app, Notifications, and allow them. '
+          + 'In the browser, use the lock icon next to the address.'
+      )
     }
 
-    return t('pwa.notify.denied.desktop', 'Click the lock icon next to the address and set Notifications to Allow.')
+    return t(
+      'pwa.notify.denied.desktop',
+      'Click the lock icon next to the address and set Notifications to Allow.'
+    )
   }
 
   function getContent(): NotificationPromptContent {
@@ -155,7 +165,10 @@ function NotificationPrompt(props: NotificationPromptProps): ReactElement | null
 
     if (state === 'denied') {
       const hint = getDeniedHint()
-      const body = t('pwa.notify.denied.body', 'To turn them back on, change the permission in your settings.')
+      const body = t(
+        'pwa.notify.denied.body',
+        'To turn them back on, change the permission in your settings.'
+      )
 
       return {
         body: `${body} ${hint}`,
@@ -165,14 +178,21 @@ function NotificationPrompt(props: NotificationPromptProps): ReactElement | null
 
     if (state === 'unsupported') {
       return {
-        body: t('pwa.notify.unsupported.body', 'This browser cannot show notifications. Try Chrome, Edge, Firefox or Safari.'),
+        body: t(
+          'pwa.notify.unsupported.body',
+          'This browser cannot show notifications. Try Chrome, Edge, Firefox or Safari.'
+        ),
         title: t('pwa.notify.unsupported.title', 'Notifications are not available')
       }
     }
 
     if (state === 'needs-install') {
       return {
-        body: t('pwa.notify.install.body', 'On iPhone and iPad, notifications only work after you add the app to your home screen. Tap Share, then Add to Home Screen, and open it from there.'),
+        body: t(
+          'pwa.notify.install.body',
+          'On iPhone and iPad, notifications only work after you add the app to your home screen. '
+            + 'Tap Share, then Add to Home Screen, and open it from there.'
+        ),
         title: t('pwa.notify.install.title', 'Install the app first')
       }
     }
@@ -186,7 +206,10 @@ function NotificationPrompt(props: NotificationPromptProps): ReactElement | null
       },
         t('pwa.notify.enable', 'Turn on')
       ),
-      body: description || t('pwa.notify.body', 'Get a notice when something needs your attention. You can turn it off at any time.'),
+      body: description || t(
+        'pwa.notify.body',
+        'Get a notice when something needs your attention. You can turn it off at any time.'
+      ),
       onDismiss: onLater,
       title: title || t('pwa.notify.title', 'Stay up to date')
     }

@@ -30,13 +30,15 @@ export interface SidebarProps {
 
 function renderSidebarItem(item: SidebarItem, index: number): ReactElement {
   const hasBadge = item.badge !== undefined && item.badge !== null
+  const tag = item.href ? 'a' : 'button'
+  const type = item.href ? undefined : 'button'
 
   return h('li', { key: index },
-    h(item.href ? 'a' : 'button', {
+    h(tag, {
       'aria-current': item.active ? 'page' : undefined,
       className: 'gds-side-item',
       href: item.href,
-      type: item.href ? undefined : 'button',
+      type,
       onClick: item.onClick
     },
       item.icon && h(Icon, { name: item.icon }),

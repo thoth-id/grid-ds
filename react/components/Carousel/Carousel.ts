@@ -4,7 +4,7 @@ import { useT } from '../../shared/i18n'
 import { React, h, useRef } from '../../shared/react'
 import type {
   CSSProperties,
-  KeyboardEvent,
+  KeyboardEvent as ReactKeyboardEvent,
   ReactElement,
   ReactNode
 } from 'react'
@@ -47,17 +47,17 @@ function Carousel(props: CarouselProps): ReactElement {
     })
   }
 
-  function onKeyDown(event: KeyboardEvent<HTMLElement>): void {
-    if (event.key === 'ArrowRight') {
-      event.preventDefault()
-      step(1)
+  function onKeyDown(event: ReactKeyboardEvent<HTMLElement>): void {
+    switch (event.key) {
+      case 'ArrowRight':
+        event.preventDefault()
+        step(1)
+        break
 
-      return
-    }
-
-    if (event.key === 'ArrowLeft') {
-      event.preventDefault()
-      step(-1)
+      case 'ArrowLeft':
+        event.preventDefault()
+        step(-1)
+        break
     }
   }
 
@@ -83,11 +83,16 @@ function Carousel(props: CarouselProps): ReactElement {
     },
       slides.map((slide, index) => h('div', {
         key: index,
-        'aria-label': t('carousel.slide', { i: index + 1, n: slides.length }),
+        'aria-label': t('carousel.slide', {
+          i: index + 1,
+          n: slides.length
+        }),
         'aria-roledescription': 'slide',
         className: 'gds-carousel-slide',
         role: 'group'
-      }, slide))
+      },
+        slide
+      ))
     ),
     h('div', { className: 'gds-carousel-nav gds-group' },
       h(IconButton, {

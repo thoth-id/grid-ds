@@ -7,7 +7,7 @@ Import: `import { Pad } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface PadProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onSelect' | 'children'> {
+export interface PadProps extends Omit<PadButtonAttributes, 'onSelect' | 'children'> {
   active?: boolean;
   disabled?: boolean;
   icon?: IconName;

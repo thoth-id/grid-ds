@@ -111,7 +111,10 @@ function MonthView(props: MonthViewProps): ReactElement {
 
     const next = addDays(day, step)
 
-    if (next < start || next > end) {
+    const isBeforeStart = next < start
+    const isAfterEnd = next > end
+
+    if (isBeforeStart || isAfterEnd) {
       return
     }
 

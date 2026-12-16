@@ -1,7 +1,7 @@
 import { cx } from '../../../core/lib/utils'
 import { useIsoLayoutEffect } from '../../shared/hooks'
 import { React, ReactDOM, h, useEffect, useId, useRef, useState } from '../../shared/react'
-import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
+import type { KeyboardEvent as ReactKeyboardEvent, ReactElement, ReactNode } from 'react'
 
 export interface TooltipProps {
   children: ReactElement
@@ -11,7 +11,7 @@ export interface TooltipProps {
   side?: 'top' | 'bottom'
 }
 
-interface TooltipPos {
+interface TooltipPosition {
   density: string | null
   left: number
   theme: string | null
@@ -32,8 +32,8 @@ function Tooltip(props: TooltipProps): ReactElement {
   } = props
   const defaultOpen = Boolean(defaultOpenProp)
   const autoId = useId()
-  const [open, setOpen] = useState(defaultOpen)
-  const [pos, setPos] = useState<TooltipPos | null>(null)
+  const [isOpen, setOpen] = useState(defaultOpen)
+  const [position, setPosition] = useState<TooltipPosition | null>(null)
   const wrapRef = useRef<HTMLSpanElement>(null)
   const timerRef = useRef(0)
   const isBottom = side === 'bottom'
@@ -41,7 +41,7 @@ function Tooltip(props: TooltipProps): ReactElement {
   useEffect(() => () => clearTimeout(timerRef.current), [])
 
   useIsoLayoutEffect(() => {
-    if (!open) {
+    if (!isOpen) {
       return
     }
 
@@ -56,7 +56,7 @@ function Tooltip(props: TooltipProps): ReactElement {
       const themeRoot = wrapper.closest('[data-gds-theme]')
       const densityRoot = wrapper.closest('[data-gds-density]')
 
-      setPos({
+      setPosition({
         density: densityRoot?.getAttribute('data-gds-density') ?? null,
         left: rect.left + rect.width / 2,
         theme: themeRoot?.getAttribute('data-gds-theme') ?? null,
@@ -72,7 +72,7 @@ function Tooltip(props: TooltipProps): ReactElement {
       window.removeEventListener('scroll', place, true)
       window.removeEventListener('resize', place)
     }
-  }, [open, isBottom])
+  }, [isOpen, isBottom])
 
   function show(): void {
     clearTimeout(timerRef.current)
@@ -84,11 +84,23 @@ function Tooltip(props: TooltipProps): ReactElement {
     setOpen(false)
   }
 
-  function onKeyDown(event: KeyboardEvent<HTMLSpanElement>): void {
+  function onKeyDown(event: ReactKeyboardEvent<HTMLSpanElement>): void {
     if (event.key === 'Escape') {
       hide()
     }
   }
+
+  const anchor = children as ReactElement<{ 'aria-describedby'?: string }>
+  const tip = h('span', {
+    'data-gds-density': position?.density || undefined,
+    'data-gds-theme': position?.theme || undefined,
+    className: cx('gds-tip', isBottom && 'is-bottom'),
+    id: autoId,
+    role: 'tooltip',
+    style: position ? { left: position.left, top: position.top } : { visibility: 'hidden' }
+  },
+    content
+  )
 
   return h('span', {
     ref: wrapRef,
@@ -99,18 +111,8 @@ function Tooltip(props: TooltipProps): ReactElement {
     onMouseEnter: show,
     onMouseLeave: hide
   },
-    React.cloneElement(
-      children as ReactElement<{ 'aria-describedby'?: string }>,
-      { 'aria-describedby': open ? autoId : undefined }
-    ),
-    open && renderTooltipPortal(h('span', {
-      'data-gds-density': pos?.density || undefined,
-      'data-gds-theme': pos?.theme || undefined,
-      className: cx('gds-tip', isBottom && 'is-bottom'),
-      id: autoId,
-      role: 'tooltip',
-      style: pos ? { left: pos.left, top: pos.top } : { visibility: 'hidden' }
-    }, content))
+    React.cloneElement(anchor, { 'aria-describedby': isOpen ? autoId : undefined }),
+    isOpen && renderTooltipPortal(tip)
   )
 }
 

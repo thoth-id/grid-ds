@@ -2,9 +2,9 @@ import { IconButton } from '../IconButton/IconButton'
 import { Input } from '../Input/Input'
 import { useT } from '../../shared/i18n'
 import { inputField, inputText } from '../../shared/input'
-import type { InputAffixProps, InputTextNative, InputTextProps } from '../../shared/input'
+import type { InputAffixProps, InputTextNative, InputTextProps, InputComponent } from '../../shared/input'
 import { h, useState } from '../../shared/react'
-import type { ForwardedRef, ForwardRefExoticComponent, ReactElement, RefAttributes } from 'react'
+import type { ForwardedRef, ReactElement } from 'react'
 
 export interface InputPasswordOwnProps extends InputAffixProps {
   maxLength?: number
@@ -43,7 +43,7 @@ function InputPasswordField(
   })
 }
 
-const InputPassword: ForwardRefExoticComponent<InputPasswordProps & RefAttributes<HTMLInputElement>> =
+const InputPassword: InputComponent<InputPasswordProps, HTMLInputElement> =
   inputField<string, HTMLInputElement, InputPasswordProps>(InputPasswordField, { empty: '' })
 
 Input.Password = InputPassword

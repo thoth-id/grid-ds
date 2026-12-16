@@ -1,6 +1,18 @@
-/** `title` and `description` are React nodes in the components: core does not depend on React, so the node type is a parameter. */
+const TOAST_DURATION = 5000
+
+const TOAST_LIMIT = 3
+
+export interface ToastAction {
+  label: string
+  onClick: () => void
+}
+
+/**
+ * `title` and `description` are React nodes in the components:
+ * core does not depend on React, so the node type is a parameter.
+ */
 export interface ToastOptions<N = unknown> {
-  action?: { label: string; onClick: () => void }
+  action?: ToastAction
   description?: N
   duration?: number
   title: N
@@ -15,7 +27,13 @@ export interface ToastItem<N = unknown> extends ToastOptions<N> {
   tone: string
 }
 
-export const toasts: { items: ToastItem[]; subs: ((items: ToastItem[]) => void)[]; id: number } = {
+export interface ToastStore {
+  id: number
+  items: ToastItem[]
+  subs: ((items: ToastItem[]) => void)[]
+}
+
+export const toasts: ToastStore = {
   id: 0,
   items: [],
   subs: []
@@ -37,28 +55,24 @@ export function dismissToast(id: number): void {
   toasts.items = toasts.items.filter((item) => item.id !== id)
   emitToasts()
 
-  if (gone[0].onDismiss) {
-    gone[0].onDismiss()
-  }
+  gone[0].onDismiss?.()
 }
 
 export function toast(options: string | ToastOptions): number {
   const id = ++toasts.id
   const item: ToastItem = {
+    duration: TOAST_DURATION,
     id,
     tone: 'neutral',
-    duration: 5000,
     ...(typeof options === 'string' ? { title: options } : options)
   }
   const all = toasts.items.concat(item)
 
-  toasts.items = all.slice(-3)
+  toasts.items = all.slice(-TOAST_LIMIT)
   emitToasts()
 
-  for (const old of all.slice(0, -3)) {
-    if (old.onDismiss) {
-      old.onDismiss()
-    }
+  for (const old of all.slice(0, -TOAST_LIMIT)) {
+    old.onDismiss?.()
   }
 
   if (item.duration !== Infinity) {

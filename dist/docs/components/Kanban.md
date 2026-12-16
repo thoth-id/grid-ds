@@ -7,8 +7,16 @@ Import: `import { Kanban } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface KanbanProps<Item extends {
-  id: RowId;
+export interface KanbanProps<Item extends KanbanItem> {
+  cardLabel?: (item: Item) => string;
+  className?: string;
+  columns?: KanbanColumn<Item>[];
+  defaultColumns?: KanbanColumn<Item>[];
+  disabled?: boolean;
+  footer?: (column: KanbanColumn<Item>) => ReactNode;
+  handle?: boolean;
+  renderCard?: (item: Item) => ReactNode;
+  onChange?: (columns: KanbanColumn<Item>[], move: KanbanMove) => void;
 }
 ```
 

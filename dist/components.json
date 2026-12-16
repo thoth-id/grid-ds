@@ -520,7 +520,7 @@
       "summary": "A board of columns that share borders.",
       "import": "import { Kanban } from '@thoth-dev/grid-ds'",
       "props": [
-        "id"
+        "cardLabel"
       ],
       "doc": "docs/components/Kanban.md"
     },
@@ -588,7 +588,11 @@
       "summary": "Reorder items by dragging: a ghost follows the pointer, a dashed slot shows where the item will land and the others slide out of the way in 150ms.",
       "import": "import { Sortable } from '@thoth-dev/grid-ds'",
       "props": [
-        "id"
+        "className",
+        "defaultItems",
+        "disabled",
+        "handle",
+        "itemLabel"
       ],
       "doc": "docs/components/Sortable.md"
     },
@@ -1190,7 +1194,21 @@
       "summary": "A modal sheet that rises from the bottom, with a square drag handle, snap points and drag to dismiss.",
       "import": "import { BottomSheet } from '@thoth-dev/grid-ds'",
       "props": [
-        "children"
+        "children",
+        "className",
+        "contained",
+        "defaultOpen",
+        "defaultSnap",
+        "footer",
+        "hideClose",
+        "label",
+        "open",
+        "padded",
+        "snap",
+        "snapPoints",
+        "title",
+        "trigger",
+        "onOpenChange"
       ],
       "doc": "docs/components/BottomSheet.md"
     },

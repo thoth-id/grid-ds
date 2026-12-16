@@ -18,9 +18,9 @@ export const COLOR_PRESETS: string[] = [
 ]
 
 function getColorChannel(color: Hsv, offset: number): number {
-  const k = (offset + color.h / 60) % 6
+  const sector = (offset + color.h / 60) % 6
 
-  return color.v - color.v * color.s * Math.max(0, Math.min(k, 4 - k, 1))
+  return color.v - color.v * color.s * Math.max(0, Math.min(sector, 4 - sector, 1))
 }
 
 export function colorHsv(hex: string): Hsv {
@@ -56,7 +56,11 @@ export function colorHsv(hex: string): Hsv {
 }
 
 export function colorHex(color: Hsv): string {
-  const channels = [getColorChannel(color, 5), getColorChannel(color, 3), getColorChannel(color, 1)]
+  const channels = [
+    getColorChannel(color, 5),
+    getColorChannel(color, 3),
+    getColorChannel(color, 1)
+  ]
   let hex = '#'
 
   for (const channel of channels) {

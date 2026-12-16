@@ -1,6 +1,9 @@
 // QR Code model 2, byte mode, error correction M, versions 1 to 15.
-// Per version: [ec codewords per block, blocks in group 1, data codewords each, blocks in group 2, data codewords each]
-const QR_M: number[][] = [
+const QR_MAX_VERSION = 15
+
+// Per version: [ec codewords per block, blocks in group 1, data codewords each,
+// blocks in group 2, data codewords each]
+const QR_ERROR_CORRECTION_M: number[][] = [
   [],
   [10, 1, 16, 0, 0],
   [16, 1, 28, 0, 0],
@@ -49,7 +52,12 @@ const QR_MASKS: ((x: number, y: number) => boolean)[] = [
   (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0
 ]
 
-function qrUtf8(text: string): number[] {
+interface QrCodewords {
+  codewords: number[]
+  version: number
+}
+
+function getQrUTF8Bytes(text: string): number[] {
   const encoded = encodeURIComponent(text)
   const bytes: number[] = []
 
@@ -65,18 +73,18 @@ function qrUtf8(text: string): number[] {
   return bytes
 }
 
-function qrGfMul(x: number, y: number): number {
+function multiplyQrGF(first: number, second: number): number {
   let product = 0
 
   for (let i = 7; i >= 0; i--) {
     product = (product << 1) ^ ((product >>> 7) * 0x11D)
-    product ^= ((y >>> i) & 1) * x
+    product ^= ((second >>> i) & 1) * first
   }
 
   return product
 }
 
-function qrRsDivisor(degree: number): number[] {
+function getQrRSDivisor(degree: number): number[] {
   const divisor: number[] = []
   let root = 1
 
@@ -88,20 +96,20 @@ function qrRsDivisor(degree: number): number[] {
 
   for (let i = 0; i < degree; i++) {
     for (let j = 0; j < degree; j++) {
-      divisor[j] = qrGfMul(divisor[j], root)
+      divisor[j] = multiplyQrGF(divisor[j], root)
 
       if (j + 1 < degree) {
         divisor[j] ^= divisor[j + 1]
       }
     }
 
-    root = qrGfMul(root, 2)
+    root = multiplyQrGF(root, 2)
   }
 
   return divisor
 }
 
-function qrRsRemainder(data: number[], divisor: number[]): number[] {
+function getQrRSRemainder(data: number[], divisor: number[]): number[] {
   const remainder = divisor.map(() => 0)
 
   for (const byte of data) {
@@ -109,27 +117,37 @@ function qrRsRemainder(data: number[], divisor: number[]): number[] {
 
     remainder.push(0)
 
-    divisor.forEach((coefficient, i) => {
-      remainder[i] ^= qrGfMul(coefficient, factor)
-    })
+    for (const [index, coefficient] of divisor.entries()) {
+      remainder[index] ^= multiplyQrGF(coefficient, factor)
+    }
   }
 
   return remainder
 }
 
-function qrBit(value: number, index: number): number {
+function getQrBit(value: number, index: number): number {
   return (value >>> index) & 1
 }
 
-function qrCodewords(bytes: number[]): { version: number; codewords: number[] } {
+function getQrDataCount(info: number[]): number {
+  const [
+    ,
+    firstBlocks,
+    firstSize,
+    secondBlocks,
+    secondSize
+  ] = info
+
+  return firstBlocks * firstSize + secondBlocks * secondSize
+}
+
+function getQrCodewords(bytes: number[]): QrCodewords {
   let version = 1
-  let info = QR_M[1]
   let dataCount = 0
   let countBits = 8
 
-  for (version = 1; version <= 15; version++) {
-    info = QR_M[version]
-    dataCount = info[1] * info[2] + info[3] * info[4]
+  for (version = 1; version <= QR_MAX_VERSION; version++) {
+    dataCount = getQrDataCount(QR_ERROR_CORRECTION_M[version])
     countBits = version < 10 ? 8 : 16
 
     if (4 + countBits + 8 * bytes.length <= dataCount * 8) {
@@ -137,10 +155,17 @@ function qrCodewords(bytes: number[]): { version: number; codewords: number[] } 
     }
   }
 
-  if (version > 15) {
+  if (version > QR_MAX_VERSION) {
     throw new Error('QrCode: the value is too long (' + bytes.length + ' bytes, the maximum is 412)')
   }
 
+  const [
+    ecCount,
+    firstBlocks,
+    firstSize,
+    secondBlocks,
+    secondSize
+  ] = QR_ERROR_CORRECTION_M[version]
   const bits: number[] = []
 
   function put(value: number, length: number): void {
@@ -181,16 +206,16 @@ function qrCodewords(bytes: number[]): { version: number; codewords: number[] } 
   const blocks: number[][] = []
   let offset = 0
 
-  for (let i = 0; i < info[1] + info[3]; i++) {
-    const length = i < info[1] ? info[2] : info[4]
+  for (let i = 0; i < firstBlocks + secondBlocks; i++) {
+    const length = i < firstBlocks ? firstSize : secondSize
 
     blocks.push(data.slice(offset, offset + length))
     offset += length
   }
 
-  const divisor = qrRsDivisor(info[0])
-  const ecc = blocks.map((block) => qrRsRemainder(block, divisor))
-  const longest = info[3] ? info[4] : info[2]
+  const divisor = getQrRSDivisor(ecCount)
+  const errorCorrections = blocks.map((block) => getQrRSRemainder(block, divisor))
+  const longest = secondBlocks ? secondSize : firstSize
   const codewords: number[] = []
 
   for (let i = 0; i < longest; i++) {
@@ -201,8 +226,8 @@ function qrCodewords(bytes: number[]): { version: number; codewords: number[] } 
     }
   }
 
-  for (let i = 0; i < info[0]; i++) {
-    for (const block of ecc) {
+  for (let i = 0; i < ecCount; i++) {
+    for (const block of errorCorrections) {
       codewords.push(block[i])
     }
   }
@@ -213,27 +238,33 @@ function qrCodewords(bytes: number[]): { version: number; codewords: number[] } 
   }
 }
 
-function applyQrMask(modules: number[][], isFunction: boolean[][], size: number, mask: number): void {
+function applyQrMask(modules: number[][], functionModules: boolean[][], size: number, mask: number): void {
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
-      if (QR_MASKS[mask](x, y) && !isFunction[y][x]) {
+      if (QR_MASKS[mask](x, y) && !functionModules[y][x]) {
         modules[y][x] ^= 1
       }
     }
   }
 }
 
-function getQrLinePenalty(size: number, get: (a: number, c: number) => number): number {
+function getQrLinePenalty(
+  size: number,
+  getModule: (primary: number, secondary: number) => number
+): number {
   let penalty = 0
 
-  for (let a = 0; a < size; a++) {
+  for (let primary = 0; primary < size; primary++) {
     const line: number[] = []
     let run = 1
 
-    for (let c = 0; c < size; c++) {
-      line.push(get(a, c))
+    for (let secondary = 0; secondary < size; secondary++) {
+      line.push(getModule(primary, secondary))
 
-      if (c > 0 && line[c] === line[c - 1]) {
+      const hasPrevious = secondary > 0
+      const isSameAsPrevious = line[secondary] === line[secondary - 1]
+
+      if (hasPrevious && isSameAsPrevious) {
         run++
 
         if (run === 5) {
@@ -248,10 +279,12 @@ function getQrLinePenalty(size: number, get: (a: number, c: number) => number): 
 
     const text = line.join('')
 
-    for (let c = 0; c + 11 <= size; c++) {
-      const window = text.slice(c, c + 11)
+    for (let start = 0; start + 11 <= size; start++) {
+      const segment = text.slice(start, start + 11)
+      const isForwardPattern = segment === '10111010000'
+      const isBackwardPattern = segment === '00001011101'
 
-      if (window === '10111010000' || window === '00001011101') {
+      if (isForwardPattern || isBackwardPattern) {
         penalty += 40
       }
     }
@@ -261,16 +294,19 @@ function getQrLinePenalty(size: number, get: (a: number, c: number) => number): 
 }
 
 function getQrPenalty(modules: number[][], size: number): number {
-  let penalty = getQrLinePenalty(size, (a, c) => modules[a][c])
+  let penalty = getQrLinePenalty(size, (primary, secondary) => modules[primary][secondary])
   let dark = 0
 
-  penalty += getQrLinePenalty(size, (a, c) => modules[c][a])
+  penalty += getQrLinePenalty(size, (primary, secondary) => modules[secondary][primary])
 
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       dark += modules[y][x]
 
-      if (x < size - 1 && y < size - 1) {
+      const hasNextColumn = x < size - 1
+      const hasNextRow = y < size - 1
+
+      if (hasNextColumn && hasNextRow) {
         const isRight = modules[y][x] === modules[y][x + 1]
         const isBelow = modules[y][x] === modules[y + 1][x]
         const isDiagonal = modules[y][x] === modules[y + 1][x + 1]
@@ -288,25 +324,27 @@ function getQrPenalty(modules: number[][], size: number): number {
 }
 
 export function qrMatrix(text: string): number[][] {
-  const encoded = qrCodewords(qrUtf8(text))
-  const version = encoded.version
+  const encoded = getQrCodewords(getQrUTF8Bytes(text))
+  const {
+    version
+  } = encoded
   const size = version * 4 + 17
   const modules: number[][] = []
-  const isFunction: boolean[][] = []
+  const functionModules: boolean[][] = []
 
   for (let y = 0; y < size; y++) {
     modules.push([])
-    isFunction.push([])
+    functionModules.push([])
 
     for (let x = 0; x < size; x++) {
       modules[y].push(0)
-      isFunction[y].push(false)
+      functionModules[y].push(false)
     }
   }
 
   function setFunction(x: number, y: number, isDark: boolean | number): void {
     modules[y][x] = isDark ? 1 : 0
-    isFunction[y][x] = true
+    functionModules[y][x] = true
   }
 
   function setFormat(mask: number): void {
@@ -319,23 +357,23 @@ export function qrMatrix(text: string): number[][] {
     const bits = ((mask << 10) | remainder) ^ 0x5412
 
     for (let i = 0; i <= 5; i++) {
-      setFunction(8, i, qrBit(bits, i))
+      setFunction(8, i, getQrBit(bits, i))
     }
 
-    setFunction(8, 7, qrBit(bits, 6))
-    setFunction(8, 8, qrBit(bits, 7))
-    setFunction(7, 8, qrBit(bits, 8))
+    setFunction(8, 7, getQrBit(bits, 6))
+    setFunction(8, 8, getQrBit(bits, 7))
+    setFunction(7, 8, getQrBit(bits, 8))
 
     for (let i = 9; i < 15; i++) {
-      setFunction(14 - i, 8, qrBit(bits, i))
+      setFunction(14 - i, 8, getQrBit(bits, i))
     }
 
     for (let i = 0; i < 8; i++) {
-      setFunction(size - 1 - i, 8, qrBit(bits, i))
+      setFunction(size - 1 - i, 8, getQrBit(bits, i))
     }
 
     for (let i = 8; i < 15; i++) {
-      setFunction(8, size - 15 + i, qrBit(bits, i))
+      setFunction(8, size - 15 + i, getQrBit(bits, i))
     }
 
     setFunction(8, size - 8, true)
@@ -346,7 +384,11 @@ export function qrMatrix(text: string): number[][] {
     setFunction(i, 6, i % 2 === 0)
   }
 
-  const finders = [[3, 3], [size - 4, 3], [3, size - 4]]
+  const finders = [
+    [3, 3],
+    [size - 4, 3],
+    [3, size - 4]
+  ]
 
   for (const center of finders) {
     for (let dy = -4; dy <= 4; dy++) {
@@ -354,10 +396,15 @@ export function qrMatrix(text: string): number[][] {
         const distance = Math.max(Math.abs(dx), Math.abs(dy))
         const x = center[0] + dx
         const y = center[1] + dy
-        const isInside = x >= 0 && x < size && y >= 0 && y < size
+        const isAfterLeft = x >= 0
+        const isBeforeRight = x < size
+        const isAfterTop = y >= 0
+        const isBeforeBottom = y < size
+        const isInside = isAfterLeft && isBeforeRight && isAfterTop && isBeforeBottom
+        const isRing = distance === 2 || distance === 4
 
         if (isInside) {
-          setFunction(x, y, distance !== 2 && distance !== 4)
+          setFunction(x, y, !isRing)
         }
       }
     }
@@ -394,11 +441,11 @@ export function qrMatrix(text: string): number[][] {
     const versionBits = (version << 12) | remainder
 
     for (let i = 0; i < 18; i++) {
-      const a = size - 11 + i % 3
-      const b = Math.floor(i / 3)
+      const far = size - 11 + i % 3
+      const near = Math.floor(i / 3)
 
-      setFunction(a, b, qrBit(versionBits, i))
-      setFunction(b, a, qrBit(versionBits, i))
+      setFunction(far, near, getQrBit(versionBits, i))
+      setFunction(near, far, getQrBit(versionBits, i))
     }
   }
 
@@ -412,10 +459,18 @@ export function qrMatrix(text: string): number[][] {
     for (let vertical = 0; vertical < size; vertical++) {
       for (let j = 0; j < 2; j++) {
         const x = right - j
-        const y = ((right + 1) & 2) === 0 ? size - 1 - vertical : vertical
+        const isUpward = ((right + 1) & 2) === 0
+        let y = vertical
 
-        if (!isFunction[y][x] && bitIndex < encoded.codewords.length * 8) {
-          modules[y][x] = qrBit(encoded.codewords[bitIndex >>> 3], 7 - (bitIndex & 7))
+        if (isUpward) {
+          y = size - 1 - vertical
+        }
+
+        const isFree = !functionModules[y][x]
+        const hasBits = bitIndex < encoded.codewords.length * 8
+
+        if (isFree && hasBits) {
+          modules[y][x] = getQrBit(encoded.codewords[bitIndex >>> 3], 7 - (bitIndex & 7))
           bitIndex++
         }
       }
@@ -426,7 +481,7 @@ export function qrMatrix(text: string): number[][] {
   let bestScore = Infinity
 
   for (let mask = 0; mask < 8; mask++) {
-    applyQrMask(modules, isFunction, size, mask)
+    applyQrMask(modules, functionModules, size, mask)
     setFormat(mask)
 
     const score = getQrPenalty(modules, size)
@@ -436,10 +491,10 @@ export function qrMatrix(text: string): number[][] {
       bestScore = score
     }
 
-    applyQrMask(modules, isFunction, size, mask)
+    applyQrMask(modules, functionModules, size, mask)
   }
 
-  applyQrMask(modules, isFunction, size, best)
+  applyQrMask(modules, functionModules, size, best)
   setFormat(best)
 
   return modules

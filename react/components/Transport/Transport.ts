@@ -8,7 +8,7 @@ import { useControlled } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
 import { h } from '../../shared/react'
-import type { KeyboardEvent, ReactElement } from 'react'
+import type { KeyboardEvent as ReactKeyboardEvent, ReactElement } from 'react'
 
 export type TransportControl =
   | 'back'
@@ -62,12 +62,7 @@ const TRANSPORT_ICONS: Record<TransportGlyph, IconName> = {
   stop: 'stop'
 }
 
-const TRANSPORT_CONTROLS: TransportControl[] = [
-  'back',
-  'record',
-  'forward',
-  'loop'
-]
+const TRANSPORT_CONTROLS: TransportControl[] = ['back', 'record', 'forward', 'loop']
 
 function renderTransportGlyph(name: TransportGlyph): ReactElement {
   return h(Icon, {
@@ -83,7 +78,7 @@ function Transport(props: TransportProps): ReactElement {
     defaultLoop: defaultLoopProp,
     defaultPlaying: defaultPlayingProp,
     defaultRecording: defaultRecordingProp,
-    disabled,
+    disabled: isDisabled,
     duration,
     label,
     loop: loopProp,
@@ -147,10 +142,10 @@ function Transport(props: TransportProps): ReactElement {
     onLoopChange?.(next)
   }
 
-  function onSpace(event: KeyboardEvent<HTMLDivElement>): void {
+  function onSpace(event: ReactKeyboardEvent<HTMLDivElement>): void {
     const isNotSpace = event.key !== ' '
 
-    if (isNotSpace || disabled) {
+    if (isNotSpace || isDisabled) {
       return
     }
 
@@ -174,6 +169,10 @@ function Transport(props: TransportProps): ReactElement {
     }
   }
 
+  const playKey = isPlaying ? 'transport.pause' : 'transport.play'
+  const playGlyph = isPlaying ? 'pause' : 'play'
+  const hasTime = time !== undefined && time !== null
+
   return h('div', {
     className: cx('gds-transport', className),
     onKeyDown: onSpace,
@@ -183,25 +182,25 @@ function Transport(props: TransportProps): ReactElement {
       hasControl('back') && h(Button, {
         'aria-label': t('transport.back'),
         className: 'gds-btn--icon',
-        disabled,
+        disabled: isDisabled,
         size,
         onClick: onBack
       },
         renderTransportGlyph('prev')
       ),
       h(Button, {
-        'aria-label': t(isPlaying ? 'transport.pause' : 'transport.play'),
+        'aria-label': t(playKey),
         className: 'gds-btn--icon gds-tr-play',
-        disabled,
+        disabled: isDisabled,
         size,
         onClick: togglePlay
       },
-        renderTransportGlyph(isPlaying ? 'pause' : 'play')
+        renderTransportGlyph(playGlyph)
       ),
       h(Button, {
         'aria-label': t('transport.stop'),
         className: 'gds-btn--icon',
-        disabled,
+        disabled: isDisabled,
         size,
         onClick: onStopClick
       },
@@ -210,7 +209,7 @@ function Transport(props: TransportProps): ReactElement {
       hasControl('record') && h(Toggle, {
         'aria-label': t('transport.record'),
         className: 'gds-btn--icon gds-tr-rec',
-        disabled,
+        disabled: isDisabled,
         pressed: isRecording,
         size,
         onChange: onRecordChange
@@ -220,7 +219,7 @@ function Transport(props: TransportProps): ReactElement {
       hasControl('forward') && h(Button, {
         'aria-label': t('transport.forward'),
         className: 'gds-btn--icon',
-        disabled,
+        disabled: isDisabled,
         size,
         onClick: onForward
       },
@@ -229,14 +228,14 @@ function Transport(props: TransportProps): ReactElement {
       hasControl('loop') && h(Toggle, {
         'aria-label': t('transport.loop'),
         className: 'gds-btn--icon',
-        disabled,
+        disabled: isDisabled,
         pressed: isLooping,
         size,
         onChange: onLoopToggle
       },
         renderTransportGlyph('loop')
       ),
-      time != null && h('output', {
+      hasTime && h('output', {
         'aria-label': t('transport.position'),
         className: cx('gds-transport-time', `gds-btn--${size}`)
       },

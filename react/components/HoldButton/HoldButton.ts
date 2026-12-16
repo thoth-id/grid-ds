@@ -53,6 +53,10 @@ interface HoldState {
   wasPressed: boolean
 }
 
+function isHoldActionKey(event: ReactKeyboardEvent<HTMLButtonElement>): boolean {
+  return event.key === ' ' || event.key === 'Enter'
+}
+
 function getHoldHandler<E extends SyntheticEvent<HTMLButtonElement>>(
   name: string,
   userHandler: ((event: E) => void) | undefined,
@@ -248,7 +252,7 @@ function HoldButton(props: HoldButtonProps): ReactElement {
   }
 
   function onKeyPress(event: ReactKeyboardEvent<HTMLButtonElement>): void {
-    const isActionKey = event.key === ' ' || event.key === 'Enter'
+    const isActionKey = isHoldActionKey(event)
 
     if (!isActionKey) {
       return
@@ -262,7 +266,7 @@ function HoldButton(props: HoldButtonProps): ReactElement {
   }
 
   function onKeyRelease(event: ReactKeyboardEvent<HTMLButtonElement>): void {
-    const isActionKey = event.key === ' ' || event.key === 'Enter'
+    const isActionKey = isHoldActionKey(event)
 
     if (!isActionKey) {
       return

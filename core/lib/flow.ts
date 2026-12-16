@@ -3,16 +3,17 @@ export interface FlowEdgeRef {
   to: string
 }
 
-export function flowTrace(
-  edges: FlowEdgeRef[],
-  from: string,
-  dir: string
-): { nodes: Record<string, boolean>; edges: Record<number, boolean> } {
+export interface FlowTrace {
+  edges: Record<number, boolean>
+  nodes: Record<string, boolean>
+}
+
+export function flowTrace(edges: FlowEdgeRef[], from: string, direction: string): FlowTrace {
   const seen: Record<string, boolean> = {}
   const hit: Record<number, boolean> = {}
   const stack = [from]
-  const source = dir === 'down' ? 'from' : 'to'
-  const target = dir === 'down' ? 'to' : 'from'
+  const source = direction === 'down' ? 'from' : 'to'
+  const target = direction === 'down' ? 'to' : 'from'
 
   seen[from] = true
 

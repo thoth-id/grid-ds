@@ -50,7 +50,7 @@ function ActionSheet(props: ActionSheetProps): ReactElement {
   } = props
   const actions = actionsProp || []
   const t = useT()
-  const first = actions.findIndex((action) => !action.disabled)
+  const firstEnabledIndex = actions.findIndex((action) => !action.disabled)
 
   function renderContent(close: () => void): ReactNode[] {
     function renderAction(
@@ -71,7 +71,7 @@ function ActionSheet(props: ActionSheetProps): ReactElement {
 
       const buttonProps: ActionSheetButtonProps = {
         className: cx('gds-mob-action', action.tone === 'danger' && 'is-danger'),
-        'data-autofocus': index === first ? true : undefined,
+        'data-autofocus': index === firstEnabledIndex ? true : undefined,
         disabled: action.disabled,
         type: 'button',
         onClick

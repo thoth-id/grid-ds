@@ -1,21 +1,31 @@
 {
   "compilerOptions": {
-    "target": "es2018",
-    "lib": ["es2022", "dom", "dom.iterable"],
-    "module": "esnext",
-    "moduleResolution": "bundler",
-    "jsx": "react",
-    "strict": true,
-    "noUnusedLocals": true,
-    "noImplicitOverride": true,
-    "verbatimModuleSyntax": true,
-    "isolatedModules": true,
     "allowJs": true,
     "checkJs": false,
+    "isolatedModules": true,
+    "jsx": "react",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "es2022"
+    ],
+    "module": "esnext",
+    "moduleResolution": "bundler",
     "noEmit": true,
+    "noImplicitOverride": true,
+    "noUnusedLocals": true,
     "skipLibCheck": true,
-    "types": []
+    "strict": true,
+    "target": "es2018",
+    "types": [],
+    "verbatimModuleSyntax": true
   },
-  "include": ["core/lib", "react"],
-  "exclude": ["react/tests", "**/*.d.ts"]
+  "exclude": [
+    "**/*.d.ts",
+    "react/tests"
+  ],
+  "include": [
+    "core/lib",
+    "react"
+  ]
 }

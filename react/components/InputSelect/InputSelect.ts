@@ -67,13 +67,31 @@ interface InputSelectHostOwnProps extends InputAffixProps {
 // `native` picks the body and the ref.
 type InputSelectHost = InputBaseProps<string | null, HTMLButtonElement | HTMLSelectElement, InputSelectHostOwnProps>
 
-type InputSelectNativeAttrs = SelectHTMLAttributes<HTMLSelectElement>
-  & RefAttributes<HTMLSelectElement>
-  & Pick<InputHTMLAttributes<HTMLSelectElement>, 'placeholder'>
+type InputSelectClearedKey =
+  | 'autoComplete'
+  | 'placeholder'
+  | 'readOnly'
+  | 'required'
 
-type InputSelectTriggerAttrs = ButtonHTMLAttributes<HTMLButtonElement>
+type InputSelectNativeNative = SelectHTMLAttributes<HTMLSelectElement>
+
+type InputSelectNativePick = Pick<InputHTMLAttributes<HTMLSelectElement>, 'placeholder'>
+
+type InputSelectNativeAttrs = InputSelectNativeNative
+  & RefAttributes<HTMLSelectElement>
+  & InputSelectNativePick
+
+type InputSelectTriggerNative = ButtonHTMLAttributes<HTMLButtonElement>
+
+type InputSelectTriggerPick = Pick<InputHTMLAttributes<HTMLButtonElement>, InputSelectClearedKey>
+
+type InputSelectTriggerAttrs = InputSelectTriggerNative
   & RefAttributes<HTMLButtonElement>
-  & Pick<InputHTMLAttributes<HTMLButtonElement>, 'autoComplete' | 'placeholder' | 'readOnly' | 'required'>
+  & InputSelectTriggerPick
+
+type InputSelectListRefProps = InputSelectListProps & RefAttributes<HTMLButtonElement>
+
+type InputSelectNativeRefProps = InputSelectNativeProps & RefAttributes<HTMLSelectElement>
 
 const INPUT_SELECT_OPEN_KEYS = [' ', 'ArrowDown', 'ArrowUp', 'Enter']
 
@@ -147,7 +165,9 @@ function InputSelectNativeField(
       key: option.value,
       disabled: option.disabled,
       value: option.value
-    }, option.label)
+    },
+      option.label
+    )
   }
 
   const attrs: InputSelectNativeAttrs = {
@@ -160,11 +180,14 @@ function InputSelectNativeField(
     onKeyDown,
     onMouseDown
   }
+  const hasEmptyOption = placeholder || value === null || value === undefined
   const select = h('select', attrs,
-    (placeholder || value === null || value === undefined) && h('option', {
+    hasEmptyOption && h('option', {
       disabled: Boolean(placeholder),
       value: ''
-    }, placeholder),
+    },
+      placeholder
+    ),
     options.map(renderOption)
   )
   const box = h('div', { className: 'gds-native' },
@@ -239,12 +262,14 @@ function InputSelectListField(
   function openList(): void {
     const index = options.findIndex((option) => option.value === value)
 
-    setActive(Math.max(index, 0))
+    const nextActive = Math.max(index, 0)
+
+    setActive(nextActive)
     isUserOpenRef.current = true
     setIsOpen(true)
   }
 
-  function close(): void {
+  function closeList(): void {
     setIsOpen(false)
     buttonRef.current?.focus()
   }
@@ -259,7 +284,7 @@ function InputSelectListField(
       onValueChange?.(option.value)
     }
 
-    close()
+    closeList()
   }
 
   function move(direction: number): void {
@@ -337,7 +362,7 @@ function InputSelectListField(
       case 'Escape':
         event.preventDefault()
         event.stopPropagation()
-        close()
+        closeList()
         break
 
       case 'Tab':
@@ -416,7 +441,7 @@ function InputSelectListField(
     h(Icon, { name: 'caret' })
   )
 
-  return inputWrap(props, id, h('div', {
+  const wrap = h('div', {
     ref: wrapRef,
     className: 'gds-pop-wrap'
   },
@@ -430,9 +455,13 @@ function InputSelectListField(
       role: 'listbox',
       tabIndex: -1,
       onKeyDown: onListKeyDown
-    }, options.map(renderOption)),
+    },
+      options.map(renderOption)
+    ),
     inputHidden(name, value, disabled)
-  ))
+  )
+
+  return inputWrap(props, id, wrap)
 }
 
 const InputSelectList = React.forwardRef<HTMLButtonElement, InputSelectListProps>(InputSelectListField)
@@ -462,10 +491,7 @@ const InputSelect = inputField<string | null, HTMLButtonElement | HTMLSelectElem
     empty: null,
     pick: true
   }
-) as ForwardRefExoticComponent<
-  | (InputSelectListProps & RefAttributes<HTMLButtonElement>)
-  | (InputSelectNativeProps & RefAttributes<HTMLSelectElement>)
->
+) as ForwardRefExoticComponent<InputSelectListRefProps | InputSelectNativeRefProps>
 
 Input.Select = InputSelect
 

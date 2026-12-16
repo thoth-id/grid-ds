@@ -7,8 +7,19 @@ Import: `import { Sortable } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface SortableProps<Item extends {
-  id: RowId;
+export interface SortableProps<Item extends SortableItem> {
+  className?: string;
+  defaultItems?: Item[];
+  disabled?: boolean;
+  handle?: boolean;
+  itemLabel?: (item: Item) => string;
+  items?: Item[];
+  label?: string;
+  layout?: SortableLayout;
+  locked?: (item: Item) => boolean;
+  minWidth?: number;
+  renderItem?: (item: Item) => ReactNode;
+  onChange?: (items: Item[]) => void;
 }
 ```
 

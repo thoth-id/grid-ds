@@ -3,9 +3,9 @@ import { cx } from '../../../core/lib/utils'
 import { useDismiss } from '../../shared/hooks'
 import { React, h, useEffect, useId, useRef, useState } from '../../shared/react'
 import type {
-  FocusEvent,
-  KeyboardEvent,
-  MouseEvent,
+  FocusEvent as ReactFocusEvent,
+  KeyboardEvent as ReactKeyboardEvent,
+  MouseEvent as ReactMouseEvent,
   ReactElement,
   ReactNode
 } from 'react'
@@ -25,7 +25,7 @@ interface PopoverTriggerProps {
   'aria-describedby'?: string
   'aria-expanded'?: boolean
   'aria-haspopup'?: 'dialog'
-  onClick?: (event: MouseEvent) => void
+  onClick?: (event: ReactMouseEvent) => void
 }
 
 function isPopoverElement(node: Element | null): node is HTMLElement | SVGElement {
@@ -47,7 +47,7 @@ function Popover(props: PopoverProps): ReactElement {
   } = props
   const defaultOpen = Boolean(defaultOpenProp)
   const autoId = useId()
-  const [open, setOpen] = useState(defaultOpen)
+  const [isOpen, setOpen] = useState(defaultOpen)
   const wrapRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const timerRef = useRef(0)
@@ -55,7 +55,7 @@ function Popover(props: PopoverProps): ReactElement {
   const enteredRef = useRef(false)
   const isHover = openOn === 'hover'
 
-  useDismiss(wrapRef, open, () => setOpen(false))
+  useDismiss(wrapRef, isOpen, () => setOpen(false))
 
   useEffect(() => () => clearTimeout(timerRef.current), [])
 
@@ -63,11 +63,11 @@ function Popover(props: PopoverProps): ReactElement {
     const wrapper = wrapRef.current
     const panel = panelRef.current
 
-    if (!open) {
+    if (!isOpen) {
       freshRef.current = false
     }
 
-    if (!open || isHover || !wrapper || !panel) {
+    if (!isOpen || isHover || !wrapper || !panel) {
       return
     }
 
@@ -84,7 +84,7 @@ function Popover(props: PopoverProps): ReactElement {
     return () => {
       const active = document.activeElement
       const hasNoFocus = !active || active === document.body
-      const isInside = Boolean(wrapRef.current && wrapRef.current.contains(active))
+      const isInside = wrapRef.current?.contains(active) ?? false
       const isFocusLost = hasNoFocus || isInside
 
       if (enteredRef.current && triggerElement?.isConnected && isFocusLost) {
@@ -93,45 +93,45 @@ function Popover(props: PopoverProps): ReactElement {
 
       enteredRef.current = false
     }
-  }, [open])
+  }, [isOpen])
 
-  function later(next: boolean, ms: number): void {
+  function scheduleOpen(next: boolean, delay: number): void {
     clearTimeout(timerRef.current)
-    timerRef.current = setTimeout(() => setOpen(next), ms)
+    timerRef.current = setTimeout(() => setOpen(next), delay)
   }
 
   const source = trigger as ReactElement<PopoverTriggerProps>
 
   function getTriggerProps(): PopoverTriggerProps {
     if (isHover) {
-      return { 'aria-describedby': open ? autoId : undefined }
+      return { 'aria-describedby': isOpen ? autoId : undefined }
     }
 
-    const onClick = overlayChain(source, () => setOpen(!open))
+    const onClick = overlayChain(source, () => setOpen(!isOpen))
 
     return {
       'aria-controls': autoId,
-      'aria-expanded': open,
+      'aria-expanded': isOpen,
       'aria-haspopup': 'dialog',
       onClick
     }
   }
 
   function onHoverEnter(): void {
-    later(true, 300)
+    scheduleOpen(true, 300)
   }
 
   function onHoverLeave(): void {
-    later(false, 150)
+    scheduleOpen(false, 150)
   }
 
   function onHoverFocus(): void {
-    later(true, 0)
+    scheduleOpen(true, 0)
   }
 
-  function onBlur(event: FocusEvent<HTMLDivElement>): void {
+  function onBlur(event: ReactFocusEvent<HTMLDivElement>): void {
     if (isHover) {
-      later(false, 0)
+      scheduleOpen(false, 0)
 
       return
     }
@@ -139,7 +139,7 @@ function Popover(props: PopoverProps): ReactElement {
     const wrapper = wrapRef.current
     const next = event.relatedTarget
 
-    if (!open || !wrapper || !(next instanceof Node)) {
+    if (!isOpen || !wrapper || !(next instanceof Node)) {
       return
     }
 
@@ -148,10 +148,10 @@ function Popover(props: PopoverProps): ReactElement {
     }
   }
 
-  function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
+  function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
     const isEscape = event.key === 'Escape'
 
-    if (isEscape && open) {
+    if (isEscape && isOpen) {
       event.stopPropagation()
       setOpen(false)
     }
@@ -173,7 +173,7 @@ function Popover(props: PopoverProps): ReactElement {
     onMouseLeave: isHover ? onHoverLeave : undefined
   },
     triggerNode,
-    open && h('div', {
+    isOpen && h('div', {
       ref: panelRef,
       'aria-label': isHover ? undefined : label,
       className: cx('gds-pop gds-popover', align === 'end' && 'is-end'),
@@ -182,7 +182,9 @@ function Popover(props: PopoverProps): ReactElement {
       style: width ? { width } : undefined,
       tabIndex: isHover ? undefined : -1,
       onFocus: onPanelFocus
-    }, children)
+    },
+      children
+    )
   )
 }
 

@@ -5,17 +5,15 @@ import { Input } from '../Input/Input'
 import { useControlled } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { inputField, inputHidden, inputId } from '../../shared/input'
-import type { InputAffixProps, InputBaseProps } from '../../shared/input'
+import type { InputAffixProps, InputBaseProps, InputComponent } from '../../shared/input'
 import { pickerName, pickerShell, pickerState, pickerTrigger } from '../../shared/pickers'
 import { h, useEffect, useRef, useState } from '../../shared/react'
 import type {
   ChangeEvent,
   ForwardedRef,
-  ForwardRefExoticComponent,
   KeyboardEvent,
   PointerEvent,
   ReactElement,
-  RefAttributes,
   RefObject
 } from 'react'
 
@@ -87,14 +85,15 @@ function InputColorField(
   } = props
   const t = useT()
   const id = inputId(props)
-  const [rawValue, setValue] = useControlled(controlledValue, colorNorm(defaultValue, INPUT_COLOR_DEFAULT))
+  const state = pickerState(props, ref)
+  const initialValue = colorNorm(defaultValue, INPUT_COLOR_DEFAULT)
+  const [rawValue, setValue] = useControlled(controlledValue, initialValue)
   const value = colorNorm(rawValue, INPUT_COLOR_DEFAULT)
   const [hsv, setHsv] = useState(() => colorHsv(value))
   const [text, setText] = useState(value)
-  const state = pickerState(props, ref)
   const areaRef = useRef<HTMLDivElement>(null)
   const hueRef = useRef<HTMLDivElement>(null)
-  const pure = colorHex({
+  const hueColor = colorHex({
     h: hsv.h,
     s: 1,
     v: 1
@@ -104,7 +103,9 @@ function InputColorField(
 
   useEffect(() => {
     if (value !== colorHex(hsv)) {
-      setHsv(colorHsv(value))
+      const nextHsv = colorHsv(value)
+
+      setHsv(nextHsv)
     }
 
     setText(value)
@@ -132,8 +133,10 @@ function InputColorField(
   }
 
   function onHue(event: PointerEvent<HTMLDivElement>, rect: DOMRect): void {
+    const position = clamp((event.clientX - rect.left) / rect.width)
+
     commit({
-      h: Math.min(359.9, clamp((event.clientX - rect.left) / rect.width) * 360),
+      h: Math.min(359.9, position * 360),
       s: hsv.s,
       v: hsv.v
     })
@@ -182,7 +185,9 @@ function InputColorField(
     setText(typed)
 
     if (COLOR_HEX.test(hex)) {
-      commit(colorHsv(hex))
+      const color = colorHsv(hex)
+
+      commit(color)
     }
   }
 
@@ -192,7 +197,9 @@ function InputColorField(
 
   function renderPreset(color: string): ReactElement {
     function onClick(): void {
-      commit(colorHsv(color))
+      const hsvColor = colorHsv(color)
+
+      commit(hsvColor)
     }
 
     return h('button', {
@@ -238,7 +245,7 @@ function InputColorField(
       'aria-valuetext': areaValueText,
       className: 'gds-color-area',
       role: 'slider',
-      style: { backgroundColor: pure },
+      style: { backgroundColor: hueColor },
       tabIndex: 0,
       onKeyDown: onAreaKeyDown
     },
@@ -266,7 +273,7 @@ function InputColorField(
       h('span', {
         className: 'gds-color-thumb gds-color-thumb--bar',
         style: {
-          background: pure,
+          background: hueColor,
           left: `${hsv.h / 360 * 100}%`
         }
       })
@@ -288,7 +295,7 @@ function InputColorField(
   return pickerShell(props, id, state, trigger, pop, null, hidden)
 }
 
-const InputColor: ForwardRefExoticComponent<InputColorProps & RefAttributes<HTMLButtonElement>> =
+const InputColor: InputComponent<InputColorProps, HTMLButtonElement> =
   inputField<string, HTMLButtonElement, InputColorProps>(InputColorField, {
     empty: INPUT_COLOR_DEFAULT,
     pick: true

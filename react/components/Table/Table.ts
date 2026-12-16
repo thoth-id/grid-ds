@@ -91,8 +91,10 @@ export interface TableToolbarProps {
   onSearchChange?: (value: string) => void
 }
 
+type TableWidths = Record<string, number>
+
 interface TableDrag {
-  baseWidths: Record<string, number>
+  baseWidths: TableWidths
   key: string
   lastWidth: number
   pointerId: number
@@ -131,7 +133,9 @@ function isTableRowId(value: unknown): value is RowId {
 }
 
 function getTableRowId(row: Record<string, unknown>, index: number): RowId {
-  const { id } = row
+  const {
+    id
+  } = row
 
   if (isTableRowId(id)) {
     return id
@@ -182,13 +186,15 @@ function getTableCellContent<Row extends Record<string, unknown>>(
 function getTableHeaderWidths(
   root: HTMLElement,
   shouldRound: boolean
-): Record<string, number> {
-  const widths: Record<string, number> = {}
+): TableWidths {
+  const widths: TableWidths = {}
   const headers = root.querySelectorAll('thead th[data-col]')
 
   for (const header of headers) {
     const key = header.getAttribute('data-col') ?? ''
-    const { width } = header.getBoundingClientRect()
+    const {
+      width
+    } = header.getBoundingClientRect()
 
     widths[key] = shouldRound ? Math.round(width) : width
   }
@@ -216,7 +222,10 @@ function getTableResizeWidth<Row>(
     return getTableMinWidth(column)
   }
 
-  if (key === 'End' && max !== Infinity) {
+  const isEndKey = key === 'End'
+  const hasMax = max !== Infinity
+
+  if (isEndKey && hasMax) {
     return max
   }
 
@@ -283,8 +292,8 @@ function Table<Row extends Record<string, unknown>>(
     selectedProp,
     defaultSelected
   )
-  const [widths, setWidths] = useState<Record<string, number>>({})
-  const [autoWidths, setAutoWidths] = useState<Record<string, number>>({})
+  const [widths, setWidths] = useState<TableWidths>({})
+  const [autoWidths, setAutoWidths] = useState<TableWidths>({})
   const [firstRow, setFirstRow] = useState(0)
   const [activeRow, setActiveRow] = useState(0)
   const [metrics, setMetrics] = useState<TableMetrics>({
@@ -335,8 +344,8 @@ function Table<Row extends Record<string, unknown>>(
 
     if (isNewKey) {
       setSort({
-        key,
-        dir: 'asc'
+        dir: 'asc',
+        key
       })
 
       return
@@ -344,8 +353,8 @@ function Table<Row extends Record<string, unknown>>(
 
     if (sort.dir === 'asc') {
       setSort({
-        key,
-        dir: 'desc'
+        dir: 'desc',
+        key
       })
 
       return
@@ -382,7 +391,7 @@ function Table<Row extends Record<string, unknown>>(
     viewportHeight
   } = metrics
 
-  function measure(): Record<string, number> {
+  function measure(): TableWidths {
     const element = wrapperRef.current
 
     if (!element) {
@@ -424,7 +433,7 @@ function Table<Row extends Record<string, unknown>>(
   function setWidth(
     key: string,
     width: number,
-    baseWidths: Record<string, number>
+    baseWidths: TableWidths
   ): void {
     setWidths({
       ...baseWidths,
@@ -641,20 +650,20 @@ function Table<Row extends Record<string, unknown>>(
       return
     }
 
-    let top = element.scrollTop
+    let nextScrollTop = element.scrollTop
 
     const rowTop = index * rowHeight
     const rowBottom = headerHeight + (index + 1) * rowHeight
-    const isAbove = rowTop < top
-    const isBelow = rowBottom > top + element.clientHeight
+    const isAbove = rowTop < nextScrollTop
+    const isBelow = rowBottom > nextScrollTop + element.clientHeight
 
     if (isAbove) {
-      top = rowTop
+      nextScrollTop = rowTop
     } else if (isBelow) {
-      top = rowBottom - element.clientHeight
+      nextScrollTop = rowBottom - element.clientHeight
     }
 
-    element.scrollTop = top
+    element.scrollTop = nextScrollTop
     pendingFocusRef.current = index
     focusTriesRef.current = 0
     setActiveRow(index)
@@ -709,6 +718,18 @@ function Table<Row extends Record<string, unknown>>(
       toggleRow(entry.id)
     }
 
+    function renderCell(column: TableColumn<Row>): ReactElement {
+      const content = getTableCellContent(column, entry.row)
+
+      return h('td', {
+        key: column.key,
+        className: column.numeric ? 'gds-tnum' : undefined,
+        style: { textAlign: column.align }
+      },
+        content
+      )
+    }
+
     return h('tr', {
       key: entry.id,
       'aria-rowindex': isVirtual ? index + 2 : undefined,
@@ -731,17 +752,7 @@ function Table<Row extends Record<string, unknown>>(
           renderTableCheckBox()
         )
       ),
-      columns.map((column) => {
-        const content = getTableCellContent(column, entry.row)
-
-        return h('td', {
-          key: column.key,
-          className: column.numeric ? 'gds-tnum' : undefined,
-          style: { textAlign: column.align }
-        },
-          content
-        )
-      })
+      columns.map(renderCell)
     )
   }
 
@@ -789,7 +800,7 @@ function Table<Row extends Record<string, unknown>>(
   }
 
   function renderResizeHandle(column: TableColumn<Row>): ReactElement {
-    const name = typeof column.label === 'string' ? column.label : column.key
+    const columnLabel = typeof column.label === 'string' ? column.label : column.key
     const hasWidth = widths[column.key] !== undefined
     const valueNow = hasWidth ? Math.round(widths[column.key]) : autoWidths[column.key]
     const max = getTableMaxWidth(column)
@@ -814,7 +825,7 @@ function Table<Row extends Record<string, unknown>>(
     }
 
     return h('span', {
-      'aria-label': t('table.resize', { name }),
+      'aria-label': t('table.resize', { name: columnLabel }),
       'aria-orientation': 'vertical',
       'aria-valuemax': valueMax,
       'aria-valuemin': getTableMinWidth(column),
@@ -888,8 +899,8 @@ function Table<Row extends Record<string, unknown>>(
   const defaultMaxHeight = isVirtual ? TABLE_VIEWPORT_HEIGHT : undefined
   const scrollMaxHeight = maxHeight ?? defaultMaxHeight
   const context: TableContext = {
-    selected,
-    clear: clearSelection
+    clear: clearSelection,
+    selected
   }
   let toolbarNode: ReactNode
 

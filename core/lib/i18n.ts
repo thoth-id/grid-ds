@@ -43,15 +43,31 @@ export const STRINGS = [
   ['carousel.slide', '{i} of {n}', '{i} de {n}'],
   ['carousel.previous', 'Previous slide', 'Slide anterior'],
   ['carousel.next', 'Next slide', 'Próximo slide'],
-  ['sortable.help', 'Press Space to pick up an item, the arrow keys to move it, Space to drop it and Escape to cancel.', 'Pressione Espaço para pegar um item, as setas para movê-lo, Espaço para soltá-lo e Esc para cancelar.'],
+  [
+    'sortable.help',
+    'Press Space to pick up an item, the arrow keys to move it, Space to drop it and Escape to cancel.',
+    'Pressione Espaço para pegar um item, as setas para movê-lo, Espaço para soltá-lo e Esc para cancelar.'
+  ],
   ['sortable.item', 'sortable item', 'item reordenável'],
   ['sortable.locked', 'Locked', 'Bloqueado'],
-  ['pad.help', 'Press Enter to trigger. Press Shift+Enter or right-click to select without triggering.', 'Pressione Enter para acionar. Pressione Shift+Enter ou clique com o botão direito para selecionar sem acionar.'],
+  [
+    'pad.help',
+    'Press Enter to trigger. Press Shift+Enter or right-click to select without triggering.',
+    'Pressione Enter para acionar. Pressione Shift+Enter ou clique com o botão direito para selecionar sem acionar.'
+  ],
   ['pad.progress', '{name} progress', 'Progresso de {name}'],
-  ['hold.help', 'Tap to latch on or off. Hold to keep it on while pressed.', 'Toque para ligar ou desligar. Segure para manter ligado enquanto pressionado.'],
+  [
+    'hold.help',
+    'Tap to latch on or off. Hold to keep it on while pressed.',
+    'Toque para ligar ou desligar. Segure para manter ligado enquanto pressionado.'
+  ],
   ['sortable.reorder', 'Reorder {name}', 'Reordenar {name}'],
   ['sortable.picked', 'Picked up {name}.', '{name} pego.'],
-  ['sortable.pickedKeyboard', 'Picked up {name}, position {pos} of {n}. Arrow keys move it, Space drops it, Escape cancels.', '{name} pego, posição {pos} de {n}. As setas movem, Espaço solta e Esc cancela.'],
+  [
+    'sortable.pickedKeyboard',
+    'Picked up {name}, position {pos} of {n}. Arrow keys move it, Space drops it, Escape cancels.',
+    '{name} pego, posição {pos} de {n}. As setas movem, Espaço solta e Esc cancela.'
+  ],
   ['sortable.moved', 'Moved {name} to position {pos} of {n}.', '{name} movido para a posição {pos} de {n}.'],
   ['sortable.dropped', '{name} dropped in place.', '{name} solto no mesmo lugar.'],
   ['sortable.cancelled', 'Move cancelled.', 'Movimento cancelado.'],
@@ -94,10 +110,22 @@ export const STRINGS = [
   ['photo.alt', 'Photo taken', 'Foto tirada'],
   ['photo.preview', 'Camera preview', 'Prévia da câmera'],
   ['photo.starting', 'Starting camera', 'Iniciando a câmera'],
-  ['photo.denied', 'Camera access is blocked. Allow it in the browser settings and try again.', 'O acesso à câmera está bloqueado. Permita nas configurações do navegador e tente de novo.'],
-  ['photo.busy', 'The camera is in use by another app. Close it and try again.', 'A câmera está em uso por outro aplicativo. Feche-o e tente de novo.'],
+  [
+    'photo.denied',
+    'Camera access is blocked. Allow it in the browser settings and try again.',
+    'O acesso à câmera está bloqueado. Permita nas configurações do navegador e tente de novo.'
+  ],
+  [
+    'photo.busy',
+    'The camera is in use by another app. Close it and try again.',
+    'A câmera está em uso por outro aplicativo. Feche-o e tente de novo.'
+  ],
   ['photo.noCamera', 'No camera was found on this device.', 'Nenhuma câmera foi encontrada neste dispositivo.'],
-  ['photo.insecure', 'The camera needs a secure connection (HTTPS).', 'A câmera precisa de uma conexão segura (HTTPS).'],
+  [
+    'photo.insecure',
+    'The camera needs a secure connection (HTTPS).',
+    'A câmera precisa de uma conexão segura (HTTPS).'
+  ],
   ['photo.gone', 'That camera is not available.', 'Essa câmera não está disponível.'],
   ['photo.failed', 'Could not take the photo. Try again.', 'Não foi possível tirar a foto. Tente de novo.'],
   ['download.label', 'Download', 'Baixar'],
@@ -110,18 +138,34 @@ export const STRINGS = [
   ['input.showPassword', 'Show password', 'Mostrar senha'],
   ['input.clearSearch', 'Clear search', 'Limpar busca'],
   ['input.invalidEmail', 'Enter a valid email address.', 'Informe um e-mail válido.'],
-  ['input.invalidUrl', 'Enter a valid URL, such as https://example.com.', 'Informe uma URL válida, como https://exemplo.com.'],
+  [
+    'input.invalidUrl',
+    'Enter a valid URL, such as https://example.com.',
+    'Informe uma URL válida, como https://exemplo.com.'
+  ],
   ['multiSelect.remove', 'Remove {name}', 'Remover {name}'],
   ['multiSelect.added', 'Added {name}', '{name} adicionado'],
   ['multiSelect.removed', 'Removed {name}', '{name} removido'],
   ['multiSelect.create', 'Create "{name}"', 'Criar "{name}"'],
   ['multiSelect.empty', 'No results', 'Nenhum resultado'],
-  ['kanban.help', 'Press Space to pick up a card, Up and Down to move it in the column, Left and Right to move it to another column, Space to drop it and Escape to cancel.', 'Pressione Espaço para pegar um cartão, as setas para cima e para baixo para movê-lo na coluna, as setas para a esquerda e para a direita para mudá-lo de coluna, Espaço para soltá-lo e Esc para cancelar.'],
+  [
+    'kanban.help',
+    'Press Space to pick up a card, Up and Down to move it in the column, Left and Right to move it to another column, Space to drop it and Escape to cancel.',
+    'Pressione Espaço para pegar um cartão, as setas para cima e para baixo para movê-lo na coluna, as setas para a esquerda e para a direita para mudá-lo de coluna, Espaço para soltá-lo e Esc para cancelar.'
+  ],
   ['kanban.card', 'sortable card', 'cartão reordenável'],
   ['kanban.cards', '{title} cards', 'Cartões de {title}'],
   ['kanban.move', 'Move {name}', 'Mover {name}'],
-  ['kanban.moved', 'Moved {name} to {column}, position {pos} of {n}.', '{name} movido para {column}, posição {pos} de {n}.'],
-  ['kanban.pickedKeyboard', 'Picked up {name} from {column}, position {pos} of {n}. Arrow keys move it, Space drops it, Escape cancels.', '{name} pego em {column}, posição {pos} de {n}. As setas movem, Espaço solta e Esc cancela.'],
+  [
+    'kanban.moved',
+    'Moved {name} to {column}, position {pos} of {n}.',
+    '{name} movido para {column}, posição {pos} de {n}.'
+  ],
+  [
+    'kanban.pickedKeyboard',
+    'Picked up {name} from {column}, position {pos} of {n}. Arrow keys move it, Space drops it, Escape cancels.',
+    '{name} pego em {column}, posição {pos} de {n}. As setas movem, Espaço solta e Esc cancela.'
+  ],
   ['kanban.position', '{name}, {column}, position {pos} of {n}.', '{name}, {column}, posição {pos} de {n}.'],
   ['kanban.overLimit', ', over the limit', ', acima do limite'],
   ['kanban.empty', 'No cards. Drop one here.', 'Nenhum cartão. Solte um aqui.'],
@@ -140,18 +184,42 @@ export const STRINGS = [
   ['charts.bar', 'Bar chart', 'Gráfico de barras'],
   ['charts.line', 'Line chart', 'Gráfico de linhas'],
   ['charts.and', 'and', 'e'],
-  ['charts.sparkline', '{n} points, last {last}, lowest {lowest}, highest {highest}', '{n} pontos, último {last}, menor {lowest}, maior {highest}'],
-  ['charts.sparkline.one', '1 point, last {last}, lowest {lowest}, highest {highest}', '1 ponto, último {last}, menor {lowest}, maior {highest}'],
+  [
+    'charts.sparkline',
+    '{n} points, last {last}, lowest {lowest}, highest {highest}',
+    '{n} pontos, último {last}, menor {lowest}, maior {highest}'
+  ],
+  [
+    'charts.sparkline.one',
+    '1 point, last {last}, lowest {lowest}, highest {highest}',
+    '1 ponto, último {last}, menor {lowest}, maior {highest}'
+  ],
   ['charts.barSummary', '{label}. {n} categories', '{label}. {n} categorias'],
   ['charts.barSummary.one', '{label}. 1 category', '{label}. 1 categoria'],
   ['charts.barSummaryMulti', '{label}. {n} categories, {names}', '{label}. {n} categorias, {names}'],
   ['charts.barSummaryMulti.one', '{label}. 1 category, {names}', '{label}. 1 categoria, {names}'],
   ['charts.barValues', '{label} values', 'Valores de {label}'],
   ['charts.linePoints', '{label} points', 'Pontos de {label}'],
-  ['charts.lineSummary', '{label}. {count} series, {n} points from {from} to {to}', '{label}. {count} série, {n} pontos de {from} a {to}'],
-  ['charts.lineSummary.one', '{label}. {count} series, 1 point from {from} to {to}', '{label}. {count} série, 1 ponto de {from} a {to}'],
-  ['charts.lineSummaryMulti', '{label}. {count} series ({names}), {n} points from {from} to {to}', '{label}. {count} séries ({names}), {n} pontos de {from} a {to}'],
-  ['charts.lineSummaryMulti.one', '{label}. {count} series ({names}), 1 point from {from} to {to}', '{label}. {count} séries ({names}), 1 ponto de {from} a {to}'],
+  [
+    'charts.lineSummary',
+    '{label}. {count} series, {n} points from {from} to {to}',
+    '{label}. {count} série, {n} pontos de {from} a {to}'
+  ],
+  [
+    'charts.lineSummary.one',
+    '{label}. {count} series, 1 point from {from} to {to}',
+    '{label}. {count} série, 1 ponto de {from} a {to}'
+  ],
+  [
+    'charts.lineSummaryMulti',
+    '{label}. {count} series ({names}), {n} points from {from} to {to}',
+    '{label}. {count} séries ({names}), {n} pontos de {from} a {to}'
+  ],
+  [
+    'charts.lineSummaryMulti.one',
+    '{label}. {count} series ({names}), 1 point from {from} to {to}',
+    '{label}. {count} séries ({names}), 1 ponto de {from} a {to}'
+  ],
   ['audio.left', 'L', 'E'],
   ['audio.right', 'R', 'D'],
   ['audio.center', 'C', 'C'],
@@ -182,7 +250,11 @@ export const STRINGS = [
   ['spectrum.summary', '{label}, {summary}', '{label}, {summary}'],
   ['waveform.label', 'Playhead', 'Posição de reprodução'],
   ['waveform.value', '{time} of {total}', '{time} de {total}'],
-  ['waveform.valueSelection', '{time} of {total}, selection {start} to {end}', '{time} de {total}, seleção de {start} a {end}'],
+  [
+    'waveform.valueSelection',
+    '{time} of {total}, selection {start} to {end}',
+    '{time} de {total}, seleção de {start} a {end}'
+  ],
   ['waveform.range', '{start} to {end}', '{start} a {end}'],
   ['transport.label', 'Transport', 'Transporte'],
   ['transport.back', 'Back', 'Voltar'],
@@ -253,34 +325,78 @@ export const STRINGS = [
   ['pix.copied', 'Copied', 'Copiado'],
   ['pix.steps.title', 'How to pay', 'Como pagar'],
   ['pix.step1', 'Open your bank app and choose Pix.', 'Abra o app do seu banco e escolha Pix.'],
-  ['pix.step2', 'Scan the QR code, or choose Pix copy and paste and paste the code.', 'Escaneie o QR Code ou escolha Pix copia e cola e cole o código.'],
+  [
+    'pix.step2',
+    'Scan the QR code, or choose Pix copy and paste and paste the code.',
+    'Escaneie o QR Code ou escolha Pix copia e cola e cole o código.'
+  ],
   ['pix.step3', 'Check the amount and confirm the payment.', 'Confira o valor e confirme o pagamento.'],
   ['pix.error', 'Could not build the Pix code', 'Não foi possível gerar o código Pix'],
   ['pwa.install.title', 'Install the app', 'Instalar o app'],
   ['pwa.install.titleNamed', 'Install {name}', 'Instalar {name}'],
-  ['pwa.install.body', 'Add it to your home screen for quicker access and a full-screen view.', 'Adicione à tela inicial para abrir mais rápido e em tela cheia.'],
+  [
+    'pwa.install.body',
+    'Add it to your home screen for quicker access and a full-screen view.',
+    'Adicione à tela inicial para abrir mais rápido e em tela cheia.'
+  ],
   ['pwa.install.button', 'Install', 'Instalar'],
   ['pwa.install.dismiss', 'Dismiss', 'Dispensar'],
   ['pwa.install.ios.title', 'Install on your iPhone', 'Instalar no iPhone'],
-  ['pwa.install.ios.step1', 'Tap the Share button in the browser bar.', 'Toque no botão Compartilhar na barra do navegador.'],
+  [
+    'pwa.install.ios.step1',
+    'Tap the Share button in the browser bar.',
+    'Toque no botão Compartilhar na barra do navegador.'
+  ],
   ['pwa.install.ios.step2', 'Choose Add to Home Screen.', 'Escolha Adicionar à Tela de Início.'],
   ['pwa.install.ios.step3', 'Tap Add.', 'Toque em Adicionar.'],
   ['pwa.notify.title', 'Stay up to date', 'Fique por dentro'],
-  ['pwa.notify.body', 'Get a notice when something needs your attention. You can turn it off at any time.', 'Receba um aviso quando algo precisar da sua atenção. Você pode desativar quando quiser.'],
+  [
+    'pwa.notify.body',
+    'Get a notice when something needs your attention. You can turn it off at any time.',
+    'Receba um aviso quando algo precisar da sua atenção. Você pode desativar quando quiser.'
+  ],
   ['pwa.notify.enable', 'Turn on', 'Ativar'],
   ['pwa.notify.later', 'Not now', 'Agora não'],
-  ['pwa.notify.error', 'Could not turn on notifications. Try again.', 'Não foi possível ativar as notificações. Tente de novo.'],
+  [
+    'pwa.notify.error',
+    'Could not turn on notifications. Try again.',
+    'Não foi possível ativar as notificações. Tente de novo.'
+  ],
   ['pwa.notify.granted.title', 'Notifications are on', 'Notificações ativadas'],
   ['pwa.notify.granted.body', 'You will get notices on this device.', 'Você receberá avisos neste aparelho.'],
   ['pwa.notify.denied.title', 'Notifications are blocked', 'Notificações bloqueadas'],
-  ['pwa.notify.denied.body', 'To turn them back on, change the permission in your settings.', 'Para ativar de novo, altere a permissão nos ajustes.'],
-  ['pwa.notify.denied.ios', 'Open Settings, find this app, tap Notifications and allow them.', 'Abra Ajustes, encontre este app, toque em Notificações e permita.'],
-  ['pwa.notify.denied.android', 'Open Android Settings, Apps, this app, Notifications, and allow them. In the browser, use the lock icon next to the address.', 'Abra Ajustes do Android, Apps, este app, Notificações, e permita. No navegador, use o cadeado ao lado do endereço.'],
-  ['pwa.notify.denied.desktop', 'Click the lock icon next to the address and set Notifications to Allow.', 'Clique no cadeado ao lado do endereço e defina Notificações como Permitir.'],
+  [
+    'pwa.notify.denied.body',
+    'To turn them back on, change the permission in your settings.',
+    'Para ativar de novo, altere a permissão nos ajustes.'
+  ],
+  [
+    'pwa.notify.denied.ios',
+    'Open Settings, find this app, tap Notifications and allow them.',
+    'Abra Ajustes, encontre este app, toque em Notificações e permita.'
+  ],
+  [
+    'pwa.notify.denied.android',
+    'Open Android Settings, Apps, this app, Notifications, and allow them. In the browser, use the lock icon next to the address.',
+    'Abra Ajustes do Android, Apps, este app, Notificações, e permita. No navegador, use o cadeado ao lado do endereço.'
+  ],
+  [
+    'pwa.notify.denied.desktop',
+    'Click the lock icon next to the address and set Notifications to Allow.',
+    'Clique no cadeado ao lado do endereço e defina Notificações como Permitir.'
+  ],
   ['pwa.notify.unsupported.title', 'Notifications are not available', 'Notificações indisponíveis'],
-  ['pwa.notify.unsupported.body', 'This browser cannot show notifications. Try Chrome, Edge, Firefox or Safari.', 'Este navegador não consegue exibir notificações. Tente Chrome, Edge, Firefox ou Safari.'],
+  [
+    'pwa.notify.unsupported.body',
+    'This browser cannot show notifications. Try Chrome, Edge, Firefox or Safari.',
+    'Este navegador não consegue exibir notificações. Tente Chrome, Edge, Firefox ou Safari.'
+  ],
   ['pwa.notify.install.title', 'Install the app first', 'Instale o app primeiro'],
-  ['pwa.notify.install.body', 'On iPhone and iPad, notifications only work after you add the app to your home screen. Tap Share, then Add to Home Screen, and open it from there.', 'No iPhone e no iPad, as notificações só funcionam depois de adicionar o app à tela de início. Toque em Compartilhar, depois em Adicionar à Tela de Início, e abra por lá.'],
+  [
+    'pwa.notify.install.body',
+    'On iPhone and iPad, notifications only work after you add the app to your home screen. Tap Share, then Add to Home Screen, and open it from there.',
+    'No iPhone e no iPad, as notificações só funcionam depois de adicionar o app à tela de início. Toque em Compartilhar, depois em Adicionar à Tela de Início, e abra por lá.'
+  ],
   ['notify.title', 'Notifications', 'Notificações'],
   ['notify.bell.unread', 'Notifications, {n} unread', 'Notificações, {n} não lidas'],
   ['notify.bell.unread.one', 'Notifications, 1 unread', 'Notificações, 1 não lida'],
@@ -314,7 +430,11 @@ export const STRINGS = [
   ['form.checking', 'Checking...', 'Verificando...'],
   ['form.summary.title', 'Fix {n} errors to continue', 'Corrija {n} erros para continuar'],
   ['form.summary.title.one', 'Fix 1 error to continue', 'Corrija 1 erro para continuar'],
-  ['form.error.generic', 'Could not send the form. Try again.', 'Não foi possível enviar o formulário. Tente novamente.'],
+  [
+    'form.error.generic',
+    'Could not send the form. Try again.',
+    'Não foi possível enviar o formulário. Tente novamente.'
+  ],
   ['form.submit', 'Submit', 'Enviar'],
   ['form.reset', 'Reset', 'Limpar'],
   ['schedule.today', 'Today', 'Hoje'],
@@ -333,7 +453,11 @@ export const STRINGS = [
   ['schedule.more', '+{n} more', '+{n} mais'],
   ['schedule.loadMore', 'Load more', 'Carregar mais'],
   ['schedule.empty', 'No events', 'Nenhum compromisso'],
-  ['schedule.help', 'Use the arrow keys to move between events and Enter to open one. Alt and arrows move an event, Shift, Alt and up or down arrows change its end.', 'Use as setas para mover entre os eventos e Enter para abrir um. Alt e setas movem o evento; Shift, Alt e setas para cima ou para baixo mudam o fim.'],
+  [
+    'schedule.help',
+    'Use the arrow keys to move between events and Enter to open one. Alt and arrows move an event, Shift, Alt and up or down arrows change its end.',
+    'Use as setas para mover entre os eventos e Enter para abrir um. Alt e setas movem o evento; Shift, Alt e setas para cima ou para baixo mudam o fim.'
+  ],
   ['schedule.changed', '{title} changed to {when}', '{title} alterado para {when}'],
   ['schedule.events', '{n} events', '{n} compromissos'],
   ['schedule.events.one', '1 event', '1 compromisso'],
@@ -352,14 +476,20 @@ export type GridStrings = Record<GridStringKey, string>
 /** A dictionary passed to GridProvider: some or all keys. */
 export type GridStringsInput = Partial<Record<GridStringKey, string>>
 
-export type FormatVars = Record<string, string | number | null | undefined>
+export type FormatValue =
+  | null
+  | number
+  | string
+  | undefined
+
+export type FormatVars = Record<string, FormatValue>
 
 /** t(key), t(key, fallback) or t(key, vars). */
 export type Translate = (key: GridStringKey, arg?: string | FormatVars) => string
 
 type PluralKey = { [K in GridStringKey]: K extends `${infer B}.one` ? B : never }[GridStringKey]
 
-function table(column: 1 | 2): GridStrings {
+function buildStringTable(column: 1 | 2): GridStrings {
   const strings: Partial<GridStrings> = {}
 
   for (const row of STRINGS) {
@@ -369,25 +499,37 @@ function table(column: 1 | 2): GridStrings {
   return strings as GridStrings
 }
 
-export const STR_EN: GridStrings = table(1)
+export const STR_EN: GridStrings = buildStringTable(1)
 
-export const STR_PT_BR: GridStrings = table(2)
+export const STR_PT_BR: GridStrings = buildStringTable(2)
 
-export const gridStrings: { en: GridStrings; ptBR: GridStrings } = {
+export interface GridStringTables {
+  en: GridStrings
+  ptBR: GridStrings
+}
+
+export const gridStrings: GridStringTables = {
   en: STR_EN,
   ptBR: STR_PT_BR
 }
 
-// Replaces {name} placeholders in str with vars.name; unknown names stay as written.
-export function gridFmt(str: string, vars?: FormatVars): string {
-  return String(str).replace(/\{(\w+)\}/g, (match, name: string) => {
-    const value = vars ? vars[name] : undefined
+// Replaces {name} placeholders in template with values.name; unknown names stay as written.
+export function gridFmt(template: string, values?: FormatVars): string {
+  return String(template).replace(/\{(\w+)\}/g, (match, name: string) => {
+    const value = values ? values[name] : undefined
+    const isMissing = value === null || value === undefined
 
-    return value != null ? String(value) : match
+    return isMissing ? match : String(value)
   })
 }
 
-export function notifyPlural(t: Translate, key: PluralKey, count: number, one: string, other: string): string {
+export function notifyPlural(
+  t: Translate,
+  key: PluralKey,
+  count: number,
+  one: string,
+  other: string
+): string {
   if (count === 1) {
     const text = t(`${key}.one`, one)
 

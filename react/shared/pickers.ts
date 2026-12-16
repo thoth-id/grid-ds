@@ -9,7 +9,7 @@ import type {
   ButtonHTMLAttributes,
   ForwardedRef,
   InputHTMLAttributes,
-  KeyboardEvent,
+  KeyboardEvent as ReactKeyboardEvent,
   ReactElement,
   ReactNode,
   RefAttributes
@@ -57,10 +57,7 @@ function pickerState(
 
   function shut(): void {
     setOpen(false)
-
-    if (onShut) {
-      onShut()
-    }
+    onShut?.()
   }
 
   function show(): void {
@@ -70,19 +67,14 @@ function pickerState(
 
     userRef.current = true
 
-    if (onShow) {
-      onShow()
-    }
-
+    onShow?.()
     setOpen(true)
   }
 
   function close(): void {
     shut()
 
-    if (buttonRef.current) {
-      buttonRef.current.focus()
-    }
+    buttonRef.current?.focus()
   }
 
   function toggle(): void {
@@ -146,7 +138,7 @@ function pickerTrigger<V>(
   const attrs = pickerAttrs(props, id)
   const onClick = inputChain(props, 'onClick', state.toggle)
 
-  function onKeyDown(event: KeyboardEvent<HTMLButtonElement>): void {
+  function onKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>): void {
     inputCall(props, 'onKeyDown', event)
 
     if (event.defaultPrevented || state.frozen) {
@@ -155,10 +147,14 @@ function pickerTrigger<V>(
 
     const { key } = event
 
-    if (key === 'ArrowDown' && !state.open) {
+    const isOpenKey = key === 'ArrowDown' && !state.open
+    const isClearKey = key === 'Delete' || key === 'Backspace'
+    const canClear = Boolean(clear) && isClearKey
+
+    if (isOpenKey) {
       event.preventDefault()
       state.show()
-    } else if (clear && (key === 'Delete' || key === 'Backspace')) {
+    } else if (clear && canClear) {
       event.preventDefault()
       clear()
     }
@@ -197,7 +193,7 @@ function pickerShell(
   const prefix = props.prefix ? inputAddon(props.prefix) : null
   const suffix = props.suffix ? inputAddon(props.suffix) : null
 
-  function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
+  function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
     if (event.key === 'Escape' && state.open) {
       event.preventDefault()
       event.stopPropagation()

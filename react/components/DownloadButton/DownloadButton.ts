@@ -22,7 +22,10 @@ export interface DownloadButtonProps {
   /** Shown beside the label, e.g. "PDF, 1.2 MB" */
   sizeLabel?: string
   variant?: ButtonProps['variant']
-  /** Resolve with a Blob or a URL to save it, or with nothing if you saved it yourself. Reject to show the error and a retry */
+  /**
+   * Resolve with a Blob or a URL to save it, or with nothing if you saved it yourself.
+   * Reject to show the error and a retry
+   */
   onDownload?: () => Promise<Blob | string | void>
 }
 
@@ -31,6 +34,8 @@ type DownloadStatus =
   | 'error'
   | 'idle'
   | 'working'
+
+const DOWNLOAD_DONE_MS = 2000
 
 const DOWNLOAD_ICON: Record<DownloadStatus, IconName> = {
   done: 'check',
@@ -78,7 +83,25 @@ function DownloadButton(props: DownloadButtonProps): ReactElement {
       if (isAliveRef.current) {
         setStatus('idle')
       }
-    }, 2000)
+    }, DOWNLOAD_DONE_MS)
+  }
+
+  function onDownloaded(data: Blob | string | void): void {
+    const hasData = data !== undefined && data !== null
+
+    if (hasData) {
+      saveFile(data, filename)
+    }
+
+    if (isAliveRef.current) {
+      finish()
+    }
+  }
+
+  function onDownloadFailed(): void {
+    if (isAliveRef.current) {
+      setStatus('error')
+    }
   }
 
   function run(): void {
@@ -88,21 +111,9 @@ function DownloadButton(props: DownloadButtonProps): ReactElement {
 
     if (onDownload) {
       setStatus('working')
-      Promise.resolve().then(onDownload).then((data) => {
-        const hasData = data !== undefined && data !== null
-
-        if (hasData) {
-          saveFile(data, filename)
-        }
-
-        if (isAliveRef.current) {
-          finish()
-        }
-      }, () => {
-        if (isAliveRef.current) {
-          setStatus('error')
-        }
-      })
+      Promise.resolve()
+        .then(onDownload)
+        .then(onDownloaded, onDownloadFailed)
 
       return
     }
@@ -123,13 +134,17 @@ function DownloadButton(props: DownloadButtonProps): ReactElement {
     }
 
     if (isWorking && hasProgress) {
-      return t('download.progress', { n: Math.round(progress) })
+      const roundedProgress = Math.round(progress)
+
+      return t('download.progress', { n: roundedProgress })
     }
 
     return children || t('download.label')
   }
 
   const label = getLabel()
+  const cappedProgress = Math.min(100, progress ?? 0)
+  const percent = Math.max(0, cappedProgress)
 
   return h('span', { className: cx('gds-dl', className) },
     h(Button, {
@@ -143,15 +158,13 @@ function DownloadButton(props: DownloadButtonProps): ReactElement {
       onClick: run
     },
       h('span', null, label),
-      status === 'idle' && sizeLabel && h('span', {
-        className: 'gds-dl-size gds-mono'
-      },
+      status === 'idle' && sizeLabel && h('span', { className: 'gds-dl-size gds-mono' },
         sizeLabel
       ),
       isWorking && hasProgress && h('span', {
         'aria-hidden': true,
         className: 'gds-dl-bar',
-        style: { width: `${Math.max(0, Math.min(100, progress))}%` }
+        style: { width: `${percent}%` }
       })
     ),
     status === 'error' && h('span', {

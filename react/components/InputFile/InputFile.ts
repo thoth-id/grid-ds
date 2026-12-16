@@ -7,7 +7,7 @@ import { useControlled } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
 import { inputChain, inputField, inputId, inputWrap } from '../../shared/input'
-import type { InputBaseProps } from '../../shared/input'
+import type { InputBaseProps, InputComponent } from '../../shared/input'
 import { pickerAttrs } from '../../shared/pickers'
 import { React, h, useEffect, useRef, useState } from '../../shared/react'
 import type {
@@ -15,7 +15,6 @@ import type {
   ChangeEvent,
   DragEvent,
   ForwardedRef,
-  ForwardRefExoticComponent,
   ReactElement,
   RefAttributes
 } from 'react'
@@ -56,8 +55,10 @@ export interface InputFileMultipleOwnProps extends InputFileOwnProps {
   multiple: true
 }
 
+type InputFileButton = ButtonHTMLAttributes<HTMLButtonElement>
+
 /** Native attributes of the browse button */
-export type InputFileNative = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'>
+export type InputFileNative = Omit<InputFileButton, 'type'>
 
 /** One file: the value is a `File` or `null` */
 export type InputFileSingleProps = InputBaseProps<
@@ -131,12 +132,16 @@ function InputFileField(
   function mirror(list: File[]): void {
     const element = nativeRef.current
 
-    if (!element || typeof DataTransfer === 'undefined') {
+    const isUnsupported = typeof DataTransfer === 'undefined'
+
+    if (!element || isUnsupported) {
       return
     }
 
-    const current = Array.from(element.files || [])
-    const isSame = current.length === list.length && current.every((file, index) => file === list[index])
+    const current = Array.from(element.files ?? [])
+    const hasSameLength = current.length === list.length
+    const hasSameFiles = current.every((file, index) => file === list[index])
+    const isSame = hasSameLength && hasSameFiles
 
     if (isSame) {
       return
@@ -156,7 +161,11 @@ function InputFileField(
   })
 
   function commit(next: File[]): void {
-    const result = isMultiple ? next : next[0] || null
+    let result: File | File[] | null = next
+
+    if (!isMultiple) {
+      result = next[0] || null
+    }
 
     setValue(result)
     onValueChange?.(result)
@@ -236,7 +245,7 @@ function InputFileField(
   }
 
   function onNativeChange(event: ChangeEvent<HTMLInputElement>): void {
-    const selected = Array.from(event.target.files || [])
+    const selected = Array.from(event.target.files ?? [])
 
     event.target.value = ''
     add(selected)
@@ -316,7 +325,7 @@ function InputFileField(
     type: 'file',
     onChange: onNativeChange
   })
-  const trigger: ButtonHTMLAttributes<HTMLButtonElement> & RefAttributes<HTMLButtonElement> = {
+  const trigger: InputFileButton & RefAttributes<HTMLButtonElement> = {
     ...pickerAttrs(props, id),
     ref,
     'aria-disabled': locked || undefined,
@@ -340,7 +349,9 @@ function InputFileField(
       h('span', {
         className: cx('gds-file-btn-name', !files.length && 'is-empty'),
         title: label
-      }, label),
+      },
+        label
+      ),
       files.length > 0 && !locked && h(IconButton, {
         'aria-label': getRemoveLabel(),
         disabled,
@@ -373,7 +384,9 @@ function InputFileField(
           ...trigger,
           className: 'gds-drop-browse',
           type: 'button'
-        }, t('fileInput.browse'))
+        },
+          t('fileInput.browse')
+        )
       )
     )
   }
@@ -384,7 +397,6 @@ function InputFileField(
       key: 'i',
       name: 'check'
     })
-
     const className = cx(
       'gds-file-status',
       state.status === 'done' && 'is-done',
@@ -421,7 +433,9 @@ function InputFileField(
       h('span', {
         className: 'gds-file-name',
         title: file.name
-      }, file.name),
+      },
+        file.name
+      ),
       h('span', { className: 'gds-file-size gds-mono' }, fileSize(file.size)),
       state && renderStatus(state, isBusy),
       !locked && h(IconButton, {
@@ -444,10 +458,9 @@ function InputFileField(
     return h('p', { key: index }, message)
   }
 
-  const top = isCompact ? renderCompact() : renderDropzone()
-
-  return inputWrap(props, id, h(React.Fragment, null,
-    top,
+  const control = isCompact ? renderCompact() : renderDropzone()
+  const content = h(React.Fragment, null,
+    control,
     rejected.length > 0 && h('div', {
       className: 'gds-file-rejected gds-error',
       role: 'alert'
@@ -460,7 +473,9 @@ function InputFileField(
     },
       files.map(renderFile)
     )
-  ))
+  )
+
+  return inputWrap(props, id, content)
 }
 
 const InputFile = inputField<File | File[] | null, HTMLButtonElement, InputFileHost>(
@@ -469,7 +484,7 @@ const InputFile = inputField<File | File[] | null, HTMLButtonElement, InputFileH
     empty: getInputFileEmpty,
     pick: true
   }
-) as ForwardRefExoticComponent<InputFileProps & RefAttributes<HTMLButtonElement>>
+) as InputComponent<InputFileProps, HTMLButtonElement>
 
 Input.File = InputFile
 

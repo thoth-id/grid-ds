@@ -2,13 +2,12 @@ import { Input } from '../Input/Input'
 import { useControlled } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { inputAttrs, inputCall, inputField, inputHidden, inputId, inputRef, inputWrap } from '../../shared/input'
-import type { InputBaseProps, InputTextNative } from '../../shared/input'
+import type { InputBaseProps, InputComponent, InputTextNative } from '../../shared/input'
 import { React, h, useEffect, useRef } from '../../shared/react'
 import type {
   ChangeEvent,
   FocusEvent,
   ForwardedRef,
-  ForwardRefExoticComponent,
   InputHTMLAttributes,
   KeyboardEvent,
   ReactElement,
@@ -104,8 +103,9 @@ function InputOTPField(
   }
 
   function focusAt(index: number): void {
-    const at = Math.max(0, Math.min(cellCount - 1, index))
-    const element = at === 0 ? firstRef.current : cellRefs.current[at]
+    const lastIndex = Math.min(cellCount - 1, index)
+    const cellIndex = Math.max(0, lastIndex)
+    const element = cellIndex === 0 ? firstRef.current : cellRefs.current[cellIndex]
 
     if (element) {
       element.focus()
@@ -119,25 +119,28 @@ function InputOTPField(
     }
 
     const typed = event.target.value
-    const old = value.charAt(index)
+    const previousChar = value.charAt(index)
     let text = cleanInputOTP(typed, isAlphanumeric)
 
     if (!text) {
-      if (!typed && old) {
+      if (!typed && previousChar) {
         update(value.slice(0, index) + value.slice(index + 1))
       }
 
       return
     }
 
-    if (old && text.length > 1 && text.charAt(0) === old) {
+    const hasPastedText = Boolean(previousChar) && text.length > 1
+    const repeatsPreviousChar = text.charAt(0) === previousChar
+
+    if (hasPastedText && repeatsPreviousChar) {
       text = text.slice(1)
     }
 
-    const at = Math.min(index, value.length)
+    const position = Math.min(index, value.length)
 
-    pendingRef.current = at + text.length
-    update(value.slice(0, at) + text + value.slice(at + text.length))
+    pendingRef.current = position + text.length
+    update(value.slice(0, position) + text + value.slice(position + text.length))
   }
 
   function onCellKeyDown(index: number, event: KeyboardEvent<HTMLInputElement>): void {
@@ -185,6 +188,8 @@ function InputOTPField(
   }
 
   function renderCell(index: number): ReactElement {
+    const isFirst = index === 0
+
     function setCell(element: HTMLInputElement | null): void {
       cellRefs.current[index] = element
     }
@@ -210,16 +215,16 @@ function InputOTPField(
     const attrs: InputOTPCellAttrs = {
       ...inputAttrs(props, id, { inputMode: isAlphanumeric ? 'text' : 'numeric' }),
       key: index,
-      ref: index === 0 ? setFirst : setCell,
+      ref: isFirst ? setFirst : setCell,
       'aria-describedby': undefined,
       'aria-label': t('otp.character', {
         i: index + 1,
         n: cellCount
       }),
-      autoComplete: index === 0 ? 'one-time-code' : 'off',
+      autoComplete: isFirst ? 'one-time-code' : 'off',
       className: 'gds-input gds-otp-cell',
       'data-testid': undefined,
-      id: index === 0 ? id : undefined,
+      id: isFirst ? id : undefined,
       name: undefined,
       placeholder: undefined,
       value: value.charAt(index),
@@ -241,8 +246,9 @@ function InputOTPField(
     )
   }
 
-  return inputWrap(props, id, h('div', {
-    'aria-describedby': error || hint ? `${id}-d` : undefined,
+  const hasDescription = Boolean(error || hint)
+  const group = h('div', {
+    'aria-describedby': hasDescription ? `${id}-d` : undefined,
     'aria-label': getLabel(),
     'aria-labelledby': !ariaLabel && label ? `${id}-label` : undefined,
     className: 'gds-otp',
@@ -251,10 +257,12 @@ function InputOTPField(
   },
     groups.map(renderGroup),
     inputHidden(name, value, disabled)
-  ))
+  )
+
+  return inputWrap(props, id, group)
 }
 
-const InputOTP: ForwardRefExoticComponent<InputOTPProps & RefAttributes<HTMLInputElement>> =
+const InputOTP: InputComponent<InputOTPProps, HTMLInputElement> =
   inputField<string, HTMLInputElement, InputOTPProps>(InputOTPField, { empty: '' })
 
 Input.OTP = InputOTP

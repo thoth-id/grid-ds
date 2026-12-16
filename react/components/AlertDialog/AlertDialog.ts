@@ -40,8 +40,8 @@ function AlertDialog(props: AlertDialogProps): ReactElement {
   const defaultOpen = Boolean(defaultOpenProp)
   const t = useT()
   const autoId = useId()
-  const [open, setOpen] = useControlled(openProp, defaultOpen)
-  const [busy, setBusy] = useState(false)
+  const [isOpen, setOpen] = useControlled(openProp, defaultOpen)
+  const [isBusy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const busyRef = useRef(false)
 
@@ -88,7 +88,9 @@ function AlertDialog(props: AlertDialogProps): ReactElement {
       return
     }
 
-    if (result && typeof result.then === 'function') {
+    const isPromise = typeof result?.then === 'function'
+
+    if (result && isPromise) {
       busyRef.current = true
       setBusy(true)
       result.then(() => {
@@ -109,7 +111,7 @@ function AlertDialog(props: AlertDialogProps): ReactElement {
 
   const cancelProps: ButtonProps & { 'data-autofocus': boolean } = {
     'data-autofocus': true,
-    disabled: busy,
+    disabled: isBusy,
     id: autoId + 'c',
     onClick: onCancel
   }
@@ -120,12 +122,14 @@ function AlertDialog(props: AlertDialogProps): ReactElement {
     footer: h(React.Fragment, null,
       h(Button, cancelProps, cancelLabel || t('extras.alertDialog.cancel', 'Cancel')),
       h(Button, {
-        loading: busy,
+        loading: isBusy,
         variant: destructive ? 'danger' : 'primary',
         onClick: runAction
-      }, actionLabel || t('extras.alertDialog.confirm', 'Confirm'))
+      },
+        actionLabel || t('extras.alertDialog.confirm', 'Confirm')
+      )
     ),
-    open,
+    open: isOpen,
     title,
     trigger,
     width,
@@ -135,7 +139,9 @@ function AlertDialog(props: AlertDialogProps): ReactElement {
     error && h(Alert, {
       className: 'gds-ad-error',
       tone: 'danger'
-    }, error)
+    },
+      error
+    )
   )
 }
 

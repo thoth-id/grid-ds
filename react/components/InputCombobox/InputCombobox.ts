@@ -13,14 +13,13 @@ import {
   inputId,
   inputWrap
 } from '../../shared/input'
-import type { InputAffixProps, InputBaseProps, InputTextNative } from '../../shared/input'
+import type { InputAffixProps, InputBaseProps, InputTextNative, InputComponent } from '../../shared/input'
 import type { InputOption } from '../InputSelect/InputSelect'
 import { h, useEffect, useRef, useState } from '../../shared/react'
 import type {
   ChangeEvent,
   FocusEvent,
   ForwardedRef,
-  ForwardRefExoticComponent,
   InputHTMLAttributes,
   KeyboardEvent,
   PointerEvent,
@@ -59,6 +58,18 @@ function scrollInputComboboxActive(list: HTMLUListElement, index: number): void 
   }
 }
 
+function getInputComboboxShown(
+  options: InputOption[],
+  search: string,
+  isSelectedQuery: boolean
+): InputOption[] {
+  if (!search || isSelectedQuery) {
+    return options
+  }
+
+  return options.filter((option) => norm(option.label).indexOf(search) >= 0)
+}
+
 function InputComboboxField(
   props: InputComboboxProps,
   ref: ForwardedRef<HTMLInputElement>
@@ -90,11 +101,10 @@ function InputComboboxField(
   const previousRef = useRef(value)
   const isFrozen = locked || disabled
   const isShown = isOpen && !isFrozen
-  const search = norm(query.trim())
+  const trimmed = query.trim()
+  const search = norm(trimmed)
   const isSelectedQuery = Boolean(selected && query === selected.label)
-  const shown = !search || isSelectedQuery
-    ? options
-    : options.filter((option) => norm(option.label).indexOf(search) >= 0)
+  const shown = getInputComboboxShown(options, search, isSelectedQuery)
   const hasActive = isShown && Boolean(shown[active])
 
   useDismiss(wrapRef, isShown, () => setIsOpen(false))
@@ -115,7 +125,10 @@ function InputComboboxField(
   }, [value])
 
   useEffect(() => {
-    if (selected && !query && value === previousRef.current) {
+    const isQueryEmpty = !query
+    const isValueSynced = value === previousRef.current
+
+    if (selected && isQueryEmpty && isValueSynced) {
       setQuery(selected.label)
     }
   }, [selectedLabel])
@@ -158,13 +171,15 @@ function InputComboboxField(
     }
 
     const item = shown[active]
+    const nextActive = Math.min(active + 1, shown.length - 1)
+    const previousActive = Math.max(active - 1, 0)
 
     switch (event.key) {
       case 'ArrowDown':
         event.preventDefault()
 
         if (isOpen) {
-          setActive(Math.min(active + 1, shown.length - 1))
+          setActive(nextActive)
         } else {
           setIsOpen(true)
           setActive(0)
@@ -174,7 +189,7 @@ function InputComboboxField(
 
       case 'ArrowUp':
         event.preventDefault()
-        setActive(Math.max(active - 1, 0))
+        setActive(previousActive)
         break
 
       case 'Enter':
@@ -209,7 +224,10 @@ function InputComboboxField(
     setIsOpen(true)
     setActive(0)
 
-    if (!typed && value !== null && value !== undefined) {
+    const isTypedEmpty = !typed
+    const hasValue = value !== null && value !== undefined
+
+    if (isTypedEmpty && hasValue) {
       previousRef.current = null
       change(null)
     }
@@ -222,7 +240,7 @@ function InputComboboxField(
   }
 
   function onBlur(event: FocusEvent<HTMLInputElement>): void {
-    const isOutside = !wrapRef.current || !wrapRef.current.contains(event.relatedTarget)
+    const isOutside = !wrapRef.current?.contains(event.relatedTarget)
 
     setQuery(selectedLabel ?? '')
 
@@ -234,19 +252,30 @@ function InputComboboxField(
   }
 
   function renderMark(option: InputOption): ReactNode {
-    const index = search ? norm(option.label).indexOf(search) : -1
+    if (!search) {
+      return option.label
+    }
+
+    const index = norm(option.label).indexOf(search)
 
     if (index < 0) {
       return option.label
     }
 
+    const end = index + search.length
+    const before = option.label.slice(0, index)
+    const match = option.label.slice(index, end)
+    const after = option.label.slice(end)
+
     return [
-      option.label.slice(0, index),
+      before,
       h('mark', {
         key: 'm',
         className: 'gds-match'
-      }, option.label.slice(index, index + search.length)),
-      option.label.slice(index + search.length)
+      },
+        match
+      ),
+      after
     ]
   }
 
@@ -291,7 +320,9 @@ function InputComboboxField(
     return h('li', {
       className: 'gds-option gds-empty',
       role: 'presentation'
-    }, emptyText || t('combobox.empty'))
+    },
+      emptyText || t('combobox.empty')
+    )
   }
 
   const attrs: InputHTMLAttributes<HTMLInputElement> & RefAttributes<HTMLInputElement> = {
@@ -322,7 +353,7 @@ function InputComboboxField(
     input
   )
 
-  return inputWrap(props, id, h('div', {
+  const wrap = h('div', {
     ref: wrapRef,
     className: 'gds-pop-wrap'
   },
@@ -332,12 +363,16 @@ function InputComboboxField(
       className: 'gds-pop gds-list',
       id: `${id}-l`,
       role: shown.length ? 'listbox' : 'presentation'
-    }, renderItems()),
+    },
+      renderItems()
+    ),
     inputHidden(name, value, disabled)
-  ))
+  )
+
+  return inputWrap(props, id, wrap)
 }
 
-const InputCombobox: ForwardRefExoticComponent<InputComboboxProps & RefAttributes<HTMLInputElement>> =
+const InputCombobox: InputComponent<InputComboboxProps, HTMLInputElement> =
   inputField<string | null, HTMLInputElement, InputComboboxProps>(InputComboboxField, {
     empty: null,
     pick: true

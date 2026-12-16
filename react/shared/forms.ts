@@ -106,15 +106,22 @@ export interface FormFieldResult<T> extends FieldState<T> {
   entry: FormEntry
 }
 
-type FormNode = string | Record<string, unknown> | null | undefined
+type FormNode =
+  | null
+  | Record<string, unknown>
+  | string
+  | undefined
 
 const FormCtx = React.createContext<FormStore | null>(null)
 const FormScopeCtx = React.createContext<FormScope | null>(null)
 
 // Development builds of React freeze every element's props.
 // `window.__GRID_DEV` forces the answer, for tests.
-function formDev(): boolean {
-  if (typeof window !== 'undefined' && window.__GRID_DEV !== undefined) {
+function isFormDev(): boolean {
+  const hasWindow = typeof window !== 'undefined'
+  const hasOverride = hasWindow && window.__GRID_DEV !== undefined
+
+  if (hasOverride) {
     return Boolean(window.__GRID_DEV)
   }
 
@@ -122,7 +129,7 @@ function formDev(): boolean {
 }
 
 function formWarn(store: FormStore, key: string, text: string): void {
-  const isDev = formDev()
+  const isDev = isFormDev()
 
   if (!isDev || store.warned[key]) {
     return
@@ -137,18 +144,21 @@ function formWarn(store: FormStore, key: string, text: string): void {
 
 // Rules of a schema leaf, built once per node
 // (the pattern becomes a RegExp; an invalid one is dropped).
-function formLeafRules(
+function getFormLeafRules(
   store: FormStore,
   path: string,
   node: FormNode
 ): FormRules {
-  if (!node || typeof node !== 'object') {
+  const isMissing = !node
+  const isPrimitive = typeof node !== 'object'
+
+  if (isMissing || isPrimitive) {
     return {}
   }
 
   const hit = store.ruleCache[path]
 
-  if (hit && hit.node === node) {
+  if (hit?.node === node) {
     return hit.rules
   }
 
@@ -228,7 +238,9 @@ function formUse<T extends Record<string, unknown>>(
     onChange()
 
     return () => {
-      store.listeners.splice(store.listeners.indexOf(listener), 1)
+      const index = store.listeners.indexOf(listener)
+
+      store.listeners.splice(index, 1)
     }
   }, [store, key])
 
@@ -246,7 +258,11 @@ function getFormInitialValue<T>(
     empty,
     name
   } = options
-  let initial: unknown = store && scope ? formGet(scope.initial, name) : undefined
+  let initial: unknown
+
+  if (store && scope) {
+    initial = formGet(scope.initial, name)
+  }
 
   if (initial === undefined) {
     initial = defaultValue
@@ -260,7 +276,7 @@ function getFormInitialValue<T>(
     }
   }
 
-  if (initial === undefined && store && store.shape) {
+  if (initial === undefined && store?.shape) {
     const node = formShapeAt(store.shape, path)
 
     if (formIsLeaf(node)) {
@@ -286,7 +302,12 @@ function useFormField<T>(options: FormFieldOptions<T>): FormFieldResult<T> {
   const scope = React.useContext(FormScopeCtx)
   const autoId = useId()
   const id = idProp || autoId
-  const path = store && scope ? formJoin(scope.prefix, name) : name
+  let path = name
+
+  if (store && scope) {
+    path = formJoin(scope.prefix, name)
+  }
+
   const [state, setState] = useState<T>(
     () => getFormInitialValue(store, scope, options, path)
   )
@@ -299,9 +320,9 @@ function useFormField<T>(options: FormFieldOptions<T>): FormFieldResult<T> {
   const entry = entryRef.current
   const isControlled = valueProp !== undefined
   const value = isControlled ? valueProp : state
-  const node = store && store.shape ? formShapeAt(store.shape, path) : undefined
+  const node = store?.shape ? formShapeAt(store.shape, path) : undefined
   const leaf = formIsLeaf(node) ? node : null
-  const leafRules = store ? formLeafRules(store, path, leaf) : {}
+  const leafRules = store ? getFormLeafRules(store, path, leaf) : {}
 
   entry.path = path
   entry.id = id
@@ -309,10 +330,13 @@ function useFormField<T>(options: FormFieldOptions<T>): FormFieldResult<T> {
   entry.pick = Boolean(pick)
   entry.label = typeof label === 'string' ? label : name
   entry.rules = formMergeRules(leafRules, rules)
-  entry.set = (next) => {
+
+  function setEntryValue(next: unknown): void {
     entry.value = next
     setState(next as T)
   }
+
+  entry.set = setEntryValue
 
   useEffect(() => {
     if (!store) {
@@ -446,6 +470,14 @@ function useField<T = unknown>(
   }
 }
 
+function selectFormState(store: FormStore): Pick<FormState, 'formError' | 'submitCount' | 'submitting'> {
+  return {
+    formError: store.formError,
+    submitCount: store.submitCount,
+    submitting: store.submitting
+  }
+}
+
 function useForm(): FormState {
   const store = React.useContext(FormCtx)
 
@@ -453,17 +485,13 @@ function useForm(): FormState {
     throw new Error('useForm must be used inside Form')
   }
 
-  const state = formUse(store, () => ({
-    submitting: store.submitting,
-    submitCount: store.submitCount,
-    formError: store.formError
-  }), '*')
+  const state = formUse(store, () => selectFormState(store), '*')
   const helpers = formHelpers(store)
 
   return {
-    submit: () => formSubmit(store),
     ...helpers,
-    ...state
+    ...state,
+    submit: () => formSubmit(store)
   }
 }
 

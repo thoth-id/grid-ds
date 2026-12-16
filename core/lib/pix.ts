@@ -19,10 +19,11 @@ export const PIX_BRL = new Intl.NumberFormat('pt-BR', {
   style: 'currency'
 })
 
-function pixTlv(id: string, value: string): string {
+function buildPixTLV(id: string, value: string): string {
   const length = String(value.length)
+  const prefix = length.length < 2 ? '0' : ''
 
-  return id + (length.length < 2 ? '0' : '') + length + value
+  return id + prefix + length + value
 }
 
 function getPixMillis(value: Date | number | string): number {
@@ -99,7 +100,8 @@ export function pixPayload(args: PixPayloadArgs): string {
   }
 
   const description = options.description ? pixAscii(options.description, 'description', 72) : ''
-  const account = pixTlv('00', 'br.gov.bcb.pix') + pixTlv('01', key) + (description ? pixTlv('02', description) : '')
+  const descriptionField = description ? buildPixTLV('02', description) : ''
+  const account = buildPixTLV('00', 'br.gov.bcb.pix') + buildPixTLV('01', key) + descriptionField
 
   if (account.length > 99) {
     throw new Error(
@@ -109,10 +111,15 @@ export function pixPayload(args: PixPayloadArgs): string {
 
   let amount = ''
 
-  if (options.amount != null && options.amount !== '') {
-    const value = pixRound(options.amount)
+  const isAmountMissing = options.amount === null || options.amount === undefined
+  const isAmountBlank = options.amount === ''
 
-    if (!isFinite(value) || value <= 0) {
+  if (!isAmountMissing && !isAmountBlank) {
+    const value = pixRound(options.amount)
+    const isInvalidNumber = !isFinite(value)
+    const isNotPositive = value <= 0
+
+    if (isInvalidNumber || isNotPositive) {
       throw new Error('pixPayload: "amount" must be a number greater than zero')
     }
 
@@ -123,25 +130,41 @@ export function pixPayload(args: PixPayloadArgs): string {
     }
   }
 
-  const hasTxid = options.txid != null && options.txid !== ''
-  const txid = hasTxid ? String(options.txid) : '***'
+  const isTxidMissing = options.txid === null || options.txid === undefined
+  const isTxidBlank = options.txid === ''
+  const txid = isTxidMissing || isTxidBlank ? '***' : String(options.txid)
+  const isCustomTxid = txid !== '***'
+  const isTxidInvalid = !/^[A-Za-z0-9]{1,25}$/.test(txid)
 
-  if (txid !== '***' && !/^[A-Za-z0-9]{1,25}$/.test(txid)) {
+  if (isCustomTxid && isTxidInvalid) {
     throw new Error('pixPayload: "txid" must be 1 to 25 letters or digits')
   }
 
   const name = pixAscii(options.name, 'name', 25, true)
   const city = pixAscii(options.city, 'city', 15, true)
-  const body = pixTlv('00', '01') + pixTlv('26', account) + pixTlv('52', '0000') + pixTlv('53', '986') +
-    (amount ? pixTlv('54', amount) : '') + pixTlv('58', 'BR') +
-    pixTlv('59', name) + pixTlv('60', city) +
-    pixTlv('62', pixTlv('05', txid)) + '6304'
+  const amountField = amount ? buildPixTLV('54', amount) : ''
+  const additionalData = buildPixTLV('62', buildPixTLV('05', txid))
+  const body = [
+    buildPixTLV('00', '01'),
+    buildPixTLV('26', account),
+    buildPixTLV('52', '0000'),
+    buildPixTLV('53', '986'),
+    amountField,
+    buildPixTLV('58', 'BR'),
+    buildPixTLV('59', name),
+    buildPixTLV('60', city),
+    additionalData,
+    '6304'
+  ].join('')
 
   return body + pixCrc16(body)
 }
 
 export function pixTime(value?: Date | number | string | null): number | null {
-  if (value == null || value === '') {
+  const isMissing = value === null || value === undefined
+  const isBlank = value === ''
+
+  if (isMissing || isBlank) {
     return null
   }
 

@@ -17,7 +17,7 @@ export interface FaderProps {
   length?: number;
   max?: number;
   meter?: MeterValue;
-  meterProps?: Partial<Omit<MeterProps, 'value' | 'orientation' | 'length'>>;
+  meterProps?: Partial<FaderMeterOptions>;
   min?: number;
   orientation?: 'vertical' | 'horizontal';
   showValue?: boolean;

@@ -8,9 +8,9 @@ import type { Tone } from '../../shared/types'
 import type { ReactElement, ReactNode } from 'react'
 
 export type StatTrend =
-  | 'up'
   | 'down'
   | 'flat'
+  | 'up'
 
 export interface StatProps {
   caption?: ReactNode

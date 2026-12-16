@@ -70,6 +70,14 @@ function getBarActive(
   return null
 }
 
+function getBarFocusIndex(focus: BarFocus | null, seriesCount: number): number {
+  if (!focus) {
+    return 0
+  }
+
+  return focus.category * seriesCount + focus.series
+}
+
 function BarChart(props: BarChartProps): ReactElement {
   const {
     axisFormat,
@@ -90,18 +98,21 @@ function BarChart(props: BarChartProps): ReactElement {
   const thresholds = thresholdsProp || []
   const t = useT()
   const locale = useLocale(localeProp)
-  const plotRef = useRef<HTMLDivElement>(null)
-  const barRefs = useRef<(HTMLDivElement | null)[]>([])
-  const width = chartsWidth(plotRef)
   const [hover, setHover] = useState<number | null>(null)
   const [focus, setFocus] = useState<BarFocus | null>(null)
   const [isClosed, setIsClosed] = useState(false)
+  const plotRef = useRef<HTMLDivElement>(null)
+  const barRefs = useRef<(HTMLDivElement | null)[]>([])
+  const width = chartsWidth(plotRef)
   const isHorizontal = orientation === 'horizontal'
   const chartHeight = height || 240
-  const series = seriesProp || [{
-    data,
-    name: name || t('charts.value')
-  }]
+  const defaultSeries = [
+    {
+      data,
+      name: name || t('charts.value')
+    }
+  ]
+  const series = seriesProp || defaultSeries
   const seriesCount = series.length
   const count = categories.length
   const formatValue = format || chartsFormat(locale)
@@ -128,33 +139,47 @@ function BarChart(props: BarChartProps): ReactElement {
   let tickCount = 5
 
   if (!isHorizontal) {
-    tickCount = Math.max(3, Math.min(6, Math.floor(plotHeight / 44) + 1))
+    const fitTickCount = Math.floor(plotHeight / 44) + 1
+    const cappedTickCount = Math.min(6, fitTickCount)
+
+    tickCount = Math.max(3, cappedTickCount)
   }
 
-  const axis = chartsTicks(Math.min(...values), Math.max(...values), tickCount)
+  const minValue = Math.min(...values)
+  const maxValue = Math.max(...values)
+  const axis = chartsTicks(minValue, maxValue, tickCount)
   let tickWidth = 0
 
   for (const tick of axis.ticks) {
     tickWidth = Math.max(tickWidth, formatAxis(tick).length)
   }
 
-  const marginLeft = isHorizontal
-    ? Math.min(150, Math.max(48, maxLength * 6.6 + 16))
-    : tickWidth * 7.2 + 14
+  let marginLeft = tickWidth * 7.2 + 14
+
+  if (isHorizontal) {
+    const labelWidth = Math.max(48, maxLength * 6.6 + 16)
+
+    marginLeft = Math.min(150, labelWidth)
+  }
+
   const x0 = marginLeft
   const x1 = width - BAR_MARGIN_RIGHT
   const y0 = marginTop
   const y1 = chartHeight - BAR_MARGIN_BOTTOM
+  const plotStart = isHorizontal ? y0 : x0
   const span = isHorizontal ? y1 - y0 : x1 - x0
-  const band = span / Math.max(1, count)
+  const bandCount = Math.max(1, count)
+  const band = span / bandCount
   const maxBarWidth = isHorizontal ? 28 : 56
   const barWidth = Math.min(maxBarWidth, band * 0.72 / seriesCount)
   const groupWidth = barWidth * seriesCount + (seriesCount - 1)
   const rects: BarRect[] = []
   const labelSize = isHorizontal ? 18 : maxLength * 6.6 + 10
-  const labelStep = Math.max(1, Math.ceil(labelSize / Math.max(1, band)))
+  const bandSize = Math.max(1, band)
+  const labelRatio = Math.ceil(labelSize / bandSize)
+  const labelStep = Math.max(1, labelRatio)
   const active = getBarActive(isClosed, hover, focus)
-  const focusIndex = focus ? focus.category * seriesCount + focus.series : 0
+  const focusIndex = getBarFocusIndex(focus, seriesCount)
   const title = label || t('charts.bar')
   const seriesNames = series.map((item) => item.name)
   let summary = t('charts.barSummary', {
@@ -181,7 +206,7 @@ function BarChart(props: BarChartProps): ReactElement {
   }
 
   for (let categoryIndex = 0; categoryIndex < count; categoryIndex++) {
-    const offset = (isHorizontal ? y0 : x0) + band * categoryIndex + (band - groupWidth) / 2
+    const offset = plotStart + band * categoryIndex + (band - groupWidth) / 2
 
     for (let seriesIndex = 0; seriesIndex < seriesCount; seriesIndex++) {
       const end = scale(series[seriesIndex].data[categoryIndex])
@@ -286,10 +311,12 @@ function BarChart(props: BarChartProps): ReactElement {
       return null
     }
 
-    const middle = (isHorizontal ? y0 : x0) + band * (index + 0.5)
+    const middle = plotStart + band * (index + 0.5)
     let text = String(category)
 
-    if (isHorizontal && text.length * 6.6 > marginLeft - 16) {
+    const isTooLong = text.length * 6.6 > marginLeft - 16
+
+    if (isHorizontal && isTooLong) {
       text = text.slice(0, Math.floor((marginLeft - 16) / 6.6) - 1) + '…'
     }
 

@@ -3,7 +3,10 @@ import { brDigits, brFormat, brIsSlot, brPhoneMask, brPhoneStrip, brResolve, isC
 import type { BrMask, BrTokens } from './brazil'
 
 export interface MaskDefinition {
-  /** `0` digit, `A` letter, `*` letter or digit, plus the keys of `tokens`; any other character is a fixed separator. A function picks the mask from the raw value. */
+  /**
+   * `0` digit, `A` letter, `*` letter or digit, plus the keys of `tokens`;
+   * any other character is a fixed separator. A function picks the mask from the raw value.
+   */
   mask: BrMask
   placeholder?: string
   /** Rewrites the typed or pasted text before it is masked */
@@ -21,7 +24,7 @@ export function defineMasks<T extends Record<string, MaskDefinition>>(definition
   return definitions
 }
 
-function maskPreset(name: string): MaskDefinition | null {
+function getMaskPreset(name: string): MaskDefinition | null {
   if (name === 'phone') {
     return {
       mask: brPhoneMask,
@@ -30,7 +33,9 @@ function maskPreset(name: string): MaskDefinition | null {
       validate: (raw, t) => {
         const length = brDigits(raw).length
 
-        return length === 10 || length === 11 || t('br.phone.invalid')
+        const isValidLength = length === 10 || length === 11
+
+        return isValidLength || t('br.phone.invalid')
       }
     }
   }
@@ -73,7 +78,7 @@ export function maskDef(mask: BrMask, registry?: Record<string, MaskDefinition> 
     return registry[mask]
   }
 
-  return maskPreset(mask) || { mask }
+  return getMaskPreset(mask) || { mask }
 }
 
 // Caret index right after the n-th filled slot.

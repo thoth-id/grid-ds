@@ -7,14 +7,16 @@ type GridStringKey = (typeof STRINGS)[number][0];
 type GridStrings = Record<GridStringKey, string>;
 /** A dictionary passed to GridProvider: some or all keys. */
 type GridStringsInput = Partial<Record<GridStringKey, string>>;
-type FormatVars = Record<string, string | number | null | undefined>;
+type FormatValue = null | number | string | undefined;
+type FormatVars = Record<string, FormatValue>;
 /** t(key), t(key, fallback) or t(key, vars). */
 type Translate = (key: GridStringKey, arg?: string | FormatVars) => string;
-declare const gridStrings: {
+interface GridStringTables {
   en: GridStrings;
   ptBR: GridStrings;
-};
-declare function gridFmt(str: string, vars?: FormatVars): string;
+}
+declare const gridStrings: GridStringTables;
+declare function gridFmt(template: string, values?: FormatVars): string;
 declare const fontIconNames: readonly ['account_balance_wallet', 'account_tree', 'add', 'add_box', 'add_to_home_screen', 'adjust', 'airplay', 'arrow_back', 'arrow_downward', 'arrow_drop_down', 'arrow_forward', 'arrow_left', 'arrow_right', 'arrow_upward', 'attach_file', 'bar_chart', 'battery_alert', 'battery_full', 'block', 'bluetooth', 'bolt', 'bookmark', 'box', 'browse', 'business', 'cable', 'calendar_today', 'call', 'cameraswitch', 'campaign', 'cancel', 'chat_bubble', 'check_circle', 'chevron_right', 'code', 'content_copy', 'delete', 'description', 'desktop_windows', 'directions_car', 'dns', 'done', 'done_all', 'download', 'draft', 'drag_indicator', 'edit', 'email', 'enterprise', 'error', 'expand_less', 'expand_more', 'explore', 'favorite', 'fiber_manual_record', 'files', 'filter_list', 'fitness_center', 'folder_open', 'forward_10', 'function', 'graphic_eq', 'grid_view', 'group', 'headphones', 'headset_mic', 'help', 'image', 'input', 'inventory_2', 'ios_share', 'key', 'keyboard', 'keyboard_arrow_down', 'label', 'lan', 'laptop_mac', 'layers', 'list', 'local_shipping', 'lock', 'logout', 'mail', 'memory', 'menu_book', 'mic', 'mic_off', 'mobile_2', 'monitoring', 'more_horiz', 'more_vert', 'movie', 'music_note', 'notifications', 'notifications_active', 'notifications_off', 'output', 'overview', 'paid', 'palette', 'password', 'pause', 'person', 'person_add', 'photo_camera', 'piano', 'play_arrow', 'podcasts', 'power', 'power_settings_new', 'public', 'radio', 'receipt_long', 'refresh', 'remove', 'repeat', 'replay', 'replay_10', 'save', 'schedule', 'screen_share', 'select', 'send', 'sensors', 'share', 'skip_next', 'skip_previous', 'sms', 'speaker', 'speed', 'sports_esports', 'star', 'start', 'step', 'stop', 'support_agent', 'switch', 'tab', 'table', 'terminal', 'tooltip', 'tune', 'tv', 'upcoming', 'upload', 'usb', 'verified_user', 'videocam', 'visibility', 'visibility_off', 'volume_off', 'volume_up', 'web', 'web_asset'];
 declare const ICONS: {
   readonly caret: 'arrow_drop_down';
@@ -40,9 +42,15 @@ declare const ICONS: {
   readonly settings: 'tune';
   readonly grip: 'drag_indicator';
 };
-/** Short Grid names, any name of the icon font list (`iconNames`), or any other Material Symbols name such as 'download' or 'mic'. */
+/**
+ * Short Grid names, any name of the icon font list (`iconNames`),
+ * or any other Material Symbols name such as 'download' or 'mic'.
+ */
 type IconName = keyof typeof ICONS | (typeof fontIconNames)[number] | (string & {});
-/** The names that autocomplete: the short Grid names and the ones in the icon font list of `core/base.css`. */
+/**
+ * The names that autocomplete: the short Grid names
+ * and the ones in the icon font list of `core/base.css`.
+ */
 export declare const iconNames: readonly IconName[];
 interface IconProps {
   className?: string;
@@ -61,10 +69,10 @@ interface FormRuleOption<T> {
 interface FormRuleMessage {
   message?: string;
 }
-type FormRuleBound = number | string | FormRuleOption<number | string>;
-type FormRuleEmail = boolean | string | FormRuleMessage;
-type FormRulePattern = RegExp | string | FormRuleOption<RegExp>;
-type FormValidateResult = string | boolean | null | undefined | void;
+type FormRuleBound = FormRuleOption<number | string> | number | string;
+type FormRuleEmail = boolean | FormRuleMessage | string;
+type FormRulePattern = FormRuleOption<RegExp> | RegExp | string;
+type FormValidateResult = boolean | null | string | undefined | void;
 interface FormRules {
   /** `true`, or the message to show */
   email?: FormRuleEmail;
@@ -78,10 +86,17 @@ interface FormRules {
   pattern?: FormRulePattern;
   /** `true`, or the message to show. Empty text, `null`, `false` and empty lists fail */
   required?: boolean | string;
-  /** Return the error message, or nothing when valid. May return a promise; it runs 300ms after the last change (at once on blur and submit) and only the latest call counts. `values` is the whole form, nested */
+  /**
+   * Return the error message, or nothing when valid. May return a promise;
+   * it runs 300ms after the last change (at once on blur and submit)
+   * and only the latest call counts. `values` is the whole form, nested
+   */
   validate?: (value: unknown, values: FormValues) => FormValidateResult | Promise<FormValidateResult>;
 }
-/** What `onSubmit` returns or throws to show a server response on the form. Keys are field paths like `endereco.cidade` or `telefones[0].numero` */
+/**
+ * What `onSubmit` returns or throws to show a server response on the form.
+ * Keys are field paths like `endereco.cidade` or `telefones[0].numero`
+ */
 interface FormServerErrors {
   fieldErrors?: Record<string, string>;
   formError?: string;
@@ -94,7 +109,10 @@ interface FormHelpers<I = FormValues> {
   setFormError: (message?: string) => void;
   setValue: (path: string, value: unknown) => void;
 }
-/** Standard Schema v1 (standardschema.dev), copied here so Grid needs no dependency. zod, valibot and arktype implement it. */
+/**
+ * Standard Schema v1 (standardschema.dev), copied here so Grid needs no dependency.
+ * zod, valibot and arktype implement it.
+ */
 interface StandardSchemaV1<Input = unknown, Output = Input> {
   readonly '~standard': StandardSchemaV1Props<Input, Output>;
 }
@@ -175,16 +193,17 @@ interface PwaPushOptions {
   serviceWorkerUrl?: string;
   vapidPublicKey: string;
 }
-type PwaPlatform = 'ios' | 'android' | 'desktop';
+type PwaPlatform = 'android' | 'desktop' | 'ios';
 type PwaInstallOutcome = 'accepted' | 'dismissed' | 'unavailable';
 type PwaPermission = NotificationPermission | 'unsupported';
+interface PwaPushKeys {
+  auth: string;
+  p256dh: string;
+}
 interface PwaPushSubscription {
   endpoint: string;
   expirationTime?: number | null;
-  keys?: {
-    p256dh: string;
-    auth: string;
-  };
+  keys?: PwaPushKeys;
 }
 interface PwaInstallEvent extends Event {
   prompt(): Promise<void>;
@@ -560,12 +579,12 @@ interface BarChartProps {
 }
 declare function BarChart(props: BarChartProps): ReactElement;
 interface BottomSheetProps {
-  children?: ReactNode | ((close: () => void) => ReactNode);
+  children?: BottomSheetSlot;
   className?: string;
   contained?: boolean;
   defaultOpen?: boolean;
   defaultSnap?: number;
-  footer?: ReactNode | ((close: () => void) => ReactNode);
+  footer?: BottomSheetSlot;
   hideClose?: boolean;
   label?: string;
   open?: boolean;
@@ -578,6 +597,7 @@ interface BottomSheetProps {
   onOpenChange?: (open: boolean) => void;
   onSnapChange?: (index: number) => void;
 }
+type BottomSheetSlot = ReactNode | ((close: () => void) => ReactNode);
 declare function BottomSheet(props: BottomSheetProps): ReactElement;
 type ButtonSize = 'sm' | 'md' | 'lg';
 type ButtonVariant = 'danger' | 'ghost' | 'primary' | 'secondary';
@@ -884,7 +904,10 @@ interface DownloadButtonProps {
   /** Shown beside the label, e.g. "PDF, 1.2 MB" */
   sizeLabel?: string;
   variant?: ButtonProps['variant'];
-  /** Resolve with a Blob or a URL to save it, or with nothing if you saved it yourself. Reject to show the error and a retry */
+  /**
+   * Resolve with a Blob or a URL to save it, or with nothing if you saved it yourself.
+   * Reject to show the error and a retry
+   */
   onDownload?: () => Promise<Blob | string | void>;
 }
 declare function DownloadButton(props: DownloadButtonProps): ReactElement;
@@ -907,6 +930,8 @@ interface EmptyStateProps {
   title: ReactNode;
 }
 declare function EmptyState(props: EmptyStateProps): ReactElement;
+type FaderMeterOmittedKey = 'length' | 'orientation' | 'value';
+type FaderMeterOptions = Omit<MeterProps, FaderMeterOmittedKey>;
 interface FaderProps {
   className?: string;
   defaultValue?: number;
@@ -917,7 +942,7 @@ interface FaderProps {
   length?: number;
   max?: number;
   meter?: MeterValue;
-  meterProps?: Partial<Omit<MeterProps, 'value' | 'orientation' | 'length'>>;
+  meterProps?: Partial<FaderMeterOptions>;
   min?: number;
   orientation?: 'vertical' | 'horizontal';
   showValue?: boolean;
@@ -928,8 +953,8 @@ interface FaderProps {
   onChange?: (value: number) => void;
 }
 declare function Fader(props: FaderProps): ReactElement;
-type FlowTone = 'ink' | 'quiet' | 'muted' | 'success' | 'warning' | 'danger';
-type FlowEdgeStyle = 'solid' | 'dashed' | 'dotted' | 'dashdot';
+type FlowTone = 'danger' | 'ink' | 'muted' | 'quiet' | 'success' | 'warning';
+type FlowEdgeStyle = 'dashdot' | 'dashed' | 'dotted' | 'solid';
 interface FlowColumn {
   align?: 'center' | 'start';
   icon?: IconName;
@@ -1029,9 +1054,11 @@ interface InputAffixProps {
  * `X` holds the props of one variation (they may replace common ones). `N` is the native attributes of the element:
  * `nativeProps` omits every top-level key, so repeating a top-level prop inside it is a type error.
  */
-type InputBaseProps<V, E extends HTMLElement, X extends object = Record<never, never>, N extends object = HTMLAttributes<E>> = Omit<InputCommonProps<V, E>, keyof X> & X & {
+type InputCommonOwn<V, E extends HTMLElement, X extends object> = Omit<InputCommonProps<V, E>, keyof X>;
+type InputCommonKeys<V, E extends HTMLElement> = keyof InputCommonProps<V, E>;
+type InputBaseProps<V, E extends HTMLElement, X extends object = Record<never, never>, N extends object = HTMLAttributes<E>> = InputCommonOwn<V, E, X> & X & {
   /** Rare native props: inputMode, enterKeyHint, pattern, form, tabIndex, other aria-* and data-*... */
-  nativeProps?: Omit<N, keyof InputCommonProps<V, E> | keyof X | 'checked' | 'children' | 'dangerouslySetInnerHTML' | 'defaultChecked' | 'defaultValue' | 'onChange' | 'prefix' | 'readOnly' | 'suffix' | 'value'>;
+  nativeProps?: Omit<N, InputCommonKeys<V, E> | keyof X | 'checked' | 'children' | 'dangerouslySetInnerHTML' | 'defaultChecked' | 'defaultValue' | 'onChange' | 'prefix' | 'readOnly' | 'suffix' | 'value'>;
 };
 /** Text variations also take the native change event */
 type InputTextProps<E extends HTMLElement, X extends object = Record<never, never>, N extends object = HTMLAttributes<E>> = InputBaseProps<string, E, X & {
@@ -1039,6 +1066,8 @@ type InputTextProps<E extends HTMLElement, X extends object = Record<never, neve
 }, N>;
 /** Native attributes of the text input variations (the element type is fixed by each variation) */
 type InputTextNative = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>;
+type InputComponentProps<P, E> = P & RefAttributes<E>;
+type InputComponent<P, E> = ForwardRefExoticComponent<InputComponentProps<P, E>>;
 interface InputCheckboxOwnProps {
   /** Text next to the box. Unlike other fields it is not drawn above. */
   label?: ReactNode;
@@ -1052,7 +1081,7 @@ type InputCheckboxProps = InputBaseProps<boolean | null, HTMLInputElement, Input
   /** The native `value` that a form submits when checked. Default "on". */
   nativeProps?: InputCheckboxNativeProps;
 };
-declare const InputCheckbox: ForwardRefExoticComponent<InputCheckboxProps & RefAttributes<HTMLInputElement>>;
+declare const InputCheckbox: InputComponent<InputCheckboxProps, HTMLInputElement>;
 interface InputOption {
   disabled?: boolean;
   label: string;
@@ -1073,7 +1102,9 @@ type InputSelectListProps = InputBaseProps<string | null, HTMLButtonElement, Inp
 /** The browser's own select, which opens the system picker on phones: `ref` points to the select */
 type InputSelectNativeProps = InputBaseProps<string | null, HTMLSelectElement, InputSelectNativeOwnProps>;
 type InputSelectProps = InputSelectListProps | InputSelectNativeProps;
-declare const InputSelect: ForwardRefExoticComponent<(InputSelectListProps & RefAttributes<HTMLButtonElement>) | (InputSelectNativeProps & RefAttributes<HTMLSelectElement>)>;
+type InputSelectListRefProps = InputSelectListProps & RefAttributes<HTMLButtonElement>;
+type InputSelectNativeRefProps = InputSelectNativeProps & RefAttributes<HTMLSelectElement>;
+declare const InputSelect: ForwardRefExoticComponent<InputSelectListRefProps | InputSelectNativeRefProps>;
 interface InputChoiceOption extends InputOption {
   description?: ReactNode;
 }
@@ -1090,15 +1121,16 @@ interface InputChoiceSingleOwnProps extends InputChoiceOwnProps {
 interface InputChoiceMultipleOwnProps extends InputChoiceOwnProps {
   multiple: true;
 }
-type InputChoiceProps = InputBaseProps<string | null, HTMLInputElement, InputChoiceSingleOwnProps, HTMLAttributes<HTMLFieldSetElement>> | InputBaseProps<string[], HTMLInputElement, InputChoiceMultipleOwnProps, HTMLAttributes<HTMLFieldSetElement>>;
-declare const InputChoice: ForwardRefExoticComponent<InputChoiceProps & RefAttributes<HTMLInputElement>>;
+type InputChoiceNative = HTMLAttributes<HTMLFieldSetElement>;
+type InputChoiceProps = InputBaseProps<string | null, HTMLInputElement, InputChoiceSingleOwnProps, InputChoiceNative> | InputBaseProps<string[], HTMLInputElement, InputChoiceMultipleOwnProps, InputChoiceNative>;
+declare const InputChoice: InputComponent<InputChoiceProps, HTMLInputElement>;
 interface InputColorOwnProps extends InputAffixProps {
   defaultOpen?: boolean;
   /** Swatches in the popover, as #rrggbb. 8 fit one row. */
   presets?: string[];
 }
 type InputColorProps = InputBaseProps<string, HTMLButtonElement, InputColorOwnProps>;
-declare const InputColor: ForwardRefExoticComponent<InputColorProps & RefAttributes<HTMLButtonElement>>;
+declare const InputColor: InputComponent<InputColorProps, HTMLButtonElement>;
 interface InputComboboxOwnProps extends InputAffixProps {
   /** Opens the list at first render, for previews and docs */
   defaultOpen?: boolean;
@@ -1109,7 +1141,7 @@ interface InputComboboxOwnProps extends InputAffixProps {
   options: InputOption[];
 }
 type InputComboboxProps = InputBaseProps<string | null, HTMLInputElement, InputComboboxOwnProps, InputTextNative>;
-declare const InputCombobox: ForwardRefExoticComponent<InputComboboxProps & RefAttributes<HTMLInputElement>>;
+declare const InputCombobox: InputComponent<InputComboboxProps, HTMLInputElement>;
 interface InputDateOwnProps extends InputAffixProps {
   defaultOpen?: boolean;
   /** BCP 47 tag. Defaults to the GridProvider locale. */
@@ -1122,7 +1154,7 @@ interface InputDateOwnProps extends InputAffixProps {
   weekStart?: CalendarWeekStart;
 }
 type InputDateProps = InputBaseProps<string | null, HTMLButtonElement, InputDateOwnProps>;
-declare const InputDate: ForwardRefExoticComponent<InputDateProps & RefAttributes<HTMLButtonElement>>;
+declare const InputDate: InputComponent<InputDateProps, HTMLButtonElement>;
 interface DateRange {
   /** ISO date, YYYY-MM-DD */
   end: string;
@@ -1147,12 +1179,12 @@ interface InputDateRangeOwnProps extends InputAffixProps {
   weekStart?: CalendarWeekStart;
 }
 type InputDateRangeProps = InputBaseProps<DateRange | null, HTMLButtonElement, InputDateRangeOwnProps>;
-declare const InputDateRange: ForwardRefExoticComponent<InputDateRangeProps & RefAttributes<HTMLButtonElement>>;
+declare const InputDateRange: InputComponent<InputDateRangeProps, HTMLButtonElement>;
 interface InputEmailOwnProps extends InputAffixProps {
   multiple?: boolean;
 }
 type InputEmailProps = InputTextProps<HTMLInputElement, InputEmailOwnProps, InputTextNative>;
-declare const InputEmail: ForwardRefExoticComponent<InputEmailProps & RefAttributes<HTMLInputElement>>;
+declare const InputEmail: InputComponent<InputEmailProps, HTMLInputElement>;
 type FileProgressStatus = 'done' | 'error' | 'uploading';
 interface FileProgress {
   /** Replaces the default "Uploaded" or "Failed" text */
@@ -1181,14 +1213,15 @@ interface InputFileSingleOwnProps extends InputFileOwnProps {
 interface InputFileMultipleOwnProps extends InputFileOwnProps {
   multiple: true;
 }
+type InputFileButton = ButtonHTMLAttributes<HTMLButtonElement>;
 /** Native attributes of the browse button */
-type InputFileNative = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'>;
+type InputFileNative = Omit<InputFileButton, 'type'>;
 /** One file: the value is a `File` or `null` */
 type InputFileSingleProps = InputBaseProps<File | null, HTMLButtonElement, InputFileSingleOwnProps, InputFileNative>;
 /** Several files: the value is a `File[]` */
 type InputFileMultipleProps = InputBaseProps<File[], HTMLButtonElement, InputFileMultipleOwnProps, InputFileNative>;
 type InputFileProps = InputFileSingleProps | InputFileMultipleProps;
-declare const InputFile: ForwardRefExoticComponent<InputFileProps & RefAttributes<HTMLButtonElement>>;
+declare const InputFile: InputComponent<InputFileProps, HTMLButtonElement>;
 /** Augment this in your app to list your masks in the IDE: `interface Register { masks: typeof masks }` */
 interface Register {}
 type RegisteredMasks = Register extends {
@@ -1213,7 +1246,7 @@ interface InputMaskOwnProps extends InputAffixProps {
   onValueChange?: (raw: string) => void;
 }
 type InputMaskProps = InputTextProps<HTMLInputElement, InputMaskOwnProps, InputTextNative>;
-declare const InputMask: ForwardRefExoticComponent<InputMaskProps & RefAttributes<HTMLInputElement>>;
+declare const InputMask: InputComponent<InputMaskProps, HTMLInputElement>;
 interface InputMultiSelectOwnProps {
   /** Let people add values that are not in `options` */
   creatable?: boolean;
@@ -1226,7 +1259,7 @@ interface InputMultiSelectOwnProps {
   options: InputOption[];
 }
 type InputMultiSelectProps = InputBaseProps<string[], HTMLInputElement, InputMultiSelectOwnProps, InputTextNative>;
-declare const InputMultiSelect: ForwardRefExoticComponent<InputMultiSelectProps & RefAttributes<HTMLInputElement>>;
+declare const InputMultiSelect: InputComponent<InputMultiSelectProps, HTMLInputElement>;
 interface InputNumberOwnProps extends InputAffixProps {
   decrementLabel?: string;
   incrementLabel?: string;
@@ -1240,7 +1273,7 @@ interface InputNumberOwnProps extends InputAffixProps {
   step?: number;
 }
 type InputNumberProps = InputBaseProps<number | null, HTMLInputElement, InputNumberOwnProps, InputTextNative>;
-declare const InputNumber: ForwardRefExoticComponent<InputNumberProps & RefAttributes<HTMLInputElement>>;
+declare const InputNumber: InputComponent<InputNumberProps, HTMLInputElement>;
 interface InputOTPOwnProps {
   /** Splits the cells with a dash: 3 gives 123-456 */
   groupSize?: number;
@@ -1251,13 +1284,13 @@ interface InputOTPOwnProps {
   onComplete?: (value: string) => void;
 }
 type InputOTPProps = InputBaseProps<string, HTMLInputElement, InputOTPOwnProps, InputTextNative>;
-declare const InputOTP: ForwardRefExoticComponent<InputOTPProps & RefAttributes<HTMLInputElement>>;
+declare const InputOTP: InputComponent<InputOTPProps, HTMLInputElement>;
 interface InputPasswordOwnProps extends InputAffixProps {
   maxLength?: number;
   minLength?: number;
 }
 type InputPasswordProps = InputTextProps<HTMLInputElement, InputPasswordOwnProps, InputTextNative>;
-declare const InputPassword: ForwardRefExoticComponent<InputPasswordProps & RefAttributes<HTMLInputElement>>;
+declare const InputPassword: InputComponent<InputPasswordProps, HTMLInputElement>;
 /** A camera the browser can use. `id` works as a `camera` value. */
 interface InputPhotoCamera {
   id: string;
@@ -1276,25 +1309,27 @@ interface InputPhotoOwnProps {
    */
   onCamerasChange?: (cameras: InputPhotoCamera[]) => void;
 }
+type InputPhotoButtonNative = ButtonHTMLAttributes<HTMLButtonElement>;
 /** Native attributes of the main button */
-type InputPhotoNative = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'>;
+type InputPhotoNative = Omit<InputPhotoButtonNative, 'type'>;
 /** The value is the `File` (JPEG) taken, or `null` */
 type InputPhotoProps = InputBaseProps<File | null, HTMLButtonElement, InputPhotoOwnProps, InputPhotoNative>;
-declare const InputPhoto: ForwardRefExoticComponent<InputPhotoProps & RefAttributes<HTMLButtonElement>>;
+declare const InputPhoto: InputComponent<InputPhotoProps, HTMLButtonElement>;
 interface InputRadioOwnProps {
   /** Legend of the group */
   label?: ReactNode;
   options: InputOption[];
   orientation?: 'horizontal' | 'vertical';
 }
-type InputRadioProps = InputBaseProps<string | null, HTMLInputElement, InputRadioOwnProps, HTMLAttributes<HTMLFieldSetElement>>;
-declare const InputRadio: ForwardRefExoticComponent<InputRadioProps & RefAttributes<HTMLInputElement>>;
+type InputRadioNative = HTMLAttributes<HTMLFieldSetElement>;
+type InputRadioProps = InputBaseProps<string | null, HTMLInputElement, InputRadioOwnProps, InputRadioNative>;
+declare const InputRadio: InputComponent<InputRadioProps, HTMLInputElement>;
 interface InputSearchOwnProps extends InputAffixProps {
   maxLength?: number;
   minLength?: number;
 }
 type InputSearchProps = InputTextProps<HTMLInputElement, InputSearchOwnProps, InputTextNative>;
-declare const InputSearch: ForwardRefExoticComponent<InputSearchProps & RefAttributes<HTMLInputElement>>;
+declare const InputSearch: InputComponent<InputSearchProps, HTMLInputElement>;
 interface InputSliderOwnProps {
   /** Changes how the value is shown */
   format?: (value: number) => ReactNode;
@@ -1306,7 +1341,7 @@ interface InputSliderOwnProps {
   step?: number;
 }
 type InputSliderProps = InputBaseProps<number, HTMLInputElement, InputSliderOwnProps, InputTextNative>;
-declare const InputSlider: ForwardRefExoticComponent<InputSliderProps & RefAttributes<HTMLInputElement>>;
+declare const InputSlider: InputComponent<InputSliderProps, HTMLInputElement>;
 interface InputSwitchOwnProps {
   /** Text next to the switch. Unlike other fields it is not drawn above. */
   label?: ReactNode;
@@ -1318,7 +1353,7 @@ type InputSwitchProps = InputBaseProps<boolean, HTMLButtonElement, InputSwitchOw
   /** The native `value` that a form submits when on. Default "on". */
   nativeProps?: InputSwitchNativeProps;
 };
-declare const InputSwitch: ForwardRefExoticComponent<InputSwitchProps & RefAttributes<HTMLButtonElement>>;
+declare const InputSwitch: InputComponent<InputSwitchProps, HTMLButtonElement>;
 interface InputTelOwnProps {
   /** Defaults to the `phone` mask */
   mask?: InputMaskProps['mask'];
@@ -1326,13 +1361,13 @@ interface InputTelOwnProps {
   showCountryCode?: boolean;
 }
 type InputTelProps = Omit<InputMaskProps, 'mask'> & InputTelOwnProps;
-declare const InputTel: ForwardRefExoticComponent<InputTelProps & RefAttributes<HTMLInputElement>>;
+declare const InputTel: InputComponent<InputTelProps, HTMLInputElement>;
 interface InputTextAreaOwnProps {
   maxLength?: number;
   minLength?: number;
 }
 type InputTextAreaProps = InputTextProps<HTMLTextAreaElement, InputTextAreaOwnProps, TextareaHTMLAttributes<HTMLTextAreaElement>>;
-declare const InputTextArea: ForwardRefExoticComponent<InputTextAreaProps & RefAttributes<HTMLTextAreaElement>>;
+declare const InputTextArea: InputComponent<InputTextAreaProps, HTMLTextAreaElement>;
 interface InputTimeOwnProps extends InputAffixProps {
   defaultOpen?: boolean;
   hourLabel?: string;
@@ -1345,9 +1380,9 @@ interface InputTimeOwnProps extends InputAffixProps {
   step?: number;
 }
 type InputTimeProps = InputBaseProps<string | null, HTMLButtonElement, InputTimeOwnProps>;
-declare const InputTime: ForwardRefExoticComponent<InputTimeProps & RefAttributes<HTMLButtonElement>>;
+declare const InputTime: InputComponent<InputTimeProps, HTMLButtonElement>;
 type InputUrlProps = InputTextProps<HTMLInputElement, InputAffixProps, InputTextNative>;
-declare const InputUrl: ForwardRefExoticComponent<InputUrlProps & RefAttributes<HTMLInputElement>>;
+declare const InputUrl: InputComponent<InputUrlProps, HTMLInputElement>;
 interface InputOwnProps extends InputAffixProps {
   maxLength?: number;
   minLength?: number;
@@ -1379,7 +1414,7 @@ interface InputNamespace {
   Time: typeof InputTime;
   Url: typeof InputUrl;
 }
-declare const Input: ForwardRefExoticComponent<InputProps & RefAttributes<HTMLInputElement>> & InputNamespace;
+declare const Input: InputComponent<InputProps, HTMLInputElement> & InputNamespace;
 /** Value types of the leaf names of a schema in code or JSON */
 interface FormTypeMap {
   boolean: boolean;
@@ -1420,29 +1455,31 @@ type FormNode<N> = N extends readonly (infer I)[] ? FormNode<I>[] : N extends st
 } ? (T extends FormTypeName ? FormTypeMap[T] : unknown) : { -readonly [K in keyof N]: FormNode<N[K]>; };
 /** The values type of a schema (what `onSubmit` receives) */
 type FormValuesOf<S> = '~values' extends keyof S ? NonNullable<S['~values']> : FormNode<S>;
+type FormLeafItem = boolean | File | null | number | string;
 /** What counts as a leaf value: everything an Input variation holds */
-type FormLeafValue = bigint | Blob | boolean | Date | DateRange | File | null | number | readonly (boolean | File | number | string | null)[] | string | undefined;
+type FormLeafValue = bigint | Blob | boolean | Date | DateRange | File | null | number | readonly FormLeafItem[] | string | undefined;
 type FormStrip<T> = Exclude<T, null | undefined>;
 type FormKind<T> = [T] extends [FormLeafValue] ? 'leaf' : T extends readonly (infer I)[] ? ([FormStrip<I>] extends [FormLeafValue] ? 'leaf' : 'list') : T extends object ? 'group' : 'leaf';
 type FormItem<T> = T extends readonly (infer I)[] ? FormStrip<I> : never;
+type FormKindOf<T> = FormKind<FormStrip<T>>;
+type FormItemOf<T> = FormItem<FormStrip<T>>;
 /** Every leaf key anywhere in the values */
-type FormNames<V> = V extends unknown ? { [K in keyof V & string]-?: FormKind<FormStrip<V[K]>> extends 'group' ? FormNames<FormStrip<V[K]>> : FormKind<FormStrip<V[K]>> extends 'list' ? FormNames<FormItem<FormStrip<V[K]>>> : K; }[keyof V & string] : never;
-type FormGroupNames<V> = V extends unknown ? { [K in keyof V & string]-?: FormKind<FormStrip<V[K]>> extends 'group' ? K | FormGroupNames<FormStrip<V[K]>> : FormKind<FormStrip<V[K]>> extends 'list' ? FormGroupNames<FormItem<FormStrip<V[K]>>> : never; }[keyof V & string] : never;
-type FormListNames<V> = V extends unknown ? { [K in keyof V & string]-?: FormKind<FormStrip<V[K]>> extends 'group' ? FormListNames<FormStrip<V[K]>> : FormKind<FormStrip<V[K]>> extends 'list' ? K | FormListNames<FormItem<FormStrip<V[K]>>> : never; }[keyof V & string] : never;
+type FormNames<V> = V extends unknown ? { [K in keyof V & string]-?: FormKindOf<V[K]> extends 'group' ? FormNames<FormStrip<V[K]>> : FormKindOf<V[K]> extends 'list' ? FormNames<FormItemOf<V[K]>> : K; }[keyof V & string] : never;
+type FormGroupNames<V> = V extends unknown ? { [K in keyof V & string]-?: FormKindOf<V[K]> extends 'group' ? K | FormGroupNames<FormStrip<V[K]>> : FormKindOf<V[K]> extends 'list' ? FormGroupNames<FormItemOf<V[K]>> : never; }[keyof V & string] : never;
+type FormListNames<V> = V extends unknown ? { [K in keyof V & string]-?: FormKindOf<V[K]> extends 'group' ? FormListNames<FormStrip<V[K]>> : FormKindOf<V[K]> extends 'list' ? K | FormListNames<FormItemOf<V[K]>> : never; }[keyof V & string] : never;
 /** The values of the group called `N` */
-type FormGroupAt<V, N extends string> = V extends unknown ? { [K in keyof V & string]-?: FormKind<FormStrip<V[K]>> extends 'group' ? (K extends N ? FormStrip<V[K]> : never) | FormGroupAt<FormStrip<V[K]>, N> : FormKind<FormStrip<V[K]>> extends 'list' ? FormGroupAt<FormItem<FormStrip<V[K]>>, N> : never; }[keyof V & string] : never;
+type FormGroupAt<V, N extends string> = V extends unknown ? { [K in keyof V & string]-?: FormKindOf<V[K]> extends 'group' ? (K extends N ? FormStrip<V[K]> : never) | FormGroupAt<FormStrip<V[K]>, N> : FormKindOf<V[K]> extends 'list' ? FormGroupAt<FormItemOf<V[K]>, N> : never; }[keyof V & string] : never;
 /** The item values of the list called `N` */
-type FormListAt<V, N extends string> = V extends unknown ? { [K in keyof V & string]-?: FormKind<FormStrip<V[K]>> extends 'group' ? FormListAt<FormStrip<V[K]>, N> : FormKind<FormStrip<V[K]>> extends 'list' ? (K extends N ? FormItem<FormStrip<V[K]>> : never) | FormListAt<FormItem<FormStrip<V[K]>>, N> : never; }[keyof V & string] : never;
+type FormListAt<V, N extends string> = V extends unknown ? { [K in keyof V & string]-?: FormKindOf<V[K]> extends 'group' ? FormListAt<FormStrip<V[K]>, N> : FormKindOf<V[K]> extends 'list' ? (K extends N ? FormItemOf<V[K]> : never) | FormListAt<FormItemOf<V[K]>, N> : never; }[keyof V & string] : never;
 /** The value type of the leaf called `N` */
-type FormValueAt<V, N extends string> = V extends unknown ? { [K in keyof V & string]-?: FormKind<FormStrip<V[K]>> extends 'group' ? FormValueAt<FormStrip<V[K]>, N> : FormKind<FormStrip<V[K]>> extends 'list' ? FormValueAt<FormItem<FormStrip<V[K]>>, N> : (K extends N ? V[K] : never); }[keyof V & string] : never;
+type FormValueAt<V, N extends string> = V extends unknown ? { [K in keyof V & string]-?: FormKindOf<V[K]> extends 'group' ? FormValueAt<FormStrip<V[K]>, N> : FormKindOf<V[K]> extends 'list' ? FormValueAt<FormItemOf<V[K]>, N> : (K extends N ? V[K] : never); }[keyof V & string] : never;
 type FormRaw<I, N extends string> = [FormValueAt<I, N>] extends [never] ? unknown : FormValueAt<I, N>;
 type FormInitial<T> = [T] extends [FormLeafValue] ? T : T extends readonly (infer I)[] ? FormInitial<I>[] : T extends object ? { [K in keyof T]?: FormInitial<T[K]>; } : T;
 type FormOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
-type FormBind<C, N extends string> = C extends ForwardRefExoticComponent<infer P> ? ForwardRefExoticComponent<FormOmit<P, 'name'> & {
+type FormBoundProps<P, N extends string> = FormOmit<P, 'name'> & {
   name: N;
-}> : C extends ((props: infer P) => infer R) ? (props: FormOmit<P, 'name'> & {
-  name: N;
-}) => R : never;
+};
+type FormBind<C, N extends string> = C extends ForwardRefExoticComponent<infer P> ? ForwardRefExoticComponent<FormBoundProps<P, N>> : C extends ((props: infer P) => infer R) ? (props: FormBoundProps<P, N>) => R : never;
 /** `Input` and every `Input.X` with `name` limited to `N` */
 type FormInput<N extends string> = FormBind<typeof Input, N> & { [K in keyof InputNamespace]: FormBind<InputNamespace[K], N>; };
 interface FormListItem {
@@ -1562,7 +1599,10 @@ export declare function createForm<S extends FormSchema>(schema: S): FormKit<For
 export declare function createForm<S extends FormSchemaJson>(schema: S): FormKit<FormValuesOf<S>>;
 declare const FormExport: FormLooseComponent;
 interface MaskDefinition {
-  /** `0` digit, `A` letter, `*` letter or digit, plus the keys of `tokens`; any other character is a fixed separator. A function picks the mask from the raw value. */
+  /**
+   * `0` digit, `A` letter, `*` letter or digit, plus the keys of `tokens`;
+   * any other character is a fixed separator. A function picks the mask from the raw value.
+   */
   mask: BrMask;
   placeholder?: string;
   /** Rewrites the typed or pasted text before it is masked */
@@ -1578,9 +1618,15 @@ interface MaskDefinition {
 export declare function defineMasks<T extends Record<string, MaskDefinition>>(definitions: T): T;
 interface GridProviderProps {
   children?: ReactNode;
-  /** BCP 47 tag used by date, number and chart components that have no locale prop of their own, e.g. 'pt-BR'. */
+  /**
+   * BCP 47 tag used by date, number and chart components that have no locale prop of their own,
+   * e.g. 'pt-BR'.
+   */
   locale?: string;
-  /** Masks registered for every `Input.Mask` below, by name. Build them with `defineMasks`. A nested provider adds to its parent's. */
+  /**
+   * Masks registered for every `Input.Mask` below, by name. Build them with `defineMasks`.
+   * A nested provider adds to its parent's.
+   */
   masks?: Record<string, MaskDefinition>;
   /** Overrides for built-in texts. Missing keys fall back to English. Use Grid.strings.ptBR for Brazilian Portuguese. */
   strings?: Partial<GridStrings>;
@@ -1637,9 +1683,10 @@ interface InstallPromptProps {
   onInstall?: (outcome: PwaInstallOutcome) => void;
 }
 declare function InstallPrompt(props: InstallPromptProps): ReactElement | null;
-interface KanbanColumn<Item extends {
+interface KanbanItem {
   id: RowId;
-}> {
+}
+interface KanbanColumn<Item extends KanbanItem> {
   id: RowId;
   items: Item[];
   limit?: number;
@@ -1654,9 +1701,7 @@ interface KanbanMove {
   itemId: RowId;
   to: KanbanPosition;
 }
-interface KanbanProps<Item extends {
-  id: RowId;
-}> {
+interface KanbanProps<Item extends KanbanItem> {
   cardLabel?: (item: Item) => string;
   className?: string;
   columns?: KanbanColumn<Item>[];
@@ -1667,9 +1712,7 @@ interface KanbanProps<Item extends {
   renderCard?: (item: Item) => ReactNode;
   onChange?: (columns: KanbanColumn<Item>[], move: KanbanMove) => void;
 }
-declare function Kanban<Item extends {
-  id: RowId;
-}>(props: KanbanProps<Item>): ReactElement;
+declare function Kanban<Item extends KanbanItem>(props: KanbanProps<Item>): ReactElement;
 type KnobSize = 'sm' | 'md' | 'lg';
 interface KnobProps {
   'aria-label'?: string;
@@ -1789,13 +1832,15 @@ interface NotificationBellProps extends Omit<ButtonProps, 'icon' | 'loading' | '
 }
 declare function NotificationBell(props: NotificationBellProps): ReactElement;
 type NotificationId = string | number;
+type NotificationTime = Date | number | string;
+type NotificationFilter = 'all' | 'unread';
 type NotificationTone = Exclude<Tone, 'neutral'>;
 interface NotificationItem {
   body?: ReactNode;
   icon?: IconName;
   id: NotificationId;
   read?: boolean;
-  time?: Date | string | number;
+  time?: NotificationTime;
   title: ReactNode;
   tone?: NotificationTone;
 }
@@ -1803,9 +1848,9 @@ interface NotificationCenterProps {
   align?: 'start' | 'end';
   className?: string;
   closeOnOpen?: boolean;
-  defaultFilter?: 'all' | 'unread';
+  defaultFilter?: NotificationFilter;
   defaultOpen?: boolean;
-  filter?: 'all' | 'unread';
+  filter?: NotificationFilter;
   infinite?: boolean;
   items: NotificationItem[];
   label?: string;
@@ -1815,7 +1860,7 @@ interface NotificationCenterProps {
   open?: boolean;
   unreadCount?: number;
   width?: number | string;
-  onFilterChange?: (filter: 'all' | 'unread') => void;
+  onFilterChange?: (filter: NotificationFilter) => void;
   onLoadMore?: () => void;
   onOpen?: (item: NotificationItem) => void;
   onOpenChange?: (open: boolean) => void;
@@ -1840,7 +1885,8 @@ interface NotificationPromptProps {
   onSubscribe?: (subscription: PwaPushSubscription) => void;
 }
 declare function NotificationPrompt(props: NotificationPromptProps): ReactElement | null;
-interface PadProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onSelect' | 'children'> {
+type PadButtonAttributes = ButtonHTMLAttributes<HTMLButtonElement>;
+interface PadProps extends Omit<PadButtonAttributes, 'onSelect' | 'children'> {
   active?: boolean;
   disabled?: boolean;
   icon?: IconName;
@@ -1897,16 +1943,17 @@ interface PaginationProps {
 }
 declare function Pagination(props: PaginationProps): ReactElement;
 type PixPaymentStatus = 'expired' | 'paid' | 'waiting';
+type PixPaymentTime = Date | number | string;
 interface PixPaymentProps {
   amount?: number | string;
   city?: string;
   className?: string;
   description?: string;
   /** Date, timestamp in ms or ISO string. Shows a countdown and expires the code at zero. */
-  expiresAt?: Date | number | string;
+  expiresAt?: PixPaymentTime;
   name?: string;
   /** Fixes the clock for the countdown (no timer runs). Useful for tests and still previews. */
-  now?: Date | number | string;
+  now?: PixPaymentTime;
   /** A ready "copia e cola" string. When omitted, it is built from the fields below. */
   payload?: string;
   pixKey?: string;
@@ -2041,7 +2088,8 @@ interface SendMatrixCell {
   level: number;
   on: boolean;
 }
-type SendMatrixValue = Record<string, Record<string, SendMatrixCell>>;
+type SendMatrixRowCells = Record<string, SendMatrixCell>;
+type SendMatrixValue = Record<string, SendMatrixRowCells>;
 interface SendMatrixProps {
   className?: string;
   columns: SendMatrixColumn[];
@@ -2075,9 +2123,10 @@ interface SkeletonProps {
 }
 declare function Skeleton(props: SkeletonProps): ReactElement;
 type SortableLayout = 'grid' | 'horizontal' | 'vertical';
-interface SortableProps<Item extends {
+interface SortableItem {
   id: RowId;
-}> {
+}
+interface SortableProps<Item extends SortableItem> {
   className?: string;
   defaultItems?: Item[];
   disabled?: boolean;
@@ -2091,9 +2140,7 @@ interface SortableProps<Item extends {
   renderItem?: (item: Item) => ReactNode;
   onChange?: (items: Item[]) => void;
 }
-declare function Sortable<Item extends {
-  id: RowId;
-}>(props: SortableProps<Item>): ReactElement;
+declare function Sortable<Item extends SortableItem>(props: SortableProps<Item>): ReactElement;
 type ChartTone = 'danger' | 'success' | 'warning';
 interface SparklineProps {
   className?: string;
@@ -2128,7 +2175,7 @@ interface SpinnerProps {
   size?: SpinnerSize;
 }
 declare function Spinner(props: SpinnerProps): ReactElement;
-type StatTrend = 'up' | 'down' | 'flat';
+type StatTrend = 'down' | 'flat' | 'up';
 interface StatProps {
   caption?: ReactNode;
   className?: string;
@@ -2160,14 +2207,17 @@ interface StepperProps {
 declare function Stepper(props: StepperProps): ReactElement;
 interface TabBarItem {
   badge?: number;
-  /** Accessible text of the badge, such as "3 unread messages". Read after the label. Without it, the count is read as is. */
+  /**
+   * Accessible text of the badge, such as "3 unread messages".
+   * Read after the label. Without it, the count is read as is.
+   */
   badgeLabel?: string;
   disabled?: boolean;
   href?: string;
   icon: IconName;
   label: string;
   value: string;
-  onClick?: (e: MouseEvent) => void;
+  onClick?: (event: MouseEvent) => void;
 }
 interface TabBarProps {
   className?: string;
@@ -2229,12 +2279,16 @@ interface TimelineProps {
   limit?: number;
 }
 declare function Timeline(props: TimelineProps): ReactElement;
-/** `title` and `description` are React nodes in the components: core does not depend on React, so the node type is a parameter. */
+interface ToastAction {
+  label: string;
+  onClick: () => void;
+}
+/**
+ * `title` and `description` are React nodes in the components:
+ * core does not depend on React, so the node type is a parameter.
+ */
 interface ToastOptions$1<N = unknown> {
-  action?: {
-    label: string;
-    onClick: () => void;
-  };
+  action?: ToastAction;
   description?: N;
   duration?: number;
   title: N;
@@ -2242,7 +2296,8 @@ interface ToastOptions$1<N = unknown> {
   /** Called once when the toast closes: by the user, the timeout, `dismissToast` or when a newer toast pushes it out */
   onDismiss?: () => void;
 }
-interface ToastOptions extends Omit<ToastOptions$1<ReactNode>, 'tone'> {
+type ToastNodeOptions = ToastOptions$1<ReactNode>;
+interface ToastOptions extends Omit<ToastNodeOptions, 'tone'> {
   tone?: Tone;
 }
 interface ToastFunction {
@@ -2252,7 +2307,8 @@ interface ToastFunction {
 /** Shows a toast and returns its id. `toast.dismiss(id)` closes it; it does nothing when it is already closed. */
 declare const toast: ToastFunction;
 declare function Toaster(): ReactElement;
-interface ToggleProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onChange'> {
+type ToggleButtonAttributes = ButtonHTMLAttributes<HTMLButtonElement>;
+interface ToggleProps extends Omit<ToggleButtonAttributes, 'onChange'> {
   defaultPressed?: boolean;
   icon?: IconName;
   pressed?: boolean;
@@ -2400,7 +2456,7 @@ interface XYPadProps {
   onChange?: (value: XYValue) => void;
 }
 declare function XYPad(props: XYPadProps): ReactElement;
-export { Accordion, type AccordionItem, type AccordionProps, ActionSheet, type ActionSheetAction, type ActionSheetProps, Agenda, type AgendaProps, Alert, AlertDialog, type AlertDialogProps, type AlertProps, type AlertRole, AppBar, type AppBarAction, type AppBarProps, AppShell, type AppShellProps, Avatar, type AvatarProps, type AvatarSize, Badge, type BadgeProps, Banner, type BannerProps, type BannerTone, BarChart, type BarChartProps, type BarSeries, BottomSheet, type BottomSheetProps, Breadcrumb, type BreadcrumbItem, type BreadcrumbProps, Button, type ButtonProps, type ButtonSize, type ButtonVariant, CalendarBox as Calendar, type CalendarProps, type CalendarWeekStart, Card, CardGrid, type CardGridProps, type CardProps, Carousel, type CarouselProps, ChannelStrip, type ChannelStripProps, type ChartThreshold, type ChartTone, type ChatAttachment, ChatComposerExport as ChatComposer, type ChatComposerActionContext, type ChatComposerActionProps, type ChatComposerComponent, type ChatComposerProps, type ChatComposerSlotProps, ChatMessageExport as ChatMessage, type ChatMessageActionsProps, type ChatMessageComponent, type ChatMessageData, type ChatMessageProps, type ChatStatus, ChatThread, type ChatThreadContext, type ChatThreadItem, type ChatThreadProps, CodeBlock, type CodeBlockProps, Command, CommandDialog, type CommandDialogProps, type CommandGroup, type CommandItem, type CommandProps, ContextMenu, type ContextMenuPosition, type ContextMenuProps, DataList, type DataListItem, type DataListProps, type DateRange, type DateRangePreset, DayView, type DayViewProps, Dialog, type DialogProps, type DialogSide, DownloadButton, type DownloadButtonProps, DropdownMenu, type DropdownMenuProps, EmptyState, type EmptyStateProps, Fader, type FaderProps, type FieldProps, type FieldState, type FileProgress, type FileProgressStatus, type FlowColumn, type FlowEdge, type FlowEdgeStyle, FlowGraph, type FlowGraphProps, type FlowLegendItem, type FlowNode, type FlowTone, FormExport as Form, type FormComponent, type FormErrorProps, type FormGroupAt, type FormGroupNames, type FormHelpers, type FormInitial, type FormInput, type FormKit, type FormLeafJson, type FormLeafSchema, type FormLeafValue, type FormListAddState, type FormListAt, type FormListItem, type FormListNames, type FormListOf, type FormLooseComponent, type FormLooseList, type FormLooseScope, type FormLooseScoped, type FormNames, type FormParts, type FormProps, type FormResetProps, type FormRuleBound, type FormRuleEmail, type FormRuleMessage, type FormRuleOption, type FormRulePattern, type FormRules, type FormSchema, type FormSchemaJson, type FormScopeOf, type FormScoped, type FormServerErrors, type FormState, type FormSubmitProps, type FormTypeMap, type FormTypeName, type FormTyped, type FormValidateResult, type FormValueAt, type FormValues, type FormValuesOf, type FormatVars, GridProvider, type GridProviderProps, type GridStringKey, type GridStrings, type GridStringsInput, Group, type GroupProps, HoldButton, type HoldButtonHow, type HoldButtonProps, type HoldButtonSize, type HoldButtonVariant, HoverCard, type HoverCardProps, Icon, IconButton, type IconButtonProps, type IconName, type IconProps, Input, type InputAffixProps, type InputBaseProps, InputCheckbox, type InputCheckboxProps, InputChoice, type InputChoiceOption, type InputChoiceProps, InputColor, type InputColorProps, InputCombobox, type InputComboboxProps, type InputCommonProps, InputDate, type InputDateProps, InputDateRange, type InputDateRangeProps, InputEmail, type InputEmailProps, InputFile, type InputFileMultipleProps, type InputFileNative, type InputFileOwnProps, type InputFileProps, type InputFileSingleProps, InputMask, type InputMaskName, type InputMaskProps, InputMultiSelect, type InputMultiSelectProps, type InputNamespace, InputNumber, type InputNumberProps, InputOTP, type InputOTPProps, type InputOption, InputPassword, type InputPasswordProps, InputPhoto, type InputPhotoCamera, type InputPhotoNative, type InputPhotoOwnProps, type InputPhotoProps, type InputProps, InputRadio, type InputRadioProps, InputSearch, type InputSearchProps, InputSelect, type InputSelectListProps, type InputSelectNativeProps, type InputSelectProps, type InputSize, InputSlider, type InputSliderProps, InputSwitch, type InputSwitchProps, InputTel, type InputTelProps, InputTextArea, type InputTextAreaProps, type InputTextNative, type InputTextProps, InputTime, type InputTimeProps, InputUrl, type InputUrlProps, InstallPrompt, type InstallPromptProps, Kanban, type KanbanColumn, type KanbanMove, type KanbanPosition, type KanbanProps, Knob, type KnobProps, type KnobSize, LineChart, type LineChartProps, type LinePoint, type LineSeries, List, type ListItem, type ListProps, type MaskDefinition, type MenuItem, Menubar, type MenubarMenu, type MenubarProps, Meter, type MeterProps, type MeterValue, MonthView, type MonthViewProps, type NavigationItem, type NavigationLink, NavigationMenu, type NavigationMenuProps, NotificationBell, type NotificationBellProps, NotificationCenter, type NotificationCenterProps, type NotificationItem, NotificationPrompt, type NotificationPromptProps, type NotificationPromptState, type NotificationTone, Pad, PadGrid, type PadGridProps, type PadProps, PageHeader, type PageHeaderProps, Pagination, type PaginationProps, type PixPayloadArgs, PixPayment, type PixPaymentProps, type PixPaymentStatus, Popover, type PopoverProps, Progress, type ProgressProps, type ProgressTone, type PwaInstallOutcome, type PwaPermission, type PwaPlatform, type PwaPushOptions, type PwaPushSubscription, QrCode, type QrCodeProps, type Register, type RegisteredMasks, Resizable, ResizablePanel, type ResizablePanelProps, type ResizableProps, type RowId, type ScheduleChange, type ScheduleDate, type ScheduleEvent, type ScheduleGridProps, type ScheduleResource, type ScheduleSlot, ScheduleToolbar, type ScheduleToolbarProps, type ScheduleViewName, type ScheduleWeekStart, SegmentedControl, type SegmentedControlProps, SendMatrix, type SendMatrixCell, type SendMatrixColumn, type SendMatrixProps, type SendMatrixRow, type SendMatrixValue, Separator, type SeparatorProps, Sheet, type SheetProps, Sidebar, type SidebarItem, type SidebarProps, type SidebarSection, Skeleton, type SkeletonProps, Sortable, type SortableLayout, type SortableProps, Sparkline, type SparklineProps, Spectrum, type SpectrumProps, Spinner, type SpinnerProps, type SpinnerSize, type StandardSchemaV1, type StandardSchemaV1Failure, type StandardSchemaV1Input, type StandardSchemaV1Issue, type StandardSchemaV1Output, type StandardSchemaV1PathSegment, type StandardSchemaV1Props, type StandardSchemaV1Result, type StandardSchemaV1Success, type StandardSchemaV1Types, Stat, type StatProps, type StatTrend, Stepper, type StepperProps, type StepperStep, TabBar, type TabBarItem, type TabBarProps, type TabItem, Table, type TableAlign, type TableColumn, type TableContext, type TableFilter, type TableFilterValue, type TableProps, type TableSort, TableToolbar, type TableToolbarProps, Tabs, type TabsProps, type TileItem, TilePicker, type TilePickerCheckboxProps, type TilePickerProps, type TilePickerRadioProps, Timeline, type TimelineItem, type TimelineProps, type TimelineStatus, type ToastOptions, Toaster, Toggle, ToggleGroup, type ToggleGroupProps, type ToggleItem, type ToggleProps, type Tone, Toolbar, type ToolbarProps, Tooltip, type TooltipProps, type Translate, Transport, type TransportControl, type TransportProps, type TransportSize, Tree, type TreeNode, type TreeProps, type UseFieldOptions, Waveform, type WaveformProps, type WaveformSelection, WeekView, type WeekViewProps, XYPad, type XYPadProps, type XYValue, gridFmt as fmt, gridStrings as strings, toast, useField, useForm };
+export { Accordion, type AccordionItem, type AccordionProps, ActionSheet, type ActionSheetAction, type ActionSheetProps, Agenda, type AgendaProps, Alert, AlertDialog, type AlertDialogProps, type AlertProps, type AlertRole, AppBar, type AppBarAction, type AppBarProps, AppShell, type AppShellProps, Avatar, type AvatarProps, type AvatarSize, Badge, type BadgeProps, Banner, type BannerProps, type BannerTone, BarChart, type BarChartProps, type BarSeries, BottomSheet, type BottomSheetProps, Breadcrumb, type BreadcrumbItem, type BreadcrumbProps, Button, type ButtonProps, type ButtonSize, type ButtonVariant, CalendarBox as Calendar, type CalendarProps, type CalendarWeekStart, Card, CardGrid, type CardGridProps, type CardProps, Carousel, type CarouselProps, ChannelStrip, type ChannelStripProps, type ChartThreshold, type ChartTone, type ChatAttachment, ChatComposerExport as ChatComposer, type ChatComposerActionContext, type ChatComposerActionProps, type ChatComposerComponent, type ChatComposerProps, type ChatComposerSlotProps, ChatMessageExport as ChatMessage, type ChatMessageActionsProps, type ChatMessageComponent, type ChatMessageData, type ChatMessageProps, type ChatStatus, ChatThread, type ChatThreadContext, type ChatThreadItem, type ChatThreadProps, CodeBlock, type CodeBlockProps, Command, CommandDialog, type CommandDialogProps, type CommandGroup, type CommandItem, type CommandProps, ContextMenu, type ContextMenuPosition, type ContextMenuProps, DataList, type DataListItem, type DataListProps, type DateRange, type DateRangePreset, DayView, type DayViewProps, Dialog, type DialogProps, type DialogSide, DownloadButton, type DownloadButtonProps, DropdownMenu, type DropdownMenuProps, EmptyState, type EmptyStateProps, Fader, type FaderProps, type FieldProps, type FieldState, type FileProgress, type FileProgressStatus, type FlowColumn, type FlowEdge, type FlowEdgeStyle, FlowGraph, type FlowGraphProps, type FlowLegendItem, type FlowNode, type FlowTone, FormExport as Form, type FormComponent, type FormErrorProps, type FormGroupAt, type FormGroupNames, type FormHelpers, type FormInitial, type FormInput, type FormKit, type FormLeafJson, type FormLeafSchema, type FormLeafValue, type FormListAddState, type FormListAt, type FormListItem, type FormListNames, type FormListOf, type FormLooseComponent, type FormLooseList, type FormLooseScope, type FormLooseScoped, type FormNames, type FormParts, type FormProps, type FormResetProps, type FormRuleBound, type FormRuleEmail, type FormRuleMessage, type FormRuleOption, type FormRulePattern, type FormRules, type FormSchema, type FormSchemaJson, type FormScopeOf, type FormScoped, type FormServerErrors, type FormState, type FormSubmitProps, type FormTypeMap, type FormTypeName, type FormTyped, type FormValidateResult, type FormValueAt, type FormValues, type FormValuesOf, type FormatVars, GridProvider, type GridProviderProps, type GridStringKey, type GridStrings, type GridStringsInput, Group, type GroupProps, HoldButton, type HoldButtonHow, type HoldButtonProps, type HoldButtonSize, type HoldButtonVariant, HoverCard, type HoverCardProps, Icon, IconButton, type IconButtonProps, type IconName, type IconProps, Input, type InputAffixProps, type InputBaseProps, InputCheckbox, type InputCheckboxProps, InputChoice, type InputChoiceOption, type InputChoiceProps, InputColor, type InputColorProps, InputCombobox, type InputComboboxProps, type InputCommonProps, InputDate, type InputDateProps, InputDateRange, type InputDateRangeProps, InputEmail, type InputEmailProps, InputFile, type InputFileMultipleProps, type InputFileNative, type InputFileOwnProps, type InputFileProps, type InputFileSingleProps, InputMask, type InputMaskName, type InputMaskProps, InputMultiSelect, type InputMultiSelectProps, type InputNamespace, InputNumber, type InputNumberProps, InputOTP, type InputOTPProps, type InputOption, InputPassword, type InputPasswordProps, InputPhoto, type InputPhotoCamera, type InputPhotoNative, type InputPhotoOwnProps, type InputPhotoProps, type InputProps, InputRadio, type InputRadioProps, InputSearch, type InputSearchProps, InputSelect, type InputSelectListProps, type InputSelectNativeProps, type InputSelectProps, type InputSize, InputSlider, type InputSliderProps, InputSwitch, type InputSwitchProps, InputTel, type InputTelProps, InputTextArea, type InputTextAreaProps, type InputTextNative, type InputTextProps, InputTime, type InputTimeProps, InputUrl, type InputUrlProps, InstallPrompt, type InstallPromptProps, Kanban, type KanbanColumn, type KanbanItem, type KanbanMove, type KanbanPosition, type KanbanProps, Knob, type KnobProps, type KnobSize, LineChart, type LineChartProps, type LinePoint, type LineSeries, List, type ListItem, type ListProps, type MaskDefinition, type MenuItem, Menubar, type MenubarMenu, type MenubarProps, Meter, type MeterProps, type MeterValue, MonthView, type MonthViewProps, type NavigationItem, type NavigationLink, NavigationMenu, type NavigationMenuProps, NotificationBell, type NotificationBellProps, NotificationCenter, type NotificationCenterProps, type NotificationFilter, type NotificationItem, NotificationPrompt, type NotificationPromptProps, type NotificationPromptState, type NotificationTime, type NotificationTone, Pad, PadGrid, type PadGridProps, type PadProps, PageHeader, type PageHeaderProps, Pagination, type PaginationProps, type PixPayloadArgs, PixPayment, type PixPaymentProps, type PixPaymentStatus, type PixPaymentTime, Popover, type PopoverProps, Progress, type ProgressProps, type ProgressTone, type PwaInstallOutcome, type PwaPermission, type PwaPlatform, type PwaPushOptions, type PwaPushSubscription, QrCode, type QrCodeProps, type Register, type RegisteredMasks, Resizable, ResizablePanel, type ResizablePanelProps, type ResizableProps, type RowId, type ScheduleChange, type ScheduleDate, type ScheduleEvent, type ScheduleGridProps, type ScheduleResource, type ScheduleSlot, ScheduleToolbar, type ScheduleToolbarProps, type ScheduleViewName, type ScheduleWeekStart, SegmentedControl, type SegmentedControlProps, SendMatrix, type SendMatrixCell, type SendMatrixColumn, type SendMatrixProps, type SendMatrixRow, type SendMatrixRowCells, type SendMatrixValue, Separator, type SeparatorProps, Sheet, type SheetProps, Sidebar, type SidebarItem, type SidebarProps, type SidebarSection, Skeleton, type SkeletonProps, Sortable, type SortableItem, type SortableLayout, type SortableProps, Sparkline, type SparklineProps, Spectrum, type SpectrumProps, Spinner, type SpinnerProps, type SpinnerSize, type StandardSchemaV1, type StandardSchemaV1Failure, type StandardSchemaV1Input, type StandardSchemaV1Issue, type StandardSchemaV1Output, type StandardSchemaV1PathSegment, type StandardSchemaV1Props, type StandardSchemaV1Result, type StandardSchemaV1Success, type StandardSchemaV1Types, Stat, type StatProps, type StatTrend, Stepper, type StepperProps, type StepperStep, TabBar, type TabBarItem, type TabBarProps, type TabItem, Table, type TableAlign, type TableColumn, type TableContext, type TableFilter, type TableFilterValue, type TableProps, type TableSort, TableToolbar, type TableToolbarProps, Tabs, type TabsProps, type TileItem, TilePicker, type TilePickerCheckboxProps, type TilePickerProps, type TilePickerRadioProps, Timeline, type TimelineItem, type TimelineProps, type TimelineStatus, type ToastOptions, Toaster, Toggle, ToggleGroup, type ToggleGroupProps, type ToggleItem, type ToggleProps, type Tone, Toolbar, type ToolbarProps, Tooltip, type TooltipProps, type Translate, Transport, type TransportControl, type TransportProps, type TransportSize, Tree, type TreeNode, type TreeProps, type UseFieldOptions, Waveform, type WaveformProps, type WaveformSelection, WeekView, type WeekViewProps, XYPad, type XYPadProps, type XYValue, gridFmt as fmt, gridStrings as strings, toast, useField, useForm };
 
 declare global {
   interface Window {

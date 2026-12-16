@@ -45,7 +45,7 @@ function Banner(props: BannerProps): ReactElement | null {
   } = props
   const tone = toneProp || 'neutral'
   const t = useT()
-  const [hidden, setHidden] = useState(false)
+  const [isHidden, setHidden] = useState(false)
   const isDanger = tone === 'danger'
   const isWarning = tone === 'warning'
   const isUrgent = isDanger || isWarning
@@ -55,7 +55,7 @@ function Banner(props: BannerProps): ReactElement | null {
     onDismiss?.()
   }
 
-  if (hidden) {
+  if (isHidden) {
     return null
   }
 

@@ -16,7 +16,11 @@ import type {
   ReactNode
 } from 'react'
 
-export interface KanbanColumn<Item extends { id: RowId }> {
+export interface KanbanItem {
+  id: RowId
+}
+
+export interface KanbanColumn<Item extends KanbanItem> {
   id: RowId
   items: Item[]
   limit?: number
@@ -34,7 +38,7 @@ export interface KanbanMove {
   to: KanbanPosition
 }
 
-export interface KanbanProps<Item extends { id: RowId }> {
+export interface KanbanProps<Item extends KanbanItem> {
   cardLabel?: (item: Item) => string
   className?: string
   columns?: KanbanColumn<Item>[]
@@ -53,16 +57,16 @@ interface KanbanPoint {
 
 interface KanbanPointer extends KanbanDrag {
   height: number
-  kb?: false
-  offX: number
-  offY: number
+  isKeyboard?: false
+  offsetX: number
+  offsetY: number
   width: number
   x: number
   y: number
 }
 
 interface KanbanKeyboard extends KanbanDrag {
-  kb: true
+  isKeyboard: true
 }
 
 interface KanbanLocation {
@@ -71,6 +75,12 @@ interface KanbanLocation {
 }
 
 type KanbanState = KanbanPointer | KanbanKeyboard
+
+type KanbanColumns<Item extends KanbanItem> = KanbanColumn<Item>[]
+
+type KanbanElementMap = Record<string, HTMLElement>
+
+type KanbanPointMap = Record<string, KanbanPoint>
 
 const KANBAN_ZONE = 48
 
@@ -84,7 +94,7 @@ interface KanbanLabelSource {
   title?: unknown
 }
 
-function getKanbanLabel(item: { id: RowId }): string {
+function getKanbanLabel(item: KanbanItem): string {
   const source: KanbanLabelSource = item
 
   return String(source.title || source.label || source.id)
@@ -114,7 +124,7 @@ function getKanbanStep(key: string, backKey: string, forwardKey: string): number
   return 0
 }
 
-function Kanban<Item extends { id: RowId }>(props: KanbanProps<Item>): ReactElement {
+function Kanban<Item extends KanbanItem>(props: KanbanProps<Item>): ReactElement {
   const {
     cardLabel,
     className,
@@ -129,15 +139,15 @@ function Kanban<Item extends { id: RowId }>(props: KanbanProps<Item>): ReactElem
   const defaultColumns = defaultColumnsProp || []
   const hasHandle = Boolean(handleProp)
   const t = useT()
-  const [columns, setColumns] = useControlled<KanbanColumn<Item>[]>(columnsProp, defaultColumns)
-  const auto = useId()
+  const [columns, setColumns] = useControlled<KanbanColumns<Item>>(columnsProp, defaultColumns)
+  const baseId = useId()
   const [drag, setDrag] = useState<KanbanState | null>(null)
   const [message, setMessage] = useState('')
   const boardRef = useRef<HTMLDivElement>(null)
   const columnRefs = useRef<HTMLElement[]>([])
   const listRefs = useRef<HTMLElement[]>([])
-  const itemRefs = useRef<Record<string, HTMLElement>>({})
-  const previousRef = useRef<Record<string, KanbanPoint>>({})
+  const itemRefs = useRef<KanbanElementMap>({})
+  const previousRef = useRef<KanbanPointMap>({})
   const latestRef = useRef<KanbanPointer | null>(null)
   const focusIdRef = useRef<RowId | null>(null)
   const getName = cardLabel || getKanbanLabel
@@ -154,27 +164,27 @@ function Kanban<Item extends { id: RowId }>(props: KanbanProps<Item>): ReactElem
     }
 
     const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const next: Record<string, KanbanPoint> = {}
+    const next: KanbanPointMap = {}
     const boardBox = board.getBoundingClientRect()
     const scrollY = window.scrollY
 
     for (const [id, element] of Object.entries(itemRefs.current)) {
       const box = element.getBoundingClientRect()
-      const isDragged = Boolean(drag && !drag.kb && String(drag.id) === id)
+      const isDragged = Boolean(drag && !drag.isKeyboard && String(drag.id) === id)
 
       next[id] = {
         x: box.left - boardBox.left + board.scrollLeft,
         y: box.top + scrollY
       }
 
-      const old = previousRef.current[id]
+      const previousPoint = previousRef.current[id]
 
-      if (!old || isReduced || isDragged) {
+      if (!previousPoint || isReduced || isDragged) {
         continue
       }
 
-      const deltaX = old.x - next[id].x
-      const deltaY = old.y - next[id].y
+      const deltaX = previousPoint.x - next[id].x
+      const deltaY = previousPoint.y - next[id].y
 
       if (!deltaX && !deltaY) {
         continue
@@ -258,7 +268,10 @@ function Kanban<Item extends { id: RowId }>(props: KanbanProps<Item>): ReactElem
       index: result.over
     }
 
-    if (result.fromCol === result.col && result.fromIdx === result.over) {
+    const isSameColumn = result.fromCol === result.col
+    const isSameIndex = result.fromIdx === result.over
+
+    if (isSameColumn && isSameIndex) {
       setMessage(t('sortable.dropped', { name: getName(item) }))
 
       return
@@ -312,16 +325,16 @@ function Kanban<Item extends { id: RowId }>(props: KanbanProps<Item>): ReactElem
     let lastPoint: KanbanPoint | null = null
 
     function update(x: number, y: number): void {
-      const location = locate(item.id, x, y)
+      const dropLocation = locate(item.id, x, y)
       const next: KanbanPointer = {
-        col: location.column,
+        col: dropLocation.column,
         fromCol: columnIndex,
         fromIdx: index,
         height: cardBox.height,
         id: item.id,
-        offX: startX - cardBox.left,
-        offY: startY - cardBox.top,
-        over: location.over,
+        offsetX: startX - cardBox.left,
+        offsetY: startY - cardBox.top,
+        over: dropLocation.over,
         width: cardBox.width,
         x,
         y
@@ -376,7 +389,7 @@ function Kanban<Item extends { id: RowId }>(props: KanbanProps<Item>): ReactElem
 
       if (!hold.armed) {
         if (hold.slipped(moveEvent)) {
-          stop()
+          stopDrag()
         }
 
         return
@@ -394,7 +407,7 @@ function Kanban<Item extends { id: RowId }>(props: KanbanProps<Item>): ReactElem
         // A card that changes column is remounted; capture on the board so touch keeps sending events.
         const board = boardRef.current
 
-        if (board && board.setPointerCapture) {
+        if (board?.setPointerCapture) {
           board.setPointerCapture(pointerId)
         }
 
@@ -414,7 +427,7 @@ function Kanban<Item extends { id: RowId }>(props: KanbanProps<Item>): ReactElem
       }
     }
 
-    function stop(): void {
+    function stopDrag(): void {
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
       window.removeEventListener('pointercancel', onUp)
@@ -430,7 +443,7 @@ function Kanban<Item extends { id: RowId }>(props: KanbanProps<Item>): ReactElem
         return
       }
 
-      stop()
+      stopDrag()
       document.body.classList.remove('gds-dragging')
 
       if (!isStarted) {
@@ -469,7 +482,10 @@ function Kanban<Item extends { id: RowId }>(props: KanbanProps<Item>): ReactElem
   ): void {
     const current = drag
 
-    if (event.key === ' ' || event.key === 'Enter') {
+    const isActivateKey = event.key === ' ' || event.key === 'Enter'
+    const isCancelKey = event.key === 'Escape' || event.key === 'Tab'
+
+    if (isActivateKey) {
       if (event.target !== event.currentTarget) {
         return
       }
@@ -477,7 +493,7 @@ function Kanban<Item extends { id: RowId }>(props: KanbanProps<Item>): ReactElem
       event.preventDefault()
       focusIdRef.current = item.id
 
-      if (current && current.kb) {
+      if (current?.isKeyboard) {
         commit(current, item)
         setDrag(null)
       } else {
@@ -486,7 +502,7 @@ function Kanban<Item extends { id: RowId }>(props: KanbanProps<Item>): ReactElem
           fromCol: columnIndex,
           fromIdx: index,
           id: item.id,
-          kb: true,
+          isKeyboard: true,
           over: index
         })
         setMessage(t('kanban.pickedKeyboard', {
@@ -500,11 +516,11 @@ function Kanban<Item extends { id: RowId }>(props: KanbanProps<Item>): ReactElem
       return
     }
 
-    if (!current || !current.kb) {
+    if (!current?.isKeyboard) {
       return
     }
 
-    if (event.key === 'Escape' || event.key === 'Tab') {
+    if (isCancelKey) {
       if (event.key === 'Escape') {
         event.preventDefault()
         focusIdRef.current = item.id
@@ -527,8 +543,15 @@ function Kanban<Item extends { id: RowId }>(props: KanbanProps<Item>): ReactElem
 
     const column = Math.max(0, Math.min(columns.length - 1, current.col + columnStep))
     const isSameColumn = column === current.col
-    const size = view[column].length - (isSameColumn ? 1 : 0)
-    const target = isSameColumn ? current.over + rowStep : Math.min(current.over, size)
+    const columnLength = view[column].length
+    let size = columnLength
+    let target = Math.min(current.over, size)
+
+    if (isSameColumn) {
+      size = columnLength - 1
+      target = current.over + rowStep
+    }
+
     const over = Math.max(0, Math.min(size, target))
 
     if (isSameColumn && over === current.over) {
@@ -571,7 +594,7 @@ function Kanban<Item extends { id: RowId }>(props: KanbanProps<Item>): ReactElem
     let stateClass = ''
 
     if (activeDrag) {
-      stateClass = activeDrag.kb ? 'is-lifted' : 'is-placeholder'
+      stateClass = activeDrag.isKeyboard ? 'is-lifted' : 'is-placeholder'
     }
 
     function setRef(element: HTMLLIElement | null): void {
@@ -591,8 +614,8 @@ function Kanban<Item extends { id: RowId }>(props: KanbanProps<Item>): ReactElem
     }
 
     const handlers = {
-      'aria-describedby': auto + 'help',
-      'aria-pressed': activeDrag?.kb ? true : undefined,
+      'aria-describedby': baseId + 'help',
+      'aria-pressed': activeDrag?.isKeyboard ? true : undefined,
       'aria-roledescription': t('kanban.card'),
       tabIndex: isDisabled ? -1 : 0,
       onKeyDown,
@@ -681,7 +704,7 @@ function Kanban<Item extends { id: RowId }>(props: KanbanProps<Item>): ReactElem
 
   let pointerDrag: KanbanPointer | null = null
 
-  if (drag && !drag.kb) {
+  if (drag && !drag.isKeyboard) {
     pointerDrag = drag
   }
 
@@ -690,7 +713,7 @@ function Kanban<Item extends { id: RowId }>(props: KanbanProps<Item>): ReactElem
   return h('div', { className: cx('gds-kanban', className) },
     h('p', {
       className: 'gds-sr',
-      id: auto + 'help'
+      id: baseId + 'help'
     },
       t('kanban.help')
     ),
@@ -705,8 +728,8 @@ function Kanban<Item extends { id: RowId }>(props: KanbanProps<Item>): ReactElem
       className: 'gds-sort-ghost',
       style: {
         height: pointerDrag.height,
-        left: pointerDrag.x - pointerDrag.offX,
-        top: pointerDrag.y - pointerDrag.offY,
+        left: pointerDrag.x - pointerDrag.offsetX,
+        top: pointerDrag.y - pointerDrag.offsetY,
         width: pointerDrag.width
       }
     },

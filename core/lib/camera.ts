@@ -4,35 +4,60 @@ export function cameraConstraints(camera?: string | null): MediaStreamConstraint
   if (camera === 'front') {
     return {
       audio: false,
-      video: { facingMode: { ideal: 'user' } }
+      video: {
+        facingMode: {
+          ideal: 'user'
+        }
+      }
     }
   }
 
-  if (camera === 'back' || !camera) {
+  const isBack = camera === 'back'
+  const hasNoCamera = !camera
+
+  if (isBack || hasNoCamera) {
     return {
       audio: false,
-      video: { facingMode: { ideal: 'environment' } }
+      video: {
+        facingMode: {
+          ideal: 'environment'
+        }
+      }
     }
   }
 
   return {
     audio: false,
-    video: { deviceId: { exact: camera } }
+    video: {
+      deviceId: {
+        exact: camera
+      }
+    }
   }
 }
 
 export function cameraError(error: unknown, isCustom?: boolean): GridStringKey {
-  const name = typeof error === 'object' && error !== null && 'name' in error ? error.name : undefined
+  const isObject = typeof error === 'object' && error !== null
+  const hasName = isObject && 'name' in error
+  let name: unknown
 
-  if (name === 'NotAllowedError' || name === 'SecurityError') {
+  if (hasName) {
+    name = error.name
+  }
+
+  const isDenied = name === 'NotAllowedError' || name === 'SecurityError'
+  const isBusy = name === 'NotReadableError' || name === 'TrackStartError' || name === 'AbortError'
+  const isMissing = name === 'OverconstrainedError' || name === 'NotFoundError' || name === 'DevicesNotFoundError'
+
+  if (isDenied) {
     return 'photo.denied'
   }
 
-  if (name === 'NotReadableError' || name === 'TrackStartError' || name === 'AbortError') {
+  if (isBusy) {
     return 'photo.busy'
   }
 
-  if (name === 'OverconstrainedError' || name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+  if (isMissing) {
     return isCustom ? 'photo.gone' : 'photo.noCamera'
   }
 

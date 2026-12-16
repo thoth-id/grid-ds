@@ -11,16 +11,14 @@ import {
   inputLockKeys,
   inputWrap
 } from '../../shared/input'
-import type { InputBaseProps } from '../../shared/input'
+import type { InputBaseProps, InputComponent } from '../../shared/input'
 import { h, useId } from '../../shared/react'
 import type {
   ForwardedRef,
-  ForwardRefExoticComponent,
   HTMLAttributes,
   KeyboardEvent,
   ReactElement,
-  ReactNode,
-  RefAttributes
+  ReactNode
 } from 'react'
 
 export interface InputRadioOwnProps {
@@ -30,17 +28,21 @@ export interface InputRadioOwnProps {
   orientation?: 'horizontal' | 'vertical'
 }
 
+type InputRadioNative = HTMLAttributes<HTMLFieldSetElement>
+
 export type InputRadioProps = InputBaseProps<
   string | null,
   HTMLInputElement,
   InputRadioOwnProps,
-  HTMLAttributes<HTMLFieldSetElement>
+  InputRadioNative
 >
 
 // The helpers type the native props and events by the element of the ref, so
 // the fieldset is typed as that element too.
+type InputRadioHostNative = HTMLAttributes<HTMLInputElement>
+
 type InputRadioHost = Omit<InputRadioProps, 'nativeProps'> & {
-  nativeProps?: HTMLAttributes<HTMLInputElement>
+  nativeProps?: InputRadioHostNative
 }
 
 function InputRadioField(
@@ -79,6 +81,7 @@ function InputRadioField(
 
   function renderOption(option: InputOption, index: number): ReactElement {
     const isDisabled = option.disabled || disabled
+    const isStop = index === stop
 
     function onChange(): void {
       if (isFrozen) {
@@ -94,8 +97,8 @@ function InputRadioField(
       className: cx('gds-check', isDisabled && 'is-disabled')
     },
       h('input', {
-        ref: index === stop ? ref : undefined,
-        autoFocus: index === stop ? autoFocus : undefined,
+        ref: isStop ? ref : undefined,
+        autoFocus: isStop ? autoFocus : undefined,
         checked: value === option.value,
         className: 'gds-check-input',
         disabled: isDisabled || undefined,
@@ -112,7 +115,7 @@ function InputRadioField(
     )
   }
 
-  const group = h<HTMLAttributes<HTMLInputElement>, HTMLInputElement>('fieldset', {
+  const group = h<InputRadioHostNative, HTMLInputElement>('fieldset', {
     ...inputGroupAttrs(props, id),
     'aria-readonly': locked || undefined,
     'aria-required': required || undefined,
@@ -136,7 +139,7 @@ const InputRadio = inputField<string | null, HTMLInputElement, InputRadioHost>(
     empty: null,
     pick: true
   }
-) as ForwardRefExoticComponent<InputRadioProps & RefAttributes<HTMLInputElement>>
+) as InputComponent<InputRadioProps, HTMLInputElement>
 
 Input.Radio = InputRadio
 

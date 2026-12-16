@@ -12,18 +12,21 @@ export const OVERLAY_FOCUSABLE = [
 
 type Inertable = Element & { inert?: boolean }
 
-const OVERLAY_INERT_STATE = new WeakMap<Element, { n: number; was: boolean | undefined }>()
+interface OverlayInertState {
+  count: number
+  was: boolean | undefined
+}
+
+const OVERLAY_INERT_STATE = new WeakMap<Element, OverlayInertState>()
 
 export function overlayChain<E extends { defaultPrevented: boolean }>(
   trigger: { props: { onClick?: (event: E) => void } },
   run: () => void
 ): (event: E) => void {
   function onClick(event: E): void {
-    if (trigger.props.onClick) {
-      trigger.props.onClick(event)
-    }
+    trigger.props.onClick?.(event)
 
-    if (!event || !event.defaultPrevented) {
+    if (!event?.defaultPrevented) {
       run()
     }
   }
@@ -31,14 +34,14 @@ export function overlayChain<E extends { defaultPrevented: boolean }>(
   return onClick
 }
 
-function overlayFocusables(panel: HTMLElement): HTMLElement[] {
+function getOverlayFocusables(panel: HTMLElement): HTMLElement[] {
   return Array.from(panel.querySelectorAll<HTMLElement>(OVERLAY_FOCUSABLE)).filter((element) => {
     return !element.closest('[inert], [hidden]') && element.getClientRects().length > 0
   })
 }
 
 export function overlayTrap(event: { shiftKey: boolean; preventDefault(): void }, panel: HTMLElement): void {
-  const focusables = overlayFocusables(panel)
+  const focusables = getOverlayFocusables(panel)
   const active = document.activeElement
 
   if (!focusables.length) {
@@ -54,10 +57,13 @@ export function overlayTrap(event: { shiftKey: boolean; preventDefault(): void }
   const isPanel = active === panel
   const isLast = active === last
 
-  if (event.shiftKey && (isFirst || isPanel)) {
+  const isBackwardWrap = event.shiftKey && (isFirst || isPanel)
+  const isForwardWrap = !event.shiftKey && isLast
+
+  if (isBackwardWrap) {
     event.preventDefault()
     last.focus()
-  } else if (!event.shiftKey && isLast) {
+  } else if (isForwardWrap) {
     event.preventDefault()
     first.focus()
   }
@@ -87,10 +93,10 @@ export function overlayInert(root: Node | null): () => void {
     const state = OVERLAY_INERT_STATE.get(element)
 
     if (state) {
-      state.n++
+      state.count++
     } else {
       OVERLAY_INERT_STATE.set(element, {
-        n: 1,
+        count: 1,
         was: element.inert
       })
       element.inert = true
@@ -107,9 +113,9 @@ export function overlayInert(root: Node | null): () => void {
         continue
       }
 
-      state.n--
+      state.count--
 
-      if (state.n === 0) {
+      if (state.count === 0) {
         OVERLAY_INERT_STATE.delete(element)
         element.inert = state.was
       }

@@ -1,8 +1,8 @@
 import { Input } from '../Input/Input'
 import { useT } from '../../shared/i18n'
 import { inputField, inputText } from '../../shared/input'
-import type { InputAffixProps, InputTextNative, InputTextProps } from '../../shared/input'
-import type { ForwardedRef, ForwardRefExoticComponent, ReactElement, RefAttributes } from 'react'
+import type { InputAffixProps, InputTextNative, InputTextProps, InputComponent } from '../../shared/input'
+import type { ForwardedRef, ReactElement } from 'react'
 
 export type InputUrlProps = InputTextProps<HTMLInputElement, InputAffixProps, InputTextNative>
 
@@ -28,7 +28,7 @@ function InputUrlField(
   })
 }
 
-const InputUrl: ForwardRefExoticComponent<InputUrlProps & RefAttributes<HTMLInputElement>> =
+const InputUrl: InputComponent<InputUrlProps, HTMLInputElement> =
   inputField<string, HTMLInputElement, InputUrlProps>(InputUrlField, { empty: '' })
 
 Input.Url = InputUrl

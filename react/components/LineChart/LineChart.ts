@@ -6,6 +6,7 @@ import {
   chartsStyle,
   chartsTicks
 } from '../../../core/lib/charts'
+import type { GridStringKey } from '../../../core/lib/i18n'
 import { cx } from '../../../core/lib/utils'
 import { chartsLegend, chartsTable, chartsThresholds, chartsTip, chartsWidth } from '../../shared/charts'
 import { useLocale, useT } from '../../shared/i18n'
@@ -45,7 +46,7 @@ export interface LineChartProps {
 
 interface LineTick {
   label: string
-  t: number
+  value: number
 }
 
 const LINE_MARGIN_BOTTOM = 26
@@ -74,12 +75,15 @@ function getLineAnchor(
   index: number,
   position: number,
   label: string,
-  x0: number,
+  plotLeft: number,
   width: number
 ): 'end' | 'middle' | 'start' {
   const half = label.length * 3.6
 
-  if (index === 0 && position - half < x0 - 8) {
+  const isFirst = index === 0
+  const isBeforeLeft = position - half < plotLeft - 8
+
+  if (isFirst && isBeforeLeft) {
     return 'start'
   }
 
@@ -122,7 +126,7 @@ function LineChart(props: LineChartProps): ReactElement {
   const formatAxis = axisFormat || formatValue
   const hasData = series.length > 0 && series[0].data.length > 0
   const isDate = hasData && typeof series[0].data[0].x === 'string'
-  const xs: number[] = []
+  const xValues: number[] = []
   const seen: Record<number, boolean> = {}
 
   for (const item of series) {
@@ -131,14 +135,14 @@ function LineChart(props: LineChartProps): ReactElement {
 
       if (!seen[value]) {
         seen[value] = true
-        xs.push(value)
+        xValues.push(value)
       }
     }
   }
 
-  xs.sort((first, second) => first - second)
+  xValues.sort((first, second) => first - second)
 
-  const count = xs.length
+  const count = xValues.length
   const lookup = series.map((item) => {
     const values: Record<number, number> = {}
 
@@ -148,57 +152,60 @@ function LineChart(props: LineChartProps): ReactElement {
 
     return values
   })
-  const ys: number[] = []
+  const yValues: number[] = []
 
   for (const item of series) {
     for (const point of item.data) {
-      ys.push(point.y)
+      yValues.push(point.y)
     }
   }
 
   for (const threshold of thresholds) {
-    ys.push(threshold.value)
+    yValues.push(threshold.value)
   }
 
-  if (yMin !== undefined && yMin !== null) {
-    ys.push(yMin)
+  const hasYMin = yMin !== undefined && yMin !== null
+  const hasYMax = yMax !== undefined && yMax !== null
+
+  if (hasYMin) {
+    yValues.push(yMin)
   }
 
-  if (yMax !== undefined && yMax !== null) {
-    ys.push(yMax)
+  if (hasYMax) {
+    yValues.push(yMax)
   }
 
   const plotHeight = chartHeight - LINE_MARGIN_TOP - LINE_MARGIN_BOTTOM
   const tickCount = Math.max(3, Math.min(6, Math.floor(plotHeight / 44) + 1))
-  const axis = chartsTicks(Math.min(...ys), Math.max(...ys), tickCount)
+  const axis = chartsTicks(Math.min(...yValues), Math.max(...yValues), tickCount)
   let tickWidth = 0
 
   for (const tick of axis.ticks) {
     tickWidth = Math.max(tickWidth, formatAxis(tick).length)
   }
 
-  const x0 = tickWidth * 7.2 + 14
-  const x1 = width - LINE_MARGIN_RIGHT
-  const y0 = LINE_MARGIN_TOP
-  const y1 = chartHeight - LINE_MARGIN_BOTTOM
-  const xLow = xs[0]
-  const xHigh = xs[count - 1]
+  const plotLeft = tickWidth * 7.2 + 14
+  const plotRight = width - LINE_MARGIN_RIGHT
+  const plotTop = LINE_MARGIN_TOP
+  const plotBottom = chartHeight - LINE_MARGIN_BOTTOM
+  const xLow = xValues[0]
+  const xHigh = xValues[count - 1]
   const xSpan = xHigh - xLow || 1
   const active = getLineActive(isClosed, hover, focus)
   const title = label || t('charts.line')
   const focusIndex = focus ?? 0
   const seriesNames = series.map((item) => item.name)
 
-  function px(value: number): number {
+  function getPlotX(value: number): number {
     if (count < 2) {
-      return (x0 + x1) / 2
+      return (plotLeft + plotRight) / 2
     }
 
-    return x0 + (value - xLow) / xSpan * (x1 - x0)
+    return plotLeft + (value - xLow) / xSpan * (plotRight - plotLeft)
   }
 
-  function py(value: number): number {
-    return y1 - (value - axis.lo) / (axis.hi - axis.lo) * (y1 - y0)
+  function getPlotY(value: number): number {
+    return plotBottom - (value - axis.lo) / (axis.hi - axis.lo) * (plotBottom - plotTop)
   }
 
   function formatDefaultX(value: number, isFull?: boolean): string {
@@ -223,19 +230,33 @@ function LineChart(props: LineChartProps): ReactElement {
   }
 
   const formatX = xFormat || formatDefaultX
-  const summary = t(series.length === 1 ? 'charts.lineSummary' : 'charts.lineSummaryMulti', {
+  let summaryKey: GridStringKey = 'charts.lineSummaryMulti'
+  let fromText = ''
+  let toText = ''
+
+  if (series.length === 1) {
+    summaryKey = 'charts.lineSummary'
+  }
+
+  if (count) {
+    fromText = formatX(xLow, true)
+    toText = formatX(xHigh, true)
+  }
+
+  const summary = t(summaryKey, {
     count: series.length,
-    from: count ? formatX(xLow, true) : '',
+    from: fromText,
     label: title,
     n: count,
     names: seriesNames.join(', '),
-    to: count ? formatX(xHigh, true) : ''
+    to: toText
   })
 
   function formatPoint(seriesIndex: number, x: number): string {
     const value: number | undefined = lookup[seriesIndex][x]
+    const hasValue = value !== undefined && value !== null
 
-    if (value === undefined || value === null) {
+    if (!hasValue) {
       return '-'
     }
 
@@ -252,7 +273,10 @@ function LineChart(props: LineChartProps): ReactElement {
 
     const next = chartsKey(event, index, count)
 
-    if (next !== null && next !== index) {
+    const hasNext = next !== null
+    const isOtherPoint = next !== index
+
+    if (hasNext && isOtherPoint) {
       setIsClosed(false)
       pointRefs.current[next]?.focus()
     }
@@ -266,34 +290,39 @@ function LineChart(props: LineChartProps): ReactElement {
 
   function getXTicks(): LineTick[] {
     if (isDate) {
-      return chartsDateTicks(xLow, xHigh, Math.max(2, Math.floor((x1 - x0) / 88)), locale)
+      const dateTicks = chartsDateTicks(xLow, xHigh, Math.max(2, Math.floor((plotRight - plotLeft) / 88)), locale)
+
+      return dateTicks.map((tick) => ({
+        label: tick.label,
+        value: tick.t
+      }))
     }
 
-    const xAxis = chartsTicks(xLow, xHigh, Math.max(2, Math.min(8, Math.floor((x1 - x0) / 72))))
+    const xAxis = chartsTicks(xLow, xHigh, Math.max(2, Math.min(8, Math.floor((plotRight - plotLeft) / 72))))
 
     return xAxis.ticks
       .filter((tick) => tick >= xLow && tick <= xHigh)
       .map((tick) => ({
         label: formatX(tick),
-        t: tick
+        value: tick
       }))
   }
 
   function renderGridLine(tick: number): ReactElement {
-    const position = py(tick)
+    const position = getPlotY(tick)
 
     return h('g', { key: 'g' + tick },
       h('line', {
         className: 'gds-chart-grid',
-        x1: x0,
-        x2: x1,
+        x1: plotLeft,
+        x2: plotRight,
         y1: position,
         y2: position
       }),
       h('text', {
         className: 'gds-chart-tick',
         textAnchor: 'end',
-        x: x0 - 8,
+        x: plotLeft - 8,
         y: position + 4
       },
         formatAxis(tick)
@@ -302,14 +331,14 @@ function LineChart(props: LineChartProps): ReactElement {
   }
 
   function renderXLabel(tick: LineTick, index: number): ReactElement {
-    const position = px(tick.t)
+    const position = getPlotX(tick.value)
 
     return h('text', {
       key: 'x' + index,
       className: 'gds-chart-tick',
-      textAnchor: getLineAnchor(index, position, tick.label, x0, width),
+      textAnchor: getLineAnchor(index, position, tick.label, plotLeft, width),
       x: position,
-      y: y1 + 16
+      y: plotBottom + 16
     },
       tick.label
     )
@@ -318,11 +347,11 @@ function LineChart(props: LineChartProps): ReactElement {
   function renderLine(item: LineSeries, seriesIndex: number): ReactElement {
     const style = chartsStyle(seriesIndex)
     const points = item.data.slice().sort((first, second) => chartsPoint(first.x) - chartsPoint(second.x))
-    const d = points
+    const pathData = points
       .map((point, index) => {
         const command = index === 0 ? 'M' : 'L'
 
-        return command + px(chartsPoint(point.x)).toFixed(1) + ' ' + py(point.y).toFixed(1)
+        return command + getPlotX(chartsPoint(point.x)).toFixed(1) + ' ' + getPlotY(point.y).toFixed(1)
       })
       .join('')
 
@@ -332,15 +361,15 @@ function LineChart(props: LineChartProps): ReactElement {
         fill: style.c,
         height: 4,
         width: 4,
-        x: px(chartsPoint(point.x)) - 2,
-        y: py(point.y) - 2
+        x: getPlotX(chartsPoint(point.x)) - 2,
+        y: getPlotY(point.y) - 2
       })
     }
 
     return h('g', { key: 's' + seriesIndex },
       h('path', {
         className: 'gds-chart-line',
-        d,
+        d: pathData,
         stroke: style.c,
         strokeDasharray: style.d || undefined
       }),
@@ -349,9 +378,10 @@ function LineChart(props: LineChartProps): ReactElement {
   }
 
   function renderCrossMarker(index: number, seriesIndex: number): ReactElement | null {
-    const value: number | undefined = lookup[seriesIndex][xs[index]]
+    const value: number | undefined = lookup[seriesIndex][xValues[index]]
+    const hasValue = value !== undefined && value !== null
 
-    if (value === undefined || value === null) {
+    if (!hasValue) {
       return null
     }
 
@@ -362,21 +392,21 @@ function LineChart(props: LineChartProps): ReactElement {
       stroke: chartsStyle(seriesIndex).c,
       strokeWidth: 2,
       width: 8,
-      x: px(xs[index]) - 4,
-      y: py(value) - 4
+      x: getPlotX(xValues[index]) - 4,
+      y: getPlotY(value) - 4
     })
   }
 
   function renderCross(index: number): ReactElement {
-    const x = px(xs[index])
+    const crossX = getPlotX(xValues[index])
 
     return h('g', { key: 'cross' },
       h('line', {
         className: 'gds-chart-cross',
-        x1: x,
-        x2: x,
-        y1: y0,
-        y2: y1
+        x1: crossX,
+        x2: crossX,
+        y1: plotTop,
+        y2: plotBottom
       }),
       series.map((_, seriesIndex) => renderCrossMarker(index, seriesIndex))
     )
@@ -386,17 +416,17 @@ function LineChart(props: LineChartProps): ReactElement {
     const rows = series.map((item, seriesIndex) => ({
       i: seriesIndex,
       name: item.name,
-      value: formatPoint(seriesIndex, xs[index])
+      value: formatPoint(seriesIndex, xValues[index])
     }))
-    const tipTitle = formatX(xs[index], true)
+    const tipTitle = formatX(xValues[index], true)
 
-    return chartsTip(tipTitle, rows, px(xs[index]), y0, width, 'line')
+    return chartsTip(tipTitle, rows, getPlotX(xValues[index]), plotTop, width, 'line')
   }
 
   function renderHit(value: number, index: number): ReactElement {
-    const bandWidth = count < 2 ? x1 - x0 : (x1 - x0) / (count - 1)
-    const left = Math.max(x0 - 4, px(value) - bandWidth / 2)
-    const right = Math.min(x1 + 4, px(value) + bandWidth / 2)
+    const bandWidth = count < 2 ? plotRight - plotLeft : (plotRight - plotLeft) / (count - 1)
+    const left = Math.max(plotLeft - 4, getPlotX(value) - bandWidth / 2)
+    const right = Math.min(plotRight + 4, getPlotX(value) + bandWidth / 2)
     const values = series.map((item, seriesIndex) => item.name + ' ' + formatPoint(seriesIndex, value))
 
     function setRef(element: HTMLDivElement | null): void {
@@ -428,9 +458,9 @@ function LineChart(props: LineChartProps): ReactElement {
       className: 'gds-chart-focus gds-chart-focus--col',
       role: 'img',
       style: {
-        height: y1 - y0,
+        height: plotBottom - plotTop,
         left,
-        top: y0,
+        top: plotTop,
         width: right - left
       },
       tabIndex: index === focusIndex ? 0 : -1,
@@ -462,14 +492,14 @@ function LineChart(props: LineChartProps): ReactElement {
       xTicks.map(renderXLabel),
       h('line', {
         className: 'gds-chart-axis',
-        x1: x0,
-        x2: x1,
-        y1,
-        y2: y1
+        x1: plotLeft,
+        x2: plotRight,
+        y1: plotBottom,
+        y2: plotBottom
       }),
-      chartsThresholds(thresholds, py, false, x0, x1, y0, y1, formatValue),
+      chartsThresholds(thresholds, getPlotY, false, plotLeft, plotRight, plotTop, plotBottom, formatValue),
       series.map(renderLine),
-      active === null ? false : renderCross(active)
+      active !== null && renderCross(active)
     )
     const hit = h('div', {
       'aria-label': t('charts.linePoints', { label: title }),
@@ -477,7 +507,7 @@ function LineChart(props: LineChartProps): ReactElement {
       role: 'group',
       onPointerLeave: onHitPointerLeave
     },
-      xs.map(renderHit)
+      xValues.map(renderHit)
     )
 
     return h(React.Fragment, null,
@@ -489,7 +519,7 @@ function LineChart(props: LineChartProps): ReactElement {
 
   const body = renderBody()
   const tableHead = [t('charts.point')].concat(seriesNames)
-  const tableRows = xs.map((value) => {
+  const tableRows = xValues.map((value) => {
     const cells = series.map((_, seriesIndex) => formatPoint(seriesIndex, value))
 
     return [formatX(value, true)].concat(cells)

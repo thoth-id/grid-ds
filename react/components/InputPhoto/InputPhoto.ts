@@ -8,7 +8,7 @@ import { useControlled } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
 import { inputChain, inputField, inputId, inputRef, inputWrap } from '../../shared/input'
-import type { InputBaseProps } from '../../shared/input'
+import type { InputBaseProps, InputComponent } from '../../shared/input'
 import { pickerAttrs } from '../../shared/pickers'
 import { h, useEffect, useRef, useState } from '../../shared/react'
 import type {
@@ -16,7 +16,6 @@ import type {
   ButtonHTMLAttributes,
   ChangeEvent,
   ForwardedRef,
-  ForwardRefExoticComponent,
   ReactElement,
   ReactNode,
   RefAttributes
@@ -46,8 +45,10 @@ export interface InputPhotoOwnProps {
   onCamerasChange?: (cameras: InputPhotoCamera[]) => void
 }
 
+type InputPhotoButtonNative = ButtonHTMLAttributes<HTMLButtonElement>
+
 /** Native attributes of the main button */
-export type InputPhotoNative = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'>
+export type InputPhotoNative = Omit<InputPhotoButtonNative, 'type'>
 
 /** The value is the `File` (JPEG) taken, or `null` */
 export type InputPhotoProps = InputBaseProps<File | null, HTMLButtonElement, InputPhotoOwnProps, InputPhotoNative>
@@ -57,7 +58,7 @@ type InputPhotoStage =
   | 'starting'
   | 'live'
 
-type InputPhotoButton = ButtonHTMLAttributes<HTMLButtonElement> & RefAttributes<HTMLButtonElement>
+type InputPhotoButton = InputPhotoButtonNative & RefAttributes<HTMLButtonElement>
 
 interface InputPhotoShot {
   file: File
@@ -70,7 +71,7 @@ interface InputPhotoParts {
 }
 
 function getInputPhotoSettings(track: MediaStreamTrack | undefined): MediaTrackSettings {
-  if (track && track.getSettings) {
+  if (track?.getSettings) {
     return track.getSettings()
   }
 
@@ -93,7 +94,7 @@ function InputPhotoField(
   } = props
   const t = useT()
   const id = inputId(props)
-  const [file, setValue] = useControlled(controlledValue, defaultValue)
+  const [file, setFile] = useControlled(controlledValue, defaultValue)
   const [stage, setStage] = useState<InputPhotoStage>('idle')
   const [error, setError] = useState<GridStringKey | null>(null)
   const [cameras, setCameras] = useState<InputPhotoCamera[]>([])
@@ -122,19 +123,19 @@ function InputPhotoField(
 
   onCamerasRef.current = onCamerasChange
 
-  function stop(): void {
+  function stopCamera(): void {
     runRef.current++
     cameraStop(streamRef.current)
     streamRef.current = null
   }
 
   function reset(): void {
-    stop()
+    stopCamera()
     setStage('idle')
     setShot(null)
   }
 
-  useEffect(() => stop, [])
+  useEffect(() => stopCamera, [])
 
   useEffect(() => {
     if (isFrozen) {
@@ -171,13 +172,17 @@ function InputPhotoField(
   useEffect(() => {
     const element = nativeRef.current
 
-    if (!element || typeof DataTransfer === 'undefined') {
+    const isUnsupported = typeof DataTransfer === 'undefined'
+
+    if (!element || isUnsupported) {
       return
     }
 
-    const current = Array.from(element.files || [])
+    const current = Array.from(element.files ?? [])
     const list = file ? [file] : []
-    const isSame = current.length === list.length && current.every((item, index) => item === list[index])
+    const hasSameLength = current.length === list.length
+    const hasSameFiles = current.every((item, index) => item === list[index])
+    const isSame = hasSameLength && hasSameFiles
 
     if (isSame) {
       return
@@ -201,15 +206,15 @@ function InputPhotoField(
     mainRef.current?.focus()
   }, [stage, shot, file])
 
-  function listCameras(mine: number): void {
+  function listCameras(runId: number): void {
     const devices = navigator.mediaDevices
 
-    if (!devices || !devices.enumerateDevices) {
+    if (!devices?.enumerateDevices) {
       return
     }
 
     function onDevices(all: MediaDeviceInfo[]): void {
-      if (mine !== runRef.current) {
+      if (runId !== runRef.current) {
         return
       }
 
@@ -222,10 +227,10 @@ function InputPhotoField(
       setCameras(list)
 
       if (!trackRef.current.id && trackRef.current.label) {
-        const hit = list.find((camera) => camera.label === trackRef.current.label)
+        const matchingCamera = list.find((camera) => camera.label === trackRef.current.label)
 
-        if (hit) {
-          setActive(hit.id)
+        if (matchingCamera) {
+          setActive(matchingCamera.id)
         }
       }
 
@@ -240,12 +245,12 @@ function InputPhotoField(
     devices.enumerateDevices().then(onDevices, () => {})
   }
 
-  function onLost(mine: number, key: GridStringKey): void {
-    if (mine !== runRef.current) {
+  function onLost(runId: number, key: GridStringKey): void {
+    if (runId !== runRef.current) {
       return
     }
 
-    stop()
+    stopCamera()
     setShot(null)
     setStage('idle')
     setError(key)
@@ -258,36 +263,36 @@ function InputPhotoField(
 
     const devices = typeof navigator !== 'undefined' ? navigator.mediaDevices : null
 
-    stop()
+    stopCamera()
     setShot(null)
     setIsReady(false)
 
-    if (!devices || !devices.getUserMedia) {
+    if (!devices?.getUserMedia) {
       setError(window.isSecureContext === false ? 'photo.insecure' : 'photo.noCamera')
       setStage('idle')
 
       return
     }
 
-    const want = camera === undefined ? cameraRef.current : camera
-    const isFront = want === 'front'
-    const isBack = want === 'back'
-    const isCustom = !isFront && !isBack && Boolean(want)
-    const mine = ++runRef.current
+    const requestedCamera = camera === undefined ? cameraRef.current : camera
+    const isFront = requestedCamera === 'front'
+    const isBack = requestedCamera === 'back'
+    const isCustom = !isFront && !isBack && Boolean(requestedCamera)
+    const runId = ++runRef.current
 
-    cameraRef.current = want
+    cameraRef.current = requestedCamera
     setError(null)
     setStage('starting')
 
     function onStream(stream: MediaStream): void {
-      if (mine !== runRef.current) {
+      if (runId !== runRef.current) {
         cameraStop(stream)
 
         return
       }
 
       streamRef.current = stream
-      runningRef.current = want
+      runningRef.current = requestedCamera
 
       const videoTrack = stream.getVideoTracks()[0]
       const settings = getInputPhotoSettings(videoTrack)
@@ -299,18 +304,18 @@ function InputPhotoField(
       setActive(trackRef.current.id)
       setIsMirrored(settings.facingMode === 'user')
 
-      if (videoTrack && videoTrack.addEventListener) {
+      if (videoTrack?.addEventListener) {
         videoTrack.addEventListener('ended', () => {
-          onLost(mine, 'photo.noCamera')
+          onLost(runId, 'photo.noCamera')
         })
       }
 
       setStage('live')
-      listCameras(mine)
+      listCameras(runId)
     }
 
     function onFailure(failure: unknown): void {
-      if (mine !== runRef.current) {
+      if (runId !== runRef.current) {
         return
       }
 
@@ -325,7 +330,7 @@ function InputPhotoField(
     let request: Promise<MediaStream>
 
     try {
-      request = devices.getUserMedia(cameraConstraints(want))
+      request = devices.getUserMedia(cameraConstraints(requestedCamera))
     } catch (failure) {
       request = Promise.reject(failure)
     }
@@ -350,8 +355,9 @@ function InputPhotoField(
 
   useEffect(() => {
     const devices = typeof navigator !== 'undefined' ? navigator.mediaDevices : null
+    const isLive = stage === 'live'
 
-    if (stage !== 'live' || !devices || !devices.addEventListener) {
+    if (!isLive || !devices?.addEventListener) {
       return undefined
     }
 
@@ -369,14 +375,19 @@ function InputPhotoField(
   function attach(element: HTMLVideoElement | null): void {
     videoRef.current = element
 
-    if (element && streamRef.current && element.srcObject !== streamRef.current) {
-      element.srcObject = streamRef.current
+    const stream = streamRef.current
+    const isSameStream = element?.srcObject === stream
 
-      const playing = element.play && element.play()
+    if (!element || !stream || isSameStream) {
+      return
+    }
 
-      if (playing && playing.catch) {
-        playing.catch(() => {})
-      }
+    element.srcObject = stream
+
+    const playing = element.play?.()
+
+    if (playing?.catch) {
+      playing.catch(() => {})
     }
   }
 
@@ -387,13 +398,13 @@ function InputPhotoField(
       return
     }
 
-    if (!video || !video.videoWidth) {
+    if (!video?.videoWidth) {
       setError('photo.failed')
 
       return
     }
 
-    const mine = runRef.current
+    const runId = runRef.current
     const canvas = document.createElement('canvas')
 
     canvas.width = video.videoWidth
@@ -404,7 +415,7 @@ function InputPhotoField(
     context?.drawImage(video, 0, 0, canvas.width, canvas.height)
 
     function onBlob(blob: Blob | null): void {
-      if (mine !== runRef.current) {
+      if (runId !== runRef.current) {
         return
       }
 
@@ -438,11 +449,11 @@ function InputPhotoField(
 
     const taken = shot.file
 
-    stop()
+    stopCamera()
     focusNextRef.current = true
     setShot(null)
     setStage('idle')
-    setValue(taken)
+    setFile(taken)
     onValueChange?.(taken)
   }
 
@@ -473,7 +484,7 @@ function InputPhotoField(
     }
 
     focusNextRef.current = true
-    setValue(null)
+    setFile(null)
     onValueChange?.(null)
   }
 
@@ -554,7 +565,9 @@ function InputPhotoField(
     return h('option', {
       key: camera.id,
       value: camera.id
-    }, camera.label)
+    },
+      camera.label
+    )
   }
 
   function renderLive(): InputPhotoParts {
@@ -590,7 +603,7 @@ function InputPhotoField(
     ]
 
     if (shot) {
-      const bar = [
+      const confirmBar = [
         h('button', {
           key: 'u',
           ...getButtonProps('primary', onConfirm)
@@ -602,12 +615,12 @@ function InputPhotoField(
       ]
 
       return {
-        bar,
+        bar: confirmBar,
         frame
       }
     }
 
-    const bar = [
+    const captureBar = [
       h('button', {
         key: 'c',
         ...getButtonProps('primary', onCapture),
@@ -625,7 +638,9 @@ function InputPhotoField(
           className: 'gds-input gds-native-select',
           value: active,
           onChange: onCameraChange
-        }, cameras.map(renderCameraOption)),
+        },
+          cameras.map(renderCameraOption)
+        ),
         h(Icon, {
           className: 'gds-native-icon',
           name: 'cameraswitch'
@@ -635,7 +650,7 @@ function InputPhotoField(
     ]
 
     return {
-      bar,
+      bar: captureBar,
       frame
     }
   }
@@ -664,12 +679,13 @@ function InputPhotoField(
   }
 
   function renderEmpty(): InputPhotoParts {
+    const takeProps = getButtonProps('secondary', onTake)
     const frame = h('div', { className: 'gds-photo-empty' },
       h(Icon, {
         className: 'gds-photo-icon',
         name: 'photo_camera'
       }),
-      h('button', getButtonProps('secondary', onTake), t('photo.take'))
+      h('button', takeProps, t('photo.take'))
     )
 
     return {
@@ -701,7 +717,7 @@ function InputPhotoField(
     stage === 'idle' && !file && 'is-empty'
   )
 
-  return inputWrap(props, id, h('div', { className: cx('gds-photo', disabled && 'is-disabled') },
+  const photo = h('div', { className: cx('gds-photo', disabled && 'is-disabled') },
     h('input', {
       ref: nativeRef,
       accept: 'image/jpeg',
@@ -717,11 +733,15 @@ function InputPhotoField(
     h('p', {
       'aria-live': 'polite',
       className: cx('gds-photo-msg', error ? 'gds-error' : 'gds-sr')
-    }, message)
-  ))
+    },
+      message
+    )
+  )
+
+  return inputWrap(props, id, photo)
 }
 
-const InputPhoto: ForwardRefExoticComponent<InputPhotoProps & RefAttributes<HTMLButtonElement>> =
+const InputPhoto: InputComponent<InputPhotoProps, HTMLButtonElement> =
   inputField<File | null, HTMLButtonElement, InputPhotoProps>(InputPhotoField, {
     empty: null,
     pick: true

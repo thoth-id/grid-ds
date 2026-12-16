@@ -31,13 +31,12 @@ function DayView(props: DayViewProps): ReactElement {
     month: 'long',
     weekday: 'long'
   })
-  const full = fullFormat.format(day)
+  const fullDate = fullFormat.format(day)
   const isToday = sameDay(day, now)
-  let cols: SchedCol[]
 
   function getResourceCol(resource: ScheduleResource): SchedCol {
     return {
-      aria: resource.name + ', ' + full,
+      aria: resource.name + ', ' + fullDate,
       date: day,
       head: h('span', { className: 'gds-sched-res' },
         h('span', { className: 'gds-sched-res-name' }, resource.name),
@@ -49,20 +48,26 @@ function DayView(props: DayViewProps): ReactElement {
     }
   }
 
-  if (resources?.length) {
-    cols = resources.map(getResourceCol)
-  } else {
-    cols = [{
-      aria: full,
-      date: day,
-      head: h(React.Fragment, null,
-        h('span', { className: 'gds-sched-wd' }, weekdayFormat.format(day)),
-        h('span', { className: 'gds-sched-dn gds-tnum' }, dayNumberFormat.format(day))
-      ),
-      key: toISO(day),
-      today: isToday
-    }]
+  function getDayViewCols(): SchedCol[] {
+    if (resources?.length) {
+      return resources.map(getResourceCol)
+    }
+
+    return [
+      {
+        aria: fullDate,
+        date: day,
+        head: h(React.Fragment, null,
+          h('span', { className: 'gds-sched-wd' }, weekdayFormat.format(day)),
+          h('span', { className: 'gds-sched-dn gds-tnum' }, dayNumberFormat.format(day))
+        ),
+        key: toISO(day),
+        today: isToday
+      }
+    ]
   }
+
+  const cols = getDayViewCols()
 
   // SchedGrid types its callbacks with the looser SchedEvent; the events passed in are the ScheduleEvent objects.
   return h(SchedGrid, {

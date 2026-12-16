@@ -35,7 +35,9 @@ export interface SendMatrixCell {
   on: boolean
 }
 
-export type SendMatrixValue = Record<string, Record<string, SendMatrixCell>>
+export type SendMatrixRowCells = Record<string, SendMatrixCell>
+
+export type SendMatrixValue = Record<string, SendMatrixRowCells>
 
 export interface SendMatrixProps {
   className?: string
@@ -63,6 +65,10 @@ const SEND_MATRIX_KNOB_WIDTH = 168
 const SEND_MATRIX_FADER_WIDTH = 216
 
 const SEND_MATRIX_ROW_HEAD_WIDTH = 208
+
+function hasSendMatrixLevel(level: MeterValue | null | undefined): level is MeterValue {
+  return level !== undefined && level !== null
+}
 
 function SendMatrix(props: SendMatrixProps): ReactElement {
   const {
@@ -159,7 +165,7 @@ function SendMatrix(props: SendMatrixProps): ReactElement {
     cell: SendMatrixCell,
     isOff: boolean
   ): MeterValue | undefined {
-    if (isKnob || row.level == null) {
+    if (isKnob || !hasSendMatrixLevel(row.level)) {
       return undefined
     }
 
@@ -167,11 +173,17 @@ function SendMatrix(props: SendMatrixProps): ReactElement {
       return low
     }
 
-    return audioSendMeter(row.level, cell.level, faderUnit, -60) as MeterValue
+    const meter = audioSendMeter(row.level, cell.level, faderUnit, -60)
+
+    if (Array.isArray(meter)) {
+      return [meter[0], meter[1]]
+    }
+
+    return meter
   }
 
   function renderControl(
-    name: string,
+    controlLabel: string,
     level: number,
     isOff: boolean,
     onLevelChange: (level: number) => void,
@@ -179,7 +191,7 @@ function SendMatrix(props: SendMatrixProps): ReactElement {
   ): ReactElement {
     if (isKnob) {
       return h(Knob, {
-        'aria-label': name,
+        'aria-label': controlLabel,
         disabled: isOff,
         format: formatLevel,
         layout: 'inline',
@@ -194,7 +206,7 @@ function SendMatrix(props: SendMatrixProps): ReactElement {
 
     return h(Fader, {
       disabled: isOff,
-      label: name,
+      label: controlLabel,
       meter,
       meterProps: {
         peak: false,
@@ -210,7 +222,8 @@ function SendMatrix(props: SendMatrixProps): ReactElement {
 
   function renderHead(column: SendMatrixColumn): ReactElement {
     const isHidden = Boolean(column.hidden)
-    const action = t(isHidden ? 'smx.show' : 'smx.hide', {
+    const actionKey = isHidden ? 'smx.show' : 'smx.hide'
+    const action = t(actionKey, {
       column: column.label
     })
 
@@ -259,7 +272,7 @@ function SendMatrix(props: SendMatrixProps): ReactElement {
     }
 
     const cell = getCell(row, column)
-    const name = t('smx.send', {
+    const controlLabel = t('smx.send', {
       column: column.label,
       row: row.label
     })
@@ -270,8 +283,8 @@ function SendMatrix(props: SendMatrixProps): ReactElement {
       patch(row, column, { level })
     }
 
-    function onToggle(on: boolean): void {
-      patch(row, column, { on })
+    function onToggle(isOn: boolean): void {
+      patch(row, column, { on: isOn })
     }
 
     return h('div', {
@@ -280,10 +293,10 @@ function SendMatrix(props: SendMatrixProps): ReactElement {
       role: 'cell'
     },
       h('div', { className: cx('gds-smx-ctl', isOff && 'is-off') },
-        renderControl(name, cell.level, isOff, onLevelChange, meter)
+        renderControl(controlLabel, cell.level, isOff, onLevelChange, meter)
       ),
       h(Toggle, {
-        'aria-label': name,
+        'aria-label': controlLabel,
         icon: cell.on ? 'volume_up' : 'volume_off',
         pressed: cell.on,
         size: 'sm',
@@ -315,7 +328,7 @@ function SendMatrix(props: SendMatrixProps): ReactElement {
           row.description && h('span', { className: 'gds-smx-desc' },
             row.description
           ),
-          row.level != null && h(Meter, {
+          hasSendMatrixLevel(row.level) && h(Meter, {
             className: 'gds-smx-lvl',
             label: t('strip.level', { name: row.label }),
             orientation: 'horizontal',
@@ -345,7 +358,7 @@ function SendMatrix(props: SendMatrixProps): ReactElement {
       })
     }
 
-    const name = t('smx.masterOf', {
+    const controlLabel = t('smx.masterOf', {
       column: column.label,
       master: masterLabel
     })
@@ -363,7 +376,7 @@ function SendMatrix(props: SendMatrixProps): ReactElement {
       role: 'cell'
     },
       h('div', { className: 'gds-smx-ctl' },
-        renderControl(name, masterValues[column.id] ?? 0, false, onLevelChange)
+        renderControl(controlLabel, masterValues[column.id] ?? 0, false, onLevelChange)
       )
     )
   }
@@ -385,6 +398,8 @@ function SendMatrix(props: SendMatrixProps): ReactElement {
     )
   }
 
+  const hasMaster = master !== undefined && master !== null
+
   return h('div', { className: cx('gds-smx', className) },
     h('div', {
       'aria-label': label,
@@ -405,7 +420,7 @@ function SendMatrix(props: SendMatrixProps): ReactElement {
         columns.map(renderHead)
       ),
       rows.map(renderRow),
-      master != null && renderMasterRow(master)
+      hasMaster && renderMasterRow(master)
     )
   )
 }

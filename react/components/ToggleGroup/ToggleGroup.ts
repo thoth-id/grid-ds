@@ -37,7 +37,9 @@ export interface ToggleGroupSingleProps extends ToggleGroupBaseProps {
 
 export type ToggleGroupProps = ToggleGroupMultipleProps | ToggleGroupSingleProps
 
-function getToggleGroupValues(value: string[] | string | null): string[] {
+type ToggleGroupValue = string[] | string | null
+
+function getToggleGroupValues(value: ToggleGroupValue): string[] {
   if (Array.isArray(value)) {
     return value
   }
@@ -56,7 +58,7 @@ function ToggleGroup(props: ToggleGroupProps): ReactElement {
   const size = sizeProp || 'md'
   const isMultiple = props.type !== 'single'
   const fallback = isMultiple ? [] : null
-  const [value, setValue] = useControlled<string[] | string | null>(
+  const [value, setValue] = useControlled<ToggleGroupValue>(
     props.value,
     props.defaultValue ?? fallback
   )
@@ -80,12 +82,37 @@ function ToggleGroup(props: ToggleGroupProps): ReactElement {
     }
 
     const current = getToggleGroupValues(value)
-    const nextValue = isOn(itemValue)
-      ? current.filter((currentValue) => currentValue !== itemValue)
-      : current.concat(itemValue)
+    let nextValue = current.concat(itemValue)
+
+    if (isOn(itemValue)) {
+      nextValue = current.filter((currentValue) => currentValue !== itemValue)
+    }
 
     setValue(nextValue)
     props.onChange?.(nextValue)
+  }
+
+  function renderItem(item: ToggleItem): ReactElement {
+    function onClick(): void {
+      toggle(item.value)
+    }
+
+    return h('button', {
+      key: item.value,
+      'aria-label': item.label ? undefined : item['aria-label'],
+      'aria-pressed': isOn(item.value),
+      className: cx(
+        'gds-btn gds-toggle',
+        `gds-btn--${size}`,
+        !item.label && 'gds-btn--icon'
+      ),
+      disabled: item.disabled,
+      type: 'button',
+      onClick
+    },
+      item.icon && h(Icon, { name: item.icon }),
+      item.label
+    )
   }
 
   return h('div', {
@@ -93,28 +120,7 @@ function ToggleGroup(props: ToggleGroupProps): ReactElement {
     className: cx('gds-group', className),
     role: 'group'
   },
-    items.map((item) => {
-      function onClick(): void {
-        toggle(item.value)
-      }
-
-      return h('button', {
-        key: item.value,
-        'aria-label': item.label ? undefined : item['aria-label'],
-        'aria-pressed': isOn(item.value),
-        className: cx(
-          'gds-btn gds-toggle',
-          `gds-btn--${size}`,
-          !item.label && 'gds-btn--icon'
-        ),
-        disabled: item.disabled,
-        type: 'button',
-        onClick
-      },
-        item.icon && h(Icon, { name: item.icon }),
-        item.label
-      )
-    })
+    items.map(renderItem)
   )
 }
 

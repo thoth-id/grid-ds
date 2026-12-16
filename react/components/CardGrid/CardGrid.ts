@@ -21,7 +21,9 @@ function CardGrid(props: CardGridProps): ReactElement {
   return h('div', {
     className: cx('gds-cardgrid', className),
     style
-  }, children)
+  },
+    children
+  )
 }
 
 export { CardGrid }

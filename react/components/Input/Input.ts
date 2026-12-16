@@ -1,5 +1,5 @@
 import { inputField, inputText } from '../../shared/input'
-import type { InputAffixProps, InputTextNative, InputTextProps } from '../../shared/input'
+import type { InputAffixProps, InputTextNative, InputTextProps, InputComponent } from '../../shared/input'
 import type { InputCheckbox } from '../InputCheckbox/InputCheckbox'
 import type { InputChoice } from '../InputChoice/InputChoice'
 import type { InputColor } from '../InputColor/InputColor'
@@ -23,7 +23,7 @@ import type { InputTel } from '../InputTel/InputTel'
 import type { InputTextArea } from '../InputTextArea/InputTextArea'
 import type { InputTime } from '../InputTime/InputTime'
 import type { InputUrl } from '../InputUrl/InputUrl'
-import type { ForwardedRef, ForwardRefExoticComponent, ReactElement, RefAttributes } from 'react'
+import type { ForwardedRef, ReactElement } from 'react'
 
 export interface InputOwnProps extends InputAffixProps {
   maxLength?: number
@@ -70,6 +70,6 @@ export interface InputNamespace {
 
 // Each variation file assigns its member (`Input.Email = InputEmail`).
 // index.ts loads every variation before anything renders.
-const Input = InputBase as ForwardRefExoticComponent<InputProps & RefAttributes<HTMLInputElement>> & InputNamespace
+const Input = InputBase as InputComponent<InputProps, HTMLInputElement> & InputNamespace
 
 export { Input }

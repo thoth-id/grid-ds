@@ -71,7 +71,7 @@ function Spectrum(props: SpectrumProps): ReactElement {
 
     const source = analyser
     const buffer = new Float32Array(source.frequencyBinCount)
-    let raf = 0
+    let frameId = 0
 
     function frame(): void {
       source.getFloatFrequencyData(buffer)
@@ -79,34 +79,35 @@ function Spectrum(props: SpectrumProps): ReactElement {
         bins: Array.from(buffer),
         rate: source.context.sampleRate
       })
-      raf = requestAnimationFrame(frame)
+      frameId = requestAnimationFrame(frame)
     }
 
-    const stop = audioVisible(element, (isVisible) => {
-      if (isVisible && !raf) {
-        raf = requestAnimationFrame(frame)
+    const unobserve = audioVisible(element, (isVisible) => {
+      if (isVisible && !frameId) {
+        frameId = requestAnimationFrame(frame)
       }
 
-      if (!isVisible && raf) {
-        cancelAnimationFrame(raf)
-        raf = 0
+      if (!isVisible && frameId) {
+        cancelAnimationFrame(frameId)
+        frameId = 0
       }
     })
 
     return () => {
-      stop()
-      cancelAnimationFrame(raf)
+      unobserve()
+      cancelAnimationFrame(frameId)
     }
   }, [analyser])
 
-  const bins = live ? live.bins : binsProp || []
-  const rate = live ? live.rate : sampleRate || 48000
-  const fmin = fMin || 20
-  const fmax = Math.min(fMax || 20000, rate / 2)
+  const fallbackRate = sampleRate || 48000
+  const bins = live?.bins ?? binsProp ?? []
+  const rate = live?.rate ?? fallbackRate
+  const minFrequency = fMin || 20
+  const maxFrequency = Math.min(fMax || 20000, rate / 2)
   const count = bands || (isLine ? 120 : 48)
   const hasBins = bins.length > 1
-  const values = hasBins ? audioBands(bins, rate, count, fmin, fmax, min) : []
-  const span = Math.log(fmax / fmin)
+  const values = hasBins ? audioBands(bins, rate, count, minFrequency, maxFrequency, min) : []
+  const span = Math.log(maxFrequency / minFrequency)
   const hasValues = values.length > 0
   let highest = 0
 
@@ -117,7 +118,7 @@ function Spectrum(props: SpectrumProps): ReactElement {
   }
 
   function getX(frequency: number): number {
-    return Math.log(frequency / fmin) / span
+    return Math.log(frequency / minFrequency) / span
   }
 
   function getFraction(level: number): number {
@@ -125,7 +126,7 @@ function Spectrum(props: SpectrumProps): ReactElement {
   }
 
   const peakFrequency = hasValues
-    ? fmin * Math.pow(fmax / fmin, (highest + 0.5) / count)
+    ? minFrequency * Math.pow(maxFrequency / minFrequency, (highest + 0.5) / count)
     : 0
   let summary = t('spectrum.none')
 
@@ -136,7 +137,7 @@ function Spectrum(props: SpectrumProps): ReactElement {
     })
   }
 
-  const freqs = [100, 1000, 10000].filter((freq) => freq > fmin && freq < fmax)
+  const frequencies = [100, 1000, 10000].filter((frequency) => frequency > minFrequency && frequency < maxFrequency)
   const rows: number[] = []
 
   for (let level = max; level >= min; level -= 20) {
@@ -201,11 +202,11 @@ function Spectrum(props: SpectrumProps): ReactElement {
     })
   }
 
-  function renderFreqLine(freq: number): ReactElement {
-    const x = getX(freq) * 1000
+  function renderFreqLine(frequency: number): ReactElement {
+    const x = getX(frequency) * 1000
 
     return h('line', {
-      key: `x${freq}`,
+      key: `x${frequency}`,
       className: 'gds-spec-grid',
       x1: x,
       x2: x,
@@ -214,12 +215,12 @@ function Spectrum(props: SpectrumProps): ReactElement {
     })
   }
 
-  function renderFreqLabel(freq: number): ReactElement {
+  function renderFreqLabel(frequency: number): ReactElement {
     return h('span', {
-      key: freq,
-      style: { left: `${getX(freq) * 100}%` }
+      key: frequency,
+      style: { left: `${getX(frequency) * 100}%` }
     },
-      freq >= 1000 ? `${freq / 1000}k` : freq
+      frequency >= 1000 ? `${frequency / 1000}k` : frequency
     )
   }
 
@@ -252,7 +253,7 @@ function Spectrum(props: SpectrumProps): ReactElement {
         viewBox: '0 0 1000 100'
       },
         rows.map(renderRowLine),
-        freqs.map(renderFreqLine),
+        frequencies.map(renderFreqLine),
         shape
       )
     ),
@@ -260,7 +261,7 @@ function Spectrum(props: SpectrumProps): ReactElement {
       'aria-hidden': true,
       className: 'gds-spec-x'
     },
-      freqs.map(renderFreqLabel)
+      frequencies.map(renderFreqLabel)
     )
   )
 }

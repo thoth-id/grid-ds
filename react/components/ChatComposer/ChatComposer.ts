@@ -156,14 +156,14 @@ function ChatComposer(props: ChatComposerProps): ReactElement {
     const borders = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)
     const paddings = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom)
     const lineHeight = parseFloat(style.lineHeight) || 20
-    const max = lineHeight * (maxRows || 6) + paddings + borders
+    const maxHeight = lineHeight * (maxRows || 6) + paddings + borders
 
     element.style.height = 'auto'
 
-    const full = element.scrollHeight + borders
+    const fullHeight = element.scrollHeight + borders
 
-    element.style.height = Math.min(full, max) + 'px'
-    element.style.overflowY = full > max ? 'auto' : 'hidden'
+    element.style.height = Math.min(fullHeight, maxHeight) + 'px'
+    element.style.overflowY = fullHeight > maxHeight ? 'auto' : 'hidden'
   }, [value])
 
   function setRefs(element: HTMLTextAreaElement | null): void {
@@ -172,7 +172,7 @@ function ChatComposer(props: ChatComposerProps): ReactElement {
     if (typeof textareaRef === 'function') {
       textareaRef(element)
     } else if (textareaRef) {
-      (textareaRef as { current: HTMLTextAreaElement | null }).current = element
+      textareaRef.current = element
     }
   }
 

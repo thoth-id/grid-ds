@@ -5,9 +5,16 @@ import { useControlled } from '../../shared/hooks'
 import { useLocale, useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
 import { h, useEffect, useRef, useState } from '../../shared/react'
-import type { KeyboardEvent, ReactElement } from 'react'
+import type { KeyboardEvent as ReactKeyboardEvent, ReactElement } from 'react'
 
-export type CalendarWeekStart = 0 | 1 | 2 | 3 | 4 | 5 | 6
+export type CalendarWeekStart =
+  | 0
+  | 1
+  | 2
+  | 3
+  | 4
+  | 5
+  | 6
 
 export interface CalendarProps {
   className?: string
@@ -131,7 +138,7 @@ function Calendar(props: CalendarGridProps): ReactElement {
     return isBeforeMin || isAfterMax
   }
 
-  function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
+  function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
     if (event.key === 'Escape') {
       event.preventDefault()
       onClose()
@@ -167,11 +174,14 @@ function Calendar(props: CalendarGridProps): ReactElement {
       key: `w${index}`,
       'aria-hidden': true,
       className: 'gds-cal-wd'
-    }, weekdayFormat.format(date))
+    },
+      weekdayFormat.format(date)
+    )
   }
 
   function renderDay(date: Date): ReactElement {
     const isToday = sameDay(date, today)
+    const isOutsideMonth = date.getMonth() !== month
 
     function onClick(): void {
       onSelect(date)
@@ -182,12 +192,14 @@ function Calendar(props: CalendarGridProps): ReactElement {
       'aria-current': isToday ? 'date' : undefined,
       'aria-label': fullFormat.format(date),
       'aria-pressed': sameDay(date, value),
-      className: cx('gds-day', date.getMonth() !== month && 'is-out', isToday && 'is-today'),
+      className: cx('gds-day', isOutsideMonth && 'is-out', isToday && 'is-today'),
       disabled: isBlocked(date),
       tabIndex: sameDay(date, focus) ? 0 : -1,
       type: 'button',
       onClick
-    }, date.getDate())
+    },
+      date.getDate()
+    )
   }
 
   return h('div', { className: 'gds-cal' },
@@ -196,7 +208,9 @@ function Calendar(props: CalendarGridProps): ReactElement {
       h('div', {
         'aria-live': 'polite',
         className: 'gds-cal-title'
-      }, title),
+      },
+        title
+      ),
       renderNav(t('calendar.next'), 'right', 1)
     ),
     h('div', {
@@ -228,6 +242,8 @@ function CalendarBox(props: CalendarProps): ReactElement {
   const minDate = fromISO(min)
   const maxDate = fromISO(max)
 
+  function onClose(): void {}
+
   function onSelect(date: Date): void {
     const iso = toISO(date)
 
@@ -245,7 +261,7 @@ function CalendarBox(props: CalendarProps): ReactElement {
       setFocus,
       value: selected,
       weekStart,
-      onClose: () => {},
+      onClose,
       onSelect
     })
   )

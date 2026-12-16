@@ -3,15 +3,13 @@ import { Input } from '../Input/Input'
 import { useControlled } from '../../shared/hooks'
 import { Icon } from '../../shared/icon'
 import { inputAttrs, inputChain, inputField, inputId, inputRef, inputWrap } from '../../shared/input'
-import type { InputBaseProps, InputTextNative } from '../../shared/input'
+import type { InputBaseProps, InputTextNative, InputComponent } from '../../shared/input'
 import { h, useEffect, useRef } from '../../shared/react'
 import type {
   ChangeEvent,
   ForwardedRef,
-  ForwardRefExoticComponent,
   ReactElement,
-  ReactNode,
-  RefAttributes
+  ReactNode
 } from 'react'
 
 export interface InputCheckboxOwnProps {
@@ -120,7 +118,7 @@ const InputCheckbox = inputField<boolean | null, HTMLInputElement, InputCheckbox
     empty: false,
     pick: true
   }
-) as ForwardRefExoticComponent<InputCheckboxProps & RefAttributes<HTMLInputElement>>
+) as InputComponent<InputCheckboxProps, HTMLInputElement>
 
 Input.Checkbox = InputCheckbox
 

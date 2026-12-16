@@ -3,8 +3,8 @@ import { cx } from '../../../core/lib/utils'
 import { useControlled } from '../../shared/hooks'
 import { h, useEffect, useRef, useState } from '../../shared/react'
 import type {
-  KeyboardEvent,
-  PointerEvent,
+  KeyboardEvent as ReactKeyboardEvent,
+  PointerEvent as ReactPointerEvent,
   ReactElement,
   ReactNode
 } from 'react'
@@ -54,10 +54,11 @@ function getKnobArc(first: number, second: number): string | null {
 
   const start = getKnobPoint(low, 17)
   const end = getKnobPoint(high, 17)
-  const flag = (high - low) * 270 > 180 ? 1 : 0
+  const isLargeArc = (high - low) * 270 > 180
+  const largeArcFlag = isLargeArc ? 1 : 0
 
   return 'M' + start[0].toFixed(2) + ' ' + start[1].toFixed(2)
-    + 'A17 17 0 ' + flag + ' 1 '
+    + 'A17 17 0 ' + largeArcFlag + ' 1 '
     + end[0].toFixed(2) + ' ' + end[1].toFixed(2)
 }
 
@@ -67,7 +68,7 @@ function Knob(props: KnobProps): ReactElement {
     bipolar: bipolarProp,
     className,
     defaultValue,
-    disabled,
+    disabled: isDisabled = false,
     format,
     id,
     label,
@@ -115,7 +116,9 @@ function Knob(props: KnobProps): ReactElement {
       return
     }
 
-    const isAtEdge = event.deltaY > 0 ? value <= min : value >= max
+    const isAtMin = value <= min
+    const isAtMax = value >= max
+    const isAtEdge = event.deltaY > 0 ? isAtMin : isAtMax
 
     if (isAtEdge) {
       return
@@ -138,8 +141,8 @@ function Knob(props: KnobProps): ReactElement {
     }
 
     function onWheel(event: WheelEvent): void {
-      if (!disabled && wheelRef.current) {
-        wheelRef.current(event)
+      if (!isDisabled) {
+        wheelRef.current?.(event)
       }
     }
 
@@ -148,12 +151,12 @@ function Knob(props: KnobProps): ReactElement {
     return () => {
       element.removeEventListener('wheel', onWheel)
     }
-  }, [disabled])
+  }, [isDisabled])
 
-  function onPointerDown(event: PointerEvent<HTMLDivElement>): void {
+  function onPointerDown(event: ReactPointerEvent<HTMLDivElement>): void {
     const isNotPrimary = event.button !== 0
 
-    if (disabled || isNotPrimary) {
+    if (isDisabled || isNotPrimary) {
       return
     }
 
@@ -165,7 +168,7 @@ function Knob(props: KnobProps): ReactElement {
     setDragging(true)
   }
 
-  function onPointerMove(event: PointerEvent<HTMLDivElement>): void {
+  function onPointerMove(event: ReactPointerEvent<HTMLDivElement>): void {
     const drag = dragRef.current
 
     if (!drag) {
@@ -188,8 +191,8 @@ function Knob(props: KnobProps): ReactElement {
     setDragging(false)
   }
 
-  function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
-    if (disabled) {
+  function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
+    if (isDisabled) {
       return
     }
 
@@ -204,7 +207,7 @@ function Knob(props: KnobProps): ReactElement {
   }
 
   function onDoubleClick(): void {
-    if (!disabled) {
+    if (!isDisabled) {
       commit(initial)
     }
   }
@@ -228,12 +231,13 @@ function Knob(props: KnobProps): ReactElement {
       'gds-knob',
       `gds-knob--${size}`,
       layout === 'inline' && 'gds-knob--inline',
-      disabled && 'is-disabled',
+      isDisabled && 'is-disabled',
       className
     )
   },
     h('div', {
-      'aria-disabled': disabled || undefined,
+      ref: dialRef,
+      'aria-disabled': isDisabled || undefined,
       'aria-label': ariaLabel || label,
       'aria-valuemax': max,
       'aria-valuemin': min,
@@ -241,9 +245,8 @@ function Knob(props: KnobProps): ReactElement {
       'aria-valuetext': text,
       className: cx('gds-knob-dial', isDragging && 'is-drag'),
       id,
-      ref: dialRef,
       role: 'slider',
-      tabIndex: disabled ? -1 : 0,
+      tabIndex: isDisabled ? -1 : 0,
       onDoubleClick,
       onKeyDown,
       onPointerCancel: onPointerEnd,

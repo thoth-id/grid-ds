@@ -7,25 +7,28 @@ import { useControlled } from './hooks'
 import { useT } from './i18n'
 import { React, h, useId, useRef, useState } from './react'
 import type {
-  ChangeEvent,
+  ChangeEvent as ReactChangeEvent,
   ChangeEventHandler,
   CSSProperties,
-  FocusEvent,
+  FocusEvent as ReactFocusEvent,
   FocusEventHandler,
   ForwardedRef,
   ForwardRefExoticComponent,
   HTMLAttributes,
   InputHTMLAttributes,
-  KeyboardEvent,
+  KeyboardEvent as ReactKeyboardEvent,
   KeyboardEventHandler,
-  MouseEvent,
+  MouseEvent as ReactMouseEvent,
   PropsWithoutRef,
   ReactElement,
   ReactNode,
   RefAttributes
 } from 'react'
 
-export type InputSize = 'sm' | 'md' | 'lg'
+export type InputSize =
+  | 'sm'
+  | 'md'
+  | 'lg'
 
 /** Props every Input variation takes at the top level. `V` is the value type, `E` the native element. */
 export interface InputCommonProps<V, E extends HTMLElement> extends FieldTexts {
@@ -74,16 +77,20 @@ export interface InputAffixProps {
  * `X` holds the props of one variation (they may replace common ones). `N` is the native attributes of the element:
  * `nativeProps` omits every top-level key, so repeating a top-level prop inside it is a type error.
  */
+type InputCommonOwn<V, E extends HTMLElement, X extends object> = Omit<InputCommonProps<V, E>, keyof X>
+
+type InputCommonKeys<V, E extends HTMLElement> = keyof InputCommonProps<V, E>
+
 export type InputBaseProps<
   V,
   E extends HTMLElement,
   X extends object = Record<never, never>,
   N extends object = HTMLAttributes<E>
-> = Omit<InputCommonProps<V, E>, keyof X> & X & {
+> = InputCommonOwn<V, E, X> & X & {
   /** Rare native props: inputMode, enterKeyHint, pattern, form, tabIndex, other aria-* and data-*... */
   nativeProps?: Omit<
     N,
-    | keyof InputCommonProps<V, E>
+    | InputCommonKeys<V, E>
     | keyof X
     | 'checked'
     | 'children'
@@ -109,11 +116,11 @@ export type InputTextProps<
 export type InputTextNative = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>
 
 interface InputEvents<E extends HTMLElement> {
-  onBlur: FocusEvent<E>
-  onChange: ChangeEvent<E>
-  onClick: MouseEvent<E>
-  onFocus: FocusEvent<E>
-  onKeyDown: KeyboardEvent<E>
+  onBlur: ReactFocusEvent<E>
+  onChange: ReactChangeEvent<E>
+  onClick: ReactMouseEvent<E>
+  onFocus: ReactFocusEvent<E>
+  onKeyDown: ReactKeyboardEvent<E>
 }
 
 type InputHandlerName = keyof InputEvents<HTMLElement>
@@ -142,8 +149,10 @@ export type InputHost<V, E extends HTMLElement> =
   & InputHandlers<E>
   & InputHostExtras<E>
 
+type InputWrapSource = InputCommonProps<unknown, HTMLElement>
+
 type InputWrapProps = Pick<
-  InputCommonProps<unknown, HTMLElement>,
+  InputWrapSource,
   'className' | 'error' | 'hint' | 'label' | 'locked' | 'size' | 'style'
 >
 
@@ -162,7 +171,7 @@ export interface InputTextConfig<E extends HTMLInputElement | HTMLTextAreaElemen
   /** Format check: false shows `message` once the field is blurred */
   check?: (value: string) => boolean
   cls?: string
-  keydown?: (event: KeyboardEvent<E>, ctx: InputTextCtx) => void
+  keydown?: (event: ReactKeyboardEvent<E>, ctx: InputTextCtx) => void
   lead?: (ctx: InputTextCtx) => ReactNode
   message?: string
   tag?: 'input' | 'textarea'
@@ -197,7 +206,7 @@ function inputId(props: { id?: string }): string {
   return props.id || autoId
 }
 
-function inputDefined(source: InputAttrs): InputAttrs {
+function omitUndefinedAttrs(source: InputAttrs): InputAttrs {
   const result: InputAttrs = {}
 
   for (const [key, value] of Object.entries(source)) {
@@ -220,16 +229,11 @@ function inputCall<V, E extends HTMLElement, K extends InputHandlerName>(
   const nativeHandler = native[name]
   const ownHandler = top[name]
 
-  if (nativeHandler) {
-    nativeHandler(event)
-  }
-
-  if (ownHandler) {
-    ownHandler(event)
-  }
+  nativeHandler?.(event)
+  ownHandler?.(event)
 }
 
-function inputBoth<V, E extends HTMLElement, K extends InputHandlerName>(
+function getInputHandler<V, E extends HTMLElement, K extends InputHandlerName>(
   props: InputHost<V, E>,
   name: K
 ): ((event: InputEvents<E>[K]) => void) | undefined {
@@ -247,23 +251,21 @@ function inputBoth<V, E extends HTMLElement, K extends InputHandlerName>(
   return onEvent
 }
 
-// Handler that runs the nativeProps one first and skips fn when it called preventDefault.
+// Handler that runs the nativeProps one first and skips handler when it called preventDefault.
 function inputChain<V, E extends HTMLElement, K extends InputHandlerName>(
   props: InputHost<V, E>,
   name: K,
-  fn: (event: InputEvents<E>[K]) => void
+  handler: (event: InputEvents<E>[K]) => void
 ): (event: InputEvents<E>[K]) => void {
   const native: InputHandlers<E> = props.nativeProps ?? {}
 
   function onEvent(event: InputEvents<E>[K]): void {
     const nativeHandler = native[name]
 
-    if (nativeHandler) {
-      nativeHandler(event)
-    }
+    nativeHandler?.(event)
 
     if (!event.defaultPrevented) {
-      fn(event)
+      handler(event)
     }
   }
 
@@ -284,7 +286,7 @@ const INPUT_KEYS_MOVE = [
 
 // Blocks the keys that change the value of a locked control, and nothing else
 // (copy, find, reload, Tab, Escape and Enter go through).
-function inputLockKeys(event: KeyboardEvent<HTMLElement>, hasTypeahead?: boolean): void {
+function inputLockKeys(event: ReactKeyboardEvent<HTMLElement>, hasTypeahead?: boolean): void {
   if (event.ctrlKey || event.metaKey || event.altKey) {
     return
   }
@@ -298,7 +300,7 @@ function inputLockKeys(event: KeyboardEvent<HTMLElement>, hasTypeahead?: boolean
 }
 
 // Ids of the hint or error text plus the ones passed in nativeProps, space separated, no duplicates.
-function inputDescribedBy<V, E extends HTMLElement>(
+function getInputDescribedBy<V, E extends HTMLElement>(
   props: InputHost<V, E>,
   id: string
 ): string | undefined {
@@ -326,11 +328,11 @@ function inputAttrs<V, E extends HTMLElement>(
   id: string,
   defaults?: InputAttrs
 ): InputAttrs {
-  const describedBy = inputDescribedBy(props, id)
-  const onBlur = inputBoth(props, 'onBlur')
-  const onFocus = inputBoth(props, 'onFocus')
-  const onKeyDown = inputBoth(props, 'onKeyDown')
-  const defined = inputDefined({
+  const describedBy = getInputDescribedBy(props, id)
+  const onBlur = getInputHandler(props, 'onBlur')
+  const onFocus = getInputHandler(props, 'onFocus')
+  const onKeyDown = getInputHandler(props, 'onKeyDown')
+  const defined = omitUndefinedAttrs({
     'aria-describedby': describedBy,
     'aria-invalid': props.error ? true : undefined,
     'aria-label': props['aria-label'],
@@ -405,11 +407,11 @@ function inputWrap(
   props: InputWrapProps,
   id: string,
   body: ReactNode,
-  cls?: string
+  className?: string
 ): ReactElement {
   return h(Field, {
     className: cx(
-      cls,
+      className,
       props.size === 'sm' && 'gds-size-sm',
       props.size === 'lg' && 'gds-size-lg',
       props.locked && 'is-locked',
@@ -464,12 +466,14 @@ function inputHidden(
   const values = Array.isArray(value) ? value : [value]
 
   return values.map((item, index) => {
+    const isMissing = item === null || item === undefined
+
     return h('input', {
       key: index,
       disabled: isDisabled || undefined,
       name,
       type: 'hidden',
-      value: item == null ? '' : String(item)
+      value: isMissing ? '' : String(item)
     })
   })
 }
@@ -521,16 +525,11 @@ function inputText<E extends HTMLInputElement | HTMLTextAreaElement>(
 
   function setText(next: string): void {
     setValue(next)
-
-    if (props.onValueChange) {
-      props.onValueChange(next)
-    }
+    props.onValueChange?.(next)
   }
 
   function focusInput(): void {
-    if (ownRef.current) {
-      ownRef.current.focus()
-    }
+    ownRef.current?.focus()
   }
 
   const context: InputTextCtx = {
@@ -539,25 +538,22 @@ function inputText<E extends HTMLInputElement | HTMLTextAreaElement>(
     value
   }
 
-  function onChange(event: ChangeEvent<E>): void {
+  function onChange(event: ReactChangeEvent<E>): void {
     if (props.locked) {
       return
     }
 
     setValue(event.target.value)
     inputCall(props, 'onChange', event)
-
-    if (props.onValueChange) {
-      props.onValueChange(event.target.value)
-    }
+    props.onValueChange?.(event.target.value)
   }
 
-  function onBlur(event: FocusEvent<E>): void {
+  function onBlur(event: ReactFocusEvent<E>): void {
     setIsBlurred(true)
     inputCall(props, 'onBlur', event)
   }
 
-  function onKeyDown(event: KeyboardEvent<E>): void {
+  function onKeyDown(event: ReactKeyboardEvent<E>): void {
     inputCall(props, 'onKeyDown', event)
 
     if (keydown && !props.locked && !props.disabled) {
@@ -585,11 +581,14 @@ function inputText<E extends HTMLInputElement | HTMLTextAreaElement>(
 }
 
 function isInputRuleSet(value: unknown): boolean {
-  return value != null && value !== false
+  const isMissing = value === null || value === undefined
+  const isFalse = value === false
+
+  return !isMissing && !isFalse
 }
 
 // Field rules a variation exposes through its own props.
-function inputRules<V>(props: InputRuleProps<V>): FormRules {
+function getInputRules<V>(props: InputRuleProps<V>): FormRules {
   const rules: FormRules = {}
 
   if (isInputRuleSet(props.required)) {
@@ -613,6 +612,7 @@ function inputRules<V>(props: InputRuleProps<V>): FormRules {
   }
 
   if (isInputRuleSet(props.validate)) {
+    // The form calls it with the field value, which is a V.
     rules.validate = props.validate as FormRules['validate']
   }
 
@@ -629,6 +629,10 @@ function inputReport<V, E extends HTMLElement>(
   }
 }
 
+type InputComponentProps<P, E> = P & RefAttributes<E>
+
+export type InputComponent<P, E> = ForwardRefExoticComponent<InputComponentProps<P, E>>
+
 // Wraps the render function of a variation so that, inside a Form, a field with a `name` registers itself by name.
 // config.empty: the empty value (or a function of the props); config.pick: a control without typing, whose error
 // shows on change.
@@ -637,16 +641,20 @@ function inputField<V, E extends HTMLElement, P extends InputHost<V, E>>(
   render: (props: P, ref: ForwardedRef<E>) => ReactElement,
   config?: InputFieldConfig<V, P>
 ): ForwardRefExoticComponent<PropsWithoutRef<P> & RefAttributes<E>> {
-  const { empty, pick } = config || {}
+  const {
+    empty,
+    pick
+  } = config || {}
   // forwardRef hands the render function the props without ref; P has none.
   const Plain = React.forwardRef<E, P>((props, ref) => render(props as P, ref))
   const Bound = React.forwardRef<E, P>(function InputBound(rawProps, ref) {
     const props = rawProps as P
     const t = useT()
-    const rules = inputRules(props)
+    const rules = getInputRules(props)
     const label = typeof props.label === 'string' ? props.label : undefined
 
     function getEmpty(): V {
+      // V can be a function type itself, so typeof alone does not tell the two apart.
       return (empty as (props: P) => V)(props)
     }
 
@@ -664,18 +672,12 @@ function inputField<V, E extends HTMLElement, P extends InputHost<V, E>>(
 
     function onValueChange(value: V): void {
       field.setValue(value)
-
-      if (props.onValueChange) {
-        props.onValueChange(value)
-      }
+      props.onValueChange?.(value)
     }
 
-    function onBlur(event: FocusEvent<E>): void {
+    function onBlur(event: ReactFocusEvent<E>): void {
       field.onBlur()
-
-      if (props.onBlur) {
-        props.onBlur(event)
-      }
+      props.onBlur?.(event)
     }
 
     const hostProps: P = {

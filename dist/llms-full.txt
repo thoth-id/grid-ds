@@ -240,7 +240,10 @@ export interface DownloadButtonProps {
   /** Shown beside the label, e.g. "PDF, 1.2 MB" */
   sizeLabel?: string;
   variant?: ButtonProps['variant'];
-  /** Resolve with a Blob or a URL to save it, or with nothing if you saved it yourself. Reject to show the error and a retry */
+  /**
+   * Resolve with a Blob or a URL to save it, or with nothing if you saved it yourself.
+   * Reject to show the error and a retry
+   */
   onDownload?: () => Promise<Blob | string | void>;
 }
 ```
@@ -377,7 +380,7 @@ Import: `import { Pad } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface PadProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onSelect' | 'children'> {
+export interface PadProps extends Omit<PadButtonAttributes, 'onSelect' | 'children'> {
   active?: boolean;
   disabled?: boolean;
   icon?: IconName;
@@ -459,7 +462,7 @@ Import: `import { Toggle } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface ToggleProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onChange'> {
+export interface ToggleProps extends Omit<ToggleButtonAttributes, 'onChange'> {
   defaultPressed?: boolean;
   icon?: IconName;
   pressed?: boolean;
@@ -575,7 +578,7 @@ export interface FaderProps {
   length?: number;
   max?: number;
   meter?: MeterValue;
-  meterProps?: Partial<Omit<MeterProps, 'value' | 'orientation' | 'length'>>;
+  meterProps?: Partial<FaderMeterOptions>;
   min?: number;
   orientation?: 'vertical' | 'horizontal';
   showValue?: boolean;
@@ -1225,8 +1228,16 @@ Import: `import { Kanban } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface KanbanProps<Item extends {
-  id: RowId;
+export interface KanbanProps<Item extends KanbanItem> {
+  cardLabel?: (item: Item) => string;
+  className?: string;
+  columns?: KanbanColumn<Item>[];
+  defaultColumns?: KanbanColumn<Item>[];
+  disabled?: boolean;
+  footer?: (column: KanbanColumn<Item>) => ReactNode;
+  handle?: boolean;
+  renderCard?: (item: Item) => ReactNode;
+  onChange?: (columns: KanbanColumn<Item>[], move: KanbanMove) => void;
 }
 ```
 
@@ -1391,8 +1402,19 @@ Import: `import { Sortable } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface SortableProps<Item extends {
-  id: RowId;
+export interface SortableProps<Item extends SortableItem> {
+  className?: string;
+  defaultItems?: Item[];
+  disabled?: boolean;
+  handle?: boolean;
+  itemLabel?: (item: Item) => string;
+  items?: Item[];
+  label?: string;
+  layout?: SortableLayout;
+  locked?: (item: Item) => boolean;
+  minWidth?: number;
+  renderItem?: (item: Item) => ReactNode;
+  onChange?: (items: Item[]) => void;
 }
 ```
 
@@ -1813,9 +1835,9 @@ export interface NotificationCenterProps {
   align?: 'start' | 'end';
   className?: string;
   closeOnOpen?: boolean;
-  defaultFilter?: 'all' | 'unread';
+  defaultFilter?: NotificationFilter;
   defaultOpen?: boolean;
-  filter?: 'all' | 'unread';
+  filter?: NotificationFilter;
   infinite?: boolean;
   items: NotificationItem[];
   label?: string;
@@ -1825,7 +1847,7 @@ export interface NotificationCenterProps {
   open?: boolean;
   unreadCount?: number;
   width?: number | string;
-  onFilterChange?: (filter: 'all' | 'unread') => void;
+  onFilterChange?: (filter: NotificationFilter) => void;
   onLoadMore?: () => void;
   onOpen?: (item: NotificationItem) => void;
   onOpenChange?: (open: boolean) => void;
@@ -2508,9 +2530,15 @@ Props:
 ```ts
 export interface GridProviderProps {
   children?: ReactNode;
-  /** BCP 47 tag used by date, number and chart components that have no locale prop of their own, e.g. 'pt-BR'. */
+  /**
+   * BCP 47 tag used by date, number and chart components that have no locale prop of their own,
+   * e.g. 'pt-BR'.
+   */
   locale?: string;
-  /** Masks registered for every `Input.Mask` below, by name. Build them with `defineMasks`. A nested provider adds to its parent's. */
+  /**
+   * Masks registered for every `Input.Mask` below, by name. Build them with `defineMasks`.
+   * A nested provider adds to its parent's.
+   */
   masks?: Record<string, MaskDefinition>;
   /** Overrides for built-in texts. Missing keys fall back to English. Use Grid.strings.ptBR for Brazilian Portuguese. */
   strings?: Partial<GridStrings>;
@@ -2836,12 +2864,12 @@ Props:
 
 ```ts
 export interface BottomSheetProps {
-  children?: ReactNode | ((close: () => void) => ReactNode);
+  children?: BottomSheetSlot;
   className?: string;
   contained?: boolean;
   defaultOpen?: boolean;
   defaultSnap?: number;
-  footer?: ReactNode | ((close: () => void) => ReactNode);
+  footer?: BottomSheetSlot;
   hideClose?: boolean;
   label?: string;
   open?: boolean;
@@ -3368,10 +3396,10 @@ export interface PixPaymentProps {
   className?: string;
   description?: string;
   /** Date, timestamp in ms or ISO string. Shows a countdown and expires the code at zero. */
-  expiresAt?: Date | number | string;
+  expiresAt?: PixPaymentTime;
   name?: string;
   /** Fixes the clock for the countdown (no timer runs). Useful for tests and still previews. */
-  now?: Date | number | string;
+  now?: PixPaymentTime;
   /** A ready "copia e cola" string. When omitted, it is built from the fields below. */
   payload?: string;
   pixKey?: string;

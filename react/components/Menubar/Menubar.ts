@@ -72,7 +72,9 @@ function Menubar(props: MenubarProps): ReactElement {
   }
 
   function onBlur(event: ReactFocusEvent<HTMLDivElement>): void {
-    const { relatedTarget } = event
+    const {
+      relatedTarget
+    } = event
     const isOutside = relatedTarget instanceof Node
       && rootRef.current !== null
       && !rootRef.current.contains(relatedTarget)
@@ -83,7 +85,9 @@ function Menubar(props: MenubarProps): ReactElement {
   }
 
   function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
-    const { key } = event
+    const {
+      key
+    } = event
 
     if (!MENUBAR_NAV_KEYS.includes(key)) {
       return
@@ -161,9 +165,15 @@ function Menubar(props: MenubarProps): ReactElement {
         return
       }
 
-      const parent = event.currentTarget.parentElement
-      const list = parent ? parent.querySelectorAll<HTMLElement>(MENUBAR_ITEMS) : []
-      const target = list[event.key === 'ArrowUp' ? list.length - 1 : 0]
+      const wrapper = event.currentTarget.parentElement
+      const list = wrapper?.querySelectorAll<HTMLElement>(MENUBAR_ITEMS) ?? []
+      let targetIndex = 0
+
+      if (event.key === 'ArrowUp') {
+        targetIndex = list.length - 1
+      }
+
+      const target = list[targetIndex]
 
       target?.focus()
     }

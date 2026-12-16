@@ -15,13 +15,12 @@ import {
   inputReport,
   inputWrap
 } from '../../shared/input'
-import type { InputAffixProps, InputTextNative, InputTextProps } from '../../shared/input'
+import type { InputAffixProps, InputTextNative, InputTextProps, InputComponent } from '../../shared/input'
 import { React, h, useRef, useState } from '../../shared/react'
 import type {
   ChangeEvent,
   FocusEvent,
   ForwardedRef,
-  ForwardRefExoticComponent,
   InputHTMLAttributes,
   ReactElement,
   RefAttributes
@@ -32,9 +31,17 @@ export interface Register {}
 
 export type RegisteredMasks = Register extends { masks: infer M } ? M : Record<never, never>
 
-export type InputMaskName = keyof RegisteredMasks | 'cep' | 'cnpj' | 'cpf' | 'phone'
+export type InputMaskName =
+  | keyof RegisteredMasks
+  | 'cep'
+  | 'cnpj'
+  | 'cpf'
+  | 'phone'
 
-export type InputMaskDefinition = InputMaskName | (string & Record<never, never>) | ((raw: string) => string)
+export type InputMaskDefinition =
+  | InputMaskName
+  | (string & Record<never, never>)
+  | ((raw: string) => string)
 
 export interface InputMaskOwnProps extends InputAffixProps {
   defaultValue?: string
@@ -63,9 +70,7 @@ function getInputMaskType(event: ChangeEvent<HTMLInputElement>): string {
   }
 
   const {
-
     inputType
-
   } = native
 
   if (typeof inputType === 'string') {
@@ -135,7 +140,9 @@ function InputMaskField(
     const element = ownRef.current
     const caret = caretRef.current
 
-    if (caret !== null && element && document.activeElement === element) {
+    const isFocused = document.activeElement === element
+
+    if (caret !== null && element && isFocused) {
       element.setSelectionRange(caret, caret)
     }
 
@@ -156,7 +163,7 @@ function InputMaskField(
     let position = next.length
 
     if (clean === text) {
-      const before = text.slice(0, element.selectionStart || 0)
+      const before = text.slice(0, element.selectionStart ?? 0)
 
       position = brClean(mask, before, isUpper, tokens).length
 
@@ -218,7 +225,7 @@ function InputMaskField(
   return inputWrap(hostProps, id, body, 'gds-masked')
 }
 
-const InputMask: ForwardRefExoticComponent<InputMaskProps & RefAttributes<HTMLInputElement>> =
+const InputMask: InputComponent<InputMaskProps, HTMLInputElement> =
   inputField<string, HTMLInputElement, InputMaskProps>(InputMaskField, { empty: '' })
 
 Input.Mask = InputMask

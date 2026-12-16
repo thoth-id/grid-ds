@@ -84,7 +84,9 @@ function groupAgendaItems(items: SchedItem<ScheduleEvent>[]): AgendaGroup[] {
     const day = schedDay(item.s)
     const last: AgendaGroup | undefined = groups[groups.length - 1]
 
-    if (last && last.day.getTime() === day.getTime()) {
+    const isSameDay = last?.day.getTime() === day.getTime()
+
+    if (last && isSameDay) {
       last.items.push(item)
     } else {
       groups.push({
@@ -150,10 +152,17 @@ function Agenda(props: AgendaProps): ReactElement {
   function renderItem(item: SchedItem<ScheduleEvent>): ReactElement {
     const event = item.ev
     const tone = event.tone || 'neutral'
-    const sub = [event.location, names[String(item.rid)]].filter(Boolean).join(', ')
-    const time = item.allDay ? t('schedule.allDay', 'All day') : schedRange(timeFormat, item)
+    const resourceName = names[String(item.rid)]
+    const subtitle = [event.location, resourceName]
+      .filter(Boolean)
+      .join(', ')
     const status = schedStatus(t, event, true)
     const rowProps: ButtonHTMLAttributes<HTMLButtonElement> = {}
+    let time = t('schedule.allDay', 'All day')
+
+    if (!item.allDay) {
+      time = schedRange(timeFormat, item)
+    }
 
     function onClick(): void {
       onOpen?.(event)
@@ -171,8 +180,10 @@ function Agenda(props: AgendaProps): ReactElement {
       },
         h('span', { className: 'gds-agenda-time' }, time),
         h('span', { className: 'gds-agenda-main' },
-          h('span', { className: cx('gds-agenda-title', tone === 'danger' && 'is-cancelled') }, event.title),
-          sub && h('span', { className: 'gds-agenda-sub' }, sub)
+          h('span', {
+            className: cx('gds-agenda-title', tone === 'danger' && 'is-cancelled')
+          }, event.title),
+          subtitle && h('span', { className: 'gds-agenda-sub' }, subtitle)
         ),
         h(Badge, { tone }, status)
       )

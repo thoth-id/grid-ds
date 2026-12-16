@@ -2,12 +2,11 @@ import { cx } from '../../../core/lib/utils'
 import { Input } from '../Input/Input'
 import { useControlled } from '../../shared/hooks'
 import { inputAttrs, inputChain, inputField, inputHidden, inputId, inputWrap } from '../../shared/input'
-import type { InputBaseProps } from '../../shared/input'
+import type { InputBaseProps, InputComponent } from '../../shared/input'
 import { React, h } from '../../shared/react'
 import type {
   ButtonHTMLAttributes,
   ForwardedRef,
-  ForwardRefExoticComponent,
   InputHTMLAttributes,
   ReactElement,
   ReactNode,
@@ -28,10 +27,20 @@ export type InputSwitchProps = InputBaseProps<boolean, HTMLButtonElement, InputS
   nativeProps?: InputSwitchNativeProps
 }
 
+type InputSwitchClearedKey =
+  | 'autoComplete'
+  | 'placeholder'
+  | 'readOnly'
+  | 'required'
+
+type InputSwitchNative = ButtonHTMLAttributes<HTMLButtonElement>
+
+type InputSwitchPick = Pick<InputHTMLAttributes<HTMLButtonElement>, InputSwitchClearedKey>
+
 // Includes the text-input attributes the button clears.
-type InputSwitchButton = ButtonHTMLAttributes<HTMLButtonElement>
+type InputSwitchButton = InputSwitchNative
   & RefAttributes<HTMLButtonElement>
-  & Pick<InputHTMLAttributes<HTMLButtonElement>, 'autoComplete' | 'placeholder' | 'readOnly' | 'required'>
+  & InputSwitchPick
 
 function InputSwitchField(
   props: InputSwitchProps,
@@ -59,8 +68,10 @@ function InputSwitchField(
       return
     }
 
-    setIsOn(!isOn)
-    onValueChange?.(!isOn)
+    const next = !isOn
+
+    setIsOn(next)
+    onValueChange?.(next)
   }
 
   const attrs: InputSwitchButton = {
@@ -84,7 +95,9 @@ function InputSwitchField(
     label && h('label', {
       className: 'gds-check-label',
       htmlFor: id
-    }, label)
+    },
+      label
+    )
   )
   const body = h(React.Fragment, null,
     row,
@@ -97,7 +110,7 @@ function InputSwitchField(
   }, id, body)
 }
 
-const InputSwitch: ForwardRefExoticComponent<InputSwitchProps & RefAttributes<HTMLButtonElement>> =
+const InputSwitch: InputComponent<InputSwitchProps, HTMLButtonElement> =
   inputField<boolean, HTMLButtonElement, InputSwitchProps>(InputSwitchField, {
     empty: false,
     pick: true

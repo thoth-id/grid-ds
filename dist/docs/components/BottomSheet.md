@@ -8,12 +8,12 @@ Props:
 
 ```ts
 export interface BottomSheetProps {
-  children?: ReactNode | ((close: () => void) => ReactNode);
+  children?: BottomSheetSlot;
   className?: string;
   contained?: boolean;
   defaultOpen?: boolean;
   defaultSnap?: number;
-  footer?: ReactNode | ((close: () => void) => ReactNode);
+  footer?: BottomSheetSlot;
   hideClose?: boolean;
   label?: string;
   open?: boolean;

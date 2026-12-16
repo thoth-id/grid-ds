@@ -5,19 +5,19 @@ import { useControlled } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { React, h, useEffect, useId, useRef, useState } from '../../shared/react'
 import type {
-  KeyboardEvent,
-  PointerEvent,
+  KeyboardEvent as ReactKeyboardEvent,
+  PointerEvent as ReactPointerEvent,
   ReactElement,
   ReactNode
 } from 'react'
 
 export interface BottomSheetProps {
-  children?: ReactNode | ((close: () => void) => ReactNode)
+  children?: BottomSheetSlot
   className?: string
   contained?: boolean
   defaultOpen?: boolean
   defaultSnap?: number
-  footer?: ReactNode | ((close: () => void) => ReactNode)
+  footer?: BottomSheetSlot
   hideClose?: boolean
   label?: string
   open?: boolean
@@ -71,11 +71,15 @@ function getBottomSheetSlot(slot: BottomSheetSlot, close: () => void): ReactNode
   return slot
 }
 
+function clampBottomSheet(value: number, low: number, high: number): number {
+  return Math.max(low, Math.min(high, value))
+}
+
 function getBottomSheetHeight(
   dragHeight: number | null,
   snap: string | number
 ): string {
-  if (dragHeight != null) {
+  if (dragHeight !== null) {
     return `${dragHeight}px`
   }
 
@@ -129,7 +133,7 @@ function BottomSheet(props: BottomSheetProps): ReactElement {
     snaps = snapPoints
   }
 
-  const index = Math.max(0, Math.min(snaps.length - 1, snap))
+  const index = clampBottomSheet(snap, 0, snaps.length - 1)
 
   function setOpen(value: boolean): void {
     setOpenRaw(value)
@@ -178,7 +182,7 @@ function BottomSheet(props: BottomSheetProps): ReactElement {
     }
   }, [isOpen])
 
-  function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
+  function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
     if (event.key === 'Escape') {
       event.stopPropagation()
       close()
@@ -205,10 +209,13 @@ function BottomSheet(props: BottomSheetProps): ReactElement {
     const isOnFirst = active === first || active === panel
     const isOnLast = active === last
 
-    if (event.shiftKey && isOnFirst) {
+    const shouldWrapToLast = event.shiftKey && isOnFirst
+    const shouldWrapToFirst = !event.shiftKey && isOnLast
+
+    if (shouldWrapToLast) {
       event.preventDefault()
       last.focus()
-    } else if (!event.shiftKey && isOnLast) {
+    } else if (shouldWrapToFirst) {
       event.preventDefault()
       first.focus()
     }
@@ -233,12 +240,12 @@ function BottomSheet(props: BottomSheetProps): ReactElement {
     }
   }
 
-  function onPointerDown(event: PointerEvent<HTMLDivElement>): void {
+  function onPointerDown(event: ReactPointerEvent<HTMLDivElement>): void {
     const target = event.target instanceof Element ? event.target : null
     const isNotPrimary = event.button > 0
-    const isOnButton = Boolean(
-      target && target.closest('button') && !target.closest('[data-handle]')
-    )
+    const closestButton = target?.closest('button')
+    const closestHandle = target?.closest('[data-handle]')
+    const isOnButton = Boolean(closestButton && !closestHandle)
 
     if (isNotPrimary || isOnButton) {
       return
@@ -267,7 +274,7 @@ function BottomSheet(props: BottomSheetProps): ReactElement {
     }
   }
 
-  function onPointerMove(event: PointerEvent<HTMLDivElement>): void {
+  function onPointerMove(event: ReactPointerEvent<HTMLDivElement>): void {
     const drag = dragRef.current
 
     if (!drag) {
@@ -287,13 +294,13 @@ function BottomSheet(props: BottomSheetProps): ReactElement {
     const elapsed = Math.max(event.timeStamp - drag.lastTime, 1)
     const tallest = Math.max(...drag.snapHeights)
 
-    drag.velocity = Math.max(-3, Math.min(3, (event.clientY - drag.lastY) / elapsed))
+    drag.velocity = clampBottomSheet((event.clientY - drag.lastY) / elapsed, -3, 3)
     drag.lastY = event.clientY
     drag.lastTime = event.timeStamp
-    setDragHeight(Math.max(0, Math.min(tallest, drag.startHeight - delta)))
+    setDragHeight(clampBottomSheet(drag.startHeight - delta, 0, tallest))
   }
 
-  function onPointerUp(event: PointerEvent<HTMLDivElement>): void {
+  function onPointerUp(event: ReactPointerEvent<HTMLDivElement>): void {
     const drag = dragRef.current
 
     dragRef.current = null
@@ -314,7 +321,7 @@ function BottomSheet(props: BottomSheetProps): ReactElement {
 
     const tallest = Math.max(...drag.snapHeights)
     const delta = event.clientY - drag.startY
-    const current = Math.max(0, Math.min(tallest, drag.startHeight - delta))
+    const current = clampBottomSheet(drag.startHeight - delta, 0, tallest)
     const settled = current - drag.velocity * 120
     let best = -1
     let bestDistance = Math.abs(settled)
@@ -347,25 +354,31 @@ function BottomSheet(props: BottomSheetProps): ReactElement {
   }
 
   function stepSnap(direction: number): void {
-    const next = Math.max(0, Math.min(snaps.length - 1, index + direction))
+    const next = clampBottomSheet(index + direction, 0, snaps.length - 1)
 
     if (next !== index) {
       setSnap(next)
     }
   }
 
-  function onHandleKeyDown(event: KeyboardEvent<HTMLButtonElement>): void {
-    if (event.key === 'ArrowUp') {
-      event.preventDefault()
-      stepSnap(1)
-    } else if (event.key === 'ArrowDown') {
-      event.preventDefault()
-      stepSnap(-1)
+  function onHandleKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>): void {
+    switch (event.key) {
+      case 'ArrowUp':
+        event.preventDefault()
+        stepSnap(1)
+        break
+
+      case 'ArrowDown':
+        event.preventDefault()
+        stepSnap(-1)
+        break
     }
   }
 
   function onHandleClick(): void {
-    if (performance.now() - dragEndRef.current < 100) {
+    const isRecentDrag = performance.now() - dragEndRef.current < 100
+
+    if (isRecentDrag) {
       return
     }
 
@@ -376,7 +389,7 @@ function BottomSheet(props: BottomSheetProps): ReactElement {
     setOpen(true)
   }
 
-  function onScrimPointerDown(event: PointerEvent<HTMLDivElement>): void {
+  function onScrimPointerDown(event: ReactPointerEvent<HTMLDivElement>): void {
     if (event.target === event.currentTarget) {
       close()
     }
@@ -439,7 +452,7 @@ function BottomSheet(props: BottomSheetProps): ReactElement {
         'aria-modal': true,
         className: cx(
           'gds-mob-sheet',
-          dragHeight != null && 'is-drag',
+          dragHeight !== null && 'is-drag',
           className
         ),
         role: 'dialog',

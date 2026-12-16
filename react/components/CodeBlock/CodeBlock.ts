@@ -42,7 +42,9 @@ function CodeBlock(props: CodeBlockProps): ReactElement {
   const hasCopy = copy !== false
   const hasHead = Boolean(title) || hasCopy
   const copiedLabel = t('extras.code.copied', 'Copied')
-  const style = { '--gds-ln': String(lines.length).length } as CSSProperties
+  const style: CSSProperties & { '--gds-ln': number } = {
+    '--gds-ln': String(lines.length).length
+  }
 
   useEffect(() => {
     return () => {

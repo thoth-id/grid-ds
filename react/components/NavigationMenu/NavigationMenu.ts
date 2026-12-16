@@ -62,11 +62,14 @@ function getNavigationLinkTarget(
   key: string,
   index: number
 ): HTMLElement | null {
-  if (key === 'ArrowDown' || key === 'ArrowRight') {
+  const isForwardKey = key === 'ArrowDown' || key === 'ArrowRight'
+  const isBackwardKey = key === 'ArrowUp' || key === 'ArrowLeft'
+
+  if (isForwardKey) {
     return links[(index + 1) % links.length] ?? null
   }
 
-  if (key === 'ArrowUp' || key === 'ArrowLeft') {
+  if (isBackwardKey) {
     return links[(index - 1 + links.length) % links.length] ?? null
   }
 
@@ -145,18 +148,18 @@ function NavigationMenu(props: NavigationMenuProps): ReactElement {
   const isPinnedRef = useRef(false)
   const wantsFocusRef = useRef(false)
 
-  function stop(): void {
+  function stopTimer(): void {
     clearTimeout(timerRef.current)
   }
 
-  function close(): void {
-    stop()
+  function closeMenu(): void {
+    stopTimer()
     isPinnedRef.current = false
     setOpenIndex(-1)
   }
 
-  function later(index: number, delay: number): void {
-    stop()
+  function scheduleOpen(index: number, delay: number): void {
+    stopTimer()
     timerRef.current = setTimeout(() => {
       if (index < 0) {
         isPinnedRef.current = false
@@ -167,10 +170,10 @@ function NavigationMenu(props: NavigationMenuProps): ReactElement {
     }, delay)
   }
 
-  useDismiss(rootRef, openIndex >= 0, close)
+  useDismiss(rootRef, openIndex >= 0, closeMenu)
 
   useEffect(() => {
-    return stop
+    return stopTimer
   }, [])
 
   function focusPanel(): void {
@@ -190,7 +193,7 @@ function NavigationMenu(props: NavigationMenuProps): ReactElement {
     focusPanel()
   }, [openIndex])
 
-  function getTops(): HTMLElement[] {
+  function getTopLevelItems(): HTMLElement[] {
     if (!rootRef.current) {
       return []
     }
@@ -199,22 +202,28 @@ function NavigationMenu(props: NavigationMenuProps): ReactElement {
   }
 
   function onKeyDown(event: ReactKeyboardEvent<HTMLElement>): void {
-    const { key } = event
+    const {
+      key
+    } = event
+    const isEscape = key === 'Escape'
+    const isOpen = openIndex >= 0
 
-    if (key === 'Escape' && openIndex >= 0) {
+    if (isEscape && isOpen) {
       event.preventDefault()
 
       const back = rootRef.current?.querySelector<HTMLElement>(
         `[data-top="${openIndex}"]`
       )
 
-      close()
+      closeMenu()
       back?.focus()
 
       return
     }
 
-    const { target } = event
+    const {
+      target
+    } = event
 
     if (!(target instanceof HTMLElement)) {
       return
@@ -224,36 +233,36 @@ function NavigationMenu(props: NavigationMenuProps): ReactElement {
 
     if (panel) {
       const links = Array.from(panel.querySelectorAll<HTMLElement>('a'))
-      const to = getNavigationLinkTarget(links, key, links.indexOf(target))
+      const linkTarget = getNavigationLinkTarget(links, key, links.indexOf(target))
 
-      if (to) {
+      if (linkTarget) {
         event.preventDefault()
-        to.focus()
+        linkTarget.focus()
       }
 
       return
     }
 
-    const tops = getTops()
-    const at = tops.indexOf(target)
+    const topItems = getTopLevelItems()
+    const currentIndex = topItems.indexOf(target)
 
-    if (at < 0) {
+    if (currentIndex < 0) {
       return
     }
 
-    const next = getNavigationTopTarget(key, at, tops.length)
+    const next = getNavigationTopTarget(key, currentIndex, topItems.length)
 
     if (next >= 0) {
       event.preventDefault()
-      tops[next].focus()
+      topItems[next].focus()
 
       if (openIndex >= 0) {
-        const nextItem = Number(tops[next].getAttribute('data-top'))
+        const nextItem = Number(topItems[next].getAttribute('data-top'))
 
         if (items[nextItem].links) {
           setOpenIndex(nextItem)
         } else {
-          close()
+          closeMenu()
         }
       }
 
@@ -282,18 +291,22 @@ function NavigationMenu(props: NavigationMenuProps): ReactElement {
   }
 
   function onBlur(event: ReactFocusEvent<HTMLElement>): void {
-    const { relatedTarget } = event
+    const {
+      relatedTarget
+    } = event
     const isOutside = relatedTarget instanceof Node
       && rootRef.current !== null
       && !rootRef.current.contains(relatedTarget)
 
     if (openIndex >= 0 && isOutside) {
-      close()
+      closeMenu()
     }
   }
 
   function renderItem(item: NavigationItem, index: number): ReactElement {
-    const { links } = item
+    const {
+      links
+    } = item
     const isOn = openIndex === index
     const panelId = `${baseId}p${index}`
     const columns = getNavigationColumns(item)
@@ -306,20 +319,20 @@ function NavigationMenu(props: NavigationMenuProps): ReactElement {
 
       if (links) {
         if (openIndex >= 0 && !isOn) {
-          stop()
+          stopTimer()
           wantsFocusRef.current = false
           setOpenIndex(index)
         } else if (!isOn) {
-          later(index, 100)
+          scheduleOpen(index, 100)
         } else {
-          stop()
+          stopTimer()
         }
 
         return
       }
 
       if (openIndex >= 0 && !isPinnedRef.current) {
-        later(-1, 150)
+        scheduleOpen(-1, 150)
       }
     }
 
@@ -327,17 +340,17 @@ function NavigationMenu(props: NavigationMenuProps): ReactElement {
       const isMouse = event.pointerType === 'mouse'
 
       if (isMouse && links && !isPinnedRef.current) {
-        later(-1, 150)
+        scheduleOpen(-1, 150)
       }
     }
 
     function onTopClick(event: ReactMouseEvent<HTMLButtonElement>): void {
       const isKeyboard = event.detail === 0
 
-      stop()
+      stopTimer()
 
       if (isOn && isPinnedRef.current) {
-        close()
+        closeMenu()
 
         return
       }

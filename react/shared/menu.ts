@@ -2,7 +2,7 @@ import type { IconName } from '../../core/lib/icons'
 import { cx } from '../../core/lib/utils'
 import { Icon } from './icon'
 import { h, useEffect, useRef } from './react'
-import type { CSSProperties, KeyboardEvent, ReactElement } from 'react'
+import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactElement } from 'react'
 
 export interface MenuAction {
   danger?: boolean
@@ -50,9 +50,7 @@ function renderMenuAction(
       return
     }
 
-    if (item.onSelect) {
-      item.onSelect()
-    }
+    item.onSelect?.()
 
     onClose(true)
   }
@@ -115,41 +113,48 @@ function Menu(props: MenuProps): ReactElement {
 
     const first = rootRef.current.querySelector<HTMLElement>(MENU_ITEM)
 
-    if (first) {
-      first.focus()
-    }
+    first?.focus()
   }, [])
 
-  function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
+  function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
     if (!rootRef.current) {
       return
     }
 
     const { key } = event
-    const elements = Array.from(
-      rootRef.current.querySelectorAll<HTMLElement>(MENU_ITEM)
-    )
+    const nodes = rootRef.current.querySelectorAll<HTMLElement>(MENU_ITEM)
+    const elements = Array.from(nodes)
     const count = elements.length
     const index = elements.findIndex((element) => element === document.activeElement)
     let next: HTMLElement | undefined
 
-    if (key === 'ArrowDown') {
-      next = elements[(index + 1) % count]
-    } else if (key === 'ArrowUp') {
-      next = elements[(index - 1 + count) % count]
-    } else if (key === 'Home') {
-      next = elements[0]
-    } else if (key === 'End') {
-      next = elements[count - 1]
-    } else if (key === 'Escape') {
-      event.preventDefault()
-      onClose(true)
+    switch (key) {
+      case 'ArrowDown':
+        next = elements[(index + 1) % count]
+        break
 
-      return
-    } else if (key === 'Tab') {
-      onClose(false)
+      case 'ArrowUp':
+        next = elements[(index - 1 + count) % count]
+        break
 
-      return
+      case 'Home':
+        next = elements[0]
+        break
+
+      case 'End':
+        next = elements[count - 1]
+        break
+
+      case 'Escape':
+        event.preventDefault()
+        onClose(true)
+
+        return
+
+      case 'Tab':
+        onClose(false)
+
+        return
     }
 
     if (next) {

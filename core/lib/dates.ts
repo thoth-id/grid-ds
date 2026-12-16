@@ -2,7 +2,7 @@ import { gridFmt } from './i18n'
 import type { Translate } from './i18n'
 import { pad } from './utils'
 
-export const NOTIFY_KEYS: string[] = ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft', 'Home', 'End']
+export const NOTIFY_KEYS: string[] = ['ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'End', 'Home']
 
 export type DateInput = Date | string | number
 
@@ -14,11 +14,11 @@ export const SCHED_SLOT_PX: Record<number, number> = {
 
 export const SCHED_MIN = 15
 
-export const NUDGE_KEYS: string[] = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']
+export const NUDGE_KEYS: string[] = ['ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowUp']
 
 export const SCHED_ICON: Record<string, string> = {
-  warning: 'schedule',
-  danger: 'cancel'
+  danger: 'cancel',
+  warning: 'schedule'
 }
 
 export interface SchedEvent {
@@ -55,6 +55,33 @@ export interface SchedSeg<E extends SchedEvent = SchedEvent> {
   s: number
 }
 
+export interface DateRangeValue {
+  end: string
+  start: string
+}
+
+export interface DateRangePreset {
+  label: string
+  value: DateRangeValue
+}
+
+export interface NotifyGroup<I> {
+  items: I[]
+  key: string
+  label: string
+}
+
+export interface SchedStatusEvent {
+  status?: string
+  tone?: string
+}
+
+export interface SchedWorkHours {
+  workDays?: number[] | null
+  workEnd?: number | null
+  workStart?: number | null
+}
+
 const DATES_SHORT_FORMAT: Intl.DateTimeFormatOptions = {
   day: 'numeric',
   month: 'short'
@@ -77,11 +104,7 @@ const DATES_LONG_YEAR_FORMAT: Intl.DateTimeFormatOptions = {
   year: 'numeric'
 }
 
-function getDateRangePreset(
-  label: string,
-  start: Date,
-  end: Date
-): { label: string; value: { start: string; end: string } } {
+function getDateRangePreset(label: string, start: Date, end: Date): DateRangePreset {
   return {
     label,
     value: {
@@ -113,14 +136,17 @@ function getSchedPercent(minutes: number, from: number, to: number): number {
   return Math.max(0, Math.min(100, (minutes - from) / (to - from) * 100))
 }
 
-function schedWall(date: Date): number {
+function getSchedWall(date: Date): number {
   return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), date.getHours(), date.getMinutes())
 }
 
 // The last day an event touches: one that ends at midnight sharp does not reach the next day.
-function schedLast(item: SchedItem): Date {
+function getSchedLast(item: SchedItem): Date {
   const day = schedDay(item.e)
-  const isMidnightEnd = !item.allDay && item.e > item.s && item.e.getTime() === day.getTime()
+  const isTimed = !item.allDay
+  const isAfterStart = item.e > item.s
+  const isAtMidnight = item.e.getTime() === day.getTime()
+  const isMidnightEnd = isTimed && isAfterStart && isAtMidnight
 
   return isMidnightEnd ? addDays(day, -1) : day
 }
@@ -140,7 +166,7 @@ export function dateRangeFirst(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), 1)
 }
 
-export function dateRangePresets(t: Translate): { label: string; value: { start: string; end: string } }[] {
+export function dateRangePresets(t: Translate): DateRangePreset[] {
   const now = new Date()
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
   const lastWeek = addDays(today, -6)
@@ -180,7 +206,9 @@ export function schedCount(t: Translate, count: number): string {
 }
 
 export function notifyDate(value?: DateInput | null): Date | null {
-  if (value == null) {
+  const isMissing = value === null || value === undefined
+
+  if (isMissing) {
     return null
   }
 
@@ -221,21 +249,24 @@ export function notifyGroups<I extends { time?: DateInput | null }>(
   now: Date,
   locale: string | undefined,
   t: Translate
-): { key: string; label: string; items: I[] }[] {
-  const groups: { key: string; label: string; items: I[] }[] = []
+): NotifyGroup<I>[] {
+  const groups: NotifyGroup<I>[] = []
 
   for (const item of items) {
     const date = notifyDate(item.time)
     const key = date ? toISO(date) : ''
     let last = groups[groups.length - 1]
 
-    if (!last || last.key !== key) {
+    const hasNoGroup = !last
+    const isNewKey = last?.key !== key
+
+    if (hasNoGroup || isNewKey) {
       const label = date ? getNotifyLabel(date, now, locale, t) : ''
 
       last = {
+        items: [],
         key,
-        label,
-        items: []
+        label
       }
       groups.push(last)
     }
@@ -278,14 +309,14 @@ export function schedAt(day: Date, minutes: number): Date {
 }
 
 // Wall-clock minutes, so a day with a DST change still has 24h on the clock.
-export function schedDiff(a: Date, b: Date): number {
-  return Math.round((schedWall(a) - schedWall(b)) / 60000)
+export function schedDiff(first: Date, second: Date): number {
+  return Math.round((getSchedWall(first) - getSchedWall(second)) / 60000)
 }
 
 export function schedMin(date: Date, day: Date): number {
   const dayStart = Date.UTC(day.getFullYear(), day.getMonth(), day.getDate())
 
-  return Math.round((schedWall(date) - dayStart) / 60000)
+  return Math.round((getSchedWall(date) - dayStart) / 60000)
 }
 
 export function schedAdd(date: Date, minutes: number): Date {
@@ -305,12 +336,12 @@ export function schedNorm<E extends SchedEvent>(events?: E[] | null): SchedItem<
 
     if (start && end) {
       items.push({
+        allDay: Boolean(event.allDay),
+        e: end < start ? start : end,
         ev: event,
         id: String(event.id),
-        s: start,
-        e: end < start ? start : end,
-        allDay: Boolean(event.allDay),
-        rid: event.resourceId
+        rid: event.resourceId,
+        s: start
       })
     }
   }
@@ -318,22 +349,22 @@ export function schedNorm<E extends SchedEvent>(events?: E[] | null): SchedItem<
   return items
 }
 
-export function schedCmp(a: SchedItem, b: SchedItem): number {
-  const byAllDay = Number(b.allDay) - Number(a.allDay)
-  const byStart = a.s.getTime() - b.s.getTime()
-  const byEnd = a.e.getTime() - b.e.getTime()
+export function schedCmp(first: SchedItem, second: SchedItem): number {
+  const byAllDay = Number(second.allDay) - Number(first.allDay)
+  const byStart = first.s.getTime() - second.s.getTime()
+  const byEnd = first.e.getTime() - second.e.getTime()
 
   return byAllDay || byStart || byEnd
 }
 
 export function schedOn(item: SchedItem, day: Date): boolean {
   const isAfterStart = schedDay(item.s) <= day
-  const isBeforeEnd = day <= schedLast(item)
+  const isBeforeEnd = day <= getSchedLast(item)
 
   return isAfterStart && isBeforeEnd
 }
 
-export function schedStatus(t: Translate, event: { tone?: string; status?: string }, isNeutral?: boolean): string {
+export function schedStatus(t: Translate, event: SchedStatusEvent, isNeutral?: boolean): string {
   const tone = event.tone || 'neutral'
 
   if (event.status) {
@@ -364,8 +395,18 @@ export function schedRange(formatter: Intl.DateTimeFormat, item: SchedItem): str
 }
 
 // Splits events that overlap in time into side-by-side columns. Sets col and cols on each segment.
+function isSchedColumnTaken(ends: number[], column: number, start: number): boolean {
+  const hasColumn = column < ends.length
+
+  if (!hasColumn) {
+    return false
+  }
+
+  return ends[column] > start
+}
+
 export function schedLayout(segs: { s: number; e: number; col?: number; cols?: number }[]): void {
-  const sorted = segs.slice().sort((a, b) => a.s - b.s || b.e - a.e)
+  const sorted = segs.slice().sort((first, second) => first.s - second.s || second.e - first.e)
   let cluster: typeof segs = []
   let ends: number[] = []
   let clusterEnd = 0
@@ -380,13 +421,16 @@ export function schedLayout(segs: { s: number; e: number; col?: number; cols?: n
   }
 
   for (const seg of sorted) {
-    if (cluster.length && seg.s >= clusterEnd) {
+    const hasCluster = cluster.length > 0
+    const isAfterCluster = seg.s >= clusterEnd
+
+    if (hasCluster && isAfterCluster) {
       flush()
     }
 
     let column = 0
 
-    while (column < ends.length && ends[column] > seg.s) {
+    while (isSchedColumnTaken(ends, column, seg.s)) {
       column++
     }
 
@@ -399,12 +443,12 @@ export function schedLayout(segs: { s: number; e: number; col?: number; cols?: n
   flush()
 }
 
-// Timed events of one column as minutes inside the visible range [r0, r1].
+// Timed events of one column as minutes inside the visible range [rangeStart, rangeEnd].
 export function schedSegs<E extends SchedEvent>(
   items: SchedItem<E>[],
   col: SchedCol,
-  r0: number,
-  r1: number
+  rangeStart: number,
+  rangeEnd: number
 ): SchedSeg<E>[] {
   const segs: SchedSeg<E>[] = []
 
@@ -418,15 +462,18 @@ export function schedSegs<E extends SchedEvent>(
     const start = schedMin(item.s, col.date)
     const end = Math.max(schedMin(item.e, col.date), start + SCHED_MIN)
 
-    if (end <= r0 || start >= r1) {
+    const isBeforeRange = end <= rangeStart
+    const isAfterRange = start >= rangeEnd
+
+    if (isBeforeRange || isAfterRange) {
       continue
     }
 
     segs.push({
+      bot: end > rangeEnd,
+      e: Math.min(end, rangeEnd),
       it: item,
-      s: Math.max(start, r0),
-      e: Math.min(end, r1),
-      bot: end > r1
+      s: Math.max(start, rangeStart)
     })
   }
 
@@ -435,9 +482,9 @@ export function schedSegs<E extends SchedEvent>(
 
 export function schedOff(
   col: { date: Date },
-  options: { workDays?: number[] | null; workStart?: number | null; workEnd?: number | null },
-  r0: number,
-  r1: number
+  options: SchedWorkHours,
+  rangeStart: number,
+  rangeEnd: number
 ): [number, number][] {
   const {
     workDays,
@@ -446,16 +493,21 @@ export function schedOff(
   } = options
   const ranges: [number, number][] = []
 
-  if (workDays && workDays.indexOf(col.date.getDay()) < 0) {
+  const dayIndex = workDays?.indexOf(col.date.getDay())
+  const isOffDay = dayIndex !== undefined && dayIndex < 0
+  const hasWorkStart = workStart !== null && workStart !== undefined
+  const hasWorkEnd = workEnd !== null && workEnd !== undefined
+
+  if (isOffDay) {
     return [[0, 100]]
   }
 
-  if (workStart != null && workStart * 60 > r0) {
-    ranges.push([0, getSchedPercent(workStart * 60, r0, r1)])
+  if (hasWorkStart && workStart * 60 > rangeStart) {
+    ranges.push([0, getSchedPercent(workStart * 60, rangeStart, rangeEnd)])
   }
 
-  if (workEnd != null && workEnd * 60 < r1) {
-    ranges.push([getSchedPercent(workEnd * 60, r0, r1), 100])
+  if (hasWorkEnd && workEnd * 60 < rangeEnd) {
+    ranges.push([getSchedPercent(workEnd * 60, rangeStart, rangeEnd), 100])
   }
 
   return ranges
@@ -475,14 +527,14 @@ export function fromISO(text?: string | null): Date | null {
   return new Date(+parts[0], +parts[1] - 1, +parts[2])
 }
 
-export function sameDay(a?: Date | null, b?: Date | null): boolean {
-  if (!a || !b) {
+export function sameDay(first?: Date | null, second?: Date | null): boolean {
+  if (!first || !second) {
     return false
   }
 
-  const isSameYear = a.getFullYear() === b.getFullYear()
-  const isSameMonth = a.getMonth() === b.getMonth()
-  const isSameDate = a.getDate() === b.getDate()
+  const isSameYear = first.getFullYear() === second.getFullYear()
+  const isSameMonth = first.getMonth() === second.getMonth()
+  const isSameDate = first.getDate() === second.getDate()
 
   return isSameYear && isSameMonth && isSameDate
 }

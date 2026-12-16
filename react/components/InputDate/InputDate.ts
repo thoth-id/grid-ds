@@ -5,10 +5,10 @@ import { Input } from '../Input/Input'
 import { useControlled } from '../../shared/hooks'
 import { useLocale, useT } from '../../shared/i18n'
 import { inputField, inputHidden, inputId } from '../../shared/input'
-import type { InputAffixProps, InputBaseProps } from '../../shared/input'
+import type { InputAffixProps, InputBaseProps, InputComponent } from '../../shared/input'
 import { pickerClear, pickerName, pickerShell, pickerState, pickerTrigger } from '../../shared/pickers'
 import { h, useState } from '../../shared/react'
-import type { ForwardedRef, ForwardRefExoticComponent, ReactElement, RefAttributes } from 'react'
+import type { ForwardedRef, ReactElement } from 'react'
 
 export interface InputDateOwnProps extends InputAffixProps {
   defaultOpen?: boolean
@@ -73,7 +73,9 @@ function InputDateField(
   }
 
   function onSelect(date: Date): void {
-    commit(toISO(date))
+    const iso = toISO(date)
+
+    commit(iso)
     state.close()
   }
 
@@ -91,7 +93,9 @@ function InputDateField(
   }
 
   function renderTrail(): ReactElement | null {
-    if (value === null || value === undefined || state.frozen) {
+    const isEmpty = value === null || value === undefined
+
+    if (isEmpty || state.frozen) {
       return null
     }
 
@@ -123,12 +127,13 @@ function InputDateField(
       onSelect
     })
   )
+  const trail = renderTrail()
   const hidden = inputHidden(name, value, disabled)
 
-  return pickerShell(props, id, state, trigger, pop, renderTrail(), hidden)
+  return pickerShell(props, id, state, trigger, pop, trail, hidden)
 }
 
-const InputDate: ForwardRefExoticComponent<InputDateProps & RefAttributes<HTMLButtonElement>> =
+const InputDate: InputComponent<InputDateProps, HTMLButtonElement> =
   inputField<string | null, HTMLButtonElement, InputDateProps>(InputDateField, {
     empty: null,
     pick: true

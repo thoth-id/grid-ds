@@ -1,8 +1,8 @@
 import { Input } from '../Input/Input'
 import { useT } from '../../shared/i18n'
 import { inputField, inputText } from '../../shared/input'
-import type { InputAffixProps, InputTextNative, InputTextProps } from '../../shared/input'
-import type { ForwardedRef, ForwardRefExoticComponent, ReactElement, RefAttributes } from 'react'
+import type { InputAffixProps, InputTextNative, InputTextProps, InputComponent } from '../../shared/input'
+import type { ForwardedRef, ReactElement } from 'react'
 
 export interface InputEmailOwnProps extends InputAffixProps {
   multiple?: boolean
@@ -43,7 +43,7 @@ function InputEmailField(
   })
 }
 
-const InputEmail: ForwardRefExoticComponent<InputEmailProps & RefAttributes<HTMLInputElement>> =
+const InputEmail: InputComponent<InputEmailProps, HTMLInputElement> =
   inputField<string, HTMLInputElement, InputEmailProps>(InputEmailField, { empty: '' })
 
 Input.Email = InputEmail

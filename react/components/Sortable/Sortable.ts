@@ -20,7 +20,11 @@ export type SortableLayout =
   | 'horizontal'
   | 'vertical'
 
-export interface SortableProps<Item extends { id: RowId }> {
+export interface SortableItem {
+  id: RowId
+}
+
+export interface SortableProps<Item extends SortableItem> {
   className?: string
   defaultItems?: Item[]
   disabled?: boolean
@@ -54,14 +58,14 @@ interface SortBase {
 }
 
 interface SortKeyboard extends SortBase {
-  kb: true
+  isKeyboard: true
 }
 
 interface SortPointer extends SortBase {
   height: number
-  kb?: false
-  offX: number
-  offY: number
+  isKeyboard?: false
+  offsetX: number
+  offsetY: number
   width: number
   x: number
   y: number
@@ -75,13 +79,19 @@ interface SortLabelSource {
 
 type SortDrag = SortKeyboard | SortPointer
 
+type SortElementMap = Record<string, HTMLElement>
+
+type SortPointMap = Record<string, SortPoint>
+
+type SortableVars = CSSProperties & Record<`--${string}`, string | number>
+
 const SORTABLE_EDGE = 48
 
 function isSortableNeverLocked(): boolean {
   return false
 }
 
-function getSortableLabel(item: { id: RowId }): string {
+function getSortableLabel(item: SortableItem): string {
   const source: SortLabelSource = item
 
   return String(source.label || source.title || source.id)
@@ -127,7 +137,7 @@ function getSortableStep(key: string, layout: SortableLayout, columns: number): 
   return 0
 }
 
-function Sortable<Item extends { id: RowId }>(props: SortableProps<Item>): ReactElement {
+function Sortable<Item extends SortableItem>(props: SortableProps<Item>): ReactElement {
   const {
     className,
     defaultItems: defaultItemsProp,
@@ -147,11 +157,11 @@ function Sortable<Item extends { id: RowId }>(props: SortableProps<Item>): React
   const layout = layoutProp || 'vertical'
   const t = useT()
   const [list, setList] = useControlled<Item[]>(items, defaultItems)
-  const auto = useId()
+  const baseId = useId()
   const [drag, setDrag] = useState<SortDrag | null>(null)
   const [message, setMessage] = useState('')
-  const itemRefs = useRef<Record<string, HTMLElement>>({})
-  const previousRef = useRef<Record<string, SortPoint>>({})
+  const itemRefs = useRef<SortElementMap>({})
+  const previousRef = useRef<SortPointMap>({})
   const slotsRef = useRef<SortSlot[]>([])
   const dragRef = useRef<SortDrag | null>(null)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -168,27 +178,27 @@ function Sortable<Item extends { id: RowId }>(props: SortableProps<Item>): React
   // FLIP: items that changed slot start at their old position and slide to the new one.
   useIsoLayoutEffect(() => {
     const isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const next: Record<string, SortPoint> = {}
+    const next: SortPointMap = {}
     const scrollX = window.scrollX
     const scrollY = window.scrollY
 
     for (const [id, element] of Object.entries(itemRefs.current)) {
       const box = element.getBoundingClientRect()
-      const isDragged = Boolean(drag && !drag.kb && String(drag.id) === id)
+      const isDragged = Boolean(drag && !drag.isKeyboard && String(drag.id) === id)
 
       next[id] = {
         x: box.left + scrollX,
         y: box.top + scrollY
       }
 
-      const old = previousRef.current[id]
+      const previousPoint = previousRef.current[id]
 
-      if (!old || isReduced || isDragged) {
+      if (!previousPoint || isReduced || isDragged) {
         continue
       }
 
-      const deltaX = old.x - next[id].x
-      const deltaY = old.y - next[id].y
+      const deltaX = previousPoint.x - next[id].x
+      const deltaY = previousPoint.y - next[id].y
 
       if (!deltaX && !deltaY) {
         continue
@@ -203,7 +213,7 @@ function Sortable<Item extends { id: RowId }>(props: SortableProps<Item>): React
 
     previousRef.current = next
 
-    if (drag && drag.kb) {
+    if (drag?.isKeyboard) {
       const card = itemRefs.current[String(drag.id)]
       let target: HTMLElement | null = null
 
@@ -295,7 +305,7 @@ function Sortable<Item extends { id: RowId }>(props: SortableProps<Item>): React
 
       if (!hold.armed) {
         if (hold.slipped(moveEvent)) {
-          stop()
+          stopDrag()
         }
 
         return
@@ -328,8 +338,8 @@ function Sortable<Item extends { id: RowId }>(props: SortableProps<Item>): React
         from: index,
         height: cardBox.height,
         id: item.id,
-        offX: startX - cardBox.left,
-        offY: startY - cardBox.top,
+        offsetX: startX - cardBox.left,
+        offsetY: startY - cardBox.top,
         over,
         width: cardBox.width,
         x: moveEvent.clientX,
@@ -337,7 +347,7 @@ function Sortable<Item extends { id: RowId }>(props: SortableProps<Item>): React
       })
     }
 
-    function stop(): void {
+    function stopDrag(): void {
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerup', onUp)
       window.removeEventListener('pointercancel', onUp)
@@ -349,7 +359,7 @@ function Sortable<Item extends { id: RowId }>(props: SortableProps<Item>): React
         return
       }
 
-      stop()
+      stopDrag()
       document.body.classList.remove('gds-dragging')
 
       if (!isStarted) {
@@ -374,15 +384,17 @@ function Sortable<Item extends { id: RowId }>(props: SortableProps<Item>): React
 
   function onItemKeyDown(event: ReactKeyboardEvent<HTMLElement>, item: Item, index: number): void {
     const current = drag
+    const isActivateKey = event.key === ' ' || event.key === 'Enter'
+    const isCancelKey = event.key === 'Escape' || event.key === 'Tab'
 
-    if (event.key === ' ' || event.key === 'Enter') {
+    if (isActivateKey) {
       if (event.target !== event.currentTarget) {
         return
       }
 
       event.preventDefault()
 
-      if (current && current.kb) {
+      if (current?.isKeyboard) {
         commit(current.from, current.over, item)
         setDrag(null)
       } else {
@@ -390,7 +402,7 @@ function Sortable<Item extends { id: RowId }>(props: SortableProps<Item>): React
         setDrag({
           from: index,
           id: item.id,
-          kb: true,
+          isKeyboard: true,
           over: index
         })
         setMessage(t('sortable.pickedKeyboard', {
@@ -403,11 +415,11 @@ function Sortable<Item extends { id: RowId }>(props: SortableProps<Item>): React
       return
     }
 
-    if (!current || !current.kb) {
+    if (!current?.isKeyboard) {
       return
     }
 
-    if (event.key === 'Escape' || event.key === 'Tab') {
+    if (isCancelKey) {
       if (event.key === 'Escape') {
         event.preventDefault()
       }
@@ -500,12 +512,12 @@ function Sortable<Item extends { id: RowId }>(props: SortableProps<Item>): React
     let stateClass = ''
 
     if (activeDrag) {
-      stateClass = activeDrag.kb ? 'is-lifted' : 'is-placeholder'
+      stateClass = activeDrag.isKeyboard ? 'is-lifted' : 'is-placeholder'
     }
 
     const handlers = {
-      'aria-describedby': auto + 'help',
-      'aria-pressed': activeDrag?.kb ? true : undefined,
+      'aria-describedby': baseId + 'help',
+      'aria-pressed': activeDrag?.isKeyboard ? true : undefined,
       'aria-roledescription': t('sortable.item'),
       tabIndex: isDisabled ? -1 : 0,
       onKeyDown,
@@ -532,14 +544,14 @@ function Sortable<Item extends { id: RowId }>(props: SortableProps<Item>): React
   }
 
   let pointerDrag: SortPointer | null = null
-  let style: CSSProperties | undefined
+  let style: SortableVars | undefined
 
-  if (drag && !drag.kb) {
+  if (drag && !drag.isKeyboard) {
     pointerDrag = drag
   }
 
   if (layout === 'grid') {
-    style = { '--gds-min': (minWidth || 160) + 'px' } as CSSProperties
+    style = { '--gds-min': (minWidth || 160) + 'px' }
   }
 
   const ghostItem = pointerDrag ? list[pointerDrag.from] : null
@@ -551,7 +563,7 @@ function Sortable<Item extends { id: RowId }>(props: SortableProps<Item>): React
   },
     h('p', {
       className: 'gds-sr',
-      id: auto + 'help'
+      id: baseId + 'help'
     },
       t('sortable.help')
     ),
@@ -566,8 +578,8 @@ function Sortable<Item extends { id: RowId }>(props: SortableProps<Item>): React
       className: 'gds-sort-ghost',
       style: {
         height: pointerDrag.height,
-        left: pointerDrag.x - pointerDrag.offX,
-        top: pointerDrag.y - pointerDrag.offY,
+        left: pointerDrag.x - pointerDrag.offsetX,
+        top: pointerDrag.y - pointerDrag.offsetY,
         width: pointerDrag.width
       }
     },

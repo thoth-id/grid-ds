@@ -13,18 +13,18 @@ import type {
 } from 'react'
 
 export type FlowTone =
+  | 'danger'
   | 'ink'
-  | 'quiet'
   | 'muted'
+  | 'quiet'
   | 'success'
   | 'warning'
-  | 'danger'
 
 export type FlowEdgeStyle =
-  | 'solid'
+  | 'dashdot'
   | 'dashed'
   | 'dotted'
-  | 'dashdot'
+  | 'solid'
 
 export interface FlowColumn {
   align?: 'center' | 'start'
@@ -71,15 +71,15 @@ export interface FlowGraphProps {
   onSelect?: (id: string | null) => void
 }
 
-interface FlowPos {
+interface FlowPosition {
   x1: number
   x2: number
   y: number
 }
 
-interface FlowGeo {
+interface FlowGeometry {
   height: number
-  pos: Record<string, FlowPos>
+  positions: Record<string, FlowPosition>
   width: number
 }
 
@@ -98,11 +98,14 @@ function getFlowTabId(
   byId: Record<string, FlowNode>,
   nodes: FlowNode[]
 ): string | undefined {
-  if (current !== null && byId[current]) {
+  const hasCurrentNode = current !== null && Boolean(byId[current])
+  const hasSelectedNode = selected !== null && Boolean(byId[selected])
+
+  if (hasCurrentNode) {
     return current
   }
 
-  if (selected !== null && byId[selected]) {
+  if (hasSelectedNode) {
     return selected
   }
 
@@ -132,14 +135,14 @@ function FlowGraph(props: FlowGraphProps): ReactElement {
     selectedProp,
     defaultSelected
   )
-  const uid = useId()
+  const autoId = useId()
   const [current, setCurrent] = useState<string | null>(null)
-  const [geo, setGeo] = useState<FlowGeo | null>(null)
+  const [geometry, setGeometry] = useState<FlowGeometry | null>(null)
   const [message, setMessage] = useState('')
   const innerRef = useRef<HTMLDivElement>(null)
   const elementsRef = useRef<Record<string, HTMLElement | null>>({})
   const lastKeyRef = useRef('')
-  const prevSelectedRef = useRef<string | null>(null)
+  const previousSelectedRef = useRef<string | null>(null)
   const selected = selectedValue ?? null
   const byId: Record<string, FlowNode> = {}
 
@@ -163,7 +166,7 @@ function FlowGraph(props: FlowGraphProps): ReactElement {
     }
 
     const rootBox = root.getBoundingClientRect()
-    const pos: Record<string, FlowPos> = {}
+    const positions: Record<string, FlowPosition> = {}
 
     for (const id of Object.keys(elementsRef.current)) {
       const element = elementsRef.current[id]
@@ -174,16 +177,16 @@ function FlowGraph(props: FlowGraphProps): ReactElement {
 
       const box = element.getBoundingClientRect()
 
-      pos[id] = {
+      positions[id] = {
         x1: roundFlowValue(box.left - rootBox.left),
         x2: roundFlowValue(box.right - rootBox.left),
         y: roundFlowValue((box.top + box.bottom) / 2 - rootBox.top)
       }
     }
 
-    const next: FlowGeo = {
+    const next: FlowGeometry = {
       height: root.offsetHeight,
-      pos,
+      positions,
       width: root.offsetWidth
     }
     const key = JSON.stringify(next)
@@ -193,7 +196,7 @@ function FlowGraph(props: FlowGraphProps): ReactElement {
     }
 
     lastKeyRef.current = key
-    setGeo(next)
+    setGeometry(next)
   }
 
   useIsoLayoutEffect(measure)
@@ -229,7 +232,9 @@ function FlowGraph(props: FlowGraphProps): ReactElement {
 
   let path: FlowPath | null = null
 
-  if (selected !== null && byId[selected]) {
+  const hasSelectedNode = selected !== null && Boolean(byId[selected])
+
+  if (hasSelectedNode) {
     const up = flowTrace(edges, selected, 'up')
     const down = flowTrace(edges, selected, 'down')
 
@@ -246,11 +251,11 @@ function FlowGraph(props: FlowGraphProps): ReactElement {
   }
 
   useEffect(() => {
-    if (selected === prevSelectedRef.current) {
+    if (selected === previousSelectedRef.current) {
       return
     }
 
-    prevSelectedRef.current = selected
+    previousSelectedRef.current = selected
 
     const node = selected === null ? null : byId[selected]
 
@@ -261,17 +266,20 @@ function FlowGraph(props: FlowGraphProps): ReactElement {
     }
 
     const column = columns.find((item) => item.id === node.column)
-    const fed: string[] = []
-    const feeds: string[] = []
+    const feederTitles: string[] = []
+    const consumerTitles: string[] = []
     const selectedKey = column ? 'flow.selectedIn' : 'flow.selected'
 
     for (const edge of edges) {
-      if (edge.to === node.id && byId[edge.from]) {
-        fed.push(byId[edge.from].title)
+      const isFeeder = edge.to === node.id && Boolean(byId[edge.from])
+      const isConsumer = edge.from === node.id && Boolean(byId[edge.to])
+
+      if (isFeeder) {
+        feederTitles.push(byId[edge.from].title)
       }
 
-      if (edge.from === node.id && byId[edge.to]) {
-        feeds.push(byId[edge.to].title)
+      if (isConsumer) {
+        consumerTitles.push(byId[edge.to].title)
       }
     }
 
@@ -279,18 +287,18 @@ function FlowGraph(props: FlowGraphProps): ReactElement {
       column: column?.label,
       title: node.title
     })
-    let fedText = t('flow.noInputs')
-    let feedsText = t('flow.noOutputs')
+    let feederText = t('flow.noInputs')
+    let consumerText = t('flow.noOutputs')
 
-    if (fed.length) {
-      fedText = t('flow.fedBy', { list: fed.join(', ') })
+    if (feederTitles.length) {
+      feederText = t('flow.fedBy', { list: feederTitles.join(', ') })
     }
 
-    if (feeds.length) {
-      feedsText = t('flow.feeds', { list: feeds.join(', ') })
+    if (consumerTitles.length) {
+      consumerText = t('flow.feeds', { list: consumerTitles.join(', ') })
     }
 
-    setMessage(selectedText + ' ' + fedText + ' ' + feedsText)
+    setMessage(selectedText + ' ' + feederText + ' ' + consumerText)
   }, [selected])
 
   const tabId = getFlowTabId(current, selected, byId, nodes)
@@ -301,7 +309,78 @@ function FlowGraph(props: FlowGraphProps): ReactElement {
   }
 
   function getNodeY(id: string): number {
-    return geo?.pos[id]?.y ?? 0
+    return geometry?.positions[id]?.y ?? 0
+  }
+
+  function isColumnOutOfRange(index: number): boolean {
+    return index < 0 || index >= columns.length
+  }
+
+  function getNextNode(
+    event: ReactKeyboardEvent<HTMLDivElement>,
+    node: FlowNode,
+    id: string
+  ): FlowNode | undefined {
+    const columnIndex = columns.map((column) => column.id).indexOf(node.column)
+    const isVertical = event.key === 'ArrowUp' || event.key === 'ArrowDown'
+    const isHorizontal = event.key === 'ArrowLeft' || event.key === 'ArrowRight'
+    const isEdge = event.key === 'Home' || event.key === 'End'
+
+    if (isVertical) {
+      const list = columnNodes[columnIndex]
+      const step = event.key === 'ArrowDown' ? 1 : -1
+      const index = list.indexOf(node) + step
+      const cappedIndex = Math.min(list.length - 1, index)
+      const clampedIndex = Math.max(0, cappedIndex)
+
+      return list[clampedIndex]
+    }
+
+    if (isHorizontal) {
+      const step = event.key === 'ArrowRight' ? 1 : -1
+      let targetColumn = columnIndex + step
+
+      while (!isColumnOutOfRange(targetColumn) && !columnNodes[targetColumn].length) {
+        targetColumn += step
+      }
+
+      if (isColumnOutOfRange(targetColumn)) {
+        event.preventDefault()
+
+        return undefined
+      }
+
+      const linked: Record<string, boolean> = {}
+
+      for (const edge of edges) {
+        if (edge.from === id) {
+          linked[edge.to] = true
+        }
+
+        if (edge.to === id) {
+          linked[edge.from] = true
+        }
+      }
+
+      const near = columnNodes[targetColumn].filter((item) => linked[item.id])
+      const pool = near.length ? near : columnNodes[targetColumn]
+      const nodeY = getNodeY(id)
+      const sorted = pool
+        .slice()
+        .sort((first, second) => {
+          return Math.abs(getNodeY(first.id) - nodeY) - Math.abs(getNodeY(second.id) - nodeY)
+        })
+
+      return sorted[0]
+    }
+
+    if (isEdge) {
+      const list = columnNodes[columnIndex]
+
+      return event.key === 'Home' ? list[0] : list[list.length - 1]
+    }
+
+    return undefined
   }
 
   function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
@@ -327,56 +406,7 @@ function FlowGraph(props: FlowGraphProps): ReactElement {
       return
     }
 
-    const columnIndex = columns.map((column) => column.id).indexOf(node.column)
-    const isVertical = event.key === 'ArrowUp' || event.key === 'ArrowDown'
-    const isHorizontal = event.key === 'ArrowLeft' || event.key === 'ArrowRight'
-    const isEdge = event.key === 'Home' || event.key === 'End'
-    let next: FlowNode | undefined
-
-    if (isVertical) {
-      const list = columnNodes[columnIndex]
-      const step = event.key === 'ArrowDown' ? 1 : -1
-      const index = list.indexOf(node) + step
-
-      next = list[Math.max(0, Math.min(list.length - 1, index))]
-    } else if (isHorizontal) {
-      const step = event.key === 'ArrowRight' ? 1 : -1
-      let targetColumn = columnIndex + step
-
-      while (targetColumn >= 0 && targetColumn < columns.length && !columnNodes[targetColumn].length) {
-        targetColumn += step
-      }
-
-      if (targetColumn < 0 || targetColumn >= columns.length) {
-        event.preventDefault()
-
-        return
-      }
-
-      const linked: Record<string, boolean> = {}
-
-      for (const edge of edges) {
-        if (edge.from === id) {
-          linked[edge.to] = true
-        }
-
-        if (edge.to === id) {
-          linked[edge.from] = true
-        }
-      }
-
-      const near = columnNodes[targetColumn].filter((item) => linked[item.id])
-      const pool = near.length ? near : columnNodes[targetColumn]
-      const y = getNodeY(id)
-
-      next = pool.slice().sort((first, second) => {
-        return Math.abs(getNodeY(first.id) - y) - Math.abs(getNodeY(second.id) - y)
-      })[0]
-    } else if (isEdge) {
-      const list = columnNodes[columnIndex]
-
-      next = event.key === 'Home' ? list[0] : list[list.length - 1]
-    }
+    const next = getNextNode(event, node, id)
 
     if (!next) {
       return
@@ -389,14 +419,20 @@ function FlowGraph(props: FlowGraphProps): ReactElement {
   function onRootClick(event: ReactMouseEvent<HTMLDivElement>): void {
     const isOnNode = event.target instanceof Element && event.target.closest('[data-flow-node]')
 
-    if (selected !== null && !isOnNode) {
+    const shouldClear = selected !== null && !isOnNode
+
+    if (shouldClear) {
       select(null)
     }
   }
 
-  function renderEdge(geoValue: FlowGeo, edge: FlowEdge, index: number): ReactElement | null {
-    const from = geoValue.pos[edge.from]
-    const to = geoValue.pos[edge.to]
+  function renderEdge(
+    currentGeometry: FlowGeometry,
+    edge: FlowEdge,
+    index: number
+  ): ReactElement | null {
+    const from = currentGeometry.positions[edge.from]
+    const to = currentGeometry.positions[edge.to]
 
     if (!from || !to) {
       return null
@@ -405,10 +441,11 @@ function FlowGraph(props: FlowGraphProps): ReactElement {
     const pathData = flowPath(from.x2, from.y, to.x1, to.y)
     const isSolid = (edge.style || 'solid') === 'solid'
     const edgeClass = flowEdgeClass(edge.style, edge.tone)
+    const isDimmed = Boolean(path && !path.edges[index])
 
     return h('g', {
       key: index,
-      className: cx('gds-flow-edgeg', path && !path.edges[index] && 'is-dim')
+      className: cx('gds-flow-edgeg', isDimmed && 'is-dim')
     },
       h('path', {
         className: edgeClass,
@@ -421,21 +458,22 @@ function FlowGraph(props: FlowGraphProps): ReactElement {
     )
   }
 
-  function renderGraph(geoValue: FlowGeo): ReactElement {
+  function renderGraph(currentGeometry: FlowGeometry): ReactElement {
     return h('svg', {
       'aria-hidden': true,
       className: 'gds-flow-svg',
       focusable: 'false',
-      height: geoValue.height,
-      viewBox: '0 0 ' + geoValue.width + ' ' + geoValue.height,
-      width: geoValue.width
+      height: currentGeometry.height,
+      viewBox: '0 0 ' + currentGeometry.width + ' ' + currentGeometry.height,
+      width: currentGeometry.width
     },
-      edges.map((edge, index) => renderEdge(geoValue, edge, index))
+      edges.map((edge, index) => renderEdge(currentGeometry, edge, index))
     )
   }
 
   function renderNode(node: FlowNode): ReactElement {
     const isSelected = selected === node.id
+    const isDimmed = Boolean(path && !path.nodes[node.id])
 
     function setRef(element: HTMLButtonElement | null): void {
       elementsRef.current[node.id] = element
@@ -457,7 +495,7 @@ function FlowGraph(props: FlowGraphProps): ReactElement {
         'gds-flow-node',
         'gds-flow-tone--' + (node.tone || 'ink'),
         isSelected && 'is-on',
-        path && !path.nodes[node.id] && 'is-dim'
+        isDimmed && 'is-dim'
       ),
       'data-flow-node': node.id,
       tabIndex: node.id === tabId ? 0 : -1,
@@ -518,7 +556,7 @@ function FlowGraph(props: FlowGraphProps): ReactElement {
     h('div', { className: 'gds-flow-headtext' },
       title && h('h3', {
         className: 'gds-card-title',
-        id: uid + '-t'
+        id: autoId + '-t'
       },
         title
       ),
@@ -527,9 +565,11 @@ function FlowGraph(props: FlowGraphProps): ReactElement {
     actions
   )
 
+  const fallbackLabel = label || t('flow.label')
+
   return h('section', {
-    'aria-label': title ? undefined : label || t('flow.label'),
-    'aria-labelledby': title ? uid + '-t' : undefined,
+    'aria-label': title ? undefined : fallbackLabel,
+    'aria-labelledby': title ? autoId + '-t' : undefined,
     className: cx('gds-flow', className)
   },
     head,
@@ -541,7 +581,7 @@ function FlowGraph(props: FlowGraphProps): ReactElement {
         onClick: onRootClick,
         onKeyDown
       },
-        geo && renderGraph(geo),
+        geometry && renderGraph(geometry),
         h('div', { className: 'gds-flow-cols' }, columns.map(renderColumn))
       )
     ),

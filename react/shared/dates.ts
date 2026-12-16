@@ -73,10 +73,10 @@ interface SchedMove {
 }
 
 interface SchedDragCreate {
-  ci: number
-  e: number
+  columnIndex: number
+  end: number
   kind: 'create'
-  s: number
+  start: number
 }
 
 interface SchedDragMove extends SchedMove {
@@ -87,7 +87,7 @@ type SchedDrag = SchedDragCreate | SchedDragMove
 
 interface SchedNav {
   key: string
-  s: number
+  start: number
 }
 
 interface SchedHandlers {
@@ -100,7 +100,10 @@ interface SchedArrow {
   row: number
 }
 
-export type SchedSlot = 15 | 30 | 60
+export type SchedSlot =
+  | 15
+  | 30
+  | 60
 
 export interface SchedChange {
   end: string
@@ -191,7 +194,7 @@ function getSchedNearest(list: SchedNav[], from: number): SchedNav | null {
   let nearest: SchedNav | null = null
 
   for (const entry of list) {
-    const isCloser = !nearest || Math.abs(entry.s - from) < Math.abs(nearest.s - from)
+    const isCloser = !nearest || Math.abs(entry.start - from) < Math.abs(nearest.start - from)
 
     if (isCloser) {
       nearest = entry
@@ -272,16 +275,14 @@ function SchedGrid(props: SchedGridProps): ReactElement {
 
   useEffect(() => {
     return () => {
-      if (stopDragRef.current) {
-        stopDragRef.current()
-      }
+      stopDragRef.current?.()
     }
   }, [])
 
   useIsoLayoutEffect(() => {
     const id = focusIdRef.current
 
-    if (id == null) {
+    if (id === null) {
       return
     }
 
@@ -298,12 +299,19 @@ function SchedGrid(props: SchedGridProps): ReactElement {
 
   let shown: SchedItem[] = items
 
-  if (drag && drag.kind !== 'create') {
-    const { e, id, rid, s } = drag
+  const isDragMove = drag !== null && drag.kind !== 'create'
+
+  if (isDragMove) {
+    const {
+      e: end,
+      id,
+      rid,
+      s: start
+    } = drag
 
     shown = items.map((item) => {
       if (item.id === id) {
-        return { ...item, e, rid, s }
+        return { ...item, e: end, rid, s: start }
       }
 
       return item
@@ -311,37 +319,49 @@ function SchedGrid(props: SchedGridProps): ReactElement {
   }
 
   const data = cols.map((col) => {
-    const segs: SchedSeg[] = schedSegs(shown, col, rangeStart, rangeEnd)
+    const segments: SchedSeg[] = schedSegs(shown, col, rangeStart, rangeEnd)
 
-    schedLayout(segs)
+    schedLayout(segments)
 
-    const all: SchedItem[] = shown
+    const allDayItems: SchedItem[] = shown
       .filter((item) => {
-        return item.allDay && schedOn(item, col.date) && (col.rid === undefined || item.rid === col.rid)
+        const isOnDay = schedOn(item, col.date)
+        const isInColumn = col.rid === undefined || item.rid === col.rid
+
+        return item.allDay && isOnDay && isInColumn
       })
       .sort(schedCmp)
-    const off = schedOff(col, { workDays, workEnd, workStart }, rangeStart, rangeEnd)
+    const offRanges = schedOff(
+      col,
+      {
+        workDays,
+        workEnd,
+        workStart
+      },
+      rangeStart,
+      rangeEnd
+    )
 
     return {
-      all,
+      allDayItems,
       col,
-      off,
-      segs
+      offRanges,
+      segments
     }
   })
-  const hasAll = hasAllDayRow || data.some((column) => column.all.length > 0)
+  const hasAll = hasAllDayRow || data.some((column) => column.allDayItems.length > 0)
 
   navRef.current = data.map((column) => {
-    const timed = column.segs
+    const timed = column.segments
       .slice()
       .sort((first, second) => first.s - second.s || first.e - second.e)
-    const allNav = column.all.map((item) => ({
+    const allNav = column.allDayItems.map((item) => ({
       key: schedKey(item.id, column.col),
-      s: -1
+      start: -1
     }))
     const timedNav = timed.map((seg) => ({
       key: schedKey(seg.it.id, column.col),
-      s: seg.s
+      start: seg.s
     }))
 
     return allNav.concat(timedNav)
@@ -360,9 +380,7 @@ function SchedGrid(props: SchedGridProps): ReactElement {
   }
 
   function openEvent(event: SchedEvent): void {
-    if (onOpen) {
-      onOpen(event)
-    }
+    onOpen?.(event)
   }
 
   function getColumnRect(columnIndex: number): DOMRect {
@@ -449,9 +467,7 @@ function SchedGrid(props: SchedGridProps): ReactElement {
         draggedRef.current = true
 
         try {
-          if (rootRef.current) {
-            rootRef.current.setPointerCapture(pointerId)
-          }
+          rootRef.current?.setPointerCapture(pointerId)
         } catch {
           // Capture can fail for a pointer that is not really down; the window listeners still work.
         }
@@ -503,10 +519,10 @@ function SchedGrid(props: SchedGridProps): ReactElement {
     function onMove(x: number, y: number): void {
       const current = floorMinute(getRawMinute(columnIndex, y))
       const next: SchedDrag = {
-        ci: columnIndex,
-        e: Math.min(Math.max(anchor, current) + slot, rangeEnd),
+        columnIndex,
+        end: Math.min(Math.max(anchor, current) + slot, rangeEnd),
         kind: 'create',
-        s: Math.min(anchor, current)
+        start: Math.min(anchor, current)
       }
 
       latestRef.current = next
@@ -523,7 +539,9 @@ function SchedGrid(props: SchedGridProps): ReactElement {
         return
       }
 
-      if (!isStarted || !last || last.kind !== 'create') {
+      const isClick = !isStarted || !last || last.kind !== 'create'
+
+      if (isClick) {
         if (onSlotClick) {
           const start = schedAt(col.date, anchor)
 
@@ -534,8 +552,8 @@ function SchedGrid(props: SchedGridProps): ReactElement {
       }
 
       if (onCreate) {
-        const start = schedAt(col.date, last.s)
-        const end = schedAt(col.date, last.e)
+        const start = schedAt(col.date, last.start)
+        const end = schedAt(col.date, last.end)
 
         onCreate(schedStr(start), schedStr(end), col.rid)
       }
@@ -573,10 +591,12 @@ function SchedGrid(props: SchedGridProps): ReactElement {
     const endText = timeFormat.format(move.e)
     const when = dateFormat.format(move.s) + ', ' + startText + ' - ' + endText
 
-    setMessage(gridFmt(template, {
+    const text = gridFmt(template, {
       title: item.ev.title,
       when
-    }))
+    })
+
+    setMessage(text)
   }
 
   function onEventDown(
@@ -643,7 +663,10 @@ function SchedGrid(props: SchedGridProps): ReactElement {
       latestRef.current = null
       setDrag(null)
 
-      if (isCancelled || !isStarted || !last || last.kind === 'create') {
+      const isIgnored = isCancelled || !isStarted
+      const hasNoMove = !last || last.kind === 'create'
+
+      if (isIgnored || hasNoMove) {
         return
       }
 
@@ -703,7 +726,10 @@ function SchedGrid(props: SchedGridProps): ReactElement {
     } else {
       const target = columnIndex + (event.key === 'ArrowRight' ? 1 : -1)
 
-      if (target < 0 || target >= cols.length) {
+      const isBeforeFirst = target < 0
+      const isAfterLast = target >= cols.length
+
+      if (isBeforeFirst || isAfterLast) {
         return
       }
 
@@ -730,7 +756,9 @@ function SchedGrid(props: SchedGridProps): ReactElement {
   ): void {
     const { key } = event
 
-    if (key === 'Enter' || key === ' ') {
+    const isOpenKey = key === 'Enter' || key === ' '
+
+    if (isOpenKey) {
       event.preventDefault()
       openEvent(schedEvent)
 
@@ -759,29 +787,29 @@ function SchedGrid(props: SchedGridProps): ReactElement {
     let listIndex = -1
     let entryIndex = -1
 
-    navRef.current.forEach((list, listPosition) => {
-      list.forEach((entry, entryPosition) => {
+    for (const [listPosition, list] of navRef.current.entries()) {
+      for (const [entryPosition, entry] of list.entries()) {
         if (entry.key === entryKey) {
           listIndex = listPosition
           entryIndex = entryPosition
         }
-      })
-    })
+      }
+    }
 
     if (listIndex < 0) {
       return
     }
 
     const lists = navRef.current
-    let target: SchedNav | null | undefined = null
+    let target: SchedNav | null = null
 
     if (arrow.row) {
       target = lists[listIndex][entryIndex + arrow.row]
     } else {
       let nextIndex = listIndex + arrow.column
-      const from = lists[listIndex][entryIndex].s
+      const from = lists[listIndex][entryIndex].start
 
-      while (lists[nextIndex] && lists[nextIndex].length === 0) {
+      while (lists[nextIndex]?.length === 0) {
         nextIndex += arrow.column
       }
 
@@ -833,8 +861,10 @@ function SchedGrid(props: SchedGridProps): ReactElement {
     const minutes = seg.e - seg.s
     const status = schedStatus(t, schedEvent)
     const time = schedRange(timeFormat, item)
-    const isDragging = drag && drag.kind !== 'create' && drag.id === item.id
-    const label = [schedEvent.title, time, status].filter(Boolean).join(', ')
+    const isDragging = isDragMove && drag.id === item.id
+    const label = [schedEvent.title, time, status]
+      .filter(Boolean)
+      .join(', ')
 
     function onFocus(): void {
       setActive(key)
@@ -1016,14 +1046,18 @@ function SchedGrid(props: SchedGridProps): ReactElement {
           className: 'gds-sched-adcell',
           role: 'gridcell'
         },
-          column.all.map((item) => renderAll(item, columnIndex))
+          column.allDayItems.map((item) => renderAll(item, columnIndex))
         )
       })
     )
   }
 
   function getCreateDrag(columnIndex: number): SchedDragCreate | null {
-    if (drag && drag.kind === 'create' && drag.ci === columnIndex) {
+    if (drag?.kind !== 'create') {
+      return null
+    }
+
+    if (drag.columnIndex === columnIndex) {
       return drag
     }
 
@@ -1038,8 +1072,8 @@ function SchedGrid(props: SchedGridProps): ReactElement {
     const nowMinute = isToday ? schedMin(now, column.col.date) : -1
     const hasNow = nowMinute >= rangeStart && nowMinute <= rangeEnd
     const ghost = getCreateDrag(columnIndex)
-    const ghostStart = ghost ? timeFormat.format(schedAt(column.col.date, ghost.s)) : ''
-    const ghostEnd = ghost ? timeFormat.format(schedAt(column.col.date, ghost.e)) : ''
+    const ghostStart = ghost ? timeFormat.format(schedAt(column.col.date, ghost.start)) : ''
+    const ghostEnd = ghost ? timeFormat.format(schedAt(column.col.date, ghost.end)) : ''
 
     function setColumnRef(element: HTMLElement | null): void {
       if (element) {
@@ -1061,7 +1095,7 @@ function SchedGrid(props: SchedGridProps): ReactElement {
       onPointerDown
     },
       columnRules,
-      column.off.map((offRange: number[], index: number) => {
+      column.offRanges.map((offRange: number[], index: number) => {
         return h('div', {
           key: 'o' + index,
           className: 'gds-sched-off',
@@ -1071,7 +1105,7 @@ function SchedGrid(props: SchedGridProps): ReactElement {
           }
         })
       }),
-      column.segs.map((seg) => renderSeg(seg, columnIndex)),
+      column.segments.map((seg) => renderSeg(seg, columnIndex)),
       hasNow && h('div', {
         className: 'gds-sched-now',
         style: { top: (nowMinute - rangeStart) / range * 100 + '%' }
@@ -1080,8 +1114,8 @@ function SchedGrid(props: SchedGridProps): ReactElement {
         'aria-hidden': true,
         className: 'gds-sched-ghost',
         style: {
-          height: (ghost.e - ghost.s) / range * 100 + '%',
-          top: (ghost.s - rangeStart) / range * 100 + '%'
+          height: (ghost.end - ghost.start) / range * 100 + '%',
+          top: (ghost.start - rangeStart) / range * 100 + '%'
         }
       },
         ghostStart + ' - ' + ghostEnd

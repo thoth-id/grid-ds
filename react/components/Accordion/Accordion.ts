@@ -36,7 +36,7 @@ interface AccordionPanelProps {
   children?: ReactNode
   id: string
   labelledBy: string
-  open: boolean
+  isOpen: boolean
 }
 
 function Accordion(props: AccordionProps): ReactElement {
@@ -50,9 +50,10 @@ function Accordion(props: AccordionProps): ReactElement {
   const items = itemsProp || []
   const isMultiple = type === 'multiple'
   const autoId = useId()
+  const fallback = isMultiple ? [] : null
   const [value, setValue] = useControlled<string | string[] | null>(
     valueProp,
-    defaultValue ?? (isMultiple ? [] : null)
+    defaultValue ?? fallback
   )
 
   function isOpen(itemValue: string): boolean {
@@ -68,9 +69,11 @@ function Accordion(props: AccordionProps): ReactElement {
   function onToggle(itemValue: string): void {
     if (props.type === 'multiple') {
       const current = Array.isArray(value) ? value : []
-      const next = isOpen(itemValue)
-        ? current.filter((entry) => entry !== itemValue)
-        : current.concat(itemValue)
+      let next = current.concat(itemValue)
+
+      if (isOpen(itemValue)) {
+        next = current.filter((entry) => entry !== itemValue)
+      }
 
       setValue(next)
       props.onChange?.(next)
@@ -86,17 +89,17 @@ function Accordion(props: AccordionProps): ReactElement {
 
   return h('div', { className: cx('gds-accordion', className) },
     items.map((item) => {
-      const open = isOpen(item.value)
+      const isItemOpen = isOpen(item.value)
       const id = autoId + item.value
 
       return h('div', {
         key: item.value,
-        className: cx('gds-acc-item', open && 'is-open')
+        className: cx('gds-acc-item', isItemOpen && 'is-open')
       },
         h('h3', { className: 'gds-acc-h' },
           h('button', {
             'aria-controls': id + 'p',
-            'aria-expanded': open,
+            'aria-expanded': isItemOpen,
             className: 'gds-acc-trigger',
             disabled: item.disabled,
             id: id + 'b',
@@ -112,9 +115,11 @@ function Accordion(props: AccordionProps): ReactElement {
         ),
         h(AccordionPanel, {
           id: id + 'p',
-          labelledBy: id + 'b',
-          open
-        }, item.content)
+          isOpen: isItemOpen,
+          labelledBy: id + 'b'
+        },
+          item.content
+        )
       )
     })
   )
@@ -124,16 +129,16 @@ function AccordionPanel(props: AccordionPanelProps): ReactElement {
   const {
     children,
     id,
-    labelledBy,
-    open
+    isOpen,
+    labelledBy
   } = props
   const panelRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (panelRef.current) {
-      panelRef.current.inert = !open
+      panelRef.current.inert = !isOpen
     }
-  }, [open])
+  }, [isOpen])
 
   return h('div', {
     ref: panelRef,

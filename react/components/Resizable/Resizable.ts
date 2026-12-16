@@ -5,8 +5,8 @@ import { useT } from '../../shared/i18n'
 import { React, h, useId, useRef, useState } from '../../shared/react'
 import type {
   CSSProperties,
-  KeyboardEvent,
-  PointerEvent,
+  KeyboardEvent as ReactKeyboardEvent,
+  PointerEvent as ReactPointerEvent,
   ReactElement,
   ReactNode
 } from 'react'
@@ -36,6 +36,11 @@ export interface ResizableProps {
   onLayout?: (sizes: number[]) => void
 }
 
+interface ResizableRange {
+  hi: number
+  lo: number
+}
+
 interface ResizableDrag {
   available: number
   base: number[]
@@ -49,7 +54,7 @@ function getResizableTarget(
   incrementKey: string,
   current: number,
   step: number,
-  range: { hi: number, lo: number }
+  range: ResizableRange
 ): number | null {
   if (key === decrementKey) {
     return current - step
@@ -95,7 +100,7 @@ function Resizable(props: ResizableProps): ReactElement {
   const isVertical = direction === 'vertical'
   const autoId = useId()
   const [storedSizes, setSizes] = useControlled<number[] | null>(sizesProp, null)
-  const hasStoredSizes = storedSizes && storedSizes.length === panels.length
+  const hasStoredSizes = storedSizes?.length === panels.length
   const sizes = hasStoredSizes ? storedSizes : resizableInit(panels, defaultSizes)
   const [dragging, setDragging] = useState(-1)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -109,12 +114,10 @@ function Resizable(props: ResizableProps): ReactElement {
   function commit(next: number[]): void {
     setSizes(next)
 
-    if (onLayout) {
-      onLayout(next.map((value) => Math.round(value * 100) / 100))
-    }
+    onLayout?.(next.map((value) => Math.round(value * 100) / 100))
   }
 
-  function onDown(index: number, event: PointerEvent<HTMLDivElement>): void {
+  function onDown(index: number, event: ReactPointerEvent<HTMLDivElement>): void {
     const isPrimaryButton = event.button === 0
     const root = rootRef.current
 
@@ -130,12 +133,12 @@ function Resizable(props: ResizableProps): ReactElement {
       // synthetic or finished pointer
     }
 
+    const size = isVertical ? rect.height : rect.width
+    const available = Math.max(1, size - 2 - (panels.length - 1))
+
     event.currentTarget.focus()
     dragRef.current = {
-      available: Math.max(
-        1,
-        (isVertical ? rect.height : rect.width) - 2 - (panels.length - 1)
-      ),
+      available,
       base: sizes.slice(),
       from: isVertical ? event.clientY : event.clientX,
       index
@@ -143,7 +146,7 @@ function Resizable(props: ResizableProps): ReactElement {
     setDragging(index)
   }
 
-  function onMove(event: PointerEvent<HTMLDivElement>): void {
+  function onMove(event: ReactPointerEvent<HTMLDivElement>): void {
     const drag = dragRef.current
 
     if (!drag) {
@@ -153,15 +156,17 @@ function Resizable(props: ResizableProps): ReactElement {
     const position = isVertical ? event.clientY : event.clientX
     const delta = (position - drag.from) / drag.available * 100
 
-    commit(resizableSplit(
+    const next = resizableSplit(
       drag.base,
       limits,
       drag.index,
       drag.base[drag.index] + delta
-    ))
+    )
+
+    commit(next)
   }
 
-  function onUp(event: PointerEvent<HTMLDivElement>): void {
+  function onUp(event: ReactPointerEvent<HTMLDivElement>): void {
     if (!dragRef.current) {
       return
     }
@@ -176,7 +181,7 @@ function Resizable(props: ResizableProps): ReactElement {
     }
   }
 
-  function onKey(index: number, event: KeyboardEvent<HTMLDivElement>): void {
+  function onKey(index: number, event: ReactKeyboardEvent<HTMLDivElement>): void {
     const decrementKey = isVertical ? 'ArrowUp' : 'ArrowLeft'
     const incrementKey = isVertical ? 'ArrowDown' : 'ArrowRight'
     const range = resizableRange(sizes, limits, index)
@@ -193,8 +198,10 @@ function Resizable(props: ResizableProps): ReactElement {
       return
     }
 
+    const next = resizableSplit(sizes, limits, index, target)
+
     event.preventDefault()
-    commit(resizableSplit(sizes, limits, index, target))
+    commit(next)
   }
 
   function getHandleLabel(label: string | undefined): string {
@@ -205,31 +212,42 @@ function Resizable(props: ResizableProps): ReactElement {
     return t('resizable.resizePanels')
   }
 
+  function renderHandle(handle: number): ReactElement {
+    const range = resizableRange(sizes, limits, handle)
+
+    function onHandleKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
+      onKey(handle, event)
+    }
+
+    function onHandlePointerDown(event: ReactPointerEvent<HTMLDivElement>): void {
+      onDown(handle, event)
+    }
+
+    return h('div', {
+      key: 'h' + handle,
+      'aria-controls': autoId + 'p' + handle,
+      'aria-label': getHandleLabel(panels[handle].props.label),
+      'aria-orientation': isVertical ? 'horizontal' : 'vertical',
+      'aria-valuemax': Math.round(range.hi),
+      'aria-valuemin': Math.round(range.lo),
+      'aria-valuenow': Math.round(sizes[handle]),
+      className: cx('gds-resize-handle', dragging === handle && 'is-drag'),
+      role: 'separator',
+      tabIndex: 0,
+      onKeyDown: onHandleKeyDown,
+      onLostPointerCapture: onUp,
+      onPointerCancel: onUp,
+      onPointerDown: onHandlePointerDown,
+      onPointerMove: onMove,
+      onPointerUp: onUp
+    })
+  }
+
   const nodes: ReactElement[] = []
 
   for (const [index, panel] of panels.entries()) {
     if (index > 0) {
-      const handle = index - 1
-      const range = resizableRange(sizes, limits, handle)
-
-      nodes.push(h('div', {
-        key: 'h' + handle,
-        'aria-controls': autoId + 'p' + handle,
-        'aria-label': getHandleLabel(panels[handle].props.label),
-        'aria-orientation': isVertical ? 'horizontal' : 'vertical',
-        'aria-valuemax': Math.round(range.hi),
-        'aria-valuemin': Math.round(range.lo),
-        'aria-valuenow': Math.round(sizes[handle]),
-        className: cx('gds-resize-handle', dragging === handle && 'is-drag'),
-        role: 'separator',
-        tabIndex: 0,
-        onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => onKey(handle, event),
-        onLostPointerCapture: onUp,
-        onPointerCancel: onUp,
-        onPointerDown: (event: PointerEvent<HTMLDivElement>) => onDown(handle, event),
-        onPointerMove: onMove,
-        onPointerUp: onUp
-      }))
+      nodes.push(renderHandle(index - 1))
     }
 
     nodes.push(h('div', {
@@ -237,7 +255,9 @@ function Resizable(props: ResizableProps): ReactElement {
       className: cx('gds-resize-panel', panel.props.className),
       id: autoId + 'p' + index,
       style: { flex: sizes[index] + ' 1 0px' }
-    }, panel.props.children))
+    },
+      panel.props.children
+    ))
   }
 
   return h('div', {
@@ -249,7 +269,9 @@ function Resizable(props: ResizableProps): ReactElement {
       className
     ),
     style
-  }, nodes)
+  },
+    nodes
+  )
 }
 
 export { Resizable, ResizablePanel }

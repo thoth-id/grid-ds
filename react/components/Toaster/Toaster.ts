@@ -9,7 +9,9 @@ import { h, useEffect, useState } from '../../shared/react'
 import type { Tone } from '../../shared/types'
 import type { ReactElement, ReactNode } from 'react'
 
-export interface ToastOptions extends Omit<CoreToastOptions<ReactNode>, 'tone'> {
+type ToastNodeOptions = CoreToastOptions<ReactNode>
+
+export interface ToastOptions extends Omit<ToastNodeOptions, 'tone'> {
   tone?: Tone
 }
 
@@ -37,42 +39,56 @@ function Toaster(): ReactElement {
     }
   }, [])
 
+  function renderToast(item: ToastItem): ReactElement {
+    const tone = item.tone as Tone
+    const description = item.description as ReactNode
+    const title = item.title as ReactNode
+    const {
+      action
+    } = item
+
+    function onActionClick(): void {
+      action?.onClick()
+      dismissToast(item.id)
+    }
+
+    function onDismissClick(): void {
+      dismissToast(item.id)
+    }
+
+    return h('div', {
+      key: item.id,
+      className: cx('gds-toast', 'gds-toast--' + tone),
+      role: tone === 'danger' ? 'alert' : 'status'
+    },
+      tone !== 'neutral' && h(Icon, { name: ALERT_ICON[tone] }),
+      h('div', { className: 'gds-toast-body' },
+        h('strong', { className: 'gds-toast-title' }, title),
+        description && h('div', { className: 'gds-toast-desc' }, description)
+      ),
+      action && h(Button, {
+        size: 'sm',
+        onClick: onActionClick
+      },
+        action.label
+      ),
+      h('button', {
+        'aria-label': t('toast.dismiss'),
+        className: 'gds-btn gds-btn--ghost gds-btn--sm gds-btn--icon',
+        type: 'button',
+        onClick: onDismissClick
+      },
+        h(Icon, { name: 'close' })
+      )
+    )
+  }
+
   return h('div', {
     'aria-label': t('toast.region'),
     className: 'gds-toaster',
     role: 'region'
   },
-    items.map((item) => {
-      const tone = item.tone as Tone
-      const description = item.description as ReactNode
-      const title = item.title as ReactNode
-      const { action } = item
-
-      return h('div', {
-        key: item.id,
-        className: cx('gds-toast', 'gds-toast--' + tone),
-        role: tone === 'danger' ? 'alert' : 'status'
-      },
-        tone !== 'neutral' && h(Icon, { name: ALERT_ICON[tone] }),
-        h('div', { className: 'gds-toast-body' },
-          h('strong', { className: 'gds-toast-title' }, title),
-          description && h('div', { className: 'gds-toast-desc' }, description)
-        ),
-        action && h(Button, {
-          size: 'sm',
-          onClick: () => {
-            action.onClick()
-            dismissToast(item.id)
-          }
-        }, action.label),
-        h('button', {
-          'aria-label': t('toast.dismiss'),
-          className: 'gds-btn gds-btn--ghost gds-btn--sm gds-btn--icon',
-          type: 'button',
-          onClick: () => dismissToast(item.id)
-        }, h(Icon, { name: 'close' }))
-      )
-    })
+    items.map(renderToast)
   )
 }
 

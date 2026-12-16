@@ -5,8 +5,8 @@ import { useT } from '../../shared/i18n'
 import { h, useRef } from '../../shared/react'
 import type {
   CSSProperties,
-  KeyboardEvent,
-  PointerEvent,
+  KeyboardEvent as ReactKeyboardEvent,
+  PointerEvent as ReactPointerEvent,
   ReactElement
 } from 'react'
 
@@ -44,7 +44,7 @@ function XYPad(props: XYPadProps): ReactElement {
     bigStep,
     className,
     defaultValue,
-    disabled,
+    disabled: isDisabled,
     formatX: formatXProp,
     formatY: formatYProp,
     id,
@@ -101,23 +101,25 @@ function XYPad(props: XYPadProps): ReactElement {
   }
 
   function commit(nextX: number, nextY: number): void {
-    const x = audioSnap(nextX, minX, maxX, step)
-    const y = audioSnap(nextY, minY, maxY, step)
+    const snappedX = audioSnap(nextX, minX, maxX, step)
+    const snappedY = audioSnap(nextY, minY, maxY, step)
+    const isSameX = snappedX === value.x
+    const isSameY = snappedY === value.y
 
-    if (x === value.x && y === value.y) {
+    if (isSameX && isSameY) {
       return
     }
 
     const next = {
-      x,
-      y
+      x: snappedX,
+      y: snappedY
     }
 
     setValue(next)
     onChange?.(next)
   }
 
-  function moveTo(event: PointerEvent<HTMLDivElement>): void {
+  function moveTo(event: ReactPointerEvent<HTMLDivElement>): void {
     const rect = event.currentTarget.getBoundingClientRect()
     const fractionX = audioClamp((event.clientX - rect.left) / rect.width, 0, 1)
     const fractionY = audioClamp(1 - (event.clientY - rect.top) / rect.height, 0, 1)
@@ -128,10 +130,10 @@ function XYPad(props: XYPadProps): ReactElement {
     )
   }
 
-  function onPointerDown(event: PointerEvent<HTMLDivElement>): void {
+  function onPointerDown(event: ReactPointerEvent<HTMLDivElement>): void {
     const isNotPrimary = event.button !== 0
 
-    if (disabled || isNotPrimary) {
+    if (isDisabled || isNotPrimary) {
       return
     }
 
@@ -140,7 +142,7 @@ function XYPad(props: XYPadProps): ReactElement {
     moveTo(event)
   }
 
-  function onPointerMove(event: PointerEvent<HTMLDivElement>): void {
+  function onPointerMove(event: ReactPointerEvent<HTMLDivElement>): void {
     if (dragRef.current) {
       moveTo(event)
     }
@@ -150,8 +152,8 @@ function XYPad(props: XYPadProps): ReactElement {
     dragRef.current = false
   }
 
-  function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
-    if (disabled) {
+  function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
+    if (isDisabled) {
       return
     }
 
@@ -183,7 +185,7 @@ function XYPad(props: XYPadProps): ReactElement {
   }
 
   function onDoubleClick(): void {
-    if (!disabled) {
+    if (!isDisabled) {
       commit(initial.x, initial.y)
     }
   }
@@ -196,11 +198,11 @@ function XYPad(props: XYPadProps): ReactElement {
   const style: XYPadVars = { '--s': `${size}px` }
 
   return h('div', {
-    className: cx('gds-xy', disabled && 'is-disabled', className),
+    className: cx('gds-xy', isDisabled && 'is-disabled', className),
     style
   },
     h('div', {
-      'aria-disabled': disabled || undefined,
+      'aria-disabled': isDisabled || undefined,
       'aria-label': label || t('xy.label', {
         x: nameX,
         y: nameY.toLowerCase()
@@ -212,7 +214,7 @@ function XYPad(props: XYPadProps): ReactElement {
       className: 'gds-xy-pad',
       id,
       role: 'slider',
-      tabIndex: disabled ? -1 : 0,
+      tabIndex: isDisabled ? -1 : 0,
       onDoubleClick,
       onKeyDown,
       onPointerCancel: onPointerEnd,

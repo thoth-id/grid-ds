@@ -46,7 +46,8 @@ function QrCode(props: QrCodeProps): ReactElement {
   const side = matrix.length + 8
   const path = qrPath(matrix, 4)
 
-  // Fixed colours on purpose: scanners expect dark modules on a light square, and --gds-ink on --gds-bg would invert in the dark theme.
+  // Fixed colours on purpose: scanners expect dark modules on a light square,
+  // and --gds-ink on --gds-bg would invert in the dark theme.
   return h('svg', {
     'aria-label': label || t('pix.qr.label', 'QR code'),
     className: cx('gds-qr', className),

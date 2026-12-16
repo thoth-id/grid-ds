@@ -26,7 +26,23 @@ const CHARTS_MONTH_FORMAT: Intl.DateTimeFormatOptions = {
   year: '2-digit'
 }
 
-const CHARTS_SERIES: { c: string; d: string | null }[] = [
+export interface ChartsSeriesStyle {
+  c: string
+  d: string | null
+}
+
+export interface ChartsTick {
+  label: string
+  t: number
+}
+
+export interface ChartsTickRange {
+  hi: number
+  lo: number
+  ticks: number[]
+}
+
+const CHARTS_SERIES: ChartsSeriesStyle[] = [
   {
     c: 'var(--gds-ink)',
     d: null
@@ -43,8 +59,8 @@ const CHARTS_SERIES: { c: string; d: string | null }[] = [
 
 export const CHARTS_TONE = {
   danger: 'var(--gds-danger)',
-  warning: 'var(--gds-warning)',
-  success: 'var(--gds-success)'
+  success: 'var(--gds-success)',
+  warning: 'var(--gds-warning)'
 }
 
 const CHARTS_STEPS = [1, 2, 2.5, 5, 10]
@@ -60,11 +76,14 @@ function getChartsPlanDate(start: Date, plan: ChartsPlan, index: number): Date {
 }
 
 function getChartsNext(key: string, index: number, count: number): number | null {
-  if (key === 'ArrowRight' || key === 'ArrowDown') {
+  const isForward = key === 'ArrowRight' || key === 'ArrowDown'
+  const isBackward = key === 'ArrowLeft' || key === 'ArrowUp'
+
+  if (isForward) {
     return Math.min(count - 1, index + 1)
   }
 
-  if (key === 'ArrowLeft' || key === 'ArrowUp') {
+  if (isBackward) {
     return Math.max(0, index - 1)
   }
 
@@ -100,15 +119,26 @@ export function chartsPoint(value: number | string): number {
   const isMonth = date.getMonth() === +parts[1] - 1
   const isDay = date.getDate() === +parts[2]
 
-  return isMonth && isDay ? date.getTime() : NaN
+  const isValidDate = isMonth && isDay
+
+  if (isValidDate) {
+    return date.getTime()
+  }
+
+  return NaN
 }
 
-export function chartsDateTicks(lo: number, hi: number, max: number, locale?: string): { t: number; label: string }[] {
-  const start = new Date(lo)
+export function chartsDateTicks(
+  low: number,
+  high: number,
+  max: number,
+  locale?: string
+): ChartsTick[] {
+  const start = new Date(low)
   let ticks: number[] = []
   let plan = CHARTS_PLANS[0]
 
-  if (!isFinite(lo) || !isFinite(hi)) {
+  if (!isFinite(low) || !isFinite(high)) {
     return []
   }
 
@@ -119,7 +149,7 @@ export function chartsDateTicks(lo: number, hi: number, max: number, locale?: st
     for (let index = 0; ; index++) {
       const time = getChartsPlanDate(start, plan, index).getTime()
 
-      if (time > hi) {
+      if (time > high) {
         break
       }
 
@@ -133,13 +163,13 @@ export function chartsDateTicks(lo: number, hi: number, max: number, locale?: st
 
   const options = plan[0] === 'days' ? CHARTS_DAY_FORMAT : CHARTS_MONTH_FORMAT
 
-  return ticks.map((t) => ({
-    t,
-    label: new Date(t).toLocaleDateString(locale, options)
+  return ticks.map((tick) => ({
+    t: tick,
+    label: new Date(tick).toLocaleDateString(locale, options)
   }))
 }
 
-export function chartsStyle(index: number): { c: string; d: string | null } {
+export function chartsStyle(index: number): ChartsSeriesStyle {
   return CHARTS_SERIES[index % CHARTS_SERIES.length]
 }
 
@@ -147,9 +177,9 @@ export function chartsFormat(locale?: string): (value: unknown) => string {
   return (value) => Number(value).toLocaleString(locale)
 }
 
-export function chartsTicks(lo: number, hi: number, count: number): { ticks: number[]; lo: number; hi: number } {
-  const top = hi === lo ? lo + 1 : hi
-  const raw = (top - lo) / Math.max(1, count - 1)
+export function chartsTicks(low: number, high: number, count: number): ChartsTickRange {
+  const top = high === low ? low + 1 : high
+  const raw = (top - low) / Math.max(1, count - 1)
   const magnitude = Math.pow(10, Math.floor(Math.log10(raw)))
   let step = magnitude
 
@@ -162,7 +192,7 @@ export function chartsTicks(lo: number, hi: number, count: number): { ticks: num
   }
 
   const decimals = Math.max(0, -Math.floor(Math.log10(step)) + 1)
-  const first = Math.floor(lo / step + 1e-9) * step
+  const first = Math.floor(low / step + 1e-9) * step
   const last = Math.ceil(top / step - 1e-9) * step
   const ticks: number[] = []
 

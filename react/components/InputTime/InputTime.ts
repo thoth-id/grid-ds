@@ -4,10 +4,10 @@ import { Input } from '../Input/Input'
 import { useControlled } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { inputField, inputHidden, inputId } from '../../shared/input'
-import type { InputAffixProps, InputBaseProps } from '../../shared/input'
+import type { InputAffixProps, InputBaseProps, InputComponent } from '../../shared/input'
 import { pickerClear, pickerName, pickerShell, pickerState, pickerTrigger } from '../../shared/pickers'
 import { h, useEffect, useRef } from '../../shared/react'
-import type { ForwardedRef, ForwardRefExoticComponent, KeyboardEvent, ReactElement, RefAttributes } from 'react'
+import type { ForwardedRef, KeyboardEvent, ReactElement } from 'react'
 
 export interface InputTimeOwnProps extends InputAffixProps {
   defaultOpen?: boolean
@@ -60,11 +60,13 @@ function scrollInputTimeColumns(popover: HTMLDivElement): void {
       continue
     }
 
-    const head = header.offsetHeight
-    const row = selected.offsetHeight
-    const rows = Math.floor((column.clientHeight - head) / row)
+    const headHeight = header.offsetHeight
+    const rowHeight = selected.offsetHeight
+    const visibleRows = Math.floor((column.clientHeight - headHeight) / rowHeight)
+    const selectedRow = (selected.offsetTop - headHeight) / rowHeight
+    const centeredRow = selectedRow - Math.floor((visibleRows - 1) / 2)
 
-    column.scrollTop = Math.max(0, (selected.offsetTop - head) / row - Math.floor((rows - 1) / 2)) * row
+    column.scrollTop = Math.max(0, centeredRow) * rowHeight
   }
 }
 
@@ -93,8 +95,10 @@ function InputTimeField(
   const state = pickerState(props, ref)
   const popRef = useRef<HTMLDivElement>(null)
   const parts = value ? value.split(':') : []
-  const hour = parts[0]
-  const minute = parts[1]
+  const [
+    hour,
+    minute
+  ] = parts
   const low = timeMinutes(min)
   const high = timeMinutes(max)
   const hours = getInputTimeHours()
@@ -181,7 +185,12 @@ function InputTimeField(
       return
     }
 
-    const element = event.target as HTMLElement
+    const element = event.target
+
+    if (!(element instanceof HTMLElement)) {
+      return
+    }
+
     const isDown = event.key === 'ArrowDown'
     const isVertical = isDown || event.key === 'ArrowUp'
     const isOption = element.classList.contains('gds-time-opt')
@@ -222,7 +231,9 @@ function InputTimeField(
         disabled: isOff(item),
         type: 'button',
         onClick
-      }, item)
+      },
+        item
+      )
     }
 
     return h('div', {
@@ -233,13 +244,17 @@ function InputTimeField(
       h('div', {
         'aria-hidden': true,
         className: 'gds-time-head'
-      }, label),
+      },
+        label
+      ),
       items.map(renderItem)
     )
   }
 
   function renderTrail(): ReactElement | null {
-    if (value === null || value === undefined || state.frozen) {
+    const isEmpty = value === null || value === undefined
+
+    if (isEmpty || state.frozen) {
       return null
     }
 
@@ -248,7 +263,9 @@ function InputTimeField(
 
   const body = h('span', {
     className: value ? 'gds-value gds-mono' : 'gds-placeholder'
-  }, value || placeholder || '--:--')
+  },
+    value || placeholder || '--:--'
+  )
   const trigger = pickerTrigger(props, id, state, body, 'clock', clear)
   const popName = pickerName(props, id, t('timePicker.label'))
   const popover = state.open && h('div', {
@@ -262,12 +279,13 @@ function InputTimeField(
     renderColumn(hourLabel || t('timePicker.hour'), hours, hour, isHourOff, pickHour),
     renderColumn(minuteLabel || t('timePicker.minute'), minutes, minute, isMinuteOff, pickMinute)
   )
+  const trail = renderTrail()
   const hidden = inputHidden(name, value, disabled)
 
-  return pickerShell(props, id, state, trigger, popover, renderTrail(), hidden)
+  return pickerShell(props, id, state, trigger, popover, trail, hidden)
 }
 
-const InputTime: ForwardRefExoticComponent<InputTimeProps & RefAttributes<HTMLButtonElement>> =
+const InputTime: InputComponent<InputTimeProps, HTMLButtonElement> =
   inputField<string | null, HTMLButtonElement, InputTimeProps>(InputTimeField, {
     empty: null,
     pick: true

@@ -71,11 +71,13 @@ function isChatMessageActions(
 }
 
 function getChatMessageDate(time: ChatMessageProps['time'] | null): Date | null {
-  if (time === undefined || time === null) {
+  const value = time ?? null
+
+  if (value === null) {
     return null
   }
 
-  return new Date(time)
+  return new Date(value)
 }
 
 function renderChatMessageAttachment(

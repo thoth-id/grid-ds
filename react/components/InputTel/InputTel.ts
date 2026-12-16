@@ -1,8 +1,9 @@
 import { Input } from '../Input/Input'
 import { InputMask } from '../InputMask/InputMask'
 import type { InputMaskProps } from '../InputMask/InputMask'
+import type { InputComponent } from '../../shared/input'
 import { React, h } from '../../shared/react'
-import type { ForwardedRef, ForwardRefExoticComponent, InputHTMLAttributes, ReactElement, RefAttributes } from 'react'
+import type { ForwardedRef, InputHTMLAttributes, ReactElement } from 'react'
 
 export interface InputTelOwnProps {
   /** Defaults to the `phone` mask */
@@ -41,7 +42,7 @@ function InputTelField(
   })
 }
 
-const InputTel: ForwardRefExoticComponent<InputTelProps & RefAttributes<HTMLInputElement>> =
+const InputTel: InputComponent<InputTelProps, HTMLInputElement> =
   React.forwardRef<HTMLInputElement, InputTelProps>(InputTelField)
 
 Input.Tel = InputTel

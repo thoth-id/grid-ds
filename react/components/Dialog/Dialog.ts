@@ -5,9 +5,9 @@ import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
 import { React, h, useEffect, useId, useRef } from '../../shared/react'
 import type {
-  KeyboardEvent,
-  MouseEvent,
-  PointerEvent,
+  KeyboardEvent as ReactKeyboardEvent,
+  MouseEvent as ReactMouseEvent,
+  PointerEvent as ReactPointerEvent,
   ReactElement,
   ReactNode
 } from 'react'
@@ -36,7 +36,7 @@ export interface DialogSideProps extends DialogProps {
 
 interface DialogTriggerProps {
   'aria-haspopup'?: 'dialog'
-  onClick?: (event: MouseEvent) => void
+  onClick?: (event: ReactMouseEvent) => void
 }
 
 const DIALOG_AUTOFOCUS = [
@@ -93,14 +93,14 @@ function Dialog(props: DialogSideProps): ReactElement {
   const defaultOpen = Boolean(defaultOpenProp)
   const t = useT()
   const autoId = useId()
-  const [open, setOpenRaw] = useControlled(openProp, defaultOpen)
+  const [isOpen, setOpenRaw] = useControlled(openProp, defaultOpen)
   const panelRef = useRef<HTMLDivElement>(null)
   const backRef = useRef<HTMLElement | SVGElement | null>(null)
 
   useEffect(() => {
     const panel = panelRef.current
 
-    if (!open || !panel) {
+    if (!isOpen || !panel) {
       return
     }
 
@@ -120,7 +120,7 @@ function Dialog(props: DialogSideProps): ReactElement {
       release()
       backRef.current?.focus()
     }
-  }, [open])
+  }, [isOpen])
 
   function setOpen(next: boolean): void {
     setOpenRaw(next)
@@ -135,7 +135,7 @@ function Dialog(props: DialogSideProps): ReactElement {
     setOpen(true)
   }
 
-  function onKey(event: KeyboardEvent<HTMLDivElement>): void {
+  function onKey(event: ReactKeyboardEvent<HTMLDivElement>): void {
     const panel = panelRef.current
     const isTab = event.key === 'Tab'
 
@@ -153,7 +153,7 @@ function Dialog(props: DialogSideProps): ReactElement {
     overlayTrap(event, panel)
   }
 
-  function onBackdropDown(event: PointerEvent<HTMLDivElement>): void {
+  function onBackdropDown(event: ReactPointerEvent<HTMLDivElement>): void {
     const isBackdrop = event.target === event.currentTarget
 
     if (isBackdrop && !isAlert) {
@@ -165,7 +165,7 @@ function Dialog(props: DialogSideProps): ReactElement {
 
   return h(React.Fragment, null,
     renderDialogTrigger(triggerElement, onOpen),
-    open && h('div', {
+    isOpen && h('div', {
       className: cx('gds-overlay', side && 'gds-overlay--' + side),
       onPointerDown: onBackdropDown
     },
@@ -184,19 +184,25 @@ function Dialog(props: DialogSideProps): ReactElement {
           h('h2', {
             className: 'gds-dialog-title',
             id: autoId + 't'
-          }, title),
+          },
+            title
+          ),
           !isAlert && h('button', {
             'aria-label': t('dialog.close'),
             className: 'gds-btn gds-btn--ghost gds-btn--icon gds-dialog-x',
             type: 'button',
             onClick: onClose
-          }, h(Icon, { name: 'close' }))
+          },
+            h(Icon, { name: 'close' })
+          )
         ),
         (description || children) && h('div', { className: 'gds-dialog-body' },
           description && h('p', {
             className: 'gds-dialog-desc',
             id: autoId + 'd'
-          }, description),
+          },
+            description
+          ),
           children
         ),
         renderDialogFooter(footer, onClose)

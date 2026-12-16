@@ -38,7 +38,7 @@ function AppShell(props: AppShellProps): ReactElement {
     sections
   } = props
   const t = useT()
-  const [open, setOpen] = useState(false)
+  const [isOpen, setOpen] = useState(false)
   const nav: SidebarProps = {
     footer,
     header,
@@ -57,7 +57,7 @@ function AppShell(props: AppShellProps): ReactElement {
     h('div', { className: 'gds-shell-side' }, h(Sidebar, nav)),
     h(Sheet, {
       children: h('div', { className: 'gds-shell-nav' }, h(Sidebar, nav)),
-      open,
+      open: isOpen,
       side: 'left',
       title: menuTitle || t('appShell.menu'),
       onOpenChange: setOpen

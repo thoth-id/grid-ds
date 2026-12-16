@@ -160,15 +160,18 @@ function Command(props: CommandContentProps): ReactElement {
   }
 
   function onKeyDown(event: ReactKeyboardEvent<HTMLInputElement>): void {
+    const nextActive = Math.min(active + 1, flat.length - 1)
+    const previousActive = Math.max(active - 1, 0)
+
     switch (event.key) {
       case 'ArrowDown':
         event.preventDefault()
-        setActive(Math.min(active + 1, flat.length - 1))
+        setActive(nextActive)
         break
 
       case 'ArrowUp':
         event.preventDefault()
-        setActive(Math.max(active - 1, 0))
+        setActive(previousActive)
         break
 
       case 'Enter':

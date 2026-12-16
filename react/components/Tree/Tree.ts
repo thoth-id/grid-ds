@@ -45,6 +45,12 @@ interface TreeAhead {
   text: string
 }
 
+type TreeElementMap = Record<string, HTMLElement>
+
+type TreeTabbable = RowId | null | undefined
+
+type TreeVars = CSSProperties & Record<`--${string}`, string | number>
+
 const TREE_AHEAD_MS = 600
 
 function getTreeOpenIcon(
@@ -84,7 +90,7 @@ function Tree(props: TreeProps): ReactElement {
   const [expanded, setExpanded] = useControlled<RowId[]>(expandedProp, defaultExpanded)
   const [selected, setSelected] = useControlled<RowId | null>(selectedProp, defaultSelected ?? null)
   const [focusId, setFocusId] = useState<RowId | null>(null)
-  const itemRefs = useRef<Record<string, HTMLElement>>({})
+  const itemRefs = useRef<TreeElementMap>({})
   const aheadRef = useRef<TreeAhead>({
     at: 0,
     text: ''
@@ -97,7 +103,7 @@ function Tree(props: TreeProps): ReactElement {
     return id !== null && rows.some((row) => row.node.id === id)
   }
 
-  function getTabbable(): RowId | null | undefined {
+  function getTabbable(): TreeTabbable {
     if (hasRow(focusId)) {
       return focusId
     }
@@ -108,6 +114,8 @@ function Tree(props: TreeProps): ReactElement {
 
     return rows[0]?.node.id
   }
+
+  const tabbable = getTabbable()
 
   function getRowIcon(row: TreeRow<TreeNode>): IconName {
     if (row.node.icon) {
@@ -202,7 +210,11 @@ function Tree(props: TreeProps): ReactElement {
   }
 
   function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
-    const target = event.target instanceof Element ? event.target.closest('[role="treeitem"]') : null
+    let target: Element | null = null
+
+    if (event.target instanceof Element) {
+      target = event.target.closest('[role="treeitem"]')
+    }
 
     if (!target) {
       return
@@ -240,7 +252,7 @@ function Tree(props: TreeProps): ReactElement {
 
         if (!row.open) {
           setOpen(row.node.id, true)
-        } else if (rows[index + 1] && rows[index + 1].parentId === row.node.id) {
+        } else if (rows[index + 1]?.parentId === row.node.id) {
           focusRow(rows[index + 1])
         }
 
@@ -250,7 +262,7 @@ function Tree(props: TreeProps): ReactElement {
         if (row.folder && row.open) {
           setOpen(row.node.id, false)
         } else if (row.level > 0) {
-          focusRow(rows.filter((item) => item.node.id === row.parentId)[0])
+          focusRow(rows.find((item) => item.node.id === row.parentId))
         }
 
         break
@@ -280,7 +292,9 @@ function Tree(props: TreeProps): ReactElement {
   }
 
   function renderRow(row: TreeRow<TreeNode>, index: number): ReactElement {
-    const node = row.node
+    const {
+      node
+    } = row
     const isSelected = node.id === selected
 
     function setRef(element: HTMLDivElement | null): void {
@@ -308,6 +322,7 @@ function Tree(props: TreeProps): ReactElement {
       setOpen(node.id, !row.open)
     }
 
+    const style: TreeVars = { '--lvl': row.level }
     let caret = h('span', { className: 'gds-tree-caret' })
 
     if (row.folder) {
@@ -334,7 +349,7 @@ function Tree(props: TreeProps): ReactElement {
       className: cx('gds-tree-item', isSelected && 'is-selected'),
       'data-i': index,
       role: 'treeitem',
-      style: { '--lvl': row.level } as CSSProperties,
+      style,
       tabIndex: node.id === tabbable ? 0 : -1,
       onClick,
       onFocus
@@ -347,8 +362,6 @@ function Tree(props: TreeProps): ReactElement {
       h('span', { className: 'gds-tree-label' }, renderLabel ? renderLabel(node) : node.label)
     )
   }
-
-  const tabbable = getTabbable()
 
   return h('div', {
     'aria-label': label,

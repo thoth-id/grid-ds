@@ -26,10 +26,16 @@ export const ICONS = {
   grip: 'drag_indicator'
 } as const
 
-/** Short Grid names, any name of the icon font list (`iconNames`), or any other Material Symbols name such as 'download' or 'mic'. */
+/**
+ * Short Grid names, any name of the icon font list (`iconNames`),
+ * or any other Material Symbols name such as 'download' or 'mic'.
+ */
 export type IconName = keyof typeof ICONS | (typeof fontIconNames)[number] | (string & {})
 
-/** The names that autocomplete: the short Grid names and the ones in the icon font list of `core/base.css`. */
+/**
+ * The names that autocomplete: the short Grid names
+ * and the ones in the icon font list of `core/base.css`.
+ */
 export const iconNames: readonly IconName[] = [...Object.keys(ICONS), ...fontIconNames]
 
 const ICON_GLYPHS: Record<string, string | undefined> = ICONS

@@ -101,10 +101,13 @@ function ChatThread(props: ChatThreadProps<ChatThreadMessage>): ReactElement {
     const isNotFirst = seenRef.current !== null
     const hasChanged = lastId !== seenRef.current
 
-    if (isNotFirst && hasChanged && last && !last.own) {
-      const spoken = getAnnouncement(last)
+    const shouldAnnounce = isNotFirst && hasChanged && last && !last.own
 
-      if (spoken !== null && spoken !== undefined) {
+    if (shouldAnnounce) {
+      const spoken = getAnnouncement(last)
+      const hasSpoken = spoken !== null && spoken !== undefined
+
+      if (hasSpoken) {
         setSaid(spoken)
       }
     }
@@ -117,7 +120,9 @@ function ChatThread(props: ChatThreadProps<ChatThreadMessage>): ReactElement {
       return announce(message)
     }
 
-    if (message.text === undefined || message.text === null) {
+    const hasNoText = message.text === undefined || message.text === null
+
+    if (hasNoText) {
       return null
     }
 
@@ -148,7 +153,6 @@ function ChatThread(props: ChatThreadProps<ChatThreadMessage>): ReactElement {
 
   function onScroll(event: UIEvent<HTMLDivElement>): void {
     const element = event.currentTarget
-
     const distance = element.scrollHeight - element.scrollTop - element.clientHeight
 
     nearRef.current = distance < CHAT_THREAD_NEAR_PX
@@ -164,13 +168,15 @@ function ChatThread(props: ChatThreadProps<ChatThreadMessage>): ReactElement {
     const isGrouped = isChatThreadGrouped(previous, message, date, isNewDay)
 
     if (isNewDay) {
-      rows.push(h('div', {
+      const separator = h('div', {
         key: 'day' + message.id,
         className: 'gds-chat-day',
         role: 'separator'
       },
         h('span', null, getDayLabel(date))
-      ))
+      )
+
+      rows.push(separator)
     }
 
     if (renderMessage) {
@@ -181,9 +187,12 @@ function ChatThread(props: ChatThreadProps<ChatThreadMessage>): ReactElement {
         newDay: isNewDay
       }
 
-      rows.push(h(React.Fragment, { key: message.id }, renderMessage(message, context)))
+      const content = renderMessage(message, context)
+      const row = h(React.Fragment, { key: message.id }, content)
+
+      rows.push(row)
     } else {
-      rows.push(h(ChatMessage, {
+      const row = h(ChatMessage, {
         key: message.id,
         attachments: message.attachments,
         author: message.author,
@@ -194,7 +203,9 @@ function ChatThread(props: ChatThreadProps<ChatThreadMessage>): ReactElement {
         time: message.time
       },
         message.text
-      ))
+      )
+
+      rows.push(row)
     }
 
     previous = {

@@ -12,17 +12,15 @@ import {
   inputLockKeys,
   inputWrap
 } from '../../shared/input'
-import type { InputBaseProps } from '../../shared/input'
+import type { InputBaseProps, InputComponent } from '../../shared/input'
 import { h, useId } from '../../shared/react'
 import type {
   CSSProperties,
   ForwardedRef,
-  ForwardRefExoticComponent,
   HTMLAttributes,
   KeyboardEvent,
   ReactElement,
-  ReactNode,
-  RefAttributes
+  ReactNode
 } from 'react'
 
 export interface InputChoiceOption extends InputOption {
@@ -45,9 +43,11 @@ export interface InputChoiceMultipleOwnProps extends InputChoiceOwnProps {
   multiple: true
 }
 
+type InputChoiceNative = HTMLAttributes<HTMLFieldSetElement>
+
 export type InputChoiceProps =
-  | InputBaseProps<string | null, HTMLInputElement, InputChoiceSingleOwnProps, HTMLAttributes<HTMLFieldSetElement>>
-  | InputBaseProps<string[], HTMLInputElement, InputChoiceMultipleOwnProps, HTMLAttributes<HTMLFieldSetElement>>
+  | InputBaseProps<string | null, HTMLInputElement, InputChoiceSingleOwnProps, InputChoiceNative>
+  | InputBaseProps<string[], HTMLInputElement, InputChoiceMultipleOwnProps, InputChoiceNative>
 
 interface InputChoiceHostOwnProps extends InputChoiceOwnProps {
   multiple?: boolean
@@ -56,15 +56,27 @@ interface InputChoiceHostOwnProps extends InputChoiceOwnProps {
 // One body for both shapes: the value is a string or null, or an array when
 // `multiple`. The helpers type the native props and events by the element of
 // the ref, so the fieldset is typed as that element too.
+type InputChoiceHostNative = HTMLAttributes<HTMLInputElement>
+
 type InputChoiceHost = InputBaseProps<
   string | string[] | null,
   HTMLInputElement,
   InputChoiceHostOwnProps,
-  HTMLAttributes<HTMLInputElement>
+  InputChoiceHostNative
 >
 
 function getInputChoiceEmpty(props: InputChoiceHost): string[] | null {
   return props.multiple ? [] : null
+}
+
+function getInputChoiceStyle(
+  minWidth: number | undefined
+): CSSProperties & { '--gds-min'?: string } | undefined {
+  if (!minWidth) {
+    return undefined
+  }
+
+  return { '--gds-min': `${minWidth}px` }
 }
 
 function InputChoiceField(
@@ -104,9 +116,7 @@ function InputChoiceField(
   }
 
   const stop = inputGroupStop(options, isOn)
-  const style: CSSProperties & { '--gds-min'?: string } | undefined = minWidth
-    ? { '--gds-min': `${minWidth}px` }
-    : undefined
+  const style = getInputChoiceStyle(minWidth)
 
   function getNext(optionValue: string): string | string[] {
     if (!Array.isArray(value)) {
@@ -141,6 +151,7 @@ function InputChoiceField(
 
   function renderOption(option: InputChoiceOption, index: number): ReactElement {
     const isDisabled = option.disabled || disabled
+    const isStop = index === stop
 
     function onChange(): void {
       toggle(option.value)
@@ -151,9 +162,9 @@ function InputChoiceField(
       className: cx('gds-choice', isDisabled && 'is-disabled')
     },
       h('input', {
-        ref: index === stop ? ref : undefined,
+        ref: isStop ? ref : undefined,
         'aria-readonly': (isMultiple && locked) || undefined,
-        autoFocus: index === stop ? autoFocus : undefined,
+        autoFocus: isStop ? autoFocus : undefined,
         checked: isOn(option.value),
         className: 'gds-check-input',
         disabled: isDisabled || undefined,
@@ -179,7 +190,7 @@ function InputChoiceField(
     )
   }
 
-  const group = h<HTMLAttributes<HTMLInputElement>, HTMLInputElement>('fieldset', {
+  const group = h<InputChoiceHostNative, HTMLInputElement>('fieldset', {
     ...inputGroupAttrs(props, id),
     'aria-readonly': (isSingle && locked) || undefined,
     'aria-required': (isSingle && required) || undefined,
@@ -191,7 +202,9 @@ function InputChoiceField(
     h('div', {
       className: 'gds-choices-grid',
       style
-    }, options.map(renderOption))
+    },
+      options.map(renderOption)
+    )
   )
 
   return inputWrap({
@@ -206,7 +219,7 @@ const InputChoice = inputField<string | string[] | null, HTMLInputElement, Input
     empty: getInputChoiceEmpty,
     pick: true
   }
-) as ForwardRefExoticComponent<InputChoiceProps & RefAttributes<HTMLInputElement>>
+) as InputComponent<InputChoiceProps, HTMLInputElement>
 
 Input.Choice = InputChoice
 

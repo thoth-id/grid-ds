@@ -6,8 +6,10 @@ import { Icon } from '../../shared/icon'
 import { h } from '../../shared/react'
 import type { ButtonHTMLAttributes, ReactElement } from 'react'
 
+type ToggleButtonAttributes = ButtonHTMLAttributes<HTMLButtonElement>
+
 export interface ToggleProps
-  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onChange'> {
+  extends Omit<ToggleButtonAttributes, 'onChange'> {
   defaultPressed?: boolean
   icon?: IconName
   pressed?: boolean

@@ -11,9 +11,9 @@ export interface NotificationCenterProps {
   align?: 'start' | 'end';
   className?: string;
   closeOnOpen?: boolean;
-  defaultFilter?: 'all' | 'unread';
+  defaultFilter?: NotificationFilter;
   defaultOpen?: boolean;
-  filter?: 'all' | 'unread';
+  filter?: NotificationFilter;
   infinite?: boolean;
   items: NotificationItem[];
   label?: string;
@@ -23,7 +23,7 @@ export interface NotificationCenterProps {
   open?: boolean;
   unreadCount?: number;
   width?: number | string;
-  onFilterChange?: (filter: 'all' | 'unread') => void;
+  onFilterChange?: (filter: NotificationFilter) => void;
   onLoadMore?: () => void;
   onOpen?: (item: NotificationItem) => void;
   onOpenChange?: (open: boolean) => void;

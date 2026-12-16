@@ -9,12 +9,12 @@ import type { ButtonHTMLAttributes, ReactElement } from 'react'
 type ToggleButtonAttributes = ButtonHTMLAttributes<HTMLButtonElement>
 
 export interface ToggleProps
-  extends Omit<ToggleButtonAttributes, 'onChange'> {
+  extends ToggleButtonAttributes {
   defaultPressed?: boolean
   icon?: IconName
   pressed?: boolean
   size?: ButtonProps['size']
-  onChange?: (pressed: boolean) => void
+  onPressedChange?: (pressed: boolean) => void
 }
 
 function Toggle(props: ToggleProps): ReactElement {
@@ -25,7 +25,7 @@ function Toggle(props: ToggleProps): ReactElement {
     icon,
     pressed,
     size: sizeProp,
-    onChange,
+    onPressedChange,
     ...rest
   } = props
   const defaultPressed = Boolean(defaultPressedProp)
@@ -34,7 +34,7 @@ function Toggle(props: ToggleProps): ReactElement {
 
   function onClick(): void {
     setIsOn(!isOn)
-    onChange?.(!isOn)
+    onPressedChange?.(!isOn)
   }
 
   return h('button', {

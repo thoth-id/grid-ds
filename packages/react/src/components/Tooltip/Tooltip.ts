@@ -1,14 +1,19 @@
 import { cx } from '../../../../core/src/utils'
-import { useIsoLayoutEffect } from '../../shared/hooks'
+import { useIsoLayoutEffect, useOpen, useOpenHandle } from '../../shared/hooks'
 import { React, ReactDOM, h, useEffect, useId, useRef, useState } from '../../shared/react'
-import type { KeyboardEvent as ReactKeyboardEvent, ReactElement, ReactNode } from 'react'
+import type { OpenHandle } from '../../shared/types'
+import type { ForwardedRef, KeyboardEvent as ReactKeyboardEvent, ReactElement, ReactNode } from 'react'
 
 export interface TooltipProps {
   children: ReactElement
   content: ReactNode
   defaultOpen?: boolean
   delay?: number
+  /** Controlled state. The tooltip asks to change it through `onOpen` and `onClose`. */
+  open?: boolean
   side?: 'top' | 'bottom'
+  onClose?: () => void
+  onOpen?: () => void
 }
 
 interface TooltipPosition {
@@ -22,21 +27,30 @@ function renderTooltipPortal(node: ReactElement): ReactElement {
   return ReactDOM.createPortal(node, document.body)
 }
 
-function Tooltip(props: TooltipProps): ReactElement {
+function TooltipField(props: TooltipProps, ref: ForwardedRef<OpenHandle>): ReactElement {
   const {
     children,
     content,
-    defaultOpen: defaultOpenProp,
+    defaultOpen,
     delay,
-    side
+    open,
+    side,
+    onClose,
+    onOpen
   } = props
-  const defaultOpen = Boolean(defaultOpenProp)
   const autoId = useId()
-  const [isOpen, setOpen] = useState(defaultOpen)
+  const [isOpen, setOpen] = useOpen({
+    defaultOpen,
+    open,
+    onClose,
+    onOpen
+  })
   const [position, setPosition] = useState<TooltipPosition | null>(null)
   const wrapRef = useRef<HTMLSpanElement>(null)
   const timerRef = useRef(0)
   const isBottom = side === 'bottom'
+
+  useOpenHandle(ref, setOpen)
 
   useEffect(() => () => clearTimeout(timerRef.current), [])
 
@@ -115,5 +129,7 @@ function Tooltip(props: TooltipProps): ReactElement {
     isOpen && renderTooltipPortal(tip)
   )
 }
+
+const Tooltip = React.forwardRef<OpenHandle, TooltipProps>(TooltipField)
 
 export { Tooltip }

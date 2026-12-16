@@ -16,13 +16,13 @@ export interface KanbanProps<Item extends KanbanItem> {
   footer?: (column: KanbanColumn<Item>) => ReactNode;
   handle?: boolean;
   renderCard?: (item: Item) => ReactNode;
-  onChange?: (columns: KanbanColumn<Item>[], move: KanbanMove) => void;
+  onColumnsChange?: (columns: KanbanColumn<Item>[], move: KanbanMove) => void;
 }
 ```
 
 A board of columns that share borders. Drag cards inside a column or between columns: a ghost follows the pointer, a dashed slot shows where the card will land and the others slide out of the way in 150ms.
 
-- `columns`/`defaultColumns`: `{id, title, limit?, items}`. Each item needs a unique `id`. `onChange(columns, move)` gets the new columns and `move`, `{itemId, from: {column, index}, to: {column, index}}`, with column ids.
+- `columns`/`defaultColumns`: `{id, title, limit?, items}`. Each item needs a unique `id`. `onColumnsChange(columns, move)` gets the new columns and `move`, `{itemId, from: {column, index}, to: {column, index}}`, with column ids.
 - `renderCard(item)` draws the card. `cardLabel(item)` names it for screen readers (default `title`, `label` or `id`).
 - `limit`: the header shows `count / limit`. Past the limit it becomes a warning badge. It does not block drops.
 - `footer(column)`: content under the cards, such as an "Add card" button.

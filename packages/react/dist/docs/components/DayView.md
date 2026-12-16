@@ -17,7 +17,7 @@ The same time grid as WeekView for one day, with one column per resource (profes
 
 - `resources`: `{id, name, sub?}`. An event shows in the column whose `id` matches its `resourceId`; without `resources` there is one column and every event shows.
 - `date`: the day. All other props are the ones of WeekView: `events`, `startHour`, `endHour`, `slot`, `workStart`, `workEnd`, `now`, `readOnly`, `height`, `renderEvent`.
-- `onSlotClick(start, resourceId)` and `onCreate(start, end, resourceId)` say which column was used. `onChange(event, {start, end, resourceId})` carries the new column. The keyboard moves work as in WeekView, with Alt+Left and Alt+Right moving to the previous or next resource column.
+- `onSlotClick(start, resourceId)` and `onCreate(start, end, resourceId)` say which column was used. `onEventChange(event, {start, end, resourceId})` carries the new column. The keyboard moves work as in WeekView, with Alt+Left and Alt+Right moving to the previous or next resource column.
 - The current-time line crosses every column when `date` is today.
 - Keyboard, touch and screen reader behaviour are the same as WeekView.
 

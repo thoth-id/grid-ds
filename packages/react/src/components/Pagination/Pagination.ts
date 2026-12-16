@@ -14,7 +14,7 @@ export interface PaginationProps {
   page?: number
   pageCount: number
   previousLabel?: string
-  onChange?: (page: number) => void
+  onPageChange?: (page: number) => void
 }
 
 function Pagination(props: PaginationProps): ReactElement {
@@ -26,7 +26,7 @@ function Pagination(props: PaginationProps): ReactElement {
     page: pageProp,
     pageCount,
     previousLabel,
-    onChange
+    onPageChange
   } = props
   const t = useT()
   const [page, setPage] = useControlled(pageProp, defaultPage || 1)
@@ -41,7 +41,7 @@ function Pagination(props: PaginationProps): ReactElement {
     }
 
     setPage(next)
-    onChange?.(next)
+    onPageChange?.(next)
   }
 
   function onPrevious(): void {

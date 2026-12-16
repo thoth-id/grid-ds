@@ -50,6 +50,10 @@ function AppShell(props: AppShellProps): ReactElement {
     setOpen(true)
   }
 
+  function onCloseMenu(): void {
+    setOpen(false)
+  }
+
   return h('div', {
     className: cx('gds-shell', className),
     style: height ? { height } : undefined
@@ -60,7 +64,7 @@ function AppShell(props: AppShellProps): ReactElement {
       open: isOpen,
       side: 'left',
       title: menuTitle || t('appShell.menu'),
-      onOpenChange: setOpen
+      onClose: onCloseMenu
     }),
     h('div', { className: 'gds-shell-main' },
       h('div', { className: 'gds-shell-bar' },

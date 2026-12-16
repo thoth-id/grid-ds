@@ -19,8 +19,12 @@ import type {
 
 export interface InputColorOwnProps extends InputAffixProps {
   defaultOpen?: boolean
+  /** Controlled state. The popover asks to change it through `onOpen` and `onClose`. */
+  open?: boolean
   /** Swatches in the popover, as #rrggbb. 8 fit one row. */
   presets?: string[]
+  onClose?: () => void
+  onOpen?: () => void
 }
 
 export type InputColorProps = InputBaseProps<string, HTMLButtonElement, InputColorOwnProps>

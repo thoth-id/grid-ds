@@ -21,6 +21,7 @@ export interface DownloadButtonProps {
   size?: ButtonProps['size']
   /** Shown beside the label, e.g. "PDF, 1.2 MB" */
   sizeLabel?: string
+  tone?: ButtonProps['tone']
   variant?: ButtonProps['variant']
   /**
    * Resolve with a Blob or a URL to save it, or with nothing if you saved it yourself.
@@ -55,6 +56,7 @@ function DownloadButton(props: DownloadButtonProps): ReactElement {
     progress,
     size,
     sizeLabel,
+    tone,
     variant,
     onDownload
   } = props
@@ -154,6 +156,7 @@ function DownloadButton(props: DownloadButtonProps): ReactElement {
       icon: DOWNLOAD_ICON[status],
       loading: isWorking,
       size,
+      tone,
       variant,
       onClick: run
     },

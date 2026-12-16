@@ -72,7 +72,7 @@ function Demo() {
   var d = mode === 'audio' ? audio : video;
   return h(G.FlowGraph, {
     key: mode, title: 'Routing', description: 'Select a node to follow its path.', columns: columns, nodes: d.nodes, edges: d.edges, legend: legend,
-    actions: h(G.SegmentedControl, {label: 'Signal', value: mode, onChange: s[1], items: [{value: 'audio', label: 'Audio'}, {value: 'video', label: 'Video'}]})
+    actions: h(G.SegmentedControl, {label: 'Signal', value: mode, onValueChange: s[1], items: [{value: 'audio', label: 'Audio'}, {value: 'video', label: 'Video'}]})
   });
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'col'}, h(Demo)));

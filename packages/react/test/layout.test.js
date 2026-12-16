@@ -40,7 +40,7 @@ window.__tests['all'] = async function () {
   var root = w.ReactDOM.createRoot(host);
   var h = w.React.createElement;
   root.render(h(G.GridProvider, { strings: Object.assign({}, pt, { 'dialog.close': 'Sair' }), locale: 'pt-BR' },
-    h(G.Dialog, { open: true, title: 'Teste', onOpenChange: function () {} }, 'x'),
+    h(G.Dialog, { open: true, title: 'Teste', onClose: function () {} }, 'x'),
     h(G.Spinner, null),
     h(G.Pagination, { pageCount: 3, previousLabel: 'Voltar' })));
   await wait(100);

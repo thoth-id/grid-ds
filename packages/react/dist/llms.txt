@@ -11,7 +11,7 @@ Read the rules below before writing UI, then open the doc of each component you 
 - Neutral first: build screens from bg, surface, line and ink. The primary action is ink itself, not a brand colour.
 - Colour means state: info, success, warning and danger appear only on badges, alerts, banners, validation and destructive actions, always next to a word or an icon, never as decoration. No gradients.
 - Neighbours share borders: put related buttons or inputs in `Group` and card collections in `CardGrid`, so there is one line between them, not two.
-- One `primary` Button per view; the rest are `secondary` or `ghost`; `danger` only for actions that cannot be undone.
+- One `primary` Button per view; the rest are `secondary` or `ghost`; `tone="danger"` only for actions that cannot be undone.
 - Type is IBM Plex Sans (IBM Plex Mono for codes and figures), sentence case, no all-caps labels. Icons are Material Symbols Sharp names, never emoji.
 - Densities: set `data-gds-density` on `<html>`. `compact` for Product (dashboards, admin), `comfortable` for App (touch, 44px targets), none for Site (marketing). A density changes size and type scale, never colours or components.
 - Themes: set `data-gds-theme="light"` or `"dark"` on `<html>`. Use tokens (and Tailwind token classes), never raw hex values.
@@ -175,5 +175,5 @@ Read the rules below before writing UI, then open the doc of each component you 
 - [TemplateMobile](docs/components/TemplateMobile.md): Start here for a phone screen: `AppBar` with a large title, a `Card` summary, a `List` of rows with `Badge` status, a `TabBar` and a `BottomSheet` (closed by default) opened by a button to filter the list.
 - [TemplateOnboarding](docs/components/TemplateOnboarding.md): Start here for a first-run flow in the App or Product variant: a `Stepper` over a card with one step at a time (workspace name, teammate invites, integrations, done), and Back, Skip and Next in the card footer.
 - [TemplatePricing](docs/components/TemplatePricing.md): Start here for a pricing page in the Site variant: a monthly/annual `SegmentedControl` that changes the prices, three plans joined by shared `line` borders, a full comparison `Table`, a FAQ and a closing call to action.
-- [TemplateSettings](docs/components/TemplateSettings.md): Start here for a settings page: `Tabs`, then sections with a label column on the left and fields on the right, `Input.Switch` rows for notifications and a danger zone whose `danger` button opens a confirm `Dialog`.
+- [TemplateSettings](docs/components/TemplateSettings.md): Start here for a settings page: `Tabs`, then sections with a label column on the left and fields on the right, `Input.Switch` rows for notifications and a danger zone whose `tone="danger"` button opens a confirm `Dialog`.
 - [TemplateTablePage](docs/components/TemplateTablePage.md): Start here for a list of records: filters in a `Group`, search, a sortable and selectable table, a bulk action bar that appears with a selection, `Pagination` and an `EmptyState` for no results.

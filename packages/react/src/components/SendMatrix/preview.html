@@ -65,11 +65,11 @@ function Mixer(p) {
   var rows = SOURCES.map(function (r, i) { return Object.assign({}, r, {level: l[i], muted: !!muted[r.id]}); });
   var cols = MIXES.map(function (c) { return Object.assign({}, c, {hidden: !!hidden[c.id]}); });
   return h(G.SendMatrix, {
-    label: p.label, rows: rows, columns: cols, value: value, onChange: setValue, control: p.control,
+    label: p.label, rows: rows, columns: cols, value: value, onValueChange: setValue, control: p.control,
     master: master, onMasterChange: setMaster,
     onHiddenChange: function (id, hid) { setHidden(Object.assign({}, hidden, {[id]: hid})); },
     rowActions: function (r) {
-      return h(G.Toggle, {size: 'sm', icon: 'volume_off', 'aria-label': 'Mute ' + r.label, pressed: !!muted[r.id], onChange: function (m) { setMuted(Object.assign({}, muted, {[r.id]: m})); }});
+      return h(G.Toggle, {size: 'sm', icon: 'volume_off', 'aria-label': 'Mute ' + r.label, pressed: !!muted[r.id], onPressedChange: function (m) { setMuted(Object.assign({}, muted, {[r.id]: m})); }});
     }
   });
 }

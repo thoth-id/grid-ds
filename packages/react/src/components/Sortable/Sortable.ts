@@ -36,7 +36,7 @@ export interface SortableProps<Item extends SortableItem> {
   locked?: (item: Item) => boolean
   minWidth?: number
   renderItem?: (item: Item) => ReactNode
-  onChange?: (items: Item[]) => void
+  onItemsChange?: (items: Item[]) => void
 }
 
 interface SortPoint {
@@ -150,7 +150,7 @@ function Sortable<Item extends SortableItem>(props: SortableProps<Item>): ReactE
     locked,
     minWidth,
     renderItem,
-    onChange
+    onItemsChange
   } = props
   const defaultItems = defaultItemsProp || []
   const hasHandle = Boolean(handleProp)
@@ -270,7 +270,7 @@ function Sortable<Item extends SortableItem>(props: SortableProps<Item>): ReactE
     const next = moveItem(list, from, to)
 
     setList(next)
-    onChange?.(next)
+    onItemsChange?.(next)
     setMessage(t('sortable.moved', {
       n: list.length,
       name: getName(item),

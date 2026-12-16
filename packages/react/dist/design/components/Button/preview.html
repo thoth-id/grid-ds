@@ -1,4 +1,4 @@
-<!-- @dsCard group="Actions" height=120 -->
+<!-- @dsCard group="Actions" height=170 -->
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>Button</title>
@@ -9,7 +9,8 @@
 <script>
 var G = window.Grid, h = React.createElement;
 ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
-  h('div', {className: 'row'}, h(G.Button, {variant: 'primary'}, 'Save changes'), h(G.Button, null, 'Cancel'), h(G.Button, {variant: 'ghost'}, 'Skip'), h(G.Button, {variant: 'danger'}, 'Delete project')),
+  h('div', {className: 'row'}, h(G.Button, {variant: 'primary'}, 'Save changes'), h(G.Button, null, 'Cancel'), h(G.Button, {variant: 'ghost'}, 'Skip'), h(G.Button, {variant: 'primary', tone: 'danger'}, 'Delete project')),
+  h('div', {className: 'row'}, h(G.Button, {variant: 'secondary', tone: 'danger'}, 'Remove'), h(G.Button, {variant: 'ghost', tone: 'danger'}, 'Discard'), h(G.Button, {variant: 'secondary', tone: 'danger', icon: 'delete'}, 'Delete'), h(G.Button, {variant: 'ghost', tone: 'danger', disabled: true}, 'Disabled')),
   h('div', {className: 'row'}, h(G.Button, {size: 'sm'}, 'Small'), h(G.Button, {size: 'lg', variant: 'primary'}, 'Large'), h(G.Button, {icon: 'calendar'}, 'Schedule'), h(G.Button, {variant: 'primary', loading: true}, 'Saving'), h(G.Button, {disabled: true}, 'Disabled'))));
 </script>
 </body>

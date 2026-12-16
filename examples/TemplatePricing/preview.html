@@ -45,7 +45,7 @@ function App() {
           h('h1', {className: 'gds-display'}, 'Preços simples, sem surpresas'),
           h('p', {className: 'gds-lead'}, 'Pague pela equipe, não por pedido. Todos os valores já incluem impostos.'),
           h('div', {className: 'toggle'},
-            h(G.SegmentedControl, {label: 'Período de cobrança', value: period, onChange: setPeriod, items: [{value: 'mensal', label: 'Mensal'}, {value: 'anual', label: 'Anual'}]}),
+            h(G.SegmentedControl, {label: 'Período de cobrança', value: period, onValueChange: setPeriod, items: [{value: 'mensal', label: 'Mensal'}, {value: 'anual', label: 'Anual'}]}),
             h('span', {className: 'save'}, 'No anual, economize 2 meses'))),
         h('div', {className: 'plans', style: {marginTop: 48}}, plans.map(function (p) {
           var per = annual ? p.monthly * 10 / 12 : p.monthly;

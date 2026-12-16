@@ -18,7 +18,7 @@ export interface ToastOptions<N = unknown> {
   title: N
   tone?: string
   /** Called once when the toast closes: by the user, the timeout, `dismissToast` or when a newer toast pushes it out */
-  onDismiss?: () => void
+  onClose?: () => void
 }
 
 export interface ToastItem<N = unknown> extends ToastOptions<N> {
@@ -55,7 +55,7 @@ export function dismissToast(id: number): void {
   toasts.items = toasts.items.filter((item) => item.id !== id)
   emitToasts()
 
-  gone[0].onDismiss?.()
+  gone[0].onClose?.()
 }
 
 export function toast(options: string | ToastOptions): number {
@@ -72,7 +72,7 @@ export function toast(options: string | ToastOptions): number {
   emitToasts()
 
   for (const old of all.slice(0, -TOAST_LIMIT)) {
-    old.onDismiss?.()
+    old.onClose?.()
   }
 
   if (item.duration !== Infinity) {

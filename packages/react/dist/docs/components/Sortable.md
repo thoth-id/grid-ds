@@ -19,13 +19,13 @@ export interface SortableProps<Item extends SortableItem> {
   locked?: (item: Item) => boolean;
   minWidth?: number;
   renderItem?: (item: Item) => ReactNode;
-  onChange?: (items: Item[]) => void;
+  onItemsChange?: (items: Item[]) => void;
 }
 ```
 
 Reorder items by dragging: a ghost follows the pointer, a dashed slot shows where the item will land and the others slide out of the way in 150ms.
 
-- `items`/`defaultItems`: objects with a unique `id`. `onChange(items)` gets the new order. `label` names the list.
+- `items`/`defaultItems`: objects with a unique `id`. `onItemsChange(items)` gets the new order. `label` names the list.
 - `renderItem(item)` draws the content. `itemLabel(item)` names it for screen readers (default `label`, `title` or `id`).
 - `layout`: `vertical` (default), `horizontal` or `grid` (`minWidth` per cell, default 160px).
 - `handle`: drag only by the grip on the left. Use it when rows have buttons or links. The grip starts a drag at once, also on touch.
@@ -36,5 +36,5 @@ Reorder items by dragging: a ghost follows the pointer, a dashed slot shows wher
 
 Priority list: use `handle`, a rank number and a `Badge` in `renderItem`, and `locked` for rows that stay at the end (the preview shows one row "In use" and two locked fallbacks).
 
-Do: save the new order as soon as `onChange` fires, and keep a way to undo.
+Do: save the new order as soon as `onItemsChange` fires, and keep a way to undo.
 Don't: use it as the only way to set an order people care about; offer move up and move down in a menu too.

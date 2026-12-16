@@ -4,6 +4,7 @@ import { useControlled } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
 import { React, h, useEffect, useId, useRef } from '../../shared/react'
+import type { ActionTone } from '../../shared/types'
 import type {
   ButtonHTMLAttributes,
   KeyboardEvent as ReactKeyboardEvent,
@@ -24,7 +25,6 @@ export type HoldButtonSize =
   | 'lg'
 
 export type HoldButtonVariant =
-  | 'danger'
   | 'ghost'
   | 'primary'
   | 'secondary'
@@ -37,6 +37,7 @@ export interface HoldButtonProps
   pressed?: boolean
   releaseDelay?: number
   size?: HoldButtonSize
+  tone?: ActionTone
   variant?: HoldButtonVariant
   onPressedChange?: (pressed: boolean, how: HoldButtonHow) => void
 }
@@ -86,6 +87,7 @@ function HoldButton(props: HoldButtonProps): ReactElement {
     pressed,
     releaseDelay: releaseDelayProp,
     size: sizeProp,
+    tone,
     variant: variantProp,
     onBlur,
     onKeyDown,
@@ -303,6 +305,7 @@ function HoldButton(props: HoldButtonProps): ReactElement {
       'gds-btn gds-hold',
       `gds-btn--${variant}`,
       `gds-btn--${size}`,
+      tone === 'danger' && 'gds-btn--danger',
       className,
       !children && 'gds-btn--icon'
     ),

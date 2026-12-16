@@ -212,7 +212,7 @@ function Transport(props: TransportProps): ReactElement {
         disabled: isDisabled,
         pressed: isRecording,
         size,
-        onChange: onRecordChange
+        onPressedChange: onRecordChange
       },
         renderTransportGlyph('rec')
       ),
@@ -231,7 +231,7 @@ function Transport(props: TransportProps): ReactElement {
         disabled: isDisabled,
         pressed: isLooping,
         size,
-        onChange: onLoopToggle
+        onPressedChange: onLoopToggle
       },
         renderTransportGlyph('loop')
       ),

@@ -15,7 +15,7 @@ export interface SegmentedControlProps {
   items: SegmentedItem[]
   label?: string
   value?: string
-  onChange?: (value: string) => void
+  onValueChange?: (value: string) => void
 }
 
 function SegmentedControl(props: SegmentedControlProps): ReactElement {
@@ -25,7 +25,7 @@ function SegmentedControl(props: SegmentedControlProps): ReactElement {
     items: itemsProp,
     label,
     value: valueProp,
-    onChange
+    onValueChange
   } = props
   const items = itemsProp || []
   const [value, setValue] = useControlled<string | undefined>(
@@ -35,7 +35,7 @@ function SegmentedControl(props: SegmentedControlProps): ReactElement {
 
   function pick(nextValue: string): void {
     setValue(nextValue)
-    onChange?.(nextValue)
+    onValueChange?.(nextValue)
   }
 
   const onKeyDown = useRoving(items, value, pick)

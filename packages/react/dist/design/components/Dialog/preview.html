@@ -9,7 +9,7 @@
 <script>
 var G = window.Grid, h = React.createElement;
 ReactDOM.createRoot(document.getElementById('root')).render(h(G.Dialog, {defaultOpen: true, title: 'Delete project?', description: 'This removes Q4 report and its 12 files. You cannot undo this.',
-  footer: function (close) { return h(React.Fragment, null, h(G.Button, {onClick: close}, 'Cancel'), h(G.Button, {variant: 'danger', onClick: close}, 'Delete project')); }}));
+  footer: function (close) { return h(React.Fragment, null, h(G.Button, {onClick: close}, 'Cancel'), h(G.Button, {variant: 'primary', tone: 'danger', onClick: close}, 'Delete project')); }}));
 </script>
 </body>
 </html>

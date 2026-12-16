@@ -392,6 +392,6 @@ export type {
   InputTextProps
 } from './shared/input'
 export type { FieldProps } from './shared/field'
-export type { Tone } from './shared/types'
+export type { ActionTone, OpenHandle, Tone } from './shared/types'
 export type { MenuItem } from './shared/menu'
 export type { ChartThreshold } from './shared/charts'

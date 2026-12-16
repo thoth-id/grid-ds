@@ -12,7 +12,7 @@ function Demo() {
   var s = React.useState(-25), pan = s[0], setPan = s[1];
   return h('div', {className: 'row', style: {gap: 40}},
     h(G.Knob, {label: 'Gain', defaultValue: 40, format: function (v) { return v + '%'; }}),
-    h(G.Knob, {label: 'Pan', bipolar: true, min: -100, max: 100, value: pan, onChange: setPan, format: function (v) { return v === 0 ? 'C' : (v < 0 ? 'L' : 'R') + Math.abs(v); }}),
+    h(G.Knob, {label: 'Pan', bipolar: true, min: -100, max: 100, value: pan, onValueChange: setPan, format: function (v) { return v === 0 ? 'C' : (v < 0 ? 'L' : 'R') + Math.abs(v); }}),
     h(G.Knob, {label: 'Threshold', size: 'lg', min: -60, max: 0, defaultValue: -18, step: 0.5, format: function (v) { return v.toFixed(1) + ' dB'; }}),
     h(G.Knob, {label: 'Mix', size: 'sm', defaultValue: 75, format: function (v) { return v + '%'; }}),
     h(G.Knob, {label: 'Reverb', defaultValue: 30, disabled: true, format: function (v) { return v + '%'; }}),

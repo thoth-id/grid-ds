@@ -33,7 +33,7 @@ export interface TabBarProps {
   items: TabBarItem[]
   label?: string
   value?: string
-  onChange?: (value: string) => void
+  onValueChange?: (value: string) => void
 }
 
 interface TabBarItemProps extends HTMLAttributes<HTMLElement> {
@@ -80,7 +80,7 @@ function TabBar(props: TabBarProps): ReactElement {
     items: itemsProp,
     label,
     value: valueProp,
-    onChange
+    onValueChange
   } = props
   const items = itemsProp || []
   const t = useT()
@@ -91,7 +91,7 @@ function TabBar(props: TabBarProps): ReactElement {
 
   function onSelect(next: string): void {
     setValue(next)
-    onChange?.(next)
+    onValueChange?.(next)
   }
 
   function onKeyDown(event: ReactKeyboardEvent<HTMLElement>): void {

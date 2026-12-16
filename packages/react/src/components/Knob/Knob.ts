@@ -30,7 +30,7 @@ export interface KnobProps {
   size?: KnobSize
   step?: number
   value?: number
-  onChange?: (value: number) => void
+  onValueChange?: (value: number) => void
 }
 
 interface KnobDrag {
@@ -79,7 +79,7 @@ function Knob(props: KnobProps): ReactElement {
     size: sizeProp,
     step: stepProp,
     value: valueProp,
-    onChange
+    onValueChange
   } = props
   const min = minProp ?? 0
   const max = maxProp ?? 100
@@ -106,7 +106,7 @@ function Knob(props: KnobProps): ReactElement {
     }
 
     setValue(snapped)
-    onChange?.(snapped)
+    onValueChange?.(snapped)
   }
 
   function onWheelMove(event: WheelEvent): void {

@@ -1,10 +1,12 @@
 import { mobileSnapPx } from '../../../../core/src/layout'
 import { cx } from '../../../../core/src/utils'
 import { IconButton } from '../IconButton/IconButton'
-import { useControlled } from '../../shared/hooks'
+import { useControlled, useOpen, useOpenHandle } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { React, h, useEffect, useId, useRef, useState } from '../../shared/react'
+import type { OpenHandle } from '../../shared/types'
 import type {
+  ForwardedRef,
   KeyboardEvent as ReactKeyboardEvent,
   PointerEvent as ReactPointerEvent,
   ReactElement,
@@ -20,6 +22,7 @@ export interface BottomSheetProps {
   footer?: BottomSheetSlot
   hideClose?: boolean
   label?: string
+  /** Controlled state. The sheet asks to change it through `onOpen` and `onClose`. */
   open?: boolean
   /** Adds padding to the body. */
   padded?: boolean
@@ -27,7 +30,8 @@ export interface BottomSheetProps {
   snapPoints?: Array<string | number>
   title?: string
   trigger?: ReactElement
-  onOpenChange?: (open: boolean) => void
+  onClose?: () => void
+  onOpen?: () => void
   onSnapChange?: (index: number) => void
 }
 
@@ -94,31 +98,36 @@ function getBottomSheetHeight(
   return snap
 }
 
-function BottomSheet(props: BottomSheetProps): ReactElement {
+function BottomSheetField(props: BottomSheetProps, ref: ForwardedRef<OpenHandle>): ReactElement {
   const {
     children,
     className,
     contained,
-    defaultOpen: defaultOpenProp,
+    defaultOpen,
     defaultSnap: defaultSnapProp,
     footer,
     hideClose: hideCloseProp,
     label,
-    open: openProp,
+    open,
     padded,
     snap: snapProp,
     snapPoints,
     title,
     trigger,
-    onOpenChange,
+    onClose,
+    onOpen: onOpenProp,
     onSnapChange
   } = props
-  const defaultOpen = Boolean(defaultOpenProp)
   const defaultSnap = defaultSnapProp || 0
   const shouldHideClose = hideCloseProp === true
   const t = useT()
   const autoId = useId()
-  const [isOpen, setOpenRaw] = useControlled(openProp, defaultOpen)
+  const [isOpen, setOpen] = useOpen({
+    defaultOpen,
+    open,
+    onClose,
+    onOpen: onOpenProp
+  })
   const [snap, setSnapRaw] = useControlled(snapProp, defaultSnap)
   const [dragHeight, setDragHeight] = useState<number | null>(null)
   const overlayRef = useRef<HTMLDivElement>(null)
@@ -129,16 +138,13 @@ function BottomSheet(props: BottomSheetProps): ReactElement {
   const dragEndRef = useRef(0)
   let snaps: Array<string | number> = BOTTOM_SHEET_DEFAULT_SNAPS
 
+  useOpenHandle(ref, setOpen)
+
   if (snapPoints?.length) {
     snaps = snapPoints
   }
 
   const index = clampBottomSheet(snap, 0, snaps.length - 1)
-
-  function setOpen(value: boolean): void {
-    setOpenRaw(value)
-    onOpenChange?.(value)
-  }
 
   function setSnap(next: number): void {
     setSnapRaw(next)
@@ -489,5 +495,7 @@ function BottomSheet(props: BottomSheetProps): ReactElement {
     )
   )
 }
+
+const BottomSheet = React.forwardRef<OpenHandle, BottomSheetProps>(BottomSheetField)
 
 export { BottomSheet }

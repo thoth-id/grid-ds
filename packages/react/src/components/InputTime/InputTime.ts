@@ -17,8 +17,12 @@ export interface InputTimeOwnProps extends InputAffixProps {
   /** 24-hour HH:mm */
   min?: string
   minuteLabel?: string
+  /** Controlled state. The popover asks to change it through `onOpen` and `onClose`. */
+  open?: boolean
   /** Minute step, default 15 */
   step?: number
+  onClose?: () => void
+  onOpen?: () => void
 }
 
 export type InputTimeProps = InputBaseProps<string | null, HTMLButtonElement, InputTimeOwnProps>

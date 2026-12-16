@@ -13,7 +13,7 @@ export interface PwaCardProps {
   icon: IconName
   sheet?: boolean
   title: string
-  onDismiss?: () => void
+  onClose?: () => void
 }
 
 function PwaCard(props: PwaCardProps): ReactElement {
@@ -25,7 +25,7 @@ function PwaCard(props: PwaCardProps): ReactElement {
     icon,
     sheet,
     title,
-    onDismiss
+    onClose
   } = props
 
   return h('div', {
@@ -42,12 +42,12 @@ function PwaCard(props: PwaCardProps): ReactElement {
       h('div', { className: 'gds-pwa-body' }, children),
       action && h('div', { className: 'gds-pwa-action' }, action)
     ),
-    onDismiss && h(IconButton, {
+    onClose && h(IconButton, {
       'aria-label': dismissLabel,
       icon: 'close',
       size: 'sm',
       variant: 'ghost',
-      onClick: onDismiss
+      onClick: onClose
     })
   )
 }

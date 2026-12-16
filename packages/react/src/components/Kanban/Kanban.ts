@@ -47,7 +47,7 @@ export interface KanbanProps<Item extends KanbanItem> {
   footer?: (column: KanbanColumn<Item>) => ReactNode
   handle?: boolean
   renderCard?: (item: Item) => ReactNode
-  onChange?: (columns: KanbanColumn<Item>[], move: KanbanMove) => void
+  onColumnsChange?: (columns: KanbanColumn<Item>[], move: KanbanMove) => void
 }
 
 interface KanbanPoint {
@@ -134,7 +134,7 @@ function Kanban<Item extends KanbanItem>(props: KanbanProps<Item>): ReactElement
     footer,
     handle: handleProp,
     renderCard,
-    onChange
+    onColumnsChange
   } = props
   const defaultColumns = defaultColumnsProp || []
   const hasHandle = Boolean(handleProp)
@@ -284,7 +284,7 @@ function Kanban<Item extends KanbanItem>(props: KanbanProps<Item>): ReactElement
     }))
 
     setColumns(next)
-    onChange?.(next, {
+    onColumnsChange?.(next, {
       itemId: item.id,
       from,
       to

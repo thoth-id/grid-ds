@@ -227,7 +227,7 @@ window.__tests['schedule'] = async function () {
     root.render(W.w.React.createElement(W.w.Grid.DayView, {
       date: cs[0], now: cs[0] + 'T12:00', startHour: 0, endHour: 24, slot: 60,
       events: [{ id: 'z', title: 'Zone', start: cs[1], end: cs[2] }],
-      onChange: function (ev, c) { sink.push(c.start + '>' + c.end); }
+      onEventChange: function (ev, c) { sink.push(c.start + '>' + c.end); }
     }));
     await wait(100);
     var zev = host.querySelector('.gds-sched-ev');

@@ -32,7 +32,7 @@ export interface NotificationPromptProps {
 interface NotificationPromptContent {
   action?: ReactElement
   body: string
-  onDismiss?: () => void
+  onClose?: () => void
   title: string
 }
 
@@ -210,7 +210,7 @@ function NotificationPrompt(props: NotificationPromptProps): ReactElement | null
         'pwa.notify.body',
         'Get a notice when something needs your attention. You can turn it off at any time.'
       ),
-      onDismiss: onLater,
+      onClose: onLater,
       title: title || t('pwa.notify.title', 'Stay up to date')
     }
   }
@@ -224,7 +224,7 @@ function NotificationPrompt(props: NotificationPromptProps): ReactElement | null
     dismissLabel: t('pwa.notify.later', 'Not now'),
     icon,
     title: content.title,
-    onDismiss: content.onDismiss
+    onClose: content.onClose
   },
     content.body,
     hasFailed && h('div', {

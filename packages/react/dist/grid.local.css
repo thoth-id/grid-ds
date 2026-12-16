@@ -530,8 +530,13 @@ button.gds-agenda-row{transition:none!important}
 .gds-btn--primary{border-color:var(--gds-primary);background:var(--gds-primary);color:var(--gds-on-primary)}
 .gds-btn--primary:hover,.gds-btn--primary:active{border-color:var(--gds-primary-hover);background:var(--gds-primary-hover)}
 .gds-btn--ghost{border-color:transparent;background:transparent}
-.gds-btn--danger{border-color:var(--gds-danger);background:var(--gds-danger);color:var(--gds-on-danger)}
-.gds-btn--danger:hover,.gds-btn--danger:active{border-color:var(--gds-danger-hover);background:var(--gds-danger-hover)}
+.gds-btn--primary.gds-btn--danger{border-color:var(--gds-danger);background:var(--gds-danger);color:var(--gds-on-danger)}
+.gds-btn--primary.gds-btn--danger:hover,.gds-btn--primary.gds-btn--danger:active{border-color:var(--gds-danger-hover);background:var(--gds-danger-hover)}
+.gds-btn--secondary.gds-btn--danger{border-color:var(--gds-danger);color:var(--gds-danger)}
+.gds-btn--ghost.gds-btn--danger{color:var(--gds-danger)}
+.gds-btn--secondary.gds-btn--danger:hover{border-color:var(--gds-danger-hover)}
+.gds-btn--secondary.gds-btn--danger:hover,.gds-btn--ghost.gds-btn--danger:hover{background:var(--gds-danger-bg);color:var(--gds-danger-hover)}
+.gds-btn--secondary.gds-btn--danger:active,.gds-btn--ghost.gds-btn--danger:active{background:var(--gds-danger-bg);color:var(--gds-danger-hover)}
 .gds-btn--sm{--gds-h:var(--gds-control-sm);--gds-px:10px;--gds-fs:13px}
 .gds-btn--lg{--gds-h:var(--gds-control-lg);--gds-px:16px}
 [data-gds-density=comfortable] :is(.gds-card-head,.gds-card-foot,.gds-dialog-head,.gds-dialog-foot,.gds-alert,.gds-toast) .gds-btn--sm{--gds-h:var(--gds-control-lg);--gds-px:14px;--gds-fs:16px}

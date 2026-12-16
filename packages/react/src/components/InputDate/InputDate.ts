@@ -18,8 +18,12 @@ export interface InputDateOwnProps extends InputAffixProps {
   max?: string
   /** ISO date, YYYY-MM-DD */
   min?: string
+  /** Controlled state. The popover asks to change it through `onOpen` and `onClose`. */
+  open?: boolean
   /** 0 = Sunday, 1 = Monday */
   weekStart?: CalendarWeekStart
+  onClose?: () => void
+  onOpen?: () => void
 }
 
 export type InputDateProps = InputBaseProps<string | null, HTMLButtonElement, InputDateOwnProps>

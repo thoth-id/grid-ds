@@ -85,10 +85,10 @@ export interface ScheduleGridProps {
   workEnd?: number
   /** Hours outside workStart and workEnd are shaded. */
   workStart?: number
-  /** An event was dragged or resized. Update `events` to keep it. */
-  onChange?: (event: ScheduleEvent, change: ScheduleChange) => void
   /** Drag over empty slots. */
   onCreate?: (start: string, end: string, resourceId?: RowId) => void
+  /** An event was dragged or resized. Update `events` to keep it. */
+  onEventChange?: (event: ScheduleEvent, change: ScheduleChange) => void
   /** Click or Enter on an event. */
   onOpen?: (event: ScheduleEvent) => void
   /** Click on an empty slot. resourceId is the DayView column. */

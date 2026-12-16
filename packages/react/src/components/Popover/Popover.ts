@@ -1,9 +1,11 @@
 import { OVERLAY_FOCUSABLE, overlayChain } from '../../../../core/src/focus'
 import { cx } from '../../../../core/src/utils'
-import { useDismiss } from '../../shared/hooks'
-import { React, h, useEffect, useId, useRef, useState } from '../../shared/react'
+import { useDismiss, useOpen, useOpenHandle } from '../../shared/hooks'
+import { React, h, useEffect, useId, useRef } from '../../shared/react'
+import type { OpenHandle } from '../../shared/types'
 import type {
   FocusEvent as ReactFocusEvent,
+  ForwardedRef,
   KeyboardEvent as ReactKeyboardEvent,
   MouseEvent as ReactMouseEvent,
   ReactElement,
@@ -15,9 +17,13 @@ export interface PopoverProps {
   children?: ReactNode
   defaultOpen?: boolean
   label?: string
+  /** Controlled state. The popover asks to change it through `onOpen` and `onClose`. */
+  open?: boolean
   openOn?: 'click' | 'hover'
   trigger: ReactElement
   width?: number | string
+  onClose?: () => void
+  onOpen?: () => void
 }
 
 interface PopoverTriggerProps {
@@ -35,25 +41,34 @@ function isPopoverElement(node: Element | null): node is HTMLElement | SVGElemen
   return isHtml || isSvg
 }
 
-function Popover(props: PopoverProps): ReactElement {
+function PopoverField(props: PopoverProps, ref: ForwardedRef<OpenHandle>): ReactElement {
   const {
     align,
     children,
-    defaultOpen: defaultOpenProp,
+    defaultOpen,
     label,
+    open,
     openOn,
     trigger,
-    width
+    width,
+    onClose,
+    onOpen
   } = props
-  const defaultOpen = Boolean(defaultOpenProp)
   const autoId = useId()
-  const [isOpen, setOpen] = useState(defaultOpen)
+  const [isOpen, setOpen] = useOpen({
+    defaultOpen,
+    open,
+    onClose,
+    onOpen
+  })
   const wrapRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const timerRef = useRef(0)
-  const freshRef = useRef(defaultOpen)
+  const freshRef = useRef(isOpen)
   const enteredRef = useRef(false)
   const isHover = openOn === 'hover'
+
+  useOpenHandle(ref, setOpen)
 
   useDismiss(wrapRef, isOpen, () => setOpen(false))
 
@@ -187,5 +202,7 @@ function Popover(props: PopoverProps): ReactElement {
     )
   )
 }
+
+const Popover = React.forwardRef<OpenHandle, PopoverProps>(PopoverField)
 
 export { Popover }

@@ -53,13 +53,13 @@ function TablePage() {
         h(G.InputSwitch, {label: 'Show empty state', value: forceEmpty, onValueChange: setForceEmpty})),
       selected.length > 0 && h('div', {className: 'bulk', role: 'region', 'aria-label': 'Bulk actions'},
         h('span', {className: 'gds-text'}, selected.length + (selected.length === 1 ? ' member selected' : ' members selected')),
-        h('div', {className: 'bulk-actions'}, h(G.Button, {size: 'sm', icon: 'mail'}, 'Email'), h(G.Button, {size: 'sm', variant: 'danger', icon: 'delete'}, 'Remove'), h(G.Button, {size: 'sm', variant: 'ghost', onClick: function () { setSelected([]); }}, 'Clear'))),
+        h('div', {className: 'bulk-actions'}, h(G.Button, {size: 'sm', icon: 'mail'}, 'Email'), h(G.Button, {size: 'sm', variant: 'primary', tone: 'danger', icon: 'delete'}, 'Remove'), h(G.Button, {size: 'sm', variant: 'ghost', onClick: function () { setSelected([]); }}, 'Clear'))),
       shown.length
         ? h(G.Table, {caption: 'Members', columns: cols, rows: shown, selectable: true, selected: selected, onSelectionChange: setSelected})
         : h(G.EmptyState, {icon: 'search', title: 'No members found', description: 'Try another search or clear the filters to see everyone.', action: h(G.Button, {onClick: function () { setQ(''); setStatus('all'); setRole('all'); setForceEmpty(false); }}, 'Clear filters')}),
       shown.length > 0 && h('div', {className: 'foot'},
         h('span', {className: 'gds-text gds-muted gds-tnum'}, 'Showing ' + ((cur - 1) * PAGE + 1) + ' to ' + ((cur - 1) * PAGE + shown.length) + ' of ' + rows.length),
-        h(G.Pagination, {pageCount: count, page: cur, onChange: setPage}))));
+        h(G.Pagination, {pageCount: count, page: cur, onPageChange: setPage}))));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(TablePage));
 </script>

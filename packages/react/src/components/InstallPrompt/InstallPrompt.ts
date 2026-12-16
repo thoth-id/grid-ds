@@ -16,7 +16,7 @@ export interface InstallPromptProps {
   platform?: PwaPlatform
   storageKey?: string
   variant?: 'card' | 'sheet'
-  onDismiss?: () => void
+  onClose?: () => void
   onInstall?: (outcome: PwaInstallOutcome) => void
 }
 
@@ -39,7 +39,7 @@ function InstallPrompt(props: InstallPromptProps): ReactElement | null {
     platform,
     storageKey,
     variant,
-    onDismiss,
+    onClose,
     onInstall
   } = props
   const t = useT()
@@ -50,13 +50,13 @@ function InstallPrompt(props: InstallPromptProps): ReactElement | null {
 
   usePwaSubscription()
 
-  function onClose(): void {
+  function onHide(): void {
     if (!demo) {
       pwaRemember(key)
     }
 
     setIsHidden(true)
-    onDismiss?.()
+    onClose?.()
   }
 
   function onInstallClick(): void {
@@ -111,7 +111,7 @@ function InstallPrompt(props: InstallPromptProps): ReactElement | null {
       icon: 'add_to_home_screen',
       sheet: isSheet,
       title: name ? title : t('pwa.install.ios.title', 'Install on your iPhone'),
-      onDismiss: onClose
+      onClose: onHide
     },
       h('ol', { className: 'gds-pwa-steps' },
         h('li', null,
@@ -150,7 +150,7 @@ function InstallPrompt(props: InstallPromptProps): ReactElement | null {
     icon: 'add_to_home_screen',
     sheet: isSheet,
     title,
-    onDismiss: onClose
+    onClose: onHide
   },
     t('pwa.install.body', 'Add it to your home screen for quicker access and a full-screen view.')
   )

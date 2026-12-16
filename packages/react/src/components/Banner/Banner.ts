@@ -21,7 +21,7 @@ export interface BannerProps {
   sticky?: boolean
   title?: ReactNode
   tone?: BannerTone
-  onDismiss?: () => void
+  onClose?: () => void
 }
 
 const BANNER_ICON: Record<BannerTone, IconName> = {
@@ -41,7 +41,7 @@ function Banner(props: BannerProps): ReactElement | null {
     sticky,
     title,
     tone: toneProp,
-    onDismiss
+    onClose
   } = props
   const tone = toneProp || 'neutral'
   const t = useT()
@@ -52,7 +52,7 @@ function Banner(props: BannerProps): ReactElement | null {
 
   function onHide(): void {
     setHidden(true)
-    onDismiss?.()
+    onClose?.()
   }
 
   if (isHidden) {

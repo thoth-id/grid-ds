@@ -1,11 +1,13 @@
 import type { IconName } from '../../../../core/src/icons'
 import { cx, norm } from '../../../../core/src/utils'
-import { useControlled } from '../../shared/hooks'
+import { useOpen, useOpenHandle } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
-import { h, useEffect, useId, useRef, useState } from '../../shared/react'
+import { React, h, useEffect, useId, useRef, useState } from '../../shared/react'
+import type { OpenHandle } from '../../shared/types'
 import type {
   ChangeEvent,
+  ForwardedRef,
   KeyboardEvent as ReactKeyboardEvent,
   PointerEvent as ReactPointerEvent,
   ReactElement,
@@ -40,8 +42,10 @@ export interface CommandProps {
 export interface CommandDialogProps extends CommandProps {
   defaultOpen?: boolean
   hotkey?: string
+  /** Controlled state. The dialog asks to change it through `onOpen` and `onClose`. */
   open?: boolean
-  onOpenChange?: (open: boolean) => void
+  onClose?: () => void
+  onOpen?: () => void
 }
 
 interface CommandContentProps extends CommandProps {
@@ -280,23 +284,25 @@ function Command(props: CommandContentProps): ReactElement {
   )
 }
 
-function CommandDialog(props: CommandDialogProps): ReactElement | null {
+function CommandDialogField(props: CommandDialogProps, ref: ForwardedRef<OpenHandle>): ReactElement | null {
   const {
-    defaultOpen: defaultOpenProp,
+    defaultOpen,
     hotkey,
     label,
-    open: openProp,
-    onOpenChange,
+    open,
+    onClose: onCloseProp,
+    onOpen,
     onSelect
   } = props
-  const defaultOpen = Boolean(defaultOpenProp)
   const t = useT()
-  const [isOpen, setIsOpenRaw] = useControlled(openProp, defaultOpen)
+  const [isOpen, setOpen] = useOpen({
+    defaultOpen,
+    open,
+    onClose: onCloseProp,
+    onOpen
+  })
 
-  function setOpen(nextOpen: boolean): void {
-    setIsOpenRaw(nextOpen)
-    onOpenChange?.(nextOpen)
-  }
+  useOpenHandle(ref, setOpen)
 
   useEffect(() => {
     if (!hotkey) {
@@ -358,5 +364,7 @@ function CommandDialog(props: CommandDialogProps): ReactElement | null {
     )
   )
 }
+
+const CommandDialog = React.forwardRef<OpenHandle, CommandDialogProps>(CommandDialogField)
 
 export { Command, CommandDialog }

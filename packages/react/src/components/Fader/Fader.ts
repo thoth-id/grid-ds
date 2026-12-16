@@ -48,7 +48,7 @@ export interface FaderProps {
   ticks?: number[]
   unit?: 'db' | 'percent'
   value?: number
-  onChange?: (value: number) => void
+  onValueChange?: (value: number) => void
 }
 
 interface FaderDrag {
@@ -99,7 +99,7 @@ function Fader(props: FaderProps): ReactElement {
     ticks,
     unit,
     value: valueProp,
-    onChange
+    onValueChange
   } = props
   const shouldShowValue = showValueProp !== false
   const t = useT()
@@ -144,7 +144,7 @@ function Fader(props: FaderProps): ReactElement {
     }
 
     setValue(snapped)
-    onChange?.(snapped)
+    onValueChange?.(snapped)
   }
 
   function getPosition(event: ReactPointerEvent<HTMLDivElement>): number {

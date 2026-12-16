@@ -51,7 +51,7 @@ CORE_RULES = [
     'Neutral first: build screens from bg, surface, line and ink. The primary action is ink itself, not a brand colour.',
     'Colour means state: info, success, warning and danger appear only on badges, alerts, banners, validation and destructive actions, always next to a word or an icon, never as decoration. No gradients.',
     'Neighbours share borders: put related buttons or inputs in `Group` and card collections in `CardGrid`, so there is one line between them, not two.',
-    'One `primary` Button per view; the rest are `secondary` or `ghost`; `danger` only for actions that cannot be undone.',
+    'One `primary` Button per view; the rest are `secondary` or `ghost`; `tone="danger"` only for actions that cannot be undone.',
     'Type is IBM Plex Sans (IBM Plex Mono for codes and figures), sentence case, no all-caps labels. Icons are Material Symbols Sharp names, never emoji.',
     'Densities: set `data-gds-density` on `<html>`. `compact` for Product (dashboards, admin), `comfortable` for App (touch, 44px targets), none for Site (marketing). A density changes size and type scale, never colours or components.',
     'Themes: set `data-gds-theme="light"` or `"dark"` on `<html>`. Use tokens (and Tailwind token classes), never raw hex values.',

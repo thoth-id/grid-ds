@@ -23,7 +23,7 @@ window.__tests['notify'] = async function () {
     w.__push = function (it) { set(function (a) { return [it].concat(a); }); };
     function mark(fn) { set(function (a) { return a.map(fn); }); }
     return h(G.GridProvider, { locale: 'pt-BR', strings: G.strings.ptBR }, h(G.NotificationCenter, {
-      items: items, now: now, onOpen: function (it) { opened.push(it.id); }, defaultOpen: props.defaultOpen,
+      items: items, now: now, onSelect: function (it) { opened.push(it.id); }, defaultOpen: props.defaultOpen,
       onRead: function (id) { mark(function (x) { return x.id === id ? Object.assign({}, x, { read: true }) : x; }); },
       onUnread: function (id) { mark(function (x) { return x.id === id ? Object.assign({}, x, { read: false }) : x; }); },
       onReadAll: function () { mark(function (x) { return Object.assign({}, x, { read: true }); }); }
@@ -127,7 +127,7 @@ window.__tests['toast-dismiss'] = async function () {
   function titles() { return Array.prototype.map.call(d.querySelectorAll('.gds-toast-title'), function (n) { return n.textContent; }); }
   await wait(100);
 
-  var a = G.toast({ title: 'api', duration: Infinity, onDismiss: function () { calls.api++; } });
+  var a = G.toast({ title: 'api', duration: Infinity, onClose: function () { calls.api++; } });
   await wait();
   out.returnsId = typeof a === 'number' && titles().indexOf('api') >= 0;
   out.hasDismiss = typeof G.toast.dismiss === 'function';
@@ -139,18 +139,18 @@ window.__tests['toast-dismiss'] = async function () {
   await wait();
   out.secondDismissNoop = calls.api === 1;
 
-  G.toast({ title: 'timeout', duration: 80, onDismiss: function () { calls.timeout++; } });
+  G.toast({ title: 'timeout', duration: 80, onClose: function () { calls.timeout++; } });
   await wait(200);
   out.timeoutClosed = titles().indexOf('timeout') < 0 && calls.timeout === 1;
 
-  G.toast({ title: 'user', duration: Infinity, onDismiss: function () { calls.user++; } });
+  G.toast({ title: 'user', duration: Infinity, onClose: function () { calls.user++; } });
   await wait();
   var box = Array.prototype.filter.call(d.querySelectorAll('.gds-toast'), function (n) { return n.textContent.indexOf('user') >= 0; })[0];
   box.querySelector('button[aria-label]:last-child').click();
   await wait();
   out.userClosed = titles().indexOf('user') < 0 && calls.user === 1;
 
-  var first = G.toast({ title: 'first', duration: Infinity, onDismiss: function () { calls.pushed++; } });
+  var first = G.toast({ title: 'first', duration: Infinity, onClose: function () { calls.pushed++; } });
   G.toast({ title: 'p2', duration: Infinity });
   G.toast({ title: 'p3', duration: Infinity });
   G.toast({ title: 'p4', duration: Infinity });

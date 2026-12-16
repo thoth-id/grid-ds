@@ -41,7 +41,7 @@ function App() {
       events: events, resources: PROS, date: '2026-12-16', now: '2026-12-16T10:20', startHour: 9, endHour: 15, slot: 15, workStart: 9, workEnd: 13,
       onSlotClick: function (start, rid) { setLast('slot ' + start + ' ' + rid); },
       onCreate: function (start, end, rid) { setLast('create ' + start + ' ' + end + ' ' + rid); },
-      onChange: function (ev, c) {
+      onEventChange: function (ev, c) {
         setLast('change ' + ev.id + ' ' + c.start + ' ' + c.end + ' ' + c.resourceId);
         setEvents(events.map(function (x) { return x.id === ev.id ? Object.assign({}, x, {start: c.start, end: c.end, resourceId: c.resourceId}) : x; }));
       },

@@ -12,7 +12,7 @@ var pt = {'extras.alertDialog.cancel': 'Cancelar', 'extras.alertDialog.confirm':
 var wait = function (ms, fail) { return new Promise(function (res, rej) { setTimeout(fail ? function () { rej(new Error('Não foi possível excluir o projeto. O servidor não respondeu.')); } : res, ms); }); };
 ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, {strings: pt}, h('div', {className: 'row'},
   h(G.AlertDialog, {
-    defaultOpen: true, destructive: true, trigger: h(G.Button, {variant: 'danger'}, 'Excluir projeto'),
+    defaultOpen: true, destructive: true, trigger: h(G.Button, {variant: 'primary', tone: 'danger'}, 'Excluir projeto'),
     title: 'Excluir o projeto Relatório do 4º trimestre?', description: 'Isso remove o projeto e seus 12 arquivos para sempre. Não é possível desfazer.',
     actionLabel: 'Excluir projeto', cancelLabel: 'Cancelar', onAction: function () { return wait(500); }}),
   h(G.AlertDialog, {

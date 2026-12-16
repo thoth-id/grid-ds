@@ -20,14 +20,14 @@ export interface AccordionMultipleProps extends AccordionBaseProps {
   defaultValue?: string[]
   type: 'multiple'
   value?: string[]
-  onChange?: (value: string[]) => void
+  onValueChange?: (value: string[]) => void
 }
 
 export interface AccordionSingleProps extends AccordionBaseProps {
   defaultValue?: string | null
   type?: 'single'
   value?: string | null
-  onChange?: (value: string | null) => void
+  onValueChange?: (value: string | null) => void
 }
 
 export type AccordionProps = AccordionMultipleProps | AccordionSingleProps
@@ -76,7 +76,7 @@ function Accordion(props: AccordionProps): ReactElement {
       }
 
       setValue(next)
-      props.onChange?.(next)
+      props.onValueChange?.(next)
 
       return
     }
@@ -84,7 +84,7 @@ function Accordion(props: AccordionProps): ReactElement {
     const next = isOpen(itemValue) ? null : itemValue
 
     setValue(next)
-    props.onChange?.(next)
+    props.onValueChange?.(next)
   }
 
   return h('div', { className: cx('gds-accordion', className) },

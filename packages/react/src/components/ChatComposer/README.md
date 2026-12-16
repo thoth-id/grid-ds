@@ -3,7 +3,7 @@
 A message box: optional slots, a textarea that grows to 6 lines (`maxRows`), and a send button that stays disabled while the text is empty.
 
 - Enter sends, Shift+Enter adds a new line (not while an input method is composing). `onSend(text)` gets the trimmed text and the box clears.
-- `value` / `defaultValue` / `onChange`, `placeholder`, `label`, `disabled`, `autoFocus`, `textareaRef` (object or callback ref of the textarea).
+- `value` / `defaultValue` / `onValueChange`, `placeholder`, `label`, `disabled`, `autoFocus`, `textareaRef` (object or callback ref of the textarea).
 - Slots are children, picked by type and placed in a fixed order whatever order you write them: `onAttach` button, `<ChatComposer.Leading>`, the textarea, `<ChatComposer.Trailing>`, then the action. Any other child is ignored. `onAttach` still adds an attach button first; prefer `Leading` for anything new.
 - `<ChatComposer.Action>` replaces the built-in Send button with whatever the page needs (Send, Stop, a microphone). Its child is a node, or a function that gets `{send, value, empty, disabled}`: `send()` sends the trimmed text and clears the box, `empty` is true for blank text. Without it the default Send stays.
 - Without `onSend` nothing can send: the default button is disabled, Enter does nothing and the text is kept, while the textarea stays usable. Add or drop `onSend` to block or allow sending.

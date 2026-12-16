@@ -12,7 +12,7 @@ function Demo() {
   var s = React.useState({x: -30, y: 25}), v = s[0], set = s[1];
   return h('div', {className: 'row'},
     h('div', null, h('div', {className: 'cap'}, 'Backing vocal: pan and reverb send'),
-      h(G.XYPad, {value: v, onChange: set, xLabel: 'Pan', yLabel: 'Reverb', label: 'Backing vocal pan and reverb send'})),
+      h(G.XYPad, {value: v, onValueChange: set, xLabel: 'Pan', yLabel: 'Reverb', label: 'Backing vocal pan and reverb send'})),
     h('div', null, h('div', {className: 'cap'}, 'Surdo: pan and delay, smaller'),
       h(G.XYPad, {defaultValue: {x: 50, y: 60}, size: 140, xLabel: 'Pan', yLabel: 'Delay', step: 5, label: 'Surdo pan and delay send'})),
     h('div', null, h('div', {className: 'cap'}, 'Disabled'), h(G.XYPad, {disabled: true, size: 140, defaultValue: {x: 0, y: 0}})));

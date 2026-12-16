@@ -30,7 +30,7 @@ function Board() {
     setCols(cols.map(function (c) { return c.id === col.id ? Object.assign({}, c, {items: c.items.concat(item)}) : c; }));
   }
   return h(G.Kanban, {
-    columns: cols, onChange: function (next) { setCols(next); },
+    columns: cols, onColumnsChange: function (next) { setCols(next); },
     renderCard: function (it) {
       return h(React.Fragment, null,
         h('span', null, it.title),

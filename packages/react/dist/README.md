@@ -241,6 +241,45 @@ export async function notify(subscription, { title, body, url, tag }) {
 The `sw.js` template reads `title`, `body`, `icon`, `badge`, `tag` and `url` from that JSON, shows the notification, and on click focuses an open tab of your site or opens `url`.
 
 
+## Upgrading to 0.4.0
+
+0.4.0 renames props so every component uses the same names. There are no aliases: the old names stop working.
+
+Actions take `variant` for the style and `tone` for the meaning (`neutral` or `danger`):
+
+| Before | After |
+| --- | --- |
+| `<Button variant="danger">` | `<Button variant="primary" tone="danger">` |
+| `HoldButton`, `DownloadButton` and `DropdownMenu` `variant="danger"` | `variant="primary" tone="danger"` |
+| menu item `{ danger: true }` (`DropdownMenu`, `ContextMenu`, `Menubar`) | `{ tone: 'danger' }` |
+| `ActionSheet` action `{ tone: 'default' }` | `{ tone: 'neutral' }` |
+| `HoldButtonVariant` and `ButtonVariant` include `'danger'` | `'primary' \| 'secondary' \| 'ghost'`, plus the new `ActionTone` type |
+
+A callback that reports a new value of a prop is named `on<Prop>Change`:
+
+| Component | Before | After |
+| --- | --- | --- |
+| `Tabs`, `TabBar`, `SegmentedControl`, `Calendar`, `Accordion`, `ToggleGroup`, `TilePicker`, `ChatComposer` | `onChange` | `onValueChange` |
+| `XYPad`, `Fader`, `Knob`, `Waveform`, `SendMatrix` | `onChange` | `onValueChange` |
+| `Toggle` | `onChange` | `onPressedChange` |
+| `Pagination` | `onChange` | `onPageChange` |
+| `Kanban` | `onChange(columns, move)` | `onColumnsChange(columns, move)` |
+| `Sortable` | `onChange(items)` | `onItemsChange(items)` |
+| `WeekView`, `DayView` | `onChange(event, change)` | `onEventChange(event, change)` |
+
+Inputs keep their native `onChange(event)` and their `onValueChange(value)`.
+
+Everything that opens and closes follows one contract: uncontrolled with `defaultOpen`, or controlled with `open` plus `onOpen()` and `onClose()`, which run when the user or the ref asks (click, Esc, outside click, a timer, a choice) and not when `open` changes from outside. A ref gives `open()` and `close()` (type `OpenHandle`) and works like a user opening it.
+
+| Component | Before | After |
+| --- | --- | --- |
+| `Dialog`, `AlertDialog`, `Sheet`, `BottomSheet`, `ActionSheet`, `HoverCard`, `CommandDialog` | `onOpenChange(open)` | `onOpen()` and `onClose()`, plus a ref with `open()` and `close()` |
+| `NotificationCenter` | `onOpenChange(open)`, `onOpen(item)`, `closeOnOpen` | `onOpen()` and `onClose()`, `onSelect(item)`, `closeOnSelect` |
+| `Popover`, `DropdownMenu`, `Tooltip` | only `defaultOpen` | also `open`, `onOpen`, `onClose` and the ref |
+| `Input.Date`, `Input.DateRange`, `Input.Time`, `Input.Color`, `Input.Select`, `Input.MultiSelect`, `Input.Combobox` | only `defaultOpen` | also `open`, `onOpen` and `onClose` (the `ref` stays on the field, with no `open()` handle) |
+| `Banner`, `InstallPrompt`, `NotificationPrompt` | `onDismiss` | `onClose` |
+| `toast()` options | `onDismiss` | `onClose` |
+
 ## License
 
 MIT, see `LICENSE`. IBM Plex is under the SIL Open Font License and Material Symbols under Apache 2.0; `grid.css` loads them from Google Fonts and `grid.local.css` serves them from the package.

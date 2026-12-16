@@ -21,10 +21,10 @@ function Demo() {
     {value: 'terminal', label: 'Terminal', description: 'zsh, 80x24', preview: win(2)},
     {value: 'finder', label: 'Finder', description: 'Downloads', preview: win(5), disabled: true}];
   return h('div', {className: 'col', style: {gap: 24}},
-    h('div', null, h('div', {className: 'cap'}, 'Window picker (radio)'), h(G.TilePicker, {label: 'Window to share', items: wins, value: w, onChange: setW, minWidth: 190})),
-    h('div', null, h('div', {className: 'cap'}, 'Sources (checkbox, with icons)'), h(G.TilePicker, {label: 'Sources', type: 'checkbox', value: multi, onChange: setMulti, columns: 3, aspect: '3/1',
+    h('div', null, h('div', {className: 'cap'}, 'Window picker (radio)'), h(G.TilePicker, {label: 'Window to share', items: wins, value: w, onValueChange: setW, minWidth: 190})),
+    h('div', null, h('div', {className: 'cap'}, 'Sources (checkbox, with icons)'), h(G.TilePicker, {label: 'Sources', type: 'checkbox', value: multi, onValueChange: setMulti, columns: 3, aspect: '3/1',
       items: [{value: 'chrome', label: 'Chrome', description: 'Browser', icon: 'web'}, {value: 'code', label: 'Code', description: 'Editor', icon: 'code'}, {value: 'terminal', label: 'Terminal', description: 'Shell', icon: 'terminal'}]})),
-    h('div', {style: {maxWidth: 420}}, h('div', {className: 'cap'}, 'Icon picker (size sm)'), h(G.TilePicker, {label: 'Icon', size: 'sm', columns: 8, value: ic, onChange: setIc,
+    h('div', {style: {maxWidth: 420}}, h('div', {className: 'cap'}, 'Icon picker (size sm)'), h(G.TilePicker, {label: 'Icon', size: 'sm', columns: 8, value: ic, onValueChange: setIc,
       items: ICONS.map(function (n) { return {value: n, label: n.replace('_', ' '), icon: n}; })})));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));

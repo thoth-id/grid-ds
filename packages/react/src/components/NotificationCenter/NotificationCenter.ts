@@ -9,13 +9,13 @@ import { NotificationBell } from '../NotificationBell/NotificationBell'
 import { SegmentedControl } from '../SegmentedControl/SegmentedControl'
 import { Sheet } from '../Sheet/Sheet'
 import { Spinner } from '../Spinner/Spinner'
-import { useControlled, useDismiss } from '../../shared/hooks'
+import { useControlled, useDismiss, useFocusWithin, useOpen, useOpenHandle } from '../../shared/hooks'
 import { useLocale, useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
-import { h, useEffect, useId, useRef, useState } from '../../shared/react'
-import type { Tone } from '../../shared/types'
-import type { KeyboardEvent as ReactKeyboardEvent, ReactElement, ReactNode } from 'react'
-import type { BottomSheetProps } from '../BottomSheet/BottomSheet'
+import { React, h, useEffect, useId, useRef, useState } from '../../shared/react'
+import type { OpenHandle, Tone } from '../../shared/types'
+import type { ForwardedRef, KeyboardEvent as ReactKeyboardEvent, ReactElement, ReactNode } from 'react'
+import type { BottomSheet } from '../BottomSheet/BottomSheet'
 
 export type NotificationId = string | number
 
@@ -38,7 +38,7 @@ export interface NotificationItem {
 export interface NotificationCenterProps {
   align?: 'start' | 'end'
   className?: string
-  closeOnOpen?: boolean
+  closeOnSelect?: boolean
   defaultFilter?: NotificationFilter
   defaultOpen?: boolean
   filter?: NotificationFilter
@@ -48,15 +48,17 @@ export interface NotificationCenterProps {
   loading?: boolean
   locale?: string
   now?: Date | number
+  /** Controlled state. The center asks to change it through `onOpen` and `onClose`. */
   open?: boolean
   unreadCount?: number
   width?: number | string
   onFilterChange?: (filter: NotificationFilter) => void
+  onClose?: () => void
   onLoadMore?: () => void
-  onOpen?: (item: NotificationItem) => void
-  onOpenChange?: (open: boolean) => void
+  onOpen?: () => void
   onRead?: (id: NotificationId) => void
   onReadAll?: () => void
+  onSelect?: (item: NotificationItem) => void
   onUnread?: (id: NotificationId) => void
 }
 
@@ -65,7 +67,7 @@ type NotificationKind =
   | 'pop'
   | 'sheet'
 
-type NotificationSheet = (props: BottomSheetProps) => ReactElement
+type NotificationSheet = typeof BottomSheet
 
 interface NotificationGrid {
   BottomSheet?: NotificationSheet
@@ -204,13 +206,13 @@ function useNotificationNarrow(): boolean {
   return queryRef.current?.matches ?? false
 }
 
-function NotificationCenter(props: NotificationCenterProps): ReactElement {
+function NotificationCenterField(props: NotificationCenterProps, ref: ForwardedRef<OpenHandle>): ReactElement {
   const {
     align,
     className,
-    closeOnOpen,
+    closeOnSelect,
     defaultFilter: defaultFilterProp,
-    defaultOpen: defaultOpenProp,
+    defaultOpen,
     filter: filterProp,
     infinite: isInfinite = false,
     items: itemsProp,
@@ -218,24 +220,29 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
     loading: isLoading = false,
     locale: localeProp,
     now: nowProp,
-    open: openProp,
+    open,
     unreadCount,
     width,
+    onClose,
     onFilterChange,
     onLoadMore,
     onOpen,
-    onOpenChange,
     onRead,
     onReadAll,
+    onSelect,
     onUnread
   } = props
   const defaultFilter = defaultFilterProp || 'all'
-  const defaultOpen = Boolean(defaultOpenProp)
   const t = useT()
   const locale = useLocale(localeProp)
   const autoId = useId()
   const isNarrow = useNotificationNarrow()
-  const [isOpen, setOpenRaw] = useControlled(openProp, defaultOpen)
+  const [isOpen, setOpen] = useOpen({
+    defaultOpen,
+    open,
+    onClose,
+    onOpen
+  })
   const [filter, setFilterRaw] = useControlled<NotificationFilter>(filterProp, defaultFilter)
   const [activeId, setActiveId] = useState<NotificationId | null>(null)
   const [live, setLive] = useState('')
@@ -245,7 +252,8 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
   const knownRef = useRef<NotificationId[] | null>(null)
   const refocusRef = useRef<NotificationRefocus | null>(null)
   const keepTimerRef = useRef(0)
-  const backToBellRef = useRef(false)
+  const wasOpenRef = useRef(isOpen)
+  const focus = useFocusWithin()
   const items = itemsProp || []
   const now = new Date(nowProp ?? Date.now())
   const unreadItems = items.filter((item) => !item.read)
@@ -255,18 +263,11 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
   const title = label || t('notify.title', 'Notifications')
   const MobileSheet = getNotificationSheet(isNarrow)
 
-  function changeOpen(next: boolean, shouldReturnFocus: boolean): void {
-    setOpenRaw(next)
+  useOpenHandle(ref, setOpen)
 
-    if (!next && shouldReturnFocus) {
-      backToBellRef.current = true
-    }
-
-    if (!next) {
-      setLive('')
-    }
-
-    onOpenChange?.(next)
+  function onDismiss(): void {
+    focus.within.current = false
+    setOpen(false)
   }
 
   function onFilter(value: string): void {
@@ -291,13 +292,18 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
 
   useEffect(() => () => clearTimeout(keepTimerRef.current), [])
 
-  useDismiss(wrapRef, isOpen && !isNarrow, () => changeOpen(false, false))
+  useDismiss(wrapRef, isOpen && !isNarrow, onDismiss)
 
   useEffect(() => {
-    if (!isOpen && backToBellRef.current) {
-      backToBellRef.current = false
-      wrapRef.current?.querySelector<HTMLElement>('.gds-nc-bell')?.focus()
+    if (wasOpenRef.current && !isOpen) {
+      setLive('')
+
+      if (focus.within.current) {
+        wrapRef.current?.querySelector<HTMLElement>('.gds-nc-bell')?.focus()
+      }
     }
+
+    wasOpenRef.current = isOpen
   }, [isOpen])
 
   useEffect(() => {
@@ -375,12 +381,12 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
   }, [isOpen, isInfinite, onLoadMore, isLoading, shown.length])
 
   function onOpenItem(item: NotificationItem): void {
-    const shouldClose = closeOnOpen !== false
+    const shouldClose = closeOnSelect !== false
 
-    onOpen?.(item)
+    onSelect?.(item)
 
     if (shouldClose) {
-      changeOpen(false, true)
+      setOpen(false)
     }
   }
 
@@ -607,7 +613,7 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
             ],
             label: t('notify.filter.label', 'Filter notifications'),
             value: filter,
-            onChange: onFilter
+            onValueChange: onFilter
           })
         )
       ),
@@ -630,18 +636,18 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
   }
 
   function onBellClick(): void {
-    changeOpen(!isOpen, false)
+    setOpen(!isOpen)
   }
 
   function onPopKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
     if (event.key === 'Escape') {
       event.stopPropagation()
-      changeOpen(false, true)
+      setOpen(false)
     }
   }
 
-  function onLayerOpenChange(next: boolean): void {
-    changeOpen(next, true)
+  function onLayerClose(): void {
+    setOpen(false)
   }
 
   function renderLayer(): ReactElement | null {
@@ -667,7 +673,7 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
         open: true,
         snapPoints: ['85%'],
         title,
-        onOpenChange: onLayerOpenChange
+        onClose: onLayerClose
       },
         renderContent('mob')
       )
@@ -677,7 +683,7 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
       open: true,
       side: 'right',
       title,
-      onOpenChange: onLayerOpenChange
+      onClose: onLayerClose
     },
       renderContent('sheet')
     )
@@ -693,6 +699,7 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
   })
 
   return h('div', {
+    ...focus.props,
     ref: wrapRef,
     className: cx('gds-pop-wrap gds-inline gds-nc-wrap', className)
   },
@@ -707,5 +714,7 @@ function NotificationCenter(props: NotificationCenterProps): ReactElement {
     renderLayer()
   )
 }
+
+const NotificationCenter = React.forwardRef<OpenHandle, NotificationCenterProps>(NotificationCenterField)
 
 export { NotificationCenter }

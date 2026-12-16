@@ -1,5 +1,6 @@
-import { React, useEffect, useState } from './react'
-import type { KeyboardEvent as ReactKeyboardEvent } from 'react'
+import { React, useEffect, useRef, useState } from './react'
+import type { OpenHandle } from './types'
+import type { FocusEvent as ReactFocusEvent, ForwardedRef, KeyboardEvent as ReactKeyboardEvent } from 'react'
 
 export interface RovingItem<V> {
   disabled?: boolean
@@ -56,6 +57,100 @@ function useControlled<T>(
   return [isControlled ? value : state, setValue]
 }
 
+export interface OpenOptions {
+  defaultOpen?: boolean
+  open?: boolean
+  onClose?: () => void
+  onOpen?: () => void
+}
+
+// Open state that is uncontrolled by default and follows `open` when it is given.
+// setOpen is for requests (a click, Esc, a timer, the ref): it calls onOpen or onClose and,
+// when uncontrolled, updates the state. It does nothing when the state already is `next`.
+// resetOpen changes the uncontrolled state without calling onOpen or onClose, and does nothing
+// when controlled: the parent decides.
+function useOpen(options: OpenOptions): [boolean, (next: boolean) => void, (next: boolean) => void] {
+  const [isOpen, setValue] = useControlled(options.open, Boolean(options.defaultOpen))
+  const latestRef = useRef({ ...options, setValue })
+  const requestedRef = useRef(isOpen)
+
+  useIsoLayoutEffect(() => {
+    latestRef.current = { ...options, setValue }
+    requestedRef.current = isOpen
+  })
+
+  const setOpen = React.useCallback((next: boolean): void => {
+    const latest = latestRef.current
+
+    if (next === requestedRef.current) {
+      return
+    }
+
+    if (latest.open === undefined) {
+      requestedRef.current = next
+    }
+
+    latest.setValue(next)
+
+    if (next) {
+      latest.onOpen?.()
+    } else {
+      latest.onClose?.()
+    }
+  }, [])
+
+  const resetOpen = React.useCallback((next: boolean): void => {
+    const latest = latestRef.current
+
+    if (latest.open === undefined) {
+      requestedRef.current = next
+      latest.setValue(next)
+    }
+  }, [])
+
+  return [isOpen, setOpen, resetOpen]
+}
+
+// Tells whether focus is inside an element, even after the element that held it is removed.
+// Spread `props` on the element.
+function useFocusWithin(): {
+  props: {
+    onBlur: (event: ReactFocusEvent<HTMLElement>) => void
+    onFocus: () => void
+  }
+  within: { current: boolean }
+} {
+  const withinRef = useRef(false)
+
+  function onFocus(): void {
+    withinRef.current = true
+  }
+
+  function onBlur(event: ReactFocusEvent<HTMLElement>): void {
+    const next = event.relatedTarget
+
+    if (next instanceof Node && !event.currentTarget.contains(next)) {
+      withinRef.current = false
+    }
+  }
+
+  return { props: { onBlur, onFocus }, within: withinRef }
+}
+
+// Gives the ref of a component `{ open(), close() }`, which act like a user opening or closing it.
+function useOpenHandle(ref: ForwardedRef<OpenHandle>, setOpen: (next: boolean) => void): void {
+  const setOpenRef = useRef(setOpen)
+
+  useIsoLayoutEffect(() => {
+    setOpenRef.current = setOpen
+  })
+
+  React.useImperativeHandle(ref, () => ({
+    open: () => setOpenRef.current(true),
+    close: () => setOpenRef.current(false)
+  }), [])
+}
+
 function useRoving<V extends string | number>(
   items: RovingItem<V>[],
   value: V | null | undefined,
@@ -97,4 +192,4 @@ function useRoving<V extends string | number>(
   return onKeyDown
 }
 
-export { useControlled, useDismiss, useIsoLayoutEffect, useRoving }
+export { useControlled, useDismiss, useFocusWithin, useIsoLayoutEffect, useOpen, useOpenHandle, useRoving }

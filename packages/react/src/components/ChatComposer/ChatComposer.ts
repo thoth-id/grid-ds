@@ -32,8 +32,8 @@ export interface ChatComposerProps {
   textareaRef?: Ref<HTMLTextAreaElement>
   value?: string
   onAttach?: () => void
-  onChange?: (value: string) => void
   onSend?: (text: string) => void
+  onValueChange?: (value: string) => void
 }
 
 export interface ChatComposerSlotProps {
@@ -133,8 +133,8 @@ function ChatComposer(props: ChatComposerProps): ReactElement {
     textareaRef,
     value: valueProp,
     onAttach,
-    onChange,
-    onSend
+    onSend,
+    onValueChange
   } = props
   const defaultValue = defaultValueProp || ''
   const t = useT()
@@ -189,7 +189,7 @@ function ChatComposer(props: ChatComposerProps): ReactElement {
 
   function onTextChange(event: ChangeEvent<HTMLTextAreaElement>): void {
     setValue(event.target.value)
-    onChange?.(event.target.value)
+    onValueChange?.(event.target.value)
   }
 
   function onKeyDown(event: ReactKeyboardEvent<HTMLTextAreaElement>): void {

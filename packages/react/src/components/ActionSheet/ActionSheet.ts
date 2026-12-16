@@ -3,14 +3,15 @@ import { cx } from '../../../../core/src/utils'
 import { BottomSheet } from '../BottomSheet/BottomSheet'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
-import { h } from '../../shared/react'
-import type { ButtonHTMLAttributes, ReactElement, ReactNode } from 'react'
+import { React, h } from '../../shared/react'
+import type { ActionTone, OpenHandle } from '../../shared/types'
+import type { ButtonHTMLAttributes, ForwardedRef, ReactElement, ReactNode } from 'react'
 
 export interface ActionSheetAction {
   disabled?: boolean
   icon?: IconName
   label: string
-  tone?: 'default' | 'danger'
+  tone?: ActionTone
   onSelect?: () => void
 }
 
@@ -22,10 +23,12 @@ export interface ActionSheetProps {
   defaultOpen?: boolean
   description?: ReactNode
   label?: string
+  /** Controlled state. The sheet asks to change it through `onOpen` and `onClose`. */
   open?: boolean
   title?: string
   trigger?: ReactElement
-  onOpenChange?: (open: boolean) => void
+  onClose?: () => void
+  onOpen?: () => void
   onSelect?: (action: ActionSheetAction) => void
 }
 
@@ -33,7 +36,7 @@ type ActionSheetButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   'data-autofocus'?: boolean
 }
 
-function ActionSheet(props: ActionSheetProps): ReactElement {
+function ActionSheetField(props: ActionSheetProps, ref: ForwardedRef<OpenHandle>): ReactElement {
   const {
     actions: actionsProp,
     cancelLabel,
@@ -45,7 +48,8 @@ function ActionSheet(props: ActionSheetProps): ReactElement {
     open,
     title,
     trigger,
-    onOpenChange,
+    onClose,
+    onOpen,
     onSelect
   } = props
   const actions = actionsProp || []
@@ -120,11 +124,15 @@ function ActionSheet(props: ActionSheetProps): ReactElement {
     hideClose: true,
     label,
     open,
+    ref,
     snapPoints: ['auto'],
     title,
     trigger,
-    onOpenChange
+    onClose,
+    onOpen
   })
 }
+
+const ActionSheet = React.forwardRef<OpenHandle, ActionSheetProps>(ActionSheetField)
 
 export { ActionSheet }

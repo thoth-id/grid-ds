@@ -12,7 +12,7 @@ function Priority() {
   var st = React.useState([
     {id: 'wifi', label: 'Office Wi-Fi', use: true}, {id: 'eth', label: 'Ethernet'}, {id: 'lte', label: 'Mobile hotspot'},
     {id: 'sat', label: 'Satellite link', locked: true}, {id: 'off', label: 'Offline mode', locked: true}]), items = st[0], set = st[1];
-  return h(G.Sortable, {label: 'Connection priority', handle: true, items: items, onChange: set, locked: function (it) { return !!it.locked; },
+  return h(G.Sortable, {label: 'Connection priority', handle: true, items: items, onItemsChange: set, locked: function (it) { return !!it.locked; },
     renderItem: function (it) { return h(React.Fragment, null,
       h('span', {className: 'gds-text gds-muted', style: {width: 20, fontFamily: 'var(--gds-font-mono)'}}, items.indexOf(it) + 1),
       h('span', {style: {flex: 1}}, it.label),

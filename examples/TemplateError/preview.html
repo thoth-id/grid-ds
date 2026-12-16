@@ -47,7 +47,7 @@ function Maintenance() {
 function App() {
   var s = useState('500'), view = s[0], setView = s[1];
   return h('div', null,
-    h('header', {className: 'top'}, h('strong', null, 'Acme'), h(G.SegmentedControl, {label: 'Estado da página', items: items, value: view, onChange: setView})),
+    h('header', {className: 'top'}, h('strong', null, 'Acme'), h(G.SegmentedControl, {label: 'Estado da página', items: items, value: view, onValueChange: setView})),
     h('main', {className: 'page'},
       h('div', {className: 'panel'}, view === '404' ? h(NotFound) : view === '500' ? h(ServerError) : h(Maintenance),
         h('div', {className: 'foot'}, 'Precisa de ajuda? ', h('a', {href: '#', className: 'gds-link'}, 'Fale com o suporte')))));

@@ -1014,7 +1014,7 @@ function TableToolbar(props: TableToolbarProps): ReactElement {
         label: filtersLabel,
         type: 'single',
         value: getTableSingleValue(filterValue),
-        onChange: onFilterChange
+        onValueChange: onFilterChange
       })
     }
 
@@ -1024,7 +1024,7 @@ function TableToolbar(props: TableToolbarProps): ReactElement {
       label: filtersLabel,
       type: filterType,
       value: getTableMultiValue(filterValue),
-      onChange: onFilterChange
+      onValueChange: onFilterChange
     })
   }
 

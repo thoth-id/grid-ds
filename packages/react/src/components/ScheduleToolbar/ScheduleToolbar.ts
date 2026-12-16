@@ -125,7 +125,7 @@ function ScheduleToolbar(props: ScheduleToolbarProps): ReactElement {
     go(getMoved(1))
   }
 
-  function onChange(value: string): void {
+  function onValueChange(value: string): void {
     const next = views.find((item) => item === value)
 
     if (next) {
@@ -163,7 +163,7 @@ function ScheduleToolbar(props: ScheduleToolbarProps): ReactElement {
       items,
       label: t('schedule.view', 'View'),
       value: view,
-      onChange
+      onValueChange
     })
   )
 }

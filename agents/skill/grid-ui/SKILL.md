@@ -24,13 +24,14 @@ Grid is a square, quiet React design system. The package ships its own docs; rea
 - No gradients, no brand colours on controls, no coloured border on one side of a card.
 - Use tokens or Grid's Tailwind classes (`bg-surface`, `text-ink-muted`, `border-line`). No raw hex values, no default Tailwind palette.
 - Neighbours share borders: related buttons or inputs in `Group`, card collections in `CardGrid`. No gaps between them.
-- One `primary` Button per view. `danger` only for actions that cannot be undone.
+- One `primary` Button per view. `tone="danger"` only for actions that cannot be undone.
 - Sentence case. No all-caps labels, no emoji.
 - Font is IBM Plex Sans (Mono for codes and figures). Icons are Material Symbols Sharp names (`download`, `mic`).
 - Brazilian products: wrap the app in `GridProvider` with `locale="pt-BR"` and `strings={strings.ptBR}`, and write your own UI text in Portuguese with correct accents.
 - Every field is `Input` or a variation: `Input.Email`, `Input.Select`, `Input.Date`, `Input.Number`, `Input.Checkbox`... Never a plain `Input` with a `type`, and no `readOnly`: use `locked`. Values go through `value`, `defaultValue` and `onValueChange`; rare native attributes go in `nativeProps`.
 - Brazilian fields use `Input.Mask` (`cpf`, `cnpj`, `cep`) and `Input.Tel`, not a plain `Input` with a hand-made mask. Masks of the app (a plate, a SKU) are registered once with `defineMasks`, passed as `GridProvider masks` and used by name in `Input.Mask`; a one-off pattern can be a string such as `"00/00/0000"`.
 - Forms use `createForm(schema)`: `const f = createForm({...})`, then `f.Form`, `f.Input.X` with a `name` (nested with `f.Scope` and `f.List`), `f.Submit`, `f.Reset` and `f.Error`. Rules come from the field props (`required`, `min`, `maxLength`, `validate`) or the schema. Do not write your own validation state.
+- Layers open by themselves (`defaultOpen`). To control one pass `open` with `onOpen` and `onClose`, or use a ref (`ref.current.open()`, `ref.current.close()`). There is no `onOpenChange` and no `onDismiss`: `Banner`, `InstallPrompt` and `NotificationPrompt` use `onClose`.
 - Next.js Server Components: `Input.X` fails there, so import the prefixed export (`InputEmail`, `InputSelect`, `InputMask`...).
 - Density comes from `data-gds-density` on `<html>`. Do not size controls by hand; leave `size` unset unless matching a neighbour.
 - On touch apps never mix in `control-sm`; keep inputs at 16px.

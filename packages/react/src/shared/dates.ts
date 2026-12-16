@@ -128,8 +128,8 @@ export interface SchedGridProps {
   workDays?: number[]
   workEnd?: number
   workStart?: number
-  onChange?: (event: SchedEvent, change: SchedChange) => void
   onCreate?: (start: string, end: string, resourceId?: SchedId) => void
+  onEventChange?: (event: SchedEvent, change: SchedChange) => void
   onOpen?: (event: SchedEvent) => void
   onSlotClick?: (start: string, resourceId?: SchedId) => void
 }
@@ -235,8 +235,8 @@ function SchedGrid(props: SchedGridProps): ReactElement {
     workDays,
     workEnd,
     workStart,
-    onChange,
     onCreate,
+    onEventChange,
     onOpen,
     onSlotClick
   } = props
@@ -576,14 +576,14 @@ function SchedGrid(props: SchedGridProps): ReactElement {
 
     focusIdRef.current = item.id
 
-    if (onChange) {
+    if (onEventChange) {
       const change: SchedChange = {
         start: schedStr(move.s),
         end: schedStr(move.e),
         resourceId: move.rid
       }
 
-      onChange(item.ev, change)
+      onEventChange(item.ev, change)
     }
 
     const template = t('schedule.changed', '{title} changed to {when}')

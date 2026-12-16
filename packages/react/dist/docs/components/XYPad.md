@@ -26,13 +26,13 @@ export interface XYPadProps {
   yLabel?: string;
   yMax?: number;
   yMin?: number;
-  onChange?: (value: XYValue) => void;
+  onValueChange?: (value: XYValue) => void;
 }
 ```
 
 Square 2D control with crosshair lines and a square handle, for pan on x and a send or depth on y.
 
-- `value`/`defaultValue` as `{ x, y }`, `onChange`. Ranges `xMin`/`xMax` (-100 to 100) and `yMin`/`yMax` (0 to 100), `step` (1), `bigStep` (10 times `step`, used with Shift).
+- `value`/`defaultValue` as `{ x, y }`, `onValueChange`. Ranges `xMin`/`xMax` (-100 to 100) and `yMin`/`yMax` (0 to 100), `step` (1), `bigStep` (10 times `step`, used with Shift).
 - `xLabel` (Pan), `yLabel` (Send), `formatX` (L30, C, R25 for a -100 to 100 range) and `formatY` (percent), `size` in px (200), `showValue`.
 - `label` names the control, `disabled` turns it off, `id` is set on it.
 - Drag with mouse, touch or pen. Arrow keys move one step, Shift moves `bigStep`. Double-click or Home resets to `defaultValue` (centre, bottom).

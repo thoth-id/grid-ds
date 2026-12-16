@@ -47,7 +47,7 @@ function App() {
         setLast('create ' + start + ' ' + end);
         setEvents(events.concat({id: 'n' + n.current++, title: 'Novo horário', start: start, end: end}));
       },
-      onChange: function (ev, c) {
+      onEventChange: function (ev, c) {
         setLast('change ' + ev.id + ' ' + c.start + ' ' + c.end);
         setEvents(events.map(function (x) { return x.id === ev.id ? Object.assign({}, x, {start: c.start, end: c.end}) : x; }));
       },

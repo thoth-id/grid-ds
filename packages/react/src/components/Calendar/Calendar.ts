@@ -25,7 +25,7 @@ export interface CalendarProps {
   min?: string
   value?: string
   weekStart?: CalendarWeekStart
-  onChange?: (value: string) => void
+  onValueChange?: (value: string) => void
 }
 
 /** The month grid: the day in focus and the selected day are kept by the caller. */
@@ -233,7 +233,7 @@ function CalendarBox(props: CalendarProps): ReactElement {
     min,
     value: controlledValue,
     weekStart,
-    onChange
+    onValueChange
   } = props
   const defaultValue = defaultValueProp || ''
   const [value, setValue] = useControlled(controlledValue, defaultValue)
@@ -249,7 +249,7 @@ function CalendarBox(props: CalendarProps): ReactElement {
 
     setValue(iso)
     setFocus(date)
-    onChange?.(iso)
+    onValueChange?.(iso)
   }
 
   return h('div', { className: cx('gds-cal-box', className) },

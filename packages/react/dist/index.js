@@ -3127,6 +3127,71 @@ function useControlled(value, initial) {
 	}
 	return [isControlled ? value : state, setValue];
 }
+function useOpen(options) {
+	const [isOpen, setValue] = useControlled(options.open, Boolean(options.defaultOpen));
+	const latestRef = useRef({
+		...options,
+		setValue
+	});
+	const requestedRef = useRef(isOpen);
+	useIsoLayoutEffect(() => {
+		latestRef.current = {
+			...options,
+			setValue
+		};
+		requestedRef.current = isOpen;
+	});
+	return [
+		isOpen,
+		React.useCallback((next) => {
+			const latest = latestRef.current;
+			if (next === requestedRef.current) return;
+			if (latest.open === void 0) requestedRef.current = next;
+			latest.setValue(next);
+			if (next) {
+				var _latest$onOpen;
+				(_latest$onOpen = latest.onOpen) === null || _latest$onOpen === void 0 || _latest$onOpen.call(latest);
+			} else {
+				var _latest$onClose;
+				(_latest$onClose = latest.onClose) === null || _latest$onClose === void 0 || _latest$onClose.call(latest);
+			}
+		}, []),
+		React.useCallback((next) => {
+			const latest = latestRef.current;
+			if (latest.open === void 0) {
+				requestedRef.current = next;
+				latest.setValue(next);
+			}
+		}, [])
+	];
+}
+function useFocusWithin() {
+	const withinRef = useRef(false);
+	function onFocus() {
+		withinRef.current = true;
+	}
+	function onBlur(event) {
+		const next = event.relatedTarget;
+		if (next instanceof Node && !event.currentTarget.contains(next)) withinRef.current = false;
+	}
+	return {
+		props: {
+			onBlur,
+			onFocus
+		},
+		within: withinRef
+	};
+}
+function useOpenHandle(ref, setOpen) {
+	const setOpenRef = useRef(setOpen);
+	useIsoLayoutEffect(() => {
+		setOpenRef.current = setOpen;
+	});
+	React.useImperativeHandle(ref, () => ({
+		open: () => setOpenRef.current(true),
+		close: () => setOpenRef.current(false)
+	}), []);
+}
 function useRoving(items, value, pick) {
 	function onKeyDown(event) {
 		const { key } = event;
@@ -3161,19 +3226,19 @@ function Accordion(props) {
 		return value === itemValue;
 	}
 	function onToggle(itemValue) {
-		var _props$onChange2;
+		var _props$onValueChange2;
 		if (props.type === "multiple") {
-			var _props$onChange;
+			var _props$onValueChange;
 			const current = Array.isArray(value) ? value : [];
 			let next = current.concat(itemValue);
 			if (isOpen(itemValue)) next = current.filter((entry) => entry !== itemValue);
 			setValue(next);
-			(_props$onChange = props.onChange) === null || _props$onChange === void 0 || _props$onChange.call(props, next);
+			(_props$onValueChange = props.onValueChange) === null || _props$onValueChange === void 0 || _props$onValueChange.call(props, next);
 			return;
 		}
 		const next = isOpen(itemValue) ? null : itemValue;
 		setValue(next);
-		(_props$onChange2 = props.onChange) === null || _props$onChange2 === void 0 || _props$onChange2.call(props, next);
+		(_props$onValueChange2 = props.onValueChange) === null || _props$onValueChange2 === void 0 || _props$onValueChange2.call(props, next);
 	}
 	return h("div", { className: cx("gds-accordion", className) }, items.map((item) => {
 		const isItemOpen = isOpen(item.value);
@@ -3314,7 +3379,7 @@ function getButtonLeading(isLoading, icon) {
 	return null;
 }
 function Button(props) {
-	const { children, className, disabled, icon, loading, size: sizeProp, variant: variantProp, ...rest } = props;
+	const { children, className, disabled, icon, loading, size: sizeProp, tone, variant: variantProp, ...rest } = props;
 	const size = sizeProp || "md";
 	const variant = variantProp || "secondary";
 	const leading = getButtonLeading(loading, icon);
@@ -3322,7 +3387,7 @@ function Button(props) {
 		type: "button",
 		...rest,
 		"aria-busy": loading || void 0,
-		className: cx("gds-btn", `gds-btn--${variant}`, `gds-btn--${size}`, loading && "is-loading", className),
+		className: cx("gds-btn", `gds-btn--${variant}`, `gds-btn--${size}`, tone === "danger" && "gds-btn--danger", loading && "is-loading", className),
 		disabled: disabled || loading
 	}, leading, children);
 }
@@ -3357,14 +3422,18 @@ function getBottomSheetHeight(dragHeight, snap) {
 	if (typeof snap === "number") return `${snap}px`;
 	return snap;
 }
-function BottomSheet(props) {
-	const { children, className, contained, defaultOpen: defaultOpenProp, defaultSnap: defaultSnapProp, footer, hideClose: hideCloseProp, label, open: openProp, padded, snap: snapProp, snapPoints, title, trigger, onOpenChange, onSnapChange } = props;
-	const defaultOpen = Boolean(defaultOpenProp);
+function BottomSheetField(props, ref) {
+	const { children, className, contained, defaultOpen, defaultSnap: defaultSnapProp, footer, hideClose: hideCloseProp, label, open, padded, snap: snapProp, snapPoints, title, trigger, onClose, onOpen: onOpenProp, onSnapChange } = props;
 	const defaultSnap = defaultSnapProp || 0;
 	const shouldHideClose = hideCloseProp === true;
 	const t = useT();
 	const autoId = useId();
-	const [isOpen, setOpenRaw] = useControlled(openProp, defaultOpen);
+	const [isOpen, setOpen] = useOpen({
+		defaultOpen,
+		open,
+		onClose,
+		onOpen: onOpenProp
+	});
 	const [snap, setSnapRaw] = useControlled(snapProp, defaultSnap);
 	const [dragHeight, setDragHeight] = useState(null);
 	const overlayRef = useRef(null);
@@ -3374,12 +3443,9 @@ function BottomSheet(props) {
 	const hasMovedRef = useRef(false);
 	const dragEndRef = useRef(0);
 	let snaps = BOTTOM_SHEET_DEFAULT_SNAPS;
+	useOpenHandle(ref, setOpen);
 	if (snapPoints === null || snapPoints === void 0 ? void 0 : snapPoints.length) snaps = snapPoints;
 	const index = clampBottomSheet(snap, 0, snaps.length - 1);
-	function setOpen(value) {
-		setOpenRaw(value);
-		onOpenChange === null || onOpenChange === void 0 || onOpenChange(value);
-	}
 	function setSnap(next) {
 		setSnapRaw(next);
 		onSnapChange === null || onSnapChange === void 0 || onSnapChange(next);
@@ -3588,9 +3654,10 @@ function BottomSheet(props) {
 		onClick: close
 	}))), h("div", { className: cx("gds-mob-sheet-body", padded && "is-padded") }, getBottomSheetSlot(children, close)), footer && h("footer", { className: "gds-mob-sheet-foot" }, getBottomSheetSlot(footer, close)))));
 }
+const BottomSheet = React.forwardRef(BottomSheetField);
 // packages/react/src/components/ActionSheet/ActionSheet.ts
-function ActionSheet(props) {
-	const { actions: actionsProp, cancelLabel, className, contained, defaultOpen, description, label, open, title, trigger, onOpenChange, onSelect } = props;
+function ActionSheetField(props, ref) {
+	const { actions: actionsProp, cancelLabel, className, contained, defaultOpen, description, label, open, title, trigger, onClose, onOpen, onSelect } = props;
 	const actions = actionsProp || [];
 	const t = useT();
 	const firstEnabledIndex = actions.findIndex((action) => !action.disabled);
@@ -3641,12 +3708,15 @@ function ActionSheet(props) {
 		hideClose: true,
 		label,
 		open,
+		ref,
 		snapPoints: ["auto"],
 		title,
 		trigger,
-		onOpenChange
+		onClose,
+		onOpen
 	});
 }
+const ActionSheet = React.forwardRef(ActionSheetField);
 // packages/core/src/dates.ts
 const NOTIFY_KEYS = [
 	"ArrowDown",
@@ -4056,7 +4126,7 @@ function renderSchedIcon(tone) {
 	});
 }
 function SchedGrid(props) {
-	const { allDayRow: hasAllDayRow = false, className, cols, endHour, height, items, label, locale: localeProp, now, readOnly: isReadOnly = false, renderEvent, slot: slotProp, startHour, workDays, workEnd, workStart, onChange, onCreate, onOpen, onSlotClick } = props;
+	const { allDayRow: hasAllDayRow = false, className, cols, endHour, height, items, label, locale: localeProp, now, readOnly: isReadOnly = false, renderEvent, slot: slotProp, startHour, workDays, workEnd, workStart, onCreate, onEventChange, onOpen, onSlotClick } = props;
 	const t = useT();
 	const locale = useLocale(localeProp);
 	const autoId = useId();
@@ -4280,13 +4350,13 @@ function SchedGrid(props) {
 		const isSameResource = move.rid === item.rid;
 		if (isSameStart && isSameEnd && isSameResource) return;
 		focusIdRef.current = item.id;
-		if (onChange) {
+		if (onEventChange) {
 			const change = {
 				start: schedStr(move.s),
 				end: schedStr(move.e),
 				resourceId: move.rid
 			};
-			onChange(item.ev, change);
+			onEventChange(item.ev, change);
 		}
 		const template = t("schedule.changed", "{title} changed to {when}");
 		const startText = timeFormat.format(move.s);
@@ -4896,14 +4966,19 @@ function renderDialogFooter(footer, onClose) {
 	const content = typeof footer === "function" ? footer(onClose) : footer;
 	return h("footer", { className: "gds-dialog-foot" }, content);
 }
-function Dialog(props) {
-	const { alert: isAlert, children, defaultOpen: defaultOpenProp, description, footer, open: openProp, side, title, trigger, width, onOpenChange } = props;
-	const defaultOpen = Boolean(defaultOpenProp);
+function DialogField(props, ref) {
+	const { alert: isAlert, children, defaultOpen, description, footer, open, side, title, trigger, width, onClose: onCloseProp, onOpen: onOpenProp } = props;
 	const t = useT();
 	const autoId = useId();
-	const [isOpen, setOpenRaw] = useControlled(openProp, defaultOpen);
+	const [isOpen, setOpen] = useOpen({
+		defaultOpen,
+		open,
+		onClose: onCloseProp,
+		onOpen: onOpenProp
+	});
 	const panelRef = useRef(null);
 	const backRef = useRef(null);
+	useOpenHandle(ref, setOpen);
 	useEffect(() => {
 		const panel = panelRef.current;
 		if (!isOpen || !panel) return;
@@ -4920,10 +4995,6 @@ function Dialog(props) {
 			(_backRef$current = backRef.current) === null || _backRef$current === void 0 || _backRef$current.focus();
 		};
 	}, [isOpen]);
-	function setOpen(next) {
-		setOpenRaw(next);
-		onOpenChange === null || onOpenChange === void 0 || onOpenChange(next);
-	}
 	function onClose() {
 		setOpen(false);
 	}
@@ -4971,25 +5042,32 @@ function Dialog(props) {
 		id: autoId + "d"
 	}, description), children), renderDialogFooter(footer, onClose))));
 }
+const Dialog = React.forwardRef(DialogField);
 // packages/react/src/components/AlertDialog/AlertDialog.ts
-function AlertDialog(props) {
-	const { actionLabel, cancelLabel, children, defaultOpen: defaultOpenProp, description, destructive, open: openProp, title, trigger, width, onAction, onOpenChange } = props;
-	const defaultOpen = Boolean(defaultOpenProp);
+function AlertDialogField(props, ref) {
+	const { actionLabel, cancelLabel, children, defaultOpen, description, destructive, open, title, trigger, width, onAction, onClose, onOpen } = props;
 	const t = useT();
 	const autoId = useId();
-	const [isOpen, setOpen] = useControlled(openProp, defaultOpen);
+	const [isOpen, setOpenRaw] = useOpen({
+		defaultOpen,
+		open,
+		onClose,
+		onOpen
+	});
 	const [isBusy, setBusy] = useState(false);
 	const [error, setError] = useState(null);
 	const busyRef = useRef(false);
+	useOpenHandle(ref, setOpen);
+	useEffect(() => {
+		if (!isOpen) setError(null);
+	}, [isOpen]);
 	useEffect(() => {
 		const cancel = error && document.getElementById(autoId + "c");
 		if (cancel) cancel.focus();
 	}, [error]);
-	function onChange(next) {
+	function setOpen(next) {
 		if (busyRef.current && !next) return;
-		setOpen(next);
-		if (!next) setError(null);
-		onOpenChange === null || onOpenChange === void 0 || onOpenChange(next);
+		setOpenRaw(next);
 	}
 	function fail(reason) {
 		const message = reason instanceof Error ? reason.message : "";
@@ -5013,14 +5091,17 @@ function AlertDialog(props) {
 			result.then(() => {
 				busyRef.current = false;
 				setBusy(false);
-				onChange(false);
+				setOpen(false);
 			}, fail);
 			return;
 		}
-		onChange(false);
+		setOpen(false);
 	}
 	function onCancel() {
-		onChange(false);
+		setOpen(false);
+	}
+	function onOpenRequest() {
+		setOpen(true);
 	}
 	const cancelProps = {
 		"data-autofocus": true,
@@ -5033,19 +5114,22 @@ function AlertDialog(props) {
 		description,
 		footer: h(React.Fragment, null, h(Button, cancelProps, cancelLabel || t("extras.alertDialog.cancel", "Cancel")), h(Button, {
 			loading: isBusy,
-			variant: destructive ? "danger" : "primary",
+			tone: destructive ? "danger" : "neutral",
+			variant: "primary",
 			onClick: runAction
 		}, actionLabel || t("extras.alertDialog.confirm", "Confirm"))),
 		open: isOpen,
 		title,
 		trigger,
 		width,
-		onOpenChange: onChange
+		onClose: onCancel,
+		onOpen: onOpenRequest
 	}, children, error && h(Alert, {
 		className: "gds-ad-error",
 		tone: "danger"
 	}, error));
 }
+const AlertDialog = React.forwardRef(AlertDialogField);
 // packages/react/src/components/AppBar/AppBar.ts
 function AppBar(props) {
 	const { actions: actionsProp, backLabel, className, large, scrollRef, title, onBack } = props;
@@ -5131,14 +5215,16 @@ function Breadcrumb(props) {
 	})));
 }
 // packages/react/src/components/Sheet/Sheet.ts
-function Sheet(props) {
+function SheetField(props, ref) {
 	const { side: sideProp, ...rest } = props;
 	const side = sideProp || "right";
 	return h(Dialog, {
 		...rest,
+		ref,
 		side
 	});
 }
+const Sheet = React.forwardRef(SheetField);
 // packages/react/src/components/Sidebar/Sidebar.ts
 function renderSidebarItem(item, index) {
 	const hasBadge = item.badge !== void 0 && item.badge !== null;
@@ -5181,6 +5267,9 @@ function AppShell(props) {
 	function onOpenMenu() {
 		setOpen(true);
 	}
+	function onCloseMenu() {
+		setOpen(false);
+	}
 	return h("div", {
 		className: cx("gds-shell", className),
 		style: height ? { height } : void 0
@@ -5189,7 +5278,7 @@ function AppShell(props) {
 		open: isOpen,
 		side: "left",
 		title: menuTitle || t("appShell.menu"),
-		onOpenChange: setOpen
+		onClose: onCloseMenu
 	}), h("div", { className: "gds-shell-main" }, h("div", { className: "gds-shell-bar" }, h(IconButton, {
 		"aria-haspopup": "dialog",
 		"aria-label": t("appShell.openMenu"),
@@ -5235,14 +5324,14 @@ const BANNER_ICON = {
 	warning: "warning"
 };
 function Banner(props) {
-	const { action, children, className, dismissible, icon, sticky, title, tone: toneProp, onDismiss } = props;
+	const { action, children, className, dismissible, icon, sticky, title, tone: toneProp, onClose } = props;
 	const tone = toneProp || "neutral";
 	const t = useT();
 	const [isHidden, setHidden] = useState(false);
 	const isUrgent = tone === "danger" || tone === "warning";
 	function onHide() {
 		setHidden(true);
-		onDismiss === null || onDismiss === void 0 || onDismiss();
+		onClose === null || onClose === void 0 || onClose();
 	}
 	if (isHidden) return null;
 	return h("div", {
@@ -5952,7 +6041,7 @@ function Calendar(props) {
 	}, days.slice(0, 7).map(renderWeekday), days.map(renderDay)));
 }
 function CalendarBox(props) {
-	const { className, defaultValue: defaultValueProp, locale, max, min, value: controlledValue, weekStart, onChange } = props;
+	const { className, defaultValue: defaultValueProp, locale, max, min, value: controlledValue, weekStart, onValueChange } = props;
 	const [value, setValue] = useControlled(controlledValue, defaultValueProp || "");
 	const selected = fromISO(value);
 	const [focus, setFocus] = useState(selected || /* @__PURE__ */ new Date());
@@ -5963,7 +6052,7 @@ function CalendarBox(props) {
 		const iso = toISO(date);
 		setValue(iso);
 		setFocus(date);
-		onChange === null || onChange === void 0 || onChange(iso);
+		onValueChange === null || onValueChange === void 0 || onValueChange(iso);
 	}
 	return h("div", { className: cx("gds-cal-box", className) }, h(Calendar, {
 		focus,
@@ -6358,7 +6447,7 @@ function getFaderTickLabel(tick, min, isPercent) {
 	return String(tick);
 }
 function Fader(props) {
-	const { className, defaultValue, disabled, format, id, label, length, max: maxProp, meter: meterValue, meterProps, min: minProp, orientation, showValue: showValueProp, step: stepProp, ticks, unit, value: valueProp, onChange } = props;
+	const { className, defaultValue, disabled, format, id, label, length, max: maxProp, meter: meterValue, meterProps, min: minProp, orientation, showValue: showValueProp, step: stepProp, ticks, unit, value: valueProp, onValueChange } = props;
 	const shouldShowValue = showValueProp !== false;
 	const t = useT();
 	const isVertical = orientation !== "horizontal";
@@ -6388,7 +6477,7 @@ function Fader(props) {
 		const snapped = audioSnap(next, min, max, step);
 		if (snapped === value) return;
 		setValue(snapped);
-		onChange === null || onChange === void 0 || onChange(snapped);
+		onValueChange === null || onValueChange === void 0 || onValueChange(snapped);
 	}
 	function getPosition(event) {
 		const rect = event.currentTarget.getBoundingClientRect();
@@ -6497,7 +6586,7 @@ function getKnobArc(first, second) {
 	return "M" + start[0].toFixed(2) + " " + start[1].toFixed(2) + "A17 17 0 " + largeArcFlag + " 1 " + end[0].toFixed(2) + " " + end[1].toFixed(2);
 }
 function Knob(props) {
-	const { "aria-label": ariaLabel, bipolar: bipolarProp, className, defaultValue, disabled: isDisabled = false, format, id, label, layout, max: maxProp, min: minProp, showValue: showValueProp, size: sizeProp, step: stepProp, value: valueProp, onChange } = props;
+	const { "aria-label": ariaLabel, bipolar: bipolarProp, className, defaultValue, disabled: isDisabled = false, format, id, label, layout, max: maxProp, min: minProp, showValue: showValueProp, size: sizeProp, step: stepProp, value: valueProp, onValueChange } = props;
 	const min = minProp !== null && minProp !== void 0 ? minProp : 0;
 	const max = maxProp !== null && maxProp !== void 0 ? maxProp : 100;
 	const step = stepProp || 1;
@@ -6515,7 +6604,7 @@ function Knob(props) {
 		const snapped = audioSnap(next, min, max, step);
 		if (snapped === value) return;
 		setValue(snapped);
-		onChange === null || onChange === void 0 || onChange(snapped);
+		onValueChange === null || onValueChange === void 0 || onValueChange(snapped);
 	}
 	function onWheelMove(event) {
 		if (!(document.activeElement === dialRef.current) || !event.deltaY) return;
@@ -6633,13 +6722,13 @@ function Knob(props) {
 }
 // packages/react/src/components/Toggle/Toggle.ts
 function Toggle(props) {
-	const { children, className, defaultPressed: defaultPressedProp, icon, pressed, size: sizeProp, onChange, ...rest } = props;
+	const { children, className, defaultPressed: defaultPressedProp, icon, pressed, size: sizeProp, onPressedChange, ...rest } = props;
 	const defaultPressed = Boolean(defaultPressedProp);
 	const size = sizeProp || "md";
 	const [isOn, setIsOn] = useControlled(pressed, defaultPressed);
 	function onClick() {
 		setIsOn(!isOn);
-		onChange === null || onChange === void 0 || onChange(!isOn);
+		onPressedChange === null || onPressedChange === void 0 || onPressedChange(!isOn);
 	}
 	return h("button", {
 		type: "button",
@@ -6694,7 +6783,7 @@ function ChannelStrip(props) {
 		min: -100,
 		size: "sm",
 		value: pan,
-		onChange: onChangePan
+		onValueChange: onChangePan
 	})), h("div", { className: "gds-strip-fader" }, h(Fader, {
 		disabled,
 		label: t("strip.volume", { name }),
@@ -6705,7 +6794,7 @@ function ChannelStrip(props) {
 			thickness: 8
 		},
 		value: volume,
-		onChange: onChangeVolume
+		onValueChange: onChangeVolume
 	})), h(Group, {
 		className: "gds-strip-btns",
 		label: t("strip.switches", { name })
@@ -6714,13 +6803,13 @@ function ChannelStrip(props) {
 		disabled,
 		pressed: isMuted,
 		size: "sm",
-		onChange: onChangeMuted
+		onPressedChange: onChangeMuted
 	}, t("strip.muteShort")), h(Toggle, {
 		"aria-label": t("strip.solo", { name }),
 		disabled,
 		pressed: isSolo,
 		size: "sm",
-		onChange: onChangeSolo
+		onPressedChange: onChangeSolo
 	}, t("strip.soloShort"))));
 }
 // packages/react/src/components/ChatComposer/ChatComposer.ts
@@ -6755,7 +6844,7 @@ function getChatComposerSlots(children) {
 	return slots;
 }
 function ChatComposer(props) {
-	const { autoFocus, children, className, defaultValue: defaultValueProp, disabled, label, maxRows, placeholder, textareaRef, value: valueProp, onAttach, onChange, onSend } = props;
+	const { autoFocus, children, className, defaultValue: defaultValueProp, disabled, label, maxRows, placeholder, textareaRef, value: valueProp, onAttach, onSend, onValueChange } = props;
 	const defaultValue = defaultValueProp || "";
 	const t = useT();
 	const [value, setValue] = useControlled(valueProp, defaultValue);
@@ -6789,7 +6878,7 @@ function ChatComposer(props) {
 	}
 	function onTextChange(event) {
 		setValue(event.target.value);
-		onChange === null || onChange === void 0 || onChange(event.target.value);
+		onValueChange === null || onValueChange === void 0 || onValueChange(event.target.value);
 	}
 	function onKeyDown(event) {
 		if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -7236,15 +7325,16 @@ function Command(props) {
 		role: "listbox"
 	}, renderOptions()));
 }
-function CommandDialog(props) {
-	const { defaultOpen: defaultOpenProp, hotkey, label, open: openProp, onOpenChange, onSelect } = props;
-	const defaultOpen = Boolean(defaultOpenProp);
+function CommandDialogField(props, ref) {
+	const { defaultOpen, hotkey, label, open, onClose: onCloseProp, onOpen, onSelect } = props;
 	const t = useT();
-	const [isOpen, setIsOpenRaw] = useControlled(openProp, defaultOpen);
-	function setOpen(nextOpen) {
-		setIsOpenRaw(nextOpen);
-		onOpenChange === null || onOpenChange === void 0 || onOpenChange(nextOpen);
-	}
+	const [isOpen, setOpen] = useOpen({
+		defaultOpen,
+		open,
+		onClose: onCloseProp,
+		onOpen
+	});
+	useOpenHandle(ref, setOpen);
 	useEffect(() => {
 		if (!hotkey) return;
 		function onKeyDown(event) {
@@ -7286,6 +7376,7 @@ function CommandDialog(props) {
 		onSelect: onItemSelect
 	})));
 }
+const CommandDialog = React.forwardRef(CommandDialogField);
 // packages/react/src/shared/menu.ts
 const MENU_ITEM = "[role=\"menuitem\"]:not([aria-disabled=\"true\"])";
 function renderMenuAction(item, index, onClose) {
@@ -7298,7 +7389,7 @@ function renderMenuAction(item, index, onClose) {
 	return h("button", {
 		key: index,
 		"aria-disabled": item.disabled || void 0,
-		className: cx("gds-menu-item", item.danger && "is-danger"),
+		className: cx("gds-menu-item", item.tone === "danger" && "is-danger"),
 		role: "menuitem",
 		tabIndex: -1,
 		type: "button",
@@ -7528,7 +7619,7 @@ const DOWNLOAD_ICON = {
 	working: "download"
 };
 function DownloadButton(props) {
-	const { children, className, disabled, errorText, filename, href, progress, size, sizeLabel, variant, onDownload } = props;
+	const { children, className, disabled, errorText, filename, href, progress, size, sizeLabel, tone, variant, onDownload } = props;
 	const t = useT();
 	const baseId = useId();
 	const [status, setStatus] = useState("idle");
@@ -7585,6 +7676,7 @@ function DownloadButton(props) {
 		icon: DOWNLOAD_ICON[status],
 		loading: isWorking,
 		size,
+		tone,
 		variant,
 		onClick: run
 	}, h("span", null, label), status === "idle" && sizeLabel && h("span", { className: "gds-dl-size gds-mono" }, sizeLabel), isWorking && hasProgress && h("span", {
@@ -7606,18 +7698,36 @@ const DROPDOWN_MENU_OPEN_KEYS = [
 	"Enter",
 	" "
 ];
-function DropdownMenu(props) {
-	const { align, "aria-label": ariaLabel, defaultOpen: defaultOpenProp, icon, items, label, size: sizeProp, variant: variantProp } = props;
-	const defaultOpen = Boolean(defaultOpenProp);
+function DropdownMenuField(props, ref) {
+	const { align, "aria-label": ariaLabel, defaultOpen, icon, items, label, open, size: sizeProp, tone, variant: variantProp, onClose: onCloseProp, onOpen } = props;
 	const size = sizeProp || "md";
 	const variant = variantProp || "secondary";
-	const [isOpen, setIsOpen] = useState(defaultOpen);
+	const [isOpen, setIsOpen] = useOpen({
+		defaultOpen,
+		open,
+		onClose: onCloseProp,
+		onOpen
+	});
 	const wrapRef = useRef(null);
 	const buttonRef = useRef(null);
 	const isUserOpenRef = useRef(false);
+	const focus = useFocusWithin();
+	function setOpen(next) {
+		if (next) show();
+		else setIsOpen(false);
+	}
+	useOpenHandle(ref, setOpen);
 	function onDismiss() {
 		setIsOpen(false);
 	}
+	useEffect(() => {
+		if (isOpen) return;
+		isUserOpenRef.current = false;
+		if (focus.within.current) {
+			var _buttonRef$current;
+			(_buttonRef$current = buttonRef.current) === null || _buttonRef$current === void 0 || _buttonRef$current.focus();
+		}
+	}, [isOpen]);
 	useDismiss(wrapRef, isOpen, onDismiss);
 	function close(shouldRefocus) {
 		setIsOpen(false);
@@ -7639,6 +7749,7 @@ function DropdownMenu(props) {
 		}
 	}
 	return h("div", {
+		...focus.props,
 		ref: wrapRef,
 		className: "gds-pop-wrap gds-inline"
 	}, h("button", {
@@ -7646,7 +7757,7 @@ function DropdownMenu(props) {
 		"aria-expanded": isOpen,
 		"aria-haspopup": "menu",
 		"aria-label": label ? void 0 : ariaLabel,
-		className: cx("gds-btn", `gds-btn--${variant}`, `gds-btn--${size}`, !label && "gds-btn--icon"),
+		className: cx("gds-btn", `gds-btn--${variant}`, `gds-btn--${size}`, tone === "danger" && "gds-btn--danger", !label && "gds-btn--icon"),
 		type: "button",
 		onClick,
 		onKeyDown
@@ -7658,6 +7769,7 @@ function DropdownMenu(props) {
 		onClose: close
 	}));
 }
+const DropdownMenu = React.forwardRef(DropdownMenuField);
 // packages/react/src/components/EmptyState/EmptyState.ts
 function EmptyState(props) {
 	const { action, className, description, icon: iconProp, title } = props;
@@ -8624,7 +8736,7 @@ function getHoldHandler(name, userHandler, handler) {
 	return onEvent;
 }
 function HoldButton(props) {
-	const { children, className, defaultPressed: defaultPressedProp, disabled: isDisabled, holdThreshold, icon, pressed, releaseDelay: releaseDelayProp, size: sizeProp, variant: variantProp, onBlur, onKeyDown, onKeyUp, onPointerCancel, onPointerDown, onPointerUp, onPressedChange, ...rest } = props;
+	const { children, className, defaultPressed: defaultPressedProp, disabled: isDisabled, holdThreshold, icon, pressed, releaseDelay: releaseDelayProp, size: sizeProp, tone, variant: variantProp, onBlur, onKeyDown, onKeyUp, onPointerCancel, onPointerDown, onPointerUp, onPressedChange, ...rest } = props;
 	const defaultPressed = Boolean(defaultPressedProp);
 	const releaseDelay = releaseDelayProp || 0;
 	const size = sizeProp || "md";
@@ -8749,7 +8861,7 @@ function HoldButton(props) {
 		...rest,
 		"aria-describedby": helpId,
 		"aria-pressed": isPressed,
-		className: cx("gds-btn gds-hold", `gds-btn--${variant}`, `gds-btn--${size}`, className, !children && "gds-btn--icon"),
+		className: cx("gds-btn gds-hold", `gds-btn--${variant}`, `gds-btn--${size}`, tone === "danger" && "gds-btn--danger", className, !children && "gds-btn--icon"),
 		disabled: isDisabled,
 		onBlur: getHoldHandler("onBlur", onBlur, onFocusLost),
 		onClick,
@@ -8765,27 +8877,28 @@ function HoldButton(props) {
 	}, t("hold.help")));
 }
 // packages/react/src/components/HoverCard/HoverCard.ts
-function HoverCard(props) {
-	const { align, children, className, closeDelay, defaultOpen: defaultOpenProp, open: openProp, openDelay, trigger, width, onOpenChange } = props;
-	const defaultOpen = Boolean(defaultOpenProp);
+function HoverCardField(props, ref) {
+	const { align, children, className, closeDelay, defaultOpen, open, openDelay, trigger, width, onClose, onOpen } = props;
 	const autoId = useId();
-	const [isOpen, setOpen] = useControlled(openProp, defaultOpen);
+	const [isOpen, setOpen] = useOpen({
+		defaultOpen,
+		open,
+		onClose,
+		onOpen
+	});
 	const wrapRef = useRef(null);
 	const timerRef = useRef(0);
 	const openAfter = openDelay !== null && openDelay !== void 0 ? openDelay : 700;
 	const closeAfter = closeDelay !== null && closeDelay !== void 0 ? closeDelay : 300;
+	useOpenHandle(ref, setOpen);
 	useEffect(() => {
 		return () => {
 			clearTimeout(timerRef.current);
 		};
 	}, []);
-	function updateOpen(next) {
-		setOpen(next);
-		onOpenChange === null || onOpenChange === void 0 || onOpenChange(next);
-	}
 	function scheduleOpen(next, delay) {
 		clearTimeout(timerRef.current);
-		timerRef.current = setTimeout(() => updateOpen(next), delay);
+		timerRef.current = setTimeout(() => setOpen(next), delay);
 	}
 	function onPointer(event, next) {
 		if (event.pointerType !== "touch") scheduleOpen(next, next ? openAfter : closeAfter);
@@ -8808,7 +8921,7 @@ function HoverCard(props) {
 		if (event.key === "Escape" && isOpen) {
 			event.stopPropagation();
 			clearTimeout(timerRef.current);
-			updateOpen(false);
+			setOpen(false);
 		}
 	}
 	return h("span", {
@@ -8825,6 +8938,7 @@ function HoverCard(props) {
 		style: width ? { width } : void 0
 	}, children));
 }
+const HoverCard = React.forwardRef(HoverCardField);
 // packages/react/src/components/InputCheckbox/InputCheckbox.ts
 function InputCheckboxField(props, ref) {
 	const { defaultValue = false, disabled, label, locked, value: valueProp, onValueChange } = props;
@@ -9024,20 +9138,24 @@ function colorNorm(value, fallback) {
 // packages/react/src/shared/pickers.ts
 function pickerState(props, ref, onShow, onShut) {
 	const isFrozen = Boolean(props.locked || props.disabled);
-	const [isOpenRaw, setOpen] = useState(Boolean(props.defaultOpen) && !isFrozen);
+	const [isOpenRaw, setOpen, resetOpen] = useOpen({
+		defaultOpen: Boolean(props.defaultOpen) && !isFrozen,
+		open: props.open,
+		onClose: props.onClose,
+		onOpen: props.onOpen
+	});
 	const wrapRef = useRef(null);
 	const buttonRef = useRef(null);
 	const userRef = useRef(false);
 	const setRef = inputRef(ref, buttonRef);
 	const isOpen = isOpenRaw && !isFrozen;
+	const seenRef = useRef(isOpen);
 	function shut() {
 		setOpen(false);
-		onShut === null || onShut === void 0 || onShut();
 	}
 	function show() {
 		if (isFrozen) return;
 		userRef.current = true;
-		onShow === null || onShow === void 0 || onShow();
 		setOpen(true);
 	}
 	function close() {
@@ -9050,8 +9168,17 @@ function pickerState(props, ref, onShow, onShut) {
 		else show();
 	}
 	useDismiss(wrapRef, isOpen, shut);
+	useIsoLayoutEffect(() => {
+		if (isOpen === seenRef.current) return;
+		seenRef.current = isOpen;
+		if (isOpen) onShow === null || onShow === void 0 || onShow();
+		else {
+			userRef.current = false;
+			onShut === null || onShut === void 0 || onShut();
+		}
+	}, [isOpen]);
 	useEffect(() => {
-		if (isFrozen && isOpenRaw) shut();
+		if (isFrozen && isOpenRaw) resetOpen(false);
 	}, [isFrozen]);
 	return {
 		btn: buttonRef,
@@ -9346,7 +9473,7 @@ function getInputComboboxShown(options, search, isSelectedQuery) {
 }
 function InputComboboxField(props, ref) {
 	var _ref;
-	const { defaultOpen, defaultQuery, defaultValue: defaultValueProp, disabled, emptyText, locked, name, options: optionsProp, value: controlledValue, onValueChange } = props;
+	const { defaultOpen, defaultQuery, defaultValue: defaultValueProp, disabled, emptyText, locked, name, open, options: optionsProp, value: controlledValue, onClose, onOpen, onValueChange } = props;
 	const defaultValue = defaultValueProp !== null && defaultValueProp !== void 0 ? defaultValueProp : null;
 	const options = optionsProp || [];
 	const t = useT();
@@ -9355,7 +9482,12 @@ function InputComboboxField(props, ref) {
 	const selected = options.find((option) => option.value === value);
 	const selectedLabel = selected ? selected.label : null;
 	const [query, setQuery] = useState((_ref = defaultQuery !== null && defaultQuery !== void 0 ? defaultQuery : selectedLabel) !== null && _ref !== void 0 ? _ref : "");
-	const [isOpen, setIsOpen] = useState(Boolean(defaultOpen));
+	const [isOpen, setIsOpen, resetOpen] = useOpen({
+		defaultOpen,
+		open,
+		onClose,
+		onOpen
+	});
 	const [active, setActive] = useState(0);
 	const wrapRef = useRef(null);
 	const listRef = useRef(null);
@@ -9367,7 +9499,7 @@ function InputComboboxField(props, ref) {
 	const hasActive = isShown && Boolean(shown[active]);
 	useDismiss(wrapRef, isShown, () => setIsOpen(false));
 	useEffect(() => {
-		if (isFrozen && isOpen) setIsOpen(false);
+		if (isFrozen && isOpen) resetOpen(false);
 	}, [isFrozen]);
 	useEffect(() => {
 		if (previousRef.current === value) return;
@@ -10387,14 +10519,19 @@ function scrollInputMultiSelectActive(list, index) {
 	else if (isBelow) list.scrollTop = bottom - list.clientHeight;
 }
 function InputMultiSelectField(props, ref) {
-	const { creatable, defaultOpen, defaultValue, disabled, emptyText, error, label, locked, max, name, options: optionsProp, placeholder, required, value: controlledValue, onValueChange } = props;
+	const { creatable, defaultOpen, defaultValue, disabled, emptyText, error, label, locked, max, name, open, options: optionsProp, placeholder, required, value: controlledValue, onClose, onOpen, onValueChange } = props;
 	const options = optionsProp || [];
 	const t = useT();
 	const id = inputId(props);
 	const ariaLabel = props["aria-label"];
 	const [value, setValue] = useControlled(controlledValue, defaultValue || []);
 	const [query, setQuery] = useState("");
-	const [isOpen, setIsOpen] = useState(Boolean(defaultOpen));
+	const [isOpen, setIsOpen] = useOpen({
+		defaultOpen,
+		open,
+		onClose,
+		onOpen
+	});
 	const [active, setActive] = useState(0);
 	const [message, setMessage] = useState("");
 	const wrapRef = useRef(null);
@@ -11616,13 +11753,18 @@ function InputSelectNativeField(props, ref) {
 }
 const InputSelectNative = React.forwardRef(InputSelectNativeField);
 function InputSelectListField(props, ref) {
-	const { defaultOpen, defaultValue: defaultValueProp, disabled, locked, name, options: optionsProp, placeholder, required, value: controlledValue, onValueChange } = props;
+	const { defaultOpen, defaultValue: defaultValueProp, disabled, locked, name, open, options: optionsProp, placeholder, required, value: controlledValue, onClose, onOpen, onValueChange } = props;
 	const defaultValue = defaultValueProp !== null && defaultValueProp !== void 0 ? defaultValueProp : null;
 	const options = optionsProp || [];
 	const t = useT();
 	const id = inputId(props);
 	const [value, setValue] = useControlled(controlledValue, defaultValue);
-	const [isOpen, setIsOpen] = useState(Boolean(defaultOpen));
+	const [isOpen, setIsOpen, resetOpen] = useOpen({
+		defaultOpen,
+		open,
+		onClose,
+		onOpen
+	});
 	const [active, setActive] = useState(0);
 	const wrapRef = useRef(null);
 	const buttonRef = useRef(null);
@@ -11634,7 +11776,7 @@ function InputSelectListField(props, ref) {
 	const selected = options.find((option) => option.value === value);
 	useDismiss(wrapRef, isShown, () => setIsOpen(false));
 	useEffect(() => {
-		if (isFrozen && isOpen) setIsOpen(false);
+		if (isFrozen && isOpen) resetOpen(false);
 	}, [isFrozen]);
 	useEffect(() => {
 		if (isShown && isUserOpenRef.current && listRef.current) listRef.current.focus({ preventScroll: true });
@@ -12102,7 +12244,7 @@ const InputUrl = inputField(InputUrlField, { empty: "" });
 Input.Url = InputUrl;
 // packages/react/src/shared/pwa.ts
 function PwaCard(props) {
-	const { action, children, className, dismissLabel, icon, sheet, title, onDismiss } = props;
+	const { action, children, className, dismissLabel, icon, sheet, title, onClose } = props;
 	return h("div", {
 		"aria-label": title,
 		className: cx("gds-pwa", sheet && "is-sheet", className),
@@ -12110,12 +12252,12 @@ function PwaCard(props) {
 	}, h(Icon, {
 		className: "gds-pwa-icon",
 		name: icon
-	}), h("div", { className: "gds-pwa-text" }, h("strong", { className: "gds-pwa-title" }, title), h("div", { className: "gds-pwa-body" }, children), action && h("div", { className: "gds-pwa-action" }, action)), onDismiss && h(IconButton, {
+	}), h("div", { className: "gds-pwa-text" }, h("strong", { className: "gds-pwa-title" }, title), h("div", { className: "gds-pwa-body" }, children), action && h("div", { className: "gds-pwa-action" }, action)), onClose && h(IconButton, {
 		"aria-label": dismissLabel,
 		icon: "close",
 		size: "sm",
 		variant: "ghost",
-		onClick: onDismiss
+		onClick: onClose
 	}));
 }
 // packages/react/src/components/InstallPrompt/InstallPrompt.ts
@@ -12128,17 +12270,17 @@ function usePwaSubscription() {
 	}, []);
 }
 function InstallPrompt(props) {
-	const { className, demo, dismissDays, name, platform, storageKey, variant, onDismiss, onInstall } = props;
+	const { className, demo, dismissDays, name, platform, storageKey, variant, onClose, onInstall } = props;
 	const t = useT();
 	const [isMounted, setIsMounted] = useState(false);
 	const [isHidden, setIsHidden] = useState(false);
 	const key = storageKey || "grid-pwa-install-dismissed";
 	const days = dismissDays !== null && dismissDays !== void 0 ? dismissDays : 30;
 	usePwaSubscription();
-	function onClose() {
+	function onHide() {
 		if (!demo) pwaRemember(key);
 		setIsHidden(true);
-		onDismiss === null || onDismiss === void 0 || onDismiss();
+		onClose === null || onClose === void 0 || onClose();
 	}
 	function onInstallClick() {
 		pwa.promptInstall().then((outcome) => {
@@ -12168,7 +12310,7 @@ function InstallPrompt(props) {
 		icon: "add_to_home_screen",
 		sheet: isSheet,
 		title: name ? title : t("pwa.install.ios.title", "Install on your iPhone"),
-		onDismiss: onClose
+		onClose: onHide
 	}, h("ol", { className: "gds-pwa-steps" }, h("li", null, t("pwa.install.ios.step1", "Tap the Share button in the browser bar."), " ", h(Icon, {
 		className: "gds-pwa-inline",
 		name: "ios_share"
@@ -12188,7 +12330,7 @@ function InstallPrompt(props) {
 		icon: "add_to_home_screen",
 		sheet: isSheet,
 		title,
-		onDismiss: onClose
+		onClose: onHide
 	}, t("pwa.install.body", "Add it to your home screen for quicker access and a full-screen view."));
 }
 // packages/core/src/lists.ts
@@ -12267,7 +12409,7 @@ function getKanbanStep(key, backKey, forwardKey) {
 	return 0;
 }
 function Kanban(props) {
-	const { cardLabel, className, columns: columnsProp, defaultColumns: defaultColumnsProp, disabled: isDisabled = false, footer, handle: handleProp, renderCard, onChange } = props;
+	const { cardLabel, className, columns: columnsProp, defaultColumns: defaultColumnsProp, disabled: isDisabled = false, footer, handle: handleProp, renderCard, onColumnsChange } = props;
 	const defaultColumns = defaultColumnsProp || [];
 	const hasHandle = Boolean(handleProp);
 	const t = useT();
@@ -12365,7 +12507,7 @@ function Kanban(props) {
 			items: items[index]
 		}));
 		setColumns(next);
-		onChange === null || onChange === void 0 || onChange(next, {
+		onColumnsChange === null || onColumnsChange === void 0 || onColumnsChange(next, {
 			itemId: item.id,
 			from,
 			to
@@ -13111,17 +13253,22 @@ function isPopoverElement(node) {
 	const isSvg = node instanceof SVGElement;
 	return isHtml || isSvg;
 }
-function Popover(props) {
-	const { align, children, defaultOpen: defaultOpenProp, label, openOn, trigger, width } = props;
-	const defaultOpen = Boolean(defaultOpenProp);
+function PopoverField(props, ref) {
+	const { align, children, defaultOpen, label, open, openOn, trigger, width, onClose, onOpen } = props;
 	const autoId = useId();
-	const [isOpen, setOpen] = useState(defaultOpen);
+	const [isOpen, setOpen] = useOpen({
+		defaultOpen,
+		open,
+		onClose,
+		onOpen
+	});
 	const wrapRef = useRef(null);
 	const panelRef = useRef(null);
 	const timerRef = useRef(0);
-	const freshRef = useRef(defaultOpen);
+	const freshRef = useRef(isOpen);
 	const enteredRef = useRef(false);
 	const isHover = openOn === "hover";
+	useOpenHandle(ref, setOpen);
 	useDismiss(wrapRef, isOpen, () => setOpen(false));
 	useEffect(() => () => clearTimeout(timerRef.current), []);
 	useEffect(() => {
@@ -13205,6 +13352,7 @@ function Popover(props) {
 		onFocus: onPanelFocus
 	}, children));
 }
+const Popover = React.forwardRef(PopoverField);
 // packages/react/src/components/MonthView/MonthView.ts
 const MONTH_VIEW_DAY_MS = 864e5;
 const MONTH_VIEW_KEY_STEPS = {
@@ -13597,12 +13745,12 @@ function NotificationBell(props) {
 // packages/react/src/components/SegmentedControl/SegmentedControl.ts
 function SegmentedControl(props) {
 	var _items$;
-	const { className, defaultValue, items: itemsProp, label, value: valueProp, onChange } = props;
+	const { className, defaultValue, items: itemsProp, label, value: valueProp, onValueChange } = props;
 	const items = itemsProp || [];
 	const [value, setValue] = useControlled(valueProp, defaultValue || ((_items$ = items[0]) === null || _items$ === void 0 ? void 0 : _items$.value));
 	function pick(nextValue) {
 		setValue(nextValue);
-		onChange === null || onChange === void 0 || onChange(nextValue);
+		onValueChange === null || onValueChange === void 0 || onValueChange(nextValue);
 	}
 	const onKeyDown = useRoving(items, value, pick);
 	function renderItem(item) {
@@ -13685,15 +13833,19 @@ function useNotificationNarrow() {
 	}, []);
 	return (_queryRef$current$mat = (_queryRef$current = queryRef.current) === null || _queryRef$current === void 0 ? void 0 : _queryRef$current.matches) !== null && _queryRef$current$mat !== void 0 ? _queryRef$current$mat : false;
 }
-function NotificationCenter(props) {
-	const { align, className, closeOnOpen, defaultFilter: defaultFilterProp, defaultOpen: defaultOpenProp, filter: filterProp, infinite: isInfinite = false, items: itemsProp, label, loading: isLoading = false, locale: localeProp, now: nowProp, open: openProp, unreadCount, width, onFilterChange, onLoadMore, onOpen, onOpenChange, onRead, onReadAll, onUnread } = props;
+function NotificationCenterField(props, ref) {
+	const { align, className, closeOnSelect, defaultFilter: defaultFilterProp, defaultOpen, filter: filterProp, infinite: isInfinite = false, items: itemsProp, label, loading: isLoading = false, locale: localeProp, now: nowProp, open, unreadCount, width, onClose, onFilterChange, onLoadMore, onOpen, onRead, onReadAll, onSelect, onUnread } = props;
 	const defaultFilter = defaultFilterProp || "all";
-	const defaultOpen = Boolean(defaultOpenProp);
 	const t = useT();
 	const locale = useLocale(localeProp);
 	const autoId = useId();
 	const isNarrow = useNotificationNarrow();
-	const [isOpen, setOpenRaw] = useControlled(openProp, defaultOpen);
+	const [isOpen, setOpen] = useOpen({
+		defaultOpen,
+		open,
+		onClose,
+		onOpen
+	});
 	const [filter, setFilterRaw] = useControlled(filterProp, defaultFilter);
 	const [activeId, setActiveId] = useState(null);
 	const [live, setLive] = useState("");
@@ -13703,7 +13855,8 @@ function NotificationCenter(props) {
 	const knownRef = useRef(null);
 	const refocusRef = useRef(null);
 	const keepTimerRef = useRef(0);
-	const backToBellRef = useRef(false);
+	const wasOpenRef = useRef(isOpen);
+	const focus = useFocusWithin();
 	const items = itemsProp || [];
 	const now = new Date(nowProp !== null && nowProp !== void 0 ? nowProp : Date.now());
 	const unreadItems = items.filter((item) => !item.read);
@@ -13712,11 +13865,10 @@ function NotificationCenter(props) {
 	const tabId = getNotificationTabId(shown, activeId);
 	const title = label || t("notify.title", "Notifications");
 	const MobileSheet = getNotificationSheet(isNarrow);
-	function changeOpen(next, shouldReturnFocus) {
-		setOpenRaw(next);
-		if (!next && shouldReturnFocus) backToBellRef.current = true;
-		if (!next) setLive("");
-		onOpenChange === null || onOpenChange === void 0 || onOpenChange(next);
+	useOpenHandle(ref, setOpen);
+	function onDismiss() {
+		focus.within.current = false;
+		setOpen(false);
 	}
 	function onFilter(value) {
 		if (!isNotificationFilter(value)) return;
@@ -13734,13 +13886,16 @@ function NotificationCenter(props) {
 		}, 300);
 	}
 	useEffect(() => () => clearTimeout(keepTimerRef.current), []);
-	useDismiss(wrapRef, isOpen && !isNarrow, () => changeOpen(false, false));
+	useDismiss(wrapRef, isOpen && !isNarrow, onDismiss);
 	useEffect(() => {
-		if (!isOpen && backToBellRef.current) {
-			var _wrapRef$current;
-			backToBellRef.current = false;
-			(_wrapRef$current = wrapRef.current) === null || _wrapRef$current === void 0 || (_wrapRef$current = _wrapRef$current.querySelector(".gds-nc-bell")) === null || _wrapRef$current === void 0 || _wrapRef$current.focus();
+		if (wasOpenRef.current && !isOpen) {
+			setLive("");
+			if (focus.within.current) {
+				var _wrapRef$current;
+				(_wrapRef$current = wrapRef.current) === null || _wrapRef$current === void 0 || (_wrapRef$current = _wrapRef$current.querySelector(".gds-nc-bell")) === null || _wrapRef$current === void 0 || _wrapRef$current.focus();
+			}
 		}
+		wasOpenRef.current = isOpen;
 	}, [isOpen]);
 	useEffect(() => {
 		const box = boxRef.current;
@@ -13787,9 +13942,9 @@ function NotificationCenter(props) {
 		shown.length
 	]);
 	function onOpenItem(item) {
-		const shouldClose = closeOnOpen !== false;
-		onOpen === null || onOpen === void 0 || onOpen(item);
-		if (shouldClose) changeOpen(false, true);
+		const shouldClose = closeOnSelect !== false;
+		onSelect === null || onSelect === void 0 || onSelect(item);
+		if (shouldClose) setOpen(false);
 	}
 	function onToggle(item, index) {
 		keepFocus(item.id, index);
@@ -13926,7 +14081,7 @@ function NotificationCenter(props) {
 			}],
 			label: t("notify.filter.label", "Filter notifications"),
 			value: filter,
-			onChange: onFilter
+			onValueChange: onFilter
 		}))), h("div", {
 			"aria-busy": isLoading || void 0,
 			className: "gds-nc-scroll gds-scroll"
@@ -13936,16 +14091,16 @@ function NotificationCenter(props) {
 		}), h("span", null, t("notify.loading", "Loading notifications"))), renderMore()));
 	}
 	function onBellClick() {
-		changeOpen(!isOpen, false);
+		setOpen(!isOpen);
 	}
 	function onPopKeyDown(event) {
 		if (event.key === "Escape") {
 			event.stopPropagation();
-			changeOpen(false, true);
+			setOpen(false);
 		}
 	}
-	function onLayerOpenChange(next) {
-		changeOpen(next, true);
+	function onLayerClose() {
+		setOpen(false);
 	}
 	function renderLayer() {
 		if (!isOpen) return null;
@@ -13961,13 +14116,13 @@ function NotificationCenter(props) {
 			open: true,
 			snapPoints: ["85%"],
 			title,
-			onOpenChange: onLayerOpenChange
+			onClose: onLayerClose
 		}, renderContent("mob"));
 		return h(Sheet, {
 			open: true,
 			side: "right",
 			title,
-			onOpenChange: onLayerOpenChange
+			onClose: onLayerClose
 		}, renderContent("sheet"));
 	}
 	const bell = h(NotificationBell, {
@@ -13978,6 +14133,7 @@ function NotificationCenter(props) {
 		onClick: onBellClick
 	});
 	return h("div", {
+		...focus.props,
 		ref: wrapRef,
 		className: cx("gds-pop-wrap gds-inline gds-nc-wrap", className)
 	}, bell, h("div", {
@@ -13986,6 +14142,7 @@ function NotificationCenter(props) {
 		role: "status"
 	}, live), renderLayer());
 }
+const NotificationCenter = React.forwardRef(NotificationCenterField);
 // packages/react/src/components/NotificationPrompt/NotificationPrompt.ts
 const NOTIFICATION_PROMPT_ICONS = {
 	"default": "notifications",
@@ -14074,7 +14231,7 @@ function NotificationPrompt(props) {
 				onClick: onEnable
 			}, t("pwa.notify.enable", "Turn on")),
 			body: description || t("pwa.notify.body", "Get a notice when something needs your attention. You can turn it off at any time."),
-			onDismiss: onLater,
+			onClose: onLater,
 			title: title || t("pwa.notify.title", "Stay up to date")
 		};
 	}
@@ -14086,7 +14243,7 @@ function NotificationPrompt(props) {
 		dismissLabel: t("pwa.notify.later", "Not now"),
 		icon,
 		title: content.title,
-		onDismiss: content.onDismiss
+		onClose: content.onClose
 	}, content.body, hasFailed && h("div", {
 		className: "gds-pwa-error",
 		role: "alert"
@@ -14220,7 +14377,7 @@ function PadGrid(props) {
 // packages/react/src/components/Tabs/Tabs.ts
 function Tabs(props) {
 	var _items$;
-	const { className, defaultValue, items: itemsProp, label, value: valueProp, onChange } = props;
+	const { className, defaultValue, items: itemsProp, label, value: valueProp, onValueChange } = props;
 	const items = itemsProp || [];
 	const baseId = useId();
 	const [value, setValue] = useControlled(valueProp, defaultValue || ((_items$ = items[0]) === null || _items$ === void 0 ? void 0 : _items$.value));
@@ -14229,7 +14386,7 @@ function Tabs(props) {
 	const panelId = `${baseId}p`;
 	function pick(nextValue) {
 		setValue(nextValue);
-		onChange === null || onChange === void 0 || onChange(nextValue);
+		onValueChange === null || onValueChange === void 0 || onValueChange(nextValue);
 	}
 	const onKeyDown = useRoving(items, value, pick);
 	function renderTab(item) {
@@ -14279,7 +14436,7 @@ function PageHeader(props) {
 }
 // packages/react/src/components/Pagination/Pagination.ts
 function Pagination(props) {
-	const { className, defaultPage, label, nextLabel, page: pageProp, pageCount, previousLabel, onChange } = props;
+	const { className, defaultPage, label, nextLabel, page: pageProp, pageCount, previousLabel, onPageChange } = props;
 	const t = useT();
 	const [page, setPage] = useControlled(pageProp, defaultPage || 1);
 	const count = pageCount || 1;
@@ -14287,7 +14444,7 @@ function Pagination(props) {
 	function goToPage(next) {
 		if (next < 1 || next > count || next === page) return;
 		setPage(next);
-		onChange === null || onChange === void 0 || onChange(next);
+		onPageChange === null || onPageChange === void 0 || onPageChange(next);
 	}
 	function onPrevious() {
 		goToPage(page - 1);
@@ -15215,7 +15372,7 @@ function ScheduleToolbar(props) {
 	function onNext() {
 		go(getMoved(1));
 	}
-	function onChange(value) {
+	function onValueChange(value) {
 		const next = views.find((item) => item === value);
 		if (next) onViewChange === null || onViewChange === void 0 || onViewChange(next);
 	}
@@ -15239,7 +15396,7 @@ function ScheduleToolbar(props) {
 		items,
 		label: t("schedule.view", "View"),
 		value: view,
-		onChange
+		onValueChange
 	}));
 }
 // packages/react/src/components/SendMatrix/SendMatrix.ts
@@ -15251,7 +15408,7 @@ function hasSendMatrixLevel(level) {
 	return level !== void 0 && level !== null;
 }
 function SendMatrix(props) {
-	const { className, columns, control: controlType, defaultValue: defaultValueProp, label, master, masterLabel: masterLabelProp, rowActions, rows, unit: unitProp, value: valueProp, onChange, onHiddenChange, onMasterChange } = props;
+	const { className, columns, control: controlType, defaultValue: defaultValueProp, label, master, masterLabel: masterLabelProp, rowActions, rows, unit: unitProp, value: valueProp, onHiddenChange, onMasterChange, onValueChange } = props;
 	const defaultValue = defaultValueProp || {};
 	const unit = unitProp || "percent";
 	const t = useT();
@@ -15299,7 +15456,7 @@ function SendMatrix(props) {
 			}
 		};
 		setValue(next);
-		onChange === null || onChange === void 0 || onChange(next);
+		onValueChange === null || onValueChange === void 0 || onValueChange(next);
 	}
 	function getMeter(row, cell, isOff) {
 		if (isKnob || !hasSendMatrixLevel(row.level)) return;
@@ -15319,7 +15476,7 @@ function SendMatrix(props) {
 			size: "sm",
 			step,
 			value: level,
-			onChange: onLevelChange
+			onValueChange: onLevelChange
 		});
 		return h(Fader, {
 			disabled: isOff,
@@ -15333,7 +15490,7 @@ function SendMatrix(props) {
 			orientation: "horizontal",
 			unit: faderUnit,
 			value: level,
-			onChange: onLevelChange
+			onValueChange: onLevelChange
 		});
 	}
 	function renderHead(column) {
@@ -15383,7 +15540,7 @@ function SendMatrix(props) {
 			icon: cell.on ? "volume_up" : "volume_off",
 			pressed: cell.on,
 			size: "sm",
-			onChange: onToggle
+			onPressedChange: onToggle
 		}));
 	}
 	function renderRow(row) {
@@ -15499,7 +15656,7 @@ function getSortableStep(key, layout, columns) {
 	return 0;
 }
 function Sortable(props) {
-	const { className, defaultItems: defaultItemsProp, disabled: isDisabled = false, handle: handleProp, itemLabel, items, label, layout: layoutProp, locked, minWidth, renderItem, onChange } = props;
+	const { className, defaultItems: defaultItemsProp, disabled: isDisabled = false, handle: handleProp, itemLabel, items, label, layout: layoutProp, locked, minWidth, renderItem, onItemsChange } = props;
 	const defaultItems = defaultItemsProp || [];
 	const hasHandle = Boolean(handleProp);
 	const layout = layoutProp || "vertical";
@@ -15584,7 +15741,7 @@ function Sortable(props) {
 		}
 		const next = moveItem(list, from, to);
 		setList(next);
-		onChange === null || onChange === void 0 || onChange(next);
+		onItemsChange === null || onItemsChange === void 0 || onItemsChange(next);
 		setMessage(t("sortable.moved", {
 			n: list.length,
 			name: getName(item),
@@ -16095,13 +16252,13 @@ function getTabBarTarget(key, elements, index) {
 }
 function TabBar(props) {
 	var _items$;
-	const { className, defaultValue, fixed, items: itemsProp, label, value: valueProp, onChange } = props;
+	const { className, defaultValue, fixed, items: itemsProp, label, value: valueProp, onValueChange } = props;
 	const items = itemsProp || [];
 	const t = useT();
 	const [value, setValue] = useControlled(valueProp, defaultValue !== null && defaultValue !== void 0 ? defaultValue : (_items$ = items[0]) === null || _items$ === void 0 ? void 0 : _items$.value);
 	function onSelect(next) {
 		setValue(next);
-		onChange === null || onChange === void 0 || onChange(next);
+		onValueChange === null || onValueChange === void 0 || onValueChange(next);
 	}
 	function onKeyDown(event) {
 		const elements = Array.from(event.currentTarget.querySelectorAll(".gds-mob-tab:not(:disabled)"));
@@ -16184,19 +16341,19 @@ function ToggleGroup(props) {
 		return value === itemValue;
 	}
 	function toggle(itemValue) {
-		var _props$onChange2;
+		var _props$onValueChange2;
 		if (props.type === "single") {
-			var _props$onChange;
+			var _props$onValueChange;
 			const nextValue = isOn(itemValue) ? null : itemValue;
 			setValue(nextValue);
-			(_props$onChange = props.onChange) === null || _props$onChange === void 0 || _props$onChange.call(props, nextValue);
+			(_props$onValueChange = props.onValueChange) === null || _props$onValueChange === void 0 || _props$onValueChange.call(props, nextValue);
 			return;
 		}
 		const current = getToggleGroupValues(value);
 		let nextValue = current.concat(itemValue);
 		if (isOn(itemValue)) nextValue = current.filter((currentValue) => currentValue !== itemValue);
 		setValue(nextValue);
-		(_props$onChange2 = props.onChange) === null || _props$onChange2 === void 0 || _props$onChange2.call(props, nextValue);
+		(_props$onValueChange2 = props.onValueChange) === null || _props$onValueChange2 === void 0 || _props$onValueChange2.call(props, nextValue);
 	}
 	function renderItem(item) {
 		function onClick() {
@@ -16742,7 +16899,7 @@ function TableToolbar(props) {
 			label: filtersLabel,
 			type: "single",
 			value: getTableSingleValue(filterValue),
-			onChange: onFilterChange
+			onValueChange: onFilterChange
 		});
 		return h(ToggleGroup, {
 			defaultValue: getTableMultiValue(defaultFilterValue),
@@ -16750,7 +16907,7 @@ function TableToolbar(props) {
 			label: filtersLabel,
 			type: filterType,
 			value: getTableMultiValue(filterValue),
-			onChange: onFilterChange
+			onValueChange: onFilterChange
 		});
 	}
 	return h("div", { className: cx("gds-table-toolbar", isSelecting && "is-selecting", className) }, h("div", { className: "gds-table-tools" }, onSearchChange && h("div", { className: "gds-table-search" }, h(InputSearch, {
@@ -16806,19 +16963,19 @@ function TilePicker(props) {
 		return value === itemValue;
 	}
 	function pick(itemValue) {
-		var _props$onChange2;
+		var _props$onValueChange2;
 		if (props.type === "checkbox") {
-			var _props$onChange;
+			var _props$onValueChange;
 			const current = getTileValues(value);
 			let nextValue = current.concat(itemValue);
 			if (isOn(itemValue)) nextValue = current.filter((currentValue) => currentValue !== itemValue);
 			setValue(nextValue);
-			(_props$onChange = props.onChange) === null || _props$onChange === void 0 || _props$onChange.call(props, nextValue);
+			(_props$onValueChange = props.onValueChange) === null || _props$onValueChange === void 0 || _props$onValueChange.call(props, nextValue);
 			return;
 		}
 		if (itemValue === value) return;
 		setValue(itemValue);
-		(_props$onChange2 = props.onChange) === null || _props$onChange2 === void 0 || _props$onChange2.call(props, itemValue);
+		(_props$onValueChange2 = props.onValueChange) === null || _props$onValueChange2 === void 0 || _props$onValueChange2.call(props, itemValue);
 	}
 	function onFocus(event) {
 		if (rootRef.current && isTileElement(event.target)) controlsRove(rootRef.current, TILE_PICKER_SELECTOR, event.target);
@@ -16925,12 +17082,12 @@ function emitToasts() {
 	for (const subscriber of toasts.subs) subscriber(toasts.items.slice());
 }
 function dismissToast(id) {
-	var _gone$0$onDismiss, _gone$;
+	var _gone$0$onClose, _gone$;
 	const gone = toasts.items.filter((item) => item.id === id);
 	if (!gone.length) return;
 	toasts.items = toasts.items.filter((item) => item.id !== id);
 	emitToasts();
-	(_gone$0$onDismiss = (_gone$ = gone[0]).onDismiss) === null || _gone$0$onDismiss === void 0 || _gone$0$onDismiss.call(_gone$);
+	(_gone$0$onClose = (_gone$ = gone[0]).onClose) === null || _gone$0$onClose === void 0 || _gone$0$onClose.call(_gone$);
 }
 function toast$1(options) {
 	const id = ++toasts.id;
@@ -16944,8 +17101,8 @@ function toast$1(options) {
 	toasts.items = all.slice(-3);
 	emitToasts();
 	for (const old of all.slice(0, -3)) {
-		var _old$onDismiss;
-		(_old$onDismiss = old.onDismiss) === null || _old$onDismiss === void 0 || _old$onDismiss.call(old);
+		var _old$onClose;
+		(_old$onClose = old.onClose) === null || _old$onClose === void 0 || _old$onClose.call(old);
 	}
 	if (item.duration !== 1e400) setTimeout(() => {
 		dismissToast(id);
@@ -17065,15 +17222,20 @@ function Toolbar(props) {
 function renderTooltipPortal(node) {
 	return ReactDOM.createPortal(node, document.body);
 }
-function Tooltip(props) {
-	const { children, content, defaultOpen: defaultOpenProp, delay, side } = props;
-	const defaultOpen = Boolean(defaultOpenProp);
+function TooltipField(props, ref) {
+	const { children, content, defaultOpen, delay, open, side, onClose, onOpen } = props;
 	const autoId = useId();
-	const [isOpen, setOpen] = useState(defaultOpen);
+	const [isOpen, setOpen] = useOpen({
+		defaultOpen,
+		open,
+		onClose,
+		onOpen
+	});
 	const [position, setPosition] = useState(null);
 	const wrapRef = useRef(null);
 	const timerRef = useRef(0);
 	const isBottom = side === "bottom";
+	useOpenHandle(ref, setOpen);
 	useEffect(() => () => clearTimeout(timerRef.current), []);
 	useIsoLayoutEffect(() => {
 		if (!isOpen) return;
@@ -17132,6 +17294,7 @@ function Tooltip(props) {
 		onMouseLeave: hide
 	}, React.cloneElement(anchor, { "aria-describedby": isOpen ? autoId : void 0 }), isOpen && renderTooltipPortal(tip));
 }
+const Tooltip = React.forwardRef(TooltipField);
 // packages/react/src/components/Transport/Transport.ts
 const TRANSPORT_ICONS = {
 	loop: "repeat",
@@ -17231,7 +17394,7 @@ function Transport(props) {
 		disabled: isDisabled,
 		pressed: isRecording,
 		size,
-		onChange: onRecordChange
+		onPressedChange: onRecordChange
 	}, renderTransportGlyph("rec")), hasControl("forward") && h(Button, {
 		"aria-label": t("transport.forward"),
 		className: "gds-btn--icon",
@@ -17244,7 +17407,7 @@ function Transport(props) {
 		disabled: isDisabled,
 		pressed: isLooping,
 		size,
-		onChange: onLoopToggle
+		onPressedChange: onLoopToggle
 	}, renderTransportGlyph("loop")), hasTime && h("output", {
 		"aria-label": t("transport.position"),
 		className: cx("gds-transport-time", `gds-btn--${size}`)
@@ -17490,7 +17653,7 @@ function getWaveformAnchor(selection, time) {
 }
 function Waveform(props) {
 	var _WAVEFORM_RULER$find;
-	const { className, defaultSelection: defaultSelectionProp, defaultValue: defaultValueProp, disabled, duration: durationProp, format, height: heightProp, id, label, peaks, selectable, selection: selectionProp, showTime: showTimeProp, step: stepProp, value, onChange, onSelectionChange } = props;
+	const { className, defaultSelection: defaultSelectionProp, defaultValue: defaultValueProp, disabled, duration: durationProp, format, height: heightProp, id, label, peaks, selectable, selection: selectionProp, showTime: showTimeProp, step: stepProp, value, onSelectionChange, onValueChange } = props;
 	const defaultSelection = defaultSelectionProp || null;
 	const defaultValue = defaultValueProp || 0;
 	const shouldShowTime = showTimeProp !== false;
@@ -17522,7 +17685,7 @@ function Waveform(props) {
 		const clamped = audioClamp(next, 0, duration);
 		if (clamped === time) return;
 		setTime(clamped);
-		onChange === null || onChange === void 0 || onChange(clamped);
+		onValueChange === null || onValueChange === void 0 || onValueChange(clamped);
 	}
 	function updateSelection(next) {
 		setSelection(next);
@@ -17745,7 +17908,7 @@ function WeekView(props) {
 }
 // packages/react/src/components/XYPad/XYPad.ts
 function XYPad(props) {
-	const { bigStep, className, defaultValue, disabled: isDisabled, formatX: formatXProp, formatY: formatYProp, id, label, showValue: showValueProp, size: sizeProp, step: stepProp, value: valueProp, xLabel, xMax, xMin, yLabel, yMax, yMin, onChange } = props;
+	const { bigStep, className, defaultValue, disabled: isDisabled, formatX: formatXProp, formatY: formatYProp, id, label, showValue: showValueProp, size: sizeProp, step: stepProp, value: valueProp, xLabel, xMax, xMin, yLabel, yMax, yMin, onValueChange } = props;
 	const shouldShowValue = showValueProp !== false;
 	const t = useT();
 	const minX = xMin !== null && xMin !== void 0 ? xMin : -100;
@@ -17784,7 +17947,7 @@ function XYPad(props) {
 			y: snappedY
 		};
 		setValue(next);
-		onChange === null || onChange === void 0 || onChange(next);
+		onValueChange === null || onValueChange === void 0 || onValueChange(next);
 	}
 	function moveTo(event) {
 		const rect = event.currentTarget.getBoundingClientRect();

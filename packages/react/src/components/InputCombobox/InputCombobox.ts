@@ -1,6 +1,6 @@
 import { cx, norm } from '../../../../core/src/utils'
 import { Input } from '../Input/Input'
-import { useControlled, useDismiss } from '../../shared/hooks'
+import { useControlled, useDismiss, useOpen } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
 import {
@@ -35,7 +35,11 @@ export interface InputComboboxOwnProps extends InputAffixProps {
   defaultQuery?: string
   /** Shown when the search finds nothing. Default "No results" */
   emptyText?: string
+  /** Controlled state. The list asks to change it through `onOpen` and `onClose`. */
+  open?: boolean
   options: InputOption[]
+  onClose?: () => void
+  onOpen?: () => void
 }
 
 export type InputComboboxProps = InputBaseProps<string | null, HTMLInputElement, InputComboboxOwnProps, InputTextNative>
@@ -82,8 +86,11 @@ function InputComboboxField(
     emptyText,
     locked,
     name,
+    open,
     options: optionsProp,
     value: controlledValue,
+    onClose,
+    onOpen,
     onValueChange
   } = props
   const defaultValue = defaultValueProp ?? null
@@ -94,7 +101,12 @@ function InputComboboxField(
   const selected = options.find((option) => option.value === value)
   const selectedLabel = selected ? selected.label : null
   const [query, setQuery] = useState(defaultQuery ?? selectedLabel ?? '')
-  const [isOpen, setIsOpen] = useState(Boolean(defaultOpen))
+  const [isOpen, setIsOpen, resetOpen] = useOpen({
+    defaultOpen,
+    open,
+    onClose,
+    onOpen
+  })
   const [active, setActive] = useState(0)
   const wrapRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
@@ -111,7 +123,7 @@ function InputComboboxField(
 
   useEffect(() => {
     if (isFrozen && isOpen) {
-      setIsOpen(false)
+      resetOpen(false)
     }
   }, [isFrozen])
 

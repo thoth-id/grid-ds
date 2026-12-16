@@ -13,7 +13,7 @@ function Phone(p) {
   var cur = p.items.filter(function (i) { return i.value === v; })[0];
   return h('div', {className: 'phone'},
     h('div', {className: 'screen'}, h('h2', null, cur.label), h('p', null, p.hint)),
-    h(G.TabBar, {items: p.items, value: v, onChange: set, fixed: false}));
+    h(G.TabBar, {items: p.items, value: v, onValueChange: set, fixed: false}));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'},
   h(Phone, {start: 'home', hint: 'Seus pedidos e ofertas perto de você.', items: [

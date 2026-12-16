@@ -25,13 +25,13 @@ export interface FaderProps {
   ticks?: number[];
   unit?: 'db' | 'percent';
   value?: number;
-  onChange?: (value: number) => void;
+  onValueChange?: (value: number) => void;
 }
 ```
 
 Volume slider with a square cap and a dB scale in IBM Plex Mono. It can show a `Meter` beside the track.
 
-- Values are in dB unless `unit` says otherwise: `min` (-60), `max` (6), `step` (0.5), `value`/`defaultValue` (0 dB), `onChange(db)`. At `min` the readout says -inf.
+- Values are in dB unless `unit` says otherwise: `min` (-60), `max` (6), `step` (0.5), `value`/`defaultValue` (0 dB), `onValueChange(db)`. At `min` the readout says -inf.
 - `unit`: `db` (default) or `percent`. Percent runs 0 to 100 in steps of 1, reads "60%" (also in `aria-valuetext`, and "0%" at the bottom, not -inf) and defaults `ticks` to 0, 25, 50, 75, 100, evenly spaced. The `meter` still takes dB. `format` overrides the readout in both units.
 - `ticks` lists the marked values between the ends (default 0, -6, -12, -24, -40). They are spaced evenly, so the travel is finer near 0 dB, like a real fader.
 - `orientation`: `vertical` (default) or `horizontal`. `length` sets the track length in px (200 or 240).

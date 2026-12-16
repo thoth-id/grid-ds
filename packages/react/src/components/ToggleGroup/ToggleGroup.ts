@@ -25,14 +25,14 @@ export interface ToggleGroupMultipleProps extends ToggleGroupBaseProps {
   defaultValue?: string[]
   type?: 'multiple'
   value?: string[]
-  onChange?: (value: string[]) => void
+  onValueChange?: (value: string[]) => void
 }
 
 export interface ToggleGroupSingleProps extends ToggleGroupBaseProps {
   defaultValue?: string | null
   type: 'single'
   value?: string | null
-  onChange?: (value: string | null) => void
+  onValueChange?: (value: string | null) => void
 }
 
 export type ToggleGroupProps = ToggleGroupMultipleProps | ToggleGroupSingleProps
@@ -76,7 +76,7 @@ function ToggleGroup(props: ToggleGroupProps): ReactElement {
       const nextValue = isOn(itemValue) ? null : itemValue
 
       setValue(nextValue)
-      props.onChange?.(nextValue)
+      props.onValueChange?.(nextValue)
 
       return
     }
@@ -89,7 +89,7 @@ function ToggleGroup(props: ToggleGroupProps): ReactElement {
     }
 
     setValue(nextValue)
-    props.onChange?.(nextValue)
+    props.onValueChange?.(nextValue)
   }
 
   function renderItem(item: ToggleItem): ReactElement {

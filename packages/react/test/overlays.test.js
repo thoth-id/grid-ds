@@ -263,3 +263,194 @@ window.__tests['tooltipTheme'] = async function () {
   m.unmount();
   return out;
 };
+
+window.__tests['popoverControlled'] = async function () {
+  var k = overlaysKit(frame('Popover')), d = k.d, h = k.h, G = k.G, out = {};
+  var calls = [], setOpen;
+  function Host() {
+    var s = k.w.React.useState(false);
+    setOpen = s[1];
+    return h(G.Popover, {
+      open: s[0], label: 'Controlled', trigger: h('button', { id: 'pc-trg' }, 'Open'),
+      onOpen: function () { calls.push('open'); }, onClose: function () { calls.push('close'); }
+    }, h('input', { id: 'pc-in', 'aria-label': 'in' }));
+  }
+  var m = k.mount(h('div', { id: 'pc-app' }, h(Host)));
+  var pop = function () { return d.querySelector('#pc-app [role=dialog]'); };
+  await k.wait(100);
+  out.startsClosed = !pop();
+  d.getElementById('pc-trg').click(); await k.wait();
+  out.clickAsksToOpen = calls.join() === 'open';
+  out.staysClosedUntilParentOpens = !pop();
+  setOpen(true); await k.wait();
+  out.opensFromProp = !!pop();
+  out.propChangeDoesNotCall = calls.join() === 'open';
+  k.key(pop(), 'Escape'); await k.wait();
+  out.escapeAsksToClose = calls.join() === 'open,close';
+  out.staysOpenUntilParentCloses = !!pop();
+  d.body.dispatchEvent(new k.w.PointerEvent('pointerdown', { bubbles: true })); await k.wait();
+  out.outsideClickAsksToClose = calls.join() === 'open,close,close';
+  setOpen(false); await k.wait();
+  out.closesFromProp = !pop();
+  out.propChangeDoesNotCallClose = calls.length === 3;
+  m.unmount();
+  return out;
+};
+
+window.__tests['dialogRef'] = async function () {
+  var k = overlaysKit(frame('Dialog')), d = k.d, h = k.h, G = k.G, out = {};
+  var calls = [], ref = k.w.React.createRef();
+  var m = k.mount(h('div', { id: 'dr-app' }, h(G.Dialog, {
+    ref: ref, title: 'By ref',
+    onOpen: function () { calls.push('open'); }, onClose: function () { calls.push('close'); }
+  }, 'x')));
+  var dlg = function () { return d.querySelector('#dr-app [role=dialog]'); };
+  await k.wait(100);
+  out.handleHasMethods = !!ref.current && typeof ref.current.open === 'function' && typeof ref.current.close === 'function';
+  out.startsClosed = !dlg();
+  ref.current.open(); await k.wait();
+  out.opensByRef = !!dlg();
+  ref.current.open(); await k.wait();
+  out.openWhenOpenIsIgnored = calls.join() === 'open';
+  ref.current.close(); await k.wait();
+  out.closesByRef = !dlg();
+  out.callbacksRan = calls.join() === 'open,close';
+  m.unmount();
+  return out;
+};
+
+window.__tests['dropdownMenuControlled'] = async function () {
+  var k = overlaysKit(frame('DropdownMenu')), d = k.d, h = k.h, G = k.G, out = {};
+  var calls = [], setOpen, ref = k.w.React.createRef();
+  function Host() {
+    var s = k.w.React.useState(false);
+    setOpen = s[1];
+    return h(G.DropdownMenu, {
+      ref: ref, open: s[0], label: 'Actions', items: [{ label: 'Edit' }, { label: 'Share' }],
+      onOpen: function () { calls.push('open'); }, onClose: function () { calls.push('close'); }
+    });
+  }
+  var m = k.mount(h('div', { id: 'dm-app' }, h(Host)));
+  var menu = function () { return d.querySelector('#dm-app [role=menu]'); };
+  await k.wait(100);
+  out.startsClosed = !menu();
+  d.querySelector('#dm-app button').click(); await k.wait();
+  out.clickAsksToOpen = calls.join() === 'open' && !menu();
+  setOpen(true); await k.wait();
+  out.opensFromProp = !!menu();
+  k.key(menu(), 'Escape'); await k.wait();
+  out.escapeAsksToClose = calls.join() === 'open,close' && !!menu();
+  setOpen(false); await k.wait();
+  out.closesFromProp = !menu() && calls.length === 2;
+  ref.current.open(); await k.wait();
+  out.refAsksToOpen = calls.join() === 'open,close,open';
+  m.unmount();
+  return out;
+};
+
+window.__tests['tooltipControlled'] = async function () {
+  var k = overlaysKit(frame('Tooltip')), d = k.d, h = k.h, G = k.G, out = {};
+  var calls = [], setOpen;
+  function Host() {
+    var s = k.w.React.useState(false);
+    setOpen = s[1];
+    return h(G.Tooltip, {
+      open: s[0], content: 'Controlled tip', delay: 0,
+      onOpen: function () { calls.push('open'); }, onClose: function () { calls.push('close'); }
+    }, h('button', { id: 'tc-btn' }, 'T'));
+  }
+  var m = k.mount(h(Host));
+  var tip = function () {
+    return Array.prototype.find.call(d.querySelectorAll('[role=tooltip]'), function (el) { return el.textContent === 'Controlled tip'; });
+  };
+  var btn = function () { return d.getElementById('tc-btn'); };
+  await k.wait(100);
+  out.startsClosed = !tip();
+  btn().focus(); await k.wait(100);
+  out.focusAsksToOpen = calls.join() === 'open' && !tip();
+  setOpen(true); await k.wait();
+  out.opensFromProp = !!tip() && btn().getAttribute('aria-describedby') === tip().id;
+  btn().blur(); await k.wait();
+  out.blurAsksToClose = calls.join() === 'open,close' && !!tip();
+  setOpen(false); await k.wait();
+  out.closesFromProp = !tip() && calls.length === 2;
+  m.unmount();
+  return out;
+};
+
+window.__tests['alertDialogBusyRef'] = async function () {
+  var k = overlaysKit(frame('AlertDialog')), d = k.d, h = k.h, G = k.G, out = {};
+  var ref = k.w.React.createRef(), finish, closes = 0;
+  var m = k.mount(h('div', { id: 'adb-app' }, h(G.AlertDialog, {
+    ref: ref, title: 'Busy', description: 'Wait', actionLabel: 'Go',
+    onAction: function () { return new Promise(function (r) { finish = r; }); },
+    onClose: function () { closes++; }
+  })));
+  var dlg = function () { return d.querySelector('#adb-app [role=alertdialog]'); };
+  await k.wait(100);
+  ref.current.open(); await k.wait();
+  out.opensByRef = !!dlg();
+  dlg().querySelector('.gds-dialog-foot .gds-btn--primary').click(); await k.wait();
+  ref.current.close(); await k.wait();
+  out.staysOpenWhileBusy = !!dlg() && closes === 0;
+  finish(); await k.wait(100);
+  out.closesWhenDone = !dlg() && closes === 1;
+  m.unmount();
+  return out;
+};
+
+window.__tests['pickerControlledRefuse'] = async function () {
+  var k = overlaysKit(frame('InputDate')), d = k.d, h = k.h, G = k.G, out = {};
+  var closes = 0;
+  var m = k.mount(h('div', { id: 'pcr-app' }, h(G.InputDate, {
+    'aria-label': 'Day', open: true, defaultValue: '2026-12-16', onClose: function () { closes++; }
+  })));
+  var pop = function () { return d.querySelector('#pcr-app [role=dialog]'); };
+  await k.wait(100);
+  out.opensFromProp = !!pop();
+  var shown = pop().textContent;
+  var next = Array.prototype.find.call(pop().querySelectorAll('button'), function (b) { return /next|pr.xim/i.test(b.getAttribute('aria-label') || ''); });
+  next.click(); await k.wait();
+  var moved = pop().textContent;
+  out.navigates = moved !== shown;
+  d.querySelector('#pcr-app button[role=combobox]').focus();
+  k.key(d.querySelector('#pcr-app .gds-pop-wrap'), 'Escape'); await k.wait();
+  out.escapeAsksToClose = closes === 1;
+  out.staysOpen = !!pop();
+  out.keepsMonthView = !!pop() && pop().textContent === moved;
+  m.unmount();
+  return out;
+};
+
+window.__tests['dropdownMenuRefClose'] = async function () {
+  var k = overlaysKit(frame('DropdownMenu')), d = k.d, h = k.h, G = k.G, out = {};
+  var ref = k.w.React.createRef();
+  var m = k.mount(h('div', { id: 'dmr-app' }, h(G.DropdownMenu, { ref: ref, label: 'Actions', items: [{ label: 'Edit' }] })));
+  var menu = function () { return d.querySelector('#dmr-app [role=menu]'); };
+  var trg = function () { return d.querySelector('#dmr-app button[aria-haspopup=menu]'); };
+  await k.wait(100);
+  ref.current.open(); await k.wait();
+  out.refOpenMovesFocusIn = !!menu() && menu().contains(d.activeElement);
+  ref.current.close(); await k.wait();
+  out.closed = !menu();
+  out.focusBackOnTrigger = d.activeElement === trg();
+  m.unmount();
+  return out;
+};
+
+window.__tests['notificationCenterRefClose'] = async function () {
+  var k = overlaysKit(frame('NotificationCenter')), d = k.d, h = k.h, G = k.G, out = {};
+  var ref = k.w.React.createRef();
+  var m = k.mount(h('div', { id: 'ncr-app' }, h(G.NotificationCenter, { ref: ref, items: [{ id: 1, title: 'One' }] })));
+  var bell = function () { return d.querySelector('#ncr-app .gds-nc-bell'); };
+  await k.wait(100);
+  ref.current.open(); await k.wait(100);
+  var panel = d.querySelector('#ncr-app [role=dialog]');
+  out.opens = !!panel;
+  out.focusInside = !!panel && panel.contains(d.activeElement);
+  ref.current.close(); await k.wait(100);
+  out.closes = !d.querySelector('#ncr-app [role=dialog]');
+  out.focusBackOnBell = d.activeElement === bell();
+  m.unmount();
+  return out;
+};

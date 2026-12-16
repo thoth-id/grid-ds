@@ -3,7 +3,7 @@
 A page-wide notice at the top of a page or app. For a message inside content, use `Alert`.
 
 - `tone`: `neutral` (default), `info`, `warning`, `danger`. Warning and danger use a tinted background; only the icon carries colour in the other tones. `icon` overrides the glyph.
-- `title`, `children`, `action` (a small Button), `dismissible` with `onDismiss`, `sticky` to keep it at the top of the scroll area.
+- `title`, `children`, `action` (a small Button), `dismissible` with `onClose`, `sticky` to keep it at the top of the scroll area.
 - `warning` and `danger` have `role="alert"`, the others `role="status"`.
 - Text: `extras.banner.dismiss`.
 

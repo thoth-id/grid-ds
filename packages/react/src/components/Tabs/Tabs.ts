@@ -17,7 +17,7 @@ export interface TabsProps {
   items: TabItem[]
   label?: string
   value?: string
-  onChange?: (value: string) => void
+  onValueChange?: (value: string) => void
 }
 
 function Tabs(props: TabsProps): ReactElement {
@@ -27,7 +27,7 @@ function Tabs(props: TabsProps): ReactElement {
     items: itemsProp,
     label,
     value: valueProp,
-    onChange
+    onValueChange
   } = props
   const items = itemsProp || []
   const baseId = useId()
@@ -41,7 +41,7 @@ function Tabs(props: TabsProps): ReactElement {
 
   function pick(nextValue: string): void {
     setValue(nextValue)
-    onChange?.(nextValue)
+    onValueChange?.(nextValue)
   }
 
   const onKeyDown = useRoving(items, value, pick)

@@ -1,10 +1,12 @@
 import { overlayChain, overlayInert, overlayTrap } from '../../../../core/src/focus'
 import { cx } from '../../../../core/src/utils'
-import { useControlled } from '../../shared/hooks'
+import { useOpen, useOpenHandle } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
 import { React, h, useEffect, useId, useRef } from '../../shared/react'
+import type { OpenHandle } from '../../shared/types'
 import type {
+  ForwardedRef,
   KeyboardEvent as ReactKeyboardEvent,
   MouseEvent as ReactMouseEvent,
   PointerEvent as ReactPointerEvent,
@@ -23,11 +25,13 @@ export interface DialogProps {
   defaultOpen?: boolean
   description?: ReactNode
   footer?: ReactNode | ((close: () => void) => ReactNode)
+  /** Controlled state. The dialog asks to change it through `onOpen` and `onClose`. */
   open?: boolean
   title: ReactNode
   trigger?: ReactElement
   width?: number | string
-  onOpenChange?: (open: boolean) => void
+  onClose?: () => void
+  onOpen?: () => void
 }
 
 export interface DialogSideProps extends DialogProps {
@@ -76,26 +80,33 @@ function renderDialogFooter(
   return h('footer', { className: 'gds-dialog-foot' }, content)
 }
 
-function Dialog(props: DialogSideProps): ReactElement {
+function DialogField(props: DialogSideProps, ref: ForwardedRef<OpenHandle>): ReactElement {
   const {
     alert: isAlert,
     children,
-    defaultOpen: defaultOpenProp,
+    defaultOpen,
     description,
     footer,
-    open: openProp,
+    open,
     side,
     title,
     trigger,
     width,
-    onOpenChange
+    onClose: onCloseProp,
+    onOpen: onOpenProp
   } = props
-  const defaultOpen = Boolean(defaultOpenProp)
   const t = useT()
   const autoId = useId()
-  const [isOpen, setOpenRaw] = useControlled(openProp, defaultOpen)
+  const [isOpen, setOpen] = useOpen({
+    defaultOpen,
+    open,
+    onClose: onCloseProp,
+    onOpen: onOpenProp
+  })
   const panelRef = useRef<HTMLDivElement>(null)
   const backRef = useRef<HTMLElement | SVGElement | null>(null)
+
+  useOpenHandle(ref, setOpen)
 
   useEffect(() => {
     const panel = panelRef.current
@@ -121,11 +132,6 @@ function Dialog(props: DialogSideProps): ReactElement {
       backRef.current?.focus()
     }
   }, [isOpen])
-
-  function setOpen(next: boolean): void {
-    setOpenRaw(next)
-    onOpenChange?.(next)
-  }
 
   function onClose(): void {
     setOpen(false)
@@ -210,5 +216,7 @@ function Dialog(props: DialogSideProps): ReactElement {
     )
   )
 }
+
+const Dialog = React.forwardRef<OpenHandle, DialogSideProps>(DialogField)
 
 export { Dialog }

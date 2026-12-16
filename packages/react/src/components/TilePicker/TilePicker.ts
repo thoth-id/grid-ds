@@ -36,14 +36,14 @@ export interface TilePickerRadioProps extends TilePickerBase {
   defaultValue?: string
   type?: 'radio'
   value?: string
-  onChange?: (value: string) => void
+  onValueChange?: (value: string) => void
 }
 
 export interface TilePickerCheckboxProps extends TilePickerBase {
   defaultValue?: string[]
   type: 'checkbox'
   value?: string[]
-  onChange?: (value: string[]) => void
+  onValueChange?: (value: string[]) => void
 }
 
 export type TilePickerProps = TilePickerRadioProps | TilePickerCheckboxProps
@@ -132,7 +132,7 @@ function TilePicker(props: TilePickerProps): ReactElement {
       }
 
       setValue(nextValue)
-      props.onChange?.(nextValue)
+      props.onValueChange?.(nextValue)
 
       return
     }
@@ -142,7 +142,7 @@ function TilePicker(props: TilePickerProps): ReactElement {
     }
 
     setValue(itemValue)
-    props.onChange?.(itemValue)
+    props.onValueChange?.(itemValue)
   }
 
   function onFocus(event: ReactFocusEvent<HTMLDivElement>): void {

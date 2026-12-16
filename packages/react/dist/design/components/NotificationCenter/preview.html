@@ -35,7 +35,7 @@ function App() {
     onRead: function (id) { mark(function (x) { return x.id === id ? Object.assign({}, x, {read: true}) : x; }); },
     onUnread: function (id) { mark(function (x) { return x.id === id ? Object.assign({}, x, {read: false}) : x; }); },
     onReadAll: function () { mark(function (x) { return Object.assign({}, x, {read: true}); }); },
-    onOpen: function () {}, closeOnOpen: false
+    onSelect: function () {}, closeOnSelect: false
   });
   var page = h('div', {className: 'gds-shell-page'}, h('h1', {className: 'gds-h1'}, 'Painel'), h('p', {className: 'gds-text gds-muted', style: {marginTop: 4}}, 'Resumo das vendas e dos pedidos da semana.'));
   if (!G.AppShell) return h('div', {style: {border: '1px solid var(--gds-line)', height: 740}},

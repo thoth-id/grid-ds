@@ -1,3 +1,4 @@
+import * as React from "react";
 import { ButtonHTMLAttributes, CSSProperties, ChangeEventHandler, FocusEventHandler, FormHTMLAttributes, ForwardRefExoticComponent, HTMLAttributes, InputHTMLAttributes, KeyboardEventHandler, MouseEvent, MouseEventHandler, ReactElement, ReactNode, Ref, RefAttributes, RefObject, TextareaHTMLAttributes } from "react";
 import "react-dom";
 declare const STRINGS: readonly [readonly ['spinner.loading', 'Loading', 'Carregando'], readonly ['select.placeholder', 'Select', 'Selecione'], readonly ['calendar.previous', 'Previous month', 'Mês anterior'], readonly ['calendar.next', 'Next month', 'Próximo mês'], readonly ['datePicker.placeholder', 'Pick a date', 'Escolha uma data'], readonly ['datePicker.label', 'Choose a date', 'Escolha uma data'], readonly ['timePicker.label', 'Choose a time', 'Escolha um horário'], readonly ['timePicker.hour', 'Hour', 'Hora'], readonly ['timePicker.minute', 'Min', 'Min'], readonly ['colorPicker.label', 'Choose a colour', 'Escolha uma cor'], readonly ['colorPicker.area', 'Saturation and brightness', 'Saturação e brilho'], readonly ['colorPicker.areaValue', 'Saturation {s}%, brightness {v}%', 'Saturação {s}%, brilho {v}%'], readonly ['colorPicker.hue', 'Hue', 'Matiz'], readonly ['colorPicker.hex', 'Hex', 'Hexadecimal'], readonly ['inputPicker.clear', 'Clear', 'Limpar'], readonly ['dialog.close', 'Close', 'Fechar'], readonly ['combobox.empty', 'No results', 'Nenhum resultado'], readonly ['table.empty', 'Nothing here yet', 'Nada por aqui ainda'], readonly ['table.selectRow', 'Select row', 'Selecionar linha'], readonly ['table.selectAll', 'Select all rows', 'Selecionar todas as linhas'], readonly ['table.resize', 'Resize {name} column', 'Redimensionar a coluna {name}'], readonly ['table.search', 'Search', 'Buscar'], readonly ['table.filters', 'Filters', 'Filtros'], readonly ['table.selected', '{n} selected', '{n} selecionados'], readonly ['table.selected.one', '1 selected', '1 selecionado'], readonly ['table.clear', 'Clear', 'Limpar'], readonly ['breadcrumb.label', 'Breadcrumb', 'Trilha de navegação'], readonly ['command.search', 'Search commands', 'Buscar comandos'], readonly ['command.placeholder', 'Type a command or search', 'Digite um comando ou busque'], readonly ['command.list', 'Commands', 'Comandos'], readonly ['command.empty', 'No results', 'Nenhum resultado'], readonly ['command.dialog', 'Command menu', 'Menu de comandos'], readonly ['toast.region', 'Notifications', 'Notificações'], readonly ['toast.dismiss', 'Dismiss', 'Dispensar'], readonly ['pagination.label', 'Pagination', 'Paginação'], readonly ['pagination.previous', 'Previous page', 'Página anterior'], readonly ['pagination.next', 'Next page', 'Próxima página'], readonly ['otp.label', 'Verification code', 'Código de verificação'], readonly ['otp.character', 'Character {i} of {n}', 'Caractere {i} de {n}'], readonly ['sidebar.label', 'Main', 'Principal'], readonly ['carousel.slide', '{i} of {n}', '{i} de {n}'], readonly ['carousel.previous', 'Previous slide', 'Slide anterior'], readonly ['carousel.next', 'Next slide', 'Próximo slide'], readonly ['sortable.help', 'Press Space to pick up an item, the arrow keys to move it, Space to drop it and Escape to cancel.', 'Pressione Espaço para pegar um item, as setas para movê-lo, Espaço para soltá-lo e Esc para cancelar.'], readonly ['sortable.item', 'sortable item', 'item reordenável'], readonly ['sortable.locked', 'Locked', 'Bloqueado'], readonly ['pad.help', 'Press Enter to trigger. Press Shift+Enter or right-click to select without triggering.', 'Pressione Enter para acionar. Pressione Shift+Enter ou clique com o botão direito para selecionar sem acionar.'], readonly ['pad.progress', '{name} progress', 'Progresso de {name}'], readonly ['hold.help', 'Tap to latch on or off. Hold to keep it on while pressed.', 'Toque para ligar ou desligar. Segure para manter ligado enquanto pressionado.'], readonly ['sortable.reorder', 'Reorder {name}', 'Reordenar {name}'], readonly ['sortable.picked', 'Picked up {name}.', '{name} pego.'], readonly ['sortable.pickedKeyboard', 'Picked up {name}, position {pos} of {n}. Arrow keys move it, Space drops it, Escape cancels.', '{name} pego, posição {pos} de {n}. As setas movem, Espaço solta e Esc cancela.'], readonly ['sortable.moved', 'Moved {name} to position {pos} of {n}.', '{name} movido para a posição {pos} de {n}.'], readonly ['sortable.dropped', '{name} dropped in place.', '{name} solto no mesmo lugar.'], readonly ['sortable.cancelled', 'Move cancelled.', 'Movimento cancelado.'], readonly ['sortable.position', '{name}, position {pos} of {n}.', '{name}, posição {pos} de {n}.'], readonly ['dateRange.placeholder', 'Pick a date range', 'Escolha um período'], readonly ['dateRange.label', 'Choose a date range', 'Escolha um período'], readonly ['dateRange.to', '{start} to {end}', '{start} a {end}'], readonly ['dateRange.today', 'Today', 'Hoje'], readonly ['dateRange.last7', 'Last 7 days', 'Últimos 7 dias'], readonly ['dateRange.last30', 'Last 30 days', 'Últimos 30 dias'], readonly ['dateRange.thisMonth', 'This month', 'Este mês'], readonly ['dateRange.lastMonth', 'Last month', 'Mês passado'], readonly ['stepper.complete', ', completed', ', concluído'], readonly ['stepper.error', ', has an error', ', com erro'], readonly ['fileInput.none', 'No file chosen', 'Nenhum arquivo escolhido'], readonly ['fileInput.count', '{n} files', '{n} arquivos'], readonly ['fileInput.chooseOne', 'Choose file', 'Escolher arquivo'], readonly ['fileInput.chooseMany', 'Choose files', 'Escolher arquivos'], readonly ['fileInput.remove', 'Remove {name}', 'Remover {name}'], readonly ['fileInput.removeAll', 'Remove all files', 'Remover todos os arquivos'], readonly ['fileInput.drop', 'Drop files here or', 'Solte os arquivos aqui ou'], readonly ['fileInput.browse', 'browse', 'procure'], readonly ['fileInput.list', 'Selected files', 'Arquivos selecionados'], readonly ['avatar.label', 'Avatar', 'Avatar'], readonly ['fileInput.uploaded', 'Uploaded', 'Enviado'], readonly ['fileInput.failed', 'Failed', 'Falhou'], readonly ['fileInput.uploading', 'Uploading {name}', 'Enviando {name}'], readonly ['fileInput.rejectType', '{name}: file type not accepted', '{name}: tipo de arquivo não aceito'], readonly ['fileInput.rejectSize', '{name}: larger than {size}', '{name}: maior que {size}'], readonly ['fileInput.rejectOne', '{name}: only one file is allowed', '{name}: só é permitido um arquivo'], readonly ['fileInput.rejectLimit', '{name}: limit of {n} files reached', '{name}: limite de {n} arquivos atingido'], readonly ['photo.take', 'Take photo', 'Tirar foto'], readonly ['photo.capture', 'Capture', 'Capturar'], readonly ['photo.use', 'Use photo', 'Usar foto'], readonly ['photo.retake', 'Retake', 'Tirar outra'], readonly ['photo.remove', 'Remove photo', 'Remover foto'], readonly ['photo.cancel', 'Cancel', 'Cancelar'], readonly ['photo.switch', 'Camera', 'Câmera'], readonly ['photo.camera', 'Camera {n}', 'Câmera {n}'], readonly ['photo.alt', 'Photo taken', 'Foto tirada'], readonly ['photo.starting', 'Starting camera', 'Iniciando a câmera'], readonly ['photo.denied', 'Camera access is blocked. Allow it in the browser settings and try again.', 'O acesso à câmera está bloqueado. Permita nas configurações do navegador e tente de novo.'], readonly ['photo.busy', 'The camera is in use by another app. Close it and try again.', 'A câmera está em uso por outro aplicativo. Feche-o e tente de novo.'], readonly ['photo.noCamera', 'No camera was found on this device.', 'Nenhuma câmera foi encontrada neste dispositivo.'], readonly ['photo.insecure', 'The camera needs a secure connection (HTTPS).', 'A câmera precisa de uma conexão segura (HTTPS).'], readonly ['photo.gone', 'That camera is not available.', 'Essa câmera não está disponível.'], readonly ['photo.failed', 'Could not take the photo. Try again.', 'Não foi possível tirar a foto. Tente de novo.'], readonly ['download.label', 'Download', 'Baixar'], readonly ['download.progress', 'Downloading {n}%', 'Baixando {n}%'], readonly ['download.done', 'Downloaded', 'Baixado'], readonly ['download.retry', 'Retry', 'Tentar de novo'], readonly ['download.failed', 'Download failed', 'Falha no download'], readonly ['numberInput.decrease', 'Decrease', 'Diminuir'], readonly ['numberInput.increase', 'Increase', 'Aumentar'], readonly ['input.showPassword', 'Show password', 'Mostrar senha'], readonly ['input.clearSearch', 'Clear search', 'Limpar busca'], readonly ['input.invalidEmail', 'Enter a valid email address.', 'Informe um e-mail válido.'], readonly ['input.invalidUrl', 'Enter a valid URL, such as https://example.com.', 'Informe uma URL válida, como https://exemplo.com.'], readonly ['multiSelect.remove', 'Remove {name}', 'Remover {name}'], readonly ['multiSelect.added', 'Added {name}', '{name} adicionado'], readonly ['multiSelect.removed', 'Removed {name}', '{name} removido'], readonly ['multiSelect.create', 'Create "{name}"', 'Criar "{name}"'], readonly ['multiSelect.empty', 'No results', 'Nenhum resultado'], readonly ['kanban.help', 'Press Space to pick up a card, Up and Down to move it in the column, Left and Right to move it to another column, Space to drop it and Escape to cancel.', 'Pressione Espaço para pegar um cartão, as setas para cima e para baixo para movê-lo na coluna, as setas para a esquerda e para a direita para mudá-lo de coluna, Espaço para soltá-lo e Esc para cancelar.'], readonly ['kanban.card', 'sortable card', 'cartão reordenável'], readonly ['kanban.cards', '{title} cards', 'Cartões de {title}'], readonly ['kanban.move', 'Move {name}', 'Mover {name}'], readonly ['kanban.moved', 'Moved {name} to {column}, position {pos} of {n}.', '{name} movido para {column}, posição {pos} de {n}.'], readonly ['kanban.pickedKeyboard', 'Picked up {name} from {column}, position {pos} of {n}. Arrow keys move it, Space drops it, Escape cancels.', '{name} pego em {column}, posição {pos} de {n}. As setas movem, Espaço solta e Esc cancela.'], readonly ['kanban.position', '{name}, {column}, position {pos} of {n}.', '{name}, {column}, posição {pos} de {n}.'], readonly ['kanban.overLimit', ', over the limit', ', acima do limite'], readonly ['kanban.empty', 'No cards. Drop one here.', 'Nenhum cartão. Solte um aqui.'], readonly ['flow.label', 'Flow graph', 'Diagrama de fluxo'], readonly ['flow.cleared', 'Selection cleared', 'Seleção removida'], readonly ['flow.selected', '{title} selected.', '{title} selecionado.'], readonly ['flow.selectedIn', '{title}, {column} selected.', '{title}, {column}, selecionado.'], readonly ['flow.fedBy', 'Fed by {list}.', 'Recebe de {list}.'], readonly ['flow.noInputs', 'No inputs.', 'Sem entradas.'], readonly ['flow.feeds', 'Feeds {list}.', 'Alimenta {list}.'], readonly ['flow.noOutputs', 'No outputs.', 'Sem saídas.'], readonly ['charts.value', 'Value', 'Valor'], readonly ['charts.noData', 'No data', 'Sem dados'], readonly ['charts.category', 'Category', 'Categoria'], readonly ['charts.point', 'Point', 'Ponto'], readonly ['charts.bar', 'Bar chart', 'Gráfico de barras'], readonly ['charts.line', 'Line chart', 'Gráfico de linhas'], readonly ['charts.and', 'and', 'e'], readonly ['charts.sparkline', '{n} points, last {last}, lowest {lowest}, highest {highest}', '{n} pontos, último {last}, menor {lowest}, maior {highest}'], readonly ['charts.sparkline.one', '1 point, last {last}, lowest {lowest}, highest {highest}', '1 ponto, último {last}, menor {lowest}, maior {highest}'], readonly ['charts.barSummary', '{label}. {n} categories', '{label}. {n} categorias'], readonly ['charts.barSummary.one', '{label}. 1 category', '{label}. 1 categoria'], readonly ['charts.barSummaryMulti', '{label}. {n} categories, {names}', '{label}. {n} categorias, {names}'], readonly ['charts.barSummaryMulti.one', '{label}. 1 category, {names}', '{label}. 1 categoria, {names}'], readonly ['charts.barValues', '{label} values', 'Valores de {label}'], readonly ['charts.linePoints', '{label} points', 'Pontos de {label}'], readonly ['charts.lineSummary', '{label}. {count} series, {n} points from {from} to {to}', '{label}. {count} série, {n} pontos de {from} a {to}'], readonly ['charts.lineSummary.one', '{label}. {count} series, 1 point from {from} to {to}', '{label}. {count} série, 1 ponto de {from} a {to}'], readonly ['charts.lineSummaryMulti', '{label}. {count} series ({names}), {n} points from {from} to {to}', '{label}. {count} séries ({names}), {n} pontos de {from} a {to}'], readonly ['charts.lineSummaryMulti.one', '{label}. {count} series ({names}), 1 point from {from} to {to}', '{label}. {count} séries ({names}), 1 ponto de {from} a {to}'], readonly ['audio.left', 'L', 'E'], readonly ['audio.right', 'R', 'D'], readonly ['audio.center', 'C', 'C'], readonly ['meter.label', 'Level', 'Nível'], readonly ['meter.clip', '{label} clip indicator', 'Indicador de clipping de {label}'], readonly ['meter.clipped', '{label} clipped, reset', '{label} em clipping, redefinir'], readonly ['fader.label', 'Fader', 'Fader'], readonly ['fader.level', '{label} level', 'Nível de {label}'], readonly ['fader.volume', 'Volume', 'Volume'], readonly ['strip.pan', 'Pan', 'Pan'], readonly ['strip.panOf', '{name} pan', 'Pan de {name}'], readonly ['strip.volume', '{name} volume', 'Volume de {name}'], readonly ['strip.level', '{name} level', 'Nível de {name}'], readonly ['strip.switches', '{name} switches', 'Controles de {name}'], readonly ['strip.mute', 'Mute {name}', 'Silenciar {name}'], readonly ['strip.solo', 'Solo {name}', 'Solo em {name}'], readonly ['strip.muteShort', 'M', 'M'], readonly ['strip.soloShort', 'S', 'S'], readonly ['smx.send', '{row} to {column}', '{row} para {column}'], readonly ['smx.hide', 'Hide {column}', 'Ocultar {column}'], readonly ['smx.show', 'Show {column}', 'Mostrar {column}'], readonly ['smx.master', 'Master', 'Master'], readonly ['smx.masterOf', '{column} {master}', '{master} de {column}'], readonly ['smx.source', 'Source', 'Origem'], readonly ['spectrum.label', 'Spectrum', 'Espectro'], readonly ['spectrum.none', 'no signal', 'sem sinal'], readonly ['spectrum.peak', 'peak {freq} at {level}', 'pico de {freq} a {level}'], readonly ['spectrum.summary', '{label}, {summary}', '{label}, {summary}'], readonly ['waveform.label', 'Playhead', 'Posição de reprodução'], readonly ['waveform.value', '{time} of {total}', '{time} de {total}'], readonly ['waveform.valueSelection', '{time} of {total}, selection {start} to {end}', '{time} de {total}, seleção de {start} a {end}'], readonly ['waveform.range', '{start} to {end}', '{start} a {end}'], readonly ['transport.label', 'Transport', 'Transporte'], readonly ['transport.back', 'Back', 'Voltar'], readonly ['transport.play', 'Play', 'Reproduzir'], readonly ['transport.pause', 'Pause', 'Pausar'], readonly ['transport.stop', 'Stop', 'Parar'], readonly ['transport.record', 'Record', 'Gravar'], readonly ['transport.forward', 'Forward', 'Avançar'], readonly ['transport.loop', 'Loop', 'Repetir'], readonly ['transport.position', 'Position', 'Posição'], readonly ['xy.pan', 'Pan', 'Pan'], readonly ['xy.send', 'Send', 'Envio'], readonly ['xy.label', '{x} and {y}', '{x} e {y}'], readonly ['resizable.resize', 'Resize {name}', 'Redimensionar {name}'], readonly ['resizable.resizePanels', 'Resize panels', 'Redimensionar painéis'], readonly ['navigationMenu.label', 'Main', 'Principal'], readonly ['appShell.menu', 'Menu', 'Menu'], readonly ['appShell.openMenu', 'Open menu', 'Abrir menu'], readonly ['br.cpf.invalid', 'Invalid CPF', 'CPF inválido'], readonly ['br.cnpj.invalid', 'Invalid CNPJ', 'CNPJ inválido'], readonly ['br.phone.invalid', 'Invalid phone number', 'Telefone inválido'], readonly ['br.cep.invalid', 'Invalid CEP', 'CEP inválido'], readonly ['mobile.back', 'Back', 'Voltar'], readonly ['mobile.tabbar.label', 'Main navigation', 'Navegação principal'], readonly ['mobile.sheet.resize', 'Resize sheet', 'Redimensionar painel'], readonly ['mobile.sheet.close', 'Close', 'Fechar'], readonly ['mobile.action.cancel', 'Cancel', 'Cancelar'], readonly ['extras.alertDialog.error', 'Something went wrong. Try again.', 'Algo deu errado. Tente novamente.'], readonly ['extras.alertDialog.cancel', 'Cancel', 'Cancelar'], readonly ['extras.alertDialog.confirm', 'Confirm', 'Confirmar'], readonly ['extras.stat.up', 'Up', 'Subiu'], readonly ['extras.stat.down', 'Down', 'Caiu'], readonly ['extras.stat.flat', 'No change', 'Sem variação'], readonly ['extras.timeline.status.success', 'Completed', 'Concluído'], readonly ['extras.timeline.status.warning', 'Needs attention', 'Requer atenção'], readonly ['extras.timeline.status.danger', 'Failed', 'Falhou'], readonly ['extras.timeline.status.current', 'Current', 'Atual'], readonly ['extras.timeline.showLess', 'Show less', 'Mostrar menos'], readonly ['extras.timeline.showMore', 'Show more', 'Mostrar mais'], readonly ['extras.chat.sent', 'Sent', 'Enviada'], readonly ['extras.chat.delivered', 'Delivered', 'Entregue'], readonly ['extras.chat.read', 'Read', 'Lida'], readonly ['extras.chat.newMessage', 'New message from {author}', 'Nova mensagem de {author}'], readonly ['extras.chat.today', 'Today', 'Hoje'], readonly ['extras.chat.yesterday', 'Yesterday', 'Ontem'], readonly ['extras.chat.messages', 'Messages', 'Mensagens'], readonly ['extras.chat.attach', 'Attach file', 'Anexar arquivo'], readonly ['extras.chat.placeholder', 'Write a message', 'Escreva uma mensagem'], readonly ['extras.chat.message', 'Message', 'Mensagem'], readonly ['extras.chat.send', 'Send', 'Enviar'], readonly ['extras.code.copied', 'Copied', 'Copiado'], readonly ['extras.code.copy', 'Copy', 'Copiar'], readonly ['extras.code.label', 'Code', 'Código'], readonly ['extras.banner.dismiss', 'Dismiss', 'Dispensar'], readonly ['pix.qr.label', 'QR code', 'QR Code do Pix'], readonly ['pix.qr.error', 'Could not draw the QR code', 'Não foi possível desenhar o QR Code'], readonly ['pix.title', 'Pay with Pix', 'Pagar com Pix'], readonly ['pix.amount', 'Amount to pay', 'Valor a pagar'], readonly ['pix.expiresIn', 'Expires in', 'Expira em'], readonly ['pix.waiting', 'Waiting for payment', 'Aguardando o pagamento'], readonly ['pix.paid', 'Payment received', 'Pagamento recebido'], readonly ['pix.paidHint', 'Your Pix payment was confirmed.', 'Seu pagamento via Pix foi confirmado.'], readonly ['pix.expired', 'This code expired', 'Este código expirou'], readonly ['pix.expiredHint', 'Generate a new code to pay with Pix.', 'Gere um novo código para pagar com Pix.'], readonly ['pix.regenerate', 'Generate new code', 'Gerar novo código'], readonly ['pix.code.label', 'Pix copy and paste code', 'Pix copia e cola'], readonly ['pix.copy', 'Copy', 'Copiar'], readonly ['pix.copied', 'Copied', 'Copiado'], readonly ['pix.steps.title', 'How to pay', 'Como pagar'], readonly ['pix.step1', 'Open your bank app and choose Pix.', 'Abra o app do seu banco e escolha Pix.'], readonly ['pix.step2', 'Scan the QR code, or choose Pix copy and paste and paste the code.', 'Escaneie o QR Code ou escolha Pix copia e cola e cole o código.'], readonly ['pix.step3', 'Check the amount and confirm the payment.', 'Confira o valor e confirme o pagamento.'], readonly ['pix.error', 'Could not build the Pix code', 'Não foi possível gerar o código Pix'], readonly ['pwa.install.title', 'Install the app', 'Instalar o app'], readonly ['pwa.install.titleNamed', 'Install {name}', 'Instalar {name}'], readonly ['pwa.install.body', 'Add it to your home screen for quicker access and a full-screen view.', 'Adicione à tela inicial para abrir mais rápido e em tela cheia.'], readonly ['pwa.install.button', 'Install', 'Instalar'], readonly ['pwa.install.dismiss', 'Dismiss', 'Dispensar'], readonly ['pwa.install.ios.title', 'Install on your iPhone', 'Instalar no iPhone'], readonly ['pwa.install.ios.step1', 'Tap the Share button in the browser bar.', 'Toque no botão Compartilhar na barra do navegador.'], readonly ['pwa.install.ios.step2', 'Choose Add to Home Screen.', 'Escolha Adicionar à Tela de Início.'], readonly ['pwa.install.ios.step3', 'Tap Add.', 'Toque em Adicionar.'], readonly ['pwa.notify.title', 'Stay up to date', 'Fique por dentro'], readonly ['pwa.notify.body', 'Get a notice when something needs your attention. You can turn it off at any time.', 'Receba um aviso quando algo precisar da sua atenção. Você pode desativar quando quiser.'], readonly ['pwa.notify.enable', 'Turn on', 'Ativar'], readonly ['pwa.notify.later', 'Not now', 'Agora não'], readonly ['pwa.notify.error', 'Could not turn on notifications. Try again.', 'Não foi possível ativar as notificações. Tente de novo.'], readonly ['pwa.notify.granted.title', 'Notifications are on', 'Notificações ativadas'], readonly ['pwa.notify.granted.body', 'You will get notices on this device.', 'Você receberá avisos neste aparelho.'], readonly ['pwa.notify.denied.title', 'Notifications are blocked', 'Notificações bloqueadas'], readonly ['pwa.notify.denied.body', 'To turn them back on, change the permission in your settings.', 'Para ativar de novo, altere a permissão nos ajustes.'], readonly ['pwa.notify.denied.ios', 'Open Settings, find this app, tap Notifications and allow them.', 'Abra Ajustes, encontre este app, toque em Notificações e permita.'], readonly ['pwa.notify.denied.android', 'Open Android Settings, Apps, this app, Notifications, and allow them. In the browser, use the lock icon next to the address.', 'Abra Ajustes do Android, Apps, este app, Notificações, e permita. No navegador, use o cadeado ao lado do endereço.'], readonly ['pwa.notify.denied.desktop', 'Click the lock icon next to the address and set Notifications to Allow.', 'Clique no cadeado ao lado do endereço e defina Notificações como Permitir.'], readonly ['pwa.notify.unsupported.title', 'Notifications are not available', 'Notificações indisponíveis'], readonly ['pwa.notify.unsupported.body', 'This browser cannot show notifications. Try Chrome, Edge, Firefox or Safari.', 'Este navegador não consegue exibir notificações. Tente Chrome, Edge, Firefox ou Safari.'], readonly ['pwa.notify.install.title', 'Install the app first', 'Instale o app primeiro'], readonly ['pwa.notify.install.body', 'On iPhone and iPad, notifications only work after you add the app to your home screen. Tap Share, then Add to Home Screen, and open it from there.', 'No iPhone e no iPad, as notificações só funcionam depois de adicionar o app à tela de início. Toque em Compartilhar, depois em Adicionar à Tela de Início, e abra por lá.'], readonly ['notify.title', 'Notifications', 'Notificações'], readonly ['notify.bell.unread', 'Notifications, {n} unread', 'Notificações, {n} não lidas'], readonly ['notify.bell.unread.one', 'Notifications, 1 unread', 'Notificações, 1 não lida'], readonly ['notify.unread', '{n} unread', '{n} não lidas'], readonly ['notify.unread.one', '1 unread', '1 não lida'], readonly ['notify.markAll', 'Mark all as read', 'Marcar todas como lidas'], readonly ['notify.filter.label', 'Filter notifications', 'Filtrar notificações'], readonly ['notify.filter.all', 'All', 'Todas'], readonly ['notify.filter.unread', 'Unread', 'Não lidas'], readonly ['notify.today', 'Today', 'Hoje'], readonly ['notify.yesterday', 'Yesterday', 'Ontem'], readonly ['notify.markRead', 'Mark as read', 'Marcar como lida'], readonly ['notify.markUnread', 'Mark as unread', 'Marcar como não lida'], readonly ['notify.unreadItem', 'Unread', 'Não lida'], readonly ['notify.empty.title', 'You are all caught up', 'Tudo em dia'], readonly ['notify.empty.desc', 'New notifications will show up here.', 'As novas notificações aparecerão aqui.'], readonly ['notify.emptyUnread.title', 'No unread notifications', 'Nenhuma notificação não lida'], readonly ['notify.emptyUnread.desc', 'Switch to All to see earlier ones.', 'Mude para Todas para ver as anteriores.'], readonly ['notify.loadMore', 'Load more', 'Carregar mais'], readonly ['notify.loading', 'Loading notifications', 'Carregando notificações'], readonly ['notify.new', '{n} new notifications', '{n} novas notificações'], readonly ['notify.new.one', '1 new notification', '1 nova notificação'], readonly ['form.required', 'This field is required', 'Este campo é obrigatório'], readonly ['form.minLength', 'Enter at least {n} characters', 'Digite pelo menos {n} caracteres'], readonly ['form.maxLength', 'Enter at most {n} characters', 'Digite no máximo {n} caracteres'], readonly ['form.min', 'Enter {n} or more', 'Digite {n} ou mais'], readonly ['form.max', 'Enter {n} or less', 'Digite {n} ou menos'], readonly ['form.pattern', 'Invalid format', 'Formato inválido'], readonly ['form.email', 'Enter a valid email address', 'Digite um e-mail válido'], readonly ['form.invalid', 'Invalid value', 'Valor inválido'], readonly ['form.checking', 'Checking...', 'Verificando...'], readonly ['form.summary.title', 'Fix {n} errors to continue', 'Corrija {n} erros para continuar'], readonly ['form.summary.title.one', 'Fix 1 error to continue', 'Corrija 1 erro para continuar'], readonly ['form.error.generic', 'Could not send the form. Try again.', 'Não foi possível enviar o formulário. Tente novamente.'], readonly ['form.submit', 'Submit', 'Enviar'], readonly ['form.reset', 'Reset', 'Limpar'], readonly ['schedule.today', 'Today', 'Hoje'], readonly ['schedule.previous', 'Previous', 'Anterior'], readonly ['schedule.next', 'Next', 'Próximo'], readonly ['schedule.day', 'Day', 'Dia'], readonly ['schedule.week', 'Week', 'Semana'], readonly ['schedule.month', 'Month', 'Mês'], readonly ['schedule.agenda', 'Agenda', 'Agenda'], readonly ['schedule.view', 'View', 'Visualização'], readonly ['schedule.toolbar', 'Calendar navigation', 'Navegação do calendário'], readonly ['schedule.allDay', 'All day', 'Dia inteiro'], readonly ['schedule.pending', 'Pending', 'Pendente'], readonly ['schedule.confirmed', 'Confirmed', 'Confirmado'], readonly ['schedule.cancelled', 'Cancelled', 'Cancelado'], readonly ['schedule.more', '+{n} more', '+{n} mais'], readonly ['schedule.loadMore', 'Load more', 'Carregar mais'], readonly ['schedule.empty', 'No events', 'Nenhum compromisso'], readonly ['schedule.help', 'Use the arrow keys to move between events and Enter to open one. Alt and arrows move an event, Shift, Alt and up or down arrows change its end.', 'Use as setas para mover entre os eventos e Enter para abrir um. Alt e setas movem o evento; Shift, Alt e setas para cima ou para baixo mudam o fim.'], readonly ['schedule.changed', '{title} changed to {when}', '{title} alterado para {when}'], readonly ['schedule.events', '{n} events', '{n} compromissos'], readonly ['schedule.events.one', '1 event', '1 compromisso'], readonly ['schedule.weekLabel', 'Week schedule', 'Agenda da semana'], readonly ['schedule.dayLabel', 'Day schedule', 'Agenda do dia'], readonly ['schedule.monthLabel', 'Month calendar', 'Calendário do mês'], readonly ['schedule.agendaLabel', 'Agenda', 'Compromissos']];
@@ -244,21 +245,29 @@ interface AccordionMultipleProps extends AccordionBaseProps {
   defaultValue?: string[];
   type: 'multiple';
   value?: string[];
-  onChange?: (value: string[]) => void;
+  onValueChange?: (value: string[]) => void;
 }
 interface AccordionSingleProps extends AccordionBaseProps {
   defaultValue?: string | null;
   type?: 'single';
   value?: string | null;
-  onChange?: (value: string | null) => void;
+  onValueChange?: (value: string | null) => void;
 }
 type AccordionProps = AccordionMultipleProps | AccordionSingleProps;
 declare function Accordion(props: AccordionProps): ReactElement;
+/** Colour meaning of an action: only `danger` for what cannot be undone */
+type ActionTone = 'neutral' | 'danger';
+type Tone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
+/** What `ref.current` gives on a component that opens and closes */
+interface OpenHandle {
+  close: () => void;
+  open: () => void;
+}
 interface ActionSheetAction {
   disabled?: boolean;
   icon?: IconName;
   label: string;
-  tone?: 'default' | 'danger';
+  tone?: ActionTone;
   onSelect?: () => void;
 }
 interface ActionSheetProps {
@@ -269,14 +278,15 @@ interface ActionSheetProps {
   defaultOpen?: boolean;
   description?: ReactNode;
   label?: string;
+  /** Controlled state. The sheet asks to change it through `onOpen` and `onClose`. */
   open?: boolean;
   title?: string;
   trigger?: ReactElement;
-  onOpenChange?: (open: boolean) => void;
+  onClose?: () => void;
+  onOpen?: () => void;
   onSelect?: (action: ActionSheetAction) => void;
 }
-declare function ActionSheet(props: ActionSheetProps): ReactElement;
-type Tone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
+declare const ActionSheet: React.ForwardRefExoticComponent<ActionSheetProps & React.RefAttributes<OpenHandle>>;
 type TableAlign = 'center' | 'left' | 'right';
 type RowId = string | number;
 type TableFilterValue = string | string[] | null;
@@ -406,10 +416,10 @@ interface ScheduleGridProps {
   workEnd?: number;
   /** Hours outside workStart and workEnd are shaded. */
   workStart?: number;
-  /** An event was dragged or resized. Update `events` to keep it. */
-  onChange?: (event: ScheduleEvent, change: ScheduleChange) => void;
   /** Drag over empty slots. */
   onCreate?: (start: string, end: string, resourceId?: RowId) => void;
+  /** An event was dragged or resized. Update `events` to keep it. */
+  onEventChange?: (event: ScheduleEvent, change: ScheduleChange) => void;
   /** Click or Enter on an event. */
   onOpen?: (event: ScheduleEvent) => void;
   /** Click on an empty slot. resourceId is the DayView column. */
@@ -455,14 +465,16 @@ interface AlertDialogProps {
   defaultOpen?: boolean;
   description: ReactNode;
   destructive?: boolean;
+  /** Controlled state. The dialog asks to change it through `onOpen` and `onClose`. */
   open?: boolean;
   title: ReactNode;
   trigger?: ReactElement;
   width?: number | string;
   onAction?: () => void | Promise<unknown>;
-  onOpenChange?: (open: boolean) => void;
+  onClose?: () => void;
+  onOpen?: () => void;
 }
-declare function AlertDialog(props: AlertDialogProps): ReactElement;
+declare const AlertDialog: React.ForwardRefExoticComponent<AlertDialogProps & React.RefAttributes<OpenHandle>>;
 interface AppBarAction {
   icon: IconName;
   label: string;
@@ -549,7 +561,7 @@ interface BannerProps {
   sticky?: boolean;
   title?: ReactNode;
   tone?: BannerTone;
-  onDismiss?: () => void;
+  onClose?: () => void;
 }
 declare function Banner(props: BannerProps): ReactElement | null;
 type ChartThresholdTone = 'danger' | 'success' | 'warning';
@@ -587,6 +599,7 @@ interface BottomSheetProps {
   footer?: BottomSheetSlot;
   hideClose?: boolean;
   label?: string;
+  /** Controlled state. The sheet asks to change it through `onOpen` and `onClose`. */
   open?: boolean;
   /** Adds padding to the body. */
   padded?: boolean;
@@ -594,17 +607,20 @@ interface BottomSheetProps {
   snapPoints?: Array<string | number>;
   title?: string;
   trigger?: ReactElement;
-  onOpenChange?: (open: boolean) => void;
+  onClose?: () => void;
+  onOpen?: () => void;
   onSnapChange?: (index: number) => void;
 }
 type BottomSheetSlot = ReactNode | ((close: () => void) => ReactNode);
-declare function BottomSheet(props: BottomSheetProps): ReactElement;
+declare const BottomSheet: React.ForwardRefExoticComponent<BottomSheetProps & React.RefAttributes<OpenHandle>>;
 type ButtonSize = 'sm' | 'md' | 'lg';
-type ButtonVariant = 'danger' | 'ghost' | 'primary' | 'secondary';
+type ButtonVariant = 'ghost' | 'primary' | 'secondary';
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon?: IconName;
   loading?: boolean;
   size?: ButtonSize;
+  /** `danger` only for actions that cannot be undone */
+  tone?: ActionTone;
   variant?: ButtonVariant;
 }
 declare function Button(props: ButtonProps): ReactElement;
@@ -618,7 +634,7 @@ interface CalendarProps {
   min?: string;
   value?: string;
   weekStart?: CalendarWeekStart;
-  onChange?: (value: string) => void;
+  onValueChange?: (value: string) => void;
 }
 declare function CalendarBox(props: CalendarProps): ReactElement;
 interface CardProps {
@@ -708,8 +724,8 @@ interface ChatComposerProps {
   textareaRef?: Ref<HTMLTextAreaElement>;
   value?: string;
   onAttach?: () => void;
-  onChange?: (value: string) => void;
   onSend?: (text: string) => void;
+  onValueChange?: (value: string) => void;
 }
 interface ChatComposerSlotProps {
   children?: ReactNode;
@@ -821,20 +837,22 @@ interface CommandProps {
 interface CommandDialogProps extends CommandProps {
   defaultOpen?: boolean;
   hotkey?: string;
+  /** Controlled state. The dialog asks to change it through `onOpen` and `onClose`. */
   open?: boolean;
-  onOpenChange?: (open: boolean) => void;
+  onClose?: () => void;
+  onOpen?: () => void;
 }
 interface CommandContentProps extends CommandProps {
   onClose?: () => void;
 }
 declare function Command(props: CommandContentProps): ReactElement;
-declare function CommandDialog(props: CommandDialogProps): ReactElement | null;
+declare const CommandDialog: React.ForwardRefExoticComponent<CommandDialogProps & React.RefAttributes<OpenHandle>>;
 interface MenuAction {
-  danger?: boolean;
   disabled?: boolean;
   icon?: IconName;
   label: string;
   shortcut?: string;
+  tone?: ActionTone;
   type?: undefined;
   onSelect?: () => void;
 }
@@ -879,16 +897,18 @@ interface DialogProps {
   defaultOpen?: boolean;
   description?: ReactNode;
   footer?: ReactNode | ((close: () => void) => ReactNode);
+  /** Controlled state. The dialog asks to change it through `onOpen` and `onClose`. */
   open?: boolean;
   title: ReactNode;
   trigger?: ReactElement;
   width?: number | string;
-  onOpenChange?: (open: boolean) => void;
+  onClose?: () => void;
+  onOpen?: () => void;
 }
 interface DialogSideProps extends DialogProps {
   side?: DialogSide;
 }
-declare function Dialog(props: DialogSideProps): ReactElement;
+declare const Dialog: React.ForwardRefExoticComponent<DialogSideProps & React.RefAttributes<OpenHandle>>;
 interface DownloadButtonProps {
   /** Idle label, default "Download" */
   children?: ReactNode;
@@ -903,6 +923,7 @@ interface DownloadButtonProps {
   size?: ButtonProps['size'];
   /** Shown beside the label, e.g. "PDF, 1.2 MB" */
   sizeLabel?: string;
+  tone?: ButtonProps['tone'];
   variant?: ButtonProps['variant'];
   /**
    * Resolve with a Blob or a URL to save it, or with nothing if you saved it yourself.
@@ -918,10 +939,15 @@ interface DropdownMenuProps {
   icon?: IconName;
   items: MenuItem[];
   label?: string;
+  /** Controlled state. The menu asks to change it through `onOpen` and `onClose`. */
+  open?: boolean;
   size?: ButtonProps['size'];
+  tone?: ButtonProps['tone'];
   variant?: ButtonProps['variant'];
+  onClose?: () => void;
+  onOpen?: () => void;
 }
-declare function DropdownMenu(props: DropdownMenuProps): ReactElement;
+declare const DropdownMenu: React.ForwardRefExoticComponent<DropdownMenuProps & React.RefAttributes<OpenHandle>>;
 interface EmptyStateProps {
   action?: ReactNode;
   className?: string;
@@ -950,7 +976,7 @@ interface FaderProps {
   ticks?: number[];
   unit?: 'db' | 'percent';
   value?: number;
-  onChange?: (value: number) => void;
+  onValueChange?: (value: number) => void;
 }
 declare function Fader(props: FaderProps): ReactElement;
 type FlowTone = 'danger' | 'ink' | 'muted' | 'quiet' | 'success' | 'warning';
@@ -1091,7 +1117,11 @@ interface InputSelectListOwnProps extends InputAffixProps {
   /** Opens the list at first render, for previews and docs */
   defaultOpen?: boolean;
   native?: false;
+  /** Controlled state. The list asks to change it through `onOpen` and `onClose`. */
+  open?: boolean;
   options: InputOption[];
+  onClose?: () => void;
+  onOpen?: () => void;
 }
 interface InputSelectNativeOwnProps extends InputAffixProps {
   native: true;
@@ -1126,8 +1156,12 @@ type InputChoiceProps = InputBaseProps<string | null, HTMLInputElement, InputCho
 declare const InputChoice: InputComponent<InputChoiceProps, HTMLInputElement>;
 interface InputColorOwnProps extends InputAffixProps {
   defaultOpen?: boolean;
+  /** Controlled state. The popover asks to change it through `onOpen` and `onClose`. */
+  open?: boolean;
   /** Swatches in the popover, as #rrggbb. 8 fit one row. */
   presets?: string[];
+  onClose?: () => void;
+  onOpen?: () => void;
 }
 type InputColorProps = InputBaseProps<string, HTMLButtonElement, InputColorOwnProps>;
 declare const InputColor: InputComponent<InputColorProps, HTMLButtonElement>;
@@ -1138,7 +1172,11 @@ interface InputComboboxOwnProps extends InputAffixProps {
   defaultQuery?: string;
   /** Shown when the search finds nothing. Default "No results" */
   emptyText?: string;
+  /** Controlled state. The list asks to change it through `onOpen` and `onClose`. */
+  open?: boolean;
   options: InputOption[];
+  onClose?: () => void;
+  onOpen?: () => void;
 }
 type InputComboboxProps = InputBaseProps<string | null, HTMLInputElement, InputComboboxOwnProps, InputTextNative>;
 declare const InputCombobox: InputComponent<InputComboboxProps, HTMLInputElement>;
@@ -1150,8 +1188,12 @@ interface InputDateOwnProps extends InputAffixProps {
   max?: string;
   /** ISO date, YYYY-MM-DD */
   min?: string;
+  /** Controlled state. The popover asks to change it through `onOpen` and `onClose`. */
+  open?: boolean;
   /** 0 = Sunday, 1 = Monday */
   weekStart?: CalendarWeekStart;
+  onClose?: () => void;
+  onOpen?: () => void;
 }
 type InputDateProps = InputBaseProps<string | null, HTMLButtonElement, InputDateOwnProps>;
 declare const InputDate: InputComponent<InputDateProps, HTMLButtonElement>;
@@ -1173,10 +1215,14 @@ interface InputDateRangeOwnProps extends InputAffixProps {
   max?: string;
   /** ISO date, YYYY-MM-DD */
   min?: string;
+  /** Controlled state. The popover asks to change it through `onOpen` and `onClose`. */
+  open?: boolean;
   /** Quick ranges listed beside the calendars. Pass false to hide them. */
   presets?: DateRangePreset[] | false;
   /** 0 = Sunday, 1 = Monday */
   weekStart?: CalendarWeekStart;
+  onClose?: () => void;
+  onOpen?: () => void;
 }
 type InputDateRangeProps = InputBaseProps<DateRange | null, HTMLButtonElement, InputDateRangeOwnProps>;
 declare const InputDateRange: InputComponent<InputDateRangeProps, HTMLButtonElement>;
@@ -1256,7 +1302,11 @@ interface InputMultiSelectOwnProps {
   emptyText?: string;
   /** Most values that can be selected */
   max?: number;
+  /** Controlled state. The list asks to change it through `onOpen` and `onClose`. */
+  open?: boolean;
   options: InputOption[];
+  onClose?: () => void;
+  onOpen?: () => void;
 }
 type InputMultiSelectProps = InputBaseProps<string[], HTMLInputElement, InputMultiSelectOwnProps, InputTextNative>;
 declare const InputMultiSelect: InputComponent<InputMultiSelectProps, HTMLInputElement>;
@@ -1376,8 +1426,12 @@ interface InputTimeOwnProps extends InputAffixProps {
   /** 24-hour HH:mm */
   min?: string;
   minuteLabel?: string;
+  /** Controlled state. The popover asks to change it through `onOpen` and `onClose`. */
+  open?: boolean;
   /** Minute step, default 15 */
   step?: number;
+  onClose?: () => void;
+  onOpen?: () => void;
 }
 type InputTimeProps = InputBaseProps<string | null, HTMLButtonElement, InputTimeOwnProps>;
 declare const InputTime: InputComponent<InputTimeProps, HTMLButtonElement>;
@@ -1641,7 +1695,7 @@ interface GroupProps {
 declare function Group(props: GroupProps): ReactElement;
 type HoldButtonHow = 'cancel' | 'hold' | 'latch' | 'press';
 type HoldButtonSize = 'sm' | 'md' | 'lg';
-type HoldButtonVariant = 'danger' | 'ghost' | 'primary' | 'secondary';
+type HoldButtonVariant = 'ghost' | 'primary' | 'secondary';
 interface HoldButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'> {
   defaultPressed?: boolean;
   holdThreshold?: number;
@@ -1649,6 +1703,7 @@ interface HoldButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 
   pressed?: boolean;
   releaseDelay?: number;
   size?: HoldButtonSize;
+  tone?: ActionTone;
   variant?: HoldButtonVariant;
   onPressedChange?: (pressed: boolean, how: HoldButtonHow) => void;
 }
@@ -1659,13 +1714,15 @@ interface HoverCardProps {
   className?: string;
   closeDelay?: number;
   defaultOpen?: boolean;
+  /** Controlled state. The card asks to change it through `onOpen` and `onClose`. */
   open?: boolean;
   openDelay?: number;
   trigger: ReactElement;
   width?: number | string;
-  onOpenChange?: (open: boolean) => void;
+  onClose?: () => void;
+  onOpen?: () => void;
 }
-declare function HoverCard(props: HoverCardProps): ReactElement;
+declare const HoverCard: React.ForwardRefExoticComponent<HoverCardProps & React.RefAttributes<OpenHandle>>;
 interface IconButtonProps extends Omit<ButtonProps, 'icon' | 'loading'> {
   'aria-label': string;
   icon: IconName;
@@ -1679,7 +1736,7 @@ interface InstallPromptProps {
   platform?: PwaPlatform;
   storageKey?: string;
   variant?: 'card' | 'sheet';
-  onDismiss?: () => void;
+  onClose?: () => void;
   onInstall?: (outcome: PwaInstallOutcome) => void;
 }
 declare function InstallPrompt(props: InstallPromptProps): ReactElement | null;
@@ -1710,7 +1767,7 @@ interface KanbanProps<Item extends KanbanItem> {
   footer?: (column: KanbanColumn<Item>) => ReactNode;
   handle?: boolean;
   renderCard?: (item: Item) => ReactNode;
-  onChange?: (columns: KanbanColumn<Item>[], move: KanbanMove) => void;
+  onColumnsChange?: (columns: KanbanColumn<Item>[], move: KanbanMove) => void;
 }
 declare function Kanban<Item extends KanbanItem>(props: KanbanProps<Item>): ReactElement;
 type KnobSize = 'sm' | 'md' | 'lg';
@@ -1730,7 +1787,7 @@ interface KnobProps {
   size?: KnobSize;
   step?: number;
   value?: number;
-  onChange?: (value: number) => void;
+  onValueChange?: (value: number) => void;
 }
 declare function Knob(props: KnobProps): ReactElement;
 interface LinePoint {
@@ -1847,7 +1904,7 @@ interface NotificationItem {
 interface NotificationCenterProps {
   align?: 'start' | 'end';
   className?: string;
-  closeOnOpen?: boolean;
+  closeOnSelect?: boolean;
   defaultFilter?: NotificationFilter;
   defaultOpen?: boolean;
   filter?: NotificationFilter;
@@ -1857,18 +1914,20 @@ interface NotificationCenterProps {
   loading?: boolean;
   locale?: string;
   now?: Date | number;
+  /** Controlled state. The center asks to change it through `onOpen` and `onClose`. */
   open?: boolean;
   unreadCount?: number;
   width?: number | string;
   onFilterChange?: (filter: NotificationFilter) => void;
+  onClose?: () => void;
   onLoadMore?: () => void;
-  onOpen?: (item: NotificationItem) => void;
-  onOpenChange?: (open: boolean) => void;
+  onOpen?: () => void;
   onRead?: (id: NotificationId) => void;
   onReadAll?: () => void;
+  onSelect?: (item: NotificationItem) => void;
   onUnread?: (id: NotificationId) => void;
 }
-declare function NotificationCenter(props: NotificationCenterProps): ReactElement;
+declare const NotificationCenter: React.ForwardRefExoticComponent<NotificationCenterProps & React.RefAttributes<OpenHandle>>;
 type NotificationPromptState = 'default' | 'denied' | 'granted' | 'needs-install' | 'unsupported';
 interface NotificationPromptProps {
   className?: string;
@@ -1919,7 +1978,7 @@ interface TabsProps {
   items: TabItem[];
   label?: string;
   value?: string;
-  onChange?: (value: string) => void;
+  onValueChange?: (value: string) => void;
 }
 declare function Tabs(props: TabsProps): ReactElement;
 interface PageHeaderProps {
@@ -1939,7 +1998,7 @@ interface PaginationProps {
   page?: number;
   pageCount: number;
   previousLabel?: string;
-  onChange?: (page: number) => void;
+  onPageChange?: (page: number) => void;
 }
 declare function Pagination(props: PaginationProps): ReactElement;
 type PixPaymentStatus = 'expired' | 'paid' | 'waiting';
@@ -1989,11 +2048,15 @@ interface PopoverProps {
   children?: ReactNode;
   defaultOpen?: boolean;
   label?: string;
+  /** Controlled state. The popover asks to change it through `onOpen` and `onClose`. */
+  open?: boolean;
   openOn?: 'click' | 'hover';
   trigger: ReactElement;
   width?: number | string;
+  onClose?: () => void;
+  onOpen?: () => void;
 }
-declare function Popover(props: PopoverProps): ReactElement;
+declare const Popover: React.ForwardRefExoticComponent<PopoverProps & React.RefAttributes<OpenHandle>>;
 type ProgressTone = Exclude<Tone, 'neutral'>;
 interface ProgressProps {
   className?: string;
@@ -2066,7 +2129,7 @@ interface SegmentedControlProps {
   items: SegmentedItem[];
   label?: string;
   value?: string;
-  onChange?: (value: string) => void;
+  onValueChange?: (value: string) => void;
 }
 declare function SegmentedControl(props: SegmentedControlProps): ReactElement;
 interface SendMatrixRow {
@@ -2102,9 +2165,9 @@ interface SendMatrixProps {
   rows: SendMatrixRow[];
   unit?: 'db' | 'percent';
   value?: SendMatrixValue;
-  onChange?: (next: SendMatrixValue) => void;
   onHiddenChange?: (columnId: string, hidden: boolean) => void;
   onMasterChange?: (next: Record<string, number>) => void;
+  onValueChange?: (next: SendMatrixValue) => void;
 }
 declare function SendMatrix(props: SendMatrixProps): ReactElement;
 interface SeparatorProps {
@@ -2115,7 +2178,7 @@ declare function Separator(props: SeparatorProps): ReactElement;
 interface SheetProps extends DialogProps {
   side?: DialogSide;
 }
-declare function Sheet(props: SheetProps): ReactElement;
+declare const Sheet: React.ForwardRefExoticComponent<SheetProps & React.RefAttributes<OpenHandle>>;
 interface SkeletonProps {
   className?: string;
   height?: number | string;
@@ -2138,7 +2201,7 @@ interface SortableProps<Item extends SortableItem> {
   locked?: (item: Item) => boolean;
   minWidth?: number;
   renderItem?: (item: Item) => ReactNode;
-  onChange?: (items: Item[]) => void;
+  onItemsChange?: (items: Item[]) => void;
 }
 declare function Sortable<Item extends SortableItem>(props: SortableProps<Item>): ReactElement;
 type ChartTone = 'danger' | 'success' | 'warning';
@@ -2226,7 +2289,7 @@ interface TabBarProps {
   items: TabBarItem[];
   label?: string;
   value?: string;
-  onChange?: (value: string) => void;
+  onValueChange?: (value: string) => void;
 }
 declare function TabBar(props: TabBarProps): ReactElement;
 interface TileItem {
@@ -2251,13 +2314,13 @@ interface TilePickerRadioProps extends TilePickerBase {
   defaultValue?: string;
   type?: 'radio';
   value?: string;
-  onChange?: (value: string) => void;
+  onValueChange?: (value: string) => void;
 }
 interface TilePickerCheckboxProps extends TilePickerBase {
   defaultValue?: string[];
   type: 'checkbox';
   value?: string[];
-  onChange?: (value: string[]) => void;
+  onValueChange?: (value: string[]) => void;
 }
 type TilePickerProps = TilePickerRadioProps | TilePickerCheckboxProps;
 declare function TilePicker(props: TilePickerProps): ReactElement;
@@ -2294,7 +2357,7 @@ interface ToastOptions$1<N = unknown> {
   title: N;
   tone?: string;
   /** Called once when the toast closes: by the user, the timeout, `dismissToast` or when a newer toast pushes it out */
-  onDismiss?: () => void;
+  onClose?: () => void;
 }
 type ToastNodeOptions = ToastOptions$1<ReactNode>;
 interface ToastOptions extends Omit<ToastNodeOptions, 'tone'> {
@@ -2308,12 +2371,12 @@ interface ToastFunction {
 declare const toast: ToastFunction;
 declare function Toaster(): ReactElement;
 type ToggleButtonAttributes = ButtonHTMLAttributes<HTMLButtonElement>;
-interface ToggleProps extends Omit<ToggleButtonAttributes, 'onChange'> {
+interface ToggleProps extends ToggleButtonAttributes {
   defaultPressed?: boolean;
   icon?: IconName;
   pressed?: boolean;
   size?: ButtonProps['size'];
-  onChange?: (pressed: boolean) => void;
+  onPressedChange?: (pressed: boolean) => void;
 }
 declare function Toggle(props: ToggleProps): ReactElement;
 interface ToggleItem {
@@ -2333,13 +2396,13 @@ interface ToggleGroupMultipleProps extends ToggleGroupBaseProps {
   defaultValue?: string[];
   type?: 'multiple';
   value?: string[];
-  onChange?: (value: string[]) => void;
+  onValueChange?: (value: string[]) => void;
 }
 interface ToggleGroupSingleProps extends ToggleGroupBaseProps {
   defaultValue?: string | null;
   type: 'single';
   value?: string | null;
-  onChange?: (value: string | null) => void;
+  onValueChange?: (value: string | null) => void;
 }
 type ToggleGroupProps = ToggleGroupMultipleProps | ToggleGroupSingleProps;
 declare function ToggleGroup(props: ToggleGroupProps): ReactElement;
@@ -2355,9 +2418,13 @@ interface TooltipProps {
   content: ReactNode;
   defaultOpen?: boolean;
   delay?: number;
+  /** Controlled state. The tooltip asks to change it through `onOpen` and `onClose`. */
+  open?: boolean;
   side?: 'top' | 'bottom';
+  onClose?: () => void;
+  onOpen?: () => void;
 }
-declare function Tooltip(props: TooltipProps): ReactElement;
+declare const Tooltip: React.ForwardRefExoticComponent<TooltipProps & React.RefAttributes<OpenHandle>>;
 type TransportControl = 'back' | 'forward' | 'loop' | 'record';
 type TransportSize = 'sm' | 'md' | 'lg';
 interface TransportProps {
@@ -2426,8 +2493,8 @@ interface WaveformProps {
   showTime?: boolean;
   step?: number;
   value?: number;
-  onChange?: (seconds: number) => void;
   onSelectionChange?: (selection: WaveformSelection | null) => void;
+  onValueChange?: (seconds: number) => void;
 }
 declare function Waveform(props: WaveformProps): ReactElement;
 interface XYValue {
@@ -2453,7 +2520,7 @@ interface XYPadProps {
   yLabel?: string;
   yMax?: number;
   yMin?: number;
-  onChange?: (value: XYValue) => void;
+  onValueChange?: (value: XYValue) => void;
 }
 declare function XYPad(props: XYPadProps): ReactElement;
-export { Accordion, type AccordionItem, type AccordionProps, ActionSheet, type ActionSheetAction, type ActionSheetProps, Agenda, type AgendaProps, Alert, AlertDialog, type AlertDialogProps, type AlertProps, type AlertRole, AppBar, type AppBarAction, type AppBarProps, AppShell, type AppShellProps, Avatar, type AvatarProps, type AvatarSize, Badge, type BadgeProps, Banner, type BannerProps, type BannerTone, BarChart, type BarChartProps, type BarSeries, BottomSheet, type BottomSheetProps, Breadcrumb, type BreadcrumbItem, type BreadcrumbProps, Button, type ButtonProps, type ButtonSize, type ButtonVariant, CalendarBox as Calendar, type CalendarProps, type CalendarWeekStart, Card, CardGrid, type CardGridProps, type CardProps, Carousel, type CarouselProps, ChannelStrip, type ChannelStripProps, type ChartThreshold, type ChartTone, type ChatAttachment, ChatComposerExport as ChatComposer, type ChatComposerActionContext, type ChatComposerActionProps, type ChatComposerComponent, type ChatComposerProps, type ChatComposerSlotProps, ChatMessageExport as ChatMessage, type ChatMessageActionsProps, type ChatMessageComponent, type ChatMessageData, type ChatMessageProps, type ChatStatus, ChatThread, type ChatThreadContext, type ChatThreadItem, type ChatThreadProps, CodeBlock, type CodeBlockProps, Command, CommandDialog, type CommandDialogProps, type CommandGroup, type CommandItem, type CommandProps, ContextMenu, type ContextMenuPosition, type ContextMenuProps, DataList, type DataListItem, type DataListProps, type DateRange, type DateRangePreset, DayView, type DayViewProps, Dialog, type DialogProps, type DialogSide, type DialogSideProps, DownloadButton, type DownloadButtonProps, DropdownMenu, type DropdownMenuProps, EmptyState, type EmptyStateProps, Fader, type FaderProps, type FieldProps, type FieldState, type FileProgress, type FileProgressStatus, type FlowColumn, type FlowEdge, type FlowEdgeStyle, FlowGraph, type FlowGraphProps, type FlowLegendItem, type FlowNode, type FlowTone, FormExport as Form, type FormComponent, type FormErrorProps, type FormGroupAt, type FormGroupNames, type FormHelpers, type FormInitial, type FormInput, type FormKit, type FormLeafJson, type FormLeafSchema, type FormLeafValue, type FormListAddState, type FormListAt, type FormListItem, type FormListNames, type FormListOf, type FormLooseComponent, type FormLooseList, type FormLooseScope, type FormLooseScoped, type FormNames, type FormParts, type FormProps, type FormResetProps, type FormRuleBound, type FormRuleEmail, type FormRuleMessage, type FormRuleOption, type FormRulePattern, type FormRules, type FormSchema, type FormSchemaJson, type FormScopeOf, type FormScoped, type FormServerErrors, type FormState, type FormSubmitProps, type FormTypeMap, type FormTypeName, type FormTyped, type FormValidateResult, type FormValueAt, type FormValues, type FormValuesOf, type FormatVars, GridProvider, type GridProviderProps, type GridStringKey, type GridStrings, type GridStringsInput, Group, type GroupProps, HoldButton, type HoldButtonHow, type HoldButtonProps, type HoldButtonSize, type HoldButtonVariant, HoverCard, type HoverCardProps, Icon, IconButton, type IconButtonProps, type IconName, type IconProps, Input, type InputAffixProps, type InputBaseProps, InputCheckbox, type InputCheckboxProps, InputChoice, type InputChoiceOption, type InputChoiceProps, InputColor, type InputColorProps, InputCombobox, type InputComboboxProps, type InputCommonProps, InputDate, type InputDateProps, InputDateRange, type InputDateRangeProps, InputEmail, type InputEmailProps, InputFile, type InputFileMultipleProps, type InputFileNative, type InputFileOwnProps, type InputFileProps, type InputFileSingleProps, InputMask, type InputMaskName, type InputMaskProps, InputMultiSelect, type InputMultiSelectProps, type InputNamespace, InputNumber, type InputNumberProps, InputOTP, type InputOTPProps, type InputOption, InputPassword, type InputPasswordProps, InputPhoto, type InputPhotoCamera, type InputPhotoCameraName, type InputPhotoNative, type InputPhotoOwnProps, type InputPhotoProps, type InputProps, InputRadio, type InputRadioProps, InputSearch, type InputSearchProps, InputSelect, type InputSelectListProps, type InputSelectNativeProps, type InputSelectProps, type InputSize, InputSlider, type InputSliderProps, InputSwitch, type InputSwitchProps, InputTel, type InputTelProps, InputTextArea, type InputTextAreaProps, type InputTextNative, type InputTextProps, InputTime, type InputTimeProps, InputUrl, type InputUrlProps, InstallPrompt, type InstallPromptProps, Kanban, type KanbanColumn, type KanbanItem, type KanbanMove, type KanbanPosition, type KanbanProps, Knob, type KnobProps, type KnobSize, LineChart, type LineChartProps, type LinePoint, type LineSeries, List, type ListItem, type ListProps, type MaskDefinition, type MenuItem, Menubar, type MenubarMenu, type MenubarProps, Meter, type MeterProps, type MeterValue, MonthView, type MonthViewProps, type NavigationItem, type NavigationLink, NavigationMenu, type NavigationMenuProps, NotificationBell, type NotificationBellProps, NotificationCenter, type NotificationCenterProps, type NotificationFilter, type NotificationId, type NotificationItem, NotificationPrompt, type NotificationPromptProps, type NotificationPromptState, type NotificationTime, type NotificationTone, Pad, PadGrid, type PadGridProps, type PadProps, PageHeader, type PageHeaderProps, Pagination, type PaginationProps, type PixPayloadArgs, PixPayment, type PixPaymentProps, type PixPaymentStatus, type PixPaymentTime, Popover, type PopoverProps, Progress, type ProgressProps, type ProgressTone, type PwaInstallOutcome, type PwaPermission, type PwaPlatform, type PwaPushOptions, type PwaPushSubscription, QrCode, type QrCodeProps, type Register, type RegisteredMasks, Resizable, ResizablePanel, type ResizablePanelProps, type ResizableProps, type RowId, type ScheduleChange, type ScheduleDate, type ScheduleEvent, type ScheduleGridProps, type ScheduleResource, type ScheduleSlot, ScheduleToolbar, type ScheduleToolbarProps, type ScheduleViewName, type ScheduleWeekStart, SegmentedControl, type SegmentedControlProps, SendMatrix, type SendMatrixCell, type SendMatrixColumn, type SendMatrixProps, type SendMatrixRow, type SendMatrixRowCells, type SendMatrixValue, Separator, type SeparatorProps, Sheet, type SheetProps, Sidebar, type SidebarItem, type SidebarProps, type SidebarSection, Skeleton, type SkeletonProps, Sortable, type SortableItem, type SortableLayout, type SortableProps, Sparkline, type SparklineProps, Spectrum, type SpectrumProps, Spinner, type SpinnerProps, type SpinnerSize, type StandardSchemaV1, type StandardSchemaV1Failure, type StandardSchemaV1Input, type StandardSchemaV1Issue, type StandardSchemaV1Output, type StandardSchemaV1PathSegment, type StandardSchemaV1Props, type StandardSchemaV1Result, type StandardSchemaV1Success, type StandardSchemaV1Types, Stat, type StatProps, type StatTrend, Stepper, type StepperProps, type StepperStep, TabBar, type TabBarItem, type TabBarProps, type TabItem, Table, type TableAlign, type TableColumn, type TableContext, type TableFilter, type TableFilterValue, type TableProps, type TableSort, TableToolbar, type TableToolbarProps, Tabs, type TabsProps, type TileItem, TilePicker, type TilePickerCheckboxProps, type TilePickerProps, type TilePickerRadioProps, Timeline, type TimelineItem, type TimelineProps, type TimelineStatus, type ToastFunction, type ToastOptions, Toaster, Toggle, ToggleGroup, type ToggleGroupProps, type ToggleItem, type ToggleProps, type Tone, Toolbar, type ToolbarProps, Tooltip, type TooltipProps, type Translate, Transport, type TransportControl, type TransportProps, type TransportSize, Tree, type TreeNode, type TreeProps, type UseFieldOptions, Waveform, type WaveformProps, type WaveformSelection, WeekView, type WeekViewProps, XYPad, type XYPadProps, type XYValue, gridFmt as fmt, gridStrings as strings, toast, useField, useForm };
+export { Accordion, type AccordionItem, type AccordionProps, ActionSheet, type ActionSheetAction, type ActionSheetProps, type ActionTone, Agenda, type AgendaProps, Alert, AlertDialog, type AlertDialogProps, type AlertProps, type AlertRole, AppBar, type AppBarAction, type AppBarProps, AppShell, type AppShellProps, Avatar, type AvatarProps, type AvatarSize, Badge, type BadgeProps, Banner, type BannerProps, type BannerTone, BarChart, type BarChartProps, type BarSeries, BottomSheet, type BottomSheetProps, Breadcrumb, type BreadcrumbItem, type BreadcrumbProps, Button, type ButtonProps, type ButtonSize, type ButtonVariant, CalendarBox as Calendar, type CalendarProps, type CalendarWeekStart, Card, CardGrid, type CardGridProps, type CardProps, Carousel, type CarouselProps, ChannelStrip, type ChannelStripProps, type ChartThreshold, type ChartTone, type ChatAttachment, ChatComposerExport as ChatComposer, type ChatComposerActionContext, type ChatComposerActionProps, type ChatComposerComponent, type ChatComposerProps, type ChatComposerSlotProps, ChatMessageExport as ChatMessage, type ChatMessageActionsProps, type ChatMessageComponent, type ChatMessageData, type ChatMessageProps, type ChatStatus, ChatThread, type ChatThreadContext, type ChatThreadItem, type ChatThreadProps, CodeBlock, type CodeBlockProps, Command, CommandDialog, type CommandDialogProps, type CommandGroup, type CommandItem, type CommandProps, ContextMenu, type ContextMenuPosition, type ContextMenuProps, DataList, type DataListItem, type DataListProps, type DateRange, type DateRangePreset, DayView, type DayViewProps, Dialog, type DialogProps, type DialogSide, type DialogSideProps, DownloadButton, type DownloadButtonProps, DropdownMenu, type DropdownMenuProps, EmptyState, type EmptyStateProps, Fader, type FaderProps, type FieldProps, type FieldState, type FileProgress, type FileProgressStatus, type FlowColumn, type FlowEdge, type FlowEdgeStyle, FlowGraph, type FlowGraphProps, type FlowLegendItem, type FlowNode, type FlowTone, FormExport as Form, type FormComponent, type FormErrorProps, type FormGroupAt, type FormGroupNames, type FormHelpers, type FormInitial, type FormInput, type FormKit, type FormLeafJson, type FormLeafSchema, type FormLeafValue, type FormListAddState, type FormListAt, type FormListItem, type FormListNames, type FormListOf, type FormLooseComponent, type FormLooseList, type FormLooseScope, type FormLooseScoped, type FormNames, type FormParts, type FormProps, type FormResetProps, type FormRuleBound, type FormRuleEmail, type FormRuleMessage, type FormRuleOption, type FormRulePattern, type FormRules, type FormSchema, type FormSchemaJson, type FormScopeOf, type FormScoped, type FormServerErrors, type FormState, type FormSubmitProps, type FormTypeMap, type FormTypeName, type FormTyped, type FormValidateResult, type FormValueAt, type FormValues, type FormValuesOf, type FormatVars, GridProvider, type GridProviderProps, type GridStringKey, type GridStrings, type GridStringsInput, Group, type GroupProps, HoldButton, type HoldButtonHow, type HoldButtonProps, type HoldButtonSize, type HoldButtonVariant, HoverCard, type HoverCardProps, Icon, IconButton, type IconButtonProps, type IconName, type IconProps, Input, type InputAffixProps, type InputBaseProps, InputCheckbox, type InputCheckboxProps, InputChoice, type InputChoiceOption, type InputChoiceProps, InputColor, type InputColorProps, InputCombobox, type InputComboboxProps, type InputCommonProps, InputDate, type InputDateProps, InputDateRange, type InputDateRangeProps, InputEmail, type InputEmailProps, InputFile, type InputFileMultipleProps, type InputFileNative, type InputFileOwnProps, type InputFileProps, type InputFileSingleProps, InputMask, type InputMaskName, type InputMaskProps, InputMultiSelect, type InputMultiSelectProps, type InputNamespace, InputNumber, type InputNumberProps, InputOTP, type InputOTPProps, type InputOption, InputPassword, type InputPasswordProps, InputPhoto, type InputPhotoCamera, type InputPhotoCameraName, type InputPhotoNative, type InputPhotoOwnProps, type InputPhotoProps, type InputProps, InputRadio, type InputRadioProps, InputSearch, type InputSearchProps, InputSelect, type InputSelectListProps, type InputSelectNativeProps, type InputSelectProps, type InputSize, InputSlider, type InputSliderProps, InputSwitch, type InputSwitchProps, InputTel, type InputTelProps, InputTextArea, type InputTextAreaProps, type InputTextNative, type InputTextProps, InputTime, type InputTimeProps, InputUrl, type InputUrlProps, InstallPrompt, type InstallPromptProps, Kanban, type KanbanColumn, type KanbanItem, type KanbanMove, type KanbanPosition, type KanbanProps, Knob, type KnobProps, type KnobSize, LineChart, type LineChartProps, type LinePoint, type LineSeries, List, type ListItem, type ListProps, type MaskDefinition, type MenuItem, Menubar, type MenubarMenu, type MenubarProps, Meter, type MeterProps, type MeterValue, MonthView, type MonthViewProps, type NavigationItem, type NavigationLink, NavigationMenu, type NavigationMenuProps, NotificationBell, type NotificationBellProps, NotificationCenter, type NotificationCenterProps, type NotificationFilter, type NotificationId, type NotificationItem, NotificationPrompt, type NotificationPromptProps, type NotificationPromptState, type NotificationTime, type NotificationTone, type OpenHandle, Pad, PadGrid, type PadGridProps, type PadProps, PageHeader, type PageHeaderProps, Pagination, type PaginationProps, type PixPayloadArgs, PixPayment, type PixPaymentProps, type PixPaymentStatus, type PixPaymentTime, Popover, type PopoverProps, Progress, type ProgressProps, type ProgressTone, type PwaInstallOutcome, type PwaPermission, type PwaPlatform, type PwaPushOptions, type PwaPushSubscription, QrCode, type QrCodeProps, type Register, type RegisteredMasks, Resizable, ResizablePanel, type ResizablePanelProps, type ResizableProps, type RowId, type ScheduleChange, type ScheduleDate, type ScheduleEvent, type ScheduleGridProps, type ScheduleResource, type ScheduleSlot, ScheduleToolbar, type ScheduleToolbarProps, type ScheduleViewName, type ScheduleWeekStart, SegmentedControl, type SegmentedControlProps, SendMatrix, type SendMatrixCell, type SendMatrixColumn, type SendMatrixProps, type SendMatrixRow, type SendMatrixRowCells, type SendMatrixValue, Separator, type SeparatorProps, Sheet, type SheetProps, Sidebar, type SidebarItem, type SidebarProps, type SidebarSection, Skeleton, type SkeletonProps, Sortable, type SortableItem, type SortableLayout, type SortableProps, Sparkline, type SparklineProps, Spectrum, type SpectrumProps, Spinner, type SpinnerProps, type SpinnerSize, type StandardSchemaV1, type StandardSchemaV1Failure, type StandardSchemaV1Input, type StandardSchemaV1Issue, type StandardSchemaV1Output, type StandardSchemaV1PathSegment, type StandardSchemaV1Props, type StandardSchemaV1Result, type StandardSchemaV1Success, type StandardSchemaV1Types, Stat, type StatProps, type StatTrend, Stepper, type StepperProps, type StepperStep, TabBar, type TabBarItem, type TabBarProps, type TabItem, Table, type TableAlign, type TableColumn, type TableContext, type TableFilter, type TableFilterValue, type TableProps, type TableSort, TableToolbar, type TableToolbarProps, Tabs, type TabsProps, type TileItem, TilePicker, type TilePickerCheckboxProps, type TilePickerProps, type TilePickerRadioProps, Timeline, type TimelineItem, type TimelineProps, type TimelineStatus, type ToastFunction, type ToastOptions, Toaster, Toggle, ToggleGroup, type ToggleGroupProps, type ToggleItem, type ToggleProps, type Tone, Toolbar, type ToolbarProps, Tooltip, type TooltipProps, type Translate, Transport, type TransportControl, type TransportProps, type TransportSize, Tree, type TreeNode, type TreeProps, type UseFieldOptions, Waveform, type WaveformProps, type WaveformSelection, WeekView, type WeekViewProps, XYPad, type XYPadProps, type XYValue, gridFmt as fmt, gridStrings as strings, toast, useField, useForm };

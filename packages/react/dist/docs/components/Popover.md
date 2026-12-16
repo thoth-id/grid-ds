@@ -12,15 +12,19 @@ export interface PopoverProps {
   children?: ReactNode;
   defaultOpen?: boolean;
   label?: string;
+  /** Controlled state. The popover asks to change it through `onOpen` and `onClose`. */
+  open?: boolean;
   openOn?: 'click' | 'hover';
   trigger: ReactElement;
   width?: number | string;
+  onClose?: () => void;
+  onOpen?: () => void;
 }
 ```
 
 Floating panel anchored under a trigger, for small forms and details.
 
-- `trigger` (an element), `children` (content), `label` (dialog name), `align` (`start` or `end`), `width` (default 260px). `defaultOpen` starts it open.
+- `trigger` (an element), `children` (content), `label` (dialog name), `align` (`start` or `end`), `width` (default 260px). `defaultOpen` starts it open. `open` with `onOpen` and `onClose` controls it; they run when the user asks, not when `open` changes from outside. A ref gives `open()` and `close()` too.
 - `openOn: 'hover'` turns it into a hover card: opens after 300ms on hover or focus, for previews only.
 - Opening by click moves focus into the panel (the first control, or the panel itself). Esc, an outside click or Tab out of it closes it and focus returns to the trigger.
 - The trigger's own `onClick` still runs; call `preventDefault()` in it to keep the popover from toggling.

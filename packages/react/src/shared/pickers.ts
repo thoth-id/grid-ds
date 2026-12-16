@@ -1,10 +1,10 @@
 import type { IconName } from '../../../core/src/icons'
 import { IconButton } from '../components/IconButton/IconButton'
-import { useDismiss } from './hooks'
+import { useDismiss, useIsoLayoutEffect, useOpen } from './hooks'
 import { Icon } from './icon'
 import { inputAddon, inputAttrs, inputCall, inputChain, inputRef, inputWrap } from './input'
 import type { InputAffixProps, InputHost } from './input'
-import { React, h, useEffect, useRef, useState } from './react'
+import { React, h, useEffect, useRef } from './react'
 import type {
   ButtonHTMLAttributes,
   ForwardedRef,
@@ -19,6 +19,9 @@ export interface PickerStateProps {
   defaultOpen?: boolean
   disabled?: boolean
   locked?: boolean
+  open?: boolean
+  onClose?: () => void
+  onOpen?: () => void
 }
 
 export interface PickerState {
@@ -40,7 +43,8 @@ export interface PickerNameProps {
 }
 
 // State of a picker with a popover.
-// onShow and onShut run when it opens and closes (to set up and reset what the popover keeps).
+// onShow and onShut run when it actually opens and closes (to set up and reset what the popover keeps),
+// also when the open prop changes from outside. A controlled parent that keeps `open` true never gets onShut.
 function pickerState(
   props: PickerStateProps,
   ref: ForwardedRef<HTMLButtonElement>,
@@ -48,16 +52,21 @@ function pickerState(
   onShut?: () => void
 ): PickerState {
   const isFrozen = Boolean(props.locked || props.disabled)
-  const [isOpenRaw, setOpen] = useState(Boolean(props.defaultOpen) && !isFrozen)
+  const [isOpenRaw, setOpen, resetOpen] = useOpen({
+    defaultOpen: Boolean(props.defaultOpen) && !isFrozen,
+    open: props.open,
+    onClose: props.onClose,
+    onOpen: props.onOpen
+  })
   const wrapRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const userRef = useRef(false)
   const setRef = inputRef(ref, buttonRef)
   const isOpen = isOpenRaw && !isFrozen
+  const seenRef = useRef(isOpen)
 
   function shut(): void {
     setOpen(false)
-    onShut?.()
   }
 
   function show(): void {
@@ -67,7 +76,6 @@ function pickerState(
 
     userRef.current = true
 
-    onShow?.()
     setOpen(true)
   }
 
@@ -87,9 +95,24 @@ function pickerState(
 
   useDismiss(wrapRef, isOpen, shut)
 
+  useIsoLayoutEffect(() => {
+    if (isOpen === seenRef.current) {
+      return
+    }
+
+    seenRef.current = isOpen
+
+    if (isOpen) {
+      onShow?.()
+    } else {
+      userRef.current = false
+      onShut?.()
+    }
+  }, [isOpen])
+
   useEffect(() => {
     if (isFrozen && isOpenRaw) {
-      shut()
+      resetOpen(false)
     }
   }, [isFrozen])
 

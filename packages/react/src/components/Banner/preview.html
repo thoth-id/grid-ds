@@ -13,7 +13,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, {s
   h(G.Banner, {tone: 'info', dismissible: true, action: h(G.Button, {size: 'sm'}, 'Ver novidades')}, 'A versão 4.2 chegou com relatórios por período.'),
   h(G.Banner, {tone: 'neutral', title: 'Modo somente leitura.', action: h(G.Button, {size: 'sm'}, 'Solicitar edição')}, 'Você pode ver os pedidos, mas não alterá-los.'),
   h(G.Banner, {tone: 'warning', title: 'Manutenção programada.', dismissible: true}, 'O sistema ficará fora do ar no domingo, das 2h às 4h.'),
-  h(G.Banner, {tone: 'danger', title: 'Pagamento recusado.', action: h(G.Button, {size: 'sm', variant: 'danger'}, 'Atualizar cartão')}, 'Atualize a forma de pagamento até 15 de novembro para não perder o acesso.'))));
+  h(G.Banner, {tone: 'danger', title: 'Pagamento recusado.', action: h(G.Button, {size: 'sm', variant: 'primary', tone: 'danger'}, 'Atualizar cartão')}, 'Atualize a forma de pagamento até 15 de novembro para não perder o acesso.'))));
 </script>
 </body>
 </html>

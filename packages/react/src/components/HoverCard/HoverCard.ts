@@ -1,8 +1,10 @@
 import { cx } from '../../../../core/src/utils'
-import { useControlled } from '../../shared/hooks'
+import { useOpen, useOpenHandle } from '../../shared/hooks'
 import { React, h, useEffect, useId, useRef } from '../../shared/react'
+import type { OpenHandle } from '../../shared/types'
 import type {
   FocusEvent as ReactFocusEvent,
+  ForwardedRef,
   KeyboardEvent as ReactKeyboardEvent,
   PointerEvent as ReactPointerEvent,
   ReactElement,
@@ -15,33 +17,42 @@ export interface HoverCardProps {
   className?: string
   closeDelay?: number
   defaultOpen?: boolean
+  /** Controlled state. The card asks to change it through `onOpen` and `onClose`. */
   open?: boolean
   openDelay?: number
   trigger: ReactElement
   width?: number | string
-  onOpenChange?: (open: boolean) => void
+  onClose?: () => void
+  onOpen?: () => void
 }
 
-function HoverCard(props: HoverCardProps): ReactElement {
+function HoverCardField(props: HoverCardProps, ref: ForwardedRef<OpenHandle>): ReactElement {
   const {
     align,
     children,
     className,
     closeDelay,
-    defaultOpen: defaultOpenProp,
-    open: openProp,
+    defaultOpen,
+    open,
     openDelay,
     trigger,
     width,
-    onOpenChange
+    onClose,
+    onOpen
   } = props
-  const defaultOpen = Boolean(defaultOpenProp)
   const autoId = useId()
-  const [isOpen, setOpen] = useControlled(openProp, defaultOpen)
+  const [isOpen, setOpen] = useOpen({
+    defaultOpen,
+    open,
+    onClose,
+    onOpen
+  })
   const wrapRef = useRef<HTMLSpanElement>(null)
   const timerRef = useRef(0)
   const openAfter = openDelay ?? 700
   const closeAfter = closeDelay ?? 300
+
+  useOpenHandle(ref, setOpen)
 
   useEffect(() => {
     return () => {
@@ -49,14 +60,9 @@ function HoverCard(props: HoverCardProps): ReactElement {
     }
   }, [])
 
-  function updateOpen(next: boolean): void {
-    setOpen(next)
-    onOpenChange?.(next)
-  }
-
   function scheduleOpen(next: boolean, delay: number): void {
     clearTimeout(timerRef.current)
-    timerRef.current = setTimeout(() => updateOpen(next), delay)
+    timerRef.current = setTimeout(() => setOpen(next), delay)
   }
 
   function onPointer(event: ReactPointerEvent<HTMLSpanElement>, next: boolean): void {
@@ -92,7 +98,7 @@ function HoverCard(props: HoverCardProps): ReactElement {
     if (isEscape && isOpen) {
       event.stopPropagation()
       clearTimeout(timerRef.current)
-      updateOpen(false)
+      setOpen(false)
     }
   }
 
@@ -118,5 +124,7 @@ function HoverCard(props: HoverCardProps): ReactElement {
     )
   )
 }
+
+const HoverCard = React.forwardRef<OpenHandle, HoverCardProps>(HoverCardField)
 
 export { HoverCard }

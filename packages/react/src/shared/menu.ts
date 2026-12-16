@@ -2,14 +2,15 @@ import type { IconName } from '../../../core/src/icons'
 import { cx } from '../../../core/src/utils'
 import { Icon } from './icon'
 import { h, useEffect, useRef } from './react'
+import type { ActionTone } from './types'
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactElement } from 'react'
 
 export interface MenuAction {
-  danger?: boolean
   disabled?: boolean
   icon?: IconName
   label: string
   shortcut?: string
+  tone?: ActionTone
   type?: undefined
   onSelect?: () => void
 }
@@ -58,7 +59,7 @@ function renderMenuAction(
   return h('button', {
     key: index,
     'aria-disabled': item.disabled || undefined,
-    className: cx('gds-menu-item', item.danger && 'is-danger'),
+    className: cx('gds-menu-item', item.tone === 'danger' && 'is-danger'),
     role: 'menuitem',
     tabIndex: -1,
     type: 'button',

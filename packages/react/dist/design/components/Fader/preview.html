@@ -41,7 +41,7 @@ function Demo() {
   var l = useLevels(2, 1.1);
   var s = React.useState(-8), vol = s[0], setVol = s[1];
   return h('div', {className: 'row', style: {gap: 40}},
-    h(G.Fader, {label: 'Master volume', value: vol, onChange: setVol, meter: [l[0] + vol * 0.5, l[1] + vol * 0.5]}),
+    h(G.Fader, {label: 'Master volume', value: vol, onValueChange: setVol, meter: [l[0] + vol * 0.5, l[1] + vol * 0.5]}),
     h(G.Fader, {label: 'Mic volume', defaultValue: -3, meter: l[1]}),
     h(G.Fader, {label: 'Voice volume', defaultValue: -14, length: 140}),
     h('div', {style: {display: 'flex', flexDirection: 'column', gap: 24}},

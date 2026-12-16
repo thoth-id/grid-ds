@@ -1,6 +1,6 @@
 import { cx } from '../../../../core/src/utils'
 import { Input } from '../Input/Input'
-import { useControlled, useDismiss } from '../../shared/hooks'
+import { useControlled, useDismiss, useOpen } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
 import {
@@ -41,7 +41,11 @@ export interface InputSelectListOwnProps extends InputAffixProps {
   /** Opens the list at first render, for previews and docs */
   defaultOpen?: boolean
   native?: false
+  /** Controlled state. The list asks to change it through `onOpen` and `onClose`. */
+  open?: boolean
   options: InputOption[]
+  onClose?: () => void
+  onOpen?: () => void
 }
 
 export interface InputSelectNativeOwnProps extends InputAffixProps {
@@ -60,7 +64,10 @@ export type InputSelectProps = InputSelectListProps | InputSelectNativeProps
 interface InputSelectHostOwnProps extends InputAffixProps {
   defaultOpen?: boolean
   native?: boolean
+  open?: boolean
   options: InputOption[]
+  onClose?: () => void
+  onOpen?: () => void
 }
 
 // One field for both elements: the helpers see the events of either, and
@@ -213,10 +220,13 @@ function InputSelectListField(
     disabled,
     locked,
     name,
+    open,
     options: optionsProp,
     placeholder,
     required,
     value: controlledValue,
+    onClose,
+    onOpen,
     onValueChange
   } = props
   const defaultValue = defaultValueProp ?? null
@@ -224,7 +234,12 @@ function InputSelectListField(
   const t = useT()
   const id = inputId(props)
   const [value, setValue] = useControlled(controlledValue, defaultValue)
-  const [isOpen, setIsOpen] = useState(Boolean(defaultOpen))
+  const [isOpen, setIsOpen, resetOpen] = useOpen({
+    defaultOpen,
+    open,
+    onClose,
+    onOpen
+  })
   const [active, setActive] = useState(0)
   const wrapRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
@@ -239,7 +254,7 @@ function InputSelectListField(
 
   useEffect(() => {
     if (isFrozen && isOpen) {
-      setIsOpen(false)
+      resetOpen(false)
     }
   }, [isFrozen])
 

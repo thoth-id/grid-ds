@@ -34,7 +34,7 @@ export interface XYPadProps {
   yLabel?: string
   yMax?: number
   yMin?: number
-  onChange?: (value: XYValue) => void
+  onValueChange?: (value: XYValue) => void
 }
 
 type XYPadVars = CSSProperties & Record<`--${string}`, string | number>
@@ -59,7 +59,7 @@ function XYPad(props: XYPadProps): ReactElement {
     yLabel,
     yMax,
     yMin,
-    onChange
+    onValueChange
   } = props
   const shouldShowValue = showValueProp !== false
   const t = useT()
@@ -116,7 +116,7 @@ function XYPad(props: XYPadProps): ReactElement {
     }
 
     setValue(next)
-    onChange?.(next)
+    onValueChange?.(next)
   }
 
   function moveTo(event: ReactPointerEvent<HTMLDivElement>): void {

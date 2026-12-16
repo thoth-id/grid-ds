@@ -1,12 +1,13 @@
 import type { IconName } from '../../../../core/src/icons'
 import { cx } from '../../../../core/src/utils'
 import type { ButtonProps } from '../Button/Button'
-import { useDismiss } from '../../shared/hooks'
+import { useDismiss, useFocusWithin, useOpen, useOpenHandle } from '../../shared/hooks'
 import { Icon } from '../../shared/icon'
 import { Menu } from '../../shared/menu'
 import type { MenuItem } from '../../shared/menu'
-import { h, useRef, useState } from '../../shared/react'
-import type { KeyboardEvent as ReactKeyboardEvent, ReactElement } from 'react'
+import { React, h, useEffect, useRef } from '../../shared/react'
+import type { OpenHandle } from '../../shared/types'
+import type { ForwardedRef, KeyboardEvent as ReactKeyboardEvent, ReactElement } from 'react'
 
 export interface DropdownMenuProps {
   align?: 'start' | 'end'
@@ -15,34 +16,70 @@ export interface DropdownMenuProps {
   icon?: IconName
   items: MenuItem[]
   label?: string
+  /** Controlled state. The menu asks to change it through `onOpen` and `onClose`. */
+  open?: boolean
   size?: ButtonProps['size']
+  tone?: ButtonProps['tone']
   variant?: ButtonProps['variant']
+  onClose?: () => void
+  onOpen?: () => void
 }
 
 const DROPDOWN_MENU_OPEN_KEYS = ['ArrowDown', 'Enter', ' ']
 
-function DropdownMenu(props: DropdownMenuProps): ReactElement {
+function DropdownMenuField(props: DropdownMenuProps, ref: ForwardedRef<OpenHandle>): ReactElement {
   const {
     align,
     'aria-label': ariaLabel,
-    defaultOpen: defaultOpenProp,
+    defaultOpen,
     icon,
     items,
     label,
+    open,
     size: sizeProp,
-    variant: variantProp
+    tone,
+    variant: variantProp,
+    onClose: onCloseProp,
+    onOpen
   } = props
-  const defaultOpen = Boolean(defaultOpenProp)
   const size = sizeProp || 'md'
   const variant = variantProp || 'secondary'
-  const [isOpen, setIsOpen] = useState(defaultOpen)
+  const [isOpen, setIsOpen] = useOpen({
+    defaultOpen,
+    open,
+    onClose: onCloseProp,
+    onOpen
+  })
   const wrapRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const isUserOpenRef = useRef(false)
+  const focus = useFocusWithin()
+
+  function setOpen(next: boolean): void {
+    if (next) {
+      show()
+    } else {
+      setIsOpen(false)
+    }
+  }
+
+  useOpenHandle(ref, setOpen)
 
   function onDismiss(): void {
     setIsOpen(false)
   }
+
+  useEffect(() => {
+    if (isOpen) {
+      return
+    }
+
+    isUserOpenRef.current = false
+
+    if (focus.within.current) {
+      buttonRef.current?.focus()
+    }
+  }, [isOpen])
 
   useDismiss(wrapRef, isOpen, onDismiss)
 
@@ -77,6 +114,7 @@ function DropdownMenu(props: DropdownMenuProps): ReactElement {
   }
 
   return h('div', {
+    ...focus.props,
     ref: wrapRef,
     className: 'gds-pop-wrap gds-inline'
   },
@@ -89,6 +127,7 @@ function DropdownMenu(props: DropdownMenuProps): ReactElement {
         'gds-btn',
         `gds-btn--${variant}`,
         `gds-btn--${size}`,
+        tone === 'danger' && 'gds-btn--danger',
         !label && 'gds-btn--icon'
       ),
       type: 'button',
@@ -108,5 +147,7 @@ function DropdownMenu(props: DropdownMenuProps): ReactElement {
     })
   )
 }
+
+const DropdownMenu = React.forwardRef<OpenHandle, DropdownMenuProps>(DropdownMenuField)
 
 export { DropdownMenu }

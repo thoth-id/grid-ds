@@ -8,7 +8,7 @@ Autocomplete: a text field that filters a list of options as you type. Also expo
 - Keyboard: Down opens, arrows move, Enter picks, Esc closes, then clears the text. `ref` points to the text input.
 - `name` submits the chosen value through a hidden input, not the typed text.
 - For server search, filter `options` yourself on change; the component shows what it gets.
-- `defaultOpen` starts it open. `defaultQuery` sets the starting text.
+- `defaultOpen` starts it open. `open` with `onOpen` and `onClose` controls it; they run when the user asks, not when `open` changes from outside. `ref` stays on the text input, so there is no `open()` handle. A locked or disabled field shows closed; when `open` is controlled, close it from the parent too. `defaultQuery` sets the starting text.
 
 Do: use it when there are more than about 12 options.
 Don't: use it for 2 to 5 options; use `Input.Radio`.

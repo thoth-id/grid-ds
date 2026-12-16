@@ -1,6 +1,6 @@
 import { cx, norm } from '../../../../core/src/utils'
 import { Input } from '../Input/Input'
-import { useControlled, useDismiss } from '../../shared/hooks'
+import { useControlled, useDismiss, useOpen } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
 import {
@@ -38,7 +38,11 @@ export interface InputMultiSelectOwnProps {
   emptyText?: string
   /** Most values that can be selected */
   max?: number
+  /** Controlled state. The list asks to change it through `onOpen` and `onClose`. */
+  open?: boolean
   options: InputOption[]
+  onClose?: () => void
+  onOpen?: () => void
 }
 
 export type InputMultiSelectProps = InputBaseProps<
@@ -86,10 +90,13 @@ function InputMultiSelectField(
     locked,
     max,
     name,
+    open,
     options: optionsProp,
     placeholder,
     required,
     value: controlledValue,
+    onClose,
+    onOpen,
     onValueChange
   } = props
   const options = optionsProp || []
@@ -98,7 +105,12 @@ function InputMultiSelectField(
   const ariaLabel = props['aria-label']
   const [value, setValue] = useControlled(controlledValue, defaultValue || [])
   const [query, setQuery] = useState('')
-  const [isOpen, setIsOpen] = useState(Boolean(defaultOpen))
+  const [isOpen, setIsOpen] = useOpen({
+    defaultOpen,
+    open,
+    onClose,
+    onOpen
+  })
   const [active, setActive] = useState(0)
   const [message, setMessage] = useState('')
   const wrapRef = useRef<HTMLDivElement>(null)

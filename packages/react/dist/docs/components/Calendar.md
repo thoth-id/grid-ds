@@ -16,13 +16,13 @@ export interface CalendarProps {
   min?: string;
   value?: string;
   weekStart?: CalendarWeekStart;
-  onChange?: (value: string) => void;
+  onValueChange?: (value: string) => void;
 }
 ```
 
 The `Input.Date` month grid on its own, for pages where the calendar is always visible.
 
-- `value`/`defaultValue` (`YYYY-MM-DD`), `onChange`, `locale`, `weekStart`, `min`, `max`.
+- `value`/`defaultValue` (`YYYY-MM-DD`), `onValueChange`, `locale`, `weekStart`, `min`, `max`.
 - Same keyboard as `Input.Date`.
 
 Do: use for booking and scheduling screens.

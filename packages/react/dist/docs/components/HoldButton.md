@@ -14,6 +14,7 @@ export interface HoldButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   pressed?: boolean;
   releaseDelay?: number;
   size?: HoldButtonSize;
+  tone?: ActionTone;
   variant?: HoldButtonVariant;
   onPressedChange?: (pressed: boolean, how: HoldButtonHow) => void;
 }
@@ -27,7 +28,7 @@ Button that you tap to latch on or off, or hold to keep on only while pressed: p
 - Your own `onPointerDown`, `onPointerUp`, `onPointerCancel`, `onKeyDown`, `onKeyUp` and `onBlur` run first, then the button's. Calling `preventDefault()` in your `onPointerDown` or `onKeyDown` stops the press.
 - Pointer capture keeps the hold when the pointer slides off; `touch-action` is `none` so touch does not scroll.
 - Pressed shows a `primary` fill with `on-primary` text and `aria-pressed`; a hint about tap and hold is read by screen readers.
-- `icon`, children for the label, `variant` and `size` like `Button`. Icon-only (no children) is square like `IconButton` and needs `aria-label`.
+- `icon`, children for the label, `variant`, `tone` and `size` like `Button`. Icon-only (no children) is square like `IconButton` and needs `aria-label`.
 
 Do: show the state in text too ("Live", "Recording") near the button.
 Don't: use it for settings or toggles that nobody holds; use `Toggle` or `Input.Switch`.

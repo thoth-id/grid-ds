@@ -3,7 +3,7 @@
 Selectable tiles with a picture area, a title and a caption, for choosing a window, a source, a theme or an icon.
 
 - `items`: `{value, label, description?, icon?, image?, preview?, disabled?}[]`. The picture area shows `preview` (any node), else `image` (a url), else `icon`.
-- `label` names the group and is required. `type`: `radio` (default, `value` is a string) or `checkbox` (`value` is a string array). `value`/`defaultValue`, `onChange`.
+- `label` names the group and is required. `type`: `radio` (default, `value` is a string) or `checkbox` (`value` is a string array). `value`/`defaultValue`, `onValueChange`.
 - Layout: `columns` for a fixed count, or `minWidth` per tile (default 160, or 52 with `size="sm"`). `aspect` sets the picture ratio (default `16/10`). Tiles share 1px lines.
 - `size="sm"` makes square cells with the icon only, like an icon picker; `label` becomes the `aria-label` and the tooltip.
 - Selected: a 2px `primary` outline and a check mark; in `sm`, a `primary` fill with `on-primary` icon.

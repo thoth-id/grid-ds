@@ -41,10 +41,14 @@ export interface InputDateRangeOwnProps extends InputAffixProps {
   max?: string
   /** ISO date, YYYY-MM-DD */
   min?: string
+  /** Controlled state. The popover asks to change it through `onOpen` and `onClose`. */
+  open?: boolean
   /** Quick ranges listed beside the calendars. Pass false to hide them. */
   presets?: DateRangePreset[] | false
   /** 0 = Sunday, 1 = Monday */
   weekStart?: CalendarWeekStart
+  onClose?: () => void
+  onOpen?: () => void
 }
 
 export type InputDateRangeProps = InputBaseProps<DateRange | null, HTMLButtonElement, InputDateRangeOwnProps>

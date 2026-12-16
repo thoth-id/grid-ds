@@ -9,7 +9,7 @@
 - Neutral first: build screens from bg, surface, line and ink. The primary action is ink itself, not a brand colour.
 - Colour means state: info, success, warning and danger appear only on badges, alerts, banners, validation and destructive actions, always next to a word or an icon, never as decoration. No gradients.
 - Neighbours share borders: put related buttons or inputs in `Group` and card collections in `CardGrid`, so there is one line between them, not two.
-- One `primary` Button per view; the rest are `secondary` or `ghost`; `danger` only for actions that cannot be undone.
+- One `primary` Button per view; the rest are `secondary` or `ghost`; `tone="danger"` only for actions that cannot be undone.
 - Type is IBM Plex Sans (IBM Plex Mono for codes and figures), sentence case, no all-caps labels. Icons are Material Symbols Sharp names, never emoji.
 - Densities: set `data-gds-density` on `<html>`. `compact` for Product (dashboards, admin), `comfortable` for App (touch, 44px targets), none for Site (marketing). A density changes size and type scale, never colours or components.
 - Themes: set `data-gds-theme="light"` or `"dark"` on `<html>`. Use tokens (and Tailwind token classes), never raw hex values.
@@ -38,7 +38,7 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - `line` for dividers and shared grid edges. `line-strong` for the outline of anything you type in, check or press; it holds 3:1 on `bg` and `surface`.
 - Text in `ink`, secondary text in `ink-muted`, placeholders and disabled text in `ink-subtle`.
 - Primary buttons, checked boxes, on switches and selected days use `primary` with `on-primary` on top.
-- Status text and icons in `info`, `success`, `warning` or `danger`, on their tints `info-bg`, `success-bg`, `warning-bg`, `danger-bg`. `info` is for neutral news (a new feature, a scheduled maintenance), never for links or decoration. Never fill a large area with a status colour; the one exception is a `danger` button for an action that cannot be undone.
+- Status text and icons in `info`, `success`, `warning` or `danger`, on their tints `info-bg`, `success-bg`, `warning-bg`, `danger-bg`. `info` is for neutral news (a new feature, a scheduled maintenance), never for links or decoration. Never fill a large area with a status colour; the one exception is a `primary` Button with `tone="danger"` for an action that cannot be undone. Actions take only `tone` `neutral` or `danger`.
 - Focus is a solid 2px `focus` outline: offset 1px on buttons and checkboxes, drawn inside text fields.
 
 ## Type
@@ -79,6 +79,7 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - People: `Avatar` for a person or team (initials when there is no picture), in a `List` row or next to a name.
 - Icon-only actions: `IconButton` with an `aria-label`, in a toolbar or a `Group`; wrap it in `Tooltip` when the icon is not obvious.
 - Actions: one `primary` `Button`; more actions in a `DropdownMenu`; the same actions on right-click with `ContextMenu`; every page and action in `Command` (Cmd+K with `CommandDialog`).
+- Open and close: every layer (`Dialog`, `AlertDialog`, `Sheet`, `BottomSheet`, `ActionSheet`, `Popover`, `DropdownMenu`, `Tooltip`, `HoverCard`, `CommandDialog`, `NotificationCenter`) and every picker input opens by itself (`defaultOpen` starts it open). To keep the state in your app pass `open` with `onOpen` and `onClose`, which report what the user asked for (click, Esc, outside click, timers, a choice) and never fire when `open` changes from outside. To open one from code use a ref: `ref.current.open()` and `ref.current.close()` (the `OpenHandle` type). Picker inputs keep their `ref` on the field, so they take `open` but have no handle. There is no `onOpenChange`; `Banner`, `InstallPrompt` and `NotificationPrompt` report their close button with `onClose`.
 - Layers: `Tooltip` names a control, `HoverCard` previews a person or link on hover (never essential information), `Popover` holds a small task, `Dialog` blocks the page for a decision, `AlertDialog` confirms a destructive action (focus on Cancel), `Sheet` slides in for filters and details.
 - Navigation: `AppShell` for the frame, `PageHeader` at the top of each page, `Stepper` for multi-step flows, `Sidebar` for the app, `Tabs` within a page, `Breadcrumb` for depth, `Pagination` under long tables.
 - Mobile (App variant): `TabBar` for the 3 to 5 main destinations, `AppBar` with back, title and up to two actions, `BottomSheet` for a task that slides up with snap points, `ActionSheet` for a short list of actions with Cancel. Start from `TemplateMobile`.
@@ -179,20 +180,23 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon?: IconName;
   loading?: boolean;
   size?: ButtonSize;
+  /** `danger` only for actions that cannot be undone */
+  tone?: ActionTone;
   variant?: ButtonVariant;
 }
 ```
 
 Triggers an action; one `primary` per view, everything else `secondary` or `ghost`.
 
-- `variant`: `primary` (main action, `primary` fill), `secondary` (default, `line-strong` outline), `ghost` (toolbars, tertiary), `danger` (only for actions that cannot be undone).
+- `variant`: `primary` (main action, `primary` fill), `secondary` (default, `line-strong` outline), `ghost` (toolbars, tertiary).
+- `tone`: `neutral` (default) or `danger`, only for actions that cannot be undone. `variant="primary" tone="danger"` is the solid red button; `secondary` and `ghost` with `tone="danger"` use red text, and a red border on `secondary`.
 - `size`: `sm`, `md`, `lg`. Leave it unset to follow the density; set it only to match a neighbour.
 - `loading` shows the square spinner and disables the button; keep the label, change it to the ongoing verb ("Saving"). Under `prefers-reduced-motion` the spinner keeps stepping, slower.
 - `icon` puts a 16px glyph before the label. Icon-only buttons need `aria-label`.
 - Takes every native button prop; `type` defaults to `button`.
 
 Do: label with a verb ("Save", "Export CSV"). Join related buttons with `Group`.
-Don't: use `danger` for "Cancel", or put two `primary` buttons side by side.
+Don't: use `tone="danger"` for "Cancel", or put two `primary` buttons side by side.
 
 # Component: ContextMenu
 
@@ -242,6 +246,7 @@ export interface DownloadButtonProps {
   size?: ButtonProps['size'];
   /** Shown beside the label, e.g. "PDF, 1.2 MB" */
   sizeLabel?: string;
+  tone?: ButtonProps['tone'];
   variant?: ButtonProps['variant'];
   /**
    * Resolve with a Blob or a URL to save it, or with nothing if you saved it yourself.
@@ -255,7 +260,7 @@ A button that saves a file and shows what happened.
 
 - `href` + `filename` saves a URL. `onDownload` returns a promise of a `Blob` (saved through an object URL and a temporary link), a URL string, or nothing if you saved it yourself.
 - States: idle (download icon, optional `sizeLabel` such as "PDF, 1.2 MB"), working (spinner, or a bar and percentage when `progress` is 0 to 100), done (check icon and "Downloaded" for 2 seconds, announced), error (danger text and "Retry").
-- `variant`, `size`, `disabled` work as on Button. `children` is the idle label.
+- `variant`, `tone`, `size`, `disabled` work as on Button. `children` is the idle label.
 - `errorText` replaces "Download failed".
 
 Do: put the file type and size in `sizeLabel` for large files.
@@ -277,17 +282,22 @@ export interface DropdownMenuProps {
   icon?: IconName;
   items: MenuItem[];
   label?: string;
+  /** Controlled state. The menu asks to change it through `onOpen` and `onClose`. */
+  open?: boolean;
   size?: ButtonProps['size'];
+  tone?: ButtonProps['tone'];
   variant?: ButtonProps['variant'];
+  onClose?: () => void;
+  onOpen?: () => void;
 }
 ```
 
 Button that opens a list of actions.
 
-- `label` (button text) or `icon` with `aria-label` for an icon-only trigger. `variant`, `size`, `align` (`start` or `end`).
-- `items`: `{label, onSelect?, icon?, shortcut?, danger?, disabled?}`, `{type: 'separator'}` or `{type: 'label', label}`.
+- `label` (button text) or `icon` with `aria-label` for an icon-only trigger. `variant`, `tone`, `size`, `align` (`start` or `end`).
+- `items`: `{label, onSelect?, icon?, shortcut?, tone?, disabled?}`, `{type: 'separator'}` or `{type: 'label', label}`.
 - Keyboard: Enter, Space or Down opens it; arrows, Home, End move; Esc closes and returns focus.
-- `defaultOpen` starts it open.
+- `defaultOpen` starts it open. `open` with `onOpen` and `onClose` controls it; they run when the user asks, not when `open` changes from outside. A ref gives `open()` and `close()` too; `ref.open()` moves focus into the menu. When the menu closes with focus inside it, focus returns to the button.
 
 Do: put destructive items last, after a separator.
 Don't: use it to pick a value; use `Input.Select`.
@@ -334,6 +344,7 @@ export interface HoldButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   pressed?: boolean;
   releaseDelay?: number;
   size?: HoldButtonSize;
+  tone?: ActionTone;
   variant?: HoldButtonVariant;
   onPressedChange?: (pressed: boolean, how: HoldButtonHow) => void;
 }
@@ -347,7 +358,7 @@ Button that you tap to latch on or off, or hold to keep on only while pressed: p
 - Your own `onPointerDown`, `onPointerUp`, `onPointerCancel`, `onKeyDown`, `onKeyUp` and `onBlur` run first, then the button's. Calling `preventDefault()` in your `onPointerDown` or `onKeyDown` stops the press.
 - Pointer capture keeps the hold when the pointer slides off; `touch-action` is `none` so touch does not scroll.
 - Pressed shows a `primary` fill with `on-primary` text and `aria-pressed`; a hint about tap and hold is read by screen readers.
-- `icon`, children for the label, `variant` and `size` like `Button`. Icon-only (no children) is square like `IconButton` and needs `aria-label`.
+- `icon`, children for the label, `variant`, `tone` and `size` like `Button`. Icon-only (no children) is square like `IconButton` and needs `aria-label`.
 
 Do: show the state in text too ("Live", "Recording") near the button.
 Don't: use it for settings or toggles that nobody holds; use `Toggle` or `Input.Switch`.
@@ -427,13 +438,13 @@ export interface SegmentedControlProps {
   items: SegmentedItem[];
   label?: string;
   value?: string;
-  onChange?: (value: string) => void;
+  onValueChange?: (value: string) => void;
 }
 ```
 
 Joined row of 2 to 5 mutually exclusive options that switch a view immediately.
 
-- `items`: `{value, label, disabled?}[]`, `value`/`defaultValue`, `onChange`, `label` (for screen readers).
+- `items`: `{value, label, disabled?}[]`, `value`/`defaultValue`, `onValueChange`, `label` (for screen readers).
 - A `radiogroup`: arrow keys move the selection.
 
 Do: use for view modes, periods, filters with few values.
@@ -448,7 +459,7 @@ Import: `import { TilePicker } from '@thoth-dev/grid-ds';`
 Selectable tiles with a picture area, a title and a caption, for choosing a window, a source, a theme or an icon.
 
 - `items`: `{value, label, description?, icon?, image?, preview?, disabled?}[]`. The picture area shows `preview` (any node), else `image` (a url), else `icon`.
-- `label` names the group and is required. `type`: `radio` (default, `value` is a string) or `checkbox` (`value` is a string array). `value`/`defaultValue`, `onChange`.
+- `label` names the group and is required. `type`: `radio` (default, `value` is a string) or `checkbox` (`value` is a string array). `value`/`defaultValue`, `onValueChange`.
 - Layout: `columns` for a fixed count, or `minWidth` per tile (default 160, or 52 with `size="sm"`). `aspect` sets the picture ratio (default `16/10`). Tiles share 1px lines.
 - `size="sm"` makes square cells with the icon only, like an icon picker; `label` becomes the `aria-label` and the tooltip.
 - Selected: a 2px `primary` outline and a check mark; in `sm`, a `primary` fill with `on-primary` icon.
@@ -466,18 +477,18 @@ Import: `import { Toggle } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface ToggleProps extends Omit<ToggleButtonAttributes, 'onChange'> {
+export interface ToggleProps extends ToggleButtonAttributes {
   defaultPressed?: boolean;
   icon?: IconName;
   pressed?: boolean;
   size?: ButtonProps['size'];
-  onChange?: (pressed: boolean) => void;
+  onPressedChange?: (pressed: boolean) => void;
 }
 ```
 
 Button that stays pressed or not; pressed shows `surface-pressed` with an `ink` border.
 
-- `pressed`/`defaultPressed`, `onChange(pressed)`, `icon`, `size`, children for the label. Icon-only needs `aria-label`.
+- `pressed`/`defaultPressed`, `onPressedChange(pressed)`, `icon`, `size`, children for the label. Icon-only needs `aria-label`.
 
 Do: use for view options in toolbars.
 Don't: use for settings; use `Input.Switch`.
@@ -490,7 +501,7 @@ Import: `import { ToggleGroup } from '@thoth-dev/grid-ds';`
 
 Joined toggles; several can be on (filters) or just one with `type="single"`.
 
-- `items`: `{value, label?, icon?, aria-label?, disabled?}[]`, `type`: `multiple` (default) or `single`, `value`/`defaultValue`, `onChange`, `label`, `size`.
+- `items`: `{value, label?, icon?, aria-label?, disabled?}[]`, `type`: `multiple` (default) or `single`, `value`/`defaultValue`, `onValueChange`, `label`, `size`.
 
 Do: use for filters and formatting options.
 Don't: use `single` when one must always be on; use `SegmentedControl`.
@@ -590,13 +601,13 @@ export interface FaderProps {
   ticks?: number[];
   unit?: 'db' | 'percent';
   value?: number;
-  onChange?: (value: number) => void;
+  onValueChange?: (value: number) => void;
 }
 ```
 
 Volume slider with a square cap and a dB scale in IBM Plex Mono. It can show a `Meter` beside the track.
 
-- Values are in dB unless `unit` says otherwise: `min` (-60), `max` (6), `step` (0.5), `value`/`defaultValue` (0 dB), `onChange(db)`. At `min` the readout says -inf.
+- Values are in dB unless `unit` says otherwise: `min` (-60), `max` (6), `step` (0.5), `value`/`defaultValue` (0 dB), `onValueChange(db)`. At `min` the readout says -inf.
 - `unit`: `db` (default) or `percent`. Percent runs 0 to 100 in steps of 1, reads "60%" (also in `aria-valuetext`, and "0%" at the bottom, not -inf) and defaults `ticks` to 0, 25, 50, 75, 100, evenly spaced. The `meter` still takes dB. `format` overrides the readout in both units.
 - `ticks` lists the marked values between the ends (default 0, -6, -12, -24, -40). They are spaced evenly, so the travel is finer near 0 dB, like a real fader.
 - `orientation`: `vertical` (default) or `horizontal`. `length` sets the track length in px (200 or 240).
@@ -634,13 +645,13 @@ export interface KnobProps {
   size?: KnobSize;
   step?: number;
   value?: number;
-  onChange?: (value: number) => void;
+  onValueChange?: (value: number) => void;
 }
 ```
 
 Rotary control with a square body, an arc track and an indicator line. The label and the formatted value sit under it.
 
-- `min` (0), `max` (100), `step` (1), `value`/`defaultValue`, `onChange(number)`, `label`, `format(value)`, `showValue`, `size` (`sm`, `md`, `lg`), `disabled`.
+- `min` (0), `max` (100), `step` (1), `value`/`defaultValue`, `onValueChange(number)`, `label`, `format(value)`, `showValue`, `size` (`sm`, `md`, `lg`), `disabled`.
 - `id` goes to the slider element.
 - `layout`: `stack` (default, label and value under the knob) or `inline` (value to the right, label above it, for dense table cells; leave `label` out to show only the value).
 - `bipolar`: the arc fills from the centre, for pan or balance. It needs `min` below 0 and `max` above 0; the reset value is 0.
@@ -718,9 +729,9 @@ export interface SendMatrixProps {
   rows: SendMatrixRow[];
   unit?: 'db' | 'percent';
   value?: SendMatrixValue;
-  onChange?: (next: SendMatrixValue) => void;
   onHiddenChange?: (columnId: string, hidden: boolean) => void;
   onMasterChange?: (next: Record<string, number>) => void;
+  onValueChange?: (next: SendMatrixValue) => void;
 }
 ```
 
@@ -728,7 +739,7 @@ Routing grid where each row is a source channel, each column a mix, and each cel
 
 - `rows`: `{id, label, icon?, description?, level?, muted?}`. `level` (a `Meter` value in dB) draws a thin meter under the label and, with faders, a post-send meter in each cell. A `muted` row dims its cells and disables their controls.
 - `columns`: `{id, label, icon?, description?, hidden?}`. Each header has a button to hide the column; a hidden column collapses to a narrow strip with the icon and a button to show it. The app owns `hidden`: update it in `onHiddenChange(columnId, hidden)`.
-- `value` / `defaultValue` / `onChange(next)`: `{[rowId]: {[columnId]: {level, on}}}`. A missing cell is off at level 0. `level` is in the control's unit.
+- `value` / `defaultValue` / `onValueChange(next)`: `{[rowId]: {[columnId]: {level, on}}}`. A missing cell is off at level 0. `level` is in the control's unit.
 - `control`: `fader` (default, a horizontal `Fader` with its meter) or `knob` (an inline `Knob`, more compact). `unit`: `percent` (default, 0 to 100) or `db` (-60 to 6).
 - `master` and `onMasterChange(next)`: one level per column, `{[columnId]: number}`, shown as a last row (`masterLabel`, default "Master"). The row is left out when `master` is not given.
 - `rowActions(row)`: content at the end of each row header, such as a mute `Toggle`.
@@ -844,8 +855,8 @@ export interface WaveformProps {
   showTime?: boolean;
   step?: number;
   value?: number;
-  onChange?: (seconds: number) => void;
   onSelectionChange?: (selection: WaveformSelection | null) => void;
+  onValueChange?: (seconds: number) => void;
 }
 ```
 
@@ -853,7 +864,7 @@ Audio peaks with a time ruler (mm:ss, Mono), a playhead and an optional selected
 
 - `peaks` and `duration` (seconds). `format`: `abs` (default, one 0..1 value per point) or `pairs` (min, max for each point, -1..1).
 - `label` names the slider, `disabled` turns interaction off, `id` is set on the track.
-- `value`/`defaultValue` is the playhead in seconds, `onChange(seconds)`. `height` in px (96), `step` for arrow keys in seconds (1), `showTime`.
+- `value`/`defaultValue` is the playhead in seconds, `onValueChange(seconds)`. `height` in px (96), `step` for arrow keys in seconds (1), `showTime`.
 - Click or drag anywhere to seek. With `selectable`, dragging in the waveform selects a region and dragging in the ruler scrubs; a click without movement seeks and clears the selection. `selection`/`defaultSelection` is `{ start, end }`, `onSelectionChange`.
 - Keyboard: Left and Right seek by `step`, PageUp and PageDown by ten steps, Home and End jump to the ends. Shift with an arrow extends the selection (`selectable`). Escape clears it.
 - The track is `role="slider"` and `aria-valuetext` reads "01:23 of 04:12, selection 01:36 to 02:11".
@@ -889,13 +900,13 @@ export interface XYPadProps {
   yLabel?: string;
   yMax?: number;
   yMin?: number;
-  onChange?: (value: XYValue) => void;
+  onValueChange?: (value: XYValue) => void;
 }
 ```
 
 Square 2D control with crosshair lines and a square handle, for pan on x and a send or depth on y.
 
-- `value`/`defaultValue` as `{ x, y }`, `onChange`. Ranges `xMin`/`xMax` (-100 to 100) and `yMin`/`yMax` (0 to 100), `step` (1), `bigStep` (10 times `step`, used with Shift).
+- `value`/`defaultValue` as `{ x, y }`, `onValueChange`. Ranges `xMin`/`xMax` (-100 to 100) and `yMin`/`yMax` (0 to 100), `step` (1), `bigStep` (10 times `step`, used with Shift).
 - `xLabel` (Pan), `yLabel` (Send), `formatX` (L30, C, R25 for a -100 to 100 range) and `formatY` (percent), `size` in px (200), `showValue`.
 - `label` names the control, `disabled` turns it off, `id` is set on it.
 - Drag with mouse, touch or pen. Arrow keys move one step, Shift moves `bigStep`. Double-click or Home resets to `defaultValue` (centre, bottom).
@@ -1034,15 +1045,15 @@ export interface ChatComposerProps {
   textareaRef?: Ref<HTMLTextAreaElement>;
   value?: string;
   onAttach?: () => void;
-  onChange?: (value: string) => void;
   onSend?: (text: string) => void;
+  onValueChange?: (value: string) => void;
 }
 ```
 
 A message box: optional slots, a textarea that grows to 6 lines (`maxRows`), and a send button that stays disabled while the text is empty.
 
 - Enter sends, Shift+Enter adds a new line (not while an input method is composing). `onSend(text)` gets the trimmed text and the box clears.
-- `value` / `defaultValue` / `onChange`, `placeholder`, `label`, `disabled`, `autoFocus`, `textareaRef` (object or callback ref of the textarea).
+- `value` / `defaultValue` / `onValueChange`, `placeholder`, `label`, `disabled`, `autoFocus`, `textareaRef` (object or callback ref of the textarea).
 - Slots are children, picked by type and placed in a fixed order whatever order you write them: `onAttach` button, `<ChatComposer.Leading>`, the textarea, `<ChatComposer.Trailing>`, then the action. Any other child is ignored. `onAttach` still adds an attach button first; prefer `Leading` for anything new.
 - `<ChatComposer.Action>` replaces the built-in Send button with whatever the page needs (Send, Stop, a microphone). Its child is a node, or a function that gets `{send, value, empty, disabled}`: `send()` sends the trimmed text and clears the box, `empty` is true for blank text. Without it the default Send stays.
 - Without `onSend` nothing can send: the default button is disabled, Enter does nothing and the text is kept, while the textarea stays usable. Add or drop `onSend` to block or allow sending.
@@ -1182,7 +1193,7 @@ The same time grid as WeekView for one day, with one column per resource (profes
 
 - `resources`: `{id, name, sub?}`. An event shows in the column whose `id` matches its `resourceId`; without `resources` there is one column and every event shows.
 - `date`: the day. All other props are the ones of WeekView: `events`, `startHour`, `endHour`, `slot`, `workStart`, `workEnd`, `now`, `readOnly`, `height`, `renderEvent`.
-- `onSlotClick(start, resourceId)` and `onCreate(start, end, resourceId)` say which column was used. `onChange(event, {start, end, resourceId})` carries the new column. The keyboard moves work as in WeekView, with Alt+Left and Alt+Right moving to the previous or next resource column.
+- `onSlotClick(start, resourceId)` and `onCreate(start, end, resourceId)` say which column was used. `onEventChange(event, {start, end, resourceId})` carries the new column. The keyboard moves work as in WeekView, with Alt+Left and Alt+Right moving to the previous or next resource column.
 - The current-time line crosses every column when `date` is today.
 - Keyboard, touch and screen reader behaviour are the same as WeekView.
 
@@ -1247,13 +1258,13 @@ export interface KanbanProps<Item extends KanbanItem> {
   footer?: (column: KanbanColumn<Item>) => ReactNode;
   handle?: boolean;
   renderCard?: (item: Item) => ReactNode;
-  onChange?: (columns: KanbanColumn<Item>[], move: KanbanMove) => void;
+  onColumnsChange?: (columns: KanbanColumn<Item>[], move: KanbanMove) => void;
 }
 ```
 
 A board of columns that share borders. Drag cards inside a column or between columns: a ghost follows the pointer, a dashed slot shows where the card will land and the others slide out of the way in 150ms.
 
-- `columns`/`defaultColumns`: `{id, title, limit?, items}`. Each item needs a unique `id`. `onChange(columns, move)` gets the new columns and `move`, `{itemId, from: {column, index}, to: {column, index}}`, with column ids.
+- `columns`/`defaultColumns`: `{id, title, limit?, items}`. Each item needs a unique `id`. `onColumnsChange(columns, move)` gets the new columns and `move`, `{itemId, from: {column, index}, to: {column, index}}`, with column ids.
 - `renderCard(item)` draws the card. `cardLabel(item)` names it for screen readers (default `title`, `label` or `id`).
 - `limit`: the header shows `count / limit`. Past the limit it becomes a warning badge. It does not block drops.
 - `footer(column)`: content under the cards, such as an "Add card" button.
@@ -1426,13 +1437,13 @@ export interface SortableProps<Item extends SortableItem> {
   locked?: (item: Item) => boolean;
   minWidth?: number;
   renderItem?: (item: Item) => ReactNode;
-  onChange?: (items: Item[]) => void;
+  onItemsChange?: (items: Item[]) => void;
 }
 ```
 
 Reorder items by dragging: a ghost follows the pointer, a dashed slot shows where the item will land and the others slide out of the way in 150ms.
 
-- `items`/`defaultItems`: objects with a unique `id`. `onChange(items)` gets the new order. `label` names the list.
+- `items`/`defaultItems`: objects with a unique `id`. `onItemsChange(items)` gets the new order. `label` names the list.
 - `renderItem(item)` draws the content. `itemLabel(item)` names it for screen readers (default `label`, `title` or `id`).
 - `layout`: `vertical` (default), `horizontal` or `grid` (`minWidth` per cell, default 160px).
 - `handle`: drag only by the grip on the left. Use it when rows have buttons or links. The grip starts a drag at once, also on touch.
@@ -1443,7 +1454,7 @@ Reorder items by dragging: a ghost follows the pointer, a dashed slot shows wher
 
 Priority list: use `handle`, a rank number and a `Badge` in `renderItem`, and `locked` for rows that stay at the end (the preview shows one row "In use" and two locked fallbacks).
 
-Do: save the new order as soon as `onChange` fires, and keep a way to undo.
+Do: save the new order as soon as `onItemsChange` fires, and keep a way to undo.
 Don't: use it as the only way to set an order people care about; offer move up and move down in a menu too.
 
 # Component: Sparkline
@@ -1652,11 +1663,11 @@ A time grid with one column per day. Appointments sit at their start and end tim
 - `startHour`, `endHour` (default 8 and 18) and `slot` (15, 30 or 60 minutes, default 30) set the grid. `workStart`, `workEnd` and `workDays` (weekday numbers) set what is not shaded.
 - `now`: the time for the line. Without it the line follows the clock.
 - `onSlotClick(start, resourceId)`: click on an empty slot. `onCreate(start, end, resourceId)`: drag over empty slots.
-- `onChange(event, {start, end, resourceId})`: an appointment was dragged (move) or its bottom edge was dragged (resize). Both snap to `slot`. Update `events` yourself; until you do, the appointment goes back.
+- `onEventChange(event, {start, end, resourceId})`: an appointment was dragged (move) or its bottom edge was dragged (resize). Both snap to `slot`. Update `events` yourself; until you do, the appointment goes back.
 - `onOpen(event)`: click or Enter on an appointment. `renderEvent(event)` replaces the content of the block.
 - `readOnly` turns dragging, resizing and slot clicks off. `height` caps the grid in px and keeps the header while it scrolls. `allDayRow` always shows the all-day row (it also shows when an event needs it). `label` names the grid.
 - Mouse and pen drag after 5px. On touch, press and hold for 300ms (the block takes the pressed background), then drag; a swipe that starts sooner scrolls the page. Escape cancels a drag.
-- The grid is a `role="grid"` with a column header per day. Appointments are buttons with a label like "Fernanda Costa, 09:30 - 10:30, Pending", one tab stop (roving). Up and Down move between appointments of a day, Left and Right to the nearest one in the next day with appointments, Enter or Space opens. Alt+Up and Alt+Down move the appointment by one slot, Alt+Left and Alt+Right to the previous or next day, and Shift+Alt+Up and Shift+Alt+Down change its end by one slot (at least one slot long). They call `onChange` and announce the new time. Creating new appointments is pointer only: offer a form or menu for it too.
+- The grid is a `role="grid"` with a column header per day. Appointments are buttons with a label like "Fernanda Costa, 09:30 - 10:30, Pending", one tab stop (roving). Up and Down move between appointments of a day, Left and Right to the nearest one in the next day with appointments, Enter or Space opens. Alt+Up and Alt+Down move the appointment by one slot, Alt+Left and Alt+Right to the previous or next day, and Shift+Alt+Up and Shift+Alt+Down change its end by one slot (at least one slot long). They call `onEventChange` and announce the new time. Creating new appointments is pointer only: offer a form or menu for it too.
 - Dates, weekdays and times follow `locale`. Texts come from `GridProvider` (`schedule.*` keys).
 
 Do: show the professional or room in `location` when one grid mixes several.
@@ -1706,22 +1717,24 @@ export interface AlertDialogProps {
   defaultOpen?: boolean;
   description: ReactNode;
   destructive?: boolean;
+  /** Controlled state. The dialog asks to change it through `onOpen` and `onClose`. */
   open?: boolean;
   title: ReactNode;
   trigger?: ReactElement;
   width?: number | string;
   onAction?: () => void | Promise<unknown>;
-  onOpenChange?: (open: boolean) => void;
+  onClose?: () => void;
+  onOpen?: () => void;
 }
 ```
 
 A modal that interrupts for a decision that matters. Like `Dialog` with `alert`, but with the buttons built in.
 
 - `title` and `description` are required. `actionLabel` (default Confirm) and `cancelLabel` (default Cancel). `width` (number or CSS length) sets the dialog width; `children` render below the description.
-- `destructive` makes the action a danger button.
+- `destructive` makes the action a primary button with `tone="danger"`.
 - Focus starts on Cancel. Escape and Cancel close it; a click on the scrim does not.
 - `onAction` may return a promise: the button shows a Spinner and the dialog stays open (Cancel and Escape are off) until it resolves. If it rejects, the error message shows inline and focus returns to Cancel.
-- `trigger`, or `open` / `defaultOpen` / `onOpenChange`.
+- `trigger`, or `open` / `defaultOpen` / `onOpen` / `onClose`, or a ref with `open()` and `close()`.
 - Text: `extras.alertDialog.cancel`, `.confirm`, `.error`.
 
 Do: name the action with the verb ("Delete project") and say what will be lost.
@@ -1770,14 +1783,14 @@ export interface BannerProps {
   sticky?: boolean;
   title?: ReactNode;
   tone?: BannerTone;
-  onDismiss?: () => void;
+  onClose?: () => void;
 }
 ```
 
 A page-wide notice at the top of a page or app. For a message inside content, use `Alert`.
 
 - `tone`: `neutral` (default), `info`, `warning`, `danger`. Warning and danger use a tinted background; only the icon carries colour in the other tones. `icon` overrides the glyph.
-- `title`, `children`, `action` (a small Button), `dismissible` with `onDismiss`, `sticky` to keep it at the top of the scroll area.
+- `title`, `children`, `action` (a small Button), `dismissible` with `onClose`, `sticky` to keep it at the top of the scroll area.
 - `warning` and `danger` have `role="alert"`, the others `role="status"`.
 - Text: `extras.banner.dismiss`.
 
@@ -1846,7 +1859,7 @@ Props:
 export interface NotificationCenterProps {
   align?: 'start' | 'end';
   className?: string;
-  closeOnOpen?: boolean;
+  closeOnSelect?: boolean;
   defaultFilter?: NotificationFilter;
   defaultOpen?: boolean;
   filter?: NotificationFilter;
@@ -1856,15 +1869,17 @@ export interface NotificationCenterProps {
   loading?: boolean;
   locale?: string;
   now?: Date | number;
+  /** Controlled state. The center asks to change it through `onOpen` and `onClose`. */
   open?: boolean;
   unreadCount?: number;
   width?: number | string;
   onFilterChange?: (filter: NotificationFilter) => void;
+  onClose?: () => void;
   onLoadMore?: () => void;
-  onOpen?: (item: NotificationItem) => void;
-  onOpenChange?: (open: boolean) => void;
+  onOpen?: () => void;
   onRead?: (id: NotificationId) => void;
   onReadAll?: () => void;
+  onSelect?: (item: NotificationItem) => void;
   onUnread?: (id: NotificationId) => void;
 }
 ```
@@ -1873,11 +1888,11 @@ An in-app notification center: a bell with a count that opens a panel of notific
 
 - `items`: `{id, title, body, time, icon, tone, read}`, newest first. `time` is a `Date`, timestamp or ISO string; it shows relative ("há 5 minutos") with the provider locale, and the full date on hover. `tone` (`info`, `success`, `warning`, `danger`) is the only thing that gets colour.
 - Unread is a small `ink` square and a heavier title, with a hidden "Unread" for screen readers. A toned unread item uses the tone colour for the square.
-- `onRead(id)`, `onUnread(id)`, `onReadAll()`: you update `items`. `onOpen(item)` runs on click or Enter; the panel then closes unless `closeOnOpen` is `false`.
+- `onRead(id)`, `onUnread(id)`, `onReadAll()`: you update `items`. `onSelect(item)` runs on click or Enter; the panel then closes unless `closeOnSelect` is `false`.
 - `filter` / `defaultFilter` / `onFilterChange`: `all` or `unread`.
 - `onLoadMore`: shows "Load more"; with `infinite` it loads when the end of the list scrolls into view. Pass it only while there is more. `loading` shows a spinner.
 - `unreadCount`: the real total when `items` is only the first page.
-- `open` / `defaultOpen` / `onOpenChange`, `align` (`end` default), `width` (default 400px), `label`, `locale`, `now` (fixed clock for previews and tests).
+- `open` / `defaultOpen` / `onOpen()` / `onClose()` and a ref with `open()` and `close()`, `align` (`end` default), `width` (default 400px), `label`, `locale`, `now` (fixed clock for previews and tests).
 - Keyboard: Arrow Up and Down, Home and End move between items; Arrow Right reaches the item's mark read button, Arrow Left goes back; Enter opens; Esc closes and returns focus to the bell.
 - New items that arrive while open are announced politely ("2 new notifications").
 - Text: `notify.title`, `.bell.unread`, `.unread`, `.markAll`, `.filter.label`, `.filter.all`, `.filter.unread`, `.today`, `.yesterday`, `.markRead`, `.markUnread`, `.unreadItem`, `.empty.title`, `.empty.desc`, `.emptyUnread.title`, `.emptyUnread.desc`, `.loadMore`, `.loading`, `.new` (the plural ones have `.one`).
@@ -1971,7 +1986,7 @@ Short messages that appear at the bottom right and close on their own after 5 se
 - `toast(text)` or `toast({title, description?, tone?, action?: {label, onClick}, duration?})`. `tone`: `neutral`, `info`, `success`, `warning`, `danger`. Shows at most 3.
 - `duration: Infinity` keeps it until dismissed.
 - `toast()` returns the toast id. `toast.dismiss(id)` closes it from code (a no-op when it is already closed).
-- `onDismiss` runs once when the toast closes, whether by the user, the timeout, `toast.dismiss` or a newer toast pushing it out. It also runs after the action button.
+- `onClose` runs once when the toast closes, whether by the user, the timeout, `toast.dismiss` or a newer toast pushing it out. It also runs after the action button.
 
 Do: confirm actions that happen out of view and offer Undo.
 Don't: put errors that need a decision here; use `Alert` or `Dialog`.
@@ -1994,13 +2009,13 @@ export interface CalendarProps {
   min?: string;
   value?: string;
   weekStart?: CalendarWeekStart;
-  onChange?: (value: string) => void;
+  onValueChange?: (value: string) => void;
 }
 ```
 
 The `Input.Date` month grid on its own, for pages where the calendar is always visible.
 
-- `value`/`defaultValue` (`YYYY-MM-DD`), `onChange`, `locale`, `weekStart`, `min`, `max`.
+- `value`/`defaultValue` (`YYYY-MM-DD`), `onValueChange`, `locale`, `weekStart`, `min`, `max`.
 - Same keyboard as `Input.Date`.
 
 Do: use for booking and scheduling screens.
@@ -2221,7 +2236,7 @@ Colour field that opens a saturation and brightness area, a hue bar, preset swat
 - `required` is exposed to assistive technology (`aria-required`) and to `Form`, not enforced by native browser validation.
 - `locked` keeps focus and `aria-readonly` but the popover does not open and nothing changes; the value is still submitted.
 - `prefix`, `suffix`, `size`, `label`, `hint`, `error` work as on Input.
-- `defaultOpen` starts it open.
+- `defaultOpen` starts it open. `open` with `onOpen` and `onClose` controls it; they run when the user asks, not when `open` changes from outside. `ref` stays on the field, so there is no `open()` handle. A locked or disabled field shows closed; when `open` is controlled, close it from the parent too.
 
 Do: use it for user content (labels, tags, charts).
 Don't: let users recolour the interface itself; Grid stays neutral.
@@ -2240,7 +2255,7 @@ Autocomplete: a text field that filters a list of options as you type. Also expo
 - Keyboard: Down opens, arrows move, Enter picks, Esc closes, then clears the text. `ref` points to the text input.
 - `name` submits the chosen value through a hidden input, not the typed text.
 - For server search, filter `options` yourself on change; the component shows what it gets.
-- `defaultOpen` starts it open. `defaultQuery` sets the starting text.
+- `defaultOpen` starts it open. `open` with `onOpen` and `onClose` controls it; they run when the user asks, not when `open` changes from outside. `ref` stays on the text input, so there is no `open()` handle. A locked or disabled field shows closed; when `open` is controlled, close it from the parent too. `defaultQuery` sets the starting text.
 
 Do: use it when there are more than about 12 options.
 Don't: use it for 2 to 5 options; use `Input.Radio`.
@@ -2261,7 +2276,7 @@ Date field that opens a month grid of joined square cells. Also exported as `Inp
 - `required` is exposed to assistive technology (`aria-required`) and to `Form`, not enforced by native browser validation.
 - `locked` keeps focus and `aria-readonly` but the popover does not open and nothing changes; the value is still submitted. `disabled` is not submitted.
 - `prefix`, `suffix`, `size`, `label`, `hint`, `error` and the other common props work as on Input.
-- `defaultOpen` starts it open.
+- `defaultOpen` starts it open. `open` with `onOpen` and `onClose` controls it; they run when the user asks, not when `open` changes from outside. `ref` stays on the field, so there is no `open()` handle. A locked or disabled field shows closed; when `open` is controlled, close it from the parent too.
 
 Do: set `locale` from the product's language.
 Don't: use it for birth dates far in the past; use three fields or `Input.Mask`.
@@ -2283,7 +2298,7 @@ Date field for a start and an end day. It opens a popover with two months side b
 - `ref` goes to the trigger button. `name` submits two hidden inputs, `name.start` and `name.end`.
 - `required` is exposed to assistive technology (`aria-required`) and to `Form`, not enforced by native browser validation.
 - `locked` keeps focus and `aria-readonly` but the popover does not open and nothing changes; the value is still submitted.
-- `defaultOpen` starts it open.
+- `defaultOpen` starts it open. `open` with `onOpen` and `onClose` controls it; they run when the user asks, not when `open` changes from outside. `ref` stays on the field, so there is no `open()` handle. A locked or disabled field shows closed; when `open` is controlled, close it from the parent too.
 
 Do: offer presets that match how the product reports (last 30 days, this month).
 Don't: use it for a single date; use Input.Date.
@@ -2401,7 +2416,7 @@ A tags input. Chosen values are square tags with a remove button inside the fiel
 - Filtering ignores case and accents: "juri" finds "Jurídico". Chosen options leave the list.
 - `creatable` adds a `Create "text"` row; Enter or comma creates the value. `max` stops adding once reached.
 - `name` submits one hidden input per value. `locked` keeps the tags and focus but hides the remove buttons and ignores typing.
-- `label`, `hint`, `error`, `placeholder`, `emptyText`, `size`, `required`, `disabled`, `defaultOpen`. `ref` points to the text input.
+- `label`, `hint`, `error`, `placeholder`, `emptyText`, `size`, `required`, `disabled`, `defaultOpen`, `open` with `onOpen` and `onClose`. `ref` points to the text input.
 - Adds and removals are announced to screen readers.
 
 Do: use it when people pick several values from a known set.
@@ -2491,7 +2506,7 @@ Single choice from a short list, opened as a square listbox under the trigger. A
 
 - `options`: `{value, label, disabled?}[]`. `value`/`defaultValue` are a string or `null` (nothing chosen); `onValueChange(value)` gets the chosen string.
 - `native` renders the browser's own `<select>` (the system picker on phones). `ref` points to the `<select>`, or to the trigger button of the list.
-- `placeholder`, `prefix`, `suffix`, `size`, `label`, `hint`, `error`, `required`, `disabled`, `locked`. `defaultOpen` is for previews and docs.
+- `placeholder`, `prefix`, `suffix`, `size`, `label`, `hint`, `error`, `required`, `disabled`, `locked`. `defaultOpen` is for previews and docs; `open` with `onOpen` and `onClose` controls the list (not with `native`). A locked or disabled field shows closed; when `open` is controlled, close it from the parent too.
 - Keyboard: Arrow keys, Home, End, Enter or Space to choose, Esc to close. Outside click closes. The trigger is a `combobox`.
 - `name` submits the chosen value (an empty string when none) through a hidden input; the native select submits itself.
 - `locked` keeps focus and the submitted value but never opens.
@@ -2531,7 +2546,7 @@ Import: `import { InputTime } from '@thoth-dev/grid-ds';`
 - `ref` goes to the trigger button. `name` submits the `HH:mm` string through a hidden input.
 - `required` is exposed to assistive technology (`aria-required`) and to `Form`, not enforced by native browser validation.
 - `locked` keeps focus and `aria-readonly` but the popover does not open and nothing changes; the value is still submitted.
-- `defaultOpen` starts it open.
+- `defaultOpen` starts it open. `open` with `onOpen` and `onClose` controls it; they run when the user asks, not when `open` changes from outside. `ref` stays on the field, so there is no `open()` handle. A locked or disabled field shows closed; when `open` is controlled, close it from the parent too.
 
 Do: use `step` 5, 10, 15 or 30 to match what the product accepts.
 Don't: use it for durations; use Input.Number with a `suffix`.
@@ -2588,7 +2603,7 @@ Import: `import { Accordion } from '@thoth-dev/grid-ds';`
 Stack of sections that open and close, split by `line`; also covers a single collapsible.
 
 - `items`: `{value, title, content, disabled?}[]`. `type`: `single` (default, one open) or `multiple`.
-- `value`/`defaultValue` (a string, or an array for `multiple`), `onChange`.
+- `value`/`defaultValue` (a string, or an array for `multiple`), `onValueChange`.
 - Opens with a 120ms height change; the caret turns.
 
 Do: use for FAQs and optional settings.
@@ -2728,7 +2743,7 @@ Title block for a page: optional breadcrumb, `h1` title, description, actions on
 
 - `title`, `description`, `actions`: the text and buttons. Actions wrap under the title on narrow screens.
 - `breadcrumb`: `Breadcrumb` items shown above the title.
-- `tabs`: `Tabs` props (`items`, `value`, `onChange`, `label`). The tab bar sits on the bottom line; render the panels yourself from `onChange`.
+- `tabs`: `Tabs` props (`items`, `value`, `onValueChange`, `label`). The tab bar sits on the bottom line; render the panels yourself from `onValueChange`.
 
 Do: keep one primary action in `actions`.
 Don't: repeat the title in the breadcrumb's last item and again in a card heading.
@@ -2821,21 +2836,23 @@ export interface ActionSheetProps {
   defaultOpen?: boolean;
   description?: ReactNode;
   label?: string;
+  /** Controlled state. The sheet asks to change it through `onOpen` and `onClose`. */
   open?: boolean;
   title?: string;
   trigger?: ReactElement;
-  onOpenChange?: (open: boolean) => void;
+  onClose?: () => void;
+  onOpen?: () => void;
   onSelect?: (action: ActionSheetAction) => void;
 }
 ```
 
 A `BottomSheet` preset for a short list of actions, with a Cancel button at the bottom. Choosing an action closes the sheet and calls it.
 
-- `actions`: `{label, icon?, tone?, disabled?, onSelect?}`. `tone: 'danger'` sets the label in `danger`; put that action last.
+- `actions`: `{label, icon?, tone?, disabled?, onSelect?}`. `tone: 'danger'` (default `'neutral'`) sets the label in `danger`; put that action last.
 - `title` or `label` names the sheet; `description` adds a muted line above the actions.
 - `cancelLabel`: default "Cancel" (key `mobile.action.cancel`).
 - `onSelect(action)`: called when an action has no `onSelect` of its own.
-- `open`/`defaultOpen`/`onOpenChange`, `trigger` and `contained` work as in `BottomSheet`. Focus starts on the first enabled action.
+- `open`/`defaultOpen`/`onOpen`/`onClose` and a ref with `open()` and `close()`, `trigger` and `contained` work as in `BottomSheet`. Focus starts on the first enabled action.
 
 Do: keep it to 2 to 5 actions with verbs.
 Don't: use it for navigation or forms; use `BottomSheet`.
@@ -2889,6 +2906,7 @@ export interface BottomSheetProps {
   footer?: BottomSheetSlot;
   hideClose?: boolean;
   label?: string;
+  /** Controlled state. The sheet asks to change it through `onOpen` and `onClose`. */
   open?: boolean;
   /** Adds padding to the body. */
   padded?: boolean;
@@ -2896,7 +2914,8 @@ export interface BottomSheetProps {
   snapPoints?: Array<string | number>;
   title?: string;
   trigger?: ReactElement;
-  onOpenChange?: (open: boolean) => void;
+  onClose?: () => void;
+  onOpen?: () => void;
   onSnapChange?: (index: number) => void;
 }
 ```
@@ -2904,7 +2923,7 @@ export interface BottomSheetProps {
 A modal sheet that rises from the bottom, with a square drag handle, snap points and drag to dismiss. It follows `Dialog`: focus moves in, Tab is trapped, Escape closes, focus returns to the trigger, a tap on the scrim (`--gds-scrim`) closes it.
 
 - `title` (or `label` when there is no visible title), `children` (or `(close) => node`), `footer` (node or `(close) => node`).
-- `open`/`defaultOpen`/`onOpenChange`, or `trigger` (a button element) like `Dialog`.
+- `open`/`defaultOpen`/`onOpen`/`onClose` and a ref with `open()` and `close()`, or `trigger` (a button element) like `Dialog`.
 - `snapPoints`: heights as `'40%'`, pixels or `'auto'` (default `['50%']`). `snap`/`defaultSnap`/`onSnapChange` use the index. Use `'auto'` alone, not mixed with others.
 - Drag the handle or title area up or down; on release it goes to the nearest snap point, or closes when it is nearer to closed (a fast downward flick counts). Only the handle and header have `touch-action: none`, so the body still scrolls. The handle is also a button: click cycles the snap points, Up and Down arrows move between them.
 - The sheet is capped below the top safe area and pads the bottom with `env(safe-area-inset-bottom)`. The page does not scroll behind it.
@@ -2933,7 +2952,7 @@ export interface InstallPromptProps {
   platform?: PwaPlatform;
   storageKey?: string;
   variant?: 'card' | 'sheet';
-  onDismiss?: () => void;
+  onClose?: () => void;
   onInstall?: (outcome: PwaInstallOutcome) => void;
 }
 ```
@@ -2944,7 +2963,7 @@ A quiet card that invites people to install the app on their home screen. Pair i
 - iOS has no install prompt, so the card shows the steps: Share, Add to Home Screen, Add.
 - Hidden when the app already runs installed (`pwa.isStandalone()`) and after "Dismiss"; the dismissal is kept in `localStorage` for `dismissDays` (default 30).
 - `name` names the app in the title. `variant`: `card` (default, in the flow) or `sheet` (fixed to the bottom edge, with safe-area padding).
-- `onInstall(outcome)` gets `accepted`, `dismissed` or `unavailable`; `onDismiss`. `storageKey` changes the stored key.
+- `onInstall(outcome)` gets `accepted`, `dismissed` or `unavailable`; `onClose` runs when the user closes it. `storageKey` changes the stored key.
 - `platform` forces `ios`, `android` or `desktop`; `demo` shows the card regardless of install state and never stores a dismissal. Both are for previews and tests.
 - Renders nothing on the server and on the first client render, so it never causes a hydration mismatch.
 - Text: `pwa.install.title`, `pwa.install.titleNamed` (`{name}`), `pwa.install.body`, `pwa.install.button`, `pwa.install.dismiss`, `pwa.install.ios.title`, `pwa.install.ios.step1`, `pwa.install.ios.step2`, `pwa.install.ios.step3`.
@@ -3009,14 +3028,14 @@ export interface TabBarProps {
   items: TabBarItem[];
   label?: string;
   value?: string;
-  onChange?: (value: string) => void;
+  onValueChange?: (value: string) => void;
 }
 ```
 
 Bottom navigation for the App variant: 3 to 5 items, each an icon over a label, with an optional badge count. Fixed to the bottom with `env(safe-area-inset-bottom)` padding and a 1px top line. The active item is `ink` with a semibold label; the others are `ink-muted`. Targets are at least 44px.
 
 - `items`: `{value, label, icon, badge?, badgeLabel?, href?, disabled?, onClick?}`. More than 5 are ignored. `badge` shows a count, `99+` above 99. `badgeLabel` is the accessible text of that badge ("3 new orders"), read after the label as "Orders, 3 new orders". Pass it in the language of the page: a count can mean unread, pending or anything else, so Grid has no default word for it. Without `badgeLabel` the item is read as "Orders, 3".
-- `value`/`defaultValue`/`onChange(value)`: the active item.
+- `value`/`defaultValue`/`onValueChange(value)`: the active item.
 - `label`: name of the landmark (default "Main navigation", key `mobile.tabbar.label`).
 - `fixed={false}`: lays out in the flow instead of fixing it to the viewport, for frames and previews. When fixed, add bottom padding to the page so content is not hidden.
 - Pattern: a `nav` landmark with `aria-current="page"` on the active item, not `role="tablist"`. A tablist swaps panels inside one page and needs `aria-controls` to a tabpanel; this bar moves between screens, which is navigation. Items are buttons, or links when `href` is set.
@@ -3073,7 +3092,7 @@ Search box over a grouped list of pages and actions, run with the keyboard. `Com
 
 - `groups`: `{label?, items: {label, onSelect?, icon?, shortcut?, keywords?, disabled?}[]}[]`. `placeholder`, `emptyText`, `onSelect(item)`. `label` names the list for screen readers, `autoFocus` focuses the search box, `defaultQuery` sets the first text.
 - Filtering ignores case and accents and also searches `keywords`.
-- `CommandDialog`: same props plus `open`/`defaultOpen`, `onOpenChange` and `hotkey` (e.g. `"k"` for Cmd+K or Ctrl+K). It closes after a choice.
+- `CommandDialog`: same props plus `open`/`defaultOpen`, `onOpen`, `onClose`, a ref with `open()` and `close()`, and `hotkey` (e.g. `"k"` for Cmd+K or Ctrl+K). It closes after a choice.
 
 Do: offer every main page and action here in Product apps.
 Don't: make it the only way to reach something.
@@ -3098,7 +3117,7 @@ export interface MenubarProps {
 
 Row of menus such as File, Edit and View for desktop-style apps. It reuses the `DropdownMenu` list, so items are the same.
 
-- `menus`: `{label, items}`. `items` take `{label, onSelect?, icon?, shortcut?, danger?, disabled?}`, `{type: 'separator'}` or `{type: 'label', label}`. Shortcuts show on the right in mono text.
+- `menus`: `{label, items}`. `items` take `{label, onSelect?, icon?, shortcut?, tone?, disabled?}`, `{type: 'separator'}` or `{type: 'label', label}`. Shortcuts show on the right in mono text.
 - `label` names the bar. `defaultOpen` is the index of a menu that starts open.
 - Click opens a menu; while one is open, hovering another name switches to it. Click outside or Esc closes.
 - Keyboard: Left and Right move between names, and between open menus; Down, Up, Enter or Space opens a menu on its first or last item; arrows, Home and End move inside it; Esc closes and returns focus to the name.
@@ -3154,13 +3173,13 @@ export interface PaginationProps {
   page?: number;
   pageCount: number;
   previousLabel?: string;
-  onChange?: (page: number) => void;
+  onPageChange?: (page: number) => void;
 }
 ```
 
 Joined page buttons with previous and next; long ranges collapse with an ellipsis.
 
-- `pageCount`, `page`/`defaultPage`, `onChange(page)`, `label`, `previousLabel`, `nextLabel` (for translation).
+- `pageCount`, `page`/`defaultPage`, `onPageChange(page)`, `label`, `previousLabel`, `nextLabel` (for translation).
 - Texts come from `GridProvider`; `previousLabel` and `nextLabel` override them for one instance.
 
 Do: put it under the table it controls, aligned right.
@@ -3241,13 +3260,13 @@ export interface TabsProps {
   items: TabItem[];
   label?: string;
   value?: string;
-  onChange?: (value: string) => void;
+  onValueChange?: (value: string) => void;
 }
 ```
 
 Switches between panels of one page; the active tab has a 2px `ink` underline.
 
-- `items`: `{value, label, content?, count?, disabled?}[]`, `value`/`defaultValue`, `onChange`, `label`.
+- `items`: `{value, label, content?, count?, disabled?}[]`, `value`/`defaultValue`, `onValueChange`, `label`.
 - Leave `content` out to use it as page navigation and render the panel yourself.
 - Arrow keys, Home and End move between tabs.
 
@@ -3269,18 +3288,20 @@ export interface DialogProps {
   defaultOpen?: boolean;
   description?: ReactNode;
   footer?: ReactNode | ((close: () => void) => ReactNode);
+  /** Controlled state. The dialog asks to change it through `onOpen` and `onClose`. */
   open?: boolean;
   title: ReactNode;
   trigger?: ReactElement;
   width?: number | string;
-  onOpenChange?: (open: boolean) => void;
+  onClose?: () => void;
+  onOpen?: () => void;
 }
 ```
 
 Modal window over an `scrim` backdrop, with header, body and footer split by `line`.
 
 - `title` (required), `description`, `children`, `footer` (node, or a function that receives `close`).
-- `trigger`: an element that opens it (its own `onClick` still runs); or control it with `open` and `onOpenChange`.
+- `trigger`: an element that opens it (its own `onClick` still runs); or control it with `open`, `onOpen` and `onClose`, or with a ref (`ref.current.open()` and `ref.current.close()`, type `OpenHandle`). `onOpen` and `onClose` run when the user or the ref asks, not when `open` changes from outside.
 - `alert`: makes it an `alertdialog` that only closes from its buttons.
 - `width` (default up to 440px). Esc closes, Tab stays inside, the rest of the page is `inert` while it is open, focus returns to the trigger.
 - `defaultOpen` starts it open.
@@ -3303,11 +3324,13 @@ export interface HoverCardProps {
   className?: string;
   closeDelay?: number;
   defaultOpen?: boolean;
+  /** Controlled state. The card asks to change it through `onOpen` and `onClose`. */
   open?: boolean;
   openDelay?: number;
   trigger: ReactElement;
   width?: number | string;
-  onOpenChange?: (open: boolean) => void;
+  onClose?: () => void;
+  onOpen?: () => void;
 }
 ```
 
@@ -3316,7 +3339,7 @@ A square card that previews a link or a name when the pointer rests on it or it 
 - `trigger` must be focusable (a link or a button). `children` is the card content.
 - `openDelay` (default 700ms) and `closeDelay` (default 300ms). The card stays open while the pointer is over it or focus is inside it. Escape closes it.
 - Touch does not open it, and it is not announced as a dialog, so never put essential information or the only way to an action in it. Everything in it must also exist on the page the trigger leads to.
-- `align="end"`, `width` (default 280px), `open` / `defaultOpen` / `onOpenChange`.
+- `align="end"`, `width` (default 280px), `open` / `defaultOpen` / `onOpen` / `onClose` and a ref with `open()` and `close()`.
 
 Do: use it for profile and record previews.
 Don't: put forms or required details in it; use `Popover`.
@@ -3335,15 +3358,19 @@ export interface PopoverProps {
   children?: ReactNode;
   defaultOpen?: boolean;
   label?: string;
+  /** Controlled state. The popover asks to change it through `onOpen` and `onClose`. */
+  open?: boolean;
   openOn?: 'click' | 'hover';
   trigger: ReactElement;
   width?: number | string;
+  onClose?: () => void;
+  onOpen?: () => void;
 }
 ```
 
 Floating panel anchored under a trigger, for small forms and details.
 
-- `trigger` (an element), `children` (content), `label` (dialog name), `align` (`start` or `end`), `width` (default 260px). `defaultOpen` starts it open.
+- `trigger` (an element), `children` (content), `label` (dialog name), `align` (`start` or `end`), `width` (default 260px). `defaultOpen` starts it open. `open` with `onOpen` and `onClose` controls it; they run when the user asks, not when `open` changes from outside. A ref gives `open()` and `close()` too.
 - `openOn: 'hover'` turns it into a hover card: opens after 300ms on hover or focus, for previews only.
 - Opening by click moves focus into the panel (the first control, or the panel itself). Esc, an outside click or Tab out of it closes it and focus returns to the trigger.
 - The trigger's own `onClick` still runs; call `preventDefault()` in it to keep the popover from toggling.
@@ -3367,7 +3394,7 @@ export interface SheetProps extends DialogProps {
 
 Panel that slides in from an edge over a `scrim`: filters, details, mobile menus. A `Dialog` with `side`.
 
-- `side`: `right` (default), `left` or `bottom` (a drawer on phones). Other props as `Dialog`: `title`, `children`, `footer`, `trigger`, `open`, `onOpenChange`.
+- `side`: `right` (default), `left` or `bottom` (a drawer on phones). Other props as `Dialog`: `title`, `children`, `footer`, `trigger`, `open`, `onOpen`, `onClose` and the ref.
 - The body scrolls; header and footer stay.
 
 Do: use `bottom` in the App variant, `right` on desktop.
@@ -3387,13 +3414,17 @@ export interface TooltipProps {
   content: ReactNode;
   defaultOpen?: boolean;
   delay?: number;
+  /** Controlled state. The tooltip asks to change it through `onOpen` and `onClose`. */
+  open?: boolean;
   side?: 'top' | 'bottom';
+  onClose?: () => void;
+  onOpen?: () => void;
 }
 ```
 
 Short `ink` label that names a control on hover or focus.
 
-- `children`: one focusable element. `content`: a few words. `side`: `top` (default) or `bottom`. `delay` in ms (400). `defaultOpen` starts it open.
+- `children`: one focusable element. `content`: a few words. `side`: `top` (default) or `bottom`. `delay` in ms (400). `defaultOpen` starts it open. `open` with `onOpen` and `onClose` controls it; they run when the user asks, not when `open` changes from outside. A ref gives `open()` and `close()` too.
 - It renders in `document.body`, so a parent with `overflow: hidden` does not clip it. It copies `data-gds-theme` and `data-gds-density` from the nearest ancestor of the trigger that sets them, so a themed section still applies.
 
 Do: use it for icon-only buttons.
@@ -3588,7 +3619,7 @@ Group: Templates
 
 Import: none. A page template is not exported; copy its structure and build it from the components it lists.
 
-Start here for a settings page: `Tabs`, then sections with a label column on the left and fields on the right, `Input.Switch` rows for notifications and a danger zone whose `danger` button opens a confirm `Dialog`.
+Start here for a settings page: `Tabs`, then sections with a label column on the left and fields on the right, `Input.Switch` rows for notifications and a danger zone whose `tone="danger"` button opens a confirm `Dialog`.
 
 Uses `AppShell`, `PageHeader`, `Tabs`, `Input`, `Input.Select` (`native`), `Input.Switch`, `Button` and `Dialog`. The `gds-h3` title and a muted line describe each section; the columns stack under 700px.
 

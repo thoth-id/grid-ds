@@ -51,9 +51,9 @@ export interface SendMatrixProps {
   rows: SendMatrixRow[]
   unit?: 'db' | 'percent'
   value?: SendMatrixValue
-  onChange?: (next: SendMatrixValue) => void
   onHiddenChange?: (columnId: string, hidden: boolean) => void
   onMasterChange?: (next: Record<string, number>) => void
+  onValueChange?: (next: SendMatrixValue) => void
 }
 
 type SendMatrixVars = CSSProperties & Record<`--${string}`, string | number>
@@ -83,9 +83,9 @@ function SendMatrix(props: SendMatrixProps): ReactElement {
     rows,
     unit: unitProp,
     value: valueProp,
-    onChange,
     onHiddenChange,
-    onMasterChange
+    onMasterChange,
+    onValueChange
   } = props
   const defaultValue = defaultValueProp || {}
   const unit = unitProp || 'percent'
@@ -157,7 +157,7 @@ function SendMatrix(props: SendMatrixProps): ReactElement {
     }
 
     setValue(next)
-    onChange?.(next)
+    onValueChange?.(next)
   }
 
   function getMeter(
@@ -200,7 +200,7 @@ function SendMatrix(props: SendMatrixProps): ReactElement {
         size: 'sm',
         step,
         value: level,
-        onChange: onLevelChange
+        onValueChange: onLevelChange
       })
     }
 
@@ -216,7 +216,7 @@ function SendMatrix(props: SendMatrixProps): ReactElement {
       orientation: 'horizontal',
       unit: faderUnit,
       value: level,
-      onChange: onLevelChange
+      onValueChange: onLevelChange
     })
   }
 
@@ -300,7 +300,7 @@ function SendMatrix(props: SendMatrixProps): ReactElement {
         icon: cell.on ? 'volume_up' : 'volume_off',
         pressed: cell.on,
         size: 'sm',
-        onChange: onToggle
+        onPressedChange: onToggle
       })
     )
   }

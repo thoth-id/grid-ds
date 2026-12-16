@@ -30,13 +30,13 @@ function Screen() {
       h(G.List, {label: 'Pedidos recentes', items: rows.map(function (p, i) {
         return {id: p[0], title: p[0], description: p[1], trailing: h(G.Badge, {tone: p[3]}, p[2]), onClick: function () {}};
       })})),
-    h(G.TabBar, {fixed: false, value: tab, onChange: setTab, items: [
+    h(G.TabBar, {fixed: false, value: tab, onValueChange: setTab, items: [
       {value: 'home', label: 'Início', icon: 'home'},
       {value: 'orders', label: 'Pedidos', icon: 'receipt_long', badge: 1},
       {value: 'wallet', label: 'Carteira', icon: 'account_balance_wallet'},
       {value: 'profile', label: 'Perfil', icon: 'person'}]}),
     h(G.BottomSheet, {
-      contained: true, open: open, onOpenChange: setOpen, title: 'Filtrar pedidos', snapPoints: ['40%', '70%'],
+      contained: true, open: open, onOpen: function () { setOpen(true); }, onClose: function () { setOpen(false); }, title: 'Filtrar pedidos', snapPoints: ['40%', '70%'],
       footer: function (close) { return h(G.Button, {variant: 'primary', onClick: close}, 'Ver ' + rows.length + ' pedidos'); }
     },
       h('div', {className: 'opts'},

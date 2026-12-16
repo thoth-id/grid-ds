@@ -2,10 +2,11 @@ import { Alert } from '../Alert/Alert'
 import { Button } from '../Button/Button'
 import type { ButtonProps } from '../Button/Button'
 import { Dialog } from '../Dialog/Dialog'
-import { useControlled } from '../../shared/hooks'
+import { useOpen, useOpenHandle } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { React, h, useEffect, useId, useRef, useState } from '../../shared/react'
-import type { ReactElement, ReactNode } from 'react'
+import type { OpenHandle } from '../../shared/types'
+import type { ForwardedRef, ReactElement, ReactNode } from 'react'
 
 export interface AlertDialogProps {
   actionLabel?: string
@@ -14,36 +15,51 @@ export interface AlertDialogProps {
   defaultOpen?: boolean
   description: ReactNode
   destructive?: boolean
+  /** Controlled state. The dialog asks to change it through `onOpen` and `onClose`. */
   open?: boolean
   title: ReactNode
   trigger?: ReactElement
   width?: number | string
   onAction?: () => void | Promise<unknown>
-  onOpenChange?: (open: boolean) => void
+  onClose?: () => void
+  onOpen?: () => void
 }
 
-function AlertDialog(props: AlertDialogProps): ReactElement {
+function AlertDialogField(props: AlertDialogProps, ref: ForwardedRef<OpenHandle>): ReactElement {
   const {
     actionLabel,
     cancelLabel,
     children,
-    defaultOpen: defaultOpenProp,
+    defaultOpen,
     description,
     destructive,
-    open: openProp,
+    open,
     title,
     trigger,
     width,
     onAction,
-    onOpenChange
+    onClose,
+    onOpen
   } = props
-  const defaultOpen = Boolean(defaultOpenProp)
   const t = useT()
   const autoId = useId()
-  const [isOpen, setOpen] = useControlled(openProp, defaultOpen)
+  const [isOpen, setOpenRaw] = useOpen({
+    defaultOpen,
+    open,
+    onClose,
+    onOpen
+  })
   const [isBusy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const busyRef = useRef(false)
+
+  useOpenHandle(ref, setOpen)
+
+  useEffect(() => {
+    if (!isOpen) {
+      setError(null)
+    }
+  }, [isOpen])
 
   useEffect(() => {
     const cancel = error && document.getElementById(autoId + 'c')
@@ -53,18 +69,12 @@ function AlertDialog(props: AlertDialogProps): ReactElement {
     }
   }, [error])
 
-  function onChange(next: boolean): void {
+  function setOpen(next: boolean): void {
     if (busyRef.current && !next) {
       return
     }
 
-    setOpen(next)
-
-    if (!next) {
-      setError(null)
-    }
-
-    onOpenChange?.(next)
+    setOpenRaw(next)
   }
 
   function fail(reason: unknown): void {
@@ -96,17 +106,21 @@ function AlertDialog(props: AlertDialogProps): ReactElement {
       result.then(() => {
         busyRef.current = false
         setBusy(false)
-        onChange(false)
+        setOpen(false)
       }, fail)
 
       return
     }
 
-    onChange(false)
+    setOpen(false)
   }
 
   function onCancel(): void {
-    onChange(false)
+    setOpen(false)
+  }
+
+  function onOpenRequest(): void {
+    setOpen(true)
   }
 
   const cancelProps: ButtonProps & { 'data-autofocus': boolean } = {
@@ -123,7 +137,8 @@ function AlertDialog(props: AlertDialogProps): ReactElement {
       h(Button, cancelProps, cancelLabel || t('extras.alertDialog.cancel', 'Cancel')),
       h(Button, {
         loading: isBusy,
-        variant: destructive ? 'danger' : 'primary',
+        tone: destructive ? 'danger' : 'neutral',
+        variant: 'primary',
         onClick: runAction
       },
         actionLabel || t('extras.alertDialog.confirm', 'Confirm')
@@ -133,7 +148,8 @@ function AlertDialog(props: AlertDialogProps): ReactElement {
     title,
     trigger,
     width,
-    onOpenChange: onChange
+    onClose: onCancel,
+    onOpen: onOpenRequest
   },
     children,
     error && h(Alert, {
@@ -144,5 +160,7 @@ function AlertDialog(props: AlertDialogProps): ReactElement {
     )
   )
 }
+
+const AlertDialog = React.forwardRef<OpenHandle, AlertDialogProps>(AlertDialogField)
 
 export { AlertDialog }

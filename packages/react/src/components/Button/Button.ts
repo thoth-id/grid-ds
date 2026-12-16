@@ -3,6 +3,7 @@ import { cx } from '../../../../core/src/utils'
 import { Spinner } from '../Spinner/Spinner'
 import { Icon } from '../../shared/icon'
 import { h } from '../../shared/react'
+import type { ActionTone } from '../../shared/types'
 import type { ButtonHTMLAttributes, ReactElement } from 'react'
 
 export type ButtonSize =
@@ -11,7 +12,6 @@ export type ButtonSize =
   | 'lg'
 
 export type ButtonVariant =
-  | 'danger'
   | 'ghost'
   | 'primary'
   | 'secondary'
@@ -20,6 +20,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon?: IconName
   loading?: boolean
   size?: ButtonSize
+  /** `danger` only for actions that cannot be undone */
+  tone?: ActionTone
   variant?: ButtonVariant
 }
 
@@ -49,6 +51,7 @@ function Button(props: ButtonProps): ReactElement {
     icon,
     loading,
     size: sizeProp,
+    tone,
     variant: variantProp,
     ...rest
   } = props
@@ -64,6 +67,7 @@ function Button(props: ButtonProps): ReactElement {
       'gds-btn',
       `gds-btn--${variant}`,
       `gds-btn--${size}`,
+      tone === 'danger' && 'gds-btn--danger',
       loading && 'is-loading',
       className
     ),

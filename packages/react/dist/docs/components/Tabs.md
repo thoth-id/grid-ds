@@ -13,13 +13,13 @@ export interface TabsProps {
   items: TabItem[];
   label?: string;
   value?: string;
-  onChange?: (value: string) => void;
+  onValueChange?: (value: string) => void;
 }
 ```
 
 Switches between panels of one page; the active tab has a 2px `ink` underline.
 
-- `items`: `{value, label, content?, count?, disabled?}[]`, `value`/`defaultValue`, `onChange`, `label`.
+- `items`: `{value, label, content?, count?, disabled?}[]`, `value`/`defaultValue`, `onValueChange`, `label`.
 - Leave `content` out to use it as page navigation and render the panel yourself.
 - Arrow keys, Home and End move between tabs.
 

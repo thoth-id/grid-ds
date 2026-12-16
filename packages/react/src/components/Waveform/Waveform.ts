@@ -31,8 +31,8 @@ export interface WaveformProps {
   showTime?: boolean
   step?: number
   value?: number
-  onChange?: (seconds: number) => void
   onSelectionChange?: (selection: WaveformSelection | null) => void
+  onValueChange?: (seconds: number) => void
 }
 
 type WaveformVars = CSSProperties & Record<`--${string}`, string | number>
@@ -157,8 +157,8 @@ function Waveform(props: WaveformProps): ReactElement {
     showTime: showTimeProp,
     step: stepProp,
     value,
-    onChange,
-    onSelectionChange
+    onSelectionChange,
+    onValueChange
   } = props
   const defaultSelection = defaultSelectionProp || null
   const defaultValue = defaultValueProp || 0
@@ -207,7 +207,7 @@ function Waveform(props: WaveformProps): ReactElement {
     }
 
     setTime(clamped)
-    onChange?.(clamped)
+    onValueChange?.(clamped)
   }
 
   function updateSelection(next: WaveformSelection | null): void {

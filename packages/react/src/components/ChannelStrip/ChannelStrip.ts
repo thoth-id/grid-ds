@@ -102,7 +102,7 @@ function ChannelStrip(props: ChannelStripProps): ReactElement {
         min: -100,
         size: 'sm',
         value: pan,
-        onChange: onChangePan
+        onValueChange: onChangePan
       })
     ),
     h('div', { className: 'gds-strip-fader' },
@@ -116,7 +116,7 @@ function ChannelStrip(props: ChannelStripProps): ReactElement {
           thickness: 8
         },
         value: volume,
-        onChange: onChangeVolume
+        onValueChange: onChangeVolume
       })
     ),
     h(Group, {
@@ -128,7 +128,7 @@ function ChannelStrip(props: ChannelStripProps): ReactElement {
         disabled,
         pressed: isMuted,
         size: 'sm',
-        onChange: onChangeMuted
+        onPressedChange: onChangeMuted
       },
         t('strip.muteShort')
       ),
@@ -137,7 +137,7 @@ function ChannelStrip(props: ChannelStripProps): ReactElement {
         disabled,
         pressed: isSolo,
         size: 'sm',
-        onChange: onChangeSolo
+        onPressedChange: onChangeSolo
       },
         t('strip.soloShort')
       )

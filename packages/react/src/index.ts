@@ -190,7 +190,7 @@ export type { CommandDialogProps, CommandGroup, CommandItem, CommandProps } from
 export type { ContextMenuPosition, ContextMenuProps } from './components/ContextMenu/ContextMenu'
 export type { DataListItem, DataListProps } from './components/DataList/DataList'
 export type { DayViewProps } from './components/DayView/DayView'
-export type { DialogProps, DialogSide } from './components/Dialog/Dialog'
+export type { DialogProps, DialogSide, DialogSideProps } from './components/Dialog/Dialog'
 export type { DownloadButtonProps } from './components/DownloadButton/DownloadButton'
 export type { DropdownMenuProps } from './components/DropdownMenu/DropdownMenu'
 export type { EmptyStateProps } from './components/EmptyState/EmptyState'
@@ -274,6 +274,7 @@ export type { InputOTPProps } from './components/InputOTP/InputOTP'
 export type { InputPasswordProps } from './components/InputPassword/InputPassword'
 export type {
   InputPhotoCamera,
+  InputPhotoCameraName,
   InputPhotoNative,
   InputPhotoOwnProps,
   InputPhotoProps
@@ -305,6 +306,7 @@ export type { NotificationBellProps } from './components/NotificationBell/Notifi
 export type {
   NotificationCenterProps,
   NotificationFilter,
+  NotificationId,
   NotificationItem,
   NotificationTime,
   NotificationTone
@@ -362,7 +364,7 @@ export type {
   TilePickerRadioProps
 } from './components/TilePicker/TilePicker'
 export type { TimelineItem, TimelineProps, TimelineStatus } from './components/Timeline/Timeline'
-export type { ToastOptions } from './components/Toaster/Toaster'
+export type { ToastFunction, ToastOptions } from './components/Toaster/Toaster'
 export type { ToggleProps } from './components/Toggle/Toggle'
 export type { ToggleGroupProps, ToggleItem } from './components/ToggleGroup/ToggleGroup'
 export type { ToolbarProps } from './components/Toolbar/Toolbar'

@@ -108,7 +108,6 @@ export const STRINGS = [
   ['photo.switch', 'Camera', 'Câmera'],
   ['photo.camera', 'Camera {n}', 'Câmera {n}'],
   ['photo.alt', 'Photo taken', 'Foto tirada'],
-  ['photo.preview', 'Camera preview', 'Prévia da câmera'],
   ['photo.starting', 'Starting camera', 'Iniciando a câmera'],
   [
     'photo.denied',

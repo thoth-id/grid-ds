@@ -464,11 +464,6 @@ const STRINGS = [
 		"Foto tirada"
 	],
 	[
-		"photo.preview",
-		"Camera preview",
-		"Prévia da câmera"
-	],
-	[
 		"photo.starting",
 		"Starting camera",
 		"Iniciando a câmera"

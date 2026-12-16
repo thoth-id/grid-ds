@@ -280,6 +280,55 @@ Everything that opens and closes follows one contract: uncontrolled with `defaul
 | `Banner`, `InstallPrompt`, `NotificationPrompt` | `onDismiss` | `onClose` |
 | `toast()` options | `onDismiss` | `onClose` |
 
+Naming that no longer meant two things:
+
+| Component | Before | After |
+| --- | --- | --- |
+| `WeekView`, `DayView`, `MonthView`, `Agenda` | `onOpen(event)` | `onSelect(event)` |
+| `InputFile`, `InstallPrompt` | `variant` (`button` or `dropzone`, `card` or `sheet`) | `layout`, since `variant` is only the style |
+| `ButtonSize`, `InputSize`, `SpinnerSize`, `AvatarSize`, `KnobSize`, `TransportSize`, `HoldButtonSize` | each its own `'sm' \| 'md' \| 'lg'` | aliases of the new shared `Size` type; the old names keep working |
+| `TilePicker` | `size`: `'sm' \| 'md'` | also `'lg'` (larger icon cells) |
+| `Timeline` | `limit` | `maxItems` (`Kanban` keeps `limit`, which is a cap per column) |
+| `Menubar`, `NavigationMenu` | `defaultOpen={index}` | `defaultValue`, plus `value` and `onValueChange(value \| null)`; menus and items take an optional `value` that defaults to the index as a string, so `defaultOpen={2}` becomes `defaultValue="2"` |
+
+Sections are parts passed as children, in the order written, instead of slot props. Content always goes in `X.Content`, and every part also has a flat export (`CardFooter`, `DialogTitle`...). A part wrapped in your own component is not found, because parts are matched by type.
+
+```jsx
+// Before
+<Card title="Monthly usage" description="1 to 31 December" actions={<Badge>82% used</Badge>}
+  footer={<Button>Upgrade</Button>}>
+  8.2 GB of 10 GB
+</Card>
+
+// After
+<Card>
+  <Card.Header>
+    <Card.Title>Monthly usage</Card.Title>
+    <Card.Description>1 to 31 December</Card.Description>
+    <Card.Actions><Badge>82% used</Badge></Card.Actions>
+  </Card.Header>
+  <Card.Content>8.2 GB of 10 GB</Card.Content>
+  <Card.Footer><Button>Upgrade</Button></Card.Footer>
+</Card>
+```
+
+| Component | Before | After |
+| --- | --- | --- |
+| `Card` | `title`, `description`, `actions`, `footer`, loose children | `Card.Header` (`Card.Title`, `Card.Description`, `Card.Actions`), `Card.Content`, `Card.Footer`; `headingLevel` stays |
+| `Dialog`, `Sheet` | `title`, `description`, `footer`, loose children | `Header` (`Title`), `Content` (`Description`), `Footer`; `showClose` draws the close button, with or without a header (default `true`, `false` for an `alert` dialog); `Title` and `Description` set `aria-labelledby` and `aria-describedby`; `label` is the name when there is no title |
+| `BottomSheet` | `title`, `footer`, `hideClose`, loose children | `Header` (`Title`), `Content`, `Footer`; `showClose` (default `true`) replaces `hideClose` |
+| `Alert` | `title`, `action`, loose children | `Alert.Title`, `Alert.Content`, `Alert.Actions` |
+| `Banner` | `title`, `action`, loose children | `Banner.Title`, `Banner.Content`, `Banner.Actions` |
+| `EmptyState` | `title`, `description`, `action` | `EmptyState.Title`, `EmptyState.Description`, `EmptyState.Actions`; `icon` stays |
+| `PageHeader` | `title`, `description`, `actions` | `PageHeader.Title`, `PageHeader.Description`, `PageHeader.Actions`; `breadcrumb` and `tabs` stay |
+| `AppShell` | `header`, `footer`, `search`, `actions`, loose children | `AppShell.Header`, `AppShell.Footer` (the sidebar), `AppShell.Search`, `AppShell.Actions` (the top bar), `AppShell.Content` |
+| `Sidebar` | `header`, `footer` | `Sidebar.Header`, `Sidebar.Footer` |
+| `Table` | `empty` | `Table.Empty` as a child |
+| `Command`, `CommandDialog` | `emptyText` | `Command.Empty` as a child |
+| `Input.Combobox`, `Input.MultiSelect` | `emptyText` | `Input.Combobox.Empty`, `Input.MultiSelect.Empty` as a child |
+
+`AlertDialog`, `InstallPrompt` and `NotificationPrompt` keep their props. The local CSS variables of `Fader`, `Meter`, `Spectrum`, `Waveform`, `Tree`, `InputSlider`, `SendMatrix` and `NavigationMenu` now start with `--gds-`.
+
 ## License
 
 MIT, see `LICENSE`. IBM Plex is under the SIL Open Font License and Material Symbols under Apache 2.0; `grid.css` loads them from Google Fonts and `grid.local.css` serves them from the package.

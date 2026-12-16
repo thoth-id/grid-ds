@@ -8,7 +8,7 @@ A list of events grouped by day, each row with its time, title, place and a stat
 - `pageSize` (default 8): events shown first and added by each "Load more". `onLoadMore` is called as well, for loading more from a server.
 - `label` names the list for screen readers (default "Agenda").
 - `locale` (default from `GridProvider`) formats dates, weekdays and times. `now`: the time that marks today. Without it, it follows the clock.
-- `onOpen(event)` turns the rows into buttons.
+- `onSelect(event)` turns the rows into buttons.
 - The Badge reads the state: neutral is confirmed, `warning` pending, `danger` cancelled (title struck through). `status` sets another word.
 - Narrow screens stack the time above the title.
 

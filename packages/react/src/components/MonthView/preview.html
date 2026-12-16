@@ -41,7 +41,7 @@ function App() {
     h(G.MonthView, {
       events: MONTH, date: '2026-12-16', now: '2026-12-16T10:20', weekStart: 0,
       onDayClick: function (d) { setLast('day ' + d); },
-      onOpen: function (ev) { setLast('open ' + ev.id); }
+      onSelect: function (ev) { setLast('open ' + ev.id); }
     })));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));

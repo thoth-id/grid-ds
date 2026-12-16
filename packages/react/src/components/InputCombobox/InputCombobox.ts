@@ -3,6 +3,7 @@ import { Input } from '../Input/Input'
 import { useControlled, useDismiss, useOpen } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
+import { createPart, findPart } from '../../shared/parts'
 import {
   inputAttrs,
   inputBox,
@@ -29,12 +30,12 @@ import type {
 } from 'react'
 
 export interface InputComboboxOwnProps extends InputAffixProps {
+  /** `Input.Combobox.Empty` replaces the text shown when the search finds nothing. */
+  children?: ReactNode
   /** Opens the list at first render, for previews and docs */
   defaultOpen?: boolean
   /** Search text at first render */
   defaultQuery?: string
-  /** Shown when the search finds nothing. Default "No results" */
-  emptyText?: string
   /** Controlled state. The list asks to change it through `onOpen` and `onClose`. */
   open?: boolean
   options: InputOption[]
@@ -43,6 +44,16 @@ export interface InputComboboxOwnProps extends InputAffixProps {
 }
 
 export type InputComboboxProps = InputBaseProps<string | null, HTMLInputElement, InputComboboxOwnProps, InputTextNative>
+
+export interface InputComboboxEmptyProps {
+  children?: ReactNode
+}
+
+export interface InputComboboxComponent extends InputComponent<InputComboboxProps, HTMLInputElement> {
+  Empty: (props: InputComboboxEmptyProps) => ReactElement
+}
+
+const InputComboboxEmpty = createPart('InputComboboxEmpty')
 
 function scrollInputComboboxActive(list: HTMLUListElement, index: number): void {
   const element = list.children[index]
@@ -79,11 +90,11 @@ function InputComboboxField(
   ref: ForwardedRef<HTMLInputElement>
 ): ReactElement {
   const {
+    children,
     defaultOpen,
     defaultQuery,
     defaultValue: defaultValueProp,
     disabled,
-    emptyText,
     locked,
     name,
     open,
@@ -96,6 +107,7 @@ function InputComboboxField(
   const defaultValue = defaultValueProp ?? null
   const options = optionsProp || []
   const t = useT()
+  const empty = findPart(children, InputComboboxEmpty)
   const id = inputId(props)
   const [value, setValue] = useControlled(controlledValue, defaultValue)
   const selected = options.find((option) => option.value === value)
@@ -333,7 +345,7 @@ function InputComboboxField(
       className: 'gds-option gds-empty',
       role: 'presentation'
     },
-      emptyText || t('combobox.empty')
+      empty ? empty.props.children : t('combobox.empty')
     )
   }
 
@@ -384,12 +396,14 @@ function InputComboboxField(
   return inputWrap(props, id, wrap)
 }
 
-const InputCombobox: InputComponent<InputComboboxProps, HTMLInputElement> =
+const InputComboboxBase: InputComponent<InputComboboxProps, HTMLInputElement> =
   inputField<string | null, HTMLInputElement, InputComboboxProps>(InputComboboxField, {
     empty: null,
     pick: true
   })
 
+const InputCombobox: InputComboboxComponent = Object.assign(InputComboboxBase, { Empty: InputComboboxEmpty })
+
 Input.Combobox = InputCombobox
 
-export { InputCombobox }
+export { InputCombobox, InputComboboxEmpty }

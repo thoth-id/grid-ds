@@ -5,7 +5,7 @@
 .gds-wave-mark{position:absolute;top:0;bottom:0}
 .gds-wave-mark i{position:absolute;left:0;bottom:0;width:1px;height:6px;background:var(--gds-line-strong)}
 .gds-wave-mark em{position:absolute;left:4px;top:3px;color:var(--gds-ink-muted);font:400 11px/14px var(--gds-font-mono);font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}
-.gds-wave-plot{position:relative;height:var(--h)}
+.gds-wave-plot{position:relative;height:var(--gds-height)}
 .gds-wave-plot svg{position:absolute;left:0;top:0;display:block}
 .gds-wave-base path{stroke:var(--gds-line-strong);stroke-width:1;shape-rendering:crispEdges}
 .gds-wave-played path{stroke:var(--gds-ink);stroke-width:1;shape-rendering:crispEdges}

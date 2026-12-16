@@ -1,9 +1,9 @@
 import type { IconName } from '../../../../core/src/icons'
 import { cx } from '../../../../core/src/utils'
-import { useDismiss } from '../../shared/hooks'
+import { useControlled, useDismiss } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
-import { h, useEffect, useId, useRef, useState } from '../../shared/react'
+import { h, useEffect, useId, useRef } from '../../shared/react'
 import type {
   CSSProperties,
   FocusEvent as ReactFocusEvent,
@@ -33,17 +33,27 @@ export interface NavigationItem {
   /** Items with links open a panel; items without are plain links. */
   links?: NavigationLink[]
   onClick?: MouseEventHandler<HTMLAnchorElement>
+  /** Stable id of the item, for `value`. Defaults to its index as a string. */
+  value?: string
 }
 
 export interface NavigationMenuProps {
   className?: string
-  /** Index of the item whose panel starts open. */
-  defaultOpen?: number
+  /** `value` of the item whose panel starts open. */
+  defaultValue?: string | null
   items: NavigationItem[]
   label?: string
+  /** `value` of the item whose panel is open, or `null` when all are closed. */
+  value?: string | null
+  /** Runs when the user opens, switches or closes a panel. */
+  onValueChange?: (value: string | null) => void
 }
 
-type NavigationPanelStyle = CSSProperties & { '--cols': number | undefined }
+type NavigationPanelStyle = CSSProperties & { '--gds-cols': number | undefined }
+
+function getNavigationValue(item: NavigationItem, index: number): string {
+  return item.value ?? String(index)
+}
 
 function getNavigationColumns(item: NavigationItem): number | undefined {
   if (!item.links) {
@@ -135,18 +145,34 @@ function renderNavigationLink(
 function NavigationMenu(props: NavigationMenuProps): ReactElement {
   const {
     className,
-    defaultOpen,
+    defaultValue,
     items: itemsProp,
-    label
+    label,
+    value: valueProp,
+    onValueChange
   } = props
   const items = itemsProp || []
   const t = useT()
   const baseId = useId()
-  const [openIndex, setOpenIndex] = useState(defaultOpen ?? -1)
+  const [openValue, setValue] = useControlled<string | null>(valueProp, defaultValue ?? null)
+  const openIndex = openValue === null
+    ? -1
+    : items.findIndex((item, index) => getNavigationValue(item, index) === openValue)
   const rootRef = useRef<HTMLElement>(null)
   const timerRef = useRef(0)
   const isPinnedRef = useRef(false)
   const wantsFocusRef = useRef(false)
+
+  function setOpenIndex(index: number): void {
+    const next = index < 0 ? null : getNavigationValue(items[index], index)
+
+    if (next === openValue) {
+      return
+    }
+
+    setValue(next)
+    onValueChange?.(next)
+  }
 
   function stopTimer(): void {
     clearTimeout(timerRef.current)
@@ -310,7 +336,7 @@ function NavigationMenu(props: NavigationMenuProps): ReactElement {
     const isOn = openIndex === index
     const panelId = `${baseId}p${index}`
     const columns = getNavigationColumns(item)
-    const panelStyle: NavigationPanelStyle = { '--cols': columns }
+    const panelStyle: NavigationPanelStyle = { '--gds-cols': columns }
 
     function onPointerEnter(event: ReactPointerEvent<HTMLLIElement>): void {
       if (event.pointerType !== 'mouse') {
@@ -402,7 +428,7 @@ function NavigationMenu(props: NavigationMenuProps): ReactElement {
       renderTop(),
       isOn && links && h('div', {
         className: cx('gds-pop gds-navmenu-panel', item.align === 'end' && 'is-end'),
-        'data-cols': columns,
+        'data-gds-cols': columns,
         id: panelId,
         style: panelStyle
       },

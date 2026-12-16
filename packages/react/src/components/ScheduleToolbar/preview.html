@@ -37,7 +37,7 @@ var PROS = [{id: 'camila', name: 'Dra. Camila Rocha'}, {id: 'andre', name: 'Dr. 
 function App() {
   var vs = React.useState('week'), view = vs[0], setView = vs[1];
   var ds = React.useState('2026-12-16'), date = ds[0], setDate = ds[1];
-  var shared = {events: WEEK, date: date, now: '2026-12-16T10:20', onOpen: function () {}};
+  var shared = {events: WEEK, date: date, now: '2026-12-16T10:20', onSelect: function () {}};
   var body = view === 'day' ? h(G.DayView, Object.assign({resources: PROS, startHour: 8, endHour: 19}, shared))
     : view === 'month' ? h(G.MonthView, Object.assign({weekStart: 0}, shared))
     : view === 'agenda' ? h(G.Agenda, {events: WEEK, resources: PROS, date: date, days: 14, now: shared.now})

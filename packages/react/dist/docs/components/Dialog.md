@@ -9,13 +9,15 @@ Props:
 ```ts
 export interface DialogProps {
   alert?: boolean;
+  /** `Dialog.Header`, `.Content` and `.Footer`, rendered in the order written. */
   children?: ReactNode;
   defaultOpen?: boolean;
-  description?: ReactNode;
-  footer?: ReactNode | ((close: () => void) => ReactNode);
+  /** Accessible name when there is no `Dialog.Title`. */
+  label?: string;
   /** Controlled state. The dialog asks to change it through `onOpen` and `onClose`. */
   open?: boolean;
-  title: ReactNode;
+  /** Shows the close button in the corner. Defaults to true, and to false for an `alert` dialog. */
+  showClose?: boolean;
   trigger?: ReactElement;
   width?: number | string;
   onClose?: () => void;
@@ -25,11 +27,19 @@ export interface DialogProps {
 
 Modal window over an `scrim` backdrop, with header, body and footer split by `line`.
 
-- `title` (required), `description`, `children`, `footer` (node, or a function that receives `close`).
+- Sections are parts passed as children, rendered in the order written: `Dialog.Header` (holds `Dialog.Title`), `Dialog.Content` (the body, which can hold `Dialog.Description`) and `Dialog.Footer` (a node, or a function that receives `close`). Each part also has a flat export (`DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogContent`, `DialogFooter`). A part wrapped in your own component is not found.
+- `Dialog.Title` names the dialog (`aria-labelledby`) and `Dialog.Description` describes it (`aria-describedby`); both find their `id` from the dialog. `label` is the accessible name when there is no title part; with neither, development builds warn once that the dialog has no name. Children that are not parts render outside the content and development builds warn about them.
 - `trigger`: an element that opens it (its own `onClick` still runs); or control it with `open`, `onOpen` and `onClose`, or with a ref (`ref.current.open()` and `ref.current.close()`, type `OpenHandle`). `onOpen` and `onClose` run when the user or the ref asks, not when `open` changes from outside.
-- `alert`: makes it an `alertdialog` that only closes from its buttons.
+- `showClose` (default true) draws the close button in the top corner, first in the tab order, with or without a header part; the header, or a content part written first, keeps room for it. `alert` makes it an `alertdialog` that only closes from its buttons, and then `showClose` defaults to false.
 - `width` (default up to 440px). Esc closes, Tab stays inside, the rest of the page is `inert` while it is open, focus returns to the trigger.
 - `defaultOpen` starts it open.
 
 Do: put the confirm action last and name it with the verb ("Delete project").
 Don't: open a dialog from a dialog.
+
+```js
+h(Dialog, { trigger: h(Button, null, 'Delete') },
+  h(Dialog.Header, null, h(Dialog.Title, null, 'Delete project?')),
+  h(Dialog.Content, null, h(Dialog.Description, null, 'You cannot undo this.')),
+  h(Dialog.Footer, null, (close) => h(Button, { onClick: close }, 'Cancel')))
+```

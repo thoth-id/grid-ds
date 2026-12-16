@@ -40,7 +40,7 @@ function ServerError() {
 function Maintenance() {
   return h('div', {className: 'body'},
     Head('schedule', 'Manutenção programada', 'Voltamos em breve', 'Estamos atualizando o Acme para deixá-lo mais rápido. Seus dados estão seguros e nenhum pedido será perdido.'),
-    h(G.Alert, {tone: 'info', title: 'Previsão de retorno'}, h('span', {className: 'when'}, 'Hoje, 14:30'), ' (horário de Brasília)'),
+    h(G.Alert, {tone: 'info'}, h(G.Alert.Title, null, 'Previsão de retorno'), h(G.Alert.Content, null, h('span', {className: 'when'}, 'Hoje, 14:30'), ' (horário de Brasília)')),
     h(G.DataList, {items: [{label: 'Início', value: h('span', {className: 'gds-mono'}, '13:00')}, {label: 'Duração prevista', value: h('span', {className: 'gds-mono'}, '1h30')}]}),
     h('div', {className: 'row'}, h(G.Button, {icon: 'refresh'}, 'Verificar de novo'), h(G.Button, {variant: 'ghost'}, 'Ver status do serviço')));
 }

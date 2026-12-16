@@ -119,8 +119,8 @@ function Fader(props: FaderProps): ReactElement {
   const stops = audioStops(min, max, ticks || defaultTicks)
   const trackLength = length || defaultLength
   const fraction = audioToFrac(value, stops)
-  const bodyStyle: FaderVars = { '--len': `${trackLength}px` }
-  const trackStyle: FaderVars = { '--p': `${fraction * 100}%` }
+  const bodyStyle: FaderVars = { '--gds-len': `${trackLength}px` }
+  const trackStyle: FaderVars = { '--gds-p': `${fraction * 100}%` }
 
   function formatValue(next: number): ReactNode {
     if (format) {
@@ -226,7 +226,7 @@ function Fader(props: FaderProps): ReactElement {
   }
 
   function renderTick(tick: number, index: number): ReactElement {
-    const tickStyle: FaderVars = { '--p': `${audioToFrac(tick, stops) * 100}%` }
+    const tickStyle: FaderVars = { '--gds-p': `${audioToFrac(tick, stops) * 100}%` }
     const isZeroTick = !isPercent && tick === 0
 
     return h('span', {

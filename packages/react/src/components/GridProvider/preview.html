@@ -27,7 +27,7 @@ function Column(p) {
       h(G.InputDate, {label: 'Due date'}),
       h(G.InputDate, {label: 'Issued on', defaultValue: '2026-12-14'}),
       h(G.InputFile, {label: 'Proof of payment'}),
-      h(G.InputFile, {label: 'Attachment', variant: 'button'}),
+      h(G.InputFile, {label: 'Attachment', layout: 'button'}),
       h('div', {className: 'pop'}, h(G.InputCombobox, {label: 'Client', options: [{value: 'a', label: 'Acme Ltda'}, {value: 'b', label: 'Casa Verde'}], defaultOpen: true, defaultQuery: 'zzz'})),
       h(G.Table, {
         caption: 'Clients', selectable: true, defaultSelected: ['0042', '0043'], rows: CLIENTS,

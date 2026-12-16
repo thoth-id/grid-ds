@@ -9,14 +9,16 @@
 <script>
 var G = window.Grid, h = React.createElement;
 ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'col'},
-  h('div', {className: 'box'}, h(G.PageHeader, {
-    title: 'Customers', description: '1.248 customers across 3 workspaces.',
-    actions: h(React.Fragment, null, h(G.Button, {icon: 'download'}, 'Export'), h(G.Button, {variant: 'primary', icon: 'plus'}, 'Add customer'))})),
+  h('div', {className: 'box'}, h(G.PageHeader, null,
+    h(G.PageHeader.Title, null, 'Customers'),
+    h(G.PageHeader.Description, null, '1.248 customers across 3 workspaces.'),
+    h(G.PageHeader.Actions, null, h(G.Button, {icon: 'download'}, 'Export'), h(G.Button, {variant: 'primary', icon: 'plus'}, 'Add customer')))),
   h('div', {className: 'box'}, h(G.PageHeader, {
     breadcrumb: [{label: 'Settings', href: '#'}, {label: 'Workspace'}],
-    title: 'Workspace', description: 'Name, members and billing for Acme Ltda.',
-    actions: h(G.Button, {variant: 'primary'}, 'Save changes'),
-    tabs: {label: 'Workspace sections', items: [{value: 'general', label: 'General'}, {value: 'members', label: 'Members', count: 8}, {value: 'billing', label: 'Billing'}]}}))));
+    tabs: {label: 'Workspace sections', items: [{value: 'general', label: 'General'}, {value: 'members', label: 'Members', count: 8}, {value: 'billing', label: 'Billing'}]}},
+    h(G.PageHeader.Title, null, 'Workspace'),
+    h(G.PageHeader.Description, null, 'Name, members and billing for Acme Ltda.'),
+    h(G.PageHeader.Actions, null, h(G.Button, {variant: 'primary'}, 'Save changes'))))));
 </script>
 </body>
 </html>

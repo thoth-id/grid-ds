@@ -322,7 +322,7 @@ function Tree(props: TreeProps): ReactElement {
       setOpen(node.id, !row.open)
     }
 
-    const style: TreeVars = { '--lvl': row.level }
+    const style: TreeVars = { '--gds-lvl': row.level }
     let caret = h('span', { className: 'gds-tree-caret' })
 
     if (row.folder) {

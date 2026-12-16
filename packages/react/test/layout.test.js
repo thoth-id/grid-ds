@@ -40,7 +40,9 @@ window.__tests['all'] = async function () {
   var root = w.ReactDOM.createRoot(host);
   var h = w.React.createElement;
   root.render(h(G.GridProvider, { strings: Object.assign({}, pt, { 'dialog.close': 'Sair' }), locale: 'pt-BR' },
-    h(G.Dialog, { open: true, title: 'Teste', onClose: function () {} }, 'x'),
+    h(G.Dialog, { open: true, onClose: function () {} },
+      h(G.Dialog.Header, null, h(G.Dialog.Title, null, 'Teste')),
+      h(G.Dialog.Content, null, 'x')),
     h(G.Spinner, null),
     h(G.Pagination, { pageCount: 3, previousLabel: 'Voltar' })));
   await wait(100);
@@ -167,10 +169,10 @@ window.__tests['alertRole'] = async function () {
   d.body.appendChild(host);
   var root = w.ReactDOM.createRoot(host);
   root.render(h('div', null,
-    h(G.Alert, { tone: 'danger', title: 'A' }),
-    h(G.Alert, { tone: 'neutral', title: 'B' }),
-    h(G.Alert, { tone: 'danger', role: 'status', title: 'C' }),
-    h(G.Alert, { tone: 'danger', role: null, title: 'D' })));
+    h(G.Alert, { tone: 'danger' }, h(G.Alert.Title, null, 'A')),
+    h(G.Alert, { tone: 'neutral' }, h(G.Alert.Title, null, 'B')),
+    h(G.Alert, { tone: 'danger', role: 'status' }, h(G.Alert.Title, null, 'C')),
+    h(G.Alert, { tone: 'danger', role: null }, h(G.Alert.Title, null, 'D'))));
   await wait();
   var els = host.querySelectorAll('.gds-alert');
   var out = { roles: Array.prototype.map.call(els, function (e) { return e.getAttribute('role'); }) };
@@ -191,5 +193,65 @@ window.__tests['icon'] = async function () {
   out.renders = !!el && el.textContent === 'arrow_drop_down' && el.style.fontSize === '20px' && el.getAttribute('aria-hidden') === 'true';
   out.names = Array.isArray(G.iconNames) && G.iconNames.indexOf('caret') >= 0 && G.iconNames.indexOf('sports_esports') >= 0 && G.iconNames.indexOf('add') >= 0;
   out.unique = G.iconNames.length === new Set(G.iconNames).size;
+  return out;
+};
+
+window.__tests['cardParts'] = async function () {
+  var w = frame('Card'), d = w.document, G = w.Grid, h = w.React.createElement, out = {};
+  function expect(name, ok) { out[name] = !!ok; if (!ok) { throw new Error('cardParts: ' + name); } }
+  var host = d.createElement('div');
+  d.body.appendChild(host);
+  var root = w.ReactDOM.createRoot(host);
+  root.render(h(G.Card, { headingLevel: 2 },
+    h(G.Card.Footer, null, 'foot'),
+    h(G.Card.Content, null, 'body'),
+    h(G.Card.Header, null,
+      h(G.Card.Actions, null, h('button', { id: 'card-act' }, 'Act')),
+      h(G.Card.Description, null, 'desc'),
+      h(G.Card.Title, null, 'Title'))));
+  await new Promise(function (r) { setTimeout(r, 100); });
+  var card = host.querySelector('.gds-card');
+  var tags = Array.prototype.map.call(card.children, function (el) { return el.className; });
+  expect('sectionsFollowWrittenOrder', tags.join() === 'gds-card-foot,gds-card-body,gds-card-head');
+  var head = card.querySelector('.gds-card-head');
+  expect('titleAndDescriptionShareColumn', head.firstChild.querySelector('.gds-card-desc') && head.firstChild.querySelector('.gds-card-title'));
+  expect('actionsAfterColumn', head.lastChild.id === 'card-act');
+  expect('headingLevel', card.querySelector('h2.gds-card-title').textContent === 'Title');
+  root.unmount();
+  host.remove();
+  return out;
+};
+
+window.__tests['partsInFragments'] = async function () {
+  var w = frame('Alert'), d = w.document, G = w.Grid, h = w.React.createElement, F = w.React.Fragment, out = {};
+  function expect(name, ok) { out[name] = !!ok; if (!ok) { throw new Error('partsInFragments: ' + name); } }
+  var host = d.createElement('div');
+  d.body.appendChild(host);
+  var root = w.ReactDOM.createRoot(host);
+  var on = true;
+  root.render(h('div', null,
+    h(G.Alert, { tone: 'info' },
+      on && h(F, null, h(G.Alert.Title, null, 'T'), h(G.Alert.Actions, null, h('button', null, 'Go'))),
+      h(G.Alert.Content, null, 'Body')),
+    h(G.Banner, null,
+      on && h(F, null, h(G.Banner.Title, null, 'T'), h(G.Banner.Actions, null, h('button', null, 'Go'))),
+      h(G.Banner.Content, null, 'Body')),
+    h(G.PageHeader, null,
+      on && h(F, null, h(G.PageHeader.Title, null, 'T'), h(G.PageHeader.Actions, null, h('button', null, 'Go'))),
+      h(G.PageHeader.Description, null, 'Body')),
+    h(G.Card, null,
+      h(G.Card.Header, null,
+        on && h(F, null, h(G.Card.Title, null, 'T'), h(G.Card.Actions, null, h('button', null, 'Go'))),
+        h(G.Card.Description, null, 'Body')))));
+  await new Promise(function (r) { setTimeout(r, 100); });
+  var alert = host.querySelector('.gds-alert'), banner = host.querySelector('.gds-banner');
+  var page = host.querySelector('.gds-pageheader-row'), head = host.querySelector('.gds-card-head');
+  expect('alertActionsAtEnd', alert.lastChild.className === 'gds-alert-action');
+  expect('alertTextInBody', alert.querySelector('.gds-alert-body').children.length === 2);
+  expect('bannerActionsAtEnd', banner.lastChild.className === 'gds-banner-action' && banner.querySelector('.gds-banner-text .gds-banner-title'));
+  expect('pageHeaderActionsAtEnd', page.lastChild.className === 'gds-pageheader-actions' && page.firstChild.children.length === 2);
+  expect('cardActionsAtEnd', head.lastChild.tagName === 'BUTTON' && head.firstChild.children.length === 2);
+  root.unmount();
+  host.remove();
   return out;
 };

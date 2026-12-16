@@ -2,6 +2,7 @@ import { audioClamp, audioKey, audioSnap } from '../../../../core/src/audio'
 import { cx } from '../../../../core/src/utils'
 import { useControlled } from '../../shared/hooks'
 import { h, useEffect, useRef, useState } from '../../shared/react'
+import type { Size } from '../../shared/types'
 import type {
   KeyboardEvent as ReactKeyboardEvent,
   PointerEvent as ReactPointerEvent,
@@ -9,10 +10,7 @@ import type {
   ReactNode
 } from 'react'
 
-export type KnobSize =
-  | 'sm'
-  | 'md'
-  | 'lg'
+export type KnobSize = Size
 
 export interface KnobProps {
   'aria-label'?: string

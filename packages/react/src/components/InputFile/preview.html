@@ -16,7 +16,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className:
     progress: {'Comprovante-de-endereco.pdf': {value: 64, status: 'uploading'}, 'Contrato-social.pdf': {status: 'done'}, 'Balanco-2025.pdf': {status: 'error', message: 'Upload failed'}}
   }),
   h('div', {id: 'rej'}, h(G.InputFile, {label: 'Logo', accept: ['image/*'], maxSize: 2 * 1024 * 1024, hint: 'Images up to 2 MB.', name: 'logo'})),
-  h(G.InputFile, {label: 'Attachment', variant: 'button', defaultValue: pdf('Proposta-comercial.pdf', 860)}),
+  h(G.InputFile, {label: 'Attachment', layout: 'button', defaultValue: pdf('Proposta-comercial.pdf', 860)}),
   h(G.InputFile, {label: 'Signed contract', locked: true, defaultValue: pdf('Contrato-assinado.pdf', 512), hint: 'Locked after signing.'})));
 setTimeout(function () {
   var input = document.querySelector('#rej input[type=file]'), dt = new DataTransfer();

@@ -8,9 +8,9 @@ Props:
 
 ```ts
 export interface SidebarProps {
+  /** `Sidebar.Header` above the sections and `Sidebar.Footer` below them. */
+  children?: ReactNode;
   className?: string;
-  footer?: ReactNode;
-  header?: ReactNode;
   label?: string;
   sections: SidebarSection[];
 }
@@ -18,7 +18,8 @@ export interface SidebarProps {
 
 Left navigation column on `surface`, with sections, icons, counts, a header and a footer.
 
-- `sections`: `{label?, items: {label, icon?, href?, onClick?, active?, badge?, shortcut?}[]}[]`, `header`, `footer`, `label`.
+- `sections`: `{label?, items: {label, icon?, href?, onClick?, active?, badge?, shortcut?}[]}[]`, `label`.
+- Parts as children: `Sidebar.Header` above the sections and `Sidebar.Footer` below them. The sidebar has a fixed layout, so they sit there whatever their order. Flat exports: `SidebarHeader`, `SidebarFooter`. Only the first of each part is used, and children that are not parts are ignored; development builds warn once about both. A part wrapped in your own component is not found.
 - `shortcut` (for example `G D`) is drawn as a `gds-kbd` at the end of the item; it only labels the key, you bind it.
 - Fills the height of its parent; the list scrolls on its own.
 - The current page uses `surface-pressed`, not colour.

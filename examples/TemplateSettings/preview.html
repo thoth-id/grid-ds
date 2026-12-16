@@ -31,23 +31,28 @@ var general = h('div', null,
     h('div', {className: 'danger'},
       h('div', {className: 'danger-text'}, h('div', {className: 'gds-label'}, 'Delete workspace'), h('div', {className: 'gds-hint'}, 'Removes all projects, members and 1.482 orders for good.')),
       h(G.Dialog, {
-        alert: true, title: 'Delete Acme Ltda.?', description: 'This removes every project, member and order in the workspace. You cannot undo this.',
-        trigger: h(G.Button, {variant: 'primary', tone: 'danger'}, 'Delete workspace'),
-        footer: function (close) { return h(React.Fragment, null, h(G.Button, {onClick: close}, 'Cancel'), h(G.Button, {variant: 'primary', tone: 'danger', onClick: close}, 'Delete workspace')); }
-      }))),
+        alert: true,
+        trigger: h(G.Button, {variant: 'primary', tone: 'danger'}, 'Delete workspace')
+      },
+        h(G.Dialog.Header, null, h(G.Dialog.Title, null, 'Delete Acme Ltda.?')),
+        h(G.Dialog.Content, null, h(G.Dialog.Description, null, 'This removes every project, member and order in the workspace. You cannot undo this.')),
+        h(G.Dialog.Footer, null, function (close) { return h(React.Fragment, null, h(G.Button, {onClick: close}, 'Cancel'), h(G.Button, {variant: 'primary', tone: 'danger', onClick: close}, 'Delete workspace')); })))),
   h('div', {className: 'save'}, h(G.Button, null, 'Cancel'), h(G.Button, {variant: 'primary'}, 'Save changes')));
 function other(text) { return h('p', {className: 'gds-text gds-muted', style: {padding: '24px 0'}}, text); }
 ReactDOM.createRoot(document.getElementById('root')).render(h(G.AppShell, {
   height: '100vh',
-  header: h('strong', null, 'Acme'),
   sections: [{items: [{label: 'Dashboard', icon: 'home'}, {label: 'Orders', icon: 'inbox'}, {label: 'Members', icon: 'user'}]}, {label: 'Workspace', items: [{label: 'Settings', icon: 'settings', active: true}]}],
   breadcrumb: [{label: 'Acme', href: '#'}, {label: 'Settings'}]
 },
-  h(G.PageHeader, {title: 'Settings', description: 'Manage your workspace and how you are notified.'}),
+  h(G.AppShell.Header, null, h('strong', null, 'Acme')),
+  h(G.AppShell.Content, null,
+  h(G.PageHeader, null,
+    h(G.PageHeader.Title, null, 'Settings'),
+    h(G.PageHeader.Description, null, 'Manage your workspace and how you are notified.')),
   h('div', {className: 'gds-shell-page'}, h(G.Tabs, {label: 'Settings sections', items: [
     {value: 'general', label: 'General', content: general},
     {value: 'members', label: 'Members', count: 8, content: other('Members are managed on the Members page.')},
-    {value: 'billing', label: 'Billing', content: other('Plan and invoices appear here.')}]}))));
+    {value: 'billing', label: 'Billing', content: other('Plan and invoices appear here.')}]})))));
 </script>
 </body>
 </html>

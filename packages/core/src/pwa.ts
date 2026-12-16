@@ -31,17 +31,15 @@ interface PwaInstallEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
 }
 
-declare global {
-  interface WindowEventMap {
-    beforeinstallprompt: PwaInstallEvent
-  }
-}
-
 const PWA_DAY_MS = 864e5
 
 let pwaDeferred: PwaInstallEvent | null = null
 let pwaListening = false
 let pwaSubscribers: (() => void)[] = []
+
+function isPwaInstallEvent(event: Event): event is PwaInstallEvent {
+  return 'prompt' in event && typeof event.prompt === 'function' && 'userChoice' in event
+}
 
 function getPwaWindow(): (Window & typeof globalThis) | null {
   return typeof window !== 'undefined' ? window : null
@@ -99,7 +97,11 @@ export const pwa = {
 
     pwaListening = true
 
-    function onInstallPrompt(event: PwaInstallEvent): void {
+    function onInstallPrompt(event: Event): void {
+      if (!isPwaInstallEvent(event)) {
+        return
+      }
+
       event.preventDefault()
       pwaDeferred = event
       pwaEmit()

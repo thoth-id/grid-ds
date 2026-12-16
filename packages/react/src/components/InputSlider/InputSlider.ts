@@ -61,7 +61,7 @@ function InputSliderField(
   const id = inputId(props)
   const [value, setValue] = useControlled(controlledValue, defaultValue ?? min)
   const percent = getInputSliderPercent(value, min, max)
-  const style: CSSProperties & { '--p': string } = { '--p': `${percent}%` }
+  const style: CSSProperties & { '--gds-p': string } = { '--gds-p': `${percent}%` }
   const onNativeMouseDown = nativeProps?.onMouseDown
   const shownValue = format ? format(value) : value
   const head = (label || shouldShowValue) && h('div', { className: 'gds-slider-head' },

@@ -15,7 +15,7 @@ export interface InstallPromptProps {
   name?: string
   platform?: PwaPlatform
   storageKey?: string
-  variant?: 'card' | 'sheet'
+  layout?: 'card' | 'sheet'
   onClose?: () => void
   onInstall?: (outcome: PwaInstallOutcome) => void
 }
@@ -38,7 +38,7 @@ function InstallPrompt(props: InstallPromptProps): ReactElement | null {
     name,
     platform,
     storageKey,
-    variant,
+    layout,
     onClose,
     onInstall
   } = props
@@ -101,7 +101,7 @@ function InstallPrompt(props: InstallPromptProps): ReactElement | null {
     title = gridFmt(t('pwa.install.titleNamed', 'Install {name}'), { name })
   }
 
-  const isSheet = variant === 'sheet'
+  const isSheet = layout === 'sheet'
   const dismissLabel = t('pwa.install.dismiss', 'Dismiss')
 
   if (isIos) {

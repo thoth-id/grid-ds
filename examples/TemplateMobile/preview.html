@@ -22,9 +22,11 @@ function Screen() {
     h('div', {className: 'scroller', ref: ref},
       h(G.AppBar, {title: 'Pedidos', large: true, scrollRef: ref, actions: [{icon: 'search', label: 'Buscar'}, {icon: 'filter_list', label: 'Filtrar pedidos', onClick: function () { setOpen(true); }}]}),
       h('div', {className: 'summary'},
-        h(G.Card, {headingLevel: 2, title: 'Gasto em dezembro', description: 'Atualizado hoje às 09:41'},
-          h('p', {className: 'big'}, 'R$ 1.284,50'),
-          h('p', {className: 'muted'}, '12 pedidos neste mês')),
+        h(G.Card, {headingLevel: 2},
+          h(G.Card.Header, null, h(G.Card.Title, null, 'Gasto em dezembro'), h(G.Card.Description, null, 'Atualizado hoje às 09:41')),
+          h(G.Card.Content, null,
+            h('p', {className: 'big'}, 'R$ 1.284,50'),
+            h('p', {className: 'muted'}, '12 pedidos neste mês'))),
         h(G.Button, {variant: 'primary', className: 'full', style: {width: '100%'}, onClick: function () { setOpen(true); }}, 'Filtrar pedidos')),
       h('h2', {className: 'sec'}, 'Recentes'),
       h(G.List, {label: 'Pedidos recentes', items: rows.map(function (p, i) {
@@ -36,12 +38,14 @@ function Screen() {
       {value: 'wallet', label: 'Carteira', icon: 'account_balance_wallet'},
       {value: 'profile', label: 'Perfil', icon: 'person'}]}),
     h(G.BottomSheet, {
-      contained: true, open: open, onOpen: function () { setOpen(true); }, onClose: function () { setOpen(false); }, title: 'Filtrar pedidos', snapPoints: ['40%', '70%'],
-      footer: function (close) { return h(G.Button, {variant: 'primary', onClick: close}, 'Ver ' + rows.length + ' pedidos'); }
+      contained: true, open: open, onOpen: function () { setOpen(true); }, onClose: function () { setOpen(false); }, snapPoints: ['40%', '70%']
     },
-      h('div', {className: 'opts'},
-        h(G.InputRadio, {label: 'Situação', value: filter, onValueChange: setFilter, options: [
-          {value: 'all', label: 'Todos'}, {value: 'open', label: 'Em andamento'}, {value: 'done', label: 'Entregues'}]}))));
+      h(G.BottomSheet.Header, null, h(G.BottomSheet.Title, null, 'Filtrar pedidos')),
+      h(G.BottomSheet.Content, null,
+        h('div', {className: 'opts'},
+          h(G.InputRadio, {label: 'Situação', value: filter, onValueChange: setFilter, options: [
+            {value: 'all', label: 'Todos'}, {value: 'open', label: 'Em andamento'}, {value: 'done', label: 'Entregues'}]}))),
+      h(G.BottomSheet.Footer, null, function (close) { return h(G.Button, {variant: 'primary', onClick: close}, 'Ver ' + rows.length + ' pedidos'); })));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(Screen));
 </script>

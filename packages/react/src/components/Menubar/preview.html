@@ -21,7 +21,7 @@ var menus = [
   {label: 'Help', items: [{label: 'Keyboard shortcuts', shortcut: '?'}, {label: 'Documentation', icon: 'help'}]}];
 ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'col'},
   h('p', {className: 'cap'}, 'Left and Right move between menus while one is open. Esc closes and returns focus to the menu name.'),
-  h(G.Menubar, {label: 'Application', menus: menus, defaultOpen: 3})));
+  h(G.Menubar, {label: 'Application', menus: menus, defaultValue: '3'})));
 </script>
 </body>
 </html>

@@ -28,7 +28,7 @@ var cadastro = G.createForm({
 var TIPOS = [{value: 'celular', label: 'Celular'}, {value: 'fixo', label: 'Fixo'}];
 function Account() {
   var ds = React.useState(false), done = ds[0], setDone = ds[1];
-  if (done) return h(G.Alert, {tone: 'success', title: 'Conta criada'}, 'Enviamos um e-mail de confirmação.');
+  if (done) return h(G.Alert, {tone: 'success'}, h(G.Alert.Title, null, 'Conta criada'), h(G.Alert.Content, null, 'Enviamos um e-mail de confirmação.'));
   return h(cadastro.Form, {
     initialValues: {telefones: [{tipo: 'celular'}]},
     onSubmit: function (values) { return save(values).then(function (r) { if (r) return r; setDone(true); }); }

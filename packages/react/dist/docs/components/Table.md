@@ -9,11 +9,12 @@ Props:
 ```ts
 export interface TableProps<Row extends Record<string, unknown>> {
   caption?: string;
+  /** `Table.Empty` replaces the text shown when there are no rows. */
+  children?: ReactNode;
   className?: string;
   columns: TableColumn<Row>[];
   defaultSelected?: RowId[];
   defaultSort?: TableSort;
-  empty?: ReactNode;
   maxHeight?: number | string;
   resizable?: boolean;
   rows: Row[];
@@ -30,7 +31,7 @@ export interface TableProps<Row extends Record<string, unknown>> {
 Data table where every cell shares one `line`, with a `surface` header row.
 
 - `columns`: `{key, label, width?, align?, numeric?, render?(row)}[]`; `numeric` uses tabular figures.
-- `rows`: objects (an `id` field becomes the key). `empty`: text when there are no rows. `caption` for screen readers.
+- `rows`: objects (an `id` field becomes the key). `Table.Empty` (also `TableEmpty`) as a child replaces the text shown when there are no rows; without it the text comes from `GridProvider`. A part wrapped in your own component is not found. `caption` for screen readers.
 - `sortable` on a column makes its header a sort button (ascending, descending, off); `sortValue(row)` sorts by something other than the shown value. `defaultSort`: `{key, dir}`.
 - `selectable` adds a checkbox column with select-all; `selected`/`defaultSelected` (row ids) and `onSelectionChange`.
 - `toolbar`: a node, or `(ctx) => node` with `ctx = {selected, clear}`, drawn above the grid. Use `TableToolbar` in it (below).
@@ -46,7 +47,7 @@ Filter bar for a `Table`. Inside a table's `toolbar` it reads the selection from
 - `onSearchChange(value)` shows a search input; `search`/`defaultSearch`, `searchLabel`, `searchPlaceholder`.
 - `filters`: `{value, label, disabled?}[]` drawn as toggle chips; `filterType` (`multiple` by default or `single`), `filterValue`/`defaultFilterValue`, `onFilterChange`, `filterLabel`.
 - With rows selected the right side shows "N selected" (announced politely), `bulkActions` and a Clear button. With none selected it shows `children`, for actions like "New invoice".
-- Row selection counts, the search label and the empty text come from `GridProvider`; `empty`, `searchPlaceholder` and `searchLabel` override them.
+- Row selection counts, the search label and the empty text come from `GridProvider`; `Table.Empty`, `searchPlaceholder` and `searchLabel` override them.
 
 Do: right-align money and counts.
 Don't: colour whole rows; put a `Badge` in a status column.

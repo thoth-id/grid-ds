@@ -1,5 +1,5 @@
 import { cx } from '../../../../core/src/utils'
-import { useDismiss } from '../../shared/hooks'
+import { useControlled, useDismiss } from '../../shared/hooks'
 import { Menu } from '../../shared/menu'
 import type { MenuItem } from '../../shared/menu'
 import { h, useRef, useState } from '../../shared/react'
@@ -13,14 +13,20 @@ import type {
 export interface MenubarMenu {
   items: MenuItem[]
   label: string
+  /** Stable id of the menu, for `value`. Defaults to its index as a string. */
+  value?: string
 }
 
 export interface MenubarProps {
   className?: string
-  /** Index of the menu that starts open. */
-  defaultOpen?: number
+  /** `value` of the menu that starts open. */
+  defaultValue?: string | null
   label?: string
   menus: MenubarMenu[]
+  /** `value` of the open menu, or `null` when all are closed. */
+  value?: string | null
+  /** Runs when the user opens, switches or closes a menu. */
+  onValueChange?: (value: string | null) => void
 }
 
 const MENUBAR_ITEMS = '[role="menu"] [role="menuitem"]:not([aria-disabled="true"])'
@@ -45,19 +51,39 @@ function getMenubarTarget(key: string, index: number, count: number): number {
   return count - 1
 }
 
+function menuValue(menu: MenubarMenu, index: number): string {
+  return menu.value ?? String(index)
+}
+
 function Menubar(props: MenubarProps): ReactElement {
   const {
     className,
-    defaultOpen,
+    defaultValue,
     label,
-    menus: menusProp
+    menus: menusProp,
+    value: valueProp,
+    onValueChange
   } = props
   const menus = menusProp || []
-  const [openIndex, setOpenIndex] = useState(defaultOpen ?? -1)
+  const [openValue, setValue] = useControlled<string | null>(valueProp, defaultValue ?? null)
+  const openIndex = openValue === null
+    ? -1
+    : menus.findIndex((menu, index) => menuValue(menu, index) === openValue)
   const [currentIndex, setCurrentIndex] = useState(0)
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonsRef = useRef<(HTMLButtonElement | null)[]>([])
   const isKeyboardRef = useRef(false)
+
+  function setOpenIndex(index: number): void {
+    const next = index < 0 ? null : menuValue(menus[index], index)
+
+    if (next === openValue) {
+      return
+    }
+
+    setValue(next)
+    onValueChange?.(next)
+  }
 
   function onDismiss(): void {
     setOpenIndex(-1)

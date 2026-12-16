@@ -28,7 +28,7 @@ try {
   ReactDOM.createRoot(document.getElementById('root')).render(h('div', null,
     h(G.Button, {variant: 'primary'}, 'Save'),
     h(G.Input, {placeholder: 'Name', 'aria-label': 'Name'}),
-    h(G.Card, {title: 'Monthly usage'}, 'Body')));
+    h(G.Card, null, h(G.Card.Header, null, h(G.Card.Title, null, 'Monthly usage')), h(G.Card.Content, null, 'Body'))));
   await tick();
   var root = document.documentElement, q = function (s) { return document.querySelector(s); };
   var parts = {button: '.gds-btn', input: '.gds-input', card: '.gds-card'};

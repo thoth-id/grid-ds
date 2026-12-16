@@ -3,13 +3,10 @@ import { cx } from '../../../../core/src/utils'
 import { Spinner } from '../Spinner/Spinner'
 import { Icon } from '../../shared/icon'
 import { h } from '../../shared/react'
-import type { ActionTone } from '../../shared/types'
+import type { ActionTone, Size } from '../../shared/types'
 import type { ButtonHTMLAttributes, ReactElement } from 'react'
 
-export type ButtonSize =
-  | 'sm'
-  | 'md'
-  | 'lg'
+export type ButtonSize = Size
 
 export type ButtonVariant =
   | 'ghost'

@@ -31,6 +31,15 @@ A variation of `Input` (`InputEmail`, `InputSelect`...) is its own folder and ex
 
 A variation is also exported without the namespace (`InputEmail`), because `Input.Email` fails in Next.js Server Components; list both in the docs of the field and in `packages/react/src/index.ts`.
 
+## Naming
+ADRs 0009 and 0010 in short. Check a new prop against them before inventing a name.
+- `variant` is only the style (`primary`, `secondary`, `ghost`), `tone` is the colour meaning (`Tone`; actions take `neutral` or `danger`), `size` is the shared `Size` (`sm`, `md`, `lg`), `layout` is the shape of the component (InputFile `button` or `dropzone`, InstallPrompt `card` or `sheet`). Never mix two axes in one prop.
+- A callback that reports a new value of a prop is `on<Prop>Change`: `value` and `onValueChange`, `pressed` and `onPressedChange`, `page` and `onPageChange`. Never `onChange(value)`. Menubar and NavigationMenu items take a `value` id and use `value`, `defaultValue` and `onValueChange`, not an index.
+- Things that open and close use `useOpen`: `defaultOpen`, or `open` with `onOpen` and `onClose`, plus a ref with `open()` and `close()`. No `onOpenChange`, no `onDismiss`.
+- `onSelect(item)` picks an item (a menu item, a notification, a calendar event). `on<Place>Click` acts on a place, not an item: `onDayClick`, `onSlotClick`, `onStepClick`.
+- A boolean that toggles a part is `showX` (`showClose`). "At most N" is `max<Things>` (`maxItems`, `maxFiles`).
+- Sections are parts passed as children (`X.Header`, `X.Title`, `X.Description`, `X.Actions`, `X.Content`, `X.Footer`, `X.Empty`), each with a flat export (`CardFooter`), not slot props. Props stay for short accessible text (`label`), list data (`items`, `menus`) and behaviour. For the sides use `X.Leading` and `X.Trailing`, never left or right.
+
 ## Checking (required)
 - `python3 -I scripts/check.py <suite>` (a file name in `packages/react/test/`, or `all`) and again with `--theme dark` (also `--density compact` once). It builds the whole bundle, renders the previews that the suite opens with `frame()` in headless Chrome, prints per-preview errors and the test results, and saves a screenshot. Look at every screenshot with the Read tool and fix what looks wrong. `--comp <Name>` renders only some previews, which is how to look at a component the suite does not open. `--react 19` loads React 19 instead of 18; the peer dependency is `react >=18`, so run the suite on both.
 - A suite `packages/react/test/<suite>.test.js` registers one unit per topic: `window.__tests['name'] = async function () { ... return {...}; }` (start the file with `window.__tests = window.__tests || {};`). `frame('<Name>')` returns that preview's iframe window: query its document, dispatch `PointerEvent`/`KeyboardEvent`/`MouseEvent`, set input values with the native value setter plus an `input` event, `await new Promise(r => setTimeout(r, 50))` between steps, and return what you observed. Cover the main interactions and the keyboard path. The checker renders every preview a test opens with `frame()`. Add a new component's preview to a suite, or `check.py all` is the only run that shows it.

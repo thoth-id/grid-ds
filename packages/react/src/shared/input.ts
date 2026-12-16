@@ -6,6 +6,7 @@ import type { FormEntry, FormRules, FormValidateResult, FormValues } from './for
 import { useControlled } from './hooks'
 import { useT } from './i18n'
 import { React, h, useId, useRef, useState } from './react'
+import type { Size } from './types'
 import type {
   ChangeEvent as ReactChangeEvent,
   ChangeEventHandler,
@@ -25,10 +26,7 @@ import type {
   RefAttributes
 } from 'react'
 
-export type InputSize =
-  | 'sm'
-  | 'md'
-  | 'lg'
+export type InputSize = Size
 
 /** Props every Input variation takes at the top level. `V` is the value type, `E` the native element. */
 export interface InputCommonProps<V, E extends HTMLElement> extends FieldTexts {

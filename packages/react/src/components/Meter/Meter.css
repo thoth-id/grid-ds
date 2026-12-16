@@ -4,8 +4,8 @@
 .gds-meter--v .gds-meter-c{flex-direction:column-reverse}
 .gds-meter-lab{color:var(--gds-ink-muted);font:400 11px/12px var(--gds-font-mono)}
 .gds-meter-ch{display:flex;gap:1px}
-.gds-meter--v .gds-meter-ch{flex-direction:column-reverse;width:var(--th);height:var(--len)}
-.gds-meter--h .gds-meter-ch{flex-direction:row;width:var(--len);height:var(--th)}
+.gds-meter--v .gds-meter-ch{flex-direction:column-reverse;width:var(--gds-th);height:var(--gds-len)}
+.gds-meter--h .gds-meter-ch{flex-direction:row;width:var(--gds-len);height:var(--gds-th)}
 .gds-meter-ch>i{flex:1 1 0;min-width:0;min-height:0;background:var(--gds-surface-pressed)}
 .gds-meter-ch>i.is-warn{background:var(--gds-warning-bg)}
 .gds-meter-ch>i.is-clip{background:var(--gds-danger-bg)}
@@ -17,8 +17,8 @@
 .gds-meter-ch>i.is-on.is-clip{background:var(--gds-danger)}
 .gds-meter-ch{position:relative}
 .gds-meter-tick{position:absolute;display:block;background:var(--gds-ink);pointer-events:none}
-.gds-meter--v .gds-meter-tick{left:0;right:0;bottom:calc(var(--pk) * 100%);height:1px}
-.gds-meter--h .gds-meter-tick{top:0;bottom:0;left:calc(var(--pk) * 100%);width:1px}
+.gds-meter--v .gds-meter-tick{left:0;right:0;bottom:calc(var(--gds-pk) * 100%);height:1px}
+.gds-meter--h .gds-meter-tick{top:0;bottom:0;left:calc(var(--gds-pk) * 100%);width:1px}
 .gds-meter-wrap{display:inline-flex;gap:2px}
 .gds-meter-wrap.is-v{flex-direction:column-reverse}
 .gds-meter-clip{display:block;box-sizing:border-box;flex:none;margin:0;padding:0;border:0;border-radius:0;background:var(--gds-surface-pressed);cursor:pointer;transition:background-color var(--gds-fast) var(--gds-ease)}

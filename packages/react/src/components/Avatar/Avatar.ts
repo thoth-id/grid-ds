@@ -2,12 +2,10 @@ import { cx } from '../../../../core/src/utils'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
 import { h, useState } from '../../shared/react'
+import type { Size } from '../../shared/types'
 import type { ReactElement } from 'react'
 
-export type AvatarSize =
-  | 'sm'
-  | 'md'
-  | 'lg'
+export type AvatarSize = Size
 
 export interface AvatarProps {
   className?: string

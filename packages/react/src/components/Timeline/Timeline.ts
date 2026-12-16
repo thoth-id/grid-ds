@@ -28,7 +28,7 @@ export interface TimelineProps {
   compact?: boolean
   items: TimelineItem[]
   label?: string
-  limit?: number
+  maxItems?: number
 }
 
 function Timeline(props: TimelineProps): ReactElement {
@@ -37,13 +37,13 @@ function Timeline(props: TimelineProps): ReactElement {
     compact,
     items: itemsProp,
     label,
-    limit
+    maxItems
   } = props
   const items = itemsProp || []
   const t = useT()
   const [isExpanded, setIsExpanded] = useState(false)
-  const isOverLimit = limit && items.length > limit
-  const isCut = isOverLimit && !isExpanded
+  const isOverMax = maxItems && items.length > maxItems
+  const isCut = isOverMax && !isExpanded
   const statusLabel: Record<TimelineStatus, string> = {
     current: t('extras.timeline.status.current', 'Current'),
     danger: t('extras.timeline.status.danger', 'Failed'),
@@ -53,7 +53,7 @@ function Timeline(props: TimelineProps): ReactElement {
   let shown = items
 
   if (isCut) {
-    shown = items.slice(0, limit)
+    shown = items.slice(0, maxItems)
   }
 
   function onToggle(): void {
@@ -101,7 +101,7 @@ function Timeline(props: TimelineProps): ReactElement {
     },
       shown.map(renderItem)
     ),
-    isOverLimit && h(Button, {
+    isOverMax && h(Button, {
       'aria-expanded': isExpanded,
       className: 'gds-tl-more',
       size: 'sm',

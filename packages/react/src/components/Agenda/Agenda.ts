@@ -34,7 +34,7 @@ export interface AgendaProps {
   /** Names for resourceId. */
   resources?: ScheduleResource[]
   onLoadMore?: () => void
-  onOpen?: (event: ScheduleEvent) => void
+  onSelect?: (event: ScheduleEvent) => void
 }
 
 interface AgendaGroup {
@@ -111,7 +111,7 @@ function Agenda(props: AgendaProps): ReactElement {
     pageSize,
     resources: resourcesProp,
     onLoadMore,
-    onOpen
+    onSelect
   } = props
   const resources = resourcesProp || []
   const t = useT()
@@ -142,7 +142,7 @@ function Agenda(props: AgendaProps): ReactElement {
     .sort(compareAgendaItems)
   const shown = items.slice(0, limit)
   const groups = groupAgendaItems(shown)
-  const rowTag = onOpen ? 'button' : 'div'
+  const rowTag = onSelect ? 'button' : 'div'
 
   function onLoadMoreClick(): void {
     setLimit(limit + step)
@@ -165,10 +165,10 @@ function Agenda(props: AgendaProps): ReactElement {
     }
 
     function onClick(): void {
-      onOpen?.(event)
+      onSelect?.(event)
     }
 
-    if (onOpen) {
+    if (onSelect) {
       rowProps.onClick = onClick
       rowProps.type = 'button'
     }

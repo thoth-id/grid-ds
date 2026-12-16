@@ -61,7 +61,7 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - Options, list rows, calendar days and time slots are cells split by `line`.
 - Never put a coloured border on one side of a card.
 - Avatars are square too. The only round shape is the radio dot.
-- No gradients. The exceptions are functional: the colour area and hue strip in `Input.Color` and the hard-stop fill of the `Input.Slider` track.
+- No gradients. The exceptions are functional: the colour area and hue strip in `Input.Color` and the hard-stop fill of the `Input.Slider` track. Also functional: the thumb of `Input.Color` keeps a white border with a thin 1px outline ring (`box-shadow:0 0 0 1px`, no blur) so it reads on any colour.
 
 ## Choosing a component
 
@@ -81,6 +81,7 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - Actions: one `primary` `Button`; more actions in a `DropdownMenu`; the same actions on right-click with `ContextMenu`; every page and action in `Command` (Cmd+K with `CommandDialog`).
 - Open and close: every layer (`Dialog`, `AlertDialog`, `Sheet`, `BottomSheet`, `ActionSheet`, `Popover`, `DropdownMenu`, `Tooltip`, `HoverCard`, `CommandDialog`, `NotificationCenter`) and every picker input opens by itself (`defaultOpen` starts it open). To keep the state in your app pass `open` with `onOpen` and `onClose`, which report what the user asked for (click, Esc, outside click, timers, a choice) and never fire when `open` changes from outside. To open one from code use a ref: `ref.current.open()` and `ref.current.close()` (the `OpenHandle` type). Picker inputs keep their `ref` on the field, so they take `open` but have no handle. There is no `onOpenChange`; `Banner`, `InstallPrompt` and `NotificationPrompt` report their close button with `onClose`.
 - Layers: `Tooltip` names a control, `HoverCard` previews a person or link on hover (never essential information), `Popover` holds a small task, `Dialog` blocks the page for a decision, `AlertDialog` confirms a destructive action (focus on Cancel), `Sheet` slides in for filters and details.
+- Sections: a container takes its sections as parts passed as children, in the order written: `Card`, `Dialog`, `Sheet`, `BottomSheet`, `Alert`, `Banner`, `EmptyState`, `PageHeader`, `AppShell` and `Sidebar` (`Card.Header` with `Card.Title`, `Card.Description` and `Card.Actions`, then `Card.Content` and `Card.Footer`). `Actions` always ends the row in `Card.Header`, `Alert`, `Banner` and `PageHeader` (`EmptyState` renders it where written), and the AppShell, Sidebar and BottomSheet header parts keep their fixed place. Content always goes in `X.Content`; loose children are not content. Every part also has a flat export (`CardFooter`), which Next.js Server Components need. A part wrapped in your own component is not found, because parts are matched by type. `Table`, `Command`, `Input.Combobox` and `Input.MultiSelect` take `X.Empty` for the text shown when nothing matches. `Dialog`, `Sheet` and `BottomSheet` are named by their `X.Title`; `label` is the fallback name.
 - Navigation: `AppShell` for the frame, `PageHeader` at the top of each page, `Stepper` for multi-step flows, `Sidebar` for the app, `Tabs` within a page, `Breadcrumb` for depth, `Pagination` under long tables.
 - Mobile (App variant): `TabBar` for the 3 to 5 main destinations, `AppBar` with back, title and up to two actions, `BottomSheet` for a task that slides up with snap points, `ActionSheet` for a short list of actions with Cancel. Start from `TemplateMobile`.
 - Install and notifications: `InstallPrompt` (Install button on Android and desktop, Share steps on iPhone), `NotificationPrompt` (explains first, then asks the browser on click), `Grid.pwa` helpers for the service worker and push, and `npx grid-pwa init` to write the manifest and service worker. In-app: `NotificationBell` and `NotificationCenter` (popover on wide screens, sheet on phones).
@@ -131,7 +132,7 @@ Every built-in text (labels, placeholders, empty states, screen reader announcem
 - Wrap the app once: `h(Grid.GridProvider, { locale: 'pt-BR', strings: Grid.strings.ptBR }, app)`.
 - `Grid.strings.en` lists every key with its English default; `Grid.strings.ptBR` is a complete Brazilian Portuguese dictionary. Keys look like `dialog.close` and `table.selected`.
 - Override single keys by spreading: `strings: { ...Grid.strings.ptBR, 'dialog.close': 'Sair' }`. Missing keys fall back to English.
-- A text prop on a component (`placeholder`, `label`, `emptyText`, `previousLabel`...) always beats the dictionary.
+- A text prop on a component (`placeholder`, `label`, `previousLabel`...) always beats the dictionary.
 - Texts with values use `{name}` placeholders, like `'{n} selected'`; `Grid.fmt(template, vars)` fills them. A key ending in `.one` is used when `n` is 1.
 - A new component takes its texts with `const t = useT()` and `t('component.name', vars)`, and adds a row to `STRINGS` in `packages/core/src/i18n.ts` (key, English, pt-BR). The `all` test in `packages/react/test/layout.test.js` fails if the two dictionaries drift.
 
@@ -460,9 +461,9 @@ Selectable tiles with a picture area, a title and a caption, for choosing a wind
 
 - `items`: `{value, label, description?, icon?, image?, preview?, disabled?}[]`. The picture area shows `preview` (any node), else `image` (a url), else `icon`.
 - `label` names the group and is required. `type`: `radio` (default, `value` is a string) or `checkbox` (`value` is a string array). `value`/`defaultValue`, `onValueChange`.
-- Layout: `columns` for a fixed count, or `minWidth` per tile (default 160, or 52 with `size="sm"`). `aspect` sets the picture ratio (default `16/10`). Tiles share 1px lines.
-- `size="sm"` makes square cells with the icon only, like an icon picker; `label` becomes the `aria-label` and the tooltip.
-- Selected: a 2px `primary` outline and a check mark; in `sm`, a `primary` fill with `on-primary` icon.
+- Layout: `columns` for a fixed count, or `minWidth` per tile (default 160, 52 with `size="sm"`, 80 with `size="lg"`). `aspect` sets the picture ratio (default `16/10`). Tiles share 1px lines.
+- `size="sm"` and `size="lg"` make square cells with the icon only, like an icon picker (20px or 32px icon); `label` becomes the `aria-label` and the tooltip.
+- Selected: a 2px `primary` outline and a check mark; in `sm` and `lg`, a `primary` fill with `on-primary` icon.
 - Roles are `radiogroup` with `radio`, or `group` with `checkbox`. One tab stop; arrows move focus (and select in radio mode), by row with up and down, Home and End jump. Space or Enter selects.
 
 Do: show a real preview of what each tile picks; keep captions to a few words.
@@ -939,7 +940,7 @@ export interface AgendaProps {
   /** Names for resourceId. */
   resources?: ScheduleResource[];
   onLoadMore?: () => void;
-  onOpen?: (event: ScheduleEvent) => void;
+  onSelect?: (event: ScheduleEvent) => void;
 }
 ```
 
@@ -951,7 +952,7 @@ A list of events grouped by day, each row with its time, title, place and a stat
 - `pageSize` (default 8): events shown first and added by each "Load more". `onLoadMore` is called as well, for loading more from a server.
 - `label` names the list for screen readers (default "Agenda").
 - `locale` (default from `GridProvider`) formats dates, weekdays and times. `now`: the time that marks today. Without it, it follows the clock.
-- `onOpen(event)` turns the rows into buttons.
+- `onSelect(event)` turns the rows into buttons.
 - The Badge reads the state: neutral is confirmed, `warning` pending, `danger` cancelled (title struck through). `status` sets another word.
 - Narrow screens stack the time above the title.
 
@@ -1361,7 +1362,7 @@ export interface MonthViewProps {
   weekStart?: ScheduleWeekStart;
   /** Click on a day, with its ISO date. */
   onDayClick?: (date: string) => void;
-  onOpen?: (event: ScheduleEvent) => void;
+  onSelect?: (event: ScheduleEvent) => void;
 }
 ```
 
@@ -1370,7 +1371,7 @@ A month of days as cells that share borders. Each day lists up to three events; 
 - `events`: same shape as WeekView. Timed events show their start time; all-day and multi-day events show on every day they cover.
 - `date`: any day of the month. `weekStart`: 0 (Sunday, default) to 6. `maxEvents`: events per day before "+N more" (default 3).
 - Today has a square outline. Days of the neighbouring months sit on `surface`.
-- `onDayClick(isoDate)` fires on the day number, for creating something on that day or going to its DayView. `onOpen(event)` fires on an event, in the cell or in the popover.
+- `onDayClick(isoDate)` fires on the day number, for creating something on that day or going to its DayView. `onSelect(event)` fires on an event, in the cell or in the popover.
 - `now`: the date that counts as today. Without it the clock is used.
 - `label` names the grid, `locale` is a BCP 47 tag (defaults to the `GridProvider` locale).
 - Keyboard: the day numbers are one tab stop; arrows move by day and week. Tab then reaches that day's events and its "+N more" button.
@@ -1532,11 +1533,12 @@ Props:
 ```ts
 export interface TableProps<Row extends Record<string, unknown>> {
   caption?: string;
+  /** `Table.Empty` replaces the text shown when there are no rows. */
+  children?: ReactNode;
   className?: string;
   columns: TableColumn<Row>[];
   defaultSelected?: RowId[];
   defaultSort?: TableSort;
-  empty?: ReactNode;
   maxHeight?: number | string;
   resizable?: boolean;
   rows: Row[];
@@ -1553,7 +1555,7 @@ export interface TableProps<Row extends Record<string, unknown>> {
 Data table where every cell shares one `line`, with a `surface` header row.
 
 - `columns`: `{key, label, width?, align?, numeric?, render?(row)}[]`; `numeric` uses tabular figures.
-- `rows`: objects (an `id` field becomes the key). `empty`: text when there are no rows. `caption` for screen readers.
+- `rows`: objects (an `id` field becomes the key). `Table.Empty` (also `TableEmpty`) as a child replaces the text shown when there are no rows; without it the text comes from `GridProvider`. A part wrapped in your own component is not found. `caption` for screen readers.
 - `sortable` on a column makes its header a sort button (ascending, descending, off); `sortValue(row)` sorts by something other than the shown value. `defaultSort`: `{key, dir}`.
 - `selectable` adds a checkbox column with select-all; `selected`/`defaultSelected` (row ids) and `onSelectionChange`.
 - `toolbar`: a node, or `(ctx) => node` with `ctx = {selected, clear}`, drawn above the grid. Use `TableToolbar` in it (below).
@@ -1569,7 +1571,7 @@ Filter bar for a `Table`. Inside a table's `toolbar` it reads the selection from
 - `onSearchChange(value)` shows a search input; `search`/`defaultSearch`, `searchLabel`, `searchPlaceholder`.
 - `filters`: `{value, label, disabled?}[]` drawn as toggle chips; `filterType` (`multiple` by default or `single`), `filterValue`/`defaultFilterValue`, `onFilterChange`, `filterLabel`.
 - With rows selected the right side shows "N selected" (announced politely), `bulkActions` and a Clear button. With none selected it shows `children`, for actions like "New invoice".
-- Row selection counts, the search label and the empty text come from `GridProvider`; `empty`, `searchPlaceholder` and `searchLabel` override them.
+- Row selection counts, the search label and the empty text come from `GridProvider`; `Table.Empty`, `searchPlaceholder` and `searchLabel` override them.
 
 Do: right-align money and counts.
 Don't: colour whole rows; put a `Badge` in a status column.
@@ -1588,7 +1590,7 @@ export interface TimelineProps {
   compact?: boolean;
   items: TimelineItem[];
   label?: string;
-  limit?: number;
+  maxItems?: number;
 }
 ```
 
@@ -1597,7 +1599,7 @@ A vertical history of activity or an order: square markers joined by a 1px line.
 - `items`: `{id, title, description, time, dateTime, icon, status}`. `time` is shown in Mono.
 - `status`: `success`, `warning`, `danger` or `current`. Only that state gets colour, and a hidden word names it for screen readers.
 - Spacing is relaxed by default; `compact`, or `data-gds-density="compact"`, tightens it.
-- `limit` shows that many items plus a "Show more" button (`aria-expanded`), then "Show less". `label` names the list.
+- `maxItems` shows that many items plus a "Show more" button (`aria-expanded`), then "Show less". `label` names the list.
 - Text: `extras.timeline.showMore`, `.showLess`, `.status.success`, `.status.warning`, `.status.danger`, `.status.current`.
 
 Do: list newest first and give every item a time.
@@ -1664,7 +1666,7 @@ A time grid with one column per day. Appointments sit at their start and end tim
 - `now`: the time for the line. Without it the line follows the clock.
 - `onSlotClick(start, resourceId)`: click on an empty slot. `onCreate(start, end, resourceId)`: drag over empty slots.
 - `onEventChange(event, {start, end, resourceId})`: an appointment was dragged (move) or its bottom edge was dragged (resize). Both snap to `slot`. Update `events` yourself; until you do, the appointment goes back.
-- `onOpen(event)`: click or Enter on an appointment. `renderEvent(event)` replaces the content of the block.
+- `onSelect(event)`: click or Enter on an appointment. `renderEvent(event)` replaces the content of the block.
 - `readOnly` turns dragging, resizing and slot clicks off. `height` caps the grid in px and keeps the header while it scrolls. `allDayRow` always shows the all-day row (it also shows when an event needs it). `label` names the grid.
 - Mouse and pen drag after 5px. On touch, press and hold for 300ms (the block takes the pressed background), then drag; a swipe that starts sooner scrolls the page. Escape cancels a drag.
 - The grid is a `role="grid"` with a column header per day. Appointments are buttons with a label like "Fernanda Costa, 09:30 - 10:30, Pending", one tab stop (roving). Up and Down move between appointments of a day, Left and Right to the nearest one in the next day with appointments, Enter or Space opens. Alt+Up and Alt+Down move the appointment by one slot, Alt+Left and Alt+Right to the previous or next day, and Shift+Alt+Up and Shift+Alt+Down change its end by one slot (at least one slot long). They call `onEventChange` and announce the new time. Creating new appointments is pointer only: offer a form or menu for it too.
@@ -1683,11 +1685,10 @@ Props:
 
 ```ts
 export interface AlertProps {
-  action?: ReactNode;
+  /** `Alert.Title`, `Alert.Content` and `Alert.Actions`. The actions sit at the end, whatever their place. */
   children?: ReactNode;
   className?: string;
   role?: AlertRole | null;
-  title?: ReactNode;
   tone?: Tone;
 }
 ```
@@ -1695,7 +1696,7 @@ export interface AlertProps {
 Inline message about the current page, with a square status icon.
 
 - `tone`: `neutral`, `info`, `success`, `warning`, `danger`; each has its own icon so colour is never the only cue.
-- `title` (one line), `children` (one or two sentences), `action` (a small `Button`).
+- Parts as children: `Alert.Title` (one line), `Alert.Content` (one or two sentences) and `Alert.Actions` (a small `Button`). The title and content render in the order written; the actions sit at the end whatever their place. Flat exports: `AlertTitle`, `AlertContent`, `AlertActions`. A part wrapped in your own component is not found.
 - `role`: `warning` and `danger` default to `role="alert"`, the others to `role="status"`. Pass `role="status"` for a warning that is already on the page at load, so it is not announced as urgent, or `role={null}` for a static note that should not be announced at all.
 
 Do: say what happened and what to do next.
@@ -1775,13 +1776,12 @@ Props:
 
 ```ts
 export interface BannerProps {
-  action?: ReactNode;
+  /** `Banner.Title`, `Banner.Content` and `Banner.Actions`. The actions sit after the text, whatever their place. */
   children?: ReactNode;
   className?: string;
   dismissible?: boolean;
   icon?: IconName;
   sticky?: boolean;
-  title?: ReactNode;
   tone?: BannerTone;
   onClose?: () => void;
 }
@@ -1790,7 +1790,8 @@ export interface BannerProps {
 A page-wide notice at the top of a page or app. For a message inside content, use `Alert`.
 
 - `tone`: `neutral` (default), `info`, `warning`, `danger`. Warning and danger use a tinted background; only the icon carries colour in the other tones. `icon` overrides the glyph.
-- `title`, `children`, `action` (a small Button), `dismissible` with `onClose`, `sticky` to keep it at the top of the scroll area.
+- Parts as children: `Banner.Title`, `Banner.Content` and `Banner.Actions` (a small Button). The title and content render in the order written; the actions sit after the text whatever their place. Flat exports: `BannerTitle`, `BannerContent`, `BannerActions`. A part wrapped in your own component is not found.
+- `dismissible` with `onClose`, `sticky` to keep it at the top of the scroll area.
 - `warning` and `danger` have `role="alert"`, the others `role="status"`.
 - Text: `extras.banner.dismiss`.
 
@@ -1807,17 +1808,17 @@ Props:
 
 ```ts
 export interface EmptyStateProps {
-  action?: ReactNode;
+  /** `EmptyState.Title`, `EmptyState.Description` and `EmptyState.Actions`, rendered in the order written. */
+  children?: ReactNode;
   className?: string;
-  description?: ReactNode;
   icon?: IconName;
-  title: ReactNode;
 }
 ```
 
 What a list or page shows when it has nothing yet: a square icon, a title, one sentence and an action.
 
-- `icon` (default `inbox`), `title`, `description`, `action` (usually one primary `Button`).
+- `icon` (default `inbox`).
+- Parts as children, rendered in the order written: `EmptyState.Title`, `EmptyState.Description` and `EmptyState.Actions` (usually one primary `Button`). Flat exports: `EmptyStateTitle`, `EmptyStateDescription`, `EmptyStateActions`. A part wrapped in your own component still renders, but is not matched by type.
 
 Do: say what will appear here and how to add the first one.
 Don't: use jokes or illustrations.
@@ -2251,7 +2252,7 @@ Autocomplete: a text field that filters a list of options as you type. Also expo
 
 - `options`: `{value, label, disabled?}[]`. `value`/`defaultValue` are a string or `null`; `onValueChange(value)` fires when an option is picked, and with `null` when the text is emptied.
 - Matching ignores case and accents ("sao" finds "São Paulo") and bolds the matched part. Leaving the field puts the chosen label back.
-- `placeholder`, `emptyText` (default "No results"), `prefix`, `suffix`, `size`, `label`, `hint`, `error`, `required`, `disabled`, `locked`.
+- `Input.Combobox.Empty` (also `InputComboboxEmpty`) as a child replaces the text shown when nothing matches (default "No results"); a part wrapped in your own component is not found. `placeholder`, `prefix`, `suffix`, `size`, `label`, `hint`, `error`, `required`, `disabled`, `locked`.
 - Keyboard: Down opens, arrows move, Enter picks, Esc closes, then clears the text. `ref` points to the text input.
 - `name` submits the chosen value through a hidden input, not the typed text.
 - For server search, filter `options` yourself on change; the component shows what it gets.
@@ -2318,7 +2319,7 @@ A dashed drop zone with a real "browse" button, and a joined list of the chosen 
 - Rejected files are not added. A danger message says why for each one (type, size or limit) and is announced to screen readers.
 - `progress` is an object keyed by file name: `{value, status: 'uploading' | 'done' | 'error', message}`. It draws a progress bar, a percentage and a status next to the size.
 - Each row shows the name, the size in KB or MB (mono) and a remove button.
-- `variant="button"` is a compact button with the chosen file name beside it.
+- `layout="button"` is a compact button with the chosen file name beside it.
 - `ref` goes to the visible browse button. `name` is set on a hidden file input whose files follow the value, so a plain HTML form submits them.
 - `required` is exposed to assistive technology (`aria-required`) and to `Form`, not enforced by native browser validation.
 - `locked` keeps focus and marks the browse button `aria-disabled` (a button cannot be `aria-readonly`); browsing, dropping and removing do nothing, and the files are still submitted. `disabled` is not submitted.
@@ -2416,7 +2417,8 @@ A tags input. Chosen values are square tags with a remove button inside the fiel
 - Filtering ignores case and accents: "juri" finds "Jurídico". Chosen options leave the list.
 - `creatable` adds a `Create "text"` row; Enter or comma creates the value. `max` stops adding once reached.
 - `name` submits one hidden input per value. `locked` keeps the tags and focus but hides the remove buttons and ignores typing.
-- `label`, `hint`, `error`, `placeholder`, `emptyText`, `size`, `required`, `disabled`, `defaultOpen`, `open` with `onOpen` and `onClose`. `ref` points to the text input.
+- `label`, `hint`, `error`, `placeholder`, `size`, `required`, `disabled`, `defaultOpen`, `open` with `onOpen` and `onClose`. `ref` points to the text input.
+- `Input.MultiSelect.Empty` (also `InputMultiSelectEmpty`) as a child replaces the text shown when nothing matches (default "No results"); a part wrapped in your own component is not found.
 - Adds and removals are announced to screen readers.
 
 Do: use it when people pick several values from a known set.
@@ -2586,7 +2588,7 @@ h(Grid.GridProvider, { locale: 'pt-BR', strings: Grid.strings.ptBR }, app)
 - `strings`: a (partial) dictionary keyed by `component.name`. Missing keys fall back to English. `Grid.strings.en` lists every key with its default and `Grid.strings.ptBR` is a complete Brazilian Portuguese dictionary.
 - `locale`: a BCP 47 tag. `Calendar`, `Input.Date`, `Input.DateRange`, `Input.Number` and the charts use it when their own `locale` prop is missing.
 - Override single texts by spreading: `strings: { ...Grid.strings.ptBR, 'dialog.close': 'Sair' }`.
-- A text prop (`placeholder`, `label`, `emptyText`, `previousLabel`...) on a component always wins over the dictionary.
+- A text prop (`placeholder`, `label`, `previousLabel`...) on a component always wins over the dictionary.
 - Texts with values use `{name}` placeholders, for example `'{n} selected'`. Keys ending in `.one` are used when `n` is 1. `Grid.fmt(template, vars)` fills them in your own code.
 - `masks`: masks of your app for `Input.Mask`, built with `defineMasks` and listed in the IDE through `interface Register { masks: typeof masks }` (see the `Input.Mask` README). A nested provider adds to the masks of its parent.
 - Wrap the app once, at the root. Texts you pass as children or props (button captions, table headings) stay yours to translate.
@@ -2619,26 +2621,27 @@ Props:
 
 ```ts
 export interface AppShellProps {
-  actions?: ReactNode;
   breadcrumb?: BreadcrumbProps['items'];
+  /**
+   * `AppShell.Header` and `AppShell.Footer` fill the sidebar, `AppShell.Search` and `AppShell.Actions`
+   * fill the top bar, and `AppShell.Content` is the page.
+   */
   children?: ReactNode;
   className?: string;
-  footer?: ReactNode;
-  header?: ReactNode;
   height?: number | string;
   label?: string;
   menuTitle?: string;
-  search?: ReactNode;
   sections: SidebarProps['sections'];
 }
 ```
 
 Page frame for the Product variant: a `Sidebar` on the left, a top bar and a scrolling content area. Under 800px the sidebar moves into a left `Sheet`, opened by a menu button in the top bar.
 
-- `sections`, `header`, `footer`, `label`: passed to `Sidebar`. `menuTitle` names the sheet (default "Menu").
-- `breadcrumb`: `Breadcrumb` items, hidden on narrow screens. `search`: a node such as an `Input`. `actions`: buttons on the right.
+- `sections` and `label`: passed to `Sidebar`. `menuTitle` names the sheet (default "Menu").
+- `breadcrumb`: `Breadcrumb` items, hidden on narrow screens.
+- Parts as children: `AppShell.Header` and `AppShell.Footer` fill the sidebar, `AppShell.Search` (a node such as an `Input`) and `AppShell.Actions` (buttons on the right) fill the top bar, and `AppShell.Content` is the page. The shell has a fixed layout, so each part goes to its own place whatever its order. Flat exports: `AppShellHeader`, `AppShellFooter`, `AppShellSearch`, `AppShellActions`, `AppShellContent`. Only the first of each part is used, and children that are not parts are ignored; development builds warn once about both. A part wrapped in your own component is not found.
 - `height`: CSS height of the shell (default `100vh`). Only the content area scrolls.
-- Put a `PageHeader` first in the children, then the page body. `gds-shell-page` pads the body and `gds-shell-stack` spaces its sections.
+- Put a `PageHeader` first in `AppShell.Content`, then the page body. `gds-shell-page` pads the body and `gds-shell-stack` spaces its sections.
 
 Do: use one shell per app and change only the children between pages.
 Don't: add a second sidebar or a second top bar inside the content.
@@ -2653,21 +2656,33 @@ Props:
 
 ```ts
 export interface CardProps {
-  actions?: ReactNode;
+  /** `Card.Header`, `Card.Content` and `Card.Footer`, rendered in the order written. */
   children?: ReactNode;
   className?: string;
-  description?: ReactNode;
-  footer?: ReactNode;
-  /** Heading level of the title, 2 to 6. Defaults to 3. */
+  /** Heading level of `Card.Title`, 2 to 6. Defaults to 3. */
   headingLevel?: 2 | 3 | 4 | 5 | 6;
-  title?: ReactNode;
 }
 ```
 
-Bordered container with optional header, body and footer, each split by `line`.
+Bordered container with optional header, content and footer, each split by `line`. Sections are parts passed as children, rendered in the order written.
 
-- `title`, `headingLevel` (2 to 6, default 3), `description`, `actions` (right of the header), `footer` (actions on `surface`), `children` (body).
+- `Card.Header` holds `Card.Title`, `Card.Description` and `Card.Actions`. The actions sit at the end of the header row, whatever their place in the header.
+- `Card.Content` is the body. Content always goes in `Card.Content`; loose children are not content.
+- `Card.Footer` holds the actions, on `surface`.
+- `headingLevel` (2 to 6, default 3) sets the heading of `Card.Title`.
+- Each part also has a flat export (`CardHeader`, `CardTitle`, `CardDescription`, `CardActions`, `CardContent`, `CardFooter`), which Next.js Server Components need.
+- Parts are matched by type: a part wrapped in your own component is not found by the container. `Card.Header` only finds `Card.Actions` among its direct children.
 - No shadow and no radius. Inside `CardGrid` it loses its own border and shares the grid's lines.
+
+```js
+h(Card, null,
+  h(Card.Header, null,
+    h(Card.Title, null, 'Monthly usage'),
+    h(Card.Description, null, '1 to 31 December'),
+    h(Card.Actions, null, h(Badge, { tone: 'warning' }, '82% used'))),
+  h(Card.Content, null, '8.2 GB of 10 GB'),
+  h(Card.Footer, null, h(Button, { variant: 'primary' }, 'Upgrade')))
+```
 
 Do: one topic per card.
 Don't: nest cards, or add a coloured edge.
@@ -2730,18 +2745,17 @@ Props:
 
 ```ts
 export interface PageHeaderProps {
-  actions?: ReactNode;
   breadcrumb?: BreadcrumbProps['items'];
+  /** `PageHeader.Title`, `PageHeader.Description` and `PageHeader.Actions`. The actions sit at the end of the row. */
+  children?: ReactNode;
   className?: string;
-  description?: ReactNode;
   tabs?: TabsProps;
-  title: ReactNode;
 }
 ```
 
 Title block for a page: optional breadcrumb, `h1` title, description, actions on the right, optional tabs, and a `line` underneath.
 
-- `title`, `description`, `actions`: the text and buttons. Actions wrap under the title on narrow screens.
+- Parts as children: `PageHeader.Title`, `PageHeader.Description` and `PageHeader.Actions`. The title and description render in the order written; the actions sit at the end of the row whatever their place, and wrap under the title on narrow screens. Flat exports: `PageHeaderTitle`, `PageHeaderDescription`, `PageHeaderActions`. A part wrapped in your own component is not found.
 - `breadcrumb`: `Breadcrumb` items shown above the title.
 - `tabs`: `Tabs` props (`items`, `value`, `onValueChange`, `label`). The tab bar sits on the bottom line; render the panels yourself from `onValueChange`.
 
@@ -2898,21 +2912,22 @@ Props:
 
 ```ts
 export interface BottomSheetProps {
-  children?: BottomSheetSlot;
+  /** `BottomSheet.Header`, `.Content` and `.Footer`. The header always sits under the grab handle. */
+  children?: ReactNode;
   className?: string;
   contained?: boolean;
   defaultOpen?: boolean;
   defaultSnap?: number;
-  footer?: BottomSheetSlot;
-  hideClose?: boolean;
+  /** Accessible name when there is no `BottomSheet.Title`. */
   label?: string;
   /** Controlled state. The sheet asks to change it through `onOpen` and `onClose`. */
   open?: boolean;
-  /** Adds padding to the body. */
+  /** Adds padding to the content. */
   padded?: boolean;
+  /** Shows the close button in the header. Defaults to true. */
+  showClose?: boolean;
   snap?: number;
   snapPoints?: Array<string | number>;
-  title?: string;
   trigger?: ReactElement;
   onClose?: () => void;
   onOpen?: () => void;
@@ -2922,17 +2937,18 @@ export interface BottomSheetProps {
 
 A modal sheet that rises from the bottom, with a square drag handle, snap points and drag to dismiss. It follows `Dialog`: focus moves in, Tab is trapped, Escape closes, focus returns to the trigger, a tap on the scrim (`--gds-scrim`) closes it.
 
-- `title` (or `label` when there is no visible title), `children` (or `(close) => node`), `footer` (node or `(close) => node`).
+- Sections are parts passed as children: `BottomSheet.Header` (holds `BottomSheet.Title`; it always sits under the drag handle, next to the close button), `BottomSheet.Content` (a node, or `(close) => node`) and `BottomSheet.Footer` (node or `(close) => node`), the content and footer in the order written. Flat exports: `BottomSheetHeader`, `BottomSheetTitle`, `BottomSheetContent`, `BottomSheetFooter`. A part wrapped in your own component is not found.
+- `BottomSheet.Title` names the sheet (`aria-labelledby`). `label` is the accessible name when there is no title part; with neither, development builds warn once that the sheet has no name. Only the first `BottomSheet.Header` is used, and children that are not parts render under the header; development builds warn about both.
 - `open`/`defaultOpen`/`onOpen`/`onClose` and a ref with `open()` and `close()`, or `trigger` (a button element) like `Dialog`.
 - `snapPoints`: heights as `'40%'`, pixels or `'auto'` (default `['50%']`). `snap`/`defaultSnap`/`onSnapChange` use the index. Use `'auto'` alone, not mixed with others.
 - Drag the handle or title area up or down; on release it goes to the nearest snap point, or closes when it is nearer to closed (a fast downward flick counts). Only the handle and header have `touch-action: none`, so the body still scrolls. The handle is also a button: click cycles the snap points, Up and Down arrows move between them.
 - The sheet is capped below the top safe area and pads the bottom with `env(safe-area-inset-bottom)`. The page does not scroll behind it.
 - `contained`: positions the sheet inside the nearest positioned ancestor instead of the viewport (previews, phone frames).
-- `padded`: adds `--gds-space-4` padding around the body (the footer already has it), for plain content. Leave it off when the body holds a `List` or other edge-to-edge rows.
-- `hideClose` removes the close button from the header. Transitions turn off under `prefers-reduced-motion`.
+- `padded`: adds `--gds-space-4` padding around the content (the footer already has it), for plain content. Leave it off when the content holds a `List` or other edge-to-edge rows.
+- `showClose` (default true) shows the close button in the header; `showClose={false}` removes it. Transitions turn off under `prefers-reduced-motion`.
 - Built-in text: `mobile.sheet.resize`, `mobile.sheet.close`.
 
-Do: put the primary action in `footer`.
+Do: put the primary action in `BottomSheet.Footer`.
 Don't: nest a sheet in a sheet; use `Dialog` for decisions that need an answer.
 
 # Component: InstallPrompt
@@ -2951,7 +2967,7 @@ export interface InstallPromptProps {
   name?: string;
   platform?: PwaPlatform;
   storageKey?: string;
-  variant?: 'card' | 'sheet';
+  layout?: 'card' | 'sheet';
   onClose?: () => void;
   onInstall?: (outcome: PwaInstallOutcome) => void;
 }
@@ -2962,7 +2978,7 @@ A quiet card that invites people to install the app on their home screen. Pair i
 - Android and desktop (Chrome, Edge): shows an Install button, only after the browser fired `beforeinstallprompt`. The button calls `pwa.promptInstall()`.
 - iOS has no install prompt, so the card shows the steps: Share, Add to Home Screen, Add.
 - Hidden when the app already runs installed (`pwa.isStandalone()`) and after "Dismiss"; the dismissal is kept in `localStorage` for `dismissDays` (default 30).
-- `name` names the app in the title. `variant`: `card` (default, in the flow) or `sheet` (fixed to the bottom edge, with safe-area padding).
+- `name` names the app in the title. `layout`: `card` (default, in the flow) or `sheet` (fixed to the bottom edge, with safe-area padding).
 - `onInstall(outcome)` gets `accepted`, `dismissed` or `unavailable`; `onClose` runs when the user closes it. `storageKey` changes the stored key.
 - `platform` forces `ios`, `android` or `desktop`; `demo` shows the card regardless of install state and never stores a dismissal. Both are for previews and tests.
 - Renders nothing on the server and on the first client render, so it never causes a hydration mismatch.
@@ -3078,9 +3094,10 @@ Props:
 ```ts
 export interface CommandProps {
   autoFocus?: boolean;
+  /** `Command.Empty` replaces the text shown when nothing matches. */
+  children?: ReactNode;
   className?: string;
   defaultQuery?: string;
-  emptyText?: string;
   groups: CommandGroup[];
   label?: string;
   placeholder?: string;
@@ -3090,7 +3107,7 @@ export interface CommandProps {
 
 Search box over a grouped list of pages and actions, run with the keyboard. `CommandDialog` shows it over the page.
 
-- `groups`: `{label?, items: {label, onSelect?, icon?, shortcut?, keywords?, disabled?}[]}[]`. `placeholder`, `emptyText`, `onSelect(item)`. `label` names the list for screen readers, `autoFocus` focuses the search box, `defaultQuery` sets the first text.
+- `groups`: `{label?, items: {label, onSelect?, icon?, shortcut?, keywords?, disabled?}[]}[]`. `placeholder`, `onSelect(item)`. `Command.Empty` (also `CommandEmpty`) as a child replaces the text shown when nothing matches (default from `GridProvider`); a part wrapped in your own component is not found. `label` names the list for screen readers, `autoFocus` focuses the search box, `defaultQuery` sets the first text.
 - Filtering ignores case and accents and also searches `keywords`.
 - `CommandDialog`: same props plus `open`/`defaultOpen`, `onOpen`, `onClose`, a ref with `open()` and `close()`, and `hotkey` (e.g. `"k"` for Cmd+K or Ctrl+K). It closes after a choice.
 
@@ -3108,17 +3125,21 @@ Props:
 ```ts
 export interface MenubarProps {
   className?: string;
-  /** Index of the menu that starts open. */
-  defaultOpen?: number;
+  /** `value` of the menu that starts open. */
+  defaultValue?: string | null;
   label?: string;
   menus: MenubarMenu[];
+  /** `value` of the open menu, or `null` when all are closed. */
+  value?: string | null;
+  /** Runs when the user opens, switches or closes a menu. */
+  onValueChange?: (value: string | null) => void;
 }
 ```
 
 Row of menus such as File, Edit and View for desktop-style apps. It reuses the `DropdownMenu` list, so items are the same.
 
-- `menus`: `{label, items}`. `items` take `{label, onSelect?, icon?, shortcut?, tone?, disabled?}`, `{type: 'separator'}` or `{type: 'label', label}`. Shortcuts show on the right in mono text.
-- `label` names the bar. `defaultOpen` is the index of a menu that starts open.
+- `menus`: `{label, items, value?}`. `value` is a stable id and defaults to the index as a string. `items` take `{label, onSelect?, icon?, shortcut?, tone?, disabled?}`, `{type: 'separator'}` or `{type: 'label', label}`. Shortcuts show on the right in mono text.
+- `label` names the bar. `defaultValue` is the `value` of a menu that starts open. To keep the state in your app pass `value` (a menu's `value`, or `null` for none) with `onValueChange(value)`, which runs when the user opens, switches or closes a menu.
 - Click opens a menu; while one is open, hovering another name switches to it. Click outside or Esc closes.
 - Keyboard: Left and Right move between names, and between open menus; Down, Up, Enter or Space opens a menu on its first or last item; arrows, Home and End move inside it; Esc closes and returns focus to the name.
 - Only the first name is in the tab order.
@@ -3137,16 +3158,20 @@ Props:
 ```ts
 export interface NavigationMenuProps {
   className?: string;
-  /** Index of the item whose panel starts open. */
-  defaultOpen?: number;
+  /** `value` of the item whose panel starts open. */
+  defaultValue?: string | null;
   items: NavigationItem[];
   label?: string;
+  /** `value` of the item whose panel is open, or `null` when all are closed. */
+  value?: string | null;
+  /** Runs when the user opens, switches or closes a panel. */
+  onValueChange?: (value: string | null) => void;
 }
 ```
 
 Site header navigation. Items either link straight to a page or open a square panel of links with short descriptions.
 
-- `items`: `{label, href?, active?, onClick?}` for a plain link, or `{label, links, columns?, align?, onClick?}` for a panel. `links` are `{label, description?, href, icon?, active?, onClick?}`. The item's `columns` (1 or 2, default 2 for more than three links) and `align: 'end'` shape the panel. `label` names the nav. `defaultOpen` is the index of a panel that starts open.
+- `items`: `{label, href?, active?, onClick?}` for a plain link, or `{label, links, columns?, align?, value?, onClick?}` for a panel. `value` is a stable id and defaults to the index as a string. `links` are `{label, description?, href, icon?, active?, onClick?}`. The item's `columns` (1 or 2, default 2 for more than three links) and `align: 'end'` shape the panel. `label` names the nav. `defaultValue` is the `value` of a panel that starts open. To keep the state in your app pass `value` (an item's `value`, or `null` for none) with `onValueChange(value)`.
 - Hover opens a panel after 100ms and closes it 150ms after the pointer leaves; moving to another item switches at once. Click keeps a panel open until you click again.
 - Esc, a click outside or tabbing out closes it. Esc returns focus to the item.
 - Keyboard: Left, Right, Home and End move between top-level items, Down opens a panel on its first link, arrows move between links, Tab continues in page order.
@@ -3195,9 +3220,9 @@ Props:
 
 ```ts
 export interface SidebarProps {
+  /** `Sidebar.Header` above the sections and `Sidebar.Footer` below them. */
+  children?: ReactNode;
   className?: string;
-  footer?: ReactNode;
-  header?: ReactNode;
   label?: string;
   sections: SidebarSection[];
 }
@@ -3205,7 +3230,8 @@ export interface SidebarProps {
 
 Left navigation column on `surface`, with sections, icons, counts, a header and a footer.
 
-- `sections`: `{label?, items: {label, icon?, href?, onClick?, active?, badge?, shortcut?}[]}[]`, `header`, `footer`, `label`.
+- `sections`: `{label?, items: {label, icon?, href?, onClick?, active?, badge?, shortcut?}[]}[]`, `label`.
+- Parts as children: `Sidebar.Header` above the sections and `Sidebar.Footer` below them. The sidebar has a fixed layout, so they sit there whatever their order. Flat exports: `SidebarHeader`, `SidebarFooter`. Only the first of each part is used, and children that are not parts are ignored; development builds warn once about both. A part wrapped in your own component is not found.
 - `shortcut` (for example `G D`) is drawn as a `gds-kbd` at the end of the item; it only labels the key, you bind it.
 - Fills the height of its parent; the list scrolls on its own.
 - The current page uses `surface-pressed`, not colour.
@@ -3284,13 +3310,15 @@ Props:
 ```ts
 export interface DialogProps {
   alert?: boolean;
+  /** `Dialog.Header`, `.Content` and `.Footer`, rendered in the order written. */
   children?: ReactNode;
   defaultOpen?: boolean;
-  description?: ReactNode;
-  footer?: ReactNode | ((close: () => void) => ReactNode);
+  /** Accessible name when there is no `Dialog.Title`. */
+  label?: string;
   /** Controlled state. The dialog asks to change it through `onOpen` and `onClose`. */
   open?: boolean;
-  title: ReactNode;
+  /** Shows the close button in the corner. Defaults to true, and to false for an `alert` dialog. */
+  showClose?: boolean;
   trigger?: ReactElement;
   width?: number | string;
   onClose?: () => void;
@@ -3300,14 +3328,22 @@ export interface DialogProps {
 
 Modal window over an `scrim` backdrop, with header, body and footer split by `line`.
 
-- `title` (required), `description`, `children`, `footer` (node, or a function that receives `close`).
+- Sections are parts passed as children, rendered in the order written: `Dialog.Header` (holds `Dialog.Title`), `Dialog.Content` (the body, which can hold `Dialog.Description`) and `Dialog.Footer` (a node, or a function that receives `close`). Each part also has a flat export (`DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogContent`, `DialogFooter`). A part wrapped in your own component is not found.
+- `Dialog.Title` names the dialog (`aria-labelledby`) and `Dialog.Description` describes it (`aria-describedby`); both find their `id` from the dialog. `label` is the accessible name when there is no title part; with neither, development builds warn once that the dialog has no name. Children that are not parts render outside the content and development builds warn about them.
 - `trigger`: an element that opens it (its own `onClick` still runs); or control it with `open`, `onOpen` and `onClose`, or with a ref (`ref.current.open()` and `ref.current.close()`, type `OpenHandle`). `onOpen` and `onClose` run when the user or the ref asks, not when `open` changes from outside.
-- `alert`: makes it an `alertdialog` that only closes from its buttons.
+- `showClose` (default true) draws the close button in the top corner, first in the tab order, with or without a header part; the header, or a content part written first, keeps room for it. `alert` makes it an `alertdialog` that only closes from its buttons, and then `showClose` defaults to false.
 - `width` (default up to 440px). Esc closes, Tab stays inside, the rest of the page is `inert` while it is open, focus returns to the trigger.
 - `defaultOpen` starts it open.
 
 Do: put the confirm action last and name it with the verb ("Delete project").
 Don't: open a dialog from a dialog.
+
+```js
+h(Dialog, { trigger: h(Button, null, 'Delete') },
+  h(Dialog.Header, null, h(Dialog.Title, null, 'Delete project?')),
+  h(Dialog.Content, null, h(Dialog.Description, null, 'You cannot undo this.')),
+  h(Dialog.Footer, null, (close) => h(Button, { onClick: close }, 'Cancel')))
+```
 
 # Component: HoverCard
 
@@ -3394,8 +3430,8 @@ export interface SheetProps extends DialogProps {
 
 Panel that slides in from an edge over a `scrim`: filters, details, mobile menus. A `Dialog` with `side`.
 
-- `side`: `right` (default), `left` or `bottom` (a drawer on phones). Other props as `Dialog`: `title`, `children`, `footer`, `trigger`, `open`, `onOpen`, `onClose` and the ref.
-- The body scrolls; header and footer stay.
+- `side`: `right` (default), `left` or `bottom` (a drawer on phones). Other props as `Dialog`: `label`, `showClose` (default true), `trigger`, `open`, `onOpen`, `onClose` and the ref. The parts are the same, in the order written: `Sheet.Header`, `Sheet.Title`, `Sheet.Description`, `Sheet.Content` and `Sheet.Footer` (flat exports `SheetHeader`, `SheetTitle`, `SheetDescription`, `SheetContent`, `SheetFooter`). `Sheet.Title` and `Sheet.Description` name and describe the panel. A part wrapped in your own component is not found. The name and loose-children warnings of `Dialog` apply.
+- The content scrolls; header and footer stay.
 
 Do: use `bottom` in the App variant, `right` on desktop.
 Don't: put a whole page flow in it.

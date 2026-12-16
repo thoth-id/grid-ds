@@ -21,19 +21,23 @@ function Back(p) {
 ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'},
   h('div', {className: 'phone'},
     h(Back, {title: 'Finalizar pedido', text: 'Entrega em 35 a 45 minutos. Total de R$ 48,90.'}),
-    h(G.BottomSheet, {defaultOpen: true, contained: true, title: 'Endereço de entrega', snapPoints: ['40%', '90%']},
-      h(G.List, {label: 'Endereços salvos', items: enderecos.map(function (e) { return Object.assign({onClick: function () {}}, e); })}))),
+    h(G.BottomSheet, {defaultOpen: true, contained: true, snapPoints: ['40%', '90%']},
+      h(G.BottomSheet.Header, null, h(G.BottomSheet.Title, null, 'Endereço de entrega')),
+      h(G.BottomSheet.Content, null,
+        h(G.List, {label: 'Endereços salvos', items: enderecos.map(function (e) { return Object.assign({onClick: function () {}}, e); })})))),
   h('div', {className: 'phone'},
     h(Back, {title: 'Carteira', text: 'Saldo disponível: R$ 1.284,50.'},
       h(G.BottomSheet, {
-        contained: true, padded: true, title: 'Enviar com Pix', snapPoints: ['60%', '90%'],
-        trigger: h(G.Button, {variant: 'primary'}, 'Enviar com Pix'),
-        footer: function (close) { return h(G.Button, {variant: 'primary', onClick: close}, 'Confirmar envio'); }
+        contained: true, padded: true, snapPoints: ['60%', '90%'],
+        trigger: h(G.Button, {variant: 'primary'}, 'Enviar com Pix')
       },
-        h('div', {className: 'form'},
-          h(G.Input, {label: 'Chave Pix', defaultValue: 'marina.costa@email.com.br'}),
-          h(G.Input, {label: 'Valor', prefix: 'R$', defaultValue: '150,00'}),
-          h(G.Input, {label: 'Mensagem', placeholder: 'Aluguel de dezembro'})))))));
+        h(G.BottomSheet.Header, null, h(G.BottomSheet.Title, null, 'Enviar com Pix')),
+        h(G.BottomSheet.Content, null,
+          h('div', {className: 'form'},
+            h(G.Input, {label: 'Chave Pix', defaultValue: 'marina.costa@email.com.br'}),
+            h(G.Input, {label: 'Valor', prefix: 'R$', defaultValue: '150,00'}),
+            h(G.Input, {label: 'Mensagem', placeholder: 'Aluguel de dezembro'}))),
+        h(G.BottomSheet.Footer, null, function (close) { return h(G.Button, {variant: 'primary', onClick: close}, 'Confirmar envio'); }))))));
 </script>
 </body>
 </html>

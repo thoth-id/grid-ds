@@ -3,39 +3,64 @@ import { cx } from '../../../../core/src/utils'
 import { IconButton } from '../IconButton/IconButton'
 import { useControlled, useOpen, useOpenHandle } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
+import { warnOnce } from '../../shared/dev'
+import { PartIdsProvider, findPart, splitParts, usePartIds, warnLooseParts } from '../../shared/parts'
 import { React, h, useEffect, useId, useRef, useState } from '../../shared/react'
 import type { OpenHandle } from '../../shared/types'
 import type {
+  ForwardRefExoticComponent,
   ForwardedRef,
   KeyboardEvent as ReactKeyboardEvent,
   PointerEvent as ReactPointerEvent,
   ReactElement,
-  ReactNode
+  ReactNode,
+  RefAttributes
 } from 'react'
 
 export interface BottomSheetProps {
-  children?: BottomSheetSlot
+  /** `BottomSheet.Header`, `.Content` and `.Footer`. The header always sits under the grab handle. */
+  children?: ReactNode
   className?: string
   contained?: boolean
   defaultOpen?: boolean
   defaultSnap?: number
-  footer?: BottomSheetSlot
-  hideClose?: boolean
+  /** Accessible name when there is no `BottomSheet.Title`. */
   label?: string
   /** Controlled state. The sheet asks to change it through `onOpen` and `onClose`. */
   open?: boolean
-  /** Adds padding to the body. */
+  /** Adds padding to the content. */
   padded?: boolean
+  /** Shows the close button in the header. Defaults to true. */
+  showClose?: boolean
   snap?: number
   snapPoints?: Array<string | number>
-  title?: string
   trigger?: ReactElement
   onClose?: () => void
   onOpen?: () => void
   onSnapChange?: (index: number) => void
 }
 
-type BottomSheetSlot = ReactNode | ((close: () => void) => ReactNode)
+export interface BottomSheetPartProps {
+  children?: ReactNode
+}
+
+export interface BottomSheetSlotProps {
+  /** A function receives `close`. */
+  children?: ReactNode | ((close: () => void) => ReactNode)
+}
+
+export interface BottomSheetComponent
+  extends ForwardRefExoticComponent<BottomSheetProps & RefAttributes<OpenHandle>> {
+  Content: (props: BottomSheetSlotProps) => ReactElement
+  Footer: (props: BottomSheetSlotProps) => ReactElement
+  Header: (props: BottomSheetPartProps) => ReactElement
+  Title: (props: BottomSheetPartProps) => ReactElement
+}
+
+interface BottomSheetContextValue {
+  close: () => void
+  padded: boolean
+}
 
 interface BottomSheetDrag {
   lastTime: number
@@ -67,12 +92,53 @@ const BOTTOM_SHEET_FOCUSABLE = [
   '[tabindex="0"]'
 ].join(', ')
 
-function getBottomSheetSlot(slot: BottomSheetSlot, close: () => void): ReactNode {
-  if (typeof slot === 'function') {
-    return slot(close)
-  }
+const BottomSheetContext = React.createContext<BottomSheetContextValue>({
+  close: () => undefined,
+  padded: false
+})
 
-  return slot
+function BottomSheetHeader(props: BottomSheetPartProps): ReactElement {
+  const {
+    children
+  } = props
+
+  return h(React.Fragment, null, children)
+}
+
+function BottomSheetTitle(props: BottomSheetPartProps): ReactElement {
+  const {
+    children
+  } = props
+  const ids = usePartIds()
+
+  return h('h2', {
+    className: 'gds-mob-sheet-title',
+    id: ids?.titleId
+  },
+    children
+  )
+}
+
+function BottomSheetContent(props: BottomSheetSlotProps): ReactElement {
+  const {
+    children
+  } = props
+  const { close, padded } = React.useContext(BottomSheetContext)
+
+  return h('div', { className: cx('gds-mob-sheet-body', padded && 'is-padded') },
+    typeof children === 'function' ? children(close) : children
+  )
+}
+
+function BottomSheetFooter(props: BottomSheetSlotProps): ReactElement {
+  const {
+    children
+  } = props
+  const { close } = React.useContext(BottomSheetContext)
+
+  return h('footer', { className: 'gds-mob-sheet-foot' },
+    typeof children === 'function' ? children(close) : children
+  )
 }
 
 function clampBottomSheet(value: number, low: number, high: number): number {
@@ -105,21 +171,19 @@ function BottomSheetField(props: BottomSheetProps, ref: ForwardedRef<OpenHandle>
     contained,
     defaultOpen,
     defaultSnap: defaultSnapProp,
-    footer,
-    hideClose: hideCloseProp,
     label,
     open,
     padded,
+    showClose: showCloseProp,
     snap: snapProp,
     snapPoints,
-    title,
     trigger,
     onClose,
     onOpen: onOpenProp,
     onSnapChange
   } = props
   const defaultSnap = defaultSnapProp || 0
-  const shouldHideClose = hideCloseProp === true
+  const shouldShowClose = showCloseProp !== false
   const t = useT()
   const autoId = useId()
   const [isOpen, setOpen] = useOpen({
@@ -426,20 +490,21 @@ function BottomSheetField(props: BottomSheetProps, ref: ForwardedRef<OpenHandle>
     )
   }
 
-  function renderTitle(): ReactElement {
-    if (title) {
-      return h('h2', {
-        className: 'gds-mob-sheet-title',
-        id: `${autoId}t`
-      },
-        title
-      )
-    }
+  const height = getBottomSheetHeight(dragHeight, snaps[index])
+  const { parts: headers, rest: body } = splitParts(children, BottomSheetHeader)
+  const header = headers[0]
+  const hasTitle = Boolean(findPart(children, BottomSheetTitle, [BottomSheetHeader]))
 
-    return h('span', { className: 'gds-mob-sheet-title' })
+  warnLooseParts('BottomSheet', children, [BottomSheetHeader, BottomSheetContent, BottomSheetFooter], [BottomSheetHeader])
+
+  if (!hasTitle && !label) {
+    warnOnce('BottomSheet:name', 'BottomSheet has no accessible name. Add a BottomSheet.Title or pass `label`.')
   }
 
-  const height = getBottomSheetHeight(dragHeight, snaps[index])
+  const ids = {
+    descriptionId: `${autoId}d`,
+    titleId: `${autoId}t`
+  }
 
   return h(React.Fragment, null,
     trigger && React.cloneElement(trigger as ReactElement<BottomSheetTriggerProps>, {
@@ -453,8 +518,8 @@ function BottomSheetField(props: BottomSheetProps, ref: ForwardedRef<OpenHandle>
     },
       h('div', {
         ref: panelRef,
-        'aria-label': title ? undefined : label,
-        'aria-labelledby': title ? `${autoId}t` : undefined,
+        'aria-label': hasTitle ? undefined : label,
+        'aria-labelledby': hasTitle ? ids.titleId : undefined,
         'aria-modal': true,
         className: cx(
           'gds-mob-sheet',
@@ -466,36 +531,48 @@ function BottomSheetField(props: BottomSheetProps, ref: ForwardedRef<OpenHandle>
         tabIndex: -1,
         onKeyDown
       },
-        h('div', {
-          className: 'gds-mob-sheet-head',
-          onPointerCancel,
-          onPointerDown,
-          onPointerMove,
-          onPointerUp
-        },
-          renderGrab(),
-          (title || !shouldHideClose) && h('div', { className: 'gds-mob-sheet-bar' },
-            renderTitle(),
-            !shouldHideClose && h(IconButton, {
-              'aria-label': t('mobile.sheet.close', 'Close'),
-              className: 'gds-mob-act',
-              icon: 'close',
-              variant: 'ghost',
-              onClick: close
-            })
+        h(BottomSheetContext.Provider, { value: { close, padded: Boolean(padded) } },
+          h(PartIdsProvider, { ids },
+            h('div', {
+              className: 'gds-mob-sheet-head',
+              onPointerCancel,
+              onPointerDown,
+              onPointerMove,
+              onPointerUp
+            },
+              renderGrab(),
+              (header || shouldShowClose) && h('div', { className: 'gds-mob-sheet-bar' },
+                header ? header.props.children : h('span', { className: 'gds-mob-sheet-title' }),
+                shouldShowClose && h(IconButton, {
+                  'aria-label': t('mobile.sheet.close', 'Close'),
+                  className: 'gds-mob-act',
+                  icon: 'close',
+                  variant: 'ghost',
+                  onClick: close
+                })
+              )
+            ),
+            body
           )
-        ),
-        h('div', { className: cx('gds-mob-sheet-body', padded && 'is-padded') },
-          getBottomSheetSlot(children, close)
-        ),
-        footer && h('footer', { className: 'gds-mob-sheet-foot' },
-          getBottomSheetSlot(footer, close)
         )
       )
     )
   )
 }
 
-const BottomSheet = React.forwardRef<OpenHandle, BottomSheetProps>(BottomSheetField)
+const BottomSheetBase = React.forwardRef<OpenHandle, BottomSheetProps>(BottomSheetField)
 
-export { BottomSheet }
+const BottomSheet: BottomSheetComponent = Object.assign(BottomSheetBase, {
+  Content: BottomSheetContent,
+  Footer: BottomSheetFooter,
+  Header: BottomSheetHeader,
+  Title: BottomSheetTitle
+})
+
+export {
+  BottomSheet,
+  BottomSheetContent,
+  BottomSheetFooter,
+  BottomSheetHeader,
+  BottomSheetTitle
+}

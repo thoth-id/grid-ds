@@ -21,7 +21,7 @@ A time grid with one column per day. Appointments sit at their start and end tim
 - `now`: the time for the line. Without it the line follows the clock.
 - `onSlotClick(start, resourceId)`: click on an empty slot. `onCreate(start, end, resourceId)`: drag over empty slots.
 - `onEventChange(event, {start, end, resourceId})`: an appointment was dragged (move) or its bottom edge was dragged (resize). Both snap to `slot`. Update `events` yourself; until you do, the appointment goes back.
-- `onOpen(event)`: click or Enter on an appointment. `renderEvent(event)` replaces the content of the block.
+- `onSelect(event)`: click or Enter on an appointment. `renderEvent(event)` replaces the content of the block.
 - `readOnly` turns dragging, resizing and slot clicks off. `height` caps the grid in px and keeps the header while it scrolls. `allDayRow` always shows the all-day row (it also shows when an event needs it). `label` names the grid.
 - Mouse and pen drag after 5px. On touch, press and hold for 300ms (the block takes the pressed background), then drag; a swipe that starts sooner scrolls the page. Escape cancels a drag.
 - The grid is a `role="grid"` with a column header per day. Appointments are buttons with a label like "Fernanda Costa, 09:30 - 10:30, Pending", one tab stop (roving). Up and Down move between appointments of a day, Left and Right to the nearest one in the next day with appointments, Enter or Space opens. Alt+Up and Alt+Down move the appointment by one slot, Alt+Left and Alt+Right to the previous or next day, and Shift+Alt+Up and Shift+Alt+Down change its end by one slot (at least one slot long). They call `onEventChange` and announce the new time. Creating new appointments is pointer only: offer a form or menu for it too.

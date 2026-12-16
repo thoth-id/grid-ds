@@ -449,14 +449,16 @@ function FormSummary(props: FormSummaryProps): ReactElement | null {
 
   return h(Alert, {
     className: 'gds-form-summary',
-    title: shouldShowList ? gridFmt(title, { n: list.length }) : undefined,
     tone: 'danger'
   },
-    hasMessage && h('p', { className: 'gds-form-summary-msg' }, store.formError),
-    shouldShowList && h('ul', { className: 'gds-form-summary-list' },
-      list.map(renderError)
-    ),
-    !shouldShowList && store.formError
+    shouldShowList && h(Alert.Title, null, gridFmt(title, { n: list.length })),
+    h(Alert.Content, null,
+      hasMessage && h('p', { className: 'gds-form-summary-msg' }, store.formError),
+      shouldShowList && h('ul', { className: 'gds-form-summary-list' },
+        list.map(renderError)
+      ),
+      !shouldShowList && store.formError
+    )
   )
 }
 
@@ -607,7 +609,7 @@ function FormError(props: FormErrorProps): ReactElement | null {
     className: cx('gds-form-error', className),
     tone: 'danger'
   },
-    state.formError
+    h(Alert.Content, null, state.formError)
   )
 }
 

@@ -1,6 +1,6 @@
 .gds-smx{overflow-x:auto;max-width:100%}
 .gds-smx-t{display:flex;flex-direction:column;box-sizing:border-box;border-top:1px solid var(--gds-line);border-left:1px solid var(--gds-line)}
-.gds-smx-r{display:grid;grid-template-columns:var(--cols)}
+.gds-smx-r{display:grid;grid-template-columns:var(--gds-cols)}
 .gds-smx-c{display:flex;align-items:center;gap:var(--gds-space-2);box-sizing:border-box;min-width:0;padding:var(--gds-space-2) var(--gds-space-3);border-right:1px solid var(--gds-line);border-bottom:1px solid var(--gds-line);background:var(--gds-bg)}
 .gds-smx-head,.gds-smx-corner,.gds-smx-master .gds-smx-c{background:var(--gds-surface)}
 .gds-smx-corner{color:var(--gds-ink-muted);font:500 12px/16px var(--gds-font-sans)}

@@ -36,7 +36,7 @@ function App() {
   var ls = React.useState('Clique em um compromisso para abrir.'), last = ls[0], setLast = ls[1];
   return h(G.GridProvider, {locale: 'pt-BR', strings: PT}, h('div', {className: 'col'},
     h('p', {className: 'code', id: 'last'}, last),
-    h(G.Agenda, {events: AGENDA, resources: PROS, date: '2026-12-16', now: '2026-12-16T10:20', pageSize: 6, onOpen: function (ev) { setLast('open ' + ev.id); }})));
+    h(G.Agenda, {events: AGENDA, resources: PROS, date: '2026-12-16', now: '2026-12-16T10:20', pageSize: 6, onSelect: function (ev) { setLast('open ' + ev.id); }})));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));
 </script>

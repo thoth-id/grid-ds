@@ -253,11 +253,9 @@ function PixPayment(props: PixPaymentProps): ReactElement {
         media
       ),
       h('div', { className: 'gds-pix-main' },
-        built.error && h(Alert, {
-          title: t('pix.error', 'Could not build the Pix code'),
-          tone: 'danger'
-        },
-          built.error
+        built.error && h(Alert, { tone: 'danger' },
+          h(Alert.Title, null, t('pix.error', 'Could not build the Pix code')),
+          h(Alert.Content, null, built.error)
         ),
         isReady && h('div', { className: 'gds-pix-head' },
           amountText && h('div', { className: 'gds-pix-amountbox' },
@@ -290,18 +288,14 @@ function PixPayment(props: PixPaymentProps): ReactElement {
           }),
           t('pix.waiting', 'Waiting for payment')
         ),
-        isReady && status === 'paid' && h(Alert, {
-          title: t('pix.paid', 'Payment received'),
-          tone: 'success'
-        },
-          t('pix.paidHint', 'Your Pix payment was confirmed.')
+        isReady && status === 'paid' && h(Alert, { tone: 'success' },
+          h(Alert.Title, null, t('pix.paid', 'Payment received')),
+          h(Alert.Content, null, t('pix.paidHint', 'Your Pix payment was confirmed.'))
         ),
-        isReady && status === 'expired' && h(Alert, {
-          action: regenerate,
-          title: t('pix.expired', 'This code expired'),
-          tone: 'warning'
-        },
-          t('pix.expiredHint', 'Generate a new code to pay with Pix.')
+        isReady && status === 'expired' && h(Alert, { tone: 'warning' },
+          h(Alert.Title, null, t('pix.expired', 'This code expired')),
+          h(Alert.Content, null, t('pix.expiredHint', 'Generate a new code to pay with Pix.')),
+          h(Alert.Actions, null, regenerate)
         ),
         isReady && isWaiting && h('div', { className: 'gds-pix-copy' },
           h(InputTextArea, {

@@ -1,5 +1,5 @@
 .gds-tree{display:flex;flex-direction:column;font-size:var(--gds-fs);line-height:20px}
-.gds-tree-item{display:flex;align-items:center;gap:var(--gds-space-2);box-sizing:border-box;height:var(--gds-h);padding:0 var(--gds-px) 0 calc(var(--gds-space-2) + var(--lvl,0) * 16px);color:var(--gds-ink);cursor:pointer;user-select:none;-webkit-user-select:none;transition:background-color var(--gds-fast) var(--gds-ease)}
+.gds-tree-item{display:flex;align-items:center;gap:var(--gds-space-2);box-sizing:border-box;height:var(--gds-h);padding:0 var(--gds-px) 0 calc(var(--gds-space-2) + var(--gds-lvl,0) * 16px);color:var(--gds-ink);cursor:pointer;user-select:none;-webkit-user-select:none;transition:background-color var(--gds-fast) var(--gds-ease)}
 .gds-tree-item:hover{background:var(--gds-surface-hover)}
 .gds-tree-item.is-selected{background:var(--gds-surface-pressed);font-weight:500}
 .gds-tree-item:focus-visible{outline:2px solid var(--gds-focus);outline-offset:-2px}

@@ -2611,15 +2611,23 @@ function formErrorList(store) {
 	}
 	return list;
 }
+// packages/react/src/shared/dev.ts
+const warned = /* @__PURE__ */ new Set();
+function isDev() {
+	const override = typeof window === "undefined" ? void 0 : Reflect.get(window, "__GRID_DEV");
+	if (typeof override === "boolean") return override;
+	return Object.isFrozen(React.createElement("i", null).props);
+}
+function warnOnce(key, text) {
+	if (!isDev() || warned.has(key)) return;
+	warned.add(key);
+	if (typeof console !== "undefined") console.warn("Grid: " + text);
+}
 // packages/react/src/shared/forms.ts
 const FormCtx = React.createContext(null);
 const FormScopeCtx = React.createContext(null);
-function isFormDev() {
-	if (typeof window !== "undefined" && window.__GRID_DEV !== void 0) return Boolean(window.__GRID_DEV);
-	return Object.isFrozen(React.createElement("i", null).props);
-}
 function formWarn(store, key, text) {
-	if (!isFormDev() || store.warned[key]) return;
+	if (!isDev() || store.warned[key]) return;
 	store.warned[key] = true;
 	if (typeof console !== "undefined") console.warn("Grid Form: " + text);
 }
@@ -2954,6 +2962,9 @@ const PWA_DAY_MS = 864e5;
 let pwaDeferred = null;
 let pwaListening = false;
 let pwaSubscribers = [];
+function isPwaInstallEvent(event) {
+	return "prompt" in event && typeof event.prompt === "function" && "userChoice" in event;
+}
 function getPwaWindow() {
 	return typeof window !== "undefined" ? window : null;
 }
@@ -2988,6 +2999,7 @@ const pwa = {
 		if (!win || pwaListening) return;
 		pwaListening = true;
 		function onInstallPrompt(event) {
+			if (!isPwaInstallEvent(event)) return;
 			event.preventDefault();
 			pwaDeferred = event;
 			pwaEmit();
@@ -3399,6 +3411,78 @@ function IconButton(props) {
 		className: cx("gds-btn--icon", className)
 	}, h(Icon, { name: icon }));
 }
+// packages/react/src/shared/parts.ts
+const PartIdsContext = React.createContext(null);
+function usePartIds() {
+	return React.useContext(PartIdsContext);
+}
+function isPart(child, type) {
+	return React.isValidElement(child) && child.type === type;
+}
+/** The children as a flat list: Fragments are opened, and their children get keys that stay unique. */
+function flattenChildren(children, prefix = "") {
+	const list = [];
+	for (const child of React.Children.toArray(children)) {
+		if (!React.isValidElement(child)) {
+			list.push(child);
+			continue;
+		}
+		const key = prefix + String(child.key);
+		if (child.type === React.Fragment) list.push(...flattenChildren(child.props.children, key + "/"));
+		else list.push(prefix ? React.cloneElement(child, { key }) : child);
+	}
+	return list;
+}
+/** Splits the children, Fragments opened, into the elements of one part type and the rest, in written order. */
+function splitParts(children, type) {
+	const parts = [];
+	const rest = [];
+	for (const child of flattenChildren(children)) if (isPart(child, type)) parts.push(child);
+	else rest.push(child);
+	return {
+		parts,
+		rest
+	};
+}
+/**
+* Warns once in development about children a container drops or misplaces:
+* anything that is not one of its parts, and repeats of a part it reads only once.
+*/
+function warnLooseParts(name, children, known, single = []) {
+	const items = flattenChildren(children);
+	if (items.some((child) => {
+		const isText = typeof child === "string" && child.trim() !== "";
+		const isElement = React.isValidElement(child) && !known.some((type) => type === child.type);
+		return isText || typeof child === "number" || isElement;
+	})) warnOnce(name + ":loose", `${name} only renders its parts; loose children are ignored or misplaced. Wrap content in ${name}.Content.`);
+	for (const type of single) if (items.filter((child) => React.isValidElement(child) && child.type === type).length > 1) warnOnce(name + ":duplicate", `${name} uses only the first of each part; the other copies are ignored.`);
+}
+/** Finds a part among the children, also inside the container parts listed in `through`. */
+function findPart(children, type, through = []) {
+	for (const child of React.Children.toArray(children)) {
+		if (isPart(child, type)) return child;
+		if (!React.isValidElement(child)) continue;
+		const isFragment = child.type === React.Fragment;
+		const isContainer = through.some((container) => container === child.type);
+		if (isFragment || isContainer) {
+			const found = findPart(child.props.children, type, through);
+			if (found) return found;
+		}
+	}
+}
+/** A part the container reads from its children and renders itself, so it only passes its children through. */
+function createPart(name) {
+	function Part(props) {
+		const { children } = props;
+		return h(React.Fragment, null, children);
+	}
+	Part.displayName = name;
+	return Part;
+}
+function PartIdsProvider(props) {
+	const { children, ids } = props;
+	return h(PartIdsContext.Provider, { value: ids }, children);
+}
 // packages/react/src/components/BottomSheet/BottomSheet.ts
 const BOTTOM_SHEET_DEFAULT_SNAPS = ["50%"];
 const BOTTOM_SHEET_FOCUSABLE = [
@@ -3409,9 +3493,31 @@ const BOTTOM_SHEET_FOCUSABLE = [
 	"a[href]",
 	"[tabindex=\"0\"]"
 ].join(", ");
-function getBottomSheetSlot(slot, close) {
-	if (typeof slot === "function") return slot(close);
-	return slot;
+const BottomSheetContext = React.createContext({
+	close: () => void 0,
+	padded: false
+});
+function BottomSheetHeader(props) {
+	const { children } = props;
+	return h(React.Fragment, null, children);
+}
+function BottomSheetTitle(props) {
+	const { children } = props;
+	const ids = usePartIds();
+	return h("h2", {
+		className: "gds-mob-sheet-title",
+		id: ids === null || ids === void 0 ? void 0 : ids.titleId
+	}, children);
+}
+function BottomSheetContent(props) {
+	const { children } = props;
+	const { close, padded } = React.useContext(BottomSheetContext);
+	return h("div", { className: cx("gds-mob-sheet-body", padded && "is-padded") }, typeof children === "function" ? children(close) : children);
+}
+function BottomSheetFooter(props) {
+	const { children } = props;
+	const { close } = React.useContext(BottomSheetContext);
+	return h("footer", { className: "gds-mob-sheet-foot" }, typeof children === "function" ? children(close) : children);
 }
 function clampBottomSheet(value, low, high) {
 	return Math.max(low, Math.min(high, value));
@@ -3423,9 +3529,9 @@ function getBottomSheetHeight(dragHeight, snap) {
 	return snap;
 }
 function BottomSheetField(props, ref) {
-	const { children, className, contained, defaultOpen, defaultSnap: defaultSnapProp, footer, hideClose: hideCloseProp, label, open, padded, snap: snapProp, snapPoints, title, trigger, onClose, onOpen: onOpenProp, onSnapChange } = props;
+	const { children, className, contained, defaultOpen, defaultSnap: defaultSnapProp, label, open, padded, showClose: showCloseProp, snap: snapProp, snapPoints, trigger, onClose, onOpen: onOpenProp, onSnapChange } = props;
 	const defaultSnap = defaultSnapProp || 0;
-	const shouldHideClose = hideCloseProp === true;
+	const shouldShowClose = showCloseProp !== false;
 	const t = useT();
 	const autoId = useId();
 	const [isOpen, setOpen] = useOpen({
@@ -3615,14 +3721,20 @@ function BottomSheetField(props, ref) {
 			"data-handle": true
 		}, bar);
 	}
-	function renderTitle() {
-		if (title) return h("h2", {
-			className: "gds-mob-sheet-title",
-			id: `${autoId}t`
-		}, title);
-		return h("span", { className: "gds-mob-sheet-title" });
-	}
 	const height = getBottomSheetHeight(dragHeight, snaps[index]);
+	const { parts: headers, rest: body } = splitParts(children, BottomSheetHeader);
+	const header = headers[0];
+	const hasTitle = Boolean(findPart(children, BottomSheetTitle, [BottomSheetHeader]));
+	warnLooseParts("BottomSheet", children, [
+		BottomSheetHeader,
+		BottomSheetContent,
+		BottomSheetFooter
+	], [BottomSheetHeader]);
+	if (!hasTitle && !label) warnOnce("BottomSheet:name", "BottomSheet has no accessible name. Add a BottomSheet.Title or pass `label`.");
+	const ids = {
+		descriptionId: `${autoId}d`,
+		titleId: `${autoId}t`
+	};
 	return h(React.Fragment, null, trigger && React.cloneElement(trigger, {
 		"aria-haspopup": "dialog",
 		onClick: onOpen
@@ -3632,29 +3744,38 @@ function BottomSheetField(props, ref) {
 		onPointerDown: onScrimPointerDown
 	}, h("div", {
 		ref: panelRef,
-		"aria-label": title ? void 0 : label,
-		"aria-labelledby": title ? `${autoId}t` : void 0,
+		"aria-label": hasTitle ? void 0 : label,
+		"aria-labelledby": hasTitle ? ids.titleId : void 0,
 		"aria-modal": true,
 		className: cx("gds-mob-sheet", dragHeight !== null && "is-drag", className),
 		role: "dialog",
 		style: { height },
 		tabIndex: -1,
 		onKeyDown
-	}, h("div", {
+	}, h(BottomSheetContext.Provider, { value: {
+		close,
+		padded: Boolean(padded)
+	} }, h(PartIdsProvider, { ids }, h("div", {
 		className: "gds-mob-sheet-head",
 		onPointerCancel,
 		onPointerDown,
 		onPointerMove,
 		onPointerUp
-	}, renderGrab(), (title || !shouldHideClose) && h("div", { className: "gds-mob-sheet-bar" }, renderTitle(), !shouldHideClose && h(IconButton, {
+	}, renderGrab(), (header || shouldShowClose) && h("div", { className: "gds-mob-sheet-bar" }, header ? header.props.children : h("span", { className: "gds-mob-sheet-title" }), shouldShowClose && h(IconButton, {
 		"aria-label": t("mobile.sheet.close", "Close"),
 		className: "gds-mob-act",
 		icon: "close",
 		variant: "ghost",
 		onClick: close
-	}))), h("div", { className: cx("gds-mob-sheet-body", padded && "is-padded") }, getBottomSheetSlot(children, close)), footer && h("footer", { className: "gds-mob-sheet-foot" }, getBottomSheetSlot(footer, close)))));
+	}))), body)))));
 }
-const BottomSheet = React.forwardRef(BottomSheetField);
+const BottomSheetBase = React.forwardRef(BottomSheetField);
+const BottomSheet = Object.assign(BottomSheetBase, {
+	Content: BottomSheetContent,
+	Footer: BottomSheetFooter,
+	Header: BottomSheetHeader,
+	Title: BottomSheetTitle
+});
 // packages/react/src/components/ActionSheet/ActionSheet.ts
 function ActionSheetField(props, ref) {
 	const { actions: actionsProp, cancelLabel, className, contained, defaultOpen, description, label, open, title, trigger, onClose, onOpen, onSelect } = props;
@@ -3701,20 +3822,18 @@ function ActionSheetField(props, ref) {
 		];
 	}
 	return h(BottomSheet, {
-		children: renderContent,
 		className: cx("gds-mob-actions", className),
 		contained,
 		defaultOpen,
-		hideClose: true,
 		label,
 		open,
 		ref,
+		showClose: false,
 		snapPoints: ["auto"],
-		title,
 		trigger,
 		onClose,
 		onOpen
-	});
+	}, title && h(BottomSheet.Header, null, h(BottomSheet.Title, null, title)), h(BottomSheet.Content, { children: renderContent }));
 }
 const ActionSheet = React.forwardRef(ActionSheetField);
 // packages/core/src/dates.ts
@@ -4126,7 +4245,7 @@ function renderSchedIcon(tone) {
 	});
 }
 function SchedGrid(props) {
-	const { allDayRow: hasAllDayRow = false, className, cols, endHour, height, items, label, locale: localeProp, now, readOnly: isReadOnly = false, renderEvent, slot: slotProp, startHour, workDays, workEnd, workStart, onCreate, onEventChange, onOpen, onSlotClick } = props;
+	const { allDayRow: hasAllDayRow = false, className, cols, endHour, height, items, label, locale: localeProp, now, readOnly: isReadOnly = false, renderEvent, slot: slotProp, startHour, workDays, workEnd, workStart, onCreate, onEventChange, onSelect, onSlotClick } = props;
 	const t = useT();
 	const locale = useLocale(localeProp);
 	const autoId = useId();
@@ -4226,7 +4345,7 @@ function SchedGrid(props) {
 	if (isActiveKnown) activeKey = active || "";
 	else if (firstList) activeKey = firstList[0].key;
 	function openEvent(event) {
-		onOpen === null || onOpen === void 0 || onOpen(event);
+		onSelect === null || onSelect === void 0 || onSelect(event);
 	}
 	function getColumnRect(columnIndex) {
 		return columnsRef.current[columnIndex].getBoundingClientRect();
@@ -4621,10 +4740,10 @@ function SchedGrid(props) {
 	}, rules);
 	const gutterRules = h("div", { className: "gds-sched-lines" }, hourRules);
 	const rootStyle = {
-		"--sched-hour": hourPx + "px",
-		"--sched-hours": range / 60,
-		"--sched-n": cols.length,
-		"--sched-slot": slotPx + "px",
+		"--gds-sched-hour": hourPx + "px",
+		"--gds-sched-hours": range / 60,
+		"--gds-sched-n": cols.length,
+		"--gds-sched-slot": slotPx + "px",
 		maxHeight: height
 	};
 	function renderHeadRow() {
@@ -4769,7 +4888,7 @@ function groupAgendaItems(items) {
 	return groups;
 }
 function Agenda(props) {
-	const { className, date: dateProp, days, events, label, locale: localeProp, now: nowProp, pageSize, resources: resourcesProp, onLoadMore, onOpen } = props;
+	const { className, date: dateProp, days, events, label, locale: localeProp, now: nowProp, pageSize, resources: resourcesProp, onLoadMore, onSelect } = props;
 	const resources = resourcesProp || [];
 	const t = useT();
 	const locale = useLocale(localeProp);
@@ -4793,7 +4912,7 @@ function Agenda(props) {
 	const items = schedNorm(events).filter((item) => isAgendaItemShown(item, from, to)).sort(compareAgendaItems);
 	const shown = items.slice(0, limit);
 	const groups = groupAgendaItems(shown);
-	const rowTag = onOpen ? "button" : "div";
+	const rowTag = onSelect ? "button" : "div";
 	function onLoadMoreClick() {
 		setLimit(limit + step);
 		onLoadMore === null || onLoadMore === void 0 || onLoadMore();
@@ -4808,9 +4927,9 @@ function Agenda(props) {
 		let time = t("schedule.allDay", "All day");
 		if (!item.allDay) time = schedRange(timeFormat, item);
 		function onClick() {
-			onOpen === null || onOpen === void 0 || onOpen(event);
+			onSelect === null || onSelect === void 0 || onSelect(event);
 		}
-		if (onOpen) {
+		if (onSelect) {
 			rowProps.onClick = onClick;
 			rowProps.type = "button";
 		}
@@ -4849,15 +4968,33 @@ function getAlertRole(tone) {
 	if (tone === "danger" || tone === "warning") return "alert";
 	return "status";
 }
+function AlertTitle(props) {
+	const { children } = props;
+	return h("strong", { className: "gds-alert-title" }, children);
+}
+function AlertContent(props) {
+	const { children } = props;
+	return h("div", { className: "gds-alert-text" }, children);
+}
+function AlertActions(props) {
+	const { children } = props;
+	return h("div", { className: "gds-alert-action" }, children);
+}
 function Alert(props) {
-	const { action, children, className, role: roleProp, title, tone: toneProp } = props;
+	const { children, className, role: roleProp, tone: toneProp } = props;
 	const tone = toneProp || "neutral";
 	const role = roleProp === void 0 ? getAlertRole(tone) : roleProp;
+	const { parts: actions, rest } = splitParts(children, AlertActions);
 	return h("div", {
 		className: cx("gds-alert", "gds-alert--" + tone, className),
 		role: role !== null && role !== void 0 ? role : void 0
-	}, h(Icon, { name: ALERT_ICON[tone] }), h("div", { className: "gds-alert-body" }, title && h("strong", { className: "gds-alert-title" }, title), children && h("div", { className: "gds-alert-text" }, children)), action && h("div", { className: "gds-alert-action" }, action));
+	}, h(Icon, { name: ALERT_ICON[tone] }), h("div", { className: "gds-alert-body" }, rest), actions);
 }
+const AlertExport = Object.assign(Alert, {
+	Actions: AlertActions,
+	Content: AlertContent,
+	Title: AlertTitle
+});
 // packages/core/src/focus.ts
 const OVERLAY_FOCUSABLE = [
 	"a[href]",
@@ -4961,14 +5098,38 @@ function renderDialogTrigger(trigger, onOpen) {
 		onClick
 	});
 }
-function renderDialogFooter(footer, onClose) {
-	if (!footer) return null;
-	const content = typeof footer === "function" ? footer(onClose) : footer;
-	return h("footer", { className: "gds-dialog-foot" }, content);
+const DialogContext = React.createContext({ close: () => void 0 });
+function DialogHeader(props) {
+	const { children, className } = props;
+	return h("header", { className: cx("gds-dialog-head", className) }, children);
+}
+function DialogTitle(props) {
+	const { children, className } = props;
+	const ids = usePartIds();
+	return h("h2", {
+		className: cx("gds-dialog-title", className),
+		id: ids === null || ids === void 0 ? void 0 : ids.titleId
+	}, children);
+}
+function DialogDescription(props) {
+	const { children, className } = props;
+	const ids = usePartIds();
+	return h("p", {
+		className: cx("gds-dialog-desc", className),
+		id: ids === null || ids === void 0 ? void 0 : ids.descriptionId
+	}, children);
+}
+function DialogContent(props) {
+	const { children, className } = props;
+	return h("div", { className: cx("gds-dialog-body", className) }, children);
+}
+function DialogFooter(props) {
+	const { children, className } = props;
+	const { close } = React.useContext(DialogContext);
+	return h("footer", { className: cx("gds-dialog-foot", className) }, typeof children === "function" ? children(close) : children);
 }
 function DialogField(props, ref) {
-	const { alert: isAlert, children, defaultOpen, description, footer, open, side, title, trigger, width, onClose: onCloseProp, onOpen: onOpenProp } = props;
-	const t = useT();
+	const { alert: isAlert, children, defaultOpen, label, open, showClose: showCloseProp, side, trigger, width, onClose: onCloseProp, onOpen: onOpenProp } = props;
 	const autoId = useId();
 	const [isOpen, setOpen] = useOpen({
 		defaultOpen,
@@ -5016,33 +5177,52 @@ function DialogField(props, ref) {
 		if (event.target === event.currentTarget && !isAlert) onClose();
 	}
 	const triggerElement = trigger;
+	const t = useT();
+	const shouldShowClose = showCloseProp !== null && showCloseProp !== void 0 ? showCloseProp : !isAlert;
+	const through = [DialogHeader, DialogContent];
+	const hasTitle = Boolean(findPart(children, DialogTitle, through));
+	const hasDescription = Boolean(findPart(children, DialogDescription, through));
+	warnLooseParts("Dialog", children, [
+		DialogHeader,
+		DialogTitle,
+		DialogDescription,
+		DialogContent,
+		DialogFooter
+	]);
+	if (!hasTitle && !label) warnOnce("Dialog:name", "Dialog has no accessible name. Add a Dialog.Title or pass `label`.");
+	const ids = {
+		descriptionId: autoId + "d",
+		titleId: autoId + "t"
+	};
 	return h(React.Fragment, null, renderDialogTrigger(triggerElement, onOpen), isOpen && h("div", {
 		className: cx("gds-overlay", side && "gds-overlay--" + side),
 		onPointerDown: onBackdropDown
 	}, h("div", {
 		ref: panelRef,
-		"aria-describedby": description ? autoId + "d" : void 0,
-		"aria-labelledby": autoId + "t",
+		"aria-describedby": hasDescription ? ids.descriptionId : void 0,
+		"aria-label": hasTitle ? void 0 : label,
+		"aria-labelledby": hasTitle ? ids.titleId : void 0,
 		"aria-modal": true,
 		className: cx("gds-dialog", side && "gds-sheet gds-sheet--" + side),
 		role: isAlert ? "alertdialog" : "dialog",
 		style: width ? { width } : void 0,
 		tabIndex: -1,
 		onKeyDown: onKey
-	}, h("header", { className: "gds-dialog-head" }, h("h2", {
-		className: "gds-dialog-title",
-		id: autoId + "t"
-	}, title), !isAlert && h("button", {
+	}, shouldShowClose && h("button", {
 		"aria-label": t("dialog.close"),
 		className: "gds-btn gds-btn--ghost gds-btn--icon gds-dialog-x",
 		type: "button",
 		onClick: onClose
-	}, h(Icon, { name: "close" }))), (description || children) && h("div", { className: "gds-dialog-body" }, description && h("p", {
-		className: "gds-dialog-desc",
-		id: autoId + "d"
-	}, description), children), renderDialogFooter(footer, onClose))));
+	}, h(Icon, { name: "close" })), h(DialogContext.Provider, { value: { close: onClose } }, h(PartIdsProvider, { ids }, children)))));
 }
-const Dialog = React.forwardRef(DialogField);
+const DialogBase = React.forwardRef(DialogField);
+const Dialog = Object.assign(DialogBase, {
+	Content: DialogContent,
+	Description: DialogDescription,
+	Footer: DialogFooter,
+	Header: DialogHeader,
+	Title: DialogTitle
+});
 // packages/react/src/components/AlertDialog/AlertDialog.ts
 function AlertDialogField(props, ref) {
 	const { actionLabel, cancelLabel, children, defaultOpen, description, destructive, open, title, trigger, width, onAction, onClose, onOpen } = props;
@@ -5111,23 +5291,21 @@ function AlertDialogField(props, ref) {
 	};
 	return h(Dialog, {
 		alert: true,
-		description,
-		footer: h(React.Fragment, null, h(Button, cancelProps, cancelLabel || t("extras.alertDialog.cancel", "Cancel")), h(Button, {
-			loading: isBusy,
-			tone: destructive ? "danger" : "neutral",
-			variant: "primary",
-			onClick: runAction
-		}, actionLabel || t("extras.alertDialog.confirm", "Confirm"))),
 		open: isOpen,
-		title,
+		showClose: false,
 		trigger,
 		width,
 		onClose: onCancel,
 		onOpen: onOpenRequest
-	}, children, error && h(Alert, {
+	}, h(Dialog.Header, null, h(Dialog.Title, null, title)), h(Dialog.Content, null, h(Dialog.Description, null, description), children, error && h(AlertExport, {
 		className: "gds-ad-error",
 		tone: "danger"
-	}, error));
+	}, h(AlertExport.Content, null, error))), h(Dialog.Footer, null, h(Button, cancelProps, cancelLabel || t("extras.alertDialog.cancel", "Cancel")), h(Button, {
+		loading: isBusy,
+		tone: destructive ? "danger" : "neutral",
+		variant: "primary",
+		onClick: runAction
+	}, actionLabel || t("extras.alertDialog.confirm", "Confirm"))));
 }
 const AlertDialog = React.forwardRef(AlertDialogField);
 // packages/react/src/components/AppBar/AppBar.ts
@@ -5224,8 +5402,23 @@ function SheetField(props, ref) {
 		side
 	});
 }
-const Sheet = React.forwardRef(SheetField);
+const SheetBase = React.forwardRef(SheetField);
+const Sheet = Object.assign(SheetBase, {
+	Content: DialogContent,
+	Description: DialogDescription,
+	Footer: DialogFooter,
+	Header: DialogHeader,
+	Title: DialogTitle
+});
 // packages/react/src/components/Sidebar/Sidebar.ts
+function SidebarHeader(props) {
+	const { children } = props;
+	return h("div", { className: "gds-sidebar-head" }, children);
+}
+function SidebarFooter(props) {
+	const { children } = props;
+	return h("div", { className: "gds-sidebar-foot" }, children);
+}
 function renderSidebarItem(item, index) {
 	const hasBadge = item.badge !== void 0 && item.badge !== null;
 	const tag = item.href ? "a" : "button";
@@ -5245,25 +5438,51 @@ function renderSidebarSection(section, index) {
 	}, section.label && h("div", { className: "gds-menu-label" }, section.label), h("ul", null, section.items.map(renderSidebarItem)));
 }
 function Sidebar(props) {
-	const { className, footer, header, label, sections: sectionsProp } = props;
+	const { children, className, label, sections: sectionsProp } = props;
 	const sections = sectionsProp || [];
 	const t = useT();
+	warnLooseParts("Sidebar", children, [SidebarHeader, SidebarFooter], [SidebarHeader, SidebarFooter]);
 	return h("nav", {
 		"aria-label": label || t("sidebar.label"),
 		className: cx("gds-sidebar", className)
-	}, header && h("div", { className: "gds-sidebar-head" }, header), h("div", { className: "gds-sidebar-body gds-scroll" }, sections.map(renderSidebarSection)), footer && h("div", { className: "gds-sidebar-foot" }, footer));
+	}, findPart(children, SidebarHeader), h("div", { className: "gds-sidebar-body gds-scroll" }, sections.map(renderSidebarSection)), findPart(children, SidebarFooter));
 }
+const SidebarExport = Object.assign(Sidebar, {
+	Footer: SidebarFooter,
+	Header: SidebarHeader
+});
 // packages/react/src/components/AppShell/AppShell.ts
+const AppShellHeader = createPart("AppShellHeader");
+const AppShellFooter = createPart("AppShellFooter");
+const AppShellSearch = createPart("AppShellSearch");
+const AppShellActions = createPart("AppShellActions");
+function AppShellContent(props) {
+	const { children, className } = props;
+	return h("main", { className: cx("gds-shell-content gds-scroll", className) }, children);
+}
 function AppShell(props) {
-	const { actions, breadcrumb, children, className, footer, header, height, label, menuTitle, search, sections } = props;
+	const { breadcrumb, children, className, height, label, menuTitle, sections } = props;
 	const t = useT();
 	const [isOpen, setOpen] = useState(false);
+	const header = findPart(children, AppShellHeader);
+	const footer = findPart(children, AppShellFooter);
+	const search = findPart(children, AppShellSearch);
+	const actions = findPart(children, AppShellActions);
+	const parts = [
+		AppShellHeader,
+		AppShellFooter,
+		AppShellSearch,
+		AppShellActions,
+		AppShellContent
+	];
+	warnLooseParts("AppShell", children, parts, parts);
 	const nav = {
-		footer,
-		header,
 		label,
 		sections: sections || []
 	};
+	function renderSidebar() {
+		return h(SidebarExport, nav, header && h(SidebarExport.Header, null, header.props.children), footer && h(SidebarExport.Footer, null, footer.props.children));
+	}
 	function onOpenMenu() {
 		setOpen(true);
 	}
@@ -5273,13 +5492,11 @@ function AppShell(props) {
 	return h("div", {
 		className: cx("gds-shell", className),
 		style: height ? { height } : void 0
-	}, h("div", { className: "gds-shell-side" }, h(Sidebar, nav)), h(Sheet, {
-		children: h("div", { className: "gds-shell-nav" }, h(Sidebar, nav)),
+	}, h("div", { className: "gds-shell-side" }, renderSidebar()), h(Sheet, {
 		open: isOpen,
 		side: "left",
-		title: menuTitle || t("appShell.menu"),
 		onClose: onCloseMenu
-	}), h("div", { className: "gds-shell-main" }, h("div", { className: "gds-shell-bar" }, h(IconButton, {
+	}, h(Sheet.Header, null, h(Sheet.Title, null, menuTitle || t("appShell.menu"))), h(Sheet.Content, null, h("div", { className: "gds-shell-nav" }, renderSidebar()))), h("div", { className: "gds-shell-main" }, h("div", { className: "gds-shell-bar" }, h(IconButton, {
 		"aria-haspopup": "dialog",
 		"aria-label": t("appShell.openMenu"),
 		className: "gds-shell-menu",
@@ -5289,8 +5506,15 @@ function AppShell(props) {
 	}), breadcrumb && h(Breadcrumb, {
 		className: "gds-shell-crumbs",
 		items: breadcrumb
-	}), h("div", { className: "gds-shell-search" }, search), actions && h("div", { className: "gds-shell-actions" }, actions)), h("main", { className: "gds-shell-content gds-scroll" }, children)));
+	}), h("div", { className: "gds-shell-search" }, search === null || search === void 0 ? void 0 : search.props.children), actions && h("div", { className: "gds-shell-actions" }, actions.props.children)), findPart(children, AppShellContent)));
 }
+const AppShellExport = Object.assign(AppShell, {
+	Actions: AppShellActions,
+	Content: AppShellContent,
+	Footer: AppShellFooter,
+	Header: AppShellHeader,
+	Search: AppShellSearch
+});
 // packages/react/src/components/Avatar/Avatar.ts
 function getAvatarInitials(name) {
 	return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part.charAt(0)).join("").toUpperCase();
@@ -5323,12 +5547,25 @@ const BANNER_ICON = {
 	neutral: "info",
 	warning: "warning"
 };
+function BannerTitle(props) {
+	const { children } = props;
+	return h("strong", { className: "gds-banner-title" }, children);
+}
+function BannerContent(props) {
+	const { children } = props;
+	return h(React.Fragment, null, children);
+}
+function BannerActions(props) {
+	const { children } = props;
+	return h("div", { className: "gds-banner-action" }, children);
+}
 function Banner(props) {
-	const { action, children, className, dismissible, icon, sticky, title, tone: toneProp, onClose } = props;
+	const { children, className, dismissible, icon, sticky, tone: toneProp, onClose } = props;
 	const tone = toneProp || "neutral";
 	const t = useT();
 	const [isHidden, setHidden] = useState(false);
 	const isUrgent = tone === "danger" || tone === "warning";
+	const { parts: actions, rest } = splitParts(children, BannerActions);
 	function onHide() {
 		setHidden(true);
 		onClose === null || onClose === void 0 || onClose();
@@ -5337,7 +5574,7 @@ function Banner(props) {
 	return h("div", {
 		className: cx("gds-banner", "gds-banner--" + tone, sticky && "is-sticky", className),
 		role: isUrgent ? "alert" : "status"
-	}, h(Icon, { name: icon || BANNER_ICON[tone] }), h("div", { className: "gds-banner-text" }, title && h("strong", { className: "gds-banner-title" }, title), children), action && h("div", { className: "gds-banner-action" }, action), dismissible && h(IconButton, {
+	}, h(Icon, { name: icon || BANNER_ICON[tone] }), h("div", { className: "gds-banner-text" }, rest), actions, dismissible && h(IconButton, {
 		"aria-label": t("extras.banner.dismiss", "Dismiss"),
 		icon: "close",
 		size: "sm",
@@ -5345,6 +5582,11 @@ function Banner(props) {
 		onClick: onHide
 	}));
 }
+const BannerExport = Object.assign(Banner, {
+	Actions: BannerActions,
+	Content: BannerContent,
+	Title: BannerTitle
+});
 // packages/core/src/charts.ts
 const CHARTS_PLANS = [
 	["days", 1],
@@ -6067,10 +6309,45 @@ function CalendarBox(props) {
 	}));
 }
 // packages/react/src/components/Card/Card.ts
-function Card(props) {
-	const { actions, children, className, description, footer, headingLevel, title } = props;
-	return h("section", { className: cx("gds-card", className) }, (title || actions) && h("header", { className: "gds-card-head" }, h("div", null, title && h("h" + (headingLevel || 3), { className: "gds-card-title" }, title), description && h("p", { className: "gds-card-desc" }, description)), actions), h("div", { className: "gds-card-body" }, children), footer && h("footer", { className: "gds-card-foot" }, footer));
+const CardLevelContext = React.createContext(3);
+function CardActions(props) {
+	const { children } = props;
+	return h(React.Fragment, null, children);
 }
+function CardHeader(props) {
+	const { children, className } = props;
+	const { parts, rest } = splitParts(children, CardActions);
+	return h("header", { className: cx("gds-card-head", className) }, h("div", null, rest), parts);
+}
+function CardTitle(props) {
+	const { children, className } = props;
+	const level = React.useContext(CardLevelContext);
+	return h("h" + level, { className: cx("gds-card-title", className) }, children);
+}
+function CardDescription(props) {
+	const { children, className } = props;
+	return h("p", { className: cx("gds-card-desc", className) }, children);
+}
+function CardContent(props) {
+	const { children, className } = props;
+	return h("div", { className: cx("gds-card-body", className) }, children);
+}
+function CardFooter(props) {
+	const { children, className } = props;
+	return h("footer", { className: cx("gds-card-foot", className) }, children);
+}
+function Card(props) {
+	const { children, className, headingLevel } = props;
+	return h("section", { className: cx("gds-card", className) }, h(CardLevelContext.Provider, { value: headingLevel || 3 }, children));
+}
+const CardExport = Object.assign(Card, {
+	Actions: CardActions,
+	Content: CardContent,
+	Description: CardDescription,
+	Footer: CardFooter,
+	Header: CardHeader,
+	Title: CardTitle
+});
 // packages/react/src/components/CardGrid/CardGrid.ts
 function CardGrid(props) {
 	const { children, className, minWidth } = props;
@@ -6373,8 +6650,8 @@ function Meter(props) {
 	}, [isHit, isClipped]);
 	const names = values.length > 1 ? [t("audio.left"), t("audio.right")] : [];
 	const style = {
-		"--len": `${length || (isVertical ? 160 : 200)}px`,
-		"--th": `${thickness || 10}px`
+		"--gds-len": `${length || (isVertical ? 160 : 200)}px`,
+		"--gds-th": `${thickness || 10}px`
 	};
 	const valueNow = Math.round(audioClamp(topLevel, min, max) * 100) / 100;
 	function formatChannel(level, index) {
@@ -6389,7 +6666,7 @@ function Meter(props) {
 	function renderChannel(fraction, channel) {
 		const lit = Math.ceil(fraction * count - 1e-9);
 		const cells = [];
-		const tickStyle = { "--pk": peaks[channel] };
+		const tickStyle = { "--gds-pk": peaks[channel] };
 		for (let index = 0; index < count; index++) {
 			const position = (index + 1) / count;
 			cells.push(h("i", {
@@ -6465,8 +6742,8 @@ function Fader(props) {
 	const stops = audioStops(min, max, ticks || (isPercent ? FADER_PERCENT_TICKS : FADER_DB_TICKS));
 	const trackLength = length || defaultLength;
 	const fraction = audioToFrac(value, stops);
-	const bodyStyle = { "--len": `${trackLength}px` };
-	const trackStyle = { "--p": `${fraction * 100}%` };
+	const bodyStyle = { "--gds-len": `${trackLength}px` };
+	const trackStyle = { "--gds-p": `${fraction * 100}%` };
 	function formatValue(next) {
 		if (format) return format(next);
 		if (isPercent) return `${next}%`;
@@ -6520,7 +6797,7 @@ function Fader(props) {
 		if (!disabled) commit(initial);
 	}
 	function renderTick(tick, index) {
-		const tickStyle = { "--p": `${audioToFrac(tick, stops) * 100}%` };
+		const tickStyle = { "--gds-p": `${audioToFrac(tick, stops) * 100}%` };
 		return h("span", {
 			key: index,
 			className: cx("gds-fader-tick", !isPercent && tick === 0 && "is-zero"),
@@ -7190,6 +7467,7 @@ function CodeBlock(props) {
 	}, h("code", { className: language ? "language-" + language : void 0 }, lines.map(renderCodeBlockLine)))));
 }
 // packages/react/src/components/Command/Command.ts
+const CommandEmpty = createPart("CommandEmpty");
 function getCommandMatches(groups, query) {
 	const search = norm(query.trim());
 	const flat = [];
@@ -7217,10 +7495,11 @@ function getCommandMatches(groups, query) {
 	};
 }
 function Command(props) {
-	const { autoFocus, className, defaultQuery: defaultQueryProp, emptyText, groups: groupsProp, label, placeholder, onClose, onSelect } = props;
+	const { autoFocus, children, className, defaultQuery: defaultQueryProp, groups: groupsProp, label, placeholder, onClose, onSelect } = props;
 	const defaultQuery = defaultQueryProp || "";
 	const groups = groupsProp || [];
 	const t = useT();
+	const empty = findPart(children, CommandEmpty);
 	const baseId = useId();
 	const [query, setQuery] = useState(defaultQuery);
 	const [active, setActive] = useState(0);
@@ -7292,7 +7571,7 @@ function Command(props) {
 		}, entry.item.icon && h(Icon, { name: entry.item.icon }), h("span", { className: "gds-menu-text" }, entry.item.label), entry.item.shortcut && h("kbd", { className: "gds-menu-kbd" }, entry.item.shortcut));
 	}
 	function renderOptions() {
-		if (!sections.length) return h("div", { className: "gds-command-empty" }, emptyText || t("command.empty"));
+		if (!sections.length) return h("div", { className: "gds-command-empty" }, empty ? empty.props.children : t("command.empty"));
 		return sections.map((section, index) => {
 			return h("div", {
 				key: index,
@@ -7377,6 +7656,7 @@ function CommandDialogField(props, ref) {
 	})));
 }
 const CommandDialog = React.forwardRef(CommandDialogField);
+const CommandExport = Object.assign(Command, { Empty: CommandEmpty });
 // packages/react/src/shared/menu.ts
 const MENU_ITEM = "[role=\"menuitem\"]:not([aria-disabled=\"true\"])";
 function renderMenuAction(item, index, onClose) {
@@ -7771,8 +8051,20 @@ function DropdownMenuField(props, ref) {
 }
 const DropdownMenu = React.forwardRef(DropdownMenuField);
 // packages/react/src/components/EmptyState/EmptyState.ts
+function EmptyStateTitle(props) {
+	const { children } = props;
+	return h("p", { className: "gds-empty-title" }, children);
+}
+function EmptyStateDescription(props) {
+	const { children } = props;
+	return h("p", { className: "gds-empty-desc" }, children);
+}
+function EmptyStateActions(props) {
+	const { children } = props;
+	return h("div", { className: "gds-empty-action" }, children);
+}
 function EmptyState(props) {
-	const { action, className, description, icon: iconProp, title } = props;
+	const { children, className, icon: iconProp } = props;
 	const icon = iconProp || "inbox";
 	return h("div", { className: cx("gds-empty-state", className) }, h("span", {
 		"aria-hidden": true,
@@ -7780,8 +8072,13 @@ function EmptyState(props) {
 	}, h(Icon, {
 		name: icon,
 		size: 20
-	})), h("p", { className: "gds-empty-title" }, title), description && h("p", { className: "gds-empty-desc" }, description), action && h("div", { className: "gds-empty-action" }, action));
+	})), children);
 }
+const EmptyStateExport = Object.assign(EmptyState, {
+	Actions: EmptyStateActions,
+	Description: EmptyStateDescription,
+	Title: EmptyStateTitle
+});
 // packages/core/src/flow.ts
 function flowTrace(edges, from, direction) {
 	const seen = {};
@@ -8482,11 +8779,10 @@ function FormSummary(props) {
 	}
 	const title = t("form.summary.title", "Fix {n} errors to continue");
 	const hasMessage = shouldShowList && hasLoneError;
-	return h(Alert, {
+	return h(AlertExport, {
 		className: "gds-form-summary",
-		title: shouldShowList ? gridFmt(title, { n: list.length }) : void 0,
 		tone: "danger"
-	}, hasMessage && h("p", { className: "gds-form-summary-msg" }, store.formError), shouldShowList && h("ul", { className: "gds-form-summary-list" }, list.map(renderError)), !shouldShowList && store.formError);
+	}, shouldShowList && h(AlertExport.Title, null, gridFmt(title, { n: list.length })), h(AlertExport.Content, null, hasMessage && h("p", { className: "gds-form-summary-msg" }, store.formError), shouldShowList && h("ul", { className: "gds-form-summary-list" }, list.map(renderError)), !shouldShowList && store.formError));
 }
 function Form(props) {
 	const { children, className, initialValues, schema } = props;
@@ -8572,10 +8868,10 @@ function FormError(props) {
 		};
 	}, []);
 	if (!state.formError) return null;
-	return h(Alert, {
+	return h(AlertExport, {
 		className: cx("gds-form-error", className),
 		tone: "danger"
-	}, state.formError);
+	}, h(AlertExport.Content, null, state.formError));
 }
 function FormScope(props) {
 	const { children, name } = props;
@@ -9458,6 +9754,7 @@ const InputColor = inputField(InputColorField, {
 });
 Input.Color = InputColor;
 // packages/react/src/components/InputCombobox/InputCombobox.ts
+const InputComboboxEmpty = createPart("InputComboboxEmpty");
 function scrollInputComboboxActive(list, index) {
 	const element = list.children[index];
 	if (!(element instanceof HTMLElement)) return;
@@ -9473,10 +9770,11 @@ function getInputComboboxShown(options, search, isSelectedQuery) {
 }
 function InputComboboxField(props, ref) {
 	var _ref;
-	const { defaultOpen, defaultQuery, defaultValue: defaultValueProp, disabled, emptyText, locked, name, open, options: optionsProp, value: controlledValue, onClose, onOpen, onValueChange } = props;
+	const { children, defaultOpen, defaultQuery, defaultValue: defaultValueProp, disabled, locked, name, open, options: optionsProp, value: controlledValue, onClose, onOpen, onValueChange } = props;
 	const defaultValue = defaultValueProp !== null && defaultValueProp !== void 0 ? defaultValueProp : null;
 	const options = optionsProp || [];
 	const t = useT();
+	const empty = findPart(children, InputComboboxEmpty);
 	const id = inputId(props);
 	const [value, setValue] = useControlled(controlledValue, defaultValue);
 	const selected = options.find((option) => option.value === value);
@@ -9625,7 +9923,7 @@ function InputComboboxField(props, ref) {
 		return h("li", {
 			className: "gds-option gds-empty",
 			role: "presentation"
-		}, emptyText || t("combobox.empty"));
+		}, empty ? empty.props.children : t("combobox.empty"));
 	}
 	const attrs = {
 		...inputAttrs(props, id, {
@@ -9661,10 +9959,11 @@ function InputComboboxField(props, ref) {
 		role: shown.length ? "listbox" : "presentation"
 	}, renderItems()), inputHidden(name, value, disabled)));
 }
-const InputCombobox = inputField(InputComboboxField, {
+const InputComboboxBase = inputField(InputComboboxField, {
 	empty: null,
 	pick: true
 });
+const InputCombobox = Object.assign(InputComboboxBase, { Empty: InputComboboxEmpty });
 Input.Combobox = InputCombobox;
 // packages/react/src/components/InputDate/InputDate.ts
 function InputDateField(props, ref) {
@@ -10127,7 +10426,7 @@ function hasInputFileTypes(event) {
 	return Array.prototype.indexOf.call(types, "Files") >= 0;
 }
 function InputFileField(props, ref) {
-	const { accept, defaultValue, disabled, locked, maxFiles, maxSize, multiple, name, progress: progressProp, required, value: controlledValue, variant, onValueChange } = props;
+	const { accept, defaultValue, disabled, locked, maxFiles, maxSize, multiple, name, progress: progressProp, required, value: controlledValue, layout, onValueChange } = props;
 	const progress = progressProp || {};
 	const t = useT();
 	const id = inputId(props);
@@ -10137,7 +10436,7 @@ function InputFileField(props, ref) {
 	const [rejected, setRejected] = useState([]);
 	const [isOver, setIsOver] = useState(false);
 	const nativeRef = useRef(null);
-	const isCompact = variant === "button";
+	const isCompact = layout === "button";
 	const filter = fileAccept(Array.isArray(accept) ? accept.slice() : void 0);
 	const isFrozen = locked || disabled;
 	function mirror(list) {
@@ -10509,6 +10808,7 @@ function InputMaskField(props, ref) {
 const InputMask = inputField(InputMaskField, { empty: "" });
 Input.Mask = InputMask;
 // packages/react/src/components/InputMultiSelect/InputMultiSelect.ts
+const InputMultiSelectEmpty = createPart("InputMultiSelectEmpty");
 function scrollInputMultiSelectActive(list, index) {
 	const element = list.children[index];
 	if (!(element instanceof HTMLElement)) return;
@@ -10519,9 +10819,10 @@ function scrollInputMultiSelectActive(list, index) {
 	else if (isBelow) list.scrollTop = bottom - list.clientHeight;
 }
 function InputMultiSelectField(props, ref) {
-	const { creatable, defaultOpen, defaultValue, disabled, emptyText, error, label, locked, max, name, open, options: optionsProp, placeholder, required, value: controlledValue, onClose, onOpen, onValueChange } = props;
+	const { children, creatable, defaultOpen, defaultValue, disabled, error, label, locked, max, name, open, options: optionsProp, placeholder, required, value: controlledValue, onClose, onOpen, onValueChange } = props;
 	const options = optionsProp || [];
 	const t = useT();
+	const empty = findPart(children, InputMultiSelectEmpty);
 	const id = inputId(props);
 	const ariaLabel = props["aria-label"];
 	const [value, setValue] = useControlled(controlledValue, defaultValue || []);
@@ -10719,7 +11020,7 @@ function InputMultiSelectField(props, ref) {
 		return h("li", {
 			className: "gds-option gds-empty",
 			role: "presentation"
-		}, emptyText || t("multiSelect.empty"));
+		}, empty ? empty.props.children : t("multiSelect.empty"));
 	}
 	const hasActiveItem = isShown && Boolean(items[current]);
 	const isLabelledByLabel = Boolean(!ariaLabel && label);
@@ -10763,10 +11064,11 @@ function InputMultiSelectField(props, ref) {
 		className: "gds-sr"
 	}, message), inputHidden(name, value, disabled)));
 }
-const InputMultiSelect = inputField(InputMultiSelectField, {
+const InputMultiSelectBase = inputField(InputMultiSelectField, {
 	empty: [],
 	pick: true
 });
+const InputMultiSelect = Object.assign(InputMultiSelectBase, { Empty: InputMultiSelectEmpty });
 Input.MultiSelect = InputMultiSelect;
 // packages/core/src/numbers.ts
 function numberDecimals(value) {
@@ -11954,7 +12256,7 @@ function InputSliderField(props, ref) {
 	const shouldShowValue = showValueProp !== false;
 	const id = inputId(props);
 	const [value, setValue] = useControlled(controlledValue, defaultValue !== null && defaultValue !== void 0 ? defaultValue : min);
-	const style = { "--p": `${getInputSliderPercent(value, min, max)}%` };
+	const style = { "--gds-p": `${getInputSliderPercent(value, min, max)}%` };
 	const onNativeMouseDown = nativeProps === null || nativeProps === void 0 ? void 0 : nativeProps.onMouseDown;
 	const shownValue = format ? format(value) : value;
 	const head = (label || shouldShowValue) && h("div", { className: "gds-slider-head" }, label && h("label", {
@@ -12270,7 +12572,7 @@ function usePwaSubscription() {
 	}, []);
 }
 function InstallPrompt(props) {
-	const { className, demo, dismissDays, name, platform, storageKey, variant, onClose, onInstall } = props;
+	const { className, demo, dismissDays, name, platform, storageKey, layout, onClose, onInstall } = props;
 	const t = useT();
 	const [isMounted, setIsMounted] = useState(false);
 	const [isHidden, setIsHidden] = useState(false);
@@ -12302,7 +12604,7 @@ function InstallPrompt(props) {
 	if (!isIos && !demo && !canPrompt) return null;
 	let title = t("pwa.install.title", "Install the app");
 	if (name) title = gridFmt(t("pwa.install.titleNamed", "Install {name}"), { name });
-	const isSheet = variant === "sheet";
+	const isSheet = layout === "sheet";
 	const dismissLabel = t("pwa.install.dismiss", "Dismiss");
 	if (isIos) return h(PwaCard, {
 		className,
@@ -13140,14 +13442,25 @@ function getMenubarTarget(key, index, count) {
 	if (key === "Home") return 0;
 	return count - 1;
 }
+function menuValue(menu, index) {
+	var _menu$value;
+	return (_menu$value = menu.value) !== null && _menu$value !== void 0 ? _menu$value : String(index);
+}
 function Menubar(props) {
-	const { className, defaultOpen, label, menus: menusProp } = props;
+	const { className, defaultValue, label, menus: menusProp, value: valueProp, onValueChange } = props;
 	const menus = menusProp || [];
-	const [openIndex, setOpenIndex] = useState(defaultOpen !== null && defaultOpen !== void 0 ? defaultOpen : -1);
+	const [openValue, setValue] = useControlled(valueProp, defaultValue !== null && defaultValue !== void 0 ? defaultValue : null);
+	const openIndex = openValue === null ? -1 : menus.findIndex((menu, index) => menuValue(menu, index) === openValue);
 	const [currentIndex, setCurrentIndex] = useState(0);
 	const rootRef = useRef(null);
 	const buttonsRef = useRef([]);
 	const isKeyboardRef = useRef(false);
+	function setOpenIndex(index) {
+		const next = index < 0 ? null : menuValue(menus[index], index);
+		if (next === openValue) return;
+		setValue(next);
+		onValueChange === null || onValueChange === void 0 || onValueChange(next);
+	}
 	function onDismiss() {
 		setOpenIndex(-1);
 	}
@@ -13362,7 +13675,7 @@ const MONTH_VIEW_KEY_STEPS = {
 	ArrowUp: -7
 };
 function MonthView(props) {
-	const { className, date: dateProp, events, label, locale: localeProp, maxEvents, now: nowProp, weekStart: weekStartProp, onDayClick, onOpen } = props;
+	const { className, date: dateProp, events, label, locale: localeProp, maxEvents, now: nowProp, weekStart: weekStartProp, onDayClick, onSelect } = props;
 	const weekStart = weekStartProp || 0;
 	const t = useT();
 	const locale = useLocale(localeProp);
@@ -13419,7 +13732,7 @@ function MonthView(props) {
 			status
 		].filter(Boolean).join(", ");
 		function onClick() {
-			onOpen === null || onOpen === void 0 || onOpen(event);
+			onSelect === null || onSelect === void 0 || onSelect(event);
 		}
 		return h("button", {
 			key: item.id,
@@ -13507,6 +13820,10 @@ function MonthView(props) {
 	}, weeks[0].map(renderWeekday)), weeks.map(renderWeek));
 }
 // packages/react/src/components/NavigationMenu/NavigationMenu.ts
+function getNavigationValue(item, index) {
+	var _item$value;
+	return (_item$value = item.value) !== null && _item$value !== void 0 ? _item$value : String(index);
+}
 function getNavigationColumns(item) {
 	if (!item.links) return;
 	if (item.columns) return item.columns;
@@ -13549,15 +13866,22 @@ function renderNavigationLink(link, index) {
 	}, link.icon && h(Icon, { name: link.icon }), h("span", { className: "gds-navmenu-link-text" }, h("span", { className: "gds-navmenu-link-title" }, link.label), link.description && h("span", { className: "gds-navmenu-link-desc" }, link.description))));
 }
 function NavigationMenu(props) {
-	const { className, defaultOpen, items: itemsProp, label } = props;
+	const { className, defaultValue, items: itemsProp, label, value: valueProp, onValueChange } = props;
 	const items = itemsProp || [];
 	const t = useT();
 	const baseId = useId();
-	const [openIndex, setOpenIndex] = useState(defaultOpen !== null && defaultOpen !== void 0 ? defaultOpen : -1);
+	const [openValue, setValue] = useControlled(valueProp, defaultValue !== null && defaultValue !== void 0 ? defaultValue : null);
+	const openIndex = openValue === null ? -1 : items.findIndex((item, index) => getNavigationValue(item, index) === openValue);
 	const rootRef = useRef(null);
 	const timerRef = useRef(0);
 	const isPinnedRef = useRef(false);
 	const wantsFocusRef = useRef(false);
+	function setOpenIndex(index) {
+		const next = index < 0 ? null : getNavigationValue(items[index], index);
+		if (next === openValue) return;
+		setValue(next);
+		onValueChange === null || onValueChange === void 0 || onValueChange(next);
+	}
 	function stopTimer() {
 		clearTimeout(timerRef.current);
 	}
@@ -13649,7 +13973,7 @@ function NavigationMenu(props) {
 		const isOn = openIndex === index;
 		const panelId = `${baseId}p${index}`;
 		const columns = getNavigationColumns(item);
-		const panelStyle = { "--cols": columns };
+		const panelStyle = { "--gds-cols": columns };
 		function onPointerEnter(event) {
 			if (event.pointerType !== "mouse") return;
 			if (links) {
@@ -13705,7 +14029,7 @@ function NavigationMenu(props) {
 			onPointerLeave
 		}, renderTop(), isOn && links && h("div", {
 			className: cx("gds-pop gds-navmenu-panel", item.align === "end" && "is-end"),
-			"data-cols": columns,
+			"data-gds-cols": columns,
 			id: panelId,
 			style: panelStyle
 		}, h("ul", { className: "gds-navmenu-links" }, links.map(renderNavigationLink))));
@@ -13802,19 +14126,13 @@ function getNotificationNavTarget(key, mains, index, item, source) {
 	if (key === "ArrowLeft" && isToggle) return item.querySelector(".gds-nc-main");
 	return null;
 }
-function getNotificationEmptyProps(isUnreadFilter, t) {
-	if (isUnreadFilter) return {
+function renderNotificationEmpty(isUnreadFilter, t) {
+	const title = isUnreadFilter ? t("notify.emptyUnread.title", "No unread notifications") : t("notify.empty.title", "You are all caught up");
+	const description = isUnreadFilter ? t("notify.emptyUnread.desc", "Switch to All to see earlier ones.") : t("notify.empty.desc", "New notifications will show up here.");
+	return h(EmptyStateExport, {
 		className: "gds-nc-empty",
-		description: t("notify.emptyUnread.desc", "Switch to All to see earlier ones."),
-		icon: "notifications",
-		title: t("notify.emptyUnread.title", "No unread notifications")
-	};
-	return {
-		className: "gds-nc-empty",
-		description: t("notify.empty.desc", "New notifications will show up here."),
-		icon: "notifications",
-		title: t("notify.empty.title", "You are all caught up")
-	};
+		icon: "notifications"
+	}, h(EmptyStateExport.Title, null, title), h(EmptyStateExport.Description, null, description));
 }
 function useNotificationNarrow() {
 	var _queryRef$current$mat, _queryRef$current;
@@ -14085,7 +14403,7 @@ function NotificationCenterField(props, ref) {
 		}))), h("div", {
 			"aria-busy": isLoading || void 0,
 			className: "gds-nc-scroll gds-scroll"
-		}, shown.length === 0 && !isLoading && h(EmptyState, getNotificationEmptyProps(filter === "unread", t)), groups.map(renderGroup), isLoading && h("div", { className: "gds-nc-loading" }, h(Spinner, {
+		}, shown.length === 0 && !isLoading && renderNotificationEmpty(filter === "unread", t), groups.map(renderGroup), isLoading && h("div", { className: "gds-nc-loading" }, h(Spinner, {
 			label: null,
 			size: "sm"
 		}), h("span", null, t("notify.loading", "Loading notifications"))), renderMore()));
@@ -14113,17 +14431,16 @@ function NotificationCenterField(props, ref) {
 			onKeyDown: onPopKeyDown
 		}, renderContent("pop"));
 		if (MobileSheet) return h(MobileSheet, {
+			label: title,
 			open: true,
 			snapPoints: ["85%"],
-			title,
 			onClose: onLayerClose
-		}, renderContent("mob"));
+		}, h(MobileSheet.Header, null, h(MobileSheet.Title, null, title)), h(MobileSheet.Content, null, renderContent("mob")));
 		return h(Sheet, {
 			open: true,
 			side: "right",
-			title,
 			onClose: onLayerClose
-		}, renderContent("sheet"));
+		}, h(Sheet.Header, null, h(Sheet.Title, null, title)), h(Sheet.Content, null, renderContent("sheet")));
 	}
 	const bell = h(NotificationBell, {
 		"aria-controls": isOpen && !isNarrow ? autoId : void 0,
@@ -14424,16 +14741,34 @@ function Tabs(props) {
 	}, current.content));
 }
 // packages/react/src/components/PageHeader/PageHeader.ts
+function PageHeaderTitle(props) {
+	const { children } = props;
+	return h("h1", { className: "gds-h1" }, children);
+}
+function PageHeaderDescription(props) {
+	const { children } = props;
+	return h("p", { className: "gds-text gds-muted" }, children);
+}
+function PageHeaderActions(props) {
+	const { children } = props;
+	return h("div", { className: "gds-pageheader-actions" }, children);
+}
 function PageHeader(props) {
-	const { actions, breadcrumb, className, description, tabs, title } = props;
+	const { breadcrumb, children, className, tabs } = props;
+	const { parts: actions, rest } = splitParts(children, PageHeaderActions);
 	return h("header", { className: cx("gds-pageheader", className) }, breadcrumb && h(Breadcrumb, {
 		className: "gds-pageheader-crumbs",
 		items: breadcrumb
-	}), h("div", { className: "gds-pageheader-row" }, h("div", { className: "gds-pageheader-text" }, h("h1", { className: "gds-h1" }, title), description && h("p", { className: "gds-text gds-muted" }, description)), actions && h("div", { className: "gds-pageheader-actions" }, actions)), tabs && h(Tabs, {
+	}), h("div", { className: "gds-pageheader-row" }, h("div", { className: "gds-pageheader-text" }, rest), actions), tabs && h(Tabs, {
 		...tabs,
 		className: "gds-pageheader-tabs"
 	}));
 }
+const PageHeaderExport = Object.assign(PageHeader, {
+	Actions: PageHeaderActions,
+	Description: PageHeaderDescription,
+	Title: PageHeaderTitle
+});
 // packages/react/src/components/Pagination/Pagination.ts
 function Pagination(props) {
 	const { className, defaultPage, label, nextLabel, page: pageProp, pageCount, previousLabel, onPageChange } = props;
@@ -15151,10 +15486,7 @@ function PixPayment(props) {
 		"aria-label": t("pix.title", "Pay with Pix"),
 		className: `gds-pix-box is-${status}`,
 		role: "group"
-	}, media && h("div", { className: "gds-pix-media" }, media), h("div", { className: "gds-pix-main" }, built.error && h(Alert, {
-		title: t("pix.error", "Could not build the Pix code"),
-		tone: "danger"
-	}, built.error), isReady && h("div", { className: "gds-pix-head" }, amountText && h("div", { className: "gds-pix-amountbox" }, h("span", { className: "gds-pix-label" }, t("pix.amount", "Amount to pay")), h("span", { className: "gds-pix-amount" }, amountText)), isWaiting && left !== null && h("div", { className: "gds-pix-countdown" }, h("span", { className: "gds-pix-label" }, t("pix.expiresIn", "Expires in")), h("span", {
+	}, media && h("div", { className: "gds-pix-media" }, media), h("div", { className: "gds-pix-main" }, built.error && h(AlertExport, { tone: "danger" }, h(AlertExport.Title, null, t("pix.error", "Could not build the Pix code")), h(AlertExport.Content, null, built.error)), isReady && h("div", { className: "gds-pix-head" }, amountText && h("div", { className: "gds-pix-amountbox" }, h("span", { className: "gds-pix-label" }, t("pix.amount", "Amount to pay")), h("span", { className: "gds-pix-amount" }, amountText)), isWaiting && left !== null && h("div", { className: "gds-pix-countdown" }, h("span", { className: "gds-pix-label" }, t("pix.expiresIn", "Expires in")), h("span", {
 		className: "gds-pix-time",
 		role: "timer"
 	}, pixClock(left)))), isReady && isWaiting && h("div", {
@@ -15163,14 +15495,7 @@ function PixPayment(props) {
 	}, h(Spinner, {
 		label: "",
 		size: "sm"
-	}), t("pix.waiting", "Waiting for payment")), isReady && status === "paid" && h(Alert, {
-		title: t("pix.paid", "Payment received"),
-		tone: "success"
-	}, t("pix.paidHint", "Your Pix payment was confirmed.")), isReady && status === "expired" && h(Alert, {
-		action: regenerate,
-		title: t("pix.expired", "This code expired"),
-		tone: "warning"
-	}, t("pix.expiredHint", "Generate a new code to pay with Pix.")), isReady && isWaiting && h("div", { className: "gds-pix-copy" }, h(InputTextArea, {
+	}), t("pix.waiting", "Waiting for payment")), isReady && status === "paid" && h(AlertExport, { tone: "success" }, h(AlertExport.Title, null, t("pix.paid", "Payment received")), h(AlertExport.Content, null, t("pix.paidHint", "Your Pix payment was confirmed."))), isReady && status === "expired" && h(AlertExport, { tone: "warning" }, h(AlertExport.Title, null, t("pix.expired", "This code expired")), h(AlertExport.Content, null, t("pix.expiredHint", "Generate a new code to pay with Pix.")), h(AlertExport.Actions, null, regenerate)), isReady && isWaiting && h("div", { className: "gds-pix-copy" }, h(InputTextArea, {
 		className: "gds-pix-code",
 		label: t("pix.code.label", "Pix copy and paste code"),
 		locked: true,
@@ -15429,7 +15754,7 @@ function SendMatrix(props) {
 	}, 0);
 	const masterLabel = masterLabelProp || t("smx.master");
 	const tableStyle = {
-		"--cols": template,
+		"--gds-cols": template,
 		gridTemplateColumns: template,
 		minWidth: `${minWidth}px`
 	};
@@ -16133,7 +16458,7 @@ function Spectrum(props) {
 			style: { left: `${getX(frequency) * 100}%` }
 		}, frequency >= 1e3 ? `${frequency / 1e3}k` : frequency);
 	}
-	const style = { "--h": `${height || 160}px` };
+	const style = { "--gds-height": `${height || 160}px` };
 	const shape = renderShape();
 	return h("div", {
 		ref: rootRef,
@@ -16376,6 +16701,7 @@ function ToggleGroup(props) {
 	}, items.map(renderItem));
 }
 // packages/react/src/components/Table/Table.ts
+const TableEmpty = createPart("TableEmpty");
 const TABLE_CONTEXT = React.createContext(null);
 const TABLE_ARIA_SORT = {
 	asc: "ascending",
@@ -16449,7 +16775,7 @@ function renderTableCheckBox() {
 	}), h("span", { className: "gds-check-dash" }));
 }
 function Table(props) {
-	const { caption, className, columns: columnsProp, defaultSelected: defaultSelectedProp, defaultSort, empty, maxHeight, resizable: resizableProp, rows: rowsProp, selectable, selected: selectedProp, stickyHeader: stickyHeaderProp, toolbar, virtual: virtualProp, onColumnResize, onSelectionChange } = props;
+	const { caption, children, className, columns: columnsProp, defaultSelected: defaultSelectedProp, defaultSort, maxHeight, resizable: resizableProp, rows: rowsProp, selectable, selected: selectedProp, stickyHeader: stickyHeaderProp, toolbar, virtual: virtualProp, onColumnResize, onSelectionChange } = props;
 	const columns = columnsProp || [];
 	const rows = rowsProp || [];
 	const defaultSelected = defaultSelectedProp || [];
@@ -16457,6 +16783,7 @@ function Table(props) {
 	const hasStickyHeader = Boolean(stickyHeaderProp);
 	const isVirtual = Boolean(virtualProp);
 	const t = useT();
+	const empty = findPart(children, TableEmpty);
 	const isSticky = hasStickyHeader || isVirtual;
 	const [sort, setSort] = useState(defaultSort || null);
 	const [selected, setControlledSelected] = useControlled(selectedProp, defaultSelected);
@@ -16761,7 +17088,7 @@ function Table(props) {
 		if (rowCount === 0) return h("tr", null, h("td", {
 			className: "gds-table-empty",
 			colSpan: columnSpan
-		}, empty || t("table.empty")));
+		}, empty ? empty.props.children : t("table.empty")));
 		const items = [];
 		if (start > 0) items.push(renderSpacer("sp-top", start * rowHeight));
 		for (let index = start; index < end; index++) items.push(renderRow(shown[index], index));
@@ -16923,8 +17250,19 @@ function TableToolbar(props) {
 		onClick: clear
 	}, t("table.clear"))));
 }
+const TableExport = Object.assign(Table, { Empty: TableEmpty });
 // packages/react/src/components/TilePicker/TilePicker.ts
 const TILE_PICKER_SELECTOR = ".gds-tile";
+const TILE_ICON_SIZE = {
+	sm: 20,
+	md: 32,
+	lg: 32
+};
+const TILE_MIN_WIDTH = {
+	sm: 52,
+	md: 160,
+	lg: 80
+};
 function isTileElement(target) {
 	return target instanceof Element && target.matches(TILE_PICKER_SELECTOR);
 }
@@ -16932,7 +17270,7 @@ function getTileValues(value) {
 	if (Array.isArray(value)) return value;
 	return [];
 }
-function renderTilePreview(item, isSmall) {
+function renderTilePreview(item, size) {
 	if (item.preview) return item.preview;
 	if (item.image) return h("img", {
 		alt: "",
@@ -16941,7 +17279,7 @@ function renderTilePreview(item, isSmall) {
 	});
 	if (item.icon) return h(Icon, {
 		name: item.icon,
-		size: isSmall ? 20 : 32
+		size: TILE_ICON_SIZE[size !== null && size !== void 0 ? size : "md"]
 	});
 	return null;
 }
@@ -16950,7 +17288,7 @@ function TilePicker(props) {
 	const { aspect, className, columns, items: itemsProp, label, minWidth, size } = props;
 	const items = itemsProp || [];
 	const isMultiple = props.type === "checkbox";
-	const isSmall = size === "sm";
+	const isIconOnly = size === "sm" || size === "lg";
 	const fallback = isMultiple ? [] : void 0;
 	const rootRef = useRef(null);
 	const [value, setValue] = useControlled(props.value, (_props$defaultValue = props.defaultValue) !== null && _props$defaultValue !== void 0 ? _props$defaultValue : fallback);
@@ -16994,30 +17332,33 @@ function TilePicker(props) {
 		return h("button", {
 			key: item.value,
 			"aria-checked": isChecked,
-			"aria-label": isSmall ? item.label : void 0,
+			"aria-label": isIconOnly ? item.label : void 0,
 			className: cx("gds-tile", isChecked && "is-on"),
 			"data-v": item.value,
 			disabled: item.disabled,
 			role: isMultiple ? "checkbox" : "radio",
 			tabIndex: -1,
-			title: isSmall ? item.label : void 0,
+			title: isIconOnly ? item.label : void 0,
 			type: "button",
 			onClick
-		}, h("span", { className: "gds-tile-pic" }, renderTilePreview(item, isSmall), !isSmall && isChecked && h("span", {
+		}, h("span", { className: "gds-tile-pic" }, renderTilePreview(item, size), !isIconOnly && isChecked && h("span", {
 			"aria-hidden": true,
 			className: "gds-tile-mark"
 		}, h(Icon, {
 			name: "check",
 			size: 14
-		}))), !isSmall && h("span", { className: "gds-tile-text" }, h("span", { className: "gds-tile-title" }, item.label), item.description && h("span", { className: "gds-tile-desc" }, item.description)));
+		}))), !isIconOnly && h("span", { className: "gds-tile-text" }, h("span", { className: "gds-tile-title" }, item.label), item.description && h("span", { className: "gds-tile-desc" }, item.description)));
 	}
 	if (columns) style["--gds-cols"] = columns;
-	else style["--gds-min"] = `${minWidth || (isSmall ? 52 : 160)}px`;
-	if (!isSmall) style["--gds-aspect"] = aspect || "16/10";
+	else {
+		const fallbackWidth = TILE_MIN_WIDTH[size !== null && size !== void 0 ? size : "md"];
+		style["--gds-min"] = `${minWidth || fallbackWidth}px`;
+	}
+	if (!isIconOnly) style["--gds-aspect"] = aspect || "16/10";
 	return h("div", {
 		ref: rootRef,
 		"aria-label": label,
-		className: cx("gds-tiles", isSmall && "gds-tiles--sm", columns && "has-cols", className),
+		className: cx("gds-tiles", isIconOnly && "gds-tiles--icon", columns && "has-cols", className),
 		role: isMultiple ? "group" : "radiogroup",
 		style,
 		onFocus,
@@ -17026,12 +17367,12 @@ function TilePicker(props) {
 }
 // packages/react/src/components/Timeline/Timeline.ts
 function Timeline(props) {
-	const { className, compact, items: itemsProp, label, limit } = props;
+	const { className, compact, items: itemsProp, label, maxItems } = props;
 	const items = itemsProp || [];
 	const t = useT();
 	const [isExpanded, setIsExpanded] = useState(false);
-	const isOverLimit = limit && items.length > limit;
-	const isCut = isOverLimit && !isExpanded;
+	const isOverMax = maxItems && items.length > maxItems;
+	const isCut = isOverMax && !isExpanded;
 	const statusLabel = {
 		current: t("extras.timeline.status.current", "Current"),
 		danger: t("extras.timeline.status.danger", "Failed"),
@@ -17039,7 +17380,7 @@ function Timeline(props) {
 		warning: t("extras.timeline.status.warning", "Needs attention")
 	};
 	let shown = items;
-	if (isCut) shown = items.slice(0, limit);
+	if (isCut) shown = items.slice(0, maxItems);
 	function onToggle() {
 		setIsExpanded(!isExpanded);
 	}
@@ -17063,7 +17404,7 @@ function Timeline(props) {
 	return h("div", { className: cx("gds-tl", compact && "is-compact", className) }, h("ol", {
 		"aria-label": label,
 		className: "gds-tl-list"
-	}, shown.map(renderItem)), isOverLimit && h(Button, {
+	}, shown.map(renderItem)), isOverMax && h(Button, {
 		"aria-expanded": isExpanded,
 		className: "gds-tl-more",
 		size: "sm",
@@ -17560,7 +17901,7 @@ function Tree(props) {
 			(_itemRefs$current$nod = itemRefs.current[node.id]) === null || _itemRefs$current$nod === void 0 || _itemRefs$current$nod.focus();
 			setOpen(node.id, !row.open);
 		}
-		const style = { "--lvl": row.level };
+		const style = { "--gds-lvl": row.level };
 		let caret = h("span", { className: "gds-tree-caret" });
 		if (row.folder) caret = h("span", {
 			className: "gds-tree-caret",
@@ -17802,7 +18143,7 @@ function Waveform(props) {
 		time: timeText,
 		total: totalText
 	});
-	const style = { "--h": `${height}px` };
+	const style = { "--gds-height": `${height}px` };
 	const viewBox = `0 0 ${width} ${height}`;
 	const playedClip = `inset(0 ${100 - time / duration * 100}% 0 0)`;
 	const timeFull = audioTime(time, true, duration);
@@ -17994,7 +18335,7 @@ function XYPad(props) {
 	const textX = formatX(value.x);
 	const textY = formatY(value.y);
 	const text = `${nameX} ${textX}, ${nameY} ${textY}`;
-	const style = { "--s": `${size}px` };
+	const style = { "--gds-s": `${size}px` };
 	return h("div", {
 		className: cx("gds-xy", isDisabled && "is-disabled", className),
 		style
@@ -18038,4 +18379,4 @@ function XYPad(props) {
 		}
 	})), shouldShowValue && h("div", { className: "gds-xy-vals" }, h("output", null, h("span", null, nameX), textX), h("output", null, h("span", null, nameY), textY)));
 }
-export { Accordion, ActionSheet, Agenda, Alert, AlertDialog, AppBar, AppShell, Avatar, Badge, Banner, BarChart, BottomSheet, Breadcrumb, Button, CalendarBox as Calendar, Card, CardGrid, Carousel, ChannelStrip, ChatComposerExport as ChatComposer, ChatMessageExport as ChatMessage, ChatThread, CodeBlock, Command, CommandDialog, ContextMenu, DataList, DayView, Dialog, DownloadButton, DropdownMenu, EmptyState, Fader, FlowGraph, FormExport as Form, GridProvider, Group, HoldButton, HoverCard, Icon, IconButton, Input, InputCheckbox, InputChoice, InputColor, InputCombobox, InputDate, InputDateRange, InputEmail, InputFile, InputMask, InputMultiSelect, InputNumber, InputOTP, InputPassword, InputPhoto, InputRadio, InputSearch, InputSelect, InputSlider, InputSwitch, InputTel, InputTextArea, InputTime, InputUrl, InstallPrompt, Kanban, Knob, LineChart, List, Menubar, Meter, MonthView, NavigationMenu, NotificationBell, NotificationCenter, NotificationPrompt, Pad, PadGrid, PageHeader, Pagination, PixPayment, Popover, Progress, QrCode, Resizable, ResizablePanel, ScheduleToolbar, SegmentedControl, SendMatrix, Separator, Sheet, Sidebar, Skeleton, Sortable, Sparkline, Spectrum, Spinner, Stat, Stepper, TabBar, Table, TableToolbar, Tabs, TilePicker, Timeline, Toaster, Toggle, ToggleGroup, Toolbar, Tooltip, Transport, Tree, Waveform, WeekView, XYPad, createForm, defineMasks, gridFmt as fmt, formatCep, formatCnpj, formatCpf, formatPhone, iconNames, isCnpj, isCpf, pixCrc16, pixPayload, pwa, gridStrings as strings, toast, useField, useForm };
+export { Accordion, ActionSheet, Agenda, AlertExport as Alert, AlertActions, AlertContent, AlertDialog, AlertTitle, AppBar, AppShellExport as AppShell, AppShellActions, AppShellContent, AppShellFooter, AppShellHeader, AppShellSearch, Avatar, Badge, BannerExport as Banner, BannerActions, BannerContent, BannerTitle, BarChart, BottomSheet, BottomSheetContent, BottomSheetFooter, BottomSheetHeader, BottomSheetTitle, Breadcrumb, Button, CalendarBox as Calendar, CardExport as Card, CardActions, CardContent, CardDescription, CardFooter, CardGrid, CardHeader, CardTitle, Carousel, ChannelStrip, ChatComposerExport as ChatComposer, ChatMessageExport as ChatMessage, ChatThread, CodeBlock, CommandExport as Command, CommandDialog, CommandEmpty, ContextMenu, DataList, DayView, Dialog, DialogContent, DialogContent as SheetContent, DialogDescription, DialogDescription as SheetDescription, DialogFooter, DialogFooter as SheetFooter, DialogHeader, DialogHeader as SheetHeader, DialogTitle, DialogTitle as SheetTitle, DownloadButton, DropdownMenu, EmptyStateExport as EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateTitle, Fader, FlowGraph, FormExport as Form, GridProvider, Group, HoldButton, HoverCard, Icon, IconButton, Input, InputCheckbox, InputChoice, InputColor, InputCombobox, InputComboboxEmpty, InputDate, InputDateRange, InputEmail, InputFile, InputMask, InputMultiSelect, InputMultiSelectEmpty, InputNumber, InputOTP, InputPassword, InputPhoto, InputRadio, InputSearch, InputSelect, InputSlider, InputSwitch, InputTel, InputTextArea, InputTime, InputUrl, InstallPrompt, Kanban, Knob, LineChart, List, Menubar, Meter, MonthView, NavigationMenu, NotificationBell, NotificationCenter, NotificationPrompt, Pad, PadGrid, PageHeaderExport as PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderTitle, Pagination, PixPayment, Popover, Progress, QrCode, Resizable, ResizablePanel, ScheduleToolbar, SegmentedControl, SendMatrix, Separator, Sheet, SidebarExport as Sidebar, SidebarFooter, SidebarHeader, Skeleton, Sortable, Sparkline, Spectrum, Spinner, Stat, Stepper, TabBar, TableExport as Table, TableEmpty, TableToolbar, Tabs, TilePicker, Timeline, Toaster, Toggle, ToggleGroup, Toolbar, Tooltip, Transport, Tree, Waveform, WeekView, XYPad, createForm, defineMasks, gridFmt as fmt, formatCep, formatCnpj, formatCpf, formatPhone, iconNames, isCnpj, isCpf, pixCrc16, pixPayload, pwa, gridStrings as strings, toast, useField, useForm };

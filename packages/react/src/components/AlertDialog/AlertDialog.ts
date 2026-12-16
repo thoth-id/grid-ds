@@ -132,8 +132,27 @@ function AlertDialogField(props: AlertDialogProps, ref: ForwardedRef<OpenHandle>
 
   return h(Dialog, {
     alert: true,
-    description,
-    footer: h(React.Fragment, null,
+    open: isOpen,
+    showClose: false,
+    trigger,
+    width,
+    onClose: onCancel,
+    onOpen: onOpenRequest
+  },
+    h(Dialog.Header, null,
+      h(Dialog.Title, null, title)
+    ),
+    h(Dialog.Content, null,
+      h(Dialog.Description, null, description),
+      children,
+      error && h(Alert, {
+        className: 'gds-ad-error',
+        tone: 'danger'
+      },
+        h(Alert.Content, null, error)
+      )
+    ),
+    h(Dialog.Footer, null,
       h(Button, cancelProps, cancelLabel || t('extras.alertDialog.cancel', 'Cancel')),
       h(Button, {
         loading: isBusy,
@@ -143,20 +162,6 @@ function AlertDialogField(props: AlertDialogProps, ref: ForwardedRef<OpenHandle>
       },
         actionLabel || t('extras.alertDialog.confirm', 'Confirm')
       )
-    ),
-    open: isOpen,
-    title,
-    trigger,
-    width,
-    onClose: onCancel,
-    onOpen: onOpenRequest
-  },
-    children,
-    error && h(Alert, {
-      className: 'gds-ad-error',
-      tone: 'danger'
-    },
-      error
     )
   )
 }

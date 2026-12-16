@@ -11,7 +11,8 @@ A tags input. Chosen values are square tags with a remove button inside the fiel
 - Filtering ignores case and accents: "juri" finds "Jurídico". Chosen options leave the list.
 - `creatable` adds a `Create "text"` row; Enter or comma creates the value. `max` stops adding once reached.
 - `name` submits one hidden input per value. `locked` keeps the tags and focus but hides the remove buttons and ignores typing.
-- `label`, `hint`, `error`, `placeholder`, `emptyText`, `size`, `required`, `disabled`, `defaultOpen`, `open` with `onOpen` and `onClose`. `ref` points to the text input.
+- `label`, `hint`, `error`, `placeholder`, `size`, `required`, `disabled`, `defaultOpen`, `open` with `onOpen` and `onClose`. `ref` points to the text input.
+- `Input.MultiSelect.Empty` (also `InputMultiSelectEmpty`) as a child replaces the text shown when nothing matches (default "No results"); a part wrapped in your own component is not found.
 - Adds and removals are announced to screen readers.
 
 Do: use it when people pick several values from a known set.

@@ -2,6 +2,7 @@ import type { IconName } from '../../../../core/src/icons'
 import { cx } from '../../../../core/src/utils'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
+import { findPart, warnLooseParts } from '../../shared/parts'
 import { h } from '../../shared/react'
 import type { ReactElement, ReactNode } from 'react'
 
@@ -21,11 +22,37 @@ export interface SidebarSection {
 }
 
 export interface SidebarProps {
+  /** `Sidebar.Header` above the sections and `Sidebar.Footer` below them. */
+  children?: ReactNode
   className?: string
-  footer?: ReactNode
-  header?: ReactNode
   label?: string
   sections: SidebarSection[]
+}
+
+export interface SidebarPartProps {
+  children?: ReactNode
+}
+
+export interface SidebarComponent {
+  (props: SidebarProps): ReactElement
+  Footer: (props: SidebarPartProps) => ReactElement
+  Header: (props: SidebarPartProps) => ReactElement
+}
+
+function SidebarHeader(props: SidebarPartProps): ReactElement {
+  const {
+    children
+  } = props
+
+  return h('div', { className: 'gds-sidebar-head' }, children)
+}
+
+function SidebarFooter(props: SidebarPartProps): ReactElement {
+  const {
+    children
+  } = props
+
+  return h('div', { className: 'gds-sidebar-foot' }, children)
 }
 
 function renderSidebarItem(item: SidebarItem, index: number): ReactElement {
@@ -74,29 +101,35 @@ function renderSidebarSection(
 
 function Sidebar(props: SidebarProps): ReactElement {
   const {
+    children,
     className,
-    footer,
-    header,
     label,
     sections: sectionsProp
   } = props
   const sections = sectionsProp || []
   const t = useT()
 
+  warnLooseParts('Sidebar', children, [SidebarHeader, SidebarFooter], [SidebarHeader, SidebarFooter])
+
   return h('nav', {
     'aria-label': label || t('sidebar.label'),
     className: cx('gds-sidebar', className)
   },
-    header && h('div', { className: 'gds-sidebar-head' },
-      header
-    ),
+    findPart(children, SidebarHeader),
     h('div', { className: 'gds-sidebar-body gds-scroll' },
       sections.map(renderSidebarSection)
     ),
-    footer && h('div', { className: 'gds-sidebar-foot' },
-      footer
-    )
+    findPart(children, SidebarFooter)
   )
 }
 
-export { Sidebar }
+const SidebarExport: SidebarComponent = Object.assign(Sidebar, {
+  Footer: SidebarFooter,
+  Header: SidebarHeader
+})
+
+export {
+  SidebarExport as Sidebar,
+  SidebarFooter,
+  SidebarHeader
+}

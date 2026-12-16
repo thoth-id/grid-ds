@@ -1,12 +1,10 @@
 import { cx } from '../../../../core/src/utils'
 import { useT } from '../../shared/i18n'
 import { h } from '../../shared/react'
+import type { Size } from '../../shared/types'
 import type { ReactElement } from 'react'
 
-export type SpinnerSize =
-  | 'sm'
-  | 'md'
-  | 'lg'
+export type SpinnerSize = Size
 
 export interface SpinnerProps {
   className?: string

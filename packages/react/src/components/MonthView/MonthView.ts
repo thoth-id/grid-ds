@@ -36,7 +36,7 @@ export interface MonthViewProps {
   weekStart?: ScheduleWeekStart
   /** Click on a day, with its ISO date. */
   onDayClick?: (date: string) => void
-  onOpen?: (event: ScheduleEvent) => void
+  onSelect?: (event: ScheduleEvent) => void
 }
 
 const MONTH_VIEW_DAY_MS = 864e5
@@ -59,7 +59,7 @@ function MonthView(props: MonthViewProps): ReactElement {
     now: nowProp,
     weekStart: weekStartProp,
     onDayClick,
-    onOpen
+    onSelect
   } = props
   const weekStart = weekStartProp || 0
   const t = useT()
@@ -139,7 +139,7 @@ function MonthView(props: MonthViewProps): ReactElement {
     const ariaLabel = [event.title, when, status].filter(Boolean).join(', ')
 
     function onClick(): void {
-      onOpen?.(event)
+      onSelect?.(event)
     }
 
     return h('button', {

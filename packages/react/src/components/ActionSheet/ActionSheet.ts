@@ -117,20 +117,23 @@ function ActionSheetField(props: ActionSheetProps, ref: ForwardedRef<OpenHandle>
   }
 
   return h(BottomSheet, {
-    children: renderContent,
     className: cx('gds-mob-actions', className),
     contained,
     defaultOpen,
-    hideClose: true,
     label,
     open,
     ref,
+    showClose: false,
     snapPoints: ['auto'],
-    title,
     trigger,
     onClose,
     onOpen
-  })
+  },
+    title && h(BottomSheet.Header, null,
+      h(BottomSheet.Title, null, title)
+    ),
+    h(BottomSheet.Content, { children: renderContent })
+  )
 }
 
 const ActionSheet = React.forwardRef<OpenHandle, ActionSheetProps>(ActionSheetField)

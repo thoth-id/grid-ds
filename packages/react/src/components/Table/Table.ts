@@ -5,6 +5,7 @@ import { ToggleGroup } from '../ToggleGroup/ToggleGroup'
 import { useControlled, useIsoLayoutEffect } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
+import { createPart, findPart } from '../../shared/parts'
 import { React, h, useEffect, useRef, useState } from '../../shared/react'
 import type {
   KeyboardEvent as ReactKeyboardEvent,
@@ -49,11 +50,12 @@ export interface TableSort {
 
 export interface TableProps<Row extends Record<string, unknown>> {
   caption?: string
+  /** `Table.Empty` replaces the text shown when there are no rows. */
+  children?: ReactNode
   className?: string
   columns: TableColumn<Row>[]
   defaultSelected?: RowId[]
   defaultSort?: TableSort
-  empty?: ReactNode
   maxHeight?: number | string
   resizable?: boolean
   rows: Row[]
@@ -65,6 +67,17 @@ export interface TableProps<Row extends Record<string, unknown>> {
   onColumnResize?: (key: string, width: number) => void
   onSelectionChange?: (ids: RowId[]) => void
 }
+
+export interface TableEmptyProps {
+  children?: ReactNode
+}
+
+export interface TableComponent {
+  <Row extends Record<string, unknown>>(props: TableProps<Row>): ReactElement
+  Empty: (props: TableEmptyProps) => ReactElement
+}
+
+const TableEmpty = createPart('TableEmpty')
 
 export interface TableFilter {
   disabled?: boolean
@@ -263,11 +276,11 @@ function Table<Row extends Record<string, unknown>>(
 ): ReactElement {
   const {
     caption,
+    children,
     className,
     columns: columnsProp,
     defaultSelected: defaultSelectedProp,
     defaultSort,
-    empty,
     maxHeight,
     resizable: resizableProp,
     rows: rowsProp,
@@ -286,6 +299,7 @@ function Table<Row extends Record<string, unknown>>(
   const hasStickyHeader = Boolean(stickyHeaderProp)
   const isVirtual = Boolean(virtualProp)
   const t = useT()
+  const empty = findPart(children, TableEmpty)
   const isSticky = hasStickyHeader || isVirtual
   const [sort, setSort] = useState<TableSort | null>(defaultSort || null)
   const [selected, setControlledSelected] = useControlled<RowId[]>(
@@ -777,7 +791,7 @@ function Table<Row extends Record<string, unknown>>(
           className: 'gds-table-empty',
           colSpan: columnSpan
         },
-          empty || t('table.empty')
+          empty ? empty.props.children : t('table.empty')
         )
       )
     }
@@ -1060,4 +1074,6 @@ function TableToolbar(props: TableToolbarProps): ReactElement {
   )
 }
 
-export { Table, TableToolbar }
+const TableExport: TableComponent = Object.assign(Table, { Empty: TableEmpty })
+
+export { TableExport as Table, TableEmpty, TableToolbar }

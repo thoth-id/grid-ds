@@ -8,10 +8,14 @@
 <div id="root"></div>
 <script>
 var G = window.Grid, h = React.createElement;
-ReactDOM.createRoot(document.getElementById('root')).render(h(G.Card, {title: 'Monthly usage', description: '1 to 31 December',
-  actions: h(G.Badge, {tone: 'warning'}, '82% used'),
-  footer: h(React.Fragment, null, h(G.Button, {size: 'sm', variant: 'ghost'}, 'Details'), h(G.Button, {size: 'sm', variant: 'primary'}, 'Upgrade'))},
-  h('div', {style: {font: '600 28px/34px var(--gds-font-sans)'}}, '8.2 GB', h('span', {style: {font: '400 14px var(--gds-font-sans)', color: 'var(--gds-ink-muted)'}}, ' of 10 GB'))));
+ReactDOM.createRoot(document.getElementById('root')).render(h(G.Card, null,
+  h(G.Card.Header, null,
+    h(G.Card.Title, null, 'Monthly usage'),
+    h(G.Card.Description, null, '1 to 31 December'),
+    h(G.Card.Actions, null, h(G.Badge, {tone: 'warning'}, '82% used'))),
+  h(G.Card.Content, null,
+    h('div', {style: {font: '600 28px/34px var(--gds-font-sans)'}}, '8.2 GB', h('span', {style: {font: '400 14px var(--gds-font-sans)', color: 'var(--gds-ink-muted)'}}, ' of 10 GB'))),
+  h(G.Card.Footer, null, h(G.Button, {size: 'sm', variant: 'ghost'}, 'Details'), h(G.Button, {size: 'sm', variant: 'primary'}, 'Upgrade'))));
 </script>
 </body>
 </html>

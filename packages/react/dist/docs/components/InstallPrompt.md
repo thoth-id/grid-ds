@@ -14,7 +14,7 @@ export interface InstallPromptProps {
   name?: string;
   platform?: PwaPlatform;
   storageKey?: string;
-  variant?: 'card' | 'sheet';
+  layout?: 'card' | 'sheet';
   onClose?: () => void;
   onInstall?: (outcome: PwaInstallOutcome) => void;
 }
@@ -25,7 +25,7 @@ A quiet card that invites people to install the app on their home screen. Pair i
 - Android and desktop (Chrome, Edge): shows an Install button, only after the browser fired `beforeinstallprompt`. The button calls `pwa.promptInstall()`.
 - iOS has no install prompt, so the card shows the steps: Share, Add to Home Screen, Add.
 - Hidden when the app already runs installed (`pwa.isStandalone()`) and after "Dismiss"; the dismissal is kept in `localStorage` for `dismissDays` (default 30).
-- `name` names the app in the title. `variant`: `card` (default, in the flow) or `sheet` (fixed to the bottom edge, with safe-area padding).
+- `name` names the app in the title. `layout`: `card` (default, in the flow) or `sheet` (fixed to the bottom edge, with safe-area padding).
 - `onInstall(outcome)` gets `accepted`, `dismissed` or `unavailable`; `onClose` runs when the user closes it. `storageKey` changes the stored key.
 - `platform` forces `ios`, `android` or `desktop`; `demo` shows the card regardless of install state and never stores a dismissal. Both are for previews and tests.
 - Renders nothing on the server and on the first client render, so it never causes a hydration mismatch.

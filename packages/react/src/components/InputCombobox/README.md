@@ -4,7 +4,7 @@ Autocomplete: a text field that filters a list of options as you type. Also expo
 
 - `options`: `{value, label, disabled?}[]`. `value`/`defaultValue` are a string or `null`; `onValueChange(value)` fires when an option is picked, and with `null` when the text is emptied.
 - Matching ignores case and accents ("sao" finds "São Paulo") and bolds the matched part. Leaving the field puts the chosen label back.
-- `placeholder`, `emptyText` (default "No results"), `prefix`, `suffix`, `size`, `label`, `hint`, `error`, `required`, `disabled`, `locked`.
+- `Input.Combobox.Empty` (also `InputComboboxEmpty`) as a child replaces the text shown when nothing matches (default "No results"); a part wrapped in your own component is not found. `placeholder`, `prefix`, `suffix`, `size`, `label`, `hint`, `error`, `required`, `disabled`, `locked`.
 - Keyboard: Down opens, arrows move, Enter picks, Esc closes, then clears the text. `ref` points to the text input.
 - `name` submits the chosen value through a hidden input, not the typed text.
 - For server search, filter `options` yourself on change; the component shows what it gets.

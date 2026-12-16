@@ -4,7 +4,6 @@ import { notifyPlural } from '../../../../core/src/i18n'
 import { cx } from '../../../../core/src/utils'
 import { Button } from '../Button/Button'
 import { EmptyState } from '../EmptyState/EmptyState'
-import type { EmptyStateProps } from '../EmptyState/EmptyState'
 import { NotificationBell } from '../NotificationBell/NotificationBell'
 import { SegmentedControl } from '../SegmentedControl/SegmentedControl'
 import { Sheet } from '../Sheet/Sheet'
@@ -157,25 +156,24 @@ function getNotificationNavTarget(
   return null
 }
 
-function getNotificationEmptyProps(
+function renderNotificationEmpty(
   isUnreadFilter: boolean,
   t: ReturnType<typeof useT>
-): EmptyStateProps {
-  if (isUnreadFilter) {
-    return {
-      className: 'gds-nc-empty',
-      description: t('notify.emptyUnread.desc', 'Switch to All to see earlier ones.'),
-      icon: 'notifications',
-      title: t('notify.emptyUnread.title', 'No unread notifications')
-    }
-  }
+): ReactElement {
+  const title = isUnreadFilter
+    ? t('notify.emptyUnread.title', 'No unread notifications')
+    : t('notify.empty.title', 'You are all caught up')
+  const description = isUnreadFilter
+    ? t('notify.emptyUnread.desc', 'Switch to All to see earlier ones.')
+    : t('notify.empty.desc', 'New notifications will show up here.')
 
-  return {
+  return h(EmptyState, {
     className: 'gds-nc-empty',
-    description: t('notify.empty.desc', 'New notifications will show up here.'),
-    icon: 'notifications',
-    title: t('notify.empty.title', 'You are all caught up')
-  }
+    icon: 'notifications'
+  },
+    h(EmptyState.Title, null, title),
+    h(EmptyState.Description, null, description)
+  )
 }
 
 function useNotificationNarrow(): boolean {
@@ -621,7 +619,7 @@ function NotificationCenterField(props: NotificationCenterProps, ref: ForwardedR
         'aria-busy': isLoading || undefined,
         className: 'gds-nc-scroll gds-scroll'
       },
-        shown.length === 0 && !isLoading && h(EmptyState, getNotificationEmptyProps(filter === 'unread', t)),
+        shown.length === 0 && !isLoading && renderNotificationEmpty(filter === 'unread', t),
         groups.map(renderGroup),
         isLoading && h('div', { className: 'gds-nc-loading' },
           h(Spinner, {
@@ -670,22 +668,27 @@ function NotificationCenterField(props: NotificationCenterProps, ref: ForwardedR
 
     if (MobileSheet) {
       return h(MobileSheet, {
+        label: title,
         open: true,
         snapPoints: ['85%'],
-        title,
         onClose: onLayerClose
       },
-        renderContent('mob')
+        h(MobileSheet.Header, null,
+          h(MobileSheet.Title, null, title)
+        ),
+        h(MobileSheet.Content, null, renderContent('mob'))
       )
     }
 
     return h(Sheet, {
       open: true,
       side: 'right',
-      title,
       onClose: onLayerClose
     },
-      renderContent('sheet')
+      h(Sheet.Header, null,
+        h(Sheet.Title, null, title)
+      ),
+      h(Sheet.Content, null, renderContent('sheet'))
     )
   }
 

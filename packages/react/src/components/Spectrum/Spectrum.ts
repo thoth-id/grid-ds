@@ -224,7 +224,7 @@ function Spectrum(props: SpectrumProps): ReactElement {
     )
   }
 
-  const style: SpectrumVars = { '--h': `${height || 160}px` }
+  const style: SpectrumVars = { '--gds-height': `${height || 160}px` }
   const shape = renderShape()
 
   return h('div', {

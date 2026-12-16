@@ -3,6 +3,7 @@ import { Input } from '../Input/Input'
 import { useControlled, useDismiss, useOpen } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
+import { createPart, findPart } from '../../shared/parts'
 import {
   inputAttrs,
   inputCall,
@@ -30,12 +31,12 @@ import type {
 } from 'react'
 
 export interface InputMultiSelectOwnProps {
+  /** `Input.MultiSelect.Empty` replaces the text shown when the search finds nothing. */
+  children?: ReactNode
   /** Let people add values that are not in `options` */
   creatable?: boolean
   /** Opens the list at first render, for previews and docs */
   defaultOpen?: boolean
-  /** Shown when the search finds nothing. Default "No results" */
-  emptyText?: string
   /** Most values that can be selected */
   max?: number
   /** Controlled state. The list asks to change it through `onOpen` and `onClose`. */
@@ -51,6 +52,16 @@ export type InputMultiSelectProps = InputBaseProps<
   InputMultiSelectOwnProps,
   InputTextNative
 >
+
+export interface InputMultiSelectEmptyProps {
+  children?: ReactNode
+}
+
+export interface InputMultiSelectComponent extends InputComponent<InputMultiSelectProps, HTMLInputElement> {
+  Empty: (props: InputMultiSelectEmptyProps) => ReactElement
+}
+
+const InputMultiSelectEmpty = createPart('InputMultiSelectEmpty')
 
 // An option, or the "create" row for the text typed.
 interface InputMultiSelectItem extends InputOption {
@@ -80,11 +91,11 @@ function InputMultiSelectField(
   ref: ForwardedRef<HTMLInputElement>
 ): ReactElement {
   const {
+    children,
     creatable,
     defaultOpen,
     defaultValue,
     disabled,
-    emptyText,
     error,
     label,
     locked,
@@ -101,6 +112,7 @@ function InputMultiSelectField(
   } = props
   const options = optionsProp || []
   const t = useT()
+  const empty = findPart(children, InputMultiSelectEmpty)
   const id = inputId(props)
   const ariaLabel = props['aria-label']
   const [value, setValue] = useControlled(controlledValue, defaultValue || [])
@@ -400,7 +412,7 @@ function InputMultiSelectField(
       className: 'gds-option gds-empty',
       role: 'presentation'
     },
-      emptyText || t('multiSelect.empty')
+      empty ? empty.props.children : t('multiSelect.empty')
     )
   }
 
@@ -462,12 +474,16 @@ function InputMultiSelectField(
   return inputWrap(props, id, wrap)
 }
 
-const InputMultiSelect: InputComponent<InputMultiSelectProps, HTMLInputElement> =
+const InputMultiSelectBase: InputComponent<InputMultiSelectProps, HTMLInputElement> =
   inputField<string[], HTMLInputElement, InputMultiSelectProps>(InputMultiSelectField, {
     empty: [],
     pick: true
   })
 
+const InputMultiSelect: InputMultiSelectComponent = Object.assign(InputMultiSelectBase, {
+  Empty: InputMultiSelectEmpty
+})
+
 Input.MultiSelect = InputMultiSelect
 
-export { InputMultiSelect }
+export { InputMultiSelect, InputMultiSelectEmpty }

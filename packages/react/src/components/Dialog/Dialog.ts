@@ -3,15 +3,19 @@ import { cx } from '../../../../core/src/utils'
 import { useOpen, useOpenHandle } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
+import { warnOnce } from '../../shared/dev'
+import { PartIdsProvider, findPart, usePartIds, warnLooseParts } from '../../shared/parts'
 import { React, h, useEffect, useId, useRef } from '../../shared/react'
 import type { OpenHandle } from '../../shared/types'
 import type {
+  ForwardRefExoticComponent,
   ForwardedRef,
   KeyboardEvent as ReactKeyboardEvent,
   MouseEvent as ReactMouseEvent,
   PointerEvent as ReactPointerEvent,
   ReactElement,
-  ReactNode
+  ReactNode,
+  RefAttributes
 } from 'react'
 
 export type DialogSide =
@@ -21,13 +25,15 @@ export type DialogSide =
 
 export interface DialogProps {
   alert?: boolean
+  /** `Dialog.Header`, `.Content` and `.Footer`, rendered in the order written. */
   children?: ReactNode
   defaultOpen?: boolean
-  description?: ReactNode
-  footer?: ReactNode | ((close: () => void) => ReactNode)
+  /** Accessible name when there is no `Dialog.Title`. */
+  label?: string
   /** Controlled state. The dialog asks to change it through `onOpen` and `onClose`. */
   open?: boolean
-  title: ReactNode
+  /** Shows the close button in the corner. Defaults to true, and to false for an `alert` dialog. */
+  showClose?: boolean
   trigger?: ReactElement
   width?: number | string
   onClose?: () => void
@@ -36,6 +42,29 @@ export interface DialogProps {
 
 export interface DialogSideProps extends DialogProps {
   side?: DialogSide
+}
+
+export interface DialogPartProps {
+  children?: ReactNode
+  className?: string
+}
+
+export interface DialogFooterProps {
+  /** A function receives `close`. */
+  children?: ReactNode | ((close: () => void) => ReactNode)
+  className?: string
+}
+
+export interface DialogComponent extends ForwardRefExoticComponent<DialogSideProps & RefAttributes<OpenHandle>> {
+  Content: (props: DialogPartProps) => ReactElement
+  Description: (props: DialogPartProps) => ReactElement
+  Footer: (props: DialogFooterProps) => ReactElement
+  Header: (props: DialogPartProps) => ReactElement
+  Title: (props: DialogPartProps) => ReactElement
+}
+
+interface DialogContextValue {
+  close: () => void
 }
 
 interface DialogTriggerProps {
@@ -67,17 +96,68 @@ function renderDialogTrigger(
   })
 }
 
-function renderDialogFooter(
-  footer: DialogProps['footer'],
-  onClose: () => void
-): ReactElement | null {
-  if (!footer) {
-    return null
-  }
+const DialogContext = React.createContext<DialogContextValue>({
+  close: () => undefined
+})
 
-  const content = typeof footer === 'function' ? footer(onClose) : footer
+function DialogHeader(props: DialogPartProps): ReactElement {
+  const {
+    children,
+    className
+  } = props
 
-  return h('footer', { className: 'gds-dialog-foot' }, content)
+  return h('header', { className: cx('gds-dialog-head', className) }, children)
+}
+
+function DialogTitle(props: DialogPartProps): ReactElement {
+  const {
+    children,
+    className
+  } = props
+  const ids = usePartIds()
+
+  return h('h2', {
+    className: cx('gds-dialog-title', className),
+    id: ids?.titleId
+  },
+    children
+  )
+}
+
+function DialogDescription(props: DialogPartProps): ReactElement {
+  const {
+    children,
+    className
+  } = props
+  const ids = usePartIds()
+
+  return h('p', {
+    className: cx('gds-dialog-desc', className),
+    id: ids?.descriptionId
+  },
+    children
+  )
+}
+
+function DialogContent(props: DialogPartProps): ReactElement {
+  const {
+    children,
+    className
+  } = props
+
+  return h('div', { className: cx('gds-dialog-body', className) }, children)
+}
+
+function DialogFooter(props: DialogFooterProps): ReactElement {
+  const {
+    children,
+    className
+  } = props
+  const { close } = React.useContext(DialogContext)
+
+  return h('footer', { className: cx('gds-dialog-foot', className) },
+    typeof children === 'function' ? children(close) : children
+  )
 }
 
 function DialogField(props: DialogSideProps, ref: ForwardedRef<OpenHandle>): ReactElement {
@@ -85,17 +165,15 @@ function DialogField(props: DialogSideProps, ref: ForwardedRef<OpenHandle>): Rea
     alert: isAlert,
     children,
     defaultOpen,
-    description,
-    footer,
+    label,
     open,
+    showClose: showCloseProp,
     side,
-    title,
     trigger,
     width,
     onClose: onCloseProp,
     onOpen: onOpenProp
   } = props
-  const t = useT()
   const autoId = useId()
   const [isOpen, setOpen] = useOpen({
     defaultOpen,
@@ -168,6 +246,21 @@ function DialogField(props: DialogSideProps, ref: ForwardedRef<OpenHandle>): Rea
   }
 
   const triggerElement = trigger as ReactElement<DialogTriggerProps> | undefined
+  const t = useT()
+  const shouldShowClose = showCloseProp ?? !isAlert
+  const through = [DialogHeader, DialogContent]
+  const hasTitle = Boolean(findPart(children, DialogTitle, through))
+  const hasDescription = Boolean(findPart(children, DialogDescription, through))
+
+  warnLooseParts('Dialog', children, [DialogHeader, DialogTitle, DialogDescription, DialogContent, DialogFooter])
+
+  if (!hasTitle && !label) {
+    warnOnce('Dialog:name', 'Dialog has no accessible name. Add a Dialog.Title or pass `label`.')
+  }
+  const ids = {
+    descriptionId: autoId + 'd',
+    titleId: autoId + 't'
+  }
 
   return h(React.Fragment, null,
     renderDialogTrigger(triggerElement, onOpen),
@@ -177,8 +270,9 @@ function DialogField(props: DialogSideProps, ref: ForwardedRef<OpenHandle>): Rea
     },
       h('div', {
         ref: panelRef,
-        'aria-describedby': description ? autoId + 'd' : undefined,
-        'aria-labelledby': autoId + 't',
+        'aria-describedby': hasDescription ? ids.descriptionId : undefined,
+        'aria-label': hasTitle ? undefined : label,
+        'aria-labelledby': hasTitle ? ids.titleId : undefined,
         'aria-modal': true,
         className: cx('gds-dialog', side && 'gds-sheet gds-sheet--' + side),
         role: isAlert ? 'alertdialog' : 'dialog',
@@ -186,37 +280,37 @@ function DialogField(props: DialogSideProps, ref: ForwardedRef<OpenHandle>): Rea
         tabIndex: -1,
         onKeyDown: onKey
       },
-        h('header', { className: 'gds-dialog-head' },
-          h('h2', {
-            className: 'gds-dialog-title',
-            id: autoId + 't'
-          },
-            title
-          ),
-          !isAlert && h('button', {
-            'aria-label': t('dialog.close'),
-            className: 'gds-btn gds-btn--ghost gds-btn--icon gds-dialog-x',
-            type: 'button',
-            onClick: onClose
-          },
-            h(Icon, { name: 'close' })
-          )
+        shouldShowClose && h('button', {
+          'aria-label': t('dialog.close'),
+          className: 'gds-btn gds-btn--ghost gds-btn--icon gds-dialog-x',
+          type: 'button',
+          onClick: onClose
+        },
+          h(Icon, { name: 'close' })
         ),
-        (description || children) && h('div', { className: 'gds-dialog-body' },
-          description && h('p', {
-            className: 'gds-dialog-desc',
-            id: autoId + 'd'
-          },
-            description
-          ),
-          children
-        ),
-        renderDialogFooter(footer, onClose)
+        h(DialogContext.Provider, { value: { close: onClose } },
+          h(PartIdsProvider, { ids }, children)
+        )
       )
     )
   )
 }
 
-const Dialog = React.forwardRef<OpenHandle, DialogSideProps>(DialogField)
+const DialogBase = React.forwardRef<OpenHandle, DialogSideProps>(DialogField)
 
-export { Dialog }
+const Dialog: DialogComponent = Object.assign(DialogBase, {
+  Content: DialogContent,
+  Description: DialogDescription,
+  Footer: DialogFooter,
+  Header: DialogHeader,
+  Title: DialogTitle
+})
+
+export {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
+}

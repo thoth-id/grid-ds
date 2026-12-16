@@ -21,6 +21,7 @@ import {
   formView
 } from '../../../core/src/forms'
 import type { FormEntry, FormHelpers, FormListener, FormRules, FormStore } from '../../../core/src/forms'
+import { isDev } from './dev'
 import { React, useEffect, useId, useRef, useState } from './react'
 
 export type {
@@ -44,12 +45,6 @@ export type {
   StandardSchemaV1Success,
   StandardSchemaV1Types
 } from '../../../core/src/forms'
-
-declare global {
-  interface Window {
-    __GRID_DEV?: boolean
-  }
-}
 
 export interface UseFieldOptions<T> {
   defaultValue?: T
@@ -115,23 +110,10 @@ type FormNode =
 const FormCtx = React.createContext<FormStore | null>(null)
 const FormScopeCtx = React.createContext<FormScope | null>(null)
 
-// Development builds of React freeze every element's props.
-// `window.__GRID_DEV` forces the answer, for tests.
-function isFormDev(): boolean {
-  const hasWindow = typeof window !== 'undefined'
-  const hasOverride = hasWindow && window.__GRID_DEV !== undefined
-
-  if (hasOverride) {
-    return Boolean(window.__GRID_DEV)
-  }
-
-  return Object.isFrozen(React.createElement('i', null).props)
-}
-
 function formWarn(store: FormStore, key: string, text: string): void {
-  const isDev = isFormDev()
+  const isDevBuild = isDev()
 
-  if (!isDev || store.warned[key]) {
+  if (!isDevBuild || store.warned[key]) {
     return
   }
 

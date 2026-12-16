@@ -242,7 +242,7 @@ window.__tests['input_pickers'] = async function () {
   var rqb = rq.querySelector('.gds-drop-browse');
   rqb.click(); await wait();
   is('file_required_button', [rqb.hasAttribute('required'), rqb.getAttribute('aria-required'), nclicks], [false, 'true', ['file']]);
-  var vb = mount(w, h(G.Input.File, { 'aria-label': 'V', variant: 'button', ref: vref, onFocus: function () {} }));
+  var vb = mount(w, h(G.Input.File, { 'aria-label': 'V', layout: 'button', ref: vref, onFocus: function () {} }));
   await wait();
   is('file_variant_ref', [vref.current === vb.querySelector('button.gds-btn'), vb.querySelector('button.gds-btn').tagName], [true, 'BUTTON']);
 

@@ -39,11 +39,15 @@ function TablePage() {
   function reset(fn) { return function (v) { fn(v); setPage(1); setSelected([]); }; }
   return h(G.AppShell, {
     height: '100vh',
-    header: h('strong', null, 'Acme'),
     sections: [{items: [{label: 'Dashboard', icon: 'home'}, {label: 'Orders', icon: 'inbox'}, {label: 'Members', icon: 'user', active: true}, {label: 'Reports', icon: 'chart'}]}, {label: 'Workspace', items: [{label: 'Settings', icon: 'settings'}]}],
     breadcrumb: [{label: 'Acme', href: '#'}, {label: 'Members'}]
   },
-    h(G.PageHeader, {title: 'Members', description: rows.length + ' people in this workspace.', actions: h(G.Button, {variant: 'primary', icon: 'plus'}, 'Invite member')}),
+    h(G.AppShell.Header, null, h('strong', null, 'Acme')),
+    h(G.AppShell.Content, null,
+    h(G.PageHeader, null,
+      h(G.PageHeader.Title, null, 'Members'),
+      h(G.PageHeader.Description, null, rows.length + ' people in this workspace.'),
+      h(G.PageHeader.Actions, null, h(G.Button, {variant: 'primary', icon: 'plus'}, 'Invite member'))),
     h('div', {className: 'gds-shell-page gds-shell-stack'},
       h('div', {className: 'tools'},
         h('div', {className: 'filters'}, h(G.Group, {label: 'Filters'},
@@ -56,10 +60,13 @@ function TablePage() {
         h('div', {className: 'bulk-actions'}, h(G.Button, {size: 'sm', icon: 'mail'}, 'Email'), h(G.Button, {size: 'sm', variant: 'primary', tone: 'danger', icon: 'delete'}, 'Remove'), h(G.Button, {size: 'sm', variant: 'ghost', onClick: function () { setSelected([]); }}, 'Clear'))),
       shown.length
         ? h(G.Table, {caption: 'Members', columns: cols, rows: shown, selectable: true, selected: selected, onSelectionChange: setSelected})
-        : h(G.EmptyState, {icon: 'search', title: 'No members found', description: 'Try another search or clear the filters to see everyone.', action: h(G.Button, {onClick: function () { setQ(''); setStatus('all'); setRole('all'); setForceEmpty(false); }}, 'Clear filters')}),
+        : h(G.EmptyState, {icon: 'search'},
+          h(G.EmptyState.Title, null, 'No members found'),
+          h(G.EmptyState.Description, null, 'Try another search or clear the filters to see everyone.'),
+          h(G.EmptyState.Actions, null, h(G.Button, {onClick: function () { setQ(''); setStatus('all'); setRole('all'); setForceEmpty(false); }}, 'Clear filters'))),
       shown.length > 0 && h('div', {className: 'foot'},
         h('span', {className: 'gds-text gds-muted gds-tnum'}, 'Showing ' + ((cur - 1) * PAGE + 1) + ' to ' + ((cur - 1) * PAGE + shown.length) + ' of ' + rows.length),
-        h(G.Pagination, {pageCount: count, page: cur, onPageChange: setPage}))));
+        h(G.Pagination, {pageCount: count, page: cur, onPageChange: setPage})))));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(TablePage));
 </script>

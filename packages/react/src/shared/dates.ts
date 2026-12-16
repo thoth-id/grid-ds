@@ -130,7 +130,7 @@ export interface SchedGridProps {
   workStart?: number
   onCreate?: (start: string, end: string, resourceId?: SchedId) => void
   onEventChange?: (event: SchedEvent, change: SchedChange) => void
-  onOpen?: (event: SchedEvent) => void
+  onSelect?: (event: SchedEvent) => void
   onSlotClick?: (start: string, resourceId?: SchedId) => void
 }
 
@@ -237,7 +237,7 @@ function SchedGrid(props: SchedGridProps): ReactElement {
     workStart,
     onCreate,
     onEventChange,
-    onOpen,
+    onSelect,
     onSlotClick
   } = props
   const t = useT()
@@ -380,7 +380,7 @@ function SchedGrid(props: SchedGridProps): ReactElement {
   }
 
   function openEvent(event: SchedEvent): void {
-    onOpen?.(event)
+    onSelect?.(event)
   }
 
   function getColumnRect(columnIndex: number): DOMRect {
@@ -999,10 +999,10 @@ function SchedGrid(props: SchedGridProps): ReactElement {
     hourRules
   )
   const rootStyle: CSSProperties & Record<`--${string}`, string | number> = {
-    '--sched-hour': hourPx + 'px',
-    '--sched-hours': range / 60,
-    '--sched-n': cols.length,
-    '--sched-slot': slotPx + 'px',
+    '--gds-sched-hour': hourPx + 'px',
+    '--gds-sched-hours': range / 60,
+    '--gds-sched-n': cols.length,
+    '--gds-sched-slot': slotPx + 'px',
     maxHeight: height
   }
 

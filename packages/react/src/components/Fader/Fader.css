@@ -4,25 +4,25 @@
 .gds-fader--v .gds-fader-body{align-items:flex-start;padding:7px 0}
 .gds-fader--h .gds-fader-body{flex-direction:column;padding:0 18px}
 .gds-fader-scale{position:relative;flex:none}
-.gds-fader--v .gds-fader-scale{width:30px;height:var(--len)}
-.gds-fader--h .gds-fader-scale{order:2;width:var(--len);height:18px}
+.gds-fader--v .gds-fader-scale{width:30px;height:var(--gds-len)}
+.gds-fader--h .gds-fader-scale{order:2;width:var(--gds-len);height:18px}
 .gds-fader-tick{position:absolute;display:flex;align-items:center;gap:3px;color:var(--gds-ink-muted);font:400 11px/12px var(--gds-font-mono);white-space:nowrap}
 .gds-fader-tick.is-zero{color:var(--gds-ink)}
 .gds-fader-tick i{display:block;width:4px;height:1px;background:var(--gds-line-strong)}
-.gds-fader--v .gds-fader-tick{right:0;bottom:var(--p);transform:translateY(50%)}
-.gds-fader--h .gds-fader-tick{top:0;left:var(--p);flex-direction:column-reverse;gap:2px;transform:translateX(-50%)}
+.gds-fader--v .gds-fader-tick{right:0;bottom:var(--gds-p);transform:translateY(50%)}
+.gds-fader--h .gds-fader-tick{top:0;left:var(--gds-p);flex-direction:column-reverse;gap:2px;transform:translateX(-50%)}
 .gds-fader--h .gds-fader-tick i{width:1px;height:4px}
 .gds-fader-track{position:relative;flex:none;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;outline:none}
-.gds-fader--v .gds-fader-track{width:24px;height:var(--len)}
-.gds-fader--h .gds-fader-track{order:1;width:var(--len);height:24px}
+.gds-fader--v .gds-fader-track{width:24px;height:var(--gds-len)}
+.gds-fader--h .gds-fader-track{order:1;width:var(--gds-len);height:24px}
 .gds-fader-track::before{content:"";position:absolute;box-sizing:border-box;border:1px solid var(--gds-line-strong);background:var(--gds-surface-pressed)}
 .gds-fader--v .gds-fader-track::before{left:10px;width:4px;top:0;bottom:0}
 .gds-fader--h .gds-fader-track::before{top:10px;height:4px;left:0;right:0}
 .gds-fader-cap{position:absolute;display:block;box-sizing:border-box;border:1px solid var(--gds-ink);background:var(--gds-bg);transition:background-color var(--gds-fast) var(--gds-ease)}
 .gds-fader-cap::after{content:"";position:absolute;background:var(--gds-ink)}
-.gds-fader--v .gds-fader-cap{left:0;width:24px;height:14px;bottom:calc(var(--p) - 7px)}
+.gds-fader--v .gds-fader-cap{left:0;width:24px;height:14px;bottom:calc(var(--gds-p) - 7px)}
 .gds-fader--v .gds-fader-cap::after{left:3px;right:3px;top:5px;height:2px}
-.gds-fader--h .gds-fader-cap{top:0;width:14px;height:24px;left:calc(var(--p) - 7px)}
+.gds-fader--h .gds-fader-cap{top:0;width:14px;height:24px;left:calc(var(--gds-p) - 7px)}
 .gds-fader--h .gds-fader-cap::after{top:3px;bottom:3px;left:5px;width:2px}
 .gds-fader-track:hover .gds-fader-cap{background:var(--gds-surface-hover)}
 .gds-fader-track:focus-visible .gds-fader-cap{outline:2px solid var(--gds-focus);outline-offset:1px}

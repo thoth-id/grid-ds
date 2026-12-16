@@ -195,7 +195,7 @@ function XYPad(props: XYPadProps): ReactElement {
   const textX = formatX(value.x)
   const textY = formatY(value.y)
   const text = `${nameX} ${textX}, ${nameY} ${textY}`
-  const style: XYPadVars = { '--s': `${size}px` }
+  const style: XYPadVars = { '--gds-s': `${size}px` }
 
   return h('div', {
     className: cx('gds-xy', isDisabled && 'is-disabled', className),

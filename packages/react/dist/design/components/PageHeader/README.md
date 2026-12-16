@@ -2,7 +2,7 @@
 
 Title block for a page: optional breadcrumb, `h1` title, description, actions on the right, optional tabs, and a `line` underneath.
 
-- `title`, `description`, `actions`: the text and buttons. Actions wrap under the title on narrow screens.
+- Parts as children: `PageHeader.Title`, `PageHeader.Description` and `PageHeader.Actions`. The title and description render in the order written; the actions sit at the end of the row whatever their place, and wrap under the title on narrow screens. Flat exports: `PageHeaderTitle`, `PageHeaderDescription`, `PageHeaderActions`. A part wrapped in your own component is not found.
 - `breadcrumb`: `Breadcrumb` items shown above the title.
 - `tabs`: `Tabs` props (`items`, `value`, `onValueChange`, `label`). The tab bar sits on the bottom line; render the panels yourself from `onValueChange`.
 

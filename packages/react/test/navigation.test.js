@@ -150,6 +150,29 @@ window.__tests['structure'] = async function () {
   d.body.dispatchEvent(new w.PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
   await wait();
   m.outside = openIdx();
+  var cbox = d.createElement('div'), croot = w.ReactDOM.createRoot(cbox), clog = [];
+  d.body.appendChild(cbox);
+  var cmenus = [{ label: 'A', value: 'a', items: [{ label: 'a1' }] }, { label: 'B', value: 'b', items: [{ label: 'b1' }] }];
+  var cshow = function (v) { croot.render(w.React.createElement(w.Grid.Menubar, { label: 'Controlled', value: v, menus: cmenus, onValueChange: function (x) { clog.push(x); } })); };
+  var ctrig = function () { return Array.prototype.slice.call(cbox.querySelectorAll('.gds-menubar-trigger')); };
+  var copen = function () { return ctrig().map(function (x) { return x.getAttribute('aria-expanded'); }).indexOf('true'); };
+  cshow('b');
+  await wait();
+  m.ctrlStart = copen();
+  ctrig()[0].click();
+  await wait();
+  m.ctrlHeld = [copen(), clog.join()];
+  cshow('a');
+  await wait();
+  m.ctrlFollows = [copen(), clog.join()];
+  d.body.dispatchEvent(new w.PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
+  await wait();
+  m.ctrlDismiss = [copen(), clog.join()];
+  cshow(null);
+  await wait();
+  m.ctrlClosed = [copen(), clog.length];
+  croot.unmount();
+  cbox.remove();
   out.menubar = m;
   } catch (e) { out.menubar = Object.assign(out.menubar || {}, { threw: e.message + ' @' + (e.stack || '').split('\n')[1] }); }
   try {
@@ -164,7 +187,7 @@ window.__tests['structure'] = async function () {
   li1.dispatchEvent(new w.PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
   await wait();
   n.hoverSwitch = tops()[1].getAttribute('aria-expanded') + '/' + tops()[0].getAttribute('aria-expanded');
-  n.cols = panel().getAttribute('data-cols');
+  n.cols = panel().getAttribute('data-gds-cols');
   li1.dispatchEvent(new w.PointerEvent('pointerout', { bubbles: true, pointerType: 'mouse', relatedTarget: d.body }));
   await wait(300);
   n.hoverClose = !panel();
@@ -261,5 +284,27 @@ window.__tests['structure'] = async function () {
   host.remove();
   out.toolbar = o;
   } catch (e) { out.toolbar = Object.assign(out.toolbar || {}, { threw: e.message + ' @' + (e.stack || '').split('\n')[1] }); }
+  return out;
+};
+
+window.__tests['commandEmpty'] = async function () {
+  var w = frame('Command'), d = w.document, G = w.Grid, h = w.React.createElement, out = {};
+  function expect(name, ok) { out[name] = !!ok; if (!ok) { throw new Error('commandEmpty: ' + name); } }
+  var groups = [{ items: [{ label: 'Open file' }] }];
+  var host = d.createElement('div');
+  d.body.appendChild(host);
+  var root = w.ReactDOM.createRoot(host);
+  root.render(h(G.Command, { groups: groups, defaultQuery: 'zzz', label: 'Default empty' }));
+  await new Promise(function (r) { setTimeout(r, 100); });
+  var text = host.querySelector('.gds-command-empty');
+  out.defaultText = text && text.textContent;
+  expect('defaultFromI18n', !!out.defaultText && out.defaultText === G.strings.en['command.empty']);
+  root.render(h(G.Command, { groups: groups, defaultQuery: 'zzz', label: 'Custom empty' }, h(G.Command.Empty, null, 'Nothing here')));
+  await new Promise(function (r) { setTimeout(r, 100); });
+  text = host.querySelector('.gds-command-empty');
+  out.customText = text && text.textContent;
+  expect('customReplacesDefault', out.customText === 'Nothing here');
+  root.unmount();
+  host.remove();
   return out;
 };

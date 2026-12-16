@@ -21,7 +21,7 @@ var items = [
   {label: 'Pricing', href: '#pricing', active: true},
   {label: 'Docs', href: '#docs'}];
 ReactDOM.createRoot(document.getElementById('root')).render(h('header', {className: 'head'},
-  h('div', {className: 'left'}, h('span', {className: 'logo'}, h('i'), 'Contaflow'), h(G.NavigationMenu, {label: 'Site', items: items, defaultOpen: 0})),
+  h('div', {className: 'left'}, h('span', {className: 'logo'}, h('i'), 'Contaflow'), h(G.NavigationMenu, {label: 'Site', items: items, defaultValue: '0'})),
   h('div', {className: 'right'}, h(G.Button, {variant: 'ghost', size: 'lg'}, 'Sign in'), h(G.Button, {variant: 'primary', size: 'lg'}, 'Start free, R$ 0'))));
 </script>
 </body>

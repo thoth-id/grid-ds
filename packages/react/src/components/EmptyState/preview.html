@@ -8,7 +8,10 @@
 <div id="root"></div>
 <script>
 var G = window.Grid, h = React.createElement;
-ReactDOM.createRoot(document.getElementById('root')).render(h(G.EmptyState, {icon: 'folder', title: 'No projects yet', description: 'Group your invoices and files in one place.', action: h(G.Button, {variant: 'primary', icon: 'plus'}, 'New project')}));
+ReactDOM.createRoot(document.getElementById('root')).render(h(G.EmptyState, {icon: 'folder'},
+  h(G.EmptyState.Title, null, 'No projects yet'),
+  h(G.EmptyState.Description, null, 'Group your invoices and files in one place.'),
+  h(G.EmptyState.Actions, null, h(G.Button, {variant: 'primary', icon: 'plus'}, 'New project'))));
 </script>
 </body>
 </html>

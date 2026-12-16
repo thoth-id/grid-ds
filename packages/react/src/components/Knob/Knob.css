@@ -1,7 +1,7 @@
-.gds-knob{display:inline-flex;flex-direction:column;align-items:center;gap:6px;--s:56px}
-.gds-knob--sm{--s:40px}
-.gds-knob--lg{--s:72px}
-.gds-knob-dial{width:var(--s);height:var(--s);box-sizing:border-box;cursor:ns-resize;touch-action:none;-webkit-user-select:none;user-select:none;outline:none}
+.gds-knob{display:inline-flex;flex-direction:column;align-items:center;gap:6px;--gds-s:56px}
+.gds-knob--sm{--gds-s:40px}
+.gds-knob--lg{--gds-s:72px}
+.gds-knob-dial{width:var(--gds-s);height:var(--gds-s);box-sizing:border-box;cursor:ns-resize;touch-action:none;-webkit-user-select:none;user-select:none;outline:none}
 .gds-knob-dial svg{display:block;width:100%;height:100%;overflow:visible}
 .gds-knob-body{fill:var(--gds-bg);stroke:var(--gds-line-strong);stroke-width:1;vector-effect:non-scaling-stroke;transition:fill var(--gds-fast) var(--gds-ease)}
 .gds-knob-dial:hover .gds-knob-body{fill:var(--gds-surface-hover)}

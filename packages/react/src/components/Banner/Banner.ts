@@ -3,7 +3,8 @@ import { cx } from '../../../../core/src/utils'
 import { IconButton } from '../IconButton/IconButton'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
-import { h, useState } from '../../shared/react'
+import { splitParts } from '../../shared/parts'
+import { React, h, useState } from '../../shared/react'
 import type { ReactElement, ReactNode } from 'react'
 
 export type BannerTone =
@@ -13,15 +14,25 @@ export type BannerTone =
   | 'warning'
 
 export interface BannerProps {
-  action?: ReactNode
+  /** `Banner.Title`, `Banner.Content` and `Banner.Actions`. The actions sit after the text, whatever their place. */
   children?: ReactNode
   className?: string
   dismissible?: boolean
   icon?: IconName
   sticky?: boolean
-  title?: ReactNode
   tone?: BannerTone
   onClose?: () => void
+}
+
+export interface BannerPartProps {
+  children?: ReactNode
+}
+
+export interface BannerComponent {
+  (props: BannerProps): ReactElement | null
+  Actions: (props: BannerPartProps) => ReactElement
+  Content: (props: BannerPartProps) => ReactElement
+  Title: (props: BannerPartProps) => ReactElement
 }
 
 const BANNER_ICON: Record<BannerTone, IconName> = {
@@ -31,15 +42,37 @@ const BANNER_ICON: Record<BannerTone, IconName> = {
   warning: 'warning'
 }
 
+function BannerTitle(props: BannerPartProps): ReactElement {
+  const {
+    children
+  } = props
+
+  return h('strong', { className: 'gds-banner-title' }, children)
+}
+
+function BannerContent(props: BannerPartProps): ReactElement {
+  const {
+    children
+  } = props
+
+  return h(React.Fragment, null, children)
+}
+
+function BannerActions(props: BannerPartProps): ReactElement {
+  const {
+    children
+  } = props
+
+  return h('div', { className: 'gds-banner-action' }, children)
+}
+
 function Banner(props: BannerProps): ReactElement | null {
   const {
-    action,
     children,
     className,
     dismissible,
     icon,
     sticky,
-    title,
     tone: toneProp,
     onClose
   } = props
@@ -49,6 +82,7 @@ function Banner(props: BannerProps): ReactElement | null {
   const isDanger = tone === 'danger'
   const isWarning = tone === 'warning'
   const isUrgent = isDanger || isWarning
+  const { parts: actions, rest } = splitParts(children, BannerActions)
 
   function onHide(): void {
     setHidden(true)
@@ -64,11 +98,8 @@ function Banner(props: BannerProps): ReactElement | null {
     role: isUrgent ? 'alert' : 'status'
   },
     h(Icon, { name: icon || BANNER_ICON[tone] }),
-    h('div', { className: 'gds-banner-text' },
-      title && h('strong', { className: 'gds-banner-title' }, title),
-      children
-    ),
-    action && h('div', { className: 'gds-banner-action' }, action),
+    h('div', { className: 'gds-banner-text' }, rest),
+    actions,
     dismissible && h(IconButton, {
       'aria-label': t('extras.banner.dismiss', 'Dismiss'),
       icon: 'close',
@@ -79,4 +110,15 @@ function Banner(props: BannerProps): ReactElement | null {
   )
 }
 
-export { Banner }
+const BannerExport: BannerComponent = Object.assign(Banner, {
+  Actions: BannerActions,
+  Content: BannerContent,
+  Title: BannerTitle
+})
+
+export {
+  BannerExport as Banner,
+  BannerActions,
+  BannerContent,
+  BannerTitle
+}

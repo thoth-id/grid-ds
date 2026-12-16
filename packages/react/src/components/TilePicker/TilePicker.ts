@@ -4,6 +4,7 @@ import { cx } from '../../../../core/src/utils'
 import { useControlled } from '../../shared/hooks'
 import { Icon } from '../../shared/icon'
 import { h, useEffect, useRef } from '../../shared/react'
+import type { Size } from '../../shared/types'
 import type {
   CSSProperties,
   FocusEvent as ReactFocusEvent,
@@ -29,7 +30,7 @@ interface TilePickerBase {
   items: TileItem[]
   label: string
   minWidth?: number
-  size?: 'sm' | 'md'
+  size?: Size
 }
 
 export interface TilePickerRadioProps extends TilePickerBase {
@@ -51,6 +52,8 @@ export type TilePickerProps = TilePickerRadioProps | TilePickerCheckboxProps
 type TileValue = string[] | string | undefined
 
 const TILE_PICKER_SELECTOR = '.gds-tile'
+const TILE_ICON_SIZE: Record<Size, number> = { sm: 20, md: 32, lg: 32 }
+const TILE_MIN_WIDTH: Record<Size, number> = { sm: 52, md: 160, lg: 80 }
 
 function isTileElement(target: EventTarget): target is Element {
   return target instanceof Element && target.matches(TILE_PICKER_SELECTOR)
@@ -64,7 +67,7 @@ function getTileValues(value: TileValue): string[] {
   return []
 }
 
-function renderTilePreview(item: TileItem, isSmall: boolean): ReactNode {
+function renderTilePreview(item: TileItem, size: Size | undefined): ReactNode {
   if (item.preview) {
     return item.preview
   }
@@ -80,7 +83,7 @@ function renderTilePreview(item: TileItem, isSmall: boolean): ReactNode {
   if (item.icon) {
     return h(Icon, {
       name: item.icon,
-      size: isSmall ? 20 : 32
+      size: TILE_ICON_SIZE[size ?? 'md']
     })
   }
 
@@ -99,7 +102,7 @@ function TilePicker(props: TilePickerProps): ReactElement {
   } = props
   const items = itemsProp || []
   const isMultiple = props.type === 'checkbox'
-  const isSmall = size === 'sm'
+  const isIconOnly = size === 'sm' || size === 'lg'
   const fallback = isMultiple ? [] : undefined
   const rootRef = useRef<HTMLDivElement>(null)
   const [value, setValue] = useControlled<TileValue>(
@@ -174,19 +177,19 @@ function TilePicker(props: TilePickerProps): ReactElement {
     return h('button', {
       key: item.value,
       'aria-checked': isChecked,
-      'aria-label': isSmall ? item.label : undefined,
+      'aria-label': isIconOnly ? item.label : undefined,
       className: cx('gds-tile', isChecked && 'is-on'),
       'data-v': item.value,
       disabled: item.disabled,
       role: isMultiple ? 'checkbox' : 'radio',
       tabIndex: -1,
-      title: isSmall ? item.label : undefined,
+      title: isIconOnly ? item.label : undefined,
       type: 'button',
       onClick
     },
       h('span', { className: 'gds-tile-pic' },
-        renderTilePreview(item, isSmall),
-        !isSmall && isChecked && h('span', {
+        renderTilePreview(item, size),
+        !isIconOnly && isChecked && h('span', {
           'aria-hidden': true,
           className: 'gds-tile-mark'
         },
@@ -196,7 +199,7 @@ function TilePicker(props: TilePickerProps): ReactElement {
           })
         )
       ),
-      !isSmall && h('span', { className: 'gds-tile-text' },
+      !isIconOnly && h('span', { className: 'gds-tile-text' },
         h('span', { className: 'gds-tile-title' },
           item.label
         ),
@@ -210,12 +213,12 @@ function TilePicker(props: TilePickerProps): ReactElement {
   if (columns) {
     style['--gds-cols'] = columns
   } else {
-    const fallbackWidth = isSmall ? 52 : 160
+    const fallbackWidth = TILE_MIN_WIDTH[size ?? 'md']
 
     style['--gds-min'] = `${minWidth || fallbackWidth}px`
   }
 
-  if (!isSmall) {
+  if (!isIconOnly) {
     style['--gds-aspect'] = aspect || '16/10'
   }
 
@@ -224,7 +227,7 @@ function TilePicker(props: TilePickerProps): ReactElement {
     'aria-label': label,
     className: cx(
       'gds-tiles',
-      isSmall && 'gds-tiles--sm',
+      isIconOnly && 'gds-tiles--icon',
       columns && 'has-cols',
       className
     ),

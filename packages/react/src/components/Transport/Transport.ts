@@ -8,6 +8,7 @@ import { useControlled } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
 import { h } from '../../shared/react'
+import type { Size } from '../../shared/types'
 import type { KeyboardEvent as ReactKeyboardEvent, ReactElement } from 'react'
 
 export type TransportControl =
@@ -16,10 +17,7 @@ export type TransportControl =
   | 'loop'
   | 'record'
 
-export type TransportSize =
-  | 'sm'
-  | 'md'
-  | 'lg'
+export type TransportSize = Size
 
 export interface TransportProps {
   className?: string

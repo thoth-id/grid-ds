@@ -5,7 +5,7 @@ A month of days as cells that share borders. Each day lists up to three events; 
 - `events`: same shape as WeekView. Timed events show their start time; all-day and multi-day events show on every day they cover.
 - `date`: any day of the month. `weekStart`: 0 (Sunday, default) to 6. `maxEvents`: events per day before "+N more" (default 3).
 - Today has a square outline. Days of the neighbouring months sit on `surface`.
-- `onDayClick(isoDate)` fires on the day number, for creating something on that day or going to its DayView. `onOpen(event)` fires on an event, in the cell or in the popover.
+- `onDayClick(isoDate)` fires on the day number, for creating something on that day or going to its DayView. `onSelect(event)` fires on an event, in the cell or in the popover.
 - `now`: the date that counts as today. Without it the clock is used.
 - `label` names the grid, `locale` is a BCP 47 tag (defaults to the `GridProvider` locale).
 - Keyboard: the day numbers are one tab stop; arrows move by day and week. Tab then reaches that day's events and its "+N more" button.

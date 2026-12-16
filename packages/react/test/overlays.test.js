@@ -27,17 +27,20 @@ window.__tests['dialog'] = async function () {
       h('aside', { id: 'dlg-pre' }),
       h('p', { id: 'dlg-plain' }, 'plain'),
       h(G.Dialog, {
-        title: 'Outer',
-        trigger: h('button', { id: 'dlg-trg', onClick: function () { clicks++; } }, 'Open'),
-        footer: h('button', { id: 'dlg-ok', type: 'button' }, 'OK')
+        trigger: h('button', { id: 'dlg-trg', onClick: function () { clicks++; } }, 'Open')
       },
-        h('details', null, h('summary', { id: 'dlg-sum' }, 'More'), 'x'),
-        h('div', { id: 'dlg-ce', contentEditable: 'true', suppressContentEditableWarning: true }, 'edit'),
-        h('div', { contentEditable: 'false' }, 'no'),
-        h('select', { disabled: true }, h('option', null, 'a')),
-        h('textarea', { disabled: true }),
-        h('span', { id: 'dlg-pos', tabIndex: 2 }, 'p'),
-        h(G.Dialog, { title: 'Inner', trigger: h('button', { id: 'dlg-inner-trg' }, 'Inner') }, h('input', { id: 'dlg-inner-in', 'aria-label': 'in' }))))));
+        h(G.Dialog.Header, null, h(G.Dialog.Title, null, 'Outer')),
+        h(G.Dialog.Content, null,
+          h('details', null, h('summary', { id: 'dlg-sum' }, 'More'), 'x'),
+          h('div', { id: 'dlg-ce', contentEditable: 'true', suppressContentEditableWarning: true }, 'edit'),
+          h('div', { contentEditable: 'false' }, 'no'),
+          h('select', { disabled: true }, h('option', null, 'a')),
+          h('textarea', { disabled: true }),
+          h('span', { id: 'dlg-pos', tabIndex: 2 }, 'p'),
+          h(G.Dialog, { trigger: h('button', { id: 'dlg-inner-trg' }, 'Inner') },
+            h(G.Dialog.Header, null, h(G.Dialog.Title, null, 'Inner')),
+            h(G.Dialog.Content, null, h('input', { id: 'dlg-inner-in', 'aria-label': 'in' })))),
+        h(G.Dialog.Footer, null, h('button', { id: 'dlg-ok', type: 'button' }, 'OK'))))));
   await k.wait(100);
   var trg = d.getElementById('dlg-trg'), pre = d.getElementById('dlg-pre'), plain = d.getElementById('dlg-plain');
   pre.inert = true;
@@ -92,12 +95,13 @@ window.__tests['dialog'] = async function () {
 
 window.__tests['dialogTrap'] = async function () {
   var k = overlaysKit(frame('Dialog')), d = k.d, h = k.h, G = k.G, out = {};
-  var m = k.mount(h(G.Dialog, { defaultOpen: true, alert: true, title: 'Trap' },
-    h('span', { id: 'trap-a', tabIndex: 0 }, 'a'),
-    h('iframe', { id: 'trap-frame', title: 'f' }),
-    h('select', { disabled: true }, h('option', null, 'x')),
-    h('textarea', { disabled: true }),
-    h('div', { contentEditable: 'false', tabIndex: -1 }, 'no')));
+  var m = k.mount(h(G.Dialog, { defaultOpen: true, alert: true, label: 'Trap' },
+    h(G.Dialog.Content, null,
+      h('span', { id: 'trap-a', tabIndex: 0 }, 'a'),
+      h('iframe', { id: 'trap-frame', title: 'f' }),
+      h('select', { disabled: true }, h('option', null, 'x')),
+      h('textarea', { disabled: true }),
+      h('div', { contentEditable: 'false', tabIndex: -1 }, 'no'))));
   await k.wait(100);
   var panel = d.querySelector('[role=alertdialog]'), a = d.getElementById('trap-a'), fr = d.getElementById('trap-frame');
   out.iframeIsLast = (function () { fr.focus(); var e = k.key(panel, 'Tab', false); return e.defaultPrevented && d.activeElement === a; })();
@@ -108,9 +112,11 @@ window.__tests['dialogTrap'] = async function () {
 
 window.__tests['dialogHidden'] = async function () {
   var k = overlaysKit(frame('Dialog')), d = k.d, h = k.h, G = k.G, out = {};
-  var m = k.mount(h(G.Dialog, { defaultOpen: true, title: 'Hidden' },
-    h('input', { id: 'hid-in', 'aria-label': 'in' }),
-    h(G.Accordion, { items: [{ value: 'a', title: 'Closed', content: h('button', { id: 'hid-btn' }, 'Inside') }] })));
+  var m = k.mount(h(G.Dialog, { defaultOpen: true },
+    h(G.Dialog.Header, null, h(G.Dialog.Title, null, 'Hidden')),
+    h(G.Dialog.Content, null,
+      h('input', { id: 'hid-in', 'aria-label': 'in' }),
+      h(G.Accordion, { items: [{ value: 'a', title: 'Closed', content: h('button', { id: 'hid-btn' }, 'Inside') }] }))));
   await k.wait(100);
   var dlgs = d.querySelectorAll('[role=dialog]'), panel = dlgs[dlgs.length - 1], x = panel.querySelector('.gds-dialog-x'), trig = panel.querySelector('.gds-acc-trigger');
   out.panelInert = d.getElementById('hid-btn').closest('[inert]') !== null;
@@ -128,7 +134,7 @@ window.__tests['dialogToaster'] = async function () {
   var k = overlaysKit(frame('Dialog')), d = k.d, h = k.h, G = k.G, out = {};
   var m = k.mount(h('div', null,
     h(G.Toaster, null),
-    h(G.Dialog, { defaultOpen: true, title: 'Toast' }, 'x')));
+    h(G.Dialog, { defaultOpen: true, label: 'Toast' }, h(G.Dialog.Content, null, 'x'))));
   await k.wait(100);
   G.toast({ title: 'Saved', duration: 400, action: { label: 'Undo', onClick: function () {} } });
   await k.wait(100);
@@ -140,7 +146,7 @@ window.__tests['dialogToaster'] = async function () {
   await k.wait();
   var n = k.mount(h('div', null,
     h('div', { id: 'dt-side' }, h('nav', { id: 'dt-nav' }, 'Nav'), h(G.Toaster, null)),
-    h('main', null, h(G.Dialog, { defaultOpen: true, title: 'Nested' }, 'x'))));
+    h('main', null, h(G.Dialog, { defaultOpen: true, label: 'Nested' }, h(G.Dialog.Content, null, 'x')))));
   await k.wait(100);
   var nested = d.querySelector('#dt-side .gds-toaster');
   out.nestedToasterNotInert = !!nested && !nested.closest('[inert]');
@@ -301,9 +307,9 @@ window.__tests['dialogRef'] = async function () {
   var k = overlaysKit(frame('Dialog')), d = k.d, h = k.h, G = k.G, out = {};
   var calls = [], ref = k.w.React.createRef();
   var m = k.mount(h('div', { id: 'dr-app' }, h(G.Dialog, {
-    ref: ref, title: 'By ref',
+    ref: ref, label: 'By ref',
     onOpen: function () { calls.push('open'); }, onClose: function () { calls.push('close'); }
-  }, 'x')));
+  }, h(G.Dialog.Content, null, 'x'))));
   var dlg = function () { return d.querySelector('#dr-app [role=dialog]'); };
   await k.wait(100);
   out.handleHasMethods = !!ref.current && typeof ref.current.open === 'function' && typeof ref.current.close === 'function';
@@ -452,5 +458,55 @@ window.__tests['notificationCenterRefClose'] = async function () {
   out.closes = !d.querySelector('#ncr-app [role=dialog]');
   out.focusBackOnBell = d.activeElement === bell();
   m.unmount();
+  return out;
+};
+
+window.__tests['dialogParts'] = async function () {
+  var k = overlaysKit(frame('Dialog')), d = k.d, h = k.h, G = k.G, out = {};
+  function expect(name, ok) { out[name] = !!ok; if (!ok) { throw new Error('dialogParts: ' + name); } }
+  var m = k.mount(h(G.Dialog, { defaultOpen: true, label: 'Fallback' },
+    h(G.Dialog.Header, null, h(G.Dialog.Title, null, 'Rename file')),
+    h(G.Dialog.Content, null, h(G.Dialog.Description, null, 'Pick a new name.'), h('input', { 'aria-label': 'Name' }))));
+  await k.wait(100);
+  var panel = m.host.querySelector('[role=dialog]'), title = m.host.querySelector('.gds-dialog-title'), desc = m.host.querySelector('.gds-dialog-desc');
+  expect('titleHasId', !!title && !!title.id);
+  expect('labelledbyIsTitle', panel.getAttribute('aria-labelledby') === title.id);
+  expect('describedbyIsDescription', !!desc && !!desc.id && panel.getAttribute('aria-describedby') === desc.id);
+  expect('titleTextIsName', title.textContent === 'Rename file');
+  expect('labelNotUsedWithTitle', !panel.hasAttribute('aria-label'));
+  m.unmount();
+
+  m = k.mount(h(G.Dialog, { defaultOpen: true, label: 'Plain dialog' }, h(G.Dialog.Content, null, 'x')));
+  await k.wait(100);
+  panel = m.host.querySelector('[role=dialog]');
+  expect('labelFallback', panel.getAttribute('aria-label') === 'Plain dialog' && !panel.hasAttribute('aria-labelledby'));
+  expect('noDescribedbyWithoutPart', !panel.hasAttribute('aria-describedby'));
+  expect('closeButtonWithoutHeader', !!panel.querySelector('.gds-dialog-x'));
+  m.unmount();
+
+  m = k.mount(h(G.Dialog, { defaultOpen: true, label: 'No X', showClose: false }, h(G.Dialog.Content, null, 'x')));
+  await k.wait(100);
+  expect('noCloseButtonWhenHidden', !m.host.querySelector('.gds-dialog-x'));
+  m.unmount();
+  return out;
+};
+
+window.__tests['partsWarnings'] = async function () {
+  var k = overlaysKit(frame('Dialog')), h = k.h, G = k.G, w = k.w, out = {};
+  function expect(name, ok) { out[name] = !!ok; if (!ok) { throw new Error('partsWarnings: ' + name); } }
+  var warns = [], saved = w.console.warn;
+  w.__GRID_DEV = true;
+  w.console.warn = function (text) { warns.push(String(text)); };
+  var m = k.mount(h('div', null,
+    h(G.Dialog, { defaultOpen: true }, h(G.Dialog.Content, null, 'x')),
+    h(G.AppShell, { sections: [] }, h(G.AppShell.Header, null, 'a'), h(G.AppShell.Header, null, 'b'), 'loose')));
+  await k.wait(100);
+  m.unmount();
+  w.console.warn = saved;
+  delete w.__GRID_DEV;
+  expect('namelessDialog', warns.some(function (t) { return t.indexOf('Dialog has no accessible name') >= 0; }));
+  expect('duplicateAppShell', warns.some(function (t) { return t.indexOf('AppShell uses only the first') >= 0; }));
+  expect('looseAppShell', warns.some(function (t) { return t.indexOf('AppShell only renders its parts') >= 0; }));
+  expect('onceEach', warns.length === 3);
   return out;
 };

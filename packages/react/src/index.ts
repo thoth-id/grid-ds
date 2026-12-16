@@ -8,19 +8,40 @@ export { pwa } from '../../core/src/pwa'
 export { Accordion } from './components/Accordion/Accordion'
 export { ActionSheet } from './components/ActionSheet/ActionSheet'
 export { Agenda } from './components/Agenda/Agenda'
-export { Alert } from './components/Alert/Alert'
+export { Alert, AlertActions, AlertContent, AlertTitle } from './components/Alert/Alert'
 export { AlertDialog } from './components/AlertDialog/AlertDialog'
 export { AppBar } from './components/AppBar/AppBar'
-export { AppShell } from './components/AppShell/AppShell'
+export {
+  AppShell,
+  AppShellActions,
+  AppShellContent,
+  AppShellFooter,
+  AppShellHeader,
+  AppShellSearch
+} from './components/AppShell/AppShell'
 export { Avatar } from './components/Avatar/Avatar'
 export { Badge } from './components/Badge/Badge'
-export { Banner } from './components/Banner/Banner'
+export { Banner, BannerActions, BannerContent, BannerTitle } from './components/Banner/Banner'
 export { BarChart } from './components/BarChart/BarChart'
-export { BottomSheet } from './components/BottomSheet/BottomSheet'
+export {
+  BottomSheet,
+  BottomSheetContent,
+  BottomSheetFooter,
+  BottomSheetHeader,
+  BottomSheetTitle
+} from './components/BottomSheet/BottomSheet'
 export { Breadcrumb } from './components/Breadcrumb/Breadcrumb'
 export { Button } from './components/Button/Button'
 export { CalendarBox as Calendar } from './components/Calendar/Calendar'
-export { Card } from './components/Card/Card'
+export {
+  Card,
+  CardActions,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle
+} from './components/Card/Card'
 export { CardGrid } from './components/CardGrid/CardGrid'
 export { Carousel } from './components/Carousel/Carousel'
 export { ChannelStrip } from './components/ChannelStrip/ChannelStrip'
@@ -28,14 +49,26 @@ export { ChatComposer } from './components/ChatComposer/ChatComposer'
 export { ChatMessage } from './components/ChatMessage/ChatMessage'
 export { ChatThread } from './components/ChatThread/ChatThread'
 export { CodeBlock } from './components/CodeBlock/CodeBlock'
-export { Command, CommandDialog } from './components/Command/Command'
+export { Command, CommandDialog, CommandEmpty } from './components/Command/Command'
 export { ContextMenu } from './components/ContextMenu/ContextMenu'
 export { DataList } from './components/DataList/DataList'
 export { DayView } from './components/DayView/DayView'
-export { Dialog } from './components/Dialog/Dialog'
+export {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle
+} from './components/Dialog/Dialog'
 export { DownloadButton } from './components/DownloadButton/DownloadButton'
 export { DropdownMenu } from './components/DropdownMenu/DropdownMenu'
-export { EmptyState } from './components/EmptyState/EmptyState'
+export {
+  EmptyState,
+  EmptyStateActions,
+  EmptyStateDescription,
+  EmptyStateTitle
+} from './components/EmptyState/EmptyState'
 export { Fader } from './components/Fader/Fader'
 export { FlowGraph } from './components/FlowGraph/FlowGraph'
 export { Form, createForm } from './components/Form/Form'
@@ -48,14 +81,14 @@ export { Input } from './components/Input/Input'
 export { InputCheckbox } from './components/InputCheckbox/InputCheckbox'
 export { InputChoice } from './components/InputChoice/InputChoice'
 export { InputColor } from './components/InputColor/InputColor'
-export { InputCombobox } from './components/InputCombobox/InputCombobox'
+export { InputCombobox, InputComboboxEmpty } from './components/InputCombobox/InputCombobox'
 export { InputDate } from './components/InputDate/InputDate'
 export { InputDateRange } from './components/InputDateRange/InputDateRange'
 export { InputEmail } from './components/InputEmail/InputEmail'
 export { InputFile } from './components/InputFile/InputFile'
 export { InputMask } from './components/InputMask/InputMask'
 export { defineMasks } from '../../core/src/masks'
-export { InputMultiSelect } from './components/InputMultiSelect/InputMultiSelect'
+export { InputMultiSelect, InputMultiSelectEmpty } from './components/InputMultiSelect/InputMultiSelect'
 export { InputNumber } from './components/InputNumber/InputNumber'
 export { InputOTP } from './components/InputOTP/InputOTP'
 export { InputPassword } from './components/InputPassword/InputPassword'
@@ -82,7 +115,12 @@ export { NotificationBell } from './components/NotificationBell/NotificationBell
 export { NotificationCenter } from './components/NotificationCenter/NotificationCenter'
 export { NotificationPrompt } from './components/NotificationPrompt/NotificationPrompt'
 export { Pad, PadGrid } from './components/Pad/Pad'
-export { PageHeader } from './components/PageHeader/PageHeader'
+export {
+  PageHeader,
+  PageHeaderActions,
+  PageHeaderDescription,
+  PageHeaderTitle
+} from './components/PageHeader/PageHeader'
 export { Pagination } from './components/Pagination/Pagination'
 export { PixPayment } from './components/PixPayment/PixPayment'
 export { pixCrc16, pixPayload } from '../../core/src/pix'
@@ -94,8 +132,15 @@ export { ScheduleToolbar } from './components/ScheduleToolbar/ScheduleToolbar'
 export { SegmentedControl } from './components/SegmentedControl/SegmentedControl'
 export { SendMatrix } from './components/SendMatrix/SendMatrix'
 export { Separator } from './components/Separator/Separator'
-export { Sheet } from './components/Sheet/Sheet'
-export { Sidebar } from './components/Sidebar/Sidebar'
+export {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle
+} from './components/Sheet/Sheet'
+export { Sidebar, SidebarFooter, SidebarHeader } from './components/Sidebar/Sidebar'
 export { Skeleton } from './components/Skeleton/Skeleton'
 export { Sortable } from './components/Sortable/Sortable'
 export { Sparkline } from './components/Sparkline/Sparkline'
@@ -104,7 +149,7 @@ export { Spinner } from './components/Spinner/Spinner'
 export { Stat } from './components/Stat/Stat'
 export { Stepper } from './components/Stepper/Stepper'
 export { TabBar } from './components/TabBar/TabBar'
-export { Table, TableToolbar } from './components/Table/Table'
+export { Table, TableEmpty, TableToolbar } from './components/Table/Table'
 export { Tabs } from './components/Tabs/Tabs'
 export { TilePicker } from './components/TilePicker/TilePicker'
 export { Timeline } from './components/Timeline/Timeline'
@@ -153,19 +198,35 @@ export type {
 export type { AccordionItem, AccordionProps } from './components/Accordion/Accordion'
 export type { ActionSheetAction, ActionSheetProps } from './components/ActionSheet/ActionSheet'
 export type { AgendaProps } from './components/Agenda/Agenda'
-export type { AlertProps, AlertRole } from './components/Alert/Alert'
+export type { AlertComponent, AlertPartProps, AlertProps, AlertRole } from './components/Alert/Alert'
 export type { AlertDialogProps } from './components/AlertDialog/AlertDialog'
 export type { AppBarAction, AppBarProps } from './components/AppBar/AppBar'
-export type { AppShellProps } from './components/AppShell/AppShell'
+export type {
+  AppShellComponent,
+  AppShellContentProps,
+  AppShellPartProps,
+  AppShellProps
+} from './components/AppShell/AppShell'
 export type { AvatarProps, AvatarSize } from './components/Avatar/Avatar'
 export type { BadgeProps } from './components/Badge/Badge'
-export type { BannerProps, BannerTone } from './components/Banner/Banner'
+export type { BannerComponent, BannerPartProps, BannerProps, BannerTone } from './components/Banner/Banner'
 export type { BarChartProps, BarSeries } from './components/BarChart/BarChart'
-export type { BottomSheetProps } from './components/BottomSheet/BottomSheet'
+export type {
+  BottomSheetComponent,
+  BottomSheetPartProps,
+  BottomSheetProps,
+  BottomSheetSlotProps
+} from './components/BottomSheet/BottomSheet'
 export type { BreadcrumbItem, BreadcrumbProps } from './components/Breadcrumb/Breadcrumb'
 export type { ButtonProps, ButtonSize, ButtonVariant } from './components/Button/Button'
 export type { CalendarProps, CalendarWeekStart } from './components/Calendar/Calendar'
-export type { CardProps } from './components/Card/Card'
+export type {
+  CardActionsProps,
+  CardComponent,
+  CardHeaderProps,
+  CardPartProps,
+  CardProps
+} from './components/Card/Card'
 export type { CardGridProps } from './components/CardGrid/CardGrid'
 export type { CarouselProps } from './components/Carousel/Carousel'
 export type { ChannelStripProps } from './components/ChannelStrip/ChannelStrip'
@@ -186,14 +247,32 @@ export type {
 } from './components/ChatMessage/ChatMessage'
 export type { ChatThreadContext, ChatThreadItem, ChatThreadProps } from './components/ChatThread/ChatThread'
 export type { CodeBlockProps } from './components/CodeBlock/CodeBlock'
-export type { CommandDialogProps, CommandGroup, CommandItem, CommandProps } from './components/Command/Command'
+export type {
+  CommandComponent,
+  CommandDialogProps,
+  CommandEmptyProps,
+  CommandGroup,
+  CommandItem,
+  CommandProps
+} from './components/Command/Command'
 export type { ContextMenuPosition, ContextMenuProps } from './components/ContextMenu/ContextMenu'
 export type { DataListItem, DataListProps } from './components/DataList/DataList'
 export type { DayViewProps } from './components/DayView/DayView'
-export type { DialogProps, DialogSide, DialogSideProps } from './components/Dialog/Dialog'
+export type {
+  DialogComponent,
+  DialogFooterProps,
+  DialogPartProps,
+  DialogProps,
+  DialogSide,
+  DialogSideProps
+} from './components/Dialog/Dialog'
 export type { DownloadButtonProps } from './components/DownloadButton/DownloadButton'
 export type { DropdownMenuProps } from './components/DropdownMenu/DropdownMenu'
-export type { EmptyStateProps } from './components/EmptyState/EmptyState'
+export type {
+  EmptyStateComponent,
+  EmptyStatePartProps,
+  EmptyStateProps
+} from './components/EmptyState/EmptyState'
 export type { FaderProps } from './components/Fader/Fader'
 export type {
   FlowColumn,
@@ -253,7 +332,11 @@ export type { InputNamespace, InputProps } from './components/Input/Input'
 export type { InputCheckboxProps } from './components/InputCheckbox/InputCheckbox'
 export type { InputChoiceOption, InputChoiceProps } from './components/InputChoice/InputChoice'
 export type { InputColorProps } from './components/InputColor/InputColor'
-export type { InputComboboxProps } from './components/InputCombobox/InputCombobox'
+export type {
+  InputComboboxComponent,
+  InputComboboxEmptyProps,
+  InputComboboxProps
+} from './components/InputCombobox/InputCombobox'
 export type { InputDateProps } from './components/InputDate/InputDate'
 export type { DateRange, DateRangePreset, InputDateRangeProps } from './components/InputDateRange/InputDateRange'
 export type { InputEmailProps } from './components/InputEmail/InputEmail'
@@ -268,7 +351,11 @@ export type {
 } from './components/InputFile/InputFile'
 export type { InputMaskName, InputMaskProps, Register, RegisteredMasks } from './components/InputMask/InputMask'
 export type { MaskDefinition } from '../../core/src/masks'
-export type { InputMultiSelectProps } from './components/InputMultiSelect/InputMultiSelect'
+export type {
+  InputMultiSelectComponent,
+  InputMultiSelectEmptyProps,
+  InputMultiSelectProps
+} from './components/InputMultiSelect/InputMultiSelect'
 export type { InputNumberProps } from './components/InputNumber/InputNumber'
 export type { InputOTPProps } from './components/InputOTP/InputOTP'
 export type { InputPasswordProps } from './components/InputPassword/InputPassword'
@@ -316,7 +403,11 @@ export type {
   NotificationPromptState
 } from './components/NotificationPrompt/NotificationPrompt'
 export type { PadGridProps, PadProps } from './components/Pad/Pad'
-export type { PageHeaderProps } from './components/PageHeader/PageHeader'
+export type {
+  PageHeaderComponent,
+  PageHeaderPartProps,
+  PageHeaderProps
+} from './components/PageHeader/PageHeader'
 export type { PaginationProps } from './components/Pagination/Pagination'
 export type { PixPaymentProps, PixPaymentStatus, PixPaymentTime } from './components/PixPayment/PixPayment'
 export type { PixPayloadArgs } from '../../core/src/pix'
@@ -335,8 +426,14 @@ export type {
   SendMatrixValue
 } from './components/SendMatrix/SendMatrix'
 export type { SeparatorProps } from './components/Separator/Separator'
-export type { SheetProps } from './components/Sheet/Sheet'
-export type { SidebarItem, SidebarProps, SidebarSection } from './components/Sidebar/Sidebar'
+export type { SheetComponent, SheetProps } from './components/Sheet/Sheet'
+export type {
+  SidebarComponent,
+  SidebarItem,
+  SidebarPartProps,
+  SidebarProps,
+  SidebarSection
+} from './components/Sidebar/Sidebar'
 export type { SkeletonProps } from './components/Skeleton/Skeleton'
 export type { SortableItem, SortableLayout, SortableProps } from './components/Sortable/Sortable'
 export type { ChartTone, SparklineProps } from './components/Sparkline/Sparkline'
@@ -349,7 +446,9 @@ export type {
   RowId,
   TableAlign,
   TableColumn,
+  TableComponent,
   TableContext,
+  TableEmptyProps,
   TableFilter,
   TableFilterValue,
   TableProps,
@@ -392,6 +491,6 @@ export type {
   InputTextProps
 } from './shared/input'
 export type { FieldProps } from './shared/field'
-export type { ActionTone, OpenHandle, Tone } from './shared/types'
+export type { ActionTone, OpenHandle, Size, Tone } from './shared/types'
 export type { MenuItem } from './shared/menu'
 export type { ChartThreshold } from './shared/charts'

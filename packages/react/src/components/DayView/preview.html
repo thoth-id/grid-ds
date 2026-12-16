@@ -45,7 +45,7 @@ function App() {
         setLast('change ' + ev.id + ' ' + c.start + ' ' + c.end + ' ' + c.resourceId);
         setEvents(events.map(function (x) { return x.id === ev.id ? Object.assign({}, x, {start: c.start, end: c.end, resourceId: c.resourceId}) : x; }));
       },
-      onOpen: function (ev) { setLast('open ' + ev.id); }
+      onSelect: function (ev) { setLast('open ' + ev.id); }
     })));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));

@@ -22,7 +22,7 @@ function Login() {
   return h('div', {className: 'wrap'}, h('div', {className: 'panel'},
     h('div', {className: 'head'}, h('strong', null, 'Acme'), h('h1', {className: 'gds-h1', style: {marginTop: 16}}, 'Sign in'), h('p', {className: 'gds-text gds-muted', style: {marginTop: 4}}, 'Use your work account to open the dashboard.')),
     h('form', {className: 'form', onSubmit: submit, noValidate: true},
-      failed && email && h(G.Alert, {tone: 'danger', title: 'Incorrect email or password'}, 'Check your details and try again, or reset your password.'),
+      failed && email && h(G.Alert, {tone: 'danger'}, h(G.Alert.Title, null, 'Incorrect email or password'), h(G.Alert.Content, null, 'Check your details and try again, or reset your password.')),
       h(G.InputEmail, {label: 'Email', placeholder: 'ana@acme.com.br', value: email, error: emailError, onValueChange: setEmail}),
       h(G.InputPassword, {label: 'Password', autoComplete: 'current-password', value: pw, onValueChange: setPw}),
       h('div', {className: 'row'}, h(G.InputCheckbox, {label: 'Remember me'}), h('a', {href: '#', className: 'gds-link gds-text'}, 'Forgot password?')),

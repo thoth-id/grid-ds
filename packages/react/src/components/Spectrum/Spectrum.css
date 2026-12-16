@@ -1,7 +1,7 @@
 .gds-spec{display:grid;grid-template-columns:34px 1fr;box-sizing:border-box;width:100%;padding-top:6px;color:var(--gds-ink-muted);font:400 11px/12px var(--gds-font-mono)}
-.gds-spec-y{position:relative;height:var(--h);margin-right:6px}
+.gds-spec-y{position:relative;height:var(--gds-height);margin-right:6px}
 .gds-spec-y span{position:absolute;right:0;transform:translateY(-50%);font-variant-numeric:tabular-nums}
-.gds-spec-plot{position:relative;box-sizing:border-box;height:var(--h);border:1px solid var(--gds-line);background:var(--gds-bg)}
+.gds-spec-plot{position:relative;box-sizing:border-box;height:var(--gds-height);border:1px solid var(--gds-line);background:var(--gds-bg)}
 .gds-spec-plot svg{display:block;width:100%;height:100%}
 .gds-spec-grid{stroke:var(--gds-line);stroke-width:1;vector-effect:non-scaling-stroke}
 .gds-spec-bar{fill:var(--gds-ink)}

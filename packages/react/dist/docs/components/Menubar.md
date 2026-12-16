@@ -9,17 +9,21 @@ Props:
 ```ts
 export interface MenubarProps {
   className?: string;
-  /** Index of the menu that starts open. */
-  defaultOpen?: number;
+  /** `value` of the menu that starts open. */
+  defaultValue?: string | null;
   label?: string;
   menus: MenubarMenu[];
+  /** `value` of the open menu, or `null` when all are closed. */
+  value?: string | null;
+  /** Runs when the user opens, switches or closes a menu. */
+  onValueChange?: (value: string | null) => void;
 }
 ```
 
 Row of menus such as File, Edit and View for desktop-style apps. It reuses the `DropdownMenu` list, so items are the same.
 
-- `menus`: `{label, items}`. `items` take `{label, onSelect?, icon?, shortcut?, tone?, disabled?}`, `{type: 'separator'}` or `{type: 'label', label}`. Shortcuts show on the right in mono text.
-- `label` names the bar. `defaultOpen` is the index of a menu that starts open.
+- `menus`: `{label, items, value?}`. `value` is a stable id and defaults to the index as a string. `items` take `{label, onSelect?, icon?, shortcut?, tone?, disabled?}`, `{type: 'separator'}` or `{type: 'label', label}`. Shortcuts show on the right in mono text.
+- `label` names the bar. `defaultValue` is the `value` of a menu that starts open. To keep the state in your app pass `value` (a menu's `value`, or `null` for none) with `onValueChange(value)`, which runs when the user opens, switches or closes a menu.
 - Click opens a menu; while one is open, hovering another name switches to it. Click outside or Esc closes.
 - Keyboard: Left and Right move between names, and between open menus; Down, Up, Enter or Space opens a menu on its first or last item; arrows, Home and End move inside it; Esc closes and returns focus to the name.
 - Only the first name is in the tab order.

@@ -4,7 +4,7 @@ import { useControlled } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
 import { React, h, useEffect, useId, useRef } from '../../shared/react'
-import type { ActionTone } from '../../shared/types'
+import type { ActionTone, Size } from '../../shared/types'
 import type {
   ButtonHTMLAttributes,
   KeyboardEvent as ReactKeyboardEvent,
@@ -19,10 +19,7 @@ export type HoldButtonHow =
   | 'latch'
   | 'press'
 
-export type HoldButtonSize =
-  | 'sm'
-  | 'md'
-  | 'lg'
+export type HoldButtonSize = Size
 
 export type HoldButtonVariant =
   | 'ghost'

@@ -640,11 +640,11 @@
       "import": "import { Table } from '@thoth-dev/grid-ds'",
       "props": [
         "caption",
+        "children",
         "className",
         "columns",
         "defaultSelected",
         "defaultSort",
-        "empty",
         "maxHeight",
         "resizable",
         "rows",
@@ -666,7 +666,7 @@
         "compact",
         "items",
         "label",
-        "limit"
+        "maxItems"
       ],
       "doc": "docs/components/Timeline.md"
     },
@@ -705,11 +705,9 @@
       "summary": "Inline message about the current page, with a square status icon.",
       "import": "import { Alert } from '@thoth-dev/grid-ds'",
       "props": [
-        "action",
         "children",
         "className",
         "role",
-        "title",
         "tone"
       ],
       "doc": "docs/components/Alert.md"
@@ -753,13 +751,11 @@
       "summary": "A page-wide notice at the top of a page or app.",
       "import": "import { Banner } from '@thoth-dev/grid-ds'",
       "props": [
-        "action",
         "children",
         "className",
         "dismissible",
         "icon",
         "sticky",
-        "title",
         "tone",
         "onClose"
       ],
@@ -771,11 +767,9 @@
       "summary": "What a list or page shows when it has nothing yet: a square icon, a title, one sentence and an action.",
       "import": "import { EmptyState } from '@thoth-dev/grid-ds'",
       "props": [
-        "action",
+        "children",
         "className",
-        "description",
-        "icon",
-        "title"
+        "icon"
       ],
       "doc": "docs/components/EmptyState.md"
     },
@@ -1053,16 +1047,12 @@
       "summary": "Page frame for the Product variant: a `Sidebar` on the left, a top bar and a scrolling content area.",
       "import": "import { AppShell } from '@thoth-dev/grid-ds'",
       "props": [
-        "actions",
         "breadcrumb",
         "children",
         "className",
-        "footer",
-        "header",
         "height",
         "label",
         "menuTitle",
-        "search",
         "sections"
       ],
       "doc": "docs/components/AppShell.md"
@@ -1070,16 +1060,12 @@
     {
       "name": "Card",
       "group": "Layout",
-      "summary": "Bordered container with optional header, body and footer, each split by `line`.",
+      "summary": "Bordered container with optional header, content and footer, each split by `line`.",
       "import": "import { Card } from '@thoth-dev/grid-ds'",
       "props": [
-        "actions",
         "children",
         "className",
-        "description",
-        "footer",
-        "headingLevel",
-        "title"
+        "headingLevel"
       ],
       "doc": "docs/components/Card.md"
     },
@@ -1114,12 +1100,10 @@
       "summary": "Title block for a page: optional breadcrumb, `h1` title, description, actions on the right, optional tabs, and a `line` underneath.",
       "import": "import { PageHeader } from '@thoth-dev/grid-ds'",
       "props": [
-        "actions",
         "breadcrumb",
+        "children",
         "className",
-        "description",
-        "tabs",
-        "title"
+        "tabs"
       ],
       "doc": "docs/components/PageHeader.md"
     },
@@ -1206,14 +1190,12 @@
         "contained",
         "defaultOpen",
         "defaultSnap",
-        "footer",
-        "hideClose",
         "label",
         "open",
         "padded",
+        "showClose",
         "snap",
         "snapPoints",
-        "title",
         "trigger",
         "onClose"
       ],
@@ -1231,7 +1213,7 @@
         "name",
         "platform",
         "storageKey",
-        "variant",
+        "layout",
         "onClose"
       ],
       "doc": "docs/components/InstallPrompt.md"
@@ -1290,9 +1272,9 @@
       "import": "import { Command } from '@thoth-dev/grid-ds'",
       "props": [
         "autoFocus",
+        "children",
         "className",
         "defaultQuery",
-        "emptyText",
         "groups",
         "label",
         "placeholder",
@@ -1307,9 +1289,11 @@
       "import": "import { Menubar } from '@thoth-dev/grid-ds'",
       "props": [
         "className",
-        "defaultOpen",
+        "defaultValue",
         "label",
-        "menus"
+        "menus",
+        "value",
+        "onValueChange"
       ],
       "doc": "docs/components/Menubar.md"
     },
@@ -1320,9 +1304,11 @@
       "import": "import { NavigationMenu } from '@thoth-dev/grid-ds'",
       "props": [
         "className",
-        "defaultOpen",
+        "defaultValue",
         "items",
-        "label"
+        "label",
+        "value",
+        "onValueChange"
       ],
       "doc": "docs/components/NavigationMenu.md"
     },
@@ -1349,9 +1335,8 @@
       "summary": "Left navigation column on `surface`, with sections, icons, counts, a header and a footer.",
       "import": "import { Sidebar } from '@thoth-dev/grid-ds'",
       "props": [
+        "children",
         "className",
-        "footer",
-        "header",
         "label",
         "sections"
       ],
@@ -1396,8 +1381,12 @@
         "alert",
         "children",
         "defaultOpen",
-        "description",
-        "footer"
+        "label",
+        "open",
+        "showClose",
+        "trigger",
+        "width",
+        "onClose"
       ],
       "doc": "docs/components/Dialog.md"
     },

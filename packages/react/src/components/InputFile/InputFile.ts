@@ -44,7 +44,7 @@ export interface InputFileOwnProps {
   /** Upload state per file, keyed by file name */
   progress?: Record<string, FileProgress>
   /** `dropzone` (default) or a compact button with the file name */
-  variant?: 'button' | 'dropzone'
+  layout?: 'button' | 'dropzone'
 }
 
 export interface InputFileSingleOwnProps extends InputFileOwnProps {
@@ -111,7 +111,7 @@ function InputFileField(
     progress: progressProp,
     required,
     value: controlledValue,
-    variant,
+    layout,
     onValueChange
   } = props
   const progress = progressProp || {}
@@ -125,7 +125,7 @@ function InputFileField(
   const [rejected, setRejected] = useState<string[]>([])
   const [isOver, setIsOver] = useState(false)
   const nativeRef = useRef<HTMLInputElement>(null)
-  const isCompact = variant === 'button'
+  const isCompact = layout === 'button'
   const filter = fileAccept(Array.isArray(accept) ? accept.slice() : undefined)
   const isFrozen = locked || disabled
 

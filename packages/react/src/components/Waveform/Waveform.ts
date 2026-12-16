@@ -393,7 +393,7 @@ function Waveform(props: WaveformProps): ReactElement {
     })
   }
 
-  const style: WaveformVars = { '--h': `${height}px` }
+  const style: WaveformVars = { '--gds-height': `${height}px` }
   const viewBox = `0 0 ${width} ${height}`
   const playedClip = `inset(0 ${100 - time / duration * 100}% 0 0)`
   const timeFull = audioTime(time, true, duration)

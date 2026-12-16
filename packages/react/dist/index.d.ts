@@ -145,11 +145,6 @@ interface StandardSchemaV1Types<Input = unknown, Output = Input> {
 /** What the form holds while editing (before parsing) */
 type StandardSchemaV1Input<S extends StandardSchemaV1> = NonNullable<S['~standard']['types']>['input'];
 type StandardSchemaV1Output<S extends StandardSchemaV1> = NonNullable<S['~standard']['types']>['output'];
-declare global {
-  interface Window {
-    __GRID_DEV?: boolean;
-  }
-}
 interface UseFieldOptions<T> {
   defaultValue?: T;
   id?: string;
@@ -206,17 +201,6 @@ interface PwaPushSubscription {
   expirationTime?: number | null;
   keys?: PwaPushKeys;
 }
-interface PwaInstallEvent extends Event {
-  prompt(): Promise<void>;
-  userChoice: Promise<{
-    outcome: 'accepted' | 'dismissed';
-  }>;
-}
-declare global {
-  interface WindowEventMap {
-    beforeinstallprompt: PwaInstallEvent;
-  }
-}
 export declare const pwa: {
   init(): void;
   isStandalone(): boolean;
@@ -255,6 +239,8 @@ interface AccordionSingleProps extends AccordionBaseProps {
 }
 type AccordionProps = AccordionMultipleProps | AccordionSingleProps;
 declare function Accordion(props: AccordionProps): ReactElement;
+/** Control size shared by Button, Input, Avatar, Knob, Spinner, Transport, HoldButton and TilePicker */
+type Size = 'sm' | 'md' | 'lg';
 /** Colour meaning of an action: only `danger` for what cannot be undone */
 type ActionTone = 'neutral' | 'danger';
 type Tone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
@@ -287,6 +273,9 @@ interface ActionSheetProps {
   onSelect?: (action: ActionSheetAction) => void;
 }
 declare const ActionSheet: React.ForwardRefExoticComponent<ActionSheetProps & React.RefAttributes<OpenHandle>>;
+interface PartElementProps {
+  children?: ReactNode;
+}
 type TableAlign = 'center' | 'left' | 'right';
 type RowId = string | number;
 type TableFilterValue = string | string[] | null;
@@ -313,11 +302,12 @@ interface TableSort {
 }
 interface TableProps<Row extends Record<string, unknown>> {
   caption?: string;
+  /** `Table.Empty` replaces the text shown when there are no rows. */
+  children?: ReactNode;
   className?: string;
   columns: TableColumn<Row>[];
   defaultSelected?: RowId[];
   defaultSort?: TableSort;
-  empty?: ReactNode;
   maxHeight?: number | string;
   resizable?: boolean;
   rows: Row[];
@@ -329,6 +319,14 @@ interface TableProps<Row extends Record<string, unknown>> {
   onColumnResize?: (key: string, width: number) => void;
   onSelectionChange?: (ids: RowId[]) => void;
 }
+interface TableEmptyProps {
+  children?: ReactNode;
+}
+interface TableComponent {
+  <Row extends Record<string, unknown>>(props: TableProps<Row>): ReactElement;
+  Empty: (props: TableEmptyProps) => ReactElement;
+}
+declare const TableEmpty: (props: PartElementProps) => ReactElement;
 interface TableFilter {
   disabled?: boolean;
   label: string;
@@ -352,8 +350,8 @@ interface TableToolbarProps {
   onFilterChange?: (value: TableFilterValue) => void;
   onSearchChange?: (value: string) => void;
 }
-declare function Table<Row extends Record<string, unknown>>(props: TableProps<Row>): ReactElement;
 declare function TableToolbar(props: TableToolbarProps): ReactElement;
+declare const TableExport: TableComponent;
 /** Local date and time: a Date, 'YYYY-MM-DD' or 'YYYY-MM-DDTHH:mm'. */
 type ScheduleDate = Date | string;
 type ScheduleSlot = 15 | 30 | 60;
@@ -421,7 +419,7 @@ interface ScheduleGridProps {
   /** An event was dragged or resized. Update `events` to keep it. */
   onEventChange?: (event: ScheduleEvent, change: ScheduleChange) => void;
   /** Click or Enter on an event. */
-  onOpen?: (event: ScheduleEvent) => void;
+  onSelect?: (event: ScheduleEvent) => void;
   /** Click on an empty slot. resourceId is the DayView column. */
   onSlotClick?: (start: string, resourceId?: RowId) => void;
 }
@@ -445,19 +443,30 @@ interface AgendaProps {
   /** Names for resourceId. */
   resources?: ScheduleResource[];
   onLoadMore?: () => void;
-  onOpen?: (event: ScheduleEvent) => void;
+  onSelect?: (event: ScheduleEvent) => void;
 }
 declare function Agenda(props: AgendaProps): ReactElement;
 type AlertRole = 'alert' | 'note' | 'status';
 interface AlertProps {
-  action?: ReactNode;
+  /** `Alert.Title`, `Alert.Content` and `Alert.Actions`. The actions sit at the end, whatever their place. */
   children?: ReactNode;
   className?: string;
   role?: AlertRole | null;
-  title?: ReactNode;
   tone?: Tone;
 }
-declare function Alert(props: AlertProps): ReactElement;
+interface AlertPartProps {
+  children?: ReactNode;
+}
+interface AlertComponent {
+  (props: AlertProps): ReactElement;
+  Actions: (props: AlertPartProps) => ReactElement;
+  Content: (props: AlertPartProps) => ReactElement;
+  Title: (props: AlertPartProps) => ReactElement;
+}
+declare function AlertTitle(props: AlertPartProps): ReactElement;
+declare function AlertContent(props: AlertPartProps): ReactElement;
+declare function AlertActions(props: AlertPartProps): ReactElement;
+declare const AlertExport: AlertComponent;
 interface AlertDialogProps {
   actionLabel?: string;
   cancelLabel?: string;
@@ -515,28 +524,58 @@ interface SidebarSection {
   label?: string;
 }
 interface SidebarProps {
+  /** `Sidebar.Header` above the sections and `Sidebar.Footer` below them. */
+  children?: ReactNode;
   className?: string;
-  footer?: ReactNode;
-  header?: ReactNode;
   label?: string;
   sections: SidebarSection[];
 }
-declare function Sidebar(props: SidebarProps): ReactElement;
+interface SidebarPartProps {
+  children?: ReactNode;
+}
+interface SidebarComponent {
+  (props: SidebarProps): ReactElement;
+  Footer: (props: SidebarPartProps) => ReactElement;
+  Header: (props: SidebarPartProps) => ReactElement;
+}
+declare function SidebarHeader(props: SidebarPartProps): ReactElement;
+declare function SidebarFooter(props: SidebarPartProps): ReactElement;
+declare const SidebarExport: SidebarComponent;
 interface AppShellProps {
-  actions?: ReactNode;
   breadcrumb?: BreadcrumbProps['items'];
+  /**
+   * `AppShell.Header` and `AppShell.Footer` fill the sidebar, `AppShell.Search` and `AppShell.Actions`
+   * fill the top bar, and `AppShell.Content` is the page.
+   */
   children?: ReactNode;
   className?: string;
-  footer?: ReactNode;
-  header?: ReactNode;
   height?: number | string;
   label?: string;
   menuTitle?: string;
-  search?: ReactNode;
   sections: SidebarProps['sections'];
 }
-declare function AppShell(props: AppShellProps): ReactElement;
-type AvatarSize = 'sm' | 'md' | 'lg';
+interface AppShellPartProps {
+  children?: ReactNode;
+}
+interface AppShellContentProps {
+  children?: ReactNode;
+  className?: string;
+}
+interface AppShellComponent {
+  (props: AppShellProps): ReactElement;
+  Actions: (props: AppShellPartProps) => ReactElement;
+  Content: (props: AppShellContentProps) => ReactElement;
+  Footer: (props: AppShellPartProps) => ReactElement;
+  Header: (props: AppShellPartProps) => ReactElement;
+  Search: (props: AppShellPartProps) => ReactElement;
+}
+declare const AppShellHeader: (props: PartElementProps) => ReactElement;
+declare const AppShellFooter: (props: PartElementProps) => ReactElement;
+declare const AppShellSearch: (props: PartElementProps) => ReactElement;
+declare const AppShellActions: (props: PartElementProps) => ReactElement;
+declare function AppShellContent(props: AppShellContentProps): ReactElement;
+declare const AppShellExport: AppShellComponent;
+type AvatarSize = Size;
 interface AvatarProps {
   className?: string;
   name?: string;
@@ -553,17 +592,28 @@ interface BadgeProps {
 declare function Badge(props: BadgeProps): ReactElement;
 type BannerTone = 'danger' | 'info' | 'neutral' | 'warning';
 interface BannerProps {
-  action?: ReactNode;
+  /** `Banner.Title`, `Banner.Content` and `Banner.Actions`. The actions sit after the text, whatever their place. */
   children?: ReactNode;
   className?: string;
   dismissible?: boolean;
   icon?: IconName;
   sticky?: boolean;
-  title?: ReactNode;
   tone?: BannerTone;
   onClose?: () => void;
 }
-declare function Banner(props: BannerProps): ReactElement | null;
+interface BannerPartProps {
+  children?: ReactNode;
+}
+interface BannerComponent {
+  (props: BannerProps): ReactElement | null;
+  Actions: (props: BannerPartProps) => ReactElement;
+  Content: (props: BannerPartProps) => ReactElement;
+  Title: (props: BannerPartProps) => ReactElement;
+}
+declare function BannerTitle(props: BannerPartProps): ReactElement;
+declare function BannerContent(props: BannerPartProps): ReactElement;
+declare function BannerActions(props: BannerPartProps): ReactElement;
+declare const BannerExport: BannerComponent;
 type ChartThresholdTone = 'danger' | 'success' | 'warning';
 interface ChartThreshold {
   label?: string;
@@ -591,29 +641,46 @@ interface BarChartProps {
 }
 declare function BarChart(props: BarChartProps): ReactElement;
 interface BottomSheetProps {
-  children?: BottomSheetSlot;
+  /** `BottomSheet.Header`, `.Content` and `.Footer`. The header always sits under the grab handle. */
+  children?: ReactNode;
   className?: string;
   contained?: boolean;
   defaultOpen?: boolean;
   defaultSnap?: number;
-  footer?: BottomSheetSlot;
-  hideClose?: boolean;
+  /** Accessible name when there is no `BottomSheet.Title`. */
   label?: string;
   /** Controlled state. The sheet asks to change it through `onOpen` and `onClose`. */
   open?: boolean;
-  /** Adds padding to the body. */
+  /** Adds padding to the content. */
   padded?: boolean;
+  /** Shows the close button in the header. Defaults to true. */
+  showClose?: boolean;
   snap?: number;
   snapPoints?: Array<string | number>;
-  title?: string;
   trigger?: ReactElement;
   onClose?: () => void;
   onOpen?: () => void;
   onSnapChange?: (index: number) => void;
 }
-type BottomSheetSlot = ReactNode | ((close: () => void) => ReactNode);
-declare const BottomSheet: React.ForwardRefExoticComponent<BottomSheetProps & React.RefAttributes<OpenHandle>>;
-type ButtonSize = 'sm' | 'md' | 'lg';
+interface BottomSheetPartProps {
+  children?: ReactNode;
+}
+interface BottomSheetSlotProps {
+  /** A function receives `close`. */
+  children?: ReactNode | ((close: () => void) => ReactNode);
+}
+interface BottomSheetComponent extends ForwardRefExoticComponent<BottomSheetProps & RefAttributes<OpenHandle>> {
+  Content: (props: BottomSheetSlotProps) => ReactElement;
+  Footer: (props: BottomSheetSlotProps) => ReactElement;
+  Header: (props: BottomSheetPartProps) => ReactElement;
+  Title: (props: BottomSheetPartProps) => ReactElement;
+}
+declare function BottomSheetHeader(props: BottomSheetPartProps): ReactElement;
+declare function BottomSheetTitle(props: BottomSheetPartProps): ReactElement;
+declare function BottomSheetContent(props: BottomSheetSlotProps): ReactElement;
+declare function BottomSheetFooter(props: BottomSheetSlotProps): ReactElement;
+declare const BottomSheet: BottomSheetComponent;
+type ButtonSize = Size;
 type ButtonVariant = 'ghost' | 'primary' | 'secondary';
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon?: IconName;
@@ -638,16 +705,40 @@ interface CalendarProps {
 }
 declare function CalendarBox(props: CalendarProps): ReactElement;
 interface CardProps {
-  actions?: ReactNode;
+  /** `Card.Header`, `Card.Content` and `Card.Footer`, rendered in the order written. */
   children?: ReactNode;
   className?: string;
-  description?: ReactNode;
-  footer?: ReactNode;
-  /** Heading level of the title, 2 to 6. Defaults to 3. */
+  /** Heading level of `Card.Title`, 2 to 6. Defaults to 3. */
   headingLevel?: 2 | 3 | 4 | 5 | 6;
-  title?: ReactNode;
 }
-declare function Card(props: CardProps): ReactElement;
+interface CardPartProps {
+  children?: ReactNode;
+  className?: string;
+}
+interface CardHeaderProps {
+  /** `Card.Title` and `Card.Description`, plus `Card.Actions` at the end of the row. */
+  children?: ReactNode;
+  className?: string;
+}
+interface CardActionsProps {
+  children?: ReactNode;
+}
+interface CardComponent {
+  (props: CardProps): ReactElement;
+  Actions: (props: CardActionsProps) => ReactElement;
+  Content: (props: CardPartProps) => ReactElement;
+  Description: (props: CardPartProps) => ReactElement;
+  Footer: (props: CardPartProps) => ReactElement;
+  Header: (props: CardHeaderProps) => ReactElement;
+  Title: (props: CardPartProps) => ReactElement;
+}
+declare function CardActions(props: CardActionsProps): ReactElement;
+declare function CardHeader(props: CardHeaderProps): ReactElement;
+declare function CardTitle(props: CardPartProps): ReactElement;
+declare function CardDescription(props: CardPartProps): ReactElement;
+declare function CardContent(props: CardPartProps): ReactElement;
+declare function CardFooter(props: CardPartProps): ReactElement;
+declare const CardExport: CardComponent;
 interface CardGridProps {
   children?: ReactNode;
   className?: string;
@@ -826,9 +917,10 @@ interface CommandGroup {
 }
 interface CommandProps {
   autoFocus?: boolean;
+  /** `Command.Empty` replaces the text shown when nothing matches. */
+  children?: ReactNode;
   className?: string;
   defaultQuery?: string;
-  emptyText?: string;
   groups: CommandGroup[];
   label?: string;
   placeholder?: string;
@@ -845,8 +937,16 @@ interface CommandDialogProps extends CommandProps {
 interface CommandContentProps extends CommandProps {
   onClose?: () => void;
 }
-declare function Command(props: CommandContentProps): ReactElement;
+interface CommandEmptyProps {
+  children?: ReactNode;
+}
+interface CommandComponent {
+  (props: CommandContentProps): ReactElement;
+  Empty: (props: CommandEmptyProps) => ReactElement;
+}
+declare const CommandEmpty: (props: PartElementProps) => ReactElement;
 declare const CommandDialog: React.ForwardRefExoticComponent<CommandDialogProps & React.RefAttributes<OpenHandle>>;
+declare const CommandExport: CommandComponent;
 interface MenuAction {
   disabled?: boolean;
   icon?: IconName;
@@ -893,13 +993,15 @@ declare function DayView(props: DayViewProps): ReactElement;
 type DialogSide = 'bottom' | 'left' | 'right';
 interface DialogProps {
   alert?: boolean;
+  /** `Dialog.Header`, `.Content` and `.Footer`, rendered in the order written. */
   children?: ReactNode;
   defaultOpen?: boolean;
-  description?: ReactNode;
-  footer?: ReactNode | ((close: () => void) => ReactNode);
+  /** Accessible name when there is no `Dialog.Title`. */
+  label?: string;
   /** Controlled state. The dialog asks to change it through `onOpen` and `onClose`. */
   open?: boolean;
-  title: ReactNode;
+  /** Shows the close button in the corner. Defaults to true, and to false for an `alert` dialog. */
+  showClose?: boolean;
   trigger?: ReactElement;
   width?: number | string;
   onClose?: () => void;
@@ -908,7 +1010,28 @@ interface DialogProps {
 interface DialogSideProps extends DialogProps {
   side?: DialogSide;
 }
-declare const Dialog: React.ForwardRefExoticComponent<DialogSideProps & React.RefAttributes<OpenHandle>>;
+interface DialogPartProps {
+  children?: ReactNode;
+  className?: string;
+}
+interface DialogFooterProps {
+  /** A function receives `close`. */
+  children?: ReactNode | ((close: () => void) => ReactNode);
+  className?: string;
+}
+interface DialogComponent extends ForwardRefExoticComponent<DialogSideProps & RefAttributes<OpenHandle>> {
+  Content: (props: DialogPartProps) => ReactElement;
+  Description: (props: DialogPartProps) => ReactElement;
+  Footer: (props: DialogFooterProps) => ReactElement;
+  Header: (props: DialogPartProps) => ReactElement;
+  Title: (props: DialogPartProps) => ReactElement;
+}
+declare function DialogHeader(props: DialogPartProps): ReactElement;
+declare function DialogTitle(props: DialogPartProps): ReactElement;
+declare function DialogDescription(props: DialogPartProps): ReactElement;
+declare function DialogContent(props: DialogPartProps): ReactElement;
+declare function DialogFooter(props: DialogFooterProps): ReactElement;
+declare const Dialog: DialogComponent;
 interface DownloadButtonProps {
   /** Idle label, default "Download" */
   children?: ReactNode;
@@ -949,13 +1072,24 @@ interface DropdownMenuProps {
 }
 declare const DropdownMenu: React.ForwardRefExoticComponent<DropdownMenuProps & React.RefAttributes<OpenHandle>>;
 interface EmptyStateProps {
-  action?: ReactNode;
+  /** `EmptyState.Title`, `EmptyState.Description` and `EmptyState.Actions`, rendered in the order written. */
+  children?: ReactNode;
   className?: string;
-  description?: ReactNode;
   icon?: IconName;
-  title: ReactNode;
 }
-declare function EmptyState(props: EmptyStateProps): ReactElement;
+interface EmptyStatePartProps {
+  children?: ReactNode;
+}
+interface EmptyStateComponent {
+  (props: EmptyStateProps): ReactElement;
+  Actions: (props: EmptyStatePartProps) => ReactElement;
+  Description: (props: EmptyStatePartProps) => ReactElement;
+  Title: (props: EmptyStatePartProps) => ReactElement;
+}
+declare function EmptyStateTitle(props: EmptyStatePartProps): ReactElement;
+declare function EmptyStateDescription(props: EmptyStatePartProps): ReactElement;
+declare function EmptyStateActions(props: EmptyStatePartProps): ReactElement;
+declare const EmptyStateExport: EmptyStateComponent;
 type FaderMeterOmittedKey = 'length' | 'orientation' | 'value';
 type FaderMeterOptions = Omit<MeterProps, FaderMeterOmittedKey>;
 interface FaderProps {
@@ -1034,7 +1168,7 @@ interface FieldProps extends FieldTexts {
   id?: string;
   style?: CSSProperties;
 }
-type InputSize = 'sm' | 'md' | 'lg';
+type InputSize = Size;
 /** Props every Input variation takes at the top level. `V` is the value type, `E` the native element. */
 interface InputCommonProps<V, E extends HTMLElement> extends FieldTexts {
   'aria-label'?: string;
@@ -1166,12 +1300,12 @@ interface InputColorOwnProps extends InputAffixProps {
 type InputColorProps = InputBaseProps<string, HTMLButtonElement, InputColorOwnProps>;
 declare const InputColor: InputComponent<InputColorProps, HTMLButtonElement>;
 interface InputComboboxOwnProps extends InputAffixProps {
+  /** `Input.Combobox.Empty` replaces the text shown when the search finds nothing. */
+  children?: ReactNode;
   /** Opens the list at first render, for previews and docs */
   defaultOpen?: boolean;
   /** Search text at first render */
   defaultQuery?: string;
-  /** Shown when the search finds nothing. Default "No results" */
-  emptyText?: string;
   /** Controlled state. The list asks to change it through `onOpen` and `onClose`. */
   open?: boolean;
   options: InputOption[];
@@ -1179,7 +1313,14 @@ interface InputComboboxOwnProps extends InputAffixProps {
   onOpen?: () => void;
 }
 type InputComboboxProps = InputBaseProps<string | null, HTMLInputElement, InputComboboxOwnProps, InputTextNative>;
-declare const InputCombobox: InputComponent<InputComboboxProps, HTMLInputElement>;
+interface InputComboboxEmptyProps {
+  children?: ReactNode;
+}
+interface InputComboboxComponent extends InputComponent<InputComboboxProps, HTMLInputElement> {
+  Empty: (props: InputComboboxEmptyProps) => ReactElement;
+}
+declare const InputComboboxEmpty: (props: PartElementProps) => ReactElement;
+declare const InputCombobox: InputComboboxComponent;
 interface InputDateOwnProps extends InputAffixProps {
   defaultOpen?: boolean;
   /** BCP 47 tag. Defaults to the GridProvider locale. */
@@ -1251,7 +1392,7 @@ interface InputFileOwnProps {
   /** Upload state per file, keyed by file name */
   progress?: Record<string, FileProgress>;
   /** `dropzone` (default) or a compact button with the file name */
-  variant?: 'button' | 'dropzone';
+  layout?: 'button' | 'dropzone';
 }
 interface InputFileSingleOwnProps extends InputFileOwnProps {
   multiple?: false;
@@ -1294,12 +1435,12 @@ interface InputMaskOwnProps extends InputAffixProps {
 type InputMaskProps = InputTextProps<HTMLInputElement, InputMaskOwnProps, InputTextNative>;
 declare const InputMask: InputComponent<InputMaskProps, HTMLInputElement>;
 interface InputMultiSelectOwnProps {
+  /** `Input.MultiSelect.Empty` replaces the text shown when the search finds nothing. */
+  children?: ReactNode;
   /** Let people add values that are not in `options` */
   creatable?: boolean;
   /** Opens the list at first render, for previews and docs */
   defaultOpen?: boolean;
-  /** Shown when the search finds nothing. Default "No results" */
-  emptyText?: string;
   /** Most values that can be selected */
   max?: number;
   /** Controlled state. The list asks to change it through `onOpen` and `onClose`. */
@@ -1309,7 +1450,14 @@ interface InputMultiSelectOwnProps {
   onOpen?: () => void;
 }
 type InputMultiSelectProps = InputBaseProps<string[], HTMLInputElement, InputMultiSelectOwnProps, InputTextNative>;
-declare const InputMultiSelect: InputComponent<InputMultiSelectProps, HTMLInputElement>;
+interface InputMultiSelectEmptyProps {
+  children?: ReactNode;
+}
+interface InputMultiSelectComponent extends InputComponent<InputMultiSelectProps, HTMLInputElement> {
+  Empty: (props: InputMultiSelectEmptyProps) => ReactElement;
+}
+declare const InputMultiSelectEmpty: (props: PartElementProps) => ReactElement;
+declare const InputMultiSelect: InputMultiSelectComponent;
 interface InputNumberOwnProps extends InputAffixProps {
   decrementLabel?: string;
   incrementLabel?: string;
@@ -1694,7 +1842,7 @@ interface GroupProps {
 }
 declare function Group(props: GroupProps): ReactElement;
 type HoldButtonHow = 'cancel' | 'hold' | 'latch' | 'press';
-type HoldButtonSize = 'sm' | 'md' | 'lg';
+type HoldButtonSize = Size;
 type HoldButtonVariant = 'ghost' | 'primary' | 'secondary';
 interface HoldButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'> {
   defaultPressed?: boolean;
@@ -1735,7 +1883,7 @@ interface InstallPromptProps {
   name?: string;
   platform?: PwaPlatform;
   storageKey?: string;
-  variant?: 'card' | 'sheet';
+  layout?: 'card' | 'sheet';
   onClose?: () => void;
   onInstall?: (outcome: PwaInstallOutcome) => void;
 }
@@ -1770,7 +1918,7 @@ interface KanbanProps<Item extends KanbanItem> {
   onColumnsChange?: (columns: KanbanColumn<Item>[], move: KanbanMove) => void;
 }
 declare function Kanban<Item extends KanbanItem>(props: KanbanProps<Item>): ReactElement;
-type KnobSize = 'sm' | 'md' | 'lg';
+type KnobSize = Size;
 interface KnobProps {
   'aria-label'?: string;
   bipolar?: boolean;
@@ -1831,13 +1979,19 @@ declare function List(props: ListProps): ReactElement;
 interface MenubarMenu {
   items: MenuItem[];
   label: string;
+  /** Stable id of the menu, for `value`. Defaults to its index as a string. */
+  value?: string;
 }
 interface MenubarProps {
   className?: string;
-  /** Index of the menu that starts open. */
-  defaultOpen?: number;
+  /** `value` of the menu that starts open. */
+  defaultValue?: string | null;
   label?: string;
   menus: MenubarMenu[];
+  /** `value` of the open menu, or `null` when all are closed. */
+  value?: string | null;
+  /** Runs when the user opens, switches or closes a menu. */
+  onValueChange?: (value: string | null) => void;
 }
 declare function Menubar(props: MenubarProps): ReactElement;
 interface MonthViewProps {
@@ -1853,7 +2007,7 @@ interface MonthViewProps {
   weekStart?: ScheduleWeekStart;
   /** Click on a day, with its ISO date. */
   onDayClick?: (date: string) => void;
-  onOpen?: (event: ScheduleEvent) => void;
+  onSelect?: (event: ScheduleEvent) => void;
 }
 declare function MonthView(props: MonthViewProps): ReactElement;
 interface NavigationLink {
@@ -1874,13 +2028,19 @@ interface NavigationItem {
   /** Items with links open a panel; items without are plain links. */
   links?: NavigationLink[];
   onClick?: MouseEventHandler<HTMLAnchorElement>;
+  /** Stable id of the item, for `value`. Defaults to its index as a string. */
+  value?: string;
 }
 interface NavigationMenuProps {
   className?: string;
-  /** Index of the item whose panel starts open. */
-  defaultOpen?: number;
+  /** `value` of the item whose panel starts open. */
+  defaultValue?: string | null;
   items: NavigationItem[];
   label?: string;
+  /** `value` of the item whose panel is open, or `null` when all are closed. */
+  value?: string | null;
+  /** Runs when the user opens, switches or closes a panel. */
+  onValueChange?: (value: string | null) => void;
 }
 declare function NavigationMenu(props: NavigationMenuProps): ReactElement;
 interface NotificationBellProps extends Omit<ButtonProps, 'icon' | 'loading' | 'children'> {
@@ -1982,14 +2142,25 @@ interface TabsProps {
 }
 declare function Tabs(props: TabsProps): ReactElement;
 interface PageHeaderProps {
-  actions?: ReactNode;
   breadcrumb?: BreadcrumbProps['items'];
+  /** `PageHeader.Title`, `PageHeader.Description` and `PageHeader.Actions`. The actions sit at the end of the row. */
+  children?: ReactNode;
   className?: string;
-  description?: ReactNode;
   tabs?: TabsProps;
-  title: ReactNode;
 }
-declare function PageHeader(props: PageHeaderProps): ReactElement;
+interface PageHeaderPartProps {
+  children?: ReactNode;
+}
+interface PageHeaderComponent {
+  (props: PageHeaderProps): ReactElement;
+  Actions: (props: PageHeaderPartProps) => ReactElement;
+  Description: (props: PageHeaderPartProps) => ReactElement;
+  Title: (props: PageHeaderPartProps) => ReactElement;
+}
+declare function PageHeaderTitle(props: PageHeaderPartProps): ReactElement;
+declare function PageHeaderDescription(props: PageHeaderPartProps): ReactElement;
+declare function PageHeaderActions(props: PageHeaderPartProps): ReactElement;
+declare const PageHeaderExport: PageHeaderComponent;
 interface PaginationProps {
   className?: string;
   defaultPage?: number;
@@ -2178,7 +2349,8 @@ declare function Separator(props: SeparatorProps): ReactElement;
 interface SheetProps extends DialogProps {
   side?: DialogSide;
 }
-declare const Sheet: React.ForwardRefExoticComponent<SheetProps & React.RefAttributes<OpenHandle>>;
+type SheetComponent = DialogComponent;
+declare const Sheet: SheetComponent;
 interface SkeletonProps {
   className?: string;
   height?: number | string;
@@ -2231,7 +2403,7 @@ interface SpectrumProps {
   sampleRate?: number;
 }
 declare function Spectrum(props: SpectrumProps): ReactElement;
-type SpinnerSize = 'sm' | 'md' | 'lg';
+type SpinnerSize = Size;
 interface SpinnerProps {
   className?: string;
   label?: string | null;
@@ -2308,7 +2480,7 @@ interface TilePickerBase {
   items: TileItem[];
   label: string;
   minWidth?: number;
-  size?: 'sm' | 'md';
+  size?: Size;
 }
 interface TilePickerRadioProps extends TilePickerBase {
   defaultValue?: string;
@@ -2339,7 +2511,7 @@ interface TimelineProps {
   compact?: boolean;
   items: TimelineItem[];
   label?: string;
-  limit?: number;
+  maxItems?: number;
 }
 declare function Timeline(props: TimelineProps): ReactElement;
 interface ToastAction {
@@ -2426,7 +2598,7 @@ interface TooltipProps {
 }
 declare const Tooltip: React.ForwardRefExoticComponent<TooltipProps & React.RefAttributes<OpenHandle>>;
 type TransportControl = 'back' | 'forward' | 'loop' | 'record';
-type TransportSize = 'sm' | 'md' | 'lg';
+type TransportSize = Size;
 interface TransportProps {
   className?: string;
   controls?: TransportControl[];
@@ -2523,4 +2695,4 @@ interface XYPadProps {
   onValueChange?: (value: XYValue) => void;
 }
 declare function XYPad(props: XYPadProps): ReactElement;
-export { Accordion, type AccordionItem, type AccordionProps, ActionSheet, type ActionSheetAction, type ActionSheetProps, type ActionTone, Agenda, type AgendaProps, Alert, AlertDialog, type AlertDialogProps, type AlertProps, type AlertRole, AppBar, type AppBarAction, type AppBarProps, AppShell, type AppShellProps, Avatar, type AvatarProps, type AvatarSize, Badge, type BadgeProps, Banner, type BannerProps, type BannerTone, BarChart, type BarChartProps, type BarSeries, BottomSheet, type BottomSheetProps, Breadcrumb, type BreadcrumbItem, type BreadcrumbProps, Button, type ButtonProps, type ButtonSize, type ButtonVariant, CalendarBox as Calendar, type CalendarProps, type CalendarWeekStart, Card, CardGrid, type CardGridProps, type CardProps, Carousel, type CarouselProps, ChannelStrip, type ChannelStripProps, type ChartThreshold, type ChartTone, type ChatAttachment, ChatComposerExport as ChatComposer, type ChatComposerActionContext, type ChatComposerActionProps, type ChatComposerComponent, type ChatComposerProps, type ChatComposerSlotProps, ChatMessageExport as ChatMessage, type ChatMessageActionsProps, type ChatMessageComponent, type ChatMessageData, type ChatMessageProps, type ChatStatus, ChatThread, type ChatThreadContext, type ChatThreadItem, type ChatThreadProps, CodeBlock, type CodeBlockProps, Command, CommandDialog, type CommandDialogProps, type CommandGroup, type CommandItem, type CommandProps, ContextMenu, type ContextMenuPosition, type ContextMenuProps, DataList, type DataListItem, type DataListProps, type DateRange, type DateRangePreset, DayView, type DayViewProps, Dialog, type DialogProps, type DialogSide, type DialogSideProps, DownloadButton, type DownloadButtonProps, DropdownMenu, type DropdownMenuProps, EmptyState, type EmptyStateProps, Fader, type FaderProps, type FieldProps, type FieldState, type FileProgress, type FileProgressStatus, type FlowColumn, type FlowEdge, type FlowEdgeStyle, FlowGraph, type FlowGraphProps, type FlowLegendItem, type FlowNode, type FlowTone, FormExport as Form, type FormComponent, type FormErrorProps, type FormGroupAt, type FormGroupNames, type FormHelpers, type FormInitial, type FormInput, type FormKit, type FormLeafJson, type FormLeafSchema, type FormLeafValue, type FormListAddState, type FormListAt, type FormListItem, type FormListNames, type FormListOf, type FormLooseComponent, type FormLooseList, type FormLooseScope, type FormLooseScoped, type FormNames, type FormParts, type FormProps, type FormResetProps, type FormRuleBound, type FormRuleEmail, type FormRuleMessage, type FormRuleOption, type FormRulePattern, type FormRules, type FormSchema, type FormSchemaJson, type FormScopeOf, type FormScoped, type FormServerErrors, type FormState, type FormSubmitProps, type FormTypeMap, type FormTypeName, type FormTyped, type FormValidateResult, type FormValueAt, type FormValues, type FormValuesOf, type FormatVars, GridProvider, type GridProviderProps, type GridStringKey, type GridStrings, type GridStringsInput, Group, type GroupProps, HoldButton, type HoldButtonHow, type HoldButtonProps, type HoldButtonSize, type HoldButtonVariant, HoverCard, type HoverCardProps, Icon, IconButton, type IconButtonProps, type IconName, type IconProps, Input, type InputAffixProps, type InputBaseProps, InputCheckbox, type InputCheckboxProps, InputChoice, type InputChoiceOption, type InputChoiceProps, InputColor, type InputColorProps, InputCombobox, type InputComboboxProps, type InputCommonProps, InputDate, type InputDateProps, InputDateRange, type InputDateRangeProps, InputEmail, type InputEmailProps, InputFile, type InputFileMultipleProps, type InputFileNative, type InputFileOwnProps, type InputFileProps, type InputFileSingleProps, InputMask, type InputMaskName, type InputMaskProps, InputMultiSelect, type InputMultiSelectProps, type InputNamespace, InputNumber, type InputNumberProps, InputOTP, type InputOTPProps, type InputOption, InputPassword, type InputPasswordProps, InputPhoto, type InputPhotoCamera, type InputPhotoCameraName, type InputPhotoNative, type InputPhotoOwnProps, type InputPhotoProps, type InputProps, InputRadio, type InputRadioProps, InputSearch, type InputSearchProps, InputSelect, type InputSelectListProps, type InputSelectNativeProps, type InputSelectProps, type InputSize, InputSlider, type InputSliderProps, InputSwitch, type InputSwitchProps, InputTel, type InputTelProps, InputTextArea, type InputTextAreaProps, type InputTextNative, type InputTextProps, InputTime, type InputTimeProps, InputUrl, type InputUrlProps, InstallPrompt, type InstallPromptProps, Kanban, type KanbanColumn, type KanbanItem, type KanbanMove, type KanbanPosition, type KanbanProps, Knob, type KnobProps, type KnobSize, LineChart, type LineChartProps, type LinePoint, type LineSeries, List, type ListItem, type ListProps, type MaskDefinition, type MenuItem, Menubar, type MenubarMenu, type MenubarProps, Meter, type MeterProps, type MeterValue, MonthView, type MonthViewProps, type NavigationItem, type NavigationLink, NavigationMenu, type NavigationMenuProps, NotificationBell, type NotificationBellProps, NotificationCenter, type NotificationCenterProps, type NotificationFilter, type NotificationId, type NotificationItem, NotificationPrompt, type NotificationPromptProps, type NotificationPromptState, type NotificationTime, type NotificationTone, type OpenHandle, Pad, PadGrid, type PadGridProps, type PadProps, PageHeader, type PageHeaderProps, Pagination, type PaginationProps, type PixPayloadArgs, PixPayment, type PixPaymentProps, type PixPaymentStatus, type PixPaymentTime, Popover, type PopoverProps, Progress, type ProgressProps, type ProgressTone, type PwaInstallOutcome, type PwaPermission, type PwaPlatform, type PwaPushOptions, type PwaPushSubscription, QrCode, type QrCodeProps, type Register, type RegisteredMasks, Resizable, ResizablePanel, type ResizablePanelProps, type ResizableProps, type RowId, type ScheduleChange, type ScheduleDate, type ScheduleEvent, type ScheduleGridProps, type ScheduleResource, type ScheduleSlot, ScheduleToolbar, type ScheduleToolbarProps, type ScheduleViewName, type ScheduleWeekStart, SegmentedControl, type SegmentedControlProps, SendMatrix, type SendMatrixCell, type SendMatrixColumn, type SendMatrixProps, type SendMatrixRow, type SendMatrixRowCells, type SendMatrixValue, Separator, type SeparatorProps, Sheet, type SheetProps, Sidebar, type SidebarItem, type SidebarProps, type SidebarSection, Skeleton, type SkeletonProps, Sortable, type SortableItem, type SortableLayout, type SortableProps, Sparkline, type SparklineProps, Spectrum, type SpectrumProps, Spinner, type SpinnerProps, type SpinnerSize, type StandardSchemaV1, type StandardSchemaV1Failure, type StandardSchemaV1Input, type StandardSchemaV1Issue, type StandardSchemaV1Output, type StandardSchemaV1PathSegment, type StandardSchemaV1Props, type StandardSchemaV1Result, type StandardSchemaV1Success, type StandardSchemaV1Types, Stat, type StatProps, type StatTrend, Stepper, type StepperProps, type StepperStep, TabBar, type TabBarItem, type TabBarProps, type TabItem, Table, type TableAlign, type TableColumn, type TableContext, type TableFilter, type TableFilterValue, type TableProps, type TableSort, TableToolbar, type TableToolbarProps, Tabs, type TabsProps, type TileItem, TilePicker, type TilePickerCheckboxProps, type TilePickerProps, type TilePickerRadioProps, Timeline, type TimelineItem, type TimelineProps, type TimelineStatus, type ToastFunction, type ToastOptions, Toaster, Toggle, ToggleGroup, type ToggleGroupProps, type ToggleItem, type ToggleProps, type Tone, Toolbar, type ToolbarProps, Tooltip, type TooltipProps, type Translate, Transport, type TransportControl, type TransportProps, type TransportSize, Tree, type TreeNode, type TreeProps, type UseFieldOptions, Waveform, type WaveformProps, type WaveformSelection, WeekView, type WeekViewProps, XYPad, type XYPadProps, type XYValue, gridFmt as fmt, gridStrings as strings, toast, useField, useForm };
+export { Accordion, type AccordionItem, type AccordionProps, ActionSheet, type ActionSheetAction, type ActionSheetProps, type ActionTone, Agenda, type AgendaProps, AlertExport as Alert, AlertActions, type AlertComponent, AlertContent, AlertDialog, type AlertDialogProps, type AlertPartProps, type AlertProps, type AlertRole, AlertTitle, AppBar, type AppBarAction, type AppBarProps, AppShellExport as AppShell, AppShellActions, type AppShellComponent, AppShellContent, type AppShellContentProps, AppShellFooter, AppShellHeader, type AppShellPartProps, type AppShellProps, AppShellSearch, Avatar, type AvatarProps, type AvatarSize, Badge, type BadgeProps, BannerExport as Banner, BannerActions, type BannerComponent, BannerContent, type BannerPartProps, type BannerProps, BannerTitle, type BannerTone, BarChart, type BarChartProps, type BarSeries, BottomSheet, type BottomSheetComponent, BottomSheetContent, BottomSheetFooter, BottomSheetHeader, type BottomSheetPartProps, type BottomSheetProps, type BottomSheetSlotProps, BottomSheetTitle, Breadcrumb, type BreadcrumbItem, type BreadcrumbProps, Button, type ButtonProps, type ButtonSize, type ButtonVariant, CalendarBox as Calendar, type CalendarProps, type CalendarWeekStart, CardExport as Card, CardActions, type CardActionsProps, type CardComponent, CardContent, CardDescription, CardFooter, CardGrid, type CardGridProps, CardHeader, type CardHeaderProps, type CardPartProps, type CardProps, CardTitle, Carousel, type CarouselProps, ChannelStrip, type ChannelStripProps, type ChartThreshold, type ChartTone, type ChatAttachment, ChatComposerExport as ChatComposer, type ChatComposerActionContext, type ChatComposerActionProps, type ChatComposerComponent, type ChatComposerProps, type ChatComposerSlotProps, ChatMessageExport as ChatMessage, type ChatMessageActionsProps, type ChatMessageComponent, type ChatMessageData, type ChatMessageProps, type ChatStatus, ChatThread, type ChatThreadContext, type ChatThreadItem, type ChatThreadProps, CodeBlock, type CodeBlockProps, CommandExport as Command, type CommandComponent, CommandDialog, type CommandDialogProps, CommandEmpty, type CommandEmptyProps, type CommandGroup, type CommandItem, type CommandProps, ContextMenu, type ContextMenuPosition, type ContextMenuProps, DataList, type DataListItem, type DataListProps, type DateRange, type DateRangePreset, DayView, type DayViewProps, Dialog, type DialogComponent, DialogContent, DialogContent as SheetContent, DialogDescription, DialogDescription as SheetDescription, DialogFooter, DialogFooter as SheetFooter, type DialogFooterProps, DialogHeader, DialogHeader as SheetHeader, type DialogPartProps, type DialogProps, type DialogSide, type DialogSideProps, DialogTitle, DialogTitle as SheetTitle, DownloadButton, type DownloadButtonProps, DropdownMenu, type DropdownMenuProps, EmptyStateExport as EmptyState, EmptyStateActions, type EmptyStateComponent, EmptyStateDescription, type EmptyStatePartProps, type EmptyStateProps, EmptyStateTitle, Fader, type FaderProps, type FieldProps, type FieldState, type FileProgress, type FileProgressStatus, type FlowColumn, type FlowEdge, type FlowEdgeStyle, FlowGraph, type FlowGraphProps, type FlowLegendItem, type FlowNode, type FlowTone, FormExport as Form, type FormComponent, type FormErrorProps, type FormGroupAt, type FormGroupNames, type FormHelpers, type FormInitial, type FormInput, type FormKit, type FormLeafJson, type FormLeafSchema, type FormLeafValue, type FormListAddState, type FormListAt, type FormListItem, type FormListNames, type FormListOf, type FormLooseComponent, type FormLooseList, type FormLooseScope, type FormLooseScoped, type FormNames, type FormParts, type FormProps, type FormResetProps, type FormRuleBound, type FormRuleEmail, type FormRuleMessage, type FormRuleOption, type FormRulePattern, type FormRules, type FormSchema, type FormSchemaJson, type FormScopeOf, type FormScoped, type FormServerErrors, type FormState, type FormSubmitProps, type FormTypeMap, type FormTypeName, type FormTyped, type FormValidateResult, type FormValueAt, type FormValues, type FormValuesOf, type FormatVars, GridProvider, type GridProviderProps, type GridStringKey, type GridStrings, type GridStringsInput, Group, type GroupProps, HoldButton, type HoldButtonHow, type HoldButtonProps, type HoldButtonSize, type HoldButtonVariant, HoverCard, type HoverCardProps, Icon, IconButton, type IconButtonProps, type IconName, type IconProps, Input, type InputAffixProps, type InputBaseProps, InputCheckbox, type InputCheckboxProps, InputChoice, type InputChoiceOption, type InputChoiceProps, InputColor, type InputColorProps, InputCombobox, type InputComboboxComponent, InputComboboxEmpty, type InputComboboxEmptyProps, type InputComboboxProps, type InputCommonProps, InputDate, type InputDateProps, InputDateRange, type InputDateRangeProps, InputEmail, type InputEmailProps, InputFile, type InputFileMultipleProps, type InputFileNative, type InputFileOwnProps, type InputFileProps, type InputFileSingleProps, InputMask, type InputMaskName, type InputMaskProps, InputMultiSelect, type InputMultiSelectComponent, InputMultiSelectEmpty, type InputMultiSelectEmptyProps, type InputMultiSelectProps, type InputNamespace, InputNumber, type InputNumberProps, InputOTP, type InputOTPProps, type InputOption, InputPassword, type InputPasswordProps, InputPhoto, type InputPhotoCamera, type InputPhotoCameraName, type InputPhotoNative, type InputPhotoOwnProps, type InputPhotoProps, type InputProps, InputRadio, type InputRadioProps, InputSearch, type InputSearchProps, InputSelect, type InputSelectListProps, type InputSelectNativeProps, type InputSelectProps, type InputSize, InputSlider, type InputSliderProps, InputSwitch, type InputSwitchProps, InputTel, type InputTelProps, InputTextArea, type InputTextAreaProps, type InputTextNative, type InputTextProps, InputTime, type InputTimeProps, InputUrl, type InputUrlProps, InstallPrompt, type InstallPromptProps, Kanban, type KanbanColumn, type KanbanItem, type KanbanMove, type KanbanPosition, type KanbanProps, Knob, type KnobProps, type KnobSize, LineChart, type LineChartProps, type LinePoint, type LineSeries, List, type ListItem, type ListProps, type MaskDefinition, type MenuItem, Menubar, type MenubarMenu, type MenubarProps, Meter, type MeterProps, type MeterValue, MonthView, type MonthViewProps, type NavigationItem, type NavigationLink, NavigationMenu, type NavigationMenuProps, NotificationBell, type NotificationBellProps, NotificationCenter, type NotificationCenterProps, type NotificationFilter, type NotificationId, type NotificationItem, NotificationPrompt, type NotificationPromptProps, type NotificationPromptState, type NotificationTime, type NotificationTone, type OpenHandle, Pad, PadGrid, type PadGridProps, type PadProps, PageHeaderExport as PageHeader, PageHeaderActions, type PageHeaderComponent, PageHeaderDescription, type PageHeaderPartProps, type PageHeaderProps, PageHeaderTitle, Pagination, type PaginationProps, type PixPayloadArgs, PixPayment, type PixPaymentProps, type PixPaymentStatus, type PixPaymentTime, Popover, type PopoverProps, Progress, type ProgressProps, type ProgressTone, type PwaInstallOutcome, type PwaPermission, type PwaPlatform, type PwaPushOptions, type PwaPushSubscription, QrCode, type QrCodeProps, type Register, type RegisteredMasks, Resizable, ResizablePanel, type ResizablePanelProps, type ResizableProps, type RowId, type ScheduleChange, type ScheduleDate, type ScheduleEvent, type ScheduleGridProps, type ScheduleResource, type ScheduleSlot, ScheduleToolbar, type ScheduleToolbarProps, type ScheduleViewName, type ScheduleWeekStart, SegmentedControl, type SegmentedControlProps, SendMatrix, type SendMatrixCell, type SendMatrixColumn, type SendMatrixProps, type SendMatrixRow, type SendMatrixRowCells, type SendMatrixValue, Separator, type SeparatorProps, Sheet, type SheetComponent, type SheetProps, SidebarExport as Sidebar, type SidebarComponent, SidebarFooter, SidebarHeader, type SidebarItem, type SidebarPartProps, type SidebarProps, type SidebarSection, type Size, Skeleton, type SkeletonProps, Sortable, type SortableItem, type SortableLayout, type SortableProps, Sparkline, type SparklineProps, Spectrum, type SpectrumProps, Spinner, type SpinnerProps, type SpinnerSize, type StandardSchemaV1, type StandardSchemaV1Failure, type StandardSchemaV1Input, type StandardSchemaV1Issue, type StandardSchemaV1Output, type StandardSchemaV1PathSegment, type StandardSchemaV1Props, type StandardSchemaV1Result, type StandardSchemaV1Success, type StandardSchemaV1Types, Stat, type StatProps, type StatTrend, Stepper, type StepperProps, type StepperStep, TabBar, type TabBarItem, type TabBarProps, type TabItem, TableExport as Table, type TableAlign, type TableColumn, type TableComponent, type TableContext, TableEmpty, type TableEmptyProps, type TableFilter, type TableFilterValue, type TableProps, type TableSort, TableToolbar, type TableToolbarProps, Tabs, type TabsProps, type TileItem, TilePicker, type TilePickerCheckboxProps, type TilePickerProps, type TilePickerRadioProps, Timeline, type TimelineItem, type TimelineProps, type TimelineStatus, type ToastFunction, type ToastOptions, Toaster, Toggle, ToggleGroup, type ToggleGroupProps, type ToggleItem, type ToggleProps, type Tone, Toolbar, type ToolbarProps, Tooltip, type TooltipProps, type Translate, Transport, type TransportControl, type TransportProps, type TransportSize, Tree, type TreeNode, type TreeProps, type UseFieldOptions, Waveform, type WaveformProps, type WaveformSelection, WeekView, type WeekViewProps, XYPad, type XYPadProps, type XYValue, gridFmt as fmt, gridStrings as strings, toast, useField, useForm };

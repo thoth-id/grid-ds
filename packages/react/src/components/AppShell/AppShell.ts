@@ -6,44 +6,86 @@ import { Sheet } from '../Sheet/Sheet'
 import { Sidebar } from '../Sidebar/Sidebar'
 import type { SidebarProps } from '../Sidebar/Sidebar'
 import { useT } from '../../shared/i18n'
+import { createPart, findPart, warnLooseParts } from '../../shared/parts'
 import { h, useState } from '../../shared/react'
 import type { ReactElement, ReactNode } from 'react'
 
 export interface AppShellProps {
-  actions?: ReactNode
   breadcrumb?: BreadcrumbProps['items']
+  /**
+   * `AppShell.Header` and `AppShell.Footer` fill the sidebar, `AppShell.Search` and `AppShell.Actions`
+   * fill the top bar, and `AppShell.Content` is the page.
+   */
   children?: ReactNode
   className?: string
-  footer?: ReactNode
-  header?: ReactNode
   height?: number | string
   label?: string
   menuTitle?: string
-  search?: ReactNode
   sections: SidebarProps['sections']
+}
+
+export interface AppShellPartProps {
+  children?: ReactNode
+}
+
+export interface AppShellContentProps {
+  children?: ReactNode
+  className?: string
+}
+
+export interface AppShellComponent {
+  (props: AppShellProps): ReactElement
+  Actions: (props: AppShellPartProps) => ReactElement
+  Content: (props: AppShellContentProps) => ReactElement
+  Footer: (props: AppShellPartProps) => ReactElement
+  Header: (props: AppShellPartProps) => ReactElement
+  Search: (props: AppShellPartProps) => ReactElement
+}
+
+const AppShellHeader = createPart('AppShellHeader')
+const AppShellFooter = createPart('AppShellFooter')
+const AppShellSearch = createPart('AppShellSearch')
+const AppShellActions = createPart('AppShellActions')
+
+function AppShellContent(props: AppShellContentProps): ReactElement {
+  const {
+    children,
+    className
+  } = props
+
+  return h('main', { className: cx('gds-shell-content gds-scroll', className) }, children)
 }
 
 function AppShell(props: AppShellProps): ReactElement {
   const {
-    actions,
     breadcrumb,
     children,
     className,
-    footer,
-    header,
     height,
     label,
     menuTitle,
-    search,
     sections
   } = props
   const t = useT()
   const [isOpen, setOpen] = useState(false)
+  const header = findPart(children, AppShellHeader)
+  const footer = findPart(children, AppShellFooter)
+  const search = findPart(children, AppShellSearch)
+  const actions = findPart(children, AppShellActions)
+  const parts = [AppShellHeader, AppShellFooter, AppShellSearch, AppShellActions, AppShellContent]
+
+  warnLooseParts('AppShell', children, parts, parts)
+
   const nav: SidebarProps = {
-    footer,
-    header,
     label,
     sections: sections || []
+  }
+
+  function renderSidebar(): ReactElement {
+    return h(Sidebar, nav,
+      header && h(Sidebar.Header, null, header.props.children),
+      footer && h(Sidebar.Footer, null, footer.props.children)
+    )
   }
 
   function onOpenMenu(): void {
@@ -58,14 +100,19 @@ function AppShell(props: AppShellProps): ReactElement {
     className: cx('gds-shell', className),
     style: height ? { height } : undefined
   },
-    h('div', { className: 'gds-shell-side' }, h(Sidebar, nav)),
+    h('div', { className: 'gds-shell-side' }, renderSidebar()),
     h(Sheet, {
-      children: h('div', { className: 'gds-shell-nav' }, h(Sidebar, nav)),
       open: isOpen,
       side: 'left',
-      title: menuTitle || t('appShell.menu'),
       onClose: onCloseMenu
-    }),
+    },
+      h(Sheet.Header, null,
+        h(Sheet.Title, null, menuTitle || t('appShell.menu'))
+      ),
+      h(Sheet.Content, null,
+        h('div', { className: 'gds-shell-nav' }, renderSidebar())
+      )
+    ),
     h('div', { className: 'gds-shell-main' },
       h('div', { className: 'gds-shell-bar' },
         h(IconButton, {
@@ -80,12 +127,27 @@ function AppShell(props: AppShellProps): ReactElement {
           className: 'gds-shell-crumbs',
           items: breadcrumb
         }),
-        h('div', { className: 'gds-shell-search' }, search),
-        actions && h('div', { className: 'gds-shell-actions' }, actions)
+        h('div', { className: 'gds-shell-search' }, search?.props.children),
+        actions && h('div', { className: 'gds-shell-actions' }, actions.props.children)
       ),
-      h('main', { className: 'gds-shell-content gds-scroll' }, children)
+      findPart(children, AppShellContent)
     )
   )
 }
 
-export { AppShell }
+const AppShellExport: AppShellComponent = Object.assign(AppShell, {
+  Actions: AppShellActions,
+  Content: AppShellContent,
+  Footer: AppShellFooter,
+  Header: AppShellHeader,
+  Search: AppShellSearch
+})
+
+export {
+  AppShellExport as AppShell,
+  AppShellActions,
+  AppShellContent,
+  AppShellFooter,
+  AppShellHeader,
+  AppShellSearch
+}

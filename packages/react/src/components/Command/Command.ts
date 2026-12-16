@@ -3,6 +3,7 @@ import { cx, norm } from '../../../../core/src/utils'
 import { useOpen, useOpenHandle } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
+import { createPart, findPart } from '../../shared/parts'
 import { React, h, useEffect, useId, useRef, useState } from '../../shared/react'
 import type { OpenHandle } from '../../shared/types'
 import type {
@@ -30,9 +31,10 @@ export interface CommandGroup {
 
 export interface CommandProps {
   autoFocus?: boolean
+  /** `Command.Empty` replaces the text shown when nothing matches. */
+  children?: ReactNode
   className?: string
   defaultQuery?: string
-  emptyText?: string
   groups: CommandGroup[]
   label?: string
   placeholder?: string
@@ -51,6 +53,17 @@ export interface CommandDialogProps extends CommandProps {
 interface CommandContentProps extends CommandProps {
   onClose?: () => void
 }
+
+export interface CommandEmptyProps {
+  children?: ReactNode
+}
+
+export interface CommandComponent {
+  (props: CommandContentProps): ReactElement
+  Empty: (props: CommandEmptyProps) => ReactElement
+}
+
+const CommandEmpty = createPart('CommandEmpty')
 
 interface CommandEntry {
   index: number
@@ -108,9 +121,9 @@ function getCommandMatches(
 function Command(props: CommandContentProps): ReactElement {
   const {
     autoFocus,
+    children,
     className,
     defaultQuery: defaultQueryProp,
-    emptyText,
     groups: groupsProp,
     label,
     placeholder,
@@ -120,6 +133,7 @@ function Command(props: CommandContentProps): ReactElement {
   const defaultQuery = defaultQueryProp || ''
   const groups = groupsProp || []
   const t = useT()
+  const empty = findPart(children, CommandEmpty)
   const baseId = useId()
   const [query, setQuery] = useState(defaultQuery)
   const [active, setActive] = useState(0)
@@ -233,7 +247,7 @@ function Command(props: CommandContentProps): ReactElement {
   function renderOptions(): ReactNode {
     if (!sections.length) {
       return h('div', { className: 'gds-command-empty' },
-        emptyText || t('command.empty')
+        empty ? empty.props.children : t('command.empty')
       )
     }
 
@@ -367,4 +381,6 @@ function CommandDialogField(props: CommandDialogProps, ref: ForwardedRef<OpenHan
 
 const CommandDialog = React.forwardRef<OpenHandle, CommandDialogProps>(CommandDialogField)
 
-export { Command, CommandDialog }
+const CommandExport: CommandComponent = Object.assign(Command, { Empty: CommandEmpty })
+
+export { CommandExport as Command, CommandDialog, CommandEmpty }

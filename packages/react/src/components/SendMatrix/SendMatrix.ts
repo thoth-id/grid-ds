@@ -117,7 +117,7 @@ function SendMatrix(props: SendMatrixProps): ReactElement {
   )
   const masterLabel = masterLabelProp || t('smx.master')
   const tableStyle: SendMatrixVars = {
-    '--cols': template,
+    '--gds-cols': template,
     gridTemplateColumns: template,
     minWidth: `${minWidth}px`
   }

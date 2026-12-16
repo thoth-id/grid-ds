@@ -23,7 +23,6 @@ function Invoices() {
   });
   return h(G.Table, {
     caption: 'Invoices', resizable: true, selectable: true, defaultSelected: ['0043', '0044'], defaultSort: {key: 'client', dir: 'asc'}, rows: rows,
-    empty: 'No invoice matches the filters',
     toolbar: h(G.TableToolbar, {
       search: query, onSearchChange: setQuery, searchPlaceholder: 'Search clients',
       filters: [{value: 'Paid', label: 'Paid'}, {value: 'Overdue', label: 'Overdue'}, {value: 'Draft', label: 'Draft'}], filterValue: filter, onFilterChange: setFilter,
@@ -34,7 +33,7 @@ function Invoices() {
       {key: 'client', label: 'Client', sortable: true, minWidth: 120},
       {key: 'status', label: 'Status', width: 160, render: function (r) { return h(G.Badge, {tone: r.tone, dot: true}, r.status); }},
       {key: 'total', label: 'Total', align: 'right', numeric: true, sortable: true, sortValue: function (r) { return r.amount; }}]
-  });
+  }, h(G.Table.Empty, null, 'No invoice matches the filters'));
 }
 
 var orders = [];

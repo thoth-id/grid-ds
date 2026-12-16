@@ -1,3 +1,9 @@
+/** Control size shared by Button, Input, Avatar, Knob, Spinner, Transport, HoldButton and TilePicker */
+export type Size =
+  | 'sm'
+  | 'md'
+  | 'lg'
+
 /** Colour meaning of an action: only `danger` for what cannot be undone */
 export type ActionTone =
   | 'neutral'

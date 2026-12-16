@@ -242,8 +242,8 @@ function Meter(props: MeterProps): ReactElement {
   const names = values.length > 1 ? [t('audio.left'), t('audio.right')] : []
   const defaultLength = isVertical ? 160 : 200
   const style: MeterVars = {
-    '--len': `${length || defaultLength}px`,
-    '--th': `${thickness || 10}px`
+    '--gds-len': `${length || defaultLength}px`,
+    '--gds-th': `${thickness || 10}px`
   }
   const valueNow = Math.round(audioClamp(topLevel, min, max) * 100) / 100
 
@@ -265,7 +265,7 @@ function Meter(props: MeterProps): ReactElement {
   function renderChannel(fraction: number, channel: number): ReactElement {
     const lit = Math.ceil(fraction * count - 1e-9)
     const cells: ReactElement[] = []
-    const tickStyle: MeterVars = { '--pk': peaks[channel] }
+    const tickStyle: MeterVars = { '--gds-pk': peaks[channel] }
 
     for (let index = 0; index < count; index++) {
       const position = (index + 1) / count

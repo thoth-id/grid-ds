@@ -90,7 +90,7 @@ export interface ScheduleGridProps {
   /** An event was dragged or resized. Update `events` to keep it. */
   onEventChange?: (event: ScheduleEvent, change: ScheduleChange) => void
   /** Click or Enter on an event. */
-  onOpen?: (event: ScheduleEvent) => void
+  onSelect?: (event: ScheduleEvent) => void
   /** Click on an empty slot. resourceId is the DayView column. */
   onSlotClick?: (start: string, resourceId?: RowId) => void
 }

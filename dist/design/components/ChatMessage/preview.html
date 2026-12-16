@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data" height=330 -->
+<!-- @dsCard group="Data" height=470 -->
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>ChatMessage</title>
@@ -13,6 +13,8 @@ var t = new Date(2026, 10, 14, 9, 20).toISOString();
 ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, {strings: pt}, h('div', {className: 'col'},
   h(G.ChatMessage, {author: 'Marina Souza', time: t, locale: 'pt-BR'}, 'Você consegue me mandar a nota fiscal?'),
   h(G.ChatMessage, {own: true, time: t, status: 'read', locale: 'pt-BR'}, 'Claro, segue em anexo.'),
+  h(G.ChatMessage, {author: 'Assistente', time: t, locale: 'pt-BR'}, 'Posso gerar a segunda via do boleto.',
+    h(G.ChatMessage.Actions, null, h(G.IconButton, {icon: 'content_copy', variant: 'ghost', 'aria-label': 'Copiar'}), h(G.IconButton, {icon: 'refresh', variant: 'ghost', 'aria-label': 'Tentar de novo'}))),
   h(G.ChatMessage, {own: true, grouped: true, status: 'delivered', attachments: [{name: 'nota-fiscal-4821.pdf', size: '184 KB', href: '#'}, {name: 'comprovante-pix.png', size: '96 KB', href: '#'}]}, 'Os dois arquivos do pedido.'))));
 </script>
 </body>

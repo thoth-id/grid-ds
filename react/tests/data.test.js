@@ -81,6 +81,11 @@ window.__tests['extras'] = async function () {
   more.click(); await wait();
   r.tl.after = ol[0].children.length; r.tl.expanded = more.getAttribute('aria-expanded'); r.tl.label = more.textContent;
 
+  var wm = frame('ChatMessage'), dm = wm.document, am = dm.querySelector('.gds-chat-actions');
+  var amb = am.querySelectorAll('button');
+  amb[0].focus();
+  r.chatActions = { buttons: amb.length, afterBubble: am.previousElementSibling.classList.contains('gds-chat-bubble'), focusable: dm.activeElement === amb[0], labels: Array.prototype.map.call(amb, function (b) { return b.getAttribute('aria-label'); }).join(',') };
+
   var wc = frame('ChatThread'), dc = wc.document, ta = dc.querySelector('.gds-chat-input');
   var count = function () { return dc.querySelectorAll('.gds-chat-msg').length; };
   var send = dc.querySelector('.gds-chat-composer .gds-btn--primary');
@@ -100,10 +105,33 @@ window.__tests['extras'] = async function () {
   r.chat.lastText = dc.querySelector('.gds-chat-list').lastElementChild.querySelector('.gds-chat-text').textContent;
   r.chat.status = dc.querySelector('.gds-chat-list').lastElementChild.querySelector('.gds-chat-state').getAttribute('aria-label');
 
+  var rl = dc.querySelector('.rich .gds-chat-list');
+  r.chat.rich = { rows: rl.querySelectorAll('.gds-chat-msg').length, steps: rl.querySelectorAll('ol.steps li').length, days: rl.querySelectorAll('.gds-chat-day').length, status: dc.querySelector('.rich [role=status]').textContent };
+
   var wk = frame('ChatComposer'), dk = wk.document, tk = dk.querySelector('.gds-chat-input');
   r.composer = { grownTo: tk.offsetHeight, attach: !!dk.querySelector('[aria-label="Anexar arquivo"]') };
   key(wk, tk, 'Enter'); await wait();
   r.composer.sentLine = dk.getElementById('sent').textContent;
+  var bars = dk.querySelectorAll('.gds-chat-composer'), fn = bars[1], noSend = bars[2], node = bars[3];
+  var slots = fn.querySelectorAll('.gds-chat-slot');
+  var kids = Array.prototype.map.call(fn.children, function (c) { return c.tagName === 'TEXTAREA' ? 'T' : c.classList.contains('gds-chat-slot') ? 'S' : 'B'; }).join('');
+  r.composer.slots = { order: kids, leading: !!slots[0].querySelector('[aria-label="Anexar imagem"]'), trailing: !!slots[1].querySelector('[aria-label="Gravar áudio"]') };
+  var ft = fn.querySelector('textarea'), act = function () { return fn.lastElementChild; };
+  r.composer.fnEmpty = { label: act().getAttribute('aria-label'), disabled: act().disabled };
+  type(wk, ft, 'Oi'); await wait();
+  r.composer.fnFilled = act().disabled;
+  act().click(); await wait();
+  r.composer.fnSent = { cleared: ft.value === '', label: act().getAttribute('aria-label'), disabled: act().disabled };
+  act().click(); await wait();
+  r.composer.refFocus = dk.activeElement === ft;
+  r.composer.afterStop = act().getAttribute('aria-label');
+  var nt = noSend.querySelector('textarea');
+  r.composer.noSend = { button: noSend.lastElementChild.disabled, textarea: nt.disabled, value: nt.value };
+  key(wk, nt, 'Enter'); await wait();
+  r.composer.noSend.enterKeeps = nt.value === r.composer.noSend.value;
+  type(wk, nt, 'continuo digitando'); await wait();
+  r.composer.noSend.typed = nt.value;
+  r.composer.nodeAction = { text: node.lastElementChild.textContent, default: !!node.querySelector('[aria-label="Enviar"]') };
 
   var wb = frame('CodeBlock'), db = wb.document, cb = db.querySelectorAll('.gds-cb');
   var written = null;

@@ -1016,6 +1016,11 @@ export interface ChatComposerProps {
   onChange?: (value: string) => void;
   onSend?: (text: string) => void;
   onAttach?: () => void;
+  /** Ref to the textarea, to focus it or read the selection. */
+  textareaRef?: Ref<HTMLTextAreaElement>;
+  autoFocus?: boolean;
+  /** `ChatComposer.Leading`, `.Trailing` and `.Action` slots. */
+  children?: ReactNode;
   placeholder?: string;
   label?: string;
   maxRows?: number;
@@ -1024,10 +1029,13 @@ export interface ChatComposerProps {
 }
 ```
 
-A message box: attach button, a textarea that grows to 6 lines (`maxRows`), and a send button that stays disabled while the text is empty.
+A message box: optional slots, a textarea that grows to 6 lines (`maxRows`), and a send button that stays disabled while the text is empty.
 
 - Enter sends, Shift+Enter adds a new line (not while an input method is composing). `onSend(text)` gets the trimmed text and the box clears.
-- `value` / `defaultValue` / `onChange`, `onAttach` (no attach button without it), `placeholder`, `label`, `disabled`.
+- `value` / `defaultValue` / `onChange`, `placeholder`, `label`, `disabled`, `autoFocus`, `textareaRef` (object or callback ref of the textarea).
+- Slots are children, picked by type and placed in a fixed order whatever order you write them: `onAttach` button, `<ChatComposer.Leading>`, the textarea, `<ChatComposer.Trailing>`, then the action. Any other child is ignored. `onAttach` still adds an attach button first; prefer `Leading` for anything new.
+- `<ChatComposer.Action>` replaces the built-in Send button with whatever the page needs (Send, Stop, a microphone). Its child is a node, or a function that gets `{send, value, empty, disabled}`: `send()` sends the trimmed text and clears the box, `empty` is true for blank text. Without it the default Send stays.
+- Without `onSend` nothing can send: the default button is disabled, Enter does nothing and the text is kept, while the textarea stays usable. Add or drop `onSend` to block or allow sending.
 - Text: `extras.chat.attach`, `.send`, `.message`, `.placeholder`.
 
 Do: keep the draft if sending fails (control `value` and clear it yourself).
@@ -1050,6 +1058,7 @@ export interface ChatMessageProps {
   grouped?: boolean;
   locale?: string;
   className?: string;
+  /** Message content. `ChatMessage.Actions` renders below the bubble. */
   children?: ReactNode;
 }
 ```
@@ -1057,6 +1066,7 @@ export interface ChatMessageProps {
 One message: author, time, a square bubble, file rows and, for your own messages, a status icon.
 
 - `author`, `time`, `own`, `status` (`sent` one check, `delivered` two, `read` two in `ink`), `attachments` (`{name, size, href}` as file rows), `grouped` hides the header, `locale`.
+- `<ChatMessage.Actions>` as a child: buttons for the message (copy, retry, feedback), in a row under the bubble on the same side. All other children stay the message content. They are always visible, never only on hover, and follow the bubble in tab order. Use `IconButton` with `variant="ghost"` and an `aria-label`.
 - Text: `extras.chat.sent`, `.delivered`, `.read` name the status for screen readers.
 
 Do: use it inside `ChatThread`, which sets `grouped` for you.
@@ -1070,8 +1080,12 @@ Import: `import { ChatThread } from '@thoth-dev/grid-ds';`
 Props:
 
 ```ts
-export interface ChatThreadProps {
-  messages: ChatMessageData[];
+export interface ChatThreadProps<M extends ChatThreadItem = ChatMessageData> {
+  messages: M[];
+  /** Renders each message yourself. Required when messages are not `ChatMessageData`. */
+  renderMessage?(message: M, context: ChatThreadContext): ReactNode;
+  /** Text read to screen readers when a message from someone else arrives. Return null to stay silent. */
+  announce?(message: M): string | null;
   locale?: string;
   label?: string;
   height?: number | string;
@@ -1084,6 +1098,8 @@ A scrollable conversation with day separators and grouped messages. Pair it with
 - `messages`: `{id, author, own, time, text, status, attachments}`. `locale` formats times and dates.
 - Consecutive messages from the same author within 5 minutes share one header. Own messages align right on `surface-pressed`; others sit on `surface`. All bubbles are square.
 - It scrolls to the bottom on a new message, unless the reader scrolled up (their own messages always scroll). A hidden polite live region announces new incoming messages only.
+- `renderMessage(message, {grouped, newDay, locale, index})` draws each row yourself: rich `ChatMessage` children, reply cards, step lists or any node. Day separators and the scroll behaviour stay. Messages then need only `id`, `time` and what your renderer reads (`text` becomes optional, and the message type is inferred).
+- `announce(message)` returns the text for the live region, or `null` to stay silent. Without it the default text is "New message from {author}: text"; a message without `text` is not announced.
 - `height` (default 360px), `label`.
 - Text: `extras.chat.messages`, `.today`, `.yesterday`, `.newMessage` (with `{author}`), plus the `ChatMessage` ones.
 
@@ -2838,6 +2854,8 @@ export interface BottomSheetProps {
   footer?: ReactNode | ((close: () => void) => ReactNode);
   hideClose?: boolean;
   contained?: boolean;
+  /** Adds padding to the body. */
+  padded?: boolean;
   className?: string;
   children?: ReactNode | ((close: () => void) => ReactNode);
 }
@@ -2851,6 +2869,7 @@ A modal sheet that rises from the bottom, with a square drag handle, snap points
 - Drag the handle or title area up or down; on release it goes to the nearest snap point, or closes when it is nearer to closed (a fast downward flick counts). Only the handle and header have `touch-action: none`, so the body still scrolls. The handle is also a button: click cycles the snap points, Up and Down arrows move between them.
 - The sheet is capped below the top safe area and pads the bottom with `env(safe-area-inset-bottom)`. The page does not scroll behind it.
 - `contained`: positions the sheet inside the nearest positioned ancestor instead of the viewport (previews, phone frames).
+- `padded`: adds `--gds-space-4` padding around the body (the footer already has it), for plain content. Leave it off when the body holds a `List` or other edge-to-edge rows.
 - `hideClose` removes the close button from the header. Transitions turn off under `prefers-reduced-motion`.
 - Built-in text: `mobile.sheet.resize`, `mobile.sheet.close`.
 

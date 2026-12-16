@@ -75,6 +75,7 @@ window.__tests['mobile'] = async function () {
     s.height0 = frac(dlg);
     s.scrim = w.getComputedStyle(dlg.parentNode).backgroundColor !== 'rgba(0, 0, 0, 0)';
     s.headTouch = w.getComputedStyle(dlg.querySelector('.gds-mob-sheet-head')).touchAction;
+    s.bodyUnpadded = w.getComputedStyle(phones[0].querySelector('.gds-mob-sheet-body')).paddingTop;
     s.bodyTouch = w.getComputedStyle(dlg.querySelector('.gds-mob-sheet-body')).touchAction;
     var head = dlg.querySelector('.gds-mob-sheet-head'), grab = dlg.querySelector('.gds-mob-grab');
     var y = grab.getBoundingClientRect().top + 10;
@@ -133,6 +134,7 @@ window.__tests['mobile'] = async function () {
     await wait(150);
     var dlg2 = phones[1].querySelector('[role=dialog]');
     s.opened = !!dlg2;
+    s.bodyPadded = w.getComputedStyle(dlg2.querySelector('.gds-mob-sheet-body')).paddingTop + ' ' + w.getComputedStyle(dlg2.querySelector('.gds-mob-sheet-foot')).paddingLeft;
     s.opened60 = dlg2 && Math.round(dlg2.getBoundingClientRect().height / phones[1].getBoundingClientRect().height * 100);
     s.focus2 = dlg2 && dlg2.contains(d.activeElement);
     key(w, dlg2, 'Escape');

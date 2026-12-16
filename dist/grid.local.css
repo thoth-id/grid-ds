@@ -374,6 +374,7 @@ button.gds-mob-grab:focus-visible{outline:2px solid var(--gds-focus);outline-off
 .gds-mob-sheet-bar{display:flex;align-items:center;justify-content:space-between;gap:var(--gds-space-2);padding:0 var(--gds-space-2) var(--gds-space-2) var(--gds-space-4);border-bottom:1px solid var(--gds-line)}
 .gds-mob-sheet-title{flex:1;min-width:0;margin:0;font:600 18px/24px var(--gds-font-sans)}
 .gds-mob-sheet-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.gds-mob-sheet-body.is-padded{padding:var(--gds-space-4)}
 .gds-mob-sheet-foot{flex:none;display:flex;flex-direction:column;gap:var(--gds-space-2);padding:var(--gds-space-3) var(--gds-space-4);border-top:1px solid var(--gds-line);background:var(--gds-surface)}
 .gds-mob-sheet.gds-mob-actions .gds-mob-sheet-head{padding-bottom:0}
 @media (prefers-reduced-motion:reduce){
@@ -1081,9 +1082,11 @@ a.gds-chat-file:hover{background:var(--gds-surface-hover)}
 a.gds-chat-file:focus-visible{outline:2px solid var(--gds-focus);outline-offset:1px}
 .gds-chat-file-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gds-chat-file-size{flex:none;color:var(--gds-ink-muted);font:400 12px/var(--gds-lh) var(--gds-font-mono)}
+.gds-chat-actions{display:flex;align-items:center;gap:var(--gds-space-1)}
 .gds-chat-state{display:flex;justify-content:flex-end;margin-top:2px;color:var(--gds-ink-muted)}
 .gds-chat-state.is-read{color:var(--gds-ink)}
 .gds-chat-composer{display:flex;align-items:flex-end;gap:var(--gds-space-2);padding:var(--gds-space-3);border-top:1px solid var(--gds-line);background:var(--gds-surface)}
+.gds-chat-slot{display:flex;flex:none;align-items:center;gap:var(--gds-space-2);min-height:var(--gds-h)}
 .gds-chat-input{flex:1;min-width:0;min-height:var(--gds-h);padding-top:calc((var(--gds-h) - 22px) / 2);padding-bottom:calc((var(--gds-h) - 22px) / 2);resize:none;overflow-y:hidden}
 
 /* react/components/InputTime/InputTime.css */

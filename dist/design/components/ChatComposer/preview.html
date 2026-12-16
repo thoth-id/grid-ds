@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data" height=150 -->
+<!-- @dsCard group="Data" height=440 -->
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>ChatComposer</title>
@@ -11,8 +11,20 @@ var G = window.Grid, h = React.createElement;
 var pt = {'extras.chat.messages': 'Mensagens', 'extras.chat.today': 'Hoje', 'extras.chat.yesterday': 'Ontem', 'extras.chat.newMessage': 'Nova mensagem de {author}', 'extras.chat.sent': 'Enviada', 'extras.chat.delivered': 'Entregue', 'extras.chat.read': 'Lida', 'extras.chat.message': 'Mensagem', 'extras.chat.attach': 'Anexar arquivo', 'extras.chat.send': 'Enviar', 'extras.chat.placeholder': 'Escreva uma mensagem'};
 function App() {
   var s = React.useState([]), sent = s[0], set = s[1];
+  var b = React.useState(false), busy = b[0], setBusy = b[1];
+  var ref = React.useRef(null);
   return h('div', {className: 'col'},
     h(G.ChatComposer, {onSend: function (t) { set(sent.concat(t)); }, onAttach: function () {}, defaultValue: 'Pode me enviar a segunda via do boleto?\nVence dia 10.'}),
+    h(G.ChatComposer, {placeholder: 'Pergunte alguma coisa', textareaRef: ref, onSend: function () { setBusy(true); }},
+      h(G.ChatComposer.Action, null, function (ctx) {
+        return busy
+          ? h(G.IconButton, {icon: 'stop', variant: 'primary', 'aria-label': 'Parar', onClick: function () { setBusy(false); if (ref.current) ref.current.focus(); }})
+          : h(G.IconButton, {icon: 'arrow_upward', variant: 'primary', 'aria-label': 'Enviar mensagem', disabled: ctx.empty, onClick: ctx.send});
+      }),
+      h(G.ChatComposer.Trailing, null, h(G.IconButton, {icon: 'mic', variant: 'ghost', 'aria-label': 'Gravar áudio'})),
+      h(G.ChatComposer.Leading, null, h(G.IconButton, {icon: 'image', variant: 'ghost', 'aria-label': 'Anexar imagem'}))),
+    h(G.ChatComposer, {defaultValue: 'Sem onSend: dá para digitar, mas nada é enviado'}),
+    h(G.ChatComposer, {onSend: function () {}, placeholder: 'Rascunho'}, h(G.ChatComposer.Action, null, h(G.Button, {variant: 'secondary'}, 'Salvar rascunho'))),
     h('p', {className: 'gds-text gds-muted', style: {margin: 0}, id: 'sent'}, sent.length ? 'Enviadas: ' + sent.length : 'Enter envia, Shift+Enter quebra a linha.'));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, {strings: pt}, h(App)));

@@ -352,7 +352,7 @@
     {
       "name": "ChatComposer",
       "group": "Data",
-      "summary": "A message box: attach button, a textarea that grows to 6 lines (`maxRows`), and a send button that stays disabled while the text is empty.",
+      "summary": "A message box: optional slots, a textarea that grows to 6 lines (`maxRows`), and a send button that stays disabled while the text is empty.",
       "import": "import { ChatComposer } from '@thoth-dev/grid-ds'",
       "props": [
         "value",

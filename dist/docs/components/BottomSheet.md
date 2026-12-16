@@ -21,6 +21,8 @@ export interface BottomSheetProps {
   footer?: ReactNode | ((close: () => void) => ReactNode);
   hideClose?: boolean;
   contained?: boolean;
+  /** Adds padding to the body. */
+  padded?: boolean;
   className?: string;
   children?: ReactNode | ((close: () => void) => ReactNode);
 }
@@ -34,6 +36,7 @@ A modal sheet that rises from the bottom, with a square drag handle, snap points
 - Drag the handle or title area up or down; on release it goes to the nearest snap point, or closes when it is nearer to closed (a fast downward flick counts). Only the handle and header have `touch-action: none`, so the body still scrolls. The handle is also a button: click cycles the snap points, Up and Down arrows move between them.
 - The sheet is capped below the top safe area and pads the bottom with `env(safe-area-inset-bottom)`. The page does not scroll behind it.
 - `contained`: positions the sheet inside the nearest positioned ancestor instead of the viewport (previews, phone frames).
+- `padded`: adds `--gds-space-4` padding around the body (the footer already has it), for plain content. Leave it off when the body holds a `List` or other edge-to-edge rows.
 - `hideClose` removes the close button from the header. Transitions turn off under `prefers-reduced-motion`.
 - Built-in text: `mobile.sheet.resize`, `mobile.sheet.close`.
 

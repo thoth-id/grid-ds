@@ -3342,7 +3342,7 @@ function BottomSheet(p) {
 		className: "gds-mob-act",
 		"aria-label": t("mobile.sheet.close", "Close"),
 		onClick: close
-	}))), h("div", { className: "gds-mob-sheet-body" }, typeof p.children === "function" ? p.children(close) : p.children), p.footer && h("footer", { className: "gds-mob-sheet-foot" }, typeof p.footer === "function" ? p.footer(close) : p.footer))));
+	}))), h("div", { className: cx("gds-mob-sheet-body", p.padded && "is-padded") }, typeof p.children === "function" ? p.children(close) : p.children), p.footer && h("footer", { className: "gds-mob-sheet-foot" }, typeof p.footer === "function" ? p.footer(close) : p.footer))));
 }
 // react/components/ActionSheet/ActionSheet.ts
 function ActionSheet(p) {
@@ -5938,11 +5938,34 @@ function ChannelStrip(p) {
 	}, t("strip.soloShort"))));
 }
 // react/components/ChatComposer/ChatComposer.ts
+function ChatComposerLeading(p) {
+	return h(React.Fragment, null, p.children);
+}
+function ChatComposerTrailing(p) {
+	return h(React.Fragment, null, p.children);
+}
+function ChatComposerAction(p) {
+	return h(React.Fragment, null, typeof p.children === "function" ? null : p.children);
+}
 function ChatComposer(p) {
 	const t = useT();
+	const slots = {};
+	React.Children.toArray(p.children).forEach(function(c) {
+		if (!React.isValidElement(c)) return;
+		if (c.type === ChatComposerLeading) slots.leading = c;
+		else if (c.type === ChatComposerTrailing) slots.trailing = c;
+		else if (c.type === ChatComposerAction) slots.action = c;
+	});
 	const vs = useControlled(p.value, p.defaultValue || ""), value = vs[0], setValue = vs[1];
 	const ref = useRef(null);
 	const empty = !value.trim();
+	const blocked = !!p.disabled || empty || !p.onSend;
+	function setRefs(el) {
+		ref.current = el;
+		const r = p.textareaRef;
+		if (typeof r === "function") r(el);
+		else if (r) r.current = el;
+	}
 	useIsoLayoutEffect(function() {
 		const el = ref.current;
 		if (!el) return;
@@ -5956,20 +5979,34 @@ function ChatComposer(p) {
 	}, [value]);
 	function send() {
 		const text = value.trim();
-		if (!text || p.disabled) return;
-		if (p.onSend) p.onSend(text);
+		if (blocked || !p.onSend) return;
+		p.onSend(text);
 		setValue("");
 	}
+	const custom = slots.action && slots.action.props.children;
+	const action = !slots.action ? h(IconButton, {
+		icon: "send",
+		variant: "primary",
+		"aria-label": t("extras.chat.send", "Send"),
+		disabled: blocked,
+		onClick: send
+	}) : typeof custom === "function" ? custom({
+		send,
+		value,
+		empty,
+		disabled: !!p.disabled
+	}) : custom;
 	return h("div", { className: cx("gds-chat-composer", p.className) }, p.onAttach && h(IconButton, {
 		icon: "attach_file",
 		"aria-label": t("extras.chat.attach", "Attach file"),
 		disabled: p.disabled,
 		onClick: p.onAttach
-	}), h("textarea", {
-		ref,
+	}), slots.leading && h("div", { className: "gds-chat-slot" }, slots.leading.props.children), h("textarea", {
+		ref: setRefs,
 		rows: 1,
 		value,
 		disabled: p.disabled,
+		autoFocus: p.autoFocus,
 		className: "gds-input gds-textarea gds-chat-input",
 		placeholder: p.placeholder || t("extras.chat.placeholder", "Write a message"),
 		"aria-label": p.label || t("extras.chat.message", "Message"),
@@ -5983,22 +6020,30 @@ function ChatComposer(p) {
 				send();
 			}
 		}
-	}), h(IconButton, {
-		icon: "send",
-		variant: "primary",
-		"aria-label": t("extras.chat.send", "Send"),
-		disabled: p.disabled || empty,
-		onClick: send
-	}));
+	}), slots.trailing && h("div", { className: "gds-chat-slot" }, slots.trailing.props.children), action);
 }
+const ChatComposerExport = Object.assign(ChatComposer, {
+	Leading: ChatComposerLeading,
+	Trailing: ChatComposerTrailing,
+	Action: ChatComposerAction
+});
 // react/components/ChatMessage/ChatMessage.ts
 const CHAT_STATE = {
 	sent: "check",
 	delivered: "done_all",
 	read: "done_all"
 };
+function ChatMessageActions(p) {
+	return h(React.Fragment, null, p.children);
+}
 function ChatMessage(p) {
 	const t = useT(), locale = useLocale(p.locale);
+	let actions = null;
+	const content = [];
+	React.Children.toArray(p.children).forEach(function(c) {
+		if (React.isValidElement(c) && c.type === ChatMessageActions) actions = c;
+		else content.push(c);
+	});
 	const d = p.time == null ? null : new Date(p.time);
 	const stateLabel = {
 		sent: t("extras.chat.sent", "Sent"),
@@ -6008,7 +6053,7 @@ function ChatMessage(p) {
 	return h("div", { className: cx("gds-chat-msg", p.own && "is-own", p.grouped && "is-grouped", p.className) }, !p.grouped && h("div", { className: "gds-chat-meta" }, !p.own && p.author && h("strong", { className: "gds-chat-author" }, p.author), d && h("time", {
 		className: "gds-chat-time",
 		dateTime: d.toISOString()
-	}, chatTime(d, locale))), h("div", { className: "gds-chat-bubble" }, p.children && h("div", { className: "gds-chat-text" }, p.children), p.attachments && p.attachments.length > 0 && h("ul", { className: "gds-chat-files" }, p.attachments.map(function(a, i) {
+	}, chatTime(d, locale))), h("div", { className: "gds-chat-bubble" }, content.length > 0 && h("div", { className: "gds-chat-text" }, content), p.attachments && p.attachments.length > 0 && h("ul", { className: "gds-chat-files" }, p.attachments.map(function(a, i) {
 		const inner = [
 			h(Icon, {
 				key: "i",
@@ -6035,8 +6080,9 @@ function ChatMessage(p) {
 	}, h(Icon, {
 		name: CHAT_STATE[p.status],
 		size: 14
-	}))));
+	}))), actions && h("div", { className: "gds-chat-actions" }, actions.props.children));
 }
+const ChatMessageExport = Object.assign(ChatMessage, { Actions: ChatMessageActions });
 // react/components/ChatThread/ChatThread.ts
 function ChatThread(p) {
 	const t = useT(), locale = useLocale(p.locale);
@@ -6050,7 +6096,10 @@ function ChatThread(p) {
 		if (el && (near.current || last && last.own)) el.scrollTop = el.scrollHeight;
 	}, [msgs.length]);
 	useEffect(function() {
-		if (seen.current !== null && lastId !== seen.current && last && !last.own) setSaid(t("extras.chat.newMessage", "New message from {author}").replace("{author}", last.author || "") + ": " + last.text);
+		if (seen.current !== null && lastId !== seen.current && last && !last.own) {
+			const msg = p.announce ? p.announce(last) : last.text == null ? null : t("extras.chat.newMessage", "New message from {author}").replace("{author}", last.author || "") + ": " + last.text;
+			if (msg != null) setSaid(msg);
+		}
 		seen.current = lastId == null ? "" : lastId;
 	}, [lastId]);
 	function dayLabel(d) {
@@ -6065,7 +6114,7 @@ function ChatThread(p) {
 	}
 	let prev = null;
 	const rows = [];
-	msgs.forEach(function(m) {
+	msgs.forEach(function(m, i) {
 		const d = new Date(m.time), newDay = !prev || !sameDay(prev.d, d);
 		if (newDay) rows.push(h("div", {
 			key: "day" + m.id,
@@ -6073,7 +6122,13 @@ function ChatThread(p) {
 			className: "gds-chat-day"
 		}, h("span", null, dayLabel(d))));
 		const grouped = !!prev && !newDay && prev.m.author === m.author && !!prev.m.own === !!m.own && d.getTime() - prev.d.getTime() < 3e5;
-		rows.push(h(ChatMessage, {
+		if (p.renderMessage) rows.push(h(React.Fragment, { key: m.id }, p.renderMessage(m, {
+			grouped,
+			newDay,
+			locale,
+			index: i
+		})));
+		else rows.push(h(ChatMessageExport, {
 			key: m.id,
 			author: m.author,
 			own: m.own,
@@ -15160,4 +15215,4 @@ function XYPad(p) {
 		}
 	})), p.showValue !== false && h("div", { className: "gds-xy-vals" }, h("output", null, h("span", null, xl), fx(v.x)), h("output", null, h("span", null, yl), fy(v.y))));
 }
-export { Accordion, ActionSheet, Agenda, Alert, AlertDialog, AppBar, AppShell, Avatar, Badge, Banner, BarChart, BottomSheet, Breadcrumb, Button, CalendarBox as Calendar, Card, CardGrid, Carousel, ChannelStrip, ChatComposer, ChatMessage, ChatThread, CodeBlock, Command, CommandDialog, ContextMenu, DataList, DayView, Dialog, DownloadButton, DropdownMenu, EmptyState, Fader, FlowGraph, FormExport as Form, GridProvider, Group, HoldButton, HoverCard, Icon, IconButton, Input, InputCheckbox, InputChoice, InputColor, InputCombobox, InputDate, InputDateRange, InputEmail, InputFile, InputMask, InputMultiSelect, InputNumber, InputOTP, InputPassword, InputPhoto, InputRadio, InputSearch, InputSelect, InputSlider, InputSwitch, InputTel, InputTextArea, InputTime, InputUrl, InstallPrompt, Kanban, Knob, LineChart, List, Menubar, Meter, MonthView, NavigationMenu, NotificationBell, NotificationCenter, NotificationPrompt, Pad, PadGrid, PageHeader, Pagination, PixPayment, Popover, Progress, QrCode, Resizable, ResizablePanel, ScheduleToolbar, SegmentedControl, SendMatrix, Separator, Sheet, Sidebar, Skeleton, Sortable, Sparkline, Spectrum, Spinner, Stat, Stepper, TabBar, Table, TableToolbar, Tabs, TilePicker, Timeline, Toaster, Toggle, ToggleGroup, Toolbar, Tooltip, Transport, Tree, Waveform, WeekView, XYPad, createForm, defineMasks, gridFmt as fmt, formatCep, formatCnpj, formatCpf, formatPhone, iconNames, isCnpj, isCpf, pixCrc16, pixPayload, pwa, gridStrings as strings, toast, useField, useForm };
+export { Accordion, ActionSheet, Agenda, Alert, AlertDialog, AppBar, AppShell, Avatar, Badge, Banner, BarChart, BottomSheet, Breadcrumb, Button, CalendarBox as Calendar, Card, CardGrid, Carousel, ChannelStrip, ChatComposerExport as ChatComposer, ChatMessageExport as ChatMessage, ChatThread, CodeBlock, Command, CommandDialog, ContextMenu, DataList, DayView, Dialog, DownloadButton, DropdownMenu, EmptyState, Fader, FlowGraph, FormExport as Form, GridProvider, Group, HoldButton, HoverCard, Icon, IconButton, Input, InputCheckbox, InputChoice, InputColor, InputCombobox, InputDate, InputDateRange, InputEmail, InputFile, InputMask, InputMultiSelect, InputNumber, InputOTP, InputPassword, InputPhoto, InputRadio, InputSearch, InputSelect, InputSlider, InputSwitch, InputTel, InputTextArea, InputTime, InputUrl, InstallPrompt, Kanban, Knob, LineChart, List, Menubar, Meter, MonthView, NavigationMenu, NotificationBell, NotificationCenter, NotificationPrompt, Pad, PadGrid, PageHeader, Pagination, PixPayment, Popover, Progress, QrCode, Resizable, ResizablePanel, ScheduleToolbar, SegmentedControl, SendMatrix, Separator, Sheet, Sidebar, Skeleton, Sortable, Sparkline, Spectrum, Spinner, Stat, Stepper, TabBar, Table, TableToolbar, Tabs, TilePicker, Timeline, Toaster, Toggle, ToggleGroup, Toolbar, Tooltip, Transport, Tree, Waveform, WeekView, XYPad, createForm, defineMasks, gridFmt as fmt, formatCep, formatCnpj, formatCpf, formatPhone, iconNames, isCnpj, isCpf, pixCrc16, pixPayload, pwa, gridStrings as strings, toast, useField, useForm };

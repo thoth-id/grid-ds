@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data" height=470 -->
+<!-- @dsCard group="Data" height=760 -->
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>ChatThread</title>
@@ -17,6 +17,20 @@ var initial = [
   {id: 4, author: 'Marina Souza', time: at(0, 9, 12), text: 'Perfeito, obrigada!'},
   {id: 5, author: 'Marina Souza', time: at(0, 9, 13), text: 'Você consegue me mandar a nota fiscal?'},
   {id: 6, own: true, time: at(0, 9, 20), text: 'Claro, segue em anexo.', status: 'delivered', attachments: [{name: 'nota-fiscal-4821.pdf', size: '184 KB', href: '#'}]}];
+var rich = [
+  {id: 'a', author: 'Assistente', time: at(0, 10, 2), body: 'Encontrei 2 boletos em aberto.'},
+  {id: 'b', kind: 'steps', time: at(0, 10, 2), steps: ['Buscar boletos', 'Gerar segunda via']},
+  {id: 'c', author: 'Assistente', time: at(0, 10, 3), body: 'Segunda via gerada. Vence dia 10.'}];
+function Rich() {
+  return h(G.ChatThread, {
+    messages: rich, locale: 'pt-BR', height: 220,
+    announce: function (m) { return m.kind === 'steps' ? null : m.body; },
+    renderMessage: function (m, ctx) {
+      if (m.kind === 'steps') return h('ol', {className: 'gds-text gds-muted steps', style: {margin: 0, paddingLeft: 20}}, m.steps.map(function (x) { return h('li', {key: x}, x); }));
+      return h(G.ChatMessage, {author: m.author, time: m.time, grouped: ctx.grouped, locale: ctx.locale}, m.body);
+    }
+  });
+}
 function App() {
   var s = React.useState(initial), msgs = s[0], set = s[1];
   function send(text) {
@@ -24,7 +38,7 @@ function App() {
     set(function (m) { return m.concat({id: id, own: true, time: new Date().toISOString(), text: text, status: 'sent'}); });
     setTimeout(function () { set(function (m) { return m.map(function (x) { return x.id === id ? Object.assign({}, x, {status: 'delivered'}) : x; }); }); }, 300);
   }
-  return h('div', {className: 'chat gds-chat-demo'}, h(G.ChatThread, {messages: msgs, locale: 'pt-BR', height: 360}), h(G.ChatComposer, {onSend: send, onAttach: function () {}}));
+  return h('div', {className: 'col'}, h('div', {className: 'chat gds-chat-demo'}, h(G.ChatThread, {messages: msgs, locale: 'pt-BR', height: 360}), h(G.ChatComposer, {onSend: send, onAttach: function () {}})), h('div', {className: 'chat rich'}, h(Rich)));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, {strings: pt}, h(App)));
 </script>

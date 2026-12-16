@@ -20,6 +20,8 @@ export interface BottomSheetProps {
   footer?: ReactNode | ((close: () => void) => ReactNode);
   hideClose?: boolean;
   contained?: boolean;
+  /** Adds padding to the body. */
+  padded?: boolean;
   className?: string;
   children?: ReactNode | ((close: () => void) => ReactNode);
 }
@@ -138,7 +140,7 @@ function BottomSheet(p: BottomSheetProps): ReactElement {
           (p.title || p.hideClose !== true) && h('div', { className: 'gds-mob-sheet-bar' },
             p.title ? h('h2', { id: auto + 't', className: 'gds-mob-sheet-title' }, p.title) : h('span', { className: 'gds-mob-sheet-title' }),
             p.hideClose !== true && h(IconButton, { icon: 'close', variant: 'ghost', className: 'gds-mob-act', 'aria-label': t('mobile.sheet.close', 'Close'), onClick: close }))),
-        h('div', { className: 'gds-mob-sheet-body' }, typeof p.children === 'function' ? p.children(close) : p.children),
+        h('div', { className: cx('gds-mob-sheet-body', p.padded && 'is-padded') }, typeof p.children === 'function' ? p.children(close) : p.children),
         p.footer && h('footer', { className: 'gds-mob-sheet-foot' }, typeof p.footer === 'function' ? p.footer(close) : p.footer))));
 }
 

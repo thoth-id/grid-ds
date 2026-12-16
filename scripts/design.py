@@ -1,4 +1,4 @@
-"""Write the rest of dist/design/, the Claude Design export: rules, tokens, design-system.json and a preview and README per component.
+"""Write the rest of packages/react/dist/design/, the Claude Design export: rules, tokens, design-system.json and a preview and README per component.
 Page examples (examples/) are not exported: the Design System shows components only.
 
 The bundle and the package files come from assemble.py and package.py. The layout must stay what project/ had, because the
@@ -13,13 +13,13 @@ import json, os, shutil, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from layout import ROOT, DESIGN, component_dirs
 
-COPIES = [('core/tokens.json', 'tokens.json'), ('core/rules.md', 'README.md'), ('core/densities.md', 'variants.md'),
-          ('core/design-system.json', 'design-system.json'), ('core/package-readme.md', 'package/README.md')]
+COPIES = [('shared/tokens.json', 'tokens.json'), ('shared/rules.md', 'README.md'), ('shared/densities.md', 'variants.md'),
+          ('packages/react/design/design-system.json', 'design-system.json'), ('packages/react/design/package-readme.md', 'package/README.md')]
 ALIAS_MARK = '/* Claude Design page aliases */'
 
 
 def token_aliases():
-    t = json.load(open(ROOT + '/core/tokens.json'))
+    t = json.load(open(ROOT + '/shared/tokens.json'))
     names = [c['name'] for k, fam in t.items() if k != 'type' and isinstance(fam, dict) for c in fam.get('tokens', [])]
     decls = [f'--gds-{n}:var(--{n})' for n in names] + [f'--gds-font-{k}:var(--font-{k})' for k in t['type']['families']]
     return f'{ALIAS_MARK}\n[data-theme]{{{";".join(decls)}}}\n'

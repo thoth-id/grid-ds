@@ -22,10 +22,10 @@
   },
   "exclude": [
     "**/*.d.ts",
-    "react/tests"
+    "packages/react/test"
   ],
   "include": [
-    "core/lib",
-    "react"
+    "packages/core/src",
+    "packages/react/src"
   ]
 }

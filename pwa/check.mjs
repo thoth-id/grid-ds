@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const cli = join(here, 'grid-pwa.mjs');
-const tokens = JSON.parse(readFileSync(join(here, '..', 'core', 'tokens.json'), 'utf8'));
+const tokens = JSON.parse(readFileSync(join(here, '..', 'shared', 'tokens.json'), 'utf8'));
 const bg = tokens.color.tokens.find((t) => t.name === 'bg').value;
 
 const template = JSON.parse(readFileSync(join(here, 'manifest.webmanifest'), 'utf8'));

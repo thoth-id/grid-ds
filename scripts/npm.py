@@ -1,13 +1,13 @@
-"""Write dist/: the @thoth-dev/grid-ds package (ES module, typings, CSS, Tailwind files, docs for AI agents) from the same sources as assemble.py.
+"""Write packages/react/dist/: the @thoth-dev/grid-ds package (ES module, typings, CSS, Tailwind files, docs for AI agents) from the same sources as assemble.py.
 
-dist/README.md is written by hand; dist/design/ is the Claude Design export and stays out of the package (see `files`). Run package.py first: it also writes dist/grid.local.css and dist/fonts/."""
+packages/react/dist/README.md is written by hand; packages/react/dist/design/ is the Claude Design export and stays out of the package (see `files`). Run package.py first: it also writes packages/react/dist/grid.local.css and packages/react/dist/fonts/."""
 import json, os, re, shutil, sys, tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from assemble import build
 from layout import ROOT, DESIGN, previews
 
-OUT = ROOT + '/dist'
+OUT = ROOT + '/packages/react/dist'
 PKG = DESIGN + '/package'
 
 GLOBAL_START = 'declare global {'
@@ -18,7 +18,7 @@ package = {
     'private': True,
     'description': 'Grid design system: square, quiet React 18 components, tokens and a Tailwind theme.',
     'license': 'MIT',
-    'repository': {'type': 'git', 'url': 'git+https://github.com/thoth-id/grid-ds.git', 'directory': 'dist'},
+    'repository': {'type': 'git', 'url': 'git+https://github.com/thoth-id/grid-ds.git', 'directory': 'packages/react/dist'},
     'type': 'module',
     'main': './index.js',
     'types': './index.d.ts',
@@ -115,8 +115,8 @@ def write_docs(dts, code):
     docs = OUT + '/docs'
     shutil.rmtree(docs, ignore_errors=True)
     os.makedirs(docs + '/components')
-    rules = open(ROOT + '/core/rules.md').read()
-    variants = open(ROOT + '/core/densities.md').read()
+    rules = open(ROOT + '/shared/rules.md').read()
+    variants = open(ROOT + '/shared/densities.md').read()
     open(docs + '/README.md', 'w').write('# Grid design rules\n\n' + rules)
     open(docs + '/variants.md', 'w').write(variants)
 

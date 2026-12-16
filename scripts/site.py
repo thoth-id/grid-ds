@@ -1,10 +1,10 @@
 """Build the documentation site into harness/site/ (Python standard library only).
 
 usage: python3 -I scripts/site.py
-Needs dist/grid.css and dist/design/components/bundle.js (run assemble.py, package.py, design.py and npm.py first).
+Needs packages/react/dist/grid.css and packages/react/dist/design/components/bundle.js (run assemble.py, package.py, design.py and npm.py first).
 - One page per component and per example: its README next to its live preview in an iframe.
-- Foundations (rules, densities, tokens), docs and the ADRs come from core/, dist/README.md and docs/.
-- The previews load dist/grid.css and the bundle like an app does; the theme and density toggles reach them with postMessage.
+- Foundations (rules, densities, tokens), docs and the ADRs come from shared/, packages/react/dist/README.md and docs/.
+- The previews load packages/react/dist/grid.css and the bundle like an app does; the theme and density toggles reach them with postMessage.
 - Every link is relative, so the site works at a domain root, under a path and from a local file server.
 """
 import html, json, os, re, shutil, sys
@@ -267,7 +267,7 @@ def entry_page(e):
 
 
 def tokens_body():
-    t = json.load(open(ROOT + '/core/tokens.json'))
+    t = json.load(open(ROOT + '/shared/tokens.json'))
     colors = {c['name']: c['value'] for c in t['color']['tokens']}
 
     def resolve(v, theme):
@@ -306,8 +306,8 @@ def tokens_body():
 def home_body(comps, examples, docs, foundations):
     readme = read(ROOT + '/README.md')
     intro = re.search(r'^# Grid\s+(.+?)\n\n', readme, re.S).group(1).replace('\n', ' ')
-    install = re.search(r'```\w*\n(pnpm add [^\n]+)\n```', read(ROOT + '/dist/README.md')).group(1)
-    rules = read(ROOT + '/core/rules.md')
+    install = re.search(r'```\w*\n(pnpm add [^\n]+)\n```', read(ROOT + '/packages/react/dist/README.md')).group(1)
+    rules = read(ROOT + '/shared/rules.md')
     principles = re.search(r'## Principles\n\n(.+?)\n\n##', rules, re.S).group(1)
     links = [('Docs', docs[0]['path'], 'Install, import and use the package.'),
              ('Foundations', foundations[0]['path'], 'Design rules, densities and tokens.'),
@@ -322,20 +322,20 @@ def home_body(comps, examples, docs, foundations):
 
 
 def main():
-    for need in ('/dist/grid.css', '/dist/design/components/bundle.js'):
+    for need in ('/packages/react/dist/grid.css', '/packages/react/dist/design/components/bundle.js'):
         if not os.path.isfile(ROOT + need):
             sys.exit(f'missing {need[1:]}: run scripts/assemble.py, package.py, design.py and npm.py first')
     shutil.rmtree(OUT, ignore_errors=True)
     os.makedirs(OUT + '/assets')
-    shutil.copy(ROOT + '/dist/grid.css', OUT + '/assets/grid.css')
-    shutil.copy(ROOT + '/dist/design/components/bundle.js', OUT + '/assets/bundle.js')
+    shutil.copy(ROOT + '/packages/react/dist/grid.css', OUT + '/assets/grid.css')
+    shutil.copy(ROOT + '/packages/react/dist/design/components/bundle.js', OUT + '/assets/bundle.js')
     write('assets/site.css', SITE_CSS)
     write('assets/site.js', SITE_JS)
     write('CNAME', DOMAIN + '\n')
     write('.nojekyll', '')
 
     comps, examples = build_entries()
-    docs = [{'path': 'docs/usage.html', 'title': 'Usage', 'md': read(ROOT + '/dist/README.md'), 'link': lambda h: h},
+    docs = [{'path': 'docs/usage.html', 'title': 'Usage', 'md': read(ROOT + '/packages/react/dist/README.md'), 'link': lambda h: h},
             {'path': 'docs/adding-a-component.html', 'title': 'Adding a component', 'md': read(ROOT + '/docs/adding-a-component.md'), 'link': adr_link}]
     adr_dir = ROOT + '/docs/adr'
     for f in sorted(os.listdir(adr_dir)):
@@ -343,8 +343,8 @@ def main():
         if m:
             md = read(f'{adr_dir}/{f}')
             docs.append({'path': f'docs/adr-{m.group(1)}.html', 'title': 'ADR ' + title_of(md, f), 'md': md, 'link': adr_link})
-    foundations = [{'path': 'foundations/rules.html', 'title': 'Design rules', 'md': read(ROOT + '/core/rules.md')},
-                   {'path': 'foundations/densities.html', 'title': 'Densities', 'md': read(ROOT + '/core/densities.md')},
+    foundations = [{'path': 'foundations/rules.html', 'title': 'Design rules', 'md': read(ROOT + '/shared/rules.md')},
+                   {'path': 'foundations/densities.html', 'title': 'Densities', 'md': read(ROOT + '/shared/densities.md')},
                    {'path': 'foundations/tokens.html', 'title': 'Tokens', 'body': tokens_body()}]
 
     def nav(key, root):

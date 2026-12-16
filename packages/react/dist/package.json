@@ -1,0 +1,58 @@
+{
+  "name": "@thoth-dev/grid-ds",
+  "version": "0.4.0",
+  "private": true,
+  "description": "Grid design system: square, quiet React 18 components, tokens and a Tailwind theme.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thoth-id/grid-ds.git",
+    "directory": "packages/react/dist"
+  },
+  "type": "module",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js"
+    },
+    "./grid.css": "./grid.css",
+    "./grid.local.css": "./grid.local.css",
+    "./fonts/*": "./fonts/*",
+    "./tokens.css": "./tokens.css",
+    "./tailwind.css": "./tailwind.css",
+    "./tailwind.preset.js": "./tailwind.preset.cjs",
+    "./components.json": "./components.json",
+    "./pwa/*": "./pwa/*"
+  },
+  "bin": {
+    "grid-pwa": "./bin/grid-pwa.mjs"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "grid.css",
+    "grid.local.css",
+    "fonts",
+    "tokens.css",
+    "tailwind.css",
+    "tailwind.preset.cjs",
+    "bin",
+    "pwa",
+    "docs",
+    "components.json",
+    "llms.txt",
+    "llms-full.txt",
+    "skill",
+    "README.md",
+    "LICENSE"
+  ],
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  }
+}

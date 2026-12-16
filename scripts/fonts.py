@@ -1,12 +1,12 @@
-"""Refresh core/fonts/: the self-hosted woff2 files (one folder per family, next to its license) and fonts.css behind dist/grid.local.css. Run by hand, needs network.
+"""Refresh packages/core/fonts/: the self-hosted woff2 files (one folder per family, next to its license) and fonts.css behind packages/react/dist/grid.local.css. Run by hand, needs network.
 
-Reads the two Google Fonts @imports of core/base.css (the Material Symbols one keeps its icon_names subset), keeps the latin and latin-ext faces of IBM Plex and downloads the files. Then run package.py and npm.py."""
+Reads the two Google Fonts @imports of packages/core/base.css (the Material Symbols one keeps its icon_names subset), keeps the latin and latin-ext faces of IBM Plex and downloads the files. Then run package.py and npm.py."""
 import os, re, sys, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from layout import ROOT
 
-OUT = ROOT + '/core/fonts'
+OUT = ROOT + '/packages/core/fonts'
 UA = 'Mozilla/5.0 (Macintosh) AppleWebKit/537.36 Chrome/130 Safari/537.36'
 KEEP = {'latin', 'latin-ext'}
 FACE = re.compile(r'(?:/\* ([\w-]+) \*/\s*)?(@font-face \{.*?\})', re.S)
@@ -18,9 +18,9 @@ def get(url):
 
 
 def main():
-    base = open(ROOT + '/core/base.css').read()
+    base = open(ROOT + '/packages/core/base.css').read()
     urls = re.findall(r'@import url\("(https://fonts\.googleapis\.com/[^"]+)"\);', base)
-    assert len(urls) == 2, 'expected two Google Fonts @imports in core/base.css'
+    assert len(urls) == 2, 'expected two Google Fonts @imports in packages/core/base.css'
     for folder in ('ibm-plex', 'material-symbols'):
         os.makedirs(f'{OUT}/{folder}', exist_ok=True)
         for f in os.listdir(f'{OUT}/{folder}'):

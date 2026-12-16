@@ -1,7 +1,7 @@
-"""Load only the built dist/grid.css and dist/index.js, the way an app does, and check the computed styles.
+"""Load only the built packages/react/dist/grid.css and packages/react/dist/index.js, the way an app does, and check the computed styles.
 
 usage: python3 -I scripts/standalone.py
-scripts/check.py injects its own tokens.css, so a broken core/base.css (a lost font import, missing density defaults) passes there.
+scripts/check.py injects its own tokens.css, so a broken packages/core/base.css (a lost font import, missing density defaults) passes there.
 Here nothing is injected: Button, Input and Card are rendered in light and dark in each density and the page asserts
 the font family and that the font loads, the control height per density and the colour tokens.
 Needs the network: base.css imports IBM Plex from Google Fonts.
@@ -60,18 +60,18 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
 
 
 def heights():
-    t = json.load(open(ROOT + '/core/tokens.json'))
+    t = json.load(open(ROOT + '/shared/tokens.json'))
     size = {c['name']: float(c['value'][:-2]) for c in t['size']['tokens']}
     return {'default': size['control-md'], 'compact': size['control-sm'], 'comfortable': size['control-lg']}
 
 
 def run():
     for f in ('grid.css', 'index.js'):
-        if not os.path.exists(f'{ROOT}/dist/{f}'): return False, f'dist/{f} is missing; run scripts/assemble.py, package.py and npm.py first'
+        if not os.path.exists(f'{ROOT}/packages/react/dist/{f}'): return False, f'packages/react/dist/{f} is missing; run scripts/assemble.py, package.py and npm.py first'
     tmp = tempfile.mkdtemp(prefix='gds-standalone-')
     try:
-        for f in ('grid.css', 'index.js'): os.symlink(f'{ROOT}/dist/{f}', f'{tmp}/{f}')
-        names = sorted(set(re.findall(r'\bReact\.(\w+)', open(f'{ROOT}/dist/index.js').read())))
+        for f in ('grid.css', 'index.js'): os.symlink(f'{ROOT}/packages/react/dist/{f}', f'{tmp}/{f}')
+        names = sorted(set(re.findall(r'\bReact\.(\w+)', open(f'{ROOT}/packages/react/dist/index.js').read())))
         shim = 'const R=window.React;export default R;export const ' + ','.join(f'{n}=R.{n}' for n in names) + ';'
         open(tmp + '/index.html', 'w').write(PAGE.replace('SHIM', shim))
         handler = functools.partial(QuietHandler, directory=tmp)

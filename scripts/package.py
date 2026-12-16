@@ -1,13 +1,13 @@
-"""Write dist/design/package/: tokens.css, grid.css (tokens + component styles), tailwind.css (v4) and tailwind.preset.js (v3). Run assemble.py first.
+"""Write packages/react/dist/design/package/: tokens.css, grid.css (tokens + component styles), tailwind.css (v4) and tailwind.preset.js (v3). Run assemble.py first.
 
-Also writes the self-hosted variant straight into dist/ (the npm package): grid.local.css and fonts/. It stays out of dist/design/, which has no use for the font files."""
+Also writes the self-hosted variant straight into packages/react/dist/ (the npm package): grid.local.css and fonts/. It stays out of packages/react/dist/design/, which has no use for the font files."""
 import json, os, re, shutil, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from layout import ROOT, DESIGN
 
 OUT = DESIGN + '/package'
-t = json.load(open(ROOT + '/core/tokens.json'))
+t = json.load(open(ROOT + '/shared/tokens.json'))
 
 
 def val(v, th):
@@ -34,11 +34,11 @@ rest = re.sub(r'@import url\([^)]*\);\n', '', bundle)
 open(OUT + '/grid.css', 'w').write(''.join(imports) + '\n' + tokens + '\n' + rest)
 
 # Same styles with the fonts served from fonts/ instead of Google, for strict CSP and offline apps.
-NPM = ROOT + '/dist'
+NPM = ROOT + '/packages/react/dist'
 os.makedirs(NPM, exist_ok=True)
-open(NPM + '/grid.local.css', 'w').write(open(ROOT + '/core/fonts/fonts.css').read() + '\n' + tokens + '\n' + rest)
+open(NPM + '/grid.local.css', 'w').write(open(ROOT + '/packages/core/fonts/fonts.css').read() + '\n' + tokens + '\n' + rest)
 shutil.rmtree(NPM + '/fonts', ignore_errors=True)
-shutil.copytree(ROOT + '/core/fonts', NPM + '/fonts', ignore=shutil.ignore_patterns('fonts.css'))
+shutil.copytree(ROOT + '/packages/core/fonts', NPM + '/fonts', ignore=shutil.ignore_patterns('fonts.css'))
 
 tw = ['/* Tailwind v4: @import "tailwindcss"; then @import "./grid.css"; then @import "./tailwind.css"; */', '@theme inline {',
       '  --color-*: initial;', '  --color-transparent: transparent;', '  --color-current: currentColor;']

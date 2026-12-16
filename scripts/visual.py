@@ -36,7 +36,7 @@ def list_previews(only=None):
 
 
 def tokens_css():
-    t = json.load(open(ROOT + '/core/tokens.json'))
+    t = json.load(open(ROOT + '/shared/tokens.json'))
     def val(tok, th):
         v = tok['value']; v = v if isinstance(v, str) else v.get(th, v['light'])
         mm = re.fullmatch(r'\{(.+)\}', v)

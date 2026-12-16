@@ -5,11 +5,11 @@ Shared code comes first (SHARED_ORDER, then the rest by name), then the componen
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SHARED = ROOT + '/react/shared'
-COMPONENTS = ROOT + '/react/components'
+SHARED = ROOT + '/packages/react/src/shared'
+COMPONENTS = ROOT + '/packages/react/src/components'
 EXAMPLES = ROOT + '/examples'
-DESIGN = ROOT + '/dist/design'
-TESTS = ROOT + '/react/tests'
+DESIGN = ROOT + '/packages/react/dist/design'
+TESTS = ROOT + '/packages/react/test'
 EXTS = ['.ts', '.tsx', '.css']
 SHARED_ORDER = ['i18n', 'utils', 'icon', 'hooks', 'field', 'input', 'popup', 'check', 'menu', 'hold',
                 'actions', 'inputs', 'forms', 'dates', 'overlays', 'navigation', 'feedback', 'data', 'charts', 'chat', 'layout', 'mobile', 'audio', 'brazil', 'pwa']
@@ -52,16 +52,16 @@ def sources(ext):
     """Files with this extension (`.css`) in paste order, as [(label, path)]."""
     out = []
     names = sorted((f[:-len(ext)] for f in os.listdir(SHARED) if f.endswith(ext)), key=lambda n: (SHARED_ORDER.index(n) if n in SHARED_ORDER else len(SHARED_ORDER), n))
-    out += [(f'react/shared/{n}{ext}', f'{SHARED}/{n}{ext}') for n in names]
+    out += [(f'packages/react/src/shared/{n}{ext}', f'{SHARED}/{n}{ext}') for n in names]
     for n, d in component_dirs():
         p = f'{d}/{n}{ext}'
         if os.path.isfile(p):
-            out.append((f'react/components/{n}/{n}{ext}', p))
+            out.append((f'packages/react/src/components/{n}/{n}{ext}', p))
     return out
 
 
 def suites():
-    """Names of the browser test suites in react/tests."""
+    """Names of the browser test suites in packages/react/test."""
     return sorted(f[:-len('.test.js')] for f in os.listdir(TESTS) if f.endswith('.test.js'))
 
 

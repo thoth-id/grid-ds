@@ -9,7 +9,7 @@ export default defineConfig([
     clean: false,
     deps,
     dts: false,
-    entry: { bundle: 'react/global.ts' },
+    entry: { bundle: 'packages/react/src/global.ts' },
     format: 'iife',
     outputOptions: {
       entryFileNames: '[name].js',
@@ -25,7 +25,7 @@ export default defineConfig([
     clean: false,
     deps,
     dts: true,
-    entry: { index: 'react/index.ts' },
+    entry: { index: 'packages/react/src/index.ts' },
     format: 'esm',
     outputOptions: {
       banner: "'use client';",

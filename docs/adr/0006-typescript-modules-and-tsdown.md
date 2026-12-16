@@ -1,6 +1,6 @@
 # 0006. TypeScript modules built by tsdown
 
-- Status: Accepted
+- Status: Accepted, paths moved by 0008
 - Date: 2026-12-14
 
 Replaces the build part of [0002](0002-component-folders-and-single-package.md): the ES5 closure, the fixed paste order and "no dependencies".

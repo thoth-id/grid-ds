@@ -128,6 +128,7 @@ Read the rules below before writing UI, then open the doc of each component you 
 - [CardGrid](docs/components/CardGrid.md): Lays cards out in a responsive grid where neighbours share one border line instead of gaps.
 - [Carousel](docs/components/Carousel.md): Row of slides that scrolls sideways and snaps, with joined previous and next buttons.
 - [PageHeader](docs/components/PageHeader.md): Title block for a page: optional breadcrumb, `h1` title, description, actions on the right, optional tabs, and a `line` underneath.
+- [Prose](docs/components/Prose.md): Styles rendered rich text: markdown, CMS HTML or MDX that your app turns into elements with its own parser.
 - [Resizable](docs/components/Resizable.md): Panels split by 1px lines that you drag to change their sizes.
 - [Separator](docs/components/Separator.md): 1px `line` rule, horizontal or vertical.
 - [Typography](docs/components/Typography.md): CSS classes for text; no components needed.

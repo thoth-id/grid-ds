@@ -438,3 +438,27 @@ window.__tests['table'] = async function () {
   r.errorsInPage = (w.__errors || []).slice();
   return r;
 };
+
+window.__tests['prose'] = async function () {
+  var w = frame('Prose'), d = w.document, cs = function (el) { return w.getComputedStyle(el); };
+  var roots = d.querySelectorAll('.gds-prose'), md = roots[0], sm = roots[1], lg = roots[2];
+  var r = { roots: roots.length, wrappers: md.parentElement.className === 'col' };
+  r.sizes = [md.className, sm.className, lg.className];
+  r.markers = { ul: cs(md.querySelector('ul')).listStyleType, ol: cs(md.querySelector('ol')).listStyleType, nested: cs(md.querySelector('ul ul')).listStyleType };
+  var code = md.querySelector('li code'), preCode = lg.querySelector('pre code'), pre = lg.querySelector('pre');
+  r.inlineCode = { mono: cs(code).fontFamily.indexOf('Plex Mono') > -1, border: cs(code).borderTopWidth };
+  r.preCode = { border: cs(preCode).borderTopWidth, padding: cs(preCode).paddingTop, mono: cs(preCode).fontFamily.indexOf('Plex Mono') > -1 };
+  r.pre = { border: cs(pre).borderTopWidth, overflow: cs(pre).overflowX };
+  r.link = cs(md.querySelector('a')).textDecorationLine;
+  r.codeBlockOwnLook = { border: cs(md.querySelector('.gds-cb')).borderTopWidth, preBorder: cs(md.querySelector('.gds-cb-pre')).borderTopWidth };
+  r.quote = { border: cs(md.querySelector('blockquote')).borderLeftWidth, color: cs(md.querySelector('blockquote')).color !== cs(md.querySelector('p')).color };
+  r.table = { collapse: cs(md.querySelector('table')).borderCollapse, cell: cs(md.querySelector('td')).borderTopWidth, head: cs(md.querySelector('th')).backgroundColor !== cs(md.querySelector('td')).backgroundColor };
+  var gap = function (el) { return cs(el).marginTop; };
+  r.spacing = { first: gap(md.firstElementChild), md: gap(md.querySelectorAll('p')[0]), sm: gap(sm.querySelectorAll('ul')[0]), heading: gap(md.querySelector('h3')) };
+  r.spacing.headingMore = parseFloat(r.spacing.heading) > parseFloat(r.spacing.md);
+  r.fontSizes = [cs(sm.querySelector('p')).fontSize, cs(md.querySelector('p')).fontSize, cs(lg.querySelector('p')).fontSize];
+  r.gaps = [cs(sm.querySelector('ul')).marginTop, cs(lg.querySelectorAll('p')[1]).marginTop];
+  r.differs = parseFloat(r.fontSizes[0]) < parseFloat(r.fontSizes[1]) && parseFloat(r.fontSizes[1]) < parseFloat(r.fontSizes[2]) && parseFloat(r.gaps[0]) < parseFloat(r.gaps[1]);
+  r.html = { styledLink: cs(lg.querySelector('a')).textDecorationLine, h3: cs(lg.querySelector('h3')).fontWeight, code: cs(lg.querySelector('p code')).borderTopWidth };
+  return r;
+};

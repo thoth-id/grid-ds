@@ -1108,6 +1108,16 @@
       "doc": "docs/components/PageHeader.md"
     },
     {
+      "name": "Prose",
+      "group": "Layout",
+      "summary": "Styles rendered rich text: markdown, CMS HTML or MDX that your app turns into elements with its own parser.",
+      "import": "import { Prose } from '@thoth-dev/grid-ds'",
+      "props": [
+        "size"
+      ],
+      "doc": "docs/components/Prose.md"
+    },
+    {
       "name": "Resizable",
       "group": "Layout",
       "summary": "Panels split by 1px lines that you drag to change their sizes.",

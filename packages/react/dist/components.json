@@ -547,9 +547,11 @@
       "summary": "Full-width rows split by `line`, each with a title, an optional description and leading and trailing slots.",
       "import": "import { List } from '@thoth-dev/grid-ds'",
       "props": [
+        "children",
         "className",
         "items",
-        "label"
+        "label",
+        "wrap"
       ],
       "doc": "docs/components/List.md"
     },

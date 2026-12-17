@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data" height=220 -->
+<!-- @dsCard group="Data" height=560 -->
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>List</title>
@@ -8,10 +8,22 @@
 <div id="root"></div>
 <script>
 var G = window.Grid, h = React.createElement;
-ReactDOM.createRoot(document.getElementById('root')).render(h(G.List, {label: 'Members', items: [
-  {title: 'Ana Souza', description: 'ana@acme.com', leading: h(G.Avatar, {name: 'Ana Souza'}), trailing: h(G.Badge, null, 'Owner'), onClick: function () {}},
-  {title: 'Bruno Lima', description: 'bruno@acme.com', leading: h(G.Avatar, {name: 'Bruno Lima'}), trailing: h(G.Badge, {tone: 'warning'}, 'Invited'), onClick: function () {}},
-  {title: 'Carla Dias', description: 'carla@acme.com', leading: h(G.Avatar, {name: 'Carla Dias'}), onClick: function () {}}]}));
+function Icons(a) {
+  return h(G.List.Actions, null,
+    h(G.IconButton, {icon: 'edit', variant: 'ghost', size: 'sm', 'aria-label': 'Edit ' + a}),
+    h(G.IconButton, {icon: 'delete', variant: 'ghost', size: 'sm', tone: 'danger', 'aria-label': 'Delete ' + a}));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'col'},
+  h(G.List, {label: 'Members', items: [
+    {title: 'Ana Souza', description: 'ana@acme.com', leading: h(G.Avatar, {name: 'Ana Souza'}), trailing: h(G.Badge, null, 'Owner'), onClick: function () {}},
+    {title: 'Bruno Lima', description: 'bruno@acme.com', leading: h(G.Avatar, {name: 'Bruno Lima'}), trailing: h(G.Badge, {tone: 'warning'}, 'Invited'), onClick: function () {}},
+    {title: 'Carla Dias', description: 'carla@acme.com', leading: h(G.Avatar, {name: 'Carla Dias'}), onClick: function () {}}]}),
+  h(G.List, {label: 'Workspace', wrap: true, items: [
+    {title: 'Integrations', description: 'Connect billing, chat and calendar tools.', icon: 'bolt', chevron: true, href: '#'},
+    {title: 'Weekly report', description: 'Sends a summary of orders, refunds and open tickets to the whole team every Monday at 8:00, with a link to the full dashboard.', icon: 'schedule', chevron: true, onClick: function () {}},
+    {title: 'Beta exports', description: 'Not available on your plan.', icon: 'download', muted: true}]},
+    h(G.List.Row, {title: 'Saved notes', description: '12 notes, last edited yesterday', icon: 'description'}, Icons('saved notes')),
+    h(G.List.Row, {title: 'Delete all data', icon: 'delete', tone: 'danger', onClick: function () {}}))));
 </script>
 </body>
 </html>

@@ -3454,7 +3454,10 @@ function warnLooseParts(name, children, known, single = []) {
 		const isText = typeof child === "string" && child.trim() !== "";
 		const isElement = React.isValidElement(child) && !known.some((type) => type === child.type);
 		return isText || typeof child === "number" || isElement;
-	})) warnOnce(name + ":loose", `${name} only renders its parts; loose children are ignored or misplaced. Wrap content in ${name}.Content.`);
+	})) {
+		const hint = known.some((type) => /Content$/.test(type.name)) ? ` Wrap content in ${name}.Content.` : "";
+		warnOnce(name + ":loose", `${name} only renders its parts; loose children are ignored or misplaced.${hint}`);
+	}
 	for (const type of single) if (items.filter((child) => React.isValidElement(child) && child.type === type).length > 1) warnOnce(name + ":duplicate", `${name} uses only the first of each part; the other copies are ignored.`);
 }
 /** Finds a part among the children, also inside the container parts listed in `through`. */
@@ -13389,13 +13392,17 @@ function LineChart(props) {
 	}, body), chartsTable(title, tableHead, tableRows));
 }
 // packages/react/src/components/List/List.ts
-function renderListItem(item, index) {
-	const { description, href, id, leading, title, trailing, onClick } = item;
+const ListActions = createPart("ListActions");
+const ListLeading = createPart("ListLeading");
+const ListTrailing = createPart("ListTrailing");
+function renderRow(row, key) {
+	const { actions, chevron, className, description, href, icon, leading, muted, title, tone, trailing, onClick } = row;
+	const lead = leading || icon && h(Icon, { name: icon });
 	const inner = [
-		leading && h("span", {
+		lead && h("span", {
 			key: "l",
 			className: "gds-li-lead"
-		}, leading),
+		}, lead),
 		h("span", {
 			key: "t",
 			className: "gds-li-text"
@@ -13403,25 +13410,66 @@ function renderListItem(item, index) {
 		trailing && h("span", {
 			key: "r",
 			className: "gds-li-trail"
-		}, trailing)
+		}, trailing),
+		chevron && h("span", {
+			key: "c",
+			className: "gds-li-trail gds-li-chevron"
+		}, h(Icon, { name: "chevron_right" }))
 	];
-	const key = id !== null && id !== void 0 ? id : index;
-	if (onClick || href) return h("li", { key }, h(href ? "a" : "button", {
-		className: "gds-li gds-li--action",
+	const isAction = Boolean(onClick || href);
+	const liClass = cx(tone === "danger" && "gds-li--danger", muted && "gds-li--muted", actions && "gds-li--actions", className);
+	const rowClass = cx("gds-li", isAction && "gds-li--action");
+	const body = isAction ? h(href ? "a" : "button", {
+		className: rowClass,
 		href,
 		type: href ? void 0 : "button",
 		onClick
-	}, inner));
-	return h("li", { key }, h("div", { className: "gds-li" }, inner));
+	}, inner) : h("div", { className: rowClass }, inner);
+	return h("li", {
+		key,
+		className: liClass || void 0
+	}, body, actions && h("div", { className: "gds-li-actions" }, actions));
+}
+function ListRow(props) {
+	const { children, ...rest } = props;
+	warnLooseParts("List.Row", children, [
+		ListActions,
+		ListLeading,
+		ListTrailing
+	], [
+		ListActions,
+		ListLeading,
+		ListTrailing
+	]);
+	const leading = splitParts(children, ListLeading).parts[0];
+	const trailing = splitParts(children, ListTrailing).parts[0];
+	const actions = splitParts(children, ListActions).parts[0];
+	return renderRow({
+		...rest,
+		actions: actions === null || actions === void 0 ? void 0 : actions.props.children,
+		leading: leading === null || leading === void 0 ? void 0 : leading.props.children,
+		trailing: trailing === null || trailing === void 0 ? void 0 : trailing.props.children
+	});
 }
 function List(props) {
-	const { className, items: itemsProp, label } = props;
+	const { children, className, items: itemsProp, label, wrap } = props;
 	const items = itemsProp || [];
+	const { parts } = splitParts(children, ListRow);
+	warnLooseParts("List", children, [ListRow]);
 	return h("ul", {
 		"aria-label": label,
-		className: cx("gds-listview", className)
-	}, items.map(renderListItem));
+		className: cx("gds-listview", wrap && "gds-listview--wrap", className)
+	}, items.map((item, index) => {
+		var _item$id;
+		return renderRow(item, (_item$id = item.id) !== null && _item$id !== void 0 ? _item$id : index);
+	}), parts);
 }
+const ListExport = Object.assign(List, {
+	Actions: ListActions,
+	Leading: ListLeading,
+	Row: ListRow,
+	Trailing: ListTrailing
+});
 // packages/react/src/components/Menubar/Menubar.ts
 const MENUBAR_ITEMS = "[role=\"menu\"] [role=\"menuitem\"]:not([aria-disabled=\"true\"])";
 const MENUBAR_NAV_KEYS = [
@@ -18388,4 +18436,4 @@ function XYPad(props) {
 		}
 	})), shouldShowValue && h("div", { className: "gds-xy-vals" }, h("output", null, h("span", null, nameX), textX), h("output", null, h("span", null, nameY), textY)));
 }
-export { Accordion, ActionSheet, Agenda, AlertExport as Alert, AlertActions, AlertContent, AlertDialog, AlertTitle, AppBar, AppShellExport as AppShell, AppShellActions, AppShellContent, AppShellFooter, AppShellHeader, AppShellSearch, Avatar, Badge, BannerExport as Banner, BannerActions, BannerContent, BannerTitle, BarChart, BottomSheet, BottomSheetContent, BottomSheetFooter, BottomSheetHeader, BottomSheetTitle, Breadcrumb, Button, CalendarBox as Calendar, CardExport as Card, CardActions, CardContent, CardDescription, CardFooter, CardGrid, CardHeader, CardTitle, Carousel, ChannelStrip, ChatComposerExport as ChatComposer, ChatMessageExport as ChatMessage, ChatThread, CodeBlock, CommandExport as Command, CommandDialog, CommandEmpty, ContextMenu, DataList, DayView, Dialog, DialogContent, DialogContent as SheetContent, DialogDescription, DialogDescription as SheetDescription, DialogFooter, DialogFooter as SheetFooter, DialogHeader, DialogHeader as SheetHeader, DialogTitle, DialogTitle as SheetTitle, DownloadButton, DropdownMenu, EmptyStateExport as EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateTitle, Fader, FlowGraph, FormExport as Form, GridProvider, Group, HoldButton, HoverCard, Icon, IconButton, Input, InputCheckbox, InputChoice, InputColor, InputCombobox, InputComboboxEmpty, InputDate, InputDateRange, InputEmail, InputFile, InputMask, InputMultiSelect, InputMultiSelectEmpty, InputNumber, InputOTP, InputPassword, InputPhoto, InputRadio, InputSearch, InputSelect, InputSlider, InputSwitch, InputTel, InputTextArea, InputTime, InputUrl, InstallPrompt, Kanban, Knob, LineChart, List, Menubar, Meter, MonthView, NavigationMenu, NotificationBell, NotificationCenter, NotificationPrompt, Pad, PadGrid, PageHeaderExport as PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderTitle, Pagination, PixPayment, Popover, Progress, Prose, QrCode, Resizable, ResizablePanel, ScheduleToolbar, SegmentedControl, SendMatrix, Separator, Sheet, SidebarExport as Sidebar, SidebarFooter, SidebarHeader, Skeleton, Sortable, Sparkline, Spectrum, Spinner, Stat, Stepper, TabBar, TableExport as Table, TableEmpty, TableToolbar, Tabs, TilePicker, Timeline, Toaster, Toggle, ToggleGroup, Toolbar, Tooltip, Transport, Tree, Waveform, WeekView, XYPad, createForm, defineMasks, gridFmt as fmt, formatCep, formatCnpj, formatCpf, formatPhone, iconNames, isCnpj, isCpf, pixCrc16, pixPayload, pwa, gridStrings as strings, toast, useField, useForm };
+export { Accordion, ActionSheet, Agenda, AlertExport as Alert, AlertActions, AlertContent, AlertDialog, AlertTitle, AppBar, AppShellExport as AppShell, AppShellActions, AppShellContent, AppShellFooter, AppShellHeader, AppShellSearch, Avatar, Badge, BannerExport as Banner, BannerActions, BannerContent, BannerTitle, BarChart, BottomSheet, BottomSheetContent, BottomSheetFooter, BottomSheetHeader, BottomSheetTitle, Breadcrumb, Button, CalendarBox as Calendar, CardExport as Card, CardActions, CardContent, CardDescription, CardFooter, CardGrid, CardHeader, CardTitle, Carousel, ChannelStrip, ChatComposerExport as ChatComposer, ChatMessageExport as ChatMessage, ChatThread, CodeBlock, CommandExport as Command, CommandDialog, CommandEmpty, ContextMenu, DataList, DayView, Dialog, DialogContent, DialogContent as SheetContent, DialogDescription, DialogDescription as SheetDescription, DialogFooter, DialogFooter as SheetFooter, DialogHeader, DialogHeader as SheetHeader, DialogTitle, DialogTitle as SheetTitle, DownloadButton, DropdownMenu, EmptyStateExport as EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateTitle, Fader, FlowGraph, FormExport as Form, GridProvider, Group, HoldButton, HoverCard, Icon, IconButton, Input, InputCheckbox, InputChoice, InputColor, InputCombobox, InputComboboxEmpty, InputDate, InputDateRange, InputEmail, InputFile, InputMask, InputMultiSelect, InputMultiSelectEmpty, InputNumber, InputOTP, InputPassword, InputPhoto, InputRadio, InputSearch, InputSelect, InputSlider, InputSwitch, InputTel, InputTextArea, InputTime, InputUrl, InstallPrompt, Kanban, Knob, LineChart, ListExport as List, ListActions, ListLeading, ListRow, ListTrailing, Menubar, Meter, MonthView, NavigationMenu, NotificationBell, NotificationCenter, NotificationPrompt, Pad, PadGrid, PageHeaderExport as PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderTitle, Pagination, PixPayment, Popover, Progress, Prose, QrCode, Resizable, ResizablePanel, ScheduleToolbar, SegmentedControl, SendMatrix, Separator, Sheet, SidebarExport as Sidebar, SidebarFooter, SidebarHeader, Skeleton, Sortable, Sparkline, Spectrum, Spinner, Stat, Stepper, TabBar, TableExport as Table, TableEmpty, TableToolbar, Tabs, TilePicker, Timeline, Toaster, Toggle, ToggleGroup, Toolbar, Tooltip, Transport, Tree, Waveform, WeekView, XYPad, createForm, defineMasks, gridFmt as fmt, formatCep, formatCnpj, formatCpf, formatPhone, iconNames, isCnpj, isCpf, pixCrc16, pixPayload, pwa, gridStrings as strings, toast, useField, useForm };

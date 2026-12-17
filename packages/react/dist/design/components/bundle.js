@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Accordion"},{"name":"ActionSheet"},{"name":"Agenda"},{"name":"Alert"},{"name":"AlertActions"},{"name":"AlertContent"},{"name":"AlertTitle"},{"name":"AlertDialog"},{"name":"AppBar"},{"name":"AppShell"},{"name":"AppShellActions"},{"name":"AppShellContent"},{"name":"AppShellFooter"},{"name":"AppShellHeader"},{"name":"AppShellSearch"},{"name":"Avatar"},{"name":"Badge"},{"name":"Banner"},{"name":"BannerActions"},{"name":"BannerContent"},{"name":"BannerTitle"},{"name":"BarChart"},{"name":"BottomSheet"},{"name":"BottomSheetContent"},{"name":"BottomSheetFooter"},{"name":"BottomSheetHeader"},{"name":"BottomSheetTitle"},{"name":"Breadcrumb"},{"name":"Button"},{"name":"Calendar"},{"name":"Card"},{"name":"CardActions"},{"name":"CardContent"},{"name":"CardDescription"},{"name":"CardFooter"},{"name":"CardHeader"},{"name":"CardTitle"},{"name":"CardGrid"},{"name":"Carousel"},{"name":"ChannelStrip"},{"name":"ChatComposer"},{"name":"ChatMessage"},{"name":"ChatThread"},{"name":"CodeBlock"},{"name":"Command"},{"name":"CommandDialog"},{"name":"CommandEmpty"},{"name":"ContextMenu"},{"name":"DataList"},{"name":"DayView"},{"name":"Dialog"},{"name":"DialogContent"},{"name":"DialogDescription"},{"name":"DialogFooter"},{"name":"DialogHeader"},{"name":"DialogTitle"},{"name":"DownloadButton"},{"name":"DropdownMenu"},{"name":"EmptyState"},{"name":"EmptyStateActions"},{"name":"EmptyStateDescription"},{"name":"EmptyStateTitle"},{"name":"Fader"},{"name":"FlowGraph"},{"name":"Form"},{"name":"Group"},{"name":"HoldButton"},{"name":"HoverCard"},{"name":"IconButton"},{"name":"Input"},{"name":"InputCheckbox"},{"name":"InputChoice"},{"name":"InputColor"},{"name":"InputCombobox"},{"name":"InputComboboxEmpty"},{"name":"InputDate"},{"name":"InputDateRange"},{"name":"InputEmail"},{"name":"InputFile"},{"name":"InputMask"},{"name":"InputMultiSelect"},{"name":"InputMultiSelectEmpty"},{"name":"InputNumber"},{"name":"InputOTP"},{"name":"InputPassword"},{"name":"InputPhoto"},{"name":"InputRadio"},{"name":"InputSearch"},{"name":"InputSelect"},{"name":"InputSlider"},{"name":"InputSwitch"},{"name":"InputTel"},{"name":"InputTextArea"},{"name":"InputTime"},{"name":"InputUrl"},{"name":"InstallPrompt"},{"name":"Kanban"},{"name":"Knob"},{"name":"LineChart"},{"name":"List"},{"name":"Menubar"},{"name":"Meter"},{"name":"MonthView"},{"name":"NavigationMenu"},{"name":"NotificationBell"},{"name":"NotificationCenter"},{"name":"NotificationPrompt"},{"name":"Pad"},{"name":"PadGrid"},{"name":"PageHeader"},{"name":"PageHeaderActions"},{"name":"PageHeaderDescription"},{"name":"PageHeaderTitle"},{"name":"Pagination"},{"name":"PixPayment"},{"name":"Popover"},{"name":"Progress"},{"name":"Prose"},{"name":"QrCode"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"ScheduleToolbar"},{"name":"SegmentedControl"},{"name":"SendMatrix"},{"name":"Separator"},{"name":"Sheet"},{"name":"SheetContent"},{"name":"SheetDescription"},{"name":"SheetFooter"},{"name":"SheetHeader"},{"name":"SheetTitle"},{"name":"Sidebar"},{"name":"SidebarFooter"},{"name":"SidebarHeader"},{"name":"Skeleton"},{"name":"Sortable"},{"name":"Sparkline"},{"name":"Spectrum"},{"name":"Spinner"},{"name":"Stat"},{"name":"Stepper"},{"name":"TabBar"},{"name":"Table"},{"name":"TableEmpty"},{"name":"TableToolbar"},{"name":"Tabs"},{"name":"TilePicker"},{"name":"Timeline"},{"name":"Toaster"},{"name":"Toggle"},{"name":"ToggleGroup"},{"name":"Toolbar"},{"name":"Tooltip"},{"name":"Transport"},{"name":"Tree"},{"name":"Waveform"},{"name":"WeekView"},{"name":"XYPad"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Accordion"},{"name":"ActionSheet"},{"name":"Agenda"},{"name":"Alert"},{"name":"AlertActions"},{"name":"AlertContent"},{"name":"AlertTitle"},{"name":"AlertDialog"},{"name":"AppBar"},{"name":"AppShell"},{"name":"AppShellActions"},{"name":"AppShellContent"},{"name":"AppShellFooter"},{"name":"AppShellHeader"},{"name":"AppShellSearch"},{"name":"Avatar"},{"name":"Badge"},{"name":"Banner"},{"name":"BannerActions"},{"name":"BannerContent"},{"name":"BannerTitle"},{"name":"BarChart"},{"name":"BottomSheet"},{"name":"BottomSheetContent"},{"name":"BottomSheetFooter"},{"name":"BottomSheetHeader"},{"name":"BottomSheetTitle"},{"name":"Breadcrumb"},{"name":"Button"},{"name":"Calendar"},{"name":"Card"},{"name":"CardActions"},{"name":"CardContent"},{"name":"CardDescription"},{"name":"CardFooter"},{"name":"CardHeader"},{"name":"CardTitle"},{"name":"CardGrid"},{"name":"Carousel"},{"name":"ChannelStrip"},{"name":"ChatComposer"},{"name":"ChatMessage"},{"name":"ChatThread"},{"name":"CodeBlock"},{"name":"Command"},{"name":"CommandDialog"},{"name":"CommandEmpty"},{"name":"ContextMenu"},{"name":"DataList"},{"name":"DayView"},{"name":"Dialog"},{"name":"DialogContent"},{"name":"DialogDescription"},{"name":"DialogFooter"},{"name":"DialogHeader"},{"name":"DialogTitle"},{"name":"DownloadButton"},{"name":"DropdownMenu"},{"name":"EmptyState"},{"name":"EmptyStateActions"},{"name":"EmptyStateDescription"},{"name":"EmptyStateTitle"},{"name":"Fader"},{"name":"FlowGraph"},{"name":"Form"},{"name":"Group"},{"name":"HoldButton"},{"name":"HoverCard"},{"name":"IconButton"},{"name":"Input"},{"name":"InputCheckbox"},{"name":"InputChoice"},{"name":"InputColor"},{"name":"InputCombobox"},{"name":"InputComboboxEmpty"},{"name":"InputDate"},{"name":"InputDateRange"},{"name":"InputEmail"},{"name":"InputFile"},{"name":"InputMask"},{"name":"InputMultiSelect"},{"name":"InputMultiSelectEmpty"},{"name":"InputNumber"},{"name":"InputOTP"},{"name":"InputPassword"},{"name":"InputPhoto"},{"name":"InputRadio"},{"name":"InputSearch"},{"name":"InputSelect"},{"name":"InputSlider"},{"name":"InputSwitch"},{"name":"InputTel"},{"name":"InputTextArea"},{"name":"InputTime"},{"name":"InputUrl"},{"name":"InstallPrompt"},{"name":"Kanban"},{"name":"Knob"},{"name":"LineChart"},{"name":"List"},{"name":"ListActions"},{"name":"ListLeading"},{"name":"ListRow"},{"name":"ListTrailing"},{"name":"Menubar"},{"name":"Meter"},{"name":"MonthView"},{"name":"NavigationMenu"},{"name":"NotificationBell"},{"name":"NotificationCenter"},{"name":"NotificationPrompt"},{"name":"Pad"},{"name":"PadGrid"},{"name":"PageHeader"},{"name":"PageHeaderActions"},{"name":"PageHeaderDescription"},{"name":"PageHeaderTitle"},{"name":"Pagination"},{"name":"PixPayment"},{"name":"Popover"},{"name":"Progress"},{"name":"Prose"},{"name":"QrCode"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"ScheduleToolbar"},{"name":"SegmentedControl"},{"name":"SendMatrix"},{"name":"Separator"},{"name":"Sheet"},{"name":"SheetContent"},{"name":"SheetDescription"},{"name":"SheetFooter"},{"name":"SheetHeader"},{"name":"SheetTitle"},{"name":"Sidebar"},{"name":"SidebarFooter"},{"name":"SidebarHeader"},{"name":"Skeleton"},{"name":"Sortable"},{"name":"Sparkline"},{"name":"Spectrum"},{"name":"Spinner"},{"name":"Stat"},{"name":"Stepper"},{"name":"TabBar"},{"name":"Table"},{"name":"TableEmpty"},{"name":"TableToolbar"},{"name":"Tabs"},{"name":"TilePicker"},{"name":"Timeline"},{"name":"Toaster"},{"name":"Toggle"},{"name":"ToggleGroup"},{"name":"Toolbar"},{"name":"Tooltip"},{"name":"Transport"},{"name":"Tree"},{"name":"Waveform"},{"name":"WeekView"},{"name":"XYPad"}]} */
 (function(react, react_dom) {
 	// \0rolldown/runtime.js
 	var __create = Object.create;
@@ -3487,7 +3487,10 @@
 			const isText = typeof child === "string" && child.trim() !== "";
 			const isElement = react.isValidElement(child) && !known.some((type) => type === child.type);
 			return isText || typeof child === "number" || isElement;
-		})) warnOnce(name + ":loose", `${name} only renders its parts; loose children are ignored or misplaced. Wrap content in ${name}.Content.`);
+		})) {
+			const hint = known.some((type) => /Content$/.test(type.name)) ? ` Wrap content in ${name}.Content.` : "";
+			warnOnce(name + ":loose", `${name} only renders its parts; loose children are ignored or misplaced.${hint}`);
+		}
 		for (const type of single) if (items.filter((child) => react.isValidElement(child) && child.type === type).length > 1) warnOnce(name + ":duplicate", `${name} uses only the first of each part; the other copies are ignored.`);
 	}
 	/** Finds a part among the children, also inside the container parts listed in `through`. */
@@ -13422,13 +13425,17 @@
 		}, body), chartsTable(title, tableHead, tableRows));
 	}
 	// packages/react/src/components/List/List.ts
-	function renderListItem(item, index) {
-		const { description, href, id, leading, title, trailing, onClick } = item;
+	const ListActions = createPart("ListActions");
+	const ListLeading = createPart("ListLeading");
+	const ListTrailing = createPart("ListTrailing");
+	function renderRow(row, key) {
+		const { actions, chevron, className, description, href, icon, leading, muted, title, tone, trailing, onClick } = row;
+		const lead = leading || icon && h(Icon, { name: icon });
 		const inner = [
-			leading && h("span", {
+			lead && h("span", {
 				key: "l",
 				className: "gds-li-lead"
-			}, leading),
+			}, lead),
 			h("span", {
 				key: "t",
 				className: "gds-li-text"
@@ -13436,25 +13443,66 @@
 			trailing && h("span", {
 				key: "r",
 				className: "gds-li-trail"
-			}, trailing)
+			}, trailing),
+			chevron && h("span", {
+				key: "c",
+				className: "gds-li-trail gds-li-chevron"
+			}, h(Icon, { name: "chevron_right" }))
 		];
-		const key = id !== null && id !== void 0 ? id : index;
-		if (onClick || href) return h("li", { key }, h(href ? "a" : "button", {
-			className: "gds-li gds-li--action",
+		const isAction = Boolean(onClick || href);
+		const liClass = cx(tone === "danger" && "gds-li--danger", muted && "gds-li--muted", actions && "gds-li--actions", className);
+		const rowClass = cx("gds-li", isAction && "gds-li--action");
+		const body = isAction ? h(href ? "a" : "button", {
+			className: rowClass,
 			href,
 			type: href ? void 0 : "button",
 			onClick
-		}, inner));
-		return h("li", { key }, h("div", { className: "gds-li" }, inner));
+		}, inner) : h("div", { className: rowClass }, inner);
+		return h("li", {
+			key,
+			className: liClass || void 0
+		}, body, actions && h("div", { className: "gds-li-actions" }, actions));
+	}
+	function ListRow(props) {
+		const { children, ...rest } = props;
+		warnLooseParts("List.Row", children, [
+			ListActions,
+			ListLeading,
+			ListTrailing
+		], [
+			ListActions,
+			ListLeading,
+			ListTrailing
+		]);
+		const leading = splitParts(children, ListLeading).parts[0];
+		const trailing = splitParts(children, ListTrailing).parts[0];
+		const actions = splitParts(children, ListActions).parts[0];
+		return renderRow({
+			...rest,
+			actions: actions === null || actions === void 0 ? void 0 : actions.props.children,
+			leading: leading === null || leading === void 0 ? void 0 : leading.props.children,
+			trailing: trailing === null || trailing === void 0 ? void 0 : trailing.props.children
+		});
 	}
 	function List(props) {
-		const { className, items: itemsProp, label } = props;
+		const { children, className, items: itemsProp, label, wrap } = props;
 		const items = itemsProp || [];
+		const { parts } = splitParts(children, ListRow);
+		warnLooseParts("List", children, [ListRow]);
 		return h("ul", {
 			"aria-label": label,
-			className: cx("gds-listview", className)
-		}, items.map(renderListItem));
+			className: cx("gds-listview", wrap && "gds-listview--wrap", className)
+		}, items.map((item, index) => {
+			var _item$id;
+			return renderRow(item, (_item$id = item.id) !== null && _item$id !== void 0 ? _item$id : index);
+		}), parts);
 	}
+	const ListExport = Object.assign(List, {
+		Actions: ListActions,
+		Leading: ListLeading,
+		Row: ListRow,
+		Trailing: ListTrailing
+	});
 	// packages/react/src/components/Menubar/Menubar.ts
 	const MENUBAR_ITEMS = "[role=\"menu\"] [role=\"menuitem\"]:not([aria-disabled=\"true\"])";
 	const MENUBAR_NAV_KEYS = [
@@ -18524,7 +18572,11 @@
 		Kanban: () => Kanban,
 		Knob: () => Knob,
 		LineChart: () => LineChart,
-		List: () => List,
+		List: () => ListExport,
+		ListActions: () => ListActions,
+		ListLeading: () => ListLeading,
+		ListRow: () => ListRow,
+		ListTrailing: () => ListTrailing,
 		Menubar: () => Menubar,
 		Meter: () => Meter,
 		MonthView: () => MonthView,

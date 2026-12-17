@@ -84,10 +84,10 @@ function warnLooseParts(
   })
 
   if (isLoose) {
-    warnOnce(
-      name + ':loose',
-      `${name} only renders its parts; loose children are ignored or misplaced. Wrap content in ${name}.Content.`
-    )
+    const hasContent = known.some((type) => /Content$/.test(type.name))
+    const hint = hasContent ? ` Wrap content in ${name}.Content.` : ''
+
+    warnOnce(name + ':loose', `${name} only renders its parts; loose children are ignored or misplaced.${hint}`)
   }
 
   for (const type of single) {

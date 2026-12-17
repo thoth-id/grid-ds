@@ -1078,6 +1078,12 @@ a.gds-chat-file:focus-visible{outline:2px solid var(--gds-focus);outline-offset:
 .gds-li-text{display:flex;flex:1;flex-direction:column;min-width:0}
 .gds-li-title{font-weight:500}
 .gds-li-desc{overflow:hidden;color:var(--gds-ink-muted);font-size:13px;line-height:18px;text-overflow:ellipsis;white-space:nowrap}
+.gds-listview--wrap .gds-li-desc{overflow:visible;text-overflow:clip;white-space:normal}
+.gds-li--danger .gds-li-title,.gds-li--danger .gds-li-lead,.gds-li--danger .gds-li-chevron{color:var(--gds-danger)}
+.gds-li--muted .gds-li-title,.gds-li--muted .gds-li-desc{color:var(--gds-ink-subtle)}
+.gds-li--actions{display:flex}
+.gds-li--actions>.gds-li{flex:1;width:auto;min-width:0}
+.gds-li-actions{display:flex;align-items:center;flex:none;gap:var(--gds-space-1);box-sizing:border-box;padding:0 var(--gds-space-4) 0 0;border-bottom:1px solid var(--gds-line);background:var(--gds-bg)}
 @media (prefers-reduced-motion:reduce){
 .gds-li--action{transition:none}
 }

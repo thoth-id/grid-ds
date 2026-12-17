@@ -86,7 +86,7 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - Mobile (App variant): `TabBar` for the 3 to 5 main destinations, `AppBar` with back, title and up to two actions, `BottomSheet` for a task that slides up with snap points, `ActionSheet` for a short list of actions with Cancel. Start from `TemplateMobile`.
 - Install and notifications: `InstallPrompt` (Install button on Android and desktop, Share steps on iPhone), `NotificationPrompt` (explains first, then asks the browser on click), `Grid.pwa` helpers for the service worker and push, and `npx grid-pwa init` to write the manifest and service worker. In-app: `NotificationBell` and `NotificationCenter` (popover on wide screens, sheet on phones).
 - Status: `Badge` in lists and tables, `Alert` for the page, `toast()` (with `<Toaster />` mounted once) for results of actions, `Progress` for a task, `Spinner` for a short wait, `Skeleton` while content loads, `EmptyState` when there is nothing yet, `Banner` for a notice across the whole page.
-- Data: `Sortable` to reorder by drag (lists, grids, rows), `Kanban` to move cards between status columns, `FlowGraph` for routing between groups (inputs to channels to outputs), `Table` to compare, sort and select records (with `TableToolbar` for search and bulk actions, resizable columns, a sticky header and `virtual` rows for thousands), `DataList` for one record, `List` for people and mobile rows, `Card` and `CardGrid` for summaries.
+- Data: `Sortable` to reorder by drag (lists, grids, rows), `Kanban` to move cards between status columns, `FlowGraph` for routing between groups (inputs to channels to outputs), `Table` to compare, sort and select records (with `TableToolbar` for search and bulk actions, resizable columns, a sticky header and `virtual` rows for thousands), `DataList` for one record, `List` for people, settings and mobile rows (`List.Actions` for a second action on a clickable row), `Card` and `CardGrid` for summaries.
 - More data: `Stat` for a metric whose delta colour means good or bad (not up or down), `Timeline` for activity and order history, `CodeBlock` for code with a copy button, `ChatThread` with `ChatMessage` and `ChatComposer` for conversations.
 - Scheduling: `WeekView` and `DayView` for a time grid (DayView with one column per professional or room) with drag to create, move and resize, `MonthView` with "+N more", `Agenda` for phones, `ScheduleToolbar` for Today, previous/next and the view switch.
 - Payments: `PixPayment` charges with Pix (QR code, copia e cola, countdown, status), `pixPayload` builds the code, `QrCode` draws any short text.
@@ -1327,19 +1327,43 @@ Props:
 
 ```ts
 export interface ListProps {
+  /** `List.Row` elements, rendered after `items`. */
+  children?: ReactNode;
   className?: string;
-  items: ListItem[];
+  /** Rows from data. Use `List.Row` when a row needs parts. */
+  items?: ListItem[];
   label?: string;
+  /** Descriptions wrap onto several lines instead of one line with an ellipsis. */
+  wrap?: boolean;
 }
 ```
 
 Full-width rows split by `line`, each with a title, an optional description and leading and trailing slots.
 
-- `items`: `{title, description?, leading?, trailing?, onClick?, href?, id?}[]`. Rows with `onClick` or `href` become buttons or links.
+- `items` (optional): `{title, description?, leading?, trailing?, icon?, chevron?, tone?, muted?, onClick?, href?, id?}[]`. Rows with `onClick` or `href` become buttons or links.
+- `icon`: a leading icon in muted ink. `leading` still works and wins when both are set.
+- `chevron`: a trailing `chevron_right`, after `trailing`. Use it on rows that open something.
+- `tone="danger"`: colours the title, icon and chevron, for rows that destroy data ("Delete all data"). Only `neutral` and `danger` exist.
+- `muted`: title and description in subtle ink, for an unavailable row. It is not a tone and does not disable the row.
+- `wrap`: descriptions wrap onto several lines instead of one line with an ellipsis.
 - `label` names the list for screen readers.
+- `List.Row` takes the same props as an item (`title`, `description`, `href`, `onClick`, `icon`, `chevron`, `tone`, `muted`) and these parts as children. Rows from `items` render first, then the `List.Row` children, in the order written.
+  - `List.Leading` and `List.Trailing` replace `leading` and `trailing`.
+  - `List.Actions` holds buttons (usually `IconButton` with an `aria-label`) at the end of the row. They are always visible and sit next to the row's button or link, never inside it, so the markup stays valid and a click on an action does not trigger the row. Tab goes to the row, then to each action.
+- Each part also has a flat export (`ListRow`, `ListLeading`, `ListTrailing`, `ListActions`), which Next.js Server Components need.
+- Parts are matched by type: a part wrapped in your own component is not found. `List` warns in development about children that are not `List.Row`, and `List.Row` about children that are not its parts.
 
-Do: use for people, settings and mobile screens (App variant).
-Don't: use when people compare values across rows; use `Table`.
+```js
+h(List, { label: 'Notes', items: [{ title: 'Settings', icon: 'settings', chevron: true, href: '/settings' }] },
+  h(List.Row, { title: 'Saved notes', description: '12 notes', onClick: open },
+    h(List.Actions, null,
+      h(IconButton, { icon: 'edit', 'aria-label': 'Edit saved notes' }),
+      h(IconButton, { icon: 'delete', 'aria-label': 'Delete saved notes' }))),
+  h(List.Row, { title: 'Delete all data', icon: 'delete', tone: 'danger', onClick: wipe }))
+```
+
+Do: use for people, settings and mobile screens (App variant); use `List.Actions` for a second action on a clickable row.
+Don't: use when people compare values across rows (use `Table`); put buttons in `trailing` of a clickable row (they would sit inside the row's button); use `muted` for state that needs a reason, say it in the description.
 
 # Component: MonthView
 

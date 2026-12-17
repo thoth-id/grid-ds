@@ -1,40 +1,99 @@
+import type { IconName } from '../../../../core/src/icons'
 import { cx } from '../../../../core/src/utils'
 import type { RowId } from '../Table/Table'
+import { Icon } from '../../shared/icon'
+import { createPart, splitParts, warnLooseParts } from '../../shared/parts'
 import { h } from '../../shared/react'
+import type { ActionTone } from '../../shared/types'
 import type { ReactElement, ReactNode } from 'react'
 
 export interface ListItem {
   description?: ReactNode
   href?: string
+  /** Trailing `chevron_right` icon, after `trailing`. For rows that open something. */
+  chevron?: boolean
+  /** Leading icon in muted ink. `leading` wins when both are set. */
+  icon?: IconName
   id?: RowId
   leading?: ReactNode
+  /** Title and description in subtle ink, for an unavailable or inactive row. */
+  muted?: boolean
+  /** `danger` colours the title, icon and chevron, for rows that destroy data. */
+  tone?: ActionTone
   title: ReactNode
   trailing?: ReactNode
   onClick?: () => void
 }
 
 export interface ListProps {
+  /** `List.Row` elements, rendered after `items`. */
+  children?: ReactNode
   className?: string
-  items: ListItem[]
+  /** Rows from data. Use `List.Row` when a row needs parts. */
+  items?: ListItem[]
   label?: string
+  /** Descriptions wrap onto several lines instead of one line with an ellipsis. */
+  wrap?: boolean
 }
 
-function renderListItem(item: ListItem, index: number): ReactElement {
+export interface ListRowProps {
+  /** `List.Leading`, `List.Trailing` and `List.Actions`. */
+  children?: ReactNode
+  className?: string
+  chevron?: boolean
+  description?: ReactNode
+  href?: string
+  icon?: IconName
+  muted?: boolean
+  tone?: ActionTone
+  title: ReactNode
+  onClick?: () => void
+}
+
+export interface ListPartProps {
+  children?: ReactNode
+}
+
+export interface ListComponent {
+  (props: ListProps): ReactElement
+  Actions: (props: ListPartProps) => ReactElement
+  Leading: (props: ListPartProps) => ReactElement
+  Row: (props: ListRowProps) => ReactElement
+  Trailing: (props: ListPartProps) => ReactElement
+}
+
+interface RowParts {
+  actions?: ReactNode
+  leading?: ReactNode
+  trailing?: ReactNode
+}
+
+const ListActions = createPart('ListActions')
+const ListLeading = createPart('ListLeading')
+const ListTrailing = createPart('ListTrailing')
+
+function renderRow(row: ListItem & RowParts & { className?: string }, key?: RowId): ReactElement {
   const {
+    actions,
+    chevron,
+    className,
     description,
     href,
-    id,
+    icon,
     leading,
+    muted,
     title,
+    tone,
     trailing,
     onClick
-  } = item
+  } = row
+  const lead = leading || (icon && h(Icon, { name: icon }))
   const inner = [
-    leading && h('span', {
+    lead && h('span', {
       key: 'l',
       className: 'gds-li-lead'
     },
-      leading
+      lead
     ),
     h('span', {
       key: 't',
@@ -48,45 +107,89 @@ function renderListItem(item: ListItem, index: number): ReactElement {
       className: 'gds-li-trail'
     },
       trailing
+    ),
+    chevron && h('span', {
+      key: 'c',
+      className: 'gds-li-trail gds-li-chevron'
+    },
+      h(Icon, { name: 'chevron_right' })
     )
   ]
-  const key = id ?? index
-
-  if (onClick || href) {
-    const tag = href ? 'a' : 'button'
-    const type = href ? undefined : 'button'
-
-    return h('li', { key },
-      h(tag, {
-        className: 'gds-li gds-li--action',
-        href,
-        type,
-        onClick
-      },
-        inner
-      )
-    )
-  }
-
-  return h('li', { key },
-    h('div', { className: 'gds-li' }, inner)
+  const isAction = Boolean(onClick || href)
+  const liClass = cx(
+    tone === 'danger' && 'gds-li--danger',
+    muted && 'gds-li--muted',
+    actions && 'gds-li--actions',
+    className
   )
+  const rowClass = cx('gds-li', isAction && 'gds-li--action')
+  const body = isAction
+    ? h(href ? 'a' : 'button', {
+      className: rowClass,
+      href,
+      type: href ? undefined : 'button',
+      onClick
+    },
+      inner
+    )
+    : h('div', { className: rowClass }, inner)
+
+  return h('li', {
+    key,
+    className: liClass || undefined
+  },
+    body,
+    actions && h('div', { className: 'gds-li-actions' }, actions)
+  )
+}
+
+function ListRow(props: ListRowProps): ReactElement {
+  const {
+    children,
+    ...rest
+  } = props
+
+  warnLooseParts('List.Row', children, [ListActions, ListLeading, ListTrailing], [ListActions, ListLeading, ListTrailing])
+
+  const leading = splitParts(children, ListLeading).parts[0]
+  const trailing = splitParts(children, ListTrailing).parts[0]
+  const actions = splitParts(children, ListActions).parts[0]
+
+  return renderRow({
+    ...rest,
+    actions: actions?.props.children,
+    leading: leading?.props.children,
+    trailing: trailing?.props.children
+  })
 }
 
 function List(props: ListProps): ReactElement {
   const {
+    children,
     className,
     items: itemsProp,
-    label
+    label,
+    wrap
   } = props
   const items = itemsProp || []
+  const { parts } = splitParts(children, ListRow)
+
+  warnLooseParts('List', children, [ListRow])
 
   return h('ul', {
     'aria-label': label,
-    className: cx('gds-listview', className)
+    className: cx('gds-listview', wrap && 'gds-listview--wrap', className)
   },
-    items.map(renderListItem)
+    items.map((item, index) => renderRow(item, item.id ?? index)),
+    parts
   )
 }
 
-export { List }
+const ListExport: ListComponent = Object.assign(List, {
+  Actions: ListActions,
+  Leading: ListLeading,
+  Row: ListRow,
+  Trailing: ListTrailing
+})
+
+export { ListExport as List, ListActions, ListLeading, ListRow, ListTrailing }

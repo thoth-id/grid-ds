@@ -462,3 +462,78 @@ window.__tests['prose'] = async function () {
   r.html = { styledLink: cs(lg.querySelector('a')).textDecorationLine, h3: cs(lg.querySelector('h3')).fontWeight, code: cs(lg.querySelector('p code')).borderTopWidth };
   return r;
 };
+
+window.__tests['list'] = async function () {
+  var w = frame('List'), d = w.document, h = w.React.createElement, G = w.Grid, r = {};
+  var wait = function (ms) { return new Promise(function (res) { setTimeout(res, ms || 60); }); };
+  function expect(name, ok) { r[name] = !!ok; if (!ok) { throw new Error('list: ' + name); } }
+  function mount(node) {
+    var host = d.createElement('div');
+    d.body.appendChild(host);
+    var root = w.ReactDOM.createRoot(host);
+    root.render(node);
+    return { host: host, unmount: function () { root.unmount(); host.remove(); } };
+  }
+
+  var m = mount(h(G.List, { label: 'T', wrap: true, items: [
+    { title: 'A', description: 'long', icon: 'bolt', chevron: true, href: '#a', trailing: 'x' },
+    { title: 'B', muted: true },
+    { title: 'C', tone: 'danger', icon: 'delete', onClick: function () {} },
+    { title: 'D', icon: 'bolt', leading: h('i', { className: 'own' }) }
+  ] }));
+  await wait();
+  var lis = m.host.querySelectorAll('li');
+  expect('wrapClass', !!m.host.querySelector('.gds-listview--wrap'));
+  expect('wrapDescription', w.getComputedStyle(lis[0].querySelector('.gds-li-desc')).whiteSpace === 'normal');
+  expect('iconRenders', !!lis[0].querySelector('.gds-li-lead .gds-icon'));
+  expect('chevronAfterTrailing', lis[0].querySelector('.gds-li-trail + .gds-li-chevron .gds-icon').textContent === 'chevron_right');
+  expect('leadingWins', !!lis[3].querySelector('.own') && !lis[3].querySelector('.gds-icon'));
+  expect('mutedClass', lis[1].classList.contains('gds-li--muted'));
+  expect('dangerClass', lis[2].classList.contains('gds-li--danger'));
+  expect('dangerInk', w.getComputedStyle(lis[2].querySelector('.gds-li-title')).color === w.getComputedStyle(lis[2].querySelector('.gds-li-lead')).color);
+  m.unmount();
+
+  m = mount(h(G.List, { label: 'Empty' }));
+  expect('itemsOptional', m.host.querySelectorAll('li').length === 0);
+  m.unmount();
+
+  var rowClicks = 0, editClicks = 0;
+  m = mount(h(G.List, { label: 'Notes', items: [{ title: 'First' }] },
+    h(G.List.Row, { title: 'Note', description: 'd', onClick: function () { rowClicks++; } },
+      h(G.List.Leading, null, h('i', { className: 'lead' })),
+      h(G.List.Trailing, null, 'tr'),
+      h(G.List.Actions, null,
+        h(G.IconButton, { icon: 'edit', 'aria-label': 'Edit', onClick: function () { editClicks++; } }),
+        h(G.IconButton, { icon: 'delete', 'aria-label': 'Delete' })))));
+  await wait();
+  var items = m.host.querySelectorAll('li');
+  expect('itemsFirst', items.length === 2 && items[0].textContent === 'First');
+  var li = items[1], rowBtn = li.querySelector('button.gds-li'), acts = li.querySelectorAll('.gds-li-actions button');
+  expect('partsRender', !!li.querySelector('.gds-li-lead .lead') && li.querySelector('.gds-li-trail').textContent === 'tr');
+  expect('actionsSiblings', li.querySelector('.gds-li-actions').parentNode === li && !rowBtn.contains(acts[0]) && acts.length === 2);
+  acts[0].click();
+  await wait();
+  expect('actionNoRowClick', editClicks === 1 && rowClicks === 0);
+  rowBtn.click();
+  expect('rowClick', rowClicks === 1);
+  var tabbables = Array.prototype.filter.call(li.querySelectorAll('button, a'), function (el) { return el.tabIndex >= 0; });
+  expect('focusOrder', tabbables[0] === rowBtn && tabbables[1] === acts[0] && tabbables[2] === acts[1]);
+  acts[0].focus();
+  expect('actionFocusable', d.activeElement === acts[0]);
+  m.unmount();
+
+  var warns = [], saved = w.console.warn;
+  w.__GRID_DEV = true;
+  w.console.warn = function (text) { warns.push(String(text)); };
+  m = mount(h('div', null,
+    h(G.List, null, h(G.List.Row, { title: 'x' }, 'loose text')),
+    h(G.List, null, 'loose in list')));
+  await wait(100);
+  m.unmount();
+  w.console.warn = saved;
+  delete w.__GRID_DEV;
+  expect('looseRowWarns', warns.some(function (t) { return t.indexOf('List.Row only renders its parts') >= 0; }));
+  expect('looseListWarns', warns.some(function (t) { return t.indexOf('List only renders its parts') >= 0; }));
+  r.errorsInPage = (w.__errors || []).slice();
+  return r;
+};

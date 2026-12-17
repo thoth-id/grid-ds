@@ -1,0 +1,96 @@
+# Changelog
+
+Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep a Changelog](https://keepachangelog.com) and [semantic versioning](https://semver.org). Releases are tagged `react-v<version>` from 0.4.0 on and `v<version>` before that. Install a release as shown in `packages/react/dist/README.md`.
+
+## Unreleased
+
+## 0.4.0 (2026-12-17, `react-v0.4.0`)
+
+All commits: https://github.com/thoth-id/grid-ds/compare/v0.3.0...react-v0.4.0
+
+### Breaking
+
+Old usage and new usage for each change are in "Upgrading to 0.4.0" in `packages/react/dist/README.md`.
+
+- Install path: `#react-v0.4.0&path:/packages/react/dist` replaces `#v0.3.0&path:/dist`, and tags are now `react-v<version>`.
+- Actions take `variant` for the style and `tone` for the meaning: `<Button variant="danger">` becomes `<Button variant="primary" tone="danger">`, and menu items `{ danger: true }` become `{ tone: 'danger' }`.
+- Callbacks that report a new value are named `on<Prop>Change`, for example `onValueChange` in place of `onChange` on `Tabs`, `TabBar`, `SegmentedControl`, `Calendar`, `Accordion`, `ToggleGroup`, `TilePicker` and `ChatComposer`.
+- Everything that opens and closes uses `defaultOpen`, or `open` with `onOpen` and `onClose`, and a ref with `open()` and `close()`.
+- Sections are parts passed as children instead of props: `<Card title="...">` becomes `<Card><Card.Header><Card.Title>...`, and content goes in `X.Content`. This covers `Card`, `Dialog`, `Sheet`, `BottomSheet`, `Alert`, `Banner`, `EmptyState`, `PageHeader`, `AppShell` and `Sidebar`.
+- Local CSS variables of `Fader`, `Meter`, `Spectrum`, `Waveform`, `Tree`, `InputSlider`, `SendMatrix` and `NavigationMenu` start with `--gds-`.
+- Self-hosted font files are grouped by family, with their licenses.
+
+### Added
+
+- `Prose`: styles rendered rich text, such as Markdown output.
+- `CodeEditor`: an editable code field with line numbers, Tab indentation, an optional highlighter and `Form` support.
+- `LogView`: a streaming log that follows the newest line, with row tones, a time column and a level filter.
+- `ChatThread`: `ChatThread.Footer`, `ChatThread.Empty`, `maxWidth`, and `announce` with a `polite` or `assertive` level.
+- `ChatComposer` slots and `ChatMessage.Actions`.
+- `AppShell`: `AppShell.Aside`, a phone mode with `AppShell.TabBar`, `breakpoint` and `asideBreakpoint`, and a skip link.
+- `List`: rows take `icon`, `chevron`, `tone` and `muted`, the list takes `wrap`, and `List.Row` takes `List.Leading`, `List.Trailing` and `List.Actions`.
+- `CodeBlock`: `wrap` and `maxHeight`.
+- `Button`: `block` for full width.
+- `BottomSheet`: `padded`.
+- `Empty` part on `Table`, `Command`, `InputCombobox` and `InputMultiSelect`.
+- Development warnings for dialogs without a name and for dropped parts.
+
+### Changed
+
+- `index.d.ts` is generated from the TypeScript sources, so the types match the code.
+
+### Fixed
+
+- `ChatThread`: stays at the bottom after being hidden and shown.
+- Public types that were missing from `index.d.ts` are exported.
+
+## 0.3.0 (2026-12-14, `v0.3.0`)
+
+All commits: https://github.com/thoth-id/grid-ds/compare/v0.2.1...v0.3.0
+
+### Added
+
+- `toast.dismiss` and an `onDismiss` callback on toasts.
+- `Icon` is exported, with the `IconName` type and the `iconNames` list.
+- `Alert`: the `role` can be overridden or removed.
+
+## 0.2.1 (2026-12-14, `v0.2.1`)
+
+All commits: https://github.com/thoth-id/grid-ds/compare/v0.2.0...v0.2.1
+
+### Changed
+
+- `TabBar`: the badge is read as "label, count" unless the item gives a `badgeLabel`.
+- The global bundle needs the `ReactDOM` global as well as `React`.
+
+### Fixed
+
+- Every component uses a layout effect that is safe during server rendering.
+- `Tooltip` renders in a portal, so a parent with hidden overflow no longer clips it.
+- `Popover`: moves focus in on open, returns it on close and closes when Tab leaves it.
+- `Dialog`: the page behind is inert while open, and the trigger's `onClick` still runs.
+- `Knob`: the mouse wheel changes it only when focused, and the page scrolls at the limits.
+- `HoldButton`: reports cancel, releases on blur and unmount, and icon-only buttons are square.
+- `InputSwitch`: 24px touch target.
+- Keyboard shortcut hints (`Sidebar`, `Pad`): text no smaller than 12px.
+- The `hidden` attribute hides `PadGrid`, `Accordion` panels, buttons and forms again.
+- `Accordion`: closed panels are inert on React 19 too.
+- Inputs merge their own `aria-describedby` with the hint and error ids.
+- 35 Material Symbols that rendered as text are in the font subset.
+
+## 0.2.0 (2026-12-14, `v0.2.0`)
+
+All commits: https://github.com/thoth-id/grid-ds/compare/v0.1.0...v0.2.0
+
+### Added
+
+- `grid.local.css` with self-hosted fonts, for strict CSP and offline apps.
+- Icons: `adjust`, `bookmark`, `chevron_right`, `dns`, `expand` and `mic_off`.
+
+## 0.1.0 (2026-12-13, `v0.1.0`)
+
+All commits: https://github.com/thoth-id/grid-ds/commits/v0.1.0
+
+### Added
+
+- First release: core styles, three densities, `GridProvider` with English and pt-BR, the `Input.*` API with masks and Brazilian documents, `createForm`, overlays, mobile, chat, schedule, chart and audio components, Pix and PWA helpers, page templates, the docs site and the Claude Design export.

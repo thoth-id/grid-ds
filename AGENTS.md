@@ -48,3 +48,5 @@ Look at the screenshots of what you changed (`python3 -I scripts/check.py <suite
 ## Commits
 
 Conventional Commits in English, lowercase, one logical change each. Generated files are committed with the change that caused them.
+
+A change users notice adds a line under `## Unreleased` in `CHANGELOG.md` (Breaking, Added, Changed, Fixed, Removed), one change per line, naming the component or API. The version commit turns `Unreleased` into the version heading with its date, tag and compare link, and starts a new empty `Unreleased`.

@@ -1,0 +1,220 @@
+use super::open::Layer;
+use crate::theme::ActiveTheme;
+use crate::tokens;
+use gpui::{
+    AnyElement, App, Div, ElementId, FocusHandle, IntoElement, RenderOnce, SharedString, Stateful,
+    Window, div, prelude::*,
+};
+use gpui_base::input::Escape;
+use gpui_base::{AlertDialog, Dialog};
+
+/// Where a modal sits over the scrim.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) enum Placement {
+    Center,
+    Top,
+    Left,
+    Right,
+    Bottom,
+}
+
+/// A modal over a scrim: focus stays inside it, Esc and a press on the scrim close it, and focus
+/// returns to where it was.
+#[derive(IntoElement)]
+pub(crate) struct Modal {
+    id: ElementId,
+    layer: Layer,
+    focus: FocusHandle,
+    initial_focus: Option<FocusHandle>,
+    skip_focus: Option<FocusHandle>,
+    alert: bool,
+    blocked: bool,
+    label: Option<SharedString>,
+    placement: Placement,
+    popup: Stateful<Div>,
+}
+
+impl Modal {
+    pub fn new(
+        id: impl Into<ElementId>,
+        layer: &Layer,
+        focus: &FocusHandle,
+        popup: Stateful<Div>,
+    ) -> Self {
+        Self {
+            id: id.into(),
+            layer: layer.clone(),
+            focus: focus.clone(),
+            initial_focus: None,
+            skip_focus: None,
+            alert: false,
+            blocked: false,
+            label: None,
+            placement: Placement::Center,
+            popup,
+        }
+    }
+
+    /// An alert dialog only closes from its own buttons and Esc, not from a press on the scrim.
+    pub fn alert(mut self, alert: bool) -> Self {
+        self.alert = alert;
+        self
+    }
+
+    /// Ignores every way of closing, such as while an action runs.
+    pub fn blocked(mut self, blocked: bool) -> Self {
+        self.blocked = blocked;
+        self
+    }
+
+    pub fn initial_focus(mut self, focus: Option<FocusHandle>) -> Self {
+        self.initial_focus = focus;
+        self
+    }
+
+    /// Without an initial focus, focus goes to the first control in the panel except this one,
+    /// or to the panel itself when there is none.
+    pub fn skip_focus(mut self, focus: Option<FocusHandle>) -> Self {
+        self.skip_focus = focus;
+        self
+    }
+
+    pub fn label(mut self, label: Option<SharedString>) -> Self {
+        self.label = label;
+        self
+    }
+
+    pub fn placement(mut self, placement: Placement) -> Self {
+        self.placement = placement;
+        self
+    }
+}
+
+macro_rules! host {
+    ($kind:ident, $modal:expr, $top:expr, $cx:expr) => {{
+        let modal = $modal;
+        let layer = modal.layer.clone();
+        let blocked = modal.blocked;
+        let scrim = $cx.theme().colors.scrim;
+        let host = $kind::new($cx)
+            .focus_handle(modal.focus.clone())
+            .open(true)
+            .close_on_escape(false)
+            .backdrop(div().size_full().bg(scrim))
+            .popup(modal.popup)
+            .on_cancel(move |_, window, cx| {
+                if !blocked {
+                    layer.set(false, window, cx);
+                }
+
+                false
+            })
+            .on_ok(|_, _, _| false);
+        let host = match modal.label {
+            Some(label) => host.accessibility_label(label),
+            None => host,
+        };
+        let padding = tokens::SPACE_4;
+
+        match modal.placement {
+            Placement::Center => host.p(padding),
+            Placement::Top => host.items_start().pt($top).px(padding),
+            Placement::Left => host.items_stretch().justify_start(),
+            Placement::Right => host.items_stretch().justify_end(),
+            Placement::Bottom => host.items_end().justify_center(),
+        }
+        .into_any_element()
+    }};
+}
+
+impl RenderOnce for Modal {
+    fn render(mut self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        if !self.layer.is_open(cx) {
+            return div().id(self.id).into_any_element();
+        }
+
+        self.layer.track_content(&self.focus, cx);
+
+        match (&self.initial_focus, &self.skip_focus) {
+            (None, Some(skip)) if self.layer.take_focus(cx) => {
+                let (host, skip) = (self.focus.clone(), skip.clone());
+
+                window.defer(cx, move |window, cx| {
+                    host.focus(window, cx);
+                    window.focus_next(cx);
+
+                    if skip.is_focused(window) {
+                        host.focus(window, cx);
+                    }
+                });
+            }
+            (initial, _) => {
+                let target = initial.clone().unwrap_or(self.focus.clone());
+
+                self.layer.focus_into(&target, window, cx);
+            }
+        }
+
+        let blocked = self.blocked;
+        let id = self.id.clone();
+        let top = window.viewport_size().height * 0.15;
+        let (by_key, by_action, by_host) = (
+            self.layer.clone(),
+            self.layer.clone(),
+            self.layer.clone(),
+        );
+        let focus = self.focus.clone();
+
+        // Keys typed in the panel reach only its own handlers, and a field in it handles Escape as
+        // an action, so Escape is listened to in both ways, and on the host when it holds focus.
+        self.popup = self
+            .popup
+            .on_key_down(move |event, window, cx| {
+                if event.keystroke.key == "escape" {
+                    if !blocked {
+                        by_key.set(false, window, cx);
+                    }
+                    cx.stop_propagation();
+                }
+            })
+            .on_action(move |_: &Escape, window, cx| {
+                if !blocked {
+                    by_action.set(false, window, cx);
+                }
+            });
+
+        let host = if self.alert {
+            host!(AlertDialog, self, top, cx)
+        } else {
+            host!(Dialog, self, top, cx)
+        };
+
+        div()
+            .id(id)
+            .on_key_down(move |event, window, cx| {
+                if event.keystroke.key == "escape" && focus.contains_focused(window, cx) {
+                    if !blocked {
+                        by_host.set(false, window, cx);
+                    }
+                    cx.stop_propagation();
+                }
+            })
+            .child(host)
+            .into_any_element()
+    }
+}
+
+/// Wraps the element that opens a modal: a click or Enter or Space on it opens the layer.
+pub(crate) fn trigger(id: ElementId, layer: &Layer, trigger: AnyElement) -> Stateful<Div> {
+    let (press, keys) = (layer.clone(), layer.clone());
+
+    div()
+        .id(id)
+        .on_click(move |_, window, cx| press.set(true, window, cx))
+        .on_key_down(move |event, window, cx| {
+            if matches!(event.keystroke.key.as_str(), "enter" | "space") {
+                keys.set(true, window, cx);
+            }
+        })
+        .child(trigger)
+}

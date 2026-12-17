@@ -4,6 +4,10 @@ Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep
 
 ## Unreleased
 
+### Added
+
+- `grid-gpui`, a Rust crate for GPUI in `packages/gpui/`, with the theme, the three densities and every component except `InstallPrompt` and `NotificationPrompt`. `packages/gpui/README.md` lists the differences from React.
+
 ## 0.4.0 (2026-12-17, `react-v0.4.0`)
 
 All commits: https://github.com/thoth-id/grid-ds/compare/v0.3.0...react-v0.4.0

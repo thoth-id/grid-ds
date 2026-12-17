@@ -1,0 +1,278 @@
+use super::button::{Button, ButtonVariant};
+use super::icon_button::IconButton;
+use super::icon::Icon;
+use super::{Size, Tone};
+use crate::icon_name::IconName;
+use crate::shared::floating;
+use crate::strings::ActiveStrings;
+use crate::text::Text;
+use crate::theme::ActiveTheme;
+use crate::tokens;
+use gpui::{
+    App, Context, FontWeight, Global, IntoElement, Render, Role, SharedString, Task, Window, div,
+    prelude::*, px,
+};
+use gpui_base::RootPlugin;
+use std::rc::Rc;
+use std::time::Duration;
+
+const DURATION: Duration = Duration::from_millis(5000);
+const LIMIT: usize = 3;
+
+/// Names a toast for [`dismiss_toast`].
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct ToastId(u64);
+
+/// A short message that appears in the corner and goes away by itself. Show it with [`toast`].
+pub struct Toast {
+    title: SharedString,
+    action: Option<(SharedString, Rc<dyn Fn(&mut Window, &mut App)>)>,
+    description: Option<SharedString>,
+    duration: Option<Duration>,
+    on_close: Option<Rc<dyn Fn(&mut App)>>,
+    tone: Tone,
+}
+
+impl Toast {
+    pub fn new(title: impl Into<SharedString>) -> Self {
+        Self {
+            title: title.into(),
+            action: None,
+            description: None,
+            duration: Some(DURATION),
+            on_close: None,
+            tone: Tone::Neutral,
+        }
+    }
+
+    /// A button for one next step, such as Undo. The toast closes after it runs.
+    pub fn action(
+        mut self,
+        label: impl Into<SharedString>,
+        handler: impl Fn(&mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.action = Some((label.into(), Rc::new(handler)));
+        self
+    }
+
+    pub fn description(mut self, description: impl Into<SharedString>) -> Self {
+        self.description = Some(description.into());
+        self
+    }
+
+    /// How long it stays. Default 5 seconds.
+    pub fn duration(mut self, duration: Duration) -> Self {
+        self.duration = Some(duration);
+        self
+    }
+
+    /// Runs once when it closes, whether the user, the timeout, [`dismiss_toast`] or a newer toast
+    /// closed it.
+    pub fn on_close(mut self, handler: impl Fn(&mut App) + 'static) -> Self {
+        self.on_close = Some(Rc::new(handler));
+        self
+    }
+
+    /// Keeps it until the user or the app closes it.
+    pub fn persistent(mut self) -> Self {
+        self.duration = None;
+        self
+    }
+
+    pub fn tone(mut self, tone: Tone) -> Self {
+        self.tone = tone;
+        self
+    }
+}
+
+impl From<&str> for Toast {
+    fn from(title: &str) -> Self {
+        Self::new(title.to_string())
+    }
+}
+
+struct Entry {
+    id: ToastId,
+    toast: Toast,
+    _timer: Option<Task<()>>,
+}
+
+#[derive(Default)]
+struct Toasts {
+    next: u64,
+    entries: Vec<Entry>,
+}
+
+impl Global for Toasts {}
+
+/// Shows a toast and returns its id. It can be called from anywhere with an `App`, and needs
+/// [`crate::init`] to have run so the window shows it.
+pub fn toast(cx: &mut App, toast: impl Into<Toast>) -> ToastId {
+    let toast = toast.into();
+    let state = cx.default_global::<Toasts>();
+
+    state.next += 1;
+
+    let id = ToastId(state.next);
+    let duration = toast.duration;
+    let timer = duration.map(|duration| {
+        cx.spawn(async move |cx| {
+            cx.background_executor().timer(duration).await;
+            cx.update(|cx| dismiss_toast(cx, id));
+        })
+    });
+    let pushed_out = cx.update_global(|state: &mut Toasts, _| {
+        state.entries.push(Entry {
+            id,
+            toast,
+            _timer: timer,
+        });
+
+        let extra = state.entries.len().saturating_sub(LIMIT);
+
+        state.entries.drain(..extra).collect::<Vec<_>>()
+    });
+
+    for entry in pushed_out {
+        if let Some(on_close) = entry.toast.on_close {
+            on_close(cx);
+        }
+    }
+
+    id
+}
+
+/// Closes a toast. It does nothing when the toast is already closed.
+pub fn dismiss_toast(cx: &mut App, id: ToastId) {
+    let gone = cx.update_global(|state: &mut Toasts, _| {
+        let index = state.entries.iter().position(|entry| entry.id == id)?;
+
+        Some(state.entries.remove(index))
+    });
+
+    if let Some(on_close) = gone.and_then(|entry| entry.toast.on_close) {
+        on_close(cx);
+    }
+}
+
+/// The corner of the window where toasts show. [`crate::init`] adds it to every window.
+pub(crate) struct Toaster;
+
+impl Toaster {
+    pub(crate) fn build(_window: &mut Window, cx: &mut Context<Self>) -> Self {
+        cx.observe_global::<Toasts>(|_, cx| cx.notify()).detach();
+
+        Self
+    }
+}
+
+impl RootPlugin for Toaster {
+    fn has_open_layers(&self, cx: &App) -> bool {
+        cx.try_global::<Toasts>()
+            .is_some_and(|state| !state.entries.is_empty())
+    }
+}
+
+impl Render for Toaster {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let region = cx.text(Text::ToastRegion);
+        let dismiss_label = cx.text(Text::ToastDismiss);
+        let theme = cx.theme();
+        let colors = theme.colors.clone();
+        let density = theme.density;
+        let width = px(360.0).min(window.viewport_size().width - px(32.0));
+        let mut stack = div()
+            .id("toaster")
+            .role(Role::Region)
+            .aria_label(region)
+            .absolute()
+            .right_0()
+            .bottom_0()
+            .flex()
+            .flex_col()
+            .items_end()
+            .gap(tokens::SPACE_2)
+            .p(tokens::SPACE_4);
+
+        let entries = match cx.try_global::<Toasts>() {
+            Some(state) => state
+                .entries
+                .iter()
+                .map(|entry| {
+                    (
+                        entry.id,
+                        entry.toast.title.clone(),
+                        entry.toast.description.clone(),
+                        entry.toast.tone,
+                        entry.toast.action.clone(),
+                    )
+                })
+                .collect::<Vec<_>>(),
+            None => Vec::new(),
+        };
+
+        for (id, title, description, tone, action) in entries {
+            let (icon, icon_color) = match tone {
+                Tone::Neutral => (None, colors.ink),
+                Tone::Info => (Some(IconName::Info), colors.info),
+                Tone::Success => (Some(IconName::CheckCircle), colors.success),
+                Tone::Warning => (Some(IconName::Warning), colors.warning),
+                Tone::Danger => (Some(IconName::Error), colors.danger),
+            };
+            let button_height = tokens::CONTROL_SM;
+            let role = if tone == Tone::Danger {
+                Role::Alert
+            } else {
+                Role::Status
+            };
+            let toast_id = ("toast", id.0);
+
+            stack = stack.child(
+                floating(cx)
+                    .id(toast_id)
+                    .role(role)
+                    .flex()
+                    .items_start()
+                    .gap(tokens::SPACE_3)
+                    .w(width)
+                    .py(tokens::SPACE_3)
+                    .pl(tokens::SPACE_4)
+                    .pr(tokens::SPACE_3)
+                    .text_size(density.text_size())
+                    .line_height(density.line_height())
+                    .children(icon.map(|icon| {
+                        div()
+                            .mt((button_height - px(16.0)) / 2.0)
+                            .text_color(icon_color)
+                            .child(Icon::new(icon))
+                    }))
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .pt((button_height - density.line_height()) / 2.0)
+                            .child(div().font_weight(FontWeight::SEMIBOLD).child(title))
+                            .children(description.map(|description| {
+                                div().text_color(colors.ink_muted).child(description)
+                            })),
+                    )
+                    .children(action.map(|(label, handler)| {
+                        Button::new(("toast-action", id.0), label)
+                            .size(Size::Sm)
+                            .on_click(move |_, window, cx| {
+                                handler(window, cx);
+                                dismiss_toast(cx, id);
+                            })
+                    }))
+                    .child(
+                        IconButton::new(("toast-dismiss", id.0), dismiss_label.clone(), IconName::Close)
+                            .variant(ButtonVariant::Ghost)
+                            .size(Size::Sm)
+                            .on_click(move |_, _, cx| dismiss_toast(cx, id)),
+                    ),
+            );
+        }
+
+        stack
+    }
+}

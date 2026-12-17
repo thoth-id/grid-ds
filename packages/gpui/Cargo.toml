@@ -1,0 +1,25 @@
+[package]
+name = "grid-gpui"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+description = "The Grid design system for GPUI"
+license = "MIT"
+repository = "https://github.com/thoth-id/grid-ds"
+publish = false
+
+[dependencies]
+gpui = "0.3.0"
+gpui-base = "1.0.0"
+
+[dev-dependencies]
+gpui = { version = "0.3.0", features = ["test-support"] }
+gpui_platform = { version = "0.3.0", features = ["font-kit", "runtime_shaders", "test-support", "wayland", "x11"] }
+
+# Runs on the main thread, which the macOS text system needs.
+[[test]]
+name = "icons"
+harness = false
+
+[profile.dev]
+debug = "line-tables-only"

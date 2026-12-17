@@ -1,0 +1,444 @@
+use super::ActionTone;
+use super::icon::Icon;
+use crate::icon_name::IconName;
+use crate::shared::floating;
+use crate::theme::ActiveTheme;
+use crate::tokens;
+use gpui::{
+    App, ElementId, Entity, FocusHandle, IntoElement, Pixels, RenderOnce, Role, SharedString,
+    Window, div, prelude::*, px,
+};
+use gpui_base::A11yDisabledExt;
+use std::rc::Rc;
+use std::time::{Duration, Instant};
+
+const TYPEAHEAD_RESET: Duration = Duration::from_millis(700);
+
+type Select = Rc<dyn Fn(&mut Window, &mut App)>;
+
+/// Which row a menu highlights when it opens.
+#[derive(Clone, Copy, Default, Eq, PartialEq)]
+pub(crate) enum Start {
+    #[default]
+    None,
+    First,
+    Last,
+}
+
+#[derive(Clone)]
+enum Kind {
+    Action,
+    Label,
+    Separator,
+}
+
+/// A row of a menu: an action, a muted label for the group below it or a separator.
+#[derive(Clone)]
+pub struct MenuItem {
+    kind: Kind,
+    label: SharedString,
+    disabled: bool,
+    icon: Option<IconName>,
+    on_select: Option<Select>,
+    shortcut: Option<SharedString>,
+    tone: ActionTone,
+}
+
+impl MenuItem {
+    pub fn new(label: impl Into<SharedString>) -> Self {
+        Self {
+            kind: Kind::Action,
+            label: label.into(),
+            disabled: false,
+            icon: None,
+            on_select: None,
+            shortcut: None,
+            tone: ActionTone::default(),
+        }
+    }
+
+    /// A muted heading for the rows below it. It cannot be selected.
+    pub fn label(label: impl Into<SharedString>) -> Self {
+        Self {
+            kind: Kind::Label,
+            ..Self::new(label)
+        }
+    }
+
+    pub fn separator() -> Self {
+        Self {
+            kind: Kind::Separator,
+            ..Self::new("")
+        }
+    }
+
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+
+    pub fn icon(mut self, icon: IconName) -> Self {
+        self.icon = Some(icon);
+        self
+    }
+
+    /// Runs after a click, or Enter or Space on the highlighted row. The menu closes after it.
+    pub fn on_select(mut self, handler: impl Fn(&mut Window, &mut App) + 'static) -> Self {
+        self.on_select = Some(Rc::new(handler));
+        self
+    }
+
+    /// The keys that run this action elsewhere, shown on the right. It does not bind them.
+    pub fn shortcut(mut self, shortcut: impl Into<SharedString>) -> Self {
+        self.shortcut = Some(shortcut.into());
+        self
+    }
+
+    /// `Danger` is for actions that cannot be undone. Put them last, after a separator.
+    pub fn tone(mut self, tone: ActionTone) -> Self {
+        self.tone = tone;
+        self
+    }
+
+    fn is_selectable(&self) -> bool {
+        matches!(self.kind, Kind::Action) && !self.disabled
+    }
+}
+
+struct Nav {
+    active: Option<usize>,
+    typed: String,
+    typed_at: Option<Instant>,
+}
+
+fn first_selectable(items: &[MenuItem]) -> Option<usize> {
+    items.iter().position(MenuItem::is_selectable)
+}
+
+fn step(items: &[MenuItem], from: Option<usize>, forward: bool) -> Option<usize> {
+    let count = items.len();
+
+    (1..=count)
+        .map(|offset| match (from, forward) {
+            (Some(from), true) => (from + offset) % count,
+            (Some(from), false) => (from + count - offset % count) % count,
+            (None, true) => offset - 1,
+            (None, false) => count - offset,
+        })
+        .find(|&index| items[index].is_selectable())
+}
+
+fn matching(items: &[MenuItem], typed: &str, from: usize) -> Option<usize> {
+    let count = items.len();
+
+    (0..count)
+        .map(|offset| (from + offset) % count)
+        .find(|&index| {
+            items[index].is_selectable() && items[index].label.to_lowercase().starts_with(typed)
+        })
+}
+
+/// The list of rows of a floating layer, driven from the keyboard: the panel keeps the focus and
+/// highlights a row, as a listbox does.
+#[derive(IntoElement)]
+pub(crate) struct MenuPanel {
+    id: ElementId,
+    focus: FocusHandle,
+    items: Rc<Vec<MenuItem>>,
+    label: Option<SharedString>,
+    start: Start,
+    min_width: Pixels,
+    shortcut_gap: Pixels,
+    on_dismiss: Select,
+    on_outside: Option<Select>,
+}
+
+impl MenuPanel {
+    pub fn new(
+        id: impl Into<ElementId>,
+        focus: &FocusHandle,
+        items: Rc<Vec<MenuItem>>,
+        on_dismiss: impl Fn(&mut Window, &mut App) + 'static,
+    ) -> Self {
+        Self {
+            id: id.into(),
+            focus: focus.clone(),
+            items,
+            label: None,
+            start: Start::None,
+            min_width: px(180.0),
+            shortcut_gap: px(0.0),
+            on_dismiss: Rc::new(on_dismiss),
+            on_outside: None,
+        }
+    }
+
+    pub fn label(mut self, label: Option<SharedString>) -> Self {
+        self.label = label;
+        self
+    }
+
+    /// Highlights a row at first, for a menu the user opened.
+    pub fn start(mut self, start: Start) -> Self {
+        self.start = start;
+        self
+    }
+
+    /// Runs on a press outside the panel.
+    pub fn on_outside(mut self, handler: impl Fn(&mut Window, &mut App) + 'static) -> Self {
+        self.on_outside = Some(Rc::new(handler));
+        self
+    }
+
+    pub fn min_width(mut self, min_width: Pixels) -> Self {
+        self.min_width = min_width;
+        self
+    }
+
+    pub fn shortcut_gap(mut self, gap: Pixels) -> Self {
+        self.shortcut_gap = gap;
+        self
+    }
+}
+
+fn select(
+    nav: &Entity<Nav>,
+    items: &[MenuItem],
+    index: usize,
+    on_dismiss: &Select,
+    window: &mut Window,
+    cx: &mut App,
+) {
+    let Some(item) = items.get(index).filter(|item| item.is_selectable()) else {
+        return;
+    };
+
+    nav.update(cx, |nav, _| nav.active = Some(index));
+    on_dismiss(window, cx);
+
+    if let Some(on_select) = &item.on_select {
+        on_select(window, cx);
+    }
+}
+
+fn move_active(nav: &Entity<Nav>, active: Option<usize>, cx: &mut App) {
+    nav.update(cx, |nav, cx| {
+        nav.active = active;
+        cx.notify();
+    });
+}
+
+impl RenderOnce for MenuPanel {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let items = self.items.clone();
+        let start = self.start;
+        let nav = window.use_keyed_state((self.id.clone(), "nav"), cx, |_, _| Nav {
+            active: match start {
+                Start::None => None,
+                Start::First => first_selectable(&items),
+                Start::Last => step(&items, None, false),
+            },
+            typed: String::new(),
+            typed_at: None,
+        });
+        let theme = cx.theme();
+        let colors = theme.colors.clone();
+        let density = theme.density;
+        let active = nav.read(cx).active;
+        let shows_focus = self.focus.contains_focused(window, cx) && window.last_input_was_keyboard();
+        let on_dismiss = self.on_dismiss.clone();
+
+        let rows = self.items.iter().enumerate().map(|(index, item)| match item.kind {
+            Kind::Separator => div()
+                .h(px(1.0))
+                .w_full()
+                .flex_none()
+                .bg(colors.line)
+                .into_any_element(),
+            Kind::Label => div()
+                .w_full()
+                .flex_none()
+                .pt(px(8.0))
+                .pb(px(4.0))
+                .px(density.control_padding())
+                .text_size(px(12.0))
+                .line_height(px(16.0))
+                .text_color(colors.ink_muted)
+                .child(item.label.clone())
+                .into_any_element(),
+            Kind::Action => {
+                let is_active = active == Some(index) && !item.disabled;
+                let text = match (item.disabled, item.tone) {
+                    (true, _) => colors.ink_subtle,
+                    (false, ActionTone::Danger) => colors.danger,
+                    (false, ActionTone::Neutral) => colors.ink,
+                };
+                let icon_color = match (item.disabled, item.tone) {
+                    (true, _) => colors.ink_subtle,
+                    (false, ActionTone::Danger) => colors.danger,
+                    (false, ActionTone::Neutral) => colors.ink_muted,
+                };
+                let items = self.items.clone();
+                let nav_hover = nav.clone();
+                let nav_click = nav.clone();
+                let on_dismiss = on_dismiss.clone();
+
+                div()
+                    .id((self.id.clone(), format!("item-{index}")))
+                    .role(Role::MenuItem)
+                    .aria_label(item.label.clone())
+                    .relative()
+                    .flex()
+                    .flex_none()
+                    .items_center()
+                    .gap(tokens::SPACE_2)
+                    .w_full()
+                    .h(density.control_height())
+                    .px(density.control_padding())
+                    .bg(if is_active {
+                        colors.surface_hover
+                    } else {
+                        colors.bg
+                    })
+                    .text_color(text)
+                    .text_size(density.text_size())
+                    .line_height(density.text_size())
+                    .whitespace_nowrap()
+                    .when(!item.disabled, |row| {
+                        row.cursor_pointer()
+                            .on_hover(move |hovered, _, cx| {
+                                if *hovered {
+                                    move_active(&nav_hover, Some(index), cx);
+                                }
+                            })
+                            .on_click(move |_, window, cx| {
+                                select(&nav_click, &items, index, &on_dismiss, window, cx)
+                            })
+                    })
+                    .when(item.disabled, |row| {
+                        row.cursor(gpui::CursorStyle::OperationNotAllowed)
+                    })
+                    .when_some(item.icon, |row, icon| {
+                        row.child(div().text_color(icon_color).child(Icon::new(icon)))
+                    })
+                    .child(div().flex_1().child(item.label.clone()))
+                    .when_some(item.shortcut.clone(), |row, shortcut| {
+                        row.child(
+                            div()
+                                .flex_none()
+                                .ml(self.shortcut_gap)
+                                .font_family(tokens::FONT_MONO)
+                                .text_size(px(12.0))
+                                .line_height(px(12.0))
+                                .text_color(colors.ink_muted)
+                                .child(shortcut),
+                        )
+                    })
+                    .when(is_active && shows_focus, |row| {
+                        row.child(
+                            div()
+                                .absolute()
+                                .inset_0()
+                                .border_2()
+                                .border_color(colors.focus),
+                        )
+                    })
+                    .a11y_disabled(item.disabled)
+                    .into_any_element()
+            }
+        }).collect::<Vec<_>>();
+
+        let items = self.items.clone();
+        let key_nav = nav.clone();
+
+        floating(cx)
+            .id(self.id.clone())
+            .role(Role::Menu)
+            .when_some(self.label.clone(), |panel, label| panel.aria_label(label))
+            .track_focus(&self.focus)
+            .flex()
+            .flex_col()
+            .min_w(self.min_width)
+            .when_some(self.on_outside, |panel, handler| {
+                panel.on_mouse_down_out(move |_, window, cx| handler(window, cx))
+            })
+            .text_size(density.text_size())
+            .on_key_down(move |event, window, cx| {
+                let keystroke = &event.keystroke;
+                let active = key_nav
+                    .read(cx)
+                    .active
+                    .filter(|&index| index < items.len());
+                let target = match keystroke.key.as_str() {
+                    "down" => Some(step(&items, active, true)),
+                    "up" => Some(step(&items, active, false)),
+                    "home" => Some(first_selectable(&items)),
+                    "end" => Some(step(&items, None, false)),
+                    "enter" | "space" => {
+                        if let Some(index) = active {
+                            select(&key_nav, &items, index, &on_dismiss, window, cx);
+                        }
+                        cx.stop_propagation();
+
+                        return;
+                    }
+                    "escape" => {
+                        on_dismiss(window, cx);
+                        cx.stop_propagation();
+
+                        return;
+                    }
+                    "tab" => {
+                        on_dismiss(window, cx);
+
+                        return;
+                    }
+                    _ => None,
+                };
+
+                if let Some(target) = target {
+                    move_active(&key_nav, target.or(active), cx);
+                    cx.stop_propagation();
+
+                    return;
+                }
+
+                let typed = keystroke.key_char.as_deref().filter(|text| {
+                    !keystroke.modifiers.control
+                        && !keystroke.modifiers.platform
+                        && text.chars().all(|ch| !ch.is_whitespace() && !ch.is_control())
+                });
+
+                if let Some(text) = typed {
+                    let now = Instant::now();
+                    let found = key_nav.update(cx, |nav, _| {
+                        let fresh = nav
+                            .typed_at
+                            .is_none_or(|at| now.duration_since(at) > TYPEAHEAD_RESET);
+
+                        if fresh {
+                            nav.typed.clear();
+                        }
+
+                        nav.typed.push_str(&text.to_lowercase());
+                        nav.typed_at = Some(now);
+
+                        let from = match (nav.typed.chars().count(), nav.active) {
+                            (1, Some(active)) => active + 1,
+                            (_, Some(active)) => active,
+                            (_, None) => 0,
+                        };
+
+                        matching(&items, &nav.typed, from % items.len().max(1))
+                    });
+
+                    if let Some(found) = found {
+                        move_active(&key_nav, Some(found), cx);
+                    }
+
+                    cx.stop_propagation();
+                }
+            })
+            .children(rows)
+    }
+}

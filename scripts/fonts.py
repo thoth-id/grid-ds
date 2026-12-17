@@ -12,9 +12,13 @@ KEEP = {'latin', 'latin-ext'}
 FACE = re.compile(r'(?:/\* ([\w-]+) \*/\s*)?(@font-face \{.*?\})', re.S)
 
 
-def get(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': UA}), timeout=30) as r:
+def get_as(agent, url):
+    with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': agent}), timeout=30) as r:
         return r.read()
+
+
+def get(url):
+    return get_as(UA, url)
 
 
 def main():

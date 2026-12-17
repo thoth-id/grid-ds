@@ -1,0 +1,294 @@
+use gpui::{
+    AppContext, Context, FocusHandle, IntoElement, KeyUpEvent, Keystroke, Modifiers, Render, TestAppContext,
+    VisualTestContext, Window, div, point, prelude::*, px,
+};
+use gpui_base::Root;
+use grid_gpui::{
+    Appearance, Button, Density, Dialog, DialogContent, DialogDescription, DialogFooter,
+    DialogHeader, DialogTitle, OpenHandle, Theme, close_dialog,
+};
+
+struct View {
+    alert: bool,
+    handle: OpenHandle,
+}
+
+impl Render for View {
+    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+        div().size_full().child(
+            Dialog::new("delete")
+                .alert(self.alert)
+                .handle(&self.handle)
+                .label("Delete project?")
+                .trigger(Button::new("trigger", "Delete"))
+                .child(DialogHeader::new().child(DialogTitle::new("Delete project?")))
+                .child(DialogContent::new().child(DialogDescription::new("You cannot undo this.")))
+                .child(
+                    DialogFooter::new()
+                        .child(
+                            Button::new("cancel", "Cancel")
+                                .on_click(|_, window, cx| close_dialog(window, cx)),
+                        )
+                        .child(Button::new("confirm", "Confirm")),
+                ),
+        )
+    }
+}
+
+fn open(cx: &mut TestAppContext, alert: bool) -> (OpenHandle, &mut VisualTestContext) {
+    cx.update(|cx| {
+        grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
+    });
+    let handle = cx.update(OpenHandle::new);
+    let window = cx.add_window({
+        let handle = handle.clone();
+        move |window, cx| {
+            let view = cx.new(|_| View { alert, handle });
+
+            Root::new(view, window, cx)
+        }
+    });
+    let cx = VisualTestContext::from_window(window.into(), cx).into_mut();
+
+    (handle, cx)
+}
+
+fn settle(cx: &mut VisualTestContext) {
+    for _ in 0..3 {
+        cx.update(|window, cx| window.draw(cx).clear(cx));
+        cx.run_until_parked();
+    }
+}
+
+fn press(cx: &mut VisualTestContext, keys: &str) {
+    cx.simulate_keystrokes(keys);
+    settle(cx);
+}
+
+fn is_open(handle: &OpenHandle, cx: &mut VisualTestContext) -> bool {
+    cx.update(|_, cx| handle.is_open(cx))
+}
+
+fn focused(cx: &mut VisualTestContext) -> Option<FocusHandle> {
+    cx.update(|window, cx| window.focused(cx))
+}
+
+fn open_from_the_trigger(cx: &mut VisualTestContext) -> Option<FocusHandle> {
+    cx.update(|window, cx| window.focus_next(cx));
+    let trigger = focused(cx);
+    press(cx, "enter");
+
+    trigger
+}
+
+#[gpui::test]
+fn enter_on_the_trigger_opens_it_and_escape_closes_it_and_returns_focus(cx: &mut TestAppContext) {
+    let (handle, cx) = open(cx, false);
+
+    let trigger = open_from_the_trigger(cx);
+    assert!(is_open(&handle, cx));
+    assert_ne!(focused(cx), trigger);
+
+    press(cx, "escape");
+
+    assert!(!is_open(&handle, cx));
+    assert_eq!(focused(cx), trigger);
+}
+
+#[gpui::test]
+fn a_click_on_the_scrim_closes_it_but_a_click_inside_does_not(cx: &mut TestAppContext) {
+    let (handle, cx) = open(cx, false);
+
+    cx.update(|window, cx| handle.open(window, cx));
+    settle(cx);
+    let center = cx.update(|window, _| window.viewport_size() / 2.0);
+
+    cx.simulate_click(point(center.width, center.height), Modifiers::default());
+    settle(cx);
+    assert!(is_open(&handle, cx));
+
+    cx.simulate_click(point(px(4.0), px(4.0)), Modifiers::default());
+    settle(cx);
+    assert!(!is_open(&handle, cx));
+}
+
+#[gpui::test]
+fn an_alert_dialog_ignores_the_scrim_but_escape_closes_it(cx: &mut TestAppContext) {
+    let (handle, cx) = open(cx, true);
+
+    cx.update(|window, cx| handle.open(window, cx));
+    settle(cx);
+    cx.simulate_click(point(px(4.0), px(4.0)), Modifiers::default());
+    settle(cx);
+    assert!(is_open(&handle, cx));
+
+    press(cx, "escape");
+    assert!(!is_open(&handle, cx));
+}
+
+#[gpui::test]
+fn a_footer_button_can_close_it_with_close_dialog(cx: &mut TestAppContext) {
+    let (handle, cx) = open(cx, false);
+
+    open_from_the_trigger(cx);
+    press(cx, "tab");
+    press(cx, "tab");
+    press(cx, "enter");
+    cx.simulate_event(KeyUpEvent {
+        keystroke: Keystroke::parse("enter").unwrap(),
+    });
+    settle(cx);
+
+    assert!(!is_open(&handle, cx));
+}
+
+#[gpui::test]
+fn tab_stays_inside_the_dialog(cx: &mut TestAppContext) {
+    let (handle, cx) = open(cx, false);
+
+    let trigger = open_from_the_trigger(cx);
+
+    for _ in 0..6 {
+        press(cx, "tab");
+        assert!(is_open(&handle, cx));
+        assert_ne!(focused(cx), trigger);
+    }
+}
+
+struct Variant {
+    footer: bool,
+    field: bool,
+    disabled_trigger: bool,
+    handle: OpenHandle,
+    confirmed: std::rc::Rc<std::cell::Cell<usize>>,
+}
+
+impl Render for Variant {
+    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+        let confirmed = self.confirmed.clone();
+
+        div().size_full().child(
+            Dialog::new("variant")
+                .handle(&self.handle)
+                .trigger(Button::new("trigger", "Open").disabled(self.disabled_trigger))
+                .child(DialogHeader::new().child(DialogTitle::new("Title")))
+                .child(DialogContent::new().when(self.field, |content| {
+                    content.child(Button::new("field", "Field").on_click({
+                        let confirmed = confirmed.clone();
+
+                        move |_, _, _| confirmed.set(confirmed.get() + 100)
+                    }))
+                }))
+                .when(self.footer, |dialog| {
+                    dialog.child(
+                        DialogFooter::new().child(
+                            Button::new("ok", "Ok")
+                                .on_click(move |_, _, _| confirmed.set(confirmed.get() + 1)),
+                        ),
+                    )
+                }),
+        )
+    }
+}
+
+fn variant(
+    cx: &mut TestAppContext,
+    footer: bool,
+    field: bool,
+    disabled_trigger: bool,
+) -> (OpenHandle, std::rc::Rc<std::cell::Cell<usize>>, &mut VisualTestContext) {
+    cx.update(|cx| {
+        grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
+    });
+    let handle = cx.update(OpenHandle::new);
+    let confirmed = std::rc::Rc::new(std::cell::Cell::new(0));
+    let window = cx.add_window({
+        let (handle, confirmed) = (handle.clone(), confirmed.clone());
+
+        move |window, cx| {
+            let view = cx.new(|_| Variant {
+                footer,
+                field,
+                disabled_trigger,
+                handle,
+                confirmed,
+            });
+
+            Root::new(view, window, cx)
+        }
+    });
+
+    (
+        handle,
+        confirmed,
+        VisualTestContext::from_window(window.into(), cx).into_mut(),
+    )
+}
+
+fn enter(cx: &mut VisualTestContext) {
+    press(cx, "enter");
+    cx.simulate_event(KeyUpEvent {
+        keystroke: Keystroke::parse("enter").unwrap(),
+    });
+    settle(cx);
+}
+
+#[gpui::test]
+fn focus_starts_on_the_first_footer_button_and_never_on_the_close_button(cx: &mut TestAppContext) {
+    let (handle, confirmed, cx) = variant(cx, true, false, false);
+
+    cx.update(|window, cx| handle.open(window, cx));
+    settle(cx);
+    enter(cx);
+
+    assert_eq!(confirmed.get(), 1);
+    assert!(is_open(&handle, cx));
+}
+
+#[gpui::test]
+fn focus_starts_on_the_first_control_in_the_content_before_the_footer(cx: &mut TestAppContext) {
+    let (handle, confirmed, cx) = variant(cx, true, true, false);
+
+    cx.update(|window, cx| handle.open(window, cx));
+    settle(cx);
+    enter(cx);
+
+    assert_eq!(confirmed.get(), 100);
+}
+
+#[gpui::test]
+fn with_nothing_to_focus_the_panel_is_focused_and_enter_does_not_close_it(cx: &mut TestAppContext) {
+    let (handle, _, cx) = variant(cx, false, false, false);
+
+    cx.update(|window, cx| handle.open(window, cx));
+    settle(cx);
+    enter(cx);
+
+    assert!(is_open(&handle, cx));
+}
+
+#[gpui::test]
+fn a_disabled_trigger_does_not_open_it_by_mouse_or_keyboard(cx: &mut TestAppContext) {
+    let (handle, _, cx) = variant(cx, true, false, true);
+
+    cx.update(|_, _| ());
+    settle(cx);
+    cx.simulate_click(point(px(20.0), px(18.0)), Modifiers::default());
+    settle(cx);
+    assert!(!is_open(&handle, cx));
+
+    cx.update(|window, cx| window.focus_next(cx));
+    enter(cx);
+    assert!(!is_open(&handle, cx));
+}
+
+#[gpui::test]
+fn an_enabled_trigger_opens_on_click(cx: &mut TestAppContext) {
+    let (handle, _, cx) = variant(cx, true, false, false);
+
+    settle(cx);
+    cx.simulate_click(point(px(20.0), px(18.0)), Modifiers::default());
+    settle(cx);
+
+    assert!(is_open(&handle, cx));
+}

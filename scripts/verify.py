@@ -60,10 +60,15 @@ def standalone():
     return code == 0, line.split('standalone: ', 1)[-1]
 
 
+def gpui():
+    code, out = run(['scripts/gpui.py', '--check'])
+    return code == 0, out.strip()
+
+
 def main():
     a = argparse.ArgumentParser(); a.add_argument('--quick', action='store_true')
     o = a.parse_args()
-    steps = [('build', build), ('typecheck', typecheck)]
+    steps = [('build', build), ('typecheck', typecheck), ('gpui generated files', gpui)]
     steps += [(f'previews {t}', lambda t=t: previews(t)) for t in ('light', 'dark')]
     if not o.quick:
         steps += [(f'previews {t} {d}', lambda t=t, d=d: previews(t, d)) for t in ('light', 'dark') for d in ('compact', 'comfortable')]

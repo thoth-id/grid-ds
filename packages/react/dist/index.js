@@ -1229,6 +1229,11 @@ const STRINGS = [
 		"Mensagens"
 	],
 	[
+		"extras.chat.toEnd",
+		"Go to the latest message",
+		"Ir para a mensagem mais recente"
+	],
+	[
 		"extras.chat.attach",
 		"Attach file",
 		"Anexar arquivo"

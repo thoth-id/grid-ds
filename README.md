@@ -1,6 +1,6 @@
 # Grid
 
-A square, quiet design system: one core and three densities (Product `compact`, App `comfortable`, Site default), hand-made React 18 components on `window.Grid`, design tokens and a Tailwind theme.
+A square, quiet design system: one core and three densities (Product `compact`, App `comfortable`, Site default), hand-made React 18 components on `window.Grid`, a Rust crate for GPUI, design tokens and a Tailwind theme.
 
 ## Layout
 
@@ -8,6 +8,7 @@ A square, quiet design system: one core and three densities (Product `compact`, 
 | --- | --- |
 | `shared/` | What every framework follows: tokens (`tokens.json`), the design rules (`rules.md`) and the densities (`densities.md`). |
 | `packages/core/` | `base.css` (fonts, density variables, focus, utilities), self-hosted `fonts/`, and in `src/` the logic that needs no React (dates, masks, i18n, forms store, focus, PWA, Pix, QR...), bundled into each framework package. |
+| `packages/gpui/` | The Rust crate `grid-gpui`: theme, tokens and components for native apps on GPUI (see its `README.md`). |
 | `packages/react/src/index.ts`, `packages/react/src/global.ts` | The public API (every export of the package), and the entry that puts it on `window.Grid`. |
 | `packages/react/src/shared/` | Code shared by many components: strings and `GridProvider` helpers, utilities, icons, hooks, field and menu, plus one `<group>.*` helper file for each family of components (`dates.ts`, `charts.css`...). |
 | `packages/react/src/components/<Name>/` | One folder per component: `<Name>.ts`, `.css`, `preview.html` and `README.md`. The group of a component is the `@dsCard group` tag on line 1 of its preview. |
@@ -20,7 +21,8 @@ A square, quiet design system: one core and three densities (Product `compact`, 
 | `tests/visual/` | Screenshot baseline. |
 | `packages/react/dist/` | Generated npm package (`@thoth-dev/grid-ds`), committed. `packages/react/dist/design/` is the generated Claude Design export and is left out of the package. |
 | `docs/adding-a-component.md` | Rules for adding a component. |
-| `docs/adr/` | Architecture decisions (package name and prefix, source layout, flat component folders, `createForm`, self-hosted fonts, TypeScript modules and tsdown, code style, `shared/` and `packages/`). |
+| `docs/adding-a-gpui-component.md` | Rules for porting a component to the Rust crate. |
+| `docs/adr/` | Architecture decisions (package name and prefix, source layout, flat component folders, `createForm`, self-hosted fonts, TypeScript modules and tsdown, code style, `shared/` and `packages/`, the GPUI crate). |
 
 ## Commands
 
@@ -34,6 +36,7 @@ python3 -I scripts/assemble.py            # packages/react/dist/design/component
 python3 -I scripts/package.py             # packages/react/dist/design/package/ (grid.css, tokens.css, Tailwind theme and preset)
 python3 -I scripts/design.py              # the rest of packages/react/dist/design/ (rules, tokens, a preview and README per component)
 python3 -I scripts/npm.py                 # packages/react/dist/ (the @thoth-dev/grid-ds package: index.js, index.d.ts, CSS, Tailwind files)
+python3 -I scripts/gpui.py                # packages/gpui/src/ tokens, densities and icon names (--fonts downloads its fonts first)
 python3 -I scripts/check.py all           # render every preview in headless Chrome, print errors
 python3 -I scripts/check.py audio --theme dark --density compact   # one test suite, with its previews
 python3 -I scripts/visual.py update       # render every preview to tests/visual/ (the baseline); --comp A,B for some
@@ -48,7 +51,7 @@ python3 -I scripts/site.py                # documentation site in harness/site/ 
 
 ## Using it in a project
 
-See `packages/react/dist/README.md` for the npm package (`pnpm add 'github:thoth-id/grid-ds#react-v0.4.0&path:/packages/react/dist'`) and `packages/react/design/package-readme.md` for the plain files.
+See `packages/react/dist/README.md` for the npm package (`pnpm add 'github:thoth-id/grid-ds#react-v0.4.0&path:/packages/react/dist'`) and `packages/react/design/package-readme.md` for the plain files. For Rust, see `packages/gpui/README.md`.
 
 
 ## License

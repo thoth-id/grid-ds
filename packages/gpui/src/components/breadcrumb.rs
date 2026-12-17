@@ -1,0 +1,148 @@
+use crate::shared::focus_ring;
+use crate::strings::ActiveStrings;
+use crate::text::Text;
+use crate::theme::ActiveTheme;
+use crate::tokens;
+use gpui::{
+    App, ClickEvent, ElementId, FontWeight, IntoElement, Pixels, RenderOnce, Role, SharedString,
+    Window, div, prelude::*, px,
+};
+
+type ClickHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
+
+/// One step of the path. All but the last are links, the last is the current page.
+pub struct BreadcrumbItem {
+    label: SharedString,
+    href: Option<SharedString>,
+    on_click: Option<ClickHandler>,
+}
+
+impl BreadcrumbItem {
+    pub fn new(label: impl Into<SharedString>) -> Self {
+        Self {
+            label: label.into(),
+            href: None,
+            on_click: None,
+        }
+    }
+
+    /// Opens the address in the browser on click.
+    pub fn href(mut self, href: impl Into<SharedString>) -> Self {
+        self.href = Some(href.into());
+        self
+    }
+
+    pub fn on_click(
+        mut self,
+        handler: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.on_click = Some(Box::new(handler));
+        self
+    }
+}
+
+/// The path from the top of the app to the current page.
+#[derive(IntoElement)]
+pub struct Breadcrumb {
+    id: ElementId,
+    items: Vec<BreadcrumbItem>,
+    label: Option<SharedString>,
+    text_size: Option<Pixels>,
+}
+
+impl Breadcrumb {
+    pub fn new(id: impl Into<ElementId>) -> Self {
+        Self {
+            id: id.into(),
+            items: Vec::new(),
+            label: None,
+            text_size: None,
+        }
+    }
+
+    pub fn item(mut self, item: BreadcrumbItem) -> Self {
+        self.items.push(item);
+        self
+    }
+
+    /// What screen readers announce for the navigation. Default "Breadcrumb".
+    pub fn label(mut self, label: impl Into<SharedString>) -> Self {
+        self.label = Some(label.into());
+        self
+    }
+
+    /// Replaces the text size of the density.
+    pub(crate) fn text_size(mut self, text_size: Pixels) -> Self {
+        self.text_size = Some(text_size);
+        self
+    }
+}
+
+impl RenderOnce for Breadcrumb {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let colors = cx.theme().colors.clone();
+        let text_size = self.text_size.unwrap_or(cx.theme().density.text_size());
+        let label = self.label.unwrap_or_else(|| cx.text(Text::BreadcrumbLabel));
+        let last = self.items.len().saturating_sub(1);
+        let steps = self.items.into_iter().enumerate().map(|(index, item)| {
+            let step = div().flex().items_center().gap(tokens::SPACE_2);
+
+            if index == last {
+                return step
+                    .text_color(colors.ink)
+                    .font_weight(FontWeight::MEDIUM)
+                    .child(item.label)
+                    .into_any_element();
+            }
+
+            let id = ElementId::from((self.id.clone(), format!("crumb-{index}")));
+            let focus = window
+                .use_keyed_state(id.clone(), cx, |_, cx| cx.focus_handle())
+                .read(cx)
+                .clone();
+            let interactive = item.href.is_some() || item.on_click.is_some();
+            let shows_focus =
+                interactive && focus.is_focused(window) && window.last_input_was_keyboard();
+            let (href, on_click) = (item.href, item.on_click);
+
+            step.child(
+                div()
+                    .id(id)
+                    .relative()
+                    .role(Role::Link)
+                    .aria_label(item.label.clone())
+                    .text_color(colors.ink_muted)
+                    .when(interactive, |link| {
+                        link.track_focus(&focus.tab_stop(true))
+                            .cursor_pointer()
+                            .hover(|style| style.text_color(colors.ink).underline())
+                            .on_click(move |event, window, cx| {
+                                if let Some(href) = &href {
+                                    cx.open_url(href);
+                                }
+
+                                if let Some(on_click) = &on_click {
+                                    on_click(event, window, cx);
+                                }
+                            })
+                    })
+                    .child(item.label)
+                    .when(shows_focus, |link| link.child(focus_ring(px(1.0), cx))),
+            )
+            .child(div().text_color(colors.ink_subtle).child("/"))
+            .into_any_element()
+        });
+
+        div()
+            .id(self.id.clone())
+            .role(Role::Navigation)
+            .aria_label(label)
+            .flex()
+            .flex_wrap()
+            .items_center()
+            .gap(tokens::SPACE_2)
+            .font_family(tokens::FONT_SANS)
+            .text_size(text_size)
+            .children(steps)
+    }
+}

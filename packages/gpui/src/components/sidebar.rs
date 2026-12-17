@@ -1,0 +1,389 @@
+use super::icon::Icon;
+use super::typography::Kbd;
+use crate::icon_name::IconName;
+use crate::shared::scrollbar;
+use crate::strings::ActiveStrings;
+use crate::text::Text;
+use crate::theme::ActiveTheme;
+use crate::tokens;
+use gpui::{
+    AnyElement, App, ClickEvent, ElementId, FontWeight, IntoElement, ParentElement,
+    RenderOnce, Role, ScrollHandle, SharedString, Window, div, prelude::*, px,
+};
+use gpui_base::ScrollbarAxis;
+use std::rc::Rc;
+
+type ClickHandler = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
+
+/// A destination in a [`Sidebar`]. It is a link with `href`, and a button otherwise.
+#[derive(IntoElement)]
+pub struct SidebarItem {
+    id: ElementId,
+    active: bool,
+    badge: Option<SharedString>,
+    href: Option<SharedString>,
+    icon: Option<IconName>,
+    label: SharedString,
+    on_click: Option<ClickHandler>,
+    shortcut: Option<SharedString>,
+}
+
+impl SidebarItem {
+    pub fn new(id: impl Into<ElementId>, label: impl Into<SharedString>) -> Self {
+        Self {
+            id: id.into(),
+            active: false,
+            badge: None,
+            href: None,
+            icon: None,
+            label: label.into(),
+            on_click: None,
+            shortcut: None,
+        }
+    }
+
+    /// Marks the current page with `surface-pressed` and a heavier label, not with colour.
+    pub fn active(mut self, active: bool) -> Self {
+        self.active = active;
+        self
+    }
+
+    /// A count or short word in mono after the label, such as unread messages.
+    pub fn badge(mut self, badge: impl Into<SharedString>) -> Self {
+        self.badge = Some(badge.into());
+        self
+    }
+
+    /// Opens the address in the browser on click.
+    pub fn href(mut self, href: impl Into<SharedString>) -> Self {
+        self.href = Some(href.into());
+        self
+    }
+
+    pub fn icon(mut self, icon: IconName) -> Self {
+        self.icon = Some(icon);
+        self
+    }
+
+    /// Runs on click, and on Enter or Space when the item has focus.
+    pub fn on_click(
+        mut self,
+        handler: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.on_click = Some(Rc::new(handler));
+        self
+    }
+
+    /// The keys that reach the page, such as `G D`, drawn as a key cap at the end of the item. It
+    /// only labels the key: the app binds it.
+    pub fn shortcut(mut self, shortcut: impl Into<SharedString>) -> Self {
+        self.shortcut = Some(shortcut.into());
+        self
+    }
+}
+
+impl RenderOnce for SidebarItem {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let focus = window
+            .use_keyed_state(self.id.clone(), cx, |_, cx| cx.focus_handle())
+            .read(cx)
+            .clone();
+        let theme = cx.theme();
+        let (colors, density) = (&theme.colors, theme.density);
+        let (ink, hover, pressed) = (colors.ink, colors.surface_hover, colors.surface_pressed);
+        let shows_focus = focus.is_focused(window) && window.last_input_was_keyboard();
+        let (href, on_click) = (self.href.clone(), self.on_click);
+        let is_link = href.is_some();
+
+        div()
+            .id(self.id)
+            .role(if is_link { Role::Link } else { Role::Button })
+            .aria_label(self.label.clone())
+            .aria_selected(self.active)
+            .relative()
+            .flex()
+            .items_center()
+            .gap(tokens::SPACE_2)
+            .w_full()
+            .h(density.control_height())
+            .px(tokens::SPACE_4)
+            .text_color(if self.active { ink } else { colors.ink_muted })
+            .when(self.active, |item| {
+                item.bg(pressed).font_weight(FontWeight::MEDIUM)
+            })
+            .when(!self.active, |item| {
+                item.hover(move |style| style.bg(hover).text_color(ink))
+            })
+            .font_family(tokens::FONT_SANS)
+            .text_size(density.text_size())
+            .line_height(density.text_size())
+            .track_focus(&focus.tab_stop(true))
+            .cursor_pointer()
+            .on_click(move |event, window, cx| {
+                if let Some(href) = &href {
+                    cx.open_url(href);
+                }
+
+                if let Some(on_click) = &on_click {
+                    on_click(event, window, cx);
+                }
+            })
+            .children(self.icon.map(Icon::new))
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .line_height(density.line_height())
+                    .truncate()
+                    .child(self.label),
+            )
+            .children(self.badge.map(|badge| {
+                div()
+                    .flex_none()
+                    .text_color(colors.ink_muted)
+                    .font_family(tokens::FONT_MONO)
+                    .font_weight(FontWeight::NORMAL)
+                    .text_size(px(12.0))
+                    .line_height(px(12.0))
+                    .child(badge)
+            }))
+            .children(self.shortcut.map(|shortcut| {
+                div()
+                    .flex_none()
+                    .font_weight(FontWeight::NORMAL)
+                    .child(Kbd::new(shortcut))
+            }))
+            .when(shows_focus, |item| {
+                item.child(
+                    div()
+                        .absolute()
+                        .inset_0()
+                        .border_2()
+                        .border_color(colors.focus),
+                )
+            })
+    }
+}
+
+/// A group of items, with an optional title.
+pub struct SidebarSection {
+    items: Vec<SidebarItem>,
+    label: Option<SharedString>,
+}
+
+impl SidebarSection {
+    pub fn new() -> Self {
+        Self {
+            items: Vec::new(),
+            label: None,
+        }
+    }
+
+    pub fn item(mut self, item: SidebarItem) -> Self {
+        self.items.push(item);
+        self
+    }
+
+    pub fn items(mut self, items: impl IntoIterator<Item = SidebarItem>) -> Self {
+        self.items.extend(items);
+        self
+    }
+
+    pub fn label(mut self, label: impl Into<SharedString>) -> Self {
+        self.label = Some(label.into());
+        self
+    }
+}
+
+impl Default for SidebarSection {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+/// What sits above the sections: the name of the app or the workspace.
+#[derive(Default)]
+pub struct SidebarHeader {
+    children: Vec<AnyElement>,
+}
+
+/// What sits below the sections: the user, a plan, a sign-out.
+#[derive(Default)]
+pub struct SidebarFooter {
+    children: Vec<AnyElement>,
+}
+
+enum Part {
+    Header(Vec<AnyElement>),
+    Footer(Vec<AnyElement>),
+}
+
+/// A part of a [`Sidebar`], made with [`SidebarHeader`] or [`SidebarFooter`].
+pub struct SidebarPart(Part);
+
+macro_rules! sidebar_part {
+    ($name:ident, $part:ident) => {
+        impl $name {
+            pub fn new() -> Self {
+                Self::default()
+            }
+        }
+
+        impl ParentElement for $name {
+            fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
+                self.children.extend(elements);
+            }
+        }
+
+        impl From<$name> for SidebarPart {
+            fn from(part: $name) -> Self {
+                Self(Part::$part(part.children))
+            }
+        }
+    };
+}
+
+sidebar_part!(SidebarHeader, Header);
+sidebar_part!(SidebarFooter, Footer);
+
+/// The navigation column of an app, on `surface`, with sections, counts, a header and a footer.
+/// The app owns which item is active. The list scrolls on its own and the column fills the height
+/// of its parent.
+#[derive(IntoElement)]
+pub struct Sidebar {
+    id: ElementId,
+    bordered: bool,
+    footer: Vec<AnyElement>,
+    header: Vec<AnyElement>,
+    label: Option<SharedString>,
+    sections: Vec<SidebarSection>,
+    width: Option<gpui::Pixels>,
+}
+
+impl Sidebar {
+    pub fn new(id: impl Into<ElementId>) -> Self {
+        Self {
+            id: id.into(),
+            bordered: true,
+            footer: Vec::new(),
+            header: Vec::new(),
+            label: None,
+            sections: Vec::new(),
+            width: Some(px(240.0)),
+        }
+    }
+
+    /// A [`SidebarHeader`] or [`SidebarFooter`]. They keep their place whatever the order.
+    pub fn child(mut self, part: impl Into<SidebarPart>) -> Self {
+        match part.into().0 {
+            Part::Header(children) => self.header = children,
+            Part::Footer(children) => self.footer = children,
+        }
+        self
+    }
+
+    /// Names the navigation for screen readers. Default "Main".
+    pub fn label(mut self, label: impl Into<SharedString>) -> Self {
+        self.label = Some(label.into());
+        self
+    }
+
+    pub fn section(mut self, section: SidebarSection) -> Self {
+        self.sections.push(section);
+        self
+    }
+
+    pub fn sections(mut self, sections: impl IntoIterator<Item = SidebarSection>) -> Self {
+        self.sections.extend(sections);
+        self
+    }
+
+    /// Fills the width of its parent without the right border, as inside a sheet.
+    pub(crate) fn in_sheet(mut self) -> Self {
+        self.bordered = false;
+        self.width = None;
+        self
+    }
+}
+
+impl RenderOnce for Sidebar {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let scroll = window
+            .use_keyed_state((self.id.clone(), "scroll"), cx, |_, _| ScrollHandle::new())
+            .read(cx)
+            .clone();
+        let label = self.label.unwrap_or_else(|| cx.text(Text::SidebarLabel));
+        let theme = cx.theme();
+        let (colors, density) = (&theme.colors, theme.density);
+        let bar = scrollbar(&scroll, ScrollbarAxis::Vertical, cx);
+
+        let sections = self.sections.into_iter().enumerate().map(|(index, section)| {
+            div()
+                .flex()
+                .flex_col()
+                .when(index > 0, |group| group.mt(tokens::SPACE_2))
+                .children(section.label.map(|label| {
+                    div()
+                        .px(tokens::SPACE_4)
+                        .pt(tokens::SPACE_2)
+                        .pb(tokens::SPACE_1)
+                        .text_color(colors.ink_muted)
+                        .text_size(density.text_size() - px(2.0))
+                        .line_height(px(16.0))
+                        .child(label)
+                }))
+                .children(section.items)
+        });
+
+        div()
+            .id(self.id.clone())
+            .role(Role::Navigation)
+            .aria_label(label)
+            .flex()
+            .flex_col()
+            .flex_none()
+            .h_full()
+            .min_h_0()
+            .when_some(self.width, |side, width| side.w(width))
+            .when(self.width.is_none(), |side| side.w_full())
+            .when(self.bordered, |side| {
+                side.border_r_1().border_color(colors.line)
+            })
+            .bg(colors.surface)
+            .text_color(colors.ink)
+            .when(!self.header.is_empty(), |side| {
+                side.child(
+                    div()
+                        .flex_none()
+                        .px(tokens::SPACE_4)
+                        .py(tokens::SPACE_3)
+                        .border_b_1()
+                        .border_color(colors.line)
+                        .children(self.header),
+                )
+            })
+            .child(
+                div().relative().flex_1().min_h_0().child(
+                    div()
+                        .id((self.id, "body"))
+                        .size_full()
+                        .py(tokens::SPACE_2)
+                        .overflow_y_scroll()
+                        .track_scroll(&scroll)
+                        .children(sections),
+                )
+                .child(bar),
+            )
+            .when(!self.footer.is_empty(), |side| {
+                side.child(
+                    div()
+                        .flex_none()
+                        .px(tokens::SPACE_4)
+                        .py(tokens::SPACE_3)
+                        .border_t_1()
+                        .border_color(colors.line)
+                        .children(self.footer),
+                )
+            })
+    }
+}

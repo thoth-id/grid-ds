@@ -1,0 +1,141 @@
+use gpui::{AnyView, App, AppContext, Context, IntoElement, Render, Window, div, prelude::*, px};
+use grid_gpui::{
+    ActiveTheme, Avatar, Badge, Button, ButtonVariant, IconName, Kanban, KanbanColumn, Size, Tone, tokens,
+};
+
+#[derive(Clone)]
+struct Card {
+    id: String,
+    title: &'static str,
+    code: &'static str,
+    tag: &'static str,
+    who: &'static str,
+}
+
+fn card(id: &str, title: &'static str, code: &'static str, tag: &'static str, who: &'static str) -> Card {
+    Card {
+        id: id.to_string(),
+        title,
+        code,
+        tag,
+        who,
+    }
+}
+
+pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
+    cx.new(|_| Page {
+        columns: vec![
+            KanbanColumn::new("todo", "To do").items([
+                card("c1", "Update the pricing page", "REL-141", "Web", "Marina Costa"),
+                card("c2", "Write the 3.2 changelog", "REL-143", "Docs", "Rafael Lima"),
+                card("c3", "Rotate the staging API keys", "REL-147", "Ops", "Beatriz Souza"),
+            ]),
+            KanbanColumn::new("doing", "In progress").limit(3).items([
+                card("c4", "Migrate invoices to the new schema", "REL-132", "API", "Lucas Almeida"),
+                card("c5", "Fix the export timeout on large reports", "REL-136", "API", "Marina Costa"),
+                card("c6", "Dark theme for the settings screens", "REL-138", "Web", "Rafael Lima"),
+                card("c7", "Add Pix as a payment method", "REL-139", "Payments", "Beatriz Souza"),
+            ]),
+            KanbanColumn::new("review", "Review").items([card(
+                "c8",
+                "Retry failed webhooks with backoff",
+                "REL-129",
+                "API",
+                "Lucas Almeida",
+            )]),
+            KanbanColumn::new("done", "Done").items([card(
+                "c9",
+                "Release checklist for 3.1",
+                "REL-120",
+                "Docs",
+                "Marina Costa",
+            )]),
+        ],
+        next: 10,
+    })
+    .into()
+}
+
+struct Page {
+    columns: Vec<KanbanColumn<Card>>,
+    next: usize,
+}
+
+impl Render for Page {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let (page, adder) = (cx.entity(), cx.entity());
+        let muted = cx.theme().colors.ink_muted;
+
+        div().max_w(px(900.0)).child(
+            Kanban::new("board", |card: &Card| card.id.clone().into())
+                .columns(self.columns.clone())
+                .card_label(|card| card.title.into())
+                .on_columns_change(move |columns, _, _, cx| {
+                    page.update(cx, |page, cx| {
+                        page.columns = columns;
+                        cx.notify();
+                    })
+                })
+                .render_card(move |card, _, _| {
+                    div()
+                        .flex()
+                        .flex_col()
+                        .gap(tokens::SPACE_2)
+                        .child(card.title)
+                        .child(
+                            div()
+                                .flex()
+                                .items_center()
+                                .justify_between()
+                                .gap(tokens::SPACE_2)
+                                .child(
+                                    div()
+                                        .flex()
+                                        .items_center()
+                                        .gap(tokens::SPACE_2)
+                                        .child(
+                                            div()
+                                                .font_family(tokens::FONT_MONO)
+                                                .text_size(px(12.0))
+                                                .text_color(muted)
+                                                .child(card.code),
+                                        )
+                                        .child(Badge::new(card.tag).tone(Tone::Neutral)),
+                                )
+                                .child(Avatar::new().name(card.who).size(Size::Sm)),
+                        )
+                        .into_any_element()
+                })
+                .footer(move |column, _, _| {
+                    let (adder, id) = (adder.clone(), column.id.clone());
+
+                    Button::new(format!("add-{id}"), "Add card")
+                        .variant(ButtonVariant::Ghost)
+                        .size(Size::Sm)
+                        .icon(IconName::Add)
+                        .on_click(move |_, _, cx| {
+                            adder.update(cx, |page, cx| {
+                                let number = page.next;
+
+                                page.next += 1;
+
+                                if let Some(column) =
+                                    page.columns.iter_mut().find(|column| column.id == id)
+                                {
+                                    column.items.push(Card {
+                                        id: format!("n{number}"),
+                                        title: "New card",
+                                        code: "REL-150",
+                                        tag: "Web",
+                                        who: "Rafael Lima",
+                                    });
+                                }
+
+                                cx.notify();
+                            })
+                        })
+                        .into_any_element()
+                }),
+        )
+    }
+}

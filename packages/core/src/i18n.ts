@@ -317,6 +317,7 @@ export const STRINGS = [
   ['extras.chat.today', 'Today', 'Hoje'],
   ['extras.chat.yesterday', 'Yesterday', 'Ontem'],
   ['extras.chat.messages', 'Messages', 'Mensagens'],
+  ['extras.chat.toEnd', 'Go to the latest message', 'Ir para a mensagem mais recente'],
   ['extras.chat.attach', 'Attach file', 'Anexar arquivo'],
   ['extras.chat.placeholder', 'Write a message', 'Escreva uma mensagem'],
   ['extras.chat.message', 'Message', 'Mensagem'],

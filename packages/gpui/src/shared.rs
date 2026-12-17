@@ -1,0 +1,224 @@
+use crate::theme::ActiveTheme;
+use crate::tokens;
+use gpui::{
+    AnyElement, App, Bounds, Div, Element, ElementId, FontFeatures, Global, GlobalElementId, Hsla,
+    InspectorElementId, IntoElement, LayoutId, PathBuilder, Pixels, Window, canvas, div, point,
+    prelude::*, px,
+};
+use gpui_base::{Scrollbar, ScrollbarAxis, ScrollbarHandle, ScrollbarMode};
+use std::rc::Rc;
+use std::sync::Arc;
+
+/// Digits of one width, so numbers line up.
+pub(crate) fn tabular() -> FontFeatures {
+    FontFeatures(Arc::new(vec![("tnum".into(), 1)]))
+}
+
+/// The 2px focus ring, 1px outside an element with a border of `border` px.
+/// Add it as the last child of a `relative()` element, only while it has keyboard focus.
+pub(crate) fn focus_ring(border: Pixels, cx: &App) -> Div {
+    div()
+        .absolute()
+        .inset(-(border + px(3.0)))
+        .border_2()
+        .border_color(cx.theme().colors.focus)
+}
+
+/// Paints `child` over the siblings that come after it, such as the border of a pressed item that
+/// its neighbour overlaps. Unlike `deferred`, the child stays clipped by the panel it scrolls in.
+/// Use it only for decoration: what it holds comes last in the Tab order of the window.
+pub(crate) fn raised(child: impl IntoElement) -> Raised {
+    Raised {
+        child: Some(child.into_any_element()),
+    }
+}
+
+pub(crate) struct Raised {
+    child: Option<AnyElement>,
+}
+
+impl Element for Raised {
+    type RequestLayoutState = ();
+    type PrepaintState = ();
+
+    fn id(&self) -> Option<ElementId> {
+        None
+    }
+
+    fn source_location(&self) -> Option<&'static std::panic::Location<'static>> {
+        None
+    }
+
+    fn request_layout(
+        &mut self,
+        _id: Option<&GlobalElementId>,
+        _inspector_id: Option<&InspectorElementId>,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> (LayoutId, ()) {
+        let child = self.child.as_mut().expect("layout runs before prepaint");
+
+        (child.request_layout(window, cx), ())
+    }
+
+    fn prepaint(
+        &mut self,
+        _id: Option<&GlobalElementId>,
+        _inspector_id: Option<&InspectorElementId>,
+        _bounds: Bounds<Pixels>,
+        _layout: &mut (),
+        window: &mut Window,
+        _cx: &mut App,
+    ) {
+        if let Some(child) = self.child.take() {
+            let mask = window.content_mask();
+
+            window.defer_draw(child, window.element_offset(), 0, Some(mask));
+        }
+    }
+
+    fn paint(
+        &mut self,
+        _id: Option<&GlobalElementId>,
+        _inspector_id: Option<&InspectorElementId>,
+        _bounds: Bounds<Pixels>,
+        _layout: &mut (),
+        _prepaint: &mut (),
+        _window: &mut Window,
+        _cx: &mut App,
+    ) {
+    }
+}
+
+/// Runs `sync` after each draw. A list only finds out that it is back at its end while it lays
+/// out, after the scroll event. Add it as a sibling after the list.
+pub(crate) fn after_draw(sync: Rc<dyn Fn(&mut Window, &mut App)>) -> impl IntoElement {
+    canvas(
+        |_, _, _| {},
+        move |_, _, window, cx| window.defer(cx, move |window, cx| sync(window, cx)),
+    )
+    .absolute()
+    .top_0()
+    .left_0()
+    .size_0()
+}
+
+/// The box of a floating layer: popovers, menus and pickers. A press inside it is not a press
+/// outside the layers below it, such as the panel of a popover that holds a select.
+pub(crate) fn floating(cx: &App) -> Div {
+    let theme = cx.theme();
+
+    div()
+        .occlude()
+        .border_1()
+        .border_color(theme.colors.line_strong)
+        .bg(theme.colors.bg)
+        .text_color(theme.colors.ink)
+        .font_family(tokens::FONT_SANS)
+        .shadow(tokens::shadow_pop(theme.appearance))
+        .capture_any_mouse_down(|_, window, cx| note_press(Press::Inside, window, cx))
+}
+
+/// A floating box that runs `dismiss` on a press outside it, unless the press landed in a
+/// floating box drawn after it, which is a layer opened from inside it.
+pub(crate) fn dismissable(
+    cx: &App,
+    dismiss: impl Fn(&mut Window, &mut App) + 'static,
+) -> Div {
+    let dismiss: Dismiss = Rc::new(dismiss);
+
+    floating(cx).on_mouse_down_out(move |_, window, cx| {
+        note_press(Press::Outside(dismiss.clone()), window, cx)
+    })
+}
+
+type Dismiss = Rc<dyn Fn(&mut Window, &mut App)>;
+
+enum Press {
+    Inside,
+    Outside(Dismiss),
+}
+
+/// What each floating box saw of the press being dispatched, in the order the boxes were drawn.
+#[derive(Default)]
+struct Presses {
+    seen: Vec<Press>,
+    resolving: bool,
+}
+
+impl Global for Presses {}
+
+/// Listeners run outermost box first, so the verdict waits until all of them have seen the press.
+fn note_press(press: Press, window: &mut Window, cx: &mut App) {
+    let presses = cx.default_global::<Presses>();
+
+    presses.seen.push(press);
+
+    if !std::mem::replace(&mut presses.resolving, true) {
+        window.defer(cx, resolve_presses);
+    }
+}
+
+fn resolve_presses(window: &mut Window, cx: &mut App) {
+    let presses = cx.default_global::<Presses>();
+    let seen = std::mem::take(&mut presses.seen);
+
+    presses.resolving = false;
+
+    for (index, press) in seen.iter().enumerate() {
+        let covered = seen[index + 1..].iter().any(|later| matches!(later, Press::Inside));
+
+        if let Press::Outside(dismiss) = press
+            && !covered
+        {
+            dismiss(window, cx);
+        }
+    }
+}
+
+/// The triangle of `arrow_drop_down`, turned up while the section is open. The icon font has no
+/// glyph for the other way, and a glyph cannot be turned.
+pub(crate) fn caret(is_open: bool, color: Hsla) -> impl IntoElement {
+    let side: Pixels = px(16.0);
+
+    canvas(
+        |_, _, _| {},
+        move |bounds: Bounds<Pixels>, _, window, _| {
+            let (tip, base) = if is_open { (6.0, 9.333) } else { (10.0, 6.667) };
+            let at = |x: f32, y: f32| bounds.origin + point(px(x), px(y));
+            let mut triangle = PathBuilder::fill();
+
+            triangle.move_to(at(4.667, base));
+            triangle.line_to(at(8.0, tip));
+            triangle.line_to(at(11.333, base));
+            triangle.close();
+
+            if let Ok(path) = triangle.build() {
+                window.paint_path(path, color);
+            }
+        },
+    )
+    .flex_none()
+    .size(side)
+}
+
+/// A thin square scrollbar, as `.gds-scroll`. Add it as the last child of the `relative()`
+/// element that holds the scrolling one.
+pub(crate) fn scrollbar(
+    handle: &(impl ScrollbarHandle + Clone),
+    axis: ScrollbarAxis,
+    cx: &App,
+) -> Scrollbar {
+    let colors = &cx.theme().colors;
+    let (thumb, hover) = (colors.line_strong, colors.ink_muted);
+
+    Scrollbar::new(handle)
+        .axis(axis)
+        .mode(ScrollbarMode::Scrolling)
+        .styles(|styles| {
+            styles
+                .thumb(|style| style.bg(thumb).width(px(6.0)).inset(px(1.0)).radius(px(0.0)))
+                .thumb_hover(|style| style.bg(hover).width(px(6.0)))
+                .thumb_active(|style| style.bg(hover).width(px(6.0)))
+        })
+}

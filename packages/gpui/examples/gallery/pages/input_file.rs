@@ -1,0 +1,84 @@
+use gpui::{AnyView, App, AppContext, Context, Entity, IntoElement, Render, Window, div, prelude::*, px};
+use grid_gpui::{FileProgress, InputFile, PickedFile, tokens};
+
+pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
+    cx.new(|_| Page {
+        documents: vec![
+            PickedFile::new("Contrato-social.pdf", 1240 * 1024),
+            PickedFile::new("Comprovante-de-endereco.pdf", 380 * 1024),
+            PickedFile::new("Balanco-2025.pdf", 2900 * 1024),
+        ],
+        logo: Vec::new(),
+        attachment: vec![PickedFile::new("Proposta-comercial.pdf", 860 * 1024)],
+    })
+    .into()
+}
+
+struct Page {
+    documents: Vec<PickedFile>,
+    logo: Vec<PickedFile>,
+    attachment: Vec<PickedFile>,
+}
+
+fn on_change(
+    page: Entity<Page>,
+    set: fn(&mut Page, Vec<PickedFile>),
+) -> impl Fn(&Vec<PickedFile>, &mut Window, &mut App) + 'static {
+    move |files, _, cx| {
+        let files = files.clone();
+
+        page.update(cx, |page, cx| {
+            set(page, files);
+            cx.notify();
+        });
+    }
+}
+
+impl Render for Page {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let page = cx.entity();
+
+        div()
+            .flex()
+            .flex_col()
+            .w(px(520.0))
+            .gap(tokens::SPACE_6)
+            .child(
+                InputFile::new("documents")
+                    .label("Supporting documents")
+                    .hint("PDF or PNG, up to 5 MB each, 4 files at most.")
+                    .multiple(true)
+                    .accept([".pdf", "image/png"])
+                    .max_size(5 * 1024 * 1024)
+                    .max_files(4)
+                    .value(self.documents.clone())
+                    .progress("Comprovante-de-endereco.pdf", FileProgress::uploading(64.0))
+                    .progress("Contrato-social.pdf", FileProgress::done())
+                    .progress("Balanco-2025.pdf", FileProgress::failed().message("Upload failed"))
+                    .on_value_change(on_change(page.clone(), |page, files| page.documents = files)),
+            )
+            .child(
+                InputFile::new("logo")
+                    .label("Logo")
+                    .hint("Images up to 2 MB.")
+                    .accept(["image/*"])
+                    .max_size(2 * 1024 * 1024)
+                    .value(self.logo.clone())
+                    .on_value_change(on_change(page.clone(), |page, files| page.logo = files)),
+            )
+            .child(
+                InputFile::new("attachment")
+                    .label("Attachment")
+                    .button(true)
+                    .value(self.attachment.clone())
+                    .on_value_change(on_change(page, |page, files| page.attachment = files)),
+            )
+            .child(
+                InputFile::new("signed")
+                    .label("Signed contract")
+                    .hint("Locked after signing.")
+                    .locked(true)
+                    .value([PickedFile::new("Contrato-assinado.pdf", 512 * 1024)]),
+            )
+    }
+}

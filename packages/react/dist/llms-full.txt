@@ -78,7 +78,7 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - Triggers: `Pad` and `PadGrid` for soundboards, scene launchers and shortcut grids (key cap, duration, playing progress), `HoldButton` for push-to-talk and hold to record (tap to latch, hold for momentary). Pictures to choose from (windows, sources, icons): `TilePicker`.
 - People: `Avatar` for a person or team (initials when there is no picture), in a `List` row or next to a name.
 - Icon-only actions: `IconButton` with an `aria-label`, in a toolbar or a `Group`; wrap it in `Tooltip` when the icon is not obvious.
-- Actions: one `primary` `Button`; more actions in a `DropdownMenu`; the same actions on right-click with `ContextMenu`; every page and action in `Command` (Cmd+K with `CommandDialog`).
+- Actions: one `primary` `Button` (`block` for full-width stacked actions on phones); more actions in a `DropdownMenu`; the same actions on right-click with `ContextMenu`; every page and action in `Command` (Cmd+K with `CommandDialog`).
 - Open and close: every layer (`Dialog`, `AlertDialog`, `Sheet`, `BottomSheet`, `ActionSheet`, `Popover`, `DropdownMenu`, `Tooltip`, `HoverCard`, `CommandDialog`, `NotificationCenter`) and every picker input opens by itself (`defaultOpen` starts it open). To keep the state in your app pass `open` with `onOpen` and `onClose`, which report what the user asked for (click, Esc, outside click, timers, a choice) and never fire when `open` changes from outside. To open one from code use a ref: `ref.current.open()` and `ref.current.close()` (the `OpenHandle` type). Picker inputs keep their `ref` on the field, so they take `open` but have no handle. There is no `onOpenChange`; `Banner`, `InstallPrompt` and `NotificationPrompt` report their close button with `onClose`.
 - Layers: `Tooltip` names a control, `HoverCard` previews a person or link on hover (never essential information), `Popover` holds a small task, `Dialog` blocks the page for a decision, `AlertDialog` confirms a destructive action (focus on Cancel), `Sheet` slides in for filters and details.
 - Sections: a container takes its sections as parts passed as children, in the order written: `Card`, `Dialog`, `Sheet`, `BottomSheet`, `Alert`, `Banner`, `EmptyState`, `PageHeader`, `AppShell` and `Sidebar` (`Card.Header` with `Card.Title`, `Card.Description` and `Card.Actions`, then `Card.Content` and `Card.Footer`). `Actions` always ends the row in `Card.Header`, `Alert`, `Banner` and `PageHeader` (`EmptyState` renders it where written), and the AppShell, Sidebar and BottomSheet header parts keep their fixed place. Content always goes in `X.Content`; loose children are not content. Every part also has a flat export (`CardFooter`), which Next.js Server Components need. A part wrapped in your own component is not found, because parts are matched by type. `Table`, `Command`, `Input.Combobox` and `Input.MultiSelect` take `X.Empty` for the text shown when nothing matches. `Dialog`, `Sheet` and `BottomSheet` are named by their `X.Title`; `label` is the fallback name.
@@ -179,6 +179,8 @@ Props:
 
 ```ts
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  /** Fills the width of the container, for stacked actions on phones */
+  block?: boolean;
   icon?: IconName;
   loading?: boolean;
   size?: ButtonSize;
@@ -195,6 +197,7 @@ Triggers an action; one `primary` per view, everything else `secondary` or `ghos
 - `size`: `sm`, `md`, `lg`. Leave it unset to follow the density; set it only to match a neighbour.
 - `loading` shows the square spinner and disables the button; keep the label, change it to the ongoing verb ("Saving"). Under `prefers-reduced-motion` the spinner keeps stepping, slower.
 - `icon` puts a 16px glyph before the label. Icon-only buttons need `aria-label`.
+- `block` fills the width of the container with the content centred, for stacked actions on phones. It works with every variant, size, icon and `loading`.
 - Takes every native button prop; `type` defaults to `button`.
 
 Do: label with a verb ("Save", "Export CSV"). Join related buttons with `Group`.
@@ -1141,7 +1144,11 @@ export interface CodeBlockProps {
   copy?: boolean;
   language?: string;
   lineNumbers?: boolean;
+  /** Height past which the code scrolls vertically; a number is in px */
+  maxHeight?: number | string;
   title?: string;
+  /** Wraps long lines instead of scrolling sideways */
+  wrap?: boolean;
 }
 ```
 
@@ -1149,7 +1156,8 @@ A block of code with an optional file name, line numbers and a copy button.
 
 - `code` (string), `title` (file name), `lineNumbers`, `copy` (default true), `language` (a class only; there is no syntax colouring).
 - The copy button uses `navigator.clipboard` with a fallback, shows "Copied" for 1.5s and announces it politely. Line numbers are not copied.
-- Long lines scroll sideways in a keyboard-focusable region.
+- Long lines scroll sideways in a keyboard-focusable region. `wrap` wraps them instead; with `lineNumbers` a wrapped line keeps one number and its continuation lines are indented past it.
+- `maxHeight` (px number or CSS length) makes the body scroll vertically past that height, in the same focusable region.
 - Text: `extras.code.copy`, `.copied`, `.label`.
 
 Do: use `gds-code` for code inside a sentence.

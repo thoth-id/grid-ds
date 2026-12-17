@@ -16,6 +16,7 @@
 .gds-btn--lg{--gds-h:var(--gds-control-lg);--gds-px:16px}
 [data-gds-density=comfortable] :is(.gds-card-head,.gds-card-foot,.gds-dialog-head,.gds-dialog-foot,.gds-alert,.gds-toast) .gds-btn--sm{--gds-h:var(--gds-control-lg);--gds-px:14px;--gds-fs:16px}
 .gds-btn:disabled{opacity:.45;cursor:not-allowed}
+.gds-btn--block{display:flex;width:100%}
 .gds-btn.is-loading{opacity:1;cursor:progress}
 .gds-btn[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){

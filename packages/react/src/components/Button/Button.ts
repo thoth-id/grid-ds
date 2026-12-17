@@ -14,6 +14,8 @@ export type ButtonVariant =
   | 'secondary'
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  /** Fills the width of the container, for stacked actions on phones */
+  block?: boolean
   icon?: IconName
   loading?: boolean
   size?: ButtonSize
@@ -42,6 +44,7 @@ function getButtonLeading(
 
 function Button(props: ButtonProps): ReactElement {
   const {
+    block,
     children,
     className,
     disabled,
@@ -65,6 +68,7 @@ function Button(props: ButtonProps): ReactElement {
       `gds-btn--${variant}`,
       `gds-btn--${size}`,
       tone === 'danger' && 'gds-btn--danger',
+      block && 'gds-btn--block',
       loading && 'is-loading',
       className
     ),

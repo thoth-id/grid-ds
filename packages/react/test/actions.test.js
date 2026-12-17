@@ -30,6 +30,12 @@ window.__tests['controls'] = async function () {
   out.padContextSelects = [pads[2].getAttribute('aria-current'), pads[0].getAttribute('aria-current')];
   out.padDisabled = pads[3].disabled;
 
+  var wbt = frame('Button'), bd = wbt.document;
+  var blocks = bd.querySelectorAll('.gds-btn--block');
+  var bbox = blocks[0].parentNode, bcs = wbt.getComputedStyle(bbox);
+  var bcontent = bbox.clientWidth - parseFloat(bcs.paddingLeft) - parseFloat(bcs.paddingRight);
+  out.buttonBlock = { count: blocks.length, widths: Array.prototype.map.call(blocks, function (b) { return b.getBoundingClientRect().width; }).join(), container: bcontent, fills: Array.prototype.every.call(blocks, function (b) { return Math.abs(b.getBoundingClientRect().width - bcontent) < 0.5; }), centered: wbt.getComputedStyle(blocks[0]).justifyContent, inline: bd.querySelector('.gds-btn:not(.gds-btn--block)').getBoundingClientRect().width < bcontent };
+
   var wt = frame('TilePicker'), td = wt.document;
   var groups = td.querySelectorAll('.gds-tiles');
   var win = groups[0].querySelectorAll('.gds-tile');

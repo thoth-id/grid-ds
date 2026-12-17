@@ -3545,7 +3545,7 @@
 		return null;
 	}
 	function Button(props) {
-		const { children, className, disabled, icon, loading, size: sizeProp, tone, variant: variantProp, ...rest } = props;
+		const { block, children, className, disabled, icon, loading, size: sizeProp, tone, variant: variantProp, ...rest } = props;
 		const size = sizeProp || "md";
 		const variant = variantProp || "secondary";
 		const leading = getButtonLeading(loading, icon);
@@ -3553,7 +3553,7 @@
 			type: "button",
 			...rest,
 			"aria-busy": loading || void 0,
-			className: cx("gds-btn", `gds-btn--${variant}`, `gds-btn--${size}`, tone === "danger" && "gds-btn--danger", loading && "is-loading", className),
+			className: cx("gds-btn", `gds-btn--${variant}`, `gds-btn--${size}`, tone === "danger" && "gds-btn--danger", block && "gds-btn--block", loading && "is-loading", className),
 			disabled: disabled || loading
 		}, leading, children);
 	}
@@ -7619,7 +7619,7 @@
 		}, line || " ");
 	}
 	function CodeBlock(props) {
-		const { className, code: codeProp, copy, language, lineNumbers, title } = props;
+		const { className, code: codeProp, copy, language, lineNumbers, maxHeight, title, wrap } = props;
 		const code = codeProp || "";
 		const t = useT();
 		const [isCopied, setIsCopied] = useState(false);
@@ -7644,7 +7644,7 @@
 				}, CODE_BLOCK_COPIED_MS);
 			});
 		}
-		return h("figure", { className: cx("gds-cb", lineNumbers && "has-lines", className) }, hasHead && h("figcaption", { className: "gds-cb-head" }, h("span", { className: "gds-cb-title" }, title), hasCopy && h(Button, {
+		return h("figure", { className: cx("gds-cb", lineNumbers && "has-lines", wrap && "is-wrap", className) }, hasHead && h("figcaption", { className: "gds-cb-head" }, h("span", { className: "gds-cb-title" }, title), hasCopy && h(Button, {
 			icon: isCopied ? "check" : "content_copy",
 			size: "sm",
 			variant: "ghost",
@@ -7656,6 +7656,7 @@
 			"aria-label": title || t("extras.code.label", "Code"),
 			className: "gds-cb-scroll gds-scroll",
 			role: "region",
+			style: maxHeight === void 0 ? void 0 : { maxHeight },
 			tabIndex: 0
 		}, h("pre", {
 			className: "gds-cb-pre",

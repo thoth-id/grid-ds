@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data" height=580 -->
+<!-- @dsCard group="Data" height=790 -->
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>CodeBlock</title>
@@ -11,9 +11,11 @@ var G = window.Grid, h = React.createElement;
 var pt = {'extras.code.copy': 'Copiar', 'extras.code.copied': 'Copiado', 'extras.code.label': 'Código'};
 var req = "curl -X POST https://api.acme.com.br/v1/pedidos \\\n  -H \"Authorization: Bearer $ACME_TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"cliente\": \"Marina Souza\", \"itens\": 3, \"total\": \"1280.00\", \"observacao\": \"Entrega agendada para sábado, depois das 14h\"}'";
 var js = "// Cria o pedido e devolve o número\nasync function criarPedido(cliente, itens) {\n  const resposta = await fetch('/v1/pedidos', {\n    method: 'POST',\n    body: JSON.stringify({ cliente, itens }),\n  });\n  if (!resposta.ok) throw new Error('Falha ao criar o pedido');\n  return (await resposta.json()).numero;\n}";
+var json = '{"pedido": 4821, "cliente": "Marina Souza", "status": "agendado", "observacao": "Entrega agendada para sábado, depois das 14h, na portaria do bloco B", "itens": [{"sku": "CAD-210", "qtd": 2}, {"sku": "MES-044", "qtd": 1}], "total": "1280.00"}';
 ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, {strings: pt}, h('div', {className: 'col'},
   h(G.CodeBlock, {title: 'criar-pedido.sh', code: req}),
   h(G.CodeBlock, {title: 'pedidos.js', code: js, lineNumbers: true}),
+  h(G.CodeBlock, {title: 'resposta.json', code: json, wrap: true, lineNumbers: true, maxHeight: 96}),
   h(G.CodeBlock, {code: 'pnpm add @acme/sdk', copy: true}))));
 </script>
 </body>

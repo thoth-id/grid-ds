@@ -11,7 +11,11 @@ export interface CodeBlockProps {
   copy?: boolean
   language?: string
   lineNumbers?: boolean
+  /** Height past which the code scrolls vertically; a number is in px */
+  maxHeight?: number | string
   title?: string
+  /** Wraps long lines instead of scrolling sideways */
+  wrap?: boolean
 }
 
 const CODE_BLOCK_COPIED_MS = 1500
@@ -32,7 +36,9 @@ function CodeBlock(props: CodeBlockProps): ReactElement {
     copy,
     language,
     lineNumbers,
-    title
+    maxHeight,
+    title,
+    wrap
   } = props
   const code = codeProp || ''
   const t = useT()
@@ -66,7 +72,7 @@ function CodeBlock(props: CodeBlockProps): ReactElement {
     })
   }
 
-  return h('figure', { className: cx('gds-cb', lineNumbers && 'has-lines', className) },
+  return h('figure', { className: cx('gds-cb', lineNumbers && 'has-lines', wrap && 'is-wrap', className) },
     hasHead && h('figcaption', { className: 'gds-cb-head' },
       h('span', { className: 'gds-cb-title' }, title),
       hasCopy && h(Button, {
@@ -88,6 +94,7 @@ function CodeBlock(props: CodeBlockProps): ReactElement {
       'aria-label': title || t('extras.code.label', 'Code'),
       className: 'gds-cb-scroll gds-scroll',
       role: 'region',
+      style: maxHeight === undefined ? undefined : { maxHeight },
       tabIndex: 0
     },
       h('pre', {

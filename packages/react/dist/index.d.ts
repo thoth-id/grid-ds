@@ -737,6 +737,8 @@ declare const BottomSheet: BottomSheetComponent;
 type ButtonSize = Size;
 type ButtonVariant = 'ghost' | 'primary' | 'secondary';
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  /** Fills the width of the container, for stacked actions on phones */
+  block?: boolean;
   icon?: IconName;
   loading?: boolean;
   size?: ButtonSize;
@@ -954,7 +956,11 @@ interface CodeBlockProps {
   copy?: boolean;
   language?: string;
   lineNumbers?: boolean;
+  /** Height past which the code scrolls vertically; a number is in px */
+  maxHeight?: number | string;
   title?: string;
+  /** Wraps long lines instead of scrolling sideways */
+  wrap?: boolean;
 }
 declare function CodeBlock(props: CodeBlockProps): ReactElement;
 /** The texts around a control */

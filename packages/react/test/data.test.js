@@ -145,6 +145,10 @@ window.__tests['extras'] = async function () {
   await wait(1450);
   r.code.reset = cbtn.textContent;
 
+  var wrapBlock = cb[2], wrapScroll = wrapBlock.querySelector('.gds-cb-scroll'), wrapLine = wrapBlock.querySelector('.gds-cb-line');
+  r.code.wrap = { whiteSpace: wb.getComputedStyle(wrapLine).whiteSpace, noOverflowX: wrapScroll.scrollWidth <= wrapScroll.clientWidth, lines: wrapBlock.querySelectorAll('.gds-cb-line').length, wrapped: wrapLine.getBoundingClientRect().height > parseFloat(wb.getComputedStyle(wrapLine).lineHeight) * 1.5, plainScrolls: cb[0].querySelector('.gds-cb-scroll').scrollWidth > cb[0].querySelector('.gds-cb-scroll').clientWidth };
+  r.code.maxHeight = { capped: wrapScroll.getBoundingClientRect().height <= 96.5, scrollsY: wrapScroll.scrollHeight > wrapScroll.clientHeight, overflowY: wb.getComputedStyle(wrapScroll).overflowY, focusable: wrapScroll.tabIndex === 0 && wrapScroll.getAttribute('role') === 'region' };
+
   var wn = frame('Banner'), dn = wn.document, bn = dn.querySelectorAll('.gds-banner');
   r.banner = { count: bn.length, roles: Array.prototype.map.call(bn, function (b) { return b.getAttribute('role'); }).join(',') };
   bn[0].querySelector('[aria-label=Dispensar]').click(); await wait();

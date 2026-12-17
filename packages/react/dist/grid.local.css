@@ -541,6 +541,7 @@ button.gds-agenda-row{transition:none!important}
 .gds-btn--lg{--gds-h:var(--gds-control-lg);--gds-px:16px}
 [data-gds-density=comfortable] :is(.gds-card-head,.gds-card-foot,.gds-dialog-head,.gds-dialog-foot,.gds-alert,.gds-toast) .gds-btn--sm{--gds-h:var(--gds-control-lg);--gds-px:14px;--gds-fs:16px}
 .gds-btn:disabled{opacity:.45;cursor:not-allowed}
+.gds-btn--block{display:flex;width:100%}
 .gds-btn.is-loading{opacity:1;cursor:progress}
 .gds-btn[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){
@@ -603,8 +604,12 @@ button.gds-agenda-row{transition:none!important}
 .gds-cb-scroll:focus-visible{outline:2px solid var(--gds-focus);outline-offset:-2px}
 .gds-cb-pre{margin:0;padding:var(--gds-space-3) var(--gds-space-4);font:400 calc(var(--gds-fs) - 1px)/var(--gds-lh) var(--gds-font-mono);color:var(--gds-ink);tab-size:2;width:max-content;min-width:100%;box-sizing:border-box;counter-reset:ln}
 .gds-cb-line{display:block;white-space:pre}
+.gds-cb.is-wrap .gds-cb-pre{width:auto}
+.gds-cb.is-wrap .gds-cb-line{white-space:pre-wrap;overflow-wrap:anywhere}
 .gds-cb.has-lines .gds-cb-line{counter-increment:ln}
 .gds-cb.has-lines .gds-cb-line::before{content:counter(ln);display:inline-block;box-sizing:content-box;width:calc(var(--gds-ln) * 1ch);margin-right:var(--gds-space-4);color:var(--gds-ink-subtle);text-align:right;-webkit-user-select:none;user-select:none}
+.gds-cb.has-lines.is-wrap .gds-cb-line{padding-left:calc(var(--gds-ln) * 1ch + var(--gds-space-4));text-indent:calc(-1 * (var(--gds-ln) * 1ch + var(--gds-space-4)))}
+.gds-cb.has-lines.is-wrap .gds-cb-line::before{text-indent:0}
 
 /* packages/react/src/components/CodeEditor/CodeEditor.css */
 .gds-ce{position:relative;box-sizing:border-box;border:1px solid var(--gds-line-strong);background:var(--gds-surface);font-size:var(--gds-fs);transition:border-color var(--gds-fast) var(--gds-ease)}

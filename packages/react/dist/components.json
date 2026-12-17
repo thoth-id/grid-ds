@@ -9,6 +9,7 @@
       "summary": "Triggers an action; one `primary` per view, everything else `secondary` or `ghost`.",
       "import": "import { Button } from '@thoth-dev/grid-ds'",
       "props": [
+        "block",
         "icon",
         "loading",
         "size",
@@ -475,7 +476,9 @@
         "copy",
         "language",
         "lineNumbers",
-        "title"
+        "maxHeight",
+        "title",
+        "wrap"
       ],
       "doc": "docs/components/CodeBlock.md"
     },

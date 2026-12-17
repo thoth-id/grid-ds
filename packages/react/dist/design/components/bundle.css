@@ -937,8 +937,12 @@ button.gds-agenda-row{transition:none!important}
 /* packages/react/src/shared/chat.css */
 /* @after InputTextArea */
 .gds-chat{display:flex;flex-direction:column;border:1px solid var(--gds-line);background:var(--gds-bg);font-size:var(--gds-fs);line-height:var(--gds-lh)}
-.gds-chat-list{display:flex;flex-direction:column;gap:var(--gds-space-3);box-sizing:border-box;height:360px;padding:var(--gds-space-4)}
-.gds-chat-list:focus-visible{outline:2px solid var(--gds-focus);outline-offset:-2px}
+.gds-chat-scroll{display:flex;flex-direction:column;box-sizing:border-box;height:360px}
+.gds-chat-scroll:focus-visible{outline:2px solid var(--gds-focus);outline-offset:-2px}
+.gds-chat-column{display:flex;flex:1 0 auto;flex-direction:column;gap:var(--gds-space-3);box-sizing:border-box;width:100%;margin:0 auto;padding:var(--gds-space-4)}
+.gds-chat-list{display:flex;flex-direction:column;gap:var(--gds-space-3)}
+.gds-chat-foot{display:flex;flex-direction:column;gap:var(--gds-space-2)}
+.gds-chat-empty{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center}
 .gds-chat-day{display:flex;align-items:center;gap:var(--gds-space-3);color:var(--gds-ink-muted);font-size:calc(var(--gds-fs) - 1px)}
 .gds-chat-day::before,.gds-chat-day::after{content:"";flex:1;height:1px;background:var(--gds-line)}
 .gds-chat-msg{display:flex;flex-direction:column;align-items:flex-start;gap:2px;max-width:80%}

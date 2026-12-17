@@ -7445,6 +7445,22 @@ const ChatMessageExport = Object.assign(ChatMessage, { Actions: ChatMessageActio
 // packages/react/src/components/ChatThread/ChatThread.ts
 const CHAT_THREAD_GROUP_MS = 3e5;
 const CHAT_THREAD_NEAR_PX = 48;
+const CHAT_THREAD_REPEAT_MS = 60;
+function ChatThreadFooter(props) {
+	const { children, className } = props;
+	return h("div", { className: cx("gds-chat-foot", className) }, children);
+}
+function ChatThreadEmpty(props) {
+	const { children, className } = props;
+	return h("div", { className: cx("gds-chat-empty", className) }, children);
+}
+function toAnnouncement(spoken) {
+	if (typeof spoken === "string") return {
+		level: "polite",
+		text: spoken
+	};
+	return spoken;
+}
 function isChatThreadGrouped(previous, message, date, isNewDay) {
 	if (!previous || isNewDay) return false;
 	const isSameAuthor = previous.message.author === message.author;
@@ -7453,27 +7469,70 @@ function isChatThreadGrouped(previous, message, date, isNewDay) {
 	return isSameAuthor && isSameOwner && isClose;
 }
 function ChatThread(props) {
-	const { announce, className, height, label, locale: localeProp, messages: messagesProp, renderMessage } = props;
+	const { announce, children, className, height, label, locale: localeProp, maxWidth, messages: messagesProp, renderMessage } = props;
 	const messages = messagesProp || [];
 	const t = useT();
 	const locale = useLocale(localeProp);
-	const [said, setSaid] = useState("");
+	const [said, setSaid] = useState(null);
 	const boxRef = useRef(null);
+	const columnRef = useRef(null);
 	const seenRef = useRef(null);
-	const nearRef = useRef(true);
+	const saidRef = useRef(null);
+	const timerRef = useRef(void 0);
+	const pinnedRef = useRef(true);
+	const offsetRef = useRef(0);
+	const footer = findPart(children, ChatThreadFooter);
+	const empty = findPart(children, ChatThreadEmpty);
 	const last = messages[messages.length - 1];
 	const lastId = last === null || last === void 0 ? void 0 : last.id;
+	warnLooseParts("ChatThread", children, [ChatThreadFooter, ChatThreadEmpty], [ChatThreadFooter, ChatThreadEmpty]);
+	function pinToBottom() {
+		const element = boxRef.current;
+		if (element && element.clientHeight > 0) element.scrollTop = element.scrollHeight;
+	}
+	function say(announcement) {
+		const previous = saidRef.current;
+		const isRepeat = (previous === null || previous === void 0 ? void 0 : previous.text) === announcement.text && previous.level === announcement.level;
+		clearTimeout(timerRef.current);
+		saidRef.current = announcement;
+		if (!isRepeat) {
+			setSaid(announcement);
+			return;
+		}
+		setSaid(null);
+		timerRef.current = setTimeout(() => setSaid(announcement), CHAT_THREAD_REPEAT_MS);
+	}
+	useIsoLayoutEffect(() => {
+		if (last === null || last === void 0 ? void 0 : last.own) pinnedRef.current = true;
+	}, [messages.length]);
+	useIsoLayoutEffect(() => {
+		if (pinnedRef.current) pinToBottom();
+	});
 	useIsoLayoutEffect(() => {
 		const element = boxRef.current;
-		const shouldScroll = nearRef.current || Boolean(last === null || last === void 0 ? void 0 : last.own);
-		if (element && shouldScroll) element.scrollTop = element.scrollHeight;
-	}, [messages.length]);
+		const column = columnRef.current;
+		if (!element || !column || typeof ResizeObserver === "undefined") return;
+		let wasHidden = element.clientHeight === 0;
+		const observer = new ResizeObserver(() => {
+			if (element.clientHeight === 0) {
+				wasHidden = true;
+				return;
+			}
+			if (pinnedRef.current) pinToBottom();
+			else if (wasHidden) element.scrollTop = offsetRef.current;
+			wasHidden = false;
+		});
+		observer.observe(element);
+		observer.observe(column);
+		return () => observer.disconnect();
+	}, []);
+	useEffect(() => () => clearTimeout(timerRef.current), []);
 	useEffect(() => {
 		const isNotFirst = seenRef.current !== null;
 		const hasChanged = lastId !== seenRef.current;
 		if (isNotFirst && hasChanged && last && !last.own) {
 			const spoken = getAnnouncement(last);
-			if (spoken !== null && spoken !== void 0) setSaid(spoken);
+			if (spoken !== null && spoken !== void 0) say(toAnnouncement(spoken));
 		}
 		seenRef.current = lastId !== null && lastId !== void 0 ? lastId : "";
 	}, [lastId]);
@@ -7495,8 +7554,10 @@ function ChatThread(props) {
 	}
 	function onScroll(event) {
 		const element = event.currentTarget;
+		if (element.clientHeight === 0) return;
 		const distance = element.scrollHeight - element.scrollTop - element.clientHeight;
-		nearRef.current = distance < CHAT_THREAD_NEAR_PX;
+		pinnedRef.current = distance < CHAT_THREAD_NEAR_PX;
+		offsetRef.current = element.scrollTop;
 	}
 	const rows = [];
 	let previous = null;
@@ -7540,21 +7601,42 @@ function ChatThread(props) {
 			message
 		};
 	}
+	const columnStyle = maxWidth === void 0 ? void 0 : { maxWidth };
+	const isEmpty = messages.length === 0;
+	const name = label || t("extras.chat.messages", "Messages");
+	const polite = (said === null || said === void 0 ? void 0 : said.level) === "polite" ? said.text : "";
+	const assertive = (said === null || said === void 0 ? void 0 : said.level) === "assertive" ? said.text : "";
 	return h("div", { className: cx("gds-chat", className) }, h("div", {
 		ref: boxRef,
-		"aria-label": label || t("extras.chat.messages", "Messages"),
-		"aria-live": "off",
-		className: "gds-chat-list gds-scroll",
-		role: "log",
+		"aria-label": name,
+		className: "gds-chat-scroll gds-scroll",
+		role: "region",
 		style: height ? { height } : void 0,
 		tabIndex: 0,
 		onScroll
-	}, rows), h("div", {
+	}, h("div", {
+		ref: columnRef,
+		className: "gds-chat-column",
+		style: columnStyle
+	}, h("div", {
+		"aria-label": name,
+		"aria-live": "off",
+		className: "gds-chat-list",
+		role: "log"
+	}, rows), isEmpty && empty, footer)), h("div", {
 		"aria-live": "polite",
 		className: "gds-sr",
 		role: "status"
-	}, said));
+	}, polite), h("div", {
+		"aria-live": "assertive",
+		className: "gds-sr",
+		role: "alert"
+	}, assertive));
 }
+const ChatThreadExport = Object.assign(ChatThread, {
+	Empty: ChatThreadEmpty,
+	Footer: ChatThreadFooter
+});
 // packages/core/src/clipboard.ts
 function copyLegacy(text) {
 	const textarea = document.createElement("textarea");
@@ -18787,4 +18869,4 @@ function XYPad(props) {
 		}
 	})), shouldShowValue && h("div", { className: "gds-xy-vals" }, h("output", null, h("span", null, nameX), textX), h("output", null, h("span", null, nameY), textY)));
 }
-export { Accordion, ActionSheet, Agenda, AlertExport as Alert, AlertActions, AlertContent, AlertDialog, AlertTitle, AppBar, AppShellExport as AppShell, AppShellActions, AppShellAside, AppShellContent, AppShellFooter, AppShellHeader, AppShellSearch, AppShellTabBar, Avatar, Badge, BannerExport as Banner, BannerActions, BannerContent, BannerTitle, BarChart, BottomSheet, BottomSheetContent, BottomSheetFooter, BottomSheetHeader, BottomSheetTitle, Breadcrumb, Button, CalendarBox as Calendar, CardExport as Card, CardActions, CardContent, CardDescription, CardFooter, CardGrid, CardHeader, CardTitle, Carousel, ChannelStrip, ChatComposerExport as ChatComposer, ChatMessageExport as ChatMessage, ChatThread, CodeBlock, CodeEditor, CommandExport as Command, CommandDialog, CommandEmpty, ContextMenu, DataList, DayView, Dialog, DialogContent, DialogContent as SheetContent, DialogDescription, DialogDescription as SheetDescription, DialogFooter, DialogFooter as SheetFooter, DialogHeader, DialogHeader as SheetHeader, DialogTitle, DialogTitle as SheetTitle, DownloadButton, DropdownMenu, EmptyStateExport as EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateTitle, Fader, FlowGraph, FormExport as Form, GridProvider, Group, HoldButton, HoverCard, Icon, IconButton, Input, InputCheckbox, InputChoice, InputColor, InputCombobox, InputComboboxEmpty, InputDate, InputDateRange, InputEmail, InputFile, InputMask, InputMultiSelect, InputMultiSelectEmpty, InputNumber, InputOTP, InputPassword, InputPhoto, InputRadio, InputSearch, InputSelect, InputSlider, InputSwitch, InputTel, InputTextArea, InputTime, InputUrl, InstallPrompt, Kanban, Knob, LineChart, ListExport as List, ListActions, ListLeading, ListRow, ListTrailing, Menubar, Meter, MonthView, NavigationMenu, NotificationBell, NotificationCenter, NotificationPrompt, Pad, PadGrid, PageHeaderExport as PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderTitle, Pagination, PixPayment, Popover, Progress, Prose, QrCode, Resizable, ResizablePanel, ScheduleToolbar, SegmentedControl, SendMatrix, Separator, Sheet, SidebarExport as Sidebar, SidebarFooter, SidebarHeader, Skeleton, Sortable, Sparkline, Spectrum, Spinner, Stat, Stepper, TabBar, TableExport as Table, TableEmpty, TableToolbar, Tabs, TilePicker, Timeline, Toaster, Toggle, ToggleGroup, Toolbar, Tooltip, Transport, Tree, Waveform, WeekView, XYPad, codeDiff, codeIndent, codeNewline, codeOutdent, createForm, defineMasks, gridFmt as fmt, formatCep, formatCnpj, formatCpf, formatPhone, iconNames, isCnpj, isCpf, pixCrc16, pixPayload, pwa, gridStrings as strings, toast, useField, useForm };
+export { Accordion, ActionSheet, Agenda, AlertExport as Alert, AlertActions, AlertContent, AlertDialog, AlertTitle, AppBar, AppShellExport as AppShell, AppShellActions, AppShellAside, AppShellContent, AppShellFooter, AppShellHeader, AppShellSearch, AppShellTabBar, Avatar, Badge, BannerExport as Banner, BannerActions, BannerContent, BannerTitle, BarChart, BottomSheet, BottomSheetContent, BottomSheetFooter, BottomSheetHeader, BottomSheetTitle, Breadcrumb, Button, CalendarBox as Calendar, CardExport as Card, CardActions, CardContent, CardDescription, CardFooter, CardGrid, CardHeader, CardTitle, Carousel, ChannelStrip, ChatComposerExport as ChatComposer, ChatMessageExport as ChatMessage, ChatThreadExport as ChatThread, ChatThreadEmpty, ChatThreadFooter, CodeBlock, CodeEditor, CommandExport as Command, CommandDialog, CommandEmpty, ContextMenu, DataList, DayView, Dialog, DialogContent, DialogContent as SheetContent, DialogDescription, DialogDescription as SheetDescription, DialogFooter, DialogFooter as SheetFooter, DialogHeader, DialogHeader as SheetHeader, DialogTitle, DialogTitle as SheetTitle, DownloadButton, DropdownMenu, EmptyStateExport as EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateTitle, Fader, FlowGraph, FormExport as Form, GridProvider, Group, HoldButton, HoverCard, Icon, IconButton, Input, InputCheckbox, InputChoice, InputColor, InputCombobox, InputComboboxEmpty, InputDate, InputDateRange, InputEmail, InputFile, InputMask, InputMultiSelect, InputMultiSelectEmpty, InputNumber, InputOTP, InputPassword, InputPhoto, InputRadio, InputSearch, InputSelect, InputSlider, InputSwitch, InputTel, InputTextArea, InputTime, InputUrl, InstallPrompt, Kanban, Knob, LineChart, ListExport as List, ListActions, ListLeading, ListRow, ListTrailing, Menubar, Meter, MonthView, NavigationMenu, NotificationBell, NotificationCenter, NotificationPrompt, Pad, PadGrid, PageHeaderExport as PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderTitle, Pagination, PixPayment, Popover, Progress, Prose, QrCode, Resizable, ResizablePanel, ScheduleToolbar, SegmentedControl, SendMatrix, Separator, Sheet, SidebarExport as Sidebar, SidebarFooter, SidebarHeader, Skeleton, Sortable, Sparkline, Spectrum, Spinner, Stat, Stepper, TabBar, TableExport as Table, TableEmpty, TableToolbar, Tabs, TilePicker, Timeline, Toaster, Toggle, ToggleGroup, Toolbar, Tooltip, Transport, Tree, Waveform, WeekView, XYPad, codeDiff, codeIndent, codeNewline, codeOutdent, createForm, defineMasks, gridFmt as fmt, formatCep, formatCnpj, formatCpf, formatPhone, iconNames, isCnpj, isCpf, pixCrc16, pixPayload, pwa, gridStrings as strings, toast, useField, useForm };

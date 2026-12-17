@@ -457,10 +457,12 @@
       "summary": "A scrollable conversation with day separators and grouped messages.",
       "import": "import { ChatThread } from '@thoth-dev/grid-ds'",
       "props": [
+        "children",
         "className",
         "height",
         "label",
         "locale",
+        "maxWidth",
         "messages"
       ],
       "doc": "docs/components/ChatThread.md"

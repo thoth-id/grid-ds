@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data" height=760 -->
+<!-- @dsCard group="Data" height=840 -->
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>ChatThread</title>
@@ -23,13 +23,20 @@ var rich = [
   {id: 'c', author: 'Assistente', time: at(0, 10, 3), body: 'Segunda via gerada. Vence dia 10.'}];
 function Rich() {
   return h(G.ChatThread, {
-    messages: rich, locale: 'pt-BR', height: 220,
-    announce: function (m) { return m.kind === 'steps' ? null : m.body; },
+    messages: rich, locale: 'pt-BR', height: 220, maxWidth: 440,
+    announce: function (m) { return m.kind === 'steps' ? null : {text: m.body, level: 'assertive'}; },
     renderMessage: function (m, ctx) {
       if (m.kind === 'steps') return h('ol', {className: 'gds-text gds-muted steps', style: {margin: 0, paddingLeft: 20}}, m.steps.map(function (x) { return h('li', {key: x}, x); }));
       return h(G.ChatMessage, {author: m.author, time: m.time, grouped: ctx.grouped, locale: ctx.locale}, m.body);
     }
   });
+}
+function Blank() {
+  return h(G.ChatThread, {messages: [], height: 160},
+    h(G.ChatThread.Empty, null,
+      h(G.Icon, {name: 'chat_bubble'}),
+      h('p', {className: 'gds-text', style: {margin: '4px 0 8px'}}, 'Nenhuma conversa ainda'),
+      h(G.Button, {size: 'sm'}, 'Iniciar conversa')));
 }
 function App() {
   var s = React.useState(initial), msgs = s[0], set = s[1];
@@ -38,7 +45,10 @@ function App() {
     set(function (m) { return m.concat({id: id, own: true, time: new Date().toISOString(), text: text, status: 'sent'}); });
     setTimeout(function () { set(function (m) { return m.map(function (x) { return x.id === id ? Object.assign({}, x, {status: 'delivered'}) : x; }); }); }, 300);
   }
-  return h('div', {className: 'col'}, h('div', {className: 'chat gds-chat-demo'}, h(G.ChatThread, {messages: msgs, locale: 'pt-BR', height: 360}), h(G.ChatComposer, {onSend: send, onAttach: function () {}})), h('div', {className: 'chat rich'}, h(Rich)));
+  return h('div', {className: 'col'}, h('div', {className: 'chat gds-chat-demo'}, h(G.ChatThread, {messages: msgs, locale: 'pt-BR', height: 300},
+    h(G.ChatThread.Footer, null,
+      h('span', {className: 'gds-text gds-muted typing'}, 'Marina está digitando…'),
+      h('div', {className: 'row suggestions'}, h(G.Button, {size: 'sm'}, 'Enviar segunda via'), h(G.Button, {size: 'sm'}, 'Falar com atendente')))), h(G.ChatComposer, {onSend: send, onAttach: function () {}})), h('div', {className: 'chat rich'}, h(Rich)), h('div', {className: 'chat blank'}, h(Blank)));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, {strings: pt}, h(App)));
 </script>

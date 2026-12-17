@@ -541,3 +541,165 @@ window.__tests['list'] = async function () {
   r.errorsInPage = (w.__errors || []).slice();
   return r;
 };
+
+window.__tests['chatthread'] = async function () {
+  var w = frame('ChatThread'), d = w.document, h = w.React.createElement, G = w.Grid, r = {};
+  var wait = function (ms) { return new Promise(function (res) { setTimeout(res, ms || 80); }); };
+  function scrolled() { box().dispatchEvent(new w.Event('scroll')); }
+  var host = d.createElement('div');
+  host.style.cssText = 'width:400px';
+  d.body.appendChild(host);
+  var root = w.ReactDOM.createRoot(host);
+  var base = Date.now();
+  function msgs(n, own) {
+    var list = [];
+    for (var i = 0; i < n; i++) list.push({ id: i + 1, author: 'Ana', own: own === i, time: new Date(base + i * 1000).toISOString(), text: 'Message number ' + (i + 1) });
+    return list;
+  }
+  function box() { return host.querySelector('.gds-chat-scroll'); }
+  function atBottom() { var b = box(); return b.scrollHeight - b.scrollTop - b.clientHeight < 2; }
+  function status() { return host.querySelector('[role=status]').textContent; }
+  function alertText() { return host.querySelector('[role=alert]').textContent; }
+
+  var seen = [];
+  var probe = d.createElement('div'); probe.style.height = '10px'; d.body.appendChild(probe);
+  var fired = 0; var po = new w.ResizeObserver(function () { fired++; }); po.observe(probe);
+  await new Promise(function (res) { setTimeout(res, 100); });
+  var f1 = fired; probe.style.height = '30px';
+  await new Promise(function (res) { setTimeout(res, 300); });
+  var hasFrames = fired > f1;
+  probe.remove();
+  root.render(h(G.ChatThread, { messages: msgs(1), height: 150 }));
+  await wait();
+  var observer = new w.MutationObserver(function () { seen.push(status()); });
+  observer.observe(host.querySelector('[role=status]'), { childList: true, characterData: true, subtree: true });
+  r.announce = {};
+  root.render(h(G.ChatThread, { messages: msgs(2), height: 150 }));
+  await wait();
+  r.announce.defaultText = status();
+  var mine = msgs(3, 2);
+  root.render(h(G.ChatThread, { messages: mine, height: 150 }));
+  await wait();
+  r.announce.ownSilentKeepsPrevious = status() === r.announce.defaultText;
+
+  var loud = function (m) { return { text: 'Urgent ' + m.id, level: 'assertive' }; };
+  root.render(h(G.ChatThread, { messages: msgs(4), height: 150, announce: loud }));
+  await wait();
+  r.announce.assertive = { alert: alertText(), statusCleared: status() === '', roles: host.querySelector('[role=alert]').getAttribute('aria-live') };
+  var quiet = function (m) { return 'Hello ' + m.id; };
+  root.render(h(G.ChatThread, { messages: msgs(5), height: 150, announce: quiet }));
+  await wait();
+  r.announce.polite = { status: status(), alertCleared: alertText() === '' };
+  var same = function () { return 'Same'; };
+  root.render(h(G.ChatThread, { messages: msgs(6), height: 150, announce: same }));
+  await wait();
+  seen.length = 0;
+  root.render(h(G.ChatThread, { messages: msgs(7), height: 150, announce: same }));
+  await wait(200);
+  r.announce.repeat = { sequence: seen.join('|'), final: status() };
+  root.render(h(G.ChatThread, { messages: msgs(8), height: 150, announce: function () { return null; } }));
+  await wait();
+  r.announce.nullKeeps = status();
+  observer.disconnect();
+
+  root.render(h(G.ChatThread, { messages: msgs(2), height: 150, maxWidth: 240 },
+    h(G.ChatThread.Footer, { className: 'my-foot' }, h('span', { id: 'ct-typing' }, 'typing'))));
+  await wait();
+  var col = host.querySelector('.gds-chat-column'), foot = host.querySelector('.gds-chat-foot'), log = host.querySelector('[role=log]');
+  var bx = box().getBoundingClientRect(), cx = col.getBoundingClientRect();
+  r.layout = {
+    footerOutsideLog: !log.contains(foot) && col.contains(foot),
+    footerAfterLog: log.nextElementSibling === foot,
+    footerClass: foot.classList.contains('my-foot'),
+    columnWidth: Math.round(cx.width),
+    centered: Math.abs((cx.left - bx.left) - (bx.right - cx.right)) < 20,
+    scrollFullWidth: Math.round(bx.width) >= 396,
+    scrollable: box().scrollHeight > box().clientHeight,
+    emptyRendered: !!host.querySelector('.gds-chat-empty')
+  };
+
+  root.render(h(G.ChatThread, { messages: [], height: 200 },
+    h(G.ChatThread.Empty, null, h('p', { id: 'ct-empty' }, 'Nothing yet')),
+    h(G.ChatThread.Footer, null, h('span', null, 'foot'))));
+  await wait();
+  var em = host.querySelector('.gds-chat-empty'), eb = em.getBoundingClientRect(), tb = box().getBoundingClientRect();
+  r.empty = {
+    text: em.textContent,
+    footer: !!host.querySelector('.gds-chat-foot'),
+    logEmpty: host.querySelector('[role=log]').children.length,
+    centeredX: Math.abs((eb.left - tb.left) - (tb.right - eb.right)) < 20,
+    centeredY: eb.top - tb.top > 20 && eb.bottom <= tb.bottom
+  };
+  root.render(h(G.ChatThread, { messages: msgs(1), height: 200 }, h(G.ChatThread.Empty, null, 'Nothing yet')));
+  await wait();
+  r.empty.hiddenWithMessages = !host.querySelector('.gds-chat-empty');
+
+  function thread(n, foot, own) {
+    return h(G.ChatThread, { messages: msgs(n, own), height: 150 }, foot && h(G.ChatThread.Footer, null, foot));
+  }
+  root.render(thread(20));
+  await wait();
+  r.pin = { initialBottom: atBottom() };
+  root.render(thread(21));
+  await wait();
+  r.pin.followsNew = atBottom();
+  root.render(thread(21, h('div', { style: { height: 90 } }, 'typing')));
+  await wait();
+  r.pin.followsFooterGrowth = atBottom();
+  root.render(thread(21, h('div', { style: { height: 200 } }, 'streaming')));
+  await wait();
+  r.pin.followsFooterStream = atBottom();
+
+  box().scrollTop = 0;
+  scrolled();
+  await wait();
+  root.render(thread(22, h('div', { style: { height: 200 } }, 'streaming')));
+  await wait();
+  r.reader = { stayedOnNew: box().scrollTop === 0 };
+  root.render(thread(22, h('div', { style: { height: 320 } }, 'streaming')));
+  await wait();
+  r.reader.stayedOnFooterGrowth = box().scrollTop === 0;
+  root.render(thread(23, null, 22));
+  await wait();
+  r.reader.ownMessagePins = atBottom();
+
+  host.style.display = 'none';
+  await wait();
+  box().scrollTop = 0;
+  scrolled();
+  root.render(thread(30));
+  await wait();
+  root.render(thread(36));
+  await wait();
+  r.hidden = { zeroWhileHidden: box().clientHeight === 0 };
+  host.style.display = '';
+  await wait(150);
+  r.hidden.bottomAfterShow = hasFrames ? atBottom() : 'skipped: the headless run draws no frames, so ResizeObserver never fires (checked in a real browser)';
+  root.render(thread(36));
+  await wait();
+  r.hidden.bottomAfterRender = atBottom();
+
+  box().scrollTop = 40;
+  scrolled();
+  await wait();
+  host.style.display = 'none';
+  await wait();
+  root.render(thread(40));
+  await wait();
+  host.style.display = '';
+  await wait(150);
+  root.render(thread(40));
+  await wait();
+  r.hiddenReader = { notYanked: !atBottom(), scrollTop: box().scrollTop };
+
+  host.style.display = 'none';
+  await wait();
+  host.style.display = '';
+  await wait(150);
+  r.hiddenReader.stillThere = box().scrollTop;
+
+  root.unmount();
+  host.remove();
+  r.errorsInPage = (w.__errors || []).slice();
+  return r;
+};

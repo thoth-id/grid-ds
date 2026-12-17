@@ -50,7 +50,7 @@ export { Carousel } from './components/Carousel/Carousel'
 export { ChannelStrip } from './components/ChannelStrip/ChannelStrip'
 export { ChatComposer } from './components/ChatComposer/ChatComposer'
 export { ChatMessage } from './components/ChatMessage/ChatMessage'
-export { ChatThread } from './components/ChatThread/ChatThread'
+export { ChatThread, ChatThreadEmpty, ChatThreadFooter } from './components/ChatThread/ChatThread'
 export { CodeBlock } from './components/CodeBlock/CodeBlock'
 export { CodeEditor } from './components/CodeEditor/CodeEditor'
 export { Command, CommandDialog, CommandEmpty } from './components/Command/Command'
@@ -252,7 +252,15 @@ export type {
   ChatMessageProps,
   ChatStatus
 } from './components/ChatMessage/ChatMessage'
-export type { ChatThreadContext, ChatThreadItem, ChatThreadProps } from './components/ChatThread/ChatThread'
+export type {
+  ChatThreadAnnounceLevel,
+  ChatThreadAnnouncement,
+  ChatThreadComponent,
+  ChatThreadContext,
+  ChatThreadItem,
+  ChatThreadPartProps,
+  ChatThreadProps
+} from './components/ChatThread/ChatThread'
 export type { CodeBlockProps } from './components/CodeBlock/CodeBlock'
 export type { CodeEditorOwnProps, CodeEditorProps } from './components/CodeEditor/CodeEditor'
 export type {

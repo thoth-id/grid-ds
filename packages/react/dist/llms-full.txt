@@ -81,13 +81,13 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - Actions: one `primary` `Button` (`block` for full-width stacked actions on phones); more actions in a `DropdownMenu`; the same actions on right-click with `ContextMenu`; every page and action in `Command` (Cmd+K with `CommandDialog`).
 - Open and close: every layer (`Dialog`, `AlertDialog`, `Sheet`, `BottomSheet`, `ActionSheet`, `Popover`, `DropdownMenu`, `Tooltip`, `HoverCard`, `CommandDialog`, `NotificationCenter`) and every picker input opens by itself (`defaultOpen` starts it open). To keep the state in your app pass `open` with `onOpen` and `onClose`, which report what the user asked for (click, Esc, outside click, timers, a choice) and never fire when `open` changes from outside. To open one from code use a ref: `ref.current.open()` and `ref.current.close()` (the `OpenHandle` type). Picker inputs keep their `ref` on the field, so they take `open` but have no handle. There is no `onOpenChange`; `Banner`, `InstallPrompt` and `NotificationPrompt` report their close button with `onClose`.
 - Layers: `Tooltip` names a control, `HoverCard` previews a person or link on hover (never essential information), `Popover` holds a small task, `Dialog` blocks the page for a decision, `AlertDialog` confirms a destructive action (focus on Cancel), `Sheet` slides in for filters and details.
-- Sections: a container takes its sections as parts passed as children, in the order written: `Card`, `Dialog`, `Sheet`, `BottomSheet`, `Alert`, `Banner`, `EmptyState`, `PageHeader`, `AppShell` and `Sidebar` (`Card.Header` with `Card.Title`, `Card.Description` and `Card.Actions`, then `Card.Content` and `Card.Footer`). `Actions` always ends the row in `Card.Header`, `Alert`, `Banner` and `PageHeader` (`EmptyState` renders it where written), and the AppShell, Sidebar and BottomSheet header parts keep their fixed place. Content always goes in `X.Content`; loose children are not content. Every part also has a flat export (`CardFooter`), which Next.js Server Components need. A part wrapped in your own component is not found, because parts are matched by type. `Table`, `Command`, `Input.Combobox` and `Input.MultiSelect` take `X.Empty` for the text shown when nothing matches. `Dialog`, `Sheet` and `BottomSheet` are named by their `X.Title`; `label` is the fallback name.
+- Sections: a container takes its sections as parts passed as children, in the order written: `Card`, `Dialog`, `Sheet`, `BottomSheet`, `Alert`, `Banner`, `EmptyState`, `PageHeader`, `AppShell` and `Sidebar` (`Card.Header` with `Card.Title`, `Card.Description` and `Card.Actions`, then `Card.Content` and `Card.Footer`). `Actions` always ends the row in `Card.Header`, `Alert`, `Banner` and `PageHeader` (`EmptyState` renders it where written), and the AppShell, Sidebar and BottomSheet header parts keep their fixed place. Content always goes in `X.Content`; loose children are not content. Every part also has a flat export (`CardFooter`), which Next.js Server Components need. A part wrapped in your own component is not found, because parts are matched by type. `Table`, `Command`, `Input.Combobox`, `Input.MultiSelect` and `ChatThread` take `X.Empty` for the text shown when nothing matches. `Dialog`, `Sheet` and `BottomSheet` are named by their `X.Title`; `label` is the fallback name.
 - Navigation: `AppShell` for the frame (`AppShell.Aside` for a side column, `AppShell.TabBar` to swap the sidebar for a bottom `TabBar` on phones), `PageHeader` at the top of each page, `Stepper` for multi-step flows, `Sidebar` for the app, `Tabs` within a page, `Breadcrumb` for depth, `Pagination` under long tables.
 - Mobile (App variant): `TabBar` for the 3 to 5 main destinations, `AppBar` with back, title and up to two actions, `BottomSheet` for a task that slides up with snap points, `ActionSheet` for a short list of actions with Cancel. Start from `TemplateMobile`.
 - Install and notifications: `InstallPrompt` (Install button on Android and desktop, Share steps on iPhone), `NotificationPrompt` (explains first, then asks the browser on click), `Grid.pwa` helpers for the service worker and push, and `npx grid-pwa init` to write the manifest and service worker. In-app: `NotificationBell` and `NotificationCenter` (popover on wide screens, sheet on phones).
 - Status: `Badge` in lists and tables, `Alert` for the page, `toast()` (with `<Toaster />` mounted once) for results of actions, `Progress` for a task, `Spinner` for a short wait, `Skeleton` while content loads, `EmptyState` when there is nothing yet, `Banner` for a notice across the whole page.
 - Data: `Sortable` to reorder by drag (lists, grids, rows), `Kanban` to move cards between status columns, `FlowGraph` for routing between groups (inputs to channels to outputs), `Table` to compare, sort and select records (with `TableToolbar` for search and bulk actions, resizable columns, a sticky header and `virtual` rows for thousands), `DataList` for one record, `List` for people, settings and mobile rows (`List.Actions` for a second action on a clickable row), `Card` and `CardGrid` for summaries.
-- More data: `Stat` for a metric whose delta colour means good or bad (not up or down), `Timeline` for activity and order history, `CodeBlock` for code with a copy button, `ChatThread` with `ChatMessage` and `ChatComposer` for conversations.
+- More data: `Stat` for a metric whose delta colour means good or bad (not up or down), `Timeline` for activity and order history, `CodeBlock` for code with a copy button, `ChatThread` with `ChatMessage` and `ChatComposer` for conversations (`ChatThread.Footer` for a typing indicator, status or suggestions after the last message, `ChatThread.Empty` for the empty state, `maxWidth` for a centered column in wide layouts).
 - Scheduling: `WeekView` and `DayView` for a time grid (DayView with one column per professional or room) with drag to create, move and resize, `MonthView` with "+N more", `Agenda` for phones, `ScheduleToolbar` for Today, previous/next and the view switch.
 - Payments: `PixPayment` charges with Pix (QR code, copia e cola, countdown, status), `pixPayload` builds the code, `QrCode` draws any short text.
 - Audio: `Meter` for live levels, `Knob` for gain and pan, `Fader` for volume (in dB, or `unit="percent"` for a send level), `ChannelStrip` side by side as a mixer, `Spectrum` for frequency, `Waveform` to seek and select in a recording, `Transport` for play and record, `XYPad` for pan and send together, `SendMatrix` to route sources (rows) to mixes (columns) with a level and an on/off per cell.
@@ -1107,12 +1107,19 @@ Props:
 
 ```ts
 export interface ChatThreadProps<M extends ChatThreadItem = ChatMessageData> {
-  /** Text read to screen readers when a message from someone else arrives. Return null to stay silent. */
-  announce?(message: M): string | null;
+  /**
+   * Read to screen readers when a message from someone else arrives. Return a string (polite),
+   * `{ text, level }` or null to stay silent.
+   */
+  announce?(message: M): ChatThreadAnnouncement | string | null;
+  /** `ChatThread.Footer` after the last message and `ChatThread.Empty` shown when there are no messages. */
+  children?: ReactNode;
   className?: string;
   height?: number | string;
   label?: string;
   locale?: string;
+  /** Maximum width of the centered column (messages, day separators, footer and empty). The scroll area stays full width. */
+  maxWidth?: number | string;
   messages: M[];
   /** Renders each message yourself. Required when messages are not `ChatMessageData`. */
   renderMessage?(message: M, context: ChatThreadContext): ReactNode;
@@ -1123,10 +1130,15 @@ A scrollable conversation with day separators and grouped messages. Pair it with
 
 - `messages`: `{id, author, own, time, text, status, attachments}`. `locale` formats times and dates.
 - Consecutive messages from the same author within 5 minutes share one header. Own messages align right on `surface-pressed`; others sit on `surface`. All bubbles are square.
-- It scrolls to the bottom on a new message, unless the reader scrolled up (their own messages always scroll). A hidden polite live region announces new incoming messages only.
+- It scrolls to the bottom on a new message, unless the reader scrolled up (their own messages always scroll). It also stays at the bottom while the last message or the footer grows (streaming text, a typing indicator).
+- Hidden and shown again (an inactive tab, `display:none`): scroll events are ignored while the thread has no size, and a thread that was at the bottom goes back to the bottom when it is shown, also after messages arrived meanwhile. A reader who had scrolled up keeps their position.
 - `renderMessage(message, {grouped, newDay, locale, index})` draws each row yourself: rich `ChatMessage` children, reply cards, step lists or any node. Day separators and the scroll behaviour stay. Messages then need only `id`, `time` and what your renderer reads (`text` becomes optional, and the message type is inferred).
-- `announce(message)` returns the text for the live region, or `null` to stay silent. Without it the default text is "New message from {author}: text"; a message without `text` is not announced.
+- `announce(message)` returns the text for the live regions, or `null` to stay silent. A string is read politely; `{ text, level }` with `level` `'polite'` or `'assertive'` can interrupt (use `assertive` for errors or urgent messages). There are two hidden regions (`role="status"` and `role="alert"`); using one clears the other, and the same text twice in a row is read twice. Without `announce` the text is "New message from {author}: text"; a message without `text` is not announced. Own messages are never announced.
 - `height` (default 360px), `label`.
+- `maxWidth` (number or CSS length): the column with messages, day separators, footer and empty is centered with this maximum width, while the scroll area (and its scrollbar) stays full width.
+- Parts, as children (flat exports `ChatThreadFooter`, `ChatThreadEmpty`):
+  - `ChatThread.Footer`: a row after the last message, inside the scrolling area but outside the `role="log"` list, so its updates are not read as messages. Use it for a typing indicator, live status, suggestion buttons or an inline panel (give a status line its own `role="status"`).
+  - `ChatThread.Empty`: centered in the thread when `messages` is empty. Write the content yourself (icon, text, suggestion buttons); the Footer still renders.
 - Text: `extras.chat.messages`, `.today`, `.yesterday`, `.newMessage` (with `{author}`), plus the `ChatMessage` ones.
 
 # Component: CodeBlock

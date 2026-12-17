@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Accordion"},{"name":"ActionSheet"},{"name":"Agenda"},{"name":"Alert"},{"name":"AlertActions"},{"name":"AlertContent"},{"name":"AlertTitle"},{"name":"AlertDialog"},{"name":"AppBar"},{"name":"AppShell"},{"name":"AppShellActions"},{"name":"AppShellAside"},{"name":"AppShellContent"},{"name":"AppShellFooter"},{"name":"AppShellHeader"},{"name":"AppShellSearch"},{"name":"AppShellTabBar"},{"name":"Avatar"},{"name":"Badge"},{"name":"Banner"},{"name":"BannerActions"},{"name":"BannerContent"},{"name":"BannerTitle"},{"name":"BarChart"},{"name":"BottomSheet"},{"name":"BottomSheetContent"},{"name":"BottomSheetFooter"},{"name":"BottomSheetHeader"},{"name":"BottomSheetTitle"},{"name":"Breadcrumb"},{"name":"Button"},{"name":"Calendar"},{"name":"Card"},{"name":"CardActions"},{"name":"CardContent"},{"name":"CardDescription"},{"name":"CardFooter"},{"name":"CardHeader"},{"name":"CardTitle"},{"name":"CardGrid"},{"name":"Carousel"},{"name":"ChannelStrip"},{"name":"ChatComposer"},{"name":"ChatMessage"},{"name":"ChatThread"},{"name":"CodeBlock"},{"name":"CodeEditor"},{"name":"Command"},{"name":"CommandDialog"},{"name":"CommandEmpty"},{"name":"ContextMenu"},{"name":"DataList"},{"name":"DayView"},{"name":"Dialog"},{"name":"DialogContent"},{"name":"DialogDescription"},{"name":"DialogFooter"},{"name":"DialogHeader"},{"name":"DialogTitle"},{"name":"DownloadButton"},{"name":"DropdownMenu"},{"name":"EmptyState"},{"name":"EmptyStateActions"},{"name":"EmptyStateDescription"},{"name":"EmptyStateTitle"},{"name":"Fader"},{"name":"FlowGraph"},{"name":"Form"},{"name":"Group"},{"name":"HoldButton"},{"name":"HoverCard"},{"name":"IconButton"},{"name":"Input"},{"name":"InputCheckbox"},{"name":"InputChoice"},{"name":"InputColor"},{"name":"InputCombobox"},{"name":"InputComboboxEmpty"},{"name":"InputDate"},{"name":"InputDateRange"},{"name":"InputEmail"},{"name":"InputFile"},{"name":"InputMask"},{"name":"InputMultiSelect"},{"name":"InputMultiSelectEmpty"},{"name":"InputNumber"},{"name":"InputOTP"},{"name":"InputPassword"},{"name":"InputPhoto"},{"name":"InputRadio"},{"name":"InputSearch"},{"name":"InputSelect"},{"name":"InputSlider"},{"name":"InputSwitch"},{"name":"InputTel"},{"name":"InputTextArea"},{"name":"InputTime"},{"name":"InputUrl"},{"name":"InstallPrompt"},{"name":"Kanban"},{"name":"Knob"},{"name":"LineChart"},{"name":"List"},{"name":"ListActions"},{"name":"ListLeading"},{"name":"ListRow"},{"name":"ListTrailing"},{"name":"Menubar"},{"name":"Meter"},{"name":"MonthView"},{"name":"NavigationMenu"},{"name":"NotificationBell"},{"name":"NotificationCenter"},{"name":"NotificationPrompt"},{"name":"Pad"},{"name":"PadGrid"},{"name":"PageHeader"},{"name":"PageHeaderActions"},{"name":"PageHeaderDescription"},{"name":"PageHeaderTitle"},{"name":"Pagination"},{"name":"PixPayment"},{"name":"Popover"},{"name":"Progress"},{"name":"Prose"},{"name":"QrCode"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"ScheduleToolbar"},{"name":"SegmentedControl"},{"name":"SendMatrix"},{"name":"Separator"},{"name":"Sheet"},{"name":"SheetContent"},{"name":"SheetDescription"},{"name":"SheetFooter"},{"name":"SheetHeader"},{"name":"SheetTitle"},{"name":"Sidebar"},{"name":"SidebarFooter"},{"name":"SidebarHeader"},{"name":"Skeleton"},{"name":"Sortable"},{"name":"Sparkline"},{"name":"Spectrum"},{"name":"Spinner"},{"name":"Stat"},{"name":"Stepper"},{"name":"TabBar"},{"name":"Table"},{"name":"TableEmpty"},{"name":"TableToolbar"},{"name":"Tabs"},{"name":"TilePicker"},{"name":"Timeline"},{"name":"Toaster"},{"name":"Toggle"},{"name":"ToggleGroup"},{"name":"Toolbar"},{"name":"Tooltip"},{"name":"Transport"},{"name":"Tree"},{"name":"Waveform"},{"name":"WeekView"},{"name":"XYPad"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Accordion"},{"name":"ActionSheet"},{"name":"Agenda"},{"name":"Alert"},{"name":"AlertActions"},{"name":"AlertContent"},{"name":"AlertTitle"},{"name":"AlertDialog"},{"name":"AppBar"},{"name":"AppShell"},{"name":"AppShellActions"},{"name":"AppShellAside"},{"name":"AppShellContent"},{"name":"AppShellFooter"},{"name":"AppShellHeader"},{"name":"AppShellSearch"},{"name":"AppShellTabBar"},{"name":"Avatar"},{"name":"Badge"},{"name":"Banner"},{"name":"BannerActions"},{"name":"BannerContent"},{"name":"BannerTitle"},{"name":"BarChart"},{"name":"BottomSheet"},{"name":"BottomSheetContent"},{"name":"BottomSheetFooter"},{"name":"BottomSheetHeader"},{"name":"BottomSheetTitle"},{"name":"Breadcrumb"},{"name":"Button"},{"name":"Calendar"},{"name":"Card"},{"name":"CardActions"},{"name":"CardContent"},{"name":"CardDescription"},{"name":"CardFooter"},{"name":"CardHeader"},{"name":"CardTitle"},{"name":"CardGrid"},{"name":"Carousel"},{"name":"ChannelStrip"},{"name":"ChatComposer"},{"name":"ChatMessage"},{"name":"ChatThread"},{"name":"ChatThreadEmpty"},{"name":"ChatThreadFooter"},{"name":"CodeBlock"},{"name":"CodeEditor"},{"name":"Command"},{"name":"CommandDialog"},{"name":"CommandEmpty"},{"name":"ContextMenu"},{"name":"DataList"},{"name":"DayView"},{"name":"Dialog"},{"name":"DialogContent"},{"name":"DialogDescription"},{"name":"DialogFooter"},{"name":"DialogHeader"},{"name":"DialogTitle"},{"name":"DownloadButton"},{"name":"DropdownMenu"},{"name":"EmptyState"},{"name":"EmptyStateActions"},{"name":"EmptyStateDescription"},{"name":"EmptyStateTitle"},{"name":"Fader"},{"name":"FlowGraph"},{"name":"Form"},{"name":"Group"},{"name":"HoldButton"},{"name":"HoverCard"},{"name":"IconButton"},{"name":"Input"},{"name":"InputCheckbox"},{"name":"InputChoice"},{"name":"InputColor"},{"name":"InputCombobox"},{"name":"InputComboboxEmpty"},{"name":"InputDate"},{"name":"InputDateRange"},{"name":"InputEmail"},{"name":"InputFile"},{"name":"InputMask"},{"name":"InputMultiSelect"},{"name":"InputMultiSelectEmpty"},{"name":"InputNumber"},{"name":"InputOTP"},{"name":"InputPassword"},{"name":"InputPhoto"},{"name":"InputRadio"},{"name":"InputSearch"},{"name":"InputSelect"},{"name":"InputSlider"},{"name":"InputSwitch"},{"name":"InputTel"},{"name":"InputTextArea"},{"name":"InputTime"},{"name":"InputUrl"},{"name":"InstallPrompt"},{"name":"Kanban"},{"name":"Knob"},{"name":"LineChart"},{"name":"List"},{"name":"ListActions"},{"name":"ListLeading"},{"name":"ListRow"},{"name":"ListTrailing"},{"name":"Menubar"},{"name":"Meter"},{"name":"MonthView"},{"name":"NavigationMenu"},{"name":"NotificationBell"},{"name":"NotificationCenter"},{"name":"NotificationPrompt"},{"name":"Pad"},{"name":"PadGrid"},{"name":"PageHeader"},{"name":"PageHeaderActions"},{"name":"PageHeaderDescription"},{"name":"PageHeaderTitle"},{"name":"Pagination"},{"name":"PixPayment"},{"name":"Popover"},{"name":"Progress"},{"name":"Prose"},{"name":"QrCode"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"ScheduleToolbar"},{"name":"SegmentedControl"},{"name":"SendMatrix"},{"name":"Separator"},{"name":"Sheet"},{"name":"SheetContent"},{"name":"SheetDescription"},{"name":"SheetFooter"},{"name":"SheetHeader"},{"name":"SheetTitle"},{"name":"Sidebar"},{"name":"SidebarFooter"},{"name":"SidebarHeader"},{"name":"Skeleton"},{"name":"Sortable"},{"name":"Sparkline"},{"name":"Spectrum"},{"name":"Spinner"},{"name":"Stat"},{"name":"Stepper"},{"name":"TabBar"},{"name":"Table"},{"name":"TableEmpty"},{"name":"TableToolbar"},{"name":"Tabs"},{"name":"TilePicker"},{"name":"Timeline"},{"name":"Toaster"},{"name":"Toggle"},{"name":"ToggleGroup"},{"name":"Toolbar"},{"name":"Tooltip"},{"name":"Transport"},{"name":"Tree"},{"name":"Waveform"},{"name":"WeekView"},{"name":"XYPad"}]} */
 (function(react, react_dom) {
 	// \0rolldown/runtime.js
 	var __create = Object.create;
@@ -7478,6 +7478,22 @@
 	// packages/react/src/components/ChatThread/ChatThread.ts
 	const CHAT_THREAD_GROUP_MS = 3e5;
 	const CHAT_THREAD_NEAR_PX = 48;
+	const CHAT_THREAD_REPEAT_MS = 60;
+	function ChatThreadFooter(props) {
+		const { children, className } = props;
+		return h("div", { className: cx("gds-chat-foot", className) }, children);
+	}
+	function ChatThreadEmpty(props) {
+		const { children, className } = props;
+		return h("div", { className: cx("gds-chat-empty", className) }, children);
+	}
+	function toAnnouncement(spoken) {
+		if (typeof spoken === "string") return {
+			level: "polite",
+			text: spoken
+		};
+		return spoken;
+	}
 	function isChatThreadGrouped(previous, message, date, isNewDay) {
 		if (!previous || isNewDay) return false;
 		const isSameAuthor = previous.message.author === message.author;
@@ -7486,27 +7502,70 @@
 		return isSameAuthor && isSameOwner && isClose;
 	}
 	function ChatThread(props) {
-		const { announce, className, height, label, locale: localeProp, messages: messagesProp, renderMessage } = props;
+		const { announce, children, className, height, label, locale: localeProp, maxWidth, messages: messagesProp, renderMessage } = props;
 		const messages = messagesProp || [];
 		const t = useT();
 		const locale = useLocale(localeProp);
-		const [said, setSaid] = useState("");
+		const [said, setSaid] = useState(null);
 		const boxRef = useRef(null);
+		const columnRef = useRef(null);
 		const seenRef = useRef(null);
-		const nearRef = useRef(true);
+		const saidRef = useRef(null);
+		const timerRef = useRef(void 0);
+		const pinnedRef = useRef(true);
+		const offsetRef = useRef(0);
+		const footer = findPart(children, ChatThreadFooter);
+		const empty = findPart(children, ChatThreadEmpty);
 		const last = messages[messages.length - 1];
 		const lastId = last === null || last === void 0 ? void 0 : last.id;
+		warnLooseParts("ChatThread", children, [ChatThreadFooter, ChatThreadEmpty], [ChatThreadFooter, ChatThreadEmpty]);
+		function pinToBottom() {
+			const element = boxRef.current;
+			if (element && element.clientHeight > 0) element.scrollTop = element.scrollHeight;
+		}
+		function say(announcement) {
+			const previous = saidRef.current;
+			const isRepeat = (previous === null || previous === void 0 ? void 0 : previous.text) === announcement.text && previous.level === announcement.level;
+			clearTimeout(timerRef.current);
+			saidRef.current = announcement;
+			if (!isRepeat) {
+				setSaid(announcement);
+				return;
+			}
+			setSaid(null);
+			timerRef.current = setTimeout(() => setSaid(announcement), CHAT_THREAD_REPEAT_MS);
+		}
+		useIsoLayoutEffect(() => {
+			if (last === null || last === void 0 ? void 0 : last.own) pinnedRef.current = true;
+		}, [messages.length]);
+		useIsoLayoutEffect(() => {
+			if (pinnedRef.current) pinToBottom();
+		});
 		useIsoLayoutEffect(() => {
 			const element = boxRef.current;
-			const shouldScroll = nearRef.current || Boolean(last === null || last === void 0 ? void 0 : last.own);
-			if (element && shouldScroll) element.scrollTop = element.scrollHeight;
-		}, [messages.length]);
+			const column = columnRef.current;
+			if (!element || !column || typeof ResizeObserver === "undefined") return;
+			let wasHidden = element.clientHeight === 0;
+			const observer = new ResizeObserver(() => {
+				if (element.clientHeight === 0) {
+					wasHidden = true;
+					return;
+				}
+				if (pinnedRef.current) pinToBottom();
+				else if (wasHidden) element.scrollTop = offsetRef.current;
+				wasHidden = false;
+			});
+			observer.observe(element);
+			observer.observe(column);
+			return () => observer.disconnect();
+		}, []);
+		useEffect(() => () => clearTimeout(timerRef.current), []);
 		useEffect(() => {
 			const isNotFirst = seenRef.current !== null;
 			const hasChanged = lastId !== seenRef.current;
 			if (isNotFirst && hasChanged && last && !last.own) {
 				const spoken = getAnnouncement(last);
-				if (spoken !== null && spoken !== void 0) setSaid(spoken);
+				if (spoken !== null && spoken !== void 0) say(toAnnouncement(spoken));
 			}
 			seenRef.current = lastId !== null && lastId !== void 0 ? lastId : "";
 		}, [lastId]);
@@ -7528,8 +7587,10 @@
 		}
 		function onScroll(event) {
 			const element = event.currentTarget;
+			if (element.clientHeight === 0) return;
 			const distance = element.scrollHeight - element.scrollTop - element.clientHeight;
-			nearRef.current = distance < CHAT_THREAD_NEAR_PX;
+			pinnedRef.current = distance < CHAT_THREAD_NEAR_PX;
+			offsetRef.current = element.scrollTop;
 		}
 		const rows = [];
 		let previous = null;
@@ -7573,21 +7634,42 @@
 				message
 			};
 		}
+		const columnStyle = maxWidth === void 0 ? void 0 : { maxWidth };
+		const isEmpty = messages.length === 0;
+		const name = label || t("extras.chat.messages", "Messages");
+		const polite = (said === null || said === void 0 ? void 0 : said.level) === "polite" ? said.text : "";
+		const assertive = (said === null || said === void 0 ? void 0 : said.level) === "assertive" ? said.text : "";
 		return h("div", { className: cx("gds-chat", className) }, h("div", {
 			ref: boxRef,
-			"aria-label": label || t("extras.chat.messages", "Messages"),
-			"aria-live": "off",
-			className: "gds-chat-list gds-scroll",
-			role: "log",
+			"aria-label": name,
+			className: "gds-chat-scroll gds-scroll",
+			role: "region",
 			style: height ? { height } : void 0,
 			tabIndex: 0,
 			onScroll
-		}, rows), h("div", {
+		}, h("div", {
+			ref: columnRef,
+			className: "gds-chat-column",
+			style: columnStyle
+		}, h("div", {
+			"aria-label": name,
+			"aria-live": "off",
+			className: "gds-chat-list",
+			role: "log"
+		}, rows), isEmpty && empty, footer)), h("div", {
 			"aria-live": "polite",
 			className: "gds-sr",
 			role: "status"
-		}, said));
+		}, polite), h("div", {
+			"aria-live": "assertive",
+			className: "gds-sr",
+			role: "alert"
+		}, assertive));
 	}
+	const ChatThreadExport = Object.assign(ChatThread, {
+		Empty: ChatThreadEmpty,
+		Footer: ChatThreadFooter
+	});
 	// packages/core/src/clipboard.ts
 	function copyLegacy(text) {
 		const textarea = document.createElement("textarea");
@@ -18866,7 +18948,9 @@
 		ChannelStrip: () => ChannelStrip,
 		ChatComposer: () => ChatComposerExport,
 		ChatMessage: () => ChatMessageExport,
-		ChatThread: () => ChatThread,
+		ChatThread: () => ChatThreadExport,
+		ChatThreadEmpty: () => ChatThreadEmpty,
+		ChatThreadFooter: () => ChatThreadFooter,
 		CodeBlock: () => CodeBlock,
 		CodeEditor: () => CodeEditor,
 		Command: () => CommandExport,

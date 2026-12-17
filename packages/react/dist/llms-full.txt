@@ -87,7 +87,7 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - Install and notifications: `InstallPrompt` (Install button on Android and desktop, Share steps on iPhone), `NotificationPrompt` (explains first, then asks the browser on click), `Grid.pwa` helpers for the service worker and push, and `npx grid-pwa init` to write the manifest and service worker. In-app: `NotificationBell` and `NotificationCenter` (popover on wide screens, sheet on phones).
 - Status: `Badge` in lists and tables, `Alert` for the page, `toast()` (with `<Toaster />` mounted once) for results of actions, `Progress` for a task, `Spinner` for a short wait, `Skeleton` while content loads, `EmptyState` when there is nothing yet, `Banner` for a notice across the whole page.
 - Data: `Sortable` to reorder by drag (lists, grids, rows), `Kanban` to move cards between status columns, `FlowGraph` for routing between groups (inputs to channels to outputs), `Table` to compare, sort and select records (with `TableToolbar` for search and bulk actions, resizable columns, a sticky header and `virtual` rows for thousands), `DataList` for one record, `List` for people, settings and mobile rows (`List.Actions` for a second action on a clickable row), `Card` and `CardGrid` for summaries.
-- More data: `Stat` for a metric whose delta colour means good or bad (not up or down), `Timeline` for activity and order history, `CodeBlock` for code with a copy button, `ChatThread` with `ChatMessage` and `ChatComposer` for conversations (`ChatThread.Footer` for a typing indicator, status or suggestions after the last message, `ChatThread.Empty` for the empty state, `maxWidth` for a centered column in wide layouts).
+- More data: `Stat` for a metric whose delta colour means good or bad (not up or down), `Timeline` for activity and order history, `CodeBlock` for code with a copy button, `LogView` for a streaming log (follow-tail, level filter; `Table` for records you sort or select, `Timeline` for a few titled events), `ChatThread` with `ChatMessage` and `ChatComposer` for conversations (`ChatThread.Footer` for a typing indicator, status or suggestions after the last message, `ChatThread.Empty` for the empty state, `maxWidth` for a centered column in wide layouts).
 - Scheduling: `WeekView` and `DayView` for a time grid (DayView with one column per professional or room) with drag to create, move and resize, `MonthView` with "+N more", `Agenda` for phones, `ScheduleToolbar` for Today, previous/next and the view switch.
 - Payments: `PixPayment` charges with Pix (QR code, copia e cola, countdown, status), `pixPayload` builds the code, `QrCode` draws any short text.
 - Audio: `Meter` for live levels, `Knob` for gain and pan, `Fader` for volume (in dB, or `unit="percent"` for a send level), `ChannelStrip` side by side as a mixer, `Spectrum` for frequency, `Waveform` to seek and select in a recording, `Transport` for play and record, `XYPad` for pan and send together, `SendMatrix` to route sources (rows) to mixes (columns) with a level and an on/off per cell.
@@ -1384,6 +1384,48 @@ h(List, { label: 'Notes', items: [{ title: 'Settings', icon: 'settings', chevron
 
 Do: use for people, settings and mobile screens (App variant); use `List.Actions` for a second action on a clickable row.
 Don't: use when people compare values across rows (use `Table`); put buttons in `trailing` of a clickable row (they would sit inside the row's button); use `muted` for state that needs a reason, say it in the description.
+
+# Component: LogView
+
+Group: Data
+
+Import: `import { LogView } from '@thoth-dev/grid-ds';`
+
+Props:
+
+```ts
+export interface LogViewProps {
+  className?: string;
+  defaultFilter?: LogViewFilter;
+  entries: LogEntry[];
+  filter?: LogViewFilter;
+  /** Sticks to the newest line unless the reader scrolled up. Default true. */
+  follow?: boolean;
+  /** Height of the whole view. Default 320px. */
+  height?: number | string;
+  /** Accessible name. Default "Log". */
+  label?: string;
+  locale?: string;
+  /** Shows the level filter above the log. */
+  showFilter?: boolean;
+  /** Default: true when any entry has a time. */
+  showTime?: boolean;
+  onFilterChange?: (filter: LogViewFilter) => void;
+}
+```
+
+A read-only stream of log lines: monospace text that wraps, a time and a level column, and warning and error rows tinted by state. It is `role="log"` with follow-tail. For records you sort, select or compare use `Table`; for a few dated events with titles use `Timeline`.
+
+- `entries`: `{id, text, time, tone, level}`. `time` is a string shown as written, or a number or `Date` shown as `HH:MM:SS` (24 hours, digits of `locale`, in the time zone of the browser). With server rendering pass strings, since the server's time zone can differ and break hydration. `tone` is `neutral` (default), `info`, `success`, `warning` or `danger`. `level` is the label of the level column; without it the label comes from the tone (info, ok, warn, error) and `neutral` shows none.
+- Rows share 1px lines. `warning` and `danger` rows get the state background and a 500 weight level; `info` and `success` only colour the level text. Long lines wrap, there is no horizontal scroll. A light sticky header names the columns (hidden from screen readers).
+- `showTime` (default: true when any entry has a time). The level column shows only when some row has a level.
+- `follow` (default true): the view stays on the newest line while the reader is at the bottom. When the reader scrolls up it stays put and a "{n} new, go to end" button appears at the bottom right with the count of lines added since (after filtering). Clicking it, or scrolling back to the end, goes back to following. The button is a real button; nothing is announced (`aria-live="off"`). With `follow={false}` the view never scrolls by itself and shows no button.
+- `showFilter` shows a level filter (All, Warnings, Errors) above the log. `filter` (or `defaultFilter`) and `onFilterChange(filter)` control it: `warning` keeps warnings and errors, `danger` only errors. Changing the filter goes to the end while `follow` is on.
+- `height` (default 320px), `label` (default "Log"), `locale`.
+- Every entry is rendered. Keep the last few thousand lines in your state (drop the oldest); the "new" count stays right when old lines are dropped.
+- The log is focusable (Tab) with a visible focus ring; scroll it with the arrow keys, Page Up/Down, Home and End.
+- Text: `logView.label`, `.time`, `.level`, `.message`, `.empty`, `.filter`, `.filter.all`, `.filter.warning`, `.filter.danger`, `.level.info`, `.level.success`, `.level.warning`, `.level.danger`, `.newEntries` (with `{n}`; `.one` for 1).
+- Hiding the log with `display:none` resets its scroll in Chrome; the view ignores that and follows again when it is shown.
 
 # Component: MonthView
 

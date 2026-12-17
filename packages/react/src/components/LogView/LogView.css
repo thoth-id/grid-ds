@@ -1,0 +1,23 @@
+.gds-logview{display:flex;flex-direction:column;box-sizing:border-box;height:320px;border:1px solid var(--gds-line);background:var(--gds-bg);color:var(--gds-ink);font-size:var(--gds-fs);line-height:var(--gds-lh)}
+.gds-logview-bar{flex:none;padding:var(--gds-space-2) var(--gds-space-3);border-bottom:1px solid var(--gds-line);background:var(--gds-surface)}
+.gds-logview-body{position:relative;display:flex;flex:1;min-height:0}
+.gds-logview-list{display:grid;align-content:start;flex:1;min-width:0;overflow-x:hidden;font:400 calc(var(--gds-fs) - 1px)/1.5 var(--gds-font-mono)}
+.gds-logview-list:focus-visible{outline:2px solid var(--gds-focus);outline-offset:-2px}
+.gds-logview-head,.gds-logview-row{display:grid;grid-template-columns:subgrid;grid-column:1/-1}
+.gds-logview-head{position:sticky;top:0;z-index:1;border-bottom:1px solid var(--gds-line);background:var(--gds-surface);color:var(--gds-ink-muted);font:500 12px/1 var(--gds-font-sans)}
+.gds-logview-head>span{padding:var(--gds-space-2) var(--gds-space-3)}
+.gds-logview-row+.gds-logview-row{border-top:1px solid var(--gds-line)}
+.gds-logview-row>span{padding:var(--gds-space-1) var(--gds-space-3)}
+.gds-logview-time{color:var(--gds-ink-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.gds-logview-level{color:var(--gds-ink-muted);white-space:nowrap}
+.gds-logview-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.gds-logview-row--info>.gds-logview-level{color:var(--gds-info)}
+.gds-logview-row--success>.gds-logview-level{color:var(--gds-success)}
+.gds-logview-row--warning{background:var(--gds-warning-bg)}
+.gds-logview-row--warning>.gds-logview-level{color:var(--gds-warning);font-weight:500}
+.gds-logview-row--danger{background:var(--gds-danger-bg)}
+.gds-logview-row--danger>.gds-logview-level{color:var(--gds-danger);font-weight:500}
+.gds-logview-empty{grid-column:1/-1;padding:var(--gds-space-4);color:var(--gds-ink-muted);font-family:var(--gds-font-sans);text-align:center}
+.gds-logview-jump{position:absolute;right:var(--gds-space-4);bottom:var(--gds-space-3);display:inline-flex;align-items:center;gap:var(--gds-space-1);height:var(--gds-h);margin:0;padding:0 var(--gds-px);border:1px solid var(--gds-primary);border-radius:var(--gds-radius-none);background:var(--gds-primary);color:var(--gds-on-primary);font:500 var(--gds-fs)/1 var(--gds-font-sans);cursor:pointer}
+.gds-logview-jump:hover{background:var(--gds-primary-hover)}
+.gds-logview-jump:focus-visible{outline:2px solid var(--gds-focus);outline-offset:2px}

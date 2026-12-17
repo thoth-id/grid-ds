@@ -1,0 +1,44 @@
+<!-- @dsCard group="Data" height=420 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>LogView</title>
+<style>body{margin:0;padding:16px}.col{display:flex;flex-direction:column;gap:16px;max-width:900px}</style>
+</head>
+<body>
+<div class="col"><div id="a"></div></div>
+<script>
+var G = window.Grid, h = React.createElement;
+var T0 = new Date(2026, 2, 14, 9, 41, 2).getTime();
+var LINES = [
+  ['info', 'Server listening on http://0.0.0.0:8080 (pid 4120)'],
+  ['neutral', 'GET /health 200 2ms'],
+  ['neutral', 'GET /api/orders?page=1 200 38ms'],
+  ['success', 'Connected to postgres at db.internal:5432 (pool size 10)'],
+  ['neutral', 'POST /api/orders 201 112ms'],
+  ['warning', 'POST /api/webhooks/payments 429 Too Many Requests, retry 1 of 3 in 2s'],
+  ['neutral', 'POST /api/webhooks/payments 200 241ms'],
+  ['neutral', 'GET /api/orders/1042 200 21ms'],
+  ['danger', 'connect ECONNREFUSED 10.0.4.17:6379 while opening the cache connection, falling back to memory'],
+  ['info', 'Cache fallback active, entries will not be shared between instances'],
+  ['neutral', 'GET /api/orders?page=2 200 44ms']
+];
+var next = LINES.length;
+function entry(i) {
+  var l = LINES[i % LINES.length];
+  return {id: i, time: T0 + i * 1700, tone: l[0], text: l[1]};
+}
+function Demo() {
+  var s = React.useState(function () { return LINES.map(function (_, i) { return entry(i); }); }), entries = s[0], setEntries = s[1];
+  React.useEffect(function () {
+    if (window.__GRID_STILL) return;
+    var id = setInterval(function () {
+      setEntries(function (prev) { return prev.concat(entry(next++)).slice(-200); });
+    }, 1000);
+    return function () { clearInterval(id); };
+  }, []);
+  return h(G.LogView, {label: 'Server log', entries: entries, showFilter: true, height: 340});
+}
+ReactDOM.createRoot(document.getElementById('a')).render(h(Demo));
+</script>
+</body>
+</html>

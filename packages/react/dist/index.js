@@ -1119,6 +1119,81 @@ const STRINGS = [
 		"Mostrar mais"
 	],
 	[
+		"logView.label",
+		"Log",
+		"Registro"
+	],
+	[
+		"logView.time",
+		"Time",
+		"Hora"
+	],
+	[
+		"logView.level",
+		"Level",
+		"Nível"
+	],
+	[
+		"logView.message",
+		"Message",
+		"Mensagem"
+	],
+	[
+		"logView.empty",
+		"No entries",
+		"Nenhuma entrada"
+	],
+	[
+		"logView.filter",
+		"Filter by level",
+		"Filtrar por nível"
+	],
+	[
+		"logView.filter.all",
+		"All",
+		"Tudo"
+	],
+	[
+		"logView.filter.warning",
+		"Warnings",
+		"Avisos"
+	],
+	[
+		"logView.filter.danger",
+		"Errors",
+		"Erros"
+	],
+	[
+		"logView.level.info",
+		"info",
+		"info"
+	],
+	[
+		"logView.level.success",
+		"ok",
+		"ok"
+	],
+	[
+		"logView.level.warning",
+		"warn",
+		"aviso"
+	],
+	[
+		"logView.level.danger",
+		"error",
+		"erro"
+	],
+	[
+		"logView.newEntries",
+		"{n} new, go to end",
+		"{n} novas, ir para o fim"
+	],
+	[
+		"logView.newEntries.one",
+		"1 new, go to end",
+		"1 nova, ir para o fim"
+	],
+	[
 		"extras.chat.sent",
 		"Sent",
 		"Enviada"
@@ -13903,6 +13978,229 @@ const ListExport = Object.assign(List, {
 	Row: ListRow,
 	Trailing: ListTrailing
 });
+// packages/core/src/logs.ts
+const LOG_FILTERS = [
+	"all",
+	"warning",
+	"danger"
+];
+const LOG_RANK = {
+	neutral: 0,
+	info: 0,
+	success: 0,
+	warning: 1,
+	danger: 2
+};
+const LOG_MIN_RANK = {
+	all: 0,
+	warning: 1,
+	danger: 2
+};
+function toLogFilter(value) {
+	const found = LOG_FILTERS.find((filter) => filter === value);
+	return found !== null && found !== void 0 ? found : "all";
+}
+function filterLogEntries(entries, filter) {
+	const minimum = LOG_MIN_RANK[filter];
+	if (minimum === 0) return entries;
+	return entries.filter((entry) => {
+		var _entry$tone;
+		return LOG_RANK[(_entry$tone = entry.tone) !== null && _entry$tone !== void 0 ? _entry$tone : "neutral"] >= minimum;
+	});
+}
+function formatLogTime(time, locale) {
+	if (typeof time === "string") return time;
+	const date = new Date(time);
+	if (Number.isNaN(date.getTime())) return "";
+	return date.toLocaleTimeString(locale, {
+		hour: "2-digit",
+		hourCycle: "h23",
+		minute: "2-digit",
+		second: "2-digit"
+	});
+}
+// packages/react/src/components/SegmentedControl/SegmentedControl.ts
+function SegmentedControl(props) {
+	var _items$;
+	const { className, defaultValue, items: itemsProp, label, value: valueProp, onValueChange } = props;
+	const items = itemsProp || [];
+	const [value, setValue] = useControlled(valueProp, defaultValue || ((_items$ = items[0]) === null || _items$ === void 0 ? void 0 : _items$.value));
+	function pick(nextValue) {
+		setValue(nextValue);
+		onValueChange === null || onValueChange === void 0 || onValueChange(nextValue);
+	}
+	const onKeyDown = useRoving(items, value, pick);
+	function renderItem(item) {
+		const isOn = item.value === value;
+		function onClick() {
+			pick(item.value);
+		}
+		return h("button", {
+			key: item.value,
+			"aria-checked": isOn,
+			className: "gds-seg-item",
+			"data-v": item.value,
+			disabled: item.disabled,
+			role: "radio",
+			tabIndex: isOn ? 0 : -1,
+			type: "button",
+			onClick
+		}, item.label);
+	}
+	return h("div", {
+		"aria-label": label,
+		className: cx("gds-seg", className),
+		role: "radiogroup",
+		onKeyDown
+	}, items.map(renderItem));
+}
+// packages/react/src/components/LogView/LogView.ts
+const LOG_VIEW_NEAR_PX = 4;
+function getLogViewLevel(entry, t) {
+	if (entry.level !== void 0) return entry.level;
+	switch (entry.tone) {
+		case "info": return t("logView.level.info");
+		case "success": return t("logView.level.success");
+		case "warning": return t("logView.level.warning");
+		case "danger": return t("logView.level.danger");
+		default: return "";
+	}
+}
+function LogView(props) {
+	const { className, defaultFilter, entries: entriesProp, filter: filterProp, follow = true, height, label, locale: localeProp, showFilter, showTime: showTimeProp, onFilterChange } = props;
+	const entries = entriesProp || [];
+	const t = useT();
+	const locale = useLocale(localeProp);
+	const [filter, setFilter] = useControlled(filterProp, defaultFilter || "all");
+	const [seen, setSeen] = useState(null);
+	const boxRef = useRef(null);
+	const pinnedRef = useRef(true);
+	const visibleRef = useRef([]);
+	const visible = filterLogEntries(entries, filter);
+	const lastId = visible.length ? visible[visible.length - 1].id : null;
+	const unseen = seen ? visible.filter((entry) => !seen.has(entry.id)).length : 0;
+	const hasButton = follow && unseen > 0;
+	const showTime = showTimeProp !== null && showTimeProp !== void 0 ? showTimeProp : entries.some((entry) => entry.time !== void 0);
+	const levels = visible.map((entry) => getLogViewLevel(entry, t));
+	const showLevel = levels.some(Boolean);
+	visibleRef.current = visible;
+	function scrollToEnd() {
+		const element = boxRef.current;
+		if (element && element.clientHeight > 0) element.scrollTop = element.scrollHeight;
+	}
+	useIsoLayoutEffect(() => {
+		if (follow && pinnedRef.current) scrollToEnd();
+	}, [
+		visible.length,
+		lastId,
+		follow
+	]);
+	useIsoLayoutEffect(() => {
+		pinnedRef.current = true;
+		setSeen(null);
+		if (follow) scrollToEnd();
+	}, [filter]);
+	useEffect(() => {
+		const element = boxRef.current;
+		if (!element || typeof ResizeObserver === "undefined") return;
+		const observer = new ResizeObserver(() => {
+			if (follow && pinnedRef.current) scrollToEnd();
+		});
+		observer.observe(element);
+		return () => observer.disconnect();
+	}, [follow]);
+	function onScroll(event) {
+		const element = event.currentTarget;
+		if (element.clientHeight === 0) return;
+		const isAtEnd = element.scrollHeight - element.scrollTop - element.clientHeight < LOG_VIEW_NEAR_PX;
+		pinnedRef.current = isAtEnd;
+		setSeen((previous) => {
+			if (isAtEnd) return null;
+			return previous !== null && previous !== void 0 ? previous : new Set(visibleRef.current.map((entry) => entry.id));
+		});
+	}
+	function onGoToEnd() {
+		var _boxRef$current;
+		pinnedRef.current = true;
+		setSeen(null);
+		scrollToEnd();
+		(_boxRef$current = boxRef.current) === null || _boxRef$current === void 0 || _boxRef$current.focus();
+	}
+	function pickFilter(value) {
+		const next = toLogFilter(value);
+		setFilter(next);
+		onFilterChange === null || onFilterChange === void 0 || onFilterChange(next);
+	}
+	function renderEntry(entry, index) {
+		const tone = entry.tone || "neutral";
+		const cells = [];
+		if (showTime) cells.push(h("span", {
+			key: "time",
+			className: "gds-logview-time"
+		}, entry.time === void 0 ? "" : formatLogTime(entry.time, locale)));
+		if (showLevel) cells.push(h("span", {
+			key: "level",
+			className: "gds-logview-level"
+		}, levels[index]));
+		cells.push(h("span", {
+			key: "text",
+			className: "gds-logview-text"
+		}, entry.text));
+		return h("div", {
+			key: entry.id,
+			className: cx("gds-logview-row", "gds-logview-row--" + tone)
+		}, cells);
+	}
+	const columns = [];
+	if (showTime) columns.push("max-content");
+	if (showLevel) columns.push("max-content");
+	columns.push("minmax(0,1fr)");
+	const headerCells = [];
+	if (showTime) headerCells.push(h("span", { key: "time" }, t("logView.time")));
+	if (showLevel) headerCells.push(h("span", { key: "level" }, t("logView.level")));
+	headerCells.push(h("span", { key: "text" }, t("logView.message")));
+	const filterItems = [
+		{
+			value: "all",
+			label: t("logView.filter.all")
+		},
+		{
+			value: "warning",
+			label: t("logView.filter.warning")
+		},
+		{
+			value: "danger",
+			label: t("logView.filter.danger")
+		}
+	];
+	const style = { gridTemplateColumns: columns.join(" ") };
+	const boxStyle = height === void 0 ? void 0 : { height };
+	return h("div", {
+		className: cx("gds-logview", className),
+		style: boxStyle
+	}, showFilter && h("div", { className: "gds-logview-bar" }, h(SegmentedControl, {
+		items: filterItems,
+		label: t("logView.filter"),
+		value: filter,
+		onValueChange: pickFilter
+	})), h("div", { className: "gds-logview-body" }, h("div", {
+		ref: boxRef,
+		"aria-label": label || t("logView.label"),
+		"aria-live": "off",
+		className: "gds-logview-list gds-scroll",
+		role: "log",
+		style,
+		tabIndex: 0,
+		onScroll
+	}, h("div", {
+		"aria-hidden": true,
+		className: "gds-logview-head"
+	}, headerCells), visible.map(renderEntry), !visible.length && h("div", { className: "gds-logview-empty" }, t("logView.empty"))), hasButton && h("button", {
+		className: "gds-logview-jump",
+		type: "button",
+		onClick: onGoToEnd
+	}, h(Icon, { name: "arrow_downward" }), t("logView.newEntries", { n: unseen }))));
+}
 // packages/react/src/components/Menubar/Menubar.ts
 const MENUBAR_ITEMS = "[role=\"menu\"] [role=\"menuitem\"]:not([aria-disabled=\"true\"])";
 const MENUBAR_NAV_KEYS = [
@@ -14546,41 +14844,6 @@ function NotificationBell(props) {
 		"aria-hidden": true,
 		className: "gds-nc-badge"
 	}, getNotificationBellCount(count)));
-}
-// packages/react/src/components/SegmentedControl/SegmentedControl.ts
-function SegmentedControl(props) {
-	var _items$;
-	const { className, defaultValue, items: itemsProp, label, value: valueProp, onValueChange } = props;
-	const items = itemsProp || [];
-	const [value, setValue] = useControlled(valueProp, defaultValue || ((_items$ = items[0]) === null || _items$ === void 0 ? void 0 : _items$.value));
-	function pick(nextValue) {
-		setValue(nextValue);
-		onValueChange === null || onValueChange === void 0 || onValueChange(nextValue);
-	}
-	const onKeyDown = useRoving(items, value, pick);
-	function renderItem(item) {
-		const isOn = item.value === value;
-		function onClick() {
-			pick(item.value);
-		}
-		return h("button", {
-			key: item.value,
-			"aria-checked": isOn,
-			className: "gds-seg-item",
-			"data-v": item.value,
-			disabled: item.disabled,
-			role: "radio",
-			tabIndex: isOn ? 0 : -1,
-			type: "button",
-			onClick
-		}, item.label);
-	}
-	return h("div", {
-		"aria-label": label,
-		className: cx("gds-seg", className),
-		role: "radiogroup",
-		onKeyDown
-	}, items.map(renderItem));
 }
 // packages/react/src/components/NotificationCenter/NotificationCenter.ts
 function isNotificationFilter(value) {
@@ -18869,4 +19132,4 @@ function XYPad(props) {
 		}
 	})), shouldShowValue && h("div", { className: "gds-xy-vals" }, h("output", null, h("span", null, nameX), textX), h("output", null, h("span", null, nameY), textY)));
 }
-export { Accordion, ActionSheet, Agenda, AlertExport as Alert, AlertActions, AlertContent, AlertDialog, AlertTitle, AppBar, AppShellExport as AppShell, AppShellActions, AppShellAside, AppShellContent, AppShellFooter, AppShellHeader, AppShellSearch, AppShellTabBar, Avatar, Badge, BannerExport as Banner, BannerActions, BannerContent, BannerTitle, BarChart, BottomSheet, BottomSheetContent, BottomSheetFooter, BottomSheetHeader, BottomSheetTitle, Breadcrumb, Button, CalendarBox as Calendar, CardExport as Card, CardActions, CardContent, CardDescription, CardFooter, CardGrid, CardHeader, CardTitle, Carousel, ChannelStrip, ChatComposerExport as ChatComposer, ChatMessageExport as ChatMessage, ChatThreadExport as ChatThread, ChatThreadEmpty, ChatThreadFooter, CodeBlock, CodeEditor, CommandExport as Command, CommandDialog, CommandEmpty, ContextMenu, DataList, DayView, Dialog, DialogContent, DialogContent as SheetContent, DialogDescription, DialogDescription as SheetDescription, DialogFooter, DialogFooter as SheetFooter, DialogHeader, DialogHeader as SheetHeader, DialogTitle, DialogTitle as SheetTitle, DownloadButton, DropdownMenu, EmptyStateExport as EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateTitle, Fader, FlowGraph, FormExport as Form, GridProvider, Group, HoldButton, HoverCard, Icon, IconButton, Input, InputCheckbox, InputChoice, InputColor, InputCombobox, InputComboboxEmpty, InputDate, InputDateRange, InputEmail, InputFile, InputMask, InputMultiSelect, InputMultiSelectEmpty, InputNumber, InputOTP, InputPassword, InputPhoto, InputRadio, InputSearch, InputSelect, InputSlider, InputSwitch, InputTel, InputTextArea, InputTime, InputUrl, InstallPrompt, Kanban, Knob, LineChart, ListExport as List, ListActions, ListLeading, ListRow, ListTrailing, Menubar, Meter, MonthView, NavigationMenu, NotificationBell, NotificationCenter, NotificationPrompt, Pad, PadGrid, PageHeaderExport as PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderTitle, Pagination, PixPayment, Popover, Progress, Prose, QrCode, Resizable, ResizablePanel, ScheduleToolbar, SegmentedControl, SendMatrix, Separator, Sheet, SidebarExport as Sidebar, SidebarFooter, SidebarHeader, Skeleton, Sortable, Sparkline, Spectrum, Spinner, Stat, Stepper, TabBar, TableExport as Table, TableEmpty, TableToolbar, Tabs, TilePicker, Timeline, Toaster, Toggle, ToggleGroup, Toolbar, Tooltip, Transport, Tree, Waveform, WeekView, XYPad, codeDiff, codeIndent, codeNewline, codeOutdent, createForm, defineMasks, gridFmt as fmt, formatCep, formatCnpj, formatCpf, formatPhone, iconNames, isCnpj, isCpf, pixCrc16, pixPayload, pwa, gridStrings as strings, toast, useField, useForm };
+export { Accordion, ActionSheet, Agenda, AlertExport as Alert, AlertActions, AlertContent, AlertDialog, AlertTitle, AppBar, AppShellExport as AppShell, AppShellActions, AppShellAside, AppShellContent, AppShellFooter, AppShellHeader, AppShellSearch, AppShellTabBar, Avatar, Badge, BannerExport as Banner, BannerActions, BannerContent, BannerTitle, BarChart, BottomSheet, BottomSheetContent, BottomSheetFooter, BottomSheetHeader, BottomSheetTitle, Breadcrumb, Button, CalendarBox as Calendar, CardExport as Card, CardActions, CardContent, CardDescription, CardFooter, CardGrid, CardHeader, CardTitle, Carousel, ChannelStrip, ChatComposerExport as ChatComposer, ChatMessageExport as ChatMessage, ChatThreadExport as ChatThread, ChatThreadEmpty, ChatThreadFooter, CodeBlock, CodeEditor, CommandExport as Command, CommandDialog, CommandEmpty, ContextMenu, DataList, DayView, Dialog, DialogContent, DialogContent as SheetContent, DialogDescription, DialogDescription as SheetDescription, DialogFooter, DialogFooter as SheetFooter, DialogHeader, DialogHeader as SheetHeader, DialogTitle, DialogTitle as SheetTitle, DownloadButton, DropdownMenu, EmptyStateExport as EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateTitle, Fader, FlowGraph, FormExport as Form, GridProvider, Group, HoldButton, HoverCard, Icon, IconButton, Input, InputCheckbox, InputChoice, InputColor, InputCombobox, InputComboboxEmpty, InputDate, InputDateRange, InputEmail, InputFile, InputMask, InputMultiSelect, InputMultiSelectEmpty, InputNumber, InputOTP, InputPassword, InputPhoto, InputRadio, InputSearch, InputSelect, InputSlider, InputSwitch, InputTel, InputTextArea, InputTime, InputUrl, InstallPrompt, Kanban, Knob, LineChart, ListExport as List, ListActions, ListLeading, ListRow, ListTrailing, LogView, Menubar, Meter, MonthView, NavigationMenu, NotificationBell, NotificationCenter, NotificationPrompt, Pad, PadGrid, PageHeaderExport as PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderTitle, Pagination, PixPayment, Popover, Progress, Prose, QrCode, Resizable, ResizablePanel, ScheduleToolbar, SegmentedControl, SendMatrix, Separator, Sheet, SidebarExport as Sidebar, SidebarFooter, SidebarHeader, Skeleton, Sortable, Sparkline, Spectrum, Spinner, Stat, Stepper, TabBar, TableExport as Table, TableEmpty, TableToolbar, Tabs, TilePicker, Timeline, Toaster, Toggle, ToggleGroup, Toolbar, Tooltip, Transport, Tree, Waveform, WeekView, XYPad, codeDiff, codeIndent, codeNewline, codeOutdent, createForm, defineMasks, gridFmt as fmt, formatCep, formatCnpj, formatCpf, formatPhone, iconNames, isCnpj, isCpf, pixCrc16, pixPayload, pwa, gridStrings as strings, toast, useField, useForm };

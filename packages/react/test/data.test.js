@@ -703,3 +703,105 @@ window.__tests['chatthread'] = async function () {
   r.errorsInPage = (w.__errors || []).slice();
   return r;
 };
+
+window.__tests['logview'] = async function () {
+  var w = frame('LogView'), d = w.document, h = w.React.createElement, G = w.Grid, r = {};
+  var wait = function (ms) { return new Promise(function (res) { setTimeout(res, ms || 60); }); };
+  function mk(n, from) {
+    var out = [];
+    for (var i = 0; i < n; i++) { out.push({ id: (from || 0) + i, text: 'line ' + ((from || 0) + i) + ' ' + 'x'.repeat(40), time: new Date(2026, 2, 14, 9, 41, 2 + i), tone: i % 7 === 3 ? 'warning' : i % 11 === 5 ? 'danger' : 'neutral' }); }
+    return out;
+  }
+  var host = d.createElement('div');
+  host.id = 'lv-host';
+  d.body.appendChild(host);
+  var root = w.ReactDOM.createRoot(host);
+  var filters = [], controls = {};
+  function Demo() {
+    var s = w.React.useState(mk(30)), entries = s[0], setEntries = s[1];
+    controls.append = function (n) { setEntries(function (prev) { return prev.concat(mk(n, prev.length)); }); };
+    controls.trim = function (keep, add) { setEntries(function (prev) { var last = prev[prev.length - 1].id + 1; return prev.concat(mk(add, last)).slice(-keep); }); };
+    return h(G.LogView, { label: 'Test log', entries: entries, showFilter: true, height: 200, onFilterChange: function (f) { filters.push(f); } });
+  }
+  root.render(h(Demo));
+  await wait(150);
+  var box = host.querySelector('[role=log]');
+  function atEnd() { return box.scrollHeight - box.scrollTop - box.clientHeight < 4; }
+  async function scrollTo(y) {
+    box.scrollTop = y;
+    box.dispatchEvent(new w.Event('scroll'));
+    await wait(60);
+  }
+  function jump() { return host.querySelector('.gds-logview-jump'); }
+
+  r.role = box.getAttribute('role') + ' live=' + box.getAttribute('aria-live') + ' tab=' + box.tabIndex + ' name=' + box.getAttribute('aria-label');
+  r.rows = host.querySelectorAll('.gds-logview-row').length;
+  r.warnRows = host.querySelectorAll('.gds-logview-row--warning').length;
+  r.dangerRows = host.querySelectorAll('.gds-logview-row--danger').length;
+  r.firstTime = host.querySelector('.gds-logview-time').textContent;
+  r.levels = Array.prototype.map.call(host.querySelectorAll('.gds-logview-row--warning .gds-logview-level, .gds-logview-row--danger .gds-logview-level'), function (el) { return el.textContent; }).slice(0, 3).join(',');
+  r.startsAtEnd = atEnd();
+  r.noJumpAtStart = !jump();
+
+  controls.append(3);
+  await wait(100);
+  r.followsAppend = atEnd() && box.scrollTop > 0;
+
+  await scrollTo(0);
+  var top = box.scrollTop, before = host.querySelectorAll('.gds-logview-row').length;
+  controls.append(3);
+  await wait(100);
+  r.stayedPut = box.scrollTop === top;
+  r.rowsGrew = host.querySelectorAll('.gds-logview-row').length - before;
+  r.jumpText = jump() && jump().textContent;
+  controls.append(2);
+  await wait(100);
+  r.jumpCount = jump() && jump().textContent;
+  r.jumpFocusable = !!jump() && jump().tabIndex === 0 && jump().tagName === 'BUTTON';
+  jump().focus();
+  r.jumpHasFocus = d.activeElement === jump();
+  jump().click();
+  await wait(100);
+  r.afterJumpAtEnd = atEnd();
+  r.afterJumpHidden = !jump();
+  r.focusBackInLog = d.activeElement === box;
+
+  await scrollTo(0);
+  controls.append(1);
+  await wait(100);
+  r.jumpAgain = !!jump();
+  await scrollTo(box.scrollHeight - box.clientHeight);
+  r.handScrollHides = !jump();
+
+  var segs = host.querySelectorAll('.gds-seg-item');
+  segs[2].click();
+  await wait(100);
+  r.errorsOnly = host.querySelectorAll('.gds-logview-row').length + '/' + host.querySelectorAll('.gds-logview-row--danger').length;
+  segs[1].click();
+  await wait(100);
+  r.warningsUp = host.querySelectorAll('.gds-logview-row').length + '/' + host.querySelectorAll('.gds-logview-row--warning').length;
+  r.filterCalls = filters.join(',');
+  segs[0].click();
+  await wait(100);
+
+  await scrollTo(0);
+  controls.trim(10, 4);
+  await wait(100);
+  r.trimCount = jump() && jump().textContent;
+  await scrollTo(box.scrollHeight - box.clientHeight);
+
+  var host2 = d.createElement('div');
+  d.body.appendChild(host2);
+  var root2 = w.ReactDOM.createRoot(host2);
+  root2.render(h(G.GridProvider, { locale: 'pt-BR', strings: G.strings.ptBR },
+    h(G.LogView, { entries: [{ id: 1, text: 'a', tone: 'danger' }, { id: 2, text: 'b' }], showTime: false })));
+  await wait(100);
+  r.pt = host2.querySelector('[role=log]').getAttribute('aria-label') + ' ' + host2.querySelector('.gds-logview-level').textContent;
+  r.noTimeCol = !host2.querySelector('.gds-logview-time');
+  root2.unmount();
+  host2.remove();
+  root.unmount();
+  host.remove();
+  r.errorsInPage = (w.__errors || []).slice();
+  return r;
+};

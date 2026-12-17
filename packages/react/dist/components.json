@@ -561,6 +561,26 @@
       "doc": "docs/components/List.md"
     },
     {
+      "name": "LogView",
+      "group": "Data",
+      "summary": "A read-only stream of log lines: monospace text that wraps, a time and a level column, and warning and error rows tinted by state.",
+      "import": "import { LogView } from '@thoth-dev/grid-ds'",
+      "props": [
+        "className",
+        "defaultFilter",
+        "entries",
+        "filter",
+        "follow",
+        "height",
+        "label",
+        "locale",
+        "showFilter",
+        "showTime",
+        "onFilterChange"
+      ],
+      "doc": "docs/components/LogView.md"
+    },
+    {
       "name": "MonthView",
       "group": "Data",
       "summary": "A month of days as cells that share borders.",

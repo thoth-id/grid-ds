@@ -70,6 +70,7 @@ Read the rules below before writing UI, then open the doc of each component you 
 - [Kanban](docs/components/Kanban.md): A board of columns that share borders.
 - [LineChart](docs/components/LineChart.md): Lines for change over time: orders per day, latency per hour.
 - [List](docs/components/List.md): Full-width rows split by `line`, each with a title, an optional description and leading and trailing slots.
+- [LogView](docs/components/LogView.md): A read-only stream of log lines: monospace text that wraps, a time and a level column, and warning and error rows tinted by state.
 - [MonthView](docs/components/MonthView.md): A month of days as cells that share borders.
 - [ScheduleToolbar](docs/components/ScheduleToolbar.md): The controls above a schedule: Today, previous and next, the title of the range in the current locale, and a switch between Day, Week, Month and Agenda.
 - [Sortable](docs/components/Sortable.md): Reorder items by dragging: a ghost follows the pointer, a dashed slot shows where the item will land and the others slide out of the way in 150ms.

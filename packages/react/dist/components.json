@@ -1046,9 +1046,11 @@
     {
       "name": "AppShell",
       "group": "Layout",
-      "summary": "Page frame for the Product variant: a `Sidebar` on the left, a top bar and a scrolling content area.",
+      "summary": "Page frame for the Product variant: a `Sidebar` on the left, a top bar, a scrolling content area and an optional side column.",
       "import": "import { AppShell } from '@thoth-dev/grid-ds'",
       "props": [
+        "asideBreakpoint",
+        "breakpoint",
         "breadcrumb",
         "children",
         "className",

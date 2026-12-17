@@ -14,10 +14,12 @@ export { AppBar } from './components/AppBar/AppBar'
 export {
   AppShell,
   AppShellActions,
+  AppShellAside,
   AppShellContent,
   AppShellFooter,
   AppShellHeader,
-  AppShellSearch
+  AppShellSearch,
+  AppShellTabBar
 } from './components/AppShell/AppShell'
 export { Avatar } from './components/Avatar/Avatar'
 export { Badge } from './components/Badge/Badge'
@@ -203,6 +205,7 @@ export type { AlertComponent, AlertPartProps, AlertProps, AlertRole } from './co
 export type { AlertDialogProps } from './components/AlertDialog/AlertDialog'
 export type { AppBarAction, AppBarProps } from './components/AppBar/AppBar'
 export type {
+  AppShellAsideProps,
   AppShellComponent,
   AppShellContentProps,
   AppShellPartProps,

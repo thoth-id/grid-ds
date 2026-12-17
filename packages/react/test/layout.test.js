@@ -114,6 +114,74 @@ window.__tests['templates'] = async function () {
   return out;
 };
 
+window.__tests['appShellLayout'] = async function () {
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms || 60); }); };
+  var w = frame('AppShell'), d = w.document, G = w.Grid, h = w.React.createElement, out = {};
+  var fe = w.frameElement, width = fe.style.width;
+  var host = d.createElement('div'), root = null;
+  d.body.appendChild(host);
+  function tree(withTabs, breakpoint, noAside) {
+    return h(G.AppShell, { sections: [{ items: [{ label: 'Home', icon: 'home' }] }], breakpoint: breakpoint || 600, asideBreakpoint: 900, height: 300 },
+      h(G.AppShell.Content, null, h('p', null, 'Page')),
+      !noAside && h(G.AppShell.Aside, { label: 'Activity' }, h('p', null, 'Side')),
+      withTabs && h(G.AppShell.TabBar, null, h(G.TabBar, { fixed: true, items: [{ value: 'a', label: 'A', icon: 'home' }, { value: 'b', label: 'B', icon: 'user' }], defaultValue: 'a' })));
+  }
+  // The iframe is the viewport of matchMedia, and a fresh root reads it on mount, so no resize event is needed.
+  async function mountAt(px, node) {
+    if (root) { root.unmount(); }
+    fe.style.width = px + 'px';
+    d.documentElement.offsetWidth;
+    root = w.ReactDOM.createRoot(host);
+    root.render(node);
+    await wait(150);
+  }
+  function shell() { return host.querySelector('.gds-shell'); }
+  function box(sel) { return host.querySelector(sel).getBoundingClientRect(); }
+
+  await mountAt(1200, tree(true));
+  var main = host.querySelector('main'), skip = shell().firstElementChild;
+  out.skipFirst = skip.tagName === 'A' && skip.textContent === 'Skip to content' && skip.getAttribute('href') === '#' + main.id;
+  out.skipHidden = skip.getBoundingClientRect().width <= 1;
+  skip.click();
+  await wait();
+  out.skipFocus = d.activeElement === main && w.location.hash === '';
+  skip.focus();
+  out.skipShown = skip.getBoundingClientRect().width > 40;
+  out.wide = !shell().classList.contains('is-narrow') && !shell().classList.contains('is-stacked');
+  out.aside = host.querySelector('aside').getAttribute('aria-label') === 'Activity';
+  out.beside = box('aside').left >= box('main').right - 1 && Math.abs(box('aside').width - 320) < 2;
+  out.noTabs = getComputedStyle(host.querySelector('.gds-shell-tabs')).display === 'none' && !!host.querySelector('.gds-sidebar');
+
+  await mountAt(800, tree(true));
+  out.stacked = shell().classList.contains('is-stacked') && !shell().classList.contains('is-narrow');
+  out.under = box('aside').top >= box('main').bottom - 1 && Math.abs(box('aside').width - box('.gds-shell-body').width) < 2;
+  await mountAt(800, tree(true, 0, true));
+  out.noAsideNotStacked = !shell().classList.contains('is-stacked') && getComputedStyle(host.querySelector('main')).overflowY === 'auto';
+
+  await mountAt(500, tree(true));
+  var bar = host.querySelector('.gds-mob-tabbar');
+  out.narrow = shell().classList.contains('is-narrow');
+  out.tabs = !!bar && getComputedStyle(bar).position === 'relative' && Math.abs(bar.getBoundingClientRect().bottom - box('.gds-shell').bottom) < 2;
+  out.noMenu = getComputedStyle(host.querySelector('.gds-shell-menu')).display === 'none' && getComputedStyle(host.querySelector('.gds-shell-side')).display === 'none';
+
+  await mountAt(500, tree(false));
+  var menu = host.querySelector('.gds-shell-menu');
+  out.menu = !!menu && !host.querySelector('.gds-mob-tabbar') && getComputedStyle(menu).display !== 'none';
+  menu.click();
+  await wait(150);
+  out.sheetOpen = !!d.querySelector('[role=dialog]');
+  root.render(tree(false, 300));
+  await wait(500);
+  out.sheetClosed = !d.querySelector('[role=dialog]') && !shell().classList.contains('is-narrow');
+  await mountAt(1200, h(G.AppShell, { sections: [], height: 300 }));
+  out.noSkipWithoutContent = !host.querySelector('.gds-shell-skip');
+
+  root.unmount();
+  host.remove();
+  fe.style.width = width;
+  return out;
+};
+
 window.__tests['accordion'] = async function () {
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms || 60); }); };
   var w = frame('Accordion'), d = w.document;

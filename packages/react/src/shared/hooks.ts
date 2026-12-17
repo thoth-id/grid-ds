@@ -11,6 +11,32 @@ const useIsoLayoutEffect = typeof window === 'undefined'
   ? useEffect
   : React.useLayoutEffect
 
+/** Follows a media query. It is false on the server and on the first render, then set before paint. */
+function useMediaQuery(query: string): boolean {
+  const [isMatch, setMatch] = useState(false)
+
+  useIsoLayoutEffect(() => {
+    if (!window.matchMedia) {
+      return
+    }
+
+    const list = window.matchMedia(query)
+
+    function onChange(): void {
+      setMatch(list.matches)
+    }
+
+    onChange()
+    list.addEventListener('change', onChange)
+
+    return () => {
+      list.removeEventListener('change', onChange)
+    }
+  }, [query])
+
+  return isMatch
+}
+
 function useDismiss(
   ref: { current: Node | null },
   isOpen: boolean,
@@ -192,4 +218,4 @@ function useRoving<V extends string | number>(
   return onKeyDown
 }
 
-export { useControlled, useDismiss, useFocusWithin, useIsoLayoutEffect, useOpen, useOpenHandle, useRoving }
+export { useControlled, useDismiss, useFocusWithin, useIsoLayoutEffect, useMediaQuery, useOpen, useOpenHandle, useRoving }

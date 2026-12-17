@@ -123,7 +123,7 @@ Read the rules below before writing UI, then open the doc of each component you 
 ## Layout
 
 - [Accordion](docs/components/Accordion.md): Stack of sections that open and close, split by `line`; also covers a single collapsible.
-- [AppShell](docs/components/AppShell.md): Page frame for the Product variant: a `Sidebar` on the left, a top bar and a scrolling content area.
+- [AppShell](docs/components/AppShell.md): Page frame for the Product variant: a `Sidebar` on the left, a top bar, a scrolling content area and an optional side column.
 - [Card](docs/components/Card.md): Bordered container with optional header, content and footer, each split by `line`.
 - [CardGrid](docs/components/CardGrid.md): Lays cards out in a responsive grid where neighbours share one border line instead of gaps.
 - [Carousel](docs/components/Carousel.md): Row of slides that scrolls sideways and snaps, with joined previous and next buttons.

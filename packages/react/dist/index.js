@@ -994,6 +994,11 @@ const STRINGS = [
 		"Principal"
 	],
 	[
+		"appShell.aside",
+		"Side panel",
+		"Painel lateral"
+	],
+	[
 		"appShell.menu",
 		"Menu",
 		"Menu"
@@ -1002,6 +1007,11 @@ const STRINGS = [
 		"appShell.openMenu",
 		"Open menu",
 		"Abrir menu"
+	],
+	[
+		"appShell.skip",
+		"Skip to content",
+		"Pular para o conteúdo"
 	],
 	[
 		"br.cpf.invalid",
@@ -3117,6 +3127,23 @@ function pwaRemember(key) {
 }
 // packages/react/src/shared/hooks.ts
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : React.useLayoutEffect;
+/** Follows a media query. It is false on the server and on the first render, then set before paint. */
+function useMediaQuery(query) {
+	const [isMatch, setMatch] = useState(false);
+	useIsoLayoutEffect(() => {
+		if (!window.matchMedia) return;
+		const list = window.matchMedia(query);
+		function onChange() {
+			setMatch(list.matches);
+		}
+		onChange();
+		list.addEventListener("change", onChange);
+		return () => {
+			list.removeEventListener("change", onChange);
+		};
+	}, [query]);
+	return isMatch;
+}
 function useDismiss(ref, isOpen, dismiss) {
 	useEffect(() => {
 		if (!isOpen) return;
@@ -5459,24 +5486,46 @@ const AppShellHeader = createPart("AppShellHeader");
 const AppShellFooter = createPart("AppShellFooter");
 const AppShellSearch = createPart("AppShellSearch");
 const AppShellActions = createPart("AppShellActions");
+const AppShellTabBar = createPart("AppShellTabBar");
+const APP_SHELL_BREAKPOINT = 800;
+const APP_SHELL_ASIDE_BREAKPOINT = 1200;
+const MainIdContext = React.createContext(void 0);
+function AppShellAside(props) {
+	const { children } = props;
+	return h(React.Fragment, null, children);
+}
+AppShellAside.displayName = "AppShellAside";
 function AppShellContent(props) {
 	const { children, className } = props;
-	return h("main", { className: cx("gds-shell-content gds-scroll", className) }, children);
+	const id = React.useContext(MainIdContext);
+	return h("main", {
+		className: cx("gds-shell-content gds-scroll", className),
+		id,
+		tabIndex: id ? -1 : void 0
+	}, children);
 }
 function AppShell(props) {
-	const { breadcrumb, children, className, height, label, menuTitle, sections } = props;
+	const { asideBreakpoint = APP_SHELL_ASIDE_BREAKPOINT, breadcrumb, breakpoint = APP_SHELL_BREAKPOINT, children, className, height, label, menuTitle, sections } = props;
 	const t = useT();
+	const mainId = useId();
 	const [isOpen, setOpen] = useState(false);
+	const isNarrow = useMediaQuery(`(max-width: ${breakpoint}px)`);
+	const isStacked = useMediaQuery(`(max-width: ${asideBreakpoint}px)`);
 	const header = findPart(children, AppShellHeader);
 	const footer = findPart(children, AppShellFooter);
 	const search = findPart(children, AppShellSearch);
 	const actions = findPart(children, AppShellActions);
+	const aside = findPart(children, AppShellAside);
+	const tabBar = findPart(children, AppShellTabBar);
+	const content = findPart(children, AppShellContent);
 	const parts = [
 		AppShellHeader,
 		AppShellFooter,
 		AppShellSearch,
 		AppShellActions,
-		AppShellContent
+		AppShellContent,
+		AppShellAside,
+		AppShellTabBar
 	];
 	warnLooseParts("AppShell", children, parts, parts);
 	const nav = {
@@ -5492,10 +5541,22 @@ function AppShell(props) {
 	function onCloseMenu() {
 		setOpen(false);
 	}
+	function onSkip(event) {
+		var _event$currentTarget$;
+		event.preventDefault();
+		(_event$currentTarget$ = event.currentTarget.ownerDocument.getElementById(mainId)) === null || _event$currentTarget$ === void 0 || _event$currentTarget$.focus();
+	}
+	useIsoLayoutEffect(() => {
+		if (!isNarrow) setOpen(false);
+	}, [isNarrow]);
 	return h("div", {
-		className: cx("gds-shell", className),
+		className: cx("gds-shell", breakpoint === APP_SHELL_BREAKPOINT && "gds-shell--auto", asideBreakpoint === APP_SHELL_ASIDE_BREAKPOINT && "gds-shell--auto-aside", isNarrow && "is-narrow", aside && isStacked && "is-stacked", aside && "has-aside", tabBar && "has-tabs", className),
 		style: height ? { height } : void 0
-	}, h("div", { className: "gds-shell-side" }, renderSidebar()), h(Sheet, {
+	}, content && h("a", {
+		className: "gds-shell-skip",
+		href: "#" + mainId,
+		onClick: onSkip
+	}, t("appShell.skip")), h("div", { className: "gds-shell-side" }, renderSidebar()), h(Sheet, {
 		open: isOpen,
 		side: "left",
 		onClose: onCloseMenu
@@ -5509,14 +5570,19 @@ function AppShell(props) {
 	}), breadcrumb && h(Breadcrumb, {
 		className: "gds-shell-crumbs",
 		items: breadcrumb
-	}), h("div", { className: "gds-shell-search" }, search === null || search === void 0 ? void 0 : search.props.children), actions && h("div", { className: "gds-shell-actions" }, actions.props.children)), findPart(children, AppShellContent)));
+	}), h("div", { className: "gds-shell-search" }, search === null || search === void 0 ? void 0 : search.props.children), actions && h("div", { className: "gds-shell-actions" }, actions.props.children)), h("div", { className: "gds-shell-body" }, h(MainIdContext.Provider, { value: mainId }, content), aside && h("aside", {
+		"aria-label": aside.props.label || t("appShell.aside"),
+		className: cx("gds-shell-aside gds-scroll", aside.props.className)
+	}, aside.props.children)), tabBar && h("div", { className: "gds-shell-tabs" }, tabBar.props.children)));
 }
 const AppShellExport = Object.assign(AppShell, {
 	Actions: AppShellActions,
+	Aside: AppShellAside,
 	Content: AppShellContent,
 	Footer: AppShellFooter,
 	Header: AppShellHeader,
-	Search: AppShellSearch
+	Search: AppShellSearch,
+	TabBar: AppShellTabBar
 });
 // packages/react/src/components/Avatar/Avatar.ts
 function getAvatarInitials(name) {
@@ -18436,4 +18502,4 @@ function XYPad(props) {
 		}
 	})), shouldShowValue && h("div", { className: "gds-xy-vals" }, h("output", null, h("span", null, nameX), textX), h("output", null, h("span", null, nameY), textY)));
 }
-export { Accordion, ActionSheet, Agenda, AlertExport as Alert, AlertActions, AlertContent, AlertDialog, AlertTitle, AppBar, AppShellExport as AppShell, AppShellActions, AppShellContent, AppShellFooter, AppShellHeader, AppShellSearch, Avatar, Badge, BannerExport as Banner, BannerActions, BannerContent, BannerTitle, BarChart, BottomSheet, BottomSheetContent, BottomSheetFooter, BottomSheetHeader, BottomSheetTitle, Breadcrumb, Button, CalendarBox as Calendar, CardExport as Card, CardActions, CardContent, CardDescription, CardFooter, CardGrid, CardHeader, CardTitle, Carousel, ChannelStrip, ChatComposerExport as ChatComposer, ChatMessageExport as ChatMessage, ChatThread, CodeBlock, CommandExport as Command, CommandDialog, CommandEmpty, ContextMenu, DataList, DayView, Dialog, DialogContent, DialogContent as SheetContent, DialogDescription, DialogDescription as SheetDescription, DialogFooter, DialogFooter as SheetFooter, DialogHeader, DialogHeader as SheetHeader, DialogTitle, DialogTitle as SheetTitle, DownloadButton, DropdownMenu, EmptyStateExport as EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateTitle, Fader, FlowGraph, FormExport as Form, GridProvider, Group, HoldButton, HoverCard, Icon, IconButton, Input, InputCheckbox, InputChoice, InputColor, InputCombobox, InputComboboxEmpty, InputDate, InputDateRange, InputEmail, InputFile, InputMask, InputMultiSelect, InputMultiSelectEmpty, InputNumber, InputOTP, InputPassword, InputPhoto, InputRadio, InputSearch, InputSelect, InputSlider, InputSwitch, InputTel, InputTextArea, InputTime, InputUrl, InstallPrompt, Kanban, Knob, LineChart, ListExport as List, ListActions, ListLeading, ListRow, ListTrailing, Menubar, Meter, MonthView, NavigationMenu, NotificationBell, NotificationCenter, NotificationPrompt, Pad, PadGrid, PageHeaderExport as PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderTitle, Pagination, PixPayment, Popover, Progress, Prose, QrCode, Resizable, ResizablePanel, ScheduleToolbar, SegmentedControl, SendMatrix, Separator, Sheet, SidebarExport as Sidebar, SidebarFooter, SidebarHeader, Skeleton, Sortable, Sparkline, Spectrum, Spinner, Stat, Stepper, TabBar, TableExport as Table, TableEmpty, TableToolbar, Tabs, TilePicker, Timeline, Toaster, Toggle, ToggleGroup, Toolbar, Tooltip, Transport, Tree, Waveform, WeekView, XYPad, createForm, defineMasks, gridFmt as fmt, formatCep, formatCnpj, formatCpf, formatPhone, iconNames, isCnpj, isCpf, pixCrc16, pixPayload, pwa, gridStrings as strings, toast, useField, useForm };
+export { Accordion, ActionSheet, Agenda, AlertExport as Alert, AlertActions, AlertContent, AlertDialog, AlertTitle, AppBar, AppShellExport as AppShell, AppShellActions, AppShellAside, AppShellContent, AppShellFooter, AppShellHeader, AppShellSearch, AppShellTabBar, Avatar, Badge, BannerExport as Banner, BannerActions, BannerContent, BannerTitle, BarChart, BottomSheet, BottomSheetContent, BottomSheetFooter, BottomSheetHeader, BottomSheetTitle, Breadcrumb, Button, CalendarBox as Calendar, CardExport as Card, CardActions, CardContent, CardDescription, CardFooter, CardGrid, CardHeader, CardTitle, Carousel, ChannelStrip, ChatComposerExport as ChatComposer, ChatMessageExport as ChatMessage, ChatThread, CodeBlock, CommandExport as Command, CommandDialog, CommandEmpty, ContextMenu, DataList, DayView, Dialog, DialogContent, DialogContent as SheetContent, DialogDescription, DialogDescription as SheetDescription, DialogFooter, DialogFooter as SheetFooter, DialogHeader, DialogHeader as SheetHeader, DialogTitle, DialogTitle as SheetTitle, DownloadButton, DropdownMenu, EmptyStateExport as EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateTitle, Fader, FlowGraph, FormExport as Form, GridProvider, Group, HoldButton, HoverCard, Icon, IconButton, Input, InputCheckbox, InputChoice, InputColor, InputCombobox, InputComboboxEmpty, InputDate, InputDateRange, InputEmail, InputFile, InputMask, InputMultiSelect, InputMultiSelectEmpty, InputNumber, InputOTP, InputPassword, InputPhoto, InputRadio, InputSearch, InputSelect, InputSlider, InputSwitch, InputTel, InputTextArea, InputTime, InputUrl, InstallPrompt, Kanban, Knob, LineChart, ListExport as List, ListActions, ListLeading, ListRow, ListTrailing, Menubar, Meter, MonthView, NavigationMenu, NotificationBell, NotificationCenter, NotificationPrompt, Pad, PadGrid, PageHeaderExport as PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderTitle, Pagination, PixPayment, Popover, Progress, Prose, QrCode, Resizable, ResizablePanel, ScheduleToolbar, SegmentedControl, SendMatrix, Separator, Sheet, SidebarExport as Sidebar, SidebarFooter, SidebarHeader, Skeleton, Sortable, Sparkline, Spectrum, Spinner, Stat, Stepper, TabBar, TableExport as Table, TableEmpty, TableToolbar, Tabs, TilePicker, Timeline, Toaster, Toggle, ToggleGroup, Toolbar, Tooltip, Transport, Tree, Waveform, WeekView, XYPad, createForm, defineMasks, gridFmt as fmt, formatCep, formatCnpj, formatCpf, formatPhone, iconNames, isCnpj, isCpf, pixCrc16, pixPayload, pwa, gridStrings as strings, toast, useField, useForm };

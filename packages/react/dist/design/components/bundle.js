@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Accordion"},{"name":"ActionSheet"},{"name":"Agenda"},{"name":"Alert"},{"name":"AlertActions"},{"name":"AlertContent"},{"name":"AlertTitle"},{"name":"AlertDialog"},{"name":"AppBar"},{"name":"AppShell"},{"name":"AppShellActions"},{"name":"AppShellContent"},{"name":"AppShellFooter"},{"name":"AppShellHeader"},{"name":"AppShellSearch"},{"name":"Avatar"},{"name":"Badge"},{"name":"Banner"},{"name":"BannerActions"},{"name":"BannerContent"},{"name":"BannerTitle"},{"name":"BarChart"},{"name":"BottomSheet"},{"name":"BottomSheetContent"},{"name":"BottomSheetFooter"},{"name":"BottomSheetHeader"},{"name":"BottomSheetTitle"},{"name":"Breadcrumb"},{"name":"Button"},{"name":"Calendar"},{"name":"Card"},{"name":"CardActions"},{"name":"CardContent"},{"name":"CardDescription"},{"name":"CardFooter"},{"name":"CardHeader"},{"name":"CardTitle"},{"name":"CardGrid"},{"name":"Carousel"},{"name":"ChannelStrip"},{"name":"ChatComposer"},{"name":"ChatMessage"},{"name":"ChatThread"},{"name":"CodeBlock"},{"name":"Command"},{"name":"CommandDialog"},{"name":"CommandEmpty"},{"name":"ContextMenu"},{"name":"DataList"},{"name":"DayView"},{"name":"Dialog"},{"name":"DialogContent"},{"name":"DialogDescription"},{"name":"DialogFooter"},{"name":"DialogHeader"},{"name":"DialogTitle"},{"name":"DownloadButton"},{"name":"DropdownMenu"},{"name":"EmptyState"},{"name":"EmptyStateActions"},{"name":"EmptyStateDescription"},{"name":"EmptyStateTitle"},{"name":"Fader"},{"name":"FlowGraph"},{"name":"Form"},{"name":"Group"},{"name":"HoldButton"},{"name":"HoverCard"},{"name":"IconButton"},{"name":"Input"},{"name":"InputCheckbox"},{"name":"InputChoice"},{"name":"InputColor"},{"name":"InputCombobox"},{"name":"InputComboboxEmpty"},{"name":"InputDate"},{"name":"InputDateRange"},{"name":"InputEmail"},{"name":"InputFile"},{"name":"InputMask"},{"name":"InputMultiSelect"},{"name":"InputMultiSelectEmpty"},{"name":"InputNumber"},{"name":"InputOTP"},{"name":"InputPassword"},{"name":"InputPhoto"},{"name":"InputRadio"},{"name":"InputSearch"},{"name":"InputSelect"},{"name":"InputSlider"},{"name":"InputSwitch"},{"name":"InputTel"},{"name":"InputTextArea"},{"name":"InputTime"},{"name":"InputUrl"},{"name":"InstallPrompt"},{"name":"Kanban"},{"name":"Knob"},{"name":"LineChart"},{"name":"List"},{"name":"ListActions"},{"name":"ListLeading"},{"name":"ListRow"},{"name":"ListTrailing"},{"name":"Menubar"},{"name":"Meter"},{"name":"MonthView"},{"name":"NavigationMenu"},{"name":"NotificationBell"},{"name":"NotificationCenter"},{"name":"NotificationPrompt"},{"name":"Pad"},{"name":"PadGrid"},{"name":"PageHeader"},{"name":"PageHeaderActions"},{"name":"PageHeaderDescription"},{"name":"PageHeaderTitle"},{"name":"Pagination"},{"name":"PixPayment"},{"name":"Popover"},{"name":"Progress"},{"name":"Prose"},{"name":"QrCode"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"ScheduleToolbar"},{"name":"SegmentedControl"},{"name":"SendMatrix"},{"name":"Separator"},{"name":"Sheet"},{"name":"SheetContent"},{"name":"SheetDescription"},{"name":"SheetFooter"},{"name":"SheetHeader"},{"name":"SheetTitle"},{"name":"Sidebar"},{"name":"SidebarFooter"},{"name":"SidebarHeader"},{"name":"Skeleton"},{"name":"Sortable"},{"name":"Sparkline"},{"name":"Spectrum"},{"name":"Spinner"},{"name":"Stat"},{"name":"Stepper"},{"name":"TabBar"},{"name":"Table"},{"name":"TableEmpty"},{"name":"TableToolbar"},{"name":"Tabs"},{"name":"TilePicker"},{"name":"Timeline"},{"name":"Toaster"},{"name":"Toggle"},{"name":"ToggleGroup"},{"name":"Toolbar"},{"name":"Tooltip"},{"name":"Transport"},{"name":"Tree"},{"name":"Waveform"},{"name":"WeekView"},{"name":"XYPad"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Accordion"},{"name":"ActionSheet"},{"name":"Agenda"},{"name":"Alert"},{"name":"AlertActions"},{"name":"AlertContent"},{"name":"AlertTitle"},{"name":"AlertDialog"},{"name":"AppBar"},{"name":"AppShell"},{"name":"AppShellActions"},{"name":"AppShellAside"},{"name":"AppShellContent"},{"name":"AppShellFooter"},{"name":"AppShellHeader"},{"name":"AppShellSearch"},{"name":"AppShellTabBar"},{"name":"Avatar"},{"name":"Badge"},{"name":"Banner"},{"name":"BannerActions"},{"name":"BannerContent"},{"name":"BannerTitle"},{"name":"BarChart"},{"name":"BottomSheet"},{"name":"BottomSheetContent"},{"name":"BottomSheetFooter"},{"name":"BottomSheetHeader"},{"name":"BottomSheetTitle"},{"name":"Breadcrumb"},{"name":"Button"},{"name":"Calendar"},{"name":"Card"},{"name":"CardActions"},{"name":"CardContent"},{"name":"CardDescription"},{"name":"CardFooter"},{"name":"CardHeader"},{"name":"CardTitle"},{"name":"CardGrid"},{"name":"Carousel"},{"name":"ChannelStrip"},{"name":"ChatComposer"},{"name":"ChatMessage"},{"name":"ChatThread"},{"name":"CodeBlock"},{"name":"Command"},{"name":"CommandDialog"},{"name":"CommandEmpty"},{"name":"ContextMenu"},{"name":"DataList"},{"name":"DayView"},{"name":"Dialog"},{"name":"DialogContent"},{"name":"DialogDescription"},{"name":"DialogFooter"},{"name":"DialogHeader"},{"name":"DialogTitle"},{"name":"DownloadButton"},{"name":"DropdownMenu"},{"name":"EmptyState"},{"name":"EmptyStateActions"},{"name":"EmptyStateDescription"},{"name":"EmptyStateTitle"},{"name":"Fader"},{"name":"FlowGraph"},{"name":"Form"},{"name":"Group"},{"name":"HoldButton"},{"name":"HoverCard"},{"name":"IconButton"},{"name":"Input"},{"name":"InputCheckbox"},{"name":"InputChoice"},{"name":"InputColor"},{"name":"InputCombobox"},{"name":"InputComboboxEmpty"},{"name":"InputDate"},{"name":"InputDateRange"},{"name":"InputEmail"},{"name":"InputFile"},{"name":"InputMask"},{"name":"InputMultiSelect"},{"name":"InputMultiSelectEmpty"},{"name":"InputNumber"},{"name":"InputOTP"},{"name":"InputPassword"},{"name":"InputPhoto"},{"name":"InputRadio"},{"name":"InputSearch"},{"name":"InputSelect"},{"name":"InputSlider"},{"name":"InputSwitch"},{"name":"InputTel"},{"name":"InputTextArea"},{"name":"InputTime"},{"name":"InputUrl"},{"name":"InstallPrompt"},{"name":"Kanban"},{"name":"Knob"},{"name":"LineChart"},{"name":"List"},{"name":"ListActions"},{"name":"ListLeading"},{"name":"ListRow"},{"name":"ListTrailing"},{"name":"Menubar"},{"name":"Meter"},{"name":"MonthView"},{"name":"NavigationMenu"},{"name":"NotificationBell"},{"name":"NotificationCenter"},{"name":"NotificationPrompt"},{"name":"Pad"},{"name":"PadGrid"},{"name":"PageHeader"},{"name":"PageHeaderActions"},{"name":"PageHeaderDescription"},{"name":"PageHeaderTitle"},{"name":"Pagination"},{"name":"PixPayment"},{"name":"Popover"},{"name":"Progress"},{"name":"Prose"},{"name":"QrCode"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"ScheduleToolbar"},{"name":"SegmentedControl"},{"name":"SendMatrix"},{"name":"Separator"},{"name":"Sheet"},{"name":"SheetContent"},{"name":"SheetDescription"},{"name":"SheetFooter"},{"name":"SheetHeader"},{"name":"SheetTitle"},{"name":"Sidebar"},{"name":"SidebarFooter"},{"name":"SidebarHeader"},{"name":"Skeleton"},{"name":"Sortable"},{"name":"Sparkline"},{"name":"Spectrum"},{"name":"Spinner"},{"name":"Stat"},{"name":"Stepper"},{"name":"TabBar"},{"name":"Table"},{"name":"TableEmpty"},{"name":"TableToolbar"},{"name":"Tabs"},{"name":"TilePicker"},{"name":"Timeline"},{"name":"Toaster"},{"name":"Toggle"},{"name":"ToggleGroup"},{"name":"Toolbar"},{"name":"Tooltip"},{"name":"Transport"},{"name":"Tree"},{"name":"Waveform"},{"name":"WeekView"},{"name":"XYPad"}]} */
 (function(react, react_dom) {
 	// \0rolldown/runtime.js
 	var __create = Object.create;
@@ -1027,6 +1027,11 @@
 			"Principal"
 		],
 		[
+			"appShell.aside",
+			"Side panel",
+			"Painel lateral"
+		],
+		[
 			"appShell.menu",
 			"Menu",
 			"Menu"
@@ -1035,6 +1040,11 @@
 			"appShell.openMenu",
 			"Open menu",
 			"Abrir menu"
+		],
+		[
+			"appShell.skip",
+			"Skip to content",
+			"Pular para o conteúdo"
 		],
 		[
 			"br.cpf.invalid",
@@ -3150,6 +3160,23 @@
 	}
 	// packages/react/src/shared/hooks.ts
 	const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : react.useLayoutEffect;
+	/** Follows a media query. It is false on the server and on the first render, then set before paint. */
+	function useMediaQuery(query) {
+		const [isMatch, setMatch] = useState(false);
+		useIsoLayoutEffect(() => {
+			if (!window.matchMedia) return;
+			const list = window.matchMedia(query);
+			function onChange() {
+				setMatch(list.matches);
+			}
+			onChange();
+			list.addEventListener("change", onChange);
+			return () => {
+				list.removeEventListener("change", onChange);
+			};
+		}, [query]);
+		return isMatch;
+	}
 	function useDismiss(ref, isOpen, dismiss) {
 		useEffect(() => {
 			if (!isOpen) return;
@@ -5492,24 +5519,46 @@
 	const AppShellFooter = createPart("AppShellFooter");
 	const AppShellSearch = createPart("AppShellSearch");
 	const AppShellActions = createPart("AppShellActions");
+	const AppShellTabBar = createPart("AppShellTabBar");
+	const APP_SHELL_BREAKPOINT = 800;
+	const APP_SHELL_ASIDE_BREAKPOINT = 1200;
+	const MainIdContext = react.createContext(void 0);
+	function AppShellAside(props) {
+		const { children } = props;
+		return h(react.Fragment, null, children);
+	}
+	AppShellAside.displayName = "AppShellAside";
 	function AppShellContent(props) {
 		const { children, className } = props;
-		return h("main", { className: cx("gds-shell-content gds-scroll", className) }, children);
+		const id = react.useContext(MainIdContext);
+		return h("main", {
+			className: cx("gds-shell-content gds-scroll", className),
+			id,
+			tabIndex: id ? -1 : void 0
+		}, children);
 	}
 	function AppShell(props) {
-		const { breadcrumb, children, className, height, label, menuTitle, sections } = props;
+		const { asideBreakpoint = APP_SHELL_ASIDE_BREAKPOINT, breadcrumb, breakpoint = APP_SHELL_BREAKPOINT, children, className, height, label, menuTitle, sections } = props;
 		const t = useT();
+		const mainId = useId();
 		const [isOpen, setOpen] = useState(false);
+		const isNarrow = useMediaQuery(`(max-width: ${breakpoint}px)`);
+		const isStacked = useMediaQuery(`(max-width: ${asideBreakpoint}px)`);
 		const header = findPart(children, AppShellHeader);
 		const footer = findPart(children, AppShellFooter);
 		const search = findPart(children, AppShellSearch);
 		const actions = findPart(children, AppShellActions);
+		const aside = findPart(children, AppShellAside);
+		const tabBar = findPart(children, AppShellTabBar);
+		const content = findPart(children, AppShellContent);
 		const parts = [
 			AppShellHeader,
 			AppShellFooter,
 			AppShellSearch,
 			AppShellActions,
-			AppShellContent
+			AppShellContent,
+			AppShellAside,
+			AppShellTabBar
 		];
 		warnLooseParts("AppShell", children, parts, parts);
 		const nav = {
@@ -5525,10 +5574,22 @@
 		function onCloseMenu() {
 			setOpen(false);
 		}
+		function onSkip(event) {
+			var _event$currentTarget$;
+			event.preventDefault();
+			(_event$currentTarget$ = event.currentTarget.ownerDocument.getElementById(mainId)) === null || _event$currentTarget$ === void 0 || _event$currentTarget$.focus();
+		}
+		useIsoLayoutEffect(() => {
+			if (!isNarrow) setOpen(false);
+		}, [isNarrow]);
 		return h("div", {
-			className: cx("gds-shell", className),
+			className: cx("gds-shell", breakpoint === APP_SHELL_BREAKPOINT && "gds-shell--auto", asideBreakpoint === APP_SHELL_ASIDE_BREAKPOINT && "gds-shell--auto-aside", isNarrow && "is-narrow", aside && isStacked && "is-stacked", aside && "has-aside", tabBar && "has-tabs", className),
 			style: height ? { height } : void 0
-		}, h("div", { className: "gds-shell-side" }, renderSidebar()), h(Sheet, {
+		}, content && h("a", {
+			className: "gds-shell-skip",
+			href: "#" + mainId,
+			onClick: onSkip
+		}, t("appShell.skip")), h("div", { className: "gds-shell-side" }, renderSidebar()), h(Sheet, {
 			open: isOpen,
 			side: "left",
 			onClose: onCloseMenu
@@ -5542,14 +5603,19 @@
 		}), breadcrumb && h(Breadcrumb, {
 			className: "gds-shell-crumbs",
 			items: breadcrumb
-		}), h("div", { className: "gds-shell-search" }, search === null || search === void 0 ? void 0 : search.props.children), actions && h("div", { className: "gds-shell-actions" }, actions.props.children)), findPart(children, AppShellContent)));
+		}), h("div", { className: "gds-shell-search" }, search === null || search === void 0 ? void 0 : search.props.children), actions && h("div", { className: "gds-shell-actions" }, actions.props.children)), h("div", { className: "gds-shell-body" }, h(MainIdContext.Provider, { value: mainId }, content), aside && h("aside", {
+			"aria-label": aside.props.label || t("appShell.aside"),
+			className: cx("gds-shell-aside gds-scroll", aside.props.className)
+		}, aside.props.children)), tabBar && h("div", { className: "gds-shell-tabs" }, tabBar.props.children)));
 	}
 	const AppShellExport = Object.assign(AppShell, {
 		Actions: AppShellActions,
+		Aside: AppShellAside,
 		Content: AppShellContent,
 		Footer: AppShellFooter,
 		Header: AppShellHeader,
-		Search: AppShellSearch
+		Search: AppShellSearch,
+		TabBar: AppShellTabBar
 	});
 	// packages/react/src/components/Avatar/Avatar.ts
 	function getAvatarInitials(name) {
@@ -18482,10 +18548,12 @@
 		AppBar: () => AppBar,
 		AppShell: () => AppShellExport,
 		AppShellActions: () => AppShellActions,
+		AppShellAside: () => AppShellAside,
 		AppShellContent: () => AppShellContent,
 		AppShellFooter: () => AppShellFooter,
 		AppShellHeader: () => AppShellHeader,
 		AppShellSearch: () => AppShellSearch,
+		AppShellTabBar: () => AppShellTabBar,
 		Avatar: () => Avatar,
 		Badge: () => Badge,
 		Banner: () => BannerExport,

@@ -499,7 +499,8 @@ window.__tests['partsWarnings'] = async function () {
   w.console.warn = function (text) { warns.push(String(text)); };
   var m = k.mount(h('div', null,
     h(G.Dialog, { defaultOpen: true }, h(G.Dialog.Content, null, 'x')),
-    h(G.AppShell, { sections: [] }, h(G.AppShell.Header, null, 'a'), h(G.AppShell.Header, null, 'b'), 'loose')));
+    h(G.AppShell, { sections: [] }, h(G.AppShell.Header, null, 'a'), h(G.AppShell.Header, null, 'b'), 'loose'),
+    h(G.AppShell, { sections: [] }, h(G.AppShell.Aside, null, 'a'), h(G.AppShell.Aside, null, 'b'), h(G.AppShell.TabBar, null, 'x'), h(G.AppShell.TabBar, null, 'y'))));
   await k.wait(100);
   m.unmount();
   w.console.warn = saved;

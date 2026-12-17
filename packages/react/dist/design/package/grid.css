@@ -1832,7 +1832,7 @@ button.gds-step-in{transition:none}
 
 /* packages/react/src/components/AppShell/AppShell.css */
 /* @after Toolbar */
-.gds-shell{display:flex;box-sizing:border-box;height:100vh;min-height:0;background:var(--gds-bg);color:var(--gds-ink)}
+.gds-shell{position:relative;display:flex;box-sizing:border-box;height:100vh;min-height:0;background:var(--gds-bg);color:var(--gds-ink)}
 .gds-shell-side{display:flex;flex:none}
 .gds-shell-side .gds-sidebar{height:auto}
 .gds-shell-main{display:flex;flex:1;flex-direction:column;min-width:0}
@@ -1841,23 +1841,46 @@ button.gds-step-in{transition:none}
 .gds-shell-crumbs{flex:none}
 .gds-shell-search{flex:1;min-width:0;max-width:360px}
 .gds-shell-actions{display:flex;align-items:center;gap:var(--gds-space-2);margin-left:auto}
-.gds-shell-content{flex:1;min-height:0;overflow:auto}
+.gds-shell-skip{position:absolute;top:0;left:0;z-index:100;box-sizing:border-box;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0;background:var(--gds-bg);color:var(--gds-ink);font:inherit;text-decoration:none}
+.gds-shell-skip:focus{width:auto;height:auto;overflow:visible;clip:auto;padding:var(--gds-space-2) var(--gds-space-4);border:1px solid var(--gds-line);outline:2px solid var(--gds-focus);outline-offset:-2px}
+.gds-shell-body{display:flex;flex:1;min-height:0}
+.gds-shell-content{flex:1;min-width:0;min-height:0;overflow:auto}
+.gds-shell-content:focus{outline:0}
+.gds-shell-aside{flex:none;box-sizing:border-box;width:var(--gds-shell-aside,320px);min-height:0;overflow:auto;border-left:1px solid var(--gds-line)}
+.gds-shell-tabs{display:none;flex:none}
+.gds-shell-tabs .gds-mob-tabbar{position:relative}
 .gds-sidebar .gds-menu-label{padding-left:var(--gds-space-4);padding-right:var(--gds-space-4)}
 .gds-sheet .gds-dialog-body:has(>.gds-shell-nav){padding:0}
 .gds-shell-nav .gds-sidebar{width:100%;border-right:0}
+.gds-shell.is-narrow .gds-shell-side{display:none}
+.gds-shell.is-narrow .gds-shell-menu{display:inline-flex}
+.gds-shell.is-narrow .gds-shell-bar{padding:var(--gds-space-2) var(--gds-space-4)}
+.gds-shell.is-narrow .gds-shell-crumbs{display:none}
+.gds-shell.is-narrow .gds-shell-search{max-width:none}
+.gds-shell.is-narrow.has-tabs .gds-shell-tabs{display:block}
+.gds-shell.is-narrow .gds-shell-page{padding:var(--gds-space-4)}
+.gds-shell.is-narrow.has-tabs .gds-shell-menu{display:none}
 @media (max-width:800px){
-.gds-shell-side{display:none}
-.gds-shell-menu{display:inline-flex}
-.gds-shell-bar{padding:var(--gds-space-2) var(--gds-space-4)}
-.gds-shell-crumbs{display:none}
-.gds-shell-search{max-width:none}
+.gds-shell.gds-shell--auto .gds-shell-side{display:none}
+.gds-shell.gds-shell--auto .gds-shell-menu{display:inline-flex}
+.gds-shell.gds-shell--auto .gds-shell-bar{padding:var(--gds-space-2) var(--gds-space-4)}
+.gds-shell.gds-shell--auto .gds-shell-crumbs{display:none}
+.gds-shell.gds-shell--auto .gds-shell-search{max-width:none}
+.gds-shell.gds-shell--auto.has-tabs .gds-shell-tabs{display:block}
+.gds-shell.gds-shell--auto .gds-shell-page{padding:var(--gds-space-4)}
+.gds-shell.gds-shell--auto.has-tabs .gds-shell-menu{display:none}
+}
+.gds-shell.is-stacked .gds-shell-body{display:block;overflow:auto}
+.gds-shell.is-stacked .gds-shell-content{overflow:visible}
+.gds-shell.is-stacked .gds-shell-aside{width:auto;overflow:visible;border-top:1px solid var(--gds-line);border-left:0}
+@media (max-width:1200px){
+.gds-shell.gds-shell--auto-aside.has-aside .gds-shell-body{display:block;overflow:auto}
+.gds-shell.gds-shell--auto-aside.has-aside .gds-shell-content{overflow:visible}
+.gds-shell.gds-shell--auto-aside.has-aside .gds-shell-aside{width:auto;overflow:visible;border-top:1px solid var(--gds-line);border-left:0}
 }
 .gds-shell-page{box-sizing:border-box;min-width:0;padding:var(--gds-space-6)}
 .gds-shell-stack{display:flex;flex-direction:column;gap:var(--gds-space-6)}
 .gds-shell-stack>*{min-width:0;max-width:100%}
-@media (max-width:800px){
-.gds-shell-page{padding:var(--gds-space-4)}
-}
 @media (prefers-reduced-motion:reduce){
 .gds-shell-menu{transition:none}
 }

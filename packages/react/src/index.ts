@@ -1,6 +1,7 @@
 export { gridFmt as fmt, gridStrings as strings } from '../../core/src/i18n'
 export { Icon } from './shared/icon'
 export { iconNames } from '../../core/src/icons'
+export { codeDiff, codeIndent, codeNewline, codeOutdent } from '../../core/src/code'
 export { useField, useForm } from './shared/forms'
 export type { FormRuleBound, FormRuleEmail, FormRuleMessage, FormRulePattern } from '../../core/src/forms'
 export { formatCep, formatCnpj, formatCpf, formatPhone, isCnpj, isCpf } from '../../core/src/brazil'
@@ -51,6 +52,7 @@ export { ChatComposer } from './components/ChatComposer/ChatComposer'
 export { ChatMessage } from './components/ChatMessage/ChatMessage'
 export { ChatThread } from './components/ChatThread/ChatThread'
 export { CodeBlock } from './components/CodeBlock/CodeBlock'
+export { CodeEditor } from './components/CodeEditor/CodeEditor'
 export { Command, CommandDialog, CommandEmpty } from './components/Command/Command'
 export { ContextMenu } from './components/ContextMenu/ContextMenu'
 export { DataList } from './components/DataList/DataList'
@@ -170,6 +172,7 @@ export { XYPad } from './components/XYPad/XYPad'
 export type { FormatVars, GridStringKey, GridStrings, GridStringsInput, Translate } from '../../core/src/i18n'
 export type { IconProps } from './shared/icon'
 export type { IconName } from '../../core/src/icons'
+export type { CodeChange, CodeEdit } from '../../core/src/code'
 export type {
   FieldState,
   FormHelpers,
@@ -251,6 +254,7 @@ export type {
 } from './components/ChatMessage/ChatMessage'
 export type { ChatThreadContext, ChatThreadItem, ChatThreadProps } from './components/ChatThread/ChatThread'
 export type { CodeBlockProps } from './components/CodeBlock/CodeBlock'
+export type { CodeEditorOwnProps, CodeEditorProps } from './components/CodeEditor/CodeEditor'
 export type {
   CommandComponent,
   CommandDialogProps,

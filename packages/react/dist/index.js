@@ -1189,6 +1189,11 @@ const STRINGS = [
 		"Código"
 	],
 	[
+		"extras.code.line",
+		"Line {n}",
+		"Linha {n}"
+	],
+	[
 		"extras.banner.dismiss",
 		"Dismiss",
 		"Dispensar"
@@ -1961,6 +1966,95 @@ function Icon(props) {
 		className: cx("gds-icon", className),
 		style: size ? { fontSize: size } : void 0
 	}, glyph);
+}
+// packages/core/src/code.ts
+function codeLineStart(value, pos) {
+	if (pos <= 0) return 0;
+	return value.lastIndexOf("\n", pos - 1) + 1;
+}
+function codeLinesOf(value, start, end) {
+	const from = codeLineStart(value, start);
+	const last = end > start && value[end - 1] === "\n" ? end - 1 : end;
+	const lineEnd = value.indexOf("\n", last);
+	return {
+		from,
+		to: lineEnd < 0 ? value.length : lineEnd
+	};
+}
+function codeLineCount(value) {
+	let count = 1;
+	for (let index = value.indexOf("\n"); index >= 0; index = value.indexOf("\n", index + 1)) count++;
+	return count;
+}
+function codeShift(starts, deltas, pos) {
+	let result = pos;
+	for (let index = 0; index < starts.length; index++) if (starts[index] < pos) result += Math.max(deltas[index], starts[index] - pos);
+	return result;
+}
+function codeMapLines(value, start, end, change) {
+	const range = codeLinesOf(value, start, end);
+	const lines = value.slice(range.from, range.to).split("\n");
+	const starts = [];
+	const deltas = [];
+	let offset = range.from;
+	const next = lines.map((line) => {
+		const result = change(line);
+		starts.push(offset);
+		deltas.push(result.length - line.length);
+		offset += line.length + 1;
+		return result;
+	});
+	return {
+		end: codeShift(starts, deltas, end),
+		start: codeShift(starts, deltas, start),
+		value: value.slice(0, range.from) + next.join("\n") + value.slice(range.to)
+	};
+}
+/**
+* Tab: with a caret or a selection inside one line, replaces the selection with `size` spaces.
+* With a selection over several lines, indents each non-empty line.
+*/
+function codeIndent(value, start, end, size) {
+	const pad = " ".repeat(size);
+	if (!value.slice(start, end).includes("\n")) return {
+		end: start + size,
+		start: start + size,
+		value: value.slice(0, start) + pad + value.slice(end)
+	};
+	return codeMapLines(value, start, end, (line) => {
+		return line ? pad + line : line;
+	});
+}
+/** Shift+Tab: removes up to `size` spaces, or one tab, from the start of the line of the caret or of every selected line. */
+function codeOutdent(value, start, end, size) {
+	const space = new RegExp("^ {1," + size + "}|^\\t");
+	return codeMapLines(value, start, end, (line) => {
+		return line.replace(space, "");
+	});
+}
+/** Enter: breaks the line and keeps the whitespace the line starts with, up to the caret. */
+function codeNewline(value, start, end) {
+	var _exec;
+	const lineStart = codeLineStart(value, start);
+	const insert = "\n" + ((_exec = /^[ \t]*/.exec(value.slice(lineStart, start))) !== null && _exec !== void 0 ? _exec : [""])[0];
+	return {
+		end: start + insert.length,
+		start: start + insert.length,
+		value: value.slice(0, start) + insert + value.slice(end)
+	};
+}
+/** The smallest replacement that turns `before` into `after`. */
+function codeDiff(before, after) {
+	const limit = Math.min(before.length, after.length);
+	let head = 0;
+	while (head < limit && before[head] === after[head]) head++;
+	let tail = 0;
+	while (tail < limit - head && before[before.length - 1 - tail] === after[after.length - 1 - tail]) tail++;
+	return {
+		end: before.length - tail,
+		insert: after.slice(head, after.length - tail),
+		start: head
+	};
 }
 // packages/core/src/forms.ts
 const FORM_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -7535,6 +7629,497 @@ function CodeBlock(props) {
 		style
 	}, h("code", { className: language ? "language-" + language : void 0 }, lines.map(renderCodeBlockLine)))));
 }
+// packages/react/src/shared/field.ts
+function Field(props) {
+	const { children, className, error, hint, id, label, style } = props;
+	const description = error || hint;
+	return h("div", {
+		className: cx("gds-field", error && "is-invalid", className),
+		style
+	}, label && h("label", {
+		className: "gds-label",
+		htmlFor: id,
+		id: id && id + "-label"
+	}, label), children, description && h("div", {
+		className: error ? "gds-error" : "gds-hint",
+		id: id + "-d"
+	}, description));
+}
+// packages/react/src/shared/input.ts
+function inputId(props) {
+	const autoId = useId();
+	return props.id || autoId;
+}
+function omitUndefinedAttrs(source) {
+	const result = {};
+	for (const [key, value] of Object.entries(source)) if (value !== void 0) result[key] = value;
+	return result;
+}
+function inputCall(props, name, event) {
+	var _props$nativeProps;
+	const top = props;
+	const nativeHandler = ((_props$nativeProps = props.nativeProps) !== null && _props$nativeProps !== void 0 ? _props$nativeProps : {})[name];
+	const ownHandler = top[name];
+	nativeHandler === null || nativeHandler === void 0 || nativeHandler(event);
+	ownHandler === null || ownHandler === void 0 || ownHandler(event);
+}
+function getInputHandler(props, name) {
+	var _props$nativeProps2;
+	const top = props;
+	const native = (_props$nativeProps2 = props.nativeProps) !== null && _props$nativeProps2 !== void 0 ? _props$nativeProps2 : {};
+	if (!top[name] && !native[name]) return;
+	function onEvent(event) {
+		inputCall(props, name, event);
+	}
+	return onEvent;
+}
+function inputChain(props, name, handler) {
+	var _props$nativeProps3;
+	const native = (_props$nativeProps3 = props.nativeProps) !== null && _props$nativeProps3 !== void 0 ? _props$nativeProps3 : {};
+	function onEvent(event) {
+		const nativeHandler = native[name];
+		nativeHandler === null || nativeHandler === void 0 || nativeHandler(event);
+		if (!event.defaultPrevented) handler(event);
+	}
+	return onEvent;
+}
+const INPUT_KEYS_MOVE = [
+	"ArrowUp",
+	"ArrowDown",
+	"ArrowLeft",
+	"ArrowRight",
+	"Home",
+	"End",
+	"PageUp",
+	"PageDown",
+	" "
+];
+function inputLockKeys(event, hasTypeahead) {
+	if (event.ctrlKey || event.metaKey || event.altKey) return;
+	const isMoveKey = INPUT_KEYS_MOVE.includes(event.key);
+	const isTypeKey = Boolean(hasTypeahead) && event.key.length === 1;
+	if (isMoveKey || isTypeKey) event.preventDefault();
+}
+function getInputDescribedBy(props, id) {
+	var _props$nativeProps$ar, _props$nativeProps4;
+	const nativeIds = (_props$nativeProps$ar = (_props$nativeProps4 = props.nativeProps) === null || _props$nativeProps4 === void 0 ? void 0 : _props$nativeProps4["aria-describedby"]) !== null && _props$nativeProps$ar !== void 0 ? _props$nativeProps$ar : "";
+	const ownIds = Boolean(props.error || props.hint) ? [id + "-d"] : [];
+	const ids = [];
+	for (const item of nativeIds.split(/\s+/).concat(ownIds)) if (item && !ids.includes(item)) ids.push(item);
+	if (ids.length === 0) return;
+	return ids.join(" ");
+}
+function inputAttrs(props, id, defaults) {
+	const describedBy = getInputDescribedBy(props, id);
+	const onBlur = getInputHandler(props, "onBlur");
+	const onFocus = getInputHandler(props, "onFocus");
+	const onKeyDown = getInputHandler(props, "onKeyDown");
+	const defined = omitUndefinedAttrs({
+		"aria-describedby": describedBy,
+		"aria-invalid": props.error ? true : void 0,
+		"aria-label": props["aria-label"],
+		"aria-readonly": props.locked || void 0,
+		autoComplete: props.autoComplete,
+		autoFocus: props.autoFocus,
+		"data-testid": props["data-testid"],
+		disabled: props.disabled || void 0,
+		id,
+		maxLength: props.maxLength,
+		minLength: props.minLength,
+		name: props.name,
+		placeholder: props.placeholder,
+		readOnly: props.locked || void 0,
+		required: props.required || void 0,
+		onBlur,
+		onFocus,
+		onKeyDown
+	});
+	return {
+		...defaults,
+		...props.nativeProps,
+		...defined
+	};
+}
+function inputGroupAttrs(props, id) {
+	return {
+		...inputAttrs(props, id),
+		"aria-readonly": void 0,
+		autoComplete: void 0,
+		autoFocus: void 0,
+		name: void 0,
+		placeholder: void 0,
+		readOnly: void 0,
+		required: void 0
+	};
+}
+function inputGroupStop(options, isOn) {
+	let first = -1;
+	for (let index = 0; index < options.length; index++) {
+		const option = options[index];
+		if (!option.disabled) {
+			if (isOn(option.value)) return index;
+			if (first < 0) first = index;
+		}
+	}
+	return first;
+}
+function inputWrap(props, id, body, className) {
+	return h(Field, {
+		className: cx(className, props.size === "sm" && "gds-size-sm", props.size === "lg" && "gds-size-lg", props.locked && "is-locked", props.className),
+		error: props.error,
+		hint: props.hint,
+		id,
+		label: props.label,
+		style: props.style
+	}, body);
+}
+function inputAddon(node) {
+	return h("span", { className: "gds-addon" }, node);
+}
+function inputBox(props, control, lead, trail) {
+	const left = props.prefix ? inputAddon(props.prefix) : lead;
+	const right = props.suffix ? inputAddon(props.suffix) : null;
+	if (!left && !right && !trail) return control;
+	return h("div", { className: "gds-affix" }, left, control, right, trail);
+}
+function inputHidden(name, value, isDisabled) {
+	if (!name) return null;
+	return (Array.isArray(value) ? value : [value]).map((item, index) => {
+		return h("input", {
+			key: index,
+			disabled: isDisabled || void 0,
+			name,
+			type: "hidden",
+			value: item === null || item === void 0 ? "" : String(item)
+		});
+	});
+}
+function inputRef(ref, own) {
+	return React.useCallback((element) => {
+		own.current = element;
+		if (typeof ref === "function") ref(element);
+		else if (ref) ref.current = element;
+	}, [ref]);
+}
+function inputText(props, ref, config) {
+	var _props$defaultValue;
+	const { check, keydown, lead, tag: tagProp, trail } = config;
+	const tag = tagProp || "input";
+	const id = inputId(props);
+	const [value, setValue] = useControlled(props.value, (_props$defaultValue = props.defaultValue) !== null && _props$defaultValue !== void 0 ? _props$defaultValue : "");
+	const [isBlurred, setIsBlurred] = useState(false);
+	const ownRef = useRef(null);
+	const setRef = inputRef(ref, ownRef);
+	const message = Boolean(check && value && !props.locked && !check(value)) ? config.message : "";
+	const hasFormatError = Boolean(message) && isBlurred && !props.error;
+	inputReport(props, message);
+	const hostProps = hasFormatError ? {
+		...props,
+		error: message
+	} : props;
+	const attrs = inputAttrs(hostProps, id, config.attrs);
+	function setText(next) {
+		var _props$onValueChange;
+		setValue(next);
+		(_props$onValueChange = props.onValueChange) === null || _props$onValueChange === void 0 || _props$onValueChange.call(props, next);
+	}
+	function focusInput() {
+		var _ownRef$current;
+		(_ownRef$current = ownRef.current) === null || _ownRef$current === void 0 || _ownRef$current.focus();
+	}
+	const context = {
+		focus: focusInput,
+		set: setText,
+		value
+	};
+	function onChange(event) {
+		var _props$onValueChange2;
+		if (props.locked) return;
+		setValue(event.target.value);
+		inputCall(props, "onChange", event);
+		(_props$onValueChange2 = props.onValueChange) === null || _props$onValueChange2 === void 0 || _props$onValueChange2.call(props, event.target.value);
+	}
+	function onBlur(event) {
+		setIsBlurred(true);
+		inputCall(props, "onBlur", event);
+	}
+	function onKeyDown(event) {
+		inputCall(props, "onKeyDown", event);
+		if (keydown && !props.locked && !props.disabled) keydown(event, context);
+	}
+	const element = h(tag, {
+		...attrs,
+		ref: setRef,
+		className: cx("gds-input", config.cls),
+		value,
+		onBlur,
+		onChange,
+		onKeyDown
+	});
+	if (tag === "textarea") return inputWrap(hostProps, id, element, config.wrap);
+	return inputWrap(hostProps, id, inputBox(hostProps, element, lead === null || lead === void 0 ? void 0 : lead(context), trail === null || trail === void 0 ? void 0 : trail(context)), config.wrap);
+}
+function isInputRuleSet(value) {
+	return !(value === null || value === void 0) && !(value === false);
+}
+function getInputRules(props) {
+	const rules = {};
+	if (isInputRuleSet(props.required)) rules.required = props.required;
+	if (isInputRuleSet(props.minLength)) rules.minLength = props.minLength;
+	if (isInputRuleSet(props.maxLength)) rules.maxLength = props.maxLength;
+	if (isInputRuleSet(props.min)) rules.min = props.min;
+	if (isInputRuleSet(props.max)) rules.max = props.max;
+	if (isInputRuleSet(props.validate)) rules.validate = props.validate;
+	return rules;
+}
+function inputReport(props, message) {
+	if (props.formEntry) props.formEntry.builtin = message || "";
+}
+function inputField(render, config) {
+	const { empty, pick } = config || {};
+	const Plain = React.forwardRef((props, ref) => render(props, ref));
+	const Bound = React.forwardRef(function InputBound(rawProps, ref) {
+		const props = rawProps;
+		const t = useT();
+		const rules = getInputRules(props);
+		const label = typeof props.label === "string" ? props.label : void 0;
+		function getEmpty() {
+			return empty(props);
+		}
+		const field = useFormField({
+			defaultValue: props.defaultValue,
+			empty: typeof empty === "function" ? getEmpty : empty,
+			id: props.id,
+			label,
+			name: props.name || "",
+			pick,
+			rules,
+			value: props.value
+		});
+		const hint = field.checking ? t("form.checking", "Checking...") : props.hint;
+		function onValueChange(value) {
+			var _props$onValueChange3;
+			field.setValue(value);
+			(_props$onValueChange3 = props.onValueChange) === null || _props$onValueChange3 === void 0 || _props$onValueChange3.call(props, value);
+		}
+		function onBlur(event) {
+			var _props$onBlur;
+			field.onBlur();
+			(_props$onBlur = props.onBlur) === null || _props$onBlur === void 0 || _props$onBlur.call(props, event);
+		}
+		return render({
+			...props,
+			defaultValue: void 0,
+			disabled: field.disabled || props.disabled,
+			error: field.error || props.error,
+			formEntry: field.entry,
+			hint,
+			id: field.id,
+			name: field.name,
+			validate: void 0,
+			value: field.value,
+			onBlur,
+			onValueChange
+		}, ref);
+	});
+	return React.forwardRef(function InputField(props, ref) {
+		const Component = Boolean(React.useContext(FormCtx)) && Boolean(props.name) ? Bound : Plain;
+		return h(Component, {
+			...props,
+			ref
+		});
+	});
+}
+// packages/react/src/components/CodeEditor/CodeEditor.ts
+const CODE_EDITOR_COPIED_MS = 1500;
+const CODE_EDITOR_MODIFIERS = [
+	"Alt",
+	"Control",
+	"Meta",
+	"Shift"
+];
+function renderCodeEditorNumber(count, errorLine) {
+	const numbers = [];
+	for (let line = 1; line <= count; line++) numbers.push(h("span", {
+		key: line,
+		className: cx("gds-ce-num", line === errorLine && "is-error")
+	}, line));
+	return numbers;
+}
+function CodeEditorField(props, ref) {
+	var _props$defaultValue;
+	const { copy, errorLine, highlight, language, lineNumbers = true, maxRows, minRows = 4, tabSize = 2, title } = props;
+	const t = useT();
+	const id = inputId(props);
+	const [value, setValue] = useControlled(props.value, (_props$defaultValue = props.defaultValue) !== null && _props$defaultValue !== void 0 ? _props$defaultValue : "");
+	const [bar, setBar] = useState(0);
+	const [isCopied, setIsCopied] = useState(false);
+	const ownRef = useRef(null);
+	const setRef = inputRef(ref, ownRef);
+	const gutterRef = useRef(null);
+	const stageRef = useRef(null);
+	const selectionRef = useRef(null);
+	const isEscapedRef = useRef(false);
+	const timerRef = useRef(void 0);
+	const count = codeLineCount(value);
+	const rows = Math.max(minRows, Math.min(count, maxRows !== null && maxRows !== void 0 ? maxRows : count));
+	const hasCopy = copy !== false;
+	const hasHead = Boolean(title) || hasCopy;
+	const hasMark = errorLine !== void 0 && errorLine >= 1 && errorLine <= count;
+	const hasLayer = Boolean(highlight) || hasMark;
+	const copiedLabel = t("extras.code.copied", "Copied");
+	const style = {
+		"--gds-ce-bar": bar + "px",
+		"--gds-ce-err": (errorLine !== null && errorLine !== void 0 ? errorLine : 1) - 1,
+		"--gds-ce-rows": rows,
+		"--gds-ce-tab": tabSize
+	};
+	inputReport(props, "");
+	useEffect(() => {
+		return () => {
+			clearTimeout(timerRef.current);
+		};
+	}, []);
+	function syncScroll() {
+		const element = ownRef.current;
+		if (!element) return;
+		if (gutterRef.current) gutterRef.current.style.transform = "translateY(" + -element.scrollTop + "px)";
+		if (stageRef.current) stageRef.current.style.transform = "translate(" + -element.scrollLeft + "px," + -element.scrollTop + "px)";
+	}
+	useIsoLayoutEffect(() => {
+		const element = ownRef.current;
+		if (!element) return;
+		const pending = selectionRef.current;
+		if (pending && pending.value === element.value) element.setSelectionRange(pending.start, pending.end);
+		selectionRef.current = null;
+		syncScroll();
+		setBar(element.scrollWidth > element.clientWidth ? element.offsetHeight - element.clientHeight : 0);
+	});
+	function setText(next) {
+		var _props$onValueChange;
+		setValue(next);
+		(_props$onValueChange = props.onValueChange) === null || _props$onValueChange === void 0 || _props$onValueChange.call(props, next);
+	}
+	function onChange(event) {
+		var _props$onValueChange2;
+		if (props.locked) return;
+		setValue(event.target.value);
+		inputCall(props, "onChange", event);
+		(_props$onValueChange2 = props.onValueChange) === null || _props$onValueChange2 === void 0 || _props$onValueChange2.call(props, event.target.value);
+	}
+	function applyEdit(element, edit) {
+		const change = codeDiff(element.value, edit.value);
+		let isDone = false;
+		if (change.start === change.end && !change.insert) {
+			element.setSelectionRange(edit.start, edit.end);
+			return;
+		}
+		element.setSelectionRange(change.start, change.end);
+		try {
+			isDone = change.insert ? element.ownerDocument.execCommand("insertText", false, change.insert) : element.ownerDocument.execCommand("delete");
+		} catch (_unused) {
+			isDone = false;
+		}
+		if (isDone) {
+			element.setSelectionRange(edit.start, edit.end);
+			return;
+		}
+		selectionRef.current = edit;
+		setText(edit.value);
+	}
+	function onKeyDown(event) {
+		inputCall(props, "onKeyDown", event);
+		if (event.defaultPrevented || props.locked || props.disabled) return;
+		if (CODE_EDITOR_MODIFIERS.includes(event.key)) return;
+		const element = event.currentTarget;
+		const hasModifier = event.ctrlKey || event.metaKey || event.altKey;
+		const wasEscaped = isEscapedRef.current;
+		isEscapedRef.current = event.key === "Escape";
+		if (hasModifier) return;
+		if (event.key === "Tab") {
+			if (wasEscaped) return;
+			event.preventDefault();
+			const start = element.selectionStart;
+			const end = element.selectionEnd;
+			applyEdit(element, event.shiftKey ? codeOutdent(element.value, start, end, tabSize) : codeIndent(element.value, start, end, tabSize));
+			return;
+		}
+		if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+			const start = element.selectionStart;
+			const edit = codeNewline(element.value, start, element.selectionEnd);
+			if (edit.start - start > 1) {
+				event.preventDefault();
+				applyEdit(element, edit);
+			}
+		}
+	}
+	function onBlur(event) {
+		isEscapedRef.current = false;
+		inputCall(props, "onBlur", event);
+	}
+	function onWheel(event) {
+		if (ownRef.current) ownRef.current.scrollTop += event.deltaY;
+	}
+	function onCopy() {
+		copyText(value).then((isOk) => {
+			if (!isOk) return;
+			setIsCopied(true);
+			clearTimeout(timerRef.current);
+			timerRef.current = setTimeout(() => {
+				setIsCopied(false);
+			}, CODE_EDITOR_COPIED_MS);
+		});
+	}
+	const attrs = inputAttrs(props, id, {
+		"aria-label": props.label ? void 0 : title,
+		autoCapitalize: "off",
+		autoComplete: "off",
+		autoCorrect: "off",
+		spellCheck: false,
+		wrap: "off"
+	});
+	const lineId = id + "-line";
+	if (hasMark) attrs["aria-describedby"] = [attrs["aria-describedby"], lineId].filter(Boolean).join(" ");
+	return inputWrap(props, id, h("div", {
+		className: cx("gds-ce", lineNumbers && "has-lines", highlight && "has-highlight", props.disabled && "is-disabled"),
+		style
+	}, hasHead && h("div", { className: "gds-cb-head" }, h("span", { className: "gds-cb-title" }, title), hasCopy && h(Button, {
+		disabled: props.disabled,
+		icon: isCopied ? "check" : "content_copy",
+		size: "sm",
+		variant: "ghost",
+		onClick: onCopy
+	}, isCopied ? copiedLabel : t("extras.code.copy", "Copy")), h("span", {
+		className: "gds-sr",
+		role: "status"
+	}, isCopied ? copiedLabel : "")), h("div", { className: "gds-ce-body" }, lineNumbers && h("div", {
+		"aria-hidden": true,
+		className: "gds-ce-gutter",
+		onWheel
+	}, h("div", {
+		ref: gutterRef,
+		className: "gds-ce-nums"
+	}, renderCodeEditorNumber(count, hasMark ? errorLine : void 0))), h("div", { className: "gds-ce-main" }, hasLayer && h("div", {
+		"aria-hidden": true,
+		className: "gds-ce-layer"
+	}, h("div", {
+		ref: stageRef,
+		className: "gds-ce-stage"
+	}, hasMark && h("div", { className: "gds-ce-band" }), highlight && h("pre", { className: "gds-ce-pre" }, h("code", { className: language ? "language-" + language : void 0 }, highlight(value))))), h("textarea", {
+		...attrs,
+		ref: setRef,
+		className: cx("gds-ce-input gds-scroll", language && "language-" + language),
+		value,
+		onBlur,
+		onChange,
+		onKeyDown,
+		onScroll: syncScroll
+	}))), hasMark && h("span", {
+		className: "gds-sr",
+		id: lineId
+	}, t("extras.code.line", { n: errorLine }))));
+}
+const CodeEditor = inputField(CodeEditorField, { empty: "" });
 // packages/react/src/components/Command/Command.ts
 const CommandEmpty = createPart("CommandEmpty");
 function getCommandMatches(groups, query) {
@@ -8469,307 +9054,6 @@ function FlowGraph(props) {
 		className: "gds-sr",
 		role: "status"
 	}, message));
-}
-// packages/react/src/shared/field.ts
-function Field(props) {
-	const { children, className, error, hint, id, label, style } = props;
-	const description = error || hint;
-	return h("div", {
-		className: cx("gds-field", error && "is-invalid", className),
-		style
-	}, label && h("label", {
-		className: "gds-label",
-		htmlFor: id,
-		id: id && id + "-label"
-	}, label), children, description && h("div", {
-		className: error ? "gds-error" : "gds-hint",
-		id: id + "-d"
-	}, description));
-}
-// packages/react/src/shared/input.ts
-function inputId(props) {
-	const autoId = useId();
-	return props.id || autoId;
-}
-function omitUndefinedAttrs(source) {
-	const result = {};
-	for (const [key, value] of Object.entries(source)) if (value !== void 0) result[key] = value;
-	return result;
-}
-function inputCall(props, name, event) {
-	var _props$nativeProps;
-	const top = props;
-	const nativeHandler = ((_props$nativeProps = props.nativeProps) !== null && _props$nativeProps !== void 0 ? _props$nativeProps : {})[name];
-	const ownHandler = top[name];
-	nativeHandler === null || nativeHandler === void 0 || nativeHandler(event);
-	ownHandler === null || ownHandler === void 0 || ownHandler(event);
-}
-function getInputHandler(props, name) {
-	var _props$nativeProps2;
-	const top = props;
-	const native = (_props$nativeProps2 = props.nativeProps) !== null && _props$nativeProps2 !== void 0 ? _props$nativeProps2 : {};
-	if (!top[name] && !native[name]) return;
-	function onEvent(event) {
-		inputCall(props, name, event);
-	}
-	return onEvent;
-}
-function inputChain(props, name, handler) {
-	var _props$nativeProps3;
-	const native = (_props$nativeProps3 = props.nativeProps) !== null && _props$nativeProps3 !== void 0 ? _props$nativeProps3 : {};
-	function onEvent(event) {
-		const nativeHandler = native[name];
-		nativeHandler === null || nativeHandler === void 0 || nativeHandler(event);
-		if (!event.defaultPrevented) handler(event);
-	}
-	return onEvent;
-}
-const INPUT_KEYS_MOVE = [
-	"ArrowUp",
-	"ArrowDown",
-	"ArrowLeft",
-	"ArrowRight",
-	"Home",
-	"End",
-	"PageUp",
-	"PageDown",
-	" "
-];
-function inputLockKeys(event, hasTypeahead) {
-	if (event.ctrlKey || event.metaKey || event.altKey) return;
-	const isMoveKey = INPUT_KEYS_MOVE.includes(event.key);
-	const isTypeKey = Boolean(hasTypeahead) && event.key.length === 1;
-	if (isMoveKey || isTypeKey) event.preventDefault();
-}
-function getInputDescribedBy(props, id) {
-	var _props$nativeProps$ar, _props$nativeProps4;
-	const nativeIds = (_props$nativeProps$ar = (_props$nativeProps4 = props.nativeProps) === null || _props$nativeProps4 === void 0 ? void 0 : _props$nativeProps4["aria-describedby"]) !== null && _props$nativeProps$ar !== void 0 ? _props$nativeProps$ar : "";
-	const ownIds = Boolean(props.error || props.hint) ? [id + "-d"] : [];
-	const ids = [];
-	for (const item of nativeIds.split(/\s+/).concat(ownIds)) if (item && !ids.includes(item)) ids.push(item);
-	if (ids.length === 0) return;
-	return ids.join(" ");
-}
-function inputAttrs(props, id, defaults) {
-	const describedBy = getInputDescribedBy(props, id);
-	const onBlur = getInputHandler(props, "onBlur");
-	const onFocus = getInputHandler(props, "onFocus");
-	const onKeyDown = getInputHandler(props, "onKeyDown");
-	const defined = omitUndefinedAttrs({
-		"aria-describedby": describedBy,
-		"aria-invalid": props.error ? true : void 0,
-		"aria-label": props["aria-label"],
-		"aria-readonly": props.locked || void 0,
-		autoComplete: props.autoComplete,
-		autoFocus: props.autoFocus,
-		"data-testid": props["data-testid"],
-		disabled: props.disabled || void 0,
-		id,
-		maxLength: props.maxLength,
-		minLength: props.minLength,
-		name: props.name,
-		placeholder: props.placeholder,
-		readOnly: props.locked || void 0,
-		required: props.required || void 0,
-		onBlur,
-		onFocus,
-		onKeyDown
-	});
-	return {
-		...defaults,
-		...props.nativeProps,
-		...defined
-	};
-}
-function inputGroupAttrs(props, id) {
-	return {
-		...inputAttrs(props, id),
-		"aria-readonly": void 0,
-		autoComplete: void 0,
-		autoFocus: void 0,
-		name: void 0,
-		placeholder: void 0,
-		readOnly: void 0,
-		required: void 0
-	};
-}
-function inputGroupStop(options, isOn) {
-	let first = -1;
-	for (let index = 0; index < options.length; index++) {
-		const option = options[index];
-		if (!option.disabled) {
-			if (isOn(option.value)) return index;
-			if (first < 0) first = index;
-		}
-	}
-	return first;
-}
-function inputWrap(props, id, body, className) {
-	return h(Field, {
-		className: cx(className, props.size === "sm" && "gds-size-sm", props.size === "lg" && "gds-size-lg", props.locked && "is-locked", props.className),
-		error: props.error,
-		hint: props.hint,
-		id,
-		label: props.label,
-		style: props.style
-	}, body);
-}
-function inputAddon(node) {
-	return h("span", { className: "gds-addon" }, node);
-}
-function inputBox(props, control, lead, trail) {
-	const left = props.prefix ? inputAddon(props.prefix) : lead;
-	const right = props.suffix ? inputAddon(props.suffix) : null;
-	if (!left && !right && !trail) return control;
-	return h("div", { className: "gds-affix" }, left, control, right, trail);
-}
-function inputHidden(name, value, isDisabled) {
-	if (!name) return null;
-	return (Array.isArray(value) ? value : [value]).map((item, index) => {
-		return h("input", {
-			key: index,
-			disabled: isDisabled || void 0,
-			name,
-			type: "hidden",
-			value: item === null || item === void 0 ? "" : String(item)
-		});
-	});
-}
-function inputRef(ref, own) {
-	return React.useCallback((element) => {
-		own.current = element;
-		if (typeof ref === "function") ref(element);
-		else if (ref) ref.current = element;
-	}, [ref]);
-}
-function inputText(props, ref, config) {
-	var _props$defaultValue;
-	const { check, keydown, lead, tag: tagProp, trail } = config;
-	const tag = tagProp || "input";
-	const id = inputId(props);
-	const [value, setValue] = useControlled(props.value, (_props$defaultValue = props.defaultValue) !== null && _props$defaultValue !== void 0 ? _props$defaultValue : "");
-	const [isBlurred, setIsBlurred] = useState(false);
-	const ownRef = useRef(null);
-	const setRef = inputRef(ref, ownRef);
-	const message = Boolean(check && value && !props.locked && !check(value)) ? config.message : "";
-	const hasFormatError = Boolean(message) && isBlurred && !props.error;
-	inputReport(props, message);
-	const hostProps = hasFormatError ? {
-		...props,
-		error: message
-	} : props;
-	const attrs = inputAttrs(hostProps, id, config.attrs);
-	function setText(next) {
-		var _props$onValueChange;
-		setValue(next);
-		(_props$onValueChange = props.onValueChange) === null || _props$onValueChange === void 0 || _props$onValueChange.call(props, next);
-	}
-	function focusInput() {
-		var _ownRef$current;
-		(_ownRef$current = ownRef.current) === null || _ownRef$current === void 0 || _ownRef$current.focus();
-	}
-	const context = {
-		focus: focusInput,
-		set: setText,
-		value
-	};
-	function onChange(event) {
-		var _props$onValueChange2;
-		if (props.locked) return;
-		setValue(event.target.value);
-		inputCall(props, "onChange", event);
-		(_props$onValueChange2 = props.onValueChange) === null || _props$onValueChange2 === void 0 || _props$onValueChange2.call(props, event.target.value);
-	}
-	function onBlur(event) {
-		setIsBlurred(true);
-		inputCall(props, "onBlur", event);
-	}
-	function onKeyDown(event) {
-		inputCall(props, "onKeyDown", event);
-		if (keydown && !props.locked && !props.disabled) keydown(event, context);
-	}
-	const element = h(tag, {
-		...attrs,
-		ref: setRef,
-		className: cx("gds-input", config.cls),
-		value,
-		onBlur,
-		onChange,
-		onKeyDown
-	});
-	if (tag === "textarea") return inputWrap(hostProps, id, element, config.wrap);
-	return inputWrap(hostProps, id, inputBox(hostProps, element, lead === null || lead === void 0 ? void 0 : lead(context), trail === null || trail === void 0 ? void 0 : trail(context)), config.wrap);
-}
-function isInputRuleSet(value) {
-	return !(value === null || value === void 0) && !(value === false);
-}
-function getInputRules(props) {
-	const rules = {};
-	if (isInputRuleSet(props.required)) rules.required = props.required;
-	if (isInputRuleSet(props.minLength)) rules.minLength = props.minLength;
-	if (isInputRuleSet(props.maxLength)) rules.maxLength = props.maxLength;
-	if (isInputRuleSet(props.min)) rules.min = props.min;
-	if (isInputRuleSet(props.max)) rules.max = props.max;
-	if (isInputRuleSet(props.validate)) rules.validate = props.validate;
-	return rules;
-}
-function inputReport(props, message) {
-	if (props.formEntry) props.formEntry.builtin = message || "";
-}
-function inputField(render, config) {
-	const { empty, pick } = config || {};
-	const Plain = React.forwardRef((props, ref) => render(props, ref));
-	const Bound = React.forwardRef(function InputBound(rawProps, ref) {
-		const props = rawProps;
-		const t = useT();
-		const rules = getInputRules(props);
-		const label = typeof props.label === "string" ? props.label : void 0;
-		function getEmpty() {
-			return empty(props);
-		}
-		const field = useFormField({
-			defaultValue: props.defaultValue,
-			empty: typeof empty === "function" ? getEmpty : empty,
-			id: props.id,
-			label,
-			name: props.name || "",
-			pick,
-			rules,
-			value: props.value
-		});
-		const hint = field.checking ? t("form.checking", "Checking...") : props.hint;
-		function onValueChange(value) {
-			var _props$onValueChange3;
-			field.setValue(value);
-			(_props$onValueChange3 = props.onValueChange) === null || _props$onValueChange3 === void 0 || _props$onValueChange3.call(props, value);
-		}
-		function onBlur(event) {
-			var _props$onBlur;
-			field.onBlur();
-			(_props$onBlur = props.onBlur) === null || _props$onBlur === void 0 || _props$onBlur.call(props, event);
-		}
-		return render({
-			...props,
-			defaultValue: void 0,
-			disabled: field.disabled || props.disabled,
-			error: field.error || props.error,
-			formEntry: field.entry,
-			hint,
-			id: field.id,
-			name: field.name,
-			validate: void 0,
-			value: field.value,
-			onBlur,
-			onValueChange
-		}, ref);
-	});
-	return React.forwardRef(function InputField(props, ref) {
-		const Component = Boolean(React.useContext(FormCtx)) && Boolean(props.name) ? Bound : Plain;
-		return h(Component, {
-			...props,
-			ref
-		});
-	});
 }
 // packages/react/src/components/Input/Input.ts
 function InputField(props, ref) {
@@ -18502,4 +18786,4 @@ function XYPad(props) {
 		}
 	})), shouldShowValue && h("div", { className: "gds-xy-vals" }, h("output", null, h("span", null, nameX), textX), h("output", null, h("span", null, nameY), textY)));
 }
-export { Accordion, ActionSheet, Agenda, AlertExport as Alert, AlertActions, AlertContent, AlertDialog, AlertTitle, AppBar, AppShellExport as AppShell, AppShellActions, AppShellAside, AppShellContent, AppShellFooter, AppShellHeader, AppShellSearch, AppShellTabBar, Avatar, Badge, BannerExport as Banner, BannerActions, BannerContent, BannerTitle, BarChart, BottomSheet, BottomSheetContent, BottomSheetFooter, BottomSheetHeader, BottomSheetTitle, Breadcrumb, Button, CalendarBox as Calendar, CardExport as Card, CardActions, CardContent, CardDescription, CardFooter, CardGrid, CardHeader, CardTitle, Carousel, ChannelStrip, ChatComposerExport as ChatComposer, ChatMessageExport as ChatMessage, ChatThread, CodeBlock, CommandExport as Command, CommandDialog, CommandEmpty, ContextMenu, DataList, DayView, Dialog, DialogContent, DialogContent as SheetContent, DialogDescription, DialogDescription as SheetDescription, DialogFooter, DialogFooter as SheetFooter, DialogHeader, DialogHeader as SheetHeader, DialogTitle, DialogTitle as SheetTitle, DownloadButton, DropdownMenu, EmptyStateExport as EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateTitle, Fader, FlowGraph, FormExport as Form, GridProvider, Group, HoldButton, HoverCard, Icon, IconButton, Input, InputCheckbox, InputChoice, InputColor, InputCombobox, InputComboboxEmpty, InputDate, InputDateRange, InputEmail, InputFile, InputMask, InputMultiSelect, InputMultiSelectEmpty, InputNumber, InputOTP, InputPassword, InputPhoto, InputRadio, InputSearch, InputSelect, InputSlider, InputSwitch, InputTel, InputTextArea, InputTime, InputUrl, InstallPrompt, Kanban, Knob, LineChart, ListExport as List, ListActions, ListLeading, ListRow, ListTrailing, Menubar, Meter, MonthView, NavigationMenu, NotificationBell, NotificationCenter, NotificationPrompt, Pad, PadGrid, PageHeaderExport as PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderTitle, Pagination, PixPayment, Popover, Progress, Prose, QrCode, Resizable, ResizablePanel, ScheduleToolbar, SegmentedControl, SendMatrix, Separator, Sheet, SidebarExport as Sidebar, SidebarFooter, SidebarHeader, Skeleton, Sortable, Sparkline, Spectrum, Spinner, Stat, Stepper, TabBar, TableExport as Table, TableEmpty, TableToolbar, Tabs, TilePicker, Timeline, Toaster, Toggle, ToggleGroup, Toolbar, Tooltip, Transport, Tree, Waveform, WeekView, XYPad, createForm, defineMasks, gridFmt as fmt, formatCep, formatCnpj, formatCpf, formatPhone, iconNames, isCnpj, isCpf, pixCrc16, pixPayload, pwa, gridStrings as strings, toast, useField, useForm };
+export { Accordion, ActionSheet, Agenda, AlertExport as Alert, AlertActions, AlertContent, AlertDialog, AlertTitle, AppBar, AppShellExport as AppShell, AppShellActions, AppShellAside, AppShellContent, AppShellFooter, AppShellHeader, AppShellSearch, AppShellTabBar, Avatar, Badge, BannerExport as Banner, BannerActions, BannerContent, BannerTitle, BarChart, BottomSheet, BottomSheetContent, BottomSheetFooter, BottomSheetHeader, BottomSheetTitle, Breadcrumb, Button, CalendarBox as Calendar, CardExport as Card, CardActions, CardContent, CardDescription, CardFooter, CardGrid, CardHeader, CardTitle, Carousel, ChannelStrip, ChatComposerExport as ChatComposer, ChatMessageExport as ChatMessage, ChatThread, CodeBlock, CodeEditor, CommandExport as Command, CommandDialog, CommandEmpty, ContextMenu, DataList, DayView, Dialog, DialogContent, DialogContent as SheetContent, DialogDescription, DialogDescription as SheetDescription, DialogFooter, DialogFooter as SheetFooter, DialogHeader, DialogHeader as SheetHeader, DialogTitle, DialogTitle as SheetTitle, DownloadButton, DropdownMenu, EmptyStateExport as EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateTitle, Fader, FlowGraph, FormExport as Form, GridProvider, Group, HoldButton, HoverCard, Icon, IconButton, Input, InputCheckbox, InputChoice, InputColor, InputCombobox, InputComboboxEmpty, InputDate, InputDateRange, InputEmail, InputFile, InputMask, InputMultiSelect, InputMultiSelectEmpty, InputNumber, InputOTP, InputPassword, InputPhoto, InputRadio, InputSearch, InputSelect, InputSlider, InputSwitch, InputTel, InputTextArea, InputTime, InputUrl, InstallPrompt, Kanban, Knob, LineChart, ListExport as List, ListActions, ListLeading, ListRow, ListTrailing, Menubar, Meter, MonthView, NavigationMenu, NotificationBell, NotificationCenter, NotificationPrompt, Pad, PadGrid, PageHeaderExport as PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderTitle, Pagination, PixPayment, Popover, Progress, Prose, QrCode, Resizable, ResizablePanel, ScheduleToolbar, SegmentedControl, SendMatrix, Separator, Sheet, SidebarExport as Sidebar, SidebarFooter, SidebarHeader, Skeleton, Sortable, Sparkline, Spectrum, Spinner, Stat, Stepper, TabBar, TableExport as Table, TableEmpty, TableToolbar, Tabs, TilePicker, Timeline, Toaster, Toggle, ToggleGroup, Toolbar, Tooltip, Transport, Tree, Waveform, WeekView, XYPad, codeDiff, codeIndent, codeNewline, codeOutdent, createForm, defineMasks, gridFmt as fmt, formatCep, formatCnpj, formatCpf, formatPhone, iconNames, isCnpj, isCpf, pixCrc16, pixPayload, pwa, gridStrings as strings, toast, useField, useForm };

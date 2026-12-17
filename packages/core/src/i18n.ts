@@ -309,6 +309,7 @@ export const STRINGS = [
   ['extras.code.copied', 'Copied', 'Copiado'],
   ['extras.code.copy', 'Copy', 'Copiar'],
   ['extras.code.label', 'Code', 'Código'],
+  ['extras.code.line', 'Line {n}', 'Linha {n}'],
   ['extras.banner.dismiss', 'Dismiss', 'Dispensar'],
   ['pix.qr.label', 'QR code', 'QR Code do Pix'],
   ['pix.qr.error', 'Could not draw the QR code', 'Não foi possível desenhar o QR Code'],

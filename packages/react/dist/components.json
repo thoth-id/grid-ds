@@ -874,6 +874,14 @@
       "doc": "docs/components/Calendar.md"
     },
     {
+      "name": "CodeEditor",
+      "group": "Forms",
+      "summary": "An editable field for code and config text (JSON, TOML, YAML, SQL...) with the look of `CodeBlock`: a head with a mono title and a Copy button, a surface body and a line-number gutter.",
+      "import": "import { CodeEditor } from '@thoth-dev/grid-ds'",
+      "props": [],
+      "doc": "docs/components/CodeEditor.md"
+    },
+    {
       "name": "Form",
       "group": "Forms",
       "summary": "Fields register themselves by `name`: no wrapper around each field and no `{...register()}`.",

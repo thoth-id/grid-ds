@@ -97,6 +97,7 @@ Read the rules below before writing UI, then open the doc of each component you 
 ## Forms
 
 - [Calendar](docs/components/Calendar.md): The `Input.Date` month grid on its own, for pages where the calendar is always visible.
+- [CodeEditor](docs/components/CodeEditor.md): An editable field for code and config text (JSON, TOML, YAML, SQL...) with the look of `CodeBlock`: a head with a mono title and a Copy button, a surface body and a line-number gutter.
 - [Form](docs/components/Form.md): Fields register themselves by `name`: no wrapper around each field and no `{...register()}`.
 - [Input](docs/components/Input.md): Text field with label, hint and error built in.
 - [InputCheckbox](docs/components/InputCheckbox.md): Square box for independent on/off choices and multi-select lists.

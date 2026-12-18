@@ -147,7 +147,7 @@ impl RenderOnce for Button {
         let paint = ButtonPaint::new(self.variant, self.tone, &theme.colors);
         let is_enabled = !self.disabled && !self.loading;
         let shows_focus =
-            is_enabled && focus.is_focused(window) && window.last_input_was_keyboard();
+            is_enabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
 
         div()
             .id(self.id)

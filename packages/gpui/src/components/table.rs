@@ -534,7 +534,7 @@ impl<T: 'static> Rows<T> {
             self.state.update(cx, |state, _| state.pending_focus = None);
         }
 
-        let is_keyboard = window.last_input_was_keyboard();
+        let is_keyboard = crate::shared::keyboard_focus(window, cx);
         let row_has_focus = self.is_virtual && handle.is_focused(window) && is_keyboard;
         let check_has_focus = !self.is_virtual && check_handle.is_focused(window) && is_keyboard;
         let hover = colors.surface_hover;
@@ -1037,7 +1037,7 @@ fn header_row<T: 'static>(
         .bg(colors.surface);
 
     if let Some((check_state, handle)) = select_all {
-        let shows_focus = handle.is_focused(window) && window.last_input_was_keyboard();
+        let shows_focus = handle.is_focused(window) && crate::shared::keyboard_focus(window, cx);
 
         row = row.child(
             div()
@@ -1070,7 +1070,7 @@ fn header_row<T: 'static>(
             .read(cx)
             .clone();
         let label = column.label.clone();
-        let shows_focus = focus.is_focused(window) && window.last_input_was_keyboard();
+        let shows_focus = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
         let content = if column.sort_key.is_some() {
             let next = match current.map(|sort| sort.dir) {
                 None => Some(TableSort { key: key.clone(), dir: SortDir::Asc }),
@@ -1173,7 +1173,7 @@ fn resize_handle<T: 'static>(
         .use_keyed_state((id.clone(), format!("resize-focus-{}", column.key)), cx, |_, cx| cx.focus_handle())
         .read(cx)
         .clone();
-    let shows_focus = focus.is_focused(window) && window.last_input_was_keyboard();
+    let shows_focus = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
     let is_active = state
         .read(cx)
         .drag

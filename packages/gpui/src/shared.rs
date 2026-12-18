@@ -2,11 +2,12 @@ use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
     AnyElement, App, Bounds, Div, Element, ElementId, FontFeatures, Global, GlobalElementId, Hsla,
-    InspectorElementId, IntoElement, LayoutId, PathBuilder, Pixels, Window, canvas, div, point,
-    prelude::*, px,
+    DispatchPhase, InspectorElementId, IntoElement, LayoutId, MouseDownEvent, MouseMoveEvent,
+    PathBuilder, Pixels, Window, WindowId, canvas, div, point, prelude::*, px,
 };
 use gpui_base::{POPUP_PRIORITY, Scrollbar, ScrollbarAxis, ScrollbarHandle, ScrollbarMode};
 use std::cell::Cell;
+use std::collections::HashSet;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -24,6 +25,53 @@ pub(crate) fn focus_ring(border: Pixels, cx: &App) -> Div {
         .inset(-(border + px(3.0)))
         .border_2()
         .border_color(cx.theme().colors.focus)
+}
+
+/// The windows that have had mouse input, see [`keyboard_focus`].
+#[derive(Default)]
+struct PointerSeen(HashSet<WindowId>);
+
+impl Global for PointerSeen {}
+
+/// Whether a focused control shows its focus ring. GPUI starts a window in mouse mode, so a layer
+/// that is open at the start would show no ring until the first key press. Browsers show the ring
+/// for focus moved by script before any pointer input, so until the window gets a mouse move or
+/// press this is true too. It needs [`pointer_tracker`] in the window, which the toaster adds.
+pub fn keyboard_focus(window: &Window, cx: &App) -> bool {
+    window.last_input_was_keyboard()
+        || !cx
+            .try_global::<PointerSeen>()
+            .is_some_and(|seen| seen.0.contains(&window.window_handle().window_id()))
+}
+
+/// Records the first mouse move or press of the window for [`keyboard_focus`]. It sends no input
+/// event: it only listens. Add it once per window, like [`after_draw`].
+pub(crate) fn pointer_tracker() -> impl IntoElement {
+    canvas(
+        |_, _, _| {},
+        |_, _, window, cx| {
+            let id = window.window_handle().window_id();
+            if cx.default_global::<PointerSeen>().0.contains(&id) {
+                return;
+            }
+            window.on_mouse_event(move |_: &MouseMoveEvent, phase, window, cx| {
+                mark_pointer_seen(id, phase, window, cx);
+            });
+            window.on_mouse_event(move |_: &MouseDownEvent, phase, window, cx| {
+                mark_pointer_seen(id, phase, window, cx);
+            });
+        },
+    )
+    .absolute()
+    .top_0()
+    .left_0()
+    .size_0()
+}
+
+fn mark_pointer_seen(id: WindowId, phase: DispatchPhase, window: &mut Window, cx: &mut App) {
+    if phase == DispatchPhase::Capture && cx.default_global::<PointerSeen>().0.insert(id) {
+        window.refresh();
+    }
 }
 
 /// Paints `child` over the siblings that come after it, such as the border of a pressed item that

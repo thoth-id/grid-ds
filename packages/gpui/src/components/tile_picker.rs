@@ -174,7 +174,7 @@ impl RenderOnce for TilePicker {
             let id = (self.id.clone(), index.to_string());
             let focus = roving.handle(index);
             let shows_focus =
-                !item.disabled && focus.is_focused(window) && window.last_input_was_keyboard();
+                !item.disabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
             let on_change = self.on_value_change.clone();
             let value = item.value.clone();
             let current = self.value.clone();

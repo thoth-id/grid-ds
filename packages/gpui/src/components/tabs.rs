@@ -124,7 +124,7 @@ impl RenderOnce for Tabs {
                 let focus = roving.handle(index);
                 let is_on = Some(&item.value) == self.value.as_ref();
                 let shows_focus =
-                    !item.disabled && focus.is_focused(window) && window.last_input_was_keyboard();
+                    !item.disabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
                 let on_change = self.on_value_change.clone();
                 let value = item.value.clone();
 
@@ -195,7 +195,7 @@ impl RenderOnce for Tabs {
                     })
             })
             .collect();
-        let shows_panel_focus = panel_focus.is_focused(window) && window.last_input_was_keyboard();
+        let shows_panel_focus = panel_focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
 
         div()
             .id(self.id)

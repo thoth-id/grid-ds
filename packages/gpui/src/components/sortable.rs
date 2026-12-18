@@ -593,7 +593,7 @@ impl<T: Clone + 'static> RenderOnce for Sortable<T> {
                     })
                     .read(cx)
                     .clone();
-                let shows_focus = focus.is_focused(window) && window.last_input_was_keyboard();
+                let shows_focus = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
                 let available = !self.disabled && !is_locked;
                 let name = name_of(index);
                 let label: SharedString = match &message {

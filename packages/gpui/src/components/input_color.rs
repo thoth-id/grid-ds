@@ -344,7 +344,7 @@ impl RenderOnce for InputColor {
                     .clone()
             });
             let model = window.use_keyed_state((self.id.clone(), "model"), cx, Model::new);
-            let show_focus = window.last_input_was_keyboard();
+            let show_focus = crate::shared::keyboard_focus(window, cx);
 
             model.update(cx, |model, cx| {
                 model.on_change = self.on_value_change.clone();

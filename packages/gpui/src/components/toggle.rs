@@ -102,7 +102,7 @@ impl RenderOnce for Toggle {
             Size::Lg => (tokens::CONTROL_LG, px(16.0), density.text_size()),
         };
         let shows_focus =
-            !self.disabled && focus.is_focused(window) && window.last_input_was_keyboard();
+            !self.disabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
         let (hover, active) = (colors.surface_hover, colors.surface_pressed);
 
         gpui_base::Toggle::new(self.id)

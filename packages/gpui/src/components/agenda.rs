@@ -155,7 +155,7 @@ impl RenderOnce for Agenda {
                         .use_keyed_state(key.clone(), cx, |_, cx| cx.focus_handle())
                         .read(cx)
                         .clone();
-                    let shows_focus = focus.is_focused(window) && window.last_input_was_keyboard();
+                    let shows_focus = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
                     let (select, owned) = (self.on_select.clone(), event.clone());
                     let hover = colors.surface_hover;
 

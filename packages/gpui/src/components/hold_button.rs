@@ -269,7 +269,7 @@ impl RenderOnce for HoldButton {
             Size::Lg => (tokens::CONTROL_LG, px(16.0), density.text_size()),
         };
         let is_enabled = !self.disabled;
-        let shows_focus = is_enabled && focus.is_focused(window) && window.last_input_was_keyboard();
+        let shows_focus = is_enabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
         let danger = self.tone == ActionTone::Danger;
         let (hover, active) = (colors.surface_hover, colors.surface_pressed);
         let (background, border, text) = if self.pressed {

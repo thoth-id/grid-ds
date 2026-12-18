@@ -182,7 +182,7 @@ impl RenderOnce for ListRow {
             _ => (colors.ink, colors.ink_muted),
         };
         let description_color = if self.muted { colors.ink_subtle } else { colors.ink_muted };
-        let shows_focus = is_action && focus.is_focused(window) && window.last_input_was_keyboard();
+        let shows_focus = is_action && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
         let has_actions = !self.actions.is_empty();
         let hover = colors.surface_hover;
         let on_click = self.on_click;

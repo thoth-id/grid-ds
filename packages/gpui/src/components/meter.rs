@@ -484,7 +484,7 @@ impl RenderOnce for Meter {
         let lamp_label = cx.text_with(key, &[("label", &label)]);
         let (idle, hover, on) = (colors.surface_pressed, colors.line_strong, colors.danger);
         let on_reset = self.on_clip_reset;
-        let shows = shows_focus(&focus, true, window);
+        let shows = shows_focus(&focus, true, window, cx);
         let lamp = div()
             .id((self.id.clone(), "clip"))
             .role(Role::Button)

@@ -3,7 +3,7 @@ use super::icon_button::IconButton;
 use super::icon::Icon;
 use super::{Size, Tone};
 use crate::icon_name::IconName;
-use crate::shared::floating;
+use crate::shared::{floating, pointer_tracker};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -192,7 +192,8 @@ impl Render for Toaster {
             .flex_col()
             .items_end()
             .gap(tokens::SPACE_2)
-            .p(tokens::SPACE_4);
+            .p(tokens::SPACE_4)
+            .child(pointer_tracker());
 
         let entries = match cx.try_global::<Toasts>() {
             Some(state) => state

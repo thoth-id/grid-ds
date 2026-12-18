@@ -184,7 +184,7 @@ fn cell(id: (ElementId, String), cell: Cell, window: &mut Window, cx: &mut App) 
     let theme = cx.theme();
     let (colors, density) = (&theme.colors, theme.density);
     let height = density.control_height();
-    let shows_focus = !cell.disabled && focus.is_focused(window) && window.last_input_was_keyboard();
+    let shows_focus = !cell.disabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
     let (fill, border, ink) = if cell.is_current {
         (colors.primary, colors.primary, colors.on_primary)
     } else {

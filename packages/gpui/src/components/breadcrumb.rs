@@ -102,7 +102,7 @@ impl RenderOnce for Breadcrumb {
                 .clone();
             let interactive = item.href.is_some() || item.on_click.is_some();
             let shows_focus =
-                interactive && focus.is_focused(window) && window.last_input_was_keyboard();
+                interactive && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
             let (href, on_click) = (item.href, item.on_click);
 
             step.child(

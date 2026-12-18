@@ -150,7 +150,7 @@ fn attachment_row(
     let theme = cx.theme();
     let colors = theme.colors.clone();
     let mono = px(12.0);
-    let shows_focus = focus.is_focused(window) && window.last_input_was_keyboard();
+    let shows_focus = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
     let href = attachment.href.clone();
 
     div()

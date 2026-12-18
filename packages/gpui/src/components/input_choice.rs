@@ -160,7 +160,7 @@ impl RenderOnce for InputChoice {
                         .clone();
                     let shows_focus = !is_disabled
                         && focus.is_focused(window)
-                        && window.last_input_was_keyboard();
+                        && crate::shared::keyboard_focus(window, cx);
                     let state = if is_checked {
                         CheckboxState::Checked
                     } else {
@@ -200,7 +200,7 @@ impl RenderOnce for InputChoice {
                     let focus = roving.handle(index);
                     let shows_focus = !is_disabled
                         && focus.is_focused(window)
-                        && window.last_input_was_keyboard();
+                        && crate::shared::keyboard_focus(window, cx);
 
                     cell(
                         Radio::new(id)

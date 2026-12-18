@@ -142,7 +142,7 @@ fn switch(
         .read(cx)
         .clone();
     let colors = cx.theme().colors.clone();
-    let shows_focus = !is_disabled && focus.is_focused(window) && window.last_input_was_keyboard();
+    let shows_focus = !is_disabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
     let (hover, active) = (colors.surface_hover, colors.surface_pressed);
 
     gpui_base::Toggle::new(id)

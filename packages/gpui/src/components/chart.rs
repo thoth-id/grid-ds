@@ -311,7 +311,7 @@ impl Plot {
         });
         let current = *state.read(cx);
         let count = self.items.len();
-        let is_focused = shows_focus(&focus, true, window) && count > 0;
+        let is_focused = shows_focus(&focus, true, window, cx) && count > 0;
         let item = current.focus.min(count.saturating_sub(1));
 
         if !focus.is_focused(window) && current.is_closed {

@@ -178,7 +178,7 @@ impl RenderOnce for InputSlider {
         };
         let fraction = if max > min { (value - min) / (max - min) } else { 0.0 };
         let shows_focus =
-            !self.disabled && focus.is_focused(window) && window.last_input_was_keyboard();
+            !self.disabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
         let has_head = self.label.is_some() || self.show_value;
 
         div()

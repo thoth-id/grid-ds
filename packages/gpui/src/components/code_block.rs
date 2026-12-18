@@ -258,7 +258,7 @@ impl RenderOnce for CodeBlock {
         let lines = code_lines(&self.code);
         let digits = lines.len().to_string().len();
         let number_width = mono * (MONO_ADVANCE * digits as f32);
-        let shows_focus = focus.is_focused(window) && window.last_input_was_keyboard();
+        let shows_focus = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
         let has_head = self.title.is_some() || self.copy;
         let bars = (
             scrollbar(&scroll, ScrollbarAxis::Vertical, cx),

@@ -403,7 +403,7 @@ impl RenderOnce for InputDateRange {
                     }
                 })
             };
-            let show_ring = grid_focus.is_focused(window) && window.last_input_was_keyboard();
+            let show_ring = grid_focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
             let parts = Months {
                 id: &self.id,
                 draft: &draft,

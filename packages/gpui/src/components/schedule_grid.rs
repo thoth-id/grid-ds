@@ -832,7 +832,7 @@ impl RenderOnce for ScheduleGrid {
 
                 let is_dragging = dragging_id.as_ref().is_some_and(|(moved, _)| *moved == event.id);
                 let is_active = active.as_ref() == Some(&key);
-                let shows_focus = focus.is_focused(window) && window.last_input_was_keyboard();
+                let shows_focus = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
                 let minutes = seg.end - seg.start;
                 let (is_short, is_tall) = (minutes <= 30, minutes >= 60);
                 let time = format_span(span, language);

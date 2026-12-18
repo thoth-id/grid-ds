@@ -292,7 +292,7 @@ impl RenderOnce for Tree {
         let current = position_of(&focus_id)
             .or_else(|| position_of(&selected))
             .unwrap_or(0);
-        let tree_is_focused = focus.is_focused(window) && window.last_input_was_keyboard();
+        let tree_is_focused = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
         let set_open = {
             let (state, on_change, own) = (state.clone(), self.on_expanded_change.clone(), self.expanded.clone());
 

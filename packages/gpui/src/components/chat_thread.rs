@@ -588,7 +588,7 @@ impl RenderOnce for ChatThread {
 
         let scroll_state = list_state.clone();
         let key_focus = focus.clone();
-        let shows_focus = focus.is_focused(window) && window.last_input_was_keyboard();
+        let shows_focus = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
         let label = self.label.unwrap_or_else(|| cx.text(Text::ExtrasChatMessages));
         let bar = settling_scrollbar(&self.id, &list_state, window, cx);
         let has_messages = !entries.is_empty();

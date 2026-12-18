@@ -275,7 +275,7 @@ impl RenderOnce for Waveform {
         }
 
         let slot = bounds_slot((self.id.clone(), "bounds"), window, cx);
-        let shows = shows_focus(&focus, is_enabled, window);
+        let shows = shows_focus(&focus, is_enabled, window, cx);
         let (on_value, on_selection) = (self.on_value_change, self.on_selection_change);
         let (selectable, step, height) = (self.selectable, self.step, self.height);
 

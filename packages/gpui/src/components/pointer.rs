@@ -122,6 +122,7 @@ pub(super) fn shows_focus(
     focus: &gpui::FocusHandle,
     is_enabled: bool,
     window: &Window,
+    cx: &App,
 ) -> bool {
-    is_enabled && focus.is_focused(window) && window.last_input_was_keyboard()
+    is_enabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx)
 }

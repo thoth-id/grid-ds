@@ -166,7 +166,7 @@ impl RenderOnce for TabBar {
                 let focus = roving.handle(index);
                 let is_on = Some(&item.value) == self.value.as_ref();
                 let shows_focus =
-                    !item.disabled && focus.is_focused(window) && window.last_input_was_keyboard();
+                    !item.disabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
                 let count = item.badge.filter(|&count| count > 0);
                 let name = match (count, &item.badge_label) {
                     (Some(_), Some(meaning)) => format!("{}, {meaning}", item.label),

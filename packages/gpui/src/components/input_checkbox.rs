@@ -88,7 +88,7 @@ impl RenderOnce for InputCheckbox {
             CheckboxState::Unchecked
         };
         let shows_focus =
-            !self.disabled && focus.is_focused(window) && window.last_input_was_keyboard();
+            !self.disabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
 
         Checkbox::new(self.id)
             .state(state)

@@ -556,7 +556,7 @@ impl<T: Clone + 'static> RenderOnce for Kanban<T> {
                             .read(cx)
                             .clone();
                         let shows_focus =
-                            focus.is_focused(window) && window.last_input_was_keyboard();
+                            focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
                         let available = !self.disabled;
                         let name = name_of(slot);
                         let label: SharedString = match &message {

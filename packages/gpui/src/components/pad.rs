@@ -128,7 +128,7 @@ impl RenderOnce for Pad {
         let theme = cx.theme();
         let (colors, density) = (theme.colors.clone(), theme.density);
         let is_enabled = !self.disabled;
-        let shows_focus = is_enabled && focus.is_focused(window) && window.last_input_was_keyboard();
+        let shows_focus = is_enabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
         let (hover, pressed) = (colors.surface_hover, colors.surface_pressed);
         let text_size = density.text_size();
         let on_select = self.on_select.clone();

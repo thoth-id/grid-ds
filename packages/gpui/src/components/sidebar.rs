@@ -91,7 +91,7 @@ impl RenderOnce for SidebarItem {
         let theme = cx.theme();
         let (colors, density) = (&theme.colors, theme.density);
         let (ink, hover, pressed) = (colors.ink, colors.surface_hover, colors.surface_pressed);
-        let shows_focus = focus.is_focused(window) && window.last_input_was_keyboard();
+        let shows_focus = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
         let (href, on_click) = (self.href.clone(), self.on_click);
         let is_link = href.is_some();
 

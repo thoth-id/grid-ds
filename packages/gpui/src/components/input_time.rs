@@ -316,7 +316,7 @@ impl RenderOnce for InputTime {
                 column: 0,
                 rows: [hour_row, minute_row],
             });
-            let show_focus = panel_focus.is_focused(window) && window.last_input_was_keyboard();
+            let show_focus = panel_focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
             let (active_column, rows) = {
                 let nav = nav.read(cx);
 

@@ -213,7 +213,7 @@ fn button(
         .read(cx)
         .clone();
     let colors = cx.theme().colors.clone();
-    let shows_focus = !is_disabled && focus.is_focused(window) && window.last_input_was_keyboard();
+    let shows_focus = !is_disabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
     let (is_on, is_record, is_switch) = match &cell.action {
         Action::Switch { is_on, is_record, .. } => (*is_on, *is_record, true),
         Action::Press(_) => (false, false, false),

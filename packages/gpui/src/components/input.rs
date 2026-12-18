@@ -1050,7 +1050,7 @@ impl AffixButton {
         let shows_focus = self.focusable
             && !disabled
             && focus.is_focused(window)
-            && window.last_input_was_keyboard();
+            && crate::shared::keyboard_focus(window, cx);
         let release = self.on_release;
 
         div()

@@ -78,7 +78,7 @@ impl RenderOnce for Carousel {
             .read(cx)
             .clone();
         let colors = cx.theme().colors.clone();
-        let shows_focus = focus.is_focused(window) && window.last_input_was_keyboard();
+        let shows_focus = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
         let count = self.slides.len();
         let track_width = scroll.bounds().size.width;
         let slide = match self.slide_width {

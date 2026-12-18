@@ -82,7 +82,7 @@ impl RenderOnce for InputSwitch {
         let theme = cx.theme();
         let (colors, density) = (&theme.colors, theme.density);
         let shows_focus =
-            !self.disabled && focus.is_focused(window) && window.last_input_was_keyboard();
+            !self.disabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
         let (track, edge, thumb) = if self.checked && self.locked {
             (colors.surface, colors.line_strong, colors.ink)
         } else if self.checked {

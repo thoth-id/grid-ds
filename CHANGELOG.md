@@ -14,6 +14,7 @@ Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep
 
 ### Fixed
 
+- `grid-gpui`: a layer that is open when the window starts (`default_open`) shows the focus ring on its focused element before any input, like React. A mouse press or move hides it.
 - `List` rows with `icon` keep the icon in a 20px slot, so text lines up across rows.
 - A disabled `Accordion` item looks disabled.
 - A disabled `Transport` dims its time readout.

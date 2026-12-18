@@ -325,7 +325,7 @@ fn icon_button(
         .read(cx)
         .clone();
     let colors = cx.theme().colors.clone();
-    let shows_focus = focus.is_focused(window) && window.last_input_was_keyboard();
+    let shows_focus = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
     let is_on = pressed == Some(true);
     let is_switch = pressed.is_some();
     let (hover, active) = (colors.surface_hover, colors.surface_pressed);

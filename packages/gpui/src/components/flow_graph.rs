@@ -528,7 +528,7 @@ impl RenderOnce for FlowGraph {
                 let focus = handles[flat_index].clone();
                 let is_on = selected.as_ref() == Some(&node.id);
                 let is_dim = path.as_ref().is_some_and(|path| !path.nodes.contains(node.id.as_ref()));
-                let has_ring = shows_focus(&focus, true, window);
+                let has_ring = shows_focus(&focus, true, window, cx);
                 let feeders: Vec<&str> = self
                     .edges
                     .iter()

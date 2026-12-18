@@ -343,7 +343,7 @@ impl RenderOnce for LogView {
             .max(cx.text(Text::LogViewLevel).chars().count());
         let time_width = column_width(time_chars, mono_size);
         let level_width = column_width(level_chars, mono_size);
-        let shows_focus = focus.is_focused(window) && window.last_input_was_keyboard();
+        let shows_focus = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
         let label = self.label.unwrap_or_else(|| cx.text(Text::LogViewLabel));
 
         let header = div()

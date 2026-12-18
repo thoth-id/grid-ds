@@ -52,7 +52,7 @@ impl RenderOnce for Link {
         let colors = cx.theme().colors.clone();
         let interactive = self.href.is_some() || self.on_click.is_some();
         let shows_focus =
-            interactive && focus.is_focused(window) && window.last_input_was_keyboard();
+            interactive && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
         let (href, on_click) = (self.href, self.on_click);
 
         div()

@@ -285,7 +285,7 @@ impl RenderOnce for Resizable {
                     })
                     .read(cx)
                     .clone();
-                let shows_focus = focus.is_focused(window) && window.last_input_was_keyboard();
+                let shows_focus = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
                 let is_active = active == Some(handle) || state.read(cx).hovered == Some(handle);
                 let line = if shows_focus {
                     colors.focus

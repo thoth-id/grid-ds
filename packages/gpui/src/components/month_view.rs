@@ -57,7 +57,7 @@ pub(crate) fn chip(
     };
     let hover = colors.surface_pressed;
     let is_neutral = !matches!(tone, Tone::Warning | Tone::Danger);
-    let shows_focus = focus.is_focused(window) && window.last_input_was_keyboard();
+    let shows_focus = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
 
     div()
         .id(id)
@@ -325,7 +325,7 @@ impl RenderOnce for MonthView {
                     let is_roving = day == roving;
                     let is_today = day == today;
                     let handle = handles[&day].clone();
-                    let shows_focus = handle.is_focused(window) && window.last_input_was_keyboard();
+                    let shows_focus = handle.is_focused(window) && crate::shared::keyboard_focus(window, cx);
                     let count = day_events.len();
                     let count_label = if count > 0 {
                         format!(", {}", cx.text_count(Text::ScheduleEvents, count))
@@ -374,7 +374,7 @@ impl RenderOnce for MonthView {
                             .use_keyed_state((self.id.clone(), format!("more-focus-{day}")), cx, |_, cx| cx.focus_handle())
                             .read(cx)
                             .clone();
-                        let shows_focus = focus.is_focused(window) && window.last_input_was_keyboard();
+                        let shows_focus = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
                         let (hover, ink) = (colors.surface_hover, colors.ink);
                         let trigger = div()
                             .id((self.id.clone(), format!("more-{day}")))

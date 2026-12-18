@@ -136,7 +136,7 @@ impl RenderOnce for Accordion {
                 let theme = cx.theme();
                 let (colors, density) = (&theme.colors, theme.density);
                 let shows_focus =
-                    !item.disabled && focus.is_focused(window) && window.last_input_was_keyboard();
+                    !item.disabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
                 let on_change = self.on_value_change.clone();
                 let (current, multiple, value) = (self.value.clone(), self.multiple, item.value);
                 let hover = colors.surface_hover;

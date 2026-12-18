@@ -410,7 +410,7 @@ impl RenderOnce for NavigationMenu {
         let theme = cx.theme();
         let colors = theme.colors.clone();
         let density = theme.density;
-        let keyboard = window.last_input_was_keyboard();
+        let keyboard = crate::shared::keyboard_focus(window, cx);
 
         let cells = self
             .items
@@ -616,7 +616,7 @@ fn panel(
     let density = theme.density;
     let focus = menu.panels[index].clone();
     let active = menu.state.read(cx).active;
-    let shows_focus = focus.contains_focused(window, cx) && window.last_input_was_keyboard();
+    let shows_focus = focus.contains_focused(window, cx) && crate::shared::keyboard_focus(window, cx);
     let links = Rc::new(links);
     let total = links.len();
     let columns = columns.max(1);

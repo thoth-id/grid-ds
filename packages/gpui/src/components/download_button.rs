@@ -240,7 +240,7 @@ impl RenderOnce for DownloadButton {
         let metrics = Metrics::new(self.size, cx);
         let colors = cx.theme().colors.clone();
         let paint = ButtonPaint::new(self.variant, self.tone, &colors);
-        let shows_focus = is_enabled && focus.is_focused(window) && window.last_input_was_keyboard();
+        let shows_focus = is_enabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
         let progress = self.progress.filter(|_| is_working);
         let label = match (status, progress) {
             (Status::Done, _) => cx.text(Text::DownloadDone),

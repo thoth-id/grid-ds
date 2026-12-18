@@ -276,7 +276,7 @@ impl RenderOnce for AppShell {
             .as_ref()
             .and_then(|aside| aside.label.clone())
             .unwrap_or_else(|| cx.text(Text::AppShellAside));
-        let shows_skip = skip_focus.is_focused(window) && window.last_input_was_keyboard();
+        let shows_skip = skip_focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
 
         let mut sidebar = Sidebar::new((self.id.clone(), "sidebar")).sections(self.sections);
 

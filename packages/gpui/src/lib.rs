@@ -18,6 +18,7 @@ pub mod tokens;
 pub use components::{ActionTone, Size, Tone};
 pub use density::Density;
 pub use icon_name::IconName;
+pub use shared::keyboard_focus;
 pub use strings::{ActiveStrings, Language, Strings};
 pub use styled::StyledExt;
 pub use text::Text;

@@ -701,7 +701,7 @@ fn row(
     let theme = cx.theme().clone();
     let colors = &theme.colors;
     let focus = handles.items[position].clone();
-    let shows_focus = focus.is_focused(window) && window.last_input_was_keyboard();
+    let shows_focus = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
     let (border, tile, icon_color) = tone_colors(item.tone, colors);
     let marker = if item.tone == Tone::Neutral { colors.ink } else { icon_color };
     let ago = moments::ago_text(&moments::ago(item.time, now, offset, language), language);

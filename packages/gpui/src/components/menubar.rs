@@ -239,7 +239,7 @@ impl RenderOnce for Menubar {
         let theme = cx.theme();
         let colors = theme.colors.clone();
         let density = theme.density;
-        let keyboard = window.last_input_was_keyboard();
+        let keyboard = crate::shared::keyboard_focus(window, cx);
 
         let cells = self
             .menus

@@ -373,7 +373,7 @@ impl RenderOnce for Calendar {
         let focus_date = state.read(cx).focus;
         let theme = cx.theme();
         let colors = theme.colors.clone();
-        let shows_ring = focus.is_focused(window) && window.last_input_was_keyboard();
+        let shows_ring = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
         let (min, max, week_start) = (self.min, self.max, self.week_start);
         let blocked = move |date: Date| min.is_some_and(|min| date < min) || max.is_some_and(|max| date > max);
         let pick: Rc<dyn Fn(Date, &mut Window, &mut App)> = {

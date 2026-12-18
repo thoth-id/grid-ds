@@ -245,7 +245,7 @@ impl RenderOnce for MenuPanel {
         let colors = theme.colors.clone();
         let density = theme.density;
         let active = nav.read(cx).active;
-        let shows_focus = self.focus.contains_focused(window, cx) && window.last_input_was_keyboard();
+        let shows_focus = self.focus.contains_focused(window, cx) && crate::shared::keyboard_focus(window, cx);
         let on_dismiss = self.on_dismiss.clone();
 
         let rows = self.items.iter().enumerate().map(|(index, item)| match item.kind {

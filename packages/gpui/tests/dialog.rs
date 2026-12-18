@@ -3,6 +3,7 @@ use gpui::{
     VisualTestContext, Window, div, point, prelude::*, px,
 };
 use gpui_base::Root;
+use std::{cell::Cell, rc::Rc};
 use grid_gpui::{
     Appearance, Button, Density, Dialog, DialogContent, DialogDescription, DialogFooter,
     DialogHeader, DialogTitle, OpenHandle, Theme, close_dialog,
@@ -322,4 +323,47 @@ fn a_dialog_open_by_default_takes_focus_like_one_that_was_opened(cx: &mut TestAp
     cx.update(|window, cx| {
         assert!(window.focused(cx).is_none(), "escape closed the layer that held the focus");
     });
+}
+
+struct Listening {
+    keys: Rc<Cell<usize>>,
+    ring: Rc<Cell<bool>>,
+}
+
+impl Render for Listening {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.ring.set(grid_gpui::keyboard_focus(window, cx));
+        let keys = self.keys.clone();
+        div()
+            .size_full()
+            .on_key_down(move |_, _, _| keys.set(keys.get() + 1))
+            .child(Button::new("plain", "Plain"))
+    }
+}
+
+#[gpui::test]
+fn the_focus_ring_shows_until_the_first_mouse_input_without_sending_keys(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
+    });
+    let keys = Rc::new(Cell::new(0));
+    let ring = Rc::new(Cell::new(false));
+    let view = (keys.clone(), ring.clone());
+    let window = cx.add_window(move |window, cx| {
+        let (keys, ring) = view;
+        Root::new(cx.new(|_| Listening { keys, ring }), window, cx)
+    });
+    let cx = VisualTestContext::from_window(window.into(), cx).into_mut();
+
+    settle(cx);
+    assert!(ring.get(), "the ring shows at start");
+    assert_eq!(keys.get(), 0, "no key event reaches the app at start");
+
+    cx.simulate_mouse_move(point(px(5.0), px(5.0)), None, Modifiers::default());
+    settle(cx);
+    assert!(!ring.get(), "a mouse move hides it, like GPUI's own rule");
+    assert_eq!(keys.get(), 0);
+
+    press(cx, "tab");
+    assert!(ring.get(), "a key press brings it back");
 }

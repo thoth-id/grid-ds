@@ -133,7 +133,7 @@ impl RenderOnce for Stepper {
                         .clone()
                 });
                 let shows_focus = focus.as_ref().is_some_and(|focus| {
-                    focus.is_focused(window) && window.last_input_was_keyboard()
+                    focus.is_focused(window) && crate::shared::keyboard_focus(window, cx)
                 });
                 let status = match state {
                     State::Complete => Some(cx.text(Text::StepperComplete)),

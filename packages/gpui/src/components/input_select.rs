@@ -125,7 +125,7 @@ impl RenderOnce for InputSelect {
                 .unwrap_or(0);
             let nav = window.use_keyed_state((self.id.clone(), "nav"), cx, |_, _| Nav { active: start });
             let active = nav.read(cx).active.min(items.len().saturating_sub(1));
-            let show_focus = panel_focus.is_focused(window) && window.last_input_was_keyboard();
+            let show_focus = panel_focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
             let on_change = self.on_value_change.clone();
             let choose = {
                 let (layer, items, current) = (layer.clone(), items.clone(), self.value.clone());

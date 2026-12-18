@@ -213,7 +213,7 @@ impl RenderOnce for Knob {
             .read(cx)
             .clone();
         let focus = focus.tab_stop(is_enabled);
-        let shows = shows_focus(&focus, is_enabled, window);
+        let shows = shows_focus(&focus, is_enabled, window, cx);
         let shown: SharedString = match &self.format {
             Some(format) => format(value),
             None => format!("{value}").into(),

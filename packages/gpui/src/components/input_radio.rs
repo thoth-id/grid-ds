@@ -133,7 +133,7 @@ impl RenderOnce for InputRadio {
                 let is_disabled = option.disabled || self.disabled;
                 let is_checked = Some(&option.value) == self.value.as_ref();
                 let shows_focus =
-                    !is_disabled && focus.is_focused(window) && window.last_input_was_keyboard();
+                    !is_disabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
                 let on_change = self.on_value_change.clone().filter(|_| !self.locked);
                 let value = option.value.clone();
 

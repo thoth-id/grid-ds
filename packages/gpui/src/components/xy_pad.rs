@@ -207,7 +207,7 @@ impl RenderOnce for XyPad {
             .read(cx)
             .clone()
             .tab_stop(is_enabled);
-        let shows = shows_focus(&focus, is_enabled, window);
+        let shows = shows_focus(&focus, is_enabled, window, cx);
         let on_change = self.on_value_change;
         let commit = move |x: f32, y: f32, window: &mut Window, cx: &mut App| {
             let next = XyValue {

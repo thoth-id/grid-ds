@@ -440,7 +440,7 @@ impl RenderOnce for BottomSheet {
             .child(grab_bar)
             .when(multiple, |grab| {
                 let (click, keys) = (sheet.clone(), sheet.clone());
-                let shows_focus = handle_focus.is_focused(window) && window.last_input_was_keyboard();
+                let shows_focus = handle_focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
 
                 grab.role(Role::Button)
                     .aria_label(resize_label)

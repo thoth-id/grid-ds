@@ -527,7 +527,7 @@ impl RenderOnce for InputFile {
         };
         let theme = cx.theme();
         let colors = theme.colors.clone();
-        let (density, shows_ring) = (theme.density, browse_focus.is_focused(window) && window.last_input_was_keyboard());
+        let (density, shows_ring) = (theme.density, browse_focus.is_focused(window) && crate::shared::keyboard_focus(window, cx));
         let browse_label = cx.text(Text::FileInputBrowse);
         let control = if self.button {
             self.compact(&browse_focus, &browse, &clear_all, cx)

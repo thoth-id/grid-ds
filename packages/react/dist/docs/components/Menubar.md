@@ -25,7 +25,7 @@ Row of menus such as File, Edit and View for desktop-style apps. It reuses the `
 - `menus`: `{label, items, value?}`. `value` is a stable id and defaults to the index as a string. `items` take `{label, onSelect?, icon?, shortcut?, tone?, disabled?}`, `{type: 'separator'}` or `{type: 'label', label}`. Shortcuts show on the right in mono text.
 - `label` names the bar. `defaultValue` is the `value` of a menu that starts open. To keep the state in your app pass `value` (a menu's `value`, or `null` for none) with `onValueChange(value)`, which runs when the user opens, switches or closes a menu.
 - Click opens a menu; while one is open, hovering another name switches to it. Click outside or Esc closes.
-- Keyboard: Left and Right move between names, and between open menus; Down, Up, Enter or Space opens a menu on its first or last item; arrows, Home and End move inside it; Esc closes and returns focus to the name.
+- Keyboard: Left and Right move between names, and between open menus; Down, Up, Enter or Space opens a menu on its first or last item; arrows, Home and End move inside it; typing letters jumps to the next enabled item whose label starts with them (case-insensitive, wraps, resets after 700ms); Esc closes and returns focus to the name.
 - Only the first name is in the tab order.
 
 Do: keep top-level names to one word and under seven menus.

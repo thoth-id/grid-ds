@@ -8477,6 +8477,8 @@ const CommandDialog = React.forwardRef(CommandDialogField);
 const CommandExport = Object.assign(Command, { Empty: CommandEmpty });
 // packages/react/src/shared/menu.ts
 const MENU_ITEM = "[role=\"menuitem\"]:not([aria-disabled=\"true\"])";
+const MENU_AHEAD_MS = 700;
+const MENU_CHAR = /^[^\s\p{Cc}]$/u;
 function renderMenuAction(item, index, onClose) {
 	function onClick() {
 		var _item$onSelect;
@@ -8509,6 +8511,10 @@ function renderMenuItem(item, index, onClose) {
 function Menu(props) {
 	const { autoFocus, className, items, label, style, onClose } = props;
 	const rootRef = useRef(null);
+	const aheadRef = useRef({
+		at: 0,
+		text: ""
+	});
 	useEffect(() => {
 		if (!autoFocus || !rootRef.current) return;
 		const first = rootRef.current.querySelector(MENU_ITEM);
@@ -8546,6 +8552,22 @@ function Menu(props) {
 		if (next) {
 			event.preventDefault();
 			next.focus();
+			return;
+		}
+		if (!MENU_CHAR.test(key) || event.ctrlKey || event.metaKey || count === 0) return;
+		event.preventDefault();
+		const now = Date.now();
+		const ahead = aheadRef.current;
+		ahead.text = (now - ahead.at > MENU_AHEAD_MS ? "" : ahead.text) + key.toLowerCase();
+		ahead.at = now;
+		const start = ahead.text.length === 1 ? index + 1 : Math.max(index, 0);
+		for (let offset = 0; offset < count; offset++) {
+			var _candidate$querySelec, _candidate$querySelec2;
+			const candidate = elements[(start + offset) % count];
+			if (((_candidate$querySelec = (_candidate$querySelec2 = candidate.querySelector(".gds-menu-text")) === null || _candidate$querySelec2 === void 0 ? void 0 : _candidate$querySelec2.textContent) !== null && _candidate$querySelec !== void 0 ? _candidate$querySelec : "").toLowerCase().startsWith(ahead.text)) {
+				candidate.focus();
+				break;
+			}
 		}
 	}
 	return h("div", {

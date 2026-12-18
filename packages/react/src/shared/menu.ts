@@ -40,6 +40,8 @@ export interface MenuProps {
 }
 
 const MENU_ITEM = '[role="menuitem"]:not([aria-disabled="true"])'
+const MENU_AHEAD_MS = 700
+const MENU_CHAR = /^[^\s\p{Cc}]$/u
 
 function renderMenuAction(
   item: MenuAction,
@@ -106,6 +108,7 @@ function Menu(props: MenuProps): ReactElement {
     onClose
   } = props
   const rootRef = useRef<HTMLDivElement>(null)
+  const aheadRef = useRef({ at: 0, text: '' })
 
   useEffect(() => {
     if (!autoFocus || !rootRef.current) {
@@ -161,6 +164,33 @@ function Menu(props: MenuProps): ReactElement {
     if (next) {
       event.preventDefault()
       next.focus()
+
+      return
+    }
+
+    if (!MENU_CHAR.test(key) || event.ctrlKey || event.metaKey || count === 0) {
+      return
+    }
+
+    event.preventDefault()
+
+    const now = Date.now()
+    const ahead = aheadRef.current
+
+    ahead.text = (now - ahead.at > MENU_AHEAD_MS ? '' : ahead.text) + key.toLowerCase()
+    ahead.at = now
+
+    const start = ahead.text.length === 1 ? index + 1 : Math.max(index, 0)
+
+    for (let offset = 0; offset < count; offset++) {
+      const candidate = elements[(start + offset) % count]
+      const text = candidate.querySelector('.gds-menu-text')?.textContent ?? ''
+
+      if (text.toLowerCase().startsWith(ahead.text)) {
+        candidate.focus()
+
+        break
+      }
     }
   }
 

@@ -225,6 +225,8 @@ Right-click menu over an area, using the same items as `DropdownMenu`.
 
 - `children`: the area. `items`: same shape as `DropdownMenu`. `label` for screen readers. `defaultPosition` `{x, y}` opens it on the first render (previews).
 
+Keyboard: arrows, Home, End move; typing letters jumps to the next enabled item whose label starts with them (case-insensitive, wraps, resets after 700ms); Esc closes.
+
 Do: offer the same actions somewhere visible too; right-click is hidden on touch.
 Don't: put actions only here.
 
@@ -301,7 +303,7 @@ Button that opens a list of actions.
 
 - `label` (button text) or `icon` with `aria-label` for an icon-only trigger. `variant`, `tone`, `size`, `align` (`start` or `end`).
 - `items`: `{label, onSelect?, icon?, shortcut?, tone?, disabled?}`, `{type: 'separator'}` or `{type: 'label', label}`.
-- Keyboard: Enter, Space or Down opens it; arrows, Home, End move; Esc closes and returns focus.
+- Keyboard: Enter, Space or Down opens it; arrows, Home, End move; typing letters jumps to the next enabled item whose label starts with them (case-insensitive, wraps, resets after 700ms); Esc closes and returns focus.
 - `defaultOpen` starts it open. `open` with `onOpen` and `onClose` controls it; they run when the user asks, not when `open` changes from outside. A ref gives `open()` and `close()` too; `ref.open()` moves focus into the menu. When the menu closes with focus inside it, focus returns to the button.
 
 Do: put destructive items last, after a separator.
@@ -3350,7 +3352,7 @@ Row of menus such as File, Edit and View for desktop-style apps. It reuses the `
 - `menus`: `{label, items, value?}`. `value` is a stable id and defaults to the index as a string. `items` take `{label, onSelect?, icon?, shortcut?, tone?, disabled?}`, `{type: 'separator'}` or `{type: 'label', label}`. Shortcuts show on the right in mono text.
 - `label` names the bar. `defaultValue` is the `value` of a menu that starts open. To keep the state in your app pass `value` (a menu's `value`, or `null` for none) with `onValueChange(value)`, which runs when the user opens, switches or closes a menu.
 - Click opens a menu; while one is open, hovering another name switches to it. Click outside or Esc closes.
-- Keyboard: Left and Right move between names, and between open menus; Down, Up, Enter or Space opens a menu on its first or last item; arrows, Home and End move inside it; Esc closes and returns focus to the name.
+- Keyboard: Left and Right move between names, and between open menus; Down, Up, Enter or Space opens a menu on its first or last item; arrows, Home and End move inside it; typing letters jumps to the next enabled item whose label starts with them (case-insensitive, wraps, resets after 700ms); Esc closes and returns focus to the name.
 - Only the first name is in the tab order.
 
 Do: keep top-level names to one word and under seven menus.

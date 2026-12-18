@@ -355,6 +355,40 @@ window.__tests['dropdownMenuControlled'] = async function () {
   return out;
 };
 
+window.__tests['menuTypeahead'] = async function () {
+  var k = overlaysKit(frame('DropdownMenu')), d = k.d, h = k.h, G = k.G, w = k.w, out = {};
+  var m = k.mount(h('div', { id: 'ta-app' }, h(G.DropdownMenu, {
+    defaultOpen: true, label: 'Actions',
+    items: [{ label: 'Apple' }, { type: 'label', label: 'Group' }, { label: 'Avocado', disabled: true }, { label: 'Banana' }, { type: 'separator' }, { label: 'Apricot' }, { label: 'Cherry' }]
+  })));
+  await k.wait(150);
+  var menu = function () { return d.querySelector('#ta-app [role=menu]'); };
+  var cur = function () { return d.activeElement && d.activeElement.textContent; };
+  function press(ch, extra) {
+    var e = new w.KeyboardEvent('keydown', Object.assign({ key: ch, bubbles: true, cancelable: true }, extra));
+    d.activeElement.dispatchEvent(e);
+    return e;
+  }
+  function reset() { return k.wait(750); }
+  menu().querySelector('[role=menuitem]').focus();
+  out.startsOnFirst = cur() === 'Apple';
+  press('b'); out.movesToMatch = cur() === 'Banana';
+  await reset(); press('C'); out.caseInsensitive = cur() === 'Cherry';
+  await reset(); press('c'); out.sameLetterWraps = cur() === 'Cherry';
+  await reset(); press('a'); out.repeatedLetterCycles = cur() === 'Apple';
+  await reset(); press('a'); out.skipsDisabled = cur() === 'Apricot';
+  await reset(); press('a'); press('v'); out.noMatchStays = cur() === 'Apple';
+  await reset(); press('a'); press('p'); press('p'); out.prefixGrows = cur() === 'Apple';
+  await reset(); press('g'); out.skipsLabels = cur() === 'Apple';
+  await reset(); press('b'); await k.wait(300); press('a'); out.bufferKeptWithin700 = cur() === 'Banana';
+  await reset(); press('c', { ctrlKey: true }); out.ctrlIgnored = cur() === 'Banana';
+  press('c', { metaKey: true }); out.metaIgnored = cur() === 'Banana';
+  out.spaceIgnored = !press(' ').defaultPrevented;
+  out.menuStaysOpen = !!menu();
+  m.unmount();
+  return out;
+};
+
 window.__tests['tooltipControlled'] = async function () {
   var k = overlaysKit(frame('Tooltip')), d = k.d, h = k.h, G = k.G, out = {};
   var calls = [], setOpen;

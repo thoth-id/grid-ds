@@ -8,6 +8,8 @@ Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep
 
 - `grid-gpui`, a Rust crate for GPUI in `packages/gpui/`, with the theme, the three densities and every component except `InstallPrompt` and `NotificationPrompt`. `packages/gpui/README.md` lists the differences from React.
 
+- `DropdownMenu`, `ContextMenu` and `Menubar` menus have typeahead, like `grid-gpui`: typing letters moves to the next enabled item whose label starts with them.
+
 ### Changed
 
 - `Prose` italics and bold `CodeEditor` lines use the real IBM Plex Sans 400 italic and IBM Plex Mono 600 faces, no longer synthesized by the browser.

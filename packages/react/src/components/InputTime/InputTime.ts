@@ -57,7 +57,9 @@ function getInputTimeSibling(element: Element, isDown: boolean): Element | null 
 
 function scrollInputTimeColumns(popover: HTMLDivElement): void {
   for (const column of popover.querySelectorAll<HTMLElement>('.gds-time-col')) {
+    // Without a value, show the first time inside min and max, as the GPUI field does.
     const selected = column.querySelector<HTMLElement>('[aria-pressed="true"]')
+      || column.querySelector<HTMLElement>('.gds-time-opt:not(:disabled)')
     const header = column.querySelector<HTMLElement>('.gds-time-head')
 
     if (!selected || !header) {

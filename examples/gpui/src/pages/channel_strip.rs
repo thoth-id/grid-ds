@@ -5,8 +5,8 @@ use grid_gpui::ChannelStrip;
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     bench(
-        |page, handle, _, _| {
-            let l = levels(5);
+        |page, handle, window, _| {
+            let l = levels(5, 1.2, window);
             let channels = [
                 ("Voice", "voice", [l[0] - 4.0; 2], -4.0, 0.0, false),
                 ("Guitar", "guitar", [l[1], l[2]], -10.0, 0.0, false),

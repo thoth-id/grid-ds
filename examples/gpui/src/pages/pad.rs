@@ -46,7 +46,7 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
                 })
                 .flex()
                 .flex_col()
-                .gap(tokens::SPACE_6)
+                .gap(tokens::SPACE_4)
                 .child(
                     div()
                         .child(caption(

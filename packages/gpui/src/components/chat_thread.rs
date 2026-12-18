@@ -3,7 +3,7 @@ use super::chat_message::{ChatAttachment, ChatMessage, ChatStatus};
 use super::icon_button::IconButton;
 use crate::core::moments;
 use crate::icon_name::IconName;
-use crate::shared::{after_draw, focus_ring, scrollbar};
+use crate::shared::{after_draw, focus_ring, settling_scrollbar};
 use crate::strings::{ActiveStrings, Strings};
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -12,7 +12,6 @@ use gpui::{
     AnyElement, App, ElementId, FollowMode, IntoElement, ListAlignment, ListOffset, ListState,
     ParentElement, Pixels, RenderOnce, Role, SharedString, Window, div, list, prelude::*, px,
 };
-use gpui_base::ScrollbarAxis;
 use std::cell::Cell;
 use std::rc::Rc;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -591,7 +590,7 @@ impl RenderOnce for ChatThread {
         let key_focus = focus.clone();
         let shows_focus = focus.is_focused(window) && window.last_input_was_keyboard();
         let label = self.label.unwrap_or_else(|| cx.text(Text::ExtrasChatMessages));
-        let bar = scrollbar(&list_state, ScrollbarAxis::Vertical, cx);
+        let bar = settling_scrollbar(&self.id, &list_state, window, cx);
         let has_messages = !entries.is_empty();
         let empty = (!has_messages).then(|| {
             let footer = self.footer.clone().map(|footer| footer(window, cx));

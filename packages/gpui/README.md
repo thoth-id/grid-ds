@@ -87,7 +87,7 @@ fn main() {
 - Colours and open or closed states change at once, without transitions.
 - The focus ring hides when the mouse moves, because GPUI then stops reporting keyboard use.
 - GPUI has no live regions, so screen readers may not read toasts, new chat messages and other announcements.
-- Letter spacing of `h1` and `display` is not applied: GPUI 0.3 has no such style. Italic text is upright and bold code is medium, because the crate has no font files for them.
+- Letter spacing of `h1` and `display` is not applied: GPUI 0.3 has no such style.
 - The app sorts `Table` rows and keeps the order of `Sortable` and `Kanban` in their callbacks.
 - `Sortable` and `Kanban` scroll while dragging only when they have `.max_height(...)` or `.scroll_with(...)`.
 - `DownloadButton` does not fetch a URL: the app returns the bytes or does the work.

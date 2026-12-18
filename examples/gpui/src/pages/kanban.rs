@@ -6,8 +6,8 @@ use grid_gpui::{
 #[derive(Clone)]
 struct Card {
     id: String,
-    title: &'static str,
-    code: &'static str,
+    title: String,
+    code: String,
     tag: &'static str,
     who: &'static str,
 }
@@ -15,8 +15,8 @@ struct Card {
 fn card(id: &str, title: &'static str, code: &'static str, tag: &'static str, who: &'static str) -> Card {
     Card {
         id: id.to_string(),
-        title,
-        code,
+        title: title.to_string(),
+        code: code.to_string(),
         tag,
         who,
     }
@@ -66,10 +66,10 @@ impl Render for Page {
         let (page, adder) = (cx.entity(), cx.entity());
         let muted = cx.theme().colors.ink_muted;
 
-        div().max_w(px(900.0)).child(
+        div().child(
             Kanban::new("board", |card: &Card| card.id.clone().into())
                 .columns(self.columns.clone())
-                .card_label(|card| card.title.into())
+                .card_label(|card| card.title.clone().into())
                 .on_columns_change(move |columns, _, _, cx| {
                     page.update(cx, |page, cx| {
                         page.columns = columns;
@@ -81,7 +81,7 @@ impl Render for Page {
                         .flex()
                         .flex_col()
                         .gap(tokens::SPACE_2)
-                        .child(card.title)
+                        .child(card.title.clone())
                         .child(
                             div()
                                 .flex()
@@ -98,7 +98,7 @@ impl Render for Page {
                                                 .font_family(tokens::FONT_MONO)
                                                 .text_size(px(12.0))
                                                 .text_color(muted)
-                                                .child(card.code),
+                                                .child(card.code.clone()),
                                         )
                                         .child(Badge::new(card.tag).tone(Tone::Neutral)),
                                 )
@@ -124,8 +124,8 @@ impl Render for Page {
                                 {
                                     column.items.push(Card {
                                         id: format!("n{number}"),
-                                        title: "New card",
-                                        code: "REL-150",
+                                        title: format!("New card {number}"),
+                                        code: format!("REL-{}", 150 + number),
                                         tag: "Web",
                                         who: "Rafael Lima",
                                     });

@@ -7,7 +7,7 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
 }
 
 fn render(_window: &mut Window, cx: &mut App) -> Div {
-    let line = cx.theme().colors.line_strong;
+    let (line, danger) = (cx.theme().colors.line_strong, cx.theme().colors.danger);
     let box_ = || div().h(px(36.0)).border_1().border_color(line);
 
     column()
@@ -25,7 +25,8 @@ fn render(_window: &mut Window, cx: &mut App) -> Div {
                 .label("With an error")
                 .hint("Replaced by the error.")
                 .error("A project with this name already exists.")
-                .child(box_()),
+                // A control marks itself invalid; Field only places the message.
+                .child(box_().border_color(danger)),
         )
         .child(Field::new().child(box_()).hint("Without a label."))
 }

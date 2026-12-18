@@ -1,4 +1,3 @@
-use super::column;
 use gpui::{AnyView, App, Div, Window, div, prelude::*, px};
 use grid_gpui::{IconName, Timeline, TimelineItem, TimelineStatus, StyledExt, tokens};
 
@@ -37,11 +36,15 @@ fn render(_window: &mut Window, _cx: &mut App) -> Div {
     let heading = |text: &'static str| div().pb(px(16.0)).text_style(tokens::TEXT_H3).child(text);
 
     div().flex().gap(px(32.0)).max_w(px(900.0)).children([
-        column()
+        div()
+            .flex()
+            .flex_col()
             .flex_1()
             .child(heading("Order PED-4821"))
             .child(Timeline::new("order").label("Order history").items(order()).max_items(3)),
-        column()
+        div()
+            .flex()
+            .flex_col()
             .flex_1()
             .child(heading("Compact"))
             .child(Timeline::new("compact").label("Compact history").compact(true).items(order())),

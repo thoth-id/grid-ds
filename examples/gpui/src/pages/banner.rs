@@ -9,6 +9,7 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
         |_, _| {
             column()
                 .mx(px(-16.0))
+                .mt(px(-16.0))
                 .gap(px(12.0))
                 .child(
                     Banner::new("info")

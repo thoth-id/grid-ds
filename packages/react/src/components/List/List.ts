@@ -91,7 +91,7 @@ function renderRow(row: ListItem & RowParts & { className?: string }, key?: RowI
   const inner = [
     lead && h('span', {
       key: 'l',
-      className: 'gds-li-lead'
+      className: cx('gds-li-lead', !leading && 'gds-li-lead--icon')
     },
       lead
     ),

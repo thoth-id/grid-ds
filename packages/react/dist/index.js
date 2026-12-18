@@ -4114,8 +4114,9 @@ function getSchedLast(item) {
 	return isTimed && isAfterStart && isAtMidnight ? addDays(day, -1) : day;
 }
 function chatTime(date, locale) {
+	const { hour12 } = new Intl.DateTimeFormat(locale, { hour: "numeric" }).resolvedOptions();
 	return date.toLocaleTimeString(locale, {
-		hour: "2-digit",
+		hour: hour12 ? "numeric" : "2-digit",
 		minute: "2-digit"
 	});
 }
@@ -12918,7 +12919,7 @@ function getInputTimeSibling(element, isDown) {
 }
 function scrollInputTimeColumns(popover) {
 	for (const column of popover.querySelectorAll(".gds-time-col")) {
-		const selected = column.querySelector("[aria-pressed=\"true\"]");
+		const selected = column.querySelector("[aria-pressed=\"true\"]") || column.querySelector(".gds-time-opt:not(:disabled)");
 		const header = column.querySelector(".gds-time-head");
 		if (!selected || !header) continue;
 		const headHeight = header.offsetHeight;
@@ -13914,7 +13915,7 @@ function renderRow(row, key) {
 	const inner = [
 		lead && h("span", {
 			key: "l",
-			className: "gds-li-lead"
+			className: cx("gds-li-lead", !leading && "gds-li-lead--icon")
 		}, lead),
 		h("span", {
 			key: "t",
@@ -18508,8 +18509,9 @@ function Transport(props) {
 		size,
 		onPressedChange: onLoopToggle
 	}, renderTransportGlyph("loop")), hasTime && h("output", {
+		"aria-disabled": isDisabled || void 0,
 		"aria-label": t("transport.position"),
-		className: cx("gds-transport-time", `gds-btn--${size}`)
+		className: cx("gds-transport-time", `gds-btn--${size}`, isDisabled && "is-disabled")
 	}, audioTime(time, true, duration))));
 }
 // packages/react/src/components/Tree/Tree.ts

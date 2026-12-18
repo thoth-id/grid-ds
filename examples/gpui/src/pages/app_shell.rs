@@ -10,7 +10,7 @@ use grid_gpui::{
 
 pub fn view(window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|cx| Page {
-        active: "dashboard".into(),
+        active: "Dashboard".into(),
         search: cx.new(|cx| InputState::new(window, cx)),
         tab: "home".into(),
     })
@@ -24,18 +24,13 @@ struct Page {
 }
 
 impl Page {
-    fn item(
-        &self,
-        id: &'static str,
-        label: &'static str,
-        icon: IconName,
-        cx: &mut Context<Self>,
-    ) -> SidebarItem {
-        SidebarItem::new(id, label)
+    /// Selecting an item shows its name in the breadcrumb and the heading, as a page change would.
+    fn item(&self, label: &'static str, icon: IconName, cx: &mut Context<Self>) -> SidebarItem {
+        SidebarItem::new(label.to_lowercase(), label)
             .icon(icon)
-            .active(self.active == id)
+            .active(self.active == label)
             .on_click(cx.listener(move |page, _, _, cx| {
-                page.active = id.into();
+                page.active = label.into();
                 cx.notify();
             }))
     }
@@ -66,18 +61,18 @@ impl Render for Page {
                 .aside_breakpoint(px(700.0))
                 .sections([
                     SidebarSection::new().items([
-                        self.item("dashboard", "Dashboard", IconName::Home, cx),
-                        self.item("orders", "Orders", IconName::Inbox, cx).badge("12"),
-                        self.item("customers", "Customers", IconName::Person, cx),
-                        self.item("reports", "Reports", IconName::BarChart, cx),
+                        self.item("Dashboard", IconName::Home, cx),
+                        self.item("Orders", IconName::Inbox, cx).badge("12"),
+                        self.item("Customers", IconName::Person, cx),
+                        self.item("Reports", IconName::BarChart, cx),
                     ]),
                     SidebarSection::new()
                         .label("Workspace")
-                        .item(self.item("settings", "Settings", IconName::Tune, cx)),
+                        .item(self.item("Settings", IconName::Tune, cx)),
                 ])
                 .breadcrumb([
                     BreadcrumbItem::new("Acme").on_click(|_, _, _| {}),
-                    BreadcrumbItem::new("Dashboard"),
+                    BreadcrumbItem::new(self.active.clone()),
                 ])
                 .child(AppShellHeader::new().child(div().font_weight(FontWeight::SEMIBOLD).child("Acme")))
                 .child(
@@ -99,7 +94,7 @@ impl Render for Page {
                     AppShellContent::new().child(
                         div()
                             .p(tokens::SPACE_6)
-                            .child(div().text_style(tokens::TEXT_H1).child("Dashboard"))
+                            .child(div().text_style(tokens::TEXT_H1).child(self.active.clone()))
                             .child(
                                 div()
                                     .mt(tokens::SPACE_1)

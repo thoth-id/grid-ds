@@ -6,7 +6,7 @@
 <title>Grid gallery</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="../../packages/react/dist/grid.css">
-<style>body{margin:0;background:var(--gds-bg);color:var(--gds-ink)}iframe{display:block;width:100%;height:100%;border:0}</style>
+<style>body{margin:0;background:var(--gds-bg);color:var(--gds-ink)}iframe{display:block;width:100%;flex:1;min-height:0;border:0}</style>
 </head>
 <body>
 <div id="root"></div>
@@ -17,6 +17,7 @@
 <script>
 var G = window.Grid, h = React.createElement;
 var COMPONENTS = '../../packages/react/src/components/';
+var PAGES = 'pages/';
 var THEMES = [{value: 'light', label: 'Light'}, {value: 'dark', label: 'Dark'}];
 var DENSITIES = [{value: 'compact', label: 'Compact'}, {value: 'default', label: 'Default'}, {value: 'comfortable', label: 'Comfortable'}];
 var NAMES = window.GRID_GALLERY.map(function (c) { return c.name; });
@@ -26,7 +27,8 @@ function absolute(path) {
 }
 
 function previewSource(name, theme, density) {
-  return fetch(COMPONENTS + name + '/preview.html').then(function (r) { return r.text(); }).then(function (src) {
+  var folder = window.GRID_GALLERY.filter(function (c) { return c.name === name; })[0].page ? PAGES : COMPONENTS;
+  return fetch(folder + name + '/preview.html').then(function (r) { return r.text(); }).then(function (src) {
     var head = '<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">'
       + '<link rel="stylesheet" href="' + absolute('../../packages/react/dist/grid.css') + '">'
       + '<style>html{background:var(--gds-bg);color:var(--gds-ink)}</style>'
@@ -68,6 +70,23 @@ function Preview(props) {
   return h('iframe', {ref: frame, title: name, srcDoc: srcdoc});
 }
 
+var BADGES = {full: {tone: 'success', suffix: ''}, partial: {tone: 'warning', suffix: ': partial'}, missing: {tone: 'neutral', suffix: ': missing'}};
+
+function SupportRow(props) {
+  var entry = props.entry;
+  var notes = [['React', entry.note && entry.note.react], ['GPUI', entry.note && entry.note.gpui]].filter(function (n) { return n[1]; });
+
+  return h('div', {style: {display: 'flex', flexDirection: 'column', gap: 4, padding: 16}},
+    h('div', {style: {display: 'flex', gap: 8}},
+      ['React', 'GPUI'].map(function (side) {
+        var badge = BADGES[entry[side.toLowerCase()]];
+        return h(G.Badge, {key: side, tone: badge.tone}, side + badge.suffix);
+      })),
+    notes.map(function (n) {
+      return h('div', {key: n[0], style: {color: 'var(--gds-ink-muted)', fontSize: 12}}, n[0] + ': ' + n[1]);
+    }));
+}
+
 function Gallery() {
   var fromHash = decodeURIComponent(location.hash.slice(1));
   var s = React.useState(NAMES.indexOf(fromHash) >= 0 ? fromHash : NAMES[0]);
@@ -92,7 +111,7 @@ function Gallery() {
       last = {label: c.group, items: []};
       sections.push(last);
     }
-    last.items.push({label: c.name, active: c.name === name, onClick: function () { location.hash = c.name; setName(c.name); }});
+    last.items.push({label: c.name, active: c.name === name, badge: c.react === 'missing' ? 'GPUI' : undefined, onClick: function () { location.hash = c.name; setName(c.name); }});
   });
 
   return h(G.AppShell, {
@@ -107,7 +126,12 @@ function Gallery() {
     h(G.AppShell.Actions, null,
       h(G.SegmentedControl, {label: 'Theme', items: THEMES, value: theme, onValueChange: setTheme}),
       h(G.SegmentedControl, {label: 'Density', items: DENSITIES, value: density, onValueChange: setDensity})),
-    h(G.AppShell.Content, null, h(Preview, {name: name, theme: theme, density: density})));
+    h(G.AppShell.Content, null,
+      h('div', {style: {display: 'flex', flexDirection: 'column', height: '100%'}},
+        h(SupportRow, {entry: current}),
+        current.react === 'missing'
+          ? h(G.EmptyState, null, h(G.EmptyState.Title, null, 'Not in React'), h(G.EmptyState.Description, null, current.note.react))
+          : h(Preview, {name: name, theme: theme, density: density}))));
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(h(Gallery));

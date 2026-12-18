@@ -1,6 +1,10 @@
-use gpui::{AnyView, App, Context, IntoElement, Render, Window, div, prelude::*, px};
+use super::is_still;
+use gpui::{
+    AnyView, App, Context, IntoElement, Render, Task, WeakEntity, Window, div, prelude::*, px,
+};
 use grid_gpui::{Button, LogEntry, LogView, Tone};
 use std::rc::Rc;
+use std::time::Duration;
 
 const LINES: [(Tone, &str); 12] = [
     (Tone::Info, "Server listening on http://0.0.0.0:8080 (pid 4120)"),
@@ -31,9 +35,29 @@ fn entry(index: usize) -> LogEntry {
 }
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
-    cx.new(|_| Page {
-        big: (0..10_000).map(entry).collect(),
-        entries: (0..LINES.len()).map(entry).collect(),
+    cx.new(|cx| {
+        // A line a second, like a running server. The task stops when the page closes.
+        let stream = (!is_still()).then(|| {
+            cx.spawn(async move |page: WeakEntity<Page>, cx| {
+                loop {
+                    cx.background_executor().timer(Duration::from_secs(1)).await;
+                    let alive = page.update(cx, |page, cx| {
+                        page.append(200);
+                        cx.notify();
+                    });
+                    if alive.is_err() {
+                        break;
+                    }
+                }
+            })
+        });
+
+        Page {
+            big: (0..10_000).map(entry).collect(),
+            entries: (0..LINES.len()).map(entry).collect(),
+            next: LINES.len(),
+            _stream: stream,
+        }
     })
     .into()
 }
@@ -41,6 +65,20 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
 struct Page {
     big: Rc<[LogEntry]>,
     entries: Rc<[LogEntry]>,
+    next: usize,
+    _stream: Option<Task<()>>,
+}
+
+impl Page {
+    /// Adds the next line and keeps at most `keep` lines.
+    fn append(&mut self, keep: usize) {
+        let mut entries = self.entries.to_vec();
+
+        entries.push(entry(self.next));
+        self.next += 1;
+        let skip = entries.len().saturating_sub(keep);
+        self.entries = entries.split_off(skip).into();
+    }
 }
 
 impl Render for Page {
@@ -59,13 +97,9 @@ impl Render for Page {
                     .show_filter(true)
                     .height(px(340.0)),
             )
-            .child(div().child(Button::new("append", "Add a line").on_click(move |_, _, cx| {
+            .child(div().flex().child(Button::new("append", "Add a line").on_click(move |_, _, cx| {
                 page.update(cx, |page, cx| {
-                    let next = page.entries.len();
-                    let mut entries = page.entries.to_vec();
-
-                    entries.push(entry(next));
-                    page.entries = entries.into();
+                    page.append(usize::MAX);
                     cx.notify();
                 });
             })))

@@ -96,6 +96,10 @@ fn wait(cx: &mut VisualTestContext, millis: u64) {
     settle(cx);
 }
 
+fn focused(cx: &mut VisualTestContext) -> Option<gpui::FocusHandle> {
+    cx.update(|window, cx| window.focused(cx))
+}
+
 fn is_open(handle: &OpenHandle, cx: &mut VisualTestContext) -> bool {
     cx.update(|_, cx| handle.is_open(cx))
 }
@@ -150,4 +154,21 @@ fn a_failed_action_stays_open_and_puts_focus_back_on_cancel(cx: &mut TestAppCont
 
     assert!(!is_open(&handle, cx));
     assert_eq!(runs.get(), 1);
+}
+
+#[gpui::test]
+fn tab_and_shift_tab_cycle_between_cancel_and_the_action(cx: &mut TestAppContext) {
+    let (_, _, cx) = open(cx, false);
+    let cancel = focused(cx);
+
+    press(cx, "tab");
+    let action = focused(cx);
+    assert_ne!(action, cancel);
+    assert!(cx.update(|window, _| window.last_input_was_keyboard()));
+
+    press(cx, "tab");
+    assert_eq!(focused(cx), cancel);
+
+    press(cx, "shift-tab");
+    assert_eq!(focused(cx), action);
 }

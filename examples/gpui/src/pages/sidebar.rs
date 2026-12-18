@@ -37,6 +37,15 @@ impl Page {
     }
 }
 
+impl Page {
+    fn active_title(&self) -> SharedString {
+        let mut title = self.active.to_string();
+
+        title[..1].make_ascii_uppercase();
+        title.into()
+    }
+}
+
 impl Render for Page {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let colors = cx.theme().colors.clone();
@@ -59,7 +68,7 @@ impl Render for Page {
 
         div()
             .flex()
-            .h(px(420.0))
+            .h(px(422.0))
             .border_1()
             .border_color(colors.line)
             .child(sidebar)
@@ -68,7 +77,7 @@ impl Render for Page {
                     .flex_1()
                     .p(tokens::SPACE_6)
                     .text_style(tokens::TEXT_H2)
-                    .child("Dashboard"),
+                    .child(self.active_title()),
             )
     }
 }

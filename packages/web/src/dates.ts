@@ -152,8 +152,11 @@ function getSchedLast(item: SchedItem): Date {
 }
 
 export function chatTime(date: Date, locale?: string): string {
+  // 12h locales write "9:20 AM", 24h ones keep the leading zero ("09:20").
+  const { hour12 } = new Intl.DateTimeFormat(locale, { hour: 'numeric' }).resolvedOptions()
+
   return date.toLocaleTimeString(locale, {
-    hour: '2-digit',
+    hour: hour12 ? 'numeric' : '2-digit',
     minute: '2-digit'
   })
 }

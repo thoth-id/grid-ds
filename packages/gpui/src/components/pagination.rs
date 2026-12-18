@@ -1,7 +1,7 @@
 use super::icon::Icon;
 use crate::core::lists::{PageSlot, page_list};
 use crate::icon_name::IconName;
-use crate::shared::{focus_ring, raised};
+use crate::shared::{focus_ring, raised, raised_ring};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -250,7 +250,7 @@ fn cell(id: (ElementId, String), cell: Cell, window: &mut Window, cx: &mut App) 
             ))
         })
         .when(shows_focus, |button| {
-            button.child(raised(focus_ring(px(1.0), cx)))
+            button.child(raised_ring(focus_ring(px(1.0), cx)))
         })
 }
 

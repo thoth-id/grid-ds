@@ -246,7 +246,7 @@ impl RenderOnce for Timeline {
                 let expanded_state = is_expanded.clone();
 
                 timeline.child(
-                    div().flex().mt(tokens::SPACE_2).ml(px(27.0)).child(
+                    div().flex().mt(tokens::SPACE_2).ml(px(18.0)).child(
                         Button::new((self.id, "more"), more_label)
                             .size(Size::Sm)
                             .variant(ButtonVariant::Ghost)

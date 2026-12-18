@@ -6,7 +6,7 @@ use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
     AnyElement, App, Div, ElementId, FontWeight, ImageSource, IntoElement, ParentElement,
-    Pixels, RenderOnce, SharedString, Window, div, img, prelude::*, px,
+    Pixels, RenderOnce, SharedString, TextRun, Window, div, font, img, prelude::*, px,
 };
 
 enum Span {
@@ -342,6 +342,44 @@ fn spans(
 }
 
 /// Splits text into words that keep their trailing space, so each can wrap alone.
+/// The width of the text on one line, as the browser's max-content width.
+fn text_width(window: &Window, text: &str, weight: FontWeight, mono: bool, size: Pixels) -> Pixels {
+    let mut face = font(if mono { tokens::FONT_MONO } else { tokens::FONT_SANS });
+
+    face.weight = weight;
+
+    let run = TextRun {
+        len: text.len(),
+        font: face,
+        color: gpui::black(),
+        background_color: None,
+        underline: None,
+        strikethrough: None,
+    };
+
+    window
+        .text_system()
+        .shape_line(text.to_string().into(), size, &[run], None)
+        .width
+}
+
+fn inline_width(window: &Window, inline: &Inline, metrics: &Metrics) -> Pixels {
+    let size = metrics.font;
+
+    inline
+        .spans
+        .iter()
+        .map(|span| match span {
+            Span::Text(text) | Span::Emphasis(text) | Span::Link(text, _) => {
+                text_width(window, text, FontWeight::NORMAL, false, size)
+            }
+            Span::Strong(text) => text_width(window, text, FontWeight::SEMIBOLD, false, size),
+            Span::Code(text) => text_width(window, text, FontWeight::NORMAL, true, size - px(1.0)) + px(10.0),
+        })
+        .fold(px(0.0), |total, width| total + width)
+}
+
+/// Splits text into words that keep their trailing space, so each can wrap alone.
 fn words(text: &str, weight: Option<FontWeight>, italic: bool) -> Vec<AnyElement> {
     text.split_inclusive(' ')
         .map(|word| {
@@ -354,6 +392,26 @@ fn words(text: &str, weight: Option<FontWeight>, italic: bool) -> Vec<AnyElement
                 .into_any_element()
         })
         .collect()
+}
+
+/// The bullet of an unordered list: disc, circle, square, sized like the browser's.
+fn bullet(depth: usize, metrics: &Metrics, colors: &tokens::Colors) -> AnyElement {
+    let side = (metrics.font * 0.35).round();
+
+    div()
+        .flex()
+        .items_center()
+        .justify_end()
+        .h(metrics.line)
+        .child(
+            div()
+                .size(side)
+                .border_1()
+                .border_color(colors.ink)
+                .when(depth != 1, |dot| dot.bg(colors.ink))
+                .when(depth < 2, |dot| dot.rounded_full()),
+        )
+        .into_any_element()
 }
 
 fn list(
@@ -373,9 +431,9 @@ fn list(
         .pl(tokens::SPACE_6)
         .children(list.items.into_iter().enumerate().map(|(index, item)| {
             let marker = if ordered {
-                format!("{}.", index + 1)
+                div().child(format!("{}.", index + 1)).into_any_element()
             } else {
-                ["•", "◦", "▪"][depth.min(2)].to_string()
+                bullet(depth, metrics, &colors)
             };
             let item_id: ElementId = (id.clone(), format!("item-{depth}-{index}")).into();
 
@@ -405,7 +463,7 @@ fn list(
 }
 
 impl RenderOnce for Prose {
-    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = cx.theme();
         let (colors, density) = (theme.colors.clone(), theme.density);
         let metrics = metrics(self.size, density);
@@ -456,10 +514,28 @@ impl RenderOnce for Prose {
                     )
                     .into_any_element(),
                 Block::Table(table) => {
-                    let cell = |content: AnyElement, last: bool, header: bool| {
-                        div()
-                            .flex_1()
-                            .min_w_0()
+                    let columns = table.header.len();
+                    let mut widths = vec![px(0.0); columns];
+
+                    for (column, text) in table.header.iter().enumerate() {
+                        widths[column] = text_width(window, text, FontWeight::SEMIBOLD, false, metrics.font);
+                    }
+
+                    for cells in &table.rows {
+                        for (column, inline) in cells.iter().enumerate().take(columns) {
+                            widths[column] = widths[column].max(inline_width(window, inline, &metrics));
+                        }
+                    }
+
+                    // Like an auto table layout: each column starts at its content width and the
+                    // spare width is shared in proportion to it.
+                    let padding = tokens::SPACE_3 * 2.0 + px(1.0);
+                    let widths: Vec<Pixels> = widths.into_iter().map(|width| width.ceil() + padding).collect();
+                    let cell = |content: AnyElement, column: usize, last: bool, header: bool| {
+                        let mut cell = div().flex_shrink(1.0).flex_basis(widths[column]).min_w_0();
+
+                        cell.style().flex_grow = Some(f32::from(widths[column]));
+                        cell
                             .px(tokens::SPACE_3)
                             .py(tokens::SPACE_2)
                             .when(!last, |cell| cell.border_r_1().border_color(colors.line))
@@ -468,13 +544,12 @@ impl RenderOnce for Prose {
                             })
                             .child(content)
                     };
-                    let columns = table.header.len();
                     let row = |cells: Vec<AnyElement>, header: bool, last: bool| {
                         div()
                             .flex()
                             .when(!last, |row| row.border_b_1().border_color(colors.line))
                             .children(cells.into_iter().enumerate().map(|(column, content)| {
-                                cell(content, column + 1 == columns, header)
+                                cell(content, column, column + 1 == columns, header)
                             }))
                     };
                     let rows = table.rows.len();

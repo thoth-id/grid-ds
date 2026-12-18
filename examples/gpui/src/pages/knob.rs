@@ -4,7 +4,7 @@ use gpui::{
     AnyView, App, AppContext, Context, Div, Entity, IntoElement, Render, SharedString, Window, div,
     prelude::*, px,
 };
-use grid_gpui::{Knob, KnobLayout, KnobSize, tokens};
+use grid_gpui::{Knob, KnobLayout, KnobSize};
 use std::collections::HashMap;
 
 /// A page whose controls keep their numbers by name, so each one only needs a key.
@@ -151,13 +151,10 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
                 .child(
                     div()
                         .w_full()
-                        .child(
-                            caption(
-                                "Drag up or down (Shift for fine), scroll, use the arrow keys, or double-click to reset.",
-                                cx,
-                            )
-                            .mt(tokens::SPACE_6),
-                        ),
+                        .child(caption(
+                            "Drag up or down (Shift for fine), scroll, use the arrow keys, or double-click to reset.",
+                            cx,
+                        )),
                 )
         },
         cx,

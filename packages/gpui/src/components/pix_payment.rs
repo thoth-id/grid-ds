@@ -535,7 +535,16 @@ fn code_box(code: &SharedString, size: Pixels, cx: &App) -> Div {
         .text_size(size)
         .line_height(cx.theme().density.line_height())
         .text_align(TextAlign::Left)
-        .child(code.clone())
+        .child(break_anywhere(code))
+}
+
+/// One element per character in a wrapping row, so the line breaks anywhere like CSS
+/// `word-break: break-all`. The code is ASCII, so no glyph is split.
+fn break_anywhere(code: &SharedString) -> Div {
+    div().flex().flex_wrap().children(
+        code.chars()
+            .map(|letter| div().flex_none().whitespace_nowrap().child(letter.to_string())),
+    )
 }
 
 fn steps(title: Div, cx: &App) -> Div {

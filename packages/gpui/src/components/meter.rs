@@ -362,6 +362,8 @@ impl RenderOnce for Meter {
         let value_now = (clamp(top, min, max) * 100.0).round() / 100.0;
         let has_labels = self.labels && is_stereo;
         let label_width = 6.6;
+        // A horizontal row with labels is as tall as the 12px label line, as in the React meter.
+        let row = if has_labels && !is_vertical { thickness.max(12.0) } else { thickness };
         let (width, height) = if is_vertical {
             (
                 channels.len() as f32 * thickness + (channels.len() - 1) as f32,
@@ -370,7 +372,7 @@ impl RenderOnce for Meter {
         } else {
             (
                 length + if has_labels { label_width + 4.0 } else { 0.0 },
-                channels.len() as f32 * thickness + (channels.len() - 1) as f32,
+                channels.len() as f32 * row + (channels.len() - 1) as f32,
             )
         };
         let hold = self.peak_hold.map_or(
@@ -406,11 +408,11 @@ impl RenderOnce for Meter {
                 let mut pen = Pen::new(bounds, window, cx);
 
                 for (channel, &fraction) in fractions.iter().enumerate() {
-                    let step = channel as f32 * (thickness + 1.0);
+                    let step = channel as f32 * (row + 1.0);
                     let (x, y) = if is_vertical {
                         (step, 0.0)
                     } else {
-                        (if has_labels { label_width + 4.0 } else { 0.0 }, step)
+                        (if has_labels { label_width + 4.0 } else { 0.0 }, step + (row - thickness) / 2.0)
                     };
                     let lit = scale.lit(fraction);
                     let mark = has_peak

@@ -1,8 +1,8 @@
 use gpui::{
-    AnyView, App, AppContext, Context, FontWeight, IntoElement, Render, Window, div, prelude::*,
+    AnyView, App, AppContext, Context, IntoElement, Render, Window, div, prelude::*,
     px,
 };
-use grid_gpui::{ActiveTheme, Badge, Sortable, SortableLayout, Tone, tokens};
+use grid_gpui::{ActiveTheme, Badge, Sortable, SortableLayout, StyledExt, Tone, tokens};
 
 #[derive(Clone)]
 struct Task {
@@ -138,9 +138,7 @@ impl Render for Page {
                                 .child(div().text_color(muted).child(widget.label))
                                 .child(
                                     div()
-                                        .text_size(px(24.0))
-                                        .line_height(px(32.0))
-                                        .font_weight(FontWeight::MEDIUM)
+                                        .text_style(tokens::TEXT_H2)
                                         .child(widget.value),
                                 )
                                 .into_any_element()

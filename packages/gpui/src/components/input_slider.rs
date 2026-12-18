@@ -187,11 +187,6 @@ impl RenderOnce for InputSlider {
             .gap(px(6.0))
             .w_full()
             .font_family(tokens::FONT_SANS)
-            .when(self.disabled, |slider| {
-                slider
-                    .opacity(0.45)
-                    .cursor(CursorStyle::OperationNotAllowed)
-            })
             .when(has_head, |slider| {
                 slider.child(
                     div()
@@ -227,6 +222,11 @@ impl RenderOnce for InputSlider {
                     .relative()
                     .w_full()
                     .h(px(20.0))
+                    .when(self.disabled, |slider| {
+                        slider
+                            .opacity(0.45)
+                            .cursor(CursorStyle::OperationNotAllowed)
+                    })
                     .when(!self.disabled && !self.locked, |slider| slider.cursor_pointer())
                     .when(self.locked, |slider| slider.cursor_default())
                     .child(

@@ -2,7 +2,7 @@ use super::icon::Icon;
 use super::spinner::Spinner;
 use super::{ActionTone, Size};
 use crate::icon_name::IconName;
-use crate::shared::{focus_ring, raised};
+use crate::shared::{focus_ring, raised_ring};
 use crate::theme::ActiveTheme;
 use crate::tokens::{self, Colors};
 use gpui::{
@@ -197,7 +197,13 @@ impl RenderOnce for Button {
                 button.cursor(CursorStyle::OperationNotAllowed)
             })
             .when(self.disabled && !self.loading, |button| {
-                button.opacity(0.45)
+                // GPUI fades the fill and the border one by one, so a border the colour of the fill
+                // would show as a darker edge where CSS fades the button as one layer.
+                button
+                    .opacity(0.45)
+                    .when(paint.rest.border == paint.rest.background, |button| {
+                        button.border_color(transparent_black())
+                    })
             })
             .when(self.loading, |button| {
                 button.child(
@@ -215,7 +221,7 @@ impl RenderOnce for Button {
                 button.child(Icon::new(icon))
             })
             .when(shows_focus, |button| {
-                button.child(raised(focus_ring(px(1.0), cx)))
+                button.child(raised_ring(focus_ring(px(1.0), cx)))
             })
             .a11y_disabled(!is_enabled)
     }

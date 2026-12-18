@@ -10,23 +10,25 @@ mod catalog;
 mod pages;
 mod shot;
 
-use catalog::{Entry, GROUPS};
+use catalog::{Entry, GROUPS, Support};
 use gpui::{
     AnyView, App, AppContext, Bounds, Context, Entity, FontWeight, IntoElement, Render, Result,
     Window, WindowBounds, WindowOptions, div, prelude::*, px, size,
 };
 use gpui_base::Root;
 use grid_gpui::{
-    ActiveTheme, AppShell, AppShellActions, AppShellContent, AppShellHeader, Appearance,
-    BreadcrumbItem, Density, InputSearch, InputState, SegmentedControl, SegmentedControlItem,
-    SidebarItem, SidebarSection, StyledExt, Theme, tokens,
+    ActiveTheme, AppShell, AppShellActions, AppShellContent, AppShellHeader, Appearance, Badge,
+    BreadcrumbItem, Density, EmptyState, EmptyStateDescription, EmptyStateTitle, InputSearch,
+    InputState, SegmentedControl, SegmentedControlItem, SidebarItem, SidebarSection, StyledExt,
+    Theme, Tone, tokens,
 };
 use pages::{PAGES, Page};
 
 struct Gallery {
     group: &'static str,
     entry: &'static Entry,
-    view: AnyView,
+    /// None when the entry is missing in GPUI.
+    view: Option<AnyView>,
     search: Entity<InputState>,
 }
 
@@ -39,7 +41,7 @@ impl Gallery {
         Self {
             group,
             entry,
-            view: (page.view)(window, cx),
+            view: Some((page.view)(window, cx)),
             search,
         }
     }
@@ -53,7 +55,7 @@ impl Gallery {
     ) {
         self.group = group;
         self.entry = entry;
-        self.view = (page(entry.page).view)(window, cx);
+        self.view = entry.page.map(|name| (page(name).view)(window, cx));
         cx.notify();
     }
 }
@@ -69,7 +71,7 @@ fn find(name: &str) -> (&'static str, &'static Entry) {
     GROUPS
         .iter()
         .flat_map(|group| group.entries.iter().map(move |entry| (group.name, entry)))
-        .find(|(_, entry)| entry.page == name)
+        .find(|(_, entry)| entry.page == Some(name))
         .unwrap_or_else(|| panic!("no page named {name} in the list"))
 }
 
@@ -82,11 +84,17 @@ impl Render for Gallery {
                 .iter()
                 .filter(|entry| entry.label.to_lowercase().contains(&query))
                 .map(|entry| {
-                    SidebarItem::new(entry.page, entry.label)
-                        .active(entry.page == self.entry.page)
+                    let item = SidebarItem::new(entry.label, entry.label)
+                        .active(entry.label == self.entry.label)
                         .on_click(cx.listener(move |gallery, _, window, cx| {
                             gallery.open(group.name, entry, window, cx)
-                        }))
+                        }));
+
+                    if entry.gpui == Support::Missing {
+                        item.badge("React")
+                    } else {
+                        item
+                    }
                 })
                 .collect();
 
@@ -121,11 +129,49 @@ impl Render for Gallery {
                         div()
                             .p(tokens::SPACE_4)
                             .text_style(tokens::TEXT_BODY)
-                            .child(self.view.clone()),
+                            .child(support_row(self.entry, cx))
+                            .child(match &self.view {
+                                Some(view) => view.clone().into_any_element(),
+                                None => EmptyState::new()
+                                    .child(EmptyStateTitle::new("Not in GPUI"))
+                                    .child(EmptyStateDescription::new(self.entry.gpui_note))
+                                    .into_any_element(),
+                            }),
                     ),
                 ),
         )
     }
+}
+
+/// Where the component is supported, with the reason for each side that is not fully.
+fn support_row(entry: &Entry, cx: &App) -> impl IntoElement {
+    let badge = |side: &str, support: Support| match support {
+        Support::Full => Badge::new(side).tone(Tone::Success),
+        Support::Partial => Badge::new(format!("{side}: partial")).tone(Tone::Warning),
+        Support::Missing => Badge::new(format!("{side}: missing")),
+    };
+    let notes = [("React", entry.react_note), ("GPUI", entry.gpui_note)]
+        .into_iter()
+        .filter(|(_, note)| !note.is_empty());
+
+    div()
+        .flex()
+        .flex_col()
+        .gap(tokens::SPACE_1)
+        .mb(tokens::SPACE_4)
+        .child(
+            div()
+                .flex()
+                .gap(tokens::SPACE_2)
+                .child(badge("React", entry.react))
+                .child(badge("GPUI", entry.gpui)),
+        )
+        .children(notes.map(|(side, note)| {
+            div()
+                .text_style(tokens::TEXT_CAPTION)
+                .text_color(cx.theme().colors.ink_muted)
+                .child(format!("{side}: {note}"))
+        }))
 }
 
 fn theme_controls(cx: &App) -> impl IntoElement {
@@ -201,10 +247,15 @@ fn main() -> Result<()> {
         _ => Density::Default,
     };
     let theme = Theme::new(appearance, density);
-    let page = page(value_of("--page").unwrap_or(GROUPS[0].entries[0].page));
+    let page = page(value_of("--page").unwrap_or(
+        GROUPS[0].entries[0]
+            .page
+            .expect("the first entry has a GPUI page"),
+    ));
 
     if let Some(path) = value_of("--shot") {
         let framed = args.iter().any(|arg| arg == "--gallery");
+        pages::hold_still();
 
         return shot::take(path, page, theme, framed, value_of("--do").unwrap_or_default());
     }

@@ -16,20 +16,20 @@ fn render(_window: &mut Window, _cx: &mut App) -> Div {
         .child(
             ChatMessage::new("question")
                 .author("Marina Souza")
-                .time("09:20")
+                .time("9:20 AM")
                 .child("Can you send me the invoice?"),
         )
         .child(
             ChatMessage::new("answer")
                 .own(true)
-                .time("09:20")
+                .time("9:20 AM")
                 .status(ChatStatus::Read)
                 .child("Sure, it is attached."),
         )
         .child(
             ChatMessage::new("assistant")
                 .author("Assistant")
-                .time("09:20")
+                .time("9:20 AM")
                 .child("I can issue the copy of the bill.")
                 .actions([
                     IconButton::new("copy", "Copy", IconName::ContentCopy)

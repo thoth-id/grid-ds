@@ -5,9 +5,11 @@ use gpui::{
     InspectorElementId, IntoElement, LayoutId, PathBuilder, Pixels, Window, canvas, div, point,
     prelude::*, px,
 };
-use gpui_base::{Scrollbar, ScrollbarAxis, ScrollbarHandle, ScrollbarMode};
+use gpui_base::{POPUP_PRIORITY, Scrollbar, ScrollbarAxis, ScrollbarHandle, ScrollbarMode};
+use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 /// Digits of one width, so numbers line up.
 pub(crate) fn tabular() -> FontFeatures {
@@ -30,11 +32,22 @@ pub(crate) fn focus_ring(border: Pixels, cx: &App) -> Div {
 pub(crate) fn raised(child: impl IntoElement) -> Raised {
     Raised {
         child: Some(child.into_any_element()),
+        priority: 0,
+    }
+}
+
+/// Like [`raised`], for a focus ring. It paints above dialogs and popups, which are deferred
+/// too, or a ring on a control inside them would be covered.
+pub(crate) fn raised_ring(child: impl IntoElement) -> Raised {
+    Raised {
+        child: Some(child.into_any_element()),
+        priority: POPUP_PRIORITY + 1,
     }
 }
 
 pub(crate) struct Raised {
     child: Option<AnyElement>,
+    priority: usize,
 }
 
 impl Element for Raised {
@@ -73,7 +86,7 @@ impl Element for Raised {
         if let Some(child) = self.child.take() {
             let mask = window.content_mask();
 
-            window.defer_draw(child, window.element_offset(), 0, Some(mask));
+            window.defer_draw(child, window.element_offset(), self.priority, Some(mask));
         }
     }
 
@@ -221,4 +234,40 @@ pub(crate) fn scrollbar(
                 .thumb_hover(|style| style.bg(hover).width(px(6.0)))
                 .thumb_active(|style| style.bg(hover).width(px(6.0)))
         })
+}
+
+/// How long a list that opens at its end keeps its scrollbar hidden. gpui-base starts a list at
+/// offset 0 and counts the jump to the end as a scroll, which shows the thumb for its 2s idle time
+/// and 0.5s fade.
+const SETTLE: Duration = Duration::from_millis(3000);
+
+/// [`scrollbar`] for a list that opens pinned to its end, hidden until it has settled there. Add it
+/// like `scrollbar`, with the id of the component.
+pub(crate) fn settling_scrollbar(
+    id: &ElementId,
+    handle: &(impl ScrollbarHandle + Clone),
+    window: &mut Window,
+    cx: &mut App,
+) -> Div {
+    let opened = window.use_keyed_state((id.clone(), "opened"), cx, |_, _| (Instant::now(), Cell::new(false)));
+    let (since, timed) = opened.read(cx);
+    let wait = SETTLE.saturating_sub(since.elapsed());
+    let bar = scrollbar(handle, ScrollbarAxis::Vertical, cx);
+
+    if wait.is_zero() {
+        return div().absolute().size_full().child(bar);
+    }
+
+    if !timed.replace(true) {
+        let view = window.current_view();
+
+        window
+            .spawn(cx, async move |cx| {
+                cx.background_executor().timer(wait).await;
+                cx.update(|_, cx| cx.notify(view)).ok();
+            })
+            .detach();
+    }
+
+    div().absolute().size_full().opacity(0.0).child(bar)
 }

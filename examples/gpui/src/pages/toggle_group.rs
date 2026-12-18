@@ -1,6 +1,6 @@
 use super::column;
 use gpui::{AnyView, App, AppContext, Context, IntoElement, Render, SharedString, Window, prelude::*};
-use grid_gpui::{IconName, ToggleGroup, ToggleGroupItem};
+use grid_gpui::{IconName, ToggleGroup, ToggleGroupItem, tokens};
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page {
@@ -21,6 +21,7 @@ impl Render for Page {
         let channels = page.clone();
 
         column()
+            .gap(tokens::SPACE_4)
             .child(
                 ToggleGroup::new("status")
                     .label("Status filter")

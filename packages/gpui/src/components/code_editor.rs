@@ -302,11 +302,22 @@ impl RenderOnce for CodeEditor {
                 state.create_line_decorations_collection(provider, cx);
             });
 
-            let tones = state.update(cx, |state, cx| state.create_decorations_collection(Vec::new(), cx));
+            // Colour the first frame too, not only the ones after the first change.
+            let value = state.read(cx).value();
+            let first = self.highlight.as_ref().map(|highlight| {
+                highlight(&value)
+                    .into_iter()
+                    .map(|(range, tone)| TextDecoration::new(range, tone_style(tone, cx)))
+                    .collect()
+            });
+            let highlighted = first.is_some().then_some(value);
+            let tones = state.update(cx, |state, cx| {
+                state.create_decorations_collection(first.unwrap_or_default(), cx)
+            });
 
             Applied {
                 band,
-                highlighted: None,
+                highlighted,
                 options: None,
                 tones: Some(tones),
             }

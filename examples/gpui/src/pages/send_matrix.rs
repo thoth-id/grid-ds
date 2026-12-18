@@ -55,8 +55,9 @@ fn matrix(
     is_sfx_muted: bool,
     page: &Bench,
     handle: &Entity<Bench>,
+    window: &mut Window,
 ) -> SendMatrix {
-    let l = levels(SOURCES.len());
+    let l = levels(SOURCES.len(), 1.1, window);
     let rows = SOURCES.iter().enumerate().map(|(index, (id, label, icon, description))| {
         SendRow::new(*id, *label)
             .icon(*icon)
@@ -122,20 +123,20 @@ fn section(text: &'static str, matrix: SendMatrix, cx: &App) -> Div {
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     bench(
-        |page, handle, _, cx| {
+        |page, handle, window, cx| {
             div()
                 .flex()
                 .flex_col()
                 .gap(px(8.0))
                 .child(section(
                     "Fader sends in percent. Mute a row to dim it, hide a column to collapse it.",
-                    matrix("stream-mixer", "Stream mixer sends", SendControl::Fader, &[], true, page, handle),
+                    matrix("stream-mixer", "Stream mixer sends", SendControl::Fader, &[], true, page, handle, window),
                     cx,
                 ))
                 .child(div().h(px(8.0)))
                 .child(section(
                     "Knob sends, one column hidden.",
-                    matrix("compact-mixer", "Compact mixer sends", SendControl::Knob, &["chat"], false, page, handle),
+                    matrix("compact-mixer", "Compact mixer sends", SendControl::Knob, &["chat"], false, page, handle, window),
                     cx,
                 ))
         },

@@ -1,4 +1,5 @@
 use super::button::ButtonVariant;
+use super::Size;
 use super::icon_button::IconButton;
 use super::modal::{self, Modal, Placement};
 use super::open::{OpenProps, open_api};
@@ -51,6 +52,8 @@ struct SheetState {
     drag_height: Option<Pixels>,
     drag_end: Option<Instant>,
     measured: Pixels,
+    /// Height of the element the sheet is contained in.
+    container: Pixels,
 }
 
 /// What the pointer closures of one frame need.
@@ -221,6 +224,7 @@ pub struct BottomSheet {
     id: ElementId,
     bar_border: bool,
     children: Vec<AnyElement>,
+    contained: bool,
     footer: Vec<AnyElement>,
     initial_focus: Option<FocusHandle>,
     open: OpenProps,
@@ -240,6 +244,7 @@ impl BottomSheet {
             id: id.into(),
             bar_border: true,
             children: Vec::new(),
+            contained: false,
             footer: Vec::new(),
             initial_focus: None,
             open: OpenProps::default(),
@@ -266,6 +271,15 @@ impl BottomSheet {
 
     pub(crate) fn open_props(mut self, open: OpenProps) -> Self {
         self.open = open;
+        self
+    }
+
+    /// Draws the scrim and the sheet inside its parent element instead of over the window, for a
+    /// phone frame or a preview. Snap heights are then a share of the parent's height, and the
+    /// parent clips the sheet. Put the sheet as a direct child of a frame with a fixed size, and
+    /// open it with a handle: `trigger` would sit at the frame's top left corner. Default false.
+    pub fn contained(mut self, contained: bool) -> Self {
+        self.contained = contained;
         self
     }
 
@@ -349,7 +363,13 @@ impl RenderOnce for BottomSheet {
         });
         let colors = cx.theme().colors.clone();
         let density = cx.theme().density;
-        let viewport = window.viewport_size();
+        let contained = self.contained;
+        let (window_size, container) = (window.viewport_size(), state.read(cx).container);
+        let viewport = if contained && container > px(0.0) {
+            gpui::size(window_size.width, container)
+        } else {
+            window_size
+        };
         let close_label = cx.text(Text::MobileSheetClose);
         let resize_label = cx.text(Text::MobileSheetResize);
         let snaps = if self.snap_points.is_empty() {
@@ -382,6 +402,7 @@ impl RenderOnce for BottomSheet {
             let layer = layer.clone();
 
             IconButton::new((self.id.clone(), "close"), close_label, IconName::Close)
+                .size(Size::Lg)
                 .variant(ButtonVariant::Ghost)
                 .on_click(move |_, window, cx| layer.set(false, window, cx))
         };
@@ -450,6 +471,25 @@ impl RenderOnce for BottomSheet {
                 .child(bar)
         };
 
+        let measure_container = contained.then(|| {
+            let state = state.clone();
+
+            canvas(
+                move |bounds, _, cx| {
+                    if state.read(cx).container != bounds.size.height {
+                        state.update(cx, |state, cx| {
+                            state.container = bounds.size.height;
+                            cx.notify();
+                        });
+                    }
+                },
+                |_, _, _, _| {},
+            )
+            .absolute()
+            .top_0()
+            .left_0()
+            .size_full()
+        });
         let measure = {
             let state = state.clone();
             let pointer = sheet.clone();
@@ -530,11 +570,16 @@ impl RenderOnce for BottomSheet {
             .trigger
             .map(|trigger| modal::trigger((self.id.clone(), "trigger").into(), &layer, trigger));
 
-        div().children(trigger).child(
-            Modal::new((self.id, "modal"), &layer, &focus, panel)
-                .initial_focus(self.initial_focus)
-                .label(Some(self.title))
-                .placement(Placement::Bottom),
-        )
+        div()
+            .when(contained, |root| root.absolute().inset_0())
+            .children(measure_container)
+            .children(trigger)
+            .child(
+                Modal::new((self.id, "modal"), &layer, &focus, panel)
+                    .contained(contained)
+                    .initial_focus(self.initial_focus)
+                    .label(Some(self.title))
+                    .placement(Placement::Bottom),
+            )
     }
 }

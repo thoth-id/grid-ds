@@ -7,6 +7,7 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
         |_, _| {
             column()
                 .max_w(px(600.0))
+                .gap(px(16.0))
                 .child("Account")
                 .child(Separator::new())
                 .child(

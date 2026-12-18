@@ -1,5 +1,5 @@
-use super::row;
-use gpui::{AnyView, App, Context, Window, prelude::*};
+use super::{column, row};
+use gpui::{AnyView, App, Context, Window, prelude::*, px};
 use grid_gpui::{
     Button, ButtonVariant, DialogContent, DialogFooter, DialogHeader, DialogSide, DialogTitle,
     InputCheckbox, Sheet, close_dialog,
@@ -36,29 +36,32 @@ impl Page {
             .trigger(Button::new(format!("{id}-open"), label))
             .child(DialogHeader::new().child(DialogTitle::new("Filters")))
             .child(
-                DialogContent::new()
-                    .child(
-                        InputCheckbox::new(format!("{id}-paid"))
-                            .label("Paid")
-                            .checked(self.paid)
-                            .on_checked_change(move |checked, _, cx| {
-                                paid.update(cx, |page, cx| {
-                                    page.paid = checked;
-                                    cx.notify();
-                                })
-                            }),
-                    )
-                    .child(
-                        InputCheckbox::new(format!("{id}-overdue"))
-                            .label("Overdue")
-                            .checked(self.overdue)
-                            .on_checked_change(move |checked, _, cx| {
-                                overdue.update(cx, |page, cx| {
-                                    page.overdue = checked;
-                                    cx.notify();
-                                })
-                            }),
-                    ),
+                DialogContent::new().child(
+                    column()
+                        .gap(px(16.0))
+                        .child(
+                            InputCheckbox::new(format!("{id}-paid"))
+                                .label("Paid")
+                                .checked(self.paid)
+                                .on_checked_change(move |checked, _, cx| {
+                                    paid.update(cx, |page, cx| {
+                                        page.paid = checked;
+                                        cx.notify();
+                                    })
+                                }),
+                        )
+                        .child(
+                            InputCheckbox::new(format!("{id}-overdue"))
+                                .label("Overdue")
+                                .checked(self.overdue)
+                                .on_checked_change(move |checked, _, cx| {
+                                    overdue.update(cx, |page, cx| {
+                                        page.overdue = checked;
+                                        cx.notify();
+                                    })
+                                }),
+                        ),
+                ),
             )
             .child(
                 DialogFooter::new()

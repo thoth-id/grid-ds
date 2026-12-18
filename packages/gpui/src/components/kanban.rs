@@ -875,6 +875,7 @@ impl<T: Clone + 'static> RenderOnce for Kanban<T> {
                         element.child(
                             div()
                                 .mt_auto()
+                                .flex()
                                 .p(tokens::SPACE_2)
                                 .border_t_1()
                                 .border_color(colors.line)

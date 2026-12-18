@@ -3,7 +3,7 @@ use super::segmented_control::{SegmentedControl, SegmentedControlItem};
 use super::Tone;
 use crate::core::logs::{LogFilter, format_clock};
 use crate::icon_name::IconName;
-use crate::shared::{after_draw, focus_ring, scrollbar};
+use crate::shared::{after_draw, focus_ring, settling_scrollbar};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -13,7 +13,6 @@ use gpui::{
     ListState, FollowMode, Pixels, RenderOnce, Role, SharedString, Window, div, list, prelude::*,
     px,
 };
-use gpui_base::ScrollbarAxis;
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -488,7 +487,7 @@ impl RenderOnce for LogView {
 
         let scroll_state = list_state.clone();
         let key_focus: FocusHandle = list_focus.clone();
-        let bar_scroll = scrollbar(&list_state, ScrollbarAxis::Vertical, cx);
+        let bar_scroll = settling_scrollbar(&self.id, &list_state, window, cx);
         let empty: Option<AnyElement> = visible.is_empty().then(|| {
             div()
                 .p(tokens::SPACE_4)

@@ -5,7 +5,7 @@ use super::calendar::language;
 use super::schedule_event::{ScheduleEvent, ScheduleResource};
 use crate::core::dates::Date;
 use crate::core::schedule::{Span, agenda_days, agenda_order, format_day_short, format_span};
-use crate::shared::{raised, tabular};
+use crate::shared::{raised_ring, tabular};
 use crate::strings::{ActiveStrings, Language};
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -181,7 +181,7 @@ impl RenderOnce for Agenda {
                             row.on_click(move |_, window, cx| select(&owned, window, cx))
                         })
                         .when(shows_focus, |row| {
-                            row.child(raised(div().absolute().inset_0().border_2().border_color(colors.focus)))
+                            row.child(raised_ring(div().absolute().inset_0().border_2().border_color(colors.focus)))
                         })
                         .child(
                             div()

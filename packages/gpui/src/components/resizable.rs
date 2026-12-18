@@ -99,6 +99,8 @@ struct Drag {
 #[derive(Default)]
 struct State {
     drag: Option<Drag>,
+    /// The handle whose hit area is under the pointer, wider than the 1px line itself.
+    hovered: Option<usize>,
     extent: Rc<Cell<Pixels>>,
     sizes: Option<Vec<f32>>,
 }
@@ -284,7 +286,7 @@ impl RenderOnce for Resizable {
                     .read(cx)
                     .clone();
                 let shows_focus = focus.is_focused(window) && window.last_input_was_keyboard();
-                let is_active = active == Some(handle);
+                let is_active = active == Some(handle) || state.read(cx).hovered == Some(handle);
                 let line = if shows_focus {
                     colors.focus
                 } else if is_active {
@@ -297,6 +299,7 @@ impl RenderOnce for Resizable {
                 let (down_state, down_sizes, down_extent) =
                     (state.clone(), sizes.clone(), state.read(cx).extent.clone());
                 let down_focus = focus.clone();
+                let hover_state = state.clone();
                 let label = match &labels[handle] {
                     Some(name) => cx.text_with(Text::ResizableResize, &[("name", &name.to_string())]),
                     None => cx.text(Text::ResizableResizePanels),
@@ -348,6 +351,25 @@ impl RenderOnce for Resizable {
                                     .absolute()
                                     .when(vertical, |area| area.left_0().right_0().top(px(-4.0)).bottom(px(-4.0)))
                                     .when(!vertical, |area| area.top_0().bottom_0().left(px(-4.0)).right(px(-4.0)))
+                                    .id((self.id.clone(), format!("handle-area-{handle}")))
+                                    .when(vertical, |area| area.cursor(CursorStyle::ResizeUpDown))
+                                    .when(!vertical, |area| area.cursor(CursorStyle::ResizeLeftRight))
+                                    .on_hover(move |is_over, _, cx| {
+                                        hover_state.update(cx, |state, cx| {
+                                            let next = if *is_over {
+                                                Some(handle)
+                                            } else if state.hovered == Some(handle) {
+                                                None
+                                            } else {
+                                                state.hovered
+                                            };
+
+                                            if next != state.hovered {
+                                                state.hovered = next;
+                                                cx.notify();
+                                            }
+                                        });
+                                    })
                                     .on_mouse_down(
                                         MouseButton::Left,
                                         move |event: &MouseDownEvent, window, cx| {

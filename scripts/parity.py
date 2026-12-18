@@ -1,7 +1,7 @@
 """Side-by-side page of the React previews and the GPUI gallery pages, to spot differences in content by eye.
 
 usage: python3 -I scripts/parity.py [--comp A,B] [--dark] [--density compact|comfortable]
-For every component that both galleries show (the catalog of scripts/gallery.py: its spelling map, without the React only ones), renders
+For every component that both galleries show (the catalog of scripts/gallery.py, with its gallery pages, without the React only ones), renders
 the React preview in headless Chrome and the GPUI page (`examples/gpui --page <name> --shot`) with the same theme and density, at the
 width of the GPUI page and two pixels per point, and writes harness/parity/index.html with the two next to each other, the component
 name and a filter by group. Nothing is compared by pixels: missing texts, avatars, badges, sections and different example data are for a
@@ -68,7 +68,7 @@ def main():
     theme, density = 'dark' if o.dark else 'light', o.density or 'default'
     only = o.comp.split(',') if o.comp else None
     previews, sizes = tree_previews(ROOT), page_sizes()
-    rows = [(g, n, page) for g, n, page in entries() if page and n in previews and (not only or n in only)]
+    rows = [(g, n, page) for g, n, page, _ in entries() if page and n in previews and (not only or n in only)]
     if not rows:
         sys.exit('no component to render')
     t0 = time.time()

@@ -130,7 +130,7 @@ fn pulse(elapsed: Duration) -> f32 {
 }
 
 /// The curve `cubic-bezier(.2, 0, 0, 1)` of the React CSS, which starts fast and settles slowly.
-fn emphasized(time: f32) -> f32 {
+pub(crate) fn emphasized(time: f32) -> f32 {
     const X1: f32 = 0.2;
     const X2: f32 = 0.0;
     const Y2: f32 = 1.0;

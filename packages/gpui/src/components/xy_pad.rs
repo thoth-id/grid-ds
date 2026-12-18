@@ -246,7 +246,7 @@ impl RenderOnce for XyPad {
                 pen.vline(x, 0.0, height, line_strong);
                 pen.fill(x - 6.0, y - 6.0, 12.0, 12.0, if is_hovered { hover } else { idle });
                 pen.frame(x - 6.0, y - 6.0, 12.0, 12.0, 1.0, ink);
-                pen.fill(x - 3.0, y - 3.0, 6.0, 6.0, ink);
+                pen.fill(x - 2.0, y - 2.0, 4.0, 4.0, ink);
 
                 if shows {
                     pen.frame(-3.0, -3.0, width + 6.0, height + 6.0, 2.0, focus_color);

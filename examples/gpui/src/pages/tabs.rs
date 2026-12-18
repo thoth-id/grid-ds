@@ -1,6 +1,5 @@
 use gpui::{
     AnyView, App, AppContext, Context, IntoElement, Render, SharedString, Window, div, prelude::*,
-    px,
 };
 use grid_gpui::{TabItem, Tabs};
 
@@ -19,7 +18,7 @@ impl Render for Page {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let page = cx.entity();
 
-        div().w(px(600.0)).child(
+        div().child(
             Tabs::new("project")
                 .label("Project")
                 .items([

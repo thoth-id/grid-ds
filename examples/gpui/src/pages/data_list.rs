@@ -1,11 +1,11 @@
 use super::still;
-use gpui::{AnyView, App, Window, div, prelude::*, px};
+use gpui::{AnyView, App, Window, div, prelude::*};
 use grid_gpui::{Badge, DataList, Tone};
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     still(
         |_, _| {
-            div().max_w(px(480.0)).child(
+            div().child(
                 DataList::new()
                     .item("Client", "Acme Inc")
                     .item("Status", Badge::new("Paid").tone(Tone::Success).dot(true))

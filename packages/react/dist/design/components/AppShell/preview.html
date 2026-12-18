@@ -8,20 +8,25 @@
 <div id="root"></div>
 <script>
 var G = window.Grid, h = React.createElement;
-ReactDOM.createRoot(document.getElementById('root')).render(h('div', {style: {border: '1px solid var(--gds-line)'}},
+function Demo() {
+  var s = React.useState('Dashboard'), page = s[0], setPage = s[1];
+  function item(label, icon, badge) {
+    return {label: label, icon: icon, badge: badge, active: page === label, onClick: function () { setPage(label); }};
+  }
+  return h('div', {style: {border: '1px solid var(--gds-line)'}},
   h(G.AppShell, {
     height: 420,
     asideBreakpoint: 700,
     sections: [
-      {items: [{label: 'Dashboard', icon: 'home', active: true}, {label: 'Orders', icon: 'inbox', badge: 12}, {label: 'Customers', icon: 'user'}, {label: 'Reports', icon: 'chart'}]},
-      {label: 'Workspace', items: [{label: 'Settings', icon: 'settings'}]}],
-    breadcrumb: [{label: 'Acme', href: '#'}, {label: 'Dashboard'}]
+      {items: [item('Dashboard', 'home'), item('Orders', 'inbox', 12), item('Customers', 'user'), item('Reports', 'chart')]},
+      {label: 'Workspace', items: [item('Settings', 'settings')]}],
+    breadcrumb: [{label: 'Acme', href: '#'}, {label: page}]
   },
     h(G.AppShell.Header, null, h('strong', null, 'Acme')),
     h(G.AppShell.Footer, null, h('span', {className: 'gds-text gds-muted'}, 'ana@acme.com.br')),
     h(G.AppShell.Search, null, h(G.Input.Search, {'aria-label': 'Search', placeholder: 'Search orders'})),
     h(G.AppShell.Actions, null, h(G.Button, {variant: 'primary', icon: 'plus'}, 'New order')),
-    h(G.AppShell.Content, null, h('div', {className: 'gds-shell-page'}, h('h1', {className: 'gds-h1'}, 'Dashboard'), h('p', {className: 'gds-text gds-muted', style: {marginTop: 4}}, 'Content scrolls here while the sidebar and top bar stay put.'))),
+    h(G.AppShell.Content, null, h('div', {className: 'gds-shell-page'}, h('h1', {className: 'gds-h1'}, page), h('p', {className: 'gds-text gds-muted', style: {marginTop: 4}}, 'Content scrolls here while the sidebar and top bar stay put.'))),
     h(G.AppShell.Aside, {label: 'Activity'},
       h('div', {className: 'gds-shell-page gds-shell-stack'},
         h('h2', {className: 'gds-h3'}, 'Activity'),
@@ -30,7 +35,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(h('div', {style: {bo
     h(G.AppShell.TabBar, null, h(G.TabBar, {
       defaultValue: 'home',
       items: [{value: 'home', label: 'Home', icon: 'home'}, {value: 'orders', label: 'Orders', icon: 'inbox'}, {value: 'reports', label: 'Reports', icon: 'chart'}, {value: 'settings', label: 'Settings', icon: 'settings'}]
-    })))));
+    }))));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
 </script>
 </body>
 </html>

@@ -7,6 +7,7 @@ use grid_gpui::{
     tokens,
 };
 use std::rc::Rc;
+use std::time::Duration;
 
 const NOW: i64 = 1_700_049_600;
 const DAY: i64 = 86_400;
@@ -89,15 +90,28 @@ impl Render for Page {
             .on_attach(|_, _| {})
             .on_send(move |text, _, cx| {
                 page.update(cx, |page, cx| {
-                    let minute = 30 + page.messages.len() as i64;
+                    let index = page.messages.len();
+                    let minute = 30 + index as i64;
 
                     page.messages.push(
-                        ChatEntry::new(format!("sent-{}", page.messages.len()), at(0, 9, minute))
+                        ChatEntry::new(format!("sent-{index}"), at(0, 9, minute))
                             .own(true)
                             .status(ChatStatus::Sent)
                             .text(text),
                     );
                     cx.notify();
+                    // The server confirms delivery a moment later, as in the React preview.
+                    cx.spawn(async move |page, cx| {
+                        cx.background_executor().timer(Duration::from_millis(300)).await;
+                        page.update(cx, |page, cx| {
+                            if let Some(entry) = page.messages.get_mut(index) {
+                                *entry = entry.clone().status(ChatStatus::Delivered);
+                                cx.notify();
+                            }
+                        })
+                        .ok();
+                    })
+                    .detach();
                 });
             });
         let rich = ChatThread::new("rich")
@@ -109,6 +123,7 @@ impl Render for Page {
             .render_message(move |entry, row, _, _| {
                 if entry.id().as_ref() == "b" {
                     return div()
+                        .pl(px(5.0))
                         .text_color(muted)
                         .child("1. Find bills")
                         .child("2. Issue the copy")
@@ -129,7 +144,7 @@ impl Render for Page {
         let blank = ChatThread::new("blank").height(px(160.0)).child(
             ChatThreadEmpty::new()
                 .child(Icon::new(IconName::ChatBubble))
-                .child(div().my(px(4.0)).child("No conversations yet"))
+                .child(div().mt(px(4.0)).mb(px(8.0)).child("No conversations yet"))
                 .child(Button::new("start", "Start a conversation").size(Size::Sm)),
         );
 

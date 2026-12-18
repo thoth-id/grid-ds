@@ -3,10 +3,10 @@ use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
     AnyElement, App, Div, ElementId, FocusHandle, IntoElement, RenderOnce, SharedString, Stateful,
-    Window, div, prelude::*,
+    MouseButton, Window, div, prelude::*,
 };
 use gpui_base::input::Escape;
-use gpui_base::{AlertDialog, Dialog};
+use gpui_base::{AlertDialog, Dialog, FocusTrapElement};
 
 /// Where a modal sits over the scrim.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -29,6 +29,7 @@ pub(crate) struct Modal {
     skip_focus: Option<FocusHandle>,
     alert: bool,
     blocked: bool,
+    contained: bool,
     label: Option<SharedString>,
     placement: Placement,
     popup: Stateful<Div>,
@@ -49,6 +50,7 @@ impl Modal {
             skip_focus: None,
             alert: false,
             blocked: false,
+            contained: false,
             label: None,
             placement: Placement::Center,
             popup,
@@ -64,6 +66,13 @@ impl Modal {
     /// Ignores every way of closing, such as while an action runs.
     pub fn blocked(mut self, blocked: bool) -> Self {
         self.blocked = blocked;
+        self
+    }
+
+    /// Draws the scrim and the popup inside the parent element instead of over the window. The
+    /// parent clips them, and its size is the area the popup sits in.
+    pub fn contained(mut self, contained: bool) -> Self {
+        self.contained = contained;
         self
     }
 
@@ -182,6 +191,52 @@ impl RenderOnce for Modal {
                     by_action.set(false, window, cx);
                 }
             });
+
+        if self.contained {
+            let scrim = cx.theme().colors.scrim;
+            let (alert, layer, host_focus) = (self.alert, self.layer.clone(), self.focus.clone());
+            let trap = format!("modal-{id:?}");
+            let host = div()
+                .id((id.clone(), "contained"))
+                .occlude()
+                .absolute()
+                .inset_0()
+                .flex()
+                .items_end()
+                .justify_center()
+                .track_focus(&self.focus)
+                .focus_trap(trap, &host_focus)
+                .child(
+                    div()
+                        .id((id.clone(), "scrim"))
+                        .absolute()
+                        .inset_0()
+                        .bg(scrim)
+                        .on_any_mouse_down(move |event, window, cx| {
+                            cx.stop_propagation();
+
+                            if event.button == MouseButton::Left && !alert && !blocked {
+                                layer.set(false, window, cx);
+                            }
+                        }),
+                )
+                .child(self.popup);
+
+            return div()
+                .id(id)
+                .absolute()
+                .inset_0()
+                .on_key_down(move |event, window, cx| {
+                    if event.keystroke.key == "escape" && focus.contains_focused(window, cx) {
+                        if !blocked {
+                            by_host.set(false, window, cx);
+                        }
+                        cx.stop_propagation();
+                    }
+                })
+                .child(host)
+                .into_any_element();
+        }
 
         let host = if self.alert {
             host!(AlertDialog, self, top, cx)

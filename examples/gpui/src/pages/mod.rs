@@ -1,5 +1,8 @@
 use gpui::{AnyView, App, AppContext, Context, Div, IntoElement, Render, Window, div, prelude::*};
 use grid_gpui::tokens;
+use std::sync::OnceLock;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Instant;
 
 
 pub struct Page {
@@ -29,8 +32,8 @@ macro_rules! pages {
 pages! {
     accordion 640.0 260.0,
     agenda 900.0 760.0,
-    action_sheet 420.0 460.0,
-    bottom_sheet 420.0 640.0,
+    action_sheet 830.0 620.0,
+    bottom_sheet 830.0 620.0,
     alert_dialog 720.0 400.0,
     alert 900.0 470.0,
     app_bar 900.0 400.0,
@@ -106,7 +109,7 @@ pages! {
     skeleton 900.0 120.0,
     input 900.0 520.0,
     input_mask 800.0 420.0,
-    input_multi_select 900.0 300.0,
+    input_multi_select 900.0 340.0,
     input_number 380.0 440.0,
     input_otp 420.0 110.0,
     send_matrix 900.0 1020.0,
@@ -144,6 +147,36 @@ impl Render for Still {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         (self.0)(window, cx)
     }
+}
+
+static STILL: AtomicBool = AtomicBool::new(false);
+
+/// Stops the moving demo data (audio levels, spectrum, streamed log), so screenshots are the
+/// same on every run, like `window.__GRID_STILL` in the React previews.
+pub fn hold_still() {
+    STILL.store(true, Ordering::Relaxed);
+}
+
+pub fn is_still() -> bool {
+    STILL.load(Ordering::Relaxed)
+}
+
+/// The number of 80ms steps since the gallery started, the update rate of the React previews,
+/// and asks for the next frame. `None` when the page must hold still.
+pub fn tick(window: &mut Window) -> Option<f32> {
+    static START: OnceLock<Instant> = OnceLock::new();
+
+    if is_still() {
+        return None;
+    }
+    window.request_animation_frame();
+
+    Some((START.get_or_init(Instant::now).elapsed().as_secs_f32() / 0.08).floor())
+}
+
+/// A repeatable value in 0..1 for a step and a channel, in place of `Math.random()`.
+pub fn noise(step: f32, channel: f32) -> f32 {
+    ((step * 12.9898 + channel * 78.233).sin() * 43_758.547).fract().abs()
 }
 
 /// A page without state of its own.

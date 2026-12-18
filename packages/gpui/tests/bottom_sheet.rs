@@ -158,3 +158,59 @@ fn up_and_down_on_the_handle_move_between_points(cx: &mut TestAppContext) {
 
     assert_eq!(*log.borrow(), [1, 0]);
 }
+
+struct Frame {
+    handle: OpenHandle,
+}
+
+impl Render for Frame {
+    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+        div().size_full().child(
+            div()
+                .relative()
+                .w(px(300.0))
+                .h(px(400.0))
+                .overflow_hidden()
+                .child(
+                    BottomSheet::new("framed", "Address")
+                        .contained(true)
+                        .handle(&self.handle)
+                        .snap_points([Snap::Percent(50.0)])
+                        .child(div().child("Home")),
+                ),
+        )
+    }
+}
+
+#[gpui::test]
+fn a_contained_sheet_takes_its_height_from_its_parent_and_closes_on_the_scrim(
+    cx: &mut TestAppContext,
+) {
+    cx.update(|cx| {
+        grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
+    });
+    let handle = cx.update(OpenHandle::new);
+    let window = cx.add_window({
+        let handle = handle.clone();
+
+        move |window, cx| {
+            let view = cx.new(|_| Frame { handle });
+
+            Root::new(view, window, cx)
+        }
+    });
+    let cx = VisualTestContext::from_window(window.into(), cx).into_mut();
+
+    cx.update(|window, cx| handle.open(window, cx));
+    settle(cx);
+
+    // 50% of the 400px frame is 200px, so the handle sits at y = 200 + 13.
+    cx.simulate_mouse_down(point(px(150.0), px(213.0)), MouseButton::Left, Modifiers::default());
+    cx.simulate_mouse_up(point(px(150.0), px(213.0)), MouseButton::Left, Modifiers::default());
+    settle(cx);
+    assert!(is_open(&handle, cx));
+
+    cx.simulate_click(point(px(150.0), px(50.0)), Modifiers::default());
+    settle(cx);
+    assert!(!is_open(&handle, cx));
+}

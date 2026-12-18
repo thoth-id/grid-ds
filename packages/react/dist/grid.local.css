@@ -39,6 +39,40 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 @font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/ibm-plex/ibm-plex-mono-600-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url(fonts/ibm-plex/ibm-plex-mono-600-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: italic;
+  font-weight: 400;
+  font-stretch: normal;
+  font-display: swap;
+  src: url(fonts/ibm-plex/ibm-plex-sans-400-italic-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: italic;
+  font-weight: 400;
+  font-stretch: normal;
+  font-display: swap;
+  src: url(fonts/ibm-plex/ibm-plex-sans-400-italic-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
   font-family: 'IBM Plex Sans';
   font-style: normal;
   font-weight: 400;
@@ -407,6 +441,7 @@ button.gds-mob-grab:focus-visible{outline:2px solid var(--gds-focus);outline-off
 .gds-acc-h{margin:0;font:inherit}
 .gds-acc-trigger{display:flex;align-items:center;justify-content:space-between;gap:var(--gds-space-3);box-sizing:border-box;width:100%;min-height:var(--gds-h);margin:0;padding:var(--gds-space-3) var(--gds-space-4);border:0;background:var(--gds-bg);color:var(--gds-ink);font:500 var(--gds-fs)/20px var(--gds-font-sans);text-align:left;cursor:pointer;transition:background-color var(--gds-fast) var(--gds-ease)}
 .gds-acc-trigger:hover{background:var(--gds-surface-hover)}
+.gds-acc-trigger:disabled{opacity:.45;background:var(--gds-bg);cursor:not-allowed}
 .gds-acc-trigger:focus-visible{outline:2px solid var(--gds-focus);outline-offset:-2px}
 .gds-acc-icon{color:var(--gds-ink-muted);transition:transform var(--gds-fast) var(--gds-ease)}
 .is-open .gds-acc-icon{transform:rotate(180deg)}
@@ -1144,6 +1179,7 @@ a.gds-chat-file:focus-visible{outline:2px solid var(--gds-focus);outline-offset:
 .gds-time-head{position:sticky;top:0;z-index:1;display:grid;place-items:center;flex:none;box-sizing:border-box;height:var(--gds-th);border-bottom:1px solid var(--gds-line);background:var(--gds-surface);color:var(--gds-ink-muted);font-size:calc(var(--gds-fs) - 2px)}
 .gds-time-opt{flex:none;box-sizing:border-box;height:var(--gds-tr);margin:0;border:0;border-bottom:1px solid var(--gds-line);background:var(--gds-bg);color:var(--gds-ink);font:400 calc(var(--gds-fs) - 1px)/1 var(--gds-font-mono);cursor:pointer;transition:background-color var(--gds-fast) var(--gds-ease)}
 .gds-time-opt:hover{background:var(--gds-surface-hover)}
+.gds-time-opt:disabled{background:var(--gds-bg);color:var(--gds-ink-subtle);cursor:default}
 .gds-time-opt[aria-pressed=true]{background:var(--gds-primary);color:var(--gds-on-primary)}
 .gds-time-opt:focus-visible{outline:2px solid var(--gds-focus);outline-offset:-2px}
 .gds-time-opt[aria-pressed=true]:focus-visible{outline-color:var(--gds-on-primary);outline-offset:-4px}
@@ -1210,6 +1246,7 @@ a.gds-chat-file:focus-visible{outline:2px solid var(--gds-focus);outline-offset:
 .gds-li--action:hover{background:var(--gds-surface-hover)}
 .gds-li--action:focus-visible{outline:2px solid var(--gds-focus);outline-offset:-2px}
 .gds-li-lead,.gds-li-trail{display:flex;align-items:center;flex:none;color:var(--gds-ink-muted)}
+.gds-li-lead--icon{justify-content:center;width:20px}
 .gds-li-text{display:flex;flex:1;flex-direction:column;min-width:0}
 .gds-li-title{font-weight:500}
 .gds-li-desc{overflow:hidden;color:var(--gds-ink-muted);font-size:13px;line-height:18px;text-overflow:ellipsis;white-space:nowrap}
@@ -1768,7 +1805,7 @@ button.gds-step-in{transition:none}
 .gds-table--sticky th,.gds-table--sticky td{border-width:0 1px 1px 0}
 .gds-table--sticky th{position:sticky;top:0;z-index:2;border-top-width:1px}
 .gds-table--sticky th:first-child,.gds-table--sticky td:first-child{border-left-width:1px}
-.gds-table--virtual td{box-sizing:border-box}
+.gds-table--virtual th,.gds-table--virtual td{box-sizing:border-box}
 .gds-table--virtual tbody tr:focus-visible{outline:2px solid var(--gds-focus);outline-offset:-2px}
 .gds-table-wrap:focus-visible{outline:2px solid var(--gds-focus);outline-offset:-2px}
 .gds-col-resize{position:absolute;top:0;right:0;bottom:0;width:9px;cursor:col-resize;touch-action:none;user-select:none}
@@ -1881,6 +1918,7 @@ button.gds-step-in{transition:none}
 .gds-transport .gds-toggle.gds-tr-rec[aria-pressed=true]{border-color:var(--gds-danger);background:var(--gds-danger);color:var(--gds-on-danger)}
 .gds-transport .gds-toggle.gds-tr-rec[aria-pressed=true]:hover{border-color:var(--gds-danger-hover);background:var(--gds-danger-hover)}
 .gds-transport-time{display:inline-flex;align-items:center;box-sizing:border-box;height:var(--gds-h);padding:0 var(--gds-px);border:1px solid var(--gds-line-strong);background:var(--gds-bg);color:var(--gds-ink);font:400 var(--gds-fs)/1 var(--gds-font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.gds-transport-time.is-disabled{opacity:.45}
 
 /* packages/react/src/components/Tree/Tree.css */
 .gds-tree{display:flex;flex-direction:column;font-size:var(--gds-fs);line-height:20px}

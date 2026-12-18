@@ -1,0 +1,15 @@
+<!-- @dsCard group="Foundations" height=320 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Icon</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'},
+  G.iconNames.slice().sort().map(function (name) { return h(G.Icon, {key: name, name: name, size: 20}); })));
+</script>
+</body>
+</html>

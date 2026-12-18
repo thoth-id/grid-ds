@@ -1,4 +1,5 @@
 use super::button::ButtonVariant;
+use super::Size;
 use super::icon_button::IconButton;
 use crate::icon_name::IconName;
 use crate::shared::scrollbar;
@@ -148,6 +149,7 @@ impl RenderOnce for AppBar {
             div().ml(-tokens::SPACE_2).child(
                 IconButton::new((self.id.clone(), "back"), back_label, IconName::ArrowBack)
                     .variant(ButtonVariant::Ghost)
+                    .size(Size::Lg)
                     .on_click(move |event, window, cx| handler(event, window, cx)),
             )
         });
@@ -162,7 +164,8 @@ impl RenderOnce for AppBar {
                     action.label,
                     action.icon,
                 )
-                .variant(ButtonVariant::Ghost);
+                .variant(ButtonVariant::Ghost)
+                .size(Size::Lg);
 
                 match action.on_click {
                     Some(handler) => {

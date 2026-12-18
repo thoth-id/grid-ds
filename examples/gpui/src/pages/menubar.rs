@@ -1,5 +1,5 @@
 use super::{column, still};
-use gpui::{AnyView, App, Div, Window, div, prelude::*};
+use gpui::{AnyView, App, Div, Window, div, prelude::*, px};
 use grid_gpui::{ActionTone, ActiveTheme, IconName, MenuItem, Menubar, MenubarMenu};
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
@@ -55,6 +55,8 @@ fn render(_window: &mut Window, cx: &mut App) -> Div {
     column()
         .child(
             div()
+                .text_size(px(13.0))
+                .line_height(px(20.0))
                 .text_color(muted)
                 .child("Left and Right move between menus while one is open. Esc closes and returns focus to the menu name."),
         )

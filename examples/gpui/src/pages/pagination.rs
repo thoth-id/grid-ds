@@ -1,5 +1,5 @@
 use super::column;
-use gpui::{AnyView, App, AppContext, Context, IntoElement, Render, Window, prelude::*};
+use gpui::{AnyView, App, AppContext, Context, IntoElement, Render, Window, prelude::*, px};
 use grid_gpui::Pagination;
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
@@ -17,6 +17,7 @@ impl Render for Page {
         let short = page.clone();
 
         column()
+            .gap(px(16.0))
             .child(
                 Pagination::new("long")
                     .page_count(12)

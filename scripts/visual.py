@@ -36,9 +36,9 @@ PRELUDE = ('window.__GRID_STILL=true;(function(){var s=123456789;Math.random=fun
 
 
 def tree_previews(tree):
-    """{name: folder holding preview.html} of a checkout: components first, then page templates (`examples/` before ADR 0012)."""
+    """{name: folder holding preview.html} of a checkout: components first, then page templates and the gallery pages (`examples/` before ADR 0012)."""
     found = {}
-    for sub in ('packages/react/src/components', 'templates', 'examples'):
+    for sub in ('packages/react/src/components', 'templates', 'examples', 'examples/react/pages'):
         base = f'{tree}/{sub}'
         for n in sorted(os.listdir(base)) if os.path.isdir(base) else []:
             if os.path.isfile(f'{base}/{n}/preview.html'):
@@ -140,7 +140,7 @@ def shoot_react(job):
 def gpui_pages(tree):
     """Pages of the gallery of a checkout, from its generated catalog, or [] when it has none."""
     path = tree + '/examples/gpui/src/catalog.rs'
-    return re.findall(r'page: "(\w+)"', open(path).read()) if os.path.isfile(path) else []
+    return re.findall(r'page: (?:Some\()?"(\w+)"', open(path).read()) if os.path.isfile(path) else []
 
 
 def build_gpui(tree, dest):

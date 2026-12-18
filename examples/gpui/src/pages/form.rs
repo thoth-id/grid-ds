@@ -39,7 +39,7 @@ struct Page {
 }
 
 pub fn view(window: &mut Window, cx: &mut App) -> AnyView {
-    Strings::new(Language::PtBr).apply(cx);
+    Strings::new(Language::En).apply(cx);
 
     cx.new(|cx| Page::new(window, cx)).into()
 }
@@ -171,6 +171,7 @@ impl Render for Page {
         let kinds = self.form.clone();
         let terms = self.form.clone();
         let checked = self.form.read(cx).value(Field::Terms, cx) == Some(FieldValue::Bool(true));
+        let terms_error = self.form.read(cx).error(Field::Terms, cx).is_some();
         let phones = self.phones.iter().map(|phone| {
             let id = phone.id;
             let kind = form
@@ -243,7 +244,6 @@ impl Render for Page {
                     div()
                         .flex()
                         .flex_col()
-                        .gap(px(6.0))
                         .child(
                             InputCheckbox::new("terms")
                                 .label("I have read and accept the terms of use")
@@ -254,7 +254,11 @@ impl Render for Page {
                                     });
                                 }),
                         )
-                        .child(FieldError::new(&self.form, Field::Terms)),
+                        .child(
+                            div()
+                                .when(terms_error, |error| error.mt(px(6.0)))
+                                .child(FieldError::new(&self.form, Field::Terms)),
+                        ),
                 )
                 .child(
                     div()

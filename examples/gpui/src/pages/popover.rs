@@ -29,7 +29,7 @@ fn render(_window: &mut Window, cx: &mut App) -> Div {
                                 .items_center()
                                 .px(tokens::SPACE_3)
                                 .border_1()
-                                .border_color(colors.line_strong)
+                                .border_color(colors.line)
                                 .bg(colors.surface)
                                 .child("grid.app/p/42"),
                         )
@@ -48,6 +48,7 @@ fn render(_window: &mut Window, cx: &mut App) -> Div {
             .flex()
             .gap(tokens::SPACE_3)
             .child(share)
-            .child(aligned),
+            // Align end is for a trigger near the right edge, so the panel opens inward.
+            .child(div().ml_auto().child(aligned)),
     )
 }

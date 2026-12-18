@@ -82,7 +82,7 @@ impl Render for Page {
 
         div()
             .flex()
-            .gap(px(24.0))
+            .gap(px(12.0))
             .child(
                 column()
                     .child(

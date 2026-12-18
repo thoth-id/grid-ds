@@ -6,6 +6,7 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page {
         archived: true,
         compact: false,
+        small: true,
     })
     .into()
 }
@@ -13,12 +14,13 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
 struct Page {
     archived: bool,
     compact: bool,
+    small: bool,
 }
 
 impl Render for Page {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let page = cx.entity();
-        let compact = page.clone();
+        let (compact, small) = (page.clone(), page.clone());
 
         row()
             .child(
@@ -43,7 +45,17 @@ impl Render for Page {
                         })
                     }),
             )
-            .child(Toggle::new("small", "Small").size(Size::Sm).pressed(true))
+            .child(
+                Toggle::new("small", "Small")
+                    .size(Size::Sm)
+                    .pressed(self.small)
+                    .on_pressed_change(move |pressed, _, cx| {
+                        small.update(cx, |page, cx| {
+                            page.small = pressed;
+                            cx.notify();
+                        })
+                    }),
+            )
             .child(Toggle::new("disabled", "Disabled").disabled(true))
     }
 }

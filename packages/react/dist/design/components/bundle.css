@@ -1,5 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@20,400,1,0&icon_names=account_balance_wallet,account_tree,add,add_box,add_to_home_screen,adjust,airplay,arrow_back,arrow_downward,arrow_drop_down,arrow_forward,arrow_left,arrow_right,arrow_upward,attach_file,bar_chart,battery_alert,battery_full,block,bluetooth,bolt,bookmark,box,browse,business,cable,calendar_today,call,cameraswitch,campaign,cancel,chat_bubble,check,check_circle,chevron_right,close,code,content_copy,delete,description,desktop_windows,directions_car,dns,done,done_all,download,draft,drag_indicator,edit,email,enterprise,error,expand_less,expand_more,explore,favorite,fiber_manual_record,files,filter_list,fitness_center,folder,folder_open,forward_10,function,graphic_eq,grid_view,group,headphones,headset_mic,help,home,image,inbox,info,input,inventory_2,ios_share,key,keyboard,keyboard_arrow_down,label,lan,laptop_mac,layers,list,local_shipping,lock,logout,mail,memory,menu,menu_book,mic,mic_off,mobile_2,monitoring,more,more_horiz,more_vert,movie,music_note,notifications,notifications_active,notifications_off,output,overview,paid,palette,password,pause,person,person_add,photo_camera,piano,play_arrow,podcasts,power,power_settings_new,public,radio,receipt_long,refresh,remove,repeat,replay,replay_10,save,schedule,screen_share,search,select,send,sensors,settings,share,skip_next,skip_previous,sms,speaker,speed,sports_esports,star,start,step,stop,support_agent,switch,tab,table,terminal,tooltip,tune,tv,upcoming,upload,usb,verified_user,videocam,visibility,visibility_off,volume_off,volume_up,warning,web,web_asset&display=block");
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap");
 
 :root{--gds-h:var(--gds-control-md);--gds-fs:14px;--gds-lh:20px;--gds-px:12px;--gds-cell:36px;--gds-tr:32px;--gds-th:28px;--gds-tw:64px;--gds-fast:120ms;--gds-ease:cubic-bezier(.2,0,0,1)}
 [data-gds-density=compact]{--gds-h:var(--gds-control-sm);--gds-fs:13px;--gds-px:10px}
@@ -238,6 +238,7 @@ button.gds-mob-grab:focus-visible{outline:2px solid var(--gds-focus);outline-off
 .gds-acc-h{margin:0;font:inherit}
 .gds-acc-trigger{display:flex;align-items:center;justify-content:space-between;gap:var(--gds-space-3);box-sizing:border-box;width:100%;min-height:var(--gds-h);margin:0;padding:var(--gds-space-3) var(--gds-space-4);border:0;background:var(--gds-bg);color:var(--gds-ink);font:500 var(--gds-fs)/20px var(--gds-font-sans);text-align:left;cursor:pointer;transition:background-color var(--gds-fast) var(--gds-ease)}
 .gds-acc-trigger:hover{background:var(--gds-surface-hover)}
+.gds-acc-trigger:disabled{opacity:.45;background:var(--gds-bg);cursor:not-allowed}
 .gds-acc-trigger:focus-visible{outline:2px solid var(--gds-focus);outline-offset:-2px}
 .gds-acc-icon{color:var(--gds-ink-muted);transition:transform var(--gds-fast) var(--gds-ease)}
 .is-open .gds-acc-icon{transform:rotate(180deg)}
@@ -975,6 +976,7 @@ a.gds-chat-file:focus-visible{outline:2px solid var(--gds-focus);outline-offset:
 .gds-time-head{position:sticky;top:0;z-index:1;display:grid;place-items:center;flex:none;box-sizing:border-box;height:var(--gds-th);border-bottom:1px solid var(--gds-line);background:var(--gds-surface);color:var(--gds-ink-muted);font-size:calc(var(--gds-fs) - 2px)}
 .gds-time-opt{flex:none;box-sizing:border-box;height:var(--gds-tr);margin:0;border:0;border-bottom:1px solid var(--gds-line);background:var(--gds-bg);color:var(--gds-ink);font:400 calc(var(--gds-fs) - 1px)/1 var(--gds-font-mono);cursor:pointer;transition:background-color var(--gds-fast) var(--gds-ease)}
 .gds-time-opt:hover{background:var(--gds-surface-hover)}
+.gds-time-opt:disabled{background:var(--gds-bg);color:var(--gds-ink-subtle);cursor:default}
 .gds-time-opt[aria-pressed=true]{background:var(--gds-primary);color:var(--gds-on-primary)}
 .gds-time-opt:focus-visible{outline:2px solid var(--gds-focus);outline-offset:-2px}
 .gds-time-opt[aria-pressed=true]:focus-visible{outline-color:var(--gds-on-primary);outline-offset:-4px}
@@ -1041,6 +1043,7 @@ a.gds-chat-file:focus-visible{outline:2px solid var(--gds-focus);outline-offset:
 .gds-li--action:hover{background:var(--gds-surface-hover)}
 .gds-li--action:focus-visible{outline:2px solid var(--gds-focus);outline-offset:-2px}
 .gds-li-lead,.gds-li-trail{display:flex;align-items:center;flex:none;color:var(--gds-ink-muted)}
+.gds-li-lead--icon{justify-content:center;width:20px}
 .gds-li-text{display:flex;flex:1;flex-direction:column;min-width:0}
 .gds-li-title{font-weight:500}
 .gds-li-desc{overflow:hidden;color:var(--gds-ink-muted);font-size:13px;line-height:18px;text-overflow:ellipsis;white-space:nowrap}
@@ -1599,7 +1602,7 @@ button.gds-step-in{transition:none}
 .gds-table--sticky th,.gds-table--sticky td{border-width:0 1px 1px 0}
 .gds-table--sticky th{position:sticky;top:0;z-index:2;border-top-width:1px}
 .gds-table--sticky th:first-child,.gds-table--sticky td:first-child{border-left-width:1px}
-.gds-table--virtual td{box-sizing:border-box}
+.gds-table--virtual th,.gds-table--virtual td{box-sizing:border-box}
 .gds-table--virtual tbody tr:focus-visible{outline:2px solid var(--gds-focus);outline-offset:-2px}
 .gds-table-wrap:focus-visible{outline:2px solid var(--gds-focus);outline-offset:-2px}
 .gds-col-resize{position:absolute;top:0;right:0;bottom:0;width:9px;cursor:col-resize;touch-action:none;user-select:none}
@@ -1712,6 +1715,7 @@ button.gds-step-in{transition:none}
 .gds-transport .gds-toggle.gds-tr-rec[aria-pressed=true]{border-color:var(--gds-danger);background:var(--gds-danger);color:var(--gds-on-danger)}
 .gds-transport .gds-toggle.gds-tr-rec[aria-pressed=true]:hover{border-color:var(--gds-danger-hover);background:var(--gds-danger-hover)}
 .gds-transport-time{display:inline-flex;align-items:center;box-sizing:border-box;height:var(--gds-h);padding:0 var(--gds-px);border:1px solid var(--gds-line-strong);background:var(--gds-bg);color:var(--gds-ink);font:400 var(--gds-fs)/1 var(--gds-font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.gds-transport-time.is-disabled{opacity:.45}
 
 /* packages/react/src/components/Tree/Tree.css */
 .gds-tree{display:flex;flex-direction:column;font-size:var(--gds-fs);line-height:20px}

@@ -9,7 +9,7 @@ use crate::core::schedule::{
 };
 use crate::density::Density;
 use crate::icon_name::IconName;
-use crate::shared::{focus_ring, raised, tabular};
+use crate::shared::{focus_ring, raised_ring, tabular};
 use crate::strings::{ActiveStrings, Language};
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -114,7 +114,7 @@ pub(crate) fn chip(
                 .when(tone == Tone::Danger, |title| title.line_through())
                 .child(title),
         )
-        .when(shows_focus, |chip| chip.child(raised(focus_ring(px(1.0), cx))))
+        .when(shows_focus, |chip| chip.child(raised_ring(focus_ring(px(1.0), cx))))
 }
 
 /// The content of a chip for `event`.
@@ -394,7 +394,7 @@ impl RenderOnce for MonthView {
                             .cursor_pointer()
                             .hover(move |style| style.bg(hover).text_color(ink))
                             .child(text)
-                            .when(shows_focus, |more| more.child(raised(focus_ring(px(0.0), cx))));
+                            .when(shows_focus, |more| more.child(raised_ring(focus_ring(px(0.0), cx))));
                         let list: Vec<AnyElement> = day_events
                             .iter()
                             .map(|&index| chip_for(index, true, true, window, cx))
@@ -474,7 +474,7 @@ impl RenderOnce for MonthView {
                                     )
                                 })
                                 .when(shows_focus, |button| {
-                                    button.child(raised(focus_ring(px(0.0), cx)))
+                                    button.child(raised_ring(focus_ring(px(0.0), cx)))
                                 }),
                         )
                         .children(visible)

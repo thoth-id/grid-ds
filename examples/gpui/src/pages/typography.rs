@@ -24,8 +24,7 @@ fn render(_window: &mut Window, cx: &mut App) -> gpui::Div {
                 .child("Invoices go out on the")
                 .child(Link::new("first-day", "first day").href("https://example.com"))
                 .child("of each month. Set the key in")
-                .child(Code::new("BILLING_KEY"))
-                .child("."),
+                .child(div().flex().child(Code::new("BILLING_KEY")).child(".")),
         )
         .child(
             row()

@@ -6,8 +6,8 @@ use grid_gpui::{Fader, FaderUnit, Orientation};
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     bench(
-        |page, handle, _, _| {
-            let l = levels(2);
+        |page, handle, window, _| {
+            let l = levels(2, 1.1, window);
             let master = page.number("master", -8.0);
 
             div()

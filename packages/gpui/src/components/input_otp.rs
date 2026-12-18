@@ -2,7 +2,7 @@ use super::input::{InputState, Metrics, Options, input_options, required_error, 
 use super::field::Field;
 use crate::strings::ActiveStrings;
 use crate::text::Text;
-use crate::shared::raised;
+use crate::shared::raised_ring;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
@@ -217,7 +217,7 @@ impl RenderOnce for InputOtp {
                     })
                     .children(character)
                     .when(is_active, |item| {
-                        item.child(raised(
+                        item.child(raised_ring(
                             div()
                                 .absolute()
                                 .inset(px(-1.0))

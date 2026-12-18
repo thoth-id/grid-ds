@@ -234,8 +234,9 @@ function Transport(props: TransportProps): ReactElement {
         renderTransportGlyph('loop')
       ),
       hasTime && h('output', {
+        'aria-disabled': isDisabled || undefined,
         'aria-label': t('transport.position'),
-        className: cx('gds-transport-time', `gds-btn--${size}`)
+        className: cx('gds-transport-time', `gds-btn--${size}`, isDisabled && 'is-disabled')
       },
         audioTime(time, true, duration)
       )

@@ -109,7 +109,7 @@ impl Render for Page {
                         div()
                             .p(tokens::SPACE_6)
                             .child(div().text_size(px(28.0)).line_height(px(34.0)).font_weight(FontWeight::SEMIBOLD).child("Dashboard"))
-                            .child(div().text_color(colors.ink_muted).child("Sales and orders summary for the week.")),
+                            .child(div().mt(px(4.0)).text_color(colors.ink_muted).child("Sales and orders summary for the week.")),
                     ),
                 ),
         )

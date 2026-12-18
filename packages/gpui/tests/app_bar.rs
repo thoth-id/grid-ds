@@ -44,13 +44,24 @@ fn open(cx: &mut TestAppContext) -> (Rc<RefCell<Vec<&'static str>>>, &mut Visual
 }
 
 #[gpui::test]
+fn the_buttons_are_44px_touch_targets(cx: &mut TestAppContext) {
+    let (events, cx) = open(cx);
+
+    cx.simulate_click(point(px(48.0), px(28.0)), Modifiers::default());
+    cx.simulate_click(point(px(296.0), px(28.0)), Modifiers::default());
+    cx.simulate_click(point(px(30.0), px(8.0)), Modifiers::default());
+
+    assert_eq!(*events.borrow(), ["back", "share", "back"]);
+}
+
+#[gpui::test]
 fn the_back_button_and_the_actions_run_and_a_third_action_is_not_shown(cx: &mut TestAppContext) {
     let (events, cx) = open(cx);
 
     cx.simulate_click(point(px(26.0), px(28.0)), Modifiers::default());
     cx.simulate_click(point(px(300.0), px(28.0)), Modifiers::default());
     cx.simulate_click(point(px(344.0), px(28.0)), Modifiers::default());
-    cx.simulate_click(point(px(380.0), px(28.0)), Modifiers::default());
+    cx.simulate_click(point(px(386.0), px(28.0)), Modifiers::default());
 
     assert_eq!(*events.borrow(), ["back", "share", "more"]);
 }

@@ -1,12 +1,28 @@
 use super::bar_chart::caption;
-use super::{column, row, still};
+use super::{column, noise, row, still, tick};
 use gpui::{AnyView, App, Div, Window, div, prelude::*, px};
 use grid_gpui::{Meter, MeterUnit, Orientation, PeakStyle, tokens};
 
-/// The still levels of the React preview.
-pub fn levels(count: usize) -> Vec<f32> {
+/// Moving levels in dBFS, the same curves as the React preview, redrawn every frame.
+pub fn levels(count: usize, speed: f32, window: &mut Window) -> Vec<f32> {
+    let Some(step) = tick(window) else {
+        return (0..count)
+            .map(|index| -22.0 + 12.0 * (1.0 + index as f32 * 1.3).sin())
+            .collect();
+    };
+    let t = step * 0.08;
+
     (0..count)
-        .map(|index| -22.0 + 12.0 * (1.0 + index as f32 * 1.3).sin())
+        .map(|index| {
+            let i = index as f32;
+            let base = -22.0
+                + 14.0 * (t * speed * (1.0 + i * 0.37) + i).sin()
+                + 6.0 * (t * speed * 3.1 + i * 2.0).sin();
+            let burst = if (t * 0.9 + i * 1.7).sin() > 0.92 { 12.0 } else { 0.0 };
+            let noise = (noise(step, i) - 0.5) * 5.0;
+
+            (base + burst + noise).clamp(-60.0, 0.0)
+        })
         .collect()
 }
 
@@ -16,8 +32,8 @@ fn labelled(text: &'static str, meter: impl IntoElement, cx: &App) -> Div {
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     still(
-        |_, cx| {
-            let l = levels(7);
+        |window, cx| {
+            let l = levels(7, 1.3, window);
 
             row()
                 .items_start()

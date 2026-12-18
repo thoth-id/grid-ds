@@ -7,6 +7,7 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
         |_, _| {
             column()
                 .max_w(px(420.0))
+                .gap(px(16.0))
                 .child(Progress::new("upload").value(64.0).label("Upload"))
                 .child(
                     Progress::new("storage")

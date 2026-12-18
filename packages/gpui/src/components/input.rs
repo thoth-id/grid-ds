@@ -7,7 +7,7 @@ use crate::core::brazil;
 use crate::core::masks::{self, MaskDefinition};
 use crate::core::numbers::Parsed;
 use crate::icon_name::IconName;
-use crate::shared::{focus_ring, raised, tabular};
+use crate::shared::{focus_ring, raised, raised_ring, tabular};
 use crate::strings::ActiveStrings;
 use crate::theme::ActiveTheme;
 use crate::tokens::{self, Colors};
@@ -929,7 +929,7 @@ impl Chrome {
             })
             .child(body)
             .when(focused, |cell| {
-                cell.child(raised(
+                cell.child(raised_ring(
                     div()
                         .absolute()
                         .inset(px(-1.0))

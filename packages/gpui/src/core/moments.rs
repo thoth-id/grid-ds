@@ -27,21 +27,21 @@ pub fn clock(seconds: i64, offset_minutes: i32, language: Language) -> String {
     }
 }
 
-/// `14 November`, or `14 November 2025` when the year is not the year of `today`.
+/// `November 14`, or `November 14, 2025` when the year is not the year of `today`.
 pub fn long_date(day: i64, today: i64, language: Language) -> String {
     let date = Date::from_days(day);
     let same_year = date.year == Date::from_days(today).year;
     let month = month_name(language, date.month);
 
     match (language, same_year) {
-        (Language::En, true) => format!("{} {}", date.day, month),
-        (Language::En, false) => format!("{} {} {}", date.day, month, date.year),
+        (Language::En, true) => format!("{month} {}", date.day),
+        (Language::En, false) => format!("{month} {}, {}", date.day, date.year),
         (Language::PtBr, true) => format!("{} de {}", date.day, month),
         (Language::PtBr, false) => format!("{} de {} de {}", date.day, month, date.year),
     }
 }
 
-/// How long ago something happened, from the gap in seconds and the days between the two dates.
+/// How long ago something happened, from the gap in seconds, as the web package words it.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Ago {
     Now,
@@ -54,15 +54,18 @@ pub enum Ago {
 
 pub fn ago(seconds: i64, now: i64, offset_minutes: i32, language: Language) -> Ago {
     let gap = (now - seconds).max(0);
-    let (day, today) = (day_number(seconds, offset_minutes), day_number(now, offset_minutes));
 
-    match today - day {
-        _ if gap < 60 => Ago::Now,
-        _ if gap < 3_600 => Ago::Minutes(gap / 60),
-        0 => Ago::Hours(gap / 3_600),
-        1 => Ago::Yesterday,
-        days if days < 7 => Ago::Days(days),
-        _ => Ago::On(long_date(day, today, language)),
+    match gap {
+        0..45 => Ago::Now,
+        45..3_600 => Ago::Minutes((gap / 60).max(1)),
+        3_600..SECONDS_PER_DAY => Ago::Hours(gap / 3_600),
+        SECONDS_PER_DAY..172_800 => Ago::Yesterday,
+        172_800..604_800 => Ago::Days(gap / SECONDS_PER_DAY),
+        _ => Ago::On(long_date(
+            day_number(seconds, offset_minutes),
+            day_number(now, offset_minutes),
+            language,
+        )),
     }
 }
 
@@ -109,9 +112,9 @@ mod tests {
     fn long_dates_name_the_year_only_when_it_differs() {
         let today = day_number(NOON, 0);
 
-        assert_eq!(long_date(today - 1, today, Language::En), "14 November");
+        assert_eq!(long_date(today - 1, today, Language::En), "November 14");
         assert_eq!(long_date(today - 1, today, Language::PtBr), "14 de novembro");
-        assert_eq!(long_date(today - 400, today, Language::En), "11 October 2022");
+        assert_eq!(long_date(today - 400, today, Language::En), "October 11, 2022");
         assert_eq!(long_date(today - 400, today, Language::PtBr), "11 de outubro de 2022");
     }
 
@@ -122,9 +125,10 @@ mod tests {
         assert_eq!(at(30), Ago::Now);
         assert_eq!(at(5 * 60), Ago::Minutes(5));
         assert_eq!(at(2 * 3_600), Ago::Hours(2));
-        assert_eq!(at(14 * 3_600), Ago::Yesterday);
+        assert_eq!(at(14 * 3_600), Ago::Hours(14));
+        assert_eq!(at(30 * 3_600), Ago::Yesterday);
         assert_eq!(at(3 * 86_400), Ago::Days(3));
-        assert_eq!(at(20 * 86_400), Ago::On("26 October".into()));
+        assert_eq!(at(20 * 86_400), Ago::On("October 26".into()));
         assert_eq!(ago_text(&Ago::Minutes(1), Language::PtBr), "há 1 minuto");
         assert_eq!(ago_text(&Ago::Hours(2), Language::En), "2 hours ago");
     }

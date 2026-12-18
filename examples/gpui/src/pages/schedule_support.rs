@@ -17,6 +17,7 @@ pub fn status_line(text: &SharedString, cx: &App) -> impl IntoElement {
         .text_color(cx.theme().colors.ink_muted)
         .font_family(tokens::FONT_MONO)
         .text_size(px(12.0))
+        .line_height(px(16.0))
         .child(text.clone())
 }
 

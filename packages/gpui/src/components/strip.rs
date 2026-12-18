@@ -2,7 +2,7 @@ use super::fader::Fader;
 use super::knob::{Knob, KnobSize};
 use super::meter::MeterValue;
 use super::pan::PanNames;
-use crate::shared::{focus_ring, raised};
+use crate::shared::{focus_ring, raised, raised_ring};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -189,7 +189,7 @@ fn switch(
             ))
         })
         .when(shows_focus, |toggle| {
-            toggle.child(raised(focus_ring(px(1.0), cx)))
+            toggle.child(raised_ring(focus_ring(px(1.0), cx)))
         })
 }
 

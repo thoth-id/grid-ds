@@ -33,7 +33,13 @@ impl Render for Page {
                     div()
                         .flex_1()
                         .p(tokens::SPACE_4)
-                        .child(div().text_size(px(18.0)).font_weight(gpui::FontWeight::SEMIBOLD).child(title.to_string()))
+                        .child(
+                            div()
+                                .mb(px(4.0))
+                                .text_size(px(18.0))
+                                .font_weight(gpui::FontWeight::SEMIBOLD)
+                                .child(title.to_string()),
+                        )
                         .child(div().text_color(colors.ink_muted).child(hint)),
                 )
                 .child(bar)

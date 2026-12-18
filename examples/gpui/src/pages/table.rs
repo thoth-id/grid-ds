@@ -1,5 +1,5 @@
 use gpui::{
-    AnyView, App, AppContext, Context, IntoElement, Render, SharedString, Window, div, prelude::*,
+    AnyView, App, AppContext, Context, FontWeight, IntoElement, Render, SharedString, Window, div, prelude::*,
     px,
 };
 use grid_gpui::{
@@ -133,6 +133,7 @@ impl Render for Page {
                 .pb(px(8.0))
                 .text_size(px(13.0))
                 .text_color(colors.ink_muted)
+                .font_weight(FontWeight::MEDIUM)
                 .child(text)
         };
 
@@ -141,8 +142,7 @@ impl Render for Page {
             .flex_col()
             .gap(px(16.0))
             .max_w(px(900.0))
-            .child(heading("Filter bar, bulk actions and resizable columns"))
-            .child(
+            .child(div().child(heading("Filter bar, bulk actions and resizable columns")).child(
                 Table::new("invoices")
                     .caption("Invoices")
                     .rows(shown)
@@ -209,9 +209,8 @@ impl Render for Page {
                             .cell(|invoice: &Invoice, _, _| money(invoice.amount)),
                     ])
                     .child(TableEmpty::new().child("No invoice matches the filters")),
-            )
-            .child(div().pt(px(8.0)).child(heading("Virtual list: 10,000 rows with a sticky header")))
-            .child(
+            ))
+            .child(div().child(heading("Virtual list: 10,000 rows with a sticky header")).child(
                 Table::new("orders")
                     .caption("Orders")
                     .rows(self.orders.clone())
@@ -252,6 +251,6 @@ impl Render for Page {
                             .sortable(|order: &Order| order.cents)
                             .cell(|order: &Order, _, _| money(order.cents as f64 / 100.0)),
                     ]),
-            )
+            ))
     }
 }

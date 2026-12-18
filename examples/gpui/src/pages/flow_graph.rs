@@ -1,3 +1,4 @@
+use super::is_still;
 use gpui::{
     AnyView, App, AppContext, Context, IntoElement, Render, SharedString, Window, div, prelude::*,
 };
@@ -142,7 +143,7 @@ impl Render for Page {
                     FlowLegendItem::new("Call mix").tone(FlowTone::Quiet),
                     FlowLegendItem::new("Stream mix").style(FlowEdgeStyle::DashDot),
                 ])
-                .still(true)
+                .still(is_still())
                 .selected(self.selected.clone())
                 .on_select(move |id, _, cx| {
                     select.update(cx, |page, cx| {

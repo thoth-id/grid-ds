@@ -33,6 +33,7 @@ impl Render for Page {
             (page.clone(), page.clone(), page.clone(), page);
 
         column()
+            .gap(tokens::SPACE_4)
             .child(
                 Toolbar::new("recording")
                     .label("Recording")

@@ -9,7 +9,7 @@ fn render(_window: &mut Window, cx: &mut App) -> gpui::Div {
     let muted = cx.theme().colors.ink_muted;
     let plans = [("Free", "R$ 0"), ("Pro", "R$ 29"), ("Team", "R$ 79"), ("Business", "R$ 199")];
 
-    div().max_w(px(900.0)).child(
+    div().w_full().child(
         plans
             .into_iter()
             .fold(
@@ -19,8 +19,8 @@ fn render(_window: &mut Window, cx: &mut App) -> gpui::Div {
                         div()
                             .flex()
                             .flex_col()
-                                            .p(px(24.0))
-                            .h(px(120.0))
+                            .p(px(24.0))
+                            .h(px(168.0))
                             .child(div().text_style(tokens::TEXT_H3).child(name))
                             .child(div().text_style(tokens::TEXT_BODY).text_color(muted).child(format!("{price} per month"))),
                     )

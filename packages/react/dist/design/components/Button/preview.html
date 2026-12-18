@@ -12,7 +12,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, nu
   h('div', {className: 'row'}, h(G.Button, {variant: 'primary'}, 'Save changes'), h(G.Button, null, 'Cancel'), h(G.Button, {variant: 'ghost'}, 'Skip'), h(G.Button, {variant: 'primary', tone: 'danger'}, 'Delete project')),
   h('div', {className: 'row'}, h(G.Button, {variant: 'secondary', tone: 'danger'}, 'Remove'), h(G.Button, {variant: 'ghost', tone: 'danger'}, 'Discard'), h(G.Button, {variant: 'secondary', tone: 'danger', icon: 'delete'}, 'Delete'), h(G.Button, {variant: 'ghost', tone: 'danger', disabled: true}, 'Disabled')),
   h('div', {className: 'row'}, h(G.Button, {size: 'sm'}, 'Small'), h(G.Button, {size: 'lg', variant: 'primary'}, 'Large'), h(G.Button, {icon: 'calendar'}, 'Schedule'), h(G.Button, {variant: 'primary', loading: true}, 'Saving'), h(G.Button, {disabled: true}, 'Disabled')),
-  h('div', {style: {width: 280, marginTop: 12, display: 'flex', flexDirection: 'column', gap: 8, padding: 12, border: '1px solid var(--gds-line)'}}, h(G.Button, {variant: 'primary', block: true}, 'Allow'), h(G.Button, {block: true}, 'Deny'))));
+  h('div', {style: {width: 280, boxSizing: 'border-box', marginTop: 12, display: 'flex', flexDirection: 'column', gap: 8, padding: 12, border: '1px solid var(--gds-line)'}}, h(G.Button, {variant: 'primary', block: true}, 'Allow'), h(G.Button, {block: true}, 'Deny'))));
 </script>
 </body>
 </html>

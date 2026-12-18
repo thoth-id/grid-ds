@@ -38,7 +38,8 @@ def main():
                 if subset not in KEEP:
                     continue
                 weight = re.search(r'font-weight: (\d+)', face).group(1)
-                name = f'ibm-plex/{family.lower().replace(" ", "-")}-{weight}-{subset}.woff2'
+                style = '-italic' if 'font-style: italic' in face else ''
+                name = f'ibm-plex/{family.lower().replace(" ", "-")}-{weight}{style}-{subset}.woff2'
             else:
                 name = 'material-symbols/material-symbols-sharp.woff2'
             src = re.search(r'url\((https://[^)]+)\)', face).group(1)

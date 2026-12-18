@@ -36,15 +36,20 @@ fn render(_window: &mut Window, cx: &mut App) -> Div {
             .child(ListTrailing::new().child(Badge::new(status).tone(tone)))
     });
 
-    column()
+    div()
+        .flex()
+        .flex_wrap()
+        .items_start()
         .gap(tokens::SPACE_4)
         .child(
             column()
-                .child(phone(57.0).child(
+                .w(px(390.0))
+                .gap(tokens::SPACE_4)
+                .child(phone(58.0).child(
                     AppBar::new("home", "Home")
                         .action(AppBarAction::new(IconName::Notifications, "Notifications")),
                 ))
-                .child(phone(57.0).child(
+                .child(phone(58.0).child(
                     AppBar::new("order", "Order 4807 from Good Price Market with scheduled delivery")
                         .on_back(|_, _, _| {})
                         .action(AppBarAction::new(IconName::Share, "Share"))

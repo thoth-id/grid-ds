@@ -64,7 +64,8 @@ impl RenderOnce for Link {
             .text_color(colors.ink)
             .underline()
             .text_decoration_color(colors.line_strong)
-            .hover(|style| style.text_decoration_color(colors.ink))
+            // A hover style replaces the whole underline, so it needs its own thickness.
+            .hover(|style| style.underline().text_decoration_color(colors.ink))
             .when(interactive, |link| {
                 link.track_focus(&focus.tab_stop(true))
                     .cursor_pointer()

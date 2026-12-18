@@ -292,3 +292,34 @@ fn an_enabled_trigger_opens_on_click(cx: &mut TestAppContext) {
 
     assert!(is_open(&handle, cx));
 }
+
+struct OpenAtStart;
+
+impl Render for OpenAtStart {
+    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+        div().size_full().child(
+            Dialog::new("start")
+                .default_open(true)
+                .label("Delete project?")
+                .child(DialogHeader::new().child(DialogTitle::new("Delete project?")))
+                .child(DialogFooter::new().child(Button::new("cancel", "Cancel"))),
+        )
+    }
+}
+
+#[gpui::test]
+fn a_dialog_open_by_default_takes_focus_like_one_that_was_opened(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
+    });
+    let window = cx.add_window(|window, cx| Root::new(cx.new(|_| OpenAtStart), window, cx));
+    let cx = VisualTestContext::from_window(window.into(), cx).into_mut();
+
+    settle(cx);
+    assert!(focused(cx).is_some());
+
+    press(cx, "escape");
+    cx.update(|window, cx| {
+        assert!(window.focused(cx).is_none(), "escape closed the layer that held the focus");
+    });
+}

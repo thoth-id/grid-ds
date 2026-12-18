@@ -187,6 +187,7 @@ impl RenderOnce for ListRow {
         let hover = colors.surface_hover;
         let on_click = self.on_click;
         let href = self.href;
+        let has_icon = self.leading.is_empty() && self.icon.is_some();
         let leading = if self.leading.is_empty() {
             self.icon
                 .map(|icon| Icon::new(icon).into_any_element())
@@ -234,6 +235,7 @@ impl RenderOnce for ListRow {
                         .flex()
                         .flex_none()
                         .items_center()
+                        .when(has_icon, |slot| slot.justify_center().w(px(20.0)))
                         .text_color(lead_color)
                         .children(leading),
                 )
@@ -246,6 +248,7 @@ impl RenderOnce for ListRow {
                     .min_w_0()
                     .child(
                         div()
+                            .flex_none()
                             .font_weight(FontWeight::MEDIUM)
                             .text_color(title_color)
                             .child(self.title.clone()),

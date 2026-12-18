@@ -67,7 +67,7 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
                     div()
                         .mt(tokens::SPACE_6)
                         .max_w(px(320.0))
-                        .child(caption("With the last value", cx))
+                        .child(caption("With the last value", cx).mb_0())
                         .child(
                             Sparkline::new("last")
                                 .data(revenue)

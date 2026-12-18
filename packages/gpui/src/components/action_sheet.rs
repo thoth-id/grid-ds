@@ -67,6 +67,7 @@ pub struct ActionSheet {
     id: ElementId,
     actions: Vec<SheetAction>,
     cancel_label: Option<SharedString>,
+    contained: bool,
     description: Option<SharedString>,
     open: OpenProps,
     title: SharedString,
@@ -79,6 +80,7 @@ impl ActionSheet {
             id: id.into(),
             actions: Vec::new(),
             cancel_label: None,
+            contained: false,
             description: None,
             open: OpenProps::default(),
             title: title.into(),
@@ -93,6 +95,13 @@ impl ActionSheet {
 
     pub fn cancel_label(mut self, label: impl Into<SharedString>) -> Self {
         self.cancel_label = Some(label.into());
+        self
+    }
+
+    /// Draws it inside its parent element instead of over the window. See
+    /// [`BottomSheet::contained`]. Default false.
+    pub fn contained(mut self, contained: bool) -> Self {
+        self.contained = contained;
         self
     }
 
@@ -209,6 +218,7 @@ impl RenderOnce for ActionSheet {
         };
 
         let mut sheet = BottomSheet::new(self.id.clone(), self.title)
+            .contained(self.contained)
             .open_props(self.open)
             .initial_focus(initial)
             .padded(false)

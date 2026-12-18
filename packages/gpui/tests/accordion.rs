@@ -69,6 +69,8 @@ fn click(cx: &mut VisualTestContext, y: f32) {
 fn opening_a_section_closes_the_others_and_a_click_on_it_closes_it(cx: &mut TestAppContext) {
     let (view, cx) = open(cx, false, &["billing"]);
 
+    // The test clock does not advance animations: without this the closing panel keeps its height.
+    cx.update(|_, cx| cx.set_reduce_motion(true));
     click(cx, 145.0);
     assert_eq!(value(&view, cx), ["invoice"]);
 

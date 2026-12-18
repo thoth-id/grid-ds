@@ -1,6 +1,6 @@
 use super::row;
 use gpui::{
-    AnyView, App, AppContext, Axis, Context, IntoElement, Render, SharedString, Window, div,
+    AnyView, App, AppContext, Axis, Context, Div, IntoElement, Render, SharedString, Window, div,
     prelude::*, px,
 };
 use grid_gpui::{Field, InputRadio, InputRadioOption};
@@ -28,6 +28,12 @@ fn billing_options() -> [InputRadioOption; 3] {
     ]
 }
 
+/// The legend of the React group sits 8px above the options and the field label 6px, so the
+/// options get the 2px that are left.
+fn spaced(group: impl IntoElement) -> Div {
+    div().mt(px(2.0)).child(group)
+}
+
 impl Render for Page {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let page = cx.entity();
@@ -35,8 +41,7 @@ impl Render for Page {
         let contact = page.clone();
 
         row().gap(px(48.0)).items_start().child(
-            Field::new().label("Billing").child(
-                InputRadio::new("billing")
+            Field::new().label("Billing").child(spaced(InputRadio::new("billing")
                     .label("Billing")
                     .options(billing_options())
                     .value(self.billing.clone())
@@ -45,8 +50,7 @@ impl Render for Page {
                             page.billing = value.clone();
                             cx.notify();
                         })
-                    }),
-            ),
+                    }),)),
         )
         .child(
             div()
@@ -54,8 +58,7 @@ impl Render for Page {
                 .flex_col()
                 .gap(px(16.0))
                 .child(
-                    Field::new().label("Cycle").child(
-                        InputRadio::new("cycle")
+                    Field::new().label("Cycle").child(spaced(InputRadio::new("cycle")
                             .label("Cycle")
                             .orientation(Axis::Horizontal)
                             .options(billing_options())
@@ -65,28 +68,24 @@ impl Render for Page {
                                     page.cycle = value.clone();
                                     cx.notify();
                                 })
-                            }),
-                    ),
+                            }),)),
                 )
                 .child(
                     Field::new()
                         .label("Locked cycle")
                         .hint("Set by your contract.")
-                        .child(
-                            InputRadio::new("locked")
+                        .child(spaced(InputRadio::new("locked")
                                 .label("Locked cycle")
                                 .orientation(Axis::Horizontal)
                                 .options(billing_options())
                                 .value("yearly")
-                                .locked(true),
-                        ),
+                                .locked(true),)),
                 )
                 .child(
                     Field::new()
                         .label("Contact by")
                         .error("Pick one option.")
-                        .child(
-                            InputRadio::new("contact")
+                        .child(spaced(InputRadio::new("contact")
                                 .label("Contact by")
                                 .orientation(Axis::Horizontal)
                                 .options([
@@ -99,8 +98,7 @@ impl Render for Page {
                                         page.contact = Some(value.clone());
                                         cx.notify();
                                     })
-                                }),
-                        ),
+                                }),)),
                 ),
         )
     }

@@ -502,10 +502,7 @@ impl RenderOnce for InputColor {
                 (self.id.clone(), "hex").into(),
                 &input,
                 hex_options,
-                Variation {
-                    mono: true,
-                    ..Variation::default()
-                },
+                Variation::default(),
                 window,
                 cx,
             );

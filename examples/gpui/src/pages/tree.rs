@@ -114,7 +114,7 @@ impl Render for Page {
                                 Tree::new("large")
                                     .label("10,000 files")
                                     .items(self.large.clone())
-                                    .default_expanded((0..100).map(|folder| format!("pkg-{folder}")))
+                                    .default_expanded(["pkg-0"])
                                     .max_height(px(180.0)),
                             ),
                     ),

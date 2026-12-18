@@ -8,6 +8,19 @@ Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep
 
 - `grid-gpui`, a Rust crate for GPUI in `packages/gpui/`, with the theme, the three densities and every component except `InstallPrompt` and `NotificationPrompt`. `packages/gpui/README.md` lists the differences from React.
 
+### Changed
+
+- `Prose` italics and bold `CodeEditor` lines use the real IBM Plex Sans 400 italic and IBM Plex Mono 600 faces, no longer synthesized by the browser.
+
+### Fixed
+
+- `List` rows with `icon` keep the icon in a 20px slot, so text lines up across rows.
+- A disabled `Accordion` item looks disabled.
+- A disabled `Transport` dims its time readout.
+- Fixed-width columns of a virtual `Table` keep their width.
+- `InputTime` options outside `min` and `max` look disabled, and an empty field opens at the first time it allows.
+- `ChatMessage` and `ChatThread` times in 12h locales have no leading zero (`9:20 AM`, not `09:20 AM`); 24h locales keep it (`09:20`).
+
 ## 0.4.0 (2026-12-17, `react-v0.4.0`)
 
 All commits: https://github.com/thoth-id/grid-ds/compare/v0.3.0...react-v0.4.0

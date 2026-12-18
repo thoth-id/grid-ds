@@ -8,7 +8,7 @@ usage: python3 -I scripts/gpui.py [--fonts | --check]
 icon name to base.css.
 --check writes nothing and exits 1 if a generated file is out of date.
 """
-import argparse, json, os, re, sys
+import argparse, json, os, re, struct, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from layout import ROOT
@@ -154,6 +154,51 @@ def text_rs():
             + '        }\n    }\n\n    pub(crate) fn singular(self) -> Self {\n        match self {\n' + plurals + '            other => other,\n        }\n    }\n}\n')
 
 
+def family_name_fixed(data, family):
+    """The TrueType file with name ID 1 set to the family. Google's IBM Plex Mono Medium and SemiBold name themselves
+    "IBM Plex Mono SemiBold" and have no typographic family (ID 16), so GPUI would list them as families of their own
+    and never find them as weights of "IBM Plex Mono"."""
+    tables = {}
+    count = struct.unpack('>H', data[4:6])[0]
+    for i in range(count):
+        tag, _, offset, length = struct.unpack('>4sIII', data[12 + 16 * i:28 + 16 * i])
+        tables[tag] = data[offset:offset + length]
+    name = tables[b'name']
+    fmt, n, storage = struct.unpack('>HHH', name[:6])
+    assert fmt == 0, 'name table format 0 expected'
+    records = []
+    for i in range(n):
+        platform, encoding, language, name_id, length, offset = struct.unpack('>6H', name[6 + 12 * i:18 + 12 * i])
+        text = name[storage + offset:storage + offset + length]
+        if name_id == 1:
+            if platform == 3 and text.decode('utf-16-be') == family:
+                return data
+            text = family.encode('utf-16-be' if platform == 3 else 'latin-1')
+        records.append((platform, encoding, language, name_id, text))
+    heap, rows = b'', b''
+    for platform, encoding, language, name_id, text in sorted(records, key=lambda r: r[:4]):
+        rows += struct.pack('>6H', platform, encoding, language, name_id, len(text), len(heap))
+        heap += text
+    tables[b'name'] = struct.pack('>HHH', 0, len(records), 6 + 12 * len(records)) + rows + heap
+    tables[b'head'] = tables[b'head'][:8] + bytes(4) + tables[b'head'][12:]
+
+    def checksum(blob):
+        blob += bytes(-len(blob) % 4)
+        return sum(struct.unpack(f'>{len(blob) // 4}I', blob)) & 0xFFFFFFFF
+
+    tags = sorted(tables)
+    header = data[:4] + data[4:12]
+    out, offset = b'', 12 + 16 * len(tags)
+    entries = b''
+    for tag in tags:
+        entries += struct.pack('>4sIII', tag, checksum(tables[tag]), offset + len(out), len(tables[tag]))
+        out += tables[tag] + bytes(-len(tables[tag]) % 4)
+    font = header + entries + out
+    adjustment = (0xB1B0AFBA - checksum(font)) & 0xFFFFFFFF
+    head_at = font.index(tables[b'head'][:8] + bytes(4), 12 + 16 * len(tags))
+    return font[:head_at + 8] + struct.pack('>I', adjustment) + font[head_at + 12:]
+
+
 def download_fonts():
     from fonts import get_as
     for folder in ('ibm-plex', 'material-symbols'):
@@ -164,8 +209,12 @@ def download_fonts():
             family = re.search(r"font-family: '([^']+)'", face).group(1).lower().replace(' ', '-')
             weight = re.search(r'font-weight: (\d+)', face).group(1)
             src = re.search(r"url\(([^)]+)\) format\('truetype'\)", face).group(1)
-            path = f'ibm-plex/{family}-{weight}.ttf' if family.startswith('ibm') else f'material-symbols/{family}.ttf'
-            open(f'{FONTS}/{path}', 'wb').write(get_as('grid-ds', src))
+            style = '-italic' if 'font-style: italic' in face else ''
+            path = f'ibm-plex/{family}-{weight}{style}.ttf' if family.startswith('ibm') else f'material-symbols/{family}.ttf'
+            font = get_as('grid-ds', src)
+            if family == 'ibm-plex-mono':
+                font = family_name_fixed(font, 'IBM Plex Mono')
+            open(f'{FONTS}/{path}', 'wb').write(font)
 
 
 def main():

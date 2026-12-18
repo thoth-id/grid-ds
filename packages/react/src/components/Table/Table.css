@@ -21,7 +21,7 @@
 .gds-table--sticky th,.gds-table--sticky td{border-width:0 1px 1px 0}
 .gds-table--sticky th{position:sticky;top:0;z-index:2;border-top-width:1px}
 .gds-table--sticky th:first-child,.gds-table--sticky td:first-child{border-left-width:1px}
-.gds-table--virtual td{box-sizing:border-box}
+.gds-table--virtual th,.gds-table--virtual td{box-sizing:border-box}
 .gds-table--virtual tbody tr:focus-visible{outline:2px solid var(--gds-focus);outline-offset:-2px}
 .gds-table-wrap:focus-visible{outline:2px solid var(--gds-focus);outline-offset:-2px}
 .gds-col-resize{position:absolute;top:0;right:0;bottom:0;width:9px;cursor:col-resize;touch-action:none;user-select:none}

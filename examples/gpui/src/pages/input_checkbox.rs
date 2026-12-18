@@ -44,6 +44,7 @@ impl Render for Page {
         let some = self.invoices || self.receipts;
 
         column()
+            .gap(px(16.0))
             .child(
                 row()
                     .gap(px(32.0))
@@ -112,6 +113,7 @@ impl Render for Page {
             .child(
                 row()
                     .gap(px(32.0))
+                    .items_start()
                     .child(
                         InputSwitch::new("notifications")
                             .label("Notifications")

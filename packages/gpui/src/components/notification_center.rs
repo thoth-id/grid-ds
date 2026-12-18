@@ -734,7 +734,8 @@ fn row(
         .relative()
         .flex()
         .gap(tokens::SPACE_3)
-        .px(tokens::SPACE_4)
+        .pl(tokens::SPACE_4)
+        .pr(tokens::SPACE_12)
         .py(tokens::SPACE_3)
         .bg(colors.bg)
         .hover(|style| style.bg(colors.surface_hover))
@@ -776,6 +777,7 @@ fn row(
                 )
                 .children(item.body.clone().map(|body| {
                     div()
+                        .mt(px(2.0))
                         .text_color(colors.ink_muted)
                         .line_clamp(2)
                         .text_ellipsis()
@@ -795,17 +797,17 @@ fn row(
         )
         .child(
             div()
-                .flex()
-                .flex_col()
-                .flex_none()
-                .items_end()
-                .justify_between()
-                .child(
-                    div()
-                        .size(px(8.0))
-                        .mt(px(6.0))
-                        .when(!item.read, |square| square.bg(marker)),
-                )
+                .absolute()
+                .top(tokens::SPACE_3 + px(6.0))
+                .right(tokens::SPACE_4)
+                .size(px(8.0))
+                .when(!item.read, |square| square.bg(marker)),
+        )
+        .child(
+            div()
+                .absolute()
+                .right(tokens::SPACE_2)
+                .bottom(tokens::SPACE_2)
                 .child(
                     Button::new((id.clone(), format!("mark-{}", item.id)), mark_label)
                         .focus_handle(&handles.buttons[position].clone().tab_stop(false))

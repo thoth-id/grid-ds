@@ -52,12 +52,18 @@ impl Render for Page {
                     .flex()
                     .flex_col()
                     .gap(tokens::SPACE_3)
-                    .min_h(px(80.0))
+                    .min_h(px(114.0))
                     .p(tokens::SPACE_4)
                     .border_1()
                     .border_color(colors.line)
                     .child(div().text_style(tokens::TEXT_H3).child(title))
-                    .child(div().text_color(colors.ink_muted).child(body)),
+                    .child(
+                        div()
+                            .text_size(px(13.0))
+                            .line_height(px(20.0))
+                            .text_color(colors.ink_muted)
+                            .child(body),
+                    ),
             )
             .child(
                 div()

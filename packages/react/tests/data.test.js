@@ -86,6 +86,8 @@ window.__tests['extras'] = async function () {
   amb[0].focus();
   r.chatActions = { buttons: amb.length, afterBubble: am.previousElementSibling.classList.contains('gds-chat-bubble'), focusable: dm.activeElement === amb[0], labels: Array.prototype.map.call(amb, function (b) { return b.getAttribute('aria-label'); }).join(',') };
 
+  r.chatTimes = Array.prototype.map.call(dm.querySelectorAll('.gds-chat-time'), function (x) { return x.textContent; });
+
   var wc = frame('ChatThread'), dc = wc.document, ta = dc.querySelector('.gds-chat-input');
   var count = function () { return dc.querySelectorAll('.gds-chat-msg').length; };
   var send = dc.querySelector('.gds-chat-composer .gds-btn--primary');

@@ -569,7 +569,7 @@ impl RenderOnce for InputFile {
                 .py(SPACE_6)
                 .px(SPACE_4)
                 .border_1()
-                .border_dashed()
+                .when(!self.locked, |zone| zone.border_dashed())
                 .border_color(colors.line_strong)
                 .bg(colors.bg)
                 .text_color(colors.ink_muted)

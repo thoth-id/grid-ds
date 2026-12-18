@@ -1,0 +1,23 @@
+<!-- @dsCard group="Navigation" height=420 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>CommandDialog</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+var groups = [
+  {label: 'Pages', items: [{label: 'Dashboard', icon: 'home', shortcut: 'G D'}, {label: 'Projects', icon: 'folder', shortcut: 'G P'}, {label: 'Reports', icon: 'chart'}]},
+  {label: 'Actions', items: [{label: 'New project', icon: 'plus', shortcut: 'N'}, {label: 'Invite member', icon: 'user'}, {label: 'Settings', icon: 'settings', keywords: 'preferences'}]}];
+function Page() {
+  var dialog = React.useRef(null);
+  return h('div', {className: 'row'},
+    h(G.Button, {onClick: function () { dialog.current.open(); }}, 'Open command menu'),
+    h(G.CommandDialog, {ref: dialog, hotkey: 'k', groups: groups}));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Page));
+</script>
+</body>
+</html>

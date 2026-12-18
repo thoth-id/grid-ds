@@ -1,5 +1,5 @@
-import type { IconName } from '../../../../core/src/icons'
-import { cx } from '../../../../core/src/utils'
+import type { IconName } from '../../../../web/src/icons'
+import { cx } from '../../../../web/src/utils'
 import type { RowId } from '../Table/Table'
 import { Icon } from '../../shared/icon'
 import { createPart, splitParts, warnLooseParts } from '../../shared/parts'

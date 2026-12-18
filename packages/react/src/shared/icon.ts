@@ -1,6 +1,6 @@
-import { iconGlyph } from '../../../core/src/icons'
-import type { IconName } from '../../../core/src/icons'
-import { cx } from '../../../core/src/utils'
+import { iconGlyph } from '../../../web/src/icons'
+import type { IconName } from '../../../web/src/icons'
+import { cx } from '../../../web/src/utils'
 import { h } from './react'
 import type { ReactElement } from 'react'
 

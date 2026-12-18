@@ -1,11 +1,11 @@
-export { gridFmt as fmt, gridStrings as strings } from '../../core/src/i18n'
+export { gridFmt as fmt, gridStrings as strings } from '../../web/src/i18n'
 export { Icon } from './shared/icon'
-export { iconNames } from '../../core/src/icons'
-export { codeDiff, codeIndent, codeNewline, codeOutdent } from '../../core/src/code'
+export { iconNames } from '../../web/src/icons'
+export { codeDiff, codeIndent, codeNewline, codeOutdent } from '../../web/src/code'
 export { useField, useForm } from './shared/forms'
-export type { FormRuleBound, FormRuleEmail, FormRuleMessage, FormRulePattern } from '../../core/src/forms'
-export { formatCep, formatCnpj, formatCpf, formatPhone, isCnpj, isCpf } from '../../core/src/brazil'
-export { pwa } from '../../core/src/pwa'
+export type { FormRuleBound, FormRuleEmail, FormRuleMessage, FormRulePattern } from '../../web/src/forms'
+export { formatCep, formatCnpj, formatCpf, formatPhone, isCnpj, isCpf } from '../../web/src/brazil'
+export { pwa } from '../../web/src/pwa'
 export { Accordion } from './components/Accordion/Accordion'
 export { ActionSheet } from './components/ActionSheet/ActionSheet'
 export { Agenda } from './components/Agenda/Agenda'
@@ -91,7 +91,7 @@ export { InputDateRange } from './components/InputDateRange/InputDateRange'
 export { InputEmail } from './components/InputEmail/InputEmail'
 export { InputFile } from './components/InputFile/InputFile'
 export { InputMask } from './components/InputMask/InputMask'
-export { defineMasks } from '../../core/src/masks'
+export { defineMasks } from '../../web/src/masks'
 export { InputMultiSelect, InputMultiSelectEmpty } from './components/InputMultiSelect/InputMultiSelect'
 export { InputNumber } from './components/InputNumber/InputNumber'
 export { InputOTP } from './components/InputOTP/InputOTP'
@@ -128,7 +128,7 @@ export {
 } from './components/PageHeader/PageHeader'
 export { Pagination } from './components/Pagination/Pagination'
 export { PixPayment } from './components/PixPayment/PixPayment'
-export { pixCrc16, pixPayload } from '../../core/src/pix'
+export { pixCrc16, pixPayload } from '../../web/src/pix'
 export { Popover } from './components/Popover/Popover'
 export { Progress } from './components/Progress/Progress'
 export { Prose } from './components/Prose/Prose'
@@ -170,10 +170,10 @@ export { Waveform } from './components/Waveform/Waveform'
 export { WeekView } from './components/WeekView/WeekView'
 export { XYPad } from './components/XYPad/XYPad'
 
-export type { FormatVars, GridStringKey, GridStrings, GridStringsInput, Translate } from '../../core/src/i18n'
+export type { FormatVars, GridStringKey, GridStrings, GridStringsInput, Translate } from '../../web/src/i18n'
 export type { IconProps } from './shared/icon'
-export type { IconName } from '../../core/src/icons'
-export type { CodeChange, CodeEdit } from '../../core/src/code'
+export type { IconName } from '../../web/src/icons'
+export type { CodeChange, CodeEdit } from '../../web/src/code'
 export type {
   FieldState,
   FormHelpers,
@@ -201,7 +201,7 @@ export type {
   PwaPlatform,
   PwaPushOptions,
   PwaPushSubscription
-} from '../../core/src/pwa'
+} from '../../web/src/pwa'
 export type { AccordionItem, AccordionProps } from './components/Accordion/Accordion'
 export type { ActionSheetAction, ActionSheetProps } from './components/ActionSheet/ActionSheet'
 export type { AgendaProps } from './components/Agenda/Agenda'
@@ -367,7 +367,7 @@ export type {
   InputFileSingleProps
 } from './components/InputFile/InputFile'
 export type { InputMaskName, InputMaskProps, Register, RegisteredMasks } from './components/InputMask/InputMask'
-export type { MaskDefinition } from '../../core/src/masks'
+export type { MaskDefinition } from '../../web/src/masks'
 export type {
   InputMultiSelectComponent,
   InputMultiSelectEmptyProps,
@@ -428,7 +428,7 @@ export type {
 } from './components/PageHeader/PageHeader'
 export type { PaginationProps } from './components/Pagination/Pagination'
 export type { PixPaymentProps, PixPaymentStatus, PixPaymentTime } from './components/PixPayment/PixPayment'
-export type { PixPayloadArgs } from '../../core/src/pix'
+export type { PixPayloadArgs } from '../../web/src/pix'
 export type { PopoverProps } from './components/Popover/Popover'
 export type { ProgressProps, ProgressTone } from './components/Progress/Progress'
 export type { ProseProps, ProseSize } from './components/Prose/Prose'

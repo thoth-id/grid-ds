@@ -1,5 +1,5 @@
-import { cx } from '../../../../core/src/utils'
-import type { IconName } from '../../../../core/src/icons'
+import { cx } from '../../../../web/src/utils'
+import type { IconName } from '../../../../web/src/icons'
 import { Button } from '../Button/Button'
 import type { RowId } from '../Table/Table'
 import { useT } from '../../shared/i18n'

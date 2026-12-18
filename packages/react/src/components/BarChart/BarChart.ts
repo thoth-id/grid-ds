@@ -1,5 +1,5 @@
-import { chartsFormat, chartsKey, chartsStyle, chartsTicks } from '../../../../core/src/charts'
-import { cx } from '../../../../core/src/utils'
+import { chartsFormat, chartsKey, chartsStyle, chartsTicks } from '../../../../web/src/charts'
+import { cx } from '../../../../web/src/utils'
 import { chartsLegend, chartsTable, chartsThresholds, chartsTip, chartsWidth } from '../../shared/charts'
 import { useLocale, useT } from '../../shared/i18n'
 import { React, h, useRef, useState } from '../../shared/react'

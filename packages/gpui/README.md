@@ -79,7 +79,7 @@ fn main() {
 - Change the theme or density while running with `Theme::new(...).apply(cx)`. `Appearance::from(window.appearance())` follows the system.
 - The built-in texts are in English. `Strings::new(Language::PtBr).apply(cx)` changes them to Portuguese, and `.with(Text::..., "...")` replaces one.
 - The crate does not read the local time zone. Pass the local date to the date fields and calendars with `.today(...)` (they use the UTC date without it), and the local time to the schedule views with `.now(...)`.
-- `IconName` has the names in the `&icon_names=` list of `packages/core/base.css`.
+- `IconName` has the names in the `&icon_names=` list of `packages/web/base.css`.
 - The usage rules are in `shared/rules.md`, and the gallery pages in `examples/gpui/src/pages/` show each component in use.
 
 ## Differences from React
@@ -101,7 +101,8 @@ fn main() {
 - `tests/`: `cargo test` files, one per component (cargo requires this name). The React browser tests are in `packages/react/tests/`.
 - `target/`: cargo's build cache, ignored by git. It is not the equivalent of React's `dist/`: the crate is installed from git and built from source, so nothing generated is committed.
 - No `design/`: that folder holds the sources of the Claude Design export, which only the React package has.
-- No `fonts/`: the TrueType files are in `packages/core/fonts/ttf/`, next to the woff2 files of the React package, and `src/fonts.rs` embeds them.
+- Nothing shared is here: tokens, rules, densities and fonts are in `shared/`, and `scripts/gpui.py` generates the Rust files from them. `packages/web/` is web only and the crate does not use it.
+- No `fonts/`: the TrueType files are in `shared/fonts/<family>/`, next to the woff2 files of the React package, and `src/fonts.rs` embeds them.
 
 ## Develop
 
@@ -113,6 +114,6 @@ cargo run
 cargo run -- --page button --shot button.png --dark --density compact   # PNG without opening a window
 ```
 
-`src/tokens.rs`, `src/density.rs`, `src/icon_name.rs` and `src/text.rs` are generated: run `python3 -I scripts/gpui.py` from the repo root after changing `shared/tokens.json`, `packages/core/base.css` or the `STRINGS` table, with `--fonts` after adding an icon name.
+`src/tokens.rs`, `src/density.rs`, `src/icon_name.rs` and `src/text.rs` are generated: run `python3 -I scripts/gpui.py` from the repo root after changing `shared/tokens.json`, `packages/web/base.css` or the `STRINGS` table, with `--fonts` after adding an icon name.
 
-The fonts are IBM Plex (SIL Open Font License) and Material Symbols (Apache 2.0). The crate embeds the TrueType files in `packages/core/fonts/ttf/`, next to the woff2 files of the React package, so both packages share one fonts folder. Because that folder is outside the crate, `grid-gpui` cannot be published to crates.io as it is (`publish = false`): cargo packages only the crate folder. Installing from git works, because cargo checks out the whole repo.
+The fonts are IBM Plex (SIL Open Font License) and Material Symbols (Apache 2.0). The crate embeds the TrueType files in `shared/fonts/<family>/`, next to the woff2 files of the React package, so both packages share one fonts folder. Because that folder is outside the crate, `grid-gpui` cannot be published to crates.io as it is (`publish = false`): cargo packages only the crate folder. Installing from git works, because cargo checks out the whole repo.

@@ -9,7 +9,7 @@ The React component is the specification: its `.ts` (behaviour, keyboard, access
 - `packages/gpui/src/components/<name>.rs`: the component. Small companions stay in the same file.
 - `packages/gpui/src/components/mod.rs` and `packages/gpui/src/lib.rs`: one line each, `pub mod <name>;` and `pub use components::<name>::{...};`. Export only what apps use.
 - `examples/gpui/src/pages/<name>.rs`, plus one line in the `pages!` list: the content of `preview.html`. Then run `python3 -I scripts/gallery.py`: it adds the page to the sidebar and fails if the React name and the page name differ (add them to `SPELLING` in that script).
-- `packages/gpui/src/core/<domain>.rs`: logic without UI (dates, masks, chart math), ported from `packages/core/src/<domain>.ts` with its edge cases and unit tests.
+- `packages/gpui/src/core/<domain>.rs`: logic without UI (dates, masks, chart math), ported from `packages/web/src/<domain>.ts` with its edge cases and unit tests.
 - `packages/gpui/tests/<name>.rs`: only for behaviour, such as keyboard, selection, opening and closing.
 - `packages/gpui/src/shared.rs`: helpers used by several components (`focus_ring`, `raised`, `floating`).
 

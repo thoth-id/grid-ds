@@ -1,13 +1,13 @@
-import { copyText } from '../../../../core/src/clipboard'
+import { copyText } from '../../../../web/src/clipboard'
 import {
   codeDiff,
   codeIndent,
   codeLineCount,
   codeNewline,
   codeOutdent
-} from '../../../../core/src/code'
-import type { CodeEdit } from '../../../../core/src/code'
-import { cx } from '../../../../core/src/utils'
+} from '../../../../web/src/code'
+import type { CodeEdit } from '../../../../web/src/code'
+import { cx } from '../../../../web/src/utils'
 import { Button } from '../Button/Button'
 import { useControlled, useIsoLayoutEffect } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'

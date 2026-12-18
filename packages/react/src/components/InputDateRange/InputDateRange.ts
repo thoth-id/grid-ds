@@ -7,8 +7,8 @@ import {
   fromISO,
   sameDay,
   toISO
-} from '../../../../core/src/dates'
-import { cx } from '../../../../core/src/utils'
+} from '../../../../web/src/dates'
+import { cx } from '../../../../web/src/utils'
 import type { CalendarWeekStart } from '../Calendar/Calendar'
 import { Input } from '../Input/Input'
 import { useControlled } from '../../shared/hooks'
@@ -19,7 +19,7 @@ import type { InputAffixProps, InputBaseProps, InputComponent } from '../../shar
 import { pickerClear, pickerName, pickerShell, pickerState, pickerTrigger } from '../../shared/pickers'
 import { h, useEffect, useRef, useState } from '../../shared/react'
 import type { ForwardedRef, KeyboardEvent, ReactElement } from 'react'
-import type { IconName } from '../../../../core/src/icons'
+import type { IconName } from '../../../../web/src/icons'
 
 export interface DateRange {
   /** ISO date, YYYY-MM-DD */

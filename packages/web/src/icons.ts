@@ -34,7 +34,7 @@ export type IconName = keyof typeof ICONS | (typeof fontIconNames)[number] | (st
 
 /**
  * The names that autocomplete: the short Grid names
- * and the ones in the icon font list of `packages/core/base.css`.
+ * and the ones in the icon font list of `packages/web/base.css`.
  */
 export const iconNames: readonly IconName[] = [...Object.keys(ICONS), ...fontIconNames]
 

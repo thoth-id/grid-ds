@@ -1,5 +1,5 @@
-import type { GridStrings } from '../../../../core/src/i18n'
-import type { MaskDefinition } from '../../../../core/src/masks'
+import type { GridStrings } from '../../../../web/src/i18n'
+import type { MaskDefinition } from '../../../../web/src/masks'
 import { MasksCtx } from '../../shared/brazil'
 import { StringsCtx } from '../../shared/i18n'
 import { React, h } from '../../shared/react'

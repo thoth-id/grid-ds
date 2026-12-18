@@ -1,4 +1,4 @@
-import { cx } from '../../../../core/src/utils'
+import { cx } from '../../../../web/src/utils'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
 import { h } from '../../shared/react'

@@ -1,4 +1,4 @@
-import { cx } from '../../../../core/src/utils'
+import { cx } from '../../../../web/src/utils'
 import { useIsoLayoutEffect, useOpen, useOpenHandle } from '../../shared/hooks'
 import { React, ReactDOM, h, useEffect, useId, useRef, useState } from '../../shared/react'
 import type { OpenHandle } from '../../shared/types'

@@ -1,4 +1,4 @@
-import { cx } from '../../../../core/src/utils'
+import { cx } from '../../../../web/src/utils'
 import { Separator } from '../Separator/Separator'
 import { useRoving } from '../../shared/hooks'
 import { React, h, useEffect, useRef } from '../../shared/react'

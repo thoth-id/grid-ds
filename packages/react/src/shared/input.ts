@@ -1,4 +1,4 @@
-import { cx } from '../../../core/src/utils'
+import { cx } from '../../../web/src/utils'
 import { Field } from './field'
 import type { FieldTexts } from './field'
 import { FormCtx, useFormField } from './forms'

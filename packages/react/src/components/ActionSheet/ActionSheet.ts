@@ -1,5 +1,5 @@
-import type { IconName } from '../../../../core/src/icons'
-import { cx } from '../../../../core/src/utils'
+import type { IconName } from '../../../../web/src/icons'
+import { cx } from '../../../../web/src/utils'
 import { BottomSheet } from '../BottomSheet/BottomSheet'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'

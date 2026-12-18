@@ -1,5 +1,5 @@
-import { STR_EN, gridFmt } from '../../../core/src/i18n'
-import type { FormatVars, GridStringKey, GridStringsInput, Translate } from '../../../core/src/i18n'
+import { STR_EN, gridFmt } from '../../../web/src/i18n'
+import type { FormatVars, GridStringKey, GridStringsInput, Translate } from '../../../web/src/i18n'
 import { React } from './react'
 
 interface StringsValue {

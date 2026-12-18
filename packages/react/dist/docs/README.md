@@ -82,7 +82,7 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - Use Material Symbols Sharp, filled (FILL 1, weight 400, grade 0, optical size 20), from Google Fonts. Sharp keeps corners square; filled shapes read clearly at 16 to 20px.
 - Icons take the text colour, `ink` or `ink-muted`. Status colours only inside status components.
 - 16px inside controls, 20px in navigation. No emoji.
-- `Icon` and every `icon` prop take any Material Symbols name (`download`, `mic`, `headphones`). The short names from the first release (`caret`, `calendar`, `settings` and so on) still work. `Icon` is exported (`<Icon name="download" size={20} />`, hidden from assistive tech), with `iconNames` (the short names and the names in the font list) and the `IconName` type, which autocompletes those names and still accepts any string. Both are generated from `packages/core/base.css`.
+- `Icon` and every `icon` prop take any Material Symbols name (`download`, `mic`, `headphones`). The short names from the first release (`caret`, `calendar`, `settings` and so on) still work. `Icon` is exported (`<Icon name="download" size={20} />`, hidden from assistive tech), with `iconNames` (the short names and the names in the font list) and the `IconName` type, which autocompletes those names and still accepts any string. Both are generated from `packages/web/base.css`.
 - `components/bundle.css` (design export) loads only the icons Grid itself uses (8 KB instead of 390 KB); add names to its `&icon_names=` list to use others. `package/grid.css` (design export) and `grid.css` (npm) load the whole font; in production, add `&icon_names=` there too.
 
 ## Motion
@@ -100,7 +100,7 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 
 - In the design export, start a new project from `package/`: `grid.css` (fonts, tokens and component styles) and a Tailwind v4 theme (`tailwind.css`) or v3 preset (`tailwind.preset.js`). See `package/README.md`. From npm, the same files sit at the package root: `grid.css`, `tokens.css`, `tailwind.css` and `tailwind.preset.cjs` (imported as `@thoth-dev/grid-ds/tailwind.preset.js`).
 - Otherwise, in the design export, load `package/tokens.css`, the IBM Plex fonts and `components/bundle.css`. Set `data-gds-theme="light"` or `"dark"` on `<html>`.
-- `grid.css` loads IBM Plex and Material Symbols from Google Fonts. For an app with a strict CSP (`default-src 'self'`) or an offline PWA, use `grid.local.css` of the npm package (at its root) with its `fonts/` folder beside it: the same styles with the fonts self-hosted. Its icon font has only the names in the `&icon_names=` list of `packages/core/base.css`.
+- `grid.css` loads IBM Plex and Material Symbols from Google Fonts. For an app with a strict CSP (`default-src 'self'`) or an offline PWA, use `grid.local.css` of the npm package (at its root) with its `fonts/` folder beside it: the same styles with the fonts self-hosted. Its icon font has only the names in the `&icon_names=` list of `packages/web/base.css`.
 - Choose the variant with `data-gds-density` on `<html>` (see Variants).
 - Wrap the app in `GridProvider` to set the language and locale (see Language).
 - The components here are plain React on `window.Grid`. In a codebase, keep the `gds-*` classes and token names, and either keep the components hand-written or rebuild their behaviour on Radix primitives.
@@ -114,4 +114,4 @@ Every built-in text (labels, placeholders, empty states, screen reader announcem
 - Override single keys by spreading: `strings: { ...Grid.strings.ptBR, 'dialog.close': 'Sair' }`. Missing keys fall back to English.
 - A text prop on a component (`placeholder`, `label`, `previousLabel`...) always beats the dictionary.
 - Texts with values use `{name}` placeholders, like `'{n} selected'`; `Grid.fmt(template, vars)` fills them. A key ending in `.one` is used when `n` is 1.
-- A new component takes its texts with `const t = useT()` and `t('component.name', vars)`, and adds a row to `STRINGS` in `packages/core/src/i18n.ts` (key, English, pt-BR). The `all` test in `packages/react/tests/layout.test.js` fails if the two dictionaries drift.
+- A new component takes its texts with `const t = useT()` and `t('component.name', vars)`, and adds a row to `STRINGS` in `packages/web/src/i18n.ts` (key, English, pt-BR). The `all` test in `packages/react/tests/layout.test.js` fails if the two dictionaries drift.

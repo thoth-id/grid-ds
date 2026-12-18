@@ -1,4 +1,4 @@
-import { numberDecimals, numberParse, numberSeps } from '../../../../core/src/numbers'
+import { numberDecimals, numberParse, numberSeps } from '../../../../web/src/numbers'
 import { IconButton } from '../IconButton/IconButton'
 import { Input } from '../Input/Input'
 import { useControlled } from '../../shared/hooks'
@@ -26,7 +26,7 @@ import type {
   ReactElement,
   RefAttributes
 } from 'react'
-import type { IconName } from '../../../../core/src/icons'
+import type { IconName } from '../../../../web/src/icons'
 
 export interface InputNumberOwnProps extends InputAffixProps {
   decrementLabel?: string

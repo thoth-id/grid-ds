@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import * as ReactDOM from "react-dom";
-// packages/core/src/i18n.ts
+// packages/web/src/i18n.ts
 const STRINGS = [
 	[
 		"spinner.loading",
@@ -1819,7 +1819,7 @@ function notifyPlural(t, key, count, one, other) {
 	if (count === 1) return gridFmt(t(`${key}.one`, one), { n: count });
 	return gridFmt(t(key, other), { n: count });
 }
-// packages/core/src/icon-names.ts
+// packages/web/src/icon-names.ts
 const fontIconNames = [
 	"account_balance_wallet",
 	"account_tree",
@@ -1976,7 +1976,7 @@ const fontIconNames = [
 	"web",
 	"web_asset"
 ];
-// packages/core/src/icons.ts
+// packages/web/src/icons.ts
 const ICONS = {
 	caret: "arrow_drop_down",
 	left: "arrow_left",
@@ -2003,7 +2003,7 @@ const ICONS = {
 };
 /**
 * The names that autocomplete: the short Grid names
-* and the ones in the icon font list of `packages/core/base.css`.
+* and the ones in the icon font list of `packages/web/base.css`.
 */
 const iconNames = [...Object.keys(ICONS), ...fontIconNames];
 const ICON_GLYPHS = ICONS;
@@ -2011,7 +2011,7 @@ function iconGlyph(name) {
 	var _ICON_GLYPHS$name;
 	return (_ICON_GLYPHS$name = ICON_GLYPHS[name]) !== null && _ICON_GLYPHS$name !== void 0 ? _ICON_GLYPHS$name : name;
 }
-// packages/core/src/utils.ts
+// packages/web/src/utils.ts
 function cx(...names) {
 	return names.filter(Boolean).join(" ");
 }
@@ -2047,7 +2047,7 @@ function Icon(props) {
 		style: size ? { fontSize: size } : void 0
 	}, glyph);
 }
-// packages/core/src/code.ts
+// packages/web/src/code.ts
 function codeLineStart(value, pos) {
 	if (pos <= 0) return 0;
 	return value.lastIndexOf("\n", pos - 1) + 1;
@@ -2136,7 +2136,7 @@ function codeDiff(before, after) {
 		start: head
 	};
 }
-// packages/core/src/forms.ts
+// packages/web/src/forms.ts
 const FORM_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const FORM_FOCUSABLE = "input:not([type=hidden]),select,textarea,button,[tabindex]:not([tabindex=\"-1\"])";
 const FORM_RULE_KEYS = [
@@ -3005,7 +3005,7 @@ function useForm() {
 		submit: () => formSubmit(store)
 	};
 }
-// packages/core/src/brazil.ts
+// packages/web/src/brazil.ts
 const BR_TOKENS = {
 	"*": /[0-9A-Za-z]/,
 	"0": /[0-9]/,
@@ -3141,7 +3141,7 @@ function brPhoneStrip(text, isPaste) {
 function formatPhone(value) {
 	return brFormat(brPhoneMask, brPhoneStrip(value, true));
 }
-// packages/core/src/pwa.ts
+// packages/web/src/pwa.ts
 const PWA_DAY_MS = 864e5;
 let pwaDeferred = null;
 let pwaListening = false;
@@ -3491,7 +3491,7 @@ function AccordionPanel(props) {
 		role: "region"
 	}, h("div", { className: "gds-acc-inner" }, h("div", { className: "gds-acc-content" }, children)));
 }
-// packages/core/src/layout.ts
+// packages/web/src/layout.ts
 function getMobileSnap(snap, height, auto) {
 	if (snap === "auto") return auto;
 	if (typeof snap === "number") return snap;
@@ -4040,7 +4040,7 @@ function ActionSheetField(props, ref) {
 	}, title && h(BottomSheet.Header, null, h(BottomSheet.Title, null, title)), h(BottomSheet.Content, { children: renderContent }));
 }
 const ActionSheet = React.forwardRef(ActionSheetField);
-// packages/core/src/dates.ts
+// packages/web/src/dates.ts
 const NOTIFY_KEYS = [
 	"ArrowDown",
 	"ArrowLeft",
@@ -4343,7 +4343,7 @@ function Badge(props) {
 		className: "gds-badge-dot"
 	}), children);
 }
-// packages/core/src/hold.ts
+// packages/web/src/hold.ts
 const HOLD_MS = 300;
 const HOLD_SLOP = 8;
 let activeHold = null;
@@ -5199,7 +5199,7 @@ const AlertExport = Object.assign(Alert, {
 	Content: AlertContent,
 	Title: AlertTitle
 });
-// packages/core/src/focus.ts
+// packages/web/src/focus.ts
 const OVERLAY_FOCUSABLE = [
 	"a[href]",
 	"button:not(:disabled)",
@@ -5830,7 +5830,7 @@ const BannerExport = Object.assign(Banner, {
 	Content: BannerContent,
 	Title: BannerTitle
 });
-// packages/core/src/charts.ts
+// packages/web/src/charts.ts
 const CHARTS_PLANS = [
 	["days", 1],
 	["days", 2],
@@ -6663,7 +6663,7 @@ function Carousel(props) {
 		onClick: onNext
 	})));
 }
-// packages/core/src/audio.ts
+// packages/web/src/audio.ts
 function getAudioGain(volume, unit, min) {
 	if (unit !== "percent") return volume;
 	if (volume <= 0) return min;
@@ -7717,7 +7717,7 @@ const ChatThreadExport = Object.assign(ChatThread, {
 	Empty: ChatThreadEmpty,
 	Footer: ChatThreadFooter
 });
-// packages/core/src/clipboard.ts
+// packages/web/src/clipboard.ts
 function copyLegacy(text) {
 	const textarea = document.createElement("textarea");
 	let isCopied = false;
@@ -8656,7 +8656,7 @@ function DayView(props) {
 		now
 	});
 }
-// packages/core/src/files.ts
+// packages/web/src/files.ts
 function saveFile(data, filename) {
 	const url = typeof data === "string" ? data : URL.createObjectURL(data);
 	const link = document.createElement("a");
@@ -8896,7 +8896,7 @@ const EmptyStateExport = Object.assign(EmptyState, {
 	Description: EmptyStateDescription,
 	Title: EmptyStateTitle
 });
-// packages/core/src/flow.ts
+// packages/web/src/flow.ts
 function flowTrace(edges, from, direction) {
 	const seen = {};
 	const hit = {};
@@ -9892,7 +9892,7 @@ const InputChoice = inputField(InputChoiceField, {
 	pick: true
 });
 Input.Choice = InputChoice;
-// packages/core/src/color.ts
+// packages/web/src/color.ts
 const COLOR_HEX = /^#[0-9a-f]{6}$/i;
 const COLOR_PRESETS = [
 	"#111111",
@@ -11175,7 +11175,7 @@ const InputFile = inputField(InputFileField, {
 	pick: true
 });
 Input.File = InputFile;
-// packages/core/src/masks.ts
+// packages/web/src/masks.ts
 /** Returns the masks unchanged, typed so their names can be listed in `Register` */
 function defineMasks(definitions) {
 	return definitions;
@@ -11586,7 +11586,7 @@ const InputMultiSelectBase = inputField(InputMultiSelectField, {
 });
 const InputMultiSelect = Object.assign(InputMultiSelectBase, { Empty: InputMultiSelectEmpty });
 Input.MultiSelect = InputMultiSelect;
-// packages/core/src/numbers.ts
+// packages/web/src/numbers.ts
 function numberDecimals(value) {
 	const match = String(value).match(/(?:\.(\d+))?(?:e-(\d+))?$/);
 	if (!match) return 0;
@@ -11956,7 +11956,7 @@ function InputPasswordField(props, ref) {
 }
 const InputPassword = inputField(InputPasswordField, { empty: "" });
 Input.Password = InputPassword;
-// packages/core/src/camera.ts
+// packages/web/src/camera.ts
 function cameraConstraints(camera) {
 	if (camera === "front") return {
 		audio: false,
@@ -13151,7 +13151,7 @@ function InstallPrompt(props) {
 		onClose: onHide
 	}, t("pwa.install.body", "Add it to your home screen for quicker access and a full-screen view."));
 }
-// packages/core/src/lists.ts
+// packages/web/src/lists.ts
 function kanbanView(columns, drag) {
 	if (!drag) return columns.map((column) => column.items);
 	const item = columns[drag.fromCol].items[drag.fromIdx];
@@ -13983,7 +13983,7 @@ const ListExport = Object.assign(List, {
 	Row: ListRow,
 	Trailing: ListTrailing
 });
-// packages/core/src/logs.ts
+// packages/web/src/logs.ts
 const LOG_FILTERS = [
 	"all",
 	"warning",
@@ -15315,7 +15315,7 @@ function NotificationPrompt(props) {
 		role: "alert"
 	}, t("pwa.notify.error", "Could not turn on notifications. Try again.")));
 }
-// packages/core/src/keyboard.ts
+// packages/web/src/keyboard.ts
 function getControlsTarget(elements, index, key, shouldWrap) {
 	const last = elements.length - 1;
 	if (key === "ArrowRight") {
@@ -15571,7 +15571,7 @@ function Pagination(props) {
 		onClick: onNext
 	}, h(Icon, { name: "right" }))));
 }
-// packages/core/src/pix.ts
+// packages/web/src/pix.ts
 const PIX_BRL = new Intl.NumberFormat("pt-BR", {
 	currency: "BRL",
 	style: "currency"
@@ -15658,7 +15658,7 @@ function pixClock(seconds) {
 	const rest = seconds % 60;
 	return pad(minutes) + ":" + pad(rest);
 }
-// packages/core/src/qr.ts
+// packages/web/src/qr.ts
 const QR_MAX_VERSION = 15;
 const QR_ERROR_CORRECTION_M = [
 	[],
@@ -18170,7 +18170,7 @@ function Timeline(props) {
 		onClick: onToggle
 	}, isExpanded ? t("extras.timeline.showLess", "Show less") : t("extras.timeline.showMore", "Show more")));
 }
-// packages/core/src/toast.ts
+// packages/web/src/toast.ts
 const TOAST_DURATION = 5e3;
 const toasts = {
 	id: 0,

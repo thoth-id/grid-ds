@@ -1,5 +1,5 @@
-import { pageList } from '../../../../core/src/lists'
-import { cx } from '../../../../core/src/utils'
+import { pageList } from '../../../../web/src/lists'
+import { cx } from '../../../../web/src/utils'
 import { useControlled } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'

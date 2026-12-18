@@ -1,4 +1,4 @@
-import type { IconName } from '../../../core/src/icons'
+import type { IconName } from '../../../web/src/icons'
 import { IconButton } from '../components/IconButton/IconButton'
 import { useDismiss, useIsoLayoutEffect, useOpen } from './hooks'
 import { Icon } from './icon'

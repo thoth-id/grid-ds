@@ -1,4 +1,4 @@
-import { cx } from '../../../../core/src/utils'
+import { cx } from '../../../../web/src/utils'
 import { ALERT_ICON } from '../../shared/feedback'
 import { Icon } from '../../shared/icon'
 import { splitParts } from '../../shared/parts'

@@ -11,10 +11,10 @@ import {
   schedRange,
   schedStatus,
   toISO
-} from '../../../../core/src/dates'
-import type { SchedItem } from '../../../../core/src/dates'
-import { gridFmt } from '../../../../core/src/i18n'
-import { cx } from '../../../../core/src/utils'
+} from '../../../../web/src/dates'
+import type { SchedItem } from '../../../../web/src/dates'
+import { gridFmt } from '../../../../web/src/i18n'
+import { cx } from '../../../../web/src/utils'
 import { Popover } from '../Popover/Popover'
 import type { ScheduleDate, ScheduleEvent, ScheduleWeekStart } from '../WeekView/WeekView'
 import { useSchedNow } from '../../shared/dates'

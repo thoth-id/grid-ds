@@ -1,4 +1,4 @@
-import { cx } from '../../../../core/src/utils'
+import { cx } from '../../../../web/src/utils'
 import { IconButton } from '../IconButton/IconButton'
 import { useControlled, useIsoLayoutEffect } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'

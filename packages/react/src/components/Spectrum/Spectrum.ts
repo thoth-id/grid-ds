@@ -1,5 +1,5 @@
-import { audioBands, audioClamp, audioDb, audioVisible } from '../../../../core/src/audio'
-import { cx } from '../../../../core/src/utils'
+import { audioBands, audioClamp, audioDb, audioVisible } from '../../../../web/src/audio'
+import { cx } from '../../../../web/src/utils'
 import { useT } from '../../shared/i18n'
 import { h, useEffect, useRef, useState } from '../../shared/react'
 import type { CSSProperties, ReactElement, ReactNode } from 'react'

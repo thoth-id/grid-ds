@@ -1,6 +1,6 @@
 //! The math behind the schedule views: events in side-by-side lanes, clipping to the visible hours,
 //! events over several days, snapping to slots and keyboard moves. Ported from `schedule` in
-//! `packages/core/src/dates.ts`. Times are wall-clock minutes, so a day always has 1440 of them.
+//! `packages/web/src/dates.ts`. Times are wall-clock minutes, so a day always has 1440 of them.
 
 use super::dates::{
     Date, Time, Weekday, format_full, format_title, month_name, month_short, weekday_name,

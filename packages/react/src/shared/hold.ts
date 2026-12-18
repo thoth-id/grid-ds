@@ -1,4 +1,4 @@
-import { holdBlock } from '../../../core/src/hold'
+import { holdBlock } from '../../../web/src/hold'
 import { useEffect } from './react'
 
 // A touchmove listener must exist before the touch starts,

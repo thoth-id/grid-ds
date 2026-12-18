@@ -1,4 +1,4 @@
-import { cx } from '../../../core/src/utils'
+import { cx } from '../../../web/src/utils'
 import { h } from './react'
 import type { CSSProperties, ReactElement, ReactNode } from 'react'
 

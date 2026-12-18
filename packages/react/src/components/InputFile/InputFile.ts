@@ -1,5 +1,5 @@
-import { fileAccept, fileList, fileSame, fileSize } from '../../../../core/src/files'
-import { cx } from '../../../../core/src/utils'
+import { fileAccept, fileList, fileSame, fileSize } from '../../../../web/src/files'
+import { cx } from '../../../../web/src/utils'
 import { IconButton } from '../IconButton/IconButton'
 import { Input } from '../Input/Input'
 import { Progress } from '../Progress/Progress'

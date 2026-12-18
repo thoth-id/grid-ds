@@ -5,9 +5,9 @@ import {
   chartsPoint,
   chartsStyle,
   chartsTicks
-} from '../../../../core/src/charts'
-import type { GridStringKey } from '../../../../core/src/i18n'
-import { cx } from '../../../../core/src/utils'
+} from '../../../../web/src/charts'
+import type { GridStringKey } from '../../../../web/src/i18n'
+import { cx } from '../../../../web/src/utils'
 import { chartsLegend, chartsTable, chartsThresholds, chartsTip, chartsWidth } from '../../shared/charts'
 import { useLocale, useT } from '../../shared/i18n'
 import { React, h, useRef, useState } from '../../shared/react'

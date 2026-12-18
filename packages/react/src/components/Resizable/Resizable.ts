@@ -1,5 +1,5 @@
-import { resizableInit, resizableRange, resizableSplit } from '../../../../core/src/layout'
-import { cx } from '../../../../core/src/utils'
+import { resizableInit, resizableRange, resizableSplit } from '../../../../web/src/layout'
+import { cx } from '../../../../web/src/utils'
 import { useControlled } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { React, h, useId, useRef, useState } from '../../shared/react'

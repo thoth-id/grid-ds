@@ -1,4 +1,4 @@
-import { cx } from '../../../../core/src/utils'
+import { cx } from '../../../../web/src/utils'
 import { useControlled } from '../../shared/hooks'
 import { Icon } from '../../shared/icon'
 import { h, useEffect, useId, useRef } from '../../shared/react'

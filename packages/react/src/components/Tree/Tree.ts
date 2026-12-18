@@ -1,11 +1,11 @@
-import { treeFlat } from '../../../../core/src/lists'
-import { cx, norm } from '../../../../core/src/utils'
+import { treeFlat } from '../../../../web/src/lists'
+import { cx, norm } from '../../../../web/src/utils'
 import { useControlled } from '../../shared/hooks'
 import { Icon } from '../../shared/icon'
 import { h, useRef, useState } from '../../shared/react'
-import type { IconName } from '../../../../core/src/icons'
+import type { IconName } from '../../../../web/src/icons'
 import type { RowId } from '../Table/Table'
-import type { TreeRow } from '../../../../core/src/lists'
+import type { TreeRow } from '../../../../web/src/lists'
 import type {
   CSSProperties,
   FocusEvent as ReactFocusEvent,

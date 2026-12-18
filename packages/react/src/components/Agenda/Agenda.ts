@@ -8,9 +8,9 @@ import {
   schedRange,
   schedStatus,
   toISO
-} from '../../../../core/src/dates'
-import type { SchedItem } from '../../../../core/src/dates'
-import { cx } from '../../../../core/src/utils'
+} from '../../../../web/src/dates'
+import type { SchedItem } from '../../../../web/src/dates'
+import { cx } from '../../../../web/src/utils'
 import { Badge } from '../Badge/Badge'
 import { Button } from '../Button/Button'
 import type { ScheduleDate, ScheduleEvent, ScheduleResource } from '../WeekView/WeekView'

@@ -1,6 +1,6 @@
 # 0011. A GPUI crate with its own components
 
-- Status: Accepted, fonts moved by 0013
+- Status: Accepted, fonts moved by 0013 and 0014
 - Date: 2026-12-17
 
 ## Context

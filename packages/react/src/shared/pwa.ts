@@ -1,5 +1,5 @@
-import type { IconName } from '../../../core/src/icons'
-import { cx } from '../../../core/src/utils'
+import type { IconName } from '../../../web/src/icons'
+import { cx } from '../../../web/src/utils'
 import { IconButton } from '../components/IconButton/IconButton'
 import { Icon } from './icon'
 import { h } from './react'

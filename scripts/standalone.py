@@ -1,7 +1,7 @@
 """Load only the built packages/react/dist/grid.css and packages/react/dist/index.js, the way an app does, and check the computed styles.
 
 usage: python3 -I scripts/standalone.py
-scripts/check.py injects its own tokens.css, so a broken packages/core/base.css (a lost font import, missing density defaults) passes there.
+scripts/check.py injects its own tokens.css, so a broken packages/web/base.css (a lost font import, missing density defaults) passes there.
 Here nothing is injected: Button, Input and Card are rendered in light and dark in each density and the page asserts
 the font family and that the font loads, the control height per density and the colour tokens.
 Needs the network: base.css imports IBM Plex from Google Fonts.

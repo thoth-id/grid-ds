@@ -1,5 +1,5 @@
-import { OVERLAY_FOCUSABLE, overlayChain } from '../../../../core/src/focus'
-import { cx } from '../../../../core/src/utils'
+import { OVERLAY_FOCUSABLE, overlayChain } from '../../../../web/src/focus'
+import { cx } from '../../../../web/src/utils'
 import { useDismiss, useOpen, useOpenHandle } from '../../shared/hooks'
 import { React, h, useEffect, useId, useRef } from '../../shared/react'
 import type { OpenHandle } from '../../shared/types'

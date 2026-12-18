@@ -1,5 +1,5 @@
-import { notifyPlural } from '../../../../core/src/i18n'
-import { cx } from '../../../../core/src/utils'
+import { notifyPlural } from '../../../../web/src/i18n'
+import { cx } from '../../../../web/src/utils'
 import { Button } from '../Button/Button'
 import type { ButtonProps } from '../Button/Button'
 import { useT } from '../../shared/i18n'

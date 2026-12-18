@@ -50,7 +50,7 @@ declare const ICONS: {
 type IconName = keyof typeof ICONS | (typeof fontIconNames)[number] | (string & {});
 /**
  * The names that autocomplete: the short Grid names
- * and the ones in the icon font list of `packages/core/base.css`.
+ * and the ones in the icon font list of `packages/web/base.css`.
  */
 export declare const iconNames: readonly IconName[];
 interface IconProps {

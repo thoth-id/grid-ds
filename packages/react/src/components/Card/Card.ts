@@ -1,4 +1,4 @@
-import { cx } from '../../../../core/src/utils'
+import { cx } from '../../../../web/src/utils'
 import { splitParts } from '../../shared/parts'
 import { React, h } from '../../shared/react'
 import type { ReactElement, ReactNode } from 'react'

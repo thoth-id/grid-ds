@@ -1,4 +1,4 @@
-import { cx } from '../../../../core/src/utils'
+import { cx } from '../../../../web/src/utils'
 import { Input } from '../Input/Input'
 import { useControlled, useDismiss, useOpen } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'

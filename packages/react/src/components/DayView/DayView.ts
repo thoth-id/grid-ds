@@ -1,4 +1,4 @@
-import { sameDay, schedDate, schedDay, schedNorm, toISO } from '../../../../core/src/dates'
+import { sameDay, schedDate, schedDay, schedNorm, toISO } from '../../../../web/src/dates'
 import { SchedGrid, useSchedNow } from '../../shared/dates'
 import type { SchedCol, SchedGridProps } from '../../shared/dates'
 import { useLocale, useT } from '../../shared/i18n'

@@ -1,6 +1,6 @@
 # 0013. No committed screenshots, an on-demand visual check, a parity page, fonts in packages/core/fonts
 
-- Status: Accepted
+- Status: Accepted, fonts moved to `shared/fonts` by 0014
 - Date: 2026-12-18
 
 ## Context

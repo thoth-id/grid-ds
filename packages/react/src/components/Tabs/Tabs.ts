@@ -1,4 +1,4 @@
-import { cx } from '../../../../core/src/utils'
+import { cx } from '../../../../web/src/utils'
 import { useControlled, useRoving } from '../../shared/hooks'
 import { h, useId } from '../../shared/react'
 import type { ReactElement, ReactNode } from 'react'

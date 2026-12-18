@@ -11,10 +11,10 @@ import {
   formStore,
   formStructure,
   formSubmit
-} from '../../../../core/src/forms'
-import type { FormShapeNode, FormStore, FormStoreProps } from '../../../../core/src/forms'
-import { gridFmt } from '../../../../core/src/i18n'
-import { cx, omit } from '../../../../core/src/utils'
+} from '../../../../web/src/forms'
+import type { FormShapeNode, FormStore, FormStoreProps } from '../../../../web/src/forms'
+import { gridFmt } from '../../../../web/src/i18n'
+import { cx, omit } from '../../../../web/src/utils'
 import { Alert } from '../Alert/Alert'
 import { Button } from '../Button/Button'
 import type { ButtonProps } from '../Button/Button'

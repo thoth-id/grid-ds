@@ -1,5 +1,5 @@
-import { audioPan } from '../../../../core/src/audio'
-import { cx } from '../../../../core/src/utils'
+import { audioPan } from '../../../../web/src/audio'
+import { cx } from '../../../../web/src/utils'
 import { Fader } from '../Fader/Fader'
 import { Group } from '../Group/Group'
 import { Knob } from '../Knob/Knob'

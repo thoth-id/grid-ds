@@ -1,5 +1,5 @@
-import { copyText } from '../../../../core/src/clipboard'
-import { cx } from '../../../../core/src/utils'
+import { copyText } from '../../../../web/src/clipboard'
+import { cx } from '../../../../web/src/utils'
 import { Button } from '../Button/Button'
 import { useT } from '../../shared/i18n'
 import { h, useEffect, useRef, useState } from '../../shared/react'

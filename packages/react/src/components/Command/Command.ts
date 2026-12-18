@@ -1,5 +1,5 @@
-import type { IconName } from '../../../../core/src/icons'
-import { cx, norm } from '../../../../core/src/utils'
+import type { IconName } from '../../../../web/src/icons'
+import { cx, norm } from '../../../../web/src/utils'
 import { useOpen, useOpenHandle } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'

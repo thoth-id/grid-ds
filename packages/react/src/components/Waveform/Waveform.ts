@@ -1,5 +1,5 @@
-import { audioClamp, audioTime } from '../../../../core/src/audio'
-import { cx } from '../../../../core/src/utils'
+import { audioClamp, audioTime } from '../../../../web/src/audio'
+import { cx } from '../../../../web/src/utils'
 import { useControlled } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { h, useEffect, useRef, useState } from '../../shared/react'

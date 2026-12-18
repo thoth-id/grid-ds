@@ -1,4 +1,4 @@
-import { cx } from '../../../../core/src/utils'
+import { cx } from '../../../../web/src/utils'
 import { Breadcrumb } from '../Breadcrumb/Breadcrumb'
 import type { BreadcrumbProps } from '../Breadcrumb/Breadcrumb'
 import { Tabs } from '../Tabs/Tabs'

@@ -1,5 +1,5 @@
-import type { IconName } from '../../../../core/src/icons'
-import { cx } from '../../../../core/src/utils'
+import type { IconName } from '../../../../web/src/icons'
+import { cx } from '../../../../web/src/utils'
 import { IconButton } from '../IconButton/IconButton'
 import { useT } from '../../shared/i18n'
 import { React, h, useEffect, useRef, useState } from '../../shared/react'

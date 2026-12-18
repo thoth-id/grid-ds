@@ -1,4 +1,4 @@
-import { CHARTS_TONE, chartsStyle } from '../../../core/src/charts'
+import { CHARTS_TONE, chartsStyle } from '../../../web/src/charts'
 import { h, useEffect, useState } from './react'
 import type { ReactElement, ReactNode } from 'react'
 

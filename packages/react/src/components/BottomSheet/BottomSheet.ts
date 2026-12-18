@@ -1,5 +1,5 @@
-import { mobileSnapPx } from '../../../../core/src/layout'
-import { cx } from '../../../../core/src/utils'
+import { mobileSnapPx } from '../../../../web/src/layout'
+import { cx } from '../../../../web/src/utils'
 import { IconButton } from '../IconButton/IconButton'
 import { useControlled, useOpen, useOpenHandle } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'

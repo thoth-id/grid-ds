@@ -1,4 +1,4 @@
-import type { IconName } from '../../../core/src/icons'
+import type { IconName } from '../../../web/src/icons'
 import type { Tone } from './types'
 
 const ALERT_ICON: Record<Tone, IconName> = {

@@ -1,5 +1,5 @@
-import type { IconName } from '../../../core/src/icons'
-import { cx } from '../../../core/src/utils'
+import type { IconName } from '../../../web/src/icons'
+import { cx } from '../../../web/src/utils'
 import { Icon } from './icon'
 import { h, useEffect, useRef } from './react'
 import type { ActionTone } from './types'

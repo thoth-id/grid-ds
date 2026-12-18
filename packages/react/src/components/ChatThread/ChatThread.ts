@@ -1,5 +1,5 @@
-import { addDays, sameDay } from '../../../../core/src/dates'
-import { cx } from '../../../../core/src/utils'
+import { addDays, sameDay } from '../../../../web/src/dates'
+import { cx } from '../../../../web/src/utils'
 import { ChatMessage } from '../ChatMessage/ChatMessage'
 import type { ChatMessageData } from '../ChatMessage/ChatMessage'
 import type { RowId } from '../Table/Table'

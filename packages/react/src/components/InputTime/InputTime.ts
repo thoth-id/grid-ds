@@ -1,5 +1,5 @@
-import { timeMinutes } from '../../../../core/src/dates'
-import { pad } from '../../../../core/src/utils'
+import { timeMinutes } from '../../../../web/src/dates'
+import { pad } from '../../../../web/src/utils'
 import { Input } from '../Input/Input'
 import { useControlled } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'

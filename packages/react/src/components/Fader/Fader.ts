@@ -6,8 +6,8 @@ import {
   audioSnap,
   audioStops,
   audioToFrac
-} from '../../../../core/src/audio'
-import { cx } from '../../../../core/src/utils'
+} from '../../../../web/src/audio'
+import { cx } from '../../../../web/src/utils'
 import { Meter } from '../Meter/Meter'
 import type { MeterProps, MeterValue } from '../Meter/Meter'
 import { useControlled } from '../../shared/hooks'

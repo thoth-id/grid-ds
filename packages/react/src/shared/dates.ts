@@ -18,10 +18,10 @@ import {
   schedSegs,
   schedStatus,
   schedStr
-} from '../../../core/src/dates'
-import { dragHold } from '../../../core/src/hold'
-import { gridFmt } from '../../../core/src/i18n'
-import { clamp, cx } from '../../../core/src/utils'
+} from '../../../web/src/dates'
+import { dragHold } from '../../../web/src/hold'
+import { gridFmt } from '../../../web/src/i18n'
+import { clamp, cx } from '../../../web/src/utils'
 import { useHoldGuard } from './hold'
 import { useIsoLayoutEffect } from './hooks'
 import { useLocale, useT } from './i18n'
@@ -32,8 +32,8 @@ import type {
   SchedEvent as CoreSchedEvent,
   SchedItem as CoreSchedItem,
   SchedSeg as CoreSchedSeg
-} from '../../../core/src/dates'
-import type { IconName } from '../../../core/src/icons'
+} from '../../../web/src/dates'
+import type { IconName } from '../../../web/src/icons'
 import type { Tone } from './types'
 import type {
   CSSProperties,

@@ -1,5 +1,5 @@
-import { BR_TOKENS, brClean, brFormat, brResolve, brSlots, brToken } from '../../../../core/src/brazil'
-import { maskCaret, maskDef } from '../../../../core/src/masks'
+import { BR_TOKENS, brClean, brFormat, brResolve, brSlots, brToken } from '../../../../web/src/brazil'
+import { maskCaret, maskDef } from '../../../../web/src/masks'
 import { Input } from '../Input/Input'
 import { MasksCtx } from '../../shared/brazil'
 import { useControlled, useIsoLayoutEffect } from '../../shared/hooks'

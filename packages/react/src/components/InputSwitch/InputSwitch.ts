@@ -1,4 +1,4 @@
-import { cx } from '../../../../core/src/utils'
+import { cx } from '../../../../web/src/utils'
 import { Input } from '../Input/Input'
 import { useControlled } from '../../shared/hooks'
 import { inputAttrs, inputChain, inputField, inputHidden, inputId, inputWrap } from '../../shared/input'

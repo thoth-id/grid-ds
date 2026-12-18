@@ -19,8 +19,8 @@ import {
   formSubmit,
   formTypeEmpty,
   formView
-} from '../../../core/src/forms'
-import type { FormEntry, FormHelpers, FormListener, FormRules, FormStore } from '../../../core/src/forms'
+} from '../../../web/src/forms'
+import type { FormEntry, FormHelpers, FormListener, FormRules, FormStore } from '../../../web/src/forms'
 import { isDev } from './dev'
 import { React, useEffect, useId, useRef, useState } from './react'
 
@@ -44,7 +44,7 @@ export type {
   StandardSchemaV1Result,
   StandardSchemaV1Success,
   StandardSchemaV1Types
-} from '../../../core/src/forms'
+} from '../../../web/src/forms'
 
 export interface UseFieldOptions<T> {
   defaultValue?: T

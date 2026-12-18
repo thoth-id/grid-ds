@@ -1,4 +1,4 @@
-import { cx } from '../../../../core/src/utils'
+import { cx } from '../../../../web/src/utils'
 import { useControlled, useDismiss } from '../../shared/hooks'
 import { Menu } from '../../shared/menu'
 import type { MenuItem } from '../../shared/menu'

@@ -1,5 +1,5 @@
-import { qrMatrix, qrPath } from '../../../../core/src/qr'
-import { cx } from '../../../../core/src/utils'
+import { qrMatrix, qrPath } from '../../../../web/src/qr'
+import { cx } from '../../../../web/src/utils'
 import { useT } from '../../shared/i18n'
 import { React, h } from '../../shared/react'
 import type { ReactElement } from 'react'

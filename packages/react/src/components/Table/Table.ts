@@ -1,4 +1,4 @@
-import { cx } from '../../../../core/src/utils'
+import { cx } from '../../../../web/src/utils'
 import { Button } from '../Button/Button'
 import { InputSearch } from '../InputSearch/InputSearch'
 import { ToggleGroup } from '../ToggleGroup/ToggleGroup'

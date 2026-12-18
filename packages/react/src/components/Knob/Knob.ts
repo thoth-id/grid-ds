@@ -1,5 +1,5 @@
-import { audioClamp, audioKey, audioSnap } from '../../../../core/src/audio'
-import { cx } from '../../../../core/src/utils'
+import { audioClamp, audioKey, audioSnap } from '../../../../web/src/audio'
+import { cx } from '../../../../web/src/utils'
 import { useControlled } from '../../shared/hooks'
 import { h, useEffect, useRef, useState } from '../../shared/react'
 import type { Size } from '../../shared/types'

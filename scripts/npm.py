@@ -31,11 +31,9 @@ package = {
         './tailwind.css': './tailwind.css',
         './tailwind.preset.js': './tailwind.preset.cjs',
         './components.json': './components.json',
-        './pwa/*': './pwa/*',
     },
-    'bin': {'grid-pwa': './bin/grid-pwa.mjs'},
     'sideEffects': ['*.css'],
-    'files': ['index.js', 'index.d.ts', 'grid.css', 'grid.local.css', 'fonts', 'tokens.css', 'tailwind.css', 'tailwind.preset.cjs', 'bin', 'pwa', 'docs', 'components.json', 'llms.txt', 'llms-full.txt', 'skill', 'README.md', 'LICENSE'],
+    'files': ['index.js', 'index.d.ts', 'grid.css', 'grid.local.css', 'fonts', 'tokens.css', 'tailwind.css', 'tailwind.preset.cjs', 'docs', 'components.json', 'llms.txt', 'llms-full.txt', 'skill', 'README.md', 'LICENSE'],
     'peerDependencies': {'react': '>=18', 'react-dom': '>=18'},
 }
 
@@ -205,14 +203,7 @@ def main():
         shutil.copy(f'{PKG}/{f}', f'{OUT}/{f}')
     # The preset is CommonJS, so it needs .cjs inside a type: module package.
     shutil.copy(PKG + '/tailwind.preset.js', OUT + '/tailwind.preset.cjs')
-    # PWA templates and the grid-pwa CLI live in pwa/ at the repo root.
-    os.makedirs(OUT + '/pwa', exist_ok=True)
-    os.makedirs(OUT + '/bin', exist_ok=True)
-    for f in ('sw.js', 'manifest.webmanifest', 'head.html'):
-        shutil.copy(f'{ROOT}/pwa/{f}', f'{OUT}/pwa/{f}')
-    shutil.copy(ROOT + '/pwa/grid-pwa.mjs', OUT + '/bin/grid-pwa.mjs')
     shutil.copy(ROOT + '/LICENSE', OUT + '/LICENSE')
-    os.chmod(OUT + '/bin/grid-pwa.mjs', 0o755)
     comps = write_docs(types, code)
     write_skill()
     print(sorted(os.listdir(OUT)), len(names), 'exports', len(comps), 'component docs')

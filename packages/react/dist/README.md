@@ -147,29 +147,11 @@ declare module '@thoth-dev/grid-ds' {
 
 ## Install and notifications
 
-Grid has helpers to make an app installable on phones and to send it web notifications: `pwa` (functions), `InstallPrompt` and `NotificationPrompt` (components), and the `grid-pwa` command for the files every PWA needs. Nothing here needs another dependency on the client.
+Grid has helpers to make an app installable on phones and to send it web notifications: `pwa` (functions), `InstallPrompt` and `NotificationPrompt` (components). Nothing here needs another dependency on the client.
 
-### 1. Create the files
+### 1. Provide the files
 
-Run it from the project root. `public/` is the static folder in both Vite and Next.js (next to `package.json`, not inside `src/` or `app/`):
-
-```fish
-npx grid-pwa init --name "Minha Loja" --short-name Loja --out public
-```
-
-It writes `public/manifest.webmanifest` and `public/sw.js` (it never overwrites without `--force`), then prints the `<head>` snippet and the icons to create. Other options: `--start-url /`, `--scope /`, `--theme light|dark`, `--offline` (shows a small offline page when a navigation fails).
-
-The command cannot resize images. Make the icons in `public/icons/` from one square 1024x1024 PNG, for example on macOS:
-
-```fish
-sips -z 192 192 icon.png --out public/icons/icon-192.png
-sips -z 512 512 icon.png --out public/icons/icon-512.png
-sips -z 180 180 icon.png --out public/icons/apple-touch-icon.png
-```
-
-You also need `icon-512-maskable.png` (the logo inside the central 80%, background to the edges), `icon.svg` and a white-on-transparent `badge-72.png` for notifications.
-
-Paste the snippet in `<head>`: in `index.html` for Vite, or in `app/layout.tsx` for Next.js (the App Router lets you put `<link>` and `<meta>` tags inside `<head>` in the root layout). The templates are also in `@thoth-dev/grid-ds/pwa/`.
+The app owns its web app manifest and its service worker. Serve them yourself: `/manifest.webmanifest` linked from `<head>`, and a worker at `/sw.js` (or pass another URL as `serviceWorkerUrl` or to `pwa.registerServiceWorker(url)`). For push, the worker needs `push` and `notificationclick` handlers.
 
 ### 2. Start Grid and register the service worker
 

@@ -16,7 +16,6 @@ A square, quiet design system: one core and three densities (Product `compact`, 
 | `packages/react/design/` | Sources of the Claude Design export only (`design-system.json`, `package-readme.md`). |
 | `examples/react/`, `examples/gpui/` | One component gallery per package with the same interface (see Commands). |
 | `templates/` | Full-page templates (login, dashboard, checkout...), not exported components. |
-| `pwa/` | Service worker, manifest, head snippet and the `grid-pwa` CLI. |
 | `agents/skill/grid-ui/` | The Agent Skill that tells an agent how to use Grid. |
 | `scripts/` | Build and check scripts (Python 3, standard library only). They bundle the JavaScript with tsdown (`tsdown.config.ts`). |
 | `packages/react/dist/` | Generated npm package (`@thoth-dev/grid-ds`), committed. `packages/react/dist/design/` is the generated Claude Design export and is left out of the package. |

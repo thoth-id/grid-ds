@@ -50,11 +50,6 @@ def typecheck():
     return r.returncode == 0, 'tsc clean' if r.returncode == 0 else out[-3000:]
 
 
-def node(path):
-    r = subprocess.run(['node', path], cwd=ROOT, capture_output=True, text=True)
-    return r.returncode == 0, (r.stdout + r.stderr).strip()[-1000:]
-
-
 def standalone():
     code, out = run(['scripts/standalone.py'])
     line = out.strip().splitlines()[-1] if out.strip() else 'no output'
@@ -78,7 +73,7 @@ def main():
     steps += [(f'previews {t}', lambda t=t: previews(t)) for t in ('light', 'dark')]
     if not o.quick:
         steps += [(f'previews {t} {d}', lambda t=t, d=d: previews(t, d)) for t in ('light', 'dark') for d in ('compact', 'comfortable')]
-    steps += [('standalone css', standalone), ('test suites', parts), ('test suites react 19', lambda: parts('19')), ('pwa templates', lambda: node('pwa/check.mjs')),
+    steps += [('standalone css', standalone), ('test suites', parts), ('test suites react 19', lambda: parts('19')),
               ('accessibility', lambda: (lambda r: (r[0] == 0, r[1].strip().splitlines()[-1]))(run(['scripts/a11y.py'])))]
     ok_all = True
     for name, fn in steps:

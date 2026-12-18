@@ -23,11 +23,7 @@
     "./tokens.css": "./tokens.css",
     "./tailwind.css": "./tailwind.css",
     "./tailwind.preset.js": "./tailwind.preset.cjs",
-    "./components.json": "./components.json",
-    "./pwa/*": "./pwa/*"
-  },
-  "bin": {
-    "grid-pwa": "./bin/grid-pwa.mjs"
+    "./components.json": "./components.json"
   },
   "sideEffects": [
     "*.css"
@@ -41,8 +37,6 @@
     "tokens.css",
     "tailwind.css",
     "tailwind.preset.cjs",
-    "bin",
-    "pwa",
     "docs",
     "components.json",
     "llms.txt",

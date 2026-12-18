@@ -21,6 +21,10 @@ Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep
 - `InputTime` options outside `min` and `max` look disabled, and an empty field opens at the first time it allows.
 - `ChatMessage` and `ChatThread` times in 12h locales have no leading zero (`9:20 AM`, not `09:20 AM`); 24h locales keep it (`09:20`).
 
+### Removed
+
+- The `grid-pwa` command and the `@thoth-dev/grid-ds/pwa/*` templates (`sw.js`, `manifest.webmanifest`, `head.html`); apps keep their own copies.
+
 ## 0.4.0 (2026-12-17, `react-v0.4.0`)
 
 All commits: https://github.com/thoth-id/grid-ds/compare/v0.3.0...react-v0.4.0

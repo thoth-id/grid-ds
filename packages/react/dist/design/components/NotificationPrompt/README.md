@@ -4,7 +4,7 @@ A soft ask for web notifications. It explains the value first; the browser's own
 
 - States, picked from the browser: `default` (the ask, with "Turn on" and "Not now"), `granted`, `denied` (explains how to re-enable per platform: iOS Settings, Android Settings or the lock icon, desktop lock icon), `unsupported` and `needs-install` (iOS Safari outside the home screen: Web Push works only for installed apps, iOS 16.4 or newer).
 - `title` and `description` replace the default ask text.
-- `vapidPublicKey`: after the permission is granted, subscribes to push and passes the subscription JSON to `onSubscribe(sub)`. Without it, only the permission is requested. `serviceWorkerUrl` defaults to `/sw.js`.
+- `vapidPublicKey`: after the permission is granted, subscribes to push and passes the subscription JSON to `onSubscribe(sub)`. Without it, only the permission is requested. `serviceWorkerUrl` defaults to `/sw.js`: the app provides that file, with `push` and `notificationclick` handlers.
 - `onPermission(permission)` and `onError(error)`; a failure shows a short error and keeps the button.
 - "Not now" hides the card for `dismissDays` (default 14), kept in `localStorage` under `storageKey`.
 - `state` and `platform` force a state and a platform; they are for previews and tests.

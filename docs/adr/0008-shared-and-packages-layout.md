@@ -1,6 +1,6 @@
 # 0008. shared/ and packages/ layout, versioned per package
 
-- Status: Accepted, `examples/` split by 0012, `tests/visual/` removed by 0013, `packages/core` renamed `packages/web` and fonts moved to `shared/fonts` by 0014
+- Status: Accepted, `examples/` split by 0012, `tests/visual/` removed by 0013, `packages/core` renamed `packages/web` and fonts moved to `shared/fonts` by 0014, `pwa/` removed on 2026-12-18
 - Date: 2026-12-16
 
 ## Context
@@ -12,7 +12,7 @@ The `lib` repo settled on `shared/` for what every implementation shares and `pa
 - `shared/`: `tokens.json`, `rules.md`, `densities.md`. What every framework package follows.
 - `packages/core/`: framework-free code (`src/`), `base.css` and self-hosted `fonts/`. It is not installed alone: tsdown bundles it into each framework package, so consumers still install one package. `src/` may only import itself (the build checks it).
 - `packages/react/`: `src/` (index, global, shared, components), `test/`, `design/` (sources of the Claude Design export) and `dist/` (the committed npm package root, with `dist/design/` left out of the package).
-- The tooling that builds and checks every package stays at the root: `scripts/`, `harness/`, `examples/`, `pwa/`, `agents/`, `package.json`, `tsconfig.json`, `tsdown.config.ts`.
+- The tooling that builds and checks every package stays at the root: `scripts/`, `harness/`, `examples/`, `agents/`, `package.json`, `tsconfig.json`, `tsdown.config.ts`.
 - Each installable package has its own version and tags, `react-v<version>` (first `react-v0.4.0`). Install: `pnpm add 'github:thoth-id/grid-ds#react-v0.4.0&path:/packages/react/dist'`. The old `v0.2.1` and `v0.3.0` tags stay and keep installing from `path:/dist`.
 
 ## Consequences

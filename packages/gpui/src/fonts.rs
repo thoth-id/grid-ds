@@ -2,12 +2,12 @@ use gpui::{App, Result};
 use std::borrow::Cow;
 
 const FILES: [&[u8]; 6] = [
-    include_bytes!("../fonts/ibm-plex/ibm-plex-sans-400.ttf"),
-    include_bytes!("../fonts/ibm-plex/ibm-plex-sans-500.ttf"),
-    include_bytes!("../fonts/ibm-plex/ibm-plex-sans-600.ttf"),
-    include_bytes!("../fonts/ibm-plex/ibm-plex-mono-400.ttf"),
-    include_bytes!("../fonts/ibm-plex/ibm-plex-mono-500.ttf"),
-    include_bytes!("../fonts/material-symbols/material-symbols-sharp.ttf"),
+    include_bytes!("../../core/fonts/ttf/ibm-plex/ibm-plex-sans-400.ttf"),
+    include_bytes!("../../core/fonts/ttf/ibm-plex/ibm-plex-sans-500.ttf"),
+    include_bytes!("../../core/fonts/ttf/ibm-plex/ibm-plex-sans-600.ttf"),
+    include_bytes!("../../core/fonts/ttf/ibm-plex/ibm-plex-mono-400.ttf"),
+    include_bytes!("../../core/fonts/ttf/ibm-plex/ibm-plex-mono-500.ttf"),
+    include_bytes!("../../core/fonts/ttf/material-symbols/material-symbols-sharp.ttf"),
 ];
 
 pub(crate) fn load(cx: &App) -> Result<()> {

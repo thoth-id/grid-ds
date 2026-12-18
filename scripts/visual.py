@@ -1,21 +1,26 @@
-"""Visual regression for the component previews, in headless Chrome.
+"""On-demand visual check: renders a base ref and the current tree on this machine and compares them. No images are committed.
 
-usage: python3 -I scripts/visual.py update [--comp A,B]   render every preview into tests/visual/<Name>/<theme>-<density>.png
-       python3 -I scripts/visual.py check  [--comp A,B]   render into harness/visual/ and compare with the baseline
-
-Each preview is rendered alone, 900px wide and as tall as its `height=` card hint, in light, dark and comfortable light.
-Renders are made deterministic by: animations and transitions off, a fixed seed for Math.random, `window.__GRID_STILL = true`
-before any script runs (demo hooks with live motion should check it and stay still), and Chrome's virtual time.
-`check` fails an image when its size differs or more than 0.1% of its pixels differ by more than 16 in any channel.
+usage: python3 -I scripts/visual.py [--base main] [--comp A,B] [--theme light|dark] [--density compact|comfortable|default] [--only react|gpui]
+Renders the base ref (default `main`) in a temporary git worktree and the current tree, each preview alone in headless Chrome and each
+GPUI gallery page (`examples/gpui --page <name> --shot`), then writes the differences to harness/visual/diff/. The worktree is removed
+afterwards. Exit code 1 means something differs or did not render: look at the diffs, a change you meant to make shows up there too.
+- React: 900px wide and as tall as the `height=` card hint, in light, dark and comfortable light (`--theme` and `--density` pick one).
+  Renders are made deterministic by: animations and transitions off, a fixed seed for Math.random, a fixed clock, `window.__GRID_STILL = true`
+  before any script runs (demo hooks with live motion should check it and stay still), and Chrome's virtual time.
+- GPUI: the page screenshot at the size the gallery gives it, same variants. Skipped when either tree has no examples/gpui. The first run
+  builds both trees (CARGO_TARGET_DIR is used if set, else harness/visual/cargo-target).
+- An image fails when its size differs or more than 0.1% of its pixels differ by more than 16 in any channel. Pages that exist in one tree
+  only are listed, and do not fail.
+Output: harness/visual/{base,head}/ (bundles and pages), shots/{base,head}/<react|gpui>/<Name>/<theme>-<density>.png, diff/.
 """
 import argparse, concurrent.futures, hashlib, html, json, os, re, shutil, struct, subprocess, sys, tempfile, time, urllib.request, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from assemble import build
-from layout import ROOT, previews
+from gallery import snake
+from layout import ROOT
 
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
-BASE = ROOT + '/tests/visual'
 OUT = ROOT + '/harness/visual'
+VENDOR = OUT + '/vendor'
 WIDTH = 900
 WORKERS = min(6, os.cpu_count() or 4)
 VARIANTS = [('light', 'default'), ('dark', 'default'), ('light', 'comfortable')]
@@ -30,13 +35,19 @@ PRELUDE = ('window.__GRID_STILL=true;(function(){var s=123456789;Math.random=fun
            'window.onerror=function(m){__errors.push(String(m))};')
 
 
-def list_previews(only=None):
-    names = sorted(previews())
-    return [n for n in names if n in only] if only else names
+def tree_previews(tree):
+    """{name: folder holding preview.html} of a checkout: components first, then page templates (`examples/` before ADR 0012)."""
+    found = {}
+    for sub in ('packages/react/src/components', 'templates', 'examples'):
+        base = f'{tree}/{sub}'
+        for n in sorted(os.listdir(base)) if os.path.isdir(base) else []:
+            if os.path.isfile(f'{base}/{n}/preview.html'):
+                found.setdefault(n, f'{base}/{n}')
+    return found
 
 
-def tokens_css():
-    t = json.load(open(ROOT + '/shared/tokens.json'))
+def tokens_css(tree):
+    t = json.load(open(tree + '/shared/tokens.json'))
     def val(tok, th):
         v = tok['value']; v = v if isinstance(v, str) else v.get(th, v['light'])
         mm = re.fullmatch(r'\{(.+)\}', v)
@@ -49,61 +60,62 @@ def tokens_css():
     return '\n'.join(css)
 
 
-def cached(out, url, ext=None):
-    """Downloads `url` once into out/vendor and returns its path relative to out. Network timing then cannot change a render."""
-    os.makedirs(out + '/vendor', exist_ok=True)
+def cached(url, ext=None):
+    """Downloads `url` once into harness/visual/vendor and returns its path. Network timing then cannot change a render."""
+    os.makedirs(VENDOR, exist_ok=True)
     name = hashlib.sha1(url.encode()).hexdigest()[:16] + (ext or os.path.splitext(url.split('?')[0])[1])
-    path = f'{out}/vendor/{name}'
+    path = f'{VENDOR}/{name}'
     if not os.path.isfile(path):
         req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (Macintosh) AppleWebKit/537.36 Chrome/130 Safari/537.36'})
         with urllib.request.urlopen(req, timeout=30) as r: data = r.read()
         open(path, 'wb').write(data)
-    return 'vendor/' + name
+    return path
 
 
 def localize_fonts(out):
     """Replaces the Google Fonts @imports of bundle.css with the stylesheets and font files cached locally."""
     css = open(out + '/bundle.css').read()
     def one(m):
-        sheet = open(f'{out}/{cached(out, m.group(1), ".css")}').read()
-        return re.sub(r'url\((https://[^)]+)\)', lambda f: f'url({cached(out, f.group(1), ".woff2")})', sheet)
+        sheet = open(cached(m.group(1), '.css')).read()
+        return re.sub(r'url\((https://[^)]+)\)', lambda f: f'url({os.path.relpath(cached(f.group(1), ".woff2"), out)})', sheet)
     open(out + '/bundle.css', 'w').write(re.sub(r'@import url\("(https://fonts\.googleapis\.com/[^"]+)"\);', one, css))
 
 
-def prepare(out):
-    """Builds the bundle and tokens into `out`, so pages can link them relatively."""
-    build(out)
-    localize_fonts(out)
-    open(out + '/tokens.css', 'w').write(tokens_css())
+def prepare(tree, out):
+    """Builds the bundle of a checkout with its own assemble.py, and its tokens, into `out`, so pages can link them relatively."""
     os.makedirs(out + '/pages', exist_ok=True)
+    r = subprocess.run([sys.executable, '-I', f'{tree}/scripts/assemble.py', '--out', out], cwd=tree, capture_output=True, text=True)
+    if r.returncode:
+        raise SystemExit(f'assemble.py failed in {tree}:\n{(r.stdout + r.stderr)[-2000:]}')
+    localize_fonts(out)
+    open(out + '/tokens.css', 'w').write(tokens_css(tree))
 
 
-def preview_height(name):
-    return int(re.search(r'height=(\d+)', open(f'{previews()[name]}/preview.html').read()).group(1))
+def preview_height(folder):
+    return int(re.search(r'height=(\d+)', open(f'{folder}/preview.html').read()).group(1))
 
 
-def write_page(out, name, theme, density, tail=''):
+def write_page(folder, out, name, theme, density, tail=''):
     """Writes a standalone page for one preview, wrapped like check.py does, and returns its path. `tail` goes after the body."""
-    src = open(f'{previews()[name]}/preview.html').read()
+    src = open(f'{folder}/preview.html').read()
     style = re.search(r'<style>(.*?)</style>', src, re.S).group(1).replace('body{margin:0;padding:16px}', '')
     body = re.search(r'<body>(.*?)</body>', src, re.S).group(1)
     dens = '' if density == 'default' else f' data-gds-density="{density}"'
+    react = ''.join(f'<script src="{os.path.relpath(cached(f"https://cdn.jsdelivr.net/npm/{p}@18.3.1/umd/{p}.production.min.js"), out + "/pages")}"></script>' for p in ('react', 'react-dom'))
     page = (f'<!doctype html><html lang="en" data-gds-theme="{theme}"{dens}><head><meta charset="utf-8"><title>{html.escape(name)}</title>'
             f'<link rel="stylesheet" href="../tokens.css"><link rel="stylesheet" href="../bundle.css">'
             f'<style>body{{margin:0;padding:16px;background:var(--gds-bg);color:var(--gds-ink);font-family:var(--gds-font-sans)}}{style}</style>'
-            f'<script>{PRELUDE}</script>'
-            f'<script src="../{cached(out, "https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js")}"></script>'
-            f'<script src="../{cached(out, "https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js")}"></script>'
-            f'<script src="../bundle.js"></script></head><body>{body}{tail}<style>{STILL_CSS}</style></body></html>')
+            f'<script>{PRELUDE}</script>{react}<script src="../bundle.js"></script></head><body>{body}{tail}<style>{STILL_CSS}</style></body></html>')
     path = f'{out}/pages/{name}-{theme}-{density}.html'
     open(path, 'w').write(page)
     return path
 
 
-def chrome(args, timeout=30):
+def chrome(args, timeout=30, scale=1):
+    os.makedirs(OUT, exist_ok=True)
     ud = tempfile.mkdtemp(prefix='grid-chrome-', dir=OUT)
     flags = ['--headless=new', '--disable-gpu', '--hide-scrollbars', '--allow-file-access-from-files', '--virtual-time-budget=8000',
-             '--force-device-scale-factor=1', '--font-render-hinting=none', f'--user-data-dir={ud}']
+             f'--force-device-scale-factor={scale}', '--font-render-hinting=none', f'--user-data-dir={ud}']
     try:
         for _ in range(2):
             try:
@@ -115,23 +127,42 @@ def chrome(args, timeout=30):
         shutil.rmtree(ud, ignore_errors=True)
 
 
-def shoot(job):
-    out, name, theme, density, dest = job
-    page = write_page(out, name, theme, density)
+def shoot_react(job):
+    """job: (folder, out, name, theme, density, dest, width, scale). Returns (job, rendered)."""
+    folder, out, name, theme, density, dest, width, scale = job
+    page = write_page(folder, out, name, theme, density)
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     if os.path.exists(dest): os.remove(dest)
-    chrome([f'--screenshot={dest}', f'--window-size={WIDTH},{preview_height(name)}', 'file://' + page])
+    chrome([f'--screenshot={dest}', f'--window-size={width},{preview_height(folder)}', 'file://' + page], scale=scale)
     return job, os.path.isfile(dest)
 
 
-def render_all(out, names, dest_root):
-    prepare(out)
-    jobs = [(out, n, th, d, f'{dest_root}/{n}/{th}-{d}.png') for n in names for th, d in VARIANTS]
-    failed = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as ex:
-        for job, ok in ex.map(shoot, jobs):
-            if not ok: failed.append(f'{job[1]}/{job[2]}-{job[3]}')
-    return failed
+def gpui_pages(tree):
+    """Pages of the gallery of a checkout, from its generated catalog, or [] when it has none."""
+    path = tree + '/examples/gpui/src/catalog.rs'
+    return re.findall(r'page: "(\w+)"', open(path).read()) if os.path.isfile(path) else []
+
+
+def build_gpui(tree, dest):
+    """Builds the gallery of a checkout and copies the binary to `dest` (the fonts are inside it)."""
+    env = dict(os.environ)
+    target = env.setdefault('CARGO_TARGET_DIR', OUT + '/cargo-target')
+    r = subprocess.run(['cargo', 'build', '--quiet', '--manifest-path', tree + '/examples/gpui/Cargo.toml'], env=env, capture_output=True, text=True)
+    if r.returncode:
+        raise SystemExit(f'cargo build failed in {tree}/examples/gpui:\n{r.stderr[-2000:]}')
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    shutil.copyfile(f'{target}/debug/grid-gallery-gpui', dest)
+    os.chmod(dest, 0o755)
+
+
+def shoot_gpui(job):
+    """job: (binary, page, theme, density, dest). Returns (job, rendered)."""
+    binary, page, theme, density, dest = job
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    if os.path.exists(dest): os.remove(dest)
+    args = [binary, '--page', page, '--shot', dest] + (['--dark'] if theme == 'dark' else []) + ([] if density == 'default' else ['--density', density])
+    subprocess.run(args, capture_output=True, text=True, timeout=60)
+    return job, os.path.isfile(dest)
 
 
 def read_png(path):
@@ -202,56 +233,88 @@ def compare(job):
     return key, 'ok', ratio
 
 
+def render_tree(label, tree, react, gpui, variants, width_scale=(WIDTH, 1)):
+    """Renders `react` ({name: folder}) and `gpui` (pages) of a checkout into harness/visual/shots/<label>. Returns the keys that did not render."""
+    out = f'{OUT}/{label}'
+    shots = f'{OUT}/shots/{label}'
+    failed = []
+    jobs = [(react[n], out, n, th, d, f'{shots}/react/{n}/{th}-{d}.png', width_scale[0], width_scale[1]) for n in react for th, d in variants]
+    if jobs:
+        prepare(tree, out)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as ex:
+            failed += [f'react/{j[2]}/{j[3]}-{j[4]}' for j, ok in ex.map(shoot_react, jobs) if not ok]
+    if gpui:
+        binary = f'{out}/gallery-gpui'
+        build_gpui(tree, binary)
+        gjobs = [(binary, p, th, d, f'{shots}/gpui/{p}/{th}-{d}.png') for p in gpui for th, d in variants]
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(WORKERS, 4)) as ex:
+            failed += [f'gpui/{j[1]}/{j[2]}-{j[3]}' for j, ok in ex.map(shoot_gpui, gjobs) if not ok]
+    return failed
+
+
 def main():
-    a = argparse.ArgumentParser()
-    a.add_argument('mode', choices=['update', 'check']); a.add_argument('--comp')
+    a = argparse.ArgumentParser(description='Renders a base ref and the current tree and compares them.')
+    a.add_argument('--base', default='main', help='git ref to compare with (default main)')
+    a.add_argument('--comp', help='component names, A,B')
+    a.add_argument('--theme', choices=['light', 'dark'])
+    a.add_argument('--density', choices=['default', 'compact', 'comfortable'])
+    a.add_argument('--only', choices=['react', 'gpui'], help='skip the other renderer')
     o = a.parse_args()
+    variants = [(o.theme or 'light', o.density or 'default')] if o.theme or o.density else VARIANTS
+    if subprocess.run(['git', 'rev-parse', '--verify', '--quiet', o.base + '^{commit}'], cwd=ROOT, capture_output=True).returncode:
+        sys.exit(f'unknown git ref {o.base}')
     only = o.comp.split(',') if o.comp else None
-    names = list_previews(only)
     os.makedirs(OUT, exist_ok=True)
-    t0 = time.time()
-    if o.mode == 'update':
-        for n in names: shutil.rmtree(f'{BASE}/{n}', ignore_errors=True)
-        failed = render_all(OUT, names, BASE)
-        size = sum(os.path.getsize(f'{r}/{f}') for r, _, fs in os.walk(BASE) for f in fs)
-        print(f'rendered {len(names)} previews, {len(names) * len(VARIANTS)} images, {size / 1e6:.1f} MB in {time.time() - t0:.0f}s')
-        if failed: print('no screenshot:', ', '.join(failed)); sys.exit(1)
-        return
     shutil.rmtree(OUT + '/diff', ignore_errors=True); shutil.rmtree(OUT + '/shots', ignore_errors=True)
-    failed = render_all(OUT, names, OUT + '/shots')
-    jobs, new, missing = [], [], []
-    for n in names:
-        for th, d in VARIANTS:
-            k = f'{n}/{th}-{d}'
-            b, s = f'{BASE}/{k}.png', f'{OUT}/shots/{k}.png'
-            if k in failed: continue
-            if not os.path.isfile(b): new.append(k)
-            else: jobs.append((k, b, s, f'{OUT}/diff/{n}-{th}-{d}.png'))
-    if os.path.isdir(BASE):
-        have = {f'{n}/{th}-{d}' for n in names for th, d in VARIANTS}
-        for n in (only or sorted(os.listdir(BASE))):
-            if os.path.isdir(f'{BASE}/{n}'):
-                for f in sorted(os.listdir(f'{BASE}/{n}')):
-                    if f'{n}/{f[:-4]}' not in have: missing.append(f'{n}/{f[:-4]}')
+    t0 = time.time()
+    work = tempfile.mkdtemp(prefix='grid-base-', dir=OUT)
+    tree = work + '/tree'
+    subprocess.run(['git', 'worktree', 'add', '--detach', '--quiet', tree, o.base], cwd=ROOT, check=True)
+    try:
+        os.symlink(ROOT + '/node_modules', tree + '/node_modules')
+        react = {'base': tree_previews(tree), 'head': tree_previews(ROOT)}
+        pages = {'base': gpui_pages(tree), 'head': gpui_pages(ROOT)}
+        listed = ({k: set(v) for k, v in react.items()}, {k: set(v) for k, v in pages.items()})
+        if only:
+            keep = {snake(n) for n in only}
+            react = {k: {n: f for n, f in v.items() if n in only} for k, v in react.items()}
+            pages = {k: [p for p in v if p in keep] for k, v in pages.items()}
+        if o.only == 'gpui': react = {'base': {}, 'head': {}}
+        if o.only == 'react' or not (pages['base'] and pages['head']): pages = {'base': [], 'head': []}
+        shared_react = {k: {n: f for n, f in v.items() if n in react['base'] and n in react['head']} for k, v in react.items()}
+        shared_pages = [p for p in pages['head'] if p in pages['base']]
+        failed = []
+        for label, t in (('base', tree), ('head', ROOT)):
+            failed += [f'{label} {k}' for k in render_tree(label, t, shared_react[label], shared_pages, variants)]
+    finally:
+        subprocess.run(['git', 'worktree', 'remove', '--force', tree], cwd=ROOT, capture_output=True)
+        shutil.rmtree(work, ignore_errors=True)
+        subprocess.run(['git', 'worktree', 'prune'], cwd=ROOT, capture_output=True)
+    jobs = []
+    for kind, names in (('react', list(shared_react['head'])), ('gpui', shared_pages)):
+        for n in names:
+            for th, d in variants:
+                k = f'{kind}/{n}/{th}-{d}'
+                if not any(k in f for f in failed):
+                    jobs.append((k, f'{OUT}/shots/base/{k}.png', f'{OUT}/shots/head/{k}.png', f'{OUT}/diff/{kind}-{n}-{th}-{d}.png'))
     bad = []
     with concurrent.futures.ProcessPoolExecutor(max_workers=WORKERS) as ex:
         for k, status, ratio in ex.map(compare, jobs):
             if status != 'ok': bad.append((k, status, ratio))
-    # A busy machine sometimes captures a frame before layout settles, so a changed image is rendered once more, alone.
-    still = []
     for k, status, ratio in bad:
-        n, v = k.split('/'); th, d = v.split('-')
-        shoot((OUT, n, th, d, f'{OUT}/shots/{k}.png'))
-        r = compare((k, f'{BASE}/{k}.png', f'{OUT}/shots/{k}.png', f'{OUT}/diff/{n}-{th}-{d}.png'))
-        if r[1] != 'ok': still.append(r)
-    bad = still
-    for k, status, ratio in bad:
-        print(f'FAIL {k}: ' + (f'{ratio * 100:.2f}% pixels differ (diff/{k.replace("/", "-")}.png)' if status == 'differs' else status))
-    for k in new: print(f'NEW  {k} (no baseline)')
-    for k in missing: print(f'GONE {k} (baseline without a preview)')
+        print(f'DIFF {k}: ' + (f'{ratio * 100:.2f}% pixels differ (harness/visual/diff/{k.replace("/", "-", 1).replace("/", "-")}.png)' if status == 'differs' else status))
+    (r_all, g_all), scope = listed, set(only or [])
+    new = [f'react {n}' for n in sorted(r_all['head'] - r_all['base']) if not only or n in scope]
+    gone = [f'react {n}' for n in sorted(r_all['base'] - r_all['head']) if not only or n in scope]
+    if not only:
+        new += [f'gpui {n}' for n in sorted(g_all['head'] - g_all['base'])] if g_all['base'] else []
+        gone += [f'gpui {n}' for n in sorted(g_all['base'] - g_all['head'])]
+    for x in new: print(f'NEW  {x} (not in {o.base})')
+    for x in gone: print(f'GONE {x} (not in the current tree)')
     for k in failed: print(f'FAIL {k}: no screenshot')
-    print(f'{len(jobs)} compared, {len(bad)} changed, {len(new)} new, {len(missing)} missing, {len(failed)} not rendered in {time.time() - t0:.0f}s')
-    sys.exit(1 if bad or failed or missing else 0)
+    skipped = '' if pages['head'] or o.only == 'react' else ', GPUI skipped (a tree has no examples/gpui)'
+    print(f'{len(jobs)} compared against {o.base}, {len(bad)} differ, {len(new)} new, {len(gone)} gone, {len(failed)} not rendered{skipped} in {time.time() - t0:.0f}s')
+    sys.exit(1 if bad or failed else 0)
 
 
 if __name__ == '__main__':

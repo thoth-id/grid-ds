@@ -38,7 +38,7 @@ NPM = ROOT + '/packages/react/dist'
 os.makedirs(NPM, exist_ok=True)
 open(NPM + '/grid.local.css', 'w').write(open(ROOT + '/packages/core/fonts/fonts.css').read() + '\n' + tokens + '\n' + rest)
 shutil.rmtree(NPM + '/fonts', ignore_errors=True)
-shutil.copytree(ROOT + '/packages/core/fonts', NPM + '/fonts', ignore=shutil.ignore_patterns('fonts.css'))
+shutil.copytree(ROOT + '/packages/core/fonts', NPM + '/fonts', ignore=shutil.ignore_patterns('fonts.css', 'ttf'))
 
 tw = ['/* Tailwind v4: @import "tailwindcss"; then @import "./grid.css"; then @import "./tailwind.css"; */', '@theme inline {',
       '  --color-*: initial;', '  --color-transparent: transparent;', '  --color-current: currentColor;']

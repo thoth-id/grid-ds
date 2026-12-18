@@ -45,4 +45,4 @@ cargo run -- --page <name> --shot /tmp/<name>.png --dark --density compact
 cargo run -- --page <name> --shot /tmp/<name>.png --do "click 60,30; keys down enter; hover 100,60; wait 300"
 ```
 
-Look at the picture next to `tests/visual/<Name>/light-default.png`, in light and dark, with hover, focus and open layers. The picture has two pixels per point; `--do` takes points.
+Look at the picture next to the React preview (`examples/react/`), in light and dark, with hover, focus and open layers. The picture has two pixels per point; `--do` takes points.

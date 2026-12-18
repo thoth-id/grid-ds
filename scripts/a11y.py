@@ -15,12 +15,13 @@ Rules turned off, because they judge a whole page and a preview is only a fragme
 """
 import argparse, concurrent.futures, html, json, os, re, shutil, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from visual import ROOT, OUT, cached, chrome, list_previews, prepare, preview_height, write_page, WIDTH, WORKERS
+from visual import ROOT, OUT, cached, chrome, prepare, tree_previews, write_page, WORKERS
 
 AXE = 'https://cdn.jsdelivr.net/npm/axe-core@4.10.2/axe.min.js'
 IGNORED = ['page-has-heading-one', 'landmark-one-main', 'region', 'landmark-unique', 'landmark-no-duplicate-banner', 'landmark-no-duplicate-contentinfo',
            'landmark-banner-is-top-level', 'landmark-contentinfo-is-top-level', 'landmark-complementary-is-top-level', 'landmark-main-is-top-level', 'bypass']
 THEMES = ['light', 'dark']
+PREVIEWS = tree_previews(ROOT)
 RUN_TEMPLATE = ('<script src="../AXE_PATH"></script><pre id="__axe" style="display:none"></pre><script>window.addEventListener("load",function(){setTimeout(function(){'
        'axe.run(document,{resultTypes:["violations"],rules:RULES}).then(function(r){document.getElementById("__axe").textContent=JSON.stringify(r.violations.map(function(v){'
        'return{id:v.id,impact:v.impact,help:v.help,nodes:v.nodes.map(function(n){return{target:n.target.join(" "),summary:n.failureSummary}})}}))})'
@@ -30,7 +31,7 @@ RUN_TEMPLATE = ('<script src="../AXE_PATH"></script><pre id="__axe" style="displ
 
 def audit(job):
     name, theme = job
-    page = write_page(OUT, name, theme, 'default', RUN_TEMPLATE.replace('AXE_PATH', cached(OUT, AXE)))
+    page = write_page(PREVIEWS[name], OUT, name, theme, 'default', RUN_TEMPLATE.replace('AXE_PATH', os.path.relpath(cached(AXE), OUT)))
     dom = chrome(['--dump-dom', 'file://' + page])
     m = re.search(r'<pre id="__axe"[^>]*>(.*?)</pre>', dom, re.S)
     try: res = json.loads(html.unescape(m.group(1)))
@@ -42,8 +43,9 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument('--comp'); a.add_argument('--json', help='write the full report to this file')
     o = a.parse_args()
-    names = list_previews(o.comp.split(',') if o.comp else None)
-    os.makedirs(OUT, exist_ok=True); prepare(OUT)
+    only = o.comp.split(',') if o.comp else None
+    names = [n for n in sorted(PREVIEWS) if not only or n in only]
+    os.makedirs(OUT, exist_ok=True); prepare(ROOT, OUT)
     t0 = time.time()
     report, errors = {}, []
     with concurrent.futures.ThreadPoolExecutor(max_workers=WORKERS) as ex:

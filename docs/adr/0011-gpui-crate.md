@@ -1,6 +1,6 @@
 # 0011. A GPUI crate with its own components
 
-- Status: Accepted
+- Status: Accepted, fonts moved by 0013
 - Date: 2026-12-17
 
 ## Context
@@ -11,7 +11,7 @@ Native desktop apps in Rust need Grid. GPUI has no DOM, CSS or JavaScript, so no
 
 `packages/gpui/` is the crate `grid-gpui`, versioned and tagged on its own (`gpui-v<version>`), installed from git and not published on crates.io. Components are styled by hand, with the names and variants of the React ones. Their behaviour (focus traps, text editing, positioning, virtual lists) comes from `gpui-base`, which has no look of its own. `gpui` and `gpui-base` are the only runtime dependencies.
 
-`scripts/gpui.py` generates tokens, density values, icon names and built-in texts from `shared/tokens.json`, `packages/core/base.css` and `packages/core/src/i18n.ts`; `verify.py` fails when they are out of date. The crate embeds its own TrueType fonts, because GPUI does not read the woff2 files of `packages/core/fonts/`. Icons are picked by ligature name, as in the CSS: the code points Google publishes do not match the subset font.
+`scripts/gpui.py` generates tokens, density values, icon names and built-in texts from `shared/tokens.json`, `packages/core/base.css` and `packages/core/src/i18n.ts`; `verify.py` fails when they are out of date. The crate embeds TrueType fonts, because GPUI does not read the woff2 files of `packages/core/fonts/`; the TrueType files live in `packages/core/fonts/ttf/` (ADR 0013). Icons are picked by ligature name, as in the CSS: the code points Google publishes do not match the subset font.
 
 ## Consequences
 

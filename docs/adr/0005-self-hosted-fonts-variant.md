@@ -1,6 +1,6 @@
 # 0005. Self-hosted fonts variant of the stylesheet
 
-- Status: Accepted
+- Status: Accepted, `core/fonts/` also holds the GPUI TrueType files (0013)
 - Date: 2026-12-14
 
 ## Context

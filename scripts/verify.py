@@ -1,7 +1,8 @@
 """Build everything, type-check and run every check. Exit code 1 if any step fails.
 
 usage: python3 -I scripts/verify.py [--quick]
---quick skips the slow steps (all densities, screenshots), for a check while working.
+--quick skips the slow steps (all densities), for a check while working.
+The visual check against a base ref is a separate command: python3 -I scripts/visual.py (see its docstring).
 """
 import argparse, json, os, subprocess, sys, time
 
@@ -79,8 +80,6 @@ def main():
         steps += [(f'previews {t} {d}', lambda t=t, d=d: previews(t, d)) for t in ('light', 'dark') for d in ('compact', 'comfortable')]
     steps += [('standalone css', standalone), ('test suites', parts), ('test suites react 19', lambda: parts('19')), ('pwa templates', lambda: node('pwa/check.mjs')),
               ('accessibility', lambda: (lambda r: (r[0] == 0, r[1].strip().splitlines()[-1]))(run(['scripts/a11y.py'])))]
-    if not o.quick:
-        steps.append(('screenshots', lambda: (lambda r: (r[0] == 0, r[1].strip()[-1500:]))(run(['scripts/visual.py', 'check']))))
     ok_all = True
     for name, fn in steps:
         t0 = time.time()

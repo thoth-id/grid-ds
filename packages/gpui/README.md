@@ -107,4 +107,4 @@ cargo run -- --page button --shot button.png --dark --density compact   # PNG wi
 
 `src/tokens.rs`, `src/density.rs`, `src/icon_name.rs` and `src/text.rs` are generated: run `python3 -I scripts/gpui.py` from the repo root after changing `shared/tokens.json`, `packages/core/base.css` or the `STRINGS` table, with `--fonts` after adding an icon name.
 
-The fonts in `fonts/` are IBM Plex (SIL Open Font License) and Material Symbols (Apache 2.0).
+The fonts are IBM Plex (SIL Open Font License) and Material Symbols (Apache 2.0). The crate embeds the TrueType files in `packages/core/fonts/ttf/`, next to the woff2 files of the React package, so both packages share one fonts folder. Because that folder is outside the crate, `grid-gpui` cannot be published to crates.io as it is (`publish = false`): cargo packages only the crate folder. Installing from git works, because cargo checks out the whole repo.

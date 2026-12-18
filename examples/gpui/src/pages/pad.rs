@@ -1,6 +1,6 @@
 use super::bar_chart::caption;
 use super::knob::{Bench, bench};
-use gpui::{AnyView, App, Window, div, prelude::*, px};
+use gpui::{AnyView, App, KeyDownEvent, Window, div, prelude::*, px};
 use grid_gpui::{IconName, Pad, PadGrid, tokens};
 
 const PADS: [(&str, &str, &str, &str, IconName, bool); 4] = [
@@ -12,11 +12,38 @@ const PADS: [(&str, &str, &str, &str, IconName, bool); 4] = [
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     bench(
-        |page, handle, _, cx| {
+        |page, handle, window, cx| {
             let selected = page.number("selected", 0.0) as usize;
             let playing = page.number("playing", 1.0) as i32;
 
+            // Grid does not bind keys: the page takes focus when nothing has it, and
+            // triggers the pad of a pressed key like a click, unless focus is elsewhere
+            // (such as the search field).
+            let focus = window.use_state(cx, |_, cx| cx.focus_handle()).read(cx).clone();
+            let trigger = Bench::store(handle, "playing");
+            let focus_handle = focus.clone();
+
+            if window.focused(cx).is_none() {
+                focus.focus(window, cx);
+            }
+
             div()
+                .track_focus(&focus)
+                .on_key_down(move |event: &KeyDownEvent, window, cx| {
+                    let stroke = &event.keystroke;
+
+                    if !focus_handle.contains_focused(window, cx) {
+                        return;
+                    }
+
+                    let pressed = PADS.iter().position(|(_, _, key, _, _, disabled)| {
+                        !disabled && key.eq_ignore_ascii_case(&stroke.key)
+                    });
+
+                    if let (false, Some(index)) = (stroke.modifiers.modified(), pressed) {
+                        trigger(if playing == index as i32 { -1.0 } else { index as f32 }, window, cx);
+                    }
+                })
                 .flex()
                 .flex_col()
                 .gap(tokens::SPACE_6)

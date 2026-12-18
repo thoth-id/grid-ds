@@ -40,6 +40,7 @@ python3 -I scripts/gpui.py                # packages/gpui/src/ tokens, densities
 python3 -I scripts/check.py all           # render every preview in headless Chrome, print errors
 python3 -I scripts/check.py audio --theme dark --density compact   # one test suite, with its previews
 python3 -I scripts/visual.py              # render `main` (in a temporary worktree) and this tree, React previews and GPUI pages, diffs in harness/visual/diff/; --base <ref>, --comp A,B, --theme, --density, --only react|gpui
+python3 -I scripts/parity.py              # harness/parity/index.html: React previews and GPUI pages side by side, filter by group; --comp A,B, --dark, --density
 python3 -I scripts/a11y.py                # axe-core on every preview, light and dark; exit 1 on serious or critical; --json FILE
 python3 -I scripts/gallery.py            # component lists of both galleries from the previews, and a check that both show the same components
 python3 -I scripts/site.py                # documentation site in harness/site/ (after the four build scripts); serve it with `python3 -m http.server -d harness/site`

@@ -16,6 +16,19 @@ function Demo() {
     {id: 'drum', label: 'Drum roll', key: 'W', meta: '0:04', icon: 'music_note'},
     {id: 'rimshot', label: 'Rimshot', key: 'E', meta: '0:02', icon: 'graphic_eq'},
     {id: 'airhorn', label: 'Air horn', key: 'R', meta: '0:03', icon: 'campaign', disabled: true}];
+  // Grid does not bind keys: the app listens and triggers the pad like a click.
+  React.useEffect(function () {
+    function onKey(e) {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      var t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      var p = pads.filter(function (x) { return x.key.toLowerCase() === e.key.toLowerCase(); })[0];
+      if (!p || p.disabled) return;
+      setPlaying(function (cur) { return cur === p.id ? null : p.id; });
+    }
+    document.addEventListener('keydown', onKey);
+    return function () { document.removeEventListener('keydown', onKey); };
+  }, []);
   return h('div', {className: 'col'},
     h('div', null, h('div', {className: 'cap'}, 'Soundboard: click or press a key to play, right-click or Shift+Enter to select'),
       h(G.PadGrid, {label: 'Soundboard'}, pads.map(function (p) {

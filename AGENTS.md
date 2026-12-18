@@ -25,6 +25,7 @@ The repo follows `shared/` + `packages/<name>/` (ADR 0008): `shared/` holds what
 - Edit only those sources, plus `packages/react/dist/README.md`. Never edit generated files: `packages/react/dist/` (the npm package) and `packages/react/dist/design/` (the Claude Design export). Rebuild them with the scripts.
 - `docs/adr/`: architecture decisions (0013: no committed screenshots, `visual.py` and `parity.py`, fonts in `packages/core/fonts`). Read the ones that cover what you change; ask before going against an accepted one.
 - No screenshots are committed. `python3 -I scripts/visual.py --comp <Name>` renders `main` in a temporary worktree and the current tree on the same machine and writes the differences to `harness/visual/diff/`: run it after a change that should not alter other components, and expect diffs only where you meant them.
+- `python3 -I scripts/parity.py` writes `harness/parity/index.html`, every component shown in React and in GPUI side by side (`--comp A,B`, `--dark`, `--density`). Use it after changing a component in one package to see what the other lacks (texts, avatars, badges, sections, example data); it compares nothing by pixels.
 
 ## Code rules
 

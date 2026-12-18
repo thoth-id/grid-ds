@@ -5,7 +5,7 @@ usage: python3 -I scripts/check.py <suite|all> [--theme light|dark] [--comp A,B]
 - Previews: the ones that the tests of the suite open with frame('<Name>'), in the order the tests open them (a preview that animates only
   while on screen, like Meter, must be near the top), then any other preview whose name a test writes as a string, or the ones in --comp.
   `all` renders every preview and runs only the `all` test (every string has English and Portuguese).
-- Tests live in packages/react/test/<suite>.test.js, a suite named after what it covers. A file registers units with
+- Tests live in packages/react/tests/<suite>.test.js, a suite named after what it covers. A file registers units with
   `window.__tests['name'] = async function () { return {...} }`; they run 600ms after render, one after the other, and their results are printed.
   Use them to click, type and dispatch pointer or keyboard events in the page.
 """
@@ -17,7 +17,7 @@ from react import scripts as react_scripts
 
 CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 a = argparse.ArgumentParser()
-a.add_argument('target', help='a test suite (a file in packages/react/test) or all'); a.add_argument('--theme', default='light'); a.add_argument('--comp'); a.add_argument('--test')
+a.add_argument('target', help='a test suite (a file in packages/react/tests) or all'); a.add_argument('--theme', default='light'); a.add_argument('--comp'); a.add_argument('--test')
 a.add_argument('--density'); a.add_argument('--width', type=int, default=900); a.add_argument('--tag', help='output folder suffix, so parallel runs do not overwrite each other')
 a.add_argument('--react', choices=['18', '19'], default='18', help='React version the previews load')
 o = a.parse_args()

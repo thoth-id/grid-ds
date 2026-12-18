@@ -9,7 +9,7 @@ SHARED = ROOT + '/packages/react/src/shared'
 COMPONENTS = ROOT + '/packages/react/src/components'
 TEMPLATES = ROOT + '/templates'
 DESIGN = ROOT + '/packages/react/dist/design'
-TESTS = ROOT + '/packages/react/test'
+TESTS = ROOT + '/packages/react/tests'
 EXTS = ['.ts', '.tsx', '.css']
 SHARED_ORDER = ['i18n', 'icon', 'hooks', 'field', 'input', 'popup', 'check', 'menu', 'hold',
                 'forms', 'dates', 'overlays', 'feedback', 'charts', 'chat', 'layout', 'mobile', 'brazil', 'pwa']
@@ -61,7 +61,7 @@ def sources(ext):
 
 
 def suites():
-    """Names of the browser test suites in packages/react/test."""
+    """Names of the browser test suites in packages/react/tests."""
     return sorted(f[:-len('.test.js')] for f in os.listdir(TESTS) if f.endswith('.test.js'))
 
 

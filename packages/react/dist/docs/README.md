@@ -114,4 +114,4 @@ Every built-in text (labels, placeholders, empty states, screen reader announcem
 - Override single keys by spreading: `strings: { ...Grid.strings.ptBR, 'dialog.close': 'Sair' }`. Missing keys fall back to English.
 - A text prop on a component (`placeholder`, `label`, `previousLabel`...) always beats the dictionary.
 - Texts with values use `{name}` placeholders, like `'{n} selected'`; `Grid.fmt(template, vars)` fills them. A key ending in `.one` is used when `n` is 1.
-- A new component takes its texts with `const t = useT()` and `t('component.name', vars)`, and adds a row to `STRINGS` in `packages/core/src/i18n.ts` (key, English, pt-BR). The `all` test in `packages/react/test/layout.test.js` fails if the two dictionaries drift.
+- A new component takes its texts with `const t = useT()` and `t('component.name', vars)`, and adds a row to `STRINGS` in `packages/core/src/i18n.ts` (key, English, pt-BR). The `all` test in `packages/react/tests/layout.test.js` fails if the two dictionaries drift.

@@ -12,7 +12,7 @@ A square, quiet design system: one core and three densities (Product `compact`, 
 | `packages/react/src/index.ts`, `packages/react/src/global.ts` | The public API (every export of the package), and the entry that puts it on `window.Grid`. |
 | `packages/react/src/shared/` | Code shared by many components: strings and `GridProvider` helpers, utilities, icons, hooks, field and menu, plus one `<group>.*` helper file for each family of components (`dates.ts`, `charts.css`...). |
 | `packages/react/src/components/<Name>/` | One folder per component: `<Name>.ts`, `.css`, `preview.html` and `README.md`. The group of a component is the `@dsCard group` tag on line 1 of its preview. |
-| `packages/react/test/<suite>.test.js` | Browser tests, run by `scripts/check.py <suite>`. |
+| `packages/react/tests/<suite>.test.js` | Browser tests, run by `scripts/check.py <suite>`. |
 | `packages/react/design/` | Sources of the Claude Design export only (`design-system.json`, `package-readme.md`). |
 | `examples/react/`, `examples/gpui/` | One component gallery per package with the same interface (see Commands). |
 | `templates/` | Full-page templates (login, dashboard, checkout...), not exported components. |

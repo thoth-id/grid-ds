@@ -19,8 +19,8 @@ The repo follows `shared/` + `packages/<name>/` (ADR 0008): `shared/` holds what
 - `packages/react/src/components/<Name>/`: one folder per component with `<Name>.ts`, `<Name>.css`, `preview.html`, `README.md`. The group of a component is only the `<!-- @dsCard group="..." -->` tag on line 1 of its preview. A helper used by several components lives in `packages/react/src/shared/<name>.{ts,css}`, named after the family (forms, dates, pickers, overlays, popup, feedback, charts, chat, layout, mobile, brazil, pwa, check).
 - `packages/react/test/<suite>.test.js`: browser tests, run by `scripts/check.py <suite>`.
 - `packages/react/design/`: the files copied into `packages/react/dist/design/` (`design-system.json`, `package-readme.md`).
-- `examples/<Name>/`: page examples (`preview.html`, `README.md`), not exported components.
-- `pwa/`, `agents/skill/grid-ui/`, `scripts/`: PWA templates and CLI, the Agent Skill, the Python build and checks. They and `examples/`, `tests/visual/`, `package.json`, `tsconfig.json` and `tsdown.config.ts` stay at the root because they build and check every package.
+- `templates/<Name>/`: full-page templates (`preview.html`, `README.md`), not exported components.
+- `pwa/`, `agents/skill/grid-ui/`, `scripts/`: PWA templates and CLI, the Agent Skill, the Python build and checks. They and `templates/`, `tests/visual/`, `package.json`, `tsconfig.json` and `tsdown.config.ts` stay at the root because they build and check every package.
 - Edit only those sources, plus `packages/react/dist/README.md`. Never edit generated files: `packages/react/dist/` (the npm package) and `packages/react/dist/design/` (the Claude Design export). Rebuild them with the scripts.
 - `docs/adr/`: architecture decisions. Read the ones that cover what you change; ask before going against an accepted one.
 - `tests/visual/` is the screenshot baseline. Update it only when a visual change is intended (`python3 -I scripts/visual.py update --comp <Name>`), and say so in the commit.

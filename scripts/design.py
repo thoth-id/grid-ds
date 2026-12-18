@@ -1,5 +1,5 @@
 """Write the rest of packages/react/dist/design/, the Claude Design export: rules, tokens, design-system.json and a preview and README per component.
-Page examples (examples/) are not exported: the Design System shows components only.
+Page templates (templates/) are not exported: the Design System shows components only.
 
 The bundle and the package files come from assemble.py and package.py. The layout must stay what project/ had, because the
 Claude Design "Grid" artifact is synced from this folder.

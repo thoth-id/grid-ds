@@ -7,7 +7,7 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHARED = ROOT + '/packages/react/src/shared'
 COMPONENTS = ROOT + '/packages/react/src/components'
-EXAMPLES = ROOT + '/examples'
+TEMPLATES = ROOT + '/templates'
 DESIGN = ROOT + '/packages/react/dist/design'
 TESTS = ROOT + '/packages/react/test'
 EXTS = ['.ts', '.tsx', '.css']
@@ -34,15 +34,15 @@ def component_dirs():
 
 
 def previews():
-    """{name: folder holding preview.html and README.md}: components first, then the page examples."""
+    """{name: folder holding preview.html and README.md}: components first, then the page templates."""
     found = {n: d for n, d in component_dirs() if os.path.isfile(d + '/preview.html')}
-    for n in sorted(os.listdir(EXAMPLES)):
-        d = f'{EXAMPLES}/{n}'
+    for n in sorted(os.listdir(TEMPLATES)):
+        d = f'{TEMPLATES}/{n}'
         if not os.path.isdir(d):
             continue
         _unexpected(d, {'preview.html', 'README.md'})
         if n in found:
-            raise SystemExit(f'examples/{n} has the same name as a component ({os.path.relpath(found[n], ROOT)})')
+            raise SystemExit(f'templates/{n} has the same name as a component ({os.path.relpath(found[n], ROOT)})')
         if os.path.isfile(d + '/preview.html'):
             found[n] = d
     return found

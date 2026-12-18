@@ -2,7 +2,7 @@
 
 usage: python3 -I scripts/site.py
 Needs packages/react/dist/grid.css and packages/react/dist/design/components/bundle.js (run assemble.py, package.py, design.py and npm.py first).
-- One page per component and per example: its README next to its live preview in an iframe.
+- One page per component and per template: its README next to its live preview in an iframe.
 - Foundations (rules, densities, tokens), docs and the ADRs come from shared/, packages/react/dist/README.md and docs/.
 - The previews load packages/react/dist/grid.css and the bundle like an app does; the theme and density toggles reach them with postMessage.
 - Every link is relative, so the site works at a domain root, under a path and from a local file server.
@@ -10,7 +10,7 @@ Needs packages/react/dist/grid.css and packages/react/dist/design/components/bun
 import html, json, os, re, shutil, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from layout import ROOT, COMPONENTS, EXAMPLES, component_dirs
+from layout import ROOT, COMPONENTS, TEMPLATES, component_dirs
 
 OUT = ROOT + '/harness/site'
 DOMAIN = 'grid-ds.thoth.dev.br'
@@ -181,22 +181,22 @@ def preview_page(src):
 
 
 def build_entries():
-    comps, examples = [], []
+    comps, templates = [], []
     for name, d in component_dirs():
         # Variations without a preview (InputEmail, InputSwitch...) are documented on the page of Input or InputCheckbox.
         if not os.path.isfile(d + '/preview.html'):
             continue
         group, height = card(read(d + '/preview.html'))
         comps.append({'kind': 'components', 'name': name, 'dir': d, 'group': group, 'height': height})
-    for name in sorted(os.listdir(EXAMPLES)):
-        d = f'{EXAMPLES}/{name}'
+    for name in sorted(os.listdir(TEMPLATES)):
+        d = f'{TEMPLATES}/{name}'
         if os.path.isdir(d):
             group, height = card(read(d + '/preview.html'))
-            examples.append({'kind': 'examples', 'name': name, 'dir': d, 'group': group, 'height': height})
-    return comps, examples
+            templates.append({'kind': 'templates', 'name': name, 'dir': d, 'group': group, 'height': height})
+    return comps, templates
 
 
-def sidebar(comps, examples, docs, foundations, current, root):
+def sidebar(comps, templates, docs, foundations, current, root):
     def li(href, label, key):
         cur = ' aria-current="page"' if key == current else ''
         return f'<li><a href="{root}{href}"{cur}>{esc(label)}</a></li>'
@@ -212,7 +212,7 @@ def sidebar(comps, examples, docs, foundations, current, root):
     out = [f'<ul class="top">{li("index.html", "Home", "index")}</ul>']
     out.append(block('Docs', [(p['path'], p['title'], p['path'][:-5]) for p in docs], False))
     out.append(block('Foundations', [(p['path'], p['title'], p['path'][:-5]) for p in foundations], False))
-    out.append(block('Examples', [(f'examples/{e["name"]}.html', e['name'], f'examples/{e["name"]}') for e in examples], False))
+    out.append(block('Templates', [(f'templates/{e["name"]}.html', e['name'], f'templates/{e["name"]}') for e in templates], False))
     out.append('<p class="nav-title">Components</p>')
     for g in sorted(groups):
         out.append(block(g, groups[g], False))
@@ -303,7 +303,7 @@ def tokens_body():
     return ''.join(out)
 
 
-def home_body(comps, examples, docs, foundations):
+def home_body(comps, templates, docs, foundations):
     readme = read(ROOT + '/README.md')
     intro = re.search(r'^# Grid\s+(.+?)\n\n', readme, re.S).group(1).replace('\n', ' ')
     install = re.search(r'```\w*\n(pnpm add [^\n]+)\n```', read(ROOT + '/packages/react/dist/README.md')).group(1)
@@ -312,7 +312,7 @@ def home_body(comps, examples, docs, foundations):
     links = [('Docs', docs[0]['path'], 'Install, import and use the package.'),
              ('Foundations', foundations[0]['path'], 'Design rules, densities and tokens.'),
              ('Components', 'components/' + comps[0]['name'] + '.html', f'{len(comps)} components, each with a live preview.'),
-             ('Examples', 'examples/' + examples[0]['name'] + '.html', f'{len(examples)} full pages: login, dashboard, checkout and more.')]
+             ('Templates', 'templates/' + templates[0]['name'] + '.html', f'{len(templates)} full pages: login, dashboard, checkout and more.')]
     cards = ''.join(f'<a class="tile" href="{h}"><strong>{t}</strong><span>{d}</span></a>' for t, h, d in links)
     return (f'<h1>Grid</h1><p class="lead">{inline(intro, lambda h: h)}</p>'
             f'<h2>Install</h2><pre><code>{esc(install)}</code></pre><p>Then import <code>@thoth-dev/grid-ds/grid.css</code> and the components. See <a href="{docs[0]["path"]}">Usage</a>.</p>'
@@ -334,7 +334,7 @@ def main():
     write('CNAME', DOMAIN + '\n')
     write('.nojekyll', '')
 
-    comps, examples = build_entries()
+    comps, templates = build_entries()
     docs = [{'path': 'docs/usage.html', 'title': 'Usage', 'md': read(ROOT + '/packages/react/dist/README.md'), 'link': lambda h: h},
             {'path': 'docs/adding-a-component.html', 'title': 'Adding a component', 'md': read(ROOT + '/docs/adding-a-component.md'), 'link': adr_link}]
     adr_dir = ROOT + '/docs/adr'
@@ -348,19 +348,19 @@ def main():
                    {'path': 'foundations/tokens.html', 'title': 'Tokens', 'body': tokens_body()}]
 
     def nav(key, root):
-        return sidebar(comps, examples, docs, foundations, key, root)
+        return sidebar(comps, templates, docs, foundations, key, root)
 
-    write('index.html', page('Grid', home_body(comps, examples, docs, foundations), nav('index', ''), ''))
+    write('index.html', page('Grid', home_body(comps, templates, docs, foundations), nav('index', ''), ''))
     for p in docs + foundations:
         body = p['body'] if 'body' in p else markdown(p['md'], p.get('link', lambda h: h))
         write(p['path'], page(p['title'], body, nav(p['path'][:-5], '../'), '../'))
-    for e in comps + examples:
+    for e in comps + templates:
         key = f'{e["kind"]}/{e["name"]}'
         write(f'{key}.html', page(e['name'], entry_page(e), nav(key, '../'), '../'))
         if e['height']:
             write(f'previews/{e["name"]}.html', preview_page(read(e['dir'] + '/preview.html')))
     pages = sum(1 for _, _, fs in os.walk(OUT) for f in fs if f.endswith('.html'))
-    print(f'harness/site: {pages} html files ({len(comps)} components, {len(examples)} examples)')
+    print(f'harness/site: {pages} html files ({len(comps)} components, {len(templates)} templates)')
 
 
 SITE_CSS = r'''

@@ -14,7 +14,7 @@ A square, quiet design system: one core and three densities (Product `compact`, 
 | `packages/react/src/components/<Name>/` | One folder per component: `<Name>.ts`, `.css`, `preview.html` and `README.md`. The group of a component is the `@dsCard group` tag on line 1 of its preview. |
 | `packages/react/test/<suite>.test.js` | Browser tests, run by `scripts/check.py <suite>`. |
 | `packages/react/design/` | Sources of the Claude Design export only (`design-system.json`, `package-readme.md`). |
-| `examples/` | Page examples (login, dashboard, checkout...), not exported components. |
+| `templates/` | Full-page templates (login, dashboard, checkout...), not exported components. |
 | `pwa/` | Service worker, manifest, head snippet and the `grid-pwa` CLI. |
 | `agents/skill/grid-ui/` | The Agent Skill that tells an agent how to use Grid. |
 | `scripts/` | Build and check scripts (Python 3, standard library only). They bundle the JavaScript with tsdown (`tsdown.config.ts`). |

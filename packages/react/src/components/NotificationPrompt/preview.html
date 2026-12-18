@@ -8,30 +8,15 @@
 <div id="root"></div>
 <script>
 var G = window.Grid, h = React.createElement;
-var pt = {
-  'pwa.notify.title': 'Fique por dentro',
-  'pwa.notify.body': 'Receba um aviso quando seu pedido sair para entrega. Você pode desativar quando quiser.',
-  'pwa.notify.enable': 'Ativar',
-  'pwa.notify.later': 'Agora não',
-  'pwa.notify.granted.title': 'Notificações ativadas',
-  'pwa.notify.granted.body': 'Você receberá avisos neste aparelho.',
-  'pwa.notify.denied.title': 'Notificações bloqueadas',
-  'pwa.notify.denied.body': 'Para ativar de novo, altere a permissão nos ajustes.',
-  'pwa.notify.denied.android': 'Abra Ajustes do Android, Apps, este app, Notificações, e permita. No navegador, use o cadeado ao lado do endereço.',
-  'pwa.notify.unsupported.title': 'Notificações indisponíveis',
-  'pwa.notify.unsupported.body': 'Este navegador não consegue exibir notificações. Tente Chrome, Edge, Firefox ou Safari.',
-  'pwa.notify.install.title': 'Instale o app primeiro',
-  'pwa.notify.install.body': 'No iPhone e no iPad, as notificações só funcionam depois de adicionar o app à tela de início. Toque em Compartilhar, depois em Adicionar à Tela de Início, e abra por lá.'
-};
 function cell(label, props) {
   return h('div', {className: 'col', id: label}, h('p', null, label), h(G.NotificationPrompt, Object.assign({platform: 'android'}, props)));
 }
-ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, {strings: pt}, h('div', {className: 'row'},
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'},
   cell('default', {state: 'default'}),
   cell('granted', {state: 'granted'}),
   cell('denied', {state: 'denied'}),
   cell('unsupported', {state: 'unsupported'}),
-  cell('needs-install', {state: 'needs-install', platform: 'ios'}))));
+  cell('needs-install', {state: 'needs-install', platform: 'ios'})));
 </script>
 </body>
 </html>

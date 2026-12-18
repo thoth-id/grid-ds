@@ -50,7 +50,7 @@ fn line(window: &mut Window, cx: &mut Context<Page>) -> Entity<InputState> {
 
 fn phone_field(id: u32, number: &Entity<InputState>) -> FormField<Field> {
     FormField::text(Field::Phone(id), number)
-        .label(format!("Telefone {}", id + 1))
+        .label(format!("Phone {}", id + 1))
         .required(true)
 }
 
@@ -68,7 +68,7 @@ impl Page {
             FormState::new()
                 .field(
                     FormField::text(Field::Name, &name)
-                        .label("Nome completo")
+                        .label("Full name")
                         .required(true)
                         .min_length(3),
                     window,
@@ -76,21 +76,21 @@ impl Page {
                 )
                 .field(
                     FormField::text(Field::Email, &email)
-                        .label("E-mail")
+                        .label("Email")
                         .required(true)
                         .email(true),
                     window,
                     cx,
                 )
-                .field(FormField::text(Field::Cep, &cep).label("CEP").mask(&MaskDefinition::cep()), window, cx)
-                .field(FormField::text(Field::City, &city).label("Cidade").required(true), window, cx)
-                .field(FormField::value(Field::PhoneKind(0), "celular"), window, cx)
+                .field(FormField::text(Field::Cep, &cep).label("Postal code").mask(&MaskDefinition::cep()), window, cx)
+                .field(FormField::text(Field::City, &city).label("City").required(true), window, cx)
+                .field(FormField::value(Field::PhoneKind(0), "mobile"), window, cx)
                 .field(phone_field(0, &first.number), window, cx)
                 .field(
                     FormField::value(Field::Terms, false)
-                        .label("Termos de uso")
+                        .label("Terms of use")
                         .required(true)
-                        .message(Rule::Required, "Aceite os termos para continuar"),
+                        .message(Rule::Required, "Accept the terms to continue"),
                     window,
                     cx,
                 )
@@ -105,7 +105,7 @@ impl Page {
                         if attempt == 0 {
                             return Err(SubmitError::new().field(
                                 Field::Email,
-                                "Este e-mail já está em uso. Entre ou use outro.",
+                                "This email is already in use. Sign in or use another.",
                             ));
                         }
 
@@ -138,7 +138,7 @@ impl Page {
 
         self.next_phone += 1;
         self.form.update(cx, |form, cx| {
-            form.add_field_before(Field::Terms, FormField::value(Field::PhoneKind(id), "celular"), window, cx);
+            form.add_field_before(Field::Terms, FormField::value(Field::PhoneKind(id), "mobile"), window, cx);
             form.add_field_before(Field::Terms, phone_field(id, &number), window, cx);
         });
         self.phones.push(Phone { id, number });
@@ -161,8 +161,8 @@ impl Render for Page {
             return div().max_w(px(440.0)).child(
                 Alert::new()
                     .tone(Tone::Success)
-                    .child(AlertTitle::new("Conta criada"))
-                    .child(AlertContent::new("Enviamos um e-mail de confirmação.")),
+                    .child(AlertTitle::new("Account created"))
+                    .child(AlertContent::new("We sent you a confirmation email.")),
             );
         }
 
@@ -189,9 +189,9 @@ impl Render for Page {
                     div().w(px(120.0)).child(
                         InputSelect::new(
                             ("kind", id),
-                            [InputOption::new("celular", "Celular"), InputOption::new("fixo", "Fixo")],
+                            [InputOption::new("mobile", "Mobile"), InputOption::new("landline", "Landline")],
                         )
-                        .label("Tipo")
+                        .label("Type")
                         .value(Some(kind))
                         .on_value_change(move |value, window, cx| {
                             let value = value.clone();
@@ -205,12 +205,12 @@ impl Render for Page {
                 .child(
                     div().flex_1().child(
                         InputTel::new(("phone", id), &phone.number)
-                            .label(format!("Telefone {}", id + 1))
+                            .label(format!("Phone {}", id + 1))
                             .bind(&form, Field::Phone(id)),
                     ),
                 )
                 .child(
-                    Button::new(("remove", id), "Remover")
+                    Button::new(("remove", id), "Remove")
                         .variant(ButtonVariant::Ghost)
                         .on_click(move |_, _, cx| page.update(cx, |page, cx| page.remove_phone(id, cx))),
                 )
@@ -218,22 +218,22 @@ impl Render for Page {
 
         div().max_w(px(440.0)).child(
             Form::new("signup", &self.form)
-                .child(Input::new("name", &self.name).label("Nome completo").bind(&self.form, Field::Name))
+                .child(Input::new("name", &self.name).label("Full name").bind(&self.form, Field::Name))
                 .child(
                     InputEmail::new("email", &self.email)
-                        .label("E-mail")
-                        .hint("Usado para entrar.")
+                        .label("Email")
+                        .hint("Used to sign in.")
                         .bind(&self.form, Field::Email),
                 )
                 .child(
                     InputMask::new("cep", &self.cep, MaskDefinition::cep())
-                        .label("CEP")
+                        .label("Postal code")
                         .bind(&self.form, Field::Cep),
                 )
-                .child(Input::new("city", &self.city).label("Cidade").bind(&self.form, Field::City))
+                .child(Input::new("city", &self.city).label("City").bind(&self.form, Field::City))
                 .children(phones)
                 .child(
-                    Button::new("add-phone", "Adicionar telefone")
+                    Button::new("add-phone", "Add phone")
                         .block(true)
                         .on_click(move |_, window, cx| {
                             page.update(cx, |page, cx| page.add_phone(window, cx));
@@ -246,7 +246,7 @@ impl Render for Page {
                         .gap(px(6.0))
                         .child(
                             InputCheckbox::new("terms")
-                                .label("Li e aceito os termos de uso")
+                                .label("I have read and accept the terms of use")
                                 .checked(checked)
                                 .on_checked_change(move |value, window, cx| {
                                     terms.update(cx, |form, cx| {
@@ -260,8 +260,8 @@ impl Render for Page {
                     div()
                         .flex()
                         .gap(tokens::SPACE_3)
-                        .child(FormSubmit::new("submit", &self.form).label("Criar conta"))
-                        .child(FormReset::new("reset", &self.form).label("Limpar")),
+                        .child(FormSubmit::new("submit", &self.form).label("Create account"))
+                        .child(FormReset::new("reset", &self.form).label("Clear")),
                 ),
         )
     }

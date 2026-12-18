@@ -149,14 +149,14 @@ window.__tests['audio'] = async function () {
 
   var wc = frame('ChannelStrip'), cs = wc.document.querySelectorAll('.gds-strip');
   out.strips = cs.length;
-  var mute = cs[0].querySelector('[aria-label="Mute Locução"]'), solo = cs[0].querySelector('[aria-label="Solo Locução"]');
+  var mute = cs[0].querySelector('[aria-label="Mute Voice"]'), solo = cs[0].querySelector('[aria-label="Solo Voice"]');
   out.mutedStart = [cs[0].classList.contains('is-muted'), cs[2].classList.contains('is-muted')];
   mute.click(); solo.click(); await wait();
   out.mutedAfter = [mute.getAttribute('aria-pressed'), solo.getAttribute('aria-pressed'), cs[0].classList.contains('is-muted')];
-  var sf = cs[1].querySelector('[aria-label="Violão volume"]');
+  var sf = cs[1].querySelector('[aria-label="Guitar volume"]');
   sf.focus(); key(wc, sf, 'ArrowUp'); await wait();
   out.stripVol = sf.getAttribute('aria-valuetext');
-  out.stripPan = cs[3].querySelector('[aria-label="Trilha pan"]').getAttribute('aria-valuetext');
+  out.stripPan = cs[3].querySelector('[aria-label="Track pan"]').getAttribute('aria-valuetext');
   out.faderPercent = [];
   var pf = wf.document.querySelectorAll('[role=slider]'), pfader = pf[pf.length - 2];
   out.faderPercent.push(pfader.getAttribute('aria-valuetext'));

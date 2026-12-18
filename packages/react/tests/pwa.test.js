@@ -25,7 +25,7 @@ window.__tests['pwa'] = async function () {
     t.platform = G.pwa.platform();
 
     t.previewAndroid = txt(d.querySelector('#android .gds-pwa')).slice(0, 40);
-    t.previewAndroidButton = !!button(d.querySelector('#android'), 'Instalar');
+    t.previewAndroidButton = !!button(d.querySelector('#android'), 'Install');
     t.previewIosSteps = d.querySelectorAll('#ios .gds-pwa-steps li').length;
     t.previewIosShareIcon = txt(d.querySelector('#ios .gds-pwa-steps')).indexOf('ios_share') >= 0;
 

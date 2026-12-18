@@ -1,4 +1,4 @@
-<!-- @dsCard group="Forms" height=280 -->
+<!-- @dsCard group="Forms" height=300 -->
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>InputMultiSelect</title>
@@ -8,13 +8,13 @@
 <div id="root"></div>
 <script>
 var G = window.Grid, h = React.createElement;
-var teams = ['Design', 'Engineering', 'Finance', 'Operações', 'Jurídico', 'Marketing', 'Suporte'].map(function (t) { return {value: t.toLowerCase(), label: t}; });
+var teams = ['Design', 'Engineering', 'Finance', 'Operations', 'Legal', 'Marketing', 'Support', 'Café'].map(function (t) { return {value: t.toLowerCase(), label: t}; });
 ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'},
   h('div', {className: 'col'},
-    h(G.InputMultiSelect, {label: 'Teams', options: teams, defaultValue: ['design', 'operações'], placeholder: 'Add teams', defaultOpen: true, hint: 'Type to filter. Accents are ignored.'})),
+    h(G.InputMultiSelect, {label: 'Teams', options: teams, defaultValue: ['design', 'operations'], placeholder: 'Add teams', defaultOpen: true, hint: 'Type to filter. Accents are ignored, so "cafe" finds Café.'})),
   h('div', {className: 'col'},
     h(G.InputMultiSelect, {label: 'Labels', options: [{value: 'bug', label: 'Bug'}], creatable: true, max: 4, defaultValue: ['bug', 'urgent'], placeholder: 'Add or create labels'}),
-    h(G.InputMultiSelect, {label: 'Owners', options: teams, defaultValue: ['finance', 'suporte'], locked: true}),
+    h(G.InputMultiSelect, {label: 'Owners', options: teams, defaultValue: ['finance', 'support'], locked: true}),
     h(G.InputMultiSelect, {label: 'Reviewers', options: teams, placeholder: 'Add reviewers', error: 'Add at least one reviewer.'}))));
 </script>
 </body>

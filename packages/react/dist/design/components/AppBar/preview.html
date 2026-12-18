@@ -8,24 +8,24 @@
 <div id="root"></div>
 <script>
 var G = window.Grid, h = React.createElement, useRef = React.useRef;
-var pedidos = [
-  ['Pedido 4821', 'Padaria Central, R$ 48,90', 'Entregue'], ['Pedido 4807', 'Mercado Bom Preço, R$ 212,35', 'A caminho'],
-  ['Pedido 4790', 'Farmácia Vida, R$ 63,10', 'Entregue'], ['Pedido 4752', 'Pizzaria Napoli, R$ 89,00', 'Entregue'],
-  ['Pedido 4731', 'Hortifruti da Ana, R$ 37,80', 'Entregue'], ['Pedido 4702', 'Açougue Silva, R$ 126,40', 'Entregue'],
-  ['Pedido 4688', 'Café do Largo, R$ 21,50', 'Entregue'], ['Pedido 4651', 'Livraria Cultura, R$ 154,00', 'Entregue']];
+var orders = [
+  ['Order 4821', 'Central Bakery, R$ 48,90', 'Delivered'], ['Order 4807', 'Good Price Market, R$ 212,35', 'On the way'],
+  ['Order 4790', 'Life Pharmacy, R$ 63,10', 'Delivered'], ['Order 4752', 'Napoli Pizzeria, R$ 89,00', 'Delivered'],
+  ['Order 4731', 'Ana\'s Greengrocer, R$ 37,80', 'Delivered'], ['Order 4702', 'Silva Butcher, R$ 126,40', 'Delivered'],
+  ['Order 4688', 'Largo Cafe, R$ 21,50', 'Delivered'], ['Order 4651', 'Cultura Bookstore, R$ 154,00', 'Delivered']];
 function Large() {
   var ref = useRef(null);
   return h('div', {className: 'phone'}, h('div', {className: 'scroller', ref: ref},
-    h(G.AppBar, {title: 'Pedidos', large: true, scrollRef: ref, actions: [{icon: 'search', label: 'Buscar'}, {icon: 'filter_list', label: 'Filtrar'}]}),
-    h(G.List, {label: 'Pedidos recentes', items: pedidos.map(function (p, i) {
-      return {id: i, title: p[0], description: p[1], trailing: h(G.Badge, {tone: p[2] === 'A caminho' ? 'warning' : 'success'}, p[2]), onClick: function () {}};
+    h(G.AppBar, {title: 'Orders', large: true, scrollRef: ref, actions: [{icon: 'search', label: 'Search'}, {icon: 'filter_list', label: 'Filter'}]}),
+    h(G.List, {label: 'Recent orders', items: orders.map(function (p, i) {
+      return {id: i, title: p[0], description: p[1], trailing: h(G.Badge, {tone: p[2] === 'On the way' ? 'warning' : 'success'}, p[2]), onClick: function () {}};
     })})));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'},
   h('div', {className: 'col'},
-    h('div', {className: 'phone'}, h(G.AppBar, {title: 'Início', actions: [{icon: 'notifications', label: 'Notificações'}]})),
-    h('div', {className: 'phone'}, h(G.AppBar, {title: 'Pedido 4807 da Mercado Bom Preço com entrega agendada', onBack: function () {}, actions: [{icon: 'share', label: 'Compartilhar'}, {icon: 'more_vert', label: 'Mais opções'}]})),
-    h('p', {className: 'note'}, 'Com título grande, a barra mostra o título só depois que ele sai da tela.')),
+    h('div', {className: 'phone'}, h(G.AppBar, {title: 'Home', actions: [{icon: 'notifications', label: 'Notifications'}]})),
+    h('div', {className: 'phone'}, h(G.AppBar, {title: 'Order 4807 from Good Price Market with scheduled delivery', onBack: function () {}, actions: [{icon: 'share', label: 'Share'}, {icon: 'more_vert', label: 'More options'}]})),
+    h('p', {className: 'note'}, 'With a large title, the bar shows the title only after it scrolls off the screen.')),
   h(Large)));
 </script>
 </body>

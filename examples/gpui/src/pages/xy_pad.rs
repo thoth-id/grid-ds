@@ -35,7 +35,7 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
                     cx,
                 ))
                 .child(labelled(
-                    "Surdo: pan and delay, smaller",
+                    "Bass drum: pan and delay, smaller",
                     XyPad::new("surdo")
                         .default_value(XyValue { x: 50.0, y: 60.0 })
                         .value(XyValue {
@@ -46,7 +46,7 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
                         .x_label("Pan")
                         .y_label("Delay")
                         .step(5.0)
-                        .label("Surdo pan and delay send")
+                        .label("Bass drum pan and delay send")
                         .on_value_change(move |value, window, cx| {
                             surdo_x(value.x, window, cx);
                             surdo_y(value.y, window, cx);

@@ -4,7 +4,7 @@ use gpui::{
 };
 use grid_gpui::{
     ActiveTheme, AppShell, AppShellActions, AppShellContent, AppShellFooter, AppShellHeader,
-    IconName, NotificationCenter, NotificationItem, SidebarItem, SidebarSection, Tone,
+    BreadcrumbItem, IconName, NotificationCenter, NotificationItem, SidebarItem, SidebarSection, Tone,
     tokens,
 };
 use std::rc::Rc;
@@ -64,6 +64,10 @@ impl Render for Page {
         div().border_1().border_color(colors.line).child(
             AppShell::new("shell")
                 .height(px(740.0))
+                .breadcrumb([
+                    BreadcrumbItem::new("Acme").on_click(|_, _, _| {}),
+                    BreadcrumbItem::new("Dashboard"),
+                ])
                 .sections([SidebarSection::new().items([
                     SidebarItem::new("home", "Dashboard").icon(IconName::Home).active(true),
                     SidebarItem::new("orders", "Orders").icon(IconName::Inbox).badge("12"),
@@ -104,7 +108,7 @@ impl Render for Page {
                     AppShellContent::new().child(
                         div()
                             .p(tokens::SPACE_6)
-                            .child(div().text_size(px(28.0)).font_weight(FontWeight::SEMIBOLD).child("Dashboard"))
+                            .child(div().text_size(px(28.0)).line_height(px(34.0)).font_weight(FontWeight::SEMIBOLD).child("Dashboard"))
                             .child(div().text_color(colors.ink_muted).child("Sales and orders summary for the week.")),
                     ),
                 ),

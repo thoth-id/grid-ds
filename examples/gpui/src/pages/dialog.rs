@@ -12,6 +12,7 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
 fn render(_window: &mut Window, _cx: &mut App) -> Div {
     row().child(
         Dialog::new("delete")
+            .default_open(true)
             .label("Delete project?")
             .trigger(Button::new("open-delete", "Delete project"))
             .child(DialogHeader::new().child(DialogTitle::new("Delete project?")))

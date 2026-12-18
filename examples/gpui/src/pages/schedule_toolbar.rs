@@ -4,13 +4,11 @@ use gpui::{
     prelude::*,
 };
 use grid_gpui::{
-    Agenda, Date, DayView, Language, MonthView, ScheduleToolbar, ScheduleView, Strings, Weekday,
+    Agenda, Date, DayView, MonthView, ScheduleToolbar, ScheduleView, Weekday,
     WeekView, tokens,
 };
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
-    Strings::new(Language::PtBr).apply(cx);
-
     cx.new(|_| Page { date: day(16), view: ScheduleView::Week }).into()
 }
 

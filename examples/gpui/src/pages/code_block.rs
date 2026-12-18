@@ -2,11 +2,11 @@ use super::column;
 use gpui::{AnyView, App, Div, Window, prelude::*, px};
 use grid_gpui::CodeBlock;
 
-const REQUEST: &str = "curl -X POST https://api.acme.com.br/v1/pedidos \\\n  -H \"Authorization: Bearer $ACME_TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"cliente\": \"Marina Souza\", \"itens\": 3, \"total\": \"1280.00\", \"observacao\": \"Entrega agendada para sábado, depois das 14h\"}'";
+const REQUEST: &str = "curl -X POST https://api.acme.com/v1/orders \\\n  -H \"Authorization: Bearer $ACME_TOKEN\" \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\"customer\": \"Marina Souza\", \"items\": 3, \"total\": \"1280.00\", \"note\": \"Delivery scheduled for Saturday, after 2 pm\"}'";
 
-const SCRIPT: &str = "// Cria o pedido e devolve o número\nasync function criarPedido(cliente, itens) {\n  const resposta = await fetch('/v1/pedidos', {\n    method: 'POST',\n    body: JSON.stringify({ cliente, itens }),\n  });\n  if (!resposta.ok) throw new Error('Falha ao criar o pedido');\n  return (await resposta.json()).numero;\n}";
+const SCRIPT: &str = "// Creates the order and returns its number\nasync function createOrder(customer, items) {\n  const response = await fetch('/v1/orders', {\n    method: 'POST',\n    body: JSON.stringify({ customer, items }),\n  });\n  if (!response.ok) throw new Error('Failed to create the order');\n  return (await response.json()).number;\n}";
 
-const REPLY: &str = "{\"pedido\": 4821, \"cliente\": \"Marina Souza\", \"status\": \"agendado\", \"observacao\": \"Entrega agendada para sábado, depois das 14h, na portaria do bloco B\", \"itens\": [{\"sku\": \"CAD-210\", \"qtd\": 2}, {\"sku\": \"MES-044\", \"qtd\": 1}], \"total\": \"1280.00\"}";
+const REPLY: &str = "{\"order\": 4821, \"customer\": \"Marina Souza\", \"status\": \"scheduled\", \"note\": \"Delivery scheduled for Saturday, after 2 pm, at the lobby of block B\", \"items\": [{\"sku\": \"CAD-210\", \"qty\": 2}, {\"sku\": \"MES-044\", \"qty\": 1}], \"total\": \"1280.00\"}";
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     super::still(render, cx)
@@ -14,10 +14,10 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
 
 fn render(_window: &mut Window, _cx: &mut App) -> Div {
     column().max_w(px(620.0)).gap(px(16.0)).children([
-        CodeBlock::new("request", REQUEST).title("criar-pedido.sh"),
-        CodeBlock::new("script", SCRIPT).title("pedidos.js").line_numbers(true),
+        CodeBlock::new("request", REQUEST).title("create-order.sh"),
+        CodeBlock::new("script", SCRIPT).title("orders.js").line_numbers(true),
         CodeBlock::new("reply", REPLY)
-            .title("resposta.json")
+            .title("response.json")
             .wrap(true)
             .line_numbers(true)
             .max_height(px(96.0)),

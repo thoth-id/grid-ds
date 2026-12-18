@@ -24,7 +24,7 @@ function Demo() {
   var s = React.useState(83), t = s[0], setT = s[1];
   var j = React.useState(2.4), jt = j[0], setJt = j[1];
   return h('div', {className: 'col'},
-    h('div', {className: 'cap'}, 'Episode 42, Café com Dados (4:12). Drag in the waveform to select a region, drag the ruler to scrub.'),
+    h('div', {className: 'cap'}, 'Episode 42, Data Coffee (4:12). Drag in the waveform to select a region, drag the ruler to scrub.'),
     h(G.Waveform, {peaks: episode, duration: 252, value: t, onValueChange: setT, selectable: true, defaultSelection: {start: 96, end: 131}, label: 'Episode 42 playhead'}),
     h('div', {className: 'cap', style: {marginTop: 24}}, 'Intro jingle, min/max pairs, no selection'),
     h(G.Waveform, {peaks: vinheta, format: 'pairs', duration: 18, value: jt, onValueChange: setJt, height: 72, label: 'Jingle playhead'}));

@@ -9,35 +9,35 @@
 <script>
 var G = window.Grid, h = React.createElement;
 function ic(n) { return h('span', {className: 'gds-icon', style: {fontSize: 20}, 'aria-hidden': true}, n); }
-var enderecos = [
-  {id: 1, title: 'Casa', description: 'Rua das Acácias, 120, Pinheiros', leading: ic('home')},
-  {id: 2, title: 'Trabalho', description: 'Av. Paulista, 1578, Bela Vista', leading: ic('business')},
-  {id: 3, title: 'Mãe', description: 'Rua Augusta, 940, Consolação', leading: ic('favorite')},
-  {id: 4, title: 'Academia', description: 'Rua Oscar Freire, 55, Jardins', leading: ic('fitness_center')},
-  {id: 5, title: 'Escritório novo', description: 'Av. Brigadeiro Faria Lima, 3477', leading: ic('business')}];
+var addresses = [
+  {id: 1, title: 'Home', description: '120 Acacia Street, Pinheiros', leading: ic('home')},
+  {id: 2, title: 'Work', description: '1578 Paulista Avenue, Bela Vista', leading: ic('business')},
+  {id: 3, title: 'Mom', description: '940 Augusta Street, Consolação', leading: ic('favorite')},
+  {id: 4, title: 'Gym', description: '55 Oscar Freire Street, Jardins', leading: ic('fitness_center')},
+  {id: 5, title: 'New office', description: '3477 Brigadeiro Faria Lima Avenue', leading: ic('business')}];
 function Back(p) {
   return h('div', {className: 'pad'}, h('h2', {style: {margin: 0, fontSize: 20}}, p.title), h('p', null, p.text), p.children);
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'},
   h('div', {className: 'phone'},
-    h(Back, {title: 'Finalizar pedido', text: 'Entrega em 35 a 45 minutos. Total de R$ 48,90.'}),
+    h(Back, {title: 'Checkout', text: 'Delivery in 35 to 45 minutes. Total R$ 48,90.'}),
     h(G.BottomSheet, {defaultOpen: true, contained: true, snapPoints: ['40%', '90%']},
-      h(G.BottomSheet.Header, null, h(G.BottomSheet.Title, null, 'Endereço de entrega')),
+      h(G.BottomSheet.Header, null, h(G.BottomSheet.Title, null, 'Delivery address')),
       h(G.BottomSheet.Content, null,
-        h(G.List, {label: 'Endereços salvos', items: enderecos.map(function (e) { return Object.assign({onClick: function () {}}, e); })})))),
+        h(G.List, {label: 'Saved addresses', items: addresses.map(function (e) { return Object.assign({onClick: function () {}}, e); })})))),
   h('div', {className: 'phone'},
-    h(Back, {title: 'Carteira', text: 'Saldo disponível: R$ 1.284,50.'},
+    h(Back, {title: 'Wallet', text: 'Available balance: R$ 1.284,50.'},
       h(G.BottomSheet, {
         contained: true, padded: true, snapPoints: ['60%', '90%'],
-        trigger: h(G.Button, {variant: 'primary'}, 'Enviar com Pix')
+        trigger: h(G.Button, {variant: 'primary'}, 'Send with Pix')
       },
-        h(G.BottomSheet.Header, null, h(G.BottomSheet.Title, null, 'Enviar com Pix')),
+        h(G.BottomSheet.Header, null, h(G.BottomSheet.Title, null, 'Send with Pix')),
         h(G.BottomSheet.Content, null,
           h('div', {className: 'form'},
-            h(G.Input, {label: 'Chave Pix', defaultValue: 'marina.costa@email.com.br'}),
-            h(G.Input, {label: 'Valor', prefix: 'R$', defaultValue: '150,00'}),
-            h(G.Input, {label: 'Mensagem', placeholder: 'Aluguel de dezembro'}))),
-        h(G.BottomSheet.Footer, null, function (close) { return h(G.Button, {variant: 'primary', onClick: close}, 'Confirmar envio'); }))))));
+            h(G.Input, {label: 'Pix key', defaultValue: 'marina.costa@email.com.br'}),
+            h(G.Input, {label: 'Amount', prefix: 'R$', defaultValue: '150,00'}),
+            h(G.Input, {label: 'Message', placeholder: 'December rent'}))),
+        h(G.BottomSheet.Footer, null, function (close) { return h(G.Button, {variant: 'primary', onClick: close}, 'Confirm transfer'); }))))));
 </script>
 </body>
 </html>

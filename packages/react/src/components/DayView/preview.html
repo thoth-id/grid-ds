@@ -8,34 +8,25 @@
 <div id="root"></div>
 <script>
 var G = window.Grid, h = React.createElement;
-var PT = Object.assign({}, G.strings.ptBR, {
-  'schedule.today': 'Hoje', 'schedule.previous': 'Anterior', 'schedule.next': 'Próximo', 'schedule.day': 'Dia', 'schedule.week': 'Semana',
-  'schedule.month': 'Mês', 'schedule.agenda': 'Agenda', 'schedule.view': 'Visualização', 'schedule.toolbar': 'Navegação do calendário',
-  'schedule.allDay': 'Dia inteiro', 'schedule.pending': 'Pendente', 'schedule.confirmed': 'Confirmado', 'schedule.cancelled': 'Cancelado',
-  'schedule.more': '+{n} mais', 'schedule.loadMore': 'Carregar mais', 'schedule.empty': 'Nenhum compromisso',
-  'schedule.changed': '{title} alterado para {when}',
-  'schedule.events': '{n} compromissos', 'schedule.events.one': '1 compromisso', 'schedule.weekLabel': 'Agenda da semana',
-  'schedule.dayLabel': 'Agenda do dia', 'schedule.monthLabel': 'Calendário do mês', 'schedule.agendaLabel': 'Compromissos'
-});
 var DAY = [
-  {id: 'd1', title: 'Luiza Martins', start: '2026-12-16T09:00', end: '2026-12-16T09:45', resourceId: 'camila', location: 'Sala 1'},
-  {id: 'd2', title: 'Paulo Mendes', start: '2026-12-16T10:15', end: '2026-12-16T11:00', resourceId: 'camila', location: 'Sala 1'},
-  {id: 'd3', title: 'Helena Barros', start: '2026-12-16T11:30', end: '2026-12-16T12:30', resourceId: 'camila', tone: 'danger', location: 'Sala 1'},
-  {id: 'd4', title: 'Fernanda Costa', start: '2026-12-16T09:30', end: '2026-12-16T10:30', resourceId: 'andre', tone: 'warning', location: 'Sala 2'},
-  {id: 'd5', title: 'Renato Dias', start: '2026-12-16T10:00', end: '2026-12-16T10:30', resourceId: 'andre', location: 'Sala 2'},
-  {id: 'd6', title: 'Carlos Eduardo', start: '2026-12-16T11:00', end: '2026-12-16T12:00', resourceId: 'andre', location: 'Sala 2'},
-  {id: 'd7', title: 'Patrícia Nunes', start: '2026-12-16T09:00', end: '2026-12-16T10:00', resourceId: 'marina', location: 'Sala de fisioterapia'},
-  {id: 'd8', title: 'Marcelo Tavares', start: '2026-12-16T13:00', end: '2026-12-16T14:30', resourceId: 'marina', location: 'Sala de fisioterapia'}
+  {id: 'd1', title: 'Luiza Martins', start: '2026-12-16T09:00', end: '2026-12-16T09:45', resourceId: 'camila', location: 'Room 1'},
+  {id: 'd2', title: 'Paulo Mendes', start: '2026-12-16T10:15', end: '2026-12-16T11:00', resourceId: 'camila', location: 'Room 1'},
+  {id: 'd3', title: 'Helena Barros', start: '2026-12-16T11:30', end: '2026-12-16T12:30', resourceId: 'camila', tone: 'danger', location: 'Room 1'},
+  {id: 'd4', title: 'Fernanda Costa', start: '2026-12-16T09:30', end: '2026-12-16T10:30', resourceId: 'andre', tone: 'warning', location: 'Room 2'},
+  {id: 'd5', title: 'Renato Dias', start: '2026-12-16T10:00', end: '2026-12-16T10:30', resourceId: 'andre', location: 'Room 2'},
+  {id: 'd6', title: 'Carlos Eduardo', start: '2026-12-16T11:00', end: '2026-12-16T12:00', resourceId: 'andre', location: 'Room 2'},
+  {id: 'd7', title: 'Patrícia Nunes', start: '2026-12-16T09:00', end: '2026-12-16T10:00', resourceId: 'marina', location: 'Physiotherapy room'},
+  {id: 'd8', title: 'Marcelo Tavares', start: '2026-12-16T13:00', end: '2026-12-16T14:30', resourceId: 'marina', location: 'Physiotherapy room'}
 ];
 var PROS = [
-  {id: 'camila', name: 'Dra. Camila Rocha', sub: 'Dermatologia'},
-  {id: 'andre', name: 'Dr. André Souza', sub: 'Clínica geral'},
-  {id: 'marina', name: 'Marina Alves', sub: 'Fisioterapia'}
+  {id: 'camila', name: 'Dr. Camila Rocha', sub: 'Dermatology'},
+  {id: 'andre', name: 'Dr. André Souza', sub: 'General practice'},
+  {id: 'marina', name: 'Marina Alves', sub: 'Physiotherapy'}
 ];
 function App() {
   var es = React.useState(DAY), events = es[0], setEvents = es[1];
-  var ls = React.useState('Arraste um compromisso para outro profissional ou horário.'), last = ls[0], setLast = ls[1];
-  return h(G.GridProvider, {locale: 'pt-BR', strings: PT}, h('div', {className: 'col'},
+  var ls = React.useState('Drag an appointment to another professional or time.'), last = ls[0], setLast = ls[1];
+  return h(G.GridProvider, null, h('div', {className: 'col'},
     h('p', {className: 'code', id: 'last'}, last),
     h(G.DayView, {
       events: events, resources: PROS, date: '2026-12-16', now: '2026-12-16T10:20', startHour: 9, endHour: 15, slot: 15, workStart: 9, workEnd: 13,

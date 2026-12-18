@@ -12,6 +12,7 @@ fn render(_window: &mut Window, _cx: &mut App) -> Div {
         .child(
             DropdownMenu::new("actions")
                 .label("Actions")
+                .default_open(true)
                 .items([
                     MenuItem::new("Edit").shortcut("E"),
                     MenuItem::new("Duplicate").shortcut("D"),

@@ -21,8 +21,8 @@ pub fn status_line(text: &SharedString, cx: &App) -> impl IntoElement {
 }
 
 pub fn week_events() -> Vec<ScheduleEvent> {
-    let camila = |event: ScheduleEvent| event.resource_id("camila").location("Dra. Camila, sala 1");
-    let andre = |event: ScheduleEvent| event.resource_id("andre").location("Dr. André, sala 2");
+    let camila = |event: ScheduleEvent| event.resource_id("camila").location("Dr. Camila, room 1");
+    let andre = |event: ScheduleEvent| event.resource_id("andre").location("Dr. André, room 2");
 
     vec![
         camila(ScheduleEvent::new("e1", "Paulo Mendes", at(14, 9, 0)).end(at(14, 9, 30))),
@@ -37,14 +37,14 @@ pub fn week_events() -> Vec<ScheduleEvent> {
         andre(ScheduleEvent::new("e10", "Gabriel Nunes", at(17, 9, 0)).end(at(17, 9, 30))),
         camila(ScheduleEvent::new("e11", "Patrícia Moura", at(17, 15, 0)).end(at(17, 16, 0))),
         camila(ScheduleEvent::new("e12", "Marcos Vieira", at(18, 10, 0)).end(at(18, 11, 30))),
-        ScheduleEvent::new("e13", "Treinamento da equipe", at(18, 0, 0)).end(at(18, 0, 0)).all_day(true),
+        ScheduleEvent::new("e13", "Team training", at(18, 0, 0)).end(at(18, 0, 0)).all_day(true),
         andre(ScheduleEvent::new("e14", "Beatriz Campos", at(19, 9, 0)).end(at(19, 10, 0))),
     ]
 }
 
 pub fn week_resources() -> Vec<ScheduleResource> {
     vec![
-        ScheduleResource::new("camila", "Dra. Camila Rocha"),
+        ScheduleResource::new("camila", "Dr. Camila Rocha"),
         ScheduleResource::new("andre", "Dr. André Souza"),
     ]
 }

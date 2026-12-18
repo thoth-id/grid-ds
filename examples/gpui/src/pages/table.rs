@@ -9,14 +9,14 @@ use grid_gpui::{
 use std::rc::Rc;
 
 const CLIENTS: [&str; 8] = [
-    "Acme Ltda",
-    "Studio Norte",
-    "Casa Verde",
+    "Acme Inc",
+    "North Studio",
+    "Green House",
     "Pixel & Co",
-    "Café Aurora",
-    "Livraria Sol",
-    "Oficina Azul",
-    "Mercado Lima",
+    "Aurora Cafe",
+    "Sun Books",
+    "Blue Workshop",
+    "Lima Market",
 ];
 const STATUS: [(&str, Tone); 4] = [
     ("Paid", Tone::Success),
@@ -48,13 +48,13 @@ fn money(value: f64) -> String {
 
     for (index, digit) in digits.chars().enumerate() {
         if index > 0 && (digits.len() - index) % 3 == 0 {
-            grouped.push('.');
+            grouped.push(',');
         }
 
         grouped.push(digit);
     }
 
-    format!("R$ {grouped},{cents:02}")
+    format!("R$ {grouped}.{cents:02}")
 }
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {

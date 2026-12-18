@@ -8,20 +8,11 @@
 <div id="root"></div>
 <script>
 var G = window.Grid, h = React.createElement;
-var pt = {
-  'pwa.install.titleNamed': 'Instalar {name}',
-  'pwa.install.body': 'Adicione à tela inicial para abrir mais rápido e em tela cheia.',
-  'pwa.install.button': 'Instalar',
-  'pwa.install.dismiss': 'Dispensar',
-  'pwa.install.ios.step1': 'Toque no botão Compartilhar na barra do navegador.',
-  'pwa.install.ios.step2': 'Escolha Adicionar à Tela de Início.',
-  'pwa.install.ios.step3': 'Toque em Adicionar.'
-};
-ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, {strings: pt}, h('div', {className: 'row'},
-  h('div', {className: 'col', id: 'android'}, h('p', null, 'Android e desktop'),
-    h(G.InstallPrompt, {platform: 'android', demo: true, name: 'Minha Loja'})),
-  h('div', {className: 'col', id: 'ios'}, h('p', null, 'iPhone e iPad'),
-    h(G.InstallPrompt, {platform: 'ios', demo: true, name: 'Minha Loja'})))));
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'},
+  h('div', {className: 'col', id: 'android'}, h('p', null, 'Android and desktop'),
+    h(G.InstallPrompt, {platform: 'android', demo: true, name: 'My Store'})),
+  h('div', {className: 'col', id: 'ios'}, h('p', null, 'iPhone and iPad'),
+    h(G.InstallPrompt, {platform: 'ios', demo: true, name: 'My Store'}))));
 </script>
 </body>
 </html>

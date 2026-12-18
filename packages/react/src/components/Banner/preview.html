@@ -8,22 +8,21 @@
 <div id="root"></div>
 <script>
 var G = window.Grid, h = React.createElement;
-var pt = {'extras.banner.dismiss': 'Dispensar'};
-ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, {strings: pt}, h('div', {className: 'col', style: {margin: -16}},
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'col', style: {margin: -16}},
   h(G.Banner, {tone: 'info', dismissible: true},
-    h(G.Banner.Content, null, 'A versão 4.2 chegou com relatórios por período.'),
-    h(G.Banner.Actions, null, h(G.Button, {size: 'sm'}, 'Ver novidades'))),
+    h(G.Banner.Content, null, 'Version 4.2 is here with reports by period.'),
+    h(G.Banner.Actions, null, h(G.Button, {size: 'sm'}, 'What\'s new'))),
   h(G.Banner, {tone: 'neutral'},
-    h(G.Banner.Title, null, 'Modo somente leitura.'),
-    h(G.Banner.Content, null, 'Você pode ver os pedidos, mas não alterá-los.'),
-    h(G.Banner.Actions, null, h(G.Button, {size: 'sm'}, 'Solicitar edição'))),
+    h(G.Banner.Title, null, 'Read-only mode.'),
+    h(G.Banner.Content, null, 'You can view the orders but not change them.'),
+    h(G.Banner.Actions, null, h(G.Button, {size: 'sm'}, 'Request edit access'))),
   h(G.Banner, {tone: 'warning', dismissible: true},
-    h(G.Banner.Title, null, 'Manutenção programada.'),
-    h(G.Banner.Content, null, 'O sistema ficará fora do ar no domingo, das 2h às 4h.')),
+    h(G.Banner.Title, null, 'Scheduled maintenance.'),
+    h(G.Banner.Content, null, 'The system will be down on Sunday, from 2 to 4 am.')),
   h(G.Banner, {tone: 'danger'},
-    h(G.Banner.Title, null, 'Pagamento recusado.'),
-    h(G.Banner.Content, null, 'Atualize a forma de pagamento até 15 de novembro para não perder o acesso.'),
-    h(G.Banner.Actions, null, h(G.Button, {size: 'sm', variant: 'primary', tone: 'danger'}, 'Atualizar cartão'))))));
+    h(G.Banner.Title, null, 'Payment declined.'),
+    h(G.Banner.Content, null, 'Update your payment method by November 15 to keep your access.'),
+    h(G.Banner.Actions, null, h(G.Button, {size: 'sm', variant: 'primary', tone: 'danger'}, 'Update card')))));
 </script>
 </body>
 </html>

@@ -29,7 +29,7 @@ impl Page {
             sent: 0,
             invoice: area("Can you send me the copy of the bill?\nIt is due on the 10th.", window, cx),
             ask: area("", window, cx),
-            no_send: area("Without on_send you can type, but nothing is sent", window, cx),
+            no_send: area("Without a send handler you can type, but nothing is sent", window, cx),
             draft: area("", window, cx),
         }
     }

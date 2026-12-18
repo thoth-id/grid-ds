@@ -8,24 +8,15 @@
 <div id="root"></div>
 <script>
 var G = window.Grid, h = React.createElement;
-var pt = Object.assign({}, G.strings.ptBR, {
-  'notify.title': 'Notificações', 'notify.bell.unread': 'Notificações, {n} não lidas', 'notify.bell.unread.one': 'Notificações, 1 não lida',
-  'notify.unread': '{n} não lidas', 'notify.unread.one': '1 não lida', 'notify.markAll': 'Marcar todas como lidas',
-  'notify.filter.label': 'Filtrar notificações', 'notify.filter.all': 'Todas', 'notify.filter.unread': 'Não lidas',
-  'notify.today': 'Hoje', 'notify.yesterday': 'Ontem', 'notify.markRead': 'Marcar como lida', 'notify.markUnread': 'Marcar como não lida',
-  'notify.unreadItem': 'Não lida', 'notify.empty.title': 'Tudo em dia', 'notify.empty.desc': 'As novas notificações aparecerão aqui.',
-  'notify.emptyUnread.title': 'Nenhuma notificação não lida', 'notify.emptyUnread.desc': 'Mude para Todas para ver as anteriores.',
-  'notify.loadMore': 'Carregar mais', 'notify.loading': 'Carregando notificações', 'notify.new': '{n} novas notificações', 'notify.new.one': '1 nova notificação'
-});
-var now = new Date();
-function ago(min) { return new Date(now.getTime() - min * 60000); }
-var yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 18, 40);
+var NOW = 1700049600, DAY = 86400;
+var now = new Date(NOW * 1000);
+function ago(sec) { return new Date((NOW - sec) * 1000); }
 var seed = [
-  {id: 1, icon: 'local_shipping', title: 'Pedido #4821 enviado', body: 'O pacote saiu do centro de distribuição em Campinas e chega até quinta-feira.', time: ago(6)},
-  {id: 2, icon: 'error', tone: 'danger', title: 'Pagamento recusado', body: 'O cartão final 4417 foi recusado na fatura de dezembro. Atualize a forma de pagamento.', time: ago(42)},
-  {id: 3, icon: 'chat_bubble', title: 'Novo comentário de Marina Souza', body: 'Podemos antecipar a entrega do relatório trimestral para sexta?', time: yesterday},
-  {id: 4, icon: 'group', title: 'Convite aceito', body: 'Rafael Lima entrou no workspace Acme Logística.', time: new Date(now.getFullYear(), now.getMonth(), now.getDate() - 3, 9, 15), read: true},
-  {id: 5, icon: 'description', title: 'Relatório pronto', body: 'O relatório de vendas de novembro está disponível para download.', time: new Date(now.getFullYear(), now.getMonth(), now.getDate() - 9, 14, 5), read: true}
+  {id: 1, icon: 'local_shipping', title: 'Order #4821 shipped', body: 'The package left the distribution center in Campinas and arrives by Thursday.', time: ago(6 * 60)},
+  {id: 2, icon: 'error', tone: 'danger', title: 'Payment declined', body: 'The card ending 4417 was declined on the December invoice. Update the payment method.', time: ago(42 * 60)},
+  {id: 3, icon: 'chat_bubble', title: 'New comment from Marina Souza', body: 'Can we bring the quarterly report forward to Friday?', time: ago(17 * 3600)},
+  {id: 4, icon: 'group', title: 'Invitation accepted', body: 'Rafael Lima joined the Acme Logistics workspace.', time: ago(3 * DAY), read: true},
+  {id: 5, icon: 'description', title: 'Report ready', body: 'The November sales report is ready to download.', time: ago(9 * DAY), read: true}
 ];
 function App() {
   var s = React.useState(seed), items = s[0], set = s[1];
@@ -37,21 +28,21 @@ function App() {
     onReadAll: function () { mark(function (x) { return Object.assign({}, x, {read: true}); }); },
     onSelect: function () {}, closeOnSelect: false
   });
-  var page = h('div', {className: 'gds-shell-page'}, h('h1', {className: 'gds-h1'}, 'Painel'), h('p', {className: 'gds-text gds-muted', style: {marginTop: 4}}, 'Resumo das vendas e dos pedidos da semana.'));
+  var page = h('div', {className: 'gds-shell-page'}, h('h1', {className: 'gds-h1'}, 'Dashboard'), h('p', {className: 'gds-text gds-muted', style: {marginTop: 4}}, 'Sales and orders summary for the week.'));
   if (!G.AppShell) return h('div', {style: {border: '1px solid var(--gds-line)', height: 740}},
     h('div', {style: {display: 'flex', justifyContent: 'flex-end', padding: '8px 16px', borderBottom: '1px solid var(--gds-line)'}}, bell), page);
   return h('div', {style: {border: '1px solid var(--gds-line)'}},
     h(G.AppShell, {
       height: 740,
-      sections: [{items: [{label: 'Painel', icon: 'home', active: true}, {label: 'Pedidos', icon: 'inbox', badge: 12}, {label: 'Clientes', icon: 'user'}, {label: 'Relatórios', icon: 'chart'}]}],
-      breadcrumb: [{label: 'Acme', href: '#'}, {label: 'Painel'}]
+      sections: [{items: [{label: 'Dashboard', icon: 'home', active: true}, {label: 'Orders', icon: 'inbox', badge: 12}, {label: 'Customers', icon: 'user'}, {label: 'Reports', icon: 'chart'}]}],
+      breadcrumb: [{label: 'Acme', href: '#'}, {label: 'Dashboard'}]
     },
       h(G.AppShell.Header, null, h('strong', null, 'Acme')),
       h(G.AppShell.Footer, null, h('span', {className: 'gds-text gds-muted'}, 'ana@acme.com.br')),
       h(G.AppShell.Actions, null, bell),
       h(G.AppShell.Content, null, page)));
 }
-ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, {locale: 'pt-BR', strings: pt}, h(App)));
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
 </script>
 </body>
 </html>

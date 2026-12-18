@@ -9,7 +9,7 @@
 <script>
 var G = window.Grid, h = React.createElement;
 var masks = G.defineMasks({
-  placa: {mask: 'AAA-0A00', uppercase: true, placeholder: 'ABC-1D23', validate: function (raw) { return raw.length === 7 || 'Informe os 7 caracteres da placa.'; }},
+  placa: {mask: 'AAA-0A00', uppercase: true, placeholder: 'ABC-1D23', validate: function (raw) { return raw.length === 7 || 'Enter all 7 characters of the plate.'; }},
   mac: {mask: 'HH:HH:HH:HH:HH:HH', tokens: {H: /[0-9a-f]/i}, uppercase: true}
 });
 function Live(p) {
@@ -18,15 +18,15 @@ function Live(p) {
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, {masks: masks}, h('div', {className: 'row'},
   h('div', {className: 'col'},
-    h(Live, {label: 'Placa do veículo', mask: 'placa', initial: 'bra2e19'}),
-    h(Live, {label: 'Endereço MAC', mask: 'mac', initial: 'a1b2c3'}),
-    h(Live, {label: 'Data de nascimento', mask: '00/00/0000', placeholder: 'dd/mm/aaaa'}),
-    h(Live, {label: 'Cartão', mask: '0000 0000 0000 0000', suffix: 'Visa', initial: '4111111111111111'})),
+    h(Live, {label: 'Vehicle plate', mask: 'placa', initial: 'BRA2E19'}),
+    h(Live, {label: 'MAC address', mask: 'mac', initial: 'A1B2C3'}),
+    h(Live, {label: 'Birth date', mask: '00/00/0000', placeholder: 'dd/mm/yyyy'}),
+    h(Live, {label: 'Card', mask: '0000 0000 0000 0000', suffix: 'Visa', initial: '4111111111111111'})),
   h('div', {className: 'col'},
-    h(Live, {label: 'CPF do titular', mask: 'cpf', initial: '12345678900'}),
-    h(Live, {label: 'Código do pedido', mask: 'AA-000000', uppercase: true, error: 'Use duas letras e seis números.', initial: 'PD12'}),
-    h(G.InputMask, {label: 'Protocolo', mask: '0000.0000', defaultValue: '20240917', disabled: true}),
-    h(G.InputMask, {label: 'Documento', mask: 'cpf', defaultValue: '12345678909', locked: true})))));
+    h(Live, {label: 'Holder CPF', mask: 'cpf', initial: '12345678900'}),
+    h(Live, {label: 'Order code', mask: 'AA-000000', uppercase: true, error: 'Use two letters and six digits.', initial: 'PD12'}),
+    h(G.InputMask, {label: 'Protocol', mask: '0000.0000', defaultValue: '20240917', disabled: true}),
+    h(G.InputMask, {label: 'Document', mask: 'cpf', defaultValue: '12345678909', locked: true})))));
 </script>
 </body>
 </html>

@@ -11,7 +11,8 @@ var G = window.Grid, h = React.createElement;
 ReactDOM.createRoot(document.getElementById('root')).render(h(G.Accordion, {defaultValue: 'billing', items: [
   {value: 'billing', title: 'When am I charged?', content: 'On the first day of each month, for the previous month.'},
   {value: 'cancel', title: 'Can I cancel any time?', content: 'Yes. Your plan stays active until the end of the paid period.'},
-  {value: 'invoice', title: 'Where are my invoices?', content: 'Under Settings, Billing. Each one has a PDF.'}]}));
+  {value: 'invoice', title: 'Where are my invoices?', content: 'Under Settings, Billing. Each one has a PDF.'},
+  {value: 'legacy', title: 'Legacy plans', content: 'Not available.', disabled: true}]}));
 </script>
 </body>
 </html>

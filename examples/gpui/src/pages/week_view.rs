@@ -4,15 +4,13 @@ use gpui::{
     AnyView, App, AppContext, Context, IntoElement, ParentElement, Render, SharedString, Window,
 };
 use grid_gpui::{
-    Language, ScheduleEvent, ScheduleSlot, Strings, Weekday, WeekView,
+    ScheduleEvent, ScheduleSlot, Weekday, WeekView,
 };
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
-    Strings::new(Language::PtBr).apply(cx);
-
     cx.new(|_| Page {
         events: week_events(),
-        last: "Clique em um horário livre, arraste para criar, ou mova e redimensione um compromisso.".into(),
+        last: "Click a free slot, drag to create, or move and resize an appointment.".into(),
         next: 100,
     })
     .into()
@@ -64,7 +62,7 @@ impl Render for Page {
                             page.last = format!("create {start} {end}").into();
                             page.next += 1;
                             page.events.push(
-                                ScheduleEvent::new(format!("n{}", page.next), "Novo horário", start).end(end),
+                                ScheduleEvent::new(format!("n{}", page.next), "New slot", start).end(end),
                             );
                             cx.notify();
                         });

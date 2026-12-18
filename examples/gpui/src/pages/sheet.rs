@@ -24,12 +24,14 @@ impl Page {
         id: &'static str,
         label: &'static str,
         side: DialogSide,
+        open: bool,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let (paid, overdue) = (cx.entity(), cx.entity());
 
         Sheet::new(id)
             .side(side)
+            .default_open(open)
             .label("Filters")
             .trigger(Button::new(format!("{id}-open"), label))
             .child(DialogHeader::new().child(DialogTitle::new("Filters")))
@@ -76,8 +78,8 @@ impl Page {
 impl Render for Page {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         row()
-            .child(self.filters("right", "Right sheet", DialogSide::Right, cx))
-            .child(self.filters("left", "Left sheet", DialogSide::Left, cx))
-            .child(self.filters("bottom", "Bottom sheet", DialogSide::Bottom, cx))
+            .child(self.filters("right", "Right sheet", DialogSide::Right, true, cx))
+            .child(self.filters("left", "Left sheet", DialogSide::Left, false, cx))
+            .child(self.filters("bottom", "Bottom sheet", DialogSide::Bottom, false, cx))
     }
 }

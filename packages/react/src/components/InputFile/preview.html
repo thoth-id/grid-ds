@@ -1,4 +1,4 @@
-<!-- @dsCard group="Forms" height=850 -->
+<!-- @dsCard group="Forms" height=890 -->
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>InputFile</title>
@@ -12,12 +12,12 @@ function pdf(name, kb) { return new File([new ArrayBuffer(kb * 1024)], name, {ty
 ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'col', style: {width: 520, gap: 24}},
   h(G.InputFile, {
     label: 'Supporting documents', hint: 'PDF or PNG, up to 5 MB each, 4 files at most.', multiple: true, accept: ['.pdf', 'image/png'], maxSize: 5 * 1024 * 1024, maxFiles: 4, name: 'docs',
-    defaultValue: [pdf('Contrato-social.pdf', 1240), pdf('Comprovante-de-endereco.pdf', 380), pdf('Balanco-2025.pdf', 2900)],
-    progress: {'Comprovante-de-endereco.pdf': {value: 64, status: 'uploading'}, 'Contrato-social.pdf': {status: 'done'}, 'Balanco-2025.pdf': {status: 'error', message: 'Upload failed'}}
+    defaultValue: [pdf('Company-charter.pdf', 1240), pdf('Proof-of-address.pdf', 380), pdf('Balance-sheet-2025.pdf', 2900)],
+    progress: {'Proof-of-address.pdf': {value: 64, status: 'uploading'}, 'Company-charter.pdf': {status: 'done'}, 'Balance-sheet-2025.pdf': {status: 'error', message: 'Upload failed'}}
   }),
   h('div', {id: 'rej'}, h(G.InputFile, {label: 'Logo', accept: ['image/*'], maxSize: 2 * 1024 * 1024, hint: 'Images up to 2 MB.', name: 'logo'})),
-  h(G.InputFile, {label: 'Attachment', layout: 'button', defaultValue: pdf('Proposta-comercial.pdf', 860)}),
-  h(G.InputFile, {label: 'Signed contract', locked: true, defaultValue: pdf('Contrato-assinado.pdf', 512), hint: 'Locked after signing.'})));
+  h(G.InputFile, {label: 'Attachment', layout: 'button', defaultValue: pdf('Commercial-proposal.pdf', 860)}),
+  h(G.InputFile, {label: 'Signed contract', locked: true, defaultValue: pdf('Signed-contract.pdf', 512), hint: 'Locked after signing.'})));
 setTimeout(function () {
   var input = document.querySelector('#rej input[type=file]'), dt = new DataTransfer();
   dt.items.add(new File([new ArrayBuffer(5 * 1024 * 1024)], 'banner-hero.png', {type: 'image/png'}));

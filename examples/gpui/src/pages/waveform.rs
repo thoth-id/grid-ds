@@ -40,7 +40,7 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
             div()
                 .max_w(px(760.0))
                 .child(caption(
-                    "Episode 42, Café com Dados (4:12). Drag in the waveform to select a region, drag the ruler to scrub.",
+                    "Episode 42, Data Coffee (4:12). Drag in the waveform to select a region, drag the ruler to scrub.",
                     cx,
                 ))
                 .child(

@@ -2,7 +2,7 @@ use super::{column, row};
 use gpui::{
     AnyView, App, AppContext, Context, IntoElement, Render, Window, div, prelude::*, px,
 };
-use grid_gpui::InputCheckbox;
+use grid_gpui::{Field, InputCheckbox, InputSwitch};
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page {
@@ -11,6 +11,8 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
         terms: false,
         invoices: true,
         receipts: false,
+        notifications: true,
+        dark: false,
     })
     .into()
 }
@@ -21,6 +23,8 @@ struct Page {
     terms: bool,
     invoices: bool,
     receipts: bool,
+    notifications: bool,
+    dark: bool,
 }
 
 impl Render for Page {
@@ -43,6 +47,7 @@ impl Render for Page {
             .child(
                 row()
                     .gap(px(32.0))
+                    .items_start()
                     .child(
                         InputCheckbox::new("weekly")
                             .label("Email me a weekly summary")
@@ -56,22 +61,24 @@ impl Render for Page {
                             .on_checked_change(set(|page, checked| page.archived = checked)),
                     )
                     .child(
-                        InputCheckbox::new("disabled")
-                            .label("Disabled")
-                            .checked(true)
-                            .disabled(true),
-                    )
-                    .child(
                         InputCheckbox::new("locked")
                             .label("Locked")
                             .checked(true)
                             .locked(true),
                     )
                     .child(
-                        InputCheckbox::new("terms")
-                            .label("Accept the terms")
-                            .checked(self.terms)
-                            .on_checked_change(set(|page, checked| page.terms = checked)),
+                        InputCheckbox::new("disabled")
+                            .label("Disabled")
+                            .checked(true)
+                            .disabled(true),
+                    )
+                    .child(
+                        Field::new().error("You must accept to continue.").child(
+                            InputCheckbox::new("terms")
+                                .label("Accept the terms")
+                                .checked(self.terms)
+                                .on_checked_change(set(|page, checked| page.terms = checked)),
+                        ),
                     ),
             )
             .child(
@@ -100,6 +107,33 @@ impl Render for Page {
                             .label("Receipts")
                             .checked(self.receipts)
                             .on_checked_change(set(|page, checked| page.receipts = checked)),
+                    ),
+            )
+            .child(
+                row()
+                    .gap(px(32.0))
+                    .child(
+                        InputSwitch::new("notifications")
+                            .label("Notifications")
+                            .checked(self.notifications)
+                            .on_checked_change(set(|page, checked| page.notifications = checked)),
+                    )
+                    .child(
+                        InputSwitch::new("dark")
+                            .label("Dark mode")
+                            .checked(self.dark)
+                            .on_checked_change(set(|page, checked| page.dark = checked)),
+                    )
+                    .child(
+                        InputSwitch::new("managed")
+                            .label("Managed by admin")
+                            .checked(true)
+                            .locked(true),
+                    )
+                    .child(
+                        InputSwitch::new("beta")
+                            .label("Beta features")
+                            .disabled(true),
                     ),
             )
     }

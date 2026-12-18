@@ -36,9 +36,20 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
                 .disabled(true)
                 .size_label("PDF, 1.2 MB");
 
+            let failed = DownloadButton::new("failed")
+                .label("Annual report")
+                .auto_start(true)
+                .on_download(|_, _| Task::ready(DownloadOutcome::Failed));
+            let running = DownloadButton::new("running")
+                .label("Backup")
+                .progress(42.0)
+                .auto_start(true)
+                .on_download(|_, cx| after(3_600_000, DownloadOutcome::Saved, cx));
+
             column()
                 .child(row().child(text).child(invoices).child(report))
                 .child(row().child(backup).child(receipt))
+                .child(row().child(failed).child(running))
         },
         cx,
     )

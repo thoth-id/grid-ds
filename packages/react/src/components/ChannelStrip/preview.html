@@ -40,10 +40,10 @@ function useLevels(n, speed) {
 function Demo() {
   var l = useLevels(5, 1.2);
   var chans = [
-    {label: 'Locução', level: l[0] - 4, volume: -4, pan: 0},
-    {label: 'Violão', level: [l[1], l[2]], volume: -10, pan: 0},
-    {label: 'Pandeiro', level: [l[3] - 6, l[2] - 6], volume: -16, pan: -30, muted: true},
-    {label: 'Trilha', level: l[4] + 8, volume: 2, pan: 25}];
+    {label: 'Voice', level: l[0] - 4, volume: -4, pan: 0},
+    {label: 'Guitar', level: [l[1], l[2]], volume: -10, pan: 0},
+    {label: 'Tambourine', level: [l[3] - 6, l[2] - 6], volume: -16, pan: -30, muted: true},
+    {label: 'Track', level: l[4] + 8, volume: 2, pan: 25}];
   return h('div', {style: {display: 'flex'}}, chans.map(function (c) {
     return h(G.ChannelStrip, {key: c.label, label: c.label, level: c.level, defaultVolume: c.volume, defaultPan: c.pan, defaultMuted: !!c.muted});
   }));

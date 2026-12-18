@@ -22,7 +22,7 @@ fn tile(title: &'static str, value: &'static str, sparkline: Sparkline, cx: &App
 }
 
 fn percent(value: f64) -> SharedString {
-    format!("{}%", format!("{value}").replace('.', ",")).into()
+    format!("{value}%").into()
 }
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
@@ -46,7 +46,7 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
                         .max_w(px(900.0))
                         .child(tile(
                             "Revenue, last 12 months",
-                            "R$ 41.000",
+                            "R$ 41,000",
                             Sparkline::new("revenue").data(revenue).format(brl),
                             cx,
                         ))
@@ -58,7 +58,7 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
                         ))
                         .child(tile(
                             "Refund rate",
-                            "2,3%",
+                            "2.3%",
                             Sparkline::new("refunds").data(refunds).format(percent),
                             cx,
                         )),

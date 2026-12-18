@@ -1,3 +1,4 @@
+use super::bar_chart::caption;
 use super::column;
 use gpui::{
     AnyView, App, AppContext, Context, IntoElement, Render, SharedString, Window, div, prelude::*,
@@ -81,6 +82,7 @@ impl Render for Page {
             .w(px(868.0))
             .gap(px(24.0))
             .child(
+                div().child(caption("Window picker (radio)", cx)).child(
                 TilePicker::new("window")
                     .label("Window to share")
                     .columns(4)
@@ -106,8 +108,10 @@ impl Render for Page {
                             cx.notify();
                         })
                     }),
+                ),
             )
             .child(
+                div().child(caption("Sources (checkbox, with icons)", cx)).child(
                 TilePicker::new("sources")
                     .label("Sources")
                     .multiple(true)
@@ -130,9 +134,10 @@ impl Render for Page {
                             cx.notify();
                         })
                     }),
+                ),
             )
             .child(
-                div().w(px(420.0)).child(
+                div().w(px(420.0)).child(caption("Icon picker (size sm)", cx)).child(
                     TilePicker::new("icon")
                         .label("Icon")
                         .size(Size::Sm)

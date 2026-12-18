@@ -1,11 +1,11 @@
 use super::{column, still};
 use gpui::{AnyView, App, Div, SharedString, Window, div, prelude::*, px};
 use grid_gpui::{
-    ActiveTheme, BarChart, BarSeries, ChartThreshold, Language, Orientation, ThresholdTone, tokens,
+    ActiveTheme, BarChart, BarSeries, ChartThreshold, Orientation, ThresholdTone, tokens,
 };
 
 const MONTHS: [&str; 12] = [
-    "Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez",
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
 ];
 const REVENUE: [f64; 12] = [
     18400.0, 21250.0, 19800.0, 24100.0, 26900.0, 25300.0, 29700.0, 31200.0, 28600.0, 34800.0,
@@ -16,14 +16,14 @@ const LAST_YEAR: [f64; 12] = [
     30100.0, 33800.0,
 ];
 
-/// A whole number with dots between the thousands, as pt-BR writes it.
+/// A whole number with commas between the thousands.
 pub fn group(value: f64) -> String {
     let digits = format!("{}", value.abs().round() as i64);
     let mut grouped = String::new();
 
     for (index, digit) in digits.chars().enumerate() {
         if index > 0 && (digits.len() - index) % 3 == 0 {
-            grouped.push('.');
+            grouped.push(',');
         }
 
         grouped.push(digit);
@@ -49,7 +49,7 @@ fn brl_thousands(value: f64) -> SharedString {
     if value == 0.0 {
         "0".into()
     } else {
-        format!("R$ {} mil", value / 1000.0).into()
+        format!("R$ {}k", value / 1000.0).into()
     }
 }
 
@@ -68,7 +68,6 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
                         .categories(MONTHS)
                         .data(REVENUE)
                         .name("2026")
-                        .language(Language::PtBr)
                         .format(brl)
                         .axis_format(brl_thousands)
                         .height(220.0),
@@ -95,7 +94,7 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
                             BarChart::new("horizontal")
                                 .label("Orders by channel in November")
                                 .orientation(Orientation::Horizontal)
-                                .categories(["Site", "App", "Marketplace", "WhatsApp", "Loja física"])
+                                .categories(["Site", "App", "Marketplace", "WhatsApp", "Physical store"])
                                 .data([642.0, 488.0, 291.0, 187.0, 96.0])
                                 .name("Orders")
                                 .thresholds([ChartThreshold::new(400.0)

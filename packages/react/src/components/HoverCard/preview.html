@@ -9,11 +9,11 @@
 <script>
 var G = window.Grid, h = React.createElement;
 ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'},
-  h('p', {className: 'gds-text', style: {margin: 0}}, 'Revisado por ',
+  h('p', {className: 'gds-text', style: {margin: 0}}, 'Reviewed by ',
     h(G.HoverCard, {trigger: h('a', {href: '#', className: 'gds-link', id: 'hc1'}, '@marina.souza'), children: h('div', {className: 'who'}, h(G.Avatar, {name: 'Marina Souza'}),
-      h('div', null, h('p', {className: 'gds-text'}, h('strong', null, 'Marina Souza')), h('p', {className: 'gds-text gds-muted'}, 'Financeiro, Padaria Estrela. Entrou em março de 2024.'), h('p', {className: 'gds-text', style: {marginTop: 8}}, h(G.Badge, {tone: 'success', dot: true}, 'Disponível'))))})),
-  h(G.HoverCard, {defaultOpen: true, align: 'end', width: 260, trigger: h(G.Button, {variant: 'ghost', id: 'hc2'}, 'Pedido PED-4821'),
-    children: h('div', null, h('p', {className: 'gds-text'}, h('strong', null, 'R$ 1.280,00')), h('p', {className: 'gds-text gds-muted'}, 'Pago em 14 de novembro por Marina Souza. Entrega prevista para 21 de novembro.'))})));
+      h('div', null, h('p', {className: 'gds-text'}, h('strong', null, 'Marina Souza')), h('p', {className: 'gds-text gds-muted'}, 'Finance, Estrela Bakery. Joined March 2024.'), h('p', {className: 'gds-text', style: {marginTop: 8}}, h(G.Badge, {tone: 'success', dot: true}, 'Available'))))})),
+  h(G.HoverCard, {defaultOpen: true, align: 'end', width: 260, trigger: h(G.Button, {variant: 'ghost', id: 'hc2'}, 'Order PED-4821'),
+    children: h('div', null, h('p', {className: 'gds-text'}, h('strong', null, 'R$ 1.280,00')), h('p', {className: 'gds-text gds-muted'}, 'Paid on November 14 by Marina Souza. Delivery expected on November 21.'))})));
 </script>
 </body>
 </html>

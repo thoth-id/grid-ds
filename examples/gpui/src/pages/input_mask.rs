@@ -33,7 +33,7 @@ fn plate() -> MaskDefinition {
             if raw.len() == 7 {
                 Ok(())
             } else {
-                Err(MaskMessage::Custom("Informe os 7 caracteres da placa.".into()))
+                Err(MaskMessage::Custom("Enter all 7 characters of the plate.".into()))
             }
         })
 }
@@ -51,8 +51,8 @@ fn order() -> MaskDefinition {
 impl Page {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         Self {
-            plate: text("bra2e19", window, cx),
-            mac: text("a1b2c3", window, cx),
+            plate: text("BRA2E19", window, cx),
+            mac: text("A1B2C3", window, cx),
             birth: text("", window, cx),
             card: text("4111111111111111", window, cx),
             cpf: text("12345678900", window, cx),
@@ -87,23 +87,23 @@ impl Render for Page {
                 column()
                     .child(
                         InputMask::new("plate", &self.plate, plate())
-                            .label("Placa do veículo")
+                            .label("Vehicle plate")
                             .hint(raw(&self.plate, cx)),
                     )
                     .child(
                         InputMask::new("mac", &self.mac, mac())
-                            .label("Endereço MAC")
+                            .label("MAC address")
                             .hint(raw(&self.mac, cx)),
                     )
                     .child(
                         InputMask::new("birth", &self.birth, "00/00/0000")
-                            .label("Data de nascimento")
-                            .placeholder("dd/mm/aaaa")
+                            .label("Birth date")
+                            .placeholder("dd/mm/yyyy")
                             .hint(raw(&self.birth, cx)),
                     )
                     .child(
                         InputMask::new("card", &self.card, "0000 0000 0000 0000")
-                            .label("Cartão")
+                            .label("Card")
                             .suffix("Visa")
                             .hint(raw(&self.card, cx)),
                     ),
@@ -112,21 +112,22 @@ impl Render for Page {
                 column()
                     .child(
                         InputMask::new("cpf", &self.cpf, MaskDefinition::cpf())
-                            .label("CPF do titular"),
+                            .label("Holder CPF")
+                            .hint(raw(&self.cpf, cx)),
                     )
                     .child(
                         InputMask::new("order", &self.order, order())
-                            .label("Código do pedido")
-                            .error("Use duas letras e seis números."),
+                            .label("Order code")
+                            .error("Use two letters and six digits."),
                     )
                     .child(
                         InputMask::new("protocol", &self.protocol, "0000.0000")
-                            .label("Protocolo")
+                            .label("Protocol")
                             .disabled(true),
                     )
                     .child(
                         InputMask::new("document", &self.document, MaskDefinition::cpf())
-                            .label("Documento")
+                            .label("Document")
                             .locked(true),
                     ),
             )

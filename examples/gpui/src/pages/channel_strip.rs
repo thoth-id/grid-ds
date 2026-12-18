@@ -8,10 +8,10 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
         |page, handle, _, _| {
             let l = levels(5);
             let channels = [
-                ("Locução", "locucao", [l[0] - 4.0; 2], -4.0, 0.0, false),
-                ("Violão", "violao", [l[1], l[2]], -10.0, 0.0, false),
-                ("Pandeiro", "pandeiro", [l[3] - 6.0, l[2] - 6.0], -16.0, -30.0, true),
-                ("Trilha", "trilha", [l[4] + 8.0; 2], 2.0, 25.0, false),
+                ("Voice", "voice", [l[0] - 4.0; 2], -4.0, 0.0, false),
+                ("Guitar", "guitar", [l[1], l[2]], -10.0, 0.0, false),
+                ("Tambourine", "tambourine", [l[3] - 6.0, l[2] - 6.0], -16.0, -30.0, true),
+                ("Track", "track", [l[4] + 8.0; 2], 2.0, 25.0, false),
             ];
 
             div().flex().children(channels.into_iter().enumerate().map(

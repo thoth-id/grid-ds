@@ -201,7 +201,7 @@ window.__tests['input'] = async function () {
   is('otp_preview_default', d.querySelector('.gds-otp-cell').value, '4');
 
   w = frame('InputMask'); d = w.document; G = w.Grid; h = w.React.createElement;
-  var date = byLabel(w, 'Data de nascimento');
+  var date = byLabel(w, 'Birth date');
   setVal(w, date, '12345678'); await wait();
   is('mask_typed', date.value, '12/34/5678');
   var hint = d.getElementById(date.getAttribute('aria-describedby'));
@@ -219,7 +219,7 @@ window.__tests['input'] = async function () {
   box = mount(w, h(G.Input.Mask, { ref: mref, 'aria-label': 'M', mask: '00-00' }));
   await wait();
   is('mask_ref', mref.current === box.querySelector('input'), true);
-  var lk = byLabel(w, 'Documento');
+  var lk = byLabel(w, 'Document');
   setVal(w, lk, '00000000000'); await wait();
   is('mask_locked', [lk.value, lk.readOnly], ['123.456.789-09', true]);
 

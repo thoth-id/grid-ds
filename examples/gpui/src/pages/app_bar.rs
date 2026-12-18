@@ -18,17 +18,17 @@ fn render(_window: &mut Window, cx: &mut App) -> Div {
             .overflow_hidden()
     };
     let orders = [
-        ("Pedido 4821", "Padaria Central, R$ 48,90", "Entregue"),
-        ("Pedido 4807", "Mercado Bom Preço, R$ 212,35", "A caminho"),
-        ("Pedido 4790", "Farmácia Vida, R$ 63,10", "Entregue"),
-        ("Pedido 4752", "Pizzaria Napoli, R$ 89,00", "Entregue"),
-        ("Pedido 4731", "Hortifruti da Ana, R$ 37,80", "Entregue"),
-        ("Pedido 4702", "Açougue Silva, R$ 126,40", "Entregue"),
-        ("Pedido 4688", "Café do Largo, R$ 21,50", "Entregue"),
-        ("Pedido 4651", "Livraria Cultura, R$ 154,00", "Entregue"),
+        ("Order 4821", "Central Bakery, R$ 48,90", "Delivered"),
+        ("Order 4807", "Good Price Market, R$ 212,35", "On the way"),
+        ("Order 4790", "Life Pharmacy, R$ 63,10", "Delivered"),
+        ("Order 4752", "Napoli Pizzeria, R$ 89,00", "Delivered"),
+        ("Order 4731", "Ana's Greengrocer, R$ 37,80", "Delivered"),
+        ("Order 4702", "Silva Butcher, R$ 126,40", "Delivered"),
+        ("Order 4688", "Largo Cafe, R$ 21,50", "Delivered"),
+        ("Order 4651", "Cultura Bookstore, R$ 154,00", "Delivered"),
     ];
     let rows = orders.into_iter().enumerate().map(|(index, (title, description, status))| {
-        let tone = if status == "A caminho" { Tone::Warning } else { Tone::Success };
+        let tone = if status == "On the way" { Tone::Warning } else { Tone::Success };
 
         ListRow::new(index, title)
             .description(description)
@@ -41,27 +41,27 @@ fn render(_window: &mut Window, cx: &mut App) -> Div {
         .child(
             column()
                 .child(phone(57.0).child(
-                    AppBar::new("home", "Início")
-                        .action(AppBarAction::new(IconName::Notifications, "Notificações")),
+                    AppBar::new("home", "Home")
+                        .action(AppBarAction::new(IconName::Notifications, "Notifications")),
                 ))
                 .child(phone(57.0).child(
-                    AppBar::new("order", "Pedido 4807 da Mercado Bom Preço com entrega agendada")
+                    AppBar::new("order", "Order 4807 from Good Price Market with scheduled delivery")
                         .on_back(|_, _, _| {})
-                        .action(AppBarAction::new(IconName::Share, "Compartilhar"))
-                        .action(AppBarAction::new(IconName::MoreVert, "Mais opções")),
+                        .action(AppBarAction::new(IconName::Share, "Share"))
+                        .action(AppBarAction::new(IconName::MoreVert, "More options")),
                 ))
                 .child(
                     div()
                         .p(tokens::SPACE_4)
                         .text_color(cx.theme().colors.ink_muted)
-                        .child("Com título grande, a barra mostra o título só depois que ele sai da tela."),
+                        .child("With a large title, the bar shows the title only after it scrolls off the screen."),
                 ),
         )
         .child(phone(370.0).child(
-            AppBar::new("orders", "Pedidos")
+            AppBar::new("orders", "Orders")
                 .large(true)
-                .action(AppBarAction::new(IconName::Search, "Buscar"))
-                .action(AppBarAction::new(IconName::FilterList, "Filtrar"))
-                .child(List::new("recent").label("Pedidos recentes").children(rows)),
+                .action(AppBarAction::new(IconName::Search, "Search"))
+                .action(AppBarAction::new(IconName::FilterList, "Filter"))
+                .child(List::new("recent").label("Recent orders").children(rows)),
         ))
 }

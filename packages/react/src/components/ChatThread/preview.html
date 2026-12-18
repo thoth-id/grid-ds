@@ -8,26 +8,25 @@
 <div id="root"></div>
 <script>
 var G = window.Grid, h = React.createElement;
-var pt = {'extras.chat.messages': 'Mensagens', 'extras.chat.today': 'Hoje', 'extras.chat.yesterday': 'Ontem', 'extras.chat.newMessage': 'Nova mensagem de {author}', 'extras.chat.sent': 'Enviada', 'extras.chat.delivered': 'Entregue', 'extras.chat.read': 'Lida', 'extras.chat.message': 'Mensagem', 'extras.chat.attach': 'Anexar arquivo', 'extras.chat.send': 'Enviar', 'extras.chat.placeholder': 'Escreva uma mensagem'};
 function at(daysAgo, hh, mm) { var d = new Date(); d.setDate(d.getDate() - daysAgo); d.setHours(hh, mm, 0, 0); return d.toISOString(); }
 var initial = [
-  {id: 1, author: 'Marina Souza', time: at(1, 17, 40), text: 'Boa tarde! O pedido PED-4821 já saiu para entrega?'},
-  {id: 2, own: true, time: at(1, 17, 44), text: 'Boa tarde, Marina. Saiu hoje cedo do centro de distribuição.', status: 'read'},
-  {id: 3, own: true, time: at(1, 17, 45), text: 'A previsão é chegar amanhã até as 18h.', status: 'read'},
-  {id: 4, author: 'Marina Souza', time: at(0, 9, 12), text: 'Perfeito, obrigada!'},
-  {id: 5, author: 'Marina Souza', time: at(0, 9, 13), text: 'Você consegue me mandar a nota fiscal?'},
-  {id: 6, own: true, time: at(0, 9, 20), text: 'Claro, segue em anexo.', status: 'delivered', attachments: [{name: 'nota-fiscal-4821.pdf', size: '184 KB', href: '#'}]}];
+  {id: 1, author: 'Marina Souza', time: at(1, 17, 40), text: 'Good afternoon! Has order PED-4821 left for delivery?'},
+  {id: 2, own: true, time: at(1, 17, 44), text: 'Good afternoon, Marina. It left the distribution center this morning.', status: 'read'},
+  {id: 3, own: true, time: at(1, 17, 45), text: 'It should arrive tomorrow by 6 pm.', status: 'read'},
+  {id: 4, author: 'Marina Souza', time: at(0, 9, 12), text: 'Perfect, thanks!'},
+  {id: 5, author: 'Marina Souza', time: at(0, 9, 13), text: 'Can you send me the invoice?'},
+  {id: 6, own: true, time: at(0, 9, 20), text: 'Sure, it is attached.', status: 'delivered', attachments: [{name: 'invoice-4821.pdf', size: '184 KB', href: '#'}]}];
 var rich = [
-  {id: 'a', author: 'Assistente', time: at(0, 10, 2), body: 'Encontrei 2 boletos em aberto.'},
-  {id: 'b', kind: 'steps', time: at(0, 10, 2), steps: ['Buscar boletos', 'Gerar segunda via']},
-  {id: 'c', author: 'Assistente', time: at(0, 10, 3), body: 'Segunda via gerada. Vence dia 10.'}];
+  {id: 'a', author: 'Assistant', time: at(0, 10, 2), body: 'Found 2 open bills.'},
+  {id: 'b', kind: 'steps', time: at(0, 10, 2), steps: ['Find bills', 'Issue the copy']},
+  {id: 'c', author: 'Assistant', time: at(0, 10, 3), body: 'Copy issued. Due on the 10th.'}];
 function Rich() {
   return h(G.ChatThread, {
-    messages: rich, locale: 'pt-BR', height: 220, maxWidth: 440,
+    messages: rich, height: 220, maxWidth: 440,
     announce: function (m) { return m.kind === 'steps' ? null : {text: m.body, level: 'assertive'}; },
     renderMessage: function (m, ctx) {
       if (m.kind === 'steps') return h('ol', {className: 'gds-text gds-muted steps', style: {margin: 0, paddingLeft: 20}}, m.steps.map(function (x) { return h('li', {key: x}, x); }));
-      return h(G.ChatMessage, {author: m.author, time: m.time, grouped: ctx.grouped, locale: ctx.locale}, m.body);
+      return h(G.ChatMessage, {author: m.author, time: m.time, grouped: ctx.grouped}, m.body);
     }
   });
 }
@@ -35,8 +34,8 @@ function Blank() {
   return h(G.ChatThread, {messages: [], height: 160},
     h(G.ChatThread.Empty, null,
       h(G.Icon, {name: 'chat_bubble'}),
-      h('p', {className: 'gds-text', style: {margin: '4px 0 8px'}}, 'Nenhuma conversa ainda'),
-      h(G.Button, {size: 'sm'}, 'Iniciar conversa')));
+      h('p', {className: 'gds-text', style: {margin: '4px 0 8px'}}, 'No conversations yet'),
+      h(G.Button, {size: 'sm'}, 'Start a conversation')));
 }
 function App() {
   var s = React.useState(initial), msgs = s[0], set = s[1];
@@ -45,12 +44,12 @@ function App() {
     set(function (m) { return m.concat({id: id, own: true, time: new Date().toISOString(), text: text, status: 'sent'}); });
     setTimeout(function () { set(function (m) { return m.map(function (x) { return x.id === id ? Object.assign({}, x, {status: 'delivered'}) : x; }); }); }, 300);
   }
-  return h('div', {className: 'col'}, h('div', {className: 'chat gds-chat-demo'}, h(G.ChatThread, {messages: msgs, locale: 'pt-BR', height: 300},
+  return h('div', {className: 'col'}, h('div', {className: 'chat gds-chat-demo'}, h(G.ChatThread, {messages: msgs, height: 300},
     h(G.ChatThread.Footer, null,
-      h('span', {className: 'gds-text gds-muted typing'}, 'Marina está digitando…'),
-      h('div', {className: 'row suggestions'}, h(G.Button, {size: 'sm'}, 'Enviar segunda via'), h(G.Button, {size: 'sm'}, 'Falar com atendente')))), h(G.ChatComposer, {onSend: send, onAttach: function () {}})), h('div', {className: 'chat rich'}, h(Rich)), h('div', {className: 'chat blank'}, h(Blank)));
+      h('span', {className: 'gds-text gds-muted typing'}, 'Marina is typing...'),
+      h('div', {className: 'row suggestions'}, h(G.Button, {size: 'sm'}, 'Send the copy'), h(G.Button, {size: 'sm'}, 'Talk to an agent')))), h(G.ChatComposer, {onSend: send, onAttach: function () {}})), h('div', {className: 'chat rich'}, h(Rich)), h('div', {className: 'chat blank'}, h(Blank)));
 }
-ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, {strings: pt}, h(App)));
+ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, null, h(App)));
 </script>
 </body>
 </html>

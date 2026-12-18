@@ -1,6 +1,6 @@
 use super::column;
 use gpui::{AnyView, App, AppContext, Context, IntoElement, Render, Window, prelude::*, px};
-use grid_gpui::InputSlider;
+use grid_gpui::{Field, InputSlider};
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page {
@@ -9,6 +9,20 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
         opacity: 20.0,
     })
     .into()
+}
+
+fn brl(value: f32) -> String {
+    let digits = format!("{}", value.round() as i64);
+    let mut grouped = String::new();
+
+    for (index, digit) in digits.chars().enumerate() {
+        if index > 0 && (digits.len() - index) % 3 == 0 {
+            grouped.push('.');
+        }
+        grouped.push(digit);
+    }
+
+    format!("R$ {grouped}")
 }
 
 struct Page {
@@ -42,7 +56,7 @@ impl Render for Page {
                     .max(5000.0)
                     .step(100.0)
                     .value(self.budget)
-                    .format(|value| format!("R$ {value}").into())
+                    .format(|value| brl(value).into())
                     .on_value_change(move |value, _, cx| {
                         budget.update(cx, |page, cx| {
                             page.budget = value;
@@ -51,27 +65,31 @@ impl Render for Page {
                     }),
             )
             .child(
+                Field::new().hint("Set by your plan.").child(
+                    InputSlider::new("quota")
+                        .label("Quota")
+                        .value(40.0)
+                        .locked(true),
+                ),
+            )
+            .child(
                 InputSlider::new("brightness")
                     .label("Brightness")
                     .value(70.0)
                     .disabled(true),
             )
             .child(
-                InputSlider::new("quota")
-                    .label("Quota")
-                    .value(40.0)
-                    .locked(true),
-            )
-            .child(
-                InputSlider::new("opacity")
-                    .label("Opacity")
-                    .value(self.opacity)
-                    .on_value_change(move |value, _, cx| {
-                        opacity.update(cx, |page, cx| {
-                            page.opacity = value;
-                            cx.notify();
-                        })
-                    }),
+                Field::new().error("Keep it above 30.").child(
+                    InputSlider::new("opacity")
+                        .label("Opacity")
+                        .value(self.opacity)
+                        .on_value_change(move |value, _, cx| {
+                            opacity.update(cx, |page, cx| {
+                                page.opacity = value;
+                                cx.notify();
+                            })
+                        }),
+                ),
             )
     }
 }

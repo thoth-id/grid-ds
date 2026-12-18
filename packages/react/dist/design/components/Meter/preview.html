@@ -43,7 +43,7 @@ function Demo() {
     h('div', null, h('div', {className: 'cap'}, 'Mono'), h(G.Meter, {value: l[0], label: 'Mic level'})),
     h('div', null, h('div', {className: 'cap'}, 'Stereo'), h(G.Meter, {value: [l[1], l[2]], labels: true, label: 'Master level'})),
     h('div', null, h('div', {className: 'cap'}, 'Linear 0..1'), h(G.Meter, {unit: 'linear', value: (l[3] + 60) / 60, segments: 16, length: 120, label: 'Input'})),
-    h('div', null, h('div', {className: 'cap'}, 'Tick + clip'), h(G.Meter, {value: [l[6] + 14, l[1] + 10], labels: true, peakStyle: 'tick', clip: true, label: 'Pandeiro level'})),
+    h('div', null, h('div', {className: 'cap'}, 'Tick + clip'), h(G.Meter, {value: [l[6] + 14, l[1] + 10], labels: true, peakStyle: 'tick', clip: true, label: 'Tambourine level'})),
     h('div', {style: {display: 'flex', flexDirection: 'column', gap: 16}},
       h('div', null, h('div', {className: 'cap'}, 'Horizontal mono'), h(G.Meter, {orientation: 'horizontal', value: l[4], label: 'System level'})),
       h('div', null, h('div', {className: 'cap'}, 'Horizontal stereo'), h(G.Meter, {orientation: 'horizontal', value: [l[5], l[2]], labels: true, thickness: 8, label: 'Music level'})),

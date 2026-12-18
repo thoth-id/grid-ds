@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data" height=560 -->
+<!-- @dsCard group="Data" height=640 -->
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>List</title>
@@ -13,6 +13,14 @@ function Icons(a) {
     h(G.IconButton, {icon: 'edit', variant: 'ghost', size: 'sm', 'aria-label': 'Edit ' + a}),
     h(G.IconButton, {icon: 'delete', variant: 'ghost', size: 'sm', tone: 'danger', 'aria-label': 'Delete ' + a}));
 }
+var ROW = 59, TOTAL = 10000, SHOWN = 8;
+function Large() {
+  var st = React.useState(0), top = st[0], setTop = st[1];
+  var start = Math.min(Math.floor(top / ROW), TOTAL - SHOWN), items = [];
+  for (var i = start; i < start + SHOWN; i++) items.push({id: i, title: 'Order PED-' + (10000 + i), description: 'Customer ' + (i % 8 + 1), chevron: true, onClick: function () {}});
+  return h('div', {style: {height: 180, overflowY: 'auto'}, onScroll: function (e) { setTop(e.currentTarget.scrollTop); }},
+    h('div', {style: {paddingTop: start * ROW, paddingBottom: (TOTAL - start - SHOWN) * ROW}}, h(G.List, {label: 'Orders', items: items})));
+}
 ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'col'},
   h(G.List, {label: 'Members', items: [
     {title: 'Ana Souza', description: 'ana@acme.com', leading: h(G.Avatar, {name: 'Ana Souza'}), trailing: h(G.Badge, null, 'Owner'), onClick: function () {}},
@@ -23,7 +31,10 @@ ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className:
     {title: 'Weekly report', description: 'Sends a summary of orders, refunds and open tickets to the whole team every Monday at 8:00, with a link to the full dashboard.', icon: 'schedule', chevron: true, onClick: function () {}},
     {title: 'Beta exports', description: 'Not available on your plan.', icon: 'download', muted: true}]},
     h(G.List.Row, {title: 'Saved notes', description: '12 notes, last edited yesterday', icon: 'description'}, Icons('saved notes')),
-    h(G.List.Row, {title: 'Delete all data', icon: 'delete', tone: 'danger', onClick: function () {}}))));
+    h(G.List.Row, {title: 'Delete all data', icon: 'delete', tone: 'danger', onClick: function () {}})),
+  h('div', null,
+    h('div', {className: 'gds-text', style: {fontWeight: 500, paddingBottom: 8}}, '10,000 rows, only the ones in view are built'),
+    h(Large))));
 </script>
 </body>
 </html>

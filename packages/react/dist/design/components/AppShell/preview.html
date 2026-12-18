@@ -19,7 +19,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(h('div', {style: {bo
   },
     h(G.AppShell.Header, null, h('strong', null, 'Acme')),
     h(G.AppShell.Footer, null, h('span', {className: 'gds-text gds-muted'}, 'ana@acme.com.br')),
-    h(G.AppShell.Search, null, h(G.Input, {'aria-label': 'Search', placeholder: 'Search orders'})),
+    h(G.AppShell.Search, null, h(G.Input.Search, {'aria-label': 'Search', placeholder: 'Search orders'})),
     h(G.AppShell.Actions, null, h(G.Button, {variant: 'primary', icon: 'plus'}, 'New order')),
     h(G.AppShell.Content, null, h('div', {className: 'gds-shell-page'}, h('h1', {className: 'gds-h1'}, 'Dashboard'), h('p', {className: 'gds-text gds-muted', style: {marginTop: 4}}, 'Content scrolls here while the sidebar and top bar stay put.'))),
     h(G.AppShell.Aside, {label: 'Activity'},

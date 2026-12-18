@@ -11,7 +11,9 @@ var G = window.Grid, h = React.createElement;
 ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'}, h(G.DropdownMenu, {label: 'Actions', defaultOpen: true, items: [
   {label: 'Edit', shortcut: 'E'}, {label: 'Duplicate', shortcut: 'D'}, {type: 'separator'},
   {type: 'label', label: 'Share'}, {label: 'Copy link'}, {label: 'Export CSV', disabled: true}, {type: 'separator'},
-  {label: 'Delete', tone: 'danger'}]})));
+  {label: 'Delete', tone: 'danger'}]}),
+  h(G.DropdownMenu, {icon: 'more_vert', 'aria-label': 'More actions', variant: 'ghost', items: [
+    {label: 'Rename', icon: 'edit'}, {label: 'Download', icon: 'download'}]})));
 </script>
 </body>
 </html>

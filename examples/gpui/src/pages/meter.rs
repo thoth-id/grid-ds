@@ -48,7 +48,7 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
                         .labels(true)
                         .peak_style(PeakStyle::Tick)
                         .clip(true)
-                        .label("Pandeiro level"),
+                        .label("Tambourine level"),
                     cx,
                 ))
                 .child(

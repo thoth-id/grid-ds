@@ -102,7 +102,7 @@ impl Render for Page {
             .child(
                 column().child(
                     InputPhoto::new("document")
-                        .label("Documento")
+                        .label("Document")
                         .value(self.document.clone())
                         .on_value_change(on_change(page.clone(), |page, photo| page.document = photo)),
                 ),

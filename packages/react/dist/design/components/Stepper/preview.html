@@ -28,7 +28,7 @@ function Demo() {
     h('div', {className: 'row'},
       h(G.Button, {disabled: cur === 0, onClick: function () { setCur(cur - 1); }}, 'Back'),
       h(G.Button, {variant: 'primary', onClick: function () { setCur(Math.min(cur + 1, 3)); }}, cur === 3 ? 'Place order' : 'Next')),
-    h('div', {className: 'small'}, h(G.Stepper, {orientation: 'vertical', label: 'Import', current: 1, steps: [{label: 'Upload file', description: 'clientes.csv, 1.204 rows'}, {label: 'Map columns', description: '2 columns not matched', error: true}, {label: 'Validate'}]})));
+    h('div', {className: 'small'}, h(G.Stepper, {orientation: 'vertical', label: 'Import', current: 1, steps: [{label: 'Upload file', description: 'customers.csv, 1,204 rows'}, {label: 'Map columns', description: '2 columns not matched', error: true}, {label: 'Validate'}]})));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
 </script>

@@ -45,13 +45,13 @@ impl Render for Page {
                 .map_or("", |(_, label)| *label)
                 .to_string()
         };
-        let first_titles = [("home", "Início"), ("orders", "Pedidos"), ("profile", "Perfil")];
+        let first_titles = [("home", "Home"), ("orders", "Orders"), ("profile", "Profile")];
         let second_titles = [
-            ("home", "Início"),
-            ("orders", "Pedidos"),
-            ("wallet", "Carteira"),
-            ("help", "Ajuda"),
-            ("profile", "Perfil"),
+            ("home", "Home"),
+            ("orders", "Orders"),
+            ("wallet", "Wallet"),
+            ("help", "Help"),
+            ("profile", "Profile"),
         ];
 
         div()
@@ -60,14 +60,14 @@ impl Render for Page {
             .gap(tokens::SPACE_4)
             .child(phone(
                 &title(&self.first, &first_titles),
-                "Seus pedidos e ofertas perto de você.",
+                "Your orders and offers near you.",
                 TabBar::new("first")
                     .items([
-                        TabBarItem::new("home", "Início", IconName::Home),
-                        TabBarItem::new("orders", "Pedidos", IconName::ReceiptLong)
+                        TabBarItem::new("home", "Home", IconName::Home),
+                        TabBarItem::new("orders", "Orders", IconName::ReceiptLong)
                             .badge(3)
-                            .badge_label("3 pedidos novos"),
-                        TabBarItem::new("profile", "Perfil", IconName::Person),
+                            .badge_label("3 new orders"),
+                        TabBarItem::new("profile", "Profile", IconName::Person),
                     ])
                     .value(self.first.clone())
                     .on_value_change(cx.listener(|page, value: &SharedString, _, cx| {
@@ -77,14 +77,14 @@ impl Render for Page {
             ))
             .child(phone(
                 &title(&self.second, &second_titles),
-                "Saldo, cartões e extrato.",
+                "Balance, cards and statement.",
                 TabBar::new("second")
                     .items([
-                        TabBarItem::new("home", "Início", IconName::Home),
-                        TabBarItem::new("orders", "Pedidos", IconName::ReceiptLong).badge(120),
-                        TabBarItem::new("wallet", "Carteira", IconName::AccountBalanceWallet),
-                        TabBarItem::new("help", "Ajuda", IconName::Help),
-                        TabBarItem::new("profile", "Perfil", IconName::Person),
+                        TabBarItem::new("home", "Home", IconName::Home),
+                        TabBarItem::new("orders", "Orders", IconName::ReceiptLong).badge(120),
+                        TabBarItem::new("wallet", "Wallet", IconName::AccountBalanceWallet),
+                        TabBarItem::new("help", "Help", IconName::Help),
+                        TabBarItem::new("profile", "Profile", IconName::Person),
                     ])
                     .value(self.second.clone())
                     .on_value_change(cx.listener(|page, value: &SharedString, _, cx| {

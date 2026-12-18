@@ -132,6 +132,7 @@ window.__tests['dialogHidden'] = async function () {
 
 window.__tests['dialogToaster'] = async function () {
   var k = overlaysKit(frame('Dialog')), d = k.d, h = k.h, G = k.G, out = {};
+  var inertBefore = d.querySelectorAll('[inert]').length;
   var m = k.mount(h('div', null,
     h(G.Toaster, null),
     h(G.Dialog, { defaultOpen: true, label: 'Toast' }, h(G.Dialog.Content, null, 'x'))));
@@ -153,7 +154,7 @@ window.__tests['dialogToaster'] = async function () {
   out.nestedSiblingInert = d.getElementById('dt-nav').inert === true;
   n.unmount();
   await k.wait();
-  out.nestedRestored = !d.querySelector('[inert]');
+  out.nestedRestored = d.querySelectorAll('[inert]').length === inertBefore;
   return out;
 };
 

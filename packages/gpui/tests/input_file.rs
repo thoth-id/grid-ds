@@ -36,14 +36,16 @@ struct View {
     changes: usize,
     multiple: bool,
     locked: bool,
+    rejected: Vec<&'static str>,
 }
 
 impl Render for View {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let view = cx.entity();
 
-        div().size_full().child(
+        div().size_full().child(div().debug_selector(|| "field".into()).child(
             InputFile::new("documents")
+                .default_rejected(self.rejected.clone())
                 .multiple(self.multiple)
                 .locked(self.locked)
                 .accept([".pdf", "image/png"])
@@ -59,7 +61,7 @@ impl Render for View {
                         cx.notify();
                     });
                 }),
-        )
+        ))
     }
 }
 
@@ -67,6 +69,16 @@ fn open<'a>(
     files: Vec<PickedFile>,
     multiple: bool,
     locked: bool,
+    cx: &'a mut TestAppContext,
+) -> (Entity<View>, &'a mut VisualTestContext) {
+    open_with(files, multiple, locked, Vec::new(), cx)
+}
+
+fn open_with<'a>(
+    files: Vec<PickedFile>,
+    multiple: bool,
+    locked: bool,
+    rejected: Vec<&'static str>,
     cx: &'a mut TestAppContext,
 ) -> (Entity<View>, &'a mut VisualTestContext) {
     cx.update(|cx| {
@@ -77,6 +89,7 @@ fn open<'a>(
         changes: 0,
         multiple,
         locked,
+        rejected,
     });
 
     settle(cx);
@@ -249,4 +262,18 @@ fn the_answer_of_the_file_dialog_is_ignored_when_the_field_was_locked_meanwhile(
     settle(cx);
 
     assert!(names(&view, cx).is_empty());
+}
+
+fn field_height(rejected: Vec<&'static str>, cx: &mut TestAppContext) -> f32 {
+    let (_, cx) = open_with(Vec::new(), true, false, rejected, cx);
+
+    cx.debug_bounds("field").expect("the field is drawn").size.height.into()
+}
+
+#[gpui::test]
+fn a_field_can_start_with_the_messages_of_refused_files(cx: &mut TestAppContext) {
+    let plain = field_height(Vec::new(), cx);
+    let refused = field_height(vec!["a.png: larger than 1 KB", "b.txt: file type not accepted"], cx);
+
+    assert!(refused > plain + 20.0, "{refused} is not taller than {plain}");
 }

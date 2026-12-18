@@ -1,7 +1,7 @@
 use super::bar_chart::caption;
 use super::still;
 use gpui::{AnyView, App, SharedString, Window, div, prelude::*, px};
-use grid_gpui::{ChartThreshold, Language, LineChart, LinePoint, LineSeries, ThresholdTone, tokens};
+use grid_gpui::{ChartThreshold, LineChart, LinePoint, LineSeries, ThresholdTone, tokens};
 
 const CURRENT: [f64; 30] = [
     212.0, 198.0, 240.0, 231.0, 260.0, 255.0, 249.0, 281.0, 276.0, 302.0, 295.0, 318.0, 301.0,
@@ -43,7 +43,6 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
                                     LineSeries::new("This month", november(&CURRENT)),
                                     LineSeries::new("Previous period", november(&PREVIOUS)),
                                 ])
-                                .language(Language::PtBr)
                                 .height(240.0),
                         ),
                 )

@@ -1,5 +1,5 @@
-use gpui::{AnyView, App, FontWeight, Window, div, prelude::*, px, relative};
-use grid_gpui::{ActiveTheme, Carousel};
+use gpui::{AnyView, App, Window, div, prelude::*, px, relative};
+use grid_gpui::{ActiveTheme, Carousel, StyledExt, tokens};
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     super::still(render, cx)
@@ -19,11 +19,10 @@ fn render(_window: &mut Window, cx: &mut App) -> gpui::Div {
                         div()
                             .flex()
                             .flex_col()
-                            .gap(px(8.0))
-                            .p(px(24.0))
+                                            .p(px(24.0))
                             .h(px(120.0))
-                            .child(div().text_size(px(14.0)).font_weight(FontWeight::SEMIBOLD).child(name))
-                            .child(div().text_color(muted).text_size(px(12.0)).child(format!("{price} per month"))),
+                            .child(div().text_style(tokens::TEXT_H3).child(name))
+                            .child(div().text_style(tokens::TEXT_BODY).text_color(muted).child(format!("{price} per month"))),
                     )
                 },
             ),

@@ -41,6 +41,7 @@ type Download = Rc<dyn Fn(&mut Window, &mut App) -> Task<DownloadOutcome>>;
 #[derive(IntoElement)]
 pub struct DownloadButton {
     id: ElementId,
+    auto_start: bool,
     disabled: bool,
     error_text: Option<SharedString>,
     filename: Option<SharedString>,
@@ -57,6 +58,7 @@ impl DownloadButton {
     pub fn new(id: impl Into<ElementId>) -> Self {
         Self {
             id: id.into(),
+            auto_start: false,
             disabled: false,
             error_text: None,
             filename: None,
@@ -68,6 +70,13 @@ impl DownloadButton {
             tone: ActionTone::default(),
             variant: ButtonVariant::default(),
         }
+    }
+
+    /// Starts the download once, when the button first shows, as if it was clicked. For examples
+    /// that show the working or error state.
+    pub fn auto_start(mut self, auto_start: bool) -> Self {
+        self.auto_start = auto_start;
+        self
     }
 
     pub fn disabled(mut self, disabled: bool) -> Self {
@@ -141,6 +150,7 @@ enum Status {
 
 #[derive(Default)]
 struct DownloadState {
+    auto_started: bool,
     status: Status,
     _reset: Option<Task<()>>,
     _run: Option<Task<()>>,
@@ -213,6 +223,17 @@ impl RenderOnce for DownloadButton {
             .use_keyed_state((self.id.clone(), "focus"), cx, |_, cx| cx.focus_handle())
             .read(cx)
             .clone();
+
+        if let (true, false, Some(on_download)) = (self.auto_start, state.read(cx).auto_started, &self.on_download) {
+            let work = on_download(window, cx);
+            let filename = self.filename.clone();
+
+            state.update(cx, |state, cx| {
+                state.auto_started = true;
+                state.start(work, filename, window, cx);
+            });
+        }
+
         let status = state.read(cx).status;
         let is_working = status == Status::Working;
         let is_enabled = !self.disabled && !is_working;

@@ -1,8 +1,8 @@
-<!-- @dsCard group="Data" height=540 -->
+<!-- @dsCard group="Data" height=420 -->
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>Tree</title>
-<style>body{margin:0;padding:16px}.row{display:flex;gap:16px;align-items:flex-start}.box{flex:none;width:280px;border:1px solid var(--gds-line)}.cap{color:var(--gds-ink-muted);font-size:13px;line-height:20px}.cap b{color:var(--gds-ink);font-weight:500}</style>
+<style>body{margin:0;padding:16px}.row{display:flex;gap:16px;align-items:flex-start}.box{flex:none;width:280px;border:1px solid var(--gds-line)}.cap{color:var(--gds-ink-muted);font-size:var(--gds-fs);line-height:20px}.cap p{margin:0}.cap b{color:var(--gds-ink);font-weight:500}</style>
 </head>
 <body>
 <div id="root"></div>
@@ -17,11 +17,21 @@ var files = [
   {id: 'docs', label: 'docs', children: [{id: 'docs/api.md', label: 'api.md'}, {id: 'docs/deploy.md', label: 'deploy.md', disabled: true}]},
   {id: '.env.example', label: '.env.example'},
   {id: 'package.json', label: 'package.json'}];
+var large = [];
+for (var i = 0; i < 100; i++) {
+  var kids = [];
+  for (var j = 0; j < 100; j++) kids.push({id: 'pkg-' + i + '/' + j, label: 'module-' + j + '.ts', icon: 'code'});
+  large.push({id: 'pkg-' + i, label: 'package ' + i, children: kids});
+}
 function App() {
   var s = React.useState('app/routes/invoices.tsx'), sel = s[0], set = s[1];
   return h('div', {className: 'row'},
     h('div', {className: 'box'}, h(G.Tree, {label: 'Project files', items: files, defaultExpanded: ['app', 'app/routes'], selected: sel, onSelect: set})),
-    h('p', {className: 'cap'}, h('b', null, 'Selected'), h('br'), sel, h('br'), h('br'), 'Up and Down move, Right opens or enters a folder,', h('br'), 'Left closes or goes to the parent, type a letter to jump.'));
+    h('div', {className: 'cap'},
+      h('div', {style: {color: 'var(--gds-ink)', fontWeight: 500}}, 'Selected'),
+      h('div', null, sel),
+      h('div', {style: {marginTop: 20}}, 'Up and Down move, Right opens or enters a folder,', h('br'), 'Left closes or goes to the parent, type a letter to jump.'),
+      h('div', {className: 'box', style: {marginTop: 16, height: 180, overflowY: 'auto'}}, h(G.Tree, {label: '10,000 files', items: large, defaultExpanded: ['pkg-0']}))));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));
 </script>

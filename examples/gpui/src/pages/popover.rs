@@ -10,6 +10,7 @@ fn render(_window: &mut Window, cx: &mut App) -> Div {
     let colors = cx.theme().colors.clone();
     let share = Popover::new("share", Button::new("share-trigger", "Share"))
         .label("Share")
+        .default_open(true)
         .child(
             column()
                 .gap(tokens::SPACE_3)

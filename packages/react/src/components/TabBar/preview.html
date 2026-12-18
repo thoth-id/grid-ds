@@ -16,16 +16,16 @@ function Phone(p) {
     h(G.TabBar, {items: p.items, value: v, onValueChange: set, fixed: false}));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'},
-  h(Phone, {start: 'home', hint: 'Seus pedidos e ofertas perto de você.', items: [
-    {value: 'home', label: 'Início', icon: 'home'},
-    {value: 'orders', label: 'Pedidos', icon: 'receipt_long', badge: 3, badgeLabel: '3 pedidos novos'},
-    {value: 'profile', label: 'Perfil', icon: 'person'}]}),
-  h(Phone, {start: 'wallet', hint: 'Saldo, cartões e extrato.', items: [
-    {value: 'home', label: 'Início', icon: 'home'},
-    {value: 'orders', label: 'Pedidos', icon: 'receipt_long', badge: 120},
-    {value: 'wallet', label: 'Carteira', icon: 'account_balance_wallet'},
-    {value: 'help', label: 'Ajuda', icon: 'help'},
-    {value: 'profile', label: 'Perfil', icon: 'person'}]})));
+  h(Phone, {start: 'home', hint: 'Your orders and offers near you.', items: [
+    {value: 'home', label: 'Home', icon: 'home'},
+    {value: 'orders', label: 'Orders', icon: 'receipt_long', badge: 3, badgeLabel: '3 new orders'},
+    {value: 'profile', label: 'Profile', icon: 'person'}]}),
+  h(Phone, {start: 'wallet', hint: 'Balance, cards and statement.', items: [
+    {value: 'home', label: 'Home', icon: 'home'},
+    {value: 'orders', label: 'Orders', icon: 'receipt_long', badge: 120},
+    {value: 'wallet', label: 'Wallet', icon: 'account_balance_wallet'},
+    {value: 'help', label: 'Help', icon: 'help'},
+    {value: 'profile', label: 'Profile', icon: 'person'}]})));
 </script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-<!-- @dsCard group="Actions" height=130 -->
+<!-- @dsCard group="Actions" height=190 -->
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>DownloadButton</title>
@@ -13,12 +13,15 @@ function fail() { return new Promise(function (_, rej) { setTimeout(function () 
 ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
   h('div', {className: 'row'},
     h(G.DownloadButton, {href: 'data:text/plain,hello', filename: 'hello.txt', sizeLabel: 'TXT, 1 KB'}, 'Download'),
-    h(G.DownloadButton, {variant: 'primary', onDownload: slow, filename: 'faturas-novembro.csv', sizeLabel: 'CSV, 48 KB'}, 'Export invoices'),
-    h(G.DownloadButton, {onDownload: fail, filename: 'relatorio.pdf'}, 'Annual report')),
+    h(G.DownloadButton, {variant: 'primary', onDownload: slow, filename: 'invoices-november.csv', sizeLabel: 'CSV, 48 KB'}, 'Export invoices'),
+    h(G.DownloadButton, {onDownload: fail, filename: 'annual-report.pdf'}, 'Annual report')),
   h('div', {className: 'row'},
     h(G.DownloadButton, {progress: 42, onDownload: function () { return new Promise(function () {}); }}, 'Backup'),
-    h(G.DownloadButton, {disabled: true, sizeLabel: 'PDF, 1.2 MB'}, 'Receipt'))));
-setTimeout(function () { var b = document.querySelectorAll('.gds-dl-btn'); b[3].click(); b[2].click(); }, 200);
+    h(G.DownloadButton, {disabled: true, sizeLabel: 'PDF, 1.2 MB'}, 'Receipt')),
+  h('div', {className: 'row', id: 'running'},
+    h(G.DownloadButton, {onDownload: fail}, 'Annual report'),
+    h(G.DownloadButton, {progress: 42, onDownload: function () { return new Promise(function () {}); }}, 'Backup'))));
+setTimeout(function () { [].forEach.call(document.querySelectorAll('#running .gds-dl-btn'), function (b) { b.click(); }); }, 200);
 </script>
 </body>
 </html>

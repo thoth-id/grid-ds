@@ -91,7 +91,7 @@ impl Render for Page {
                         .orientation(Axis::Vertical)
                         .current(1)
                         .steps([
-                            StepperStep::new("Upload file").description("clientes.csv, 1.204 rows"),
+                            StepperStep::new("Upload file").description("customers.csv, 1,204 rows"),
                             StepperStep::new("Map columns")
                                 .description("2 columns not matched")
                                 .error(true),

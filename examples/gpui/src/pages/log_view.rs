@@ -59,7 +59,7 @@ impl Render for Page {
                     .show_filter(true)
                     .height(px(340.0)),
             )
-            .child(Button::new("append", "Add a line").on_click(move |_, _, cx| {
+            .child(div().child(Button::new("append", "Add a line").on_click(move |_, _, cx| {
                 page.update(cx, |page, cx| {
                     let next = page.entries.len();
                     let mut entries = page.entries.to_vec();
@@ -68,7 +68,7 @@ impl Render for Page {
                     page.entries = entries.into();
                     cx.notify();
                 });
-            }))
+            })))
             .child(
                 LogView::new("big-log")
                     .label("10,000 lines")

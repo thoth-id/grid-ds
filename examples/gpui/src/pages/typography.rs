@@ -36,6 +36,18 @@ fn render(_window: &mut Window, cx: &mut App) -> gpui::Div {
                 .child(Kbd::new("K"))
                 .child("to search."),
         )
+        .child(
+            div()
+                .px(tokens::SPACE_4)
+                .py(tokens::SPACE_3)
+                .border_1()
+                .border_color(cx.theme().colors.line)
+                .bg(cx.theme().colors.surface)
+                .font_family(tokens::FONT_MONO)
+                .text_size(px(13.0))
+                .line_height(px(20.0))
+                .child("pnpm add @acme/grid"),
+        )
         .child(Quote::new("Make it work, make it right, make it fast."))
         .child(
             column()

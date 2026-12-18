@@ -9,7 +9,7 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
 fn order() -> Vec<TimelineItem> {
     vec![
         TimelineItem::new("Order on its way")
-            .description("Left the distribution centre in Campinas.")
+            .description("Left the distribution center in Campinas.")
             .time("14 Nov, 08:42")
             .icon(IconName::LocalShipping)
             .status(TimelineStatus::Current),

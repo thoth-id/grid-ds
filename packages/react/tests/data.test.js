@@ -151,7 +151,7 @@ window.__tests['extras'] = async function () {
 
   var wn = frame('Banner'), dn = wn.document, bn = dn.querySelectorAll('.gds-banner');
   r.banner = { count: bn.length, roles: Array.prototype.map.call(bn, function (b) { return b.getAttribute('role'); }).join(',') };
-  bn[0].querySelector('[aria-label=Dispensar]').click(); await wait();
+  bn[0].querySelector('[aria-label=Dismiss]').click(); await wait();
   r.banner.afterDismiss = dn.querySelectorAll('.gds-banner').length;
   return r;
 };

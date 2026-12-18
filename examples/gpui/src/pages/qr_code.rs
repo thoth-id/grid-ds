@@ -18,7 +18,7 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
             )
             .amount(1280.0)
             .txid("PED20481")
-            .description("Pedido 20481, 3 itens")
+            .description("Order 20481, 3 items")
             .build()
             .unwrap_or_default();
             let caption = |text: &'static str| {
@@ -29,19 +29,19 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
                 column()
                     .gap(px(8.0))
                     .child(
-                        QrCode::new("link", "https://acme.com.br/pedidos/20481")
+                        QrCode::new("link", "https://acme.com/orders/20481")
                             .size(px(140.0))
-                            .label("Link do pedido"),
+                            .label("Order link"),
                     )
-                    .child(caption("Link curto, versão pequena")),
+                    .child(caption("Short link, small version")),
                 column()
                     .gap(px(8.0))
                     .child(QrCode::new("pix", pix).size(px(200.0)))
-                    .child(caption("Código Pix com valor")),
+                    .child(caption("Pix code with amount")),
                 column()
                     .gap(px(8.0))
                     .child(QrCode::new("long", long).size(px(240.0)))
-                    .child(caption("Chave aleatória e descrição")),
+                    .child(caption("Random key and description")),
             ])
         },
         cx,

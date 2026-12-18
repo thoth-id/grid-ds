@@ -3,13 +3,11 @@ use super::schedule_support::{at, day, status_line};
 use gpui::{
     AnyView, App, AppContext, Context, IntoElement, ParentElement, Render, SharedString, Window,
 };
-use grid_gpui::{Language, MonthView, ScheduleEvent, Strings, Tone, Weekday};
+use grid_gpui::{MonthView, ScheduleEvent, Tone, Weekday};
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
-    Strings::new(Language::PtBr).apply(cx);
-
     cx.new(|_| Page {
-        last: "Clique em um dia ou em \"+N mais\".".into(),
+        last: "Click a day or \"+N more\".".into(),
     })
     .into()
 }
@@ -31,9 +29,9 @@ fn events() -> Vec<ScheduleEvent> {
         ScheduleEvent::new("m9", "Sofia Ramos", at(16, 14, 0)).end(at(16, 15, 30)).tone(Tone::Warning),
         ScheduleEvent::new("m10", "Gabriel Nunes", at(16, 16, 0)).end(at(16, 16, 30)),
         ScheduleEvent::new("m11", "Marcos Vieira", at(18, 10, 0)).end(at(18, 11, 30)),
-        ScheduleEvent::new("m12", "Treinamento da equipe", at(18, 0, 0)).end(at(18, 0, 0)).all_day(true),
+        ScheduleEvent::new("m12", "Team training", at(18, 0, 0)).end(at(18, 0, 0)).all_day(true),
         ScheduleEvent::new("m13", "Patrícia Moura", at(22, 15, 0)).end(at(22, 16, 0)),
-        ScheduleEvent::new("m14", "Plantão de fim de ano", at(24, 0, 0)).end(at(26, 0, 0)).all_day(true),
+        ScheduleEvent::new("m14", "Year-end on-call", at(24, 0, 0)).end(at(26, 0, 0)).all_day(true),
         ScheduleEvent::new("m15", "Beatriz Campos", at(29, 9, 0)).end(at(29, 10, 0)),
     ]
 }

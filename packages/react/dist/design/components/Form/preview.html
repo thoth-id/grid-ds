@@ -8,48 +8,47 @@
 <div id="root"></div>
 <script>
 var G = window.Grid, h = React.createElement;
-var PT = {'form.required': 'Este campo é obrigatório', 'form.minLength': 'Digite pelo menos {n} caracteres', 'form.maxLength': 'Digite no máximo {n} caracteres', 'form.min': 'Digite {n} ou mais', 'form.max': 'Digite {n} ou menos', 'form.pattern': 'Formato inválido', 'form.email': 'Digite um e-mail válido', 'form.invalid': 'Valor inválido', 'form.checking': 'Verificando...', 'form.summary.title': 'Corrija {n} erros para continuar', 'form.error.generic': 'Não foi possível enviar o formulário. Tente novamente.', 'form.submit': 'Enviar', 'form.reset': 'Limpar'};
 var calls = 0;
 function save(values) {
   return new Promise(function (resolve) {
     setTimeout(function () {
       calls++;
-      resolve(calls === 1 ? {fieldErrors: {email: 'Este e-mail já está em uso. Entre ou use outro.'}} : undefined);
+      resolve(calls === 1 ? {fieldErrors: {email: 'This email is already in use. Sign in or use another.'}} : undefined);
     }, 600);
   });
 }
-var cadastro = G.createForm({
-  nome: {type: 'string', required: true, minLength: 3},
+var signup = G.createForm({
+  name: {type: 'string', required: true, minLength: 3},
   email: {type: 'string', required: true, email: true},
-  endereco: {cep: 'string', cidade: {type: 'string', required: true}},
-  telefones: [{tipo: 'string', numero: 'string'}],
-  termos: {type: 'boolean', required: 'Aceite os termos para continuar'}
+  address: {cep: 'string', city: {type: 'string', required: true}},
+  phones: [{kind: 'string', number: 'string'}],
+  terms: {type: 'boolean', required: 'Accept the terms to continue'}
 });
-var TIPOS = [{value: 'celular', label: 'Celular'}, {value: 'fixo', label: 'Fixo'}];
+var KINDS = [{value: 'mobile', label: 'Mobile'}, {value: 'landline', label: 'Landline'}];
 function Account() {
   var ds = React.useState(false), done = ds[0], setDone = ds[1];
-  if (done) return h(G.Alert, {tone: 'success'}, h(G.Alert.Title, null, 'Conta criada'), h(G.Alert.Content, null, 'Enviamos um e-mail de confirmação.'));
-  return h(cadastro.Form, {
-    initialValues: {telefones: [{tipo: 'celular'}]},
+  if (done) return h(G.Alert, {tone: 'success'}, h(G.Alert.Title, null, 'Account created'), h(G.Alert.Content, null, 'We sent you a confirmation email.'));
+  return h(signup.Form, {
+    initialValues: {phones: [{kind: 'mobile'}]},
     onSubmit: function (values) { return save(values).then(function (r) { if (r) return r; setDone(true); }); }
   },
-    h(cadastro.Error),
-    h(cadastro.Input, {name: 'nome', label: 'Nome completo', autoComplete: 'name'}),
-    h(cadastro.Input.Email, {name: 'email', label: 'E-mail', hint: 'Usado para entrar.'}),
-    h(cadastro.Scope, {name: 'endereco'},
-      h(cadastro.Input.Mask, {name: 'cep', mask: 'cep', label: 'CEP'}),
-      h(cadastro.Input, {name: 'cidade', label: 'Cidade'})),
-    h(cadastro.List, {name: 'telefones', add: 'Adicionar telefone'}, function (t, item) {
+    h(signup.Error),
+    h(signup.Input, {name: 'name', label: 'Full name', autoComplete: 'name'}),
+    h(signup.Input.Email, {name: 'email', label: 'Email', hint: 'Used to sign in.'}),
+    h(signup.Scope, {name: 'address'},
+      h(signup.Input.Mask, {name: 'cep', mask: 'cep', label: 'Postal code'}),
+      h(signup.Input, {name: 'city', label: 'City'})),
+    h(signup.List, {name: 'phones', add: 'Add phone'}, function (t, item) {
       return h('div', {className: 'phone'},
-        h(t.Input.Select, {name: 'tipo', label: 'Tipo', options: TIPOS}),
-        h(t.Input.Tel, {name: 'numero', label: 'Telefone ' + (item.index + 1), required: true}),
-        h(G.Button, {type: 'button', variant: 'ghost', onClick: item.remove}, 'Remover'));
+        h(t.Input.Select, {name: 'kind', label: 'Type', options: KINDS}),
+        h(t.Input.Tel, {name: 'number', label: 'Phone ' + (item.index + 1), required: true}),
+        h(G.Button, {type: 'button', variant: 'ghost', onClick: item.remove}, 'Remove'));
     }),
-    h(cadastro.Input.Checkbox, {name: 'termos', label: 'Li e aceito os termos de uso'}),
-    h('div', {className: 'actions'}, h(cadastro.Submit, null, 'Criar conta'), h(cadastro.Reset, null, 'Limpar')));
+    h(signup.Input.Checkbox, {name: 'terms', label: 'I have read and accept the terms of use'}),
+    h('div', {className: 'actions'}, h(signup.Submit, null, 'Create account'), h(signup.Reset, null, 'Clear')));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(
-  h(G.GridProvider, {locale: 'pt-BR', strings: Object.assign({}, G.strings.ptBR, PT)}, h('div', {className: 'col'}, h(Account))));
+  h('div', {className: 'col'}, h(Account)));
 </script>
 </body>
 </html>

@@ -13,7 +13,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(h(function Demo() {
     G.toast({title: 'Invoice sent', description: 'Acme Ltda will get it by email.', tone: 'success', duration: Infinity});
     G.toast({title: 'Project archived', action: {label: 'Undo', onClick: function () {}}, duration: Infinity});
   }, []);
-  return h(G.Toaster);
+  return h('div', {className: 'row'}, h(G.Button, {onClick: function () { G.toast('Saved'); }}, 'Show toast'), h(G.Toaster));
 }));
 </script>
 </body>

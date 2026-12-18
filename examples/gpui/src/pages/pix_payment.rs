@@ -45,11 +45,11 @@ impl Render for Page {
             .max_w(px(760.0))
             .child(
                 SegmentedControl::new("status")
-                    .label("Estado")
+                    .label("State")
                     .items([
-                        SegmentedControlItem::new("waiting", "Aguardando"),
-                        SegmentedControlItem::new("paid", "Pago"),
-                        SegmentedControlItem::new("expired", "Expirado"),
+                        SegmentedControlItem::new("waiting", "Waiting"),
+                        SegmentedControlItem::new("paid", "Paid"),
+                        SegmentedControlItem::new("expired", "Expired"),
                     ])
                     .value(status)
                     .on_value_change(move |value, _, cx| {
@@ -97,7 +97,7 @@ impl Render for Page {
             .child(
                 div()
                     .text_color(muted)
-                    .child(format!("Códigos copiados: {}", self.copies)),
+                    .child(format!("Codes copied: {}", self.copies)),
             )
     }
 }

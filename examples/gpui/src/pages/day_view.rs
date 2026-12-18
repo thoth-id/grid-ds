@@ -4,15 +4,13 @@ use gpui::{
     AnyView, App, AppContext, Context, IntoElement, ParentElement, Render, SharedString, Window,
 };
 use grid_gpui::{
-    DayView, Language, ScheduleEvent, ScheduleResource, ScheduleSlot, Strings, Tone,
+    DayView, ScheduleEvent, ScheduleResource, ScheduleSlot, Tone,
 };
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
-    Strings::new(Language::PtBr).apply(cx);
-
     cx.new(|_| Page {
         events: events(),
-        last: "Arraste um compromisso para outro profissional ou horário.".into(),
+        last: "Drag an appointment to another professional or time.".into(),
     })
     .into()
 }
@@ -23,9 +21,9 @@ struct Page {
 }
 
 fn events() -> Vec<ScheduleEvent> {
-    let camila = |event: ScheduleEvent| event.resource_id("camila").location("Sala 1");
-    let andre = |event: ScheduleEvent| event.resource_id("andre").location("Sala 2");
-    let marina = |event: ScheduleEvent| event.resource_id("marina").location("Sala de fisioterapia");
+    let camila = |event: ScheduleEvent| event.resource_id("camila").location("Room 1");
+    let andre = |event: ScheduleEvent| event.resource_id("andre").location("Room 2");
+    let marina = |event: ScheduleEvent| event.resource_id("marina").location("Physiotherapy room");
 
     vec![
         camila(ScheduleEvent::new("d1", "Luiza Martins", at(16, 9, 0)).end(at(16, 9, 45))),
@@ -49,9 +47,9 @@ impl Render for Page {
                 DayView::new("day")
                     .events(self.events.clone())
                     .resources([
-                        ScheduleResource::new("camila", "Dra. Camila Rocha").sub("Dermatologia"),
-                        ScheduleResource::new("andre", "Dr. André Souza").sub("Clínica geral"),
-                        ScheduleResource::new("marina", "Marina Alves").sub("Fisioterapia"),
+                        ScheduleResource::new("camila", "Dr. Camila Rocha").sub("Dermatology"),
+                        ScheduleResource::new("andre", "Dr. André Souza").sub("General practice"),
+                        ScheduleResource::new("marina", "Marina Alves").sub("Physiotherapy"),
                     ])
                     .date(day(16))
                     .now(at(16, 10, 20))

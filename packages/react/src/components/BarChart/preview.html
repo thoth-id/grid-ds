@@ -8,14 +8,14 @@
 <div id="root"></div>
 <script>
 var G = window.Grid, h = React.createElement;
-var brl = function (v) { return "R$ " + v.toLocaleString("pt-BR"); };
-var brlK = function (v) { return v === 0 ? "0" : "R$ " + (v / 1000) + " mil"; };
-var months = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+var brl = function (v) { return "R$ " + v.toLocaleString("en-US"); };
+var brlK = function (v) { return v === 0 ? "0" : "R$ " + (v / 1000) + "k"; };
+var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 var revenue = [18400, 21250, 19800, 24100, 26900, 25300, 29700, 31200, 28600, 34800, 37400, 41900];
 var lastYear = [15200, 17900, 17100, 19600, 21800, 22400, 24100, 25900, 24700, 28300, 30100, 33800];
-var channels = ["Site", "App", "Marketplace", "WhatsApp", "Loja física"];
+var channels = ["Site", "App", "Marketplace", "WhatsApp", "Physical store"];
 ReactDOM.createRoot(document.getElementById("root")).render(h("div", {className: "col"},
-  h("div", null, h("div", {className: "k"}, "Revenue per month, 2026"), h(G.BarChart, {label: "Revenue per month, 2026", categories: months, data: revenue, name: "2026", format: brl, axisFormat: brlK, locale: "pt-BR", height: 220})),
+  h("div", null, h("div", {className: "k"}, "Revenue per month, 2026"), h(G.BarChart, {label: "Revenue per month, 2026", categories: months, data: revenue, name: "2026", format: brl, axisFormat: brlK, height: 220})),
   h("div", {className: "two"},
     h("div", null, h("div", {className: "k"}, "Grouped, compared with 2025"), h(G.BarChart, {label: "Revenue 2026 and 2025", categories: months.slice(6), series: [{name: "2026", data: revenue.slice(6)}, {name: "2025", data: lastYear.slice(6)}], format: brl, axisFormat: brlK, height: 220})),
     h("div", null, h("div", {className: "k"}, "Horizontal, with a goal"), h(G.BarChart, {label: "Orders by channel in November", orientation: "horizontal", categories: channels, data: [642, 488, 291, 187, 96], name: "Orders", thresholds: [{value: 400, label: "Goal 400", tone: "success"}], height: 220})))));

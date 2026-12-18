@@ -9,20 +9,20 @@
 <script>
 var G = window.Grid, h = React.createElement;
 var actions = [
-  {label: 'Compartilhar pedido', icon: 'share'},
-  {label: 'Repetir pedido', icon: 'replay'},
-  {label: 'Falar com o suporte', icon: 'support_agent'},
-  {label: 'Cancelar pedido', icon: 'delete', tone: 'danger'}];
+  {label: 'Share order', icon: 'share'},
+  {label: 'Repeat order', icon: 'replay'},
+  {label: 'Talk to support', icon: 'support_agent', disabled: true},
+  {label: 'Cancel order', icon: 'delete', tone: 'danger'}];
 ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'},
   h('div', {className: 'phone'},
-    h('div', {className: 'pad'}, h('h2', {style: {margin: 0, fontSize: 20}}, 'Pedido 4807'), h('p', null, 'Mercado Bom Preço, R$ 212,35. A caminho.')),
-    h(G.ActionSheet, {defaultOpen: true, contained: true, title: 'Pedido 4807', actions: actions})),
+    h('div', {className: 'pad'}, h('h2', {style: {margin: 0, fontSize: 20}}, 'Order 4807'), h('p', null, 'Good Price Market, R$ 212,35. On the way.')),
+    h(G.ActionSheet, {defaultOpen: true, contained: true, title: 'Order 4807', actions: actions})),
   h('div', {className: 'phone'},
-    h('div', {className: 'pad'}, h('h2', {style: {margin: 0, fontSize: 20}}, 'Perfil'), h('p', null, 'Marina Costa, marina.costa@email.com.br'),
+    h('div', {className: 'pad'}, h('h2', {style: {margin: 0, fontSize: 20}}, 'Profile'), h('p', null, 'Marina Costa, marina.costa@email.com.br'),
       h(G.ActionSheet, {
-        contained: true, label: 'Opções do perfil', description: 'Sair encerra a sessão neste aparelho.',
-        trigger: h(G.Button, null, 'Mais opções'),
-        actions: [{label: 'Editar perfil', icon: 'edit'}, {label: 'Sair da conta', icon: 'logout', tone: 'danger'}]})))));
+        contained: true, label: 'Profile options', description: 'Signing out ends the session on this device.',
+        trigger: h(G.Button, null, 'More options'),
+        actions: [{label: 'Edit profile', icon: 'edit'}, {label: 'Sign out', icon: 'logout', tone: 'danger'}]})))));
 </script>
 </body>
 </html>

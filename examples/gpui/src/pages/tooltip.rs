@@ -12,7 +12,8 @@ fn render(_window: &mut Window, _cx: &mut App) -> Div {
             "add",
             IconButton::new("add-member", "Add a member", IconName::Add),
             "Add a member",
-        ),
+        )
+        .default_open(true),
     )
     .child(Tooltip::new("copy", Button::new("copy-link", "Hover me"), "Copy link"))
     .child(

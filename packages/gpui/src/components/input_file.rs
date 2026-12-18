@@ -132,6 +132,7 @@ pub struct InputFile {
     id: ElementId,
     accept: Accept,
     button: bool,
+    default_rejected: Vec<SharedString>,
     disabled: bool,
     error: Option<SharedString>,
     hint: Option<SharedString>,
@@ -151,6 +152,7 @@ impl InputFile {
             id: id.into(),
             accept: Accept::default(),
             button: false,
+            default_rejected: Vec::new(),
             disabled: false,
             error: None,
             hint: None,
@@ -174,6 +176,16 @@ impl InputFile {
     /// A compact button with the name of the chosen file beside it, instead of the drop zone.
     pub fn button(mut self, button: bool) -> Self {
         self.button = button;
+        self
+    }
+
+    /// Messages of refused files to show before the first drop or pick, as a field that already
+    /// had one. The next drop or pick replaces them.
+    pub fn default_rejected(
+        mut self,
+        messages: impl IntoIterator<Item = impl Into<SharedString>>,
+    ) -> Self {
+        self.default_rejected = messages.into_iter().map(Into::into).collect();
         self
     }
 
@@ -373,7 +385,8 @@ impl RenderOnce for InputFile {
             .use_keyed_state((self.id.clone(), "browse"), cx, |_, cx| cx.focus_handle())
             .read(cx)
             .clone();
-        let rejected = window.use_keyed_state((self.id.clone(), "rejected"), cx, |_, _| Rejected(Vec::new()));
+        let initial = self.default_rejected.clone();
+        let rejected = window.use_keyed_state((self.id.clone(), "rejected"), cx, |_, _| Rejected(initial));
         let frozen = self.disabled || self.locked;
         let latest = window.use_keyed_state((self.id.clone(), "latest"), cx, |_, _| Latest::default());
 

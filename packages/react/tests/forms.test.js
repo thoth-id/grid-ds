@@ -31,7 +31,7 @@ window.__tests = window.__tests || {};
   window.__tests['form'] = async function () {
     var out = {};
     var w = frame('Form'), d = w.document;
-    var nome = labelled(w, 'Nome completo'), email = labelled(w, 'E-mail');
+    var nome = labelled(w, 'Full name'), email = labelled(w, 'Email');
     out.initial_errors = errors(d).length;
     out.initial_summary = !!d.querySelector('.gds-form-summary');
 
@@ -60,9 +60,9 @@ window.__tests = window.__tests || {};
     edit(w, email, 'ana@exemplo.com'); await wait();
     out.fixed = errorOf(w, email);
 
-    edit(w, labelled(w, 'CEP'), '80010000');
-    edit(w, labelled(w, 'Cidade'), 'Curitiba');
-    edit(w, labelled(w, 'Telefone 1'), '41999998888');
+    edit(w, labelled(w, 'Postal code'), '80010000');
+    edit(w, labelled(w, 'City'), 'Curitiba');
+    edit(w, labelled(w, 'Phone 1'), '41999998888');
     var termos = d.querySelector('.gds-check-input');
     termos.click(); await wait();
     out.terms_checked = termos.checked;
@@ -79,13 +79,13 @@ window.__tests = window.__tests || {};
     edit(w, email, 'outra@exemplo.com'); await wait();
     out.server_error_cleared = errorOf(w, email);
 
-    button(d, 'Adicionar telefone').click(); await wait();
+    button(d, 'Add phone').click(); await wait();
     out.list_added = d.querySelectorAll('.phone').length;
-    edit(w, labelled(w, 'Telefone 2'), '4133334444');
-    button(d, 'Remover').click(); await wait();
+    edit(w, labelled(w, 'Phone 2'), '4133334444');
+    button(d, 'Remove').click(); await wait();
     out.list_removed = d.querySelectorAll('.phone').length;
-    out.list_kept_value = labelled(w, 'Telefone 1').value;
-    edit(w, labelled(w, 'Telefone 1'), '4133334444'); await wait();
+    out.list_kept_value = labelled(w, 'Phone 1').value;
+    edit(w, labelled(w, 'Phone 1'), '4133334444'); await wait();
 
     submitOf(d).click();
     await wait(900);

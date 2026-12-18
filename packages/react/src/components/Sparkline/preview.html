@@ -8,16 +8,16 @@
 <div id="root"></div>
 <script>
 var G = window.Grid, h = React.createElement;
-var brl = function (v) { return "R$ " + Math.round(v).toLocaleString("pt-BR"); };
+var brl = function (v) { return "R$ " + Math.round(v).toLocaleString("en-US"); };
 var revenue = [18, 21, 19, 24, 26, 25, 29, 31, 28, 34, 37, 41].map(function (v) { return v * 1000; });
 var orders = [212, 198, 240, 231, 260, 255, 249, 281, 276, 302, 295, 318, 301, 340];
 var refunds = [2.1, 2.4, 2.2, 2.6, 2.3, 2.5, 2.2, 2.1, 2.4, 2.3];
 function tile(k, v, d, o) { return h("div", null, h("div", {className: "k"}, k), h("div", {className: "m"}, v), h(G.Sparkline, Object.assign({data: d, label: k}, o))); }
 ReactDOM.createRoot(document.getElementById("root")).render(h(React.Fragment, null,
   h("div", {className: "row"},
-    tile("Revenue, last 12 months", "R$ 41.000", revenue, {format: brl}),
+    tile("Revenue, last 12 months", "R$ 41,000", revenue, {format: brl}),
     tile("Orders, last 14 days", "340", orders, {height: 40}),
-    tile("Refund rate", "2,3%", refunds, {format: function (v) { return v.toLocaleString("pt-BR") + "%"; }})),
+    tile("Refund rate", "2.3%", refunds, {format: function (v) { return v.toLocaleString("en-US") + "%"; }})),
   h("div", {className: "one"}, h("div", {className: "k"}, "With the last value"), h(G.Sparkline, {data: revenue, showLast: true, format: brl, label: "Revenue"}))));
 </script>
 </body>

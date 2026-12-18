@@ -1,5 +1,5 @@
 use gpui::{
-    Context, Entity, IntoElement, Render, TestAppContext, TestApp,
+    Context, Entity, IntoElement, Render, Task, TestAppContext, TestApp,
     VisualTestContext, Window, div, prelude::*,
 };
 use grid_gpui::{Appearance, Density, DownloadButton, DownloadOutcome, Theme};
@@ -128,6 +128,35 @@ fn a_disabled_button_is_not_a_tab_stop(cx: &mut TestAppContext) {
         window.focus_next(cx);
         assert!(window.focused(cx).is_none());
     });
+}
+
+#[gpui::test]
+fn auto_start_runs_the_download_once(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
+    });
+
+    struct Auto {
+        started: usize,
+    }
+
+    impl Render for Auto {
+        fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let page = cx.entity();
+
+            div().child(DownloadButton::new("export").auto_start(true).on_download(move |_, cx| {
+                page.update(cx, |page, _| page.started += 1);
+                Task::ready(DownloadOutcome::Failed)
+            }))
+        }
+    }
+
+    let (page, cx) = cx.add_window_view(|_, _| Auto { started: 0 });
+
+    cx.run_until_parked();
+    pass(cx, 100);
+
+    assert_eq!(page.read_with(cx, |page, _| page.started), 1);
 }
 
 fn bytes_app(outcome: DownloadOutcome) -> (TestApp, gpui::TestAppWindow<Page>) {

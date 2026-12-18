@@ -8,7 +8,7 @@
 <div id="root"></div>
 <script>
 var G = window.Grid, h = React.createElement;
-ReactDOM.createRoot(document.getElementById('root')).render(h(G.Dialog, {defaultOpen: true},
+ReactDOM.createRoot(document.getElementById('root')).render(h(G.Dialog, {defaultOpen: true, label: 'Delete project?', trigger: h(G.Button, null, 'Delete project')},
   h(G.Dialog.Header, null, h(G.Dialog.Title, null, 'Delete project?')),
   h(G.Dialog.Content, null, h(G.Dialog.Description, null, 'This removes Q4 report and its 12 files. You cannot undo this.')),
   h(G.Dialog.Footer, null, function (close) { return h(React.Fragment, null, h(G.Button, {onClick: close}, 'Cancel'), h(G.Button, {variant: 'primary', tone: 'danger', onClick: close}, 'Delete project')); })));

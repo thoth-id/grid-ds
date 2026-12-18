@@ -1,5 +1,5 @@
 use gpui::{
-    AnyView, App, AppContext, Context, IntoElement, Render, SharedString, Window, div, prelude::*,
+    AnyView, App, AppContext, Context, FontWeight, IntoElement, Render, SharedString, Window, div, prelude::*,
     px,
 };
 use grid_gpui::{ActiveTheme, IconName, Tree, TreeNode};
@@ -94,12 +94,16 @@ impl Render for Page {
                 div()
                     .flex()
                     .flex_col()
-                    .gap(px(8.0))
+                    .line_height(px(20.0))
                     .text_color(colors.ink_muted)
-                    .child(div().text_color(colors.ink).child("Selected"))
+                    .child(div().text_color(colors.ink).font_weight(FontWeight::MEDIUM).child("Selected"))
                     .child(self.selected.clone())
-                    .child("Up and Down move, Right opens or enters a folder,")
-                    .child("Left closes or goes to the parent, type a letter to jump.")
+                    .child(
+                        div()
+                            .mt(px(20.0))
+                            .child("Up and Down move, Right opens or enters a folder,")
+                            .child("Left closes or goes to the parent, type a letter to jump."),
+                    )
                     .child(
                         div()
                             .mt(px(16.0))

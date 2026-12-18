@@ -12,14 +12,15 @@ fn render(_window: &mut Window, _cx: &mut App) -> Div {
         .child(
             AlertDialog::new(
                 "delete",
-                "Excluir o projeto Relatório do 4º trimestre?",
-                "Isso remove o projeto e seus 12 arquivos para sempre. Não é possível desfazer.",
+                "Delete the project Q4 report?",
+                "This removes the project and its 12 files for good. You cannot undo this.",
             )
+            .default_open(true)
             .destructive(true)
-            .action_label("Excluir projeto")
-            .cancel_label("Cancelar")
+            .action_label("Delete project")
+            .cancel_label("Cancel")
             .trigger(
-                Button::new("open-delete", "Excluir projeto")
+                Button::new("open-delete", "Delete project")
                     .variant(ButtonVariant::Primary)
                     .tone(ActionTone::Danger),
             )
@@ -33,17 +34,16 @@ fn render(_window: &mut Window, _cx: &mut App) -> Div {
         .child(
             AlertDialog::new(
                 "fail",
-                "Excluir o projeto Orçamento 2027?",
-                "O projeto será removido da conta de Ana Lima.",
+                "Delete the project 2027 budget?",
+                "The project will be removed from the account of Ana Lima.",
             )
             .destructive(true)
-            .action_label("Excluir projeto")
-            .cancel_label("Cancelar")
-            .trigger(Button::new("open-fail", "Excluir com falha"))
+            .action_label("Delete project")
+            .trigger(Button::new("open-fail", "Delete with failure"))
             .on_action(|_, cx| {
                 ActionResult::Wait(cx.spawn(async move |cx| {
                     cx.background_executor().timer(Duration::from_millis(400)).await;
-                    Err("Não foi possível excluir o projeto. O servidor não respondeu.".into())
+                    Err("Could not delete the project. The server did not respond.".into())
                 }))
             }),
         )

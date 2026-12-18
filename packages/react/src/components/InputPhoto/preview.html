@@ -22,7 +22,7 @@ function sample() {
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'},
   h('div', {className: 'col'}, h(G.InputPhoto, {label: 'Profile photo', hint: 'Use the camera of this device.', name: 'avatar'})),
-  h('div', {className: 'col'}, h(G.InputPhoto, {label: 'Documento', defaultValue: sample(), name: 'doc', camera: 'back'})),
+  h('div', {className: 'col'}, h(G.InputPhoto, {label: 'Document', defaultValue: sample(), name: 'doc', camera: 'back'})),
   h('div', {className: 'col'}, h(G.InputPhoto, {label: 'Inspection photo', locked: true, defaultValue: sample(), hint: 'Locked after review.'}))));
 </script>
 </body>

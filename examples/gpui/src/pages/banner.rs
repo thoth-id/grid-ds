@@ -15,36 +15,36 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
                         .tone(BannerTone::Info)
                         .dismissible(true)
                         .child(BannerContent::new(
-                            "A versão 4.2 chegou com relatórios por período.",
+                            "Version 4.2 is here with reports by period.",
                         ))
-                        .actions(Button::new("news", "Ver novidades").size(Size::Sm)),
+                        .actions(Button::new("news", "What's new").size(Size::Sm)),
                 )
                 .child(
                     Banner::new("neutral")
-                        .child(BannerTitle::new("Modo somente leitura."))
+                        .child(BannerTitle::new("Read-only mode."))
                         .child(BannerContent::new(
-                            "Você pode ver os pedidos, mas não alterá-los.",
+                            "You can view the orders but not change them.",
                         ))
-                        .actions(Button::new("edit", "Solicitar edição").size(Size::Sm)),
+                        .actions(Button::new("edit", "Request edit access").size(Size::Sm)),
                 )
                 .child(
                     Banner::new("warning")
                         .tone(BannerTone::Warning)
                         .dismissible(true)
-                        .child(BannerTitle::new("Manutenção programada."))
+                        .child(BannerTitle::new("Scheduled maintenance."))
                         .child(BannerContent::new(
-                            "O sistema ficará fora do ar no domingo, das 2h às 4h.",
+                            "The system will be down on Sunday, from 2 to 4 am.",
                         )),
                 )
                 .child(
                     Banner::new("danger")
                         .tone(BannerTone::Danger)
-                        .child(BannerTitle::new("Pagamento recusado."))
+                        .child(BannerTitle::new("Payment declined."))
                         .child(BannerContent::new(
-                            "Atualize a forma de pagamento até 15 de novembro para não perder o acesso.",
+                            "Update your payment method by November 15 to keep your access.",
                         ))
                         .actions(
-                            Button::new("card", "Atualizar cartão")
+                            Button::new("card", "Update card")
                                 .size(Size::Sm)
                                 .variant(ButtonVariant::Primary)
                                 .tone(ActionTone::Danger),

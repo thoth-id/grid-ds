@@ -4,12 +4,12 @@ use grid_gpui::{FileProgress, InputFile, PickedFile, tokens};
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page {
         documents: vec![
-            PickedFile::new("Contrato-social.pdf", 1240 * 1024),
-            PickedFile::new("Comprovante-de-endereco.pdf", 380 * 1024),
-            PickedFile::new("Balanco-2025.pdf", 2900 * 1024),
+            PickedFile::new("Company-charter.pdf", 1240 * 1024),
+            PickedFile::new("Proof-of-address.pdf", 380 * 1024),
+            PickedFile::new("Balance-sheet-2025.pdf", 2900 * 1024),
         ],
         logo: Vec::new(),
-        attachment: vec![PickedFile::new("Proposta-comercial.pdf", 860 * 1024)],
+        attachment: vec![PickedFile::new("Commercial-proposal.pdf", 860 * 1024)],
     })
     .into()
 }
@@ -52,9 +52,9 @@ impl Render for Page {
                     .max_size(5 * 1024 * 1024)
                     .max_files(4)
                     .value(self.documents.clone())
-                    .progress("Comprovante-de-endereco.pdf", FileProgress::uploading(64.0))
-                    .progress("Contrato-social.pdf", FileProgress::done())
-                    .progress("Balanco-2025.pdf", FileProgress::failed().message("Upload failed"))
+                    .progress("Proof-of-address.pdf", FileProgress::uploading(64.0))
+                    .progress("Company-charter.pdf", FileProgress::done())
+                    .progress("Balance-sheet-2025.pdf", FileProgress::failed().message("Upload failed"))
                     .on_value_change(on_change(page.clone(), |page, files| page.documents = files)),
             )
             .child(
@@ -63,6 +63,10 @@ impl Render for Page {
                     .hint("Images up to 2 MB.")
                     .accept(["image/*"])
                     .max_size(2 * 1024 * 1024)
+                    .default_rejected([
+                        "banner-hero.png: larger than 2.0 MB",
+                        "manual.pdf: file type not accepted",
+                    ])
                     .value(self.logo.clone())
                     .on_value_change(on_change(page.clone(), |page, files| page.logo = files)),
             )
@@ -78,7 +82,7 @@ impl Render for Page {
                     .label("Signed contract")
                     .hint("Locked after signing.")
                     .locked(true)
-                    .value([PickedFile::new("Contrato-assinado.pdf", 512 * 1024)]),
+                    .value([PickedFile::new("Signed-contract.pdf", 512 * 1024)]),
             )
     }
 }

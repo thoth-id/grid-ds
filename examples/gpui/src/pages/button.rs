@@ -31,6 +31,12 @@ fn render(_window: &mut Window, cx: &mut App) -> Div {
                     Button::new("delete", "Delete")
                         .tone(ActionTone::Danger)
                         .icon(IconName::Delete),
+                )
+                .child(
+                    Button::new("disabled-danger", "Disabled")
+                        .variant(ButtonVariant::Ghost)
+                        .tone(ActionTone::Danger)
+                        .disabled(true),
                 ),
         )
         .child(

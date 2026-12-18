@@ -80,7 +80,7 @@ fn main() {
 - The built-in texts are in English. `Strings::new(Language::PtBr).apply(cx)` changes them to Portuguese, and `.with(Text::..., "...")` replaces one.
 - The crate does not read the local time zone. Pass the local date to the date fields and calendars with `.today(...)` (they use the UTC date without it), and the local time to the schedule views with `.now(...)`.
 - `IconName` has the names in the `&icon_names=` list of `packages/core/base.css`.
-- The usage rules are in `shared/rules.md`, and the gallery pages in `examples/gallery/pages/` show each component in use.
+- The usage rules are in `shared/rules.md`, and the gallery pages in `examples/gpui/src/pages/` show each component in use.
 
 ## Differences from React
 
@@ -97,12 +97,12 @@ fn main() {
 
 ## Develop
 
-From this folder:
+`cargo test` runs from this folder. The gallery, a page per component, is its own crate in `examples/gpui/` at the repo root:
 
 ```fish
-cargo test
-cargo run --example gallery
-cargo run --example gallery -- --page button --shot button.png --dark --density compact   # PNG without opening a window
+cd examples/gpui
+cargo run
+cargo run -- --page button --shot button.png --dark --density compact   # PNG without opening a window
 ```
 
 `src/tokens.rs`, `src/density.rs`, `src/icon_name.rs` and `src/text.rs` are generated: run `python3 -I scripts/gpui.py` from the repo root after changing `shared/tokens.json`, `packages/core/base.css` or the `STRINGS` table, with `--fonts` after adding an icon name.

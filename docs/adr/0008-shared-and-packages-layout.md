@@ -1,6 +1,6 @@
 # 0008. shared/ and packages/ layout, versioned per package
 
-- Status: Accepted
+- Status: Accepted, `examples/` split by 0012
 - Date: 2026-12-16
 
 ## Context

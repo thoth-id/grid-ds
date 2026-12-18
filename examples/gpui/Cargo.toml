@@ -1,0 +1,17 @@
+[package]
+name = "grid-gallery-gpui"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.100"
+description = "A page per component of grid-gpui"
+license = "MIT"
+publish = false
+
+[dependencies]
+grid-gpui = { path = "../../packages/gpui" }
+gpui = { version = "0.3.0", features = ["test-support"] }
+gpui-base = "1.0.0"
+gpui_platform = { version = "0.3.0", features = ["font-kit", "runtime_shaders", "test-support", "wayland", "x11"] }
+
+[profile.dev]
+debug = "line-tables-only"

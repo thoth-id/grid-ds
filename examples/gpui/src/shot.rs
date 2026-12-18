@@ -1,5 +1,5 @@
 use crate::pages::Page;
-use crate::root;
+use crate::{Gallery, root};
 use gpui::{
     AnyView, App, AppContext, Context, HeadlessAppContext, IntoElement, Keystroke, Modifiers,
     MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, PlatformInput, Point,
@@ -28,15 +28,20 @@ impl Render for Stage {
     }
 }
 
-pub fn take(path: &str, page: &'static Page, theme: Theme, steps: &str) -> Result<()> {
+/// With `framed`, the picture is the whole gallery window and not only the page.
+pub fn take(path: &str, page: &'static Page, theme: Theme, framed: bool, steps: &str) -> Result<()> {
     let text_system = gpui_platform::current_platform(true).text_system();
     let mut cx = HeadlessAppContext::with_platform(text_system, Arc::new(()), || {
         gpui_platform::current_headless_renderer()
     });
     cx.update(|cx| grid_gpui::init(theme, cx))?;
 
-    let (width, height) = page.size;
+    let (width, height) = if framed { (1120.0, 760.0) } else { page.size };
     let window = cx.open_window(size(px(width), px(height)), |window, cx| {
+        if framed {
+            return root(cx.new(|cx| Gallery::new(page, window, cx)), window, cx);
+        }
+
         let view = (page.view)(window, cx);
         let stage = cx.new(|_| Stage { view });
 

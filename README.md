@@ -14,6 +14,7 @@ A square, quiet design system: one core and three densities (Product `compact`, 
 | `packages/react/src/components/<Name>/` | One folder per component: `<Name>.ts`, `.css`, `preview.html` and `README.md`. The group of a component is the `@dsCard group` tag on line 1 of its preview. |
 | `packages/react/test/<suite>.test.js` | Browser tests, run by `scripts/check.py <suite>`. |
 | `packages/react/design/` | Sources of the Claude Design export only (`design-system.json`, `package-readme.md`). |
+| `examples/react/`, `examples/gpui/` | One component gallery per package with the same interface (see Commands). |
 | `templates/` | Full-page templates (login, dashboard, checkout...), not exported components. |
 | `pwa/` | Service worker, manifest, head snippet and the `grid-pwa` CLI. |
 | `agents/skill/grid-ui/` | The Agent Skill that tells an agent how to use Grid. |
@@ -22,7 +23,7 @@ A square, quiet design system: one core and three densities (Product `compact`, 
 | `packages/react/dist/` | Generated npm package (`@thoth-dev/grid-ds`), committed. `packages/react/dist/design/` is the generated Claude Design export and is left out of the package. |
 | `docs/adding-a-component.md` | Rules for adding a component. |
 | `docs/adding-a-gpui-component.md` | Rules for porting a component to the Rust crate. |
-| `docs/adr/` | Architecture decisions (package name and prefix, source layout, flat component folders, `createForm`, self-hosted fonts, TypeScript modules and tsdown, code style, `shared/` and `packages/`, the GPUI crate). |
+| `docs/adr/` | Architecture decisions (package name and prefix, source layout, flat component folders, `createForm`, self-hosted fonts, TypeScript modules and tsdown, code style, `shared/` and `packages/`, the GPUI crate, galleries and templates). |
 
 ## Commands
 
@@ -42,8 +43,11 @@ python3 -I scripts/check.py audio --theme dark --density compact   # one test su
 python3 -I scripts/visual.py update       # render every preview to tests/visual/ (the baseline); --comp A,B for some
 python3 -I scripts/visual.py check        # render to harness/visual/ and compare with the baseline, diffs in harness/visual/diff/
 python3 -I scripts/a11y.py                # axe-core on every preview, light and dark; exit 1 on serious or critical; --json FILE
+python3 -I scripts/gallery.py            # component lists of both galleries from the previews, and a check that both show the same components
 python3 -I scripts/site.py                # documentation site in harness/site/ (after the four build scripts); serve it with `python3 -m http.server -d harness/site`
 ```
+
+Galleries: `python3 -m http.server` from the repo root, then open `http://localhost:8000/examples/react/` (needs the build scripts above and the network for React from jsDelivr). For GPUI, `cd examples/gpui && cargo run`; `--page <name>` opens a page, `--dark` and `--density compact|comfortable` set the look, and `--shot <file.png>` writes a picture without a window (`--gallery` takes the whole window).
 
 `check.py` needs Google Chrome in `/Applications` and loads React 18 from jsDelivr, or React 19 from the npm registry with `--react 19`. Its output goes to `harness/` (ignored). "rendered nothing" for Progress and Skeleton is a known false positive.
 

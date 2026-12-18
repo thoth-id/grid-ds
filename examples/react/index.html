@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grid gallery</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../packages/react/dist/grid.css">
+<style>body{margin:0;background:var(--gds-bg);color:var(--gds-ink)}iframe{display:block;width:100%;height:100%;border:0}</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="../../packages/react/dist/design/components/bundle.js"></script>
+<script src="catalog.js"></script>
+<script>
+var G = window.Grid, h = React.createElement;
+var COMPONENTS = '../../packages/react/src/components/';
+var THEMES = [{value: 'light', label: 'Light'}, {value: 'dark', label: 'Dark'}];
+var DENSITIES = [{value: 'compact', label: 'Compact'}, {value: 'default', label: 'Default'}, {value: 'comfortable', label: 'Comfortable'}];
+var NAMES = window.GRID_GALLERY.map(function (c) { return c.name; });
+
+function absolute(path) {
+  return new URL(path, location.href).href;
+}
+
+function previewSource(name, theme, density) {
+  return fetch(COMPONENTS + name + '/preview.html').then(function (r) { return r.text(); }).then(function (src) {
+    var head = '<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">'
+      + '<link rel="stylesheet" href="' + absolute('../../packages/react/dist/grid.css') + '">'
+      + '<style>html{background:var(--gds-bg);color:var(--gds-ink)}</style>'
+      + '<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"><\/script>'
+      + '<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"><\/script>'
+      + '<script src="' + absolute('../../packages/react/dist/design/components/bundle.js') + '"><\/script>';
+    var attrs = ' data-gds-theme="' + theme + '"' + (density === 'default' ? '' : ' data-gds-density="' + density + '"');
+    return src.replace(/^\s*<!--.*?-->\s*/, '')
+      .replace(/<html[^>]*>/i, '<html' + attrs + '>')
+      .replace(/<meta charset="utf-8">/i, function (m) { return m + head; });
+  });
+}
+
+function setAttrs(el, theme, density) {
+  el.setAttribute('data-gds-theme', theme);
+  if (density === 'default') el.removeAttribute('data-gds-density');
+  else el.setAttribute('data-gds-density', density);
+}
+
+function Preview(props) {
+  var name = props.name, theme = props.theme, density = props.density;
+  var frame = React.useRef(null);
+  var state = React.useState('');
+  var srcdoc = state[0], setSrcdoc = state[1];
+  var latest = React.useRef({theme: theme, density: density});
+  latest.current = {theme: theme, density: density};
+
+  React.useEffect(function () {
+    var current = true;
+    previewSource(name, latest.current.theme, latest.current.density).then(function (doc) { if (current) setSrcdoc(doc); });
+    return function () { current = false; };
+  }, [name]);
+
+  React.useEffect(function () {
+    var doc = frame.current && frame.current.contentDocument;
+    if (doc && doc.documentElement) setAttrs(doc.documentElement, theme, density);
+  }, [theme, density]);
+
+  return h('iframe', {ref: frame, title: name, srcDoc: srcdoc});
+}
+
+function Gallery() {
+  var fromHash = decodeURIComponent(location.hash.slice(1));
+  var s = React.useState(NAMES.indexOf(fromHash) >= 0 ? fromHash : NAMES[0]);
+  var name = s[0], setName = s[1];
+  var q = React.useState('');
+  var query = q[0], setQuery = q[1];
+  var t = React.useState(document.documentElement.getAttribute('data-gds-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  var theme = t[0], setTheme = t[1];
+  var d = React.useState('default');
+  var density = d[0], setDensity = d[1];
+
+  React.useLayoutEffect(function () { setAttrs(document.documentElement, theme, density); }, [theme, density]);
+  React.useEffect(function () { document.title = name + ' - Grid gallery'; }, [name]);
+
+  var current = window.GRID_GALLERY.filter(function (c) { return c.name === name; })[0];
+  var needle = query.trim().toLowerCase();
+  var sections = [];
+  window.GRID_GALLERY.forEach(function (c) {
+    if (needle && c.name.toLowerCase().indexOf(needle) < 0) return;
+    var last = sections[sections.length - 1];
+    if (!last || last.label !== c.group) {
+      last = {label: c.group, items: []};
+      sections.push(last);
+    }
+    last.items.push({label: c.name, active: c.name === name, onClick: function () { location.hash = c.name; setName(c.name); }});
+  });
+
+  return h(G.AppShell, {
+    label: 'Components',
+    sections: sections,
+    breadcrumb: [{label: current.group}, {label: current.name}]
+  },
+    h(G.AppShell.Header, null,
+      h('div', {style: {display: 'flex', flexDirection: 'column', gap: 8, flex: 1}},
+        h('strong', null, 'Grid'),
+        h(G.Input.Search, {'aria-label': 'Search components', placeholder: 'Search components', value: query, onValueChange: setQuery}))),
+    h(G.AppShell.Actions, null,
+      h(G.SegmentedControl, {label: 'Theme', items: THEMES, value: theme, onValueChange: setTheme}),
+      h(G.SegmentedControl, {label: 'Density', items: DENSITIES, value: density, onValueChange: setDensity})),
+    h(G.AppShell.Content, null, h(Preview, {name: name, theme: theme, density: density})));
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(h(Gallery));
+</script>
+</body>
+</html>

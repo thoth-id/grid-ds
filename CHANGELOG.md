@@ -16,7 +16,17 @@ Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep
 
 ### Fixed
 
-- `grid-gpui`: a layer that is open when the window starts (`default_open`) shows the focus ring on its focused element before any input, like React. A mouse press or move hides it.
+- `Kanban` and `Sortable` no longer flicker while a card is dragged: the slide animation of the other cards restarted on every pointer move.
+- `Table` with a sticky header or `virtual` closes the frame with a bottom border, in React and `grid-gpui`, also when the last visible row is cut by the scroll area.
+- `Table` with a sticky header or `virtual`: the vertical scrollbar starts below the header row, like `grid-gpui`, instead of running beside it. With a mouse or trackpad it is a thin square custom bar (touch screens keep the native one).
+- `Pad` (React and `grid-gpui`): the focus ring is drawn outside the pad with a 2px gap, so it no longer collides with the progress bar of a playing pad.
+- `SendMatrix` (React and `grid-gpui`): a hidden column header keeps the icon and the show button on one line (hidden columns are 80px wide, was 48px).
+- `AppShell` (React and `grid-gpui`): the top bar search keeps its 360px width and its place next to the actions whatever the breadcrumb length; the breadcrumb takes the free space and cuts the current page with an ellipsis.
+- `AppBar` (React and `grid-gpui`) with `large`: the bar title appears exactly when the large title is covered by the bar, with no moment where both are out of view.
+- `InstallPrompt`: the share and add icons of the iPhone and iPad steps sit inline at the end of the step text.
+- `grid-gpui`: a layer that is open when the window starts (`default_open`) shows the focus ring on its focused element before any input, like React. Only a mouse press hides it, not a move, like `:focus-visible`.
+- `grid-gpui` `Carousel` glides between slides (300ms, no animation with reduced motion) like React's smooth scroll, and `Resizable` lines fade between their states over 120ms like the React handle.
+- `Resizable` and `InputSlider` (locked) no longer show the focus ring when a mouse press focuses them, in WebKit too; keyboard focus keeps the ring.
 - `List` rows with `icon` keep the icon in a 20px slot, so text lines up across rows.
 - A disabled `Accordion` item looks disabled.
 - A disabled `Transport` dims its time readout.

@@ -55,10 +55,16 @@ function AppBar(props: AppBarProps): ReactElement {
         return
       }
 
-      const largeBottom = largeElement.getBoundingClientRect().bottom
+      const titleElement = largeElement.querySelector('.gds-mob-large-title')
+
+      if (!titleElement) {
+        return
+      }
+
+      const titleBottom = titleElement.getBoundingClientRect().bottom
       const barBottom = barElement.getBoundingClientRect().bottom
 
-      setCollapsed(largeBottom <= barBottom + 8)
+      setCollapsed(titleBottom <= barBottom)
     }
 
     update()

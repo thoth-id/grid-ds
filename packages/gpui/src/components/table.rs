@@ -878,11 +878,14 @@ impl<T: 'static> RenderOnce for Table<T> {
                     .size_full(),
                 )
                 .child(scrollbar(&scroll, ScrollbarAxis::Vertical, cx))
+                .when(content > height, |body| body.child(bottom_line(colors.line)))
                 .into_any_element()
         } else {
             let lines: Vec<AnyElement> = (0..count).map(|shown| rows.draw(shown, window, cx)).collect();
 
             if is_sticky && let Some(height) = body_height {
+                let content = cell_height * count as f32;
+
                 div()
                     .relative()
                     .child(
@@ -894,6 +897,7 @@ impl<T: 'static> RenderOnce for Table<T> {
                             .children(lines),
                     )
                     .child(scrollbar(&vscroll, ScrollbarAxis::Vertical, cx))
+                    .when(content > height, |body| body.child(bottom_line(colors.line)))
                     .into_any_element()
             } else {
                 div().children(lines).into_any_element()
@@ -1603,4 +1607,9 @@ mod tests {
         assert_eq!(key_width("end", false, px(100.0), min, None), None);
         assert_eq!(key_width("a", false, px(100.0), min, max), None);
     }
+}
+
+/// Closes a clipped scroll area without taking height from its rows.
+fn bottom_line(color: gpui::Hsla) -> gpui::Div {
+    div().absolute().bottom_0().left_0().right_0().h(px(1.0)).bg(color)
 }

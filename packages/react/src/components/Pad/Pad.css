@@ -6,7 +6,7 @@
 .gds-pad{position:relative;display:flex;flex:1;flex-direction:column;justify-content:space-between;gap:var(--gds-space-4);box-sizing:border-box;min-width:0;min-height:88px;margin:0;padding:var(--gds-space-3) var(--gds-space-4);border:0;border-radius:var(--gds-radius-none);background:transparent;color:var(--gds-ink);font:400 var(--gds-fs)/20px var(--gds-font-sans);text-align:left;cursor:pointer;transition:background-color var(--gds-fast) var(--gds-ease)}
 .gds-pad:hover{background:var(--gds-surface-hover)}
 .gds-pad:active,.gds-pad.is-selected{background:var(--gds-surface-pressed)}
-.gds-pad:focus-visible{z-index:1;outline:2px solid var(--gds-focus);outline-offset:-2px}
+.gds-pad:focus-visible{z-index:3;outline:2px solid var(--gds-focus);outline-offset:2px}
 .gds-pad:disabled{opacity:.45;cursor:not-allowed}
 .gds-pad:disabled:hover{background:transparent}
 .gds-pad-top{display:flex;align-items:center;justify-content:space-between;gap:var(--gds-space-2);min-height:22px}

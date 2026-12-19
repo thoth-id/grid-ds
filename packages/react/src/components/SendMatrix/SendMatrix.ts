@@ -58,7 +58,7 @@ export interface SendMatrixProps {
 
 type SendMatrixVars = CSSProperties & Record<`--${string}`, string | number>
 
-const SEND_MATRIX_HIDDEN_WIDTH = 48
+const SEND_MATRIX_HIDDEN_WIDTH = 80
 
 const SEND_MATRIX_KNOB_WIDTH = 168
 

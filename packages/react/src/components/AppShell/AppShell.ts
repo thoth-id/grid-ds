@@ -218,7 +218,7 @@ function AppShell(props: AppShellProps): ReactElement {
           className: 'gds-shell-crumbs',
           items: breadcrumb
         }),
-        h('div', { className: 'gds-shell-search' }, search?.props.children),
+        search && h('div', { className: 'gds-shell-search' }, search.props.children),
         actions && h('div', { className: 'gds-shell-actions' }, actions.props.children)
       ),
       h('div', { className: 'gds-shell-body' },

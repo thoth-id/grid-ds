@@ -45,7 +45,7 @@ type RowActions = Box<dyn Fn(&str, &mut Window, &mut App) -> AnyElement>;
 /// What a compact horizontal fader takes besides its track: 7px each side, a 4px gap and the
 /// 60px readout.
 const FADER_CHROME: f32 = 78.0;
-const HIDDEN_WIDTH: f32 = 48.0;
+const HIDDEN_WIDTH: f32 = 80.0;
 const KNOB_WIDTH: f32 = 168.0;
 const FADER_WIDTH: f32 = 216.0;
 const ROW_HEAD_MIN: f32 = 208.0;
@@ -501,10 +501,9 @@ impl RenderOnce for SendMatrix {
             let head = cell_box(hidden, true);
 
             header = header.child(if hidden {
-                head.flex_col()
-                    .justify_center()
+                head.justify_center()
                     .px_0()
-                    .children(column.icon.map(|icon| div().text_color(colors.ink_muted).child(Icon::new(icon))))
+                    .children(column.icon.map(|icon| div().flex_none().text_color(colors.ink_muted).child(Icon::new(icon))))
                     .child(button)
             } else {
                 head.children(column.icon.map(|icon| div().flex_none().text_color(colors.ink_muted).child(Icon::new(icon))))

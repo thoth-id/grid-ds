@@ -8,6 +8,7 @@
 .gds-slider:focus-visible{outline:none}
 .gds-slider:focus-visible::-webkit-slider-thumb{outline:2px solid var(--gds-focus);outline-offset:2px}
 .gds-slider:focus-visible::-moz-range-thumb{outline:2px solid var(--gds-focus);outline-offset:2px}
+.gds-slider[data-pointer-focus]:focus-visible::-webkit-slider-thumb,.gds-slider[data-pointer-focus]:focus-visible::-moz-range-thumb{outline:none}
 .gds-slider:disabled{opacity:.45;cursor:not-allowed}
 .is-locked .gds-slider{cursor:default}
 .is-locked .gds-slider::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--gds-ink-muted) var(--gds-p),var(--gds-surface-pressed) var(--gds-p))}

@@ -24,6 +24,17 @@ var WEEK = [
   {id: 'e13', title: 'Team training', start: '2026-12-18', end: '2026-12-18', allDay: true},
   {id: 'e14', title: 'Beatriz Campos', start: '2026-12-19T09:00', end: '2026-12-19T10:00', resourceId: 'andre', location: 'Dr. André, room 2'}
 ];
+var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+function clock(iso) {
+  var t = iso.split('T')[1].split(':'), hour = +t[0];
+  return (hour % 12 || 12) + ':' + t[1] + (hour < 12 ? ' AM' : ' PM');
+}
+function when(iso) {
+  var d = iso.split('T')[0].split('-').map(Number);
+  var text = DAYS[new Date(d[0], d[1] - 1, d[2]).getDay()] + ' ' + d[2];
+  return iso.indexOf('T') < 0 ? text : text + ', ' + clock(iso);
+}
+function opened(ev) { return 'Opened: ' + ev.title + ', ' + when(ev.start); }
 function App() {
   var es = React.useState(WEEK), events = es[0], setEvents = es[1];
   var ls = React.useState('Click a free slot, drag to create, or move and resize an appointment.'), last = ls[0], setLast = ls[1];
@@ -33,16 +44,16 @@ function App() {
     h(G.WeekView, {
       events: events, date: '2026-12-16', now: '2026-12-16T10:20', weekStart: 1, startHour: 8, endHour: 19, slot: 30,
       workStart: 9, workEnd: 17, workDays: [1, 2, 3, 4, 5, 6],
-      onSlotClick: function (start) { setLast('slot ' + start); },
+      onSlotClick: function (start) { setLast('Free slot: ' + when(start)); },
       onCreate: function (start, end) {
-        setLast('create ' + start + ' ' + end);
+        setLast('New appointment: ' + when(start) + ' to ' + clock(end));
         setEvents(events.concat({id: 'n' + n.current++, title: 'New slot', start: start, end: end}));
       },
       onEventChange: function (ev, c) {
-        setLast('change ' + ev.id + ' ' + c.start + ' ' + c.end);
+        setLast('Moved ' + ev.title + ': ' + when(c.start) + ' to ' + clock(c.end));
         setEvents(events.map(function (x) { return x.id === ev.id ? Object.assign({}, x, {start: c.start, end: c.end}) : x; }));
       },
-      onSelect: function (ev) { setLast('open ' + ev.id); }
+      onSelect: function (ev) { setLast(opened(ev)); }
     })));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));

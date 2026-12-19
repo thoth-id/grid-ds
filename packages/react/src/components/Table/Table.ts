@@ -126,6 +126,58 @@ interface TableMetrics {
   viewportHeight: number
 }
 
+/** Custom scrollbars of a sticky table: the vertical track starts below the header row. A thumb of 0 is hidden. */
+interface TableBars {
+  top: number
+  yTrack: number
+  yThumb: number
+  yPos: number
+  xTrack: number
+  xThumb: number
+  xPos: number
+}
+
+interface TableBarDrag {
+  axis: 'x' | 'y'
+  pointer: number
+  scroll: number
+}
+
+const TABLE_BARS_OFF: TableBars = { top: 0, yTrack: 0, yThumb: 0, yPos: 0, xTrack: 0, xThumb: 0, xPos: 0 }
+const TABLE_BAR_SIZE = 8
+const TABLE_BAR_MIN_THUMB = 24
+
+function getTableBars(element: HTMLElement): TableBars {
+  const top = element.querySelector('thead')?.getBoundingClientRect().height ?? 0
+  const yRange = element.scrollHeight - element.clientHeight
+  const xRange = element.scrollWidth - element.clientWidth
+  const hasY = yRange > 1
+  const hasX = xRange > 1
+  const yTrack = Math.max(0, element.clientHeight - top - (hasX ? TABLE_BAR_SIZE : 0))
+  const xTrack = Math.max(0, element.clientWidth - (hasY ? TABLE_BAR_SIZE : 0))
+  const yThumb = hasY
+    ? Math.min(yTrack, Math.max(TABLE_BAR_MIN_THUMB, yTrack * (element.clientHeight - top) / (element.scrollHeight - top)))
+    : 0
+  const xThumb = hasX
+    ? Math.min(xTrack, Math.max(TABLE_BAR_MIN_THUMB, xTrack * element.clientWidth / element.scrollWidth))
+    : 0
+
+  return {
+    top: Math.round(top),
+    yTrack: Math.round(yTrack),
+    yThumb: Math.round(yThumb),
+    yPos: hasY ? Math.round((yTrack - yThumb) * element.scrollTop / yRange) : 0,
+    xTrack: Math.round(xTrack),
+    xThumb: Math.round(xThumb),
+    xPos: hasX ? Math.round((xTrack - xThumb) * element.scrollLeft / xRange) : 0
+  }
+}
+
+function isSameTableBars(a: TableBars, b: TableBars): boolean {
+  return a.top === b.top && a.yTrack === b.yTrack && a.yThumb === b.yThumb && a.yPos === b.yPos
+    && a.xTrack === b.xTrack && a.xThumb === b.xThumb && a.xPos === b.xPos
+}
+
 const TABLE_CONTEXT = React.createContext<TableContext | null>(null)
 
 const TABLE_ARIA_SORT: Record<TableSort['dir'], 'ascending' | 'descending'> = {
@@ -315,7 +367,9 @@ function Table<Row extends Record<string, unknown>>(
     rowHeight: 36,
     viewportHeight: TABLE_VIEWPORT_HEIGHT
   })
+  const [bars, setBars] = useState<TableBars>(TABLE_BARS_OFF)
   const selectAllRef = useRef<HTMLInputElement>(null)
+  const barDragRef = useRef<TableBarDrag | null>(null)
   const wrapperRef = useRef<HTMLDivElement>(null)
   const dragRef = useRef<TableDrag | null>(null)
   const pendingFocusRef = useRef<number | null>(null)
@@ -620,6 +674,134 @@ function Table<Row extends Record<string, unknown>>(
     }
   }, [isVirtual])
 
+  function readBars(): void {
+    const element = wrapperRef.current
+
+    if (!isSticky || !element) {
+      return
+    }
+
+    const next = getTableBars(element)
+
+    setBars((current) => isSameTableBars(current, next) ? current : next)
+  }
+
+  useIsoLayoutEffect(readBars)
+
+  useEffect(() => {
+    const element = wrapperRef.current
+    const table = element?.querySelector('table')
+
+    if (!isSticky || !element || !table || typeof ResizeObserver === 'undefined') {
+      return
+    }
+
+    const observer = new ResizeObserver(readBars)
+
+    observer.observe(element)
+    observer.observe(table)
+
+    return () => {
+      observer.disconnect()
+    }
+  }, [isSticky])
+
+  function onBarTrackDown(event: ReactPointerEvent<HTMLElement>, axis: 'x' | 'y'): void {
+    const element = wrapperRef.current
+
+    if (event.button !== 0 || event.target !== event.currentTarget || !element) {
+      return
+    }
+
+    const box = event.currentTarget.getBoundingClientRect()
+    const isY = axis === 'y'
+    const offset = isY ? event.clientY - box.top : event.clientX - box.left
+    const thumb = isY ? bars.yPos : bars.xPos
+    const direction = offset < thumb ? -1 : 1
+
+    if (isY) {
+      element.scrollTop += direction * (element.clientHeight - bars.top)
+    } else {
+      element.scrollLeft += direction * element.clientWidth
+    }
+  }
+
+  function onBarThumbDown(event: ReactPointerEvent<HTMLElement>, axis: 'x' | 'y'): void {
+    const element = wrapperRef.current
+
+    if (event.button !== 0 || !element) {
+      return
+    }
+
+    event.preventDefault()
+    event.currentTarget.setPointerCapture(event.pointerId)
+    barDragRef.current = {
+      axis,
+      pointer: axis === 'y' ? event.clientY : event.clientX,
+      scroll: axis === 'y' ? element.scrollTop : element.scrollLeft
+    }
+  }
+
+  function onBarThumbMove(event: ReactPointerEvent<HTMLElement>): void {
+    const element = wrapperRef.current
+    const drag = barDragRef.current
+
+    if (!drag || !element) {
+      return
+    }
+
+    const isY = drag.axis === 'y'
+    const free = isY ? bars.yTrack - bars.yThumb : bars.xTrack - bars.xThumb
+    const range = isY
+      ? element.scrollHeight - element.clientHeight
+      : element.scrollWidth - element.clientWidth
+    const delta = (isY ? event.clientY : event.clientX) - drag.pointer
+
+    if (free <= 0) {
+      return
+    }
+
+    if (isY) {
+      element.scrollTop = drag.scroll + delta * range / free
+    } else {
+      element.scrollLeft = drag.scroll + delta * range / free
+    }
+  }
+
+  function onBarThumbUp(): void {
+    barDragRef.current = null
+  }
+
+  function renderBar(axis: 'x' | 'y'): ReactElement | null {
+    const isY = axis === 'y'
+    const thumb = isY ? bars.yThumb : bars.xThumb
+
+    if (thumb === 0) {
+      return null
+    }
+
+    const pos = isY ? bars.yPos : bars.xPos
+    const track = isY ? bars.yTrack : bars.xTrack
+
+    return h('div', {
+      'aria-hidden': true,
+      className: cx('gds-table-bar', isY ? 'is-y' : 'is-x'),
+      style: isY ? { top: bars.top, height: track } : { width: track },
+      onPointerDown: (event: ReactPointerEvent<HTMLElement>) => onBarTrackDown(event, axis)
+    },
+      h('div', {
+        className: 'gds-table-thumb',
+        style: isY
+          ? { height: thumb, transform: `translateY(${pos}px)` }
+          : { width: thumb, transform: `translateX(${pos}px)` },
+        onPointerDown: (event: ReactPointerEvent<HTMLElement>) => onBarThumbDown(event, axis),
+        onPointerMove: onBarThumbMove,
+        onPointerUp: onBarThumbUp,
+        onPointerCancel: onBarThumbUp
+      })
+    )
+  }
+
   useEffect(() => {
     const target = pendingFocusRef.current
 
@@ -646,6 +828,8 @@ function Table<Row extends Record<string, unknown>>(
   })
 
   function onScroll(event: UIEvent<HTMLDivElement>): void {
+    readBars()
+
     if (!isVirtual) {
       return
     }
@@ -935,7 +1119,7 @@ function Table<Row extends Record<string, unknown>>(
     role: isRegion ? 'region' : undefined,
     style: scrollMaxHeight !== undefined ? { maxHeight: scrollMaxHeight } : undefined,
     tabIndex: isFocusable ? 0 : undefined,
-    onScroll: isVirtual ? onScroll : undefined
+    onScroll: isSticky ? onScroll : undefined
   },
     h('table', {
       'aria-rowcount': hasVirtualRows ? rowCount + 1 : undefined,
@@ -973,16 +1157,20 @@ function Table<Row extends Record<string, unknown>>(
     )
   )
 
+  const frame = isSticky
+    ? h('div', { className: 'gds-table-frame' }, grid, renderBar('y'), renderBar('x'))
+    : grid
+
   if (toolbarNode) {
     return h(TABLE_CONTEXT.Provider, { value: context },
       h('div', { className: cx('gds-table-box', className) },
         toolbarNode,
-        grid
+        frame
       )
     )
   }
 
-  return grid
+  return frame
 }
 
 function TableToolbar(props: TableToolbarProps): ReactElement {

@@ -23,6 +23,18 @@ var PROS = [
   {id: 'andre', name: 'Dr. André Souza', sub: 'General practice'},
   {id: 'marina', name: 'Marina Alves', sub: 'Physiotherapy'}
 ];
+var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+function clock(iso) {
+  var t = iso.split('T')[1].split(':'), hour = +t[0];
+  return (hour % 12 || 12) + ':' + t[1] + (hour < 12 ? ' AM' : ' PM');
+}
+function when(iso) {
+  var d = iso.split('T')[0].split('-').map(Number);
+  var text = DAYS[new Date(d[0], d[1] - 1, d[2]).getDay()] + ' ' + d[2];
+  return iso.indexOf('T') < 0 ? text : text + ', ' + clock(iso);
+}
+function opened(ev) { return 'Opened: ' + ev.title + ', ' + when(ev.start); }
+function who(id) { return PROS.filter(function (p) { return p.id === id; })[0].name; }
 function App() {
   var es = React.useState(DAY), events = es[0], setEvents = es[1];
   var ls = React.useState('Drag an appointment to another professional or time.'), last = ls[0], setLast = ls[1];
@@ -30,13 +42,13 @@ function App() {
     h('p', {className: 'code', id: 'last'}, last),
     h(G.DayView, {
       events: events, resources: PROS, date: '2026-12-16', now: '2026-12-16T10:20', startHour: 9, endHour: 15, slot: 15, workStart: 9, workEnd: 13,
-      onSlotClick: function (start, rid) { setLast('slot ' + start + ' ' + rid); },
-      onCreate: function (start, end, rid) { setLast('create ' + start + ' ' + end + ' ' + rid); },
+      onSlotClick: function (start, rid) { setLast('Free slot: ' + when(start) + ', ' + who(rid)); },
+      onCreate: function (start, end, rid) { setLast('New appointment: ' + when(start) + ' to ' + clock(end) + ', ' + who(rid)); },
       onEventChange: function (ev, c) {
-        setLast('change ' + ev.id + ' ' + c.start + ' ' + c.end + ' ' + c.resourceId);
+        setLast('Moved ' + ev.title + ': ' + when(c.start) + ' to ' + clock(c.end) + ', ' + who(c.resourceId));
         setEvents(events.map(function (x) { return x.id === ev.id ? Object.assign({}, x, {start: c.start, end: c.end, resourceId: c.resourceId}) : x; }));
       },
-      onSelect: function (ev) { setLast('open ' + ev.id); }
+      onSelect: function (ev) { setLast(opened(ev)); }
     })));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));

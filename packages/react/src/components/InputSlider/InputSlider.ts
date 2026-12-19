@@ -1,4 +1,5 @@
 import { Input } from '../Input/Input'
+import { focusFromPointer } from '../../shared/focus'
 import { useControlled } from '../../shared/hooks'
 import { inputAttrs, inputCall, inputChain, inputField, inputId, inputLockKeys, inputWrap } from '../../shared/input'
 import type { InputBaseProps, InputTextNative, InputComponent } from '../../shared/input'
@@ -95,7 +96,7 @@ function InputSliderField(
 
     if (!event.defaultPrevented && locked) {
       event.preventDefault()
-      event.currentTarget.focus()
+      focusFromPointer(event.currentTarget)
     }
   }
 

@@ -2,7 +2,7 @@ use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
     AnyElement, App, Bounds, Div, Element, ElementId, FontFeatures, Global, GlobalElementId, Hsla,
-    DispatchPhase, InspectorElementId, IntoElement, LayoutId, MouseDownEvent, MouseMoveEvent,
+    DispatchPhase, InspectorElementId, IntoElement, LayoutId, MouseDownEvent,
     PathBuilder, Pixels, Window, WindowId, canvas, div, point, prelude::*, px,
 };
 use gpui_base::{POPUP_PRIORITY, Scrollbar, ScrollbarAxis, ScrollbarHandle, ScrollbarMode};
@@ -35,8 +35,8 @@ impl Global for PointerSeen {}
 
 /// Whether a focused control shows its focus ring. GPUI starts a window in mouse mode, so a layer
 /// that is open at the start would show no ring until the first key press. Browsers show the ring
-/// for focus moved by script before any pointer input, so until the window gets a mouse move or
-/// press this is true too. It needs [`pointer_tracker`] in the window, which the toaster adds.
+/// for focus moved by script before any pointer input, and a mouse move does not hide it, so until
+/// the window gets a mouse press this is true too. It needs [`pointer_tracker`] in the window, which the toaster adds.
 pub fn keyboard_focus(window: &Window, cx: &App) -> bool {
     window.last_input_was_keyboard()
         || !cx
@@ -44,7 +44,7 @@ pub fn keyboard_focus(window: &Window, cx: &App) -> bool {
             .is_some_and(|seen| seen.0.contains(&window.window_handle().window_id()))
 }
 
-/// Records the first mouse move or press of the window for [`keyboard_focus`]. It sends no input
+/// Records the first mouse press of the window for [`keyboard_focus`]. It sends no input
 /// event: it only listens. Add it once per window, like [`after_draw`].
 pub(crate) fn pointer_tracker() -> impl IntoElement {
     canvas(
@@ -54,9 +54,6 @@ pub(crate) fn pointer_tracker() -> impl IntoElement {
             if cx.default_global::<PointerSeen>().0.contains(&id) {
                 return;
             }
-            window.on_mouse_event(move |_: &MouseMoveEvent, phase, window, cx| {
-                mark_pointer_seen(id, phase, window, cx);
-            });
             window.on_mouse_event(move |_: &MouseDownEvent, phase, window, cx| {
                 mark_pointer_seen(id, phase, window, cx);
             });

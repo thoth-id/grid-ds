@@ -1,5 +1,5 @@
 use gpui::{
-    AppContext, Context, FocusHandle, IntoElement, KeyUpEvent, Keystroke, Modifiers, Render, TestAppContext,
+    AppContext, Context, FocusHandle, IntoElement, KeyUpEvent, Keystroke, Modifiers, MouseButton, Render, TestAppContext,
     VisualTestContext, Window, div, point, prelude::*, px,
 };
 use gpui_base::Root;
@@ -342,7 +342,7 @@ impl Render for Listening {
 }
 
 #[gpui::test]
-fn the_focus_ring_shows_until_the_first_mouse_input_without_sending_keys(cx: &mut TestAppContext) {
+fn the_focus_ring_shows_until_the_first_mouse_press_without_sending_keys(cx: &mut TestAppContext) {
     cx.update(|cx| {
         grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
     });
@@ -361,7 +361,11 @@ fn the_focus_ring_shows_until_the_first_mouse_input_without_sending_keys(cx: &mu
 
     cx.simulate_mouse_move(point(px(5.0), px(5.0)), None, Modifiers::default());
     settle(cx);
-    assert!(!ring.get(), "a mouse move hides it, like GPUI's own rule");
+    assert!(ring.get(), "a mouse move keeps it, like :focus-visible");
+
+    cx.simulate_mouse_down(point(px(5.0), px(5.0)), MouseButton::Left, Modifiers::default());
+    settle(cx);
+    assert!(!ring.get(), "a mouse press hides it");
     assert_eq!(keys.get(), 0);
 
     press(cx, "tab");

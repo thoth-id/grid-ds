@@ -22,7 +22,22 @@
 .gds-table--sticky th{position:sticky;top:0;z-index:2;border-top-width:1px}
 .gds-table--sticky th:first-child,.gds-table--sticky td:first-child{border-left-width:1px}
 .gds-table--virtual th,.gds-table--virtual td{box-sizing:border-box}
+.gds-table-wrap.gds-scroll{border-bottom:1px solid var(--gds-line)}
+.gds-table--sticky tbody tr:last-child td{border-bottom-width:0}
 .gds-table--virtual tbody tr:focus-visible{outline:2px solid var(--gds-focus);outline-offset:-2px}
+.gds-table-frame{position:relative;min-width:0}
+.gds-table-bar{display:none;position:absolute;z-index:3;touch-action:none}
+.gds-table-bar.is-y{right:0;width:8px}
+.gds-table-bar.is-x{bottom:1px;left:0;height:8px}
+.gds-table-thumb{position:absolute;background:var(--gds-line-strong)}
+.gds-table-bar.is-y .gds-table-thumb{top:0;right:1px;left:1px}
+.gds-table-bar.is-x .gds-table-thumb{top:1px;bottom:1px;left:0}
+.gds-table-thumb:hover{background:var(--gds-ink-muted)}
+@media (pointer:fine){
+.gds-table-frame>.gds-table-wrap.gds-scroll{scrollbar-width:none}
+.gds-table-frame>.gds-table-wrap.gds-scroll::-webkit-scrollbar{display:none}
+.gds-table-bar{display:block}
+}
 .gds-table-wrap:focus-visible{outline:2px solid var(--gds-focus);outline-offset:-2px}
 .gds-col-resize{position:absolute;top:0;right:0;bottom:0;width:9px;cursor:col-resize;touch-action:none;user-select:none}
 .gds-col-resize::after{content:"";position:absolute;top:0;right:0;bottom:0;width:2px;background:transparent;transition:background-color var(--gds-fast) var(--gds-ease)}

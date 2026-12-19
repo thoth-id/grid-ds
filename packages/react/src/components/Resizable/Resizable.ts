@@ -1,5 +1,6 @@
 import { resizableInit, resizableRange, resizableSplit } from '../../../../web/src/layout'
 import { cx } from '../../../../web/src/utils'
+import { focusFromPointer } from '../../shared/focus'
 import { useControlled } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { React, h, useId, useRef, useState } from '../../shared/react'
@@ -136,7 +137,7 @@ function Resizable(props: ResizableProps): ReactElement {
     const size = isVertical ? rect.height : rect.width
     const available = Math.max(1, size - 2 - (panels.length - 1))
 
-    event.currentTarget.focus()
+    focusFromPointer(event.currentTarget)
     dragRef.current = {
       available,
       base: sizes.slice(),

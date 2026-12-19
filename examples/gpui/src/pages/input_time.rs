@@ -46,6 +46,7 @@ impl Render for Page {
                 column().child(
                     InputTime::new("start")
                         .label("Start time")
+                        .hint("Business hours only, 08:00 to 18:00, in 15-minute steps.")
                         .step(15)
                         .min(time(8, 0))
                         .max(time(18, 0))
@@ -59,7 +60,7 @@ impl Render for Page {
                     .child(
                         InputTime::new("end")
                             .label("End time")
-                            .hint("Business hours only.")
+                            .hint("Business hours only, 08:00 to 18:00.")
                             .min(time(8, 0))
                             .max(time(18, 0))
                             .value(self.end)

@@ -7,15 +7,32 @@ use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
     AnyElement, App, DefiniteLength, ElementId, IntoElement, ParentElement, Pixels, RenderOnce,
-    Role, ScrollHandle, SharedString, Window, div, point, prelude::*, px, relative,
+    Role, ScrollHandle, SharedString, Window, div, ease_in_out, point, prelude::*, px, relative,
 };
+use std::cell::Cell;
+use std::rc::Rc;
+use std::time::{Duration, Instant};
+
+/// The browser's smooth scroll, which React asks for, has no CSS duration. This is about what
+/// Chrome and Safari take for one slide.
+const GLIDE: Duration = Duration::from_millis(300);
+
+/// A scroll that is under way: the offset it started at, the one it ends at, and when it began.
+#[derive(Clone, Copy)]
+struct Glide {
+    from: Pixels,
+    to: Pixels,
+    start: Instant,
+}
+
+type Gliding = Rc<Cell<Option<Glide>>>;
 
 /// A row of slides that scrolls sideways one slide at a time, with joined previous and next
 /// buttons under it. Each child is a slide. Focus the track and press the left and right arrows,
 /// or use the buttons.
 ///
-/// It moves by whole slides: there is no smooth scrolling and a wheel or trackpad scroll does not
-/// snap to a slide.
+/// It moves by whole slides, gliding to the next one unless the system asks for reduced motion.
+/// A wheel or trackpad scroll does not snap to a slide.
 #[derive(IntoElement)]
 pub struct Carousel {
     id: ElementId,
@@ -52,19 +69,55 @@ impl ParentElement for Carousel {
     }
 }
 
-/// Moves `scroll` by `direction` slides, snapping to the slide it ends on.
-fn step(scroll: &ScrollHandle, slide: Pixels, direction: isize, window: &mut Window) {
+/// Moves `scroll` by `direction` slides, ending on a slide. A step during a glide goes on from
+/// where that glide ends.
+fn step(
+    scroll: &ScrollHandle,
+    gliding: &Gliding,
+    slide: Pixels,
+    direction: isize,
+    window: &mut Window,
+    cx: &App,
+) {
     if slide <= px(0.0) {
         return;
     }
 
     let offset = scroll.offset();
-    let current = (-f32::from(offset.x) / f32::from(slide)).round() as isize;
+    let base = gliding.get().map_or(offset.x, |glide| glide.to);
+    let current = (-f32::from(base) / f32::from(slide)).round() as isize;
     let target = (current + direction).max(0);
     let x = (-(slide * target as f32)).max(-scroll.max_offset().x);
 
-    scroll.set_offset(point(x, offset.y));
+    if cx.reduce_motion() {
+        gliding.set(None);
+        scroll.set_offset(point(x, offset.y));
+    } else {
+        gliding.set(Some(Glide {
+            from: offset.x,
+            to: x,
+            start: Instant::now(),
+        }));
+    }
+
     window.refresh();
+}
+
+/// Moves the scroll along its glide for this frame, and asks for the next one until it ends.
+fn glide(scroll: &ScrollHandle, gliding: &Gliding, window: &mut Window) {
+    let Some(glide) = gliding.get() else {
+        return;
+    };
+    let time = (glide.start.elapsed().as_secs_f32() / GLIDE.as_secs_f32()).min(1.0);
+    let x = glide.from + (glide.to - glide.from) * ease_in_out(time);
+
+    scroll.set_offset(point(x, scroll.offset().y));
+
+    if time < 1.0 {
+        window.request_animation_frame();
+    } else {
+        gliding.set(None);
+    }
 }
 
 impl RenderOnce for Carousel {
@@ -77,6 +130,11 @@ impl RenderOnce for Carousel {
             .use_keyed_state((self.id.clone(), "focus"), cx, |_, cx| cx.focus_handle())
             .read(cx)
             .clone();
+        let gliding: Gliding = window
+            .use_keyed_state((self.id.clone(), "glide"), cx, |_, _| Rc::new(Cell::new(None)))
+            .read(cx)
+            .clone();
+        glide(&scroll, &gliding, window);
         let colors = cx.theme().colors.clone();
         let shows_focus = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
         let count = self.slides.len();
@@ -110,12 +168,12 @@ impl RenderOnce for Carousel {
             .collect();
 
         let button = |name: &'static str, label: SharedString, icon: IconName, direction: isize| {
-            let scroll = scroll.clone();
+            let (scroll, gliding) = (scroll.clone(), gliding.clone());
 
             IconButton::new((self.id.clone(), name), label, icon)
-                .on_click(move |_, window, _| step(&scroll, slide, direction, window))
+                .on_click(move |_, window, cx| step(&scroll, &gliding, slide, direction, window, cx))
         };
-        let key_scroll = scroll.clone();
+        let (key_scroll, key_gliding) = (scroll.clone(), gliding.clone());
 
         div()
             .id(self.id.clone())
@@ -140,7 +198,7 @@ impl RenderOnce for Carousel {
                             _ => return,
                         };
 
-                        step(&key_scroll, slide, direction, window);
+                        step(&key_scroll, &key_gliding, slide, direction, window, cx);
                         cx.stop_propagation();
                     })
                     .children(slides),

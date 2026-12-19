@@ -55,7 +55,7 @@ shell_part!(
     Footer
 );
 shell_part!(
-    /// A field in the top bar, such as a search input. It takes the free width up to 360px.
+    /// A field in the top bar, such as a search input. It is 360px wide, anchored to the right, and shrinks to 160px before the breadcrumb is cut.
     AppShellSearch,
     Search
 );
@@ -344,7 +344,7 @@ impl RenderOnce for AppShell {
         });
         let crumbs = (!is_narrow && !self.breadcrumb.is_empty()).then(|| {
             self.breadcrumb.into_iter().fold(
-                Breadcrumb::new((self.id.clone(), "crumbs")),
+                Breadcrumb::new((self.id.clone(), "crumbs")).single_line(),
                 |crumbs, item| crumbs.item(item),
             )
         });
@@ -360,20 +360,24 @@ impl RenderOnce for AppShell {
             .border_b_1()
             .border_color(colors.line)
             .children(bar_button)
-            .children(crumbs.map(|crumbs| div().flex_none().child(crumbs)))
-            .child(
+            .children(crumbs.map(|crumbs| div().flex().flex_1().flex_basis(px(0.0)).min_w_0().child(crumbs)))
+            .when(!self.search.is_empty(), |bar| {
+                bar.child(
                 div()
-                    .flex_1()
                     .min_w_0()
-                    .when(!is_narrow, |search| search.max_w(px(360.0)))
+                    .when(is_narrow, |search| search.flex_1())
+                    .when(!is_narrow, |search| {
+                        search.flex_shrink_1().w(px(360.0)).min_w(px(160.0)).ml_auto()
+                    })
                     .children(self.search),
-            )
+                )
+            })
             .child(
                 div()
                     .flex()
                     .items_center()
                     .gap(tokens::SPACE_2)
-                    .ml_auto()
+                    .when(is_narrow, |actions| actions.ml_auto())
                     .children(self.actions),
             );
 

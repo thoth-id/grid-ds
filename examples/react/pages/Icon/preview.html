@@ -2,14 +2,42 @@
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>Icon</title>
-<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}</style>
+<style>body{margin:0;padding:16px}.col{display:flex;flex-direction:column;gap:12px}.search{width:280px;max-width:100%}.code{margin:0;font:12px var(--gds-font-mono);color:var(--gds-ink-muted)}.row{display:flex;flex-wrap:wrap;gap:4px;align-items:center}</style>
 </head>
 <body>
 <div id="root"></div>
 <script>
 var G = window.Grid, h = React.createElement;
-ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'},
-  G.iconNames.slice().sort().map(function (name) { return h(G.Icon, {key: name, name: name, size: 20}); })));
+var NAMES = G.iconNames.slice().sort();
+function copy(name) {
+  if (navigator.clipboard) return navigator.clipboard.writeText(name);
+  var box = document.createElement('textarea');
+  box.value = name;
+  document.body.appendChild(box);
+  box.select();
+  document.execCommand('copy');
+  box.remove();
+  return Promise.resolve();
+}
+function Demo() {
+  var q = React.useState(''), query = q[0], setQuery = q[1];
+  var s = React.useState('Click an icon to copy its name.'), status = s[0], setStatus = s[1];
+  var needle = query.trim().toLowerCase();
+  var shown = NAMES.filter(function (name) { return name.toLowerCase().indexOf(needle) >= 0; });
+  return h('div', {className: 'col'},
+    h('div', {className: 'col'},
+      h('div', {className: 'search'}, h(G.Input.Search, {'aria-label': 'Filter icons', placeholder: 'Filter icons', value: query, onValueChange: setQuery})),
+      h('p', {className: 'code'}, status)),
+    shown.length === 0
+      ? h(G.EmptyState, null, h(G.EmptyState.Title, null, 'No icons match'))
+      : h('div', {className: 'row'}, shown.map(function (name) {
+        return h(G.Tooltip, {key: name, content: name},
+          h(G.IconButton, {icon: name, variant: 'ghost', 'aria-label': 'Copy ' + name, onClick: function () {
+            copy(name).then(function () { setStatus('Copied: ' + name); });
+          }}));
+      })));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
 </script>
 </body>
 </html>

@@ -185,3 +185,32 @@ window.__tests['holdbutton'] = async function () {
   [m3, m4].forEach(function (x) { x.root.unmount(); x.box.remove(); });
   return out;
 };
+
+// Repeated pointermoves inside the same drop slot must not restart the items' slide animation.
+window.__tests['sortabledragstable'] = async function () {
+  var w = frame('Sortable'), d = w.document, wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms || 60); }); };
+  function ptr(type, x, y, t) {
+    (t || w).dispatchEvent(new w.PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', button: 0, clientX: x, clientY: y }));
+  }
+  var items = d.querySelector('.gds-sortable').querySelectorAll('.gds-sortable-item');
+  var el = items[0], b = el.getBoundingClientRect(), to = items[2].getBoundingClientRect();
+  var handle = el.querySelector('.gds-sort-handle') || el;
+  var writes = 0;
+  var observer = new w.MutationObserver(function (list) { writes += list.filter(function (m) { return !m.target.closest('.gds-sort-ghost'); }).length; });
+  observer.observe(d.querySelector('.gds-sortable'), { attributes: true, attributeFilter: ['style'], subtree: true });
+  ptr('pointerdown', b.left + 20, b.top + 10, handle);
+  ptr('pointermove', b.left + 20, b.top + 30);
+  await wait();
+  ptr('pointermove', to.left + 20, to.top + to.height / 2);
+  await wait(30);
+  writes = 0;
+  for (var i = 0; i < 10; i++) {
+    ptr('pointermove', to.left + 20 + i, to.top + to.height / 2);
+    await wait(20);
+  }
+  observer.disconnect();
+  ptr('pointerup', to.left + 20, to.top + to.height / 2);
+  await wait(250);
+  if (writes) { throw new Error('items were re-animated ' + writes + ' times while the drop slot did not change'); }
+  return { sameSlotStyleWrites: writes };
+};

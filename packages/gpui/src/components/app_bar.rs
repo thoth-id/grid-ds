@@ -21,9 +21,9 @@ const MAX_ACTIONS: usize = 2;
 
 const LARGE_TITLE_HEIGHT: f32 = 64.0;
 
-/// How far the large title scrolls before the bar shows its own: the title is out of view when
-/// its bottom is 8px under the bar.
-const COLLAPSE_AT: f32 = LARGE_TITLE_HEIGHT - 8.0;
+/// How far the large title scrolls before the bar shows its own: the text spans 8px of padding
+/// plus its 40px line, so it is covered by the bar exactly at 48px.
+const COLLAPSE_AT: f32 = 8.0 + 40.0;
 
 /// Whether the bar shows its own title: always without a large one, and after the large one has
 /// scrolled out of view with it.

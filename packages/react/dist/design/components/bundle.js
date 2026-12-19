@@ -5565,9 +5565,11 @@
 				const largeElement = largeRef.current;
 				const barElement = barRef.current;
 				if (!largeElement || !barElement) return;
-				const largeBottom = largeElement.getBoundingClientRect().bottom;
+				const titleElement = largeElement.querySelector(".gds-mob-large-title");
+				if (!titleElement) return;
+				const titleBottom = titleElement.getBoundingClientRect().bottom;
 				const barBottom = barElement.getBoundingClientRect().bottom;
-				setCollapsed(largeBottom <= barBottom + 8);
+				setCollapsed(titleBottom <= barBottom);
 			}
 			update();
 			target.addEventListener("scroll", update, { passive: true });
@@ -5778,7 +5780,7 @@
 		}), breadcrumb && h(Breadcrumb, {
 			className: "gds-shell-crumbs",
 			items: breadcrumb
-		}), h("div", { className: "gds-shell-search" }, search === null || search === void 0 ? void 0 : search.props.children), actions && h("div", { className: "gds-shell-actions" }, actions.props.children)), h("div", { className: "gds-shell-body" }, h(MainIdContext.Provider, { value: mainId }, content), aside && h("aside", {
+		}), search && h("div", { className: "gds-shell-search" }, search.props.children), actions && h("div", { className: "gds-shell-actions" }, actions.props.children)), h("div", { className: "gds-shell-body" }, h(MainIdContext.Provider, { value: mainId }, content), aside && h("aside", {
 			"aria-label": aside.props.label || t("appShell.aside"),
 			className: cx("gds-shell-aside gds-scroll", aside.props.className)
 		}, aside.props.children)), tabBar && h("div", { className: "gds-shell-tabs" }, tabBar.props.children)));
@@ -12812,6 +12814,27 @@
 		pick: true
 	});
 	Input.Select = InputSelect;
+	// packages/react/src/shared/focus.ts
+	const POINTER_FOCUS_ATTRIBUTE = "data-pointer-focus";
+	/**
+	* Focuses an element from a pointer handler without the focus ring. WebKit matches `:focus-visible`
+	* after a script focus even when the mouse caused it. Where `focusVisible` is unsupported the
+	* element gets `data-pointer-focus` until it blurs or gets a key press, and the CSS of each
+	* caller turns its ring off for `[data-pointer-focus]:focus-visible`.
+	*/
+	function focusFromPointer(element) {
+		if (!element.hasAttribute(POINTER_FOCUS_ATTRIBUTE)) {
+			const clear = () => {
+				element.removeAttribute(POINTER_FOCUS_ATTRIBUTE);
+				element.removeEventListener("blur", clear);
+				element.removeEventListener("keydown", clear);
+			};
+			element.setAttribute(POINTER_FOCUS_ATTRIBUTE, "");
+			element.addEventListener("blur", clear);
+			element.addEventListener("keydown", clear);
+		}
+		element.focus({ focusVisible: false });
+	}
 	// packages/react/src/components/InputSlider/InputSlider.ts
 	function getInputSliderEmpty(props) {
 		var _props$min;
@@ -12848,7 +12871,7 @@
 			onNativeMouseDown === null || onNativeMouseDown === void 0 || onNativeMouseDown(event);
 			if (!event.defaultPrevented && locked) {
 				event.preventDefault();
-				event.currentTarget.focus();
+				focusFromPointer(event.currentTarget);
 			}
 		}
 		function onKeyDown(event) {
@@ -13263,6 +13286,33 @@
 		}
 		return rows;
 	}
+	// packages/react/src/shared/flip.ts
+	function getFlipPoint(element, box) {
+		const slide = getFlipSlide(element);
+		return {
+			x: box.left - slide.x,
+			y: box.top - slide.y
+		};
+	}
+	function getFlipSlide(element) {
+		const matrix = new DOMMatrixReadOnly(getComputedStyle(element).transform);
+		return {
+			x: matrix.e,
+			y: matrix.f
+		};
+	}
+	function playFlip(element, previous, next) {
+		const slide = getFlipSlide(element);
+		const deltaX = previous.x - next.x;
+		const deltaY = previous.y - next.y;
+		if (!deltaX && !deltaY) return false;
+		element.style.transition = "none";
+		element.style.transform = "translate(" + (deltaX + slide.x) + "px," + (deltaY + slide.y) + "px)";
+		element.getBoundingClientRect();
+		element.style.transition = "transform 150ms cubic-bezier(.2,0,0,1)";
+		element.style.transform = "";
+		return true;
+	}
 	// packages/react/src/components/Kanban/Kanban.ts
 	const KANBAN_ZONE = 48;
 	function getKanbanRamp(depth) {
@@ -13311,20 +13361,14 @@
 			for (const [id, element] of Object.entries(itemRefs.current)) {
 				const box = element.getBoundingClientRect();
 				const isDragged = Boolean(drag && !drag.isKeyboard && String(drag.id) === id);
+				const point = getFlipPoint(element, box);
 				next[id] = {
-					x: box.left - boardBox.left + board.scrollLeft,
-					y: box.top + scrollY
+					x: point.x - boardBox.left + board.scrollLeft,
+					y: point.y + scrollY
 				};
 				const previousPoint = previousRef.current[id];
 				if (!previousPoint || isReduced || isDragged) continue;
-				const deltaX = previousPoint.x - next[id].x;
-				const deltaY = previousPoint.y - next[id].y;
-				if (!deltaX && !deltaY) continue;
-				element.style.transition = "none";
-				element.style.transform = "translate(" + deltaX + "px," + deltaY + "px)";
-				element.getBoundingClientRect();
-				element.style.transition = "transform 150ms cubic-bezier(.2,0,0,1)";
-				element.style.transform = "";
+				playFlip(element, previousPoint, next[id]);
 			}
 			previousRef.current = next;
 			if (focusIdRef.current !== null) {
@@ -16369,7 +16413,7 @@
 			} catch (_unused) {}
 			const size = isVertical ? rect.height : rect.width;
 			const available = Math.max(1, size - 2 - (panels.length - 1));
-			event.currentTarget.focus();
+			focusFromPointer(event.currentTarget);
 			dragRef.current = {
 				available,
 				base: sizes.slice(),
@@ -16539,7 +16583,7 @@
 		}));
 	}
 	// packages/react/src/components/SendMatrix/SendMatrix.ts
-	const SEND_MATRIX_HIDDEN_WIDTH = 48;
+	const SEND_MATRIX_HIDDEN_WIDTH = 80;
 	const SEND_MATRIX_KNOB_WIDTH = 168;
 	const SEND_MATRIX_FADER_WIDTH = 216;
 	const SEND_MATRIX_ROW_HEAD_WIDTH = 208;
@@ -16824,20 +16868,14 @@
 			for (const [id, element] of Object.entries(itemRefs.current)) {
 				const box = element.getBoundingClientRect();
 				const isDragged = Boolean(drag && !drag.isKeyboard && String(drag.id) === id);
+				const point = getFlipPoint(element, box);
 				next[id] = {
-					x: box.left + scrollX,
-					y: box.top + scrollY
+					x: point.x + scrollX,
+					y: point.y + scrollY
 				};
 				const previousPoint = previousRef.current[id];
 				if (!previousPoint || isReduced || isDragged) continue;
-				const deltaX = previousPoint.x - next[id].x;
-				const deltaY = previousPoint.y - next[id].y;
-				if (!deltaX && !deltaY) continue;
-				element.style.transition = "none";
-				element.style.transform = "translate(" + deltaX + "px," + deltaY + "px)";
-				element.getBoundingClientRect();
-				element.style.transition = "transform 150ms cubic-bezier(.2,0,0,1)";
-				element.style.transform = "";
+				playFlip(element, previousPoint, next[id]);
 			}
 			previousRef.current = next;
 			if (drag === null || drag === void 0 ? void 0 : drag.isKeyboard) {
@@ -17516,6 +17554,41 @@
 	}
 	// packages/react/src/components/Table/Table.ts
 	const TableEmpty = createPart("TableEmpty");
+	const TABLE_BARS_OFF = {
+		top: 0,
+		yTrack: 0,
+		yThumb: 0,
+		yPos: 0,
+		xTrack: 0,
+		xThumb: 0,
+		xPos: 0
+	};
+	const TABLE_BAR_SIZE = 8;
+	const TABLE_BAR_MIN_THUMB = 24;
+	function getTableBars(element) {
+		var _element$querySelecto, _element$querySelecto2;
+		const top = (_element$querySelecto = (_element$querySelecto2 = element.querySelector("thead")) === null || _element$querySelecto2 === void 0 ? void 0 : _element$querySelecto2.getBoundingClientRect().height) !== null && _element$querySelecto !== void 0 ? _element$querySelecto : 0;
+		const yRange = element.scrollHeight - element.clientHeight;
+		const xRange = element.scrollWidth - element.clientWidth;
+		const hasY = yRange > 1;
+		const hasX = xRange > 1;
+		const yTrack = Math.max(0, element.clientHeight - top - (hasX ? TABLE_BAR_SIZE : 0));
+		const xTrack = Math.max(0, element.clientWidth - (hasY ? TABLE_BAR_SIZE : 0));
+		const yThumb = hasY ? Math.min(yTrack, Math.max(TABLE_BAR_MIN_THUMB, yTrack * (element.clientHeight - top) / (element.scrollHeight - top))) : 0;
+		const xThumb = hasX ? Math.min(xTrack, Math.max(TABLE_BAR_MIN_THUMB, xTrack * element.clientWidth / element.scrollWidth)) : 0;
+		return {
+			top: Math.round(top),
+			yTrack: Math.round(yTrack),
+			yThumb: Math.round(yThumb),
+			yPos: hasY ? Math.round((yTrack - yThumb) * element.scrollTop / yRange) : 0,
+			xTrack: Math.round(xTrack),
+			xThumb: Math.round(xThumb),
+			xPos: hasX ? Math.round((xTrack - xThumb) * element.scrollLeft / xRange) : 0
+		};
+	}
+	function isSameTableBars(a, b) {
+		return a.top === b.top && a.yTrack === b.yTrack && a.yThumb === b.yThumb && a.yPos === b.yPos && a.xTrack === b.xTrack && a.xThumb === b.xThumb && a.xPos === b.xPos;
+	}
 	const TABLE_CONTEXT = react.createContext(null);
 	const TABLE_ARIA_SORT = {
 		asc: "ascending",
@@ -17610,7 +17683,9 @@
 			rowHeight: 36,
 			viewportHeight: TABLE_VIEWPORT_HEIGHT
 		});
+		const [bars, setBars] = useState(TABLE_BARS_OFF);
 		const selectAllRef = useRef(null);
+		const barDragRef = useRef(null);
 		const wrapperRef = useRef(null);
 		const dragRef = useRef(null);
 		const pendingFocusRef = useRef(null);
@@ -17797,6 +17872,88 @@
 				observer.disconnect();
 			};
 		}, [isVirtual]);
+		function readBars() {
+			const element = wrapperRef.current;
+			if (!isSticky || !element) return;
+			const next = getTableBars(element);
+			setBars((current) => isSameTableBars(current, next) ? current : next);
+		}
+		useIsoLayoutEffect(readBars);
+		useEffect(() => {
+			const element = wrapperRef.current;
+			const table = element === null || element === void 0 ? void 0 : element.querySelector("table");
+			if (!isSticky || !element || !table || typeof ResizeObserver === "undefined") return;
+			const observer = new ResizeObserver(readBars);
+			observer.observe(element);
+			observer.observe(table);
+			return () => {
+				observer.disconnect();
+			};
+		}, [isSticky]);
+		function onBarTrackDown(event, axis) {
+			const element = wrapperRef.current;
+			if (event.button !== 0 || event.target !== event.currentTarget || !element) return;
+			const box = event.currentTarget.getBoundingClientRect();
+			const isY = axis === "y";
+			const direction = (isY ? event.clientY - box.top : event.clientX - box.left) < (isY ? bars.yPos : bars.xPos) ? -1 : 1;
+			if (isY) element.scrollTop += direction * (element.clientHeight - bars.top);
+			else element.scrollLeft += direction * element.clientWidth;
+		}
+		function onBarThumbDown(event, axis) {
+			const element = wrapperRef.current;
+			if (event.button !== 0 || !element) return;
+			event.preventDefault();
+			event.currentTarget.setPointerCapture(event.pointerId);
+			barDragRef.current = {
+				axis,
+				pointer: axis === "y" ? event.clientY : event.clientX,
+				scroll: axis === "y" ? element.scrollTop : element.scrollLeft
+			};
+		}
+		function onBarThumbMove(event) {
+			const element = wrapperRef.current;
+			const drag = barDragRef.current;
+			if (!drag || !element) return;
+			const isY = drag.axis === "y";
+			const free = isY ? bars.yTrack - bars.yThumb : bars.xTrack - bars.xThumb;
+			const range = isY ? element.scrollHeight - element.clientHeight : element.scrollWidth - element.clientWidth;
+			const delta = (isY ? event.clientY : event.clientX) - drag.pointer;
+			if (free <= 0) return;
+			if (isY) element.scrollTop = drag.scroll + delta * range / free;
+			else element.scrollLeft = drag.scroll + delta * range / free;
+		}
+		function onBarThumbUp() {
+			barDragRef.current = null;
+		}
+		function renderBar(axis) {
+			const isY = axis === "y";
+			const thumb = isY ? bars.yThumb : bars.xThumb;
+			if (thumb === 0) return null;
+			const pos = isY ? bars.yPos : bars.xPos;
+			const track = isY ? bars.yTrack : bars.xTrack;
+			return h("div", {
+				"aria-hidden": true,
+				className: cx("gds-table-bar", isY ? "is-y" : "is-x"),
+				style: isY ? {
+					top: bars.top,
+					height: track
+				} : { width: track },
+				onPointerDown: (event) => onBarTrackDown(event, axis)
+			}, h("div", {
+				className: "gds-table-thumb",
+				style: isY ? {
+					height: thumb,
+					transform: `translateY(${pos}px)`
+				} : {
+					width: thumb,
+					transform: `translateX(${pos}px)`
+				},
+				onPointerDown: (event) => onBarThumbDown(event, axis),
+				onPointerMove: onBarThumbMove,
+				onPointerUp: onBarThumbUp,
+				onPointerCancel: onBarThumbUp
+			}));
+		}
 		useEffect(() => {
 			const target = pendingFocusRef.current;
 			if (target === null || !wrapperRef.current) return;
@@ -17810,6 +17967,7 @@
 			if (focusTriesRef.current > 3) pendingFocusRef.current = null;
 		});
 		function onScroll(event) {
+			readBars();
 			if (!isVirtual) return;
 			const row = Math.floor(event.currentTarget.scrollTop / rowHeight);
 			if (row !== firstRow) setFirstRow(row);
@@ -17997,7 +18155,7 @@
 			role: isRegion ? "region" : void 0,
 			style: scrollMaxHeight !== void 0 ? { maxHeight: scrollMaxHeight } : void 0,
 			tabIndex: isFocusable ? 0 : void 0,
-			onScroll: isVirtual ? onScroll : void 0
+			onScroll: isSticky ? onScroll : void 0
 		}, h("table", {
 			"aria-rowcount": hasVirtualRows ? rowCount + 1 : void 0,
 			className: cx("gds-table", isSticky && "gds-table--sticky", isVirtual && "gds-table--virtual", isResizable && "gds-table--fixed"),
@@ -18013,8 +18171,9 @@
 			type: "checkbox",
 			onChange: onSelectAllChange
 		}), renderTableCheckBox())), columns.map(renderHeaderCell))), h("tbody", null, body)));
-		if (toolbarNode) return h(TABLE_CONTEXT.Provider, { value: context }, h("div", { className: cx("gds-table-box", className) }, toolbarNode, grid));
-		return grid;
+		const frame = isSticky ? h("div", { className: "gds-table-frame" }, grid, renderBar("y"), renderBar("x")) : grid;
+		if (toolbarNode) return h(TABLE_CONTEXT.Provider, { value: context }, h("div", { className: cx("gds-table-box", className) }, toolbarNode, frame));
+		return frame;
 	}
 	function TableToolbar(props) {
 		var _ref;

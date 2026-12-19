@@ -11,6 +11,8 @@
 .gds-resize--v>.gds-resize-handle::before{left:0;right:0;top:-4px;bottom:-4px}
 .gds-resize-handle:hover,.gds-resize-handle.is-drag{background:var(--gds-ink-muted)}
 .gds-resize-handle:focus-visible{background:var(--gds-focus);outline:2px solid var(--gds-focus)}
+.gds-resize-handle[data-pointer-focus]:focus-visible{background:var(--gds-line);outline:none}
+.gds-resize-handle[data-pointer-focus]:focus-visible:hover,.gds-resize-handle[data-pointer-focus]:focus-visible.is-drag{background:var(--gds-ink-muted)}
 @media (prefers-reduced-motion:reduce){
 .gds-resize-handle{transition:none}
 }

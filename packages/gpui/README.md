@@ -85,7 +85,7 @@ fn main() {
 ## Differences from React
 
 - Colours and open or closed states change at once, without transitions.
-- The focus ring hides when the mouse moves, because GPUI then stops reporting keyboard use. Like a browser, the ring also shows before any mouse input, so a layer that is open at the start has its ring. Controls of your own can use `keyboard_focus(window, cx)` for the same rule.
+- The focus ring hides when the mouse moves, because GPUI then stops reporting keyboard use. Like a browser, the ring also shows before the first mouse press (a mouse move alone keeps it), so a layer that is open at the start has its ring. Controls of your own can use `keyboard_focus(window, cx)` for the same rule.
 - GPUI has no live regions, so screen readers may not read toasts, new chat messages and other announcements.
 - Letter spacing of `h1` and `display` is not applied: GPUI 0.3 has no such style.
 - The app sorts `Table` rows and keeps the order of `Sortable` and `Kanban` in their callbacks.

@@ -2,6 +2,7 @@ import { dragHold } from '../../../../web/src/hold'
 import { moveItem } from '../../../../web/src/lists'
 import { cx } from '../../../../web/src/utils'
 import type { RowId } from '../Table/Table'
+import { getFlipPoint, playFlip } from '../../shared/flip'
 import { useHoldGuard } from '../../shared/hold'
 import { useControlled, useIsoLayoutEffect } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
@@ -186,9 +187,11 @@ function Sortable<Item extends SortableItem>(props: SortableProps<Item>): ReactE
       const box = element.getBoundingClientRect()
       const isDragged = Boolean(drag && !drag.isKeyboard && String(drag.id) === id)
 
+      const point = getFlipPoint(element, box)
+
       next[id] = {
-        x: box.left + scrollX,
-        y: box.top + scrollY
+        x: point.x + scrollX,
+        y: point.y + scrollY
       }
 
       const previousPoint = previousRef.current[id]
@@ -197,18 +200,7 @@ function Sortable<Item extends SortableItem>(props: SortableProps<Item>): ReactE
         continue
       }
 
-      const deltaX = previousPoint.x - next[id].x
-      const deltaY = previousPoint.y - next[id].y
-
-      if (!deltaX && !deltaY) {
-        continue
-      }
-
-      element.style.transition = 'none'
-      element.style.transform = 'translate(' + deltaX + 'px,' + deltaY + 'px)'
-      element.getBoundingClientRect()
-      element.style.transition = 'transform 150ms cubic-bezier(.2,0,0,1)'
-      element.style.transform = ''
+      playFlip(element, previousPoint, next[id])
     }
 
     previousRef.current = next

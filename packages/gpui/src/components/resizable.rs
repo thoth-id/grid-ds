@@ -1,3 +1,4 @@
+use super::progress::emphasized;
 use super::sortable::follow;
 use crate::core::layout::{PanelLimits, resizable_init, resizable_range, resizable_split};
 use crate::shared::focus_ring;
@@ -5,12 +6,38 @@ use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
 use gpui::{
-    AnyElement, App, Bounds, CursorStyle, ElementId, IntoElement, KeyDownEvent, MouseButton,
-    MouseDownEvent, ParentElement, Pixels, RenderOnce, Role, SharedString, Window, canvas,
-    deferred, div, prelude::*, px,
+    Animation, AnimationExt, AnyElement, App, Bounds, CursorStyle, ElementId, Hsla, IntoElement,
+    KeyDownEvent, MouseButton, MouseDownEvent, ParentElement, Pixels, RenderOnce, Role, Rgba,
+    SharedString, Window, canvas, deferred, div, prelude::*, px,
 };
 use std::cell::Cell;
+use std::collections::HashMap;
 use std::rc::Rc;
+use std::time::Duration;
+
+/// How long a line takes to change colour, like `--gds-fast` on the React handle.
+const FAST: Duration = Duration::from_millis(120);
+
+/// The colour a handle line is changing to, and the one it came from.
+#[derive(Clone, Copy)]
+struct Line {
+    changes: usize,
+    from: Hsla,
+    to: Hsla,
+}
+
+fn mix(from: Hsla, to: Hsla, time: f32) -> Hsla {
+    let (from, to) = (Rgba::from(from), Rgba::from(to));
+    let lerp = |from: f32, to: f32| from + (to - from) * time;
+
+    Rgba {
+        r: lerp(from.r, to.r),
+        g: lerp(from.g, to.g),
+        b: lerp(from.b, to.b),
+        a: lerp(from.a, to.a),
+    }
+    .into()
+}
 
 type LayoutHandler = Rc<dyn Fn(&[f32], &mut Window, &mut App)>;
 
@@ -102,6 +129,8 @@ struct State {
     /// The handle whose hit area is under the pointer, wider than the 1px line itself.
     hovered: Option<usize>,
     extent: Rc<Cell<Pixels>>,
+    /// The line colour of each handle, to fade between its states.
+    lines: HashMap<usize, Line>,
     sizes: Option<Vec<f32>>,
 }
 
@@ -294,7 +323,24 @@ impl RenderOnce for Resizable {
                 } else {
                     colors.line
                 };
-                let hover = colors.ink_muted;
+                let animates = !cx.reduce_motion();
+                let fade = state.update(cx, |state, _| {
+                    let entry = state.lines.entry(handle).or_insert(Line {
+                        changes: 0,
+                        from: line,
+                        to: line,
+                    });
+
+                    if entry.to != line {
+                        *entry = Line {
+                            changes: entry.changes + 1,
+                            from: entry.to,
+                            to: line,
+                        };
+                    }
+
+                    *entry
+                });
                 let key_state = (sizes.clone(), limits.clone(), commit.clone());
                 let (down_state, down_sizes, down_extent) =
                     (state.clone(), sizes.clone(), state.read(cx).extent.clone());
@@ -305,95 +351,103 @@ impl RenderOnce for Resizable {
                     None => cx.text(Text::ResizableResizePanels),
                 };
 
-                nodes.push(
-                    div()
-                        .id((self.id.clone(), format!("handle-{handle}")))
-                        .relative()
-                        .flex_none()
-                        .when(vertical, |element| element.h(px(1.0)).cursor(CursorStyle::ResizeUpDown))
-                        .when(!vertical, |element| element.w(px(1.0)).cursor(CursorStyle::ResizeLeftRight))
-                        .bg(line)
-                        .hover(move |style| style.bg(hover))
-                        .role(Role::Splitter)
-                        .aria_label(label)
-                        .aria_numeric_value(f64::from(sizes[handle].round()))
-                        .aria_min_numeric_value(f64::from(range.lo.round()))
-                        .aria_max_numeric_value(f64::from(range.hi.round()))
-                        .aria_orientation(if vertical {
-                            gpui::accesskit::Orientation::Horizontal
+                let element = div()
+                    .id((self.id.clone(), format!("handle-{handle}")))
+                    .relative()
+                    .flex_none()
+                    .when(vertical, |element| element.h(px(1.0)).cursor(CursorStyle::ResizeUpDown))
+                    .when(!vertical, |element| element.w(px(1.0)).cursor(CursorStyle::ResizeLeftRight))
+                    .bg(line)
+                    .role(Role::Splitter)
+                    .aria_label(label)
+                    .aria_numeric_value(f64::from(sizes[handle].round()))
+                    .aria_min_numeric_value(f64::from(range.lo.round()))
+                    .aria_max_numeric_value(f64::from(range.hi.round()))
+                    .aria_orientation(if vertical {
+                        gpui::accesskit::Orientation::Horizontal
+                    } else {
+                        gpui::accesskit::Orientation::Vertical
+                    })
+                    .track_focus(&focus.tab_stop(true))
+                    .on_key_down(move |event: &KeyDownEvent, window, cx| {
+                        let (sizes, limits, commit) = &key_state;
+                        let range = resizable_range(sizes, limits, handle);
+                        let (back, forward) = if vertical { ("up", "down") } else { ("left", "right") };
+                        let key = event.keystroke.key.as_str();
+                        let target = if key == back {
+                            sizes[handle] - step
+                        } else if key == forward {
+                            sizes[handle] + step
+                        } else if key == "home" {
+                            range.lo
+                        } else if key == "end" {
+                            range.hi
                         } else {
-                            gpui::accesskit::Orientation::Vertical
-                        })
-                        .track_focus(&focus.tab_stop(true))
-                        .on_key_down(move |event: &KeyDownEvent, window, cx| {
-                            let (sizes, limits, commit) = &key_state;
-                            let range = resizable_range(sizes, limits, handle);
-                            let (back, forward) = if vertical { ("up", "down") } else { ("left", "right") };
-                            let key = event.keystroke.key.as_str();
-                            let target = if key == back {
-                                sizes[handle] - step
-                            } else if key == forward {
-                                sizes[handle] + step
-                            } else if key == "home" {
-                                range.lo
-                            } else if key == "end" {
-                                range.hi
-                            } else {
-                                return;
-                            };
+                            return;
+                        };
 
-                            commit(resizable_split(sizes, limits, handle, target), window, cx);
-                            cx.stop_propagation();
-                        })
-                        .child(
-                            deferred(
-                                div()
-                                    .absolute()
-                                    .when(vertical, |area| area.left_0().right_0().top(px(-4.0)).bottom(px(-4.0)))
-                                    .when(!vertical, |area| area.top_0().bottom_0().left(px(-4.0)).right(px(-4.0)))
-                                    .id((self.id.clone(), format!("handle-area-{handle}")))
-                                    .when(vertical, |area| area.cursor(CursorStyle::ResizeUpDown))
-                                    .when(!vertical, |area| area.cursor(CursorStyle::ResizeLeftRight))
-                                    .on_hover(move |is_over, _, cx| {
-                                        hover_state.update(cx, |state, cx| {
-                                            let next = if *is_over {
-                                                Some(handle)
-                                            } else if state.hovered == Some(handle) {
-                                                None
-                                            } else {
-                                                state.hovered
-                                            };
+                        commit(resizable_split(sizes, limits, handle, target), window, cx);
+                        cx.stop_propagation();
+                    })
+                    .child(
+                        deferred(
+                            div()
+                                .absolute()
+                                .when(vertical, |area| area.left_0().right_0().top(px(-4.0)).bottom(px(-4.0)))
+                                .when(!vertical, |area| area.top_0().bottom_0().left(px(-4.0)).right(px(-4.0)))
+                                .id((self.id.clone(), format!("handle-area-{handle}")))
+                                .when(vertical, |area| area.cursor(CursorStyle::ResizeUpDown))
+                                .when(!vertical, |area| area.cursor(CursorStyle::ResizeLeftRight))
+                                .on_hover(move |is_over, _, cx| {
+                                    hover_state.update(cx, |state, cx| {
+                                        let next = if *is_over {
+                                            Some(handle)
+                                        } else if state.hovered == Some(handle) {
+                                            None
+                                        } else {
+                                            state.hovered
+                                        };
 
-                                            if next != state.hovered {
-                                                state.hovered = next;
-                                                cx.notify();
-                                            }
-                                        });
-                                    })
-                                    .on_mouse_down(
-                                        MouseButton::Left,
-                                        move |event: &MouseDownEvent, window, cx| {
-                                            cx.stop_propagation();
-                                            down_focus.focus(window, cx);
-                                            down_state.update(cx, |state, cx| {
-                                                let total = down_extent.get();
+                                        if next != state.hovered {
+                                            state.hovered = next;
+                                            cx.notify();
+                                        }
+                                    });
+                                })
+                                .on_mouse_down(
+                                    MouseButton::Left,
+                                    move |event: &MouseDownEvent, window, cx| {
+                                        cx.stop_propagation();
+                                        down_focus.focus(window, cx);
+                                        down_state.update(cx, |state, cx| {
+                                            let total = down_extent.get();
 
-                                                state.drag = Some(Drag {
-                                                    available: (f32::from(total) - 2.0 - (count as f32 - 1.0)).max(1.0),
-                                                    base: down_sizes.clone(),
-                                                    from: if vertical { event.position.y } else { event.position.x },
-                                                    index: handle,
-                                                });
-                                                cx.notify();
+                                            state.drag = Some(Drag {
+                                                available: (f32::from(total) - 2.0 - (count as f32 - 1.0)).max(1.0),
+                                                base: down_sizes.clone(),
+                                                from: if vertical { event.position.y } else { event.position.x },
+                                                index: handle,
                                             });
-                                        },
-                                    ),
-                            )
-                            .with_priority(1),
+                                            cx.notify();
+                                        });
+                                    },
+                                ),
                         )
-                        .when(shows_focus, |element| element.child(focus_ring(px(-1.0), cx)))
-                        .into_any_element(),
-                );
+                        .with_priority(1),
+                    )
+                    .when(shows_focus, |element| element.child(focus_ring(px(-1.0), cx)));
+
+                nodes.push(if animates && fade.changes > 0 {
+                    element
+                        .with_animation(
+                            (self.id.clone(), format!("fade-{handle}-{}", fade.changes)),
+                            Animation::new(FAST).with_easing(emphasized),
+                            move |element, time| element.bg(mix(fade.from, fade.to, time)),
+                        )
+                        .into_any_element()
+                } else {
+                    element.into_any_element()
+                });
             }
 
             nodes.push(

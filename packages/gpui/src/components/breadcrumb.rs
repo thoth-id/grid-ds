@@ -48,6 +48,7 @@ pub struct Breadcrumb {
     items: Vec<BreadcrumbItem>,
     label: Option<SharedString>,
     text_size: Option<Pixels>,
+    single_line: bool,
 }
 
 impl Breadcrumb {
@@ -57,6 +58,7 @@ impl Breadcrumb {
             items: Vec::new(),
             label: None,
             text_size: None,
+            single_line: false,
         }
     }
 
@@ -68,6 +70,12 @@ impl Breadcrumb {
     /// What screen readers announce for the navigation. Default "Breadcrumb".
     pub fn label(mut self, label: impl Into<SharedString>) -> Self {
         self.label = Some(label.into());
+        self
+    }
+
+    /// Keeps the trail on one line and cuts the current page with an ellipsis when it is short of room.
+    pub(crate) fn single_line(mut self) -> Self {
+        self.single_line = true;
         self
     }
 
@@ -84,14 +92,23 @@ impl RenderOnce for Breadcrumb {
         let text_size = self.text_size.unwrap_or(cx.theme().density.text_size());
         let label = self.label.unwrap_or_else(|| cx.text(Text::BreadcrumbLabel));
         let last = self.items.len().saturating_sub(1);
+        let single_line = self.single_line;
         let steps = self.items.into_iter().enumerate().map(|(index, item)| {
             let step = div().flex().items_center().gap(tokens::SPACE_2);
+            let step = if index == last { step } else { step.flex_none() };
 
             if index == last {
                 return step
                     .text_color(colors.ink)
                     .font_weight(FontWeight::MEDIUM)
-                    .child(item.label)
+                    .when(single_line, |step| step.min_w_0())
+                    .child(
+                        div()
+                            .when(single_line, |label| {
+                                label.min_w_0().overflow_hidden().whitespace_nowrap().text_ellipsis()
+                            })
+                            .child(item.label),
+                    )
                     .into_any_element();
             }
 
@@ -138,7 +155,8 @@ impl RenderOnce for Breadcrumb {
             .role(Role::Navigation)
             .aria_label(label)
             .flex()
-            .flex_wrap()
+            .when(!single_line, |trail| trail.flex_wrap())
+            .when(single_line, |trail| trail.min_w_0().overflow_hidden())
             .items_center()
             .gap(tokens::SPACE_2)
             .font_family(tokens::FONT_SANS)

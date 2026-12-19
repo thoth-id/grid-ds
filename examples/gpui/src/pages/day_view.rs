@@ -1,5 +1,5 @@
 use super::column;
-use super::schedule_support::{at, day, status_line};
+use super::schedule_support::{at, day, opened, span, status_line, when, who};
 use gpui::{
     AnyView, App, AppContext, Context, IntoElement, ParentElement, Render, SharedString, Window,
 };
@@ -59,7 +59,7 @@ impl Render for Page {
                     .work_start(9)
                     .work_end(13)
                     .on_slot_click(move |start, resource, _, cx| {
-                        let text = format!("slot {start} {}", resource.map_or("", |id| id.as_ref()));
+                        let text = format!("Free slot: {}, {}", when(*start), who(resource));
 
                         slot.update(cx, |page, cx| {
                             page.last = text.into();
@@ -68,10 +68,9 @@ impl Render for Page {
                     })
                     .on_create(move |range, _, cx| {
                         let text = format!(
-                            "create {} {} {}",
-                            range.start,
-                            range.end,
-                            range.resource_id.as_ref().map_or("", |id| id.as_ref())
+                            "New appointment: {}, {}",
+                            span(range.start, range.end),
+                            who(range.resource_id.as_ref())
                         );
 
                         create.update(cx, |page, cx| {
@@ -80,14 +79,13 @@ impl Render for Page {
                         });
                     })
                     .on_event_change(move |event, new, _, cx| {
-                        let (id, new) = (event.id.clone(), new.clone());
+                        let (id, title, new) = (event.id.clone(), event.title.clone(), new.clone());
 
                         change.update(cx, |page, cx| {
                             page.last = format!(
-                                "change {id} {} {} {}",
-                                new.start,
-                                new.end,
-                                new.resource_id.as_ref().map_or("", |id| id.as_ref())
+                                "Moved {title}: {}, {}",
+                                span(new.start, new.end),
+                                who(new.resource_id.as_ref())
                             )
                             .into();
 
@@ -101,10 +99,10 @@ impl Render for Page {
                         });
                     })
                     .on_select(move |event, _, cx| {
-                        let id = event.id.clone();
+                        let text = opened(event);
 
                         select.update(cx, |page, cx| {
-                            page.last = format!("open {id}").into();
+                            page.last = text.into();
                             cx.notify();
                         });
                     }),

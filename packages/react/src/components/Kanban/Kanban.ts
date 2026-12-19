@@ -4,6 +4,7 @@ import type { KanbanDrag } from '../../../../web/src/lists'
 import { clamp, cx } from '../../../../web/src/utils'
 import { Badge } from '../Badge/Badge'
 import type { RowId } from '../Table/Table'
+import { getFlipPoint, playFlip } from '../../shared/flip'
 import { useHoldGuard } from '../../shared/hold'
 import { useControlled, useIsoLayoutEffect } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
@@ -172,9 +173,11 @@ function Kanban<Item extends KanbanItem>(props: KanbanProps<Item>): ReactElement
       const box = element.getBoundingClientRect()
       const isDragged = Boolean(drag && !drag.isKeyboard && String(drag.id) === id)
 
+      const point = getFlipPoint(element, box)
+
       next[id] = {
-        x: box.left - boardBox.left + board.scrollLeft,
-        y: box.top + scrollY
+        x: point.x - boardBox.left + board.scrollLeft,
+        y: point.y + scrollY
       }
 
       const previousPoint = previousRef.current[id]
@@ -183,18 +186,7 @@ function Kanban<Item extends KanbanItem>(props: KanbanProps<Item>): ReactElement
         continue
       }
 
-      const deltaX = previousPoint.x - next[id].x
-      const deltaY = previousPoint.y - next[id].y
-
-      if (!deltaX && !deltaY) {
-        continue
-      }
-
-      element.style.transition = 'none'
-      element.style.transform = 'translate(' + deltaX + 'px,' + deltaY + 'px)'
-      element.getBoundingClientRect()
-      element.style.transition = 'transform 150ms cubic-bezier(.2,0,0,1)'
-      element.style.transform = ''
+      playFlip(element, previousPoint, next[id])
     }
 
     previousRef.current = next

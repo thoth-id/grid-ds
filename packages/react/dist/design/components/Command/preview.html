@@ -2,15 +2,50 @@
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>Command</title>
-<style>body{margin:0;padding:16px}.gds-command-list{max-height:none}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:520px}</style>
+<style>body{margin:0;padding:16px}.gds-command-list{max-height:none}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:12px}.code{margin:0;font:12px var(--gds-font-mono);color:var(--gds-ink-muted)}</style>
 </head>
 <body>
 <div id="root"></div>
 <script>
 var G = window.Grid, h = React.createElement;
-ReactDOM.createRoot(document.getElementById('root')).render(h(G.Command, {defaultQuery: '', groups: [
-  {label: 'Pages', items: [{label: 'Dashboard', icon: 'home', shortcut: 'G D'}, {label: 'Projects', icon: 'folder', shortcut: 'G P'}, {label: 'Reports', icon: 'chart'}]},
-  {label: 'Actions', items: [{label: 'New project', icon: 'plus', shortcut: 'N'}, {label: 'Invite member', icon: 'user'}, {label: 'Settings', icon: 'settings', keywords: 'preferences'}]}]}));
+// Grid does not bind keys: the app listens and runs the item of a typed sequence like "G P", each key within a second of the last.
+function useSequences(shortcuts, run) {
+  var latest = React.useRef(run);
+  latest.current = run;
+  React.useEffect(function () {
+    var keys = [], at = 0;
+    function onKey(e) {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      var t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      var now = Date.now();
+      if (now - at > 1000) keys = [];
+      at = now;
+      keys.push(e.key.toUpperCase());
+      while (keys.length) {
+        var typed = keys.join(' ');
+        if (shortcuts[typed]) { keys = []; latest.current(shortcuts[typed]); return; }
+        if (Object.keys(shortcuts).some(function (s) { return s.indexOf(typed + ' ') === 0; })) return;
+        keys.shift();
+      }
+    }
+    document.addEventListener('keydown', onKey);
+    return function () { document.removeEventListener('keydown', onKey); };
+  }, []);
+}
+var SHORTCUTS = {'G D': 'Dashboard', 'G P': 'Projects', 'N': 'New project'};
+function Demo() {
+  var s = React.useState('Press G then D or P, or N, or click a command.'), last = s[0], setLast = s[1];
+  function run(label) { setLast('Ran: ' + label); }
+  function item(label, icon, extra) { return Object.assign({label: label, icon: icon, onSelect: function () { run(label); }}, extra); }
+  useSequences(SHORTCUTS, run);
+  return h('div', {className: 'col'},
+    h('p', {className: 'code', id: 'last'}, last),
+    h(G.Command, {defaultQuery: '', groups: [
+      {label: 'Pages', items: [item('Dashboard', 'home', {shortcut: 'G D'}), item('Projects', 'folder', {shortcut: 'G P'}), item('Reports', 'chart')]},
+      {label: 'Actions', items: [item('New project', 'plus', {shortcut: 'N'}), item('Invite member', 'user'), item('Settings', 'settings', {keywords: 'preferences'})]}]}));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
 </script>
 </body>
 </html>

@@ -395,6 +395,8 @@ window.__tests['table'] = async function () {
   var idx = Array.prototype.map.call(bodyRows(host), function (tr) { return +tr.getAttribute('data-index'); });
   r.afterScroll = { mounted: idx.length, from: idx[0], to: idx[idx.length - 1], ariaFirst: bodyRows(host)[0].getAttribute('aria-rowindex') };
   r.afterScroll.inWindow = idx[0] <= 5000 && idx[idx.length - 1] >= 5000 + 5;
+  var yBar = host.querySelector('.gds-table-bar.is-y'), yThumb = yBar && yBar.querySelector('.gds-table-thumb');
+  r.bars = { startsBelowHeader: !!yBar && yBar.style.top === Math.round(tbl.querySelector('thead').getBoundingClientRect().height) + 'px', thumbMoved: !!yThumb && yThumb.style.transform !== 'translateY(0px)', nativeHidden: w.getComputedStyle(wrap).scrollbarWidth };
   wrap.scrollTop = 0;
   wrap.dispatchEvent(new w.Event('scroll'));
   await wait(100);
@@ -805,5 +807,36 @@ window.__tests['logview'] = async function () {
   root.unmount();
   host.remove();
   r.errorsInPage = (w.__errors || []).slice();
+  return r;
+};
+
+// Repeated pointermoves inside the same drop slot must not restart the cards' slide animation.
+window.__tests['kanbandragstable'] = async function () {
+  var w = frame('Kanban'), d = w.document, wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms || 60); }); };
+  function ptr(type, x, y, t) {
+    (t || w).dispatchEvent(new w.PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', button: 0, clientX: x, clientY: y }));
+  }
+  var cards = d.querySelectorAll('.gds-kanban-card'), el = cards[0], b = el.getBoundingClientRect();
+  var col = d.querySelectorAll('.gds-kanban-col')[1].getBoundingClientRect();
+  var writes = 0;
+  var observer = new w.MutationObserver(function (list) { writes += list.length; });
+  observer.observe(d.querySelector('.gds-kanban-board'), { attributes: true, attributeFilter: ['style'], subtree: true });
+  ptr('pointerdown', b.left + 20, b.top + 20, el);
+  ptr('pointermove', b.left + 40, b.top + 40);
+  await wait();
+  ptr('pointermove', col.left + 40, col.top + 60);
+  await wait(30);
+  writes = 0;
+  var tops = [];
+  for (var i = 0; i < 10; i++) {
+    ptr('pointermove', col.left + 40 + i, col.top + 60);
+    await wait(20);
+    tops.push(Math.round(d.querySelectorAll('.gds-kanban-col')[1].querySelectorAll('.gds-kanban-card')[1].getBoundingClientRect().top));
+  }
+  observer.disconnect();
+  ptr('pointerup', col.left + 40, col.top + 60);
+  await wait(250);
+  var r = { sameSlotStyleWrites: writes };
+  if (writes) { throw new Error('cards were re-animated ' + writes + ' times while the drop slot did not change'); }
   return r;
 };

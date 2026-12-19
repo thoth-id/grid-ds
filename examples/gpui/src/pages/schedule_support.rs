@@ -11,6 +11,53 @@ pub fn at(day_of_month: u8, hour: u8, minute: u8) -> DateTime {
     DateTime::new(day(day_of_month), Time { hour, minute })
 }
 
+const WEEKDAYS: [&str; 7] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+/// "Fri 18", the way the status lines of the schedule pages name a day.
+pub fn day_label(date: Date) -> String {
+    format!("{} {}", WEEKDAYS[date.weekday().index()], date.day)
+}
+
+/// "10:00 AM".
+pub fn clock(time: DateTime) -> String {
+    let hour = time.time.hour;
+
+    format!(
+        "{}:{:02} {}",
+        if hour % 12 == 0 { 12 } else { hour % 12 },
+        time.time.minute,
+        if hour < 12 { "AM" } else { "PM" }
+    )
+}
+
+/// "Fri 18, 10:00 AM".
+pub fn when(time: DateTime) -> String {
+    format!("{}, {}", day_label(time.date), clock(time))
+}
+
+/// "Fri 18, 10:00 AM to 10:30 AM".
+pub fn span(start: DateTime, end: DateTime) -> String {
+    format!("{} to {}", when(start), clock(end))
+}
+
+pub fn opened(event: &ScheduleEvent) -> String {
+    if event.all_day {
+        format!("Opened: {}, {}", event.title, day_label(event.start.date))
+    } else {
+        format!("Opened: {}, {}", event.title, when(event.start))
+    }
+}
+
+/// The name of a professional of the day and week pages.
+pub fn who(id: Option<&SharedString>) -> &'static str {
+    match id.map(|id| id.as_ref()) {
+        Some("camila") => "Dr. Camila Rocha",
+        Some("andre") => "Dr. André Souza",
+        Some("marina") => "Marina Alves",
+        _ => "",
+    }
+}
+
 /// The mono line above a preview.
 pub fn status_line(text: &SharedString, cx: &App) -> impl IntoElement {
     div()

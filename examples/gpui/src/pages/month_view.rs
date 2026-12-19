@@ -1,5 +1,5 @@
 use super::column;
-use super::schedule_support::{at, day, status_line};
+use super::schedule_support::{at, day, day_label, opened, status_line};
 use gpui::{
     AnyView, App, AppContext, Context, IntoElement, ParentElement, Render, SharedString, Window,
 };
@@ -49,7 +49,7 @@ impl Render for Page {
                     .now(at(16, 10, 20))
                     .week_start(Weekday::Sunday)
                     .on_day_click(move |date, _, cx| {
-                        let text = format!("day {date}");
+                        let text = format!("Day: {}", day_label(*date));
 
                         click.update(cx, |page, cx| {
                             page.last = text.into();
@@ -57,7 +57,7 @@ impl Render for Page {
                         });
                     })
                     .on_select(move |event, _, cx| {
-                        let text = format!("open {}", event.id);
+                        let text = opened(event);
 
                         select.update(cx, |page, cx| {
                             page.last = text.into();

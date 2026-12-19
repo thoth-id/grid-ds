@@ -32,6 +32,7 @@ function previewSource(name, theme, density) {
     var head = '<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">'
       + '<link rel="stylesheet" href="' + absolute('../../packages/react/dist/grid.css') + '">'
       + '<style>html{background:var(--gds-bg);color:var(--gds-ink)}</style>'
+      + '<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]:not([download])");if(a)e.preventDefault()})<\/script>'
       + '<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"><\/script>'
       + '<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"><\/script>'
       + '<script src="' + absolute('../../packages/react/dist/design/components/bundle.js') + '"><\/script>';
@@ -76,7 +77,7 @@ function SupportRow(props) {
   var entry = props.entry;
   var notes = [['React', entry.note && entry.note.react], ['GPUI', entry.note && entry.note.gpui]].filter(function (n) { return n[1]; });
 
-  return h('div', {style: {display: 'flex', flexDirection: 'column', gap: 4, padding: 16}},
+  return h('div', {style: {display: 'flex', flexDirection: 'column', gap: 4, padding: '16px 16px 0'}},
     h('div', {style: {display: 'flex', gap: 8}},
       ['React', 'GPUI'].map(function (side) {
         var badge = BADGES[entry[side.toLowerCase()]];

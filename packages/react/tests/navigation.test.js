@@ -19,6 +19,7 @@ window.__tests['structure'] = async function () {
   ptr(w, outer, 'pointerdown', b.left, b.top + 20);
   ptr(w, outer, 'pointermove', b.left + 120, b.top + 20);
   await wait();
+  out.resize.pointerFocus = { focused: d.activeElement === outer, focusVisible: outer.matches(':focus-visible'), attr: outer.hasAttribute('data-pointer-focus'), outline: w.getComputedStyle(outer).outlineStyle };
   out.resize.drag = aria(outer);
   out.resize.caption = d.querySelector('.cap').textContent.slice(0, 22);
   ptr(w, outer, 'pointermove', b.left + 900, b.top + 20);

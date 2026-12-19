@@ -9,9 +9,9 @@
 <script>
 var G = window.Grid, h = React.createElement;
 ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'},
-  h('div', {className: 'col'}, h(G.InputTime, {label: 'Start time', defaultValue: '14:30', step: 15, defaultOpen: true, min: '08:00', max: '18:00', name: 'start'})),
+  h('div', {className: 'col'}, h(G.InputTime, {label: 'Start time', hint: 'Business hours only, 08:00 to 18:00, in 15-minute steps.', defaultValue: '14:30', step: 15, defaultOpen: true, min: '08:00', max: '18:00', name: 'start'})),
   h('div', {className: 'col'},
-    h(G.InputTime, {label: 'End time', hint: 'Business hours only.', min: '08:00', max: '18:00'}),
+    h(G.InputTime, {label: 'End time', hint: 'Business hours only, 08:00 to 18:00.', min: '08:00', max: '18:00'}),
     h(G.InputTime, {label: 'Opens at', defaultValue: '09:00', locked: true, name: 'opens'}),
     h(G.InputTime, {label: 'Reminder', size: 'lg', suffix: 'before'}))));
 </script>

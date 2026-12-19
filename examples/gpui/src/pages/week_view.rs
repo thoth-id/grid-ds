@@ -1,5 +1,5 @@
 use super::column;
-use super::schedule_support::{at, day, status_line, week_events};
+use super::schedule_support::{at, day, opened, span, status_line, week_events, when};
 use gpui::{
     AnyView, App, AppContext, Context, IntoElement, ParentElement, Render, SharedString, Window,
 };
@@ -48,7 +48,7 @@ impl Render for Page {
                         Weekday::Saturday,
                     ])
                     .on_slot_click(move |start, _, _, cx| {
-                        let text = format!("slot {start}");
+                        let text = format!("Free slot: {}", when(*start));
 
                         slot.update(cx, |page, cx| {
                             page.last = text.into();
@@ -59,7 +59,7 @@ impl Render for Page {
                         let (start, end) = (range.start, range.end);
 
                         create.update(cx, |page, cx| {
-                            page.last = format!("create {start} {end}").into();
+                            page.last = format!("New appointment: {}", span(start, end)).into();
                             page.next += 1;
                             page.events.push(
                                 ScheduleEvent::new(format!("n{}", page.next), "New slot", start).end(end),
@@ -68,10 +68,10 @@ impl Render for Page {
                         });
                     })
                     .on_event_change(move |event, new, _, cx| {
-                        let (id, new) = (event.id.clone(), new.clone());
+                        let (id, title, new) = (event.id.clone(), event.title.clone(), new.clone());
 
                         change.update(cx, |page, cx| {
-                            page.last = format!("change {id} {} {}", new.start, new.end).into();
+                            page.last = format!("Moved {title}: {}", span(new.start, new.end)).into();
 
                             if let Some(event) = page.events.iter_mut().find(|event| event.id == id) {
                                 event.start = new.start;
@@ -82,10 +82,10 @@ impl Render for Page {
                         });
                     })
                     .on_select(move |event, _, cx| {
-                        let id = event.id.clone();
+                        let text = opened(event);
 
                         select.update(cx, |page, cx| {
-                            page.last = format!("open {id}").into();
+                            page.last = text.into();
                             cx.notify();
                         });
                     }),

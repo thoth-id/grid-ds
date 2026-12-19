@@ -11,8 +11,35 @@ var G = window.Grid, h = React.createElement;
 var nav = [
   [{id: 'Dashboard', icon: 'home', shortcut: 'G D'}, {id: 'Inbox', icon: 'inbox', badge: 4, shortcut: 'G I'}, {id: 'Projects', icon: 'folder', shortcut: 'G P'}, {id: 'Reports', icon: 'chart'}],
   [{id: 'Settings', icon: 'settings'}, {id: 'Members', icon: 'user'}]];
+// Grid does not bind keys: the app listens and runs the item of a typed sequence like "G P", each key within a second of the last.
+function useSequences(shortcuts, run) {
+  var latest = React.useRef(run);
+  latest.current = run;
+  React.useEffect(function () {
+    var keys = [], at = 0;
+    function onKey(e) {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      var t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      var now = Date.now();
+      if (now - at > 1000) keys = [];
+      at = now;
+      keys.push(e.key.toUpperCase());
+      while (keys.length) {
+        var typed = keys.join(' ');
+        if (shortcuts[typed]) { keys = []; latest.current(shortcuts[typed]); return; }
+        if (Object.keys(shortcuts).some(function (s) { return s.indexOf(typed + ' ') === 0; })) return;
+        keys.shift();
+      }
+    }
+    document.addEventListener('keydown', onKey);
+    return function () { document.removeEventListener('keydown', onKey); };
+  }, []);
+}
+var SHORTCUTS = {'G D': 'Dashboard', 'G I': 'Inbox', 'G P': 'Projects'};
 function Demo() {
   var s = React.useState('Dashboard'), cur = s[0], setCur = s[1];
+  useSequences(SHORTCUTS, setCur);
   function section(label, list) {
     return {label: label, items: list.map(function (i) {
       return {label: i.id, icon: i.icon, badge: i.badge, shortcut: i.shortcut, active: cur === i.id, onClick: function () { setCur(i.id); }};

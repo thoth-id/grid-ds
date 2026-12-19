@@ -3,7 +3,7 @@ use crate::tokens;
 use gpui::{
     AnyElement, App, Bounds, Div, Element, ElementId, FocusHandle, FontFeatures, Global, GlobalElementId, Hsla,
     DispatchPhase, InspectorElementId, IntoElement, LayoutId, MouseDownEvent,
-    PathBuilder, Pixels, Window, WindowId, canvas, div, point, prelude::*, px,
+    PathBuilder, Pixels, Rgba, Window, WindowId, canvas, div, point, prelude::*, px,
 };
 use gpui_base::{POPUP_PRIORITY, Scrollbar, ScrollbarAxis, ScrollbarHandle, ScrollbarMode};
 use std::cell::Cell;
@@ -15,6 +15,55 @@ use std::time::{Duration, Instant};
 /// Digits of one width, so numbers line up.
 pub(crate) fn tabular() -> FontFeatures {
     FontFeatures(Arc::new(vec![("tnum".into(), 1)]))
+}
+
+/// How long a state change takes, like `--gds-fast` in the React CSS.
+pub(crate) const FAST: Duration = Duration::from_millis(120);
+
+/// The colour `time` of the way from `from` to `to`, for a fade like a CSS `transition`.
+pub(crate) fn mix(from: Hsla, to: Hsla, time: f32) -> Hsla {
+    let (from, to) = (Rgba::from(from), Rgba::from(to));
+    let lerp = |from: f32, to: f32| from + (to - from) * time;
+
+    Rgba {
+        r: lerp(from.r, to.r),
+        g: lerp(from.g, to.g),
+        b: lerp(from.b, to.b),
+        a: lerp(from.a, to.a),
+    }
+    .into()
+}
+
+struct Change<T> {
+    changes: usize,
+    previous: T,
+    value: T,
+}
+
+/// Follows a value across renders: the one before its last change, and how many changes there have
+/// been. A control animates from `previous` when the count is above zero and keys the animation by
+/// it, so a new change starts a new one.
+pub(crate) fn changed<T: Copy + PartialEq + 'static>(
+    window: &mut Window,
+    cx: &mut App,
+    id: impl Into<ElementId>,
+    value: T,
+) -> (T, usize) {
+    let change = window.use_keyed_state(id, cx, |_, _| Change {
+        changes: 0,
+        previous: value,
+        value,
+    });
+
+    change.update(cx, |change, _| {
+        if change.value != value {
+            change.previous = change.value;
+            change.value = value;
+            change.changes += 1;
+        }
+
+        (change.previous, change.changes)
+    })
 }
 
 /// The 2px focus ring, 1px outside an element with a border of `border` px.

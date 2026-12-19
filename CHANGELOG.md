@@ -18,6 +18,7 @@ Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep
 
 ### Fixed
 
+- `grid-gpui` `InputSwitch`, `InputCheckbox`, `InputRadio`, `InputChoice` and `Progress` animate state changes like React: the switch thumb slides and the box, mark and radio dot fade over 120ms, and the fill of a determinate `Progress` grows over 200ms (none with reduced motion).
 - `Dialog` and `AlertDialog` (React and `grid-gpui`, also `Sheet` and `BottomSheet` in React): the button or field that gets the initial focus always shows its focus ring, also when the dialog was opened by a mouse click or opened again. The ring stays until focus moves or a pointer goes down.
 - `Kanban` and `Sortable` no longer flicker while a card is dragged: the slide animation of the other cards restarted on every pointer move.
 - `Kanban` and `Sortable` no longer shake in WebKit browsers (Safari, Orion) while a card is dragged: sub-pixel noise in the running slide restarted it on every pointer move.

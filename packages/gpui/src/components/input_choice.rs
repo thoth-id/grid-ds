@@ -1,4 +1,4 @@
-use super::check::{GROUP, check_box, radio_dot};
+use super::check::{GROUP, animated_check_box, animated_radio_dot};
 use crate::density::Density;
 use crate::roving::{Arrows, Roving};
 use crate::theme::ActiveTheme;
@@ -168,7 +168,7 @@ impl RenderOnce for InputChoice {
                     };
 
                     cell(
-                        Checkbox::new(id)
+                        Checkbox::new(id.clone())
                             .state(state)
                             .disabled(is_disabled)
                             .track_focus(&focus)
@@ -189,7 +189,7 @@ impl RenderOnce for InputChoice {
                         option,
                         is_checked,
                         is_disabled,
-                        check_box(state, shows_focus, locked, cx),
+                        animated_check_box(id.clone().into(), state, shows_focus, locked, window, cx),
                         colors,
                         density,
                         self.min_width,
@@ -203,7 +203,7 @@ impl RenderOnce for InputChoice {
                         && crate::shared::keyboard_focus(window, cx);
 
                     cell(
-                        Radio::new(id)
+                        Radio::new(id.clone())
                             .checked(is_checked)
                             .disabled(is_disabled)
                             .track_focus(&focus)
@@ -218,7 +218,7 @@ impl RenderOnce for InputChoice {
                         option,
                         is_checked,
                         is_disabled,
-                        radio_dot(is_checked, shows_focus, locked, cx),
+                        animated_radio_dot(id.clone().into(), is_checked, shows_focus, locked, window, cx),
                         colors,
                         density,
                         self.min_width,

@@ -1,10 +1,11 @@
 use crate::density::Density;
-use crate::shared::focus_ring;
+use super::progress::emphasized;
+use crate::shared::{FAST, changed, focus_ring, mix};
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    App, CursorStyle, ElementId, IntoElement, Pixels, RenderOnce, SharedString, Window, div,
-    prelude::*, px,
+    Animation, AnimationExt, App, CursorStyle, Div, ElementId, Hsla, IntoElement, Pixels,
+    RenderOnce, SharedString, Window, div, prelude::*, px,
 };
 use gpui_base::Switch;
 
@@ -16,6 +17,29 @@ fn row_height(density: Density) -> Pixels {
         Density::Comfortable => px(44.0),
         _ => px(0.0),
     }
+}
+
+/// The track, edge and thumb colours of a switch that is on or off.
+type Palette = (Hsla, Hsla, Hsla);
+
+/// The track of a switch with its thumb `on` of the way from off to on.
+fn switch_track(off: Palette, on: Palette, progress: f32) -> Div {
+    div()
+        .flex()
+        .flex_none()
+        .items_center()
+        .w(px(32.0))
+        .h(px(18.0))
+        .p(px(2.0))
+        .border_1()
+        .border_color(mix(off.1, on.1, progress))
+        .bg(mix(off.0, on.0, progress))
+        .child(
+            div()
+                .ml(px(14.0 * progress))
+                .size(px(12.0))
+                .bg(mix(off.2, on.2, progress)),
+        )
 }
 
 /// A square toggle for a setting that takes effect at once. Label the setting, not the state.
@@ -79,16 +103,32 @@ impl RenderOnce for InputSwitch {
             .use_keyed_state(self.id.clone(), cx, |_, cx| cx.focus_handle())
             .read(cx)
             .clone();
-        let theme = cx.theme();
+        let (_, changes) = changed(window, cx, (self.id.clone(), "checked"), self.checked);
+        let animates = changes > 0 && !cx.reduce_motion();
+        let theme = cx.theme().clone();
         let (colors, density) = (&theme.colors, theme.density);
         let shows_focus =
             !self.disabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
-        let (track, edge, thumb) = if self.checked && self.locked {
+        let off = (colors.surface_pressed, colors.line_strong, colors.ink_muted);
+        let on = if self.locked {
             (colors.surface, colors.line_strong, colors.ink)
-        } else if self.checked {
-            (colors.primary, colors.primary, colors.on_primary)
         } else {
-            (colors.surface_pressed, colors.line_strong, colors.ink_muted)
+            (colors.primary, colors.primary, colors.on_primary)
+        };
+        let checked = self.checked;
+        let track = if animates {
+            div()
+                .id((self.id.clone(), format!("slide-{changes}")))
+                .with_animation(
+                    (self.id.clone(), format!("slide-{changes}")),
+                    Animation::new(FAST).with_easing(emphasized),
+                    move |wrapper, time| {
+                        wrapper.child(switch_track(off, on, if checked { time } else { 1.0 - time }))
+                    },
+                )
+                .into_any_element()
+        } else {
+            switch_track(off, on, if checked { 1.0 } else { 0.0 }).into_any_element()
         };
 
         Switch::new(self.id)
@@ -120,17 +160,8 @@ impl RenderOnce for InputSwitch {
             .child(
                 div()
                     .relative()
-                    .flex()
                     .flex_none()
-                    .items_center()
-                    .w(px(32.0))
-                    .h(px(18.0))
-                    .p(px(2.0))
-                    .border_1()
-                    .border_color(edge)
-                    .bg(track)
-                    .when(self.checked, |track| track.justify_end())
-                    .child(div().size(px(12.0)).bg(thumb))
+                    .child(track)
                     .when(shows_focus, |track| track.child(focus_ring(px(2.0), cx))),
             )
             .children(self.label)

@@ -1,4 +1,4 @@
-use super::check::{GROUP, check_box, row_height};
+use super::check::{GROUP, animated_check_box, row_height};
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
@@ -78,7 +78,7 @@ impl RenderOnce for InputCheckbox {
             .use_keyed_state(self.id.clone(), cx, |_, cx| cx.focus_handle())
             .read(cx)
             .clone();
-        let theme = cx.theme();
+        let theme = cx.theme().clone();
         let density = theme.density;
         let state = if self.indeterminate {
             CheckboxState::Indeterminate
@@ -89,6 +89,15 @@ impl RenderOnce for InputCheckbox {
         };
         let shows_focus =
             !self.disabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
+
+        let mark = animated_check_box(
+            self.id.clone(),
+            state,
+            shows_focus,
+            self.locked.then_some(theme.colors.line),
+            window,
+            cx,
+        );
 
         Checkbox::new(self.id)
             .state(state)
@@ -119,7 +128,7 @@ impl RenderOnce for InputCheckbox {
                     .opacity(0.45)
                     .cursor(CursorStyle::OperationNotAllowed)
             })
-            .child(check_box(state, shows_focus, self.locked.then_some(theme.colors.line), cx))
+            .child(mark)
             .children(self.label)
     }
 }

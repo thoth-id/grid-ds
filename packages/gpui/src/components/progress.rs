@@ -1,4 +1,5 @@
 use super::Tone;
+use crate::shared::changed;
 use crate::theme::ActiveTheme;
 use gpui::{
     Animation, AnimationExt, App, Context, ElementId, IntoElement, RenderOnce, Role, SharedString,
@@ -6,6 +7,8 @@ use gpui::{
 };
 use std::time::{Duration, Instant};
 
+/// The fill of a determinate bar changes width over 200ms in the React CSS.
+const FILL: Duration = Duration::from_millis(200);
 const SLIDE: Duration = Duration::from_millis(1200);
 const PULSE: Duration = Duration::from_millis(2400);
 const PULSE_TICK: Duration = Duration::from_millis(50);
@@ -60,10 +63,23 @@ impl RenderOnce for Progress {
         };
         let bar = div().absolute().top_0().bottom_0().bg(fill);
         let bar = match self.value {
-            Some(value) => bar
-                .left_0()
-                .w(relative(value.clamp(0.0, 100.0) / 100.0))
-                .into_any_element(),
+            Some(value) => {
+                let share = value.clamp(0.0, 100.0) / 100.0;
+                let (previous, changes) =
+                    changed(window, cx, (self.id.clone(), "fill"), share);
+                let bar = bar.left_0();
+
+                if changes == 0 || cx.reduce_motion() {
+                    bar.w(relative(share)).into_any_element()
+                } else {
+                    bar.with_animation(
+                        ("fill", changes),
+                        Animation::new(FILL).with_easing(emphasized),
+                        move |bar, time| bar.w(relative(previous + (share - previous) * time)),
+                    )
+                    .into_any_element()
+                }
+            }
             None if cx.reduce_motion() => {
                 let clock =
                     window.use_keyed_state(self.id.clone(), cx, |_, cx| PulseClock::new(cx));

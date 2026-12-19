@@ -1,22 +1,18 @@
 use super::progress::emphasized;
 use super::sortable::follow;
 use crate::core::layout::{PanelLimits, resizable_init, resizable_range, resizable_split};
-use crate::shared::focus_ring;
+use crate::shared::{FAST, focus_ring, mix};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
 use gpui::{
     Animation, AnimationExt, AnyElement, App, Bounds, CursorStyle, ElementId, Hsla, IntoElement,
-    KeyDownEvent, MouseButton, MouseDownEvent, ParentElement, Pixels, RenderOnce, Role, Rgba,
+    KeyDownEvent, MouseButton, MouseDownEvent, ParentElement, Pixels, RenderOnce, Role,
     SharedString, Window, canvas, deferred, div, prelude::*, px,
 };
 use std::cell::Cell;
 use std::collections::HashMap;
 use std::rc::Rc;
-use std::time::Duration;
-
-/// How long a line takes to change colour, like `--gds-fast` on the React handle.
-const FAST: Duration = Duration::from_millis(120);
 
 /// The colour a handle line is changing to, and the one it came from.
 #[derive(Clone, Copy)]
@@ -24,19 +20,6 @@ struct Line {
     changes: usize,
     from: Hsla,
     to: Hsla,
-}
-
-fn mix(from: Hsla, to: Hsla, time: f32) -> Hsla {
-    let (from, to) = (Rgba::from(from), Rgba::from(to));
-    let lerp = |from: f32, to: f32| from + (to - from) * time;
-
-    Rgba {
-        r: lerp(from.r, to.r),
-        g: lerp(from.g, to.g),
-        b: lerp(from.b, to.b),
-        a: lerp(from.a, to.a),
-    }
-    .into()
 }
 
 type LayoutHandler = Rc<dyn Fn(&[f32], &mut Window, &mut App)>;

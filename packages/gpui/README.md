@@ -84,7 +84,7 @@ fn main() {
 
 ## Differences from React
 
-- Colours and open or closed states change at once, without transitions.
+- Only some states animate: accordion, carousel, resizable lines, switch, checkbox, radio, progress and a few more. Hover and pressed colours, and the entry of dialogs, sheets, popovers, toasts and tooltips, change at once, without the React transitions.
 - The focus ring hides when the mouse moves, because GPUI then stops reporting keyboard use. Like a browser, the ring also shows before the first mouse press (a mouse move alone keeps it), so a layer that is open at the start has its ring. Controls of your own can use `keyboard_focus(window, cx)` for the same rule.
 - GPUI has no live regions, so screen readers may not read toasts, new chat messages and other announcements.
 - Letter spacing of `h1` and `display` is not applied: GPUI 0.3 has no such style.

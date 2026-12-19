@@ -1,4 +1,4 @@
-use super::check::{GROUP, radio_dot, row_height};
+use super::check::{GROUP, animated_radio_dot, row_height};
 use crate::roving::{Arrows, Roving};
 use crate::theme::ActiveTheme;
 use crate::tokens;
@@ -120,7 +120,7 @@ impl RenderOnce for InputRadio {
         let values: Vec<SharedString> = self.options.iter().map(|o| o.value.clone()).collect();
         let on_arrow = self.on_value_change.clone().filter(|_| !self.locked);
         let chosen = self.value.clone();
-        let theme = cx.theme();
+        let theme = cx.theme().clone();
         let density = theme.density;
         let is_horizontal = self.orientation == Axis::Horizontal;
 
@@ -165,7 +165,14 @@ impl RenderOnce for InputRadio {
                             .opacity(0.45)
                             .cursor(CursorStyle::OperationNotAllowed)
                     })
-                    .child(radio_dot(is_checked, shows_focus, self.locked.then_some(theme.colors.line), cx))
+                    .child(animated_radio_dot(
+                        (self.id.clone(), index.to_string()).into(),
+                        is_checked,
+                        shows_focus,
+                        self.locked.then_some(theme.colors.line),
+                        window,
+                        cx,
+                    ))
                     .child(option.label)
             })
             .collect();

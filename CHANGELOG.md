@@ -12,17 +12,21 @@ Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep
 
 ### Changed
 
+- `Command` and `CommandDialog` (React and `grid-gpui`): Tab moves the active item down and Shift+Tab moves it up, like the arrow keys, and focus stays in the search box. The search row shows the 2px focus ring while the box has focus. The examples note that the G, D, P and N shortcuts work outside the search field and show the command that ran.
 - `Prose` italics and bold `CodeEditor` lines use the real IBM Plex Sans 400 italic and IBM Plex Mono 600 faces, no longer synthesized by the browser.
 
 ### Fixed
 
+- `Dialog` and `AlertDialog` (React and `grid-gpui`, also `Sheet` and `BottomSheet` in React): the button or field that gets the initial focus always shows its focus ring, also when the dialog was opened by a mouse click or opened again. The ring stays until focus moves or a pointer goes down.
 - `Kanban` and `Sortable` no longer flicker while a card is dragged: the slide animation of the other cards restarted on every pointer move.
+- `Kanban` and `Sortable` no longer shake in WebKit browsers (Safari, Orion) while a card is dragged: sub-pixel noise in the running slide restarted it on every pointer move.
 - `Table` with a sticky header or `virtual` closes the frame with a bottom border, in React and `grid-gpui`, also when the last visible row is cut by the scroll area.
 - `Table` with a sticky header or `virtual`: the vertical scrollbar starts below the header row, like `grid-gpui`, instead of running beside it. With a mouse or trackpad it is a thin square custom bar (touch screens keep the native one).
 - `Pad` (React and `grid-gpui`): the focus ring is drawn outside the pad with a 2px gap, so it no longer collides with the progress bar of a playing pad.
 - `SendMatrix` (React and `grid-gpui`): a hidden column header keeps the icon and the show button on one line (hidden columns are 80px wide, was 48px).
+- `AppShell` (React and `grid-gpui`): the bottom line of the sidebar header and the bottom line of the top bar are on the same line in every density, with or without a search in the bar. Both rows are `control height + space-4 + 1px` tall.
 - `AppShell` (React and `grid-gpui`): the top bar search keeps its 360px width and its place next to the actions whatever the breadcrumb length; the breadcrumb takes the free space and cuts the current page with an ellipsis.
-- `AppBar` (React and `grid-gpui`) with `large`: the bar title appears exactly when the large title is covered by the bar, with no moment where both are out of view.
+- `AppBar` (React and `grid-gpui`) with `large`: the bar title fades in while the large title goes under the bar and the large one fades out, both tied to the scroll position, so there is no moment without a title and no half-cut title.
 - `InstallPrompt`: the share and add icons of the iPhone and iPad steps sit inline at the end of the step text.
 - `grid-gpui`: a layer that is open when the window starts (`default_open`) shows the focus ring on its focused element before any input, like React. Only a mouse press hides it, not a move, like `:focus-visible`.
 - `grid-gpui` `Carousel` glides between slides (300ms, no animation with reduced motion) like React's smooth scroll, and `Resizable` lines fade between their states over 120ms like the React handle.

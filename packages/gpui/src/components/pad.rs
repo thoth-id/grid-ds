@@ -262,16 +262,7 @@ impl RenderOnce for Pad {
                             .line_height(px(16.0))
                             .child(meta)
                     })),
-            )
-            .when(shows_focus, |button| {
-                button.child(
-                    div()
-                        .absolute()
-                        .inset_0()
-                        .border_2()
-                        .border_color(colors.focus),
-                )
-            });
+            );
 
         div()
             .relative()

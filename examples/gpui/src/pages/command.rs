@@ -7,7 +7,8 @@ use gpui::{
 use grid_gpui::{Command, CommandGroup, CommandItem, IconName};
 use std::time::{Duration, Instant};
 
-const HINT: &str = "Press G then D or P, or N, or click a command.";
+const HINT: &str = "Pick a command with Enter, Tab or a click, or use a shortcut.";
+const NOTE: &str = "Click outside the search field, then press G then D or P, or N. Typing in the field only searches.";
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|cx| Page {
@@ -153,5 +154,6 @@ impl Render for Page {
             }))
             .child(status_line(&self.status, cx))
             .child(Command::new("command").groups(page_groups(&page)))
+            .child(status_line(&NOTE.into(), cx))
     }
 }

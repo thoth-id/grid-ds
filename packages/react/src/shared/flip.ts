@@ -1,3 +1,5 @@
+const FLIP_TOLERANCE = 0.5
+
 export interface FlipPoint {
   x: number
   y: number
@@ -23,13 +25,14 @@ function getFlipSlide(element: HTMLElement): FlipPoint {
 }
 
 // FLIP: an element that changed slot starts at its old position and slides to the new one.
-// Returns false when it did not move, so a running slide is left alone.
+// Returns false when it did not move, so a running slide is left alone. WebKit reads a running
+// slide with sub-pixel noise; without the tolerance every pointer move restarts it and the cards shake.
 export function playFlip(element: HTMLElement, previous: FlipPoint, next: FlipPoint): boolean {
   const slide = getFlipSlide(element)
   const deltaX = previous.x - next.x
   const deltaY = previous.y - next.y
 
-  if (!deltaX && !deltaY) {
+  if (Math.abs(deltaX) < FLIP_TOLERANCE && Math.abs(deltaY) < FLIP_TOLERANCE) {
     return false
   }
 

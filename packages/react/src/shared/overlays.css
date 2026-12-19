@@ -2,3 +2,4 @@
 @media (prefers-reduced-motion:reduce){
 .gds-overlay{animation:none}
 }
+[data-focus-ring]:not(.gds-input):focus{z-index:1;outline:2px solid var(--gds-focus);outline-offset:1px}

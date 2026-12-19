@@ -526,6 +526,46 @@ window.__tests['dialogParts'] = async function () {
   return out;
 };
 
+window.__tests['dialogInitialRing'] = async function () {
+  var k = overlaysKit(frame('AlertDialog')), d = k.d, h = k.h, G = k.G, w = k.w, out = {};
+  function expect(name, ok) { out[name] = !!ok; if (!ok) { throw new Error('dialogInitialRing: ' + name); } }
+  function press(el) {
+    ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click'].forEach(function (type) {
+      var Ctor = type.indexOf('pointer') === 0 ? w.PointerEvent : w.MouseEvent;
+      el.dispatchEvent(new Ctor(type, { bubbles: true, cancelable: true, composed: true }));
+    });
+  }
+  function cancel() { return d.querySelector('#dir-app [role=alertdialog] .gds-btn'); }
+  function ringed(el) {
+    var style = w.getComputedStyle(el);
+
+    return el.hasAttribute('data-focus-ring') && style.outlineStyle === 'solid' && style.outlineWidth === '2px';
+  }
+  var m = k.mount(h('div', { id: 'dir-app' }, h(G.AlertDialog, {
+    trigger: h('button', { id: 'dir-trg', type: 'button' }, 'Delete'),
+    title: 'Delete project?',
+    description: 'This cannot be undone.'
+  })));
+  await k.wait();
+
+  for (var round = 1; round <= 2; round++) {
+    press(d.getElementById('dir-trg')); await k.wait();
+    expect('opened' + round, !!cancel());
+    expect('focused' + round, d.activeElement === cancel());
+    expect('ring' + round, ringed(cancel()));
+    press(d.querySelector('#dir-app [role=alertdialog] .gds-dialog-title')); await k.wait();
+    expect('pointerClears' + round, !cancel().hasAttribute('data-focus-ring'));
+    cancel().click(); await k.wait();
+    expect('closed' + round, !cancel());
+  }
+
+  press(d.getElementById('dir-trg')); await k.wait();
+  d.querySelectorAll('#dir-app [role=alertdialog] .gds-btn')[1].focus();
+  expect('blurClears', !d.querySelector('#dir-app [data-focus-ring]'));
+  m.unmount();
+  return out;
+};
+
 window.__tests['partsWarnings'] = async function () {
   var k = overlaysKit(frame('Dialog')), h = k.h, G = k.G, w = k.w, out = {};
   function expect(name, ok) { out[name] = !!ok; if (!ok) { throw new Error('partsWarnings: ' + name); } }

@@ -309,3 +309,72 @@ window.__tests['commandEmpty'] = async function () {
   host.remove();
   return out;
 };
+
+window.__tests['commandKeys'] = async function () {
+  var w = frame('Command'), d = w.document, G = w.Grid, h = w.React.createElement, out = {};
+  function expect(name, ok) { out[name] = !!ok; if (!ok) { throw new Error('commandKeys: ' + name); } }
+  function wait() { return new Promise(function (r) { setTimeout(r, 60); }); }
+  function key(el, k, extra) {
+    var e = new w.KeyboardEvent('keydown', Object.assign({ key: k, bubbles: true, cancelable: true }, extra || {}));
+    el.dispatchEvent(e);
+    return e;
+  }
+  var ran = [];
+  function item(label) { return { label: label, onSelect: function () { ran.push(label); } }; }
+  var groups = [{ label: 'Pages', items: [item('One'), item('Two'), item('Three')] }];
+  var host = d.createElement('div');
+  var outside = d.createElement('button');
+  d.body.appendChild(outside);
+  d.body.appendChild(host);
+  var root = w.ReactDOM.createRoot(host);
+  root.render(h(G.Command, { groups: groups, autoFocus: true, label: 'Keys' }));
+  await wait();
+  var input = host.querySelector('.gds-command-input');
+  function activeLabel() {
+    var id = input.getAttribute('aria-activedescendant');
+    return id && d.getElementById(id).textContent;
+  }
+  expect('startsOnFirst', activeLabel() === 'One');
+  expect('tabNotLeft', key(input, 'Tab').defaultPrevented);
+  await wait();
+  expect('tabMovesDown', activeLabel() === 'Two');
+  expect('focusStays', d.activeElement === input);
+  key(input, 'Tab');
+  await wait();
+  expect('tabAgain', activeLabel() === 'Three');
+  key(input, 'Tab', { shiftKey: true });
+  await wait();
+  expect('shiftTabMovesUp', activeLabel() === 'Two');
+  expect('shiftTabNotLeft', key(input, 'Tab', { shiftKey: true }).defaultPrevented);
+  await wait();
+  expect('arrowsAgree', activeLabel() === 'One');
+  key(input, 'ArrowDown');
+  await wait();
+  key(input, 'Enter');
+  expect('enterRunsActive', ran.join() === 'Two');
+  expect('focusStillInput', d.activeElement === input);
+  key(input, 'ArrowUp');
+  await wait();
+  key(input, 'ArrowUp');
+  await wait();
+  expect('arrowUpWrapsToLast', activeLabel() === 'Three');
+  key(input, 'ArrowDown');
+  await wait();
+  expect('arrowDownWrapsToFirst', activeLabel() === 'One');
+  key(input, 'Tab', { shiftKey: true });
+  await wait();
+  expect('shiftTabWrapsToLast', activeLabel() === 'Three');
+  key(input, 'Tab');
+  await wait();
+  expect('tabWrapsToFirst', activeLabel() === 'One');
+  var ring = w.getComputedStyle(host.querySelector('.gds-command-search')).boxShadow;
+  out.ring = ring;
+  expect('focusRing', ring.indexOf('inset') !== -1 && ring.indexOf('2px') !== -1);
+  outside.focus();
+  await wait();
+  expect('noRingWithoutFocus', w.getComputedStyle(host.querySelector('.gds-command-search')).boxShadow === 'none');
+  root.unmount();
+  host.remove();
+  outside.remove();
+  return out;
+};

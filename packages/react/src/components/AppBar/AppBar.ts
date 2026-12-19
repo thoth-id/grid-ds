@@ -21,6 +21,18 @@ export interface AppBarProps {
   onBack?: () => void
 }
 
+/**
+ * How much of the large title text is under the bar, from 0 (still fully visible) to 1 (fully
+ * covered). It drives both opacities, so the bar title is complete when the large one is gone.
+ */
+function collapseProgress(barBottom: number, titleTop: number, titleHeight: number): number {
+  if (titleHeight <= 0) {
+    return 1
+  }
+
+  return Math.min(1, Math.max(0, (barBottom - titleTop) / titleHeight))
+}
+
 function AppBar(props: AppBarProps): ReactElement {
   const {
     actions: actionsProp,
@@ -61,10 +73,13 @@ function AppBar(props: AppBarProps): ReactElement {
         return
       }
 
-      const titleBottom = titleElement.getBoundingClientRect().bottom
+      const titleBox = titleElement.getBoundingClientRect()
       const barBottom = barElement.getBoundingClientRect().bottom
+      const progress = collapseProgress(barBottom, titleBox.top, titleBox.height)
 
-      setCollapsed(titleBottom <= barBottom)
+      barElement.style.setProperty('--gds-appbar-p', String(progress))
+      largeElement.style.setProperty('--gds-appbar-p', String(progress))
+      setCollapsed(progress >= 1)
     }
 
     update()

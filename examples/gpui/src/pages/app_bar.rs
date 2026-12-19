@@ -59,7 +59,7 @@ fn render(_window: &mut Window, cx: &mut App) -> Div {
                     div()
                         .p(tokens::SPACE_4)
                         .text_color(cx.theme().colors.ink_muted)
-                        .child("With a large title, the bar shows the title only after it scrolls off the screen."),
+                        .child("With a large title, the bar title fades in as the large one scrolls under the bar."),
                 ),
         )
         .child(phone(370.0).child(

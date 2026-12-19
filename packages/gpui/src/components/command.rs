@@ -13,6 +13,7 @@ use gpui::{
 };
 use gpui_base::A11yDisabledExt;
 use gpui_base::input::{Input, InputState};
+use std::cell::Cell;
 use std::rc::Rc;
 
 type Select = Rc<dyn Fn(&mut Window, &mut App)>;
@@ -114,7 +115,7 @@ struct Nav {
     query: SharedString,
 }
 
-/// A search field over a list of commands. Type to filter, Up and Down to move, Enter to run the
+/// A search field over a list of commands. Type to filter, Up and Down (or Shift+Tab and Tab) to move, Enter to run the
 /// highlighted one. The search ignores case and accents, and also reads `keywords`.
 #[derive(IntoElement)]
 pub struct Command {
@@ -408,6 +409,45 @@ impl RenderOnce for Command {
             list.into_any_element()
         };
 
+        let search_focus = input.focus_handle(cx);
+        let search_focused = search_focus.is_focused(window);
+        let tab_count = window
+            .use_keyed_state((self.id.clone(), "tab-count"), cx, |_, _| Rc::new(Cell::new(0)))
+            .read(cx)
+            .clone();
+
+        tab_count.set(enabled.len());
+
+        // Tab is a window binding that moves focus, so it is taken before bindings, like the
+        // arrows would be, and only while the search box has focus.
+        window.use_keyed_state((self.id.clone(), "tab"), cx, {
+            let (nav, tab_count, search_focus) = (nav.clone(), tab_count.clone(), search_focus);
+
+            move |_, cx| Watch {
+                _subscription: cx.intercept_keystrokes(move |event, window, cx| {
+                    let modifiers = event.keystroke.modifiers;
+                    let count = tab_count.get();
+
+                    if event.keystroke.key != "tab"
+                        || modifiers.control
+                        || modifiers.alt
+                        || modifiers.platform
+                        || !search_focus.is_focused(window)
+                    {
+                        return;
+                    }
+
+                    if count > 0 {
+                        let step = if modifiers.shift { count - 1 } else { 1 };
+
+                        nav.update(cx, |nav, _| nav.active = (nav.active + step) % count);
+                        cx.refresh_windows();
+                    }
+
+                    cx.stop_propagation();
+                }),
+            }
+        });
         let key_nav = nav.clone();
         let key_enabled = enabled.clone();
         let key_activate = activate;
@@ -431,6 +471,7 @@ impl RenderOnce for Command {
                 let step = match event.keystroke.key.as_str() {
                     "down" => Some(1),
                     "up" => Some(count.saturating_sub(1)),
+
                     "enter" => {
                         let current = key_nav.read(cx).active;
 
@@ -453,6 +494,7 @@ impl RenderOnce for Command {
             })
             .child(
                 div()
+                    .relative()
                     .flex()
                     .items_center()
                     .gap(tokens::SPACE_2)
@@ -471,7 +513,16 @@ impl RenderOnce for Command {
                             .text_color(colors.ink)
                             .text_size(px(15.0))
                             .child(Input::new(&input)),
-                    ),
+                    )
+                    .when(search_focused, |row| {
+                        row.child(
+                            div()
+                                .absolute()
+                                .inset_0()
+                                .border_2()
+                                .border_color(colors.focus),
+                        )
+                    }),
             )
             .child(body)
     }

@@ -292,10 +292,11 @@ impl RenderOnce for AppShell {
             sidebar = sidebar.child(SidebarFooter::new().children(self.footer));
         }
 
+        let head_height = theme.density.control_height() + tokens::SPACE_4 + px(1.0);
         let (side_sidebar, sheet_sidebar) = if is_narrow {
             (None, (!has_tabs).then_some(sidebar))
         } else {
-            (Some(sidebar), None)
+            (Some(sidebar.head_height(head_height)), None)
         };
 
         let skip = div()
@@ -354,8 +355,7 @@ impl RenderOnce for AppShell {
             .flex_none()
             .items_center()
             .gap(tokens::SPACE_3)
-            .min_h(tokens::CONTROL_MD + tokens::SPACE_3)
-            .py(tokens::SPACE_2)
+            .h(head_height)
             .px(if is_narrow { tokens::SPACE_4 } else { tokens::SPACE_6 })
             .border_b_1()
             .border_color(colors.line)

@@ -1,13 +1,13 @@
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    AnyElement, App, Bounds, Div, Element, ElementId, FontFeatures, Global, GlobalElementId, Hsla,
+    AnyElement, App, Bounds, Div, Element, ElementId, FocusHandle, FontFeatures, Global, GlobalElementId, Hsla,
     DispatchPhase, InspectorElementId, IntoElement, LayoutId, MouseDownEvent,
     PathBuilder, Pixels, Window, WindowId, canvas, div, point, prelude::*, px,
 };
 use gpui_base::{POPUP_PRIORITY, Scrollbar, ScrollbarAxis, ScrollbarHandle, ScrollbarMode};
 use std::cell::Cell;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -33,27 +33,50 @@ struct PointerSeen(HashSet<WindowId>);
 
 impl Global for PointerSeen {}
 
+/// The element per window whose ring is forced on, see [`force_ring`].
+#[derive(Default)]
+struct ForcedRing(HashMap<WindowId, FocusHandle>);
+
+impl Global for ForcedRing {}
+
 /// Whether a focused control shows its focus ring. GPUI starts a window in mouse mode, so a layer
 /// that is open at the start would show no ring until the first key press. Browsers show the ring
 /// for focus moved by script before any pointer input, and a mouse move does not hide it, so until
 /// the window gets a mouse press this is true too. It needs [`pointer_tracker`] in the window, which the toaster adds.
 pub fn keyboard_focus(window: &Window, cx: &App) -> bool {
-    window.last_input_was_keyboard()
+    let id = window.window_handle().window_id();
+    let forced = cx
+        .try_global::<ForcedRing>()
+        .and_then(|forced| forced.0.get(&id))
+        .is_some_and(|forced| window.focused(cx).is_some_and(|focus| focus == *forced));
+
+    forced
+        || window.last_input_was_keyboard()
         || !cx
             .try_global::<PointerSeen>()
             .is_some_and(|seen| seen.0.contains(&window.window_handle().window_id()))
 }
 
-/// Records the first mouse press of the window for [`keyboard_focus`]. It sends no input
-/// event: it only listens. Add it once per window, like [`after_draw`].
+/// Shows the ring of the element that has focus now, whatever the last input was, until the next
+/// mouse press in the window or until focus moves. A dialog uses it for its initial focus, as
+/// browsers show `:focus-visible` there after a click on the trigger too.
+pub(crate) fn force_ring(window: &mut Window, cx: &mut App) {
+    let Some(focus) = window.focused(cx) else {
+        return;
+    };
+    let id = window.window_handle().window_id();
+
+    cx.default_global::<ForcedRing>().0.insert(id, focus);
+    window.refresh();
+}
+
+/// Records the mouse presses of the window for [`keyboard_focus`] and [`force_ring`]. It sends no
+/// input event: it only listens. Add it once per window, like [`after_draw`].
 pub(crate) fn pointer_tracker() -> impl IntoElement {
     canvas(
         |_, _, _| {},
-        |_, _, window, cx| {
+        |_, _, window, _| {
             let id = window.window_handle().window_id();
-            if cx.default_global::<PointerSeen>().0.contains(&id) {
-                return;
-            }
             window.on_mouse_event(move |_: &MouseDownEvent, phase, window, cx| {
                 mark_pointer_seen(id, phase, window, cx);
             });
@@ -66,7 +89,14 @@ pub(crate) fn pointer_tracker() -> impl IntoElement {
 }
 
 fn mark_pointer_seen(id: WindowId, phase: DispatchPhase, window: &mut Window, cx: &mut App) {
-    if phase == DispatchPhase::Capture && cx.default_global::<PointerSeen>().0.insert(id) {
+    if phase != DispatchPhase::Capture {
+        return;
+    }
+
+    let seen = cx.default_global::<PointerSeen>().0.insert(id);
+    let forced = cx.default_global::<ForcedRing>().0.remove(&id).is_some();
+
+    if seen || forced {
         window.refresh();
     }
 }

@@ -1,9 +1,10 @@
 /* @after Toolbar */
-.gds-shell{position:relative;display:flex;box-sizing:border-box;height:100vh;min-height:0;background:var(--gds-bg);color:var(--gds-ink)}
+.gds-shell{position:relative;display:flex;box-sizing:border-box;height:100vh;min-height:0;--gds-shell-head:calc(var(--gds-h) + var(--gds-space-4) + 1px);background:var(--gds-bg);color:var(--gds-ink)}
 .gds-shell-side{display:flex;flex:none}
 .gds-shell-side .gds-sidebar{height:auto}
+.gds-shell-side .gds-sidebar-head{display:flex;align-items:center;box-sizing:border-box;height:var(--gds-shell-head)}
 .gds-shell-main{display:flex;flex:1;flex-direction:column;min-width:0}
-.gds-shell-bar{display:flex;flex:none;align-items:center;gap:var(--gds-space-3);box-sizing:border-box;min-height:calc(var(--gds-control-md) + var(--gds-space-3));padding:var(--gds-space-2) var(--gds-space-6);border-bottom:1px solid var(--gds-line)}
+.gds-shell-bar{display:flex;flex:none;align-items:center;gap:var(--gds-space-3);box-sizing:border-box;height:var(--gds-shell-head);padding:0 var(--gds-space-6);border-bottom:1px solid var(--gds-line)}
 .gds-shell-menu{display:none;margin-left:calc(var(--gds-space-2) * -1)}
 .gds-shell-crumbs{flex:1 1 0;min-width:0;overflow:hidden}
 .gds-shell-crumbs ol{flex-wrap:nowrap}
@@ -26,7 +27,7 @@
 .gds-shell-nav .gds-sidebar{width:100%;border-right:0}
 .gds-shell.is-narrow .gds-shell-side{display:none}
 .gds-shell.is-narrow .gds-shell-menu{display:inline-flex}
-.gds-shell.is-narrow .gds-shell-bar{padding:var(--gds-space-2) var(--gds-space-4)}
+.gds-shell.is-narrow .gds-shell-bar{padding:0 var(--gds-space-4)}
 .gds-shell.is-narrow .gds-shell-crumbs{display:none}
 .gds-shell.is-narrow .gds-shell-search{flex:1;margin-left:0}
 .gds-shell.is-narrow.has-tabs .gds-shell-tabs{display:block}
@@ -35,7 +36,7 @@
 @media (max-width:800px){
 .gds-shell.gds-shell--auto .gds-shell-side{display:none}
 .gds-shell.gds-shell--auto .gds-shell-menu{display:inline-flex}
-.gds-shell.gds-shell--auto .gds-shell-bar{padding:var(--gds-space-2) var(--gds-space-4)}
+.gds-shell.gds-shell--auto .gds-shell-bar{padding:0 var(--gds-space-4)}
 .gds-shell.gds-shell--auto .gds-shell-crumbs{display:none}
 .gds-shell.gds-shell--auto .gds-shell-search{flex:1;margin-left:0}
 .gds-shell.gds-shell--auto.has-tabs .gds-shell-tabs{display:block}

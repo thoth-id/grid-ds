@@ -1,4 +1,4 @@
-import { overlayChain, overlayInert, overlayTrap } from '../../../../web/src/focus'
+import { focusWithRing, overlayChain, overlayInert, overlayTrap } from '../../../../web/src/focus'
 import { cx } from '../../../../web/src/utils'
 import { useOpen, useOpenHandle } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
@@ -201,9 +201,12 @@ function DialogField(props: DialogSideProps, ref: ForwardedRef<OpenHandle>): Rea
 
     const focusable = panel.querySelector<HTMLElement>(DIALOG_AUTOFOCUS)
     const release = overlayInert(panel.parentNode)
-    const target = focusable || panel
 
-    target.focus({ preventScroll: true })
+    if (focusable) {
+      focusWithRing(focusable)
+    } else {
+      panel.focus({ preventScroll: true })
+    }
 
     return () => {
       release()

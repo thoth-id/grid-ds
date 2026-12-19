@@ -35,7 +35,7 @@ function useSequences(shortcuts, run) {
 }
 var SHORTCUTS = {'G D': 'Dashboard', 'G P': 'Projects', 'N': 'New project'};
 function Demo() {
-  var s = React.useState('Press G then D or P, or N, or click a command.'), last = s[0], setLast = s[1];
+  var s = React.useState('Pick a command with Enter, Tab or a click, or use a shortcut.'), last = s[0], setLast = s[1];
   function run(label) { setLast('Ran: ' + label); }
   function item(label, icon, extra) { return Object.assign({label: label, icon: icon, onSelect: function () { run(label); }}, extra); }
   useSequences(SHORTCUTS, run);
@@ -43,7 +43,8 @@ function Demo() {
     h('p', {className: 'code', id: 'last'}, last),
     h(G.Command, {defaultQuery: '', groups: [
       {label: 'Pages', items: [item('Dashboard', 'home', {shortcut: 'G D'}), item('Projects', 'folder', {shortcut: 'G P'}), item('Reports', 'chart')]},
-      {label: 'Actions', items: [item('New project', 'plus', {shortcut: 'N'}), item('Invite member', 'user'), item('Settings', 'settings', {keywords: 'preferences'})]}]}));
+      {label: 'Actions', items: [item('New project', 'plus', {shortcut: 'N'}), item('Invite member', 'user'), item('Settings', 'settings', {keywords: 'preferences'})]}]}),
+    h('p', {className: 'code'}, 'Click outside the search field, then press G then D or P, or N. Typing in the field only searches.'));
 }
 ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
 </script>

@@ -21,14 +21,21 @@ const MAX_ACTIONS: usize = 2;
 
 const LARGE_TITLE_HEIGHT: f32 = 64.0;
 
-/// How far the large title scrolls before the bar shows its own: the text spans 8px of padding
-/// plus its 40px line, so it is covered by the bar exactly at 48px.
-const COLLAPSE_AT: f32 = 8.0 + 40.0;
+/// Where the large title text starts under the top of the screen: its 8px of padding.
+const LARGE_TEXT_TOP: f32 = 8.0;
 
-/// Whether the bar shows its own title: always without a large one, and after the large one has
-/// scrolled out of view with it.
-fn shows_bar_title(large: bool, scrolled: f32) -> bool {
-    !large || scrolled >= COLLAPSE_AT
+/// The line height of the large title text. The bar covers it fully once scrolled by
+/// `LARGE_TEXT_TOP + LARGE_TEXT_HEIGHT`, the same 48px as React.
+const LARGE_TEXT_HEIGHT: f32 = 40.0;
+
+/// How much of the large title text is under the bar, from 0 (fully visible) to 1 (fully covered).
+/// The bar title fades in with it and the large one fades out, so one of them is always visible.
+fn collapse_progress(large: bool, scrolled: f32) -> f32 {
+    if !large {
+        return 1.0;
+    }
+
+    ((scrolled - LARGE_TEXT_TOP) / LARGE_TEXT_HEIGHT).clamp(0.0, 1.0)
 }
 
 /// An icon button at the end of an [`AppBar`]. The label names it, since only the icon shows.
@@ -60,8 +67,9 @@ impl AppBarAction {
 /// a 1px line under it. Children are the screen, drawn under the bar in a scrolling area, so the
 /// bar stays in place.
 ///
-/// With `large` the title is also drawn large at the top of the screen. The bar shows its own title
-/// and the line only after the large one has scrolled out of view, and never changes height.
+/// With `large` the title is also drawn large at the top of the screen. The bar title
+/// fades in as the large one goes under the bar (and the large one fades out), tied to the scroll
+/// offset. The line appears once the large title is fully covered. The bar never changes height.
 #[derive(IntoElement)]
 pub struct AppBar {
     id: ElementId,
@@ -127,8 +135,8 @@ impl RenderOnce for AppBar {
             .clone();
         let back_label = self.back_label.unwrap_or_else(|| cx.text(Text::MobileBack));
         let colors = &cx.theme().colors;
-        let is_collapsed = shows_bar_title(self.large, -f32::from(scroll.offset().y));
-        let line = if self.large && !is_collapsed {
+        let progress = collapse_progress(self.large, -f32::from(scroll.offset().y));
+        let line = if self.large && progress < 1.0 {
             gpui::transparent_black()
         } else {
             colors.line
@@ -143,7 +151,7 @@ impl RenderOnce for AppBar {
             .font_weight(FontWeight::SEMIBOLD)
             .text_size(px(18.0))
             .line_height(px(24.0))
-            .when(self.large && !is_collapsed, |title| title.opacity(0.0))
+            .when(self.large, |title| title.opacity(progress))
             .child(self.title.clone());
         let back = self.on_back.map(|handler| {
             div().ml(-tokens::SPACE_2).child(
@@ -229,11 +237,15 @@ impl RenderOnce for AppBar {
                                             .role(Role::Heading)
                                             .aria_level(1)
                                             .aria_label(self.title.clone())
-                                            .truncate()
-                                            .font_weight(FontWeight::SEMIBOLD)
-                                            .text_size(px(32.0))
-                                            .line_height(px(40.0))
-                                            .child(self.title),
+                                            .child(
+                                                div()
+                                                    .truncate()
+                                                    .font_weight(FontWeight::SEMIBOLD)
+                                                    .text_size(px(32.0))
+                                                    .line_height(px(LARGE_TEXT_HEIGHT))
+                                                    .opacity(1.0 - progress)
+                                                    .child(self.title),
+                                            ),
                                     )
                                 })
                                 .children(self.children),
@@ -246,13 +258,28 @@ impl RenderOnce for AppBar {
 
 #[cfg(test)]
 mod tests {
-    use super::{COLLAPSE_AT, shows_bar_title};
+    use super::{LARGE_TEXT_HEIGHT, LARGE_TEXT_TOP, collapse_progress};
 
     #[test]
-    fn the_bar_title_waits_for_the_large_title_to_leave() {
-        assert!(shows_bar_title(false, 0.0));
-        assert!(!shows_bar_title(true, 0.0));
-        assert!(!shows_bar_title(true, COLLAPSE_AT - 1.0));
-        assert!(shows_bar_title(true, COLLAPSE_AT));
+    fn the_bar_title_fades_in_while_the_large_title_goes_under() {
+        assert_eq!(collapse_progress(false, 0.0), 1.0);
+        assert_eq!(collapse_progress(true, 0.0), 0.0);
+        assert_eq!(collapse_progress(true, LARGE_TEXT_TOP), 0.0);
+        assert_eq!(collapse_progress(true, LARGE_TEXT_TOP + LARGE_TEXT_HEIGHT / 2.0), 0.5);
+        assert_eq!(collapse_progress(true, LARGE_TEXT_TOP + LARGE_TEXT_HEIGHT), 1.0);
+        assert_eq!(collapse_progress(true, 500.0), 1.0);
+    }
+
+    #[test]
+    fn one_title_is_always_at_least_half_visible() {
+        let mut previous = 0.0;
+
+        for scrolled in 0..120 {
+            let progress = collapse_progress(true, scrolled as f32);
+
+            assert!(progress >= previous);
+            assert!(progress.max(1.0 - progress) >= 0.5);
+            previous = progress;
+        }
     }
 }

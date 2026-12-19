@@ -371,3 +371,63 @@ fn the_focus_ring_shows_until_the_first_mouse_press_without_sending_keys(cx: &mu
     press(cx, "tab");
     assert!(ring.get(), "a key press brings it back");
 }
+
+struct Probe {
+    ring: Rc<Cell<bool>>,
+}
+
+impl Render for Probe {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.ring.set(
+            grid_gpui::keyboard_focus(window, cx)
+                && window.focused(cx).is_some_and(|focus| focus.contains_focused(window, cx)),
+        );
+        div().size_full().child(
+            Dialog::new("probe")
+                .alert(true)
+                .label("Delete project?")
+                .trigger(Button::new("trigger", "Delete"))
+                .child(DialogHeader::new().child(DialogTitle::new("Delete project?")))
+                .child(
+                    DialogFooter::new()
+                        .child(
+                            Button::new("cancel", "Cancel")
+                                .on_click(|_, window, cx| close_dialog(window, cx)),
+                        )
+                        .child(Button::new("confirm", "Confirm")),
+                ),
+        )
+    }
+}
+
+#[gpui::test]
+fn the_initial_focus_shows_its_ring_after_a_click_each_time_until_a_mouse_press(
+    cx: &mut TestAppContext,
+) {
+    cx.update(|cx| {
+        grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
+    });
+    let ring = Rc::new(Cell::new(false));
+    let window = cx.add_window({
+        let ring = ring.clone();
+
+        move |window, cx| Root::new(cx.new(|_| Probe { ring }), window, cx)
+    });
+    let cx = VisualTestContext::from_window(window.into(), cx).into_mut();
+    let trigger = point(px(20.0), px(18.0));
+
+    settle(cx);
+
+    for round in 0..2 {
+        cx.simulate_click(trigger, Modifiers::default());
+        settle(cx);
+        assert!(focused(cx).is_some(), "round {round}: focus moved into the dialog");
+        assert!(ring.get(), "round {round}: the initial button shows the ring after a click");
+
+        cx.simulate_mouse_down(point(px(5.0), px(5.0)), MouseButton::Left, Modifiers::default());
+        settle(cx);
+        assert!(!ring.get(), "round {round}: a mouse press clears it");
+
+        press(cx, "escape");
+    }
+}

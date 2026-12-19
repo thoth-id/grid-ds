@@ -19,6 +19,29 @@ interface OverlayInertState {
 
 const OVERLAY_INERT_STATE = new WeakMap<Element, OverlayInertState>()
 
+const FOCUS_RING_ATTRIBUTE = 'data-focus-ring'
+
+/**
+ * Focuses the initial element of an overlay and keeps its focus ring on, however the overlay was
+ * opened. Browsers decide `:focus-visible` from the last input, so a click on the trigger would hide
+ * it. The element gets `data-focus-ring` until it blurs or a pointer goes down, and the CSS shows the
+ * ring for `[data-focus-ring]`.
+ */
+export function focusWithRing(element: HTMLElement): void {
+  const doc = element.ownerDocument
+
+  function clear(): void {
+    element.removeAttribute(FOCUS_RING_ATTRIBUTE)
+    element.removeEventListener('blur', clear)
+    doc.removeEventListener('pointerdown', clear, true)
+  }
+
+  element.setAttribute(FOCUS_RING_ATTRIBUTE, '')
+  element.addEventListener('blur', clear)
+  doc.addEventListener('pointerdown', clear, true)
+  element.focus({ preventScroll: true })
+}
+
 export function overlayChain<E extends { defaultPrevented: boolean }>(
   trigger: { props: { onClick?: (event: E) => void } },
   run: () => void

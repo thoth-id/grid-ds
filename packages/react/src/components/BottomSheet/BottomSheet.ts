@@ -1,3 +1,4 @@
+import { focusWithRing } from '../../../../web/src/focus'
 import { mobileSnapPx } from '../../../../web/src/layout'
 import { cx } from '../../../../web/src/utils'
 import { IconButton } from '../IconButton/IconButton'
@@ -232,9 +233,12 @@ function BottomSheetField(props: BottomSheetProps, ref: ForwardedRef<OpenHandle>
     backRef.current = canRestore ? active : null
 
     const autofocus = panel.querySelector<HTMLElement>('[data-autofocus]')
-    const focusTarget = autofocus || panel
 
-    focusTarget.focus({ preventScroll: true })
+    if (autofocus) {
+      focusWithRing(autofocus)
+    } else {
+      panel.focus({ preventScroll: true })
+    }
 
     const root = document.documentElement
     const previous = root.style.overflow

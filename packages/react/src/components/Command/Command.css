@@ -8,3 +8,4 @@
 .gds-overlay--top{align-items:start;padding-top:15vh}
 .gds-command-dialog{width:min(560px,100%);padding:0}
 .gds-command-dialog>.gds-command{border:0}
+.gds-command-search:focus-within{box-shadow:inset 0 0 0 2px var(--gds-focus)}

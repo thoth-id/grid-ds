@@ -3491,6 +3491,112 @@ function AccordionPanel(props) {
 		role: "region"
 	}, h("div", { className: "gds-acc-inner" }, h("div", { className: "gds-acc-content" }, children)));
 }
+// packages/web/src/focus.ts
+const OVERLAY_FOCUSABLE = [
+	"a[href]",
+	"button:not(:disabled)",
+	"input:not(:disabled):not([type=hidden])",
+	"select:not(:disabled)",
+	"textarea:not(:disabled)",
+	"summary",
+	"iframe",
+	"[contenteditable]:not([contenteditable=\"false\"])",
+	"[tabindex]:not([tabindex^=\"-\"])"
+].join(", ");
+const OVERLAY_INERT_STATE = /* @__PURE__ */ new WeakMap();
+const FOCUS_RING_ATTRIBUTE = "data-focus-ring";
+/**
+* Focuses the initial element of an overlay and keeps its focus ring on, however the overlay was
+* opened. Browsers decide `:focus-visible` from the last input, so a click on the trigger would hide
+* it. The element gets `data-focus-ring` until it blurs or a pointer goes down, and the CSS shows the
+* ring for `[data-focus-ring]`.
+*/
+function focusWithRing(element) {
+	const doc = element.ownerDocument;
+	function clear() {
+		element.removeAttribute(FOCUS_RING_ATTRIBUTE);
+		element.removeEventListener("blur", clear);
+		doc.removeEventListener("pointerdown", clear, true);
+	}
+	element.setAttribute(FOCUS_RING_ATTRIBUTE, "");
+	element.addEventListener("blur", clear);
+	doc.addEventListener("pointerdown", clear, true);
+	element.focus({ preventScroll: true });
+}
+function overlayChain(trigger, run) {
+	function onClick(event) {
+		var _trigger$props$onClic, _trigger$props;
+		(_trigger$props$onClic = (_trigger$props = trigger.props).onClick) === null || _trigger$props$onClic === void 0 || _trigger$props$onClic.call(_trigger$props, event);
+		if (!(event === null || event === void 0 ? void 0 : event.defaultPrevented)) run();
+	}
+	return onClick;
+}
+function getOverlayFocusables(panel) {
+	return Array.from(panel.querySelectorAll(OVERLAY_FOCUSABLE)).filter((element) => {
+		return !element.closest("[inert], [hidden]") && element.getClientRects().length > 0;
+	});
+}
+function overlayTrap(event, panel) {
+	const focusables = getOverlayFocusables(panel);
+	const active = document.activeElement;
+	if (!focusables.length) {
+		event.preventDefault();
+		panel.focus();
+		return;
+	}
+	const first = focusables[0];
+	const last = focusables[focusables.length - 1];
+	const isFirst = active === first;
+	const isPanel = active === panel;
+	const isLast = active === last;
+	const isBackwardWrap = event.shiftKey && (isFirst || isPanel);
+	const isForwardWrap = !event.shiftKey && isLast;
+	if (isBackwardWrap) {
+		event.preventDefault();
+		last.focus();
+	} else if (isForwardWrap) {
+		event.preventDefault();
+		first.focus();
+	}
+}
+function overlayInert(root) {
+	const held = [];
+	function cover(element) {
+		const isScript = element.tagName === "SCRIPT";
+		const isStyle = element.tagName === "STYLE";
+		if (isScript || isStyle || element.classList.contains("gds-toaster")) return;
+		if (element.querySelector(".gds-toaster")) {
+			for (const child of Array.from(element.children)) cover(child);
+			return;
+		}
+		const state = OVERLAY_INERT_STATE.get(element);
+		if (state) state.count++;
+		else {
+			OVERLAY_INERT_STATE.set(element, {
+				count: 1,
+				was: element.inert
+			});
+			element.inert = true;
+		}
+		held.push(element);
+	}
+	function release() {
+		for (const element of held) {
+			const state = OVERLAY_INERT_STATE.get(element);
+			if (!state) continue;
+			state.count--;
+			if (state.count === 0) {
+				OVERLAY_INERT_STATE.delete(element);
+				element.inert = state.was;
+			}
+		}
+	}
+	for (let node = root; node && node !== document.body; node = node.parentNode) {
+		const siblings = node.parentNode ? node.parentNode.children : [];
+		for (const sibling of siblings) if (sibling !== node) cover(sibling);
+	}
+	return release;
+}
 // packages/web/src/layout.ts
 function getMobileSnap(snap, height, auto) {
 	if (snap === "auto") return auto;
@@ -3769,7 +3875,9 @@ function BottomSheetField(props, ref) {
 		const active = document.activeElement;
 		const canRestore = active instanceof HTMLElement || active instanceof SVGElement;
 		backRef.current = canRestore ? active : null;
-		(panel.querySelector("[data-autofocus]") || panel).focus({ preventScroll: true });
+		const autofocus = panel.querySelector("[data-autofocus]");
+		if (autofocus) focusWithRing(autofocus);
+		else panel.focus({ preventScroll: true });
 		const root = document.documentElement;
 		const previous = root.style.overflow;
 		if (!contained) root.style.overflow = "hidden";
@@ -5200,93 +5308,6 @@ const AlertExport = Object.assign(Alert, {
 	Content: AlertContent,
 	Title: AlertTitle
 });
-// packages/web/src/focus.ts
-const OVERLAY_FOCUSABLE = [
-	"a[href]",
-	"button:not(:disabled)",
-	"input:not(:disabled):not([type=hidden])",
-	"select:not(:disabled)",
-	"textarea:not(:disabled)",
-	"summary",
-	"iframe",
-	"[contenteditable]:not([contenteditable=\"false\"])",
-	"[tabindex]:not([tabindex^=\"-\"])"
-].join(", ");
-const OVERLAY_INERT_STATE = /* @__PURE__ */ new WeakMap();
-function overlayChain(trigger, run) {
-	function onClick(event) {
-		var _trigger$props$onClic, _trigger$props;
-		(_trigger$props$onClic = (_trigger$props = trigger.props).onClick) === null || _trigger$props$onClic === void 0 || _trigger$props$onClic.call(_trigger$props, event);
-		if (!(event === null || event === void 0 ? void 0 : event.defaultPrevented)) run();
-	}
-	return onClick;
-}
-function getOverlayFocusables(panel) {
-	return Array.from(panel.querySelectorAll(OVERLAY_FOCUSABLE)).filter((element) => {
-		return !element.closest("[inert], [hidden]") && element.getClientRects().length > 0;
-	});
-}
-function overlayTrap(event, panel) {
-	const focusables = getOverlayFocusables(panel);
-	const active = document.activeElement;
-	if (!focusables.length) {
-		event.preventDefault();
-		panel.focus();
-		return;
-	}
-	const first = focusables[0];
-	const last = focusables[focusables.length - 1];
-	const isFirst = active === first;
-	const isPanel = active === panel;
-	const isLast = active === last;
-	const isBackwardWrap = event.shiftKey && (isFirst || isPanel);
-	const isForwardWrap = !event.shiftKey && isLast;
-	if (isBackwardWrap) {
-		event.preventDefault();
-		last.focus();
-	} else if (isForwardWrap) {
-		event.preventDefault();
-		first.focus();
-	}
-}
-function overlayInert(root) {
-	const held = [];
-	function cover(element) {
-		const isScript = element.tagName === "SCRIPT";
-		const isStyle = element.tagName === "STYLE";
-		if (isScript || isStyle || element.classList.contains("gds-toaster")) return;
-		if (element.querySelector(".gds-toaster")) {
-			for (const child of Array.from(element.children)) cover(child);
-			return;
-		}
-		const state = OVERLAY_INERT_STATE.get(element);
-		if (state) state.count++;
-		else {
-			OVERLAY_INERT_STATE.set(element, {
-				count: 1,
-				was: element.inert
-			});
-			element.inert = true;
-		}
-		held.push(element);
-	}
-	function release() {
-		for (const element of held) {
-			const state = OVERLAY_INERT_STATE.get(element);
-			if (!state) continue;
-			state.count--;
-			if (state.count === 0) {
-				OVERLAY_INERT_STATE.delete(element);
-				element.inert = state.was;
-			}
-		}
-	}
-	for (let node = root; node && node !== document.body; node = node.parentNode) {
-		const siblings = node.parentNode ? node.parentNode.children : [];
-		for (const sibling of siblings) if (sibling !== node) cover(sibling);
-	}
-	return release;
-}
 // packages/react/src/components/Dialog/Dialog.ts
 const DIALOG_AUTOFOCUS = [
 	"[data-autofocus]",
@@ -5354,7 +5375,8 @@ function DialogField(props, ref) {
 		backRef.current = isHtml || isSvg ? active : null;
 		const focusable = panel.querySelector(DIALOG_AUTOFOCUS);
 		const release = overlayInert(panel.parentNode);
-		(focusable || panel).focus({ preventScroll: true });
+		if (focusable) focusWithRing(focusable);
+		else panel.focus({ preventScroll: true });
 		return () => {
 			var _backRef$current;
 			release();
@@ -5514,6 +5536,14 @@ function AlertDialogField(props, ref) {
 }
 const AlertDialog = React.forwardRef(AlertDialogField);
 // packages/react/src/components/AppBar/AppBar.ts
+/**
+* How much of the large title text is under the bar, from 0 (still fully visible) to 1 (fully
+* covered). It drives both opacities, so the bar title is complete when the large one is gone.
+*/
+function collapseProgress(barBottom, titleTop, titleHeight) {
+	if (titleHeight <= 0) return 1;
+	return Math.min(1, Math.max(0, (barBottom - titleTop) / titleHeight));
+}
 function AppBar(props) {
 	const { actions: actionsProp, backLabel, className, large, scrollRef, title, onBack } = props;
 	const t = useT();
@@ -5534,9 +5564,11 @@ function AppBar(props) {
 			if (!largeElement || !barElement) return;
 			const titleElement = largeElement.querySelector(".gds-mob-large-title");
 			if (!titleElement) return;
-			const titleBottom = titleElement.getBoundingClientRect().bottom;
-			const barBottom = barElement.getBoundingClientRect().bottom;
-			setCollapsed(titleBottom <= barBottom);
+			const titleBox = titleElement.getBoundingClientRect();
+			const progress = collapseProgress(barElement.getBoundingClientRect().bottom, titleBox.top, titleBox.height);
+			barElement.style.setProperty("--gds-appbar-p", String(progress));
+			largeElement.style.setProperty("--gds-appbar-p", String(progress));
+			setCollapsed(progress >= 1);
 		}
 		update();
 		target.addEventListener("scroll", update, { passive: true });
@@ -8345,8 +8377,8 @@ function Command(props) {
 		onSelect === null || onSelect === void 0 || onSelect(item);
 	}
 	function onKeyDown(event) {
-		const nextActive = Math.min(active + 1, flat.length - 1);
-		const previousActive = Math.max(active - 1, 0);
+		const nextActive = flat.length ? (active + 1) % flat.length : 0;
+		const previousActive = flat.length ? (active - 1 + flat.length) % flat.length : 0;
 		switch (event.key) {
 			case "ArrowDown":
 				event.preventDefault();
@@ -8355,6 +8387,10 @@ function Command(props) {
 			case "ArrowUp":
 				event.preventDefault();
 				setActive(previousActive);
+				break;
+			case "Tab":
+				event.preventDefault();
+				setActive(event.shiftKey ? previousActive : nextActive);
 				break;
 			case "Enter":
 				event.preventDefault();
@@ -13254,6 +13290,7 @@ function treeFlat(nodes, openIds, level, parentId, rows) {
 	return rows;
 }
 // packages/react/src/shared/flip.ts
+const FLIP_TOLERANCE = .5;
 function getFlipPoint(element, box) {
 	const slide = getFlipSlide(element);
 	return {
@@ -13272,7 +13309,7 @@ function playFlip(element, previous, next) {
 	const slide = getFlipSlide(element);
 	const deltaX = previous.x - next.x;
 	const deltaY = previous.y - next.y;
-	if (!deltaX && !deltaY) return false;
+	if (Math.abs(deltaX) < FLIP_TOLERANCE && Math.abs(deltaY) < FLIP_TOLERANCE) return false;
 	element.style.transition = "none";
 	element.style.transform = "translate(" + (deltaX + slide.x) + "px," + (deltaY + slide.y) + "px)";
 	element.getBoundingClientRect();

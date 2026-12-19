@@ -50,6 +50,20 @@ window.__tests['mobile'] = async function () {
     var big = bars[2], sc = d.querySelector('.scroller');
     a.initiallyCollapsed = big.classList.contains('is-collapsed');
     a.smallOpacityBefore = w.getComputedStyle(big.querySelector('.gds-mob-appbar-title')).opacity;
+    var smallEl = big.querySelector('.gds-mob-appbar-title'), largeEl = d.querySelector('.gds-mob-large-title');
+    var prev = -1, steps = 0, noTitle = [], notMonotonic = [], seen = [];
+    for (var top = 0; top <= 120; top += 2) {
+      sc.scrollTop = top;
+      sc.dispatchEvent(new w.Event('scroll'));
+      await wait(16);
+      var so = parseFloat(w.getComputedStyle(smallEl).opacity), lo = parseFloat(w.getComputedStyle(largeEl).opacity);
+      steps++;
+      if (Math.max(so, lo) < 0.5) noTitle.push(top);
+      if (so < prev - 0.001) notMonotonic.push(top);
+      if (top % 10 === 0) seen.push(top + ':' + so.toFixed(2) + '/' + lo.toFixed(2));
+      prev = so;
+    }
+    a.sweep = { steps: steps, stepsWithoutTitle: noTitle, notMonotonic: notMonotonic, ok: !noTitle.length && !notMonotonic.length, smallThenLarge: seen.join(' ') };
     sc.scrollTop = 300;
     sc.dispatchEvent(new w.Event('scroll'));
     await wait(250);

@@ -157,6 +157,7 @@
 @media (prefers-reduced-motion:reduce){
 .gds-overlay{animation:none}
 }
+[data-focus-ring]:not(.gds-input):focus{z-index:1;outline:2px solid var(--gds-focus);outline-offset:1px}
 
 /* packages/react/src/shared/charts.css */
 .gds-chart{position:relative;min-width:0;color:var(--gds-ink)}
@@ -387,12 +388,11 @@ button.gds-agenda-row{transition:none!important}
 .gds-mob-back{margin-left:calc(var(--gds-space-2) * -1)}
 .gds-mob-appbar-title{flex:1;min-width:0;margin:0;overflow:hidden;font:600 18px/24px var(--gds-font-sans);text-overflow:ellipsis;white-space:nowrap}
 .gds-mob-appbar-actions{display:flex;flex:none;align-items:center}
-.gds-mob-appbar.has-large .gds-mob-appbar-title{opacity:0;transition:opacity var(--gds-fast) var(--gds-ease)}
-.gds-mob-appbar.has-large.is-collapsed .gds-mob-appbar-title{opacity:1}
+.gds-mob-appbar.has-large .gds-mob-appbar-title{opacity:var(--gds-appbar-p,0)}
 .gds-mob-appbar.has-large{border-bottom-color:transparent;transition:border-color var(--gds-fast) var(--gds-ease)}
 .gds-mob-appbar.has-large.is-collapsed{border-bottom-color:var(--gds-line)}
 .gds-mob-large{box-sizing:border-box;padding:var(--gds-space-2) var(--gds-space-4) var(--gds-space-4);border-bottom:1px solid var(--gds-line);background:var(--gds-bg);font-family:var(--gds-font-sans)}
-.gds-mob-large-title{margin:0;overflow:hidden;color:var(--gds-ink);font:600 32px/40px var(--gds-font-sans);text-overflow:ellipsis;white-space:nowrap}
+.gds-mob-large-title{margin:0;overflow:hidden;color:var(--gds-ink);font:600 32px/40px var(--gds-font-sans);text-overflow:ellipsis;white-space:nowrap;opacity:calc(1 - var(--gds-appbar-p,0))}
 @media (prefers-reduced-motion:reduce){
 .gds-mob-appbar{transition:none;animation:none}
 .gds-mob-appbar-title{transition:none;animation:none}
@@ -488,6 +488,7 @@ button.gds-agenda-row{transition:none!important}
 .gds-overlay--top{align-items:start;padding-top:15vh}
 .gds-command-dialog{width:min(560px,100%);padding:0}
 .gds-command-dialog>.gds-command{border:0}
+.gds-command-search:focus-within{box-shadow:inset 0 0 0 2px var(--gds-focus)}
 
 /* packages/react/src/components/ContextMenu/ContextMenu.css */
 .gds-context{position:relative}
@@ -1845,11 +1846,12 @@ button.gds-step-in{transition:none}
 
 /* packages/react/src/components/AppShell/AppShell.css */
 /* @after Toolbar */
-.gds-shell{position:relative;display:flex;box-sizing:border-box;height:100vh;min-height:0;background:var(--gds-bg);color:var(--gds-ink)}
+.gds-shell{position:relative;display:flex;box-sizing:border-box;height:100vh;min-height:0;--gds-shell-head:calc(var(--gds-h) + var(--gds-space-4) + 1px);background:var(--gds-bg);color:var(--gds-ink)}
 .gds-shell-side{display:flex;flex:none}
 .gds-shell-side .gds-sidebar{height:auto}
+.gds-shell-side .gds-sidebar-head{display:flex;align-items:center;box-sizing:border-box;height:var(--gds-shell-head)}
 .gds-shell-main{display:flex;flex:1;flex-direction:column;min-width:0}
-.gds-shell-bar{display:flex;flex:none;align-items:center;gap:var(--gds-space-3);box-sizing:border-box;min-height:calc(var(--gds-control-md) + var(--gds-space-3));padding:var(--gds-space-2) var(--gds-space-6);border-bottom:1px solid var(--gds-line)}
+.gds-shell-bar{display:flex;flex:none;align-items:center;gap:var(--gds-space-3);box-sizing:border-box;height:var(--gds-shell-head);padding:0 var(--gds-space-6);border-bottom:1px solid var(--gds-line)}
 .gds-shell-menu{display:none;margin-left:calc(var(--gds-space-2) * -1)}
 .gds-shell-crumbs{flex:1 1 0;min-width:0;overflow:hidden}
 .gds-shell-crumbs ol{flex-wrap:nowrap}
@@ -1872,7 +1874,7 @@ button.gds-step-in{transition:none}
 .gds-shell-nav .gds-sidebar{width:100%;border-right:0}
 .gds-shell.is-narrow .gds-shell-side{display:none}
 .gds-shell.is-narrow .gds-shell-menu{display:inline-flex}
-.gds-shell.is-narrow .gds-shell-bar{padding:var(--gds-space-2) var(--gds-space-4)}
+.gds-shell.is-narrow .gds-shell-bar{padding:0 var(--gds-space-4)}
 .gds-shell.is-narrow .gds-shell-crumbs{display:none}
 .gds-shell.is-narrow .gds-shell-search{flex:1;margin-left:0}
 .gds-shell.is-narrow.has-tabs .gds-shell-tabs{display:block}
@@ -1881,7 +1883,7 @@ button.gds-step-in{transition:none}
 @media (max-width:800px){
 .gds-shell.gds-shell--auto .gds-shell-side{display:none}
 .gds-shell.gds-shell--auto .gds-shell-menu{display:inline-flex}
-.gds-shell.gds-shell--auto .gds-shell-bar{padding:var(--gds-space-2) var(--gds-space-4)}
+.gds-shell.gds-shell--auto .gds-shell-bar{padding:0 var(--gds-space-4)}
 .gds-shell.gds-shell--auto .gds-shell-crumbs{display:none}
 .gds-shell.gds-shell--auto .gds-shell-search{flex:1;margin-left:0}
 .gds-shell.gds-shell--auto.has-tabs .gds-shell-tabs{display:block}

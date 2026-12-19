@@ -254,6 +254,7 @@ pub struct Sidebar {
     id: ElementId,
     bordered: bool,
     footer: Vec<AnyElement>,
+    head_height: Option<gpui::Pixels>,
     header: Vec<AnyElement>,
     label: Option<SharedString>,
     sections: Vec<SidebarSection>,
@@ -266,6 +267,7 @@ impl Sidebar {
             id: id.into(),
             bordered: true,
             footer: Vec::new(),
+            head_height: None,
             header: Vec::new(),
             label: None,
             sections: Vec::new(),
@@ -295,6 +297,12 @@ impl Sidebar {
 
     pub fn sections(mut self, sections: impl IntoIterator<Item = SidebarSection>) -> Self {
         self.sections.extend(sections);
+        self
+    }
+
+    /// Gives the header a fixed height, so its line meets the bottom line of the shell top bar.
+    pub(crate) fn head_height(mut self, height: gpui::Pixels) -> Self {
+        self.head_height = Some(height);
         self
     }
 
@@ -356,7 +364,10 @@ impl RenderOnce for Sidebar {
                     div()
                         .flex_none()
                         .px(tokens::SPACE_4)
-                        .py(tokens::SPACE_3)
+                        .when_some(self.head_height, |head, height| {
+                            head.h(height).flex().items_center()
+                        })
+                        .when(self.head_height.is_none(), |head| head.py(tokens::SPACE_3))
                         .border_b_1()
                         .border_color(colors.line)
                         .children(self.header),

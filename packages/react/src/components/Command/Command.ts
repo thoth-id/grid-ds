@@ -178,8 +178,8 @@ function Command(props: CommandContentProps): ReactElement {
   }
 
   function onKeyDown(event: ReactKeyboardEvent<HTMLInputElement>): void {
-    const nextActive = Math.min(active + 1, flat.length - 1)
-    const previousActive = Math.max(active - 1, 0)
+    const nextActive = flat.length ? (active + 1) % flat.length : 0
+    const previousActive = flat.length ? (active - 1 + flat.length) % flat.length : 0
 
     switch (event.key) {
       case 'ArrowDown':
@@ -190,6 +190,11 @@ function Command(props: CommandContentProps): ReactElement {
       case 'ArrowUp':
         event.preventDefault()
         setActive(previousActive)
+        break
+
+      case 'Tab':
+        event.preventDefault()
+        setActive(event.shiftKey ? previousActive : nextActive)
         break
 
       case 'Enter':

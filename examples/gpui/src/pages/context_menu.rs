@@ -1,34 +1,86 @@
-use super::still;
-use gpui::{AnyView, App, Div, Window, div, point, prelude::*, px};
+use super::column;
+use super::menu_shortcuts::{Shortcut, pressed};
+use super::schedule_support::status_line;
+use gpui::{
+    AnyView, App, AppContext, Context, Entity, FocusHandle, IntoElement, KeyDownEvent, Render, SharedString, Window, div, point, prelude::*, px,
+};
 use grid_gpui::{ActionTone, ActiveTheme, ContextMenu, MenuItem};
 
+const RENAME: Shortcut = Shortcut::plain("f2");
+const BINDINGS: [(Shortcut, &str); 1] = [(RENAME, "Rename")];
+
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
-    still(render, cx)
+    cx.new(|cx| Page {
+        focus: cx.focus_handle(),
+        generation: 0,
+        status: format!("Press {}, or right-click and pick an item.", RENAME.hint(cx)).into(),
+    })
+    .into()
 }
 
-fn render(_window: &mut Window, cx: &mut App) -> Div {
-    let colors = cx.theme().colors.clone();
+struct Page {
+    focus: FocusHandle,
+    // A new id gives the menu fresh state, which closes it; it has no open handle.
+    generation: usize,
+    status: SharedString,
+}
 
-    div().child(
-        ContextMenu::new("area")
-            .default_position(point(px(140.0), px(36.0)))
-            .items([
-                MenuItem::new("Open"),
-                MenuItem::new("Rename").shortcut("F2"),
-                MenuItem::separator(),
-                MenuItem::new("Delete").tone(ActionTone::Danger),
-            ])
+fn item(page: &Entity<Page>, label: &'static str) -> MenuItem {
+    let page = page.clone();
+
+    MenuItem::new(label).on_select(move |_, cx| {
+        page.update(cx, |page, cx| {
+            page.status = format!("Ran: {label}").into();
+            cx.notify();
+        })
+    })
+}
+
+impl Render for Page {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        // Grid does not bind keys: the page takes focus when nothing has it and runs the item of
+        // a pressed shortcut, also while the menu has the focus.
+        if window.focused(cx).is_none() {
+            self.focus.focus(window, cx);
+        }
+
+        let colors = cx.theme().colors.clone();
+        let page = cx.entity();
+        let hint = RENAME.hint(cx);
+
+        column()
+            .track_focus(&self.focus)
+            .on_key_down(cx.listener(|page, event: &KeyDownEvent, window, cx| {
+                if let Some(label) = pressed(&BINDINGS, &event.keystroke, cx) {
+                    page.status = format!("Ran: {label}").into();
+                    page.generation += 1;
+                    page.focus.focus(window, cx);
+                    cx.notify();
+                    cx.stop_propagation();
+                }
+            }))
+            .child(status_line(&self.status, cx))
             .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .h(px(190.0))
-                    .border_1()
-                    .border_dashed()
-                    .border_color(colors.line_strong)
-                    .text_color(colors.ink_muted)
-                    .child("Right-click here"),
-            ),
-    )
+                ContextMenu::new(("area", self.generation))
+                    .when(self.generation == 0, |menu| menu.default_position(point(px(140.0), px(36.0))))
+                    .items([
+                        item(&page, "Open"),
+                        item(&page, "Rename").shortcut(hint),
+                        MenuItem::separator(),
+                        item(&page, "Delete").tone(ActionTone::Danger),
+                    ])
+                    .child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .h(px(190.0))
+                            .border_1()
+                            .border_dashed()
+                            .border_color(colors.line_strong)
+                            .text_color(colors.ink_muted)
+                            .child("Right-click here"),
+                    ),
+            )
+    }
 }

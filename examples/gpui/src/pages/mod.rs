@@ -12,6 +12,7 @@ pub struct Page {
     pub view: fn(&mut Window, &mut App) -> AnyView,
 }
 
+mod menu_shortcuts;
 mod schedule_support;
 
 /// One line per component: the module name and the screenshot size.
@@ -53,7 +54,7 @@ pages! {
     code_editor 900.0 1180.0,
     command 600.0 340.0,
     command_dialog 640.0 420.0,
-    context_menu 520.0 230.0,
+    context_menu 520.0 260.0,
     dialog 640.0 320.0,
     download_button 900.0 190.0,
     dropdown_menu 520.0 340.0,
@@ -98,7 +99,7 @@ pages! {
     segmented_control 520.0 70.0,
     popover 520.0 220.0,
     prose 900.0 1200.0,
-    menubar 640.0 270.0,
+    menubar 640.0 300.0,
     sheet 640.0 320.0,
     icon_button 900.0 64.0,
     page_header 900.0 340.0,

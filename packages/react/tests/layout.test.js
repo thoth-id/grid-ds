@@ -182,6 +182,31 @@ window.__tests['appShellLayout'] = async function () {
   return out;
 };
 
+window.__tests['appShellHeaderLine'] = async function () {
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms || 60); }); };
+  var w = frame('AppShell'), d = w.document, G = w.Grid, h = w.React.createElement, out = {};
+  var html = d.documentElement, density = html.getAttribute('data-gds-density');
+  var host = d.createElement('div'), root = w.ReactDOM.createRoot(host);
+  d.body.appendChild(host);
+  var densities = [['compact', 'compact'], ['default', null], ['comfortable', 'comfortable']];
+  for (var i = 0; i < densities.length; i++) {
+    for (var k = 0; k < 2; k++) {
+      if (densities[i][1]) { html.setAttribute('data-gds-density', densities[i][1]); } else { html.removeAttribute('data-gds-density'); }
+      root.render(h(G.AppShell, { sections: [{ items: [{ label: 'Home', icon: 'home' }] }], breadcrumb: [{ label: 'Home' }, { label: 'Page' }], height: 300 },
+        h(G.AppShell.Header, null, 'Acme'),
+        k === 0 && h(G.AppShell.Search, null, h(G.InputSearch, { label: 'Search' })),
+        h(G.AppShell.Content, null, h('p', null, 'Page'))));
+      await wait(150);
+      var head = host.querySelector('.gds-sidebar-head').getBoundingClientRect(), bar = host.querySelector('.gds-shell-bar').getBoundingClientRect();
+      out[densities[i][0] + (k === 0 ? 'Search' : 'NoSearch')] = { head: head.height, bar: bar.height, sameBottom: head.bottom === bar.bottom };
+    }
+  }
+  if (density) { html.setAttribute('data-gds-density', density); } else { html.removeAttribute('data-gds-density'); }
+  root.unmount();
+  host.remove();
+  return out;
+};
+
 window.__tests['accordion'] = async function () {
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms || 60); }); };
   var w = frame('Accordion'), d = w.document;

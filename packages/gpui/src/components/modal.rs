@@ -1,4 +1,5 @@
 use super::open::Layer;
+use crate::shared::force_ring;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
@@ -155,12 +156,19 @@ impl RenderOnce for Modal {
                     if skip.is_focused(window) {
                         host.focus(window, cx);
                     }
+
+                    force_ring(window, cx);
                 });
             }
             (initial, _) => {
                 let target = initial.clone().unwrap_or(self.focus.clone());
 
-                self.layer.focus_into(&target, window, cx);
+                if self.layer.take_focus(cx) {
+                    window.defer(cx, move |window, cx| {
+                        target.focus(window, cx);
+                        force_ring(window, cx);
+                    });
+                }
             }
         }
 

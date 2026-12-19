@@ -114,6 +114,22 @@ fn enter_runs_the_highlighted_command_and_arrows_move_it(cx: &mut TestAppContext
 }
 
 #[gpui::test]
+fn tab_and_shift_tab_move_the_highlight_and_focus_stays_in_the_search(cx: &mut TestAppContext) {
+    let (log, cx) = inline(cx);
+
+    press(cx, "tab");
+    press(cx, "enter");
+    press(cx, "shift-tab");
+    press(cx, "enter");
+    press(cx, "shift-tab");
+    press(cx, "enter");
+    type_text(cx, "dash");
+    press(cx, "enter");
+
+    assert_eq!(*log.borrow(), ["projects", "dashboard", "settings", "dashboard"]);
+}
+
+#[gpui::test]
 fn disabled_commands_are_skipped(cx: &mut TestAppContext) {
     let (log, cx) = inline(cx);
 

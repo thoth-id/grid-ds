@@ -5682,6 +5682,188 @@
 		Header: DialogHeader,
 		Title: DialogTitle
 	});
+	// packages/web/src/keyboard.ts
+	function getControlsTarget(elements, index, key, shouldWrap) {
+		const last = elements.length - 1;
+		if (key === "ArrowRight") {
+			let nextIndex = Math.min(index + 1, last);
+			if (shouldWrap) nextIndex = (index + 1) % elements.length;
+			return elements[nextIndex];
+		}
+		if (key === "ArrowLeft") {
+			let previousIndex = Math.max(index - 1, 0);
+			if (shouldWrap) previousIndex = (index - 1 + elements.length) % elements.length;
+			return elements[previousIndex];
+		}
+		if (key === "Home") return elements[0];
+		if (key === "End") return elements[last];
+		if (!(key === "ArrowDown" || key === "ArrowUp")) return null;
+		const current = elements[index].getBoundingClientRect();
+		const direction = key === "ArrowDown" ? 1 : -1;
+		let best = null;
+		let bestDistance = 1e400;
+		for (const element of elements) {
+			const rect = element.getBoundingClientRect();
+			const dy = (rect.top - current.top) * direction;
+			if (dy >= 2) {
+				const distance = dy * 1e3 + Math.abs(rect.left - current.left);
+				if (distance < bestDistance) {
+					bestDistance = distance;
+					best = element;
+				}
+			}
+		}
+		return best;
+	}
+	function controlsMove(root, selector, event, shouldWrap) {
+		const elements = Array.from(root.querySelectorAll(selector)).filter((element) => !element.disabled);
+		const index = elements.findIndex((element) => element === document.activeElement);
+		const hasNoFocus = index < 0;
+		const hasNoElements = !elements.length;
+		if (hasNoFocus || hasNoElements) return null;
+		const next = getControlsTarget(elements, index, event.key, shouldWrap);
+		if (!next) return null;
+		event.preventDefault();
+		next.focus();
+		return next;
+	}
+	function controlsRove(root, selector, active) {
+		const elements = Array.from(root.querySelectorAll(selector));
+		let current = elements.find((element) => element === active);
+		if (!current) {
+			const enabled = elements.filter((element) => !element.disabled);
+			current = enabled.filter((element) => element.getAttribute("aria-checked") === "true")[0] || enabled[0];
+		}
+		for (const element of elements) element.tabIndex = element === current ? 0 : -1;
+	}
+	const MAC_MODIFIERS = "⌃⌥⇧⌘";
+	function shortcutKeys(text) {
+		return text.trim().split(/\s+/).flatMap(chordKeys);
+	}
+	function chordKeys(chord) {
+		if (chord.length > 1 && chord.includes("+")) return chord.split("+").filter(Boolean);
+		const keys = [];
+		let rest = chord;
+		while (rest && MAC_MODIFIERS.includes(rest[0]) && rest.length > 1) {
+			keys.push(rest[0]);
+			rest = rest.slice(1);
+		}
+		keys.push(rest);
+		return keys;
+	}
+	// packages/react/src/shared/menu.ts
+	const MENU_ITEM = "[role=\"menuitem\"]:not([aria-disabled=\"true\"])";
+	const MENU_AHEAD_MS = 700;
+	const MENU_CHAR = /^[^\s\p{Cc}]$/u;
+	function renderMenuAction(item, index, onClose) {
+		function onClick() {
+			var _item$onSelect;
+			if (item.disabled) return;
+			(_item$onSelect = item.onSelect) === null || _item$onSelect === void 0 || _item$onSelect.call(item);
+			onClose(true);
+		}
+		return h("button", {
+			key: index,
+			"aria-disabled": item.disabled || void 0,
+			className: cx("gds-menu-item", item.tone === "danger" && "is-danger"),
+			role: "menuitem",
+			tabIndex: -1,
+			type: "button",
+			onClick
+		}, item.icon && h(Icon, { name: item.icon }), h("span", { className: "gds-menu-text" }, item.label), item.shortcut && renderShortcut(item.shortcut));
+	}
+	function renderShortcut(shortcut, className) {
+		return h("kbd", {
+			"aria-hidden": true,
+			className: cx("gds-menu-kbd", className)
+		}, shortcutKeys(shortcut).map((key, index) => h("kbd", {
+			key: index,
+			className: "gds-kbd"
+		}, key)));
+	}
+	function renderMenuItem(item, index, onClose) {
+		if (item.type === "separator") return h("div", {
+			key: index,
+			className: "gds-menu-sep",
+			role: "separator"
+		});
+		if (item.type === "label") return h("div", {
+			key: index,
+			className: "gds-menu-label"
+		}, item.label);
+		return renderMenuAction(item, index, onClose);
+	}
+	function Menu(props) {
+		const { autoFocus, className, items, label, style, onClose } = props;
+		const rootRef = useRef(null);
+		const aheadRef = useRef({
+			at: 0,
+			text: ""
+		});
+		useEffect(() => {
+			if (!autoFocus || !rootRef.current) return;
+			const first = rootRef.current.querySelector(MENU_ITEM);
+			first === null || first === void 0 || first.focus();
+		}, []);
+		function onKeyDown(event) {
+			if (!rootRef.current) return;
+			const { key } = event;
+			const nodes = rootRef.current.querySelectorAll(MENU_ITEM);
+			const elements = Array.from(nodes);
+			const count = elements.length;
+			const index = elements.findIndex((element) => element === document.activeElement);
+			let next;
+			switch (key) {
+				case "ArrowDown":
+					next = elements[(index + 1) % count];
+					break;
+				case "ArrowUp":
+					next = elements[(index - 1 + count) % count];
+					break;
+				case "Home":
+					next = elements[0];
+					break;
+				case "End":
+					next = elements[count - 1];
+					break;
+				case "Escape":
+					event.preventDefault();
+					onClose(true);
+					return;
+				case "Tab":
+					onClose(false);
+					return;
+			}
+			if (next) {
+				event.preventDefault();
+				next.focus();
+				return;
+			}
+			if (!MENU_CHAR.test(key) || event.ctrlKey || event.metaKey || count === 0) return;
+			event.preventDefault();
+			const now = Date.now();
+			const ahead = aheadRef.current;
+			ahead.text = (now - ahead.at > MENU_AHEAD_MS ? "" : ahead.text) + key.toLowerCase();
+			ahead.at = now;
+			const start = ahead.text.length === 1 ? index + 1 : Math.max(index, 0);
+			for (let offset = 0; offset < count; offset++) {
+				var _candidate$querySelec, _candidate$querySelec2;
+				const candidate = elements[(start + offset) % count];
+				if (((_candidate$querySelec = (_candidate$querySelec2 = candidate.querySelector(".gds-menu-text")) === null || _candidate$querySelec2 === void 0 ? void 0 : _candidate$querySelec2.textContent) !== null && _candidate$querySelec !== void 0 ? _candidate$querySelec : "").toLowerCase().startsWith(ahead.text)) {
+					candidate.focus();
+					break;
+				}
+			}
+		}
+		return h("div", {
+			ref: rootRef,
+			"aria-label": label,
+			className: cx("gds-pop gds-menu", className),
+			role: "menu",
+			style,
+			onKeyDown
+		}, items.map((item, index) => renderMenuItem(item, index, onClose)));
+	}
 	// packages/react/src/components/Sidebar/Sidebar.ts
 	function SidebarHeader(props) {
 		const { children } = props;
@@ -5701,7 +5883,7 @@
 			href: item.href,
 			type,
 			onClick: item.onClick
-		}, item.icon && h(Icon, { name: item.icon }), h("span", { className: "gds-menu-text" }, item.label), hasBadge && h("span", { className: "gds-side-badge" }, item.badge), item.shortcut && h("kbd", { className: "gds-kbd gds-side-kbd" }, item.shortcut)));
+		}, item.icon && h(Icon, { name: item.icon }), h("span", { className: "gds-menu-text" }, item.label), hasBadge && h("span", { className: "gds-side-badge" }, item.badge), item.shortcut && renderShortcut(item.shortcut, "gds-side-kbd")));
 	}
 	function renderSidebarSection(section, index) {
 		return h("div", {
@@ -8457,7 +8639,7 @@
 				role: "option",
 				onClick,
 				onPointerMove
-			}, entry.item.icon && h(Icon, { name: entry.item.icon }), h("span", { className: "gds-menu-text" }, entry.item.label), entry.item.shortcut && h("kbd", { className: "gds-menu-kbd" }, entry.item.shortcut));
+			}, entry.item.icon && h(Icon, { name: entry.item.icon }), h("span", { className: "gds-menu-text" }, entry.item.label), entry.item.shortcut && renderShortcut(entry.item.shortcut));
 		}
 		function renderOptions() {
 			if (!sections.length) return h("div", { className: "gds-command-empty" }, empty ? empty.props.children : t("command.empty"));
@@ -8546,110 +8728,6 @@
 	}
 	const CommandDialog = react.forwardRef(CommandDialogField);
 	const CommandExport = Object.assign(Command, { Empty: CommandEmpty });
-	// packages/react/src/shared/menu.ts
-	const MENU_ITEM = "[role=\"menuitem\"]:not([aria-disabled=\"true\"])";
-	const MENU_AHEAD_MS = 700;
-	const MENU_CHAR = /^[^\s\p{Cc}]$/u;
-	function renderMenuAction(item, index, onClose) {
-		function onClick() {
-			var _item$onSelect;
-			if (item.disabled) return;
-			(_item$onSelect = item.onSelect) === null || _item$onSelect === void 0 || _item$onSelect.call(item);
-			onClose(true);
-		}
-		return h("button", {
-			key: index,
-			"aria-disabled": item.disabled || void 0,
-			className: cx("gds-menu-item", item.tone === "danger" && "is-danger"),
-			role: "menuitem",
-			tabIndex: -1,
-			type: "button",
-			onClick
-		}, item.icon && h(Icon, { name: item.icon }), h("span", { className: "gds-menu-text" }, item.label), item.shortcut && h("kbd", { className: "gds-menu-kbd" }, item.shortcut));
-	}
-	function renderMenuItem(item, index, onClose) {
-		if (item.type === "separator") return h("div", {
-			key: index,
-			className: "gds-menu-sep",
-			role: "separator"
-		});
-		if (item.type === "label") return h("div", {
-			key: index,
-			className: "gds-menu-label"
-		}, item.label);
-		return renderMenuAction(item, index, onClose);
-	}
-	function Menu(props) {
-		const { autoFocus, className, items, label, style, onClose } = props;
-		const rootRef = useRef(null);
-		const aheadRef = useRef({
-			at: 0,
-			text: ""
-		});
-		useEffect(() => {
-			if (!autoFocus || !rootRef.current) return;
-			const first = rootRef.current.querySelector(MENU_ITEM);
-			first === null || first === void 0 || first.focus();
-		}, []);
-		function onKeyDown(event) {
-			if (!rootRef.current) return;
-			const { key } = event;
-			const nodes = rootRef.current.querySelectorAll(MENU_ITEM);
-			const elements = Array.from(nodes);
-			const count = elements.length;
-			const index = elements.findIndex((element) => element === document.activeElement);
-			let next;
-			switch (key) {
-				case "ArrowDown":
-					next = elements[(index + 1) % count];
-					break;
-				case "ArrowUp":
-					next = elements[(index - 1 + count) % count];
-					break;
-				case "Home":
-					next = elements[0];
-					break;
-				case "End":
-					next = elements[count - 1];
-					break;
-				case "Escape":
-					event.preventDefault();
-					onClose(true);
-					return;
-				case "Tab":
-					onClose(false);
-					return;
-			}
-			if (next) {
-				event.preventDefault();
-				next.focus();
-				return;
-			}
-			if (!MENU_CHAR.test(key) || event.ctrlKey || event.metaKey || count === 0) return;
-			event.preventDefault();
-			const now = Date.now();
-			const ahead = aheadRef.current;
-			ahead.text = (now - ahead.at > MENU_AHEAD_MS ? "" : ahead.text) + key.toLowerCase();
-			ahead.at = now;
-			const start = ahead.text.length === 1 ? index + 1 : Math.max(index, 0);
-			for (let offset = 0; offset < count; offset++) {
-				var _candidate$querySelec, _candidate$querySelec2;
-				const candidate = elements[(start + offset) % count];
-				if (((_candidate$querySelec = (_candidate$querySelec2 = candidate.querySelector(".gds-menu-text")) === null || _candidate$querySelec2 === void 0 ? void 0 : _candidate$querySelec2.textContent) !== null && _candidate$querySelec !== void 0 ? _candidate$querySelec : "").toLowerCase().startsWith(ahead.text)) {
-					candidate.focus();
-					break;
-				}
-			}
-		}
-		return h("div", {
-			ref: rootRef,
-			"aria-label": label,
-			className: cx("gds-pop gds-menu", className),
-			role: "menu",
-			style,
-			onKeyDown
-		}, items.map((item, index) => renderMenuItem(item, index, onClose)));
-	}
 	// packages/react/src/components/ContextMenu/ContextMenu.ts
 	function ContextMenu(props) {
 		var _position$isUser;
@@ -15451,60 +15529,6 @@
 			className: "gds-pwa-error",
 			role: "alert"
 		}, t("pwa.notify.error", "Could not turn on notifications. Try again.")));
-	}
-	// packages/web/src/keyboard.ts
-	function getControlsTarget(elements, index, key, shouldWrap) {
-		const last = elements.length - 1;
-		if (key === "ArrowRight") {
-			let nextIndex = Math.min(index + 1, last);
-			if (shouldWrap) nextIndex = (index + 1) % elements.length;
-			return elements[nextIndex];
-		}
-		if (key === "ArrowLeft") {
-			let previousIndex = Math.max(index - 1, 0);
-			if (shouldWrap) previousIndex = (index - 1 + elements.length) % elements.length;
-			return elements[previousIndex];
-		}
-		if (key === "Home") return elements[0];
-		if (key === "End") return elements[last];
-		if (!(key === "ArrowDown" || key === "ArrowUp")) return null;
-		const current = elements[index].getBoundingClientRect();
-		const direction = key === "ArrowDown" ? 1 : -1;
-		let best = null;
-		let bestDistance = 1e400;
-		for (const element of elements) {
-			const rect = element.getBoundingClientRect();
-			const dy = (rect.top - current.top) * direction;
-			if (dy >= 2) {
-				const distance = dy * 1e3 + Math.abs(rect.left - current.left);
-				if (distance < bestDistance) {
-					bestDistance = distance;
-					best = element;
-				}
-			}
-		}
-		return best;
-	}
-	function controlsMove(root, selector, event, shouldWrap) {
-		const elements = Array.from(root.querySelectorAll(selector)).filter((element) => !element.disabled);
-		const index = elements.findIndex((element) => element === document.activeElement);
-		const hasNoFocus = index < 0;
-		const hasNoElements = !elements.length;
-		if (hasNoFocus || hasNoElements) return null;
-		const next = getControlsTarget(elements, index, event.key, shouldWrap);
-		if (!next) return null;
-		event.preventDefault();
-		next.focus();
-		return next;
-	}
-	function controlsRove(root, selector, active) {
-		const elements = Array.from(root.querySelectorAll(selector));
-		let current = elements.find((element) => element === active);
-		if (!current) {
-			const enabled = elements.filter((element) => !element.disabled);
-			current = enabled.filter((element) => element.getAttribute("aria-checked") === "true")[0] || enabled[0];
-		}
-		for (const element of elements) element.tabIndex = element === current ? 0 : -1;
 	}
 	// packages/react/src/components/Pad/Pad.ts
 	const PAD_SELECTOR = ".gds-pad";

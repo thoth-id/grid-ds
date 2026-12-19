@@ -117,7 +117,8 @@ window.__tests['structure'] = async function () {
   var openIdx = function () { return trig().map(function (x) { return x.getAttribute('aria-expanded'); }).indexOf('true'); };
   m.startOpen = openIdx();
   m.items = d.querySelectorAll('[role=menu] [role=menuitem]').length;
-  m.kbd = d.querySelector('.gds-menu-kbd').textContent;
+  var kb = d.querySelector('.gds-menu-kbd');
+  m.kbd = kb && kb.textContent;
   var pop = d.querySelector('.gds-menubar-pop'), rows = Array.prototype.slice.call(pop.querySelectorAll('.gds-menu-item'));
   m.oneLineItems = rows.every(function (r) { return r.querySelector('.gds-menu-text').getBoundingClientRect().height < 20; });
   m.kbdSameLine = rows.every(function (r) { var k = r.querySelector('.gds-menu-kbd'), t = r.querySelector('.gds-menu-text'); return !k || Math.abs(k.getBoundingClientRect().top - t.getBoundingClientRect().top) < 8; });
@@ -305,6 +306,27 @@ window.__tests['commandEmpty'] = async function () {
   text = host.querySelector('.gds-command-empty');
   out.customText = text && text.textContent;
   expect('customReplacesDefault', out.customText === 'Nothing here');
+  root.unmount();
+  host.remove();
+  return out;
+};
+
+window.__tests['shortcutKeys'] = async function () {
+  var w = frame('Command'), d = w.document, G = w.Grid, h = w.React.createElement, out = {};
+  function expect(name, ok) { out[name] = !!ok; if (!ok) { throw new Error('shortcutKeys: ' + name); } }
+  var cases = { '\u21e7\u2318Z': '\u21e7|\u2318|Z', 'Ctrl+Shift+Z': 'Ctrl|Shift|Z', '\u2318K': '\u2318|K', F2: 'F2', Esc: 'Esc', 'G D': 'G|D', '\u2318K \u2318S': '\u2318|K|\u2318|S', '+': '+', '\u2318': '\u2318' };
+  var groups = [{ items: Object.keys(cases).map(function (k) { return { label: 'Item ' + k, shortcut: k }; }) }];
+  var host = d.createElement('div');
+  d.body.appendChild(host);
+  var root = w.ReactDOM.createRoot(host);
+  root.render(h(G.Command, { groups: groups, label: 'Shortcuts' }));
+  await new Promise(function (r) { setTimeout(r, 100); });
+  var rows = host.querySelectorAll('[role=option]');
+  Object.keys(cases).forEach(function (k, i) {
+    var caps = Array.prototype.map.call(rows[i].querySelectorAll('.gds-menu-kbd .gds-kbd'), function (c) { return c.textContent; }).join('|');
+    out[k] = caps;
+    expect('keys ' + k, caps === cases[k]);
+  });
   root.unmount();
   host.remove();
   return out;

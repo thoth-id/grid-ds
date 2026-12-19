@@ -31,7 +31,7 @@ fn render(_window: &mut Window, cx: &mut App) -> gpui::Div {
                 .gap(tokens::SPACE_1)
                 .text_color(cx.theme().colors.ink_muted)
                 .child("Press")
-                .child(Kbd::new("⌘"))
+                .child(Kbd::new(if cx.platform_info().is_mac() { "⌘" } else { "Ctrl" }))
                 .child(Kbd::new("K"))
                 .child("to search."),
         )

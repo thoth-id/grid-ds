@@ -5,6 +5,7 @@ use gpui::{
     SharedString, Window, prelude::*,
 };
 use grid_gpui::{Command, CommandGroup, CommandItem, IconName};
+use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 const HINT: &str = "Pick a command with Enter, Tab or a click, or use a shortcut.";
@@ -63,22 +64,7 @@ impl Sequence {
     }
 }
 
-pub fn groups() -> [CommandGroup; 2] {
-    [
-        CommandGroup::new("Pages").items([
-            CommandItem::new("Dashboard").icon(IconName::Home).shortcut("G D"),
-            CommandItem::new("Projects").icon(IconName::Folder).shortcut("G P"),
-            CommandItem::new("Reports").icon(IconName::BarChart),
-        ]),
-        CommandGroup::new("Actions").items([
-            CommandItem::new("New project").icon(IconName::Add).shortcut("N"),
-            CommandItem::new("Invite member").icon(IconName::Person),
-            CommandItem::new("Settings").icon(IconName::Tune).keywords("preferences"),
-        ]),
-    ]
-}
-
-const ITEMS: [(&str, Option<&str>); 6] = [
+pub const ITEMS: [(&str, Option<&str>); 6] = [
     ("Dashboard", Some("G D")),
     ("Projects", Some("G P")),
     ("Reports", None),
@@ -93,16 +79,22 @@ struct Page {
     status: SharedString,
 }
 
-fn page_groups(page: &Entity<Page>) -> [CommandGroup; 2] {
+/// The label of the command a shortcut runs.
+pub fn command_for(shortcut: &str) -> &'static str {
+    ITEMS.iter().find(|(_, found)| *found == Some(shortcut)).map(|(name, _)| *name).unwrap_or_default()
+}
+
+/// The shortcuts of `ITEMS`, for `Sequence::press`.
+pub fn shortcuts() -> Vec<&'static str> {
+    ITEMS.iter().filter_map(|(_, shortcut)| *shortcut).collect()
+}
+
+/// The example groups; `run` gets the label of the picked command.
+pub fn groups(run: Rc<dyn Fn(&'static str, &mut App)>) -> [CommandGroup; 2] {
     let item = |label: &'static str, icon: IconName| {
-        let page = page.clone();
+        let run = run.clone();
         let shortcut = ITEMS.iter().find(|(name, _)| *name == label).and_then(|(_, shortcut)| *shortcut);
-        let item = CommandItem::new(label).icon(icon).on_select(move |_, cx| {
-            page.update(cx, |page, cx| {
-                page.status = format!("Ran: {label}").into();
-                cx.notify();
-            })
-        });
+        let item = CommandItem::new(label).icon(icon).on_select(move |_, cx| run(label, cx));
 
         match shortcut {
             Some(shortcut) => item.shortcut(shortcut),
@@ -124,6 +116,17 @@ fn page_groups(page: &Entity<Page>) -> [CommandGroup; 2] {
     ]
 }
 
+fn ran(page: &Entity<Page>) -> Rc<dyn Fn(&'static str, &mut App)> {
+    let page = page.clone();
+
+    Rc::new(move |label, cx| {
+        page.update(cx, |page, cx| {
+            page.status = format!("Ran: {label}").into();
+            cx.notify();
+        })
+    })
+}
+
 impl Render for Page {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         // Grid does not bind keys: the page takes focus when nothing has it and runs the command
@@ -143,17 +146,13 @@ impl Render for Page {
                     return;
                 }
 
-                let shortcuts: Vec<&str> = ITEMS.iter().filter_map(|(_, shortcut)| *shortcut).collect();
-
-                if let Some(shortcut) = page.keys.press(&stroke.key, &shortcuts) {
-                    let label = ITEMS.iter().find(|(_, found)| *found == Some(shortcut)).map(|(name, _)| *name);
-
-                    page.status = format!("Ran: {}", label.unwrap_or_default()).into();
+                if let Some(shortcut) = page.keys.press(&stroke.key, &shortcuts()) {
+                    page.status = format!("Ran: {}", command_for(shortcut)).into();
                     cx.notify();
                 }
             }))
             .child(status_line(&self.status, cx))
-            .child(Command::new("command").groups(page_groups(&page)))
+            .child(Command::new("command").groups(groups(ran(&page))))
             .child(status_line(&NOTE.into(), cx))
     }
 }

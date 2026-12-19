@@ -302,7 +302,7 @@ export interface DropdownMenuProps {
 Button that opens a list of actions.
 
 - `label` (button text) or `icon` with `aria-label` for an icon-only trigger. `variant`, `tone`, `size`, `align` (`start` or `end`).
-- `items`: `{label, onSelect?, icon?, shortcut?, tone?, disabled?}`, `{type: 'separator'}` or `{type: 'label', label}`.
+- `items`: `{label, onSelect?, icon?, shortcut?, tone?, disabled?}`, `{type: 'separator'}` or `{type: 'label', label}`. A `shortcut` shows one `gds-kbd` per key: a sequence splits on spaces (`G D`), and each part on `+` (`Ctrl+Shift+Z`) or else after each leading `⌃ ⌥ ⇧ ⌘` (`⇧⌘Z`); any other text (`F2`, `Esc`) is one key. It is hidden from screen readers, so the item's name stays its label.
 - Keyboard: Enter, Space or Down opens it; arrows, Home, End move; typing letters jumps to the next enabled item whose label starts with them (case-insensitive, wraps, resets after 700ms); Esc closes and returns focus.
 - `defaultOpen` starts it open. `open` with `onOpen` and `onClose` controls it; they run when the user asks, not when `open` changes from outside. A ref gives `open()` and `close()` too; `ref.open()` moves focus into the menu. When the menu closes with focus inside it, focus returns to the button.
 
@@ -3319,7 +3319,7 @@ export interface CommandProps {
 
 Search box over a grouped list of pages and actions, run with the keyboard. `CommandDialog` shows it over the page.
 
-- `groups`: `{label?, items: {label, onSelect?, icon?, shortcut?, keywords?, disabled?}[]}[]`. `placeholder`, `onSelect(item)`. `Command.Empty` (also `CommandEmpty`) as a child replaces the text shown when nothing matches (default from `GridProvider`); a part wrapped in your own component is not found. `label` names the list for screen readers, `autoFocus` focuses the search box, `defaultQuery` sets the first text.
+- `groups`: `{label?, items: {label, onSelect?, icon?, shortcut?, keywords?, disabled?}[]}[]`. `placeholder`, `onSelect(item)`. `Command.Empty` (also `CommandEmpty`) as a child replaces the text shown when nothing matches (default from `GridProvider`); a part wrapped in your own component is not found. `label` names the list for screen readers, `autoFocus` focuses the search box, `defaultQuery` sets the first text. A `shortcut` shows one key cap per key, split like the menus' (spaces, then `+` or after leading `⌃ ⌥ ⇧ ⌘`).
 - Keys: ArrowDown and Tab move the active item down, ArrowUp and Shift+Tab move it up (both wrap around), Enter runs it. Focus stays in the search box (Tab never leaves the palette), which shows the 2px focus ring while it has focus.
 - Filtering ignores case and accents and also searches `keywords`.
 - `CommandDialog`: same props plus `open`/`defaultOpen`, `onOpen`, `onClose`, a ref with `open()` and `close()`, and `hotkey` (e.g. `"k"` for Cmd+K or Ctrl+K). It closes after a choice.
@@ -3351,7 +3351,7 @@ export interface MenubarProps {
 
 Row of menus such as File, Edit and View for desktop-style apps. It reuses the `DropdownMenu` list, so items are the same.
 
-- `menus`: `{label, items, value?}`. `value` is a stable id and defaults to the index as a string. `items` take `{label, onSelect?, icon?, shortcut?, tone?, disabled?}`, `{type: 'separator'}` or `{type: 'label', label}`. Shortcuts show on the right in mono text.
+- `menus`: `{label, items, value?}`. `value` is a stable id and defaults to the index as a string. `items` take `{label, onSelect?, icon?, shortcut?, tone?, disabled?}`, `{type: 'separator'}` or `{type: 'label', label}`. A `shortcut` shows one `gds-kbd` per key: a sequence splits on spaces (`G D`), and each part on `+` (`Ctrl+Shift+Z`) or else after each leading `⌃ ⌥ ⇧ ⌘` (`⇧⌘Z`); any other text (`F2`, `Esc`) is one key. It is hidden from screen readers, so the item's name stays its label.
 - `label` names the bar. `defaultValue` is the `value` of a menu that starts open. To keep the state in your app pass `value` (a menu's `value`, or `null` for none) with `onValueChange(value)`, which runs when the user opens, switches or closes a menu.
 - Click opens a menu; while one is open, hovering another name switches to it. Click outside or Esc closes.
 - Keyboard: Left and Right move between names, and between open menus; Down, Up, Enter or Space opens a menu on its first or last item; arrows, Home and End move inside it; typing letters jumps to the next enabled item whose label starts with them (case-insensitive, wraps, resets after 700ms); Esc closes and returns focus to the name.
@@ -3445,7 +3445,7 @@ Left navigation column on `surface`, with sections, icons, counts, a header and 
 
 - `sections`: `{label?, items: {label, icon?, href?, onClick?, active?, badge?, shortcut?}[]}[]`, `label`.
 - Parts as children: `Sidebar.Header` above the sections and `Sidebar.Footer` below them. The sidebar has a fixed layout, so they sit there whatever their order. Flat exports: `SidebarHeader`, `SidebarFooter`. Only the first of each part is used, and children that are not parts are ignored; development builds warn once about both. A part wrapped in your own component is not found.
-- `shortcut` (for example `G D`) is drawn as a `gds-kbd` at the end of the item; it only labels the key, you bind it.
+- `shortcut` (for example `G D`) is drawn at the end of the item as one `gds-kbd` per key, split like the menus'; it is hidden from screen readers and only labels the keys, you bind them.
 - Fills the height of its parent; the list scrolls on its own.
 - The current page uses `surface-pressed`, not colour.
 

@@ -7,7 +7,7 @@
 .gds-menu-item.is-danger,.gds-menu-item.is-danger .gds-icon{color:var(--gds-danger)}
 .gds-menu-item[aria-disabled=true]{color:var(--gds-ink-subtle);cursor:not-allowed}
 .gds-menu-text{flex:1}
-.gds-menu-kbd{color:var(--gds-ink-muted);font:400 12px/1 var(--gds-font-mono)}
+.gds-menu-kbd{display:inline-flex;flex:none;gap:var(--gds-space-1)}
 .gds-menu-sep{height:1px;background:var(--gds-line)}
 .gds-menu-label{padding:8px var(--gds-px) 4px;color:var(--gds-ink-muted);font-size:12px;line-height:16px}
 .gds-menu-item.is-active{background:var(--gds-surface-hover)}

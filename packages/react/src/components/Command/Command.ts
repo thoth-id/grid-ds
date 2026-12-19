@@ -3,6 +3,7 @@ import { cx, norm } from '../../../../web/src/utils'
 import { useOpen, useOpenHandle } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
+import { renderShortcut } from '../../shared/menu'
 import { createPart, findPart } from '../../shared/parts'
 import { React, h, useEffect, useId, useRef, useState } from '../../shared/react'
 import type { OpenHandle } from '../../shared/types'
@@ -243,9 +244,7 @@ function Command(props: CommandContentProps): ReactElement {
       h('span', { className: 'gds-menu-text' },
         entry.item.label
       ),
-      entry.item.shortcut && h('kbd', { className: 'gds-menu-kbd' },
-        entry.item.shortcut
-      )
+      entry.item.shortcut && renderShortcut(entry.item.shortcut)
     )
   }
 

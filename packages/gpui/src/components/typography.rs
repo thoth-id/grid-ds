@@ -151,6 +151,59 @@ impl RenderOnce for Kbd {
     }
 }
 
+/// Splits a shortcut into its keys: a sequence on spaces ("G D"), then each chord on "+"
+/// ("Ctrl+Shift+Z") or after each leading Mac modifier ("⇧⌘Z" gives ⇧, ⌘, Z).
+fn shortcut_keys(text: &str) -> Vec<&str> {
+    text.split_whitespace().flat_map(chord_keys).collect()
+}
+
+fn chord_keys(chord: &str) -> Vec<&str> {
+    if chord.len() > 1 && chord.contains('+') {
+        return chord.split('+').filter(|key| !key.is_empty()).collect();
+    }
+
+    let mut keys = Vec::new();
+    let mut rest = chord;
+
+    while let Some(first) = rest.chars().next() {
+        let len = first.len_utf8();
+
+        if rest.len() == len || !"⌃⌥⇧⌘".contains(first) {
+            break;
+        }
+
+        keys.push(&rest[..len]);
+        rest = &rest[len..];
+    }
+
+    keys.push(rest);
+
+    keys
+}
+
+/// A shortcut hint, one [`Kbd`] per key, such as ⇧ ⌘ Z or Ctrl Shift Z.
+#[derive(IntoElement)]
+pub struct Shortcut {
+    text: SharedString,
+}
+
+impl Shortcut {
+    pub fn new(text: impl Into<SharedString>) -> Self {
+        Self { text: text.into() }
+    }
+}
+
+impl RenderOnce for Shortcut {
+    fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
+        div()
+            .flex_none()
+            .flex()
+            .items_center()
+            .gap(tokens::SPACE_1)
+            .children(shortcut_keys(&self.text).into_iter().map(Kbd::new))
+    }
+}
+
 /// A passage quoted from somewhere else, set off by a 2px line in `ink`.
 #[derive(IntoElement)]
 pub struct Quote {
@@ -172,5 +225,23 @@ impl RenderOnce for Quote {
             .text_size(px(16.0))
             .line_height(px(24.0))
             .child(self.text)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::shortcut_keys;
+
+    #[test]
+    fn splits_shortcuts_into_keys() {
+        assert_eq!(shortcut_keys("⇧⌘Z"), ["⇧", "⌘", "Z"]);
+        assert_eq!(shortcut_keys("Ctrl+Shift+Z"), ["Ctrl", "Shift", "Z"]);
+        assert_eq!(shortcut_keys("⌘K"), ["⌘", "K"]);
+        assert_eq!(shortcut_keys("⌘"), ["⌘"]);
+        assert_eq!(shortcut_keys("F2"), ["F2"]);
+        assert_eq!(shortcut_keys("Esc"), ["Esc"]);
+        assert_eq!(shortcut_keys("G D"), ["G", "D"]);
+        assert_eq!(shortcut_keys("⌘K ⌘S"), ["⌘", "K", "⌘", "S"]);
+        assert_eq!(shortcut_keys("+"), ["+"]);
     }
 }

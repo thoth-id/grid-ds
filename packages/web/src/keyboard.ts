@@ -108,3 +108,27 @@ export function controlsRove(root: ParentNode, selector: string, active?: Elemen
     element.tabIndex = element === current ? 0 : -1
   }
 }
+
+const MAC_MODIFIERS = '⌃⌥⇧⌘'
+
+export function shortcutKeys(text: string): string[] {
+  return text.trim().split(/\s+/).flatMap(chordKeys)
+}
+
+function chordKeys(chord: string): string[] {
+  if (chord.length > 1 && chord.includes('+')) {
+    return chord.split('+').filter(Boolean)
+  }
+
+  const keys: string[] = []
+  let rest = chord
+
+  while (rest && MAC_MODIFIERS.includes(rest[0]) && rest.length > 1) {
+    keys.push(rest[0])
+    rest = rest.slice(1)
+  }
+
+  keys.push(rest)
+
+  return keys
+}

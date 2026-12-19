@@ -1,4 +1,5 @@
 import type { IconName } from '../../../web/src/icons'
+import { shortcutKeys } from '../../../web/src/keyboard'
 import { cx } from '../../../web/src/utils'
 import { Icon } from './icon'
 import { h, useEffect, useRef } from './react'
@@ -69,7 +70,15 @@ function renderMenuAction(
   },
     item.icon && h(Icon, { name: item.icon }),
     h('span', { className: 'gds-menu-text' }, item.label),
-    item.shortcut && h('kbd', { className: 'gds-menu-kbd' }, item.shortcut)
+    item.shortcut && renderShortcut(item.shortcut)
+  )
+}
+
+export function renderShortcut(shortcut: string, className?: string): ReactElement {
+  return h('kbd', { 'aria-hidden': true, className: cx('gds-menu-kbd', className) },
+    shortcutKeys(shortcut).map((key, index) =>
+      h('kbd', { key: index, className: 'gds-kbd' }, key)
+    )
   )
 }
 

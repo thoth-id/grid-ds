@@ -11,7 +11,7 @@ var G = window.Grid, h = React.createElement;
 ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'col', style: {gap: 12}},
   h('h1', {className: 'gds-h1'}, 'Projects'), h('h2', {className: 'gds-h2'}, 'Billing'), h('h3', {className: 'gds-h3'}, 'Monthly usage'),
   h('p', {className: 'gds-text'}, 'Invoices go out on the ', h('a', {className: 'gds-link', href: '#'}, 'first day'), ' of each month. Set the key in ', h('code', {className: 'gds-code'}, 'BILLING_KEY'), '.'),
-  h('p', {className: 'gds-text gds-muted'}, 'Press ', h('kbd', {className: 'gds-kbd'}, '⌘'), ' ', h('kbd', {className: 'gds-kbd'}, 'K'), ' to search.'),
+  h('p', {className: 'gds-text gds-muted'}, 'Press ', h('kbd', {className: 'gds-kbd'}, /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'), ' ', h('kbd', {className: 'gds-kbd'}, 'K'), ' to search.'),
   h('pre', {className: 'gds-pre'}, 'pnpm add @acme/grid'),
   h('blockquote', {className: 'gds-quote'}, 'Make it work, make it right, make it fast.'),
   h('div', {style: {display: 'flex', flexDirection: 'column', gap: 8}},

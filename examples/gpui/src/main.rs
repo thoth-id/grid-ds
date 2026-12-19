@@ -17,7 +17,7 @@ use gpui::{
 };
 use gpui_base::Root;
 use grid_gpui::{
-    ActiveTheme, AppShell, AppShellActions, AppShellContent, AppShellHeader, Appearance, Badge,
+    ActiveTheme, AppShell, AppShellActions, AppShellContent, AppShellHeader, AppShellSearch, Appearance, Badge,
     BreadcrumbItem, Density, EmptyState, EmptyStateDescription, EmptyStateTitle, InputSearch,
     InputState, SegmentedControl, SegmentedControlItem, SidebarItem, SidebarSection, StyledExt,
     Theme, Tone, tokens,
@@ -110,17 +110,13 @@ impl Render for Gallery {
                     BreadcrumbItem::new(self.entry.label),
                 ])
                 .child(
-                    AppShellHeader::new().child(
-                        div()
-                            .flex()
-                            .flex_col()
-                            .gap(tokens::SPACE_2)
-                            .child(div().font_weight(FontWeight::SEMIBOLD).child("Grid"))
-                            .child(
-                                InputSearch::new("search", &self.search)
-                                    .aria_label("Search components")
-                                    .placeholder("Search components"),
-                            ),
+                    AppShellHeader::new().child(div().font_weight(FontWeight::SEMIBOLD).child("Grid")),
+                )
+                .child(
+                    AppShellSearch::new().child(
+                        InputSearch::new("search", &self.search)
+                            .aria_label("Search components")
+                            .placeholder("Search components"),
                     ),
                 )
                 .child(AppShellActions::new().child(theme_controls(cx)))
@@ -263,7 +259,7 @@ fn main() -> Result<()> {
     gpui_platform::application().run(move |cx| {
         grid_gpui::init(theme, cx).expect("the Grid fonts load");
 
-        let bounds = Bounds::centered(None, size(px(1120.0), px(760.0)), cx);
+        let bounds = Bounds::centered(None, size(px(1320.0), px(820.0)), cx);
         let options = WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
             ..Default::default()

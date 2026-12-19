@@ -2,6 +2,7 @@ import type { IconName } from '../../../../web/src/icons'
 import { cx } from '../../../../web/src/utils'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
+import { renderShortcut } from '../../shared/menu'
 import { findPart, warnLooseParts } from '../../shared/parts'
 import { h } from '../../shared/react'
 import type { ReactElement, ReactNode } from 'react'
@@ -75,9 +76,7 @@ function renderSidebarItem(item: SidebarItem, index: number): ReactElement {
       hasBadge && h('span', { className: 'gds-side-badge' },
         item.badge
       ),
-      item.shortcut && h('kbd', { className: 'gds-kbd gds-side-kbd' },
-        item.shortcut
-      )
+      item.shortcut && renderShortcut(item.shortcut, 'gds-side-kbd')
     )
   )
 }

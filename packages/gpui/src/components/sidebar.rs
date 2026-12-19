@@ -1,5 +1,5 @@
 use super::icon::Icon;
-use super::typography::Kbd;
+use super::typography::Shortcut;
 use crate::icon_name::IconName;
 use crate::shared::scrollbar;
 use crate::strings::ActiveStrings;
@@ -151,7 +151,7 @@ impl RenderOnce for SidebarItem {
                 div()
                     .flex_none()
                     .font_weight(FontWeight::NORMAL)
-                    .child(Kbd::new(shortcut))
+                    .child(Shortcut::new(shortcut))
             }))
             .when(shows_focus, |item| {
                 item.child(

@@ -1,5 +1,6 @@
 use super::ActionTone;
 use super::icon::Icon;
+use super::typography::Shortcut;
 use crate::icon_name::IconName;
 use crate::shared::floating;
 use crate::theme::ActiveTheme;
@@ -323,16 +324,7 @@ impl RenderOnce for MenuPanel {
                     })
                     .child(div().flex_1().child(item.label.clone()))
                     .when_some(item.shortcut.clone(), |row, shortcut| {
-                        row.child(
-                            div()
-                                .flex_none()
-                                .ml(self.shortcut_gap)
-                                .font_family(tokens::FONT_MONO)
-                                .text_size(px(12.0))
-                                .line_height(px(12.0))
-                                .text_color(colors.ink_muted)
-                                .child(shortcut),
-                        )
+                        row.child(div().ml(self.shortcut_gap).child(Shortcut::new(shortcut)))
                     })
                     .when(is_active && shows_focus, |row| {
                         row.child(

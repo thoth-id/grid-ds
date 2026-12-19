@@ -162,7 +162,7 @@ pub use components::toaster::{Toast, ToastId, dismiss_toast, toast};
 pub use components::tooltip::{Tooltip, TooltipSide};
 pub use components::tree::{Tree, TreeNode};
 pub use components::stat::{Stat, StatGood, StatTrend};
-pub use components::typography::{Code, Kbd, Link, Quote};
+pub use components::typography::{Code, Kbd, Link, Quote, Shortcut};
 pub use crate::core::brazil::{
     Mask, MaskToken, Tokens, format_cep, format_cnpj, format_cpf, format_phone, is_cnpj, is_cpf,
 };

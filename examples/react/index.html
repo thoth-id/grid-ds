@@ -121,9 +121,9 @@ function Gallery() {
     breadcrumb: [{label: current.group}, {label: current.name}]
   },
     h(G.AppShell.Header, null,
-      h('div', {style: {display: 'flex', flexDirection: 'column', gap: 8, flex: 1}},
-        h('strong', null, 'Grid'),
-        h(G.Input.Search, {'aria-label': 'Search components', placeholder: 'Search components', value: query, onValueChange: setQuery}))),
+      h('strong', null, 'Grid')),
+    h(G.AppShell.Search, null,
+      h(G.Input.Search, {'aria-label': 'Search components', placeholder: 'Search components', value: query, onValueChange: setQuery})),
     h(G.AppShell.Actions, null,
       h(G.SegmentedControl, {label: 'Theme', items: THEMES, value: theme, onValueChange: setTheme}),
       h(G.SegmentedControl, {label: 'Density', items: DENSITIES, value: density, onValueChange: setDensity})),

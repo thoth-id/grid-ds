@@ -1,6 +1,7 @@
 use super::icon::Icon;
 use super::modal::{self, Modal, Placement};
 use super::open::{OpenProps, open_api};
+use super::typography::Shortcut;
 use crate::icon_name::IconName;
 use crate::shared::floating;
 use crate::strings::ActiveStrings;
@@ -378,15 +379,7 @@ impl RenderOnce for Command {
                     })
                     .child(div().flex_1().child(item.label.clone()))
                     .when_some(item.shortcut.clone(), |row, shortcut| {
-                        row.child(
-                            div()
-                                .flex_none()
-                                .font_family(tokens::FONT_MONO)
-                                .text_size(px(12.0))
-                                .line_height(px(12.0))
-                                .text_color(colors.ink_muted)
-                                .child(shortcut),
-                        )
+                        row.child(Shortcut::new(shortcut))
                     })
                     .a11y_disabled(item.disabled),
             );

@@ -36,7 +36,7 @@ pub fn take(path: &str, page: &'static Page, theme: Theme, framed: bool, steps: 
     });
     cx.update(|cx| grid_gpui::init(theme, cx))?;
 
-    let (width, height) = if framed { (1120.0, 760.0) } else { page.size };
+    let (width, height) = if framed { (1320.0, 820.0) } else { page.size };
     let window = cx.open_window(size(px(width), px(height)), |window, cx| {
         if framed {
             return root(cx.new(|cx| Gallery::new(page, window, cx)), window, cx);

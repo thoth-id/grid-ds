@@ -1,0 +1,62 @@
+<!-- @dsCard group="Overlays" height=560 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>KeyboardShortcuts</title>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.col{display:flex;flex-direction:column;gap:12px}.code{margin:0;font:12px var(--gds-font-mono);color:var(--gds-ink-muted)}</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var G = window.Grid, h = React.createElement;
+var MAC = /Mac|iPhone|iPad/.test(navigator.platform);
+// Grid does not bind keys: the app listens and runs the item of a typed sequence like "G P", each key within a second of the last.
+// Grid.ignoresShortcut keeps it quiet while the user types, works in a form, or a dialog is open.
+function useSequences(shortcuts, run) {
+  var latest = React.useRef(run);
+  latest.current = run;
+  React.useEffect(function () {
+    var keys = [], at = 0;
+    function onKey(e) {
+      if (e.shiftKey || G.ignoresShortcut(e)) return;
+      var now = Date.now();
+      if (now - at > 1000) keys = [];
+      at = now;
+      keys.push(e.key.toUpperCase());
+      while (keys.length) {
+        var typed = keys.join(' ');
+        if (shortcuts[typed]) { keys = []; latest.current(shortcuts[typed]); return; }
+        if (Object.keys(shortcuts).some(function (s) { return s.indexOf(typed + ' ') === 0; })) return;
+        keys.shift();
+      }
+    }
+    document.addEventListener('keydown', onKey);
+    return function () { document.removeEventListener('keydown', onKey); };
+  }, []);
+}
+var SHORTCUTS = {'G D': 'Dashboard', 'G P': 'Projects', 'N': 'New project'};
+var GROUPS = [
+  {label: 'Site-wide', items: [
+    {label: 'Open command palette', keys: MAC ? '\u2318K' : 'Ctrl+K'},
+    {label: 'Show keyboard shortcuts', keys: '?'},
+    {label: 'Go to dashboard', keys: 'G D'},
+    {label: 'Go to projects', keys: 'G P'},
+    {label: 'New project', keys: 'N'}]},
+  {label: 'Lists', items: [
+    {label: 'Move down', keys: 'J'},
+    {label: 'Move up', keys: 'K'},
+    {label: 'Open', keys: ['O', '\u21b5']}]}];
+function Page() {
+  var dialog = React.useRef(null);
+  var s = React.useState('Press G then D or P, or N, with the dialog closed.'), last = s[0], setLast = s[1];
+  useSequences(SHORTCUTS, function (label) { setLast('Ran: ' + label); });
+  return h('div', {className: 'col'},
+    h('div', {className: 'row'},
+      h(G.Button, {onClick: function () { dialog.current.open(); }}, 'Show keyboard shortcuts'),
+      h('span', {className: 'gds-text gds-muted'}, 'or press ?')),
+    h('p', {className: 'code', id: 'last', role: 'status'}, last),
+    h(G.KeyboardShortcuts, {ref: dialog, defaultOpen: true, groups: GROUPS}));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(Page));
+</script>
+</body>
+</html>

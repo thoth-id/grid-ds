@@ -26,6 +26,7 @@ Search box over a grouped list of pages and actions, run with the keyboard. `Com
 - Keys: ArrowDown and Tab move the active item down, ArrowUp and Shift+Tab move it up (both wrap around), Enter runs it. Focus stays in the search box (Tab never leaves the palette), which shows the 2px focus ring while it has focus.
 - Filtering ignores case and accents and also searches `keywords`.
 - `CommandDialog`: same props plus `open`/`defaultOpen`, `onOpen`, `onClose`, a ref with `open()` and `close()`, and `hotkey` (e.g. `"k"` for Cmd+K or Ctrl+K). It closes after a choice.
+- Grid does not bind the single-key shortcuts of items (`G D`, `N`): the app does, and calls `ignoresShortcut(event)` first so they never run while the user types or works in a form (see `KeyboardShortcuts`).
 
 Do: offer every main page and action here in Product apps.
 Don't: make it the only way to reach something.

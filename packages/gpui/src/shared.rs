@@ -1,5 +1,6 @@
 use crate::theme::ActiveTheme;
 use crate::tokens;
+use gpui::{KeyDownEvent, Keystroke};
 use gpui::{
     AnyElement, App, Bounds, Div, Element, ElementId, FocusHandle, FontFeatures, Global, GlobalElementId, Hsla,
     DispatchPhase, InspectorElementId, IntoElement, LayoutId, MouseDownEvent,
@@ -394,4 +395,57 @@ pub(crate) fn settling_scrollbar(
     }
 
     div().absolute().size_full().opacity(0.0).child(bar)
+}
+
+/// Key contexts that make a key press typing or choosing, or that mean another layer owns the keyboard:
+/// `Input` (every text field and text area), `NumberInput`, `TimeField`, `Combobox`, `Select` and
+/// `ColorPicker` are controls where keys type or pick; `Form` is anything inside a form; `Dialog`,
+/// `Sheet` and `PopoverContent` are the open layers. A closed popover's trigger is `Popover`, which is not
+/// listed, so a focused trigger button does not block shortcuts.
+const TYPING_CONTEXTS: [&str; 11] = [
+    "Input",
+    "NumberInput",
+    "TimeField",
+    "Combobox",
+    "Select",
+    "ColorPicker",
+    "Form",
+    "Dialog",
+    "Sheet",
+    "PopoverContent",
+    "TextView",
+];
+
+/// Whether a key press must not run a single-key shortcut, so nobody loses work. It is true with
+/// Ctrl, Alt or Cmd held, and while focus is in a text field, in a [`Form`](crate::Form) or in an open
+/// layer. Shift is allowed (`?` needs it). Ctrl with Alt (AltGr on Windows and Linux) and Option on
+/// macOS are allowed when they type one character, as several layouts type `?`, `/` or `@` that way.
+/// Ctrl or Cmd with a letter is always a command. See [`ignores_shortcut`] for a key down event.
+pub fn ignores_key(keystroke: &Keystroke, window: &Window) -> bool {
+    let modifiers = keystroke.modifiers;
+    let types_character = keystroke
+        .key_char
+        .as_deref()
+        .is_some_and(|text| text.chars().count() == 1 && !text.chars().any(char::is_control));
+    let alt_gr = modifiers.control && modifiers.alt && types_character;
+    let option = cfg!(target_os = "macos") && modifiers.alt && !modifiers.control && types_character;
+
+    if modifiers.platform || modifiers.function {
+        return true;
+    }
+
+    if (modifiers.control || modifiers.alt) && !alt_gr && !option {
+        return true;
+    }
+
+    window
+        .context_stack()
+        .iter()
+        .any(|context| TYPING_CONTEXTS.iter().any(|name| context.contains(name)))
+}
+
+/// [`ignores_key`] for a key down event, which is also true for a key held down. Call it first in
+/// the `on_key_down` of any single-key shortcut such as "G D" or "N".
+pub fn ignores_shortcut(event: &KeyDownEvent, window: &Window) -> bool {
+    event.is_held || ignores_key(&event.keystroke, window)
 }

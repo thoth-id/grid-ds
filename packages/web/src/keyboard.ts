@@ -112,7 +112,31 @@ export function controlsRove(root: ParentNode, selector: string, active?: Elemen
 const MAC_MODIFIERS = '⌃⌥⇧⌘'
 
 export function shortcutKeys(text: string): string[] {
-  return text.trim().split(/\s+/).flatMap(chordKeys)
+  return shortcutChords(text).flat()
+}
+
+/** The keys of each chord of a shortcut: `G D` is two chords, `⇧⌘Z` is one. */
+export function shortcutChords(text: string): string[][] {
+  return text.trim().split(/\s+/).map(chordKeys)
+}
+
+export type KeyName = 'alt' | 'cmd' | 'ctrl' | 'down' | 'enter' | 'left' | 'right' | 'shift' | 'up'
+
+const KEY_NAMES = new Map<string, KeyName>([
+  ['⌘', 'cmd'],
+  ['⌃', 'ctrl'],
+  ['⌥', 'alt'],
+  ['⇧', 'shift'],
+  ['↵', 'enter'],
+  ['↑', 'up'],
+  ['↓', 'down'],
+  ['←', 'left'],
+  ['→', 'right']
+])
+
+/** The name of a symbol key such as `⌘`, which a screen reader cannot be trusted to say. */
+export function keyName(key: string): KeyName | undefined {
+  return KEY_NAMES.get(key)
 }
 
 function chordKeys(chord: string): string[] {
@@ -131,4 +155,82 @@ function chordKeys(chord: string): string[] {
   keys.push(rest)
 
   return keys
+}
+
+const TYPING_ROLES = ['textbox', 'combobox', 'searchbox', 'spinbutton', 'listbox', 'slider']
+
+const TYPING_SELECTOR = [
+  'input',
+  'textarea',
+  'select',
+  '[contenteditable]:not([contenteditable="false"])',
+  ...TYPING_ROLES.map((role) => `[role="${role}"]`)
+].join(', ')
+
+function isElement(node: unknown): node is Element {
+  return typeof node === 'object' && node !== null && 'nodeType' in node && node.nodeType === 1
+}
+
+function isTypingTarget(element: Element | null): boolean {
+  if (!element) {
+    return false
+  }
+
+  if ('isContentEditable' in element && element.isContentEditable === true) {
+    return true
+  }
+
+  return Boolean(element.closest(TYPING_SELECTOR)) || Boolean(element.closest('form'))
+}
+
+function isMac(): boolean {
+  return /Mac|iPhone|iPad/.test(navigator.platform)
+}
+
+/**
+ * Whether the modifiers make this a command and not a typed character. Windows and Linux report AltGr as
+ * Ctrl+Alt, and several layouts type `?`, `/` or `@` with it; on macOS Option types symbols. So AltGraph is
+ * allowed, and so is Option alone with a single character, but Ctrl+K and Meta+K are always commands.
+ */
+function hasCommandModifier(event: KeyboardEvent): boolean {
+  if (event.metaKey) {
+    return true
+  }
+
+  if (event.getModifierState('AltGraph')) {
+    return false
+  }
+
+  if (event.ctrlKey) {
+    return true
+  }
+
+  return event.altKey && !(isMac() && event.key.length === 1)
+}
+
+/**
+ * Whether a key press must not run a single-key shortcut, so nobody loses work. It is true while the user is
+ * typing or working in a form (a field, or anything inside a `<form>`), while an IME composes, on a held key,
+ * when the event was handled already, with Ctrl, Meta or Alt held (Shift and AltGr are allowed, `?` needs
+ * them), or while a modal is open.
+ */
+export function ignoresShortcut(event: KeyboardEvent): boolean {
+  if (event.defaultPrevented || event.repeat || event.isComposing || event.keyCode === 229) {
+    return true
+  }
+
+  if (hasCommandModifier(event)) {
+    return true
+  }
+
+  const target = isElement(event.target) ? event.target : null
+  // In a shadow tree the event target is retargeted to the host, so the real element is the first of the path.
+  const origin = event.composedPath()[0]
+  const source = isElement(origin) ? origin : null
+
+  if (isTypingTarget(target) || isTypingTarget(source) || isTypingTarget(document.activeElement)) {
+    return true
+  }
+
+  return Boolean(document.querySelector('[aria-modal="true"]'))
 }

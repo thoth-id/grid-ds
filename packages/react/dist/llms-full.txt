@@ -78,8 +78,8 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - Triggers: `Pad` and `PadGrid` for soundboards, scene launchers and shortcut grids (key cap, duration, playing progress), `HoldButton` for push-to-talk and hold to record (tap to latch, hold for momentary). Pictures to choose from (windows, sources, icons): `TilePicker`.
 - People: `Avatar` for a person or team (initials when there is no picture), in a `List` row or next to a name.
 - Icon-only actions: `IconButton` with an `aria-label`, in a toolbar or a `Group`; wrap it in `Tooltip` when the icon is not obvious.
-- Actions: one `primary` `Button` (`block` for full-width stacked actions on phones); more actions in a `DropdownMenu`; the same actions on right-click with `ContextMenu`; every page and action in `Command` (Cmd+K with `CommandDialog`).
-- Open and close: every layer (`Dialog`, `AlertDialog`, `Sheet`, `BottomSheet`, `ActionSheet`, `Popover`, `DropdownMenu`, `Tooltip`, `HoverCard`, `CommandDialog`, `NotificationCenter`) and every picker input opens by itself (`defaultOpen` starts it open). To keep the state in your app pass `open` with `onOpen` and `onClose`, which report what the user asked for (click, Esc, outside click, timers, a choice) and never fire when `open` changes from outside. To open one from code use a ref: `ref.current.open()` and `ref.current.close()` (the `OpenHandle` type). Picker inputs keep their `ref` on the field, so they take `open` but have no handle. There is no `onOpenChange`; `Banner`, `InstallPrompt` and `NotificationPrompt` report their close button with `onClose`.
+- Actions: one `primary` `Button` (`block` for full-width stacked actions on phones); more actions in a `DropdownMenu`; the same actions on right-click with `ContextMenu`; every page and action in `Command` (Cmd+K with `CommandDialog`), and the keys that run them in `KeyboardShortcuts` (a `Dialog` that opens with `?`). A single-key shortcut (`G D`, `N`, `?`) checks `ignoresShortcut(event)` first (`ignores_shortcut` in `grid-gpui`), so it never runs while the user types or works in a form.
+- Open and close: every layer (`Dialog`, `AlertDialog`, `Sheet`, `BottomSheet`, `ActionSheet`, `Popover`, `DropdownMenu`, `Tooltip`, `HoverCard`, `CommandDialog`, `KeyboardShortcuts`, `NotificationCenter`) and every picker input opens by itself (`defaultOpen` starts it open). To keep the state in your app pass `open` with `onOpen` and `onClose`, which report what the user asked for (click, Esc, outside click, timers, a choice) and never fire when `open` changes from outside. To open one from code use a ref: `ref.current.open()` and `ref.current.close()` (the `OpenHandle` type). Picker inputs keep their `ref` on the field, so they take `open` but have no handle. There is no `onOpenChange`; `Banner`, `InstallPrompt` and `NotificationPrompt` report their close button with `onClose`.
 - Layers: `Tooltip` names a control, `HoverCard` previews a person or link on hover (never essential information), `Popover` holds a small task, `Dialog` blocks the page for a decision, `AlertDialog` confirms a destructive action (focus on Cancel), `Sheet` slides in for filters and details.
 - Sections: a container takes its sections as parts passed as children, in the order written: `Card`, `Dialog`, `Sheet`, `BottomSheet`, `Alert`, `Banner`, `EmptyState`, `PageHeader`, `AppShell` and `Sidebar` (`Card.Header` with `Card.Title`, `Card.Description` and `Card.Actions`, then `Card.Content` and `Card.Footer`). `Actions` always ends the row in `Card.Header`, `Alert`, `Banner` and `PageHeader` (`EmptyState` renders it where written), and the AppShell, Sidebar and BottomSheet header parts keep their fixed place. Content always goes in `X.Content`; loose children are not content. Every part also has a flat export (`CardFooter`), which Next.js Server Components need. A part wrapped in your own component is not found, because parts are matched by type. `Table`, `Command`, `Input.Combobox`, `Input.MultiSelect` and `ChatThread` take `X.Empty` for the text shown when nothing matches. `Dialog`, `Sheet` and `BottomSheet` are named by their `X.Title`; `label` is the fallback name.
 - Navigation: `AppShell` for the frame (`AppShell.Aside` for a side column, `AppShell.TabBar` to swap the sidebar for a bottom `TabBar` on phones), `PageHeader` at the top of each page, `Stepper` for multi-step flows, `Sidebar` for the app, `Tabs` within a page, `Breadcrumb` for depth, `Pagination` under long tables.
@@ -3323,6 +3323,7 @@ Search box over a grouped list of pages and actions, run with the keyboard. `Com
 - Keys: ArrowDown and Tab move the active item down, ArrowUp and Shift+Tab move it up (both wrap around), Enter runs it. Focus stays in the search box (Tab never leaves the palette), which shows the 2px focus ring while it has focus.
 - Filtering ignores case and accents and also searches `keywords`.
 - `CommandDialog`: same props plus `open`/`defaultOpen`, `onOpen`, `onClose`, a ref with `open()` and `close()`, and `hotkey` (e.g. `"k"` for Cmd+K or Ctrl+K). It closes after a choice.
+- Grid does not bind the single-key shortcuts of items (`G D`, `N`): the app does, and calls `ignoresShortcut(event)` first so they never run while the user types or works in a form (see `KeyboardShortcuts`).
 
 Do: offer every main page and action here in Product apps.
 Don't: make it the only way to reach something.
@@ -3592,6 +3593,69 @@ A square card that previews a link or a name when the pointer rests on it or it 
 
 Do: use it for profile and record previews.
 Don't: put forms or required details in it; use `Popover`.
+
+# Component: KeyboardShortcuts
+
+Group: Overlays
+
+Import: `import { KeyboardShortcuts } from '@thoth-dev/grid-ds';`
+
+Props:
+
+```ts
+export interface KeyboardShortcutsProps {
+  defaultOpen?: boolean;
+  groups: KeyboardShortcutsGroup[];
+  /** The key that opens it from anywhere, `?` by default. `false` or `null` turns it off. */
+  hotkey?: string | false | null;
+  /** Controlled state. The dialog asks to change it through `onOpen` and `onClose`. */
+  open?: boolean;
+  /** The heading and accessible name. Default "Keyboard shortcuts", translated. */
+  title?: string;
+  trigger?: ReactElement;
+  width?: number | string;
+  onClose?: () => void;
+  onOpen?: () => void;
+}
+```
+
+A `Dialog` that lists the keyboard shortcuts of an app, like the "Keyboard shortcuts" dialog of GitHub. Groups are bordered boxes with a title row, then one row per shortcut: the label on the left and one key cap per key on the right. Groups flow into two columns when the dialog is wide enough and stack on narrow screens.
+
+- `groups`: `{label, items: {label, keys}[]}[]`. `keys` is split like a menu `shortcut` (spaces, then `+` or after leading `⌃ ⌥ ⇧ ⌘`): `'G D'` is two caps, `'⌘K'` and `'Ctrl+K'` too. An array lists alternatives, shown with a muted "or" (`['O', '↵']`).
+- `hotkey`: the key that opens it from anywhere, `'?'` by default. `false` or `null` turns it off. It is ignored on purpose while focus is in a field or anywhere inside a form, so nobody loses work (see below).
+- `title`: heading and accessible name, "Keyboard shortcuts" by default (translated). `width` (default up to 720px), `trigger` (an element that opens it), as in `Dialog`.
+- Opening and closing follow ADR 0009: `defaultOpen`, or `open` with `onOpen` and `onClose`, or a ref with `open()` and `close()` (`OpenHandle`). Esc and the close button close it; focus returns to where it was.
+- Screen readers: the key caps are hidden from them, since the keys are the content here. Each row instead reads its label followed by the keys in words: "Go to dashboard: G then D", "Open command palette: Command K", "Open: O or Enter". Symbol keys (`⌘ ⌃ ⌥ ⇧ ↵ ↑ ↓ ← →`) get their names from the language table, the other keys are read as written.
+
+## Binding keys safely
+
+Grid does not bind keys. `ignoresShortcut(event)` (exported) is the guard the `hotkey` uses, and the one to call first in your own single-key shortcuts (`G D`, `N`, `J`). It is true, so you must do nothing, when:
+
+- the target or the focused element is an `input`, `textarea`, `select`, a `contenteditable`, or has the role `textbox`, `combobox`, `searchbox`, `spinbutton`, `listbox` or `slider`;
+- focus is anywhere inside a `<form>` (a checkbox or a button of a half-filled form counts);
+- an IME is composing (`isComposing`, key code 229), the key is held down (`repeat`), or another handler already called `preventDefault()`;
+- Ctrl, Meta or Alt is held, so `Ctrl+K` is never a typed key. Shift is allowed (`?` needs it, so add your own `shiftKey` check for letters), and so are AltGr (layouts that type `?` or `@` with it) and, on macOS, Option with one character;
+- another `[aria-modal="true"]` is open.
+
+```js
+document.addEventListener('keydown', (e) => {
+  if (e.shiftKey || Grid.ignoresShortcut(e)) return
+  if (e.key === 'n') newProject()
+})
+
+h(KeyboardShortcuts, {
+  groups: [
+    { label: 'Site-wide', items: [
+      { label: 'Show keyboard shortcuts', keys: '?' },
+      { label: 'Go to dashboard', keys: 'G D' },
+      { label: 'Open', keys: ['O', '↵'] }
+    ] }
+  ]
+})
+```
+
+Do: list only shortcuts that work, and group them by where they work.
+Don't: bind a single key without `ignoresShortcut`, or the user loses work typing in a field.
 
 # Component: Popover
 

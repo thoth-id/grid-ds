@@ -107,6 +107,7 @@ window.GRID_GALLERY = [
   {group: 'Navigation', name: 'Tabs', react: 'full', gpui: 'full'},
   {group: 'Overlays', name: 'Dialog', react: 'full', gpui: 'full'},
   {group: 'Overlays', name: 'HoverCard', react: 'full', gpui: 'full'},
+  {group: 'Overlays', name: 'KeyboardShortcuts', react: 'full', gpui: 'full'},
   {group: 'Overlays', name: 'Popover', react: 'full', gpui: 'full'},
   {group: 'Overlays', name: 'Sheet', react: 'full', gpui: 'full'},
   {group: 'Overlays', name: 'Tooltip', react: 'full', gpui: 'full'},

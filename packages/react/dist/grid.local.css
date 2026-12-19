@@ -1215,6 +1215,18 @@ a.gds-chat-file:focus-visible{outline:2px solid var(--gds-focus);outline-offset:
 .gds-kanban-card{transition:none!important}
 }
 
+/* packages/react/src/components/KeyboardShortcuts/KeyboardShortcuts.css */
+.gds-shortcuts{column-width:300px;column-gap:var(--gds-space-4)}
+.gds-shortcuts-group{break-inside:avoid;margin:0 0 var(--gds-space-4);border:1px solid var(--gds-line)}
+.gds-shortcuts-group:last-child{margin-bottom:0}
+.gds-shortcuts-head{margin:0;padding:var(--gds-space-2) var(--gds-space-3);border-bottom:1px solid var(--gds-line);background:var(--gds-surface);font:600 var(--gds-fs)/var(--gds-lh) var(--gds-font-sans)}
+.gds-shortcuts-list{margin:0;padding:0;list-style:none}
+.gds-shortcuts-row{display:flex;align-items:center;justify-content:space-between;gap:var(--gds-space-3);padding:var(--gds-space-2) var(--gds-space-3)}
+.gds-shortcuts-row+.gds-shortcuts-row{border-top:1px solid var(--gds-line)}
+.gds-shortcuts-label{min-width:0}
+.gds-shortcuts-keys{display:inline-flex;flex:none;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:var(--gds-space-2)}
+.gds-shortcuts-or{color:var(--gds-ink-muted)}
+
 /* packages/react/src/components/Knob/Knob.css */
 .gds-knob{display:inline-flex;flex-direction:column;align-items:center;gap:6px;--gds-s:56px}
 .gds-knob--sm{--gds-s:40px}

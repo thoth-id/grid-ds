@@ -9,15 +9,14 @@
 <script>
 var G = window.Grid, h = React.createElement;
 // Grid does not bind keys: the app listens and runs the item of a typed sequence like "G P", each key within a second of the last.
+// Grid.ignoresShortcut keeps it quiet while the user types, works in a form, or a dialog is open.
 function useSequences(shortcuts, run) {
   var latest = React.useRef(run);
   latest.current = run;
   React.useEffect(function () {
     var keys = [], at = 0;
     function onKey(e) {
-      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
-      var t = e.target;
-      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (e.shiftKey || G.ignoresShortcut(e)) return;
       var now = Date.now();
       if (now - at > 1000) keys = [];
       at = now;

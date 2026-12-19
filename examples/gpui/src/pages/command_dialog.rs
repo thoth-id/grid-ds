@@ -4,7 +4,7 @@ use super::{column, row};
 use gpui::{
     AnyView, App, AppContext, Context, FocusHandle, IntoElement, KeyDownEvent, Render, SharedString, Window, prelude::*,
 };
-use grid_gpui::{Button, Command, CommandDialog, OpenHandle};
+use grid_gpui::{Button, Command, CommandDialog, OpenHandle, ignores_shortcut};
 use std::rc::Rc;
 
 const NOTE: &str = "With the menu closed, press G then D or P, or N. In the menu, typing only searches.";
@@ -44,10 +44,10 @@ impl Render for Page {
 
         column()
             .track_focus(&self.focus)
-            .on_key_down(cx.listener(|page, event: &KeyDownEvent, _window, cx| {
+            .on_key_down(cx.listener(|page, event: &KeyDownEvent, window, cx| {
                 let stroke = &event.keystroke;
 
-                if page.palette.is_open(cx) || stroke.modifiers.modified() {
+                if page.palette.is_open(cx) || stroke.modifiers.shift || ignores_shortcut(event, window) {
                     return;
                 }
 

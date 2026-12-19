@@ -1,7 +1,7 @@
 use super::bar_chart::caption;
 use super::knob::{Bench, bench};
 use gpui::{AnyView, App, KeyDownEvent, Window, div, prelude::*, px};
-use grid_gpui::{IconName, Pad, PadGrid, tokens};
+use grid_gpui::{IconName, Pad, PadGrid, ignores_shortcut, tokens};
 
 const PADS: [(&str, &str, &str, &str, IconName, bool); 4] = [
     ("applause", "Applause", "Q", "0:06", IconName::VolumeUp, false),
@@ -32,7 +32,7 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
                 .on_key_down(move |event: &KeyDownEvent, window, cx| {
                     let stroke = &event.keystroke;
 
-                    if !focus_handle.contains_focused(window, cx) {
+                    if !focus_handle.contains_focused(window, cx) || stroke.modifiers.shift || ignores_shortcut(event, window) {
                         return;
                     }
 
@@ -40,7 +40,7 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
                         !disabled && key.eq_ignore_ascii_case(&stroke.key)
                     });
 
-                    if let (false, Some(index)) = (stroke.modifiers.modified(), pressed) {
+                    if let Some(index) = pressed {
                         trigger(if playing == index as i32 { -1.0 } else { index as f32 }, window, cx);
                     }
                 })

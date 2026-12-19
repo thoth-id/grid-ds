@@ -6,6 +6,8 @@ Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep
 
 ### Added
 
+- `KeyboardShortcuts` (React and `grid-gpui`): a `Dialog` titled "Keyboard shortcuts", like the one on GitHub, with groups in bordered boxes (title row, then label and key caps per shortcut, alternatives joined by "or") in two columns when wide enough. It opens with `?` (`hotkey`, `false` turns it off) and, as every layer, with `open`/`onOpen`/`onClose` or a ref. Screen readers read each row as text ("Go to dashboard: G then D", "Open command palette: Command K") instead of the key caps.
+- `ignoresShortcut(event)` (React) and `ignores_shortcut` / `ignores_key` (`grid-gpui`): a guard for single-key shortcuts. It is true while the focus is in a field, a select, a contenteditable or a text-like role, anywhere inside a form, during IME composition, on a held or already handled key, with Ctrl, Meta or Alt held (a character typed with AltGr, or with Option on macOS, still counts), or while another modal is open. `KeyboardShortcuts` uses it for `?`.
 - `grid-gpui`, a Rust crate for GPUI in `packages/gpui/`, with the theme, the three densities and every component except `InstallPrompt` and `NotificationPrompt`. `packages/gpui/README.md` lists the differences from React.
 
 - `DropdownMenu`, `ContextMenu` and `Menubar` menus have typeahead, like `grid-gpui`: typing letters moves to the next enabled item whose label starts with them.
@@ -18,6 +20,7 @@ Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep
 
 ### Fixed
 
+- The single-key shortcuts of the `Command`, `CommandDialog`, `Sidebar` and `Pad` examples (React and `grid-gpui`) use `ignoresShortcut` / `ignores_shortcut`. Before, they also ran with focus on a checkbox, radio or button inside a form, in a `role="textbox"` field, during IME composition, and again on every repeat of a held key.
 - `grid-gpui` `InputSwitch`, `InputCheckbox`, `InputRadio`, `InputChoice` and `Progress` animate state changes like React: the switch thumb slides and the box, mark and radio dot fade over 120ms, and the fill of a determinate `Progress` grows over 200ms (none with reduced motion).
 - `Dialog` and `AlertDialog` (React and `grid-gpui`, also `Sheet` and `BottomSheet` in React): the button or field that gets the initial focus always shows its focus ring, also when the dialog was opened by a mouse click or opened again. The ring stays until focus moves or a pointer goes down.
 - `Kanban` and `Sortable` no longer flicker while a card is dragged: the slide animation of the other cards restarted on every pointer move.

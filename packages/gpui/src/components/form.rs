@@ -1255,6 +1255,7 @@ impl<K: FieldKey> RenderOnce for Form<K> {
 
         div()
             .id(self.id)
+            .key_context("Form")
             .flex()
             .flex_col()
             .gap(tokens::SPACE_4)

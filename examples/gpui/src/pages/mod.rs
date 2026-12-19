@@ -85,6 +85,7 @@ pages! {
     input_time 720.0 400.0,
     input_switch 700.0 70.0,
     kanban 940.0 600.0,
+    keyboard_shortcuts 900.0 560.0,
     list 540.0 760.0,
     knob 900.0 240.0,
     line_chart 900.0 600.0,

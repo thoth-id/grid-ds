@@ -4,7 +4,7 @@ use gpui::{
     AnyView, App, AppContext, Context, Entity, FocusHandle, IntoElement, KeyDownEvent, Render,
     SharedString, Window, prelude::*,
 };
-use grid_gpui::{Command, CommandGroup, CommandItem, IconName};
+use grid_gpui::{Command, CommandGroup, CommandItem, IconName, ignores_shortcut};
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
@@ -142,7 +142,7 @@ impl Render for Page {
             .on_key_down(cx.listener(|page, event: &KeyDownEvent, window, cx| {
                 let stroke = &event.keystroke;
 
-                if !page.focus.is_focused(window) || stroke.modifiers.modified() {
+                if !page.focus.is_focused(window) || stroke.modifiers.shift || ignores_shortcut(event, window) {
                     return;
                 }
 

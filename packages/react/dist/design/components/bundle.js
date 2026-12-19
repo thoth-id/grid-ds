@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Accordion"},{"name":"ActionSheet"},{"name":"Agenda"},{"name":"Alert"},{"name":"AlertActions"},{"name":"AlertContent"},{"name":"AlertTitle"},{"name":"AlertDialog"},{"name":"AppBar"},{"name":"AppShell"},{"name":"AppShellActions"},{"name":"AppShellAside"},{"name":"AppShellContent"},{"name":"AppShellFooter"},{"name":"AppShellHeader"},{"name":"AppShellSearch"},{"name":"AppShellTabBar"},{"name":"Avatar"},{"name":"Badge"},{"name":"Banner"},{"name":"BannerActions"},{"name":"BannerContent"},{"name":"BannerTitle"},{"name":"BarChart"},{"name":"BottomSheet"},{"name":"BottomSheetContent"},{"name":"BottomSheetFooter"},{"name":"BottomSheetHeader"},{"name":"BottomSheetTitle"},{"name":"Breadcrumb"},{"name":"Button"},{"name":"Calendar"},{"name":"Card"},{"name":"CardActions"},{"name":"CardContent"},{"name":"CardDescription"},{"name":"CardFooter"},{"name":"CardHeader"},{"name":"CardTitle"},{"name":"CardGrid"},{"name":"Carousel"},{"name":"ChannelStrip"},{"name":"ChatComposer"},{"name":"ChatMessage"},{"name":"ChatThread"},{"name":"ChatThreadEmpty"},{"name":"ChatThreadFooter"},{"name":"CodeBlock"},{"name":"CodeEditor"},{"name":"Command"},{"name":"CommandDialog"},{"name":"CommandEmpty"},{"name":"ContextMenu"},{"name":"DataList"},{"name":"DayView"},{"name":"Dialog"},{"name":"DialogContent"},{"name":"DialogDescription"},{"name":"DialogFooter"},{"name":"DialogHeader"},{"name":"DialogTitle"},{"name":"DownloadButton"},{"name":"DropdownMenu"},{"name":"EmptyState"},{"name":"EmptyStateActions"},{"name":"EmptyStateDescription"},{"name":"EmptyStateTitle"},{"name":"Fader"},{"name":"FlowGraph"},{"name":"Form"},{"name":"Group"},{"name":"HoldButton"},{"name":"HoverCard"},{"name":"IconButton"},{"name":"Input"},{"name":"InputCheckbox"},{"name":"InputChoice"},{"name":"InputColor"},{"name":"InputCombobox"},{"name":"InputComboboxEmpty"},{"name":"InputDate"},{"name":"InputDateRange"},{"name":"InputEmail"},{"name":"InputFile"},{"name":"InputMask"},{"name":"InputMultiSelect"},{"name":"InputMultiSelectEmpty"},{"name":"InputNumber"},{"name":"InputOTP"},{"name":"InputPassword"},{"name":"InputPhoto"},{"name":"InputRadio"},{"name":"InputSearch"},{"name":"InputSelect"},{"name":"InputSlider"},{"name":"InputSwitch"},{"name":"InputTel"},{"name":"InputTextArea"},{"name":"InputTime"},{"name":"InputUrl"},{"name":"InstallPrompt"},{"name":"Kanban"},{"name":"Knob"},{"name":"LineChart"},{"name":"List"},{"name":"ListActions"},{"name":"ListLeading"},{"name":"ListRow"},{"name":"ListTrailing"},{"name":"LogView"},{"name":"Menubar"},{"name":"Meter"},{"name":"MonthView"},{"name":"NavigationMenu"},{"name":"NotificationBell"},{"name":"NotificationCenter"},{"name":"NotificationPrompt"},{"name":"Pad"},{"name":"PadGrid"},{"name":"PageHeader"},{"name":"PageHeaderActions"},{"name":"PageHeaderDescription"},{"name":"PageHeaderTitle"},{"name":"Pagination"},{"name":"PixPayment"},{"name":"Popover"},{"name":"Progress"},{"name":"Prose"},{"name":"QrCode"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"ScheduleToolbar"},{"name":"SegmentedControl"},{"name":"SendMatrix"},{"name":"Separator"},{"name":"Sheet"},{"name":"SheetContent"},{"name":"SheetDescription"},{"name":"SheetFooter"},{"name":"SheetHeader"},{"name":"SheetTitle"},{"name":"Sidebar"},{"name":"SidebarFooter"},{"name":"SidebarHeader"},{"name":"Skeleton"},{"name":"Sortable"},{"name":"Sparkline"},{"name":"Spectrum"},{"name":"Spinner"},{"name":"Stat"},{"name":"Stepper"},{"name":"TabBar"},{"name":"Table"},{"name":"TableEmpty"},{"name":"TableToolbar"},{"name":"Tabs"},{"name":"TilePicker"},{"name":"Timeline"},{"name":"Toaster"},{"name":"Toggle"},{"name":"ToggleGroup"},{"name":"Toolbar"},{"name":"Tooltip"},{"name":"Transport"},{"name":"Tree"},{"name":"Waveform"},{"name":"WeekView"},{"name":"XYPad"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Accordion"},{"name":"ActionSheet"},{"name":"Agenda"},{"name":"Alert"},{"name":"AlertActions"},{"name":"AlertContent"},{"name":"AlertTitle"},{"name":"AlertDialog"},{"name":"AppBar"},{"name":"AppShell"},{"name":"AppShellActions"},{"name":"AppShellAside"},{"name":"AppShellContent"},{"name":"AppShellFooter"},{"name":"AppShellHeader"},{"name":"AppShellSearch"},{"name":"AppShellTabBar"},{"name":"Avatar"},{"name":"Badge"},{"name":"Banner"},{"name":"BannerActions"},{"name":"BannerContent"},{"name":"BannerTitle"},{"name":"BarChart"},{"name":"BottomSheet"},{"name":"BottomSheetContent"},{"name":"BottomSheetFooter"},{"name":"BottomSheetHeader"},{"name":"BottomSheetTitle"},{"name":"Breadcrumb"},{"name":"Button"},{"name":"Calendar"},{"name":"Card"},{"name":"CardActions"},{"name":"CardContent"},{"name":"CardDescription"},{"name":"CardFooter"},{"name":"CardHeader"},{"name":"CardTitle"},{"name":"CardGrid"},{"name":"Carousel"},{"name":"ChannelStrip"},{"name":"ChatComposer"},{"name":"ChatMessage"},{"name":"ChatThread"},{"name":"ChatThreadEmpty"},{"name":"ChatThreadFooter"},{"name":"CodeBlock"},{"name":"CodeEditor"},{"name":"Command"},{"name":"CommandDialog"},{"name":"CommandEmpty"},{"name":"ContextMenu"},{"name":"DataList"},{"name":"DayView"},{"name":"Dialog"},{"name":"DialogContent"},{"name":"DialogDescription"},{"name":"DialogFooter"},{"name":"DialogHeader"},{"name":"DialogTitle"},{"name":"DownloadButton"},{"name":"DropdownMenu"},{"name":"EmptyState"},{"name":"EmptyStateActions"},{"name":"EmptyStateDescription"},{"name":"EmptyStateTitle"},{"name":"Fader"},{"name":"FlowGraph"},{"name":"Form"},{"name":"Group"},{"name":"HoldButton"},{"name":"HoverCard"},{"name":"IconButton"},{"name":"Input"},{"name":"InputCheckbox"},{"name":"InputChoice"},{"name":"InputColor"},{"name":"InputCombobox"},{"name":"InputComboboxEmpty"},{"name":"InputDate"},{"name":"InputDateRange"},{"name":"InputEmail"},{"name":"InputFile"},{"name":"InputMask"},{"name":"InputMultiSelect"},{"name":"InputMultiSelectEmpty"},{"name":"InputNumber"},{"name":"InputOTP"},{"name":"InputPassword"},{"name":"InputPhoto"},{"name":"InputRadio"},{"name":"InputSearch"},{"name":"InputSelect"},{"name":"InputSlider"},{"name":"InputSwitch"},{"name":"InputTel"},{"name":"InputTextArea"},{"name":"InputTime"},{"name":"InputUrl"},{"name":"InstallPrompt"},{"name":"Kanban"},{"name":"KeyboardShortcuts"},{"name":"Knob"},{"name":"LineChart"},{"name":"List"},{"name":"ListActions"},{"name":"ListLeading"},{"name":"ListRow"},{"name":"ListTrailing"},{"name":"LogView"},{"name":"Menubar"},{"name":"Meter"},{"name":"MonthView"},{"name":"NavigationMenu"},{"name":"NotificationBell"},{"name":"NotificationCenter"},{"name":"NotificationPrompt"},{"name":"Pad"},{"name":"PadGrid"},{"name":"PageHeader"},{"name":"PageHeaderActions"},{"name":"PageHeaderDescription"},{"name":"PageHeaderTitle"},{"name":"Pagination"},{"name":"PixPayment"},{"name":"Popover"},{"name":"Progress"},{"name":"Prose"},{"name":"QrCode"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"ScheduleToolbar"},{"name":"SegmentedControl"},{"name":"SendMatrix"},{"name":"Separator"},{"name":"Sheet"},{"name":"SheetContent"},{"name":"SheetDescription"},{"name":"SheetFooter"},{"name":"SheetHeader"},{"name":"SheetTitle"},{"name":"Sidebar"},{"name":"SidebarFooter"},{"name":"SidebarHeader"},{"name":"Skeleton"},{"name":"Sortable"},{"name":"Sparkline"},{"name":"Spectrum"},{"name":"Spinner"},{"name":"Stat"},{"name":"Stepper"},{"name":"TabBar"},{"name":"Table"},{"name":"TableEmpty"},{"name":"TableToolbar"},{"name":"Tabs"},{"name":"TilePicker"},{"name":"Timeline"},{"name":"Toaster"},{"name":"Toggle"},{"name":"ToggleGroup"},{"name":"Toolbar"},{"name":"Tooltip"},{"name":"Transport"},{"name":"Tree"},{"name":"Waveform"},{"name":"WeekView"},{"name":"XYPad"}]} */
 (function(react, react_dom) {
 	// \0rolldown/runtime.js
 	var __create = Object.create;
@@ -195,6 +195,66 @@
 			"command.dialog",
 			"Command menu",
 			"Menu de comandos"
+		],
+		[
+			"shortcuts.title",
+			"Keyboard shortcuts",
+			"Atalhos de teclado"
+		],
+		[
+			"shortcuts.or",
+			"or",
+			"ou"
+		],
+		[
+			"shortcuts.then",
+			"then",
+			"depois"
+		],
+		[
+			"shortcuts.key.cmd",
+			"Command",
+			"Command"
+		],
+		[
+			"shortcuts.key.ctrl",
+			"Control",
+			"Control"
+		],
+		[
+			"shortcuts.key.alt",
+			"Option",
+			"Option"
+		],
+		[
+			"shortcuts.key.shift",
+			"Shift",
+			"Shift"
+		],
+		[
+			"shortcuts.key.enter",
+			"Enter",
+			"Enter"
+		],
+		[
+			"shortcuts.key.up",
+			"Up arrow",
+			"Seta para cima"
+		],
+		[
+			"shortcuts.key.down",
+			"Down arrow",
+			"Seta para baixo"
+		],
+		[
+			"shortcuts.key.left",
+			"Left arrow",
+			"Seta para a esquerda"
+		],
+		[
+			"shortcuts.key.right",
+			"Right arrow",
+			"Seta para a direita"
 		],
 		[
 			"toast.region",
@@ -3332,6 +3392,145 @@
 			localStorage.setItem(key, String(Date.now()));
 		} catch (_unused2) {}
 	}
+	// packages/web/src/keyboard.ts
+	function getControlsTarget(elements, index, key, shouldWrap) {
+		const last = elements.length - 1;
+		if (key === "ArrowRight") {
+			let nextIndex = Math.min(index + 1, last);
+			if (shouldWrap) nextIndex = (index + 1) % elements.length;
+			return elements[nextIndex];
+		}
+		if (key === "ArrowLeft") {
+			let previousIndex = Math.max(index - 1, 0);
+			if (shouldWrap) previousIndex = (index - 1 + elements.length) % elements.length;
+			return elements[previousIndex];
+		}
+		if (key === "Home") return elements[0];
+		if (key === "End") return elements[last];
+		if (!(key === "ArrowDown" || key === "ArrowUp")) return null;
+		const current = elements[index].getBoundingClientRect();
+		const direction = key === "ArrowDown" ? 1 : -1;
+		let best = null;
+		let bestDistance = 1e400;
+		for (const element of elements) {
+			const rect = element.getBoundingClientRect();
+			const dy = (rect.top - current.top) * direction;
+			if (dy >= 2) {
+				const distance = dy * 1e3 + Math.abs(rect.left - current.left);
+				if (distance < bestDistance) {
+					bestDistance = distance;
+					best = element;
+				}
+			}
+		}
+		return best;
+	}
+	function controlsMove(root, selector, event, shouldWrap) {
+		const elements = Array.from(root.querySelectorAll(selector)).filter((element) => !element.disabled);
+		const index = elements.findIndex((element) => element === document.activeElement);
+		const hasNoFocus = index < 0;
+		const hasNoElements = !elements.length;
+		if (hasNoFocus || hasNoElements) return null;
+		const next = getControlsTarget(elements, index, event.key, shouldWrap);
+		if (!next) return null;
+		event.preventDefault();
+		next.focus();
+		return next;
+	}
+	function controlsRove(root, selector, active) {
+		const elements = Array.from(root.querySelectorAll(selector));
+		let current = elements.find((element) => element === active);
+		if (!current) {
+			const enabled = elements.filter((element) => !element.disabled);
+			current = enabled.filter((element) => element.getAttribute("aria-checked") === "true")[0] || enabled[0];
+		}
+		for (const element of elements) element.tabIndex = element === current ? 0 : -1;
+	}
+	const MAC_MODIFIERS = "⌃⌥⇧⌘";
+	function shortcutKeys(text) {
+		return shortcutChords(text).flat();
+	}
+	/** The keys of each chord of a shortcut: `G D` is two chords, `⇧⌘Z` is one. */
+	function shortcutChords(text) {
+		return text.trim().split(/\s+/).map(chordKeys);
+	}
+	const KEY_NAMES = /* @__PURE__ */ new Map([
+		["⌘", "cmd"],
+		["⌃", "ctrl"],
+		["⌥", "alt"],
+		["⇧", "shift"],
+		["↵", "enter"],
+		["↑", "up"],
+		["↓", "down"],
+		["←", "left"],
+		["→", "right"]
+	]);
+	/** The name of a symbol key such as `⌘`, which a screen reader cannot be trusted to say. */
+	function keyName(key) {
+		return KEY_NAMES.get(key);
+	}
+	function chordKeys(chord) {
+		if (chord.length > 1 && chord.includes("+")) return chord.split("+").filter(Boolean);
+		const keys = [];
+		let rest = chord;
+		while (rest && MAC_MODIFIERS.includes(rest[0]) && rest.length > 1) {
+			keys.push(rest[0]);
+			rest = rest.slice(1);
+		}
+		keys.push(rest);
+		return keys;
+	}
+	const TYPING_SELECTOR = [
+		"input",
+		"textarea",
+		"select",
+		"[contenteditable]:not([contenteditable=\"false\"])",
+		...[
+			"textbox",
+			"combobox",
+			"searchbox",
+			"spinbutton",
+			"listbox",
+			"slider"
+		].map((role) => `[role="${role}"]`)
+	].join(", ");
+	function isElement(node) {
+		return typeof node === "object" && node !== null && "nodeType" in node && node.nodeType === 1;
+	}
+	function isTypingTarget(element) {
+		if (!element) return false;
+		if ("isContentEditable" in element && element.isContentEditable === true) return true;
+		return Boolean(element.closest(TYPING_SELECTOR)) || Boolean(element.closest("form"));
+	}
+	function isMac() {
+		return /Mac|iPhone|iPad/.test(navigator.platform);
+	}
+	/**
+	* Whether the modifiers make this a command and not a typed character. Windows and Linux report AltGr as
+	* Ctrl+Alt, and several layouts type `?`, `/` or `@` with it; on macOS Option types symbols. So AltGraph is
+	* allowed, and so is Option alone with a single character, but Ctrl+K and Meta+K are always commands.
+	*/
+	function hasCommandModifier(event) {
+		if (event.metaKey) return true;
+		if (event.getModifierState("AltGraph")) return false;
+		if (event.ctrlKey) return true;
+		return event.altKey && !(isMac() && event.key.length === 1);
+	}
+	/**
+	* Whether a key press must not run a single-key shortcut, so nobody loses work. It is true while the user is
+	* typing or working in a form (a field, or anything inside a `<form>`), while an IME composes, on a held key,
+	* when the event was handled already, with Ctrl, Meta or Alt held (Shift and AltGr are allowed, `?` needs
+	* them), or while a modal is open.
+	*/
+	function ignoresShortcut(event) {
+		if (event.defaultPrevented || event.repeat || event.isComposing || event.keyCode === 229) return true;
+		if (hasCommandModifier(event)) return true;
+		const target = isElement(event.target) ? event.target : null;
+		const origin = event.composedPath()[0];
+		const source = isElement(origin) ? origin : null;
+		if (isTypingTarget(target) || isTypingTarget(source) || isTypingTarget(document.activeElement)) return true;
+		return Boolean(document.querySelector("[aria-modal=\"true\"]"));
+	}
 	// packages/react/src/shared/hooks.ts
 	const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : react.useLayoutEffect;
 	/** Follows a media query. It is false on the server and on the first render, then set before paint. */
@@ -5682,75 +5881,6 @@
 		Header: DialogHeader,
 		Title: DialogTitle
 	});
-	// packages/web/src/keyboard.ts
-	function getControlsTarget(elements, index, key, shouldWrap) {
-		const last = elements.length - 1;
-		if (key === "ArrowRight") {
-			let nextIndex = Math.min(index + 1, last);
-			if (shouldWrap) nextIndex = (index + 1) % elements.length;
-			return elements[nextIndex];
-		}
-		if (key === "ArrowLeft") {
-			let previousIndex = Math.max(index - 1, 0);
-			if (shouldWrap) previousIndex = (index - 1 + elements.length) % elements.length;
-			return elements[previousIndex];
-		}
-		if (key === "Home") return elements[0];
-		if (key === "End") return elements[last];
-		if (!(key === "ArrowDown" || key === "ArrowUp")) return null;
-		const current = elements[index].getBoundingClientRect();
-		const direction = key === "ArrowDown" ? 1 : -1;
-		let best = null;
-		let bestDistance = 1e400;
-		for (const element of elements) {
-			const rect = element.getBoundingClientRect();
-			const dy = (rect.top - current.top) * direction;
-			if (dy >= 2) {
-				const distance = dy * 1e3 + Math.abs(rect.left - current.left);
-				if (distance < bestDistance) {
-					bestDistance = distance;
-					best = element;
-				}
-			}
-		}
-		return best;
-	}
-	function controlsMove(root, selector, event, shouldWrap) {
-		const elements = Array.from(root.querySelectorAll(selector)).filter((element) => !element.disabled);
-		const index = elements.findIndex((element) => element === document.activeElement);
-		const hasNoFocus = index < 0;
-		const hasNoElements = !elements.length;
-		if (hasNoFocus || hasNoElements) return null;
-		const next = getControlsTarget(elements, index, event.key, shouldWrap);
-		if (!next) return null;
-		event.preventDefault();
-		next.focus();
-		return next;
-	}
-	function controlsRove(root, selector, active) {
-		const elements = Array.from(root.querySelectorAll(selector));
-		let current = elements.find((element) => element === active);
-		if (!current) {
-			const enabled = elements.filter((element) => !element.disabled);
-			current = enabled.filter((element) => element.getAttribute("aria-checked") === "true")[0] || enabled[0];
-		}
-		for (const element of elements) element.tabIndex = element === current ? 0 : -1;
-	}
-	const MAC_MODIFIERS = "⌃⌥⇧⌘";
-	function shortcutKeys(text) {
-		return text.trim().split(/\s+/).flatMap(chordKeys);
-	}
-	function chordKeys(chord) {
-		if (chord.length > 1 && chord.includes("+")) return chord.split("+").filter(Boolean);
-		const keys = [];
-		let rest = chord;
-		while (rest && MAC_MODIFIERS.includes(rest[0]) && rest.length > 1) {
-			keys.push(rest[0]);
-			rest = rest.slice(1);
-		}
-		keys.push(rest);
-		return keys;
-	}
 	// packages/react/src/shared/menu.ts
 	const MENU_ITEM = "[role=\"menuitem\"]:not([aria-disabled=\"true\"])";
 	const MENU_AHEAD_MS = 700;
@@ -13818,6 +13948,81 @@
 			className: "gds-sr"
 		}, message));
 	}
+	// packages/react/src/components/KeyboardShortcuts/KeyboardShortcuts.ts
+	function KeyboardShortcutsField(props, ref) {
+		const { defaultOpen, groups, hotkey: hotkeyProp, open, title: titleProp, trigger, width, onClose, onOpen } = props;
+		const t = useT();
+		const baseId = useId();
+		const hotkey = hotkeyProp === void 0 ? "?" : hotkeyProp;
+		const title = titleProp || t("shortcuts.title");
+		const [isOpen, setOpen] = useOpen({
+			defaultOpen,
+			open,
+			onClose,
+			onOpen
+		});
+		useOpenHandle(ref, setOpen);
+		useEffect(() => {
+			if (!hotkey) return;
+			function onKeyDown(event) {
+				if (event.key !== hotkey || ignoresShortcut(event)) return;
+				event.preventDefault();
+				setOpen(true);
+			}
+			document.addEventListener("keydown", onKeyDown);
+			return () => {
+				document.removeEventListener("keydown", onKeyDown);
+			};
+		}, [hotkey]);
+		function onDialogOpen() {
+			setOpen(true);
+		}
+		function onDialogClose() {
+			setOpen(false);
+		}
+		function spokenKeys(keys) {
+			return shortcutChords(keys).map((chord) => {
+				return chord.map((key) => {
+					const name = keyName(key);
+					return name ? t(`shortcuts.key.${name}`) : key;
+				}).join(" ");
+			}).join(` ${t("shortcuts.then")} `);
+		}
+		function renderKeys(item) {
+			const alternatives = Array.isArray(item.keys) ? item.keys : [item.keys];
+			const or = t("shortcuts.or");
+			return h(react.Fragment, null, h("span", {
+				"aria-hidden": true,
+				className: "gds-shortcuts-keys"
+			}, alternatives.map((keys, index) => {
+				return h(react.Fragment, { key: index }, index > 0 && h("span", { className: "gds-shortcuts-or" }, or), renderShortcut(keys));
+			})), h("span", { className: "gds-sr" }, ": " + alternatives.map(spokenKeys).join(` ${or} `)));
+		}
+		function renderGroup(group, index) {
+			const headId = `${baseId}g${index}`;
+			return h("section", {
+				key: index,
+				"aria-labelledby": headId,
+				className: "gds-shortcuts-group"
+			}, h("h3", {
+				className: "gds-shortcuts-head",
+				id: headId
+			}, group.label), h("ul", { className: "gds-shortcuts-list" }, group.items.map((item, itemIndex) => {
+				return h("li", {
+					key: itemIndex,
+					className: "gds-shortcuts-row"
+				}, h("span", { className: "gds-shortcuts-label" }, item.label), renderKeys(item));
+			})));
+		}
+		return h(Dialog, {
+			open: isOpen,
+			trigger,
+			width: width || "min(720px, 100%)",
+			onClose: onDialogClose,
+			onOpen: onDialogOpen
+		}, h(Dialog.Header, null, h(Dialog.Title, null, title)), h(Dialog.Content, { className: "gds-shortcuts" }, groups.map(renderGroup)));
+	}
+	const KeyboardShortcuts = react.forwardRef(KeyboardShortcutsField);
 	// packages/react/src/components/LineChart/LineChart.ts
 	const LINE_MARGIN_BOTTOM = 26;
 	const LINE_MARGIN_RIGHT = 16;
@@ -19520,6 +19725,7 @@
 		InputUrl: () => InputUrl,
 		InstallPrompt: () => InstallPrompt,
 		Kanban: () => Kanban,
+		KeyboardShortcuts: () => KeyboardShortcuts,
 		Knob: () => Knob,
 		LineChart: () => LineChart,
 		List: () => ListExport,
@@ -19598,6 +19804,7 @@
 		formatCpf: () => formatCpf,
 		formatPhone: () => formatPhone,
 		iconNames: () => iconNames,
+		ignoresShortcut: () => ignoresShortcut,
 		isCnpj: () => isCnpj,
 		isCpf: () => isCpf,
 		pixCrc16: () => pixCrc16,

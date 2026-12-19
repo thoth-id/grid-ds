@@ -49,6 +49,7 @@ pub mod input_slider;
 pub mod input_time;
 pub mod input_switch;
 pub mod kanban;
+pub mod keyboard_shortcuts;
 pub mod list;
 pub mod log_view;
 pub mod knob;

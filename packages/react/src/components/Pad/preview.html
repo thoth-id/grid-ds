@@ -19,9 +19,7 @@ function Demo() {
   // Grid does not bind keys: the app listens and triggers the pad like a click.
   React.useEffect(function () {
     function onKey(e) {
-      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
-      var t = e.target;
-      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      if (e.shiftKey || G.ignoresShortcut(e)) return;
       var p = pads.filter(function (x) { return x.key.toLowerCase() === e.key.toLowerCase(); })[0];
       if (!p || p.disabled) return;
       setPlaying(function (cur) { return cur === p.id ? null : p.id; });

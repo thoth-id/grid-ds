@@ -164,6 +164,66 @@ const STRINGS = [
 		"Menu de comandos"
 	],
 	[
+		"shortcuts.title",
+		"Keyboard shortcuts",
+		"Atalhos de teclado"
+	],
+	[
+		"shortcuts.or",
+		"or",
+		"ou"
+	],
+	[
+		"shortcuts.then",
+		"then",
+		"depois"
+	],
+	[
+		"shortcuts.key.cmd",
+		"Command",
+		"Command"
+	],
+	[
+		"shortcuts.key.ctrl",
+		"Control",
+		"Control"
+	],
+	[
+		"shortcuts.key.alt",
+		"Option",
+		"Option"
+	],
+	[
+		"shortcuts.key.shift",
+		"Shift",
+		"Shift"
+	],
+	[
+		"shortcuts.key.enter",
+		"Enter",
+		"Enter"
+	],
+	[
+		"shortcuts.key.up",
+		"Up arrow",
+		"Seta para cima"
+	],
+	[
+		"shortcuts.key.down",
+		"Down arrow",
+		"Seta para baixo"
+	],
+	[
+		"shortcuts.key.left",
+		"Left arrow",
+		"Seta para a esquerda"
+	],
+	[
+		"shortcuts.key.right",
+		"Right arrow",
+		"Seta para a direita"
+	],
+	[
 		"toast.region",
 		"Notifications",
 		"Notificações"
@@ -3299,6 +3359,145 @@ function pwaRemember(key) {
 		localStorage.setItem(key, String(Date.now()));
 	} catch (_unused2) {}
 }
+// packages/web/src/keyboard.ts
+function getControlsTarget(elements, index, key, shouldWrap) {
+	const last = elements.length - 1;
+	if (key === "ArrowRight") {
+		let nextIndex = Math.min(index + 1, last);
+		if (shouldWrap) nextIndex = (index + 1) % elements.length;
+		return elements[nextIndex];
+	}
+	if (key === "ArrowLeft") {
+		let previousIndex = Math.max(index - 1, 0);
+		if (shouldWrap) previousIndex = (index - 1 + elements.length) % elements.length;
+		return elements[previousIndex];
+	}
+	if (key === "Home") return elements[0];
+	if (key === "End") return elements[last];
+	if (!(key === "ArrowDown" || key === "ArrowUp")) return null;
+	const current = elements[index].getBoundingClientRect();
+	const direction = key === "ArrowDown" ? 1 : -1;
+	let best = null;
+	let bestDistance = 1e400;
+	for (const element of elements) {
+		const rect = element.getBoundingClientRect();
+		const dy = (rect.top - current.top) * direction;
+		if (dy >= 2) {
+			const distance = dy * 1e3 + Math.abs(rect.left - current.left);
+			if (distance < bestDistance) {
+				bestDistance = distance;
+				best = element;
+			}
+		}
+	}
+	return best;
+}
+function controlsMove(root, selector, event, shouldWrap) {
+	const elements = Array.from(root.querySelectorAll(selector)).filter((element) => !element.disabled);
+	const index = elements.findIndex((element) => element === document.activeElement);
+	const hasNoFocus = index < 0;
+	const hasNoElements = !elements.length;
+	if (hasNoFocus || hasNoElements) return null;
+	const next = getControlsTarget(elements, index, event.key, shouldWrap);
+	if (!next) return null;
+	event.preventDefault();
+	next.focus();
+	return next;
+}
+function controlsRove(root, selector, active) {
+	const elements = Array.from(root.querySelectorAll(selector));
+	let current = elements.find((element) => element === active);
+	if (!current) {
+		const enabled = elements.filter((element) => !element.disabled);
+		current = enabled.filter((element) => element.getAttribute("aria-checked") === "true")[0] || enabled[0];
+	}
+	for (const element of elements) element.tabIndex = element === current ? 0 : -1;
+}
+const MAC_MODIFIERS = "⌃⌥⇧⌘";
+function shortcutKeys(text) {
+	return shortcutChords(text).flat();
+}
+/** The keys of each chord of a shortcut: `G D` is two chords, `⇧⌘Z` is one. */
+function shortcutChords(text) {
+	return text.trim().split(/\s+/).map(chordKeys);
+}
+const KEY_NAMES = /* @__PURE__ */ new Map([
+	["⌘", "cmd"],
+	["⌃", "ctrl"],
+	["⌥", "alt"],
+	["⇧", "shift"],
+	["↵", "enter"],
+	["↑", "up"],
+	["↓", "down"],
+	["←", "left"],
+	["→", "right"]
+]);
+/** The name of a symbol key such as `⌘`, which a screen reader cannot be trusted to say. */
+function keyName(key) {
+	return KEY_NAMES.get(key);
+}
+function chordKeys(chord) {
+	if (chord.length > 1 && chord.includes("+")) return chord.split("+").filter(Boolean);
+	const keys = [];
+	let rest = chord;
+	while (rest && MAC_MODIFIERS.includes(rest[0]) && rest.length > 1) {
+		keys.push(rest[0]);
+		rest = rest.slice(1);
+	}
+	keys.push(rest);
+	return keys;
+}
+const TYPING_SELECTOR = [
+	"input",
+	"textarea",
+	"select",
+	"[contenteditable]:not([contenteditable=\"false\"])",
+	...[
+		"textbox",
+		"combobox",
+		"searchbox",
+		"spinbutton",
+		"listbox",
+		"slider"
+	].map((role) => `[role="${role}"]`)
+].join(", ");
+function isElement(node) {
+	return typeof node === "object" && node !== null && "nodeType" in node && node.nodeType === 1;
+}
+function isTypingTarget(element) {
+	if (!element) return false;
+	if ("isContentEditable" in element && element.isContentEditable === true) return true;
+	return Boolean(element.closest(TYPING_SELECTOR)) || Boolean(element.closest("form"));
+}
+function isMac() {
+	return /Mac|iPhone|iPad/.test(navigator.platform);
+}
+/**
+* Whether the modifiers make this a command and not a typed character. Windows and Linux report AltGr as
+* Ctrl+Alt, and several layouts type `?`, `/` or `@` with it; on macOS Option types symbols. So AltGraph is
+* allowed, and so is Option alone with a single character, but Ctrl+K and Meta+K are always commands.
+*/
+function hasCommandModifier(event) {
+	if (event.metaKey) return true;
+	if (event.getModifierState("AltGraph")) return false;
+	if (event.ctrlKey) return true;
+	return event.altKey && !(isMac() && event.key.length === 1);
+}
+/**
+* Whether a key press must not run a single-key shortcut, so nobody loses work. It is true while the user is
+* typing or working in a form (a field, or anything inside a `<form>`), while an IME composes, on a held key,
+* when the event was handled already, with Ctrl, Meta or Alt held (Shift and AltGr are allowed, `?` needs
+* them), or while a modal is open.
+*/
+function ignoresShortcut(event) {
+	if (event.defaultPrevented || event.repeat || event.isComposing || event.keyCode === 229) return true;
+	if (hasCommandModifier(event)) return true;
+	const target = isElement(event.target) ? event.target : null;
+	const origin = event.composedPath()[0];
+	const source = isElement(origin) ? origin : null;
+	if (isTypingTarget(target) || isTypingTarget(source) || isTypingTarget(document.activeElement)) return true;
+	return Boolean(document.querySelector("[aria-modal=\"true\"]"));
+}
 // packages/react/src/shared/hooks.ts
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : React.useLayoutEffect;
 /** Follows a media query. It is false on the server and on the first render, then set before paint. */
@@ -5649,75 +5848,6 @@ const Sheet = Object.assign(SheetBase, {
 	Header: DialogHeader,
 	Title: DialogTitle
 });
-// packages/web/src/keyboard.ts
-function getControlsTarget(elements, index, key, shouldWrap) {
-	const last = elements.length - 1;
-	if (key === "ArrowRight") {
-		let nextIndex = Math.min(index + 1, last);
-		if (shouldWrap) nextIndex = (index + 1) % elements.length;
-		return elements[nextIndex];
-	}
-	if (key === "ArrowLeft") {
-		let previousIndex = Math.max(index - 1, 0);
-		if (shouldWrap) previousIndex = (index - 1 + elements.length) % elements.length;
-		return elements[previousIndex];
-	}
-	if (key === "Home") return elements[0];
-	if (key === "End") return elements[last];
-	if (!(key === "ArrowDown" || key === "ArrowUp")) return null;
-	const current = elements[index].getBoundingClientRect();
-	const direction = key === "ArrowDown" ? 1 : -1;
-	let best = null;
-	let bestDistance = 1e400;
-	for (const element of elements) {
-		const rect = element.getBoundingClientRect();
-		const dy = (rect.top - current.top) * direction;
-		if (dy >= 2) {
-			const distance = dy * 1e3 + Math.abs(rect.left - current.left);
-			if (distance < bestDistance) {
-				bestDistance = distance;
-				best = element;
-			}
-		}
-	}
-	return best;
-}
-function controlsMove(root, selector, event, shouldWrap) {
-	const elements = Array.from(root.querySelectorAll(selector)).filter((element) => !element.disabled);
-	const index = elements.findIndex((element) => element === document.activeElement);
-	const hasNoFocus = index < 0;
-	const hasNoElements = !elements.length;
-	if (hasNoFocus || hasNoElements) return null;
-	const next = getControlsTarget(elements, index, event.key, shouldWrap);
-	if (!next) return null;
-	event.preventDefault();
-	next.focus();
-	return next;
-}
-function controlsRove(root, selector, active) {
-	const elements = Array.from(root.querySelectorAll(selector));
-	let current = elements.find((element) => element === active);
-	if (!current) {
-		const enabled = elements.filter((element) => !element.disabled);
-		current = enabled.filter((element) => element.getAttribute("aria-checked") === "true")[0] || enabled[0];
-	}
-	for (const element of elements) element.tabIndex = element === current ? 0 : -1;
-}
-const MAC_MODIFIERS = "⌃⌥⇧⌘";
-function shortcutKeys(text) {
-	return text.trim().split(/\s+/).flatMap(chordKeys);
-}
-function chordKeys(chord) {
-	if (chord.length > 1 && chord.includes("+")) return chord.split("+").filter(Boolean);
-	const keys = [];
-	let rest = chord;
-	while (rest && MAC_MODIFIERS.includes(rest[0]) && rest.length > 1) {
-		keys.push(rest[0]);
-		rest = rest.slice(1);
-	}
-	keys.push(rest);
-	return keys;
-}
 // packages/react/src/shared/menu.ts
 const MENU_ITEM = "[role=\"menuitem\"]:not([aria-disabled=\"true\"])";
 const MENU_AHEAD_MS = 700;
@@ -13785,6 +13915,81 @@ function Kanban(props) {
 		className: "gds-sr"
 	}, message));
 }
+// packages/react/src/components/KeyboardShortcuts/KeyboardShortcuts.ts
+function KeyboardShortcutsField(props, ref) {
+	const { defaultOpen, groups, hotkey: hotkeyProp, open, title: titleProp, trigger, width, onClose, onOpen } = props;
+	const t = useT();
+	const baseId = useId();
+	const hotkey = hotkeyProp === void 0 ? "?" : hotkeyProp;
+	const title = titleProp || t("shortcuts.title");
+	const [isOpen, setOpen] = useOpen({
+		defaultOpen,
+		open,
+		onClose,
+		onOpen
+	});
+	useOpenHandle(ref, setOpen);
+	useEffect(() => {
+		if (!hotkey) return;
+		function onKeyDown(event) {
+			if (event.key !== hotkey || ignoresShortcut(event)) return;
+			event.preventDefault();
+			setOpen(true);
+		}
+		document.addEventListener("keydown", onKeyDown);
+		return () => {
+			document.removeEventListener("keydown", onKeyDown);
+		};
+	}, [hotkey]);
+	function onDialogOpen() {
+		setOpen(true);
+	}
+	function onDialogClose() {
+		setOpen(false);
+	}
+	function spokenKeys(keys) {
+		return shortcutChords(keys).map((chord) => {
+			return chord.map((key) => {
+				const name = keyName(key);
+				return name ? t(`shortcuts.key.${name}`) : key;
+			}).join(" ");
+		}).join(` ${t("shortcuts.then")} `);
+	}
+	function renderKeys(item) {
+		const alternatives = Array.isArray(item.keys) ? item.keys : [item.keys];
+		const or = t("shortcuts.or");
+		return h(React.Fragment, null, h("span", {
+			"aria-hidden": true,
+			className: "gds-shortcuts-keys"
+		}, alternatives.map((keys, index) => {
+			return h(React.Fragment, { key: index }, index > 0 && h("span", { className: "gds-shortcuts-or" }, or), renderShortcut(keys));
+		})), h("span", { className: "gds-sr" }, ": " + alternatives.map(spokenKeys).join(` ${or} `)));
+	}
+	function renderGroup(group, index) {
+		const headId = `${baseId}g${index}`;
+		return h("section", {
+			key: index,
+			"aria-labelledby": headId,
+			className: "gds-shortcuts-group"
+		}, h("h3", {
+			className: "gds-shortcuts-head",
+			id: headId
+		}, group.label), h("ul", { className: "gds-shortcuts-list" }, group.items.map((item, itemIndex) => {
+			return h("li", {
+				key: itemIndex,
+				className: "gds-shortcuts-row"
+			}, h("span", { className: "gds-shortcuts-label" }, item.label), renderKeys(item));
+		})));
+	}
+	return h(Dialog, {
+		open: isOpen,
+		trigger,
+		width: width || "min(720px, 100%)",
+		onClose: onDialogClose,
+		onOpen: onDialogOpen
+	}, h(Dialog.Header, null, h(Dialog.Title, null, title)), h(Dialog.Content, { className: "gds-shortcuts" }, groups.map(renderGroup)));
+}
+const KeyboardShortcuts = React.forwardRef(KeyboardShortcutsField);
 // packages/react/src/components/LineChart/LineChart.ts
 const LINE_MARGIN_BOTTOM = 26;
 const LINE_MARGIN_RIGHT = 16;
@@ -19381,4 +19586,4 @@ function XYPad(props) {
 		}
 	})), shouldShowValue && h("div", { className: "gds-xy-vals" }, h("output", null, h("span", null, nameX), textX), h("output", null, h("span", null, nameY), textY)));
 }
-export { Accordion, ActionSheet, Agenda, AlertExport as Alert, AlertActions, AlertContent, AlertDialog, AlertTitle, AppBar, AppShellExport as AppShell, AppShellActions, AppShellAside, AppShellContent, AppShellFooter, AppShellHeader, AppShellSearch, AppShellTabBar, Avatar, Badge, BannerExport as Banner, BannerActions, BannerContent, BannerTitle, BarChart, BottomSheet, BottomSheetContent, BottomSheetFooter, BottomSheetHeader, BottomSheetTitle, Breadcrumb, Button, CalendarBox as Calendar, CardExport as Card, CardActions, CardContent, CardDescription, CardFooter, CardGrid, CardHeader, CardTitle, Carousel, ChannelStrip, ChatComposerExport as ChatComposer, ChatMessageExport as ChatMessage, ChatThreadExport as ChatThread, ChatThreadEmpty, ChatThreadFooter, CodeBlock, CodeEditor, CommandExport as Command, CommandDialog, CommandEmpty, ContextMenu, DataList, DayView, Dialog, DialogContent, DialogContent as SheetContent, DialogDescription, DialogDescription as SheetDescription, DialogFooter, DialogFooter as SheetFooter, DialogHeader, DialogHeader as SheetHeader, DialogTitle, DialogTitle as SheetTitle, DownloadButton, DropdownMenu, EmptyStateExport as EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateTitle, Fader, FlowGraph, FormExport as Form, GridProvider, Group, HoldButton, HoverCard, Icon, IconButton, Input, InputCheckbox, InputChoice, InputColor, InputCombobox, InputComboboxEmpty, InputDate, InputDateRange, InputEmail, InputFile, InputMask, InputMultiSelect, InputMultiSelectEmpty, InputNumber, InputOTP, InputPassword, InputPhoto, InputRadio, InputSearch, InputSelect, InputSlider, InputSwitch, InputTel, InputTextArea, InputTime, InputUrl, InstallPrompt, Kanban, Knob, LineChart, ListExport as List, ListActions, ListLeading, ListRow, ListTrailing, LogView, Menubar, Meter, MonthView, NavigationMenu, NotificationBell, NotificationCenter, NotificationPrompt, Pad, PadGrid, PageHeaderExport as PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderTitle, Pagination, PixPayment, Popover, Progress, Prose, QrCode, Resizable, ResizablePanel, ScheduleToolbar, SegmentedControl, SendMatrix, Separator, Sheet, SidebarExport as Sidebar, SidebarFooter, SidebarHeader, Skeleton, Sortable, Sparkline, Spectrum, Spinner, Stat, Stepper, TabBar, TableExport as Table, TableEmpty, TableToolbar, Tabs, TilePicker, Timeline, Toaster, Toggle, ToggleGroup, Toolbar, Tooltip, Transport, Tree, Waveform, WeekView, XYPad, codeDiff, codeIndent, codeNewline, codeOutdent, createForm, defineMasks, gridFmt as fmt, formatCep, formatCnpj, formatCpf, formatPhone, iconNames, isCnpj, isCpf, pixCrc16, pixPayload, pwa, gridStrings as strings, toast, useField, useForm };
+export { Accordion, ActionSheet, Agenda, AlertExport as Alert, AlertActions, AlertContent, AlertDialog, AlertTitle, AppBar, AppShellExport as AppShell, AppShellActions, AppShellAside, AppShellContent, AppShellFooter, AppShellHeader, AppShellSearch, AppShellTabBar, Avatar, Badge, BannerExport as Banner, BannerActions, BannerContent, BannerTitle, BarChart, BottomSheet, BottomSheetContent, BottomSheetFooter, BottomSheetHeader, BottomSheetTitle, Breadcrumb, Button, CalendarBox as Calendar, CardExport as Card, CardActions, CardContent, CardDescription, CardFooter, CardGrid, CardHeader, CardTitle, Carousel, ChannelStrip, ChatComposerExport as ChatComposer, ChatMessageExport as ChatMessage, ChatThreadExport as ChatThread, ChatThreadEmpty, ChatThreadFooter, CodeBlock, CodeEditor, CommandExport as Command, CommandDialog, CommandEmpty, ContextMenu, DataList, DayView, Dialog, DialogContent, DialogContent as SheetContent, DialogDescription, DialogDescription as SheetDescription, DialogFooter, DialogFooter as SheetFooter, DialogHeader, DialogHeader as SheetHeader, DialogTitle, DialogTitle as SheetTitle, DownloadButton, DropdownMenu, EmptyStateExport as EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateTitle, Fader, FlowGraph, FormExport as Form, GridProvider, Group, HoldButton, HoverCard, Icon, IconButton, Input, InputCheckbox, InputChoice, InputColor, InputCombobox, InputComboboxEmpty, InputDate, InputDateRange, InputEmail, InputFile, InputMask, InputMultiSelect, InputMultiSelectEmpty, InputNumber, InputOTP, InputPassword, InputPhoto, InputRadio, InputSearch, InputSelect, InputSlider, InputSwitch, InputTel, InputTextArea, InputTime, InputUrl, InstallPrompt, Kanban, KeyboardShortcuts, Knob, LineChart, ListExport as List, ListActions, ListLeading, ListRow, ListTrailing, LogView, Menubar, Meter, MonthView, NavigationMenu, NotificationBell, NotificationCenter, NotificationPrompt, Pad, PadGrid, PageHeaderExport as PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderTitle, Pagination, PixPayment, Popover, Progress, Prose, QrCode, Resizable, ResizablePanel, ScheduleToolbar, SegmentedControl, SendMatrix, Separator, Sheet, SidebarExport as Sidebar, SidebarFooter, SidebarHeader, Skeleton, Sortable, Sparkline, Spectrum, Spinner, Stat, Stepper, TabBar, TableExport as Table, TableEmpty, TableToolbar, Tabs, TilePicker, Timeline, Toaster, Toggle, ToggleGroup, Toolbar, Tooltip, Transport, Tree, Waveform, WeekView, XYPad, codeDiff, codeIndent, codeNewline, codeOutdent, createForm, defineMasks, gridFmt as fmt, formatCep, formatCnpj, formatCpf, formatPhone, iconNames, ignoresShortcut, isCnpj, isCpf, pixCrc16, pixPayload, pwa, gridStrings as strings, toast, useField, useForm };

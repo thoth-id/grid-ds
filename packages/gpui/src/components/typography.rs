@@ -153,8 +153,13 @@ impl RenderOnce for Kbd {
 
 /// Splits a shortcut into its keys: a sequence on spaces ("G D"), then each chord on "+"
 /// ("Ctrl+Shift+Z") or after each leading Mac modifier ("⇧⌘Z" gives ⇧, ⌘, Z).
-fn shortcut_keys(text: &str) -> Vec<&str> {
-    text.split_whitespace().flat_map(chord_keys).collect()
+pub(crate) fn shortcut_keys(text: &str) -> Vec<&str> {
+    shortcut_chords(text).into_iter().flatten().collect()
+}
+
+/// The keys of each chord of a shortcut: "G D" is two chords, "⇧⌘Z" is one.
+pub(crate) fn shortcut_chords(text: &str) -> Vec<Vec<&str>> {
+    text.split_whitespace().map(chord_keys).collect()
 }
 
 fn chord_keys(chord: &str) -> Vec<&str> {

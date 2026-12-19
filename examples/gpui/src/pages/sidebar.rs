@@ -5,7 +5,7 @@ use gpui::{
 };
 use grid_gpui::{
     ActiveTheme, IconName, Sidebar, SidebarFooter, SidebarHeader, SidebarItem, SidebarSection,
-    StyledExt, tokens,
+    StyledExt, ignores_shortcut, tokens,
 };
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
@@ -83,7 +83,7 @@ impl Render for Page {
             .on_key_down(cx.listener(|page, event: &KeyDownEvent, window, cx| {
                 let stroke = &event.keystroke;
 
-                if !page.focus.contains_focused(window, cx) || stroke.modifiers.modified() {
+                if !page.focus.contains_focused(window, cx) || stroke.modifiers.shift || ignores_shortcut(event, window) {
                     return;
                 }
 

@@ -2,7 +2,7 @@ use super::icon::Icon;
 use super::spinner::Spinner;
 use super::{ActionTone, Size};
 use crate::icon_name::IconName;
-use crate::shared::{focus_ring, raised_ring};
+use crate::shared::{Fade, Tint, focus_ring, raised_ring};
 use crate::theme::ActiveTheme;
 use crate::tokens::{self, Colors};
 use gpui::{
@@ -149,7 +149,9 @@ impl RenderOnce for Button {
         let shows_focus =
             is_enabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
 
-        div()
+        let fade = Fade::new(self.id.clone(), window, cx);
+
+        let button = div()
             .id(self.id)
             .role(Role::Button)
             .aria_label(self.label.clone())
@@ -173,21 +175,9 @@ impl RenderOnce for Button {
             .line_height(text_size)
             .whitespace_nowrap()
             .when(is_enabled, |button| {
-                button
+                fade.track(button)
                     .track_focus(&focus.tab_stop(true))
                     .cursor_pointer()
-                    .hover(|style| {
-                        style
-                            .border_color(paint.hover.border)
-                            .bg(paint.hover.background)
-                            .text_color(paint.hover.text)
-                    })
-                    .active(|style| {
-                        style
-                            .border_color(paint.pressed.border)
-                            .bg(paint.pressed.background)
-                            .text_color(paint.pressed.text)
-                    })
                     .when_some(self.on_click, |button, handler| button.on_click(handler))
             })
             .when(!is_enabled, |button| {
@@ -222,22 +212,22 @@ impl RenderOnce for Button {
             })
             .when(shows_focus, |button| {
                 button.child(raised_ring(focus_ring(px(1.0), cx)))
-            })
-            .a11y_disabled(!is_enabled)
+            });
+
+        let button = if is_enabled {
+            fade.tint(button, [paint.rest, paint.hover, paint.pressed])
+        } else {
+            button
+        };
+
+        button.a11y_disabled(!is_enabled)
     }
 }
 
-#[derive(Clone, Copy)]
-pub(crate) struct StatePaint {
-    pub background: Hsla,
-    pub border: Hsla,
-    pub text: Hsla,
-}
-
 pub(crate) struct ButtonPaint {
-    pub rest: StatePaint,
-    pub hover: StatePaint,
-    pub pressed: StatePaint,
+    pub rest: Tint,
+    pub hover: Tint,
+    pub pressed: Tint,
 }
 
 impl ButtonPaint {
@@ -268,12 +258,12 @@ impl ButtonPaint {
     }
 
     fn solid(fill: Hsla, hover_fill: Hsla, text: Hsla) -> Self {
-        let rest = StatePaint {
+        let rest = Tint {
             background: fill,
             border: fill,
             text,
         };
-        let hover = StatePaint {
+        let hover = Tint {
             background: hover_fill,
             border: hover_fill,
             text,
@@ -287,7 +277,7 @@ impl ButtonPaint {
     }
 
     fn neutral(background: Hsla, border: Hsla, colors: &Colors) -> Self {
-        let rest = StatePaint {
+        let rest = Tint {
             background,
             border,
             text: colors.ink,
@@ -295,11 +285,11 @@ impl ButtonPaint {
 
         Self {
             rest,
-            hover: StatePaint {
+            hover: Tint {
                 background: colors.surface_hover,
                 ..rest
             },
-            pressed: StatePaint {
+            pressed: Tint {
                 background: colors.surface_pressed,
                 ..rest
             },
@@ -307,14 +297,14 @@ impl ButtonPaint {
     }
 
     fn danger(background: Hsla, border: Hsla, hover_border: Hsla, colors: &Colors) -> Self {
-        let hover = StatePaint {
+        let hover = Tint {
             background: colors.danger_bg,
             border: hover_border,
             text: colors.danger_hover,
         };
 
         Self {
-            rest: StatePaint {
+            rest: Tint {
                 background,
                 border,
                 text: colors.danger,

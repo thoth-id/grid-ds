@@ -4,7 +4,7 @@ use super::pointer::{memo, shows_focus};
 use crate::core::flow::{curve, marching, neighbour, sample, trace_through};
 use crate::icon_name::IconName;
 use crate::roving::Roving;
-use crate::shared::focus_ring;
+use crate::shared::{Fade, Glow, Tint, focus_ring};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -337,6 +337,7 @@ struct Line {
     to: SharedString,
     animated: bool,
     color: Hsla,
+    is_dim: bool,
     pattern: &'static [f32],
 }
 
@@ -478,7 +479,8 @@ impl RenderOnce for FlowGraph {
                     from: edge.from.clone(),
                     to: edge.to.clone(),
                     animated: edge.animated && edge.style == FlowEdgeStyle::Solid && moving,
-                    color: if is_dim { faded(color, 0.15) } else { color },
+                    color,
+                    is_dim,
                     pattern: edge.style.pattern(),
                 }
             })
@@ -486,6 +488,11 @@ impl RenderOnce for FlowGraph {
         let has_motion = lines.iter().any(|line| line.animated);
         let still = self.still;
         let measured = centers.clone();
+        let glows = memo::<HashMap<(SharedString, SharedString), Glow>>(
+            (self.id.clone(), "edge-fade"),
+            window,
+            cx,
+        );
         let edge_layer = canvas(
             |_, _, _| {},
             move |bounds, _, window, cx| {
@@ -497,7 +504,25 @@ impl RenderOnce for FlowGraph {
                     started.elapsed().as_secs_f32() / MARCH_SECONDS % 1.0 * MARCH_PERIOD
                 };
 
+                let mut glows = glows.borrow_mut();
+
+                glows.retain(|(from, to), _| {
+                    lines
+                        .iter()
+                        .any(|line| &line.from == from && &line.to == to)
+                });
+
                 for line in &lines {
+                    let glow = glows
+                        .entry((line.from.clone(), line.to.clone()))
+                        .or_default();
+                    let color = glow.colour(
+                        line.is_dim,
+                        line.color,
+                        faded(line.color, 0.15),
+                        pen.window,
+                        pen.cx,
+                    );
                     let (Some(from), Some(to)) =
                         (nodes.get(line.from.as_ref()), nodes.get(line.to.as_ref()))
                     else {
@@ -514,11 +539,11 @@ impl RenderOnce for FlowGraph {
                     );
                     let points = sample(curve(x1, y1, x2, y2), 32);
 
-                    pen.pattern(&points, 1.5, line.color, line.pattern);
+                    pen.pattern(&points, 1.5, color, line.pattern);
 
                     if line.animated {
                         for piece in marching(&points, MARCH_PERIOD, 2.0, phase) {
-                            pen.pattern(&piece, 3.5, faded(line.color, 0.5), &[]);
+                            pen.pattern(&piece, 3.5, faded(color, 0.5), &[]);
                         }
                     }
                 }
@@ -600,6 +625,30 @@ impl RenderOnce for FlowGraph {
                     .size_full()
                 };
                 let (hover, ink, muted) = (colors.surface_hover, colors.ink, colors.ink_muted);
+                let node_id_key = (self.id.clone(), node.id.to_string());
+                let fade = Fade::keyed(
+                    node_id_key.clone(),
+                    usize::from(is_on) + 2 * usize::from(is_dim),
+                    window,
+                    cx,
+                );
+                let rest = Tint {
+                    background: colors.bg,
+                    border: if is_on { ink } else { colors.line_strong },
+                    text: ink,
+                };
+                let tint = fade.shown([
+                    rest,
+                    Tint {
+                        background: hover,
+                        ..rest
+                    },
+                    Tint {
+                        background: hover,
+                        ..rest
+                    },
+                ]);
+                let opacity = fade.opacity([if is_dim { 0.4 } else { 1.0 }; 3]);
                 let subtitle_color = match node.tone {
                     FlowTone::Success | FlowTone::Warning | FlowTone::Danger => {
                         tone_color(node.tone, &colors)
@@ -611,8 +660,7 @@ impl RenderOnce for FlowGraph {
                 let (node_id, click_focus) = (node.id.clone(), focus.clone());
 
                 body = body.child(
-                    div()
-                        .id((self.id.clone(), node.id.to_string()))
+                    fade.track(div().id(node_id_key))
                         .role(Role::Button)
                         .aria_label(node.title.clone())
                         .aria_toggled(if is_on {
@@ -631,13 +679,12 @@ impl RenderOnce for FlowGraph {
                         .px(tokens::SPACE_3)
                         .py(tokens::SPACE_2)
                         .border_1()
-                        .border_color(if is_on { ink } else { colors.line_strong })
-                        .bg(colors.bg)
-                        .text_color(ink)
+                        .border_color(tint.border)
+                        .bg(tint.background)
+                        .text_color(tint.text)
                         .font_family(tokens::FONT_SANS)
                         .cursor(CursorStyle::PointingHand)
-                        .hover(move |style| style.bg(hover))
-                        .when(is_dim, |item| item.opacity(0.4))
+                        .when(opacity < 1.0, |item| item.opacity(opacity))
                         .on_mouse_down(gpui::MouseButton::Left, move |_, window, cx| {
                             window.focus(&click_focus, cx);
                         })

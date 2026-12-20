@@ -1,6 +1,7 @@
 use super::check::{GROUP, animated_check_box, animated_radio_dot};
 use crate::density::Density;
 use crate::roving::{Arrows, Roving};
+use crate::shared::Fade;
 use crate::theme::ActiveTheme;
 use crate::tokens::{self, Colors};
 use gpui::{
@@ -148,6 +149,11 @@ impl RenderOnce for InputChoice {
                 let is_disabled = option.disabled || self.disabled;
                 let is_checked = self.value.contains(&option.value);
                 let id = (self.id.clone(), index.to_string());
+                let fade = Fade::new(
+                    (self.id.clone(), format!("fade-{}", option.value)),
+                    window,
+                    cx,
+                );
                 let on_change = self.on_value_change.clone().filter(|_| !self.locked);
                 let locked = self.locked.then_some(colors.line_strong);
                 let value = option.value.clone();
@@ -187,6 +193,7 @@ impl RenderOnce for InputChoice {
                                 }
                             }),
                         option,
+                        &fade,
                         is_checked,
                         is_disabled,
                         animated_check_box(
@@ -223,6 +230,7 @@ impl RenderOnce for InputChoice {
                                 }
                             }),
                         option,
+                        &fade,
                         is_checked,
                         is_disabled,
                         animated_radio_dot(
@@ -273,6 +281,7 @@ impl RenderOnce for InputChoice {
 fn cell<E>(
     root: E,
     option: &InputChoiceOption,
+    fade: &Fade,
     is_checked: bool,
     is_disabled: bool,
     mark: impl IntoElement,
@@ -284,7 +293,12 @@ fn cell<E>(
 where
     E: Styled + InteractiveElement + StatefulInteractiveElement + ParentElement + IntoElement,
 {
-    let hover = colors.surface_hover;
+    let rest = if is_locked { colors.surface } else { colors.bg };
+    let hover = if is_disabled || is_locked {
+        rest
+    } else {
+        colors.surface_hover
+    };
 
     root.group(GROUP)
         .relative()
@@ -299,13 +313,13 @@ where
         .border_r_1()
         .border_b_1()
         .border_color(colors.line_strong)
-        .bg(if is_locked { colors.surface } else { colors.bg })
+        .bg(fade.color([rest, hover, hover]))
         .text_color(colors.ink)
         .font_family(tokens::FONT_SANS)
         .text_size(density.text_size())
         .line_height(density.line_height())
         .when(!is_disabled && !is_locked, |cell| {
-            cell.cursor_pointer().hover(move |style| style.bg(hover))
+            fade.track(cell).cursor_pointer()
         })
         .when(is_locked, |cell| cell.cursor_default())
         .when(is_disabled, |cell| {

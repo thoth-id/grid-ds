@@ -1,3 +1,4 @@
+use super::motion::Enter;
 use super::open::{Delay, OpenProps, open_api};
 use super::popup::Popup;
 use crate::theme::ActiveTheme;
@@ -93,6 +94,7 @@ impl RenderOnce for Tooltip {
         let popup = Popup::new(self.id.clone(), self.trigger)
             .track_focus(&focus)
             .anchor(anchor)
+            .enter(Enter::FADE)
             .offset(gap)
             .on_hover(move |hovered, window, cx| {
                 if *hovered {

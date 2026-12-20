@@ -1,5 +1,6 @@
 //! The modal layer under dialogs and sheets: scrim, focus trap, Esc and focus return.
 
+use super::motion::{Enter, animate};
 use super::open::Layer;
 use crate::shared::force_ring;
 use crate::theme::ActiveTheme;
@@ -33,6 +34,7 @@ pub(crate) struct Modal {
     alert: bool,
     blocked: bool,
     contained: bool,
+    enter: Option<Enter>,
     label: Option<SharedString>,
     placement: Placement,
     popup: Stateful<Div>,
@@ -54,6 +56,7 @@ impl Modal {
             alert: false,
             blocked: false,
             contained: false,
+            enter: None,
             label: None,
             placement: Placement::Center,
             popup,
@@ -79,6 +82,13 @@ impl Modal {
         self
     }
 
+    /// Sets how the popup appears. By default it follows the placement: a pop at the centre and
+    /// the top, a slide from the edge for a side or bottom sheet.
+    pub fn enter(mut self, enter: Enter) -> Self {
+        self.enter = Some(enter);
+        self
+    }
+
     pub fn initial_focus(mut self, focus: Option<FocusHandle>) -> Self {
         self.initial_focus = focus;
         self
@@ -100,6 +110,15 @@ impl Modal {
         self.placement = placement;
         self
     }
+
+    fn entry(&self) -> Enter {
+        self.enter.unwrap_or(match self.placement {
+            Placement::Center | Placement::Top => Enter::POP,
+            Placement::Left => Enter::FROM_LEFT,
+            Placement::Right => Enter::FROM_RIGHT,
+            Placement::Bottom => Enter::FROM_BOTTOM,
+        })
+    }
 }
 
 macro_rules! host {
@@ -108,12 +127,23 @@ macro_rules! host {
         let layer = modal.layer.clone();
         let blocked = modal.blocked;
         let scrim = $cx.theme().colors.scrim;
+        let enter = modal.entry();
         let host = $kind::new($cx)
             .focus_handle(modal.focus.clone())
             .open(true)
             .close_on_escape(false)
-            .backdrop(div().size_full().bg(scrim))
-            .popup(modal.popup)
+            .backdrop(animate(
+                div().size_full().bg(scrim),
+                (modal.id.clone(), "scrim-enter"),
+                Enter::FADE,
+                $cx,
+            ))
+            .popup(animate(
+                modal.popup,
+                (modal.id.clone(), "enter"),
+                enter,
+                $cx,
+            ))
             .on_cancel(move |_, window, cx| {
                 if !blocked {
                     layer.set(false, window, cx);
@@ -201,6 +231,7 @@ impl RenderOnce for Modal {
 
         if self.contained {
             let scrim = cx.theme().colors.scrim;
+            let enter = self.entry();
             let (alert, layer, host_focus) = (self.alert, self.layer.clone(), self.focus.clone());
             let trap = format!("modal-{id:?}");
             let host = div()
@@ -213,7 +244,7 @@ impl RenderOnce for Modal {
                 .justify_center()
                 .track_focus(&self.focus)
                 .focus_trap(trap, &host_focus)
-                .child(
+                .child(animate(
                     div()
                         .id((id.clone(), "scrim"))
                         .absolute()
@@ -226,8 +257,11 @@ impl RenderOnce for Modal {
                                 layer.set(false, window, cx);
                             }
                         }),
-                )
-                .child(self.popup);
+                    (id.clone(), "scrim-enter"),
+                    Enter::FADE,
+                    cx,
+                ))
+                .child(animate(self.popup, (id.clone(), "enter"), enter, cx));
 
             return div()
                 .id(id)

@@ -1,5 +1,5 @@
 use super::button::{Button, ButtonVariant};
-use super::check::{GROUP, check_box};
+use super::check::{GROUP, animated_check_box};
 use super::input::{InputEvent, InputState};
 use super::input_search::InputSearch;
 use super::toggle_group::{ToggleGroup, ToggleGroupItem};
@@ -647,7 +647,14 @@ impl<T: 'static> Rows<T> {
                     .on_click(move |_, window, cx| {
                         this.toggle(&name, window, cx);
                     })
-                    .child(check_box(state, check_has_focus, None, cx)),
+                    .child(animated_check_box(
+                        (self.id.clone(), format!("check-box-{row_id}")).into(),
+                        state,
+                        check_has_focus,
+                        None,
+                        window,
+                        cx,
+                    )),
             );
         }
 
@@ -1131,7 +1138,14 @@ fn header_row<T: 'static>(
                 .cursor_pointer()
                 .track_focus(&handle.tab_stop(true))
                 .on_click(move |_, window, cx| toggle_all(window, cx))
-                .child(check_box(check_state, shows_focus, None, cx)),
+                .child(animated_check_box(
+                    (id.clone(), "select-all-box").into(),
+                    check_state,
+                    shows_focus,
+                    None,
+                    window,
+                    cx,
+                )),
         );
     }
 

@@ -5,7 +5,7 @@ use crate::core::dates::{
 };
 use crate::density::Density;
 use crate::icon_name::IconName;
-use crate::shared::tabular;
+use crate::shared::{Fade, tabular};
 use crate::strings::{ActiveStrings, Language, Strings};
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -13,7 +13,7 @@ use crate::tokens::{self, Colors};
 use gpui::{
     AnyElement, App, CursorStyle, ElementId, FocusHandle, FontWeight, InteractiveElement,
     IntoElement, ParentElement, Pixels, RenderOnce, Role, SharedString, StatefulInteractiveElement,
-    Styled, Window, div, prelude::*, px,
+    Styled, Window, div, prelude::*, px, transparent_black,
 };
 use gpui_base::A11yDisabledExt;
 use std::rc::Rc;
@@ -50,8 +50,14 @@ pub(crate) fn day_cell(
     day: Day,
     on_click: Option<Handler>,
     on_hover: Option<Rc<dyn Fn(bool, &mut Window, &mut App)>>,
-    cx: &App,
+    window: &mut Window,
+    cx: &mut App,
 ) -> AnyElement {
+    let id: ElementId = id.into();
+    let look =
+        usize::from(day.selected) + 2 * usize::from(day.in_range) + 4 * usize::from(day.disabled);
+    let fade = Fade::keyed(id.clone(), look, window, cx);
+    let disabled_hover = on_hover.clone();
     let theme = cx.theme();
     let colors: &Colors = &theme.colors;
     let (cell, _) = sizes(theme.density);
@@ -72,7 +78,9 @@ pub(crate) fn day_cell(
     } else {
         colors.ink
     };
-    let hover = if day.in_range {
+    let hover = if day.selected {
+        background
+    } else if day.in_range {
         colors.line
     } else {
         colors.surface_hover
@@ -95,24 +103,30 @@ pub(crate) fn day_cell(
         .items_center()
         .justify_center()
         .size(cell)
-        .bg(background)
+        .bg(fade.color([background, hover, hover]))
         .text_color(text)
         .font_family(tokens::FONT_SANS)
         .font_features(tabular())
         .text_size(size)
         .line_height(size)
         .when(!day.disabled, |cell| {
-            cell.cursor_pointer()
-                .when(!day.selected, |cell| cell.hover(|style| style.bg(hover)))
-                .when_some(on_click, |cell, on_click| {
-                    cell.on_click(move |_, window, cx| on_click(window, cx))
-                })
+            fade.track_with(cell, move |hovered, window, cx| {
+                if let Some(on_hover) = &on_hover {
+                    on_hover(hovered, window, cx);
+                }
+            })
+            .cursor_pointer()
+            .when_some(on_click, |cell, on_click| {
+                cell.on_click(move |_, window, cx| on_click(window, cx))
+            })
         })
         .when(day.disabled, |cell| {
-            cell.cursor(CursorStyle::OperationNotAllowed)
-        })
-        .when_some(on_hover, |cell, on_hover| {
-            cell.on_hover(move |hovered, window, cx| on_hover(*hovered, window, cx))
+            cell.cursor(CursorStyle::OperationNotAllowed).when_some(
+                disabled_hover,
+                |cell, on_hover| {
+                    cell.on_hover(move |hovered, window, cx| on_hover(*hovered, window, cx))
+                },
+            )
         })
         .child(day.date.day.to_string())
         .when(day.today && !day.selected, |cell| {
@@ -139,13 +153,15 @@ fn nav_button(
     icon: IconName,
     label: SharedString,
     on_click: Handler,
-    cx: &App,
+    window: &mut Window,
+    cx: &mut App,
 ) -> AnyElement {
+    let id: ElementId = id.into();
+    let fade = Fade::new(id.clone(), window, cx);
     let colors = &cx.theme().colors;
     let side = cx.theme().density.control_height();
 
-    div()
-        .id(id)
+    fade.track(div().id(id))
         .role(Role::Button)
         .aria_label(label)
         .flex()
@@ -155,8 +171,11 @@ fn nav_button(
         .size(side)
         .text_color(colors.ink_muted)
         .cursor_pointer()
-        .hover(|style| style.bg(colors.surface_hover))
-        .active(|style| style.bg(colors.surface_pressed))
+        .bg(fade.color([
+            transparent_black(),
+            colors.surface_hover,
+            colors.surface_pressed,
+        ]))
         .on_click(move |_, window, cx| on_click(window, cx))
         .child(Icon::new(icon))
         .into_any_element()
@@ -170,31 +189,36 @@ pub(crate) fn month_head(
     language: Language,
     previous: Option<Handler>,
     next: Option<Handler>,
-    cx: &App,
+    window: &mut Window,
+    cx: &mut App,
 ) -> AnyElement {
+    let (previous_label, next_label) =
+        (cx.text(Text::CalendarPrevious), cx.text(Text::CalendarNext));
+    let previous = previous.map(|handler| {
+        nav_button(
+            (id.clone(), "previous"),
+            IconName::ArrowLeft,
+            previous_label,
+            handler,
+            window,
+            cx,
+        )
+    });
+    let next = next.map(|handler| {
+        nav_button(
+            (id.clone(), "next"),
+            IconName::ArrowRight,
+            next_label,
+            handler,
+            window,
+            cx,
+        )
+    });
     let theme = cx.theme();
     let side = theme.density.control_height();
     let spacer = || div().flex_none().size(side).into_any_element();
-    let previous = match previous {
-        Some(handler) => nav_button(
-            (id.clone(), "previous"),
-            IconName::ArrowLeft,
-            cx.text(Text::CalendarPrevious),
-            handler,
-            cx,
-        ),
-        None => spacer(),
-    };
-    let next = match next {
-        Some(handler) => nav_button(
-            (id.clone(), "next"),
-            IconName::ArrowRight,
-            cx.text(Text::CalendarNext),
-            handler,
-            cx,
-        ),
-        None => spacer(),
-    };
+    let previous = previous.unwrap_or_else(spacer);
+    let next = next.unwrap_or_else(spacer);
 
     div()
         .flex()
@@ -368,8 +392,8 @@ impl RenderOnce for Calendar {
         });
 
         let focus_date = state.read(cx).focus;
-        let theme = cx.theme();
-        let colors = theme.colors.clone();
+        let density = cx.theme().density;
+        let colors = cx.theme().colors.clone();
         let shows_ring = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
         let (min, max, week_start) = (self.min, self.max, self.week_start);
         let blocked = move |date: Date| {
@@ -424,6 +448,7 @@ impl RenderOnce for Calendar {
                     },
                     Some(click),
                     None,
+                    window,
                     cx,
                 )
             })
@@ -438,9 +463,7 @@ impl RenderOnce for Calendar {
             .flex()
             .flex_col()
             .flex_none()
-            .w(sizes(theme.density).0 * 7.0
-                + px(6.0)
-                + if self.bordered { px(2.0) } else { px(0.0) })
+            .w(sizes(density).0 * 7.0 + px(6.0) + if self.bordered { px(2.0) } else { px(0.0) })
             .bg(colors.bg)
             .text_color(colors.ink)
             .font_family(tokens::FONT_SANS)
@@ -473,6 +496,7 @@ impl RenderOnce for Calendar {
                 language,
                 Some(step(-1)),
                 Some(step(1)),
+                window,
                 cx,
             ))
             .child(

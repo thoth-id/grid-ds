@@ -2,6 +2,7 @@ use super::Size;
 use super::button::ButtonVariant;
 use super::icon_button::IconButton;
 use super::modal::{self, Modal, Placement};
+use super::motion::Enter;
 use super::open::{OpenProps, open_api};
 use crate::icon_name::IconName;
 use crate::shared::floating;
@@ -590,6 +591,7 @@ impl RenderOnce for BottomSheet {
             .child(
                 Modal::new((self.id, "modal"), &layer, &focus, panel)
                     .contained(contained)
+                    .enter(Enter::RISE)
                     .initial_focus(self.initial_focus)
                     .label(Some(self.title))
                     .placement(Placement::Bottom),

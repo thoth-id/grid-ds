@@ -1,6 +1,7 @@
 use super::button::{Button, ButtonVariant};
 use super::icon::Icon;
 use super::icon_button::IconButton;
+use super::motion::{Enter, animate};
 use super::{Size, Tone};
 use crate::icon_name::IconName;
 use crate::shared::{floating, pointer_tracker};
@@ -228,54 +229,53 @@ impl Render for Toaster {
             };
             let toast_id = ("toast", id.0);
 
-            stack = stack.child(
-                floating(cx)
-                    .id(toast_id)
-                    .role(role)
-                    .flex()
-                    .items_start()
-                    .gap(tokens::SPACE_3)
-                    .w(width)
-                    .py(tokens::SPACE_3)
-                    .pl(tokens::SPACE_4)
-                    .pr(tokens::SPACE_3)
-                    .text_size(density.text_size())
-                    .line_height(density.line_height())
-                    .children(icon.map(|icon| {
-                        div()
-                            .mt((button_height - px(16.0)) / 2.0)
-                            .text_color(icon_color)
-                            .child(Icon::new(icon))
-                    }))
-                    .child(
-                        div()
-                            .flex_1()
-                            .min_w_0()
-                            .pt((button_height - density.line_height()) / 2.0)
-                            .child(div().font_weight(FontWeight::SEMIBOLD).child(title))
-                            .children(description.map(|description| {
-                                div().text_color(colors.ink_muted).child(description)
-                            })),
-                    )
-                    .children(action.map(|(label, handler)| {
-                        Button::new(("toast-action", id.0), label)
-                            .size(Size::Sm)
-                            .on_click(move |_, window, cx| {
-                                handler(window, cx);
-                                dismiss_toast(cx, id);
-                            })
-                    }))
-                    .child(
-                        IconButton::new(
-                            ("toast-dismiss", id.0),
-                            dismiss_label.clone(),
-                            IconName::Close,
-                        )
-                        .variant(ButtonVariant::Ghost)
+            let toast = floating(cx)
+                .id(toast_id)
+                .role(role)
+                .flex()
+                .items_start()
+                .gap(tokens::SPACE_3)
+                .w(width)
+                .py(tokens::SPACE_3)
+                .pl(tokens::SPACE_4)
+                .pr(tokens::SPACE_3)
+                .text_size(density.text_size())
+                .line_height(density.line_height())
+                .children(icon.map(|icon| {
+                    div()
+                        .mt((button_height - px(16.0)) / 2.0)
+                        .text_color(icon_color)
+                        .child(Icon::new(icon))
+                }))
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .pt((button_height - density.line_height()) / 2.0)
+                        .child(div().font_weight(FontWeight::SEMIBOLD).child(title))
+                        .children(description.map(|description| {
+                            div().text_color(colors.ink_muted).child(description)
+                        })),
+                )
+                .children(action.map(|(label, handler)| {
+                    Button::new(("toast-action", id.0), label)
                         .size(Size::Sm)
-                        .on_click(move |_, _, cx| dismiss_toast(cx, id)),
-                    ),
-            );
+                        .on_click(move |_, window, cx| {
+                            handler(window, cx);
+                            dismiss_toast(cx, id);
+                        })
+                }))
+                .child(
+                    IconButton::new(
+                        ("toast-dismiss", id.0),
+                        dismiss_label.clone(),
+                        IconName::Close,
+                    )
+                    .variant(ButtonVariant::Ghost)
+                    .size(Size::Sm)
+                    .on_click(move |_, _, cx| dismiss_toast(cx, id)),
+                );
+            stack = stack.child(animate(toast, ("toast-enter", id.0), Enter::POP, cx));
         }
 
         stack

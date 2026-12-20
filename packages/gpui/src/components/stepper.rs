@@ -1,5 +1,6 @@
 use super::icon::Icon;
 use crate::icon_name::IconName;
+use crate::shared::Fade;
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -144,6 +145,8 @@ impl RenderOnce for Stepper {
                     Some(status) => format!("{}{status}", step.label).into(),
                     None => step.label.clone(),
                 };
+                let step_id = (self.id.clone(), index.to_string());
+                let fade = Fade::new(step_id.clone(), window, cx);
                 let colors = &cx.theme().colors;
                 let (mark_border, mark_bg, mark_ink, label_ink) = match state {
                     State::Complete => (
@@ -167,9 +170,14 @@ impl RenderOnce for Stepper {
                     ),
                 };
                 let hover = colors.surface_hover;
+                let rest = if is_current {
+                    colors.surface
+                } else {
+                    colors.bg
+                };
 
                 div()
-                    .id((self.id.clone(), index.to_string()))
+                    .id(step_id)
                     .role(Role::ListItem)
                     .aria_label(name)
                     .relative()
@@ -183,18 +191,15 @@ impl RenderOnce for Stepper {
                     .py(tokens::SPACE_3)
                     .border_1()
                     .border_color(colors.line)
-                    .bg(if is_current {
-                        colors.surface
-                    } else {
-                        colors.bg
-                    })
+                    .bg(rest)
                     .font_family(tokens::FONT_SANS)
                     .when(index > 0 && !is_vertical, |cell| cell.ml(px(-1.0)))
                     .when(index > 0 && is_vertical, |cell| cell.mt(px(-1.0)))
                     .when_some(on_click.zip(focus), |cell, (handler, focus)| {
-                        cell.track_focus(&focus.tab_stop(true))
+                        fade.track(cell)
+                            .track_focus(&focus.tab_stop(true))
                             .cursor_pointer()
-                            .hover(move |style| style.bg(hover))
+                            .bg(fade.color([rest, hover, hover]))
                             .on_click(move |_, window, cx| handler(index, window, cx))
                     })
                     .child(

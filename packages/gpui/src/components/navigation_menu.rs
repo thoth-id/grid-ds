@@ -2,14 +2,14 @@ use super::icon::Icon;
 use super::popover::Align;
 use super::popup::Popup;
 use crate::icon_name::IconName;
-use crate::shared::{caret, dismissable, focus_ring};
+use crate::shared::{Fade, Tint, caret, dismissable, focus_ring};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
     App, ClickEvent, ElementId, Entity, FocusHandle, FontWeight, IntoElement, RenderOnce, Role,
-    SharedString, Task, Window, div, prelude::*, px,
+    SharedString, Task, Window, div, prelude::*, px, transparent_black,
 };
 use std::rc::Rc;
 use std::time::Duration;
@@ -439,6 +439,24 @@ impl RenderOnce for NavigationMenu {
                 let keys = menu.clone();
                 let (href, on_click) = (item.href.clone(), item.on_click.clone());
                 let is_menu = item.links.is_some();
+                let fade = Fade::new((self.id.clone(), format!("fade-{index}")), window, cx);
+                let rest = Tint {
+                    background: if is_open {
+                        colors.surface_pressed
+                    } else {
+                        colors.bg
+                    },
+                    border: transparent_black(),
+                    text: colors.ink,
+                };
+                let hovered = if is_open {
+                    rest
+                } else {
+                    Tint {
+                        background: colors.surface_hover,
+                        ..rest
+                    }
+                };
                 let top = div()
                     .id((self.id.clone(), format!("name-{index}")))
                     .role(if is_menu { Role::Button } else { Role::Link })
@@ -451,15 +469,6 @@ impl RenderOnce for NavigationMenu {
                     .gap(tokens::SPACE_1)
                     .h(density.control_height())
                     .px(density.control_padding())
-                    .bg(if is_open {
-                        colors.surface_pressed
-                    } else {
-                        colors.bg
-                    })
-                    .when(!is_open, |top| {
-                        top.hover(|style| style.bg(colors.surface_hover))
-                    })
-                    .text_color(colors.ink)
                     .font_family(tokens::FONT_SANS)
                     .font_weight(FontWeight::MEDIUM)
                     .text_size(density.text_size())
@@ -500,7 +509,6 @@ impl RenderOnce for NavigationMenu {
                             press.set_open(Some(index), event.is_keyboard(), window, cx);
                         }
                     })
-                    .on_hover(move |hovered, window, cx| hover.hover(index, *hovered, window, cx))
                     .on_key_down(move |event, window, cx| {
                         let key = event.keystroke.key.as_str();
 
@@ -539,6 +547,10 @@ impl RenderOnce for NavigationMenu {
                     .when(focused && keyboard, |top| {
                         top.child(focus_ring(px(-1.0), cx))
                     });
+                let top = fade.track_with(top, move |hovered, window, cx| {
+                    hover.hover(index, hovered, window, cx)
+                });
+                let top = fade.tint(top, [rest, hovered, hovered]);
 
                 let mut cell = Popup::new((self.id.clone(), format!("item-{index}")), top)
                     .anchor(item.align.below())

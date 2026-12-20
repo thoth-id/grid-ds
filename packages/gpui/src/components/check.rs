@@ -40,19 +40,6 @@ fn paint(is_on: bool, locked: Option<Hsla>, cx: &App) -> (Hsla, Hsla, Hsla) {
     }
 }
 
-/// Returns the box of a checkbox.
-pub(super) fn check_box(
-    state: CheckboxState,
-    shows_focus: bool,
-    locked: Option<Hsla>,
-    cx: &App,
-) -> Div {
-    let (_, _, ink) = paint(true, locked, cx);
-
-    check_frame(state != CheckboxState::Unchecked, shows_focus, locked, cx)
-        .children(Mark::of(state).at(ink, 1.0))
-}
-
 /// Returns a box without its mark.
 fn check_frame(is_on: bool, shows_focus: bool, locked: Option<Hsla>, cx: &App) -> Div {
     let colors = &cx.theme().colors;
@@ -81,7 +68,7 @@ fn check_frame(is_on: bool, shows_focus: bool, locked: Option<Hsla>, cx: &App) -
         .when(shows_focus, |check| check.child(focus_ring(px(2.0), cx)))
 }
 
-/// Returns the dot of a radio, without its inner dot. `locked` works as in `check_box`.
+/// Returns the dot of a radio, without its inner dot. `locked` works as in `animated_check_box`.
 fn radio_frame(checked: bool, shows_focus: bool, locked: Option<Hsla>, cx: &App) -> Div {
     let colors = &cx.theme().colors;
     let (border, fill, _) = paint(checked, locked, cx);
@@ -154,8 +141,8 @@ impl Mark {
     }
 }
 
-/// Like `check_box`, and the border, fill and mark fade to the new state over `FAST`, like the
-/// React box. It needs the id of the control to follow its changes.
+/// Returns the box of a checkbox. Its border, fill and mark fade to a new state over `FAST`, like
+/// the React box. It needs the id of the control to follow its changes.
 pub(super) fn animated_check_box(
     id: ElementId,
     state: CheckboxState,

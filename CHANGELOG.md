@@ -20,6 +20,7 @@ Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep
 
 ### Changed
 
+- `grid-gpui` layers (dialogs, sheets, popups, toasts, tooltips, scrims) animate in like React, and not under reduced motion.
 - `Popover` (React and `grid-gpui`) is built on `Anchor`: same props and look.
 - `CommandDialog` (React): `hotkey="k"` opens with Cmd+K on macOS only; Ctrl+K no longer opens it there. Elsewhere it is Ctrl+K as before.
 - `KeyboardShortcuts` (React): without `groups` it lists the active bindings (label, keys and `group` from the catalog), live as components mount and focus moves. The `hotkey` of `KeyboardShortcuts` and `CommandDialog` use the same registry, so they appear in the list and conflicts are reported. The `hotkey` of `CommandDialog` accepts a full key string (`mod+shift+p`).
@@ -27,6 +28,10 @@ Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep
 - `Command` and `CommandDialog` (React and `grid-gpui`): Tab moves the active item down and Shift+Tab moves it up, like the arrow keys, and focus stays in the search box. The search row shows the 2px focus ring while the box has focus. The examples note that the G, D, P and N shortcuts work outside the search field and show the command that ran.
 - `Prose` italics and bold `CodeEditor` lines use the real IBM Plex Sans 400 italic and IBM Plex Mono 600 faces, no longer synthesized by the browser.
 - `Tooltip` (React): opens on the other side when its `side` has no room and shifts sideways to stay inside the window, like `grid-gpui`.
+- `grid-gpui` `Button`, `IconButton`, `Tabs`, `SegmentedControl`, `Sidebar`, `Tree`, `Menubar` and `NavigationMenu`: hover and pressed colours fade over 120 ms like React.
+- `grid-gpui` `ActionSheet`, `Agenda`, `Calendar` (and its month buttons), `InputChoice`, `InputDateRange`, `InputTime`, `List`, `MonthView`, `NotificationCenter`, `Pad`, `Stepper`, `TabBar`, `TilePicker`, `XYPad`, `Fader`, `Meter`, `Knob`, `Input` (and so `InputMultiSelect`), `CodeEditor`, `Breadcrumb`, `Sortable` and `Kanban` handles, `Link` (and so `Prose`), `FlowGraph`, `AppBar` and `DownloadButton` fade their hover, selected and focus colours over 120 ms like React, and a fade that is reversed halfway starts from the colour on screen.
+- `grid-gpui` `Tabs`, `SegmentedControl`, `TabBar` and `Pad` fade the colours, and the `Tabs` underline, when the selected item changes; `FlowGraph` fades dimmed nodes and edges, `Fader` fades when `dimmed` changes (`ChannelStrip` mute), and the `DownloadButton` progress bar moves over 200 ms.
+- `grid-gpui` `BarChart` and `LineChart` fade the popover and the bar highlight in over 120 ms, like React (none with reduced motion).
 
 ### Fixed
 

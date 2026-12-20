@@ -2,8 +2,9 @@
 //! hovered point.
 
 use super::draw::{Anchor, Face, Pen};
-use super::pointer::shows_focus;
+use super::pointer::{memo, shows_focus};
 use crate::core::charts::{SeriesInk, next_index, series_style};
+use crate::shared::Glow;
 use crate::strings::{Language, Strings};
 use crate::theme::{ActiveTheme, Appearance};
 use crate::tokens::{self, Colors};
@@ -309,6 +310,8 @@ fn report(
 
 /// Which point or category a plot shows a popover for.
 pub(super) struct Active {
+    /// How much of the popover and the highlight shows, from 0 to 1, while they fade in.
+    pub(super) alpha: f32,
     /// The one under the pointer.
     pub(super) hover: Option<usize>,
     /// The item that has keyboard focus.
@@ -356,7 +359,9 @@ impl Plot {
             state.update(cx, |state, _| state.is_closed = false);
         }
 
+        let tip = memo::<Glow>((self.id.clone(), "tip"), window, cx);
         let active = Active {
+            alpha: 1.0,
             hover: current.hover,
             focus: is_focused.then_some(item),
             is_closed: current.is_closed,
@@ -412,6 +417,10 @@ impl Plot {
                         (bounds, window.insert_hitbox(bounds, HitboxBehavior::Normal))
                     },
                     move |_, (bounds, hitbox), window, cx| {
+                        let is_open =
+                            !active.is_closed && (active.hover.is_some() || active.focus.is_some());
+                        let alpha = tip.borrow_mut().appear(is_open, window, cx);
+                        let active = Active { alpha, ..active };
                         let hit: Rc<Hit> =
                             Rc::new(paint(&mut Pen::new(bounds, window, cx), &active));
                         let pick = {

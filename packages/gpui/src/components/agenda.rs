@@ -5,14 +5,14 @@ use super::calendar::language;
 use super::schedule_event::{ScheduleEvent, ScheduleResource};
 use crate::core::dates::Date;
 use crate::core::schedule::{Span, agenda_days, agenda_order, format_day_short, format_span};
-use crate::shared::{raised_ring, tabular};
+use crate::shared::{Fade, raised_ring, tabular};
 use crate::strings::{ActiveStrings, Language};
 use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
     AnyElement, App, ElementId, FontWeight, IntoElement, ParentElement, RenderOnce, Role,
-    SharedString, Window, div, prelude::*, px,
+    SharedString, Window, div, prelude::*, px, transparent_black,
 };
 use std::rc::Rc;
 
@@ -162,7 +162,7 @@ impl RenderOnce for Agenda {
                     let shows_focus =
                         focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
                     let (select, owned) = (self.on_select.clone(), event.clone());
-                    let hover = colors.surface_hover;
+                    let fade = Fade::new(key.clone(), window, cx);
 
                     div()
                         .id(key)
@@ -178,11 +178,16 @@ impl RenderOnce for Agenda {
                             row.border_t_1().border_color(colors.line)
                         })
                         .when(select.is_some(), |row| {
-                            row.role(Role::Button)
+                            fade.track(row)
+                                .role(Role::Button)
                                 .aria_label(format!("{}, {time}, {status}", event.title))
                                 .track_focus(&focus.tab_stop(true))
                                 .cursor_pointer()
-                                .hover(move |style| style.bg(hover))
+                                .bg(fade.color([
+                                    transparent_black(),
+                                    colors.surface_hover,
+                                    colors.surface_hover,
+                                ]))
                         })
                         .when_some(select, |row, select| {
                             row.on_click(move |_, window, cx| select(&owned, window, cx))

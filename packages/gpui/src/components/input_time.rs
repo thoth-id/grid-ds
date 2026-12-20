@@ -7,7 +7,7 @@ use super::picker::{
 use crate::core::dates::Time;
 use crate::density::Density;
 use crate::icon_name::IconName;
-use crate::shared::tabular;
+use crate::shared::{Fade, tabular};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -208,7 +208,7 @@ fn column(column: Column, cx: &mut App) -> AnyElement {
             div()
                 .h(row_height * (count as f32).min(VISIBLE_ROWS))
                 .child(
-                    uniform_list(rows_id, count, move |range, _, cx| {
+                    uniform_list(rows_id, count, move |range, window, cx| {
                         let colors = cx.theme().colors.clone();
 
                         range
@@ -216,12 +216,19 @@ fn column(column: Column, cx: &mut App) -> AnyElement {
                                 let (text, off, pressed) = rows[index].clone();
                                 let is_active = active == Some(index);
                                 let (pick, hover) = (on_pick.clone(), on_hover.clone());
+                                let fade =
+                                    Fade::keyed(("fade", index), usize::from(pressed), window, cx);
                                 let (background, color) = if pressed {
                                     (colors.primary, colors.on_primary)
                                 } else if off {
                                     (colors.bg, colors.ink_subtle)
                                 } else {
                                     (colors.bg, colors.ink)
+                                };
+                                let hover_background = if pressed || off {
+                                    background
+                                } else {
+                                    colors.surface_hover
                                 };
 
                                 div()
@@ -241,7 +248,11 @@ fn column(column: Column, cx: &mut App) -> AnyElement {
                                     .h(row_height)
                                     .border_b_1()
                                     .border_color(colors.line)
-                                    .bg(background)
+                                    .bg(fade.color([
+                                        background,
+                                        hover_background,
+                                        hover_background,
+                                    ]))
                                     .text_color(color)
                                     .font_family(tokens::FONT_MONO)
                                     .font_features(tabular())
@@ -249,16 +260,13 @@ fn column(column: Column, cx: &mut App) -> AnyElement {
                                     .text_size(size)
                                     .line_height(size)
                                     .when(!off, |row| {
-                                        row.cursor_pointer()
-                                            .when(!pressed, |row| {
-                                                row.hover(|style| style.bg(colors.surface_hover))
-                                            })
-                                            .on_click(move |_, window, cx| pick(index, window, cx))
-                                            .on_hover(move |hovered, window, cx| {
-                                                if *hovered {
-                                                    hover(index, window, cx);
-                                                }
-                                            })
+                                        fade.track_with(row, move |hovered, window, cx| {
+                                            if hovered {
+                                                hover(index, window, cx);
+                                            }
+                                        })
+                                        .cursor_pointer()
+                                        .on_click(move |_, window, cx| pick(index, window, cx))
                                     })
                                     .child(text)
                                     .when(show_focus && is_active, |row| {

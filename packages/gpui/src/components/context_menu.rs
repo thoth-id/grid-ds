@@ -1,4 +1,5 @@
 use super::menu::{MenuItem, MenuPanel, Start};
+use super::motion::{Enter, animate_child};
 use super::open::OpenProps;
 use gpui::{
     AnchoredPositionMode, AnyElement, App, ElementId, IntoElement, MouseButton, ParentElement,
@@ -119,9 +120,9 @@ impl RenderOnce for ContextMenu {
                         .position_mode(mode)
                         .position(position)
                         .snap_to_window_with_margin(gpui::px(8.0))
-                        .child(
+                        .child(animate_child(
                             MenuPanel::new(
-                                (self.id, "menu"),
+                                (self.id.clone(), "menu"),
                                 &focus,
                                 Rc::new(self.items),
                                 move |window, cx| close.set(false, window, cx),
@@ -129,7 +130,10 @@ impl RenderOnce for ContextMenu {
                             .label(self.label)
                             .start(start)
                             .on_outside(move |window, cx| outside.set(false, window, cx)),
-                        ),
+                            (self.id, "enter"),
+                            Enter::POP,
+                            cx,
+                        )),
                 )
                 .with_priority(POPUP_PRIORITY),
             ),

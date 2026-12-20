@@ -77,6 +77,7 @@ pub mod menubar;
 pub mod meter;
 pub mod modal;
 pub mod month_view;
+mod motion;
 pub mod navigation_menu;
 pub mod notification_bell;
 pub mod notification_center;

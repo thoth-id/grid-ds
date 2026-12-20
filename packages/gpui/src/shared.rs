@@ -1,13 +1,15 @@
 //! Helpers that many components use: tabular digits, colour fades, change tracking and the
 //! keyboard focus ring.
 
+use crate::components::progress::emphasized;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::KeyContext;
 use gpui::{
-    AnyElement, App, Bounds, DispatchPhase, Div, Element, ElementId, FocusHandle, FontFeatures,
-    Global, GlobalElementId, Hsla, InspectorElementId, IntoElement, LayoutId, MouseDownEvent,
-    PathBuilder, Pixels, Rgba, Window, WindowId, canvas, div, point, prelude::*, px,
+    AnyElement, App, Bounds, DispatchPhase, Div, Element, ElementId, Entity, FocusHandle,
+    FontFeatures, Global, GlobalElementId, Hsla, InspectorElementId, InteractiveElement,
+    IntoElement, LayoutId, MouseButton, MouseDownEvent, PathBuilder, Pixels, Rgba,
+    StatefulInteractiveElement, Styled, Window, WindowId, canvas, div, hsla, point, prelude::*, px,
 };
 use gpui_base::{POPUP_PRIORITY, Scrollbar, ScrollbarAxis, ScrollbarHandle, ScrollbarMode};
 use std::cell::Cell;
@@ -68,6 +70,322 @@ pub(crate) fn changed<T: Copy + PartialEq + 'static>(
 
         (change.previous, change.changes)
     })
+}
+
+/// The colours of a control in one state.
+#[derive(Clone, Copy)]
+pub(crate) struct Tint {
+    pub background: Hsla,
+    pub border: Hsla,
+    pub text: Hsla,
+}
+
+/// Like `mix`, but a fully transparent end takes the colour of the other one, as CSS fades
+/// `transparent` without passing through black.
+fn blend(from: Hsla, to: Hsla, time: f32) -> Hsla {
+    if from.a == 0.0 {
+        return mix(Hsla { a: 0.0, ..to }, to, time);
+    }
+
+    if to.a == 0.0 {
+        return mix(from, Hsla { a: 0.0, ..from }, time);
+    }
+
+    mix(from, to, time)
+}
+
+#[derive(Default)]
+struct Touch {
+    from: [Option<Hsla>; 4],
+    hovered: bool,
+    level: usize,
+    pressed: bool,
+    previous: usize,
+    shown: Rc<Cell<[Option<Hsla>; 4]>>,
+    since: Option<Instant>,
+    state: usize,
+}
+
+/// Fades a control between its resting, hovered and pressed colours over `FAST`, like the CSS
+/// `transition` of its React twin. GPUI's own `.hover` and `.active` switch at once. A fade that
+/// is reversed halfway starts from the colour on screen, as CSS does.
+///
+/// Create it before building the element, call [`Fade::track`] on the element and [`Fade::tint`]
+/// or [`Fade::color`] on it. It draws frames while a fade runs and adds no element, so the element
+/// keeps its click state.
+pub(crate) struct Fade {
+    from: [Option<Hsla>; 4],
+    level: usize,
+    previous: usize,
+    progress: f32,
+    shown: Rc<Cell<[Option<Hsla>; 4]>>,
+    touch: Entity<Touch>,
+}
+
+impl Fade {
+    pub(crate) fn new(id: impl Into<ElementId>, window: &mut Window, cx: &mut App) -> Self {
+        Self::keyed(id, 0, window, cx)
+    }
+
+    /// Like [`Fade::new`], and fades again when `state` changes, for a control whose colours depend
+    /// on it, such as a selected tab. The first render does not fade.
+    pub(crate) fn keyed(
+        id: impl Into<ElementId>,
+        state: usize,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> Self {
+        let touch = window.use_keyed_state(id.into(), cx, |_, _| Touch {
+            state,
+            ..Touch::default()
+        });
+        let (hovered, pressed) = {
+            let touch = touch.read(cx);
+
+            (touch.hovered, touch.pressed)
+        };
+        let level = if pressed {
+            2
+        } else if hovered {
+            1
+        } else {
+            0
+        };
+
+        touch.update(cx, |touch, _| {
+            if touch.level != level || touch.state != state {
+                touch.from = touch.shown.get();
+                touch.previous = touch.level;
+                touch.level = level;
+                touch.state = state;
+                touch.since = Some(Instant::now());
+            }
+        });
+
+        let (from, previous, shown, since) = {
+            let touch = touch.read(cx);
+
+            (touch.from, touch.previous, touch.shown.clone(), touch.since)
+        };
+        let progress = match since {
+            Some(since) if !cx.reduce_motion() => {
+                (since.elapsed().as_secs_f32() / FAST.as_secs_f32()).min(1.0)
+            }
+            _ => 1.0,
+        };
+
+        if progress < 1.0 {
+            window.request_animation_frame();
+        }
+
+        Self {
+            from,
+            level,
+            previous,
+            progress,
+            shown,
+            touch,
+        }
+    }
+
+    /// Follows the pointer over the element.
+    pub(crate) fn track<E: StatefulInteractiveElement>(&self, element: E) -> E {
+        self.track_with(element, |_, _, _| {})
+    }
+
+    /// Like [`Fade::track`], and calls `on_hover` when the pointer enters or leaves, since an
+    /// element has one hover listener.
+    pub(crate) fn track_with<E: StatefulInteractiveElement>(
+        &self,
+        element: E,
+        on_hover: impl Fn(bool, &mut Window, &mut App) + 'static,
+    ) -> E {
+        let (hover, down, up, out) = (
+            self.touch.clone(),
+            self.touch.clone(),
+            self.touch.clone(),
+            self.touch.clone(),
+        );
+        let set = |touch: &Entity<Touch>, cx: &mut App, change: fn(&mut Touch)| {
+            touch.update(cx, |touch, cx| {
+                change(touch);
+                cx.notify();
+            });
+        };
+
+        element
+            .on_hover(move |hovered, window, cx| {
+                hover.update(cx, |touch, cx| {
+                    touch.hovered = *hovered;
+                    cx.notify();
+                });
+                on_hover(*hovered, window, cx);
+            })
+            .on_mouse_down(MouseButton::Left, move |_, _, cx| {
+                set(&down, cx, |touch| touch.pressed = true);
+            })
+            .on_mouse_up(MouseButton::Left, move |_, _, cx| {
+                set(&up, cx, |touch| touch.pressed = false);
+            })
+            .on_mouse_up_out(MouseButton::Left, move |_, _, cx| {
+                set(&out, cx, |touch| touch.pressed = false);
+            })
+    }
+
+    /// Returns the colour of one part of the control now, part of the way from the colour on
+    /// screen while a fade runs. `slot` is 0 for the background, 1 for the border, 2 for the
+    /// text and 3 for the opacity, and `colours` are the resting, hovered and pressed ones.
+    fn channel(&self, slot: usize, colours: [Hsla; 3]) -> Hsla {
+        let target = colours[self.level];
+        let colour = if self.progress >= 1.0 {
+            target
+        } else {
+            let from = self.from[slot].unwrap_or(colours[self.previous]);
+
+            blend(from, target, emphasized(self.progress))
+        };
+        let mut shown = self.shown.get();
+
+        shown[slot] = Some(colour);
+        self.shown.set(shown);
+
+        colour
+    }
+
+    /// Returns the colours of the current state, part of the way from the previous one while a
+    /// fade runs. `tints` are the resting, hovered and pressed colours.
+    pub(crate) fn shown(&self, tints: [Tint; 3]) -> Tint {
+        Tint {
+            background: self.channel(0, tints.map(|tint| tint.background)),
+            border: self.channel(1, tints.map(|tint| tint.border)),
+            text: self.channel(2, tints.map(|tint| tint.text)),
+        }
+    }
+
+    /// Paints the element with the colours from [`Fade::shown`].
+    pub(crate) fn tint<E: Styled>(&self, element: E, tints: [Tint; 3]) -> E {
+        let shown = self.shown(tints);
+
+        element
+            .bg(shown.background)
+            .border_color(shown.border)
+            .text_color(shown.text)
+    }
+
+    /// Returns the opacity of the control now, part of the way from the one on screen while a fade
+    /// runs. `values` are the resting, hovered and pressed ones.
+    pub(crate) fn opacity(&self, values: [f32; 3]) -> f32 {
+        self.channel(3, values.map(|a| hsla(0.0, 0.0, 0.0, a))).a
+    }
+
+    /// Returns one colour of the control now, for a part that [`Fade::tint`] does not paint, such as
+    /// a text colour or an underline. A fade fades either one colour this way or `tint`, not both.
+    pub(crate) fn color(&self, colours: [Hsla; 3]) -> Hsla {
+        self.channel(0, colours)
+    }
+}
+
+/// The fade of a part drawn on a canvas, which has no element to track the pointer, between two
+/// colours. Keep it in a `memo` and call [`Glow::colour`] while painting.
+#[derive(Default)]
+pub(crate) struct Glow {
+    from: f32,
+    since: Option<Instant>,
+    to: Option<f32>,
+}
+
+impl Glow {
+    fn weight_and_progress(&self, reduced: bool) -> (f32, f32) {
+        let to = self.to.unwrap_or(0.0);
+        let progress = match self.since {
+            Some(since) if !reduced => {
+                (since.elapsed().as_secs_f32() / FAST.as_secs_f32()).min(1.0)
+            }
+            _ => 1.0,
+        };
+
+        if progress >= 1.0 {
+            return (to, 1.0);
+        }
+
+        (
+            self.from + (to - self.from) * emphasized(progress),
+            progress,
+        )
+    }
+
+    /// Returns how much of a part that shows only while `is_on` is there, from 0 to 1: it grows
+    /// over `FAST` when `is_on` turns true, like a CSS `animation` on mount, and is 0 while it is
+    /// off. The first call does not fade.
+    pub(crate) fn appear(&mut self, is_on: bool, window: &mut Window, cx: &App) -> f32 {
+        let first = self.to.is_none();
+
+        if !is_on {
+            *self = Self {
+                to: Some(0.0),
+                ..Self::default()
+            };
+
+            return 0.0;
+        }
+
+        if first {
+            self.to = Some(1.0);
+        } else if self.to != Some(1.0) {
+            self.from = 0.0;
+            self.to = Some(1.0);
+            self.since = Some(Instant::now());
+        }
+
+        let (weight, progress) = self.weight_and_progress(cx.reduce_motion());
+
+        if progress < 1.0 {
+            window.request_animation_frame();
+        }
+
+        weight
+    }
+
+    /// Aims at `target`. A change of aim starts from the weight on screen. The first call just sets
+    /// it.
+    fn retarget(&mut self, target: f32, reduced: bool) {
+        if self.to.is_none() {
+            self.to = Some(target);
+        } else if self.to != Some(target) {
+            self.from = self.weight_and_progress(reduced).0;
+            self.to = Some(target);
+            self.since = Some(Instant::now());
+        }
+    }
+
+    /// Returns `rest`, or `on` while `is_on`, part of the way while it fades. A reversal starts from
+    /// the colour on screen. The first call does not fade.
+    pub(crate) fn colour(
+        &mut self,
+        is_on: bool,
+        rest: Hsla,
+        on: Hsla,
+        window: &mut Window,
+        cx: &App,
+    ) -> Hsla {
+        let reduced = cx.reduce_motion();
+
+        self.retarget(if is_on { 1.0 } else { 0.0 }, reduced);
+
+        let (weight, progress) = self.weight_and_progress(reduced);
+
+        if progress < 1.0 {
+            window.request_animation_frame();
+        }
+
+        if weight <= 0.0 {
+            rest
+        } else if weight >= 1.0 {
+            on
+        } else {
+            mix(rest, on, weight)
+        }
+    }
 }
 
 /// Returns the 2px focus ring, 1px outside an element with a border of `border` px.
@@ -166,11 +484,91 @@ pub(crate) fn raised(child: impl IntoElement) -> Raised {
 }
 
 /// Like [`raised`], for a focus ring. It paints above dialogs and popups, which are deferred
-/// too, or a ring on a control inside them would be covered.
-pub(crate) fn raised_ring(child: impl IntoElement) -> Raised {
+/// too, or a ring on a control inside them would be covered. A deferred draw loses the opacity of
+/// its ancestors, so the ring takes the one of the layer that is fading in around it.
+pub(crate) fn raised_ring(ring: Div) -> Raised {
+    let opacity = LAYER_OPACITY.get();
+
     Raised {
-        child: Some(child.into_any_element()),
+        child: Some(
+            ring.when(opacity < 1.0, |ring| ring.opacity(opacity))
+                .into_any_element(),
+        ),
         priority: POPUP_PRIORITY + 1,
+    }
+}
+
+thread_local! {
+    static LAYER_OPACITY: Cell<f32> = const { Cell::new(1.0) };
+}
+
+/// Multiplies the opacity that [`raised_ring`] gives the rings built from now until the end of
+/// the enclosing [`layer_scope`]. Call it while a layer fades in, before its children render.
+pub(crate) fn fade_layer(opacity: f32) {
+    LAYER_OPACITY.set(LAYER_OPACITY.get() * opacity);
+}
+
+/// Restores the ring opacity after `child` lays out, so what [`fade_layer`] set inside it does
+/// not reach the rest of the window. Components render while their parent lays out, so the rings
+/// of a layer are built inside this scope.
+pub(crate) fn layer_scope(child: AnyElement) -> LayerScope {
+    LayerScope { child }
+}
+
+pub(crate) struct LayerScope {
+    child: AnyElement,
+}
+
+impl Element for LayerScope {
+    type RequestLayoutState = ();
+    type PrepaintState = ();
+
+    fn id(&self) -> Option<ElementId> {
+        None
+    }
+
+    fn source_location(&self) -> Option<&'static std::panic::Location<'static>> {
+        None
+    }
+
+    fn request_layout(
+        &mut self,
+        _id: Option<&GlobalElementId>,
+        _inspector_id: Option<&InspectorElementId>,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> (LayoutId, ()) {
+        let before = LAYER_OPACITY.get();
+        let layout = self.child.request_layout(window, cx);
+
+        LAYER_OPACITY.set(before);
+
+        (layout, ())
+    }
+
+    fn prepaint(
+        &mut self,
+        _id: Option<&GlobalElementId>,
+        _inspector_id: Option<&InspectorElementId>,
+        _bounds: Bounds<Pixels>,
+        _layout: &mut (),
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        self.child.prepaint(window, cx);
+    }
+
+    fn paint(
+        &mut self,
+        _id: Option<&GlobalElementId>,
+        _inspector_id: Option<&InspectorElementId>,
+        _bounds: Bounds<Pixels>,
+        _layout: &mut (),
+        _prepaint: &mut (),
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        self.child.paint(window, cx);
     }
 }
 
@@ -449,4 +847,130 @@ pub(crate) fn is_typing(stack: &[KeyContext]) -> bool {
     stack
         .iter()
         .any(|context| TYPING_CONTEXTS.iter().any(|name| context.contains(name)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use gpui::{Context, Render, hsla};
+    use std::cell::RefCell;
+
+    #[test]
+    fn blend_fades_from_transparent_without_passing_through_black() {
+        let grey = hsla(0.0, 0.0, 0.8, 1.0);
+        let half = blend(gpui::transparent_black(), grey, 0.5);
+        let expected = Rgba::from(grey);
+        let half = Rgba::from(half);
+
+        assert!((half.r - expected.r).abs() < 1e-4);
+        assert!((half.a - 0.5).abs() < 1e-4);
+    }
+
+    struct Probe {
+        shown: Rc<Cell<f32>>,
+        touch: Rc<RefCell<Option<Entity<Touch>>>>,
+    }
+
+    impl Render for Probe {
+        fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+            let fade = Fade::new("probe", window, cx);
+            let (black, white) = (hsla(0.0, 0.0, 0.0, 1.0), hsla(0.0, 0.0, 1.0, 1.0));
+            let colour = fade.color([black, white, white]);
+
+            self.shown.set(colour.l);
+            *self.touch.borrow_mut() = Some(fade.touch.clone());
+
+            fade.track(div().id("probe").size_full()).bg(colour)
+        }
+    }
+
+    #[gpui::test]
+    fn fade_reverses_from_the_colour_on_screen(cx: &mut gpui::TestAppContext) {
+        cx.update(|cx| cx.set_reduce_motion(false));
+
+        let shown = Rc::new(Cell::new(0.0));
+        let touch = Rc::new(RefCell::new(None));
+        let (_, cx) = cx.add_window_view(|_, _| Probe {
+            shown: shown.clone(),
+            touch: touch.clone(),
+        });
+        let redraw = |cx: &mut gpui::VisualTestContext| {
+            cx.update(|window, _| window.refresh());
+            cx.run_until_parked();
+        };
+
+        cx.simulate_mouse_move(point(px(10.0), px(10.0)), None, gpui::Modifiers::default());
+        redraw(cx);
+
+        let started = touch.borrow().clone().expect("rendered");
+
+        cx.update(|_, cx| {
+            started.update(cx, |touch, _| touch.since = Some(Instant::now() - FAST / 2));
+        });
+        redraw(cx);
+
+        let halfway = shown.get();
+
+        assert!(halfway > 0.1 && halfway < 0.99, "{halfway}");
+
+        cx.simulate_mouse_move(
+            point(px(500.0), px(500.0)),
+            None,
+            gpui::Modifiers::default(),
+        );
+        redraw(cx);
+
+        assert!(
+            (shown.get() - halfway).abs() < 0.15,
+            "{} {halfway}",
+            shown.get()
+        );
+    }
+
+    #[test]
+    fn glow_starts_a_reversal_from_the_weight_on_screen() {
+        let mut glow = Glow::default();
+
+        glow.retarget(0.0, false);
+        glow.retarget(1.0, false);
+
+        assert!(glow.weight_and_progress(false).0 < 1e-3);
+
+        glow.since = Some(Instant::now() - FAST / 2);
+        let halfway = glow.weight_and_progress(false).0;
+
+        assert!(halfway > 0.5 && halfway < 1.0);
+
+        glow.retarget(0.0, false);
+
+        assert!((glow.from - halfway).abs() < 0.01);
+        assert!(glow.weight_and_progress(false).0 <= glow.from);
+    }
+
+    #[test]
+    fn glow_does_not_fade_on_the_first_call_or_with_reduced_motion() {
+        let mut glow = Glow::default();
+
+        glow.retarget(1.0, false);
+
+        assert_eq!(glow.weight_and_progress(false), (1.0, 1.0));
+
+        glow.retarget(0.0, true);
+
+        assert_eq!(glow.weight_and_progress(true), (0.0, 1.0));
+    }
+
+    #[test]
+    fn blend_reaches_both_ends() {
+        let (a, b) = (hsla(0.1, 0.5, 0.2, 1.0), hsla(0.6, 0.5, 0.7, 1.0));
+
+        let near = |x: Hsla, y: Hsla| {
+            let (x, y) = (Rgba::from(x), Rgba::from(y));
+
+            (x.r - y.r).abs() + (x.g - y.g).abs() + (x.b - y.b).abs() < 1e-4
+        };
+
+        assert!(near(blend(a, b, 0.0), a));
+        assert!(near(blend(a, b, 1.0), b));
+    }
 }

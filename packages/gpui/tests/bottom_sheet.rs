@@ -34,6 +34,8 @@ impl Render for View {
 fn open(cx: &mut TestAppContext, start: usize) -> (OpenHandle, Log, &mut VisualTestContext) {
     cx.update(|cx| {
         grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
+        // The sheet is measured on its first frame, before it has finished entering.
+        cx.set_reduce_motion(true);
     });
     let handle = cx.update(OpenHandle::new);
     let log = Log::default();
@@ -192,6 +194,8 @@ fn a_contained_sheet_takes_its_height_from_its_parent_and_closes_on_the_scrim(
 ) {
     cx.update(|cx| {
         grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
+        // The sheet is measured on its first frame, before it has finished entering.
+        cx.set_reduce_motion(true);
     });
     let handle = cx.update(OpenHandle::new);
     let window = cx.add_window({

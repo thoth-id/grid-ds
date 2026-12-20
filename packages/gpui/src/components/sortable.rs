@@ -1,7 +1,7 @@
 use super::icon::Icon;
 use crate::core::lists::move_item;
 use crate::icon_name::IconName;
-use crate::shared::{floating, focus_ring};
+use crate::shared::{Fade, floating, focus_ring};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -121,20 +121,43 @@ pub(crate) fn grid_columns(slots: &[Bounds<Pixels>]) -> usize {
         .max(1)
 }
 
-/// Returns the grip of the left column of an item.
-pub(crate) fn grip(icon: IconName, cx: &App) -> gpui::Div {
-    let colors = &cx.theme().colors;
-    let ink = colors.ink;
-
+fn grip_frame(icon: IconName) -> gpui::Div {
     div()
         .flex()
         .flex_none()
         .items_center()
         .justify_center()
         .w(px(36.0))
+        .child(Icon::new(icon))
+}
+
+/// Returns the grip of the left column of an item.
+pub(crate) fn grip(icon: IconName, cx: &App) -> gpui::Div {
+    let colors = &cx.theme().colors;
+    let ink = colors.ink;
+
+    grip_frame(icon)
         .text_color(colors.ink_subtle)
         .hover(move |style| style.text_color(ink))
-        .child(Icon::new(icon))
+}
+
+/// Returns a grip that takes the pointer, with the id `id`. Its colour fades on hover, like
+/// the handle of the React item.
+pub(crate) fn grip_handle(
+    icon: IconName,
+    id: impl Into<ElementId>,
+    window: &mut Window,
+    cx: &mut App,
+) -> gpui::Stateful<gpui::Div> {
+    let id: ElementId = id.into();
+    let fade = Fade::new((id.clone(), "fade"), window, cx);
+    let colors = &cx.theme().colors;
+
+    fade.track(grip_frame(icon).id(id)).text_color(fade.color([
+        colors.ink_subtle,
+        colors.ink,
+        colors.ink,
+    ]))
 }
 
 /// How far from the edge of a scrollable area a drag starts to scroll it.
@@ -777,20 +800,24 @@ impl<T: Clone + 'static> RenderOnce for Sortable<T> {
                             .child(grip(IconName::Lock, cx))
                             .into_any_element()
                     } else {
-                        let mut part = grip(IconName::DragIndicator, cx)
-                            .id((self.id.clone(), format!("grip-{key}")))
-                            .role(Role::Button)
-                            .aria_label(
-                                cx.text_with(Text::SortableReorder, &[("name", &name.to_string())]),
-                            )
-                            .aria_description(cx.text(Text::SortableHelp))
-                            .when(available, |part| {
-                                part.track_focus(&focus.tab_stop(true))
-                                    .cursor(CursorStyle::OpenHand)
-                                    .on_mouse_down(MouseButton::Left, grab_target.clone())
-                                    .on_key_down(on_key.clone())
-                            })
-                            .relative();
+                        let mut part = grip_handle(
+                            IconName::DragIndicator,
+                            (self.id.clone(), format!("grip-{key}")),
+                            window,
+                            cx,
+                        )
+                        .role(Role::Button)
+                        .aria_label(
+                            cx.text_with(Text::SortableReorder, &[("name", &name.to_string())]),
+                        )
+                        .aria_description(cx.text(Text::SortableHelp))
+                        .when(available, |part| {
+                            part.track_focus(&focus.tab_stop(true))
+                                .cursor(CursorStyle::OpenHand)
+                                .on_mouse_down(MouseButton::Left, grab_target.clone())
+                                .on_key_down(on_key.clone())
+                        })
+                        .relative();
 
                         if shows_focus {
                             part = part.child(focus_ring(px(-3.0), cx));

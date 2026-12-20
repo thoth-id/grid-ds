@@ -3,6 +3,7 @@ use super::meter::{Meter, MeterUnit, MeterValue};
 use super::orientation::Orientation;
 use super::pointer::{Gesture, PointerHandler, Touch, bounds_slot, follow, memo, shows_focus};
 use crate::core::audio::{clamp, db_text, from_frac, key_value, snap, stops, to_frac};
+use crate::shared::{Fade, Glow};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -233,7 +234,19 @@ impl RenderOnce for Fader {
             .unwrap_or(if is_vertical { 200.0 } else { 240.0 });
         let is_enabled = !self.disabled;
         let is_quiet = self.disabled || self.is_dimmed;
-        let fade = if self.disabled { 0.45 } else { 0.5 };
+        let quiet = Fade::keyed(
+            (self.id.clone(), "quiet"),
+            usize::from(self.is_dimmed),
+            window,
+            cx,
+        );
+        let opacity = quiet.opacity(
+            [if is_quiet {
+                if self.disabled { 0.45 } else { 0.5 }
+            } else {
+                1.0
+            }; 3],
+        );
         let default_ticks: &[f32] = if is_percent {
             &PERCENT_TICKS
         } else {
@@ -295,13 +308,16 @@ impl RenderOnce for Fader {
             colors.focus,
         );
         let paint_slot = slot.clone();
+        let glow = memo::<Glow>((self.id.clone(), "glow"), window, cx);
         let track_canvas = canvas(
             move |bounds, window, _| {
                 paint_slot.set(bounds);
                 window.insert_hitbox(bounds, HitboxBehavior::Normal)
             },
             move |bounds, hitbox, window, cx| {
-                let is_hovered = hitbox.is_hovered(window);
+                let cap =
+                    glow.borrow_mut()
+                        .colour(hitbox.is_hovered(window), idle, hover, window, cx);
                 let mut pen = Pen::new(bounds, window, cx);
                 let (x, y, width, height) = if is_vertical {
                     (
@@ -327,7 +343,7 @@ impl RenderOnce for Fader {
                     pen.frame(0.0, 10.0, length, 4.0, 1.0, rail_line);
                 }
 
-                pen.fill(x, y, width, height, if is_hovered { hover } else { idle });
+                pen.fill(x, y, width, height, cap);
                 pen.frame(x, y, width, height, 1.0, ink);
 
                 if is_vertical {
@@ -434,7 +450,7 @@ impl RenderOnce for Fader {
             } else {
                 CursorStyle::OperationNotAllowed
             })
-            .when(is_quiet, |track| track.opacity(fade))
+            .when(opacity < 1.0, |track| track.opacity(opacity))
             .track_focus(&focus)
             .on_key_down(move |event, window, cx| {
                 if !is_enabled || !focus_for_keys.is_focused(window) {
@@ -539,7 +555,7 @@ impl RenderOnce for Fader {
 
             div()
                 .flex_none()
-                .when(is_quiet, |wrap| wrap.opacity(fade))
+                .when(opacity < 1.0, |wrap| wrap.opacity(opacity))
                 .child(meter)
         });
 

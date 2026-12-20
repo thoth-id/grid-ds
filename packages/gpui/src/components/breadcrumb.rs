@@ -1,4 +1,4 @@
-use crate::shared::focus_ring;
+use crate::shared::{Fade, focus_ring};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -131,6 +131,7 @@ impl RenderOnce for Breadcrumb {
                 && focus.is_focused(window)
                 && crate::shared::keyboard_focus(window, cx);
             let (href, on_click) = (item.href, item.on_click);
+            let fade = Fade::new((id.clone(), "fade"), window, cx);
 
             step.child(
                 div()
@@ -140,9 +141,11 @@ impl RenderOnce for Breadcrumb {
                     .aria_label(item.label.clone())
                     .text_color(colors.ink_muted)
                     .when(interactive, |link| {
-                        link.track_focus(&focus.tab_stop(true))
+                        fade.track(link)
+                            .text_color(fade.color([colors.ink_muted, colors.ink, colors.ink]))
+                            .track_focus(&focus.tab_stop(true))
                             .cursor_pointer()
-                            .hover(|style| style.text_color(colors.ink).underline())
+                            .hover(|style| style.underline())
                             .on_click(move |event, window, cx| {
                                 if let Some(href) = &href {
                                     cx.open_url(href);

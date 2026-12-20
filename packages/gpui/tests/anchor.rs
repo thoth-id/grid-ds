@@ -81,6 +81,8 @@ impl Render for View {
 fn open(cx: &mut TestAppContext) -> (Entity<View>, &mut VisualTestContext) {
     cx.update(|cx| {
         grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
+        // The panel is measured on its first frame, before it has finished entering.
+        cx.set_reduce_motion(true);
     });
     let handle = cx.update(OpenHandle::new);
     let (view, cx) = cx.add_window_view(|_, cx| View {

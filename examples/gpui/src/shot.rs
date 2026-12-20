@@ -28,6 +28,9 @@ impl Render for Stage {
     }
 }
 
+/// Longer than any entry animation or fade (`FAST` is 120ms, the download bar 200ms).
+const SETTLE: Duration = Duration::from_millis(400);
+
 /// With `framed`, the picture is the whole gallery window and not only the page.
 pub fn take(
     path: &str,
@@ -75,6 +78,11 @@ pub fn take(
         cx.run_until_parked();
     }
 
+    // Entry animations and fades run on the test clock: let them end so the picture shows the
+    // page at rest, as the eye sees it a moment after it opens.
+    cx.update_window(window.into(), |_, window, cx| window.draw(cx).clear(cx))?;
+    cx.advance_clock(SETTLE);
+    cx.run_until_parked();
     cx.update_window(window.into(), |_, window, cx| window.draw(cx).clear(cx))?;
     cx.capture_screenshot(window.into())?.save(path)?;
 

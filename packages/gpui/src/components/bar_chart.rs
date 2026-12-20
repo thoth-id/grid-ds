@@ -410,11 +410,13 @@ impl Chart {
         if let Some(index) = selected {
             let highlight = colors.surface_hover;
 
-            if is_horizontal {
-                pen.fill(x0, y0 + band * index as f32, x1 - x0, band, highlight);
-            } else {
-                pen.fill(x0 + band * index as f32, y0, band, y1 - y0, highlight);
-            }
+            pen.faded(active.alpha, |pen| {
+                if is_horizontal {
+                    pen.fill(x0, y0 + band * index as f32, x1 - x0, band, highlight);
+                } else {
+                    pen.fill(x0 + band * index as f32, y0, band, y1 - y0, highlight);
+                }
+            });
         }
 
         for &tick in &self.axis.ticks {
@@ -538,15 +540,17 @@ impl Chart {
                 (x0 + band * (index as f32 + 0.5), top - 8.0)
             };
 
-            paint_tip(
-                pen,
-                colors,
-                appearance,
-                &self.categories[index],
-                &rows,
-                Mark::Bar,
-                anchor,
-            );
+            pen.faded(active.alpha, |pen| {
+                paint_tip(
+                    pen,
+                    colors,
+                    appearance,
+                    &self.categories[index],
+                    &rows,
+                    Mark::Bar,
+                    anchor,
+                );
+            });
         }
 
         Box::new(move |x, y| {

@@ -4,6 +4,7 @@ use super::dialog::close_dialog;
 use super::icon::Icon;
 use super::open::{OpenProps, open_api};
 use crate::icon_name::IconName;
+use crate::shared::Fade;
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -145,16 +146,6 @@ impl RenderOnce for ActionSheet {
                 .children(icon.map(Icon::new))
                 .child(label)
         };
-        let hover = {
-            let (hover, pressed) = (colors.surface_hover, colors.surface_pressed);
-
-            move |row: gpui::Stateful<gpui::Div>| {
-                row.cursor_pointer()
-                    .hover(move |style| style.bg(hover))
-                    .active(move |style| style.bg(pressed))
-            }
-        };
-
         let mut initial = None;
         let mut list = div().flex().flex_col();
 
@@ -175,6 +166,7 @@ impl RenderOnce for ActionSheet {
             } else {
                 colors.ink
             };
+            let fade = Fade::new(id.clone(), window, cx);
             let item = row(id, action.label.clone(), action.icon)
                 .text_color(tone)
                 .when(index > 0, |item| {
@@ -187,7 +179,9 @@ impl RenderOnce for ActionSheet {
                     .a11y_disabled(true)
                     .into_any_element()
             } else {
-                hover(item.track_focus(&focus.tab_stop(true)))
+                fade.track(item.track_focus(&focus.tab_stop(true)))
+                    .cursor_pointer()
+                    .bg(fade.color([colors.bg, colors.surface_hover, colors.surface_pressed]))
                     .on_click(move |_, window, cx| {
                         close_dialog(window, cx);
 
@@ -208,14 +202,18 @@ impl RenderOnce for ActionSheet {
                 .read(cx)
                 .clone();
 
-            hover(
-                row((self.id.clone(), "cancel-row").into(), cancel_label, None)
+            let id: ElementId = (self.id.clone(), "cancel-row").into();
+            let fade = Fade::new(id.clone(), window, cx);
+
+            fade.track(
+                row(id, cancel_label, None)
                     .track_focus(&focus.tab_stop(true))
-                    .bg(colors.surface)
                     .font_weight(FontWeight::SEMIBOLD)
                     .border_t_1()
                     .border_color(colors.line),
             )
+            .cursor_pointer()
+            .bg(fade.color([colors.surface, colors.surface_hover, colors.surface_pressed]))
             .on_click(|_, window, cx| close_dialog(window, cx))
         };
 

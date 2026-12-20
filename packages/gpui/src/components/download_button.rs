@@ -1,10 +1,12 @@
 use super::button::{ButtonPaint, ButtonVariant};
 use super::icon::Icon;
 use super::input::Metrics;
+use super::pointer::memo;
+use super::progress::emphasized;
 use super::spinner::Spinner;
 use super::{ActionTone, Size};
 use crate::icon_name::IconName;
-use crate::shared::focus_ring;
+use crate::shared::{Fade, focus_ring};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -16,9 +18,60 @@ use gpui::{
 use gpui_base::A11yDisabledExt;
 use std::path::PathBuf;
 use std::rc::Rc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 const DONE_FOR: Duration = Duration::from_secs(2);
+
+/// How long the progress bar takes to move to a new share, like the CSS `transition` of its width.
+const BAR_FADE: Duration = Duration::from_millis(200);
+
+/// The width of the progress bar, from 0 to 1, moving to each new share from the width on screen.
+#[derive(Default)]
+struct Bar {
+    from: f32,
+    since: Option<Instant>,
+    to: Option<f32>,
+}
+
+impl Bar {
+    fn at(&self, reduced: bool) -> (f32, bool) {
+        let to = self.to.unwrap_or(0.0);
+        let time = match self.since {
+            Some(since) if !reduced => {
+                (since.elapsed().as_secs_f32() / BAR_FADE.as_secs_f32()).min(1.0)
+            }
+            _ => 1.0,
+        };
+
+        if time >= 1.0 {
+            return (to, false);
+        }
+
+        (self.from + (to - self.from) * emphasized(time), true)
+    }
+
+    /// Returns the width to draw for `share`, none while there is no download, and whether it is
+    /// still moving. A new download starts at its share, as a new element does in CSS.
+    fn width(&mut self, share: Option<f32>, reduced: bool) -> Option<(f32, bool)> {
+        let Some(share) = share else {
+            *self = Self::default();
+
+            return None;
+        };
+
+        match self.to {
+            None => self.to = Some(share),
+            Some(to) if to != share => {
+                self.from = self.at(reduced).0;
+                self.to = Some(share);
+                self.since = Some(Instant::now());
+            }
+            Some(_) => {}
+        }
+
+        Some(self.at(reduced))
+    }
+}
 
 /// What the app gives back when the file is ready.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -259,6 +312,16 @@ impl RenderOnce for DownloadButton {
         let shows_focus =
             is_enabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
         let progress = self.progress.filter(|_| is_working);
+        let bar_state = memo::<Bar>((self.id.clone(), "bar"), window, cx);
+        let bar_width = bar_state.borrow_mut().width(
+            progress.map(|progress| progress.clamp(0.0, 100.0) / 100.0),
+            cx.reduce_motion(),
+        );
+
+        if bar_width.is_some_and(|(_, is_moving)| is_moving) {
+            window.request_animation_frame();
+        }
+        let fade = Fade::new((self.id.clone(), "fade"), window, cx);
         let label = match (status, progress) {
             (Status::Done, _) => cx.text(Text::DownloadDone),
             (Status::Error, _) => cx.text(Text::DownloadRetry),
@@ -279,8 +342,8 @@ impl RenderOnce for DownloadButton {
         let on_download = self.on_download.clone();
         let click_state = state.clone();
 
-        let button = div()
-            .id(self.id.clone())
+        let button = fade
+            .track(div().id(self.id.clone()))
             .role(Role::Button)
             .aria_label(label.clone())
             .flex()
@@ -304,18 +367,6 @@ impl RenderOnce for DownloadButton {
                 button
                     .track_focus(&focus.tab_stop(true))
                     .cursor_pointer()
-                    .hover(|style| {
-                        style
-                            .border_color(paint.hover.border)
-                            .bg(paint.hover.background)
-                            .text_color(paint.hover.text)
-                    })
-                    .active(|style| {
-                        style
-                            .border_color(paint.pressed.border)
-                            .bg(paint.pressed.background)
-                            .text_color(paint.pressed.text)
-                    })
                     .on_click(move |_, window, cx| {
                         let Some(on_download) = &on_download else {
                             return;
@@ -361,18 +412,23 @@ impl RenderOnce for DownloadButton {
                     )
                 },
             )
-            .when_some(progress, |button, progress| {
+            .when_some(bar_width, |button, (share, _)| {
                 button.child(
                     div()
                         .absolute()
                         .left_0()
                         .bottom_0()
                         .h(px(2.0))
-                        .w(relative(progress.clamp(0.0, 100.0) / 100.0))
+                        .w(relative(share))
                         .bg(paint.rest.text),
                 )
-            })
-            .a11y_disabled(!is_enabled);
+            });
+        let button = if is_enabled {
+            fade.tint(button, [paint.rest, paint.hover, paint.pressed])
+        } else {
+            button
+        }
+        .a11y_disabled(!is_enabled);
 
         div()
             .flex()
@@ -408,5 +464,40 @@ impl RenderOnce for DownloadButton {
                         .aria_label(cx.text(Text::DownloadDone)),
                 )
             })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_bar_starts_a_new_value_from_the_width_on_screen() {
+        let mut bar = Bar::default();
+
+        assert_eq!(bar.width(Some(0.2), false), Some((0.2, false)));
+
+        bar.width(Some(0.8), false);
+        bar.since = Some(Instant::now() - BAR_FADE / 2);
+
+        let (halfway, is_moving) = bar.width(Some(0.8), false).expect("a bar");
+
+        assert!(is_moving && halfway > 0.2 && halfway < 0.8);
+
+        bar.width(Some(0.4), false);
+
+        assert!((bar.from - halfway).abs() < 0.02);
+    }
+
+    #[test]
+    fn the_bar_resets_between_downloads_and_stays_still_with_reduced_motion() {
+        let mut bar = Bar::default();
+
+        bar.width(Some(0.2), false);
+        bar.width(Some(0.5), false);
+
+        assert_eq!(bar.width(None, false), None);
+        assert_eq!(bar.width(Some(0.1), false), Some((0.1, false)));
+        assert_eq!(bar.width(Some(0.9), true), Some((0.9, false)));
     }
 }

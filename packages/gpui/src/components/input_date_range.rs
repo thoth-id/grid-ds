@@ -6,6 +6,7 @@ use crate::core::dates::{
     Date, DateRange, Weekday, calendar_target, format_short, month_grid, range_presets,
 };
 use crate::icon_name::IconName;
+use crate::shared::Fade;
 use crate::strings::{ActiveStrings, Language};
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -187,7 +188,8 @@ fn month_view(
     next: bool,
     count: i32,
     parts: &Months,
-    cx: &App,
+    window: &mut Window,
+    cx: &mut App,
 ) -> AnyElement {
     let draft = parts.draft.read(cx);
     let shown = draft.shown(parts.value);
@@ -258,9 +260,11 @@ fn month_view(
             },
             Some(click),
             Some(hover),
+            window,
             cx,
         )
     });
+    let cells = cells.collect::<Vec<_>>();
 
     div()
         .flex()
@@ -272,6 +276,7 @@ fn month_view(
             parts.language,
             previous.then(|| step(-1)),
             next.then(|| step(1)),
+            window,
             cx,
         ))
         .child(
@@ -289,8 +294,10 @@ fn preset_button(
     disabled: bool,
     narrow: bool,
     on_click: Handler,
-    cx: &App,
+    window: &mut Window,
+    cx: &mut App,
 ) -> AnyElement {
+    let fade = Fade::keyed(id.clone(), usize::from(pressed), window, cx);
     let theme = cx.theme();
     let colors = &theme.colors;
     let (background, text) = if pressed {
@@ -299,6 +306,12 @@ fn preset_button(
         (colors.surface, colors.ink_subtle)
     } else {
         (colors.surface, colors.ink)
+    };
+
+    let hover = if pressed || disabled {
+        background
+    } else {
+        colors.surface_hover
     };
 
     div()
@@ -315,7 +328,7 @@ fn preset_button(
         .items_center()
         .h(theme.density.control_height())
         .px(if narrow { SPACE_4 } else { SPACE_3 })
-        .bg(background)
+        .bg(fade.color([background, hover, hover]))
         .text_color(text)
         .font_family(tokens::FONT_SANS)
         .text_size(px(13.0))
@@ -323,11 +336,8 @@ fn preset_button(
         .when(narrow, |button| button.border_r_1())
         .when(!narrow, |button| button.border_b_1())
         .when(!disabled, |button| {
-            button
+            fade.track(button)
                 .cursor_pointer()
-                .when(!pressed, |button| {
-                    button.hover(|style| style.bg(colors.surface_hover))
-                })
                 .on_click(move |_, window, cx| on_click(window, cx))
         })
         .child(label)
@@ -442,6 +452,7 @@ impl RenderOnce for InputDateRange {
                         offset == count - 1,
                         count,
                         &parts,
+                        window,
                         cx,
                     )
                 })
@@ -471,6 +482,7 @@ impl RenderOnce for InputDateRange {
                             blocked(range.start) || blocked(range.end),
                             narrow,
                             click,
+                            window,
                             cx,
                         )
                     })

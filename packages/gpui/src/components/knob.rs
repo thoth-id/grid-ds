@@ -1,7 +1,7 @@
 use super::draw::Pen;
 use super::pointer::{Gesture, Touch, follow, memo, shows_focus};
 use crate::core::audio::{clamp, key_value, snap};
-use crate::shared::focus_ring;
+use crate::shared::{Fade, focus_ring};
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
@@ -329,6 +329,12 @@ impl RenderOnce for Knob {
         let focus_for_wheel = focus.clone();
         let focus_for_keys = focus.clone();
 
+        let fade = Fade::keyed(
+            (self.id.clone(), "fade"),
+            usize::from(is_dragging),
+            window,
+            cx,
+        );
         let dial = div()
             .id(self.id.clone())
             .role(Role::Slider)
@@ -345,12 +351,15 @@ impl RenderOnce for Knob {
             .size(px(size))
             .border_1()
             .border_color(colors.line_strong)
-            .bg(if is_dragging { pressed } else { idle })
+            .bg(fade.color(if is_dragging {
+                [pressed; 3]
+            } else if is_enabled {
+                [idle, hover, hover]
+            } else {
+                [idle; 3]
+            }))
             .when(is_enabled, |dial| {
-                dial.cursor(CursorStyle::ResizeUpDown)
-                    .when(!is_dragging, |dial| {
-                        dial.hover(move |style| style.bg(hover))
-                    })
+                fade.track(dial).cursor(CursorStyle::ResizeUpDown)
             })
             .when(!is_enabled, |dial| {
                 dial.cursor(CursorStyle::OperationNotAllowed)

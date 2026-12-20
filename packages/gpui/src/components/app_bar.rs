@@ -2,7 +2,7 @@ use super::Size;
 use super::button::ButtonVariant;
 use super::icon_button::IconButton;
 use crate::icon_name::IconName;
-use crate::shared::scrollbar;
+use crate::shared::{Fade, scrollbar};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -134,13 +134,20 @@ impl RenderOnce for AppBar {
             .read(cx)
             .clone();
         let back_label = self.back_label.unwrap_or_else(|| cx.text(Text::MobileBack));
-        let colors = &cx.theme().colors;
         let progress = collapse_progress(self.large, -f32::from(scroll.offset().y));
-        let line = if self.large && progress < 1.0 {
-            gpui::transparent_black()
+        let is_hidden = self.large && progress < 1.0;
+        let fade = Fade::keyed(
+            (self.id.clone(), "line"),
+            usize::from(is_hidden),
+            window,
+            cx,
+        );
+        let colors = &cx.theme().colors;
+        let line = fade.color(if is_hidden {
+            [gpui::transparent_black(); 3]
         } else {
-            colors.line
-        };
+            [colors.line; 3]
+        });
         let bar = scrollbar(&scroll, ScrollbarAxis::Vertical, cx);
         let has_body = self.large || !self.children.is_empty();
 

@@ -1,5 +1,6 @@
 use super::code_block::CodeHead;
 use super::field::Field;
+use crate::shared::Fade;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
@@ -445,15 +446,16 @@ impl RenderOnce for CodeEditor {
         });
 
         let focused = state.focus_handle(cx).contains_focused(window, cx);
-        let border = if self.error.is_some() {
-            colors.danger
+        let (look, border) = if self.error.is_some() {
+            (1, colors.danger)
         } else if focused {
-            colors.focus
+            (2, colors.focus)
         } else if !editable {
-            colors.line
+            (3, colors.line)
         } else {
-            colors.line_strong
+            (0, colors.line_strong)
         };
+        let fade = Fade::keyed((self.id.clone(), "fade"), look, window, cx);
         let lines = value.split('\n').count();
         let rows = theme.density.line_height()
             * lines.clamp(self.min_rows, self.max_rows.max(self.min_rows)) as f32
@@ -468,14 +470,16 @@ impl RenderOnce for CodeEditor {
             tokens::SPACE_4 + digits_width(digits, &style, window) + tokens::SPACE_3
         });
         let has_head = self.title.is_some() || self.copy;
-        let editor = div()
+        let editor = fade
+            .track(div().id((self.id.clone(), "box")))
             .flex()
             .flex_col()
             .border_1()
-            .border_color(border)
-            .when(editable && !focused && self.error.is_none(), |field| {
-                field.hover(|style| style.border_color(colors.ink_muted))
-            })
+            .border_color(fade.color(if look == 0 {
+                [border, colors.ink_muted, colors.ink_muted]
+            } else {
+                [border; 3]
+            }))
             .bg(colors.surface)
             .when(has_head, |field| {
                 field.child(

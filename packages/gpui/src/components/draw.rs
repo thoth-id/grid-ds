@@ -60,6 +60,7 @@ pub(super) enum Anchor {
 /// Paints shapes at coordinates in points from the top left corner of a canvas. Every line it
 /// draws on the pixel grid is one device pixel wide and crisp.
 pub(super) struct Pen<'a> {
+    alpha: f32,
     pub(super) window: &'a mut Window,
     pub(super) cx: &'a mut App,
     pub(super) bounds: Bounds<Pixels>,
@@ -67,7 +68,27 @@ pub(super) struct Pen<'a> {
 
 impl<'a> Pen<'a> {
     pub(super) fn new(bounds: Bounds<Pixels>, window: &'a mut Window, cx: &'a mut App) -> Self {
-        Self { window, cx, bounds }
+        Self {
+            alpha: 1.0,
+            window,
+            cx,
+            bounds,
+        }
+    }
+
+    /// Draws what `draw` paints at `alpha` of its opacity, like CSS `opacity` on a group.
+    pub(super) fn faded(&mut self, alpha: f32, draw: impl FnOnce(&mut Self)) {
+        let before = std::mem::replace(&mut self.alpha, alpha);
+
+        draw(self);
+        self.alpha = before;
+    }
+
+    fn tone(&self, color: Hsla) -> Hsla {
+        Hsla {
+            a: color.a * self.alpha,
+            ..color
+        }
     }
 
     pub(super) fn width(&self) -> f32 {
@@ -89,7 +110,7 @@ impl<'a> Pen<'a> {
 
         let bounds = Bounds::new(self.at(x, y), size(px(width), px(height)));
 
-        self.window.paint_quad(fill_quad(bounds, color));
+        self.window.paint_quad(fill_quad(bounds, self.tone(color)));
     }
 
     /// A rectangle with a border drawn inside its edges.
@@ -103,7 +124,7 @@ impl<'a> Pen<'a> {
         color: Hsla,
     ) {
         let bounds = Bounds::new(self.at(x, y), size(px(width), px(height)));
-        let mut quad = outline_quad(bounds, color, BorderStyle::Solid);
+        let mut quad = outline_quad(bounds, self.tone(color), BorderStyle::Solid);
 
         quad.border_widths = px(border).into();
         self.window.paint_quad(quad);
@@ -120,8 +141,16 @@ impl<'a> Pen<'a> {
     ) {
         let bounds = Bounds::new(self.at(x, y), size(px(width), px(height)));
 
+        let shadows: Vec<BoxShadow> = shadows
+            .iter()
+            .map(|shadow| BoxShadow {
+                color: self.tone(shadow.color),
+                ..*shadow
+            })
+            .collect();
+
         self.window
-            .paint_drop_shadows(bounds, Corners::default(), shadows);
+            .paint_drop_shadows(bounds, Corners::default(), &shadows);
     }
 
     /// A 1px horizontal line centered on `y`.
@@ -172,7 +201,7 @@ impl<'a> Pen<'a> {
         }
 
         if let Ok(path) = builder.build() {
-            self.window.paint_path(path, color);
+            self.window.paint_path(path, self.tone(color));
         }
     }
 
@@ -191,7 +220,7 @@ impl<'a> Pen<'a> {
         color: Hsla,
         anchor: Anchor,
     ) -> f32 {
-        let line = self.shape(text, face, color);
+        let line = self.shape(text, face, self.tone(color));
         let width = f32::from(line.width);
         let left = match anchor {
             Anchor::Start => x,

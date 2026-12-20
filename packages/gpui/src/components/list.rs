@@ -1,7 +1,7 @@
 use super::ActionTone;
 use super::icon::Icon;
 use crate::icon_name::IconName;
-use crate::shared::scrollbar;
+use crate::shared::{Fade, scrollbar};
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
@@ -173,6 +173,7 @@ impl RenderOnce for ListRow {
             .use_keyed_state((self.id.clone(), "focus"), cx, |_, cx| cx.focus_handle())
             .read(cx)
             .clone();
+        let fade = Fade::new((self.id.clone(), "fade"), window, cx);
         let theme = cx.theme();
         let (colors, density) = (&theme.colors, theme.density);
         let is_action = self.on_click.is_some() || self.href.is_some();
@@ -219,24 +220,25 @@ impl RenderOnce for ListRow {
             .text_size(density.text_size())
             .line_height(px(20.0))
             .when(is_action, |row| {
-                row.role(if href.is_some() {
-                    Role::Link
-                } else {
-                    Role::Button
-                })
-                .aria_label(self.title.clone())
-                .track_focus(&focus.tab_stop(true))
-                .cursor_pointer()
-                .hover(move |style| style.bg(hover))
-                .on_click(move |event, window, cx| {
-                    if let Some(handler) = &on_click {
-                        handler(event, window, cx);
-                    }
+                fade.track(row)
+                    .role(if href.is_some() {
+                        Role::Link
+                    } else {
+                        Role::Button
+                    })
+                    .aria_label(self.title.clone())
+                    .track_focus(&focus.tab_stop(true))
+                    .cursor_pointer()
+                    .bg(fade.color([colors.bg, hover, hover]))
+                    .on_click(move |event, window, cx| {
+                        if let Some(handler) = &on_click {
+                            handler(event, window, cx);
+                        }
 
-                    if let Some(href) = &href {
-                        cx.open_url(href);
-                    }
-                })
+                        if let Some(href) = &href {
+                            cx.open_url(href);
+                        }
+                    })
             })
             .when(!leading.is_empty(), |row| {
                 row.child(

@@ -14,7 +14,7 @@ use super::{Size, Tone};
 use crate::OpenHandle;
 use crate::core::moments;
 use crate::icon_name::IconName;
-use crate::shared::{focus_ring, scrollbar};
+use crate::shared::{Fade, focus_ring, scrollbar};
 use crate::strings::{ActiveStrings, Language, Strings};
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -726,9 +726,10 @@ fn row(
     let (layer, selected) = (layer.clone(), item.clone());
     let marked = item.id.clone();
     let was_read = item.read;
+    let row_id = (id.clone(), format!("row-{}", item.id));
+    let fade = Fade::new(row_id.clone(), window, cx);
 
-    div()
-        .id((id.clone(), format!("row-{}", item.id)))
+    fade.track(div().id(row_id))
         .role(Role::ListItem)
         .aria_label(name)
         .relative()
@@ -737,8 +738,7 @@ fn row(
         .pl(tokens::SPACE_4)
         .pr(tokens::SPACE_12)
         .py(tokens::SPACE_3)
-        .bg(colors.bg)
-        .hover(|style| style.bg(colors.surface_hover))
+        .bg(fade.color([colors.bg, colors.surface_hover, colors.surface_hover]))
         .cursor_pointer()
         .track_focus(&focus.tab_stop(position == 0))
         .on_click(move |_, window, cx| {

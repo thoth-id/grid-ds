@@ -9,7 +9,7 @@ use crate::core::schedule::{
 };
 use crate::density::Density;
 use crate::icon_name::IconName;
-use crate::shared::{focus_ring, raised_ring, tabular};
+use crate::shared::{Fade, focus_ring, raised_ring, tabular};
 use crate::strings::{ActiveStrings, Language};
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -43,9 +43,11 @@ pub(crate) fn chip(
     content: ChipContent,
     focus: &FocusHandle,
     tab_stop: bool,
-    window: &Window,
-    cx: &App,
+    window: &mut Window,
+    cx: &mut App,
 ) -> Stateful<Div> {
+    let id: ElementId = id.into();
+    let fade = Fade::new(id.clone(), window, cx);
     let theme = cx.theme();
     let colors = &theme.colors;
     let size = theme.density.text_size();
@@ -76,8 +78,10 @@ pub(crate) fn chip(
     let is_neutral = !matches!(tone, Tone::Warning | Tone::Danger);
     let shows_focus = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
 
-    div()
-        .id(id)
+    let rest = fill;
+    let hover = if is_neutral { hover } else { rest };
+
+    fade.track(div().id(id))
         .role(Role::Button)
         .aria_label(label)
         .track_focus(&focus.clone().tab_stop(tab_stop))
@@ -95,13 +99,12 @@ pub(crate) fn chip(
         })
         .border_1()
         .border_color(border)
-        .bg(fill)
+        .bg(fade.color([rest, hover, hover]))
         .text_color(text)
         .font_family(tokens::FONT_SANS)
         .text_size(size - px(2.0))
         .line_height(px(16.0))
         .cursor_pointer()
-        .when(is_neutral, |chip| chip.hover(move |style| style.bg(hover)))
         .when_some(icon, |chip, icon| {
             chip.child(
                 div()

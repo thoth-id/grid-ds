@@ -40,6 +40,8 @@ fn open<'a>(
 ) -> (Entity<View>, &'a mut VisualTestContext) {
     cx.update(|cx| {
         grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
+        // The area is measured on its first frame, before the panel has finished entering.
+        cx.set_reduce_motion(true);
     });
     let handle = cx.update(OpenHandle::new);
     let (view, cx) = cx.add_window_view(|_, _| View {

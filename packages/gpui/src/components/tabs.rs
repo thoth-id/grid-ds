@@ -1,10 +1,10 @@
 use crate::roving::{Arrows, Roving};
-use crate::shared::focus_ring;
+use crate::shared::{Fade, Tint, focus_ring};
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
     AnyElement, App, CursorStyle, ElementId, FontWeight, IntoElement, RenderOnce, Role,
-    SharedString, Window, div, prelude::*, px,
+    SharedString, Window, div, prelude::*, px, transparent_black,
 };
 use std::rc::Rc;
 
@@ -111,7 +111,7 @@ impl RenderOnce for Tabs {
         let values: Vec<SharedString> = self.items.iter().map(|item| item.value.clone()).collect();
         let on_arrow = self.on_value_change.clone();
         let chosen = self.value.clone();
-        let theme = cx.theme();
+        let theme = cx.theme().clone();
         let (colors, density) = (&theme.colors, theme.density);
         let (ink, muted) = (colors.ink, colors.ink_muted);
         let mut panel = None;
@@ -133,8 +133,18 @@ impl RenderOnce for Tabs {
                     panel = item.content;
                 }
 
-                div()
-                    .id((self.id.clone(), index.to_string()))
+                let tab_id = (self.id.clone(), index.to_string());
+                let fade = Fade::keyed(tab_id.clone(), usize::from(is_on), window, cx);
+                let rest = Tint {
+                    background: transparent_black(),
+                    border: if is_on { ink } else { transparent_black() },
+                    text: if is_on { ink } else { muted },
+                };
+                let hover = Tint { text: ink, ..rest };
+                let shown = fade.shown([rest, hover, hover]);
+
+                let tab = div()
+                    .id(tab_id)
                     .role(Role::Tab)
                     .aria_selected(is_on)
                     .aria_label(item.label.clone())
@@ -144,16 +154,15 @@ impl RenderOnce for Tabs {
                     .items_center()
                     .h(density.control_height())
                     .px(density.control_padding())
-                    .text_color(if is_on { ink } else { muted })
                     .font_family(tokens::FONT_SANS)
                     .font_weight(FontWeight::MEDIUM)
                     .text_size(density.text_size())
                     .line_height(density.text_size())
                     .whitespace_nowrap()
                     .when(!item.disabled, |tab| {
-                        tab.track_focus(&focus)
+                        fade.track(tab)
+                            .track_focus(&focus)
                             .cursor_pointer()
-                            .when(!is_on, |tab| tab.hover(move |style| style.text_color(ink)))
                             .on_click(move |_, window, cx| {
                                 if let Some(handler) = &on_change {
                                     handler(&value, window, cx);
@@ -174,7 +183,7 @@ impl RenderOnce for Tabs {
                             .line_height(px(12.0))
                             .child(count.to_string())
                     }))
-                    .when(is_on, |tab| {
+                    .when(shown.border.a > 0.0, |tab| {
                         tab.child(
                             div()
                                 .absolute()
@@ -182,7 +191,7 @@ impl RenderOnce for Tabs {
                                 .right_0()
                                 .bottom_0()
                                 .h(px(2.0))
-                                .bg(ink),
+                                .bg(shown.border),
                         )
                     })
                     .when(shows_focus, |tab| {
@@ -193,7 +202,11 @@ impl RenderOnce for Tabs {
                                 .border_2()
                                 .border_color(colors.focus),
                         )
-                    })
+                    });
+
+                tab.bg(shown.background)
+                    .border_color(shown.border)
+                    .text_color(shown.text)
             })
             .collect();
         let shows_panel_focus =

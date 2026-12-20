@@ -1,13 +1,13 @@
 use super::icon::Icon;
 use crate::core::lists::{TreeLike, TreeRow, tree_flat};
 use crate::icon_name::IconName;
-use crate::shared::scrollbar;
+use crate::shared::{Fade, Tint, scrollbar};
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
     AnyElement, App, CursorStyle, ElementId, FontWeight, IntoElement, MouseButton, Pixels,
     RenderOnce, Role, ScrollStrategy, SharedString, UniformListScrollHandle, Window, div,
-    prelude::*, px, uniform_list,
+    prelude::*, px, transparent_black, uniform_list,
 };
 use gpui_base::ScrollbarAxis;
 use std::rc::Rc;
@@ -505,37 +505,59 @@ impl RenderOnce for Tree {
         let list_height = self
             .max_height
             .map_or(content_height, |max| content_height.min(max));
-        let items =
-            {
-                let rows = rows.clone();
-                let (state, focus, selected) = (state.clone(), focus.clone(), selected.clone());
-                let (toggle, pick) = (toggle.clone(), pick.clone());
-                let id = self.id.clone();
-                let render_label = self.render_label.clone();
+        let items = {
+            let rows = rows.clone();
+            let (state, focus, selected) = (state.clone(), focus.clone(), selected.clone());
+            let (toggle, pick) = (toggle.clone(), pick.clone());
+            let id = self.id.clone();
+            let render_label = self.render_label.clone();
 
-                uniform_list((id.clone(), "rows"), count, move |range, window, cx| {
-                    let theme = cx.theme().clone();
-                    let colors = &theme.colors;
-                    let density = theme.density;
+            uniform_list((id.clone(), "rows"), count, move |range, window, cx| {
+                let theme = cx.theme().clone();
+                let colors = &theme.colors;
+                let density = theme.density;
 
-                    range
-                        .map(|index| {
-                            let row = &rows[index];
-                            let is_selected = selected.as_ref() == Some(&row.id);
-                            let (is_current, is_focused) = (index == current, tree_is_focused);
-                            let (state, focus, toggle, pick) =
-                                (state.clone(), focus.clone(), toggle.clone(), pick.clone());
-                            let (row_id, disabled, folder, open) =
-                                (row.id.clone(), row.disabled, row.folder, row.open);
-                            let caret_state = (
-                                state.clone(),
-                                focus.clone(),
-                                toggle.clone(),
-                                row.id.clone(),
-                                row.open,
-                            );
-                            let hover = colors.surface_hover;
+                range
+                    .map(|index| {
+                        let row = &rows[index];
+                        let is_selected = selected.as_ref() == Some(&row.id);
+                        let (is_current, is_focused) = (index == current, tree_is_focused);
+                        let (state, focus, toggle, pick) =
+                            (state.clone(), focus.clone(), toggle.clone(), pick.clone());
+                        let (row_id, disabled, folder, open) =
+                            (row.id.clone(), row.disabled, row.folder, row.open);
+                        let caret_state = (
+                            state.clone(),
+                            focus.clone(),
+                            toggle.clone(),
+                            row.id.clone(),
+                            row.open,
+                        );
+                        let fade = Fade::new((id.clone(), format!("fade-{row_id}")), window, cx);
+                        let text = if disabled {
+                            colors.ink_subtle
+                        } else {
+                            colors.ink
+                        };
+                        let rest = Tint {
+                            background: if is_selected {
+                                colors.surface_pressed
+                            } else {
+                                transparent_black()
+                            },
+                            border: transparent_black(),
+                            text,
+                        };
+                        let hovered = if is_selected || disabled {
+                            rest
+                        } else {
+                            Tint {
+                                background: colors.surface_hover,
+                                ..rest
+                            }
+                        };
 
+                        let item =
                             div()
                                 .id((id.clone(), index.to_string()))
                                 .role(Role::TreeItem)
@@ -557,23 +579,11 @@ impl RenderOnce for Tree {
                                 .text_size(density.text_size())
                                 .line_height(px(20.0))
                                 .font_family(tokens::FONT_SANS)
-                                .text_color(if disabled {
-                                    colors.ink_subtle
-                                } else {
-                                    colors.ink
-                                })
-                                .when(is_selected, |item| {
-                                    item.bg(colors.surface_pressed)
-                                        .font_weight(FontWeight::MEDIUM)
-                                })
+                                .when(is_selected, |item| item.font_weight(FontWeight::MEDIUM))
                                 .when(disabled, |item| {
                                     item.cursor(CursorStyle::OperationNotAllowed)
                                 })
-                                .when(!disabled, |item| {
-                                    item.cursor_pointer().when(!is_selected, |item| {
-                                        item.hover(move |style| style.bg(hover))
-                                    })
-                                })
+                                .when(!disabled, |item| fade.track(item).cursor_pointer())
                                 .on_click(move |_, window, cx| {
                                     focus.focus(window, cx);
                                     state.update(cx, |state, cx| {
@@ -650,15 +660,16 @@ impl RenderOnce for Tree {
                                             .border_2()
                                             .border_color(colors.focus),
                                     )
-                                })
-                                .into_any_element()
-                        })
-                        .collect::<Vec<AnyElement>>()
-                })
-                .track_scroll(&scroll)
-                .w_full()
-                .h(list_height)
-            };
+                                });
+
+                        fade.tint(item, [rest, hovered, hovered]).into_any_element()
+                    })
+                    .collect::<Vec<AnyElement>>()
+            })
+            .track_scroll(&scroll)
+            .w_full()
+            .h(list_height)
+        };
         let bar = scrollbar(&scroll, ScrollbarAxis::Vertical, cx);
 
         div()

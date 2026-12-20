@@ -1,6 +1,8 @@
 use super::Tone;
 use super::badge::Badge;
-use super::sortable::{Grab, drag_scroll, follow, ghost, grip, scroll_by, slot_marker};
+use super::sortable::{
+    Grab, drag_scroll, follow, ghost, grip, grip_handle, scroll_by, slot_marker,
+};
 use crate::core::lists::{CardSlot, KanbanDrag, kanban_view};
 use crate::icon_name::IconName;
 use crate::shared::{focus_ring, tabular};
@@ -755,20 +757,24 @@ impl<T: Clone + 'static> RenderOnce for Kanban<T> {
                         };
                         let handle_part: Option<AnyElement> = self.handle.then(|| {
                             let focus = focus.clone();
-                            let mut part = grip(IconName::DragIndicator, cx)
-                                .id((self.id.clone(), format!("grip-{key}")))
-                                .role(Role::Button)
-                                .aria_label(
-                                    cx.text_with(Text::KanbanMove, &[("name", &name.to_string())]),
-                                )
-                                .aria_description(cx.text(Text::KanbanHelp))
-                                .when(available, |part| {
-                                    part.track_focus(&focus.tab_stop(true))
-                                        .cursor(CursorStyle::OpenHand)
-                                        .on_mouse_down(MouseButton::Left, press.clone())
-                                        .on_key_down(on_key.clone())
-                                })
-                                .relative();
+                            let mut part = grip_handle(
+                                IconName::DragIndicator,
+                                (self.id.clone(), format!("grip-{key}")),
+                                window,
+                                cx,
+                            )
+                            .role(Role::Button)
+                            .aria_label(
+                                cx.text_with(Text::KanbanMove, &[("name", &name.to_string())]),
+                            )
+                            .aria_description(cx.text(Text::KanbanHelp))
+                            .when(available, |part| {
+                                part.track_focus(&focus.tab_stop(true))
+                                    .cursor(CursorStyle::OpenHand)
+                                    .on_mouse_down(MouseButton::Left, press.clone())
+                                    .on_key_down(on_key.clone())
+                            })
+                            .relative();
 
                             if shows_focus {
                                 part = part.child(focus_ring(px(-3.0), cx));

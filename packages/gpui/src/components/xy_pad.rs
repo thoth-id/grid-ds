@@ -2,6 +2,7 @@ use super::draw::Pen;
 use super::pan::PanNames;
 use super::pointer::{Gesture, PointerHandler, Touch, bounds_slot, follow, memo, shows_focus};
 use crate::core::audio::{clamp, snap};
+use crate::shared::Glow;
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -231,13 +232,16 @@ impl RenderOnce for XyPad {
             (colors.bg, colors.surface_hover, colors.ink, colors.focus);
         let (line, line_strong) = (colors.line, colors.line_strong);
         let paint_slot = slot.clone();
+        let glow = memo::<Glow>((self.id.clone(), "glow"), window, cx);
         let face = canvas(
             move |bounds, window, _| {
                 paint_slot.set(bounds);
                 window.insert_hitbox(bounds, HitboxBehavior::Normal)
             },
             move |bounds, hitbox, window, cx| {
-                let is_hovered = hitbox.is_hovered(window);
+                let cap =
+                    glow.borrow_mut()
+                        .colour(hitbox.is_hovered(window), idle, hover, window, cx);
                 let mut pen = Pen::new(bounds, window, cx);
                 let (width, height) = (pen.width(), pen.height());
                 let (x, y) = (frac_x * width, (1.0 - frac_y) * height);
@@ -246,13 +250,7 @@ impl RenderOnce for XyPad {
                 pen.hline(0.0, width, (height / 2.0).round(), line);
                 pen.hline(0.0, width, y, line_strong);
                 pen.vline(x, 0.0, height, line_strong);
-                pen.fill(
-                    x - 6.0,
-                    y - 6.0,
-                    12.0,
-                    12.0,
-                    if is_hovered { hover } else { idle },
-                );
+                pen.fill(x - 6.0, y - 6.0, 12.0, 12.0, cap);
                 pen.frame(x - 6.0, y - 6.0, 12.0, 12.0, 1.0, ink);
                 pen.fill(x - 2.0, y - 2.0, 4.0, 4.0, ink);
 

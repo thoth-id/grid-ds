@@ -2,6 +2,7 @@ use super::icon::Icon;
 use super::pointer::bounds_slot;
 use crate::icon_name::IconName;
 use crate::roving::{Arrows, Roving};
+use crate::shared::Fade;
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -125,6 +126,7 @@ impl RenderOnce for Pad {
                 .clone()
                 .tab_stop(!self.disabled),
         };
+        let fade = Fade::keyed(self.id.clone(), usize::from(self.selected), window, cx);
         let theme = cx.theme();
         let (colors, density) = (theme.colors.clone(), theme.density);
         let is_enabled = !self.disabled;
@@ -198,10 +200,13 @@ impl RenderOnce for Pad {
             .text_size(text_size)
             .line_height(px(20.0))
             .when(is_enabled, |button| {
-                button
+                fade.track(button)
                     .cursor(CursorStyle::PointingHand)
-                    .hover(move |style| style.bg(if self.selected { pressed } else { hover }))
-                    .active(move |style| style.bg(pressed))
+                    .bg(fade.color(if self.selected {
+                        [pressed; 3]
+                    } else {
+                        [gpui::transparent_black(), hover, pressed]
+                    }))
                     .on_mouse_down(MouseButton::Left, {
                         let focus = focus.clone();
 

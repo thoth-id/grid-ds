@@ -1,10 +1,11 @@
 use super::menu::{MenuItem, MenuPanel, Start};
 use super::popup::Popup;
+use crate::shared::{Fade, Tint};
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
     App, ElementId, Entity, FocusHandle, FontWeight, IntoElement, RenderOnce, Role, SharedString,
-    Window, div, prelude::*, px,
+    Window, div, prelude::*, px, transparent_black,
 };
 use std::rc::Rc;
 
@@ -252,6 +253,20 @@ impl RenderOnce for Menubar {
                 let press = bar.clone();
                 let hover = bar.clone();
                 let keys = bar.clone();
+                let fade = Fade::new((self.id.clone(), format!("fade-{index}")), window, cx);
+                let rest = Tint {
+                    background: if is_open {
+                        colors.surface_pressed
+                    } else {
+                        colors.bg
+                    },
+                    border: transparent_black(),
+                    text: colors.ink,
+                };
+                let hovered = Tint {
+                    background: colors.surface_hover,
+                    ..rest
+                };
                 let trigger = div()
                     .id((self.id.clone(), format!("name-{index}")))
                     .role(Role::MenuItem)
@@ -263,13 +278,6 @@ impl RenderOnce for Menubar {
                     .items_center()
                     .h(density.control_height())
                     .px(density.control_padding())
-                    .bg(if is_open {
-                        colors.surface_pressed
-                    } else {
-                        colors.bg
-                    })
-                    .hover(|style| style.bg(colors.surface_hover))
-                    .text_color(colors.ink)
                     .font_family(tokens::FONT_SANS)
                     .font_weight(FontWeight::MEDIUM)
                     .text_size(density.text_size())
@@ -282,13 +290,6 @@ impl RenderOnce for Menubar {
                         press.set_open(next, Start::None, window, cx);
                         if next.is_none() {
                             press.focus_trigger(index, window, cx);
-                        }
-                    })
-                    .on_hover(move |hovered, window, cx| {
-                        let other = hover.open_index(cx).is_some_and(|open| open != index);
-
-                        if *hovered && other {
-                            hover.set_open(Some(index), Start::None, window, cx);
                         }
                     })
                     .on_key_down(move |event, window, cx| {
@@ -311,6 +312,14 @@ impl RenderOnce for Menubar {
                                 .border_color(colors.focus),
                         )
                     });
+                let trigger = fade.track_with(trigger, move |hovered, window, cx| {
+                    let other = hover.open_index(cx).is_some_and(|open| open != index);
+
+                    if hovered && other {
+                        hover.set_open(Some(index), Start::None, window, cx);
+                    }
+                });
+                let trigger = fade.tint(trigger, [rest, hovered, hovered]);
 
                 let mut cell = Popup::new((self.id.clone(), format!("menu-{index}")), trigger)
                     .anchor(gpui::Anchor::TopLeft)

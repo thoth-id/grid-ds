@@ -2,7 +2,7 @@ use super::draw::{Anchor, Face, Pen};
 use super::orientation::Orientation;
 use super::pointer::{memo, shows_focus};
 use crate::core::audio::{PeakMark, PeakTracker, clamp, db_text, fixed};
-use crate::shared::focus_ring;
+use crate::shared::{Fade, focus_ring};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -542,16 +542,25 @@ impl RenderOnce for Meter {
         let (idle, hover, on) = (colors.surface_pressed, colors.line_strong, colors.danger);
         let on_reset = self.on_clip_reset;
         let shows = shows_focus(&focus, true, window, cx);
-        let lamp = div()
-            .id((self.id.clone(), "clip"))
+        let fade = Fade::keyed(
+            (self.id.clone(), "clip-fade"),
+            usize::from(is_clipped),
+            window,
+            cx,
+        );
+        let lamp = fade
+            .track(div().id((self.id.clone(), "clip")))
             .role(Role::Button)
             .aria_label(lamp_label)
             .relative()
             .flex_none()
             .track_focus(&focus.tab_stop(true))
             .cursor(CursorStyle::PointingHand)
-            .bg(if is_clipped { on } else { idle })
-            .when(!is_clipped, |lamp| lamp.hover(move |style| style.bg(hover)))
+            .bg(fade.color(if is_clipped {
+                [on; 3]
+            } else {
+                [idle, hover, hover]
+            }))
             .when(is_vertical, |lamp| lamp.h(px(6.0)).w(px(width)))
             .when(!is_vertical, |lamp| lamp.w(px(6.0)).h(px(height)))
             .on_click(move |_, window, cx| {

@@ -2,6 +2,7 @@ use super::Size;
 use super::icon::Icon;
 use crate::icon_name::IconName;
 use crate::roving::{Arrows, Roving};
+use crate::shared::{Fade, Tint};
 use crate::theme::ActiveTheme;
 use crate::tokens::{self, Colors};
 use gpui::{
@@ -183,6 +184,12 @@ impl RenderOnce for TilePicker {
             let on_change = self.on_value_change.clone();
             let value = item.value.clone();
             let current = self.value.clone();
+            let fade = Fade::keyed(
+                (self.id.clone(), format!("fade-{}", item.value)),
+                usize::from(is_checked),
+                window,
+                cx,
+            );
             let look = Look {
                 aspect: self.aspect,
                 colors,
@@ -221,6 +228,7 @@ impl RenderOnce for TilePicker {
                         }),
                     item,
                     look,
+                    &fade,
                     cx,
                 )
                 .into_any_element()
@@ -240,6 +248,7 @@ impl RenderOnce for TilePicker {
                         }),
                     item,
                     look,
+                    &fade,
                     cx,
                 )
                 .into_any_element()
@@ -297,14 +306,35 @@ struct Look<'a> {
 
 /// One joined cell. Its right and bottom borders are the lines of the grid, and the outline of a
 /// chosen or focused tile is drawn over them.
-fn tile<E>(root: E, item: TileItem, look: Look, cx: &App) -> E
+fn tile<E>(root: E, item: TileItem, look: Look, fade: &Fade, cx: &App) -> E
 where
     E: Styled + InteractiveElement + StatefulInteractiveElement + ParentElement + IntoElement,
 {
     let colors = look.colors;
-    let hover = colors.surface_hover;
     let density = cx.theme().density;
     let is_on_filled = look.is_icon_only && look.is_checked;
+    let rest = Tint {
+        background: if is_on_filled {
+            colors.primary
+        } else {
+            colors.bg
+        },
+        border: colors.line_strong,
+        text: if is_on_filled {
+            colors.on_primary
+        } else {
+            colors.ink
+        },
+    };
+    let hover = Tint {
+        background: if is_on_filled || item.disabled {
+            rest.background
+        } else {
+            colors.surface_hover
+        },
+        ..rest
+    };
+    let shown = fade.shown([rest, hover, hover]);
     let picture = match item.picture {
         Some(Picture::Icon(icon)) => Some(
             div()
@@ -334,25 +364,13 @@ where
         .min_w_0()
         .border_r_1()
         .border_b_1()
-        .border_color(colors.line_strong)
-        .text_color(if is_on_filled {
-            colors.on_primary
-        } else {
-            colors.ink
-        })
-        .bg(if is_on_filled {
-            colors.primary
-        } else {
-            colors.bg
-        })
+        .border_color(shown.border)
+        .text_color(shown.text)
+        .bg(shown.background)
         .font_family(tokens::FONT_SANS)
         .text_size(density.text_size())
         .line_height(px(20.0))
-        .when(!item.disabled, |tile| {
-            tile.cursor_pointer().when(!is_on_filled, |tile| {
-                tile.hover(move |style| style.bg(hover))
-            })
-        })
+        .when(!item.disabled, |tile| fade.track(tile).cursor_pointer())
         .when(item.disabled, |tile| {
             tile.opacity(0.45).cursor(CursorStyle::OperationNotAllowed)
         })

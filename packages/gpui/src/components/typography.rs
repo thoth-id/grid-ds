@@ -1,4 +1,4 @@
-use crate::shared::focus_ring;
+use crate::shared::{Fade, focus_ring};
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
@@ -49,23 +49,21 @@ impl RenderOnce for Link {
             .use_keyed_state(self.id.clone(), cx, |_, cx| cx.focus_handle())
             .read(cx)
             .clone();
+        let fade = Fade::new((self.id.clone(), "fade"), window, cx);
         let colors = cx.theme().colors.clone();
         let interactive = self.href.is_some() || self.on_click.is_some();
         let shows_focus =
             interactive && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
         let (href, on_click) = (self.href, self.on_click);
 
-        div()
-            .id(self.id)
+        fade.track(div().id(self.id))
             .role(Role::Link)
             .aria_label(self.text.clone())
             .relative()
             .flex_none()
             .text_color(colors.ink)
             .underline()
-            .text_decoration_color(colors.line_strong)
-            // A hover style replaces the whole underline, so it needs its own thickness.
-            .hover(|style| style.underline().text_decoration_color(colors.ink))
+            .text_decoration_color(fade.color([colors.line_strong, colors.ink, colors.ink]))
             .when(interactive, |link| {
                 link.track_focus(&focus.tab_stop(true))
                     .cursor_pointer()

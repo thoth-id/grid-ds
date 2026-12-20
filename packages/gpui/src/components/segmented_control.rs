@@ -1,5 +1,5 @@
 use crate::roving::{Arrows, Roving};
-use crate::shared::{focus_ring, raised, raised_ring};
+use crate::shared::{Fade, Tint, focus_ring, raised, raised_ring};
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
@@ -92,7 +92,7 @@ impl RenderOnce for SegmentedControl {
         let values: Vec<SharedString> = self.items.iter().map(|item| item.value.clone()).collect();
         let on_arrow = self.on_value_change.clone();
         let chosen = self.value.clone();
-        let theme = cx.theme();
+        let theme = cx.theme().clone();
         let (colors, density) = (&theme.colors, theme.density);
         let (hover, muted, ink) = (colors.surface_hover, colors.ink_muted, colors.ink);
 
@@ -109,7 +109,29 @@ impl RenderOnce for SegmentedControl {
                 let on_change = self.on_value_change.clone();
                 let value = item.value.clone();
 
-                Radio::new((self.id.clone(), index.to_string()))
+                let segment_id = (self.id.clone(), index.to_string());
+                let fade = Fade::keyed(segment_id.clone(), usize::from(is_on), window, cx);
+                let rest = Tint {
+                    background: if is_on { colors.primary } else { colors.bg },
+                    border: if is_on {
+                        colors.primary
+                    } else {
+                        colors.line_strong
+                    },
+                    text: if is_on { colors.on_primary } else { muted },
+                };
+                let hovered = if is_on {
+                    rest
+                } else {
+                    Tint {
+                        background: hover,
+                        text: ink,
+                        ..rest
+                    }
+                };
+                let shown = fade.shown([rest, hovered, hovered]);
+
+                let segment = Radio::new(segment_id)
                     .checked(is_on)
                     .disabled(item.disabled)
                     .track_focus(&focus)
@@ -130,42 +152,37 @@ impl RenderOnce for SegmentedControl {
                     .px(density.control_padding())
                     .when(index > 0, |segment| segment.ml(px(-1.0)))
                     .border_1()
-                    .border_color(if is_on {
-                        colors.primary
-                    } else {
-                        colors.line_strong
-                    })
-                    .bg(if is_on { colors.primary } else { colors.bg })
-                    .text_color(if is_on { colors.on_primary } else { muted })
                     .font_family(tokens::FONT_SANS)
                     .font_weight(FontWeight::MEDIUM)
                     .text_size(density.text_size())
                     .line_height(density.text_size())
                     .whitespace_nowrap()
-                    .when(!item.disabled && !is_on, |segment| {
-                        segment
-                            .hover(move |style| style.bg(hover).text_color(ink))
-                            .cursor_pointer()
+                    .when(!item.disabled, |segment| {
+                        fade.track(segment).cursor_pointer()
                     })
-                    .when(!item.disabled && is_on, |segment| segment.cursor_pointer())
                     .when(item.disabled, |segment| {
                         segment
                             .opacity(0.45)
                             .cursor(CursorStyle::OperationNotAllowed)
                     })
                     .child(item.label)
-                    .when(is_on, |segment| {
+                    .when(is_on || shown.border != rest.border, |segment| {
                         segment.child(raised(
                             div()
                                 .absolute()
                                 .inset(px(-1.0))
                                 .border_1()
-                                .border_color(colors.primary),
+                                .border_color(shown.border),
                         ))
                     })
                     .when(shows_focus, |segment| {
                         segment.child(raised_ring(focus_ring(px(1.0), cx)))
-                    })
+                    });
+
+                segment
+                    .bg(shown.background)
+                    .border_color(shown.border)
+                    .text_color(shown.text)
             })
             .collect();
 

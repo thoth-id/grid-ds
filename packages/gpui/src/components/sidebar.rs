@@ -1,14 +1,14 @@
 use super::icon::Icon;
 use super::typography::Shortcut;
 use crate::icon_name::IconName;
-use crate::shared::scrollbar;
+use crate::shared::{Fade, Tint, scrollbar};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
     AnyElement, App, ClickEvent, ElementId, FontWeight, IntoElement, ParentElement, RenderOnce,
-    Role, ScrollHandle, SharedString, Window, div, prelude::*, px,
+    Role, ScrollHandle, SharedString, Window, div, prelude::*, px, transparent_black,
 };
 use gpui_base::ScrollbarAxis;
 use std::rc::Rc;
@@ -88,14 +88,33 @@ impl RenderOnce for SidebarItem {
             .use_keyed_state(self.id.clone(), cx, |_, cx| cx.focus_handle())
             .read(cx)
             .clone();
+        let fade = Fade::new(self.id.clone(), window, cx);
         let theme = cx.theme();
         let (colors, density) = (&theme.colors, theme.density);
         let (ink, hover, pressed) = (colors.ink, colors.surface_hover, colors.surface_pressed);
+        let rest = Tint {
+            background: if self.active {
+                pressed
+            } else {
+                transparent_black()
+            },
+            border: transparent_black(),
+            text: if self.active { ink } else { colors.ink_muted },
+        };
+        let hovered = if self.active {
+            rest
+        } else {
+            Tint {
+                background: hover,
+                text: ink,
+                ..rest
+            }
+        };
         let shows_focus = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
         let (href, on_click) = (self.href.clone(), self.on_click);
         let is_link = href.is_some();
 
-        div()
+        let item = div()
             .id(self.id)
             .role(if is_link { Role::Link } else { Role::Button })
             .aria_label(self.label.clone())
@@ -108,13 +127,7 @@ impl RenderOnce for SidebarItem {
             .flex_none()
             .h(density.control_height())
             .px(tokens::SPACE_4)
-            .text_color(if self.active { ink } else { colors.ink_muted })
-            .when(self.active, |item| {
-                item.bg(pressed).font_weight(FontWeight::MEDIUM)
-            })
-            .when(!self.active, |item| {
-                item.hover(move |style| style.bg(hover).text_color(ink))
-            })
+            .when(self.active, |item| item.font_weight(FontWeight::MEDIUM))
             .font_family(tokens::FONT_SANS)
             .text_size(density.text_size())
             .line_height(density.text_size())
@@ -162,7 +175,9 @@ impl RenderOnce for SidebarItem {
                         .border_2()
                         .border_color(colors.focus),
                 )
-            })
+            });
+
+        fade.tint(fade.track(item), [rest, hovered, hovered])
     }
 }
 

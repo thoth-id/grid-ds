@@ -1,13 +1,14 @@
 use super::icon::Icon;
 use crate::icon_name::IconName;
 use crate::roving::{Arrows, Roving};
+use crate::shared::{Fade, Tint};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
     App, ClickEvent, CursorStyle, ElementId, FontWeight, IntoElement, RenderOnce, Role,
-    SharedString, Window, div, prelude::*, px,
+    SharedString, Window, div, prelude::*, px, transparent_black,
 };
 use std::rc::Rc;
 
@@ -153,7 +154,7 @@ impl RenderOnce for TabBar {
         let label = self
             .label
             .unwrap_or_else(|| cx.text(Text::MobileTabbarLabel));
-        let colors = &cx.theme().colors;
+        let colors = cx.theme().colors.clone();
         let (ink, muted, hover, pressed) = (
             colors.ink,
             colors.ink_muted,
@@ -181,8 +182,15 @@ impl RenderOnce for TabBar {
                 let value = item.value.clone();
                 let (href, on_click) = (item.href.clone(), item.on_click.clone());
 
-                div()
-                    .id((self.id.clone(), index.to_string()))
+                let tab_id = (self.id.clone(), index.to_string());
+                let fade = Fade::keyed(tab_id.clone(), usize::from(is_on), window, cx);
+                let rest = Tint {
+                    background: transparent_black(),
+                    border: transparent_black(),
+                    text: if is_on { ink } else { muted },
+                };
+                let tab = div()
+                    .id(tab_id)
                     .role(if item.href.is_some() {
                         Role::Link
                     } else {
@@ -201,15 +209,13 @@ impl RenderOnce for TabBar {
                     .min_h(px(56.0))
                     .px(tokens::SPACE_1)
                     .py(tokens::SPACE_2)
-                    .text_color(if is_on { ink } else { muted })
                     .font_family(tokens::FONT_SANS)
                     .text_size(px(12.0))
                     .line_height(px(16.0))
                     .when(!item.disabled, |tab| {
-                        tab.track_focus(&focus)
+                        fade.track(tab)
+                            .track_focus(&focus)
                             .cursor_pointer()
-                            .hover(move |style| style.bg(hover))
-                            .active(move |style| style.bg(pressed))
                             .on_click(move |event, window, cx| {
                                 if let Some(handler) = &on_change {
                                     handler(&value, window, cx);
@@ -225,8 +231,7 @@ impl RenderOnce for TabBar {
                             })
                     })
                     .when(item.disabled, |tab| {
-                        tab.text_color(colors.ink_subtle)
-                            .cursor(CursorStyle::OperationNotAllowed)
+                        tab.cursor(CursorStyle::OperationNotAllowed)
                     })
                     .child(
                         div()
@@ -267,7 +272,26 @@ impl RenderOnce for TabBar {
                                 .border_2()
                                 .border_color(colors.focus),
                         )
-                    })
+                    });
+
+                if item.disabled {
+                    return tab.text_color(colors.ink_subtle);
+                }
+
+                fade.tint(
+                    tab,
+                    [
+                        rest,
+                        Tint {
+                            background: hover,
+                            ..rest
+                        },
+                        Tint {
+                            background: pressed,
+                            ..rest
+                        },
+                    ],
+                )
             })
             .collect();
 

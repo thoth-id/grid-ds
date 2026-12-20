@@ -535,15 +535,17 @@ impl Chart {
                 .collect();
             let title = (self.format_x)(self.xs[index], true);
 
-            paint_tip(
-                pen,
-                colors,
-                appearance,
-                &title,
-                &rows,
-                Mark::Line,
-                (plot_x(self.xs[index]), top),
-            );
+            pen.faded(active.alpha, |pen| {
+                paint_tip(
+                    pen,
+                    colors,
+                    appearance,
+                    &title,
+                    &rows,
+                    Mark::Line,
+                    (plot_x(self.xs[index]), top),
+                );
+            });
         }
 
         let spans: Vec<(f32, f32)> = (0..count).map(column).collect();

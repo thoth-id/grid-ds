@@ -3,11 +3,12 @@ use super::field::Field;
 use super::icon::Icon;
 use super::input_number::NumberRules;
 use super::input_otp::OtpRules;
+use super::pointer::memo;
 use crate::core::brazil;
 use crate::core::masks::{self, MaskDefinition};
 use crate::core::numbers::Parsed;
 use crate::icon_name::IconName;
-use crate::shared::{focus_ring, raised, raised_ring, tabular};
+use crate::shared::{Fade, Glow, focus_ring, raised, raised_ring, tabular};
 use crate::strings::ActiveStrings;
 use crate::theme::ActiveTheme;
 use crate::tokens::{self, Colors};
@@ -899,6 +900,16 @@ impl Chrome {
         };
         let ring = if invalid { colors.danger } else { colors.focus };
         let filled = disabled || locked;
+        let fade = Fade::keyed(
+            (id.clone(), "fade"),
+            usize::from(focused || filled),
+            window,
+            cx,
+        );
+        let ring_glow = memo::<Glow>((id.clone(), "ring"), window, cx);
+        let ring_fill = ring_glow
+            .borrow_mut()
+            .colour(focused, ring.opacity(0.0), ring, window, cx);
 
         let cell = div()
             .relative()
@@ -921,17 +932,17 @@ impl Chrome {
                 })
             })
             .child(body)
-            .when(focused, |cell| {
+            .when(ring_fill.a > 0.0, |cell| {
                 cell.child(raised_ring(
                     div()
                         .absolute()
                         .inset(px(-1.0))
                         .border_2()
-                        .border_color(ring),
+                        .border_color(ring_fill),
                 ))
             });
-        let row = div()
-            .id(id)
+        let row = fade
+            .track(div().id(id))
             .relative()
             .flex()
             .w_full()
@@ -941,7 +952,11 @@ impl Chrome {
                 (None, false) => row.h(metrics.height),
             })
             .border_1()
-            .border_color(border)
+            .border_color(fade.color(if focused || filled {
+                [border; 3]
+            } else {
+                [border, colors.ink_muted, colors.ink_muted]
+            }))
             .bg(colors.bg)
             .text_color(if disabled {
                 colors.ink_subtle
@@ -958,9 +973,6 @@ impl Chrome {
                 px(20.0).into()
             } else {
                 relative(1.2)
-            })
-            .when(!focused && !filled, |row| {
-                row.hover(|style| style.border_color(colors.ink_muted))
             })
             .children(leading)
             .child(cell)

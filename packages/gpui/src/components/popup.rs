@@ -1,3 +1,4 @@
+use super::motion::{Enter, animate_child};
 use gpui::{
     Anchor, AnyElement, App, Bounds, Div, ElementId, InteractiveElement, Interactivity,
     IntoElement, ParentElement, Pixels, Point, Refineable, RenderOnce, Stateful,
@@ -23,6 +24,7 @@ struct Trigger {
 pub(crate) struct Popup {
     id: ElementId,
     base: Stateful<Div>,
+    enter: Enter,
     style: StyleRefinement,
     align: Align,
     flip: bool,
@@ -38,6 +40,7 @@ impl Popup {
 
         Self {
             base: div().id(id.clone()),
+            enter: Enter::POP,
             id,
             style: StyleRefinement::default(),
             align: Align::Start,
@@ -62,6 +65,12 @@ impl Popup {
         self.placement = placement;
         self.align = align;
 
+        self
+    }
+
+    /// Sets how the panel appears. It drops in by default.
+    pub fn enter(mut self, enter: Enter) -> Self {
+        self.enter = enter;
         self
     }
 
@@ -177,8 +186,10 @@ impl StatefulInteractiveElement for Popup {}
 
 impl RenderOnce for Popup {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let state = window.use_keyed_state((self.id, "anchor"), cx, |_, _| Trigger::default());
+        let state =
+            window.use_keyed_state((self.id.clone(), "anchor"), cx, |_, _| Trigger::default());
         let direction = LayoutDirection::global(cx);
+        let (enter, enter_id) = (self.enter, (self.id.clone(), "enter"));
         let offset = self.offset;
         let has_content = self.content.is_some();
         let mut base = self.base.child(self.trigger).child(
@@ -232,8 +243,13 @@ impl RenderOnce for Popup {
         };
 
         base.child(
-            deferred(positioner.margin(WINDOW_MARGIN).occlude().child(content))
-                .with_priority(POPUP_PRIORITY),
+            deferred(
+                positioner
+                    .margin(WINDOW_MARGIN)
+                    .occlude()
+                    .child(animate_child(content, enter_id, enter, cx)),
+            )
+            .with_priority(POPUP_PRIORITY),
         )
     }
 }

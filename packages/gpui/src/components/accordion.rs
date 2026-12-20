@@ -283,7 +283,7 @@ fn reveal(
     .into_any_element()
 }
 
-/// The caret turned half a circle over `FAST`, like `rotate(180deg)` on the React icon.
+/// Returns the caret turned half a circle over `FAST`, like `rotate(180deg)` on the React icon.
 fn turning_caret(is_open: bool, changes: usize, color: Hsla) -> AnyElement {
     div()
         .flex_none()
@@ -300,7 +300,7 @@ fn turning_caret(is_open: bool, changes: usize, color: Hsla) -> AnyElement {
         .into_any_element()
 }
 
-/// The caret of `shared::caret`, pointing down at 0 and up at 1.
+/// Returns the caret of `shared::caret`, pointing down at 0 and up at 1.
 fn caret_at(turn: f32, color: Hsla) -> impl IntoElement {
     canvas(
         |_, _, _| {},

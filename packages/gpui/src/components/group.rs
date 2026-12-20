@@ -25,7 +25,7 @@ impl Group {
         }
     }
 
-    /// What screen readers announce for the group, such as "View".
+    /// Sets what screen readers announce for the group, such as "View".
     pub fn label(mut self, label: impl Into<SharedString>) -> Self {
         self.label = Some(label.into());
         self

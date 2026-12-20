@@ -1,3 +1,6 @@
+//! Roving focus: one control of a group is the tab stop and the arrow keys move focus between the
+//! rest.
+
 use gpui::{App, ElementId, Entity, FocusHandle, KeyDownEvent, Window};
 
 /// Which arrow keys move inside a group. Home and End always do.
@@ -137,7 +140,7 @@ impl Roving {
         self.handles[index].clone().tab_stop(index == self.stop)
     }
 
-    /// The listener for the key presses that reach the group from its items.
+    /// Returns the listener for the key presses that reach the group from its items.
     /// `on_move` gets the item that took focus.
     pub(crate) fn on_key_down(
         &self,

@@ -85,7 +85,7 @@ impl FlowColumn {
         }
     }
 
-    /// Where the cards of the column sit. Default center.
+    /// Sets where the cards of the column sit. Default center.
     pub fn align(mut self, align: FlowAlign) -> Self {
         self.align = align;
         self
@@ -129,7 +129,7 @@ impl FlowNode {
         self
     }
 
-    /// A short mono status such as "Master 100%".
+    /// Sets a short mono status such as "Master 100%".
     pub fn subtitle(mut self, subtitle: impl Into<SharedString>) -> Self {
         self.subtitle = Some(subtitle.into());
         self
@@ -151,7 +151,7 @@ pub struct FlowEdge {
 }
 
 impl FlowEdge {
-    /// A line from the right edge of the card `from` to the left edge of the card `to`.
+    /// Returns a line from the right edge of the card `from` to the left edge of the card `to`.
     pub fn new(from: impl Into<SharedString>, to: impl Into<SharedString>) -> Self {
         Self {
             from: from.into(),
@@ -275,7 +275,7 @@ impl FlowGraph {
         self
     }
 
-    /// A key under the graph that explains the styles of the lines.
+    /// Sets a key under the graph that explains the styles of the lines.
     pub fn legend(mut self, legend: impl IntoIterator<Item = FlowLegendItem>) -> Self {
         self.legend = legend.into_iter().collect();
         self
@@ -295,7 +295,7 @@ impl FlowGraph {
         self
     }
 
-    /// The id of the selected card. The app owns it.
+    /// Sets the id of the selected card. The app owns it.
     pub fn selected(mut self, selected: Option<impl Into<SharedString>>) -> Self {
         self.selected = selected.map(Into::into);
         self

@@ -73,7 +73,8 @@ impl RenderOnce for InputMask {
     }
 }
 
-/// The message of a mask for the current value. It shows after blur, or once the field is full.
+/// Returns the message of a mask for the current value. It shows after blur, or once the field is
+/// full.
 fn mask_error(
     definition: &MaskDefinition,
     state: &InputState,

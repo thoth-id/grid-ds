@@ -133,7 +133,7 @@ impl<T: Clone + 'static> Kanban<T> {
         }
     }
 
-    /// The name of a card for screen readers. Default: its id.
+    /// Sets the name of a card for screen readers. Default: its id.
     pub fn card_label(mut self, card_label: impl Fn(&T) -> SharedString + 'static) -> Self {
         self.card_label = Some(Rc::new(card_label));
         self

@@ -60,7 +60,7 @@ impl Pagination {
         self
     }
 
-    /// The current page, counted from 1.
+    /// Sets the current page, counted from 1.
     pub fn page(mut self, page: usize) -> Self {
         self.page = page;
         self
@@ -178,7 +178,7 @@ struct Cell {
     on_click: Option<Rc<dyn Fn(&mut Window, &mut App)>>,
 }
 
-/// A button of the row. Each one but the first shares its left border with the one before.
+/// Returns a button of the row. Each one but the first shares its left border with the one before.
 fn cell(
     id: (ElementId, String),
     cell: Cell,

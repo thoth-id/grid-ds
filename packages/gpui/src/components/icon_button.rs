@@ -5,7 +5,8 @@ use gpui::{
     App, ClickEvent, ElementId, FocusHandle, IntoElement, RenderOnce, SharedString, Window,
 };
 
-/// A button with only an icon, for toolbars and groups. Wrap it in a tooltip when the icon is not obvious.
+/// A button with only an icon, for toolbars and groups. Wrap it in a tooltip when the icon is not
+/// obvious.
 #[derive(IntoElement)]
 pub struct IconButton {
     button: Button,

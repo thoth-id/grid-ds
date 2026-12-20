@@ -1,3 +1,6 @@
+//! The open state of a layer: its own, an [`OpenHandle`] or the app's `open`, with focus moving
+//! in when it opens and back when it closes.
+
 use crate::shared::{dismiss_outside, dismissable, layered};
 use gpui::{App, AppContext, Div, ElementId, Entity, FocusHandle, Task, Window};
 use std::rc::Rc;

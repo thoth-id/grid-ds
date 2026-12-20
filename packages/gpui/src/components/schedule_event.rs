@@ -12,14 +12,16 @@ pub struct ScheduleEvent {
     pub id: SharedString,
     pub title: SharedString,
     pub start: DateTime,
-    /// Without one, the event is as long as its start. For an all-day event, the last day it covers.
+    /// Without one, the event is as long as its start. For an all-day event, the last day it
+    /// covers.
     pub end: Option<DateTime>,
     pub all_day: bool,
     /// Shown under the title in tall events and in an agenda.
     pub location: Option<SharedString>,
     /// The column of a day view, and a detail of an agenda row.
     pub resource_id: Option<SharedString>,
-    /// The word of the status badge of an agenda and of the screen reader label. Default: a text for the tone.
+    /// The word of the status badge of an agenda and of the screen reader label. Default: a text
+    /// for the tone.
     pub status: Option<SharedString>,
     /// `Neutral` is confirmed, `Warning` is pending and `Danger` is cancelled and struck through.
     pub tone: Tone,
@@ -78,7 +80,8 @@ impl ScheduleEvent {
         Span::new(self.start, self.end, self.all_day)
     }
 
-    /// The word for a screen reader or a badge. A confirmed event has one only where `confirmed` asks for it.
+    /// Returns the word for a screen reader or a badge. A confirmed event has one only where
+    /// `confirmed` asks for it.
     pub(crate) fn status_text(&self, confirmed: bool, cx: &App) -> Option<SharedString> {
         match (&self.status, self.tone) {
             (Some(status), _) => Some(status.clone()),

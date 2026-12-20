@@ -55,7 +55,8 @@ shell_part!(
     Footer
 );
 shell_part!(
-    /// A field in the top bar, such as a search input. It is 360px wide, anchored to the right, and shrinks to 160px before the breadcrumb is cut.
+    /// A field in the top bar, such as a search input. It is 360px wide, anchored to the right, and
+    /// shrinks to 160px before the breadcrumb is cut.
     AppShellSearch,
     Search
 );
@@ -179,13 +180,13 @@ impl AppShell {
         }
     }
 
-    /// The window width under which the aside stacks under the content. Default 1200px.
+    /// Sets the window width under which the aside stacks under the content. Default 1200px.
     pub fn aside_breakpoint(mut self, width: Pixels) -> Self {
         self.aside_breakpoint = width;
         self
     }
 
-    /// The path in the top bar, hidden in phone mode.
+    /// Sets the path in the top bar, hidden in phone mode.
     pub fn breadcrumb(mut self, items: impl IntoIterator<Item = BreadcrumbItem>) -> Self {
         self.breadcrumb.extend(items);
         self

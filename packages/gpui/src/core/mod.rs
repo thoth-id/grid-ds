@@ -1,3 +1,6 @@
+//! Logic without views, tested without a window. Each module ports the file of the same name in
+//! `packages/web/src`.
+
 pub mod audio;
 pub mod brazil;
 pub mod charts;

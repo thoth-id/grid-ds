@@ -56,7 +56,7 @@ impl Carousel {
         self
     }
 
-    /// The width of a slide, in pixels or as a share of the track. Default 80%.
+    /// Sets the width of a slide, in pixels or as a share of the track. Default 80%.
     pub fn slide_width(mut self, slide_width: impl Into<DefiniteLength>) -> Self {
         self.slide_width = slide_width.into();
         self

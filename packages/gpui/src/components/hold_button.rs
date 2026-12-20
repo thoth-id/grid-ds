@@ -68,7 +68,7 @@ impl HoldButton {
         self
     }
 
-    /// How long in ms a press may last and still count as a tap. Default 300.
+    /// Sets how long in ms a press may last and still count as a tap. Default 300.
     pub fn hold_threshold(mut self, milliseconds: f64) -> Self {
         self.hold_threshold = milliseconds;
         self
@@ -99,7 +99,7 @@ impl HoldButton {
         self
     }
 
-    /// How long in ms to keep the button on after the end of a hold, so the end of a word is
+    /// Sets how long in ms to keep the button on after the end of a hold, so the end of a word is
     /// not clipped. Default 0.
     pub fn release_delay(mut self, milliseconds: f64) -> Self {
         self.release_delay = milliseconds;

@@ -74,7 +74,7 @@ impl Pad {
         self
     }
 
-    /// A caption in mono, such as a duration like "0:04".
+    /// Sets a caption in mono, such as a duration like "0:04".
     pub fn meta(mut self, meta: impl Into<SharedString>) -> Self {
         self.meta = Some(meta.into());
         self
@@ -284,7 +284,8 @@ impl RenderOnce for Pad {
             })
             .child(button)
             .when(shows_focus, |cell| {
-                // Outside the cell with a 2px gap, like the React outline, so it never meets the bar.
+                // Outside the cell with a 2px gap, like the React outline, so it never meets the
+                // bar.
                 cell.child(deferred(
                     div()
                         .absolute()

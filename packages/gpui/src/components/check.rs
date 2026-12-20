@@ -1,3 +1,6 @@
+//! The checkbox box and radio dot shared by `InputCheckbox`, `InputChoice`, `InputRadio` and
+//! `Table`.
+
 use super::icon::Icon;
 use super::progress::emphasized;
 use crate::density::Density;
@@ -37,7 +40,7 @@ fn paint(is_on: bool, locked: Option<Hsla>, cx: &App) -> (Hsla, Hsla, Hsla) {
     }
 }
 
-/// The box of a checkbox.
+/// Returns the box of a checkbox.
 pub(super) fn check_box(
     state: CheckboxState,
     shows_focus: bool,
@@ -50,7 +53,7 @@ pub(super) fn check_box(
         .children(Mark::of(state).at(ink, 1.0))
 }
 
-/// A box without its mark.
+/// Returns a box without its mark.
 fn check_frame(is_on: bool, shows_focus: bool, locked: Option<Hsla>, cx: &App) -> Div {
     let colors = &cx.theme().colors;
     let (border, fill, ink) = paint(is_on, locked, cx);
@@ -78,7 +81,7 @@ fn check_frame(is_on: bool, shows_focus: bool, locked: Option<Hsla>, cx: &App) -
         .when(shows_focus, |check| check.child(focus_ring(px(2.0), cx)))
 }
 
-/// The dot of a radio, without its inner dot. `locked` works as in `check_box`.
+/// Returns the dot of a radio, without its inner dot. `locked` works as in `check_box`.
 fn radio_frame(checked: bool, shows_focus: bool, locked: Option<Hsla>, cx: &App) -> Div {
     let colors = &cx.theme().colors;
     let (border, fill, _) = paint(checked, locked, cx);
@@ -129,7 +132,7 @@ impl Mark {
         }
     }
 
-    /// The mark centred over the box, at `opacity`.
+    /// Returns the mark centred over the box, at `opacity`.
     fn at(self, ink: Hsla, opacity: f32) -> Option<AnyElement> {
         let mark = match self {
             Self::None => return None,
@@ -198,7 +201,8 @@ pub(super) fn animated_check_box(
         .into_any_element()
 }
 
-/// The dot of a radio. Like `animated_check_box`, with the fade and the inner dot growing or shrinking.
+/// Returns the dot of a radio. Like `animated_check_box`, with the fade and the inner dot growing
+/// or shrinking.
 pub(super) fn animated_radio_dot(
     id: ElementId,
     checked: bool,

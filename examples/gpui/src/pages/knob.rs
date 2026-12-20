@@ -23,7 +23,7 @@ impl Bench {
         self.number(key, f32::from(u8::from(initial))) > 0.5
     }
 
-    /// A change handler that stores the flag under `key` and redraws the page.
+    /// Returns a change handler that stores the flag under `key` and redraws the page.
     pub fn store_flag(
         page: &Entity<Self>,
         key: &str,
@@ -33,7 +33,7 @@ impl Bench {
         move |on, window, cx| store(f32::from(u8::from(on)), window, cx)
     }
 
-    /// A change handler that stores the number under `key` and redraws the page.
+    /// Returns a change handler that stores the number under `key` and redraws the page.
     pub fn store(
         page: &Entity<Self>,
         key: &str,

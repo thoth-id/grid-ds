@@ -44,9 +44,9 @@ impl Global for Held {}
 /// later and run after this one.
 ///
 /// The key ups come from the root surface of each window, where every focus path passes, so the
-/// windows of an app that uses catalog shortcuts must have a [`gpui_base::Root`] as root view (every
-/// Grid window does). Without a Root the catalog does not run at all, and a held key is told apart
-/// by time alone.
+/// windows of an app that uses catalog shortcuts must have a [`gpui_base::Root`] as root view
+/// (every Grid window does). Without a Root the catalog does not run at all, and a held key is told
+/// apart by time alone.
 pub(crate) fn track_keys(cx: &mut App) {
     cx.default_global::<Held>();
     Root::register_plugin(cx, KeyUps::build);
@@ -116,9 +116,10 @@ pub struct ShortcutDef {
 }
 
 impl ShortcutDef {
-    /// `keys` has the format of React: `+` joins keys held together and a space separates the steps of
-    /// a sequence (`n`, `mod+s`, `g d`, `mod+k mod+s`, `shift+?`, `f2`, `alt+enter`). `mod` is Cmd on
-    /// macOS and Ctrl elsewhere. A symbol is written as the character (`?`) and the key `+` is `plus`.
+    /// `keys` has the format of React: `+` joins keys held together and a space separates the steps
+    /// of a sequence (`n`, `mod+s`, `g d`, `mod+k mod+s`, `shift+?`, `f2`, `alt+enter`). `mod` is
+    /// Cmd on macOS and Ctrl elsewhere. A symbol is written as the character (`?`) and the key `+`
+    /// is `plus`.
     pub fn new(
         id: impl Into<SharedString>,
         keys: impl Into<SharedString>,
@@ -133,16 +134,16 @@ impl ShortcutDef {
         }
     }
 
-    /// The title of the group it is listed under in [`KeyboardShortcuts`](crate::KeyboardShortcuts),
-    /// "General" (translated) by default.
+    /// The title of the group it is listed under in
+    /// [`KeyboardShortcuts`](crate::KeyboardShortcuts), "General" (translated) by default.
     pub fn group(mut self, group: impl Into<SharedString>) -> Self {
         self.group = Some(group.into());
         self
     }
 
-    /// A GPUI key context predicate (`"Page"`, `"Page && mode == edit"`): the shortcut runs only while
-    /// focus is inside an element with that `key_context`. Without it the shortcut is the app's, and
-    /// the deepest context wins when two entries use the same keys.
+    /// A GPUI key context predicate (`"Page"`, `"Page && mode == edit"`): the shortcut runs only
+    /// while focus is inside an element with that `key_context`. Without it the shortcut is the
+    /// app's, and the deepest context wins when two entries use the same keys.
     pub fn within(mut self, within: impl Into<SharedString>) -> Self {
         self.within = Some(within.into());
         self
@@ -182,8 +183,8 @@ impl ShortcutCatalog {
     }
 
     /// Binds the keys with [`App::bind_keys`] and remembers the entries for
-    /// [`KeyboardShortcuts`](crate::KeyboardShortcuts). Call it once, after [`crate::init`]; a second
-    /// catalog adds to the first. Entries that cannot be bound are skipped and reported.
+    /// [`KeyboardShortcuts`](crate::KeyboardShortcuts). Call it once, after [`crate::init`]; a
+    /// second catalog adds to the first. Entries that cannot be bound are skipped and reported.
     ///
     /// Single keys (without Ctrl, Cmd or Alt) get a context predicate that leaves out text fields,
     /// forms and open layers, so GPUI itself never runs them there. Entries with `within` are
@@ -274,10 +275,10 @@ impl ShortcutCatalog {
     }
 }
 
-/// The key context of a binding. The app's own shortcuts live at `Root` (the root view of every
-/// window), the shallowest context, so any `within` is deeper and wins. Single keys also exclude
-/// every context where the user types, and, without a `within`, the open layers: with a `within` the
-/// entry says where it works, so a context inside a dialog can use single keys.
+/// Returns the key context of a binding. The app's own shortcuts live at `Root` (the root view of
+/// every window), the shallowest context, so any `within` is deeper and wins. Single keys also
+/// exclude every context where the user types, and, without a `within`, the open layers: with a
+/// `within` the entry says where it works, so a context inside a dialog can use single keys.
 fn context_for(within: Option<&str>, modified: bool) -> String {
     let base = within.map_or_else(|| "Root".to_string(), |within| format!("({within})"));
 
@@ -320,8 +321,9 @@ pub(crate) struct Listed {
     pub label: SharedString,
 }
 
-/// The shortcuts a key press would run with this context stack, one per key: the deepest context wins,
-/// then the last one bound. In the order they were bound. An empty stack stands for the app's own.
+/// Returns the shortcuts a key press would run with this context stack, one per key: the deepest
+/// context wins, then the last one bound. In the order they were bound. An empty stack stands for
+/// the app's own.
 pub(crate) fn listed(stack: &[KeyContext], cx: &App) -> Vec<Listed> {
     let Some(registry) = cx.try_global::<Registry>() else {
         return Vec::new();
@@ -434,8 +436,9 @@ pub(crate) fn command_hotkey(hotkey: &str) -> String {
     }
 }
 
-/// The text of a key string for this platform, as the `shortcut` of a menu or `Command` item takes it:
-/// `mod+shift+z` is `⇧⌘Z` on macOS and `Ctrl+Shift+Z` elsewhere. A malformed string is returned as is.
+/// The text of a key string for this platform, as the `shortcut` of a menu or `Command` item takes
+/// it: `mod+shift+z` is `⇧⌘Z` on macOS and `Ctrl+Shift+Z` elsewhere. A malformed string is returned
+/// as is.
 pub fn format_shortcut(keys: &str, cx: &App) -> String {
     Keys::parse(keys, cx.platform_info().is_mac()).map_or_else(
         || keys.to_string(),
@@ -446,10 +449,10 @@ pub fn format_shortcut(keys: &str, cx: &App) -> String {
 /// Runs the entries of a [`ShortcutCatalog`] on an element.
 pub trait ShortcutsExt: InteractiveElement + Sized {
     /// Runs `listener` when the keys of catalog entry `id` are pressed while focus is inside this
-    /// element, and consumes the key. A held key runs it once. To switch a shortcut off with the state
-    /// of the app, register it only while it is on (`.when(on, |element| element.on_shortcut(...))`)
-    /// and put its context (`within`) on the element only then too, so the keymap and the list
-    /// in `KeyboardShortcuts` agree.
+    /// element, and consumes the key. A held key runs it once. To switch a shortcut off with the
+    /// state of the app, register it only while it is on (`.when(on, |element|
+    /// element.on_shortcut(...))`) and put its context (`within`) on the element only then too, so
+    /// the keymap and the list in `KeyboardShortcuts` agree.
     fn on_shortcut(
         self,
         id: impl Into<SharedString>,

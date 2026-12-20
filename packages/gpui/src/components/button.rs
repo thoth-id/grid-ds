@@ -114,7 +114,7 @@ impl Button {
         self
     }
 
-    /// An icon after the label, such as the caret of a menu button.
+    /// Sets an icon after the label, such as the caret of a menu button.
     pub fn trailing_icon(mut self, icon: IconName) -> Self {
         self.trailing_icon = Some(icon);
         self

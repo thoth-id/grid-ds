@@ -150,7 +150,7 @@ impl Tree {
         self
     }
 
-    /// The open folders, when the app owns them. Pair it with `on_expanded_change`.
+    /// Sets the open folders, when the app owns them. Pair it with `on_expanded_change`.
     pub fn expanded(mut self, ids: impl IntoIterator<Item = impl Into<SharedString>>) -> Self {
         self.expanded = Some(ids.into_iter().map(Into::into).collect());
         self
@@ -219,14 +219,14 @@ impl Tree {
         self
     }
 
-    /// The selected node, when the app owns it. Pair it with `on_select`.
+    /// Sets the selected node, when the app owns it. Pair it with `on_select`.
     pub fn selected(mut self, id: Option<impl Into<SharedString>>) -> Self {
         self.selected = Some(id.map(Into::into));
         self
     }
 }
 
-/// The ids of the folders that share the level and parent of the row at `index`.
+/// Returns the ids of the folders that share the level and parent of the row at `index`.
 fn sibling_folders(rows: &[Row], index: usize) -> Vec<SharedString> {
     let row = &rows[index];
 

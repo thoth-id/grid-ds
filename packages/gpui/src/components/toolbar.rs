@@ -48,7 +48,7 @@ impl Toolbar {
         self
     }
 
-    /// A thin line between two groups of controls.
+    /// Sets a thin line between two groups of controls.
     pub fn separator(mut self) -> Self {
         self.parts.push(Part::Separator);
         self

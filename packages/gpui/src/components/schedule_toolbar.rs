@@ -64,13 +64,13 @@ impl ScheduleToolbar {
         self
     }
 
-    /// The language of the title. Default: the language of the app texts.
+    /// Sets the language of the title. Default: the language of the app texts.
     pub fn locale(mut self, language: Language) -> Self {
         self.language = Some(language);
         self
     }
 
-    /// What Today goes to. The standard library has no local time, so the app gives it;
+    /// Sets what Today goes to. The standard library has no local time, so the app gives it;
     /// without it the UTC time is used. Only the day matters here.
     pub fn now(mut self, now: DateTime) -> Self {
         self.now = Some(now);
@@ -100,13 +100,13 @@ impl ScheduleToolbar {
         self
     }
 
-    /// The views in the switch. Default all four.
+    /// Sets the views in the switch. Default all four.
     pub fn views(mut self, views: impl IntoIterator<Item = ScheduleView>) -> Self {
         self.views = views.into_iter().collect();
         self
     }
 
-    /// The first day of the week, for the title of a week. Default Sunday.
+    /// Sets the first day of the week, for the title of a week. Default Sunday.
     pub fn week_start(mut self, week_start: Weekday) -> Self {
         self.week_start = week_start;
         self

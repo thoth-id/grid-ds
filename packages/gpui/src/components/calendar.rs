@@ -20,7 +20,7 @@ use std::rc::Rc;
 
 type SelectHandler = Rc<dyn Fn(&Date, &mut Window, &mut App)>;
 
-/// The width of a day, and the height of the row of weekday names, for a density.
+/// Returns the width of a day, and the height of the row of weekday names, for a density.
 pub(crate) fn sizes(density: Density) -> (Pixels, Pixels) {
     match density {
         Density::Comfortable => (px(44.0), px(32.0)),
@@ -133,7 +133,7 @@ pub(crate) fn day_cell(
         .into_any_element()
 }
 
-/// A square button of the head of a month view.
+/// Returns a square button of the head of a month view.
 fn nav_button(
     id: impl Into<ElementId>,
     icon: IconName,
@@ -162,7 +162,7 @@ fn nav_button(
         .into_any_element()
 }
 
-/// The title of a month between its two buttons. A month with no button on a side keeps the
+/// Returns the title of a month between its two buttons. A month with no button on a side keeps the
 /// room, so that two months side by side line up.
 pub(crate) fn month_head(
     id: &ElementId,
@@ -213,7 +213,7 @@ pub(crate) fn month_head(
         .into_any_element()
 }
 
-/// The names of the days of the week, as one row of the grid.
+/// Returns the names of the days of the week, as one row of the grid.
 pub(crate) fn weekday_names(week_start: Weekday, language: Language, cx: &App) -> Vec<AnyElement> {
     let theme = cx.theme();
     let (cell, height) = sizes(theme.density);
@@ -238,7 +238,7 @@ pub(crate) fn weekday_names(week_start: Weekday, language: Language, cx: &App) -
         .collect()
 }
 
-/// The frame of a grid of days: cells one pixel apart on the colour of the lines.
+/// Returns the frame of a grid of days: cells one pixel apart on the colour of the lines.
 pub(crate) fn grid(cx: &App) -> gpui::Div {
     let (cell, _) = sizes(cx.theme().density);
 
@@ -299,7 +299,7 @@ impl Calendar {
         self
     }
 
-    /// The language of the month and weekday names. Default: the language of the app texts.
+    /// Sets the language of the month and weekday names. Default: the language of the app texts.
     pub fn locale(mut self, language: Language) -> Self {
         self.language = Some(language);
         self
@@ -325,7 +325,7 @@ impl Calendar {
         self
     }
 
-    /// The day marked as today. The standard library has no local date, so the app gives it;
+    /// Sets the day marked as today. The standard library has no local date, so the app gives it;
     /// without it the UTC date is used.
     pub fn today(mut self, today: Date) -> Self {
         self.today = Some(today);
@@ -337,7 +337,7 @@ impl Calendar {
         self
     }
 
-    /// The first column. Default Sunday.
+    /// Sets the first column. Default Sunday.
     pub fn week_start(mut self, week_start: Weekday) -> Self {
         self.week_start = week_start;
         self

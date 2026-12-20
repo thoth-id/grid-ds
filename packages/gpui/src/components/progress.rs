@@ -33,7 +33,7 @@ impl Progress {
         }
     }
 
-    /// What is in progress, such as "Upload". Screen readers announce it.
+    /// Sets what is in progress, such as "Upload". Screen readers announce it.
     pub fn label(mut self, label: impl Into<SharedString>) -> Self {
         self.label = Some(label.into());
         self

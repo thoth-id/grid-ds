@@ -1,5 +1,5 @@
-//! Key strings of the shortcut catalog, the same format as React: `+` joins keys held together and a
-//! space separates the steps of a sequence (`n`, `mod+s`, `g d`, `mod+k mod+s`, `shift+?`, `f2`).
+//! Key strings of the shortcut catalog, the same format as React: `+` joins keys held together and
+//! a space separates the steps of a sequence (`n`, `mod+s`, `g d`, `mod+k mod+s`, `shift+?`, `f2`).
 
 use std::fmt;
 
@@ -15,7 +15,8 @@ pub struct Chord {
 }
 
 impl Chord {
-    /// The text of the chord with its modifiers in a fixed order, so equal chords compare equal.
+    /// Returns the text of the chord with its modifiers in a fixed order, so equal chords compare
+    /// equal.
     fn text(&self) -> String {
         let mut parts = Vec::new();
 
@@ -145,7 +146,8 @@ fn parse_chord(text: &str, mac: bool) -> Option<Chord> {
 }
 
 impl Keys {
-    /// Parses a key string, or returns `None` when it is malformed. `mac` decides what `ctrl` means.
+    /// Parses a key string, or returns `None` when it is malformed. `mac` decides what `ctrl`
+    /// means.
     pub fn parse(keys: &str, mac: bool) -> Option<Self> {
         let chords = keys
             .split_whitespace()
@@ -155,7 +157,7 @@ impl Keys {
         (!chords.is_empty()).then_some(Self { chords })
     }
 
-    /// The normalized text, such as `mod+k mod+s`.
+    /// Returns the normalized text, such as `mod+k mod+s`.
     pub fn text(&self) -> String {
         self.chords
             .iter()
@@ -169,7 +171,8 @@ impl Keys {
         self.chords.iter().any(Chord::is_modified)
     }
 
-    /// The keystrokes in GPUI syntax, separated by spaces: `cmd-k` on macOS and `ctrl-k` elsewhere.
+    /// Returns the keystrokes in GPUI syntax, separated by spaces: `cmd-k` on macOS and `ctrl-k`
+    /// elsewhere.
     pub fn gpui(&self, mac: bool) -> String {
         self.chords
             .iter()
@@ -200,8 +203,8 @@ impl Keys {
             .join(" ")
     }
 
-    /// The text for this platform as a `shortcut` prop takes it: `mod+shift+z` is `⇧⌘Z` on macOS and
-    /// `Ctrl+Shift+Z` elsewhere, `g d` is `G D`.
+    /// The text for this platform as a `shortcut` prop takes it: `mod+shift+z` is `⇧⌘Z` on macOS
+    /// and `Ctrl+Shift+Z` elsewhere, `g d` is `G D`.
     pub fn display(&self, mac: bool) -> String {
         self.chords
             .iter()
@@ -360,8 +363,8 @@ fn same_or_prefix(a: &str, b: &str) -> bool {
     a == b || a.starts_with(&format!("{b} ")) || b.starts_with(&format!("{a} "))
 }
 
-/// The conflict between two entries, if any. Entries conflict only in the same context, where
-/// "no context" is a context of its own.
+/// Returns the conflict between two entries, if any. Entries conflict only in the same context,
+/// where "no context" is a context of its own.
 pub fn conflict(
     first: (&str, &str, Option<&str>),
     second: (&str, &str, Option<&str>),

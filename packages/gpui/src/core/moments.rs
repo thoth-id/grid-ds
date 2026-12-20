@@ -1,12 +1,14 @@
-//! Seconds since the Unix epoch as clock times and relative dates, for chats and notifications. The app
-//! passes the offset of its time zone in minutes, so nothing here reads the system clock or zone.
+//! Seconds since the Unix epoch as clock times and relative dates, for chats and notifications. The
+//! app passes the offset of its time zone in minutes, so nothing here reads the system clock or
+//! zone.
 
 use super::dates::{Date, month_name};
 use crate::strings::Language;
 
 const SECONDS_PER_DAY: i64 = 86_400;
 
-/// The day, counted from 1970-01-01, that `seconds` falls on in a zone `offset_minutes` ahead of UTC.
+/// Returns the day, counted from 1970-01-01, that `seconds` falls on in a zone `offset_minutes`
+/// ahead of UTC.
 pub fn day_number(seconds: i64, offset_minutes: i32) -> i64 {
     (seconds + i64::from(offset_minutes) * 60).div_euclid(SECONDS_PER_DAY)
 }

@@ -22,7 +22,7 @@ fn row_height(density: Density) -> Pixels {
 /// The track, edge and thumb colours of a switch that is on or off.
 type Palette = (Hsla, Hsla, Hsla);
 
-/// The track of a switch with its thumb `on` of the way from off to on.
+/// Returns the track of a switch with its thumb `on` of the way from off to on.
 fn switch_track(off: Palette, on: Palette, progress: f32) -> Div {
     div()
         .flex()

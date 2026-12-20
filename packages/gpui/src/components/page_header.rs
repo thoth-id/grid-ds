@@ -27,7 +27,7 @@ impl PageHeader {
         }
     }
 
-    /// The buttons at the end of the title row.
+    /// Sets the buttons at the end of the title row.
     pub fn actions(mut self, actions: impl IntoElement) -> Self {
         self.actions = Some(actions.into_any_element());
         self

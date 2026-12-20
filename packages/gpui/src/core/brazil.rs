@@ -75,7 +75,7 @@ pub(crate) fn resolve(mask: &Mask, text: &str) -> String {
     }
 }
 
-/// The slot characters of a pattern, in order.
+/// Returns the slot characters of a pattern, in order.
 pub(crate) fn slots(pattern: &str, tokens: &Tokens) -> Vec<char> {
     pattern
         .chars()
@@ -110,7 +110,7 @@ fn clean_with(pattern: &str, text: &str, upper: bool, tokens: &Tokens) -> String
     raw
 }
 
-/// The characters of `text` that fit the mask, without separators.
+/// Returns the characters of `text` that fit the mask, without separators.
 pub fn clean(mask: &Mask, text: &str, upper: bool, tokens: &Tokens) -> String {
     let letters: String = text.chars().filter(char::is_ascii_alphanumeric).collect();
     let resolved = resolve(mask, &letters);

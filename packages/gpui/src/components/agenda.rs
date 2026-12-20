@@ -80,7 +80,7 @@ impl Agenda {
         self
     }
 
-    /// The language of dates and times. Default: the language of the app texts.
+    /// Sets the language of dates and times. Default: the language of the app texts.
     pub fn locale(mut self, language: Language) -> Self {
         self.language = Some(language);
         self

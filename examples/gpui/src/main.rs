@@ -3,8 +3,8 @@
 //! cargo run
 //! cargo run -- --shot button.png --page button --dark --density compact
 //!
-//! With --shot, `--gallery` takes the whole window, and `--do` runs steps before the picture, such as
-//! --do "click 40,20; keys tab enter; hover 100,60; wait 300".
+//! With --shot, `--gallery` takes the whole window, and `--do` runs steps before the picture, such
+//! as --do "click 40,20; keys tab enter; hover 100,60; wait 300".
 
 mod catalog;
 mod pages;

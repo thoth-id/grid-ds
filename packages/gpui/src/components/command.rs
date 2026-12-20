@@ -121,8 +121,9 @@ struct Nav {
     query: SharedString,
 }
 
-/// A search field over a list of commands. Type to filter, Up and Down (or Shift+Tab and Tab) to move, Enter to run the
-/// highlighted one. The search ignores case and accents, and also reads `keywords`.
+/// A search field over a list of commands. Type to filter, Up and Down (or Shift+Tab and Tab) to
+/// move, Enter to run the highlighted one. The search ignores case and accents, and also reads
+/// `keywords`.
 #[derive(IntoElement)]
 pub struct Command {
     id: ElementId,
@@ -562,8 +563,8 @@ impl CommandDialog {
         }
     }
 
-    /// A key such as "k" that opens it together with Cmd on macOS or Ctrl elsewhere (`mod+k`). A string
-    /// with `+` is taken as written (`mod+shift+p`). A held key toggles it once.
+    /// A key such as "k" that opens it together with Cmd on macOS or Ctrl elsewhere (`mod+k`). A
+    /// string with `+` is taken as written (`mod+shift+p`). A held key toggles it once.
     pub fn hotkey(mut self, hotkey: &'static str) -> Self {
         self.hotkey = Some(hotkey);
         self

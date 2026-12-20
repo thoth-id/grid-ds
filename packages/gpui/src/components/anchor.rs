@@ -65,7 +65,7 @@ impl Anchor {
         }
     }
 
-    /// How the panel lines up with the trigger along its side. Default `Start`.
+    /// Sets how the panel lines up with the trigger along its side. Default `Start`.
     pub fn align(mut self, align: Align) -> Self {
         self.align = align;
         self
@@ -88,7 +88,7 @@ impl Anchor {
         self
     }
 
-    /// The gap between the trigger and the panel. Default 4px.
+    /// Sets the gap between the trigger and the panel. Default 4px.
     pub fn offset(mut self, offset: Pixels) -> Self {
         self.offset = offset;
         self

@@ -66,7 +66,7 @@ impl Spectrum {
         }
     }
 
-    /// How many bands the bins are folded into. Default 48 for bars, 120 for a line.
+    /// Sets how many bands the bins are folded into. Default 48 for bars, 120 for a line.
     pub fn bands(mut self, bands: usize) -> Self {
         self.bands = Some(bands.max(1));
         self
@@ -77,19 +77,19 @@ impl Spectrum {
         self
     }
 
-    /// The highest frequency, in Hz. Default 20000, or half the sample rate when lower.
+    /// Sets the highest frequency, in Hz. Default 20000, or half the sample rate when lower.
     pub fn f_max(mut self, f_max: f32) -> Self {
         self.f_max = f_max;
         self
     }
 
-    /// The lowest frequency, in Hz. Default 20.
+    /// Sets the lowest frequency, in Hz. Default 20.
     pub fn f_min(mut self, f_min: f32) -> Self {
         self.f_min = f_min;
         self
     }
 
-    /// The height of the plot in px. Default 160.
+    /// Sets the height of the plot in px. Default 160.
     pub fn height(mut self, height: f32) -> Self {
         self.height = height;
         self
@@ -101,13 +101,13 @@ impl Spectrum {
         self
     }
 
-    /// The top of the level axis, in dB. Default 0.
+    /// Sets the top of the level axis, in dB. Default 0.
     pub fn max(mut self, max: f32) -> Self {
         self.max = max;
         self
     }
 
-    /// The bottom of the level axis, in dB. Default -80.
+    /// Sets the bottom of the level axis, in dB. Default -80.
     pub fn min(mut self, min: f32) -> Self {
         self.min = min;
         self

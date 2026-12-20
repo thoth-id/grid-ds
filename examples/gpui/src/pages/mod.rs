@@ -166,8 +166,8 @@ pub fn is_still() -> bool {
     STILL.load(Ordering::Relaxed)
 }
 
-/// The number of 80ms steps since the gallery started, the update rate of the React previews,
-/// and asks for the next frame. `None` when the page must hold still.
+/// Returns the number of 80ms steps since the gallery started, the update rate of the React
+/// previews, and asks for the next frame. `None` when the page must hold still.
 pub fn tick(window: &mut Window) -> Option<f32> {
     static START: OnceLock<Instant> = OnceLock::new();
 
@@ -179,14 +179,14 @@ pub fn tick(window: &mut Window) -> Option<f32> {
     Some((START.get_or_init(Instant::now).elapsed().as_secs_f32() / 0.08).floor())
 }
 
-/// A repeatable value in 0..1 for a step and a channel, in place of `Math.random()`.
+/// Returns a repeatable value in 0..1 for a step and a channel, in place of `Math.random()`.
 pub fn noise(step: f32, channel: f32) -> f32 {
     ((step * 12.9898 + channel * 78.233).sin() * 43_758.547)
         .fract()
         .abs()
 }
 
-/// A page without state of its own.
+/// Returns a page without state of its own.
 pub fn still(render: fn(&mut Window, &mut App) -> Div, cx: &mut App) -> AnyView {
     cx.new(|_| Still(render)).into()
 }

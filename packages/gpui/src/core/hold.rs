@@ -1,3 +1,5 @@
+//! The press logic of `HoldButton`: latch on a tap, stay on only while held.
+
 /// Why a hold button changed.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum HoldHow {

@@ -36,7 +36,7 @@ impl TabItem {
         self
     }
 
-    /// A number after the label, such as open tasks.
+    /// Sets a number after the label, such as open tasks.
     pub fn count(mut self, count: usize) -> Self {
         self.count = Some(count);
         self
@@ -89,7 +89,7 @@ impl Tabs {
         self
     }
 
-    /// The chosen tab. Without one, the first enabled tab is the tab stop.
+    /// Sets the chosen tab. Without one, the first enabled tab is the tab stop.
     pub fn value(mut self, value: impl Into<SharedString>) -> Self {
         self.value = Some(value.into());
         self

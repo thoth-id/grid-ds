@@ -172,7 +172,8 @@ fn click(cx: &mut VisualTestContext, at: (f32, f32)) {
     drag(cx, at, at);
 }
 
-/// The middle of a column, 0 for Monday: the border of the grid and the 64px gutter come first.
+/// Returns the middle of a column, 0 for Monday: the border of the grid and the 64px gutter come
+/// first.
 fn column_x(index: usize) -> f32 {
     1.0 + 64.0 + (900.0 - 2.0 - 64.0) / 7.0 * (index as f32 + 0.5)
 }

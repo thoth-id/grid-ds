@@ -17,7 +17,8 @@ pub fn file_size(bytes: u64) -> String {
     }
 }
 
-/// The type of a file by its extension, for the common ones. The system gives no type to a path.
+/// Returns the type of a file by its extension, for the common ones. The system gives no type to a
+/// path.
 pub fn mime_type(name: &str) -> Option<&'static str> {
     let extension = Path::new(name).extension()?.to_str()?.to_lowercase();
 

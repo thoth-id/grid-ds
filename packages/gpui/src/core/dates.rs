@@ -138,8 +138,8 @@ impl Date {
         Self::new(year.parse().ok()?, month.parse().ok()?, day.parse().ok()?)
     }
 
-    /// The UTC date by the system clock. The standard library has no local date: an app that
-    /// needs the local one gives it to the component with `.today(...)`.
+    /// Returns the UTC date by the system clock. The standard library has no local date: an app
+    /// that needs the local one gives it to the component with `.today(...)`.
     pub fn today_utc() -> Self {
         let seconds = SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -284,7 +284,7 @@ pub struct DateRange {
 }
 
 impl DateRange {
-    /// The range between two days picked in any order.
+    /// Returns the range between two days picked in any order.
     pub fn between(first: Date, second: Date) -> Self {
         Self {
             start: first.min(second),
@@ -297,7 +297,7 @@ impl DateRange {
     }
 }
 
-/// The quick ranges of a date range field, ending today.
+/// Returns the quick ranges of a date range field, ending today.
 pub fn range_presets(today: Date) -> Vec<(Text, DateRange)> {
     let month_start = today.first_of_month();
     let next_month = month_start.add_months(1);
@@ -342,7 +342,8 @@ pub fn range_presets(today: Date) -> Vec<(Text, DateRange)> {
     ]
 }
 
-/// The 42 days of a month view: six weeks starting at the `week_start` on or before the 1st.
+/// Returns the 42 days of a month view: six weeks starting at the `week_start` on or before the
+/// 1st.
 pub fn month_grid(month: Date, week_start: Weekday) -> Vec<Date> {
     let first = month.first_of_month();
     let start = first.add_days(-(first.weekday_offset(week_start) as i64));

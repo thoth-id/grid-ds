@@ -1,3 +1,6 @@
+//! List math: the page buttons of `Pagination`, moving items in `Sortable` and `Kanban`, and the
+//! visible rows of `Tree`.
+
 /// One slot of a row of page buttons.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum PageSlot {
@@ -42,7 +45,7 @@ pub fn page_list(page: usize, count: usize) -> Vec<PageSlot> {
     slots
 }
 
-/// A copy of `items` with the one at `from` moved to `to`.
+/// Returns a copy of `items` with the one at `from` moved to `to`.
 pub fn move_item<T: Clone>(items: &[T], from: usize, to: usize) -> Vec<T> {
     let mut moved = items.to_vec();
 

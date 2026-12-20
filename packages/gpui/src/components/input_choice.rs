@@ -30,7 +30,7 @@ impl InputChoiceOption {
         }
     }
 
-    /// A short line under the title.
+    /// Sets a short line under the title.
     pub fn description(mut self, description: impl Into<SharedString>) -> Self {
         self.description = Some(description.into());
         self
@@ -115,7 +115,7 @@ impl InputChoice {
         self
     }
 
-    /// The chosen values. Leave it out when none is chosen.
+    /// Sets the chosen values. Leave it out when none is chosen.
     pub fn value(mut self, value: impl IntoIterator<Item = impl Into<SharedString>>) -> Self {
         self.value = value.into_iter().map(Into::into).collect();
         self
@@ -269,7 +269,7 @@ impl RenderOnce for InputChoice {
     }
 }
 
-/// The joined cell around a radio or a checkbox: the mark, the title and the description.
+/// Returns the joined cell around a radio or a checkbox: the mark, the title and the description.
 fn cell<E>(
     root: E,
     option: &InputChoiceOption,

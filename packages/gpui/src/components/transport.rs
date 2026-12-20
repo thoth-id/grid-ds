@@ -79,7 +79,8 @@ impl Transport {
         }
     }
 
-    /// Which optional buttons show. Default all of them. Hide Record when the app cannot record.
+    /// Sets which optional buttons show. Default all of them. Hide Record when the app cannot
+    /// record.
     pub fn controls(mut self, controls: impl IntoIterator<Item = TransportControl>) -> Self {
         self.controls = controls.into_iter().collect();
         self

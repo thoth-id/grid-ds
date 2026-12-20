@@ -315,7 +315,7 @@ impl BottomSheet {
         self
     }
 
-    /// The close button in the bar. Default true.
+    /// Sets the close button in the bar. Default true.
     pub fn show_close(mut self, show_close: bool) -> Self {
         self.show_close = show_close;
         self

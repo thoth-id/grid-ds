@@ -95,7 +95,7 @@ impl Fader {
         }
     }
 
-    /// Where a double click resets the value. Default 0 dB, or `min` when 0 is out of range.
+    /// Sets where a double click resets the value. Default 0 dB, or `min` when 0 is out of range.
     pub fn default_value(mut self, default_value: f32) -> Self {
         self.default_value = Some(default_value);
         self
@@ -106,7 +106,8 @@ impl Fader {
         self
     }
 
-    /// A horizontal fader for a table cell: no scale, a tighter body and the readout right aligned.
+    /// Sets a horizontal fader for a table cell: no scale, a tighter body and the readout right
+    /// aligned.
     pub fn compact(mut self, compact: bool) -> Self {
         self.is_compact = compact;
         self
@@ -130,7 +131,7 @@ impl Fader {
         self
     }
 
-    /// The length of the track in px. Default 200 vertical, 240 horizontal.
+    /// Sets the length of the track in px. Default 200 vertical, 240 horizontal.
     pub fn length(mut self, length: f32) -> Self {
         self.length = Some(length);
         self

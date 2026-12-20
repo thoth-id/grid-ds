@@ -26,7 +26,8 @@ pub struct KeyboardShortcutsItem {
 }
 
 impl KeyboardShortcutsItem {
-    /// `keys` is split like the `shortcut` of a menu item: "G D" is two caps, "⌘K" and "Ctrl+K" too.
+    /// `keys` is split like the `shortcut` of a menu item: "G D" is two caps, "⌘K" and "Ctrl+K"
+    /// too.
     pub fn new(label: impl Into<SharedString>, keys: impl Into<SharedString>) -> Self {
         Self {
             alternatives: vec![keys.into()],
@@ -67,7 +68,7 @@ impl KeyboardShortcutsItem {
     }
 }
 
-/// The word for a symbol key such as ⌘, which a screen reader cannot be trusted to say.
+/// Returns the word for a symbol key such as ⌘, which a screen reader cannot be trusted to say.
 fn key_name(key: &str, cx: &App) -> SharedString {
     let text = match key {
         "⌘" => Text::ShortcutsKeyCmd,
@@ -190,14 +191,15 @@ impl KeyboardShortcutsGroup {
 /// bordered boxes, one row per shortcut with its label and one key cap per key. Groups flow into
 /// two columns when the dialog is wide enough.
 ///
-/// Without `groups` it lists the entries of the [`ShortcutCatalog`](crate::ShortcutCatalog) that work
-/// where focus was when it opened (grouped by their `group`, keys drawn for this platform), so the list
-/// is never a second copy of the keys. `groups` is a static list instead.
+/// Without `groups` it lists the entries of the [`ShortcutCatalog`](crate::ShortcutCatalog) that
+/// work where focus was when it opened (grouped by their `group`, keys drawn for this platform), so
+/// the list is never a second copy of the keys. `groups` is a static list instead.
 ///
-/// `hotkey` opens it from anywhere in the window, `?` by default. Like a catalog entry without Ctrl,
-/// Cmd or Alt it never fires while focus is in a text field, in a [`Form`](crate::Form) or in another
-/// open layer, nor on a held key. It is not a catalog entry: to list it, add a catalog entry for its
-/// keys, which only shows it. Screen readers get each row as "Label: G then D", not the key caps.
+/// `hotkey` opens it from anywhere in the window, `?` by default. Like a catalog entry without
+/// Ctrl, Cmd or Alt it never fires while focus is in a text field, in a [`Form`](crate::Form) or in
+/// another open layer, nor on a held key. It is not a catalog entry: to list it, add a catalog
+/// entry for its keys, which only shows it. Screen readers get each row as "Label: G then D", not
+/// the key caps.
 #[derive(IntoElement)]
 pub struct KeyboardShortcuts {
     id: ElementId,
@@ -222,7 +224,7 @@ impl KeyboardShortcuts {
         }
     }
 
-    /// A static list. Leave it out to list the catalog.
+    /// Sets a static list. Leave it out to list the catalog.
     pub fn groups(mut self, groups: impl IntoIterator<Item = KeyboardShortcutsGroup>) -> Self {
         self.groups.get_or_insert_with(Vec::new).extend(groups);
         self
@@ -235,7 +237,7 @@ impl KeyboardShortcuts {
         self
     }
 
-    /// The heading and accessible name. Default "Keyboard shortcuts", translated.
+    /// Sets the heading and accessible name. Default "Keyboard shortcuts", translated.
     pub fn title(mut self, title: impl Into<SharedString>) -> Self {
         self.title = Some(title.into());
         self
@@ -286,7 +288,8 @@ fn split(
 struct Watch {
     hotkey: Option<Option<&'static str>>,
     layer: Rc<RefCell<Layer>>,
-    /// Whether the dialog was rendered before: the first frame of a window has no key contexts to read.
+    /// Whether the dialog was rendered before: the first frame of a window has no key contexts to
+    /// read.
     rendered: bool,
     /// The key contexts of the focus before the dialog opened, which decide what the catalog lists.
     stack: Rc<RefCell<Vec<KeyContext>>>,

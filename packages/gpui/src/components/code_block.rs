@@ -167,7 +167,8 @@ impl CodeBlock {
         }
     }
 
-    /// The Copy button in the head. Default true. It copies the whole code, without line numbers.
+    /// Sets the Copy button in the head. Default true. It copies the whole code, without line
+    /// numbers.
     pub fn copy(mut self, copy: bool) -> Self {
         self.copy = copy;
         self
@@ -179,13 +180,13 @@ impl CodeBlock {
         self
     }
 
-    /// The height past which the code scrolls vertically.
+    /// Sets the height past which the code scrolls vertically.
     pub fn max_height(mut self, max_height: Pixels) -> Self {
         self.max_height = Some(max_height);
         self
     }
 
-    /// The file name in the head. It also names the code for screen readers.
+    /// Sets the file name in the head. It also names the code for screen readers.
     pub fn title(mut self, title: impl Into<SharedString>) -> Self {
         self.title = Some(title.into());
         self
@@ -198,8 +199,8 @@ impl CodeBlock {
     }
 }
 
-/// The lines of the code, with LF or CRLF breaks. One trailing line break does not make an empty
-/// line.
+/// Returns the lines of the code, with LF or CRLF breaks. One trailing line break does not make an
+/// empty line.
 pub(crate) fn code_lines(code: &str) -> Vec<&str> {
     code.strip_suffix('\n')
         .unwrap_or(code)

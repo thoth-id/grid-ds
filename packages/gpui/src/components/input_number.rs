@@ -49,7 +49,7 @@ impl NumberRules {
         }
     }
 
-    /// The decimals kept when snapping: the precision, or the decimals of the step.
+    /// Returns the decimals kept when snapping: the precision, or the decimals of the step.
     fn digits(&self) -> usize {
         self.precision
             .unwrap_or_else(|| numbers::decimals(self.step))
@@ -111,19 +111,19 @@ impl InputNumber {
         }
     }
 
-    /// The name of the decrease button for screen readers.
+    /// Sets the name of the decrease button for screen readers.
     pub fn decrease_label(mut self, label: impl Into<SharedString>) -> Self {
         self.decrease_label = Some(label.into());
         self
     }
 
-    /// The name of the increase button for screen readers.
+    /// Sets the name of the increase button for screen readers.
     pub fn increase_label(mut self, label: impl Into<SharedString>) -> Self {
         self.increase_label = Some(label.into());
         self
     }
 
-    /// The separators used to read and write the number. Defaults to the language of the app.
+    /// Sets the separators used to read and write the number. Defaults to the language of the app.
     pub fn locale(mut self, language: Language) -> Self {
         self.language = Some(language);
         self
@@ -139,13 +139,13 @@ impl InputNumber {
         self
     }
 
-    /// A fixed number of decimal places. Defaults to the decimals of the step.
+    /// Sets a fixed number of decimal places. Defaults to the decimals of the step.
     pub fn precision(mut self, precision: usize) -> Self {
         self.precision = Some(precision);
         self
     }
 
-    /// How much the buttons and the arrow keys move the value. Default 1.
+    /// Sets how much the buttons and the arrow keys move the value. Default 1.
     pub fn step(mut self, step: f64) -> Self {
         self.step = step;
         self

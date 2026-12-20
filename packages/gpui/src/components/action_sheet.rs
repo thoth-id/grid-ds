@@ -105,7 +105,7 @@ impl ActionSheet {
         self
     }
 
-    /// A line of muted text under the title.
+    /// Sets a line of muted text under the title.
     pub fn description(mut self, description: impl Into<SharedString>) -> Self {
         self.description = Some(description.into());
         self

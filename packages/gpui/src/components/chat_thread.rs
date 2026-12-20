@@ -254,7 +254,7 @@ impl ChatThread {
         self
     }
 
-    /// The height of the whole thread. Default 360px.
+    /// Sets the height of the whole thread. Default 360px.
     pub fn height(mut self, height: Pixels) -> Self {
         self.height = height;
         self
@@ -279,7 +279,7 @@ impl ChatThread {
         self
     }
 
-    /// The current time in seconds since the Unix epoch, used for "Today" and "Yesterday".
+    /// Sets the current time in seconds since the Unix epoch, used for "Today" and "Yesterday".
     /// Default: the system clock.
     pub fn now(mut self, now: i64) -> Self {
         self.now = Some(now);
@@ -296,7 +296,7 @@ impl ChatThread {
         self
     }
 
-    /// The offset of the time zone from UTC in minutes. Default 0.
+    /// Sets the offset of the time zone from UTC in minutes. Default 0.
     pub fn utc_offset(mut self, minutes: i32) -> Self {
         self.utc_offset = minutes;
         self

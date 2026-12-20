@@ -16,7 +16,7 @@ const LAST_YEAR: [f64; 12] = [
     30100.0, 33800.0,
 ];
 
-/// A whole number with commas between the thousands.
+/// Returns a whole number with commas between the thousands.
 pub fn group(value: f64) -> String {
     let digits = format!("{}", value.abs().round() as i64);
     let mut grouped = String::new();

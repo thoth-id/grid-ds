@@ -35,7 +35,7 @@ impl WeekView {
         }
     }
 
-    /// The first column. Default Sunday.
+    /// Sets the first column. Default Sunday.
     pub fn week_start(mut self, week_start: Weekday) -> Self {
         self.week_start = week_start;
         self

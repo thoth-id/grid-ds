@@ -175,7 +175,7 @@ impl InputFile {
         self
     }
 
-    /// A compact button with the name of the chosen file beside it, instead of the drop zone.
+    /// Sets a compact button with the name of the chosen file beside it, instead of the drop zone.
     pub fn button(mut self, button: bool) -> Self {
         self.button = button;
         self
@@ -225,7 +225,7 @@ impl InputFile {
         self
     }
 
-    /// The largest file, in bytes.
+    /// Sets the largest file, in bytes.
     pub fn max_size(mut self, bytes: u64) -> Self {
         self.max_size = Some(bytes);
         self
@@ -247,7 +247,7 @@ impl InputFile {
         self
     }
 
-    /// The state of the upload of the file called `name`.
+    /// Sets the state of the upload of the file called `name`.
     pub fn progress(mut self, name: impl Into<SharedString>, progress: FileProgress) -> Self {
         self.progress.push((name.into(), progress));
         self

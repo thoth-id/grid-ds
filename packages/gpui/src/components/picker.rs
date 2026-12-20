@@ -1,3 +1,5 @@
+//! The box and floating panel shared by the select, date, time, colour and combobox inputs.
+
 use super::icon::Icon;
 use super::input::{AffixButton, Chrome, Metrics, Options, addon};
 use super::open::Layer;
@@ -61,7 +63,7 @@ pub(crate) fn anchorage(id: &ElementId, window: &mut Window, cx: &mut App) -> An
         .clone()
 }
 
-/// The frame of a panel: a floating box at least as wide as the field, closed by a press
+/// Returns the frame of a panel: a floating box at least as wide as the field, closed by a press
 /// outside it and outside the field.
 pub(crate) fn panel_box(anchorage: &Anchorage, layer: &Layer, cx: &App) -> Div {
     let field = anchorage.clone();

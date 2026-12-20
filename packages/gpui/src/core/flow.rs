@@ -1,3 +1,5 @@
+//! The paths, edge curves and moving dashes of `FlowGraph`.
+
 use std::collections::HashSet;
 
 /// Which way a trace follows the edges.
@@ -44,7 +46,7 @@ pub fn trace(edges: &[(&str, &str)], from: &str, direction: Direction) -> Trace 
     result
 }
 
-/// The whole path through a node: what feeds it and what it feeds.
+/// Returns the whole path through a node: what feeds it and what it feeds.
 pub fn trace_through(edges: &[(&str, &str)], node: &str) -> Trace {
     let mut path = trace(edges, node, Direction::Up);
     let down = trace(edges, node, Direction::Down);
@@ -55,8 +57,8 @@ pub fn trace_through(edges: &[(&str, &str)], node: &str) -> Trace {
     path
 }
 
-/// The four points of the cubic curve that joins the right edge of a source to the left edge
-/// of a target: start, two controls, end.
+/// Returns the four points of the cubic curve that joins the right edge of a source to the left
+/// edge of a target: start, two controls, end.
 pub fn curve(x1: f32, y1: f32, x2: f32, y2: f32) -> [(f32, f32); 4] {
     let dx = ((x2 - x1).abs() / 2.0).max(24.0);
 
@@ -81,8 +83,8 @@ pub fn sample(curve: [(f32, f32); 4], steps: usize) -> Vec<(f32, f32)> {
         .collect()
 }
 
-/// The pieces of a line that a dash of `length` every `period` leaves, moved `offset` along it.
-/// It is how a moving dash is drawn on a solid edge.
+/// Returns the pieces of a line that a dash of `length` every `period` leaves, moved `offset` along
+/// it. It is how a moving dash is drawn on a solid edge.
 pub fn marching(
     points: &[(f32, f32)],
     period: f32,

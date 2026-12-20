@@ -100,7 +100,8 @@ macro_rules! grid_options {
             self
         }
 
-        /// The most the grid is tall; it scrolls and keeps its header. Default: as tall as its hours.
+        /// The most the grid is tall; it scrolls and keeps its header. Default: as tall as its
+        /// hours.
         pub fn height(mut self, height: gpui::Pixels) -> Self {
             self.options.height = Some(height);
             self
@@ -112,7 +113,7 @@ macro_rules! grid_options {
             self
         }
 
-        /// The language of weekday names and times. Default: the language of the app texts.
+        /// Sets the language of weekday names and times. Default: the language of the app texts.
         pub fn locale(mut self, language: $crate::Language) -> Self {
             self.options.language = Some(language);
             self
@@ -158,7 +159,8 @@ macro_rules! grid_options {
             self
         }
 
-        /// Runs on a click on an empty slot, with the start of the slot and the resource of its column.
+        /// Runs on a click on an empty slot, with the start of the slot and the resource of its
+        /// column.
         pub fn on_slot_click(
             mut self,
             handler: impl Fn(
@@ -381,7 +383,7 @@ struct State {
     vertical: ScrollHandle,
 }
 
-/// The column header of a day: its weekday and number.
+/// Returns the column header of a day: its weekday and number.
 pub(crate) fn day_head(date: Date, today: bool, language: Language, cx: &App) -> AnyElement {
     let colors = &cx.theme().colors;
 
@@ -1572,7 +1574,8 @@ fn time_of(minutes: i32) -> Time {
     .time
 }
 
-/// Moves focus with the arrow keys from the event `key` to its neighbour in time or in the next column.
+/// Moves focus with the arrow keys from the event `key` to its neighbour in time or in the next
+/// column.
 fn walk(
     event: &KeyDownEvent,
     key: &SharedString,

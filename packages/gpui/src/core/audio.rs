@@ -57,7 +57,7 @@ pub fn fixed(value: f32, digits: u32) -> String {
     format!("{sign}{rounded:.*}", digits as usize)
 }
 
-/// A level in decibels, such as "-6.0 dB", with "-inf" at or below `min`.
+/// Returns a level in decibels, such as "-6.0 dB", with "-inf" at or below `min`.
 pub fn db_text(value: f32, min: f32) -> String {
     if value <= min {
         return "-inf".into();
@@ -120,7 +120,7 @@ pub fn stops(min: f32, max: f32, ticks: &[f32]) -> Vec<f32> {
     stops
 }
 
-/// The position of `value` along the scale, 0 at the bottom and 1 at the top.
+/// Returns the position of `value` along the scale, 0 at the bottom and 1 at the top.
 pub fn to_frac(value: f32, stops: &[f32]) -> f32 {
     let last = stops.len() - 1;
     let clamped = clamp(value, stops[last], stops[0]);
@@ -140,7 +140,7 @@ pub fn to_frac(value: f32, stops: &[f32]) -> f32 {
     1.0 - (index as f32 + position) / last as f32
 }
 
-/// The value at `fraction` along the scale, the opposite of [`to_frac`].
+/// Returns the value at `fraction` along the scale, the opposite of [`to_frac`].
 pub fn from_frac(fraction: f32, stops: &[f32]) -> f32 {
     let last = stops.len() - 1;
     let scaled = (1.0 - clamp(fraction, 0.0, 1.0)) * last as f32;
@@ -149,7 +149,7 @@ pub fn from_frac(fraction: f32, stops: &[f32]) -> f32 {
     stops[index] - (scaled - index as f32) * (stops[index] - stops[index + 1])
 }
 
-/// The level that a send delivers: the level of the source plus the gain of the send.
+/// Returns the level that a send delivers: the level of the source plus the gain of the send.
 /// `percent` sends run from `min` (silence) at 0 to unity gain at 100.
 pub fn send_meter(level: [f32; 2], volume: f32, is_percent: bool, min: f32) -> [f32; 2] {
     let gain = if !is_percent {

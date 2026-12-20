@@ -105,7 +105,7 @@ impl InputDateRange {
         }
     }
 
-    /// The language of the dates and of the month and weekday names. Default: the language of
+    /// Sets the language of the dates and of the month and weekday names. Default: the language of
     /// the app texts.
     pub fn locale(mut self, language: Language) -> Self {
         self.language = Some(language);
@@ -146,7 +146,7 @@ impl InputDateRange {
         self
     }
 
-    /// The day marked as today and the end of the default presets. The standard library has no
+    /// Sets the day marked as today and the end of the default presets. The standard library has no
     /// local date, so the app gives it; without it the UTC date is used.
     pub fn today(mut self, today: Date) -> Self {
         self.today = Some(today);
@@ -158,7 +158,7 @@ impl InputDateRange {
         self
     }
 
-    /// The first column of the months. Default Sunday.
+    /// Sets the first column of the months. Default Sunday.
     pub fn week_start(mut self, week_start: Weekday) -> Self {
         self.week_start = week_start;
         self

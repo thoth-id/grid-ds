@@ -45,13 +45,13 @@ impl HoverCard {
         self
     }
 
-    /// How long the card stays after the pointer or focus leaves. Default 300ms.
+    /// Sets how long the card stays after the pointer or focus leaves. Default 300ms.
     pub fn close_delay(mut self, delay: Duration) -> Self {
         self.close_delay = delay;
         self
     }
 
-    /// How long the pointer or focus rests on the trigger before it opens. Default 700ms.
+    /// Sets how long the pointer or focus rests on the trigger before it opens. Default 700ms.
     pub fn open_delay(mut self, delay: Duration) -> Self {
         self.open_delay = delay;
         self

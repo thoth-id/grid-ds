@@ -87,7 +87,7 @@ impl BarChart {
         self
     }
 
-    /// The values of a single series, named by [`name`](Self::name).
+    /// Sets the values of a single series, named by [`name`](Self::name).
     pub fn data(mut self, data: impl IntoIterator<Item = f64>) -> Self {
         self.data = data.into_iter().collect();
         self
@@ -112,7 +112,7 @@ impl BarChart {
         self
     }
 
-    /// The language of grouped numbers and dates. Default: the language of the built-in texts.
+    /// Sets the language of grouped numbers and dates. Default: the language of the built-in texts.
     pub fn language(mut self, language: Language) -> Self {
         self.language = Some(language);
         self

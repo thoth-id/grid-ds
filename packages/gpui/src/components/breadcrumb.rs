@@ -67,13 +67,14 @@ impl Breadcrumb {
         self
     }
 
-    /// What screen readers announce for the navigation. Default "Breadcrumb".
+    /// Sets what screen readers announce for the navigation. Default "Breadcrumb".
     pub fn label(mut self, label: impl Into<SharedString>) -> Self {
         self.label = Some(label.into());
         self
     }
 
-    /// Keeps the trail on one line and cuts the current page with an ellipsis when it is short of room.
+    /// Keeps the trail on one line and cuts the current page with an ellipsis when it is short of
+    /// room.
     pub(crate) fn single_line(mut self) -> Self {
         self.single_line = true;
         self

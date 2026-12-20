@@ -55,13 +55,13 @@ impl Badge {
         }
     }
 
-    /// A small square before the label, for states that change, such as Paid or Overdue.
+    /// Sets a small square before the label, for states that change, such as Paid or Overdue.
     pub fn dot(mut self, dot: bool) -> Self {
         self.dot = dot;
         self
     }
 
-    /// A 12px icon before the label.
+    /// Sets a 12px icon before the label.
     pub fn icon(mut self, icon: IconName) -> Self {
         self.icon = Some(icon);
         self

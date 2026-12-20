@@ -92,7 +92,7 @@ impl Focusable for InputState {
 }
 
 impl InputState {
-    /// A single-line field, for every component but
+    /// Returns a single-line field, for every component but
     /// [`InputTextArea`](super::input_text_area::InputTextArea).
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let line = cx.new(|cx| LineState::new(window, cx));
@@ -103,7 +103,8 @@ impl InputState {
         Self::with_editor(Editor::Line(line), subscription, cx)
     }
 
-    /// A field with several lines, for [`InputTextArea`](super::input_text_area::InputTextArea).
+    /// Returns a field with several lines, for
+    /// [`InputTextArea`](super::input_text_area::InputTextArea).
     pub fn multi_line(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let area = cx.new(|cx| TextareaState::new(window, cx).rows(4));
         let subscription = cx.subscribe_in(&area, window, |state, _, event, window, cx| {
@@ -843,7 +844,7 @@ pub(crate) struct Chrome {
     pub focus: FocusHandle,
     /// Lets the box wrap and grow past its height, with a little padding around what it holds.
     pub wraps: bool,
-    /// Sets the text in the mono family, for codes.
+    /// Shows the text in the mono family, for codes.
     pub mono: bool,
     /// A box that is as tall as its text, at least the height of the control. It shows no label:
     /// the label is only its accessible name.
@@ -1134,7 +1135,7 @@ pub(crate) struct Variation {
     pub error: Option<SharedString>,
     /// A box that grows with what it holds, such as tags that wrap, instead of one line.
     pub wraps: bool,
-    /// Sets the text in the mono family, for codes.
+    /// Shows the text in the mono family, for codes.
     pub mono: bool,
     /// Inside the box, before the text, such as a magnifier or tags.
     pub inner: Vec<AnyElement>,
@@ -1189,7 +1190,7 @@ struct Resize {
     height: Option<Pixels>,
 }
 
-/// The height after the pointer moved from `start` to `now`, never under the minimum.
+/// Returns the height after the pointer moved from `start` to `now`, never under the minimum.
 fn dragged_height(from: Pixels, start: Pixels, now: Pixels) -> Pixels {
     (from + now - start).max(TEXT_AREA_MIN_HEIGHT)
 }
@@ -1205,7 +1206,7 @@ impl Render for NoGhost {
     }
 }
 
-/// The grip in the bottom right corner of a text area. Dragging it changes the height.
+/// Returns the grip in the bottom right corner of a text area. Dragging it changes the height.
 fn resize_handle(
     id: &ElementId,
     resize: Entity<Resize>,

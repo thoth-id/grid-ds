@@ -44,7 +44,7 @@ impl Tooltip {
         }
     }
 
-    /// How long the pointer or focus rests on the trigger before it shows. Default 400ms.
+    /// Sets how long the pointer or focus rests on the trigger before it shows. Default 400ms.
     pub fn delay(mut self, delay: Duration) -> Self {
         self.delay = delay;
         self

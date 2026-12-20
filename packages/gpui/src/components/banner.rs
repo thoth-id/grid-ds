@@ -63,7 +63,7 @@ impl Banner {
         }
     }
 
-    /// A button at the end of the text.
+    /// Sets a button at the end of the text.
     pub fn actions(mut self, actions: impl IntoElement) -> Self {
         self.actions = Some(actions.into_any_element());
         self

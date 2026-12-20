@@ -47,7 +47,7 @@ impl Spinner {
         self
     }
 
-    /// What screen readers announce. Default "Loading".
+    /// Sets what screen readers announce. Default "Loading".
     pub fn label(mut self, label: impl Into<SharedString>) -> Self {
         self.label = Some(label.into());
         self

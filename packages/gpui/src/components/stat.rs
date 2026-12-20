@@ -62,19 +62,19 @@ impl Stat {
         self
     }
 
-    /// The change, such as "+12.4%". Set the `trend` with it.
+    /// Sets the change, such as "+12.4%". Set the `trend` with it.
     pub fn delta(mut self, delta: impl Into<SharedString>) -> Self {
         self.delta = Some(delta.into());
         self
     }
 
-    /// Which direction is good. A change the other way is `Danger`. Default `Up`.
+    /// Sets which direction is good. A change the other way is `Danger`. Default `Up`.
     pub fn good(mut self, good: StatGood) -> Self {
         self.good = good;
         self
     }
 
-    /// A small chart under the figures.
+    /// Sets a small chart under the figures.
     pub fn sparkline(mut self, sparkline: impl IntoElement) -> Self {
         self.sparkline = Some(sparkline.into_any_element());
         self

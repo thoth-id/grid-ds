@@ -64,14 +64,14 @@ impl Grab {
         self.moved
     }
 
-    /// The top left of the ghost, in the window.
+    /// Returns the top left of the ghost, in the window.
     pub fn ghost_origin(&self) -> Point<Pixels> {
         self.at - self.offset
     }
 }
 
-/// The index of the slot nearest to `at`: by height in a column, by width in a row, by distance
-/// in a grid.
+/// Returns the index of the slot nearest to `at`: by height in a column, by width in a row, by
+/// distance in a grid.
 pub(crate) fn nearest(
     layout: SortableLayout,
     slots: &[Bounds<Pixels>],
@@ -121,7 +121,7 @@ pub(crate) fn grid_columns(slots: &[Bounds<Pixels>]) -> usize {
         .max(1)
 }
 
-/// The grip of the left column of an item.
+/// Returns the grip of the left column of an item.
 pub(crate) fn grip(icon: IconName, cx: &App) -> gpui::Div {
     let colors = &cx.theme().colors;
     let ink = colors.ink;
@@ -164,7 +164,7 @@ pub(crate) fn scroll_by(handle: &ScrollHandle, delta: Point<Pixels>) {
     ));
 }
 
-/// The scroll that a drag with the pointer at `at` asks of the area `bounds`, on one axis.
+/// Returns the scroll that a drag with the pointer at `at` asks of the area `bounds`, on one axis.
 pub(crate) fn drag_scroll(
     at: Point<Pixels>,
     bounds: Bounds<Pixels>,
@@ -338,7 +338,7 @@ impl<T: Clone + 'static> Sortable<T> {
         self
     }
 
-    /// The name of an item for screen readers. Default: its id.
+    /// Sets the name of an item for screen readers. Default: its id.
     pub fn item_label(mut self, item_label: impl Fn(&T) -> SharedString + 'static) -> Self {
         self.item_label = Some(Rc::new(item_label));
         self
@@ -374,7 +374,7 @@ impl<T: Clone + 'static> Sortable<T> {
         self
     }
 
-    /// The least width of a cell in the `Grid` layout. Default 160px.
+    /// Sets the least width of a cell in the `Grid` layout. Default 160px.
     pub fn min_width(mut self, min_width: Pixels) -> Self {
         self.min_width = min_width;
         self

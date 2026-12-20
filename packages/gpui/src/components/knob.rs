@@ -108,7 +108,7 @@ impl Knob {
         self
     }
 
-    /// Where a double click resets the value. Default `min`, or 0 for a bipolar knob.
+    /// Sets where a double click resets the value. Default `min`, or 0 for a bipolar knob.
     pub fn default_value(mut self, default_value: f32) -> Self {
         self.default_value = Some(default_value);
         self
@@ -174,7 +174,7 @@ impl Knob {
     }
 }
 
-/// A point of the dial in a 48 by 48 box, for a `fraction` of the sweep and a radius.
+/// Returns a point of the dial in a 48 by 48 box, for a `fraction` of the sweep and a radius.
 fn dial_point(fraction: f32, radius: f32) -> (f32, f32) {
     let angle = (-135.0 + SWEEP * fraction).to_radians();
 

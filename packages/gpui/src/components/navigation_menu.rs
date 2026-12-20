@@ -108,13 +108,13 @@ impl NavigationItem {
         self
     }
 
-    /// Which edge of the item the panel lines up with. Default `Start`.
+    /// Sets which edge of the item the panel lines up with. Default `Start`.
     pub fn align(mut self, align: Align) -> Self {
         self.align = align;
         self
     }
 
-    /// The columns of the panel, 1 or 2. Default 2 for more than three links.
+    /// Sets the columns of the panel, 1 or 2. Default 2 for more than three links.
     pub fn columns(mut self, columns: usize) -> Self {
         self.columns = Some(columns.clamp(1, 2));
         self
@@ -141,7 +141,7 @@ impl NavigationItem {
         self
     }
 
-    /// A stable id for `NavigationMenu::value`. Defaults to the index as text.
+    /// Sets a stable id for `NavigationMenu::value`. Defaults to the index as text.
     pub fn value(mut self, value: impl Into<SharedString>) -> Self {
         self.value = Some(value.into());
         self
@@ -163,7 +163,8 @@ struct State {
     focus_pending: bool,
     open_at_press: Option<usize>,
     pinned_at_press: bool,
-    /// A panel that a click or the keyboard opened stays until it is closed, however the pointer moves.
+    /// A panel that a click or the keyboard opened stays until it is closed, however the pointer
+    /// moves.
     pinned: bool,
     timer: Option<Task<()>>,
 }
@@ -275,10 +276,10 @@ impl Menu {
 /// The navigation of a site header: names that link to a page or open a square panel of links
 /// with short descriptions. It is a desktop bar: on a phone show a menu button that opens a sheet.
 ///
-/// Hovering a name opens its panel after 100ms and closes it 150ms after the pointer leaves;
-/// moving to another name switches at once. A click keeps the panel open until the next click, Esc
-/// or a click outside. Left, Right, Home and End move between the names, Down opens a panel on its
-/// first link, the arrow keys move between the links, Enter follows one and Esc returns to the name.
+/// Hovering a name opens its panel after 100ms and closes it 150ms after the pointer leaves; moving
+/// to another name switches at once. A click keeps the panel open until the next click, Esc or a
+/// click outside. Left, Right, Home and End move between the names, Down opens a panel on its first
+/// link, the arrow keys move between the links, Enter follows one and Esc returns to the name.
 #[derive(IntoElement)]
 pub struct NavigationMenu {
     id: ElementId,

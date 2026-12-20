@@ -38,7 +38,8 @@ impl LinePoint {
         }
     }
 
-    /// A point on an ISO date, such as `2026-11-05`. One that is not a real date is left out.
+    /// Returns a point on an ISO date, such as `2026-11-05`. One that is not a real date is left
+    /// out.
     pub fn on(date: &str, y: f64) -> Self {
         Self {
             x: parse_date(date).unwrap_or(f64::NAN),
@@ -128,7 +129,7 @@ impl LineChart {
         self
     }
 
-    /// The language of grouped numbers and dates. Default: the language of the built-in texts.
+    /// Sets the language of grouped numbers and dates. Default: the language of the built-in texts.
     pub fn language(mut self, language: Language) -> Self {
         self.language = Some(language);
         self
@@ -556,7 +557,7 @@ impl Chart {
         })
     }
 
-    /// The labels of the x axis: where they sit as a value, and the text.
+    /// Returns the labels of the x axis: where they sit as a value, and the text.
     fn x_ticks(&self, left: f32, right: f32) -> Vec<(f64, String)> {
         let (low, high) = (self.xs[0], self.xs[self.xs.len() - 1]);
 

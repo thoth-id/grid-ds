@@ -1,3 +1,5 @@
+//! The language of the built-in texts, and the texts an app replaces one by one.
+
 use crate::text::Text;
 use gpui::{App, Global, SharedString};
 use std::collections::HashMap;

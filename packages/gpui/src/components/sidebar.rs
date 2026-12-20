@@ -48,7 +48,7 @@ impl SidebarItem {
         self
     }
 
-    /// A count or short word in mono after the label, such as unread messages.
+    /// Sets a count or short word in mono after the label, such as unread messages.
     pub fn badge(mut self, badge: impl Into<SharedString>) -> Self {
         self.badge = Some(badge.into());
         self
@@ -74,8 +74,8 @@ impl SidebarItem {
         self
     }
 
-    /// The keys that reach the page, such as `G D`, drawn as a key cap at the end of the item. It
-    /// only labels the key: the app binds it.
+    /// Sets the keys that reach the page, such as `G D`, drawn as a key cap at the end of the item.
+    /// It only labels the key: the app binds it.
     pub fn shortcut(mut self, shortcut: impl Into<SharedString>) -> Self {
         self.shortcut = Some(shortcut.into());
         self
@@ -275,7 +275,7 @@ impl Sidebar {
         }
     }
 
-    /// A [`SidebarHeader`] or [`SidebarFooter`]. They keep their place whatever the order.
+    /// Sets a [`SidebarHeader`] or [`SidebarFooter`]. They keep their place whatever the order.
     pub fn child(mut self, part: impl Into<SidebarPart>) -> Self {
         match part.into().0 {
             Part::Header(children) => self.header = children,

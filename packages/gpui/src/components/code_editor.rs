@@ -193,7 +193,7 @@ impl CodeEditor {
         })
     }
 
-    /// The Copy button in the head. Default true.
+    /// Sets the Copy button in the head. Default true.
     pub fn copy(mut self, copy: bool) -> Self {
         self.copy = copy;
         self
@@ -217,7 +217,8 @@ impl CodeEditor {
         self
     }
 
-    /// Colours ranges of the text, as byte offsets, in neutral tones. It runs again after each edit.
+    /// Colours ranges of the text, as byte offsets, in neutral tones. It runs again after each
+    /// edit.
     pub fn highlight(
         mut self,
         highlight: impl Fn(&str) -> Vec<(Range<usize>, CodeTone)> + 'static,
@@ -232,13 +233,13 @@ impl CodeEditor {
         self
     }
 
-    /// The name of the field, above the head.
+    /// Sets the name of the field, above the head.
     pub fn label(mut self, label: impl Into<SharedString>) -> Self {
         self.label = Some(label.into());
         self
     }
 
-    /// The gutter with the numbers. Default true.
+    /// Sets the gutter with the numbers. Default true.
     pub fn line_numbers(mut self, line_numbers: bool) -> Self {
         self.line_numbers = line_numbers;
         self
@@ -250,7 +251,7 @@ impl CodeEditor {
         self
     }
 
-    /// The most rows the field grows to before it scrolls. Default: no limit.
+    /// Sets the most rows the field grows to before it scrolls. Default: no limit.
     pub fn max_rows(mut self, max_rows: usize) -> Self {
         self.max_rows = max_rows;
         self
@@ -262,7 +263,7 @@ impl CodeEditor {
         self
     }
 
-    /// The file name in the head.
+    /// Sets the file name in the head.
     pub fn title(mut self, title: impl Into<SharedString>) -> Self {
         self.title = Some(title.into());
         self

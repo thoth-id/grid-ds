@@ -1,3 +1,5 @@
+//! The modal layer under dialogs and sheets: scrim, focus trap, Esc and focus return.
+
 use super::open::Layer;
 use crate::shared::force_ring;
 use crate::theme::ActiveTheme;

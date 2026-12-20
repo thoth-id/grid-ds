@@ -1,3 +1,5 @@
+//! Menu rows and the keyboard-driven panel shared by `DropdownMenu`, `ContextMenu` and `Menubar`.
+
 use super::ActionTone;
 use super::icon::Icon;
 use super::typography::Shortcut;
@@ -58,7 +60,7 @@ impl MenuItem {
         }
     }
 
-    /// A muted heading for the rows below it. It cannot be selected.
+    /// Returns a muted heading for the rows below it. It cannot be selected.
     pub fn label(label: impl Into<SharedString>) -> Self {
         Self {
             kind: Kind::Label,
@@ -89,7 +91,7 @@ impl MenuItem {
         self
     }
 
-    /// The keys that run this action elsewhere, shown on the right. It does not bind them.
+    /// Sets the keys that run this action elsewhere, shown on the right. It does not bind them.
     pub fn shortcut(mut self, shortcut: impl Into<SharedString>) -> Self {
         self.shortcut = Some(shortcut.into());
         self

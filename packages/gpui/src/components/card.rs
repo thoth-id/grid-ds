@@ -5,7 +5,7 @@ use gpui::{
     Window, div, prelude::*, px,
 };
 
-/// The box of a card, also used by `Stat`.
+/// Returns the box of a card, also used by `Stat`.
 pub(crate) fn card_frame(cx: &App) -> Div {
     let theme = cx.theme();
 
@@ -50,7 +50,8 @@ impl RenderOnce for Card {
     }
 }
 
-/// The top row of a card: a `CardTitle` and a `CardDescription` on the left, `actions` on the right.
+/// The top row of a card: a `CardTitle` and a `CardDescription` on the left, `actions` on the
+/// right.
 #[derive(IntoElement)]
 pub struct CardHeader {
     actions: Option<AnyElement>,
@@ -109,7 +110,7 @@ impl CardTitle {
         }
     }
 
-    /// The heading level screen readers announce, 2 to 6. Default 3.
+    /// Sets the heading level screen readers announce, 2 to 6. Default 3.
     pub fn level(mut self, level: usize) -> Self {
         self.level = level.clamp(2, 6);
         self

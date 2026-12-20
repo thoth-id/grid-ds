@@ -25,7 +25,7 @@ type ChangeHandler = Rc<dyn Fn(&Option<Time>, &mut Window, &mut App)>;
 /// Rows a column shows before it scrolls.
 const VISIBLE_ROWS: f32 = 6.0;
 
-/// The sizes of a column for a density: width, header height and row height.
+/// Returns the sizes of a column for a density: width, header height and row height.
 fn sizes(density: Density) -> (Pixels, Pixels, Pixels) {
     match density {
         Density::Comfortable => (px(80.0), px(32.0), px(44.0)),

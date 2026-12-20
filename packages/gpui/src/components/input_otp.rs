@@ -27,7 +27,7 @@ pub(crate) struct OtpRules {
 }
 
 impl OtpRules {
-    /// The characters of `text` the code accepts.
+    /// Returns the characters of `text` the code accepts.
     pub fn clean(&self, text: &str) -> String {
         match self.pattern {
             OtpPattern::Numeric => text.chars().filter(char::is_ascii_digit).collect(),
@@ -71,7 +71,7 @@ impl InputOtp {
         self
     }
 
-    /// The number of cells. Default 6.
+    /// Sets the number of cells. Default 6.
     pub fn length(mut self, length: usize) -> Self {
         self.length = length.max(1);
         self

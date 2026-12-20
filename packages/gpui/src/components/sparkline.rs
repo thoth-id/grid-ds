@@ -41,7 +41,7 @@ impl Sparkline {
         }
     }
 
-    /// The numbers, oldest first.
+    /// Sets the numbers, oldest first.
     pub fn data(mut self, data: impl IntoIterator<Item = f64>) -> Self {
         self.data = data.into_iter().filter(|value| value.is_finite()).collect();
         self
@@ -65,7 +65,7 @@ impl Sparkline {
         self
     }
 
-    /// The language of grouped numbers and dates. Default: the language of the built-in texts.
+    /// Sets the language of grouped numbers and dates. Default: the language of the built-in texts.
     pub fn language(mut self, language: Language) -> Self {
         self.language = Some(language);
         self

@@ -49,13 +49,13 @@ impl<K: FieldKey> FormValues<K> {
             .map(|(_, value)| value)
     }
 
-    /// The text of a text field, or the text of any other value. Empty for a field that is not in
-    /// the form.
+    /// Returns the text of a text field, or the text of any other value. Empty for a field that is
+    /// not in the form.
     pub fn text(&self, key: K) -> SharedString {
         self.get(key).map(FieldValue::to_text).unwrap_or_default()
     }
 
-    /// The number of a number field. `None` while it is empty.
+    /// Returns the number of a number field. `None` while it is empty.
     pub fn number(&self, key: K) -> Option<f64> {
         match self.get(key) {
             Some(FieldValue::Number(number)) => *number,
@@ -101,13 +101,13 @@ impl<K> SubmitError<K> {
         Self::default()
     }
 
-    /// A message under one field. It clears when the field changes.
+    /// Sets a message under one field. It clears when the field changes.
     pub fn field(mut self, key: K, message: impl Into<SharedString>) -> Self {
         self.fields.push((key, message.into()));
         self
     }
 
-    /// A message for the whole form.
+    /// Sets a message for the whole form.
     pub fn form(mut self, message: impl Into<SharedString>) -> Self {
         self.form = Some(message.into());
         self
@@ -153,20 +153,20 @@ impl<K: FieldKey> FormField<K> {
         }
     }
 
-    /// A text control. Its value is [`InputState::value`], so a mask gives the characters without
-    /// separators.
+    /// Returns a text control. Its value is [`InputState::value`], so a mask gives the characters
+    /// without separators.
     pub fn text(key: K, state: &Entity<InputState>) -> Self {
         Self::from_source(key, Source::Text(state.clone()))
     }
 
-    /// An [`InputNumber`]. Its value is [`InputState::number`].
+    /// Returns an [`InputNumber`]. Its value is [`InputState::number`].
     pub fn number(key: K, state: &Entity<InputState>) -> Self {
         Self::from_source(key, Source::Number(state.clone()))
     }
 
-    /// A control whose value the app owns, such as a checkbox, a select or a date. The form keeps
-    /// the value the app reports with [`FormState::set_value`], and shows its error as soon as it
-    /// changes, since there is no typing to wait for.
+    /// Returns a control whose value the app owns, such as a checkbox, a select or a date. The form
+    /// keeps the value the app reports with [`FormState::set_value`], and shows its error as soon
+    /// as it changes, since there is no typing to wait for.
     pub fn value(key: K, initial: impl Into<FieldValue>) -> Self {
         Self::from_source(key, Source::Value(initial.into()))
     }
@@ -205,7 +205,7 @@ impl<K: FieldKey> FormField<K> {
         self
     }
 
-    /// A number, or text such as an ISO date, compared as text.
+    /// Sets a number, or text such as an ISO date, compared as text.
     pub fn min(mut self, bound: impl Into<Bound>) -> Self {
         self.rules.min = Some(bound.into());
         self
@@ -216,7 +216,7 @@ impl<K: FieldKey> FormField<K> {
         self
     }
 
-    /// The text must pass `matches`. Use it where React takes a regular expression.
+    /// Requires the text to pass `matches`. Use it where React takes a regular expression.
     pub fn pattern(mut self, matches: impl Fn(&str) -> bool + 'static) -> Self {
         self.rules.pattern = Some(Rc::new(matches));
         self
@@ -253,7 +253,7 @@ impl<K: FieldKey> FormField<K> {
         self
     }
 
-    /// A check that waits, such as asking a server. It starts after the last change (see
+    /// Sets a check that waits, such as asking a server. It starts after the last change (see
     /// [`FormState::validate_delay`]) and at once when the field loses focus or the form is
     /// submitted, and only the latest answer counts. "Checking..." shows in the hint meanwhile.
     pub fn validate_async(
@@ -387,7 +387,7 @@ impl<K: FieldKey> FormState<K> {
         self
     }
 
-    /// A check across fields. It returns the fields that fail with their messages, and runs on
+    /// Sets a check across fields. It returns the fields that fail with their messages, and runs on
     /// every change, so keep it quick.
     pub fn validate(
         mut self,
@@ -397,7 +397,7 @@ impl<K: FieldKey> FormState<K> {
         self
     }
 
-    /// How long to wait after the last change before an async check runs. Defaults to 300ms.
+    /// Sets how long to wait after the last change before an async check runs. Defaults to 300ms.
     pub fn validate_delay(mut self, delay: Duration) -> Self {
         self.delay = delay;
         self

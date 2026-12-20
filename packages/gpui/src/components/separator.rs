@@ -15,7 +15,7 @@ impl Separator {
         }
     }
 
-    /// A vertical separator stretches to the height of its row.
+    /// Sets the orientation. A vertical separator stretches to the height of its row.
     pub fn orientation(mut self, orientation: Orientation) -> Self {
         self.orientation = orientation;
         self

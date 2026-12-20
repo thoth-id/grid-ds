@@ -1,3 +1,5 @@
+//! The panel size math of `Resizable`, in percent.
+
 /// The smallest and largest size of a panel, in percent.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PanelLimits {

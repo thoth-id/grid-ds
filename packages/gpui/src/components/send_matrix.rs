@@ -84,7 +84,7 @@ impl SendRow {
         self
     }
 
-    /// The level of the source in dB. It draws a thin meter under the label and, with faders,
+    /// Sets the level of the source in dB. It draws a thin meter under the label and, with faders,
     /// a post-send meter in each cell.
     pub fn level(mut self, level: impl Into<MeterValue>) -> Self {
         self.level = Some(level.into());
@@ -310,7 +310,7 @@ impl SendMatrix {
     }
 }
 
-/// A square 28px button with an icon: the eye of a column header, or the switch of a send.
+/// Returns a square 28px button with an icon: the eye of a column header, or the switch of a send.
 fn icon_button(
     id: ElementId,
     icon: IconName,

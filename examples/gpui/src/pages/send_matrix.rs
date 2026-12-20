@@ -21,7 +21,7 @@ const MIXES: [(&str, &str, IconName, &str); 3] = [
     ("stream", "Stream", IconName::Sensors, "OBS"),
 ];
 
-/// The sends of the React preview: levels that cycle, and every fourth one off.
+/// Returns the sends of the React preview: levels that cycle, and every fourth one off.
 fn seed(page: &Bench, prefix: &str) -> SendValues {
     let mut values = SendValues::new();
 

@@ -101,8 +101,8 @@ impl PixPayment {
         }
     }
 
-    /// The amount to show, rounded once to cents. It is only shown: a ready payload keeps its own.
-    /// Fields built from a [`PixPayload`] show its amount without this.
+    /// Sets the amount to show, rounded once to cents. It is only shown: a ready payload keeps its
+    /// own. Fields built from a [`PixPayload`] show its amount without this.
     pub fn amount(mut self, amount: f64) -> Self {
         self.amount = Some(amount);
         self

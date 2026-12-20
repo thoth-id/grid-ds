@@ -107,13 +107,13 @@ impl ListRow {
         }
     }
 
-    /// A `chevron_right` after the trailing part, for rows that open something.
+    /// Sets a `chevron_right` after the trailing part, for rows that open something.
     pub fn chevron(mut self, chevron: bool) -> Self {
         self.chevron = chevron;
         self
     }
 
-    /// A [`ListLeading`], [`ListTrailing`] or [`ListActions`].
+    /// Sets a [`ListLeading`], [`ListTrailing`] or [`ListActions`].
     pub fn child(mut self, part: impl Into<ListPart>) -> Self {
         match part.into().0 {
             Part::Leading(children) => self.leading = children,
@@ -134,7 +134,7 @@ impl ListRow {
         self
     }
 
-    /// A leading icon in muted ink. A [`ListLeading`] wins over it.
+    /// Sets a leading icon in muted ink. A [`ListLeading`] wins over it.
     pub fn icon(mut self, icon: IconName) -> Self {
         self.icon = Some(icon);
         self
@@ -366,7 +366,7 @@ impl List {
         self
     }
 
-    /// The height of a list made with `rows`, which scrolls. Default 400px.
+    /// Sets the height of a list made with `rows`, which scrolls. Default 400px.
     pub fn height(mut self, height: Pixels) -> Self {
         self.height = height;
         self

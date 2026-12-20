@@ -230,7 +230,7 @@ impl<T: 'static> TableColumn<T> {
         self
     }
 
-    /// A fixed width. Columns without one share what is left.
+    /// Sets a fixed width. Columns without one share what is left.
     pub fn width(mut self, width: Pixels) -> Self {
         self.width = Some(width);
         self
@@ -416,7 +416,7 @@ impl<T: 'static> Table<T> {
         self
     }
 
-    /// A drag handle on the right edge of each header. It is a focusable separator: Left and
+    /// Sets a drag handle on the right edge of each header. It is a focusable separator: Left and
     /// Right resize by 10px (Shift: 50px), Home goes to `min_width` and End to `max_width`.
     pub fn resizable(mut self, resizable: bool) -> Self {
         self.resizable = resizable;
@@ -464,8 +464,8 @@ impl<T: 'static> Table<T> {
         self
     }
 
-    /// Draws only the rows in view, and pins the header. For lists of thousands. Rows have the fixed
-    /// height of the density, so the cells do not wrap.
+    /// Draws only the rows in view, and pins the header. For lists of thousands. Rows have the
+    /// fixed height of the density, so the cells do not wrap.
     pub fn virtual_rows(mut self, virtual_rows: bool) -> Self {
         self.virtual_rows = virtual_rows;
         self

@@ -21,7 +21,7 @@ struct Page {
     icon: Vec<SharedString>,
 }
 
-/// A tiny window drawing: a title bar and `lines` of text.
+/// Returns a tiny window drawing: a title bar and `lines` of text.
 fn window_preview(lines: usize, cx: &App) -> impl IntoElement {
     let colors = &cx.theme().colors;
 

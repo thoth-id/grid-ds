@@ -1,4 +1,5 @@
-//! The Grid design system for GPUI: square shapes, shared 1px borders, neutral colours, three densities.
+//! The Grid design system for GPUI: square shapes, shared 1px borders, neutral colours, three
+//! densities.
 //!
 //! Call [`init`] once when the app starts, then read the theme with [`ActiveTheme::theme`].
 

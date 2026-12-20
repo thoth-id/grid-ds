@@ -62,7 +62,7 @@ impl DropdownMenu {
         self
     }
 
-    /// The button text. Without it the button shows only its `icon`.
+    /// Sets the button text. Without it the button shows only its `icon`.
     pub fn label(mut self, label: impl Into<SharedString>) -> Self {
         self.label = Some(label.into());
         self

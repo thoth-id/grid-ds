@@ -101,7 +101,7 @@ impl ChatComposer {
         self
     }
 
-    /// The accessible name of the text area. Default "Message".
+    /// Sets the accessible name of the text area. Default "Message".
     pub fn label(mut self, label: impl Into<SharedString>) -> Self {
         self.label = Some(label.into());
         self
@@ -113,7 +113,7 @@ impl ChatComposer {
         self
     }
 
-    /// How many lines the text area grows to before it scrolls. Default 6.
+    /// Sets how many lines the text area grows to before it scrolls. Default 6.
     pub fn max_rows(mut self, max_rows: usize) -> Self {
         self.max_rows = max_rows.max(1);
         self

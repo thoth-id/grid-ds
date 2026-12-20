@@ -90,13 +90,13 @@ impl DownloadButton {
         self
     }
 
-    /// The name offered in the save dialog when the app gives [`DownloadOutcome::Bytes`].
+    /// Sets the name offered in the save dialog when the app gives [`DownloadOutcome::Bytes`].
     pub fn filename(mut self, filename: impl Into<SharedString>) -> Self {
         self.filename = Some(filename.into());
         self
     }
 
-    /// The idle label. Defaults to "Download".
+    /// Sets the idle label. Defaults to "Download".
     pub fn label(mut self, label: impl Into<SharedString>) -> Self {
         self.label = Some(label.into());
         self

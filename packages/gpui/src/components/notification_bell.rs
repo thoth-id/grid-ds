@@ -34,7 +34,7 @@ impl NotificationBell {
         }
     }
 
-    /// The unread notifications. Zero hides the badge and above 99 it reads `99+`. Keep it for
+    /// Sets the unread notifications. Zero hides the badge and above 99 it reads `99+`. Keep it for
     /// unread, not for the total.
     pub fn count(mut self, count: usize) -> Self {
         self.count = count;

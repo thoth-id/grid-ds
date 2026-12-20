@@ -191,7 +191,7 @@ impl InputCombobox {
         self
     }
 
-    /// What the list says when nothing matches. Default "No results".
+    /// Sets what the list says when nothing matches. Default "No results".
     pub fn empty(mut self, text: impl Into<SharedString>) -> Self {
         self.empty = Some(text.into());
         self

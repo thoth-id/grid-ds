@@ -1,3 +1,6 @@
+//! The [`Pen`] and [`Face`] that canvas components such as charts, meters and `FlowGraph` paint
+//! with.
+
 use gpui::{
     App, BorderStyle, Bounds, BoxShadow, Corners, Font, FontWeight, Hsla, PathBuilder, Pixels,
     Point, SharedString, TextAlign, TextRun, Window, fill as fill_quad, font,

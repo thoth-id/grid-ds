@@ -33,8 +33,9 @@ impl InputRadioOption {
     }
 }
 
-/// One choice from two to five visible options. Round, because that is what tells it from a checkbox.
-/// The arrow keys move between the options and choose, Home and End jump, and Tab leaves the group.
+/// One choice from two to five visible options. Round, because that is what tells it from a
+/// checkbox. The arrow keys move between the options and choose, Home and End jump, and Tab leaves
+/// the group.
 #[derive(IntoElement)]
 pub struct InputRadio {
     id: ElementId,
@@ -98,7 +99,7 @@ impl InputRadio {
         self
     }
 
-    /// The chosen option. Leave it out when none is chosen.
+    /// Sets the chosen option. Leave it out when none is chosen.
     pub fn value(mut self, value: impl Into<SharedString>) -> Self {
         self.value = Some(value.into());
         self

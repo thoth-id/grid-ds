@@ -85,7 +85,7 @@ impl PixPayload {
         self
     }
 
-    /// The code, with its CRC.
+    /// Returns the code, with its CRC.
     pub fn build(&self) -> Result<String, PixError> {
         let key = self.key.trim();
 
@@ -166,7 +166,7 @@ fn tlv(id: &str, value: &str) -> String {
     format!("{id}{:02}{value}", value.len())
 }
 
-/// The CRC16-CCITT-FALSE of `text` as four upper case hex digits.
+/// Returns the CRC16-CCITT-FALSE of `text` as four upper case hex digits.
 pub fn crc16(text: &str) -> String {
     let mut crc: u16 = 0xFFFF;
 
@@ -218,8 +218,8 @@ pub fn clock(seconds: u64) -> String {
     format!("{:02}:{:02}", seconds / 60, seconds % 60)
 }
 
-/// The printable ASCII of `value`: accents dropped, other characters removed, spaces collapsed.
-/// Upper case fields are cut at `max`; the others fail when longer.
+/// Returns the printable ASCII of `value`: accents dropped, other characters removed, spaces
+/// collapsed. Upper case fields are cut at `max`; the others fail when longer.
 fn ascii(value: &str, field: &'static str, max: usize, is_upper: bool) -> Result<String, PixError> {
     let mut text = String::new();
 

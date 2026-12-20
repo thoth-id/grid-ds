@@ -55,7 +55,7 @@ impl ResizablePanel {
         }
     }
 
-    /// The starting size in percent. Panels without one share what is left.
+    /// Sets the starting size in percent. Panels without one share what is left.
     pub fn default_size(mut self, default_size: f32) -> Self {
         self.default_size = Some(default_size);
         self
@@ -67,13 +67,13 @@ impl ResizablePanel {
         self
     }
 
-    /// The largest size in percent. Default 100.
+    /// Sets the largest size in percent. Default 100.
     pub fn max_size(mut self, max_size: f32) -> Self {
         self.max_size = max_size;
         self
     }
 
-    /// The smallest size in percent. Default 10.
+    /// Sets the smallest size in percent. Default 10.
     pub fn min_size(mut self, min_size: f32) -> Self {
         self.min_size = min_size;
         self
@@ -154,7 +154,7 @@ impl Resizable {
         self
     }
 
-    /// The starting sizes of all panels in percent, instead of `default_size` on each.
+    /// Sets the starting sizes of all panels in percent, instead of `default_size` on each.
     pub fn default_sizes(mut self, default_sizes: impl IntoIterator<Item = f32>) -> Self {
         self.default_sizes = Some(default_sizes.into_iter().collect());
         self
@@ -176,7 +176,7 @@ impl Resizable {
         self
     }
 
-    /// The sizes in percent, when the app owns them. Pair it with `on_layout`.
+    /// Sets the sizes in percent, when the app owns them. Pair it with `on_layout`.
     pub fn sizes(mut self, sizes: impl IntoIterator<Item = f32>) -> Self {
         self.sizes = Some(sizes.into_iter().collect());
         self

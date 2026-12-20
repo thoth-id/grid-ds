@@ -145,7 +145,7 @@ impl Meter {
         self
     }
 
-    /// The level where cells turn `danger`. Default -3 dB, or 0.92 for a linear meter.
+    /// Sets the level where cells turn `danger`. Default -3 dB, or 0.92 for a linear meter.
     pub fn clip_at(mut self, clip_at: f32) -> Self {
         self.clip_at = Some(clip_at);
         self
@@ -192,19 +192,19 @@ impl Meter {
         self
     }
 
-    /// Whether a marker holds the highest level. Default true.
+    /// Sets whether a marker holds the highest level. Default true.
     pub fn peak(mut self, peak: bool) -> Self {
         self.peak = peak;
         self
     }
 
-    /// How fast the peak falls, in fractions of the range per second. Default 0.5.
+    /// Sets how fast the peak falls, in fractions of the range per second. Default 0.5.
     pub fn peak_decay(mut self, peak_decay: f32) -> Self {
         self.peak_decay = peak_decay;
         self
     }
 
-    /// How long the peak holds, in ms. Default 1200, or 1500 for a tick.
+    /// Sets how long the peak holds, in ms. Default 1200, or 1500 for a tick.
     pub fn peak_hold(mut self, peak_hold: f32) -> Self {
         self.peak_hold = Some(peak_hold);
         self
@@ -215,7 +215,7 @@ impl Meter {
         self
     }
 
-    /// How many cells a channel has. Default 24 vertical, 32 horizontal.
+    /// Sets how many cells a channel has. Default 24 vertical, 32 horizontal.
     pub fn segments(mut self, segments: usize) -> Self {
         self.segments = Some(segments.max(1));
         self
@@ -239,13 +239,13 @@ impl Meter {
         self
     }
 
-    /// A number for mono, `[left, right]` for stereo.
+    /// Sets a number for mono, `[left, right]` for stereo.
     pub fn value(mut self, value: impl Into<MeterValue>) -> Self {
         self.value = value.into();
         self
     }
 
-    /// Where cells turn `warning`. Default -12 dB, or 0.7 for a linear meter.
+    /// Sets where cells turn `warning`. Default -12 dB, or 0.7 for a linear meter.
     pub fn warn_at(mut self, warn_at: f32) -> Self {
         self.warn_at = Some(warn_at);
         self
@@ -270,7 +270,7 @@ impl Scale {
         (fraction * self.count as f32 - 1e-9).ceil().max(0.0) as usize
     }
 
-    /// The start and size of a cell along the length, with a 1px gap between cells.
+    /// Returns the start and size of a cell along the length, with a 1px gap between cells.
     fn span(&self, index: usize, length: f32) -> (f32, f32) {
         let pitch = (length + 1.0) / self.count as f32;
         let start = (index as f32 * pitch).round();

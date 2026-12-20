@@ -163,7 +163,7 @@ impl NotificationCenter {
         }
     }
 
-    /// Which edge of the bell the popover lines up with. Default `End`.
+    /// Sets which edge of the bell the popover lines up with. Default `End`.
     pub fn align(mut self, align: Align) -> Self {
         self.align = align;
         self
@@ -175,7 +175,7 @@ impl NotificationCenter {
         self
     }
 
-    /// The filter, when the app owns it. Pair it with `on_filter_change`.
+    /// Sets the filter, when the app owns it. Pair it with `on_filter_change`.
     pub fn filter(mut self, filter: NotificationFilter) -> Self {
         self.filter = Some(filter);
         self
@@ -207,7 +207,7 @@ impl NotificationCenter {
         self
     }
 
-    /// The current time in seconds since the Unix epoch, for "Today" and the relative times.
+    /// Sets the current time in seconds since the Unix epoch, for "Today" and the relative times.
     /// Default: the system clock.
     pub fn now(mut self, now: i64) -> Self {
         self.now = Some(now);
@@ -264,13 +264,13 @@ impl NotificationCenter {
         self
     }
 
-    /// The offset of the time zone from UTC in minutes. Default 0.
+    /// Sets the offset of the time zone from UTC in minutes. Default 0.
     pub fn utc_offset(mut self, minutes: i32) -> Self {
         self.utc_offset = minutes;
         self
     }
 
-    /// The width of the popover. Default 400px.
+    /// Sets the width of the popover. Default 400px.
     pub fn width(mut self, width: Pixels) -> Self {
         self.width = width;
         self

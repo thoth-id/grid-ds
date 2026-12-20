@@ -53,8 +53,8 @@ impl DateTime {
         })
     }
 
-    /// The UTC time by the system clock. The standard library has no local time: an app that
-    /// needs the local one gives it to the view with `.now(...)`.
+    /// Returns the UTC time by the system clock. The standard library has no local time: an app
+    /// that needs the local one gives it to the view with `.now(...)`.
     pub fn now_utc() -> Self {
         let seconds = SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -111,7 +111,8 @@ pub struct Span {
 }
 
 impl Span {
-    /// Without an end the event is as long as its start. An end before the start counts as the start.
+    /// Without an end the event is as long as its start. An end before the start counts as the
+    /// start.
     pub fn new(start: DateTime, end: Option<DateTime>, all_day: bool) -> Self {
         Self {
             start,
@@ -124,7 +125,8 @@ impl Span {
         (self.end.minutes() - self.start.minutes()) as i32
     }
 
-    /// The last day it touches: a timed event that ends at midnight sharp does not reach the next day.
+    /// The last day it touches: a timed event that ends at midnight sharp does not reach the next
+    /// day.
     pub fn last_day(&self) -> Date {
         let ends_at_midnight = self.end.time == Time { hour: 0, minute: 0 };
 
@@ -163,8 +165,8 @@ pub struct Segment {
     pub lanes: usize,
 }
 
-/// The timed events of the day `day` that show between `hours`. `keep` leaves an event out, such as
-/// one of another resource.
+/// Returns the timed events of the day `day` that show between `hours`. `keep` leaves an event out,
+/// such as one of another resource.
 pub fn segments(
     spans: &[Span],
     keep: impl Fn(usize) -> bool,
@@ -256,7 +258,7 @@ pub struct WorkHours {
     pub end: Option<u32>,
 }
 
-/// The shaded bands of a column as `(from, to)` percentages of its height.
+/// Returns the shaded bands of a column as `(from, to)` percentages of its height.
 pub fn off_ranges(day: Date, work: &WorkHours, hours: &Range<i32>) -> Vec<(f32, f32)> {
     let percent = |minutes: i32| {
         ((minutes - hours.start) as f32 / (hours.end - hours.start) as f32 * 100.0)
@@ -303,12 +305,12 @@ impl Hours {
         self.range.end - self.range.start
     }
 
-    /// The minute at `fraction` (0 to 1) of the way down the grid.
+    /// Returns the minute at `fraction` (0 to 1) of the way down the grid.
     pub fn minute_at(&self, fraction: f32) -> f32 {
         self.range.start as f32 + fraction.clamp(0.0, 1.0) * self.span() as f32
     }
 
-    /// The nearest slot line, rounding halves up.
+    /// Returns the nearest slot line, rounding halves up.
     pub fn snap(&self, minute: f32) -> i32 {
         (minute / self.slot as f32 + 0.5).floor() as i32 * self.slot
     }
@@ -323,7 +325,8 @@ impl Hours {
         anchor.min(current)..(anchor.max(current) + self.slot).min(self.range.end)
     }
 
-    /// The start of an event that is carried by a point `grab` minutes below its top, now at `minute`.
+    /// The start of an event that is carried by a point `grab` minutes below its top, now at
+    /// `minute`.
     pub fn moved_start(&self, minute: f32, grab: f32) -> i32 {
         self.snap(minute - grab)
             .min(self.range.end - self.slot)
@@ -335,7 +338,7 @@ impl Hours {
         self.snap(minute).min(self.range.end).max(start + self.slot)
     }
 
-    /// The start after Alt+Up or Alt+Down: one slot line up or down.
+    /// Returns the start after Alt+Up or Alt+Down: one slot line up or down.
     pub fn nudged_start(&self, start: i32, down: bool) -> i32 {
         let slot = self.slot;
         let line = if down {
@@ -349,7 +352,7 @@ impl Hours {
             .max(self.range.start)
     }
 
-    /// The end after Shift+Alt+Up or Shift+Alt+Down.
+    /// Returns the end after Shift+Alt+Up or Shift+Alt+Down.
     pub fn nudged_end(&self, start: i32, end: i32, down: bool) -> i32 {
         let slot = self.slot;
         let line = if down {
@@ -426,12 +429,12 @@ pub fn arrow_target(
     Some((next, nearest.0))
 }
 
-/// The first day of the week of `day`.
+/// Returns the first day of the week of `day`.
 pub fn week_of(day: Date, week_start: Weekday) -> Date {
     day.add_days(-(day.weekday_offset(week_start) as i64))
 }
 
-/// The weeks of a month view: from the week of the 1st to the week of the last day.
+/// Returns the weeks of a month view: from the week of the 1st to the week of the last day.
 pub fn month_weeks(day: Date, week_start: Weekday) -> Vec<Vec<Date>> {
     let first = day.first_of_month();
     let last = first.add_months(1).add_days(-1);
@@ -458,8 +461,8 @@ pub fn month_step(arrow: Arrow) -> i64 {
     }
 }
 
-/// The events of an agenda that start on or after `from`, within `days` days when given, by day
-/// and then as [`Span::order`] says. Returns positions in `spans`.
+/// Returns the events of an agenda that start on or after `from`, within `days` days when given, by
+/// day and then as [`Span::order`] says. Returns positions in `spans`.
 pub fn agenda_order(spans: &[Span], from: Option<Date>, days: Option<u32>) -> Vec<usize> {
     let until = from
         .zip(days)
@@ -512,7 +515,7 @@ pub enum ScheduleView {
 impl ScheduleView {
     pub const ALL: [Self; 4] = [Self::Day, Self::Week, Self::Month, Self::Agenda];
 
-    /// The date `steps` pages away: a day, a week, a month or `agenda_days` days.
+    /// Returns the date `steps` pages away: a day, a week, a month or `agenda_days` days.
     pub fn moved(self, day: Date, steps: i32, agenda_days: u32) -> Date {
         let steps_i64 = i64::from(steps);
 
@@ -524,7 +527,7 @@ impl ScheduleView {
         }
     }
 
-    /// The title of the range shown, such as `December 2026` or `Dec 14 – 20, 2026`.
+    /// Returns the title of the range shown, such as `December 2026` or `Dec 14 – 20, 2026`.
     pub fn title(
         self,
         day: Date,
@@ -610,7 +613,8 @@ fn format_day(date: Date, with_year: bool, language: Language) -> String {
     }
 }
 
-/// The days from `first` to `last` with what they share written once, as `Dec 14 – 20, 2026`.
+/// Returns the days from `first` to `last` with what they share written once, as
+/// `Dec 14 – 20, 2026`.
 pub fn format_range(first: Date, last: Date, language: Language) -> String {
     let dash = '\u{2013}';
 

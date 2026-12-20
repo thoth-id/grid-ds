@@ -30,7 +30,8 @@ pub(crate) fn tone_icon(tone: Tone) -> IconName {
     }
 }
 
-/// A notice inside the page. Build it from `AlertTitle` and `AlertContent`, and add `actions` at the end.
+/// A notice inside the page. Build it from `AlertTitle` and `AlertContent`, and add `actions` at
+/// the end.
 #[derive(IntoElement)]
 pub struct Alert {
     actions: Option<AnyElement>,
@@ -49,7 +50,7 @@ impl Alert {
         }
     }
 
-    /// A button or two at the end of the row.
+    /// Sets a button or two at the end of the row.
     pub fn actions(mut self, actions: impl IntoElement) -> Self {
         self.actions = Some(actions.into_any_element());
         self
@@ -60,7 +61,8 @@ impl Alert {
         self
     }
 
-    /// Replaces the role that follows the tone. Pass `None` for an alert that is not announced at all.
+    /// Replaces the role that follows the tone. Pass `None` for an alert that is not announced at
+    /// all.
     pub fn role(mut self, role: Option<AlertRole>) -> Self {
         self.role = Some(role);
         self

@@ -1,3 +1,6 @@
+//! Helpers that many components use: tabular digits, colour fades, change tracking and the
+//! keyboard focus ring.
+
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::KeyContext;
@@ -21,7 +24,7 @@ pub(crate) fn tabular() -> FontFeatures {
 /// How long a state change takes, like `--gds-fast` in the React CSS.
 pub(crate) const FAST: Duration = Duration::from_millis(120);
 
-/// The colour `time` of the way from `from` to `to`, for a fade like a CSS `transition`.
+/// Returns the colour `time` of the way from `from` to `to`, for a fade like a CSS `transition`.
 pub(crate) fn mix(from: Hsla, to: Hsla, time: f32) -> Hsla {
     let (from, to) = (Rgba::from(from), Rgba::from(to));
     let lerp = |from: f32, to: f32| from + (to - from) * time;
@@ -67,7 +70,7 @@ pub(crate) fn changed<T: Copy + PartialEq + 'static>(
     })
 }
 
-/// The 2px focus ring, 1px outside an element with a border of `border` px.
+/// Returns the 2px focus ring, 1px outside an element with a border of `border` px.
 /// Add it as the last child of a `relative()` element, only while it has keyboard focus.
 pub(crate) fn focus_ring(border: Pixels, cx: &App) -> Div {
     div()
@@ -92,7 +95,8 @@ impl Global for ForcedRing {}
 /// Whether a focused control shows its focus ring. GPUI starts a window in mouse mode, so a layer
 /// that is open at the start would show no ring until the first key press. Browsers show the ring
 /// for focus moved by script before any pointer input, and a mouse move does not hide it, so until
-/// the window gets a mouse press this is true too. It needs [`pointer_tracker`] in the window, which the toaster adds.
+/// the window gets a mouse press this is true too. It needs [`pointer_tracker`] in the window,
+/// which the toaster adds.
 pub fn keyboard_focus(window: &Window, cx: &App) -> bool {
     let id = window.window_handle().window_id();
     let forced = cx
@@ -249,7 +253,7 @@ pub(crate) fn layered() -> Div {
         .capture_any_mouse_down(|_, window, cx| note_press(Press::Inside, window, cx))
 }
 
-/// The box of a floating layer: popovers, menus and pickers.
+/// Returns the box of a floating layer: popovers, menus and pickers.
 pub(crate) fn floating(cx: &App) -> Div {
     let theme = cx.theme();
 
@@ -352,7 +356,7 @@ pub(crate) fn caret(is_open: bool, color: Hsla) -> impl IntoElement {
     .size(side)
 }
 
-/// A thin square scrollbar, as `.gds-scroll`. Add it as the last child of the `relative()`
+/// Returns a thin square scrollbar, as `.gds-scroll`. Add it as the last child of the `relative()`
 /// element that holds the scrolling one.
 pub(crate) fn scrollbar(
     handle: &(impl ScrollbarHandle + Clone),
@@ -417,11 +421,11 @@ pub(crate) fn settling_scrollbar(
     div().absolute().size_full().opacity(0.0).child(bar)
 }
 
-/// Key contexts that make a key press typing or choosing, or that mean another layer owns the keyboard:
-/// `Input` (every text field and text area), `NumberInput`, `TimeField`, `Combobox`, `Select` and
-/// `ColorPicker` are controls where keys type or pick; `Form` is anything inside a form; `Dialog`,
-/// `Sheet` and `PopoverContent` are the open layers. A closed popover's trigger is `Popover`, which is not
-/// listed, so a focused trigger button does not block shortcuts.
+/// Key contexts that make a key press typing or choosing, or that mean another layer owns the
+/// keyboard: `Input` (every text field and text area), `NumberInput`, `TimeField`, `Combobox`,
+/// `Select` and `ColorPicker` are controls where keys type or pick; `Form` is anything inside a
+/// form; `Dialog`, `Sheet` and `PopoverContent` are the open layers. A closed popover's trigger is
+/// `Popover`, which is not listed, so a focused trigger button does not block shortcuts.
 pub(crate) const TYPING_CONTEXTS: [&str; 11] = [
     "Input",
     "NumberInput",

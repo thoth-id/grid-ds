@@ -211,7 +211,7 @@ impl InputMultiSelect {
         self
     }
 
-    /// What the list says when nothing matches. Default "No results".
+    /// Sets what the list says when nothing matches. Default "No results".
     pub fn empty(mut self, text: impl Into<SharedString>) -> Self {
         self.empty = Some(text.into());
         self
@@ -232,7 +232,7 @@ impl InputMultiSelect {
         self
     }
 
-    /// The chosen values, in order. A value that is not an option is shown as it is.
+    /// Sets the chosen values, in order. A value that is not an option is shown as it is.
     pub fn value(mut self, values: impl IntoIterator<Item = impl Into<SharedString>>) -> Self {
         self.values = values.into_iter().map(Into::into).collect();
         self

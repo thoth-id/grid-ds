@@ -34,14 +34,15 @@ impl ChatAttachment {
         self
     }
 
-    /// The size as written, such as `184 KB`.
+    /// Sets the size as written, such as `184 KB`.
     pub fn size(mut self, size: impl Into<SharedString>) -> Self {
         self.size = Some(size.into());
         self
     }
 }
 
-/// Where a message of your own is on its way. `Read` is drawn in `ink`, the others in a quieter tone.
+/// Where a message of your own is on its way. `Read` is drawn in `ink`, the others in a quieter
+/// tone.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ChatStatus {
     Sent,
@@ -117,14 +118,14 @@ impl ChatMessage {
         self
     }
 
-    /// The time as written, shown in Mono.
+    /// Sets the time as written, shown in Mono.
     pub fn time(mut self, time: impl Into<SharedString>) -> Self {
         self.time = Some(time.into());
         self
     }
 
-    /// The time from seconds since the Unix epoch and the offset of the time zone in minutes, as
-    /// `9:12 AM` or `09:12` by the language of the app.
+    /// Sets the time from seconds since the Unix epoch and the offset of the time zone in minutes,
+    /// as `9:12 AM` or `09:12` by the language of the app.
     pub fn time_at(self, seconds: i64, utc_offset_minutes: i32, cx: &App) -> Self {
         self.time(moments::clock(
             seconds,

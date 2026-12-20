@@ -49,7 +49,7 @@ impl Popup {
         }
     }
 
-    /// The corner of the panel that touches the trigger, as in GPUI: `TopLeft` hangs the panel
+    /// Sets the corner of the panel that touches the trigger, as in GPUI: `TopLeft` hangs the panel
     /// below the trigger from its left edge.
     pub fn anchor(self, anchor: Anchor) -> Self {
         let (placement, align) = spot(anchor);

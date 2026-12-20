@@ -1,3 +1,5 @@
+//! [`ChannelStrip`], a mixer channel.
+
 use super::fader::Fader;
 use super::knob::{Knob, KnobSize};
 use super::meter::MeterValue;
@@ -67,7 +69,7 @@ impl ChannelStrip {
         self
     }
 
-    /// The length of the fader in px. Default 160.
+    /// Sets the length of the fader in px. Default 160.
     pub fn length(mut self, length: f32) -> Self {
         self.length = length;
         self

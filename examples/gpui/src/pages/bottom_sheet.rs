@@ -32,7 +32,7 @@ impl Page {
     }
 }
 
-/// A 390 by 588 phone: the sheets open inside it.
+/// Returns a 390 by 588 phone: the sheets open inside it.
 fn phone(cx: &App) -> Div {
     let colors = &cx.theme().colors;
 

@@ -130,7 +130,7 @@ impl Waveform {
         self
     }
 
-    /// The height of the plot in px. Default 96.
+    /// Sets the height of the plot in px. Default 96.
     pub fn height(mut self, height: f32) -> Self {
         self.height = height;
         self
@@ -181,13 +181,13 @@ impl Waveform {
         self
     }
 
-    /// How far an arrow key seeks, in seconds. Default 1.
+    /// Sets how far an arrow key seeks, in seconds. Default 1.
     pub fn step(mut self, step: f32) -> Self {
         self.step = step;
         self
     }
 
-    /// The playhead, in seconds.
+    /// Sets the playhead, in seconds.
     pub fn value(mut self, value: f32) -> Self {
         self.value = if value.is_nan() { 0.0 } else { value };
         self

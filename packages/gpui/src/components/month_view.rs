@@ -36,8 +36,8 @@ pub(crate) struct ChipContent {
     pub wide: bool,
 }
 
-/// A small button for an event, in a month cell, in the all-day row of a time grid or in a list.
-/// Add `on_click` and keys to the result.
+/// Returns a small button for an event, in a month cell, in the all-day row of a time grid or in a
+/// list. Add `on_click` and keys to the result.
 pub(crate) fn chip(
     id: impl Into<ElementId>,
     content: ChipContent,
@@ -140,7 +140,7 @@ pub(crate) fn chip(
         })
 }
 
-/// The content of a chip for `event`.
+/// Returns the content of a chip for `event`.
 pub(crate) fn event_chip(
     event: &ScheduleEvent,
     span: &Span,
@@ -232,7 +232,7 @@ impl MonthView {
         self
     }
 
-    /// The language of weekday names and times. Default: the language of the app texts.
+    /// Sets the language of weekday names and times. Default: the language of the app texts.
     pub fn locale(mut self, language: Language) -> Self {
         self.language = Some(language);
         self
@@ -244,7 +244,7 @@ impl MonthView {
         self
     }
 
-    /// What counts as today. The standard library has no local time, so the app gives it;
+    /// Sets what counts as today. The standard library has no local time, so the app gives it;
     /// without it the UTC time is used. Only the day matters here.
     pub fn now(mut self, now: DateTime) -> Self {
         self.now = Some(now);
@@ -269,7 +269,7 @@ impl MonthView {
         self
     }
 
-    /// The first column. Default Sunday.
+    /// Sets the first column. Default Sunday.
     pub fn week_start(mut self, week_start: Weekday) -> Self {
         self.week_start = week_start;
         self

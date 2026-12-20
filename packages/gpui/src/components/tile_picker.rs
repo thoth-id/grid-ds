@@ -39,7 +39,7 @@ impl TileItem {
         }
     }
 
-    /// A short line under the title.
+    /// Sets a short line under the title.
     pub fn description(mut self, description: impl Into<SharedString>) -> Self {
         self.description = Some(description.into());
         self
@@ -105,7 +105,7 @@ impl TilePicker {
         self
     }
 
-    /// How many tiles a row has. Default 3.
+    /// Sets how many tiles a row has. Default 3.
     pub fn columns(mut self, columns: usize) -> Self {
         self.columns = columns.max(1);
         self
@@ -142,7 +142,7 @@ impl TilePicker {
         self
     }
 
-    /// The chosen values. Leave it out when none is chosen.
+    /// Sets the chosen values. Leave it out when none is chosen.
     pub fn value(mut self, value: impl IntoIterator<Item = impl Into<SharedString>>) -> Self {
         self.value = value.into_iter().map(Into::into).collect();
         self
@@ -432,7 +432,7 @@ where
         })
 }
 
-/// A 2px border over the edge of the tile, including its right and bottom grid lines.
+/// Returns a 2px border over the edge of the tile, including its right and bottom grid lines.
 fn outline(inset: f32, color: gpui::Hsla) -> impl IntoElement {
     div()
         .absolute()

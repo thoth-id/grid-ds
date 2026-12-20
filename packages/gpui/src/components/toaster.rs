@@ -45,7 +45,7 @@ impl Toast {
         }
     }
 
-    /// A button for one next step, such as Undo. The toast closes after it runs.
+    /// Sets a button for one next step, such as Undo. The toast closes after it runs.
     pub fn action(
         mut self,
         label: impl Into<SharedString>,
@@ -60,7 +60,7 @@ impl Toast {
         self
     }
 
-    /// How long it stays. Default 5 seconds.
+    /// Sets how long it stays. Default 5 seconds.
     pub fn duration(mut self, duration: Duration) -> Self {
         self.duration = Some(duration);
         self

@@ -3,7 +3,7 @@ use super::{noise, still, tick};
 use gpui::{AnyView, App, Window, div, prelude::*, px};
 use grid_gpui::{Spectrum, SpectrumMode, tokens};
 
-/// A voice-like spectrum: a few formant peaks over a falling slope that drift over time.
+/// Returns a voice-like spectrum: a few formant peaks over a falling slope that drift over time.
 fn frame(count: usize, rate: f32, window: &mut Window) -> Vec<f32> {
     let step = tick(window);
     let t = step.map_or(1.0, |step| step * 0.08);

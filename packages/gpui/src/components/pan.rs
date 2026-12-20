@@ -1,3 +1,5 @@
+//! The pan readout (`C`, `L30`) of `ChannelStrip` and `XyPad`.
+
 use crate::core::audio::{Pan, pan};
 use crate::strings::ActiveStrings;
 use crate::text::Text;

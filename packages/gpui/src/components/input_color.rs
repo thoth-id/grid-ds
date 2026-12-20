@@ -23,8 +23,8 @@ use std::rc::Rc;
 
 type ChangeHandler = Rc<dyn Fn(&SharedString, &mut Window, &mut App)>;
 
-/// The sizes of the panel for a density: its width, the colour area height, the hue bar height
-/// and the swatch in the field.
+/// Returns the sizes of the panel for a density: its width, the colour area height, the hue bar
+/// height and the swatch in the field.
 fn sizes(density: Density) -> (Pixels, Pixels, Pixels, Pixels) {
     match density {
         Density::Comfortable => (px(320.0), px(200.0), px(20.0), px(24.0)),
@@ -251,13 +251,13 @@ impl InputColor {
         self
     }
 
-    /// The swatches under the hue bar, as `#rrggbb`. Eight fit one row.
+    /// Sets the swatches under the hue bar, as `#rrggbb`. Eight fit one row.
     pub fn presets(mut self, presets: impl IntoIterator<Item = impl Into<SharedString>>) -> Self {
         self.presets = presets.into_iter().map(Into::into).collect();
         self
     }
 
-    /// The colour as `#rrggbb`. One that is not valid shows as the default.
+    /// Sets the colour as `#rrggbb`. One that is not valid shows as the default.
     pub fn value(mut self, value: impl Into<SharedString>) -> Self {
         self.value = value.into();
         self
@@ -329,7 +329,7 @@ struct Surface<'a> {
     show_focus: bool,
 }
 
-/// A box the pointer drags in and the arrows nudge: the colour area or the hue bar.
+/// Returns a box the pointer drags in and the arrows nudge: the colour area or the hue bar.
 fn surface(surface: Surface, cx: &App) -> gpui::Stateful<gpui::Div> {
     let Surface {
         focus,

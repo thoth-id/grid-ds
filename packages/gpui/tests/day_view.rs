@@ -164,7 +164,8 @@ fn drag(cx: &mut VisualTestContext, from: (f32, f32), to: (f32, f32)) {
     settle(cx);
 }
 
-/// The middle of a resource column: the border and the 64px gutter come first, two columns share the rest.
+/// Returns the middle of a resource column: the border and the 64px gutter come first, two columns
+/// share the rest.
 fn column_x(index: usize) -> f32 {
     1.0 + 64.0 + (900.0 - 2.0 - 64.0) / 2.0 * (index as f32 + 0.5)
 }

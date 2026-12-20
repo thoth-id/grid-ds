@@ -31,7 +31,7 @@ impl MenubarMenu {
         self
     }
 
-    /// A stable id for the menu, for `Menubar::value`. Defaults to its index as text.
+    /// Sets a stable id for the menu, for `Menubar::value`. Defaults to its index as text.
     pub fn value(mut self, value: impl Into<SharedString>) -> Self {
         self.value = Some(value.into());
         self

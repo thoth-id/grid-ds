@@ -68,7 +68,7 @@ impl Dialog {
         self
     }
 
-    /// Where focus goes when it opens, such as a field. Default is the window itself.
+    /// Sets where focus goes when it opens, such as a field. Default is the window itself.
     pub fn initial_focus(mut self, focus: &FocusHandle) -> Self {
         self.initial_focus = Some(focus.clone());
         self
@@ -80,7 +80,7 @@ impl Dialog {
         self
     }
 
-    /// The close button in the corner. Default true, and false for an `alert` dialog.
+    /// Sets the close button in the corner. Default true, and false for an `alert` dialog.
     pub fn show_close(mut self, show_close: bool) -> Self {
         self.show_close = Some(show_close);
         self

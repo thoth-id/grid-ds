@@ -48,7 +48,7 @@ pub enum SeriesInk {
     Subtle,
 }
 
-/// The style of the series at `index`, repeating after the third.
+/// Returns the style of the series at `index`, repeating after the third.
 pub fn series_style(index: usize) -> SeriesStyle {
     match index % 3 {
         0 => SeriesStyle {
@@ -182,7 +182,7 @@ pub fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
     era * 146_097 + day_of_era - 719_468
 }
 
-/// The year, month (1 to 12) and day of a count of days since 1970-01-01.
+/// Returns the year, month (1 to 12) and day of a count of days since 1970-01-01.
 pub fn civil_from_days(days: i64) -> (i64, i64, i64) {
     let shifted = days + 719_468;
     let era = shifted.div_euclid(146_097);
@@ -206,7 +206,7 @@ fn days_in_month(year: i64, month: i64) -> i64 {
     days_from_civil(year + month / 12, month % 12 + 1, 1) - days_from_civil(year, month, 1)
 }
 
-/// The time in milliseconds of an ISO date (`2026-11-05`) or date and time
+/// Returns the time in milliseconds of an ISO date (`2026-11-05`) or date and time
 /// (`2026-11-05T10:30:00`, read as UTC). `None` when it is not a real date.
 pub fn parse_date(text: &str) -> Option<f64> {
     let (date, time) = match text.split_once('T') {

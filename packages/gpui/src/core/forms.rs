@@ -28,7 +28,7 @@ impl FieldValue {
         }
     }
 
-    /// The value as text, as a person would read it.
+    /// Returns the value as text, as a person would read it.
     pub fn to_text(&self) -> SharedString {
         match self {
             Self::Text(text) => text.clone(),

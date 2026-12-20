@@ -73,13 +73,13 @@ impl XyPad {
         }
     }
 
-    /// How far an arrow key moves with Shift. Default 10 times `step`.
+    /// Sets how far an arrow key moves with Shift. Default 10 times `step`.
     pub fn big_step(mut self, big_step: f32) -> Self {
         self.big_step = Some(big_step);
         self
     }
 
-    /// Where a double click resets the value. Default the centre of the bottom edge.
+    /// Sets where a double click resets the value. Default the centre of the bottom edge.
     pub fn default_value(mut self, default_value: XyValue) -> Self {
         self.default_value = Some(default_value);
         self
@@ -90,13 +90,14 @@ impl XyPad {
         self
     }
 
-    /// The readout of x. Default `L30`, `C` and `R25` for a range of -100 to 100, else the number.
+    /// Sets the readout of x. Default `L30`, `C` and `R25` for a range of -100 to 100, else the
+    /// number.
     pub fn format_x(mut self, format: impl Fn(f32) -> SharedString + 'static) -> Self {
         self.format_x = Some(Box::new(format));
         self
     }
 
-    /// The readout of y. Default a percentage.
+    /// Sets the readout of y. Default a percentage.
     pub fn format_y(mut self, format: impl Fn(f32) -> SharedString + 'static) -> Self {
         self.format_y = Some(Box::new(format));
         self
@@ -121,7 +122,7 @@ impl XyPad {
         self
     }
 
-    /// The side of the pad in px. Default 200.
+    /// Sets the side of the pad in px. Default 200.
     pub fn size(mut self, size: f32) -> Self {
         self.size = size;
         self

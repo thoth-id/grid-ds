@@ -1,3 +1,5 @@
+//! Pointer helpers for controls that follow a drag, such as `Fader`, `Knob` and `XyPad`.
+
 use gpui::{
     App, AppContext, Bounds, Context, DragMoveEvent, ElementId, Empty, InteractiveElement,
     IntoElement, Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels,
@@ -110,7 +112,7 @@ pub(super) fn memo<T: Default + 'static>(
         .clone()
 }
 
-/// The bounds of an element at the last frame, written by a canvas in the element.
+/// Returns the bounds of an element at the last frame, written by a canvas in the element.
 pub(super) fn bounds_slot(
     id: impl Into<ElementId>,
     window: &mut Window,

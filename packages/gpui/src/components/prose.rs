@@ -89,13 +89,13 @@ impl ProseItem {
         }
     }
 
-    /// A bulleted list under the text of the item.
+    /// Sets a bulleted list under the text of the item.
     pub fn ul(mut self, items: impl IntoIterator<Item = impl Into<Self>>) -> Self {
         self.nested = Some(ProseList::new(false, items));
         self
     }
 
-    /// A numbered list under the text of the item.
+    /// Sets a numbered list under the text of the item.
     pub fn ol(mut self, items: impl IntoIterator<Item = impl Into<Self>>) -> Self {
         self.nested = Some(ProseList::new(true, items));
         self
@@ -208,7 +208,7 @@ impl Prose {
         self
     }
 
-    /// A bulleted list. Each bullet changes with the depth: disc, circle, square.
+    /// Sets a bulleted list. Each bullet changes with the depth: disc, circle, square.
     pub fn ul(mut self, items: impl IntoIterator<Item = impl Into<ProseItem>>) -> Self {
         self.blocks.push(Block::List(ProseList::new(false, items)));
         self
@@ -235,7 +235,7 @@ impl Prose {
         self
     }
 
-    /// An image no wider than the column. `alt` names it for screen readers.
+    /// Sets an image no wider than the column. `alt` names it for screen readers.
     pub fn image(mut self, source: impl Into<ImageSource>, alt: impl Into<SharedString>) -> Self {
         self.blocks.push(Block::Image(source.into(), alt.into()));
         self
@@ -288,8 +288,8 @@ fn metrics(size: Size, density: Density) -> Metrics {
     }
 }
 
-/// The font size and line height of a heading. A level without a size of its own, from the CSS
-/// table, reads like the body text.
+/// Returns the font size and line height of a heading. A level without a size of its own, from the
+/// CSS table, reads like the body text.
 fn heading(level: u8, size: Size, body: &Metrics) -> (Pixels, Pixels) {
     let table: &[(f32, f32)] = match size {
         Size::Sm => &[(20.0, 28.0), (16.0, 24.0)],
@@ -407,7 +407,7 @@ fn words(text: &str, weight: Option<FontWeight>, italic: bool) -> Vec<AnyElement
         .collect()
 }
 
-/// The bullet of an unordered list: disc, circle, square, sized like the browser's.
+/// Returns the bullet of an unordered list: disc, circle, square, sized like the browser's.
 fn bullet(depth: usize, metrics: &Metrics, colors: &tokens::Colors) -> AnyElement {
     let side = (metrics.font * 0.35).round();
 

@@ -1,4 +1,5 @@
-//! What the schedule pages share: December 2026 dates, the line that says what happened and the data of the previews.
+//! What the schedule pages share: December 2026 dates, the line that says what happened and the
+//! data of the previews.
 
 use gpui::{App, IntoElement, ParentElement, SharedString, Styled, div, px};
 use grid_gpui::{ActiveTheme, Date, DateTime, ScheduleEvent, ScheduleResource, Time, Tone, tokens};
@@ -52,7 +53,7 @@ pub fn opened(event: &ScheduleEvent) -> String {
     }
 }
 
-/// The name of a professional of the day and week pages.
+/// Returns the name of a professional of the day and week pages.
 pub fn who(id: Option<&SharedString>) -> &'static str {
     match id.map(|id| id.as_ref()) {
         Some("camila") => "Dr. Camila Rocha",
@@ -62,7 +63,7 @@ pub fn who(id: Option<&SharedString>) -> &'static str {
     }
 }
 
-/// The mono line above a preview.
+/// Returns the mono line above a preview.
 pub fn status_line(text: &SharedString, cx: &App) -> impl IntoElement {
     div()
         .text_color(cx.theme().colors.ink_muted)

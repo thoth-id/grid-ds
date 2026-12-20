@@ -47,14 +47,15 @@ impl TabBarItem {
         }
     }
 
-    /// A count on the icon, `99+` above 99. Zero shows nothing.
+    /// Sets a count on the icon, `99+` above 99. Zero shows nothing.
     pub fn badge(mut self, badge: usize) -> Self {
         self.badge = Some(badge);
         self
     }
 
-    /// What the badge means, such as "3 new orders", read after the label. Write it in the language
-    /// of the app: a count can mean unread, pending or anything else, so there is no default word.
+    /// Sets what the badge means, such as "3 new orders", read after the label. Write it in the
+    /// language of the app: a count can mean unread, pending or anything else, so there is no
+    /// default word.
     pub fn badge_label(mut self, badge_label: impl Into<SharedString>) -> Self {
         self.badge_label = Some(badge_label.into());
         self
@@ -132,7 +133,7 @@ impl TabBar {
         self
     }
 
-    /// The chosen item. Without one, the first enabled item is the tab stop.
+    /// Sets the chosen item. Without one, the first enabled item is the tab stop.
     pub fn value(mut self, value: impl Into<SharedString>) -> Self {
         self.value = Some(value.into());
         self

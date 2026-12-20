@@ -74,7 +74,7 @@ impl SegmentedControl {
         self
     }
 
-    /// The chosen item. Without one, the first enabled item is the tab stop.
+    /// Sets the chosen item. Without one, the first enabled item is the tab stop.
     pub fn value(mut self, value: impl Into<SharedString>) -> Self {
         self.value = Some(value.into());
         self

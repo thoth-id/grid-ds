@@ -35,7 +35,7 @@ impl QrCode {
         }
     }
 
-    /// What screen readers say. Defaults to the built-in "QR code".
+    /// Sets what screen readers say. Defaults to the built-in "QR code".
     pub fn label(mut self, label: impl Into<SharedString>) -> Self {
         self.label = Some(label.into());
         self

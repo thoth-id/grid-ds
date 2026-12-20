@@ -80,7 +80,8 @@ impl ToggleGroup {
         self
     }
 
-    /// Default true. With `false`, a press on the item that is on turns it off, and at most one is on.
+    /// Default true. With `false`, a press on the item that is on turns it off, and at most one is
+    /// on.
     pub fn multiple(mut self, multiple: bool) -> Self {
         self.multiple = multiple;
         self

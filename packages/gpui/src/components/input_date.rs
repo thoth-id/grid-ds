@@ -47,7 +47,7 @@ impl InputDate {
         }
     }
 
-    /// The language of the date and of the month and weekday names. Default: the language of
+    /// Sets the language of the date and of the month and weekday names. Default: the language of
     /// the app texts.
     pub fn locale(mut self, language: Language) -> Self {
         self.language = Some(language);
@@ -75,7 +75,7 @@ impl InputDate {
         self
     }
 
-    /// The day marked as today. The standard library has no local date, so the app gives it;
+    /// Sets the day marked as today. The standard library has no local date, so the app gives it;
     /// without it the UTC date is used.
     pub fn today(mut self, today: Date) -> Self {
         self.today = Some(today);
@@ -87,7 +87,7 @@ impl InputDate {
         self
     }
 
-    /// The first column of the grid. Default Sunday.
+    /// Sets the first column of the grid. Default Sunday.
     pub fn week_start(mut self, week_start: Weekday) -> Self {
         self.week_start = week_start;
         self

@@ -82,7 +82,7 @@ fn base_colors(colors: &Colors) -> gpui_base::ColorTokens {
 }
 
 pub trait ActiveTheme {
-    /// The theme of the app. Panics if [`crate::init`] was not called.
+    /// Returns the theme of the app. Panics if [`crate::init`] was not called.
     fn theme(&self) -> &Theme;
 }
 

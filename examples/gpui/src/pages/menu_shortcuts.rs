@@ -26,7 +26,7 @@ impl Shortcut {
         }
     }
 
-    /// A key alone, such as F2.
+    /// Returns a key alone, such as F2.
     pub const fn plain(key: &'static str) -> Self {
         Self {
             key,
@@ -35,7 +35,8 @@ impl Shortcut {
         }
     }
 
-    /// The hint for this platform: "⌘E" and "⇧⌘Z" on macOS, "Ctrl+E" and "Ctrl+Shift+Z" elsewhere.
+    /// Returns the hint for this platform: "⌘E" and "⇧⌘Z" on macOS, "Ctrl+E" and "Ctrl+Shift+Z"
+    /// elsewhere.
     pub fn hint(&self, cx: &App) -> String {
         let key = self.key.to_uppercase();
 
@@ -57,7 +58,7 @@ impl Shortcut {
     }
 }
 
-/// The label of the first binding that the keystroke presses.
+/// Returns the label of the first binding that the keystroke presses.
 pub fn pressed(
     bindings: &[(Shortcut, &'static str)],
     keystroke: &Keystroke,

@@ -83,7 +83,8 @@ impl QrMatrix {
         self.modules[y * self.size + x]
     }
 
-    /// The runs of dark modules along each row as `(x, y, length)`, for drawing one rectangle per run.
+    /// The runs of dark modules along each row as `(x, y, length)`, for drawing one rectangle per
+    /// run.
     pub fn runs(&self) -> Vec<(usize, usize, usize)> {
         let mut runs = Vec::new();
 

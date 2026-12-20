@@ -9,7 +9,8 @@ impl Render for Blank {
     }
 }
 
-/// Every icon name must be one glyph. A name missing from the font file is drawn as letters, which are wider.
+/// Every icon name must be one glyph. A name missing from the font file is drawn as letters, which
+/// are wider.
 fn main() {
     let mut cx = HeadlessAppContext::new(gpui_platform::current_platform(true).text_system());
     cx.update(|cx| {

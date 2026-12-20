@@ -1,3 +1,6 @@
+//! Parts shared by `BarChart`, `LineChart` and `Sparkline`: thresholds, legend, tooltip and the
+//! hovered point.
+
 use super::draw::{Anchor, Face, Pen};
 use super::pointer::shows_focus;
 use crate::core::charts::{SeriesInk, next_index, series_style};
@@ -80,7 +83,7 @@ fn tone_color(colors: &Colors, tone: ThresholdTone) -> Hsla {
     }
 }
 
-/// The language of `chosen`, or of the built-in texts.
+/// Returns the language of `chosen`, or of the built-in texts.
 pub(super) fn language(chosen: Option<Language>, cx: &App) -> Language {
     chosen.unwrap_or_else(|| cx.global::<Strings>().language())
 }
@@ -95,7 +98,7 @@ fn swatch(pen: &mut Pen, colors: &Colors, series: usize, mark: Mark, x: f32, y: 
     }
 }
 
-/// The names of the series with their swatches, above a chart with more than one.
+/// Returns the names of the series with their swatches, above a chart with more than one.
 pub(super) fn legend(names: &[SharedString], mark: Mark, cx: &App) -> impl IntoElement {
     let colors = cx.theme().colors.clone();
     let width = if mark == Mark::Bar { 8.0 } else { 16.0 };
@@ -133,7 +136,7 @@ pub(super) fn legend(names: &[SharedString], mark: Mark, cx: &App) -> impl IntoE
         }))
 }
 
-/// A dashed line at each threshold, with its label.
+/// Returns a dashed line at each threshold, with its label.
 pub(super) fn paint_thresholds(
     pen: &mut Pen,
     colors: &Colors,

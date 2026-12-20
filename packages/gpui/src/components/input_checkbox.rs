@@ -44,7 +44,8 @@ impl InputCheckbox {
         self
     }
 
-    /// The dash of a "select all" parent. It wins over `checked`, and a click on it reports `true`.
+    /// Sets the dash of a "select all" parent. It wins over `checked`, and a click on it reports
+    /// `true`.
     pub fn indeterminate(mut self, indeterminate: bool) -> Self {
         self.indeterminate = indeterminate;
         self

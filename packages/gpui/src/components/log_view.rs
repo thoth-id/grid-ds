@@ -44,14 +44,14 @@ impl LogEntry {
         }
     }
 
-    /// The label of the level column, such as `WARN`. Without it the label comes from the tone,
-    /// and a `Neutral` entry shows none.
+    /// Sets the label of the level column, such as `WARN`. Without it the label comes from the
+    /// tone, and a `Neutral` entry shows none.
     pub fn level(mut self, level: impl Into<SharedString>) -> Self {
         self.level = Some(level.into());
         self
     }
 
-    /// The time as `HH:MM:SS`, from the seconds since midnight in the time zone of the app.
+    /// Sets the time as `HH:MM:SS`, from the seconds since midnight in the time zone of the app.
     pub fn clock(self, seconds: u32) -> Self {
         self.time(format_clock(seconds))
     }
@@ -121,7 +121,7 @@ impl LogView {
         self
     }
 
-    /// The filter, when the app owns it. Pair it with `on_filter_change`.
+    /// Sets the filter, when the app owns it. Pair it with `on_filter_change`.
     pub fn filter(mut self, filter: LogFilter) -> Self {
         self.filter = Some(filter);
         self
@@ -134,7 +134,7 @@ impl LogView {
         self
     }
 
-    /// The height of the whole view. Default 320px.
+    /// Sets the height of the whole view. Default 320px.
     pub fn height(mut self, height: Pixels) -> Self {
         self.height = height;
         self
@@ -207,7 +207,8 @@ fn filter_of(value: &str) -> LogFilter {
     }
 }
 
-/// The width of a column of `chars` characters of `size`, with the side padding of its cells.
+/// Returns the width of a column of `chars` characters of `size`, with the side padding of its
+/// cells.
 fn column_width(chars: usize, size: Pixels) -> Pixels {
     size * (0.6 * chars as f32) + tokens::SPACE_3 * 2.0
 }

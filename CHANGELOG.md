@@ -30,6 +30,7 @@ Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep
 
 ### Fixed
 
+- `Sidebar` (React and `grid-gpui`): the list scrolls just enough to show the active item on first render, when the active item changes and when the list changes length (a filter), so the current page no longer sits out of view.
 - Floating panels (React and `grid-gpui`): `DropdownMenu`, `ContextMenu`, `Menubar`, `NavigationMenu`, `Popover`, `HoverCard`, `NotificationCenter` and the pickers (`Input.Select`, `Input.Combobox`, `Input.MultiSelect`, `Input.Date`, `Input.DateRange`, `Input.Time`, `Input.Color`) open on the opposite side when they do not fit below, and shift sideways to stay inside the window, instead of being cut off at the edge. They are measured before paint and again on resize and scroll. A panel that fits does not move. In `grid-gpui`, `Tooltip` flips too, `ContextMenu` keeps its window clamp, and a panel whose trigger moves while open follows one frame late.
 - React: `Popover`, `NotificationCenter`, `Menubar`, `NavigationMenu` and the picker inputs share one internal base with `DropdownMenu` and `ContextMenu`. Focus leaving is now caught on any move (also to nothing), `Popover`, `NotificationCenter` and the pickers get the same Esc and outside press handling, and clicking blank space no longer sends focus back to the trigger.
 - `grid-gpui`: `Menubar` and `NavigationMenu` close when focus leaves them, `ContextMenu` uses the shared layer, and a controlled `Popover` or picker reports one `on_close` per Esc instead of two.

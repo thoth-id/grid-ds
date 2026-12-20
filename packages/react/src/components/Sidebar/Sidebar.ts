@@ -4,7 +4,8 @@ import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
 import { renderShortcut } from '../../shared/menu'
 import { findPart, warnLooseParts } from '../../shared/parts'
-import { h } from '../../shared/react'
+import { useIsoLayoutEffect } from '../../shared/hooks'
+import { h, useRef } from '../../shared/react'
 import type { ReactElement, ReactNode } from 'react'
 
 export interface SidebarItem {
@@ -98,6 +99,18 @@ function renderSidebarSection(
   )
 }
 
+// Scrolls the list only as far as needed to show `item`, like VS Code and most docs sites.
+function revealSidebarItem(body: HTMLElement, item: HTMLElement): void {
+  const area = body.getBoundingClientRect()
+  const box = item.getBoundingClientRect()
+
+  if (box.top < area.top) {
+    body.scrollTop -= area.top - box.top
+  } else if (box.bottom > area.bottom) {
+    body.scrollTop += box.bottom - area.bottom
+  }
+}
+
 function Sidebar(props: SidebarProps): ReactElement {
   const {
     children,
@@ -107,6 +120,18 @@ function Sidebar(props: SidebarProps): ReactElement {
   } = props
   const sections = sectionsProp || []
   const t = useT()
+  const bodyRef = useRef<HTMLDivElement>(null)
+  const items = sections.flatMap((section) => section.items)
+  const activeIndex = items.findIndex((item) => item.active)
+
+  useIsoLayoutEffect(() => {
+    const body = bodyRef.current
+    const item = body?.querySelector<HTMLElement>('[aria-current="page"]')
+
+    if (body && item) {
+      revealSidebarItem(body, item)
+    }
+  }, [activeIndex, items.length])
 
   warnLooseParts('Sidebar', children, [SidebarHeader, SidebarFooter], [SidebarHeader, SidebarFooter])
 
@@ -115,7 +140,7 @@ function Sidebar(props: SidebarProps): ReactElement {
     className: cx('gds-sidebar', className)
   },
     findPart(children, SidebarHeader),
-    h('div', { className: 'gds-sidebar-body gds-scroll' },
+    h('div', { ref: bodyRef, className: 'gds-sidebar-body gds-scroll' },
       sections.map(renderSidebarSection)
     ),
     findPart(children, SidebarFooter)

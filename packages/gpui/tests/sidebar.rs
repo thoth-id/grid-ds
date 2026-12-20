@@ -100,3 +100,73 @@ fn every_item_is_a_tab_stop_and_enter_or_space_runs_it(cx: &mut TestAppContext) 
     press(cx, "space");
     assert_eq!(active(&view, cx), "settings");
 }
+
+struct Long {
+    active: usize,
+    clicked: Option<usize>,
+}
+
+impl Render for Long {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let items = (0..40).map(|index| {
+            SidebarItem::new(("item", index), format!("Item {index}"))
+                .active(self.active == index)
+                .on_click(cx.listener(move |view, _, _, cx| {
+                    view.clicked = Some(index);
+                    cx.notify();
+                }))
+        });
+
+        div()
+            .h(px(300.0))
+            .child(Sidebar::new("long").section(SidebarSection::new().items(items)))
+    }
+}
+
+fn clicked_at(view: &gpui::Entity<Long>, y: f32, cx: &mut VisualTestContext) -> usize {
+    cx.simulate_click(point(px(100.0), px(y)), Modifiers::default());
+
+    view.read_with(cx, |view, _| view.clicked)
+        .expect("a click lands on an item")
+}
+
+#[gpui::test]
+fn items_keep_their_height_in_a_list_longer_than_the_column(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
+    });
+
+    let (view, cx) = cx.add_window_view(|_, _| Long {
+        active: 0,
+        clicked: None,
+    });
+
+    settle(cx);
+
+    // The list starts 8px down and every item is 36px tall: the middle of the fifth item.
+    assert_eq!(clicked_at(&view, 8.0 + 36.0 * 4.5, cx), 4);
+}
+
+#[gpui::test]
+fn the_list_scrolls_to_show_the_active_item(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
+    });
+
+    let (view, cx) = cx.add_window_view(|_, _| Long {
+        active: 35,
+        clicked: None,
+    });
+
+    settle(cx);
+    settle(cx);
+    assert!(clicked_at(&view, 280.0, cx) >= 30);
+
+    view.update(cx, |view, cx| {
+        view.active = 2;
+        cx.notify();
+    });
+    settle(cx);
+    settle(cx);
+    assert!(clicked_at(&view, 20.0, cx) <= 3);
+}

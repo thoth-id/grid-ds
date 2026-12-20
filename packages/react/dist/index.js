@@ -6770,15 +6770,32 @@ function renderSidebarSection(section, index) {
 		className: "gds-sidebar-section"
 	}, section.label && h("div", { className: "gds-menu-label" }, section.label), h("ul", null, section.items.map(renderSidebarItem)));
 }
+function revealSidebarItem(body, item) {
+	const area = body.getBoundingClientRect();
+	const box = item.getBoundingClientRect();
+	if (box.top < area.top) body.scrollTop -= area.top - box.top;
+	else if (box.bottom > area.bottom) body.scrollTop += box.bottom - area.bottom;
+}
 function Sidebar(props) {
 	const { children, className, label, sections: sectionsProp } = props;
 	const sections = sectionsProp || [];
 	const t = useT();
+	const bodyRef = useRef(null);
+	const items = sections.flatMap((section) => section.items);
+	const activeIndex = items.findIndex((item) => item.active);
+	useIsoLayoutEffect(() => {
+		const body = bodyRef.current;
+		const item = body === null || body === void 0 ? void 0 : body.querySelector("[aria-current=\"page\"]");
+		if (body && item) revealSidebarItem(body, item);
+	}, [activeIndex, items.length]);
 	warnLooseParts("Sidebar", children, [SidebarHeader, SidebarFooter], [SidebarHeader, SidebarFooter]);
 	return h("nav", {
 		"aria-label": label || t("sidebar.label"),
 		className: cx("gds-sidebar", className)
-	}, findPart(children, SidebarHeader), h("div", { className: "gds-sidebar-body gds-scroll" }, sections.map(renderSidebarSection)), findPart(children, SidebarFooter));
+	}, findPart(children, SidebarHeader), h("div", {
+		ref: bodyRef,
+		className: "gds-sidebar-body gds-scroll"
+	}, sections.map(renderSidebarSection)), findPart(children, SidebarFooter));
 }
 const SidebarExport = Object.assign(Sidebar, {
 	Footer: SidebarFooter,

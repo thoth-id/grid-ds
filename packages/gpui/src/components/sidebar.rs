@@ -105,6 +105,7 @@ impl RenderOnce for SidebarItem {
             .items_center()
             .gap(tokens::SPACE_2)
             .w_full()
+            .flex_none()
             .h(density.control_height())
             .px(tokens::SPACE_4)
             .text_color(if self.active { ink } else { colors.ink_muted })
@@ -315,6 +316,30 @@ impl Sidebar {
     }
 }
 
+/// Scrolls the list just enough to show the active item when it changes or the list changes
+/// length, as after a filter. A click on a visible item does not move the list.
+fn reveal(
+    id: &ElementId,
+    scroll: &ScrollHandle,
+    active: Option<usize>,
+    count: usize,
+    window: &mut Window,
+    cx: &mut App,
+) {
+    let seen = window.use_keyed_state((id.clone(), "revealed"), cx, |_, _| None);
+    let now = active.map(|row| (row, count));
+
+    if *seen.read(cx) == now {
+        return;
+    }
+
+    seen.update(cx, |seen, _| *seen = now);
+
+    if let Some(row) = active {
+        scroll.scroll_to_item(row);
+    }
+}
+
 impl RenderOnce for Sidebar {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let scroll = window
@@ -322,31 +347,47 @@ impl RenderOnce for Sidebar {
             .read(cx)
             .clone();
         let label = self.label.unwrap_or_else(|| cx.text(Text::SidebarLabel));
-        let theme = cx.theme();
+        let theme = cx.theme().clone();
         let (colors, density) = (&theme.colors, theme.density);
         let bar = scrollbar(&scroll, ScrollbarAxis::Vertical, cx);
 
-        let sections = self
-            .sections
-            .into_iter()
-            .enumerate()
-            .map(|(index, section)| {
-                div()
-                    .flex()
-                    .flex_col()
-                    .when(index > 0, |group| group.mt(tokens::SPACE_2))
-                    .children(section.label.map(|label| {
-                        div()
-                            .px(tokens::SPACE_4)
-                            .pt(tokens::SPACE_2)
-                            .pb(tokens::SPACE_1)
-                            .text_color(colors.ink_muted)
-                            .text_size(density.text_size() - px(2.0))
-                            .line_height(px(16.0))
-                            .child(label)
-                    }))
-                    .children(section.items)
-            });
+        // Labels, gaps and items are direct children of the list, so `scroll_to_item` can reach
+        // the active item by its index. They are `flex_none`, or a long list would squeeze them.
+        let mut rows: Vec<AnyElement> = Vec::new();
+        let mut active = None;
+        let mut count = 0;
+
+        for (index, section) in self.sections.into_iter().enumerate() {
+            if index > 0 {
+                rows.push(div().flex_none().h(tokens::SPACE_2).into_any_element());
+            }
+
+            if let Some(label) = section.label {
+                rows.push(
+                    div()
+                        .flex_none()
+                        .px(tokens::SPACE_4)
+                        .pt(tokens::SPACE_2)
+                        .pb(tokens::SPACE_1)
+                        .text_color(colors.ink_muted)
+                        .text_size(density.text_size() - px(2.0))
+                        .line_height(px(16.0))
+                        .child(label)
+                        .into_any_element(),
+                );
+            }
+
+            for item in section.items {
+                if item.active {
+                    active = Some(rows.len());
+                }
+
+                count += 1;
+                rows.push(item.into_any_element());
+            }
+        }
+
+        reveal(&self.id, &scroll, active, count, window, cx);
 
         div()
             .id(self.id.clone())
@@ -388,9 +429,11 @@ impl RenderOnce for Sidebar {
                             .id((self.id, "body"))
                             .size_full()
                             .py(tokens::SPACE_2)
+                            .flex()
+                            .flex_col()
                             .overflow_y_scroll()
                             .track_scroll(&scroll)
-                            .children(sections),
+                            .children(rows),
                     )
                     .child(bar),
             )

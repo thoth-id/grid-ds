@@ -773,3 +773,82 @@ window.__tests['commandKeys'] = async function () {
 
   return out
 }
+
+window.__tests['sidebarReveal'] = async function () {
+  const win = frame('Sidebar')
+  const doc = win.document
+  const G = win.Grid
+  const h = win.React.createElement
+  const out = {}
+
+  function expect(name, ok) {
+    out[name] = !!ok
+
+    if (!ok) {
+      throw new Error('sidebarReveal: ' + name)
+    }
+  }
+
+  function wait() {
+    return new Promise((resolve) => {
+      setTimeout(resolve, 60)
+    })
+  }
+
+  function sections(active, count) {
+    const items = []
+
+    for (let i = 0; i < count; i++) {
+      items.push({
+        label: 'Item ' + i,
+        active: i === active
+      })
+    }
+
+    return [{ items }]
+  }
+
+  const host = doc.createElement('div')
+
+  host.style.cssText = 'height:200px;display:flex'
+  doc.body.appendChild(host)
+  const root = win.ReactDOM.createRoot(host)
+
+  function show(active, count) {
+    root.render(h(G.Sidebar, {
+      label: 'Reveal',
+      sections: sections(active, count === undefined ? 40 : count)
+    }))
+  }
+
+  function isShown() {
+    const body = host.querySelector('.gds-sidebar-body')
+    const item = host.querySelector('[aria-current="page"]')
+    const area = body.getBoundingClientRect()
+    const box = item.getBoundingClientRect()
+
+    return box.top >= area.top - 0.5 && box.bottom <= area.bottom + 0.5
+  }
+
+  show(35)
+  await wait()
+  const body = host.querySelector('.gds-sidebar-body')
+
+  expect('scrollsOnFirstRender', body.scrollTop > 0 && isShown())
+  show(2)
+  await wait()
+  expect('followsAnActiveChange', isShown())
+  const top = body.scrollTop
+
+  show(3)
+  await wait()
+  expect('visibleItemDoesNotScroll', body.scrollTop === top)
+  body.scrollTop = 0
+  show(30, 39)
+  await wait()
+  expect('revealsWhenTheListChanges', isShown())
+  root.unmount()
+  host.remove()
+
+  return out
+}

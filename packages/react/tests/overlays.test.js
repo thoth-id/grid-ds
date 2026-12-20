@@ -1057,6 +1057,64 @@ window.__tests['dropdownMenuControlled'] = async function () {
   return out
 }
 
+window.__tests['menuPointerOpen'] = async function () {
+  const k = overlaysKit(frame('DropdownMenu'))
+  const d = k.d
+  const h = k.h
+  const G = k.G
+  const out = {}
+  const m = k.mount(h(
+    'div',
+    {
+      id: 'mp-app'
+    },
+    h(G.DropdownMenu, {
+      label: 'Actions',
+      items: [
+        {
+          label: 'Edit'
+        },
+        {
+          label: 'Share'
+        }
+      ]
+    })
+  ))
+
+  function menu() {
+    return d.querySelector('#mp-app [role=menu]')
+  }
+
+  await k.wait(100)
+
+  const button = d.querySelector('#mp-app button')
+
+  button.dispatchEvent(new k.w.PointerEvent('pointerdown', { bubbles: true }))
+  button.click()
+  await k.wait()
+  out.pointerFocusesTheMenu = !!menu() && d.activeElement === menu()
+  k.key(menu(), 'ArrowDown')
+  await k.wait()
+  out.downGoesToTheFirst = d.activeElement?.textContent === 'Edit'
+  k.key(d.activeElement, 'Escape')
+  await k.wait()
+  k.key(button, 'Enter')
+  button.click()
+  await k.wait()
+  out.keyFocusesTheFirst = d.activeElement?.textContent === 'Edit'
+  k.key(d.activeElement, 'Escape')
+  await k.wait()
+  button.dispatchEvent(new k.w.PointerEvent('pointerdown', { bubbles: true }))
+  button.click()
+  await k.wait()
+  k.key(menu(), 'ArrowUp')
+  await k.wait()
+  out.upGoesToTheLast = d.activeElement?.textContent === 'Share'
+  m.unmount()
+
+  return out
+}
+
 window.__tests['dropdownMenuFocusOut'] = async function () {
   const k = overlaysKit(frame('DropdownMenu'))
   const d = k.d

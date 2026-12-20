@@ -42,6 +42,27 @@ export function focusWithRing(element: HTMLElement): void {
   element.focus({ preventScroll: true })
 }
 
+const POINTER_INPUT = new WeakMap<Document, boolean>()
+
+/**
+ * Starts remembering whether the last input in `doc` was a pointer press or a key, once per
+ * document. Call it when a component mounts, before the user opens anything.
+ */
+export function trackInputKind(doc: Document): void {
+  if (POINTER_INPUT.has(doc)) {
+    return
+  }
+
+  POINTER_INPUT.set(doc, false)
+  doc.addEventListener('pointerdown', () => POINTER_INPUT.set(doc, true), true)
+  doc.addEventListener('keydown', () => POINTER_INPUT.set(doc, false), true)
+}
+
+/** Whether the last input seen by `trackInputKind` was a pointer press. */
+export function lastInputWasPointer(doc: Document): boolean {
+  return POINTER_INPUT.get(doc) ?? false
+}
+
 export function overlayChain<E extends { defaultPrevented: boolean }>(
   trigger: { props: { onClick?: (event: E) => void } },
   run: () => void

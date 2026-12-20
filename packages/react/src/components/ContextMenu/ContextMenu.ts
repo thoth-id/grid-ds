@@ -1,6 +1,6 @@
 import { cx } from '../../../../web/src/utils'
 import { useDismissal, usePlacement } from '../../shared/anchor'
-import { Menu } from '../../shared/menu'
+import { Menu, useMenuInput } from '../../shared/menu'
 import type { MenuItem } from '../../shared/menu'
 import { h, useRef, useState } from '../../shared/react'
 import type {
@@ -39,6 +39,8 @@ function ContextMenu(props: ContextMenuProps): ReactElement {
   )
   const anchorRef = useRef<HTMLDivElement>(null)
   const areaRef = useRef<HTMLDivElement>(null)
+
+  useMenuInput()
 
   function onClose(): void {
     setPosition(null)

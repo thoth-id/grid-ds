@@ -20,6 +20,7 @@ Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep
 
 ### Changed
 
+- `DropdownMenu` and `ContextMenu` (React and `grid-gpui`): opened with the mouse, the menu takes focus and marks no item until an arrow key, like native menus; opened from the keyboard, the first item is focused as before.
 - `grid-gpui` layers (dialogs, sheets, popups, toasts, tooltips, scrims) animate in like React, and not under reduced motion.
 - `Popover` (React and `grid-gpui`) is built on `Anchor`: same props and look.
 - `CommandDialog` (React): `hotkey="k"` opens with Cmd+K on macOS only; Ctrl+K no longer opens it there. Elsewhere it is Ctrl+K as before.
@@ -35,6 +36,7 @@ Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep
 
 ### Fixed
 
+- `grid-gpui` `ContextMenu`: a right-click while a menu that started open is showing moves it, instead of closing it.
 - `grid-gpui` `IconName::More` and `IconName::Settings` draw `more_horiz` and `tune`, like the short names `more` and `settings` in React. `Prose` list markers and the `InputChoice` selected ring sit as in React.
 - `grid-gpui` `XYPad`, `SendMatrix`, `Knob`, `Fader`, `ChannelStrip`, `DayView`, `WeekView`, `ScheduleToolbar`, `CodeEditor` and `PixPayment` match React: the `XYPad` value row stays as wide as the pad and its crosshair is a 1px line, `SendMatrix` fader and meter widths, `Knob` and `Fader` marks, hour labels, the code start and the Pix code line breaks.
 - `MonthView` (React): a day with a "+N more" button is no longer 1px taller; `Carousel` slides keep their divider inside the slide width.

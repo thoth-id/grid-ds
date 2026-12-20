@@ -1,3 +1,4 @@
+import { lastInputWasPointer, trackInputKind } from '../../../web/src/focus'
 import type { IconName } from '../../../web/src/icons'
 import { shortcutKeys } from '../../../web/src/keyboard'
 import { cx } from '../../../web/src/utils'
@@ -107,6 +108,13 @@ function renderMenuItem(
   return renderMenuAction(item, index, onClose)
 }
 
+/** Lets an open menu know whether a pointer opened it. Call it in the component that owns the menu. */
+function useMenuInput(): void {
+  useEffect(() => {
+    trackInputKind(document)
+  }, [])
+}
+
 function Menu(props: MenuProps): ReactElement {
   const {
     autoFocus,
@@ -121,6 +129,13 @@ function Menu(props: MenuProps): ReactElement {
 
   useEffect(() => {
     if (!autoFocus || !rootRef.current) {
+      return
+    }
+
+    // Like native menus, a menu opened with the mouse marks no item until an arrow key.
+    if (lastInputWasPointer(rootRef.current.ownerDocument)) {
+      rootRef.current.focus()
+
       return
     }
 
@@ -147,7 +162,7 @@ function Menu(props: MenuProps): ReactElement {
         break
 
       case 'ArrowUp':
-        next = elements[(index - 1 + count) % count]
+        next = elements[index < 0 ? count - 1 : (index - 1 + count) % count]
         break
 
       case 'Home':
@@ -209,10 +224,11 @@ function Menu(props: MenuProps): ReactElement {
     className: cx('gds-pop gds-menu', className),
     role: 'menu',
     style,
+    tabIndex: -1,
     onKeyDown
   },
     items.map((item, index) => renderMenuItem(item, index, onClose))
   )
 }
 
-export { Menu }
+export { Menu, useMenuInput }

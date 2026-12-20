@@ -137,6 +137,22 @@ fn escape_closes_and_returns_focus_to_the_button(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn a_click_opens_with_no_row_marked_and_down_goes_to_the_first(cx: &mut TestAppContext) {
+    let (view, cx) = open(cx);
+
+    cx.simulate_click(point(px(20.0), px(18.0)), Modifiers::default());
+    settle(cx);
+    press(cx, "enter");
+
+    assert!(view.chosen.borrow().is_empty());
+    assert!(cx.update(|_, cx| view.handle.is_open(cx)));
+
+    press(cx, "down enter");
+
+    assert_eq!(*view.chosen.borrow(), ["Edit"]);
+}
+
+#[gpui::test]
 fn clicking_the_button_opens_and_clicking_a_row_runs_it(cx: &mut TestAppContext) {
     let (view, cx) = open(cx);
 

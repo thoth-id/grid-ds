@@ -3,7 +3,7 @@ import { cx } from '../../../../web/src/utils'
 import type { ButtonProps } from '../Button/Button'
 import { useAnchor } from '../../shared/anchor'
 import { Icon } from '../../shared/icon'
-import { Menu } from '../../shared/menu'
+import { Menu, useMenuInput } from '../../shared/menu'
 import type { MenuItem } from '../../shared/menu'
 import { React, h } from '../../shared/react'
 import type { OpenHandle } from '../../shared/types'
@@ -44,6 +44,8 @@ function DropdownMenuField(props: DropdownMenuProps, ref: ForwardedRef<OpenHandl
   } = props
   const size = sizeProp || 'md'
   const variant = variantProp || 'secondary'
+
+  useMenuInput()
   const anchor = useAnchor({
     defaultOpen,
     handle: ref,

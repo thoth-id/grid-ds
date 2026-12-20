@@ -4172,6 +4172,22 @@ function focusWithRing(element) {
 	doc.addEventListener("pointerdown", clear, true);
 	element.focus({ preventScroll: true });
 }
+const POINTER_INPUT = /* @__PURE__ */ new WeakMap();
+/**
+* Starts remembering whether the last input in `doc` was a pointer press or a key, once per
+* document. Call it when a component mounts, before the user opens anything.
+*/
+function trackInputKind(doc) {
+	if (POINTER_INPUT.has(doc)) return;
+	POINTER_INPUT.set(doc, false);
+	doc.addEventListener("pointerdown", () => POINTER_INPUT.set(doc, true), true);
+	doc.addEventListener("keydown", () => POINTER_INPUT.set(doc, false), true);
+}
+/** Whether the last input seen by `trackInputKind` was a pointer press. */
+function lastInputWasPointer(doc) {
+	var _POINTER_INPUT$get;
+	return (_POINTER_INPUT$get = POINTER_INPUT.get(doc)) !== null && _POINTER_INPUT$get !== void 0 ? _POINTER_INPUT$get : false;
+}
 function overlayChain(trigger, run) {
 	function onClick(event) {
 		var _trigger$props$onClic, _trigger$props;
@@ -6672,6 +6688,12 @@ function renderMenuItem(item, index, onClose) {
 	}, item.label);
 	return renderMenuAction(item, index, onClose);
 }
+/** Lets an open menu know whether a pointer opened it. Call it in the component that owns the menu. */
+function useMenuInput() {
+	useEffect(() => {
+		trackInputKind(document);
+	}, []);
+}
 function Menu(props) {
 	const { autoFocus, className, items, label, style, onClose } = props;
 	const rootRef = useRef(null);
@@ -6681,6 +6703,10 @@ function Menu(props) {
 	});
 	useEffect(() => {
 		if (!autoFocus || !rootRef.current) return;
+		if (lastInputWasPointer(rootRef.current.ownerDocument)) {
+			rootRef.current.focus();
+			return;
+		}
 		const first = rootRef.current.querySelector(MENU_ITEM);
 		first === null || first === void 0 || first.focus();
 	}, []);
@@ -6697,7 +6723,7 @@ function Menu(props) {
 				next = elements[(index + 1) % count];
 				break;
 			case "ArrowUp":
-				next = elements[(index - 1 + count) % count];
+				next = elements[index < 0 ? count - 1 : (index - 1 + count) % count];
 				break;
 			case "Home":
 				next = elements[0];
@@ -6740,6 +6766,7 @@ function Menu(props) {
 		className: cx("gds-pop gds-menu", className),
 		role: "menu",
 		style,
+		tabIndex: -1,
 		onKeyDown
 	}, items.map((item, index) => renderMenuItem(item, index, onClose)));
 }
@@ -9630,6 +9657,7 @@ function ContextMenu(props) {
 	const [position, setPosition] = useState(defaultPosition || null);
 	const anchorRef = useRef(null);
 	const areaRef = useRef(null);
+	useMenuInput();
 	function onClose() {
 		setPosition(null);
 	}
@@ -9870,6 +9898,7 @@ function DropdownMenuField(props, ref) {
 	const { align, "aria-label": ariaLabel, defaultOpen, icon, items, label, open, size: sizeProp, tone, variant: variantProp, onClose: onCloseProp, onOpen } = props;
 	const size = sizeProp || "md";
 	const variant = variantProp || "secondary";
+	useMenuInput();
 	const anchor = useAnchor({
 		defaultOpen,
 		handle: ref,

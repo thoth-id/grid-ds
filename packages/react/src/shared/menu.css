@@ -5,6 +5,10 @@
   padding: 0;
 }
 
+.gds-menu:focus {
+  outline: none;
+}
+
 .gds-menu.is-end,
 .gds-popover.is-end {
   right: 0;

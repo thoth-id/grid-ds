@@ -225,7 +225,7 @@ Right-click menu over an area, using the same items as `DropdownMenu`.
 
 - `children`: the area. `items`: same shape as `DropdownMenu`. `label` for screen readers. `defaultPosition` `{x, y}` opens it on the first render (previews).
 
-Keyboard: arrows, Home, End move; typing letters jumps to the next enabled item whose label starts with them (case-insensitive, wraps, resets after 700ms); Esc closes, and so does moving focus outside the menu.
+Opened from the keyboard (Shift+F10, the Menu key), focus goes to the first item; opened with the mouse, the menu takes focus and no item is marked until an arrow key, like native menus. A right-click while it is open moves it there. Keyboard: arrows, Home, End move; typing letters jumps to the next enabled item whose label starts with them (case-insensitive, wraps, resets after 700ms); Esc closes, and so does moving focus outside the menu.
 
 Do: offer the same actions somewhere visible too; right-click is hidden on touch.
 Don't: put actions only here.
@@ -303,6 +303,7 @@ Button that opens a list of actions.
 
 - `label` (button text) or `icon` with `aria-label` for an icon-only trigger. `variant`, `tone`, `size`, `align` (`start` or `end`).
 - `items`: `{label, onSelect?, icon?, shortcut?, tone?, disabled?}`, `{type: 'separator'}` or `{type: 'label', label}`. A `shortcut` shows one `gds-kbd` per key: a sequence splits on spaces (`G D`), and each part on `+` (`Ctrl+Shift+Z`) or else after each leading `⌃ ⌥ ⇧ ⌘` (`⇧⌘Z`); any other text (`F2`, `Esc`) is one key. It is hidden from screen readers, so the item's name stays its label.
+- Opened from the keyboard, focus goes to the first item; opened with the mouse, the menu takes focus and no item is marked until an arrow key, like native menus.
 - Keyboard: Enter, Space or Down opens it; arrows, Home, End move; typing letters jumps to the next enabled item whose label starts with them (case-insensitive, wraps, resets after 700ms); Esc closes and returns focus.
 - `defaultOpen` starts it open. `open` with `onOpen` and `onClose` controls it; they run when the user asks, not when `open` changes from outside. A ref gives `open()` and `close()` too; `ref.open()` moves focus into the menu. When the menu closes with focus inside it, focus returns to the button. It also closes when focus lands on any element outside the button and the menu (Tab to another button, a click in a field), and then focus stays where it went.
 

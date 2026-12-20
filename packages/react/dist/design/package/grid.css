@@ -149,6 +149,7 @@
 }
 /* packages/react/src/shared/menu.css */
 .gds-menu{display:flex;flex-direction:column;min-width:180px;padding:0}
+.gds-menu:focus{outline:none}
 .gds-menu.is-end,.gds-popover.is-end{right:0;left:auto}
 .gds-menu-item{display:flex;align-items:center;gap:var(--gds-space-2);box-sizing:border-box;width:100%;height:var(--gds-h);margin:0;padding:0 var(--gds-px);border:0;background:var(--gds-bg);color:var(--gds-ink);font:400 var(--gds-fs)/1 var(--gds-font-sans);text-align:left;cursor:pointer}
 .gds-menu-item .gds-icon{color:var(--gds-ink-muted)}

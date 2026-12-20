@@ -137,7 +137,8 @@ impl RenderOnce for DropdownMenu {
 
         layer.attach(&self.id, &focus, None, window, cx);
 
-        let start = if layer.opened_by_user(cx) {
+        // Like native menus, a menu opened with the mouse marks no item until an arrow key.
+        let start = if layer.opened_by_user(cx) && window.last_input_was_keyboard() {
             Start::First
         } else {
             Start::None

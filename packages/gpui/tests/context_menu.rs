@@ -8,6 +8,7 @@ use std::rc::Rc;
 
 struct View {
     chosen: Rc<RefCell<Vec<&'static str>>>,
+    starts_open: bool,
 }
 
 impl Render for View {
@@ -18,9 +19,15 @@ impl Render for View {
             MenuItem::new(label).on_select(move |_, _| chosen.borrow_mut().push(label))
         };
 
+        let menu = ContextMenu::new("area");
+        let menu = if self.starts_open {
+            menu.default_position(point(px(20.0), px(20.0)))
+        } else {
+            menu
+        };
+
         div().size_full().child(
-            ContextMenu::new("area")
-                .items([item("Open"), item("Rename").disabled(true), item("Delete")])
+            menu.items([item("Open"), item("Rename").disabled(true), item("Delete")])
                 .child(
                     div()
                         .flex()
@@ -33,13 +40,23 @@ impl Render for View {
 }
 
 fn open(cx: &mut TestAppContext) -> (Rc<RefCell<Vec<&'static str>>>, &mut VisualTestContext) {
+    open_with(cx, false)
+}
+
+fn open_with(
+    cx: &mut TestAppContext,
+    starts_open: bool,
+) -> (Rc<RefCell<Vec<&'static str>>>, &mut VisualTestContext) {
     cx.update(|cx| {
         grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
     });
     let chosen = Rc::new(RefCell::new(Vec::new()));
     let (_, cx) = cx.add_window_view({
         let chosen = chosen.clone();
-        move |_, _| View { chosen }
+        move |_, _| View {
+            chosen,
+            starts_open,
+        }
     });
 
     (chosen, cx)
@@ -71,16 +88,17 @@ fn focused(cx: &mut VisualTestContext) -> Option<FocusHandle> {
 }
 
 #[gpui::test]
-fn right_click_opens_and_arrows_then_enter_choose_a_row(cx: &mut TestAppContext) {
+fn right_click_marks_no_row_and_down_then_enter_choose_the_first(cx: &mut TestAppContext) {
     let (chosen, cx) = open(cx);
 
     right_click(cx, 200.0, 200.0);
+    press(cx, "enter");
+
+    assert!(chosen.borrow().is_empty());
+
     press(cx, "down enter");
 
-    assert_eq!(*chosen.borrow(), ["Delete"]);
-
-    press(cx, "enter");
-    assert_eq!(*chosen.borrow(), ["Delete"]);
+    assert_eq!(*chosen.borrow(), ["Open"]);
 }
 
 #[gpui::test]
@@ -106,7 +124,32 @@ fn a_press_outside_closes_it(cx: &mut TestAppContext) {
     right_click(cx, 200.0, 200.0);
     cx.simulate_click(point(px(700.0), px(500.0)), Modifiers::default());
     settle(cx);
-    press(cx, "enter");
+    press(cx, "down enter");
 
     assert!(chosen.borrow().is_empty());
+}
+
+#[gpui::test]
+fn a_press_outside_still_closes_it_after_it_moved(cx: &mut TestAppContext) {
+    for starts_open in [false, true] {
+        let (chosen, cx) = open_with(cx, starts_open);
+
+        right_click(cx, 200.0, 200.0);
+        right_click(cx, 300.0, 300.0);
+        cx.simulate_click(point(px(700.0), px(500.0)), Modifiers::default());
+        settle(cx);
+        press(cx, "down enter");
+
+        assert!(chosen.borrow().is_empty());
+    }
+}
+
+#[gpui::test]
+fn a_right_click_while_open_moves_it_instead_of_closing_it(cx: &mut TestAppContext) {
+    let (chosen, cx) = open_with(cx, true);
+
+    right_click(cx, 300.0, 300.0);
+    press(cx, "down enter");
+
+    assert_eq!(*chosen.borrow(), ["Open"]);
 }

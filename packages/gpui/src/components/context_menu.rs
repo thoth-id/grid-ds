@@ -6,6 +6,7 @@ use gpui::{
     Pixels, Point, RenderOnce, SharedString, Window, anchored, deferred, div, prelude::*,
 };
 use gpui_base::POPUP_PRIORITY;
+use std::cell::Cell;
 use std::rc::Rc;
 
 #[derive(Clone, Copy)]
@@ -78,12 +79,22 @@ impl RenderOnce for ContextMenu {
             .read(cx)
             .clone();
 
+        // A right-click while it is open moves it. The open panel also sees that press as outside
+        // and would close it after this handler, so it skips that one close.
+        let moved = window
+            .use_keyed_state((self.id.clone(), "moved"), cx, |_, _| {
+                Rc::new(Cell::new(false))
+            })
+            .read(cx)
+            .clone();
         let open = layer.clone();
         let at = place.clone();
+        let reopened = moved.clone();
         let area = div()
             .id(self.id.clone())
             .relative()
             .on_mouse_down(MouseButton::Right, move |event, window, cx| {
+                reopened.set(open.is_open(cx));
                 open.set(false, window, cx);
                 at.update(cx, |place, _| *place = Place::Window(event.position));
                 open.set(true, window, cx);
@@ -99,11 +110,14 @@ impl RenderOnce for ContextMenu {
             Place::Area(position) => (AnchoredPositionMode::Local, position),
             Place::Window(position) => (AnchoredPositionMode::Window, position),
         };
-        let start = if layer.opened_by_user(cx) {
-            Start::First
-        } else {
+        let start = if !layer.opened_by_user(cx) {
             layer.take_focus(cx);
 
+            Start::None
+        } else if window.last_input_was_keyboard() {
+            Start::First
+        } else {
+            // Like native menus, a menu opened with the mouse marks no item until an arrow key.
             Start::None
         };
 
@@ -129,7 +143,11 @@ impl RenderOnce for ContextMenu {
                             )
                             .label(self.label)
                             .start(start)
-                            .on_outside(move |window, cx| outside.set(false, window, cx)),
+                            .on_outside(move |window, cx| {
+                                if !moved.replace(false) {
+                                    outside.set(false, window, cx);
+                                }
+                            }),
                             (self.id, "enter"),
                             Enter::POP,
                             cx,

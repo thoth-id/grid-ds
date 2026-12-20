@@ -21,3 +21,7 @@
   min-width: 0;
   margin: 0;
 }
+
+.gds-datalist dd>* {
+  vertical-align: top;
+}

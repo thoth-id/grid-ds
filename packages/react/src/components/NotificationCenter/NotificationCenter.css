@@ -110,7 +110,7 @@
   border-bottom: 1px solid var(--gds-line);
 }
 
-.gds-nc-group:last-child .gds-nc-item:last-child {
+.gds-nc-group .gds-nc-item:last-child {
   border-bottom: 0;
 }
 
@@ -136,7 +136,8 @@
   background: var(--gds-surface-hover);
 }
 
-.gds-nc-main:focus-visible {
+.gds-nc-main:focus-visible,
+.gds-nc .gds-nc-main[data-focus-ring]:focus {
   outline: 2px solid var(--gds-focus);
   outline-offset: -2px;
 }

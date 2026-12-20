@@ -11,6 +11,7 @@
 .gds-empty-icon {
   display: grid;
   place-items: center;
+  box-sizing: border-box;
   width: 40px;
   height: 40px;
   margin-bottom: var(--gds-space-2);

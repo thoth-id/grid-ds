@@ -177,6 +177,11 @@
   cursor: pointer;
 }
 
+.gds-month-cell>.gds-pop-wrap {
+  display: flex;
+  align-self: flex-start;
+}
+
 .gds-sched-more:hover {
   background: var(--gds-surface-hover);
   color: var(--gds-ink);

@@ -51,6 +51,10 @@
   outline-offset: -2px;
 }
 
+.gds-mob-actions .gds-mob-action[data-focus-ring]:focus {
+  outline-offset: -2px;
+}
+
 .gds-mob-action:disabled {
   color: var(--gds-ink-subtle);
   cursor: default;

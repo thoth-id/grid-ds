@@ -44,7 +44,8 @@
   <script>
     const G = window.Grid
     const h = React.createElement
-    const NAMES = G.iconNames.slice().sort()
+    const SHORT = ['caret', 'left', 'right', 'calendar', 'clock', 'success', 'danger', 'plus', 'user', 'chart', 'grip']
+    const NAMES = Array.from(new Set(G.iconNames)).filter((name) => SHORT.indexOf(name) < 0).sort()
 
     function copy(name) {
       if (navigator.clipboard) {

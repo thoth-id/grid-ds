@@ -114,7 +114,8 @@ fn neighbour(key: &str, from: usize, count: usize) -> usize {
 
 /// A row of menus such as File, Edit and View, for desktop-style apps. Left and Right move
 /// between the names, and between the open menus; Down, Up, Enter or Space opens a menu on its
-/// first or last row. Only the first name is in the tab order.
+/// first or last row. Only the first name is in the tab order. Moving focus out of the bar closes
+/// the open menu without taking the focus back.
 #[derive(IntoElement)]
 pub struct Menubar {
     id: ElementId,

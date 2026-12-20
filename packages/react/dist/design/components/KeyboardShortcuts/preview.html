@@ -2,61 +2,54 @@
 <!doctype html>
 <html>
 <head><meta charset="utf-8"><title>KeyboardShortcuts</title>
-<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.col{display:flex;flex-direction:column;gap:12px}.code{margin:0;font:12px var(--gds-font-mono);color:var(--gds-ink-muted)}</style>
+<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.col{display:flex;flex-direction:column;gap:12px}.code{margin:0;font:12px var(--gds-font-mono);color:var(--gds-ink-muted)}.area{border:1px solid var(--gds-line);padding:8px 12px;max-width:320px;outline:none}.area:focus-within{box-shadow:inset 0 0 0 2px var(--gds-focus)}.item{padding:4px 8px;border:1px solid transparent}.item.sel{border-color:var(--gds-ink)}</style>
 </head>
 <body>
 <div id="root"></div>
 <script>
 var G = window.Grid, h = React.createElement;
-var MAC = /Mac|iPhone|iPad/.test(navigator.platform);
-// Grid does not bind keys: the app listens and runs the item of a typed sequence like "G P", each key within a second of the last.
-// Grid.ignoresShortcut keeps it quiet while the user types, works in a form, or a dialog is open.
-function useSequences(shortcuts, run) {
-  var latest = React.useRef(run);
-  latest.current = run;
-  React.useEffect(function () {
-    var keys = [], at = 0;
-    function onKey(e) {
-      if (e.shiftKey || G.ignoresShortcut(e)) return;
-      var now = Date.now();
-      if (now - at > 1000) keys = [];
-      at = now;
-      keys.push(e.key.toUpperCase());
-      while (keys.length) {
-        var typed = keys.join(' ');
-        if (shortcuts[typed]) { keys = []; latest.current(shortcuts[typed]); return; }
-        if (Object.keys(shortcuts).some(function (s) { return s.indexOf(typed + ' ') === 0; })) return;
-        keys.shift();
-      }
-    }
-    document.addEventListener('keydown', onKey);
-    return function () { document.removeEventListener('keydown', onKey); };
-  }, []);
+// The app declares its shortcuts once, here in one place. The dialog without `groups` lists the ones that are active now.
+var shortcuts = G.defineShortcuts({
+  'go.dashboard': {keys: 'g d', label: 'Go to dashboard', group: 'Navigation'},
+  'go.projects': {keys: 'g p', label: 'Go to projects', group: 'Navigation'},
+  'project.new': {keys: 'n', label: 'New project', group: 'Projects'},
+  'invoice.new': {keys: 'n', label: 'New invoice', group: 'Invoices'},
+  'invoice.next': {keys: 'j', label: 'Next invoice', group: 'Invoices'},
+  'invoice.prev': {keys: 'k', label: 'Previous invoice', group: 'Invoices'}
+});
+// A list that owns its keys: they work only while focus is inside it, and its N wins over the page's N.
+function Invoices(props) {
+  var area = React.useRef(null);
+  var s = React.useState(['INV-001', 'INV-002']), list = s[0], setList = s[1];
+  var c = React.useState(0), cur = c[0], setCur = c[1];
+  G.useShortcuts({
+    'invoice.new': function () { setList(function (l) { return l.concat('INV-' + String(l.length + 1).padStart(3, '0')); }); props.onRun('New invoice'); },
+    'invoice.next': function () { setCur(function (i) { return Math.min(i + 1, list.length - 1); }); },
+    'invoice.prev': function () { setCur(function (i) { return Math.max(i - 1, 0); }); }
+  }, {within: area});
+  return h('div', {ref: area, tabIndex: 0, id: 'invoices', className: 'area', 'aria-label': 'Invoices'},
+    h('strong', null, 'Invoices'),
+    list.map(function (n, i) { return h('div', {key: n, className: 'item' + (i === cur ? ' sel' : '')}, n); }));
 }
-var SHORTCUTS = {'G D': 'Dashboard', 'G P': 'Projects', 'N': 'New project'};
-var GROUPS = [
-  {label: 'Site-wide', items: [
-    {label: 'Open command palette', keys: MAC ? '\u2318K' : 'Ctrl+K'},
-    {label: 'Show keyboard shortcuts', keys: '?'},
-    {label: 'Go to dashboard', keys: 'G D'},
-    {label: 'Go to projects', keys: 'G P'},
-    {label: 'New project', keys: 'N'}]},
-  {label: 'Lists', items: [
-    {label: 'Move down', keys: 'J'},
-    {label: 'Move up', keys: 'K'},
-    {label: 'Open', keys: ['O', '\u21b5']}]}];
 function Page() {
   var dialog = React.useRef(null);
   var s = React.useState('Press G then D or P, or N, with the dialog closed.'), last = s[0], setLast = s[1];
-  useSequences(SHORTCUTS, function (label) { setLast('Ran: ' + label); });
+  function run(label) { setLast('Ran: ' + label); }
+  G.useShortcuts({
+    'go.dashboard': function () { run('Dashboard'); },
+    'go.projects': function () { run('Projects'); },
+    'project.new': function () { run('New project'); }
+  });
   return h('div', {className: 'col'},
     h('div', {className: 'row'},
       h(G.Button, {onClick: function () { dialog.current.open(); }}, 'Show keyboard shortcuts'),
       h('span', {className: 'gds-text gds-muted'}, 'or press ?')),
     h('p', {className: 'code', id: 'last', role: 'status'}, last),
-    h(G.KeyboardShortcuts, {ref: dialog, defaultOpen: true, groups: GROUPS}));
+    h(Invoices, {onRun: run}),
+    h('p', {className: 'code'}, 'Click the invoices, then press N, J or K: they work only there. The list in the dialog follows the focus.'),
+    h(G.KeyboardShortcuts, {ref: dialog, defaultOpen: true}));
 }
-ReactDOM.createRoot(document.getElementById('root')).render(h(Page));
+ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, {shortcuts: shortcuts}, h(Page)));
 </script>
 </body>
 </html>

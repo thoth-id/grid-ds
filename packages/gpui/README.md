@@ -82,6 +82,32 @@ fn main() {
 - `IconName` has the names in the `&icon_names=` list of `packages/web/base.css`.
 - The usage rules are in `shared/rules.md`, and the gallery pages in `examples/gpui/src/pages/` show each component in use.
 
+## Keyboard shortcuts
+
+Declare the shortcuts once, bind them after `grid_gpui::init`, and run them where they belong with `on_shortcut` (ADR 0016):
+
+```rust
+use grid_gpui::{ShortcutCatalog, ShortcutDef, ShortcutsExt};
+
+ShortcutCatalog::new([
+    ShortcutDef::new("go.dashboard", "g d", "Go to dashboard").group("Navigation"),
+    ShortcutDef::new("doc.save", "mod+s", "Save").within("Editor"),
+])
+.bind(cx);
+
+div()
+    .key_context("Editor")
+    .track_focus(&self.focus)
+    .on_shortcut("doc.save", cx.listener(|editor, _, window, cx| editor.save(window, cx)))
+```
+
+- The keys are the same strings as in React: `+` joins keys held together, a space separates the steps of a sequence (`n`, `mod+s`, `g d`, `mod+k mod+s`, `shift+?`, `f2`, `alt+enter`, `plus`). `mod` is Cmd on macOS and Ctrl elsewhere. `format_shortcut(keys, cx)` gives the text for a `shortcut` prop.
+- `bind` uses `cx.bind_keys` with one action, `RunShortcut { id }`, and returns the problems it found (a malformed key or context, an id twice, two entries on the same keys in the same context, `g` beside `g d`). Debug builds also print them to stderr, since the crate has no logger; release builds print nothing, so check the returned `Vec` (it is `#[must_use]`). Entries in different contexts never conflict. A second catalog adds to the first.
+- `within` is a GPUI key context predicate (`"Editor"`, `"Editor && mode == edit"`): the entry runs only while focus is inside an element with that `key_context`, and the deepest context wins. Without it the entry is the app's: it binds at `Root` (the root view of every window must be a `gpui_base::Root`, as `init` already asks: the catalog does not run in a window without one), so any `within` wins over it.
+- `on_shortcut(id, handler)` is registered on an element that has the focus or contains it. To switch an entry off with the state of the app, register the handler only while it is on (`.when(on, |element| element.on_shortcut(...))`) and add its context to the element only then too, so the keymap and the `?` list agree.
+- Single keys (no Cmd, Ctrl or Alt) get a context predicate that leaves out `Input`, `NumberInput`, `TimeField`, `Combobox`, `Select`, `ColorPicker`, `Form` and `TextView`, and, for entries without `within`, `Dialog`, `Sheet` and `PopoverContent`: GPUI never runs them there, and `shift+?` is a single key too. An entry with `within` works inside a dialog when its context is inside it. Keys with Cmd, Ctrl or Alt run in fields. GPUI actions carry no event, so a held key is found by following key downs and ups (a Grid plugin on the `Root` reports the ups): a key that goes down again less than 150 ms after its last down, with no key up in between, is a repeat and runs nothing. A key up always clears it, and a press after 150 ms always runs, even if the key up was lost. The first repeat after the initial delay of the system (usually 250 ms or more) can run once more.
+- `KeyboardShortcuts` without `groups` lists the entries whose context matches the focus it opened from, grouped by `group` ("General" by default), with the keys drawn for the platform. Its `hotkey` (`?`) and the `hotkey` of `CommandDialog` use the same key strings and the same guard, and list themselves (as "Keyboard shortcuts" and the dialog label, under "General") once rendered, but they are interceptors, not catalog entries, so they never conflict with one. An entry has one key string: there is no alternative key (React's `Open` with `O` or `↵` is two entries here).
+
 ## Differences from React
 
 - Only some states animate: accordion, carousel, resizable lines, switch, checkbox, radio, progress and a few more. Hover and pressed colours, and the entry of dialogs, sheets, popovers, toasts and tooltips, change at once, without the React transitions.
@@ -94,6 +120,7 @@ fn main() {
 - `InputPhoto` picks a file, without camera or crop. The dialog of `InputFile` cannot hide other file types, so they are refused after the choice.
 - `Form` has no schema, `Scope` or `List`: fields are added to and removed from the `FormState`.
 - Touch gestures such as long press are not ported.
+- Shortcuts use GPUI's keymap: `within` is a key context predicate instead of a ref, there is no `enabled` option (register the handler only while it is on), a modal does not hide the entries outside it (an open `Dialog` is a context that single keys leave out), and `useShortcuts` has no equivalent hook: use `on_shortcut` on the element.
 
 ## Folders
 

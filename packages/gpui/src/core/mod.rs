@@ -17,3 +17,4 @@ pub mod pix;
 pub mod qr;
 pub mod schedule;
 pub mod search;
+pub mod shortcuts;

@@ -12,8 +12,11 @@ pub struct Page {
     pub view: fn(&mut Window, &mut App) -> AnyView,
 }
 
+mod example_shortcuts;
 mod menu_shortcuts;
 mod schedule_support;
+
+pub use example_shortcuts::bind as bind_shortcuts;
 
 /// One line per component: the module name and the screenshot size.
 macro_rules! pages {

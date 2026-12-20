@@ -9,6 +9,7 @@ mod fonts;
 mod icon_name;
 mod roving;
 mod shared;
+mod shortcuts;
 mod strings;
 mod styled;
 mod text;
@@ -18,7 +19,9 @@ pub mod tokens;
 pub use components::{ActionTone, Size, Tone};
 pub use density::Density;
 pub use icon_name::IconName;
-pub use shared::{ignores_key, ignores_shortcut, keyboard_focus};
+pub use crate::core::shortcuts::ShortcutIssue;
+pub use shared::keyboard_focus;
+pub use shortcuts::{RunShortcut, ShortcutCatalog, ShortcutDef, ShortcutsExt, format_shortcut};
 pub use strings::{ActiveStrings, Language, Strings};
 pub use styled::StyledExt;
 pub use text::Text;
@@ -180,6 +183,7 @@ pub fn init(theme: Theme, cx: &mut App) -> Result<()> {
     fonts::load(cx)?;
     gpui_base::init(cx);
     cx.default_global::<Strings>();
+    shortcuts::track_keys(cx);
     theme.apply(cx);
     gpui_base::Root::register_plugin(cx, components::toaster::Toaster::build);
 

@@ -1,12 +1,12 @@
 use super::column;
+use super::example_shortcuts::COMMAND;
 use super::schedule_support::status_line;
 use gpui::{
-    AnyView, App, AppContext, Context, Entity, FocusHandle, IntoElement, KeyDownEvent, Render,
-    SharedString, Window, prelude::*,
+    AnyView, App, AppContext, Context, Entity, FocusHandle, IntoElement, Render, SharedString, Window,
+    prelude::*,
 };
-use grid_gpui::{Command, CommandGroup, CommandItem, IconName, ignores_shortcut};
+use grid_gpui::{Command, CommandGroup, CommandItem, IconName, ShortcutsExt};
 use std::rc::Rc;
-use std::time::{Duration, Instant};
 
 const HINT: &str = "Pick a command with Enter, Tab or a click, or use a shortcut.";
 const NOTE: &str = "Click outside the search field, then press G then D or P, or N. Typing in the field only searches.";
@@ -14,54 +14,9 @@ const NOTE: &str = "Click outside the search field, then press G then D or P, or
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|cx| Page {
         focus: cx.focus_handle(),
-        keys: Sequence::default(),
         status: HINT.into(),
     })
     .into()
-}
-
-/// Keys typed one after another, like "G P", each within a second of the last. Grid shows the hint
-/// and the app binds it.
-#[derive(Default)]
-pub struct Sequence {
-    keys: Vec<String>,
-    at: Option<Instant>,
-}
-
-impl Sequence {
-    /// Adds a key and returns the shortcut it completes, if any.
-    pub fn press<'a>(&mut self, key: &str, shortcuts: &[&'a str]) -> Option<&'a str> {
-        let now = Instant::now();
-
-        if self.at.is_some_and(|at| now.duration_since(at) > Duration::from_secs(1)) {
-            self.keys.clear();
-        }
-
-        self.at = Some(now);
-        self.keys.push(key.to_uppercase());
-
-        loop {
-            let typed = self.keys.join(" ");
-
-            if let Some(found) = shortcuts.iter().find(|shortcut| **shortcut == typed) {
-                self.keys.clear();
-
-                return Some(found);
-            }
-
-            if shortcuts.iter().any(|shortcut| shortcut.starts_with(&format!("{typed} "))) {
-                return None;
-            }
-
-            if self.keys.len() < 2 {
-                self.keys.clear();
-
-                return None;
-            }
-
-            self.keys.drain(..self.keys.len() - 1);
-        }
-    }
 }
 
 pub const ITEMS: [(&str, Option<&str>); 6] = [
@@ -75,18 +30,7 @@ pub const ITEMS: [(&str, Option<&str>); 6] = [
 
 struct Page {
     focus: FocusHandle,
-    keys: Sequence,
     status: SharedString,
-}
-
-/// The label of the command a shortcut runs.
-pub fn command_for(shortcut: &str) -> &'static str {
-    ITEMS.iter().find(|(_, found)| *found == Some(shortcut)).map(|(name, _)| *name).unwrap_or_default()
-}
-
-/// The shortcuts of `ITEMS`, for `Sequence::press`.
-pub fn shortcuts() -> Vec<&'static str> {
-    ITEMS.iter().filter_map(|(_, shortcut)| *shortcut).collect()
 }
 
 /// The example groups; `run` gets the label of the picked command.
@@ -129,30 +73,28 @@ fn ran(page: &Entity<Page>) -> Rc<dyn Fn(&'static str, &mut App)> {
 
 impl Render for Page {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        // Grid does not bind keys: the page takes focus when nothing has it and runs the command
-        // of a typed shortcut, except while the search field has focus.
+        // The page takes focus when nothing has it. Its shortcuts come from the catalog in
+        // `example_shortcuts.rs` and never run while the search field has focus.
         if window.focused(cx).is_none() {
             self.focus.focus(window, cx);
         }
 
         let page = cx.entity();
+        let run = ran(&page);
+        let shortcut = |label: &'static str| {
+            let run = run.clone();
+
+            move |_: &mut Window, cx: &mut App| run(label, cx)
+        };
 
         column()
+            .key_context(COMMAND)
             .track_focus(&self.focus)
-            .on_key_down(cx.listener(|page, event: &KeyDownEvent, window, cx| {
-                let stroke = &event.keystroke;
-
-                if !page.focus.is_focused(window) || stroke.modifiers.shift || ignores_shortcut(event, window) {
-                    return;
-                }
-
-                if let Some(shortcut) = page.keys.press(&stroke.key, &shortcuts()) {
-                    page.status = format!("Ran: {}", command_for(shortcut)).into();
-                    cx.notify();
-                }
-            }))
+            .on_shortcut("command.dashboard", shortcut("Dashboard"))
+            .on_shortcut("command.projects", shortcut("Projects"))
+            .on_shortcut("command.new", shortcut("New project"))
             .child(status_line(&self.status, cx))
-            .child(Command::new("command").groups(groups(ran(&page))))
+            .child(Command::new("command").groups(groups(run.clone())))
             .child(status_line(&NOTE.into(), cx))
     }
 }

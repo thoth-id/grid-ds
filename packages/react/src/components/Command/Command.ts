@@ -6,6 +6,7 @@ import { Icon } from '../../shared/icon'
 import { renderShortcut } from '../../shared/menu'
 import { createPart, findPart } from '../../shared/parts'
 import { React, h, useEffect, useId, useRef, useState } from '../../shared/react'
+import { useHotkey } from '../../shared/shortcuts'
 import type { OpenHandle } from '../../shared/types'
 import type {
   ChangeEvent,
@@ -44,6 +45,7 @@ export interface CommandProps {
 
 export interface CommandDialogProps extends CommandProps {
   defaultOpen?: boolean
+  /** `k` opens it with Cmd or Ctrl and K. A full key string such as `mod+shift+p` also works. */
   hotkey?: string
   /** Controlled state. The dialog asks to change it through `onOpen` and `onClose`. */
   open?: boolean
@@ -302,6 +304,14 @@ function Command(props: CommandContentProps): ReactElement {
   )
 }
 
+function commandHotkey(hotkey: string | undefined): string {
+  if (!hotkey) {
+    return ''
+  }
+
+  return hotkey.includes('+') ? hotkey : `mod+${hotkey}`
+}
+
 function CommandDialogField(props: CommandDialogProps, ref: ForwardedRef<OpenHandle>): ReactElement | null {
   const {
     defaultOpen,
@@ -313,6 +323,7 @@ function CommandDialogField(props: CommandDialogProps, ref: ForwardedRef<OpenHan
     onSelect
   } = props
   const t = useT()
+  const panelRef = useRef<HTMLDivElement>(null)
   const [isOpen, setOpen] = useOpen({
     defaultOpen,
     open,
@@ -322,27 +333,14 @@ function CommandDialogField(props: CommandDialogProps, ref: ForwardedRef<OpenHan
 
   useOpenHandle(ref, setOpen)
 
-  useEffect(() => {
-    if (!hotkey) {
-      return
+  useHotkey({
+    keys: commandHotkey(hotkey),
+    label: label || t('command.dialog'),
+    within: () => (isOpen ? [panelRef] : undefined),
+    run: () => {
+      setOpen(!isOpen)
     }
-
-    function onKeyDown(event: KeyboardEvent): void {
-      const isModified = event.metaKey || event.ctrlKey
-      const isHotkey = event.key.toLowerCase() === hotkey
-
-      if (isModified && isHotkey) {
-        event.preventDefault()
-        setOpen(!isOpen)
-      }
-    }
-
-    document.addEventListener('keydown', onKeyDown)
-
-    return () => {
-      document.removeEventListener('keydown', onKeyDown)
-    }
-  }, [isOpen, hotkey])
+  })
 
   if (!isOpen) {
     return null
@@ -368,6 +366,7 @@ function CommandDialogField(props: CommandDialogProps, ref: ForwardedRef<OpenHan
     onPointerDown
   },
     h('div', {
+      ref: panelRef,
       'aria-label': label || t('command.dialog'),
       'aria-modal': true,
       className: 'gds-dialog gds-command-dialog',

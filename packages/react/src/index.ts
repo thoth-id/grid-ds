@@ -6,7 +6,8 @@ export { useField, useForm } from './shared/forms'
 export type { FormRuleBound, FormRuleEmail, FormRuleMessage, FormRulePattern } from '../../web/src/forms'
 export { formatCep, formatCnpj, formatCpf, formatPhone, isCnpj, isCpf } from '../../web/src/brazil'
 export { pwa } from '../../web/src/pwa'
-export { ignoresShortcut } from '../../web/src/keyboard'
+export { defineShortcuts, formatShortcut } from '../../web/src/shortcuts'
+export { useShortcuts } from './shared/shortcuts'
 export { Accordion } from './components/Accordion/Accordion'
 export { ActionSheet } from './components/ActionSheet/ActionSheet'
 export { Agenda } from './components/Agenda/Agenda'
@@ -176,6 +177,13 @@ export type { FormatVars, GridStringKey, GridStrings, GridStringsInput, Translat
 export type { IconProps } from './shared/icon'
 export type { IconName } from '../../web/src/icons'
 export type { CodeChange, CodeEdit } from '../../web/src/code'
+export type {
+  ShortcutArea,
+  ShortcutCatalog,
+  ShortcutDefinition,
+  ShortcutKeys
+} from '../../web/src/shortcuts'
+export type { ShortcutHandlers, ShortcutId, UseShortcutsOptions } from './shared/shortcuts'
 export type {
   FieldState,
   FormHelpers,
@@ -368,7 +376,8 @@ export type {
   InputFileProps,
   InputFileSingleProps
 } from './components/InputFile/InputFile'
-export type { InputMaskName, InputMaskProps, Register, RegisteredMasks } from './components/InputMask/InputMask'
+export type { InputMaskName, InputMaskProps, RegisteredMasks } from './components/InputMask/InputMask'
+export type { Register } from './shared/types'
 export type { MaskDefinition } from '../../web/src/masks'
 export type {
   InputMultiSelectComponent,

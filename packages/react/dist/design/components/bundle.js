@@ -202,6 +202,11 @@
 			"Atalhos de teclado"
 		],
 		[
+			"shortcuts.general",
+			"General",
+			"Geral"
+		],
+		[
 			"shortcuts.or",
 			"or",
 			"ou"
@@ -2895,10 +2900,16 @@
 		if (typeof override === "boolean") return override;
 		return Object.isFrozen(react.createElement("i", null).props);
 	}
-	function warnOnce(key, text) {
+	function logOnce(level, key, text) {
 		if (!isDev() || warned.has(key)) return;
 		warned.add(key);
-		if (typeof console !== "undefined") console.warn("Grid: " + text);
+		if (typeof console !== "undefined") console[level]("Grid: " + text);
+	}
+	function warnOnce(key, text) {
+		logOnce("warn", key, text);
+	}
+	function errorOnce(key, text) {
+		logOnce("error", key, text);
 	}
 	// packages/react/src/shared/forms.ts
 	const FormCtx = react.createContext(null);
@@ -3470,6 +3481,10 @@
 		return KEY_NAMES.get(key);
 	}
 	function chordKeys(chord) {
+		if (chord.length > 1 && chord.endsWith("+")) {
+			const rest = chord.slice(0, -1);
+			return [...chordKeys(rest.endsWith("+") ? rest.slice(0, -1) : rest), "+"];
+		}
 		if (chord.length > 1 && chord.includes("+")) return chord.split("+").filter(Boolean);
 		const keys = [];
 		let rest = chord;
@@ -3503,33 +3518,447 @@
 		return Boolean(element.closest(TYPING_SELECTOR)) || Boolean(element.closest("form"));
 	}
 	function isMac() {
-		return /Mac|iPhone|iPad/.test(navigator.platform);
+		return typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 	}
 	/**
-	* Whether the modifiers make this a command and not a typed character. Windows and Linux report AltGr as
-	* Ctrl+Alt, and several layouts type `?`, `/` or `@` with it; on macOS Option types symbols. So AltGraph is
-	* allowed, and so is Option alone with a single character, but Ctrl+K and Meta+K are always commands.
+	* Whether the user is typing or working in a form: the target or the focused element is a field, a text-like
+	* role, or anywhere inside a `<form>`, or an IME is composing. Single-key shortcuts must not run then.
 	*/
-	function hasCommandModifier(event) {
-		if (event.metaKey) return true;
-		if (event.getModifierState("AltGraph")) return false;
-		if (event.ctrlKey) return true;
-		return event.altKey && !(isMac() && event.key.length === 1);
-	}
-	/**
-	* Whether a key press must not run a single-key shortcut, so nobody loses work. It is true while the user is
-	* typing or working in a form (a field, or anything inside a `<form>`), while an IME composes, on a held key,
-	* when the event was handled already, with Ctrl, Meta or Alt held (Shift and AltGr are allowed, `?` needs
-	* them), or while a modal is open.
-	*/
-	function ignoresShortcut(event) {
-		if (event.defaultPrevented || event.repeat || event.isComposing || event.keyCode === 229) return true;
-		if (hasCommandModifier(event)) return true;
+	function isTypingContext(event) {
+		if (event.isComposing || event.keyCode === 229) return true;
 		const target = isElement(event.target) ? event.target : null;
 		const origin = event.composedPath()[0];
 		const source = isElement(origin) ? origin : null;
-		if (isTypingTarget(target) || isTypingTarget(source) || isTypingTarget(document.activeElement)) return true;
-		return Boolean(document.querySelector("[aria-modal=\"true\"]"));
+		return isTypingTarget(target) || isTypingTarget(source) || isTypingTarget(document.activeElement);
+	}
+	// packages/web/src/shortcuts.ts
+	/**
+	* Declares the shortcuts of an app once. The ids give autocomplete and type errors in `useShortcuts`; the keys
+	* are checked while you type.
+	*/
+	function defineShortcuts(catalog) {
+		return catalog;
+	}
+	const SEQUENCE_TIMEOUT = 1e3;
+	const IGNORED_KEYS = /* @__PURE__ */ new Set([
+		"alt",
+		"altgraph",
+		"capslock",
+		"control",
+		"fn",
+		"hyper",
+		"meta",
+		"os",
+		"shift",
+		"super"
+	]);
+	const KEY_ALIASES = /* @__PURE__ */ new Map([
+		[" ", "space"],
+		["escape", "esc"],
+		["del", "delete"],
+		["return", "enter"]
+	]);
+	const MAC_KEY_TEXT = /* @__PURE__ */ new Map([["backspace", "⌫"], ["enter", "↵"]]);
+	const KEY_TEXT = /* @__PURE__ */ new Map([
+		["arrowdown", "↓"],
+		["arrowleft", "←"],
+		["arrowright", "→"],
+		["arrowup", "↑"],
+		["backspace", "Backspace"],
+		["delete", "Del"],
+		["enter", "Enter"],
+		["esc", "Esc"],
+		["insert", "Ins"],
+		["pagedown", "PgDn"],
+		["pageup", "PgUp"],
+		["plus", "+"],
+		["space", "Space"],
+		["tab", "Tab"]
+	]);
+	let entries = [];
+	let subscribers = [];
+	let order = 0;
+	let version = 0;
+	let buffer = [];
+	let bufferAt = 0;
+	let focusOutsideModal = null;
+	let installed = false;
+	function isCharacterKey(key) {
+		return key === "plus" || key.length === 1 && !/[\p{L}\p{N}]/u.test(key);
+	}
+	function normalizeKey(key) {
+		const lower = key === "+" ? "plus" : key.toLowerCase();
+		return KEY_ALIASES.get(lower) || lower;
+	}
+	function chordText(chord) {
+		const parts = [];
+		if (chord.mod) parts.push("mod");
+		if (chord.ctrl) parts.push("ctrl");
+		if (chord.alt) parts.push("alt");
+		if (chord.shift) parts.push("shift");
+		parts.push(chord.key);
+		return parts.join("+");
+	}
+	function parseChord(text) {
+		const parts = text.split("+");
+		const rawKey = parts.pop();
+		if (!rawKey && parts.length === 0) return null;
+		const chord = {
+			alt: false,
+			ctrl: false,
+			key: normalizeKey(rawKey || ""),
+			mod: false,
+			shift: false
+		};
+		const mac = isMac();
+		for (const part of parts) {
+			const name = part.toLowerCase();
+			if (name === "mod" || name === "ctrl" && !mac) chord.mod = true;
+			else if (name === "ctrl" || name === "alt" || name === "shift") chord[name] = true;
+			else return null;
+		}
+		if (!chord.key) return null;
+		if (isCharacterKey(chord.key)) chord.shift = false;
+		return chord;
+	}
+	/** The normalized steps of a key string, or null when it is malformed. */
+	function parseShortcut(keys) {
+		const steps = keys.trim().split(/\s+/);
+		const parsed = [];
+		for (const step of steps) {
+			const chord = parseChord(step);
+			if (!chord) return null;
+			parsed.push(chordText(chord));
+		}
+		return parsed;
+	}
+	function eventKey(event, altGraph) {
+		const { code, key } = event;
+		if (event.altKey && !altGraph && key.length === 1 && key.charCodeAt(0) > 127) {
+			const match = /^(?:Key([A-Z])|Digit(\d)|(Space))$/.exec(code);
+			if (match) return (match[1] || match[2] || match[3]).toLowerCase();
+		}
+		return normalizeKey(key);
+	}
+	function chordOfEvent(event) {
+		const key = event.key;
+		if (!key || IGNORED_KEYS.has(key.toLowerCase())) return null;
+		const altGraph = event.getModifierState("AltGraph");
+		const mac = isMac();
+		const name = eventKey(event, altGraph);
+		if (!mac && event.metaKey) return `meta+${name}`;
+		return chordText({
+			alt: event.altKey && !altGraph,
+			ctrl: mac && event.ctrlKey && !altGraph,
+			key: name,
+			mod: mac ? event.metaKey : event.ctrlKey && !altGraph,
+			shift: event.shiftKey && !isCharacterKey(name)
+		});
+	}
+	function isModified(steps) {
+		return steps.some((step) => /^(?:mod|ctrl|alt)\+/.test(step));
+	}
+	function modalOpen() {
+		const modals = document.querySelectorAll("[aria-modal=\"true\"]");
+		return modals[modals.length - 1] || null;
+	}
+	function depthOf(element) {
+		let depth = 0;
+		for (let node = element; node; node = node.parentElement) depth += 1;
+		return depth;
+	}
+	function containingArea(entry, focus) {
+		var _entry$within;
+		const areas = (_entry$within = entry.within) === null || _entry$within === void 0 ? void 0 : _entry$within.call(entry);
+		if (!areas) return;
+		let deepest = null;
+		for (const area of areas) {
+			const element = area.current;
+			if (element && focus && element.contains(focus) && (!deepest || depthOf(element) > depthOf(deepest))) deepest = element;
+		}
+		return deepest;
+	}
+	function isActive(entry, focus, modal) {
+		if (entry.enabled && !entry.enabled()) return false;
+		const area = containingArea(entry, focus);
+		if (area === void 0) return !modal;
+		return Boolean(area) && (!modal || modal.contains(area));
+	}
+	function rank(entry, focus) {
+		const area = containingArea(entry, focus);
+		return area ? depthOf(area) : 0;
+	}
+	function pick(candidates, focus) {
+		return candidates.reduce((best, entry) => {
+			const diff = rank(entry, focus) - rank(best, focus);
+			return diff > 0 || diff === 0 && entry.order > best.order ? entry : best;
+		});
+	}
+	function onKeyDown(event) {
+		if (event.defaultPrevented || event.repeat || event.isComposing || event.keyCode === 229) return;
+		const chord = chordOfEvent(event);
+		if (!chord) return;
+		const now = Date.now();
+		if (now - bufferAt > SEQUENCE_TIMEOUT) buffer = [];
+		bufferAt = now;
+		buffer.push(chord);
+		const focus = document.activeElement;
+		const modal = modalOpen();
+		const typing = isTypingContext(event);
+		const pool = entries.filter((entry) => (!typing || entry.modified) && isActive(entry, focus, modal));
+		while (buffer.length) {
+			const typed = buffer.join(" ");
+			const exact = pool.filter((entry) => entry.keys === typed);
+			if (exact.length) {
+				const winner = pick(exact, focus);
+				buffer = [];
+				event.preventDefault();
+				winner.run(event);
+				return;
+			}
+			if (pool.some((entry) => entry.keys.startsWith(typed + " "))) return;
+			buffer.shift();
+		}
+	}
+	function bump() {
+		version += 1;
+		for (const subscriber of subscribers) subscriber();
+	}
+	function onFocusIn(event) {
+		const target = event.target;
+		if (target instanceof Element && !target.closest("[aria-modal=\"true\"]")) focusOutsideModal = target;
+		bump();
+	}
+	function onFocusOut(event) {
+		const next = event.relatedTarget;
+		if (!(next instanceof Element && next.closest("[aria-modal=\"true\"]"))) focusOutsideModal = null;
+		bump();
+	}
+	function install() {
+		if (installed) return;
+		installed = true;
+		document.addEventListener("keydown", onKeyDown);
+		document.addEventListener("focusin", onFocusIn);
+		document.addEventListener("focusout", onFocusOut);
+	}
+	function uninstall() {
+		installed = false;
+		buffer = [];
+		focusOutsideModal = null;
+		document.removeEventListener("keydown", onKeyDown);
+		document.removeEventListener("focusin", onFocusIn);
+		document.removeEventListener("focusout", onFocusOut);
+	}
+	function sameOrPrefix(a, b) {
+		return a === b || a.startsWith(b + " ") || b.startsWith(a + " ");
+	}
+	function conflictsOf(entry, report) {
+		var _entry$within2;
+		if (((_entry$within2 = entry.within) === null || _entry$within2 === void 0 ? void 0 : _entry$within2.call(entry)) || entry.enabled && !entry.enabled() || modalOpen()) return;
+		for (const other of entries) {
+			var _other$within;
+			const isEnabled = !other.enabled || other.enabled();
+			if (other !== entry && isEnabled && !((_other$within = other.within) === null || _other$within === void 0 ? void 0 : _other$within.call(other)) && sameOrPrefix(entry.keys, other.keys)) report("conflict", entry.keys === other.keys ? `"${entry.id}" and "${other.id}" both use "${entry.keys}" and are active together; the last one registered wins.` : `"${entry.id}" ("${entry.keys}") and "${other.id}" ("${other.keys}") are active together; the shorter one runs first, so the longer one never does.`);
+		}
+	}
+	/**
+	* Adds bindings to the registry and returns the function that removes them. The first registration installs the
+	* document listener and the last removal takes it away.
+	*/
+	function registerShortcuts(registrations, report) {
+		const added = [];
+		for (const registration of registrations) {
+			const steps = parseShortcut(registration.keys);
+			if (!steps) {
+				report === null || report === void 0 || report("invalid", `"${registration.id}" has the invalid keys "${registration.keys}".`);
+				continue;
+			}
+			const keys = steps.join(" ");
+			const twin = added.find((entry) => entry.keys === keys);
+			if (twin) {
+				report === null || report === void 0 || report("duplicate", `"${twin.id}" and "${registration.id}" use "${keys}" in the same call.`);
+				continue;
+			}
+			order += 1;
+			added.push({
+				...registration,
+				keys,
+				modified: isModified(steps),
+				order
+			});
+		}
+		if (!added.length) return () => {};
+		for (const entry of added) {
+			if (report) conflictsOf(entry, report);
+			entries = entries.concat(entry);
+		}
+		install();
+		bump();
+		return () => {
+			entries = entries.filter((entry) => !added.includes(entry));
+			if (!entries.length) uninstall();
+			bump();
+		};
+	}
+	/**
+	* The bindings that a key press would run now, one per key, for the `?` list. A modal that holds the focus
+	* (the list itself) is ignored, and the focus that was outside it counts.
+	*/
+	function activeShortcuts() {
+		var _document$activeEleme;
+		if (typeof document === "undefined") return [];
+		const held = ((_document$activeEleme = document.activeElement) === null || _document$activeEleme === void 0 ? void 0 : _document$activeEleme.closest("[aria-modal=\"true\"]")) || null;
+		const modals = Array.from(document.querySelectorAll("[aria-modal=\"true\"]")).filter((modal) => modal !== held);
+		const modal = modals[modals.length - 1] || null;
+		const outside = focusOutsideModal && focusOutsideModal.isConnected ? focusOutsideModal : null;
+		const focus = held ? outside : document.activeElement;
+		const winners = /* @__PURE__ */ new Map();
+		for (const entry of entries) {
+			if (!isActive(entry, focus, modal)) continue;
+			const current = winners.get(entry.keys);
+			winners.set(entry.keys, current ? pick([current, entry], focus) : entry);
+		}
+		return Array.from(winners.values()).sort((a, b) => a.order - b.order).map(({ group, id, keys, label }) => ({
+			group,
+			id,
+			keys,
+			label
+		}));
+	}
+	/** Calls `listener` when bindings are added or removed or the focus moves. Returns the function that stops it. */
+	function subscribeShortcuts(listener) {
+		subscribers = subscribers.concat(listener);
+		return () => {
+			subscribers = subscribers.filter((subscriber) => subscriber !== listener);
+		};
+	}
+	/** Tells the subscribers that a binding may have been enabled or disabled. */
+	function refreshShortcuts() {
+		bump();
+	}
+	/** Changes whenever `activeShortcuts` may return something else. */
+	function shortcutsVersion() {
+		return version;
+	}
+	function capText(key, mac) {
+		if (mac && MAC_KEY_TEXT.has(key)) return MAC_KEY_TEXT.get(key) || key;
+		const named = KEY_TEXT.get(key);
+		if (named) return named;
+		return key.length === 1 || /^f\d+$/.test(key) ? key.toUpperCase() : key[0].toUpperCase() + key.slice(1);
+	}
+	/**
+	* The text of a key string for this platform, as a menu `shortcut` takes it: `mod+shift+z` is `⇧⌘Z` on macOS
+	* and `Ctrl+Shift+Z` elsewhere, `g d` is `G D`.
+	*/
+	function formatShortcut(keys) {
+		const steps = parseShortcut(keys);
+		if (!steps) return keys;
+		const mac = isMac();
+		return steps.map((step) => {
+			const chord = parseChord(step);
+			if (!chord) return step;
+			const key = capText(chord.key, mac);
+			if (mac) return (chord.ctrl ? "⌃" : "") + (chord.alt ? "⌥" : "") + (chord.shift ? "⇧" : "") + (chord.mod ? "⌘" : "") + key;
+			const parts = [];
+			if (chord.mod) parts.push("Ctrl");
+			if (chord.alt) parts.push("Alt");
+			if (chord.shift) parts.push("Shift");
+			parts.push(key);
+			return parts.join("+");
+		}).join(" ");
+	}
+	// packages/react/src/shared/shortcuts.ts
+	const ShortcutsCtx = react.createContext({});
+	function reportShortcutIssue(issue, message) {
+		if (issue === "duplicate") errorOnce(message, message);
+		else warnOnce(message, message);
+	}
+	function areasOf(within) {
+		if (!within) return;
+		return "current" in within ? [within] : within;
+	}
+	function noop() {}
+	function subscribeNothing() {
+		return noop;
+	}
+	/**
+	* Binds catalog ids to functions while the component is mounted. The catalog comes from `GridProvider`
+	* (`shortcuts`); `Register` gives the ids their types.
+	*/
+	function useShortcuts(handlers, options = {}) {
+		const catalog = react.useContext(ShortcutsCtx);
+		const latest = useRef({
+			catalog,
+			handlers,
+			options
+		});
+		const table = handlers;
+		const ids = Object.keys(table).filter((id) => typeof table[id] === "function");
+		const signature = JSON.stringify(ids.map((id) => [id, catalog[id]]));
+		const enabled = options.enabled !== false;
+		latest.current = {
+			catalog,
+			handlers,
+			options
+		};
+		useEffect(() => {
+			refreshShortcuts();
+		}, [enabled]);
+		useEffect(() => {
+			const registrations = [];
+			for (const id of ids) {
+				const definition = latest.current.catalog[id];
+				if (!definition) {
+					warnOnce(`shortcut:${id}`, `useShortcuts got "${id}", which is not in the catalog given to GridProvider.`);
+					continue;
+				}
+				registrations.push({
+					enabled: () => latest.current.options.enabled !== false,
+					group: definition.group,
+					id,
+					keys: definition.keys,
+					label: definition.label,
+					within: () => areasOf(latest.current.options.within),
+					run: (event) => {
+						var _table$id;
+						const table = latest.current.handlers;
+						(_table$id = table[id]) === null || _table$id === void 0 || _table$id.call(table, event);
+					}
+				});
+			}
+			return registerShortcuts(registrations, isDev() ? reportShortcutIssue : void 0);
+		}, [signature]);
+	}
+	/** Registers one binding that is not in a catalog, for the `hotkey` of `CommandDialog` and `KeyboardShortcuts`. */
+	function useHotkey(options) {
+		const latest = useRef(options);
+		const { keys, label } = options;
+		const enabled = options.enabled !== false;
+		latest.current = options;
+		useEffect(() => {
+			if (!keys || !enabled) return noop;
+			return registerShortcuts([{
+				id: `hotkey:${keys}`,
+				keys,
+				label,
+				within: () => {
+					var _latest$current$withi, _latest$current;
+					return (_latest$current$withi = (_latest$current = latest.current).within) === null || _latest$current$withi === void 0 ? void 0 : _latest$current$withi.call(_latest$current);
+				},
+				run: () => {
+					latest.current.run();
+				}
+			}], isDev() ? reportShortcutIssue : void 0);
+		}, [
+			keys,
+			label,
+			enabled
+		]);
+	}
+	/** The bindings that a key press would run now, live as they mount and focus moves. */
+	function useActiveShortcuts(enabled) {
+		const version = react.useSyncExternalStore(enabled ? subscribeShortcuts : subscribeNothing, shortcutsVersion, () => 0);
+		return react.useMemo(() => enabled ? activeShortcuts() : [], [enabled, version]);
 	}
 	// packages/react/src/shared/hooks.ts
 	const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : react.useLayoutEffect;
@@ -8805,9 +9234,14 @@
 			role: "listbox"
 		}, renderOptions()));
 	}
+	function commandHotkey(hotkey) {
+		if (!hotkey) return "";
+		return hotkey.includes("+") ? hotkey : `mod+${hotkey}`;
+	}
 	function CommandDialogField(props, ref) {
 		const { defaultOpen, hotkey, label, open, onClose: onCloseProp, onOpen, onSelect } = props;
 		const t = useT();
+		const panelRef = useRef(null);
 		const [isOpen, setOpen] = useOpen({
 			defaultOpen,
 			open,
@@ -8815,21 +9249,14 @@
 			onOpen
 		});
 		useOpenHandle(ref, setOpen);
-		useEffect(() => {
-			if (!hotkey) return;
-			function onKeyDown(event) {
-				const isModified = event.metaKey || event.ctrlKey;
-				const isHotkey = event.key.toLowerCase() === hotkey;
-				if (isModified && isHotkey) {
-					event.preventDefault();
-					setOpen(!isOpen);
-				}
+		useHotkey({
+			keys: commandHotkey(hotkey),
+			label: label || t("command.dialog"),
+			within: () => isOpen ? [panelRef] : void 0,
+			run: () => {
+				setOpen(!isOpen);
 			}
-			document.addEventListener("keydown", onKeyDown);
-			return () => {
-				document.removeEventListener("keydown", onKeyDown);
-			};
-		}, [isOpen, hotkey]);
+		});
 		if (!isOpen) return null;
 		function onPointerDown(event) {
 			if (event.target === event.currentTarget) setOpen(false);
@@ -8845,6 +9272,7 @@
 			className: "gds-overlay gds-overlay--top",
 			onPointerDown
 		}, h("div", {
+			ref: panelRef,
 			"aria-label": label || t("command.dialog"),
 			"aria-modal": true,
 			className: "gds-dialog gds-command-dialog",
@@ -9820,8 +10248,9 @@
 	const MasksCtx = react.createContext(null);
 	// packages/react/src/components/GridProvider/GridProvider.ts
 	function GridProvider(props) {
-		const { children, locale, masks, strings } = props;
+		const { children, locale, masks, shortcuts, strings } = props;
 		const parentMasks = react.useContext(MasksCtx);
+		const parentShortcuts = react.useContext(ShortcutsCtx);
 		const stringsValue = react.useMemo(() => {
 			return {
 				locale,
@@ -9835,7 +10264,14 @@
 			};
 			return parentMasks;
 		}, [masks, parentMasks]);
-		return h(MasksCtx.Provider, { value: masksValue }, h(StringsCtx.Provider, { value: stringsValue }, children));
+		const shortcutsValue = react.useMemo(() => {
+			if (shortcuts) return {
+				...parentShortcuts,
+				...shortcuts
+			};
+			return parentShortcuts;
+		}, [shortcuts, parentShortcuts]);
+		return h(MasksCtx.Provider, { value: masksValue }, h(StringsCtx.Provider, { value: stringsValue }, h(ShortcutsCtx.Provider, { value: shortcutsValue }, children)));
 	}
 	// packages/react/src/components/HoldButton/HoldButton.ts
 	function isHoldActionKey(event) {
@@ -13962,18 +14398,14 @@
 			onOpen
 		});
 		useOpenHandle(ref, setOpen);
-		useEffect(() => {
-			if (!hotkey) return;
-			function onKeyDown(event) {
-				if (event.key !== hotkey || ignoresShortcut(event)) return;
-				event.preventDefault();
+		const active = useActiveShortcuts(isOpen && !groups);
+		useHotkey({
+			keys: hotkey || "",
+			label: title,
+			run: () => {
 				setOpen(true);
 			}
-			document.addEventListener("keydown", onKeyDown);
-			return () => {
-				document.removeEventListener("keydown", onKeyDown);
-			};
-		}, [hotkey]);
+		});
 		function onDialogOpen() {
 			setOpen(true);
 		}
@@ -13987,6 +14419,25 @@
 					return name ? t(`shortcuts.key.${name}`) : key;
 				}).join(" ");
 			}).join(` ${t("shortcuts.then")} `);
+		}
+		function activeGroups(list) {
+			const result = [];
+			for (const info of list) {
+				const label = info.group || t("shortcuts.general");
+				let group = result.find((entry) => entry.label === label);
+				if (!group) {
+					group = {
+						items: [],
+						label
+					};
+					result.push(group);
+				}
+				group.items.push({
+					keys: formatShortcut(info.keys),
+					label: info.label
+				});
+			}
+			return result;
 		}
 		function renderKeys(item) {
 			const alternatives = Array.isArray(item.keys) ? item.keys : [item.keys];
@@ -14020,7 +14471,7 @@
 			width: width || "min(720px, 100%)",
 			onClose: onDialogClose,
 			onOpen: onDialogOpen
-		}, h(Dialog.Header, null, h(Dialog.Title, null, title)), h(Dialog.Content, { className: "gds-shortcuts" }, groups.map(renderGroup)));
+		}, h(Dialog.Header, null, h(Dialog.Title, null, title)), h(Dialog.Content, { className: "gds-shortcuts" }, (groups || activeGroups(active)).map(renderGroup)));
 	}
 	const KeyboardShortcuts = react.forwardRef(KeyboardShortcutsField);
 	// packages/react/src/components/LineChart/LineChart.ts
@@ -19798,13 +20249,14 @@
 		codeOutdent: () => codeOutdent,
 		createForm: () => createForm,
 		defineMasks: () => defineMasks,
+		defineShortcuts: () => defineShortcuts,
 		fmt: () => gridFmt,
 		formatCep: () => formatCep,
 		formatCnpj: () => formatCnpj,
 		formatCpf: () => formatCpf,
 		formatPhone: () => formatPhone,
+		formatShortcut: () => formatShortcut,
 		iconNames: () => iconNames,
-		ignoresShortcut: () => ignoresShortcut,
 		isCnpj: () => isCnpj,
 		isCpf: () => isCpf,
 		pixCrc16: () => pixCrc16,
@@ -19813,7 +20265,8 @@
 		strings: () => gridStrings,
 		toast: () => toast,
 		useField: () => useField,
-		useForm: () => useForm
+		useForm: () => useForm,
+		useShortcuts: () => useShortcuts
 	});
 	// packages/react/src/global.ts
 	window.Grid = Object.assign(window.Grid || {}, src_exports);

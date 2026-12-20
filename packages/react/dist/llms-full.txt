@@ -78,7 +78,7 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - Triggers: `Pad` and `PadGrid` for soundboards, scene launchers and shortcut grids (key cap, duration, playing progress), `HoldButton` for push-to-talk and hold to record (tap to latch, hold for momentary). Pictures to choose from (windows, sources, icons): `TilePicker`.
 - People: `Avatar` for a person or team (initials when there is no picture), in a `List` row or next to a name.
 - Icon-only actions: `IconButton` with an `aria-label`, in a toolbar or a `Group`; wrap it in `Tooltip` when the icon is not obvious.
-- Actions: one `primary` `Button` (`block` for full-width stacked actions on phones); more actions in a `DropdownMenu`; the same actions on right-click with `ContextMenu`; every page and action in `Command` (Cmd+K with `CommandDialog`), and the keys that run them in `KeyboardShortcuts` (a `Dialog` that opens with `?`). A single-key shortcut (`G D`, `N`, `?`) checks `ignoresShortcut(event)` first (`ignores_shortcut` in `grid-gpui`), so it never runs while the user types or works in a form.
+- Actions: one `primary` `Button` (`block` for full-width stacked actions on phones); more actions in a `DropdownMenu`; the same actions on right-click with `ContextMenu`; every page and action in `Command` (Cmd+K with `CommandDialog`), and the keys that run them in `KeyboardShortcuts` (a `Dialog` that opens with `?`). Declare the keys once with `defineShortcuts` and bind them with `useShortcuts` (React), never with your own `keydown` listener: it keeps single-key shortcuts (`G D`, `N`, `?`) from running while the user types or works in a form, reports two shortcuts on the same key in development, and feeds the list of `KeyboardShortcuts`.
 - Open and close: every layer (`Dialog`, `AlertDialog`, `Sheet`, `BottomSheet`, `ActionSheet`, `Popover`, `DropdownMenu`, `Tooltip`, `HoverCard`, `CommandDialog`, `KeyboardShortcuts`, `NotificationCenter`) and every picker input opens by itself (`defaultOpen` starts it open). To keep the state in your app pass `open` with `onOpen` and `onClose`, which report what the user asked for (click, Esc, outside click, timers, a choice) and never fire when `open` changes from outside. To open one from code use a ref: `ref.current.open()` and `ref.current.close()` (the `OpenHandle` type). Picker inputs keep their `ref` on the field, so they take `open` but have no handle. There is no `onOpenChange`; `Banner`, `InstallPrompt` and `NotificationPrompt` report their close button with `onClose`.
 - Layers: `Tooltip` names a control, `HoverCard` previews a person or link on hover (never essential information), `Popover` holds a small task, `Dialog` blocks the page for a decision, `AlertDialog` confirms a destructive action (focus on Cancel), `Sheet` slides in for filters and details.
 - Sections: a container takes its sections as parts passed as children, in the order written: `Card`, `Dialog`, `Sheet`, `BottomSheet`, `Alert`, `Banner`, `EmptyState`, `PageHeader`, `AppShell` and `Sidebar` (`Card.Header` with `Card.Title`, `Card.Description` and `Card.Actions`, then `Card.Content` and `Card.Footer`). `Actions` always ends the row in `Card.Header`, `Alert`, `Banner` and `PageHeader` (`EmptyState` renders it where written), and the AppShell, Sidebar and BottomSheet header parts keep their fixed place. Content always goes in `X.Content`; loose children are not content. Every part also has a flat export (`CardFooter`), which Next.js Server Components need. A part wrapped in your own component is not found, because parts are matched by type. `Table`, `Command`, `Input.Combobox`, `Input.MultiSelect` and `ChatThread` take `X.Empty` for the text shown when nothing matches. `Dialog`, `Sheet` and `BottomSheet` are named by their `X.Title`; `label` is the fallback name.
@@ -2734,6 +2734,11 @@ export interface GridProviderProps {
    * A nested provider adds to its parent's.
    */
   masks?: Record<string, MaskDefinition>;
+  /**
+   * The shortcuts of the app, built with `defineShortcuts`, for `useShortcuts` below. A nested provider adds to
+   * its parent's.
+   */
+  shortcuts?: ShortcutCatalog;
   /** Overrides for built-in texts. Missing keys fall back to English. Use Grid.strings.ptBR for Brazilian Portuguese. */
   strings?: Partial<GridStrings>;
 }
@@ -2751,6 +2756,7 @@ h(Grid.GridProvider, { locale: 'pt-BR', strings: Grid.strings.ptBR }, app)
 - A text prop (`placeholder`, `label`, `previousLabel`...) on a component always wins over the dictionary.
 - Texts with values use `{name}` placeholders, for example `'{n} selected'`. Keys ending in `.one` are used when `n` is 1. `Grid.fmt(template, vars)` fills them in your own code.
 - `masks`: masks of your app for `Input.Mask`, built with `defineMasks` and listed in the IDE through `interface Register { masks: typeof masks }` (see the `Input.Mask` README). A nested provider adds to the masks of its parent.
+- `shortcuts`: the shortcuts of your app for `useShortcuts`, built with `defineShortcuts` and listed in the IDE through `interface Register { shortcuts: typeof shortcuts }` (see `KeyboardShortcuts`). A nested provider adds to the shortcuts of its parent.
 - Wrap the app once, at the root. Texts you pass as children or props (button captions, table headings) stay yours to translate.
 
 Do: set `locale` and `strings` together so the words and the date formats agree.
@@ -3322,8 +3328,8 @@ Search box over a grouped list of pages and actions, run with the keyboard. `Com
 - `groups`: `{label?, items: {label, onSelect?, icon?, shortcut?, keywords?, disabled?}[]}[]`. `placeholder`, `onSelect(item)`. `Command.Empty` (also `CommandEmpty`) as a child replaces the text shown when nothing matches (default from `GridProvider`); a part wrapped in your own component is not found. `label` names the list for screen readers, `autoFocus` focuses the search box, `defaultQuery` sets the first text. A `shortcut` shows one key cap per key, split like the menus' (spaces, then `+` or after leading `⌃ ⌥ ⇧ ⌘`).
 - Keys: ArrowDown and Tab move the active item down, ArrowUp and Shift+Tab move it up (both wrap around), Enter runs it. Focus stays in the search box (Tab never leaves the palette), which shows the 2px focus ring while it has focus.
 - Filtering ignores case and accents and also searches `keywords`.
-- `CommandDialog`: same props plus `open`/`defaultOpen`, `onOpen`, `onClose`, a ref with `open()` and `close()`, and `hotkey` (e.g. `"k"` for Cmd+K or Ctrl+K). It closes after a choice.
-- Grid does not bind the single-key shortcuts of items (`G D`, `N`): the app does, and calls `ignoresShortcut(event)` first so they never run while the user types or works in a form (see `KeyboardShortcuts`).
+- `CommandDialog`: same props plus `open`/`defaultOpen`, `onOpen`, `onClose`, a ref with `open()` and `close()`, and `hotkey` (e.g. `"k"` for Cmd+K or Ctrl+K, or a full key string such as `"mod+shift+p"`). The hotkey works in fields and joins the registry of `useShortcuts`, so it is listed in `KeyboardShortcuts` and a second binding on the same key is reported in development. It closes after a choice.
+- Grid does not run the `shortcut` of items (`G D`, `N`) on its own: the app declares them with `defineShortcuts` and binds them with `useShortcuts`, which keeps them from running while the user types or works in a form (see `KeyboardShortcuts`). `formatShortcut(keys)` turns a catalog key into the `shortcut` text.
 
 Do: offer every main page and action here in Product apps.
 Don't: make it the only way to reach something.
@@ -3605,7 +3611,11 @@ Props:
 ```ts
 export interface KeyboardShortcutsProps {
   defaultOpen?: boolean;
-  groups: KeyboardShortcutsGroup[];
+  /**
+   * A static list. Without it the dialog lists the shortcuts that are active now (`useShortcuts` and the `hotkey`
+   * of `CommandDialog` and this dialog), grouped by their `group`.
+   */
+  groups?: KeyboardShortcutsGroup[];
   /** The key that opens it from anywhere, `?` by default. `false` or `null` turns it off. */
   hotkey?: string | false | null;
   /** Controlled state. The dialog asks to change it through `onOpen` and `onClose`. */
@@ -3621,41 +3631,76 @@ export interface KeyboardShortcutsProps {
 
 A `Dialog` that lists the keyboard shortcuts of an app, like the "Keyboard shortcuts" dialog of GitHub. Groups are bordered boxes with a title row, then one row per shortcut: the label on the left and one key cap per key on the right. Groups flow into two columns when the dialog is wide enough and stack on narrow screens.
 
-- `groups`: `{label, items: {label, keys}[]}[]`. `keys` is split like a menu `shortcut` (spaces, then `+` or after leading `⌃ ⌥ ⇧ ⌘`): `'G D'` is two caps, `'⌘K'` and `'Ctrl+K'` too. An array lists alternatives, shown with a muted "or" (`['O', '↵']`).
-- `hotkey`: the key that opens it from anywhere, `'?'` by default. `false` or `null` turns it off. It is ignored on purpose while focus is in a field or anywhere inside a form, so nobody loses work (see below).
+- `groups`: a static list, `{label, items: {label, keys}[]}[]`. `keys` is split like a menu `shortcut` (spaces, then `+` or after leading `⌃ ⌥ ⇧ ⌘`): `'G D'` is two caps, `'⌘K'` and `'Ctrl+K'` too. An array lists alternatives, shown with a muted "or" (`['O', '↵']`). Leave it out to list the shortcuts that are active now (see below).
+- `hotkey`: the key that opens it from anywhere, `'?'` by default. `false` or `null` turns it off. It joins the same registry as `useShortcuts`, so it never runs while focus is in a field or anywhere inside a form, and two bindings on the same key are reported in development.
 - `title`: heading and accessible name, "Keyboard shortcuts" by default (translated). `width` (default up to 720px), `trigger` (an element that opens it), as in `Dialog`.
 - Opening and closing follow ADR 0009: `defaultOpen`, or `open` with `onOpen` and `onClose`, or a ref with `open()` and `close()` (`OpenHandle`). Esc and the close button close it; focus returns to where it was.
 - Screen readers: the key caps are hidden from them, since the keys are the content here. Each row instead reads its label followed by the keys in words: "Go to dashboard: G then D", "Open command palette: Command K", "Open: O or Enter". Symbol keys (`⌘ ⌃ ⌥ ⇧ ↵ ↑ ↓ ← →`) get their names from the language table, the other keys are read as written.
 
-## Binding keys safely
+## Declare shortcuts once, bind them where they are used
 
-Grid does not bind keys. `ignoresShortcut(event)` (exported) is the guard the `hotkey` uses, and the one to call first in your own single-key shortcuts (`G D`, `N`, `J`). It is true, so you must do nothing, when:
+An app lists its shortcuts in one file with `defineShortcuts`, gives the catalog to `GridProvider` and binds ids to functions with `useShortcuts`.
 
-- the target or the focused element is an `input`, `textarea`, `select`, a `contenteditable`, or has the role `textbox`, `combobox`, `searchbox`, `spinbutton`, `listbox` or `slider`;
-- focus is anywhere inside a `<form>` (a checkbox or a button of a half-filled form counts);
-- an IME is composing (`isComposing`, key code 229), the key is held down (`repeat`), or another handler already called `preventDefault()`;
-- Ctrl, Meta or Alt is held, so `Ctrl+K` is never a typed key. Shift is allowed (`?` needs it, so add your own `shiftKey` check for letters), and so are AltGr (layouts that type `?` or `@` with it) and, on macOS, Option with one character;
-- another `[aria-modal="true"]` is open.
+```ts
+// shortcuts.ts
+import { defineShortcuts } from '@thoth-dev/grid-ds'
 
-```js
-document.addEventListener('keydown', (e) => {
-  if (e.shiftKey || Grid.ignoresShortcut(e)) return
-  if (e.key === 'n') newProject()
+export const shortcuts = defineShortcuts({
+  'go.dashboard': { keys: 'g d', label: 'Go to dashboard', group: 'Navigation' },
+  'project.new': { keys: 'n', label: 'New project', group: 'Projects' },
+  'invoice.new': { keys: 'n', label: 'New invoice', group: 'Invoices' },
+  'doc.save': { keys: 'mod+s', label: 'Save', group: 'Document' }
 })
 
-h(KeyboardShortcuts, {
-  groups: [
+declare module '@thoth-dev/grid-ds' {
+  interface Register { shortcuts: typeof shortcuts }
+}
+```
+
+```tsx
+<GridProvider shortcuts={shortcuts}>
+  <KeyboardShortcuts />
+  <App />
+</GridProvider>
+
+function Projects() {
+  useShortcuts({ 'project.new': () => createProject() })
+  return ...
+}
+
+function Invoices() {
+  const area = useRef(null)
+  useShortcuts({ 'invoice.new': () => createInvoice() }, { within: area })
+  return <div ref={area} tabIndex={0}>...</div>
+}
+```
+
+- Keys, as in VS Code: `+` joins keys held together, a space separates the steps of a sequence (`n`, `mod+s`, `g d`, `mod+k mod+s`, `shift+?`, `f2`, `alt+enter`). `mod` is Cmd on macOS and Ctrl elsewhere; the others are `shift`, `alt` and `ctrl`. Named keys are `enter`, `esc`, `tab`, `space`, `backspace`, `delete`, `insert`, `home`, `end`, `pageup`, `pagedown`, `arrowup`, `arrowdown`, `arrowleft`, `arrowright`, `f1` to `f12` and `plus`; all lowercase. For a symbol write the character (`?`, `/`, `!`): the character already says that Shift is held, so `shift+?` and `?` are the same key. A sequence continues while each key comes within one second of the last. `alt+k` and `alt+space` also match on macOS, where Option types another character; dead keys (Option+E, Option+`) cannot be bound. A shifted symbol is written as the character: `mod+?`, not `mod+shift+/`; the key `+` is `plus`.
+- `defineShortcuts` checks the keys while you type: the editor completes one chord and the first step of a sequence, and a malformed string (`'mod+'`, `'g xx'`, `'N'`) is a type error. `declare module` with `Register` lets `useShortcuts` know the ids without passing the catalog; without it ids are plain strings.
+- The catalog reaches `useShortcuts` through `GridProvider shortcuts={catalog}` (a nested provider adds to its parent's). Pass it once at the root and define it at module level (a constant, as above); the bindings follow the ids' keys and labels, so an inline object does not re-register, but a constant is the intended use. An id that is not in the catalog is ignored and reported in development.
+- `useShortcuts(handlers, { within?, enabled? })`: `handlers` maps ids to functions (an id whose value is `undefined`, as in `{ save: canSave ? save : undefined }`, is not bound), called with the `KeyboardEvent` after `preventDefault()`. The bindings live while the component is mounted; the latest handlers run, so closures are never stale. `within` is a ref or a list of refs: the bindings run only while focus is inside one of them (give the element a `tabIndex` if it holds nothing focusable). `enabled` turns them on and off with the state of your component.
+- When several bindings are active on the same key, the one whose `within` is deepest wins, then the last one registered. A binding without `within` is the page's.
+- A binding is active when it is mounted, enabled and focus is inside its `within`. While a modal (`[aria-modal="true"]`: `Dialog`, `Sheet`, `CommandDialog`) is open, only bindings whose `within` is inside that modal are active, so give every binding in a dialog a `within`.
+- Safety: bindings without Ctrl, Cmd or Alt never run while focus is in a field (`input`, `textarea`, `select`, a contenteditable, or a role such as `textbox`, `combobox`, `listbox`, `slider`) or anywhere inside a `<form>`, nor in the steps of a sequence typed there. Bindings with a modifier (`mod+s`) do. No binding runs during IME composition, on a held key (`repeat`) or on a key that another handler already handled (`preventDefault()`). AltGr characters count as typed (`?` on layouts that need AltGr).
+- Development builds (`console.warn`, once per message) report two bindings on the same key that are active together without a `within` to tell them apart, a shorter sequence that hides a longer one (`g` and `g d`), and an id that is not in the catalog. The same key twice in one `useShortcuts` call is a `console.error`. Conflicts that depend on state show only when that state happens; for complex rules, use one binding with an `if`.
+- Without `groups`, `KeyboardShortcuts` lists the active bindings, one per key, grouped by `group` (default "General", translated), live as components mount and focus moves. Open from a focused area and its bindings are listed; the `hotkey` of `CommandDialog` and this dialog are listed too.
+- `formatShortcut(keys)` gives the text of a key string for this platform, as a menu `shortcut` or `Command` item takes it: `formatShortcut('mod+shift+z')` is `⇧⌘Z` on macOS and `Ctrl+Shift+Z` elsewhere.
+- The catalog is static: per-user rebinding is not supported.
+
+```tsx
+<KeyboardShortcuts
+  groups={[
     { label: 'Site-wide', items: [
       { label: 'Show keyboard shortcuts', keys: '?' },
       { label: 'Go to dashboard', keys: 'G D' },
       { label: 'Open', keys: ['O', '↵'] }
     ] }
-  ]
-})
+  ]}
+/>
 ```
 
-Do: list only shortcuts that work, and group them by where they work.
-Don't: bind a single key without `ignoresShortcut`, or the user loses work typing in a field.
+Do: declare every shortcut in the catalog and bind it with `useShortcuts`; list only shortcuts that work, grouped by where they work.
+Don't: add your own `keydown` listener for a single key, or the user loses work typing in a field.
 
 # Component: Popover
 

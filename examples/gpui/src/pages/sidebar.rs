@@ -1,28 +1,23 @@
-use super::command::Sequence;
+use super::example_shortcuts::SIDEBAR;
 use gpui::{
-    AnyView, App, AppContext, Context, FocusHandle, FontWeight, IntoElement, KeyDownEvent, Render,
-    SharedString, Window, div, prelude::*, px,
+    AnyView, App, AppContext, Context, FocusHandle, FontWeight, IntoElement, Render, SharedString, Window, div, prelude::*, px,
 };
 use grid_gpui::{
     ActiveTheme, IconName, Sidebar, SidebarFooter, SidebarHeader, SidebarItem, SidebarSection,
-    StyledExt, ignores_shortcut, tokens,
+    ShortcutsExt, StyledExt, tokens,
 };
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|cx| Page {
         active: "dashboard".into(),
         focus: cx.focus_handle(),
-        keys: Sequence::default(),
     })
     .into()
 }
 
-const SHORTCUTS: [(&str, &str); 3] = [("G D", "dashboard"), ("G I", "inbox"), ("G P", "projects")];
-
 struct Page {
     active: SharedString,
     focus: FocusHandle,
-    keys: Sequence,
 }
 
 impl Page {
@@ -54,8 +49,8 @@ impl Page {
 
 impl Render for Page {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        // Grid does not bind keys: the page takes focus when nothing has it and opens the item of a
-        // typed shortcut, unless focus is outside the page (such as the search field).
+        // The page takes focus when nothing has it. Its shortcuts come from the catalog in
+        // `example_shortcuts.rs` and run only while focus is inside the page.
         if window.focused(cx).is_none() {
             self.focus.focus(window, cx);
         }
@@ -78,24 +73,23 @@ impl Render for Page {
                     .child(div().text_color(colors.ink_muted).child("ana@acme.com")),
             );
 
+        let open = |id: &'static str| {
+            let page = cx.entity();
+
+            move |_: &mut Window, cx: &mut App| {
+                page.update(cx, |page, cx| {
+                    page.active = id.into();
+                    cx.notify();
+                })
+            }
+        };
+
         div()
+            .key_context(SIDEBAR)
             .track_focus(&self.focus)
-            .on_key_down(cx.listener(|page, event: &KeyDownEvent, window, cx| {
-                let stroke = &event.keystroke;
-
-                if !page.focus.contains_focused(window, cx) || stroke.modifiers.shift || ignores_shortcut(event, window) {
-                    return;
-                }
-
-                let shortcuts: Vec<&str> = SHORTCUTS.iter().map(|(shortcut, _)| *shortcut).collect();
-
-                if let Some(shortcut) = page.keys.press(&stroke.key, &shortcuts) {
-                    if let Some((_, id)) = SHORTCUTS.iter().find(|(found, _)| *found == shortcut) {
-                        page.active = (*id).into();
-                        cx.notify();
-                    }
-                }
-            }))
+            .on_shortcut("sidebar.dashboard", open("dashboard"))
+            .on_shortcut("sidebar.inbox", open("inbox"))
+            .on_shortcut("sidebar.projects", open("projects"))
             .flex()
             .h(px(422.0))
             .border_1()

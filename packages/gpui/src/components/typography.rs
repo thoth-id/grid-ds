@@ -163,7 +163,15 @@ pub(crate) fn shortcut_chords(text: &str) -> Vec<Vec<&str>> {
 }
 
 fn chord_keys(chord: &str) -> Vec<&str> {
-    if chord.len() > 1 && chord.contains('+') {
+    if let Some(held) = chord.strip_suffix("++") {
+        let mut keys: Vec<&str> = held.split('+').filter(|key| !key.is_empty()).collect();
+
+        keys.push("+");
+
+        return keys;
+    }
+
+    if chord.len() > 1 && chord.contains('+') && !chord.ends_with('+') {
         return chord.split('+').filter(|key| !key.is_empty()).collect();
     }
 
@@ -248,5 +256,7 @@ mod tests {
         assert_eq!(shortcut_keys("G D"), ["G", "D"]);
         assert_eq!(shortcut_keys("⌘K ⌘S"), ["⌘", "K", "⌘", "S"]);
         assert_eq!(shortcut_keys("+"), ["+"]);
+        assert_eq!(shortcut_keys("Ctrl++"), ["Ctrl", "+"]);
+        assert_eq!(shortcut_keys("⌘+"), ["⌘", "+"]);
     }
 }

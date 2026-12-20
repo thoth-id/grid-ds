@@ -140,6 +140,13 @@ export function keyName(key: string): KeyName | undefined {
 }
 
 function chordKeys(chord: string): string[] {
+  // The key `+` itself: `Ctrl++` and `⌘+`.
+  if (chord.length > 1 && chord.endsWith('+')) {
+    const rest = chord.slice(0, -1)
+
+    return [...chordKeys(rest.endsWith('+') ? rest.slice(0, -1) : rest), '+']
+  }
+
   if (chord.length > 1 && chord.includes('+')) {
     return chord.split('+').filter(Boolean)
   }
@@ -183,43 +190,16 @@ function isTypingTarget(element: Element | null): boolean {
   return Boolean(element.closest(TYPING_SELECTOR)) || Boolean(element.closest('form'))
 }
 
-function isMac(): boolean {
-  return /Mac|iPhone|iPad/.test(navigator.platform)
+export function isMac(): boolean {
+  return typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 }
 
 /**
- * Whether the modifiers make this a command and not a typed character. Windows and Linux report AltGr as
- * Ctrl+Alt, and several layouts type `?`, `/` or `@` with it; on macOS Option types symbols. So AltGraph is
- * allowed, and so is Option alone with a single character, but Ctrl+K and Meta+K are always commands.
+ * Whether the user is typing or working in a form: the target or the focused element is a field, a text-like
+ * role, or anywhere inside a `<form>`, or an IME is composing. Single-key shortcuts must not run then.
  */
-function hasCommandModifier(event: KeyboardEvent): boolean {
-  if (event.metaKey) {
-    return true
-  }
-
-  if (event.getModifierState('AltGraph')) {
-    return false
-  }
-
-  if (event.ctrlKey) {
-    return true
-  }
-
-  return event.altKey && !(isMac() && event.key.length === 1)
-}
-
-/**
- * Whether a key press must not run a single-key shortcut, so nobody loses work. It is true while the user is
- * typing or working in a form (a field, or anything inside a `<form>`), while an IME composes, on a held key,
- * when the event was handled already, with Ctrl, Meta or Alt held (Shift and AltGr are allowed, `?` needs
- * them), or while a modal is open.
- */
-export function ignoresShortcut(event: KeyboardEvent): boolean {
-  if (event.defaultPrevented || event.repeat || event.isComposing || event.keyCode === 229) {
-    return true
-  }
-
-  if (hasCommandModifier(event)) {
+export function isTypingContext(event: KeyboardEvent): boolean {
+  if (event.isComposing || event.keyCode === 229) {
     return true
   }
 
@@ -228,9 +208,5 @@ export function ignoresShortcut(event: KeyboardEvent): boolean {
   const origin = event.composedPath()[0]
   const source = isElement(origin) ? origin : null
 
-  if (isTypingTarget(target) || isTypingTarget(source) || isTypingTarget(document.activeElement)) {
-    return true
-  }
-
-  return Boolean(document.querySelector('[aria-modal="true"]'))
+  return isTypingTarget(target) || isTypingTarget(source) || isTypingTarget(document.activeElement)
 }

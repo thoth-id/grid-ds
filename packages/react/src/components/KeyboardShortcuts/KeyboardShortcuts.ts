@@ -1,8 +1,11 @@
-import { ignoresShortcut, keyName, shortcutChords } from '../../../../web/src/keyboard'
+import { keyName, shortcutChords } from '../../../../web/src/keyboard'
+import { formatShortcut } from '../../../../web/src/shortcuts'
+import type { ShortcutInfo } from '../../../../web/src/shortcuts'
 import { useOpen, useOpenHandle } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { renderShortcut } from '../../shared/menu'
-import { React, h, useEffect, useId } from '../../shared/react'
+import { React, h, useId } from '../../shared/react'
+import { useActiveShortcuts, useHotkey } from '../../shared/shortcuts'
 import type { OpenHandle } from '../../shared/types'
 import { Dialog } from '../Dialog/Dialog'
 import type { ForwardedRef, ReactElement } from 'react'
@@ -22,7 +25,11 @@ export interface KeyboardShortcutsGroup {
 
 export interface KeyboardShortcutsProps {
   defaultOpen?: boolean
-  groups: KeyboardShortcutsGroup[]
+  /**
+   * A static list. Without it the dialog lists the shortcuts that are active now (`useShortcuts` and the `hotkey`
+   * of `CommandDialog` and this dialog), grouped by their `group`.
+   */
+  groups?: KeyboardShortcutsGroup[]
   /** The key that opens it from anywhere, `?` by default. `false` or `null` turns it off. */
   hotkey?: string | false | null
   /** Controlled state. The dialog asks to change it through `onOpen` and `onClose`. */
@@ -60,26 +67,15 @@ function KeyboardShortcutsField(props: KeyboardShortcutsProps, ref: ForwardedRef
 
   useOpenHandle(ref, setOpen)
 
-  useEffect(() => {
-    if (!hotkey) {
-      return
-    }
+  const active = useActiveShortcuts(isOpen && !groups)
 
-    function onKeyDown(event: KeyboardEvent): void {
-      if (event.key !== hotkey || ignoresShortcut(event)) {
-        return
-      }
-
-      event.preventDefault()
+  useHotkey({
+    keys: hotkey || '',
+    label: title,
+    run: () => {
       setOpen(true)
     }
-
-    document.addEventListener('keydown', onKeyDown)
-
-    return () => {
-      document.removeEventListener('keydown', onKeyDown)
-    }
-  }, [hotkey])
+  })
 
   function onDialogOpen(): void {
     setOpen(true)
@@ -99,6 +95,24 @@ function KeyboardShortcutsField(props: KeyboardShortcutsProps, ref: ForwardedRef
         }).join(' ')
       })
       .join(` ${t('shortcuts.then')} `)
+  }
+
+  function activeGroups(list: ShortcutInfo[]): KeyboardShortcutsGroup[] {
+    const result: KeyboardShortcutsGroup[] = []
+
+    for (const info of list) {
+      const label = info.group || t('shortcuts.general')
+      let group = result.find((entry) => entry.label === label)
+
+      if (!group) {
+        group = { items: [], label }
+        result.push(group)
+      }
+
+      group.items.push({ keys: formatShortcut(info.keys), label: info.label })
+    }
+
+    return result
   }
 
   function renderKeys(item: KeyboardShortcutsItem): ReactElement {
@@ -162,7 +176,7 @@ function KeyboardShortcutsField(props: KeyboardShortcutsProps, ref: ForwardedRef
       h(Dialog.Title, null, title)
     ),
     h(Dialog.Content, { className: 'gds-shortcuts' },
-      groups.map(renderGroup)
+      (groups || activeGroups(active)).map(renderGroup)
     )
   )
 }

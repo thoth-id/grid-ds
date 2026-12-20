@@ -35,6 +35,7 @@ pub fn take(path: &str, page: &'static Page, theme: Theme, framed: bool, steps: 
         gpui_platform::current_headless_renderer()
     });
     cx.update(|cx| grid_gpui::init(theme, cx))?;
+    cx.update(crate::pages::bind_shortcuts);
 
     let (width, height) = if framed { (1320.0, 820.0) } else { page.size };
     let window = cx.open_window(size(px(width), px(height)), |window, cx| {

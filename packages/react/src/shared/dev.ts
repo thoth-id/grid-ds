@@ -14,7 +14,7 @@ function isDev(): boolean {
   return Object.isFrozen(React.createElement('i', null).props)
 }
 
-function warnOnce(key: string, text: string): void {
+function logOnce(level: 'error' | 'warn', key: string, text: string): void {
   if (!isDev() || warned.has(key)) {
     return
   }
@@ -22,8 +22,16 @@ function warnOnce(key: string, text: string): void {
   warned.add(key)
 
   if (typeof console !== 'undefined') {
-    console.warn('Grid: ' + text)
+    console[level]('Grid: ' + text)
   }
 }
 
-export { isDev, warnOnce }
+function warnOnce(key: string, text: string): void {
+  logOnce('warn', key, text)
+}
+
+function errorOnce(key: string, text: string): void {
+  logOnce('error', key, text)
+}
+
+export { errorOnce, isDev, warnOnce }

@@ -4,6 +4,7 @@ use super::open::{OpenProps, open_api};
 use super::typography::Shortcut;
 use crate::icon_name::IconName;
 use crate::shared::floating;
+use crate::shortcuts::{Hotkey, command_hotkey, list_hotkey};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -108,6 +109,10 @@ fn fold(text: &str) -> String {
 
 struct Watch {
     _subscription: Subscription,
+}
+
+struct HotkeyWatch {
+    _subscription: Option<Subscription>,
 }
 
 #[derive(Default)]
@@ -522,7 +527,7 @@ impl RenderOnce for Command {
 }
 
 /// A [`Command`] in a window over a scrim, near the top. Esc closes it, and so does running a
-/// command. `hotkey` opens it from anywhere in the window with Cmd or Ctrl plus that key.
+/// command. `hotkey` opens it from anywhere in the window.
 #[derive(IntoElement)]
 pub struct CommandDialog {
     id: ElementId,
@@ -545,7 +550,8 @@ impl CommandDialog {
         }
     }
 
-    /// A key such as "k" that opens it together with Cmd or Ctrl.
+    /// A key such as "k" that opens it together with Cmd on macOS or Ctrl elsewhere (`mod+k`). A string
+    /// with `+` is taken as written (`mod+shift+p`). A held key toggles it once.
     pub fn hotkey(mut self, hotkey: &'static str) -> Self {
         self.hotkey = Some(hotkey);
         self
@@ -599,17 +605,22 @@ impl RenderOnce for CommandDialog {
         if let Some(key) = self.hotkey {
             let toggle = layer.clone();
             let window_handle = window.window_handle();
+            let keys = command_hotkey(key);
 
-            window.use_keyed_state((self.id.clone(), "hotkey"), cx, move |_, cx| Watch {
-                _subscription: cx.intercept_keystrokes(move |event, window, cx| {
-                    if window.window_handle() == window_handle
-                        && event.keystroke.key == key
-                        && event.keystroke.modifiers.secondary(cx)
-                    {
-                        toggle.toggle(window, cx);
-                        cx.stop_propagation();
-                    }
-                }),
+            list_hotkey(format!("{:?}", self.id), &keys, label.clone(), cx);
+            window.use_keyed_state((self.id.clone(), "hotkey"), cx, {
+                let keys = keys.clone();
+
+                move |_, cx| HotkeyWatch {
+                    _subscription: Hotkey::new(&keys, cx).map(|hotkey| {
+                        cx.intercept_keystrokes(move |event, window, cx| {
+                            if window.window_handle() == window_handle && hotkey.matches(event, cx) {
+                                toggle.toggle(window, cx);
+                                cx.stop_propagation();
+                            }
+                        })
+                    }),
+                }
             });
         }
 

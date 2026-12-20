@@ -1,14 +1,14 @@
 use super::dialog::{Dialog, DialogContent, DialogHeader, DialogTitle};
 use super::open::{Layer, OpenProps, open_api};
 use super::typography::{Shortcut, shortcut_chords};
-use crate::shared::ignores_key;
+use crate::shortcuts::{Hotkey, list_hotkey, listed};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    AnyElement, App, ElementId, FontWeight, IntoElement, ParentElement, Pixels, RenderOnce, Role,
-    SharedString, Subscription, Window, div, prelude::*, px,
+    AnyElement, App, ElementId, FontWeight, IntoElement, KeyContext, ParentElement, Pixels, RenderOnce,
+    Role, SharedString, Subscription, Window, div, prelude::*, px,
 };
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -172,13 +172,18 @@ impl KeyboardShortcutsGroup {
 /// bordered boxes, one row per shortcut with its label and one key cap per key. Groups flow into
 /// two columns when the dialog is wide enough.
 ///
-/// `hotkey` opens it from anywhere in the window, `?` by default. It never fires while focus is
-/// in a text field, in a [`Form`](crate::Form) or in another open layer (see [`ignores_key`]).
-/// Screen readers get each row as "Label: G then D", not the key caps.
+/// Without `groups` it lists the entries of the [`ShortcutCatalog`](crate::ShortcutCatalog) that work
+/// where focus was when it opened (grouped by their `group`, keys drawn for this platform), so the list
+/// is never a second copy of the keys. `groups` is a static list instead.
+///
+/// `hotkey` opens it from anywhere in the window, `?` by default. Like a catalog entry without Ctrl,
+/// Cmd or Alt it never fires while focus is in a text field, in a [`Form`](crate::Form) or in another
+/// open layer, nor on a held key. It is not a catalog entry: to list it, add a catalog entry for its
+/// keys, which only shows it. Screen readers get each row as "Label: G then D", not the key caps.
 #[derive(IntoElement)]
 pub struct KeyboardShortcuts {
     id: ElementId,
-    groups: Vec<KeyboardShortcutsGroup>,
+    groups: Option<Vec<KeyboardShortcutsGroup>>,
     hotkey: Option<&'static str>,
     open: OpenProps,
     title: Option<SharedString>,
@@ -190,7 +195,7 @@ impl KeyboardShortcuts {
     pub fn new(id: impl Into<ElementId>) -> Self {
         Self {
             id: id.into(),
-            groups: Vec::new(),
+            groups: None,
             hotkey: Some("?"),
             open: OpenProps::default(),
             title: None,
@@ -199,12 +204,14 @@ impl KeyboardShortcuts {
         }
     }
 
+    /// A static list. Leave it out to list the catalog.
     pub fn groups(mut self, groups: impl IntoIterator<Item = KeyboardShortcutsGroup>) -> Self {
-        self.groups.extend(groups);
+        self.groups.get_or_insert_with(Vec::new).extend(groups);
         self
     }
 
-    /// The key that opens it from anywhere, "?" by default. `None` turns it off.
+    /// The key that opens it from anywhere, "?" by default, in the format of the catalog. `None`
+    /// turns it off.
     pub fn hotkey(mut self, hotkey: impl Into<Option<&'static str>>) -> Self {
         self.hotkey = hotkey.into();
         self
@@ -259,7 +266,31 @@ fn split(groups: Vec<KeyboardShortcutsGroup>) -> (Vec<KeyboardShortcutsGroup>, V
 struct Watch {
     hotkey: Option<Option<&'static str>>,
     layer: Rc<RefCell<Layer>>,
+    /// Whether the dialog was rendered before: the first frame of a window has no key contexts to read.
+    rendered: bool,
+    /// The key contexts of the focus before the dialog opened, which decide what the catalog lists.
+    stack: Rc<RefCell<Vec<KeyContext>>>,
     subscription: Option<Subscription>,
+}
+
+/// The catalog as groups of rows, in the order the entries were bound.
+fn catalog_groups(stack: &[KeyContext], cx: &App) -> Vec<KeyboardShortcutsGroup> {
+    let mut groups: Vec<(SharedString, Vec<KeyboardShortcutsItem>)> = Vec::new();
+
+    for entry in listed(stack, cx) {
+        let label = entry.group.unwrap_or_else(|| cx.text(Text::ShortcutsGeneral));
+        let item = KeyboardShortcutsItem::new(entry.label, entry.display);
+
+        match groups.iter_mut().find(|(found, _)| *found == label) {
+            Some((_, items)) => items.push(item),
+            None => groups.push((label, vec![item])),
+        }
+    }
+
+    groups
+        .into_iter()
+        .map(|(label, items)| KeyboardShortcutsGroup::new(label).items(items))
+        .collect()
 }
 
 impl RenderOnce for KeyboardShortcuts {
@@ -279,9 +310,20 @@ impl RenderOnce for KeyboardShortcuts {
             move |_, _| Watch {
                 hotkey: None,
                 layer: Rc::new(RefCell::new(layer)),
+                rendered: false,
+                stack: Rc::default(),
                 subscription: None,
             }
         });
+        let stack = watch.read(cx).stack.clone();
+
+        let unknown = stack.borrow().is_empty();
+
+        if watch.read(cx).rendered && self.groups.is_none() && (unknown || !layer.is_open(cx)) {
+            *stack.borrow_mut() = window.context_stack();
+        }
+
+        watch.update(cx, |watch, _| watch.rendered = true);
 
         watch.update(cx, |watch, cx| {
             *watch.layer.borrow_mut() = layer.clone();
@@ -291,14 +333,14 @@ impl RenderOnce for KeyboardShortcuts {
             }
 
             let target = watch.layer.clone();
+            let before = watch.stack.clone();
+            let parsed = hotkey.and_then(|key| Hotkey::new(key, cx));
 
             watch.hotkey = Some(hotkey);
-            watch.subscription = hotkey.map(|key| {
+            watch.subscription = parsed.map(|parsed| {
                 cx.intercept_keystrokes(move |event, window, cx| {
-                    let stroke = &event.keystroke;
-                    let typed = stroke.key_char.as_deref().unwrap_or(&stroke.key);
-
-                    if window.window_handle() == window_handle && typed == key && !ignores_key(stroke, window) {
+                    if window.window_handle() == window_handle && parsed.matches(event, cx) {
+                        *before.borrow_mut() = event.context_stack.clone();
                         target.borrow().set(true, window, cx);
                         cx.stop_propagation();
                     }
@@ -306,7 +348,14 @@ impl RenderOnce for KeyboardShortcuts {
             });
         });
 
-        let boxes = self.groups;
+        if let Some(key) = hotkey {
+            list_hotkey(format!("{id:?}"), key, title.clone(), cx);
+        }
+
+        let boxes = match self.groups {
+            Some(groups) => groups,
+            None => catalog_groups(&stack.borrow(), cx),
+        };
         let body = if wide {
             let (first, second) = split(boxes);
             let column = |groups: Vec<KeyboardShortcutsGroup>, side: usize| {
@@ -341,12 +390,16 @@ impl RenderOnce for KeyboardShortcuts {
         };
 
         let on_open = layer.clone();
+        let on_open_stack = stack.clone();
         let on_close = layer.clone();
         let mut dialog = Dialog::new((self.id, "dialog"))
             .label(title.clone())
             .width(width)
             .open(layer.is_open(cx))
-            .on_open(move |window, cx| on_open.set(true, window, cx))
+            .on_open(move |window, cx| {
+                *on_open_stack.borrow_mut() = window.context_stack();
+                on_open.set(true, window, cx)
+            })
             .on_close(move |window, cx| on_close.set(false, window, cx))
             .child(DialogHeader::new().child(DialogTitle::new(title)))
             .child(DialogContent::new().child(body));

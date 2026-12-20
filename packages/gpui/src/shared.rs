@@ -1,6 +1,6 @@
 use crate::theme::ActiveTheme;
 use crate::tokens;
-use gpui::{KeyDownEvent, Keystroke};
+use gpui::KeyContext;
 use gpui::{
     AnyElement, App, Bounds, Div, Element, ElementId, FocusHandle, FontFeatures, Global, GlobalElementId, Hsla,
     DispatchPhase, InspectorElementId, IntoElement, LayoutId, MouseDownEvent,
@@ -402,7 +402,7 @@ pub(crate) fn settling_scrollbar(
 /// `ColorPicker` are controls where keys type or pick; `Form` is anything inside a form; `Dialog`,
 /// `Sheet` and `PopoverContent` are the open layers. A closed popover's trigger is `Popover`, which is not
 /// listed, so a focused trigger button does not block shortcuts.
-const TYPING_CONTEXTS: [&str; 11] = [
+pub(crate) const TYPING_CONTEXTS: [&str; 11] = [
     "Input",
     "NumberInput",
     "TimeField",
@@ -416,36 +416,13 @@ const TYPING_CONTEXTS: [&str; 11] = [
     "TextView",
 ];
 
-/// Whether a key press must not run a single-key shortcut, so nobody loses work. It is true with
-/// Ctrl, Alt or Cmd held, and while focus is in a text field, in a [`Form`](crate::Form) or in an open
-/// layer. Shift is allowed (`?` needs it). Ctrl with Alt (AltGr on Windows and Linux) and Option on
-/// macOS are allowed when they type one character, as several layouts type `?`, `/` or `@` that way.
-/// Ctrl or Cmd with a letter is always a command. See [`ignores_shortcut`] for a key down event.
-pub fn ignores_key(keystroke: &Keystroke, window: &Window) -> bool {
-    let modifiers = keystroke.modifiers;
-    let types_character = keystroke
-        .key_char
-        .as_deref()
-        .is_some_and(|text| text.chars().count() == 1 && !text.chars().any(char::is_control));
-    let alt_gr = modifiers.control && modifiers.alt && types_character;
-    let option = cfg!(target_os = "macos") && modifiers.alt && !modifiers.control && types_character;
+/// The open layers among [`TYPING_CONTEXTS`].
+pub(crate) const LAYER_CONTEXTS: [&str; 3] = ["Dialog", "Sheet", "PopoverContent"];
 
-    if modifiers.platform || modifiers.function {
-        return true;
-    }
-
-    if (modifiers.control || modifiers.alt) && !alt_gr && !option {
-        return true;
-    }
-
-    window
-        .context_stack()
+/// Whether focus is in a text field, in a [`Form`](crate::Form) or in an open layer, where a
+/// single-key shortcut must not run so nobody loses work.
+pub(crate) fn is_typing(stack: &[KeyContext]) -> bool {
+    stack
         .iter()
         .any(|context| TYPING_CONTEXTS.iter().any(|name| context.contains(name)))
-}
-
-/// [`ignores_key`] for a key down event, which is also true for a key held down. Call it first in
-/// the `on_key_down` of any single-key shortcut such as "G D" or "N".
-pub fn ignores_shortcut(event: &KeyDownEvent, window: &Window) -> bool {
-    event.is_held || ignores_key(&event.keystroke, window)
 }

@@ -1,23 +1,20 @@
-use super::command::{Sequence, command_for, shortcuts};
+use super::example_shortcuts::KEYBOARD_SHORTCUTS;
 use super::schedule_support::status_line;
 use super::{column, row};
 use gpui::{
-    AnyView, App, AppContext, Context, FocusHandle, IntoElement, KeyDownEvent, Render, SharedString, Window, div,
-    prelude::*,
+    AnyView, App, AppContext, Context, FocusHandle, IntoElement, Render, SharedString, Window, div, prelude::*,
 };
-use grid_gpui::{ActiveTheme, Button, KeyboardShortcuts, KeyboardShortcutsGroup, KeyboardShortcutsItem, OpenHandle, ignores_shortcut};
+use grid_gpui::{ActiveTheme, Button, KeyboardShortcuts, OpenHandle, ShortcutsExt};
 
 const HINT: &str = "Press G then D or P, or N, with the dialog closed.";
 
-pub fn view(window: &mut Window, cx: &mut App) -> AnyView {
+pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     let dialog = OpenHandle::new(cx);
-
-    dialog.open(window, cx);
 
     cx.new(|cx| Page {
         dialog,
         focus: cx.focus_handle(),
-        keys: Sequence::default(),
+        shown: false,
         status: HINT.into(),
     })
     .into()
@@ -26,53 +23,44 @@ pub fn view(window: &mut Window, cx: &mut App) -> AnyView {
 struct Page {
     dialog: OpenHandle,
     focus: FocusHandle,
-    keys: Sequence,
+    /// Whether the dialog was opened for the first picture.
+    shown: bool,
     status: SharedString,
-}
-
-fn groups(cx: &App) -> [KeyboardShortcutsGroup; 2] {
-    let palette = if cx.platform_info().is_mac() { "⌘K" } else { "Ctrl+K" };
-
-    [
-        KeyboardShortcutsGroup::new("Site-wide").items([
-            KeyboardShortcutsItem::new("Open command palette", palette),
-            KeyboardShortcutsItem::new("Show keyboard shortcuts", "?"),
-            KeyboardShortcutsItem::new("Go to dashboard", "G D"),
-            KeyboardShortcutsItem::new("Go to projects", "G P"),
-            KeyboardShortcutsItem::new("New project", "N"),
-        ]),
-        KeyboardShortcutsGroup::new("Lists").items([
-            KeyboardShortcutsItem::new("Move down", "J"),
-            KeyboardShortcutsItem::new("Move up", "K"),
-            KeyboardShortcutsItem::new("Open", "O").or("↵"),
-        ]),
-    ]
 }
 
 impl Render for Page {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        // Grid does not bind keys: the page takes focus when nothing has it and runs the command
-        // of a typed shortcut, unless `ignores_shortcut` says the user is typing or a layer is open.
+        // The page takes focus when nothing has it. Its shortcuts come from the catalog in
+        // `example_shortcuts.rs`, and the dialog without `groups` lists the ones that work here.
         if window.focused(cx).is_none() {
             self.focus.focus(window, cx);
+        } else if !self.shown {
+            // Open once the page has focus, so the list shows what works there.
+            self.shown = true;
+            self.dialog.open(window, cx);
         }
 
-        let shortcut_groups = groups(cx);
+        let page = cx.entity();
+        let shortcut = |label: &'static str| {
+            let page = page.clone();
+
+            move |_: &mut Window, cx: &mut App| {
+                page.update(cx, |page, cx| {
+                    page.status = format!("Ran: {label}").into();
+                    cx.notify();
+                })
+            }
+        };
 
         column()
+            .key_context(KEYBOARD_SHORTCUTS)
             .track_focus(&self.focus)
-            .on_key_down(cx.listener(|page, event: &KeyDownEvent, window, cx| {
-                let stroke = &event.keystroke;
-
-                if stroke.modifiers.shift || ignores_shortcut(event, window) {
-                    return;
-                }
-
-                if let Some(shortcut) = page.keys.press(&stroke.key, &shortcuts()) {
-                    page.status = format!("Ran: {}", command_for(shortcut)).into();
-                    cx.notify();
-                }
-            }))
+            .on_shortcut("shortcuts.dashboard", shortcut("Dashboard"))
+            .on_shortcut("shortcuts.projects", shortcut("Projects"))
+            .on_shortcut("shortcuts.new", shortcut("New project"))
+            .on_shortcut("shortcuts.down", shortcut("Move down"))
+            .on_shortcut("shortcuts.up", shortcut("Move up"))
+            .on_shortcut("shortcuts.open", shortcut("Open"))
             .child(
                 row()
                     .child(Button::new("show", "Show keyboard shortcuts").on_click({
@@ -83,6 +71,6 @@ impl Render for Page {
                     .child(div().text_color(cx.theme().colors.ink_muted).child("or press ?")),
             )
             .child(status_line(&self.status, cx))
-            .child(KeyboardShortcuts::new("shortcuts").handle(&self.dialog).groups(shortcut_groups))
+            .child(KeyboardShortcuts::new("shortcuts").handle(&self.dialog))
     }
 }

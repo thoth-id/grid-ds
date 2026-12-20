@@ -592,88 +592,6 @@ async function closePreviewDialog(k) {
   if (x) { x.click(); await k.wait(); }
 }
 
-window.__tests['ignoresShortcut'] = async function () {
-  var k = overlaysKit(frame('Dialog')), d = k.d, w = k.w, G = k.G, out = {};
-  function expect(name, ok) { out[name] = !!ok; if (!ok) { throw new Error('ignoresShortcut: ' + name); } }
-  await closePreviewDialog(k);
-  var result;
-  d.addEventListener('keydown', function (e) { result = G.ignoresShortcut(e); });
-  var holder = d.createElement('div');
-  d.body.appendChild(holder);
-  function ignored(el, init, before) {
-    var e = new w.KeyboardEvent('keydown', Object.assign({ key: '?', shiftKey: true, bubbles: true, cancelable: true }, init || {}));
-    if (before) { el.addEventListener('keydown', before, { once: true }); }
-    result = undefined;
-    el.dispatchEvent(e);
-    return result;
-  }
-  function add(html, focus) {
-    holder.innerHTML = html;
-    var el = holder.querySelector('[data-t]');
-    if (focus) { el.focus(); }
-    return el;
-  }
-  d.activeElement && d.activeElement.blur && d.activeElement.blur();
-  expect('plainBody', ignored(d.body) === false);
-  expect('plainDiv', ignored(add('<div data-t>x</div>')) === false);
-  expect('plainButton', ignored(add('<button data-t>x</button>', true)) === false);
-  expect('shiftAllowed', ignored(add('<div data-t>x</div>'), { shiftKey: true }) === false);
-
-  var typing = {
-    input: '<input data-t>', textarea: '<textarea data-t></textarea>', select: '<select data-t><option>a</option></select>',
-    contenteditable: '<div data-t contenteditable="true" tabindex="0">x</div>',
-    contenteditableChild: '<div contenteditable="true"><span data-t>x</span></div>',
-    textbox: '<div data-t role="textbox" tabindex="0">x</div>', combobox: '<div data-t role="combobox" tabindex="0">x</div>',
-    searchbox: '<div data-t role="searchbox" tabindex="0">x</div>', spinbutton: '<div data-t role="spinbutton" tabindex="0">x</div>',
-    listbox: '<div data-t role="listbox" tabindex="0">x</div>', listboxOption: '<div role="listbox"><div data-t role="option" tabindex="0">x</div></div>',
-    slider: '<div data-t role="slider" tabindex="0">x</div>'
-  };
-  Object.keys(typing).forEach(function (name) {
-    expect('typing ' + name, ignored(add(typing[name], true)) === true);
-  });
-  expect('contenteditableFalse', ignored(add('<div data-t contenteditable="false" tabindex="0">x</div>', true)) === false);
-
-  var forms = {
-    formInput: '<form><input data-t></form>', formCheckbox: '<form><input type="checkbox" data-t></form>',
-    formRadio: '<form><input type="radio" data-t></form>', formButton: '<form><button type="button" data-t>x</button></form>',
-    formText: '<form><div><span data-t tabindex="0">x</span></div></form>'
-  };
-  Object.keys(forms).forEach(function (name) {
-    expect('form ' + name, ignored(add(forms[name], true)) === true);
-  });
-
-  var field = add('<input data-t>', true);
-  expect('activeElement', ignored(d.body) === true);
-  field.blur();
-  expect('afterBlur', ignored(d.body) === false);
-
-  expect('composing', ignored(add('<div data-t>x</div>'), { isComposing: true }) === true);
-  expect('keyCode229', ignored(add('<div data-t>x</div>'), { keyCode: 229 }) === true);
-  expect('repeat', ignored(add('<div data-t>x</div>'), { repeat: true }) === true);
-  expect('defaultPrevented', ignored(add('<div data-t>x</div>'), {}, function (e) { e.preventDefault(); }) === true);
-  expect('ctrl', ignored(add('<div data-t>x</div>'), { ctrlKey: true }) === true);
-  expect('meta', ignored(add('<div data-t>x</div>'), { metaKey: true }) === true);
-  expect('alt', ignored(add('<div data-t>x</div>'), { key: 'ArrowUp', shiftKey: false, altKey: true }) === true);
-  expect('ctrlK', ignored(add('<div data-t>x</div>'), { key: 'k', shiftKey: false, ctrlKey: true }) === true);
-  expect('metaK', ignored(add('<div data-t>x</div>'), { key: 'k', shiftKey: false, metaKey: true }) === true);
-  expect('altGraph', ignored(add('<div data-t>x</div>'), { key: '?', shiftKey: false, ctrlKey: true, altKey: true, modifierAltGraph: true }) === false);
-  expect('ctrlAltWithoutAltGraph', ignored(add('<div data-t>x</div>'), { ctrlKey: true, altKey: true }) === true);
-  expect('altGraphWithMeta', ignored(add('<div data-t>x</div>'), { metaKey: true, modifierAltGraph: true }) === true);
-  var mac = /Mac|iPhone|iPad/.test(w.navigator.platform);
-  expect('optionSymbol', ignored(add('<div data-t>x</div>'), { key: '/', shiftKey: false, altKey: true }) === !mac);
-  expect('optionNamedKey', ignored(add('<div data-t>x</div>'), { key: 'Dead', altKey: true }) === true);
-  expect('optionCtrl', ignored(add('<div data-t>x</div>'), { key: '/', altKey: true, ctrlKey: true }) === true);
-
-  var modal = d.createElement('div');
-  modal.setAttribute('aria-modal', 'true');
-  d.body.appendChild(modal);
-  expect('modalOpen', ignored(add('<div data-t>x</div>')) === true);
-  modal.remove();
-  expect('modalClosed', ignored(add('<div data-t>x</div>')) === false);
-  holder.remove();
-  return out;
-};
-
 window.__tests['keyboardShortcuts'] = async function () {
   var k = overlaysKit(frame('Dialog')), d = k.d, h = k.h, G = k.G, out = {};
   function expect(name, ok) { out[name] = !!ok; if (!ok) { throw new Error('keyboardShortcuts: ' + name); } }
@@ -752,7 +670,7 @@ window.__tests['keyboardShortcuts'] = async function () {
 
 window.__tests['keyboardShortcutsPreview'] = async function () {
   var k = overlaysKit(frame('KeyboardShortcuts')), d = k.d, out = {};
-  function expect(name, ok) { out[name] = !!ok; if (!ok) { throw new Error('keyboardShortcutsPreview: ' + name); } }
+  function expect(name, ok) { out[name] = !!ok; if (!ok) { throw new Error('keyboardShortcutsPreview: ' + name + ' ' + JSON.stringify(out)); } }
   function press(el, key) { el.dispatchEvent(new k.w.KeyboardEvent('keydown', { key: key, bubbles: true, cancelable: true })); }
   var last = d.getElementById('last').textContent;
   expect('openAtStart', !!d.querySelector('[role=dialog]'));
@@ -778,5 +696,16 @@ window.__tests['keyboardShortcutsPreview'] = async function () {
   expect('sequenceRuns', d.getElementById('last').textContent === 'Ran: Dashboard');
   press(d.body, 'n'); await k.wait();
   expect('singleKeyRuns', d.getElementById('last').textContent === 'Ran: New project');
+  var area = d.getElementById('invoices');
+  area.focus();
+  press(area, 'n'); await k.wait();
+  expect('areaKeyWins', d.getElementById('last').textContent === 'Ran: New invoice' && area.querySelectorAll('.item').length === 3);
+  area.blur();
+  press(d.body, 'n'); await k.wait();
+  expect('pageKeyBack', d.getElementById('last').textContent === 'Ran: New project');
+  press(d.body, '?'); await k.wait();
+  var labels = Array.prototype.map.call(d.querySelectorAll('[role=dialog] .gds-shortcuts-label'), function (l) { return l.textContent; });
+  out.labels = labels.join('|');
+  expect('questionMarkListsActive', labels.indexOf('Go to dashboard') >= 0 && labels.indexOf('New project') >= 0 && labels.indexOf('New invoice') < 0);
   return out;
 };

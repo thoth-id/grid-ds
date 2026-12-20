@@ -1,14 +1,13 @@
+use std::time::Duration;
 use gpui::{
-    AppContext, Context, Entity, FocusHandle, Focusable, IntoElement, KeyDownEvent, Keystroke, Modifiers,
+    AppContext, Context, Entity, FocusHandle, Focusable, IntoElement, KeyUpEvent, Keystroke, Modifiers,
     Render, TestAppContext, VisualTestContext, Window, div, prelude::*,
 };
 use gpui_base::Root;
 use grid_gpui::{
     Appearance, Density, Form, FormField, FormState, Input, InputState, KeyboardShortcuts, KeyboardShortcutsGroup,
-    KeyboardShortcutsItem, OpenHandle, Theme, ignores_shortcut,
+    KeyboardShortcutsItem, OpenHandle, Theme,
 };
-use std::cell::RefCell;
-use std::rc::Rc;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum Field {
@@ -22,34 +21,34 @@ struct Page {
     inside_form: FocusHandle,
     outside: FocusHandle,
     hotkey: Option<&'static str>,
-    ignored: Rc<RefCell<Vec<bool>>>,
+    listed: bool,
 }
 
 impl Render for Page {
     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-        let ignored = self.ignored.clone();
-
         div()
             .size_full()
-            .on_key_down(move |event: &KeyDownEvent, window, _| {
-                ignored.borrow_mut().push(ignores_shortcut(event, window));
-            })
             .child(Input::new("field", &self.field))
             .child(Form::new("form", &self.form).child(div().id("inside").track_focus(&self.inside_form).child("x")))
             .child(div().id("outside").track_focus(&self.outside).child("y"))
-            .child(
-                KeyboardShortcuts::new("shortcuts").hotkey(self.hotkey).handle(&self.dialog).groups([KeyboardShortcutsGroup::new(
-                    "Site-wide",
-                )
-                .items([
-                    KeyboardShortcutsItem::new("Go to dashboard", "G D"),
-                    KeyboardShortcutsItem::new("Open", "O").or("↵"),
-                ])]),
-            )
+            .child(if self.listed {
+                KeyboardShortcuts::new("shortcuts").hotkey(self.hotkey).handle(&self.dialog)
+            } else {
+                KeyboardShortcuts::new("shortcuts").hotkey(self.hotkey).handle(&self.dialog).groups([
+                    KeyboardShortcutsGroup::new("Site-wide").items([
+                        KeyboardShortcutsItem::new("Go to dashboard", "G D"),
+                        KeyboardShortcutsItem::new("Open", "O").or("↵"),
+                    ]),
+                ])
+            })
     }
 }
 
 fn start(cx: &mut TestAppContext) -> (&mut VisualTestContext, Entity<Page>, OpenHandle) {
+    start_with(cx, false)
+}
+
+fn start_with(cx: &mut TestAppContext, listed: bool) -> (&mut VisualTestContext, Entity<Page>, OpenHandle) {
     cx.update(|cx| {
         grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
     });
@@ -67,7 +66,7 @@ fn start(cx: &mut TestAppContext) -> (&mut VisualTestContext, Entity<Page>, Open
                 inside_form: cx.focus_handle(),
                 outside: cx.focus_handle(),
                 hotkey: Some("?"),
-                ignored: Rc::default(),
+                listed,
             });
 
             Root::new(page, window, cx)
@@ -96,7 +95,8 @@ fn press_character(cx: &mut VisualTestContext, key: &str, text: &str, modifiers:
         key_char: Some(text.into()),
     };
 
-    cx.update(|window, cx| window.dispatch_keystroke(keystroke, cx));
+    cx.update(|window, cx| window.dispatch_keystroke(keystroke.clone(), cx));
+    cx.simulate_event(KeyUpEvent { keystroke });
     settle(cx);
 }
 
@@ -113,7 +113,8 @@ fn question_mark(cx: &mut VisualTestContext, extra: Modifiers) {
         key_char: Some("?".into()),
     };
 
-    cx.update(|window, cx| window.dispatch_keystroke(keystroke, cx));
+    cx.update(|window, cx| window.dispatch_keystroke(keystroke.clone(), cx));
+    cx.simulate_event(KeyUpEvent { keystroke });
     settle(cx);
 }
 
@@ -173,63 +174,6 @@ fn modifiers_other_than_shift_do_not_open_it(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
-fn the_guard_for_other_shortcuts_follows_the_same_rules(cx: &mut TestAppContext) {
-    let (cx, page, _) = start(cx);
-    let (field, inside, outside, ignored) = cx.update(|_, cx| {
-        let page = page.read(cx);
-
-        (page.field.read(cx).focus_handle(cx), page.inside_form.clone(), page.outside.clone(), page.ignored.clone())
-    });
-    let press = |cx: &mut VisualTestContext, handle: &FocusHandle, keys: &str| -> bool {
-        focus(cx, handle.clone());
-        ignored.borrow_mut().clear();
-        cx.simulate_keystrokes(keys);
-
-        ignored.borrow().first().copied().unwrap_or(false)
-    };
-
-    assert!(!press(cx, &outside, "g"));
-    assert!(press(cx, &field, "g"));
-    assert!(press(cx, &inside, "g"));
-    assert!(press(cx, &outside, "ctrl-g"));
-    assert!(press(cx, &outside, "alt-g"));
-    assert!(press(cx, &outside, "cmd-g"));
-    assert!(!press(cx, &outside, "shift-g"));
-}
-
-#[gpui::test]
-fn altgr_types_a_character_but_ctrl_with_a_letter_is_a_command(cx: &mut TestAppContext) {
-    let (cx, page, dialog) = start(cx);
-    let outside = cx.update(|_, cx| page.read(cx).outside.clone());
-    let ignored = cx.update(|_, cx| page.read(cx).ignored.clone());
-    let both = Modifiers {
-        control: true,
-        alt: true,
-        ..Modifiers::default()
-    };
-
-    focus(cx, outside);
-    ignored.borrow_mut().clear();
-    press_character(cx, "q", "@", both);
-    assert_eq!(ignored.borrow().first(), Some(&false));
-
-    ignored.borrow_mut().clear();
-    press_character(cx, "k", "k", Modifiers::control());
-    assert_eq!(ignored.borrow().first(), Some(&true));
-
-    ignored.borrow_mut().clear();
-    cx.simulate_keystrokes("ctrl-alt-k");
-    assert_eq!(ignored.borrow().first(), Some(&true));
-
-    ignored.borrow_mut().clear();
-    press_character(cx, "q", "@", Modifiers::alt());
-    assert_eq!(ignored.borrow().first(), Some(&!cfg!(target_os = "macos")));
-
-    press_character(cx, "k", "k", Modifiers::control());
-    assert!(!is_open(cx, &dialog));
-}
-
-#[gpui::test]
 fn the_hotkey_follows_the_prop(cx: &mut TestAppContext) {
     let (cx, page, dialog) = start(cx);
     let outside = cx.update(|_, cx| page.read(cx).outside.clone());
@@ -267,4 +211,71 @@ fn the_hotkey_follows_the_prop(cx: &mut TestAppContext) {
     set(cx, None);
     press_character(cx, "h", "h", Modifiers::default());
     assert!(!is_open(cx, &dialog));
+}
+
+#[gpui::test]
+fn a_held_question_mark_opens_it_once(cx: &mut TestAppContext) {
+    let (cx, page, dialog) = start(cx);
+    let outside = cx.update(|_, cx| page.read(cx).outside.clone());
+    let question = Keystroke {
+        modifiers: Modifiers::shift(),
+        key: "/".into(),
+        key_char: Some("?".into()),
+    };
+
+    focus(cx, outside);
+    cx.update(|window, cx| window.dispatch_keystroke(question.clone(), cx));
+    settle(cx);
+    assert!(is_open(cx, &dialog));
+
+    cx.update(|window, cx| dialog.close(window, cx));
+    settle(cx);
+    cx.update(|window, cx| window.dispatch_keystroke(question.clone(), cx));
+    settle(cx);
+    assert!(!is_open(cx, &dialog));
+
+    cx.simulate_event(KeyUpEvent { keystroke: question });
+    question_mark(cx, Modifiers::default());
+    assert!(is_open(cx, &dialog));
+}
+
+#[gpui::test]
+fn without_groups_it_lists_the_catalog(cx: &mut TestAppContext) {
+    let (cx, page, dialog) = start_with(cx, true);
+    let outside = cx.update(|_, cx| page.read(cx).outside.clone());
+
+    cx.update(|_, cx| {
+        let issues = grid_gpui::ShortcutCatalog::new([
+            grid_gpui::ShortcutDef::new("go", "g d", "Go to dashboard").group("Navigation"),
+            grid_gpui::ShortcutDef::new("save", "mod+s", "Save"),
+        ])
+        .bind(cx);
+
+        assert!(issues.is_empty());
+    });
+    focus(cx, outside);
+    question_mark(cx, Modifiers::default());
+    assert!(is_open(cx, &dialog));
+}
+
+#[gpui::test]
+fn the_question_mark_opens_it_again_after_a_pause_without_a_key_up(cx: &mut TestAppContext) {
+    let (cx, _, dialog) = start(cx);
+    let question = Keystroke {
+        modifiers: Modifiers::shift(),
+        key: "/".into(),
+        key_char: Some("?".into()),
+    };
+
+    // No element has focus, so no key up reaches the window.
+    cx.update(|window, cx| window.dispatch_keystroke(question.clone(), cx));
+    settle(cx);
+    assert!(is_open(cx, &dialog));
+
+    cx.update(|window, cx| dialog.close(window, cx));
+    settle(cx);
+    std::thread::sleep(Duration::from_millis(300));
+    cx.update(|window, cx| window.dispatch_keystroke(question, cx));
+    settle(cx);
+    assert!(is_open(cx, &dialog));
 }

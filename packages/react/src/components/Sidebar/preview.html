@@ -8,37 +8,23 @@
 <div id="root"></div>
 <script>
 var G = window.Grid, h = React.createElement;
+// The app declares its shortcuts once. useShortcuts binds them, skips them while the user types, works in a form or a dialog is open.
+var shortcuts = G.defineShortcuts({
+  'go.dashboard': {keys: 'g d', label: 'Go to dashboard'},
+  'go.inbox': {keys: 'g i', label: 'Go to inbox'},
+  'go.projects': {keys: 'g p', label: 'Go to projects'}
+});
+function keys(id) { return G.formatShortcut(shortcuts[id].keys); }
 var nav = [
-  [{id: 'Dashboard', icon: 'home', shortcut: 'G D'}, {id: 'Inbox', icon: 'inbox', badge: 4, shortcut: 'G I'}, {id: 'Projects', icon: 'folder', shortcut: 'G P'}, {id: 'Reports', icon: 'chart'}],
+  [{id: 'Dashboard', icon: 'home', shortcut: keys('go.dashboard')}, {id: 'Inbox', icon: 'inbox', badge: 4, shortcut: keys('go.inbox')}, {id: 'Projects', icon: 'folder', shortcut: keys('go.projects')}, {id: 'Reports', icon: 'chart'}],
   [{id: 'Settings', icon: 'settings'}, {id: 'Members', icon: 'user'}]];
-// Grid does not bind keys: the app listens and runs the item of a typed sequence like "G P", each key within a second of the last.
-// Grid.ignoresShortcut keeps it quiet while the user types, works in a form, or a dialog is open.
-function useSequences(shortcuts, run) {
-  var latest = React.useRef(run);
-  latest.current = run;
-  React.useEffect(function () {
-    var keys = [], at = 0;
-    function onKey(e) {
-      if (e.shiftKey || G.ignoresShortcut(e)) return;
-      var now = Date.now();
-      if (now - at > 1000) keys = [];
-      at = now;
-      keys.push(e.key.toUpperCase());
-      while (keys.length) {
-        var typed = keys.join(' ');
-        if (shortcuts[typed]) { keys = []; latest.current(shortcuts[typed]); return; }
-        if (Object.keys(shortcuts).some(function (s) { return s.indexOf(typed + ' ') === 0; })) return;
-        keys.shift();
-      }
-    }
-    document.addEventListener('keydown', onKey);
-    return function () { document.removeEventListener('keydown', onKey); };
-  }, []);
-}
-var SHORTCUTS = {'G D': 'Dashboard', 'G I': 'Inbox', 'G P': 'Projects'};
 function Demo() {
   var s = React.useState('Dashboard'), cur = s[0], setCur = s[1];
-  useSequences(SHORTCUTS, setCur);
+  G.useShortcuts({
+    'go.dashboard': function () { setCur('Dashboard'); },
+    'go.inbox': function () { setCur('Inbox'); },
+    'go.projects': function () { setCur('Projects'); }
+  });
   function section(label, list) {
     return {label: label, items: list.map(function (i) {
       return {label: i.id, icon: i.icon, badge: i.badge, shortcut: i.shortcut, active: cur === i.id, onClick: function () { setCur(i.id); }};
@@ -50,7 +36,7 @@ function Demo() {
       h(G.Sidebar.Footer, null, h('span', {className: 'gds-text gds-muted'}, 'ana@acme.com'))),
     h('div', {style: {flex: 1, padding: 24}}, h('h1', {className: 'gds-h2'}, cur)));
 }
-ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, {shortcuts: shortcuts}, h(Demo)));
 </script>
 </body>
 </html>

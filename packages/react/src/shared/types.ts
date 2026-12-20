@@ -16,6 +16,12 @@ export type Tone =
   | 'warning'
   | 'danger'
 
+/**
+ * Augment this in your app to type the names it uses: `interface Register { masks: typeof masks }` for
+ * `Input.Mask`, `interface Register { shortcuts: typeof shortcuts }` for `useShortcuts`.
+ */
+export interface Register {}
+
 /** What `ref.current` gives on a component that opens and closes */
 export interface OpenHandle {
   close: () => void

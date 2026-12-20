@@ -258,6 +258,7 @@ fn main() -> Result<()> {
 
     gpui_platform::application().run(move |cx| {
         grid_gpui::init(theme, cx).expect("the Grid fonts load");
+        pages::bind_shortcuts(cx);
 
         let bounds = Bounds::centered(None, size(px(1320.0), px(820.0)), cx);
         let options = WindowOptions {

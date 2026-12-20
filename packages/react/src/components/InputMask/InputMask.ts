@@ -17,6 +17,7 @@ import {
 } from '../../shared/input'
 import type { InputAffixProps, InputTextNative, InputTextProps, InputComponent } from '../../shared/input'
 import { React, h, useRef, useState } from '../../shared/react'
+import type { Register } from '../../shared/types'
 import type {
   ChangeEvent,
   FocusEvent,
@@ -25,9 +26,6 @@ import type {
   ReactElement,
   RefAttributes
 } from 'react'
-
-/** Augment this in your app to list your masks in the IDE: `interface Register { masks: typeof masks }` */
-export interface Register {}
 
 export type RegisteredMasks = Register extends { masks: infer M } ? M : Record<never, never>
 

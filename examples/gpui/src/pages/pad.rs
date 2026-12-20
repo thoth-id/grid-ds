@@ -1,7 +1,8 @@
 use super::bar_chart::caption;
 use super::knob::{Bench, bench};
-use gpui::{AnyView, App, KeyDownEvent, Window, div, prelude::*, px};
-use grid_gpui::{IconName, Pad, PadGrid, ignores_shortcut, tokens};
+use super::example_shortcuts::PAD;
+use gpui::{AnyView, App, Window, div, prelude::*, px};
+use grid_gpui::{IconName, Pad, PadGrid, ShortcutsExt, tokens};
 
 const PADS: [(&str, &str, &str, &str, IconName, bool); 4] = [
     ("applause", "Applause", "Q", "0:06", IconName::VolumeUp, false),
@@ -16,34 +17,28 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
             let selected = page.number("selected", 0.0) as usize;
             let playing = page.number("playing", 1.0) as i32;
 
-            // Grid does not bind keys: the page takes focus when nothing has it, and
-            // triggers the pad of a pressed key like a click, unless focus is elsewhere
+            // The page takes focus when nothing has it. Its keys come from the catalog in
+            // `example_shortcuts.rs` and trigger the pad like a click, unless focus is elsewhere
             // (such as the search field).
             let focus = window.use_state(cx, |_, cx| cx.focus_handle()).read(cx).clone();
-            let trigger = Bench::store(handle, "playing");
-            let focus_handle = focus.clone();
+            let press = |index: i32| {
+                let trigger = Bench::store(handle, "playing");
+
+                move |window: &mut Window, cx: &mut App| {
+                    trigger(if playing == index { -1.0 } else { index as f32 }, window, cx)
+                }
+            };
 
             if window.focused(cx).is_none() {
                 focus.focus(window, cx);
             }
 
             div()
+                .key_context(PAD)
                 .track_focus(&focus)
-                .on_key_down(move |event: &KeyDownEvent, window, cx| {
-                    let stroke = &event.keystroke;
-
-                    if !focus_handle.contains_focused(window, cx) || stroke.modifiers.shift || ignores_shortcut(event, window) {
-                        return;
-                    }
-
-                    let pressed = PADS.iter().position(|(_, _, key, _, _, disabled)| {
-                        !disabled && key.eq_ignore_ascii_case(&stroke.key)
-                    });
-
-                    if let Some(index) = pressed {
-                        trigger(if playing == index as i32 { -1.0 } else { index as f32 }, window, cx);
-                    }
-                })
+                .on_shortcut("pad.applause", press(0))
+                .on_shortcut("pad.drum", press(1))
+                .on_shortcut("pad.rimshot", press(2))
                 .flex()
                 .flex_col()
                 .gap(tokens::SPACE_4)

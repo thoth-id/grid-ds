@@ -8,44 +8,30 @@
 <div id="root"></div>
 <script>
 var G = window.Grid, h = React.createElement;
-// Grid does not bind keys: the app listens and runs the item of a typed sequence like "G P", each key within a second of the last.
-// Grid.ignoresShortcut keeps it quiet while the user types, works in a form, or a dialog is open.
-function useSequences(shortcuts, run) {
-  var latest = React.useRef(run);
-  latest.current = run;
-  React.useEffect(function () {
-    var keys = [], at = 0;
-    function onKey(e) {
-      if (e.shiftKey || G.ignoresShortcut(e)) return;
-      var now = Date.now();
-      if (now - at > 1000) keys = [];
-      at = now;
-      keys.push(e.key.toUpperCase());
-      while (keys.length) {
-        var typed = keys.join(' ');
-        if (shortcuts[typed]) { keys = []; latest.current(shortcuts[typed]); return; }
-        if (Object.keys(shortcuts).some(function (s) { return s.indexOf(typed + ' ') === 0; })) return;
-        keys.shift();
-      }
-    }
-    document.addEventListener('keydown', onKey);
-    return function () { document.removeEventListener('keydown', onKey); };
-  }, []);
-}
-var SHORTCUTS = {'G D': 'Dashboard', 'G P': 'Projects', 'N': 'New project'};
+// The app declares its shortcuts once. useShortcuts binds them, skips the single keys while the user types or works in a form.
+var shortcuts = G.defineShortcuts({
+  'go.dashboard': {keys: 'g d', label: 'Go to dashboard'},
+  'go.projects': {keys: 'g p', label: 'Go to projects'},
+  'project.new': {keys: 'n', label: 'New project'}
+});
+function keys(id) { return G.formatShortcut(shortcuts[id].keys); }
 function Demo() {
   var s = React.useState('Pick a command with Enter, Tab or a click, or use a shortcut.'), last = s[0], setLast = s[1];
   function run(label) { setLast('Ran: ' + label); }
   function item(label, icon, extra) { return Object.assign({label: label, icon: icon, onSelect: function () { run(label); }}, extra); }
-  useSequences(SHORTCUTS, run);
+  G.useShortcuts({
+    'go.dashboard': function () { run('Dashboard'); },
+    'go.projects': function () { run('Projects'); },
+    'project.new': function () { run('New project'); }
+  });
   return h('div', {className: 'col'},
     h('p', {className: 'code', id: 'last'}, last),
     h(G.Command, {defaultQuery: '', groups: [
-      {label: 'Pages', items: [item('Dashboard', 'home', {shortcut: 'G D'}), item('Projects', 'folder', {shortcut: 'G P'}), item('Reports', 'chart')]},
-      {label: 'Actions', items: [item('New project', 'plus', {shortcut: 'N'}), item('Invite member', 'user'), item('Settings', 'settings', {keywords: 'preferences'})]}]}),
+      {label: 'Pages', items: [item('Dashboard', 'home', {shortcut: keys('go.dashboard')}), item('Projects', 'folder', {shortcut: keys('go.projects')}), item('Reports', 'chart')]},
+      {label: 'Actions', items: [item('New project', 'plus', {shortcut: keys('project.new')}), item('Invite member', 'user'), item('Settings', 'settings', {keywords: 'preferences'})]}]}),
     h('p', {className: 'code'}, 'Click outside the search field, then press G then D or P, or N. Typing in the field only searches.'));
 }
-ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
+ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, {shortcuts: shortcuts}, h(Demo)));
 </script>
 </body>
 </html>

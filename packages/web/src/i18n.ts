@@ -33,6 +33,7 @@ export const STRINGS = [
   ['command.empty', 'No results', 'Nenhum resultado'],
   ['command.dialog', 'Command menu', 'Menu de comandos'],
   ['shortcuts.title', 'Keyboard shortcuts', 'Atalhos de teclado'],
+  ['shortcuts.general', 'General', 'Geral'],
   ['shortcuts.or', 'or', 'ou'],
   ['shortcuts.then', 'then', 'depois'],
   ['shortcuts.key.cmd', 'Command', 'Command'],

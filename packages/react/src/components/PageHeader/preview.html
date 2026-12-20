@@ -1,24 +1,69 @@
 <!-- @dsCard group="Layout" height=340 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>PageHeader</title>
-<style>body{margin:0;padding:16px}.col{display:flex;flex-direction:column;gap:24px}.box{border:1px solid var(--gds-line);border-bottom:0}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    PageHeader
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .box {
+      border: 1px solid var(--gds-line);
+      border-bottom: 0;
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'col'},
-  h('div', {className: 'box'}, h(G.PageHeader, null,
-    h(G.PageHeader.Title, null, 'Customers'),
-    h(G.PageHeader.Description, null, '1.248 customers across 3 workspaces.'),
-    h(G.PageHeader.Actions, null, h(G.Button, {icon: 'download'}, 'Export'), h(G.Button, {variant: 'primary', icon: 'plus'}, 'Add customer')))),
-  h('div', {className: 'box'}, h(G.PageHeader, {
-    breadcrumb: [{label: 'Settings', href: '#'}, {label: 'Workspace'}],
-    tabs: {label: 'Workspace sections', items: [{value: 'general', label: 'General'}, {value: 'members', label: 'Members', count: 8}, {value: 'billing', label: 'Billing'}]}},
-    h(G.PageHeader.Title, null, 'Workspace'),
-    h(G.PageHeader.Description, null, 'Name, members and billing for Acme Ltda.'),
-    h(G.PageHeader.Actions, null, h(G.Button, {variant: 'primary'}, 'Save changes'))))));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      h('div', { className: 'col' },
+        h('div', { className: 'box' },
+          h(G.PageHeader, null,
+            h(G.PageHeader.Title, null, 'Customers'),
+            h(G.PageHeader.Description, null, '1.248 customers across 3 workspaces.'),
+            h(G.PageHeader.Actions, null,
+              h(G.Button, { icon: 'download' }, 'Export'),
+              h(G.Button, { variant: 'primary', icon: 'plus' }, 'Add customer')
+            )
+          )
+        ),
+        h('div', { className: 'box' },
+          h(G.PageHeader, {
+            breadcrumb: [{ label: 'Settings', href: '#' }, { label: 'Workspace' }],
+            tabs: {
+              label: 'Workspace sections',
+              items: [
+                { value: 'general', label: 'General' },
+                { value: 'members', label: 'Members', count: 8 },
+                { value: 'billing', label: 'Billing' }
+              ]
+            }
+          },
+            h(G.PageHeader.Title, null, 'Workspace'),
+            h(G.PageHeader.Description, null, 'Name, members and billing for Acme Ltda.'),
+            h(G.PageHeader.Actions, null, h(G.Button, { variant: 'primary' }, 'Save changes'))
+          )
+        )
+      )
+    )
+  </script>
 </body>
+
 </html>

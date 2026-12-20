@@ -1,20 +1,79 @@
 <!-- @dsCard group="Data" height=470 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>ChatMessage</title>
-<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:900px}.col{max-width:520px}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    ChatMessage
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .row+.row {
+      margin-top: 12px;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 900px;
+    }
+
+    .col {
+      max-width: 520px;
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-var t = new Date(2026, 10, 14, 9, 20).toISOString();
-ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, null, h('div', {className: 'col'},
-  h(G.ChatMessage, {author: 'Marina Souza', time: t}, 'Can you send me the invoice?'),
-  h(G.ChatMessage, {own: true, time: t, status: 'read'}, 'Sure, it is attached.'),
-  h(G.ChatMessage, {author: 'Assistant', time: t}, 'I can issue the copy of the bill.',
-    h(G.ChatMessage.Actions, null, h(G.IconButton, {icon: 'content_copy', variant: 'ghost', 'aria-label': 'Copy'}), h(G.IconButton, {icon: 'refresh', variant: 'ghost', 'aria-label': 'Try again'}))),
-  h(G.ChatMessage, {own: true, grouped: true, status: 'delivered', attachments: [{name: 'invoice-4821.pdf', size: '184 KB', href: '#'}, {name: 'pix-receipt.png', size: '96 KB', href: '#'}]}, 'Both files of the order.'))));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+    const t = new Date(2026, 10, 14, 9, 20).toISOString()
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      h(G.GridProvider, null,
+        h('div', { className: 'col' },
+          h(G.ChatMessage, { author: 'Marina Souza', time: t }, 'Can you send me the invoice?'),
+          h(G.ChatMessage, { own: true, time: t, status: 'read' }, 'Sure, it is attached.'),
+          h(G.ChatMessage, {
+            author: 'Assistant',
+            time: t
+          },
+            'I can issue the copy of the bill.',
+            h(G.ChatMessage.Actions, null,
+              h(G.IconButton, { icon: 'content_copy', variant: 'ghost', 'aria-label': 'Copy' }),
+              h(G.IconButton, { icon: 'refresh', variant: 'ghost', 'aria-label': 'Try again' })
+            )
+          ),
+          h(G.ChatMessage, {
+            own: true,
+            grouped: true,
+            status: 'delivered',
+            attachments: [
+              { name: 'invoice-4821.pdf', size: '184 KB', href: '#' },
+              { name: 'pix-receipt.png', size: '96 KB', href: '#' }
+            ]
+          },
+            'Both files of the order.'
+          )
+        )
+      )
+    )
+  </script>
 </body>
+
 </html>

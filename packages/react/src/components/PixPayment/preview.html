@@ -1,26 +1,86 @@
 <!-- @dsCard group="Payments" height=600 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>PixPayment</title>
-<style>body{margin:0;padding:16px}.col{display:flex;flex-direction:column;gap:16px;max-width:760px}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    PixPayment
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 760px;
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement, useState = React.useState;
-var still = !!window.__GRID_STILL, t0 = Date.now();
-function Demo() {
-  var ss = useState('waiting'), status = ss[0], setStatus = ss[1];
-  var es = useState(t0 + (14 * 60 + 32) * 1000), exp = es[0], setExp = es[1];
-  var cs = useState(0), copies = cs[0], setCopies = cs[1];
-  function regenerate() { setExp(Date.now() + 15 * 60 * 1000); setStatus('waiting'); }
-  return h('div', {className: 'col'},
-    h(G.SegmentedControl, {label: 'State', value: status, onValueChange: setStatus, items: [{value: 'waiting', label: 'Waiting'}, {value: 'paid', label: 'Paid'}, {value: 'expired', label: 'Expired'}]}),
-    h(G.PixPayment, {pixKey: 'pagamentos@acme.com.br', name: 'Acme Comércio Ltda', city: 'São Paulo', amount: 349.9, txid: 'PED20481',
-      expiresAt: exp, now: still ? t0 : undefined, status: status, onCopy: function () { setCopies(copies + 1); }, onRegenerate: regenerate, onExpire: function () { setStatus('expired'); }}),
-    h('p', {className: 'gds-text gds-muted', id: 'copies'}, 'Codes copied: ' + copies));
-}
-ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, null, h(Demo)));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+    const useState = React.useState
+    const still = !!window.__GRID_STILL
+    const t0 = Date.now()
+
+    function Demo() {
+      const ss = useState('waiting')
+      const status = ss[0]
+      const setStatus = ss[1]
+      const es = useState(t0 + (14 * 60 + 32) * 1000)
+      const exp = es[0]
+      const setExp = es[1]
+      const cs = useState(0)
+      const copies = cs[0]
+      const setCopies = cs[1]
+
+      function regenerate() {
+        setExp(Date.now() + 15 * 60 * 1000)
+        setStatus('waiting')
+      }
+
+      return h('div', { className: 'col' },
+        h(G.SegmentedControl, {
+          label: 'State',
+          value: status,
+          onValueChange: setStatus,
+          items: [
+            { value: 'waiting', label: 'Waiting' },
+            { value: 'paid', label: 'Paid' },
+            { value: 'expired', label: 'Expired' }
+          ]
+        }),
+        h(G.PixPayment, {
+          pixKey: 'pagamentos@acme.com.br',
+          name: 'Acme Comércio Ltda',
+          city: 'São Paulo',
+          amount: 349.9,
+          txid: 'PED20481',
+          expiresAt: exp,
+          now: still ? t0 : undefined,
+          status: status,
+          onCopy: function () {
+            setCopies(copies + 1)
+          },
+          onRegenerate: regenerate,
+          onExpire: function () {
+            setStatus('expired')
+          }
+        }),
+        h('p', { className: 'gds-text gds-muted', id: 'copies' }, 'Codes copied: ' + copies)
+      )
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, null, h(Demo)))
+  </script>
 </body>
+
 </html>

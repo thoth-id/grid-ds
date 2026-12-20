@@ -1,18 +1,42 @@
 <!-- @dsCard group="Feedback" height=120 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>NotificationBell</title>
-<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:24px;align-items:center}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    NotificationBell
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      align-items: center;
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'},
-    h(G.NotificationBell, {count: 0}),
-    h(G.NotificationBell, {count: 1}),
-    h(G.NotificationBell, {count: 7}),
-    h(G.NotificationBell, {count: 128})));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      h('div', { className: 'row' },
+        h(G.NotificationBell, { count: 0 }),
+        h(G.NotificationBell, { count: 1 }),
+        h(G.NotificationBell, { count: 7 }),
+        h(G.NotificationBell, { count: 128 })
+      )
+    )
+  </script>
 </body>
+
 </html>

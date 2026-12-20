@@ -1,23 +1,78 @@
 <!-- @dsCard group="Layout" height=520 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>Typography</title>
-<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:640px}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    Typography
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .row+.row {
+      margin-top: 12px;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 640px;
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'col', style: {gap: 12}},
-  h('h1', {className: 'gds-h1'}, 'Projects'), h('h2', {className: 'gds-h2'}, 'Billing'), h('h3', {className: 'gds-h3'}, 'Monthly usage'),
-  h('p', {className: 'gds-text'}, 'Invoices go out on the ', h('a', {className: 'gds-link', href: '#'}, 'first day'), ' of each month. Set the key in ', h('code', {className: 'gds-code'}, 'BILLING_KEY'), '.'),
-  h('p', {className: 'gds-text gds-muted'}, 'Press ', h('kbd', {className: 'gds-kbd'}, /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'), ' ', h('kbd', {className: 'gds-kbd'}, 'K'), ' to search.'),
-  h('pre', {className: 'gds-pre'}, 'pnpm add @acme/grid'),
-  h('blockquote', {className: 'gds-quote'}, 'Make it work, make it right, make it fast.'),
-  h('div', {style: {display: 'flex', flexDirection: 'column', gap: 8}},
-    h('p', {className: 'gds-text'}, 'Invoices are sent on the first day of each month.'),
-    h('p', {style: {margin: 0, font: '400 12px/16px var(--gds-font-sans)'}}, 'Updated 5 min ago'),
-    h('p', {style: {margin: 0, font: '400 13px/20px var(--gds-font-mono)', whiteSpace: 'pre'}}, '14:30  R$ 1.240,00'))));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      h('div', {
+        className: 'col',
+        style: { gap: 12 }
+      },
+        h('h1', { className: 'gds-h1' }, 'Projects'),
+        h('h2', { className: 'gds-h2' }, 'Billing'),
+        h('h3', { className: 'gds-h3' }, 'Monthly usage'),
+        h('p', { className: 'gds-text' },
+          'Invoices go out on the ',
+          h('a', { className: 'gds-link', href: '#' }, 'first day'),
+          ' of each month. Set the key in ',
+          h('code', { className: 'gds-code' }, 'BILLING_KEY'),
+          '.'
+        ),
+        h('p', { className: 'gds-text gds-muted' },
+          'Press ',
+          h('kbd', { className: 'gds-kbd' }, /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl'),
+          ' ',
+          h('kbd', { className: 'gds-kbd' }, 'K'),
+          ' to search.'
+        ),
+        h('pre', { className: 'gds-pre' }, 'pnpm add @acme/grid'),
+        h('blockquote', { className: 'gds-quote' }, 'Make it work, make it right, make it fast.'),
+        h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8 } },
+          h('p', { className: 'gds-text' }, 'Invoices are sent on the first day of each month.'),
+          h('p', { style: { margin: 0, font: '400 12px/16px var(--gds-font-sans)' } }, 'Updated 5 min ago'),
+          h('p', { style: { margin: 0, font: '400 13px/20px var(--gds-font-mono)', whiteSpace: 'pre' } },
+            '14:30  R$ 1.240,00'
+          )
+        )
+      )
+    )
+  </script>
 </body>
+
 </html>

@@ -1,23 +1,117 @@
 <!-- @dsCard group="Data" height=400 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>Timeline</title>
-<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:900px}.col>*{flex:1}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:32px;max-width:900px}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    Timeline
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .row+.row {
+      margin-top: 12px;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 900px;
+    }
+
+    .col>* {
+      flex: 1;
+    }
+
+    .two {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 32px;
+      max-width: 900px;
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-var order = [
-  {id: 1, title: 'Order on its way', description: 'Left the distribution center in Campinas.', time: '14 Nov, 08:42', icon: 'local_shipping', status: 'current'},
-  {id: 2, title: 'Payment confirmed', description: 'Pix of R$ 1,280.00 received from Marina Souza.', time: '13 Nov, 16:05', icon: 'check', status: 'success'},
-  {id: 3, title: 'Card charge attempt', description: 'Card ending 4821 declined by the issuer.', time: '13 Nov, 15:58', icon: 'close', status: 'danger'},
-  {id: 4, title: 'Delivery address changed', description: 'Rua das Acácias, 120, Campinas, SP.', time: '13 Nov, 15:40', icon: 'edit'},
-  {id: 5, title: 'Order created', time: '13 Nov, 15:32', icon: 'add'},
-  {id: 6, title: 'Abandoned cart', description: '3 items waiting for payment.', time: '13 Nov, 15:10', icon: 'warning', status: 'warning'}];
-ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, null, h('div', {className: 'two'},
-  h('div', null, h('h3', {className: 'gds-h3', style: {margin: '0 0 16px'}}, 'Order PED-4821'), h(G.Timeline, {label: 'Order history', items: order.slice(0, 5), maxItems: 3})),
-  h('div', null, h('h3', {className: 'gds-h3', style: {margin: '0 0 16px'}}, 'Compact'), h(G.Timeline, {compact: true, label: 'Compact history', items: order.slice(0, 5)})))));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+    const order = [
+      {
+        id: 1,
+        title: 'Order on its way',
+        description: 'Left the distribution center in Campinas.',
+        time: '14 Nov, 08:42',
+        icon: 'local_shipping',
+        status: 'current'
+      },
+      {
+        id: 2,
+        title: 'Payment confirmed',
+        description: 'Pix of R$ 1,280.00 received from Marina Souza.',
+        time: '13 Nov, 16:05',
+        icon: 'check',
+        status: 'success'
+      },
+      {
+        id: 3,
+        title: 'Card charge attempt',
+        description: 'Card ending 4821 declined by the issuer.',
+        time: '13 Nov, 15:58',
+        icon: 'close',
+        status: 'danger'
+      },
+      {
+        id: 4,
+        title: 'Delivery address changed',
+        description: 'Rua das Acácias, 120, Campinas, SP.',
+        time: '13 Nov, 15:40',
+        icon: 'edit'
+      },
+      {
+        id: 5,
+        title: 'Order created',
+        time: '13 Nov, 15:32',
+        icon: 'add'
+      },
+      {
+        id: 6,
+        title: 'Abandoned cart',
+        description: '3 items waiting for payment.',
+        time: '13 Nov, 15:10',
+        icon: 'warning',
+        status: 'warning'
+      }
+    ]
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      h(G.GridProvider, null,
+        h('div', { className: 'two' },
+          h('div', null,
+            h('h3', { className: 'gds-h3', style: { margin: '0 0 16px' } }, 'Order PED-4821'),
+            h(G.Timeline, { label: 'Order history', items: order.slice(0, 5), maxItems: 3 })
+          ),
+          h('div', null,
+            h('h3', { className: 'gds-h3', style: { margin: '0 0 16px' } }, 'Compact'),
+            h(G.Timeline, { compact: true, label: 'Compact history', items: order.slice(0, 5) })
+          )
+        )
+      )
+    )
+  </script>
 </body>
+
 </html>

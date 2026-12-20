@@ -52,7 +52,7 @@ open(out + '/tokens.css', 'w').write('\n'.join(css))
 blocks, total = [], 0
 for c in comps:
     src = open(f'{folders[c]}/preview.html').read()
-    style = re.search(r'<style>(.*?)</style>', src, re.S).group(1).replace('body{margin:0;padding:16px}', '')
+    style = re.sub(r'body\s*\{\s*margin:\s*0;\s*padding:\s*16px;?\s*\}', '', re.search(r'<style>(.*?)</style>', src, re.S).group(1))
     body = re.search(r'<body>(.*?)</body>', src, re.S).group(1)
     hgt = int(re.search(r'height=(\d+)', src).group(1))
     blocks.append((c, hgt, style, body)); total += hgt + 24

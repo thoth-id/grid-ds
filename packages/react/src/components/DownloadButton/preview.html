@@ -1,27 +1,106 @@
 <!-- @dsCard group="Actions" height=190 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>DownloadButton</title>
-<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    DownloadButton
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .row+.row {
+      margin-top: 12px;
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-function slow() { return new Promise(function (r) { setTimeout(function () { r(new Blob(['id,total\n1,R$ 120,00\n'], {type: 'text/csv'})); }, 800); }); }
-function fail() { return new Promise(function (_, rej) { setTimeout(function () { rej(new Error('x')); }, 600); }); }
-ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
-  h('div', {className: 'row'},
-    h(G.DownloadButton, {href: 'data:text/plain,hello', filename: 'hello.txt', sizeLabel: 'TXT, 1 KB'}, 'Download'),
-    h(G.DownloadButton, {variant: 'primary', onDownload: slow, filename: 'invoices-november.csv', sizeLabel: 'CSV, 48 KB'}, 'Export invoices'),
-    h(G.DownloadButton, {onDownload: fail, filename: 'annual-report.pdf'}, 'Annual report')),
-  h('div', {className: 'row'},
-    h(G.DownloadButton, {progress: 42, onDownload: function () { return new Promise(function () {}); }}, 'Backup'),
-    h(G.DownloadButton, {disabled: true, sizeLabel: 'PDF, 1.2 MB'}, 'Receipt')),
-  h('div', {className: 'row', id: 'running'},
-    h(G.DownloadButton, {onDownload: fail}, 'Annual report'),
-    h(G.DownloadButton, {progress: 42, onDownload: function () { return new Promise(function () {}); }}, 'Backup'))));
-setTimeout(function () { [].forEach.call(document.querySelectorAll('#running .gds-dl-btn'), function (b) { b.click(); }); }, 200);
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+
+    function slow() {
+      return new Promise((r) => {
+        setTimeout(() => {
+          r(new Blob(['id,total\n1,R$ 120,00\n'], { type: 'text/csv' }))
+        }, 800)
+      })
+    }
+
+    function fail() {
+      return new Promise((_, rej) => {
+        setTimeout(() => {
+          rej(new Error('x'))
+        }, 600)
+      })
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      h(React.Fragment, null,
+        h('div', { className: 'row' },
+          h(G.DownloadButton, {
+            href: 'data:text/plain,hello',
+            filename: 'hello.txt',
+            sizeLabel: 'TXT, 1 KB'
+          },
+            'Download'
+          ),
+          h(G.DownloadButton, {
+            variant: 'primary',
+            onDownload: slow,
+            filename: 'invoices-november.csv',
+            sizeLabel: 'CSV, 48 KB'
+          },
+            'Export invoices'
+          ),
+          h(G.DownloadButton, { onDownload: fail, filename: 'annual-report.pdf' }, 'Annual report')
+        ),
+        h('div', { className: 'row' },
+          h(G.DownloadButton, {
+            progress: 42,
+            onDownload: function () {
+              return new Promise(() => {})
+            }
+          },
+            'Backup'
+          ),
+          h(G.DownloadButton, { disabled: true, sizeLabel: 'PDF, 1.2 MB' }, 'Receipt')
+        ),
+        h('div', {
+          className: 'row',
+          id: 'running'
+        },
+          h(G.DownloadButton, { onDownload: fail }, 'Annual report'),
+          h(G.DownloadButton, {
+            progress: 42,
+            onDownload: function () {
+              return new Promise(() => {})
+            }
+          },
+            'Backup'
+          )
+        )
+      )
+    )
+    setTimeout(() => {
+      ;[].forEach.call(document.querySelectorAll('#running .gds-dl-btn'), (b) => {
+        b.click()
+      })
+    }, 200)
+  </script>
 </body>
+
 </html>

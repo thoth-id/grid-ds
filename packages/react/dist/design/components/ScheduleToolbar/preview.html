@@ -1,43 +1,214 @@
 <!-- @dsCard group="Data" height=960 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>ScheduleToolbar</title>
-<style>body{margin:0;padding:16px}.col{display:flex;flex-direction:column;gap:12px}.code{margin:0;font:12px var(--gds-font-mono);color:var(--gds-ink-muted)}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    ScheduleToolbar
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .code {
+      margin: 0;
+      font: 12px var(--gds-font-mono);
+      color: var(--gds-ink-muted);
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-var WEEK = [
-  {id: 'e1', title: 'Paulo Mendes', start: '2026-12-14T09:00', end: '2026-12-14T09:30', resourceId: 'camila', location: 'Dr. Camila, room 1'},
-  {id: 'e2', title: 'Ana Beatriz Lima', start: '2026-12-14T10:00', end: '2026-12-14T11:00', resourceId: 'camila', location: 'Dr. Camila, room 1'},
-  {id: 'e3', title: 'João Pereira', start: '2026-12-15T09:00', end: '2026-12-15T10:00', resourceId: 'andre', location: 'Dr. André, room 2'},
-  {id: 'e4', title: 'Fernanda Costa', start: '2026-12-15T09:30', end: '2026-12-15T10:30', resourceId: 'camila', tone: 'warning', location: 'Dr. Camila, room 1'},
-  {id: 'e5', title: 'Renato Dias', start: '2026-12-15T09:45', end: '2026-12-15T10:15', resourceId: 'andre', location: 'Dr. André, room 2'},
-  {id: 'e6', title: 'Luiza Martins', start: '2026-12-16T08:30', end: '2026-12-16T09:00', resourceId: 'camila', location: 'Dr. Camila, room 1'},
-  {id: 'e7', title: 'Carlos Eduardo', start: '2026-12-16T11:00', end: '2026-12-16T12:00', resourceId: 'andre', location: 'Dr. André, room 2'},
-  {id: 'e8', title: 'Helena Barros', start: '2026-12-16T11:30', end: '2026-12-16T12:30', resourceId: 'camila', tone: 'danger', location: 'Dr. Camila, room 1'},
-  {id: 'e9', title: 'Sofia Ramos', start: '2026-12-16T14:00', end: '2026-12-16T15:30', resourceId: 'andre', tone: 'warning', location: 'Dr. André, room 2'},
-  {id: 'e10', title: 'Gabriel Nunes', start: '2026-12-17T09:00', end: '2026-12-17T09:30', resourceId: 'andre', location: 'Dr. André, room 2'},
-  {id: 'e11', title: 'Patrícia Moura', start: '2026-12-17T15:00', end: '2026-12-17T16:00', resourceId: 'camila', location: 'Dr. Camila, room 1'},
-  {id: 'e12', title: 'Marcos Vieira', start: '2026-12-18T10:00', end: '2026-12-18T11:30', resourceId: 'camila', location: 'Dr. Camila, room 1'},
-  {id: 'e13', title: 'Team training', start: '2026-12-18', end: '2026-12-18', allDay: true},
-  {id: 'e14', title: 'Beatriz Campos', start: '2026-12-19T09:00', end: '2026-12-19T10:00', resourceId: 'andre', location: 'Dr. André, room 2'}
-];
-var PROS = [{id: 'camila', name: 'Dr. Camila Rocha'}, {id: 'andre', name: 'Dr. André Souza'}];
-function App() {
-  var vs = React.useState('week'), view = vs[0], setView = vs[1];
-  var ds = React.useState('2026-12-16'), date = ds[0], setDate = ds[1];
-  var shared = {events: WEEK, date: date, now: '2026-12-16T10:20', onSelect: function () {}};
-  var body = view === 'day' ? h(G.DayView, Object.assign({resources: PROS, startHour: 8, endHour: 19}, shared))
-    : view === 'month' ? h(G.MonthView, Object.assign({weekStart: 0}, shared))
-    : view === 'agenda' ? h(G.Agenda, {events: WEEK, resources: PROS, date: date, days: 14, now: shared.now})
-    : h(G.WeekView, Object.assign({weekStart: 1, startHour: 8, endHour: 19, workStart: 9, workEnd: 17, workDays: [1, 2, 3, 4, 5, 6]}, shared));
-  return h(G.GridProvider, null, h('div', {className: 'col'},
-    h(G.ScheduleToolbar, {view: view, date: date, weekStart: 1, agendaDays: 14, now: '2026-12-16T10:20', onViewChange: setView, onDateChange: setDate}),
-    body));
-}
-ReactDOM.createRoot(document.getElementById('root')).render(h(App));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+    const WEEK = [
+      {
+        id: 'e1',
+        title: 'Paulo Mendes',
+        start: '2026-12-14T09:00',
+        end: '2026-12-14T09:30',
+        resourceId: 'camila',
+        location: 'Dr. Camila, room 1'
+      },
+      {
+        id: 'e2',
+        title: 'Ana Beatriz Lima',
+        start: '2026-12-14T10:00',
+        end: '2026-12-14T11:00',
+        resourceId: 'camila',
+        location: 'Dr. Camila, room 1'
+      },
+      {
+        id: 'e3',
+        title: 'João Pereira',
+        start: '2026-12-15T09:00',
+        end: '2026-12-15T10:00',
+        resourceId: 'andre',
+        location: 'Dr. André, room 2'
+      },
+      {
+        id: 'e4',
+        title: 'Fernanda Costa',
+        start: '2026-12-15T09:30',
+        end: '2026-12-15T10:30',
+        resourceId: 'camila',
+        tone: 'warning',
+        location: 'Dr. Camila, room 1'
+      },
+      {
+        id: 'e5',
+        title: 'Renato Dias',
+        start: '2026-12-15T09:45',
+        end: '2026-12-15T10:15',
+        resourceId: 'andre',
+        location: 'Dr. André, room 2'
+      },
+      {
+        id: 'e6',
+        title: 'Luiza Martins',
+        start: '2026-12-16T08:30',
+        end: '2026-12-16T09:00',
+        resourceId: 'camila',
+        location: 'Dr. Camila, room 1'
+      },
+      {
+        id: 'e7',
+        title: 'Carlos Eduardo',
+        start: '2026-12-16T11:00',
+        end: '2026-12-16T12:00',
+        resourceId: 'andre',
+        location: 'Dr. André, room 2'
+      },
+      {
+        id: 'e8',
+        title: 'Helena Barros',
+        start: '2026-12-16T11:30',
+        end: '2026-12-16T12:30',
+        resourceId: 'camila',
+        tone: 'danger',
+        location: 'Dr. Camila, room 1'
+      },
+      {
+        id: 'e9',
+        title: 'Sofia Ramos',
+        start: '2026-12-16T14:00',
+        end: '2026-12-16T15:30',
+        resourceId: 'andre',
+        tone: 'warning',
+        location: 'Dr. André, room 2'
+      },
+      {
+        id: 'e10',
+        title: 'Gabriel Nunes',
+        start: '2026-12-17T09:00',
+        end: '2026-12-17T09:30',
+        resourceId: 'andre',
+        location: 'Dr. André, room 2'
+      },
+      {
+        id: 'e11',
+        title: 'Patrícia Moura',
+        start: '2026-12-17T15:00',
+        end: '2026-12-17T16:00',
+        resourceId: 'camila',
+        location: 'Dr. Camila, room 1'
+      },
+      {
+        id: 'e12',
+        title: 'Marcos Vieira',
+        start: '2026-12-18T10:00',
+        end: '2026-12-18T11:30',
+        resourceId: 'camila',
+        location: 'Dr. Camila, room 1'
+      },
+      {
+        id: 'e13',
+        title: 'Team training',
+        start: '2026-12-18',
+        end: '2026-12-18',
+        allDay: true
+      },
+      {
+        id: 'e14',
+        title: 'Beatriz Campos',
+        start: '2026-12-19T09:00',
+        end: '2026-12-19T10:00',
+        resourceId: 'andre',
+        location: 'Dr. André, room 2'
+      }
+    ]
+    const PROS = [
+      {
+        id: 'camila',
+        name: 'Dr. Camila Rocha'
+      },
+      {
+        id: 'andre',
+        name: 'Dr. André Souza'
+      }
+    ]
+
+    function App() {
+      const vs = React.useState('week')
+      const view = vs[0]
+      const setView = vs[1]
+      const ds = React.useState('2026-12-16')
+      const date = ds[0]
+      const setDate = ds[1]
+      const shared = {
+        events: WEEK,
+        date: date,
+        now: '2026-12-16T10:20',
+        onSelect: function () {}
+      }
+      const body =
+        view === 'day'
+          ? h(G.DayView, Object.assign({ resources: PROS, startHour: 8, endHour: 19 }, shared))
+          : view === 'month'
+            ? h(G.MonthView, Object.assign({ weekStart: 0 }, shared))
+            : view === 'agenda'
+              ? h(G.Agenda, { events: WEEK, resources: PROS, date: date, days: 14, now: shared.now })
+              : h(G.WeekView, Object.assign(
+                    {
+                      weekStart: 1,
+                      startHour: 8,
+                      endHour: 19,
+                      workStart: 9,
+                      workEnd: 17,
+                      workDays: [1, 2, 3, 4, 5, 6]
+                    },
+                    shared
+                  ))
+
+      return h(G.GridProvider, null,
+        h('div', { className: 'col' },
+          h(G.ScheduleToolbar, {
+            view: view,
+            date: date,
+            weekStart: 1,
+            agendaDays: 14,
+            now: '2026-12-16T10:20',
+            onViewChange: setView,
+            onDateChange: setDate
+          }),
+          body
+        )
+      )
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(h(App))
+  </script>
 </body>
+
 </html>

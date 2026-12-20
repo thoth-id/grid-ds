@@ -1,29 +1,91 @@
 <!-- @dsCard group="Forms" height=700 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>InputPhoto</title>
-<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}.col{display:flex;flex-direction:column;gap:16px;width:300px;max-width:100%}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    InputPhoto
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      align-items: flex-start;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 300px;
+      max-width: 100%;
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-function sample() {
-  var c = document.createElement('canvas');
-  c.width = 640; c.height = 480;
-  var x = c.getContext('2d');
-  x.fillStyle = '#b8c7d6'; x.fillRect(0, 0, 640, 480);
-  x.fillStyle = '#e9d9a6'; x.beginPath(); x.arc(470, 130, 50, 0, 7); x.fill();
-  x.fillStyle = '#6f8a74'; x.fillRect(0, 330, 640, 150);
-  x.fillStyle = '#4d6652'; x.beginPath(); x.moveTo(0, 330); x.lineTo(180, 190); x.lineTo(360, 330); x.fill();
-  var b = atob(c.toDataURL('image/jpeg', 0.8).split(',')[1]), a = new Uint8Array(b.length);
-  for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
-  return new File([a], 'photo-1760000000000.jpg', {type: 'image/jpeg'});
-}
-ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'},
-  h('div', {className: 'col'}, h(G.InputPhoto, {label: 'Profile photo', hint: 'Use the camera of this device.', name: 'avatar'})),
-  h('div', {className: 'col'}, h(G.InputPhoto, {label: 'Document', defaultValue: sample(), name: 'doc', camera: 'back'})),
-  h('div', {className: 'col'}, h(G.InputPhoto, {label: 'Inspection photo', locked: true, defaultValue: sample(), hint: 'Locked after review.'}))));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+
+    function sample() {
+      const c = document.createElement('canvas')
+
+      c.width = 640
+      c.height = 480
+      const x = c.getContext('2d')
+
+      x.fillStyle = '#b8c7d6'
+      x.fillRect(0, 0, 640, 480)
+      x.fillStyle = '#e9d9a6'
+      x.beginPath()
+      x.arc(470, 130, 50, 0, 7)
+      x.fill()
+      x.fillStyle = '#6f8a74'
+      x.fillRect(0, 330, 640, 150)
+      x.fillStyle = '#4d6652'
+      x.beginPath()
+      x.moveTo(0, 330)
+      x.lineTo(180, 190)
+      x.lineTo(360, 330)
+      x.fill()
+      const b = atob(c.toDataURL('image/jpeg', 0.8).split(',')[1])
+      const a = new Uint8Array(b.length)
+
+      for (let i = 0; i < b.length; i++) {
+        a[i] = b.charCodeAt(i)
+      }
+
+      return new File([a], 'photo-1760000000000.jpg', { type: 'image/jpeg' })
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      h('div', { className: 'row' },
+        h('div', { className: 'col' },
+          h(G.InputPhoto, { label: 'Profile photo', hint: 'Use the camera of this device.', name: 'avatar' })
+        ),
+        h('div', { className: 'col' },
+          h(G.InputPhoto, { label: 'Document', defaultValue: sample(), name: 'doc', camera: 'back' })
+        ),
+        h('div', { className: 'col' },
+          h(G.InputPhoto, {
+            label: 'Inspection photo',
+            locked: true,
+            defaultValue: sample(),
+            hint: 'Locked after review.'
+          })
+        )
+      )
+    )
+  </script>
 </body>
+
 </html>

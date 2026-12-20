@@ -1,18 +1,42 @@
 <!-- @dsCard group="Forms" height=70 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>InputSwitch</title>
-<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-start}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    InputSwitch
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 32px;
+      align-items: flex-start;
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'},
-  h(G.InputSwitch, {label: 'Notifications', defaultValue: true}),
-  h(G.InputSwitch, {label: 'Dark mode'}),
-  h(G.InputSwitch, {label: 'Managed by admin', locked: true, defaultValue: true}),
-  h(G.InputSwitch, {label: 'Beta features', disabled: true})));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      h('div', { className: 'row' },
+        h(G.InputSwitch, { label: 'Notifications', defaultValue: true }),
+        h(G.InputSwitch, { label: 'Dark mode' }),
+        h(G.InputSwitch, { label: 'Managed by admin', locked: true, defaultValue: true }),
+        h(G.InputSwitch, { label: 'Beta features', disabled: true })
+      )
+    )
+  </script>
 </body>
+
 </html>

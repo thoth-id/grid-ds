@@ -1,84 +1,361 @@
 <!-- @dsCard group="Templates" height=1600 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>TemplateCheckout</title>
-<style>body{margin:0;padding:0}.page{box-sizing:border-box;max-width:1120px;margin:0 auto;padding:24px 16px}.top{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:24px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}.stack{display:flex;flex-direction:column;gap:24px}.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.form .wide{grid-column:1/-1}.items{margin:0;padding:0;list-style:none}.item{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--gds-line)}.item:first-child{padding-top:0}.item small{display:block;color:var(--gds-ink-muted);font-size:13px}.num{font-variant-numeric:tabular-nums;white-space:nowrap}.sum{display:flex;flex-direction:column;gap:8px;margin-top:16px}.line{display:flex;justify-content:space-between;gap:12px}.line.total{margin-top:4px;padding-top:12px;border-top:1px solid var(--gds-line);font-weight:600;font-size:18px}.disc{color:var(--gds-success)}.full{width:100%}.aside{position:sticky;top:16px}@media (max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}.aside{position:static;order:-1}.form{grid-template-columns:minmax(0,1fr)}}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    TemplateCheckout
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+    }
+
+    .page {
+      box-sizing: border-box;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 16px;
+    }
+
+    .top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .form .wide {
+      grid-column: 1/-1;
+    }
+
+    .items {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--gds-line);
+    }
+
+    .item:first-child {
+      padding-top: 0;
+    }
+
+    .item small {
+      display: block;
+      color: var(--gds-ink-muted);
+      font-size: 13px;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .sum {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .line.total {
+      margin-top: 4px;
+      padding-top: 12px;
+      border-top: 1px solid var(--gds-line);
+      font-weight: 600;
+      font-size: 18px;
+    }
+
+    .disc {
+      color: var(--gds-success);
+    }
+
+    .full {
+      width: 100%;
+    }
+
+    .aside {
+      position: sticky;
+      top: 16px;
+    }
+
+    @media (max-width: 820px) {
+
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .aside {
+        position: static;
+        order: -1;
+      }
+
+      .form {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement, useState = React.useState;
-var pt = Object.assign({}, G.strings.ptBR, {
-  'pix.qr.label': 'QR Code do Pix', 'pix.qr.error': 'Não foi possível desenhar o QR Code', 'pix.title': 'Pagar com Pix',
-  'pix.amount': 'Valor a pagar', 'pix.expiresIn': 'Expira em', 'pix.waiting': 'Aguardando o pagamento',
-  'pix.paid': 'Pagamento recebido', 'pix.paidHint': 'Seu pagamento via Pix foi confirmado.',
-  'pix.expired': 'Este código expirou', 'pix.expiredHint': 'Gere um novo código para pagar com Pix.', 'pix.regenerate': 'Gerar novo código',
-  'pix.code.label': 'Pix copia e cola', 'pix.copy': 'Copiar', 'pix.copied': 'Copiado', 'pix.steps.title': 'Como pagar',
-  'pix.step1': 'Abra o app do seu banco e escolha Pix.', 'pix.step2': 'Escaneie o QR Code ou escolha Pix copia e cola e cole o código.',
-  'pix.step3': 'Confira o valor e confirme o pagamento.', 'pix.error': 'Não foi possível gerar o código Pix'
-});
-var brl = new Intl.NumberFormat('pt-BR', {style: 'currency', currency: 'BRL'});
-var ITEMS = [
-  {name: 'Camiseta de algodão básica', meta: 'Cinza mescla, M', qty: 2, price: 89.9},
-  {name: 'Tênis de corrida Aero', meta: 'Preto, 42', qty: 1, price: 429.9},
-  {name: 'Meias esportivas', meta: 'Kit com 3 pares', qty: 1, price: 39.9}
-];
-var SHIPPING = 24.9;
-var still = !!window.__GRID_STILL, t0 = Date.now();
-function Checkout() {
-  var ms = useState('pix'), method = ms[0], setMethod = ms[1];
-  var es = useState(t0 + 15 * 60 * 1000), exp = es[0], setExp = es[1];
-  var ss = useState('waiting'), status = ss[0], setStatus = ss[1];
-  var subtotal = ITEMS.reduce(function (s, i) { return s + i.qty * i.price; }, 0);
-  var discount = method === 'pix' ? Math.round(subtotal * 5) / 100 : 0;
-  var total = Math.round((subtotal + SHIPPING - discount) * 100) / 100;
-  function regenerate() { setExp(Date.now() + 15 * 60 * 1000); setStatus('waiting'); }
-  return h('div', {className: 'page'},
-    h('div', {className: 'top'}, h('strong', null, 'Acme'), h('span', {className: 'gds-text gds-muted'}, 'Compra segura')),
-    h('h1', {className: 'gds-h1', style: {marginBottom: 24}}, 'Finalizar compra'),
-    h('div', {className: 'layout'},
-      h('div', {className: 'stack'},
-        h(G.Card, {headingLevel: 2},
-          h(G.Card.Header, null, h(G.Card.Title, null, 'Seus dados'), h(G.Card.Description, null, 'Usamos esses dados para emitir a nota fiscal e entregar o pedido.')),
-          h(G.Card.Content, null,
-            h('div', {className: 'form'},
-              h('div', {className: 'wide'}, h(G.Input, {label: 'Nome completo', autoComplete: 'name', defaultValue: 'Marina Souza'})),
-              h('div', {className: 'wide'}, h(G.InputEmail, {label: 'E-mail', defaultValue: 'marina.souza@email.com.br'})),
-              h(G.InputMask, {label: 'CPF', mask: 'cpf', defaultValue: '52998224725'}),
-              h(G.InputTel, {label: 'Celular', defaultValue: '11987654321'}),
-              h(G.InputMask, {label: 'CEP', mask: 'cep', autoComplete: 'postal-code', defaultValue: '01310100'}),
-              h(G.Input, {label: 'Número e complemento', autoComplete: 'address-line2', defaultValue: '1578, apto 92'})))),
-        h(G.Card, {headingLevel: 2},
-          h(G.Card.Header, null, h(G.Card.Title, null, 'Pagamento')),
-          h(G.Card.Content, null,
-            h('div', {className: 'stack', style: {gap: 16}},
-              h(G.InputChoice, {label: 'Forma de pagamento', value: method, onValueChange: setMethod, minWidth: 180, options: [
-                {value: 'pix', label: 'Pix', description: '5% de desconto, aprovação na hora'},
-                {value: 'card', label: 'Cartão de crédito', description: 'Em até 6x sem juros'},
-                {value: 'boleto', label: 'Boleto', description: 'Vence em 3 dias úteis'}]}),
-              method === 'pix' && h(G.PixPayment, {pixKey: 'pagamentos@acme.com.br', name: 'Acme Comércio Ltda', city: 'São Paulo', amount: total, txid: 'PED20481',
-                expiresAt: exp, now: still ? t0 : undefined, status: status, onExpire: function () { setStatus('expired'); }, onRegenerate: regenerate}),
-              method === 'card' && h('div', {className: 'form'},
-                h('div', {className: 'wide'}, h(G.Input, {label: 'Número do cartão', nativeProps: {inputMode: 'numeric'}, autoComplete: 'cc-number', placeholder: '0000 0000 0000 0000'})),
-                h(G.Input, {label: 'Validade', autoComplete: 'cc-exp', placeholder: 'MM/AA'}),
-                h(G.Input, {label: 'Código de segurança', nativeProps: {inputMode: 'numeric'}, autoComplete: 'cc-csc', placeholder: '000'})),
-              method === 'boleto' && h(G.Alert, {tone: 'info'}, h(G.Alert.Title, null, 'O boleto é gerado depois da confirmação'), h(G.Alert.Content, null, 'Enviamos o código de barras por e-mail. O pedido é separado quando o pagamento for compensado.')),
-              method !== 'pix' && h(G.Button, {variant: 'primary', icon: 'lock', className: 'full'}, method === 'card' ? 'Pagar ' + brl.format(total) : 'Gerar boleto de ' + brl.format(total)))))),
-      h('div', {className: 'aside'}, h(G.Card, {headingLevel: 2},
-        h(G.Card.Header, null, h(G.Card.Title, null, 'Resumo do pedido')),
-        h(G.Card.Content, null,
-        h('ul', {className: 'items'}, ITEMS.map(function (i) {
-          return h('li', {key: i.name, className: 'item'},
-            h('span', null, i.name, h('small', null, i.meta + ' · ' + i.qty + (i.qty > 1 ? ' unidades' : ' unidade'))),
-            h('span', {className: 'num'}, brl.format(i.qty * i.price)));
-        })),
-        h('div', {className: 'sum'},
-          h('div', {className: 'line'}, h('span', {className: 'gds-muted'}, 'Subtotal'), h('span', {className: 'num'}, brl.format(subtotal))),
-          h('div', {className: 'line'}, h('span', {className: 'gds-muted'}, 'Frete'), h('span', {className: 'num'}, brl.format(SHIPPING))),
-          discount > 0 && h('div', {className: 'line disc'}, h('span', null, 'Desconto no Pix'), h('span', {className: 'num'}, '-' + brl.format(discount))),
-          h('div', {className: 'line total'}, h('span', null, 'Total'), h('span', {className: 'num', id: 'total'}, brl.format(total)))))))));
-}
-ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, {locale: 'pt-BR', strings: pt}, h(Checkout)));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+    const useState = React.useState
+    const pt = Object.assign({}, G.strings.ptBR, {
+      'pix.qr.label': 'QR Code do Pix',
+      'pix.qr.error': 'Não foi possível desenhar o QR Code',
+      'pix.title': 'Pagar com Pix',
+      'pix.amount': 'Valor a pagar',
+      'pix.expiresIn': 'Expira em',
+      'pix.waiting': 'Aguardando o pagamento',
+      'pix.paid': 'Pagamento recebido',
+      'pix.paidHint': 'Seu pagamento via Pix foi confirmado.',
+      'pix.expired': 'Este código expirou',
+      'pix.expiredHint': 'Gere um novo código para pagar com Pix.',
+      'pix.regenerate': 'Gerar novo código',
+      'pix.code.label': 'Pix copia e cola',
+      'pix.copy': 'Copiar',
+      'pix.copied': 'Copiado',
+      'pix.steps.title': 'Como pagar',
+      'pix.step1': 'Abra o app do seu banco e escolha Pix.',
+      'pix.step2': 'Escaneie o QR Code ou escolha Pix copia e cola e cole o código.',
+      'pix.step3': 'Confira o valor e confirme o pagamento.',
+      'pix.error': 'Não foi possível gerar o código Pix'
+    })
+    const brl = new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL'
+    })
+    const ITEMS = [
+      {
+        name: 'Camiseta de algodão básica',
+        meta: 'Cinza mescla, M',
+        qty: 2,
+        price: 89.9
+      },
+      {
+        name: 'Tênis de corrida Aero',
+        meta: 'Preto, 42',
+        qty: 1,
+        price: 429.9
+      },
+      {
+        name: 'Meias esportivas',
+        meta: 'Kit com 3 pares',
+        qty: 1,
+        price: 39.9
+      }
+    ]
+    const SHIPPING = 24.9
+    const still = !!window.__GRID_STILL
+    const t0 = Date.now()
+
+    function Checkout() {
+      const ms = useState('pix')
+      const method = ms[0]
+      const setMethod = ms[1]
+      const es = useState(t0 + 15 * 60 * 1000)
+      const exp = es[0]
+      const setExp = es[1]
+      const ss = useState('waiting')
+      const status = ss[0]
+      const setStatus = ss[1]
+      const subtotal = ITEMS.reduce((s, i) => s + i.qty * i.price, 0)
+      const discount = method === 'pix' ? Math.round(subtotal * 5) / 100 : 0
+      const total = Math.round((subtotal + SHIPPING - discount) * 100) / 100
+
+      function regenerate() {
+        setExp(Date.now() + 15 * 60 * 1000)
+        setStatus('waiting')
+      }
+
+      return h('div', { className: 'page' },
+        h('div', { className: 'top' },
+          h('strong', null, 'Acme'),
+          h('span', { className: 'gds-text gds-muted' }, 'Compra segura')
+        ),
+        h('h1', { className: 'gds-h1', style: { marginBottom: 24 } }, 'Finalizar compra'),
+        h('div', { className: 'layout' },
+          h('div', { className: 'stack' },
+            h(G.Card, { headingLevel: 2 },
+              h(G.Card.Header, null,
+                h(G.Card.Title, null, 'Seus dados'),
+                h(G.Card.Description, null, 'Usamos esses dados para emitir a nota fiscal e entregar o pedido.')
+              ),
+              h(G.Card.Content, null,
+                h('div', { className: 'form' },
+                  h('div', { className: 'wide' },
+                    h(G.Input, { label: 'Nome completo', autoComplete: 'name', defaultValue: 'Marina Souza' })
+                  ),
+                  h('div', { className: 'wide' },
+                    h(G.InputEmail, { label: 'E-mail', defaultValue: 'marina.souza@email.com.br' })
+                  ),
+                  h(G.InputMask, { label: 'CPF', mask: 'cpf', defaultValue: '52998224725' }),
+                  h(G.InputTel, { label: 'Celular', defaultValue: '11987654321' }),
+                  h(G.InputMask, { label: 'CEP', mask: 'cep', autoComplete: 'postal-code', defaultValue: '01310100' }),
+                  h(G.Input, {
+                    label: 'Número e complemento',
+                    autoComplete: 'address-line2',
+                    defaultValue: '1578, apto 92'
+                  })
+                )
+              )
+            ),
+            h(G.Card, { headingLevel: 2 },
+              h(G.Card.Header, null, h(G.Card.Title, null, 'Pagamento')),
+              h(G.Card.Content, null,
+                h('div', {
+                  className: 'stack',
+                  style: { gap: 16 }
+                },
+                  h(G.InputChoice, {
+                    label: 'Forma de pagamento',
+                    value: method,
+                    onValueChange: setMethod,
+                    minWidth: 180,
+                    options: [
+                      { value: 'pix', label: 'Pix', description: '5% de desconto, aprovação na hora' },
+                      { value: 'card', label: 'Cartão de crédito', description: 'Em até 6x sem juros' },
+                      { value: 'boleto', label: 'Boleto', description: 'Vence em 3 dias úteis' }
+                    ]
+                  }),
+                  method === 'pix' &&
+                    h(G.PixPayment, {
+                      pixKey: 'pagamentos@acme.com.br',
+                      name: 'Acme Comércio Ltda',
+                      city: 'São Paulo',
+                      amount: total,
+                      txid: 'PED20481',
+                      expiresAt: exp,
+                      now: still ? t0 : undefined,
+                      status: status,
+                      onExpire: function () {
+                        setStatus('expired')
+                      },
+                      onRegenerate: regenerate
+                    }),
+                  method === 'card' &&
+                    h('div', { className: 'form' },
+                      h('div', { className: 'wide' },
+                        h(G.Input, {
+                          label: 'Número do cartão',
+                          nativeProps: { inputMode: 'numeric' },
+                          autoComplete: 'cc-number',
+                          placeholder: '0000 0000 0000 0000'
+                        })
+                      ),
+                      h(G.Input, { label: 'Validade', autoComplete: 'cc-exp', placeholder: 'MM/AA' }),
+                      h(G.Input, {
+                        label: 'Código de segurança',
+                        nativeProps: { inputMode: 'numeric' },
+                        autoComplete: 'cc-csc',
+                        placeholder: '000'
+                      })
+                    ),
+                  method === 'boleto' &&
+                    h(G.Alert, { tone: 'info' },
+                      h(G.Alert.Title, null, 'O boleto é gerado depois da confirmação'),
+                      h(G.Alert.Content, null,
+                        'Enviamos o código de barras por e-mail. O pedido é separado quando o pagamento for compensado.'
+                      )
+                    ),
+                  method !== 'pix' &&
+                    h(G.Button, {
+                      variant: 'primary',
+                      icon: 'lock',
+                      className: 'full'
+                    },
+                      method === 'card' ? 'Pagar ' + brl.format(total) : 'Gerar boleto de ' + brl.format(total)
+                    )
+                )
+              )
+            )
+          ),
+          h('div', { className: 'aside' },
+            h(G.Card, { headingLevel: 2 },
+              h(G.Card.Header, null, h(G.Card.Title, null, 'Resumo do pedido')),
+              h(G.Card.Content, null,
+                h('ul', { className: 'items' },
+                  ITEMS.map((i) =>
+                    h('li', {
+                      key: i.name,
+                      className: 'item'
+                    },
+                      h('span', null,
+                        i.name,
+                        h('small', null, i.meta + ' · ' + i.qty + (i.qty > 1 ? ' unidades' : ' unidade'))
+                      ),
+                      h('span', { className: 'num' }, brl.format(i.qty * i.price))
+                    )
+                  )
+                ),
+                h('div', { className: 'sum' },
+                  h('div', { className: 'line' },
+                    h('span', { className: 'gds-muted' }, 'Subtotal'),
+                    h('span', { className: 'num' }, brl.format(subtotal))
+                  ),
+                  h('div', { className: 'line' },
+                    h('span', { className: 'gds-muted' }, 'Frete'),
+                    h('span', { className: 'num' }, brl.format(SHIPPING))
+                  ),
+                  discount > 0 &&
+                    h('div', { className: 'line disc' },
+                      h('span', null, 'Desconto no Pix'),
+                      h('span', { className: 'num' }, '-' + brl.format(discount))
+                    ),
+                  h('div', { className: 'line total' },
+                    h('span', null, 'Total'),
+                    h('span', { className: 'num', id: 'total' }, brl.format(total))
+                  )
+                )
+              )
+            )
+          )
+        )
+      )
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      h(G.GridProvider, { locale: 'pt-BR', strings: pt }, h(Checkout))
+    )
+  </script>
 </body>
+
 </html>

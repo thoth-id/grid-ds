@@ -1,48 +1,201 @@
 <!-- @dsCard group="Data" height=520 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>Kanban</title>
-<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:900px}.meta{display:flex;align-items:center;justify-content:space-between;gap:8px}.code{font:12px var(--gds-font-mono);color:var(--gds-ink-muted)}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    Kanban
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .row+.row {
+      margin-top: 12px;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 900px;
+    }
+
+    .meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .code {
+      font: 12px var(--gds-font-mono);
+      color: var(--gds-ink-muted);
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-var data = [
-  {id: 'todo', title: 'To do', items: [
-    {id: 'c1', title: 'Update the pricing page', code: 'REL-141', tag: 'Web', who: 'Marina Costa'},
-    {id: 'c2', title: 'Write the 3.2 changelog', code: 'REL-143', tag: 'Docs', who: 'Rafael Lima'},
-    {id: 'c3', title: 'Rotate the staging API keys', code: 'REL-147', tag: 'Ops', who: 'Beatriz Souza'}]},
-  {id: 'doing', title: 'In progress', limit: 3, items: [
-    {id: 'c4', title: 'Migrate invoices to the new schema', code: 'REL-132', tag: 'API', who: 'Lucas Almeida'},
-    {id: 'c5', title: 'Fix the export timeout on large reports', code: 'REL-136', tag: 'API', who: 'Marina Costa'},
-    {id: 'c6', title: 'Dark theme for the settings screens', code: 'REL-138', tag: 'Web', who: 'Rafael Lima'},
-    {id: 'c7', title: 'Add Pix as a payment method', code: 'REL-139', tag: 'Payments', who: 'Beatriz Souza'}]},
-  {id: 'review', title: 'Review', items: [
-    {id: 'c8', title: 'Retry failed webhooks with backoff', code: 'REL-129', tag: 'API', who: 'Lucas Almeida'}]},
-  {id: 'done', title: 'Done', items: [
-    {id: 'c9', title: 'Release checklist for 3.1', code: 'REL-120', tag: 'Docs', who: 'Marina Costa'}]}
-];
-function Board() {
-  var s = React.useState(data), cols = s[0], setCols = s[1], n = React.useRef(10);
-  function add(col) {
-    var item = {id: 'n' + n.current, title: 'New card ' + n.current, code: 'REL-' + (150 + n.current++), tag: 'Web', who: 'Rafael Lima'};
-    setCols(cols.map(function (c) { return c.id === col.id ? Object.assign({}, c, {items: c.items.concat(item)}) : c; }));
-  }
-  return h(G.Kanban, {
-    columns: cols, onColumnsChange: function (next) { setCols(next); },
-    renderCard: function (it) {
-      return h(React.Fragment, null,
-        h('span', null, it.title),
-        h('span', {style: {display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8}},
-          h('span', {style: {display: 'flex', alignItems: 'center', gap: 8}}, h('span', {className: 'code'}, it.code), h(G.Badge, null, it.tag)),
-          h(G.Avatar, {name: it.who, size: 'sm'})));
-    },
-    cardLabel: function (it) { return it.title; },
-    footer: function (col) { return h(G.Button, {variant: 'ghost', size: 'sm', icon: 'plus', onClick: function () { add(col); }}, 'Add card'); }
-  });
-}
-ReactDOM.createRoot(document.getElementById('root')).render(h(Board));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+    const data = [
+      {
+        id: 'todo',
+        title: 'To do',
+        items: [
+          {
+            id: 'c1',
+            title: 'Update the pricing page',
+            code: 'REL-141',
+            tag: 'Web',
+            who: 'Marina Costa'
+          },
+          {
+            id: 'c2',
+            title: 'Write the 3.2 changelog',
+            code: 'REL-143',
+            tag: 'Docs',
+            who: 'Rafael Lima'
+          },
+          {
+            id: 'c3',
+            title: 'Rotate the staging API keys',
+            code: 'REL-147',
+            tag: 'Ops',
+            who: 'Beatriz Souza'
+          }
+        ]
+      },
+      {
+        id: 'doing',
+        title: 'In progress',
+        limit: 3,
+        items: [
+          {
+            id: 'c4',
+            title: 'Migrate invoices to the new schema',
+            code: 'REL-132',
+            tag: 'API',
+            who: 'Lucas Almeida'
+          },
+          {
+            id: 'c5',
+            title: 'Fix the export timeout on large reports',
+            code: 'REL-136',
+            tag: 'API',
+            who: 'Marina Costa'
+          },
+          {
+            id: 'c6',
+            title: 'Dark theme for the settings screens',
+            code: 'REL-138',
+            tag: 'Web',
+            who: 'Rafael Lima'
+          },
+          {
+            id: 'c7',
+            title: 'Add Pix as a payment method',
+            code: 'REL-139',
+            tag: 'Payments',
+            who: 'Beatriz Souza'
+          }
+        ]
+      },
+      {
+        id: 'review',
+        title: 'Review',
+        items: [
+          {
+            id: 'c8',
+            title: 'Retry failed webhooks with backoff',
+            code: 'REL-129',
+            tag: 'API',
+            who: 'Lucas Almeida'
+          }
+        ]
+      },
+      {
+        id: 'done',
+        title: 'Done',
+        items: [
+          {
+            id: 'c9',
+            title: 'Release checklist for 3.1',
+            code: 'REL-120',
+            tag: 'Docs',
+            who: 'Marina Costa'
+          }
+        ]
+      }
+    ]
+
+    function Board() {
+      const s = React.useState(data)
+      const cols = s[0]
+      const setCols = s[1]
+      const n = React.useRef(10)
+
+      function add(col) {
+        const item = {
+          id: 'n' + n.current,
+          title: 'New card ' + n.current,
+          code: 'REL-' + (150 + n.current++),
+          tag: 'Web',
+          who: 'Rafael Lima'
+        }
+
+        setCols(cols.map((c) => (c.id === col.id ? Object.assign({}, c, { items: c.items.concat(item) }) : c)))
+      }
+
+      return h(G.Kanban, {
+        columns: cols,
+        onColumnsChange: function (next) {
+          setCols(next)
+        },
+        renderCard: function (it) {
+          return h(React.Fragment, null,
+            h('span', null, it.title),
+            h('span', { style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 } },
+              h('span', { style: { display: 'flex', alignItems: 'center', gap: 8 } },
+                h('span', { className: 'code' }, it.code),
+                h(G.Badge, null, it.tag)
+              ),
+              h(G.Avatar, { name: it.who, size: 'sm' })
+            )
+          )
+        },
+        cardLabel: function (it) {
+          return it.title
+        },
+        footer: function (col) {
+          return h(G.Button, {
+            variant: 'ghost',
+            size: 'sm',
+            icon: 'plus',
+            onClick: function () {
+              add(col)
+            }
+          },
+            'Add card'
+          )
+        }
+      })
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(h(Board))
+  </script>
 </body>
+
 </html>

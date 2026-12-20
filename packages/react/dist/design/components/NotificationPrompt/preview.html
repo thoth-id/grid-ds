@@ -1,22 +1,66 @@
 <!-- @dsCard group="Mobile" height=580 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>NotificationPrompt</title>
-<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}.col{width:390px;display:flex;flex-direction:column;gap:8px}.col p{margin:0;color:var(--gds-ink-muted);font-size:12px}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    NotificationPrompt
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .col {
+      width: 390px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .col p {
+      margin: 0;
+      color: var(--gds-ink-muted);
+      font-size: 12px;
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-function cell(label, props) {
-  return h('div', {className: 'col', id: label}, h('p', null, label), h(G.NotificationPrompt, Object.assign({platform: 'android'}, props)));
-}
-ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'},
-  cell('default', {state: 'default'}),
-  cell('granted', {state: 'granted'}),
-  cell('denied', {state: 'denied'}),
-  cell('unsupported', {state: 'unsupported'}),
-  cell('needs-install', {state: 'needs-install', platform: 'ios'})));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+
+    function cell(label, props) {
+      return h('div', {
+        className: 'col',
+        id: label
+      },
+        h('p', null, label),
+        h(G.NotificationPrompt, Object.assign({ platform: 'android' }, props))
+      )
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      h('div', { className: 'row' },
+        cell('default', { state: 'default' }),
+        cell('granted', { state: 'granted' }),
+        cell('denied', { state: 'denied' }),
+        cell('unsupported', { state: 'unsupported' }),
+        cell('needs-install', { state: 'needs-install', platform: 'ios' })
+      )
+    )
+  </script>
 </body>
+
 </html>

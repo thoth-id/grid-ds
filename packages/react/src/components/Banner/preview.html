@@ -1,28 +1,85 @@
 <!-- @dsCard group="Feedback" height=270 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>Banner</title>
-<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:900px}.col{max-width:none;gap:0}.col>*+*{margin-top:12px}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    Banner
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .row+.row {
+      margin-top: 12px;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 900px;
+    }
+
+    .col {
+      max-width: none;
+      gap: 0;
+    }
+
+    .col>*+* {
+      margin-top: 12px;
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'col', style: {margin: -16}},
-  h(G.Banner, {tone: 'info', dismissible: true},
-    h(G.Banner.Content, null, 'Version 4.2 is here with reports by period.'),
-    h(G.Banner.Actions, null, h(G.Button, {size: 'sm'}, 'What\'s new'))),
-  h(G.Banner, {tone: 'neutral'},
-    h(G.Banner.Title, null, 'Read-only mode.'),
-    h(G.Banner.Content, null, 'You can view the orders but not change them.'),
-    h(G.Banner.Actions, null, h(G.Button, {size: 'sm'}, 'Request edit access'))),
-  h(G.Banner, {tone: 'warning', dismissible: true},
-    h(G.Banner.Title, null, 'Scheduled maintenance.'),
-    h(G.Banner.Content, null, 'The system will be down on Sunday, from 2 to 4 am.')),
-  h(G.Banner, {tone: 'danger'},
-    h(G.Banner.Title, null, 'Payment declined.'),
-    h(G.Banner.Content, null, 'Update your payment method by November 15 to keep your access.'),
-    h(G.Banner.Actions, null, h(G.Button, {size: 'sm', variant: 'primary', tone: 'danger'}, 'Update card')))));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      h('div', {
+        className: 'col',
+        style: { margin: -16 }
+      },
+        h(G.Banner, {
+          tone: 'info',
+          dismissible: true
+        },
+          h(G.Banner.Content, null, 'Version 4.2 is here with reports by period.'),
+          h(G.Banner.Actions, null, h(G.Button, { size: 'sm' }, "What's new"))
+        ),
+        h(G.Banner, { tone: 'neutral' },
+          h(G.Banner.Title, null, 'Read-only mode.'),
+          h(G.Banner.Content, null, 'You can view the orders but not change them.'),
+          h(G.Banner.Actions, null, h(G.Button, { size: 'sm' }, 'Request edit access'))
+        ),
+        h(G.Banner, {
+          tone: 'warning',
+          dismissible: true
+        },
+          h(G.Banner.Title, null, 'Scheduled maintenance.'),
+          h(G.Banner.Content, null, 'The system will be down on Sunday, from 2 to 4 am.')
+        ),
+        h(G.Banner, { tone: 'danger' },
+          h(G.Banner.Title, null, 'Payment declined.'),
+          h(G.Banner.Content, null, 'Update your payment method by November 15 to keep your access.'),
+          h(G.Banner.Actions, null, h(G.Button, { size: 'sm', variant: 'primary', tone: 'danger' }, 'Update card'))
+        )
+      )
+    )
+  </script>
 </body>
+
 </html>

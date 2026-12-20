@@ -1,20 +1,91 @@
 <!-- @dsCard group="Forms" height=590 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>InputChoice</title>
-<style>body{margin:0;padding:16px}.col{display:flex;flex-direction:column;gap:20px;max-width:900px}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    InputChoice
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      max-width: 900px;
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-var plans = [{value: 'free', label: 'Free', description: '1 project'}, {value: 'pro', label: 'Pro', description: '10 projects'}, {value: 'team', label: 'Team', description: 'Unlimited'}];
-ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'col'},
-  h(G.InputChoice, {label: 'Plan', defaultValue: 'pro', minWidth: 160, options: plans}),
-  h(G.InputChoice, {label: 'Notify me by', multiple: true, defaultValue: ['email'], minWidth: 160, options: [{value: 'email', label: 'Email'}, {value: 'sms', label: 'SMS'}, {value: 'push', label: 'Push', disabled: true}]}),
-  h(G.InputChoice, {label: 'Disabled plan', defaultValue: 'team', disabled: true, minWidth: 160, options: plans}),
-  h(G.InputChoice, {label: 'Current plan', defaultValue: 'team', locked: true, minWidth: 160, options: plans, hint: 'Change it in billing.'}),
-  h(G.InputChoice, {label: 'Delivery', minWidth: 160, error: 'Choose a delivery method.', options: [{value: 'std', label: 'Standard', description: '5 days'}, {value: 'fast', label: 'Express', description: '1 day'}]})));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+    const plans = [
+      {
+        value: 'free',
+        label: 'Free',
+        description: '1 project'
+      },
+      {
+        value: 'pro',
+        label: 'Pro',
+        description: '10 projects'
+      },
+      {
+        value: 'team',
+        label: 'Team',
+        description: 'Unlimited'
+      }
+    ]
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      h('div', { className: 'col' },
+        h(G.InputChoice, { label: 'Plan', defaultValue: 'pro', minWidth: 160, options: plans }),
+        h(G.InputChoice, {
+          label: 'Notify me by',
+          multiple: true,
+          defaultValue: ['email'],
+          minWidth: 160,
+          options: [
+            { value: 'email', label: 'Email' },
+            { value: 'sms', label: 'SMS' },
+            { value: 'push', label: 'Push', disabled: true }
+          ]
+        }),
+        h(G.InputChoice, {
+          label: 'Disabled plan',
+          defaultValue: 'team',
+          disabled: true,
+          minWidth: 160,
+          options: plans
+        }),
+        h(G.InputChoice, {
+          label: 'Current plan',
+          defaultValue: 'team',
+          locked: true,
+          minWidth: 160,
+          options: plans,
+          hint: 'Change it in billing.'
+        }),
+        h(G.InputChoice, {
+          label: 'Delivery',
+          minWidth: 160,
+          error: 'Choose a delivery method.',
+          options: [
+            { value: 'std', label: 'Standard', description: '5 days' },
+            { value: 'fast', label: 'Express', description: '1 day' }
+          ]
+        })
+      )
+    )
+  </script>
 </body>
+
 </html>

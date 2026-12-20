@@ -1,27 +1,128 @@
 <!-- @dsCard group="Audio" height=240 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>Knob</title>
-<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}.row+.row{margin-top:24px}.cap{color:var(--gds-ink-muted);font:400 12px/16px var(--gds-font-sans);margin-bottom:8px}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    Knob
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      align-items: flex-start;
+    }
+
+    .row+.row {
+      margin-top: 24px;
+    }
+
+    .cap {
+      color: var(--gds-ink-muted);
+      font: 400 12px/16px var(--gds-font-sans);
+      margin-bottom: 8px;
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-function Demo() {
-  var s = React.useState(-25), pan = s[0], setPan = s[1];
-  return h('div', {className: 'row', style: {gap: 40}},
-    h(G.Knob, {label: 'Gain', defaultValue: 40, format: function (v) { return v + '%'; }}),
-    h(G.Knob, {label: 'Pan', bipolar: true, min: -100, max: 100, value: pan, onValueChange: setPan, format: function (v) { return v === 0 ? 'C' : (v < 0 ? 'L' : 'R') + Math.abs(v); }}),
-    h(G.Knob, {label: 'Threshold', size: 'lg', min: -60, max: 0, defaultValue: -18, step: 0.5, format: function (v) { return v.toFixed(1) + ' dB'; }}),
-    h(G.Knob, {label: 'Mix', size: 'sm', defaultValue: 75, format: function (v) { return v + '%'; }}),
-    h(G.Knob, {label: 'Reverb', defaultValue: 30, disabled: true, format: function (v) { return v + '%'; }}),
-    h('div', {style: {display: 'flex', flexDirection: 'column', gap: 12}},
-      h(G.Knob, {label: 'Chat', layout: 'inline', size: 'sm', defaultValue: 60, format: function (v) { return v + '%'; }}),
-      h(G.Knob, {layout: 'inline', size: 'sm', 'aria-label': 'Stream', defaultValue: 35, format: function (v) { return v + '%'; }})),
-    h('p', {className: 'cap', style: {flexBasis: '100%', margin: 0}}, 'Drag up or down (Shift for fine), scroll, use the arrow keys, or double-click to reset.'));
-}
-ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+
+    function Demo() {
+      const s = React.useState(-25)
+      const pan = s[0]
+      const setPan = s[1]
+
+      return h('div', {
+        className: 'row',
+        style: { gap: 40 }
+      },
+        h(G.Knob, {
+          label: 'Gain',
+          defaultValue: 40,
+          format: function (v) {
+            return v + '%'
+          }
+        }),
+        h(G.Knob, {
+          label: 'Pan',
+          bipolar: true,
+          min: -100,
+          max: 100,
+          value: pan,
+          onValueChange: setPan,
+          format: function (v) {
+            return v === 0 ? 'C' : (v < 0 ? 'L' : 'R') + Math.abs(v)
+          }
+        }),
+        h(G.Knob, {
+          label: 'Threshold',
+          size: 'lg',
+          min: -60,
+          max: 0,
+          defaultValue: -18,
+          step: 0.5,
+          format: function (v) {
+            return v.toFixed(1) + ' dB'
+          }
+        }),
+        h(G.Knob, {
+          label: 'Mix',
+          size: 'sm',
+          defaultValue: 75,
+          format: function (v) {
+            return v + '%'
+          }
+        }),
+        h(G.Knob, {
+          label: 'Reverb',
+          defaultValue: 30,
+          disabled: true,
+          format: function (v) {
+            return v + '%'
+          }
+        }),
+        h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
+          h(G.Knob, {
+            label: 'Chat',
+            layout: 'inline',
+            size: 'sm',
+            defaultValue: 60,
+            format: function (v) {
+              return v + '%'
+            }
+          }),
+          h(G.Knob, {
+            layout: 'inline',
+            size: 'sm',
+            'aria-label': 'Stream',
+            defaultValue: 35,
+            format: function (v) {
+              return v + '%'
+            }
+          })
+        ),
+        h('p', {
+          className: 'cap',
+          style: { flexBasis: '100%', margin: 0 }
+        },
+          'Drag up or down (Shift for fine), scroll, use the arrow keys, or double-click to reset.'
+        )
+      )
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+  </script>
 </body>
+
 </html>

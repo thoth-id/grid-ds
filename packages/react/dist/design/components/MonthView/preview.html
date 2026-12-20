@@ -1,52 +1,181 @@
 <!-- @dsCard group="Data" height=780 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>MonthView</title>
-<style>body{margin:0;padding:16px}.col{display:flex;flex-direction:column;gap:12px}.code{margin:0;font:12px var(--gds-font-mono);color:var(--gds-ink-muted)}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    MonthView
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .code {
+      margin: 0;
+      font: 12px var(--gds-font-mono);
+      color: var(--gds-ink-muted);
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-var MONTH = [
-  {id: 'm1', title: 'Paulo Mendes', start: '2026-12-02T09:00', end: '2026-12-02T09:30'},
-  {id: 'm2', title: 'Ana Beatriz Lima', start: '2026-12-02T14:00', end: '2026-12-02T15:00', tone: 'warning'},
-  {id: 'm3', title: 'João Pereira', start: '2026-12-09T10:00', end: '2026-12-09T11:00'},
-  {id: 'm4', title: 'Fernanda Costa', start: '2026-12-15T09:30', end: '2026-12-15T10:30', tone: 'warning'},
-  {id: 'm5', title: 'Renato Dias', start: '2026-12-15T11:00', end: '2026-12-15T11:30'},
-  {id: 'm6', title: 'Luiza Martins', start: '2026-12-16T08:30', end: '2026-12-16T09:00'},
-  {id: 'm7', title: 'Carlos Eduardo', start: '2026-12-16T09:30', end: '2026-12-16T10:30'},
-  {id: 'm8', title: 'Helena Barros', start: '2026-12-16T11:30', end: '2026-12-16T12:30', tone: 'danger'},
-  {id: 'm9', title: 'Sofia Ramos', start: '2026-12-16T14:00', end: '2026-12-16T15:30', tone: 'warning'},
-  {id: 'm10', title: 'Gabriel Nunes', start: '2026-12-16T16:00', end: '2026-12-16T16:30'},
-  {id: 'm11', title: 'Marcos Vieira', start: '2026-12-18T10:00', end: '2026-12-18T11:30'},
-  {id: 'm12', title: 'Team training', start: '2026-12-18', end: '2026-12-18', allDay: true},
-  {id: 'm13', title: 'Patrícia Moura', start: '2026-12-22T15:00', end: '2026-12-22T16:00'},
-  {id: 'm14', title: 'Year-end on-call', start: '2026-12-24', end: '2026-12-26', allDay: true},
-  {id: 'm15', title: 'Beatriz Campos', start: '2026-12-29T09:00', end: '2026-12-29T10:00'}
-];
-var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-function clock(iso) {
-  var t = iso.split('T')[1].split(':'), hour = +t[0];
-  return (hour % 12 || 12) + ':' + t[1] + (hour < 12 ? ' AM' : ' PM');
-}
-function when(iso) {
-  var d = iso.split('T')[0].split('-').map(Number);
-  var text = DAYS[new Date(d[0], d[1] - 1, d[2]).getDay()] + ' ' + d[2];
-  return iso.indexOf('T') < 0 ? text : text + ', ' + clock(iso);
-}
-function opened(ev) { return 'Opened: ' + ev.title + ', ' + when(ev.start); }
-function App() {
-  var ls = React.useState('Click a day or "+N more".'), last = ls[0], setLast = ls[1];
-  return h(G.GridProvider, null, h('div', {className: 'col'},
-    h('p', {className: 'code', id: 'last'}, last),
-    h(G.MonthView, {
-      events: MONTH, date: '2026-12-16', now: '2026-12-16T10:20', weekStart: 0,
-      onDayClick: function (d) { setLast('Day: ' + when(d)); },
-      onSelect: function (ev) { setLast(opened(ev)); }
-    })));
-}
-ReactDOM.createRoot(document.getElementById('root')).render(h(App));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+    const MONTH = [
+      {
+        id: 'm1',
+        title: 'Paulo Mendes',
+        start: '2026-12-02T09:00',
+        end: '2026-12-02T09:30'
+      },
+      {
+        id: 'm2',
+        title: 'Ana Beatriz Lima',
+        start: '2026-12-02T14:00',
+        end: '2026-12-02T15:00',
+        tone: 'warning'
+      },
+      {
+        id: 'm3',
+        title: 'João Pereira',
+        start: '2026-12-09T10:00',
+        end: '2026-12-09T11:00'
+      },
+      {
+        id: 'm4',
+        title: 'Fernanda Costa',
+        start: '2026-12-15T09:30',
+        end: '2026-12-15T10:30',
+        tone: 'warning'
+      },
+      {
+        id: 'm5',
+        title: 'Renato Dias',
+        start: '2026-12-15T11:00',
+        end: '2026-12-15T11:30'
+      },
+      {
+        id: 'm6',
+        title: 'Luiza Martins',
+        start: '2026-12-16T08:30',
+        end: '2026-12-16T09:00'
+      },
+      {
+        id: 'm7',
+        title: 'Carlos Eduardo',
+        start: '2026-12-16T09:30',
+        end: '2026-12-16T10:30'
+      },
+      {
+        id: 'm8',
+        title: 'Helena Barros',
+        start: '2026-12-16T11:30',
+        end: '2026-12-16T12:30',
+        tone: 'danger'
+      },
+      {
+        id: 'm9',
+        title: 'Sofia Ramos',
+        start: '2026-12-16T14:00',
+        end: '2026-12-16T15:30',
+        tone: 'warning'
+      },
+      {
+        id: 'm10',
+        title: 'Gabriel Nunes',
+        start: '2026-12-16T16:00',
+        end: '2026-12-16T16:30'
+      },
+      {
+        id: 'm11',
+        title: 'Marcos Vieira',
+        start: '2026-12-18T10:00',
+        end: '2026-12-18T11:30'
+      },
+      {
+        id: 'm12',
+        title: 'Team training',
+        start: '2026-12-18',
+        end: '2026-12-18',
+        allDay: true
+      },
+      {
+        id: 'm13',
+        title: 'Patrícia Moura',
+        start: '2026-12-22T15:00',
+        end: '2026-12-22T16:00'
+      },
+      {
+        id: 'm14',
+        title: 'Year-end on-call',
+        start: '2026-12-24',
+        end: '2026-12-26',
+        allDay: true
+      },
+      {
+        id: 'm15',
+        title: 'Beatriz Campos',
+        start: '2026-12-29T09:00',
+        end: '2026-12-29T10:00'
+      }
+    ]
+    const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+
+    function clock(iso) {
+      const t = iso.split('T')[1].split(':')
+      const hour = +t[0]
+
+      return (hour % 12 || 12) + ':' + t[1] + (hour < 12 ? ' AM' : ' PM')
+    }
+
+    function when(iso) {
+      const d = iso.split('T')[0].split('-').map(Number)
+      const text = DAYS[new Date(d[0], d[1] - 1, d[2]).getDay()] + ' ' + d[2]
+
+      return iso.indexOf('T') < 0 ? text : text + ', ' + clock(iso)
+    }
+
+    function opened(ev) {
+      return 'Opened: ' + ev.title + ', ' + when(ev.start)
+    }
+
+    function App() {
+      const ls = React.useState('Click a day or "+N more".')
+      const last = ls[0]
+      const setLast = ls[1]
+
+      return h(G.GridProvider, null,
+        h('div', { className: 'col' },
+          h('p', { className: 'code', id: 'last' }, last),
+          h(G.MonthView, {
+            events: MONTH,
+            date: '2026-12-16',
+            now: '2026-12-16T10:20',
+            weekStart: 0,
+            onDayClick: function (d) {
+              setLast('Day: ' + when(d))
+            },
+            onSelect: function (ev) {
+              setLast(opened(ev))
+            }
+          })
+        )
+      )
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(h(App))
+  </script>
 </body>
+
 </html>

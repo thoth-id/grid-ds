@@ -1,28 +1,102 @@
 <!-- @dsCard group="Mobile" height=620 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>ActionSheet</title>
-<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:16px}.phone{position:relative;box-sizing:border-box;width:390px;height:588px;border:1px solid var(--gds-line);background:var(--gds-bg);overflow:hidden}.pad{padding:16px;display:flex;flex-direction:column;gap:16px}.pad p{margin:0;color:var(--gds-ink-muted)}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    ActionSheet
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .phone {
+      position: relative;
+      box-sizing: border-box;
+      width: 390px;
+      height: 588px;
+      border: 1px solid var(--gds-line);
+      background: var(--gds-bg);
+      overflow: hidden;
+    }
+
+    .pad {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .pad p {
+      margin: 0;
+      color: var(--gds-ink-muted);
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-var actions = [
-  {label: 'Share order', icon: 'share'},
-  {label: 'Repeat order', icon: 'replay'},
-  {label: 'Talk to support', icon: 'support_agent', disabled: true},
-  {label: 'Cancel order', icon: 'delete', tone: 'danger'}];
-ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'},
-  h('div', {className: 'phone'},
-    h('div', {className: 'pad'}, h('h2', {style: {margin: 0, fontSize: 20}}, 'Order 4807'), h('p', null, 'Good Price Market, R$ 212,35. On the way.')),
-    h(G.ActionSheet, {defaultOpen: true, contained: true, title: 'Order 4807', actions: actions})),
-  h('div', {className: 'phone'},
-    h('div', {className: 'pad'}, h('h2', {style: {margin: 0, fontSize: 20}}, 'Profile'), h('p', null, 'Marina Costa, marina.costa@email.com.br'),
-      h(G.ActionSheet, {
-        contained: true, label: 'Profile options', description: 'Signing out ends the session on this device.',
-        trigger: h(G.Button, null, 'More options'),
-        actions: [{label: 'Edit profile', icon: 'edit'}, {label: 'Sign out', icon: 'logout', tone: 'danger'}]})))));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+    const actions = [
+      {
+        label: 'Share order',
+        icon: 'share'
+      },
+      {
+        label: 'Repeat order',
+        icon: 'replay'
+      },
+      {
+        label: 'Talk to support',
+        icon: 'support_agent',
+        disabled: true
+      },
+      {
+        label: 'Cancel order',
+        icon: 'delete',
+        tone: 'danger'
+      }
+    ]
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      h('div', { className: 'row' },
+        h('div', { className: 'phone' },
+          h('div', { className: 'pad' },
+            h('h2', { style: { margin: 0, fontSize: 20 } }, 'Order 4807'),
+            h('p', null, 'Good Price Market, R$ 212,35. On the way.')
+          ),
+          h(G.ActionSheet, { defaultOpen: true, contained: true, title: 'Order 4807', actions: actions })
+        ),
+        h('div', { className: 'phone' },
+          h('div', { className: 'pad' },
+            h('h2', { style: { margin: 0, fontSize: 20 } }, 'Profile'),
+            h('p', null, 'Marina Costa, marina.costa@email.com.br'),
+            h(G.ActionSheet, {
+              contained: true,
+              label: 'Profile options',
+              description: 'Signing out ends the session on this device.',
+              trigger: h(G.Button, null, 'More options'),
+              actions: [
+                { label: 'Edit profile', icon: 'edit' },
+                { label: 'Sign out', icon: 'logout', tone: 'danger' }
+              ]
+            })
+          )
+        )
+      )
+    )
+  </script>
 </body>
+
 </html>

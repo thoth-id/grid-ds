@@ -1,30 +1,70 @@
 <!-- @dsCard group="Feedback" height=470 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>Alert</title>
-<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:560px}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    Alert
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .row+.row {
+      margin-top: 12px;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 560px;
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'col'},
-  h(G.Alert, null,
-    h(G.Alert.Title, null, 'New billing address'),
-    h(G.Alert.Content, null, 'Invoices from January use the new address.')),
-  h(G.Alert, {tone: 'info'},
-    h(G.Alert.Title, null, 'New report available'),
-    h(G.Alert.Content, null, 'Monthly revenue by channel is now in Reports.')),
-  h(G.Alert, {tone: 'success'},
-    h(G.Alert.Title, null, 'Payment received'),
-    h(G.Alert.Content, null, 'R$ 1.240,00 for invoice 0042.')),
-  h(G.Alert, {tone: 'warning'},
-    h(G.Alert.Title, null, 'Card expires soon'),
-    h(G.Alert.Content, null, 'Update it before 31 Dec to avoid a failed charge.'),
-    h(G.Alert.Actions, null, h(G.Button, {size: 'sm'}, 'Update'))),
-  h(G.Alert, {tone: 'danger'},
-    h(G.Alert.Title, null, 'Sync failed'),
-    h(G.Alert.Content, null, 'Check the API key and try again.'))));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      h('div', { className: 'col' },
+        h(G.Alert, null,
+          h(G.Alert.Title, null, 'New billing address'),
+          h(G.Alert.Content, null, 'Invoices from January use the new address.')
+        ),
+        h(G.Alert, { tone: 'info' },
+          h(G.Alert.Title, null, 'New report available'),
+          h(G.Alert.Content, null, 'Monthly revenue by channel is now in Reports.')
+        ),
+        h(G.Alert, { tone: 'success' },
+          h(G.Alert.Title, null, 'Payment received'),
+          h(G.Alert.Content, null, 'R$ 1.240,00 for invoice 0042.')
+        ),
+        h(G.Alert, { tone: 'warning' },
+          h(G.Alert.Title, null, 'Card expires soon'),
+          h(G.Alert.Content, null, 'Update it before 31 Dec to avoid a failed charge.'),
+          h(G.Alert.Actions, null, h(G.Button, { size: 'sm' }, 'Update'))
+        ),
+        h(G.Alert, { tone: 'danger' },
+          h(G.Alert.Title, null, 'Sync failed'),
+          h(G.Alert.Content, null, 'Check the API key and try again.')
+        )
+      )
+    )
+  </script>
 </body>
+
 </html>

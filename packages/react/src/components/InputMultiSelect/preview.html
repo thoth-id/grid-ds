@@ -1,21 +1,83 @@
 <!-- @dsCard group="Forms" height=300 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>InputMultiSelect</title>
-<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}.col{display:flex;flex-direction:column;gap:16px;width:360px}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    InputMultiSelect
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      align-items: flex-start;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 360px;
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-var teams = ['Design', 'Engineering', 'Finance', 'Operations', 'Legal', 'Marketing', 'Support', 'Café'].map(function (t) { return {value: t.toLowerCase(), label: t}; });
-ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'},
-  h('div', {className: 'col'},
-    h(G.InputMultiSelect, {label: 'Teams', options: teams, defaultValue: ['design', 'operations'], placeholder: 'Add teams', defaultOpen: true, hint: 'Type to filter. Accents are ignored, so "cafe" finds Café.'})),
-  h('div', {className: 'col'},
-    h(G.InputMultiSelect, {label: 'Labels', options: [{value: 'bug', label: 'Bug'}], creatable: true, max: 4, defaultValue: ['bug', 'urgent'], placeholder: 'Add or create labels'}),
-    h(G.InputMultiSelect, {label: 'Owners', options: teams, defaultValue: ['finance', 'support'], locked: true}),
-    h(G.InputMultiSelect, {label: 'Reviewers', options: teams, placeholder: 'Add reviewers', error: 'Add at least one reviewer.'}))));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+    const teams = ['Design', 'Engineering', 'Finance', 'Operations', 'Legal', 'Marketing', 'Support', 'Café'].map(
+      (t) => ({
+        value: t.toLowerCase(),
+        label: t
+      })
+    )
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      h('div', { className: 'row' },
+        h('div', { className: 'col' },
+          h(G.InputMultiSelect, {
+            label: 'Teams',
+            options: teams,
+            defaultValue: ['design', 'operations'],
+            placeholder: 'Add teams',
+            defaultOpen: true,
+            hint: 'Type to filter. Accents are ignored, so "cafe" finds Café.'
+          })
+        ),
+        h('div', { className: 'col' },
+          h(G.InputMultiSelect, {
+            label: 'Labels',
+            options: [{ value: 'bug', label: 'Bug' }],
+            creatable: true,
+            max: 4,
+            defaultValue: ['bug', 'urgent'],
+            placeholder: 'Add or create labels'
+          }),
+          h(G.InputMultiSelect, {
+            label: 'Owners',
+            options: teams,
+            defaultValue: ['finance', 'support'],
+            locked: true
+          }),
+          h(G.InputMultiSelect, {
+            label: 'Reviewers',
+            options: teams,
+            placeholder: 'Add reviewers',
+            error: 'Add at least one reviewer.'
+          })
+        )
+      )
+    )
+  </script>
 </body>
+
 </html>

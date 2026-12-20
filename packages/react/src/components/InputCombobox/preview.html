@@ -1,22 +1,94 @@
 <!-- @dsCard group="Forms" height=260 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>InputCombobox</title>
-<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}.col{display:flex;flex-direction:column;gap:16px;width:300px}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    InputCombobox
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      align-items: flex-start;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 300px;
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-var cities = [
-  {value: 'sp', label: 'São Paulo'}, {value: 'ssa', label: 'Salvador'}, {value: 'stos', label: 'Santos'}, {value: 'sl', label: 'São Luís'},
-  {value: 'rj', label: 'Rio de Janeiro'}, {value: 'bh', label: 'Belo Horizonte'}, {value: 'cwb', label: 'Curitiba'}];
-ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'},
-  h('div', {className: 'col'}, h(G.InputCombobox, {label: 'City', placeholder: 'Search a city', defaultQuery: 'sa', defaultOpen: true, options: cities})),
-  h('div', {className: 'col'},
-    h(G.InputCombobox, {label: 'Home city', defaultValue: 'rj', options: cities}),
-    h(G.InputCombobox, {label: 'Office', defaultValue: 'cwb', locked: true, options: cities}),
-    h(G.InputCombobox, {label: 'Branch', placeholder: 'Search a city', error: 'Choose a branch.', options: cities}))));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+    const cities = [
+      {
+        value: 'sp',
+        label: 'São Paulo'
+      },
+      {
+        value: 'ssa',
+        label: 'Salvador'
+      },
+      {
+        value: 'stos',
+        label: 'Santos'
+      },
+      {
+        value: 'sl',
+        label: 'São Luís'
+      },
+      {
+        value: 'rj',
+        label: 'Rio de Janeiro'
+      },
+      {
+        value: 'bh',
+        label: 'Belo Horizonte'
+      },
+      {
+        value: 'cwb',
+        label: 'Curitiba'
+      }
+    ]
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      h('div', { className: 'row' },
+        h('div', { className: 'col' },
+          h(G.InputCombobox, {
+            label: 'City',
+            placeholder: 'Search a city',
+            defaultQuery: 'sa',
+            defaultOpen: true,
+            options: cities
+          })
+        ),
+        h('div', { className: 'col' },
+          h(G.InputCombobox, { label: 'Home city', defaultValue: 'rj', options: cities }),
+          h(G.InputCombobox, { label: 'Office', defaultValue: 'cwb', locked: true, options: cities }),
+          h(G.InputCombobox, {
+            label: 'Branch',
+            placeholder: 'Search a city',
+            error: 'Choose a branch.',
+            options: cities
+          })
+        )
+      )
+    )
+  </script>
 </body>
+
 </html>

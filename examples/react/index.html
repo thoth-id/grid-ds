@@ -1,141 +1,287 @@
 <!doctype html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Grid gallery</title>
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="../../packages/react/dist/grid.css">
-<style>body{margin:0;background:var(--gds-bg);color:var(--gds-ink)}iframe{display:block;width:100%;flex:1;min-height:0;border:0}</style>
-</head>
-<body>
-<div id="root"></div>
-<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
-<script src="../../packages/react/dist/design/components/bundle.js"></script>
-<script src="catalog.js"></script>
-<script>
-var G = window.Grid, h = React.createElement;
-var COMPONENTS = '../../packages/react/src/components/';
-var PAGES = 'pages/';
-var THEMES = [{value: 'light', label: 'Light'}, {value: 'dark', label: 'Dark'}];
-var DENSITIES = [{value: 'compact', label: 'Compact'}, {value: 'default', label: 'Default'}, {value: 'comfortable', label: 'Comfortable'}];
-var NAMES = window.GRID_GALLERY.map(function (c) { return c.name; });
-
-function absolute(path) {
-  return new URL(path, location.href).href;
-}
-
-function previewSource(name, theme, density) {
-  var folder = window.GRID_GALLERY.filter(function (c) { return c.name === name; })[0].page ? PAGES : COMPONENTS;
-  return fetch(folder + name + '/preview.html').then(function (r) { return r.text(); }).then(function (src) {
-    var head = '<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">'
-      + '<link rel="stylesheet" href="' + absolute('../../packages/react/dist/grid.css') + '">'
-      + '<style>html{background:var(--gds-bg);color:var(--gds-ink)}</style>'
-      + '<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]:not([download])");if(a)e.preventDefault()})<\/script>'
-      + '<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"><\/script>'
-      + '<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"><\/script>'
-      + '<script src="' + absolute('../../packages/react/dist/design/components/bundle.js') + '"><\/script>';
-    var attrs = ' data-gds-theme="' + theme + '"' + (density === 'default' ? '' : ' data-gds-density="' + density + '"');
-    return src.replace(/^\s*<!--.*?-->\s*/, '')
-      .replace(/<html[^>]*>/i, '<html' + attrs + '>')
-      .replace(/<meta charset="utf-8">/i, function (m) { return m + head; });
-  });
-}
-
-function setAttrs(el, theme, density) {
-  el.setAttribute('data-gds-theme', theme);
-  if (density === 'default') el.removeAttribute('data-gds-density');
-  else el.setAttribute('data-gds-density', density);
-}
-
-function Preview(props) {
-  var name = props.name, theme = props.theme, density = props.density;
-  var frame = React.useRef(null);
-  var state = React.useState('');
-  var srcdoc = state[0], setSrcdoc = state[1];
-  var latest = React.useRef({theme: theme, density: density});
-  latest.current = {theme: theme, density: density};
-
-  React.useEffect(function () {
-    var current = true;
-    previewSource(name, latest.current.theme, latest.current.density).then(function (doc) { if (current) setSrcdoc(doc); });
-    return function () { current = false; };
-  }, [name]);
-
-  React.useEffect(function () {
-    var doc = frame.current && frame.current.contentDocument;
-    if (doc && doc.documentElement) setAttrs(doc.documentElement, theme, density);
-  }, [theme, density]);
-
-  return h('iframe', {ref: frame, title: name, srcDoc: srcdoc});
-}
-
-var BADGES = {full: {tone: 'success', suffix: ''}, partial: {tone: 'warning', suffix: ': partial'}, missing: {tone: 'neutral', suffix: ': missing'}};
-
-function SupportRow(props) {
-  var entry = props.entry;
-  var notes = [['React', entry.note && entry.note.react], ['GPUI', entry.note && entry.note.gpui]].filter(function (n) { return n[1]; });
-
-  return h('div', {style: {display: 'flex', flexDirection: 'column', gap: 4, padding: '16px 16px 0'}},
-    h('div', {style: {display: 'flex', gap: 8}},
-      ['React', 'GPUI'].map(function (side) {
-        var badge = BADGES[entry[side.toLowerCase()]];
-        return h(G.Badge, {key: side, tone: badge.tone}, side + badge.suffix);
-      })),
-    notes.map(function (n) {
-      return h('div', {key: n[0], style: {color: 'var(--gds-ink-muted)', fontSize: 12}}, n[0] + ': ' + n[1]);
-    }));
-}
-
-function Gallery() {
-  var fromHash = decodeURIComponent(location.hash.slice(1));
-  var s = React.useState(NAMES.indexOf(fromHash) >= 0 ? fromHash : NAMES[0]);
-  var name = s[0], setName = s[1];
-  var q = React.useState('');
-  var query = q[0], setQuery = q[1];
-  var t = React.useState(document.documentElement.getAttribute('data-gds-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-  var theme = t[0], setTheme = t[1];
-  var d = React.useState('default');
-  var density = d[0], setDensity = d[1];
-
-  React.useLayoutEffect(function () { setAttrs(document.documentElement, theme, density); }, [theme, density]);
-  React.useEffect(function () { document.title = name + ' - Grid gallery'; }, [name]);
-
-  var current = window.GRID_GALLERY.filter(function (c) { return c.name === name; })[0];
-  var needle = query.trim().toLowerCase();
-  var sections = [];
-  window.GRID_GALLERY.forEach(function (c) {
-    if (needle && c.name.toLowerCase().indexOf(needle) < 0) return;
-    var last = sections[sections.length - 1];
-    if (!last || last.label !== c.group) {
-      last = {label: c.group, items: []};
-      sections.push(last);
+  <meta charset="utf-8">
+  <meta
+    content="width=device-width,initial-scale=1"
+    name="viewport"
+  >
+  <title>
+    Grid gallery
+  </title>
+  <link
+    href="data:,"
+    rel="icon"
+  >
+  <link
+    href="../../packages/react/dist/grid.css"
+    rel="stylesheet"
+  >
+  <style>
+    body {
+      margin: 0;
+      background: var(--gds-bg);
+      color: var(--gds-ink);
     }
-    last.items.push({label: c.name, active: c.name === name, badge: c.react === 'missing' ? 'GPUI' : undefined, onClick: function () { location.hash = c.name; setName(c.name); }});
-  });
 
-  return h(G.AppShell, {
-    label: 'Components',
-    sections: sections,
-    breadcrumb: [{label: current.group}, {label: current.name}]
-  },
-    h(G.AppShell.Header, null,
-      h('strong', null, 'Grid')),
-    h(G.AppShell.Search, null,
-      h(G.Input.Search, {'aria-label': 'Search components', placeholder: 'Search components', value: query, onValueChange: setQuery})),
-    h(G.AppShell.Actions, null,
-      h(G.SegmentedControl, {label: 'Theme', items: THEMES, value: theme, onValueChange: setTheme}),
-      h(G.SegmentedControl, {label: 'Density', items: DENSITIES, value: density, onValueChange: setDensity})),
-    h(G.AppShell.Content, null,
-      h('div', {style: {display: 'flex', flexDirection: 'column', height: '100%'}},
-        h(SupportRow, {entry: current}),
-        current.react === 'missing'
-          ? h(G.EmptyState, null, h(G.EmptyState.Title, null, 'Not in React'), h(G.EmptyState.Description, null, current.note.react))
-          : h(Preview, {name: name, theme: theme, density: density}))));
-}
+    iframe {
+      display: block;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      border: 0;
+    }
+  </style>
+</head>
 
-ReactDOM.createRoot(document.getElementById('root')).render(h(Gallery));
-</script>
+<body>
+  <div id="root"></div>
+  <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+  <script src="../../packages/react/dist/design/components/bundle.js"></script>
+  <script src="catalog.js"></script>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+    const COMPONENTS = '../../packages/react/src/components/'
+    const PAGES = 'pages/'
+    const THEMES = [
+      {
+        value: 'light',
+        label: 'Light'
+      },
+      {
+        value: 'dark',
+        label: 'Dark'
+      }
+    ]
+    const DENSITIES = [
+      {
+        value: 'compact',
+        label: 'Compact'
+      },
+      {
+        value: 'default',
+        label: 'Default'
+      },
+      {
+        value: 'comfortable',
+        label: 'Comfortable'
+      }
+    ]
+    const NAMES = window.GRID_GALLERY.map((c) => c.name)
+
+    function absolute(path) {
+      return new URL(path, location.href).href
+    }
+
+    function previewSource(name, theme, density) {
+      const folder = window.GRID_GALLERY.filter((c) => c.name === name)[0].page ? PAGES : COMPONENTS
+
+      return fetch(folder + name + '/preview.html')
+        .then((r) => r.text())
+        .then((src) => {
+          const head =
+            '<meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">' +
+            '<link rel="stylesheet" href="' +
+            absolute('../../packages/react/dist/grid.css') +
+            '">' +
+            '<style>html{background:var(--gds-bg);color:var(--gds-ink)}</style>' +
+            '<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]:not([download])");if(a)e.preventDefault()})<\/script>' +
+            '<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"><\/script>' +
+            '<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"><\/script>' +
+            '<script src="' +
+            absolute('../../packages/react/dist/design/components/bundle.js') +
+            '"><\/script>'
+          const attrs =
+            ' data-gds-theme="' + theme + '"' + (density === 'default' ? '' : ' data-gds-density="' + density + '"')
+
+          return src
+            .replace(/^\s*<!--.*?-->\s*/, '')
+            .replace(/<html[^>]*>/i, '<html' + attrs + '>')
+            .replace(/<meta charset="utf-8">/i, (m) => m + head)
+        })
+    }
+
+    function setAttrs(el, theme, density) {
+      el.setAttribute('data-gds-theme', theme)
+
+      if (density === 'default') {
+        el.removeAttribute('data-gds-density')
+      } else {
+        el.setAttribute('data-gds-density', density)
+      }
+    }
+
+    function Preview(props) {
+      const name = props.name
+      const theme = props.theme
+      const density = props.density
+      const frame = React.useRef(null)
+      const state = React.useState('')
+      const srcdoc = state[0]
+      const setSrcdoc = state[1]
+      const latest = React.useRef({
+        theme: theme,
+        density: density
+      })
+
+      latest.current = {
+        theme: theme,
+        density: density
+      }
+
+      React.useEffect(() => {
+        let current = true
+
+        previewSource(name, latest.current.theme, latest.current.density).then((doc) => {
+          if (current) {
+            setSrcdoc(doc)
+          }
+        })
+
+        return function () {
+          current = false
+        }
+      }, [name])
+
+      React.useEffect(() => {
+        const doc = frame.current && frame.current.contentDocument
+
+        if (doc && doc.documentElement) {
+          setAttrs(doc.documentElement, theme, density)
+        }
+      }, [theme, density])
+
+      return h('iframe', { ref: frame, title: name, srcDoc: srcdoc })
+    }
+
+    const BADGES = {
+      full: {
+        tone: 'success',
+        suffix: ''
+      },
+      partial: {
+        tone: 'warning',
+        suffix: ': partial'
+      },
+      missing: {
+        tone: 'neutral',
+        suffix: ': missing'
+      }
+    }
+
+    function SupportRow(props) {
+      const entry = props.entry
+      const notes = [
+        ['React', entry.note && entry.note.react],
+        ['GPUI', entry.note && entry.note.gpui]
+      ].filter((n) => n[1])
+
+      return h('div', { style: { display: 'flex', flexDirection: 'column', gap: 4, padding: '16px 16px 0' } },
+        h('div', { style: { display: 'flex', gap: 8 } },
+          ['React', 'GPUI'].map((side) => {
+            const badge = BADGES[entry[side.toLowerCase()]]
+
+            return h(G.Badge, { key: side, tone: badge.tone }, side + badge.suffix)
+          })
+        ),
+        notes.map((n) =>
+          h('div', { key: n[0], style: { color: 'var(--gds-ink-muted)', fontSize: 12 } }, n[0] + ': ' + n[1])
+        )
+      )
+    }
+
+    function Gallery() {
+      const fromHash = decodeURIComponent(location.hash.slice(1))
+      const s = React.useState(NAMES.indexOf(fromHash) >= 0 ? fromHash : NAMES[0])
+      const name = s[0]
+      const setName = s[1]
+      const q = React.useState('')
+      const query = q[0]
+      const setQuery = q[1]
+      const t = React.useState(
+        document.documentElement.getAttribute('data-gds-theme') ||
+          (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      )
+      const theme = t[0]
+      const setTheme = t[1]
+      const d = React.useState('default')
+      const density = d[0]
+      const setDensity = d[1]
+
+      React.useLayoutEffect(() => {
+        setAttrs(document.documentElement, theme, density)
+      }, [theme, density])
+      React.useEffect(() => {
+        document.title = name + ' - Grid gallery'
+      }, [name])
+
+      const current = window.GRID_GALLERY.filter((c) => c.name === name)[0]
+      const needle = query.trim().toLowerCase()
+      const sections = []
+
+      window.GRID_GALLERY.forEach((c) => {
+        if (needle && c.name.toLowerCase().indexOf(needle) < 0) {
+          return
+        }
+
+        let last = sections[sections.length - 1]
+
+        if (!last || last.label !== c.group) {
+          last = {
+            label: c.group,
+            items: []
+          }
+          sections.push(last)
+        }
+
+        last.items.push({
+          label: c.name,
+          active: c.name === name,
+          badge: c.react === 'missing' ? 'GPUI' : undefined,
+          onClick: function () {
+            location.hash = c.name
+            setName(c.name)
+          }
+        })
+      })
+
+      return h(G.AppShell, {
+        label: 'Components',
+        sections: sections,
+        breadcrumb: [{ label: current.group }, { label: current.name }]
+      },
+        h(G.AppShell.Header, null, h('strong', null, 'Grid')),
+        h(G.AppShell.Search, null,
+          h(G.Input.Search, {
+            'aria-label': 'Search components',
+            placeholder: 'Search components',
+            value: query,
+            onValueChange: setQuery
+          })
+        ),
+        h(G.AppShell.Actions, null,
+          h(G.SegmentedControl, { label: 'Theme', items: THEMES, value: theme, onValueChange: setTheme }),
+          h(G.SegmentedControl, { label: 'Density', items: DENSITIES, value: density, onValueChange: setDensity })
+        ),
+        h(G.AppShell.Content, null,
+          h('div', { style: { display: 'flex', flexDirection: 'column', height: '100%' } },
+            h(SupportRow, { entry: current }),
+            current.react === 'missing'
+              ? h(G.EmptyState, null,
+                h(G.EmptyState.Title, null, 'Not in React'),
+                h(G.EmptyState.Description, null, current.note.react)
+              )
+              : h(Preview, { name: name, theme: theme, density: density })
+          )
+        )
+      )
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(h(Gallery))
+  </script>
 </body>
+
 </html>

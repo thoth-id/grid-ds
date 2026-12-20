@@ -1,46 +1,195 @@
 <!-- @dsCard group="Data" height=760 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>Agenda</title>
-<style>body{margin:0;padding:16px}.col{display:flex;flex-direction:column;gap:12px}.code{margin:0;font:12px var(--gds-font-mono);color:var(--gds-ink-muted)}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    Agenda
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .code {
+      margin: 0;
+      font: 12px var(--gds-font-mono);
+      color: var(--gds-ink-muted);
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-var AGENDA = [
-  {id: 'a1', title: 'Luiza Martins', start: '2026-12-16T08:30', end: '2026-12-16T09:00', resourceId: 'camila', location: 'Room 1'},
-  {id: 'a2', title: 'Carlos Eduardo', start: '2026-12-16T11:00', end: '2026-12-16T12:00', resourceId: 'andre', location: 'Room 2'},
-  {id: 'a3', title: 'Helena Barros', start: '2026-12-16T11:30', end: '2026-12-16T12:30', resourceId: 'camila', location: 'Room 1', tone: 'danger'},
-  {id: 'a4', title: 'Sofia Ramos', start: '2026-12-16T14:00', end: '2026-12-16T15:30', resourceId: 'andre', location: 'Room 2', tone: 'warning'},
-  {id: 'a5', title: 'Gabriel Nunes', start: '2026-12-17T09:00', end: '2026-12-17T09:30', resourceId: 'andre', location: 'Room 2'},
-  {id: 'a6', title: 'Patrícia Moura', start: '2026-12-17T15:00', end: '2026-12-17T16:00', resourceId: 'camila', location: 'Room 1'},
-  {id: 'a7', title: 'Team training', start: '2026-12-18', end: '2026-12-18', allDay: true},
-  {id: 'a8', title: 'Marcos Vieira', start: '2026-12-18T10:00', end: '2026-12-18T11:30', resourceId: 'camila', location: 'Room 1'},
-  {id: 'a9', title: 'Beatriz Campos', start: '2026-12-19T09:00', end: '2026-12-19T10:00', resourceId: 'andre', location: 'Room 2'},
-  {id: 'a10', title: 'Patrícia Nunes', start: '2026-12-21T09:00', end: '2026-12-21T10:00', resourceId: 'marina', location: 'Physiotherapy room', tone: 'warning'},
-  {id: 'a11', title: 'Marcelo Tavares', start: '2026-12-21T13:00', end: '2026-12-21T14:30', resourceId: 'marina', location: 'Physiotherapy room'},
-  {id: 'a12', title: 'Ana Beatriz Lima', start: '2026-12-22T10:00', end: '2026-12-22T11:00', resourceId: 'camila', location: 'Room 1'}
-];
-var PROS = [{id: 'camila', name: 'Dr. Camila Rocha'}, {id: 'andre', name: 'Dr. André Souza'}, {id: 'marina', name: 'Marina Alves'}];
-var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-function clock(iso) {
-  var t = iso.split('T')[1].split(':'), hour = +t[0];
-  return (hour % 12 || 12) + ':' + t[1] + (hour < 12 ? ' AM' : ' PM');
-}
-function when(iso) {
-  var d = iso.split('T')[0].split('-').map(Number);
-  var text = DAYS[new Date(d[0], d[1] - 1, d[2]).getDay()] + ' ' + d[2];
-  return iso.indexOf('T') < 0 ? text : text + ', ' + clock(iso);
-}
-function opened(ev) { return 'Opened: ' + ev.title + ', ' + when(ev.start); }
-function App() {
-  var ls = React.useState('Click an appointment to open it.'), last = ls[0], setLast = ls[1];
-  return h(G.GridProvider, null, h('div', {className: 'col'},
-    h('p', {className: 'code', id: 'last'}, last),
-    h(G.Agenda, {events: AGENDA, resources: PROS, date: '2026-12-16', now: '2026-12-16T10:20', pageSize: 6, onSelect: function (ev) { setLast(opened(ev)); }})));
-}
-ReactDOM.createRoot(document.getElementById('root')).render(h(App));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+    const AGENDA = [
+      {
+        id: 'a1',
+        title: 'Luiza Martins',
+        start: '2026-12-16T08:30',
+        end: '2026-12-16T09:00',
+        resourceId: 'camila',
+        location: 'Room 1'
+      },
+      {
+        id: 'a2',
+        title: 'Carlos Eduardo',
+        start: '2026-12-16T11:00',
+        end: '2026-12-16T12:00',
+        resourceId: 'andre',
+        location: 'Room 2'
+      },
+      {
+        id: 'a3',
+        title: 'Helena Barros',
+        start: '2026-12-16T11:30',
+        end: '2026-12-16T12:30',
+        resourceId: 'camila',
+        location: 'Room 1',
+        tone: 'danger'
+      },
+      {
+        id: 'a4',
+        title: 'Sofia Ramos',
+        start: '2026-12-16T14:00',
+        end: '2026-12-16T15:30',
+        resourceId: 'andre',
+        location: 'Room 2',
+        tone: 'warning'
+      },
+      {
+        id: 'a5',
+        title: 'Gabriel Nunes',
+        start: '2026-12-17T09:00',
+        end: '2026-12-17T09:30',
+        resourceId: 'andre',
+        location: 'Room 2'
+      },
+      {
+        id: 'a6',
+        title: 'Patrícia Moura',
+        start: '2026-12-17T15:00',
+        end: '2026-12-17T16:00',
+        resourceId: 'camila',
+        location: 'Room 1'
+      },
+      {
+        id: 'a7',
+        title: 'Team training',
+        start: '2026-12-18',
+        end: '2026-12-18',
+        allDay: true
+      },
+      {
+        id: 'a8',
+        title: 'Marcos Vieira',
+        start: '2026-12-18T10:00',
+        end: '2026-12-18T11:30',
+        resourceId: 'camila',
+        location: 'Room 1'
+      },
+      {
+        id: 'a9',
+        title: 'Beatriz Campos',
+        start: '2026-12-19T09:00',
+        end: '2026-12-19T10:00',
+        resourceId: 'andre',
+        location: 'Room 2'
+      },
+      {
+        id: 'a10',
+        title: 'Patrícia Nunes',
+        start: '2026-12-21T09:00',
+        end: '2026-12-21T10:00',
+        resourceId: 'marina',
+        location: 'Physiotherapy room',
+        tone: 'warning'
+      },
+      {
+        id: 'a11',
+        title: 'Marcelo Tavares',
+        start: '2026-12-21T13:00',
+        end: '2026-12-21T14:30',
+        resourceId: 'marina',
+        location: 'Physiotherapy room'
+      },
+      {
+        id: 'a12',
+        title: 'Ana Beatriz Lima',
+        start: '2026-12-22T10:00',
+        end: '2026-12-22T11:00',
+        resourceId: 'camila',
+        location: 'Room 1'
+      }
+    ]
+    const PROS = [
+      {
+        id: 'camila',
+        name: 'Dr. Camila Rocha'
+      },
+      {
+        id: 'andre',
+        name: 'Dr. André Souza'
+      },
+      {
+        id: 'marina',
+        name: 'Marina Alves'
+      }
+    ]
+    const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+
+    function clock(iso) {
+      const t = iso.split('T')[1].split(':')
+      const hour = +t[0]
+
+      return (hour % 12 || 12) + ':' + t[1] + (hour < 12 ? ' AM' : ' PM')
+    }
+
+    function when(iso) {
+      const d = iso.split('T')[0].split('-').map(Number)
+      const text = DAYS[new Date(d[0], d[1] - 1, d[2]).getDay()] + ' ' + d[2]
+
+      return iso.indexOf('T') < 0 ? text : text + ', ' + clock(iso)
+    }
+
+    function opened(ev) {
+      return 'Opened: ' + ev.title + ', ' + when(ev.start)
+    }
+
+    function App() {
+      const ls = React.useState('Click an appointment to open it.')
+      const last = ls[0]
+      const setLast = ls[1]
+
+      return h(G.GridProvider, null,
+        h('div', { className: 'col' },
+          h('p', { className: 'code', id: 'last' }, last),
+          h(G.Agenda, {
+            events: AGENDA,
+            resources: PROS,
+            date: '2026-12-16',
+            now: '2026-12-16T10:20',
+            pageSize: 6,
+            onSelect: function (ev) {
+              setLast(opened(ev))
+            }
+          })
+        )
+      )
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(h(App))
+  </script>
 </body>
+
 </html>

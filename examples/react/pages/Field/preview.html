@@ -1,18 +1,46 @@
 <!-- @dsCard group="Forms" height=340 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>Field</title>
-<style>body{margin:0;padding:16px}.col{display:flex;flex-direction:column;gap:16px;max-width:320px}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    Field
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 320px;
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'col'},
-  h(G.Input, {label: 'Label'}),
-  h(G.Input, {label: 'With a hint', hint: 'Shown on invoices.'}),
-  h(G.Input, {label: 'With an error', hint: 'Replaced by the error.', error: 'A project with this name already exists.'}),
-  h(G.Input, {'aria-label': 'Without a label', hint: 'Without a label.'})));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      h('div', { className: 'col' },
+        h(G.Input, { label: 'Label' }),
+        h(G.Input, { label: 'With a hint', hint: 'Shown on invoices.' }),
+        h(G.Input, {
+          label: 'With an error',
+          hint: 'Replaced by the error.',
+          error: 'A project with this name already exists.'
+        }),
+        h(G.Input, { 'aria-label': 'Without a label', hint: 'Without a label.' })
+      )
+    )
+  </script>
 </body>
+
 </html>

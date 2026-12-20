@@ -1,16 +1,69 @@
 <!-- @dsCard group="Actions" height=120 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>ToggleGroup</title>
-<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:900px}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    ToggleGroup
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .row+.row {
+      margin-top: 12px;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 900px;
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'col'},
-  h(G.ToggleGroup, {label: 'Status filter', defaultValue: ['paid', 'due'], items: [{value: 'paid', label: 'Paid'}, {value: 'due', label: 'Due'}, {value: 'overdue', label: 'Overdue'}, {value: 'draft', label: 'Draft', disabled: true}]}),
-  h(G.ToggleGroup, {type: 'single', label: 'Channels', defaultValue: 'stereo', items: [{value: 'mono', label: 'Mono'}, {value: 'stereo', label: 'Stereo'}, {value: 'surround', label: 'Surround', icon: 'menu'}]})));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      h('div', { className: 'col' },
+        h(G.ToggleGroup, {
+          label: 'Status filter',
+          defaultValue: ['paid', 'due'],
+          items: [
+            { value: 'paid', label: 'Paid' },
+            { value: 'due', label: 'Due' },
+            { value: 'overdue', label: 'Overdue' },
+            { value: 'draft', label: 'Draft', disabled: true }
+          ]
+        }),
+        h(G.ToggleGroup, {
+          type: 'single',
+          label: 'Channels',
+          defaultValue: 'stereo',
+          items: [
+            { value: 'mono', label: 'Mono' },
+            { value: 'stereo', label: 'Stereo' },
+            { value: 'surround', label: 'Surround', icon: 'menu' }
+          ]
+        })
+      )
+    )
+  </script>
 </body>
+
 </html>

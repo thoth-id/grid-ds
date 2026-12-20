@@ -1,54 +1,148 @@
 <!-- @dsCard group="Forms" height=820 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>Form</title>
-<style>body{margin:0;padding:16px}.col{display:flex;flex-direction:column;gap:16px;max-width:440px}.actions{display:flex;gap:12px}.phone{display:grid;grid-template-columns:120px 1fr auto;gap:12px;align-items:end}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    Form
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 440px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .phone {
+      display: grid;
+      grid-template-columns: 120px 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-var calls = 0;
-function save(values) {
-  return new Promise(function (resolve) {
-    setTimeout(function () {
-      calls++;
-      resolve(calls === 1 ? {fieldErrors: {email: 'This email is already in use. Sign in or use another.'}} : undefined);
-    }, 600);
-  });
-}
-var signup = G.createForm({
-  name: {type: 'string', required: true, minLength: 3},
-  email: {type: 'string', required: true, email: true},
-  address: {cep: 'string', city: {type: 'string', required: true}},
-  phones: [{kind: 'string', number: 'string'}],
-  terms: {type: 'boolean', required: 'Accept the terms to continue'}
-});
-var KINDS = [{value: 'mobile', label: 'Mobile'}, {value: 'landline', label: 'Landline'}];
-function Account() {
-  var ds = React.useState(false), done = ds[0], setDone = ds[1];
-  if (done) return h(G.Alert, {tone: 'success'}, h(G.Alert.Title, null, 'Account created'), h(G.Alert.Content, null, 'We sent you a confirmation email.'));
-  return h(signup.Form, {
-    initialValues: {phones: [{kind: 'mobile'}]},
-    onSubmit: function (values) { return save(values).then(function (r) { if (r) return r; setDone(true); }); }
-  },
-    h(signup.Error),
-    h(signup.Input, {name: 'name', label: 'Full name', autoComplete: 'name'}),
-    h(signup.Input.Email, {name: 'email', label: 'Email', hint: 'Used to sign in.'}),
-    h(signup.Scope, {name: 'address'},
-      h(signup.Input.Mask, {name: 'cep', mask: 'cep', label: 'Postal code'}),
-      h(signup.Input, {name: 'city', label: 'City'})),
-    h(signup.List, {name: 'phones', add: 'Add phone'}, function (t, item) {
-      return h('div', {className: 'phone'},
-        h(t.Input.Select, {name: 'kind', label: 'Type', options: KINDS}),
-        h(t.Input.Tel, {name: 'number', label: 'Phone ' + (item.index + 1), required: true}),
-        h(G.Button, {type: 'button', variant: 'ghost', onClick: item.remove}, 'Remove'));
-    }),
-    h(signup.Input.Checkbox, {name: 'terms', label: 'I have read and accept the terms of use'}),
-    h('div', {className: 'actions'}, h(signup.Submit, null, 'Create account'), h(signup.Reset, null, 'Clear')));
-}
-ReactDOM.createRoot(document.getElementById('root')).render(
-  h('div', {className: 'col'}, h(Account)));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+    let calls = 0
+
+    function save(values) {
+      return new Promise((resolve) => {
+        setTimeout(() => {
+          calls++
+          resolve(
+            calls === 1
+              ? { fieldErrors: { email: 'This email is already in use. Sign in or use another.' } }
+              : undefined
+          )
+        }, 600)
+      })
+    }
+
+    const signup = G.createForm({
+      name: {
+        type: 'string',
+        required: true,
+        minLength: 3
+      },
+      email: {
+        type: 'string',
+        required: true,
+        email: true
+      },
+      address: {
+        cep: 'string',
+        city: {
+          type: 'string',
+          required: true
+        }
+      },
+      phones: [
+        {
+          kind: 'string',
+          number: 'string'
+        }
+      ],
+      terms: {
+        type: 'boolean',
+        required: 'Accept the terms to continue'
+      }
+    })
+    const KINDS = [
+      {
+        value: 'mobile',
+        label: 'Mobile'
+      },
+      {
+        value: 'landline',
+        label: 'Landline'
+      }
+    ]
+
+    function Account() {
+      const ds = React.useState(false)
+      const done = ds[0]
+      const setDone = ds[1]
+
+      if (done) {
+        return h(G.Alert, { tone: 'success' },
+          h(G.Alert.Title, null, 'Account created'),
+          h(G.Alert.Content, null, 'We sent you a confirmation email.')
+        )
+      }
+
+      return h(signup.Form, {
+        initialValues: { phones: [{ kind: 'mobile' }] },
+        onSubmit: function (values) {
+          return save(values).then((r) => {
+            if (r) {
+              return r
+            }
+
+            setDone(true)
+          })
+        }
+      },
+        h(signup.Error),
+        h(signup.Input, { name: 'name', label: 'Full name', autoComplete: 'name' }),
+        h(signup.Input.Email, { name: 'email', label: 'Email', hint: 'Used to sign in.' }),
+        h(signup.Scope, { name: 'address' },
+          h(signup.Input.Mask, { name: 'cep', mask: 'cep', label: 'Postal code' }),
+          h(signup.Input, { name: 'city', label: 'City' })
+        ),
+        h(signup.List, {
+          name: 'phones',
+          add: 'Add phone'
+        },
+          (t, item) =>
+            h('div', { className: 'phone' },
+              h(t.Input.Select, { name: 'kind', label: 'Type', options: KINDS }),
+              h(t.Input.Tel, { name: 'number', label: 'Phone ' + (item.index + 1), required: true }),
+              h(G.Button, { type: 'button', variant: 'ghost', onClick: item.remove }, 'Remove')
+            )
+        ),
+        h(signup.Input.Checkbox, { name: 'terms', label: 'I have read and accept the terms of use' }),
+        h('div', { className: 'actions' }, h(signup.Submit, null, 'Create account'), h(signup.Reset, null, 'Clear'))
+      )
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'col' }, h(Account)))
+  </script>
 </body>
+
 </html>

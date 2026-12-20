@@ -1,19 +1,68 @@
 <!-- @dsCard group="Forms" height=440 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>InputColor</title>
-<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}.col{display:flex;flex-direction:column;gap:16px;width:300px;max-width:100%}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    InputColor
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      align-items: flex-start;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 300px;
+      max-width: 100%;
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row'},
-  h('div', {className: 'col'}, h(G.InputColor, {label: 'Label colour', defaultValue: '#1f5fbf', defaultOpen: true, name: 'colour'})),
-  h('div', {className: 'col'},
-    h(G.InputColor, {label: 'Accent', defaultValue: '#c62828', presets: ['#c62828', '#9a4a00', '#157030', '#1f5fbf']}),
-    h(G.InputColor, {label: 'Brand colour', defaultValue: '#6b3fa0', locked: true, hint: 'Managed by the workspace.'}),
-    h(G.InputColor, {label: 'Chart line', defaultValue: '#157030', size: 'sm', error: 'Too close to the background.'}))));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      h('div', { className: 'row' },
+        h('div', { className: 'col' },
+          h(G.InputColor, { label: 'Label colour', defaultValue: '#1f5fbf', defaultOpen: true, name: 'colour' })
+        ),
+        h('div', { className: 'col' },
+          h(G.InputColor, {
+            label: 'Accent',
+            defaultValue: '#c62828',
+            presets: ['#c62828', '#9a4a00', '#157030', '#1f5fbf']
+          }),
+          h(G.InputColor, {
+            label: 'Brand colour',
+            defaultValue: '#6b3fa0',
+            locked: true,
+            hint: 'Managed by the workspace.'
+          }),
+          h(G.InputColor, {
+            label: 'Chart line',
+            defaultValue: '#157030',
+            size: 'sm',
+            error: 'Too close to the background.'
+          })
+        )
+      )
+    )
+  </script>
 </body>
+
 </html>

@@ -98,7 +98,7 @@ def preview_height(folder):
 def write_page(folder, out, name, theme, density, tail=''):
     """Writes a standalone page for one preview, wrapped like check.py does, and returns its path. `tail` goes after the body."""
     src = open(f'{folder}/preview.html').read()
-    style = re.search(r'<style>(.*?)</style>', src, re.S).group(1).replace('body{margin:0;padding:16px}', '')
+    style = re.sub(r'body\s*\{\s*margin:\s*0;\s*padding:\s*16px;?\s*\}', '', re.search(r'<style>(.*?)</style>', src, re.S).group(1))
     body = re.search(r'<body>(.*?)</body>', src, re.S).group(1)
     dens = '' if density == 'default' else f' data-gds-density="{density}"'
     react = ''.join(f'<script src="{os.path.relpath(cached(f"https://cdn.jsdelivr.net/npm/{p}@18.3.1/umd/{p}.production.min.js"), out + "/pages")}"></script>' for p in ('react', 'react-dom'))

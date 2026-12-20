@@ -1,65 +1,413 @@
 <!-- @dsCard group="Templates" height=2520 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>TemplateLanding</title>
-<style>body{margin:0;padding:0}.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px;border-bottom:1px solid var(--gds-line)}.nav .gds-container{display:flex;align-items:center;justify-content:space-between;gap:16px;height:100%}.nav-links{display:flex;align-items:center;gap:24px}.nav-links a{color:var(--gds-ink-muted);text-decoration:none;font-size:14px}.nav-links a:hover{color:var(--gds-ink)}.nav-act{display:flex;gap:8px}.logos{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}.logos>*{padding:24px 16px;text-align:center;color:var(--gds-ink-muted);font:500 15px/20px var(--gds-font-sans);border-right:1px solid var(--gds-line)}.logos>*:last-child{border-right:0}.sechead{display:flex;flex-direction:column;gap:12px;margin-bottom:32px}.gds-h2.big{font-size:28px;line-height:34px;letter-spacing:-0.01em}.ficon{display:grid;place-items:center;width:36px;height:36px;margin-bottom:16px;border:1px solid var(--gds-line-strong)}.plan{display:flex;flex-direction:column;gap:16px}.price{font:600 32px/38px var(--gds-font-sans);letter-spacing:-0.02em}.price small{color:var(--gds-ink-muted);font:400 14px/20px var(--gds-font-sans)}.plan ul{display:flex;flex-direction:column;gap:8px;flex:1;margin:0;padding:0;list-style:none}.plan li{display:flex;align-items:center;gap:8px;font-size:14px}.faq{max-width:760px}.foot{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:32px;padding:48px 0}.foot ul{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}.foot a{color:var(--gds-ink-muted);text-decoration:none;font-size:14px}.foot a:hover{color:var(--gds-ink)}.legal{padding:16px 0;border-top:1px solid var(--gds-line);color:var(--gds-ink-muted);font-size:13px}@media (max-width:640px){.nav-links{display:none}.foot{grid-template-columns:1fr 1fr}.logos>*{border-bottom:1px solid var(--gds-line)}}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    TemplateLanding
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 64px;
+      border-bottom: 1px solid var(--gds-line);
+    }
+
+    .nav .gds-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 100%;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .nav-links a {
+      color: var(--gds-ink-muted);
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .nav-links a:hover {
+      color: var(--gds-ink);
+    }
+
+    .nav-act {
+      display: flex;
+      gap: 8px;
+    }
+
+    .logos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    }
+
+    .logos>* {
+      padding: 24px 16px;
+      text-align: center;
+      color: var(--gds-ink-muted);
+      font: 500 15px/20px var(--gds-font-sans);
+      border-right: 1px solid var(--gds-line);
+    }
+
+    .logos>*:last-child {
+      border-right: 0;
+    }
+
+    .sechead {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .gds-h2.big {
+      font-size: 28px;
+      line-height: 34px;
+      letter-spacing: -0.01em;
+    }
+
+    .ficon {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      margin-bottom: 16px;
+      border: 1px solid var(--gds-line-strong);
+    }
+
+    .plan {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .price {
+      font: 600 32px/38px var(--gds-font-sans);
+      letter-spacing: -0.02em;
+    }
+
+    .price small {
+      color: var(--gds-ink-muted);
+      font: 400 14px/20px var(--gds-font-sans);
+    }
+
+    .plan ul {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .plan li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+    }
+
+    .faq {
+      max-width: 760px;
+    }
+
+    .foot {
+      display: grid;
+      grid-template-columns: 2fr repeat(3, 1fr);
+      gap: 32px;
+      padding: 48px 0;
+    }
+
+    .foot ul {
+      margin: 12px 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .foot a {
+      color: var(--gds-ink-muted);
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .foot a:hover {
+      color: var(--gds-ink);
+    }
+
+    .legal {
+      padding: 16px 0;
+      border-top: 1px solid var(--gds-line);
+      color: var(--gds-ink-muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 640px) {
+
+      .nav-links {
+        display: none;
+      }
+
+      .foot {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .logos>* {
+        border-bottom: 1px solid var(--gds-line);
+      }
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-var feats = [
-  ['bar_chart', 'Live sales view', 'Revenue, orders and refunds update as they happen, with no refresh.'],
-  ['inbox', 'One inbox for orders', 'Pix, boleto and card orders land in the same list with the same statuses.'],
-  ['person', 'Customer history', 'See every order, refund and note for a customer on a single page.'],
-  ['download', 'Clean exports', 'Send a CSV to your accountant in one click, grouped by month.'],
-  ['tune', 'Roles and access', 'Give each person the least access they need, and change it anytime.'],
-  ['info', 'Audit trail', 'Every change records who made it and when, kept for 5 years.']];
-var plans = [
-  {name: 'Starter', price: 'R$ 0', note: 'For trying it out', items: ['1 workspace', '100 orders a month', 'Email support'], cta: 'Start free'},
-  {name: 'Team', price: 'R$ 99', note: 'per month', badge: 'Most popular', items: ['5 workspaces', 'Unlimited orders', 'Roles and access', 'Priority support'], cta: 'Start 14-day trial', primary: true},
-  {name: 'Business', price: 'R$ 349', note: 'per month', items: ['Unlimited workspaces', 'Audit trail', 'SSO and SCIM', 'Dedicated manager'], cta: 'Talk to sales'}];
-var faq = [
-  {value: 'trial', title: 'Do I need a card to start?', content: 'No. The Starter plan is free and the Team trial runs for 14 days without a card.'},
-  {value: 'cancel', title: 'Can I cancel at any time?', content: 'Yes. Cancel from Settings and you keep access until the end of the period you paid for.'},
-  {value: 'nfe', title: 'Do you issue a nota fiscal?', content: 'Yes. A nota fiscal is emailed to the billing contact after each payment.'},
-  {value: 'data', title: 'Where is my data stored?', content: 'In São Paulo, with daily backups kept for 30 days.'}];
-var cols = [['Product', ['Features', 'Pricing', 'Changelog']], ['Company', ['About', 'Careers', 'Contact']], ['Legal', ['Terms', 'Privacy', 'Security']]];
-function c(inner) { return h('div', {className: 'gds-container'}, inner); }
-ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
-  h('header', {className: 'nav'}, c(h(React.Fragment, null,
-    h('strong', null, 'Acme'),
-    h('nav', {className: 'nav-links', 'aria-label': 'Main'}, h('a', {href: '#features'}, 'Features'), h('a', {href: '#pricing'}, 'Pricing'), h('a', {href: '#faq'}, 'FAQ')),
-    h('div', {className: 'nav-act'}, h(G.Button, {variant: 'ghost'}, 'Sign in'), h(G.Button, {variant: 'primary'}, 'Get started'))))),
-  h('main', null,
-    h('section', {className: 'gds-section gds-hero'}, c(h(React.Fragment, null,
-      h('h1', {className: 'gds-display', style: {maxWidth: '16ch'}}, 'Run your store from one quiet screen'),
-      h('p', {className: 'gds-lead'}, 'Acme brings orders, customers and reports together, so a small team can see what needs attention and get on with it.'),
-      h('div', {className: 'gds-hero-actions'}, h(G.Button, {variant: 'primary', size: 'lg'}, 'Start free'), h(G.Button, {size: 'lg'}, 'Book a demo'))))),
-    h('section', {className: 'gds-section', 'aria-label': 'Customers', style: {padding: 0}}, c(h('div', {className: 'logos', style: {borderLeft: '1px solid var(--gds-line)', borderRight: '1px solid var(--gds-line)'}},
-      ['Padaria Estrela', 'Oficina Nova Era', 'Casa do Norte', 'Livraria Ponte', 'Café Aurora'].map(function (n) { return h('div', {key: n}, n); })))),
-    h('section', {className: 'gds-section', id: 'features'}, c(h(React.Fragment, null,
-      h('div', {className: 'sechead'}, h('h2', {className: 'gds-h2 big'}, 'Everything a small store needs'), h('p', {className: 'gds-lead'}, 'Six tools that work the same way, so there is little to learn.')),
-      h('div', {className: 'gds-feature-grid', style: {'--gds-min': '300px'}}, feats.map(function (f) {
-        return h('div', {key: f[1]}, h('span', {className: 'ficon'}, h('span', {className: 'gds-icon', 'aria-hidden': true, style: {fontSize: 20}}, f[0])), h('h3', {className: 'gds-h3'}, f[1]), h('p', {className: 'gds-text gds-muted', style: {marginTop: 4}}, f[2]));
-      }))))),
-    h('section', {className: 'gds-section', id: 'pricing'}, c(h(React.Fragment, null,
-      h('div', {className: 'sechead'}, h('h2', {className: 'gds-h2 big'}, 'Simple pricing'), h('p', {className: 'gds-lead'}, 'Pay for the team, not for every order. Prices include taxes.')),
-      h('div', {className: 'gds-feature-grid', style: {'--gds-min': '240px'}}, plans.map(function (p) {
-        return h('div', {key: p.name, className: 'plan'},
-          h('div', {style: {display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8}}, h('h3', {className: 'gds-h2'}, p.name), p.badge && h(G.Badge, null, p.badge)),
-          h('div', {className: 'price'}, p.price, ' ', h('small', null, p.note)),
-          h('ul', null, p.items.map(function (i) { return h('li', {key: i}, h('span', {className: 'gds-icon', 'aria-hidden': true}, 'check'), i); })),
-          h(G.Button, {variant: p.primary ? 'primary' : 'secondary'}, p.cta));
-      }))))),
-    h('section', {className: 'gds-section', id: 'faq'}, c(h('div', {className: 'faq'},
-      h('h2', {className: 'gds-h2 big', style: {marginBottom: 24}}, 'Questions'),
-      h(G.Accordion, {items: faq, defaultValue: 'trial'}))))),
-  h('footer', null, c(h(React.Fragment, null,
-    h('div', {className: 'foot'},
-      h('div', null, h('strong', null, 'Acme'), h('p', {className: 'gds-text gds-muted', style: {marginTop: 8, maxWidth: '28ch'}}, 'Orders, customers and reports for small stores.')),
-      cols.map(function (col) { return h('div', {key: col[0]}, h('div', {className: 'gds-label'}, col[0]), h('ul', null, col[1].map(function (l) { return h('li', {key: l}, h('a', {href: '#'}, l)); }))); })),
-    h('div', {className: 'legal'}, '2026 Acme Ltda. CNPJ 12.345.678/0001-90.'))))));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+    const feats = [
+      ['bar_chart', 'Live sales view', 'Revenue, orders and refunds update as they happen, with no refresh.'],
+      ['inbox', 'One inbox for orders', 'Pix, boleto and card orders land in the same list with the same statuses.'],
+      ['person', 'Customer history', 'See every order, refund and note for a customer on a single page.'],
+      ['download', 'Clean exports', 'Send a CSV to your accountant in one click, grouped by month.'],
+      ['tune', 'Roles and access', 'Give each person the least access they need, and change it anytime.'],
+      ['info', 'Audit trail', 'Every change records who made it and when, kept for 5 years.']
+    ]
+    const plans = [
+      {
+        name: 'Starter',
+        price: 'R$ 0',
+        note: 'For trying it out',
+        items: ['1 workspace', '100 orders a month', 'Email support'],
+        cta: 'Start free'
+      },
+      {
+        name: 'Team',
+        price: 'R$ 99',
+        note: 'per month',
+        badge: 'Most popular',
+        items: ['5 workspaces', 'Unlimited orders', 'Roles and access', 'Priority support'],
+        cta: 'Start 14-day trial',
+        primary: true
+      },
+      {
+        name: 'Business',
+        price: 'R$ 349',
+        note: 'per month',
+        items: ['Unlimited workspaces', 'Audit trail', 'SSO and SCIM', 'Dedicated manager'],
+        cta: 'Talk to sales'
+      }
+    ]
+    const faq = [
+      {
+        value: 'trial',
+        title: 'Do I need a card to start?',
+        content: 'No. The Starter plan is free and the Team trial runs for 14 days without a card.'
+      },
+      {
+        value: 'cancel',
+        title: 'Can I cancel at any time?',
+        content: 'Yes. Cancel from Settings and you keep access until the end of the period you paid for.'
+      },
+      {
+        value: 'nfe',
+        title: 'Do you issue a nota fiscal?',
+        content: 'Yes. A nota fiscal is emailed to the billing contact after each payment.'
+      },
+      {
+        value: 'data',
+        title: 'Where is my data stored?',
+        content: 'In São Paulo, with daily backups kept for 30 days.'
+      }
+    ]
+    const cols = [
+      ['Product', ['Features', 'Pricing', 'Changelog']],
+      ['Company', ['About', 'Careers', 'Contact']],
+      ['Legal', ['Terms', 'Privacy', 'Security']]
+    ]
+
+    function c(inner) {
+      return h('div', { className: 'gds-container' }, inner)
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      h(React.Fragment, null,
+        h('header', { className: 'nav' },
+          c(
+            h(React.Fragment, null,
+              h('strong', null, 'Acme'),
+              h('nav', {
+                className: 'nav-links',
+                'aria-label': 'Main'
+              },
+                h('a', { href: '#features' }, 'Features'),
+                h('a', { href: '#pricing' }, 'Pricing'),
+                h('a', { href: '#faq' }, 'FAQ')
+              ),
+              h('div', { className: 'nav-act' },
+                h(G.Button, { variant: 'ghost' }, 'Sign in'),
+                h(G.Button, { variant: 'primary' }, 'Get started')
+              )
+            )
+          )
+        ),
+        h('main', null,
+          h('section', { className: 'gds-section gds-hero' },
+            c(
+              h(React.Fragment, null,
+                h('h1', {
+                  className: 'gds-display',
+                  style: { maxWidth: '16ch' }
+                },
+                  'Run your store from one quiet screen'
+                ),
+                h('p', { className: 'gds-lead' },
+                  'Acme brings orders, customers and reports together, so a small team can see what needs attention and get on with it.'
+                ),
+                h('div', { className: 'gds-hero-actions' },
+                  h(G.Button, { variant: 'primary', size: 'lg' }, 'Start free'),
+                  h(G.Button, { size: 'lg' }, 'Book a demo')
+                )
+              )
+            )
+          ),
+          h('section', {
+            className: 'gds-section',
+            'aria-label': 'Customers',
+            style: { padding: 0 }
+          },
+            c(
+              h('div', {
+                className: 'logos',
+                style: { borderLeft: '1px solid var(--gds-line)', borderRight: '1px solid var(--gds-line)' }
+              },
+                ['Padaria Estrela', 'Oficina Nova Era', 'Casa do Norte', 'Livraria Ponte', 'Café Aurora'].map((n) =>
+                  h('div', { key: n }, n)
+                )
+              )
+            )
+          ),
+          h('section', {
+            className: 'gds-section',
+            id: 'features'
+          },
+            c(
+              h(React.Fragment, null,
+                h('div', { className: 'sechead' },
+                  h('h2', { className: 'gds-h2 big' }, 'Everything a small store needs'),
+                  h('p', { className: 'gds-lead' }, 'Six tools that work the same way, so there is little to learn.')
+                ),
+                h('div', {
+                  className: 'gds-feature-grid',
+                  style: { '--gds-min': '300px' }
+                },
+                  feats.map((f) =>
+                    h('div', { key: f[1] },
+                      h('span', { className: 'ficon' },
+                        h('span', { className: 'gds-icon', 'aria-hidden': true, style: { fontSize: 20 } }, f[0])
+                      ),
+                      h('h3', { className: 'gds-h3' }, f[1]),
+                      h('p', { className: 'gds-text gds-muted', style: { marginTop: 4 } }, f[2])
+                    )
+                  )
+                )
+              )
+            )
+          ),
+          h('section', {
+            className: 'gds-section',
+            id: 'pricing'
+          },
+            c(
+              h(React.Fragment, null,
+                h('div', { className: 'sechead' },
+                  h('h2', { className: 'gds-h2 big' }, 'Simple pricing'),
+                  h('p', { className: 'gds-lead' }, 'Pay for the team, not for every order. Prices include taxes.')
+                ),
+                h('div', {
+                  className: 'gds-feature-grid',
+                  style: { '--gds-min': '240px' }
+                },
+                  plans.map((p) =>
+                    h('div', {
+                      key: p.name,
+                      className: 'plan'
+                    },
+                      h('div', {
+                        style: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }
+                      },
+                        h('h3', { className: 'gds-h2' }, p.name),
+                        p.badge && h(G.Badge, null, p.badge)
+                      ),
+                      h('div', { className: 'price' }, p.price, ' ', h('small', null, p.note)),
+                      h('ul', null,
+                        p.items.map((i) =>
+                          h('li', { key: i }, h('span', { className: 'gds-icon', 'aria-hidden': true }, 'check'), i)
+                        )
+                      ),
+                      h(G.Button, { variant: p.primary ? 'primary' : 'secondary' }, p.cta)
+                    )
+                  )
+                )
+              )
+            )
+          ),
+          h('section', {
+            className: 'gds-section',
+            id: 'faq'
+          },
+            c(
+              h('div', { className: 'faq' },
+                h('h2', { className: 'gds-h2 big', style: { marginBottom: 24 } }, 'Questions'),
+                h(G.Accordion, { items: faq, defaultValue: 'trial' })
+              )
+            )
+          )
+        ),
+        h('footer', null,
+          c(
+            h(React.Fragment, null,
+              h('div', { className: 'foot' },
+                h('div', null,
+                  h('strong', null, 'Acme'),
+                  h('p', {
+                    className: 'gds-text gds-muted',
+                    style: { marginTop: 8, maxWidth: '28ch' }
+                  },
+                    'Orders, customers and reports for small stores.'
+                  )
+                ),
+                cols.map((col) =>
+                  h('div', { key: col[0] },
+                    h('div', { className: 'gds-label' }, col[0]),
+                    h('ul', null, col[1].map((l) => h('li', { key: l }, h('a', { href: '#' }, l))))
+                  )
+                )
+              ),
+              h('div', { className: 'legal' }, '2026 Acme Ltda. CNPJ 12.345.678/0001-90.')
+            )
+          )
+        )
+      )
+    )
+  </script>
 </body>
+
 </html>

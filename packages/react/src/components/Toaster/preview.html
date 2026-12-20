@@ -1,20 +1,69 @@
 <!-- @dsCard group="Feedback" height=200 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>Toaster</title>
-<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:900px}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    Toaster
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .row+.row {
+      margin-top: 12px;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 900px;
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-ReactDOM.createRoot(document.getElementById('root')).render(h(function Demo() {
-  React.useEffect(function () {
-    G.toast({title: 'Invoice sent', description: 'Acme Ltda will get it by email.', tone: 'success', duration: Infinity});
-    G.toast({title: 'Project archived', action: {label: 'Undo', onClick: function () {}}, duration: Infinity});
-  }, []);
-  return h('div', {className: 'row'}, h(G.Button, {onClick: function () { G.toast('Saved'); }}, 'Show toast'), h(G.Toaster));
-}));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      h(function Demo() {
+        React.useEffect(() => {
+          G.toast({
+            title: 'Invoice sent',
+            description: 'Acme Ltda will get it by email.',
+            tone: 'success',
+            duration: Infinity
+          })
+          G.toast({ title: 'Project archived', action: { label: 'Undo', onClick: function () {} }, duration: Infinity })
+        }, [])
+
+        return h('div', { className: 'row' },
+          h(G.Button, {
+            onClick: function () {
+              G.toast('Saved')
+            }
+          },
+            'Show toast'
+          ),
+          h(G.Toaster)
+        )
+      })
+    )
+  </script>
 </body>
+
 </html>

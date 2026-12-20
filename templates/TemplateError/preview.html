@@ -1,58 +1,367 @@
 <!-- @dsCard group="Templates" height=680 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>TemplateError</title>
-<style>body{margin:0;padding:0}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;height:56px;padding:0 24px;border-bottom:1px solid var(--gds-line)}.page{display:flex;flex-direction:column;align-items:center;gap:24px;padding:32px 16px}.panel{width:100%;max-width:560px;border:1px solid var(--gds-line);background:var(--gds-bg)}.body{display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding:32px 24px 24px}.mark{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--gds-line-strong)}.code{font:500 13px/16px var(--gds-font-mono);color:var(--gds-ink-muted)}.body .gds-h1{margin:0}.body>.gds-alert,.body>.gds-datalist{align-self:stretch}.row{display:flex;flex-wrap:wrap;gap:8px}.search{display:flex;width:100%}.search .gds-group{flex:1;min-width:0}.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;border:1px solid var(--gds-line)}.links a{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;color:var(--gds-ink);text-decoration:none;font-size:14px;border-bottom:1px solid var(--gds-line)}.links a:nth-child(odd){border-right:1px solid var(--gds-line)}.links a:nth-last-child(-n+2){border-bottom:0}.links a:hover{background:var(--gds-surface-hover)}.links a:focus-visible{outline:2px solid var(--gds-focus);outline-offset:-2px}.links .gds-icon{font-size:16px;color:var(--gds-ink-muted)}.eid{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;padding:8px 8px 8px 16px;border:1px solid var(--gds-line);background:var(--gds-surface)}.eid-l{display:flex;align-items:baseline;gap:12px;min-width:0}.eid code{font:400 14px/20px var(--gds-font-mono);white-space:nowrap}.copied{min-height:18px;font-size:13px;color:var(--gds-ink-muted)}.when{font:500 20px/28px var(--gds-font-mono);white-space:nowrap}.foot{padding:16px 24px;border-top:1px solid var(--gds-line);background:var(--gds-surface);font-size:14px;color:var(--gds-ink-muted)}@media (max-width:520px){.links{grid-template-columns:minmax(0,1fr)}.links a:nth-child(odd){border-right:0}.links a:nth-last-child(2){border-bottom:1px solid var(--gds-line)}}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    TemplateError
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 56px;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--gds-line);
+    }
+
+    .page {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      padding: 32px 16px;
+    }
+
+    .panel {
+      width: 100%;
+      max-width: 560px;
+      border: 1px solid var(--gds-line);
+      background: var(--gds-bg);
+    }
+
+    .body {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 32px 24px 24px;
+    }
+
+    .mark {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--gds-line-strong);
+    }
+
+    .code {
+      font: 500 13px/16px var(--gds-font-mono);
+      color: var(--gds-ink-muted);
+    }
+
+    .body .gds-h1 {
+      margin: 0;
+    }
+
+    .body>.gds-alert,
+    .body>.gds-datalist {
+      align-self: stretch;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .search {
+      display: flex;
+      width: 100%;
+    }
+
+    .search .gds-group {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .links {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: 100%;
+      border: 1px solid var(--gds-line);
+    }
+
+    .links a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 16px;
+      color: var(--gds-ink);
+      text-decoration: none;
+      font-size: 14px;
+      border-bottom: 1px solid var(--gds-line);
+    }
+
+    .links a:nth-child(odd) {
+      border-right: 1px solid var(--gds-line);
+    }
+
+    .links a:nth-last-child(-n+2) {
+      border-bottom: 0;
+    }
+
+    .links a:hover {
+      background: var(--gds-surface-hover);
+    }
+
+    .links a:focus-visible {
+      outline: 2px solid var(--gds-focus);
+      outline-offset: -2px;
+    }
+
+    .links .gds-icon {
+      font-size: 16px;
+      color: var(--gds-ink-muted);
+    }
+
+    .eid {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px 8px 8px 16px;
+      border: 1px solid var(--gds-line);
+      background: var(--gds-surface);
+    }
+
+    .eid-l {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .eid code {
+      font: 400 14px/20px var(--gds-font-mono);
+      white-space: nowrap;
+    }
+
+    .copied {
+      min-height: 18px;
+      font-size: 13px;
+      color: var(--gds-ink-muted);
+    }
+
+    .when {
+      font: 500 20px/28px var(--gds-font-mono);
+      white-space: nowrap;
+    }
+
+    .foot {
+      padding: 16px 24px;
+      border-top: 1px solid var(--gds-line);
+      background: var(--gds-surface);
+      font-size: 14px;
+      color: var(--gds-ink-muted);
+    }
+
+    @media (max-width: 520px) {
+
+      .links {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .links a:nth-child(odd) {
+        border-right: 0;
+      }
+
+      .links a:nth-last-child(2) {
+        border-bottom: 1px solid var(--gds-line);
+      }
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement, useState = React.useState;
-var errorId = 'err_8f3a91c2d7e4';
-var items = [{value: '404', label: '404'}, {value: '500', label: '500'}, {value: 'manutencao', label: 'Manutenção'}];
-function Icon(name) { return h('span', {className: 'gds-icon', 'aria-hidden': true, style: {fontSize: 20}}, name); }
-function Head(icon, code, title, text) {
-  return h(React.Fragment, null, h('span', {className: 'mark'}, Icon(icon)), h('div', null, h('div', {className: 'code'}, code), h('h1', {className: 'gds-h1', style: {marginTop: 4}}, title), h('p', {className: 'gds-text gds-muted', style: {marginTop: 8}}, text)));
-}
-function NotFound() {
-  var q = useState(''), query = q[0], setQuery = q[1];
-  var links = [['Painel', 'home'], ['Pedidos', 'description'], ['Clientes', 'person'], ['Central de ajuda', 'help']];
-  return h('div', {className: 'body'},
-    Head('search', 'Erro 404', 'Página não encontrada', 'O endereço pode ter mudado ou a página foi removida. Busque pelo que você procura ou siga por um destes links.'),
-    h('form', {className: 'search', role: 'search', onSubmit: function (e) { e.preventDefault(); }},
-      h(G.Group, {label: 'Buscar no Acme'}, h(G.Input, {'aria-label': 'Buscar no Acme', placeholder: 'Buscar pedidos, clientes e ajuda', value: query, onChange: function (e) { setQuery(e.target.value); }}), h(G.Button, {type: 'submit', variant: 'primary'}, 'Buscar'))),
-    h('nav', {className: 'links', 'aria-label': 'Links úteis'}, links.map(function (l) { return h('a', {key: l[0], href: '#'}, l[0], Icon(l[1])); })));
-}
-function ServerError() {
-  var s = useState(false), copied = s[0], setCopied = s[1];
-  function copy() {
-    try { navigator.clipboard.writeText(errorId); } catch (e) {}
-    setCopied(true); setTimeout(function () { setCopied(false); }, 2000);
-  }
-  return h('div', {className: 'body'},
-    Head('error', 'Erro 500', 'Algo deu errado', 'Não foi possível concluir o que você pediu e nada foi cobrado ou alterado. Tente de novo em instantes.'),
-    h('div', {className: 'row'}, h(G.Button, {variant: 'primary', icon: 'refresh'}, 'Tentar novamente'), h(G.Button, null, 'Voltar ao painel')),
-    h('div', {style: {width: '100%'}},
-      h('div', {className: 'eid'}, h('div', {className: 'eid-l'}, h('span', {className: 'gds-text gds-muted', style: {whiteSpace: 'nowrap'}}, 'ID do erro'), h('code', null, errorId)), h(G.IconButton, {icon: 'content_copy', 'aria-label': 'Copiar ID do erro', onClick: copy})),
-      h('div', {className: 'copied', role: 'status', style: {marginTop: 8}}, copied ? 'ID copiado.' : ' ')),
-    h('p', {className: 'gds-text gds-muted'}, 'Se o problema continuar, envie esse ID ao suporte para agilizar o atendimento.'));
-}
-function Maintenance() {
-  return h('div', {className: 'body'},
-    Head('schedule', 'Manutenção programada', 'Voltamos em breve', 'Estamos atualizando o Acme para deixá-lo mais rápido. Seus dados estão seguros e nenhum pedido será perdido.'),
-    h(G.Alert, {tone: 'info'}, h(G.Alert.Title, null, 'Previsão de retorno'), h(G.Alert.Content, null, h('span', {className: 'when'}, 'Hoje, 14:30'), ' (horário de Brasília)')),
-    h(G.DataList, {items: [{label: 'Início', value: h('span', {className: 'gds-mono'}, '13:00')}, {label: 'Duração prevista', value: h('span', {className: 'gds-mono'}, '1h30')}]}),
-    h('div', {className: 'row'}, h(G.Button, {icon: 'refresh'}, 'Verificar de novo'), h(G.Button, {variant: 'ghost'}, 'Ver status do serviço')));
-}
-function App() {
-  var s = useState('500'), view = s[0], setView = s[1];
-  return h('div', null,
-    h('header', {className: 'top'}, h('strong', null, 'Acme'), h(G.SegmentedControl, {label: 'Estado da página', items: items, value: view, onValueChange: setView})),
-    h('main', {className: 'page'},
-      h('div', {className: 'panel'}, view === '404' ? h(NotFound) : view === '500' ? h(ServerError) : h(Maintenance),
-        h('div', {className: 'foot'}, 'Precisa de ajuda? ', h('a', {href: '#', className: 'gds-link'}, 'Fale com o suporte')))));
-}
-ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, {locale: 'pt-BR', strings: G.strings.ptBR}, h(App)));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+    const useState = React.useState
+    const errorId = 'err_8f3a91c2d7e4'
+    const items = [
+      {
+        value: '404',
+        label: '404'
+      },
+      {
+        value: '500',
+        label: '500'
+      },
+      {
+        value: 'manutencao',
+        label: 'Manutenção'
+      }
+    ]
+
+    function Icon(name) {
+      return h('span', { className: 'gds-icon', 'aria-hidden': true, style: { fontSize: 20 } }, name)
+    }
+
+    function Head(icon, code, title, text) {
+      return h(React.Fragment, null,
+        h('span', { className: 'mark' }, Icon(icon)),
+        h('div', null,
+          h('div', { className: 'code' }, code),
+          h('h1', { className: 'gds-h1', style: { marginTop: 4 } }, title),
+          h('p', { className: 'gds-text gds-muted', style: { marginTop: 8 } }, text)
+        )
+      )
+    }
+
+    function NotFound() {
+      const q = useState('')
+      const query = q[0]
+      const setQuery = q[1]
+      const links = [
+        ['Painel', 'home'],
+        ['Pedidos', 'description'],
+        ['Clientes', 'person'],
+        ['Central de ajuda', 'help']
+      ]
+
+      return h('div', { className: 'body' },
+        Head(
+          'search',
+          'Erro 404',
+          'Página não encontrada',
+          'O endereço pode ter mudado ou a página foi removida. Busque pelo que você procura ou siga por um destes links.'
+        ),
+        h('form', {
+          className: 'search',
+          role: 'search',
+          onSubmit: function (e) {
+            e.preventDefault()
+          }
+        },
+          h(G.Group, { label: 'Buscar no Acme' },
+            h(G.Input, {
+              'aria-label': 'Buscar no Acme',
+              placeholder: 'Buscar pedidos, clientes e ajuda',
+              value: query,
+              onChange: function (e) {
+                setQuery(e.target.value)
+              }
+            }),
+            h(G.Button, { type: 'submit', variant: 'primary' }, 'Buscar')
+          )
+        ),
+        h('nav', {
+          className: 'links',
+          'aria-label': 'Links úteis'
+        },
+          links.map((l) => h('a', { key: l[0], href: '#' }, l[0], Icon(l[1])))
+        )
+      )
+    }
+
+    function ServerError() {
+      const s = useState(false)
+      const copied = s[0]
+      const setCopied = s[1]
+
+      function copy() {
+        try {
+          navigator.clipboard.writeText(errorId)
+        } catch (e) {}
+
+        setCopied(true)
+        setTimeout(() => {
+          setCopied(false)
+        }, 2000)
+      }
+
+      return h('div', { className: 'body' },
+        Head(
+          'error',
+          'Erro 500',
+          'Algo deu errado',
+          'Não foi possível concluir o que você pediu e nada foi cobrado ou alterado. Tente de novo em instantes.'
+        ),
+        h('div', { className: 'row' },
+          h(G.Button, { variant: 'primary', icon: 'refresh' }, 'Tentar novamente'),
+          h(G.Button, null, 'Voltar ao painel')
+        ),
+        h('div', { style: { width: '100%' } },
+          h('div', { className: 'eid' },
+            h('div', { className: 'eid-l' },
+              h('span', { className: 'gds-text gds-muted', style: { whiteSpace: 'nowrap' } }, 'ID do erro'),
+              h('code', null, errorId)
+            ),
+            h(G.IconButton, { icon: 'content_copy', 'aria-label': 'Copiar ID do erro', onClick: copy })
+          ),
+          h('div', { className: 'copied', role: 'status', style: { marginTop: 8 } }, copied ? 'ID copiado.' : ' ')
+        ),
+        h('p', { className: 'gds-text gds-muted' },
+          'Se o problema continuar, envie esse ID ao suporte para agilizar o atendimento.'
+        )
+      )
+    }
+
+    function Maintenance() {
+      return h('div', { className: 'body' },
+        Head(
+          'schedule',
+          'Manutenção programada',
+          'Voltamos em breve',
+          'Estamos atualizando o Acme para deixá-lo mais rápido. Seus dados estão seguros e nenhum pedido será perdido.'
+        ),
+        h(G.Alert, { tone: 'info' },
+          h(G.Alert.Title, null, 'Previsão de retorno'),
+          h(G.Alert.Content, null, h('span', { className: 'when' }, 'Hoje, 14:30'), ' (horário de Brasília)')
+        ),
+        h(G.DataList, {
+          items: [
+            { label: 'Início', value: h('span', { className: 'gds-mono' }, '13:00') },
+            { label: 'Duração prevista', value: h('span', { className: 'gds-mono' }, '1h30') }
+          ]
+        }),
+        h('div', { className: 'row' },
+          h(G.Button, { icon: 'refresh' }, 'Verificar de novo'),
+          h(G.Button, { variant: 'ghost' }, 'Ver status do serviço')
+        )
+      )
+    }
+
+    function App() {
+      const s = useState('500')
+      const view = s[0]
+      const setView = s[1]
+
+      return h('div', null,
+        h('header', { className: 'top' },
+          h('strong', null, 'Acme'),
+          h(G.SegmentedControl, { label: 'Estado da página', items: items, value: view, onValueChange: setView })
+        ),
+        h('main', { className: 'page' },
+          h('div', { className: 'panel' },
+            view === '404' ? h(NotFound) : view === '500' ? h(ServerError) : h(Maintenance),
+            h('div', { className: 'foot' },
+              'Precisa de ajuda? ',
+              h('a', { href: '#', className: 'gds-link' }, 'Fale com o suporte')
+            )
+          )
+        )
+      )
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      h(G.GridProvider, { locale: 'pt-BR', strings: G.strings.ptBR }, h(App))
+    )
+  </script>
 </body>
+
 </html>

@@ -1,55 +1,158 @@
 <!-- @dsCard group="Audio" height=250 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>Meter</title>
-<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}.row+.row{margin-top:24px}.cap{color:var(--gds-ink-muted);font:400 12px/16px var(--gds-font-sans);margin-bottom:8px}.cap+.gds-meter,.cap+.gds-meter-wrap{display:flex}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    Meter
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      align-items: flex-start;
+    }
+
+    .row+.row {
+      margin-top: 24px;
+    }
+
+    .cap {
+      color: var(--gds-ink-muted);
+      font: 400 12px/16px var(--gds-font-sans);
+      margin-bottom: 8px;
+    }
+
+    .cap+.gds-meter,
+    .cap+.gds-meter-wrap {
+      display: flex;
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-function useLevels(n, speed) {
-  var s = React.useState(function () {
-    var out = new Array(n).fill(-60);
-    return window.__GRID_STILL ? out.map(function (_, i) { return -22 + 12 * Math.sin(1 + i * 1.3); }) : out;
-  }), v = s[0], set = s[1];
-  React.useEffect(function () {
-    if (window.__GRID_STILL) return;
-    var t0 = performance.now(), id = 0, seen = false;
-    function step() {
-      var t = (performance.now() - t0) / 1000;
-      set(v.map(function (_, i) {
-        var base = -22 + 14 * Math.sin(t * speed * (1 + i * 0.37) + i) + 6 * Math.sin(t * speed * 3.1 + i * 2);
-        var burst = Math.sin(t * 0.9 + i * 1.7) > 0.92 ? 12 : 0;
-        return Math.max(-60, Math.min(0, base + burst + (Math.random() - 0.5) * 5));
-      }));
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+
+    function useLevels(n, speed) {
+      const s = React.useState(() => {
+        const out = new Array(n).fill(-60)
+
+        return window.__GRID_STILL ? out.map((_, i) => -22 + 12 * Math.sin(1 + i * 1.3)) : out
+      })
+      const v = s[0]
+      const set = s[1]
+
+      React.useEffect(() => {
+        if (window.__GRID_STILL) {
+          return
+        }
+
+        const t0 = performance.now()
+        let id = 0
+        let seen = false
+
+        function step() {
+          const t = (performance.now() - t0) / 1000
+
+          set(
+            v.map((_, i) => {
+              const base = -22 + 14 * Math.sin(t * speed * (1 + i * 0.37) + i) + 6 * Math.sin(t * speed * 3.1 + i * 2)
+              const burst = Math.sin(t * 0.9 + i * 1.7) > 0.92 ? 12 : 0
+
+              return Math.max(-60, Math.min(0, base + burst + (Math.random() - 0.5) * 5))
+            })
+          )
+        }
+        // Animate only while the card is on screen, so a page of previews stays light.
+        function sync() {
+          const on = seen && !document.hidden
+
+          if (on && !id) {
+            id = setInterval(step, 80)
+          }
+
+          if (!on && id) {
+            clearInterval(id)
+            id = 0
+          }
+        }
+
+        const io = new IntersectionObserver((e) => {
+          seen = e[0].isIntersecting
+          sync()
+        })
+
+        io.observe(document.body)
+        document.addEventListener('visibilitychange', sync)
+
+        return function () {
+          io.disconnect()
+          document.removeEventListener('visibilitychange', sync)
+          clearInterval(id)
+        }
+      }, [])
+
+      return v
     }
-    // Animate only while the card is on screen, so a page of previews stays light.
-    function sync() {
-      var on = seen && !document.hidden;
-      if (on && !id) id = setInterval(step, 80);
-      if (!on && id) { clearInterval(id); id = 0; }
+
+    function Demo() {
+      const l = useLevels(7, 1.3)
+
+      return h('div', { className: 'row' },
+        h('div', null, h('div', { className: 'cap' }, 'Mono'), h(G.Meter, { value: l[0], label: 'Mic level' })),
+        h('div', null,
+          h('div', { className: 'cap' }, 'Stereo'),
+          h(G.Meter, { value: [l[1], l[2]], labels: true, label: 'Master level' })
+        ),
+        h('div', null,
+          h('div', { className: 'cap' }, 'Linear 0..1'),
+          h(G.Meter, { unit: 'linear', value: (l[3] + 60) / 60, segments: 16, length: 120, label: 'Input' })
+        ),
+        h('div', null,
+          h('div', { className: 'cap' }, 'Tick + clip'),
+          h(G.Meter, {
+            value: [l[6] + 14, l[1] + 10],
+            labels: true,
+            peakStyle: 'tick',
+            clip: true,
+            label: 'Tambourine level'
+          })
+        ),
+        h('div', { style: { display: 'flex', flexDirection: 'column', gap: 16 } },
+          h('div', null,
+            h('div', { className: 'cap' }, 'Horizontal mono'),
+            h(G.Meter, { orientation: 'horizontal', value: l[4], label: 'System level' })
+          ),
+          h('div', null,
+            h('div', { className: 'cap' }, 'Horizontal stereo'),
+            h(G.Meter, {
+              orientation: 'horizontal',
+              value: [l[5], l[2]],
+              labels: true,
+              thickness: 8,
+              label: 'Music level'
+            })
+          ),
+          h('div', null,
+            h('div', { className: 'cap' }, 'Static, no peak'),
+            h(G.Meter, { orientation: 'horizontal', value: -6, peak: false, length: 120, label: 'Voice level' })
+          )
+        )
+      )
     }
-    var io = new IntersectionObserver(function (e) { seen = e[0].isIntersecting; sync(); });
-    io.observe(document.body);
-    document.addEventListener('visibilitychange', sync);
-    return function () { io.disconnect(); document.removeEventListener('visibilitychange', sync); clearInterval(id); };
-  }, []);
-  return v;
-}
-function Demo() {
-  var l = useLevels(7, 1.3);
-  return h('div', {className: 'row'},
-    h('div', null, h('div', {className: 'cap'}, 'Mono'), h(G.Meter, {value: l[0], label: 'Mic level'})),
-    h('div', null, h('div', {className: 'cap'}, 'Stereo'), h(G.Meter, {value: [l[1], l[2]], labels: true, label: 'Master level'})),
-    h('div', null, h('div', {className: 'cap'}, 'Linear 0..1'), h(G.Meter, {unit: 'linear', value: (l[3] + 60) / 60, segments: 16, length: 120, label: 'Input'})),
-    h('div', null, h('div', {className: 'cap'}, 'Tick + clip'), h(G.Meter, {value: [l[6] + 14, l[1] + 10], labels: true, peakStyle: 'tick', clip: true, label: 'Tambourine level'})),
-    h('div', {style: {display: 'flex', flexDirection: 'column', gap: 16}},
-      h('div', null, h('div', {className: 'cap'}, 'Horizontal mono'), h(G.Meter, {orientation: 'horizontal', value: l[4], label: 'System level'})),
-      h('div', null, h('div', {className: 'cap'}, 'Horizontal stereo'), h(G.Meter, {orientation: 'horizontal', value: [l[5], l[2]], labels: true, thickness: 8, label: 'Music level'})),
-      h('div', null, h('div', {className: 'cap'}, 'Static, no peak'), h(G.Meter, {orientation: 'horizontal', value: -6, peak: false, length: 120, label: 'Voice level'}))));
-}
-ReactDOM.createRoot(document.getElementById('root')).render(h(Demo));
-</script>
+
+    ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+  </script>
 </body>
+
 </html>

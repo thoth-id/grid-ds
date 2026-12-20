@@ -1,19 +1,102 @@
 <!-- @dsCard group="Data" height=360 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>Stat</title>
-<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:900px}.kpi{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:900px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    Stat
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .row+.row {
+      margin-top: 12px;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 900px;
+    }
+
+    .kpi {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    @media (max-width: 900px) {
+
+      .kpi {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-var spark = function (data, label) { return G.Sparkline ? h(G.Sparkline, {data: data, label: label}) : null; };
-ReactDOM.createRoot(document.getElementById('root')).render(h(G.GridProvider, null, h(G.CardGrid, {className: 'kpi', minWidth: 160},
-  h(G.Stat, {label: 'Revenue', value: 'R$ 248,310', delta: '+12.4%', trend: 'up', caption: 'vs. last 30 days', sparkline: spark([6.1, 6.8, 6.4, 7.2, 7.9, 7.5, 8.3, 8.1, 8.9, 9.4], 'Revenue')}),
-  h(G.Stat, {label: 'Orders', value: '1,482', delta: '+3.1%', trend: 'up', caption: 'vs. last 30 days', sparkline: spark([41, 44, 39, 47, 45, 48, 46, 50, 49, 52], 'Orders')}),
-  h(G.Stat, {label: 'Refund rate', value: '2.3%', delta: '+0.2 p.p.', trend: 'up', good: 'down', caption: 'vs. last 30 days', sparkline: spark([2.0, 2.1, 2.1, 2.2, 2.1, 2.3, 2.2, 2.4, 2.2, 2.3], 'Refund rate')}),
-  h(G.Stat, {label: 'Delivery time', value: '3.2 days', delta: '-0.4 day', trend: 'down', good: 'down', caption: 'best of the series', sparkline: spark([4.1, 3.9, 3.8, 3.6, 3.7, 3.5, 3.4, 3.5, 3.3, 3.2], 'Delivery time')}))));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+    const spark = function (data, label) {
+      return G.Sparkline ? h(G.Sparkline, { data: data, label: label }) : null
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      h(G.GridProvider, null,
+        h(G.CardGrid, {
+          className: 'kpi',
+          minWidth: 160
+        },
+          h(G.Stat, {
+            label: 'Revenue',
+            value: 'R$ 248,310',
+            delta: '+12.4%',
+            trend: 'up',
+            caption: 'vs. last 30 days',
+            sparkline: spark([6.1, 6.8, 6.4, 7.2, 7.9, 7.5, 8.3, 8.1, 8.9, 9.4], 'Revenue')
+          }),
+          h(G.Stat, {
+            label: 'Orders',
+            value: '1,482',
+            delta: '+3.1%',
+            trend: 'up',
+            caption: 'vs. last 30 days',
+            sparkline: spark([41, 44, 39, 47, 45, 48, 46, 50, 49, 52], 'Orders')
+          }),
+          h(G.Stat, {
+            label: 'Refund rate',
+            value: '2.3%',
+            delta: '+0.2 p.p.',
+            trend: 'up',
+            good: 'down',
+            caption: 'vs. last 30 days',
+            sparkline: spark([2.0, 2.1, 2.1, 2.2, 2.1, 2.3, 2.2, 2.4, 2.2, 2.3], 'Refund rate')
+          }),
+          h(G.Stat, {
+            label: 'Delivery time',
+            value: '3.2 days',
+            delta: '-0.4 day',
+            trend: 'down',
+            good: 'down',
+            caption: 'best of the series',
+            sparkline: spark([4.1, 3.9, 3.8, 3.6, 3.7, 3.5, 3.4, 3.5, 3.3, 3.2], 'Delivery time')
+          })
+        )
+      )
+    )
+  </script>
 </body>
+
 </html>

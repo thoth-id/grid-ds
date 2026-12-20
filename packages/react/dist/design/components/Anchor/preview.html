@@ -1,28 +1,136 @@
 <!-- @dsCard group="Overlays" height=300 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>Anchor</title>
-<style>body{margin:0;padding:16px;min-height:100vh;box-sizing:border-box;display:flex;flex-direction:column}#root{display:flex;flex:1;flex-direction:column}.row{display:flex;gap:12px;align-items:center}.end{margin:auto -16px 0 auto}.swatches{display:grid;grid-template-columns:repeat(4,28px);gap:4px;padding:8px;border:1px solid var(--gds-line-strong);background:var(--gds-bg)}.swatch{box-sizing:border-box;width:28px;height:28px;padding:0;border:1px solid var(--gds-line-strong);cursor:pointer}.swatch:focus-visible{outline:2px solid var(--gds-focus);outline-offset:1px}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    Anchor
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+      min-height: 100vh;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #root {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .end {
+      margin: auto -16px 0 auto;
+    }
+
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(4, 28px);
+      gap: 4px;
+      padding: 8px;
+      border: 1px solid var(--gds-line-strong);
+      background: var(--gds-bg);
+    }
+
+    .swatch {
+      box-sizing: border-box;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: 1px solid var(--gds-line-strong);
+      cursor: pointer;
+    }
+
+    .swatch:focus-visible {
+      outline: 2px solid var(--gds-focus);
+      outline-offset: 1px;
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-var tones = ['--gds-bg', '--gds-surface', '--gds-surface-hover', '--gds-line-strong', '--gds-ink-subtle', '--gds-ink-muted', '--gds-ink', '--gds-primary'];
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+    const tones = [
+      '--gds-bg',
+      '--gds-surface',
+      '--gds-surface-hover',
+      '--gds-line-strong',
+      '--gds-ink-subtle',
+      '--gds-ink-muted',
+      '--gds-ink',
+      '--gds-primary'
+    ]
 
-function Picker(props) {
-  var picked = React.useState('--gds-surface'), tone = picked[0], setTone = picked[1];
-  return h(G.Anchor, {defaultOpen: props.defaultOpen, offset: 8},
-    h(G.Anchor.Trigger, null, h(G.Button, {id: props.id}, h('span', {className: 'swatch', style: {display: 'inline-block', width: 12, height: 12, marginRight: 8, verticalAlign: '-1px', background: 'var(' + tone + ')'}}), props.label)),
-    h(G.Anchor.Content, {label: 'Tone', role: 'dialog', className: 'swatches'},
-      tones.map(function (name) {
-        return h('button', {key: name, type: 'button', className: 'swatch', 'aria-label': name.slice(6), 'aria-pressed': name === tone, style: {background: 'var(' + name + ')', boxShadow: name === tone ? 'inset 0 0 0 2px var(--gds-focus)' : 'none'}, onClick: function () { setTone(name); }});
-      })));
-}
+    function Picker(props) {
+      const picked = React.useState('--gds-surface')
+      const tone = picked[0]
+      const setTone = picked[1]
 
-ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
-  h('div', {className: 'row'}, h(Picker, {id: 'an1', label: 'Tone', defaultOpen: true})),
-  h('div', {className: 'end'}, h(Picker, {id: 'an2', label: 'Opens up', defaultOpen: true}))));
-</script>
+      return h(G.Anchor, {
+        defaultOpen: props.defaultOpen,
+        offset: 8
+      },
+        h(G.Anchor.Trigger, null,
+          h(G.Button, { id: props.id },
+            h('span', {
+              className: 'swatch',
+              style: {
+                display: 'inline-block',
+                width: 12,
+                height: 12,
+                marginRight: 8,
+                verticalAlign: '-1px',
+                background: 'var(' + tone + ')'
+              }
+            }),
+            props.label
+          )
+        ),
+        h(G.Anchor.Content, {
+          label: 'Tone',
+          role: 'dialog',
+          className: 'swatches'
+        },
+          tones.map((name) =>
+            h('button', {
+              key: name,
+              type: 'button',
+              className: 'swatch',
+              'aria-label': name.slice(6),
+              'aria-pressed': name === tone,
+              style: {
+                background: 'var(' + name + ')',
+                boxShadow: name === tone ? 'inset 0 0 0 2px var(--gds-focus)' : 'none'
+              },
+              onClick: function () {
+                setTone(name)
+              }
+            })
+          )
+        )
+      )
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      h(React.Fragment, null,
+        h('div', { className: 'row' }, h(Picker, { id: 'an1', label: 'Tone', defaultOpen: true })),
+        h('div', { className: 'end' }, h(Picker, { id: 'an2', label: 'Opens up', defaultOpen: true }))
+      )
+    )
+  </script>
 </body>
+
 </html>

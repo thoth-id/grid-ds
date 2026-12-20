@@ -1,37 +1,168 @@
 <!-- @dsCard group="Templates" height=700 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>TemplateLogin</title>
-<style>body{margin:0;padding:0}.wrap{display:grid;place-items:center;min-height:700px;padding:24px 16px;box-sizing:border-box}.panel{width:100%;max-width:380px;border:1px solid var(--gds-line);background:var(--gds-bg)}.head{padding:24px;border-bottom:1px solid var(--gds-line)}.form{display:flex;flex-direction:column;gap:16px;padding:24px}.full{width:100%}.row{display:flex;align-items:center;justify-content:space-between}.or{display:flex;align-items:center;gap:12px;color:var(--gds-ink-muted);font-size:13px}.or hr{flex:1}.foot{padding:16px 24px;border-top:1px solid var(--gds-line);background:var(--gds-surface)}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    TemplateLogin
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+    }
+
+    .wrap {
+      display: grid;
+      place-items: center;
+      min-height: 700px;
+      padding: 24px 16px;
+      box-sizing: border-box;
+    }
+
+    .panel {
+      width: 100%;
+      max-width: 380px;
+      border: 1px solid var(--gds-line);
+      background: var(--gds-bg);
+    }
+
+    .head {
+      padding: 24px;
+      border-bottom: 1px solid var(--gds-line);
+    }
+
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 24px;
+    }
+
+    .full {
+      width: 100%;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .or {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--gds-ink-muted);
+      font-size: 13px;
+    }
+
+    .or hr {
+      flex: 1;
+    }
+
+    .foot {
+      padding: 16px 24px;
+      border-top: 1px solid var(--gds-line);
+      background: var(--gds-surface);
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement, useState = React.useState;
-function Login() {
-  var es = useState('ana@acme.com.br'), email = es[0], setEmail = es[1];
-  var ps = useState('secret123'), pw = ps[0], setPw = ps[1];
-  var ls = useState(false), loading = ls[0], setLoading = ls[1];
-  var xs = useState(true), failed = xs[0], setFailed = xs[1];
-  var emailError = failed && !email ? 'Enter your work email' : null;
-  function submit(e) {
-    e.preventDefault();
-    setFailed(false); setLoading(true);
-    setTimeout(function () { setLoading(false); setFailed(true); }, 600);
-  }
-  return h('div', {className: 'wrap'}, h('div', {className: 'panel'},
-    h('div', {className: 'head'}, h('strong', null, 'Acme'), h('h1', {className: 'gds-h1', style: {marginTop: 16}}, 'Sign in'), h('p', {className: 'gds-text gds-muted', style: {marginTop: 4}}, 'Use your work account to open the dashboard.')),
-    h('form', {className: 'form', onSubmit: submit, noValidate: true},
-      failed && email && h(G.Alert, {tone: 'danger'}, h(G.Alert.Title, null, 'Incorrect email or password'), h(G.Alert.Content, null, 'Check your details and try again, or reset your password.')),
-      h(G.InputEmail, {label: 'Email', placeholder: 'ana@acme.com.br', value: email, error: emailError, onValueChange: setEmail}),
-      h(G.InputPassword, {label: 'Password', autoComplete: 'current-password', value: pw, onValueChange: setPw}),
-      h('div', {className: 'row'}, h(G.InputCheckbox, {label: 'Remember me'}), h('a', {href: '#', className: 'gds-link gds-text'}, 'Forgot password?')),
-      h(G.Button, {type: 'submit', variant: 'primary', className: 'full', loading: loading}, loading ? 'Signing in' : 'Sign in'),
-      h('div', {className: 'or'}, h('hr', {className: 'gds-sep'}), 'or', h('hr', {className: 'gds-sep'})),
-      h(G.Button, {className: 'full', icon: 'key'}, 'Continue with SSO')),
-    h('div', {className: 'foot gds-text gds-muted'}, 'No account? ', h('a', {href: '#', className: 'gds-link'}, 'Ask your admin for an invite'))));
-}
-ReactDOM.createRoot(document.getElementById('root')).render(h(Login));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+    const useState = React.useState
+
+    function Login() {
+      const es = useState('ana@acme.com.br')
+      const email = es[0]
+      const setEmail = es[1]
+      const ps = useState('secret123')
+      const pw = ps[0]
+      const setPw = ps[1]
+      const ls = useState(false)
+      const loading = ls[0]
+      const setLoading = ls[1]
+      const xs = useState(true)
+      const failed = xs[0]
+      const setFailed = xs[1]
+      const emailError = failed && !email ? 'Enter your work email' : null
+
+      function submit(e) {
+        e.preventDefault()
+        setFailed(false)
+        setLoading(true)
+        setTimeout(() => {
+          setLoading(false)
+          setFailed(true)
+        }, 600)
+      }
+
+      return h('div', { className: 'wrap' },
+        h('div', { className: 'panel' },
+          h('div', { className: 'head' },
+            h('strong', null, 'Acme'),
+            h('h1', { className: 'gds-h1', style: { marginTop: 16 } }, 'Sign in'),
+            h('p', {
+              className: 'gds-text gds-muted',
+              style: { marginTop: 4 }
+            },
+              'Use your work account to open the dashboard.'
+            )
+          ),
+          h('form', {
+            className: 'form',
+            onSubmit: submit,
+            noValidate: true
+          },
+            failed &&
+              email &&
+              h(G.Alert, { tone: 'danger' },
+                h(G.Alert.Title, null, 'Incorrect email or password'),
+                h(G.Alert.Content, null, 'Check your details and try again, or reset your password.')
+              ),
+            h(G.InputEmail, {
+              label: 'Email',
+              placeholder: 'ana@acme.com.br',
+              value: email,
+              error: emailError,
+              onValueChange: setEmail
+            }),
+            h(G.InputPassword, {
+              label: 'Password',
+              autoComplete: 'current-password',
+              value: pw,
+              onValueChange: setPw
+            }),
+            h('div', { className: 'row' },
+              h(G.InputCheckbox, { label: 'Remember me' }),
+              h('a', { href: '#', className: 'gds-link gds-text' }, 'Forgot password?')
+            ),
+            h(G.Button, {
+              type: 'submit',
+              variant: 'primary',
+              className: 'full',
+              loading: loading
+            },
+              loading ? 'Signing in' : 'Sign in'
+            ),
+            h('div', { className: 'or' }, h('hr', { className: 'gds-sep' }), 'or', h('hr', { className: 'gds-sep' })),
+            h(G.Button, { className: 'full', icon: 'key' }, 'Continue with SSO')
+          ),
+          h('div', { className: 'foot gds-text gds-muted' },
+            'No account? ',
+            h('a', { href: '#', className: 'gds-link' }, 'Ask your admin for an invite')
+          )
+        )
+      )
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(h(Login))
+  </script>
 </body>
+
 </html>

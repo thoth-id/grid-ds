@@ -1,81 +1,471 @@
 <!-- @dsCard group="Data" height=700 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>FlowGraph</title>
-<style>body{margin:0;padding:16px}.col{display:flex;flex-direction:column;gap:16px}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    FlowGraph
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-var columns = [
-  {id: 'in', label: 'Inputs', icon: 'mic', align: 'start'},
-  {id: 'ch', label: 'Channels', icon: 'graphic_eq'},
-  {id: 'mx', label: 'Mixes', icon: 'headphones'},
-  {id: 'out', label: 'Outputs', icon: 'speaker'}
-];
-var audio = {
-  nodes: [
-    {id: 'i-mic', column: 'in', title: 'MacBook Pro Microphone', subtitle: 'Built-in', icon: 'mic'},
-    {id: 'i-all', column: 'in', title: 'All other audio', subtitle: 'System', icon: 'volume_up'},
-    {id: 'i-code', column: 'in', title: 'Code', subtitle: 'App', icon: 'code'},
-    {id: 'i-finder', column: 'in', title: 'Finder', subtitle: 'App', icon: 'folder'},
-    {id: 'i-chrome', column: 'in', title: 'Google Chrome', subtitle: 'App', icon: 'public'},
-    {id: 'i-safari', column: 'in', title: 'Safari', subtitle: 'App', icon: 'explore'},
-    {id: 'i-spotify', column: 'in', title: 'Spotify', subtitle: 'App', icon: 'music_note'},
-    {id: 'i-discord', column: 'in', title: 'Discord', subtitle: 'App', icon: 'chat_bubble'},
-    {id: 'c-mic', column: 'ch', title: 'Mic', subtitle: '1 input', icon: 'mic'},
-    {id: 'c-sys', column: 'ch', title: 'System', subtitle: '3 inputs', icon: 'volume_up'},
-    {id: 'c-sb', column: 'ch', title: 'Soundboard', subtitle: 'No inputs', icon: 'graphic_eq', tone: 'muted'},
-    {id: 'c-web', column: 'ch', title: 'Browser', subtitle: '2 inputs', icon: 'public'},
-    {id: 'c-music', column: 'ch', title: 'Music', subtitle: '1 input', icon: 'music_note'},
-    {id: 'c-voice', column: 'ch', title: 'Voice', subtitle: '1 input', icon: 'chat_bubble'},
-    {id: 'm-me', column: 'mx', title: 'Me', subtitle: '5 of 6 sends on', icon: 'headphones'},
-    {id: 'm-call', column: 'mx', title: 'Call', subtitle: '3 of 6 sends on', icon: 'call'},
-    {id: 'm-stream', column: 'mx', title: 'Stream', subtitle: '2 of 3 sends on', icon: 'sensors'},
-    {id: 'o-spk', column: 'out', title: 'MacBook Pro Speakers', subtitle: 'Master 100%', icon: 'speaker'},
-    {id: 'o-mic', column: 'out', title: 'Mixer Mic', subtitle: 'Master 80%', icon: 'mic'},
-    {id: 'o-stream', column: 'out', title: 'Mixer Stream', subtitle: 'Master 0%', icon: 'sensors', tone: 'muted'}
-  ],
-  edges: [
-    {from: 'i-mic', to: 'c-mic', animated: true}, {from: 'i-all', to: 'c-sys'}, {from: 'i-code', to: 'c-sys', style: 'dotted'}, {from: 'i-finder', to: 'c-sys', style: 'dotted'},
-    {from: 'i-chrome', to: 'c-web'}, {from: 'i-safari', to: 'c-web', style: 'dotted'}, {from: 'i-spotify', to: 'c-music'}, {from: 'i-discord', to: 'c-voice'},
-    {from: 'c-mic', to: 'm-me'}, {from: 'c-mic', to: 'm-call', tone: 'quiet'}, {from: 'c-mic', to: 'm-stream', style: 'dashdot'},
-    {from: 'c-sys', to: 'm-me'}, {from: 'c-sys', to: 'm-stream', tone: 'muted', style: 'dashed'},
-    {from: 'c-sb', to: 'm-call', tone: 'muted', style: 'dashed'}, {from: 'c-sb', to: 'm-stream', tone: 'muted', style: 'dashed'},
-    {from: 'c-web', to: 'm-me'}, {from: 'c-web', to: 'm-call', tone: 'muted', style: 'dashed'},
-    {from: 'c-music', to: 'm-me'}, {from: 'c-music', to: 'm-stream', style: 'dashdot'},
-    {from: 'c-voice', to: 'm-me'}, {from: 'c-voice', to: 'm-call', tone: 'quiet'},
-    {from: 'm-me', to: 'o-spk', animated: true}, {from: 'm-call', to: 'o-mic', tone: 'quiet'}, {from: 'm-stream', to: 'o-stream', tone: 'muted', style: 'dashed'}
-  ]
-};
-var video = {
-  nodes: [
-    {id: 'i-cam', column: 'in', title: 'FaceTime HD Camera', subtitle: '1080p', icon: 'videocam'},
-    {id: 'i-scr', column: 'in', title: 'Screen', subtitle: 'Display 1', icon: 'desktop_windows'},
-    {id: 'c-cam', column: 'ch', title: 'Camera', subtitle: '1 input', icon: 'videocam'},
-    {id: 'c-scr', column: 'ch', title: 'Screen share', subtitle: '1 input', icon: 'desktop_windows'},
-    {id: 'm-call', column: 'mx', title: 'Call', subtitle: '2 of 2 sends on', icon: 'call'},
-    {id: 'm-stream', column: 'mx', title: 'Stream', subtitle: '1 of 2 sends on', icon: 'sensors'},
-    {id: 'o-call', column: 'out', title: 'Virtual camera', subtitle: 'Master 100%', icon: 'videocam'},
-    {id: 'o-stream', column: 'out', title: 'Stream encoder', subtitle: 'Master 100%', icon: 'sensors'}
-  ],
-  edges: [
-    {from: 'i-cam', to: 'c-cam'}, {from: 'i-scr', to: 'c-scr'},
-    {from: 'c-cam', to: 'm-call', tone: 'quiet'}, {from: 'c-scr', to: 'm-call', tone: 'quiet'}, {from: 'c-cam', to: 'm-stream', tone: 'muted', style: 'dashed'}, {from: 'c-scr', to: 'm-stream', style: 'dashdot'},
-    {from: 'm-call', to: 'o-call', tone: 'quiet'}, {from: 'm-stream', to: 'o-stream', style: 'dashdot'}
-  ]
-};
-var legend = [{style: 'solid', label: 'Active send'}, {style: 'dashed', tone: 'muted', label: 'Muted or at 0%'}, {style: 'dotted', label: 'Follows another input'}, {style: 'solid', tone: 'quiet', label: 'Call mix'}, {style: 'dashdot', label: 'Stream mix'}];
-function Demo() {
-  var s = React.useState('audio'), mode = s[0];
-  var d = mode === 'audio' ? audio : video;
-  return h(G.FlowGraph, {
-    key: mode, title: 'Routing', description: 'Select a node to follow its path.', columns: columns, nodes: d.nodes, edges: d.edges, legend: legend,
-    actions: h(G.SegmentedControl, {label: 'Signal', value: mode, onValueChange: s[1], items: [{value: 'audio', label: 'Audio'}, {value: 'video', label: 'Video'}]})
-  });
-}
-ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'col'}, h(Demo)));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+    const columns = [
+      {
+        id: 'in',
+        label: 'Inputs',
+        icon: 'mic',
+        align: 'start'
+      },
+      {
+        id: 'ch',
+        label: 'Channels',
+        icon: 'graphic_eq'
+      },
+      {
+        id: 'mx',
+        label: 'Mixes',
+        icon: 'headphones'
+      },
+      {
+        id: 'out',
+        label: 'Outputs',
+        icon: 'speaker'
+      }
+    ]
+    const audio = {
+      nodes: [
+        {
+          id: 'i-mic',
+          column: 'in',
+          title: 'MacBook Pro Microphone',
+          subtitle: 'Built-in',
+          icon: 'mic'
+        },
+        {
+          id: 'i-all',
+          column: 'in',
+          title: 'All other audio',
+          subtitle: 'System',
+          icon: 'volume_up'
+        },
+        {
+          id: 'i-code',
+          column: 'in',
+          title: 'Code',
+          subtitle: 'App',
+          icon: 'code'
+        },
+        {
+          id: 'i-finder',
+          column: 'in',
+          title: 'Finder',
+          subtitle: 'App',
+          icon: 'folder'
+        },
+        {
+          id: 'i-chrome',
+          column: 'in',
+          title: 'Google Chrome',
+          subtitle: 'App',
+          icon: 'public'
+        },
+        {
+          id: 'i-safari',
+          column: 'in',
+          title: 'Safari',
+          subtitle: 'App',
+          icon: 'explore'
+        },
+        {
+          id: 'i-spotify',
+          column: 'in',
+          title: 'Spotify',
+          subtitle: 'App',
+          icon: 'music_note'
+        },
+        {
+          id: 'i-discord',
+          column: 'in',
+          title: 'Discord',
+          subtitle: 'App',
+          icon: 'chat_bubble'
+        },
+        {
+          id: 'c-mic',
+          column: 'ch',
+          title: 'Mic',
+          subtitle: '1 input',
+          icon: 'mic'
+        },
+        {
+          id: 'c-sys',
+          column: 'ch',
+          title: 'System',
+          subtitle: '3 inputs',
+          icon: 'volume_up'
+        },
+        {
+          id: 'c-sb',
+          column: 'ch',
+          title: 'Soundboard',
+          subtitle: 'No inputs',
+          icon: 'graphic_eq',
+          tone: 'muted'
+        },
+        {
+          id: 'c-web',
+          column: 'ch',
+          title: 'Browser',
+          subtitle: '2 inputs',
+          icon: 'public'
+        },
+        {
+          id: 'c-music',
+          column: 'ch',
+          title: 'Music',
+          subtitle: '1 input',
+          icon: 'music_note'
+        },
+        {
+          id: 'c-voice',
+          column: 'ch',
+          title: 'Voice',
+          subtitle: '1 input',
+          icon: 'chat_bubble'
+        },
+        {
+          id: 'm-me',
+          column: 'mx',
+          title: 'Me',
+          subtitle: '5 of 6 sends on',
+          icon: 'headphones'
+        },
+        {
+          id: 'm-call',
+          column: 'mx',
+          title: 'Call',
+          subtitle: '3 of 6 sends on',
+          icon: 'call'
+        },
+        {
+          id: 'm-stream',
+          column: 'mx',
+          title: 'Stream',
+          subtitle: '2 of 3 sends on',
+          icon: 'sensors'
+        },
+        {
+          id: 'o-spk',
+          column: 'out',
+          title: 'MacBook Pro Speakers',
+          subtitle: 'Master 100%',
+          icon: 'speaker'
+        },
+        {
+          id: 'o-mic',
+          column: 'out',
+          title: 'Mixer Mic',
+          subtitle: 'Master 80%',
+          icon: 'mic'
+        },
+        {
+          id: 'o-stream',
+          column: 'out',
+          title: 'Mixer Stream',
+          subtitle: 'Master 0%',
+          icon: 'sensors',
+          tone: 'muted'
+        }
+      ],
+      edges: [
+        {
+          from: 'i-mic',
+          to: 'c-mic',
+          animated: true
+        },
+        {
+          from: 'i-all',
+          to: 'c-sys'
+        },
+        {
+          from: 'i-code',
+          to: 'c-sys',
+          style: 'dotted'
+        },
+        {
+          from: 'i-finder',
+          to: 'c-sys',
+          style: 'dotted'
+        },
+        {
+          from: 'i-chrome',
+          to: 'c-web'
+        },
+        {
+          from: 'i-safari',
+          to: 'c-web',
+          style: 'dotted'
+        },
+        {
+          from: 'i-spotify',
+          to: 'c-music'
+        },
+        {
+          from: 'i-discord',
+          to: 'c-voice'
+        },
+        {
+          from: 'c-mic',
+          to: 'm-me'
+        },
+        {
+          from: 'c-mic',
+          to: 'm-call',
+          tone: 'quiet'
+        },
+        {
+          from: 'c-mic',
+          to: 'm-stream',
+          style: 'dashdot'
+        },
+        {
+          from: 'c-sys',
+          to: 'm-me'
+        },
+        {
+          from: 'c-sys',
+          to: 'm-stream',
+          tone: 'muted',
+          style: 'dashed'
+        },
+        {
+          from: 'c-sb',
+          to: 'm-call',
+          tone: 'muted',
+          style: 'dashed'
+        },
+        {
+          from: 'c-sb',
+          to: 'm-stream',
+          tone: 'muted',
+          style: 'dashed'
+        },
+        {
+          from: 'c-web',
+          to: 'm-me'
+        },
+        {
+          from: 'c-web',
+          to: 'm-call',
+          tone: 'muted',
+          style: 'dashed'
+        },
+        {
+          from: 'c-music',
+          to: 'm-me'
+        },
+        {
+          from: 'c-music',
+          to: 'm-stream',
+          style: 'dashdot'
+        },
+        {
+          from: 'c-voice',
+          to: 'm-me'
+        },
+        {
+          from: 'c-voice',
+          to: 'm-call',
+          tone: 'quiet'
+        },
+        {
+          from: 'm-me',
+          to: 'o-spk',
+          animated: true
+        },
+        {
+          from: 'm-call',
+          to: 'o-mic',
+          tone: 'quiet'
+        },
+        {
+          from: 'm-stream',
+          to: 'o-stream',
+          tone: 'muted',
+          style: 'dashed'
+        }
+      ]
+    }
+    const video = {
+      nodes: [
+        {
+          id: 'i-cam',
+          column: 'in',
+          title: 'FaceTime HD Camera',
+          subtitle: '1080p',
+          icon: 'videocam'
+        },
+        {
+          id: 'i-scr',
+          column: 'in',
+          title: 'Screen',
+          subtitle: 'Display 1',
+          icon: 'desktop_windows'
+        },
+        {
+          id: 'c-cam',
+          column: 'ch',
+          title: 'Camera',
+          subtitle: '1 input',
+          icon: 'videocam'
+        },
+        {
+          id: 'c-scr',
+          column: 'ch',
+          title: 'Screen share',
+          subtitle: '1 input',
+          icon: 'desktop_windows'
+        },
+        {
+          id: 'm-call',
+          column: 'mx',
+          title: 'Call',
+          subtitle: '2 of 2 sends on',
+          icon: 'call'
+        },
+        {
+          id: 'm-stream',
+          column: 'mx',
+          title: 'Stream',
+          subtitle: '1 of 2 sends on',
+          icon: 'sensors'
+        },
+        {
+          id: 'o-call',
+          column: 'out',
+          title: 'Virtual camera',
+          subtitle: 'Master 100%',
+          icon: 'videocam'
+        },
+        {
+          id: 'o-stream',
+          column: 'out',
+          title: 'Stream encoder',
+          subtitle: 'Master 100%',
+          icon: 'sensors'
+        }
+      ],
+      edges: [
+        {
+          from: 'i-cam',
+          to: 'c-cam'
+        },
+        {
+          from: 'i-scr',
+          to: 'c-scr'
+        },
+        {
+          from: 'c-cam',
+          to: 'm-call',
+          tone: 'quiet'
+        },
+        {
+          from: 'c-scr',
+          to: 'm-call',
+          tone: 'quiet'
+        },
+        {
+          from: 'c-cam',
+          to: 'm-stream',
+          tone: 'muted',
+          style: 'dashed'
+        },
+        {
+          from: 'c-scr',
+          to: 'm-stream',
+          style: 'dashdot'
+        },
+        {
+          from: 'm-call',
+          to: 'o-call',
+          tone: 'quiet'
+        },
+        {
+          from: 'm-stream',
+          to: 'o-stream',
+          style: 'dashdot'
+        }
+      ]
+    }
+    const legend = [
+      {
+        style: 'solid',
+        label: 'Active send'
+      },
+      {
+        style: 'dashed',
+        tone: 'muted',
+        label: 'Muted or at 0%'
+      },
+      {
+        style: 'dotted',
+        label: 'Follows another input'
+      },
+      {
+        style: 'solid',
+        tone: 'quiet',
+        label: 'Call mix'
+      },
+      {
+        style: 'dashdot',
+        label: 'Stream mix'
+      }
+    ]
+
+    function Demo() {
+      const s = React.useState('audio')
+      const mode = s[0]
+      const d = mode === 'audio' ? audio : video
+
+      return h(G.FlowGraph, {
+        key: mode,
+        title: 'Routing',
+        description: 'Select a node to follow its path.',
+        columns: columns,
+        nodes: d.nodes,
+        edges: d.edges,
+        legend: legend,
+        actions: h(G.SegmentedControl, {
+          label: 'Signal',
+          value: mode,
+          onValueChange: s[1],
+          items: [
+            { value: 'audio', label: 'Audio' },
+            { value: 'video', label: 'Video' }
+          ]
+        })
+      })
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'col' }, h(Demo)))
+  </script>
 </body>
+
 </html>

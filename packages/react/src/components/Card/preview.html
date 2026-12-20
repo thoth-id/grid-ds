@@ -1,21 +1,66 @@
 <!-- @dsCard group="Layout" height=240 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>Card</title>
-<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:420px}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    Card
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .row+.row {
+      margin-top: 12px;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 420px;
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-ReactDOM.createRoot(document.getElementById('root')).render(h(G.Card, null,
-  h(G.Card.Header, null,
-    h(G.Card.Title, null, 'Monthly usage'),
-    h(G.Card.Description, null, '1 to 31 December'),
-    h(G.Card.Actions, null, h(G.Badge, {tone: 'warning'}, '82% used'))),
-  h(G.Card.Content, null,
-    h('div', {style: {font: '600 28px/34px var(--gds-font-sans)'}}, '8.2 GB', h('span', {style: {font: '400 14px var(--gds-font-sans)', color: 'var(--gds-ink-muted)'}}, ' of 10 GB'))),
-  h(G.Card.Footer, null, h(G.Button, {size: 'sm', variant: 'ghost'}, 'Details'), h(G.Button, {size: 'sm', variant: 'primary'}, 'Upgrade'))));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      h(G.Card, null,
+        h(G.Card.Header, null,
+          h(G.Card.Title, null, 'Monthly usage'),
+          h(G.Card.Description, null, '1 to 31 December'),
+          h(G.Card.Actions, null, h(G.Badge, { tone: 'warning' }, '82% used'))
+        ),
+        h(G.Card.Content, null,
+          h('div', { style: { font: '600 28px/34px var(--gds-font-sans)' } },
+            '8.2 GB',
+            h('span', { style: { font: '400 14px var(--gds-font-sans)', color: 'var(--gds-ink-muted)' } },
+              ' of 10 GB'
+            )
+          )
+        ),
+        h(G.Card.Footer, null,
+          h(G.Button, { size: 'sm', variant: 'ghost' }, 'Details'),
+          h(G.Button, { size: 'sm', variant: 'primary' }, 'Upgrade')
+        )
+      )
+    )
+  </script>
 </body>
+
 </html>

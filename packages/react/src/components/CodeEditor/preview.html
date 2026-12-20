@@ -1,43 +1,143 @@
 <!-- @dsCard group="Forms" height=1180 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>CodeEditor</title>
-<style>body{margin:0;padding:16px}.col{display:flex;flex-direction:column;gap:20px;max-width:640px}.actions{display:flex;gap:12px}.tok-com{color:var(--gds-ink-subtle)}.tok-str{color:var(--gds-ink-muted)}.tok-sec{font-weight:600}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    CodeEditor
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      max-width: 640px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .tok-com {
+      color: var(--gds-ink-subtle);
+    }
+
+    .tok-str {
+      color: var(--gds-ink-muted);
+    }
+
+    .tok-sec {
+      font-weight: 600;
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-var TOML = '# Web service settings\n[server]\nhost = "0.0.0.0"\nport = 8080\nworkers = 4\n\n[database]\nurl = "postgres://app@db.internal:5432/orders"\npool = 10 # max connections\n\n[cache]\nttl = 300\n';
-var BAD = '[server]\nhost = "0.0.0.0"\nport = 80 80\nworkers = 4\n';
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+    const TOML =
+      '# Web service settings\n[server]\nhost = "0.0.0.0"\nport = 8080\nworkers = 4\n\n[database]\nurl = "postgres://app@db.internal:5432/orders"\npool = 10 # max connections\n\n[cache]\nttl = 300\n'
+    const BAD = '[server]\nhost = "0.0.0.0"\nport = 80 80\nworkers = 4\n'
 
-// A tiny highlighter: it only wraps pieces of the text in spans, so the characters stay where the field has them.
-function highlight(code) {
-  return code.split('\n').map(function (line, i) {
-    var parts = line.split(/("[^"]*"|#.*)/).map(function (part, j) {
-      if (part.charAt(0) === '#') return h('span', {key: j, className: 'tok-com'}, part);
-      if (part.charAt(0) === '"') return h('span', {key: j, className: 'tok-str'}, part);
-      return part;
-    });
-    if (/^\s*\[/.test(line)) parts = [h('span', {key: 's', className: 'tok-sec'}, line)];
-    return h(React.Fragment, {key: i}, i ? '\n' : null, parts);
-  });
-}
+    // A tiny highlighter: it only wraps pieces of the text in spans, so the characters stay where the field has them.
+    function highlight(code) {
+      return code.split('\n').map((line, i) => {
+        let parts = line.split(/("[^"]*"|#.*)/).map((part, j) => {
+          if (part.charAt(0) === '#') {
+            return h('span', { key: j, className: 'tok-com' }, part)
+          }
 
-function Settings() {
-  var s = React.useState(null), saved = s[0], setSaved = s[1];
-  return h(G.Form, {initialValues: {settings: TOML}, onSubmit: function (values) { setSaved(values.settings.split('\n').length); }},
-    h('div', {className: 'col'},
-      h(G.CodeEditor, {name: 'settings', label: 'Service settings', hint: 'TOML. Tab indents, Esc then Tab leaves the field.', title: 'server.toml', language: 'toml', required: true, maxRows: 10}),
-      h('div', {className: 'actions'}, h(G.Form.Submit, null, 'Save'), saved ? h(G.Badge, {tone: 'success'}, saved + ' lines saved') : null)));
-}
+          if (part.charAt(0) === '"') {
+            return h('span', { key: j, className: 'tok-str' }, part)
+          }
 
-ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'col'},
-  h(Settings),
-  h(G.CodeEditor, {label: 'Broken settings', title: 'broken.toml', defaultValue: BAD, errorLine: 3, error: 'Invalid number "80 80".', copy: false}),
-  h(G.CodeEditor, {label: 'With highlight', title: 'server.toml', language: 'toml', defaultValue: TOML, highlight: highlight, minRows: 6, maxRows: 6}),
-  h(G.CodeEditor, {label: 'Locked', locked: true, title: 'ports.toml', defaultValue: 'port = 8080\nworkers = 4\n', minRows: 2, lineNumbers: false}),
-  h(G.CodeEditor, {label: 'Disabled', disabled: true, title: 'defaults.toml', defaultValue: 'port = 8080\nworkers = 4\n', minRows: 2})));
-</script>
+          return part
+        })
+
+        if (/^\s*\[/.test(line)) {
+          parts = [h('span', { key: 's', className: 'tok-sec' }, line)]
+        }
+
+        return h(React.Fragment, { key: i }, i ? '\n' : null, parts)
+      })
+    }
+
+    function Settings() {
+      const s = React.useState(null)
+      const saved = s[0]
+      const setSaved = s[1]
+
+      return h(G.Form, {
+        initialValues: { settings: TOML },
+        onSubmit: function (values) {
+          setSaved(values.settings.split('\n').length)
+        }
+      },
+        h('div', { className: 'col' },
+          h(G.CodeEditor, {
+            name: 'settings',
+            label: 'Service settings',
+            hint: 'TOML. Tab indents, Esc then Tab leaves the field.',
+            title: 'server.toml',
+            language: 'toml',
+            required: true,
+            maxRows: 10
+          }),
+          h('div', { className: 'actions' },
+            h(G.Form.Submit, null, 'Save'),
+            saved ? h(G.Badge, { tone: 'success' }, saved + ' lines saved') : null
+          )
+        )
+      )
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      h('div', { className: 'col' },
+        h(Settings),
+        h(G.CodeEditor, {
+          label: 'Broken settings',
+          title: 'broken.toml',
+          defaultValue: BAD,
+          errorLine: 3,
+          error: 'Invalid number "80 80".',
+          copy: false
+        }),
+        h(G.CodeEditor, {
+          label: 'With highlight',
+          title: 'server.toml',
+          language: 'toml',
+          defaultValue: TOML,
+          highlight: highlight,
+          minRows: 6,
+          maxRows: 6
+        }),
+        h(G.CodeEditor, {
+          label: 'Locked',
+          locked: true,
+          title: 'ports.toml',
+          defaultValue: 'port = 8080\nworkers = 4\n',
+          minRows: 2,
+          lineNumbers: false
+        }),
+        h(G.CodeEditor, {
+          label: 'Disabled',
+          disabled: true,
+          title: 'defaults.toml',
+          defaultValue: 'port = 8080\nworkers = 4\n',
+          minRows: 2
+        })
+      )
+    )
+  </script>
 </body>
+
 </html>

@@ -1,41 +1,96 @@
 <!-- @dsCard group="Layout" height=1200 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>Prose</title>
-<style>body{margin:0;padding:16px}.col{display:flex;flex-direction:column;gap:32px;max-width:640px}.box{padding:16px;border:1px solid var(--gds-line)}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    Prose
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      max-width: 640px;
+    }
+
+    .box {
+      padding: 16px;
+      border: 1px solid var(--gds-line);
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-var toml = '[server]\nhost = "0.0.0.0"\nport = 8080\n\n[billing]\nclose_day = 1\ncurrency = "BRL"';
-var html = '<h3>Rollback</h3><p>To undo the change, run <code>acme rollback --last</code> or:</p><pre><code>acme deploy --tag v1.8.2\nacme migrate down 1</code></pre><p>Questions? See the <a href="#">runbook</a>.</p>';
-ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'col'},
-  h(G.Prose, null,
-    h('h2', null, 'Weekly summary'),
-    h('p', null, 'Revenue grew ', h('strong', null, '12%'), ' over the previous week, led by the São Paulo store. The full breakdown is in the ', h('a', {href: '#'}, 'billing report'), ', and the notes below are for the ', h('em', null, 'operations'), ' team.'),
-    h('h3', null, 'What shipped'),
-    h('ul', null,
-      h('li', null, 'Pix refunds, behind ', h('code', null, 'PIX_REFUNDS'), '.'),
-      h('li', null, 'Faster invoice export:', h('ul', null, h('li', null, 'CSV in under 2 seconds'), h('li', null, 'PDF for a single order')))),
-    h('h3', null, 'Next steps'),
-    h('ol', null,
-      h('li', null, 'Set ', h('code', null, 'BILLING_KEY'), ' in production.'),
-      h('li', null, 'Review the refund limits with finance.'),
-      h('li', null, 'Close the month on the first day.')),
-    h('blockquote', null, 'Make it work, make it right, make it fast.'),
-    h(G.CodeBlock, {title: 'config.toml', code: toml}),
-    h('table', null,
-      h('thead', null, h('tr', null, h('th', null, 'Store'), h('th', null, 'Orders'), h('th', null, 'Revenue'))),
-      h('tbody', null,
-        h('tr', null, h('td', null, 'São Paulo'), h('td', null, '1.284'), h('td', null, 'R$ 182.400,00')),
-        h('tr', null, h('td', null, 'Curitiba'), h('td', null, '642'), h('td', null, 'R$ 74.950,00')))),
-    h('hr', null),
-    h('p', null, 'Sent by the reporting bot.')),
-  h('div', {className: 'box'}, h(G.Prose, {size: 'sm'},
-    h('p', null, 'Here is the ', h('strong', null, 'short version'), ': run ', h('code', null, 'acme sync'), ' and wait for the green check.'),
-    h('ul', null, h('li', null, 'Takes about a minute'), h('li', null, 'Safe to repeat')))),
-  h(G.Prose, {size: 'lg', dangerouslySetInnerHTML: {__html: html}})));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+    const toml = '[server]\nhost = "0.0.0.0"\nport = 8080\n\n[billing]\nclose_day = 1\ncurrency = "BRL"'
+    const html =
+      '<h3>Rollback</h3><p>To undo the change, run <code>acme rollback --last</code> or:</p><pre><code>acme deploy --tag v1.8.2\nacme migrate down 1</code></pre><p>Questions? See the <a href="#">runbook</a>.</p>'
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      h('div', { className: 'col' },
+        h(G.Prose, null,
+          h('h2', null, 'Weekly summary'),
+          h('p', null,
+            'Revenue grew ',
+            h('strong', null, '12%'),
+            ' over the previous week, led by the São Paulo store. The full breakdown is in the ',
+            h('a', { href: '#' }, 'billing report'),
+            ', and the notes below are for the ',
+            h('em', null, 'operations'),
+            ' team.'
+          ),
+          h('h3', null, 'What shipped'),
+          h('ul', null,
+            h('li', null, 'Pix refunds, behind ', h('code', null, 'PIX_REFUNDS'), '.'),
+            h('li', null,
+              'Faster invoice export:',
+              h('ul', null, h('li', null, 'CSV in under 2 seconds'), h('li', null, 'PDF for a single order'))
+            )
+          ),
+          h('h3', null, 'Next steps'),
+          h('ol', null,
+            h('li', null, 'Set ', h('code', null, 'BILLING_KEY'), ' in production.'),
+            h('li', null, 'Review the refund limits with finance.'),
+            h('li', null, 'Close the month on the first day.')
+          ),
+          h('blockquote', null, 'Make it work, make it right, make it fast.'),
+          h(G.CodeBlock, { title: 'config.toml', code: toml }),
+          h('table', null,
+            h('thead', null, h('tr', null, h('th', null, 'Store'), h('th', null, 'Orders'), h('th', null, 'Revenue'))),
+            h('tbody', null,
+              h('tr', null, h('td', null, 'São Paulo'), h('td', null, '1.284'), h('td', null, 'R$ 182.400,00')),
+              h('tr', null, h('td', null, 'Curitiba'), h('td', null, '642'), h('td', null, 'R$ 74.950,00'))
+            )
+          ),
+          h('hr', null),
+          h('p', null, 'Sent by the reporting bot.')
+        ),
+        h('div', { className: 'box' },
+          h(G.Prose, { size: 'sm' },
+            h('p', null,
+              'Here is the ',
+              h('strong', null, 'short version'),
+              ': run ',
+              h('code', null, 'acme sync'),
+              ' and wait for the green check.'
+            ),
+            h('ul', null, h('li', null, 'Takes about a minute'), h('li', null, 'Safe to repeat'))
+          )
+        ),
+        h(G.Prose, { size: 'lg', dangerouslySetInnerHTML: { __html: html } })
+      )
+    )
+  </script>
 </body>
+
 </html>

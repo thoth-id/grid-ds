@@ -1,62 +1,217 @@
 <!-- @dsCard group="Data" height=880 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>WeekView</title>
-<style>body{margin:0;padding:16px}.col{display:flex;flex-direction:column;gap:12px}.code{margin:0;font:12px var(--gds-font-mono);color:var(--gds-ink-muted)}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    WeekView
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .code {
+      margin: 0;
+      font: 12px var(--gds-font-mono);
+      color: var(--gds-ink-muted);
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-var WEEK = [
-  {id: 'e1', title: 'Paulo Mendes', start: '2026-12-14T09:00', end: '2026-12-14T09:30', resourceId: 'camila', location: 'Dr. Camila, room 1'},
-  {id: 'e2', title: 'Ana Beatriz Lima', start: '2026-12-14T10:00', end: '2026-12-14T11:00', resourceId: 'camila', location: 'Dr. Camila, room 1'},
-  {id: 'e3', title: 'João Pereira', start: '2026-12-15T09:00', end: '2026-12-15T10:00', resourceId: 'andre', location: 'Dr. André, room 2'},
-  {id: 'e4', title: 'Fernanda Costa', start: '2026-12-15T09:30', end: '2026-12-15T10:30', resourceId: 'camila', tone: 'warning', location: 'Dr. Camila, room 1'},
-  {id: 'e5', title: 'Renato Dias', start: '2026-12-15T09:45', end: '2026-12-15T10:15', resourceId: 'andre', location: 'Dr. André, room 2'},
-  {id: 'e6', title: 'Luiza Martins', start: '2026-12-16T08:30', end: '2026-12-16T09:00', resourceId: 'camila', location: 'Dr. Camila, room 1'},
-  {id: 'e7', title: 'Carlos Eduardo', start: '2026-12-16T11:00', end: '2026-12-16T12:00', resourceId: 'andre', location: 'Dr. André, room 2'},
-  {id: 'e8', title: 'Helena Barros', start: '2026-12-16T11:30', end: '2026-12-16T12:30', resourceId: 'camila', tone: 'danger', location: 'Dr. Camila, room 1'},
-  {id: 'e9', title: 'Sofia Ramos', start: '2026-12-16T14:00', end: '2026-12-16T15:30', resourceId: 'andre', tone: 'warning', location: 'Dr. André, room 2'},
-  {id: 'e10', title: 'Gabriel Nunes', start: '2026-12-17T09:00', end: '2026-12-17T09:30', resourceId: 'andre', location: 'Dr. André, room 2'},
-  {id: 'e11', title: 'Patrícia Moura', start: '2026-12-17T15:00', end: '2026-12-17T16:00', resourceId: 'camila', location: 'Dr. Camila, room 1'},
-  {id: 'e12', title: 'Marcos Vieira', start: '2026-12-18T10:00', end: '2026-12-18T11:30', resourceId: 'camila', location: 'Dr. Camila, room 1'},
-  {id: 'e13', title: 'Team training', start: '2026-12-18', end: '2026-12-18', allDay: true},
-  {id: 'e14', title: 'Beatriz Campos', start: '2026-12-19T09:00', end: '2026-12-19T10:00', resourceId: 'andre', location: 'Dr. André, room 2'}
-];
-var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-function clock(iso) {
-  var t = iso.split('T')[1].split(':'), hour = +t[0];
-  return (hour % 12 || 12) + ':' + t[1] + (hour < 12 ? ' AM' : ' PM');
-}
-function when(iso) {
-  var d = iso.split('T')[0].split('-').map(Number);
-  var text = DAYS[new Date(d[0], d[1] - 1, d[2]).getDay()] + ' ' + d[2];
-  return iso.indexOf('T') < 0 ? text : text + ', ' + clock(iso);
-}
-function opened(ev) { return 'Opened: ' + ev.title + ', ' + when(ev.start); }
-function App() {
-  var es = React.useState(WEEK), events = es[0], setEvents = es[1];
-  var ls = React.useState('Click a free slot, drag to create, or move and resize an appointment.'), last = ls[0], setLast = ls[1];
-  var n = React.useRef(100);
-  return h(G.GridProvider, null, h('div', {className: 'col'},
-    h('p', {className: 'code', id: 'last'}, last),
-    h(G.WeekView, {
-      events: events, date: '2026-12-16', now: '2026-12-16T10:20', weekStart: 1, startHour: 8, endHour: 19, slot: 30,
-      workStart: 9, workEnd: 17, workDays: [1, 2, 3, 4, 5, 6],
-      onSlotClick: function (start) { setLast('Free slot: ' + when(start)); },
-      onCreate: function (start, end) {
-        setLast('New appointment: ' + when(start) + ' to ' + clock(end));
-        setEvents(events.concat({id: 'n' + n.current++, title: 'New slot', start: start, end: end}));
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+    const WEEK = [
+      {
+        id: 'e1',
+        title: 'Paulo Mendes',
+        start: '2026-12-14T09:00',
+        end: '2026-12-14T09:30',
+        resourceId: 'camila',
+        location: 'Dr. Camila, room 1'
       },
-      onEventChange: function (ev, c) {
-        setLast('Moved ' + ev.title + ': ' + when(c.start) + ' to ' + clock(c.end));
-        setEvents(events.map(function (x) { return x.id === ev.id ? Object.assign({}, x, {start: c.start, end: c.end}) : x; }));
+      {
+        id: 'e2',
+        title: 'Ana Beatriz Lima',
+        start: '2026-12-14T10:00',
+        end: '2026-12-14T11:00',
+        resourceId: 'camila',
+        location: 'Dr. Camila, room 1'
       },
-      onSelect: function (ev) { setLast(opened(ev)); }
-    })));
-}
-ReactDOM.createRoot(document.getElementById('root')).render(h(App));
-</script>
+      {
+        id: 'e3',
+        title: 'João Pereira',
+        start: '2026-12-15T09:00',
+        end: '2026-12-15T10:00',
+        resourceId: 'andre',
+        location: 'Dr. André, room 2'
+      },
+      {
+        id: 'e4',
+        title: 'Fernanda Costa',
+        start: '2026-12-15T09:30',
+        end: '2026-12-15T10:30',
+        resourceId: 'camila',
+        tone: 'warning',
+        location: 'Dr. Camila, room 1'
+      },
+      {
+        id: 'e5',
+        title: 'Renato Dias',
+        start: '2026-12-15T09:45',
+        end: '2026-12-15T10:15',
+        resourceId: 'andre',
+        location: 'Dr. André, room 2'
+      },
+      {
+        id: 'e6',
+        title: 'Luiza Martins',
+        start: '2026-12-16T08:30',
+        end: '2026-12-16T09:00',
+        resourceId: 'camila',
+        location: 'Dr. Camila, room 1'
+      },
+      {
+        id: 'e7',
+        title: 'Carlos Eduardo',
+        start: '2026-12-16T11:00',
+        end: '2026-12-16T12:00',
+        resourceId: 'andre',
+        location: 'Dr. André, room 2'
+      },
+      {
+        id: 'e8',
+        title: 'Helena Barros',
+        start: '2026-12-16T11:30',
+        end: '2026-12-16T12:30',
+        resourceId: 'camila',
+        tone: 'danger',
+        location: 'Dr. Camila, room 1'
+      },
+      {
+        id: 'e9',
+        title: 'Sofia Ramos',
+        start: '2026-12-16T14:00',
+        end: '2026-12-16T15:30',
+        resourceId: 'andre',
+        tone: 'warning',
+        location: 'Dr. André, room 2'
+      },
+      {
+        id: 'e10',
+        title: 'Gabriel Nunes',
+        start: '2026-12-17T09:00',
+        end: '2026-12-17T09:30',
+        resourceId: 'andre',
+        location: 'Dr. André, room 2'
+      },
+      {
+        id: 'e11',
+        title: 'Patrícia Moura',
+        start: '2026-12-17T15:00',
+        end: '2026-12-17T16:00',
+        resourceId: 'camila',
+        location: 'Dr. Camila, room 1'
+      },
+      {
+        id: 'e12',
+        title: 'Marcos Vieira',
+        start: '2026-12-18T10:00',
+        end: '2026-12-18T11:30',
+        resourceId: 'camila',
+        location: 'Dr. Camila, room 1'
+      },
+      {
+        id: 'e13',
+        title: 'Team training',
+        start: '2026-12-18',
+        end: '2026-12-18',
+        allDay: true
+      },
+      {
+        id: 'e14',
+        title: 'Beatriz Campos',
+        start: '2026-12-19T09:00',
+        end: '2026-12-19T10:00',
+        resourceId: 'andre',
+        location: 'Dr. André, room 2'
+      }
+    ]
+    const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+
+    function clock(iso) {
+      const t = iso.split('T')[1].split(':')
+      const hour = +t[0]
+
+      return (hour % 12 || 12) + ':' + t[1] + (hour < 12 ? ' AM' : ' PM')
+    }
+
+    function when(iso) {
+      const d = iso.split('T')[0].split('-').map(Number)
+      const text = DAYS[new Date(d[0], d[1] - 1, d[2]).getDay()] + ' ' + d[2]
+
+      return iso.indexOf('T') < 0 ? text : text + ', ' + clock(iso)
+    }
+
+    function opened(ev) {
+      return 'Opened: ' + ev.title + ', ' + when(ev.start)
+    }
+
+    function App() {
+      const es = React.useState(WEEK)
+      const events = es[0]
+      const setEvents = es[1]
+      const ls = React.useState('Click a free slot, drag to create, or move and resize an appointment.')
+      const last = ls[0]
+      const setLast = ls[1]
+      const n = React.useRef(100)
+
+      return h(G.GridProvider, null,
+        h('div', { className: 'col' },
+          h('p', { className: 'code', id: 'last' }, last),
+          h(G.WeekView, {
+            events: events,
+            date: '2026-12-16',
+            now: '2026-12-16T10:20',
+            weekStart: 1,
+            startHour: 8,
+            endHour: 19,
+            slot: 30,
+            workStart: 9,
+            workEnd: 17,
+            workDays: [1, 2, 3, 4, 5, 6],
+            onSlotClick: function (start) {
+              setLast('Free slot: ' + when(start))
+            },
+            onCreate: function (start, end) {
+              setLast('New appointment: ' + when(start) + ' to ' + clock(end))
+              setEvents(events.concat({ id: 'n' + n.current++, title: 'New slot', start: start, end: end }))
+            },
+            onEventChange: function (ev, c) {
+              setLast('Moved ' + ev.title + ': ' + when(c.start) + ' to ' + clock(c.end))
+              setEvents(events.map((x) => (x.id === ev.id ? Object.assign({}, x, { start: c.start, end: c.end }) : x)))
+            },
+            onSelect: function (ev) {
+              setLast(opened(ev))
+            }
+          })
+        )
+      )
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(h(App))
+  </script>
 </body>
+
 </html>

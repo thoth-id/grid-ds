@@ -1,14 +1,60 @@
 <!-- @dsCard group="Overlays" height=96 -->
 <!doctype html>
-<html>
-<head><meta charset="utf-8"><title>Tooltip</title>
-<style>body{margin:0;padding:16px}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.row+.row{margin-top:12px}.col{display:flex;flex-direction:column;gap:16px;max-width:900px}</style>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    Tooltip
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .row+.row {
+      margin-top: 12px;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 900px;
+    }
+  </style>
 </head>
+
 <body>
-<div id="root"></div>
-<script>
-var G = window.Grid, h = React.createElement;
-ReactDOM.createRoot(document.getElementById('root')).render(h('div', {className: 'row', style: {paddingTop: 32, paddingLeft: 32}}, h(G.Tooltip, {content: 'Add a member', defaultOpen: true}, h(G.IconButton, {icon: 'plus', 'aria-label': 'Add a member'})), h(G.Tooltip, {content: 'Copy link'}, h(G.Button, null, 'Hover me')), h(G.Tooltip, {content: 'Shown under it', side: 'bottom'}, h(G.Button, null, 'Below'))));
-</script>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+
+    ReactDOM.createRoot(document.getElementById('root')).render(
+      h('div', {
+        className: 'row',
+        style: { paddingTop: 32, paddingLeft: 32 }
+      },
+        h(G.Tooltip, {
+          content: 'Add a member',
+          defaultOpen: true
+        },
+          h(G.IconButton, { icon: 'plus', 'aria-label': 'Add a member' })
+        ),
+        h(G.Tooltip, { content: 'Copy link' }, h(G.Button, null, 'Hover me')),
+        h(G.Tooltip, { content: 'Shown under it', side: 'bottom' }, h(G.Button, null, 'Below'))
+      )
+    )
+  </script>
 </body>
+
 </html>

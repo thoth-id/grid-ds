@@ -64,6 +64,7 @@ fn trigger(id: impl Into<ElementId>, label: &'static str, selected: usize, cx: &
         .child(
             div()
                 .size(px(12.0))
+                .mr(px(8.0))
                 .border_1()
                 .border_color(colors.line_strong)
                 .bg(tones(cx)[selected]),
@@ -88,5 +89,5 @@ fn render(_window: &mut Window, cx: &mut App) -> Div {
         .size_full()
         .justify_between()
         .child(div().flex().child(tone))
-        .child(div().flex().justify_end().child(opens_up))
+        .child(div().flex().justify_end().mr(px(-16.0)).child(opens_up))
 }

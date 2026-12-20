@@ -19,7 +19,12 @@ type ClickHandler = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 /// The most actions an [`AppBar`] shows. More are ignored.
 const MAX_ACTIONS: usize = 2;
 
-const LARGE_TITLE_HEIGHT: f32 = 64.0;
+/// The 56px row and the line under it.
+const BAR_HEIGHT: f32 = 57.0;
+
+/// 8px of padding, 40px of text, 16px of padding and the bottom line, as the box React sizes by
+/// its content.
+const LARGE_TITLE_HEIGHT: f32 = 65.0;
 
 /// Where the large title text starts under the top of the screen: its 8px of padding.
 const LARGE_TEXT_TOP: f32 = 8.0;
@@ -207,7 +212,7 @@ impl RenderOnce for AppBar {
                     .flex_none()
                     .items_center()
                     .gap(tokens::SPACE_1)
-                    .min_h(px(56.0))
+                    .min_h(px(BAR_HEIGHT))
                     .pl(tokens::SPACE_4)
                     .pr(tokens::SPACE_2)
                     .border_b_1()

@@ -228,7 +228,6 @@ impl Sheet {
 #[derive(IntoElement)]
 pub struct BottomSheet {
     id: ElementId,
-    bar_border: bool,
     children: Vec<AnyElement>,
     contained: bool,
     footer: Vec<AnyElement>,
@@ -248,7 +247,6 @@ impl BottomSheet {
     pub fn new(id: impl Into<ElementId>, title: impl Into<SharedString>) -> Self {
         Self {
             id: id.into(),
-            bar_border: true,
             children: Vec::new(),
             contained: false,
             footer: Vec::new(),
@@ -263,11 +261,6 @@ impl BottomSheet {
             title: title.into(),
             trigger: None,
         }
-    }
-
-    pub(crate) fn bar_border(mut self, bar_border: bool) -> Self {
-        self.bar_border = bar_border;
-        self
     }
 
     pub(crate) fn initial_focus(mut self, focus: Option<FocusHandle>) -> Self {
@@ -424,9 +417,8 @@ impl RenderOnce for BottomSheet {
             .pl(tokens::SPACE_4)
             .pr(tokens::SPACE_2)
             .pb(tokens::SPACE_2)
-            .when(self.bar_border, |bar| {
-                bar.border_b_1().border_color(colors.line)
-            })
+            .border_b_1()
+            .border_color(colors.line)
             .child(
                 div()
                     .flex_1()

@@ -67,6 +67,7 @@ impl Render for Page {
                             ],
                         )
                         .label("Country")
+                        .hint("Native: opens the system picker.")
                         .value(self.country.clone())
                         .on_value_change(on_change(page.clone(), |page, value| page.country = Some(value))),
                     )

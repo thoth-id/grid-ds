@@ -243,10 +243,10 @@ impl RenderOnce for Knob {
         let centre = if is_bipolar { -min / (max - min) } else { 0.0 };
         let (idle, hover, pressed) = (colors.bg, colors.surface_hover, colors.surface_pressed);
         let (track, ink, mid) = (colors.line, colors.ink, colors.line_strong);
-        let scale = size / 48.0;
         let face = canvas(
             |_, _, _| {},
             move |bounds, _, window, cx| {
+                let scale = f32::from(bounds.size.width) / 48.0;
                 let mut pen = Pen::new(bounds, window, cx);
                 let scaled = |points: Vec<(f32, f32)>| -> Vec<(f32, f32)> {
                     points

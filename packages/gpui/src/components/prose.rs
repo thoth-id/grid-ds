@@ -456,7 +456,8 @@ fn list(id: &ElementId, list: ProseList, depth: usize, metrics: &Metrics, cx: &A
                                 .absolute()
                                 .left(-tokens::SPACE_6)
                                 .w(tokens::SPACE_6)
-                                .pr(px(6.0))
+                                // Where the browser puts `decimal` and `disc` markers before the text.
+                                .pr(px(if ordered { 3.0 } else { 7.5 }))
                                 .text_right()
                                 .child(marker),
                         )

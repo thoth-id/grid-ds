@@ -14,7 +14,7 @@ use super::{Size, Tone};
 use crate::OpenHandle;
 use crate::core::moments;
 use crate::icon_name::IconName;
-use crate::shared::{Fade, focus_ring, scrollbar};
+use crate::shared::{Fade, scrollbar};
 use crate::strings::{ActiveStrings, Language, Strings};
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -430,7 +430,7 @@ impl RenderOnce for NotificationCenter {
                         .child(
                             div()
                                 .flex()
-                                .items_baseline()
+                                .items_center()
                                 .gap(tokens::SPACE_3)
                                 .when(!is_sheet, |left| {
                                     left.child(
@@ -445,6 +445,7 @@ impl RenderOnce for NotificationCenter {
                                     div()
                                         .text_color(colors.ink_muted)
                                         .text_size(density.text_size() - px(1.0))
+                                        .line_height(density.line_height())
                                         .child(cx.text_count(Text::NotifyUnread, unread)),
                                 ),
                         )
@@ -830,7 +831,15 @@ fn row(
                         }),
                 ),
         )
-        .when(shows_focus, |row| row.child(focus_ring(px(-2.0), cx)))
+        .when(shows_focus, |row| {
+            row.child(
+                div()
+                    .absolute()
+                    .inset_0()
+                    .border_2()
+                    .border_color(cx.theme().colors.focus),
+            )
+        })
 }
 
 /// "Load more", or the spinner while the next page loads. With `infinite` it asks for the next

@@ -48,8 +48,8 @@ fn render(_window: &mut Window, cx: &mut App) -> Div {
     row()
         .child(
             row()
-                .gap(px(4.0))
-                .child(div().child("Reviewed by"))
+                .gap_0()
+                .child(div().child("Reviewed by "))
                 .child(person),
         )
         .child(order)

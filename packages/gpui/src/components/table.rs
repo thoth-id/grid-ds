@@ -15,7 +15,7 @@ use gpui::{
     ScrollStrategy, SharedString, Subscription, UniformListScrollHandle, Window, canvas, div,
     prelude::*, px, uniform_list,
 };
-use gpui_base::{CheckboxState, ScrollbarAxis};
+use gpui_base::{CheckboxState, ScrollbarAxis, ScrollbarMode};
 use std::cell::RefCell;
 use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
@@ -482,6 +482,7 @@ struct Rows<T> {
     order: Option<Rc<Vec<usize>>>,
     rows: Rc<[T]>,
     row_ids: Rc<Vec<SharedString>>,
+    select_width: Pixels,
     selectable: bool,
     selected: Rc<HashSet<SharedString>>,
     set_selected: Rc<dyn Fn(Vec<SharedString>, &mut Window, &mut App)>,
@@ -635,7 +636,7 @@ impl<T: 'static> Rows<T> {
                     .flex_none()
                     .items_center()
                     .justify_center()
-                    .w(SELECT_WIDTH)
+                    .w(self.select_width)
                     .h_full()
                     .border_r_1()
                     .border_b_1()
@@ -745,9 +746,25 @@ impl<T: 'static> RenderOnce for Table<T> {
             .clone();
         let theme = cx.theme().clone();
         let (colors, density) = (&theme.colors, theme.density);
-        let cell_height = density.control_height();
         let is_virtual = self.virtual_rows;
         let is_sticky = self.sticky_header || is_virtual;
+        // A plain table collapses its borders, so each line adds 1px to the row. A sticky one keeps
+        // them inside the cell and gives the first column's left line to the frame.
+        let cell_height = if is_sticky {
+            density.control_height()
+        } else {
+            density.control_height() + px(1.0)
+        };
+        let header_height = if is_sticky {
+            cell_height - px(1.0)
+        } else {
+            cell_height
+        };
+        let select_width = if is_sticky {
+            SELECT_WIDTH - px(1.0)
+        } else {
+            SELECT_WIDTH
+        };
         let max_height = self.max_height.or(is_virtual.then_some(VIRTUAL_HEIGHT));
         let count = self.rows.len();
         let columns = Rc::new(self.columns);
@@ -839,7 +856,7 @@ impl<T: 'static> RenderOnce for Table<T> {
         let total_width = resolved.iter().all(Option::is_some).then(|| {
             resolved.iter().flatten().fold(
                 if self.selectable {
-                    SELECT_WIDTH
+                    select_width
                 } else {
                     px(0.0)
                 },
@@ -855,6 +872,7 @@ impl<T: 'static> RenderOnce for Table<T> {
             order,
             rows: self.rows.clone(),
             row_ids: row_ids.clone(),
+            select_width,
             selectable: self.selectable,
             selected: selected_set,
             set_selected: set_selected.clone(),
@@ -866,6 +884,8 @@ impl<T: 'static> RenderOnce for Table<T> {
 
         let header = header_row(
             &self.id,
+            header_height,
+            select_width,
             &columns,
             &resolved,
             self.sort.clone(),
@@ -895,7 +915,7 @@ impl<T: 'static> RenderOnce for Table<T> {
             cx,
         );
 
-        let body_height = max_height.map(|max| (max - cell_height).max(px(0.0)));
+        let body_height = max_height.map(|max| (max - header_height).max(px(0.0)));
         let body = if count == 0 {
             let empty = self
                 .empty
@@ -935,7 +955,7 @@ impl<T: 'static> RenderOnce for Table<T> {
                     .track_scroll(&scroll)
                     .size_full(),
                 )
-                .child(scrollbar(&scroll, ScrollbarAxis::Vertical, cx))
+                .child(scrollbar(&scroll, ScrollbarAxis::Vertical, cx).mode(ScrollbarMode::Always))
                 .when(content > height, |body| {
                     body.child(bottom_line(colors.line))
                 })
@@ -958,7 +978,10 @@ impl<T: 'static> RenderOnce for Table<T> {
                             .track_scroll(&vscroll)
                             .children(lines),
                     )
-                    .child(scrollbar(&vscroll, ScrollbarAxis::Vertical, cx))
+                    .child(
+                        scrollbar(&vscroll, ScrollbarAxis::Vertical, cx)
+                            .mode(ScrollbarMode::Always),
+                    )
                     .when(content > height, |body| {
                         body.child(bottom_line(colors.line))
                     })
@@ -1092,6 +1115,8 @@ fn resize_listeners(state: &Entity<State>, on_resize: Option<ResizeHandler>) -> 
 
 fn header_row<T: 'static>(
     id: &ElementId,
+    height: Pixels,
+    select_width: Pixels,
     columns: &Rc<Vec<TableColumn<T>>>,
     widths: &[Option<Pixels>],
     sort: Option<TableSort>,
@@ -1113,7 +1138,7 @@ fn header_row<T: 'static>(
         .aria_row_index(1)
         .flex()
         .flex_none()
-        .h(density.control_height())
+        .h(height)
         .bg(colors.surface);
 
     if let Some((check_state, handle)) = select_all {
@@ -1130,7 +1155,7 @@ fn header_row<T: 'static>(
                 .flex_none()
                 .items_center()
                 .justify_center()
-                .w(SELECT_WIDTH)
+                .w(select_width)
                 .h_full()
                 .border_r_1()
                 .border_b_1()

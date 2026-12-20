@@ -270,6 +270,9 @@ impl RenderOnce for ListRow {
                             .text_size(px(13.0))
                             .line_height(px(18.0))
                             .when(!self.wrap, |text| text.truncate())
+                            // GPUI sums the width of each character without kerning and counts the
+                            // space after a word, so it breaks lines CSS keeps whole.
+                            .when(self.wrap, |text| text.mr(px(-4.0)))
                             .child(description)
                     })),
             )

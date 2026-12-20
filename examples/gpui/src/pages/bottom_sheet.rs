@@ -4,8 +4,8 @@ use gpui::{
     prelude::*, px,
 };
 use grid_gpui::{
-    ActiveTheme, BottomSheet, Button, ButtonVariant, IconName, Input, InputState, List, ListRow,
-    OpenHandle, Snap, close_dialog,
+    ActiveTheme, BottomSheet, Button, ButtonVariant, Icon, IconName, Input, InputState, List,
+    ListLeading, ListRow, OpenHandle, Snap, close_dialog,
 };
 
 pub fn view(window: &mut Window, cx: &mut App) -> AnyView {
@@ -68,7 +68,7 @@ impl Render for Page {
         let rows = addresses.into_iter().enumerate().map(|(index, (title, description, icon))| {
             ListRow::new(index, title)
                 .description(description)
-                .icon(icon)
+                .child(ListLeading::new().child(Icon::new(icon).size(px(20.0))))
                 .on_click(|_, _, _| {})
         });
         let pix = self.pix.clone();

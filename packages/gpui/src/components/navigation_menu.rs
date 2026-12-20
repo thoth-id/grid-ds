@@ -531,7 +531,7 @@ impl RenderOnce for NavigationMenu {
                     })
                     .child(item.label.clone())
                     .when(is_menu, |top| {
-                        top.child(div().ml(px(-4.0)).child(caret(false, colors.ink_muted)))
+                        top.child(div().mr(px(-4.0)).child(caret(false, colors.ink_muted)))
                     })
                     .when(item.active && !is_menu, |top| {
                         top.child(

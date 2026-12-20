@@ -932,6 +932,28 @@ impl Chrome {
                 })
             })
             .child(body)
+            // The editor of a joined box has a lighter border when locked, as the React input does:
+            // its top and bottom edges are drawn over the border of the row.
+            .when(locked && joined && !focused, |cell| {
+                cell.child(
+                    div()
+                        .absolute()
+                        .top(px(-1.0))
+                        .left_0()
+                        .right_0()
+                        .h(px(1.0))
+                        .bg(colors.line),
+                )
+                .child(
+                    div()
+                        .absolute()
+                        .bottom(px(-1.0))
+                        .left_0()
+                        .right_0()
+                        .h(px(1.0))
+                        .bg(colors.line),
+                )
+            })
             .when(ring_fill.a > 0.0, |cell| {
                 cell.child(raised_ring(
                     div()
@@ -969,7 +991,7 @@ impl Chrome {
                 tokens::FONT_SANS
             })
             .text_size(metrics.text_size)
-            .line_height(if grows {
+            .line_height(if grows || multi_line {
                 px(20.0).into()
             } else {
                 relative(1.2)
@@ -1232,8 +1254,8 @@ fn resize_handle(
     div()
         .id((id.clone(), "grip"))
         .absolute()
-        .right(px(1.0))
-        .bottom(px(1.0))
+        .right_0()
+        .bottom_0()
         .size(px(14.0))
         .cursor(CursorStyle::ResizeUpDown)
         .on_mouse_down(MouseButton::Left, move |event, _, cx| {

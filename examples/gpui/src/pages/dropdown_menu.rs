@@ -5,7 +5,7 @@ use gpui::{
     AnyView, App, AppContext, Context, Entity, FocusHandle, IntoElement, KeyDownEvent, Render,
     SharedString, Window, prelude::*,
 };
-use grid_gpui::{ActionTone, ButtonVariant, DropdownMenu, IconName, MenuItem};
+use grid_gpui::{ActionTone, ButtonVariant, DropdownMenu, IconName, MenuItem, tokens};
 
 const EDIT: Shortcut = Shortcut::secondary("e");
 const DUPLICATE: Shortcut = Shortcut::secondary("d");
@@ -69,6 +69,7 @@ impl Render for Page {
         let hint = |shortcut: Shortcut| shortcut.hint(cx);
 
         column()
+            .gap(tokens::SPACE_4)
             .track_focus(&self.focus)
             .on_key_down(cx.listener(|page, event: &KeyDownEvent, _, cx| {
                 if let Some(label) = pressed(&BINDINGS, &event.keystroke, cx) {
@@ -83,6 +84,7 @@ impl Render for Page {
                     .child(
                         DropdownMenu::new("actions")
                             .label("Actions")
+                            .default_open(true)
                             .open(self.actions_open)
                             .on_open(set_open(&page, true))
                             .on_close(set_open(&page, false))

@@ -242,14 +242,16 @@ impl RenderOnce for XyPad {
                 let cap =
                     glow.borrow_mut()
                         .colour(hitbox.is_hovered(window), idle, hover, window, cx);
+                let scale = window.scale_factor();
+                let snap = |at: f32| (at * scale).round() / scale;
                 let mut pen = Pen::new(bounds, window, cx);
                 let (width, height) = (pen.width(), pen.height());
                 let (x, y) = (frac_x * width, (1.0 - frac_y) * height);
 
-                pen.vline((width / 2.0).round(), 0.0, height, line);
-                pen.hline(0.0, width, (height / 2.0).round(), line);
-                pen.hline(0.0, width, y, line_strong);
-                pen.vline(x, 0.0, height, line_strong);
+                pen.fill(snap(width / 2.0), 0.0, 1.0, height, line);
+                pen.fill(0.0, snap(height / 2.0), width, 1.0, line);
+                pen.fill(0.0, snap(y), width, 1.0, line_strong);
+                pen.fill(snap(x), 0.0, 1.0, height, line_strong);
                 pen.fill(x - 6.0, y - 6.0, 12.0, 12.0, cap);
                 pen.frame(x - 6.0, y - 6.0, 12.0, 12.0, 1.0, ink);
                 pen.fill(x - 2.0, y - 2.0, 4.0, 4.0, ink);
@@ -407,6 +409,7 @@ impl RenderOnce for XyPad {
             .flex()
             .flex_col()
             .flex_none()
+            .w(px(self.size))
             .gap(tokens::SPACE_2)
             .child(pad)
             .when(self.show_value, |xy| {

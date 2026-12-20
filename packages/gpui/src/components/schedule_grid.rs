@@ -1432,7 +1432,7 @@ impl RenderOnce for ScheduleGrid {
                         div()
                             .absolute()
                             .right(tokens::SPACE_2)
-                            .top(px(3.0))
+                            .top(px(2.0))
                             .text_color(colors.ink_muted)
                             .font_family(tokens::FONT_MONO)
                             .font_features(tabular())

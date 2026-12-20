@@ -1,12 +1,14 @@
-use super::example_shortcuts::KEYBOARD_SHORTCUTS;
+use super::example_shortcuts::{INVOICES, KEYBOARD_SHORTCUTS};
 use super::schedule_support::status_line;
 use super::{column, row};
 use gpui::{
-    AnyView, App, AppContext, Context, FocusHandle, IntoElement, Render, SharedString, Window, div, prelude::*,
+    AnyView, App, AppContext, Context, FocusHandle, FontWeight, IntoElement, Render, SharedString, Window, div,
+    prelude::*, px,
 };
-use grid_gpui::{ActiveTheme, Button, KeyboardShortcuts, OpenHandle, ShortcutsExt};
+use grid_gpui::{ActiveTheme, Button, KeyboardShortcuts, OpenHandle, ShortcutsExt, tokens};
 
 const HINT: &str = "Press G then D or P, or N, with the dialog closed.";
+const NOTE: &str = "Click the invoices, then press N, J or K: they work only there. The list in the dialog follows the focus.";
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     let dialog = OpenHandle::new(cx);
@@ -14,6 +16,9 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|cx| Page {
         dialog,
         focus: cx.focus_handle(),
+        invoices: cx.focus_handle(),
+        invoice_list: vec!["INV-001".into(), "INV-002".into()],
+        current: 0,
         shown: false,
         status: HINT.into(),
     })
@@ -23,6 +28,9 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
 struct Page {
     dialog: OpenHandle,
     focus: FocusHandle,
+    invoices: FocusHandle,
+    invoice_list: Vec<SharedString>,
+    current: usize,
     /// Whether the dialog was opened for the first picture.
     shown: bool,
     status: SharedString,
@@ -58,9 +66,6 @@ impl Render for Page {
             .on_shortcut("shortcuts.dashboard", shortcut("Dashboard"))
             .on_shortcut("shortcuts.projects", shortcut("Projects"))
             .on_shortcut("shortcuts.new", shortcut("New project"))
-            .on_shortcut("shortcuts.down", shortcut("Move down"))
-            .on_shortcut("shortcuts.up", shortcut("Move up"))
-            .on_shortcut("shortcuts.open", shortcut("Open"))
             .child(
                 row()
                     .child(Button::new("show", "Show keyboard shortcuts").on_click({
@@ -71,6 +76,69 @@ impl Render for Page {
                     .child(div().text_color(cx.theme().colors.ink_muted).child("or press ?")),
             )
             .child(status_line(&self.status, cx))
+            .child(self.invoices(window, cx))
+            .child(status_line(&NOTE.into(), cx))
             .child(KeyboardShortcuts::new("shortcuts").handle(&self.dialog))
+    }
+}
+
+impl Page {
+    /// A list that owns its keys: they work only while focus is inside it.
+    fn invoices(&self, window: &Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let colors = &cx.theme().colors;
+        let focused = self.invoices.contains_focused(window, cx);
+        let page = cx.entity();
+
+        div()
+            .id("invoices")
+            .key_context(INVOICES)
+            .track_focus(&self.invoices)
+            .relative()
+            .max_w(px(346.0))
+            .px(tokens::SPACE_3)
+            .py(tokens::SPACE_2)
+            .border_1()
+            .border_color(colors.line)
+            .on_shortcut("invoices.new", {
+                let page = page.clone();
+
+                move |_, cx| {
+                    page.update(cx, |page, cx| {
+                        let name = format!("INV-{:03}", page.invoice_list.len() + 1);
+
+                        page.invoice_list.push(name.into());
+                        page.status = "Ran: New invoice".into();
+                        cx.notify();
+                    })
+                }
+            })
+            .on_shortcut("invoices.next", {
+                let page = page.clone();
+
+                move |_, cx| {
+                    page.update(cx, |page, cx| {
+                        page.current = (page.current + 1).min(page.invoice_list.len() - 1);
+                        cx.notify();
+                    })
+                }
+            })
+            .on_shortcut("invoices.prev", move |_, cx| {
+                page.update(cx, |page, cx| {
+                    page.current = page.current.saturating_sub(1);
+                    cx.notify();
+                })
+            })
+            .child(div().font_weight(FontWeight::SEMIBOLD).child("Invoices"))
+            .children(self.invoice_list.iter().enumerate().map(|(index, name)| {
+                div()
+                    .px(tokens::SPACE_2)
+                    .py(tokens::SPACE_1)
+                    .border_1()
+                    .border_color(if index == self.current { colors.ink } else { gpui::transparent_black() })
+                    .child(name.clone())
+            }))
+            .when(focused, |list| {
+                list.child(div().absolute().inset_0().border_2().border_color(colors.focus))
+            })
     }
 }

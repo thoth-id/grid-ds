@@ -252,6 +252,9 @@ impl RenderOnce for ChatMessage {
             .flex_col()
             .gap(px(2.0))
             .max_w(relative(0.8))
+            .when(self.grouped, |message| {
+                message.mt(px(2.0) - tokens::SPACE_3)
+            })
             .when(own, |message| message.self_end().items_end())
             .when(!own, |message| message.items_start())
             .text_size(density.text_size())

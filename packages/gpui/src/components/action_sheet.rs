@@ -4,7 +4,7 @@ use super::dialog::close_dialog;
 use super::icon::Icon;
 use super::open::{OpenProps, open_api};
 use crate::icon_name::IconName;
-use crate::shared::Fade;
+use crate::shared::{Fade, keyboard_focus};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -140,11 +140,21 @@ impl RenderOnce for ActionSheet {
                 .min_h(px(52.0))
                 .px(tokens::SPACE_4)
                 .py(tokens::SPACE_2)
+                .relative()
                 .bg(colors.bg)
                 .text_color(colors.ink)
                 .font_weight(FontWeight::MEDIUM)
-                .children(icon.map(Icon::new))
+                .children(icon.map(|icon| Icon::new(icon).size(px(20.0))))
                 .child(label)
+        };
+        let ring = |focused: bool| {
+            focused.then(|| {
+                div()
+                    .absolute()
+                    .inset_0()
+                    .border_2()
+                    .border_color(colors.focus)
+            })
         };
         let mut initial = None;
         let mut list = div().flex().flex_col();
@@ -167,11 +177,14 @@ impl RenderOnce for ActionSheet {
                 colors.ink
             };
             let fade = Fade::new(id.clone(), window, cx);
+            let shows_focus = focus.is_focused(window) && keyboard_focus(window, cx);
+            // The border sits outside the 52px row, as the divider between the items of a list.
             let item = row(id, action.label.clone(), action.icon)
                 .text_color(tone)
                 .when(index > 0, |item| {
-                    item.border_t_1().border_color(colors.line)
-                });
+                    item.min_h(px(53.0)).border_t_1().border_color(colors.line)
+                })
+                .children(ring(shows_focus));
 
             let item = if action.disabled {
                 item.text_color(colors.ink_subtle)
@@ -205,12 +218,15 @@ impl RenderOnce for ActionSheet {
             let id: ElementId = (self.id.clone(), "cancel-row").into();
             let fade = Fade::new(id.clone(), window, cx);
 
+            let shows_focus = focus.is_focused(window) && keyboard_focus(window, cx);
+
             fade.track(
                 row(id, cancel_label, None)
                     .track_focus(&focus.tab_stop(true))
                     .font_weight(FontWeight::SEMIBOLD)
                     .border_t_1()
-                    .border_color(colors.line),
+                    .border_color(colors.line)
+                    .children(ring(shows_focus)),
             )
             .cursor_pointer()
             .bg(fade.color([colors.surface, colors.surface_hover, colors.surface_pressed]))
@@ -223,8 +239,7 @@ impl RenderOnce for ActionSheet {
             .initial_focus(initial)
             .padded(false)
             .snap_points([Snap::Auto])
-            .show_close(false)
-            .bar_border(self.description.is_some());
+            .show_close(false);
 
         if let Some(trigger) = self.trigger {
             sheet = sheet.trigger(trigger);

@@ -54,15 +54,18 @@ impl ParentElement for PageHeader {
 impl RenderOnce for PageHeader {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let has_tabs = self.tabs.is_some();
+        let line = cx.theme().colors.line;
 
         div()
+            .relative()
             .flex()
             .flex_col()
             .pt(tokens::SPACE_6)
             .px(tokens::SPACE_6)
-            .when(!has_tabs, |header| header.pb(tokens::SPACE_4))
-            .border_b_1()
-            .border_color(cx.theme().colors.line)
+            .when(!has_tabs, |header| {
+                header.pb(tokens::SPACE_4).border_b_1().border_color(line)
+            })
+            .when(has_tabs, |header| header.overflow_hidden())
             .text_color(cx.theme().colors.ink)
             .font_family(tokens::FONT_SANS)
             .children(self.breadcrumb.map(|breadcrumb| {
@@ -87,8 +90,23 @@ impl RenderOnce for PageHeader {
                             .child(actions)
                     })),
             )
+            .when(has_tabs, |header| {
+                // The line is drawn under the tabs, so their indicator covers it as in CSS, where
+                // a -1px margin lets the tabs overlap the border. The line of the tab list itself
+                // falls outside and is clipped.
+                header.child(
+                    div()
+                        .absolute()
+                        .left_0()
+                        .right_0()
+                        .bottom_0()
+                        .h(px(1.0))
+                        .bg(line),
+                )
+            })
             .children(self.tabs.map(|tabs| {
                 div()
+                    .relative()
                     .mt(tokens::SPACE_4)
                     .mb(px(-1.0))
                     .ml(-cx.theme().density.control_padding())

@@ -393,8 +393,9 @@ impl Hotkey {
 }
 
 /// Lists the `hotkey` of a layer in [`KeyboardShortcuts`](crate::KeyboardShortcuts) (without
-/// `groups`), as if the app had a catalog entry for it with no handler. Called on every render, so
-/// a change of language or key is picked up; `id` is the element id of the layer.
+/// `groups`), as if the app had a catalog entry for it with no handler, listed before the app's own
+/// entries like the hotkey of a React layer, which mounts before its page. Called on every render,
+/// so a change of language or key is picked up; `id` is the element id of the layer.
 pub(crate) fn list_hotkey(id: String, keys: &str, label: SharedString, cx: &mut App) {
     let mac = cx.platform_info().is_mac();
     let Some(keys) = Keys::parse(keys, mac) else {
@@ -414,15 +415,18 @@ pub(crate) fn list_hotkey(id: String, keys: &str, label: SharedString, cx: &mut 
             entry.label = label;
             entry.text = text;
         }
-        None => registry.entries.push(Entry {
-            group: None,
-            id,
-            keys,
-            label,
-            predicate: Rc::new(predicate),
-            text,
-            within: None,
-        }),
+        None => registry.entries.insert(
+            0,
+            Entry {
+                group: None,
+                id,
+                keys,
+                label,
+                predicate: Rc::new(predicate),
+                text,
+                within: None,
+            },
+        ),
     }
 }
 

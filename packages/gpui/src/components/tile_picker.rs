@@ -392,17 +392,22 @@ where
                     .child(
                         div()
                             .relative()
-                            .flex()
-                            .items_center()
-                            .justify_center()
                             .w_full()
-                            .aspect_ratio(look.aspect)
                             .overflow_hidden()
                             .border_1()
                             .border_color(colors.line)
                             .bg(colors.surface)
                             .text_color(colors.ink_muted)
-                            .children(picture)
+                            // CSS applies the ratio to the box inside the border.
+                            .child(
+                                div()
+                                    .flex()
+                                    .items_center()
+                                    .justify_center()
+                                    .w_full()
+                                    .aspect_ratio(look.aspect)
+                                    .children(picture),
+                            )
                             .when(look.is_checked, |picture| {
                                 picture.child(
                                     div()

@@ -6,6 +6,7 @@ use grid_gpui::{ShortcutCatalog, ShortcutDef};
 
 pub const COMMAND: &str = "CommandPage";
 pub const COMMAND_DIALOG: &str = "CommandDialogPage";
+pub const INVOICES: &str = "InvoicesList";
 pub const KEYBOARD_SHORTCUTS: &str = "KeyboardShortcutsPage";
 pub const PAD: &str = "PadPage";
 pub const SIDEBAR: &str = "SidebarPage";
@@ -32,25 +33,26 @@ fn catalog() -> ShortcutCatalog {
 
     ShortcutCatalog::new(go(COMMAND, "command"))
         .extend(ShortcutCatalog::new(go(COMMAND_DIALOG, "palette")))
-        .extend(ShortcutCatalog::new(
-            go(KEYBOARD_SHORTCUTS, "shortcuts")
-                .map(|def| def.group("Site-wide"))
-                .into_iter()
-                .chain([
-                    ShortcutDef::new("shortcuts.palette", "mod+k", "Open command palette")
-                        .group("Site-wide")
-                        .within(KEYBOARD_SHORTCUTS),
-                    ShortcutDef::new("shortcuts.down", "j", "Move down")
-                        .group("Lists")
-                        .within(KEYBOARD_SHORTCUTS),
-                    ShortcutDef::new("shortcuts.up", "k", "Move up")
-                        .group("Lists")
-                        .within(KEYBOARD_SHORTCUTS),
-                    ShortcutDef::new("shortcuts.open", "o", "Open")
-                        .group("Lists")
-                        .within(KEYBOARD_SHORTCUTS),
-                ]),
-        ))
+        .extend(ShortcutCatalog::new([
+            ShortcutDef::new("shortcuts.dashboard", "g d", "Go to dashboard")
+                .group("Navigation")
+                .within(KEYBOARD_SHORTCUTS),
+            ShortcutDef::new("shortcuts.projects", "g p", "Go to projects")
+                .group("Navigation")
+                .within(KEYBOARD_SHORTCUTS),
+            ShortcutDef::new("shortcuts.new", "n", "New project")
+                .group("Projects")
+                .within(KEYBOARD_SHORTCUTS),
+            ShortcutDef::new("invoices.new", "n", "New invoice")
+                .group("Invoices")
+                .within(INVOICES),
+            ShortcutDef::new("invoices.next", "j", "Next invoice")
+                .group("Invoices")
+                .within(INVOICES),
+            ShortcutDef::new("invoices.prev", "k", "Previous invoice")
+                .group("Invoices")
+                .within(INVOICES),
+        ]))
         .extend(ShortcutCatalog::new([
             ShortcutDef::new("sidebar.dashboard", "g d", "Dashboard").within(SIDEBAR),
             ShortcutDef::new("sidebar.inbox", "g i", "Inbox").within(SIDEBAR),

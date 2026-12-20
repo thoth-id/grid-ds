@@ -372,12 +372,13 @@ fn row(row: Row, cx: &App) -> AnyElement {
                         .text_size(px(12.0))
                         .child(file_size(file.size)),
                 )
-                .children(progress.map(|progress| status(progress, cx)))
+                // Empty cells keep their gap, like the empty columns of the React grid.
+                .child(match progress {
+                    Some(progress) => status(progress, cx),
+                    None => div().flex_none().into_any_element(),
+                })
                 .child(if locked {
-                    div()
-                        .flex_none()
-                        .size(tokens::CONTROL_SM)
-                        .into_any_element()
+                    div().flex_none().into_any_element()
                 } else {
                     IconButton::new(
                         (id.clone(), format!("remove-{index}")),
@@ -392,7 +393,7 @@ fn row(row: Row, cx: &App) -> AnyElement {
                 }),
         )
         .when(busy, |row| {
-            row.child(div().w_full().pb(px(4.0)).pr(px(4.0)).child({
+            row.child(div().w_full().pt(px(2.0)).pb(px(4.0)).pr(px(4.0)).child({
                 let bar = Progress::new((id.clone(), format!("bar-{index}")))
                     .label(cx.text_with(Text::FileInputUploading, &[("name", &file.name)]));
 

@@ -349,7 +349,11 @@ where
             cell.child(
                 div()
                     .absolute()
-                    .inset_0()
+                    // Over the cell's right and bottom border too, like React's outline.
+                    .top_0()
+                    .left_0()
+                    .right(px(-1.0))
+                    .bottom(px(-1.0))
                     .border_2()
                     .border_color(if is_locked {
                         colors.ink_muted

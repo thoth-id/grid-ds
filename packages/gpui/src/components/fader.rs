@@ -347,9 +347,9 @@ impl RenderOnce for Fader {
                 pen.frame(x, y, width, height, 1.0, ink);
 
                 if is_vertical {
-                    pen.fill(x + 3.0, y + 5.0, width - 6.0, 2.0, ink);
+                    pen.fill(x + 4.0, y + 6.0, width - 8.0, 2.0, ink);
                 } else {
-                    pen.fill(x + 5.0, y + 3.0, 2.0, height - 6.0, ink);
+                    pen.fill(x + 6.0, y + 4.0, 2.0, height - 8.0, ink);
                 }
 
                 if shows {

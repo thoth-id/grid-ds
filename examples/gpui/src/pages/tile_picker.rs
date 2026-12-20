@@ -32,7 +32,7 @@ fn window_preview(lines: usize, cx: &App) -> impl IntoElement {
         .bg(colors.bg)
         .child(
             div()
-                .h(px(8.0))
+                .h(px(9.0))
                 .border_b_1()
                 .border_color(colors.line_strong)
                 .bg(colors.surface_pressed),

@@ -34,7 +34,6 @@ pub(crate) const OPEN_KEYS: &[&str] = &["enter", "space", "down"];
 pub(crate) enum Face {
     Custom(AnyElement),
     Mono(SharedString),
-    MonoPlaceholder(SharedString),
     Placeholder(SharedString),
     Tabular(SharedString),
     Text(SharedString),
@@ -135,9 +134,6 @@ impl Picker {
         };
         let face = match face {
             Face::Custom(element) => element,
-            Face::MonoPlaceholder(text) => value_text(text, colors.ink_subtle)
-                .font_family(tokens::FONT_MONO)
-                .into_any_element(),
             Face::Placeholder(text) => value_text(text, colors.ink_subtle).into_any_element(),
             Face::Text(text) => value_text(text, ink).into_any_element(),
             Face::Tabular(text) => value_text(text, ink)
@@ -226,6 +222,11 @@ impl Picker {
             ..
         }) = &content
         {
+            // Like React, a picker that starts open leaves focus where it is.
+            if !layer.opened_by_user(cx) {
+                layer.take_focus(cx);
+            }
+
             layer.attach(&id, inside, start.as_ref(), window, cx);
         }
 

@@ -19,7 +19,7 @@ const COPIED_FOR: Duration = Duration::from_millis(1500);
 const ARROW_STEP: Pixels = px(40.0);
 
 /// The width of a character of IBM Plex Mono, as a fraction of its size.
-const MONO_ADVANCE: f32 = 0.6;
+pub(super) const MONO_ADVANCE: f32 = 0.6;
 
 struct Copied {
     is_copied: bool,

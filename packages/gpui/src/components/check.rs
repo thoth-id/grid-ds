@@ -188,6 +188,26 @@ pub(super) fn animated_check_box(
         .into_any_element()
 }
 
+/// Returns the box of a disabled checkbox. The React row fades as one layer at 45%, which `opacity`
+/// cannot do here: it fades each part alone, so the mark would show the fill through it. The
+/// colours are mixed with the background instead, and the box does not animate.
+pub(super) fn disabled_check_box(
+    state: CheckboxState,
+    locked: Option<Hsla>,
+    cx: &App,
+) -> AnyElement {
+    let (border, fill, ink) = paint(state != CheckboxState::Unchecked, locked, cx);
+    let under = cx.theme().colors.bg;
+    let faded = |color: Hsla| under.blend(color.opacity(0.45));
+
+    check_frame(state != CheckboxState::Unchecked, false, locked, cx)
+        .border_color(faded(border))
+        .bg(faded(fill))
+        .text_color(faded(ink))
+        .children(Mark::of(state).at(faded(ink), 1.0))
+        .into_any_element()
+}
+
 /// Returns the dot of a radio. Like `animated_check_box`, with the fade and the inner dot growing
 /// or shrinking.
 pub(super) fn animated_radio_dot(

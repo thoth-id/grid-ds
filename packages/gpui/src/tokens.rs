@@ -146,10 +146,10 @@ pub const CONTROL_LG: Pixels = px(44.0);
 pub fn shadow_pop(appearance: Appearance) -> Vec<BoxShadow> {
     vec![match appearance {
         Appearance::Light => {
-            BoxShadow::new(px(0.0), px(4.0), rgba(0x00000014).into()).blur_radius(px(12.0))
+            BoxShadow::new(px(0.0), px(4.0), rgba(0x00000014).into()).blur_radius(px(6.0))
         }
         Appearance::Dark => {
-            BoxShadow::new(px(0.0), px(4.0), rgba(0x00000080).into()).blur_radius(px(16.0))
+            BoxShadow::new(px(0.0), px(4.0), rgba(0x00000080).into()).blur_radius(px(8.0))
         }
     }]
 }

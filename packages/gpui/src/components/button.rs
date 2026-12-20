@@ -2,7 +2,7 @@ use super::icon::Icon;
 use super::spinner::Spinner;
 use super::{ActionTone, Size};
 use crate::icon_name::IconName;
-use crate::shared::{Fade, Tint, focus_ring, raised_ring};
+use crate::shared::{Fade, Tint, focus_ring, mix, raised_ring};
 use crate::theme::ActiveTheme;
 use crate::tokens::{self, Colors};
 use gpui::{
@@ -145,6 +145,11 @@ impl RenderOnce for Button {
             Size::Lg => (tokens::CONTROL_LG, px(16.0), density.text_size()),
         };
         let paint = ButtonPaint::new(self.variant, self.tone, &theme.colors);
+        let rest = if self.disabled && !self.loading {
+            dimmed(paint.rest, theme.colors.bg)
+        } else {
+            paint.rest
+        };
         let is_enabled = !self.disabled && !self.loading;
         let shows_focus =
             is_enabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
@@ -166,9 +171,9 @@ impl RenderOnce for Button {
             .when(self.block, |button| button.w_full())
             .when(self.icon_only, |button| button.w(height).px_0())
             .border_1()
-            .border_color(paint.rest.border)
-            .bg(paint.rest.background)
-            .text_color(paint.rest.text)
+            .border_color(rest.border)
+            .bg(rest.background)
+            .text_color(rest.text)
             .font_family(tokens::FONT_SANS)
             .font_weight(FontWeight::MEDIUM)
             .text_size(text_size)
@@ -185,15 +190,6 @@ impl RenderOnce for Button {
             })
             .when(self.disabled, |button| {
                 button.cursor(CursorStyle::OperationNotAllowed)
-            })
-            .when(self.disabled && !self.loading, |button| {
-                // GPUI fades the fill and the border one by one, so a border the colour of the fill
-                // would show as a darker edge where CSS fades the button as one layer.
-                button
-                    .opacity(0.45)
-                    .when(paint.rest.border == paint.rest.background, |button| {
-                        button.border_color(transparent_black())
-                    })
             })
             .when(self.loading, |button| {
                 button.child(
@@ -221,6 +217,24 @@ impl RenderOnce for Button {
         };
 
         button.a11y_disabled(!is_enabled)
+    }
+}
+
+/// The colours of a disabled button as CSS `opacity: 0.45` shows them over `backdrop`. GPUI fades
+/// every layer on its own, so a light icon on a dark fill would come out pale grey, not white.
+fn dimmed(tint: Tint, backdrop: Hsla) -> Tint {
+    let fade = |color: Hsla| {
+        if color.a == 0.0 {
+            color
+        } else {
+            mix(color, backdrop, 0.55)
+        }
+    };
+
+    Tint {
+        background: fade(tint.background),
+        border: fade(tint.border),
+        text: fade(tint.text),
     }
 }
 

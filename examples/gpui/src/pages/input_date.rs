@@ -38,7 +38,7 @@ impl Render for Page {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let page = cx.entity();
         let column = || div().flex().flex_col().flex_none().w(px(300.0)).gap(tokens::SPACE_4);
-        let today = day(2026, 12, 18);
+        let today = day(2026, 6, 15);
 
         div()
             .flex()

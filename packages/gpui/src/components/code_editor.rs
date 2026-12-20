@@ -47,7 +47,7 @@ struct Escape {
 }
 
 /// The numbers of the gutter, with the number of the error row in `danger` and bold. The gap after
-/// them holds the padding of the gutter and of the code, because the editor has no padding between
+/// them holds the padding of the gutter, its 1px border and the padding of the code, because the editor has no padding between
 /// the two.
 struct Numbers {
     color: Hsla,
@@ -69,7 +69,7 @@ impl EditorLineNumberRenderer for Numbers {
 
         (
             digits_width(self.digits, body_style, window),
-            tokens::SPACE_3 + tokens::SPACE_4,
+            tokens::SPACE_3 + px(1.0) + tokens::SPACE_4,
         )
     }
 

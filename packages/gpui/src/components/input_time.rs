@@ -304,7 +304,7 @@ impl RenderOnce for InputTime {
         let clock = Clock::new(self.step, self.min, self.max);
         let face = match self.value {
             Some(time) => Face::Mono(time.to_string().into()),
-            None => Face::MonoPlaceholder(
+            None => Face::Placeholder(
                 self.options
                     .placeholder
                     .clone()

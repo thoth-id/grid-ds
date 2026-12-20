@@ -493,7 +493,8 @@ impl RenderOnce for InputDateRange {
                     .flex_none()
                     .when(narrow, |column| column.flex_row().flex_wrap().border_b_1())
                     .when(!narrow, |column| {
-                        column.flex_col().w(px(136.0)).border_r_1()
+                        // The React column is 136px of content plus its border.
+                        column.flex_col().w(px(137.0)).border_r_1()
                     })
                     .border_color(cx.theme().colors.line)
                     .bg(cx.theme().colors.surface)

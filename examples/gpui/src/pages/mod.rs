@@ -55,7 +55,7 @@ pages! {
     chat_thread 900.0 840.0,
     code_block 900.0 790.0,
     code_editor 900.0 1180.0,
-    command 600.0 340.0,
+    command 600.0 440.0,
     command_dialog 640.0 420.0,
     context_menu 520.0 260.0,
     dialog 640.0 320.0,

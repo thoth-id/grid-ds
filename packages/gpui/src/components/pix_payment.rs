@@ -1,8 +1,11 @@
 use super::alert::{Alert, AlertContent, AlertTitle};
 use super::button::Button;
+use super::code_block::MONO_ADVANCE;
 use super::field::Field;
 use super::icon::Icon;
+use super::pointer::bounds_slot;
 use super::qr_code::QrCode;
+use super::send_matrix::width_probe;
 use super::spinner::Spinner;
 use super::{Size, Tone};
 use crate::core::pix::{self, PixPayload};
@@ -12,8 +15,8 @@ use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    App, ClipboardItem, Context, Div, ElementId, FontWeight, IntoElement, Pixels, RenderOnce, Role,
-    SharedString, Task, TextAlign, Window, canvas, div, prelude::*, px,
+    App, Bounds, ClipboardItem, Context, Div, ElementId, FontWeight, IntoElement, Pixels,
+    RenderOnce, Role, SharedString, Task, TextAlign, Window, canvas, div, prelude::*, px,
 };
 use std::cell::Cell;
 use std::rc::Rc;
@@ -256,6 +259,7 @@ impl PixState {
 impl RenderOnce for PixPayment {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let state = window.use_keyed_state((self.id.clone(), "pix"), cx, |_, _| PixState::new());
+        let code_span = bounds_slot((self.id.clone(), "code-span"), window, cx);
         let clock = self.now.unwrap_or_else(|| cx.background_executor().now());
         let left = self
             .expires_at
@@ -425,9 +429,16 @@ impl RenderOnce for PixPayment {
                     column(tokens::SPACE_3)
                         .items_start()
                         .child(
-                            Field::new()
-                                .label(cx.text(Text::PixCodeLabel))
-                                .child(code_box(&code, density.text_size() - px(1.0), cx)),
+                            div().w_full().child(
+                                Field::new()
+                                    .label(cx.text(Text::PixCodeLabel))
+                                    .child(code_box(
+                                        &code,
+                                        density.text_size() - px(1.0),
+                                        code_span.clone(),
+                                        cx,
+                                    )),
+                            ),
                         )
                         .child(Button::new("copy", text).icon(icon).on_click({
                             let code = code.clone();
@@ -530,12 +541,18 @@ fn state_tile(side: Pixels, paid: bool, cx: &App) -> gpui::AnyElement {
 }
 
 /// The locked box that shows the code the payer can paste in the bank app.
-fn code_box(code: &SharedString, size: Pixels, cx: &App) -> Div {
+fn code_box(code: &SharedString, size: Pixels, span: Rc<Cell<Bounds<Pixels>>>, cx: &App) -> Div {
     let colors = &cx.theme().colors;
+    let padding = cx.theme().density.control_padding();
+    let inner = f32::from(span.get().size.width) - 2.0 * f32::from(padding);
 
     div()
+        .relative()
+        .w_full()
+        .min_w_0()
+        .overflow_hidden()
         .min_h(px(98.0))
-        .px(cx.theme().density.control_padding())
+        .px(padding)
         .py(px(8.0))
         .border_1()
         .border_color(colors.line)
@@ -544,21 +561,33 @@ fn code_box(code: &SharedString, size: Pixels, cx: &App) -> Div {
         .text_size(size)
         .line_height(cx.theme().density.line_height())
         .text_align(TextAlign::Left)
-        .child(break_anywhere(code))
+        .child(width_probe(span))
+        .child(div().w_0().min_w_full().children(break_anywhere(
+            code,
+            f32::from(size) * MONO_ADVANCE,
+            inner,
+        )))
 }
 
-/// One element per character in a wrapping row, so the line breaks anywhere like CSS
-/// `word-break: break-all`. The code is ASCII, so no glyph is split.
-fn break_anywhere(code: &SharedString) -> Div {
-    div()
-        .flex()
-        .flex_wrap()
-        .children(code.chars().map(|letter| {
+/// The rows of `code` cut after as many characters as fit in `width`, like CSS
+/// `word-break: break-all`. The code is ASCII, so no glyph is split. Elements per character
+/// would have their widths rounded to whole pixels and drift from the browser.
+fn break_anywhere(code: &SharedString, advance: f32, width: f32) -> Vec<Div> {
+    let letters: Vec<char> = code.chars().collect();
+    let fit = if width > advance {
+        (width / advance + 1e-3) as usize
+    } else {
+        letters.len().max(1)
+    };
+
+    letters
+        .chunks(fit)
+        .map(|row| {
             div()
-                .flex_none()
                 .whitespace_nowrap()
-                .child(letter.to_string())
-        }))
+                .child(row.iter().collect::<String>())
+        })
+        .collect()
 }
 
 fn steps(title: Div, cx: &App) -> Div {

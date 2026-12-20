@@ -73,7 +73,7 @@ impl Render for Page {
             .child(
                 div()
                     .flex_none()
-                    .w(px(280.0))
+                    .w(px(282.0))
                     .border_1()
                     .border_color(colors.line)
                     .child(
@@ -107,7 +107,7 @@ impl Render for Page {
                     .child(
                         div()
                             .mt(px(16.0))
-                            .w(px(280.0))
+                            .w(px(282.0))
                             .border_1()
                             .border_color(colors.line)
                             .child(

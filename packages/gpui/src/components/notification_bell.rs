@@ -85,10 +85,11 @@ impl RenderOnce for NotificationBell {
                 self.count.to_string().into()
             };
 
+            // React offsets it 5px from the padding box of the button, 1px inside its border.
             div()
                 .absolute()
-                .top(px(-5.0))
-                .right(px(-5.0))
+                .top(px(-4.0))
+                .right(px(-4.0))
                 .flex()
                 .items_center()
                 .justify_center()

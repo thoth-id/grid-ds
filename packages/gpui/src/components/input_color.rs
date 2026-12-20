@@ -6,7 +6,7 @@ use super::picker::{Face, OPEN_KEYS, Panel, Picker, anchorage, panel_box};
 use crate::core::color::{self, Hsv};
 use crate::density::Density;
 use crate::icon_name::IconName;
-use crate::shared::focus_ring;
+use crate::shared::{focus_ring, raised_ring};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -268,9 +268,9 @@ impl InputColor {
     open_api!(open);
 }
 
-/// A thumb outlined in white with a thin dark ring so that it shows on any colour, centred on a
-/// point given as fractions of its parent.
-fn thumb(width: Pixels, height: Pixels, left: f32, top: f32) -> gpui::Div {
+/// A thumb filled with `fill`, outlined in white with a thin dark ring so that it shows on any
+/// colour, centred on a point given as fractions of its parent.
+fn thumb(width: Pixels, height: Pixels, left: f32, top: f32, fill: Hsla) -> gpui::Div {
     let (outer_width, outer_height) = (width + px(2.0), height + px(2.0));
 
     div()
@@ -283,7 +283,7 @@ fn thumb(width: Pixels, height: Pixels, left: f32, top: f32) -> gpui::Div {
         .mt(-outer_height / 2.0)
         .border_1()
         .border_color(gpui::hsla(0.0, 0.0, 0.0, 0.6))
-        .child(div().size_full().border_2().border_color(white()))
+        .child(div().size_full().border_2().border_color(white()).bg(fill))
 }
 
 /// Measures the element around it and, while a drag of its `kind` is going, follows the pointer
@@ -482,7 +482,7 @@ impl RenderOnce for InputColor {
                 linear_color_stop(gpui::hsla(0.0, 0.0, 0.0, 0.0), 0.0),
                 linear_color_stop(gpui::black(), 1.0),
             )))
-            .child(thumb(px(12.0), px(12.0), hsv.s, 1.0 - hsv.v));
+            .child(thumb(px(12.0), px(12.0), hsv.s, 1.0 - hsv.v, paint(&hex)));
             let stops = [
                 "ff0000", "ffff00", "00ff00", "00ffff", "0000ff", "ff00ff", "ff0000",
             ]
@@ -514,7 +514,13 @@ impl RenderOnce for InputColor {
                         .collect::<Vec<_>>(),
                 ),
             )
-            .child(thumb(px(8.0), hue_height + px(6.0), hsv.h / 360.0, 0.5));
+            .child(thumb(
+                px(8.0),
+                hue_height + px(6.0),
+                hsv.h / 360.0,
+                0.5,
+                hue_color,
+            ));
             let cell = (width - SPACE_3 * 2.0 - px(2.0) - px(7.0)) / 8.0;
             let swatches = self
                 .presets
@@ -570,13 +576,7 @@ impl RenderOnce for InputColor {
                                 .border_color(cx.theme().colors.line_strong),
                         )
                         .when(ring, |swatch| {
-                            swatch.child(
-                                div()
-                                    .absolute()
-                                    .size_full()
-                                    .border_2()
-                                    .border_color(cx.theme().colors.focus),
-                            )
+                            swatch.child(raised_ring(focus_ring(px(0.0), cx)))
                         })
                         .into_any_element()
                 })

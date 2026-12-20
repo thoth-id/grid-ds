@@ -27,7 +27,7 @@ impl Render for Page {
             InputDateRange::new("period")
                 .label("Reporting period")
                 .locale(Language::En)
-                .today(day(2026, 12, 18))
+                .today(day(2026, 6, 15))
                 .min(day(2026, 1, 1))
                 .max(day(2027, 3, 31))
                 .default_open(true)

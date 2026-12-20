@@ -1,8 +1,8 @@
-use super::check::{GROUP, animated_check_box, row_height};
+use super::check::{GROUP, animated_check_box, disabled_check_box, row_height};
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    App, CursorStyle, ElementId, IntoElement, RenderOnce, SharedString, Window, prelude::*,
+    App, CursorStyle, ElementId, IntoElement, RenderOnce, SharedString, Window, div, prelude::*,
 };
 use gpui_base::{Checkbox, CheckboxState};
 
@@ -91,14 +91,12 @@ impl RenderOnce for InputCheckbox {
         let shows_focus =
             !self.disabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
 
-        let mark = animated_check_box(
-            self.id.clone(),
-            state,
-            shows_focus,
-            self.locked.then_some(theme.colors.line),
-            window,
-            cx,
-        );
+        let locked = self.locked.then_some(theme.colors.line);
+        let mark = if self.disabled {
+            disabled_check_box(state, locked, cx)
+        } else {
+            animated_check_box(self.id.clone(), state, shows_focus, locked, window, cx)
+        };
 
         Checkbox::new(self.id)
             .state(state)
@@ -130,11 +128,13 @@ impl RenderOnce for InputCheckbox {
             })
             .when(self.locked, |checkbox| checkbox.cursor_default())
             .when(self.disabled, |checkbox| {
-                checkbox
-                    .opacity(0.45)
-                    .cursor(CursorStyle::OperationNotAllowed)
+                checkbox.cursor(CursorStyle::OperationNotAllowed)
             })
             .child(mark)
-            .children(self.label)
+            .children(self.label.map(|label| {
+                div()
+                    .when(self.disabled, |text| text.opacity(0.45))
+                    .child(label)
+            }))
     }
 }

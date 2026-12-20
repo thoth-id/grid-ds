@@ -30,6 +30,13 @@ def icon_names():
     return re.search(r'&icon_names=([\w,]+)', base_css()).group(1).split(',')
 
 
+def icon_aliases():
+    # React turns the short names of ICONS into other glyphs ('more' is 'more_horiz'), so GPUI does too.
+    source = open(ROOT + '/packages/web/src/icons.ts').read()
+    table = source[source.index('ICONS = {'):source.index('} as const')]
+    return dict(re.findall(r"(\w+): '(\w+)'", table))
+
+
 def snake(name):
     return name.replace('-', '_')
 
@@ -69,11 +76,12 @@ def arm(indent, pattern, value):
 
 
 def shadow_fn(token):
+    # A CSS blur is twice the sigma of the gaussian that GPUI takes as `blur_radius`.
     arms = ''
     for theme in ('light', 'dark'):
         x, y, blur, color = re.fullmatch(r'(\d+)(?:px)? (\d+)px (\d+)px (rgba\(.+\))', token['value'][theme]).groups()
         arms += arm(8, f'Appearance::{theme.capitalize()}',
-                    f'BoxShadow::new(px({float(x)}), px({float(y)}), rgba({rgba(color)}).into()).blur_radius(px({float(blur)}))')
+                    f'BoxShadow::new(px({float(x)}), px({float(y)}), rgba({rgba(color)}).into()).blur_radius(px({float(blur) / 2}))')
     return (f'/// {token["usage"]}\npub fn {snake(token["name"])}(appearance: Appearance) -> Vec<BoxShadow> {{\n'
             f'    vec![match appearance {{\n{arms}    }}]\n}}\n')
 
@@ -133,12 +141,13 @@ def density_rs():
 
 def icon_name_rs():
     names = icon_names()
+    aliases = icon_aliases()
     return (HEADER + '/// The Material Symbols Sharp glyphs shipped with the crate.\n'
             '#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]\npub enum IconName {\n'
             + ''.join(f'    {pascal(n)},\n' for n in names)
             + '}\n\nimpl IconName {\n    pub const ALL: &[Self] = &[\n' + ''.join(f'        Self::{pascal(n)},\n' for n in names)
             + '    ];\n\n    /// The ligature that the icon font turns into the glyph.\n    pub fn ligature(self) -> &\'static str {\n        match self {\n'
-            + ''.join(f'            Self::{pascal(n)} => "{n}",\n' for n in names) + '        }\n    }\n}\n')
+            + ''.join(f'            Self::{pascal(n)} => "{aliases.get(n, n)}",\n' for n in names) + '        }\n    }\n}\n')
 
 
 def text_rs():

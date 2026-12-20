@@ -3,7 +3,7 @@ use crate::styled::StyledExt;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    App, AppContext, CursorStyle, ElementId, Entity, IntoElement, RenderOnce, SharedString,
+    App, AppContext, CursorStyle, ElementId, Entity, Hsla, IntoElement, RenderOnce, SharedString,
     Subscription, Window, div, prelude::*, px, relative,
 };
 use gpui_base::slider::{SliderEvent, SliderState, SliderValue};
@@ -184,6 +184,15 @@ impl RenderOnce for InputSlider {
         } else {
             0.0
         };
+        // Opacity would fade each part alone and show the fill through the thumb, so the
+        // disabled colours are mixed with the background instead.
+        let paint = |color: Hsla| {
+            if self.disabled {
+                colors.bg.blend(color.opacity(0.45))
+            } else {
+                color
+            }
+        };
         let shows_focus =
             !self.disabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
         let has_head = self.label.is_some() || self.show_value;
@@ -232,9 +241,7 @@ impl RenderOnce for InputSlider {
                     .w_full()
                     .h(px(20.0))
                     .when(self.disabled, |slider| {
-                        slider
-                            .opacity(0.45)
-                            .cursor(CursorStyle::OperationNotAllowed)
+                        slider.cursor(CursorStyle::OperationNotAllowed)
                     })
                     .when(!self.disabled && !self.locked, |slider| {
                         slider.cursor_pointer()
@@ -252,14 +259,14 @@ impl RenderOnce for InputSlider {
                                     .left_0()
                                     .right_0()
                                     .h(px(4.0))
-                                    .bg(colors.surface_pressed)
-                                    .child(div().h_full().w(relative(fraction)).bg(
+                                    .bg(paint(colors.surface_pressed))
+                                    .child(div().h_full().w(relative(fraction)).bg(paint(
                                         if self.locked {
                                             colors.ink_muted
                                         } else {
                                             colors.primary
                                         },
-                                    )),
+                                    ))),
                             )
                             .child(
                                 SliderIndicator::new(&state)
@@ -277,11 +284,11 @@ impl RenderOnce for InputSlider {
                                             .ml(px(-THUMB_RADIUS))
                                             .size(px(14.0))
                                             .border_2()
-                                            .border_color(if self.locked {
+                                            .border_color(paint(if self.locked {
                                                 colors.ink_muted
                                             } else {
                                                 colors.primary
-                                            })
+                                            }))
                                             .bg(colors.bg)
                                             .when(shows_focus, |thumb| {
                                                 thumb.child(focus_ring(px(3.0), cx))

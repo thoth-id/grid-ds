@@ -254,7 +254,8 @@ impl ChatThread {
         self
     }
 
-    /// Sets the height of the whole thread. Default 360px.
+    /// Sets the height of the scrolling area, inside the 1px border, as the React `height`. Default
+    /// 360px.
     pub fn height(mut self, height: Pixels) -> Self {
         self.height = height;
         self
@@ -549,9 +550,7 @@ impl RenderOnce for ChatThread {
                         .child(name)
                         .child(line())
                 });
-                let top = if grouped {
-                    px(2.0)
-                } else if position == 0 {
+                let top = if position == 0 && !grouped {
                     tokens::SPACE_4
                 } else {
                     tokens::SPACE_3
@@ -660,7 +659,7 @@ impl RenderOnce for ChatThread {
             .flex()
             .flex_col()
             .w_full()
-            .h(self.height)
+            .h(self.height + px(2.0))
             .border_1()
             .border_color(colors.line)
             .bg(colors.bg)

@@ -2,8 +2,9 @@ use gpui::{AnyView, App, AppContext, Context, Entity, IntoElement, Render, Windo
 use grid_gpui::{InputPhoto, PickedFile, tokens};
 use std::path::PathBuf;
 
-const WIDTH: usize = 320;
-const HEIGHT: usize = 240;
+const WIDTH: usize = 640;
+const HEIGHT: usize = 480;
+const SAMPLES: usize = 4;
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     let sample = sample();
@@ -22,21 +23,40 @@ struct Page {
     inspection: Option<PickedFile>,
 }
 
-/// A landscape drawn into a BMP in the temp folder, so the page needs no image file.
+/// The landscape of the React preview, drawn with antialiased edges into a BMP in the temp folder,
+/// so the page needs no image file.
 fn sample() -> Option<PickedFile> {
-    let color = |x: usize, y: usize| -> [u8; 3] {
-        let (dx, dy) = (x as f32 - 235.0, y as f32 - 65.0);
-        let slope = (y as f32 - 95.0) * 90.0 / 70.0;
+    let color = |x: f32, y: f32| -> [f32; 3] {
+        let (dx, dy) = (x - 470.0, y - 130.0);
+        let slope = (y - 190.0) * 180.0 / 140.0;
 
-        if dx * dx + dy * dy < 25.0 * 25.0 {
-            [0xe9, 0xd9, 0xa6]
-        } else if y >= 165 {
-            [0x6f, 0x8a, 0x74]
-        } else if y >= 95 && (x as f32 - 90.0).abs() <= slope {
-            [0x4d, 0x66, 0x52]
+        if dx * dx + dy * dy < 50.0 * 50.0 {
+            [f32::from(0xe9_u8), f32::from(0xd9_u8), f32::from(0xa6_u8)]
+        } else if y >= 330.0 {
+            [f32::from(0x6f_u8), f32::from(0x8a_u8), f32::from(0x74_u8)]
+        } else if y >= 190.0 && (x - 180.0).abs() <= slope {
+            [f32::from(0x4d_u8), f32::from(0x66_u8), f32::from(0x52_u8)]
         } else {
-            [0xb8, 0xc7, 0xd6]
+            [f32::from(0xb8_u8), f32::from(0xc7_u8), f32::from(0xd6_u8)]
         }
+    };
+    let pixel = |x: usize, y: usize| -> [u8; 3] {
+        let mut sum = [0.0; 3];
+
+        for sub_y in 0..SAMPLES {
+            for sub_x in 0..SAMPLES {
+                let at = |index: usize, offset: usize| {
+                    index as f32 + (offset as f32 + 0.5) / SAMPLES as f32
+                };
+                let sample = color(at(x, sub_x), at(y, sub_y));
+
+                for (total, value) in sum.iter_mut().zip(sample) {
+                    *total += value;
+                }
+            }
+        }
+
+        sum.map(|total| (total / (SAMPLES * SAMPLES) as f32).round() as u8)
     };
     let pixels = WIDTH * HEIGHT * 3;
     let mut bytes = Vec::with_capacity(54 + pixels);
@@ -54,7 +74,7 @@ fn sample() -> Option<PickedFile> {
 
     for y in (0..HEIGHT).rev() {
         for x in 0..WIDTH {
-            let [red, green, blue] = color(x, y);
+            let [red, green, blue] = pixel(x, y);
 
             bytes.extend([blue, green, red]);
         }

@@ -31,6 +31,9 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
                                 .child(
                                     div()
                                         .text_style(tokens::TEXT_BODY)
+                                        // GPUI lines the boxes up at the bottom, not at the baseline:
+                                        // this height puts the baseline where the 34px line has it.
+                                        .line_height(px(23.5))
                                         .text_color(cx.theme().colors.ink_muted)
                                         .child(" of 10 GB"),
                                 ),

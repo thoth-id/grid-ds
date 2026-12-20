@@ -46,7 +46,7 @@ impl Render for Page {
                 div()
                     .flex()
                     .flex_col()
-                    .gap(tokens::SPACE_2)
+                    .gap(tokens::SPACE_3)
                     .child(
                         div().w(px(280.0)).child(
                             InputSearch::new("icon-search", &self.search)

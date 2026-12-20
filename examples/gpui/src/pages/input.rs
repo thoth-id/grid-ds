@@ -63,7 +63,7 @@ impl Render for Page {
                 .flex()
                 .flex_col()
                 .flex_none()
-                .w(px(270.0))
+                .w(px(270.67))
                 .gap(tokens::SPACE_4)
         };
 

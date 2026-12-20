@@ -108,7 +108,9 @@ impl RenderOnce for Code {
             .bg(theme.colors.surface)
             .font_family(tokens::FONT_MONO)
             .text_size(text_size)
-            .line_height(text_size)
+            // A browser draws the box of an inline element around the font's ascent and descent,
+            // which are 1.3em in IBM Plex Mono.
+            .line_height(text_size * 1.3)
             .child(self.text)
     }
 }

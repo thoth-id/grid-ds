@@ -132,6 +132,7 @@ impl Render for Page {
             div()
                 .pb(px(8.0))
                 .text_size(px(13.0))
+                .line_height(px(17.0))
                 .text_color(colors.ink_muted)
                 .font_weight(FontWeight::MEDIUM)
                 .child(text)

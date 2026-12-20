@@ -74,7 +74,8 @@ impl Render for Page {
                             .flex()
                             .items_center()
                             .justify_center()
-                            .h(px(190.0))
+                            // The React preview sets 190 as content height, inside its 1px borders.
+                            .h(px(192.0))
                             .border_1()
                             .border_dashed()
                             .border_color(colors.line_strong)

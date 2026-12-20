@@ -186,7 +186,7 @@ impl RenderOnce for Stepper {
                     .gap(tokens::SPACE_3)
                     .flex_1()
                     .min_w_0()
-                    .min_h(px(56.0))
+                    .min_h(px(58.0))
                     .px(tokens::SPACE_4)
                     .py(tokens::SPACE_3)
                     .border_1()

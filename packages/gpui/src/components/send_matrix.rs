@@ -20,7 +20,7 @@ use std::collections::HashMap;
 use std::rc::Rc;
 
 /// Refreshes the page when the width of its box changes, so a fader can fill it.
-fn width_probe(slot: Rc<Cell<Bounds<Pixels>>>) -> Canvas<()> {
+pub(super) fn width_probe(slot: Rc<Cell<Bounds<Pixels>>>) -> Canvas<()> {
     canvas(
         move |bounds, window, _| {
             if (bounds.size.width - slot.get().size.width).abs() > px(0.5) {
@@ -42,9 +42,9 @@ type HiddenHandler = Rc<dyn Fn(&str, bool, &mut Window, &mut App)>;
 type MasterHandler = Rc<dyn Fn(&str, f32, &mut Window, &mut App)>;
 type RowActions = Box<dyn Fn(&str, &mut Window, &mut App) -> AnyElement>;
 
-/// What a compact horizontal fader takes besides its track: 7px each side, a 4px gap and the
+/// What a compact horizontal fader takes besides its track: 7px each side, an 8px gap and the
 /// 60px readout.
-const FADER_CHROME: f32 = 78.0;
+const FADER_CHROME: f32 = 82.0;
 const HIDDEN_WIDTH: f32 = 80.0;
 const KNOB_WIDTH: f32 = 168.0;
 const FADER_WIDTH: f32 = 216.0;
@@ -644,15 +644,18 @@ impl RenderOnce for SendMatrix {
                 .children(row.description.clone().map(description_text));
 
             if let Some(level) = row.level {
+                let span = bounds_slot(named(&["level-span", &row.id]), window, cx);
+                let width = f32::from(span.get().size.width);
+
                 text = text.child(
-                    div().mt(px(2.0)).child(
+                    div().relative().mt(px(2.0)).child(width_probe(span)).child(
                         Meter::new(named(&["level", &row.id]))
                             .label(cx.text_with(Text::StripLevel, &[("name", &row.label)]))
                             .orientation(Orientation::Horizontal)
                             .peak(false)
                             .segments(24)
                             .thickness(4.0)
-                            .length(140.0)
+                            .length(if width > 0.0 { width } else { 140.0 })
                             .value(level),
                     ),
                 );

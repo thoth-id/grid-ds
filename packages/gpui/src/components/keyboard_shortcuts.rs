@@ -272,7 +272,8 @@ fn split(
 
         let gap = seen.abs_diff(total - seen);
 
-        if gap < best {
+        // A tie keeps more in the first run, as CSS columns fill the first one.
+        if gap <= best {
             best = gap;
             at = index + 1;
         }

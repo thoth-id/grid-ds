@@ -80,7 +80,7 @@ impl Render for Page {
                     .child(
                         div()
                             .flex()
-                            .gap(tokens::SPACE_2)
+                            .gap(px(12.0))
                             .child(Button::new("copy", "Send the copy").size(Size::Sm))
                             .child(Button::new("agent", "Talk to an agent").size(Size::Sm)),
                     )

@@ -3,9 +3,7 @@ use gpui::{
     MouseDownEvent, MouseUpEvent, Render, SharedString, TestAppContext, VisualTestContext, Window,
     div, point, prelude::*, px,
 };
-use grid_gpui::{
-    Appearance, Density, FlowColumn, FlowEdge, FlowGraph, FlowNode, Theme,
-};
+use grid_gpui::{Appearance, Density, FlowColumn, FlowEdge, FlowGraph, FlowNode, Theme};
 
 #[derive(Default)]
 struct View {

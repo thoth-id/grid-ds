@@ -133,7 +133,10 @@ fn locked_keeps_the_value_and_focus_but_reports_no_change(cx: &mut TestAppContex
     click(cx);
     cx.update(|window, cx| {
         window.focus_next(cx);
-        assert!(window.focused(cx).is_some(), "a locked box is still a tab stop");
+        assert!(
+            window.focused(cx).is_some(),
+            "a locked box is still a tab stop"
+        );
     });
     press(cx, "space");
 

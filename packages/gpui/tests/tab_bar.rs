@@ -1,6 +1,6 @@
 use gpui::{
-    Context, FocusHandle, IntoElement, KeyDownEvent, KeyUpEvent, Keystroke, Modifiers, Render, SharedString,
-    TestAppContext, VisualTestContext, Window, div, point, prelude::*, px,
+    Context, FocusHandle, IntoElement, KeyDownEvent, KeyUpEvent, Keystroke, Modifiers, Render,
+    SharedString, TestAppContext, VisualTestContext, Window, div, point, prelude::*, px,
 };
 use grid_gpui::{Appearance, Density, IconName, TabBar, TabBarItem, Theme};
 
@@ -13,25 +13,28 @@ impl Render for View {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let view = cx.entity();
 
-        div().w(px(500.0)).child(
-            TabBar::new("tabs")
-                .items([
-                    TabBarItem::new("home", "Home", IconName::Home),
-                    TabBarItem::new("orders", "Orders", IconName::Inbox).disabled(true),
-                    TabBarItem::new("wallet", "Wallet", IconName::AccountBalanceWallet).badge(120),
-                    TabBarItem::new("help", "Help", IconName::Help),
-                    TabBarItem::new("profile", "Profile", IconName::Person),
-                    TabBarItem::new("extra", "Extra", IconName::Add),
-                ])
-                .value(self.value.clone())
-                .on_value_change(move |value, _, cx| {
-                    view.update(cx, |view, cx| {
-                        view.value = value.clone();
-                        cx.notify();
-                    })
-                }),
-        )
-        .child(div().id("after").size(px(10.0)).track_focus(&self.after))
+        div()
+            .w(px(500.0))
+            .child(
+                TabBar::new("tabs")
+                    .items([
+                        TabBarItem::new("home", "Home", IconName::Home),
+                        TabBarItem::new("orders", "Orders", IconName::Inbox).disabled(true),
+                        TabBarItem::new("wallet", "Wallet", IconName::AccountBalanceWallet)
+                            .badge(120),
+                        TabBarItem::new("help", "Help", IconName::Help),
+                        TabBarItem::new("profile", "Profile", IconName::Person),
+                        TabBarItem::new("extra", "Extra", IconName::Add),
+                    ])
+                    .value(self.value.clone())
+                    .on_value_change(move |value, _, cx| {
+                        view.update(cx, |view, cx| {
+                            view.value = value.clone();
+                            cx.notify();
+                        })
+                    }),
+            )
+            .child(div().id("after").size(px(10.0)).track_focus(&self.after))
     }
 }
 
@@ -107,7 +110,11 @@ fn a_click_chooses_an_item_and_a_disabled_one_ignores_it(cx: &mut TestAppContext
     assert_eq!(value(&view, cx), "wallet", "orders is disabled");
 
     cx.simulate_click(point(px(490.0), px(28.0)), Modifiers::default());
-    assert_eq!(value(&view, cx), "profile", "the last of five items fills the edge");
+    assert_eq!(
+        value(&view, cx),
+        "profile",
+        "the last of five items fills the edge"
+    );
 }
 
 #[gpui::test]
@@ -120,6 +127,9 @@ fn the_bar_is_one_tab_stop(cx: &mut TestAppContext) {
         window.focus_next(cx);
         assert!(!after.is_focused(window), "the bar takes focus first");
         window.focus_next(cx);
-        assert!(after.is_focused(window), "Tab leaves the bar after one stop");
+        assert!(
+            after.is_focused(window),
+            "Tab leaves the bar after one stop"
+        );
     });
 }

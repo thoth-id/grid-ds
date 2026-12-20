@@ -7,7 +7,8 @@ use crate::icon_name::IconName;
 use crate::strings::{ActiveStrings, Language};
 use crate::text::Text;
 use gpui::{
-    App, ElementId, InteractiveElement, IntoElement, ParentElement, RenderOnce, Window, prelude::*, px,
+    App, ElementId, InteractiveElement, IntoElement, ParentElement, RenderOnce, Window, prelude::*,
+    px,
 };
 use std::rc::Rc;
 
@@ -119,15 +120,19 @@ impl RenderOnce for InputDate {
         let report = {
             let on_change = self.on_value_change.clone();
 
-            Rc::new(move |value: Option<Date>, window: &mut Window, cx: &mut App| {
-                if let Some(on_change) = &on_change {
-                    on_change(&value, window, cx);
-                }
-            })
+            Rc::new(
+                move |value: Option<Date>, window: &mut Window, cx: &mut App| {
+                    if let Some(on_change) = &on_change {
+                        on_change(&value, window, cx);
+                    }
+                },
+            )
         };
         let panel = (layer.is_open(cx) && !frozen).then(|| {
             let grid_focus = window
-                .use_keyed_state((self.id.clone(), "grid-focus"), cx, |_, cx| cx.focus_handle())
+                .use_keyed_state((self.id.clone(), "grid-focus"), cx, |_, cx| {
+                    cx.focus_handle()
+                })
                 .read(cx)
                 .clone();
             let pick = {

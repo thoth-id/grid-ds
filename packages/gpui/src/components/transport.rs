@@ -117,7 +117,10 @@ impl Transport {
         self
     }
 
-    pub fn on_loop_change(mut self, handler: impl Fn(bool, &mut Window, &mut App) + 'static) -> Self {
+    pub fn on_loop_change(
+        mut self,
+        handler: impl Fn(bool, &mut Window, &mut App) + 'static,
+    ) -> Self {
         self.on_loop_change = Some(Rc::new(handler));
         self
     }
@@ -213,24 +216,50 @@ fn button(
         .read(cx)
         .clone();
     let colors = cx.theme().colors.clone();
-    let shows_focus = !is_disabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
+    let shows_focus =
+        !is_disabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
     let (is_on, is_record, is_switch) = match &cell.action {
-        Action::Switch { is_on, is_record, .. } => (*is_on, *is_record, true),
+        Action::Switch {
+            is_on, is_record, ..
+        } => (*is_on, *is_record, true),
         Action::Press(_) => (false, false, false),
     };
     let is_armed = is_on && is_record;
     let (rest, border, text, hover) = if is_armed {
-        (colors.danger, colors.danger, colors.on_danger, colors.danger_hover)
+        (
+            colors.danger,
+            colors.danger,
+            colors.on_danger,
+            colors.danger_hover,
+        )
     } else if is_on {
-        (colors.surface_pressed, colors.line_strong, colors.ink, colors.surface_pressed)
+        (
+            colors.surface_pressed,
+            colors.line_strong,
+            colors.ink,
+            colors.surface_pressed,
+        )
     } else {
-        (colors.bg, colors.line_strong, colors.ink, colors.surface_hover)
+        (
+            colors.bg,
+            colors.line_strong,
+            colors.ink,
+            colors.surface_hover,
+        )
     };
-    let active = if is_armed { colors.danger_hover } else { colors.surface_pressed };
+    let active = if is_armed {
+        colors.danger_hover
+    } else {
+        colors.surface_pressed
+    };
     let ink = colors.ink;
     let on_click: Option<Box<dyn Fn(&mut Window, &mut App)>> = match cell.action {
-        Action::Press(handler) => handler.map(|handler| Box::new(move |window: &mut Window, cx: &mut App| handler(window, cx)) as _),
-        Action::Switch { is_on, on_change, .. } => on_change.map(|handler| {
+        Action::Press(handler) => handler.map(|handler| {
+            Box::new(move |window: &mut Window, cx: &mut App| handler(window, cx)) as _
+        }),
+        Action::Switch {
+            is_on, on_change, ..
+        } => on_change.map(|handler| {
             Box::new(move |window: &mut Window, cx: &mut App| handler(!is_on, window, cx)) as _
         }),
     };
@@ -261,14 +290,20 @@ fn button(
         .when(!is_disabled, |button| {
             button
                 .cursor_pointer()
-                .hover(move |style| style.bg(hover).border_color(if is_armed { hover } else { border }))
+                .hover(move |style| {
+                    style
+                        .bg(hover)
+                        .border_color(if is_armed { hover } else { border })
+                })
                 .active(move |style| style.bg(active))
                 .when_some(on_click, |button, handler| {
                     button.on_click(move |_, window, cx| handler(window, cx))
                 })
         })
         .when(is_disabled, |button| {
-            button.opacity(0.45).cursor(CursorStyle::OperationNotAllowed)
+            button
+                .opacity(0.45)
+                .cursor(CursorStyle::OperationNotAllowed)
         })
         .child(Icon::new(cell.glyph))
         .when(is_on && !is_record, |button| {
@@ -293,8 +328,11 @@ impl RenderOnce for Transport {
         let has = |control| self.controls.contains(&control);
         let (is_playing, is_recording) = (self.playing, self.recording);
         let record_change = self.on_recording_change.clone();
-        let (on_playing, on_recording, on_stop) =
-            (self.on_playing_change, self.on_recording_change, self.on_stop);
+        let (on_playing, on_recording, on_stop) = (
+            self.on_playing_change,
+            self.on_recording_change,
+            self.on_stop,
+        );
         let id = self.id.clone();
         let named = |suffix: &'static str| -> ElementId { (id.clone(), suffix).into() };
 

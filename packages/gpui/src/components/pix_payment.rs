@@ -178,7 +178,11 @@ fn next_tick(expires_at: Instant, now: Instant) -> Option<Duration> {
     }
 
     let into_second = Duration::from_millis(u64::from(left.subsec_millis()));
-    let wait = if into_second.is_zero() { Duration::from_secs(1) } else { into_second };
+    let wait = if into_second.is_zero() {
+        Duration::from_secs(1)
+    } else {
+        into_second
+    };
 
     Some(wait + TICK_MARGIN)
 }
@@ -253,7 +257,9 @@ impl RenderOnce for PixPayment {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let state = window.use_keyed_state((self.id.clone(), "pix"), cx, |_, _| PixState::new());
         let clock = self.now.unwrap_or_else(|| cx.background_executor().now());
-        let left = self.expires_at.map(|expires_at| seconds_left(expires_at, clock));
+        let left = self
+            .expires_at
+            .map(|expires_at| seconds_left(expires_at, clock));
         let status = resolve(self.status, left);
         let is_waiting = status == PixStatus::Waiting;
         let live = self.expires_at.filter(|_| self.now.is_none() && is_waiting);
@@ -263,7 +269,9 @@ impl RenderOnce for PixPayment {
         let timed_out = left == Some(0) && self.status != Some(PixStatus::Paid);
 
         if let (true, Some(expires_at)) = (timed_out, self.expires_at) {
-            let first = state.update(cx, |state, _| state.fired_for.replace(expires_at) != Some(expires_at));
+            let first = state.update(cx, |state, _| {
+                state.fired_for.replace(expires_at) != Some(expires_at)
+            });
 
             if let (true, Some(handler)) = (first, self.on_expire.clone()) {
                 window.defer(cx, move |window, cx| handler(window, cx));
@@ -284,7 +292,8 @@ impl RenderOnce for PixPayment {
             PixCode::Payload(_) => None,
         });
         let copied = state.read(cx).copied;
-        let stacked = state.read(cx).width.get() < STACK_BELOW && state.read(cx).width.get() > Pixels::ZERO;
+        let stacked =
+            state.read(cx).width.get() < STACK_BELOW && state.read(cx).width.get() > Pixels::ZERO;
         let colors = cx.theme().colors.clone();
         let density = cx.theme().density;
         let label_size = density.text_size() - px(1.0);
@@ -420,20 +429,18 @@ impl RenderOnce for PixPayment {
                                 .label(cx.text(Text::PixCodeLabel))
                                 .child(code_box(&code, density.text_size() - px(1.0), cx)),
                         )
-                        .child(
-                            Button::new("copy", text).icon(icon).on_click({
-                                let code = code.clone();
+                        .child(Button::new("copy", text).icon(icon).on_click({
+                            let code = code.clone();
 
-                                move |_, window, cx| {
-                                    cx.write_to_clipboard(ClipboardItem::new_string(code.to_string()));
-                                    state.update(cx, |state, cx| state.mark_copied(cx));
+                            move |_, window, cx| {
+                                cx.write_to_clipboard(ClipboardItem::new_string(code.to_string()));
+                                state.update(cx, |state, cx| state.mark_copied(cx));
 
-                                    if let Some(handler) = &on_copy {
-                                        handler(&code, window, cx);
-                                    }
+                                if let Some(handler) = &on_copy {
+                                    handler(&code, window, cx);
                                 }
-                            }),
-                        )
+                            }
+                        }))
                         .child(
                             div()
                                 .id("copied")
@@ -443,7 +450,9 @@ impl RenderOnce for PixPayment {
                         ),
                 )
             })
-            .when(code.is_some() && is_waiting, |main| main.child(steps(label(cx.text(Text::PixStepsTitle)), cx)));
+            .when(code.is_some() && is_waiting, |main| {
+                main.child(steps(label(cx.text(Text::PixStepsTitle)), cx))
+            });
 
         div()
             .id(self.id)
@@ -541,10 +550,15 @@ fn code_box(code: &SharedString, size: Pixels, cx: &App) -> Div {
 /// One element per character in a wrapping row, so the line breaks anywhere like CSS
 /// `word-break: break-all`. The code is ASCII, so no glyph is split.
 fn break_anywhere(code: &SharedString) -> Div {
-    div().flex().flex_wrap().children(
-        code.chars()
-            .map(|letter| div().flex_none().whitespace_nowrap().child(letter.to_string())),
-    )
+    div()
+        .flex()
+        .flex_wrap()
+        .children(code.chars().map(|letter| {
+            div()
+                .flex_none()
+                .whitespace_nowrap()
+                .child(letter.to_string())
+        }))
 }
 
 fn steps(title: Div, cx: &App) -> Div {
@@ -590,8 +604,14 @@ mod tests {
         assert_eq!(resolve(None, None), PixStatus::Waiting);
         assert_eq!(resolve(None, Some(3)), PixStatus::Waiting);
         assert_eq!(resolve(None, Some(0)), PixStatus::Expired);
-        assert_eq!(resolve(Some(PixStatus::Waiting), Some(0)), PixStatus::Expired);
-        assert_eq!(resolve(Some(PixStatus::Expired), Some(9)), PixStatus::Expired);
+        assert_eq!(
+            resolve(Some(PixStatus::Waiting), Some(0)),
+            PixStatus::Expired
+        );
+        assert_eq!(
+            resolve(Some(PixStatus::Expired), Some(9)),
+            PixStatus::Expired
+        );
         assert_eq!(resolve(Some(PixStatus::Paid), Some(0)), PixStatus::Paid);
     }
 
@@ -599,8 +619,14 @@ mod tests {
     fn the_tick_lands_just_after_the_second_changes() {
         let now = Instant::now();
 
-        assert_eq!(next_tick(now + Duration::from_millis(2400), now), Some(Duration::from_millis(405)));
-        assert_eq!(next_tick(now + Duration::from_secs(3), now), Some(Duration::from_millis(1005)));
+        assert_eq!(
+            next_tick(now + Duration::from_millis(2400), now),
+            Some(Duration::from_millis(405))
+        );
+        assert_eq!(
+            next_tick(now + Duration::from_secs(3), now),
+            Some(Duration::from_millis(1005))
+        );
         assert_eq!(next_tick(now, now), None);
     }
 }

@@ -265,7 +265,9 @@ pub fn is_email(address: &str) -> bool {
     let Some((name, domain)) = address.split_once('@') else {
         return false;
     };
-    let is_plain = |part: &str| !part.is_empty() && !part.contains(['@']) && !part.chars().any(char::is_whitespace);
+    let is_plain = |part: &str| {
+        !part.is_empty() && !part.contains(['@']) && !part.chars().any(char::is_whitespace)
+    };
     let has_inner_dot = domain
         .char_indices()
         .any(|(index, char)| char == '.' && index > 0 && index + 1 < domain.len());
@@ -291,10 +293,26 @@ mod tests {
         };
 
         assert_eq!(rules.check(&text("  ")), Some(Failure::Required));
-        assert_eq!(rules.check(&FieldValue::Bool(false)), Some(Failure::Required));
-        assert_eq!(rules.check(&FieldValue::Items(Vec::new())), Some(Failure::Required));
-        assert_eq!(rules.check(&FieldValue::Number(None)), Some(Failure::Required));
-        assert_eq!(Rules { min_length: Some(3), ..Rules::default() }.check(&text("")), None);
+        assert_eq!(
+            rules.check(&FieldValue::Bool(false)),
+            Some(Failure::Required)
+        );
+        assert_eq!(
+            rules.check(&FieldValue::Items(Vec::new())),
+            Some(Failure::Required)
+        );
+        assert_eq!(
+            rules.check(&FieldValue::Number(None)),
+            Some(Failure::Required)
+        );
+        assert_eq!(
+            Rules {
+                min_length: Some(3),
+                ..Rules::default()
+            }
+            .check(&text("")),
+            None
+        );
     }
 
     #[test]
@@ -308,7 +326,10 @@ mod tests {
         assert_eq!(rules.check(&text("ab")), Some(Failure::MinLength(3)));
         assert_eq!(rules.check(&text("ação")), None);
         assert_eq!(rules.check(&text("abcdef")), Some(Failure::MaxLength(5)));
-        assert_eq!(rules.check(&FieldValue::Items(vec!["a".into(), "b".into()])), Some(Failure::MinLength(3)));
+        assert_eq!(
+            rules.check(&FieldValue::Items(vec!["a".into(), "b".into()])),
+            Some(Failure::MinLength(3))
+        );
     }
 
     #[test]
@@ -319,11 +340,20 @@ mod tests {
             ..Rules::default()
         };
 
-        assert_eq!(numeric.check(&FieldValue::Number(Some(0.0))), Some(Failure::Min(Bound::Number(1.0))));
-        assert_eq!(numeric.check(&FieldValue::Number(Some(100.0))), Some(Failure::Max(Bound::Number(99.0))));
+        assert_eq!(
+            numeric.check(&FieldValue::Number(Some(0.0))),
+            Some(Failure::Min(Bound::Number(1.0)))
+        );
+        assert_eq!(
+            numeric.check(&FieldValue::Number(Some(100.0))),
+            Some(Failure::Max(Bound::Number(99.0)))
+        );
         assert_eq!(numeric.check(&FieldValue::Number(Some(10.0))), None);
         assert_eq!(numeric.check(&text("abc")), None);
-        assert_eq!(numeric.check(&text("150")), Some(Failure::Max(Bound::Number(99.0))));
+        assert_eq!(
+            numeric.check(&text("150")),
+            Some(Failure::Max(Bound::Number(99.0)))
+        );
 
         let dates = Rules {
             min: Some("2024-01-01".into()),
@@ -331,8 +361,14 @@ mod tests {
             ..Rules::default()
         };
 
-        assert_eq!(dates.check(&text("2023-12-31")), Some(Failure::Min(Bound::Text("2024-01-01".into()))));
-        assert_eq!(dates.check(&text("2025-01-01")), Some(Failure::Max(Bound::Text("2024-12-31".into()))));
+        assert_eq!(
+            dates.check(&text("2023-12-31")),
+            Some(Failure::Min(Bound::Text("2024-01-01".into())))
+        );
+        assert_eq!(
+            dates.check(&text("2025-01-01")),
+            Some(Failure::Max(Bound::Text("2024-12-31".into())))
+        );
         assert_eq!(dates.check(&text("2024-06-15")), None);
         assert_eq!(Bound::from(2.5).to_string(), "2.5");
         assert_eq!(Bound::from(3).to_string(), "3");
@@ -352,12 +388,19 @@ mod tests {
 
         let mask = Rules {
             mask: Some(Rc::new(|raw| {
-                if raw.len() == 3 { Ok(()) } else { Err(MaskMessage::Custom("Three".into())) }
+                if raw.len() == 3 {
+                    Ok(())
+                } else {
+                    Err(MaskMessage::Custom("Three".into()))
+                }
             })),
             ..Rules::default()
         };
 
-        assert_eq!(mask.check(&text("12")), Some(Failure::Mask(MaskMessage::Custom("Three".into()))));
+        assert_eq!(
+            mask.check(&text("12")),
+            Some(Failure::Mask(MaskMessage::Custom("Three".into())))
+        );
         assert_eq!(mask.check(&text("123")), None);
         assert_eq!(mask.check(&text("")), None);
     }
@@ -369,7 +412,10 @@ mod tests {
             ..Rules::default()
         };
 
-        assert_eq!(rules.message(Rule::Required).map(|m| m.as_ref()), Some("Accept the terms"));
+        assert_eq!(
+            rules.message(Rule::Required).map(|m| m.as_ref()),
+            Some("Accept the terms")
+        );
         assert_eq!(rules.message(Rule::Email), None);
         assert_eq!(Failure::Pattern.rule(), Rule::Pattern);
     }
@@ -392,6 +438,9 @@ mod tests {
         assert_eq!(FieldValue::Number(Some(3.0)).to_text(), "3");
         assert_eq!(FieldValue::Number(Some(1.5)).to_text(), "1.5");
         assert_eq!(FieldValue::Number(None).to_text(), "");
-        assert_eq!(FieldValue::Items(vec!["a".into(), "b".into()]).to_text(), "a,b");
+        assert_eq!(
+            FieldValue::Items(vec!["a".into(), "b".into()]).to_text(),
+            "a,b"
+        );
     }
 }

@@ -73,7 +73,10 @@ impl Render for View {
                 .into_any_element(),
             Kind::Select => InputSelect::new(
                 "plan",
-                [InputOption::new("free", "Free"), InputOption::new("pro", "Pro")],
+                [
+                    InputOption::new("free", "Free"),
+                    InputOption::new("pro", "Pro"),
+                ],
             )
             .handle(&self.handle)
             .into_any_element(),
@@ -91,7 +94,10 @@ impl Render for View {
     }
 }
 
-fn open(kind: Kind, cx: &mut TestAppContext) -> (Rc<Seen>, OpenHandle, FocusHandle, &mut VisualTestContext) {
+fn open(
+    kind: Kind,
+    cx: &mut TestAppContext,
+) -> (Rc<Seen>, OpenHandle, FocusHandle, &mut VisualTestContext) {
     cx.update(|cx| {
         grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
     });
@@ -101,7 +107,12 @@ fn open(kind: Kind, cx: &mut TestAppContext) -> (Rc<Seen>, OpenHandle, FocusHand
     let (_, cx) = cx.add_window_view({
         let (handle, other, seen) = (handle.clone(), other.clone(), seen.clone());
 
-        move |_, _| View { kind, handle, other, seen }
+        move |_, _| View {
+            kind,
+            handle,
+            other,
+            seen,
+        }
     });
     cx.update(|window, _| window.activate_window());
     settle(cx);
@@ -134,7 +145,11 @@ fn move_focus_to(other: &FocusHandle, cx: &mut VisualTestContext) {
 fn a_context_menu_closes_when_focus_moves_elsewhere_and_keeps_it_there(cx: &mut TestAppContext) {
     let (seen, _, other, cx) = open(Kind::ContextMenu, cx);
 
-    cx.simulate_mouse_down(point(px(100.0), px(100.0)), MouseButton::Right, Modifiers::default());
+    cx.simulate_mouse_down(
+        point(px(100.0), px(100.0)),
+        MouseButton::Right,
+        Modifiers::default(),
+    );
     settle(cx);
     move_focus_to(&other, cx);
 
@@ -172,7 +187,9 @@ fn a_menubar_menu_still_switches_with_the_arrows(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
-fn a_navigation_panel_closes_when_focus_moves_elsewhere_and_keeps_it_there(cx: &mut TestAppContext) {
+fn a_navigation_panel_closes_when_focus_moves_elsewhere_and_keeps_it_there(
+    cx: &mut TestAppContext,
+) {
     let (seen, _, other, cx) = open(Kind::Navigation, cx);
 
     cx.update(|window, cx| window.focus_next(cx));
@@ -278,12 +295,18 @@ fn a_dialog_opened_from_a_popover_leaves_it_open_and_escape_closes_only_the_dial
     settle(cx);
 
     assert!(cx.update(|_, cx| dialog.is_open(cx)));
-    assert!(cx.update(|_, cx| popover.is_open(cx)), "the popover stays under the dialog");
+    assert!(
+        cx.update(|_, cx| popover.is_open(cx)),
+        "the popover stays under the dialog"
+    );
 
     press(cx, "escape");
 
     assert!(!cx.update(|_, cx| dialog.is_open(cx)));
-    assert!(cx.update(|_, cx| popover.is_open(cx)), "Esc closed only the dialog");
+    assert!(
+        cx.update(|_, cx| popover.is_open(cx)),
+        "Esc closed only the dialog"
+    );
 }
 
 struct Controlled {
@@ -310,7 +333,10 @@ impl Render for Controlled {
         let layer = if self.select {
             InputSelect::new(
                 "plan",
-                [InputOption::new("free", "Free"), InputOption::new("pro", "Pro")],
+                [
+                    InputOption::new("free", "Free"),
+                    InputOption::new("pro", "Pro"),
+                ],
             )
             .open(self.open)
             .on_close(on_close)
@@ -339,7 +365,12 @@ fn controlled(
     select: bool,
     keep_open: bool,
     cx: &mut TestAppContext,
-) -> (gpui::Entity<Controlled>, Rc<RefCell<u32>>, FocusHandle, &mut VisualTestContext) {
+) -> (
+    gpui::Entity<Controlled>,
+    Rc<RefCell<u32>>,
+    FocusHandle,
+    &mut VisualTestContext,
+) {
     cx.update(|cx| {
         grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
     });
@@ -348,7 +379,13 @@ fn controlled(
     let (view, cx) = cx.add_window_view({
         let (other, closes) = (other.clone(), closes.clone());
 
-        move |_, _| Controlled { open: false, closes, other, keep_open, select }
+        move |_, _| Controlled {
+            open: false,
+            closes,
+            other,
+            keep_open,
+            select,
+        }
     });
     cx.update(|window, _| window.activate_window());
     settle(cx);

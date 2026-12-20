@@ -24,10 +24,7 @@ impl Render for Page {
     }
 }
 
-fn open(
-    cx: &mut TestAppContext,
-    dismissible: bool,
-) -> (Rc<Cell<usize>>, &mut VisualTestContext) {
+fn open(cx: &mut TestAppContext, dismissible: bool) -> (Rc<Cell<usize>>, &mut VisualTestContext) {
     cx.update(|cx| {
         grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
     });

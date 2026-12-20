@@ -1,13 +1,13 @@
 use gpui::{
-    AppContext, Context, FocusHandle, IntoElement, KeyUpEvent, Keystroke, Modifiers, MouseButton, Render, TestAppContext,
-    VisualTestContext, Window, div, point, prelude::*, px,
+    AppContext, Context, FocusHandle, IntoElement, KeyUpEvent, Keystroke, Modifiers, MouseButton,
+    Render, TestAppContext, VisualTestContext, Window, div, point, prelude::*, px,
 };
 use gpui_base::Root;
-use std::{cell::Cell, rc::Rc};
 use grid_gpui::{
     Appearance, Button, Density, Dialog, DialogContent, DialogDescription, DialogFooter,
     DialogHeader, DialogTitle, OpenHandle, Theme, close_dialog,
 };
+use std::{cell::Cell, rc::Rc};
 
 struct View {
     alert: bool,
@@ -197,7 +197,11 @@ fn variant(
     footer: bool,
     field: bool,
     disabled_trigger: bool,
-) -> (OpenHandle, std::rc::Rc<std::cell::Cell<usize>>, &mut VisualTestContext) {
+) -> (
+    OpenHandle,
+    std::rc::Rc<std::cell::Cell<usize>>,
+    &mut VisualTestContext,
+) {
     cx.update(|cx| {
         grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
     });
@@ -321,7 +325,10 @@ fn a_dialog_open_by_default_takes_focus_like_one_that_was_opened(cx: &mut TestAp
 
     press(cx, "escape");
     cx.update(|window, cx| {
-        assert!(window.focused(cx).is_none(), "escape closed the layer that held the focus");
+        assert!(
+            window.focused(cx).is_none(),
+            "escape closed the layer that held the focus"
+        );
     });
 }
 
@@ -363,7 +370,11 @@ fn the_focus_ring_shows_until_the_first_mouse_press_without_sending_keys(cx: &mu
     settle(cx);
     assert!(ring.get(), "a mouse move keeps it, like :focus-visible");
 
-    cx.simulate_mouse_down(point(px(5.0), px(5.0)), MouseButton::Left, Modifiers::default());
+    cx.simulate_mouse_down(
+        point(px(5.0), px(5.0)),
+        MouseButton::Left,
+        Modifiers::default(),
+    );
     settle(cx);
     assert!(!ring.get(), "a mouse press hides it");
     assert_eq!(keys.get(), 0);
@@ -380,7 +391,9 @@ impl Render for Probe {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.ring.set(
             grid_gpui::keyboard_focus(window, cx)
-                && window.focused(cx).is_some_and(|focus| focus.contains_focused(window, cx)),
+                && window
+                    .focused(cx)
+                    .is_some_and(|focus| focus.contains_focused(window, cx)),
         );
         div().size_full().child(
             Dialog::new("probe")
@@ -421,10 +434,20 @@ fn the_initial_focus_shows_its_ring_after_a_click_each_time_until_a_mouse_press(
     for round in 0..2 {
         cx.simulate_click(trigger, Modifiers::default());
         settle(cx);
-        assert!(focused(cx).is_some(), "round {round}: focus moved into the dialog");
-        assert!(ring.get(), "round {round}: the initial button shows the ring after a click");
+        assert!(
+            focused(cx).is_some(),
+            "round {round}: focus moved into the dialog"
+        );
+        assert!(
+            ring.get(),
+            "round {round}: the initial button shows the ring after a click"
+        );
 
-        cx.simulate_mouse_down(point(px(5.0), px(5.0)), MouseButton::Left, Modifiers::default());
+        cx.simulate_mouse_down(
+            point(px(5.0), px(5.0)),
+            MouseButton::Left,
+            Modifiers::default(),
+        );
         settle(cx);
         assert!(!ring.get(), "round {round}: a mouse press clears it");
 

@@ -1,11 +1,12 @@
 use gpui::{
-    App, AppContext, Context, Entity, FocusHandle, Focusable, IntoElement, KeyDownEvent, KeyUpEvent, Keystroke, OperatingSystem, Render,
-    TestAppContext, VisualTestContext, Window, div, prelude::*,
+    App, AppContext, Context, Entity, FocusHandle, Focusable, IntoElement, KeyDownEvent,
+    KeyUpEvent, Keystroke, OperatingSystem, Render, TestAppContext, VisualTestContext, Window, div,
+    prelude::*,
 };
 use gpui_base::Root;
 use grid_gpui::{
-    Appearance, Density, Form, FormField, FormState, Input, InputState, ShortcutCatalog, ShortcutDef, ShortcutIssue,
-    ShortcutsExt, Theme,
+    Appearance, Density, Form, FormField, FormState, Input, InputState, ShortcutCatalog,
+    ShortcutDef, ShortcutIssue, ShortcutsExt, Theme,
 };
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -61,8 +62,17 @@ impl Render for Page {
             .on_shortcut("doc.chord", record("doc.chord"))
             .on_shortcut("global.x", record("global.x"))
             .on_shortcut("help.question", record("help.question"))
-            .when(self.project_new_on, |page| page.on_shortcut("project.new", record("project.new")))
-            .child(div().id("list").key_context("List").track_focus(&self.list).on_shortcut("list.new", record("list.new")).child("list"))
+            .when(self.project_new_on, |page| {
+                page.on_shortcut("project.new", record("project.new"))
+            })
+            .child(
+                div()
+                    .id("list")
+                    .key_context("List")
+                    .track_focus(&self.list)
+                    .on_shortcut("list.new", record("list.new"))
+                    .child("list"),
+            )
             .child(
                 div().key_context("Dialog").child(
                     div()
@@ -75,7 +85,10 @@ impl Render for Page {
                 ),
             )
             .child(Input::new("field", &self.field))
-            .child(Form::new("form", &self.form).child(div().id("inside").track_focus(&self.inside_form).child("x")))
+            .child(
+                Form::new("form", &self.form)
+                    .child(div().id("inside").track_focus(&self.inside_form).child("x")),
+            )
     }
 }
 
@@ -94,7 +107,11 @@ fn start(cx: &mut TestAppContext) -> (&mut VisualTestContext, Entity<Page>, Log)
                 field: cx.new(|cx| InputState::new(window, cx)),
                 focus: cx.focus_handle(),
                 form: cx.new(|cx| {
-                    FormState::new().field(FormField::value(Field::Terms, false).label("Terms"), window, cx)
+                    FormState::new().field(
+                        FormField::value(Field::Terms, false).label("Terms"),
+                        window,
+                        cx,
+                    )
                 }),
                 inside_form: cx.focus_handle(),
                 list: cx.focus_handle(),
@@ -109,7 +126,15 @@ fn start(cx: &mut TestAppContext) -> (&mut VisualTestContext, Entity<Page>, Log)
     let cx = VisualTestContext::from_window(window.into(), cx).into_mut();
     let page = cx.update(|window, cx| {
         window.draw(cx).clear(cx);
-        window.root::<Root>().flatten().expect("root").read(cx).view().clone().downcast::<Page>().expect("page")
+        window
+            .root::<Root>()
+            .flatten()
+            .expect("root")
+            .read(cx)
+            .view()
+            .clone()
+            .downcast::<Page>()
+            .expect("page")
     });
 
     (cx, page, log)
@@ -133,7 +158,11 @@ fn mac(cx: &mut VisualTestContext) -> bool {
 
 /// A key press and release, the way a keyboard sends them.
 fn tap(cx: &mut VisualTestContext, keys: &str) {
-    let os = if mac(cx) { OperatingSystem::Mac } else { OperatingSystem::Linux };
+    let os = if mac(cx) {
+        OperatingSystem::Mac
+    } else {
+        OperatingSystem::Linux
+    };
 
     for key in keys.split_whitespace() {
         cx.simulate_keystrokes(key);
@@ -195,7 +224,8 @@ fn modifier_chords_and_a_question_mark_follow_the_platform(cx: &mut TestAppConte
 #[gpui::test]
 fn the_deepest_context_wins_and_a_context_limits_a_key(cx: &mut TestAppContext) {
     let (cx, page, log) = start(cx);
-    let (page_focus, list) = cx.update(|_, cx| (page.read(cx).focus.clone(), page.read(cx).list.clone()));
+    let (page_focus, list) =
+        cx.update(|_, cx| (page.read(cx).focus.clone(), page.read(cx).list.clone()));
 
     focus(cx, list);
     tap(cx, "n");
@@ -212,7 +242,12 @@ fn the_deepest_context_wins_and_a_context_limits_a_key(cx: &mut TestAppContext) 
 #[gpui::test]
 fn single_keys_never_run_in_a_text_field_or_a_form(cx: &mut TestAppContext) {
     let (cx, page, log) = start(cx);
-    let (field, inside) = cx.update(|_, cx| (page.read(cx).field.read(cx).focus_handle(cx), page.read(cx).inside_form.clone()));
+    let (field, inside) = cx.update(|_, cx| {
+        (
+            page.read(cx).field.read(cx).focus_handle(cx),
+            page.read(cx).inside_form.clone(),
+        )
+    });
     let modifier = if mac(cx) { "cmd" } else { "ctrl" };
 
     focus(cx, field);
@@ -220,7 +255,10 @@ fn single_keys_never_run_in_a_text_field_or_a_form(cx: &mut TestAppContext) {
     tap(cx, "g d");
     tap(cx, "n");
     assert!(taken(&log).is_empty());
-    assert_eq!(cx.update(|_, cx| page.read(cx).field.read(cx).value().to_string()), "xgdn");
+    assert_eq!(
+        cx.update(|_, cx| page.read(cx).field.read(cx).value().to_string()),
+        "xgdn"
+    );
 
     tap(cx, &format!("{modifier}-s"));
     assert_eq!(taken(&log), ["doc.save"]);
@@ -327,13 +365,21 @@ fn bind_reports_conflicts_and_bad_entries(cx: &mut TestAppContext) {
 fn a_second_catalog_is_checked_against_the_first(cx: &mut TestAppContext) {
     let issues = cx.update(|cx| {
         grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
-        assert!(ShortcutCatalog::new([ShortcutDef::new("one", "m", "One")]).bind(cx).is_empty());
+        assert!(
+            ShortcutCatalog::new([ShortcutDef::new("one", "m", "One")])
+                .bind(cx)
+                .is_empty()
+        );
 
         ShortcutCatalog::new([ShortcutDef::new("two", "m", "Two")]).bind(cx)
     });
 
     assert_eq!(issues.len(), 1);
-    assert!(issues[0].to_string().contains("\"one\" and \"two\" both use \"m\""));
+    assert!(
+        issues[0]
+            .to_string()
+            .contains("\"one\" and \"two\" both use \"m\"")
+    );
 }
 
 /// A key down with no key up, which is what a lost key up looks like.

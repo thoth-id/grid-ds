@@ -123,7 +123,11 @@ fn wide_shows_the_sidebar_beside_the_page(cx: &mut TestAppContext) {
     let (view, cx) = open(cx, 1000.0, false, false);
 
     click(cx, 100.0, 62.0);
-    assert_eq!(active(&view, cx), "orders", "the second item of the sidebar");
+    assert_eq!(
+        active(&view, cx),
+        "orders",
+        "the second item of the sidebar"
+    );
 }
 
 #[gpui::test]
@@ -151,7 +155,11 @@ fn a_tab_bar_replaces_the_sidebar_and_the_menu_button_on_a_phone(cx: &mut TestAp
 
     click(cx, 26.0, 24.0);
     click(cx, 100.0, 111.0);
-    assert_eq!(active(&view, cx), "dashboard", "no menu button and no sheet");
+    assert_eq!(
+        active(&view, cx),
+        "dashboard",
+        "no menu button and no sheet"
+    );
 
     click(cx, 450.0, 570.0);
     assert_eq!(view.read_with(cx, |view, _| view.tab.to_string()), "orders");
@@ -177,7 +185,11 @@ fn the_aside_sits_beside_the_page_and_stacks_under_it_below_its_breakpoint(
     let (view, cx) = open(cx, 1000.0, false, true);
 
     click(cx, 900.0, 80.0);
-    assert_eq!(view.read_with(cx, |view, _| view.aside_clicks), 0, "it is under the page");
+    assert_eq!(
+        view.read_with(cx, |view, _| view.aside_clicks),
+        0,
+        "it is under the page"
+    );
 }
 
 #[gpui::test]

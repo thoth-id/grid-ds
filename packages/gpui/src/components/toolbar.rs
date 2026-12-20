@@ -161,10 +161,18 @@ fn walk(
 }
 
 fn leave(container: &FocusHandle, forward: bool, window: &mut Window, cx: &mut App) {
-    walk(forward, window, cx, |_, window, cx| !container.contains_focused(window, cx));
+    walk(forward, window, cx, |_, window, cx| {
+        !container.contains_focused(window, cx)
+    });
 }
 
-fn go(movement: Move, container: &FocusHandle, start: &FocusHandle, window: &mut Window, cx: &mut App) {
+fn go(
+    movement: Move,
+    container: &FocusHandle,
+    start: &FocusHandle,
+    window: &mut Window,
+    cx: &mut App,
+) {
     let is_control = |focused: &FocusHandle, window: &Window, cx: &App| {
         focused != start && container.contains_focused(window, cx)
     };
@@ -227,10 +235,10 @@ impl RenderOnce for Toolbar {
                 Some(last) => window.focus(&last, cx),
                 None => window.focus_next(cx),
             });
-        } else if container.contains_focused(window, cx) {
-            if let Some(focused) = window.focused(cx).filter(|focused| focused != &start) {
-                *last.borrow_mut() = Some(focused);
-            }
+        } else if container.contains_focused(window, cx)
+            && let Some(focused) = window.focused(cx).filter(|focused| focused != &start)
+        {
+            *last.borrow_mut() = Some(focused);
         }
 
         let line = cx.theme().colors.line;

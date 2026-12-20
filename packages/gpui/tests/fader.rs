@@ -106,9 +106,16 @@ fn keys_move_by_half_a_decibel_and_to_the_ends(cx: &mut TestAppContext) {
 fn a_click_on_the_track_jumps_along_the_scale(cx: &mut TestAppContext) {
     let (view, cx) = open(cx, false);
 
-    cx.simulate_click(point(px(TRACK_X), px(TRACK_TOP + 100.0)), Modifiers::default());
+    cx.simulate_click(
+        point(px(TRACK_X), px(TRACK_TOP + 100.0)),
+        Modifiers::default(),
+    );
 
-    assert_eq!(value(&view, cx), -12.0, "half way is the middle stop of the scale");
+    assert_eq!(
+        value(&view, cx),
+        -12.0,
+        "half way is the middle stop of the scale"
+    );
 }
 
 #[gpui::test]
@@ -147,7 +154,10 @@ fn disabled_ignores_keys_clicks_and_is_not_a_tab_stop(cx: &mut TestAppContext) {
         assert!(window.focused(cx).is_none());
     });
     press(cx, "up");
-    cx.simulate_click(point(px(TRACK_X), px(TRACK_TOP + 100.0)), Modifiers::default());
+    cx.simulate_click(
+        point(px(TRACK_X), px(TRACK_TOP + 100.0)),
+        Modifiers::default(),
+    );
 
     assert!(view.read_with(cx, |view, _| view.changes.is_empty()));
 }
@@ -158,7 +168,11 @@ fn disabling_during_a_drag_ends_it(cx: &mut TestAppContext) {
     let left = Some(MouseButton::Left);
     let cap = TRACK_TOP + 200.0 / 3.0;
 
-    cx.simulate_mouse_down(point(px(TRACK_X), px(cap)), MouseButton::Left, Modifiers::default());
+    cx.simulate_mouse_down(
+        point(px(TRACK_X), px(cap)),
+        MouseButton::Left,
+        Modifiers::default(),
+    );
 
     for y in [cap - 5.0, cap - 10.0, cap - 15.0] {
         cx.simulate_mouse_move(point(px(TRACK_X), px(y)), left, Modifiers::default());
@@ -182,5 +196,9 @@ fn disabling_during_a_drag_ends_it(cx: &mut TestAppContext) {
         redraw(cx);
     }
 
-    assert_eq!(value(&view, cx), held, "the drag is not back when the fader is enabled again");
+    assert_eq!(
+        value(&view, cx),
+        held,
+        "the drag is not back when the fader is enabled again"
+    );
 }

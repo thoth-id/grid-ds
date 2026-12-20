@@ -1,6 +1,6 @@
+use super::Tone;
 use super::button::Button;
 use super::segmented_control::{SegmentedControl, SegmentedControlItem};
-use super::Tone;
 use crate::core::logs::{LogFilter, format_clock};
 use crate::icon_name::IconName;
 use crate::shared::{after_draw, focus_ring, settling_scrollbar};
@@ -9,8 +9,8 @@ use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    AnyElement, App, ElementId, FocusHandle, FontWeight, IntoElement, ListAlignment, ListOffset,
-    ListState, FollowMode, Pixels, RenderOnce, Role, SharedString, Window, div, list, prelude::*,
+    AnyElement, App, ElementId, FocusHandle, FollowMode, FontWeight, IntoElement, ListAlignment,
+    ListOffset, ListState, Pixels, RenderOnce, Role, SharedString, Window, div, list, prelude::*,
     px,
 };
 use std::cell::Cell;
@@ -279,7 +279,9 @@ impl RenderOnce for LogView {
                 return 0;
             }
 
-            let seen = state.seen_last.get_or_insert_with(|| state.last_id.clone().unwrap_or_default());
+            let seen = state
+                .seen_last
+                .get_or_insert_with(|| state.last_id.clone().unwrap_or_default());
 
             visible
                 .iter()
@@ -331,8 +333,11 @@ impl RenderOnce for LogView {
             .filter_map(|entry| entry.time.as_ref().map(|time| time.chars().count()))
             .max()
             .unwrap_or(0);
-        let level_labels: Vec<Option<SharedString>> =
-            self.entries.iter().map(|entry| level_text(entry, cx)).collect();
+        let level_labels: Vec<Option<SharedString>> = self
+            .entries
+            .iter()
+            .map(|entry| level_text(entry, cx))
+            .collect();
         let show_level = visible.iter().any(|&index| level_labels[index].is_some());
         let level_chars = level_labels
             .iter()
@@ -359,12 +364,29 @@ impl RenderOnce for LogView {
             .text_size(px(12.0))
             .line_height(px(12.0))
             .when(show_time, |head| {
-                head.child(div().w(time_width).flex_none().px(tokens::SPACE_3).child(cx.text(Text::LogViewTime)))
+                head.child(
+                    div()
+                        .w(time_width)
+                        .flex_none()
+                        .px(tokens::SPACE_3)
+                        .child(cx.text(Text::LogViewTime)),
+                )
             })
             .when(show_level, |head| {
-                head.child(div().w(level_width).flex_none().px(tokens::SPACE_3).child(cx.text(Text::LogViewLevel)))
+                head.child(
+                    div()
+                        .w(level_width)
+                        .flex_none()
+                        .px(tokens::SPACE_3)
+                        .child(cx.text(Text::LogViewLevel)),
+                )
             })
-            .child(div().flex_1().px(tokens::SPACE_3).child(cx.text(Text::LogViewMessage)));
+            .child(
+                div()
+                    .flex_1()
+                    .px(tokens::SPACE_3)
+                    .child(cx.text(Text::LogViewMessage)),
+            );
 
         let rows = {
             let entries = self.entries.clone();
@@ -397,7 +419,9 @@ impl RenderOnce for LogView {
                     .id(entry.id.clone())
                     .flex()
                     .w_full()
-                    .when(position > 0, |row| row.border_t_1().border_color(colors.line))
+                    .when(position > 0, |row| {
+                        row.border_t_1().border_color(colors.line)
+                    })
                     .bg(background)
                     .when(show_time, |row| {
                         row.child(
@@ -441,11 +465,15 @@ impl RenderOnce for LogView {
             let label = cx.text_count(Text::LogViewNewEntries, new_count);
             let go = go_to_end.clone();
 
-            div().absolute().right(tokens::SPACE_4).bottom(tokens::SPACE_3).child(
-                Button::new((self.id.clone(), "jump"), label)
-                    .icon(IconName::ArrowDownward)
-                    .on_click(move |_, window, cx| go(window, cx)),
-            )
+            div()
+                .absolute()
+                .right(tokens::SPACE_4)
+                .bottom(tokens::SPACE_3)
+                .child(
+                    Button::new((self.id.clone(), "jump"), label)
+                        .icon(IconName::ArrowDownward)
+                        .on_click(move |_, window, cx| go(window, cx)),
+                )
         });
 
         let on_filter = self.on_filter_change.clone();
@@ -464,7 +492,10 @@ impl RenderOnce for LogView {
                         .label(cx.text(Text::LogViewFilter))
                         .items([
                             SegmentedControlItem::new("all", cx.text(Text::LogViewFilterAll)),
-                            SegmentedControlItem::new("warning", cx.text(Text::LogViewFilterWarning)),
+                            SegmentedControlItem::new(
+                                "warning",
+                                cx.text(Text::LogViewFilterWarning),
+                            ),
                             SegmentedControlItem::new("danger", cx.text(Text::LogViewFilterDanger)),
                         ])
                         .value(filter_value(filter))
@@ -555,7 +586,11 @@ impl RenderOnce for LogView {
                             .min_h_0()
                             .overflow_hidden()
                             .relative()
-                            .child(if visible.is_empty() { div().into_any_element() } else { rows.into_any_element() })
+                            .child(if visible.is_empty() {
+                                div().into_any_element()
+                            } else {
+                                rows.into_any_element()
+                            })
                             .child(after_draw(drawn))
                             .child(bar_scroll),
                     )

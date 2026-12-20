@@ -1,9 +1,8 @@
 use super::menu::{MenuItem, MenuPanel, Start};
 use super::open::OpenProps;
 use gpui::{
-    AnyElement, AnchoredPositionMode, App, ElementId, IntoElement, MouseButton,
-    ParentElement, Pixels, Point, RenderOnce, SharedString, Window, anchored, deferred, div,
-    prelude::*,
+    AnchoredPositionMode, AnyElement, App, ElementId, IntoElement, MouseButton, ParentElement,
+    Pixels, Point, RenderOnce, SharedString, Window, anchored, deferred, div, prelude::*,
 };
 use gpui_base::POPUP_PRIORITY;
 use std::rc::Rc;
@@ -113,25 +112,27 @@ impl RenderOnce for ContextMenu {
         let outside = layer.clone();
 
         // The anchored layer sits where its parent starts, so a corner pins it to the area.
-        area.child(div().absolute().top_0().left_0().child(
-            deferred(
-                anchored()
-                    .position_mode(mode)
-                    .position(position)
-                    .snap_to_window_with_margin(gpui::px(8.0))
-                    .child(
-                        MenuPanel::new(
-                            (self.id, "menu"),
-                            &focus,
-                            Rc::new(self.items),
-                            move |window, cx| close.set(false, window, cx),
-                        )
-                        .label(self.label)
-                        .start(start)
-                        .on_outside(move |window, cx| outside.set(false, window, cx)),
-                    ),
-            )
-            .with_priority(POPUP_PRIORITY),
-        ))
+        area.child(
+            div().absolute().top_0().left_0().child(
+                deferred(
+                    anchored()
+                        .position_mode(mode)
+                        .position(position)
+                        .snap_to_window_with_margin(gpui::px(8.0))
+                        .child(
+                            MenuPanel::new(
+                                (self.id, "menu"),
+                                &focus,
+                                Rc::new(self.items),
+                                move |window, cx| close.set(false, window, cx),
+                            )
+                            .label(self.label)
+                            .start(start)
+                            .on_outside(move |window, cx| outside.set(false, window, cx)),
+                        ),
+                )
+                .with_priority(POPUP_PRIORITY),
+            ),
+        )
     }
 }

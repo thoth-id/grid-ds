@@ -12,8 +12,8 @@ use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    AnyElement, App, Bounds, Canvas, CursorStyle, ElementId, FontWeight, IntoElement, RenderOnce, Role,
-    Pixels, SharedString, Window, accesskit, canvas, div, prelude::*, px,
+    AnyElement, App, Bounds, Canvas, CursorStyle, ElementId, FontWeight, IntoElement, Pixels,
+    RenderOnce, Role, SharedString, Window, accesskit, canvas, div, prelude::*, px,
 };
 use std::cell::Cell;
 use std::collections::HashMap;
@@ -349,7 +349,11 @@ fn icon_button(
         .justify_center()
         .size(tokens::CONTROL_SM)
         .border_1()
-        .border_color(if is_switch { colors.line_strong } else { gpui::transparent_black() })
+        .border_color(if is_switch {
+            colors.line_strong
+        } else {
+            gpui::transparent_black()
+        })
         .bg(if is_on {
             active
         } else if is_switch {
@@ -382,13 +386,23 @@ impl RenderOnce for SendMatrix {
         let colors = cx.theme().colors.clone();
         let is_percent = self.unit == SendUnit::Percent;
         let is_knob = self.control == SendControl::Knob;
-        let (low, high, step) = if is_percent { (0.0, 100.0, 1.0) } else { (-60.0, 6.0, 0.5) };
+        let (low, high, step) = if is_percent {
+            (0.0, 100.0, 1.0)
+        } else {
+            (-60.0, 6.0, 0.5)
+        };
         let column_width = if is_knob { KNOB_WIDTH } else { FADER_WIDTH };
         let min_width = ROW_HEAD_MIN
             + self
                 .columns
                 .iter()
-                .map(|column| if column.hidden { HIDDEN_WIDTH } else { column_width })
+                .map(|column| {
+                    if column.hidden {
+                        HIDDEN_WIDTH
+                    } else {
+                        column_width
+                    }
+                })
                 .sum::<f32>();
         let master_label = self
             .master_label
@@ -421,7 +435,11 @@ impl RenderOnce for SendMatrix {
                 .border_r_1()
                 .border_b_1()
                 .border_color(colors.line)
-                .bg(if hidden || is_tinted { colors.surface } else { colors.bg });
+                .bg(if hidden || is_tinted {
+                    colors.surface
+                } else {
+                    colors.bg
+                });
             if hidden {
                 cell.w(px(HIDDEN_WIDTH)).flex_none()
             } else {
@@ -480,14 +498,22 @@ impl RenderOnce for SendMatrix {
 
         for column in &self.columns {
             let action = cx.text_with(
-                if column.hidden { Text::SmxShow } else { Text::SmxHide },
+                if column.hidden {
+                    Text::SmxShow
+                } else {
+                    Text::SmxHide
+                },
                 &[("column", &column.label)],
             );
             let (column_id, hidden) = (column.id.clone(), column.hidden);
             let on_hidden = on_hidden.clone();
             let button = icon_button(
                 named(&["eye", &column.id]),
-                if hidden { IconName::Visibility } else { IconName::VisibilityOff },
+                if hidden {
+                    IconName::Visibility
+                } else {
+                    IconName::VisibilityOff
+                },
                 action,
                 None,
                 Rc::new(move |window, cx| {
@@ -503,28 +529,42 @@ impl RenderOnce for SendMatrix {
             header = header.child(if hidden {
                 head.justify_center()
                     .px_0()
-                    .children(column.icon.map(|icon| div().flex_none().text_color(colors.ink_muted).child(Icon::new(icon))))
+                    .children(column.icon.map(|icon| {
+                        div()
+                            .flex_none()
+                            .text_color(colors.ink_muted)
+                            .child(Icon::new(icon))
+                    }))
                     .child(button)
             } else {
-                head.children(column.icon.map(|icon| div().flex_none().text_color(colors.ink_muted).child(Icon::new(icon))))
-                    .child(
-                        div()
-                            .flex()
-                            .flex_col()
-                            .flex_1()
-                            .gap(px(2.0))
-                            .min_w_0()
-                            .child(label_text(column.label.clone()))
-                            .children(column.description.clone().map(description_text)),
-                    )
-                    .child(div().flex_none().ml_auto().child(button))
+                head.children(column.icon.map(|icon| {
+                    div()
+                        .flex_none()
+                        .text_color(colors.ink_muted)
+                        .child(Icon::new(icon))
+                }))
+                .child(
+                    div()
+                        .flex()
+                        .flex_col()
+                        .flex_1()
+                        .gap(px(2.0))
+                        .min_w_0()
+                        .child(label_text(column.label.clone()))
+                        .children(column.description.clone().map(description_text)),
+                )
+                .child(div().flex_none().ml_auto().child(button))
             });
         }
 
         let track_length = |span: &Rc<Cell<Bounds<Pixels>>>| -> f32 {
             let width = f32::from(span.get().size.width);
 
-            if width > 0.0 { (width - FADER_CHROME).max(40.0) } else { 70.0 }
+            if width > 0.0 {
+                (width - FADER_CHROME).max(40.0)
+            } else {
+                70.0
+            }
         };
         let control = |label: SharedString,
                        level: f32,
@@ -553,7 +593,11 @@ impl RenderOnce for SendMatrix {
                     .label(label)
                     .length(length)
                     .orientation(Orientation::Horizontal)
-                    .unit(if is_percent { FaderUnit::Percent } else { FaderUnit::Db })
+                    .unit(if is_percent {
+                        FaderUnit::Percent
+                    } else {
+                        FaderUnit::Db
+                    })
                     .value(level)
                     .when_some(meter, |fader, meter| {
                         fader.meter(meter).meter_options(|meter: Meter| {
@@ -579,18 +623,17 @@ impl RenderOnce for SendMatrix {
 
         for row in &self.rows {
             let mut line = div().flex();
-            let mut head = head_box(false)
-                .children(row.icon.map(|icon| {
-                    div()
-                        .flex()
-                        .flex_none()
-                        .items_center()
-                        .justify_center()
-                        .size(px(32.0))
-                        .bg(colors.surface_pressed)
-                        .text_color(colors.ink)
-                        .child(Icon::new(icon))
-                }));
+            let mut head = head_box(false).children(row.icon.map(|icon| {
+                div()
+                    .flex()
+                    .flex_none()
+                    .items_center()
+                    .justify_center()
+                    .size(px(32.0))
+                    .bg(colors.surface_pressed)
+                    .text_color(colors.ink)
+                    .child(Icon::new(icon))
+            }));
             let mut text = div()
                 .flex()
                 .flex_col()
@@ -641,11 +684,12 @@ impl RenderOnce for SendMatrix {
                     }
 
                     match level {
-                        MeterValue::Mono(level) => {
-                            MeterValue::Mono(send_meter([level, level], cell.level, is_percent, -60.0)[0])
-                        }
+                        MeterValue::Mono(level) => MeterValue::Mono(
+                            send_meter([level, level], cell.level, is_percent, -60.0)[0],
+                        ),
                         MeterValue::Stereo(left, right) => {
-                            let [left, right] = send_meter([left, right], cell.level, is_percent, -60.0);
+                            let [left, right] =
+                                send_meter([left, right], cell.level, is_percent, -60.0);
 
                             MeterValue::Stereo(left, right)
                         }
@@ -670,12 +714,25 @@ impl RenderOnce for SendMatrix {
                 );
                 let switch = icon_button(
                     named(&["on", &row.id, &column.id]),
-                    if cell.on { IconName::VolumeUp } else { IconName::VolumeOff },
+                    if cell.on {
+                        IconName::VolumeUp
+                    } else {
+                        IconName::VolumeOff
+                    },
                     label,
                     Some(cell.on),
                     Rc::new(move |window, cx| {
                         if let Some(handler) = &switch_handler {
-                            handler(&switch_row, &switch_column, SendCell { on: !cell.on, ..cell }, window, cx);
+                            handler(
+                                &switch_row,
+                                &switch_column,
+                                SendCell {
+                                    on: !cell.on,
+                                    ..cell
+                                },
+                                window,
+                                cx,
+                            );
                         }
                     }),
                     window,
@@ -703,7 +760,9 @@ impl RenderOnce for SendMatrix {
         }
 
         if let Some(master) = &self.master {
-            let mut line = div().flex().child(head_box(true).child(label_text(master_label.clone())));
+            let mut line = div()
+                .flex()
+                .child(head_box(true).child(label_text(master_label.clone())));
 
             for column in &self.columns {
                 if column.hidden {
@@ -749,7 +808,10 @@ impl RenderOnce for SendMatrix {
             table = table.child(line);
         }
 
-        div().id((self.id, "scroll")).overflow_x_scroll().max_w_full().child(table)
+        div()
+            .id((self.id, "scroll"))
+            .overflow_x_scroll()
+            .max_w_full()
+            .child(table)
     }
 }
-

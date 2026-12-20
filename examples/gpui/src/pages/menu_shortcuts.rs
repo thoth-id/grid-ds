@@ -11,16 +11,28 @@ pub struct Shortcut {
 impl Shortcut {
     /// Cmd on macOS, Ctrl elsewhere, plus the key.
     pub const fn secondary(key: &'static str) -> Self {
-        Self { key, secondary: true, shift: false }
+        Self {
+            key,
+            secondary: true,
+            shift: false,
+        }
     }
 
     pub const fn secondary_shift(key: &'static str) -> Self {
-        Self { key, secondary: true, shift: true }
+        Self {
+            key,
+            secondary: true,
+            shift: true,
+        }
     }
 
     /// A key alone, such as F2.
     pub const fn plain(key: &'static str) -> Self {
-        Self { key, secondary: false, shift: false }
+        Self {
+            key,
+            secondary: false,
+            shift: false,
+        }
     }
 
     /// The hint for this platform: "⌘E" and "⇧⌘Z" on macOS, "Ctrl+E" and "Ctrl+Shift+Z" elsewhere.

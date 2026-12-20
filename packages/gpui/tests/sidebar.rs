@@ -79,7 +79,11 @@ fn a_click_runs_the_item_and_the_app_owns_the_active_one(cx: &mut TestAppContext
     assert_eq!(active(&view, cx), "inbox");
 
     cx.simulate_click(point(px(100.0), px(200.0)), Modifiers::default());
-    assert_eq!(active(&view, cx), "settings", "the item under the section title");
+    assert_eq!(
+        active(&view, cx),
+        "settings",
+        "the item under the section title"
+    );
 }
 
 #[gpui::test]

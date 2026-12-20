@@ -3,9 +3,7 @@ use gpui::{
     VisualTestContext, Window, div, point, prelude::*, px,
 };
 use gpui_base::Root;
-use grid_gpui::{
-    ActionResult, AlertDialog, Appearance, Density, OpenHandle, Theme,
-};
+use grid_gpui::{ActionResult, AlertDialog, Appearance, Density, OpenHandle, Theme};
 use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -29,7 +27,9 @@ impl Render for View {
                     runs.set(runs.get() + 1);
 
                     ActionResult::Wait(cx.spawn(async move |cx| {
-                        cx.background_executor().timer(Duration::from_millis(100)).await;
+                        cx.background_executor()
+                            .timer(Duration::from_millis(100))
+                            .await;
 
                         if fails {
                             Err("The server did not answer.".into())

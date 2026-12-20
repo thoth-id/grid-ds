@@ -59,12 +59,21 @@ def color_fn(theme, tokens):
     return f'    pub fn {theme}() -> Self {{\n        Self {{\n{body}        }}\n    }}\n'
 
 
+def arm(indent, pattern, value):
+    """A match arm as rustfmt writes it: wrapped in a block when the line is over 100 columns."""
+    line = f'{" " * indent}{pattern} => {value},\n'
+    if len(line) <= 101:
+        return line
+    pad = ' ' * indent
+    return f'{pad}{pattern} => {{\n{pad}    {value}\n{pad}}}\n'
+
+
 def shadow_fn(token):
     arms = ''
     for theme in ('light', 'dark'):
         x, y, blur, color = re.fullmatch(r'(\d+)(?:px)? (\d+)px (\d+)px (rgba\(.+\))', token['value'][theme]).groups()
-        arms += (f'            Appearance::{theme.capitalize()} => '
-                 f'BoxShadow::new(px({float(x)}), px({float(y)}), rgba({rgba(color)}).into()).blur_radius(px({float(blur)})),\n')
+        arms += arm(8, f'Appearance::{theme.capitalize()}',
+                    f'BoxShadow::new(px({float(x)}), px({float(y)}), rgba({rgba(color)}).into()).blur_radius(px({float(blur)}))')
     return (f'/// {token["usage"]}\npub fn {snake(token["name"])}(appearance: Appearance) -> Vec<BoxShadow> {{\n'
             f'    vec![match appearance {{\n{arms}    }}]\n}}\n')
 
@@ -144,7 +153,7 @@ def text_rs():
     variant = lambda key: ''.join(w[0].upper() + w[1:] for w in re.split(r'[._]', key))
 
     def arms(column):
-        return ''.join(f'            Self::{variant(row[0])} => {json.dumps(row[column], ensure_ascii=False)},\n' for row in rows)
+        return ''.join(arm(12, f'Self::{variant(row[0])}', json.dumps(row[column], ensure_ascii=False)) for row in rows)
 
     plurals = ''.join(f'            Self::{variant(row[0][:-4])} => Self::{variant(row[0])},\n' for row in rows if row[0].endswith('.one'))
     return (HEADER + '/// Every text the components write by themselves. `One` variants are used when `n` is 1.\n'

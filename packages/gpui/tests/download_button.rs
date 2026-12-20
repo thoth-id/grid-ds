@@ -1,6 +1,6 @@
 use gpui::{
-    Context, Entity, IntoElement, Render, Task, TestAppContext, TestApp,
-    VisualTestContext, Window, div, prelude::*,
+    Context, Entity, IntoElement, Render, Task, TestApp, TestAppContext, VisualTestContext, Window,
+    div, prelude::*,
 };
 use grid_gpui::{Appearance, Density, DownloadButton, DownloadOutcome, Theme};
 use std::cell::RefCell;
@@ -41,7 +41,10 @@ fn page(outcome: DownloadOutcome) -> Page {
     }
 }
 
-fn open(cx: &mut TestAppContext, outcome: DownloadOutcome) -> (Entity<Page>, &mut VisualTestContext) {
+fn open(
+    cx: &mut TestAppContext,
+    outcome: DownloadOutcome,
+) -> (Entity<Page>, &mut VisualTestContext) {
     cx.update(|cx| {
         grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
     });
@@ -116,7 +119,11 @@ fn a_disabled_button_is_not_a_tab_stop(cx: &mut TestAppContext) {
         struct Disabled;
 
         impl Render for Disabled {
-            fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+            fn render(
+                &mut self,
+                _window: &mut Window,
+                _cx: &mut Context<Self>,
+            ) -> impl IntoElement {
                 div().child(DownloadButton::new("export").disabled(true))
             }
         }
@@ -144,10 +151,14 @@ fn auto_start_runs_the_download_once(cx: &mut TestAppContext) {
         fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
             let page = cx.entity();
 
-            div().child(DownloadButton::new("export").auto_start(true).on_download(move |_, cx| {
-                page.update(cx, |page, _| page.started += 1);
-                Task::ready(DownloadOutcome::Failed)
-            }))
+            div().child(
+                DownloadButton::new("export")
+                    .auto_start(true)
+                    .on_download(move |_, cx| {
+                        page.update(cx, |page, _| page.started += 1);
+                        Task::ready(DownloadOutcome::Failed)
+                    }),
+            )
         }
     }
 

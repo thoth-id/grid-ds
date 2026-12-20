@@ -38,7 +38,12 @@ fn rank(tone: Tone) -> u8 {
 pub fn format_clock(seconds: u32) -> String {
     let seconds = seconds % 86_400;
 
-    format!("{:02}:{:02}:{:02}", seconds / 3600, seconds / 60 % 60, seconds % 60)
+    format!(
+        "{:02}:{:02}:{:02}",
+        seconds / 3600,
+        seconds / 60 % 60,
+        seconds % 60
+    )
 }
 
 #[cfg(test)]
@@ -48,7 +53,13 @@ mod tests {
 
     #[test]
     fn warning_keeps_warnings_and_errors_and_danger_only_errors() {
-        let tones = [Tone::Neutral, Tone::Info, Tone::Success, Tone::Warning, Tone::Danger];
+        let tones = [
+            Tone::Neutral,
+            Tone::Info,
+            Tone::Success,
+            Tone::Warning,
+            Tone::Danger,
+        ];
         let kept = |filter: LogFilter| tones.map(|tone| filter.keeps(tone));
 
         assert_eq!(kept(LogFilter::All), [true; 5]);

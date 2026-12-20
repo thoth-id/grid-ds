@@ -291,8 +291,18 @@ fn drag_width(start: Pixels, delta: Pixels, min: Pixels, max: Pixels) -> Pixels 
 }
 
 /// The width a key gives a column, or `None` for a key that does not resize.
-fn key_width(key: &str, shift: bool, current: Pixels, min: Pixels, max: Option<Pixels>) -> Option<Pixels> {
-    let step = px(if shift { RESIZE_STEP_LARGE } else { RESIZE_STEP });
+fn key_width(
+    key: &str,
+    shift: bool,
+    current: Pixels,
+    min: Pixels,
+    max: Option<Pixels>,
+) -> Option<Pixels> {
+    let step = px(if shift {
+        RESIZE_STEP_LARGE
+    } else {
+        RESIZE_STEP
+    });
     let wanted = match key {
         "right" => current + step,
         "left" => current - step,
@@ -516,15 +526,19 @@ impl<T: 'static> Rows<T> {
         let theme = cx.theme().clone();
         let colors = &theme.colors;
         let handle = window
-            .use_keyed_state((self.id.clone(), format!("row-focus-{shown}")), cx, |_, cx| {
-                cx.focus_handle()
-            })
+            .use_keyed_state(
+                (self.id.clone(), format!("row-focus-{shown}")),
+                cx,
+                |_, cx| cx.focus_handle(),
+            )
             .read(cx)
             .clone();
         let check_handle = window
-            .use_keyed_state((self.id.clone(), format!("check-focus-{shown}")), cx, |_, cx| {
-                cx.focus_handle()
-            })
+            .use_keyed_state(
+                (self.id.clone(), format!("check-focus-{shown}")),
+                cx,
+                |_, cx| cx.focus_handle(),
+            )
             .read(cx)
             .clone();
         let pending = self.state.read(cx).pending_focus == Some(shown);
@@ -603,7 +617,11 @@ impl<T: 'static> Rows<T> {
             });
 
         if self.selectable {
-            let state = if is_selected { CheckboxState::Checked } else { CheckboxState::Unchecked };
+            let state = if is_selected {
+                CheckboxState::Checked
+            } else {
+                CheckboxState::Unchecked
+            };
 
             line = line.child(
                 div()
@@ -623,7 +641,9 @@ impl<T: 'static> Rows<T> {
                     .border_b_1()
                     .border_color(colors.line)
                     .cursor_pointer()
-                    .when(!self.is_virtual, |cell| cell.track_focus(&check_handle.tab_stop(true)))
+                    .when(!self.is_virtual, |cell| {
+                        cell.track_focus(&check_handle.tab_stop(true))
+                    })
                     .on_click(move |_, window, cx| {
                         this.toggle(&name, window, cx);
                     })
@@ -673,9 +693,7 @@ impl<T: 'static> Rows<T> {
             .line_height(px(20.0))
             .font_family(tokens::FONT_SANS)
             .whitespace_nowrap()
-            .when(column.numeric, |cell| {
-                cell.font_features(tabular())
-            })
+            .when(column.numeric, |cell| cell.font_features(tabular()))
             .map(|cell| match column.align {
                 TableAlign::Left => cell.justify_start(),
                 TableAlign::Center => cell.justify_center(),
@@ -707,11 +725,15 @@ impl<T: 'static> RenderOnce for Table<T> {
             .read(cx)
             .clone();
         let scroll = window
-            .use_keyed_state((self.id.clone(), "scroll"), cx, |_, _| UniformListScrollHandle::new())
+            .use_keyed_state((self.id.clone(), "scroll"), cx, |_, _| {
+                UniformListScrollHandle::new()
+            })
             .read(cx)
             .clone();
         let select_all_focus = window
-            .use_keyed_state((self.id.clone(), "select-all"), cx, |_, cx| cx.focus_handle())
+            .use_keyed_state((self.id.clone(), "select-all"), cx, |_, cx| {
+                cx.focus_handle()
+            })
             .read(cx)
             .clone();
         let theme = cx.theme().clone();
@@ -738,9 +760,9 @@ impl<T: 'static> RenderOnce for Table<T> {
             let sort_key = column.sort_key.clone()?;
 
             cache.update(cx, |cache, _| {
-                let is_fresh = cache.as_ref().is_some_and(|kept| {
-                    Rc::ptr_eq(&kept.rows, &self.rows) && kept.sort == *sort
-                });
+                let is_fresh = cache
+                    .as_ref()
+                    .is_some_and(|kept| Rc::ptr_eq(&kept.rows, &self.rows) && kept.sort == *sort);
 
                 if !is_fresh {
                     let mut keyed: Vec<(usize, SortValue)> = self
@@ -753,7 +775,11 @@ impl<T: 'static> RenderOnce for Table<T> {
                     keyed.sort_by(|(_, first), (_, second)| {
                         let order = compare(first, second);
 
-                        if sort.dir == SortDir::Asc { order } else { order.reverse() }
+                        if sort.dir == SortDir::Asc {
+                            order
+                        } else {
+                            order.reverse()
+                        }
                     });
                     *cache = Some(Order {
                         rows: self.rows.clone(),
@@ -766,8 +792,12 @@ impl<T: 'static> RenderOnce for Table<T> {
             })
         });
 
-        let selected_set: Rc<HashSet<SharedString>> = Rc::new(self.selected.iter().cloned().collect());
-        let selected_count = row_ids.iter().filter(|id| selected_set.contains(*id)).count();
+        let selected_set: Rc<HashSet<SharedString>> =
+            Rc::new(self.selected.iter().cloned().collect());
+        let selected_count = row_ids
+            .iter()
+            .filter(|id| selected_set.contains(*id))
+            .count();
         let all_selected = count > 0 && selected_count == count;
         let select_all_state = if all_selected {
             CheckboxState::Checked
@@ -801,7 +831,11 @@ impl<T: 'static> RenderOnce for Table<T> {
             .collect();
         let total_width = resolved.iter().all(Option::is_some).then(|| {
             resolved.iter().flatten().fold(
-                if self.selectable { SELECT_WIDTH } else { px(0.0) },
+                if self.selectable {
+                    SELECT_WIDTH
+                } else {
+                    px(0.0)
+                },
                 |sum, width| sum + *width,
             )
         });
@@ -829,13 +863,22 @@ impl<T: 'static> RenderOnce for Table<T> {
             &resolved,
             self.sort.clone(),
             self.on_sort_change.clone(),
-            self.selectable.then_some((select_all_state, select_all_focus)),
+            self.selectable
+                .then_some((select_all_state, select_all_focus)),
             {
                 let ids = row_ids.clone();
                 let set_selected = set_selected.clone();
 
                 Rc::new(move |window: &mut Window, cx: &mut App| {
-                    set_selected(if all_selected { Vec::new() } else { ids.to_vec() }, window, cx);
+                    set_selected(
+                        if all_selected {
+                            Vec::new()
+                        } else {
+                            ids.to_vec()
+                        },
+                        window,
+                        cx,
+                    );
                 })
             },
             self.resizable,
@@ -847,7 +890,9 @@ impl<T: 'static> RenderOnce for Table<T> {
 
         let body_height = max_height.map(|max| (max - cell_height).max(px(0.0)));
         let body = if count == 0 {
-            let empty = self.empty.unwrap_or_else(|| vec![cx.text(Text::TableEmpty).into_any_element()]);
+            let empty = self
+                .empty
+                .unwrap_or_else(|| vec![cx.text(Text::TableEmpty).into_any_element()]);
 
             div()
                 .flex()
@@ -871,17 +916,27 @@ impl<T: 'static> RenderOnce for Table<T> {
                 .relative()
                 .h(height)
                 .child(
-                    uniform_list((self.id.clone(), "rows"), count, move |range, window, cx| {
-                        range.map(|shown| draw.draw(shown, window, cx)).collect::<Vec<_>>()
-                    })
+                    uniform_list(
+                        (self.id.clone(), "rows"),
+                        count,
+                        move |range, window, cx| {
+                            range
+                                .map(|shown| draw.draw(shown, window, cx))
+                                .collect::<Vec<_>>()
+                        },
+                    )
                     .track_scroll(&scroll)
                     .size_full(),
                 )
                 .child(scrollbar(&scroll, ScrollbarAxis::Vertical, cx))
-                .when(content > height, |body| body.child(bottom_line(colors.line)))
+                .when(content > height, |body| {
+                    body.child(bottom_line(colors.line))
+                })
                 .into_any_element()
         } else {
-            let lines: Vec<AnyElement> = (0..count).map(|shown| rows.draw(shown, window, cx)).collect();
+            let lines: Vec<AnyElement> = (0..count)
+                .map(|shown| rows.draw(shown, window, cx))
+                .collect();
 
             if is_sticky && let Some(height) = body_height {
                 let content = cell_height * count as f32;
@@ -897,7 +952,9 @@ impl<T: 'static> RenderOnce for Table<T> {
                             .children(lines),
                     )
                     .child(scrollbar(&vscroll, ScrollbarAxis::Vertical, cx))
-                    .when(content > height, |body| body.child(bottom_line(colors.line)))
+                    .when(content > height, |body| {
+                        body.child(bottom_line(colors.line))
+                    })
                     .into_any_element()
             } else {
                 div().children(lines).into_any_element()
@@ -946,9 +1003,14 @@ impl<T: 'static> RenderOnce for Table<T> {
         let toolbar = self.toolbar.map(|toolbar| {
             let clear = set_selected.clone();
 
-            toolbar.selection(selected_count, Rc::new(move |window, cx| clear(Vec::new(), window, cx)))
+            toolbar.selection(
+                selected_count,
+                Rc::new(move |window, cx| clear(Vec::new(), window, cx)),
+            )
         });
-        let mover = drag.is_some().then(|| resize_listeners(&state, self.on_column_resize.clone()));
+        let mover = drag
+            .is_some()
+            .then(|| resize_listeners(&state, self.on_column_resize.clone()));
 
         div()
             .id(self.id.clone())
@@ -980,9 +1042,16 @@ fn resize_listeners(state: &Entity<State>, on_resize: Option<ResizeHandler>) -> 
                 }
 
                 moving.update(cx, |state, cx| {
-                    let Some(drag) = state.drag.as_mut() else { return };
+                    let Some(drag) = state.drag.as_mut() else {
+                        return;
+                    };
 
-                    drag.last = drag_width(drag.start, event.position.x - drag.start_x, drag.min, drag.max);
+                    drag.last = drag_width(
+                        drag.start,
+                        event.position.x - drag.start_x,
+                        drag.min,
+                        drag.max,
+                    );
 
                     let mut widths = drag.base.clone();
 
@@ -1070,15 +1139,25 @@ fn header_row<T: 'static>(
         let current = sort.as_ref().filter(|sort| sort.key == column.key);
         let key = column.key.clone();
         let focus = window
-            .use_keyed_state((id.clone(), format!("sort-focus-{}", column.key)), cx, |_, cx| cx.focus_handle())
+            .use_keyed_state(
+                (id.clone(), format!("sort-focus-{}", column.key)),
+                cx,
+                |_, cx| cx.focus_handle(),
+            )
             .read(cx)
             .clone();
         let label = column.label.clone();
         let shows_focus = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
         let content = if column.sort_key.is_some() {
             let next = match current.map(|sort| sort.dir) {
-                None => Some(TableSort { key: key.clone(), dir: SortDir::Asc }),
-                Some(SortDir::Asc) => Some(TableSort { key: key.clone(), dir: SortDir::Desc }),
+                None => Some(TableSort {
+                    key: key.clone(),
+                    dir: SortDir::Asc,
+                }),
+                Some(SortDir::Asc) => Some(TableSort {
+                    key: key.clone(),
+                    dir: SortDir::Desc,
+                }),
                 Some(SortDir::Desc) => None,
             };
             let on_sort = on_sort.clone();
@@ -1156,7 +1235,14 @@ fn header_row<T: 'static>(
                 .child(measure)
                 .child(content)
                 .when(can_resize, |cell| {
-                    cell.child(resize_handle(id, column, state, on_resize.clone(), window, cx))
+                    cell.child(resize_handle(
+                        id,
+                        column,
+                        state,
+                        on_resize.clone(),
+                        window,
+                        cx,
+                    ))
                 }),
         );
     }
@@ -1174,7 +1260,11 @@ fn resize_handle<T: 'static>(
 ) -> AnyElement {
     let colors = cx.theme().colors.clone();
     let focus = window
-        .use_keyed_state((id.clone(), format!("resize-focus-{}", column.key)), cx, |_, cx| cx.focus_handle())
+        .use_keyed_state(
+            (id.clone(), format!("resize-focus-{}", column.key)),
+            cx,
+            |_, cx| cx.focus_handle(),
+        )
         .read(cx)
         .clone();
     let shows_focus = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
@@ -1203,7 +1293,9 @@ fn resize_handle<T: 'static>(
         .aria_label(name)
         .aria_numeric_value(f64::from(current.round()))
         .aria_min_numeric_value(f64::from(min))
-        .when_some(max, |handle, max| handle.aria_max_numeric_value(f64::from(max)))
+        .when_some(max, |handle, max| {
+            handle.aria_max_numeric_value(f64::from(max))
+        })
         .absolute()
         .top_0()
         .right_0()
@@ -1211,32 +1303,40 @@ fn resize_handle<T: 'static>(
         .w(px(9.0))
         .cursor(CursorStyle::ResizeLeftRight)
         .track_focus(&focus.tab_stop(true))
-        .on_mouse_down(MouseButton::Left, move |event: &MouseDownEvent, window, cx| {
-            cx.stop_propagation();
-            down_state.update(cx, |state, cx| {
-                let base: HashMap<SharedString, Pixels> = state
-                    .measured
-                    .borrow()
-                    .iter()
-                    .map(|(key, width)| (key.clone(), width.round()))
-                    .chain(state.widths.iter().map(|(key, width)| (key.clone(), *width)))
-                    .collect();
-                let start = base.get(&down_key).copied().unwrap_or(px(0.0));
+        .on_mouse_down(
+            MouseButton::Left,
+            move |event: &MouseDownEvent, window, cx| {
+                cx.stop_propagation();
+                down_state.update(cx, |state, cx| {
+                    let base: HashMap<SharedString, Pixels> = state
+                        .measured
+                        .borrow()
+                        .iter()
+                        .map(|(key, width)| (key.clone(), width.round()))
+                        .chain(
+                            state
+                                .widths
+                                .iter()
+                                .map(|(key, width)| (key.clone(), *width)),
+                        )
+                        .collect();
+                    let start = base.get(&down_key).copied().unwrap_or(px(0.0));
 
-                state.widths = base.clone();
-                state.drag = Some(Drag {
-                    base,
-                    key: down_key.clone(),
-                    last: start,
-                    min,
-                    max: max.unwrap_or(px(f32::INFINITY)),
-                    start,
-                    start_x: event.position.x,
+                    state.widths = base.clone();
+                    state.drag = Some(Drag {
+                        base,
+                        key: down_key.clone(),
+                        last: start,
+                        min,
+                        max: max.unwrap_or(px(f32::INFINITY)),
+                        start,
+                        start_x: event.position.x,
+                    });
+                    cx.notify();
                 });
-                cx.notify();
-            });
-            window.refresh();
-        })
+                window.refresh();
+            },
+        )
         .on_key_down(move |event: &KeyDownEvent, window, cx| {
             let measured = key_state.read(cx).measured.borrow().clone();
             let current = key_state
@@ -1247,24 +1347,37 @@ fn resize_handle<T: 'static>(
                 .or_else(|| measured.get(&key).copied())
                 .unwrap_or(px(0.0))
                 .round();
-            let Some(width) =
-                key_width(&event.keystroke.key, event.keystroke.modifiers.shift, current, min, max)
-            else {
+            let Some(width) = key_width(
+                &event.keystroke.key,
+                event.keystroke.modifiers.shift,
+                current,
+                min,
+                max,
+            ) else {
                 return;
             };
 
             cx.stop_propagation();
             key_state.update(cx, |state, cx| {
-                let mut widths: HashMap<SharedString, Pixels> =
-                    measured.iter().map(|(key, width)| (key.clone(), width.round())).collect();
+                let mut widths: HashMap<SharedString, Pixels> = measured
+                    .iter()
+                    .map(|(key, width)| (key.clone(), width.round()))
+                    .collect();
 
-                widths.extend(state.widths.iter().map(|(key, width)| (key.clone(), *width)));
+                widths.extend(
+                    state
+                        .widths
+                        .iter()
+                        .map(|(key, width)| (key.clone(), *width)),
+                );
                 widths.insert(key.clone(), width);
                 state.widths = widths;
                 cx.notify();
             });
 
-            if width != current && let Some(handler) = &on_resize {
+            if width != current
+                && let Some(handler) = &on_resize
+            {
                 handler(&key, width, window, cx);
             }
         })
@@ -1368,7 +1481,10 @@ impl TableToolbar {
         self
     }
 
-    pub fn filter_value(mut self, value: impl IntoIterator<Item = impl Into<SharedString>>) -> Self {
+    pub fn filter_value(
+        mut self,
+        value: impl IntoIterator<Item = impl Into<SharedString>>,
+    ) -> Self {
         self.filter_value = value.into_iter().map(Into::into).collect();
         self
     }
@@ -1385,10 +1501,7 @@ impl TableToolbar {
     }
 
     /// For a toolbar used without a table. Inside `Table::toolbar` the table does it.
-    pub fn on_clear_selection(
-        mut self,
-        handler: impl Fn(&mut Window, &mut App) + 'static,
-    ) -> Self {
+    pub fn on_clear_selection(mut self, handler: impl Fn(&mut Window, &mut App) + 'static) -> Self {
         self.on_clear_selection = Some(Rc::new(handler));
         self
     }
@@ -1434,6 +1547,7 @@ impl TableToolbar {
     fn selection(mut self, count: usize, clear: ClearHandler) -> Self {
         self.selected_count = count;
         self.on_clear_selection = Some(clear);
+
         self
     }
 }
@@ -1450,15 +1564,21 @@ impl RenderOnce for TableToolbar {
         let theme = cx.theme().clone();
         let (colors, density) = (&theme.colors, theme.density);
         let search_text = cx.text(Text::TableSearch);
-        let placeholder = self.search_placeholder.clone().unwrap_or_else(|| search_text.clone());
+        let placeholder = self
+            .search_placeholder
+            .clone()
+            .unwrap_or_else(|| search_text.clone());
         let search = window.use_keyed_state((self.id.clone(), "search"), cx, |window, cx| {
             let state = cx.new(|cx| InputState::new(window, cx));
-            let subscription =
-                cx.subscribe_in(&state, window, |search: &mut Search, state, event, window, cx| {
+            let subscription = cx.subscribe_in(
+                &state,
+                window,
+                |search: &mut Search, state, event, window, cx| {
                     if let (InputEvent::Change, Some(handler)) = (event, search.on_change.clone()) {
                         handler(&state.read(cx).value(), window, cx);
                     }
-                });
+                },
+            );
 
             Search {
                 state,
@@ -1466,7 +1586,9 @@ impl RenderOnce for TableToolbar {
                 _subscription: subscription,
             }
         });
-        search.update(cx, |search, _| search.on_change = self.on_search_change.clone());
+        search.update(cx, |search, _| {
+            search.on_change = self.on_search_change.clone()
+        });
 
         let input = search.read(cx).state.clone();
 
@@ -1481,7 +1603,9 @@ impl RenderOnce for TableToolbar {
         let count = self.selected_count;
         let is_selecting = count > 0;
         let count_text = (count > 0).then(|| cx.text_count(Text::TableSelected, count));
-        let filters_label = self.filter_label.unwrap_or_else(|| cx.text(Text::TableFilters));
+        let filters_label = self
+            .filter_label
+            .unwrap_or_else(|| cx.text(Text::TableFilters));
         let on_filter = self.on_filter_change;
         let clear = self.on_clear_selection.filter(|_| is_selecting);
         let clear_label = cx.text(Text::TableClear);
@@ -1497,7 +1621,11 @@ impl RenderOnce for TableToolbar {
             .border_1()
             .border_b_0()
             .border_color(colors.line)
-            .bg(if is_selecting { colors.surface } else { colors.bg })
+            .bg(if is_selecting {
+                colors.surface
+            } else {
+                colors.bg
+            })
             .child(
                 div()
                     .flex()
@@ -1514,7 +1642,9 @@ impl RenderOnce for TableToolbar {
                                 .max_w_full()
                                 .child(
                                     InputSearch::new((self.id.clone(), "search-box"), &input)
-                                        .aria_label(self.search_label.clone().unwrap_or(search_text))
+                                        .aria_label(
+                                            self.search_label.clone().unwrap_or(search_text),
+                                        )
                                         .placeholder(placeholder),
                                 ),
                         )
@@ -1554,7 +1684,11 @@ impl RenderOnce for TableToolbar {
                             .font_features(tabular())
                             .children(count_text),
                     )
-                    .children(if is_selecting { self.bulk_actions } else { self.children })
+                    .children(if is_selecting {
+                        self.bulk_actions
+                    } else {
+                        self.children
+                    })
                     .when_some(clear, |tools, clear| {
                         tools.child(
                             Button::new((self.id.clone(), "clear"), clear_label)
@@ -1583,27 +1717,51 @@ mod tests {
 
     #[test]
     fn numbers_compare_as_numbers_and_mixed_values_as_text() {
-        assert_eq!(compare(&SortValue::Number(9.0), &SortValue::Number(10.0)), Less);
+        assert_eq!(
+            compare(&SortValue::Number(9.0), &SortValue::Number(10.0)),
+            Less
+        );
         assert_eq!(compare(&SortValue::Number(2.0), &"10".into()), Less);
     }
 
     #[test]
     fn a_drag_keeps_the_column_between_its_limits() {
-        assert_eq!(drag_width(px(100.0), px(30.0), px(48.0), px(500.0)), px(130.0));
-        assert_eq!(drag_width(px(100.0), px(-90.0), px(48.0), px(500.0)), px(48.0));
-        assert_eq!(drag_width(px(100.0), px(900.0), px(48.0), px(300.0)), px(300.0));
-        assert_eq!(drag_width(px(40.0), px(-20.0), px(48.0), px(300.0)), px(40.0));
+        assert_eq!(
+            drag_width(px(100.0), px(30.0), px(48.0), px(500.0)),
+            px(130.0)
+        );
+        assert_eq!(
+            drag_width(px(100.0), px(-90.0), px(48.0), px(500.0)),
+            px(48.0)
+        );
+        assert_eq!(
+            drag_width(px(100.0), px(900.0), px(48.0), px(300.0)),
+            px(300.0)
+        );
+        assert_eq!(
+            drag_width(px(40.0), px(-20.0), px(48.0), px(300.0)),
+            px(40.0)
+        );
     }
 
     #[test]
     fn keys_resize_by_ten_or_fifty_and_home_end_go_to_the_limits() {
         let (min, max) = (px(48.0), Some(px(200.0)));
 
-        assert_eq!(key_width("right", false, px(100.0), min, max), Some(px(110.0)));
+        assert_eq!(
+            key_width("right", false, px(100.0), min, max),
+            Some(px(110.0))
+        );
         assert_eq!(key_width("left", true, px(100.0), min, max), Some(px(50.0)));
         assert_eq!(key_width("left", true, px(60.0), min, max), Some(px(48.0)));
-        assert_eq!(key_width("home", false, px(100.0), min, max), Some(px(48.0)));
-        assert_eq!(key_width("end", false, px(100.0), min, max), Some(px(200.0)));
+        assert_eq!(
+            key_width("home", false, px(100.0), min, max),
+            Some(px(48.0))
+        );
+        assert_eq!(
+            key_width("end", false, px(100.0), min, max),
+            Some(px(200.0))
+        );
         assert_eq!(key_width("end", false, px(100.0), min, None), None);
         assert_eq!(key_width("a", false, px(100.0), min, max), None);
     }
@@ -1611,5 +1769,11 @@ mod tests {
 
 /// Closes a clipped scroll area without taking height from its rows.
 fn bottom_line(color: gpui::Hsla) -> gpui::Div {
-    div().absolute().bottom_0().left_0().right_0().h(px(1.0)).bg(color)
+    div()
+        .absolute()
+        .bottom_0()
+        .left_0()
+        .right_0()
+        .h(px(1.0))
+        .bg(color)
 }

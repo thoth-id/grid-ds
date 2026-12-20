@@ -65,8 +65,7 @@ impl RenderOnce for Progress {
         let bar = match self.value {
             Some(value) => {
                 let share = value.clamp(0.0, 100.0) / 100.0;
-                let (previous, changes) =
-                    changed(window, cx, (self.id.clone(), "fill"), share);
+                let (previous, changes) = changed(window, cx, (self.id.clone(), "fill"), share);
                 let bar = bar.left_0();
 
                 if changes == 0 || cx.reduce_motion() {
@@ -87,12 +86,14 @@ impl RenderOnce for Progress {
 
                 bar.left_0().w_full().opacity(opacity).into_any_element()
             }
-            None => bar.w(relative(0.3)).with_animation(
-                "slide",
-                Animation::new(SLIDE).repeat().with_easing(emphasized),
-                |bar, time| bar.left(relative(-0.3 + 1.32 * time)),
-            )
-            .into_any_element(),
+            None => bar
+                .w(relative(0.3))
+                .with_animation(
+                    "slide",
+                    Animation::new(SLIDE).repeat().with_easing(emphasized),
+                    |bar, time| bar.left(relative(-0.3 + 1.32 * time)),
+                )
+                .into_any_element(),
         };
 
         div()
@@ -140,7 +141,11 @@ impl PulseClock {
 /// Opacity `elapsed` into the pulse: low at the start, full halfway, low again at the end.
 fn pulse(elapsed: Duration) -> f32 {
     let time = (elapsed.as_secs_f32() / PULSE.as_secs_f32()).rem_euclid(1.0);
-    let half = if time < 0.5 { time * 2.0 } else { 2.0 - time * 2.0 };
+    let half = if time < 0.5 {
+        time * 2.0
+    } else {
+        2.0 - time * 2.0
+    };
 
     PULSE_LOW + (1.0 - PULSE_LOW) * ease_in_out(half)
 }

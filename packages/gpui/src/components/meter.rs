@@ -74,7 +74,11 @@ struct Memo {
 
 impl Memo {
     fn now_ms(&mut self) -> f64 {
-        self.started.get_or_insert_with(Instant::now).elapsed().as_secs_f64() * 1000.0
+        self.started
+            .get_or_insert_with(Instant::now)
+            .elapsed()
+            .as_secs_f64()
+            * 1000.0
     }
 }
 
@@ -327,7 +331,9 @@ impl RenderOnce for Meter {
             warn: scale.fraction(self.warn_at.unwrap_or(if is_db { -12.0 } else { 0.7 })),
             ..scale
         };
-        let length = self.length.unwrap_or(if is_vertical { 160.0 } else { 200.0 });
+        let length = self
+            .length
+            .unwrap_or(if is_vertical { 160.0 } else { 200.0 });
         let thickness = self.thickness;
         let memo = memo::<Memo>((self.id.clone(), "memo"), window, cx);
         let initial = match &self.source {
@@ -345,7 +351,11 @@ impl RenderOnce for Meter {
         let is_stereo = channels.len() > 1;
         let names = [cx.text(Text::AudioLeft), cx.text(Text::AudioRight)];
         let format = |level: f32| -> String {
-            if is_db { db_text(level, min) } else { fixed(level, 2) }
+            if is_db {
+                db_text(level, min)
+            } else {
+                fixed(level, 2)
+            }
         };
         let readout: Vec<String> = channels
             .iter()
@@ -363,7 +373,11 @@ impl RenderOnce for Meter {
         let has_labels = self.labels && is_stereo;
         let label_width = 6.6;
         // A horizontal row with labels is as tall as the 12px label line, as in the React meter.
-        let row = if has_labels && !is_vertical { thickness.max(12.0) } else { thickness };
+        let row = if has_labels && !is_vertical {
+            thickness.max(12.0)
+        } else {
+            thickness
+        };
         let (width, height) = if is_vertical {
             (
                 channels.len() as f32 * thickness + (channels.len() - 1) as f32,
@@ -376,10 +390,18 @@ impl RenderOnce for Meter {
             )
         };
         let hold = self.peak_hold.map_or(
-            if self.peak_style == PeakStyle::Tick { 1500.0 } else { 1200.0 },
+            if self.peak_style == PeakStyle::Tick {
+                1500.0
+            } else {
+                1200.0
+            },
             f64::from,
         );
-        let (has_peak, is_tick, decay) = (self.peak, self.peak_style == PeakStyle::Tick, self.peak_decay);
+        let (has_peak, is_tick, decay) = (
+            self.peak,
+            self.peak_style == PeakStyle::Tick,
+            self.peak_decay,
+        );
         let source = self.source;
         let live = source.is_some();
         let paint_memo = memo.clone();
@@ -389,12 +411,19 @@ impl RenderOnce for Meter {
         let body = canvas(
             |_, _, _| {},
             move |bounds, _, window, cx| {
-                let levels = source.as_ref().map_or(initial, |source| source()).channels();
-                let fractions: Vec<f32> = levels.iter().map(|&level| scale.fraction(level)).collect();
+                let levels = source
+                    .as_ref()
+                    .map_or(initial, |source| source())
+                    .channels();
+                let fractions: Vec<f32> =
+                    levels.iter().map(|&level| scale.fraction(level)).collect();
                 let mut busy = live;
                 let mut memo = paint_memo.borrow_mut();
 
-                if live && levels.iter().copied().fold(f32::NEG_INFINITY, f32::max) >= max - (max - min) * 0.002 {
+                if live
+                    && levels.iter().copied().fold(f32::NEG_INFINITY, f32::max)
+                        >= max - (max - min) * 0.002
+                {
                     memo.is_clipped = true;
                 }
 
@@ -412,7 +441,10 @@ impl RenderOnce for Meter {
                     let (x, y) = if is_vertical {
                         (step, 0.0)
                     } else {
-                        (if has_labels { label_width + 4.0 } else { 0.0 }, step + (row - thickness) / 2.0)
+                        (
+                            if has_labels { label_width + 4.0 } else { 0.0 },
+                            step + (row - thickness) / 2.0,
+                        )
                     };
                     let lit = scale.lit(fraction);
                     let mark = has_peak
@@ -422,7 +454,8 @@ impl RenderOnce for Meter {
                     for index in 0..count {
                         let (start, size) = scale.span(index, length);
                         let is_peak = mark == Some(PeakMark::Cell(index));
-                        let color = cell_color(&paint_colors, scale.zone(index), index < lit, is_peak);
+                        let color =
+                            cell_color(&paint_colors, scale.zone(index), index < lit, is_peak);
 
                         if is_vertical {
                             pen.fill(x, y + length - start - size, thickness, size, color);
@@ -433,7 +466,13 @@ impl RenderOnce for Meter {
 
                     if let Some(PeakMark::Tick(peak)) = mark {
                         if is_vertical {
-                            pen.fill(x, y + length - peak * length - 1.0, thickness, 1.0, paint_colors.ink);
+                            pen.fill(
+                                x,
+                                y + length - peak * length - 1.0,
+                                thickness,
+                                1.0,
+                                paint_colors.ink,
+                            );
                         } else {
                             pen.fill(x + peak * length, y, 1.0, thickness, paint_colors.ink);
                         }
@@ -443,9 +482,23 @@ impl RenderOnce for Meter {
                         let name = &paint_names[channel];
 
                         if is_vertical {
-                            pen.text(name, x + thickness / 2.0, length + 4.0 + 9.5, LABEL_FACE, paint_colors.ink_muted, Anchor::Middle);
+                            pen.text(
+                                name,
+                                x + thickness / 2.0,
+                                length + 4.0 + 9.5,
+                                LABEL_FACE,
+                                paint_colors.ink_muted,
+                                Anchor::Middle,
+                            );
                         } else {
-                            pen.text(name, 0.0, y + thickness / 2.0 + 4.0, LABEL_FACE, paint_colors.ink_muted, Anchor::Start);
+                            pen.text(
+                                name,
+                                0.0,
+                                y + thickness / 2.0 + 4.0,
+                                LABEL_FACE,
+                                paint_colors.ink_muted,
+                                Anchor::Start,
+                            );
                         }
                     }
                 }
@@ -480,7 +533,11 @@ impl RenderOnce for Meter {
             .use_keyed_state((self.id.clone(), "focus"), cx, |_, cx| cx.focus_handle())
             .read(cx)
             .clone();
-        let key = if is_clipped { Text::MeterClipped } else { Text::MeterClip };
+        let key = if is_clipped {
+            Text::MeterClipped
+        } else {
+            Text::MeterClip
+        };
         let lamp_label = cx.text_with(key, &[("label", &label)]);
         let (idle, hover, on) = (colors.surface_pressed, colors.line_strong, colors.danger);
         let on_reset = self.on_clip_reset;

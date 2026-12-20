@@ -1,8 +1,8 @@
+use super::ActionTone;
 use super::bottom_sheet::{BottomSheet, Snap};
 use super::dialog::close_dialog;
-use super::open::{OpenProps, open_api};
 use super::icon::Icon;
-use super::ActionTone;
+use super::open::{OpenProps, open_api};
 use crate::icon_name::IconName;
 use crate::strings::ActiveStrings;
 use crate::text::Text;
@@ -177,7 +177,9 @@ impl RenderOnce for ActionSheet {
             };
             let item = row(id, action.label.clone(), action.icon)
                 .text_color(tone)
-                .when(index > 0, |item| item.border_t_1().border_color(colors.line));
+                .when(index > 0, |item| {
+                    item.border_t_1().border_color(colors.line)
+                });
 
             let item = if action.disabled {
                 item.text_color(colors.ink_subtle)

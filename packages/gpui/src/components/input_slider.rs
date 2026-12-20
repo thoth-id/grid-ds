@@ -3,11 +3,11 @@ use crate::styled::StyledExt;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    App, AppContext, CursorStyle, ElementId, Entity, IntoElement, RenderOnce,
-    SharedString, Subscription, Window, div, prelude::*, px, relative,
+    App, AppContext, CursorStyle, ElementId, Entity, IntoElement, RenderOnce, SharedString,
+    Subscription, Window, div, prelude::*, px, relative,
 };
-use gpui_base::{Slider, SliderIndicator, SliderThumb, SliderTrack};
 use gpui_base::slider::{SliderEvent, SliderState, SliderValue};
+use gpui_base::{Slider, SliderIndicator, SliderThumb, SliderTrack};
 use std::rc::Rc;
 
 type ChangeHandler = Rc<dyn Fn(f32, &mut Window, &mut App)>;
@@ -174,9 +174,16 @@ impl RenderOnce for InputSlider {
         let shown: SharedString = match &self.format {
             Some(format) => format(value),
             None if value.fract() == 0.0 => format!("{value}").into(),
-            None => format!("{value:.2}").trim_end_matches('0').to_string().into(),
+            None => format!("{value:.2}")
+                .trim_end_matches('0')
+                .to_string()
+                .into(),
         };
-        let fraction = if max > min { (value - min) / (max - min) } else { 0.0 };
+        let fraction = if max > min {
+            (value - min) / (max - min)
+        } else {
+            0.0
+        };
         let shows_focus =
             !self.disabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
         let has_head = self.label.is_some() || self.show_value;
@@ -215,7 +222,9 @@ impl RenderOnce for InputSlider {
             .child(
                 Slider::new(&state)
                     .disabled(self.disabled)
-                    .when(!self.disabled, |slider| slider.track_focus(&focus.clone().tab_stop(true)))
+                    .when(!self.disabled, |slider| {
+                        slider.track_focus(&focus.clone().tab_stop(true))
+                    })
                     .when_some(self.label, |slider, label| {
                         slider.accessibility_label(label)
                     })
@@ -227,7 +236,9 @@ impl RenderOnce for InputSlider {
                             .opacity(0.45)
                             .cursor(CursorStyle::OperationNotAllowed)
                     })
-                    .when(!self.disabled && !self.locked, |slider| slider.cursor_pointer())
+                    .when(!self.disabled && !self.locked, |slider| {
+                        slider.cursor_pointer()
+                    })
                     .when(self.locked, |slider| slider.cursor_default())
                     .child(
                         SliderTrack::new(&state)
@@ -242,12 +253,13 @@ impl RenderOnce for InputSlider {
                                     .right_0()
                                     .h(px(4.0))
                                     .bg(colors.surface_pressed)
-                                    .child(
-                                        div()
-                                            .h_full()
-                                            .w(relative(fraction))
-                                            .bg(if self.locked { colors.ink_muted } else { colors.primary }),
-                                    ),
+                                    .child(div().h_full().w(relative(fraction)).bg(
+                                        if self.locked {
+                                            colors.ink_muted
+                                        } else {
+                                            colors.primary
+                                        },
+                                    )),
                             )
                             .child(
                                 SliderIndicator::new(&state)
@@ -265,7 +277,11 @@ impl RenderOnce for InputSlider {
                                             .ml(px(-THUMB_RADIUS))
                                             .size(px(14.0))
                                             .border_2()
-                                            .border_color(if self.locked { colors.ink_muted } else { colors.primary })
+                                            .border_color(if self.locked {
+                                                colors.ink_muted
+                                            } else {
+                                                colors.primary
+                                            })
                                             .bg(colors.bg)
                                             .when(shows_focus, |thumb| {
                                                 thumb.child(focus_ring(px(3.0), cx))

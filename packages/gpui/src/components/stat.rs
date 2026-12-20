@@ -8,8 +8,8 @@ use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    AnyElement, App, FontWeight, IntoElement, RenderOnce, Role, SharedString,
-    Window, div, prelude::*, px,
+    AnyElement, App, FontWeight, IntoElement, RenderOnce, Role, SharedString, Window, div,
+    prelude::*, px,
 };
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]

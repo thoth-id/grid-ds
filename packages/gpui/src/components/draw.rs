@@ -1,7 +1,7 @@
 use gpui::{
-    App, Bounds, Font, FontWeight, Hsla, PathBuilder, Pixels, Point, SharedString, TextAlign,
-    TextRun, Window, fill as fill_quad, font, outline as outline_quad, point, px, size,
-    BorderStyle, BoxShadow, Corners,
+    App, BorderStyle, Bounds, BoxShadow, Corners, Font, FontWeight, Hsla, PathBuilder, Pixels,
+    Point, SharedString, TextAlign, TextRun, Window, fill as fill_quad, font,
+    outline as outline_quad, point, px, size,
 };
 
 /// A font, size and line height for text painted on a canvas.
@@ -41,6 +41,7 @@ impl Face {
         let mut font = font(self.family);
 
         font.weight = self.weight;
+
         font
     }
 }
@@ -106,7 +107,14 @@ impl<'a> Pen<'a> {
     }
 
     /// The shadow of a floating layer drawn under `x`, `y`, `width` and `height`.
-    pub(super) fn shadow(&mut self, x: f32, y: f32, width: f32, height: f32, shadows: &[BoxShadow]) {
+    pub(super) fn shadow(
+        &mut self,
+        x: f32,
+        y: f32,
+        width: f32,
+        height: f32,
+        shadows: &[BoxShadow],
+    ) {
         let bounds = Bounds::new(self.at(x, y), size(px(width), px(height)));
 
         self.window
@@ -131,18 +139,17 @@ impl<'a> Pen<'a> {
         color: Hsla,
         dash: Option<[f32; 2]>,
     ) {
-        self.pattern(points, width, color, dash.as_ref().map_or(&[], |dash| dash.as_slice()));
+        self.pattern(
+            points,
+            width,
+            color,
+            dash.as_ref().map_or(&[], |dash| dash.as_slice()),
+        );
     }
 
     /// A line of `width` drawn with the dash pattern `dash`, alternating on and off lengths. An
     /// empty pattern draws it solid.
-    pub(super) fn pattern(
-        &mut self,
-        points: &[(f32, f32)],
-        width: f32,
-        color: Hsla,
-        dash: &[f32],
-    ) {
+    pub(super) fn pattern(&mut self, points: &[(f32, f32)], width: f32, color: Hsla, dash: &[f32]) {
         let [first, rest @ ..] = points else {
             return;
         };

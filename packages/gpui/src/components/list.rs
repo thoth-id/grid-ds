@@ -1,5 +1,5 @@
-use super::icon::Icon;
 use super::ActionTone;
+use super::icon::Icon;
 use crate::icon_name::IconName;
 use crate::shared::scrollbar;
 use crate::theme::ActiveTheme;
@@ -181,8 +181,13 @@ impl RenderOnce for ListRow {
             (_, true) => (colors.ink_subtle, colors.ink_muted),
             _ => (colors.ink, colors.ink_muted),
         };
-        let description_color = if self.muted { colors.ink_subtle } else { colors.ink_muted };
-        let shows_focus = is_action && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
+        let description_color = if self.muted {
+            colors.ink_subtle
+        } else {
+            colors.ink_muted
+        };
+        let shows_focus =
+            is_action && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
         let has_actions = !self.actions.is_empty();
         let hover = colors.surface_hover;
         let on_click = self.on_click;
@@ -214,20 +219,24 @@ impl RenderOnce for ListRow {
             .text_size(density.text_size())
             .line_height(px(20.0))
             .when(is_action, |row| {
-                row.role(if href.is_some() { Role::Link } else { Role::Button })
-                    .aria_label(self.title.clone())
-                    .track_focus(&focus.tab_stop(true))
-                    .cursor_pointer()
-                    .hover(move |style| style.bg(hover))
-                    .on_click(move |event, window, cx| {
-                        if let Some(handler) = &on_click {
-                            handler(event, window, cx);
-                        }
+                row.role(if href.is_some() {
+                    Role::Link
+                } else {
+                    Role::Button
+                })
+                .aria_label(self.title.clone())
+                .track_focus(&focus.tab_stop(true))
+                .cursor_pointer()
+                .hover(move |style| style.bg(hover))
+                .on_click(move |event, window, cx| {
+                    if let Some(handler) = &on_click {
+                        handler(event, window, cx);
+                    }
 
-                        if let Some(href) = &href {
-                            cx.open_url(href);
-                        }
-                    })
+                    if let Some(href) = &href {
+                        cx.open_url(href);
+                    }
+                })
             })
             .when(!leading.is_empty(), |row| {
                 row.child(

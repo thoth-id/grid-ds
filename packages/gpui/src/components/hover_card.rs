@@ -1,5 +1,6 @@
 use super::open::{Delay, OpenProps, open_api};
 use super::popover::Align;
+use super::popup::Popup;
 use crate::shared::floating;
 use crate::theme::ActiveTheme;
 use crate::tokens;
@@ -7,7 +8,6 @@ use gpui::{
     AnyElement, App, ElementId, IntoElement, ParentElement, Pixels, RenderOnce, Window, prelude::*,
     px,
 };
-use super::popup::Popup;
 use std::time::Duration;
 
 /// A square card that previews a link or a name when the pointer rests on its trigger or the
@@ -131,7 +131,11 @@ impl RenderOnce for HoverCard {
                 .text_size(density.text_size())
                 .line_height(density.line_height())
                 .on_hover(move |hovered, window, cx| {
-                    let delay = if *hovered { Duration::ZERO } else { close_delay };
+                    let delay = if *hovered {
+                        Duration::ZERO
+                    } else {
+                        close_delay
+                    };
 
                     hover.set_after(*hovered, delay, &pending, window, cx);
                 })

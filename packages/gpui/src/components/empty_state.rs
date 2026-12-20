@@ -3,8 +3,8 @@ use crate::icon_name::IconName;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    AnyElement, App, FontWeight, IntoElement, ParentElement, RenderOnce, SharedString, Window,
-    div, prelude::*, px,
+    AnyElement, App, FontWeight, IntoElement, ParentElement, RenderOnce, SharedString, Window, div,
+    prelude::*, px,
 };
 
 /// What a list or page shows when there is nothing yet. Build it from `EmptyStateTitle`,

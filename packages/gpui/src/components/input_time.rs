@@ -1,7 +1,8 @@
 use super::input::{Options, input_affixes, input_options};
 use super::open::{OpenProps, open_api};
 use super::picker::{
-    Face, Handler, ListScroll, OPEN_KEYS, Panel, PickHandler, Picker, anchorage, list_scroll, panel_box,
+    Face, Handler, ListScroll, OPEN_KEYS, Panel, PickHandler, Picker, anchorage, list_scroll,
+    panel_box,
 };
 use crate::core::dates::Time;
 use crate::density::Density;
@@ -64,14 +65,17 @@ impl Clock {
     }
 
     fn first_minute(&self, hour: u8) -> Option<u8> {
-        self.minutes.iter().copied().find(|&minute| self.allows(hour, minute))
+        self.minutes
+            .iter()
+            .copied()
+            .find(|&minute| self.allows(hour, minute))
     }
 
-    fn hour_off(&self, hour: u8) -> bool {
+    fn is_hour_off(&self, hour: u8) -> bool {
         self.first_minute(hour).is_none()
     }
 
-    fn minute_off(&self, hour: Option<u8>, minute: u8) -> bool {
+    fn is_minute_off(&self, hour: Option<u8>, minute: u8) -> bool {
         match hour {
             Some(hour) => !self.allows(hour, minute),
             None => self.hours.iter().all(|&hour| !self.allows(hour, minute)),
@@ -201,70 +205,82 @@ fn column(column: Column, cx: &mut App) -> AnyElement {
                 .child(label),
         )
         .child(
-            div().h(row_height * (count as f32).min(VISIBLE_ROWS)).child(
-                uniform_list(rows_id, count, move |range, _, cx| {
-                    let colors = cx.theme().colors.clone();
+            div()
+                .h(row_height * (count as f32).min(VISIBLE_ROWS))
+                .child(
+                    uniform_list(rows_id, count, move |range, _, cx| {
+                        let colors = cx.theme().colors.clone();
 
-                    range
-                        .map(|index| {
-                            let (text, off, pressed) = rows[index].clone();
-                            let is_active = active == Some(index);
-                            let (pick, hover) = (on_pick.clone(), on_hover.clone());
-                            let (background, color) = if pressed {
-                                (colors.primary, colors.on_primary)
-                            } else if off {
-                                (colors.bg, colors.ink_subtle)
-                            } else {
-                                (colors.bg, colors.ink)
-                            };
+                        range
+                            .map(|index| {
+                                let (text, off, pressed) = rows[index].clone();
+                                let is_active = active == Some(index);
+                                let (pick, hover) = (on_pick.clone(), on_hover.clone());
+                                let (background, color) = if pressed {
+                                    (colors.primary, colors.on_primary)
+                                } else if off {
+                                    (colors.bg, colors.ink_subtle)
+                                } else {
+                                    (colors.bg, colors.ink)
+                                };
 
-                            div()
-                                .id(("option", index))
-                                .role(Role::Button)
-                                .aria_label(text.clone())
-                                .aria_toggled(if pressed { Toggled::True } else { Toggled::False })
-                                .relative()
-                                .flex()
-                                .w_full()
-                                .items_center()
-                                .justify_center()
-                                .h(row_height)
-                                .border_b_1()
-                                .border_color(colors.line)
-                                .bg(background)
-                                .text_color(color)
-                                .font_family(tokens::FONT_MONO)
-                                .font_features(tabular())
-                                .font_weight(FontWeight::NORMAL)
-                                .text_size(size)
-                                .line_height(size)
-                                .when(!off, |row| {
-                                    row.cursor_pointer()
-                                        .when(!pressed, |row| row.hover(|style| style.bg(colors.surface_hover)))
-                                        .on_click(move |_, window, cx| pick(index, window, cx))
-                                        .on_hover(move |hovered, window, cx| {
-                                            if *hovered {
-                                                hover(index, window, cx);
-                                            }
-                                        })
-                                })
-                                .child(text)
-                                .when(show_focus && is_active, |row| {
-                                    row.child(
-                                        div()
-                                            .absolute()
-                                            .inset(if pressed { px(2.0) } else { px(0.0) })
-                                            .border_2()
-                                            .border_color(if pressed { colors.on_primary } else { colors.focus }),
-                                    )
-                                })
-                                .a11y_disabled(off)
-                        })
-                        .collect()
-                })
-                .track_scroll(&handle)
-                .size_full(),
-            ),
+                                div()
+                                    .id(("option", index))
+                                    .role(Role::Button)
+                                    .aria_label(text.clone())
+                                    .aria_toggled(if pressed {
+                                        Toggled::True
+                                    } else {
+                                        Toggled::False
+                                    })
+                                    .relative()
+                                    .flex()
+                                    .w_full()
+                                    .items_center()
+                                    .justify_center()
+                                    .h(row_height)
+                                    .border_b_1()
+                                    .border_color(colors.line)
+                                    .bg(background)
+                                    .text_color(color)
+                                    .font_family(tokens::FONT_MONO)
+                                    .font_features(tabular())
+                                    .font_weight(FontWeight::NORMAL)
+                                    .text_size(size)
+                                    .line_height(size)
+                                    .when(!off, |row| {
+                                        row.cursor_pointer()
+                                            .when(!pressed, |row| {
+                                                row.hover(|style| style.bg(colors.surface_hover))
+                                            })
+                                            .on_click(move |_, window, cx| pick(index, window, cx))
+                                            .on_hover(move |hovered, window, cx| {
+                                                if *hovered {
+                                                    hover(index, window, cx);
+                                                }
+                                            })
+                                    })
+                                    .child(text)
+                                    .when(show_focus && is_active, |row| {
+                                        row.child(
+                                            div()
+                                                .absolute()
+                                                .inset(if pressed { px(2.0) } else { px(0.0) })
+                                                .border_2()
+                                                .border_color(if pressed {
+                                                    colors.on_primary
+                                                } else {
+                                                    colors.focus
+                                                }),
+                                        )
+                                    })
+                                    .a11y_disabled(off)
+                            })
+                            .collect()
+                    })
+                    .track_scroll(&handle)
+                    .size_full(),
+                ),
         )
         .into_any_element()
 }
@@ -280,28 +296,42 @@ impl RenderOnce for InputTime {
         let clock = Clock::new(self.step, self.min, self.max);
         let face = match self.value {
             Some(time) => Face::Mono(time.to_string().into()),
-            None => Face::MonoPlaceholder(self.options.placeholder.clone().unwrap_or_else(|| "--:--".into())),
+            None => Face::MonoPlaceholder(
+                self.options
+                    .placeholder
+                    .clone()
+                    .unwrap_or_else(|| "--:--".into()),
+            ),
         };
         let frozen = self.options.disabled || self.options.locked;
         let report = {
             let on_change = self.on_value_change.clone();
 
-            Rc::new(move |value: Option<Time>, window: &mut Window, cx: &mut App| {
-                if let Some(on_change) = &on_change {
-                    on_change(&value, window, cx);
-                }
-            })
+            Rc::new(
+                move |value: Option<Time>, window: &mut Window, cx: &mut App| {
+                    if let Some(on_change) = &on_change {
+                        on_change(&value, window, cx);
+                    }
+                },
+            )
         };
         let panel = (layer.is_open(cx) && !frozen).then(|| {
             let panel_focus = window
-                .use_keyed_state((self.id.clone(), "panel-focus"), cx, |_, cx| cx.focus_handle())
+                .use_keyed_state((self.id.clone(), "panel-focus"), cx, |_, cx| {
+                    cx.focus_handle()
+                })
                 .read(cx)
                 .clone();
             let value = self.value;
             let hour_of = |value: Option<Time>| value.map(|time| time.hour);
             let hour_row = hour_of(value)
                 .and_then(|hour| clock.hours.iter().position(|&item| item == hour))
-                .or_else(|| clock.hours.iter().position(|&hour| !clock.hour_off(hour)))
+                .or_else(|| {
+                    clock
+                        .hours
+                        .iter()
+                        .position(|&hour| !clock.is_hour_off(hour))
+                })
                 .unwrap_or(0);
             let minute_row = value
                 .and_then(|time| clock.minutes.iter().position(|&item| item == time.minute))
@@ -309,14 +339,15 @@ impl RenderOnce for InputTime {
                     clock
                         .minutes
                         .iter()
-                        .position(|&minute| !clock.minute_off(hour_of(value), minute))
+                        .position(|&minute| !clock.is_minute_off(hour_of(value), minute))
                 })
                 .unwrap_or(0);
             let nav = window.use_keyed_state((self.id.clone(), "nav"), cx, |_, _| Nav {
                 column: 0,
                 rows: [hour_row, minute_row],
             });
-            let show_focus = panel_focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
+            let show_focus =
+                panel_focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
             let (active_column, rows) = {
                 let nav = nav.read(cx);
 
@@ -328,7 +359,7 @@ impl RenderOnce for InputTime {
                 Rc::new(move |row: usize, window: &mut Window, cx: &mut App| {
                     let hour = clock.hours[row];
 
-                    if clock.hour_off(hour) {
+                    if clock.is_hour_off(hour) {
                         return;
                     }
 
@@ -353,10 +384,14 @@ impl RenderOnce for InputTime {
                 Rc::new(move |row: usize, window: &mut Window, cx: &mut App| {
                     let minute = clock.minutes[row];
                     let hour = hour_of(value).or_else(|| {
-                        clock.hours.iter().copied().find(|&hour| clock.allows(hour, minute))
+                        clock
+                            .hours
+                            .iter()
+                            .copied()
+                            .find(|&hour| clock.allows(hour, minute))
                     });
 
-                    if clock.minute_off(hour_of(value), minute) {
+                    if clock.is_minute_off(hour_of(value), minute) {
                         return;
                     }
 
@@ -381,7 +416,13 @@ impl RenderOnce for InputTime {
             let hour_rows: Vec<_> = clock
                 .hours
                 .iter()
-                .map(|&hour| (format!("{hour:02}").into(), clock.hour_off(hour), hour_of(value) == Some(hour)))
+                .map(|&hour| {
+                    (
+                        format!("{hour:02}").into(),
+                        clock.is_hour_off(hour),
+                        hour_of(value) == Some(hour),
+                    )
+                })
                 .collect();
             let minute_rows: Vec<_> = clock
                 .minutes
@@ -389,7 +430,7 @@ impl RenderOnce for InputTime {
                 .map(|&minute| {
                     (
                         format!("{minute:02}").into(),
-                        clock.minute_off(hour_of(value), minute),
+                        clock.is_minute_off(hour_of(value), minute),
                         value.is_some_and(|time| time.minute == minute),
                     )
                 })

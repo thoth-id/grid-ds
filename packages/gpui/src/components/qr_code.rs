@@ -67,7 +67,8 @@ fn encode(value: &str) -> Option<QrMatrix> {
 
 impl RenderOnce for QrCode {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let cache = window.use_keyed_state((self.id.clone(), "matrix"), cx, |_, _| Encoded::default());
+        let cache =
+            window.use_keyed_state((self.id.clone(), "matrix"), cx, |_, _| Encoded::default());
         let stale = {
             let cached = cache.read(cx);
 
@@ -115,7 +116,13 @@ impl RenderOnce for QrCode {
             .flex_none()
             .size(self.side)
             .bg(white())
-            .child(canvas(|_, _, _| (), move |bounds, _, window, _| paint(&matrix, bounds, window)).size_full())
+            .child(
+                canvas(
+                    |_, _, _| (),
+                    move |bounds, _, window, _| paint(&matrix, bounds, window),
+                )
+                .size_full(),
+            )
             .into_any_element()
     }
 }
@@ -137,7 +144,10 @@ fn paint(matrix: &QrMatrix, bounds: Bounds<Pixels>, window: &mut Window) {
     };
 
     for (x, y, length) in matrix.runs() {
-        window.paint_quad(fill(rectangle(x + QUIET_ZONE, y + QUIET_ZONE, length), rgb(0x111111)));
+        window.paint_quad(fill(
+            rectangle(x + QUIET_ZONE, y + QUIET_ZONE, length),
+            rgb(0x111111),
+        ));
     }
 }
 

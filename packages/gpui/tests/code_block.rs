@@ -13,16 +13,25 @@ struct View;
 
 impl Render for View {
     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-        let code = (1..=40).map(|n| format!("line {n}")).collect::<Vec<_>>().join("\n");
+        let code = (1..=40)
+            .map(|n| format!("line {n}"))
+            .collect::<Vec<_>>()
+            .join("\n");
 
-        div().w(px(400.0)).on_key_down(|event, _, cx| {
-            cx.global::<Keys>().0.borrow_mut().push(event.keystroke.key.clone())
-        }).child(
-            CodeBlock::new("code", code)
-                .title("lines.txt")
-                .line_numbers(true)
-                .max_height(px(120.0)),
-        )
+        div()
+            .w(px(400.0))
+            .on_key_down(|event, _, cx| {
+                cx.global::<Keys>()
+                    .0
+                    .borrow_mut()
+                    .push(event.keystroke.key.clone())
+            })
+            .child(
+                CodeBlock::new("code", code)
+                    .title("lines.txt")
+                    .line_numbers(true)
+                    .max_height(px(120.0)),
+            )
     }
 }
 

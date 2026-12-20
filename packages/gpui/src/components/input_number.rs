@@ -9,9 +9,9 @@ use gpui::{
     Action, App, Context, Div, ElementId, Entity, IntoElement, RenderOnce, SharedString, Task,
     Window, prelude::*,
 };
+use gpui_base::input::{MoveDown, MoveEnd, MoveHome, MovePageDown, MovePageUp, MoveUp};
 use std::rc::Rc;
 use std::time::Duration;
-use gpui_base::input::{MoveDown, MoveEnd, MoveHome, MovePageDown, MovePageUp, MoveUp};
 
 /// How a number field reads, writes and moves its value.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -51,7 +51,8 @@ impl NumberRules {
 
     /// The decimals kept when snapping: the precision, or the decimals of the step.
     fn digits(&self) -> usize {
-        self.precision.unwrap_or_else(|| numbers::decimals(self.step))
+        self.precision
+            .unwrap_or_else(|| numbers::decimals(self.step))
     }
 
     pub fn parse(&self, text: &str) -> Parsed {
@@ -172,8 +173,12 @@ impl RenderOnce for InputNumber {
         let metrics = Metrics::new(self.options.size, cx);
         let number = self.state.read(cx).number();
         let frozen = self.options.locked || self.options.disabled;
-        let at_min = number.zip(rules.min).is_some_and(|(value, min)| value <= min);
-        let at_max = number.zip(rules.max).is_some_and(|(value, max)| value >= max);
+        let at_min = number
+            .zip(rules.min)
+            .is_some_and(|(value, min)| value <= min);
+        let at_max = number
+            .zip(rules.max)
+            .is_some_and(|(value, max)| value >= max);
         let decrease_label = self
             .decrease_label
             .unwrap_or_else(|| cx.text(Text::NumberInputDecrease));
@@ -209,12 +214,20 @@ impl RenderOnce for InputNumber {
             ..Variation::default()
         };
 
-        variation
-            .leading
-            .push(stepper("decrease", IconName::Remove, decrease_label, -1.0, at_min));
-        variation
-            .trailing
-            .push(stepper("increase", IconName::Add, increase_label, 1.0, at_max));
+        variation.leading.push(stepper(
+            "decrease",
+            IconName::Remove,
+            decrease_label,
+            -1.0,
+            at_min,
+        ));
+        variation.trailing.push(stepper(
+            "increase",
+            IconName::Add,
+            increase_label,
+            1.0,
+            at_max,
+        ));
 
         if !self.options.locked {
             let state = self.state.clone();
@@ -301,7 +314,9 @@ fn key_steps(wrapper: Div, state: &Entity<InputState>, rules: NumberRules) -> Di
     };
     let to = |bound: Option<f64>| {
         move |state: &mut InputState, window: &mut Window, cx: &mut Context<InputState>| {
-            bound.map(|bound| state.jump_number(bound, window, cx)).is_some()
+            bound
+                .map(|bound| state.jump_number(bound, window, cx))
+                .is_some()
         }
     };
     let wrapper = on_key::<MoveUp>(wrapper, state, by(1.0));

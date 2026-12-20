@@ -360,7 +360,12 @@ mod tests {
 
     #[test]
     fn ticks_of_a_range_that_is_not_finite_fall_back_to_a_unit_range() {
-        for (low, high) in [(f64::NAN, 1.0), (0.0, f64::NAN), (0.0, f64::INFINITY), (f64::NEG_INFINITY, f64::INFINITY)] {
+        for (low, high) in [
+            (f64::NAN, 1.0),
+            (0.0, f64::NAN),
+            (0.0, f64::INFINITY),
+            (f64::NEG_INFINITY, f64::INFINITY),
+        ] {
             let range = ticks(low, high, 5);
 
             assert_eq!((range.lo, range.hi), (0.0, 1.0), "{low} to {high}");
@@ -447,9 +452,18 @@ mod tests {
 
         assert_eq!(format_date(time, DateFormat::Day, Language::En), "Nov 5");
         assert_eq!(format_date(time, DateFormat::Month, Language::En), "Nov 26");
-        assert_eq!(format_date(time, DateFormat::Full, Language::En), "Nov 5, 2026");
-        assert_eq!(format_date(time, DateFormat::Day, Language::PtBr), "5 de nov.");
-        assert_eq!(format_date(time, DateFormat::Full, Language::PtBr), "5 de nov. de 2026");
+        assert_eq!(
+            format_date(time, DateFormat::Full, Language::En),
+            "Nov 5, 2026"
+        );
+        assert_eq!(
+            format_date(time, DateFormat::Day, Language::PtBr),
+            "5 de nov."
+        );
+        assert_eq!(
+            format_date(time, DateFormat::Full, Language::PtBr),
+            "5 de nov. de 2026"
+        );
     }
 
     #[test]

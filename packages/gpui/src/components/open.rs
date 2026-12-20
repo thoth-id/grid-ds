@@ -118,7 +118,8 @@ impl Layer {
 
     /// Remembers whether the layer was open when a press began, before a press outside closed it.
     pub fn note_press(&self, cx: &mut App) {
-        self.model.update(cx, |state, _| state.open_at_press = state.open);
+        self.model
+            .update(cx, |state, _| state.open_at_press = state.open);
     }
 
     /// Opens or closes after a click on the trigger, from the state `note_press` saw.
@@ -155,11 +156,13 @@ impl Layer {
     }
 
     pub fn focus_into(&self, target: &FocusHandle, window: &mut Window, cx: &mut App) {
-        if self.take_focus(cx) {
-            let target = target.clone();
-
-            window.defer(cx, move |window, cx| target.focus(window, cx));
+        if !self.take_focus(cx) {
+            return;
         }
+
+        let target = target.clone();
+
+        window.defer(cx, move |window, cx| target.focus(window, cx));
     }
 
     /// Wires the content of an open layer that takes focus: it moves focus to `start` (or the
@@ -179,7 +182,9 @@ impl Layer {
             let layer = self.clone();
 
             window.on_focus_out(content, cx, move |_, window, cx| {
-                let own = layer.model.update(cx, |state, _| std::mem::take(&mut state.restoring));
+                let own = layer
+                    .model
+                    .update(cx, |state, _| std::mem::take(&mut state.restoring));
 
                 if !own {
                     layer.set(false, window, cx)
@@ -336,7 +341,6 @@ fn restore_focus(
         Some(previous) => previous.focus(window, cx),
         None => window.blur(cx),
     }
-
 }
 
 /// The `open` API every layer shares, written once: `default_open`, `handle`, `open`, `on_open`

@@ -7,9 +7,9 @@ use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    AnyElement, App, Bounds, CursorStyle, DispatchPhase, ElementId, IntoElement, KeyDownEvent, MouseButton, MouseMoveEvent, MouseUpEvent, Pixels, Point,
-    RenderOnce, Role, ScrollHandle, SharedString, Size, Window, anchored, canvas, deferred, div,
-    point, prelude::*, px,
+    AnyElement, App, Bounds, CursorStyle, DispatchPhase, ElementId, IntoElement, KeyDownEvent,
+    MouseButton, MouseMoveEvent, MouseUpEvent, Pixels, Point, RenderOnce, Role, ScrollHandle,
+    SharedString, Size, Window, anchored, canvas, deferred, div, point, prelude::*, px,
 };
 use gpui_base::POPUP_PRIORITY;
 use std::cell::RefCell;
@@ -58,8 +58,9 @@ impl Grab {
     /// Follows the pointer. Returns whether the press is a drag by now.
     pub fn to(&mut self, at: Point<Pixels>) -> bool {
         self.at = at;
-        self.moved = self.moved
-            || (at.x - self.start.x).abs() + (at.y - self.start.y).abs() >= DRAG_START;
+        self.moved =
+            self.moved || (at.x - self.start.x).abs() + (at.y - self.start.y).abs() >= DRAG_START;
+
         self.moved
     }
 
@@ -71,7 +72,11 @@ impl Grab {
 
 /// The index of the slot nearest to `at`: by height in a column, by width in a row, by distance
 /// in a grid.
-pub(crate) fn nearest(layout: SortableLayout, slots: &[Bounds<Pixels>], at: Point<Pixels>) -> usize {
+pub(crate) fn nearest(
+    layout: SortableLayout,
+    slots: &[Bounds<Pixels>],
+    at: Point<Pixels>,
+) -> usize {
     let distance = |slot: &Bounds<Pixels>| {
         let center = slot.center();
         let (dx, dy) = (f32::from(center.x - at.x), f32::from(center.y - at.y));
@@ -160,7 +165,11 @@ pub(crate) fn scroll_by(handle: &ScrollHandle, delta: Point<Pixels>) {
 }
 
 /// The scroll that a drag with the pointer at `at` asks of the area `bounds`, on one axis.
-pub(crate) fn drag_scroll(at: Point<Pixels>, bounds: Bounds<Pixels>, horizontal: bool) -> Point<Pixels> {
+pub(crate) fn drag_scroll(
+    at: Point<Pixels>,
+    bounds: Bounds<Pixels>,
+    horizontal: bool,
+) -> Point<Pixels> {
     let step = if horizontal {
         edge_step(at.x, bounds.left(), bounds.right())
     } else {
@@ -168,7 +177,11 @@ pub(crate) fn drag_scroll(at: Point<Pixels>, bounds: Bounds<Pixels>, horizontal:
     }
     .unwrap_or_default();
 
-    if horizontal { point(step, px(0.0)) } else { point(px(0.0), step) }
+    if horizontal {
+        point(step, px(0.0))
+    } else {
+        point(px(0.0), step)
+    }
 }
 
 /// Paints nothing and follows the pointer anywhere in the window while `active`, since it leaves
@@ -217,15 +230,13 @@ pub(crate) fn follow(
 /// The ghost that follows the pointer.
 pub(crate) fn ghost(grab: Grab, cx: &App, content: impl IntoElement) -> impl IntoElement {
     deferred(
-        anchored()
-            .position(grab.ghost_origin())
-            .child(
-                floating(cx)
-                    .w(grab.size.width)
-                    .h(grab.size.height)
-                    .flex()
-                    .child(content),
-            ),
+        anchored().position(grab.ghost_origin()).child(
+            floating(cx)
+                .w(grab.size.width)
+                .h(grab.size.height)
+                .flex()
+                .child(content),
+        ),
     )
     .with_priority(POPUP_PRIORITY)
 }
@@ -416,14 +427,19 @@ impl<T: Clone + 'static> RenderOnce for Sortable<T> {
             None => keys[index].clone(),
         };
         let slots = state.read(cx).slots.clone();
-        let area_scroll = self.scroll.clone().unwrap_or_else(|| state.read(cx).scroll.clone());
+        let area_scroll = self
+            .scroll
+            .clone()
+            .unwrap_or_else(|| state.read(cx).scroll.clone());
         let stored = state.read(cx).drag.clone();
         let drag = stored.clone().and_then(|drag| {
             let from = keys.iter().position(|key| *key == drag.key)?;
             let focus = window
-                .use_keyed_state((self.id.clone(), format!("focus-{}", drag.key)), cx, |_, cx| {
-                    cx.focus_handle()
-                })
+                .use_keyed_state(
+                    (self.id.clone(), format!("focus-{}", drag.key)),
+                    cx,
+                    |_, cx| cx.focus_handle(),
+                )
                 .read(cx)
                 .clone();
             let lost_focus = drag.lift == Lift::Keyboard && !focus.is_focused(window);
@@ -501,7 +517,14 @@ impl<T: Clone + 'static> RenderOnce for Sortable<T> {
             let framing = (state.clone(), slots.clone(), area_scroll.clone());
 
             follow(
-                pointer.is_some() || matches!(drag, Some(Drag { lift: Lift::Pointer(_), .. })),
+                pointer.is_some()
+                    || matches!(
+                        drag,
+                        Some(Drag {
+                            lift: Lift::Pointer(_),
+                            ..
+                        })
+                    ),
                 move |at, _, cx| {
                     moving.update(cx, |state, cx| {
                         let Some(drag) = state.drag.as_mut() else {
@@ -537,11 +560,15 @@ impl<T: Clone + 'static> RenderOnce for Sortable<T> {
                 },
                 Some(Rc::new(move |_, cx| {
                     let (state, slots, area) = &framing;
-                    let Some(Drag { lift: Lift::Pointer(grab), .. }) = state.read(cx).drag.clone()
+                    let Some(Drag {
+                        lift: Lift::Pointer(grab),
+                        ..
+                    }) = state.read(cx).drag.clone()
                     else {
                         return;
                     };
-                    let delta = drag_scroll(grab.at, area.bounds(), layout == SortableLayout::Horizontal);
+                    let delta =
+                        drag_scroll(grab.at, area.bounds(), layout == SortableLayout::Horizontal);
 
                     if !grab.moved || delta == point(px(0.0), px(0.0)) {
                         return;
@@ -593,14 +620,19 @@ impl<T: Clone + 'static> RenderOnce for Sortable<T> {
                     })
                     .read(cx)
                     .clone();
-                let shows_focus = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
+                let shows_focus =
+                    focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
                 let available = !self.disabled && !is_locked;
                 let name = name_of(index);
                 let label: SharedString = match &message {
                     Some((owner, text)) if *owner == key => text.clone(),
                     _ => cx.text_with(
                         Text::SortablePosition,
-                        &[("name", &name.to_string()), ("pos", &(index + 1)), ("n", &count)],
+                        &[
+                            ("name", &name.to_string()),
+                            ("pos", &(index + 1)),
+                            ("n", &count),
+                        ],
                     ),
                 };
 
@@ -636,8 +668,10 @@ impl<T: Clone + 'static> RenderOnce for Sortable<T> {
                         }
 
                         let current = state.read(cx).drag.clone();
-                        let keyboard =
-                            current.as_ref().filter(|drag| drag.lift == Lift::Keyboard).cloned();
+                        let keyboard = current
+                            .as_ref()
+                            .filter(|drag| drag.lift == Lift::Keyboard)
+                            .cloned();
                         let pressed = event.keystroke.key.as_str();
 
                         match (pressed, keyboard) {
@@ -682,8 +716,8 @@ impl<T: Clone + 'static> RenderOnce for Sortable<T> {
                                 let Some(step) = arrow_step(pressed, layout, columns) else {
                                     return;
                                 };
-                                let over =
-                                    (drag.over as isize + step).clamp(0, max_over as isize) as usize;
+                                let over = (drag.over as isize + step).clamp(0, max_over as isize)
+                                    as usize;
                                 let text = cx.text_with(
                                     Text::SortablePosition,
                                     &[("name", &name), ("pos", &(over + 1)), ("n", &count)],
@@ -746,10 +780,9 @@ impl<T: Clone + 'static> RenderOnce for Sortable<T> {
                         let mut part = grip(IconName::DragIndicator, cx)
                             .id((self.id.clone(), format!("grip-{key}")))
                             .role(Role::Button)
-                            .aria_label(cx.text_with(
-                                Text::SortableReorder,
-                                &[("name", &name.to_string())],
-                            ))
+                            .aria_label(
+                                cx.text_with(Text::SortableReorder, &[("name", &name.to_string())]),
+                            )
                             .aria_description(cx.text(Text::SortableHelp))
                             .when(available, |part| {
                                 part.track_focus(&focus.tab_stop(true))
@@ -789,9 +822,10 @@ impl<T: Clone + 'static> RenderOnce for Sortable<T> {
                     .when(position > 0 && layout == SortableLayout::Vertical, |item| {
                         item.border_t_1().border_color(colors.line)
                     })
-                    .when(position > 0 && layout == SortableLayout::Horizontal, |item| {
-                        item.border_l_1().border_color(colors.line)
-                    })
+                    .when(
+                        position > 0 && layout == SortableLayout::Horizontal,
+                        |item| item.border_l_1().border_color(colors.line),
+                    )
                     .when(layout == SortableLayout::Grid, |item| {
                         item.border_r_1()
                             .border_b_1()
@@ -800,7 +834,9 @@ impl<T: Clone + 'static> RenderOnce for Sortable<T> {
                             .flex_basis(self.min_width)
                             .min_w(self.min_width)
                     })
-                    .when(layout == SortableLayout::Horizontal, |item| item.flex_none())
+                    .when(layout == SortableLayout::Horizontal, |item| {
+                        item.flex_none()
+                    })
                     .child(measure)
                     .children(grip_part);
 
@@ -836,7 +872,9 @@ impl<T: Clone + 'static> RenderOnce for Sortable<T> {
                 .items_stretch()
                 .text_size(density.text_size())
                 .line_height(px(20.0))
-                .when(self.handle, |row| row.child(grip(IconName::DragIndicator, cx)))
+                .when(self.handle, |row| {
+                    row.child(grip(IconName::DragIndicator, cx))
+                })
                 .child(body);
 
             ghost(grab, cx, row)
@@ -850,20 +888,28 @@ impl<T: Clone + 'static> RenderOnce for Sortable<T> {
                 div()
                     .id((self.id.clone(), "list"))
                     .role(Role::List)
-                    .when(self.max_height.is_some() || layout == SortableLayout::Horizontal, |list| {
-                        list.track_scroll(&area_scroll)
+                    .when(
+                        self.max_height.is_some() || layout == SortableLayout::Horizontal,
+                        |list| list.track_scroll(&area_scroll),
+                    )
+                    .when_some(self.max_height, |list, max| {
+                        list.max_h(max).overflow_y_scroll()
                     })
-                    .when_some(self.max_height, |list, max| list.max_h(max).overflow_y_scroll())
                     .when_some(self.label.clone(), |list, label| list.aria_label(label))
                     .flex()
                     .when(layout == SortableLayout::Vertical, |list| {
                         list.flex_col().border_1().border_color(colors.line)
                     })
                     .when(layout == SortableLayout::Horizontal, |list| {
-                        list.overflow_x_scroll().border_1().border_color(colors.line)
+                        list.overflow_x_scroll()
+                            .border_1()
+                            .border_color(colors.line)
                     })
                     .when(layout == SortableLayout::Grid, |list| {
-                        list.flex_wrap().border_t_1().border_l_1().border_color(colors.line)
+                        list.flex_wrap()
+                            .border_t_1()
+                            .border_l_1()
+                            .border_color(colors.line)
                     })
                     .children(rows),
             )

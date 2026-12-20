@@ -1,8 +1,7 @@
 use super::input::{Options, input_affixes, input_options};
 use super::open::{OpenProps, open_api};
 use super::picker::{
-    Face, ListItem, ListView, Panel, PickHandler, Picker, anchorage, list, list_scroll,
-    panel_box,
+    Face, ListItem, ListView, Panel, PickHandler, Picker, anchorage, list, list_scroll, panel_box,
 };
 use crate::icon_name::IconName;
 use crate::roving::{self, Move};
@@ -116,16 +115,20 @@ impl RenderOnce for InputSelect {
         let enabled: Rc<Vec<bool>> = Rc::new(items.iter().map(|item| !item.disabled).collect());
         let panel = (layer.is_open(cx) && !frozen).then(|| {
             let panel_focus = window
-                .use_keyed_state((self.id.clone(), "panel-focus"), cx, |_, cx| cx.focus_handle())
+                .use_keyed_state((self.id.clone(), "panel-focus"), cx, |_, cx| {
+                    cx.focus_handle()
+                })
                 .read(cx)
                 .clone();
             let start = selected
                 .filter(|&index| enabled[index] && layer.opened_by_user(cx))
                 .or_else(|| enabled.iter().position(|&is_enabled| is_enabled))
                 .unwrap_or(0);
-            let nav = window.use_keyed_state((self.id.clone(), "nav"), cx, |_, _| Nav { active: start });
+            let nav =
+                window.use_keyed_state((self.id.clone(), "nav"), cx, |_, _| Nav { active: start });
             let active = nav.read(cx).active.min(items.len().saturating_sub(1));
-            let show_focus = panel_focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
+            let show_focus =
+                panel_focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
             let on_change = self.on_value_change.clone();
             let choose = {
                 let (layer, items, current) = (layer.clone(), items.clone(), self.value.clone());
@@ -137,7 +140,10 @@ impl RenderOnce for InputSelect {
 
                     layer.set(false, window, cx);
 
-                    if let Some(on_change) = on_change.as_ref().filter(|_| current.as_ref() != Some(&item.value)) {
+                    if let Some(on_change) = on_change
+                        .as_ref()
+                        .filter(|_| current.as_ref() != Some(&item.value))
+                    {
                         on_change(&item.value, window, cx);
                     }
                 })
@@ -145,10 +151,12 @@ impl RenderOnce for InputSelect {
             let hover: PickHandler = {
                 let nav = nav.clone();
 
-                Rc::new(move |index, _, cx| nav.update(cx, |nav, cx| {
-                    nav.active = index;
-                    cx.notify();
-                }))
+                Rc::new(move |index, _, cx| {
+                    nav.update(cx, |nav, cx| {
+                        nav.active = index;
+                        cx.notify();
+                    })
+                })
             };
             let rows = items
                 .iter()
@@ -193,7 +201,9 @@ impl RenderOnce for InputSelect {
                                 return;
                             };
 
-                            if let Some(target) = roving::target(movement, current, &keys_enabled, 1) {
+                            if let Some(target) =
+                                roving::target(movement, current, &keys_enabled, 1)
+                            {
                                 nav.update(cx, |nav, cx| {
                                     nav.active = target;
                                     cx.notify();

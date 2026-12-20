@@ -189,7 +189,14 @@ impl RenderOnce for InputChoice {
                         option,
                         is_checked,
                         is_disabled,
-                        animated_check_box(id.clone().into(), state, shows_focus, locked, window, cx),
+                        animated_check_box(
+                            id.clone().into(),
+                            state,
+                            shows_focus,
+                            locked,
+                            window,
+                            cx,
+                        ),
                         colors,
                         density,
                         self.min_width,
@@ -218,7 +225,14 @@ impl RenderOnce for InputChoice {
                         option,
                         is_checked,
                         is_disabled,
-                        animated_radio_dot(id.clone().into(), is_checked, shows_focus, locked, window, cx),
+                        animated_radio_dot(
+                            id.clone().into(),
+                            is_checked,
+                            shows_focus,
+                            locked,
+                            window,
+                            cx,
+                        ),
                         colors,
                         density,
                         self.min_width,
@@ -231,7 +245,11 @@ impl RenderOnce for InputChoice {
 
         div()
             .id(self.id)
-            .role(if self.multiple { Role::Group } else { Role::RadioGroup })
+            .role(if self.multiple {
+                Role::Group
+            } else {
+                Role::RadioGroup
+            })
             .when_some(self.label, |group, label| group.aria_label(label))
             .flex()
             .flex_wrap()
@@ -319,7 +337,11 @@ where
                     .absolute()
                     .inset_0()
                     .border_2()
-                    .border_color(if is_locked { colors.ink_muted } else { colors.primary }),
+                    .border_color(if is_locked {
+                        colors.ink_muted
+                    } else {
+                        colors.primary
+                    }),
             )
         })
 }

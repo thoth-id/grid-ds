@@ -1,5 +1,7 @@
 use super::button::{Button, ButtonVariant};
-use super::dialog::{close_dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle};
+use super::dialog::{
+    DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, close_dialog,
+};
 use super::modal::{self, Modal};
 use super::open::{OpenProps, open_api};
 use super::{ActionTone, Size};
@@ -10,8 +12,8 @@ use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    AnyElement, App, ElementId, Entity, IntoElement, ParentElement, Pixels,
-    RenderOnce, SharedString, Task, Window, div, prelude::*, px,
+    AnyElement, App, ElementId, Entity, IntoElement, ParentElement, Pixels, RenderOnce,
+    SharedString, Task, Window, div, prelude::*, px,
 };
 use std::rc::Rc;
 

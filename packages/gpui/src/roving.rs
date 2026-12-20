@@ -8,7 +8,9 @@ pub(crate) enum Arrows {
     Horizontal,
     Vertical,
     /// Left and Right go back and forward, Up and Down change row.
-    Grid { columns: usize },
+    Grid {
+        columns: usize,
+    },
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -49,7 +51,12 @@ impl Move {
 
 /// The item to move to from `current`, skipping disabled ones and wrapping at the ends.
 /// Up and Down stay put when no row has an enabled item in that direction.
-pub(crate) fn target(movement: Move, current: usize, enabled: &[bool], columns: usize) -> Option<usize> {
+pub(crate) fn target(
+    movement: Move,
+    current: usize,
+    enabled: &[bool],
+    columns: usize,
+) -> Option<usize> {
     let count = enabled.len();
     let first = enabled.iter().position(|&is_enabled| is_enabled)?;
     let last = enabled.iter().rposition(|&is_enabled| is_enabled)?;
@@ -204,7 +211,10 @@ mod tests {
         assert_eq!(Move::of("down", Arrows::All), Some(Move::Next));
         assert_eq!(Move::of("down", Arrows::Horizontal), None);
         assert_eq!(Move::of("up", Arrows::Vertical), Some(Move::Previous));
-        assert_eq!(Move::of("down", Arrows::Grid { columns: 3 }), Some(Move::Down));
+        assert_eq!(
+            Move::of("down", Arrows::Grid { columns: 3 }),
+            Some(Move::Down)
+        );
         assert_eq!(Move::of("end", Arrows::Horizontal), Some(Move::Last));
     }
 }

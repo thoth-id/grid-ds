@@ -1,12 +1,12 @@
 use super::icon::Icon;
+use super::progress::emphasized;
 use crate::density::Density;
 use crate::icon_name::IconName;
-use super::progress::emphasized;
 use crate::shared::{FAST, changed, focus_ring, mix};
 use crate::theme::ActiveTheme;
 use gpui::{
-    Animation, AnimationExt, AnyElement, App, Div, ElementId, Hsla, Pixels, Window, div, prelude::*,
-    px,
+    Animation, AnimationExt, AnyElement, App, Div, ElementId, Hsla, Pixels, Window, div,
+    prelude::*, px,
 };
 use gpui_base::CheckboxState;
 
@@ -67,7 +67,11 @@ fn check_frame(is_on: bool, shows_focus: bool, locked: Option<Hsla>, cx: &App) -
         .bg(fill)
         .text_color(ink)
         .when(!is_on, |check| {
-            let hover = if locked.is_some() { colors.line_strong } else { colors.ink_muted };
+            let hover = if locked.is_some() {
+                colors.line_strong
+            } else {
+                colors.ink_muted
+            };
 
             check.group_hover(GROUP, move |style| style.border_color(hover))
         })
@@ -91,7 +95,11 @@ fn radio_frame(checked: bool, shows_focus: bool, locked: Option<Hsla>, cx: &App)
         .border_color(border)
         .bg(fill)
         .when(!checked, |dot| {
-            let hover = if locked.is_some() { colors.line_strong } else { colors.ink_muted };
+            let hover = if locked.is_some() {
+                colors.line_strong
+            } else {
+                colors.ink_muted
+            };
 
             dot.group_hover(GROUP, move |style| style.border_color(hover))
         })
@@ -115,18 +123,18 @@ enum Mark {
 impl Mark {
     fn of(state: CheckboxState) -> Self {
         match state {
-            CheckboxState::Checked => Mark::Check,
-            CheckboxState::Indeterminate => Mark::Dash,
-            CheckboxState::Unchecked => Mark::None,
+            CheckboxState::Checked => Self::Check,
+            CheckboxState::Indeterminate => Self::Dash,
+            CheckboxState::Unchecked => Self::None,
         }
     }
 
     /// The mark centred over the box, at `opacity`.
     fn at(self, ink: Hsla, opacity: f32) -> Option<AnyElement> {
         let mark = match self {
-            Mark::None => return None,
-            Mark::Check => Icon::new(IconName::Check).size(px(12.0)).into_any_element(),
-            Mark::Dash => div().w(px(8.0)).h(px(2.0)).bg(ink).into_any_element(),
+            Self::None => return None,
+            Self::Check => Icon::new(IconName::Check).size(px(12.0)).into_any_element(),
+            Self::Dash => div().w(px(8.0)).h(px(2.0)).bg(ink).into_any_element(),
         };
 
         Some(
@@ -158,7 +166,9 @@ pub(super) fn animated_check_box(
     let (_, _, ink) = paint(true, locked, cx);
 
     if changes == 0 || cx.reduce_motion() {
-        return frame.children(Mark::of(state).at(ink, 1.0)).into_any_element();
+        return frame
+            .children(Mark::of(state).at(ink, 1.0))
+            .into_any_element();
     }
 
     let (from, to) = (

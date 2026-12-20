@@ -27,13 +27,21 @@ impl Render for View {
         };
         let log = self.log.clone();
         let bar = Menubar::new("bar")
-            .menu(MenubarMenu::new("File").value("file").items([item("New"), item("Open")]))
             .menu(
-                MenubarMenu::new("Edit")
-                    .value("edit")
-                    .items([item("Undo"), item("Redo").disabled(true), item("Cut")]),
+                MenubarMenu::new("File")
+                    .value("file")
+                    .items([item("New"), item("Open")]),
             )
-            .menu(MenubarMenu::new("Help").value("help").items([item("About")]))
+            .menu(MenubarMenu::new("Edit").value("edit").items([
+                item("Undo"),
+                item("Redo").disabled(true),
+                item("Cut"),
+            ]))
+            .menu(
+                MenubarMenu::new("Help")
+                    .value("help")
+                    .items([item("About")]),
+            )
             .on_value_change(move |value, _, _| log.borrow_mut().values.push(value));
         let bar = if self.starts_open {
             bar.default_value("help")

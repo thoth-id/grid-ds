@@ -161,12 +161,19 @@ impl Render for Shrinking {
         let items = if self.short {
             vec![MenuItem::new("Edit")]
         } else {
-            vec![MenuItem::new("Edit"), MenuItem::new("Copy"), MenuItem::new("Delete")]
+            vec![
+                MenuItem::new("Edit"),
+                MenuItem::new("Copy"),
+                MenuItem::new("Delete"),
+            ]
         };
 
-        div()
-            .size_full()
-            .child(DropdownMenu::new("actions").label("Actions").handle(&self.handle).items(items))
+        div().size_full().child(
+            DropdownMenu::new("actions")
+                .label("Actions")
+                .handle(&self.handle)
+                .items(items),
+        )
     }
 }
 
@@ -179,7 +186,10 @@ fn a_highlight_beyond_a_shorter_list_does_not_panic(cx: &mut TestAppContext) {
     let (view, cx) = cx.add_window_view({
         let handle = handle.clone();
 
-        move |_, _| Shrinking { handle, short: false }
+        move |_, _| Shrinking {
+            handle,
+            short: false,
+        }
     });
 
     open_with_keyboard(cx);
@@ -310,7 +320,10 @@ fn a_controlled_menu_reports_one_close_when_escape_closes_it(cx: &mut TestAppCon
     let (view, cx) = cx.add_window_view({
         let closes = closes.clone();
 
-        move |_, _| Controlled { open: false, closes }
+        move |_, _| Controlled {
+            open: false,
+            closes,
+        }
     });
     cx.update(|window, _| window.activate_window());
     cx.update(|window, cx| window.focus_next(cx));

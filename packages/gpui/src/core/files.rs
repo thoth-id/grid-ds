@@ -106,7 +106,11 @@ pub struct Rules<'a> {
 /// The files of `incoming` that fit after the `held` ones, by their index, and the ones that do
 /// not, each with the reason. A file already held, with the same name and size, is skipped
 /// without a message.
-pub fn admit(rules: &Rules, held: &[(String, u64)], incoming: &[(String, u64)]) -> (Vec<usize>, Vec<(usize, Reject)>) {
+pub fn admit(
+    rules: &Rules,
+    held: &[(String, u64)],
+    incoming: &[(String, u64)],
+) -> (Vec<usize>, Vec<(usize, Reject)>) {
     let mut count = held.len();
     let mut taken: Vec<&(String, u64)> = held.iter().collect();
     let (mut accepted, mut rejected) = (Vec::new(), Vec::new());
@@ -119,7 +123,14 @@ pub fn admit(rules: &Rules, held: &[(String, u64)], incoming: &[(String, u64)]) 
         } else if taken.contains(&file) {
             continue;
         } else if rules.limit.is_some_and(|limit| count >= limit) {
-            rejected.push((index, if rules.limit == Some(1) { Reject::One } else { Reject::Limit }));
+            rejected.push((
+                index,
+                if rules.limit == Some(1) {
+                    Reject::One
+                } else {
+                    Reject::Limit
+                },
+            ));
         } else {
             accepted.push(index);
             taken.push(file);
@@ -179,8 +190,18 @@ mod tests {
     #[test]
     fn files_are_rejected_for_type_size_and_the_limit_in_that_order() {
         let accept = Accept::new([".pdf"]);
-        let rules = Rules { accept: &accept, limit: Some(2), max_size: Some(100) };
-        let incoming = [file("a.png", 1), file("b.pdf", 500), file("c.pdf", 10), file("d.pdf", 10), file("e.pdf", 10)];
+        let rules = Rules {
+            accept: &accept,
+            limit: Some(2),
+            max_size: Some(100),
+        };
+        let incoming = [
+            file("a.png", 1),
+            file("b.pdf", 500),
+            file("c.pdf", 10),
+            file("d.pdf", 10),
+            file("e.pdf", 10),
+        ];
         let (accepted, rejected) = admit(&rules, &[], &incoming);
 
         assert_eq!(accepted, [2, 3]);
@@ -193,13 +214,27 @@ mod tests {
     #[test]
     fn a_field_of_one_file_says_so_and_a_repeated_file_is_skipped() {
         let accept = Accept::default();
-        let one = Rules { accept: &accept, limit: Some(1), max_size: None };
+        let one = Rules {
+            accept: &accept,
+            limit: Some(1),
+            max_size: None,
+        };
         let held = [file("a.txt", 5)];
 
-        assert_eq!(admit(&one, &held, &[file("b.txt", 5)]), (vec![], vec![(0, Reject::One)]));
+        assert_eq!(
+            admit(&one, &held, &[file("b.txt", 5)]),
+            (vec![], vec![(0, Reject::One)])
+        );
 
-        let many = Rules { accept: &accept, limit: None, max_size: None };
+        let many = Rules {
+            accept: &accept,
+            limit: None,
+            max_size: None,
+        };
 
-        assert_eq!(admit(&many, &held, &[file("a.txt", 5), file("a.txt", 6)]), (vec![1], vec![]));
+        assert_eq!(
+            admit(&many, &held, &[file("a.txt", 5), file("a.txt", 6)]),
+            (vec![1], vec![])
+        );
     }
 }

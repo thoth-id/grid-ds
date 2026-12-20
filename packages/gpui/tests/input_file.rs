@@ -1,6 +1,6 @@
 use gpui::{
-    Context, Entity, ExternalPaths, FileDropEvent, IntoElement, KeyUpEvent, Keystroke, Render, TestAppContext,
-    VisualTestContext, Window, div, point, prelude::*, px,
+    Context, Entity, ExternalPaths, FileDropEvent, IntoElement, KeyUpEvent, Keystroke, Render,
+    TestAppContext, VisualTestContext, Window, div, point, prelude::*, px,
 };
 use grid_gpui::{Appearance, Density, InputFile, PickedFile, Theme};
 use std::path::PathBuf;
@@ -43,25 +43,27 @@ impl Render for View {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let view = cx.entity();
 
-        div().size_full().child(div().debug_selector(|| "field".into()).child(
-            InputFile::new("documents")
-                .default_rejected(self.rejected.clone())
-                .multiple(self.multiple)
-                .locked(self.locked)
-                .accept([".pdf", "image/png"])
-                .max_size(1000)
-                .max_files(2)
-                .value(self.files.clone())
-                .on_value_change(move |files, _, cx| {
-                    let files = files.clone();
+        div().size_full().child(
+            div().debug_selector(|| "field".into()).child(
+                InputFile::new("documents")
+                    .default_rejected(self.rejected.clone())
+                    .multiple(self.multiple)
+                    .locked(self.locked)
+                    .accept([".pdf", "image/png"])
+                    .max_size(1000)
+                    .max_files(2)
+                    .value(self.files.clone())
+                    .on_value_change(move |files, _, cx| {
+                        let files = files.clone();
 
-                    view.update(cx, |view, cx| {
-                        view.files = files;
-                        view.changes += 1;
-                        cx.notify();
-                    });
-                }),
-        ))
+                        view.update(cx, |view, cx| {
+                            view.files = files;
+                            view.changes += 1;
+                            cx.notify();
+                        });
+                    }),
+            ),
+        )
     }
 }
 
@@ -119,7 +121,12 @@ fn drop_files(cx: &mut VisualTestContext, paths: Vec<PathBuf>) {
 }
 
 fn names(view: &Entity<View>, cx: &mut VisualTestContext) -> Vec<String> {
-    view.read_with(cx, |view, _| view.files.iter().map(|file| file.name.to_string()).collect())
+    view.read_with(cx, |view, _| {
+        view.files
+            .iter()
+            .map(|file| file.name.to_string())
+            .collect()
+    })
 }
 
 fn changes(view: &Entity<View>, cx: &mut VisualTestContext) -> usize {
@@ -142,7 +149,10 @@ fn files_of_the_wrong_type_or_size_are_not_added(cx: &mut TestAppContext) {
     let folder = Folder::new("rejected");
     let (view, cx) = open(Vec::new(), true, false, cx);
 
-    drop_files(cx, vec![folder.file("notes.txt", 10), folder.file("big.pdf", 5000)]);
+    drop_files(
+        cx,
+        vec![folder.file("notes.txt", 10), folder.file("big.pdf", 5000)],
+    );
 
     assert!(names(&view, cx).is_empty());
     assert_eq!(changes(&view, cx), 0);
@@ -155,7 +165,11 @@ fn a_multiple_field_stops_at_the_limit_and_keeps_the_good_ones(cx: &mut TestAppC
 
     drop_files(
         cx,
-        vec![folder.file("a.pdf", 1), folder.file("b.pdf", 2), folder.file("c.pdf", 3)],
+        vec![
+            folder.file("a.pdf", 1),
+            folder.file("b.pdf", 2),
+            folder.file("c.pdf", 3),
+        ],
     );
 
     assert_eq!(names(&view, cx), ["a.pdf", "b.pdf"]);
@@ -176,7 +190,10 @@ fn a_field_of_one_file_replaces_it(cx: &mut TestAppContext) {
     let folder = Folder::new("single");
     let (view, cx) = open(vec![PickedFile::new("old.pdf", 1)], false, false, cx);
 
-    drop_files(cx, vec![folder.file("new.pdf", 2), folder.file("other.pdf", 3)]);
+    drop_files(
+        cx,
+        vec![folder.file("new.pdf", 2), folder.file("other.pdf", 3)],
+    );
 
     assert_eq!(names(&view, cx), ["new.pdf"]);
 }
@@ -245,7 +262,9 @@ fn the_answer_of_the_file_dialog_adds_to_the_files_held_when_it_answers(cx: &mut
 }
 
 #[gpui::test]
-fn the_answer_of_the_file_dialog_is_ignored_when_the_field_was_locked_meanwhile(cx: &mut TestAppContext) {
+fn the_answer_of_the_file_dialog_is_ignored_when_the_field_was_locked_meanwhile(
+    cx: &mut TestAppContext,
+) {
     let folder = Folder::new("dialog-locked");
     let (view, cx) = open(Vec::new(), true, false, cx);
 
@@ -267,13 +286,23 @@ fn the_answer_of_the_file_dialog_is_ignored_when_the_field_was_locked_meanwhile(
 fn field_height(rejected: Vec<&'static str>, cx: &mut TestAppContext) -> f32 {
     let (_, cx) = open_with(Vec::new(), true, false, rejected, cx);
 
-    cx.debug_bounds("field").expect("the field is drawn").size.height.into()
+    cx.debug_bounds("field")
+        .expect("the field is drawn")
+        .size
+        .height
+        .into()
 }
 
 #[gpui::test]
 fn a_field_can_start_with_the_messages_of_refused_files(cx: &mut TestAppContext) {
     let plain = field_height(Vec::new(), cx);
-    let refused = field_height(vec!["a.png: larger than 1 KB", "b.txt: file type not accepted"], cx);
+    let refused = field_height(
+        vec!["a.png: larger than 1 KB", "b.txt: file type not accepted"],
+        cx,
+    );
 
-    assert!(refused > plain + 20.0, "{refused} is not taller than {plain}");
+    assert!(
+        refused > plain + 20.0,
+        "{refused} is not taller than {plain}"
+    );
 }

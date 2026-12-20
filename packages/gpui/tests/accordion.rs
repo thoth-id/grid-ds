@@ -58,7 +58,9 @@ fn press(cx: &mut VisualTestContext, key: &'static str) {
 }
 
 fn value(view: &gpui::Entity<View>, cx: &mut VisualTestContext) -> Vec<String> {
-    view.read_with(cx, |view, _| view.value.iter().map(ToString::to_string).collect())
+    view.read_with(cx, |view, _| {
+        view.value.iter().map(ToString::to_string).collect()
+    })
 }
 
 fn click(cx: &mut VisualTestContext, y: f32) {

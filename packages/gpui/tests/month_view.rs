@@ -16,7 +16,14 @@ struct View {
 }
 
 fn at(day: u8, hour: u8) -> DateTime {
-    DateTime::new(Date { year: 2026, month: 12, day }, Time { hour, minute: 0 })
+    DateTime::new(
+        Date {
+            year: 2026,
+            month: 12,
+            day,
+        },
+        Time { hour, minute: 0 },
+    )
 }
 
 impl Render for View {
@@ -26,12 +33,18 @@ impl Render for View {
         div().w(px(900.0)).child(
             MonthView::new("month")
                 .events(self.events.clone())
-                .date(Date { year: 2026, month: 12, day: 16 })
+                .date(Date {
+                    year: 2026,
+                    month: 12,
+                    day: 16,
+                })
                 .now(at(16, 10))
                 .week_start(Weekday::Monday)
                 .max_events(2)
                 .on_day_click(move |date, _, _| day_log.borrow_mut().push(format!("day {date}")))
-                .on_select(move |event, _, _| select_log.borrow_mut().push(format!("open {}", event.id))),
+                .on_select(move |event, _, _| {
+                    select_log.borrow_mut().push(format!("open {}", event.id))
+                }),
         )
     }
 }
@@ -43,7 +56,10 @@ fn open(events: Vec<ScheduleEvent>, cx: &mut TestAppContext) -> (Log, &mut Visua
 
     let log = Log::default();
     let shared = log.clone();
-    let (_, cx) = cx.add_window_view(move |_, _| View { events, log: shared });
+    let (_, cx) = cx.add_window_view(move |_, _| View {
+        events,
+        log: shared,
+    });
 
     settle(cx);
     cx.update(|window, _| window.activate_window());
@@ -90,12 +106,16 @@ fn events() -> Vec<ScheduleEvent> {
         ScheduleEvent::new("b", "Bravo", at(16, 10)).end(at(16, 11)),
         ScheduleEvent::new("c", "Charlie", at(16, 11)).end(at(16, 12)),
         ScheduleEvent::new("d", "Delta", at(16, 12)).end(at(16, 13)),
-        ScheduleEvent::new("trip", "Trip", at(17, 0)).end(at(19, 0)).all_day(true),
+        ScheduleEvent::new("trip", "Trip", at(17, 0))
+            .end(at(19, 0))
+            .all_day(true),
     ]
 }
 
 #[gpui::test]
-fn the_days_are_one_tab_stop_that_starts_on_the_visible_date_and_the_arrows_move_it(cx: &mut TestAppContext) {
+fn the_days_are_one_tab_stop_that_starts_on_the_visible_date_and_the_arrows_move_it(
+    cx: &mut TestAppContext,
+) {
     let (log, cx) = open(Vec::new(), cx);
 
     tab(cx);
@@ -121,7 +141,11 @@ fn the_days_are_one_tab_stop_that_starts_on_the_visible_date_and_the_arrows_move
     press(cx, "down");
     press(cx, "down");
     press(cx, "enter");
-    assert_eq!(last(&log), "day 2026-12-30", "the fourth Down would leave the grid");
+    assert_eq!(
+        last(&log),
+        "day 2026-12-30",
+        "the fourth Down would leave the grid"
+    );
 }
 
 #[gpui::test]
@@ -160,7 +184,11 @@ fn a_day_shows_its_first_events_and_a_popover_lists_the_rest(cx: &mut TestAppCon
     tab(cx);
     press(cx, "enter");
 
-    assert_eq!(last(&log), "open d", "the popover lists every event of the day, not only the hidden ones");
+    assert_eq!(
+        last(&log),
+        "open d",
+        "the popover lists every event of the day, not only the hidden ones"
+    );
 }
 
 #[gpui::test]

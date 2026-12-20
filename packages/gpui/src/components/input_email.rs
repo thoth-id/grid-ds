@@ -89,7 +89,10 @@ mod tests {
             cx.update(|_, cx| error(state.read(cx), multiple, locked, cx))
         };
 
-        assert_eq!(message(cx, false, false).as_deref(), Some("Enter a valid email address."));
+        assert_eq!(
+            message(cx, false, false).as_deref(),
+            Some("Enter a valid email address.")
+        );
         assert_eq!(message(cx, false, true), None);
 
         cx.update(|window, cx| state.update(cx, |s, cx| s.set_value("ana@acme.com", window, cx)));
@@ -101,7 +104,10 @@ mod tests {
     fn no_message_before_the_field_loses_focus(cx: &mut TestAppContext) {
         let (state, cx) = blurred("ana@acme", false, cx);
 
-        assert_eq!(cx.update(|_, cx| error(state.read(cx), false, false, cx)), None);
+        assert_eq!(
+            cx.update(|_, cx| error(state.read(cx), false, false, cx)),
+            None
+        );
     }
 
     #[test]

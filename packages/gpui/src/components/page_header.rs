@@ -2,8 +2,8 @@ use super::breadcrumb::Breadcrumb;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    AnyElement, App, FontWeight, IntoElement, ParentElement, RenderOnce, SharedString, Window,
-    div, prelude::*, px,
+    AnyElement, App, FontWeight, IntoElement, ParentElement, RenderOnce, SharedString, Window, div,
+    prelude::*, px,
 };
 
 /// The top of a page: its title and description, the actions that apply to the whole page,

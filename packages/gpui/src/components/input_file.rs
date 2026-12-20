@@ -3,18 +3,18 @@ use super::field::Field;
 use super::icon::Icon;
 use super::icon_button::IconButton;
 use super::progress::Progress;
+use crate::Size;
 use crate::core::files::{Accept, Reject, Rules, admit, file_size};
 use crate::icon_name::IconName;
 use crate::shared::{focus_ring, tabular};
-use crate::styled::StyledExt;
 use crate::strings::ActiveStrings;
+use crate::styled::StyledExt;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens::{self, SPACE_1, SPACE_2, SPACE_3, SPACE_4, SPACE_6};
-use crate::Size;
 use gpui::{
-    AnyElement, App, CursorStyle, ElementId, ExternalPaths, FocusHandle,
-    FontWeight, InteractiveElement, IntoElement, ParentElement, PathPromptOptions, RenderOnce, Role,
+    AnyElement, App, CursorStyle, ElementId, ExternalPaths, FocusHandle, FontWeight,
+    InteractiveElement, IntoElement, ParentElement, PathPromptOptions, RenderOnce, Role,
     SharedString, StatefulInteractiveElement, Styled, Window, div, prelude::*, px,
 };
 use gpui_base::A11yDisabledExt;
@@ -46,7 +46,9 @@ impl PickedFile {
     /// The file at `path`, or `None` when it cannot be read or is not a file.
     pub fn from_path(path: impl Into<PathBuf>) -> Option<Self> {
         let path = path.into();
-        let metadata = std::fs::metadata(&path).ok().filter(|metadata| metadata.is_file())?;
+        let metadata = std::fs::metadata(&path)
+            .ok()
+            .filter(|metadata| metadata.is_file())?;
         let name = path.file_name()?.to_string_lossy().into_owned();
 
         Some(Self {
@@ -106,7 +108,7 @@ impl FileProgress {
         self
     }
 
-    fn busy(&self) -> bool {
+    fn is_busy(&self) -> bool {
         self.stage == Some(Stage::Uploading) || (self.stage.is_none() && self.percent.is_some())
     }
 }
@@ -273,7 +275,7 @@ fn status(progress: &FileProgress, cx: &App) -> AnyElement {
         .text_color(color)
         .text_style(tokens::TEXT_CAPTION)
         .whitespace_nowrap()
-        .when(progress.busy(), |status| {
+        .when(progress.is_busy(), |status| {
             status.when_some(progress.percent, |status, percent| {
                 status.child(
                     div()
@@ -286,10 +288,20 @@ fn status(progress: &FileProgress, cx: &App) -> AnyElement {
         .when(progress.stage == Some(Stage::Done), |status| {
             status
                 .child(Icon::new(IconName::Check).size(px(14.0)))
-                .child(progress.message.clone().unwrap_or_else(|| cx.text(Text::FileInputUploaded)))
+                .child(
+                    progress
+                        .message
+                        .clone()
+                        .unwrap_or_else(|| cx.text(Text::FileInputUploaded)),
+                )
         })
         .when(progress.stage == Some(Stage::Failed), |status| {
-            status.child(progress.message.clone().unwrap_or_else(|| cx.text(Text::FileInputFailed)))
+            status.child(
+                progress
+                    .message
+                    .clone()
+                    .unwrap_or_else(|| cx.text(Text::FileInputFailed)),
+            )
         })
         .into_any_element()
 }
@@ -307,8 +319,16 @@ struct Row<'a> {
 fn row(row: Row, cx: &App) -> AnyElement {
     let theme = cx.theme();
     let colors = &theme.colors;
-    let Row { disabled, file, id, index, locked, on_remove, progress } = row;
-    let busy = progress.is_some_and(FileProgress::busy);
+    let Row {
+        disabled,
+        file,
+        id,
+        index,
+        locked,
+        on_remove,
+        progress,
+    } = row;
+    let busy = progress.is_some_and(FileProgress::is_busy);
 
     div()
         .flex()
@@ -329,7 +349,12 @@ fn row(row: Row, cx: &App) -> AnyElement {
                 .items_center()
                 .w_full()
                 .gap(SPACE_3)
-                .child(div().flex_none().text_color(colors.ink_muted).child(Icon::new(IconName::Description)))
+                .child(
+                    div()
+                        .flex_none()
+                        .text_color(colors.ink_muted)
+                        .child(Icon::new(IconName::Description)),
+                )
                 .child(
                     div()
                         .flex_1()
@@ -349,7 +374,10 @@ fn row(row: Row, cx: &App) -> AnyElement {
                 )
                 .children(progress.map(|progress| status(progress, cx)))
                 .child(if locked {
-                    div().flex_none().size(tokens::CONTROL_SM).into_any_element()
+                    div()
+                        .flex_none()
+                        .size(tokens::CONTROL_SM)
+                        .into_any_element()
                 } else {
                     IconButton::new(
                         (id.clone(), format!("remove-{index}")),
@@ -364,17 +392,15 @@ fn row(row: Row, cx: &App) -> AnyElement {
                 }),
         )
         .when(busy, |row| {
-            row.child(
-                div().w_full().pb(px(4.0)).pr(px(4.0)).child({
-                    let bar = Progress::new((id.clone(), format!("bar-{index}")))
-                        .label(cx.text_with(Text::FileInputUploading, &[("name", &file.name)]));
+            row.child(div().w_full().pb(px(4.0)).pr(px(4.0)).child({
+                let bar = Progress::new((id.clone(), format!("bar-{index}")))
+                    .label(cx.text_with(Text::FileInputUploading, &[("name", &file.name)]));
 
-                    match progress.and_then(|progress| progress.percent) {
-                        Some(percent) => bar.value(percent),
-                        None => bar,
-                    }
-                }),
-            )
+                match progress.and_then(|progress| progress.percent) {
+                    Some(percent) => bar.value(percent),
+                    None => bar,
+                }
+            }))
         })
         .into_any_element()
 }
@@ -386,16 +412,22 @@ impl RenderOnce for InputFile {
             .read(cx)
             .clone();
         let initial = self.default_rejected.clone();
-        let rejected = window.use_keyed_state((self.id.clone(), "rejected"), cx, |_, _| Rejected(initial));
+        let rejected =
+            window.use_keyed_state((self.id.clone(), "rejected"), cx, |_, _| Rejected(initial));
         let frozen = self.disabled || self.locked;
-        let latest = window.use_keyed_state((self.id.clone(), "latest"), cx, |_, _| Latest::default());
+        let latest =
+            window.use_keyed_state((self.id.clone(), "latest"), cx, |_, _| Latest::default());
 
         latest.update(cx, |latest, _| {
             latest.held = self.value.clone();
             latest.frozen = frozen;
         });
 
-        let limit = if self.multiple { self.max_files } else { Some(1) };
+        let limit = if self.multiple {
+            self.max_files
+        } else {
+            Some(1)
+        };
         let commit: Rc<dyn Fn(Vec<PickedFile>, &mut Window, &mut App)> = {
             let on_change = self.on_value_change.clone();
 
@@ -420,12 +452,22 @@ impl RenderOnce for InputFile {
                     return;
                 }
 
-                let incoming: Vec<PickedFile> = paths.into_iter().filter_map(PickedFile::from_path).collect();
+                let incoming: Vec<PickedFile> = paths
+                    .into_iter()
+                    .filter_map(PickedFile::from_path)
+                    .collect();
                 let base = if multiple { held } else { Vec::new() };
                 let pairs = |files: &[PickedFile]| -> Vec<(String, u64)> {
-                    files.iter().map(|file| (file.name.to_string(), file.size)).collect()
+                    files
+                        .iter()
+                        .map(|file| (file.name.to_string(), file.size))
+                        .collect()
                 };
-                let rules = Rules { accept: &accept, limit, max_size };
+                let rules = Rules {
+                    accept: &accept,
+                    limit,
+                    max_size,
+                };
                 let (accepted, refused) = admit(&rules, &pairs(&base), &pairs(&incoming));
                 let messages = refused
                     .iter()
@@ -433,12 +475,19 @@ impl RenderOnce for InputFile {
                         let name = &incoming[index].name;
 
                         match reason {
-                            Reject::Type => cx.text_with(Text::FileInputRejectType, &[("name", name)]),
+                            Reject::Type => {
+                                cx.text_with(Text::FileInputRejectType, &[("name", name)])
+                            }
                             Reject::Size => cx.text_with(
                                 Text::FileInputRejectSize,
-                                &[("name", name), ("size", &file_size(max_size.unwrap_or_default()))],
+                                &[
+                                    ("name", name),
+                                    ("size", &file_size(max_size.unwrap_or_default())),
+                                ],
                             ),
-                            Reject::One => cx.text_with(Text::FileInputRejectOne, &[("name", name)]),
+                            Reject::One => {
+                                cx.text_with(Text::FileInputRejectOne, &[("name", name)])
+                            }
                             Reject::Limit => cx.text_with(
                                 Text::FileInputRejectLimit,
                                 &[("name", name), ("n", &limit.unwrap_or_default())],
@@ -488,7 +537,12 @@ impl RenderOnce for InputFile {
             })
         };
         let remove: Rc<dyn Fn(usize, &mut Window, &mut App)> = {
-            let (held, rejected, commit, locked) = (self.value.clone(), rejected.clone(), commit.clone(), self.locked);
+            let (held, rejected, commit, locked) = (
+                self.value.clone(),
+                rejected.clone(),
+                commit.clone(),
+                self.locked,
+            );
 
             Rc::new(move |index, window, cx| {
                 if locked {
@@ -527,7 +581,10 @@ impl RenderOnce for InputFile {
         };
         let theme = cx.theme();
         let colors = theme.colors.clone();
-        let (density, shows_ring) = (theme.density, browse_focus.is_focused(window) && crate::shared::keyboard_focus(window, cx));
+        let (density, shows_ring) = (
+            theme.density,
+            browse_focus.is_focused(window) && crate::shared::keyboard_focus(window, cx),
+        );
         let browse_label = cx.text(Text::FileInputBrowse);
         let control = if self.button {
             self.compact(&browse_focus, &browse, &clear_all, cx)
@@ -540,11 +597,19 @@ impl RenderOnce for InputFile {
                 .role(Role::Button)
                 .aria_label(browse_label.clone())
                 .relative()
-                .text_color(if self.disabled { colors.ink_subtle } else { colors.ink })
+                .text_color(if self.disabled {
+                    colors.ink_subtle
+                } else {
+                    colors.ink
+                })
                 .font_weight(FontWeight::MEDIUM)
                 .underline()
-                .when(!self.disabled, |trigger| trigger.track_focus(&browse_focus.clone().tab_stop(true)))
-                .when(self.disabled, |trigger| trigger.cursor(CursorStyle::OperationNotAllowed))
+                .when(!self.disabled, |trigger| {
+                    trigger.track_focus(&browse_focus.clone().tab_stop(true))
+                })
+                .when(self.disabled, |trigger| {
+                    trigger.cursor(CursorStyle::OperationNotAllowed)
+                })
                 .when(!frozen, |trigger| {
                     trigger
                         .cursor_pointer()
@@ -574,15 +639,24 @@ impl RenderOnce for InputFile {
                 .bg(colors.bg)
                 .text_color(colors.ink_muted)
                 .text_size(density.text_size())
-                .when(self.locked, |zone| zone.border_color(colors.line).bg(colors.surface))
+                .when(self.locked, |zone| {
+                    zone.border_color(colors.line).bg(colors.surface)
+                })
                 .when(self.disabled, |zone| {
-                    zone.bg(colors.surface).text_color(colors.ink_subtle).cursor(CursorStyle::OperationNotAllowed)
+                    zone.bg(colors.surface)
+                        .text_color(colors.ink_subtle)
+                        .cursor(CursorStyle::OperationNotAllowed)
                 })
                 .when(!frozen, |zone| {
-                    zone.on_drop(move |paths: &ExternalPaths, window, cx| drop(paths.paths().to_vec(), window, cx))
-                        .drag_over::<ExternalPaths>(move |style, _, _, _| {
-                            style.border_color(colors.focus).bg(colors.surface).text_color(colors.ink)
-                        })
+                    zone.on_drop(move |paths: &ExternalPaths, window, cx| {
+                        drop(paths.paths().to_vec(), window, cx)
+                    })
+                    .drag_over::<ExternalPaths>(move |style, _, _, _| {
+                        style
+                            .border_color(colors.focus)
+                            .bg(colors.surface)
+                            .text_color(colors.ink)
+                    })
                 })
                 .child(Icon::new(IconName::Upload).size(px(24.0)))
                 .child(
@@ -610,7 +684,11 @@ impl RenderOnce for InputFile {
                             index,
                             locked: self.locked,
                             on_remove: remove.clone(),
-                            progress: self.progress.iter().find(|(name, _)| *name == file.name).map(|(_, state)| state),
+                            progress: self
+                                .progress
+                                .iter()
+                                .find(|(name, _)| *name == file.name)
+                                .map(|(_, state)| state),
                         },
                         cx,
                     )
@@ -658,8 +736,14 @@ impl InputFile {
     ) -> AnyElement {
         let colors = cx.theme().colors.clone();
         let (name, remove_label) = match self.value.as_slice() {
-            [] => (cx.text(Text::FileInputNone), cx.text(Text::FileInputRemoveAll)),
-            [file] => (file.name.clone(), cx.text_with(Text::FileInputRemove, &[("name", &file.name)])),
+            [] => (
+                cx.text(Text::FileInputNone),
+                cx.text(Text::FileInputRemoveAll),
+            ),
+            [file] => (
+                file.name.clone(),
+                cx.text_with(Text::FileInputRemove, &[("name", &file.name)]),
+            ),
             files => (
                 cx.text_with(Text::FileInputCount, &[("n", &files.len())]),
                 cx.text(Text::FileInputRemoveAll),
@@ -668,7 +752,11 @@ impl InputFile {
         let press = browse.clone();
         let clear = clear_all.clone();
         let count = self.value.len();
-        let label = cx.text(if self.multiple { Text::FileInputChooseMany } else { Text::FileInputChooseOne });
+        let label = cx.text(if self.multiple {
+            Text::FileInputChooseMany
+        } else {
+            Text::FileInputChooseOne
+        });
 
         div()
             .flex()
@@ -689,7 +777,11 @@ impl InputFile {
                     .overflow_hidden()
                     .text_ellipsis()
                     .whitespace_nowrap()
-                    .text_color(if count == 0 { colors.ink_muted } else { colors.ink })
+                    .text_color(if count == 0 {
+                        colors.ink_muted
+                    } else {
+                        colors.ink
+                    })
                     .child(name),
             )
             .when(count > 0 && !self.locked, |row| {

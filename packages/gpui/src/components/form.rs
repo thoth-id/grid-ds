@@ -1,3 +1,4 @@
+use super::Tone;
 use super::alert::{Alert, AlertTitle};
 use super::button::{Button, ButtonVariant};
 use super::input::{Input, InputEvent, InputState};
@@ -11,16 +12,15 @@ use super::input_tel::InputTel;
 use super::input_text_area::InputTextArea;
 use super::input_url::InputUrl;
 use super::typography::Link;
-use super::Tone;
+use crate::StyledExt;
 use crate::core::forms::{Failure, Rules};
 use crate::core::masks::{MaskDefinition, MaskMessage};
-use crate::StyledExt;
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    AnyElement, App, Context, ElementId, Entity, Focusable, FocusHandle, IntoElement,
+    AnyElement, App, Context, ElementId, Entity, FocusHandle, Focusable, IntoElement,
     ParentElement, RenderOnce, SharedString, Subscription, Task, Window, div, prelude::*,
 };
 use std::fmt::Debug;
@@ -115,9 +115,11 @@ impl<K> SubmitError<K> {
 }
 
 type Validator<K> = Rc<dyn Fn(&FieldValue, &FormValues<K>) -> Option<SharedString>>;
-type AsyncValidator<K> = Rc<dyn Fn(FieldValue, FormValues<K>, &mut App) -> Task<Option<SharedString>>>;
+type AsyncValidator<K> =
+    Rc<dyn Fn(FieldValue, FormValues<K>, &mut App) -> Task<Option<SharedString>>>;
 type CrossRule<K> = Rc<dyn Fn(&FormValues<K>) -> Vec<(K, SharedString)>>;
-type Submit<K> = Rc<dyn Fn(FormValues<K>, &mut Window, &mut App) -> Task<Result<(), SubmitError<K>>>>;
+type Submit<K> =
+    Rc<dyn Fn(FormValues<K>, &mut Window, &mut App) -> Task<Result<(), SubmitError<K>>>>;
 
 enum Source {
     Text(Entity<InputState>),
@@ -233,8 +235,11 @@ impl<K: FieldKey> FormField<K> {
 
     /// Replaces the built-in message of a rule.
     pub fn message(mut self, rule: Rule, message: impl Into<SharedString>) -> Self {
-        self.rules.messages.retain(|(candidate, _)| *candidate != rule);
+        self.rules
+            .messages
+            .retain(|(candidate, _)| *candidate != rule);
         self.rules.messages.push((rule, message.into()));
+
         self
     }
 
@@ -403,7 +408,8 @@ impl<K: FieldKey> FormState<K> {
     /// `Err(SubmitError)`.
     pub fn on_submit(
         mut self,
-        on_submit: impl Fn(FormValues<K>, &mut Window, &mut App) -> Task<Result<(), SubmitError<K>>> + 'static,
+        on_submit: impl Fn(FormValues<K>, &mut Window, &mut App) -> Task<Result<(), SubmitError<K>>>
+        + 'static,
     ) -> Self {
         self.on_submit = Some(Rc::new(on_submit));
         self
@@ -416,7 +422,9 @@ impl<K: FieldKey> FormState<K> {
             Source::Text(state) | Source::Number(state) => Some(cx.subscribe_in(
                 state,
                 window,
-                move |form, _, event: &InputEvent, window, cx| form.on_input(key, *event, window, cx),
+                move |form, _, event: &InputEvent, window, cx| {
+                    form.on_input(key, *event, window, cx)
+                },
             )),
             Source::Value(_) => None,
         };
@@ -523,7 +531,12 @@ impl<K: FieldKey> FormState<K> {
     }
 
     /// Shows a message under a field until it changes, as a server answer does.
-    pub fn set_field_error(&mut self, key: K, message: Option<SharedString>, cx: &mut Context<Self>) {
+    pub fn set_field_error(
+        &mut self,
+        key: K,
+        message: Option<SharedString>,
+        cx: &mut Context<Self>,
+    ) {
         if let Some(index) = self.index(key) {
             self.entries[index].server_error = message;
             cx.notify();
@@ -702,17 +715,25 @@ impl<K: FieldKey> FormState<K> {
                 cx.background_executor().timer(delay).await;
             }
 
-            let Ok(Some(check)) = this.update(cx, |form, cx| form.start_check(key, token, cx)) else {
+            let Ok(Some(check)) = this.update(cx, |form, cx| form.start_check(key, token, cx))
+            else {
                 return;
             };
             let message = check.await;
 
-            this.update(cx, |form, cx| form.finish_check(key, token, value, message, cx))
-                .ok();
+            this.update(cx, |form, cx| {
+                form.finish_check(key, token, value, message, cx)
+            })
+            .ok();
         }));
     }
 
-    fn start_check(&mut self, key: K, token: u64, cx: &mut Context<Self>) -> Option<Task<Option<SharedString>>> {
+    fn start_check(
+        &mut self,
+        key: K,
+        token: u64,
+        cx: &mut Context<Self>,
+    ) -> Option<Task<Option<SharedString>>> {
         let index = self.index(key)?;
 
         if self.entries[index].token != token {
@@ -799,7 +820,11 @@ impl<K: FieldKey> FormState<K> {
                 let validate = entry.field.validate_async.clone()?;
                 let value = entry.value(cx);
 
-                Some((entry.field.key, value.clone(), validate(value, values.clone(), cx)))
+                Some((
+                    entry.field.key,
+                    value.clone(),
+                    validate(value, values.clone(), cx),
+                ))
             })
             .collect();
 
@@ -861,8 +886,10 @@ impl<K: FieldKey> FormState<K> {
         self._send = Some(cx.spawn_in(window, async move |this, cx| {
             let result = task.await;
 
-            this.update_in(cx, |form, window, cx| form.finish(generation, result, window, cx))
-                .ok();
+            this.update_in(cx, |form, window, cx| {
+                form.finish(generation, result, window, cx)
+            })
+            .ok();
         }));
     }
 
@@ -899,7 +926,11 @@ impl<K: FieldKey> FormState<K> {
             self.form_error = error
                 .form
                 .or_else(|| {
-                    let joined = rest.iter().map(SharedString::as_ref).collect::<Vec<_>>().join(" ");
+                    let joined = rest
+                        .iter()
+                        .map(SharedString::as_ref)
+                        .collect::<Vec<_>>()
+                        .join(" ");
 
                     (!joined.is_empty()).then(|| joined.into())
                 })
@@ -992,7 +1023,12 @@ fn failure_text(rules: &Rules, failure: &Failure, cx: &App) -> SharedString {
 pub trait FormControl: Sized {
     /// Sets the message under the field, the hint that says an async check is running, and
     /// whether the control is disabled while the form is sent.
-    fn with_form_state(self, error: Option<SharedString>, hint: Option<SharedString>, disabled: bool) -> Self;
+    fn with_form_state(
+        self,
+        error: Option<SharedString>,
+        hint: Option<SharedString>,
+        disabled: bool,
+    ) -> Self;
 }
 
 macro_rules! form_controls {
@@ -1049,9 +1085,12 @@ impl<C: FormControl + IntoElement + 'static, K: FieldKey> RenderOnce for BoundCo
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let form = self.form.read(cx);
         let error = form.error(self.key, cx);
-        let hint = form.is_checking(self.key, cx).then(|| cx.text(Text::FormChecking));
+        let hint = form
+            .is_checking(self.key, cx)
+            .then(|| cx.text(Text::FormChecking));
 
-        self.control.with_form_state(error, hint, form.is_submitting())
+        self.control
+            .with_form_state(error, hint, form.is_submitting())
     }
 }
 
@@ -1093,13 +1132,12 @@ impl<K: FieldKey> RenderOnce for FieldError<K> {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let error = self.form.read(cx).error(self.key, cx);
 
-        div()
-            .when_some(error, |message, error| {
-                message
-                    .text_style(tokens::TEXT_CAPTION)
-                    .text_color(cx.theme().colors.danger)
-                    .child(error)
-            })
+        div().when_some(error, |message, error| {
+            message
+                .text_style(tokens::TEXT_CAPTION)
+                .text_color(cx.theme().colors.danger)
+                .child(error)
+        })
     }
 }
 
@@ -1222,7 +1260,9 @@ impl<K: FieldKey> RenderOnce for Form<K> {
             let mut alert = Alert::new().tone(Tone::Danger);
 
             if shows_list {
-                alert = alert.child(AlertTitle::new(cx.text_count(Text::FormSummaryTitle, errors.len())));
+                alert = alert.child(AlertTitle::new(
+                    cx.text_count(Text::FormSummaryTitle, errors.len()),
+                ));
             }
 
             if let (true, Some(message)) = (shows_list, form_error.clone()) {
@@ -1231,22 +1271,40 @@ impl<K: FieldKey> RenderOnce for Form<K> {
 
             match (shows_list, form_error) {
                 (true, _) => {
-                    let rows = errors.into_iter().enumerate().map(|(index, (key, label, message))| {
-                        let form = self.form.clone();
+                    let rows =
+                        errors
+                            .into_iter()
+                            .enumerate()
+                            .map(|(index, (key, label, message))| {
+                                let form = self.form.clone();
 
+                                div()
+                                    .flex()
+                                    .gap(tokens::SPACE_2)
+                                    .child(div().flex_none().child("•"))
+                                    .child(
+                                        Link::new(
+                                            (SharedString::from("form-error"), index),
+                                            format!("{label}: {message}"),
+                                        )
+                                        .on_click(
+                                            move |_, window, cx| {
+                                                form.update(cx, |form, cx| {
+                                                    form.focus_field(key, window, cx)
+                                                });
+                                            },
+                                        ),
+                                    )
+                            });
+
+                    alert.child(
                         div()
                             .flex()
-                            .gap(tokens::SPACE_2)
-                            .child(div().flex_none().child("•"))
-                            .child(
-                                Link::new((SharedString::from("form-error"), index), format!("{label}: {message}"))
-                                    .on_click(move |_, window, cx| {
-                                        form.update(cx, |form, cx| form.focus_field(key, window, cx));
-                                    }),
-                            )
-                    });
-
-                    alert.child(div().flex().flex_col().gap(tokens::SPACE_1).pl(tokens::SPACE_2).children(rows))
+                            .flex_col()
+                            .gap(tokens::SPACE_1)
+                            .pl(tokens::SPACE_2)
+                            .children(rows),
+                    )
                 }
                 (false, Some(message)) => alert.child(div().child(message)),
                 (false, None) => alert,

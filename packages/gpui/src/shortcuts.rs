@@ -4,8 +4,9 @@
 use crate::core::shortcuts::{Keys, ShortcutIssue, conflict};
 use crate::shared::{LAYER_CONTEXTS, TYPING_CONTEXTS, is_typing};
 use gpui::{
-    Action, App, Context, Div, Global, InteractiveElement, IntoElement, KeyBinding, KeyBindingContextPredicate,
-    KeyContext, KeystrokeEvent, NoAction, Render, SharedString, Stateful, Window, div,
+    Action, App, Context, Div, Global, InteractiveElement, IntoElement, KeyBinding,
+    KeyBindingContextPredicate, KeyContext, KeystrokeEvent, NoAction, Render, SharedString,
+    Stateful, Window, div,
 };
 use gpui_base::{Root, RootPlugin};
 use std::collections::HashMap;
@@ -118,7 +119,11 @@ impl ShortcutDef {
     /// `keys` has the format of React: `+` joins keys held together and a space separates the steps of
     /// a sequence (`n`, `mod+s`, `g d`, `mod+k mod+s`, `shift+?`, `f2`, `alt+enter`). `mod` is Cmd on
     /// macOS and Ctrl elsewhere. A symbol is written as the character (`?`) and the key `+` is `plus`.
-    pub fn new(id: impl Into<SharedString>, keys: impl Into<SharedString>, label: impl Into<SharedString>) -> Self {
+    pub fn new(
+        id: impl Into<SharedString>,
+        keys: impl Into<SharedString>,
+        label: impl Into<SharedString>,
+    ) -> Self {
         Self {
             group: None,
             id: id.into(),
@@ -171,7 +176,7 @@ impl ShortcutCatalog {
     }
 
     /// Adds the entries of another catalog, to split a big app by area.
-    pub fn extend(mut self, other: ShortcutCatalog) -> Self {
+    pub fn extend(mut self, other: Self) -> Self {
         self.defs.extend(other.defs);
         self
     }
@@ -219,7 +224,14 @@ impl ShortcutCatalog {
             };
             let predicate = Rc::new(predicate);
             let action = Box::new(RunShortcut { id: def.id.clone() });
-            let Ok(binding) = KeyBinding::load(&keys.gpui(mac), action, Some(predicate.clone()), false, None, cx) else {
+            let Ok(binding) = KeyBinding::load(
+                &keys.gpui(mac),
+                action,
+                Some(predicate.clone()),
+                false,
+                None,
+                cx,
+            ) else {
                 issues.push(ShortcutIssue::InvalidKeys {
                     id,
                     keys: def.keys.to_string(),
@@ -323,7 +335,9 @@ pub(crate) fn listed(stack: &[KeyContext], cx: &App) -> Vec<Listed> {
         let Some(depth) = entry.predicate.depth_of(stack) else {
             continue;
         };
-        let better = winners.get(entry.text.as_str()).is_none_or(|(best, _)| depth >= *best);
+        let better = winners
+            .get(entry.text.as_str())
+            .is_none_or(|(best, _)| depth >= *best);
 
         if better {
             winners.insert(&entry.text, (depth, index));
@@ -360,7 +374,8 @@ impl Hotkey {
     pub fn new(keys: &str, cx: &App) -> Option<Self> {
         let mac = cx.platform_info().is_mac();
         let keys = Keys::parse(keys, mac).filter(|keys| keys.chords.len() == 1)?;
-        let binding = KeyBinding::load(&keys.gpui(mac), Box::new(NoAction), None, false, None, cx).ok()?;
+        let binding =
+            KeyBinding::load(&keys.gpui(mac), Box::new(NoAction), None, false, None, cx).ok()?;
 
         Some(Self {
             binding,
@@ -422,7 +437,10 @@ pub(crate) fn command_hotkey(hotkey: &str) -> String {
 /// The text of a key string for this platform, as the `shortcut` of a menu or `Command` item takes it:
 /// `mod+shift+z` is `⇧⌘Z` on macOS and `Ctrl+Shift+Z` elsewhere. A malformed string is returned as is.
 pub fn format_shortcut(keys: &str, cx: &App) -> String {
-    Keys::parse(keys, cx.platform_info().is_mac()).map_or_else(|| keys.to_string(), |parsed| parsed.display(cx.platform_info().is_mac()))
+    Keys::parse(keys, cx.platform_info().is_mac()).map_or_else(
+        || keys.to_string(),
+        |parsed| parsed.display(cx.platform_info().is_mac()),
+    )
 }
 
 /// Runs the entries of a [`ShortcutCatalog`] on an element.
@@ -461,7 +479,10 @@ mod tests {
     use gpui::TestAppContext;
 
     fn stack(contexts: &[&str]) -> Vec<KeyContext> {
-        contexts.iter().map(|name| KeyContext::parse(name).expect("context")).collect()
+        contexts
+            .iter()
+            .map(|name| KeyContext::parse(name).expect("context"))
+            .collect()
     }
 
     fn start(cx: &mut TestAppContext) {
@@ -483,7 +504,12 @@ mod tests {
     fn labels(cx: &mut TestAppContext, contexts: &[&str]) -> Vec<String> {
         let stack = stack(contexts);
 
-        cx.update(|cx| listed(&stack, cx).into_iter().map(|entry| entry.label.to_string()).collect())
+        cx.update(|cx| {
+            listed(&stack, cx)
+                .into_iter()
+                .map(|entry| entry.label.to_string())
+                .collect()
+        })
     }
 
     #[gpui::test]
@@ -491,14 +517,20 @@ mod tests {
         start(cx);
 
         assert_eq!(labels(cx, &["Root"]), ["Go to dashboard", "Save"]);
-        assert_eq!(labels(cx, &["Root", "Page"]), ["Go to dashboard", "Save", "New project"]);
+        assert_eq!(
+            labels(cx, &["Root", "Page"]),
+            ["Go to dashboard", "Save", "New project"]
+        );
     }
 
     #[gpui::test]
     fn the_deepest_context_takes_the_key_in_the_list(cx: &mut TestAppContext) {
         start(cx);
 
-        assert_eq!(labels(cx, &["Root", "Page", "List"]), ["Go to dashboard", "Save", "New item"]);
+        assert_eq!(
+            labels(cx, &["Root", "Page", "List"]),
+            ["Go to dashboard", "Save", "New item"]
+        );
     }
 
     #[gpui::test]
@@ -516,11 +548,15 @@ mod tests {
 
         let keys: Vec<String> = cx.update(|cx| {
             let mac = cx.platform_info().is_mac();
-            let mut keys: Vec<String> = listed(&stack(&["Root"]), cx).into_iter().map(|entry| entry.display).collect();
+            let mut keys: Vec<String> = listed(&stack(&["Root"]), cx)
+                .into_iter()
+                .map(|entry| entry.display)
+                .collect();
 
             assert_eq!(keys[1], if mac { "⌘S" } else { "Ctrl+S" });
 
             keys.truncate(1);
+
             keys
         });
 
@@ -535,7 +571,10 @@ mod tests {
             list_hotkey("palette".into(), "mod+k", "Command menu".into(), cx);
             list_hotkey("palette".into(), "mod+k", "Command menu".into(), cx);
 
-            listed(&stack(&["Root"]), cx).into_iter().filter(|entry| entry.label == "Command menu").count()
+            listed(&stack(&["Root"]), cx)
+                .into_iter()
+                .filter(|entry| entry.label == "Command menu")
+                .count()
         });
 
         assert_eq!(found, 1);

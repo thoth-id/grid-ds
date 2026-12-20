@@ -85,7 +85,9 @@ fn type_in(cx: &mut VisualTestContext, text: &str) {
 }
 
 fn values(view: &Entity<View>, cx: &mut VisualTestContext) -> Vec<String> {
-    view.read_with(cx, |view, _| view.values.iter().map(ToString::to_string).collect())
+    view.read_with(cx, |view, _| {
+        view.values.iter().map(ToString::to_string).collect()
+    })
 }
 
 fn is_open(view: &Entity<View>, cx: &mut VisualTestContext) -> bool {
@@ -115,7 +117,10 @@ fn chosen_options_leave_the_list_and_values_keep_their_order(cx: &mut TestAppCon
     assert_eq!(values(&view, cx), ["design", "engineering", "finance"]);
 
     press(cx, "down enter");
-    assert_eq!(values(&view, cx), ["design", "engineering", "finance", "operações"]);
+    assert_eq!(
+        values(&view, cx),
+        ["design", "engineering", "finance", "operações"]
+    );
 }
 
 #[gpui::test]

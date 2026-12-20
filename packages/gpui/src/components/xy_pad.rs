@@ -226,7 +226,8 @@ impl RenderOnce for XyPad {
             (value.x - x_min) / (x_max - x_min),
             (value.y - y_min) / (y_max - y_min),
         );
-        let (idle, hover, ink, focus_color) = (colors.bg, colors.surface_hover, colors.ink, colors.focus);
+        let (idle, hover, ink, focus_color) =
+            (colors.bg, colors.surface_hover, colors.ink, colors.focus);
         let (line, line_strong) = (colors.line, colors.line_strong);
         let paint_slot = slot.clone();
         let face = canvas(
@@ -244,7 +245,13 @@ impl RenderOnce for XyPad {
                 pen.hline(0.0, width, (height / 2.0).round(), line);
                 pen.hline(0.0, width, y, line_strong);
                 pen.vline(x, 0.0, height, line_strong);
-                pen.fill(x - 6.0, y - 6.0, 12.0, 12.0, if is_hovered { hover } else { idle });
+                pen.fill(
+                    x - 6.0,
+                    y - 6.0,
+                    12.0,
+                    12.0,
+                    if is_hovered { hover } else { idle },
+                );
                 pen.frame(x - 6.0, y - 6.0, 12.0, 12.0, 1.0, ink);
                 pen.fill(x - 2.0, y - 2.0, 4.0, 4.0, ink);
 
@@ -267,47 +274,50 @@ impl RenderOnce for XyPad {
         let pointer_slot = slot.clone();
         let (pointer_commit, key_commit) = (commit.clone(), commit);
         let pointer_drag = drag;
-        let on_gesture: PointerHandler = Rc::new(move |gesture: Gesture, touch: Touch, window, cx| {
-            if !is_enabled {
-                return;
-            }
-
-            let move_to = |window: &mut Window, cx: &mut App| {
-                let bounds = pointer_slot.get();
-                let along = |position: f32, origin: f32, extent: f32| {
-                    clamp((position - origin) / extent, 0.0, 1.0)
-                };
-                let fraction_x = along(
-                    f32::from(touch.position.x),
-                    f32::from(bounds.origin.x),
-                    f32::from(bounds.size.width),
-                );
-                let fraction_y = 1.0
-                    - along(
-                        f32::from(touch.position.y),
-                        f32::from(bounds.origin.y),
-                        f32::from(bounds.size.height),
-                    );
-
-                pointer_commit(
-                    x_min + fraction_x * (x_max - x_min),
-                    y_min + fraction_y * (y_max - y_min),
-                    window,
-                    cx,
-                );
-            };
-
-            match gesture {
-                Gesture::Down if touch.clicks == 2 => pointer_commit(initial.x, initial.y, window, cx),
-                Gesture::Down => {
-                    *pointer_drag.borrow_mut() = true;
-                    move_to(window, cx);
+        let on_gesture: PointerHandler =
+            Rc::new(move |gesture: Gesture, touch: Touch, window, cx| {
+                if !is_enabled {
+                    return;
                 }
-                Gesture::Move if *pointer_drag.borrow() => move_to(window, cx),
-                Gesture::Up => *pointer_drag.borrow_mut() = false,
-                _ => {}
-            }
-        });
+
+                let move_to = |window: &mut Window, cx: &mut App| {
+                    let bounds = pointer_slot.get();
+                    let along = |position: f32, origin: f32, extent: f32| {
+                        clamp((position - origin) / extent, 0.0, 1.0)
+                    };
+                    let fraction_x = along(
+                        f32::from(touch.position.x),
+                        f32::from(bounds.origin.x),
+                        f32::from(bounds.size.width),
+                    );
+                    let fraction_y = 1.0
+                        - along(
+                            f32::from(touch.position.y),
+                            f32::from(bounds.origin.y),
+                            f32::from(bounds.size.height),
+                        );
+
+                    pointer_commit(
+                        x_min + fraction_x * (x_max - x_min),
+                        y_min + fraction_y * (y_max - y_min),
+                        window,
+                        cx,
+                    );
+                };
+
+                match gesture {
+                    Gesture::Down if touch.clicks == 2 => {
+                        pointer_commit(initial.x, initial.y, window, cx)
+                    }
+                    Gesture::Down => {
+                        *pointer_drag.borrow_mut() = true;
+                        move_to(window, cx);
+                    }
+                    Gesture::Move if *pointer_drag.borrow() => move_to(window, cx),
+                    Gesture::Up => *pointer_drag.borrow_mut() = false,
+                    _ => {}
+                }
+            });
         let focus_on_press = focus.clone();
         let focus_for_keys = focus.clone();
 
@@ -338,7 +348,11 @@ impl RenderOnce for XyPad {
                 }
 
                 let key = event.keystroke.key.as_str();
-                let amount = if event.keystroke.modifiers.shift { big_step } else { step };
+                let amount = if event.keystroke.modifiers.shift {
+                    big_step
+                } else {
+                    step
+                };
                 let (dx, dy) = match key {
                     "home" => {
                         cx.stop_propagation();

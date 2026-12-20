@@ -182,7 +182,10 @@ mod tests {
     #[test]
     fn presets_validate_their_documents() {
         let valid = |definition: &MaskDefinition, raw: &str| {
-            definition.validate.as_ref().is_some_and(|validate| validate(raw).is_ok())
+            definition
+                .validate
+                .as_ref()
+                .is_some_and(|validate| validate(raw).is_ok())
         };
 
         assert!(valid(&MaskDefinition::cpf(), "52998224725"));

@@ -7,8 +7,8 @@ use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    App, ContentMask, CursorStyle, ElementId, FocusHandle, IntoElement, MouseButton, RenderOnce, Role,
-    SharedString, Subscription, Window, canvas, div, prelude::*, px,
+    App, ContentMask, CursorStyle, ElementId, FocusHandle, IntoElement, MouseButton, RenderOnce,
+    Role, SharedString, Subscription, Window, canvas, div, prelude::*, px,
 };
 use gpui_base::A11yDisabledExt;
 use std::cell::RefCell;
@@ -101,7 +101,11 @@ impl Waveform {
         Self {
             id: id.into(),
             disabled: false,
-            duration: if duration.is_finite() { duration.max(0.001) } else { 0.001 },
+            duration: if duration.is_finite() {
+                duration.max(0.001)
+            } else {
+                0.001
+            },
             format: WaveformFormat::Abs,
             height: 96.0,
             label: None,
@@ -147,7 +151,10 @@ impl Waveform {
     }
 
     /// Gets the new playhead, in seconds.
-    pub fn on_value_change(mut self, handler: impl Fn(f32, &mut Window, &mut App) + 'static) -> Self {
+    pub fn on_value_change(
+        mut self,
+        handler: impl Fn(f32, &mut Window, &mut App) + 'static,
+    ) -> Self {
         self.on_value_change = Some(Rc::new(handler));
         self
     }
@@ -196,7 +203,11 @@ fn column_span(
     columns: usize,
     middle: f32,
 ) -> (f32, f32) {
-    let count = if is_pairs { peaks.len() / 2 } else { peaks.len() };
+    let count = if is_pairs {
+        peaks.len() / 2
+    } else {
+        peaks.len()
+    };
     let first = column * count / columns;
     let last = ((column + 1) * count / columns).max(first + 1);
     let (mut low, mut high) = (0.0f32, 0.0f32);
@@ -307,65 +318,73 @@ impl RenderOnce for Waveform {
             move |x: f32| -> f32 {
                 let bounds = slot.get();
 
-                clamp((x - f32::from(bounds.origin.x)) / f32::from(bounds.size.width), 0.0, 1.0)
-                    * duration
+                clamp(
+                    (x - f32::from(bounds.origin.x)) / f32::from(bounds.size.width),
+                    0.0,
+                    1.0,
+                ) * duration
             }
         };
 
         let (pointer_seek, pointer_select) = (seek.clone(), select.clone());
         let pointer_slot = slot.clone();
         let pointer_drag = drag.clone();
-        let on_gesture: PointerHandler = Rc::new(move |gesture: Gesture, touch: Touch, window, cx| {
-            if !is_enabled {
-                return;
-            }
-
-            let x = f32::from(touch.position.x);
-            let position = time_at(x);
-            let mut drag = pointer_drag.borrow_mut();
-
-            match gesture {
-                Gesture::Down => {
-                    let top = f32::from(pointer_slot.get().origin.y);
-                    let is_in_ruler = f32::from(touch.position.y) - top < RULER;
-
-                    *drag = Drag {
-                        anchor: None,
-                        has_moved: false,
-                        is_active: true,
-                        is_selecting: selectable && !is_in_ruler,
-                        start: position,
-                        x,
-                    };
-                    drop(drag);
-                    pointer_seek(position, window, cx);
+        let on_gesture: PointerHandler =
+            Rc::new(move |gesture: Gesture, touch: Touch, window, cx| {
+                if !is_enabled {
+                    return;
                 }
-                Gesture::Move if drag.is_active => {
-                    if !drag.is_selecting {
+
+                let x = f32::from(touch.position.x);
+                let position = time_at(x);
+                let mut drag = pointer_drag.borrow_mut();
+
+                match gesture {
+                    Gesture::Down => {
+                        let top = f32::from(pointer_slot.get().origin.y);
+                        let is_in_ruler = f32::from(touch.position.y) - top < RULER;
+
+                        *drag = Drag {
+                            anchor: None,
+                            has_moved: false,
+                            is_active: true,
+                            is_selecting: selectable && !is_in_ruler,
+                            start: position,
+                            x,
+                        };
                         drop(drag);
                         pointer_seek(position, window, cx);
-                    } else if drag.has_moved || (x - drag.x).abs() >= 4.0 {
-                        drag.has_moved = true;
+                    }
+                    Gesture::Move if drag.is_active => {
+                        if !drag.is_selecting {
+                            drop(drag);
+                            pointer_seek(position, window, cx);
+                        } else if drag.has_moved || (x - drag.x).abs() >= 4.0 {
+                            drag.has_moved = true;
 
-                        let start = drag.start;
+                            let start = drag.start;
 
+                            drop(drag);
+                            pointer_select(
+                                Some(WaveformSelection::between(start, position)),
+                                window,
+                                cx,
+                            );
+                        }
+                    }
+                    Gesture::Up if drag.is_active => {
+                        let is_click = drag.is_selecting && !drag.has_moved;
+
+                        drag.is_active = false;
                         drop(drag);
-                        pointer_select(Some(WaveformSelection::between(start, position)), window, cx);
-                    }
-                }
-                Gesture::Up if drag.is_active => {
-                    let is_click = drag.is_selecting && !drag.has_moved;
 
-                    drag.is_active = false;
-                    drop(drag);
-
-                    if is_click && selection.is_some() {
-                        pointer_select(None, window, cx);
+                        if is_click && selection.is_some() {
+                            pointer_select(None, window, cx);
+                        }
                     }
+                    _ => {}
                 }
-                _ => {}
-            }
-        });
+            });
 
         let key_drag = drag;
         let (key_seek, key_select) = (seek, select);
@@ -419,7 +438,8 @@ impl RenderOnce for Waveform {
                     }
 
                     if let Some(selection) = selection {
-                        let (start, end) = (selection.start * per_second, selection.end * per_second);
+                        let (start, end) =
+                            (selection.start * per_second, selection.end * per_second);
 
                         pen.fill(start, RULER - 2.0, end - start, 2.0, ink);
                         pen.fill(start, RULER, end - start, height, pressed);
@@ -515,7 +535,9 @@ impl RenderOnce for Waveform {
 
                 if selectable && event.keystroke.modifiers.shift {
                     let mut drag = key_drag.borrow_mut();
-                    let anchor = *drag.anchor.get_or_insert_with(|| anchor_of(selection, time));
+                    let anchor = *drag
+                        .anchor
+                        .get_or_insert_with(|| anchor_of(selection, time));
 
                     drop(drag);
                     key_select(Some(WaveformSelection::between(anchor, target)), window, cx);

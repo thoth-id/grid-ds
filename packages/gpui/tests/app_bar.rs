@@ -2,7 +2,7 @@ use gpui::{
     Context, IntoElement, Modifiers, Render, ScrollDelta, ScrollEvent, TestAppContext, TouchPhase,
     VisualTestContext, Window, div, point, prelude::*, px,
 };
-use grid_gpui::{Appearance, AppBar, AppBarAction, Density, IconName, Theme};
+use grid_gpui::{AppBar, AppBarAction, Appearance, Density, IconName, Theme};
 use std::cell::RefCell;
 use std::rc::Rc;
 

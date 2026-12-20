@@ -2,7 +2,7 @@ use gpui::{
     Context, Entity, FocusHandle, IntoElement, Render, TestAppContext, VisualTestContext, Window,
     div, prelude::*,
 };
-use grid_gpui::{Appearance, Density, InputTime, OpenHandle, Time, Theme};
+use grid_gpui::{Appearance, Density, InputTime, OpenHandle, Theme, Time};
 
 struct View {
     handle: OpenHandle,
@@ -137,7 +137,10 @@ fn min_and_max_turn_hours_and_minutes_off(cx: &mut TestAppContext) {
     press(cx, "enter");
     assert_eq!(changes(&view, cx), [Some(time(8, 0)), Some(time(8, 0))]);
 
-    press(cx, "down down down down down down down down down down down enter");
+    press(
+        cx,
+        "down down down down down down down down down down down enter",
+    );
     assert_eq!(changes(&view, cx).last(), Some(&Some(time(18, 0))));
 
     press(cx, "down enter");

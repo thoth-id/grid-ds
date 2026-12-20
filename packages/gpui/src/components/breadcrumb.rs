@@ -95,7 +95,11 @@ impl RenderOnce for Breadcrumb {
         let single_line = self.single_line;
         let steps = self.items.into_iter().enumerate().map(|(index, item)| {
             let step = div().flex().items_center().gap(tokens::SPACE_2);
-            let step = if index == last { step } else { step.flex_none() };
+            let step = if index == last {
+                step
+            } else {
+                step.flex_none()
+            };
 
             if index == last {
                 return step
@@ -105,7 +109,11 @@ impl RenderOnce for Breadcrumb {
                     .child(
                         div()
                             .when(single_line, |label| {
-                                label.min_w_0().overflow_hidden().whitespace_nowrap().text_ellipsis()
+                                label
+                                    .min_w_0()
+                                    .overflow_hidden()
+                                    .whitespace_nowrap()
+                                    .text_ellipsis()
                             })
                             .child(item.label),
                     )
@@ -118,8 +126,9 @@ impl RenderOnce for Breadcrumb {
                 .read(cx)
                 .clone();
             let interactive = item.href.is_some() || item.on_click.is_some();
-            let shows_focus =
-                interactive && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
+            let shows_focus = interactive
+                && focus.is_focused(window)
+                && crate::shared::keyboard_focus(window, cx);
             let (href, on_click) = (item.href, item.on_click);
 
             step.child(

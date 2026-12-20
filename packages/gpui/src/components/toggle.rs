@@ -1,12 +1,12 @@
-use super::icon::Icon;
 use super::Size;
+use super::icon::Icon;
 use crate::icon_name::IconName;
 use crate::shared::{focus_ring, raised, raised_ring};
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    App, CursorStyle, ElementId, FontWeight, IntoElement, RenderOnce, SharedString, Window,
-    div, prelude::*, px,
+    App, CursorStyle, ElementId, FontWeight, IntoElement, RenderOnce, SharedString, Window, div,
+    prelude::*, px,
 };
 
 type ChangeHandler = Box<dyn Fn(bool, &mut Window, &mut App)>;
@@ -133,13 +133,11 @@ impl RenderOnce for Toggle {
             .line_height(text_size)
             .whitespace_nowrap()
             .when(!self.disabled, |toggle| {
-                toggle
-                    .cursor_pointer()
-                    .when(!self.pressed, |toggle| {
-                        toggle
-                            .hover(move |style| style.bg(hover))
-                            .active(move |style| style.bg(active))
-                    })
+                toggle.cursor_pointer().when(!self.pressed, |toggle| {
+                    toggle
+                        .hover(move |style| style.bg(hover))
+                        .active(move |style| style.bg(active))
+                })
             })
             .when(self.disabled, |toggle| {
                 toggle

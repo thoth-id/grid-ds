@@ -65,7 +65,10 @@ impl Render for View {
                 })
             })
             .on_column_resize(move |key, width, _, _| {
-                resized.resized.borrow_mut().push((key.to_string(), f32::from(width)));
+                resized
+                    .resized
+                    .borrow_mut()
+                    .push((key.to_string(), f32::from(width)));
             })
             .columns([
                 TableColumn::new("name", "Name")
@@ -74,6 +77,7 @@ impl Render for View {
                     .cell(move |row: &Row, _, _| {
                         seen.built.set(seen.built.get() + 1);
                         seen.names.borrow_mut().push(row.name.to_string());
+
                         row.name
                     }),
                 TableColumn::new("qty", "Qty")
@@ -101,9 +105,21 @@ impl Render for View {
 
 fn rows() -> Rc<[Row]> {
     Rc::from(vec![
-        Row { id: "a", name: "item 10", qty: 5 },
-        Row { id: "b", name: "Item 2", qty: 30 },
-        Row { id: "c", name: "item 1", qty: 12 },
+        Row {
+            id: "a",
+            name: "item 10",
+            qty: 5,
+        },
+        Row {
+            id: "b",
+            name: "Item 2",
+            qty: 30,
+        },
+        Row {
+            id: "c",
+            name: "item 1",
+            qty: 12,
+        },
     ])
 }
 
@@ -151,7 +167,9 @@ fn names(seen: &Seen) -> Vec<String> {
 }
 
 fn selected(view: &gpui::Entity<View>, cx: &mut VisualTestContext) -> Vec<String> {
-    view.read_with(cx, |view, _| view.selected.iter().map(SharedString::to_string).collect())
+    view.read_with(cx, |view, _| {
+        view.selected.iter().map(SharedString::to_string).collect()
+    })
 }
 
 const HEADER: f32 = 19.0;
@@ -167,10 +185,17 @@ fn the_sort_button_goes_ascending_then_descending_then_off(cx: &mut TestAppConte
     assert_eq!(names(&seen), ["item 10", "Item 2", "item 1"]);
 
     click(cx, 60.0, HEADER);
-    assert_eq!(names(&seen), ["item 1", "Item 2", "item 10"], "digits compare as numbers");
+    assert_eq!(
+        names(&seen),
+        ["item 1", "Item 2", "item 10"],
+        "digits compare as numbers"
+    );
     assert_eq!(
         view.read_with(cx, |view, _| view.sort.clone()),
-        Some(TableSort { key: "name".into(), dir: SortDir::Asc })
+        Some(TableSort {
+            key: "name".into(),
+            dir: SortDir::Asc
+        })
     );
 
     click(cx, 60.0, HEADER);
@@ -178,7 +203,11 @@ fn the_sort_button_goes_ascending_then_descending_then_off(cx: &mut TestAppConte
 
     click(cx, 60.0, HEADER);
     assert_eq!(view.read_with(cx, |view, _| view.sort.clone()), None);
-    assert_eq!(names(&seen), ["item 10", "Item 2", "item 1"], "back to the order of the rows");
+    assert_eq!(
+        names(&seen),
+        ["item 10", "Item 2", "item 1"],
+        "back to the order of the rows"
+    );
 }
 
 #[gpui::test]
@@ -200,10 +229,18 @@ fn row_checkboxes_and_select_all_report_the_ids(cx: &mut TestAppContext) {
     assert_eq!(selected(&view, cx), ["b", "a"]);
 
     click(cx, 21.0, row_y(1));
-    assert_eq!(selected(&view, cx), ["a"], "a click on a checked row unchecks it");
+    assert_eq!(
+        selected(&view, cx),
+        ["a"],
+        "a click on a checked row unchecks it"
+    );
 
     click(cx, 21.0, HEADER);
-    assert_eq!(selected(&view, cx), ["a", "b", "c"], "a partly selected table selects all");
+    assert_eq!(
+        selected(&view, cx),
+        ["a", "b", "c"],
+        "a partly selected table selects all"
+    );
 
     click(cx, 21.0, HEADER);
     assert!(selected(&view, cx).is_empty(), "a full one clears");
@@ -223,7 +260,11 @@ fn tab_reaches_select_all_then_the_sort_buttons_then_each_row_checkbox(cx: &mut 
         }
     });
     press(cx, "space");
-    assert_eq!(selected(&view, cx), ["b", "c"], "after the header, the first row checkbox is next");
+    assert_eq!(
+        selected(&view, cx),
+        ["b", "c"],
+        "after the header, the first row checkbox is next"
+    );
 }
 
 #[gpui::test]
@@ -248,7 +289,10 @@ fn the_toolbar_clears_the_selection_it_reads_from_the_table(cx: &mut TestAppCont
         window.focus_next(cx);
     });
     press(cx, "enter");
-    assert!(selected(&view, cx).is_empty(), "after the search field, the next stop is Clear");
+    assert!(
+        selected(&view, cx).is_empty(),
+        "after the search field, the next stop is Clear"
+    );
 }
 
 #[gpui::test]
@@ -258,7 +302,10 @@ fn typing_in_the_toolbar_search_reports_each_edit(cx: &mut TestAppContext) {
     cx.update(|window, cx| window.focus_next(cx));
     cx.simulate_input("ab");
 
-    assert_eq!(seen.searched.borrow().last().map(String::as_str), Some("ab"));
+    assert_eq!(
+        seen.searched.borrow().last().map(String::as_str),
+        Some("ab")
+    );
 }
 
 #[gpui::test]
@@ -275,7 +322,13 @@ fn keys_on_a_resize_handle_change_the_width_within_its_limits(cx: &mut TestAppCo
     press(cx, "left");
     let resized = seen.resized.borrow().clone();
 
-    assert_eq!(resized.iter().map(|(key, _)| key.as_str()).collect::<Vec<_>>(), ["name"; 3]);
+    assert_eq!(
+        resized
+            .iter()
+            .map(|(key, _)| key.as_str())
+            .collect::<Vec<_>>(),
+        ["name"; 3]
+    );
     assert_eq!(resized[1].1 - resized[0].1, 10.0);
     assert_eq!(resized[1].1 - resized[2].1, 10.0);
 
@@ -284,16 +337,26 @@ fn keys_on_a_resize_handle_change_the_width_within_its_limits(cx: &mut TestAppCo
         window.focus_next(cx);
     });
     press(cx, "end");
-    assert_eq!(seen.resized.borrow().last().cloned(), Some(("qty".to_string(), 200.0)));
+    assert_eq!(
+        seen.resized.borrow().last().cloned(),
+        Some(("qty".to_string(), 200.0))
+    );
 
     press(cx, "home");
-    assert_eq!(seen.resized.borrow().last().cloned(), Some(("qty".to_string(), 48.0)));
+    assert_eq!(
+        seen.resized.borrow().last().cloned(),
+        Some(("qty".to_string(), 48.0))
+    );
 }
 
 fn drag(cx: &mut VisualTestContext, from: (f32, f32), to: (f32, f32)) {
     let (from, to) = (point(px(from.0), px(from.1)), point(px(to.0), px(to.1)));
 
-    cx.simulate_event(MouseMoveEvent { position: from, pressed_button: None, modifiers: Modifiers::default() });
+    cx.simulate_event(MouseMoveEvent {
+        position: from,
+        pressed_button: None,
+        modifiers: Modifiers::default(),
+    });
     cx.simulate_event(MouseDownEvent {
         position: from,
         button: MouseButton::Left,
@@ -344,7 +407,11 @@ fn a_table_of_ten_thousand_rows_builds_only_the_rows_in_view(cx: &mut TestAppCon
     let (_, seen, _) = open(cx, big(), Mode::Virtual);
 
     assert!(seen.built.get() > 0);
-    assert!(seen.built.get() < 40, "{} cells were built for 10,000 rows", seen.built.get());
+    assert!(
+        seen.built.get() < 40,
+        "{} cells were built for 10,000 rows",
+        seen.built.get()
+    );
 }
 
 #[gpui::test]
@@ -370,7 +437,11 @@ fn virtual_rows_are_one_tab_stop_moved_with_arrows_pages_home_and_end(cx: &mut T
         }
     });
     press(cx, "space");
-    assert_eq!(selected(&view, cx), ["0"], "after the header, Tab reaches the first row");
+    assert_eq!(
+        selected(&view, cx),
+        ["0"],
+        "after the header, Tab reaches the first row"
+    );
 
     press(cx, "down");
     settle(cx);
@@ -380,8 +451,16 @@ fn virtual_rows_are_one_tab_stop_moved_with_arrows_pages_home_and_end(cx: &mut T
     press(cx, "end");
     settle(cx);
     press(cx, "space");
-    assert_eq!(selected(&view, cx).last().unwrap(), "9999", "End scrolls to the last row");
-    assert!(names(&seen).len() < 40, "{} cells in the last frame", names(&seen).len());
+    assert_eq!(
+        selected(&view, cx).last().unwrap(),
+        "9999",
+        "End scrolls to the last row"
+    );
+    assert!(
+        names(&seen).len() < 40,
+        "{} cells in the last frame",
+        names(&seen).len()
+    );
 
     press(cx, "home");
     settle(cx);
@@ -390,7 +469,10 @@ fn virtual_rows_are_one_tab_stop_moved_with_arrows_pages_home_and_end(cx: &mut T
     press(cx, "space");
     let page: usize = selected(&view, cx).last().unwrap().parse().unwrap();
 
-    assert!((2..=6).contains(&page), "a page is the rows in view minus one, got {page}");
+    assert!(
+        (2..=6).contains(&page),
+        "a page is the rows in view minus one, got {page}"
+    );
 
     press(cx, "up");
     settle(cx);

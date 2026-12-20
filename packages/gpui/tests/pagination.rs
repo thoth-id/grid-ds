@@ -90,5 +90,9 @@ fn every_enabled_button_is_a_tab_stop_and_enter_picks_it(cx: &mut TestAppContext
     cx.update(|window, cx| window.focus_next(cx));
     press(cx, "enter");
 
-    assert_eq!(pages(&view, cx), vec![2], "previous is disabled on the first page");
+    assert_eq!(
+        pages(&view, cx),
+        vec![2],
+        "previous is disabled on the first page"
+    );
 }

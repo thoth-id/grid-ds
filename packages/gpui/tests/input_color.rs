@@ -98,7 +98,10 @@ fn the_arrows_move_the_area_thumb_and_report_the_hex(cx: &mut TestAppContext) {
     assert_eq!(changes(&view, cx), ["#ff0303"]);
 
     press(cx, "down");
-    assert_eq!(changes(&view, cx).last().map(String::as_str), Some("#fc0303"));
+    assert_eq!(
+        changes(&view, cx).last().map(String::as_str),
+        Some("#fc0303")
+    );
 }
 
 #[gpui::test]
@@ -126,7 +129,10 @@ fn tab_moves_to_the_hue_bar_whose_arrows_turn_the_hue(cx: &mut TestAppContext) {
     assert_eq!(changes(&view, cx), ["#ff0400"]);
 
     press(cx, "left left");
-    assert_eq!(changes(&view, cx).last().map(String::as_str), Some("#ff0004"));
+    assert_eq!(
+        changes(&view, cx).last().map(String::as_str),
+        Some("#ff0004")
+    );
 }
 
 #[gpui::test]
@@ -150,13 +156,19 @@ fn the_hex_input_takes_values_with_or_without_a_hash(cx: &mut TestAppContext) {
     cx.simulate_input("00ff00");
     settle(cx);
 
-    assert_eq!(changes(&view, cx).last().map(String::as_str), Some("#00ff00"));
+    assert_eq!(
+        changes(&view, cx).last().map(String::as_str),
+        Some("#00ff00")
+    );
 
     press(cx, "cmd-a");
     cx.simulate_input("#0f0");
     settle(cx);
 
-    assert_eq!(changes(&view, cx).last().map(String::as_str), Some("#00ff00"));
+    assert_eq!(
+        changes(&view, cx).last().map(String::as_str),
+        Some("#00ff00")
+    );
 }
 
 #[gpui::test]

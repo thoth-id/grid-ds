@@ -1,6 +1,6 @@
 use super::button::{Button, ButtonVariant};
-use super::icon_button::IconButton;
 use super::icon::Icon;
+use super::icon_button::IconButton;
 use super::{Size, Tone};
 use crate::icon_name::IconName;
 use crate::shared::{floating, pointer_tracker};
@@ -266,10 +266,14 @@ impl Render for Toaster {
                             })
                     }))
                     .child(
-                        IconButton::new(("toast-dismiss", id.0), dismiss_label.clone(), IconName::Close)
-                            .variant(ButtonVariant::Ghost)
-                            .size(Size::Sm)
-                            .on_click(move |_, _, cx| dismiss_toast(cx, id)),
+                        IconButton::new(
+                            ("toast-dismiss", id.0),
+                            dismiss_label.clone(),
+                            IconName::Close,
+                        )
+                        .variant(ButtonVariant::Ghost)
+                        .size(Size::Sm)
+                        .on_click(move |_, _, cx| dismiss_toast(cx, id)),
                     ),
             );
         }

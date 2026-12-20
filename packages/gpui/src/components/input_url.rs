@@ -31,7 +31,9 @@ fn is_url(value: &str) -> bool {
         return false;
     };
     let mut scheme_chars = scheme.chars();
-    let scheme_ok = scheme_chars.next().is_some_and(|char| char.is_ascii_alphabetic())
+    let scheme_ok = scheme_chars
+        .next()
+        .is_some_and(|char| char.is_ascii_alphabetic())
         && scheme_chars.all(|char| char.is_ascii_alphanumeric() || "+.-".contains(char));
     let host_ok = rest
         .chars()

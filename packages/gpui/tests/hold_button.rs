@@ -20,27 +20,30 @@ impl Render for View {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let view = cx.entity();
 
-        div().size_full().child(div().size(px(10.0)).track_focus(&self.elsewhere)).children(self.shown.then(|| {
-            HoldButton::new("talk", "Talk")
-                .disabled(self.disabled)
-                .pressed(self.pressed)
-                .hold_threshold(self.threshold)
-                .release_delay(self.release_delay)
-                .on_pressed_change(move |pressed, how, _, cx| {
-                    view.update(cx, |view, cx| {
-                        let how = match how {
-                            HoldHow::Press => "press",
-                            HoldHow::Latch => "latch",
-                            HoldHow::Hold => "hold",
-                            HoldHow::Cancel => "cancel",
-                        };
+        div()
+            .size_full()
+            .child(div().size(px(10.0)).track_focus(&self.elsewhere))
+            .children(self.shown.then(|| {
+                HoldButton::new("talk", "Talk")
+                    .disabled(self.disabled)
+                    .pressed(self.pressed)
+                    .hold_threshold(self.threshold)
+                    .release_delay(self.release_delay)
+                    .on_pressed_change(move |pressed, how, _, cx| {
+                        view.update(cx, |view, cx| {
+                            let how = match how {
+                                HoldHow::Press => "press",
+                                HoldHow::Latch => "latch",
+                                HoldHow::Hold => "hold",
+                                HoldHow::Cancel => "cancel",
+                            };
 
-                        view.events.push(format!("{pressed} {how}"));
-                        view.pressed = pressed;
-                        cx.notify();
+                            view.events.push(format!("{pressed} {how}"));
+                            view.pressed = pressed;
+                            cx.notify();
+                        })
                     })
-                })
-        }))
+            }))
     }
 }
 
@@ -84,7 +87,11 @@ fn down(cx: &mut VisualTestContext) {
 fn up(cx: &mut VisualTestContext, outside: bool) {
     cx.simulate_event(MouseUpEvent {
         button: MouseButton::Left,
-        position: if outside { point(px(300.0), px(200.0)) } else { point(px(20.0), px(14.0)) },
+        position: if outside {
+            point(px(300.0), px(200.0))
+        } else {
+            point(px(20.0), px(14.0))
+        },
         modifiers: Modifiers::default(),
         click_count: 1,
     });

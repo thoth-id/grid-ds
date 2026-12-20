@@ -38,6 +38,7 @@ pub fn page_list(page: usize, count: usize) -> Vec<PageSlot> {
     }
 
     slots.push(PageSlot::Page(count as usize));
+
     slots
 }
 
@@ -52,6 +53,7 @@ pub fn move_item<T: Clone>(items: &[T], from: usize, to: usize) -> Vec<T> {
     let item = moved.remove(from);
 
     moved.insert(to.min(moved.len()), item);
+
     moved
 }
 
@@ -80,7 +82,9 @@ pub fn kanban_view(lengths: &[usize], drag: Option<KanbanDrag>) -> Vec<Vec<CardS
 
     let Some(drag) = drag.filter(|drag| {
         drag.column < view.len()
-            && view.get(drag.from_column).is_some_and(|column| drag.from_index < column.len())
+            && view
+                .get(drag.from_column)
+                .is_some_and(|column| drag.from_index < column.len())
     }) else {
         return view;
     };
@@ -88,7 +92,11 @@ pub fn kanban_view(lengths: &[usize], drag: Option<KanbanDrag>) -> Vec<Vec<CardS
     view[drag.from_column].retain(|&slot| slot != (drag.from_column, drag.from_index));
 
     let target = &mut view[drag.column];
-    target.insert(drag.over.min(target.len()), (drag.from_column, drag.from_index));
+    target.insert(
+        drag.over.min(target.len()),
+        (drag.from_column, drag.from_index),
+    );
+
     view
 }
 
@@ -117,6 +125,7 @@ pub fn tree_flat<'a, N: TreeLike>(nodes: &'a [N], open: &[impl AsRef<str>]) -> V
     let mut rows = Vec::new();
 
     push_tree_rows(nodes, open, 0, None, &mut rows);
+
     rows
 }
 
@@ -196,7 +205,12 @@ mod tests {
 
     #[test]
     fn kanban_view_ignores_a_drag_that_no_longer_fits() {
-        let place = |column, from_column, from_index| KanbanDrag { column, from_column, from_index, over: 0 };
+        let place = |column, from_column, from_index| KanbanDrag {
+            column,
+            from_column,
+            from_index,
+            over: 0,
+        };
         let plain = kanban_view(&[2, 1], None);
 
         assert_eq!(kanban_view(&[2, 1], Some(place(2, 0, 0))), plain);
@@ -206,9 +220,17 @@ mod tests {
 
     #[test]
     fn kanban_view_moves_the_dragged_card_to_the_target_column() {
-        let drag = KanbanDrag { column: 1, from_column: 0, from_index: 1, over: 0 };
+        let drag = KanbanDrag {
+            column: 1,
+            from_column: 0,
+            from_index: 1,
+            over: 0,
+        };
 
-        assert_eq!(kanban_view(&[3, 1], None), [vec![(0, 0), (0, 1), (0, 2)], vec![(1, 0)]]);
+        assert_eq!(
+            kanban_view(&[3, 1], None),
+            [vec![(0, 0), (0, 1), (0, 2)], vec![(1, 0)]]
+        );
         assert_eq!(
             kanban_view(&[3, 1], Some(drag)),
             [vec![(0, 0), (0, 2)], vec![(0, 1), (1, 0)]]
@@ -217,12 +239,20 @@ mod tests {
 
     #[test]
     fn kanban_view_reorders_inside_a_column() {
-        let drag = KanbanDrag { column: 0, from_column: 0, from_index: 0, over: 2 };
+        let drag = KanbanDrag {
+            column: 0,
+            from_column: 0,
+            from_index: 0,
+            over: 2,
+        };
 
-        assert_eq!(kanban_view(&[3], Some(drag)), [vec![(0, 1), (0, 2), (0, 0)]]);
+        assert_eq!(
+            kanban_view(&[3], Some(drag)),
+            [vec![(0, 1), (0, 2), (0, 0)]]
+        );
     }
 
-    struct Node(&'static str, Option<Vec<Node>>);
+    struct Node(&'static str, Option<Vec<Self>>);
 
     impl TreeLike for Node {
         fn id(&self) -> &str {
@@ -237,7 +267,13 @@ mod tests {
     #[test]
     fn tree_flat_lists_the_children_of_open_folders_only() {
         let nodes = [
-            Node("app", Some(vec![Node("a", None), Node("lib", Some(vec![Node("x", None)]))])),
+            Node(
+                "app",
+                Some(vec![
+                    Node("a", None),
+                    Node("lib", Some(vec![Node("x", None)])),
+                ]),
+            ),
             Node("public", Some(vec![])),
             Node("env", None),
         ];
@@ -248,7 +284,10 @@ mod tests {
                 .collect()
         };
 
-        assert_eq!(ids(&[]), [("app", 0, false), ("public", 0, false), ("env", 0, false)]);
+        assert_eq!(
+            ids(&[]),
+            [("app", 0, false), ("public", 0, false), ("env", 0, false)]
+        );
         assert_eq!(
             ids(&["app", "lib", "env"]),
             [
@@ -263,6 +302,9 @@ mod tests {
 
         let rows = tree_flat(&nodes, &["app"]);
 
-        assert_eq!((rows[2].parent, rows[2].position, rows[2].size), (Some(0), 2, 2));
+        assert_eq!(
+            (rows[2].parent, rows[2].position, rows[2].size),
+            (Some(0), 2, 2)
+        );
     }
 }

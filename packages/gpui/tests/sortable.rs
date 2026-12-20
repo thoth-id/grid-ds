@@ -61,6 +61,7 @@ fn open(
     });
 
     settle(cx);
+
     (view, cx)
 }
 
@@ -155,7 +156,11 @@ fn with_a_handle_only_the_grip_starts_a_drag(cx: &mut TestAppContext) {
     let (view, cx) = open(cx, SortableLayout::Vertical, true);
 
     drag(cx, (200.0, row_y(0)), (200.0, row_y(3)));
-    assert_eq!(items(&view, cx), "abcd", "the body of the item does not drag");
+    assert_eq!(
+        items(&view, cx),
+        "abcd",
+        "the body of the item does not drag"
+    );
 
     drag(cx, (18.0, row_y(0)), (18.0, row_y(3)));
     assert_eq!(items(&view, cx), "bcda");
@@ -191,7 +196,11 @@ fn escape_and_tab_cancel_a_keyboard_move(cx: &mut TestAppContext) {
     press(cx, "down");
     press(cx, "escape");
     press(cx, "space");
-    assert_eq!(items(&view, cx), "abcd", "a drop after Escape is a new pick up, in place");
+    assert_eq!(
+        items(&view, cx),
+        "abcd",
+        "a drop after Escape is a new pick up, in place"
+    );
 
     press(cx, "down");
     press(cx, "tab");
@@ -230,7 +239,11 @@ fn in_a_grid_up_and_down_move_by_row(cx: &mut TestAppContext) {
     press(cx, "space");
     press(cx, "down");
     press(cx, "space");
-    assert_eq!(items(&view, cx), "bcda", "four cells of 100px in 400px are one row: down clamps");
+    assert_eq!(
+        items(&view, cx),
+        "bcda",
+        "four cells of 100px in 400px are one row: down clamps"
+    );
 }
 
 #[gpui::test]
@@ -247,7 +260,11 @@ fn locked_items_stay_last_and_are_not_passed(cx: &mut TestAppContext) {
     assert_eq!(items(&view, cx), "bacd", "a stops before the locked ones");
 
     drag(cx, (200.0, row_y(3)), (200.0, row_y(0)));
-    assert_eq!(items(&view, cx), "bacd", "a locked item cannot be picked up");
+    assert_eq!(
+        items(&view, cx),
+        "bacd",
+        "a locked item cannot be picked up"
+    );
 }
 
 #[gpui::test]
@@ -283,19 +300,42 @@ fn dragging_to_the_bottom_edge_scrolls_to_items_out_of_view(cx: &mut TestAppCont
     let from = (200.0, row_y(0));
     let (at, last) = (point(px(200.0), px(125.0)), point(px(200.0), px(125.0)));
 
-    cx.simulate_event(MouseMoveEvent { position: point(px(from.0), px(from.1)), pressed_button: None, modifiers: Modifiers::default() });
-    cx.simulate_event(MouseDownEvent { position: point(px(from.0), px(from.1)), button: MouseButton::Left, modifiers: Modifiers::default(), click_count: 1, first_mouse: false });
+    cx.simulate_event(MouseMoveEvent {
+        position: point(px(from.0), px(from.1)),
+        pressed_button: None,
+        modifiers: Modifiers::default(),
+    });
+    cx.simulate_event(MouseDownEvent {
+        position: point(px(from.0), px(from.1)),
+        button: MouseButton::Left,
+        modifiers: Modifiers::default(),
+        click_count: 1,
+        first_mouse: false,
+    });
     settle(cx);
-    cx.simulate_event(MouseMoveEvent { position: at, pressed_button: Some(MouseButton::Left), modifiers: Modifiers::default() });
+    cx.simulate_event(MouseMoveEvent {
+        position: at,
+        pressed_button: Some(MouseButton::Left),
+        modifiers: Modifiers::default(),
+    });
 
     for _ in 0..80 {
         settle(cx);
     }
 
-    cx.simulate_event(MouseUpEvent { position: last, button: MouseButton::Left, modifiers: Modifiers::default(), click_count: 1 });
+    cx.simulate_event(MouseUpEvent {
+        position: last,
+        button: MouseButton::Left,
+        modifiers: Modifiers::default(),
+        click_count: 1,
+    });
     settle(cx);
 
-    assert_eq!(items(&view, cx), "bcdefgha", "a reached the last slot, which was out of view");
+    assert_eq!(
+        items(&view, cx),
+        "bcdefgha",
+        "a reached the last slot, which was out of view"
+    );
 }
 
 fn press_and_move(cx: &mut VisualTestContext, from: (f32, f32), to: (f32, f32)) {
@@ -397,5 +437,9 @@ fn a_keyboard_lift_ends_when_the_item_loses_focus(cx: &mut TestAppContext) {
     cx.update(|window, cx| window.focus_next(cx));
     press(cx, "space");
 
-    assert_eq!(items(&view, cx), "abcd", "the space after the blur picks up again");
+    assert_eq!(
+        items(&view, cx),
+        "abcd",
+        "the space after the blur picks up again"
+    );
 }

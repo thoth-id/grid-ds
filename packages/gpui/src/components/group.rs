@@ -1,7 +1,7 @@
 use super::orientation::Orientation;
 use gpui::{
-    AnyElement, App, ElementId, IntoElement, ParentElement, RenderOnce, Role, SharedString,
-    Window, div, prelude::*, px,
+    AnyElement, App, ElementId, IntoElement, ParentElement, RenderOnce, Role, SharedString, Window,
+    div, prelude::*, px,
 };
 
 /// Buttons or inputs side by side with one line between them instead of two:
@@ -50,9 +50,14 @@ impl RenderOnce for Group {
         let mut cells = Vec::new();
 
         for (index, child) in self.children.into_iter().enumerate() {
-            let hovered = window.use_keyed_state((self.id.clone(), format!("hover-{index}")), cx, |_, _| false);
+            let hovered =
+                window.use_keyed_state((self.id.clone(), format!("hover-{index}")), cx, |_, _| {
+                    false
+                });
             let focus = window
-                .use_keyed_state((self.id.clone(), format!("focus-{index}")), cx, |_, cx| cx.focus_handle())
+                .use_keyed_state((self.id.clone(), format!("focus-{index}")), cx, |_, cx| {
+                    cx.focus_handle()
+                })
                 .read(cx)
                 .clone();
             let active = *hovered.read(cx) || focus.contains_focused(window, cx);

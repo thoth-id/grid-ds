@@ -82,9 +82,9 @@ impl RenderOnce for Sparkline {
     fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
         let colors = cx.theme().colors.clone();
         let language = language(self.language, cx);
-        let format = self.format.unwrap_or_else(|| {
-            Rc::new(move |value| format_number(value, language).into())
-        });
+        let format = self
+            .format
+            .unwrap_or_else(|| Rc::new(move |value| format_number(value, language).into()));
         let count = self.data.len();
         let low = self.data.iter().copied().fold(f64::INFINITY, f64::min);
         let high = self.data.iter().copied().fold(f64::NEG_INFINITY, f64::max);
@@ -92,7 +92,11 @@ impl RenderOnce for Sparkline {
         let summary: SharedString = match last {
             None => cx.text(Text::ChartsNoData),
             Some(last) => {
-                let text = if count == 1 { Text::ChartsSparkline.singular() } else { Text::ChartsSparkline };
+                let text = if count == 1 {
+                    Text::ChartsSparkline.singular()
+                } else {
+                    Text::ChartsSparkline
+                };
 
                 cx.text_with(
                     text,
@@ -132,14 +136,18 @@ impl RenderOnce for Sparkline {
                             if data.len() < 2 {
                                 PADDING
                             } else {
-                                PADDING + index as f32 * (width - PADDING * 2.0) / (data.len() - 1) as f32
+                                PADDING
+                                    + index as f32 * (width - PADDING * 2.0)
+                                        / (data.len() - 1) as f32
                             }
                         };
                         let y = |value: f64| {
                             if high == low {
                                 height / 2.0
                             } else {
-                                height - PADDING - ((value - low) / span) as f32 * (height - PADDING * 2.0)
+                                height
+                                    - PADDING
+                                    - ((value - low) / span) as f32 * (height - PADDING * 2.0)
                             }
                         };
                         let points: Vec<(f32, f32)> = data

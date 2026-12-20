@@ -1,18 +1,19 @@
-use super::button::ButtonVariant;
 use super::Size;
+use super::button::ButtonVariant;
 use super::icon_button::IconButton;
 use super::modal::{self, Modal, Placement};
 use super::open::{OpenProps, open_api};
 use crate::icon_name::IconName;
 use crate::shared::floating;
+use crate::shared::focus_ring;
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens;
-use crate::shared::focus_ring;
 use gpui::{
     AnyElement, App, DispatchPhase, ElementId, Entity, FocusHandle, FontWeight, IntoElement,
-    MouseButton, MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, RenderOnce, Role, SharedString, Window, canvas, div, prelude::*, px,
+    MouseButton, MouseMoveEvent, MouseUpEvent, ParentElement, Pixels, RenderOnce, Role,
+    SharedString, Window, canvas, div, prelude::*, px,
 };
 use std::rc::Rc;
 use std::time::Instant;
@@ -110,7 +111,11 @@ impl Sheet {
 
     fn cycle(&self, window: &mut Window, cx: &mut App) {
         let recent = self.state.read(cx).drag_end.is_some_and(|end| {
-            cx.background_executor().now().saturating_duration_since(end).as_millis() < 100
+            cx.background_executor()
+                .now()
+                .saturating_duration_since(end)
+                .as_millis()
+                < 100
         });
 
         if !recent {
@@ -167,8 +172,8 @@ impl Sheet {
             let elapsed = now.saturating_duration_since(drag.last_time).as_secs_f32() * 1000.0;
             let tallest = drag.snap_heights.iter().copied().fold(px(0.0), Pixels::max);
 
-            drag.velocity = (f32::from(y - drag.last_y) / elapsed.max(1.0))
-                .clamp(-MAX_VELOCITY, MAX_VELOCITY);
+            drag.velocity =
+                (f32::from(y - drag.last_y) / elapsed.max(1.0)).clamp(-MAX_VELOCITY, MAX_VELOCITY);
             drag.last_y = y;
             drag.last_time = now;
             state.drag_height = Some((drag.start_height - delta).clamp(px(0.0), tallest));
@@ -353,14 +358,17 @@ impl RenderOnce for BottomSheet {
             .read(cx)
             .clone();
         let handle_focus = window
-            .use_keyed_state((self.id.clone(), "handle-focus"), cx, |_, cx| cx.focus_handle())
+            .use_keyed_state((self.id.clone(), "handle-focus"), cx, |_, cx| {
+                cx.focus_handle()
+            })
             .read(cx)
             .clone();
         let default_snap = self.default_snap;
-        let state = window.use_keyed_state((self.id.clone(), "sheet"), cx, move |_, _| SheetState {
-            index: default_snap,
-            ..SheetState::default()
-        });
+        let state =
+            window.use_keyed_state((self.id.clone(), "sheet"), cx, move |_, _| SheetState {
+                index: default_snap,
+                ..SheetState::default()
+            });
         let colors = cx.theme().colors.clone();
         let density = cx.theme().density;
         let contained = self.contained;
@@ -415,7 +423,9 @@ impl RenderOnce for BottomSheet {
             .pl(tokens::SPACE_4)
             .pr(tokens::SPACE_2)
             .pb(tokens::SPACE_2)
-            .when(self.bar_border, |bar| bar.border_b_1().border_color(colors.line))
+            .when(self.bar_border, |bar| {
+                bar.border_b_1().border_color(colors.line)
+            })
             .child(
                 div()
                     .flex_1()
@@ -440,7 +450,8 @@ impl RenderOnce for BottomSheet {
             .child(grab_bar)
             .when(multiple, |grab| {
                 let (click, keys) = (sheet.clone(), sheet.clone());
-                let shows_focus = handle_focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
+                let shows_focus =
+                    handle_focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
 
                 grab.role(Role::Button)
                     .aria_label(resize_label)
@@ -466,7 +477,9 @@ impl RenderOnce for BottomSheet {
                 .flex()
                 .flex_none()
                 .flex_col()
-                .on_mouse_down(MouseButton::Left, move |event, _, cx| down.press(event.position.y, cx))
+                .on_mouse_down(MouseButton::Left, move |event, _, cx| {
+                    down.press(event.position.y, cx)
+                })
                 .child(grab)
                 .child(bar)
         };

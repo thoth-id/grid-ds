@@ -436,15 +436,21 @@ impl Text {
             Self::CarouselSlide => "{i} of {n}",
             Self::CarouselPrevious => "Previous slide",
             Self::CarouselNext => "Next slide",
-            Self::SortableHelp => "Press Space to pick up an item, the arrow keys to move it, Space to drop it and Escape to cancel.",
+            Self::SortableHelp => {
+                "Press Space to pick up an item, the arrow keys to move it, Space to drop it and Escape to cancel."
+            }
             Self::SortableItem => "sortable item",
             Self::SortableLocked => "Locked",
-            Self::PadHelp => "Press Enter to trigger. Press Shift+Enter or right-click to select without triggering.",
+            Self::PadHelp => {
+                "Press Enter to trigger. Press Shift+Enter or right-click to select without triggering."
+            }
             Self::PadProgress => "{name} progress",
             Self::HoldHelp => "Tap to latch on or off. Hold to keep it on while pressed.",
             Self::SortableReorder => "Reorder {name}",
             Self::SortablePicked => "Picked up {name}.",
-            Self::SortablePickedKeyboard => "Picked up {name}, position {pos} of {n}. Arrow keys move it, Space drops it, Escape cancels.",
+            Self::SortablePickedKeyboard => {
+                "Picked up {name}, position {pos} of {n}. Arrow keys move it, Space drops it, Escape cancels."
+            }
             Self::SortableMoved => "Moved {name} to position {pos} of {n}.",
             Self::SortableDropped => "{name} dropped in place.",
             Self::SortableCancelled => "Move cancelled.",
@@ -486,7 +492,9 @@ impl Text {
             Self::PhotoCamera => "Camera {n}",
             Self::PhotoAlt => "Photo taken",
             Self::PhotoStarting => "Starting camera",
-            Self::PhotoDenied => "Camera access is blocked. Allow it in the browser settings and try again.",
+            Self::PhotoDenied => {
+                "Camera access is blocked. Allow it in the browser settings and try again."
+            }
             Self::PhotoBusy => "The camera is in use by another app. Close it and try again.",
             Self::PhotoNoCamera => "No camera was found on this device.",
             Self::PhotoInsecure => "The camera needs a secure connection (HTTPS).",
@@ -508,12 +516,16 @@ impl Text {
             Self::MultiSelectRemoved => "Removed {name}",
             Self::MultiSelectCreate => "Create \"{name}\"",
             Self::MultiSelectEmpty => "No results",
-            Self::KanbanHelp => "Press Space to pick up a card, Up and Down to move it in the column, Left and Right to move it to another column, Space to drop it and Escape to cancel.",
+            Self::KanbanHelp => {
+                "Press Space to pick up a card, Up and Down to move it in the column, Left and Right to move it to another column, Space to drop it and Escape to cancel."
+            }
             Self::KanbanCard => "sortable card",
             Self::KanbanCards => "{title} cards",
             Self::KanbanMove => "Move {name}",
             Self::KanbanMoved => "Moved {name} to {column}, position {pos} of {n}.",
-            Self::KanbanPickedKeyboard => "Picked up {name} from {column}, position {pos} of {n}. Arrow keys move it, Space drops it, Escape cancels.",
+            Self::KanbanPickedKeyboard => {
+                "Picked up {name} from {column}, position {pos} of {n}. Arrow keys move it, Space drops it, Escape cancels."
+            }
             Self::KanbanPosition => "{name}, {column}, position {pos} of {n}.",
             Self::KanbanOverLimit => ", over the limit",
             Self::KanbanEmpty => "No cards. Drop one here.",
@@ -542,8 +554,12 @@ impl Text {
             Self::ChartsLinePoints => "{label} points",
             Self::ChartsLineSummary => "{label}. {count} series, {n} points from {from} to {to}",
             Self::ChartsLineSummaryOne => "{label}. {count} series, 1 point from {from} to {to}",
-            Self::ChartsLineSummaryMulti => "{label}. {count} series ({names}), {n} points from {from} to {to}",
-            Self::ChartsLineSummaryMultiOne => "{label}. {count} series ({names}), 1 point from {from} to {to}",
+            Self::ChartsLineSummaryMulti => {
+                "{label}. {count} series ({names}), {n} points from {from} to {to}"
+            }
+            Self::ChartsLineSummaryMultiOne => {
+                "{label}. {count} series ({names}), 1 point from {from} to {to}"
+            }
             Self::AudioLeft => "L",
             Self::AudioRight => "R",
             Self::AudioCenter => "C",
@@ -669,7 +685,9 @@ impl Text {
             Self::PixError => "Could not build the Pix code",
             Self::PwaInstallTitle => "Install the app",
             Self::PwaInstallTitleNamed => "Install {name}",
-            Self::PwaInstallBody => "Add it to your home screen for quicker access and a full-screen view.",
+            Self::PwaInstallBody => {
+                "Add it to your home screen for quicker access and a full-screen view."
+            }
             Self::PwaInstallButton => "Install",
             Self::PwaInstallDismiss => "Dismiss",
             Self::PwaInstallIosTitle => "Install on your iPhone",
@@ -677,21 +695,35 @@ impl Text {
             Self::PwaInstallIosStep2 => "Choose Add to Home Screen.",
             Self::PwaInstallIosStep3 => "Tap Add.",
             Self::PwaNotifyTitle => "Stay up to date",
-            Self::PwaNotifyBody => "Get a notice when something needs your attention. You can turn it off at any time.",
+            Self::PwaNotifyBody => {
+                "Get a notice when something needs your attention. You can turn it off at any time."
+            }
             Self::PwaNotifyEnable => "Turn on",
             Self::PwaNotifyLater => "Not now",
             Self::PwaNotifyError => "Could not turn on notifications. Try again.",
             Self::PwaNotifyGrantedTitle => "Notifications are on",
             Self::PwaNotifyGrantedBody => "You will get notices on this device.",
             Self::PwaNotifyDeniedTitle => "Notifications are blocked",
-            Self::PwaNotifyDeniedBody => "To turn them back on, change the permission in your settings.",
-            Self::PwaNotifyDeniedIos => "Open Settings, find this app, tap Notifications and allow them.",
-            Self::PwaNotifyDeniedAndroid => "Open Android Settings, Apps, this app, Notifications, and allow them. In the browser, use the lock icon next to the address.",
-            Self::PwaNotifyDeniedDesktop => "Click the lock icon next to the address and set Notifications to Allow.",
+            Self::PwaNotifyDeniedBody => {
+                "To turn them back on, change the permission in your settings."
+            }
+            Self::PwaNotifyDeniedIos => {
+                "Open Settings, find this app, tap Notifications and allow them."
+            }
+            Self::PwaNotifyDeniedAndroid => {
+                "Open Android Settings, Apps, this app, Notifications, and allow them. In the browser, use the lock icon next to the address."
+            }
+            Self::PwaNotifyDeniedDesktop => {
+                "Click the lock icon next to the address and set Notifications to Allow."
+            }
             Self::PwaNotifyUnsupportedTitle => "Notifications are not available",
-            Self::PwaNotifyUnsupportedBody => "This browser cannot show notifications. Try Chrome, Edge, Firefox or Safari.",
+            Self::PwaNotifyUnsupportedBody => {
+                "This browser cannot show notifications. Try Chrome, Edge, Firefox or Safari."
+            }
             Self::PwaNotifyInstallTitle => "Install the app first",
-            Self::PwaNotifyInstallBody => "On iPhone and iPad, notifications only work after you add the app to your home screen. Tap Share, then Add to Home Screen, and open it from there.",
+            Self::PwaNotifyInstallBody => {
+                "On iPhone and iPad, notifications only work after you add the app to your home screen. Tap Share, then Add to Home Screen, and open it from there."
+            }
             Self::NotifyTitle => "Notifications",
             Self::NotifyBellUnread => "Notifications, {n} unread",
             Self::NotifyBellUnreadOne => "Notifications, 1 unread",
@@ -744,7 +776,9 @@ impl Text {
             Self::ScheduleMore => "+{n} more",
             Self::ScheduleLoadMore => "Load more",
             Self::ScheduleEmpty => "No events",
-            Self::ScheduleHelp => "Use the arrow keys to move between events and Enter to open one. Alt and arrows move an event, Shift, Alt and up or down arrows change its end.",
+            Self::ScheduleHelp => {
+                "Use the arrow keys to move between events and Enter to open one. Alt and arrows move an event, Shift, Alt and up or down arrows change its end."
+            }
             Self::ScheduleChanged => "{title} changed to {when}",
             Self::ScheduleEvents => "{n} events",
             Self::ScheduleEventsOne => "1 event",
@@ -813,15 +847,23 @@ impl Text {
             Self::CarouselSlide => "{i} de {n}",
             Self::CarouselPrevious => "Slide anterior",
             Self::CarouselNext => "Próximo slide",
-            Self::SortableHelp => "Pressione Espaço para pegar um item, as setas para movê-lo, Espaço para soltá-lo e Esc para cancelar.",
+            Self::SortableHelp => {
+                "Pressione Espaço para pegar um item, as setas para movê-lo, Espaço para soltá-lo e Esc para cancelar."
+            }
             Self::SortableItem => "item reordenável",
             Self::SortableLocked => "Bloqueado",
-            Self::PadHelp => "Pressione Enter para acionar. Pressione Shift+Enter ou clique com o botão direito para selecionar sem acionar.",
+            Self::PadHelp => {
+                "Pressione Enter para acionar. Pressione Shift+Enter ou clique com o botão direito para selecionar sem acionar."
+            }
             Self::PadProgress => "Progresso de {name}",
-            Self::HoldHelp => "Toque para ligar ou desligar. Segure para manter ligado enquanto pressionado.",
+            Self::HoldHelp => {
+                "Toque para ligar ou desligar. Segure para manter ligado enquanto pressionado."
+            }
             Self::SortableReorder => "Reordenar {name}",
             Self::SortablePicked => "{name} pego.",
-            Self::SortablePickedKeyboard => "{name} pego, posição {pos} de {n}. As setas movem, Espaço solta e Esc cancela.",
+            Self::SortablePickedKeyboard => {
+                "{name} pego, posição {pos} de {n}. As setas movem, Espaço solta e Esc cancela."
+            }
             Self::SortableMoved => "{name} movido para a posição {pos} de {n}.",
             Self::SortableDropped => "{name} solto no mesmo lugar.",
             Self::SortableCancelled => "Movimento cancelado.",
@@ -863,8 +905,12 @@ impl Text {
             Self::PhotoCamera => "Câmera {n}",
             Self::PhotoAlt => "Foto tirada",
             Self::PhotoStarting => "Iniciando a câmera",
-            Self::PhotoDenied => "O acesso à câmera está bloqueado. Permita nas configurações do navegador e tente de novo.",
-            Self::PhotoBusy => "A câmera está em uso por outro aplicativo. Feche-o e tente de novo.",
+            Self::PhotoDenied => {
+                "O acesso à câmera está bloqueado. Permita nas configurações do navegador e tente de novo."
+            }
+            Self::PhotoBusy => {
+                "A câmera está em uso por outro aplicativo. Feche-o e tente de novo."
+            }
             Self::PhotoNoCamera => "Nenhuma câmera foi encontrada neste dispositivo.",
             Self::PhotoInsecure => "A câmera precisa de uma conexão segura (HTTPS).",
             Self::PhotoGone => "Essa câmera não está disponível.",
@@ -885,12 +931,16 @@ impl Text {
             Self::MultiSelectRemoved => "{name} removido",
             Self::MultiSelectCreate => "Criar \"{name}\"",
             Self::MultiSelectEmpty => "Nenhum resultado",
-            Self::KanbanHelp => "Pressione Espaço para pegar um cartão, as setas para cima e para baixo para movê-lo na coluna, as setas para a esquerda e para a direita para mudá-lo de coluna, Espaço para soltá-lo e Esc para cancelar.",
+            Self::KanbanHelp => {
+                "Pressione Espaço para pegar um cartão, as setas para cima e para baixo para movê-lo na coluna, as setas para a esquerda e para a direita para mudá-lo de coluna, Espaço para soltá-lo e Esc para cancelar."
+            }
             Self::KanbanCard => "cartão reordenável",
             Self::KanbanCards => "Cartões de {title}",
             Self::KanbanMove => "Mover {name}",
             Self::KanbanMoved => "{name} movido para {column}, posição {pos} de {n}.",
-            Self::KanbanPickedKeyboard => "{name} pego em {column}, posição {pos} de {n}. As setas movem, Espaço solta e Esc cancela.",
+            Self::KanbanPickedKeyboard => {
+                "{name} pego em {column}, posição {pos} de {n}. As setas movem, Espaço solta e Esc cancela."
+            }
             Self::KanbanPosition => "{name}, {column}, posição {pos} de {n}.",
             Self::KanbanOverLimit => ", acima do limite",
             Self::KanbanEmpty => "Nenhum cartão. Solte um aqui.",
@@ -919,8 +969,12 @@ impl Text {
             Self::ChartsLinePoints => "Pontos de {label}",
             Self::ChartsLineSummary => "{label}. {count} série, {n} pontos de {from} a {to}",
             Self::ChartsLineSummaryOne => "{label}. {count} série, 1 ponto de {from} a {to}",
-            Self::ChartsLineSummaryMulti => "{label}. {count} séries ({names}), {n} pontos de {from} a {to}",
-            Self::ChartsLineSummaryMultiOne => "{label}. {count} séries ({names}), 1 ponto de {from} a {to}",
+            Self::ChartsLineSummaryMulti => {
+                "{label}. {count} séries ({names}), {n} pontos de {from} a {to}"
+            }
+            Self::ChartsLineSummaryMultiOne => {
+                "{label}. {count} séries ({names}), 1 ponto de {from} a {to}"
+            }
             Self::AudioLeft => "E",
             Self::AudioRight => "D",
             Self::AudioCenter => "C",
@@ -1046,7 +1100,9 @@ impl Text {
             Self::PixError => "Não foi possível gerar o código Pix",
             Self::PwaInstallTitle => "Instalar o app",
             Self::PwaInstallTitleNamed => "Instalar {name}",
-            Self::PwaInstallBody => "Adicione à tela inicial para abrir mais rápido e em tela cheia.",
+            Self::PwaInstallBody => {
+                "Adicione à tela inicial para abrir mais rápido e em tela cheia."
+            }
             Self::PwaInstallButton => "Instalar",
             Self::PwaInstallDismiss => "Dispensar",
             Self::PwaInstallIosTitle => "Instalar no iPhone",
@@ -1054,7 +1110,9 @@ impl Text {
             Self::PwaInstallIosStep2 => "Escolha Adicionar à Tela de Início.",
             Self::PwaInstallIosStep3 => "Toque em Adicionar.",
             Self::PwaNotifyTitle => "Fique por dentro",
-            Self::PwaNotifyBody => "Receba um aviso quando algo precisar da sua atenção. Você pode desativar quando quiser.",
+            Self::PwaNotifyBody => {
+                "Receba um aviso quando algo precisar da sua atenção. Você pode desativar quando quiser."
+            }
             Self::PwaNotifyEnable => "Ativar",
             Self::PwaNotifyLater => "Agora não",
             Self::PwaNotifyError => "Não foi possível ativar as notificações. Tente de novo.",
@@ -1062,13 +1120,23 @@ impl Text {
             Self::PwaNotifyGrantedBody => "Você receberá avisos neste aparelho.",
             Self::PwaNotifyDeniedTitle => "Notificações bloqueadas",
             Self::PwaNotifyDeniedBody => "Para ativar de novo, altere a permissão nos ajustes.",
-            Self::PwaNotifyDeniedIos => "Abra Ajustes, encontre este app, toque em Notificações e permita.",
-            Self::PwaNotifyDeniedAndroid => "Abra Ajustes do Android, Apps, este app, Notificações, e permita. No navegador, use o cadeado ao lado do endereço.",
-            Self::PwaNotifyDeniedDesktop => "Clique no cadeado ao lado do endereço e defina Notificações como Permitir.",
+            Self::PwaNotifyDeniedIos => {
+                "Abra Ajustes, encontre este app, toque em Notificações e permita."
+            }
+            Self::PwaNotifyDeniedAndroid => {
+                "Abra Ajustes do Android, Apps, este app, Notificações, e permita. No navegador, use o cadeado ao lado do endereço."
+            }
+            Self::PwaNotifyDeniedDesktop => {
+                "Clique no cadeado ao lado do endereço e defina Notificações como Permitir."
+            }
             Self::PwaNotifyUnsupportedTitle => "Notificações indisponíveis",
-            Self::PwaNotifyUnsupportedBody => "Este navegador não consegue exibir notificações. Tente Chrome, Edge, Firefox ou Safari.",
+            Self::PwaNotifyUnsupportedBody => {
+                "Este navegador não consegue exibir notificações. Tente Chrome, Edge, Firefox ou Safari."
+            }
             Self::PwaNotifyInstallTitle => "Instale o app primeiro",
-            Self::PwaNotifyInstallBody => "No iPhone e no iPad, as notificações só funcionam depois de adicionar o app à tela de início. Toque em Compartilhar, depois em Adicionar à Tela de Início, e abra por lá.",
+            Self::PwaNotifyInstallBody => {
+                "No iPhone e no iPad, as notificações só funcionam depois de adicionar o app à tela de início. Toque em Compartilhar, depois em Adicionar à Tela de Início, e abra por lá."
+            }
             Self::NotifyTitle => "Notificações",
             Self::NotifyBellUnread => "Notificações, {n} não lidas",
             Self::NotifyBellUnreadOne => "Notificações, 1 não lida",
@@ -1121,7 +1189,9 @@ impl Text {
             Self::ScheduleMore => "+{n} mais",
             Self::ScheduleLoadMore => "Carregar mais",
             Self::ScheduleEmpty => "Nenhum compromisso",
-            Self::ScheduleHelp => "Use as setas para mover entre os eventos e Enter para abrir um. Alt e setas movem o evento; Shift, Alt e setas para cima ou para baixo mudam o fim.",
+            Self::ScheduleHelp => {
+                "Use as setas para mover entre os eventos e Enter para abrir um. Alt e setas movem o evento; Shift, Alt e setas para cima ou para baixo mudam o fim."
+            }
             Self::ScheduleChanged => "{title} alterado para {when}",
             Self::ScheduleEvents => "{n} compromissos",
             Self::ScheduleEventsOne => "1 compromisso",

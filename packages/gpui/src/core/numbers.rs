@@ -1,5 +1,5 @@
 /// The characters a locale uses inside a number.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Separators {
     pub decimal: char,
     pub group: char,
@@ -17,17 +17,16 @@ pub enum Parsed {
 pub fn decimals(value: f64) -> usize {
     let text = value.to_string();
 
-    text.split_once('.').map_or(0, |(_, fraction)| fraction.len())
+    text.split_once('.')
+        .map_or(0, |(_, fraction)| fraction.len())
 }
 
 fn is_grouped_integer(text: &str) -> bool {
     let digits = text.strip_prefix(['+', '-']).unwrap_or(text);
     let mut groups = digits.split('.');
-    let head_ok = groups
-        .next()
-        .is_some_and(|head| {
-            (1..=3).contains(&head.len()) && head.chars().all(|c| c.is_ascii_digit())
-        });
+    let head_ok = groups.next().is_some_and(|head| {
+        (1..=3).contains(&head.len()) && head.chars().all(|c| c.is_ascii_digit())
+    });
     let rest: Vec<&str> = groups.collect();
 
     head_ok

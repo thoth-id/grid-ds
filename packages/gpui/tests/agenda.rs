@@ -15,7 +15,14 @@ struct View {
 }
 
 fn at(day: u8, hour: u8) -> DateTime {
-    DateTime::new(Date { year: 2026, month: 12, day }, Time { hour, minute: 0 })
+    DateTime::new(
+        Date {
+            year: 2026,
+            month: 12,
+            day,
+        },
+        Time { hour, minute: 0 },
+    )
 }
 
 fn events() -> Vec<ScheduleEvent> {
@@ -42,21 +49,31 @@ impl Render for View {
         }
 
         if self.selectable {
-            agenda = agenda.on_select(move |event, _, _| select_log.borrow_mut().push(format!("open {}", event.id)));
+            agenda = agenda.on_select(move |event, _, _| {
+                select_log.borrow_mut().push(format!("open {}", event.id))
+            });
         }
 
         div().w(px(900.0)).child(agenda)
     }
 }
 
-fn open(from: Option<Date>, selectable: bool, cx: &mut TestAppContext) -> (Log, &mut VisualTestContext) {
+fn open(
+    from: Option<Date>,
+    selectable: bool,
+    cx: &mut TestAppContext,
+) -> (Log, &mut VisualTestContext) {
     cx.update(|cx| {
         grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
     });
 
     let log = Log::default();
     let shared = log.clone();
-    let (_, cx) = cx.add_window_view(move |_, _| View { from, selectable, log: shared });
+    let (_, cx) = cx.add_window_view(move |_, _| View {
+        from,
+        selectable,
+        log: shared,
+    });
 
     settle(cx);
     cx.update(|window, _| window.activate_window());
@@ -105,7 +122,11 @@ fn walk(count: usize, log: &Log, cx: &mut VisualTestContext) -> String {
 fn the_rows_are_buttons_only_with_a_select_handler(cx: &mut TestAppContext) {
     let (log, cx) = open(None, false, cx);
 
-    assert_eq!(walk(1, &log, cx), "more", "only the Load more button takes focus");
+    assert_eq!(
+        walk(1, &log, cx),
+        "more",
+        "only the Load more button takes focus"
+    );
 }
 
 #[gpui::test]
@@ -117,10 +138,24 @@ fn it_lists_a_page_of_events_in_time_order_and_load_more_adds_a_page(cx: &mut Te
 }
 
 #[gpui::test]
-fn the_list_starts_at_the_date_and_load_more_goes_away_when_the_events_run_out(cx: &mut TestAppContext) {
-    let (log, cx) = open(Some(Date { year: 2026, month: 12, day: 16 }), true, cx);
+fn the_list_starts_at_the_date_and_load_more_goes_away_when_the_events_run_out(
+    cx: &mut TestAppContext,
+) {
+    let (log, cx) = open(
+        Some(Date {
+            year: 2026,
+            month: 12,
+            day: 16,
+        }),
+        true,
+        cx,
+    );
 
     assert_eq!(walk(3, &log, cx), "open a,open b,more");
     assert_eq!(walk(5, &log, cx), "open a,open b,open c,open d,more");
-    assert_eq!(walk(6, &log, cx), "open a,open b,open c,open d,open e,open a", "no button is left, so Tab wraps");
+    assert_eq!(
+        walk(6, &log, cx),
+        "open a,open b,open c,open d,open e,open a",
+        "no button is left, so Tab wraps"
+    );
 }

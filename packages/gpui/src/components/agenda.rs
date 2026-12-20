@@ -139,15 +139,19 @@ impl RenderOnce for Agenda {
                     } else {
                         format_span(&spans[index], language)
                     };
-                    let resource = event.resource_id.as_ref().and_then(|id| {
-                        self.resources.iter().find(|resource| &resource.id == id)
-                    });
-                    let subtitle = [event.location.clone(), resource.map(|resource| resource.name.clone())]
-                        .into_iter()
-                        .flatten()
-                        .map(|part| part.to_string())
-                        .collect::<Vec<_>>()
-                        .join(", ");
+                    let resource = event
+                        .resource_id
+                        .as_ref()
+                        .and_then(|id| self.resources.iter().find(|resource| &resource.id == id));
+                    let subtitle = [
+                        event.location.clone(),
+                        resource.map(|resource| resource.name.clone()),
+                    ]
+                    .into_iter()
+                    .flatten()
+                    .map(|part| part.to_string())
+                    .collect::<Vec<_>>()
+                    .join(", ");
                     let status = event.status_text(true, cx).unwrap_or_default();
                     let is_cancelled = event.tone == Tone::Danger;
                     let key = (self.id.clone(), format!("row-{index}"));
@@ -155,7 +159,8 @@ impl RenderOnce for Agenda {
                         .use_keyed_state(key.clone(), cx, |_, cx| cx.focus_handle())
                         .read(cx)
                         .clone();
-                    let shows_focus = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
+                    let shows_focus =
+                        focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
                     let (select, owned) = (self.on_select.clone(), event.clone());
                     let hover = colors.surface_hover;
 
@@ -169,7 +174,9 @@ impl RenderOnce for Agenda {
                         .w_full()
                         .px(tokens::SPACE_4)
                         .py(tokens::SPACE_3)
-                        .when(row_index > 0, |row| row.border_t_1().border_color(colors.line))
+                        .when(row_index > 0, |row| {
+                            row.border_t_1().border_color(colors.line)
+                        })
                         .when(select.is_some(), |row| {
                             row.role(Role::Button)
                                 .aria_label(format!("{}, {time}, {status}", event.title))
@@ -181,13 +188,21 @@ impl RenderOnce for Agenda {
                             row.on_click(move |_, window, cx| select(&owned, window, cx))
                         })
                         .when(shows_focus, |row| {
-                            row.child(raised_ring(div().absolute().inset_0().border_2().border_color(colors.focus)))
+                            row.child(raised_ring(
+                                div()
+                                    .absolute()
+                                    .inset_0()
+                                    .border_2()
+                                    .border_color(colors.focus),
+                            ))
                         })
                         .child(
                             div()
                                 .flex_none()
                                 .when(is_narrow, |cell| cell.w_full())
-                                .when(!is_narrow, |cell| cell.w(px(136.0)).min_w(px(96.0)).flex_shrink(1.0))
+                                .when(!is_narrow, |cell| {
+                                    cell.w(px(136.0)).min_w(px(96.0)).flex_shrink(1.0)
+                                })
                                 .text_color(colors.ink_muted)
                                 .font_family(tokens::FONT_MONO)
                                 .font_features(tabular())
@@ -226,7 +241,9 @@ impl RenderOnce for Agenda {
                 });
 
                 div()
-                    .when(group_index > 0, |group| group.border_t_1().border_color(colors.line))
+                    .when(group_index > 0, |group| {
+                        group.border_t_1().border_color(colors.line)
+                    })
                     .child(
                         div()
                             .id((self.id.clone(), format!("day-{day}")))
@@ -260,7 +277,10 @@ impl RenderOnce for Agenda {
         div()
             .id(self.id.clone())
             .role(Role::Region)
-            .aria_label(self.label.unwrap_or_else(|| cx.text(Text::ScheduleAgendaLabel)))
+            .aria_label(
+                self.label
+                    .unwrap_or_else(|| cx.text(Text::ScheduleAgendaLabel)),
+            )
             .border_1()
             .border_color(colors.line)
             .bg(colors.bg)

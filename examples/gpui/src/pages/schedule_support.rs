@@ -4,7 +4,11 @@ use gpui::{App, IntoElement, ParentElement, SharedString, Styled, div, px};
 use grid_gpui::{ActiveTheme, Date, DateTime, ScheduleEvent, ScheduleResource, Time, Tone, tokens};
 
 pub fn day(day: u8) -> Date {
-    Date { year: 2026, month: 12, day }
+    Date {
+        year: 2026,
+        month: 12,
+        day,
+    }
 }
 
 pub fn at(day_of_month: u8, hour: u8, minute: u8) -> DateTime {
@@ -76,16 +80,30 @@ pub fn week_events() -> Vec<ScheduleEvent> {
         camila(ScheduleEvent::new("e1", "Paulo Mendes", at(14, 9, 0)).end(at(14, 9, 30))),
         camila(ScheduleEvent::new("e2", "Ana Beatriz Lima", at(14, 10, 0)).end(at(14, 11, 0))),
         andre(ScheduleEvent::new("e3", "João Pereira", at(15, 9, 0)).end(at(15, 10, 0))),
-        camila(ScheduleEvent::new("e4", "Fernanda Costa", at(15, 9, 30)).end(at(15, 10, 30)).tone(Tone::Warning)),
+        camila(
+            ScheduleEvent::new("e4", "Fernanda Costa", at(15, 9, 30))
+                .end(at(15, 10, 30))
+                .tone(Tone::Warning),
+        ),
         andre(ScheduleEvent::new("e5", "Renato Dias", at(15, 9, 45)).end(at(15, 10, 15))),
         camila(ScheduleEvent::new("e6", "Luiza Martins", at(16, 8, 30)).end(at(16, 9, 0))),
         andre(ScheduleEvent::new("e7", "Carlos Eduardo", at(16, 11, 0)).end(at(16, 12, 0))),
-        camila(ScheduleEvent::new("e8", "Helena Barros", at(16, 11, 30)).end(at(16, 12, 30)).tone(Tone::Danger)),
-        andre(ScheduleEvent::new("e9", "Sofia Ramos", at(16, 14, 0)).end(at(16, 15, 30)).tone(Tone::Warning)),
+        camila(
+            ScheduleEvent::new("e8", "Helena Barros", at(16, 11, 30))
+                .end(at(16, 12, 30))
+                .tone(Tone::Danger),
+        ),
+        andre(
+            ScheduleEvent::new("e9", "Sofia Ramos", at(16, 14, 0))
+                .end(at(16, 15, 30))
+                .tone(Tone::Warning),
+        ),
         andre(ScheduleEvent::new("e10", "Gabriel Nunes", at(17, 9, 0)).end(at(17, 9, 30))),
         camila(ScheduleEvent::new("e11", "Patrícia Moura", at(17, 15, 0)).end(at(17, 16, 0))),
         camila(ScheduleEvent::new("e12", "Marcos Vieira", at(18, 10, 0)).end(at(18, 11, 30))),
-        ScheduleEvent::new("e13", "Team training", at(18, 0, 0)).end(at(18, 0, 0)).all_day(true),
+        ScheduleEvent::new("e13", "Team training", at(18, 0, 0))
+            .end(at(18, 0, 0))
+            .all_day(true),
         andre(ScheduleEvent::new("e14", "Beatriz Campos", at(19, 9, 0)).end(at(19, 10, 0))),
     ]
 }

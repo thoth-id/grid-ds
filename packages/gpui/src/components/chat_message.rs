@@ -126,7 +126,11 @@ impl ChatMessage {
     /// The time from seconds since the Unix epoch and the offset of the time zone in minutes, as
     /// `9:12 AM` or `09:12` by the language of the app.
     pub fn time_at(self, seconds: i64, utc_offset_minutes: i32, cx: &App) -> Self {
-        self.time(moments::clock(seconds, utc_offset_minutes, cx.global::<Strings>().language()))
+        self.time(moments::clock(
+            seconds,
+            utc_offset_minutes,
+            cx.global::<Strings>().language(),
+        ))
     }
 }
 
@@ -257,9 +261,11 @@ impl RenderOnce for ChatMessage {
                         .flex()
                         .items_baseline()
                         .gap(tokens::SPACE_2)
-                        .children(author.map(|author| {
-                            div().font_weight(FontWeight::SEMIBOLD).child(author)
-                        }))
+                        .children(
+                            author.map(|author| {
+                                div().font_weight(FontWeight::SEMIBOLD).child(author)
+                            }),
+                        )
                         .children(self.time.map(|time| {
                             div()
                                 .text_color(colors.ink_muted)

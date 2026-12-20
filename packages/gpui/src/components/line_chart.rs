@@ -1,6 +1,6 @@
 use super::chart::{
-    Active, ActiveHandler, ChartThreshold, Hit, Mark, Plot, TICK_FACE, TipRow, ink, language, legend,
-    paint_thresholds, paint_tip,
+    Active, ActiveHandler, ChartThreshold, Hit, Mark, Plot, TICK_FACE, TipRow, ink, language,
+    legend, paint_thresholds, paint_tip,
 };
 use super::draw::{Anchor, Pen};
 use crate::core::charts::{
@@ -181,7 +181,11 @@ fn default_x_format(is_date: bool, language: Language) -> XFormat {
             return format_number(x, language).into();
         }
 
-        let format = if is_full { DateFormat::Full } else { DateFormat::Day };
+        let format = if is_full {
+            DateFormat::Full
+        } else {
+            DateFormat::Day
+        };
 
         format_date(x, format, language).into()
     })
@@ -212,7 +216,9 @@ impl RenderOnce for LineChart {
             .format
             .unwrap_or_else(|| Rc::new(move |value| format_number(value, language).into()));
         let format_axis = self.axis_format.unwrap_or_else(|| format.clone());
-        let format_x = self.x_format.unwrap_or_else(|| default_x_format(is_date, language));
+        let format_x = self
+            .x_format
+            .unwrap_or_else(|| default_x_format(is_date, language));
         let mut xs: Vec<f64> = series
             .iter()
             .flat_map(|item| item.data.iter().map(|point| point.x))
@@ -223,7 +229,12 @@ impl RenderOnce for LineChart {
 
         let lookup: Vec<HashMap<u64, f64>> = series
             .iter()
-            .map(|item| item.data.iter().map(|point| (point.x.to_bits(), point.y)).collect())
+            .map(|item| {
+                item.data
+                    .iter()
+                    .map(|point| (point.x.to_bits(), point.y))
+                    .collect()
+            })
             .collect();
         let count = xs.len();
         let plot_height = self.height - MARGIN_TOP - MARGIN_BOTTOM;
@@ -281,13 +292,23 @@ impl RenderOnce for LineChart {
             xs,
         };
         let summary = {
-            let key = if series.len() == 1 { Text::ChartsLineSummary } else { Text::ChartsLineSummaryMulti };
+            let key = if series.len() == 1 {
+                Text::ChartsLineSummary
+            } else {
+                Text::ChartsLineSummaryMulti
+            };
             let key = if count == 1 { key.singular() } else { key };
             let (from, to) = match (chart.xs.first(), chart.xs.last()) {
-                (Some(&from), Some(&to)) => ((chart.format_x)(from, true), (chart.format_x)(to, true)),
+                (Some(&from), Some(&to)) => {
+                    ((chart.format_x)(from, true), (chart.format_x)(to, true))
+                }
                 _ => (SharedString::default(), SharedString::default()),
             };
-            let joined = names.iter().map(SharedString::as_ref).collect::<Vec<&str>>().join(", ");
+            let joined = names
+                .iter()
+                .map(SharedString::as_ref)
+                .collect::<Vec<&str>>()
+                .join(", ");
 
             cx.text_with(
                 key,
@@ -307,7 +328,12 @@ impl RenderOnce for LineChart {
                     .map(|series| format!("{} {}", names[series], chart.write(series, index)))
                     .collect();
 
-                format!("{}: {}", (chart.format_x)(chart.xs[index], true), values.join(", ")).into()
+                format!(
+                    "{}: {}",
+                    (chart.format_x)(chart.xs[index], true),
+                    values.join(", ")
+                )
+                .into()
             })
             .collect();
         let details = items.join("; ");
@@ -329,7 +355,9 @@ impl RenderOnce for LineChart {
             .flex_col()
             .w_full()
             .min_w_0()
-            .when(names.len() > 1, |chart| chart.child(legend(&names, Mark::Line, cx)))
+            .when(names.len() > 1, |chart| {
+                chart.child(legend(&names, Mark::Line, cx))
+            })
             .child(plot.render(window, cx))
     }
 }
@@ -420,16 +448,31 @@ impl Chart {
                 Anchor::Middle
             };
 
-            pen.text(&label, position, bottom + 16.0, TICK_FACE, colors.ink_muted, anchor);
+            pen.text(
+                &label,
+                position,
+                bottom + 16.0,
+                TICK_FACE,
+                colors.ink_muted,
+                anchor,
+            );
         }
 
         pen.hline(left, right, bottom, colors.line_strong);
-        paint_thresholds(pen, colors, &self.thresholds, plot_y, false, [left, right, top, bottom]);
+        paint_thresholds(
+            pen,
+            colors,
+            &self.thresholds,
+            plot_y,
+            false,
+            [left, right, top, bottom],
+        );
 
         for (index, item) in series.iter().enumerate() {
             let style = series_style(index);
             let color = ink(colors, style.ink);
-            let mut points: Vec<(f64, f64)> = item.data.iter().map(|point| (point.x, point.y)).collect();
+            let mut points: Vec<(f64, f64)> =
+                item.data.iter().map(|point| (point.x, point.y)).collect();
 
             points.sort_by(|first, second| first.0.total_cmp(&second.0));
 
@@ -463,11 +506,18 @@ impl Chart {
             }
         }
 
-        let band = if count < 2 { right - left } else { (right - left) / (count - 1) as f32 };
+        let band = if count < 2 {
+            right - left
+        } else {
+            (right - left) / (count - 1) as f32
+        };
         let column = |index: usize| {
             let center = plot_x(self.xs[index]);
 
-            ((center - band / 2.0).max(left - 4.0), (center + band / 2.0).min(right + 4.0))
+            (
+                (center - band / 2.0).max(left - 4.0),
+                (center + band / 2.0).min(right + 4.0),
+            )
         };
 
         if let Some((from, to)) = active.focus.filter(|&index| index < count).map(column) {
@@ -484,7 +534,15 @@ impl Chart {
                 .collect();
             let title = (self.format_x)(self.xs[index], true);
 
-            paint_tip(pen, colors, appearance, &title, &rows, Mark::Line, (plot_x(self.xs[index]), top));
+            paint_tip(
+                pen,
+                colors,
+                appearance,
+                &title,
+                &rows,
+                Mark::Line,
+                (plot_x(self.xs[index]), top),
+            );
         }
 
         let spans: Vec<(f32, f32)> = (0..count).map(column).collect();
@@ -494,9 +552,7 @@ impl Chart {
                 return None;
             }
 
-            spans
-                .iter()
-                .position(|&(from, to)| x >= from && x <= to)
+            spans.iter().position(|&(from, to)| x >= from && x <= to)
         })
     }
 

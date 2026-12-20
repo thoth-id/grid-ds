@@ -2,12 +2,10 @@ use super::button::{Button, ButtonVariant};
 use super::menu::{MenuItem, MenuPanel, Start};
 use super::open::{OpenProps, open_api};
 use super::popover::Align;
+use super::popup::Popup;
 use super::{ActionTone, Size};
 use crate::icon_name::IconName;
-use gpui::{
-    App, ElementId, IntoElement, RenderOnce, SharedString, Window, prelude::*, px,
-};
-use super::popup::Popup;
+use gpui::{App, ElementId, IntoElement, RenderOnce, SharedString, Window, prelude::*, px};
 use std::rc::Rc;
 
 /// A button that opens a list of actions. Enter, Space or Down opens it; arrows, Home, End and

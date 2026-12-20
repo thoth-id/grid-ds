@@ -8,7 +8,8 @@ use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    App, CursorStyle, ElementId, HitboxBehavior, IntoElement, MouseButton, RenderOnce, Role, SharedString, Window, accesskit, canvas, div, prelude::*, px,
+    App, CursorStyle, ElementId, HitboxBehavior, IntoElement, MouseButton, RenderOnce, Role,
+    SharedString, Window, accesskit, canvas, div, prelude::*, px,
 };
 use gpui_base::A11yDisabledExt;
 use std::rc::Rc;
@@ -220,14 +221,23 @@ impl RenderOnce for Fader {
         let is_percent = self.unit == FaderUnit::Percent;
         let min = self.min.unwrap_or(if is_percent { 0.0 } else { -60.0 });
         let max = self.max.unwrap_or(if is_percent { 100.0 } else { 6.0 });
-        let step = self.step.filter(|&step| step > 0.0).unwrap_or(if is_percent { 1.0 } else { 0.5 });
+        let step = self
+            .step
+            .filter(|&step| step > 0.0)
+            .unwrap_or(if is_percent { 1.0 } else { 0.5 });
         let initial = self.default_value.unwrap_or_else(|| clamp(0.0, min, max));
         let value = self.value.unwrap_or(initial);
-        let length = self.length.unwrap_or(if is_vertical { 200.0 } else { 240.0 });
+        let length = self
+            .length
+            .unwrap_or(if is_vertical { 200.0 } else { 240.0 });
         let is_enabled = !self.disabled;
         let is_quiet = self.disabled || self.is_dimmed;
         let fade = if self.disabled { 0.45 } else { 0.5 };
-        let default_ticks: &[f32] = if is_percent { &PERCENT_TICKS } else { &DB_TICKS };
+        let default_ticks: &[f32] = if is_percent {
+            &PERCENT_TICKS
+        } else {
+            &DB_TICKS
+        };
         let scale = stops(min, max, self.ticks.as_deref().unwrap_or(default_ticks));
         let fraction = to_frac(value, &scale);
         let readout: SharedString = match &self.format {
@@ -277,8 +287,12 @@ impl RenderOnce for Fader {
         };
 
         let (idle, hover) = (colors.bg, colors.surface_hover);
-        let (rail, rail_line, ink, focus_color) =
-            (colors.surface_pressed, colors.line_strong, colors.ink, colors.focus);
+        let (rail, rail_line, ink, focus_color) = (
+            colors.surface_pressed,
+            colors.line_strong,
+            colors.ink,
+            colors.focus,
+        );
         let paint_slot = slot.clone();
         let track_canvas = canvas(
             move |bounds, window, _| {
@@ -289,9 +303,19 @@ impl RenderOnce for Fader {
                 let is_hovered = hitbox.is_hovered(window);
                 let mut pen = Pen::new(bounds, window, cx);
                 let (x, y, width, height) = if is_vertical {
-                    (0.0, length - fraction * length - CAP_ALONG / 2.0, CAP_ACROSS, CAP_ALONG)
+                    (
+                        0.0,
+                        length - fraction * length - CAP_ALONG / 2.0,
+                        CAP_ACROSS,
+                        CAP_ALONG,
+                    )
                 } else {
-                    (fraction * length - CAP_ALONG / 2.0, 0.0, CAP_ALONG, CAP_ACROSS)
+                    (
+                        fraction * length - CAP_ALONG / 2.0,
+                        0.0,
+                        CAP_ALONG,
+                        CAP_ACROSS,
+                    )
                 };
 
                 if is_vertical {
@@ -312,7 +336,14 @@ impl RenderOnce for Fader {
                 }
 
                 if shows {
-                    pen.frame(x - 3.0, y - 3.0, width + 6.0, height + 6.0, 2.0, focus_color);
+                    pen.frame(
+                        x - 3.0,
+                        y - 3.0,
+                        width + 6.0,
+                        height + 6.0,
+                        2.0,
+                        focus_color,
+                    );
                 }
             },
         )
@@ -324,52 +355,53 @@ impl RenderOnce for Fader {
         let drag_state = drag.clone();
         let (pointer_commit, key_commit) = (commit.clone(), commit);
         let scale_for_pointer = scale.clone();
-        let on_gesture: PointerHandler = Rc::new(move |gesture: Gesture, touch: Touch, window, cx| {
-            if !is_enabled {
-                return;
-            }
+        let on_gesture: PointerHandler =
+            Rc::new(move |gesture: Gesture, touch: Touch, window, cx| {
+                if !is_enabled {
+                    return;
+                }
 
-            let mut drag = drag_state.borrow_mut();
-            let at = position(&touch);
+                let mut drag = drag_state.borrow_mut();
+                let at = position(&touch);
 
-            match gesture {
-                Gesture::Down => {
-                    if touch.clicks == 2 {
-                        drop(drag);
-                        pointer_commit(initial, window, cx);
-                        return;
+                match gesture {
+                    Gesture::Down => {
+                        if touch.clicks == 2 {
+                            drop(drag);
+                            pointer_commit(initial, window, cx);
+                            return;
+                        }
+
+                        let is_on_cap = (at - fraction).abs() * length <= CAP_ALONG / 2.0;
+
+                        *drag = Drag {
+                            at,
+                            fraction: if is_on_cap { fraction } else { at },
+                            is_active: true,
+                        };
+
+                        if !is_on_cap {
+                            let target = from_frac(at, &scale_for_pointer);
+
+                            drop(drag);
+                            pointer_commit(target, window, cx);
+                        }
                     }
+                    Gesture::Move if drag.is_active => {
+                        let scale = if touch.modifiers.shift { 0.1 } else { 1.0 };
 
-                    let is_on_cap = (at - fraction).abs() * length <= CAP_ALONG / 2.0;
+                        drag.fraction = clamp(drag.fraction + (at - drag.at) * scale, 0.0, 1.0);
+                        drag.at = at;
 
-                    *drag = Drag {
-                        at,
-                        fraction: if is_on_cap { fraction } else { at },
-                        is_active: true,
-                    };
-
-                    if !is_on_cap {
-                        let target = from_frac(at, &scale_for_pointer);
+                        let target = from_frac(drag.fraction, &scale_for_pointer);
 
                         drop(drag);
                         pointer_commit(target, window, cx);
                     }
+                    Gesture::Up => drag.is_active = false,
+                    _ => {}
                 }
-                Gesture::Move if drag.is_active => {
-                    let scale = if touch.modifiers.shift { 0.1 } else { 1.0 };
-
-                    drag.fraction = clamp(drag.fraction + (at - drag.at) * scale, 0.0, 1.0);
-                    drag.at = at;
-
-                    let target = from_frac(drag.fraction, &scale_for_pointer);
-
-                    drop(drag);
-                    pointer_commit(target, window, cx);
-                }
-                Gesture::Up => drag.is_active = false,
-                _ => {}
-            }
-        });
+            });
         let focus_on_press = focus.clone();
         let focus_for_keys = focus.clone();
         let (width, height) = if is_vertical {
@@ -425,12 +457,26 @@ impl RenderOnce for Fader {
         )
         .a11y_disabled(!is_enabled);
 
-        let tick_color = if is_quiet { colors.ink_subtle } else { colors.ink_muted };
-        let zero_color = if is_quiet { colors.ink_subtle } else { colors.ink };
+        let tick_color = if is_quiet {
+            colors.ink_subtle
+        } else {
+            colors.ink_muted
+        };
+        let zero_color = if is_quiet {
+            colors.ink_subtle
+        } else {
+            colors.ink
+        };
         let tick_line = colors.line_strong;
         let ticks: Vec<(f32, String, bool)> = scale
             .iter()
-            .map(|&tick| (to_frac(tick, &scale), tick_text(tick, min, is_percent), !is_percent && tick == 0.0))
+            .map(|&tick| {
+                (
+                    to_frac(tick, &scale),
+                    tick_text(tick, min, is_percent),
+                    !is_percent && tick == 0.0,
+                )
+            })
             .collect();
         let scale_canvas = canvas(
             |_, _, _| {},
@@ -444,12 +490,26 @@ impl RenderOnce for Fader {
                         let y = length - fraction * length;
 
                         pen.hline(26.0, 30.0, y, tick_line);
-                        pen.text(text, 23.0, TICK_FACE.baseline(y - 6.0), TICK_FACE, color, Anchor::End);
+                        pen.text(
+                            text,
+                            23.0,
+                            TICK_FACE.baseline(y - 6.0),
+                            TICK_FACE,
+                            color,
+                            Anchor::End,
+                        );
                     } else {
                         let x = fraction * length;
 
                         pen.vline(x, 0.0, 4.0, tick_line);
-                        pen.text(text, x, TICK_FACE.baseline(6.0), TICK_FACE, color, Anchor::Middle);
+                        pen.text(
+                            text,
+                            x,
+                            TICK_FACE.baseline(6.0),
+                            TICK_FACE,
+                            color,
+                            Anchor::Middle,
+                        );
                     }
                 }
             },
@@ -462,7 +522,10 @@ impl RenderOnce for Fader {
             let meter = Meter::new((self.id.clone(), "meter"))
                 .label(cx.text_with(
                     Text::FaderLevel,
-                    &[("label", &label.clone().unwrap_or_else(|| cx.text(Text::FaderLabel)))],
+                    &[(
+                        "label",
+                        &label.clone().unwrap_or_else(|| cx.text(Text::FaderLabel)),
+                    )],
                 ))
                 .length(length)
                 .orientation(self.orientation)
@@ -480,7 +543,9 @@ impl RenderOnce for Fader {
         });
 
         let is_compact = self.is_compact && !is_vertical;
-        let body = div().flex().gap(if is_compact { px(4.0) } else { tokens::SPACE_2 });
+        let body = div()
+            .flex()
+            .gap(if is_compact { px(4.0) } else { tokens::SPACE_2 });
         let body = if is_compact {
             body.flex_col().px(px(7.0)).children(meter).child(track)
         } else if is_vertical {
@@ -509,7 +574,11 @@ impl RenderOnce for Fader {
                         .min_w(px(if is_compact { 60.0 } else { 64.0 }))
                         .when(is_compact, |value| value.text_right())
                         .when(!is_compact, |value| value.text_center())
-                        .text_color(if is_quiet { colors.ink_subtle } else { colors.ink_muted })
+                        .text_color(if is_quiet {
+                            colors.ink_subtle
+                        } else {
+                            colors.ink_muted
+                        })
                         .font_family(tokens::FONT_MONO)
                         .text_size(px(12.0))
                         .line_height(px(16.0))

@@ -81,7 +81,9 @@ fn is_open(view: &Entity<View>, cx: &mut VisualTestContext) -> bool {
 }
 
 fn changes(view: &Entity<View>, cx: &mut VisualTestContext) -> Vec<String> {
-    view.read_with(cx, |view, _| view.changes.iter().map(ToString::to_string).collect())
+    view.read_with(cx, |view, _| {
+        view.changes.iter().map(ToString::to_string).collect()
+    })
 }
 
 fn focus_trigger(cx: &mut VisualTestContext) -> Option<FocusHandle> {
@@ -148,7 +150,9 @@ fn home_and_end_go_to_the_first_and_last_enabled_options(cx: &mut TestAppContext
 }
 
 #[gpui::test]
-fn the_list_opens_on_the_chosen_option_and_choosing_it_again_changes_nothing(cx: &mut TestAppContext) {
+fn the_list_opens_on_the_chosen_option_and_choosing_it_again_changes_nothing(
+    cx: &mut TestAppContext,
+) {
     let (view, cx) = open(Some("pro"), false, cx);
     let trigger = focus_trigger(cx);
 
@@ -180,7 +184,10 @@ fn clicking_the_box_opens_and_clicking_an_option_chooses_it(cx: &mut TestAppCont
     settle(cx);
     assert!(is_open(&view, cx));
 
-    cx.simulate_click(point(px(40.0), px(40.0 + 36.0 + 18.0)), Modifiers::default());
+    cx.simulate_click(
+        point(px(40.0), px(40.0 + 36.0 + 18.0)),
+        Modifiers::default(),
+    );
     settle(cx);
 
     assert_eq!(changes(&view, cx), ["pro"]);
@@ -194,7 +201,10 @@ fn clicking_a_disabled_option_does_nothing(cx: &mut TestAppContext) {
     settle(cx);
     cx.simulate_click(point(px(40.0), px(18.0)), Modifiers::default());
     settle(cx);
-    cx.simulate_click(point(px(40.0), px(40.0 + 72.0 + 18.0)), Modifiers::default());
+    cx.simulate_click(
+        point(px(40.0), px(40.0 + 72.0 + 18.0)),
+        Modifiers::default(),
+    );
     settle(cx);
 
     assert!(changes(&view, cx).is_empty());

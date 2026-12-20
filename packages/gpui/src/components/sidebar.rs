@@ -7,8 +7,8 @@ use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    AnyElement, App, ClickEvent, ElementId, FontWeight, IntoElement, ParentElement,
-    RenderOnce, Role, ScrollHandle, SharedString, Window, div, prelude::*, px,
+    AnyElement, App, ClickEvent, ElementId, FontWeight, IntoElement, ParentElement, RenderOnce,
+    Role, ScrollHandle, SharedString, Window, div, prelude::*, px,
 };
 use gpui_base::ScrollbarAxis;
 use std::rc::Rc;
@@ -310,6 +310,7 @@ impl Sidebar {
     pub(crate) fn in_sheet(mut self) -> Self {
         self.bordered = false;
         self.width = None;
+
         self
     }
 }
@@ -325,23 +326,27 @@ impl RenderOnce for Sidebar {
         let (colors, density) = (&theme.colors, theme.density);
         let bar = scrollbar(&scroll, ScrollbarAxis::Vertical, cx);
 
-        let sections = self.sections.into_iter().enumerate().map(|(index, section)| {
-            div()
-                .flex()
-                .flex_col()
-                .when(index > 0, |group| group.mt(tokens::SPACE_2))
-                .children(section.label.map(|label| {
-                    div()
-                        .px(tokens::SPACE_4)
-                        .pt(tokens::SPACE_2)
-                        .pb(tokens::SPACE_1)
-                        .text_color(colors.ink_muted)
-                        .text_size(density.text_size() - px(2.0))
-                        .line_height(px(16.0))
-                        .child(label)
-                }))
-                .children(section.items)
-        });
+        let sections = self
+            .sections
+            .into_iter()
+            .enumerate()
+            .map(|(index, section)| {
+                div()
+                    .flex()
+                    .flex_col()
+                    .when(index > 0, |group| group.mt(tokens::SPACE_2))
+                    .children(section.label.map(|label| {
+                        div()
+                            .px(tokens::SPACE_4)
+                            .pt(tokens::SPACE_2)
+                            .pb(tokens::SPACE_1)
+                            .text_color(colors.ink_muted)
+                            .text_size(density.text_size() - px(2.0))
+                            .line_height(px(16.0))
+                            .child(label)
+                    }))
+                    .children(section.items)
+            });
 
         div()
             .id(self.id.clone())
@@ -374,16 +379,20 @@ impl RenderOnce for Sidebar {
                 )
             })
             .child(
-                div().relative().flex_1().min_h_0().child(
-                    div()
-                        .id((self.id, "body"))
-                        .size_full()
-                        .py(tokens::SPACE_2)
-                        .overflow_y_scroll()
-                        .track_scroll(&scroll)
-                        .children(sections),
-                )
-                .child(bar),
+                div()
+                    .relative()
+                    .flex_1()
+                    .min_h_0()
+                    .child(
+                        div()
+                            .id((self.id, "body"))
+                            .size_full()
+                            .py(tokens::SPACE_2)
+                            .overflow_y_scroll()
+                            .track_scroll(&scroll)
+                            .children(sections),
+                    )
+                    .child(bar),
             )
             .when(!self.footer.is_empty(), |side| {
                 side.child(

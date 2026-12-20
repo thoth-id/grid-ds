@@ -3,7 +3,7 @@ use super::field::Field;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    App, AppContext, Edges, Focusable, Entity, ElementId, FontWeight, HighlightStyle, Hsla,
+    App, AppContext, Edges, ElementId, Entity, Focusable, FontWeight, HighlightStyle, Hsla,
     IntoElement, Pixels, RenderOnce, ShapedLine, SharedString, Subscription, TextRun, TextStyle,
     Window, div, prelude::*, px,
 };
@@ -66,7 +66,10 @@ impl EditorLineNumberRenderer for Numbers {
             return (px(0.0), px(0.0));
         }
 
-        (digits_width(self.digits, body_style, window), tokens::SPACE_3 + tokens::SPACE_4)
+        (
+            digits_width(self.digits, body_style, window),
+            tokens::SPACE_3 + tokens::SPACE_4,
+        )
     }
 
     fn shape_line_number(
@@ -185,6 +188,7 @@ impl CodeEditor {
 
             state.set_indent_with_tab(true, cx);
             state.set_value(value, window, cx);
+
             state
         })
     }
@@ -337,8 +341,9 @@ impl RenderOnce for CodeEditor {
                     keystroke.key.as_str(),
                     "shift" | "control" | "alt" | "platform" | "function"
                 );
-                let taken =
-                    keystroke.modifiers.control || keystroke.modifiers.alt || keystroke.modifiers.platform;
+                let taken = keystroke.modifiers.control
+                    || keystroke.modifiers.alt
+                    || keystroke.modifiers.platform;
 
                 match keystroke.key.as_str() {
                     "escape" => seen.set(true),
@@ -378,14 +383,19 @@ impl RenderOnce for CodeEditor {
             applied.band.set(band);
 
             let changed = applied.options.as_ref().is_none_or(|last| {
-                (last.disabled, last.line_numbers, last.locked, last.max_rows, last.min_rows)
-                    != (
-                        options.disabled,
-                        options.line_numbers,
-                        options.locked,
-                        options.max_rows,
-                        options.min_rows,
-                    )
+                (
+                    last.disabled,
+                    last.line_numbers,
+                    last.locked,
+                    last.max_rows,
+                    last.min_rows,
+                ) != (
+                    options.disabled,
+                    options.line_numbers,
+                    options.locked,
+                    options.max_rows,
+                    options.min_rows,
+                )
             });
 
             if changed {
@@ -405,23 +415,29 @@ impl RenderOnce for CodeEditor {
                 cx.notify();
             }
 
-            if let (Some(highlight), Some(tones)) = (&self.highlight, &applied.tones) {
-                if applied.highlighted.as_ref() != Some(&value) {
-                    let decorations = highlight(&value)
-                        .into_iter()
-                        .map(|(range, tone)| TextDecoration::new(range, tone_style(tone, cx)))
-                        .collect();
+            if let (Some(highlight), Some(tones)) = (&self.highlight, &applied.tones)
+                && applied.highlighted.as_ref() != Some(&value)
+            {
+                let decorations = highlight(&value)
+                    .into_iter()
+                    .map(|(range, tone)| TextDecoration::new(range, tone_style(tone, cx)))
+                    .collect();
 
-                    tones.set(decorations, cx);
-                    applied.highlighted = Some(value.clone());
-                }
+                tones.set(decorations, cx);
+                applied.highlighted = Some(value.clone());
             }
         });
 
-        state.update(cx, |state, cx| state.set_line_number(self.line_numbers, window, cx));
+        state.update(cx, |state, cx| {
+            state.set_line_number(self.line_numbers, window, cx)
+        });
         state.update(cx, |state, _| {
             state.set_editor_style(InputEditorStyle {
-                foreground: if self.disabled { colors.ink_subtle } else { Hsla::default() },
+                foreground: if self.disabled {
+                    colors.ink_subtle
+                } else {
+                    Hsla::default()
+                },
                 background: colors.surface,
                 ..InputEditorStyle::default()
             });
@@ -482,7 +498,13 @@ impl RenderOnce for CodeEditor {
                         error: applied.read(cx).band.clone(),
                     }))
                     .children(divider.map(|left| {
-                        div().absolute().top_0().bottom_0().left(left).w(px(1.0)).bg(colors.line)
+                        div()
+                            .absolute()
+                            .top_0()
+                            .bottom_0()
+                            .left(left)
+                            .w(px(1.0))
+                            .bg(colors.line)
                     })),
             );
 
@@ -492,7 +514,9 @@ impl RenderOnce for CodeEditor {
             .text_size(theme.density.text_size())
             .child(
                 Field::new()
-                    .when(!self.disabled, |field| field.target(&state.focus_handle(cx)))
+                    .when(!self.disabled, |field| {
+                        field.target(&state.focus_handle(cx))
+                    })
                     .when_some(self.label, |field, label| field.label(label))
                     .when_some(self.hint, |field, hint| field.hint(hint))
                     .when_some(self.error, |field, error| field.error(error))

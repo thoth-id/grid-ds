@@ -12,8 +12,8 @@ use crate::theme::ActiveTheme;
 use crate::tokens::{self, Colors};
 use gpui::{
     AnyElement, App, CursorStyle, ElementId, FocusHandle, FontWeight, InteractiveElement,
-    IntoElement, ParentElement, Pixels, RenderOnce, Role, SharedString,
-    StatefulInteractiveElement, Styled, Window, div, prelude::*, px,
+    IntoElement, ParentElement, Pixels, RenderOnce, Role, SharedString, StatefulInteractiveElement,
+    Styled, Window, div, prelude::*, px,
 };
 use gpui_base::A11yDisabledExt;
 use std::rc::Rc;
@@ -72,8 +72,16 @@ pub(crate) fn day_cell(
     } else {
         colors.ink
     };
-    let hover = if day.in_range { colors.line } else { colors.surface_hover };
-    let ring = if day.selected { colors.on_primary } else { colors.focus };
+    let hover = if day.in_range {
+        colors.line
+    } else {
+        colors.surface_hover
+    };
+    let ring = if day.selected {
+        colors.on_primary
+    } else {
+        colors.focus
+    };
     let inset = if day.selected { px(2.0) } else { px(0.0) };
 
     div()
@@ -100,7 +108,9 @@ pub(crate) fn day_cell(
                     cell.on_click(move |_, window, cx| on_click(window, cx))
                 })
         })
-        .when(day.disabled, |cell| cell.cursor(CursorStyle::OperationNotAllowed))
+        .when(day.disabled, |cell| {
+            cell.cursor(CursorStyle::OperationNotAllowed)
+        })
         .when_some(on_hover, |cell, on_hover| {
             cell.on_hover(move |hovered, window, cx| on_hover(*hovered, window, cx))
         })
@@ -117,13 +127,7 @@ pub(crate) fn day_cell(
             )
         })
         .when(day.focused, |cell| {
-            cell.child(
-                div()
-                    .absolute()
-                    .inset(inset)
-                    .border_2()
-                    .border_color(ring),
-            )
+            cell.child(div().absolute().inset(inset).border_2().border_color(ring))
         })
         .a11y_disabled(day.disabled)
         .into_any_element()
@@ -368,7 +372,9 @@ impl RenderOnce for Calendar {
         let colors = theme.colors.clone();
         let shows_ring = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
         let (min, max, week_start) = (self.min, self.max, self.week_start);
-        let blocked = move |date: Date| min.is_some_and(|min| date < min) || max.is_some_and(|max| date > max);
+        let blocked = move |date: Date| {
+            min.is_some_and(|min| date < min) || max.is_some_and(|max| date > max)
+        };
         let pick: Rc<dyn Fn(Date, &mut Window, &mut App)> = {
             let handler = self.on_value_change.clone();
 
@@ -432,7 +438,9 @@ impl RenderOnce for Calendar {
             .flex()
             .flex_col()
             .flex_none()
-            .w(sizes(theme.density).0 * 7.0 + px(6.0) + if self.bordered { px(2.0) } else { px(0.0) })
+            .w(sizes(theme.density).0 * 7.0
+                + px(6.0)
+                + if self.bordered { px(2.0) } else { px(0.0) })
             .bg(colors.bg)
             .text_color(colors.ink)
             .font_family(tokens::FONT_SANS)

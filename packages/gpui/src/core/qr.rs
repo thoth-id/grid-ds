@@ -178,13 +178,19 @@ fn codewords(bytes: &[u8]) -> Result<Codewords, QrError> {
         let [_, first_blocks, first_size, second_blocks, second_size] = ERROR_CORRECTION_M[version];
         let count_bits = if version < 10 { 8 } else { 16 };
 
-        4 + count_bits + 8 * bytes.len() <= (first_blocks * first_size + second_blocks * second_size) * 8
+        4 + count_bits + 8 * bytes.len()
+            <= (first_blocks * first_size + second_blocks * second_size) * 8
     };
     let version = (1..=MAX_VERSION)
         .find(|&version| fits(version))
         .ok_or(QrError::TooLong(bytes.len()))?;
-    let [ec_count, first_blocks, first_size, second_blocks, second_size] =
-        ERROR_CORRECTION_M[version];
+    let [
+        ec_count,
+        first_blocks,
+        first_size,
+        second_blocks,
+        second_size,
+    ] = ERROR_CORRECTION_M[version];
     let data_count = first_blocks * first_size + second_blocks * second_size;
     let count_bits = if version < 10 { 8 } else { 16 };
     let mut bits: Vec<bool> = Vec::new();
@@ -213,13 +219,21 @@ fn codewords(bytes: &[u8]) -> Result<Codewords, QrError> {
 
     let data: Vec<u8> = bits
         .chunks(8)
-        .map(|chunk| chunk.iter().fold(0u8, |value, &b| (value << 1) | u8::from(b)))
+        .map(|chunk| {
+            chunk
+                .iter()
+                .fold(0u8, |value, &b| (value << 1) | u8::from(b))
+        })
         .collect();
     let mut blocks: Vec<&[u8]> = Vec::new();
     let mut offset = 0;
 
     for i in 0..first_blocks + second_blocks {
-        let length = if i < first_blocks { first_size } else { second_size };
+        let length = if i < first_blocks {
+            first_size
+        } else {
+            second_size
+        };
 
         blocks.push(&data[offset..offset + length]);
         offset += length;
@@ -230,7 +244,11 @@ fn codewords(bytes: &[u8]) -> Result<Codewords, QrError> {
         .iter()
         .map(|block| remainder(block, &divisor))
         .collect();
-    let longest = if second_blocks > 0 { second_size } else { first_size };
+    let longest = if second_blocks > 0 {
+        second_size
+    } else {
+        first_size
+    };
     let mut codewords = Vec::new();
 
     for i in 0..longest {
@@ -250,7 +268,7 @@ fn codewords(bytes: &[u8]) -> Result<Codewords, QrError> {
     Ok(Codewords { codewords, version })
 }
 
-fn masked(mask: usize, x: usize, y: usize) -> bool {
+fn is_masked(mask: usize, x: usize, y: usize) -> bool {
     match mask {
         0 => (x + y) % 2 == 0,
         1 => y % 2 == 0,
@@ -313,7 +331,7 @@ impl Grid {
             for x in 0..self.size {
                 let index = y * self.size + x;
 
-                if masked(mask, x, y) && !self.is_function[index] {
+                if is_masked(mask, x, y) && !self.is_function[index] {
                     self.modules[index] = !self.modules[index];
                 }
             }
@@ -377,7 +395,10 @@ impl Grid {
                 if x < size - 1 && y < size - 1 {
                     let here = self.at(x, y);
 
-                    if here == self.at(x + 1, y) && here == self.at(x, y + 1) && here == self.at(x + 1, y + 1) {
+                    if here == self.at(x + 1, y)
+                        && here == self.at(x, y + 1)
+                        && here == self.at(x + 1, y + 1)
+                    {
                         penalty += 3;
                     }
                 }
@@ -476,7 +497,11 @@ pub fn matrix(text: &str) -> Result<QrMatrix, QrError> {
             for j in 0..2 {
                 let x = (right - j) as usize;
                 let is_upward = ((right + 1) & 2) == 0;
-                let y = if is_upward { size - 1 - vertical } else { vertical };
+                let y = if is_upward {
+                    size - 1 - vertical
+                } else {
+                    vertical
+                };
                 let index = y * size + x;
 
                 if !grid.is_function[index] && bit_index < encoded.codewords.len() * 8 {
@@ -547,27 +572,27 @@ mod tests {
     #[test]
     fn matches_the_typescript_matrix() {
         let expected = [
-    "111111100110001111111",
-    "100000101100001000001",
-    "101110100101101011101",
-    "101110100011001011101",
-    "101110101100101011101",
-    "100000100000101000001",
-    "111111101010101111111",
-    "000000000011100000000",
-    "101010100101000010010",
-    "001011000010001000011",
-    "010100101110100011111",
-    "110010000000001000010",
-    "011010110010101010000",
-    "000000001111010100111",
-    "111111100011011100111",
-    "100000100011110110000",
-    "101110101011011100011",
-    "101110100100001100110",
-    "101110101110100010101",
-    "100000100100001010010",
-    "111111101110101100011",
+            "111111100110001111111",
+            "100000101100001000001",
+            "101110100101101011101",
+            "101110100011001011101",
+            "101110101100101011101",
+            "100000100000101000001",
+            "111111101010101111111",
+            "000000000011100000000",
+            "101010100101000010010",
+            "001011000010001000011",
+            "010100101110100011111",
+            "110010000000001000010",
+            "011010110010101010000",
+            "000000001111010100111",
+            "111111100011011100111",
+            "100000100011110110000",
+            "101110101011011100011",
+            "101110100100001100110",
+            "101110101110100010101",
+            "100000100100001010010",
+            "111111101110101100011",
         ];
 
         assert_eq!(rows(&matrix("hello").unwrap()), expected);

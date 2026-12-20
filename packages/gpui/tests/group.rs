@@ -12,7 +12,8 @@ impl View {
     fn button(&self, id: &'static str, cx: &mut Context<Self>) -> Button {
         let view = cx.entity();
 
-        Button::new(id, id).on_click(move |_, _, cx| view.update(cx, |view, _| view.clicks.push(id)))
+        Button::new(id, id)
+            .on_click(move |_, _, cx| view.update(cx, |view, _| view.clicks.push(id)))
     }
 }
 

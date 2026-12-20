@@ -106,6 +106,11 @@ impl RenderOnce for NotificationBell {
                 .child(text)
         });
 
-        div().id(self.id).relative().flex_none().child(button).children(badge)
+        div()
+            .id(self.id)
+            .relative()
+            .flex_none()
+            .child(button)
+            .children(badge)
     }
 }

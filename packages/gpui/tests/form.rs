@@ -69,15 +69,22 @@ impl Signup {
                             counted.set(counted.get() + 1);
 
                             cx.spawn(async move |cx| {
-                                cx.background_executor().timer(Duration::from_millis(200)).await;
+                                cx.background_executor()
+                                    .timer(Duration::from_millis(200))
+                                    .await;
 
-                                (value.to_text() == "taken@acme.com").then(|| SharedString::from("Taken"))
+                                (value.to_text() == "taken@acme.com")
+                                    .then(|| SharedString::from("Taken"))
                             })
                         }),
                     window,
                     cx,
                 )
-                .field(FormField::number(Field::Age, &age).label("Age").min(18), window, cx)
+                .field(
+                    FormField::number(Field::Age, &age).label("Age").min(18),
+                    window,
+                    cx,
+                )
                 .field(
                     FormField::value(Field::Terms, false)
                         .label("Terms")
@@ -86,8 +93,18 @@ impl Signup {
                     window,
                     cx,
                 )
-                .field(FormField::text(Field::Password, &password).label("Password").min_length(8), window, cx)
-                .field(FormField::text(Field::Confirm, &confirm).label("Confirm"), window, cx)
+                .field(
+                    FormField::text(Field::Password, &password)
+                        .label("Password")
+                        .min_length(8),
+                    window,
+                    cx,
+                )
+                .field(
+                    FormField::text(Field::Confirm, &confirm).label("Confirm"),
+                    window,
+                    cx,
+                )
                 .validate(|values| {
                     let different = values.text(Field::Password) != values.text(Field::Confirm);
 
@@ -172,8 +189,13 @@ fn type_into(cx: &mut VisualTestContext, state: &Entity<InputState>, text: &str)
     cx.simulate_input(text);
 }
 
-fn error(cx: &mut VisualTestContext, form: &Entity<FormState<Field>>, key: Field) -> Option<String> {
-    form.read_with(cx, |form, cx| form.error(key, cx)).map(|error| error.to_string())
+fn error(
+    cx: &mut VisualTestContext,
+    form: &Entity<FormState<Field>>,
+    key: Field,
+) -> Option<String> {
+    form.read_with(cx, |form, cx| form.error(key, cx))
+        .map(|error| error.to_string())
 }
 
 fn submit(cx: &mut VisualTestContext, form: &Entity<FormState<Field>>) {
@@ -197,21 +219,33 @@ fn fill_valid(cx: &mut VisualTestContext, signup: &Entity<Signup>) {
     type_into(cx, &name, "Ana");
     type_into(cx, &email, "ana@acme.com");
     type_into(cx, &age, "30");
-    cx.update(|window, cx| form.update(cx, |form, cx| form.set_value(Field::Terms, true, window, cx)));
+    cx.update(|window, cx| {
+        form.update(cx, |form, cx| {
+            form.set_value(Field::Terms, true, window, cx)
+        })
+    });
     pass(cx, 400);
 }
 
 #[gpui::test]
-fn nothing_shows_while_typing_and_the_error_shows_when_the_field_loses_focus(cx: &mut TestAppContext) {
+fn nothing_shows_while_typing_and_the_error_shows_when_the_field_loses_focus(
+    cx: &mut TestAppContext,
+) {
     let (signup, cx) = open(cx);
-    let (name, email) = (pick(cx, &signup, |s| &s.name), pick(cx, &signup, |s| &s.email));
+    let (name, email) = (
+        pick(cx, &signup, |s| &s.name),
+        pick(cx, &signup, |s| &s.email),
+    );
     let form = form(cx, &signup);
 
     type_into(cx, &name, "ab");
     assert_eq!(error(cx, &form, Field::Name), None);
 
     focus(cx, &email);
-    assert_eq!(error(cx, &form, Field::Name).as_deref(), Some("Enter at least 3 characters"));
+    assert_eq!(
+        error(cx, &form, Field::Name).as_deref(),
+        Some("Enter at least 3 characters")
+    );
 
     type_into(cx, &name, "c");
     assert_eq!(error(cx, &form, Field::Name), None);
@@ -220,7 +254,10 @@ fn nothing_shows_while_typing_and_the_error_shows_when_the_field_loses_focus(cx:
 #[gpui::test]
 fn a_blur_without_a_change_shows_nothing(cx: &mut TestAppContext) {
     let (signup, cx) = open(cx);
-    let (name, email) = (pick(cx, &signup, |s| &s.name), pick(cx, &signup, |s| &s.email));
+    let (name, email) = (
+        pick(cx, &signup, |s| &s.name),
+        pick(cx, &signup, |s| &s.email),
+    );
     let form = form(cx, &signup);
 
     focus(cx, &name);
@@ -237,16 +274,28 @@ fn submit_shows_every_error_focuses_the_first_and_sends_nothing(cx: &mut TestApp
 
     submit(cx, &form);
 
-    assert_eq!(error(cx, &form, Field::Name).as_deref(), Some("This field is required"));
-    assert_eq!(error(cx, &form, Field::Email).as_deref(), Some("This field is required"));
+    assert_eq!(
+        error(cx, &form, Field::Name).as_deref(),
+        Some("This field is required")
+    );
+    assert_eq!(
+        error(cx, &form, Field::Email).as_deref(),
+        Some("This field is required")
+    );
     assert_eq!(error(cx, &form, Field::Age), None);
-    assert_eq!(error(cx, &form, Field::Terms).as_deref(), Some("Accept the terms"));
+    assert_eq!(
+        error(cx, &form, Field::Terms).as_deref(),
+        Some("Accept the terms")
+    );
     assert!(cx.update(|window, cx| name.read(cx).is_focused(window)));
     assert!(signup.read_with(cx, |signup, _| signup.sent.borrow().is_empty()));
     assert!(!form.read_with(cx, |form, _| form.is_submitting()));
 
     let summary = form.read_with(cx, |form, cx| form.errors(cx));
-    let labels: Vec<_> = summary.iter().map(|(_, label, _)| label.to_string()).collect();
+    let labels: Vec<_> = summary
+        .iter()
+        .map(|(_, label, _)| label.to_string())
+        .collect();
 
     assert_eq!(labels, ["Name", "Email", "Terms"]);
 
@@ -266,7 +315,10 @@ fn a_valid_submit_sends_the_typed_values_and_locks_the_form_while_sending(cx: &m
     pass(cx, 250);
 
     assert!(form.read_with(cx, |form, _| form.is_submitting()));
-    assert_eq!(signup.read_with(cx, |signup, _| signup.sent.borrow().len()), 1);
+    assert_eq!(
+        signup.read_with(cx, |signup, _| signup.sent.borrow().len()),
+        1
+    );
 
     pass(cx, 1100);
 
@@ -295,7 +347,10 @@ fn enter_in_a_single_line_field_submits(cx: &mut TestAppContext) {
 #[gpui::test]
 fn a_server_error_shows_on_its_field_and_clears_when_it_changes(cx: &mut TestAppContext) {
     let (signup, cx) = open(cx);
-    let (email, name) = (pick(cx, &signup, |s| &s.email), pick(cx, &signup, |s| &s.name));
+    let (email, name) = (
+        pick(cx, &signup, |s| &s.email),
+        pick(cx, &signup, |s| &s.name),
+    );
     let form = form(cx, &signup);
 
     signup.read_with(cx, |signup, _| {
@@ -307,20 +362,28 @@ fn a_server_error_shows_on_its_field_and_clears_when_it_changes(cx: &mut TestApp
 
     assert_eq!(error(cx, &form, Field::Email).as_deref(), Some("In use"));
     assert!(cx.update(|window, cx| email.read(cx).is_focused(window)));
-    assert_eq!(form.read_with(cx, |form, _| form.form_error().cloned()), None);
+    assert_eq!(
+        form.read_with(cx, |form, _| form.form_error().cloned()),
+        None
+    );
 
     type_into(cx, &email, "x");
     pass(cx, 400);
 
     assert_eq!(error(cx, &form, Field::Email), None);
 
-    signup.read_with(cx, |signup, _| *signup.outcome.borrow_mut() = Err(SubmitError::new()));
+    signup.read_with(cx, |signup, _| {
+        *signup.outcome.borrow_mut() = Err(SubmitError::new())
+    });
     type_into(cx, &name, "a");
     submit(cx, &form);
     pass(cx, 1400);
 
     assert_eq!(
-        form.read_with(cx, |form, _| form.form_error().map(|error| error.to_string())).as_deref(),
+        form.read_with(cx, |form, _| form
+            .form_error()
+            .map(|error| error.to_string()))
+            .as_deref(),
         Some("Could not send the form. Try again.")
     );
 }
@@ -330,7 +393,11 @@ fn a_control_the_app_owns_shows_its_error_as_soon_as_it_changes(cx: &mut TestApp
     let (signup, cx) = open(cx);
     let form = form(cx, &signup);
     let set = |cx: &mut VisualTestContext, checked: bool| {
-        cx.update(|window, cx| form.update(cx, |form, cx| form.set_value(Field::Terms, checked, window, cx)));
+        cx.update(|window, cx| {
+            form.update(cx, |form, cx| {
+                form.set_value(Field::Terms, checked, window, cx)
+            })
+        });
     };
 
     assert_eq!(error(cx, &form, Field::Terms), None);
@@ -339,21 +406,33 @@ fn a_control_the_app_owns_shows_its_error_as_soon_as_it_changes(cx: &mut TestApp
     assert_eq!(error(cx, &form, Field::Terms), None);
 
     set(cx, false);
-    assert_eq!(error(cx, &form, Field::Terms).as_deref(), Some("Accept the terms"));
-    assert_eq!(form.read_with(cx, |form, cx| form.value(Field::Terms, cx)), Some(FieldValue::Bool(false)));
+    assert_eq!(
+        error(cx, &form, Field::Terms).as_deref(),
+        Some("Accept the terms")
+    );
+    assert_eq!(
+        form.read_with(cx, |form, cx| form.value(Field::Terms, cx)),
+        Some(FieldValue::Bool(false))
+    );
 }
 
 #[gpui::test]
 fn a_rule_across_fields_shows_on_the_field_it_names(cx: &mut TestAppContext) {
     let (signup, cx) = open(cx);
-    let (password, confirm) = (pick(cx, &signup, |s| &s.password), pick(cx, &signup, |s| &s.confirm));
+    let (password, confirm) = (
+        pick(cx, &signup, |s| &s.password),
+        pick(cx, &signup, |s| &s.confirm),
+    );
     let form = form(cx, &signup);
 
     type_into(cx, &password, "12345678");
     type_into(cx, &confirm, "1234");
     focus(cx, &password);
 
-    assert_eq!(error(cx, &form, Field::Confirm).as_deref(), Some("Passwords do not match"));
+    assert_eq!(
+        error(cx, &form, Field::Confirm).as_deref(),
+        Some("Passwords do not match")
+    );
 
     type_into(cx, &confirm, "5678");
 
@@ -363,7 +442,10 @@ fn a_rule_across_fields_shows_on_the_field_it_names(cx: &mut TestAppContext) {
 #[gpui::test]
 fn an_async_check_waits_after_typing_and_only_the_last_answer_counts(cx: &mut TestAppContext) {
     let (signup, cx) = open(cx);
-    let (email, name) = (pick(cx, &signup, |s| &s.email), pick(cx, &signup, |s| &s.name));
+    let (email, name) = (
+        pick(cx, &signup, |s| &s.email),
+        pick(cx, &signup, |s| &s.name),
+    );
     let form = form(cx, &signup);
     let checks = |cx: &mut VisualTestContext| signup.read_with(cx, |signup, _| signup.checks.get());
 
@@ -387,8 +469,16 @@ fn an_async_check_waits_after_typing_and_only_the_last_answer_counts(cx: &mut Te
     assert_eq!(error(cx, &form, Field::Email), None);
 
     type_into(cx, &email, "");
-    cx.update(|window, cx| email.update(cx, |state, cx| state.set_value("taken@acme.com", window, cx)));
-    cx.update(|window, cx| form.update(cx, |form, cx| form.set_value(Field::Email, "taken@acme.com", window, cx)));
+    cx.update(|window, cx| {
+        email.update(cx, |state, cx| {
+            state.set_value("taken@acme.com", window, cx)
+        })
+    });
+    cx.update(|window, cx| {
+        form.update(cx, |form, cx| {
+            form.set_value(Field::Email, "taken@acme.com", window, cx)
+        })
+    });
     focus(cx, &name);
     pass(cx, 300);
 
@@ -418,7 +508,10 @@ fn reset_returns_every_field_to_its_start_and_forgets_the_errors(cx: &mut TestAp
 #[gpui::test]
 fn reset_makes_the_fields_untouched_again(cx: &mut TestAppContext) {
     let (signup, cx) = open(cx);
-    let (name, email) = (pick(cx, &signup, |s| &s.name), pick(cx, &signup, |s| &s.email));
+    let (name, email) = (
+        pick(cx, &signup, |s| &s.name),
+        pick(cx, &signup, |s| &s.email),
+    );
     let form = form(cx, &signup);
 
     type_into(cx, &name, "Ana");
@@ -434,12 +527,19 @@ fn reset_makes_the_fields_untouched_again(cx: &mut TestAppContext) {
 #[gpui::test]
 fn a_submit_with_a_failing_async_check_stops_and_focuses_the_field(cx: &mut TestAppContext) {
     let (signup, cx) = open(cx);
-    let (email, name) = (pick(cx, &signup, |s| &s.email), pick(cx, &signup, |s| &s.name));
+    let (email, name) = (
+        pick(cx, &signup, |s| &s.email),
+        pick(cx, &signup, |s| &s.name),
+    );
     let form = form(cx, &signup);
 
     type_into(cx, &name, "Ana");
     type_into(cx, &email, "taken@acme.com");
-    cx.update(|window, cx| form.update(cx, |form, cx| form.set_value(Field::Terms, true, window, cx)));
+    cx.update(|window, cx| {
+        form.update(cx, |form, cx| {
+            form.set_value(Field::Terms, true, window, cx)
+        })
+    });
     submit(cx, &form);
     pass(cx, 300);
 
@@ -448,7 +548,6 @@ fn a_submit_with_a_failing_async_check_stops_and_focuses_the_field(cx: &mut Test
     assert!(signup.read_with(cx, |signup, _| signup.sent.borrow().is_empty()));
     assert!(!form.read_with(cx, |form, _| form.is_submitting()));
 }
-
 
 fn press(cx: &mut VisualTestContext, key: &'static str) {
     cx.simulate_event(KeyDownEvent {
@@ -483,13 +582,17 @@ fn add_field_before_puts_the_field_in_the_order_of_the_checks(cx: &mut TestAppCo
         form.update(cx, |form, cx| {
             form.add_field_before(
                 Field::Email,
-                FormField::text(Field::Nick, &nick).label("Nick").required(true),
+                FormField::text(Field::Nick, &nick)
+                    .label("Nick")
+                    .required(true),
                 window,
                 cx,
             );
             form.add_field_before(
                 Field::Missing,
-                FormField::text(Field::Other, &other).label("Other").required(true),
+                FormField::text(Field::Other, &other)
+                    .label("Other")
+                    .required(true),
                 window,
                 cx,
             );
@@ -497,7 +600,10 @@ fn add_field_before_puts_the_field_in_the_order_of_the_checks(cx: &mut TestAppCo
     });
     submit(cx, &form);
 
-    assert_eq!(labels(cx, &form), ["Name", "Nick", "Email", "Terms", "Other"]);
+    assert_eq!(
+        labels(cx, &form),
+        ["Name", "Nick", "Email", "Terms", "Other"]
+    );
 }
 
 #[gpui::test]
@@ -539,7 +645,10 @@ fn three_errors_make_a_summary_whose_links_focus_the_fields(cx: &mut TestAppCont
     });
     press(cx, "enter");
 
-    assert!(cx.update(|window, cx| email.read(cx).is_focused(window)), "the second link is Email");
+    assert!(
+        cx.update(|window, cx| email.read(cx).is_focused(window)),
+        "the second link is Email"
+    );
     assert_eq!(form.read_with(cx, |form, _| form.submit_count()), 1);
 }
 
@@ -548,7 +657,11 @@ fn two_errors_make_no_summary(cx: &mut TestAppContext) {
     let (signup, cx) = open(cx);
     let (form, name) = (form(cx, &signup), pick(cx, &signup, |s| &s.name));
 
-    cx.update(|window, cx| form.update(cx, |form, cx| form.set_value(Field::Terms, true, window, cx)));
+    cx.update(|window, cx| {
+        form.update(cx, |form, cx| {
+            form.set_value(Field::Terms, true, window, cx)
+        })
+    });
     submit(cx, &form);
     assert_eq!(labels(cx, &form), ["Name", "Email"]);
     assert!(cx.update(|window, cx| name.read(cx).is_focused(window)));

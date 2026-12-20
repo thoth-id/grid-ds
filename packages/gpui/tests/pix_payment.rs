@@ -1,6 +1,6 @@
 use gpui::{
-    Context, Entity, IntoElement, Render, TestAppContext, VisualTestContext, Window,
-    div, prelude::*,
+    Context, Entity, IntoElement, Render, TestAppContext, VisualTestContext, Window, div,
+    prelude::*,
 };
 use grid_gpui::{Appearance, Density, PixPayload, PixPayment, PixStatus, Theme};
 use std::time::{Duration, Instant};
@@ -30,7 +30,9 @@ impl Render for Checkout {
             copied.update(cx, |checkout, _| checkout.copies.push(code.to_owned()));
         })
         .on_expire(move |_, cx| expired.update(cx, |checkout, _| checkout.expired += 1))
-        .on_regenerate(move |_, cx| regenerated.update(cx, |checkout, _| checkout.regenerated += 1));
+        .on_regenerate(move |_, cx| {
+            regenerated.update(cx, |checkout, _| checkout.regenerated += 1)
+        });
 
         if let Some(expires_at) = self.expires_at {
             payment = payment.expires_at(expires_at);
@@ -40,7 +42,9 @@ impl Render for Checkout {
             payment = payment.status(status);
         }
 
-        div().size_full().when(self.shown, |page| page.child(payment))
+        div()
+            .size_full()
+            .when(self.shown, |page| page.child(payment))
     }
 }
 
@@ -137,8 +141,16 @@ fn copy_writes_the_code_to_the_clipboard_and_reports_it(cx: &mut TestAppContext)
     cx.update(|window, cx| window.focus_next(cx));
     press_enter(cx);
 
-    assert_eq!(checkout.read_with(cx, |checkout, _| checkout.copies.clone()), [PAYLOAD]);
-    assert_eq!(cx.read_from_clipboard().and_then(|item| item.text()).as_deref(), Some(PAYLOAD));
+    assert_eq!(
+        checkout.read_with(cx, |checkout, _| checkout.copies.clone()),
+        [PAYLOAD]
+    );
+    assert_eq!(
+        cx.read_from_clipboard()
+            .and_then(|item| item.text())
+            .as_deref(),
+        Some(PAYLOAD)
+    );
 }
 
 #[gpui::test]
@@ -148,14 +160,18 @@ fn the_expired_state_offers_a_new_code(cx: &mut TestAppContext) {
     cx.update(|window, cx| window.focus_next(cx));
     press_enter(cx);
 
-    assert_eq!(checkout.read_with(cx, |checkout, _| checkout.regenerated), 1);
+    assert_eq!(
+        checkout.read_with(cx, |checkout, _| checkout.regenerated),
+        1
+    );
     assert!(cx.read_from_clipboard().is_none());
 }
 
 #[gpui::test]
 fn the_clock_stops_when_the_payment_goes_away(cx: &mut TestAppContext) {
     let (checkout, cx) = open(cx, Some(600), None);
-    let renders = |cx: &mut VisualTestContext| checkout.read_with(cx, |checkout, _| checkout.renders);
+    let renders =
+        |cx: &mut VisualTestContext| checkout.read_with(cx, |checkout, _| checkout.renders);
     let wait = |cx: &mut VisualTestContext, seconds: u64| {
         cx.executor().advance_clock(Duration::from_secs(seconds));
         cx.run_until_parked();

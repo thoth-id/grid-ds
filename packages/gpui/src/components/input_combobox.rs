@@ -1,9 +1,12 @@
 use super::icon::Icon;
-use super::input::{InputEvent, InputState, Options, Variation, input_affixes, input_options, text_field};
+use super::input::{
+    InputEvent, InputState, Options, Variation, input_affixes, input_options, text_field,
+};
 use super::input_select::InputOption;
 use super::open::{Layer, OpenProps, open_api};
 use super::picker::{
-    ListItem, ListView, PickHandler, anchorage, empty_row, list, list_scroll, panel_box, popup_under,
+    ListItem, ListView, PickHandler, anchorage, empty_row, list, list_scroll, panel_box,
+    popup_under,
 };
 use crate::core::search;
 use crate::icon_name::IconName;
@@ -34,13 +37,15 @@ struct Model {
 impl Model {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let input = cx.new(|cx| InputState::new(window, cx));
-        let subscription = cx.subscribe_in(&input, window, |model: &mut Self, _, event, window, cx| {
-            match event {
+        let subscription = cx.subscribe_in(
+            &input,
+            window,
+            |model: &mut Self, _, event, window, cx| match event {
                 InputEvent::Change => model.typed(window, cx),
                 InputEvent::Blur => model.blur(window, cx),
                 _ => {}
-            }
-        });
+            },
+        );
 
         Self {
             input,
@@ -55,7 +60,8 @@ impl Model {
     }
 
     fn write(&self, text: SharedString, window: &mut Window, cx: &mut Context<Self>) {
-        self.input.update(cx, |input, cx| input.set_value(text, window, cx));
+        self.input
+            .update(cx, |input, cx| input.set_value(text, window, cx));
     }
 
     fn typed(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -219,7 +225,9 @@ impl RenderOnce for InputCombobox {
             .value
             .as_ref()
             .and_then(|value| self.items.iter().position(|item| item.value == *value));
-        let label = selected.map_or_else(SharedString::default, |index| self.items[index].label.clone());
+        let label = selected.map_or_else(SharedString::default, |index| {
+            self.items[index].label.clone()
+        });
         let first = model.read(cx).seen.is_none();
 
         model.update(cx, |model, cx| {
@@ -261,7 +269,10 @@ impl RenderOnce for InputCombobox {
         let panel = (layer.is_open(cx) && !frozen).then(|| {
             let active = model.read(cx).active.min(shown.len().saturating_sub(1));
             let body = if shown.is_empty() {
-                let empty = self.empty.clone().unwrap_or_else(|| cx.text(Text::ComboboxEmpty));
+                let empty = self
+                    .empty
+                    .clone()
+                    .unwrap_or_else(|| cx.text(Text::ComboboxEmpty));
 
                 empty_row(empty, cx)
             } else {
@@ -314,7 +325,9 @@ impl RenderOnce for InputCombobox {
                 )
             };
 
-            panel_box(&anchorage, &layer, cx).child(body).into_any_element()
+            panel_box(&anchorage, &layer, cx)
+                .child(body)
+                .into_any_element()
         });
 
         let colors = cx.theme().colors.clone();
@@ -341,7 +354,13 @@ impl RenderOnce for InputCombobox {
                 wrapper
                     .capture_key_down(move |event, window, cx| {
                         let used = keys.update(cx, |model, cx| {
-                            model.key(event.keystroke.key.as_str(), &key_shown, &key_items, window, cx)
+                            model.key(
+                                event.keystroke.key.as_str(),
+                                &key_shown,
+                                &key_items,
+                                window,
+                                cx,
+                            )
                         });
 
                         if used {

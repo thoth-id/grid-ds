@@ -3,9 +3,7 @@ use gpui::{
     IntoElement, ParentElement, Pixels, Point, Refineable, RenderOnce, Stateful,
     StatefulInteractiveElement, StyleRefinement, Styled, Window, canvas, deferred, div, point, px,
 };
-use gpui_base::{
-    Align, LayoutDirection, POPUP_PRIORITY, Placement, Positioner,
-};
+use gpui_base::{Align, LayoutDirection, POPUP_PRIORITY, Placement, Positioner};
 
 /// Distance kept between a panel and the window edge.
 const WINDOW_MARGIN: Pixels = px(8.0);
@@ -63,6 +61,7 @@ impl Popup {
     pub fn place(mut self, placement: Placement, align: Align) -> Self {
         self.placement = placement;
         self.align = align;
+
         self
     }
 
@@ -113,42 +112,52 @@ fn corner(
     };
 
     match (placement, align) {
-        (Placement::Bottom, Align::Start) => {
-            (Anchor::TopLeft, trigger.bottom_left() + point(px(0.0), offset))
-        }
-        (Placement::Bottom, Align::Center) => {
-            (Anchor::TopCenter, trigger.bottom_center() + point(px(0.0), offset))
-        }
-        (Placement::Bottom, Align::End) => {
-            (Anchor::TopRight, trigger.bottom_right() + point(px(0.0), offset))
-        }
+        (Placement::Bottom, Align::Start) => (
+            Anchor::TopLeft,
+            trigger.bottom_left() + point(px(0.0), offset),
+        ),
+        (Placement::Bottom, Align::Center) => (
+            Anchor::TopCenter,
+            trigger.bottom_center() + point(px(0.0), offset),
+        ),
+        (Placement::Bottom, Align::End) => (
+            Anchor::TopRight,
+            trigger.bottom_right() + point(px(0.0), offset),
+        ),
         (Placement::Top, Align::Start) => {
             (Anchor::BottomLeft, trigger.origin - point(px(0.0), offset))
         }
-        (Placement::Top, Align::Center) => {
-            (Anchor::BottomCenter, trigger.top_center() - point(px(0.0), offset))
-        }
-        (Placement::Top, Align::End) => {
-            (Anchor::BottomRight, trigger.top_right() - point(px(0.0), offset))
-        }
-        (Placement::Right, Align::Start) => {
-            (Anchor::TopLeft, trigger.top_right() + point(offset, px(0.0)))
-        }
-        (Placement::Right, Align::Center) => {
-            (Anchor::LeftCenter, trigger.right_center() + point(offset, px(0.0)))
-        }
-        (Placement::Right, Align::End) => {
-            (Anchor::BottomLeft, trigger.bottom_right() + point(offset, px(0.0)))
-        }
+        (Placement::Top, Align::Center) => (
+            Anchor::BottomCenter,
+            trigger.top_center() - point(px(0.0), offset),
+        ),
+        (Placement::Top, Align::End) => (
+            Anchor::BottomRight,
+            trigger.top_right() - point(px(0.0), offset),
+        ),
+        (Placement::Right, Align::Start) => (
+            Anchor::TopLeft,
+            trigger.top_right() + point(offset, px(0.0)),
+        ),
+        (Placement::Right, Align::Center) => (
+            Anchor::LeftCenter,
+            trigger.right_center() + point(offset, px(0.0)),
+        ),
+        (Placement::Right, Align::End) => (
+            Anchor::BottomLeft,
+            trigger.bottom_right() + point(offset, px(0.0)),
+        ),
         (Placement::Left, Align::Start) => {
             (Anchor::TopRight, trigger.origin - point(offset, px(0.0)))
         }
-        (Placement::Left, Align::Center) => {
-            (Anchor::RightCenter, trigger.left_center() - point(offset, px(0.0)))
-        }
-        (Placement::Left, Align::End) => {
-            (Anchor::BottomRight, trigger.bottom_left() - point(offset, px(0.0)))
-        }
+        (Placement::Left, Align::Center) => (
+            Anchor::RightCenter,
+            trigger.left_center() - point(offset, px(0.0)),
+        ),
+        (Placement::Left, Align::End) => (
+            Anchor::BottomRight,
+            trigger.bottom_left() - point(offset, px(0.0)),
+        ),
     }
 }
 

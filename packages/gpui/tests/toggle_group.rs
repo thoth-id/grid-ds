@@ -59,7 +59,9 @@ fn press(cx: &mut VisualTestContext, key: &'static str) {
 }
 
 fn value(view: &gpui::Entity<View>, cx: &mut VisualTestContext) -> Vec<String> {
-    view.read_with(cx, |view, _| view.value.iter().map(ToString::to_string).collect())
+    view.read_with(cx, |view, _| {
+        view.value.iter().map(ToString::to_string).collect()
+    })
 }
 
 fn click(cx: &mut VisualTestContext, x: f32) {
@@ -99,7 +101,11 @@ fn every_item_is_a_tab_stop_and_disabled_ones_are_skipped(cx: &mut TestAppContex
 
     cx.update(|window, cx| window.focus_next(cx));
     press(cx, "space");
-    assert_eq!(value(&view, cx), ["due", "paid"], "the disabled item was skipped");
+    assert_eq!(
+        value(&view, cx),
+        ["due", "paid"],
+        "the disabled item was skipped"
+    );
 
     click(cx, 150.0);
     assert_eq!(value(&view, cx), ["due", "paid"]);

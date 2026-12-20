@@ -254,7 +254,8 @@ impl RenderOnce for MenuPanel {
         let colors = theme.colors.clone();
         let density = theme.density;
         let active = nav.read(cx).active;
-        let shows_focus = self.focus.contains_focused(window, cx) && crate::shared::keyboard_focus(window, cx);
+        let shows_focus =
+            self.focus.contains_focused(window, cx) && crate::shared::keyboard_focus(window, cx);
         let on_dismiss = self.on_dismiss.clone();
 
         if let Some(blur) = self.on_blur.clone() {
@@ -265,96 +266,101 @@ impl RenderOnce for MenuPanel {
             });
         }
 
-        let rows = self.items.iter().enumerate().map(|(index, item)| match item.kind {
-            Kind::Separator => div()
-                .h(px(1.0))
-                .w_full()
-                .flex_none()
-                .bg(colors.line)
-                .into_any_element(),
-            Kind::Label => div()
-                .w_full()
-                .flex_none()
-                .pt(px(8.0))
-                .pb(px(4.0))
-                .px(density.control_padding())
-                .text_size(px(12.0))
-                .line_height(px(16.0))
-                .text_color(colors.ink_muted)
-                .child(item.label.clone())
-                .into_any_element(),
-            Kind::Action => {
-                let is_active = active == Some(index) && !item.disabled;
-                let text = match (item.disabled, item.tone) {
-                    (true, _) => colors.ink_subtle,
-                    (false, ActionTone::Danger) => colors.danger,
-                    (false, ActionTone::Neutral) => colors.ink,
-                };
-                let icon_color = match (item.disabled, item.tone) {
-                    (true, _) => colors.ink_subtle,
-                    (false, ActionTone::Danger) => colors.danger,
-                    (false, ActionTone::Neutral) => colors.ink_muted,
-                };
-                let items = self.items.clone();
-                let nav_hover = nav.clone();
-                let nav_click = nav.clone();
-                let on_dismiss = on_dismiss.clone();
-
-                div()
-                    .id((self.id.clone(), format!("item-{index}")))
-                    .role(Role::MenuItem)
-                    .aria_label(item.label.clone())
-                    .relative()
-                    .flex()
-                    .flex_none()
-                    .items_center()
-                    .gap(tokens::SPACE_2)
+        let rows = self
+            .items
+            .iter()
+            .enumerate()
+            .map(|(index, item)| match item.kind {
+                Kind::Separator => div()
+                    .h(px(1.0))
                     .w_full()
-                    .h(density.control_height())
+                    .flex_none()
+                    .bg(colors.line)
+                    .into_any_element(),
+                Kind::Label => div()
+                    .w_full()
+                    .flex_none()
+                    .pt(px(8.0))
+                    .pb(px(4.0))
                     .px(density.control_padding())
-                    .bg(if is_active {
-                        colors.surface_hover
-                    } else {
-                        colors.bg
-                    })
-                    .text_color(text)
-                    .text_size(density.text_size())
-                    .line_height(density.text_size())
-                    .whitespace_nowrap()
-                    .when(!item.disabled, |row| {
-                        row.cursor_pointer()
-                            .on_hover(move |hovered, _, cx| {
-                                if *hovered {
-                                    move_active(&nav_hover, Some(index), cx);
-                                }
-                            })
-                            .on_click(move |_, window, cx| {
-                                select(&nav_click, &items, index, &on_dismiss, window, cx)
-                            })
-                    })
-                    .when(item.disabled, |row| {
-                        row.cursor(gpui::CursorStyle::OperationNotAllowed)
-                    })
-                    .when_some(item.icon, |row, icon| {
-                        row.child(div().text_color(icon_color).child(Icon::new(icon)))
-                    })
-                    .child(div().flex_1().child(item.label.clone()))
-                    .when_some(item.shortcut.clone(), |row, shortcut| {
-                        row.child(div().ml(self.shortcut_gap).child(Shortcut::new(shortcut)))
-                    })
-                    .when(is_active && shows_focus, |row| {
-                        row.child(
-                            div()
-                                .absolute()
-                                .inset_0()
-                                .border_2()
-                                .border_color(colors.focus),
-                        )
-                    })
-                    .a11y_disabled(item.disabled)
-                    .into_any_element()
-            }
-        }).collect::<Vec<_>>();
+                    .text_size(px(12.0))
+                    .line_height(px(16.0))
+                    .text_color(colors.ink_muted)
+                    .child(item.label.clone())
+                    .into_any_element(),
+                Kind::Action => {
+                    let is_active = active == Some(index) && !item.disabled;
+                    let text = match (item.disabled, item.tone) {
+                        (true, _) => colors.ink_subtle,
+                        (false, ActionTone::Danger) => colors.danger,
+                        (false, ActionTone::Neutral) => colors.ink,
+                    };
+                    let icon_color = match (item.disabled, item.tone) {
+                        (true, _) => colors.ink_subtle,
+                        (false, ActionTone::Danger) => colors.danger,
+                        (false, ActionTone::Neutral) => colors.ink_muted,
+                    };
+                    let items = self.items.clone();
+                    let nav_hover = nav.clone();
+                    let nav_click = nav.clone();
+                    let on_dismiss = on_dismiss.clone();
+
+                    div()
+                        .id((self.id.clone(), format!("item-{index}")))
+                        .role(Role::MenuItem)
+                        .aria_label(item.label.clone())
+                        .relative()
+                        .flex()
+                        .flex_none()
+                        .items_center()
+                        .gap(tokens::SPACE_2)
+                        .w_full()
+                        .h(density.control_height())
+                        .px(density.control_padding())
+                        .bg(if is_active {
+                            colors.surface_hover
+                        } else {
+                            colors.bg
+                        })
+                        .text_color(text)
+                        .text_size(density.text_size())
+                        .line_height(density.text_size())
+                        .whitespace_nowrap()
+                        .when(!item.disabled, |row| {
+                            row.cursor_pointer()
+                                .on_hover(move |hovered, _, cx| {
+                                    if *hovered {
+                                        move_active(&nav_hover, Some(index), cx);
+                                    }
+                                })
+                                .on_click(move |_, window, cx| {
+                                    select(&nav_click, &items, index, &on_dismiss, window, cx)
+                                })
+                        })
+                        .when(item.disabled, |row| {
+                            row.cursor(gpui::CursorStyle::OperationNotAllowed)
+                        })
+                        .when_some(item.icon, |row, icon| {
+                            row.child(div().text_color(icon_color).child(Icon::new(icon)))
+                        })
+                        .child(div().flex_1().child(item.label.clone()))
+                        .when_some(item.shortcut.clone(), |row, shortcut| {
+                            row.child(div().ml(self.shortcut_gap).child(Shortcut::new(shortcut)))
+                        })
+                        .when(is_active && shows_focus, |row| {
+                            row.child(
+                                div()
+                                    .absolute()
+                                    .inset_0()
+                                    .border_2()
+                                    .border_color(colors.focus),
+                            )
+                        })
+                        .a11y_disabled(item.disabled)
+                        .into_any_element()
+                }
+            })
+            .collect::<Vec<_>>();
 
         let items = self.items.clone();
         let key_nav = nav.clone();
@@ -375,10 +381,7 @@ impl RenderOnce for MenuPanel {
             .text_size(density.text_size())
             .on_key_down(move |event, window, cx| {
                 let keystroke = &event.keystroke;
-                let active = key_nav
-                    .read(cx)
-                    .active
-                    .filter(|&index| index < items.len());
+                let active = key_nav.read(cx).active.filter(|&index| index < items.len());
                 let target = match keystroke.key.as_str() {
                     "down" => Some(step(&items, active, true)),
                     "up" => Some(step(&items, active, false)),
@@ -416,7 +419,9 @@ impl RenderOnce for MenuPanel {
                 let typed = keystroke.key_char.as_deref().filter(|text| {
                     !keystroke.modifiers.control
                         && !keystroke.modifiers.platform
-                        && text.chars().all(|ch| !ch.is_whitespace() && !ch.is_control())
+                        && text
+                            .chars()
+                            .all(|ch| !ch.is_whitespace() && !ch.is_control())
                 });
 
                 if let Some(text) = typed {

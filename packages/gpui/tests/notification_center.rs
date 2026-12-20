@@ -1,6 +1,6 @@
 use gpui::{
-    Context, IntoElement, KeyDownEvent, KeyUpEvent, Keystroke, Render, SharedString, TestAppContext,
-    VisualTestContext, Window, div, prelude::*, px,
+    Context, IntoElement, KeyDownEvent, KeyUpEvent, Keystroke, Render, SharedString,
+    TestAppContext, VisualTestContext, Window, div, prelude::*, px,
 };
 use grid_gpui::{
     Appearance, Density, NotificationCenter, NotificationFilter, NotificationItem, OpenHandle,
@@ -48,7 +48,9 @@ impl Render for View {
                 .on_unread(move |id: &SharedString, _, _| {
                     unread.unread.borrow_mut().push(id.to_string())
                 })
-                .on_select(move |item, _, _| select.selected.borrow_mut().push(item.id().to_string())),
+                .on_select(move |item, _, _| {
+                    select.selected.borrow_mut().push(item.id().to_string())
+                }),
         )
     }
 }
@@ -114,7 +116,10 @@ fn opening_puts_focus_on_the_first_item_and_right_reaches_its_mark_button(cx: &m
     press(cx, "right");
     press(cx, "enter");
     assert_eq!(*seen.read.borrow(), ["1"]);
-    assert!(seen.selected.borrow().is_empty(), "the button does not select the item");
+    assert!(
+        seen.selected.borrow().is_empty(),
+        "the button does not select the item"
+    );
 
     press(cx, "left");
     press(cx, "down");
@@ -158,7 +163,11 @@ fn the_unread_filter_hides_read_items(cx: &mut TestAppContext) {
 
     press(cx, "end");
     press(cx, "enter");
-    assert_eq!(*seen.selected.borrow(), ["2"], "the last item in view is the last unread one");
+    assert_eq!(
+        *seen.selected.borrow(),
+        ["2"],
+        "the last item in view is the last unread one"
+    );
 }
 
 #[gpui::test]

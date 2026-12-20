@@ -5,8 +5,8 @@ use super::schedule_event::{ScheduleChange, ScheduleEvent, ScheduleSlot};
 use super::sortable::{drag_scroll, follow, scroll_by};
 use crate::core::dates::{Date, Time};
 use crate::core::schedule::{
-    Arrow, DateTime, Hours, MIN_SPAN, Span, WorkHours, arrow_target, format_day_short,
-    format_span, format_time, layout, off_ranges, segments,
+    Arrow, DateTime, Hours, MIN_SPAN, Span, WorkHours, arrow_target, format_day_short, format_span,
+    format_time, layout, off_ranges, segments,
 };
 use crate::density::Density;
 use crate::shared::{scrollbar, tabular};
@@ -181,7 +181,11 @@ macro_rules! grid_options {
         /// Replaces the content of an event block.
         pub fn render_event(
             mut self,
-            render: impl Fn(&$crate::ScheduleEvent, &mut gpui::Window, &mut gpui::App) -> gpui::AnyElement
+            render: impl Fn(
+                &$crate::ScheduleEvent,
+                &mut gpui::Window,
+                &mut gpui::App,
+            ) -> gpui::AnyElement
             + 'static,
         ) -> Self {
             self.options.render_event = Some(std::rc::Rc::new(render));
@@ -224,16 +228,35 @@ pub(crate) use grid_options;
 /// What a pointer press became: creating over empty slots, moving an event, or resizing its end.
 #[derive(Clone)]
 enum Gesture {
-    Create { column: usize, anchor: i32 },
-    Move { id: SharedString, grab: f32, minutes: i32, resource: Option<SharedString> },
-    Resize { id: SharedString, column: usize, start: DateTime, resource: Option<SharedString> },
+    Create {
+        column: usize,
+        anchor: i32,
+    },
+    Move {
+        id: SharedString,
+        grab: f32,
+        minutes: i32,
+        resource: Option<SharedString>,
+    },
+    Resize {
+        id: SharedString,
+        column: usize,
+        start: DateTime,
+        resource: Option<SharedString>,
+    },
 }
 
 /// What the drag would do if it ended now.
 #[derive(Clone)]
 enum Preview {
-    Create { column: usize, range: Range<i32> },
-    Change { id: SharedString, change: ScheduleChange },
+    Create {
+        column: usize,
+        range: Range<i32>,
+    },
+    Change {
+        id: SharedString,
+        change: ScheduleChange,
+    },
 }
 
 #[derive(Clone)]
@@ -256,7 +279,10 @@ impl Geometry {
     fn minute_at(&self, column: usize, y: Pixels) -> Option<f32> {
         let bounds = self.bounds.get(column)?;
 
-        Some(self.hours.minute_at(f32::from((y - bounds.top()) / bounds.size.height)))
+        Some(
+            self.hours
+                .minute_at(f32::from((y - bounds.top()) / bounds.size.height)),
+        )
     }
 
     fn nearest_column(&self, x: Pixels) -> usize {
@@ -284,9 +310,18 @@ impl Geometry {
             Gesture::Create { column, anchor } => {
                 let current = hours.floor(self.minute_at(*column, at.y)?);
 
-                Some(Preview::Create { column: *column, range: hours.created(*anchor, current) })
+                Some(Preview::Create {
+                    column: *column,
+                    range: hours.created(*anchor, current),
+                })
             }
-            Gesture::Move { id, grab, minutes, resource, .. } => {
+            Gesture::Move {
+                id,
+                grab,
+                minutes,
+                resource,
+                ..
+            } => {
                 let target = self.nearest_column(at.x);
                 let (date, column_resource) = self.columns.get(target)?;
                 let start = hours.moved_start(self.minute_at(target, at.y)?, *grab);
@@ -301,7 +336,12 @@ impl Geometry {
                     },
                 })
             }
-            Gesture::Resize { id, column, start, resource } => {
+            Gesture::Resize {
+                id,
+                column,
+                start,
+                resource,
+            } => {
                 let date = self.columns.get(*column)?.0;
                 let end = hours.resized_end(start.minute_of(date), self.minute_at(*column, at.y)?);
 
@@ -366,7 +406,13 @@ pub(crate) fn day_head(date: Date, today: bool, language: Language, cx: &App) ->
                 .font_features(tabular())
                 .child(date.day.to_string())
                 .when(today, |number| {
-                    number.child(div().absolute().inset_0().border_1().border_color(colors.ink))
+                    number.child(
+                        div()
+                            .absolute()
+                            .inset_0()
+                            .border_1()
+                            .border_color(colors.ink),
+                    )
                 }),
         )
         .into_any_element()
@@ -391,7 +437,12 @@ fn density_scale(density: Density) -> f32 {
 
 impl RenderOnce for ScheduleGrid {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let Self { cols, id, label, options } = self;
+        let Self {
+            cols,
+            id,
+            label,
+            options,
+        } = self;
         let GridOptions {
             all_day_row,
             end_hour,
@@ -430,16 +481,27 @@ impl RenderOnce for ScheduleGrid {
             .clone();
         let state = window.use_keyed_state((id.clone(), "state"), cx, |_, _| State::default());
         let events = Rc::new(events);
-        let column_info: Rc<Vec<(Date, Option<SharedString>)>> =
-            Rc::new(cols.iter().map(|col| (col.date, col.resource.clone())).collect());
+        let column_info: Rc<Vec<(Date, Option<SharedString>)>> = Rc::new(
+            cols.iter()
+                .map(|col| (col.date, col.resource.clone()))
+                .collect(),
+        );
 
         let mut spans: Vec<Span> = events.iter().map(ScheduleEvent::span).collect();
-        let mut resources: Vec<Option<SharedString>> =
-            events.iter().map(|event| event.resource_id.clone()).collect();
-        let dragging_id = state.read(cx).drag.as_ref().and_then(|drag| match &drag.preview {
-            Some(Preview::Change { id, change }) if drag.started => Some((id.clone(), change.clone())),
-            _ => None,
-        });
+        let mut resources: Vec<Option<SharedString>> = events
+            .iter()
+            .map(|event| event.resource_id.clone())
+            .collect();
+        let dragging_id = state
+            .read(cx)
+            .drag
+            .as_ref()
+            .and_then(|drag| match &drag.preview {
+                Some(Preview::Change { id, change }) if drag.started => {
+                    Some((id.clone(), change.clone()))
+                }
+                _ => None,
+            });
 
         if let Some((moved, change)) = &dragging_id
             && let Some(index) = events.iter().position(|event| &event.id == moved)
@@ -448,26 +510,37 @@ impl RenderOnce for ScheduleGrid {
             resources[index] = change.resource_id.clone();
         }
 
-        let in_column = |index: usize, col: &Col| {
-            col.resource.is_none() || resources[index] == col.resource
-        };
+        let in_column =
+            |index: usize, col: &Col| col.resource.is_none() || resources[index] == col.resource;
         let mut columns_data = Vec::with_capacity(cols.len());
 
         for col in &cols {
-            let mut found = segments(&spans, |index| in_column(index, col), col.date, &hours.range);
+            let mut found = segments(
+                &spans,
+                |index| in_column(index, col),
+                col.date,
+                &hours.range,
+            );
 
             layout(&mut found);
 
             let mut all_day: Vec<usize> = (0..spans.len())
-                .filter(|&index| spans[index].all_day && spans[index].on(col.date) && in_column(index, col))
+                .filter(|&index| {
+                    spans[index].all_day && spans[index].on(col.date) && in_column(index, col)
+                })
                 .collect();
 
             all_day.sort_by(|&a, &b| spans[a].order(&spans[b]));
             columns_data.push((found, all_day, off_ranges(col.date, &work, &hours.range)));
         }
 
-        let has_all_day = all_day_row || columns_data.iter().any(|(_, all_day, _)| !all_day.is_empty());
-        let key_of = |index: usize, col: &Col| -> SharedString { format!("{}@{}", events[index].id, col.key).into() };
+        let has_all_day = all_day_row
+            || columns_data
+                .iter()
+                .any(|(_, all_day, _)| !all_day.is_empty());
+        let key_of = |index: usize, col: &Col| -> SharedString {
+            format!("{}@{}", events[index].id, col.key).into()
+        };
         let nav = {
             let mut nav = Nav::default();
 
@@ -476,7 +549,8 @@ impl RenderOnce for ScheduleGrid {
 
                 timed.sort_by_key(|seg| (seg.start, seg.end));
 
-                let mut keys: Vec<SharedString> = all_day.iter().map(|&index| key_of(index, col)).collect();
+                let mut keys: Vec<SharedString> =
+                    all_day.iter().map(|&index| key_of(index, col)).collect();
                 let mut starts = vec![-1; all_day.len()];
 
                 keys.extend(timed.iter().map(|seg| key_of(seg.index, col)));
@@ -544,7 +618,8 @@ impl RenderOnce for ScheduleGrid {
 
         let measured = state.read(cx).columns.clone();
         let geometry = {
-            let (measured, column_info, hours) = (measured.clone(), column_info.clone(), hours.clone());
+            let (measured, column_info, hours) =
+                (measured.clone(), column_info.clone(), hours.clone());
 
             move || Geometry {
                 bounds: measured.borrow().clone(),
@@ -559,7 +634,13 @@ impl RenderOnce for ScheduleGrid {
             Rc::new(move |gesture, at, _, cx| {
                 state.update(cx, |state, cx| {
                     state.message = None;
-                    state.drag = Some(Drag { gesture, press: at, at, started: false, preview: None });
+                    state.drag = Some(Drag {
+                        gesture,
+                        press: at,
+                        at,
+                        started: false,
+                        preview: None,
+                    });
                     cx.notify();
                 });
             })
@@ -585,10 +666,17 @@ impl RenderOnce for ScheduleGrid {
                 }
 
                 if !drag.started {
-                    if let (Gesture::Create { column, anchor }, Some(handler)) = (&drag.gesture, &on_slot_click) {
+                    if let (Gesture::Create { column, anchor }, Some(handler)) =
+                        (&drag.gesture, &on_slot_click)
+                    {
                         let (date, resource) = &column_info[*column];
 
-                        handler(&DateTime::on_day(*date, *anchor), resource.as_ref(), window, cx);
+                        handler(
+                            &DateTime::on_day(*date, *anchor),
+                            resource.as_ref(),
+                            window,
+                            cx,
+                        );
                     }
 
                     return;
@@ -616,7 +704,8 @@ impl RenderOnce for ScheduleGrid {
 
         let tracker = {
             let (moving, framing) = (state.clone(), state.clone());
-            let (finish_up, geometry_move, geometry_frame) = (finish.clone(), geometry.clone(), geometry.clone());
+            let (finish_up, geometry_move, geometry_frame) =
+                (finish.clone(), geometry.clone(), geometry.clone());
             let (vertical, horizontal) = {
                 let state = state.read(cx);
 
@@ -655,7 +744,10 @@ impl RenderOnce for ScheduleGrid {
                 },
                 move |_, window, cx| finish_up(window, cx),
                 Some(Rc::new(move |_, cx| {
-                    let Some(Drag { at, started: true, .. }) = framing.read(cx).drag.clone() else {
+                    let Some(Drag {
+                        at, started: true, ..
+                    }) = framing.read(cx).drag.clone()
+                    else {
                         return;
                     };
                     let mut delta = drag_scroll(at, horizontal.bounds(), true);
@@ -681,17 +773,25 @@ impl RenderOnce for ScheduleGrid {
             )
         };
 
-        let create_ghost = state.read(cx).drag.as_ref().and_then(|drag| match &drag.preview {
-            Some(Preview::Create { column, range }) if drag.started => Some((*column, range.clone())),
-            _ => None,
-        });
+        let create_ghost = state
+            .read(cx)
+            .drag
+            .as_ref()
+            .and_then(|drag| match &drag.preview {
+                Some(Preview::Create { column, range }) if drag.started => {
+                    Some((*column, range.clone()))
+                }
+                _ => None,
+            });
 
         let mut head_cells = Vec::new();
         let mut body_columns = Vec::new();
         let mut all_day_cells = Vec::new();
         let mut cols = cols;
 
-        for (column_index, (col, (found, all_day, off))) in cols.iter_mut().zip(columns_data).enumerate() {
+        for (column_index, (col, (found, all_day, off))) in
+            cols.iter_mut().zip(columns_data).enumerate()
+        {
             head_cells.push(
                 div()
                     .id((id.clone(), format!("colhead-{}", col.key)))
@@ -716,32 +816,53 @@ impl RenderOnce for ScheduleGrid {
                     let event = &events[index];
                     let key = key_of(index, col);
                     let focus = window
-                        .use_keyed_state((id.clone(), format!("focus-{key}")), cx, |_, cx| cx.focus_handle())
+                        .use_keyed_state((id.clone(), format!("focus-{key}")), cx, |_, cx| {
+                            cx.focus_handle()
+                        })
                         .read(cx)
                         .clone();
                     let is_active = active.as_ref() == Some(&key);
                     let mut content = event_chip(event, &spans[index], language, false, cx);
 
                     content.time = None;
-                    handles.borrow_mut().insert(key.clone(), (event.id.clone(), focus.clone()));
+                    handles
+                        .borrow_mut()
+                        .insert(key.clone(), (event.id.clone(), focus.clone()));
 
-                    if state.read(cx).message.as_ref().is_some_and(|(owner, _)| *owner == event.id) {
-                        content.label = state.read(cx).message.clone().map(|(_, text)| text).unwrap_or_default();
+                    if state
+                        .read(cx)
+                        .message
+                        .as_ref()
+                        .is_some_and(|(owner, _)| *owner == event.id)
+                    {
+                        content.label = state
+                            .read(cx)
+                            .message
+                            .clone()
+                            .map(|(_, text)| text)
+                            .unwrap_or_default();
                     }
 
                     let (select, owned) = (on_select.clone(), event.clone());
                     let (nav, handles, key_for_nav) = (nav.clone(), handles.clone(), key.clone());
 
-                    chip((id.clone(), format!("event-{key}")), content, &focus, is_active, window, cx)
-                        .on_click(move |_, window, cx| {
-                            if let Some(select) = &select {
-                                select(&owned, window, cx);
-                            }
-                        })
-                        .on_key_down(move |event, window, cx| {
-                            walk(event, &key_for_nav, &nav, &handles, window, cx);
-                        })
-                        .into_any_element()
+                    chip(
+                        (id.clone(), format!("event-{key}")),
+                        content,
+                        &focus,
+                        is_active,
+                        window,
+                        cx,
+                    )
+                    .on_click(move |_, window, cx| {
+                        if let Some(select) = &select {
+                            select(&owned, window, cx);
+                        }
+                    })
+                    .on_key_down(move |event, window, cx| {
+                        walk(event, &key_for_nav, &nav, &handles, window, cx);
+                    })
+                    .into_any_element()
                 })
                 .collect();
 
@@ -807,7 +928,11 @@ impl RenderOnce for ScheduleGrid {
                         .right_0()
                         .top(top_of(minute))
                         .h(px(1.0))
-                        .bg(if is_hour { colors.line } else { colors.line.opacity(0.5) })
+                        .bg(if is_hour {
+                            colors.line
+                        } else {
+                            colors.line.opacity(0.5)
+                        })
                         .into_any_element(),
                 );
             }
@@ -815,7 +940,9 @@ impl RenderOnce for ScheduleGrid {
             let mut ordered: Vec<_> = found.iter().collect();
 
             ordered.sort_by_key(|seg| {
-                dragging_id.as_ref().is_some_and(|(moved, _)| *moved == events[seg.index].id)
+                dragging_id
+                    .as_ref()
+                    .is_some_and(|(moved, _)| *moved == events[seg.index].id)
             });
 
             for seg in ordered {
@@ -824,15 +951,22 @@ impl RenderOnce for ScheduleGrid {
                 let span = &spans[index];
                 let key = key_of(index, col);
                 let focus = window
-                    .use_keyed_state((id.clone(), format!("focus-{key}")), cx, |_, cx| cx.focus_handle())
+                    .use_keyed_state((id.clone(), format!("focus-{key}")), cx, |_, cx| {
+                        cx.focus_handle()
+                    })
                     .read(cx)
                     .clone();
 
-                handles.borrow_mut().insert(key.clone(), (event.id.clone(), focus.clone()));
+                handles
+                    .borrow_mut()
+                    .insert(key.clone(), (event.id.clone(), focus.clone()));
 
-                let is_dragging = dragging_id.as_ref().is_some_and(|(moved, _)| *moved == event.id);
+                let is_dragging = dragging_id
+                    .as_ref()
+                    .is_some_and(|(moved, _)| *moved == event.id);
                 let is_active = active.as_ref() == Some(&key);
-                let shows_focus = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
+                let shows_focus =
+                    focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
                 let minutes = seg.end - seg.start;
                 let (is_short, is_tall) = (minutes <= 30, minutes >= 60);
                 let time = format_span(span, language);
@@ -844,18 +978,37 @@ impl RenderOnce for ScheduleGrid {
                     .filter(|(owner, _)| *owner == event.id)
                     .map(|(_, text)| text);
                 let aria = announced.unwrap_or_else(|| {
-                    [Some(event.title.to_string()), Some(time.clone()), status.as_ref().map(ToString::to_string)]
-                        .into_iter()
-                        .flatten()
-                        .filter(|part| !part.is_empty())
-                        .collect::<Vec<_>>()
-                        .join(", ")
-                        .into()
+                    [
+                        Some(event.title.to_string()),
+                        Some(time.clone()),
+                        status.as_ref().map(ToString::to_string),
+                    ]
+                    .into_iter()
+                    .flatten()
+                    .filter(|part| !part.is_empty())
+                    .collect::<Vec<_>>()
+                    .join(", ")
+                    .into()
                 });
                 let (fill, border, text, icon_color) = match event.tone {
-                    Tone::Warning => (colors.warning_bg, colors.warning, colors.ink, colors.warning),
-                    Tone::Danger => (colors.danger_bg, colors.danger, colors.danger, colors.danger),
-                    _ => (colors.surface_hover, colors.line_strong, colors.ink, colors.ink),
+                    Tone::Warning => (
+                        colors.warning_bg,
+                        colors.warning,
+                        colors.ink,
+                        colors.warning,
+                    ),
+                    Tone::Danger => (
+                        colors.danger_bg,
+                        colors.danger,
+                        colors.danger,
+                        colors.danger,
+                    ),
+                    _ => (
+                        colors.surface_hover,
+                        colors.line_strong,
+                        colors.ink,
+                        colors.ink,
+                    ),
                 };
                 let is_neutral = !matches!(event.tone, Tone::Warning | Tone::Danger);
                 let hover = colors.surface_pressed;
@@ -866,7 +1019,9 @@ impl RenderOnce for ScheduleGrid {
                         .flex()
                         .min_w_0()
                         .when(!is_short, |content| content.flex_col())
-                        .when(is_short, |content| content.flex_1().items_center().gap(tokens::SPACE_2))
+                        .when(is_short, |content| {
+                            content.flex_1().items_center().gap(tokens::SPACE_2)
+                        })
                         .child(
                             div()
                                 .flex()
@@ -889,7 +1044,9 @@ impl RenderOnce for ScheduleGrid {
                                         .text_ellipsis()
                                         .whitespace_nowrap()
                                         .font_weight(FontWeight::SEMIBOLD)
-                                        .when(event.tone == Tone::Danger, |title| title.line_through())
+                                        .when(event.tone == Tone::Danger, |title| {
+                                            title.line_through()
+                                        })
                                         .child(event.title.clone()),
                                 ),
                         )
@@ -900,7 +1057,11 @@ impl RenderOnce for ScheduleGrid {
                                 .text_ellipsis()
                                 .whitespace_nowrap()
                                 .when(is_short, |time| time.flex_1())
-                                .text_color(if event.tone == Tone::Danger { text } else { colors.ink_muted })
+                                .text_color(if event.tone == Tone::Danger {
+                                    text
+                                } else {
+                                    colors.ink_muted
+                                })
                                 .font_family(tokens::FONT_MONO)
                                 .font_features(tabular())
                                 .text_size(px(11.0))
@@ -922,12 +1083,16 @@ impl RenderOnce for ScheduleGrid {
                 };
 
                 let press = {
-                    let (state, start_drag, measured) = (state.clone(), start_drag.clone(), measured.clone());
+                    let (state, start_drag, measured) =
+                        (state.clone(), start_drag.clone(), measured.clone());
                     let (id, resource) = (event.id.clone(), resources[index].clone());
                     let (start, minutes_long) = (span.start, span.minutes().max(MIN_SPAN));
                     let (date, hours) = (col.date, hours.clone());
 
-                    move |event: &MouseDownEvent, window: &mut Window, cx: &mut App, resize: bool| {
+                    move |event: &MouseDownEvent,
+                          window: &mut Window,
+                          cx: &mut App,
+                          resize: bool| {
                         cx.stop_propagation();
                         state.update(cx, |state, _| state.dragged = false);
 
@@ -938,9 +1103,16 @@ impl RenderOnce for ScheduleGrid {
                         let Some(bounds) = measured.borrow().get(column_index).copied() else {
                             return;
                         };
-                        let raw = hours.minute_at(f32::from((event.position.y - bounds.top()) / bounds.size.height));
+                        let raw = hours.minute_at(f32::from(
+                            (event.position.y - bounds.top()) / bounds.size.height,
+                        ));
                         let gesture = if resize {
-                            Gesture::Resize { id: id.clone(), column: column_index, start, resource: resource.clone() }
+                            Gesture::Resize {
+                                id: id.clone(),
+                                column: column_index,
+                                start,
+                                resource: resource.clone(),
+                            }
                         } else {
                             Gesture::Move {
                                 id: id.clone(),
@@ -955,13 +1127,15 @@ impl RenderOnce for ScheduleGrid {
                 };
                 let press_resize = press.clone();
                 let (select, owned) = (on_select.clone(), event.clone());
-                let (state_click, nav_keys, nav_handles) = (state.clone(), nav.clone(), handles.clone());
+                let (state_click, nav_keys, nav_handles) =
+                    (state.clone(), nav.clone(), handles.clone());
                 let key_for_nav = key.clone();
                 let nudge = {
                     let (commit, event_id) = (commit.clone(), event.id.clone());
                     let (hours, date, column_info) = (hours.clone(), col.date, column_info.clone());
                     let (event_start, event_end) = (span.start, span.end);
-                    let (resource, duration) = (resources[index].clone(), span.minutes().max(MIN_SPAN));
+                    let (resource, duration) =
+                        (resources[index].clone(), span.minutes().max(MIN_SPAN));
 
                     move |arrow: Arrow, shift: bool, window: &mut Window, cx: &mut App| {
                         let start = event_start.minute_of(date);
@@ -1030,10 +1204,15 @@ impl RenderOnce for ScheduleGrid {
                     .text_size(size - px(1.0))
                     .line_height(px(16.0))
                     .cursor_pointer()
-                    .when(is_neutral, |block| block.hover(move |style| style.bg(hover)))
-                    .on_mouse_down(MouseButton::Left, move |event, window, cx| press(event, window, cx, false))
+                    .when(is_neutral, |block| {
+                        block.hover(move |style| style.bg(hover))
+                    })
+                    .on_mouse_down(MouseButton::Left, move |event, window, cx| {
+                        press(event, window, cx, false)
+                    })
                     .on_click(move |_, window, cx| {
-                        let suppressed = state_click.update(cx, |state, _| std::mem::take(&mut state.dragged));
+                        let suppressed =
+                            state_click.update(cx, |state, _| std::mem::take(&mut state.dragged));
 
                         if let (false, Some(select)) = (suppressed, &select) {
                             select(&owned, window, cx);
@@ -1077,15 +1256,30 @@ impl RenderOnce for ScheduleGrid {
                 if is_dragging {
                     block = block
                         .shadow(tokens::shadow_pop(cx.theme().appearance))
-                        .child(div().absolute().inset_0().border_2().border_color(colors.ink));
+                        .child(
+                            div()
+                                .absolute()
+                                .inset_0()
+                                .border_2()
+                                .border_color(colors.ink),
+                        );
                 } else if shows_focus {
-                    block = block.child(div().absolute().inset_0().border_2().border_color(colors.focus));
+                    block = block.child(
+                        div()
+                            .absolute()
+                            .inset_0()
+                            .border_2()
+                            .border_color(colors.focus),
+                    );
                 }
 
                 layers.push(block.into_any_element());
             }
 
-            if let Some((_, range)) = create_ghost.as_ref().filter(|(ghost, _)| *ghost == column_index) {
+            if let Some((_, range)) = create_ghost
+                .as_ref()
+                .filter(|(ghost, _)| *ghost == column_index)
+            {
                 let (start, end) = (
                     format_time(time_of(range.start), language),
                     format_time(time_of(range.end), language),
@@ -1115,7 +1309,9 @@ impl RenderOnce for ScheduleGrid {
 
             let now_minute = (now.date == col.date).then(|| now.minute_of(col.date));
 
-            if let Some(minute) = now_minute.filter(|minute| hours.range.contains(minute) || *minute == hours.range.end) {
+            if let Some(minute) = now_minute
+                .filter(|minute| hours.range.contains(minute) || *minute == hours.range.end)
+            {
                 layers.push(
                     div()
                         .absolute()
@@ -1124,13 +1320,24 @@ impl RenderOnce for ScheduleGrid {
                         .top(top_of(minute))
                         .h(px(1.0))
                         .bg(colors.ink)
-                        .child(div().absolute().top(px(-3.0)).left(px(-1.0)).size(px(7.0)).bg(colors.ink))
+                        .child(
+                            div()
+                                .absolute()
+                                .top(px(-3.0))
+                                .left(px(-1.0))
+                                .size(px(7.0))
+                                .bg(colors.ink),
+                        )
                         .into_any_element(),
                 );
             }
 
-            let (press_state, root, hours_for_press, measured_for_press) =
-                (start_drag.clone(), root_focus.clone(), hours.clone(), measured.clone());
+            let (press_state, root, hours_for_press, measured_for_press) = (
+                start_drag.clone(),
+                root_focus.clone(),
+                hours.clone(),
+                measured.clone(),
+            );
 
             body_columns.push(
                 div()
@@ -1145,15 +1352,26 @@ impl RenderOnce for ScheduleGrid {
                     .border_color(colors.line)
                     .when(can_edit, |column| {
                         column.on_mouse_down(MouseButton::Left, move |event, window, cx| {
-                            let Some(bounds) = measured_for_press.borrow().get(column_index).copied() else {
+                            let Some(bounds) =
+                                measured_for_press.borrow().get(column_index).copied()
+                            else {
                                 return;
                             };
-                            let raw = hours_for_press
-                                .minute_at(f32::from((event.position.y - bounds.top()) / bounds.size.height));
+                            let raw = hours_for_press.minute_at(f32::from(
+                                (event.position.y - bounds.top()) / bounds.size.height,
+                            ));
                             let anchor = hours_for_press.floor(raw);
 
                             root.focus(window, cx);
-                            press_state(Gesture::Create { column: column_index, anchor }, event.position, window, cx);
+                            press_state(
+                                Gesture::Create {
+                                    column: column_index,
+                                    anchor,
+                                },
+                                event.position,
+                                window,
+                                cx,
+                            );
                         })
                     })
                     .children(layers),
@@ -1193,7 +1411,13 @@ impl RenderOnce for ScheduleGrid {
             .w(GUTTER)
             .h(column_height)
             .children(gutter_hours.map(|(hour, minute)| {
-                let label = format_time(Time { hour: hour as u8, minute: 0 }, language);
+                let label = format_time(
+                    Time {
+                        hour: hour as u8,
+                        minute: 0,
+                    },
+                    language,
+                );
 
                 div()
                     .absolute()
@@ -1250,7 +1474,10 @@ impl RenderOnce for ScheduleGrid {
             .flex()
             .flex_col()
             .when(height.is_some(), |body| {
-                body.flex_shrink(1.0).min_h_0().overflow_y_scroll().track_scroll(&vertical)
+                body.flex_shrink(1.0)
+                    .min_h_0()
+                    .overflow_y_scroll()
+                    .track_scroll(&vertical)
             })
             .children(all_day_row_element)
             .child(
@@ -1325,14 +1552,24 @@ impl RenderOnce for ScheduleGrid {
                             .child(body),
                     ),
             )
-            .when(scrolls, |root| root.child(scrollbar(&vertical, ScrollbarAxis::Vertical, cx)))
+            .when(scrolls, |root| {
+                root.child(scrollbar(&vertical, ScrollbarAxis::Vertical, cx))
+            })
             .child(scrollbar(&horizontal, ScrollbarAxis::Horizontal, cx))
             .child(tracker)
     }
 }
 
 fn time_of(minutes: i32) -> Time {
-    DateTime::on_day(Date { year: 2000, month: 1, day: 1 }, minutes).time
+    DateTime::on_day(
+        Date {
+            year: 2000,
+            month: 1,
+            day: 1,
+        },
+        minutes,
+    )
+    .time
 }
 
 /// Moves focus with the arrow keys from the event `key` to its neighbour in time or in the next column.
@@ -1348,7 +1585,9 @@ fn walk(
         return;
     };
     let position = nav.keys.iter().enumerate().find_map(|(column, keys)| {
-        keys.iter().position(|known| known == key).map(|index| (column, index))
+        keys.iter()
+            .position(|known| known == key)
+            .map(|index| (column, index))
     });
     let Some((column, index)) = position else {
         return;

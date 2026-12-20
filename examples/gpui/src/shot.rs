@@ -29,7 +29,13 @@ impl Render for Stage {
 }
 
 /// With `framed`, the picture is the whole gallery window and not only the page.
-pub fn take(path: &str, page: &'static Page, theme: Theme, framed: bool, steps: &str) -> Result<()> {
+pub fn take(
+    path: &str,
+    page: &'static Page,
+    theme: Theme,
+    framed: bool,
+    steps: &str,
+) -> Result<()> {
     let text_system = gpui_platform::current_platform(true).text_system();
     let mut cx = HeadlessAppContext::with_platform(text_system, Arc::new(()), || {
         gpui_platform::current_headless_renderer()
@@ -51,7 +57,11 @@ pub fn take(path: &str, page: &'static Page, theme: Theme, framed: bool, steps: 
     cx.update_window(window.into(), |_, window, _| window.activate_window())?;
     cx.run_until_parked();
 
-    for step in steps.split(';').map(str::trim).filter(|step| !step.is_empty()) {
+    for step in steps
+        .split(';')
+        .map(str::trim)
+        .filter(|step| !step.is_empty())
+    {
         let (action, value) = step.split_once(' ').unwrap_or((step, ""));
 
         if action == "wait" {

@@ -30,7 +30,10 @@ impl DateTime {
     }
 
     pub fn midnight(date: Date) -> Self {
-        Self { date, time: Time { hour: 0, minute: 0 } }
+        Self {
+            date,
+            time: Time { hour: 0, minute: 0 },
+        }
     }
 
     /// Reads `YYYY-MM-DD`, or `YYYY-MM-DDTHH:mm` with a space instead of the `T` as well.
@@ -44,7 +47,10 @@ impl DateTime {
 
         let time = rest.strip_prefix('T').or_else(|| rest.strip_prefix(' '))?;
 
-        Some(Self { date, time: Time::parse(time)? })
+        Some(Self {
+            date,
+            time: Time::parse(time)?,
+        })
     }
 
     /// The UTC time by the system clock. The standard library has no local time: an app that
@@ -67,7 +73,10 @@ impl DateTime {
 
         Self {
             date: Date::from_days(minutes.div_euclid(MINUTES_PER_DAY)),
-            time: Time { hour: (rest / 60) as u8, minute: (rest % 60) as u8 },
+            time: Time {
+                hour: (rest / 60) as u8,
+                minute: (rest % 60) as u8,
+            },
         }
     }
 
@@ -104,7 +113,11 @@ pub struct Span {
 impl Span {
     /// Without an end the event is as long as its start. An end before the start counts as the start.
     pub fn new(start: DateTime, end: Option<DateTime>, all_day: bool) -> Self {
-        Self { start, end: end.unwrap_or(start).max(start), all_day }
+        Self {
+            start,
+            end: end.unwrap_or(start).max(start),
+            all_day,
+        }
     }
 
     pub fn minutes(&self) -> i32 {
@@ -201,7 +214,10 @@ pub fn layout(segments: &mut [Segment]) {
             share(segments, &mut group, &mut ends);
         }
 
-        let lane = ends.iter().position(|&lane_end| lane_end <= start).unwrap_or(ends.len());
+        let lane = ends
+            .iter()
+            .position(|&lane_end| lane_end <= start)
+            .unwrap_or(ends.len());
 
         if lane == ends.len() {
             ends.push(end);
@@ -210,7 +226,11 @@ pub fn layout(segments: &mut [Segment]) {
         }
 
         segments[index].lane = lane;
-        group_end = if group.is_empty() { end } else { group_end.max(end) };
+        group_end = if group.is_empty() {
+            end
+        } else {
+            group_end.max(end)
+        };
         group.push(index);
     }
 
@@ -239,19 +259,32 @@ pub struct WorkHours {
 /// The shaded bands of a column as `(from, to)` percentages of its height.
 pub fn off_ranges(day: Date, work: &WorkHours, hours: &Range<i32>) -> Vec<(f32, f32)> {
     let percent = |minutes: i32| {
-        ((minutes - hours.start) as f32 / (hours.end - hours.start) as f32 * 100.0).clamp(0.0, 100.0)
+        ((minutes - hours.start) as f32 / (hours.end - hours.start) as f32 * 100.0)
+            .clamp(0.0, 100.0)
     };
     let mut bands = Vec::new();
 
-    if work.days.as_ref().is_some_and(|days| !days.contains(&day.weekday())) {
+    if work
+        .days
+        .as_ref()
+        .is_some_and(|days| !days.contains(&day.weekday()))
+    {
         return vec![(0.0, 100.0)];
     }
 
-    if let Some(start) = work.start.map(|hour| hour as i32 * 60).filter(|&minutes| minutes > hours.start) {
+    if let Some(start) = work
+        .start
+        .map(|hour| hour as i32 * 60)
+        .filter(|&minutes| minutes > hours.start)
+    {
         bands.push((0.0, percent(start)));
     }
 
-    if let Some(end) = work.end.map(|hour| hour as i32 * 60).filter(|&minutes| minutes < hours.end) {
+    if let Some(end) = work
+        .end
+        .map(|hour| hour as i32 * 60)
+        .filter(|&minutes| minutes < hours.end)
+    {
         bands.push((percent(end), 100.0));
     }
 
@@ -292,7 +325,9 @@ impl Hours {
 
     /// The start of an event that is carried by a point `grab` minutes below its top, now at `minute`.
     pub fn moved_start(&self, minute: f32, grab: f32) -> i32 {
-        self.snap(minute - grab).min(self.range.end - self.slot).max(self.range.start)
+        self.snap(minute - grab)
+            .min(self.range.end - self.slot)
+            .max(self.range.start)
     }
 
     /// The end of an event whose bottom edge is dragged to `minute`.
@@ -303,15 +338,25 @@ impl Hours {
     /// The start after Alt+Up or Alt+Down: one slot line up or down.
     pub fn nudged_start(&self, start: i32, down: bool) -> i32 {
         let slot = self.slot;
-        let line = if down { start.div_euclid(slot) + 1 } else { (start + slot - 1).div_euclid(slot) - 1 };
+        let line = if down {
+            start.div_euclid(slot) + 1
+        } else {
+            (start + slot - 1).div_euclid(slot) - 1
+        };
 
-        (line * slot).min(self.range.end - slot).max(self.range.start)
+        (line * slot)
+            .min(self.range.end - slot)
+            .max(self.range.start)
     }
 
     /// The end after Shift+Alt+Up or Shift+Alt+Down.
     pub fn nudged_end(&self, start: i32, end: i32, down: bool) -> i32 {
         let slot = self.slot;
-        let line = if down { end.div_euclid(slot) + 1 } else { (end + slot - 1).div_euclid(slot) - 1 };
+        let line = if down {
+            end.div_euclid(slot) + 1
+        } else {
+            (end + slot - 1).div_euclid(slot) - 1
+        };
 
         (line * slot).min(self.range.end).max(start + slot)
     }
@@ -366,17 +411,17 @@ pub fn arrow_target(
         next = next.checked_add_signed(step)?;
     }
 
-    let nearest = columns[next]
-        .iter()
-        .enumerate()
-        .fold(None, |best: Option<(usize, i32)>, (position, start)| {
+    let nearest = columns[next].iter().enumerate().fold(
+        None,
+        |best: Option<(usize, i32)>, (position, start)| {
             let gap = (start - from).abs();
 
             match best {
                 Some((_, best_gap)) if gap >= best_gap => best,
                 _ => Some((position, gap)),
             }
-        })?;
+        },
+    )?;
 
     Some((next, nearest.0))
 }
@@ -395,7 +440,11 @@ pub fn month_weeks(day: Date, week_start: Weekday) -> Vec<Vec<Date>> {
     let count = end.to_days() - start.to_days() + 1;
 
     (0..count / 7)
-        .map(|week| (0..7).map(|offset| start.add_days(week * 7 + offset)).collect())
+        .map(|week| {
+            (0..7)
+                .map(|offset| start.add_days(week * 7 + offset))
+                .collect()
+        })
         .collect()
 }
 
@@ -412,7 +461,9 @@ pub fn month_step(arrow: Arrow) -> i64 {
 /// The events of an agenda that start on or after `from`, within `days` days when given, by day
 /// and then as [`Span::order`] says. Returns positions in `spans`.
 pub fn agenda_order(spans: &[Span], from: Option<Date>, days: Option<u32>) -> Vec<usize> {
-    let until = from.zip(days).map(|(from, days)| from.add_days(i64::from(days)));
+    let until = from
+        .zip(days)
+        .map(|(from, days)| from.add_days(i64::from(days)));
     let mut shown: Vec<usize> = (0..spans.len())
         .filter(|&index| {
             let day = spans[index].start.date;
@@ -474,7 +525,13 @@ impl ScheduleView {
     }
 
     /// The title of the range shown, such as `December 2026` or `Dec 14 – 20, 2026`.
-    pub fn title(self, day: Date, week_start: Weekday, agenda_days: u32, language: Language) -> String {
+    pub fn title(
+        self,
+        day: Date,
+        week_start: Weekday,
+        agenda_days: u32,
+        language: Language,
+    ) -> String {
         match self {
             Self::Day => format_full(day, language),
             Self::Month => format_title(day, language),
@@ -493,7 +550,11 @@ pub fn format_time(time: Time, language: Language) -> String {
     match language {
         Language::PtBr => time.to_string(),
         Language::En => {
-            let hour = if time.hour % 12 == 0 { 12 } else { time.hour % 12 };
+            let hour = if time.hour % 12 == 0 {
+                12
+            } else {
+                time.hour % 12
+            };
             let suffix = if time.hour < 12 { "AM" } else { "PM" };
 
             format!("{hour:02}:{:02} {suffix}", time.minute)
@@ -558,7 +619,11 @@ pub fn format_range(first: Date, last: Date, language: Language) -> String {
     }
 
     if first.year != last.year {
-        return format!("{} {dash} {}", format_day(first, true, language), format_day(last, true, language));
+        return format!(
+            "{} {dash} {}",
+            format_day(first, true, language),
+            format_day(last, true, language)
+        );
     }
 
     if first.month != last.month {
@@ -570,7 +635,13 @@ pub fn format_range(first: Date, last: Date, language: Language) -> String {
     }
 
     match language {
-        Language::En => format!("{} {} {dash} {}, {}", month_short(language, first.month), first.day, last.day, first.year),
+        Language::En => format!(
+            "{} {} {dash} {}, {}",
+            month_short(language, first.month),
+            first.day,
+            last.day,
+            first.year
+        ),
         Language::PtBr => format!(
             "{} {dash} {} de {} de {}",
             first.day,
@@ -590,7 +661,10 @@ mod tests {
     }
 
     fn at(day: u8, hour: u8, minute: u8) -> DateTime {
-        DateTime::new(date(2026, 12, day), Time::new(hour, minute).expect("a real time"))
+        DateTime::new(
+            date(2026, 12, day),
+            Time::new(hour, minute).expect("a real time"),
+        )
     }
 
     fn timed(start: DateTime, end: DateTime) -> Span {
@@ -600,7 +674,10 @@ mod tests {
     const DAY: Range<i32> = 480..1080;
 
     fn lanes(segments: &[Segment]) -> Vec<(usize, usize)> {
-        segments.iter().map(|segment| (segment.lane, segment.lanes)).collect()
+        segments
+            .iter()
+            .map(|segment| (segment.lane, segment.lanes))
+            .collect()
     }
 
     #[test]
@@ -611,7 +688,10 @@ mod tests {
         assert_eq!(at(17, 0, 15).add_minutes(-45), late);
         assert_eq!(late.minute_of(date(2026, 12, 16)), 1_410);
         assert_eq!(late.minute_of(date(2026, 12, 17)), -30);
-        assert_eq!(DateTime::on_day(date(2026, 12, 16), 1_440), DateTime::midnight(date(2026, 12, 17)));
+        assert_eq!(
+            DateTime::on_day(date(2026, 12, 16), 1_440),
+            DateTime::midnight(date(2026, 12, 17))
+        );
         assert_eq!(DateTime::from_minutes(late.minutes()), late);
         assert_eq!(late.to_string(), "2026-12-16T23:30");
     }
@@ -629,7 +709,10 @@ mod tests {
     #[test]
     fn an_event_without_an_end_or_with_an_end_before_its_start_is_as_long_as_its_start() {
         assert_eq!(Span::new(at(16, 9, 0), None, false).end, at(16, 9, 0));
-        assert_eq!(Span::new(at(16, 9, 0), Some(at(15, 9, 0)), false).end, at(16, 9, 0));
+        assert_eq!(
+            Span::new(at(16, 9, 0), Some(at(15, 9, 0)), false).end,
+            at(16, 9, 0)
+        );
         assert_eq!(timed(at(16, 9, 0), at(16, 10, 30)).minutes(), 90);
     }
 
@@ -657,12 +740,13 @@ mod tests {
 
         spans.sort_by(Span::order);
 
-        assert_eq!(spans.iter().map(|span| (span.all_day, span.end.time.hour)).collect::<Vec<_>>(), [
-            (true, 0),
-            (false, 10),
-            (false, 12),
-            (false, 11),
-        ]);
+        assert_eq!(
+            spans
+                .iter()
+                .map(|span| (span.all_day, span.end.time.hour))
+                .collect::<Vec<_>>(),
+            [(true, 0), (false, 10), (false, 12), (false, 11),]
+        );
     }
 
     #[test]
@@ -679,8 +763,15 @@ mod tests {
         let found = segments(&spans, |_| true, day, &DAY);
 
         assert_eq!(
-            found.iter().map(|segment| (segment.index, segment.start, segment.end, segment.clipped)).collect::<Vec<_>>(),
-            [(0, 480, 510, false), (1, 1050, 1080, true), (5, 540, 555, false)]
+            found
+                .iter()
+                .map(|segment| (segment.index, segment.start, segment.end, segment.clipped))
+                .collect::<Vec<_>>(),
+            [
+                (0, 480, 510, false),
+                (1, 1050, 1080, true),
+                (5, 540, 555, false)
+            ]
         );
         assert_eq!(segments(&spans, |index| index != 5, day, &DAY).len(), 2);
     }
@@ -730,7 +821,10 @@ mod tests {
 
     #[test]
     fn events_that_only_touch_do_not_share_lanes() {
-        let spans = [timed(at(16, 9, 0), at(16, 10, 0)), timed(at(16, 10, 0), at(16, 11, 0))];
+        let spans = [
+            timed(at(16, 9, 0), at(16, 10, 0)),
+            timed(at(16, 10, 0), at(16, 11, 0)),
+        ];
         let mut found = segments(&spans, |_| true, date(2026, 12, 16), &DAY);
 
         layout(&mut found);
@@ -740,15 +834,30 @@ mod tests {
 
     #[test]
     fn shading_covers_days_off_and_the_hours_outside_work() {
-        let work = WorkHours { days: Some(vec![Weekday::Monday, Weekday::Wednesday]), start: Some(9), end: Some(17) };
+        let work = WorkHours {
+            days: Some(vec![Weekday::Monday, Weekday::Wednesday]),
+            start: Some(9),
+            end: Some(17),
+        };
         let all = |day: u8| off_ranges(date(2026, 12, day), &work, &DAY);
 
         assert_eq!(all(15), [(0.0, 100.0)]);
-        assert_eq!(all(16), [(0.0, 60.0 / 600.0 * 100.0), (540.0 / 600.0 * 100.0, 100.0)]);
+        assert_eq!(
+            all(16),
+            [(0.0, 60.0 / 600.0 * 100.0), (540.0 / 600.0 * 100.0, 100.0)]
+        );
         assert!(off_ranges(date(2026, 12, 16), &WorkHours::default(), &DAY).is_empty());
         assert!(
-            off_ranges(date(2026, 12, 16), &WorkHours { start: Some(7), end: Some(20), ..WorkHours::default() }, &DAY)
-                .is_empty()
+            off_ranges(
+                date(2026, 12, 16),
+                &WorkHours {
+                    start: Some(7),
+                    end: Some(20),
+                    ..WorkHours::default()
+                },
+                &DAY
+            )
+            .is_empty()
         );
     }
 
@@ -827,7 +936,10 @@ mod tests {
         assert_eq!(arrow_target(&columns, 0, 2, Arrow::Left), None);
         assert_eq!(arrow_target(&columns, 2, 1, Arrow::Left), Some((0, 2)));
         assert_eq!(arrow_target(&columns, 2, 1, Arrow::Right), None);
-        assert_eq!(arrow_target(&[vec![600], vec![570, 630]], 0, 0, Arrow::Right), Some((1, 0)));
+        assert_eq!(
+            arrow_target(&[vec![600], vec![570, 630]], 0, 0, Arrow::Right),
+            Some((1, 0))
+        );
     }
 
     #[test]
@@ -841,9 +953,18 @@ mod tests {
         assert_eq!(month_weeks(date(2026, 2, 10), Weekday::Sunday).len(), 4);
         assert_eq!(month_weeks(date(2026, 2, 10), Weekday::Monday).len(), 5);
         assert_eq!(month_weeks(date(2026, 8, 10), Weekday::Sunday).len(), 6);
-        assert_eq!(week_of(date(2026, 12, 16), Weekday::Monday), date(2026, 12, 14));
-        assert_eq!(week_of(date(2026, 12, 20), Weekday::Monday), date(2026, 12, 14));
-        assert_eq!(week_of(date(2026, 12, 20), Weekday::Sunday), date(2026, 12, 20));
+        assert_eq!(
+            week_of(date(2026, 12, 16), Weekday::Monday),
+            date(2026, 12, 14)
+        );
+        assert_eq!(
+            week_of(date(2026, 12, 20), Weekday::Monday),
+            date(2026, 12, 14)
+        );
+        assert_eq!(
+            week_of(date(2026, 12, 20), Weekday::Sunday),
+            date(2026, 12, 20)
+        );
     }
 
     #[test]
@@ -858,15 +979,24 @@ mod tests {
         ];
 
         assert_eq!(agenda_order(&spans, None, None), [3, 2, 5, 1, 0, 4]);
-        assert_eq!(agenda_order(&spans, Some(date(2026, 12, 16)), None), [2, 5, 1, 0, 4]);
-        assert_eq!(agenda_order(&spans, Some(date(2026, 12, 16)), Some(2)), [2, 5, 1, 0]);
+        assert_eq!(
+            agenda_order(&spans, Some(date(2026, 12, 16)), None),
+            [2, 5, 1, 0, 4]
+        );
+        assert_eq!(
+            agenda_order(&spans, Some(date(2026, 12, 16)), Some(2)),
+            [2, 5, 1, 0]
+        );
 
         let order = agenda_order(&spans, Some(date(2026, 12, 16)), Some(14));
 
-        assert_eq!(agenda_days(&spans, &order), [
-            (date(2026, 12, 16), vec![2, 5, 1]),
-            (date(2026, 12, 17), vec![0]),
-        ]);
+        assert_eq!(
+            agenda_days(&spans, &order),
+            [
+                (date(2026, 12, 16), vec![2, 5, 1]),
+                (date(2026, 12, 17), vec![0]),
+            ]
+        );
     }
 
     #[test]
@@ -875,24 +1005,57 @@ mod tests {
 
         assert_eq!(ScheduleView::Day.moved(day, 1, 14), date(2026, 12, 17));
         assert_eq!(ScheduleView::Week.moved(day, -1, 14), date(2026, 12, 9));
-        assert_eq!(ScheduleView::Month.moved(date(2026, 1, 31), 1, 14), date(2026, 2, 28));
+        assert_eq!(
+            ScheduleView::Month.moved(date(2026, 1, 31), 1, 14),
+            date(2026, 2, 28)
+        );
         assert_eq!(ScheduleView::Agenda.moved(day, 1, 14), date(2026, 12, 30));
-        assert_eq!(ScheduleView::Day.title(day, Weekday::Monday, 14, Language::En), "Wednesday, December 16, 2026");
-        assert_eq!(ScheduleView::Month.title(day, Weekday::Monday, 14, Language::PtBr), "dezembro de 2026");
-        assert_eq!(ScheduleView::Week.title(day, Weekday::Monday, 14, Language::PtBr), "14 \u{2013} 20 de dez. de 2026");
-        assert_eq!(ScheduleView::Agenda.title(day, Weekday::Monday, 14, Language::En), "Dec 16 \u{2013} 29, 2026");
+        assert_eq!(
+            ScheduleView::Day.title(day, Weekday::Monday, 14, Language::En),
+            "Wednesday, December 16, 2026"
+        );
+        assert_eq!(
+            ScheduleView::Month.title(day, Weekday::Monday, 14, Language::PtBr),
+            "dezembro de 2026"
+        );
+        assert_eq!(
+            ScheduleView::Week.title(day, Weekday::Monday, 14, Language::PtBr),
+            "14 \u{2013} 20 de dez. de 2026"
+        );
+        assert_eq!(
+            ScheduleView::Agenda.title(day, Weekday::Monday, 14, Language::En),
+            "Dec 16 \u{2013} 29, 2026"
+        );
     }
 
     #[test]
     fn ranges_write_what_their_ends_share_once() {
         let range = |first, last, language| format_range(first, last, language);
 
-        assert_eq!(range(date(2026, 12, 14), date(2026, 12, 20), Language::En), "Dec 14 \u{2013} 20, 2026");
-        assert_eq!(range(date(2026, 11, 30), date(2026, 12, 6), Language::En), "Nov 30 \u{2013} Dec 6, 2026");
-        assert_eq!(range(date(2026, 12, 28), date(2027, 1, 3), Language::En), "Dec 28, 2026 \u{2013} Jan 3, 2027");
-        assert_eq!(range(date(2026, 11, 30), date(2026, 12, 6), Language::PtBr), "30 de nov. \u{2013} 6 de dez. de 2026");
-        assert_eq!(range(date(2026, 12, 28), date(2027, 1, 3), Language::PtBr), "28 de dez. de 2026 \u{2013} 3 de jan. de 2027");
-        assert_eq!(range(date(2026, 12, 5), date(2026, 12, 5), Language::En), "Dec 5, 2026");
+        assert_eq!(
+            range(date(2026, 12, 14), date(2026, 12, 20), Language::En),
+            "Dec 14 \u{2013} 20, 2026"
+        );
+        assert_eq!(
+            range(date(2026, 11, 30), date(2026, 12, 6), Language::En),
+            "Nov 30 \u{2013} Dec 6, 2026"
+        );
+        assert_eq!(
+            range(date(2026, 12, 28), date(2027, 1, 3), Language::En),
+            "Dec 28, 2026 \u{2013} Jan 3, 2027"
+        );
+        assert_eq!(
+            range(date(2026, 11, 30), date(2026, 12, 6), Language::PtBr),
+            "30 de nov. \u{2013} 6 de dez. de 2026"
+        );
+        assert_eq!(
+            range(date(2026, 12, 28), date(2027, 1, 3), Language::PtBr),
+            "28 de dez. de 2026 \u{2013} 3 de jan. de 2027"
+        );
+        assert_eq!(
+            range(date(2026, 12, 5), date(2026, 12, 5), Language::En),
+            "Dec 5, 2026"
+        );
     }
 
     #[test]
@@ -900,15 +1063,45 @@ mod tests {
         let span = timed(at(16, 9, 30), at(16, 13, 0));
         let day = date(2026, 12, 16);
 
-        assert_eq!(format_time(Time { hour: 0, minute: 5 }, Language::En), "12:05 AM");
-        assert_eq!(format_time(Time { hour: 12, minute: 0 }, Language::En), "12:00 PM");
-        assert_eq!(format_time(Time { hour: 13, minute: 0 }, Language::PtBr), "13:00");
+        assert_eq!(
+            format_time(Time { hour: 0, minute: 5 }, Language::En),
+            "12:05 AM"
+        );
+        assert_eq!(
+            format_time(
+                Time {
+                    hour: 12,
+                    minute: 0
+                },
+                Language::En
+            ),
+            "12:00 PM"
+        );
+        assert_eq!(
+            format_time(
+                Time {
+                    hour: 13,
+                    minute: 0
+                },
+                Language::PtBr
+            ),
+            "13:00"
+        );
         assert_eq!(format_span(&span, Language::En), "09:30 AM - 01:00 PM");
         assert_eq!(format_span(&span, Language::PtBr), "09:30 - 13:00");
-        assert_eq!(format_span(&Span::new(at(16, 9, 30), None, false), Language::PtBr), "09:30");
-        assert_eq!(format_span(&Span::new(at(16, 0, 0), None, true), Language::PtBr), "");
+        assert_eq!(
+            format_span(&Span::new(at(16, 9, 30), None, false), Language::PtBr),
+            "09:30"
+        );
+        assert_eq!(
+            format_span(&Span::new(at(16, 0, 0), None, true), Language::PtBr),
+            ""
+        );
         assert_eq!(format_day_long(day, Language::En), "Wednesday, December 16");
-        assert_eq!(format_day_long(day, Language::PtBr), "quarta-feira, 16 de dezembro");
+        assert_eq!(
+            format_day_long(day, Language::PtBr),
+            "quarta-feira, 16 de dezembro"
+        );
         assert_eq!(format_day_short(day, Language::En), "Wed, Dec 16");
         assert_eq!(format_day_short(day, Language::PtBr), "qua., 16 de dez.");
     }

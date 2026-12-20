@@ -1,8 +1,8 @@
-use super::input::{InputState, Metrics, Options, input_options, required_error, watch};
 use super::field::Field;
+use super::input::{InputState, Metrics, Options, input_options, required_error, watch};
+use crate::shared::raised_ring;
 use crate::strings::ActiveStrings;
 use crate::text::Text;
-use crate::shared::raised_ring;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
@@ -119,7 +119,10 @@ impl RenderOnce for InputOtp {
         };
         let cell_size = metrics.height;
         let text_size = metrics.text_size.max(px(16.0));
-        let group_size = self.group_size.filter(|size| *size > 0).unwrap_or(self.length);
+        let group_size = self
+            .group_size
+            .filter(|size| *size > 0)
+            .unwrap_or(self.length);
         let cells: Vec<usize> = (0..self.length).collect();
         let groups: Vec<&[usize]> = cells.chunks(group_size).collect();
         let a11y_label = label.clone().unwrap_or_else(|| cx.text(Text::OtpLabel));
@@ -134,7 +137,11 @@ impl RenderOnce for InputOtp {
             .font_family(tokens::FONT_MONO)
             .font_weight(FontWeight::MEDIUM)
             .text_size(text_size)
-            .text_color(if disabled { colors.ink_subtle } else { colors.ink });
+            .text_color(if disabled {
+                colors.ink_subtle
+            } else {
+                colors.ink
+            });
 
         if !disabled {
             let state = self.state.clone();
@@ -202,31 +209,33 @@ impl RenderOnce for InputOtp {
                     .items_center()
                     .justify_center()
                     .h_full()
-                    .w(if position == 0 { cell_size - px(2.0) } else { cell_size - px(1.0) })
+                    .w(if position == 0 {
+                        cell_size - px(2.0)
+                    } else {
+                        cell_size - px(1.0)
+                    })
                     .when(position > 0, |item| item.border_l_1().border_color(border))
                     .when(disabled || locked, |item| item.bg(colors.surface))
-                    .when(disabled, |item| item.cursor(CursorStyle::OperationNotAllowed))
+                    .when(disabled, |item| {
+                        item.cursor(CursorStyle::OperationNotAllowed)
+                    })
                     .when(!disabled, |item| {
-                        item.cursor_text().on_mouse_down(
-                            MouseButton::Left,
-                            move |_, window, cx| {
+                        item.cursor_text()
+                            .on_mouse_down(MouseButton::Left, move |_, window, cx| {
                                 state.update(cx, |state, cx| state.otp_activate(cell, rules, cx));
                                 focus.focus(window, cx);
-                            },
-                        )
+                            })
                     })
                     .children(character)
                     .when(is_active, |item| {
                         item.child(raised_ring(
-                            div()
-                                .absolute()
-                                .inset(px(-1.0))
-                                .border_2()
-                                .border_color(if error.is_some() {
+                            div().absolute().inset(px(-1.0)).border_2().border_color(
+                                if error.is_some() {
                                     colors.danger
                                 } else {
                                     colors.focus
-                                }),
+                                },
+                            ),
                         ))
                     })
             });

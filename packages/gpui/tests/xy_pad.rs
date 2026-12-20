@@ -94,7 +94,11 @@ fn dragging_outside_the_pad_clamps_to_its_edges(cx: &mut TestAppContext) {
     let left = Some(MouseButton::Left);
     let modifiers = Modifiers::default();
 
-    cx.simulate_mouse_down(point(px(LEFT + 99.0), px(100.0)), MouseButton::Left, modifiers);
+    cx.simulate_mouse_down(
+        point(px(LEFT + 99.0), px(100.0)),
+        MouseButton::Left,
+        modifiers,
+    );
 
     for step in 1..=4 {
         let step = step as f32;
@@ -107,7 +111,11 @@ fn dragging_outside_the_pad_clamps_to_its_edges(cx: &mut TestAppContext) {
         cx.update(|window, cx| window.draw(cx).clear(cx));
     }
 
-    cx.simulate_mouse_up(point(px(LEFT + 1299.0), px(0.0)), MouseButton::Left, modifiers);
+    cx.simulate_mouse_up(
+        point(px(LEFT + 1299.0), px(0.0)),
+        MouseButton::Left,
+        modifiers,
+    );
 
     assert_eq!(value(&view, cx), XyValue { x: 100.0, y: 100.0 });
 }
@@ -149,7 +157,11 @@ fn disabling_during_a_drag_ends_it(cx: &mut TestAppContext) {
     let modifiers = Modifiers::default();
     let redraw = |cx: &mut VisualTestContext| cx.update(|window, cx| window.draw(cx).clear(cx));
 
-    cx.simulate_mouse_down(point(px(LEFT + 99.0), px(100.0)), MouseButton::Left, modifiers);
+    cx.simulate_mouse_down(
+        point(px(LEFT + 99.0), px(100.0)),
+        MouseButton::Left,
+        modifiers,
+    );
 
     for x in [110.0, 120.0, 130.0] {
         cx.simulate_mouse_move(point(px(x), px(100.0)), left, modifiers);
@@ -173,5 +185,9 @@ fn disabling_during_a_drag_ends_it(cx: &mut TestAppContext) {
         redraw(cx);
     }
 
-    assert_eq!(value(&view, cx), held, "the drag is not back when the pad is enabled again");
+    assert_eq!(
+        value(&view, cx),
+        held,
+        "the drag is not back when the pad is enabled again"
+    );
 }

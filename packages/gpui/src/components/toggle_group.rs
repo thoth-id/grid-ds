@@ -1,9 +1,7 @@
-use super::toggle::Toggle;
 use super::Size;
+use super::toggle::Toggle;
 use crate::icon_name::IconName;
-use gpui::{
-    App, ElementId, IntoElement, RenderOnce, Role, SharedString, Window, div, prelude::*,
-};
+use gpui::{App, ElementId, IntoElement, RenderOnce, Role, SharedString, Window, div, prelude::*};
 use std::rc::Rc;
 
 type ChangeHandler = Rc<dyn Fn(&[SharedString], &mut Window, &mut App)>;
@@ -128,7 +126,11 @@ impl RenderOnce for ToggleGroup {
                     .joined(index > 0)
                     .when_some(item.icon, |toggle, icon| toggle.icon(icon))
                     .on_pressed_change(move |pressed, window, cx| {
-                        let mut values = if multiple { current.clone() } else { Vec::new() };
+                        let mut values = if multiple {
+                            current.clone()
+                        } else {
+                            Vec::new()
+                        };
 
                         if pressed {
                             values.push(value.clone());

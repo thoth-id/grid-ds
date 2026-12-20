@@ -195,7 +195,11 @@ impl DownloadState {
 }
 
 /// Asks where to save `bytes` and writes them. Closing the dialog leaves the button idle.
-async fn save(bytes: Vec<u8>, filename: Option<SharedString>, cx: &mut AsyncWindowContext) -> Status {
+async fn save(
+    bytes: Vec<u8>,
+    filename: Option<SharedString>,
+    cx: &mut AsyncWindowContext,
+) -> Status {
     let folder = std::env::var_os("HOME")
         .map(|home| PathBuf::from(home).join("Downloads"))
         .filter(|downloads| downloads.is_dir())
@@ -207,9 +211,15 @@ async fn save(bytes: Vec<u8>, filename: Option<SharedString>, cx: &mut AsyncWind
 
     match choice.await {
         Ok(Ok(Some(path))) => {
-            let written = cx.background_spawn(async move { std::fs::write(path, bytes) }).await;
+            let written = cx
+                .background_spawn(async move { std::fs::write(path, bytes) })
+                .await;
 
-            if written.is_ok() { Status::Done } else { Status::Error }
+            if written.is_ok() {
+                Status::Done
+            } else {
+                Status::Error
+            }
         }
         Ok(Ok(None)) => Status::Idle,
         _ => Status::Error,
@@ -218,13 +228,19 @@ async fn save(bytes: Vec<u8>, filename: Option<SharedString>, cx: &mut AsyncWind
 
 impl RenderOnce for DownloadButton {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let state = window.use_keyed_state((self.id.clone(), "download"), cx, |_, _| DownloadState::default());
+        let state = window.use_keyed_state((self.id.clone(), "download"), cx, |_, _| {
+            DownloadState::default()
+        });
         let focus = window
             .use_keyed_state((self.id.clone(), "focus"), cx, |_, cx| cx.focus_handle())
             .read(cx)
             .clone();
 
-        if let (true, false, Some(on_download)) = (self.auto_start, state.read(cx).auto_started, &self.on_download) {
+        if let (true, false, Some(on_download)) = (
+            self.auto_start,
+            state.read(cx).auto_started,
+            &self.on_download,
+        ) {
             let work = on_download(window, cx);
             let filename = self.filename.clone();
 
@@ -240,7 +256,8 @@ impl RenderOnce for DownloadButton {
         let metrics = Metrics::new(self.size, cx);
         let colors = cx.theme().colors.clone();
         let paint = ButtonPaint::new(self.variant, self.tone, &colors);
-        let shows_focus = is_enabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
+        let shows_focus =
+            is_enabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
         let progress = self.progress.filter(|_| is_working);
         let label = match (status, progress) {
             (Status::Done, _) => cx.text(Text::DownloadDone),
@@ -248,7 +265,10 @@ impl RenderOnce for DownloadButton {
             (Status::Working, Some(progress)) => {
                 cx.text_with(Text::DownloadProgress, &[("n", &progress.round())])
             }
-            _ => self.label.clone().unwrap_or_else(|| cx.text(Text::DownloadLabel)),
+            _ => self
+                .label
+                .clone()
+                .unwrap_or_else(|| cx.text(Text::DownloadLabel)),
         };
         let icon = match status {
             Status::Done => IconName::Check,
@@ -310,7 +330,9 @@ impl RenderOnce for DownloadButton {
                 button.on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             })
             .when(self.disabled, |button| {
-                button.cursor(CursorStyle::OperationNotAllowed).opacity(0.45)
+                button
+                    .cursor(CursorStyle::OperationNotAllowed)
+                    .opacity(0.45)
             })
             .when(is_working, |button| button.cursor(CursorStyle::Arrow))
             .child(if is_working {
@@ -323,19 +345,22 @@ impl RenderOnce for DownloadButton {
                 Icon::new(icon).into_any_element()
             })
             .child(label)
-            .when_some(self.size_label.filter(|_| status == Status::Idle), |button, size_label| {
-                button.child(
-                    div()
-                        .pl(tokens::SPACE_2)
-                        .border_l_1()
-                        .border_color(paint.rest.text)
-                        .font_family(tokens::FONT_MONO)
-                        .font_weight(FontWeight::NORMAL)
-                        .text_size(px(12.0))
-                        .opacity(0.75)
-                        .child(size_label),
-                )
-            })
+            .when_some(
+                self.size_label.filter(|_| status == Status::Idle),
+                |button, size_label| {
+                    button.child(
+                        div()
+                            .pl(tokens::SPACE_2)
+                            .border_l_1()
+                            .border_color(paint.rest.text)
+                            .font_family(tokens::FONT_MONO)
+                            .font_weight(FontWeight::NORMAL)
+                            .text_size(px(12.0))
+                            .opacity(0.75)
+                            .child(size_label),
+                    )
+                },
+            )
             .when_some(progress, |button, progress| {
                 button.child(
                     div()
@@ -368,11 +393,20 @@ impl RenderOnce for DownloadButton {
                         .text_size(px(12.0))
                         .line_height(px(16.0))
                         .text_color(colors.danger)
-                        .child(self.error_text.unwrap_or_else(|| cx.text(Text::DownloadFailed))),
+                        .child(
+                            self.error_text
+                                .unwrap_or_else(|| cx.text(Text::DownloadFailed)),
+                        ),
                 )
             })
             .when(status == Status::Done, |row| {
-                row.child(div().id("done").role(Role::Status).absolute().aria_label(cx.text(Text::DownloadDone)))
+                row.child(
+                    div()
+                        .id("done")
+                        .role(Role::Status)
+                        .absolute()
+                        .aria_label(cx.text(Text::DownloadDone)),
+                )
             })
     }
 }

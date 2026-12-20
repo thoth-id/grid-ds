@@ -98,9 +98,7 @@ impl PixPayload {
         }
 
         let description = match self.description.as_deref() {
-            Some(text) if !text.is_empty() => {
-                Some(ascii(text, "description", 72, false)?)
-            }
+            Some(text) if !text.is_empty() => Some(ascii(text, "description", 72, false)?),
             _ => None,
         };
         let mut account = tlv("00", "br.gov.bcb.pix") + &tlv("01", key);
@@ -131,8 +129,13 @@ impl PixPayload {
             }
             None => None,
         };
-        let txid = self.txid.as_deref().filter(|txid| !txid.is_empty()).unwrap_or("***");
-        let is_valid_txid = (1..=25).contains(&txid.len()) && txid.chars().all(|c| c.is_ascii_alphanumeric());
+        let txid = self
+            .txid
+            .as_deref()
+            .filter(|txid| !txid.is_empty())
+            .unwrap_or("***");
+        let is_valid_txid =
+            (1..=25).contains(&txid.len()) && txid.chars().all(|c| c.is_ascii_alphanumeric());
 
         if txid != "***" && !is_valid_txid {
             return Err(PixError::InvalidTxid);
@@ -190,7 +193,11 @@ pub fn round(value: f64) -> f64 {
 /// `R$ 1.280,00`, with a no-break space.
 pub fn format_brl(value: f64) -> String {
     let rounded = round(value);
-    let sign = if rounded < 0.0 || (rounded == 0.0 && value.is_sign_negative()) { "-" } else { "" };
+    let sign = if rounded < 0.0 || (rounded == 0.0 && value.is_sign_negative()) {
+        "-"
+    } else {
+        ""
+    };
     let text = format!("{:.2}", rounded.abs());
     let (whole, cents) = text.split_once('.').unwrap_or((&text, "00"));
     let mut grouped = String::new();
@@ -340,8 +347,13 @@ mod tests {
         .amount(1280.0)
         .txid("PED20481")
         .description("Pedido 20481, 3 itens");
-        let accents = PixPayload::new("12345678909", "ÁÉÍÓÚ àèìòù çÇ ãõ ñ  extra long name that goes past", "Belo Horizonte do Norte");
-        let tiny = PixPayload::new("+5511999998888", "José da Conceição", "Florianópolis").amount(0.005);
+        let accents = PixPayload::new(
+            "12345678909",
+            "ÁÉÍÓÚ àèìòù çÇ ãõ ñ  extra long name that goes past",
+            "Belo Horizonte do Norte",
+        );
+        let tiny =
+            PixPayload::new("+5511999998888", "José da Conceição", "Florianópolis").amount(0.005);
 
         assert_eq!(
             simple.build().unwrap(),
@@ -380,13 +392,34 @@ mod tests {
         let base = || PixPayload::new("k", "a", "b");
         let message = |payload: PixPayload| payload.build().unwrap_err().to_string();
 
-        assert_eq!(message(PixPayload::new("", "a", "b")), "pixPayload: \"key\" is required");
-        assert_eq!(message(PixPayload::new("a b", "a", "b")), "pixPayload: \"key\" must be plain ASCII without spaces");
-        assert_eq!(message(PixPayload::new("k", "", "b")), "pixPayload: \"name\" is required");
-        assert_eq!(message(base().amount(0.0)), "pixPayload: \"amount\" must be a number greater than zero");
-        assert_eq!(message(base().amount(f64::NAN)), "pixPayload: \"amount\" must be a number greater than zero");
-        assert_eq!(message(base().amount(1e12)), "pixPayload: \"amount\" is too large");
-        assert_eq!(message(base().txid("a-b")), "pixPayload: \"txid\" must be 1 to 25 letters or digits");
+        assert_eq!(
+            message(PixPayload::new("", "a", "b")),
+            "pixPayload: \"key\" is required"
+        );
+        assert_eq!(
+            message(PixPayload::new("a b", "a", "b")),
+            "pixPayload: \"key\" must be plain ASCII without spaces"
+        );
+        assert_eq!(
+            message(PixPayload::new("k", "", "b")),
+            "pixPayload: \"name\" is required"
+        );
+        assert_eq!(
+            message(base().amount(0.0)),
+            "pixPayload: \"amount\" must be a number greater than zero"
+        );
+        assert_eq!(
+            message(base().amount(f64::NAN)),
+            "pixPayload: \"amount\" must be a number greater than zero"
+        );
+        assert_eq!(
+            message(base().amount(1e12)),
+            "pixPayload: \"amount\" is too large"
+        );
+        assert_eq!(
+            message(base().txid("a-b")),
+            "pixPayload: \"txid\" must be 1 to 25 letters or digits"
+        );
         assert_eq!(
             message(base().description("a".repeat(73))),
             "pixPayload: \"description\" has 73 characters, the maximum is 72"

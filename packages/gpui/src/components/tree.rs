@@ -5,8 +5,9 @@ use crate::shared::scrollbar;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    AnyElement, App, CursorStyle, ElementId, FontWeight, IntoElement, MouseButton, Pixels, RenderOnce, Role, ScrollStrategy, SharedString, UniformListScrollHandle,
-    Window, div, prelude::*, px, uniform_list,
+    AnyElement, App, CursorStyle, ElementId, FontWeight, IntoElement, MouseButton, Pixels,
+    RenderOnce, Role, ScrollStrategy, SharedString, UniformListScrollHandle, Window, div,
+    prelude::*, px, uniform_list,
 };
 use gpui_base::ScrollbarAxis;
 use std::rc::Rc;
@@ -22,7 +23,7 @@ const TYPE_AHEAD: Duration = Duration::from_millis(600);
 #[derive(Clone, Debug)]
 pub struct TreeNode {
     id: SharedString,
-    children: Option<Rc<[TreeNode]>>,
+    children: Option<Rc<[Self]>>,
     disabled: bool,
     icon: Option<IconName>,
     label: SharedString,
@@ -41,7 +42,7 @@ impl TreeNode {
     }
 
     /// Makes the node a folder, also with no children.
-    pub fn children(mut self, children: impl IntoIterator<Item = TreeNode>) -> Self {
+    pub fn children(mut self, children: impl IntoIterator<Item = Self>) -> Self {
         self.children = Some(children.into_iter().collect::<Vec<_>>().into());
         self
     }
@@ -135,7 +136,10 @@ impl Tree {
     }
 
     /// The folders that are open at the start, when the tree keeps track of them itself.
-    pub fn default_expanded(mut self, ids: impl IntoIterator<Item = impl Into<SharedString>>) -> Self {
+    pub fn default_expanded(
+        mut self,
+        ids: impl IntoIterator<Item = impl Into<SharedString>>,
+    ) -> Self {
         self.default_expanded = ids.into_iter().map(Into::into).collect();
         self
     }
@@ -162,6 +166,7 @@ impl Tree {
     pub fn folder_icon(mut self, icon: IconName) -> Self {
         self.folder_icon = icon;
         self.open_icon = icon;
+
         self
     }
 
@@ -256,11 +261,16 @@ impl RenderOnce for Tree {
         let (own_expanded, own_selected, focus_id) = {
             let state = state.read(cx).as_ref().expect("the state is made above");
 
-            (state.expanded.clone(), state.selected.clone(), state.focus_id.clone())
+            (
+                state.expanded.clone(),
+                state.selected.clone(),
+                state.focus_id.clone(),
+            )
         };
         let expanded = self.expanded.clone().unwrap_or(own_expanded);
         let selected = self.selected.clone().unwrap_or(own_selected);
-        let (open_icon, folder_icon, file_icon) = (self.open_icon, self.folder_icon, self.file_icon);
+        let (open_icon, folder_icon, file_icon) =
+            (self.open_icon, self.folder_icon, self.file_icon);
         let rows: Rc<Vec<Row>> = Rc::new(
             tree_flat(&self.items, &expanded)
                 .into_iter()
@@ -294,40 +304,49 @@ impl RenderOnce for Tree {
             .unwrap_or(0);
         let tree_is_focused = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
         let set_open = {
-            let (state, on_change, own) = (state.clone(), self.on_expanded_change.clone(), self.expanded.clone());
+            let (state, on_change, own) = (
+                state.clone(),
+                self.on_expanded_change.clone(),
+                self.expanded.clone(),
+            );
 
-            Rc::new(move |next: Vec<SharedString>, window: &mut Window, cx: &mut App| {
-                if own.is_none() {
-                    state.update(cx, |state, cx| {
-                        if let Some(state) = state {
-                            state.expanded = next.clone();
-                        }
-                        cx.notify();
-                    });
-                }
+            Rc::new(
+                move |next: Vec<SharedString>, window: &mut Window, cx: &mut App| {
+                    if own.is_none() {
+                        state.update(cx, |state, cx| {
+                            if let Some(state) = state {
+                                state.expanded = next.clone();
+                            }
+                            cx.notify();
+                        });
+                    }
 
-                if let Some(handler) = &on_change {
-                    handler(&next, window, cx);
-                }
-            })
+                    if let Some(handler) = &on_change {
+                        handler(&next, window, cx);
+                    }
+                },
+            )
         };
         let pick = {
-            let (state, on_select, own) = (state.clone(), self.on_select.clone(), self.selected.clone());
+            let (state, on_select, own) =
+                (state.clone(), self.on_select.clone(), self.selected.clone());
 
-            Rc::new(move |id: &SharedString, window: &mut Window, cx: &mut App| {
-                if own.is_none() {
-                    state.update(cx, |state, cx| {
-                        if let Some(state) = state {
-                            state.selected = Some(id.clone());
-                        }
-                        cx.notify();
-                    });
-                }
+            Rc::new(
+                move |id: &SharedString, window: &mut Window, cx: &mut App| {
+                    if own.is_none() {
+                        state.update(cx, |state, cx| {
+                            if let Some(state) = state {
+                                state.selected = Some(id.clone());
+                            }
+                            cx.notify();
+                        });
+                    }
 
-                if let Some(handler) = &on_select {
-                    handler(id, window, cx);
-                }
-            })
+                    if let Some(handler) = &on_select {
+                        handler(id, window, cx);
+                    }
+                },
+            )
         };
         let focus_row = {
             let (state, scroll) = (state.clone(), scroll.clone());
@@ -345,28 +364,38 @@ impl RenderOnce for Tree {
         let toggle = {
             let (expanded, set_open) = (expanded.clone(), set_open.clone());
 
-            Rc::new(move |id: &SharedString, should_open: bool, window: &mut Window, cx: &mut App| {
-                let is_open = expanded.contains(id);
+            Rc::new(
+                move |id: &SharedString, should_open: bool, window: &mut Window, cx: &mut App| {
+                    let is_open = expanded.contains(id);
 
-                if is_open == should_open {
-                    return;
-                }
+                    if is_open == should_open {
+                        return;
+                    }
 
-                let mut next: Vec<SharedString> =
-                    expanded.iter().filter(|other| *other != id).cloned().collect();
+                    let mut next: Vec<SharedString> = expanded
+                        .iter()
+                        .filter(|other| *other != id)
+                        .cloned()
+                        .collect();
 
-                if should_open {
-                    next.push(id.clone());
-                }
+                    if should_open {
+                        next.push(id.clone());
+                    }
 
-                set_open(next, window, cx);
-            })
+                    set_open(next, window, cx);
+                },
+            )
         };
 
         let on_key_down = {
             let rows = rows.clone();
-            let (state, pick, focus_row, toggle, set_open) =
-                (state.clone(), pick.clone(), focus_row.clone(), toggle.clone(), set_open.clone());
+            let (state, pick, focus_row, toggle, set_open) = (
+                state.clone(),
+                pick.clone(),
+                focus_row.clone(),
+                toggle.clone(),
+                set_open.clone(),
+            );
             let expanded = expanded.clone();
 
             move |event: &gpui::KeyDownEvent, window: &mut Window, cx: &mut App| {
@@ -389,7 +418,10 @@ impl RenderOnce for Tree {
 
                         if !row.open {
                             toggle(&row.id, true, window, cx);
-                        } else if rows.get(current + 1).is_some_and(|next| next.parent == Some(current)) {
+                        } else if rows
+                            .get(current + 1)
+                            .is_some_and(|next| next.parent == Some(current))
+                        {
                             go(current + 1, cx);
                         }
                     }
@@ -451,7 +483,9 @@ impl RenderOnce for Tree {
                             let start = if is_first { current + 1 } else { current };
                             let hit = (0..rows.len())
                                 .map(|offset| (start + offset) % rows.len())
-                                .find(|&index| rows[index].label.to_lowercase().starts_with(&query));
+                                .find(|&index| {
+                                    rows[index].label.to_lowercase().starts_with(&query)
+                                });
 
                             if let Some(index) = hit {
                                 go(index, cx);
@@ -468,18 +502,18 @@ impl RenderOnce for Tree {
 
         let count = rows.len();
         let content_height = cx.theme().density.control_height() * count as f32;
-        let list_height = self.max_height.map_or(content_height, |max| content_height.min(max));
-        let items = {
-            let rows = rows.clone();
-            let (state, focus, selected) = (state.clone(), focus.clone(), selected.clone());
-            let (toggle, pick) = (toggle.clone(), pick.clone());
-            let id = self.id.clone();
-            let render_label = self.render_label.clone();
+        let list_height = self
+            .max_height
+            .map_or(content_height, |max| content_height.min(max));
+        let items =
+            {
+                let rows = rows.clone();
+                let (state, focus, selected) = (state.clone(), focus.clone(), selected.clone());
+                let (toggle, pick) = (toggle.clone(), pick.clone());
+                let id = self.id.clone();
+                let render_label = self.render_label.clone();
 
-            uniform_list(
-                (id.clone(), "rows"),
-                count,
-                move |range, window, cx| {
+                uniform_list((id.clone(), "rows"), count, move |range, window, cx| {
                     let theme = cx.theme().clone();
                     let colors = &theme.colors;
                     let density = theme.density;
@@ -493,7 +527,13 @@ impl RenderOnce for Tree {
                                 (state.clone(), focus.clone(), toggle.clone(), pick.clone());
                             let (row_id, disabled, folder, open) =
                                 (row.id.clone(), row.disabled, row.folder, row.open);
-                            let caret_state = (state.clone(), focus.clone(), toggle.clone(), row.id.clone(), row.open);
+                            let caret_state = (
+                                state.clone(),
+                                focus.clone(),
+                                toggle.clone(),
+                                row.id.clone(),
+                                row.open,
+                            );
                             let hover = colors.surface_hover;
 
                             div()
@@ -517,11 +557,18 @@ impl RenderOnce for Tree {
                                 .text_size(density.text_size())
                                 .line_height(px(20.0))
                                 .font_family(tokens::FONT_SANS)
-                                .text_color(if disabled { colors.ink_subtle } else { colors.ink })
-                                .when(is_selected, |item| {
-                                    item.bg(colors.surface_pressed).font_weight(FontWeight::MEDIUM)
+                                .text_color(if disabled {
+                                    colors.ink_subtle
+                                } else {
+                                    colors.ink
                                 })
-                                .when(disabled, |item| item.cursor(CursorStyle::OperationNotAllowed))
+                                .when(is_selected, |item| {
+                                    item.bg(colors.surface_pressed)
+                                        .font_weight(FontWeight::MEDIUM)
+                                })
+                                .when(disabled, |item| {
+                                    item.cursor(CursorStyle::OperationNotAllowed)
+                                })
                                 .when(!disabled, |item| {
                                     item.cursor_pointer().when(!is_selected, |item| {
                                         item.hover(move |style| style.bg(hover))
@@ -585,14 +632,16 @@ impl RenderOnce for Tree {
                                         }),
                                 )
                                 .child(
-                                    div().text_color(colors.ink_muted).child(Icon::new(row.icon)),
+                                    div()
+                                        .text_color(colors.ink_muted)
+                                        .child(Icon::new(row.icon)),
                                 )
-                                .child(
-                                    div().flex_1().min_w_0().truncate().child(match &render_label {
+                                .child(div().flex_1().min_w_0().truncate().child(
+                                    match &render_label {
                                         Some(render) => render(&row.node, window, cx),
                                         None => row.label.clone().into_any_element(),
-                                    }),
-                                )
+                                    },
+                                ))
                                 .when(is_current && is_focused, |item| {
                                     item.child(
                                         div()
@@ -605,12 +654,11 @@ impl RenderOnce for Tree {
                                 .into_any_element()
                         })
                         .collect::<Vec<AnyElement>>()
-                },
-            )
-            .track_scroll(&scroll)
-            .w_full()
-            .h(list_height)
-        };
+                })
+                .track_scroll(&scroll)
+                .w_full()
+                .h(list_height)
+            };
         let bar = scrollbar(&scroll, ScrollbarAxis::Vertical, cx);
 
         div()

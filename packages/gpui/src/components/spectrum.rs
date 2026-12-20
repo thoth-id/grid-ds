@@ -158,14 +158,22 @@ impl RenderOnce for Spectrum {
         let min_frequency = self.f_min;
         let count = self.bands.unwrap_or(if is_line { 120 } else { 48 });
         let values = if bins.len() > 1 {
-            bands(&bins, self.sample_rate, count, min_frequency, max_frequency, min)
+            bands(
+                &bins,
+                self.sample_rate,
+                count,
+                min_frequency,
+                max_frequency,
+                min,
+            )
         } else {
             Vec::new()
         };
-        let highest = values
-            .iter()
-            .enumerate()
-            .fold(0, |best, (index, &value)| if value > values[best] { index } else { best });
+        let highest =
+            values.iter().enumerate().fold(
+                0,
+                |best, (index, &value)| if value > values[best] { index } else { best },
+            );
         let summary = match values.get(highest) {
             Some(&level) if level > min => {
                 let frequency = min_frequency
@@ -182,7 +190,10 @@ impl RenderOnce for Spectrum {
             _ => cx.text(Text::SpectrumNone),
         };
         let name = self.label.unwrap_or_else(|| cx.text(Text::SpectrumLabel));
-        let label = cx.text_with(Text::SpectrumSummary, &[("label", &name), ("summary", &summary)]);
+        let label = cx.text_with(
+            Text::SpectrumSummary,
+            &[("label", &name), ("summary", &summary)],
+        );
         let height = self.height;
         let span = (max_frequency / min_frequency).ln();
         let along = move |frequency: f32| (frequency / min_frequency).ln() / span;

@@ -315,7 +315,8 @@ fn place(entries: &[ChatEntry], index: usize, offset: i32) -> (bool, bool) {
         return (false, true);
     };
     let entry = &entries[index];
-    let new_day = moments::day_number(entry.time, offset) != moments::day_number(previous.time, offset);
+    let new_day =
+        moments::day_number(entry.time, offset) != moments::day_number(previous.time, offset);
     let grouped = !new_day
         && entry.own == previous.own
         && entry.author == previous.author
@@ -517,7 +518,9 @@ impl RenderOnce for ChatThread {
                         .own(entry.own)
                         .time(time)
                         .attachments(entry.attachments.clone())
-                        .when_some(entry.author.clone(), |message, author| message.author(author))
+                        .when_some(entry.author.clone(), |message, author| {
+                            message.author(author)
+                        })
                         .when_some(entry.status, |message, status| message.status(status))
                         .children(entry.text.clone().map(|text| div().child(text)))
                         .into_any_element(),
@@ -526,8 +529,12 @@ impl RenderOnce for ChatThread {
                     let name = match today - moments::day_number(entry.time, offset) {
                         0 => cx.text(Text::ExtrasChatToday),
                         1 => cx.text(Text::ExtrasChatYesterday),
-                        _ => moments::long_date(moments::day_number(entry.time, offset), today, language)
-                            .into(),
+                        _ => moments::long_date(
+                            moments::day_number(entry.time, offset),
+                            today,
+                            language,
+                        )
+                        .into(),
                     };
                     let line = || div().flex_1().h(px(1.0)).bg(colors.line);
 
@@ -542,7 +549,13 @@ impl RenderOnce for ChatThread {
                         .child(name)
                         .child(line())
                 });
-                let top = if grouped { px(2.0) } else if position == 0 { tokens::SPACE_4 } else { tokens::SPACE_3 };
+                let top = if grouped {
+                    px(2.0)
+                } else if position == 0 {
+                    tokens::SPACE_4
+                } else {
+                    tokens::SPACE_3
+                };
 
                 column(
                     div()
@@ -552,7 +565,11 @@ impl RenderOnce for ChatThread {
                         .child(message)
                         .into_any_element(),
                     top,
-                    if position + 1 == message_count && footer.is_none() { tokens::SPACE_4 } else { px(0.0) },
+                    if position + 1 == message_count && footer.is_none() {
+                        tokens::SPACE_4
+                    } else {
+                        px(0.0)
+                    },
                 )
             })
             .size_full()
@@ -572,8 +589,11 @@ impl RenderOnce for ChatThread {
             let go = go_to_end.clone();
             let id = (self.id.clone(), "jump");
 
-            div().absolute().right(tokens::SPACE_4).bottom(tokens::SPACE_3).child(
-                if new_messages > 0 {
+            div()
+                .absolute()
+                .right(tokens::SPACE_4)
+                .bottom(tokens::SPACE_3)
+                .child(if new_messages > 0 {
                     Button::new(id, cx.text_count(Text::LogViewNewEntries, new_messages))
                         .icon(IconName::ArrowDownward)
                         .on_click(move |_, window, cx| go(window, cx))
@@ -582,14 +602,15 @@ impl RenderOnce for ChatThread {
                     IconButton::new(id, cx.text(Text::ExtrasChatToEnd), IconName::ArrowDownward)
                         .on_click(move |_, window, cx| go(window, cx))
                         .into_any_element()
-                },
-            )
+                })
         });
 
         let scroll_state = list_state.clone();
         let key_focus = focus.clone();
         let shows_focus = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
-        let label = self.label.unwrap_or_else(|| cx.text(Text::ExtrasChatMessages));
+        let label = self
+            .label
+            .unwrap_or_else(|| cx.text(Text::ExtrasChatMessages));
         let bar = settling_scrollbar(&self.id, &list_state, window, cx);
         let has_messages = !entries.is_empty();
         let empty = (!has_messages).then(|| {
@@ -619,7 +640,14 @@ impl RenderOnce for ChatThread {
                 .unwrap_or_default();
 
             div()
-                .id((self.id.clone(), if level == AnnounceLevel::Polite { "status" } else { "alert" }))
+                .id((
+                    self.id.clone(),
+                    if level == AnnounceLevel::Polite {
+                        "status"
+                    } else {
+                        "alert"
+                    },
+                ))
                 .role(role)
                 .aria_label(text)
                 .absolute()
@@ -671,7 +699,11 @@ impl RenderOnce for ChatThread {
                         window.on_next_frame(move |window, cx| after_layout(window, cx));
                         cx.stop_propagation();
                     })
-                    .child(if has_messages { rows.into_any_element() } else { div().into_any_element() })
+                    .child(if has_messages {
+                        rows.into_any_element()
+                    } else {
+                        div().into_any_element()
+                    })
                     .children(empty)
                     .child(after_draw(drawn))
                     .child(bar)

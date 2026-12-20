@@ -16,7 +16,14 @@ impl Render for View {
         let (cells, hidden) = (cx.entity(), cx.entity());
         let mut values = SendValues::new();
 
-        values.set("mic", "chat", SendCell { level: 40.0, on: true });
+        values.set(
+            "mic",
+            "chat",
+            SendCell {
+                level: 40.0,
+                on: true,
+            },
+        );
 
         div().size_full().child(
             SendMatrix::new("mixer", "Mixer")
@@ -25,7 +32,8 @@ impl Render for View {
                 .value(values)
                 .on_cell_change(move |row, column, cell, _, cx| {
                     cells.update(cx, |view, _| {
-                        view.events.push(format!("{row}/{column} {} {}", cell.level, cell.on))
+                        view.events
+                            .push(format!("{row}/{column} {} {}", cell.level, cell.on))
                     });
                 })
                 .on_hidden_change(move |column, is_hidden, _, cx| {
@@ -80,7 +88,14 @@ impl Render for Dashed {
         let mut values = SendValues::new();
 
         for (row, column) in [("a-b", "c"), ("a-b", "b-c"), ("a", "c"), ("a", "b-c")] {
-            values.set(row, column, SendCell { level: 0.0, on: true });
+            values.set(
+                row,
+                column,
+                SendCell {
+                    level: 0.0,
+                    on: true,
+                },
+            );
         }
 
         div().size_full().child(

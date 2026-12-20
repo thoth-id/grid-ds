@@ -25,7 +25,11 @@ pub struct DayView {
 
 impl DayView {
     pub fn new(id: impl Into<ElementId>) -> Self {
-        Self { id: id.into(), options: GridOptions::default(), resources: Vec::new() }
+        Self {
+            id: id.into(),
+            options: GridOptions::default(),
+            resources: Vec::new(),
+        }
     }
 
     /// One column per resource. Without it, one column.
@@ -90,8 +94,17 @@ impl RenderOnce for DayView {
                 })
                 .collect()
         };
-        let label = self.options.label.clone().unwrap_or_else(|| cx.text(Text::ScheduleDayLabel));
+        let label = self
+            .options
+            .label
+            .clone()
+            .unwrap_or_else(|| cx.text(Text::ScheduleDayLabel));
 
-        ScheduleGrid { cols, id: self.id, label, options: self.options }
+        ScheduleGrid {
+            cols,
+            id: self.id,
+            label,
+            options: self.options,
+        }
     }
 }

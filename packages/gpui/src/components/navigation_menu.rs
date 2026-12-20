@@ -1,5 +1,6 @@
 use super::icon::Icon;
 use super::popover::Align;
+use super::popup::Popup;
 use crate::icon_name::IconName;
 use crate::shared::{caret, dismissable, focus_ring};
 use crate::strings::ActiveStrings;
@@ -10,7 +11,6 @@ use gpui::{
     App, ClickEvent, ElementId, Entity, FocusHandle, FontWeight, IntoElement, RenderOnce, Role,
     SharedString, Task, Window, div, prelude::*, px,
 };
-use super::popup::Popup;
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -353,10 +353,19 @@ impl RenderOnce for NavigationMenu {
             self.items
                 .iter()
                 .enumerate()
-                .map(|(index, item)| item.value.clone().unwrap_or_else(|| index.to_string().into()))
+                .map(|(index, item)| {
+                    item.value
+                        .clone()
+                        .unwrap_or_else(|| index.to_string().into())
+                })
                 .collect::<Vec<_>>(),
         );
-        let has_links = Rc::new(self.items.iter().map(|item| item.links.is_some()).collect::<Vec<_>>());
+        let has_links = Rc::new(
+            self.items
+                .iter()
+                .map(|item| item.links.is_some())
+                .collect::<Vec<_>>(),
+        );
         let default_value = self.default_value;
         let state = window.use_keyed_state((self.id.clone(), "state"), cx, |_, _| State {
             open: default_value,
@@ -383,9 +392,11 @@ impl RenderOnce for NavigationMenu {
             (0..count)
                 .map(|index| {
                     window
-                        .use_keyed_state((self.id.clone(), format!("panel-{index}")), cx, |_, cx| {
-                            cx.focus_handle()
-                        })
+                        .use_keyed_state(
+                            (self.id.clone(), format!("panel-{index}")),
+                            cx,
+                            |_, cx| cx.focus_handle(),
+                        )
                         .read(cx)
                         .clone()
                 })
@@ -406,7 +417,9 @@ impl RenderOnce for NavigationMenu {
             on_value_change: self.on_value_change,
         };
         let open = menu.open_index(cx);
-        let label = self.label.unwrap_or_else(|| cx.text(Text::NavigationMenuLabel));
+        let label = self
+            .label
+            .unwrap_or_else(|| cx.text(Text::NavigationMenuLabel));
         let theme = cx.theme();
         let colors = theme.colors.clone();
         let density = theme.density;
@@ -442,7 +455,9 @@ impl RenderOnce for NavigationMenu {
                     } else {
                         colors.bg
                     })
-                    .when(!is_open, |top| top.hover(|style| style.bg(colors.surface_hover)))
+                    .when(!is_open, |top| {
+                        top.hover(|style| style.bg(colors.surface_hover))
+                    })
                     .text_color(colors.ink)
                     .font_family(tokens::FONT_SANS)
                     .font_weight(FontWeight::MEDIUM)
@@ -506,7 +521,9 @@ impl RenderOnce for NavigationMenu {
                         }
                     })
                     .child(item.label.clone())
-                    .when(is_menu, |top| top.child(div().ml(px(-4.0)).child(caret(false, colors.ink_muted))))
+                    .when(is_menu, |top| {
+                        top.child(div().ml(px(-4.0)).child(caret(false, colors.ink_muted)))
+                    })
                     .when(item.active && !is_menu, |top| {
                         top.child(
                             div()
@@ -518,7 +535,9 @@ impl RenderOnce for NavigationMenu {
                                 .bg(colors.ink),
                         )
                     })
-                    .when(focused && keyboard, |top| top.child(focus_ring(px(-1.0), cx)));
+                    .when(focused && keyboard, |top| {
+                        top.child(focus_ring(px(-1.0), cx))
+                    });
 
                 let mut cell = Popup::new((self.id.clone(), format!("item-{index}")), top)
                     .anchor(item.align.below())
@@ -540,7 +559,8 @@ impl RenderOnce for NavigationMenu {
                     if menu.state.read(cx).focus_pending {
                         let target = panels[index].clone();
 
-                        menu.state.update(cx, |state, _| state.focus_pending = false);
+                        menu.state
+                            .update(cx, |state, _| state.focus_pending = false);
                         window.defer(cx, move |window, cx| target.focus(window, cx));
                     }
 
@@ -616,7 +636,8 @@ fn panel(
     let density = theme.density;
     let focus = menu.panels[index].clone();
     let active = menu.state.read(cx).active;
-    let shows_focus = focus.contains_focused(window, cx) && crate::shared::keyboard_focus(window, cx);
+    let shows_focus =
+        focus.contains_focused(window, cx) && crate::shared::keyboard_focus(window, cx);
     let links = Rc::new(links);
     let total = links.len();
     let columns = columns.max(1);
@@ -730,57 +751,57 @@ fn panel(
             }
         });
     })
-        .id(id)
-        .track_focus(&focus)
-        .flex()
-        .flex_col()
-        .gap(px(1.0))
-        .bg(colors.line)
-        .w(px(columns as f32 * COLUMN_WIDTH))
-        .max_w(max_width)
-        .text_color(colors.ink)
-        .text_size(density.text_size())
-        .on_hover(move |hovered, window, cx| hover.hover(index, *hovered, window, cx))
-        .on_key_down(move |event, window, cx| {
-            let active = key_menu
-                .state
-                .read(cx)
-                .active
-                .unwrap_or(0)
-                .min(total.saturating_sub(1));
-            let target = match event.keystroke.key.as_str() {
-                "down" | "right" if total > 0 => (active + 1) % total,
-                "up" | "left" if total > 0 => (active + total - 1) % total,
-                "home" if total > 0 => 0,
-                "end" if total > 0 => total - 1,
-                "enter" | "space" => {
-                    if let Some(link) = links.get(active) {
-                        follow(link, window, cx);
-                    }
-                    key_menu.close_to_top(index, window, cx);
-                    cx.stop_propagation();
-
-                    return;
+    .id(id)
+    .track_focus(&focus)
+    .flex()
+    .flex_col()
+    .gap(px(1.0))
+    .bg(colors.line)
+    .w(px(columns as f32 * COLUMN_WIDTH))
+    .max_w(max_width)
+    .text_color(colors.ink)
+    .text_size(density.text_size())
+    .on_hover(move |hovered, window, cx| hover.hover(index, *hovered, window, cx))
+    .on_key_down(move |event, window, cx| {
+        let active = key_menu
+            .state
+            .read(cx)
+            .active
+            .unwrap_or(0)
+            .min(total.saturating_sub(1));
+        let target = match event.keystroke.key.as_str() {
+            "down" | "right" if total > 0 => (active + 1) % total,
+            "up" | "left" if total > 0 => (active + total - 1) % total,
+            "home" if total > 0 => 0,
+            "end" if total > 0 => total - 1,
+            "enter" | "space" => {
+                if let Some(link) = links.get(active) {
+                    follow(link, window, cx);
                 }
-                "escape" => {
-                    key_menu.close_to_top(index, window, cx);
-                    cx.stop_propagation();
+                key_menu.close_to_top(index, window, cx);
+                cx.stop_propagation();
 
-                    return;
-                }
-                "tab" => {
-                    key_menu.close(window, cx);
+                return;
+            }
+            "escape" => {
+                key_menu.close_to_top(index, window, cx);
+                cx.stop_propagation();
 
-                    return;
-                }
-                _ => return,
-            };
+                return;
+            }
+            "tab" => {
+                key_menu.close(window, cx);
 
-            key_menu.state.update(cx, |state, cx| {
-                state.active = Some(target);
-                cx.notify();
-            });
-            cx.stop_propagation();
-        })
-        .children(rows)
+                return;
+            }
+            _ => return,
+        };
+
+        key_menu.state.update(cx, |state, cx| {
+            state.active = Some(target);
+            cx.notify();
+        });
+        cx.stop_propagation();
+    })
+    .children(rows)
 }

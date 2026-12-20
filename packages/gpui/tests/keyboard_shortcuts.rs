@@ -1,13 +1,13 @@
-use std::time::Duration;
 use gpui::{
-    AppContext, Context, Entity, FocusHandle, Focusable, IntoElement, KeyUpEvent, Keystroke, Modifiers,
-    Render, TestAppContext, VisualTestContext, Window, div, prelude::*,
+    AppContext, Context, Entity, FocusHandle, Focusable, IntoElement, KeyUpEvent, Keystroke,
+    Modifiers, Render, TestAppContext, VisualTestContext, Window, div, prelude::*,
 };
 use gpui_base::Root;
 use grid_gpui::{
-    Appearance, Density, Form, FormField, FormState, Input, InputState, KeyboardShortcuts, KeyboardShortcutsGroup,
-    KeyboardShortcutsItem, OpenHandle, Theme,
+    Appearance, Density, Form, FormField, FormState, Input, InputState, KeyboardShortcuts,
+    KeyboardShortcutsGroup, KeyboardShortcutsItem, OpenHandle, Theme,
 };
+use std::time::Duration;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum Field {
@@ -29,17 +29,23 @@ impl Render for Page {
         div()
             .size_full()
             .child(Input::new("field", &self.field))
-            .child(Form::new("form", &self.form).child(div().id("inside").track_focus(&self.inside_form).child("x")))
+            .child(
+                Form::new("form", &self.form)
+                    .child(div().id("inside").track_focus(&self.inside_form).child("x")),
+            )
             .child(div().id("outside").track_focus(&self.outside).child("y"))
             .child(if self.listed {
-                KeyboardShortcuts::new("shortcuts").hotkey(self.hotkey).handle(&self.dialog)
+                KeyboardShortcuts::new("shortcuts")
+                    .hotkey(self.hotkey)
+                    .handle(&self.dialog)
             } else {
-                KeyboardShortcuts::new("shortcuts").hotkey(self.hotkey).handle(&self.dialog).groups([
-                    KeyboardShortcutsGroup::new("Site-wide").items([
+                KeyboardShortcuts::new("shortcuts")
+                    .hotkey(self.hotkey)
+                    .handle(&self.dialog)
+                    .groups([KeyboardShortcutsGroup::new("Site-wide").items([
                         KeyboardShortcutsItem::new("Go to dashboard", "G D"),
                         KeyboardShortcutsItem::new("Open", "O").or("↵"),
-                    ]),
-                ])
+                    ])])
             })
     }
 }
@@ -48,7 +54,10 @@ fn start(cx: &mut TestAppContext) -> (&mut VisualTestContext, Entity<Page>, Open
     start_with(cx, false)
 }
 
-fn start_with(cx: &mut TestAppContext, listed: bool) -> (&mut VisualTestContext, Entity<Page>, OpenHandle) {
+fn start_with(
+    cx: &mut TestAppContext,
+    listed: bool,
+) -> (&mut VisualTestContext, Entity<Page>, OpenHandle) {
     cx.update(|cx| {
         grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
     });
@@ -61,7 +70,11 @@ fn start_with(cx: &mut TestAppContext, listed: bool) -> (&mut VisualTestContext,
                 dialog,
                 field: cx.new(|cx| InputState::new(window, cx)),
                 form: cx.new(|cx| {
-                    FormState::new().field(FormField::value(Field::Terms, false).label("Terms"), window, cx)
+                    FormState::new().field(
+                        FormField::value(Field::Terms, false).label("Terms"),
+                        window,
+                        cx,
+                    )
                 }),
                 inside_form: cx.focus_handle(),
                 outside: cx.focus_handle(),
@@ -75,7 +88,15 @@ fn start_with(cx: &mut TestAppContext, listed: bool) -> (&mut VisualTestContext,
     let cx = VisualTestContext::from_window(window.into(), cx).into_mut();
     let page = cx.update(|window, cx| {
         window.draw(cx).clear(cx);
-        window.root::<Root>().flatten().expect("root").read(cx).view().clone().downcast::<Page>().expect("page")
+        window
+            .root::<Root>()
+            .flatten()
+            .expect("root")
+            .read(cx)
+            .view()
+            .clone()
+            .downcast::<Page>()
+            .expect("page")
     });
 
     (cx, page, dialog)
@@ -147,7 +168,10 @@ fn it_stays_closed_while_the_user_types_or_works_in_a_form(cx: &mut TestAppConte
     let (field, inside) = cx.update(|_, cx| {
         let page = page.read(cx);
 
-        (page.field.read(cx).focus_handle(cx), page.inside_form.clone())
+        (
+            page.field.read(cx).focus_handle(cx),
+            page.inside_form.clone(),
+        )
     });
 
     focus(cx, field);
@@ -234,7 +258,9 @@ fn a_held_question_mark_opens_it_once(cx: &mut TestAppContext) {
     settle(cx);
     assert!(!is_open(cx, &dialog));
 
-    cx.simulate_event(KeyUpEvent { keystroke: question });
+    cx.simulate_event(KeyUpEvent {
+        keystroke: question,
+    });
     question_mark(cx, Modifiers::default());
     assert!(is_open(cx, &dialog));
 }

@@ -1,5 +1,5 @@
-use super::button::{Button, ButtonVariant};
 use super::Size;
+use super::button::{Button, ButtonVariant};
 use crate::icon_name::IconName;
 use crate::shared::{focus_ring, scrollbar};
 use crate::strings::ActiveStrings;
@@ -81,7 +81,11 @@ impl RenderOnce for CodeHead {
         };
         let text = self.text;
         let button = Button::new((self.id.clone(), "copy"), label)
-            .icon(if is_copied { IconName::Check } else { IconName::ContentCopy })
+            .icon(if is_copied {
+                IconName::Check
+            } else {
+                IconName::ContentCopy
+            })
             .size(Size::Sm)
             .variant(ButtonVariant::Ghost)
             .disabled(self.disabled)
@@ -340,7 +344,7 @@ impl RenderOnce for CodeBlock {
                                     .text_size(mono)
                                     .line_height(density.line_height())
                                     .children(rows),
-                            )
+                            ),
                     )
                     .child(bars.0)
                     .child(bars.1)

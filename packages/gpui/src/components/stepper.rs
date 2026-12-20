@@ -85,7 +85,10 @@ impl Stepper {
 
     /// Gets the index of a completed step. Only completed steps are clickable, and without
     /// this handler none is.
-    pub fn on_step_click(mut self, handler: impl Fn(usize, &mut Window, &mut App) + 'static) -> Self {
+    pub fn on_step_click(
+        mut self,
+        handler: impl Fn(usize, &mut Window, &mut App) + 'static,
+    ) -> Self {
         self.on_step_click = Some(Rc::new(handler));
         self
     }
@@ -120,10 +123,7 @@ impl RenderOnce for Stepper {
                     State::Upcoming
                 };
                 let is_current = index == self.current;
-                let on_click = self
-                    .on_step_click
-                    .clone()
-                    .filter(|_| index < self.current);
+                let on_click = self.on_step_click.clone().filter(|_| index < self.current);
                 let focus = on_click.as_ref().map(|_| {
                     window
                         .use_keyed_state((self.id.clone(), index.to_string()), cx, |_, cx| {
@@ -146,9 +146,19 @@ impl RenderOnce for Stepper {
                 };
                 let colors = &cx.theme().colors;
                 let (mark_border, mark_bg, mark_ink, label_ink) = match state {
-                    State::Complete => (colors.primary, colors.primary, colors.on_primary, colors.ink),
+                    State::Complete => (
+                        colors.primary,
+                        colors.primary,
+                        colors.on_primary,
+                        colors.ink,
+                    ),
                     State::Current => (colors.ink, colors.bg, colors.ink, colors.ink),
-                    State::Error => (colors.danger, colors.danger_bg, colors.danger, colors.danger),
+                    State::Error => (
+                        colors.danger,
+                        colors.danger_bg,
+                        colors.danger,
+                        colors.danger,
+                    ),
                     State::Upcoming => (
                         colors.line_strong,
                         colors.bg,
@@ -173,7 +183,11 @@ impl RenderOnce for Stepper {
                     .py(tokens::SPACE_3)
                     .border_1()
                     .border_color(colors.line)
-                    .bg(if is_current { colors.surface } else { colors.bg })
+                    .bg(if is_current {
+                        colors.surface
+                    } else {
+                        colors.bg
+                    })
                     .font_family(tokens::FONT_SANS)
                     .when(index > 0 && !is_vertical, |cell| cell.ml(px(-1.0)))
                     .when(index > 0 && is_vertical, |cell| cell.mt(px(-1.0)))
@@ -246,7 +260,11 @@ impl RenderOnce for Stepper {
 fn label(text: SharedString, color: Hsla, is_current: bool) -> impl IntoElement {
     div()
         .text_color(color)
-        .font_weight(if is_current { FontWeight::SEMIBOLD } else { FontWeight::MEDIUM })
+        .font_weight(if is_current {
+            FontWeight::SEMIBOLD
+        } else {
+            FontWeight::MEDIUM
+        })
         .text_size(px(13.0))
         .line_height(px(18.0))
         .child(text)

@@ -203,11 +203,15 @@ impl RenderOnce for Resizable {
             })
             .collect();
         let initial = || match &self.default_sizes {
-            Some(sizes) if sizes.len() == count => resizable_init(
-                &sizes.iter().copied().map(Some).collect::<Vec<_>>(),
-            ),
+            Some(sizes) if sizes.len() == count => {
+                resizable_init(&sizes.iter().copied().map(Some).collect::<Vec<_>>())
+            }
             _ => resizable_init(
-                &self.panels.iter().map(|panel| panel.default_size).collect::<Vec<_>>(),
+                &self
+                    .panels
+                    .iter()
+                    .map(|panel| panel.default_size)
+                    .collect::<Vec<_>>(),
             ),
         };
         let sizes: Vec<f32> = match (&self.sizes, &state.read(cx).sizes) {
@@ -225,8 +229,10 @@ impl RenderOnce for Resizable {
 
             Rc::new(move |next, window, cx| {
                 if let Some(handler) = &on_layout {
-                    let rounded: Vec<f32> =
-                        next.iter().map(|size| (size * 100.0).round() / 100.0).collect();
+                    let rounded: Vec<f32> = next
+                        .iter()
+                        .map(|size| (size * 100.0).round() / 100.0)
+                        .collect();
 
                     handler(&rounded, window, cx);
                 }
@@ -273,7 +279,11 @@ impl RenderOnce for Resizable {
 
         let measure = canvas(
             move |bounds: Bounds<Pixels>, _, _| {
-                extent.set(if vertical { bounds.size.height } else { bounds.size.width });
+                extent.set(if vertical {
+                    bounds.size.height
+                } else {
+                    bounds.size.width
+                });
             },
             |_, _, _, _| (),
         )
@@ -283,8 +293,11 @@ impl RenderOnce for Resizable {
         .size_full();
 
         let step = self.step;
-        let labels: Vec<Option<SharedString>> =
-            self.panels.iter().map(|panel| panel.label.clone()).collect();
+        let labels: Vec<Option<SharedString>> = self
+            .panels
+            .iter()
+            .map(|panel| panel.label.clone())
+            .collect();
         let mut nodes: Vec<AnyElement> = Vec::new();
 
         for (index, panel) in self.panels.into_iter().enumerate() {
@@ -297,7 +310,8 @@ impl RenderOnce for Resizable {
                     })
                     .read(cx)
                     .clone();
-                let shows_focus = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
+                let shows_focus =
+                    focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
                 let is_active = active == Some(handle) || state.read(cx).hovered == Some(handle);
                 let line = if shows_focus {
                     colors.focus
@@ -330,7 +344,9 @@ impl RenderOnce for Resizable {
                 let down_focus = focus.clone();
                 let hover_state = state.clone();
                 let label = match &labels[handle] {
-                    Some(name) => cx.text_with(Text::ResizableResize, &[("name", &name.to_string())]),
+                    Some(name) => {
+                        cx.text_with(Text::ResizableResize, &[("name", &name.to_string())])
+                    }
                     None => cx.text(Text::ResizableResizePanels),
                 };
 
@@ -338,8 +354,12 @@ impl RenderOnce for Resizable {
                     .id((self.id.clone(), format!("handle-{handle}")))
                     .relative()
                     .flex_none()
-                    .when(vertical, |element| element.h(px(1.0)).cursor(CursorStyle::ResizeUpDown))
-                    .when(!vertical, |element| element.w(px(1.0)).cursor(CursorStyle::ResizeLeftRight))
+                    .when(vertical, |element| {
+                        element.h(px(1.0)).cursor(CursorStyle::ResizeUpDown)
+                    })
+                    .when(!vertical, |element| {
+                        element.w(px(1.0)).cursor(CursorStyle::ResizeLeftRight)
+                    })
                     .bg(line)
                     .role(Role::Splitter)
                     .aria_label(label)
@@ -355,7 +375,11 @@ impl RenderOnce for Resizable {
                     .on_key_down(move |event: &KeyDownEvent, window, cx| {
                         let (sizes, limits, commit) = &key_state;
                         let range = resizable_range(sizes, limits, handle);
-                        let (back, forward) = if vertical { ("up", "down") } else { ("left", "right") };
+                        let (back, forward) = if vertical {
+                            ("up", "down")
+                        } else {
+                            ("left", "right")
+                        };
                         let key = event.keystroke.key.as_str();
                         let target = if key == back {
                             sizes[handle] - step
@@ -376,8 +400,12 @@ impl RenderOnce for Resizable {
                         deferred(
                             div()
                                 .absolute()
-                                .when(vertical, |area| area.left_0().right_0().top(px(-4.0)).bottom(px(-4.0)))
-                                .when(!vertical, |area| area.top_0().bottom_0().left(px(-4.0)).right(px(-4.0)))
+                                .when(vertical, |area| {
+                                    area.left_0().right_0().top(px(-4.0)).bottom(px(-4.0))
+                                })
+                                .when(!vertical, |area| {
+                                    area.top_0().bottom_0().left(px(-4.0)).right(px(-4.0))
+                                })
                                 .id((self.id.clone(), format!("handle-area-{handle}")))
                                 .when(vertical, |area| area.cursor(CursorStyle::ResizeUpDown))
                                 .when(!vertical, |area| area.cursor(CursorStyle::ResizeLeftRight))
@@ -406,9 +434,16 @@ impl RenderOnce for Resizable {
                                             let total = down_extent.get();
 
                                             state.drag = Some(Drag {
-                                                available: (f32::from(total) - 2.0 - (count as f32 - 1.0)).max(1.0),
+                                                available: (f32::from(total)
+                                                    - 2.0
+                                                    - (count as f32 - 1.0))
+                                                    .max(1.0),
                                                 base: down_sizes.clone(),
-                                                from: if vertical { event.position.y } else { event.position.x },
+                                                from: if vertical {
+                                                    event.position.y
+                                                } else {
+                                                    event.position.x
+                                                },
                                                 index: handle,
                                             });
                                             cx.notify();
@@ -418,7 +453,9 @@ impl RenderOnce for Resizable {
                         )
                         .with_priority(1),
                     )
-                    .when(shows_focus, |element| element.child(focus_ring(px(-1.0), cx)));
+                    .when(shows_focus, |element| {
+                        element.child(focus_ring(px(-1.0), cx))
+                    });
 
                 nodes.push(if animates && fade.changes > 0 {
                     element
@@ -458,7 +495,9 @@ impl RenderOnce for Resizable {
             .min_w_0()
             .min_h_0()
             .overflow_hidden()
-            .when(self.bordered, |element| element.border_1().border_color(colors.line))
+            .when(self.bordered, |element| {
+                element.border_1().border_color(colors.line)
+            })
             .bg(colors.bg)
             .child(measure)
             .children(nodes)

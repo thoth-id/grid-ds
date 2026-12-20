@@ -30,15 +30,19 @@ impl Render for View {
                 div()
                     .w(px(400.0))
                     .child(InputTextArea::new("first", &self.first))
-                    .child(Button::new("below", "Below").on_click(move |_, _, _| clicks.set(clicks.get() + 1))),
+                    .child(
+                        Button::new("below", "Below")
+                            .on_click(move |_, _, _| clicks.set(clicks.get() + 1)),
+                    ),
             )
             .child(
                 div()
                     .w(px(400.0))
                     .child(InputTextArea::new("second", &self.second))
-                    .child(Button::new("below-second", "Below").on_click(move |_, _, _| {
-                        second_clicks.set(second_clicks.get() + 1)
-                    })),
+                    .child(
+                        Button::new("below-second", "Below")
+                            .on_click(move |_, _, _| second_clicks.set(second_clicks.get() + 1)),
+                    ),
             )
     }
 }
@@ -84,7 +88,11 @@ fn dragging_the_grip_of_one_text_area_does_not_resize_the_other(cx: &mut TestApp
     cx.simulate_mouse_down(second_grip, MouseButton::Left, modifiers);
 
     for step in 1..=4 {
-        cx.simulate_mouse_move(point(px(792.0), px(90.0 + 15.0 * step as f32)), left, modifiers);
+        cx.simulate_mouse_move(
+            point(px(792.0), px(90.0 + 15.0 * step as f32)),
+            left,
+            modifiers,
+        );
         settle(cx);
     }
 
@@ -95,8 +103,16 @@ fn dragging_the_grip_of_one_text_area_does_not_resize_the_other(cx: &mut TestApp
     cx.simulate_click(point(px(430.0), px(112.0)), modifiers);
     cx.simulate_click(point(px(430.0), px(172.0)), modifiers);
 
-    assert_eq!(counts.second.get(), 1, "the button under the second text area moved with it");
-    assert_eq!(counts.first.get(), 1, "the button under the first text area did not move");
+    assert_eq!(
+        counts.second.get(),
+        1,
+        "the button under the second text area moved with it"
+    );
+    assert_eq!(
+        counts.first.get(),
+        1,
+        "the button under the first text area did not move"
+    );
 }
 
 #[gpui::test]

@@ -3,9 +3,7 @@ use gpui::{
     MouseDownEvent, MouseMoveEvent, MouseUpEvent, Render, TestAppContext, VisualTestContext,
     Window, div, point, prelude::*, px,
 };
-use grid_gpui::{
-    Appearance, Density, Kanban, KanbanColumn, KanbanMove, KanbanPosition, Theme,
-};
+use grid_gpui::{Appearance, Density, Kanban, KanbanColumn, KanbanMove, KanbanPosition, Theme};
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -43,7 +41,11 @@ impl Render for View {
 fn open(
     cx: &mut TestAppContext,
     handle: bool,
-) -> (gpui::Entity<View>, Rc<RefCell<Vec<KanbanMove>>>, &mut VisualTestContext) {
+) -> (
+    gpui::Entity<View>,
+    Rc<RefCell<Vec<KanbanMove>>>,
+    &mut VisualTestContext,
+) {
     cx.update(|cx| {
         grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
     });
@@ -63,6 +65,7 @@ fn open(
     });
 
     settle(cx);
+
     (view, moves, cx)
 }
 
@@ -143,8 +146,14 @@ fn a_card_dropped_in_another_column_lands_by_the_height_of_the_pointer(cx: &mut 
         moves.borrow()[0],
         KanbanMove {
             item_id: "a1".into(),
-            from: KanbanPosition { column: "a".into(), index: 0 },
-            to: KanbanPosition { column: "b".into(), index: 0 },
+            from: KanbanPosition {
+                column: "a".into(),
+                index: 0
+            },
+            to: KanbanPosition {
+                column: "b".into(),
+                index: 0
+            },
         }
     );
 }
@@ -165,7 +174,13 @@ fn an_empty_column_takes_a_dropped_card(cx: &mut TestAppContext) {
     drag(cx, (100.0, card_y(2)), (500.0, 120.0));
 
     assert_eq!(board(&view, cx), "a1a2|b1|a3");
-    assert_eq!(moves.borrow()[0].to, KanbanPosition { column: "c".into(), index: 0 });
+    assert_eq!(
+        moves.borrow()[0].to,
+        KanbanPosition {
+            column: "c".into(),
+            index: 0
+        }
+    );
 }
 
 #[gpui::test]
@@ -199,10 +214,18 @@ fn the_keyboard_moves_a_card_down_and_across_columns(cx: &mut TestAppContext) {
     press(cx, "down");
     press(cx, "right");
     press(cx, "right");
-    assert_eq!(board(&view, cx), "a1a2a3|b1|", "nothing is saved before the drop");
+    assert_eq!(
+        board(&view, cx),
+        "a1a2a3|b1|",
+        "nothing is saved before the drop"
+    );
 
     press(cx, "space");
-    assert_eq!(board(&view, cx), "a2a3|b1|a1", "the second column was passed, the third has room at 0");
+    assert_eq!(
+        board(&view, cx),
+        "a2a3|b1|a1",
+        "the second column was passed, the third has room at 0"
+    );
     assert_eq!(moves.borrow().len(), 1);
 }
 
@@ -259,7 +282,8 @@ fn dragging_to_the_bottom_edge_scrolls_to_a_card_out_of_view(cx: &mut TestAppCon
     let (view, moves, cx) = open(cx, false);
 
     view.update(cx, |view, cx| {
-        view.columns[0] = KanbanColumn::new("a", "A").items(["a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"]);
+        view.columns[0] =
+            KanbanColumn::new("a", "A").items(["a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"]);
         view.max_height = Some(px(200.0));
         cx.notify();
     });
@@ -267,16 +291,35 @@ fn dragging_to_the_bottom_edge_scrolls_to_a_card_out_of_view(cx: &mut TestAppCon
 
     let (from, to) = (point(px(100.0), px(card_y(0))), point(px(100.0), px(190.0)));
 
-    cx.simulate_event(MouseMoveEvent { position: from, pressed_button: None, modifiers: Modifiers::default() });
-    cx.simulate_event(MouseDownEvent { position: from, button: MouseButton::Left, modifiers: Modifiers::default(), click_count: 1, first_mouse: false });
+    cx.simulate_event(MouseMoveEvent {
+        position: from,
+        pressed_button: None,
+        modifiers: Modifiers::default(),
+    });
+    cx.simulate_event(MouseDownEvent {
+        position: from,
+        button: MouseButton::Left,
+        modifiers: Modifiers::default(),
+        click_count: 1,
+        first_mouse: false,
+    });
     settle(cx);
-    cx.simulate_event(MouseMoveEvent { position: to, pressed_button: Some(MouseButton::Left), modifiers: Modifiers::default() });
+    cx.simulate_event(MouseMoveEvent {
+        position: to,
+        pressed_button: Some(MouseButton::Left),
+        modifiers: Modifiers::default(),
+    });
 
     for _ in 0..80 {
         settle(cx);
     }
 
-    cx.simulate_event(MouseUpEvent { position: to, button: MouseButton::Left, modifiers: Modifiers::default(), click_count: 1 });
+    cx.simulate_event(MouseUpEvent {
+        position: to,
+        button: MouseButton::Left,
+        modifiers: Modifiers::default(),
+        click_count: 1,
+    });
     settle(cx);
 
     assert_eq!(board(&view, cx), "a2a3a4a5a6a7a8a1|b1|");
@@ -288,26 +331,50 @@ fn dragging_to_the_right_edge_scrolls_the_board_to_a_column_out_of_view(cx: &mut
     let (view, _, cx) = open(cx, false);
 
     view.update(cx, |view, cx| {
-        view.columns.extend((0..4).map(|n| KanbanColumn::new(format!("x{n}"), format!("X{n}"))));
+        view.columns
+            .extend((0..4).map(|n| KanbanColumn::new(format!("x{n}"), format!("X{n}"))));
         cx.notify();
     });
     settle(cx);
 
     let (from, to) = (point(px(100.0), px(card_y(0))), point(px(590.0), px(120.0)));
 
-    cx.simulate_event(MouseMoveEvent { position: from, pressed_button: None, modifiers: Modifiers::default() });
-    cx.simulate_event(MouseDownEvent { position: from, button: MouseButton::Left, modifiers: Modifiers::default(), click_count: 1, first_mouse: false });
+    cx.simulate_event(MouseMoveEvent {
+        position: from,
+        pressed_button: None,
+        modifiers: Modifiers::default(),
+    });
+    cx.simulate_event(MouseDownEvent {
+        position: from,
+        button: MouseButton::Left,
+        modifiers: Modifiers::default(),
+        click_count: 1,
+        first_mouse: false,
+    });
     settle(cx);
-    cx.simulate_event(MouseMoveEvent { position: to, pressed_button: Some(MouseButton::Left), modifiers: Modifiers::default() });
+    cx.simulate_event(MouseMoveEvent {
+        position: to,
+        pressed_button: Some(MouseButton::Left),
+        modifiers: Modifiers::default(),
+    });
 
     for _ in 0..120 {
         settle(cx);
     }
 
-    cx.simulate_event(MouseUpEvent { position: to, button: MouseButton::Left, modifiers: Modifiers::default(), click_count: 1 });
+    cx.simulate_event(MouseUpEvent {
+        position: to,
+        button: MouseButton::Left,
+        modifiers: Modifiers::default(),
+        click_count: 1,
+    });
     settle(cx);
 
-    assert_eq!(board(&view, cx), "a2a3|b1|||||a1", "the last column was out of view");
+    assert_eq!(
+        board(&view, cx),
+        "a2a3|b1|||||a1",
+        "the last column was out of view"
+    );
 }
 
 fn press_and_move(cx: &mut VisualTestContext, from: (f32, f32), to: (f32, f32)) {
@@ -419,5 +486,9 @@ fn a_keyboard_lift_ends_when_the_card_loses_focus(cx: &mut TestAppContext) {
     cx.update(|window, cx| window.focus_next(cx));
     press(cx, "space");
 
-    assert_eq!(board(&view, cx), "a1a2a3|b1|", "the space after the blur picks up again");
+    assert_eq!(
+        board(&view, cx),
+        "a1a2a3|b1|",
+        "the space after the blur picks up again"
+    );
 }

@@ -4,7 +4,6 @@ use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
 
-
 pub struct Page {
     pub name: &'static str,
     /// Width and height of the screenshot.
@@ -182,7 +181,9 @@ pub fn tick(window: &mut Window) -> Option<f32> {
 
 /// A repeatable value in 0..1 for a step and a channel, in place of `Math.random()`.
 pub fn noise(step: f32, channel: f32) -> f32 {
-    ((step * 12.9898 + channel * 78.233).sin() * 43_758.547).fract().abs()
+    ((step * 12.9898 + channel * 78.233).sin() * 43_758.547)
+        .fract()
+        .abs()
 }
 
 /// A page without state of its own.
@@ -191,11 +192,7 @@ pub fn still(render: fn(&mut Window, &mut App) -> Div, cx: &mut App) -> AnyView 
 }
 
 pub fn row() -> Div {
-    div()
-        .flex()
-        .flex_wrap()
-        .items_center()
-        .gap(tokens::SPACE_3)
+    div().flex().flex_wrap().items_center().gap(tokens::SPACE_3)
 }
 
 pub fn column() -> Div {

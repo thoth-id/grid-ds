@@ -43,17 +43,19 @@ impl RenderOnce for Skeleton {
             .w(self.width)
             .h(self.height)
             .bg(cx.theme().colors.surface_pressed)
-            .with_animation(
-                "pulse",
-                Animation::new(PULSE).repeat(),
-                |block, time| block.opacity(opacity(time)),
-            )
+            .with_animation("pulse", Animation::new(PULSE).repeat(), |block, time| {
+                block.opacity(opacity(time))
+            })
     }
 }
 
 /// Full at the start, dimmed halfway, full again at the end, easing in each half.
 fn opacity(time: f32) -> f32 {
-    let half = if time < 0.5 { time * 2.0 } else { 2.0 - time * 2.0 };
+    let half = if time < 0.5 {
+        time * 2.0
+    } else {
+        2.0 - time * 2.0
+    };
 
     1.0 - (1.0 - DIMMED_OPACITY) * ease_in_out(half)
 }

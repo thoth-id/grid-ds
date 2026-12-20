@@ -17,10 +17,10 @@ use gpui::{
 };
 use gpui_base::Root;
 use grid_gpui::{
-    ActiveTheme, AppShell, AppShellActions, AppShellContent, AppShellHeader, AppShellSearch, Appearance, Badge,
-    BreadcrumbItem, Density, EmptyState, EmptyStateDescription, EmptyStateTitle, InputSearch,
-    InputState, SegmentedControl, SegmentedControlItem, SidebarItem, SidebarSection, StyledExt,
-    Theme, Tone, tokens,
+    ActiveTheme, AppShell, AppShellActions, AppShellContent, AppShellHeader, AppShellSearch,
+    Appearance, Badge, BreadcrumbItem, Density, EmptyState, EmptyStateDescription, EmptyStateTitle,
+    InputSearch, InputState, SegmentedControl, SegmentedControlItem, SidebarItem, SidebarSection,
+    StyledExt, Theme, Tone, tokens,
 };
 use pages::{PAGES, Page};
 
@@ -110,7 +110,8 @@ impl Render for Gallery {
                     BreadcrumbItem::new(self.entry.label),
                 ])
                 .child(
-                    AppShellHeader::new().child(div().font_weight(FontWeight::SEMIBOLD).child("Grid")),
+                    AppShellHeader::new()
+                        .child(div().font_weight(FontWeight::SEMIBOLD).child("Grid")),
                 )
                 .child(
                     AppShellSearch::new().child(
@@ -187,9 +188,17 @@ fn theme_controls(cx: &App) -> impl IntoElement {
                     SegmentedControlItem::new("light", "Light"),
                     SegmentedControlItem::new("dark", "Dark"),
                 ])
-                .value(if appearance == Appearance::Dark { "dark" } else { "light" })
+                .value(if appearance == Appearance::Dark {
+                    "dark"
+                } else {
+                    "light"
+                })
                 .on_value_change(move |value, _, cx| {
-                    let next = if value == "dark" { Appearance::Dark } else { Appearance::Light };
+                    let next = if value == "dark" {
+                        Appearance::Dark
+                    } else {
+                        Appearance::Light
+                    };
 
                     Theme::new(next, density).apply(cx)
                 }),
@@ -243,17 +252,25 @@ fn main() -> Result<()> {
         _ => Density::Default,
     };
     let theme = Theme::new(appearance, density);
-    let page = page(value_of("--page").unwrap_or(
-        GROUPS[0].entries[0]
-            .page
-            .expect("the first entry has a GPUI page"),
-    ));
+    let page = page(
+        value_of("--page").unwrap_or(
+            GROUPS[0].entries[0]
+                .page
+                .expect("the first entry has a GPUI page"),
+        ),
+    );
 
     if let Some(path) = value_of("--shot") {
         let framed = args.iter().any(|arg| arg == "--gallery");
         pages::hold_still();
 
-        return shot::take(path, page, theme, framed, value_of("--do").unwrap_or_default());
+        return shot::take(
+            path,
+            page,
+            theme,
+            framed,
+            value_of("--do").unwrap_or_default(),
+        );
     }
 
     gpui_platform::application().run(move |cx| {

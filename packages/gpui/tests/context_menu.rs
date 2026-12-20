@@ -58,7 +58,11 @@ fn press(cx: &mut VisualTestContext, keys: &str) {
 }
 
 fn right_click(cx: &mut VisualTestContext, x: f32, y: f32) {
-    cx.simulate_mouse_down(point(px(x), px(y)), MouseButton::Right, Modifiers::default());
+    cx.simulate_mouse_down(
+        point(px(x), px(y)),
+        MouseButton::Right,
+        Modifiers::default(),
+    );
     settle(cx);
 }
 

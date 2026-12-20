@@ -40,12 +40,9 @@ impl RenderOnce for InputSearch {
         let mut variation = Variation::default();
 
         if self.options.prefix.is_none() {
-            variation.leading.push(addon(
-                Icon::new(IconName::Search),
-                false,
-                metrics,
-                &colors,
-            ));
+            variation
+                .leading
+                .push(addon(Icon::new(IconName::Search), false, metrics, &colors));
         }
 
         if filled && editable {

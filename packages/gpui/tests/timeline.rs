@@ -26,7 +26,9 @@ impl Render for View {
                             TimelineItem::new("Shipped")
                                 .time("14 Nov")
                                 .status(TimelineStatus::Current),
-                            TimelineItem::new("Paid").description("Pix received").time("13 Nov"),
+                            TimelineItem::new("Paid")
+                                .description("Pix received")
+                                .time("13 Nov"),
                             TimelineItem::new("Created").time("13 Nov"),
                             TimelineItem::new("Cart").time("13 Nov"),
                         ]),
@@ -76,7 +78,10 @@ fn show_more_adds_the_hidden_items_and_show_less_takes_them_back(cx: &mut TestAp
     press(cx, "enter");
     let all = height.get();
 
-    assert!(all > cut + px(60.0), "two more items show: {cut:?} then {all:?}");
+    assert!(
+        all > cut + px(60.0),
+        "two more items show: {cut:?} then {all:?}"
+    );
 
     press(cx, "enter");
     assert_eq!(height.get(), cut);

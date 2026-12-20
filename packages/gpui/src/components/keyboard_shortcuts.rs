@@ -7,8 +7,8 @@ use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    AnyElement, App, ElementId, FontWeight, IntoElement, KeyContext, ParentElement, Pixels, RenderOnce,
-    Role, SharedString, Subscription, Window, div, prelude::*, px,
+    AnyElement, App, ElementId, FontWeight, IntoElement, KeyContext, ParentElement, Pixels,
+    RenderOnce, Role, SharedString, Subscription, Window, div, prelude::*, px,
 };
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -50,7 +50,13 @@ impl KeyboardShortcutsItem {
             .map(|keys| {
                 shortcut_chords(keys)
                     .iter()
-                    .map(|chord| chord.iter().map(|key| key_name(key, cx)).collect::<Vec<_>>().join(" "))
+                    .map(|chord| {
+                        chord
+                            .iter()
+                            .map(|key| key_name(key, cx))
+                            .collect::<Vec<_>>()
+                            .join(" ")
+                    })
                     .collect::<Vec<_>>()
                     .join(&then)
             })
@@ -110,11 +116,21 @@ impl KeyboardShortcutsGroup {
         let row_id = id.clone();
         let rows = self.items.into_iter().enumerate().map(|(index, item)| {
             let spoken = item.spoken(cx);
-            let mut keys = div().flex().flex_none().flex_wrap().items_center().justify_end().gap(tokens::SPACE_2);
+            let mut keys = div()
+                .flex()
+                .flex_none()
+                .flex_wrap()
+                .items_center()
+                .justify_end()
+                .gap(tokens::SPACE_2);
 
             for (position, alternative) in item.alternatives.into_iter().enumerate() {
                 if position > 0 {
-                    keys = keys.child(div().text_color(colors.ink_muted).child(cx.text(Text::ShortcutsOr)));
+                    keys = keys.child(
+                        div()
+                            .text_color(colors.ink_muted)
+                            .child(cx.text(Text::ShortcutsOr)),
+                    );
                 }
 
                 keys = keys.child(Shortcut::new(alternative));
@@ -130,7 +146,9 @@ impl KeyboardShortcutsGroup {
                 .gap(tokens::SPACE_3)
                 .px(tokens::SPACE_3)
                 .py(tokens::SPACE_2)
-                .when(index < last, |row| row.border_b_1().border_color(colors.line))
+                .when(index < last, |row| {
+                    row.border_b_1().border_color(colors.line)
+                })
                 .child(div().min_w_0().child(item.label))
                 .child(keys)
         });
@@ -239,7 +257,9 @@ impl KeyboardShortcuts {
 }
 
 /// Splits the groups into two runs of about the same height, keeping their order.
-fn split(groups: Vec<KeyboardShortcutsGroup>) -> (Vec<KeyboardShortcutsGroup>, Vec<KeyboardShortcutsGroup>) {
+fn split(
+    groups: Vec<KeyboardShortcutsGroup>,
+) -> (Vec<KeyboardShortcutsGroup>, Vec<KeyboardShortcutsGroup>) {
     let total: usize = groups.iter().map(KeyboardShortcutsGroup::weight).sum();
     let mut seen = 0;
     let mut at = 0;
@@ -278,7 +298,9 @@ fn catalog_groups(stack: &[KeyContext], cx: &App) -> Vec<KeyboardShortcutsGroup>
     let mut groups: Vec<(SharedString, Vec<KeyboardShortcutsItem>)> = Vec::new();
 
     for entry in listed(stack, cx) {
-        let label = entry.group.unwrap_or_else(|| cx.text(Text::ShortcutsGeneral));
+        let label = entry
+            .group
+            .unwrap_or_else(|| cx.text(Text::ShortcutsGeneral));
         let item = KeyboardShortcutsItem::new(entry.label, entry.display);
 
         match groups.iter_mut().find(|(found, _)| *found == label) {
@@ -298,7 +320,8 @@ impl RenderOnce for KeyboardShortcuts {
         let layer = self.open.bind(&self.id, window, cx);
         let title = self.title.unwrap_or_else(|| cx.text(Text::ShortcutsTitle));
         let width = self.width.unwrap_or(WIDTH);
-        let room = width.min(window.viewport_size().width - tokens::SPACE_4 * 2.0) - tokens::SPACE_4 * 2.0;
+        let room =
+            width.min(window.viewport_size().width - tokens::SPACE_4 * 2.0) - tokens::SPACE_4 * 2.0;
         let wide = room >= COLUMN * 2.0 + tokens::SPACE_4;
         let id = self.id.clone();
 
@@ -365,12 +388,16 @@ impl RenderOnce for KeyboardShortcuts {
                     .flex_1()
                     .min_w_0()
                     .gap(tokens::SPACE_4)
-                    .children(
-                        groups
-                            .into_iter()
-                            .enumerate()
-                            .map(|(index, group)| group.render((id.clone(), SharedString::from(format!("group{}", side * 100 + index))).into(), cx)),
-                    )
+                    .children(groups.into_iter().enumerate().map(|(index, group)| {
+                        group.render(
+                            (
+                                id.clone(),
+                                SharedString::from(format!("group{}", side * 100 + index)),
+                            )
+                                .into(),
+                            cx,
+                        )
+                    }))
             };
 
             div()
@@ -385,7 +412,12 @@ impl RenderOnce for KeyboardShortcuts {
                 .flex()
                 .flex_col()
                 .gap(tokens::SPACE_4)
-                .children(boxes.into_iter().enumerate().map(|(index, group)| group.render((id.clone(), SharedString::from(format!("group{index}"))).into(), cx)))
+                .children(boxes.into_iter().enumerate().map(|(index, group)| {
+                    group.render(
+                        (id.clone(), SharedString::from(format!("group{index}"))).into(),
+                        cx,
+                    )
+                }))
                 .into_any_element()
         };
 
@@ -428,9 +460,17 @@ mod tests {
         };
         let (first, second) = split(vec![group("a", 5), group("b", 3)]);
 
-        assert_eq!((labels(&first), labels(&second)), (vec!["a".to_string()], vec!["b".to_string()]));
+        assert_eq!(
+            (labels(&first), labels(&second)),
+            (vec!["a".to_string()], vec!["b".to_string()])
+        );
 
-        let (first, second) = split(vec![group("a", 2), group("b", 2), group("c", 2), group("d", 2)]);
+        let (first, second) = split(vec![
+            group("a", 2),
+            group("b", 2),
+            group("c", 2),
+            group("d", 2),
+        ]);
 
         assert_eq!((first.len(), second.len()), (2, 2));
 

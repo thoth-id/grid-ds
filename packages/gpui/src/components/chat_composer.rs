@@ -316,6 +316,9 @@ mod tests {
         assert!(state.read_with(cx, |state, cx| state.is_composing(cx)));
 
         cx.simulate_keystrokes("enter");
-        assert!(sent.borrow().is_empty(), "Enter picks the candidate, it does not send");
+        assert!(
+            sent.borrow().is_empty(),
+            "Enter picks the candidate, it does not send"
+        );
     }
 }

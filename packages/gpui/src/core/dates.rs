@@ -4,12 +4,32 @@ use std::fmt;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 const MONTHS_EN: [&str; 12] = [
-    "January", "February", "March", "April", "May", "June", "July", "August", "September",
-    "October", "November", "December",
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
 ];
 const MONTHS_PT: [&str; 12] = [
-    "janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro",
-    "outubro", "novembro", "dezembro",
+    "janeiro",
+    "fevereiro",
+    "março",
+    "abril",
+    "maio",
+    "junho",
+    "julho",
+    "agosto",
+    "setembro",
+    "outubro",
+    "novembro",
+    "dezembro",
 ];
 const MONTHS_SHORT_EN: [&str; 12] = [
     "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
@@ -18,10 +38,21 @@ const MONTHS_SHORT_PT: [&str; 12] = [
     "jan.", "fev.", "mar.", "abr.", "mai.", "jun.", "jul.", "ago.", "set.", "out.", "nov.", "dez.",
 ];
 const WEEKDAYS_EN: [&str; 7] = [
-    "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
 ];
 const WEEKDAYS_PT: [&str; 7] = [
-    "domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira",
+    "domingo",
+    "segunda-feira",
+    "terça-feira",
+    "quarta-feira",
+    "quinta-feira",
+    "sexta-feira",
     "sábado",
 ];
 const WEEKDAYS_SHORT_EN: [&str; 7] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -138,7 +169,11 @@ impl Date {
         let day_of_year = day_of_era - (365 * year_of_era + year_of_era / 4 - year_of_era / 100);
         let shifted_month = (5 * day_of_year + 2) / 153;
         let day = day_of_year - (153 * shifted_month + 2) / 5 + 1;
-        let month = if shifted_month < 10 { shifted_month + 3 } else { shifted_month - 9 };
+        let month = if shifted_month < 10 {
+            shifted_month + 3
+        } else {
+            shifted_month - 9
+        };
         let year = year_of_era + era * 400 + i64::from(month <= 2);
 
         Self {
@@ -192,7 +227,11 @@ impl Date {
 impl fmt::Display for Date {
     /// `YYYY-MM-DD`.
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(formatter, "{:04}-{:02}-{:02}", self.year, self.month, self.day)
+        write!(
+            formatter,
+            "{:04}-{:02}-{:02}",
+            self.year, self.month, self.day
+        )
     }
 }
 
@@ -265,16 +304,40 @@ pub fn range_presets(today: Date) -> Vec<(Text, DateRange)> {
     let previous_start = month_start.add_months(-1);
 
     vec![
-        (Text::DateRangeToday, DateRange { start: today, end: today }),
-        (Text::DateRangeLast7, DateRange { start: today.add_days(-6), end: today }),
-        (Text::DateRangeLast30, DateRange { start: today.add_days(-29), end: today }),
+        (
+            Text::DateRangeToday,
+            DateRange {
+                start: today,
+                end: today,
+            },
+        ),
+        (
+            Text::DateRangeLast7,
+            DateRange {
+                start: today.add_days(-6),
+                end: today,
+            },
+        ),
+        (
+            Text::DateRangeLast30,
+            DateRange {
+                start: today.add_days(-29),
+                end: today,
+            },
+        ),
         (
             Text::DateRangeThisMonth,
-            DateRange { start: month_start, end: next_month.add_days(-1) },
+            DateRange {
+                start: month_start,
+                end: next_month.add_days(-1),
+            },
         ),
         (
             Text::DateRangeLastMonth,
-            DateRange { start: previous_start, end: month_start.add_days(-1) },
+            DateRange {
+                start: previous_start,
+                end: month_start.add_days(-1),
+            },
         ),
     ]
 }
@@ -304,7 +367,12 @@ pub fn calendar_target(key: &str, focus: Date, week_start: Weekday) -> Option<Da
     }
 }
 
-fn pick<'a>(language: Language, english: &'a [&'a str], portuguese: &'a [&'a str], index: usize) -> &'a str {
+fn pick<'a>(
+    language: Language,
+    english: &'a [&'a str],
+    portuguese: &'a [&'a str],
+    index: usize,
+) -> &'a str {
     match language {
         Language::En => english[index],
         Language::PtBr => portuguese[index],
@@ -316,7 +384,12 @@ pub fn month_name(language: Language, month: u8) -> &'static str {
 }
 
 pub fn month_short(language: Language, month: u8) -> &'static str {
-    pick(language, &MONTHS_SHORT_EN, &MONTHS_SHORT_PT, usize::from(month - 1))
+    pick(
+        language,
+        &MONTHS_SHORT_EN,
+        &MONTHS_SHORT_PT,
+        usize::from(month - 1),
+    )
 }
 
 pub fn weekday_name(language: Language, weekday: Weekday) -> &'static str {
@@ -324,7 +397,12 @@ pub fn weekday_name(language: Language, weekday: Weekday) -> &'static str {
 }
 
 pub fn weekday_short(language: Language, weekday: Weekday) -> &'static str {
-    pick(language, &WEEKDAYS_SHORT_EN, &WEEKDAYS_SHORT_PT, weekday.index())
+    pick(
+        language,
+        &WEEKDAYS_SHORT_EN,
+        &WEEKDAYS_SHORT_PT,
+        weekday.index(),
+    )
 }
 
 /// `Dec 18, 2026` or `18 de dez. de 2026`, as the field shows a date.
@@ -389,7 +467,14 @@ mod tests {
     #[test]
     fn new_rejects_days_that_do_not_exist() {
         assert_eq!(Date::new(2023, 2, 29), None);
-        assert_eq!(Date::new(2024, 2, 29), Some(Date { year: 2024, month: 2, day: 29 }));
+        assert_eq!(
+            Date::new(2024, 2, 29),
+            Some(Date {
+                year: 2024,
+                month: 2,
+                day: 29
+            })
+        );
         assert_eq!(Date::new(2026, 13, 1), None);
         assert_eq!(Date::new(2026, 0, 1), None);
         assert_eq!(Date::new(2026, 4, 31), None);
@@ -416,7 +501,10 @@ mod tests {
         assert_eq!(date(2026, 12, 18).weekday(), Weekday::Friday);
         assert_eq!(date(2000, 2, 29).weekday(), Weekday::Tuesday);
         assert_eq!(date(1969, 12, 31).weekday(), Weekday::Wednesday);
-        assert_eq!(Date::from_days(date(2026, 12, 18).to_days()), date(2026, 12, 18));
+        assert_eq!(
+            Date::from_days(date(2026, 12, 18).to_days()),
+            date(2026, 12, 18)
+        );
         assert_eq!(Date::from_days(-1), date(1969, 12, 31));
     }
 
@@ -460,15 +548,42 @@ mod tests {
     fn calendar_keys_move_by_day_week_month_and_to_the_edges_of_the_week() {
         let focus = date(2026, 12, 18);
 
-        assert_eq!(calendar_target("left", focus, Weekday::Sunday), Some(date(2026, 12, 17)));
-        assert_eq!(calendar_target("down", focus, Weekday::Sunday), Some(date(2026, 12, 25)));
-        assert_eq!(calendar_target("up", focus, Weekday::Sunday), Some(date(2026, 12, 11)));
-        assert_eq!(calendar_target("pagedown", focus, Weekday::Sunday), Some(date(2027, 1, 18)));
-        assert_eq!(calendar_target("pageup", focus, Weekday::Sunday), Some(date(2026, 11, 18)));
-        assert_eq!(calendar_target("home", focus, Weekday::Sunday), Some(date(2026, 12, 13)));
-        assert_eq!(calendar_target("end", focus, Weekday::Sunday), Some(date(2026, 12, 19)));
-        assert_eq!(calendar_target("home", focus, Weekday::Monday), Some(date(2026, 12, 14)));
-        assert_eq!(calendar_target("end", focus, Weekday::Monday), Some(date(2026, 12, 20)));
+        assert_eq!(
+            calendar_target("left", focus, Weekday::Sunday),
+            Some(date(2026, 12, 17))
+        );
+        assert_eq!(
+            calendar_target("down", focus, Weekday::Sunday),
+            Some(date(2026, 12, 25))
+        );
+        assert_eq!(
+            calendar_target("up", focus, Weekday::Sunday),
+            Some(date(2026, 12, 11))
+        );
+        assert_eq!(
+            calendar_target("pagedown", focus, Weekday::Sunday),
+            Some(date(2027, 1, 18))
+        );
+        assert_eq!(
+            calendar_target("pageup", focus, Weekday::Sunday),
+            Some(date(2026, 11, 18))
+        );
+        assert_eq!(
+            calendar_target("home", focus, Weekday::Sunday),
+            Some(date(2026, 12, 13))
+        );
+        assert_eq!(
+            calendar_target("end", focus, Weekday::Sunday),
+            Some(date(2026, 12, 19))
+        );
+        assert_eq!(
+            calendar_target("home", focus, Weekday::Monday),
+            Some(date(2026, 12, 14))
+        );
+        assert_eq!(
+            calendar_target("end", focus, Weekday::Monday),
+            Some(date(2026, 12, 20))
+        );
         assert_eq!(calendar_target("a", focus, Weekday::Sunday), None);
     }
 
@@ -486,17 +601,36 @@ mod tests {
     #[test]
     fn presets_end_today_and_the_months_follow_the_calendar() {
         let presets = range_presets(date(2024, 3, 15));
-        let range = |text| presets.iter().find(|(label, _)| *label == text).map(|(_, range)| *range);
+        let range = |text| {
+            presets
+                .iter()
+                .find(|(label, _)| *label == text)
+                .map(|(_, range)| *range)
+        };
 
-        assert_eq!(range(Text::DateRangeLast7).map(|range| range.start), Some(date(2024, 3, 9)));
-        assert_eq!(range(Text::DateRangeLast30).map(|range| range.start), Some(date(2024, 2, 15)));
-        assert_eq!(range(Text::DateRangeThisMonth).map(|range| range.end), Some(date(2024, 3, 31)));
+        assert_eq!(
+            range(Text::DateRangeLast7).map(|range| range.start),
+            Some(date(2024, 3, 9))
+        );
+        assert_eq!(
+            range(Text::DateRangeLast30).map(|range| range.start),
+            Some(date(2024, 2, 15))
+        );
+        assert_eq!(
+            range(Text::DateRangeThisMonth).map(|range| range.end),
+            Some(date(2024, 3, 31))
+        );
         assert_eq!(
             range(Text::DateRangeLastMonth),
-            Some(DateRange { start: date(2024, 2, 1), end: date(2024, 2, 29) })
+            Some(DateRange {
+                start: date(2024, 2, 1),
+                end: date(2024, 2, 29)
+            })
         );
         assert!(presets.iter().all(|(label, range)| {
-            *label == Text::DateRangeThisMonth || *label == Text::DateRangeLastMonth || range.end == date(2024, 3, 15)
+            *label == Text::DateRangeThisMonth
+                || *label == Text::DateRangeLastMonth
+                || range.end == date(2024, 3, 15)
         }));
     }
 
@@ -519,9 +653,15 @@ mod tests {
         assert_eq!(format_short(early, Language::En), "Nov 03, 2026");
         assert_eq!(format_short(day, Language::PtBr), "18 de dez. de 2026");
         assert_eq!(format_full(day, Language::En), "Friday, December 18, 2026");
-        assert_eq!(format_full(day, Language::PtBr), "sexta-feira, 18 de dezembro de 2026");
+        assert_eq!(
+            format_full(day, Language::PtBr),
+            "sexta-feira, 18 de dezembro de 2026"
+        );
         assert_eq!(format_title(day, Language::En), "December 2026");
-        assert_eq!(format_title(date(2027, 3, 1), Language::PtBr), "março de 2027");
+        assert_eq!(
+            format_title(date(2027, 3, 1), Language::PtBr),
+            "março de 2027"
+        );
         assert_eq!(weekday_short(Language::PtBr, Weekday::Saturday), "sáb.");
         assert_eq!(weekday_short(Language::En, Weekday::Monday), "Mon");
     }
@@ -533,7 +673,10 @@ mod tests {
         assert_eq!(Time::parse("9:05"), None);
         assert_eq!(Time::parse("09:60"), None);
         assert_eq!(Time::parse("0930"), None);
-        assert_eq!(Time::new(9, 5).map(|time| time.to_string()), Some("09:05".to_string()));
+        assert_eq!(
+            Time::new(9, 5).map(|time| time.to_string()),
+            Some("09:05".to_string())
+        );
         assert_eq!(Time::new(14, 30).map(Time::minutes), Some(870));
     }
 

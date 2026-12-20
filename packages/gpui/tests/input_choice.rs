@@ -27,7 +27,7 @@ impl Render for Form {
                     .min_width(px(100.0))
                     .multiple(self.multiple)
                     .disabled(self.disabled)
-                .locked(self.locked)
+                    .locked(self.locked)
                     .options([
                         InputChoiceOption::new("free", "Free").description("1 project"),
                         InputChoiceOption::new("pro", "Pro").description("10 projects"),
@@ -85,7 +85,9 @@ fn press(cx: &mut VisualTestContext, key: &'static str) {
 }
 
 fn value(form: &gpui::Entity<Form>, cx: &mut VisualTestContext) -> Vec<String> {
-    form.read_with(cx, |form, _| form.value.iter().map(ToString::to_string).collect())
+    form.read_with(cx, |form, _| {
+        form.value.iter().map(ToString::to_string).collect()
+    })
 }
 
 fn settle(cx: &mut VisualTestContext) {
@@ -191,7 +193,10 @@ fn locked_keeps_the_choice_and_focus_but_reports_no_change(cx: &mut TestAppConte
     cx.simulate_click(point(px(150.0), px(30.0)), Modifiers::default());
     cx.update(|window, cx| {
         window.focus_next(cx);
-        assert!(window.focused(cx).is_some(), "a locked choice is still a tab stop");
+        assert!(
+            window.focused(cx).is_some(),
+            "a locked choice is still a tab stop"
+        );
     });
     press(cx, "right");
     press(cx, "space");

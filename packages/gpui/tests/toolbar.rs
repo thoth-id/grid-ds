@@ -17,9 +17,8 @@ impl Render for View {
         let button = |name: &'static str| {
             let view = view.clone();
 
-            Button::new(name, name).on_click(move |_, _, cx| {
-                view.update(cx, |view, _| view.picked.push(name))
-            })
+            Button::new(name, name)
+                .on_click(move |_, _, cx| view.update(cx, |view, _| view.picked.push(name)))
         };
 
         div()
@@ -107,7 +106,11 @@ fn tab_enters_on_the_first_control_and_leaves_in_one_press(cx: &mut TestAppConte
     });
 
     cx.update(|window, cx| window.focus_prev(cx));
-    assert_eq!(focused(&view, cx), "d", "Shift+Tab from outside enters on the last control");
+    assert_eq!(
+        focused(&view, cx),
+        "d",
+        "Shift+Tab from outside enters on the last control"
+    );
 
     press(cx, "shift-tab");
     cx.update(|window, cx| {
@@ -139,7 +142,11 @@ fn arrows_wrap_skip_disabled_controls_and_home_end_jump(cx: &mut TestAppContext)
     assert_eq!(focused(&view, cx), "d");
 
     press(cx, "down");
-    assert_eq!(focused(&view, cx), "d", "vertical arrows do nothing in a horizontal toolbar");
+    assert_eq!(
+        focused(&view, cx),
+        "d",
+        "vertical arrows do nothing in a horizontal toolbar"
+    );
 }
 
 #[gpui::test]

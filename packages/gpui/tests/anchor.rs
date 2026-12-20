@@ -3,8 +3,8 @@ use gpui::{
     VisualTestContext, Window, div, point, prelude::*, px, size,
 };
 use grid_gpui::{
-    Align, Anchor, AnchorMode, AnchorSide, Appearance, Density, InputOption, InputSelect, OpenHandle,
-    Theme,
+    Align, Anchor, AnchorMode, AnchorSide, Appearance, Density, InputOption, InputSelect,
+    OpenHandle, Theme,
 };
 
 struct View {
@@ -328,21 +328,26 @@ impl Render for Picker {
             .map(|value| InputOption::new(value, value));
 
         div().size_full().relative().child(
-            div().absolute().left(px(10.0)).bottom(px(10.0)).w(px(200.0)).child(
-                div().debug_selector(|| "select".into()).child(
-                    InputSelect::new("plan", options)
-                        .handle(&self.handle)
-                        .value(self.value.clone())
-                        .on_value_change(move |value, _, cx| {
-                            let value = value.clone();
+            div()
+                .absolute()
+                .left(px(10.0))
+                .bottom(px(10.0))
+                .w(px(200.0))
+                .child(
+                    div().debug_selector(|| "select".into()).child(
+                        InputSelect::new("plan", options)
+                            .handle(&self.handle)
+                            .value(self.value.clone())
+                            .on_value_change(move |value, _, cx| {
+                                let value = value.clone();
 
-                            view.update(cx, |view, cx| {
-                                view.value = Some(value);
-                                cx.notify();
-                            });
-                        }),
+                                view.update(cx, |view, cx| {
+                                    view.value = Some(value);
+                                    cx.notify();
+                                });
+                            }),
+                    ),
                 ),
-            ),
         )
     }
 }
@@ -399,7 +404,8 @@ fn hover_mode_opens_on_focus_and_closes_on_blur_without_taking_focus(cx: &mut Te
     assert!(cx.update(|window, _| field.is_focused(window)));
 
     cx.update(|window, cx| other.focus(window, cx));
-    cx.executor().advance_clock(std::time::Duration::from_millis(200));
+    cx.executor()
+        .advance_clock(std::time::Duration::from_millis(200));
     settle(cx);
 
     assert!(!is_open(&view, cx));

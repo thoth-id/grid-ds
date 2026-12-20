@@ -5,8 +5,8 @@ use crate::density::Density;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    AnyElement, App, Div, ElementId, FontWeight, ImageSource, IntoElement, ParentElement,
-    Pixels, RenderOnce, SharedString, TextRun, Window, div, font, img, prelude::*, px,
+    AnyElement, App, Div, ElementId, FontWeight, ImageSource, IntoElement, ParentElement, Pixels,
+    RenderOnce, SharedString, TextRun, Window, div, font, img, prelude::*, px,
 };
 
 enum Span {
@@ -59,19 +59,19 @@ impl Inline {
 
 impl From<&str> for Inline {
     fn from(text: &str) -> Self {
-        Inline::new().text(text.to_string())
+        Self::new().text(text.to_string())
     }
 }
 
 impl From<String> for Inline {
     fn from(text: String) -> Self {
-        Inline::new().text(text)
+        Self::new().text(text)
     }
 }
 
 impl From<SharedString> for Inline {
     fn from(text: SharedString) -> Self {
-        Inline::new().text(text)
+        Self::new().text(text)
     }
 }
 
@@ -90,13 +90,13 @@ impl ProseItem {
     }
 
     /// A bulleted list under the text of the item.
-    pub fn ul(mut self, items: impl IntoIterator<Item = impl Into<ProseItem>>) -> Self {
+    pub fn ul(mut self, items: impl IntoIterator<Item = impl Into<Self>>) -> Self {
         self.nested = Some(ProseList::new(false, items));
         self
     }
 
     /// A numbered list under the text of the item.
-    pub fn ol(mut self, items: impl IntoIterator<Item = impl Into<ProseItem>>) -> Self {
+    pub fn ol(mut self, items: impl IntoIterator<Item = impl Into<Self>>) -> Self {
         self.nested = Some(ProseList::new(true, items));
         self
     }
@@ -249,8 +249,7 @@ impl Prose {
 
 impl ParentElement for Prose {
     fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
-        self.blocks
-            .extend(elements.into_iter().map(Block::Element));
+        self.blocks.extend(elements.into_iter().map(Block::Element));
     }
 }
 
@@ -275,9 +274,17 @@ fn metrics(size: Size, density: Density) -> Metrics {
     };
 
     match size {
-        Size::Sm => Metrics { font: font - px(1.0), line: line - px(2.0), gap },
+        Size::Sm => Metrics {
+            font: font - px(1.0),
+            line: line - px(2.0),
+            gap,
+        },
         Size::Md => Metrics { font, line, gap },
-        Size::Lg => Metrics { font: font + px(2.0), line: line + px(4.0), gap },
+        Size::Lg => Metrics {
+            font: font + px(2.0),
+            line: line + px(4.0),
+            gap,
+        },
     }
 }
 
@@ -344,7 +351,11 @@ fn spans(
 /// Splits text into words that keep their trailing space, so each can wrap alone.
 /// The width of the text on one line, as the browser's max-content width.
 fn text_width(window: &Window, text: &str, weight: FontWeight, mono: bool, size: Pixels) -> Pixels {
-    let mut face = font(if mono { tokens::FONT_MONO } else { tokens::FONT_SANS });
+    let mut face = font(if mono {
+        tokens::FONT_MONO
+    } else {
+        tokens::FONT_SANS
+    });
 
     face.weight = weight;
 
@@ -374,7 +385,9 @@ fn inline_width(window: &Window, inline: &Inline, metrics: &Metrics) -> Pixels {
                 text_width(window, text, FontWeight::NORMAL, false, size)
             }
             Span::Strong(text) => text_width(window, text, FontWeight::SEMIBOLD, false, size),
-            Span::Code(text) => text_width(window, text, FontWeight::NORMAL, true, size - px(1.0)) + px(10.0),
+            Span::Code(text) => {
+                text_width(window, text, FontWeight::NORMAL, true, size - px(1.0)) + px(10.0)
+            }
         })
         .fold(px(0.0), |total, width| total + width)
 }
@@ -414,13 +427,7 @@ fn bullet(depth: usize, metrics: &Metrics, colors: &tokens::Colors) -> AnyElemen
         .into_any_element()
 }
 
-fn list(
-    id: &ElementId,
-    list: ProseList,
-    depth: usize,
-    metrics: &Metrics,
-    cx: &App,
-) -> Div {
+fn list(id: &ElementId, list: ProseList, depth: usize, metrics: &Metrics, cx: &App) -> Div {
     let colors = cx.theme().colors.clone();
     let ordered = list.ordered;
 
@@ -485,7 +492,9 @@ impl RenderOnce for Prose {
                         .child(spans(&id, text, &metrics, colors.ink, cx))
                         .into_any_element()
                 }
-                Block::Paragraph(text) => spans(&id, text, &metrics, colors.ink, cx).into_any_element(),
+                Block::Paragraph(text) => {
+                    spans(&id, text, &metrics, colors.ink, cx).into_any_element()
+                }
                 Block::List(items) => list(&id, items, 0, &metrics, cx).into_any_element(),
                 Block::Quote(text) => div()
                     .pl(tokens::SPACE_4)
@@ -508,7 +517,12 @@ impl RenderOnce for Prose {
                         div().flex().flex_col().children(
                             code_lines(&code)
                                 .into_iter()
-                                .map(|line| div().flex_none().whitespace_nowrap().child(expand_tabs(line)))
+                                .map(|line| {
+                                    div()
+                                        .flex_none()
+                                        .whitespace_nowrap()
+                                        .child(expand_tabs(line))
+                                })
                                 .collect::<Vec<_>>(),
                         ),
                     )
@@ -518,25 +532,29 @@ impl RenderOnce for Prose {
                     let mut widths = vec![px(0.0); columns];
 
                     for (column, text) in table.header.iter().enumerate() {
-                        widths[column] = text_width(window, text, FontWeight::SEMIBOLD, false, metrics.font);
+                        widths[column] =
+                            text_width(window, text, FontWeight::SEMIBOLD, false, metrics.font);
                     }
 
                     for cells in &table.rows {
                         for (column, inline) in cells.iter().enumerate().take(columns) {
-                            widths[column] = widths[column].max(inline_width(window, inline, &metrics));
+                            widths[column] =
+                                widths[column].max(inline_width(window, inline, &metrics));
                         }
                     }
 
                     // Like an auto table layout: each column starts at its content width and the
                     // spare width is shared in proportion to it.
                     let padding = tokens::SPACE_3 * 2.0 + px(1.0);
-                    let widths: Vec<Pixels> = widths.into_iter().map(|width| width.ceil() + padding).collect();
+                    let widths: Vec<Pixels> = widths
+                        .into_iter()
+                        .map(|width| width.ceil() + padding)
+                        .collect();
                     let cell = |content: AnyElement, column: usize, last: bool, header: bool| {
                         let mut cell = div().flex_shrink(1.0).flex_basis(widths[column]).min_w_0();
 
                         cell.style().flex_grow = Some(f32::from(widths[column]));
-                        cell
-                            .px(tokens::SPACE_3)
+                        cell.px(tokens::SPACE_3)
                             .py(tokens::SPACE_2)
                             .when(!last, |cell| cell.border_r_1().border_color(colors.line))
                             .when(header, |cell| {

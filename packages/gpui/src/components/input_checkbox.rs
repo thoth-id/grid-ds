@@ -106,11 +106,14 @@ impl RenderOnce for InputCheckbox {
             .when_some(self.label.clone(), |checkbox, label| {
                 checkbox.accessibility_label(label)
             })
-            .when_some(self.on_checked_change.filter(|_| !self.locked), |checkbox, handler| {
-                checkbox.on_change(move |next, _, window, cx| {
-                    handler(next == CheckboxState::Checked, window, cx)
-                })
-            })
+            .when_some(
+                self.on_checked_change.filter(|_| !self.locked),
+                |checkbox, handler| {
+                    checkbox.on_change(move |next, _, window, cx| {
+                        handler(next == CheckboxState::Checked, window, cx)
+                    })
+                },
+            )
             .group(GROUP)
             .flex()
             .flex_none()
@@ -121,7 +124,9 @@ impl RenderOnce for InputCheckbox {
             .font_family(tokens::FONT_SANS)
             .text_size(density.text_size())
             .line_height(density.line_height())
-            .when(!self.disabled && !self.locked, |checkbox| checkbox.cursor_pointer())
+            .when(!self.disabled && !self.locked, |checkbox| {
+                checkbox.cursor_pointer()
+            })
             .when(self.locked, |checkbox| checkbox.cursor_default())
             .when(self.disabled, |checkbox| {
                 checkbox

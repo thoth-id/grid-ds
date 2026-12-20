@@ -84,7 +84,10 @@ impl ChannelStrip {
         self
     }
 
-    pub fn on_muted_change(mut self, handler: impl Fn(bool, &mut Window, &mut App) + 'static) -> Self {
+    pub fn on_muted_change(
+        mut self,
+        handler: impl Fn(bool, &mut Window, &mut App) + 'static,
+    ) -> Self {
         self.on_muted_change = Some(Rc::new(handler));
         self
     }
@@ -94,7 +97,10 @@ impl ChannelStrip {
         self
     }
 
-    pub fn on_solo_change(mut self, handler: impl Fn(bool, &mut Window, &mut App) + 'static) -> Self {
+    pub fn on_solo_change(
+        mut self,
+        handler: impl Fn(bool, &mut Window, &mut App) + 'static,
+    ) -> Self {
         self.on_solo_change = Some(Rc::new(handler));
         self
     }
@@ -142,7 +148,8 @@ fn switch(
         .read(cx)
         .clone();
     let colors = cx.theme().colors.clone();
-    let shows_focus = !is_disabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
+    let shows_focus =
+        !is_disabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
     let (hover, active) = (colors.surface_hover, colors.surface_pressed);
 
     gpui_base::Toggle::new(id)
@@ -176,7 +183,9 @@ fn switch(
             })
         })
         .when(is_disabled, |toggle| {
-            toggle.opacity(0.45).cursor(CursorStyle::OperationNotAllowed)
+            toggle
+                .opacity(0.45)
+                .cursor(CursorStyle::OperationNotAllowed)
         })
         .child(short)
         .when(is_pressed, |toggle| {
@@ -226,9 +235,9 @@ impl RenderOnce for ChannelStrip {
         let level_label = named(Text::StripLevel, cx);
 
         if let Some(level) = self.level {
-            fader = fader.meter(level).meter_options(move |meter| {
-                meter.label(level_label.clone()).thickness(8.0)
-            });
+            fader = fader
+                .meter(level)
+                .meter_options(move |meter| meter.label(level_label.clone()).thickness(8.0));
         }
 
         if let Some(handler) = on_volume {
@@ -288,7 +297,12 @@ impl RenderOnce for ChannelStrip {
                     .text_ellipsis()
                     .child(self.label),
             )
-            .child(section(12.0).border_b_1().border_color(colors.line).child(knob))
+            .child(
+                section(12.0)
+                    .border_b_1()
+                    .border_color(colors.line)
+                    .child(knob),
+            )
             .child(section(12.0).flex_1().child(fader))
             .child(
                 div()

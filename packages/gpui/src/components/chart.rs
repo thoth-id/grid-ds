@@ -6,8 +6,8 @@ use crate::theme::{ActiveTheme, Appearance};
 use crate::tokens::{self, Colors};
 use gpui::{
     App, ElementId, Entity, FontWeight, HitboxBehavior, Hsla, InteractiveElement, IntoElement,
-    MouseDownEvent, MouseMoveEvent, Pixels, Role, SharedString, Window, canvas, div, px,
-    prelude::*,
+    MouseDownEvent, MouseMoveEvent, Pixels, Role, SharedString, Window, canvas, div, prelude::*,
+    px,
 };
 use std::rc::Rc;
 
@@ -164,10 +164,21 @@ pub(super) fn paint_thresholds(
             pen.text(text, x, y0 - 6.0, THRESHOLD_FACE, colors.ink_muted, anchor);
         } else {
             let is_below = position < y0 + 14.0;
-            let y = if is_below { position + 13.0 } else { position - 5.0 };
+            let y = if is_below {
+                position + 13.0
+            } else {
+                position - 5.0
+            };
 
             dashed(pen, [(x0, position), (x1, position)], color);
-            pen.text(text, x1 - 4.0, y, THRESHOLD_FACE, colors.ink_muted, Anchor::End);
+            pen.text(
+                text,
+                x1 - 4.0,
+                y,
+                THRESHOLD_FACE,
+                colors.ink_muted,
+                Anchor::End,
+            );
         }
     }
 }
@@ -205,22 +216,47 @@ pub(super) fn paint_tip(
 
     let width = (content + 26.0).max(120.0);
     let height = 2.0 + 16.0 + 16.0 + 4.0 + rows.len() as f32 * 16.0;
-    let left = if x > pen.width() / 2.0 { x - 10.0 - width } else { x + 10.0 };
+    let left = if x > pen.width() / 2.0 {
+        x - 10.0 - width
+    } else {
+        x + 10.0
+    };
     let top = y.max(0.0);
     let inner = left + 13.0;
 
     pen.shadow(left, top, width, height, &tokens::shadow_pop(appearance));
     pen.fill(left, top, width, height, colors.bg);
     pen.frame(left, top, width, height, 1.0, colors.line_strong);
-    pen.text(title, inner, top + 9.0 + 12.5, LABEL_FACE, colors.ink_muted, Anchor::Start);
+    pen.text(
+        title,
+        inner,
+        top + 9.0 + 12.5,
+        LABEL_FACE,
+        colors.ink_muted,
+        Anchor::Start,
+    );
 
     for (index, row) in rows.iter().enumerate() {
         let row_top = top + 9.0 + 20.0 + index as f32 * 16.0;
         let baseline = row_top + 12.5;
 
         swatch(pen, colors, row.series, mark, inner, row_top + 4.0);
-        pen.text(&row.name, inner + swatch_width + 8.0, baseline, LABEL_FACE, colors.ink_muted, Anchor::Start);
-        pen.text(&row.value, left + width - 13.0, baseline, TICK_FACE, colors.ink, Anchor::End);
+        pen.text(
+            &row.name,
+            inner + swatch_width + 8.0,
+            baseline,
+            LABEL_FACE,
+            colors.ink_muted,
+            Anchor::Start,
+        );
+        pen.text(
+            &row.value,
+            left + width - 13.0,
+            baseline,
+            TICK_FACE,
+            colors.ink,
+            Anchor::End,
+        );
     }
 }
 
@@ -306,9 +342,8 @@ impl Plot {
             .use_keyed_state((self.id.clone(), "focus"), cx, |_, cx| cx.focus_handle())
             .read(cx)
             .clone();
-        let state = window.use_keyed_state((self.id.clone(), "state"), cx, |_, _| {
-            ChartState::default()
-        });
+        let state =
+            window.use_keyed_state((self.id.clone(), "state"), cx, |_, _| ChartState::default());
         let current = *state.read(cx);
         let count = self.items.len();
         let is_focused = shows_focus(&focus, true, window, cx) && count > 0;
@@ -332,12 +367,8 @@ impl Plot {
         let (group, on_active) = (self.group.max(1), self.on_active);
         let on_keys = state.clone();
         let on_move = state;
-        let (key_focus, move_focus, key_handler, move_handler) = (
-            focus.clone(),
-            focus.clone(),
-            on_active.clone(),
-            on_active,
-        );
+        let (key_focus, move_focus, key_handler, move_handler) =
+            (focus.clone(), focus.clone(), on_active.clone(), on_active);
 
         div()
             .id(self.id)
@@ -378,13 +409,17 @@ impl Plot {
                         (bounds, window.insert_hitbox(bounds, HitboxBehavior::Normal))
                     },
                     move |_, (bounds, hitbox), window, cx| {
-                        let hit: Rc<Hit> = Rc::new(paint(&mut Pen::new(bounds, window, cx), &active));
+                        let hit: Rc<Hit> =
+                            Rc::new(paint(&mut Pen::new(bounds, window, cx), &active));
                         let pick = {
                             let hit = hit.clone();
                             let state = on_move.clone();
-                            let (move_focus, move_handler) = (move_focus.clone(), move_handler.clone());
+                            let (move_focus, move_handler) =
+                                (move_focus.clone(), move_handler.clone());
 
-                            move |position: gpui::Point<Pixels>, window: &mut Window, cx: &mut App| {
+                            move |position: gpui::Point<Pixels>,
+                                  window: &mut Window,
+                                  cx: &mut App| {
                                 let local = position - bounds.origin;
                                 let next = hitbox
                                     .is_hovered(window)

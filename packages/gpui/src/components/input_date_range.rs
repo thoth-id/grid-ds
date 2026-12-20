@@ -2,15 +2,18 @@ use super::calendar::{Day, day_cell, grid, language, month_head, sizes, weekday_
 use super::input::{Options, input_affixes, input_options};
 use super::open::{OpenProps, open_api};
 use super::picker::{Face, Handler, OPEN_KEYS, Panel, Picker, anchorage, panel_box};
-use crate::core::dates::{Date, DateRange, Weekday, calendar_target, format_short, month_grid, range_presets};
+use crate::core::dates::{
+    Date, DateRange, Weekday, calendar_target, format_short, month_grid, range_presets,
+};
 use crate::icon_name::IconName;
 use crate::strings::{ActiveStrings, Language};
 use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens::{self, SPACE_3, SPACE_4};
 use gpui::{
-    AnyElement, App, ElementId, Entity, InteractiveElement, IntoElement, ParentElement,
-    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, accesskit::Toggled, div, prelude::*, px,
+    AnyElement, App, ElementId, Entity, InteractiveElement, IntoElement, ParentElement, RenderOnce,
+    Role, SharedString, StatefulInteractiveElement, Styled, Window, accesskit::Toggled, div,
+    prelude::*, px,
 };
 use gpui_base::A11yDisabledExt;
 use std::rc::Rc;
@@ -204,7 +207,11 @@ fn month_view(
         let (cell, _) = sizes(cx.theme().density);
 
         if date.month != month.month {
-            return div().flex_none().size(cell).bg(cx.theme().colors.surface).into_any_element();
+            return div()
+                .flex_none()
+                .size(cell)
+                .bg(cx.theme().colors.surface)
+                .into_any_element();
         }
 
         let disabled = min.is_some_and(|min| date < min) || max.is_some_and(|max| date > max);
@@ -298,7 +305,11 @@ fn preset_button(
         .id(id)
         .role(Role::Button)
         .aria_label(label.clone())
-        .aria_toggled(if pressed { Toggled::True } else { Toggled::False })
+        .aria_toggled(if pressed {
+            Toggled::True
+        } else {
+            Toggled::False
+        })
         .flex()
         .flex_none()
         .items_center()
@@ -314,7 +325,9 @@ fn preset_button(
         .when(!disabled, |button| {
             button
                 .cursor_pointer()
-                .when(!pressed, |button| button.hover(|style| style.bg(colors.surface_hover)))
+                .when(!pressed, |button| {
+                    button.hover(|style| style.bg(colors.surface_hover))
+                })
                 .on_click(move |_, window, cx| on_click(window, cx))
         })
         .child(label)
@@ -351,15 +364,19 @@ impl RenderOnce for InputDateRange {
         let report = {
             let on_change = self.on_value_change.clone();
 
-            Rc::new(move |value: Option<DateRange>, window: &mut Window, cx: &mut App| {
-                if let Some(on_change) = &on_change {
-                    on_change(&value, window, cx);
-                }
-            })
+            Rc::new(
+                move |value: Option<DateRange>, window: &mut Window, cx: &mut App| {
+                    if let Some(on_change) = &on_change {
+                        on_change(&value, window, cx);
+                    }
+                },
+            )
         };
         let panel = (layer.is_open(cx) && !frozen).then(|| {
             let grid_focus = window
-                .use_keyed_state((self.id.clone(), "grid-focus"), cx, |_, cx| cx.focus_handle())
+                .use_keyed_state((self.id.clone(), "grid-focus"), cx, |_, cx| {
+                    cx.focus_handle()
+                })
                 .read(cx)
                 .clone();
             let start = self.value.map_or(today, |range| range.start);
@@ -403,7 +420,8 @@ impl RenderOnce for InputDateRange {
                     }
                 })
             };
-            let show_ring = grid_focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
+            let show_ring =
+                grid_focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
             let parts = Months {
                 id: &self.id,
                 draft: &draft,
@@ -418,7 +436,14 @@ impl RenderOnce for InputDateRange {
             let first = draft.read(cx).view;
             let months = (0..count)
                 .map(|offset| {
-                    month_view(first.add_months(offset), offset == 0, offset == count - 1, count, &parts, cx)
+                    month_view(
+                        first.add_months(offset),
+                        offset == 0,
+                        offset == count - 1,
+                        count,
+                        &parts,
+                        cx,
+                    )
                 })
                 .collect::<Vec<_>>();
             let presets = self.show_presets.then(|| {
@@ -455,7 +480,9 @@ impl RenderOnce for InputDateRange {
                     .flex()
                     .flex_none()
                     .when(narrow, |column| column.flex_row().flex_wrap().border_b_1())
-                    .when(!narrow, |column| column.flex_col().w(px(136.0)).border_r_1())
+                    .when(!narrow, |column| {
+                        column.flex_col().w(px(136.0)).border_r_1()
+                    })
                     .border_color(cx.theme().colors.line)
                     .bg(cx.theme().colors.surface)
                     .children(buttons)

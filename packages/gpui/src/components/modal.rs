@@ -3,8 +3,8 @@ use crate::shared::force_ring;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    AnyElement, App, Div, ElementId, FocusHandle, IntoElement, RenderOnce, SharedString, Stateful,
-    MouseButton, Window, div, prelude::*,
+    AnyElement, App, Div, ElementId, FocusHandle, IntoElement, MouseButton, RenderOnce,
+    SharedString, Stateful, Window, div, prelude::*,
 };
 use gpui_base::input::Escape;
 use gpui_base::{AlertDialog, Dialog, FocusTrapElement};
@@ -175,11 +175,8 @@ impl RenderOnce for Modal {
         let blocked = self.blocked;
         let id = self.id.clone();
         let top = window.viewport_size().height * 0.15;
-        let (by_key, by_action, by_host) = (
-            self.layer.clone(),
-            self.layer.clone(),
-            self.layer.clone(),
-        );
+        let (by_key, by_action, by_host) =
+            (self.layer.clone(), self.layer.clone(), self.layer.clone());
         let focus = self.focus.clone();
 
         // Keys typed in the panel reach only its own handlers, and a field in it handles Escape as

@@ -166,7 +166,9 @@ pub fn is_cpf(value: &str) -> bool {
     let digit = |index: usize| chars[index].to_digit(10).unwrap_or(0);
 
     (9..11).all(|length| {
-        let sum: u32 = (0..length).map(|i| digit(i) * (length as u32 + 1 - i as u32)).sum();
+        let sum: u32 = (0..length)
+            .map(|i| digit(i) * (length as u32 + 1 - i as u32))
+            .sum();
 
         sum * 10 % 11 % 10 == digit(length)
     })
@@ -311,7 +313,10 @@ mod tests {
 
         assert_eq!(clean(&cpf, "123.456.789-00", false, &tokens), "12345678900");
         assert_eq!(clean(&cpf, "ab12c3", false, &tokens), "123");
-        assert_eq!(clean(&cpf, "123456789001234", false, &tokens), "12345678900");
+        assert_eq!(
+            clean(&cpf, "123456789001234", false, &tokens),
+            "12345678900"
+        );
         assert_eq!(clean(&cpf, "", false, &tokens), "");
     }
 
@@ -331,7 +336,10 @@ mod tests {
 
         assert_eq!(format(&cpf, "123", false, &tokens), "123");
         assert_eq!(format(&cpf, "1234", false, &tokens), "123.4");
-        assert_eq!(format(&cpf, "12345678900", false, &tokens), "123.456.789-00");
+        assert_eq!(
+            format(&cpf, "12345678900", false, &tokens),
+            "123.456.789-00"
+        );
         assert_eq!(format(&cpf, "", false, &tokens), "");
     }
 

@@ -1,4 +1,6 @@
-use super::input::{InputEvent, InputState, Options, Variation, input_affixes, input_options, text_field};
+use super::input::{
+    InputEvent, InputState, Options, Variation, input_affixes, input_options, text_field,
+};
 use super::open::{OpenProps, open_api};
 use super::picker::{Face, OPEN_KEYS, Panel, Picker, anchorage, panel_box};
 use crate::core::color::{self, Hsv};
@@ -10,8 +12,8 @@ use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens::{self, SPACE_2, SPACE_3};
 use gpui::{
-    AnyElement, App, AppContext, Bounds, Context, CursorStyle, DispatchPhase, ElementId,
-    Entity, FocusHandle, Focusable, Hsla, InteractiveElement, IntoElement, MouseButton, MouseMoveEvent,
+    AnyElement, App, AppContext, Bounds, Context, CursorStyle, DispatchPhase, ElementId, Entity,
+    FocusHandle, Focusable, Hsla, InteractiveElement, IntoElement, MouseButton, MouseMoveEvent,
     MouseUpEvent, ParentElement, Pixels, Point, RenderOnce, Role, SharedString,
     StatefulInteractiveElement, Styled, Subscription, Window, accesskit::Toggled, canvas, div,
     linear_color_stop, linear_gradient, prelude::*, px, relative, rgb, white,
@@ -55,17 +57,23 @@ struct Model {
 impl Model {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let input = cx.new(|cx| InputState::new(window, cx));
-        let subscription = cx.subscribe_in(&input, window, |model: &mut Self, _, event, window, cx| {
-            match event {
+        let subscription = cx.subscribe_in(
+            &input,
+            window,
+            |model: &mut Self, _, event, window, cx| match event {
                 InputEvent::Change => model.typed(window, cx),
                 InputEvent::Blur => model.write_hex(window, cx),
                 _ => {}
-            }
-        });
+            },
+        );
 
         Self {
             drag: None,
-            hsv: Hsv { h: 0.0, s: 0.0, v: 0.07 },
+            hsv: Hsv {
+                h: 0.0,
+                s: 0.0,
+                v: 0.07,
+            },
             input,
             on_change: None,
             seen: None,
@@ -80,7 +88,8 @@ impl Model {
     fn write_hex(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let hex = self.hex();
 
-        self.input.update(cx, |input, cx| input.set_value(hex, window, cx));
+        self.input
+            .update(cx, |input, cx| input.set_value(hex, window, cx));
     }
 
     fn report(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -110,28 +119,72 @@ impl Model {
         }
     }
 
-    fn drag_to(&mut self, bounds: Bounds<Pixels>, position: Point<Pixels>, window: &mut Window, cx: &mut Context<Self>) {
+    fn drag_to(
+        &mut self,
+        bounds: Bounds<Pixels>,
+        position: Point<Pixels>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let across = ((position.x - bounds.left()) / bounds.size.width).clamp(0.0, 1.0);
         let down = ((position.y - bounds.top()) / bounds.size.height).clamp(0.0, 1.0);
 
         match self.drag {
-            Some(Drag::Area) => self.set(Hsv { s: across, v: 1.0 - down, ..self.hsv }, window, cx),
-            Some(Drag::Hue) => self.set(Hsv { h: across * 360.0, ..self.hsv }, window, cx),
+            Some(Drag::Area) => self.set(
+                Hsv {
+                    s: across,
+                    v: 1.0 - down,
+                    ..self.hsv
+                },
+                window,
+                cx,
+            ),
+            Some(Drag::Hue) => self.set(
+                Hsv {
+                    h: across * 360.0,
+                    ..self.hsv
+                },
+                window,
+                cx,
+            ),
             None => {}
         }
     }
 
-    fn nudge(&mut self, key: &str, shift: bool, drag: Drag, window: &mut Window, cx: &mut Context<Self>) -> bool {
+    fn nudge(
+        &mut self,
+        key: &str,
+        shift: bool,
+        drag: Drag,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
         let Hsv { h, s, v } = self.hsv;
         let next = match drag {
             Drag::Area => {
                 let amount = if shift { 0.1 } else { 0.01 };
 
                 match key {
-                    "left" => Hsv { s: (s - amount).clamp(0.0, 1.0), h, v },
-                    "right" => Hsv { s: (s + amount).clamp(0.0, 1.0), h, v },
-                    "up" => Hsv { v: (v + amount).clamp(0.0, 1.0), h, s },
-                    "down" => Hsv { v: (v - amount).clamp(0.0, 1.0), h, s },
+                    "left" => Hsv {
+                        s: (s - amount).clamp(0.0, 1.0),
+                        h,
+                        v,
+                    },
+                    "right" => Hsv {
+                        s: (s + amount).clamp(0.0, 1.0),
+                        h,
+                        v,
+                    },
+                    "up" => Hsv {
+                        v: (v + amount).clamp(0.0, 1.0),
+                        h,
+                        s,
+                    },
+                    "down" => Hsv {
+                        v: (v - amount).clamp(0.0, 1.0),
+                        h,
+                        s,
+                    },
                     _ => return false,
                 }
             }
@@ -139,8 +192,16 @@ impl Model {
                 let amount = if shift { 10.0 } else { 1.0 };
 
                 match key {
-                    "left" | "down" => Hsv { h: (h - amount + 360.0) % 360.0, s, v },
-                    "right" | "up" => Hsv { h: (h + amount) % 360.0, s, v },
+                    "left" | "down" => Hsv {
+                        h: (h - amount + 360.0) % 360.0,
+                        s,
+                        v,
+                    },
+                    "right" | "up" => Hsv {
+                        h: (h + amount) % 360.0,
+                        s,
+                        v,
+                    },
                     _ => return false,
                 }
             }
@@ -173,7 +234,10 @@ impl InputColor {
             on_value_change: None,
             open: OpenProps::default(),
             options: Options::default(),
-            presets: color::PRESETS.iter().map(|hex| SharedString::from(*hex)).collect(),
+            presets: color::PRESETS
+                .iter()
+                .map(|hex| SharedString::from(*hex))
+                .collect(),
             value: color::DEFAULT.into(),
         }
     }
@@ -240,7 +304,9 @@ fn follow(bounds: &Rc<Cell<Bounds<Pixels>>>, model: &Entity<Model>, kind: Drag) 
 
             window.on_mouse_event(move |event: &MouseMoveEvent, phase, window, cx| {
                 if phase == DispatchPhase::Capture {
-                    moving.update(cx, |model, cx| model.drag_to(area, event.position, window, cx));
+                    moving.update(cx, |model, cx| {
+                        model.drag_to(area, event.position, window, cx)
+                    });
                 }
             });
             window.on_mouse_event(move |event: &MouseUpEvent, phase, _, cx| {
@@ -265,7 +331,13 @@ struct Surface<'a> {
 
 /// A box the pointer drags in and the arrows nudge: the colour area or the hue bar.
 fn surface(surface: Surface, cx: &App) -> gpui::Stateful<gpui::Div> {
-    let Surface { focus, id, kind, model, show_focus } = surface;
+    let Surface {
+        focus,
+        id,
+        kind,
+        model,
+        show_focus,
+    } = surface;
     let bounds = Rc::new(Cell::new(Bounds::default()));
     let (press, keys) = (model.clone(), model.clone());
     let (press_bounds, press_focus) = (bounds.clone(), focus.clone());
@@ -286,7 +358,13 @@ fn surface(surface: Surface, cx: &App) -> gpui::Stateful<gpui::Div> {
         })
         .on_key_down(move |event, window, cx| {
             let used = keys.update(cx, |model, cx| {
-                model.nudge(event.keystroke.key.as_str(), event.keystroke.modifiers.shift, kind, window, cx)
+                model.nudge(
+                    event.keystroke.key.as_str(),
+                    event.keystroke.modifiers.shift,
+                    kind,
+                    window,
+                    cx,
+                )
             });
 
             if used {
@@ -326,7 +404,11 @@ impl RenderOnce for InputColor {
                 .child(
                     div()
                         .font_family(tokens::FONT_MONO)
-                        .text_color(if self.options.disabled { colors.ink_subtle } else { colors.ink })
+                        .text_color(if self.options.disabled {
+                            colors.ink_subtle
+                        } else {
+                            colors.ink
+                        })
                         .child(SharedString::from(hex.clone())),
                 )
                 .into_any_element(),
@@ -334,7 +416,9 @@ impl RenderOnce for InputColor {
         let frozen = self.options.disabled || self.options.locked;
         let panel = (layer.is_open(cx) && !frozen).then(|| {
             let panel_focus = window
-                .use_keyed_state((self.id.clone(), "panel-focus"), cx, |_, cx| cx.focus_handle())
+                .use_keyed_state((self.id.clone(), "panel-focus"), cx, |_, cx| {
+                    cx.focus_handle()
+                })
                 .read(cx)
                 .clone();
             let [area_focus, hue_focus] = ["area", "hue"].map(|name| {
@@ -356,13 +440,19 @@ impl RenderOnce for InputColor {
                         model.hsv = hsv;
                     }
 
-                    model.input.update(cx, |input, cx| input.set_value(hex.clone(), window, cx));
+                    model
+                        .input
+                        .update(cx, |input, cx| input.set_value(hex.clone(), window, cx));
                 }
             });
 
             let hsv = model.read(cx).hsv;
             let input = model.read(cx).input.clone();
-            let hue_color = paint(&color::hex(Hsv { h: hsv.h, s: 1.0, v: 1.0 }));
+            let hue_color = paint(&color::hex(Hsv {
+                h: hsv.h,
+                s: 1.0,
+                v: 1.0,
+            }));
             let area = surface(
                 Surface {
                     focus: &area_focus,
@@ -376,7 +466,10 @@ impl RenderOnce for InputColor {
             .aria_label(cx.text(Text::ColorPickerArea))
             .aria_value(cx.text_with(
                 Text::ColorPickerAreaValue,
-                &[("s", &(hsv.s * 100.0).round()), ("v", &(hsv.v * 100.0).round())],
+                &[
+                    ("s", &(hsv.s * 100.0).round()),
+                    ("v", &(hsv.v * 100.0).round()),
+                ],
             ))
             .h(area_height)
             .bg(linear_gradient(
@@ -384,16 +477,16 @@ impl RenderOnce for InputColor {
                 linear_color_stop(white(), 0.0),
                 linear_color_stop(hue_color, 1.0),
             ))
-            .child(
-                div().absolute().size_full().bg(linear_gradient(
-                    180.0,
-                    linear_color_stop(gpui::hsla(0.0, 0.0, 0.0, 0.0), 0.0),
-                    linear_color_stop(gpui::black(), 1.0),
-                )),
-            )
+            .child(div().absolute().size_full().bg(linear_gradient(
+                180.0,
+                linear_color_stop(gpui::hsla(0.0, 0.0, 0.0, 0.0), 0.0),
+                linear_color_stop(gpui::black(), 1.0),
+            )))
             .child(thumb(px(12.0), px(12.0), hsv.s, 1.0 - hsv.v));
-            let stops = ["ff0000", "ffff00", "00ff00", "00ffff", "0000ff", "ff00ff", "ff0000"]
-                .map(|hex| paint(&format!("#{hex}")));
+            let stops = [
+                "ff0000", "ffff00", "00ff00", "00ffff", "0000ff", "ff00ff", "ff0000",
+            ]
+            .map(|hex| paint(&format!("#{hex}")));
             let bar = surface(
                 Surface {
                     focus: &hue_focus,
@@ -429,7 +522,11 @@ impl RenderOnce for InputColor {
                 .enumerate()
                 .map(|(index, preset)| {
                     let handle = window
-                        .use_keyed_state((self.id.clone(), format!("preset-{index}")), cx, |_, cx| cx.focus_handle())
+                        .use_keyed_state(
+                            (self.id.clone(), format!("preset-{index}")),
+                            cx,
+                            |_, cx| cx.focus_handle(),
+                        )
                         .read(cx)
                         .clone();
                     let pressed = color::normalize(preset).as_deref() == Some(hex.as_str());
@@ -441,7 +538,11 @@ impl RenderOnce for InputColor {
                         .id((self.id.clone(), format!("preset-{index}")))
                         .role(Role::Button)
                         .aria_label(preset.clone())
-                        .aria_toggled(if pressed { Toggled::True } else { Toggled::False })
+                        .aria_toggled(if pressed {
+                            Toggled::True
+                        } else {
+                            Toggled::False
+                        })
                         .relative()
                         .flex_1()
                         .h(cell)
@@ -490,7 +591,13 @@ impl RenderOnce for InputColor {
                     break;
                 }
 
-                cells.resize_with(8, || div().flex_1().h(cell).bg(cx.theme().colors.surface).into_any_element());
+                cells.resize_with(8, || {
+                    div()
+                        .flex_1()
+                        .h(cell)
+                        .bg(cx.theme().colors.surface)
+                        .into_any_element()
+                });
                 rows.push(div().flex().gap(px(1.0)).children(cells));
             }
 

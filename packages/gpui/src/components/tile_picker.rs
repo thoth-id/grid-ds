@@ -1,12 +1,12 @@
-use super::icon::Icon;
 use super::Size;
+use super::icon::Icon;
 use crate::icon_name::IconName;
 use crate::roving::{Arrows, Roving};
 use crate::theme::ActiveTheme;
 use crate::tokens::{self, Colors};
 use gpui::{
-    AnyElement, App, CursorStyle, ElementId, FontWeight, ImageSource, ObjectFit, Pixels,
-    IntoElement, RenderOnce, Role, SharedString, StyledImage, Window, div, img, prelude::*, px,
+    AnyElement, App, CursorStyle, ElementId, FontWeight, ImageSource, IntoElement, ObjectFit,
+    Pixels, RenderOnce, Role, SharedString, StyledImage, Window, div, img, prelude::*, px,
 };
 use gpui_base::{Checkbox, CheckboxState, Radio};
 use std::rc::Rc;
@@ -163,7 +163,11 @@ impl RenderOnce for TilePicker {
         let theme = cx.theme().clone();
         let colors = &theme.colors;
         let is_icon_only = self.size != Size::Md;
-        let icon_size = if self.size == Size::Sm { px(20.0) } else { px(32.0) };
+        let icon_size = if self.size == Size::Sm {
+            px(20.0)
+        } else {
+            px(32.0)
+        };
         let count = self.items.len();
         let columns = self.columns;
 
@@ -173,8 +177,9 @@ impl RenderOnce for TilePicker {
             let is_checked = self.value.contains(&item.value);
             let id = (self.id.clone(), index.to_string());
             let focus = roving.handle(index);
-            let shows_focus =
-                !item.disabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
+            let shows_focus = !item.disabled
+                && focus.is_focused(window)
+                && crate::shared::keyboard_focus(window, cx);
             let on_change = self.on_value_change.clone();
             let value = item.value.clone();
             let current = self.value.clone();
@@ -257,23 +262,26 @@ impl RenderOnce for TilePicker {
 
         div()
             .id(self.id)
-            .role(if is_multiple { Role::Group } else { Role::RadioGroup })
+            .role(if is_multiple {
+                Role::Group
+            } else {
+                Role::RadioGroup
+            })
             .when_some(self.label, |group, label| group.aria_label(label))
             .flex()
             .flex_col()
             .border_t_1()
             .border_l_1()
             .border_color(colors.line_strong)
-            .on_key_down(roving.on_key_down(
-                Arrows::Grid { columns },
-                move |index, window, cx| {
+            .on_key_down(
+                roving.on_key_down(Arrows::Grid { columns }, move |index, window, cx| {
                     let is_new = chosen.first() != Some(&values[index]);
 
                     if let (Some(handler), false, true) = (&on_arrow, is_multiple, is_new) {
                         handler(std::slice::from_ref(&values[index]), window, cx);
                     }
-                },
-            ))
+                }),
+            )
             .children(rows)
     }
 }
@@ -300,7 +308,11 @@ where
     let picture = match item.picture {
         Some(Picture::Icon(icon)) => Some(
             div()
-                .text_color(if is_on_filled { colors.on_primary } else { colors.ink })
+                .text_color(if is_on_filled {
+                    colors.on_primary
+                } else {
+                    colors.ink
+                })
                 .child(Icon::new(icon).size(look.icon_size))
                 .into_any_element(),
         ),
@@ -310,7 +322,9 @@ where
                 .object_fit(ObjectFit::Cover)
                 .into_any_element(),
         ),
-        Some(Picture::Preview(preview)) => Some(div().size_full().child(preview).into_any_element()),
+        Some(Picture::Preview(preview)) => {
+            Some(div().size_full().child(preview).into_any_element())
+        }
         None => None,
     };
 
@@ -321,8 +335,16 @@ where
         .border_r_1()
         .border_b_1()
         .border_color(colors.line_strong)
-        .text_color(if is_on_filled { colors.on_primary } else { colors.ink })
-        .bg(if is_on_filled { colors.primary } else { colors.bg })
+        .text_color(if is_on_filled {
+            colors.on_primary
+        } else {
+            colors.ink
+        })
+        .bg(if is_on_filled {
+            colors.primary
+        } else {
+            colors.bg
+        })
         .font_family(tokens::FONT_SANS)
         .text_size(density.text_size())
         .line_height(px(20.0))
@@ -334,71 +356,77 @@ where
         .when(item.disabled, |tile| {
             tile.opacity(0.45).cursor(CursorStyle::OperationNotAllowed)
         })
-        .map(|tile| if look.is_icon_only {
-            tile.flex_col().child(
-                div()
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .w_full()
-                    .aspect_ratio(1.0)
-                    .children(picture),
-            )
-        } else {
-            tile.flex_col()
-                .gap(tokens::SPACE_2)
-                .p(tokens::SPACE_3)
-                .child(
+        .map(|tile| {
+            if look.is_icon_only {
+                tile.flex_col().child(
                     div()
-                        .relative()
                         .flex()
                         .items_center()
                         .justify_center()
                         .w_full()
-                        .aspect_ratio(look.aspect)
-                        .overflow_hidden()
-                        .border_1()
-                        .border_color(colors.line)
-                        .bg(colors.surface)
-                        .text_color(colors.ink_muted)
-                        .children(picture)
-                        .when(look.is_checked, |picture| {
-                            picture.child(
+                        .aspect_ratio(1.0)
+                        .children(picture),
+                )
+            } else {
+                tile.flex_col()
+                    .gap(tokens::SPACE_2)
+                    .p(tokens::SPACE_3)
+                    .child(
+                        div()
+                            .relative()
+                            .flex()
+                            .items_center()
+                            .justify_center()
+                            .w_full()
+                            .aspect_ratio(look.aspect)
+                            .overflow_hidden()
+                            .border_1()
+                            .border_color(colors.line)
+                            .bg(colors.surface)
+                            .text_color(colors.ink_muted)
+                            .children(picture)
+                            .when(look.is_checked, |picture| {
+                                picture.child(
+                                    div()
+                                        .absolute()
+                                        .top(tokens::SPACE_1)
+                                        .right(tokens::SPACE_1)
+                                        .flex()
+                                        .items_center()
+                                        .justify_center()
+                                        .size(px(20.0))
+                                        .bg(colors.primary)
+                                        .text_color(colors.on_primary)
+                                        .child(Icon::new(IconName::Check).size(px(14.0))),
+                                )
+                            }),
+                    )
+                    .child(
+                        div()
+                            .flex()
+                            .flex_col()
+                            .gap(px(2.0))
+                            .min_w_0()
+                            .child(div().font_weight(FontWeight::MEDIUM).child(item.label))
+                            .children(item.description.map(|description| {
                                 div()
-                                    .absolute()
-                                    .top(tokens::SPACE_1)
-                                    .right(tokens::SPACE_1)
-                                    .flex()
-                                    .items_center()
-                                    .justify_center()
-                                    .size(px(20.0))
-                                    .bg(colors.primary)
-                                    .text_color(colors.on_primary)
-                                    .child(Icon::new(IconName::Check).size(px(14.0))),
-                            )
-                        }),
-                )
-                .child(
-                    div()
-                        .flex()
-                        .flex_col()
-                        .gap(px(2.0))
-                        .min_w_0()
-                        .child(div().font_weight(FontWeight::MEDIUM).child(item.label))
-                        .children(item.description.map(|description| {
-                            div()
-                                .text_color(colors.ink_muted)
-                                .text_size(px(13.0))
-                                .line_height(px(18.0))
-                                .child(description)
-                        })),
-                )
+                                    .text_color(colors.ink_muted)
+                                    .text_size(px(13.0))
+                                    .line_height(px(18.0))
+                                    .child(description)
+                            })),
+                    )
+            }
         })
         .when(look.is_checked && !look.is_icon_only, |tile| {
             tile.child(outline(0.0, colors.primary))
         })
         .when(look.shows_focus, |tile| {
-            let inset = if look.is_checked && !look.is_icon_only { 2.0 } else { 0.0 };
+            let inset = if look.is_checked && !look.is_icon_only {
+                2.0
+            } else {
+                0.0
+            };
 
             tile.child(outline(inset, colors.focus))
         })

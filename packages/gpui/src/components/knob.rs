@@ -5,8 +5,8 @@ use crate::shared::focus_ring;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    App, CursorStyle, ElementId, IntoElement, RenderOnce, Role, ScrollEvent, SharedString,
-    Window, canvas, div, prelude::*, px,
+    App, CursorStyle, ElementId, IntoElement, RenderOnce, Role, ScrollEvent, SharedString, Window,
+    canvas, div, prelude::*, px,
 };
 use gpui_base::A11yDisabledExt;
 use std::rc::Rc;
@@ -249,13 +249,21 @@ impl RenderOnce for Knob {
             move |bounds, _, window, cx| {
                 let mut pen = Pen::new(bounds, window, cx);
                 let scaled = |points: Vec<(f32, f32)>| -> Vec<(f32, f32)> {
-                    points.into_iter().map(|(x, y)| (x * scale, y * scale)).collect()
+                    points
+                        .into_iter()
+                        .map(|(x, y)| (x * scale, y * scale))
+                        .collect()
                 };
 
                 pen.stroke(&scaled(arc(0.0, 1.0)), 3.0 * scale, track, None);
 
                 if is_bipolar {
-                    pen.stroke(&scaled(vec![(24.0, 3.5), (24.0, 8.0)]), 1.5 * scale, mid, None);
+                    pen.stroke(
+                        &scaled(vec![(24.0, 3.5), (24.0, 8.0)]),
+                        1.5 * scale,
+                        mid,
+                        None,
+                    );
                 }
 
                 pen.stroke(&scaled(arc(centre, fraction)), 3.0 * scale, ink, None);
@@ -324,7 +332,9 @@ impl RenderOnce for Knob {
         let dial = div()
             .id(self.id.clone())
             .role(Role::Slider)
-            .when_some(self.label.clone().or(self.aria_label), |dial, label| dial.aria_label(label))
+            .when_some(self.label.clone().or(self.aria_label), |dial, label| {
+                dial.aria_label(label)
+            })
             .aria_numeric_value(f64::from(value))
             .aria_min_numeric_value(f64::from(min))
             .aria_max_numeric_value(f64::from(max))
@@ -338,9 +348,13 @@ impl RenderOnce for Knob {
             .bg(if is_dragging { pressed } else { idle })
             .when(is_enabled, |dial| {
                 dial.cursor(CursorStyle::ResizeUpDown)
-                    .when(!is_dragging, |dial| dial.hover(move |style| style.bg(hover)))
+                    .when(!is_dragging, |dial| {
+                        dial.hover(move |style| style.bg(hover))
+                    })
             })
-            .when(!is_enabled, |dial| dial.cursor(CursorStyle::OperationNotAllowed))
+            .when(!is_enabled, |dial| {
+                dial.cursor(CursorStyle::OperationNotAllowed)
+            })
             .track_focus(&focus)
             .on_key_down(move |event, window, cx| {
                 if !is_enabled || !focus_for_keys.is_focused(window) {
@@ -359,7 +373,11 @@ impl RenderOnce for Knob {
                     return;
                 }
 
-                let is_at_edge = if delta > 0.0 { value >= max } else { value <= min };
+                let is_at_edge = if delta > 0.0 {
+                    value >= max
+                } else {
+                    value <= min
+                };
 
                 if is_at_edge {
                     return;

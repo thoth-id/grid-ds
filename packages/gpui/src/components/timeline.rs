@@ -1,12 +1,12 @@
+use super::Size;
 use super::button::{Button, ButtonVariant};
 use super::icon::Icon;
-use super::Size;
 use crate::density::Density;
 use crate::icon_name::IconName;
+use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens;
-use crate::strings::ActiveStrings;
 use gpui::{
     App, ElementId, FontWeight, Hsla, IntoElement, RenderOnce, Role, SharedString, Window, div,
     prelude::*, px,
@@ -155,10 +155,18 @@ impl RenderOnce for Timeline {
             .enumerate()
             .map(|(index, (item, word))| {
                 let (border, fill, ink): (Hsla, Hsla, Hsla) = match item.status {
-                    Some(TimelineStatus::Current) => (colors.primary, colors.primary, colors.on_primary),
-                    Some(TimelineStatus::Success) => (colors.success, colors.success_bg, colors.success),
-                    Some(TimelineStatus::Warning) => (colors.warning, colors.warning_bg, colors.warning),
-                    Some(TimelineStatus::Danger) => (colors.danger, colors.danger_bg, colors.danger),
+                    Some(TimelineStatus::Current) => {
+                        (colors.primary, colors.primary, colors.on_primary)
+                    }
+                    Some(TimelineStatus::Success) => {
+                        (colors.success, colors.success_bg, colors.success)
+                    }
+                    Some(TimelineStatus::Warning) => {
+                        (colors.warning, colors.warning_bg, colors.warning)
+                    }
+                    Some(TimelineStatus::Danger) => {
+                        (colors.danger, colors.danger_bg, colors.danger)
+                    }
                     None => (colors.line_strong, colors.bg, colors.ink_muted),
                 };
                 let is_last = index + 1 == shown;
@@ -212,7 +220,9 @@ impl RenderOnce for Timeline {
                                     .flex_wrap()
                                     .items_baseline()
                                     .gap_x(tokens::SPACE_3)
-                                    .child(div().font_weight(FontWeight::SEMIBOLD).child(item.title))
+                                    .child(
+                                        div().font_weight(FontWeight::SEMIBOLD).child(item.title),
+                                    )
                                     .children(item.time.map(|time| {
                                         div()
                                             .text_color(colors.ink_muted)

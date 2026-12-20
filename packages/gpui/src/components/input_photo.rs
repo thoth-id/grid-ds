@@ -10,9 +10,8 @@ use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens::{self, SPACE_2, SPACE_3};
 use gpui::{
-    App, CursorStyle, ElementId, InteractiveElement, IntoElement, ObjectFit,
-    ParentElement, PathPromptOptions, RenderOnce, Role, SharedString, Styled, Window, div, img,
-    prelude::*, px,
+    App, CursorStyle, ElementId, InteractiveElement, IntoElement, ObjectFit, ParentElement,
+    PathPromptOptions, RenderOnce, Role, SharedString, Styled, Window, div, img, prelude::*, px,
 };
 use std::rc::Rc;
 
@@ -100,7 +99,8 @@ impl InputPhoto {
 
 impl RenderOnce for InputPhoto {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let problem = window.use_keyed_state((self.id.clone(), "problem"), cx, |_, _| Problem(None));
+        let problem =
+            window.use_keyed_state((self.id.clone(), "problem"), cx, |_, _| Problem(None));
         let frozen = self.disabled || self.locked;
         let latest = window.use_keyed_state((self.id.clone(), "frozen"), cx, |_, _| false);
 
@@ -109,11 +109,13 @@ impl RenderOnce for InputPhoto {
         let report = {
             let on_change = self.on_value_change.clone();
 
-            Rc::new(move |value: Option<PickedFile>, window: &mut Window, cx: &mut App| {
-                if let Some(on_change) = &on_change {
-                    on_change(&value, window, cx);
-                }
-            })
+            Rc::new(
+                move |value: Option<PickedFile>, window: &mut Window, cx: &mut App| {
+                    if let Some(on_change) = &on_change {
+                        on_change(&value, window, cx);
+                    }
+                },
+            )
         };
         let choose = {
             let (problem, report, latest) = (problem.clone(), report.clone(), latest.clone());
@@ -146,7 +148,10 @@ impl RenderOnce for InputPhoto {
                             let message = match &photo {
                                 None => Some(cx.text(Text::PhotoFailed)),
                                 Some(photo) if !Accept::new(["image/*"]).allows(&photo.name) => {
-                                    Some(cx.text_with(Text::FileInputRejectType, &[("name", &photo.name)]))
+                                    Some(cx.text_with(
+                                        Text::FileInputRejectType,
+                                        &[("name", &photo.name)],
+                                    ))
                                 }
                                 Some(_) => None,
                             };
@@ -169,7 +174,10 @@ impl RenderOnce for InputPhoto {
         let theme = cx.theme();
         let colors = theme.colors.clone();
         let disabled = self.disabled;
-        let take = move |id: ElementId, label: SharedString, variant: ButtonVariant, icon: Option<IconName>| {
+        let take = move |id: ElementId,
+                         label: SharedString,
+                         variant: ButtonVariant,
+                         icon: Option<IconName>| {
             let choose = choose.clone();
             let button = Button::new(id, label)
                 .variant(variant)
@@ -222,9 +230,13 @@ impl RenderOnce for InputPhoto {
             None => frame
                 .border_dashed()
                 .bg(colors.bg)
-                .when(self.locked, |frame| frame.border_color(colors.line).bg(colors.surface))
+                .when(self.locked, |frame| {
+                    frame.border_color(colors.line).bg(colors.surface)
+                })
                 .when(self.disabled, |frame| {
-                    frame.bg(colors.surface).cursor(CursorStyle::OperationNotAllowed)
+                    frame
+                        .bg(colors.surface)
+                        .cursor(CursorStyle::OperationNotAllowed)
                 })
                 .child(
                     div()
@@ -235,7 +247,11 @@ impl RenderOnce for InputPhoto {
                         .items_center()
                         .justify_center()
                         .gap(SPACE_3)
-                        .text_color(if self.disabled { colors.ink_subtle } else { colors.ink_muted })
+                        .text_color(if self.disabled {
+                            colors.ink_subtle
+                        } else {
+                            colors.ink_muted
+                        })
                         .child(Icon::new(IconName::PhotoCamera).size(px(32.0)))
                         .child(take(
                             (self.id.clone(), "take").into(),

@@ -49,10 +49,27 @@ pub(crate) fn chip(
     let theme = cx.theme();
     let colors = &theme.colors;
     let size = theme.density.text_size();
-    let ChipContent { icon, label, time, title, tone, wide } = content;
+    let ChipContent {
+        icon,
+        label,
+        time,
+        title,
+        tone,
+        wide,
+    } = content;
     let (fill, border, text, icon_color) = match tone {
-        Tone::Warning => (colors.warning_bg, colors.warning_bg, colors.ink, colors.warning),
-        Tone::Danger => (colors.danger_bg, colors.danger_bg, colors.danger, colors.danger),
+        Tone::Warning => (
+            colors.warning_bg,
+            colors.warning_bg,
+            colors.ink,
+            colors.warning,
+        ),
+        Tone::Danger => (
+            colors.danger_bg,
+            colors.danger_bg,
+            colors.danger,
+            colors.danger,
+        ),
         _ => (colors.surface_hover, colors.line, colors.ink, colors.ink),
     };
     let hover = colors.surface_pressed;
@@ -97,7 +114,11 @@ pub(crate) fn chip(
             chip.child(
                 div()
                     .flex_none()
-                    .text_color(if tone == Tone::Danger { text } else { colors.ink_muted })
+                    .text_color(if tone == Tone::Danger {
+                        text
+                    } else {
+                        colors.ink_muted
+                    })
                     .font_family(tokens::FONT_MONO)
                     .font_features(tabular())
                     .text_size(px(11.0))
@@ -114,7 +135,9 @@ pub(crate) fn chip(
                 .when(tone == Tone::Danger, |title| title.line_through())
                 .child(title),
         )
-        .when(shows_focus, |chip| chip.child(raised_ring(focus_ring(px(1.0), cx))))
+        .when(shows_focus, |chip| {
+            chip.child(raised_ring(focus_ring(px(1.0), cx)))
+        })
 }
 
 /// The content of a chip for `event`.
@@ -130,12 +153,16 @@ pub(crate) fn event_chip(
     } else {
         format_span(span, language)
     };
-    let label = [Some(event.title.to_string()), Some(when), event.status_text(false, cx).map(|s| s.to_string())]
-        .into_iter()
-        .flatten()
-        .filter(|part| !part.is_empty())
-        .collect::<Vec<_>>()
-        .join(", ");
+    let label = [
+        Some(event.title.to_string()),
+        Some(when),
+        event.status_text(false, cx).map(|s| s.to_string()),
+    ]
+    .into_iter()
+    .flatten()
+    .filter(|part| !part.is_empty())
+    .collect::<Vec<_>>()
+    .join(", ");
     let time = match (span.all_day, wide) {
         (true, _) => None,
         (false, true) => Some(format_span(span, language)),
@@ -265,14 +292,21 @@ impl RenderOnce for MonthView {
         let colors = theme.colors.clone();
         let density = theme.density;
         let size = density.text_size();
-        let day_size = if density == Density::Comfortable { px(32.0) } else { px(24.0) };
-        let focused_day = window.use_keyed_state((self.id.clone(), "focused"), cx, |_, _| None::<Date>);
+        let day_size = if density == Density::Comfortable {
+            px(32.0)
+        } else {
+            px(24.0)
+        };
+        let focused_day =
+            window.use_keyed_state((self.id.clone(), "focused"), cx, |_, _| None::<Date>);
         let handles: HashMap<Date, FocusHandle> = weeks
             .iter()
             .flatten()
             .map(|&day| {
                 let handle = window
-                    .use_keyed_state((self.id.clone(), format!("day-{day}")), cx, |_, cx| cx.focus_handle())
+                    .use_keyed_state((self.id.clone(), format!("day-{day}")), cx, |_, cx| {
+                        cx.focus_handle()
+                    })
                     .read(cx)
                     .clone();
 
@@ -304,189 +338,236 @@ impl RenderOnce for MonthView {
                     .min_w_0()
                     .px(tokens::SPACE_3)
                     .py(tokens::SPACE_2)
-                    .when(column > 0, |cell| cell.border_l_1().border_color(colors.line))
+                    .when(column > 0, |cell| {
+                        cell.border_l_1().border_color(colors.line)
+                    })
                     .text_color(colors.ink_muted)
                     .text_size(size - px(1.0))
                     .font_weight(FontWeight::MEDIUM)
                     .child(weekday_short(language, day.weekday()))
             }));
 
-        let rows: Vec<_> = weeks.iter().map(|week| {
-            div()
-                .id((self.id.clone(), format!("week-{}", week[0])))
-                .flex()
-                .role(Role::Row)
-                .border_t_1()
-                .border_color(colors.line)
-                .children(week.iter().enumerate().map(|(column, &day)| {
-                    let day_events: Vec<usize> =
-                        order.iter().copied().filter(|&index| spans[index].on(day)).collect();
-                    let full = format_day_long(day, language);
-                    let is_roving = day == roving;
-                    let is_today = day == today;
-                    let handle = handles[&day].clone();
-                    let shows_focus = handle.is_focused(window) && crate::shared::keyboard_focus(window, cx);
-                    let count = day_events.len();
-                    let count_label = if count > 0 {
-                        format!(", {}", cx.text_count(Text::ScheduleEvents, count))
-                    } else {
-                        String::new()
-                    };
-                    let on_click = self.on_day_click.clone();
-                    let keys = handles.clone();
-                    let chip_for = |index: usize, wide: bool, tab_stop: bool, window: &mut Window, cx: &mut App| {
-                        let event = &self.events[index];
-                        let focus = window
-                            .use_keyed_state(
-                                (self.id.clone(), format!("chip-{day}-{}-{wide}", event.id)),
-                                cx,
-                                |_, cx| cx.focus_handle(),
-                            )
-                            .read(cx)
-                            .clone();
-                        let select = self.on_select.clone();
-                        let owned = event.clone();
-                        let content = event_chip(event, &spans[index], language, wide, cx);
-
-                        chip(
-                            (self.id.clone(), format!("event-{day}-{}-{wide}", event.id)),
-                            content,
-                            &focus,
-                            tab_stop,
-                            window,
-                            cx,
-                        )
-                        .on_click(move |_, window, cx| {
-                            if let Some(select) = &select {
-                                select(&owned, window, cx);
-                            }
-                        })
-                        .into_any_element()
-                    };
-                    let visible: Vec<AnyElement> = day_events
-                        .iter()
-                        .take(self.max_events)
-                        .map(|&index| chip_for(index, false, is_roving, window, cx))
-                        .collect();
-                    let more = (count > self.max_events).then(|| {
-                        let text = cx.text_with(Text::ScheduleMore, &[("n", &(count - self.max_events))]);
-                        let focus = window
-                            .use_keyed_state((self.id.clone(), format!("more-focus-{day}")), cx, |_, cx| cx.focus_handle())
-                            .read(cx)
-                            .clone();
-                        let shows_focus = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
-                        let (hover, ink) = (colors.surface_hover, colors.ink);
-                        let trigger = div()
-                            .id((self.id.clone(), format!("more-{day}")))
-                            .role(Role::Button)
-                            .aria_label(text.clone())
-                            .track_focus(&focus.tab_stop(is_roving))
-                            .relative()
-                            .flex()
-                            .items_center()
-                            .self_start()
-                            .h(px(20.0))
-                            .px(tokens::SPACE_1)
-                            .text_color(colors.ink_muted)
-                            .text_size(px(12.0))
-                            .line_height(px(20.0))
-                            .font_weight(FontWeight::MEDIUM)
-                            .cursor_pointer()
-                            .hover(move |style| style.bg(hover).text_color(ink))
-                            .child(text)
-                            .when(shows_focus, |more| more.child(raised_ring(focus_ring(px(0.0), cx))));
-                        let list: Vec<AnyElement> = day_events
+        let rows: Vec<_> = weeks
+            .iter()
+            .map(|week| {
+                div()
+                    .id((self.id.clone(), format!("week-{}", week[0])))
+                    .flex()
+                    .role(Role::Row)
+                    .border_t_1()
+                    .border_color(colors.line)
+                    .children(week.iter().enumerate().map(|(column, &day)| {
+                        let day_events: Vec<usize> = order
                             .iter()
-                            .map(|&index| chip_for(index, true, true, window, cx))
+                            .copied()
+                            .filter(|&index| spans[index].on(day))
                             .collect();
+                        let full = format_day_long(day, language);
+                        let is_roving = day == roving;
+                        let is_today = day == today;
+                        let handle = handles[&day].clone();
+                        let shows_focus =
+                            handle.is_focused(window) && crate::shared::keyboard_focus(window, cx);
+                        let count = day_events.len();
+                        let count_label = if count > 0 {
+                            format!(", {}", cx.text_count(Text::ScheduleEvents, count))
+                        } else {
+                            String::new()
+                        };
+                        let on_click = self.on_day_click.clone();
+                        let keys = handles.clone();
+                        let chip_for = |index: usize,
+                                        wide: bool,
+                                        tab_stop: bool,
+                                        window: &mut Window,
+                                        cx: &mut App| {
+                            let event = &self.events[index];
+                            let focus = window
+                                .use_keyed_state(
+                                    (self.id.clone(), format!("chip-{day}-{}-{wide}", event.id)),
+                                    cx,
+                                    |_, cx| cx.focus_handle(),
+                                )
+                                .read(cx)
+                                .clone();
+                            let select = self.on_select.clone();
+                            let owned = event.clone();
+                            let content = event_chip(event, &spans[index], language, wide, cx);
 
-                        Popover::new((self.id.clone(), format!("popover-{day}")), trigger)
-                            .align(if column > 3 { Align::End } else { Align::Start })
-                            .label(full.clone())
-                            .width(px(280.0))
-                            .child(
-                                div()
-                                    .flex()
-                                    .flex_col()
-                                    .gap(tokens::SPACE_3)
-                                    .child(div().font_weight(FontWeight::SEMIBOLD).child(full.clone()))
-                                    .child(div().flex().flex_col().gap(tokens::SPACE_1).children(list)),
+                            chip(
+                                (self.id.clone(), format!("event-{day}-{}-{wide}", event.id)),
+                                content,
+                                &focus,
+                                tab_stop,
+                                window,
+                                cx,
                             )
-                    });
-
-                    div()
-                        .id((self.id.clone(), format!("cell-{day}")))
-                        .role(Role::GridCell)
-                        .flex()
-                        .flex_col()
-                        .flex_1()
-                        .min_w_0()
-                        .gap(px(2.0))
-                        .min_h(size * 7.5)
-                        .p(tokens::SPACE_1)
-                        .when(column > 0, |cell| cell.border_l_1().border_color(colors.line))
-                        .when(day.month != months_day, |cell| cell.bg(colors.surface))
-                        .child(
-                            div()
-                                .id((self.id.clone(), format!("day-{day}")))
+                            .on_click(move |_, window, cx| {
+                                if let Some(select) = &select {
+                                    select(&owned, window, cx);
+                                }
+                            })
+                            .into_any_element()
+                        };
+                        let visible: Vec<AnyElement> = day_events
+                            .iter()
+                            .take(self.max_events)
+                            .map(|&index| chip_for(index, false, is_roving, window, cx))
+                            .collect();
+                        let more = (count > self.max_events).then(|| {
+                            let text = cx.text_with(
+                                Text::ScheduleMore,
+                                &[("n", &(count - self.max_events))],
+                            );
+                            let focus = window
+                                .use_keyed_state(
+                                    (self.id.clone(), format!("more-focus-{day}")),
+                                    cx,
+                                    |_, cx| cx.focus_handle(),
+                                )
+                                .read(cx)
+                                .clone();
+                            let shows_focus = focus.is_focused(window)
+                                && crate::shared::keyboard_focus(window, cx);
+                            let (hover, ink) = (colors.surface_hover, colors.ink);
+                            let trigger = div()
+                                .id((self.id.clone(), format!("more-{day}")))
                                 .role(Role::Button)
-                                .aria_label(format!("{full}{count_label}"))
-                                .track_focus(&handle.tab_stop(is_roving))
+                                .aria_label(text.clone())
+                                .track_focus(&focus.tab_stop(is_roving))
                                 .relative()
                                 .flex()
                                 .items_center()
-                                .justify_center()
                                 .self_start()
-                                .min_w(day_size)
-                                .h(day_size)
+                                .h(px(20.0))
                                 .px(tokens::SPACE_1)
-                                .mb(px(2.0))
-                                .font_family(tokens::FONT_SANS)
-                                .font_features(tabular())
+                                .text_color(colors.ink_muted)
+                                .text_size(px(12.0))
+                                .line_height(px(20.0))
                                 .font_weight(FontWeight::MEDIUM)
-                                .text_size(size - px(1.0))
-                                .text_color(if day.month != months_day { colors.ink_subtle } else { colors.ink })
                                 .cursor_pointer()
-                                .hover(|style| style.bg(colors.surface_hover))
-                                .on_click(move |_, window, cx| {
-                                    if let Some(on_click) = &on_click {
-                                        on_click(&day, window, cx);
-                                    }
-                                })
-                                .on_key_down(move |event, window, cx| {
-                                    let modifiers = event.keystroke.modifiers;
-                                    let Some(arrow) = Arrow::parse(event.keystroke.key.as_str())
-                                        .filter(|_| !modifiers.modified())
-                                    else {
-                                        return;
-                                    };
-                                    let next = day.add_days(month_step(arrow));
+                                .hover(move |style| style.bg(hover).text_color(ink))
+                                .child(text)
+                                .when(shows_focus, |more| {
+                                    more.child(raised_ring(focus_ring(px(0.0), cx)))
+                                });
+                            let list: Vec<AnyElement> = day_events
+                                .iter()
+                                .map(|&index| chip_for(index, true, true, window, cx))
+                                .collect();
 
-                                    if let Some(handle) = keys.get(&next) {
-                                        handle.focus(window, cx);
-                                        cx.stop_propagation();
-                                    }
-                                })
-                                .child(day.day.to_string())
-                                .when(is_today, |button| {
-                                    button.child(
-                                        div().absolute().inset_0().border_1().border_color(colors.ink),
-                                    )
-                                })
-                                .when(shows_focus, |button| {
-                                    button.child(raised_ring(focus_ring(px(0.0), cx)))
-                                }),
-                        )
-                        .children(visible)
-                        .children(more)
-                        .into_any_element()
-                }))
-        }).collect();
+                            Popover::new((self.id.clone(), format!("popover-{day}")), trigger)
+                                .align(if column > 3 { Align::End } else { Align::Start })
+                                .label(full.clone())
+                                .width(px(280.0))
+                                .child(
+                                    div()
+                                        .flex()
+                                        .flex_col()
+                                        .gap(tokens::SPACE_3)
+                                        .child(
+                                            div()
+                                                .font_weight(FontWeight::SEMIBOLD)
+                                                .child(full.clone()),
+                                        )
+                                        .child(
+                                            div()
+                                                .flex()
+                                                .flex_col()
+                                                .gap(tokens::SPACE_1)
+                                                .children(list),
+                                        ),
+                                )
+                        });
+
+                        div()
+                            .id((self.id.clone(), format!("cell-{day}")))
+                            .role(Role::GridCell)
+                            .flex()
+                            .flex_col()
+                            .flex_1()
+                            .min_w_0()
+                            .gap(px(2.0))
+                            .min_h(size * 7.5)
+                            .p(tokens::SPACE_1)
+                            .when(column > 0, |cell| {
+                                cell.border_l_1().border_color(colors.line)
+                            })
+                            .when(day.month != months_day, |cell| cell.bg(colors.surface))
+                            .child(
+                                div()
+                                    .id((self.id.clone(), format!("day-{day}")))
+                                    .role(Role::Button)
+                                    .aria_label(format!("{full}{count_label}"))
+                                    .track_focus(&handle.tab_stop(is_roving))
+                                    .relative()
+                                    .flex()
+                                    .items_center()
+                                    .justify_center()
+                                    .self_start()
+                                    .min_w(day_size)
+                                    .h(day_size)
+                                    .px(tokens::SPACE_1)
+                                    .mb(px(2.0))
+                                    .font_family(tokens::FONT_SANS)
+                                    .font_features(tabular())
+                                    .font_weight(FontWeight::MEDIUM)
+                                    .text_size(size - px(1.0))
+                                    .text_color(if day.month != months_day {
+                                        colors.ink_subtle
+                                    } else {
+                                        colors.ink
+                                    })
+                                    .cursor_pointer()
+                                    .hover(|style| style.bg(colors.surface_hover))
+                                    .on_click(move |_, window, cx| {
+                                        if let Some(on_click) = &on_click {
+                                            on_click(&day, window, cx);
+                                        }
+                                    })
+                                    .on_key_down(move |event, window, cx| {
+                                        let modifiers = event.keystroke.modifiers;
+                                        let Some(arrow) =
+                                            Arrow::parse(event.keystroke.key.as_str())
+                                                .filter(|_| !modifiers.modified())
+                                        else {
+                                            return;
+                                        };
+                                        let next = day.add_days(month_step(arrow));
+
+                                        if let Some(handle) = keys.get(&next) {
+                                            handle.focus(window, cx);
+                                            cx.stop_propagation();
+                                        }
+                                    })
+                                    .child(day.day.to_string())
+                                    .when(is_today, |button| {
+                                        button.child(
+                                            div()
+                                                .absolute()
+                                                .inset_0()
+                                                .border_1()
+                                                .border_color(colors.ink),
+                                        )
+                                    })
+                                    .when(shows_focus, |button| {
+                                        button.child(raised_ring(focus_ring(px(0.0), cx)))
+                                    }),
+                            )
+                            .children(visible)
+                            .children(more)
+                            .into_any_element()
+                    }))
+            })
+            .collect();
 
         div()
             .id(self.id.clone())
             .role(Role::Grid)
-            .aria_label(self.label.unwrap_or_else(|| cx.text(Text::ScheduleMonthLabel)))
+            .aria_label(
+                self.label
+                    .unwrap_or_else(|| cx.text(Text::ScheduleMonthLabel)),
+            )
             .border_1()
             .border_color(colors.line)
             .bg(colors.bg)

@@ -26,7 +26,11 @@ pub struct ScheduleEvent {
 }
 
 impl ScheduleEvent {
-    pub fn new(id: impl Into<SharedString>, title: impl Into<SharedString>, start: DateTime) -> Self {
+    pub fn new(
+        id: impl Into<SharedString>,
+        title: impl Into<SharedString>,
+        start: DateTime,
+    ) -> Self {
         Self {
             id: id.into(),
             title: title.into(),
@@ -105,7 +109,11 @@ pub struct ScheduleResource {
 
 impl ScheduleResource {
     pub fn new(id: impl Into<SharedString>, name: impl Into<SharedString>) -> Self {
-        Self { id: id.into(), name: name.into(), sub: None }
+        Self {
+            id: id.into(),
+            name: name.into(),
+            sub: None,
+        }
     }
 
     pub fn sub(mut self, sub: impl Into<SharedString>) -> Self {

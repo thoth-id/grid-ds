@@ -7,9 +7,8 @@ use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    App, CursorStyle, ElementId, FocusHandle, FontWeight, IntoElement,
-    MouseButton, RenderOnce, Role, SharedString, Window, accesskit, canvas, deferred, div, prelude::*, px,
-    relative,
+    App, CursorStyle, ElementId, FocusHandle, FontWeight, IntoElement, MouseButton, RenderOnce,
+    Role, SharedString, Window, accesskit, canvas, deferred, div, prelude::*, px, relative,
 };
 use std::rc::Rc;
 
@@ -111,6 +110,7 @@ impl Pad {
     fn in_grid(mut self, focus: FocusHandle) -> Self {
         self.focus = Some(focus);
         self.is_in_grid = true;
+
         self
     }
 }
@@ -128,7 +128,8 @@ impl RenderOnce for Pad {
         let theme = cx.theme();
         let (colors, density) = (theme.colors.clone(), theme.density);
         let is_enabled = !self.disabled;
-        let shows_focus = is_enabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
+        let shows_focus =
+            is_enabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
         let (hover, pressed) = (colors.surface_hover, colors.surface_pressed);
         let text_size = density.text_size();
         let on_select = self.on_select.clone();
@@ -172,7 +173,9 @@ impl RenderOnce for Pad {
                     accesskit::Toggled::False
                 })
             })
-            .when_some(self.shortcut.clone(), |button, shortcut| button.aria_keyshortcuts(shortcut))
+            .when_some(self.shortcut.clone(), |button, shortcut| {
+                button.aria_keyshortcuts(shortcut)
+            })
             .when_some(help, |button, help| button.aria_description(help))
             .track_focus(&focus)
             .relative()
@@ -185,7 +188,11 @@ impl RenderOnce for Pad {
             .min_h(px(88.0))
             .px(tokens::SPACE_4)
             .py(tokens::SPACE_3)
-            .bg(if self.selected { pressed } else { gpui::transparent_black() })
+            .bg(if self.selected {
+                pressed
+            } else {
+                gpui::transparent_black()
+            })
             .text_color(colors.ink)
             .font_family(tokens::FONT_SANS)
             .text_size(text_size)
@@ -215,7 +222,8 @@ impl RenderOnce for Pad {
                         }
                     })
                     .on_key_down(move |event, window, cx| {
-                        let is_select = event.keystroke.key == "enter" && event.keystroke.modifiers.shift;
+                        let is_select =
+                            event.keystroke.key == "enter" && event.keystroke.modifiers.shift;
 
                         if let (true, Some(handler)) = (is_select, &key_select) {
                             cx.stop_propagation();
@@ -224,7 +232,9 @@ impl RenderOnce for Pad {
                     })
             })
             .when(!is_enabled, |button| {
-                button.opacity(0.45).cursor(CursorStyle::OperationNotAllowed)
+                button
+                    .opacity(0.45)
+                    .cursor(CursorStyle::OperationNotAllowed)
             })
             .child(
                 div()

@@ -52,7 +52,10 @@ impl Pagination {
         self
     }
 
-    pub fn on_page_change(mut self, handler: impl Fn(usize, &mut Window, &mut App) + 'static) -> Self {
+    pub fn on_page_change(
+        mut self,
+        handler: impl Fn(usize, &mut Window, &mut App) + 'static,
+    ) -> Self {
         self.on_page_change = Some(Rc::new(handler));
         self
     }
@@ -176,7 +179,12 @@ struct Cell {
 }
 
 /// A button of the row. Each one but the first shares its left border with the one before.
-fn cell(id: (ElementId, String), cell: Cell, window: &mut Window, cx: &mut App) -> impl IntoElement {
+fn cell(
+    id: (ElementId, String),
+    cell: Cell,
+    window: &mut Window,
+    cx: &mut App,
+) -> impl IntoElement {
     let focus = window
         .use_keyed_state(id.clone(), cx, |_, cx| cx.focus_handle())
         .read(cx)
@@ -184,7 +192,8 @@ fn cell(id: (ElementId, String), cell: Cell, window: &mut Window, cx: &mut App) 
     let theme = cx.theme();
     let (colors, density) = (&theme.colors, theme.density);
     let height = density.control_height();
-    let shows_focus = !cell.disabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
+    let shows_focus =
+        !cell.disabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
     let (fill, border, ink) = if cell.is_current {
         (colors.primary, colors.primary, colors.on_primary)
     } else {
@@ -208,7 +217,9 @@ fn cell(id: (ElementId, String), cell: Cell, window: &mut Window, cx: &mut App) 
         .justify_center()
         .gap(tokens::SPACE_2)
         .h(height)
-        .when(matches!(cell.content, Content::Icon(_)), |button| button.w(height))
+        .when(matches!(cell.content, Content::Icon(_)), |button| {
+            button.w(height)
+        })
         .when(matches!(cell.content, Content::Number(_)), |button| {
             button.min_w(height).px(px(8.0))
         })

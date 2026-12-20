@@ -1,6 +1,4 @@
-use super::input::{
-    InputState, Options, Variation, input_affixes, input_options, text_field,
-};
+use super::input::{InputState, Options, Variation, input_affixes, input_options, text_field};
 use crate::core::brazil;
 use crate::core::masks::{MaskDefinition, MaskMessage};
 use crate::strings::ActiveStrings;
@@ -117,10 +115,12 @@ mod tests {
             cx.update(|_, cx| mask_error(&cpf, state.read(cx), locked, cx))
         };
 
-        cx.update(|window, cx| state.update(cx, |s, cx| {
-            s.sync_mask(&cpf, window, cx);
-            s.set_value("1234", window, cx);
-        }));
+        cx.update(|window, cx| {
+            state.update(cx, |s, cx| {
+                s.sync_mask(&cpf, window, cx);
+                s.set_value("1234", window, cx);
+            })
+        });
 
         assert_eq!(message(cx, false), None);
 
@@ -139,10 +139,12 @@ mod tests {
         let (state, cx) = blurred("", true, cx);
         let cep = MaskDefinition::cep();
 
-        cx.update(|window, cx| state.update(cx, |s, cx| {
-            s.sync_mask(&cep, window, cx);
-            s.set_value("0131", window, cx);
-        }));
+        cx.update(|window, cx| {
+            state.update(cx, |s, cx| {
+                s.sync_mask(&cep, window, cx);
+                s.set_value("0131", window, cx);
+            })
+        });
 
         let message = cx.update(|_, cx| mask_error(&cep, state.read(cx), false, cx));
 

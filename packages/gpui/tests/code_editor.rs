@@ -20,7 +20,10 @@ impl Render for View {
     }
 }
 
-fn open(cx: &mut TestAppContext, locked: bool) -> (Entity<CodeEditorState>, &mut VisualTestContext) {
+fn open(
+    cx: &mut TestAppContext,
+    locked: bool,
+) -> (Entity<CodeEditorState>, &mut VisualTestContext) {
     cx.update(|cx| {
         grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
     });
@@ -97,12 +100,19 @@ fn escape_then_tab_leaves_the_editor_and_any_other_key_keeps_it(cx: &mut TestApp
     focus(&state, cx);
     cx.simulate_keystrokes("escape tab");
     assert!(!cx.update(|window, cx| state.read(cx).focus_handle(cx).is_focused(window)));
-    assert_eq!(value(&state, cx), "a = 1\n  b = 2", "the Tab did not indent");
+    assert_eq!(
+        value(&state, cx),
+        "a = 1\n  b = 2",
+        "the Tab did not indent"
+    );
 
     focus(&state, cx);
     cx.simulate_keystrokes("escape x tab");
     assert!(cx.update(|window, cx| state.read(cx).focus_handle(cx).is_focused(window)));
-    assert!(value(&state, cx).contains('x'), "x was typed and Tab indented");
+    assert!(
+        value(&state, cx).contains('x'),
+        "x was typed and Tab indented"
+    );
 
     cx.simulate_keystrokes("escape shift-tab");
     assert!(!cx.update(|window, cx| state.read(cx).focus_handle(cx).is_focused(window)));

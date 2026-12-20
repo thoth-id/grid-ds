@@ -2,8 +2,8 @@ use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::KeyContext;
 use gpui::{
-    AnyElement, App, Bounds, Div, Element, ElementId, FocusHandle, FontFeatures, Global, GlobalElementId, Hsla,
-    DispatchPhase, InspectorElementId, IntoElement, LayoutId, MouseDownEvent,
+    AnyElement, App, Bounds, DispatchPhase, Div, Element, ElementId, FocusHandle, FontFeatures,
+    Global, GlobalElementId, Hsla, InspectorElementId, IntoElement, LayoutId, MouseDownEvent,
     PathBuilder, Pixels, Rgba, Window, WindowId, canvas, div, point, prelude::*, px,
 };
 use gpui_base::{POPUP_PRIORITY, Scrollbar, ScrollbarAxis, ScrollbarHandle, ScrollbarMode};
@@ -264,10 +264,7 @@ pub(crate) fn floating(cx: &App) -> Div {
 
 /// A floating box that runs `dismiss` on a press outside it, unless the press landed in a
 /// floating box drawn after it, which is a layer opened from inside it.
-pub(crate) fn dismissable(
-    cx: &App,
-    dismiss: impl Fn(&mut Window, &mut App) + 'static,
-) -> Div {
+pub(crate) fn dismissable(cx: &App, dismiss: impl Fn(&mut Window, &mut App) + 'static) -> Div {
     dismiss_outside(floating(cx), dismiss)
 }
 
@@ -317,7 +314,9 @@ fn resolve_presses(window: &mut Window, cx: &mut App) {
     presses.resolving = false;
 
     for (index, press) in seen.iter().enumerate() {
-        let covered = seen[index + 1..].iter().any(|later| matches!(later, Press::Inside));
+        let covered = seen[index + 1..]
+            .iter()
+            .any(|later| matches!(later, Press::Inside));
 
         if let Press::Outside(dismiss) = press
             && !covered
@@ -368,7 +367,13 @@ pub(crate) fn scrollbar(
         .mode(ScrollbarMode::Scrolling)
         .styles(|styles| {
             styles
-                .thumb(|style| style.bg(thumb).width(px(6.0)).inset(px(1.0)).radius(px(0.0)))
+                .thumb(|style| {
+                    style
+                        .bg(thumb)
+                        .width(px(6.0))
+                        .inset(px(1.0))
+                        .radius(px(0.0))
+                })
                 .thumb_hover(|style| style.bg(hover).width(px(6.0)))
                 .thumb_active(|style| style.bg(hover).width(px(6.0)))
         })
@@ -387,7 +392,9 @@ pub(crate) fn settling_scrollbar(
     window: &mut Window,
     cx: &mut App,
 ) -> Div {
-    let opened = window.use_keyed_state((id.clone(), "opened"), cx, |_, _| (Instant::now(), Cell::new(false)));
+    let opened = window.use_keyed_state((id.clone(), "opened"), cx, |_, _| {
+        (Instant::now(), Cell::new(false))
+    });
     let (since, timed) = opened.read(cx);
     let wait = SETTLE.saturating_sub(since.elapsed());
     let bar = scrollbar(handle, ScrollbarAxis::Vertical, cx);

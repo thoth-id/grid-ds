@@ -1,6 +1,6 @@
 use super::chart::{
-    Active, ActiveHandler, ChartThreshold, Hit, LABEL_FACE, Mark, Plot, TICK_FACE, TipRow, ink, language, legend,
-    paint_thresholds, paint_tip,
+    Active, ActiveHandler, ChartThreshold, Hit, LABEL_FACE, Mark, Plot, TICK_FACE, TipRow, ink,
+    language, legend, paint_thresholds, paint_tip,
 };
 use super::draw::{Anchor, Pen};
 use super::orientation::Orientation;
@@ -79,7 +79,10 @@ impl BarChart {
         self
     }
 
-    pub fn categories(mut self, categories: impl IntoIterator<Item = impl Into<SharedString>>) -> Self {
+    pub fn categories(
+        mut self,
+        categories: impl IntoIterator<Item = impl Into<SharedString>>,
+    ) -> Self {
         self.categories = categories.into_iter().map(Into::into).collect();
         self
     }
@@ -173,10 +176,17 @@ impl RenderOnce for BarChart {
         let count = categories.len();
         let title = self.label.unwrap_or_else(|| cx.text(Text::ChartsBar));
         let names: Vec<SharedString> = series.iter().map(|item| item.name.clone()).collect();
-        let thresholds: Vec<ChartThreshold> =
-            self.thresholds.into_iter().filter(|threshold| threshold.value().is_finite()).collect();
+        let thresholds: Vec<ChartThreshold> = self
+            .thresholds
+            .into_iter()
+            .filter(|threshold| threshold.value().is_finite())
+            .collect();
         let has_thresholds = !thresholds.is_empty();
-        let margin_top = if is_horizontal && has_thresholds { 22.0 } else { 10.0 };
+        let margin_top = if is_horizontal && has_thresholds {
+            22.0
+        } else {
+            10.0
+        };
         let plot_height = self.height - margin_top - MARGIN_BOTTOM;
         let tick_count = if is_horizontal {
             5
@@ -193,7 +203,11 @@ impl RenderOnce for BarChart {
             (low.min(value), high.max(value))
         });
         let axis = ticks(low, high, tick_count);
-        let max_length = categories.iter().map(|name| name.chars().count()).max().unwrap_or(0);
+        let max_length = categories
+            .iter()
+            .map(|name| name.chars().count())
+            .max()
+            .unwrap_or(0);
         let tick_width = axis
             .ticks
             .iter()
@@ -231,7 +245,11 @@ impl RenderOnce for BarChart {
         } else {
             Text::ChartsBarSummary
         };
-        let summary_key = if count == 1 { summary_key.singular() } else { summary_key };
+        let summary_key = if count == 1 {
+            summary_key.singular()
+        } else {
+            summary_key
+        };
         let joined = names
             .iter()
             .map(SharedString::as_ref)
@@ -284,7 +302,9 @@ impl RenderOnce for BarChart {
             .flex_col()
             .w_full()
             .min_w_0()
-            .when(series_count > 1, |chart| chart.child(legend(&names, Mark::Bar, cx)))
+            .when(series_count > 1, |chart| {
+                chart.child(legend(&names, Mark::Bar, cx))
+            })
             .child(plot.render(window, cx))
     }
 }
@@ -313,14 +333,25 @@ struct Bar {
 
 impl Chart {
     fn value(&self, series: usize, category: usize) -> f64 {
-        self.series[series].data.get(category).copied().filter(|value| value.is_finite()).unwrap_or(0.0)
+        self.series[series]
+            .data
+            .get(category)
+            .copied()
+            .filter(|value| value.is_finite())
+            .unwrap_or(0.0)
     }
 
     fn write(&self, series: usize, category: usize) -> SharedString {
         (self.format)(self.value(series, category))
     }
 
-    fn paint(&self, pen: &mut Pen, colors: &Colors, appearance: Appearance, active: &Active) -> Hit {
+    fn paint(
+        &self,
+        pen: &mut Pen,
+        colors: &Colors,
+        appearance: Appearance,
+        active: &Active,
+    ) -> Hit {
         let series_count = self.series.len();
         let count = self.categories.len();
         let is_horizontal = self.is_horizontal;
@@ -352,16 +383,28 @@ impl Chart {
                 let (length, lower) = ((end - zero).abs(), end.min(zero));
 
                 if is_horizontal {
-                    Bar { x: lower, y: position, width: length, height: bar_width }
+                    Bar {
+                        x: lower,
+                        y: position,
+                        width: length,
+                        height: bar_width,
+                    }
                 } else {
-                    Bar { x: position, y: lower, width: bar_width, height: length }
+                    Bar {
+                        x: position,
+                        y: lower,
+                        width: bar_width,
+                        height: length,
+                    }
                 }
             })
             .collect();
         let selected = if active.is_closed {
             None
         } else {
-            active.hover.or(active.focus.map(|index| index / series_count))
+            active
+                .hover
+                .or(active.focus.map(|index| index / series_count))
         };
 
         if let Some(index) = selected {
@@ -380,10 +423,24 @@ impl Chart {
 
             if is_horizontal {
                 pen.vline(position, y0, y1, colors.line);
-                pen.text(&text, position, y1 + 16.0, TICK_FACE, colors.ink_muted, Anchor::Middle);
+                pen.text(
+                    &text,
+                    position,
+                    y1 + 16.0,
+                    TICK_FACE,
+                    colors.ink_muted,
+                    Anchor::Middle,
+                );
             } else {
                 pen.hline(x0, x1, position, colors.line);
-                pen.text(&text, x0 - 8.0, position + 4.0, TICK_FACE, colors.ink_muted, Anchor::End);
+                pen.text(
+                    &text,
+                    x0 - 8.0,
+                    position + 4.0,
+                    TICK_FACE,
+                    colors.ink_muted,
+                    Anchor::End,
+                );
             }
         }
 
@@ -399,7 +456,11 @@ impl Chart {
             pen.fill(bar.x, bar.y, bar.width, bar.height, color);
         }
 
-        let label_size = if is_horizontal { 18.0 } else { self.max_length as f32 * 6.6 + 10.0 };
+        let label_size = if is_horizontal {
+            18.0
+        } else {
+            self.max_length as f32 * 6.6 + 10.0
+        };
         let label_step = (label_size / band.max(1.0)).ceil().max(1.0) as usize;
 
         for (index, category) in self.categories.iter().enumerate().step_by(label_step) {
@@ -415,13 +476,34 @@ impl Chart {
                     category.to_string()
                 };
 
-                pen.text(&text, x0 - 8.0, middle + 4.0, LABEL_FACE, colors.ink_muted, Anchor::End);
+                pen.text(
+                    &text,
+                    x0 - 8.0,
+                    middle + 4.0,
+                    LABEL_FACE,
+                    colors.ink_muted,
+                    Anchor::End,
+                );
             } else {
-                pen.text(category, middle, y1 + 16.0, LABEL_FACE, colors.ink_muted, Anchor::Middle);
+                pen.text(
+                    category,
+                    middle,
+                    y1 + 16.0,
+                    LABEL_FACE,
+                    colors.ink_muted,
+                    Anchor::Middle,
+                );
             }
         }
 
-        paint_thresholds(pen, colors, &self.thresholds, scale, is_horizontal, [x0, x1, y0, y1]);
+        paint_thresholds(
+            pen,
+            colors,
+            &self.thresholds,
+            scale,
+            is_horizontal,
+            [x0, x1, y0, y1],
+        );
 
         if let Some(bar) = active.focus.and_then(|index| bars.get(index)) {
             pen.frame(
@@ -456,7 +538,15 @@ impl Chart {
                 (x0 + band * (index as f32 + 0.5), top - 8.0)
             };
 
-            paint_tip(pen, colors, appearance, &self.categories[index], &rows, Mark::Bar, anchor);
+            paint_tip(
+                pen,
+                colors,
+                appearance,
+                &self.categories[index],
+                &rows,
+                Mark::Bar,
+                anchor,
+            );
         }
 
         Box::new(move |x, y| {

@@ -1,6 +1,7 @@
 use super::icon::Icon;
 use super::input::{AffixButton, Chrome, Metrics, Options, addon};
 use super::open::Layer;
+use super::popup::Popup;
 use crate::icon_name::IconName;
 use crate::shared::{floating, tabular};
 use crate::strings::ActiveStrings;
@@ -13,7 +14,6 @@ use gpui::{
     StatefulInteractiveElement, Styled, UniformListScrollHandle, Window, canvas, div, prelude::*,
     px, uniform_list,
 };
-use super::popup::Popup;
 use gpui_base::A11yDisabledExt;
 use std::cell::Cell;
 use std::ops::Range;
@@ -54,7 +54,9 @@ pub(crate) type Anchorage = Rc<Cell<Bounds<Pixels>>>;
 
 pub(crate) fn anchorage(id: &ElementId, window: &mut Window, cx: &mut App) -> Anchorage {
     window
-        .use_keyed_state((id.clone(), "bounds"), cx, |_, _| Rc::new(Cell::new(Bounds::default())))
+        .use_keyed_state((id.clone(), "bounds"), cx, |_, _| {
+            Rc::new(Cell::new(Bounds::default()))
+        })
         .read(cx)
         .clone()
 }
@@ -124,7 +126,11 @@ impl Picker {
         let colors = cx.theme().colors.clone();
         let frozen = options.disabled || options.locked;
         let is_open = panel.is_some() && !frozen;
-        let ink = if options.disabled { colors.ink_subtle } else { colors.ink };
+        let ink = if options.disabled {
+            colors.ink_subtle
+        } else {
+            colors.ink
+        };
         let face = match face {
             Face::Custom(element) => element,
             Face::MonoPlaceholder(text) => value_text(text, colors.ink_subtle)
@@ -152,7 +158,9 @@ impl Picker {
             .gap(tokens::SPACE_2)
             .size_full()
             .min_w_0()
-            .when(!options.disabled, |trigger| trigger.track_focus(&tab_focus.tab_stop(true)))
+            .when(!options.disabled, |trigger| {
+                trigger.track_focus(&tab_focus.tab_stop(true))
+            })
             .when(!frozen, |trigger| {
                 trigger
                     .cursor_pointer()
@@ -174,7 +182,11 @@ impl Picker {
             .child(face)
             .child(
                 div()
-                    .text_color(if options.disabled { colors.ink_subtle } else { colors.ink_muted })
+                    .text_color(if options.disabled {
+                        colors.ink_subtle
+                    } else {
+                        colors.ink_muted
+                    })
                     .child(Icon::new(icon)),
             )
             .a11y_disabled(options.disabled);
@@ -206,14 +218,27 @@ impl Picker {
 
         let content = panel.filter(|_| !frozen);
 
-        if let Some(Panel { focus: Some(inside), start, .. }) = &content {
+        if let Some(Panel {
+            focus: Some(inside),
+            start,
+            ..
+        }) = &content
+        {
             layer.attach(&id, inside, start.as_ref(), window, cx);
         }
 
         let surround = {
             let (layer, id, anchorage) = (layer.clone(), id.clone(), anchorage.clone());
 
-            move |row: AnyElement| popup_under(&id, row, &anchorage, &layer, content.map(|panel| panel.element))
+            move |row: AnyElement| {
+                popup_under(
+                    &id,
+                    row,
+                    &anchorage,
+                    &layer,
+                    content.map(|panel| panel.element),
+                )
+            }
         };
 
         Chrome {
@@ -248,10 +273,13 @@ pub(crate) fn popup_under(
     let measure = canvas(move |bounds, _, _| anchorage.set(bounds), |_, _, _, _| {})
         .absolute()
         .size_full();
-    let popup = Popup::new((id.clone(), "popup"), div().relative().child(row).child(measure))
-        .anchor(Anchor::TopLeft)
-        .offset(px(4.0))
-        .capture_any_mouse_down(move |_, _, cx| note.note_press(cx));
+    let popup = Popup::new(
+        (id.clone(), "popup"),
+        div().relative().child(row).child(measure),
+    )
+    .anchor(Anchor::TopLeft)
+    .offset(px(4.0))
+    .capture_any_mouse_down(move |_, _, cx| note.note_press(cx));
 
     match content {
         Some(content) => popup.content(content).into_any_element(),
@@ -288,7 +316,8 @@ impl ListScroll {
 
             if let Some(active) = active {
                 if first && lead > 0 {
-                    self.handle.scroll_to_item(active.saturating_sub(lead), ScrollStrategy::Top);
+                    self.handle
+                        .scroll_to_item(active.saturating_sub(lead), ScrollStrategy::Top);
                 } else {
                     self.handle.scroll_to_item(active, ScrollStrategy::Nearest);
                 }
@@ -371,8 +400,16 @@ pub(crate) fn list(view: ListView, cx: &mut App) -> AnyElement {
                             .px(density.control_padding())
                             .when(index + 1 < count, |row| row.border_b_1())
                             .border_color(colors.line)
-                            .bg(if is_active && !item.disabled { colors.surface_hover } else { colors.bg })
-                            .text_color(if item.disabled { colors.ink_subtle } else { colors.ink })
+                            .bg(if is_active && !item.disabled {
+                                colors.surface_hover
+                            } else {
+                                colors.bg
+                            })
+                            .text_color(if item.disabled {
+                                colors.ink_subtle
+                            } else {
+                                colors.ink
+                            })
                             .text_size(density.text_size())
                             .line_height(density.text_size())
                             .whitespace_nowrap()
@@ -427,7 +464,10 @@ pub(crate) fn list(view: ListView, cx: &mut App) -> AnyElement {
         .into_any_element()
 }
 
-fn split(label: &SharedString, mark: Option<Range<usize>>) -> (SharedString, Option<SharedString>, SharedString) {
+fn split(
+    label: &SharedString,
+    mark: Option<Range<usize>>,
+) -> (SharedString, Option<SharedString>, SharedString) {
     match mark {
         Some(range) => (
             label[..range.start].to_string().into(),

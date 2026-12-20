@@ -1,6 +1,6 @@
 use gpui::{
-    Context, IntoElement, KeyDownEvent, KeyUpEvent, Keystroke, Modifiers, Render, ScrollDelta, ScrollEvent,
-    TestAppContext, TouchPhase, VisualTestContext, Window, div, point, prelude::*, px,
+    Context, IntoElement, KeyDownEvent, KeyUpEvent, Keystroke, Modifiers, Render, ScrollDelta,
+    ScrollEvent, TestAppContext, TouchPhase, VisualTestContext, Window, div, point, prelude::*, px,
 };
 use grid_gpui::{Appearance, Density, LogEntry, LogFilter, LogView, Theme, Tone};
 use std::cell::RefCell;
@@ -130,17 +130,28 @@ fn the_log_follows_the_newest_line_until_the_reader_scrolls_up(cx: &mut TestAppC
     let (view, seen, cx) = open(cx, 60, true, false);
 
     append(&view, 3, cx);
-    assert!(seen.follows.borrow().is_empty(), "a log that follows never reports a change");
+    assert!(
+        seen.follows.borrow().is_empty(),
+        "a log that follows never reports a change"
+    );
 
     cx.update(|window, cx| window.focus_next(cx));
     press(cx, "home");
     assert_eq!(*seen.follows.borrow(), [false]);
 
     append(&view, 4, cx);
-    assert_eq!(*seen.follows.borrow(), [false], "new lines do not pull the reader down");
+    assert_eq!(
+        *seen.follows.borrow(),
+        [false],
+        "new lines do not pull the reader down"
+    );
 
     press(cx, "end");
-    assert_eq!(*seen.follows.borrow(), [false, true], "End resumes following");
+    assert_eq!(
+        *seen.follows.borrow(),
+        [false, true],
+        "End resumes following"
+    );
 }
 
 #[gpui::test]

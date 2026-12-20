@@ -177,7 +177,10 @@ impl ParentElement for CardContent {
 
 impl RenderOnce for CardContent {
     fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
-        div().flex_grow(1.0).p(tokens::SPACE_4).children(self.children)
+        div()
+            .flex_grow(1.0)
+            .p(tokens::SPACE_4)
+            .children(self.children)
     }
 }
 
@@ -217,4 +220,3 @@ impl RenderOnce for CardFooter {
             .children(self.children)
     }
 }
-

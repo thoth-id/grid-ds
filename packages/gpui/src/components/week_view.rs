@@ -28,7 +28,11 @@ pub struct WeekView {
 
 impl WeekView {
     pub fn new(id: impl Into<ElementId>) -> Self {
-        Self { id: id.into(), options: GridOptions::default(), week_start: Weekday::default() }
+        Self {
+            id: id.into(),
+            options: GridOptions::default(),
+            week_start: Weekday::default(),
+        }
     }
 
     /// The first column. Default Sunday.
@@ -58,8 +62,17 @@ impl RenderOnce for WeekView {
                 }
             })
             .collect();
-        let label = self.options.label.clone().unwrap_or_else(|| cx.text(Text::ScheduleWeekLabel));
+        let label = self
+            .options
+            .label
+            .clone()
+            .unwrap_or_else(|| cx.text(Text::ScheduleWeekLabel));
 
-        ScheduleGrid { cols, id: self.id, label, options: self.options }
+        ScheduleGrid {
+            cols,
+            id: self.id,
+            label,
+            options: self.options,
+        }
     }
 }

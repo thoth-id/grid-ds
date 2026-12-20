@@ -3,9 +3,7 @@ use gpui::{
     MouseDownEvent, MouseMoveEvent, MouseUpEvent, Render, TestAppContext, VisualTestContext,
     Window, div, point, prelude::*, px,
 };
-use grid_gpui::{
-    Appearance, Density, Resizable, ResizableDirection, ResizablePanel, Theme,
-};
+use grid_gpui::{Appearance, Density, Resizable, ResizableDirection, ResizablePanel, Theme};
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -52,6 +50,7 @@ fn open(
     });
 
     settle(cx);
+
     (layouts, cx)
 }
 
@@ -118,10 +117,18 @@ fn the_arrow_keys_move_a_line_by_the_step_inside_the_limits(cx: &mut TestAppCont
 
     cx.update(|window, cx| window.focus_next(cx));
     press(cx, "right");
-    assert!(close(last(&layouts), [55.0, 20.0, 25.0]), "{:?}", last(&layouts));
+    assert!(
+        close(last(&layouts), [55.0, 20.0, 25.0]),
+        "{:?}",
+        last(&layouts)
+    );
     press(cx, "left");
     press(cx, "left");
-    assert!(close(last(&layouts), [45.0, 30.0, 25.0]), "{:?}", last(&layouts));
+    assert!(
+        close(last(&layouts), [45.0, 30.0, 25.0]),
+        "{:?}",
+        last(&layouts)
+    );
 }
 
 #[gpui::test]
@@ -130,7 +137,11 @@ fn home_and_end_take_the_panel_to_its_limits(cx: &mut TestAppContext) {
 
     cx.update(|window, cx| window.focus_next(cx));
     press(cx, "end");
-    assert!(close(last(&layouts), [65.0, 10.0, 25.0]), "the second panel keeps its 10%: {:?}", last(&layouts));
+    assert!(
+        close(last(&layouts), [65.0, 10.0, 25.0]),
+        "the second panel keeps its 10%: {:?}",
+        last(&layouts)
+    );
     press(cx, "home");
     assert_eq!(last(&layouts)[0], 20.0);
 }
@@ -155,7 +166,10 @@ fn dragging_a_line_moves_it_with_the_pointer(cx: &mut TestAppContext) {
 
     let sizes = last(&layouts);
 
-    assert!(sizes[0] > 54.0 && sizes[0] < 56.0, "20px of 397 is about 5%: {sizes:?}");
+    assert!(
+        sizes[0] > 54.0 && sizes[0] < 56.0,
+        "20px of 397 is about 5%: {sizes:?}"
+    );
     assert!((sizes.iter().sum::<f32>() - 100.0).abs() < 0.1);
 }
 

@@ -35,10 +35,7 @@ impl Render for View {
     }
 }
 
-fn open(
-    cx: &mut TestAppContext,
-    handler: bool,
-) -> (gpui::Entity<View>, &mut VisualTestContext) {
+fn open(cx: &mut TestAppContext, handler: bool) -> (gpui::Entity<View>, &mut VisualTestContext) {
     cx.update(|cx| {
         grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
     });

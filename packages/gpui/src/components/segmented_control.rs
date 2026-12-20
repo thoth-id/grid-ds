@@ -103,8 +103,9 @@ impl RenderOnce for SegmentedControl {
             .map(|(index, item)| {
                 let focus = roving.handle(index);
                 let is_on = Some(&item.value) == self.value.as_ref();
-                let shows_focus =
-                    !item.disabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
+                let shows_focus = !item.disabled
+                    && focus.is_focused(window)
+                    && crate::shared::keyboard_focus(window, cx);
                 let on_change = self.on_value_change.clone();
                 let value = item.value.clone();
 
@@ -129,7 +130,11 @@ impl RenderOnce for SegmentedControl {
                     .px(density.control_padding())
                     .when(index > 0, |segment| segment.ml(px(-1.0)))
                     .border_1()
-                    .border_color(if is_on { colors.primary } else { colors.line_strong })
+                    .border_color(if is_on {
+                        colors.primary
+                    } else {
+                        colors.line_strong
+                    })
                     .bg(if is_on { colors.primary } else { colors.bg })
                     .text_color(if is_on { colors.on_primary } else { muted })
                     .font_family(tokens::FONT_SANS)

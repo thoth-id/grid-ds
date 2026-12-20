@@ -3,7 +3,8 @@ use super::input::{InputEvent, InputState, Options, Variation, input_options, te
 use super::input_select::InputOption;
 use super::open::{Layer, OpenProps, open_api};
 use super::picker::{
-    ListItem, ListView, PickHandler, anchorage, empty_row, list, list_scroll, panel_box, popup_under,
+    ListItem, ListView, PickHandler, anchorage, empty_row, list, list_scroll, panel_box,
+    popup_under,
 };
 use crate::core::search;
 use crate::icon_name::IconName;
@@ -13,8 +14,8 @@ use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
     AnyElement, App, AppContext, Context, ElementId, Entity, FontWeight, InteractiveElement,
-    IntoElement, MouseButton, ParentElement, RenderOnce, Role, SharedString, StatefulInteractiveElement,
-    Styled, Subscription, Window, div, prelude::*, px,
+    IntoElement, MouseButton, ParentElement, RenderOnce, Role, SharedString,
+    StatefulInteractiveElement, Styled, Subscription, Window, div, prelude::*, px,
 };
 use gpui_base::A11yDisabledExt;
 use std::rc::Rc;
@@ -43,8 +44,10 @@ struct Model {
 impl Model {
     fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let input = cx.new(|cx| InputState::new(window, cx));
-        let subscription = cx.subscribe_in(&input, window, |model: &mut Self, _, event, window, cx| {
-            match event {
+        let subscription = cx.subscribe_in(
+            &input,
+            window,
+            |model: &mut Self, _, event, window, cx| match event {
                 InputEvent::Change => {
                     model.active = 0;
 
@@ -60,8 +63,8 @@ impl Model {
                     }
                 }
                 _ => {}
-            }
-        });
+            },
+        );
 
         Self {
             input,
@@ -90,13 +93,19 @@ impl Model {
         values.push(candidate.option.value.clone());
         self.values = values.clone();
         self.active = 0;
-        self.input.update(cx, |input, cx| input.set_value("", window, cx));
+        self.input
+            .update(cx, |input, cx| input.set_value("", window, cx));
         self.report(values, window, cx);
         cx.notify();
     }
 
     fn remove(&mut self, value: &SharedString, window: &mut Window, cx: &mut Context<Self>) {
-        let values: Vec<SharedString> = self.values.iter().filter(|item| *item != value).cloned().collect();
+        let values: Vec<SharedString> = self
+            .values
+            .iter()
+            .filter(|item| *item != value)
+            .cloned()
+            .collect();
 
         self.values = values.clone();
         self.report(values, window, cx);
@@ -135,7 +144,11 @@ impl Model {
             }
             "enter" if !typed.trim().is_empty() => {}
             "," if creatable && !typed.trim().is_empty() => {
-                if let Some(candidate) = candidates.iter().find(|candidate| candidate.create).cloned() {
+                if let Some(candidate) = candidates
+                    .iter()
+                    .find(|candidate| candidate.create)
+                    .cloned()
+                {
                     self.add(&candidate, window, cx);
                 }
             }
@@ -148,7 +161,8 @@ impl Model {
             }
             "escape" if is_open => layer.set(false, window, cx),
             "escape" if !typed.is_empty() => {
-                self.input.update(cx, |input, cx| input.set_value("", window, cx));
+                self.input
+                    .update(cx, |input, cx| input.set_value("", window, cx));
             }
             _ => return false,
         }
@@ -255,7 +269,9 @@ fn candidates(
         let is_option = items
             .iter()
             .any(|item| search::fold(&item.label) == wanted || search::fold(&item.value) == wanted);
-        let is_chosen = values.iter().any(|value| search::fold(&label_of(value)) == wanted);
+        let is_chosen = values
+            .iter()
+            .any(|value| search::fold(&label_of(value)) == wanted);
 
         if !is_option && !is_chosen {
             shown.push(Candidate {
@@ -295,12 +311,23 @@ fn tag(
         .border_1()
         .border_color(colors.line_strong)
         .bg(colors.surface)
-        .text_color(if disabled { colors.ink_subtle } else { colors.ink })
+        .text_color(if disabled {
+            colors.ink_subtle
+        } else {
+            colors.ink
+        })
         .font_family(tokens::FONT_SANS)
         .font_weight(FontWeight::MEDIUM)
         .text_size(px(13.0))
         .line_height(px(13.0))
-        .child(div().min_w_0().overflow_hidden().text_ellipsis().whitespace_nowrap().child(text))
+        .child(
+            div()
+                .min_w_0()
+                .overflow_hidden()
+                .text_ellipsis()
+                .whitespace_nowrap()
+                .child(text),
+        )
         .when(removable, |tag| {
             tag.child(
                 div()
@@ -345,13 +372,21 @@ impl RenderOnce for InputMultiSelect {
         let (disabled, locked) = (self.options.disabled, self.options.locked);
         let frozen = disabled || locked;
         let query = input.read(cx).value();
-        let shown = Rc::new(candidates(&self.items, &self.values, &query, self.creatable));
+        let shown = Rc::new(candidates(
+            &self.items,
+            &self.values,
+            &query,
+            self.creatable,
+        ));
         let anchorage = anchorage(&self.id, window, cx);
         let is_full = self.values.len() >= max;
         let panel = (layer.is_open(cx) && !frozen && !is_full).then(|| {
             let active = model.read(cx).active.min(shown.len().saturating_sub(1));
             let body = if shown.is_empty() {
-                let empty = self.empty.clone().unwrap_or_else(|| cx.text(Text::MultiSelectEmpty));
+                let empty = self
+                    .empty
+                    .clone()
+                    .unwrap_or_else(|| cx.text(Text::MultiSelectEmpty));
 
                 empty_row(empty, cx)
             } else {
@@ -360,7 +395,10 @@ impl RenderOnce for InputMultiSelect {
                     .map(|candidate| ListItem {
                         disabled: candidate.option.disabled,
                         label: if candidate.create {
-                            cx.text_with(Text::MultiSelectCreate, &[("name", &candidate.option.label)])
+                            cx.text_with(
+                                Text::MultiSelectCreate,
+                                &[("name", &candidate.option.label)],
+                            )
                         } else {
                             candidate.option.label.clone()
                         },
@@ -405,7 +443,9 @@ impl RenderOnce for InputMultiSelect {
                 )
             };
 
-            panel_box(&anchorage, &layer, cx).child(body).into_any_element()
+            panel_box(&anchorage, &layer, cx)
+                .child(body)
+                .into_any_element()
         });
 
         let tags = self

@@ -61,7 +61,8 @@ pub fn hsv(hex: &str) -> Option<Hsv> {
 
 /// Lower case `#rrggbb`.
 pub fn hex(color: Hsv) -> String {
-    let [red, green, blue] = [5.0, 3.0, 1.0].map(|offset| (channel(color, offset) * 255.0).round() as u8);
+    let [red, green, blue] =
+        [5.0, 3.0, 1.0].map(|offset| (channel(color, offset) * 255.0).round() as u8);
 
     format!("#{red:02x}{green:02x}{blue:02x}")
 }
@@ -78,7 +79,10 @@ pub fn normalize(text: &str) -> Option<String> {
     match digits.len() {
         3 => Some(format!(
             "#{}",
-            digits.chars().flat_map(|digit| [digit, digit]).collect::<String>()
+            digits
+                .chars()
+                .flat_map(|digit| [digit, digit])
+                .collect::<String>()
         )),
         6 => Some(format!("#{digits}")),
         _ => None,
@@ -91,18 +95,34 @@ mod tests {
 
     #[test]
     fn hex_survives_a_round_trip_through_hsv() {
-        for color in ["#1f5fbf", "#c62828", "#157030", "#111111", "#ffffff", "#6b3fa0", "#000000"] {
+        for color in [
+            "#1f5fbf", "#c62828", "#157030", "#111111", "#ffffff", "#6b3fa0", "#000000",
+        ] {
             assert_eq!(hex(hsv(color).expect("a colour")), color);
         }
     }
 
     #[test]
     fn primary_colours_have_the_expected_hue() {
-        assert_eq!(hsv("#ff0000"), Some(Hsv { h: 0.0, s: 1.0, v: 1.0 }));
+        assert_eq!(
+            hsv("#ff0000"),
+            Some(Hsv {
+                h: 0.0,
+                s: 1.0,
+                v: 1.0
+            })
+        );
         assert_eq!(hsv("#00ff00").map(|color| color.h), Some(120.0));
         assert_eq!(hsv("#0000ff").map(|color| color.h), Some(240.0));
         assert_eq!(hsv("#808080").map(|color| color.s), Some(0.0));
-        assert_eq!(hex(Hsv { h: 60.0, s: 1.0, v: 1.0 }), "#ffff00");
+        assert_eq!(
+            hex(Hsv {
+                h: 60.0,
+                s: 1.0,
+                v: 1.0
+            }),
+            "#ffff00"
+        );
     }
 
     #[test]

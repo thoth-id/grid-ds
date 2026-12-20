@@ -22,7 +22,8 @@ impl Render for View {
                     let photo = photo.clone();
 
                     view.update(cx, |view, cx| {
-                        view.changes.push(photo.as_ref().map(|photo| photo.name.to_string()));
+                        view.changes
+                            .push(photo.as_ref().map(|photo| photo.name.to_string()));
                         view.photo = photo;
                         cx.notify();
                     });
@@ -93,7 +94,9 @@ fn a_locked_field_has_no_remove_button(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
-fn the_answer_of_the_file_dialog_is_ignored_when_the_field_was_locked_meanwhile(cx: &mut TestAppContext) {
+fn the_answer_of_the_file_dialog_is_ignored_when_the_field_was_locked_meanwhile(
+    cx: &mut TestAppContext,
+) {
     let path = std::env::temp_dir().join(format!("grid-gpui-photo-{}.png", std::process::id()));
 
     std::fs::write(&path, [0_u8; 8]).expect("temp file");

@@ -1,6 +1,6 @@
 use gpui::{
-    Context, IntoElement, Modifiers, Render, ScrollDelta, ScrollEvent, TestAppContext,
-    TouchPhase, VisualTestContext, Window, div, point, prelude::*, px,
+    Context, IntoElement, Modifiers, Render, ScrollDelta, ScrollEvent, TestAppContext, TouchPhase,
+    VisualTestContext, Window, div, point, prelude::*, px,
 };
 use grid_gpui::{
     Appearance, ChatEntry, ChatThread, ChatThreadEmpty, ChatThreadFooter, Density, Theme,
@@ -31,7 +31,10 @@ impl Render for View {
 
                 let lines = 1 + row.index % 4;
 
-                div().h(px(20.0 * lines as f32)).child("message").into_any_element()
+                div()
+                    .h(px(20.0 * lines as f32))
+                    .child("message")
+                    .into_any_element()
             });
 
         div().w(px(500.0)).child(if self.footer {
@@ -62,7 +65,11 @@ fn messages(count: usize) -> Rc<[ChatEntry]> {
 fn open(
     cx: &mut TestAppContext,
     count: usize,
-) -> (Rc<RefCell<BTreeSet<usize>>>, gpui::Entity<View>, &mut VisualTestContext) {
+) -> (
+    Rc<RefCell<BTreeSet<usize>>>,
+    gpui::Entity<View>,
+    &mut VisualTestContext,
+) {
     cx.update(|cx| {
         grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
     });
@@ -119,12 +126,18 @@ fn a_new_message_keeps_the_thread_at_the_end_until_the_reader_scrolls_up(cx: &mu
         cx.notify();
     });
     settle(cx);
-    assert!(built.borrow().contains(&200), "pinned: the new message is built");
+    assert!(
+        built.borrow().contains(&200),
+        "pinned: the new message is built"
+    );
 
     scroll(cx, 600.0);
     built.borrow_mut().clear();
     settle(cx);
-    assert!(!built.borrow().contains(&200), "scrolled up: the end is out of view");
+    assert!(
+        !built.borrow().contains(&200),
+        "scrolled up: the end is out of view"
+    );
 
     view.update(cx, |view, cx| {
         view.messages = messages(202);
@@ -149,7 +162,10 @@ fn the_footer_scrolls_with_the_messages_and_still_shows_when_there_are_none(
         cx.notify();
     });
     settle(cx);
-    assert!(view.read_with(cx, |view, _| view.footer_calls.get()) > 0, "empty thread");
+    assert!(
+        view.read_with(cx, |view, _| view.footer_calls.get()) > 0,
+        "empty thread"
+    );
 
     view.update(cx, |view, cx| {
         view.footer_calls.set(0);
@@ -157,7 +173,10 @@ fn the_footer_scrolls_with_the_messages_and_still_shows_when_there_are_none(
         cx.notify();
     });
     settle(cx);
-    assert!(view.read_with(cx, |view, _| view.footer_calls.get()) > 0, "thread with messages");
+    assert!(
+        view.read_with(cx, |view, _| view.footer_calls.get()) > 0,
+        "thread with messages"
+    );
 }
 
 #[gpui::test]
@@ -171,7 +190,10 @@ fn a_message_of_your_own_brings_the_reader_back_to_the_end(cx: &mut TestAppConte
     });
     built.borrow_mut().clear();
     settle(cx);
-    assert!(built.borrow().contains(&206), "message 206 is own: the end is in view");
+    assert!(
+        built.borrow().contains(&206),
+        "message 206 is own: the end is in view"
+    );
 }
 
 #[gpui::test]

@@ -34,7 +34,9 @@ pub fn find(text: &str, query: &str) -> Option<Range<usize>> {
 
     let letters: Vec<(usize, char)> = text.char_indices().collect();
     let folded: Vec<char> = fold(text).chars().collect();
-    let start = folded.windows(needle.len()).position(|window| window == needle)?;
+    let start = folded
+        .windows(needle.len())
+        .position(|window| window == needle)?;
     let begin = letters.get(start)?.0;
     let end = letters
         .get(start + needle.len())

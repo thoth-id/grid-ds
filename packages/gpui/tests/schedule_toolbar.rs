@@ -12,7 +12,11 @@ struct View {
 }
 
 fn day(day: u8) -> Date {
-    Date { year: 2026, month: 12, day }
+    Date {
+        year: 2026,
+        month: 12,
+        day,
+    }
 }
 
 impl Render for View {
@@ -51,7 +55,10 @@ fn open(view: ScheduleView, cx: &mut TestAppContext) -> (Entity<View>, &mut Visu
         grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
     });
 
-    let (state, cx) = cx.add_window_view(move |_, _| View { date: day(16), view });
+    let (state, cx) = cx.add_window_view(move |_, _| View {
+        date: day(16),
+        view,
+    });
 
     settle(cx);
     cx.update(|window, _| window.activate_window());
@@ -109,7 +116,14 @@ fn previous_moves_by_the_unit_of_the_view_and_next_moves_back(cx: &mut TestAppCo
         (ScheduleView::Day, day(15)),
         (ScheduleView::Week, day(9)),
         (ScheduleView::Agenda, day(2)),
-        (ScheduleView::Month, Date { year: 2026, month: 11, day: 16 }),
+        (
+            ScheduleView::Month,
+            Date {
+                year: 2026,
+                month: 11,
+                day: 16,
+            },
+        ),
     ] {
         let (state, cx) = open(view, cx);
 
@@ -132,5 +146,8 @@ fn the_view_switch_reports_the_chosen_view(cx: &mut TestAppContext) {
     tab(cx);
     press(cx, "right");
 
-    assert_eq!(state.read_with(cx, |state, _| state.view), ScheduleView::Month);
+    assert_eq!(
+        state.read_with(cx, |state, _| state.view),
+        ScheduleView::Month
+    );
 }

@@ -22,13 +22,13 @@ fn command(log: &Log) -> Command {
         CommandGroup::new("Pages").items([
             CommandItem::new("Dashboard").on_select(pick("dashboard")),
             CommandItem::new("Projects").on_select(pick("projects")),
-            CommandItem::new("Reports").disabled(true).on_select(pick("reports")),
+            CommandItem::new("Reports")
+                .disabled(true)
+                .on_select(pick("reports")),
         ]),
-        CommandGroup::new("Actions").items([
-            CommandItem::new("Configurações")
-                .keywords("preferences")
-                .on_select(pick("settings")),
-        ]),
+        CommandGroup::new("Actions").items([CommandItem::new("Configurações")
+            .keywords("preferences")
+            .on_select(pick("settings"))]),
     ])
 }
 
@@ -49,9 +49,11 @@ struct Palette {
 
 impl Render for Palette {
     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-        div()
-            .size_full()
-            .child(CommandDialog::new("palette", command(&self.log)).handle(&self.handle).hotkey("k"))
+        div().size_full().child(
+            CommandDialog::new("palette", command(&self.log))
+                .handle(&self.handle)
+                .hotkey("k"),
+        )
     }
 }
 
@@ -126,7 +128,10 @@ fn tab_and_shift_tab_move_the_highlight_and_focus_stays_in_the_search(cx: &mut T
     type_text(cx, "dash");
     press(cx, "enter");
 
-    assert_eq!(*log.borrow(), ["projects", "dashboard", "settings", "dashboard"]);
+    assert_eq!(
+        *log.borrow(),
+        ["projects", "dashboard", "settings", "dashboard"]
+    );
 }
 
 #[gpui::test]

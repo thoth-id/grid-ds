@@ -13,11 +13,7 @@ pub struct IconButton {
 
 impl IconButton {
     /// `label` is the accessible name, such as "Add".
-    pub fn new(
-        id: impl Into<ElementId>,
-        label: impl Into<SharedString>,
-        icon: IconName,
-    ) -> Self {
+    pub fn new(id: impl Into<ElementId>, label: impl Into<SharedString>, icon: IconName) -> Self {
         Self {
             button: Button::new(id, label).icon(icon).icon_only(true),
         }

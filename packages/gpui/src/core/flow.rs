@@ -51,6 +51,7 @@ pub fn trace_through(edges: &[(&str, &str)], node: &str) -> Trace {
 
     path.edges.extend(down.edges);
     path.nodes.extend(down.nodes);
+
     path
 }
 
@@ -72,14 +73,22 @@ pub fn sample(curve: [(f32, f32); 4], steps: usize) -> Vec<(f32, f32)> {
             let u = 1.0 - t;
             let (a, b, c, d) = (u * u * u, 3.0 * u * u * t, 3.0 * u * t * t, t * t * t);
 
-            (a * x0 + b * x1 + c * x2 + d * x3, a * y0 + b * y1 + c * y2 + d * y3)
+            (
+                a * x0 + b * x1 + c * x2 + d * x3,
+                a * y0 + b * y1 + c * y2 + d * y3,
+            )
         })
         .collect()
 }
 
 /// The pieces of a line that a dash of `length` every `period` leaves, moved `offset` along it.
 /// It is how a moving dash is drawn on a solid edge.
-pub fn marching(points: &[(f32, f32)], period: f32, length: f32, offset: f32) -> Vec<Vec<(f32, f32)>> {
+pub fn marching(
+    points: &[(f32, f32)],
+    period: f32,
+    length: f32,
+    offset: f32,
+) -> Vec<Vec<(f32, f32)>> {
     let mut at = vec![0.0];
 
     for pair in points.windows(2) {
@@ -90,9 +99,15 @@ pub fn marching(points: &[(f32, f32)], period: f32, length: f32, offset: f32) ->
 
     let total = at[at.len() - 1];
     let point = |distance: f32| {
-        let index = at.partition_point(|&reach| reach < distance).clamp(1, points.len() - 1);
+        let index = at
+            .partition_point(|&reach| reach < distance)
+            .clamp(1, points.len() - 1);
         let span = at[index] - at[index - 1];
-        let t = if span > 0.0 { (distance - at[index - 1]) / span } else { 0.0 };
+        let t = if span > 0.0 {
+            (distance - at[index - 1]) / span
+        } else {
+            0.0
+        };
         let (from, to) = (points[index - 1], points[index]);
 
         (from.0 + (to.0 - from.0) * t, from.1 + (to.1 - from.1) * t)
@@ -104,7 +119,11 @@ pub fn marching(points: &[(f32, f32)], period: f32, length: f32, offset: f32) ->
         let end = (start + length).min(total);
         let mut piece = vec![point(start)];
 
-        piece.extend((0..points.len()).filter(|&index| at[index] > start && at[index] < end).map(|index| points[index]));
+        piece.extend(
+            (0..points.len())
+                .filter(|&index| at[index] > start && at[index] < end)
+                .map(|index| points[index]),
+        );
         piece.push(point(end));
         pieces.push(piece);
         start += period;
@@ -180,6 +199,7 @@ mod tests {
         let mut list: Vec<&str> = nodes.iter().map(String::as_str).collect();
 
         list.sort();
+
         list
     }
 
@@ -216,7 +236,10 @@ mod tests {
     fn a_curve_leaves_and_arrives_horizontally() {
         let points = curve(100.0, 10.0, 300.0, 90.0);
 
-        assert_eq!(points, [(100.0, 10.0), (200.0, 10.0), (200.0, 90.0), (300.0, 90.0)]);
+        assert_eq!(
+            points,
+            [(100.0, 10.0), (200.0, 10.0), (200.0, 90.0), (300.0, 90.0)]
+        );
         assert_eq!(curve(0.0, 0.0, 10.0, 5.0)[1], (24.0, 0.0));
     }
 
@@ -284,11 +307,17 @@ mod tests {
             neighbour("right", 0, 1, &columns, center, |_, other| other == "e"),
             Some((2, 2))
         );
-        assert_eq!(neighbour("right", 2, 0, &columns, center, |_, _| false), None);
+        assert_eq!(
+            neighbour("right", 2, 0, &columns, center, |_, _| false),
+            None
+        );
         assert_eq!(
             neighbour("left", 2, 2, &columns, center, |_, _| false),
             Some((0, 1))
         );
-        assert_eq!(neighbour("left", 0, 0, &columns, center, |_, _| false), None);
+        assert_eq!(
+            neighbour("left", 0, 0, &columns, center, |_, _| false),
+            None
+        );
     }
 }

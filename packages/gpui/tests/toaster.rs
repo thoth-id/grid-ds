@@ -61,7 +61,12 @@ fn a_persistent_toast_stays_until_it_is_dismissed(cx: &mut TestAppContext) {
     let cx = start(cx);
     let closed = Rc::new(Cell::new(0));
 
-    let id = cx.update(|_, cx| toast(cx, Toast::new("Saved").persistent().on_close(counted(&closed))));
+    let id = cx.update(|_, cx| {
+        toast(
+            cx,
+            Toast::new("Saved").persistent().on_close(counted(&closed)),
+        )
+    });
     cx.executor().advance_clock(Duration::from_secs(60));
     settle(cx);
     assert_eq!(closed.get(), 0);
@@ -80,7 +85,10 @@ fn a_fourth_toast_pushes_the_oldest_out(cx: &mut TestAppContext) {
 
     cx.update(|_, cx| {
         for title in ["One", "Two", "Three"] {
-            toast(cx, Toast::new(title).persistent().on_close(counted(&closed)));
+            toast(
+                cx,
+                Toast::new(title).persistent().on_close(counted(&closed)),
+            );
         }
     });
     assert_eq!(closed.get(), 0);

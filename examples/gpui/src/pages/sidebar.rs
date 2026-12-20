@@ -43,6 +43,7 @@ impl Page {
         let mut title = self.active.to_string();
 
         title[..1].make_ascii_uppercase();
+
         title.into()
     }
 }

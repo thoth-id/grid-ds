@@ -3,9 +3,7 @@ use gpui::{
     VisualTestContext, Window, div, prelude::*,
 };
 use gpui_base::Root;
-use grid_gpui::{
-    ActionSheet, Appearance, BottomSheet, Density, OpenHandle, SheetAction, Theme,
-};
+use grid_gpui::{ActionSheet, Appearance, BottomSheet, Density, OpenHandle, SheetAction, Theme};
 use std::cell::Cell;
 use std::rc::Rc;
 

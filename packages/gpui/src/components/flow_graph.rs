@@ -1,7 +1,7 @@
 use super::draw::Pen;
 use super::icon::Icon;
 use super::pointer::{memo, shows_focus};
-use crate::core::flow::{marching, neighbour, sample, curve, trace_through};
+use crate::core::flow::{curve, marching, neighbour, sample, trace_through};
 use crate::icon_name::IconName;
 use crate::roving::Roving;
 use crate::shared::focus_ring;
@@ -287,7 +287,10 @@ impl FlowGraph {
     }
 
     /// Gets the id of the card to select, or `None` to clear the selection.
-    pub fn on_select(mut self, handler: impl Fn(Option<&str>, &mut Window, &mut App) + 'static) -> Self {
+    pub fn on_select(
+        mut self,
+        handler: impl Fn(Option<&str>, &mut Window, &mut App) + 'static,
+    ) -> Self {
         self.on_select = Some(Rc::new(handler));
         self
     }
@@ -374,7 +377,8 @@ impl RenderOnce for FlowGraph {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let theme = cx.theme();
         let (colors, density) = (theme.colors.clone(), theme.density);
-        let centers = memo::<HashMap<String, Bounds<Pixels>>>((self.id.clone(), "bounds"), window, cx);
+        let centers =
+            memo::<HashMap<String, Bounds<Pixels>>>((self.id.clone(), "bounds"), window, cx);
         let current = memo::<Option<SharedString>>((self.id.clone(), "current"), window, cx);
         let clicked = memo::<bool>((self.id.clone(), "clicked"), window, cx);
         let started = memo::<Option<Instant>>((self.id.clone(), "started"), window, cx);
@@ -383,7 +387,12 @@ impl RenderOnce for FlowGraph {
         let by_column: Vec<Vec<&FlowNode>> = self
             .columns
             .iter()
-            .map(|column| self.nodes.iter().filter(|node| node.column == column.id).collect())
+            .map(|column| {
+                self.nodes
+                    .iter()
+                    .filter(|node| node.column == column.id)
+                    .collect()
+            })
             .collect();
         let ids: Vec<Vec<String>> = by_column
             .iter()
@@ -396,7 +405,10 @@ impl RenderOnce for FlowGraph {
             .iter()
             .map(|edge| (edge.from.to_string(), edge.to.to_string()))
             .collect();
-        let refs: Vec<(&str, &str)> = pairs.iter().map(|(from, to)| (from.as_str(), to.as_str())).collect();
+        let refs: Vec<(&str, &str)> = pairs
+            .iter()
+            .map(|(from, to)| (from.as_str(), to.as_str()))
+            .collect();
         let selected = self.selected.clone().filter(|id| position(id).is_some());
         let path = selected.as_ref().map(|id| trace_through(&refs, id));
         let stop = current
@@ -404,14 +416,21 @@ impl RenderOnce for FlowGraph {
             .as_ref()
             .and_then(position)
             .or_else(|| selected.as_ref().and_then(position));
-        let roving = Roving::new((self.id.clone(), "focus"), vec![true; flat.len()], stop, window, cx);
+        let roving = Roving::new(
+            (self.id.clone(), "focus"),
+            vec![true; flat.len()],
+            stop,
+            window,
+            cx,
+        );
         let handles: Vec<FocusHandle> = (0..flat.len()).map(|index| roving.handle(index)).collect();
         let on_select = self.on_select.clone();
 
         let on_key = {
             let (handles, ids, centers, pairs) =
                 (handles.clone(), ids.clone(), centers.clone(), pairs.clone());
-            let (current, on_select, selected) = (current.clone(), on_select.clone(), selected.clone());
+            let (current, on_select, selected) =
+                (current.clone(), on_select.clone(), selected.clone());
             let flat_ids: Vec<SharedString> = flat.iter().map(|node| node.id.clone()).collect();
 
             move |event: &gpui::KeyDownEvent, window: &mut Window, cx: &mut App| {
@@ -430,7 +449,8 @@ impl RenderOnce for FlowGraph {
                     return;
                 }
 
-                let Some(index) = handles.iter().position(|handle| handle.is_focused(window)) else {
+                let Some(index) = handles.iter().position(|handle| handle.is_focused(window))
+                else {
                     return;
                 };
                 let Some(target) = key_to_target(key, index, &ids, &centers, &pairs) else {
@@ -449,7 +469,9 @@ impl RenderOnce for FlowGraph {
             .iter()
             .enumerate()
             .map(|(index, edge)| {
-                let is_dim = path.as_ref().is_some_and(|path| !path.edges.contains(&index));
+                let is_dim = path
+                    .as_ref()
+                    .is_some_and(|path| !path.edges.contains(&index));
                 let color = tone_color(edge.tone, &colors);
 
                 Line {
@@ -476,7 +498,9 @@ impl RenderOnce for FlowGraph {
                 };
 
                 for line in &lines {
-                    let (Some(from), Some(to)) = (nodes.get(line.from.as_ref()), nodes.get(line.to.as_ref())) else {
+                    let (Some(from), Some(to)) =
+                        (nodes.get(line.from.as_ref()), nodes.get(line.to.as_ref()))
+                    else {
                         continue;
                     };
                     let local = |value: Pixels, origin: Pixels| f32::from(value - origin);
@@ -509,11 +533,7 @@ impl RenderOnce for FlowGraph {
         .left_0()
         .size_full();
 
-        let mut columns = div()
-            .relative()
-            .flex()
-            .justify_between()
-            .gap(px(40.0));
+        let mut columns = div().relative().flex().justify_between().gap(px(40.0));
 
         for (index, column) in self.columns.iter().enumerate() {
             let mut body = div()
@@ -521,13 +541,17 @@ impl RenderOnce for FlowGraph {
                 .flex_1()
                 .flex_col()
                 .gap(tokens::SPACE_2)
-                .when(column.align == FlowAlign::Center, |body| body.justify_center());
+                .when(column.align == FlowAlign::Center, |body| {
+                    body.justify_center()
+                });
 
             for node in &by_column[index] {
                 let flat_index = position(&node.id).unwrap_or(0);
                 let focus = handles[flat_index].clone();
                 let is_on = selected.as_ref() == Some(&node.id);
-                let is_dim = path.as_ref().is_some_and(|path| !path.nodes.contains(node.id.as_ref()));
+                let is_dim = path
+                    .as_ref()
+                    .is_some_and(|path| !path.nodes.contains(node.id.as_ref()));
                 let has_ring = shows_focus(&focus, true, window, cx);
                 let feeders: Vec<&str> = self
                     .edges
@@ -645,7 +669,11 @@ impl RenderOnce for FlowGraph {
                                         .overflow_hidden()
                                         .text_ellipsis()
                                         .whitespace_nowrap()
-                                        .text_color(if node.tone == FlowTone::Muted { muted } else { ink })
+                                        .text_color(if node.tone == FlowTone::Muted {
+                                            muted
+                                        } else {
+                                            ink
+                                        })
                                         .text_size(px(13.0))
                                         .line_height(px(18.0))
                                         .font_weight(FontWeight::MEDIUM)
@@ -695,8 +723,8 @@ impl RenderOnce for FlowGraph {
             );
         }
 
-        let min_width = self.columns.len() as f32 * 160.0
-            + self.columns.len().saturating_sub(1) as f32 * 40.0;
+        let min_width =
+            self.columns.len() as f32 * 160.0 + self.columns.len().saturating_sub(1) as f32 * 40.0;
         let (empty_current, empty_handler) = (current.clone(), on_select.clone());
         let inner = div()
             .id((self.id.clone(), "inner"))
@@ -717,7 +745,8 @@ impl RenderOnce for FlowGraph {
             })
             .child(edge_layer)
             .child(columns);
-        let has_header = self.title.is_some() || self.description.is_some() || self.actions.is_some();
+        let has_header =
+            self.title.is_some() || self.description.is_some() || self.actions.is_some();
         let label = self
             .title
             .clone()
@@ -793,7 +822,8 @@ impl RenderOnce for FlowGraph {
                         .text_size(px(12.0))
                         .line_height(px(16.0))
                         .children(self.legend.iter().map(|item| {
-                            let (color, pattern) = (tone_color(item.tone, &colors), item.style.pattern());
+                            let (color, pattern) =
+                                (tone_color(item.tone, &colors), item.style.pattern());
 
                             div()
                                 .flex()
@@ -803,8 +833,12 @@ impl RenderOnce for FlowGraph {
                                     canvas(
                                         |_, _, _| {},
                                         move |bounds, _, window, cx| {
-                                            Pen::new(bounds, window, cx)
-                                                .pattern(&[(0.0, 4.0), (28.0, 4.0)], 1.5, color, pattern);
+                                            Pen::new(bounds, window, cx).pattern(
+                                                &[(0.0, 4.0), (28.0, 4.0)],
+                                                1.5,
+                                                color,
+                                                pattern,
+                                            );
                                         },
                                     )
                                     .flex_none()

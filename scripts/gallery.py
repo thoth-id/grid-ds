@@ -152,12 +152,19 @@ def gpui_rs(rows):
 
     def entry(n, page, support):
         shown = f'Some("{page}")' if page else 'None'
-        return (f'            Entry {{ label: "{n}", page: {shown}, react: Support::{level(support, "react").capitalize()}, '
-                f'gpui: Support::{level(support, "gpui").capitalize()}, react_note: {rust(note(support, "react"))}, '
-                f'gpui_note: {rust(note(support, "gpui"))} }},\n')
+        fields = (f'label: "{n}"', f'page: {shown}', f'react: Support::{level(support, "react").capitalize()}',
+                  f'gpui: Support::{level(support, "gpui").capitalize()}', f'react_note: {rust(note(support, "react"))}',
+                  f'gpui_note: {rust(note(support, "gpui"))}')
+        return '            Entry {\n' + ''.join(f'                {field},\n' for field in fields) + '            },\n'
 
-    body = ''.join(f'    Group {{\n        name: "{g}",\n        entries: &[\n' + ''.join(entry(*e) for e in items) + '        ],\n    },\n'
-                   for g, items in groups.items())
+    def group(g, items):
+        if len(items) == 1:
+            lines = entry(*items[0]).splitlines(keepends=True)
+            inner = ''.join(line[4:] for line in lines)
+            return f'    Group {{\n        name: "{g}",\n        entries: &[{inner.lstrip()}'.rstrip('\n').rstrip(',') + '],\n    },\n'
+        return f'    Group {{\n        name: "{g}",\n        entries: &[\n' + ''.join(entry(*e) for e in items) + '        ],\n    },\n'
+
+    body = ''.join(group(g, items) for g, items in groups.items())
     return (f'// {HEADER}#[derive(Clone, Copy, PartialEq, Eq)]\npub enum Support {{\n    Full,\n    #[allow(dead_code)]\n    Partial,\n    Missing,\n}}\n\n'
             f'pub struct Entry {{\n    pub label: &\'static str,\n    /// None when the component is missing in GPUI.\n    pub page: Option<&\'static str>,\n'
             f'    pub react: Support,\n    pub gpui: Support,\n    pub react_note: &\'static str,\n    pub gpui_note: &\'static str,\n}}\n\n'

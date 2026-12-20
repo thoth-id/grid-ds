@@ -2,8 +2,8 @@ use super::open::{Delay, OpenProps, open_api};
 use super::popover::Align;
 use super::popup::Popup;
 use gpui::{
-    AnyElement, App, ElementId, IntoElement, ParentElement, Pixels, RenderOnce, Role,
-    SharedString, Window, prelude::*, px,
+    AnyElement, App, ElementId, IntoElement, ParentElement, Pixels, RenderOnce, Role, SharedString,
+    Window, prelude::*, px,
 };
 use gpui_base::{Align as Spot, Placement};
 use std::time::Duration;
@@ -174,11 +174,17 @@ impl RenderOnce for Anchor {
                 }
             });
         let popup = if hover_mode {
-            popup.track_focus(&focus).on_hover(move |hovered, window, cx| {
-                let delay = if *hovered { Duration::ZERO } else { CLOSE_DELAY };
+            popup
+                .track_focus(&focus)
+                .on_hover(move |hovered, window, cx| {
+                    let delay = if *hovered {
+                        Duration::ZERO
+                    } else {
+                        CLOSE_DELAY
+                    };
 
-                hover.set_after(*hovered, delay, &hover_pending, window, cx);
-            })
+                    hover.set_after(*hovered, delay, &hover_pending, window, cx);
+                })
         } else {
             popup
                 .capture_any_mouse_down(move |_, _, cx| note.note_press(cx))
@@ -197,7 +203,11 @@ impl RenderOnce for Anchor {
             return popup.content(
                 panel
                     .on_hover(move |hovered, window, cx| {
-                        let delay = if *hovered { Duration::ZERO } else { CLOSE_DELAY };
+                        let delay = if *hovered {
+                            Duration::ZERO
+                        } else {
+                            CLOSE_DELAY
+                        };
 
                         keep.set_after(*hovered, delay, &pending, window, cx);
                     })

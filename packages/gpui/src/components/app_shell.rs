@@ -11,8 +11,8 @@ use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    AnyElement, App, ElementId, IntoElement, ParentElement, Pixels, RenderOnce, Role,
-    ScrollHandle, SharedString, Window, div, prelude::*, px,
+    AnyElement, App, ElementId, IntoElement, ParentElement, Pixels, RenderOnce, Role, ScrollHandle,
+    SharedString, Window, div, prelude::*, px,
 };
 use gpui_base::ScrollbarAxis;
 
@@ -255,11 +255,15 @@ impl RenderOnce for AppShell {
             .read(cx)
             .clone();
         let aside_scroll = window
-            .use_keyed_state((self.id.clone(), "aside-scroll"), cx, |_, _| ScrollHandle::new())
+            .use_keyed_state((self.id.clone(), "aside-scroll"), cx, |_, _| {
+                ScrollHandle::new()
+            })
             .read(cx)
             .clone();
         let menu = window
-            .use_keyed_state((self.id.clone(), "menu"), cx, |_, cx| crate::OpenHandle::new(cx))
+            .use_keyed_state((self.id.clone(), "menu"), cx, |_, cx| {
+                crate::OpenHandle::new(cx)
+            })
             .read(cx)
             .clone();
 
@@ -270,7 +274,9 @@ impl RenderOnce for AppShell {
         let theme = cx.theme();
         let colors = &theme.colors;
         let skip_text = cx.text(Text::AppShellSkip);
-        let menu_title = self.menu_title.unwrap_or_else(|| cx.text(Text::AppShellMenu));
+        let menu_title = self
+            .menu_title
+            .unwrap_or_else(|| cx.text(Text::AppShellMenu));
         let aside_label = self
             .aside
             .as_ref()
@@ -356,20 +362,35 @@ impl RenderOnce for AppShell {
             .items_center()
             .gap(tokens::SPACE_3)
             .h(head_height)
-            .px(if is_narrow { tokens::SPACE_4 } else { tokens::SPACE_6 })
+            .px(if is_narrow {
+                tokens::SPACE_4
+            } else {
+                tokens::SPACE_6
+            })
             .border_b_1()
             .border_color(colors.line)
             .children(bar_button)
-            .children(crumbs.map(|crumbs| div().flex().flex_1().flex_basis(px(0.0)).min_w_0().child(crumbs)))
+            .children(crumbs.map(|crumbs| {
+                div()
+                    .flex()
+                    .flex_1()
+                    .flex_basis(px(0.0))
+                    .min_w_0()
+                    .child(crumbs)
+            }))
             .when(!self.search.is_empty(), |bar| {
                 bar.child(
-                div()
-                    .min_w_0()
-                    .when(is_narrow, |search| search.flex_1())
-                    .when(!is_narrow, |search| {
-                        search.flex_shrink_1().w(px(360.0)).min_w(px(160.0)).ml_auto()
-                    })
-                    .children(self.search),
+                    div()
+                        .min_w_0()
+                        .when(is_narrow, |search| search.flex_1())
+                        .when(!is_narrow, |search| {
+                            search
+                                .flex_shrink_1()
+                                .w(px(360.0))
+                                .min_w(px(160.0))
+                                .ml_auto()
+                        })
+                        .children(self.search),
                 )
             })
             .child(
@@ -414,9 +435,7 @@ impl RenderOnce for AppShell {
                         .overflow_y_scroll()
                         .track_scroll(&content_scroll)
                         .child(page)
-                        .children(aside.map(|aside| {
-                            aside.border_t_1().border_color(colors.line)
-                        })),
+                        .children(aside.map(|aside| aside.border_t_1().border_color(colors.line))),
                 )
                 .child(content_bar)
         } else {
@@ -425,15 +444,20 @@ impl RenderOnce for AppShell {
                 .flex_1()
                 .min_h_0()
                 .child(
-                    div().relative().flex_1().min_w_0().min_h_0().child(
-                        div()
-                            .id((self.id.clone(), "content"))
-                            .size_full()
-                            .overflow_y_scroll()
-                            .track_scroll(&content_scroll)
-                            .child(page),
-                    )
-                    .child(content_bar),
+                    div()
+                        .relative()
+                        .flex_1()
+                        .min_w_0()
+                        .min_h_0()
+                        .child(
+                            div()
+                                .id((self.id.clone(), "content"))
+                                .size_full()
+                                .overflow_y_scroll()
+                                .track_scroll(&content_scroll)
+                                .child(page),
+                        )
+                        .child(content_bar),
                 )
                 .children(aside.map(|aside| {
                     div()
@@ -475,9 +499,7 @@ impl RenderOnce for AppShell {
                     .min_w_0()
                     .child(bar)
                     .child(body)
-                    .when(is_narrow && has_tabs, |main| {
-                        main.children(self.tab_bar)
-                    }),
+                    .when(is_narrow && has_tabs, |main| main.children(self.tab_bar)),
             )
             .child(skip)
     }

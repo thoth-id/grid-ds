@@ -3,7 +3,7 @@ use gpui::{
     Modifiers, Render, SharedString, TestAppContext, VisualTestContext, Window, div, point,
     prelude::*, px,
 };
-use grid_gpui::{Appearance, Density, IconName, TileItem, TilePicker, Theme};
+use grid_gpui::{Appearance, Density, IconName, Theme, TileItem, TilePicker};
 
 struct Form {
     after: FocusHandle,
@@ -78,7 +78,9 @@ fn press(cx: &mut VisualTestContext, key: &'static str) {
 }
 
 fn value(form: &gpui::Entity<Form>, cx: &mut VisualTestContext) -> Vec<String> {
-    form.read_with(cx, |form, _| form.value.iter().map(ToString::to_string).collect())
+    form.read_with(cx, |form, _| {
+        form.value.iter().map(ToString::to_string).collect()
+    })
 }
 
 fn settle(cx: &mut VisualTestContext) {
@@ -110,7 +112,11 @@ fn arrows_move_over_the_grid_and_choose(cx: &mut TestAppContext) {
 
     settle(cx);
     press(cx, "down");
-    assert_eq!(value(&form, cx), ["d"], "the tile below is disabled, so the nearest one is next");
+    assert_eq!(
+        value(&form, cx),
+        ["d"],
+        "the tile below is disabled, so the nearest one is next"
+    );
 
     settle(cx);
     press(cx, "home");
@@ -132,7 +138,11 @@ fn the_picker_is_one_tab_stop(cx: &mut TestAppContext) {
 
     cx.update(|window, cx| window.focus_next(cx));
     press(cx, "left");
-    assert_eq!(value(&form, cx), ["b"], "entered on the chosen tile, left skips the disabled one");
+    assert_eq!(
+        value(&form, cx),
+        ["b"],
+        "entered on the chosen tile, left skips the disabled one"
+    );
 
     settle(cx);
     cx.update(|window, cx| {
@@ -157,5 +167,9 @@ fn multiple_tiles_toggle_and_arrows_only_move(cx: &mut TestAppContext) {
     assert_eq!(value(&form, cx), ["b"], "moving does not change the choice");
 
     press(cx, "space");
-    assert_eq!(value(&form, cx), ["b", "d"], "space chooses the tile that took focus");
+    assert_eq!(
+        value(&form, cx),
+        ["b", "d"],
+        "space chooses the tile that took focus"
+    );
 }

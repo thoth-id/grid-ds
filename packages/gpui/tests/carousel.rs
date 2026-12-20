@@ -13,7 +13,9 @@ struct View {
 
 impl Render for View {
     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-        let mut carousel = Carousel::new("plans").label("Plans").slide_width(relative(0.5));
+        let mut carousel = Carousel::new("plans")
+            .label("Plans")
+            .slide_width(relative(0.5));
 
         for index in 0..4 {
             let clicked = self.clicked.clone();
@@ -30,7 +32,10 @@ impl Render for View {
     }
 }
 
-fn open(cx: &mut TestAppContext, reduced_motion: bool) -> (Rc<Cell<usize>>, &mut VisualTestContext) {
+fn open(
+    cx: &mut TestAppContext,
+    reduced_motion: bool,
+) -> (Rc<Cell<usize>>, &mut VisualTestContext) {
     cx.update(|cx| {
         grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
         cx.set_reduce_motion(reduced_motion);
@@ -41,6 +46,7 @@ fn open(cx: &mut TestAppContext, reduced_motion: bool) -> (Rc<Cell<usize>>, &mut
     let (_, cx) = cx.add_window_view(move |_, _| View { clicked: shared });
 
     settle(cx);
+
     (clicked, cx)
 }
 
@@ -71,6 +77,7 @@ fn press(cx: &mut VisualTestContext, key: &'static str) {
 fn slide_under_the_pointer(clicked: &Rc<Cell<usize>>, cx: &mut VisualTestContext) -> usize {
     clicked.set(99);
     cx.simulate_click(point(px(20.0), px(40.0)), Modifiers::default());
+
     clicked.get()
 }
 
@@ -86,7 +93,11 @@ fn click(cx: &mut VisualTestContext, at: (f32, f32)) {
 fn the_arrow_keys_move_one_slide_and_stop_at_the_ends(cx: &mut TestAppContext) {
     let (clicked, cx) = open(cx, true);
 
-    assert_eq!(slide_under_the_pointer(&clicked, cx), 0, "a click on the track focuses it");
+    assert_eq!(
+        slide_under_the_pointer(&clicked, cx),
+        0,
+        "a click on the track focuses it"
+    );
 
     press(cx, "right");
     assert_eq!(slide_under_the_pointer(&clicked, cx), 1);
@@ -94,7 +105,11 @@ fn the_arrow_keys_move_one_slide_and_stop_at_the_ends(cx: &mut TestAppContext) {
     press(cx, "right");
     press(cx, "right");
     press(cx, "right");
-    assert_eq!(slide_under_the_pointer(&clicked, cx), 2, "the last two slides fill the track");
+    assert_eq!(
+        slide_under_the_pointer(&clicked, cx),
+        2,
+        "the last two slides fill the track"
+    );
 
     press(cx, "left");
     press(cx, "left");
@@ -117,9 +132,17 @@ fn the_buttons_move_the_track(cx: &mut TestAppContext) {
 fn a_step_glides_to_the_next_slide_unless_motion_is_reduced(cx: &mut TestAppContext) {
     let (clicked, cx) = open(cx, false);
 
-    assert_eq!(slide_under_the_pointer(&clicked, cx), 0, "a click on the track focuses it");
+    assert_eq!(
+        slide_under_the_pointer(&clicked, cx),
+        0,
+        "a click on the track focuses it"
+    );
     press(cx, "right");
-    assert_eq!(slide_under_the_pointer(&clicked, cx), 0, "it has not jumped");
+    assert_eq!(
+        slide_under_the_pointer(&clicked, cx),
+        0,
+        "it has not jumped"
+    );
 
     std::thread::sleep(Duration::from_millis(100));
     frame(cx);
@@ -127,11 +150,19 @@ fn a_step_glides_to_the_next_slide_unless_motion_is_reduced(cx: &mut TestAppCont
 
     std::thread::sleep(Duration::from_millis(300));
     frame(cx);
-    assert_eq!(slide_under_the_pointer(&clicked, cx), 1, "it ends on the next slide");
+    assert_eq!(
+        slide_under_the_pointer(&clicked, cx),
+        1,
+        "it ends on the next slide"
+    );
 
     press(cx, "right");
     press(cx, "right");
     std::thread::sleep(Duration::from_millis(350));
     frame(cx);
-    assert_eq!(slide_under_the_pointer(&clicked, cx), 2, "steps during a glide add up");
+    assert_eq!(
+        slide_under_the_pointer(&clicked, cx),
+        2,
+        "steps during a glide add up"
+    );
 }

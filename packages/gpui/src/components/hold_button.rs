@@ -10,8 +10,7 @@ use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
     App, CursorStyle, ElementId, FocusHandle, FontWeight, IntoElement, MouseButton, RenderOnce,
-    Role, SharedString, Subscription, Window, accesskit, div, prelude::*, px,
-    transparent_black,
+    Role, SharedString, Subscription, Window, accesskit, div, prelude::*, px, transparent_black,
 };
 use gpui_base::A11yDisabledExt;
 use std::cell::RefCell;
@@ -158,12 +157,11 @@ impl Rules {
     }
 
     fn end(&self, is_cancel: bool, window: &mut Window, cx: &mut App) {
-        let end = self.press.borrow_mut().hold.end(
-            is_cancel,
-            self.now(),
-            self.threshold,
-            self.delay,
-        );
+        let end =
+            self.press
+                .borrow_mut()
+                .hold
+                .end(is_cancel, self.now(), self.threshold, self.delay);
 
         match end {
             HoldEnd::Nothing => {}
@@ -269,19 +267,26 @@ impl RenderOnce for HoldButton {
             Size::Lg => (tokens::CONTROL_LG, px(16.0), density.text_size()),
         };
         let is_enabled = !self.disabled;
-        let shows_focus = is_enabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
+        let shows_focus =
+            is_enabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
         let danger = self.tone == ActionTone::Danger;
         let (hover, active) = (colors.surface_hover, colors.surface_pressed);
         let (background, border, text) = if self.pressed {
             (colors.primary, colors.primary, colors.on_primary)
         } else {
             match (self.variant, danger) {
-                (ButtonVariant::Primary, false) => (colors.primary, colors.primary, colors.on_primary),
+                (ButtonVariant::Primary, false) => {
+                    (colors.primary, colors.primary, colors.on_primary)
+                }
                 (ButtonVariant::Primary, true) => (colors.danger, colors.danger, colors.on_danger),
                 (ButtonVariant::Secondary, false) => (colors.bg, colors.line_strong, colors.ink),
                 (ButtonVariant::Secondary, true) => (colors.bg, colors.danger, colors.danger),
-                (ButtonVariant::Ghost, false) => (transparent_black(), transparent_black(), colors.ink),
-                (ButtonVariant::Ghost, true) => (transparent_black(), transparent_black(), colors.danger),
+                (ButtonVariant::Ghost, false) => {
+                    (transparent_black(), transparent_black(), colors.ink)
+                }
+                (ButtonVariant::Ghost, true) => {
+                    (transparent_black(), transparent_black(), colors.danger)
+                }
             }
         };
         let is_solid = self.pressed || self.variant == ButtonVariant::Primary;
@@ -294,7 +299,7 @@ impl RenderOnce for HoldButton {
         }
 
         let (on_down, on_up, on_out) = (rules.clone(), rules.clone(), rules.clone());
-                let (key_down, key_up) = (rules.clone(), rules.clone());
+        let (key_down, key_up) = (rules.clone(), rules.clone());
 
         let button = div()
             .id(self.id.clone())
@@ -372,17 +377,22 @@ impl RenderOnce for HoldButton {
                 })
             })
             .when(!is_enabled, |button| {
-                button.opacity(0.45).cursor(CursorStyle::OperationNotAllowed)
+                button
+                    .opacity(0.45)
+                    .cursor(CursorStyle::OperationNotAllowed)
             })
-            .when(self.variant == ButtonVariant::Primary && self.pressed, |button| {
-                button.child(
-                    div()
-                        .absolute()
-                        .inset(px(2.0))
-                        .border_2()
-                        .border_color(colors.on_primary),
-                )
-            })
+            .when(
+                self.variant == ButtonVariant::Primary && self.pressed,
+                |button| {
+                    button.child(
+                        div()
+                            .absolute()
+                            .inset(px(2.0))
+                            .border_2()
+                            .border_color(colors.on_primary),
+                    )
+                },
+            )
             .children(self.icon.map(Icon::new))
             .when(!self.icon_only, |button| button.child(self.label))
             .when(shows_focus, |button| button.child(focus_ring(px(1.0), cx)))

@@ -9,8 +9,8 @@ use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    AnyElement, App, ElementId, FocusHandle, FontWeight, IntoElement, ParentElement,
-    Pixels, RenderOnce, Role, SharedString, Window, div, prelude::*, px,
+    AnyElement, App, ElementId, FocusHandle, FontWeight, IntoElement, ParentElement, Pixels,
+    RenderOnce, Role, SharedString, Window, div, prelude::*, px,
 };
 use gpui_base::actions::Cancel;
 
@@ -153,8 +153,15 @@ impl RenderOnce for Dialog {
                 .border_t_1()
                 .border_color(theme.colors.line_strong),
             Some(side) => {
-                let width = self.width.unwrap_or(px(380.0)).min(viewport.width - px(48.0));
-                let panel = panel.w(width).h_full().border_0().border_color(theme.colors.line_strong);
+                let width = self
+                    .width
+                    .unwrap_or(px(380.0))
+                    .min(viewport.width - px(48.0));
+                let panel = panel
+                    .w(width)
+                    .h_full()
+                    .border_0()
+                    .border_color(theme.colors.line_strong);
 
                 if side == DialogSide::Left {
                     panel.border_r_1()
@@ -165,7 +172,9 @@ impl RenderOnce for Dialog {
         };
 
         let close_focus = window
-            .use_keyed_state((self.id.clone(), "close-focus"), cx, |_, cx| cx.focus_handle())
+            .use_keyed_state((self.id.clone(), "close-focus"), cx, |_, cx| {
+                cx.focus_handle()
+            })
             .read(cx)
             .clone();
         let panel = panel.children(self.children).when(show_close, |panel| {

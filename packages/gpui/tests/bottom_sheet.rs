@@ -73,7 +73,11 @@ fn grab(cx: &mut VisualTestContext, height: f32) -> (Pixels, Pixels) {
 }
 
 fn drag(cx: &mut VisualTestContext, from: (Pixels, Pixels), by: f32, steps: u32, gap_ms: u64) {
-    cx.simulate_mouse_down(point(from.0, from.1), MouseButton::Left, Modifiers::default());
+    cx.simulate_mouse_down(
+        point(from.0, from.1),
+        MouseButton::Left,
+        Modifiers::default(),
+    );
     settle(cx);
 
     for step in 1..=steps {
@@ -205,8 +209,16 @@ fn a_contained_sheet_takes_its_height_from_its_parent_and_closes_on_the_scrim(
     settle(cx);
 
     // 50% of the 400px frame is 200px, so the handle sits at y = 200 + 13.
-    cx.simulate_mouse_down(point(px(150.0), px(213.0)), MouseButton::Left, Modifiers::default());
-    cx.simulate_mouse_up(point(px(150.0), px(213.0)), MouseButton::Left, Modifiers::default());
+    cx.simulate_mouse_down(
+        point(px(150.0), px(213.0)),
+        MouseButton::Left,
+        Modifiers::default(),
+    );
+    cx.simulate_mouse_up(
+        point(px(150.0), px(213.0)),
+        MouseButton::Left,
+        Modifiers::default(),
+    );
     settle(cx);
     assert!(is_open(&handle, cx));
 

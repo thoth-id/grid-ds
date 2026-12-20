@@ -3,8 +3,7 @@ use gpui::{
     Window, div, prelude::*, px,
 };
 use grid_gpui::{
-    Appearance, ChatComposer, ChatComposerContext, Density, IconButton, IconName, InputState,
-    Theme,
+    Appearance, ChatComposer, ChatComposerContext, Density, IconButton, IconName, InputState, Theme,
 };
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -40,7 +39,11 @@ impl Render for View {
 fn open(
     cx: &mut TestAppContext,
     can_send: bool,
-) -> (Entity<View>, Rc<RefCell<Vec<String>>>, &mut VisualTestContext) {
+) -> (
+    Entity<View>,
+    Rc<RefCell<Vec<String>>>,
+    &mut VisualTestContext,
+) {
     cx.update(|cx| {
         grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
     });
@@ -151,7 +154,11 @@ fn the_box_grows_with_the_text_up_to_max_rows(cx: &mut TestAppContext) {
     let padding = 2.0 * 12.0 + 1.0;
     let control = 36.0 + padding;
 
-    assert_eq!(height(&view, cx), control, "one line is as tall as a control");
+    assert_eq!(
+        height(&view, cx),
+        control,
+        "one line is as tall as a control"
+    );
 
     cx.simulate_input("one");
     cx.simulate_keystrokes("shift-enter");

@@ -33,10 +33,7 @@ impl Render for Form {
     }
 }
 
-fn open(
-    cx: &mut TestAppContext,
-    disabled: bool,
-) -> (gpui::Entity<Form>, &mut VisualTestContext) {
+fn open(cx: &mut TestAppContext, disabled: bool) -> (gpui::Entity<Form>, &mut VisualTestContext) {
     cx.update(|cx| {
         grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
     });
@@ -127,7 +124,10 @@ fn locked_keeps_the_value_and_focus_but_reports_no_change(cx: &mut TestAppContex
     cx.simulate_click(point(px(150.0), px(32.0)), Modifiers::default());
     cx.update(|window, cx| {
         window.focus_next(cx);
-        assert!(window.focused(cx).is_some(), "a locked slider is still a tab stop");
+        assert!(
+            window.focused(cx).is_some(),
+            "a locked slider is still a tab stop"
+        );
     });
     press(cx, "right");
     press(cx, "end");

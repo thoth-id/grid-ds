@@ -95,7 +95,8 @@ fn is_valid_key(key: &str) -> bool {
 
 /// A symbol already says that Shift is held: `shift+?` and `?` are the same key.
 fn is_character_key(key: &str) -> bool {
-    key == "plus" || (key.chars().count() == 1 && key.chars().all(|letter| !letter.is_alphanumeric()))
+    key == "plus"
+        || (key.chars().count() == 1 && key.chars().all(|letter| !letter.is_alphanumeric()))
 }
 
 fn parse_chord(text: &str, mac: bool) -> Option<Chord> {
@@ -156,7 +157,11 @@ impl Keys {
 
     /// The normalized text, such as `mod+k mod+s`.
     pub fn text(&self) -> String {
-        self.chords.iter().map(Chord::text).collect::<Vec<_>>().join(" ")
+        self.chords
+            .iter()
+            .map(Chord::text)
+            .collect::<Vec<_>>()
+            .join(" ")
     }
 
     /// Whether any step holds Ctrl, Cmd or Alt.
@@ -329,16 +334,24 @@ impl fmt::Display for ShortcutIssue {
                 "\"{first}\" and \"{second}\" are active together and one is the start of the other (\"{keys}\"); the shorter one runs first, so the longer one never does."
             ),
             Self::Conflict {
-                first, keys, second, ..
+                first,
+                keys,
+                second,
+                ..
             } => write!(
                 formatter,
                 "\"{first}\" and \"{second}\" both use \"{keys}\" in the same context; the last one bound wins."
             ),
-            Self::DuplicateId { id } => write!(formatter, "\"{id}\" is in the catalog twice; the second one is skipped."),
+            Self::DuplicateId { id } => write!(
+                formatter,
+                "\"{id}\" is in the catalog twice; the second one is skipped."
+            ),
             Self::InvalidContext { id, within } => {
                 write!(formatter, "\"{id}\" has the invalid context \"{within}\".")
             }
-            Self::InvalidKeys { id, keys } => write!(formatter, "\"{id}\" has the invalid keys \"{keys}\"."),
+            Self::InvalidKeys { id, keys } => {
+                write!(formatter, "\"{id}\" has the invalid keys \"{keys}\".")
+            }
         }
     }
 }
@@ -362,7 +375,12 @@ pub fn conflict(
 
     Some(ShortcutIssue::Conflict {
         first: first_id.into(),
-        keys: if first_keys.len() <= second_keys.len() { first_keys } else { second_keys }.into(),
+        keys: if first_keys.len() <= second_keys.len() {
+            first_keys
+        } else {
+            second_keys
+        }
+        .into(),
         prefix: first_keys != second_keys,
         second: second_id.into(),
     })
@@ -418,7 +436,9 @@ mod tests {
 
     #[test]
     fn rejects_malformed_keys() {
-        for keys in ["", "mod+", "+k", "g xx", "N d x1", "hyper+a", "f13", "mod++s"] {
+        for keys in [
+            "", "mod+", "+k", "g xx", "N d x1", "hyper+a", "f13", "mod++s",
+        ] {
             assert_eq!(Keys::parse(keys, true), None, "{keys}");
         }
     }
@@ -474,7 +494,10 @@ mod tests {
     fn a_shorter_sequence_hides_a_longer_one_that_starts_with_it() {
         let found = conflict(("go", "g", None), ("dashboard", "g d", None));
 
-        assert!(matches!(found, Some(ShortcutIssue::Conflict { prefix: true, .. })));
+        assert!(matches!(
+            found,
+            Some(ShortcutIssue::Conflict { prefix: true, .. })
+        ));
         assert!(conflict(("go", "g", None), ("other", "gg", None)).is_none());
         assert!(conflict(("a", "g d", None), ("b", "g p", None)).is_none());
     }

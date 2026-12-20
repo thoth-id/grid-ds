@@ -1,7 +1,7 @@
 use gpui::{
-    App, AppContext, Bounds, Context, DragMoveEvent, ElementId, Empty, InteractiveElement, IntoElement,
-    Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, Render,
-    StatefulInteractiveElement, Window,
+    App, AppContext, Bounds, Context, DragMoveEvent, ElementId, Empty, InteractiveElement,
+    IntoElement, Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels,
+    Point, Render, StatefulInteractiveElement, Window,
 };
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -40,12 +40,8 @@ pub(super) fn follow<E>(element: E, id: ElementId, handler: PointerHandler) -> E
 where
     E: InteractiveElement + StatefulInteractiveElement,
 {
-    let (on_down, on_move, on_up, on_up_out) = (
-        handler.clone(),
-        handler.clone(),
-        handler.clone(),
-        handler,
-    );
+    let (on_down, on_move, on_up, on_up_out) =
+        (handler.clone(), handler.clone(), handler.clone(), handler);
     let owner = id.clone();
     let touch = |position, modifiers, clicks| Touch {
         position,
@@ -54,11 +50,14 @@ where
     };
 
     element
-        .on_mouse_down(MouseButton::Left, move |event: &MouseDownEvent, window, cx| {
-            let touch = touch(event.position, event.modifiers, event.click_count);
+        .on_mouse_down(
+            MouseButton::Left,
+            move |event: &MouseDownEvent, window, cx| {
+                let touch = touch(event.position, event.modifiers, event.click_count);
 
-            on_down(Gesture::Down, touch, window, cx);
-        })
+                on_down(Gesture::Down, touch, window, cx);
+            },
+        )
         .on_drag(Dragging(id), |dragging, _, _, cx| {
             cx.stop_propagation();
             cx.new(|_| dragging.clone())
@@ -74,22 +73,28 @@ where
                 on_move(Gesture::Move, touch(position, modifiers, 1), window, cx);
             }
         })
-        .on_mouse_up(MouseButton::Left, move |event: &MouseUpEvent, window, cx| {
-            on_up(
-                Gesture::Up,
-                touch(event.position, event.modifiers, event.click_count),
-                window,
-                cx,
-            );
-        })
-        .on_mouse_up_out(MouseButton::Left, move |event: &MouseUpEvent, window, cx| {
-            on_up_out(
-                Gesture::Up,
-                touch(event.position, event.modifiers, event.click_count),
-                window,
-                cx,
-            );
-        })
+        .on_mouse_up(
+            MouseButton::Left,
+            move |event: &MouseUpEvent, window, cx| {
+                on_up(
+                    Gesture::Up,
+                    touch(event.position, event.modifiers, event.click_count),
+                    window,
+                    cx,
+                );
+            },
+        )
+        .on_mouse_up_out(
+            MouseButton::Left,
+            move |event: &MouseUpEvent, window, cx| {
+                on_up_out(
+                    Gesture::Up,
+                    touch(event.position, event.modifiers, event.click_count),
+                    window,
+                    cx,
+                );
+            },
+        )
 }
 
 /// A value that lives as long as the element at `id` is drawn, shared without an entity, for

@@ -56,7 +56,10 @@ impl Render for Page {
                 BarChart::new("bars")
                     .categories(["A", "B", "C"])
                     .data([f64::NAN, f64::INFINITY, 30.0])
-                    .thresholds([ChartThreshold::new(f64::NEG_INFINITY), ChartThreshold::new(f64::NAN)])
+                    .thresholds([
+                        ChartThreshold::new(f64::NEG_INFINITY),
+                        ChartThreshold::new(f64::NAN),
+                    ])
                     .height(200.0),
             ),
             Kind::BadLine => root.child(
@@ -65,7 +68,10 @@ impl Render for Page {
                         "p95",
                         [LinePoint::new(0.0, 5.0), LinePoint::new(1.0, 9.0)],
                     )])
-                    .thresholds([ChartThreshold::new(f64::INFINITY), ChartThreshold::new(f64::NAN)])
+                    .thresholds([
+                        ChartThreshold::new(f64::INFINITY),
+                        ChartThreshold::new(f64::NAN),
+                    ])
                     .y_min(f64::NAN)
                     .y_max(f64::INFINITY)
                     .height(200.0),

@@ -131,7 +131,9 @@ impl RenderOnce for Carousel {
             .read(cx)
             .clone();
         let gliding: Gliding = window
-            .use_keyed_state((self.id.clone(), "glide"), cx, |_, _| Rc::new(Cell::new(None)))
+            .use_keyed_state((self.id.clone(), "glide"), cx, |_, _| {
+                Rc::new(Cell::new(None))
+            })
             .read(cx)
             .clone();
         glide(&scroll, &gliding, window);
@@ -152,10 +154,9 @@ impl RenderOnce for Carousel {
                 div()
                     .id((self.id.clone(), format!("slide-{index}")))
                     .role(Role::Group)
-                    .aria_label(cx.text_with(
-                        Text::CarouselSlide,
-                        &[("i", &(index + 1)), ("n", &count)],
-                    ))
+                    .aria_label(
+                        cx.text_with(Text::CarouselSlide, &[("i", &(index + 1)), ("n", &count)]),
+                    )
                     .flex_none()
                     .w(self.slide_width)
                     .min_w_0()
@@ -170,8 +171,9 @@ impl RenderOnce for Carousel {
         let button = |name: &'static str, label: SharedString, icon: IconName, direction: isize| {
             let (scroll, gliding) = (scroll.clone(), gliding.clone());
 
-            IconButton::new((self.id.clone(), name), label, icon)
-                .on_click(move |_, window, cx| step(&scroll, &gliding, slide, direction, window, cx))
+            IconButton::new((self.id.clone(), name), label, icon).on_click(move |_, window, cx| {
+                step(&scroll, &gliding, slide, direction, window, cx)
+            })
         };
         let (key_scroll, key_gliding) = (scroll.clone(), gliding.clone());
 
@@ -182,28 +184,30 @@ impl RenderOnce for Carousel {
             .flex()
             .flex_col()
             .child(
-                div().relative().child(
                 div()
-                    .id((self.id.clone(), "track"))
-                    .flex()
-                    .overflow_x_scroll()
-                    .border_1()
-                    .border_color(colors.line)
-                    .track_scroll(&scroll)
-                    .track_focus(&focus.tab_stop(true))
-                    .on_key_down(move |event, window, cx| {
-                        let direction = match event.keystroke.key.as_str() {
-                            "right" => 1,
-                            "left" => -1,
-                            _ => return,
-                        };
+                    .relative()
+                    .child(
+                        div()
+                            .id((self.id.clone(), "track"))
+                            .flex()
+                            .overflow_x_scroll()
+                            .border_1()
+                            .border_color(colors.line)
+                            .track_scroll(&scroll)
+                            .track_focus(&focus.tab_stop(true))
+                            .on_key_down(move |event, window, cx| {
+                                let direction = match event.keystroke.key.as_str() {
+                                    "right" => 1,
+                                    "left" => -1,
+                                    _ => return,
+                                };
 
-                        step(&key_scroll, &key_gliding, slide, direction, window, cx);
-                        cx.stop_propagation();
-                    })
-                    .children(slides),
-                )
-                .when(shows_focus, |track| track.child(focus_ring(px(1.0), cx))),
+                                step(&key_scroll, &key_gliding, slide, direction, window, cx);
+                                cx.stop_propagation();
+                            })
+                            .children(slides),
+                    )
+                    .when(shows_focus, |track| track.child(focus_ring(px(1.0), cx))),
             )
             .child(
                 div()

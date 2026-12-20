@@ -82,7 +82,11 @@ fn drag(cx: &mut VisualTestContext, from: (f32, f32), to: (f32, f32)) {
     for step in 1..=4 {
         let at = |from: f32, to: f32| from + (to - from) * step as f32 / 4.0;
 
-        cx.simulate_mouse_move(point(px(at(from.0, to.0)), px(at(from.1, to.1))), left, modifiers);
+        cx.simulate_mouse_move(
+            point(px(at(from.0, to.0)), px(at(from.1, to.1))),
+            left,
+            modifiers,
+        );
         cx.update(|window, cx| window.draw(cx).clear(cx));
     }
 
@@ -120,7 +124,10 @@ fn shift_with_the_arrows_extends_a_selection_from_the_start_and_escape_clears_it
 
     assert_eq!(
         selection(&view, cx),
-        Some(WaveformSelection { start: 10.0, end: 12.0 })
+        Some(WaveformSelection {
+            start: 10.0,
+            end: 12.0
+        })
     );
 
     press(cx, "shift-left");
@@ -129,7 +136,10 @@ fn shift_with_the_arrows_extends_a_selection_from_the_start_and_escape_clears_it
 
     assert_eq!(
         selection(&view, cx),
-        Some(WaveformSelection { start: 9.0, end: 10.0 })
+        Some(WaveformSelection {
+            start: 9.0,
+            end: 10.0
+        })
     );
 
     press(cx, "escape");
@@ -208,5 +218,9 @@ fn disabling_during_a_drag_ends_it(cx: &mut TestAppContext) {
         redraw(cx);
     }
 
-    assert_eq!(value(&view, cx), held, "the drag is not back when the waveform is enabled again");
+    assert_eq!(
+        value(&view, cx),
+        held,
+        "the drag is not back when the waveform is enabled again"
+    );
 }

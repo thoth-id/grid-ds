@@ -9,9 +9,9 @@ use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    AnyElement, App, Bounds, CursorStyle, ElementId, FontWeight, IntoElement,
-    KeyDownEvent, MouseButton, MouseDownEvent, Pixels, RenderOnce, Role, ScrollHandle, SharedString,
-    Window, canvas, div, prelude::*, px,
+    AnyElement, App, Bounds, CursorStyle, ElementId, FontWeight, IntoElement, KeyDownEvent,
+    MouseButton, MouseDownEvent, Pixels, RenderOnce, Role, ScrollHandle, SharedString, Window,
+    canvas, div, prelude::*, px,
 };
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -211,7 +211,11 @@ fn nearest_column(columns: &[Bounds<Pixels>], x: Pixels) -> usize {
     columns
         .iter()
         .enumerate()
-        .min_by(|(_, a), (_, b)| distance(a).partial_cmp(&distance(b)).unwrap_or(std::cmp::Ordering::Equal))
+        .min_by(|(_, a), (_, b)| {
+            distance(a)
+                .partial_cmp(&distance(b))
+                .unwrap_or(std::cmp::Ordering::Equal)
+        })
         .map_or(0, |(index, _)| index)
 }
 
@@ -257,17 +261,20 @@ impl<T: Clone + 'static> RenderOnce for Kanban<T> {
         let lengths: Vec<usize> = columns.iter().map(|column| column.items.len()).collect();
         let stored = state.read(cx).drag.clone();
         let drag = stored.clone().and_then(|drag| {
-            let (from_column, from_index) = columns.iter().enumerate().find_map(|(c, column)| {
-                column
-                    .items
-                    .iter()
-                    .position(|item| (self.item_id)(item) == drag.key)
-                    .map(|index| (c, index))
-            })?;
+            let (from_column, from_index) =
+                columns.iter().enumerate().find_map(|(c, column)| {
+                    column
+                        .items
+                        .iter()
+                        .position(|item| (self.item_id)(item) == drag.key)
+                        .map(|index| (c, index))
+                })?;
             let focus = window
-                .use_keyed_state((self.id.clone(), format!("focus-{}", drag.key)), cx, |_, cx| {
-                    cx.focus_handle()
-                })
+                .use_keyed_state(
+                    (self.id.clone(), format!("focus-{}", drag.key)),
+                    cx,
+                    |_, cx| cx.focus_handle(),
+                )
                 .read(cx)
                 .clone();
             let lost_focus = drag.lift == Lift::Keyboard && !focus.is_focused(window);
@@ -277,7 +284,11 @@ impl<T: Clone + 'static> RenderOnce for Kanban<T> {
             }
 
             Some(Drag {
-                place: KanbanDrag { from_column, from_index, ..drag.place },
+                place: KanbanDrag {
+                    from_column,
+                    from_index,
+                    ..drag.place
+                },
                 ..drag
             })
         });
@@ -291,7 +302,11 @@ impl<T: Clone + 'static> RenderOnce for Kanban<T> {
 
         let (cards, column_bounds, view_keys) = {
             let state = state.read(cx);
-            (state.cards.clone(), state.columns.clone(), state.view.clone())
+            (
+                state.cards.clone(),
+                state.columns.clone(),
+                state.view.clone(),
+            )
         };
         let view = kanban_view(&lengths, drag.as_ref().map(|drag| drag.place));
         let key_at = |(column, index): CardSlot| (self.item_id)(&columns[column].items[index]);
@@ -300,7 +315,9 @@ impl<T: Clone + 'static> RenderOnce for Kanban<T> {
             .iter()
             .map(|column| column.iter().map(|&slot| key_at(slot)).collect())
             .collect();
-        column_bounds.borrow_mut().resize(columns.len(), Bounds::default());
+        column_bounds
+            .borrow_mut()
+            .resize(columns.len(), Bounds::default());
 
         let name_of = |slot: CardSlot| {
             let item = &columns[slot.0].items[slot.1];
@@ -421,10 +438,17 @@ impl<T: Clone + 'static> RenderOnce for Kanban<T> {
         let tracker = {
             let (moving, releasing, framing) = (state.clone(), state.clone(), state.clone());
             let commit = commit.clone();
-            let (relocate_move, relocate_frame, area) = (relocate.clone(), relocate, scroll.clone());
+            let (relocate_move, relocate_frame, area) =
+                (relocate.clone(), relocate, scroll.clone());
 
             follow(
-                matches!(drag, Some(Drag { lift: Lift::Pointer(_), .. })),
+                matches!(
+                    drag,
+                    Some(Drag {
+                        lift: Lift::Pointer(_),
+                        ..
+                    })
+                ),
                 move |at, _, cx| {
                     moving.update(cx, |state, cx| {
                         let Some(drag) = state.drag.as_mut() else {
@@ -459,7 +483,10 @@ impl<T: Clone + 'static> RenderOnce for Kanban<T> {
                     }
                 },
                 Some(Rc::new(move |_, cx| {
-                    let Some(Drag { lift: Lift::Pointer(grab), .. }) = framing.read(cx).drag.clone()
+                    let Some(Drag {
+                        lift: Lift::Pointer(grab),
+                        ..
+                    }) = framing.read(cx).drag.clone()
                     else {
                         return;
                     };
@@ -757,7 +784,9 @@ impl<T: Clone + 'static> RenderOnce for Kanban<T> {
                             .items_stretch()
                             .min_w_0()
                             .bg(background)
-                            .when(position > 0, |card| card.border_t_1().border_color(colors.line))
+                            .when(position > 0, |card| {
+                                card.border_t_1().border_color(colors.line)
+                            })
                             .aria_label(label)
                             .when(!self.handle && available, |card| {
                                 card.role(Role::Button)
@@ -779,7 +808,11 @@ impl<T: Clone + 'static> RenderOnce for Kanban<T> {
 
                         if is_lifted {
                             card = card.child(
-                                div().absolute().inset_0().border_2().border_color(colors.ink),
+                                div()
+                                    .absolute()
+                                    .inset_0()
+                                    .border_2()
+                                    .border_color(colors.ink),
                             );
                         } else if shows_focus && !self.handle {
                             card = card.child(focus_ring(px(-3.0), cx));
@@ -887,16 +920,16 @@ impl<T: Clone + 'static> RenderOnce for Kanban<T> {
             .collect();
 
         let ghost_part = pointer.and_then(|grab| {
-            let Some(place) = drag.as_ref().map(|drag| drag.place) else {
-                return None;
-            };
+            let place = drag.as_ref().map(|drag| drag.place)?;
             let slot = (place.from_column, place.from_index);
             let body = card_content(slot, window, cx);
             let row = div()
                 .flex()
                 .flex_1()
                 .items_stretch()
-                .when(self.handle, |row| row.child(grip(IconName::DragIndicator, cx)))
+                .when(self.handle, |row| {
+                    row.child(grip(IconName::DragIndicator, cx))
+                })
                 .child(body);
 
             Some(ghost(grab, cx, row))
@@ -913,11 +946,20 @@ impl<T: Clone + 'static> RenderOnce for Kanban<T> {
                     .id((self.id.clone(), "board"))
                     .track_scroll(&scroll)
                     .when(self.max_height.is_none(), |board| board.overflow_x_scroll())
-                    .when_some(self.max_height, |board, max| board.max_h(max).overflow_scroll())
+                    .when_some(self.max_height, |board, max| {
+                        board.max_h(max).overflow_scroll()
+                    })
                     .border_1()
                     .border_color(colors.line)
                     .bg(colors.bg)
-                    .child(div().flex().items_stretch().w_full().min_w(px(COLUMN_WIDTH * columns.len() as f32)).children(board_columns)),
+                    .child(
+                        div()
+                            .flex()
+                            .items_stretch()
+                            .w_full()
+                            .min_w(px(COLUMN_WIDTH * columns.len() as f32))
+                            .children(board_columns),
+                    ),
             )
             .child(tracker)
             .children(ghost_part)

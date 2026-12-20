@@ -1,11 +1,11 @@
 use super::menu::{MenuItem, MenuPanel, Start};
+use super::popup::Popup;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    App, ElementId, Entity, FocusHandle, FontWeight, IntoElement, RenderOnce, Role,
-    SharedString, Window, div, prelude::*, px,
+    App, ElementId, Entity, FocusHandle, FontWeight, IntoElement, RenderOnce, Role, SharedString,
+    Window, div, prelude::*, px,
 };
-use super::popup::Popup;
 use std::rc::Rc;
 
 type ValueChange = Rc<dyn Fn(Option<SharedString>, &mut Window, &mut App)>;
@@ -391,7 +391,10 @@ impl RenderOnce for Menubar {
                 }
 
                 let open = keys.open_index(cx);
-                let focused = keys.triggers.iter().position(|focus| focus.is_focused(window));
+                let focused = keys
+                    .triggers
+                    .iter()
+                    .position(|focus| focus.is_focused(window));
                 let Some(from) = open.or(focused) else {
                     return;
                 };

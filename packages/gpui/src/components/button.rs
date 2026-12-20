@@ -6,8 +6,8 @@ use crate::shared::{focus_ring, raised_ring};
 use crate::theme::ActiveTheme;
 use crate::tokens::{self, Colors};
 use gpui::{
-    App, ClickEvent, CursorStyle, ElementId, FocusHandle, FontWeight, Hsla, IntoElement, MouseButton, RenderOnce, Role,
-    SharedString, Window, div, prelude::*, px, transparent_black,
+    App, ClickEvent, CursorStyle, ElementId, FocusHandle, FontWeight, Hsla, IntoElement,
+    MouseButton, RenderOnce, Role, SharedString, Window, div, prelude::*, px, transparent_black,
 };
 use gpui_base::A11yDisabledExt;
 

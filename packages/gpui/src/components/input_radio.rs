@@ -3,8 +3,8 @@ use crate::roving::{Arrows, Roving};
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    App, Axis, CursorStyle, ElementId, IntoElement, RenderOnce, Role, SharedString, Window, accesskit,
-    div, prelude::*,
+    App, Axis, CursorStyle, ElementId, IntoElement, RenderOnce, Role, SharedString, Window,
+    accesskit, div, prelude::*,
 };
 use gpui_base::Radio;
 use std::rc::Rc;
@@ -132,8 +132,9 @@ impl RenderOnce for InputRadio {
                 let focus = roving.handle(index);
                 let is_disabled = option.disabled || self.disabled;
                 let is_checked = Some(&option.value) == self.value.as_ref();
-                let shows_focus =
-                    !is_disabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
+                let shows_focus = !is_disabled
+                    && focus.is_focused(window)
+                    && crate::shared::keyboard_focus(window, cx);
                 let on_change = self.on_value_change.clone().filter(|_| !self.locked);
                 let value = option.value.clone();
 
@@ -161,9 +162,7 @@ impl RenderOnce for InputRadio {
                     .when(!is_disabled && !self.locked, |radio| radio.cursor_pointer())
                     .when(self.locked, |radio| radio.cursor_default())
                     .when(is_disabled, |radio| {
-                        radio
-                            .opacity(0.45)
-                            .cursor(CursorStyle::OperationNotAllowed)
+                        radio.opacity(0.45).cursor(CursorStyle::OperationNotAllowed)
                     })
                     .child(animated_radio_dot(
                         (self.id.clone(), index.to_string()).into(),
@@ -187,7 +186,11 @@ impl RenderOnce for InputRadio {
             })
             .when_some(self.label, |group, label| group.aria_label(label))
             .flex()
-            .gap(if is_horizontal { tokens::SPACE_4 } else { tokens::SPACE_2 })
+            .gap(if is_horizontal {
+                tokens::SPACE_4
+            } else {
+                tokens::SPACE_2
+            })
             .when(is_horizontal, |group| group.flex_wrap())
             .when(!is_horizontal, |group| group.flex_col())
             .on_key_down(roving.on_key_down(Arrows::All, move |index, window, cx| {

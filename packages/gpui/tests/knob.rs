@@ -1,7 +1,7 @@
 use gpui::{
     Context, IntoElement, KeyDownEvent, KeyUpEvent, Keystroke, Modifiers, MouseButton,
-    MouseDownEvent, Render, ScrollDelta, ScrollEvent, TestAppContext, VisualTestContext,
-    Window, div, point, prelude::*, px,
+    MouseDownEvent, Render, ScrollDelta, ScrollEvent, TestAppContext, VisualTestContext, Window,
+    div, point, prelude::*, px,
 };
 use grid_gpui::{Appearance, Density, Knob, Theme};
 
@@ -129,7 +129,10 @@ fn shift_makes_the_drag_ten_times_finer(cx: &mut TestAppContext) {
 
     let moved = value(&view, cx) - 50.0;
 
-    assert!((1.0..=3.0).contains(&moved), "30px with Shift moves about 2 of 100, got {moved}");
+    assert!(
+        (1.0..=3.0).contains(&moved),
+        "30px with Shift moves about 2 of 100, got {moved}"
+    );
 }
 
 #[gpui::test]
@@ -188,7 +191,11 @@ fn disabling_during_a_drag_ends_it(cx: &mut TestAppContext) {
     let (view, cx) = open(cx, false);
     let left = Some(MouseButton::Left);
 
-    cx.simulate_mouse_down(point(px(DIAL), px(40.0)), MouseButton::Left, Modifiers::default());
+    cx.simulate_mouse_down(
+        point(px(DIAL), px(40.0)),
+        MouseButton::Left,
+        Modifiers::default(),
+    );
 
     for y in [35.0, 30.0, 25.0, 20.0] {
         cx.simulate_mouse_move(point(px(DIAL), px(y)), left, Modifiers::default());
@@ -215,5 +222,9 @@ fn disabling_during_a_drag_ends_it(cx: &mut TestAppContext) {
         redraw(cx);
     }
 
-    assert_eq!(value(&view, cx), held, "the drag is not back when the knob is enabled again");
+    assert_eq!(
+        value(&view, cx),
+        held,
+        "the drag is not back when the knob is enabled again"
+    );
 }

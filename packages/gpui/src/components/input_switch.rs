@@ -1,5 +1,5 @@
-use crate::density::Density;
 use super::progress::emphasized;
+use crate::density::Density;
 use crate::shared::{FAST, changed, focus_ring, mix};
 use crate::theme::ActiveTheme;
 use crate::tokens;
@@ -123,7 +123,11 @@ impl RenderOnce for InputSwitch {
                     (self.id.clone(), format!("slide-{changes}")),
                     Animation::new(FAST).with_easing(emphasized),
                     move |wrapper, time| {
-                        wrapper.child(switch_track(off, on, if checked { time } else { 1.0 - time }))
+                        wrapper.child(switch_track(
+                            off,
+                            on,
+                            if checked { time } else { 1.0 - time },
+                        ))
                     },
                 )
                 .into_any_element()
@@ -138,9 +142,12 @@ impl RenderOnce for InputSwitch {
             .when_some(self.label.clone(), |switch, label| {
                 switch.accessibility_label(label)
             })
-            .when_some(self.on_checked_change.filter(|_| !self.locked), |switch, handler| {
-                switch.on_change(move |next, _, window, cx| handler(next, window, cx))
-            })
+            .when_some(
+                self.on_checked_change.filter(|_| !self.locked),
+                |switch, handler| {
+                    switch.on_change(move |next, _, window, cx| handler(next, window, cx))
+                },
+            )
             .flex()
             .flex_none()
             .items_center()
@@ -150,7 +157,9 @@ impl RenderOnce for InputSwitch {
             .font_family(tokens::FONT_SANS)
             .text_size(density.text_size())
             .line_height(density.line_height())
-            .when(!self.disabled && !self.locked, |switch| switch.cursor_pointer())
+            .when(!self.disabled && !self.locked, |switch| {
+                switch.cursor_pointer()
+            })
             .when(self.locked, |switch| switch.cursor_default())
             .when(self.disabled, |switch| {
                 switch

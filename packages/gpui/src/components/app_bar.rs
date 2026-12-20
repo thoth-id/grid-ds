@@ -1,5 +1,5 @@
-use super::button::ButtonVariant;
 use super::Size;
+use super::button::ButtonVariant;
 use super::icon_button::IconButton;
 use crate::icon_name::IconName;
 use crate::shared::scrollbar;
@@ -161,27 +161,27 @@ impl RenderOnce for AppBar {
                     .on_click(move |event, window, cx| handler(event, window, cx)),
             )
         });
-        let actions = self
-            .actions
-            .into_iter()
-            .take(MAX_ACTIONS)
-            .enumerate()
-            .map(|(index, action)| {
-                let button = IconButton::new(
-                    (self.id.clone(), format!("action-{index}")),
-                    action.label,
-                    action.icon,
-                )
-                .variant(ButtonVariant::Ghost)
-                .size(Size::Lg);
+        let actions =
+            self.actions
+                .into_iter()
+                .take(MAX_ACTIONS)
+                .enumerate()
+                .map(|(index, action)| {
+                    let button = IconButton::new(
+                        (self.id.clone(), format!("action-{index}")),
+                        action.label,
+                        action.icon,
+                    )
+                    .variant(ButtonVariant::Ghost)
+                    .size(Size::Lg);
 
-                match action.on_click {
-                    Some(handler) => {
-                        button.on_click(move |event, window, cx| handler(event, window, cx))
+                    match action.on_click {
+                        Some(handler) => {
+                            button.on_click(move |event, window, cx| handler(event, window, cx))
+                        }
+                        None => button,
                     }
-                    None => button,
-                }
-            });
+                });
 
         div()
             .id(self.id.clone())
@@ -265,8 +265,14 @@ mod tests {
         assert_eq!(collapse_progress(false, 0.0), 1.0);
         assert_eq!(collapse_progress(true, 0.0), 0.0);
         assert_eq!(collapse_progress(true, LARGE_TEXT_TOP), 0.0);
-        assert_eq!(collapse_progress(true, LARGE_TEXT_TOP + LARGE_TEXT_HEIGHT / 2.0), 0.5);
-        assert_eq!(collapse_progress(true, LARGE_TEXT_TOP + LARGE_TEXT_HEIGHT), 1.0);
+        assert_eq!(
+            collapse_progress(true, LARGE_TEXT_TOP + LARGE_TEXT_HEIGHT / 2.0),
+            0.5
+        );
+        assert_eq!(
+            collapse_progress(true, LARGE_TEXT_TOP + LARGE_TEXT_HEIGHT),
+            1.0
+        );
         assert_eq!(collapse_progress(true, 500.0), 1.0);
     }
 

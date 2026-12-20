@@ -1,6 +1,6 @@
+use crate::StyledExt;
 use crate::theme::ActiveTheme;
 use crate::tokens;
-use crate::StyledExt;
 use gpui::{
     AnyElement, App, FocusHandle, InteractiveElement, IntoElement, MouseButton, ParentElement,
     RenderOnce, SharedString, Window, div, prelude::*, px,
@@ -68,7 +68,11 @@ impl RenderOnce for Field {
         let colors = &cx.theme().colors;
         let invalid = self.error.is_some();
         let description = self.error.or(self.hint);
-        let description_color = if invalid { colors.danger } else { colors.ink_muted };
+        let description_color = if invalid {
+            colors.danger
+        } else {
+            colors.ink_muted
+        };
 
         div()
             .flex()

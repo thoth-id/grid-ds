@@ -129,7 +129,9 @@ impl RenderOnce for ScheduleToolbar {
         let language = language(self.language, cx);
         let theme = cx.theme();
         let size = theme.density.text_size() + px(2.0);
-        let title = self.view.title(day, self.week_start, self.agenda_days, language);
+        let title = self
+            .view
+            .title(day, self.week_start, self.agenda_days, language);
         let go = |date: Date| {
             let handler = self.on_date_change.clone();
 
@@ -206,7 +208,9 @@ impl RenderOnce for ScheduleToolbar {
                     .items(items)
                     .value(view_name(view))
                     .on_value_change(move |value, window, cx| {
-                        let chosen = views.iter().find(|&&item| view_name(item) == value.as_ref());
+                        let chosen = views
+                            .iter()
+                            .find(|&&item| view_name(item) == value.as_ref());
 
                         if let (Some(&chosen), Some(handler)) = (chosen, &on_view_change) {
                             handler(&chosen, window, cx);

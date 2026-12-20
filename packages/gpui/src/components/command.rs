@@ -10,8 +10,8 @@ use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    AnyElement, App, ElementId, Entity, Focusable, IntoElement, ParentElement,
-    RenderOnce, Role, ScrollHandle, SharedString, Subscription, Window, div, prelude::*, px,
+    AnyElement, App, ElementId, Entity, Focusable, IntoElement, ParentElement, RenderOnce, Role,
+    ScrollHandle, SharedString, Subscription, Window, div, prelude::*, px,
 };
 use gpui_base::A11yDisabledExt;
 use gpui_base::input::{Input, InputState};
@@ -317,7 +317,9 @@ impl RenderOnce for Command {
             if let Some(group_label) = row.group_label {
                 list = list.child(
                     div()
-                        .when(!first_group, |label| label.border_t_1().border_color(colors.line))
+                        .when(!first_group, |label| {
+                            label.border_t_1().border_color(colors.line)
+                        })
                         .pt(px(8.0))
                         .pb(px(4.0))
                         .px(density.control_padding())
@@ -343,7 +345,11 @@ impl RenderOnce for Command {
 
             position += 1;
 
-            let text = if item.disabled { colors.ink_subtle } else { colors.ink };
+            let text = if item.disabled {
+                colors.ink_subtle
+            } else {
+                colors.ink
+            };
             let activate = activate.clone();
             let hover_nav = nav.clone();
             let enabled_position = row
@@ -361,7 +367,11 @@ impl RenderOnce for Command {
                     .w_full()
                     .h(density.control_height())
                     .px(density.control_padding())
-                    .bg(if is_active { colors.surface_hover } else { colors.bg })
+                    .bg(if is_active {
+                        colors.surface_hover
+                    } else {
+                        colors.bg
+                    })
                     .text_color(text)
                     .text_size(density.text_size())
                     .line_height(density.text_size())
@@ -410,7 +420,9 @@ impl RenderOnce for Command {
         let search_focus = input.focus_handle(cx);
         let search_focused = search_focus.is_focused(window);
         let tab_count = window
-            .use_keyed_state((self.id.clone(), "tab-count"), cx, |_, _| Rc::new(Cell::new(0)))
+            .use_keyed_state((self.id.clone(), "tab-count"), cx, |_, _| {
+                Rc::new(Cell::new(0))
+            })
             .read(cx)
             .clone();
 
@@ -614,7 +626,8 @@ impl RenderOnce for CommandDialog {
                 move |_, cx| HotkeyWatch {
                     _subscription: Hotkey::new(&keys, cx).map(|hotkey| {
                         cx.intercept_keystrokes(move |event, window, cx| {
-                            if window.window_handle() == window_handle && hotkey.matches(event, cx) {
+                            if window.window_handle() == window_handle && hotkey.matches(event, cx)
+                            {
                                 toggle.toggle(window, cx);
                                 cx.stop_propagation();
                             }

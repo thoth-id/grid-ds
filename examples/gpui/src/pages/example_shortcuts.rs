@@ -14,7 +14,10 @@ pub const SIDEBAR: &str = "SidebarPage";
 pub fn bind(cx: &mut App) {
     let issues = catalog().bind(cx);
 
-    assert!(issues.is_empty(), "the gallery shortcuts have problems: {issues:?}");
+    assert!(
+        issues.is_empty(),
+        "the gallery shortcuts have problems: {issues:?}"
+    );
 }
 
 fn catalog() -> ShortcutCatalog {
@@ -30,20 +33,23 @@ fn catalog() -> ShortcutCatalog {
     ShortcutCatalog::new(go(COMMAND, "command"))
         .extend(ShortcutCatalog::new(go(COMMAND_DIALOG, "palette")))
         .extend(ShortcutCatalog::new(
-            go(KEYBOARD_SHORTCUTS, "shortcuts").map(|def| def.group("Site-wide")).into_iter().chain([
-                ShortcutDef::new("shortcuts.palette", "mod+k", "Open command palette")
-                    .group("Site-wide")
-                    .within(KEYBOARD_SHORTCUTS),
-                ShortcutDef::new("shortcuts.down", "j", "Move down")
-                    .group("Lists")
-                    .within(KEYBOARD_SHORTCUTS),
-                ShortcutDef::new("shortcuts.up", "k", "Move up")
-                    .group("Lists")
-                    .within(KEYBOARD_SHORTCUTS),
-                ShortcutDef::new("shortcuts.open", "o", "Open")
-                    .group("Lists")
-                    .within(KEYBOARD_SHORTCUTS),
-            ]),
+            go(KEYBOARD_SHORTCUTS, "shortcuts")
+                .map(|def| def.group("Site-wide"))
+                .into_iter()
+                .chain([
+                    ShortcutDef::new("shortcuts.palette", "mod+k", "Open command palette")
+                        .group("Site-wide")
+                        .within(KEYBOARD_SHORTCUTS),
+                    ShortcutDef::new("shortcuts.down", "j", "Move down")
+                        .group("Lists")
+                        .within(KEYBOARD_SHORTCUTS),
+                    ShortcutDef::new("shortcuts.up", "k", "Move up")
+                        .group("Lists")
+                        .within(KEYBOARD_SHORTCUTS),
+                    ShortcutDef::new("shortcuts.open", "o", "Open")
+                        .group("Lists")
+                        .within(KEYBOARD_SHORTCUTS),
+                ]),
         ))
         .extend(ShortcutCatalog::new([
             ShortcutDef::new("sidebar.dashboard", "g d", "Dashboard").within(SIDEBAR),

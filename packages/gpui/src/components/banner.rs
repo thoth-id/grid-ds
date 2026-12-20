@@ -1,7 +1,7 @@
 use super::alert::tone_icon;
 use super::badge::tone_paint;
-use super::icon::Icon;
 use super::button::ButtonVariant;
+use super::icon::Icon;
 use super::icon_button::IconButton;
 use super::{Size, Tone};
 use crate::icon_name::IconName;
@@ -27,10 +27,10 @@ pub enum BannerTone {
 impl From<BannerTone> for Tone {
     fn from(tone: BannerTone) -> Self {
         match tone {
-            BannerTone::Neutral => Tone::Neutral,
-            BannerTone::Info => Tone::Info,
-            BannerTone::Warning => Tone::Warning,
-            BannerTone::Danger => Tone::Danger,
+            BannerTone::Neutral => Self::Neutral,
+            BannerTone::Info => Self::Info,
+            BannerTone::Warning => Self::Warning,
+            BannerTone::Danger => Self::Danger,
         }
     }
 }
@@ -118,19 +118,23 @@ impl RenderOnce for Banner {
         let density = theme.density;
         let on_close = self.on_close;
         let dismiss = self.dismissible.then(|| {
-            IconButton::new("dismiss", cx.text(Text::ExtrasBannerDismiss), IconName::Close)
-                .size(Size::Sm)
-                .variant(ButtonVariant::Ghost)
-                .on_click(move |_, window, cx| {
-                    hidden.update(cx, |hidden, cx| {
-                        *hidden = true;
-                        cx.notify();
-                    });
+            IconButton::new(
+                "dismiss",
+                cx.text(Text::ExtrasBannerDismiss),
+                IconName::Close,
+            )
+            .size(Size::Sm)
+            .variant(ButtonVariant::Ghost)
+            .on_click(move |_, window, cx| {
+                hidden.update(cx, |hidden, cx| {
+                    *hidden = true;
+                    cx.notify();
+                });
 
-                    if let Some(on_close) = &on_close {
-                        on_close(window, cx);
-                    }
-                })
+                if let Some(on_close) = &on_close {
+                    on_close(window, cx);
+                }
+            })
         });
 
         div()

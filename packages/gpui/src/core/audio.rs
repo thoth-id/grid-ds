@@ -48,7 +48,11 @@ pub fn key_value(key: &str, value: f32, min: f32, max: f32, step: f32) -> Option
 pub fn fixed(value: f32, digits: u32) -> String {
     let scale = 10f32.powi(digits as i32);
     let rounded = (value.abs() * scale).round() / scale;
-    let sign = if value < 0.0 && rounded > 0.0 { "-" } else { "" };
+    let sign = if value < 0.0 && rounded > 0.0 {
+        "-"
+    } else {
+        ""
+    };
 
     format!("{sign}{rounded:.*}", digits as usize)
 }
@@ -112,6 +116,7 @@ pub fn stops(min: f32, max: f32, ticks: &[f32]) -> Vec<f32> {
 
     stops.extend(middle);
     stops.push(min);
+
     stops
 }
 
@@ -262,7 +267,13 @@ impl PeakTracker {
         is_busy
     }
 
-    pub fn mark(&self, channel: usize, fraction: f32, count: usize, is_tick: bool) -> Option<PeakMark> {
+    pub fn mark(
+        &self,
+        channel: usize,
+        fraction: f32,
+        count: usize,
+        is_tick: bool,
+    ) -> Option<PeakMark> {
         let peak = *self.values.get(channel)?;
 
         if is_tick {
@@ -330,9 +341,10 @@ mod tests {
 
     #[test]
     fn stops_run_from_the_top_with_the_ticks_between() {
-        assert_eq!(stops(-60.0, 6.0, &[0.0, -6.0, -12.0, -24.0, -40.0, 12.0, -60.0]), [
-            6.0, 0.0, -6.0, -12.0, -24.0, -40.0, -60.0
-        ]);
+        assert_eq!(
+            stops(-60.0, 6.0, &[0.0, -6.0, -12.0, -24.0, -40.0, 12.0, -60.0]),
+            [6.0, 0.0, -6.0, -12.0, -24.0, -40.0, -60.0]
+        );
     }
 
     #[test]
@@ -356,7 +368,10 @@ mod tests {
 
     #[test]
     fn a_send_adds_its_gain_and_never_passes_zero() {
-        assert_eq!(send_meter([-20.0, -10.0], -6.0, false, -60.0), [-26.0, -16.0]);
+        assert_eq!(
+            send_meter([-20.0, -10.0], -6.0, false, -60.0),
+            [-26.0, -16.0]
+        );
         assert_eq!(send_meter([-3.0, -3.0], 6.0, false, -60.0), [0.0, 0.0]);
         assert_eq!(send_meter([-20.0, -20.0], 0.0, true, -60.0), [-60.0, -60.0]);
 
@@ -388,9 +403,11 @@ mod tests {
         let result = bands(&bins, 48_000.0, 8, 20.0, 20_000.0, -80.0);
 
         assert!(result[0] <= 0.0 && result[0] > -1.0);
-        assert!(bands(&[f32::NEG_INFINITY; 8], 48_000.0, 4, 20.0, 20_000.0, -80.0)
-            .iter()
-            .all(|&value| value == -80.0));
+        assert!(
+            bands(&[f32::NEG_INFINITY; 8], 48_000.0, 4, 20.0, 20_000.0, -80.0)
+                .iter()
+                .all(|&value| value == -80.0)
+        );
     }
 
     #[test]

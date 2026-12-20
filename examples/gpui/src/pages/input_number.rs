@@ -20,6 +20,7 @@ fn number(value: f64, window: &mut Window, cx: &mut Context<Page>) -> Entity<Inp
         let mut state = InputState::new(window, cx);
 
         state.set_number(Some(value), window, cx);
+
         state
     })
 }

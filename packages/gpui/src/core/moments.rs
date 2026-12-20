@@ -113,9 +113,18 @@ mod tests {
         let today = day_number(NOON, 0);
 
         assert_eq!(long_date(today - 1, today, Language::En), "November 14");
-        assert_eq!(long_date(today - 1, today, Language::PtBr), "14 de novembro");
-        assert_eq!(long_date(today - 400, today, Language::En), "October 11, 2022");
-        assert_eq!(long_date(today - 400, today, Language::PtBr), "11 de outubro de 2022");
+        assert_eq!(
+            long_date(today - 1, today, Language::PtBr),
+            "14 de novembro"
+        );
+        assert_eq!(
+            long_date(today - 400, today, Language::En),
+            "October 11, 2022"
+        );
+        assert_eq!(
+            long_date(today - 400, today, Language::PtBr),
+            "11 de outubro de 2022"
+        );
     }
 
     #[test]

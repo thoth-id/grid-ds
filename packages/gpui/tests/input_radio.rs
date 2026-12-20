@@ -1,6 +1,7 @@
 use gpui::{
-    Context, FocusHandle, InteractiveElement, IntoElement, KeyDownEvent, KeyUpEvent, Keystroke, Modifiers, Render, SharedString,
-    TestAppContext, VisualTestContext, Window, div, point, prelude::*, px,
+    Context, FocusHandle, InteractiveElement, IntoElement, KeyDownEvent, KeyUpEvent, Keystroke,
+    Modifiers, Render, SharedString, TestAppContext, VisualTestContext, Window, div, point,
+    prelude::*, px,
 };
 use grid_gpui::{Appearance, Density, InputRadio, InputRadioOption, Theme};
 
@@ -20,23 +21,23 @@ impl Render for Form {
             .size_full()
             .child(div().id("before").size(px(10.0)).track_focus(&self.before))
             .child(
-            InputRadio::new("billing")
-                .label("Billing")
-                .disabled(self.disabled)
-                .locked(self.locked)
-                .options([
-                    InputRadioOption::new("monthly", "Monthly"),
-                    InputRadioOption::new("yearly", "Yearly"),
-                    InputRadioOption::new("custom", "Custom").disabled(true),
-                    InputRadioOption::new("lifetime", "Lifetime"),
-                ])
-                .when_some(self.value.clone(), |radio, value| radio.value(value))
-                .on_value_change(move |value, _, cx| {
-                    form.update(cx, |form, cx| {
-                        form.value = Some(value.clone());
-                        cx.notify();
-                    })
-                }),
+                InputRadio::new("billing")
+                    .label("Billing")
+                    .disabled(self.disabled)
+                    .locked(self.locked)
+                    .options([
+                        InputRadioOption::new("monthly", "Monthly"),
+                        InputRadioOption::new("yearly", "Yearly"),
+                        InputRadioOption::new("custom", "Custom").disabled(true),
+                        InputRadioOption::new("lifetime", "Lifetime"),
+                    ])
+                    .when_some(self.value.clone(), |radio, value| radio.value(value))
+                    .on_value_change(move |value, _, cx| {
+                        form.update(cx, |form, cx| {
+                            form.value = Some(value.clone());
+                            cx.notify();
+                        })
+                    }),
             )
             .child(div().id("after").size(px(10.0)).track_focus(&self.after))
     }
@@ -77,7 +78,9 @@ fn press(cx: &mut VisualTestContext, key: &'static str) {
 }
 
 fn value(form: &gpui::Entity<Form>, cx: &mut VisualTestContext) -> Option<String> {
-    form.read_with(cx, |form, _| form.value.as_ref().map(|value| value.to_string()))
+    form.read_with(cx, |form, _| {
+        form.value.as_ref().map(|value| value.to_string())
+    })
 }
 
 fn settle(cx: &mut VisualTestContext) {
@@ -99,11 +102,19 @@ fn tab_enters_on_the_chosen_option_and_arrows_choose_and_wrap(cx: &mut TestAppCo
 
     cx.update(|window, cx| window.focus_next(cx));
     press(cx, "down");
-    assert_eq!(value(&form, cx).as_deref(), Some("lifetime"), "skips the disabled option");
+    assert_eq!(
+        value(&form, cx).as_deref(),
+        Some("lifetime"),
+        "skips the disabled option"
+    );
 
     settle(cx);
     press(cx, "right");
-    assert_eq!(value(&form, cx).as_deref(), Some("monthly"), "wraps at the end");
+    assert_eq!(
+        value(&form, cx).as_deref(),
+        Some("monthly"),
+        "wraps at the end"
+    );
 
     settle(cx);
     press(cx, "left");
@@ -126,7 +137,11 @@ fn the_group_is_one_tab_stop(cx: &mut TestAppContext) {
     settle(cx);
     cx.update(|window, cx| window.focus_next(cx));
     press(cx, "up");
-    assert_eq!(value(&form, cx).as_deref(), Some("yearly"), "entered on the chosen option");
+    assert_eq!(
+        value(&form, cx).as_deref(),
+        Some("yearly"),
+        "entered on the chosen option"
+    );
 
     settle(cx);
     cx.update(|window, cx| {
@@ -165,7 +180,10 @@ fn locked_group_keeps_the_choice_and_focus_but_reports_no_change(cx: &mut TestAp
     cx.simulate_click(point(px(40.0), px(46.0)), Modifiers::default());
     cx.update(|window, cx| {
         window.focus_next(cx);
-        assert!(window.focused(cx).is_some(), "a locked group is still a tab stop");
+        assert!(
+            window.focused(cx).is_some(),
+            "a locked group is still a tab stop"
+        );
     });
     press(cx, "right");
     press(cx, "space");

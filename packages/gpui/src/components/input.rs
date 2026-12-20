@@ -1,8 +1,8 @@
+use super::Size;
 use super::field::Field;
 use super::icon::Icon;
 use super::input_number::NumberRules;
 use super::input_otp::OtpRules;
-use super::Size;
 use crate::core::brazil;
 use crate::core::masks::{self, MaskDefinition};
 use crate::core::numbers::Parsed;
@@ -12,16 +12,17 @@ use crate::strings::ActiveStrings;
 use crate::theme::ActiveTheme;
 use crate::tokens::{self, Colors};
 use gpui::{
-    AnyElement, AnyView, App, AppContext, Context, CursorStyle, Div, Edges, ElementId, Entity,
-    Empty, EventEmitter, FocusHandle, PathBuilder, Render, Focusable, FontWeight, InteractiveElement, IntoElement, MouseButton,
-    ParentElement, Pixels, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled,
-    Subscription, TextAlign, canvas, point, Window, accesskit::Toggled, div, prelude::*, px, relative,
+    AnyElement, AnyView, App, AppContext, Context, CursorStyle, Div, Edges, ElementId, Empty,
+    Entity, EventEmitter, FocusHandle, Focusable, FontWeight, InteractiveElement, IntoElement,
+    MouseButton, ParentElement, PathBuilder, Pixels, Render, RenderOnce, Role, SharedString,
+    StatefulInteractiveElement, Styled, Subscription, TextAlign, Window, accesskit::Toggled,
+    canvas, div, point, prelude::*, px, relative,
 };
 use gpui_base::A11yDisabledExt;
-use std::rc::Rc;
 use gpui_base::input::{
     InputAccessibility, InputEvent as EditorEvent, InputState as LineState, TextareaState,
 };
+use std::rc::Rc;
 
 /// What an [`InputState`] tells the app. Subscribe with `cx.subscribe`.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -203,12 +204,7 @@ impl InputState {
 
     /// Sets the number of an [`InputNumber`](super::input_number::InputNumber), written as the
     /// locale does. It does not send [`InputEvent::Change`].
-    pub fn set_number(
-        &mut self,
-        number: Option<f64>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
+    pub fn set_number(&mut self, number: Option<f64>, window: &mut Window, cx: &mut Context<Self>) {
         self.number = number;
         let text = self.number_text();
         self.write(text, window, cx);
@@ -343,7 +339,9 @@ impl InputState {
             let cursor = self.cursor(cx).min(typed.len());
             let before = typed.get(..cursor).unwrap_or(&typed);
 
-            position = brazil::clean(mask, before, *uppercase, tokens).chars().count();
+            position = brazil::clean(mask, before, *uppercase, tokens)
+                .chars()
+                .count();
 
             let deleted = typed.chars().count() < self.text.chars().count();
 
@@ -634,7 +632,9 @@ impl InputState {
             self.masked = settings.masked;
 
             if let Editor::Line(line) = &self.editor {
-                line.update(cx, |state, cx| state.set_masked(settings.masked, window, cx));
+                line.update(cx, |state, cx| {
+                    state.set_masked(settings.masked, window, cx)
+                });
             }
         }
 
@@ -647,14 +647,14 @@ impl InputState {
             area.update(cx, |state, _| state.set_editor_paddings(paddings));
         }
 
-        if let (Editor::Area(area), Some(max_rows)) = (&self.editor, settings.grow) {
-            if self.grow != settings.grow {
-                self.grow = settings.grow;
-                area.update(cx, |state, cx| {
-                    state.set_auto_grow(1, max_rows, cx);
-                    state.set_submit_on_enter(true, cx);
-                });
-            }
+        if let (Editor::Area(area), Some(max_rows)) = (&self.editor, settings.grow)
+            && self.grow != settings.grow
+        {
+            self.grow = settings.grow;
+            area.update(cx, |state, cx| {
+                state.set_auto_grow(1, max_rows, cx);
+                state.set_submit_on_enter(true, cx);
+            });
         }
     }
 
@@ -677,12 +677,7 @@ impl InputState {
     /// Starts an input method composition in a text area, as typing the first key of a
     /// Japanese syllable does.
     #[cfg(test)]
-    pub(crate) fn start_composing(
-        &self,
-        text: &str,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
+    pub(crate) fn start_composing(&self, text: &str, window: &mut Window, cx: &mut Context<Self>) {
         use gpui::EntityInputHandler;
 
         if let Editor::Area(area) = &self.editor {
@@ -835,12 +830,7 @@ struct Watcher {
 }
 
 /// Redraws the view that renders a control whenever its state changes.
-pub(crate) fn watch(
-    id: &ElementId,
-    state: &Entity<InputState>,
-    window: &mut Window,
-    cx: &mut App,
-) {
+pub(crate) fn watch(id: &ElementId, state: &Entity<InputState>, window: &mut Window, cx: &mut App) {
     window.use_keyed_state((id.clone(), "watch"), cx, |_, cx| Watcher {
         _subscription: cx.observe(state, |_, _, cx| cx.notify()),
     });
@@ -919,7 +909,9 @@ impl Chrome {
             .when(!wraps, |cell| cell.h_full())
             .when(!multi_line && !wraps, |cell| cell.px(metrics.padding))
             .when(filled, |cell| cell.bg(colors.surface))
-            .when(disabled, |cell| cell.cursor(CursorStyle::OperationNotAllowed))
+            .when(disabled, |cell| {
+                cell.cursor(CursorStyle::OperationNotAllowed)
+            })
             .when(!disabled, |cell| {
                 let focus = focus.clone();
 
@@ -950,10 +942,22 @@ impl Chrome {
             .border_1()
             .border_color(border)
             .bg(colors.bg)
-            .text_color(if disabled { colors.ink_subtle } else { colors.ink })
-            .font_family(if mono { tokens::FONT_MONO } else { tokens::FONT_SANS })
+            .text_color(if disabled {
+                colors.ink_subtle
+            } else {
+                colors.ink
+            })
+            .font_family(if mono {
+                tokens::FONT_MONO
+            } else {
+                tokens::FONT_SANS
+            })
             .text_size(metrics.text_size)
-            .line_height(if grows { px(20.0).into() } else { relative(1.2) })
+            .line_height(if grows {
+                px(20.0).into()
+            } else {
+                relative(1.2)
+            })
             .when(!focused && !filled, |row| {
                 row.hover(|style| style.border_color(colors.ink_muted))
             })
@@ -1072,7 +1076,11 @@ impl AffixButton {
             .h_full()
             .w(metrics.height - px(1.0))
             .bg(colors.bg)
-            .text_color(if disabled { colors.ink_subtle } else { colors.ink })
+            .text_color(if disabled {
+                colors.ink_subtle
+            } else {
+                colors.ink
+            })
             .map(|button| {
                 if trailing {
                     button.border_l_1()
@@ -1083,7 +1091,9 @@ impl AffixButton {
             .border_color(colors.line_strong)
             .when(!disabled, |button| {
                 button
-                    .when(self.focusable, |button| button.track_focus(&focus.tab_stop(true)))
+                    .when(self.focusable, |button| {
+                        button.track_focus(&focus.tab_stop(true))
+                    })
                     .cursor_pointer()
                     .hover(|style| style.bg(colors.surface_hover))
                     .active(|style| style.bg(colors.surface_pressed))
@@ -1148,7 +1158,11 @@ pub(crate) fn required_error(
     state: &InputState,
     cx: &App,
 ) -> Option<SharedString> {
-    (options.required && options.required_message && state.touched && state.value().is_empty() && !options.locked)
+    (options.required
+        && options.required_message
+        && state.touched
+        && state.value().is_empty()
+        && !options.locked)
         .then(|| cx.text(crate::Text::FormRequired))
 }
 
@@ -1366,13 +1380,13 @@ pub(crate) fn text_field(
 
     trailing.extend(variation.trailing);
 
-    let resize = (!single && !grows).then(|| {
-        window.use_keyed_state((id.clone(), "resize"), cx, |_, _| Resize::default())
-    });
+    let resize = (!single && !grows)
+        .then(|| window.use_keyed_state((id.clone(), "resize"), cx, |_, _| Resize::default()));
     let tall = resize
         .as_ref()
         .map(|resize| resize.read(cx).height.unwrap_or(TEXT_AREA_HEIGHT));
-    let overlay = resize.map(|resize| resize_handle(&id, resize, tall.unwrap_or_default(), &colors));
+    let overlay =
+        resize.map(|resize| resize_handle(&id, resize, tall.unwrap_or_default(), &colors));
     let field = Chrome {
         body,
         error,
@@ -1497,19 +1511,34 @@ mod tests {
             one_message(message("form"), message("control"), message("required")),
             message("form")
         );
-        assert_eq!(one_message(None, message("control"), message("required")), message("control"));
-        assert_eq!(one_message(None, None, message("required")), message("required"));
+        assert_eq!(
+            one_message(None, message("control"), message("required")),
+            message("control")
+        );
+        assert_eq!(
+            one_message(None, None, message("required")),
+            message("required")
+        );
         assert_eq!(one_message(None, None, None), None);
     }
 
     #[test]
     fn dragging_down_grows_the_text_area() {
-        assert_eq!(dragged_height(TEXT_AREA_HEIGHT, px(200.0), px(250.0)), px(148.0));
+        assert_eq!(
+            dragged_height(TEXT_AREA_HEIGHT, px(200.0), px(250.0)),
+            px(148.0)
+        );
     }
 
     #[test]
     fn dragging_up_stops_at_the_minimum() {
-        assert_eq!(dragged_height(TEXT_AREA_HEIGHT, px(200.0), px(190.0)), px(88.0));
-        assert_eq!(dragged_height(TEXT_AREA_HEIGHT, px(200.0), px(0.0)), TEXT_AREA_MIN_HEIGHT);
+        assert_eq!(
+            dragged_height(TEXT_AREA_HEIGHT, px(200.0), px(190.0)),
+            px(88.0)
+        );
+        assert_eq!(
+            dragged_height(TEXT_AREA_HEIGHT, px(200.0), px(0.0)),
+            TEXT_AREA_MIN_HEIGHT
+        );
     }
 }

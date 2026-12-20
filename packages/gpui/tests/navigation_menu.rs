@@ -2,9 +2,7 @@ use gpui::{
     Context, IntoElement, KeyDownEvent, KeyUpEvent, Keystroke, Modifiers, Render, SharedString,
     TestAppContext, VisualTestContext, Window, div, point, prelude::*, px,
 };
-use grid_gpui::{
-    Appearance, Density, NavigationItem, NavigationLink, NavigationMenu, Theme,
-};
+use grid_gpui::{Appearance, Density, NavigationItem, NavigationLink, NavigationMenu, Theme};
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -47,7 +45,9 @@ impl Render for View {
                     NavigationItem::new("Solutions")
                         .value("solutions")
                         .links([NavigationLink::new("Retail").on_select(select("retail"))]),
-                    NavigationItem::new("Pricing").active(true).on_click(visit("pricing")),
+                    NavigationItem::new("Pricing")
+                        .active(true)
+                        .on_click(visit("pricing")),
                     NavigationItem::new("Docs").on_click(visit("docs")),
                 ])
                 .on_value_change(move |value, _, _| changes.changes.borrow_mut().push(value)),
@@ -115,7 +115,11 @@ fn down_opens_the_panel_on_its_first_link_and_enter_follows_it(cx: &mut TestAppC
     press(cx, "down");
     press(cx, "enter");
     assert_eq!(*seen.selected.borrow(), ["payroll"]);
-    assert_eq!(changes(&seen), [some("0"), None], "following a link closes the panel");
+    assert_eq!(
+        changes(&seen),
+        [some("0"), None],
+        "following a link closes the panel"
+    );
 }
 
 #[gpui::test]
@@ -128,7 +132,11 @@ fn escape_closes_the_panel_and_returns_to_the_name(cx: &mut TestAppContext) {
     assert_eq!(changes(&seen), [some("0"), None]);
 
     press(cx, "down");
-    assert_eq!(changes(&seen), [some("0"), None, some("0")], "focus came back to Product");
+    assert_eq!(
+        changes(&seen),
+        [some("0"), None, some("0")],
+        "focus came back to Product"
+    );
 }
 
 #[gpui::test]
@@ -153,7 +161,11 @@ fn arrows_move_between_the_names_and_switch_the_open_panel(cx: &mut TestAppConte
     cx.simulate_click(point(px(150.0), px(18.0)), Modifiers::default());
     settle(cx);
     press(cx, "home");
-    assert_eq!(changes(&seen).last(), Some(&some("0")), "an open panel follows the focus");
+    assert_eq!(
+        changes(&seen).last(),
+        Some(&some("0")),
+        "an open panel follows the focus"
+    );
     press(cx, "end");
     assert_eq!(changes(&seen).last(), Some(&None), "Docs has no panel");
 }
@@ -187,7 +199,11 @@ fn a_click_keeps_the_panel_open_until_the_next_click(cx: &mut TestAppContext) {
 
     cx.simulate_mouse_move(point(px(600.0), px(380.0)), None, Modifiers::default());
     wait(cx, 400);
-    assert_eq!(changes(&seen), [some("0")], "a pinned panel ignores the pointer");
+    assert_eq!(
+        changes(&seen),
+        [some("0")],
+        "a pinned panel ignores the pointer"
+    );
 
     cx.simulate_click(point(px(40.0), px(18.0)), Modifiers::default());
     settle(cx);
@@ -280,7 +296,11 @@ fn a_controlled_menu_opened_by_the_keyboard_takes_focus_and_the_arrows_work(
     press(cx, "down");
     press(cx, "escape");
 
-    assert_eq!(changes.borrow().len(), 2, "Esc reached the panel, so the arrows did too");
+    assert_eq!(
+        changes.borrow().len(),
+        2,
+        "Esc reached the panel, so the arrows did too"
+    );
 }
 
 #[gpui::test]

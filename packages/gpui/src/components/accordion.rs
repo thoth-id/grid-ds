@@ -135,8 +135,9 @@ impl RenderOnce for Accordion {
                 let animates = changes > 0 && !cx.reduce_motion();
                 let theme = cx.theme();
                 let (colors, density) = (&theme.colors, theme.density);
-                let shows_focus =
-                    !item.disabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
+                let shows_focus = !item.disabled
+                    && focus.is_focused(window)
+                    && crate::shared::keyboard_focus(window, cx);
                 let on_change = self.on_value_change.clone();
                 let (current, multiple, value) = (self.value.clone(), self.multiple, item.value);
                 let hover = colors.surface_hover;
@@ -148,7 +149,11 @@ impl RenderOnce for Accordion {
                         trigger.track_focus(&focus.tab_stop(true))
                     })
                     .on_change(move |open, _, window, cx| {
-                        let mut values = if multiple { current.clone() } else { Vec::new() };
+                        let mut values = if multiple {
+                            current.clone()
+                        } else {
+                            Vec::new()
+                        };
 
                         if open {
                             values.push(value.clone());
@@ -257,7 +262,9 @@ fn reveal(
         .child(div().relative().child(panel).child(measure));
 
     if !animates {
-        return clip.when(!is_open, |clip| clip.h(px(0.0))).into_any_element();
+        return clip
+            .when(!is_open, |clip| clip.h(px(0.0)))
+            .into_any_element();
     }
 
     clip.with_animation(

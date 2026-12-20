@@ -1,9 +1,10 @@
 use gpui::{
     Context, Entity, IntoElement, KeyDownEvent, KeyUpEvent, Keystroke, Modifiers, MouseButton,
-    MouseDownEvent, MouseMoveEvent, MouseUpEvent, Render, TestAppContext, VisualTestContext, Window, div, point, prelude::*, px,
+    MouseDownEvent, MouseMoveEvent, MouseUpEvent, Render, TestAppContext, VisualTestContext,
+    Window, div, point, prelude::*, px,
 };
 use grid_gpui::{
-    Appearance, DayView, Date, DateTime, Density, ScheduleEvent, ScheduleResource, ScheduleSlot,
+    Appearance, Date, DateTime, DayView, Density, ScheduleEvent, ScheduleResource, ScheduleSlot,
     Theme, Time,
 };
 use std::cell::RefCell;
@@ -17,7 +18,14 @@ struct View {
 }
 
 fn at(hour: u8, minute: u8) -> DateTime {
-    DateTime::new(Date { year: 2026, month: 12, day: 16 }, Time { hour, minute })
+    DateTime::new(
+        Date {
+            year: 2026,
+            month: 12,
+            day: 16,
+        },
+        Time { hour, minute },
+    )
 }
 
 fn text(resource: &Option<gpui::SharedString>) -> &str {
@@ -36,7 +44,11 @@ impl Render for View {
                     ScheduleResource::new("camila", "Camila"),
                     ScheduleResource::new("andre", "Andre"),
                 ])
-                .date(Date { year: 2026, month: 12, day: 16 })
+                .date(Date {
+                    year: 2026,
+                    month: 12,
+                    day: 16,
+                })
                 .now(at(10, 20))
                 .start_hour(9)
                 .end_hour(15)
@@ -45,7 +57,10 @@ impl Render for View {
                     select_log.borrow_mut().push(format!("select {}", event.id));
                 })
                 .on_slot_click(move |start, resource, _, _| {
-                    slot_log.borrow_mut().push(format!("slot {start} {}", resource.map_or("", |id| id.as_ref())));
+                    slot_log.borrow_mut().push(format!(
+                        "slot {start} {}",
+                        resource.map_or("", |id| id.as_ref())
+                    ));
                 })
                 .on_create(move |range, _, _| {
                     create_log.borrow_mut().push(format!(
@@ -80,14 +95,20 @@ impl Render for View {
     }
 }
 
-fn open(events: Vec<ScheduleEvent>, cx: &mut TestAppContext) -> (Entity<View>, Log, &mut VisualTestContext) {
+fn open(
+    events: Vec<ScheduleEvent>,
+    cx: &mut TestAppContext,
+) -> (Entity<View>, Log, &mut VisualTestContext) {
     cx.update(|cx| {
         grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
     });
 
     let log = Log::default();
     let shared = log.clone();
-    let (view, cx) = cx.add_window_view(move |_, _| View { events, log: shared });
+    let (view, cx) = cx.add_window_view(move |_, _| View {
+        events,
+        log: shared,
+    });
 
     settle(cx);
     cx.update(|window, _| window.activate_window());
@@ -159,51 +180,87 @@ fn last(log: &Log) -> String {
 }
 
 #[gpui::test]
-fn each_resource_has_a_column_and_a_click_or_a_drag_reports_the_resource_of_its_column(cx: &mut TestAppContext) {
+fn each_resource_has_a_column_and_a_click_or_a_drag_reports_the_resource_of_its_column(
+    cx: &mut TestAppContext,
+) {
     let (_, log, cx) = open(Vec::new(), cx);
 
     drag(cx, (column_x(1), y(10.1)), (column_x(1), y(10.1)));
     assert_eq!(last(&log), "slot 2026-12-16T10:00 andre");
 
     drag(cx, (column_x(0), y(11.05)), (column_x(0), y(11.6)));
-    assert_eq!(last(&log), "create 2026-12-16T11:00 2026-12-16T11:45 camila");
+    assert_eq!(
+        last(&log),
+        "create 2026-12-16T11:00 2026-12-16T11:45 camila"
+    );
 }
 
 #[gpui::test]
-fn an_event_dragged_to_another_column_changes_its_resource_and_keeps_its_length(cx: &mut TestAppContext) {
+fn an_event_dragged_to_another_column_changes_its_resource_and_keeps_its_length(
+    cx: &mut TestAppContext,
+) {
     let events = vec![
-        ScheduleEvent::new("e", "e", at(10, 0)).end(at(11, 0)).resource_id("camila"),
-        ScheduleEvent::new("f", "f", at(10, 0)).end(at(10, 30)).resource_id("andre"),
+        ScheduleEvent::new("e", "e", at(10, 0))
+            .end(at(11, 0))
+            .resource_id("camila"),
+        ScheduleEvent::new("f", "f", at(10, 0))
+            .end(at(10, 30))
+            .resource_id("andre"),
     ];
     let (view, log, cx) = open(events, cx);
 
     drag(cx, (column_x(0), y(10.5)), (column_x(1), y(12.5)));
 
-    assert_eq!(last(&log), "change e 2026-12-16T12:00 2026-12-16T13:00 andre");
-    view.read_with(cx, |view, _| assert_eq!(text(&view.events[0].resource_id), "andre"));
+    assert_eq!(
+        last(&log),
+        "change e 2026-12-16T12:00 2026-12-16T13:00 andre"
+    );
+    view.read_with(cx, |view, _| {
+        assert_eq!(text(&view.events[0].resource_id), "andre")
+    });
     assert_eq!(log.borrow().len(), 1);
 }
 
 #[gpui::test]
-fn an_event_stays_in_the_column_of_its_resource_and_resizes_to_a_quarter_of_an_hour(cx: &mut TestAppContext) {
-    let events = vec![ScheduleEvent::new("e", "e", at(10, 0)).end(at(11, 0)).resource_id("andre")];
+fn an_event_stays_in_the_column_of_its_resource_and_resizes_to_a_quarter_of_an_hour(
+    cx: &mut TestAppContext,
+) {
+    let events = vec![
+        ScheduleEvent::new("e", "e", at(10, 0))
+            .end(at(11, 0))
+            .resource_id("andre"),
+    ];
     let (_, log, cx) = open(events, cx);
 
     drag(cx, (column_x(0), y(10.55)), (column_x(0), y(10.55)));
-    assert_eq!(last(&log), "slot 2026-12-16T10:30 camila", "the event of andre is not in the column of camila");
+    assert_eq!(
+        last(&log),
+        "slot 2026-12-16T10:30 camila",
+        "the event of andre is not in the column of camila"
+    );
 
     drag(cx, (column_x(1), y(11.0) - 3.0), (column_x(1), y(10.1)));
 
-    assert_eq!(last(&log), "change e 2026-12-16T10:00 2026-12-16T10:15 andre");
+    assert_eq!(
+        last(&log),
+        "change e 2026-12-16T10:00 2026-12-16T10:15 andre"
+    );
 }
 
 #[gpui::test]
 fn a_click_on_an_event_after_it_was_dragged_to_another_column_selects_it(cx: &mut TestAppContext) {
-    let events = vec![ScheduleEvent::new("e", "e", at(10, 0)).end(at(11, 0)).resource_id("camila")];
+    let events = vec![
+        ScheduleEvent::new("e", "e", at(10, 0))
+            .end(at(11, 0))
+            .resource_id("camila"),
+    ];
     let (_, log, cx) = open(events, cx);
 
     drag(cx, (column_x(0), y(10.5)), (column_x(1), y(12.5)));
-    assert_eq!(last(&log), "change e 2026-12-16T12:00 2026-12-16T13:00 andre");
+    assert_eq!(
+        last(&log),
+        "change e 2026-12-16T12:00 2026-12-16T13:00 andre"
+    );
 
     drag(cx, (column_x(1), y(12.5)), (column_x(1), y(12.5)));
 
@@ -212,7 +269,11 @@ fn a_click_on_an_event_after_it_was_dragged_to_another_column_selects_it(cx: &mu
 
 #[gpui::test]
 fn enter_on_an_event_after_it_was_dragged_to_another_column_selects_it(cx: &mut TestAppContext) {
-    let events = vec![ScheduleEvent::new("e", "e", at(10, 0)).end(at(11, 0)).resource_id("camila")];
+    let events = vec![
+        ScheduleEvent::new("e", "e", at(10, 0))
+            .end(at(11, 0))
+            .resource_id("camila"),
+    ];
     let (_, log, cx) = open(events, cx);
 
     drag(cx, (column_x(0), y(10.5)), (column_x(1), y(12.5)));
@@ -224,7 +285,11 @@ fn enter_on_an_event_after_it_was_dragged_to_another_column_selects_it(cx: &mut 
 
 #[gpui::test]
 fn enter_on_an_event_selects_it(cx: &mut TestAppContext) {
-    let events = vec![ScheduleEvent::new("e", "e", at(10, 0)).end(at(11, 0)).resource_id("camila")];
+    let events = vec![
+        ScheduleEvent::new("e", "e", at(10, 0))
+            .end(at(11, 0))
+            .resource_id("camila"),
+    ];
     let (_, log, cx) = open(events, cx);
 
     cx.update(|window, cx| window.focus_next(cx));
@@ -235,10 +300,17 @@ fn enter_on_an_event_selects_it(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn dropping_an_event_does_not_also_select_it(cx: &mut TestAppContext) {
-    let events = vec![ScheduleEvent::new("e", "e", at(10, 0)).end(at(11, 0)).resource_id("camila")];
+    let events = vec![
+        ScheduleEvent::new("e", "e", at(10, 0))
+            .end(at(11, 0))
+            .resource_id("camila"),
+    ];
     let (_, log, cx) = open(events, cx);
 
     drag(cx, (column_x(0), y(10.5)), (column_x(0), y(12.5)));
 
-    assert_eq!(*log.borrow(), ["change e 2026-12-16T12:00 2026-12-16T13:00 camila"]);
+    assert_eq!(
+        *log.borrow(),
+        ["change e 2026-12-16T12:00 2026-12-16T13:00 camila"]
+    );
 }

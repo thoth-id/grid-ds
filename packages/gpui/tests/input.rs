@@ -70,7 +70,11 @@ impl Render for Fields {
             .child(InputTextArea::new("notes", &self.notes))
             .child(InputMask::new("cpf", &self.cpf, MaskDefinition::cpf()))
             .child(InputTel::new("phone", &self.phone))
-            .child(InputNumber::new("quantity", &self.quantity).min(1.0).max(99.0))
+            .child(
+                InputNumber::new("quantity", &self.quantity)
+                    .min(1.0)
+                    .max(99.0),
+            )
             .child(
                 InputOtp::new("code", &self.code)
                     .length(6)
@@ -129,8 +133,10 @@ fn typing_fills_the_state_and_reports_changes(cx: &mut TestAppContext) {
     let log = events.clone();
 
     cx.update(|_, cx| {
-        cx.subscribe(&name, move |_, event: &InputEvent, _| log.borrow_mut().push(*event))
-            .detach();
+        cx.subscribe(&name, move |_, event: &InputEvent, _| {
+            log.borrow_mut().push(*event)
+        })
+        .detach();
     });
     focus(cx, &name);
     cx.simulate_input("Ana");
@@ -138,7 +144,12 @@ fn typing_fills_the_state_and_reports_changes(cx: &mut TestAppContext) {
     assert_eq!(value(cx, &name), "Ana");
     assert_eq!(
         *events.borrow(),
-        [InputEvent::Focus, InputEvent::Change, InputEvent::Change, InputEvent::Change]
+        [
+            InputEvent::Focus,
+            InputEvent::Change,
+            InputEvent::Change,
+            InputEvent::Change
+        ]
     );
 }
 
@@ -150,8 +161,10 @@ fn setting_the_value_is_silent(cx: &mut TestAppContext) {
     let log = events.clone();
 
     cx.update(|window, cx| {
-        cx.subscribe(&name, move |_, event: &InputEvent, _| log.borrow_mut().push(*event))
-            .detach();
+        cx.subscribe(&name, move |_, event: &InputEvent, _| {
+            log.borrow_mut().push(*event)
+        })
+        .detach();
         name.update(cx, |state, cx| state.set_value("Q4 report", window, cx));
     });
 
@@ -386,11 +399,17 @@ fn a_number_is_clamped_when_the_field_loses_focus(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("cmd-a backspace");
     cx.simulate_input("150");
 
-    assert_eq!(quantity.read_with(cx, |state, _| state.number()), Some(150.0));
+    assert_eq!(
+        quantity.read_with(cx, |state, _| state.number()),
+        Some(150.0)
+    );
 
     blur(cx, &fields);
 
-    assert_eq!(quantity.read_with(cx, |state, _| state.number()), Some(99.0));
+    assert_eq!(
+        quantity.read_with(cx, |state, _| state.number()),
+        Some(99.0)
+    );
     assert_eq!(text(cx, &quantity), "99");
 }
 
@@ -423,8 +442,10 @@ fn an_otp_fills_cell_by_cell_and_reports_completion(cx: &mut TestAppContext) {
     let log = events.clone();
 
     cx.update(|_, cx| {
-        cx.subscribe(&code, move |_, event: &InputEvent, _| log.borrow_mut().push(*event))
-            .detach();
+        cx.subscribe(&code, move |_, event: &InputEvent, _| {
+            log.borrow_mut().push(*event)
+        })
+        .detach();
     });
     focus(cx, &code);
     cx.simulate_input("ab-12");
@@ -435,7 +456,14 @@ fn an_otp_fills_cell_by_cell_and_reports_completion(cx: &mut TestAppContext) {
     cx.simulate_input("c3");
 
     assert_eq!(value(cx, &code), "AB12C3");
-    assert_eq!(events.borrow().iter().filter(|event| **event == InputEvent::Complete).count(), 1);
+    assert_eq!(
+        events
+            .borrow()
+            .iter()
+            .filter(|event| **event == InputEvent::Complete)
+            .count(),
+        1
+    );
 
     cx.simulate_input("9");
 
@@ -485,14 +513,22 @@ struct Stepper {
 
 impl Render for Stepper {
     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-        div()
-            .w(px(200.0))
-            .child(InputNumber::new("quantity", &self.quantity).min(0.0).max(5.0))
+        div().w(px(200.0)).child(
+            InputNumber::new("quantity", &self.quantity)
+                .min(0.0)
+                .max(5.0),
+        )
     }
 }
 
-const INCREASE: Point<Pixels> = Point { x: px(180.0), y: px(16.0) };
-const DECREASE: Point<Pixels> = Point { x: px(20.0), y: px(16.0) };
+const INCREASE: Point<Pixels> = Point {
+    x: px(180.0),
+    y: px(16.0),
+};
+const DECREASE: Point<Pixels> = Point {
+    x: px(20.0),
+    y: px(16.0),
+};
 
 fn stepper(cx: &mut TestAppContext) -> (Entity<InputState>, &mut VisualTestContext) {
     cx.update(|cx| {
@@ -580,7 +616,11 @@ fn releasing_away_from_the_button_stops_the_repeat(cx: &mut TestAppContext) {
     cx.simulate_mouse_down(INCREASE, MouseButton::Left, Modifiers::none());
     cx.executor().advance_clock(Duration::from_millis(400));
     cx.run_until_parked();
-    cx.simulate_mouse_up(point(px(100.0), px(300.0)), MouseButton::Left, Modifiers::none());
+    cx.simulate_mouse_up(
+        point(px(100.0), px(300.0)),
+        MouseButton::Left,
+        Modifiers::none(),
+    );
 
     let stopped = quantity(cx, &state);
 

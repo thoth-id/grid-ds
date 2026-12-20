@@ -4,13 +4,14 @@ use super::empty_state::{EmptyState, EmptyStateDescription, EmptyStateTitle};
 use super::icon::Icon;
 use super::notification_bell::NotificationBell;
 use super::open::{Layer, OpenProps, open_api};
-use crate::OpenHandle;
 use super::popover::Align;
+use super::popup::Popup;
 use super::segmented_control::{SegmentedControl, SegmentedControlItem};
 use super::sheet::Sheet;
 use super::spinner::Spinner;
 use super::tooltip::Tooltip;
 use super::{Size, Tone};
+use crate::OpenHandle;
 use crate::core::moments;
 use crate::icon_name::IconName;
 use crate::shared::{focus_ring, scrollbar};
@@ -22,7 +23,6 @@ use gpui::{
     AnyElement, App, ElementId, FocusHandle, FontWeight, Hsla, IntoElement, Pixels, RenderOnce,
     Role, ScrollHandle, SharedString, Window, div, prelude::*, px,
 };
-use super::popup::Popup;
 use gpui_base::ScrollbarAxis;
 use std::rc::Rc;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -362,7 +362,10 @@ impl RenderOnce for NotificationCenter {
             .filter(|item| filter == NotificationFilter::All || !item.read)
             .cloned()
             .collect();
-        let title = self.label.clone().unwrap_or_else(|| cx.text(Text::NotifyTitle));
+        let title = self
+            .label
+            .clone()
+            .unwrap_or_else(|| cx.text(Text::NotifyTitle));
 
         let new_text = state.update(cx, |state, cx| {
             let ids: Vec<SharedString> = self.items.iter().map(|item| item.id.clone()).collect();
@@ -375,6 +378,7 @@ impl RenderOnce for NotificationCenter {
             }
 
             state.known = ids;
+
             state.announced.clone()
         });
         let scroll = state.read(cx).scroll.clone();
@@ -384,9 +388,11 @@ impl RenderOnce for NotificationCenter {
             .map(|item| {
                 let handle = |kind: &str, window: &mut Window, cx: &mut App| {
                     window
-                        .use_keyed_state((id.clone(), format!("{kind}-{}", item.id)), cx, |_, cx| {
-                            cx.focus_handle()
-                        })
+                        .use_keyed_state(
+                            (id.clone(), format!("{kind}-{}", item.id)),
+                            cx,
+                            |_, cx| cx.focus_handle(),
+                        )
                         .read(cx)
                         .clone()
                 };
@@ -693,7 +699,11 @@ fn row(
     let focus = handles.items[position].clone();
     let shows_focus = focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
     let (border, tile, icon_color) = tone_colors(item.tone, colors);
-    let marker = if item.tone == Tone::Neutral { colors.ink } else { icon_color };
+    let marker = if item.tone == Tone::Neutral {
+        colors.ink
+    } else {
+        icon_color
+    };
     let ago = moments::ago_text(&moments::ago(item.time, now, offset, language), language);
     let full = format!(
         "{}, {}",
@@ -801,7 +811,11 @@ fn row(
                 .child(
                     Button::new((id.clone(), format!("mark-{}", item.id)), mark_label)
                         .focus_handle(&handles.buttons[position].clone().tab_stop(false))
-                        .icon(if item.read { IconName::Mail } else { IconName::Done })
+                        .icon(if item.read {
+                            IconName::Mail
+                        } else {
+                            IconName::Done
+                        })
                         .icon_only(true)
                         .variant(ButtonVariant::Ghost)
                         .size(Size::Sm)
@@ -877,7 +891,10 @@ fn footer(
 /// Arrow Up and Down, Home and End move between the items, Right reaches the mark button of the
 /// item and Left goes back.
 fn move_focus(handles: &Handles, key: &str, window: &mut Window, cx: &mut App) {
-    let Some(item) = handles.items.iter().position(|handle| handle.contains_focused(window, cx))
+    let Some(item) = handles
+        .items
+        .iter()
+        .position(|handle| handle.contains_focused(window, cx))
     else {
         return;
     };

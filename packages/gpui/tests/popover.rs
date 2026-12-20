@@ -15,15 +15,18 @@ impl Render for View {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let opened = cx.entity().downgrade();
         let closed = opened.clone();
-        let popover = Popover::new("share", Button::new("trigger", "Share").disabled(self.disabled))
-            .handle(&self.handle)
-            .on_open(move |_, cx| {
-                opened.update(cx, |view, _| view.events.push("open")).ok();
-            })
-            .on_close(move |_, cx| {
-                closed.update(cx, |view, _| view.events.push("close")).ok();
-            })
-            .child(Button::new("inside", "Copy"));
+        let popover = Popover::new(
+            "share",
+            Button::new("trigger", "Share").disabled(self.disabled),
+        )
+        .handle(&self.handle)
+        .on_open(move |_, cx| {
+            opened.update(cx, |view, _| view.events.push("open")).ok();
+        })
+        .on_close(move |_, cx| {
+            closed.update(cx, |view, _| view.events.push("close")).ok();
+        })
+        .child(Button::new("inside", "Copy"));
         let popover = match self.controlled {
             Some(open) => popover.open(open),
             None => popover,

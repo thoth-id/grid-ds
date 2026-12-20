@@ -111,7 +111,10 @@ fn two_picks_make_a_range_and_close(cx: &mut TestAppContext) {
 
     press(cx, "right right enter");
 
-    assert_eq!(changes(&view, cx), [Some(range(day(2026, 12, 18), day(2026, 12, 20)))]);
+    assert_eq!(
+        changes(&view, cx),
+        [Some(range(day(2026, 12, 18), day(2026, 12, 20)))]
+    );
     assert!(!is_open(&view, cx));
     assert_eq!(focused(cx), trigger);
 }
@@ -124,18 +127,29 @@ fn picking_the_later_day_first_gives_the_same_range(cx: &mut TestAppContext) {
     press(cx, "enter");
     press(cx, "enter left left left enter");
 
-    assert_eq!(changes(&view, cx), [Some(range(day(2026, 12, 15), day(2026, 12, 18)))]);
+    assert_eq!(
+        changes(&view, cx),
+        [Some(range(day(2026, 12, 15), day(2026, 12, 18)))]
+    );
 }
 
 #[gpui::test]
 fn the_grid_opens_on_the_start_of_the_value(cx: &mut TestAppContext) {
-    let (view, cx) = open(Some(range(day(2026, 12, 2), day(2026, 12, 9))), false, false, cx);
+    let (view, cx) = open(
+        Some(range(day(2026, 12, 2), day(2026, 12, 9))),
+        false,
+        false,
+        cx,
+    );
 
     focus_trigger(cx);
     press(cx, "down");
     press(cx, "enter pagedown enter");
 
-    assert_eq!(changes(&view, cx), [Some(range(day(2026, 12, 2), day(2027, 1, 2)))]);
+    assert_eq!(
+        changes(&view, cx),
+        [Some(range(day(2026, 12, 2), day(2027, 1, 2)))]
+    );
 }
 
 #[gpui::test]
@@ -152,7 +166,10 @@ fn escape_cancels_a_pick_in_progress(cx: &mut TestAppContext) {
     press(cx, "enter");
     press(cx, "enter enter");
 
-    assert_eq!(changes(&view, cx), [Some(range(day(2026, 12, 18), day(2026, 12, 18)))]);
+    assert_eq!(
+        changes(&view, cx),
+        [Some(range(day(2026, 12, 18), day(2026, 12, 18)))]
+    );
 }
 
 #[gpui::test]
@@ -169,18 +186,31 @@ fn days_outside_min_and_max_cannot_be_picked(cx: &mut TestAppContext) {
     press(cx, "left enter");
     press(cx, "enter");
 
-    assert_eq!(changes(&view, cx), [Some(range(day(2026, 12, 20), day(2026, 12, 20)))]);
+    assert_eq!(
+        changes(&view, cx),
+        [Some(range(day(2026, 12, 20), day(2026, 12, 20)))]
+    );
 }
 
 #[gpui::test]
 fn delete_clears_and_a_locked_field_does_not_open(cx: &mut TestAppContext) {
-    let (view, cx) = open(Some(range(day(2026, 12, 2), day(2026, 12, 9))), false, false, cx);
+    let (view, cx) = open(
+        Some(range(day(2026, 12, 2), day(2026, 12, 9))),
+        false,
+        false,
+        cx,
+    );
 
     focus_trigger(cx);
     press(cx, "delete");
     assert_eq!(changes(&view, cx), [None]);
 
-    let (view, cx) = open(Some(range(day(2026, 12, 2), day(2026, 12, 9))), true, false, cx);
+    let (view, cx) = open(
+        Some(range(day(2026, 12, 2), day(2026, 12, 9))),
+        true,
+        false,
+        cx,
+    );
 
     focus_trigger(cx);
     press(cx, "enter down delete");

@@ -18,10 +18,15 @@ export interface TooltipProps {
 
 interface TooltipPosition {
   density: string | null
+  isBelow: boolean
   left: number
   theme: string | null
   top: number
 }
+
+const TOOLTIP_GAP = 6
+
+const WINDOW_MARGIN = 8
 
 function renderTooltipPortal(node: ReactElement): ReactElement {
   return ReactDOM.createPortal(node, document.body)
@@ -47,6 +52,7 @@ function TooltipField(props: TooltipProps, ref: ForwardedRef<OpenHandle>): React
   })
   const [position, setPosition] = useState<TooltipPosition | null>(null)
   const wrapRef = useRef<HTMLSpanElement>(null)
+  const tipRef = useRef<HTMLSpanElement>(null)
   const timerRef = useRef(0)
   const isBottom = side === 'bottom'
 
@@ -69,12 +75,25 @@ function TooltipField(props: TooltipProps, ref: ForwardedRef<OpenHandle>): React
       const rect = wrapper.getBoundingClientRect()
       const themeRoot = wrapper.closest('[data-gds-theme]')
       const densityRoot = wrapper.closest('[data-gds-density]')
+      const root = wrapper.ownerDocument.documentElement
+      const width = tipRef.current?.offsetWidth ?? 0
+      const height = tipRef.current?.offsetHeight ?? 0
+      const fitsAbove = rect.top - TOOLTIP_GAP - height >= WINDOW_MARGIN
+      const fitsBelow = rect.bottom + TOOLTIP_GAP + height <= root.clientHeight - WINDOW_MARGIN
+      // Like the GPUI tooltip: it opens on the other side when its own does not fit and the other
+      // does, and shifts sideways to stay inside the window.
+      const isBelow = isBottom ? fitsBelow || !fitsAbove : !fitsAbove && fitsBelow
+      const center = rect.left + rect.width / 2
+      const lowest = WINDOW_MARGIN + width / 2
+      const highest = root.clientWidth - WINDOW_MARGIN - width / 2
+      const left = lowest > highest ? center : Math.min(Math.max(center, lowest), highest)
 
       setPosition({
         density: densityRoot?.getAttribute('data-gds-density') ?? null,
-        left: rect.left + rect.width / 2,
+        isBelow,
+        left,
         theme: themeRoot?.getAttribute('data-gds-theme') ?? null,
-        top: isBottom ? rect.bottom + 6 : rect.top - 6
+        top: isBelow ? rect.bottom + TOOLTIP_GAP : rect.top - TOOLTIP_GAP
       })
     }
 
@@ -106,9 +125,10 @@ function TooltipField(props: TooltipProps, ref: ForwardedRef<OpenHandle>): React
 
   const anchor = children as ReactElement<{ 'aria-describedby'?: string }>
   const tip = h('span', {
+    ref: tipRef,
     'data-gds-density': position?.density || undefined,
     'data-gds-theme': position?.theme || undefined,
-    className: cx('gds-tip', isBottom && 'is-bottom'),
+    className: cx('gds-tip', (position ? position.isBelow : isBottom) && 'is-bottom'),
     id: autoId,
     role: 'tooltip',
     style: position ? { left: position.left, top: position.top } : { visibility: 'hidden' }

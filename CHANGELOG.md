@@ -26,6 +26,7 @@ Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep
 - `DropdownMenu`, `ContextMenu`, `Menubar`, `Command` and `Sidebar` (React and `grid-gpui`): a `shortcut` shows one key cap per key (`G D`, `⇧ ⌘ Z`, `Ctrl Shift Z`) instead of one run of text. The text splits on spaces, then on `+` or after each leading `⌃ ⌥ ⇧ ⌘`.
 - `Command` and `CommandDialog` (React and `grid-gpui`): Tab moves the active item down and Shift+Tab moves it up, like the arrow keys, and focus stays in the search box. The search row shows the 2px focus ring while the box has focus. The examples note that the G, D, P and N shortcuts work outside the search field and show the command that ran.
 - `Prose` italics and bold `CodeEditor` lines use the real IBM Plex Sans 400 italic and IBM Plex Mono 600 faces, no longer synthesized by the browser.
+- `Tooltip` (React): opens on the other side when its `side` has no room and shifts sideways to stay inside the window, like `grid-gpui`.
 
 ### Fixed
 

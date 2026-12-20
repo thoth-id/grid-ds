@@ -19413,6 +19413,8 @@ function Toolbar(props) {
 	}, decoratedChildren);
 }
 // packages/react/src/components/Tooltip/Tooltip.ts
+const TOOLTIP_GAP = 6;
+const WINDOW_MARGIN = 8;
 function renderTooltipPortal(node) {
 	return ReactDOM.createPortal(node, document.body);
 }
@@ -19427,6 +19429,7 @@ function TooltipField(props, ref) {
 	});
 	const [position, setPosition] = useState(null);
 	const wrapRef = useRef(null);
+	const tipRef = useRef(null);
 	const timerRef = useRef(0);
 	const isBottom = side === "bottom";
 	useOpenHandle(ref, setOpen);
@@ -19434,17 +19437,28 @@ function TooltipField(props, ref) {
 	useIsoLayoutEffect(() => {
 		if (!isOpen) return;
 		function place() {
-			var _densityRoot$getAttri, _themeRoot$getAttribu;
+			var _tipRef$current$offse, _tipRef$current, _tipRef$current$offse2, _tipRef$current2, _densityRoot$getAttri, _themeRoot$getAttribu;
 			const wrapper = wrapRef.current;
 			if (!wrapper) return;
 			const rect = wrapper.getBoundingClientRect();
 			const themeRoot = wrapper.closest("[data-gds-theme]");
 			const densityRoot = wrapper.closest("[data-gds-density]");
+			const root = wrapper.ownerDocument.documentElement;
+			const width = (_tipRef$current$offse = (_tipRef$current = tipRef.current) === null || _tipRef$current === void 0 ? void 0 : _tipRef$current.offsetWidth) !== null && _tipRef$current$offse !== void 0 ? _tipRef$current$offse : 0;
+			const height = (_tipRef$current$offse2 = (_tipRef$current2 = tipRef.current) === null || _tipRef$current2 === void 0 ? void 0 : _tipRef$current2.offsetHeight) !== null && _tipRef$current$offse2 !== void 0 ? _tipRef$current$offse2 : 0;
+			const fitsAbove = rect.top - TOOLTIP_GAP - height >= WINDOW_MARGIN;
+			const fitsBelow = rect.bottom + TOOLTIP_GAP + height <= root.clientHeight - WINDOW_MARGIN;
+			const isBelow = isBottom ? fitsBelow || !fitsAbove : !fitsAbove && fitsBelow;
+			const center = rect.left + rect.width / 2;
+			const lowest = WINDOW_MARGIN + width / 2;
+			const highest = root.clientWidth - WINDOW_MARGIN - width / 2;
+			const left = lowest > highest ? center : Math.min(Math.max(center, lowest), highest);
 			setPosition({
 				density: (_densityRoot$getAttri = densityRoot === null || densityRoot === void 0 ? void 0 : densityRoot.getAttribute("data-gds-density")) !== null && _densityRoot$getAttri !== void 0 ? _densityRoot$getAttri : null,
-				left: rect.left + rect.width / 2,
+				isBelow,
+				left,
 				theme: (_themeRoot$getAttribu = themeRoot === null || themeRoot === void 0 ? void 0 : themeRoot.getAttribute("data-gds-theme")) !== null && _themeRoot$getAttribu !== void 0 ? _themeRoot$getAttribu : null,
-				top: isBottom ? rect.bottom + 6 : rect.top - 6
+				top: isBelow ? rect.bottom + TOOLTIP_GAP : rect.top - TOOLTIP_GAP
 			});
 		}
 		place();
@@ -19468,9 +19482,10 @@ function TooltipField(props, ref) {
 	}
 	const anchor = children;
 	const tip = h("span", {
+		ref: tipRef,
 		"data-gds-density": (position === null || position === void 0 ? void 0 : position.density) || void 0,
 		"data-gds-theme": (position === null || position === void 0 ? void 0 : position.theme) || void 0,
-		className: cx("gds-tip", isBottom && "is-bottom"),
+		className: cx("gds-tip", (position ? position.isBelow : isBottom) && "is-bottom"),
 		id: autoId,
 		role: "tooltip",
 		style: position ? {

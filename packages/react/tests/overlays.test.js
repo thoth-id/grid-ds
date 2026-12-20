@@ -663,18 +663,28 @@ window.__tests['tooltip'] = async function () {
       )
     ),
     h(
-      G.Tooltip,
+      'div',
       {
-        content: 'Below',
-        delay: 0,
-        side: 'bottom'
+        style: {
+          position: 'fixed',
+          top: 8,
+          left: 160
+        }
       },
       h(
-        'button',
+        G.Tooltip,
         {
-          id: 'tip-btn2'
+          content: 'Below',
+          delay: 0,
+          side: 'bottom'
         },
-        'Lo'
+        h(
+          'button',
+          {
+            id: 'tip-btn2'
+          },
+          'Lo'
+        )
       )
     )
   ))
@@ -724,6 +734,72 @@ window.__tests['tooltip'] = async function () {
   m.unmount()
   await k.wait()
   out.removedOnUnmount = !d.getElementById(id)
+
+  return out
+}
+
+window.__tests['tooltipFlip'] = async function () {
+  const k = overlaysKit(frame('Tooltip'))
+  const d = k.d
+  const h = k.h
+  const G = k.G
+  const out = {}
+
+  function corner(id, side, style) {
+    return h(
+      'div',
+      {
+        style: Object.assign({ position: 'fixed' }, style)
+      },
+      h(
+        G.Tooltip,
+        {
+          content: 'A label long enough to pass the edge',
+          delay: 0,
+          side
+        },
+        h(
+          'button',
+          {
+            id
+          },
+          'X'
+        )
+      )
+    )
+  }
+
+  const m = k.mount(h(
+    'div',
+    null,
+    corner('flip-top', 'top', { top: 0, left: 0 }),
+    corner('flip-bottom', 'bottom', { bottom: 0, right: 0 })
+  ))
+
+  await k.wait(100)
+  const root = d.documentElement
+
+  function tipOf(b) {
+    return d.getElementById(b.getAttribute('aria-describedby'))
+  }
+
+  const top = d.getElementById('flip-top')
+
+  top.focus()
+  await k.wait(100)
+  const r = tipOf(top).getBoundingClientRect()
+
+  out.topFlipsBelow = r.top >= top.getBoundingClientRect().bottom
+  out.shiftsRight = r.left >= 7.5
+  const bottom = d.getElementById('flip-bottom')
+
+  bottom.focus()
+  await k.wait(100)
+  const r2 = tipOf(bottom).getBoundingClientRect()
+
+  out.bottomFlipsAbove = r2.bottom <= bottom.getBoundingClientRect().top
+  out.shiftsLeft = r2.right <= root.clientWidth - 7.5
+  m.unmount()
 
   return out
 }

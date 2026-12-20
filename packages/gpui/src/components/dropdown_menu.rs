@@ -7,7 +7,7 @@ use crate::icon_name::IconName;
 use gpui::{
     App, ElementId, IntoElement, RenderOnce, SharedString, Window, prelude::*, px,
 };
-use gpui_base::Popup;
+use super::popup::Popup;
 use std::rc::Rc;
 
 /// A button that opens a list of actions. Enter, Space or Down opens it; arrows, Home, End and

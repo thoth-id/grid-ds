@@ -1,5 +1,7 @@
 import { OVERLAY_FOCUSABLE } from '../../../web/src/focus'
-import { useDismiss, useDismissOnFocusOut, useFocusWithin, useOpen, useOpenHandle } from './hooks'
+import { placePanel } from '../../../web/src/placement'
+import type { PlacementSide } from '../../../web/src/placement'
+import { useDismiss, useDismissOnFocusOut, useFocusWithin, useIsoLayoutEffect, useOpen, useOpenHandle } from './hooks'
 import type { OpenOptions } from './hooks'
 import { useEffect, useRef } from './react'
 import type { OpenHandle } from './types'
@@ -12,6 +14,8 @@ export interface AnchorOptions extends OpenOptions {
   closeOnBlur?: boolean
   /** The focus leaving the wrapper closes it. False for a layer that opens on hover. */
   focusOut?: boolean
+  /** Opens on the opposite side when the panel does not fit in the viewport. Defaults to true. */
+  flip?: boolean
   /** A field that cannot be used: it is never open and `show` does nothing. */
   frozen?: boolean
   /** Ref of the component, given `{ open(), close() }`. */
@@ -22,6 +26,8 @@ export interface AnchorOptions extends OpenOptions {
   panel?: { current: HTMLElement | null }
   /** The focus goes back to the trigger on close when it was inside. False for a layer that opens on hover. */
   restoreFocus?: boolean
+  /** The side CSS puts the panel on. Defaults to `bottom`. */
+  side?: PlacementSide
 }
 
 export interface Anchor {
@@ -57,18 +63,126 @@ function useDismissal(
   useDismissOnFocusOut(ref, isActive && hasFocusOut, dismiss)
 }
 
+const PANEL_SELECTOR = '.gds-pop, .gds-anchor-content'
+
+export interface PlacementOptions {
+  /** Defaults to true. */
+  flip?: boolean
+  /** The side CSS puts the panel on. Defaults to `bottom`. */
+  side?: PlacementSide
+}
+
+// Keeps a panel that CSS positioned (absolute, inside its offset parent) in the viewport: it flips
+// to the opposite side and shifts along the other axis. It measures before paint, on every render
+// while open (the content may have changed) and on resize and scroll, and leaves a panel that fits
+// where CSS put it. `data-side` tells the side it ended on.
+function usePlacement(getPanel: () => HTMLElement | null, isOpen: boolean, options: PlacementOptions = {}): void {
+  const { flip = true, side = 'bottom' } = options
+
+  function place(event?: Event): void {
+    const panel = getPanel()
+    const anchor = panel?.offsetParent
+
+    if (!panel || !anchor) {
+      return
+    }
+
+    const doc = panel.ownerDocument
+    const target = event?.target
+    const isInside = Boolean(doc.defaultView && target instanceof doc.defaultView.Node && panel.contains(target))
+
+    if (isInside) {
+      return
+    }
+
+    const root = doc.documentElement
+
+    panel.style.translate = ''
+
+    // The opening animation starts a few px off; measure where the panel ends up.
+    const animations = typeof panel.getAnimations === 'function' ? panel.getAnimations() : []
+    const times = animations.map((animation) => animation.currentTime)
+
+    for (const animation of animations) {
+      animation.currentTime = animation.effect?.getComputedTiming().endTime ?? 0
+    }
+
+    const box = panel.getBoundingClientRect()
+
+    animations.forEach((animation, index) => {
+      animation.currentTime = times[index]
+    })
+
+    const placement = placePanel({
+      anchor: anchor.getBoundingClientRect(),
+      flip,
+      panel: box,
+      side,
+      viewport: { bottom: root.clientHeight, left: 0, right: root.clientWidth, top: 0 }
+    })
+
+    panel.dataset.side = placement.side
+
+    if (placement.x !== 0 || placement.y !== 0) {
+      panel.style.translate = placement.x + 'px ' + placement.y + 'px'
+    }
+  }
+
+  const placeRef = useRef(place)
+
+  useIsoLayoutEffect(() => {
+    placeRef.current = place
+
+    if (isOpen) {
+      place()
+    }
+  })
+
+  useEffect(() => {
+    if (!isOpen) {
+      return
+    }
+
+    const panel = getPanel()
+    const view = panel?.ownerDocument.defaultView ?? window
+    const observer = panel && typeof ResizeObserver !== 'undefined'
+      ? new view.ResizeObserver(() => placeRef.current())
+      : null
+
+    function onChange(event: Event): void {
+      placeRef.current(event)
+    }
+
+    if (panel) {
+      observer?.observe(panel)
+    }
+
+    view.addEventListener('resize', onChange, { passive: true })
+    view.addEventListener('scroll', onChange, { capture: true, passive: true })
+
+    return () => {
+      observer?.disconnect()
+      view.removeEventListener('resize', onChange)
+      view.removeEventListener('scroll', onChange, { capture: true })
+    }
+  }, [isOpen])
+}
+
 // What every layer that floats over the page shares: open state (props and ref), dismissal,
-// focus in and out. Position stays in CSS (`gds-pop`, `is-end`).
+// focus in and out, and a position that stays in the viewport. The layer sits where CSS puts it
+// (`gds-pop`, `is-end`); `usePlacement` only corrects it.
 function useAnchor(options: AnchorOptions): Anchor {
   const {
     active = true,
     closeOnBlur = false,
+    flip = true,
     focusOut = true,
     frozen = false,
     handle,
     getTrigger: getTriggerProp,
     panel,
-    restoreFocus = true
+    restoreFocus = true,
+    side = 'bottom'
   } = options
   const [isOpenRaw, setOpen, resetOpen] = useOpen({
     defaultOpen: Boolean(options.defaultOpen) && !frozen,
@@ -131,6 +245,12 @@ function useAnchor(options: AnchorOptions): Anchor {
   })
 
   useDismissal(wrapRef, isOpen && active, dismiss, focusOut)
+
+  usePlacement(
+    () => panel?.current ?? wrapRef.current?.querySelector<HTMLElement>(PANEL_SELECTOR) ?? null,
+    isOpen,
+    { flip, side }
+  )
 
   useEffect(() => {
     if (frozen && isOpenRaw) {
@@ -215,4 +335,4 @@ function useAnchor(options: AnchorOptions): Anchor {
   }
 }
 
-export { useAnchor, useDismissal }
+export { useAnchor, useDismissal, usePlacement }

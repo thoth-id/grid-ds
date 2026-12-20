@@ -517,6 +517,19 @@ button.gds-agenda-row{transition:none!important}
 /* packages/react/src/components/AlertDialog/AlertDialog.css */
 .gds-ad-error{margin-top:var(--gds-space-3)}
 
+/* packages/react/src/components/Anchor/Anchor.css */
+.gds-anchor-content{position:absolute;z-index:20;box-sizing:border-box}
+.gds-anchor-content[data-place=bottom]{top:calc(100% + var(--gds-anchor-offset,4px));bottom:auto}
+.gds-anchor-content[data-place=top]{top:auto;bottom:calc(100% + var(--gds-anchor-offset,4px))}
+.gds-anchor-content[data-place=right]{right:auto;left:calc(100% + var(--gds-anchor-offset,4px))}
+.gds-anchor-content[data-place=left]{right:calc(100% + var(--gds-anchor-offset,4px));left:auto}
+.gds-anchor-content:is([data-place=bottom],[data-place=top])[data-align=start]{inset-inline:0 auto}
+.gds-anchor-content:is([data-place=bottom],[data-place=top])[data-align=center]{left:50%;transform:translateX(-50%)}
+.gds-anchor-content:is([data-place=bottom],[data-place=top])[data-align=end]{inset-inline:auto 0}
+.gds-anchor-content:is([data-place=left],[data-place=right])[data-align=start]{top:0;bottom:auto}
+.gds-anchor-content:is([data-place=left],[data-place=right])[data-align=center]{top:50%;transform:translateY(-50%)}
+.gds-anchor-content:is([data-place=left],[data-place=right])[data-align=end]{top:auto;bottom:0}
+
 /* packages/react/src/components/Avatar/Avatar.css */
 .gds-avatar{display:inline-grid;place-items:center;flex:none;overflow:hidden;background:var(--gds-surface-pressed);color:var(--gds-ink);font:600 calc(12px * var(--gds-av,1))/1 var(--gds-font-sans)}
 .gds-avatar img{width:100%;height:100%;object-fit:cover}
@@ -872,6 +885,7 @@ button.gds-agenda-row{transition:none!important}
 .gds-hovercard{width:280px;min-width:0;padding:var(--gds-space-3) var(--gds-space-4);font-size:var(--gds-fs);line-height:var(--gds-lh);color:var(--gds-ink)}
 .gds-hovercard::before{content:"";position:absolute;left:0;right:0;top:-5px;height:5px}
 .gds-hovercard.is-end{right:0;left:auto}
+.gds-hovercard[data-side=top]::before{top:auto;bottom:-5px}
 @media (prefers-reduced-motion:reduce){
 .gds-hovercard{animation:none}
 }

@@ -1,4 +1,5 @@
 import { cx } from '../../../../web/src/utils'
+import { usePlacement } from '../../shared/anchor'
 import { useOpen, useOpenHandle } from '../../shared/hooks'
 import { React, h, useEffect, useId, useRef } from '../../shared/react'
 import type { OpenHandle } from '../../shared/types'
@@ -53,6 +54,7 @@ function HoverCardField(props: HoverCardProps, ref: ForwardedRef<OpenHandle>): R
   const closeAfter = closeDelay ?? 300
 
   useOpenHandle(ref, setOpen)
+  usePlacement(() => wrapRef.current?.querySelector<HTMLElement>('.gds-hovercard') ?? null, isOpen)
 
   useEffect(() => {
     return () => {

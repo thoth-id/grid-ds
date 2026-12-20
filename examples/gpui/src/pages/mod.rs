@@ -35,6 +35,7 @@ macro_rules! pages {
 
 pages! {
     accordion 640.0 260.0,
+    anchor 520.0 300.0,
     agenda 900.0 760.0,
     action_sheet 830.0 620.0,
     bottom_sheet 830.0 620.0,

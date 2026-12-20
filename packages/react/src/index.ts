@@ -13,6 +13,7 @@ export { ActionSheet } from './components/ActionSheet/ActionSheet'
 export { Agenda } from './components/Agenda/Agenda'
 export { Alert, AlertActions, AlertContent, AlertTitle } from './components/Alert/Alert'
 export { AlertDialog } from './components/AlertDialog/AlertDialog'
+export { Anchor, AnchorContent, AnchorTrigger } from './components/Anchor/Anchor'
 export { AppBar } from './components/AppBar/AppBar'
 export {
   AppShell,
@@ -217,6 +218,14 @@ export type { ActionSheetAction, ActionSheetProps } from './components/ActionShe
 export type { AgendaProps } from './components/Agenda/Agenda'
 export type { AlertComponent, AlertPartProps, AlertProps, AlertRole } from './components/Alert/Alert'
 export type { AlertDialogProps } from './components/AlertDialog/AlertDialog'
+export type {
+  AnchorAlign,
+  AnchorComponent,
+  AnchorContentProps,
+  AnchorProps,
+  AnchorSide,
+  AnchorTriggerProps
+} from './components/Anchor/Anchor'
 export type { AppBarAction, AppBarProps } from './components/AppBar/AppBar'
 export type {
   AppShellAsideProps,

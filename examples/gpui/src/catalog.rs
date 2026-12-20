@@ -176,6 +176,7 @@ pub const GROUPS: &[Group] = &[
     Group {
         name: "Overlays",
         entries: &[
+            Entry { label: "Anchor", page: Some("anchor"), react: Support::Full, gpui: Support::Full, react_note: "", gpui_note: "" },
             Entry { label: "Dialog", page: Some("dialog"), react: Support::Full, gpui: Support::Full, react_note: "", gpui_note: "" },
             Entry { label: "HoverCard", page: Some("hover_card"), react: Support::Full, gpui: Support::Full, react_note: "", gpui_note: "" },
             Entry { label: "KeyboardShortcuts", page: Some("keyboard_shortcuts"), react: Support::Full, gpui: Support::Full, react_note: "", gpui_note: "" },

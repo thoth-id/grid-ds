@@ -13,7 +13,8 @@ use gpui::{
     StatefulInteractiveElement, Styled, UniformListScrollHandle, Window, canvas, div, prelude::*,
     px, uniform_list,
 };
-use gpui_base::{A11yDisabledExt, Popup};
+use super::popup::Popup;
+use gpui_base::A11yDisabledExt;
 use std::cell::Cell;
 use std::ops::Range;
 use std::rc::Rc;

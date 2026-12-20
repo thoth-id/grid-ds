@@ -1,6 +1,6 @@
 import type { IconName } from '../../../../web/src/icons'
 import { cx } from '../../../../web/src/utils'
-import { useDismissal } from '../../shared/anchor'
+import { useDismissal, usePlacement } from '../../shared/anchor'
 import { useControlled } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
@@ -197,6 +197,7 @@ function NavigationMenu(props: NavigationMenuProps): ReactElement {
   }
 
   useDismissal(rootRef, openIndex >= 0, closeMenu)
+  usePlacement(() => rootRef.current?.querySelector<HTMLElement>('.gds-navmenu-panel') ?? null, openIndex >= 0)
 
   useEffect(() => {
     return stopTimer

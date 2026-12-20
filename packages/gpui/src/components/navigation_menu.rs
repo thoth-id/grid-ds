@@ -10,7 +10,7 @@ use gpui::{
     App, ClickEvent, ElementId, Entity, FocusHandle, FontWeight, IntoElement, RenderOnce, Role,
     SharedString, Task, Window, div, prelude::*, px,
 };
-use gpui_base::Popup;
+use super::popup::Popup;
 use std::rc::Rc;
 use std::time::Duration;
 

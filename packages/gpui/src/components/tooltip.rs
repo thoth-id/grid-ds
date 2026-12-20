@@ -4,7 +4,7 @@ use gpui::{
     Anchor, AnyElement, App, ElementId, IntoElement, RenderOnce, Role, SharedString, Window, div,
     prelude::*, px,
 };
-use gpui_base::Popup;
+use super::popup::Popup;
 use std::time::Duration;
 
 /// Which side of the trigger the tooltip sits on.

@@ -1,4 +1,4 @@
-use crate::shared::dismissable;
+use crate::shared::{dismiss_outside, dismissable, layered};
 use gpui::{App, AppContext, Div, ElementId, Entity, FocusHandle, Task, Window};
 use std::rc::Rc;
 use std::time::Duration;
@@ -215,6 +215,13 @@ impl Layer {
         let layer = self.clone();
 
         dismissable(cx, move |window, cx| layer.set(false, window, cx))
+    }
+
+    /// Like `panel`, with no border, background or text style: the app draws it.
+    pub fn bare_panel(&self) -> Div {
+        let layer = self.clone();
+
+        dismiss_outside(layered(), move |window, cx| layer.set(false, window, cx))
     }
 }
 

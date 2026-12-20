@@ -157,6 +157,7 @@ Read the rules below before writing UI, then open the doc of each component you 
 
 ## Overlays
 
+- [Anchor](docs/components/Anchor.md): Unstyled floating panel hung from a trigger, the base to build your own (a swatch picker, a mention list, a custom menu).
 - [Dialog](docs/components/Dialog.md): Modal window over an `scrim` backdrop, with header, body and footer split by `line`.
 - [HoverCard](docs/components/HoverCard.md): A square card that previews a link or a name when the pointer rests on it or it gets keyboard focus.
 - [KeyboardShortcuts](docs/components/KeyboardShortcuts.md): A `Dialog` that lists the keyboard shortcuts of an app, like the "Keyboard shortcuts" dialog of GitHub.

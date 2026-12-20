@@ -7,7 +7,7 @@ use gpui::{
     AnyElement, App, ElementId, IntoElement, ParentElement, Pixels, RenderOnce, Window, prelude::*,
     px,
 };
-use gpui_base::Popup;
+use super::popup::Popup;
 use std::time::Duration;
 
 /// A square card that previews a link or a name when the pointer rests on its trigger or the

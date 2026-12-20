@@ -111,6 +111,7 @@ pub use components::navigation_menu::{NavigationItem, NavigationLink, Navigation
 pub use components::notification_bell::NotificationBell;
 pub use components::notification_center::{NotificationCenter, NotificationFilter, NotificationItem};
 pub use components::open::OpenHandle;
+pub use components::anchor::{Anchor, AnchorMode, AnchorSide};
 pub use components::popover::{Align, Popover};
 pub use components::prose::{Inline, Prose, ProseItem, ProseTable};
 pub use components::sheet::Sheet;

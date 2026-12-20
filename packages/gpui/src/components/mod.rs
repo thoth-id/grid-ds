@@ -1,4 +1,5 @@
 pub mod accordion;
+pub mod anchor;
 pub mod agenda;
 pub mod app_bar;
 pub mod app_shell;
@@ -60,6 +61,7 @@ pub mod pad;
 pub mod pagination;
 mod pan;
 mod pointer;
+mod popup;
 pub mod segmented_control;
 pub mod menu;
 pub mod menubar;

@@ -79,8 +79,8 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - People: `Avatar` for a person or team (initials when there is no picture), in a `List` row or next to a name.
 - Icon-only actions: `IconButton` with an `aria-label`, in a toolbar or a `Group`; wrap it in `Tooltip` when the icon is not obvious.
 - Actions: one `primary` `Button` (`block` for full-width stacked actions on phones); more actions in a `DropdownMenu`; the same actions on right-click with `ContextMenu`; every page and action in `Command` (Cmd+K with `CommandDialog`), and the keys that run them in `KeyboardShortcuts` (a `Dialog` that opens with `?`). Declare the keys once with `defineShortcuts` and bind them with `useShortcuts` (React), never with your own `keydown` listener: it keeps single-key shortcuts (`G D`, `N`, `?`) from running while the user types or works in a form, reports two shortcuts on the same key in development, and feeds the list of `KeyboardShortcuts`.
-- Open and close: every layer (`Dialog`, `AlertDialog`, `Sheet`, `BottomSheet`, `ActionSheet`, `Popover`, `DropdownMenu`, `Tooltip`, `HoverCard`, `CommandDialog`, `KeyboardShortcuts`, `NotificationCenter`) and every picker input opens by itself (`defaultOpen` starts it open). To keep the state in your app pass `open` with `onOpen` and `onClose`, which report what the user asked for (click, Esc, outside click, timers, a choice) and never fire when `open` changes from outside. To open one from code use a ref: `ref.current.open()` and `ref.current.close()` (the `OpenHandle` type). Picker inputs keep their `ref` on the field, so they take `open` but have no handle. There is no `onOpenChange`; `Banner`, `InstallPrompt` and `NotificationPrompt` report their close button with `onClose`.
-- Layers: `Tooltip` names a control, `HoverCard` previews a person or link on hover (never essential information), `Popover` holds a small task, `Dialog` blocks the page for a decision, `AlertDialog` confirms a destructive action (focus on Cancel), `Sheet` slides in for filters and details.
+- Open and close: every layer (`Dialog`, `AlertDialog`, `Sheet`, `BottomSheet`, `ActionSheet`, `Anchor`, `Popover`, `DropdownMenu`, `Tooltip`, `HoverCard`, `CommandDialog`, `KeyboardShortcuts`, `NotificationCenter`) and every picker input opens by itself (`defaultOpen` starts it open). To keep the state in your app pass `open` with `onOpen` and `onClose`, which report what the user asked for (click, Esc, outside click, timers, a choice) and never fire when `open` changes from outside. To open one from code use a ref: `ref.current.open()` and `ref.current.close()` (the `OpenHandle` type). Picker inputs keep their `ref` on the field, so they take `open` but have no handle. There is no `onOpenChange`; `Banner`, `InstallPrompt` and `NotificationPrompt` report their close button with `onClose`.
+- Layers: `Tooltip` names a control, `HoverCard` previews a person or link on hover (never essential information), `Popover` holds a small task, `Anchor` is the unstyled base to build your own floating panel (a swatch picker, a mention list) with the open state, Esc, outside press, focus return and flip near the edge of the screen, `Dialog` blocks the page for a decision, `AlertDialog` confirms a destructive action (focus on Cancel), `Sheet` slides in for filters and details. Every floating panel (menus, pickers, `Popover`, `HoverCard`, `NotificationCenter`, `Anchor`) opens on the opposite side and shifts along the edge when it does not fit in the window.
 - Sections: a container takes its sections as parts passed as children, in the order written: `Card`, `Dialog`, `Sheet`, `BottomSheet`, `Alert`, `Banner`, `EmptyState`, `PageHeader`, `AppShell` and `Sidebar` (`Card.Header` with `Card.Title`, `Card.Description` and `Card.Actions`, then `Card.Content` and `Card.Footer`). `Actions` always ends the row in `Card.Header`, `Alert`, `Banner` and `PageHeader` (`EmptyState` renders it where written), and the AppShell, Sidebar and BottomSheet header parts keep their fixed place. Content always goes in `X.Content`; loose children are not content. Every part also has a flat export (`CardFooter`), which Next.js Server Components need. A part wrapped in your own component is not found, because parts are matched by type. `Table`, `Command`, `Input.Combobox`, `Input.MultiSelect` and `ChatThread` take `X.Empty` for the text shown when nothing matches. `Dialog`, `Sheet` and `BottomSheet` are named by their `X.Title`; `label` is the fallback name.
 - Navigation: `AppShell` for the frame (`AppShell.Aside` for a side column, `AppShell.TabBar` to swap the sidebar for a bottom `TabBar` on phones), `PageHeader` at the top of each page, `Stepper` for multi-step flows, `Sidebar` for the app, `Tabs` within a page, `Breadcrumb` for depth, `Pagination` under long tables.
 - Mobile (App variant): `TabBar` for the 3 to 5 main destinations, `AppBar` with back, title and up to two actions, `BottomSheet` for a task that slides up with snap points, `ActionSheet` for a short list of actions with Cancel. Start from `TemplateMobile`.
@@ -3519,6 +3519,55 @@ Switches between panels of one page; the active tab has a 2px `ink` underline.
 Do: keep labels to one or two words.
 Don't: use more than about 6 tabs; use a side navigation.
 
+# Component: Anchor
+
+Group: Overlays
+
+Import: `import { Anchor } from '@thoth-dev/grid-ds';`
+
+Props:
+
+```ts
+export interface AnchorProps {
+  /** Where the panel lines up along the trigger. Defaults to `start`. */
+  align?: AnchorAlign;
+  /** `Anchor.Trigger` and `Anchor.Content`. */
+  children?: ReactNode;
+  defaultOpen?: boolean;
+  /** Opens on the opposite side when the panel does not fit in the viewport. Defaults to true. */
+  flip?: boolean;
+  /** `click` toggles on press. `hover` opens after a short delay on hover or focus and never takes the focus. */
+  mode?: 'click' | 'hover';
+  /** Gap between the trigger and the panel, in px. Defaults to 4. */
+  offset?: number;
+  /** Controlled state. The anchor asks to change it through `onOpen` and `onClose`. */
+  open?: boolean;
+  /** The side of the trigger the panel opens on. Defaults to `bottom`. */
+  side?: AnchorSide;
+  onClose?: () => void;
+  onOpen?: () => void;
+}
+```
+
+Unstyled floating panel hung from a trigger, the base to build your own (a swatch picker, a mention list, a custom menu). It has no border, padding or shadow: style `Anchor.Content` with a `className` and tokens. `Popover` is Anchor plus the Grid box.
+
+- Parts as children: `Anchor.Trigger` wraps one element, the opener (its own `onClick` still runs; `preventDefault()` keeps it from toggling), and `Anchor.Content` is the panel. Each also has a flat export (`AnchorTrigger`, `AnchorContent`). `Anchor.Content` takes `className`, `style`, `label` (`aria-label`) and `role`.
+- `side`: `bottom` (default), `top`, `left` or `right` of the trigger. `align`: `start` (default), `center` or `end` along the trigger. `offset`: gap in px (default 4).
+- `flip` (default true): when the panel does not fit on its side inside the window, it opens on the opposite side if that has more room. It also shifts along the other axis to stay inside the window (8px from the edge). It is measured before paint, again on resize and scroll while open, and when the content changes. `data-side` on the panel tells the side it ended on. A panel that fits is not moved.
+- `mode`: `click` (default) toggles on press and moves focus into the panel (the first control, or the panel itself). `hover` opens after 300ms on hover or focus, closes 150ms after leaving, and never takes focus.
+- Esc, a press outside, focus leaving the anchor and focus return to the trigger come from the shared base. In `hover` mode focus is left alone.
+- `defaultOpen` starts it open. `open` with `onOpen` and `onClose` controls it; they run when the user asks, not when `open` changes from outside. A ref gives `open()` and `close()` (`OpenHandle`).
+- Accessibility: in `click` mode the trigger gets `aria-expanded` and `aria-controls`, and `aria-haspopup` when `role` is `dialog`, `menu`, `listbox`, `tree` or `grid`. Anchor sets no role on the panel, except `group` when you pass `label` without `role` (a name needs a role): pass `role` and `label` for what you build (a dialog for a form, a listbox for choices) and give it the keyboard that role needs. In `hover` mode the trigger gets `aria-describedby` and the content must not hold anything essential.
+
+Do: give the panel a role, a name and a visible focus style.
+Don't: use it for a plain box with the Grid look (use `Popover`) or for a menu (use `DropdownMenu`).
+
+```js
+h(Anchor, { side: 'right', align: 'center' },
+  h(Anchor.Trigger, null, h(Button, null, 'Tone')),
+  h(Anchor.Content, { role: 'dialog', label: 'Tone', className: 'swatches' }, swatches))
+```
+
 # Component: Dialog
 
 Group: Overlays
@@ -3726,11 +3775,12 @@ export interface PopoverProps {
 }
 ```
 
-Floating panel anchored under a trigger, for small forms and details.
+Floating panel anchored under a trigger, for small forms and details. It is `Anchor` with the Grid box (border, padding, shadow); use `Anchor` to build a panel with another look.
 
 - `trigger` (an element), `children` (content), `label` (dialog name), `align` (`start` or `end`), `width` (default 260px). `defaultOpen` starts it open. `open` with `onOpen` and `onClose` controls it; they run when the user asks, not when `open` changes from outside. A ref gives `open()` and `close()` too.
 - `openOn: 'hover'` turns it into a hover card: opens after 300ms on hover or focus, for previews only.
 - Opening by click moves focus into the panel (the first control, or the panel itself). Esc, an outside click or Tab out of it closes it and focus returns to the trigger.
+- When the panel does not fit below in the window it opens above, and it shifts sideways to stay inside (see `Anchor`).
 - The trigger's own `onClick` still runs; call `preventDefault()` in it to keep the popover from toggling.
 
 Do: keep it to one short task.

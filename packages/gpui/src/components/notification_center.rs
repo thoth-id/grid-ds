@@ -22,7 +22,8 @@ use gpui::{
     AnyElement, App, ElementId, FocusHandle, FontWeight, Hsla, IntoElement, Pixels, RenderOnce,
     Role, ScrollHandle, SharedString, Window, div, prelude::*, px,
 };
-use gpui_base::{Popup, ScrollbarAxis};
+use super::popup::Popup;
+use gpui_base::ScrollbarAxis;
 use std::rc::Rc;
 use std::time::{SystemTime, UNIX_EPOCH};
 

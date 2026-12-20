@@ -4,8 +4,13 @@ Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep
 
 ## Unreleased
 
+### Breaking
+
+- `grid-gpui` `Align` gains `Center` (used by `Anchor`, `Popover`, `DropdownMenu` and `HoverCard`), so a `match` over every `Align` value needs a new arm.
+
 ### Added
 
+- `Anchor` (React and `grid-gpui`): an unstyled floating panel to build your own (a swatch picker, a mention list), with `Anchor.Trigger` and `Anchor.Content` parts (`AnchorTrigger`, `AnchorContent` for Server Components), `side`, `align`, `offset`, `flip` and `mode` (`click` or `hover`). It gives Esc, outside press, focus out and focus return, `aria-expanded` and `aria-controls` on the trigger, `role="group"` on a content with a `label` and no `role`, and the usual `open`, `onOpen`, `onClose` and ref.
 - `KeyboardShortcuts` (React and `grid-gpui`): a `Dialog` titled "Keyboard shortcuts", like the one on GitHub, with groups in bordered boxes (title row, then label and key caps per shortcut, alternatives joined by "or") in two columns when wide enough. It opens with `?` (`hotkey`, `false` turns it off) and, as every layer, with `open`/`onOpen`/`onClose` or a ref. Screen readers read each row as text ("Go to dashboard: G then D", "Open command palette: Command K") instead of the key caps.
 - `defineShortcuts` and `useShortcuts` (React): an app declares its shortcuts once (`keys` as in VS Code: `n`, `mod+s`, `g d`, `mod+k mod+s`, with autocomplete and type errors for malformed keys, `label`, `group`), gives the catalog to `GridProvider shortcuts` and binds ids to functions with `useShortcuts(handlers, { within, enabled })`. Single keys never run while the user types, works in a form or composes with an IME, nor on a held key; `mod+` keys run in fields. Sequences wait one second per step. The deepest `within` wins, a modal hides the bindings outside it, and development builds warn about two bindings on the same key. `formatShortcut(keys)` gives the text of a key for the platform.
 - `ShortcutCatalog`, `ShortcutDef`, `ShortcutsExt::on_shortcut` and `format_shortcut` (`grid-gpui`): the same catalog on GPUI's keymap. Entries use the key strings of React (`g d`, `mod+s`, `shift+?`), `mod` becomes Cmd or Ctrl, `within` is a key context, and `bind(cx)` calls `bind_keys` and returns the conflicts it found (same keys in the same context, `g` beside `g d`), which debug builds also print. Single keys get a context predicate that leaves out text fields, forms and, unless the entry has a `within`, open layers; a held key runs a handler once. The windows must use `gpui_base::Root`. `KeyboardShortcuts` without `groups` lists the entries that work where focus was when it opened. The `hotkey` of `KeyboardShortcuts` and `CommandDialog` follow the same key strings and rules and list themselves in `KeyboardShortcuts`; `CommandDialog` `hotkey("k")` is `mod+k`. `ignores_shortcut` and `ignores_key` are removed.
@@ -15,6 +20,7 @@ Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep
 
 ### Changed
 
+- `Popover` (React and `grid-gpui`) is built on `Anchor`: same props and look.
 - `CommandDialog` (React): `hotkey="k"` opens with Cmd+K on macOS only; Ctrl+K no longer opens it there. Elsewhere it is Ctrl+K as before.
 - `KeyboardShortcuts` (React): without `groups` it lists the active bindings (label, keys and `group` from the catalog), live as components mount and focus moves. The `hotkey` of `KeyboardShortcuts` and `CommandDialog` use the same registry, so they appear in the list and conflicts are reported. The `hotkey` of `CommandDialog` accepts a full key string (`mod+shift+p`).
 - `DropdownMenu`, `ContextMenu`, `Menubar`, `Command` and `Sidebar` (React and `grid-gpui`): a `shortcut` shows one key cap per key (`G D`, `⇧ ⌘ Z`, `Ctrl Shift Z`) instead of one run of text. The text splits on spaces, then on `+` or after each leading `⌃ ⌥ ⇧ ⌘`.
@@ -23,6 +29,7 @@ Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep
 
 ### Fixed
 
+- Floating panels (React and `grid-gpui`): `DropdownMenu`, `ContextMenu`, `Menubar`, `NavigationMenu`, `Popover`, `HoverCard`, `NotificationCenter` and the pickers (`Input.Select`, `Input.Combobox`, `Input.MultiSelect`, `Input.Date`, `Input.DateRange`, `Input.Time`, `Input.Color`) open on the opposite side when they do not fit below, and shift sideways to stay inside the window, instead of being cut off at the edge. They are measured before paint and again on resize and scroll. A panel that fits does not move. In `grid-gpui`, `Tooltip` flips too, `ContextMenu` keeps its window clamp, and a panel whose trigger moves while open follows one frame late.
 - React: `Popover`, `NotificationCenter`, `Menubar`, `NavigationMenu` and the picker inputs share one internal base with `DropdownMenu` and `ContextMenu`. Focus leaving is now caught on any move (also to nothing), `Popover`, `NotificationCenter` and the pickers get the same Esc and outside press handling, and clicking blank space no longer sends focus back to the trigger.
 - `grid-gpui`: `Menubar` and `NavigationMenu` close when focus leaves them, `ContextMenu` uses the shared layer, and a controlled `Popover` or picker reports one `on_close` per Esc instead of two.
 - The single-key shortcuts of the `Command`, `CommandDialog`, `Sidebar` and `Pad` examples (React and `grid-gpui`) use `useShortcuts` (React) / the shortcut catalog (`grid-gpui`). Before, they also ran with focus on a checkbox, radio or button inside a form, in a `role="textbox"` field, during IME composition, and again on every repeat of a held key.

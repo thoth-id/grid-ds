@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Accordion"},{"name":"ActionSheet"},{"name":"Agenda"},{"name":"Alert"},{"name":"AlertActions"},{"name":"AlertContent"},{"name":"AlertTitle"},{"name":"AlertDialog"},{"name":"AppBar"},{"name":"AppShell"},{"name":"AppShellActions"},{"name":"AppShellAside"},{"name":"AppShellContent"},{"name":"AppShellFooter"},{"name":"AppShellHeader"},{"name":"AppShellSearch"},{"name":"AppShellTabBar"},{"name":"Avatar"},{"name":"Badge"},{"name":"Banner"},{"name":"BannerActions"},{"name":"BannerContent"},{"name":"BannerTitle"},{"name":"BarChart"},{"name":"BottomSheet"},{"name":"BottomSheetContent"},{"name":"BottomSheetFooter"},{"name":"BottomSheetHeader"},{"name":"BottomSheetTitle"},{"name":"Breadcrumb"},{"name":"Button"},{"name":"Calendar"},{"name":"Card"},{"name":"CardActions"},{"name":"CardContent"},{"name":"CardDescription"},{"name":"CardFooter"},{"name":"CardHeader"},{"name":"CardTitle"},{"name":"CardGrid"},{"name":"Carousel"},{"name":"ChannelStrip"},{"name":"ChatComposer"},{"name":"ChatMessage"},{"name":"ChatThread"},{"name":"ChatThreadEmpty"},{"name":"ChatThreadFooter"},{"name":"CodeBlock"},{"name":"CodeEditor"},{"name":"Command"},{"name":"CommandDialog"},{"name":"CommandEmpty"},{"name":"ContextMenu"},{"name":"DataList"},{"name":"DayView"},{"name":"Dialog"},{"name":"DialogContent"},{"name":"DialogDescription"},{"name":"DialogFooter"},{"name":"DialogHeader"},{"name":"DialogTitle"},{"name":"DownloadButton"},{"name":"DropdownMenu"},{"name":"EmptyState"},{"name":"EmptyStateActions"},{"name":"EmptyStateDescription"},{"name":"EmptyStateTitle"},{"name":"Fader"},{"name":"FlowGraph"},{"name":"Form"},{"name":"Group"},{"name":"HoldButton"},{"name":"HoverCard"},{"name":"IconButton"},{"name":"Input"},{"name":"InputCheckbox"},{"name":"InputChoice"},{"name":"InputColor"},{"name":"InputCombobox"},{"name":"InputComboboxEmpty"},{"name":"InputDate"},{"name":"InputDateRange"},{"name":"InputEmail"},{"name":"InputFile"},{"name":"InputMask"},{"name":"InputMultiSelect"},{"name":"InputMultiSelectEmpty"},{"name":"InputNumber"},{"name":"InputOTP"},{"name":"InputPassword"},{"name":"InputPhoto"},{"name":"InputRadio"},{"name":"InputSearch"},{"name":"InputSelect"},{"name":"InputSlider"},{"name":"InputSwitch"},{"name":"InputTel"},{"name":"InputTextArea"},{"name":"InputTime"},{"name":"InputUrl"},{"name":"InstallPrompt"},{"name":"Kanban"},{"name":"KeyboardShortcuts"},{"name":"Knob"},{"name":"LineChart"},{"name":"List"},{"name":"ListActions"},{"name":"ListLeading"},{"name":"ListRow"},{"name":"ListTrailing"},{"name":"LogView"},{"name":"Menubar"},{"name":"Meter"},{"name":"MonthView"},{"name":"NavigationMenu"},{"name":"NotificationBell"},{"name":"NotificationCenter"},{"name":"NotificationPrompt"},{"name":"Pad"},{"name":"PadGrid"},{"name":"PageHeader"},{"name":"PageHeaderActions"},{"name":"PageHeaderDescription"},{"name":"PageHeaderTitle"},{"name":"Pagination"},{"name":"PixPayment"},{"name":"Popover"},{"name":"Progress"},{"name":"Prose"},{"name":"QrCode"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"ScheduleToolbar"},{"name":"SegmentedControl"},{"name":"SendMatrix"},{"name":"Separator"},{"name":"Sheet"},{"name":"SheetContent"},{"name":"SheetDescription"},{"name":"SheetFooter"},{"name":"SheetHeader"},{"name":"SheetTitle"},{"name":"Sidebar"},{"name":"SidebarFooter"},{"name":"SidebarHeader"},{"name":"Skeleton"},{"name":"Sortable"},{"name":"Sparkline"},{"name":"Spectrum"},{"name":"Spinner"},{"name":"Stat"},{"name":"Stepper"},{"name":"TabBar"},{"name":"Table"},{"name":"TableEmpty"},{"name":"TableToolbar"},{"name":"Tabs"},{"name":"TilePicker"},{"name":"Timeline"},{"name":"Toaster"},{"name":"Toggle"},{"name":"ToggleGroup"},{"name":"Toolbar"},{"name":"Tooltip"},{"name":"Transport"},{"name":"Tree"},{"name":"Waveform"},{"name":"WeekView"},{"name":"XYPad"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Accordion"},{"name":"ActionSheet"},{"name":"Agenda"},{"name":"Alert"},{"name":"AlertActions"},{"name":"AlertContent"},{"name":"AlertTitle"},{"name":"AlertDialog"},{"name":"Anchor"},{"name":"AnchorContent"},{"name":"AnchorTrigger"},{"name":"AppBar"},{"name":"AppShell"},{"name":"AppShellActions"},{"name":"AppShellAside"},{"name":"AppShellContent"},{"name":"AppShellFooter"},{"name":"AppShellHeader"},{"name":"AppShellSearch"},{"name":"AppShellTabBar"},{"name":"Avatar"},{"name":"Badge"},{"name":"Banner"},{"name":"BannerActions"},{"name":"BannerContent"},{"name":"BannerTitle"},{"name":"BarChart"},{"name":"BottomSheet"},{"name":"BottomSheetContent"},{"name":"BottomSheetFooter"},{"name":"BottomSheetHeader"},{"name":"BottomSheetTitle"},{"name":"Breadcrumb"},{"name":"Button"},{"name":"Calendar"},{"name":"Card"},{"name":"CardActions"},{"name":"CardContent"},{"name":"CardDescription"},{"name":"CardFooter"},{"name":"CardHeader"},{"name":"CardTitle"},{"name":"CardGrid"},{"name":"Carousel"},{"name":"ChannelStrip"},{"name":"ChatComposer"},{"name":"ChatMessage"},{"name":"ChatThread"},{"name":"ChatThreadEmpty"},{"name":"ChatThreadFooter"},{"name":"CodeBlock"},{"name":"CodeEditor"},{"name":"Command"},{"name":"CommandDialog"},{"name":"CommandEmpty"},{"name":"ContextMenu"},{"name":"DataList"},{"name":"DayView"},{"name":"Dialog"},{"name":"DialogContent"},{"name":"DialogDescription"},{"name":"DialogFooter"},{"name":"DialogHeader"},{"name":"DialogTitle"},{"name":"DownloadButton"},{"name":"DropdownMenu"},{"name":"EmptyState"},{"name":"EmptyStateActions"},{"name":"EmptyStateDescription"},{"name":"EmptyStateTitle"},{"name":"Fader"},{"name":"FlowGraph"},{"name":"Form"},{"name":"Group"},{"name":"HoldButton"},{"name":"HoverCard"},{"name":"IconButton"},{"name":"Input"},{"name":"InputCheckbox"},{"name":"InputChoice"},{"name":"InputColor"},{"name":"InputCombobox"},{"name":"InputComboboxEmpty"},{"name":"InputDate"},{"name":"InputDateRange"},{"name":"InputEmail"},{"name":"InputFile"},{"name":"InputMask"},{"name":"InputMultiSelect"},{"name":"InputMultiSelectEmpty"},{"name":"InputNumber"},{"name":"InputOTP"},{"name":"InputPassword"},{"name":"InputPhoto"},{"name":"InputRadio"},{"name":"InputSearch"},{"name":"InputSelect"},{"name":"InputSlider"},{"name":"InputSwitch"},{"name":"InputTel"},{"name":"InputTextArea"},{"name":"InputTime"},{"name":"InputUrl"},{"name":"InstallPrompt"},{"name":"Kanban"},{"name":"KeyboardShortcuts"},{"name":"Knob"},{"name":"LineChart"},{"name":"List"},{"name":"ListActions"},{"name":"ListLeading"},{"name":"ListRow"},{"name":"ListTrailing"},{"name":"LogView"},{"name":"Menubar"},{"name":"Meter"},{"name":"MonthView"},{"name":"NavigationMenu"},{"name":"NotificationBell"},{"name":"NotificationCenter"},{"name":"NotificationPrompt"},{"name":"Pad"},{"name":"PadGrid"},{"name":"PageHeader"},{"name":"PageHeaderActions"},{"name":"PageHeaderDescription"},{"name":"PageHeaderTitle"},{"name":"Pagination"},{"name":"PixPayment"},{"name":"Popover"},{"name":"Progress"},{"name":"Prose"},{"name":"QrCode"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"ScheduleToolbar"},{"name":"SegmentedControl"},{"name":"SendMatrix"},{"name":"Separator"},{"name":"Sheet"},{"name":"SheetContent"},{"name":"SheetDescription"},{"name":"SheetFooter"},{"name":"SheetHeader"},{"name":"SheetTitle"},{"name":"Sidebar"},{"name":"SidebarFooter"},{"name":"SidebarHeader"},{"name":"Skeleton"},{"name":"Sortable"},{"name":"Sparkline"},{"name":"Spectrum"},{"name":"Spinner"},{"name":"Stat"},{"name":"Stepper"},{"name":"TabBar"},{"name":"Table"},{"name":"TableEmpty"},{"name":"TableToolbar"},{"name":"Tabs"},{"name":"TilePicker"},{"name":"Timeline"},{"name":"Toaster"},{"name":"Toggle"},{"name":"ToggleGroup"},{"name":"Toolbar"},{"name":"Tooltip"},{"name":"Transport"},{"name":"Tree"},{"name":"Waveform"},{"name":"WeekView"},{"name":"XYPad"}]} */
 (function(react, react_dom) {
 	// \0rolldown/runtime.js
 	var __create = Object.create;
@@ -6216,6 +6216,338 @@
 		}, actionLabel || t("extras.alertDialog.confirm", "Confirm"))));
 	}
 	const AlertDialog = react.forwardRef(AlertDialogField);
+	// packages/web/src/placement.ts
+	const PLACEMENT_EDGE = 8;
+	const PLACEMENT_TOLERANCE = .5;
+	const OPPOSITE = {
+		bottom: "top",
+		left: "right",
+		right: "left",
+		top: "bottom"
+	};
+	function getSpan(box, isHorizontal) {
+		return isHorizontal ? [box.left, box.right] : [box.top, box.bottom];
+	}
+	function getCrossShift(panel, viewport) {
+		const min = viewport[0] + PLACEMENT_EDGE;
+		const max = viewport[1] - PLACEMENT_EDGE;
+		if (panel[1] > max) return Math.min(0, Math.max(max - panel[1], min - panel[0]));
+		return panel[0] < min ? min - panel[0] : 0;
+	}
+	/**
+	* Where a panel that CSS put on one side of its anchor goes so it stays in the viewport: it flips to
+	* the opposite side when it does not fit and the other side has more room, then shifts along the
+	* other axis. A panel that fits is not moved.
+	*/
+	function placePanel(input) {
+		const { anchor, flip, panel, side, viewport } = input;
+		const isHorizontal = side === "left" || side === "right";
+		const isAfter = side === "bottom" || side === "right";
+		const [panelStart, panelEnd] = getSpan(panel, isHorizontal);
+		const [anchorStart, anchorEnd] = getSpan(anchor, isHorizontal);
+		const [viewStart, viewEnd] = getSpan(viewport, isHorizontal);
+		const size = panelEnd - panelStart;
+		const gap = isAfter ? panelStart - anchorEnd : anchorStart - panelEnd;
+		const roomAfter = viewEnd - PLACEMENT_EDGE - anchorEnd - gap;
+		const roomBefore = anchorStart - gap - viewStart - PLACEMENT_EDGE;
+		const room = isAfter ? roomAfter : roomBefore;
+		const other = isAfter ? roomBefore : roomAfter;
+		const shouldFlip = flip && size > room + PLACEMENT_TOLERANCE && (size <= other || other > room);
+		let main = 0;
+		if (shouldFlip) main = isAfter ? anchorStart - gap - size - panelStart : anchorEnd + gap - panelStart;
+		const cross = getCrossShift(getSpan(panel, !isHorizontal), getSpan(viewport, !isHorizontal));
+		return {
+			side: shouldFlip ? OPPOSITE[side] : side,
+			x: isHorizontal ? main : cross,
+			y: isHorizontal ? cross : main
+		};
+	}
+	// packages/react/src/shared/anchor.ts
+	function useDismissal(ref, isActive, dismiss, hasFocusOut = true) {
+		useDismiss(ref, isActive, dismiss);
+		useDismissOnFocusOut(ref, isActive && hasFocusOut, dismiss);
+	}
+	const PANEL_SELECTOR = ".gds-pop, .gds-anchor-content";
+	function usePlacement(getPanel, isOpen, options = {}) {
+		const { flip = true, side = "bottom" } = options;
+		function place(event) {
+			const panel = getPanel();
+			const anchor = panel === null || panel === void 0 ? void 0 : panel.offsetParent;
+			if (!panel || !anchor) return;
+			const doc = panel.ownerDocument;
+			const target = event === null || event === void 0 ? void 0 : event.target;
+			if (Boolean(doc.defaultView && target instanceof doc.defaultView.Node && panel.contains(target))) return;
+			const root = doc.documentElement;
+			panel.style.translate = "";
+			const animations = typeof panel.getAnimations === "function" ? panel.getAnimations() : [];
+			const times = animations.map((animation) => animation.currentTime);
+			for (const animation of animations) {
+				var _animation$effect$get, _animation$effect;
+				animation.currentTime = (_animation$effect$get = (_animation$effect = animation.effect) === null || _animation$effect === void 0 ? void 0 : _animation$effect.getComputedTiming().endTime) !== null && _animation$effect$get !== void 0 ? _animation$effect$get : 0;
+			}
+			const box = panel.getBoundingClientRect();
+			animations.forEach((animation, index) => {
+				animation.currentTime = times[index];
+			});
+			const placement = placePanel({
+				anchor: anchor.getBoundingClientRect(),
+				flip,
+				panel: box,
+				side,
+				viewport: {
+					bottom: root.clientHeight,
+					left: 0,
+					right: root.clientWidth,
+					top: 0
+				}
+			});
+			panel.dataset.side = placement.side;
+			if (placement.x !== 0 || placement.y !== 0) panel.style.translate = placement.x + "px " + placement.y + "px";
+		}
+		const placeRef = useRef(place);
+		useIsoLayoutEffect(() => {
+			placeRef.current = place;
+			if (isOpen) place();
+		});
+		useEffect(() => {
+			var _panel$ownerDocument$;
+			if (!isOpen) return;
+			const panel = getPanel();
+			const view = (_panel$ownerDocument$ = panel === null || panel === void 0 ? void 0 : panel.ownerDocument.defaultView) !== null && _panel$ownerDocument$ !== void 0 ? _panel$ownerDocument$ : window;
+			const observer = panel && typeof ResizeObserver !== "undefined" ? new view.ResizeObserver(() => placeRef.current()) : null;
+			function onChange(event) {
+				placeRef.current(event);
+			}
+			if (panel) observer === null || observer === void 0 || observer.observe(panel);
+			view.addEventListener("resize", onChange, { passive: true });
+			view.addEventListener("scroll", onChange, {
+				capture: true,
+				passive: true
+			});
+			return () => {
+				observer === null || observer === void 0 || observer.disconnect();
+				view.removeEventListener("resize", onChange);
+				view.removeEventListener("scroll", onChange, { capture: true });
+			};
+		}, [isOpen]);
+	}
+	function useAnchor(options) {
+		const { active = true, closeOnBlur = false, flip = true, focusOut = true, frozen = false, handle, getTrigger: getTriggerProp, panel, restoreFocus = true, side = "bottom" } = options;
+		const [isOpenRaw, setOpen, resetOpen] = useOpen({
+			defaultOpen: Boolean(options.defaultOpen) && !frozen,
+			open: options.open,
+			onClose: options.onClose,
+			onOpen: options.onOpen
+		});
+		const isOpen = isOpenRaw && !frozen;
+		const wrapRef = useRef(null);
+		const triggerRef = useRef(null);
+		const userRef = useRef(false);
+		const startedOpenRef = useRef(isOpen);
+		const focus = useFocusWithin();
+		function getTrigger() {
+			return getTriggerProp ? getTriggerProp() : triggerRef.current;
+		}
+		function hide() {
+			setOpen(false);
+		}
+		function show() {
+			if (frozen) return;
+			userRef.current = true;
+			setOpen(true);
+		}
+		function toggle() {
+			if (isOpen) hide();
+			else show();
+		}
+		function close(restore = true) {
+			hide();
+			if (restore && restoreFocus) {
+				var _getTrigger;
+				(_getTrigger = getTrigger()) === null || _getTrigger === void 0 || _getTrigger.focus({ preventScroll: true });
+			}
+		}
+		function dismiss() {
+			focus.within.current = false;
+			hide();
+		}
+		useOpenHandle(handle !== null && handle !== void 0 ? handle : null, (next) => {
+			if (next) show();
+			else hide();
+		});
+		useDismissal(wrapRef, isOpen && active, dismiss, focusOut);
+		usePlacement(() => {
+			var _ref, _panel$current, _wrapRef$current;
+			return (_ref = (_panel$current = panel === null || panel === void 0 ? void 0 : panel.current) !== null && _panel$current !== void 0 ? _panel$current : (_wrapRef$current = wrapRef.current) === null || _wrapRef$current === void 0 ? void 0 : _wrapRef$current.querySelector(PANEL_SELECTOR)) !== null && _ref !== void 0 ? _ref : null;
+		}, isOpen, {
+			flip,
+			side
+		});
+		useEffect(() => {
+			if (frozen && isOpenRaw) resetOpen(false);
+		}, [frozen]);
+		useEffect(() => {
+			var _wrapRef$current2;
+			if (isOpen) {
+				const target = panel === null || panel === void 0 ? void 0 : panel.current;
+				if (!startedOpenRef.current && target) (target.querySelector(OVERLAY_FOCUSABLE) || target).focus({ preventScroll: true });
+				return;
+			}
+			startedOpenRef.current = false;
+			userRef.current = false;
+			const current = document.activeElement;
+			const isFocusLost = !current || current === document.body || Boolean((_wrapRef$current2 = wrapRef.current) === null || _wrapRef$current2 === void 0 ? void 0 : _wrapRef$current2.contains(current));
+			if (restoreFocus && focus.within.current && isFocusLost) {
+				var _getTrigger2;
+				(_getTrigger2 = getTrigger()) === null || _getTrigger2 === void 0 || _getTrigger2.focus({ preventScroll: true });
+			}
+		}, [isOpen]);
+		function onBlur(event) {
+			focus.props.onBlur(event);
+			const next = event.relatedTarget;
+			const isInside = next instanceof Node && event.currentTarget.contains(next);
+			if (next !== null || isInside) return;
+			const { target } = event;
+			if (target instanceof Node && target.isConnected) {
+				focus.within.current = false;
+				if (closeOnBlur) hide();
+			}
+		}
+		function onKeyDown(event) {
+			if (event.key !== "Escape" || event.defaultPrevented || event.isPropagationStopped() || !isOpen || !active) return;
+			event.preventDefault();
+			event.stopPropagation();
+			close();
+		}
+		return {
+			close,
+			hide,
+			open: isOpen,
+			props: {
+				onBlur,
+				onFocus: focus.props.onFocus,
+				onKeyDown
+			},
+			resetOpen,
+			setOpen,
+			show,
+			toggle,
+			trigger: triggerRef,
+			user: userRef,
+			wrap: wrapRef
+		};
+	}
+	// packages/react/src/components/Anchor/Anchor.ts
+	const ANCHOR_POPUP_ROLES = [
+		"dialog",
+		"grid",
+		"listbox",
+		"menu",
+		"tree"
+	];
+	const HOVER_OPEN_DELAY = 300;
+	const HOVER_CLOSE_DELAY = 150;
+	function AnchorTrigger(props) {
+		return props.children;
+	}
+	function AnchorContent(props) {
+		return h(react.Fragment, null, props.children);
+	}
+	function isAnchorElement(node) {
+		const isHtml = node instanceof HTMLElement;
+		const isSvg = node instanceof SVGElement;
+		return isHtml || isSvg;
+	}
+	function AnchorField(props, ref) {
+		var _contentProps$role;
+		const { align = "start", children, defaultOpen, flip, mode, offset = 4, open, side = "bottom", onClose, onOpen } = props;
+		const autoId = useId();
+		const isHover = mode === "hover";
+		const panelRef = useRef(null);
+		const timerRef = useRef(0);
+		const anchor = useAnchor({
+			defaultOpen,
+			flip,
+			focusOut: !isHover,
+			getTrigger: getTriggerElement,
+			handle: ref,
+			open,
+			panel: isHover ? void 0 : panelRef,
+			restoreFocus: !isHover,
+			side,
+			onClose,
+			onOpen
+		});
+		const isOpen = anchor.open;
+		const triggerPart = findPart(children, AnchorTrigger);
+		const contentPart = findPart(children, AnchorContent);
+		warnLooseParts("Anchor", children, [AnchorTrigger, AnchorContent], [AnchorTrigger, AnchorContent]);
+		function getTriggerElement() {
+			var _anchor$wrap$current$, _anchor$wrap$current;
+			const first = (_anchor$wrap$current$ = (_anchor$wrap$current = anchor.wrap.current) === null || _anchor$wrap$current === void 0 ? void 0 : _anchor$wrap$current.firstElementChild) !== null && _anchor$wrap$current$ !== void 0 ? _anchor$wrap$current$ : null;
+			return isAnchorElement(first) ? first : null;
+		}
+		useEffect(() => () => clearTimeout(timerRef.current), []);
+		function scheduleOpen(next, delay) {
+			clearTimeout(timerRef.current);
+			timerRef.current = setTimeout(() => anchor.setOpen(next), delay);
+		}
+		function onHoverEnter() {
+			scheduleOpen(true, HOVER_OPEN_DELAY);
+		}
+		function onHoverLeave() {
+			scheduleOpen(false, HOVER_CLOSE_DELAY);
+		}
+		function onBlur(event) {
+			if (isHover) scheduleOpen(false, 0);
+			else anchor.props.onBlur(event);
+		}
+		function onFocus() {
+			anchor.props.onFocus();
+			if (isHover) scheduleOpen(true, 0);
+		}
+		const child = triggerPart === null || triggerPart === void 0 ? void 0 : triggerPart.props.children;
+		const source = react.isValidElement(child) ? child : void 0;
+		const contentProps = contentPart === null || contentPart === void 0 ? void 0 : contentPart.props;
+		const role = (_contentProps$role = contentProps === null || contentProps === void 0 ? void 0 : contentProps.role) !== null && _contentProps$role !== void 0 ? _contentProps$role : (contentProps === null || contentProps === void 0 ? void 0 : contentProps.label) ? "group" : void 0;
+		function getTriggerAttributes(element) {
+			if (isHover) return { "aria-describedby": isOpen ? autoId : void 0 };
+			return {
+				"aria-controls": autoId,
+				"aria-expanded": isOpen,
+				"aria-haspopup": role && ANCHOR_POPUP_ROLES.includes(role) ? role : void 0,
+				onClick: overlayChain(element, anchor.toggle)
+			};
+		}
+		const contentStyle = {
+			...contentProps === null || contentProps === void 0 ? void 0 : contentProps.style,
+			"--gds-anchor-offset": offset + "px"
+		};
+		return h("div", {
+			ref: anchor.wrap,
+			className: "gds-pop-wrap gds-inline",
+			onBlur,
+			onFocus,
+			onKeyDown: anchor.props.onKeyDown,
+			onMouseEnter: isHover ? onHoverEnter : void 0,
+			onMouseLeave: isHover ? onHoverLeave : void 0
+		}, source && react.cloneElement(source, getTriggerAttributes(source)), isOpen && contentPart && h("div", {
+			ref: panelRef,
+			"aria-label": contentProps === null || contentProps === void 0 ? void 0 : contentProps.label,
+			className: cx("gds-anchor-content", contentProps === null || contentProps === void 0 ? void 0 : contentProps.className),
+			"data-align": align,
+			"data-place": side,
+			id: autoId,
+			role,
+			style: contentStyle,
+			tabIndex: isHover ? void 0 : -1
+		}, contentProps === null || contentProps === void 0 ? void 0 : contentProps.children));
+	}
+	const AnchorBase = react.forwardRef(AnchorField);
+	const Anchor = Object.assign(AnchorBase, {
+		Content: AnchorContent,
+		Trigger: AnchorTrigger
+	});
 	// packages/react/src/components/AppBar/AppBar.ts
 	/**
 	* How much of the large title text is under the bar, from 0 (still fully visible) to 1 (fully
@@ -9306,110 +9638,6 @@
 	}
 	const CommandDialog = react.forwardRef(CommandDialogField);
 	const CommandExport = Object.assign(Command, { Empty: CommandEmpty });
-	// packages/react/src/shared/anchor.ts
-	function useDismissal(ref, isActive, dismiss, hasFocusOut = true) {
-		useDismiss(ref, isActive, dismiss);
-		useDismissOnFocusOut(ref, isActive && hasFocusOut, dismiss);
-	}
-	function useAnchor(options) {
-		const { active = true, closeOnBlur = false, focusOut = true, frozen = false, handle, getTrigger: getTriggerProp, panel, restoreFocus = true } = options;
-		const [isOpenRaw, setOpen, resetOpen] = useOpen({
-			defaultOpen: Boolean(options.defaultOpen) && !frozen,
-			open: options.open,
-			onClose: options.onClose,
-			onOpen: options.onOpen
-		});
-		const isOpen = isOpenRaw && !frozen;
-		const wrapRef = useRef(null);
-		const triggerRef = useRef(null);
-		const userRef = useRef(false);
-		const startedOpenRef = useRef(isOpen);
-		const focus = useFocusWithin();
-		function getTrigger() {
-			return getTriggerProp ? getTriggerProp() : triggerRef.current;
-		}
-		function hide() {
-			setOpen(false);
-		}
-		function show() {
-			if (frozen) return;
-			userRef.current = true;
-			setOpen(true);
-		}
-		function toggle() {
-			if (isOpen) hide();
-			else show();
-		}
-		function close(restore = true) {
-			hide();
-			if (restore && restoreFocus) {
-				var _getTrigger;
-				(_getTrigger = getTrigger()) === null || _getTrigger === void 0 || _getTrigger.focus({ preventScroll: true });
-			}
-		}
-		function dismiss() {
-			focus.within.current = false;
-			hide();
-		}
-		useOpenHandle(handle !== null && handle !== void 0 ? handle : null, (next) => {
-			if (next) show();
-			else hide();
-		});
-		useDismissal(wrapRef, isOpen && active, dismiss, focusOut);
-		useEffect(() => {
-			if (frozen && isOpenRaw) resetOpen(false);
-		}, [frozen]);
-		useEffect(() => {
-			var _wrapRef$current;
-			if (isOpen) {
-				const target = panel === null || panel === void 0 ? void 0 : panel.current;
-				if (!startedOpenRef.current && target) (target.querySelector(OVERLAY_FOCUSABLE) || target).focus({ preventScroll: true });
-				return;
-			}
-			startedOpenRef.current = false;
-			userRef.current = false;
-			const current = document.activeElement;
-			const isFocusLost = !current || current === document.body || Boolean((_wrapRef$current = wrapRef.current) === null || _wrapRef$current === void 0 ? void 0 : _wrapRef$current.contains(current));
-			if (restoreFocus && focus.within.current && isFocusLost) {
-				var _getTrigger2;
-				(_getTrigger2 = getTrigger()) === null || _getTrigger2 === void 0 || _getTrigger2.focus({ preventScroll: true });
-			}
-		}, [isOpen]);
-		function onBlur(event) {
-			focus.props.onBlur(event);
-			const next = event.relatedTarget;
-			const isInside = next instanceof Node && event.currentTarget.contains(next);
-			if (next !== null || isInside) return;
-			const { target } = event;
-			if (target instanceof Node && target.isConnected) {
-				focus.within.current = false;
-				if (closeOnBlur) hide();
-			}
-		}
-		function onKeyDown(event) {
-			if (event.key !== "Escape" || event.defaultPrevented || event.isPropagationStopped() || !isOpen || !active) return;
-			event.preventDefault();
-			event.stopPropagation();
-			close();
-		}
-		return {
-			close,
-			hide,
-			open: isOpen,
-			props: {
-				onBlur,
-				onFocus: focus.props.onFocus,
-				onKeyDown
-			},
-			resetOpen,
-			setOpen,
-			show,
-			toggle,
-			trigger: triggerRef,
-			user: userRef,
-			wrap: wrapRef
-		};
-	}
 	// packages/react/src/components/ContextMenu/ContextMenu.ts
 	function ContextMenu(props) {
 		var _position$isUser;
@@ -9421,6 +9649,10 @@
 			setPosition(null);
 		}
 		useDismissal(anchorRef, position !== null, onClose);
+		usePlacement(() => {
+			var _anchorRef$current$qu, _anchorRef$current;
+			return (_anchorRef$current$qu = (_anchorRef$current = anchorRef.current) === null || _anchorRef$current === void 0 ? void 0 : _anchorRef$current.querySelector(".gds-menu")) !== null && _anchorRef$current$qu !== void 0 ? _anchorRef$current$qu : null;
+		}, position !== null);
 		function onContextMenu(event) {
 			event.preventDefault();
 			if (!areaRef.current) return;
@@ -10534,6 +10766,10 @@
 		const openAfter = openDelay !== null && openDelay !== void 0 ? openDelay : 700;
 		const closeAfter = closeDelay !== null && closeDelay !== void 0 ? closeDelay : 300;
 		useOpenHandle(ref, setOpen);
+		usePlacement(() => {
+			var _wrapRef$current$quer, _wrapRef$current;
+			return (_wrapRef$current$quer = (_wrapRef$current = wrapRef.current) === null || _wrapRef$current === void 0 ? void 0 : _wrapRef$current.querySelector(".gds-hovercard")) !== null && _wrapRef$current$quer !== void 0 ? _wrapRef$current$quer : null;
+		}, isOpen);
 		useEffect(() => {
 			return () => {
 				clearTimeout(timerRef.current);
@@ -15181,6 +15417,10 @@
 			setOpenIndex(-1);
 		}
 		useDismissal(rootRef, openIndex >= 0, onDismiss);
+		usePlacement(() => {
+			var _rootRef$current$quer, _rootRef$current;
+			return (_rootRef$current$quer = (_rootRef$current = rootRef.current) === null || _rootRef$current === void 0 ? void 0 : _rootRef$current.querySelector(".gds-menubar-pop")) !== null && _rootRef$current$quer !== void 0 ? _rootRef$current$quer : null;
+		}, openIndex >= 0);
 		function show(index, isKeyboard) {
 			isKeyboardRef.current = isKeyboard;
 			setCurrentIndex(index);
@@ -15271,84 +15511,22 @@
 		}, menus.map(renderMenu));
 	}
 	// packages/react/src/components/Popover/Popover.ts
-	function isPopoverElement(node) {
-		const isHtml = node instanceof HTMLElement;
-		const isSvg = node instanceof SVGElement;
-		return isHtml || isSvg;
-	}
 	function PopoverField(props, ref) {
 		const { align, children, defaultOpen, label, open, openOn, trigger, width, onClose, onOpen } = props;
-		const autoId = useId();
 		const isHover = openOn === "hover";
-		const panelRef = useRef(null);
-		const timerRef = useRef(0);
-		const anchor = useAnchor({
+		return h(Anchor, {
+			ref,
+			align,
 			defaultOpen,
-			focusOut: !isHover,
-			getTrigger: getTriggerElement,
-			handle: ref,
+			mode: openOn,
 			open,
-			panel: isHover ? void 0 : panelRef,
-			restoreFocus: !isHover,
 			onClose,
 			onOpen
-		});
-		const isOpen = anchor.open;
-		function getTriggerElement() {
-			var _anchor$wrap$current$, _anchor$wrap$current;
-			const first = (_anchor$wrap$current$ = (_anchor$wrap$current = anchor.wrap.current) === null || _anchor$wrap$current === void 0 ? void 0 : _anchor$wrap$current.firstElementChild) !== null && _anchor$wrap$current$ !== void 0 ? _anchor$wrap$current$ : null;
-			return isPopoverElement(first) ? first : null;
-		}
-		useEffect(() => () => clearTimeout(timerRef.current), []);
-		function scheduleOpen(next, delay) {
-			clearTimeout(timerRef.current);
-			timerRef.current = setTimeout(() => anchor.setOpen(next), delay);
-		}
-		const source = trigger;
-		function getTriggerProps() {
-			if (isHover) return { "aria-describedby": isOpen ? autoId : void 0 };
-			const onClick = overlayChain(source, anchor.toggle);
-			return {
-				"aria-controls": autoId,
-				"aria-expanded": isOpen,
-				"aria-haspopup": "dialog",
-				onClick
-			};
-		}
-		function onHoverEnter() {
-			scheduleOpen(true, 300);
-		}
-		function onHoverLeave() {
-			scheduleOpen(false, 150);
-		}
-		function onHoverFocus() {
-			scheduleOpen(true, 0);
-		}
-		function onBlur(event) {
-			if (isHover) scheduleOpen(false, 0);
-			else anchor.props.onBlur(event);
-		}
-		function onFocus() {
-			anchor.props.onFocus();
-			if (isHover) onHoverFocus();
-		}
-		const triggerNode = react.cloneElement(source, getTriggerProps());
-		return h("div", {
-			ref: anchor.wrap,
-			className: "gds-pop-wrap gds-inline",
-			onBlur,
-			onFocus,
-			onKeyDown: anchor.props.onKeyDown,
-			onMouseEnter: isHover ? onHoverEnter : void 0,
-			onMouseLeave: isHover ? onHoverLeave : void 0
-		}, triggerNode, isOpen && h("div", {
-			ref: panelRef,
-			"aria-label": isHover ? void 0 : label,
+		}, h(Anchor.Trigger, null, trigger), h(Anchor.Content, {
 			className: cx("gds-pop gds-popover", align === "end" && "is-end"),
-			id: autoId,
+			label: isHover ? void 0 : label,
 			role: isHover ? void 0 : "dialog",
-			style: width ? { width } : void 0,
-			tabIndex: isHover ? void 0 : -1
+			style: width ? { width } : void 0
 		}, children));
 	}
 	const Popover = react.forwardRef(PopoverField);
@@ -15585,12 +15763,16 @@
 			}, delay);
 		}
 		useDismissal(rootRef, openIndex >= 0, closeMenu);
+		usePlacement(() => {
+			var _rootRef$current$quer, _rootRef$current;
+			return (_rootRef$current$quer = (_rootRef$current = rootRef.current) === null || _rootRef$current === void 0 ? void 0 : _rootRef$current.querySelector(".gds-navmenu-panel")) !== null && _rootRef$current$quer !== void 0 ? _rootRef$current$quer : null;
+		}, openIndex >= 0);
 		useEffect(() => {
 			return stopTimer;
 		}, []);
 		function focusPanel() {
-			var _rootRef$current;
-			const link = (_rootRef$current = rootRef.current) === null || _rootRef$current === void 0 ? void 0 : _rootRef$current.querySelector(".gds-navmenu-panel a");
+			var _rootRef$current2;
+			const link = (_rootRef$current2 = rootRef.current) === null || _rootRef$current2 === void 0 ? void 0 : _rootRef$current2.querySelector(".gds-navmenu-panel a");
 			link === null || link === void 0 || link.focus();
 		}
 		useEffect(() => {
@@ -15605,9 +15787,9 @@
 		function onKeyDown(event) {
 			const { key } = event;
 			if (key === "Escape" && openIndex >= 0) {
-				var _rootRef$current2;
+				var _rootRef$current3;
 				event.preventDefault();
-				const back = (_rootRef$current2 = rootRef.current) === null || _rootRef$current2 === void 0 ? void 0 : _rootRef$current2.querySelector(`[data-top="${openIndex}"]`);
+				const back = (_rootRef$current3 = rootRef.current) === null || _rootRef$current3 === void 0 ? void 0 : _rootRef$current3.querySelector(`[data-top="${openIndex}"]`);
 				closeMenu();
 				back === null || back === void 0 || back.focus();
 				return;
@@ -20093,6 +20275,9 @@
 		AlertContent: () => AlertContent,
 		AlertDialog: () => AlertDialog,
 		AlertTitle: () => AlertTitle,
+		Anchor: () => Anchor,
+		AnchorContent: () => AnchorContent,
+		AnchorTrigger: () => AnchorTrigger,
 		AppBar: () => AppBar,
 		AppShell: () => AppShellExport,
 		AppShellActions: () => AppShellActions,

@@ -1421,6 +1421,24 @@
       "doc": "docs/components/Tabs.md"
     },
     {
+      "name": "Anchor",
+      "group": "Overlays",
+      "summary": "Unstyled floating panel hung from a trigger, the base to build your own (a swatch picker, a mention list, a custom menu).",
+      "import": "import { Anchor } from '@thoth-dev/grid-ds'",
+      "props": [
+        "align",
+        "children",
+        "defaultOpen",
+        "flip",
+        "mode",
+        "offset",
+        "open",
+        "side",
+        "onClose"
+      ],
+      "doc": "docs/components/Anchor.md"
+    },
+    {
       "name": "Dialog",
       "group": "Overlays",
       "summary": "Modal window over an `scrim` backdrop, with header, body and footer split by `line`.",

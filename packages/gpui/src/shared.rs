@@ -241,20 +241,25 @@ pub(crate) fn after_draw(sync: Rc<dyn Fn(&mut Window, &mut App)>) -> impl IntoEl
     .size_0()
 }
 
-/// The box of a floating layer: popovers, menus and pickers. A press inside it is not a press
-/// outside the layers below it, such as the panel of a popover that holds a select.
+/// A box that is a layer: a press inside it is not a press outside the layers below it, such as
+/// the panel of a popover that holds a select.
+pub(crate) fn layered() -> Div {
+    div()
+        .occlude()
+        .capture_any_mouse_down(|_, window, cx| note_press(Press::Inside, window, cx))
+}
+
+/// The box of a floating layer: popovers, menus and pickers.
 pub(crate) fn floating(cx: &App) -> Div {
     let theme = cx.theme();
 
-    div()
-        .occlude()
+    layered()
         .border_1()
         .border_color(theme.colors.line_strong)
         .bg(theme.colors.bg)
         .text_color(theme.colors.ink)
         .font_family(tokens::FONT_SANS)
         .shadow(tokens::shadow_pop(theme.appearance))
-        .capture_any_mouse_down(|_, window, cx| note_press(Press::Inside, window, cx))
 }
 
 /// A floating box that runs `dismiss` on a press outside it, unless the press landed in a
@@ -263,9 +268,17 @@ pub(crate) fn dismissable(
     cx: &App,
     dismiss: impl Fn(&mut Window, &mut App) + 'static,
 ) -> Div {
+    dismiss_outside(floating(cx), dismiss)
+}
+
+/// Like [`dismissable`], for a box the caller styles.
+pub(crate) fn dismiss_outside(
+    layer: Div,
+    dismiss: impl Fn(&mut Window, &mut App) + 'static,
+) -> Div {
     let dismiss: Dismiss = Rc::new(dismiss);
 
-    floating(cx).on_mouse_down_out(move |_, window, cx| {
+    layer.on_mouse_down_out(move |_, window, cx| {
         note_press(Press::Outside(dismiss.clone()), window, cx)
     })
 }

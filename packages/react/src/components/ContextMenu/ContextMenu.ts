@@ -1,5 +1,5 @@
 import { cx } from '../../../../web/src/utils'
-import { useDismissal } from '../../shared/anchor'
+import { useDismissal, usePlacement } from '../../shared/anchor'
 import { Menu } from '../../shared/menu'
 import type { MenuItem } from '../../shared/menu'
 import { h, useRef, useState } from '../../shared/react'
@@ -45,6 +45,7 @@ function ContextMenu(props: ContextMenuProps): ReactElement {
   }
 
   useDismissal(anchorRef, position !== null, onClose)
+  usePlacement(() => anchorRef.current?.querySelector<HTMLElement>('.gds-menu') ?? null, position !== null)
 
   function onContextMenu(event: ReactMouseEvent<HTMLDivElement>): void {
     event.preventDefault()

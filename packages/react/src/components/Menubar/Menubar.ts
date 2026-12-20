@@ -1,5 +1,5 @@
 import { cx } from '../../../../web/src/utils'
-import { useDismissal } from '../../shared/anchor'
+import { useDismissal, usePlacement } from '../../shared/anchor'
 import { useControlled } from '../../shared/hooks'
 import { Menu } from '../../shared/menu'
 import type { MenuItem } from '../../shared/menu'
@@ -90,6 +90,7 @@ function Menubar(props: MenubarProps): ReactElement {
   }
 
   useDismissal(rootRef, openIndex >= 0, onDismiss)
+  usePlacement(() => rootRef.current?.querySelector<HTMLElement>('.gds-menubar-pop') ?? null, openIndex >= 0)
 
   function show(index: number, isKeyboard: boolean): void {
     isKeyboardRef.current = isKeyboard

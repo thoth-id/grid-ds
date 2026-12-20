@@ -5,7 +5,7 @@ use gpui::{
     App, ElementId, Entity, FocusHandle, FontWeight, IntoElement, RenderOnce, Role,
     SharedString, Window, div, prelude::*, px,
 };
-use gpui_base::Popup;
+use super::popup::Popup;
 use std::rc::Rc;
 
 type ValueChange = Rc<dyn Fn(Option<SharedString>, &mut Window, &mut App)>;

@@ -12,6 +12,7 @@ use std::rc::Rc;
 
 /// A button that opens a list of actions. Enter, Space or Down opens it; arrows, Home, End and
 /// typing move the highlight; Enter runs the row; Esc closes it and focus returns to the button.
+/// Moving focus to another element closes it without taking the focus back.
 #[derive(IntoElement)]
 pub struct DropdownMenu {
     id: ElementId,
@@ -154,6 +155,7 @@ impl RenderOnce for DropdownMenu {
             })
             .label(self.label.or(self.aria_label))
             .start(start)
+            .close_on_blur()
             .on_outside(move |window, cx| outside.set(false, window, cx)),
         )
     }

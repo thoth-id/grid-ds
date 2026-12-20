@@ -67,6 +67,37 @@ function useDismiss(
   }, [isOpen])
 }
 
+/** Dismisses when the focus lands outside `ref`, without moving it back. */
+function useDismissOnFocusOut(
+  ref: { current: Node | null },
+  isOpen: boolean,
+  dismiss: () => void
+): void {
+  useEffect(() => {
+    if (!isOpen) {
+      return
+    }
+
+    function onFocusIn(event: FocusEvent): void {
+      const { target } = event
+
+      if (!ref.current || !(target instanceof Node)) {
+        return
+      }
+
+      if (!ref.current.contains(target)) {
+        dismiss()
+      }
+    }
+
+    document.addEventListener('focusin', onFocusIn)
+
+    return () => {
+      document.removeEventListener('focusin', onFocusIn)
+    }
+  }, [isOpen])
+}
+
 function useControlled<T>(
   value: T | undefined,
   initial: T
@@ -218,4 +249,4 @@ function useRoving<V extends string | number>(
   return onKeyDown
 }
 
-export { useControlled, useDismiss, useFocusWithin, useIsoLayoutEffect, useMediaQuery, useOpen, useOpenHandle, useRoving }
+export { useControlled, useDismiss, useDismissOnFocusOut, useFocusWithin, useIsoLayoutEffect, useMediaQuery, useOpen, useOpenHandle, useRoving }

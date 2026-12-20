@@ -355,6 +355,29 @@ window.__tests['dropdownMenuControlled'] = async function () {
   return out;
 };
 
+window.__tests['dropdownMenuFocusOut'] = async function () {
+  var k = overlaysKit(frame('DropdownMenu')), d = k.d, h = k.h, G = k.G, out = {};
+  var m = k.mount(h('div', { id: 'fo-app' },
+    h(G.DropdownMenu, { defaultOpen: true, label: 'First', items: [{ label: 'Edit' }] }),
+    h(G.DropdownMenu, { label: 'Second', items: [{ label: 'Copy' }] }),
+    h('button', { id: 'fo-other' }, 'Other')
+  ));
+  var menus = function () { return d.querySelectorAll('#fo-app [role=menu]'); };
+  await k.wait(100);
+  var triggers = d.querySelectorAll('#fo-app .gds-btn');
+  out.startsOpen = menus().length === 1;
+  triggers[1].focus(); await k.wait();
+  out.focusOnAnotherTriggerCloses = menus().length === 0;
+  out.focusStays = d.activeElement === triggers[1];
+  k.key(triggers[1], 'Enter'); await k.wait();
+  out.onlyTheSecondIsOpen = menus().length === 1 && triggers[1].getAttribute('aria-expanded') === 'true' && triggers[0].getAttribute('aria-expanded') === 'false';
+  d.querySelector('#fo-other').focus(); await k.wait();
+  out.focusOutsideCloses = menus().length === 0;
+  out.focusNotTakenBack = d.activeElement === d.querySelector('#fo-other');
+  m.unmount();
+  return out;
+};
+
 window.__tests['menuTypeahead'] = async function () {
   var k = overlaysKit(frame('DropdownMenu')), d = k.d, h = k.h, G = k.G, w = k.w, out = {};
   var m = k.mount(h('div', { id: 'ta-app' }, h(G.DropdownMenu, {

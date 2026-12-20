@@ -169,6 +169,7 @@ impl RenderOnce for ContextMenu {
                         )
                         .label(self.label)
                         .start(start)
+                        .close_on_blur()
                         .on_outside(move |window, cx| outside(window, cx)),
                     ),
             )

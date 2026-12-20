@@ -1,7 +1,7 @@
 import type { IconName } from '../../../../web/src/icons'
 import { cx } from '../../../../web/src/utils'
 import type { ButtonProps } from '../Button/Button'
-import { useDismiss, useFocusWithin, useOpen, useOpenHandle } from '../../shared/hooks'
+import { useDismiss, useDismissOnFocusOut, useFocusWithin, useOpen, useOpenHandle } from '../../shared/hooks'
 import { Icon } from '../../shared/icon'
 import { Menu } from '../../shared/menu'
 import type { MenuItem } from '../../shared/menu'
@@ -82,6 +82,7 @@ function DropdownMenuField(props: DropdownMenuProps, ref: ForwardedRef<OpenHandl
   }, [isOpen])
 
   useDismiss(wrapRef, isOpen, onDismiss)
+  useDismissOnFocusOut(wrapRef, isOpen, onDismiss)
 
   function close(shouldRefocus: boolean): void {
     setIsOpen(false)

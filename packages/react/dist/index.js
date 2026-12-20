@@ -3960,6 +3960,21 @@ function useDismiss(ref, isOpen, dismiss) {
 		};
 	}, [isOpen]);
 }
+/** Dismisses when the focus lands outside `ref`, without moving it back. */
+function useDismissOnFocusOut(ref, isOpen, dismiss) {
+	useEffect(() => {
+		if (!isOpen) return;
+		function onFocusIn(event) {
+			const { target } = event;
+			if (!ref.current || !(target instanceof Node)) return;
+			if (!ref.current.contains(target)) dismiss();
+		}
+		document.addEventListener("focusin", onFocusIn);
+		return () => {
+			document.removeEventListener("focusin", onFocusIn);
+		};
+	}, [isOpen]);
+}
 function useControlled(value, initial) {
 	const [state, setState] = useState(initial);
 	const isControlled = value !== void 0;
@@ -9264,6 +9279,7 @@ function ContextMenu(props) {
 		setPosition(null);
 	}
 	useDismiss(anchorRef, position !== null, onClose);
+	useDismissOnFocusOut(anchorRef, position !== null, onClose);
 	function onContextMenu(event) {
 		event.preventDefault();
 		if (!areaRef.current) return;
@@ -9523,6 +9539,7 @@ function DropdownMenuField(props, ref) {
 		}
 	}, [isOpen]);
 	useDismiss(wrapRef, isOpen, onDismiss);
+	useDismissOnFocusOut(wrapRef, isOpen, onDismiss);
 	function close(shouldRefocus) {
 		setIsOpen(false);
 		if (shouldRefocus && buttonRef.current) buttonRef.current.focus();

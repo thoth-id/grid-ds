@@ -152,6 +152,7 @@ pub(crate) struct MenuPanel {
     shortcut_gap: Pixels,
     on_dismiss: Select,
     on_outside: Option<Select>,
+    close_on_blur: bool,
 }
 
 impl MenuPanel {
@@ -171,6 +172,7 @@ impl MenuPanel {
             shortcut_gap: px(0.0),
             on_dismiss: Rc::new(on_dismiss),
             on_outside: None,
+            close_on_blur: false,
         }
     }
 
@@ -188,6 +190,13 @@ impl MenuPanel {
     /// Runs on a press outside the panel.
     pub fn on_outside(mut self, handler: impl Fn(&mut Window, &mut App) + 'static) -> Self {
         self.on_outside = Some(Rc::new(handler));
+        self
+    }
+
+    /// Runs `on_dismiss` when the focus leaves the panel for another element, without taking the
+    /// focus back.
+    pub fn close_on_blur(mut self) -> Self {
+        self.close_on_blur = true;
         self
     }
 
@@ -248,6 +257,15 @@ impl RenderOnce for MenuPanel {
         let active = nav.read(cx).active;
         let shows_focus = self.focus.contains_focused(window, cx) && crate::shared::keyboard_focus(window, cx);
         let on_dismiss = self.on_dismiss.clone();
+
+        if self.close_on_blur {
+            let blur = self.on_dismiss.clone();
+            let focus = self.focus.clone();
+
+            window.use_keyed_state((self.id.clone(), "blur"), cx, |window, cx| {
+                window.on_focus_out(&focus, cx, move |_, window, cx| blur(window, cx))
+            });
+        }
 
         let rows = self.items.iter().enumerate().map(|(index, item)| match item.kind {
             Kind::Separator => div()

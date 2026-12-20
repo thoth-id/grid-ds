@@ -1,402 +1,775 @@
-window.__tests = window.__tests || {};
+window.__tests = window.__tests || {}
 
 window.__tests['structure'] = async function () {
-  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms || 60); }); };
-  function key(w, el, k, extra) { el.dispatchEvent(new w.KeyboardEvent('keydown', Object.assign({ key: k, bubbles: true, cancelable: true }, extra || {}))); }
-  function ptr(w, el, type, x, y, pt) {
-    el.dispatchEvent(new w.PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, pointerType: pt || 'mouse', button: 0, clientX: x, clientY: y }));
+  function wait(ms) {
+    return new Promise((resolve) => {
+      setTimeout(resolve, ms || 60)
+    })
   }
-  var out = {};
 
-  var w, d;
+  function key(win, el, k, extra) {
+    el.dispatchEvent(new win.KeyboardEvent('keydown', Object.assign({
+      key: k,
+      bubbles: true,
+      cancelable: true
+    }, extra || {})))
+  }
+
+  function ptr(win, el, type, x, y, pt) {
+    el.dispatchEvent(new win.PointerEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      pointerId: 1,
+      pointerType: pt || 'mouse',
+      button: 0,
+      clientX: x,
+      clientY: y
+    }))
+  }
+
+  const out = {}
+
+  let win
+  let d
+
   try {
-  w = frame('Resizable'), d = w.document;
-  var hs = d.querySelectorAll('.gds-resize-handle');
-  var outer = hs[0], inner = hs[1];
-  function aria(el) { return [el.getAttribute('aria-valuenow'), el.getAttribute('aria-valuemin'), el.getAttribute('aria-valuemax')].join('/'); }
-  out.resize = { roles: [outer.getAttribute('role'), outer.getAttribute('aria-orientation'), inner.getAttribute('aria-orientation')], start: [aria(outer), aria(inner)], touch: w.getComputedStyle(outer).touchAction };
-  var b = outer.getBoundingClientRect();
-  ptr(w, outer, 'pointerdown', b.left, b.top + 20);
-  ptr(w, outer, 'pointermove', b.left + 120, b.top + 20);
-  await wait();
-  out.resize.pointerFocus = { focused: d.activeElement === outer, focusVisible: outer.matches(':focus-visible'), attr: outer.hasAttribute('data-pointer-focus'), outline: w.getComputedStyle(outer).outlineStyle };
-  out.resize.drag = aria(outer);
-  out.resize.caption = d.querySelector('.cap').textContent.slice(0, 22);
-  ptr(w, outer, 'pointermove', b.left + 900, b.top + 20);
-  await wait();
-  out.resize.dragMax = aria(outer);
-  ptr(w, outer, 'pointerup', b.left + 900, b.top + 20);
-  await wait();
-  out.resize.ended = !d.querySelector('.gds-resize.is-drag');
-  ptr(w, outer, 'pointerdown', b.left, b.top + 20);
-  await wait();
-  out.resize.dragging = !!d.querySelector('.gds-resize.is-drag');
-  outer.dispatchEvent(new w.PointerEvent('lostpointercapture', { bubbles: true, pointerId: 1 }));
-  await wait();
-  out.resize.endedOnLostCapture = !d.querySelector('.gds-resize.is-drag');
-  outer.focus();
-  key(w, outer, 'ArrowLeft');
-  await wait();
-  key(w, outer, 'ArrowLeft');
-  await wait();
-  out.resize.arrows = aria(outer);
-  key(w, outer, 'Home');
-  await wait();
-  out.resize.home = aria(outer);
-  key(w, outer, 'End');
-  await wait();
-  out.resize.end = aria(outer);
-  inner.focus();
-  key(w, inner, 'ArrowUp');
-  await wait();
-  out.resize.vertical = aria(inner);
-  } catch (e) { out.resize = Object.assign(out.resize || {}, { threw: e.message + ' @' + (e.stack || '').split('\n')[1] }); }
+    win = frame('Resizable')
+    d = win.document
+    const hs = d.querySelectorAll('.gds-resize-handle')
+    const outer = hs[0]
+    const inner = hs[1]
+
+    function aria(el) {
+      const values = [
+        el.getAttribute('aria-valuenow'),
+        el.getAttribute('aria-valuemin'),
+        el.getAttribute('aria-valuemax')
+      ]
+
+      return values.join('/')
+    }
+
+    out.resize = {
+      roles: [
+        outer.getAttribute('role'),
+        outer.getAttribute('aria-orientation'),
+        inner.getAttribute('aria-orientation')
+      ],
+      start: [aria(outer), aria(inner)],
+      touch: win.getComputedStyle(outer).touchAction
+    }
+    const b = outer.getBoundingClientRect()
+
+    ptr(win, outer, 'pointerdown', b.left, b.top + 20)
+    ptr(win, outer, 'pointermove', b.left + 120, b.top + 20)
+    await wait()
+    out.resize.pointerFocus = {
+      focused: d.activeElement === outer,
+      focusVisible: outer.matches(':focus-visible'),
+      attr: outer.hasAttribute('data-pointer-focus'),
+      outline: win.getComputedStyle(outer).outlineStyle
+    }
+    out.resize.drag = aria(outer)
+    out.resize.caption = d.querySelector('.cap').textContent.slice(0, 22)
+    ptr(win, outer, 'pointermove', b.left + 900, b.top + 20)
+    await wait()
+    out.resize.dragMax = aria(outer)
+    ptr(win, outer, 'pointerup', b.left + 900, b.top + 20)
+    await wait()
+    out.resize.ended = !d.querySelector('.gds-resize.is-drag')
+    ptr(win, outer, 'pointerdown', b.left, b.top + 20)
+    await wait()
+    out.resize.dragging = !!d.querySelector('.gds-resize.is-drag')
+    outer.dispatchEvent(new win.PointerEvent('lostpointercapture', {
+      bubbles: true,
+      pointerId: 1
+    }))
+    await wait()
+    out.resize.endedOnLostCapture = !d.querySelector('.gds-resize.is-drag')
+    outer.focus()
+    key(win, outer, 'ArrowLeft')
+    await wait()
+    key(win, outer, 'ArrowLeft')
+    await wait()
+    out.resize.arrows = aria(outer)
+    key(win, outer, 'Home')
+    await wait()
+    out.resize.home = aria(outer)
+    key(win, outer, 'End')
+    await wait()
+    out.resize.end = aria(outer)
+    inner.focus()
+    key(win, inner, 'ArrowUp')
+    await wait()
+    out.resize.vertical = aria(inner)
+  } catch (error) {
+    out.resize = Object.assign(out.resize || {}, {
+      threw: error.message + ' @' + (error.stack || '').split('\n')[1]
+    })
+  }
+
   try {
-  w = frame('Tree'); d = w.document;
-  var tree = d.querySelector('[role=tree]');
-  function items() { return Array.prototype.map.call(d.querySelectorAll('[role=treeitem]'), function (x) { return x.textContent; }); }
-  function focused() { var l = d.activeElement && d.activeElement.querySelector('.gds-tree-label'); return l && l.textContent; }
-  var t = {};
-  t.initial = items().length;
-  t.tab = d.querySelectorAll('[tabindex="0"]').length;
-  var sel = d.querySelector('[aria-selected=true]');
-  t.selected = sel.querySelector('.gds-tree-label').textContent;
-  var first = d.querySelectorAll('[role=treeitem]')[0];
-  first.focus();
-  key(w, first, 'ArrowLeft');
-  await wait();
-  t.collapsed = items().length;
-  key(w, d.activeElement, 'ArrowRight');
-  await wait();
-  t.expanded = items().length;
-  key(w, d.activeElement, 'ArrowRight');
-  await wait();
-  t.child = focused();
-  key(w, d.activeElement, 'ArrowLeft');
-  await wait();
-  t.parent = focused();
-  key(w, d.activeElement, 'End');
-  await wait();
-  t.end = focused();
-  key(w, d.activeElement, 'Home');
-  await wait();
-  t.home = focused();
-  key(w, d.activeElement, 'p');
-  await wait();
-  t.typeahead = focused();
-  key(w, d.activeElement, 'ArrowDown');
-  await wait();
-  key(w, d.activeElement, 'Enter');
-  await wait();
-  t.enter = d.querySelector('[aria-selected=true] .gds-tree-label').textContent;
-  t.caption = d.querySelector('.cap').textContent.slice(0, 20);
-  var pub = Array.prototype.filter.call(d.querySelectorAll('[role=treeitem]'), function (x) { return x.querySelector('.gds-tree-label').textContent === 'public'; })[0];
-  pub.click();
-  await wait();
-  t.emptyFolder = pub.getAttribute('aria-expanded');
-  pub.focus();
-  key(w, pub, 'ArrowRight');
-  await wait();
-  t.emptyRight = d.activeElement === pub;
-  var lvl = d.querySelector('[aria-level="2"]');
-  t.aria = lvl ? [lvl.getAttribute('aria-level'), lvl.getAttribute('aria-posinset'), lvl.getAttribute('aria-setsize')].join('/') : null;
-  var dis = Array.prototype.filter.call(d.querySelectorAll('[role=treeitem]'), function (x) { return x.querySelector('.gds-tree-label').textContent === 'docs'; })[0];
-  if (dis.getAttribute('aria-expanded') !== 'true') dis.click();
-  await wait();
-  var deploy = Array.prototype.filter.call(d.querySelectorAll('[role=treeitem]'), function (x) { return x.querySelector('.gds-tree-label').textContent === 'deploy.md'; })[0];
-  deploy.click();
-  await wait();
-  t.disabledKept = d.querySelector('[aria-selected=true] .gds-tree-label').textContent;
-  out.tree = t;
-  } catch (e) { out.tree = Object.assign(out.tree || {}, { threw: e.message + ' @' + (e.stack || '').split('\n')[1] }); }
+    win = frame('Tree')
+    d = win.document
+    const tree = d.querySelector('[role=tree]')
+
+    function items() {
+      return Array.prototype.map.call(d.querySelectorAll('[role=treeitem]'), (x) => x.textContent)
+    }
+
+    function focused() {
+      const l = d.activeElement && d.activeElement.querySelector('.gds-tree-label')
+
+      return l && l.textContent
+    }
+
+    const t = {}
+
+    t.initial = items().length
+    t.tab = d.querySelectorAll('[tabindex="0"]').length
+    const sel = d.querySelector('[aria-selected=true]')
+
+    t.selected = sel.querySelector('.gds-tree-label').textContent
+    const first = d.querySelectorAll('[role=treeitem]')[0]
+
+    first.focus()
+    key(win, first, 'ArrowLeft')
+    await wait()
+    t.collapsed = items().length
+    key(win, d.activeElement, 'ArrowRight')
+    await wait()
+    t.expanded = items().length
+    key(win, d.activeElement, 'ArrowRight')
+    await wait()
+    t.child = focused()
+    key(win, d.activeElement, 'ArrowLeft')
+    await wait()
+    t.parent = focused()
+    key(win, d.activeElement, 'End')
+    await wait()
+    t.end = focused()
+    key(win, d.activeElement, 'Home')
+    await wait()
+    t.home = focused()
+    key(win, d.activeElement, 'p')
+    await wait()
+    t.typeahead = focused()
+    key(win, d.activeElement, 'ArrowDown')
+    await wait()
+    key(win, d.activeElement, 'Enter')
+    await wait()
+    t.enter = d.querySelector('[aria-selected=true] .gds-tree-label').textContent
+    t.caption = d.querySelector('.cap').textContent.slice(0, 20)
+    const pub = Array.prototype.filter.call(
+      d.querySelectorAll('[role=treeitem]'),
+      (x) => x.querySelector('.gds-tree-label').textContent === 'public'
+    )[0]
+
+    pub.click()
+    await wait()
+    t.emptyFolder = pub.getAttribute('aria-expanded')
+    pub.focus()
+    key(win, pub, 'ArrowRight')
+    await wait()
+    t.emptyRight = d.activeElement === pub
+    const lvl = d.querySelector('[aria-level="2"]')
+
+    t.aria = lvl
+      ? [lvl.getAttribute('aria-level'), lvl.getAttribute('aria-posinset'), lvl.getAttribute('aria-setsize')].join('/')
+      : null
+    const dis = Array.prototype.filter.call(
+      d.querySelectorAll('[role=treeitem]'),
+      (x) => x.querySelector('.gds-tree-label').textContent === 'docs'
+    )[0]
+
+    if (dis.getAttribute('aria-expanded') !== 'true') {
+      dis.click()
+    }
+
+    await wait()
+    const deploy = Array.prototype.filter.call(
+      d.querySelectorAll('[role=treeitem]'),
+      (x) => x.querySelector('.gds-tree-label').textContent === 'deploy.md'
+    )[0]
+
+    deploy.click()
+    await wait()
+    t.disabledKept = d.querySelector('[aria-selected=true] .gds-tree-label').textContent
+    out.tree = t
+  } catch (error) {
+    out.tree = Object.assign(out.tree || {}, {
+      threw: error.message + ' @' + (error.stack || '').split('\n')[1]
+    })
+  }
+
   try {
-  w = frame('Menubar'); d = w.document;
-  var m = {};
-  var bar = d.querySelector('[role=menubar]');
-  var trig = function () { return Array.prototype.slice.call(d.querySelectorAll('.gds-menubar-trigger')); };
-  var openIdx = function () { return trig().map(function (x) { return x.getAttribute('aria-expanded'); }).indexOf('true'); };
-  m.startOpen = openIdx();
-  m.items = d.querySelectorAll('[role=menu] [role=menuitem]').length;
-  var kb = d.querySelector('.gds-menu-kbd');
-  m.kbd = kb && kb.textContent;
-  var pop = d.querySelector('.gds-menubar-pop'), rows = Array.prototype.slice.call(pop.querySelectorAll('.gds-menu-item'));
-  m.oneLineItems = rows.every(function (r) { return r.querySelector('.gds-menu-text').getBoundingClientRect().height < 20; });
-  m.kbdSameLine = rows.every(function (r) { var k = r.querySelector('.gds-menu-kbd'), t = r.querySelector('.gds-menu-text'); return !k || Math.abs(k.getBoundingClientRect().top - t.getBoundingClientRect().top) < 8; });
-  key(w, d.querySelector('[role=menu] [role=menuitem]'), 'Escape');
-  await wait();
-  m.escClosed = openIdx() === -1 && d.activeElement === trig()[3];
-  key(w, trig()[3], 'ArrowRight');
-  await wait();
-  m.roving = d.activeElement === trig()[4] && trig()[4].tabIndex === 0 && trig()[3].tabIndex === -1;
-  key(w, trig()[4], 'ArrowDown');
-  await wait();
-  m.kbOpen = openIdx() === 4 && d.activeElement.getAttribute('role') === 'menuitem' && d.activeElement.textContent;
-  key(w, d.activeElement, 'ArrowRight');
-  await wait();
-  m.wrap = openIdx() === 0 && d.activeElement.textContent;
-  key(w, d.activeElement, 'ArrowLeft');
-  await wait();
-  m.back = openIdx() === 4;
-  key(w, d.activeElement, 'ArrowDown');
-  await wait();
-  m.menuDown = d.activeElement.textContent;
-  trig()[1].dispatchEvent(new w.PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
-  await wait();
-  m.hoverSwitch = openIdx();
-  d.querySelector('[role=menu] [role=menuitem]').click();
-  await wait();
-  m.selectClosed = openIdx() === -1;
-  trig()[2].click();
-  await wait();
-  m.clickOpen = openIdx();
-  d.body.dispatchEvent(new w.PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
-  await wait();
-  m.outside = openIdx();
-  var cbox = d.createElement('div'), croot = w.ReactDOM.createRoot(cbox), clog = [];
-  d.body.appendChild(cbox);
-  var cmenus = [{ label: 'A', value: 'a', items: [{ label: 'a1' }] }, { label: 'B', value: 'b', items: [{ label: 'b1' }] }];
-  var cshow = function (v) { croot.render(w.React.createElement(w.Grid.Menubar, { label: 'Controlled', value: v, menus: cmenus, onValueChange: function (x) { clog.push(x); } })); };
-  var ctrig = function () { return Array.prototype.slice.call(cbox.querySelectorAll('.gds-menubar-trigger')); };
-  var copen = function () { return ctrig().map(function (x) { return x.getAttribute('aria-expanded'); }).indexOf('true'); };
-  cshow('b');
-  await wait();
-  m.ctrlStart = copen();
-  ctrig()[0].click();
-  await wait();
-  m.ctrlHeld = [copen(), clog.join()];
-  cshow('a');
-  await wait();
-  m.ctrlFollows = [copen(), clog.join()];
-  d.body.dispatchEvent(new w.PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
-  await wait();
-  m.ctrlDismiss = [copen(), clog.join()];
-  cshow(null);
-  await wait();
-  m.ctrlClosed = [copen(), clog.length];
-  croot.unmount();
-  cbox.remove();
-  out.menubar = m;
-  } catch (e) { out.menubar = Object.assign(out.menubar || {}, { threw: e.message + ' @' + (e.stack || '').split('\n')[1] }); }
+    win = frame('Menubar')
+    d = win.document
+    const m = {}
+    const bar = d.querySelector('[role=menubar]')
+    const trig = function () {
+      return Array.prototype.slice.call(d.querySelectorAll('.gds-menubar-trigger'))
+    }
+    const openIdx = function () {
+      return trig().map((x) => x.getAttribute('aria-expanded')).indexOf('true')
+    }
+
+    m.startOpen = openIdx()
+    m.items = d.querySelectorAll('[role=menu] [role=menuitem]').length
+    const kb = d.querySelector('.gds-menu-kbd')
+
+    m.kbd = kb && kb.textContent
+    const pop = d.querySelector('.gds-menubar-pop')
+    const rows = Array.prototype.slice.call(pop.querySelectorAll('.gds-menu-item'))
+
+    m.oneLineItems = rows.every((r) => r.querySelector('.gds-menu-text').getBoundingClientRect().height < 20)
+    m.kbdSameLine = rows.every((r) => {
+      const k = r.querySelector('.gds-menu-kbd')
+      const t = r.querySelector('.gds-menu-text')
+
+      return !k || Math.abs(k.getBoundingClientRect().top - t.getBoundingClientRect().top) < 8
+    })
+    key(win, d.querySelector('[role=menu] [role=menuitem]'), 'Escape')
+    await wait()
+    m.escClosed = openIdx() === -1 && d.activeElement === trig()[3]
+    key(win, trig()[3], 'ArrowRight')
+    await wait()
+    m.roving = d.activeElement === trig()[4] && trig()[4].tabIndex === 0 && trig()[3].tabIndex === -1
+    key(win, trig()[4], 'ArrowDown')
+    await wait()
+    m.kbOpen = openIdx() === 4 && d.activeElement.getAttribute('role') === 'menuitem' && d.activeElement.textContent
+    key(win, d.activeElement, 'ArrowRight')
+    await wait()
+    m.wrap = openIdx() === 0 && d.activeElement.textContent
+    key(win, d.activeElement, 'ArrowLeft')
+    await wait()
+    m.back = openIdx() === 4
+    key(win, d.activeElement, 'ArrowDown')
+    await wait()
+    m.menuDown = d.activeElement.textContent
+    trig
+      ()[1]
+      .dispatchEvent(new win.PointerEvent('pointerover', {
+        bubbles: true,
+        pointerType: 'mouse'
+      }))
+    await wait()
+    m.hoverSwitch = openIdx()
+    d.querySelector('[role=menu] [role=menuitem]').click()
+    await wait()
+    m.selectClosed = openIdx() === -1
+    trig()[2].click()
+    await wait()
+    m.clickOpen = openIdx()
+    d.body.dispatchEvent(new win.PointerEvent('pointerdown', {
+      bubbles: true,
+      pointerType: 'mouse'
+    }))
+    await wait()
+    m.outside = openIdx()
+    const cbox = d.createElement('div')
+    const croot = win.ReactDOM.createRoot(cbox)
+    const clog = []
+
+    d.body.appendChild(cbox)
+    const cmenus = [
+      {
+        label: 'A',
+        value: 'a',
+        items: [
+          {
+            label: 'a1'
+          }
+        ]
+      },
+      {
+        label: 'B',
+        value: 'b',
+        items: [
+          {
+            label: 'b1'
+          }
+        ]
+      }
+    ]
+    const cshow = function (v) {
+      croot.render(win.React.createElement(win.Grid.Menubar, {
+        label: 'Controlled',
+        value: v,
+        menus: cmenus,
+        onValueChange(x) {
+          clog.push(x)
+        }
+      }))
+    }
+    const ctrig = function () {
+      return Array.prototype.slice.call(cbox.querySelectorAll('.gds-menubar-trigger'))
+    }
+    const copen = function () {
+      return ctrig().map((x) => x.getAttribute('aria-expanded')).indexOf('true')
+    }
+
+    cshow('b')
+    await wait()
+    m.ctrlStart = copen()
+    ctrig()[0].click()
+    await wait()
+    m.ctrlHeld = [copen(), clog.join()]
+    cshow('a')
+    await wait()
+    m.ctrlFollows = [copen(), clog.join()]
+    d.body.dispatchEvent(new win.PointerEvent('pointerdown', {
+      bubbles: true,
+      pointerType: 'mouse'
+    }))
+    await wait()
+    m.ctrlDismiss = [copen(), clog.join()]
+    cshow(null)
+    await wait()
+    m.ctrlClosed = [copen(), clog.length]
+    croot.unmount()
+    cbox.remove()
+    out.menubar = m
+  } catch (error) {
+    out.menubar = Object.assign(out.menubar || {}, {
+      threw: error.message + ' @' + (error.stack || '').split('\n')[1]
+    })
+  }
+
   try {
-  w = frame('NavigationMenu'); d = w.document;
-  var n = {};
-  var tops = function () { return Array.prototype.slice.call(d.querySelectorAll('[data-top]')); };
-  var panel = function () { return d.querySelector('.gds-navmenu-panel'); };
-  n.startOpen = !!panel() && tops()[0].getAttribute('aria-expanded');
-  n.links = d.querySelectorAll('.gds-navmenu-panel a').length;
-  n.desc = d.querySelector('.gds-navmenu-link-desc').textContent.length > 5;
-  var li1 = tops()[1].parentNode, li0 = tops()[0].parentNode;
-  li1.dispatchEvent(new w.PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
-  await wait();
-  n.hoverSwitch = tops()[1].getAttribute('aria-expanded') + '/' + tops()[0].getAttribute('aria-expanded');
-  n.cols = panel().getAttribute('data-gds-cols');
-  li1.dispatchEvent(new w.PointerEvent('pointerout', { bubbles: true, pointerType: 'mouse', relatedTarget: d.body }));
-  await wait(300);
-  n.hoverClose = !panel();
-  tops()[0].click();
-  await wait();
-  n.clickOpen = !!panel() && tops()[0].getAttribute('aria-controls') === panel().id;
-  li0.dispatchEvent(new w.PointerEvent('pointerout', { bubbles: true, pointerType: 'mouse', relatedTarget: d.body }));
-  await wait(300);
-  n.pinned = !!panel();
-  var firstLink = panel().querySelector('a');
-  firstLink.focus();
-  key(w, firstLink, 'ArrowDown');
-  await wait();
-  n.linkDown = d.activeElement.querySelector('.gds-navmenu-link-title').textContent;
-  key(w, d.activeElement, 'Escape');
-  await wait();
-  n.escape = !panel() && d.activeElement === tops()[0];
-  key(w, tops()[0], 'ArrowDown');
-  await wait();
-  n.kbDown = !!panel() && d.activeElement.tagName === 'A';
-  d.activeElement.blur();
-  d.body.dispatchEvent(new w.PointerEvent('pointerdown', { bubbles: true, pointerType: 'mouse' }));
-  await wait();
-  n.outside = !panel();
-  tops()[0].focus();
-  key(w, tops()[0], 'ArrowRight');
-  await wait();
-  n.arrow = d.activeElement === tops()[1];
-  key(w, d.activeElement, 'End');
-  await wait();
-  n.end = d.activeElement.textContent;
-  n.current = d.querySelector('[aria-current=page]').textContent;
-  out.nav = n;
-  } catch (e) { out.nav = Object.assign(out.nav || {}, { threw: e.message + ' @' + (e.stack || '').split('\n')[1] }); }
+    win = frame('NavigationMenu')
+    d = win.document
+    const n = {}
+    const tops = function () {
+      return Array.prototype.slice.call(d.querySelectorAll('[data-top]'))
+    }
+    const panel = function () {
+      return d.querySelector('.gds-navmenu-panel')
+    }
+
+    n.startOpen = !!panel() && tops()[0].getAttribute('aria-expanded')
+    n.links = d.querySelectorAll('.gds-navmenu-panel a').length
+    n.desc = d.querySelector('.gds-navmenu-link-desc').textContent.length > 5
+    const li1 = tops()[1].parentNode
+    const li0 = tops()[0].parentNode
+
+    li1.dispatchEvent(new win.PointerEvent('pointerover', {
+      bubbles: true,
+      pointerType: 'mouse'
+    }))
+    await wait()
+    n.hoverSwitch = tops()[1].getAttribute('aria-expanded') + '/' + tops()[0].getAttribute('aria-expanded')
+    n.cols = panel().getAttribute('data-gds-cols')
+    li1.dispatchEvent(new win.PointerEvent('pointerout', {
+      bubbles: true,
+      pointerType: 'mouse',
+      relatedTarget: d.body
+    }))
+    await wait(300)
+    n.hoverClose = !panel()
+    tops()[0].click()
+    await wait()
+    n.clickOpen = !!panel() && tops()[0].getAttribute('aria-controls') === panel().id
+    li0.dispatchEvent(new win.PointerEvent('pointerout', {
+      bubbles: true,
+      pointerType: 'mouse',
+      relatedTarget: d.body
+    }))
+    await wait(300)
+    n.pinned = !!panel()
+    const firstLink = panel().querySelector('a')
+
+    firstLink.focus()
+    key(win, firstLink, 'ArrowDown')
+    await wait()
+    n.linkDown = d.activeElement.querySelector('.gds-navmenu-link-title').textContent
+    key(win, d.activeElement, 'Escape')
+    await wait()
+    n.escape = !panel() && d.activeElement === tops()[0]
+    key(win, tops()[0], 'ArrowDown')
+    await wait()
+    n.kbDown = !!panel() && d.activeElement.tagName === 'A'
+    d.activeElement.blur()
+    d.body.dispatchEvent(new win.PointerEvent('pointerdown', {
+      bubbles: true,
+      pointerType: 'mouse'
+    }))
+    await wait()
+    n.outside = !panel()
+    tops()[0].focus()
+    key(win, tops()[0], 'ArrowRight')
+    await wait()
+    n.arrow = d.activeElement === tops()[1]
+    key(win, d.activeElement, 'End')
+    await wait()
+    n.end = d.activeElement.textContent
+    n.current = d.querySelector('[aria-current=page]').textContent
+    out.nav = n
+  } catch (error) {
+    out.nav = Object.assign(out.nav || {}, {
+      threw: error.message + ' @' + (error.stack || '').split('\n')[1]
+    })
+  }
+
   try {
-  w = frame('Toolbar'); d = w.document;
-  var o = {};
-  var tb = d.querySelector('[role=toolbar]');
-  var ctl = function () { return Array.prototype.slice.call(tb.querySelectorAll('[data-v]')); };
-  o.controls = ctl().length;
-  o.tabStops = tb.querySelectorAll('[tabindex="0"]').length;
-  o.orientation = tb.getAttribute('aria-orientation');
-  var c0 = ctl()[0];
-  c0.focus();
-  key(w, c0, 'ArrowRight');
-  await wait();
-  o.right = d.activeElement === ctl()[1];
-  key(w, d.activeElement, 'ArrowDown');
-  await wait();
-  o.ignoredDown = d.activeElement === ctl()[1];
-  key(w, d.activeElement, 'End');
-  await wait();
-  o.end = d.activeElement.textContent || d.activeElement.getAttribute('aria-label') || d.activeElement.tagName;
-  key(w, d.activeElement, 'ArrowRight');
-  await wait();
-  o.wrap = d.activeElement === ctl()[0];
-  o.tabStopAfter = ctl().filter(function (x) { return x.tabIndex === 0; }).length + ':' + (ctl()[0].tabIndex === 0);
-  ctl()[3].click();
-  await wait();
-  o.pressed = ctl()[3].getAttribute('aria-pressed');
-  var sep = tb.querySelector('.gds-sep--v');
-  o.sep = !!sep && sep.getAttribute('role');
-  var vt = d.querySelector('[role=toolbar][aria-orientation=vertical]');
-  var v0 = vt.querySelector('[data-v]');
-  v0.focus();
-  key(w, v0, 'ArrowDown');
-  await wait();
-  o.vertical = d.activeElement === vt.querySelectorAll('[data-v]')[1];
-  var joined = tb.querySelectorAll('.gds-btn');
-  o.joined = w.getComputedStyle(joined[1]).marginLeft;
-  var host = d.createElement('div');
-  d.body.appendChild(host);
-  var root = w.ReactDOM.createRoot(host), G = w.Grid, h = w.React.createElement;
-  var mk = function (n) {
-    var kids = [];
-    for (var q = 0; q < n; q++) kids.push(h(G.Button, { key: q }, 'B' + q));
-    kids.splice(1, 0, h('input', { key: 'in', className: 'gds-input', 'aria-label': 'Zoom' }));
-    return h(G.Toolbar, { label: 'Mixed' }, kids);
-  };
-  root.render(mk(3));
-  await wait();
-  var field = host.querySelector('input');
-  field.focus();
-  var ev = new w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true });
-  field.dispatchEvent(ev);
-  await wait();
-  o.inputKeepsArrows = !ev.defaultPrevented && d.activeElement === field;
-  host.querySelectorAll('button')[2].focus();
-  await wait();
-  root.render(mk(1));
-  await wait();
-  o.clampedStops = host.querySelectorAll('[tabindex="0"]').length;
-  root.unmount();
-  host.remove();
-  out.toolbar = o;
-  } catch (e) { out.toolbar = Object.assign(out.toolbar || {}, { threw: e.message + ' @' + (e.stack || '').split('\n')[1] }); }
-  return out;
-};
+    win = frame('Toolbar')
+    d = win.document
+    const o = {}
+    const tb = d.querySelector('[role=toolbar]')
+    const ctl = function () {
+      return Array.prototype.slice.call(tb.querySelectorAll('[data-v]'))
+    }
+
+    o.controls = ctl().length
+    o.tabStops = tb.querySelectorAll('[tabindex="0"]').length
+    o.orientation = tb.getAttribute('aria-orientation')
+    const c0 = ctl()[0]
+
+    c0.focus()
+    key(win, c0, 'ArrowRight')
+    await wait()
+    o.right = d.activeElement === ctl()[1]
+    key(win, d.activeElement, 'ArrowDown')
+    await wait()
+    o.ignoredDown = d.activeElement === ctl()[1]
+    key(win, d.activeElement, 'End')
+    await wait()
+    o.end = d.activeElement.textContent || d.activeElement.getAttribute('aria-label') || d.activeElement.tagName
+    key(win, d.activeElement, 'ArrowRight')
+    await wait()
+    o.wrap = d.activeElement === ctl()[0]
+    o.tabStopAfter = ctl().filter((x) => x.tabIndex === 0).length + ':' + (ctl()[0].tabIndex === 0)
+    ctl()[3].click()
+    await wait()
+    o.pressed = ctl()[3].getAttribute('aria-pressed')
+    const sep = tb.querySelector('.gds-sep--v')
+
+    o.sep = !!sep && sep.getAttribute('role')
+    const vt = d.querySelector('[role=toolbar][aria-orientation=vertical]')
+    const v0 = vt.querySelector('[data-v]')
+
+    v0.focus()
+    key(win, v0, 'ArrowDown')
+    await wait()
+    o.vertical = d.activeElement === vt.querySelectorAll('[data-v]')[1]
+    const joined = tb.querySelectorAll('.gds-btn')
+
+    o.joined = win.getComputedStyle(joined[1]).marginLeft
+    const host = d.createElement('div')
+
+    d.body.appendChild(host)
+    const root = win.ReactDOM.createRoot(host)
+    const G = win.Grid
+    const h = win.React.createElement
+    const mk = function (n) {
+      const kids = []
+
+      for (let q = 0; q < n; q++) {
+        kids.push(h(
+          G.Button,
+          {
+            key: q
+          },
+          'B' + q
+        ))
+      }
+
+      kids.splice(1, 0, h('input', {
+        key: 'in',
+        className: 'gds-input',
+        'aria-label': 'Zoom'
+      }))
+
+      return h(
+        G.Toolbar,
+        {
+          label: 'Mixed'
+        },
+        kids
+      )
+    }
+
+    root.render(mk(3))
+    await wait()
+    const field = host.querySelector('input')
+
+    field.focus()
+    const ev = new win.KeyboardEvent('keydown', {
+      key: 'ArrowRight',
+      bubbles: true,
+      cancelable: true
+    })
+
+    field.dispatchEvent(ev)
+    await wait()
+    o.inputKeepsArrows = !ev.defaultPrevented && d.activeElement === field
+    host.querySelectorAll('button')[2].focus()
+    await wait()
+    root.render(mk(1))
+    await wait()
+    o.clampedStops = host.querySelectorAll('[tabindex="0"]').length
+    root.unmount()
+    host.remove()
+    out.toolbar = o
+  } catch (error) {
+    out.toolbar = Object.assign(out.toolbar || {}, {
+      threw: error.message + ' @' + (error.stack || '').split('\n')[1]
+    })
+  }
+
+  return out
+}
 
 window.__tests['commandEmpty'] = async function () {
-  var w = frame('Command'), d = w.document, G = w.Grid, h = w.React.createElement, out = {};
-  function expect(name, ok) { out[name] = !!ok; if (!ok) { throw new Error('commandEmpty: ' + name); } }
-  var groups = [{ items: [{ label: 'Open file' }] }];
-  var host = d.createElement('div');
-  d.body.appendChild(host);
-  var root = w.ReactDOM.createRoot(host);
-  root.render(h(G.Command, { groups: groups, defaultQuery: 'zzz', label: 'Default empty' }));
-  await new Promise(function (r) { setTimeout(r, 100); });
-  var text = host.querySelector('.gds-command-empty');
-  out.defaultText = text && text.textContent;
-  expect('defaultFromI18n', !!out.defaultText && out.defaultText === G.strings.en['command.empty']);
-  root.render(h(G.Command, { groups: groups, defaultQuery: 'zzz', label: 'Custom empty' }, h(G.Command.Empty, null, 'Nothing here')));
-  await new Promise(function (r) { setTimeout(r, 100); });
-  text = host.querySelector('.gds-command-empty');
-  out.customText = text && text.textContent;
-  expect('customReplacesDefault', out.customText === 'Nothing here');
-  root.unmount();
-  host.remove();
-  return out;
-};
+  const win = frame('Command')
+  const doc = win.document
+  const G = win.Grid
+  const h = win.React.createElement
+  const out = {}
+
+  function expect(name, ok) {
+    out[name] = !!ok
+
+    if (!ok) {
+      throw new Error('commandEmpty: ' + name)
+    }
+  }
+
+  const groups = [
+    {
+      items: [
+        {
+          label: 'Open file'
+        }
+      ]
+    }
+  ]
+  const host = doc.createElement('div')
+
+  doc.body.appendChild(host)
+  const root = win.ReactDOM.createRoot(host)
+
+  root.render(h(G.Command, {
+    groups: groups,
+    defaultQuery: 'zzz',
+    label: 'Default empty'
+  }))
+  await new Promise((resolve) => {
+    setTimeout(resolve, 100)
+  })
+  let text = host.querySelector('.gds-command-empty')
+
+  out.defaultText = text && text.textContent
+  expect('defaultFromI18n', !!out.defaultText && out.defaultText === G.strings.en['command.empty'])
+  root.render(h(
+    G.Command,
+    {
+      groups: groups,
+      defaultQuery: 'zzz',
+      label: 'Custom empty'
+    },
+    h(G.Command.Empty, null, 'Nothing here')
+  ))
+  await new Promise((resolve) => {
+    setTimeout(resolve, 100)
+  })
+  text = host.querySelector('.gds-command-empty')
+  out.customText = text && text.textContent
+  expect('customReplacesDefault', out.customText === 'Nothing here')
+  root.unmount()
+  host.remove()
+
+  return out
+}
 
 window.__tests['shortcutKeys'] = async function () {
-  var w = frame('Command'), d = w.document, G = w.Grid, h = w.React.createElement, out = {};
-  function expect(name, ok) { out[name] = !!ok; if (!ok) { throw new Error('shortcutKeys: ' + name); } }
-  var cases = { '\u21e7\u2318Z': '\u21e7|\u2318|Z', 'Ctrl+Shift+Z': 'Ctrl|Shift|Z', '\u2318K': '\u2318|K', F2: 'F2', Esc: 'Esc', 'G D': 'G|D', '\u2318K \u2318S': '\u2318|K|\u2318|S', '+': '+', '\u2318': '\u2318' };
-  var groups = [{ items: Object.keys(cases).map(function (k) { return { label: 'Item ' + k, shortcut: k }; }) }];
-  var host = d.createElement('div');
-  d.body.appendChild(host);
-  var root = w.ReactDOM.createRoot(host);
-  root.render(h(G.Command, { groups: groups, label: 'Shortcuts' }));
-  await new Promise(function (r) { setTimeout(r, 100); });
-  var rows = host.querySelectorAll('[role=option]');
-  Object.keys(cases).forEach(function (k, i) {
-    var caps = Array.prototype.map.call(rows[i].querySelectorAll('.gds-menu-kbd .gds-kbd'), function (c) { return c.textContent; }).join('|');
-    out[k] = caps;
-    expect('keys ' + k, caps === cases[k]);
-  });
-  root.unmount();
-  host.remove();
-  return out;
-};
+  const win = frame('Command')
+  const doc = win.document
+  const G = win.Grid
+  const h = win.React.createElement
+  const out = {}
+
+  function expect(name, ok) {
+    out[name] = !!ok
+
+    if (!ok) {
+      throw new Error('shortcutKeys: ' + name)
+    }
+  }
+
+  const cases = {
+    '⇧⌘Z': '⇧|⌘|Z',
+    'Ctrl+Shift+Z': 'Ctrl|Shift|Z',
+    '⌘K': '⌘|K',
+    F2: 'F2',
+    Esc: 'Esc',
+    'G D': 'G|D',
+    '⌘K ⌘S': '⌘|K|⌘|S',
+    '+': '+',
+    '⌘': '⌘'
+  }
+  const groups = [
+    {
+      items: Object
+        .keys(cases)
+        .map((k) => {
+          return {
+            label: 'Item ' + k,
+            shortcut: k
+          }
+        })
+    }
+  ]
+  const host = doc.createElement('div')
+
+  doc.body.appendChild(host)
+  const root = win.ReactDOM.createRoot(host)
+
+  root.render(h(G.Command, {
+    groups: groups,
+    label: 'Shortcuts'
+  }))
+  await new Promise((resolve) => {
+    setTimeout(resolve, 100)
+  })
+  const rows = host.querySelectorAll('[role=option]')
+
+  Object
+    .keys(cases)
+    .forEach((k, i) => {
+      const caps = Array
+        .prototype.map.call(rows[i].querySelectorAll('.gds-menu-kbd .gds-kbd'), (c) => c.textContent)
+        .join('|')
+
+      out[k] = caps
+      expect('keys ' + k, caps === cases[k])
+    })
+  root.unmount()
+  host.remove()
+
+  return out
+}
 
 window.__tests['commandKeys'] = async function () {
-  var w = frame('Command'), d = w.document, G = w.Grid, h = w.React.createElement, out = {};
-  function expect(name, ok) { out[name] = !!ok; if (!ok) { throw new Error('commandKeys: ' + name); } }
-  function wait() { return new Promise(function (r) { setTimeout(r, 60); }); }
+  const win = frame('Command')
+  const doc = win.document
+  const G = win.Grid
+  const h = win.React.createElement
+  const out = {}
+
+  function expect(name, ok) {
+    out[name] = !!ok
+
+    if (!ok) {
+      throw new Error('commandKeys: ' + name)
+    }
+  }
+
+  function wait() {
+    return new Promise((resolve) => {
+      setTimeout(resolve, 60)
+    })
+  }
+
   function key(el, k, extra) {
-    var e = new w.KeyboardEvent('keydown', Object.assign({ key: k, bubbles: true, cancelable: true }, extra || {}));
-    el.dispatchEvent(e);
-    return e;
+    const e = new win.KeyboardEvent('keydown', Object.assign({
+      key: k,
+      bubbles: true,
+      cancelable: true
+    }, extra || {}))
+
+    el.dispatchEvent(e)
+
+    return e
   }
-  var ran = [];
-  function item(label) { return { label: label, onSelect: function () { ran.push(label); } }; }
-  var groups = [{ label: 'Pages', items: [item('One'), item('Two'), item('Three')] }];
-  var host = d.createElement('div');
-  var outside = d.createElement('button');
-  d.body.appendChild(outside);
-  d.body.appendChild(host);
-  var root = w.ReactDOM.createRoot(host);
-  root.render(h(G.Command, { groups: groups, autoFocus: true, label: 'Keys' }));
-  await wait();
-  var input = host.querySelector('.gds-command-input');
+
+  const ran = []
+
+  function item(label) {
+    return {
+      label: label,
+      onSelect() {
+        ran.push(label)
+      }
+    }
+  }
+
+  const groups = [
+    {
+      label: 'Pages',
+      items: [item('One'), item('Two'), item('Three')]
+    }
+  ]
+  const host = doc.createElement('div')
+  const outside = doc.createElement('button')
+
+  doc.body.appendChild(outside)
+  doc.body.appendChild(host)
+  const root = win.ReactDOM.createRoot(host)
+
+  root.render(h(G.Command, {
+    groups: groups,
+    autoFocus: true,
+    label: 'Keys'
+  }))
+  await wait()
+  const input = host.querySelector('.gds-command-input')
+
   function activeLabel() {
-    var id = input.getAttribute('aria-activedescendant');
-    return id && d.getElementById(id).textContent;
+    const id = input.getAttribute('aria-activedescendant')
+
+    return id && doc.getElementById(id).textContent
   }
-  expect('startsOnFirst', activeLabel() === 'One');
-  expect('tabNotLeft', key(input, 'Tab').defaultPrevented);
-  await wait();
-  expect('tabMovesDown', activeLabel() === 'Two');
-  expect('focusStays', d.activeElement === input);
-  key(input, 'Tab');
-  await wait();
-  expect('tabAgain', activeLabel() === 'Three');
-  key(input, 'Tab', { shiftKey: true });
-  await wait();
-  expect('shiftTabMovesUp', activeLabel() === 'Two');
-  expect('shiftTabNotLeft', key(input, 'Tab', { shiftKey: true }).defaultPrevented);
-  await wait();
-  expect('arrowsAgree', activeLabel() === 'One');
-  key(input, 'ArrowDown');
-  await wait();
-  key(input, 'Enter');
-  expect('enterRunsActive', ran.join() === 'Two');
-  expect('focusStillInput', d.activeElement === input);
-  key(input, 'ArrowUp');
-  await wait();
-  key(input, 'ArrowUp');
-  await wait();
-  expect('arrowUpWrapsToLast', activeLabel() === 'Three');
-  key(input, 'ArrowDown');
-  await wait();
-  expect('arrowDownWrapsToFirst', activeLabel() === 'One');
-  key(input, 'Tab', { shiftKey: true });
-  await wait();
-  expect('shiftTabWrapsToLast', activeLabel() === 'Three');
-  key(input, 'Tab');
-  await wait();
-  expect('tabWrapsToFirst', activeLabel() === 'One');
-  var ring = w.getComputedStyle(host.querySelector('.gds-command-search')).boxShadow;
-  out.ring = ring;
-  expect('focusRing', ring.indexOf('inset') !== -1 && ring.indexOf('2px') !== -1);
-  outside.focus();
-  await wait();
-  expect('noRingWithoutFocus', w.getComputedStyle(host.querySelector('.gds-command-search')).boxShadow === 'none');
-  root.unmount();
-  host.remove();
-  outside.remove();
-  return out;
-};
+
+  expect('startsOnFirst', activeLabel() === 'One')
+  expect('tabNotLeft', key(input, 'Tab').defaultPrevented)
+  await wait()
+  expect('tabMovesDown', activeLabel() === 'Two')
+  expect('focusStays', doc.activeElement === input)
+  key(input, 'Tab')
+  await wait()
+  expect('tabAgain', activeLabel() === 'Three')
+  key(input, 'Tab', {
+    shiftKey: true
+  })
+  await wait()
+  expect('shiftTabMovesUp', activeLabel() === 'Two')
+  expect('shiftTabNotLeft', key(input, 'Tab', {
+    shiftKey: true
+  }).defaultPrevented)
+  await wait()
+  expect('arrowsAgree', activeLabel() === 'One')
+  key(input, 'ArrowDown')
+  await wait()
+  key(input, 'Enter')
+  expect('enterRunsActive', ran.join() === 'Two')
+  expect('focusStillInput', doc.activeElement === input)
+  key(input, 'ArrowUp')
+  await wait()
+  key(input, 'ArrowUp')
+  await wait()
+  expect('arrowUpWrapsToLast', activeLabel() === 'Three')
+  key(input, 'ArrowDown')
+  await wait()
+  expect('arrowDownWrapsToFirst', activeLabel() === 'One')
+  key(input, 'Tab', {
+    shiftKey: true
+  })
+  await wait()
+  expect('shiftTabWrapsToLast', activeLabel() === 'Three')
+  key(input, 'Tab')
+  await wait()
+  expect('tabWrapsToFirst', activeLabel() === 'One')
+  const ring = win.getComputedStyle(host.querySelector('.gds-command-search')).boxShadow
+
+  out.ring = ring
+  expect('focusRing', ring.indexOf('inset') !== -1 && ring.indexOf('2px') !== -1)
+  outside.focus()
+  await wait()
+  expect('noRingWithoutFocus', win.getComputedStyle(host.querySelector('.gds-command-search')).boxShadow === 'none')
+  root.unmount()
+  host.remove()
+  outside.remove()
+
+  return out
+}

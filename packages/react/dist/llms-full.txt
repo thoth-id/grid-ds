@@ -1120,7 +1120,10 @@ export interface ChatThreadProps<M extends ChatThreadItem = ChatMessageData> {
   height?: number | string;
   label?: string;
   locale?: string;
-  /** Maximum width of the centered column (messages, day separators, footer and empty). The scroll area stays full width. */
+  /**
+   * Maximum width of the centered column (messages, day separators, footer, empty).
+   * The scroll area stays full width.
+   */
   maxWidth?: number | string;
   messages: M[];
   /** Renders each message yourself. Required when messages are not `ChatMessageData`. */
@@ -2739,7 +2742,10 @@ export interface GridProviderProps {
    * its parent's.
    */
   shortcuts?: ShortcutCatalog;
-  /** Overrides for built-in texts. Missing keys fall back to English. Use Grid.strings.ptBR for Brazilian Portuguese. */
+  /**
+   * Overrides for built-in texts. Missing keys fall back to English.
+   * Use `Grid.strings.ptBR` for Brazilian Portuguese.
+   */
   strings?: Partial<GridStrings>;
 }
 ```

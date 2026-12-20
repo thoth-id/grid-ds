@@ -119,14 +119,30 @@ def quote(text):
     return "'" + text.replace('\\', '\\\\').replace("'", "\\'") + "'"
 
 
+def quote_wrapped(text, width=80):
+    """quote() for a long text: pieces joined by + so no line passes 120 characters."""
+    pieces = ['']
+    for word in text.split(' '):
+        if pieces[-1] and len(pieces[-1]) + len(word) >= width:
+            pieces.append('')
+        pieces[-1] += word + ' '
+    pieces[-1] = pieces[-1][:-1]
+    return ' +\n        '.join(quote(piece) for piece in pieces)
+
+
 def react_js(rows):
     pages = gallery_pages()
-    lines = ''
+    entries = []
     for g, n, _, support in rows:
-        notes = ', '.join(f'{side}: {quote(note(support, side))}' for side in ('react', 'gpui') if note(support, side))
-        lines += (f"  {{group: '{g}', name: '{n}'{', page: true' if n in pages else ''}, react: '{level(support, 'react')}', gpui: '{level(support, 'gpui')}'"
-                  + (f', note: {{{notes}}}' if notes else '') + '},\n')
-    return f'// {HEADER}window.GRID_GALLERY = [\n{lines}];\n'
+        fields = [f"gpui: '{level(support, 'gpui')}'", f"group: '{g}'", f"name: '{n}'"]
+        notes = [f'{side}: {quote_wrapped(note(support, side))}' for side in ('react', 'gpui') if note(support, side)]
+        if notes:
+            fields.append('note: {\n' + ',\n'.join('      ' + x for x in notes) + '\n    }')
+        if n in pages:
+            fields.append('page: true')
+        fields.append(f"react: '{level(support, 'react')}'")
+        entries.append('  {\n' + ',\n'.join('    ' + x for x in fields) + '\n  }')
+    return f'// {HEADER}window.GRID_GALLERY = [\n' + ',\n'.join(entries) + '\n]\n'
 
 
 def gpui_rs(rows):

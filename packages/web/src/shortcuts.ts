@@ -450,8 +450,8 @@ function uninstall(): void {
   document.removeEventListener('focusout', onFocusOut)
 }
 
-function sameOrPrefix(a: string, b: string): boolean {
-  return a === b || a.startsWith(b + ' ') || b.startsWith(a + ' ')
+function sameOrPrefix(first: string, second: string): boolean {
+  return first === second || first.startsWith(second + ' ') || second.startsWith(first + ' ')
 }
 
 function conflictsOf(entry: Entry, report: ShortcutReport): void {
@@ -465,8 +465,10 @@ function conflictsOf(entry: Entry, report: ShortcutReport): void {
     if (other !== entry && isEnabled && !other.within?.() && sameOrPrefix(entry.keys, other.keys)) {
       const same = entry.keys === other.keys
       const text = same
-        ? `"${entry.id}" and "${other.id}" both use "${entry.keys}" and are active together; the last one registered wins.`
-        : `"${entry.id}" ("${entry.keys}") and "${other.id}" ("${other.keys}") are active together; the shorter one runs first, so the longer one never does.`
+        ? `"${entry.id}" and "${other.id}" both use "${entry.keys}" and are active together; `
+          + 'the last one registered wins.'
+        : `"${entry.id}" ("${entry.keys}") and "${other.id}" ("${other.keys}") are active together; `
+          + 'the shorter one runs first, so the longer one never does.'
 
       report('conflict', text)
     }
@@ -501,7 +503,7 @@ export function registerShortcuts(registrations: ShortcutRegistration[], report?
   }
 
   if (!added.length) {
-    return () => {}
+    return () => { }
   }
 
   for (const entry of added) {
@@ -553,7 +555,7 @@ export function activeShortcuts(): ShortcutInfo[] {
   }
 
   return Array.from(winners.values())
-    .sort((a, b) => a.order - b.order)
+    .sort((first, second) => first.order - second.order)
     .map(({ group, id, keys, label }) => ({ group, id, keys, label }))
 }
 
@@ -613,7 +615,9 @@ export function formatShortcut(keys: string): string {
     const key = capText(chord.key, mac)
 
     if (mac) {
-      return (chord.ctrl ? '⌃' : '') + (chord.alt ? '⌥' : '') + (chord.shift ? '⇧' : '') + (chord.mod ? '⌘' : '') + key
+      const modifiers = (chord.ctrl ? '⌃' : '') + (chord.alt ? '⌥' : '') + (chord.shift ? '⇧' : '')
+
+      return modifiers + (chord.mod ? '⌘' : '') + key
     }
 
     const parts: string[] = []

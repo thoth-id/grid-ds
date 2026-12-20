@@ -156,7 +156,10 @@ function getTableBars(element: HTMLElement): TableBars {
   const yTrack = Math.max(0, element.clientHeight - top - (hasX ? TABLE_BAR_SIZE : 0))
   const xTrack = Math.max(0, element.clientWidth - (hasY ? TABLE_BAR_SIZE : 0))
   const yThumb = hasY
-    ? Math.min(yTrack, Math.max(TABLE_BAR_MIN_THUMB, yTrack * (element.clientHeight - top) / (element.scrollHeight - top)))
+    ? Math.min(
+      yTrack,
+      Math.max(TABLE_BAR_MIN_THUMB, yTrack * (element.clientHeight - top) / (element.scrollHeight - top))
+    )
     : 0
   const xThumb = hasX
     ? Math.min(xTrack, Math.max(TABLE_BAR_MIN_THUMB, xTrack * element.clientWidth / element.scrollWidth))
@@ -173,9 +176,10 @@ function getTableBars(element: HTMLElement): TableBars {
   }
 }
 
-function isSameTableBars(a: TableBars, b: TableBars): boolean {
-  return a.top === b.top && a.yTrack === b.yTrack && a.yThumb === b.yThumb && a.yPos === b.yPos
-    && a.xTrack === b.xTrack && a.xThumb === b.xThumb && a.xPos === b.xPos
+function isSameTableBars(first: TableBars, second: TableBars): boolean {
+  return first.top === second.top && first.yTrack === second.yTrack && first.yThumb === second.yThumb
+    && first.yPos === second.yPos && first.xTrack === second.xTrack && first.xThumb === second.xThumb
+    && first.xPos === second.xPos
 }
 
 const TABLE_CONTEXT = React.createContext<TableContext | null>(null)

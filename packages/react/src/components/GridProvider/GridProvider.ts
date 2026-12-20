@@ -24,7 +24,10 @@ export interface GridProviderProps {
    * its parent's.
    */
   shortcuts?: ShortcutCatalog
-  /** Overrides for built-in texts. Missing keys fall back to English. Use Grid.strings.ptBR for Brazilian Portuguese. */
+  /**
+   * Overrides for built-in texts. Missing keys fall back to English.
+   * Use `Grid.strings.ptBR` for Brazilian Portuguese.
+   */
   strings?: Partial<GridStrings>
 }
 

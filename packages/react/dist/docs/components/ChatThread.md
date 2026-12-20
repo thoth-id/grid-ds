@@ -19,7 +19,10 @@ export interface ChatThreadProps<M extends ChatThreadItem = ChatMessageData> {
   height?: number | string;
   label?: string;
   locale?: string;
-  /** Maximum width of the centered column (messages, day separators, footer and empty). The scroll area stays full width. */
+  /**
+   * Maximum width of the centered column (messages, day separators, footer, empty).
+   * The scroll area stays full width.
+   */
   maxWidth?: number | string;
   messages: M[];
   /** Renders each message yourself. Required when messages are not `ChatMessageData`. */

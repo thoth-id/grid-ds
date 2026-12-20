@@ -80,7 +80,7 @@ interface CodeChange {
  * With a selection over several lines, indents each non-empty line.
  */
 export declare function codeIndent(value: string, start: number, end: number, size: number): CodeEdit;
-/** Shift+Tab: removes up to `size` spaces, or one tab, from the start of the line of the caret or of every selected line. */
+/** Shift+Tab: removes up to `size` spaces, or one tab, from the start of each selected line (or the caret line). */
 export declare function codeOutdent(value: string, start: number, end: number, size: number): CodeEdit;
 /** Enter: breaks the line and keeps the whitespace the line starts with, up to the caret. */
 export declare function codeNewline(value: string, start: number, end: number): CodeEdit;
@@ -1066,7 +1066,10 @@ interface ChatThreadProps<M extends ChatThreadItem = ChatMessageData> {
   height?: number | string;
   label?: string;
   locale?: string;
-  /** Maximum width of the centered column (messages, day separators, footer and empty). The scroll area stays full width. */
+  /**
+   * Maximum width of the centered column (messages, day separators, footer, empty).
+   * The scroll area stays full width.
+   */
   maxWidth?: number | string;
   messages: M[];
   /** Renders each message yourself. Required when messages are not `ChatMessageData`. */
@@ -2058,7 +2061,10 @@ interface GridProviderProps {
    * its parent's.
    */
   shortcuts?: ShortcutCatalog;
-  /** Overrides for built-in texts. Missing keys fall back to English. Use Grid.strings.ptBR for Brazilian Portuguese. */
+  /**
+   * Overrides for built-in texts. Missing keys fall back to English.
+   * Use `Grid.strings.ptBR` for Brazilian Portuguese.
+   */
   strings?: Partial<GridStrings>;
 }
 declare function GridProvider(props: GridProviderProps): ReactElement;

@@ -107,7 +107,7 @@ export function codeIndent(value: string, start: number, end: number, size: numb
   })
 }
 
-/** Shift+Tab: removes up to `size` spaces, or one tab, from the start of the line of the caret or of every selected line. */
+/** Shift+Tab: removes up to `size` spaces, or one tab, from the start of each selected line (or the caret line). */
 export function codeOutdent(value: string, start: number, end: number, size: number): CodeEdit {
   const space = new RegExp('^ {1,' + size + '}|^\\t')
 

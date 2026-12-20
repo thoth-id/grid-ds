@@ -40,7 +40,8 @@ function useMediaQuery(query: string): boolean {
 // True when the target is in a modal layer that does not hold `ref`: a dialog opened from the layer,
 // which has its own dismissal. It is not outside.
 function isInOtherModal(target: Node, ref: { current: Node | null }): boolean {
-  const modal = target instanceof Element ? target.closest('[aria-modal="true"]') : target.parentElement?.closest('[aria-modal="true"]')
+  const selector = '[aria-modal="true"]'
+  const modal = target instanceof Element ? target.closest(selector) : target.parentElement?.closest(selector)
 
   return Boolean(modal && ref.current && !modal.contains(ref.current))
 }
@@ -257,4 +258,14 @@ function useRoving<V extends string | number>(
   return onKeyDown
 }
 
-export { useControlled, useDismiss, useDismissOnFocusOut, useFocusWithin, useIsoLayoutEffect, useMediaQuery, useOpen, useOpenHandle, useRoving }
+export {
+  useControlled,
+  useDismiss,
+  useDismissOnFocusOut,
+  useFocusWithin,
+  useIsoLayoutEffect,
+  useMediaQuery,
+  useOpen,
+  useOpenHandle,
+  useRoving
+}

@@ -499,7 +499,12 @@ function BottomSheetField(props: BottomSheetProps, ref: ForwardedRef<OpenHandle>
   const header = headers[0]
   const hasTitle = Boolean(findPart(children, BottomSheetTitle, [BottomSheetHeader]))
 
-  warnLooseParts('BottomSheet', children, [BottomSheetHeader, BottomSheetContent, BottomSheetFooter], [BottomSheetHeader])
+  warnLooseParts(
+    'BottomSheet',
+    children,
+    [BottomSheetHeader, BottomSheetContent, BottomSheetFooter],
+    [BottomSheetHeader]
+  )
 
   if (!hasTitle && !label) {
     warnOnce('BottomSheet:name', 'BottomSheet has no accessible name. Add a BottomSheet.Title or pass `label`.')

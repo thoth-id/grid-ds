@@ -242,7 +242,7 @@ function InputPhotoField(
       }
     }
 
-    devices.enumerateDevices().then(onDevices, () => {})
+    devices.enumerateDevices().then(onDevices, () => { })
   }
 
   function onLost(runId: number, key: GridStringKey): void {
@@ -387,7 +387,7 @@ function InputPhotoField(
     const playing = element.play?.()
 
     if (playing?.catch) {
-      playing.catch(() => {})
+      playing.catch(() => { })
     }
   }
 

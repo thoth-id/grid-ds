@@ -2203,7 +2203,7 @@
 			return line ? pad + line : line;
 		});
 	}
-	/** Shift+Tab: removes up to `size` spaces, or one tab, from the start of the line of the caret or of every selected line. */
+	/** Shift+Tab: removes up to `size` spaces, or one tab, from the start of each selected line (or the caret line). */
 	function codeOutdent(value, start, end, size) {
 		const space = new RegExp("^ {1," + size + "}|^\\t");
 		return codeMapLines(value, start, end, (line) => {
@@ -3749,8 +3749,8 @@
 		document.removeEventListener("focusin", onFocusIn);
 		document.removeEventListener("focusout", onFocusOut);
 	}
-	function sameOrPrefix(a, b) {
-		return a === b || a.startsWith(b + " ") || b.startsWith(a + " ");
+	function sameOrPrefix(first, second) {
+		return first === second || first.startsWith(second + " ") || second.startsWith(first + " ");
 	}
 	function conflictsOf(entry, report) {
 		var _entry$within2;
@@ -3818,7 +3818,7 @@
 			const current = winners.get(entry.keys);
 			winners.set(entry.keys, current ? pick([current, entry], focus) : entry);
 		}
-		return Array.from(winners.values()).sort((a, b) => a.order - b.order).map(({ group, id, keys, label }) => ({
+		return Array.from(winners.values()).sort((first, second) => first.order - second.order).map(({ group, id, keys, label }) => ({
 			group,
 			id,
 			keys,
@@ -3981,7 +3981,8 @@
 	}
 	function isInOtherModal(target, ref) {
 		var _target$parentElement;
-		const modal = target instanceof Element ? target.closest("[aria-modal=\"true\"]") : (_target$parentElement = target.parentElement) === null || _target$parentElement === void 0 ? void 0 : _target$parentElement.closest("[aria-modal=\"true\"]");
+		const selector = "[aria-modal=\"true\"]";
+		const modal = target instanceof Element ? target.closest(selector) : (_target$parentElement = target.parentElement) === null || _target$parentElement === void 0 ? void 0 : _target$parentElement.closest(selector);
 		return Boolean(modal && ref.current && !modal.contains(ref.current));
 	}
 	function useDismiss(ref, isOpen, dismiss) {
@@ -18498,8 +18499,8 @@
 			xPos: hasX ? Math.round((xTrack - xThumb) * element.scrollLeft / xRange) : 0
 		};
 	}
-	function isSameTableBars(a, b) {
-		return a.top === b.top && a.yTrack === b.yTrack && a.yThumb === b.yThumb && a.yPos === b.yPos && a.xTrack === b.xTrack && a.xThumb === b.xThumb && a.xPos === b.xPos;
+	function isSameTableBars(first, second) {
+		return first.top === second.top && first.yTrack === second.yTrack && first.yThumb === second.yThumb && first.yPos === second.yPos && first.xTrack === second.xTrack && first.xThumb === second.xThumb && first.xPos === second.xPos;
 	}
 	const TABLE_CONTEXT = react.createContext(null);
 	const TABLE_ARIA_SORT = {

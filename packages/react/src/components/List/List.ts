@@ -149,7 +149,12 @@ function ListRow(props: ListRowProps): ReactElement {
     ...rest
   } = props
 
-  warnLooseParts('List.Row', children, [ListActions, ListLeading, ListTrailing], [ListActions, ListLeading, ListTrailing])
+  warnLooseParts(
+    'List.Row',
+    children,
+    [ListActions, ListLeading, ListTrailing],
+    [ListActions, ListLeading, ListTrailing]
+  )
 
   const leading = splitParts(children, ListLeading).parts[0]
   const trailing = splitParts(children, ListTrailing).parts[0]

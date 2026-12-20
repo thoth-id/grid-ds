@@ -1,11 +1,53 @@
-.gds-anchor-content{position:absolute;z-index:20;box-sizing:border-box}
-.gds-anchor-content[data-place=bottom]{top:calc(100% + var(--gds-anchor-offset,4px));bottom:auto}
-.gds-anchor-content[data-place=top]{top:auto;bottom:calc(100% + var(--gds-anchor-offset,4px))}
-.gds-anchor-content[data-place=right]{right:auto;left:calc(100% + var(--gds-anchor-offset,4px))}
-.gds-anchor-content[data-place=left]{right:calc(100% + var(--gds-anchor-offset,4px));left:auto}
-.gds-anchor-content:is([data-place=bottom],[data-place=top])[data-align=start]{inset-inline:0 auto}
-.gds-anchor-content:is([data-place=bottom],[data-place=top])[data-align=center]{left:50%;transform:translateX(-50%)}
-.gds-anchor-content:is([data-place=bottom],[data-place=top])[data-align=end]{inset-inline:auto 0}
-.gds-anchor-content:is([data-place=left],[data-place=right])[data-align=start]{top:0;bottom:auto}
-.gds-anchor-content:is([data-place=left],[data-place=right])[data-align=center]{top:50%;transform:translateY(-50%)}
-.gds-anchor-content:is([data-place=left],[data-place=right])[data-align=end]{top:auto;bottom:0}
+.gds-anchor-content {
+  position: absolute;
+  z-index: 20;
+  box-sizing: border-box;
+}
+
+.gds-anchor-content[data-place=bottom] {
+  top: calc(100% + var(--gds-anchor-offset, 4px));
+  bottom: auto;
+}
+
+.gds-anchor-content[data-place=top] {
+  top: auto;
+  bottom: calc(100% + var(--gds-anchor-offset, 4px));
+}
+
+.gds-anchor-content[data-place=right] {
+  right: auto;
+  left: calc(100% + var(--gds-anchor-offset, 4px));
+}
+
+.gds-anchor-content[data-place=left] {
+  right: calc(100% + var(--gds-anchor-offset, 4px));
+  left: auto;
+}
+
+.gds-anchor-content:is([data-place=bottom],[data-place=top])[data-align=start] {
+  inset-inline: 0 auto;
+}
+
+.gds-anchor-content:is([data-place=bottom],[data-place=top])[data-align=center] {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.gds-anchor-content:is([data-place=bottom],[data-place=top])[data-align=end] {
+  inset-inline: auto 0;
+}
+
+.gds-anchor-content:is([data-place=left],[data-place=right])[data-align=start] {
+  top: 0;
+  bottom: auto;
+}
+
+.gds-anchor-content:is([data-place=left],[data-place=right])[data-align=center] {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.gds-anchor-content:is([data-place=left],[data-place=right])[data-align=end] {
+  top: auto;
+  bottom: 0;
+}

@@ -1,17 +1,113 @@
-.gds-mob-tabbar{position:fixed;right:0;bottom:0;left:0;z-index:40;box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px);border-top:1px solid var(--gds-line);background:var(--gds-bg);font-family:var(--gds-font-sans)}
-.gds-mob-tabbar.is-static{position:relative;flex:none}
-.gds-mob-tabs{display:flex;margin:0;padding:0;list-style:none}
-.gds-mob-tabs-item{display:flex;flex:1 1 0;min-width:0}
-.gds-mob-tab{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-sizing:border-box;min-width:44px;min-height:56px;margin:0;padding:var(--gds-space-2) var(--gds-space-1);border:0;background:transparent;color:var(--gds-ink-muted);font:400 12px/16px var(--gds-font-sans);text-decoration:none;cursor:pointer;transition:background-color var(--gds-fast) var(--gds-ease),color var(--gds-fast) var(--gds-ease)}
-.gds-mob-tab:hover{background:var(--gds-surface-hover)}
-.gds-mob-tab:active{background:var(--gds-surface-pressed)}
-.gds-mob-tab:focus-visible{outline:2px solid var(--gds-focus);outline-offset:-2px}
-.gds-mob-tab:disabled{color:var(--gds-ink-subtle);cursor:default;background:transparent}
-.gds-mob-tab.is-on{color:var(--gds-ink)}
-.gds-mob-tab.is-on .gds-mob-tab-label{font-weight:600}
-.gds-mob-tab-icon{position:relative;display:flex}
-.gds-mob-tab-label{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gds-mob-tab-badge{position:absolute;top:-4px;left:calc(100% - 8px);box-sizing:border-box;min-width:16px;height:16px;padding:0 4px;background:var(--gds-primary);color:var(--gds-on-primary);font:600 11px/16px var(--gds-font-sans);text-align:center;font-variant-numeric:tabular-nums}
-@media (prefers-reduced-motion:reduce){
-.gds-mob-tab{transition:none;animation:none}
+.gds-mob-tabbar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 40;
+  box-sizing: border-box;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  border-top: 1px solid var(--gds-line);
+  background: var(--gds-bg);
+  font-family: var(--gds-font-sans);
+}
+
+.gds-mob-tabbar.is-static {
+  position: relative;
+  flex: none;
+}
+
+.gds-mob-tabs {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gds-mob-tabs-item {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.gds-mob-tab {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 56px;
+  margin: 0;
+  padding: var(--gds-space-2) var(--gds-space-1);
+  border: 0;
+  background: transparent;
+  color: var(--gds-ink-muted);
+  font: 400 12px/16px var(--gds-font-sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--gds-fast) var(--gds-ease), color var(--gds-fast) var(--gds-ease);
+}
+
+.gds-mob-tab:hover {
+  background: var(--gds-surface-hover);
+}
+
+.gds-mob-tab:active {
+  background: var(--gds-surface-pressed);
+}
+
+.gds-mob-tab:focus-visible {
+  outline: 2px solid var(--gds-focus);
+  outline-offset: -2px;
+}
+
+.gds-mob-tab:disabled {
+  color: var(--gds-ink-subtle);
+  cursor: default;
+  background: transparent;
+}
+
+.gds-mob-tab.is-on {
+  color: var(--gds-ink);
+}
+
+.gds-mob-tab.is-on .gds-mob-tab-label {
+  font-weight: 600;
+}
+
+.gds-mob-tab-icon {
+  position: relative;
+  display: flex;
+}
+
+.gds-mob-tab-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gds-mob-tab-badge {
+  position: absolute;
+  top: -4px;
+  left: calc(100% - 8px);
+  box-sizing: border-box;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  background: var(--gds-primary);
+  color: var(--gds-on-primary);
+  font: 600 11px/16px var(--gds-font-sans);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .gds-mob-tab {
+    transition: none;
+    animation: none;
+  }
 }

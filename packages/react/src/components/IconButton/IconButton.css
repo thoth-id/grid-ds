@@ -1,1 +1,4 @@
-.gds-btn--icon{width:var(--gds-h);padding:0}
+.gds-btn--icon {
+  width: var(--gds-h);
+  padding: 0;
+}

@@ -1,13 +1,65 @@
-.gds-menubar{display:inline-flex;align-items:stretch;border:1px solid var(--gds-line);background:var(--gds-bg)}
-.gds-menubar-menu+.gds-menubar-menu{border-left:1px solid var(--gds-line)}
-.gds-menubar-trigger{display:flex;align-items:center;box-sizing:border-box;height:var(--gds-h);margin:0;padding:0 var(--gds-px);border:0;background:transparent;color:var(--gds-ink);font:500 var(--gds-fs)/1 var(--gds-font-sans);cursor:pointer;transition:background-color var(--gds-fast) var(--gds-ease)}
-.gds-menubar-trigger:hover{background:var(--gds-surface-hover)}
-.gds-menubar-trigger[aria-expanded=true]{background:var(--gds-surface-pressed)}
-.gds-menubar-trigger:focus-visible{outline:2px solid var(--gds-focus);outline-offset:-2px}
-.gds-menubar .gds-menubar-pop{top:calc(100% + 1px);left:-1px;min-width:max(232px,max-content)}
-.gds-menubar-pop .gds-menu-item{white-space:nowrap}
-.gds-menubar-pop .gds-menu-text{flex:1 1 auto}
-.gds-menubar-pop .gds-menu-kbd{flex:none;margin-left:var(--gds-space-6);white-space:nowrap}
-@media (prefers-reduced-motion:reduce){
-.gds-menubar-trigger{transition:none}
+.gds-menubar {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--gds-line);
+  background: var(--gds-bg);
+}
+
+.gds-menubar-menu+.gds-menubar-menu {
+  border-left: 1px solid var(--gds-line);
+}
+
+.gds-menubar-trigger {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: var(--gds-h);
+  margin: 0;
+  padding: 0 var(--gds-px);
+  border: 0;
+  background: transparent;
+  color: var(--gds-ink);
+  font: 500 var(--gds-fs)/1 var(--gds-font-sans);
+  cursor: pointer;
+  transition: background-color var(--gds-fast) var(--gds-ease);
+}
+
+.gds-menubar-trigger:hover {
+  background: var(--gds-surface-hover);
+}
+
+.gds-menubar-trigger[aria-expanded=true] {
+  background: var(--gds-surface-pressed);
+}
+
+.gds-menubar-trigger:focus-visible {
+  outline: 2px solid var(--gds-focus);
+  outline-offset: -2px;
+}
+
+.gds-menubar .gds-menubar-pop {
+  top: calc(100% + 1px);
+  left: -1px;
+  min-width: max(232px, max-content);
+}
+
+.gds-menubar-pop .gds-menu-item {
+  white-space: nowrap;
+}
+
+.gds-menubar-pop .gds-menu-text {
+  flex: 1 1 auto;
+}
+
+.gds-menubar-pop .gds-menu-kbd {
+  flex: none;
+  margin-left: var(--gds-space-6);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .gds-menubar-trigger {
+    transition: none;
+  }
 }

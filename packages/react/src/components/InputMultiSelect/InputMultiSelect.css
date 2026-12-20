@@ -1,20 +1,122 @@
-.gds-ms{display:flex;flex-wrap:wrap;align-items:center;gap:4px;box-sizing:border-box;width:100%;min-height:var(--gds-h);padding:4px;border:1px solid var(--gds-line-strong);background:var(--gds-bg);color:var(--gds-ink);cursor:text;transition:border-color var(--gds-fast) var(--gds-ease),box-shadow var(--gds-fast) var(--gds-ease)}
-.gds-ms:hover{border-color:var(--gds-ink-muted)}
-.gds-ms:focus-within{border-color:var(--gds-focus);box-shadow:inset 0 0 0 1px var(--gds-focus)}
-.gds-ms.is-invalid{border-color:var(--gds-danger)}
-.gds-ms.is-invalid:focus-within{box-shadow:inset 0 0 0 1px var(--gds-danger)}
-.gds-ms.is-disabled{background:var(--gds-surface);color:var(--gds-ink-subtle);cursor:not-allowed}
-.is-locked .gds-ms,.is-locked .gds-ms:hover{background:var(--gds-surface);cursor:default}
-.is-locked .gds-ms:not(:focus-within):not(.is-invalid){border-color:var(--gds-line)}
-.gds-tag{display:inline-flex;align-items:center;gap:2px;box-sizing:border-box;max-width:100%;height:calc(var(--gds-h) - 12px);padding:0 2px 0 6px;border:1px solid var(--gds-line-strong);background:var(--gds-surface);font:500 13px/1 var(--gds-font-sans)}
-.is-locked .gds-tag{padding-right:6px}
-.gds-tag-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gds-tag-x{display:grid;place-items:center;width:18px;height:18px;margin:0;padding:0;border:0;background:none;color:var(--gds-ink-muted);cursor:pointer}
-.gds-tag-x:hover{background:var(--gds-surface-pressed);color:var(--gds-ink)}
-.gds-tag-x:focus-visible{outline:2px solid var(--gds-focus);outline-offset:-1px}
-.gds-tag-x:disabled{cursor:not-allowed}
-.gds-ms-input{flex:1;min-width:64px;height:calc(var(--gds-h) - 10px);margin:0;padding:0 calc(var(--gds-px) - 6px);border:0;outline:0;background:none;color:inherit;font:400 var(--gds-fs)/1.2 var(--gds-font-sans)}
-.gds-ms-input::placeholder{color:var(--gds-ink-subtle)}
-@media (prefers-reduced-motion:reduce){
-.gds-ms{transition:none}
+.gds-ms {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--gds-h);
+  padding: 4px;
+  border: 1px solid var(--gds-line-strong);
+  background: var(--gds-bg);
+  color: var(--gds-ink);
+  cursor: text;
+  transition: border-color var(--gds-fast) var(--gds-ease), box-shadow var(--gds-fast) var(--gds-ease);
+}
+
+.gds-ms:hover {
+  border-color: var(--gds-ink-muted);
+}
+
+.gds-ms:focus-within {
+  border-color: var(--gds-focus);
+  box-shadow: inset 0 0 0 1px var(--gds-focus);
+}
+
+.gds-ms.is-invalid {
+  border-color: var(--gds-danger);
+}
+
+.gds-ms.is-invalid:focus-within {
+  box-shadow: inset 0 0 0 1px var(--gds-danger);
+}
+
+.gds-ms.is-disabled {
+  background: var(--gds-surface);
+  color: var(--gds-ink-subtle);
+  cursor: not-allowed;
+}
+
+.is-locked .gds-ms,
+.is-locked .gds-ms:hover {
+  background: var(--gds-surface);
+  cursor: default;
+}
+
+.is-locked .gds-ms:not(:focus-within):not(.is-invalid) {
+  border-color: var(--gds-line);
+}
+
+.gds-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  box-sizing: border-box;
+  max-width: 100%;
+  height: calc(var(--gds-h) - 12px);
+  padding: 0 2px 0 6px;
+  border: 1px solid var(--gds-line-strong);
+  background: var(--gds-surface);
+  font: 500 13px/1 var(--gds-font-sans);
+}
+
+.is-locked .gds-tag {
+  padding-right: 6px;
+}
+
+.gds-tag-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gds-tag-x {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gds-ink-muted);
+  cursor: pointer;
+}
+
+.gds-tag-x:hover {
+  background: var(--gds-surface-pressed);
+  color: var(--gds-ink);
+}
+
+.gds-tag-x:focus-visible {
+  outline: 2px solid var(--gds-focus);
+  outline-offset: -1px;
+}
+
+.gds-tag-x:disabled {
+  cursor: not-allowed;
+}
+
+.gds-ms-input {
+  flex: 1;
+  min-width: 64px;
+  height: calc(var(--gds-h) - 10px);
+  margin: 0;
+  padding: 0 calc(var(--gds-px) - 6px);
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: 400 var(--gds-fs)/1.2 var(--gds-font-sans);
+}
+
+.gds-ms-input::placeholder {
+  color: var(--gds-ink-subtle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .gds-ms {
+    transition: none;
+  }
 }

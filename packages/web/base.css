@@ -1,16 +1,88 @@
-@import url("https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@20,400,1,0&icon_names=account_balance_wallet,account_tree,add,add_box,add_to_home_screen,adjust,airplay,arrow_back,arrow_downward,arrow_drop_down,arrow_forward,arrow_left,arrow_right,arrow_upward,attach_file,bar_chart,battery_alert,battery_full,block,bluetooth,bolt,bookmark,box,browse,business,cable,calendar_today,call,cameraswitch,campaign,cancel,chat_bubble,check,check_circle,chevron_right,close,code,content_copy,delete,description,desktop_windows,directions_car,dns,done,done_all,download,draft,drag_indicator,edit,email,enterprise,error,expand_less,expand_more,explore,favorite,fiber_manual_record,files,filter_list,fitness_center,folder,folder_open,forward_10,function,graphic_eq,grid_view,group,headphones,headset_mic,help,home,image,inbox,info,input,inventory_2,ios_share,key,keyboard,keyboard_arrow_down,label,lan,laptop_mac,layers,list,local_shipping,lock,logout,mail,memory,menu,menu_book,mic,mic_off,mobile_2,monitoring,more,more_horiz,more_vert,movie,music_note,notifications,notifications_active,notifications_off,output,overview,paid,palette,password,pause,person,person_add,photo_camera,piano,play_arrow,podcasts,power,power_settings_new,public,radio,receipt_long,refresh,remove,repeat,replay,replay_10,save,schedule,screen_share,search,select,send,sensors,settings,share,skip_next,skip_previous,sms,speaker,speed,sports_esports,star,start,step,stop,support_agent,switch,tab,table,terminal,tooltip,tune,tv,upcoming,upload,usb,verified_user,videocam,visibility,visibility_off,volume_off,volume_up,warning,web,web_asset&display=block");
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap");
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Sharp:opsz,wght,FILL,GRAD@20,400,1,0&icon_names=account_balance_wallet,account_tree,add,add_box,add_to_home_screen,adjust,airplay,arrow_back,arrow_downward,arrow_drop_down,arrow_forward,arrow_left,arrow_right,arrow_upward,attach_file,bar_chart,battery_alert,battery_full,block,bluetooth,bolt,bookmark,box,browse,business,cable,calendar_today,call,cameraswitch,campaign,cancel,chat_bubble,check,check_circle,chevron_right,close,code,content_copy,delete,description,desktop_windows,directions_car,dns,done,done_all,download,draft,drag_indicator,edit,email,enterprise,error,expand_less,expand_more,explore,favorite,fiber_manual_record,files,filter_list,fitness_center,folder,folder_open,forward_10,function,graphic_eq,grid_view,group,headphones,headset_mic,help,home,image,inbox,info,input,inventory_2,ios_share,key,keyboard,keyboard_arrow_down,label,lan,laptop_mac,layers,list,local_shipping,lock,logout,mail,memory,menu,menu_book,mic,mic_off,mobile_2,monitoring,more,more_horiz,more_vert,movie,music_note,notifications,notifications_active,notifications_off,output,overview,paid,palette,password,pause,person,person_add,photo_camera,piano,play_arrow,podcasts,power,power_settings_new,public,radio,receipt_long,refresh,remove,repeat,replay,replay_10,save,schedule,screen_share,search,select,send,sensors,settings,share,skip_next,skip_previous,sms,speaker,speed,sports_esports,star,start,step,stop,support_agent,switch,tab,table,terminal,tooltip,tune,tv,upcoming,upload,usb,verified_user,videocam,visibility,visibility_off,volume_off,volume_up,warning,web,web_asset&display=block');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap');
 
-:root{--gds-h:var(--gds-control-md);--gds-fs:14px;--gds-lh:20px;--gds-px:12px;--gds-cell:36px;--gds-tr:32px;--gds-th:28px;--gds-tw:64px;--gds-fast:120ms;--gds-ease:cubic-bezier(.2,0,0,1)}
-[data-gds-density=compact]{--gds-h:var(--gds-control-sm);--gds-fs:13px;--gds-px:10px}
-[data-gds-density=comfortable]{--gds-h:var(--gds-control-lg);--gds-fs:16px;--gds-lh:24px;--gds-px:14px;--gds-dl-py:var(--gds-space-3);--gds-tb:44px;--gds-cw:320px;--gds-ca:200px;--gds-hue:20px;--gds-swatch:24px;--gds-badge-h:24px;--gds-badge-px:8px;--gds-badge-fs:13px;--gds-av:1.25;--gds-sw-hit:44px;--gds-sw-inset:-13px -6px;--gds-cell:44px;--gds-check-h:44px;--gds-tr:44px;--gds-th:32px;--gds-tw:80px}
+:root {
+  --gds-h: var(--gds-control-md);
+  --gds-fs: 14px;
+  --gds-lh: 20px;
+  --gds-px: 12px;
+  --gds-cell: 36px;
+  --gds-tr: 32px;
+  --gds-th: 28px;
+  --gds-tw: 64px;
+  --gds-fast: 120ms;
+  --gds-ease: cubic-bezier(0.2, 0, 0, 1);
+}
 
-:where(html){background:var(--gds-bg);color:var(--gds-ink);font-family:var(--gds-font-sans);font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+[data-gds-density=compact] {
+  --gds-h: var(--gds-control-sm);
+  --gds-fs: 13px;
+  --gds-px: 10px;
+}
 
-.gds-mono{font-family:var(--gds-font-mono)}
-.gds-tnum{font-variant-numeric:tabular-nums}
+[data-gds-density=comfortable] {
+  --gds-h: var(--gds-control-lg);
+  --gds-fs: 16px;
+  --gds-lh: 24px;
+  --gds-px: 14px;
+  --gds-dl-py: var(--gds-space-3);
+  --gds-tb: 44px;
+  --gds-cw: 320px;
+  --gds-ca: 200px;
+  --gds-hue: 20px;
+  --gds-swatch: 24px;
+  --gds-badge-h: 24px;
+  --gds-badge-px: 8px;
+  --gds-badge-fs: 13px;
+  --gds-av: 1.25;
+  --gds-sw-hit: 44px;
+  --gds-sw-inset: -13px -6px;
+  --gds-cell: 44px;
+  --gds-check-h: 44px;
+  --gds-tr: 44px;
+  --gds-th: 32px;
+  --gds-tw: 80px;
+}
 
-.gds-inline{display:inline-block;vertical-align:top}
-.gds-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.gds-scroll{overflow:auto;scrollbar-width:thin;scrollbar-color:var(--gds-line-strong) transparent}
-@keyframes gds-fade{from{opacity:0}}
+:where(html) {
+  background: var(--gds-bg);
+  color: var(--gds-ink);
+  font-family: var(--gds-font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.gds-mono {
+  font-family: var(--gds-font-mono);
+}
+
+.gds-tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+.gds-inline {
+  display: inline-block;
+  vertical-align: top;
+}
+
+.gds-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.gds-scroll {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gds-line-strong) transparent;
+}
+
+@keyframes gds-fade {
+  from {
+    opacity: 0;
+  }
+}

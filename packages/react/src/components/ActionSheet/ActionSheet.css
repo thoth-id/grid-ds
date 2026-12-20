@@ -1,14 +1,76 @@
-.gds-mob-act{--gds-h:44px}
-.gds-mob-actions-desc{margin:0;padding:var(--gds-space-3) var(--gds-space-4);border-bottom:1px solid var(--gds-line);color:var(--gds-ink-muted);text-align:center}
-.gds-mob-actions-list{margin:0;padding:0;list-style:none}
-.gds-mob-actions-list>li+li{border-top:1px solid var(--gds-line)}
-.gds-mob-action{display:flex;align-items:center;justify-content:center;gap:var(--gds-space-2);box-sizing:border-box;width:100%;min-height:52px;margin:0;padding:var(--gds-space-2) var(--gds-space-4);border:0;background:var(--gds-bg);color:var(--gds-ink);font:500 var(--gds-fs)/var(--gds-lh) var(--gds-font-sans);cursor:pointer;transition:background-color var(--gds-fast) var(--gds-ease)}
-.gds-mob-action:hover{background:var(--gds-surface-hover)}
-.gds-mob-action:active{background:var(--gds-surface-pressed)}
-.gds-mob-action:focus-visible{outline:2px solid var(--gds-focus);outline-offset:-2px}
-.gds-mob-action:disabled{color:var(--gds-ink-subtle);cursor:default;background:var(--gds-bg)}
-.gds-mob-action.is-danger{color:var(--gds-danger)}
-.gds-mob-cancel{border-top:1px solid var(--gds-line);background:var(--gds-surface);font-weight:600}
-@media (prefers-reduced-motion:reduce){
-.gds-mob-action{transition:none;animation:none}
+.gds-mob-act {
+  --gds-h: 44px;
+}
+
+.gds-mob-actions-desc {
+  margin: 0;
+  padding: var(--gds-space-3) var(--gds-space-4);
+  border-bottom: 1px solid var(--gds-line);
+  color: var(--gds-ink-muted);
+  text-align: center;
+}
+
+.gds-mob-actions-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gds-mob-actions-list>li+li {
+  border-top: 1px solid var(--gds-line);
+}
+
+.gds-mob-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gds-space-2);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  padding: var(--gds-space-2) var(--gds-space-4);
+  border: 0;
+  background: var(--gds-bg);
+  color: var(--gds-ink);
+  font: 500 var(--gds-fs)/var(--gds-lh) var(--gds-font-sans);
+  cursor: pointer;
+  transition: background-color var(--gds-fast) var(--gds-ease);
+}
+
+.gds-mob-action:hover {
+  background: var(--gds-surface-hover);
+}
+
+.gds-mob-action:active {
+  background: var(--gds-surface-pressed);
+}
+
+.gds-mob-action:focus-visible {
+  outline: 2px solid var(--gds-focus);
+  outline-offset: -2px;
+}
+
+.gds-mob-action:disabled {
+  color: var(--gds-ink-subtle);
+  cursor: default;
+  background: var(--gds-bg);
+}
+
+.gds-mob-action.is-danger {
+  color: var(--gds-danger);
+}
+
+.gds-mob-cancel {
+  border-top: 1px solid var(--gds-line);
+  background: var(--gds-surface);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .gds-mob-action {
+    transition: none;
+    animation: none;
+  }
 }

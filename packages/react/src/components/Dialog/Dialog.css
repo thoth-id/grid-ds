@@ -1,13 +1,73 @@
-.gds-dialog:focus{outline:none}
-.gds-dialog{position:relative;box-sizing:border-box;font-size:var(--gds-fs);line-height:var(--gds-lh);width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;border:1px solid var(--gds-line-strong);background:var(--gds-bg);box-shadow:var(--gds-shadow-pop);animation:gds-in var(--gds-fast) var(--gds-ease)}
-.gds-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:var(--gds-space-3);padding:var(--gds-space-3) var(--gds-space-4);border-bottom:1px solid var(--gds-line)}
-.gds-dialog-title{margin:0;font:600 calc(var(--gds-fs) + 2px)/calc(var(--gds-lh) + 4px) var(--gds-font-sans)}
-.gds-dialog-x+.gds-dialog-head,.gds-dialog-x+.gds-dialog-body{padding-right:calc(var(--gds-space-4) + var(--gds-h))}
-.gds-dialog-x{position:absolute;top:var(--gds-space-3);right:var(--gds-space-4);margin:calc((var(--gds-lh) + 4px - var(--gds-h)) / 2) -8px calc((var(--gds-lh) + 4px - var(--gds-h)) / 2) 0;color:var(--gds-ink-muted)}
-.gds-dialog-body{padding:var(--gds-space-4)}
-.gds-dialog-desc{margin:0 0 var(--gds-space-3);color:var(--gds-ink-muted)}
-.gds-dialog-desc:last-child{margin-bottom:0}
-.gds-dialog-foot{display:flex;justify-content:flex-end;gap:var(--gds-space-2);padding:var(--gds-space-3) var(--gds-space-4);border-top:1px solid var(--gds-line);background:var(--gds-surface)}
-@media (prefers-reduced-motion:reduce){
-.gds-dialog{animation:none}
+.gds-dialog:focus {
+  outline: none;
+}
+
+.gds-dialog {
+  position: relative;
+  box-sizing: border-box;
+  font-size: var(--gds-fs);
+  line-height: var(--gds-lh);
+  width: min(440px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  border: 1px solid var(--gds-line-strong);
+  background: var(--gds-bg);
+  box-shadow: var(--gds-shadow-pop);
+  animation: gds-in var(--gds-fast) var(--gds-ease);
+}
+
+.gds-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gds-space-3);
+  padding: var(--gds-space-3) var(--gds-space-4);
+  border-bottom: 1px solid var(--gds-line);
+}
+
+.gds-dialog-title {
+  margin: 0;
+  font: 600 calc(var(--gds-fs) + 2px)/calc(var(--gds-lh) + 4px) var(--gds-font-sans);
+}
+
+.gds-dialog-x+.gds-dialog-head,
+.gds-dialog-x+.gds-dialog-body {
+  padding-right: calc(var(--gds-space-4) + var(--gds-h));
+}
+
+.gds-dialog-x {
+  position: absolute;
+  top: var(--gds-space-3);
+  right: var(--gds-space-4);
+  margin: calc((var(--gds-lh) + 4px - var(--gds-h)) / 2) -8px calc((var(--gds-lh) + 4px - var(--gds-h)) / 2) 0;
+  color: var(--gds-ink-muted);
+}
+
+.gds-dialog-body {
+  padding: var(--gds-space-4);
+}
+
+.gds-dialog-desc {
+  margin: 0 0 var(--gds-space-3);
+  color: var(--gds-ink-muted);
+}
+
+.gds-dialog-desc:last-child {
+  margin-bottom: 0;
+}
+
+.gds-dialog-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--gds-space-2);
+  padding: var(--gds-space-3) var(--gds-space-4);
+  border-top: 1px solid var(--gds-line);
+  background: var(--gds-surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .gds-dialog {
+    animation: none;
+  }
 }

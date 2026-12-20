@@ -1,14 +1,70 @@
-.gds-alert{display:flex;align-items:flex-start;gap:var(--gds-space-3);padding:var(--gds-space-3) var(--gds-space-4);border:1px solid var(--gds-line);background:var(--gds-surface);color:var(--gds-ink);font-size:var(--gds-fs);line-height:var(--gds-lh)}
-.gds-alert>.gds-icon{margin-top:calc((var(--gds-lh) - 16px) / 2);color:var(--gds-ink-muted)}
-.gds-alert-body{flex:1;min-width:0}
-.gds-alert-title{display:block;font-weight:600}
-.gds-alert-text{color:var(--gds-ink)}
-.gds-alert-action{flex:none}
-.gds-alert--info{background:var(--gds-info-bg)}
-.gds-alert--info>.gds-icon,.gds-alert--info .gds-alert-title{color:var(--gds-info)}
-.gds-alert--success{background:var(--gds-success-bg)}
-.gds-alert--success>.gds-icon,.gds-alert--success .gds-alert-title{color:var(--gds-success)}
-.gds-alert--warning{background:var(--gds-warning-bg)}
-.gds-alert--warning>.gds-icon,.gds-alert--warning .gds-alert-title{color:var(--gds-warning)}
-.gds-alert--danger{background:var(--gds-danger-bg)}
-.gds-alert--danger>.gds-icon,.gds-alert--danger .gds-alert-title{color:var(--gds-danger)}
+.gds-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gds-space-3);
+  padding: var(--gds-space-3) var(--gds-space-4);
+  border: 1px solid var(--gds-line);
+  background: var(--gds-surface);
+  color: var(--gds-ink);
+  font-size: var(--gds-fs);
+  line-height: var(--gds-lh);
+}
+
+.gds-alert>.gds-icon {
+  margin-top: calc((var(--gds-lh) - 16px) / 2);
+  color: var(--gds-ink-muted);
+}
+
+.gds-alert-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.gds-alert-title {
+  display: block;
+  font-weight: 600;
+}
+
+.gds-alert-text {
+  color: var(--gds-ink);
+}
+
+.gds-alert-action {
+  flex: none;
+}
+
+.gds-alert--info {
+  background: var(--gds-info-bg);
+}
+
+.gds-alert--info>.gds-icon,
+.gds-alert--info .gds-alert-title {
+  color: var(--gds-info);
+}
+
+.gds-alert--success {
+  background: var(--gds-success-bg);
+}
+
+.gds-alert--success>.gds-icon,
+.gds-alert--success .gds-alert-title {
+  color: var(--gds-success);
+}
+
+.gds-alert--warning {
+  background: var(--gds-warning-bg);
+}
+
+.gds-alert--warning>.gds-icon,
+.gds-alert--warning .gds-alert-title {
+  color: var(--gds-warning);
+}
+
+.gds-alert--danger {
+  background: var(--gds-danger-bg);
+}
+
+.gds-alert--danger>.gds-icon,
+.gds-alert--danger .gds-alert-title {
+  color: var(--gds-danger);
+}

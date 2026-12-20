@@ -1,12 +1,63 @@
-.gds-tablist{display:flex;overflow-x:auto;border-bottom:1px solid var(--gds-line);scrollbar-width:none}
-.gds-tab{display:inline-flex;align-items:center;flex:none;height:var(--gds-h);margin:0;padding:0 var(--gds-px);border:0;background:transparent;color:var(--gds-ink-muted);font:500 var(--gds-fs)/1 var(--gds-font-sans);box-shadow:inset 0 -2px 0 transparent;cursor:pointer;transition:color var(--gds-fast) var(--gds-ease),box-shadow var(--gds-fast) var(--gds-ease)}
-.gds-tab:hover{color:var(--gds-ink)}
-.gds-tab[aria-selected=true]{color:var(--gds-ink);box-shadow:inset 0 -2px 0 var(--gds-ink)}
-.gds-tab:focus-visible{outline:2px solid var(--gds-focus);outline-offset:-2px}
-.gds-tab:disabled{opacity:.45;cursor:not-allowed}
-.gds-tab-count{margin-left:6px;color:var(--gds-ink-muted);font:400 12px/1 var(--gds-font-mono)}
-.gds-tabpanel{padding:var(--gds-space-4) 0}
-.gds-tabpanel:focus-visible{outline:2px solid var(--gds-focus);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){
-.gds-tab{transition:none}
+.gds-tablist {
+  display: flex;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--gds-line);
+  scrollbar-width: none;
+}
+
+.gds-tab {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: var(--gds-h);
+  margin: 0;
+  padding: 0 var(--gds-px);
+  border: 0;
+  background: transparent;
+  color: var(--gds-ink-muted);
+  font: 500 var(--gds-fs)/1 var(--gds-font-sans);
+  box-shadow: inset 0 -2px 0 transparent;
+  cursor: pointer;
+  transition: color var(--gds-fast) var(--gds-ease), box-shadow var(--gds-fast) var(--gds-ease);
+}
+
+.gds-tab:hover {
+  color: var(--gds-ink);
+}
+
+.gds-tab[aria-selected=true] {
+  color: var(--gds-ink);
+  box-shadow: inset 0 -2px 0 var(--gds-ink);
+}
+
+.gds-tab:focus-visible {
+  outline: 2px solid var(--gds-focus);
+  outline-offset: -2px;
+}
+
+.gds-tab:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.gds-tab-count {
+  margin-left: 6px;
+  color: var(--gds-ink-muted);
+  font: 400 12px/1 var(--gds-font-mono);
+}
+
+.gds-tabpanel {
+  padding: var(--gds-space-4) 0;
+}
+
+.gds-tabpanel:focus-visible {
+  outline: 2px solid var(--gds-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .gds-tab {
+    transition: none;
+  }
 }

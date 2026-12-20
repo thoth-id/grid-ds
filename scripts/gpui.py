@@ -107,8 +107,8 @@ def density_rs():
     sizes = {s['name']: s['value'] for s in json.load(open(ROOT + '/shared/tokens.json'))['size']['tokens']}
 
     def block(selector):
-        body = re.search(re.escape(selector) + r'\{(--gds-h:[^}]*)\}', css).group(1)
-        return dict(d.split(':', 1) for d in body.split(';') if d)
+        body = re.search(re.escape(selector) + r'\s*\{\s*(--gds-h:[^}]*)\}', css).group(1)
+        return dict(map(str.strip, d.split(':', 1)) for d in body.split(';') if d.strip())
 
     root = block(':root')
     rows = {name: root | (block(f'[data-gds-density={attr}]') if attr else {}) for name, attr, _ in DENSITIES}
@@ -212,7 +212,7 @@ def download_fonts():
     from fonts import get_as
     for folder in ('ibm-plex', 'material-symbols'):
         os.makedirs(f'{FONTS}/{folder}', exist_ok=True)
-    for url in re.findall(r'@import url\("(https://fonts\.googleapis\.com/[^"]+)"\);', base_css()):
+    for url in re.findall(r"@import url\(['\"](https://fonts\.googleapis\.com/[^'\"]+)['\"]\);", base_css()):
         # Google Fonts answers with TrueType files when it does not know the browser.
         for face in re.findall(r'@font-face \{.*?\}', get_as('grid-ds', url).decode(), re.S):
             family = re.search(r"font-family: '([^']+)'", face).group(1).lower().replace(' ', '-')

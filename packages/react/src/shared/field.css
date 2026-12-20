@@ -1,4 +1,23 @@
-.gds-field{display:flex;flex-direction:column;gap:6px;min-width:0}
-.gds-label{color:var(--gds-ink);font:500 13px/16px var(--gds-font-sans)}
-.gds-hint{color:var(--gds-ink-muted);font-size:12px;line-height:16px}
-.gds-error{color:var(--gds-danger);font-size:12px;line-height:16px}
+.gds-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.gds-label {
+  color: var(--gds-ink);
+  font: 500 13px/16px var(--gds-font-sans);
+}
+
+.gds-hint {
+  color: var(--gds-ink-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.gds-error {
+  color: var(--gds-danger);
+  font-size: 12px;
+  line-height: 16px;
+}

@@ -6,6 +6,7 @@ declarations tsdown generates (index.d.ts).
 A .css file whose first line is `/* @last */` is pasted after all the others: use it for rules like `.gds-toolbar>*+*` that must
 win over the rules of the components they contain. `/* @after Input */` pastes the file right after that component's CSS, for a component
 that overrides rules of another (`.gds-combo-input` over `.gds-input`).
+The sources are formatted CSS (one declaration per line); bundle.css is the same text minified (minify_css), one top-level rule per line.
 """
 import argparse, json, os, re, shutil, subprocess, sys, tempfile
 
@@ -17,6 +18,49 @@ NOT_LISTED = {'GridProvider'}
 LAST = '/* @last */'
 TSDOWN = ROOT + '/node_modules/.bin/tsdown'
 WEB_LIB = ROOT + '/packages/web/src'
+
+
+CSS_TOKEN = re.compile(r"""/\*.*?\*/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|url\([^'")]*\)|\s+|[{};,:>~+!()]|[^\s{};,:>~+!()"'/]+|/""", re.S)
+CSS_MULTI = ('@media', '@supports', '@container', '@layer')
+
+
+def minify_css(css):
+    """Strips the whitespace of the formatted sources and puts each top-level rule on one line. Comments and values stay as written."""
+    out, stack, depth, space, head = [], [], 0, False, ''
+    for tok in CSS_TOKEN.findall(css):
+        if tok.isspace():
+            space = True
+            continue
+        if tok.startswith('/*'):
+            out.append(('' if not out or out[-1].endswith('\n') else '\n') + tok + '\n')
+            space = False
+            continue
+        last = out[-1][-1:] if out else ''
+        join = last in ('', '\n', '{', '}', ';', ',', ':', '(') or tok in ('{', '}', ';', ',', ')', '!') or (depth == 0 and (tok in ('>', '~', '+') or last in ('>', '~', '+')))
+        if space and not join:
+            out.append(' ')
+        space = False
+        if tok == '(':
+            depth += 1
+        elif tok == ')':
+            depth -= 1
+        if tok == '{':
+            stack.append(head.startswith(CSS_MULTI))
+            head = ''
+            out.append('{\n' if stack[-1] else '{')
+        elif tok == '}':
+            text = ''.join(out)
+            out = [text[:-1] if text.endswith(';') else text]
+            stack.pop()
+            head = ''
+            out.append('}\n' if not stack or stack[-1] else '}')
+        elif tok == ';':
+            head = ''
+            out.append(';\n' if not stack else ';')
+        else:
+            head += tok
+            out.append(tok)
+    return ''.join(out)
 
 
 def exports():
@@ -32,7 +76,7 @@ def exports():
 def icon_names():
     """Short names of packages/web/src/icons.ts, then the sorted `&icon_names=` list of packages/web/base.css."""
     short = re.findall(r'(\w+): \'', re.search(r'const ICONS = \{(.*?)\} as const', open(WEB_LIB + '/icons.ts').read(), re.S).group(1))
-    font = re.search(r'&icon_names=([^&"]+)', open(ROOT + '/packages/web/base.css').read()).group(1).split(',')
+    font = re.search(r'&icon_names=([^&"\']+)', open(ROOT + '/packages/web/base.css').read()).group(1).split(',')
     return short, [n for n in font if n not in short]
 
 
@@ -96,6 +140,7 @@ def build(out, esm=False):
     css = open(ROOT + '/packages/web/base.css').read()
     for label, text in ordered:
         css += f'\n/* {label} */\n' + text
+    css = minify_css(css)
 
     dts = dts.rstrip() + '\n\n' + GLOBAL
 

@@ -1,5 +1,23 @@
-.gds-overlay{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:var(--gds-space-4);background:var(--gds-scrim);animation:gds-fade var(--gds-fast) var(--gds-ease)}
-@media (prefers-reduced-motion:reduce){
-.gds-overlay{animation:none}
+.gds-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: var(--gds-space-4);
+  background: var(--gds-scrim);
+  animation: gds-fade var(--gds-fast) var(--gds-ease);
 }
-[data-focus-ring]:not(.gds-input):focus{z-index:1;outline:2px solid var(--gds-focus);outline-offset:1px}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .gds-overlay {
+    animation: none;
+  }
+}
+
+[data-focus-ring]:not(.gds-input):focus {
+  z-index: 1;
+  outline: 2px solid var(--gds-focus);
+  outline-offset: 1px;
+}

@@ -1,1 +1,5 @@
-.gds-toggle[aria-pressed=true]{z-index:1;border-color:var(--gds-ink);background:var(--gds-surface-pressed)}
+.gds-toggle[aria-pressed=true] {
+  z-index: 1;
+  border-color: var(--gds-ink);
+  background: var(--gds-surface-pressed);
+}

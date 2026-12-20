@@ -29,7 +29,7 @@ open(OUT + '/tokens.css', 'w').write(tokens)
 
 bundle = open(DESIGN + '/components/bundle.css').read()
 imports = re.findall(r'@import url\([^)]*\);\n', bundle)
-imports = [re.sub(r'&icon_names=[^&"]+', '', i) for i in imports]
+imports = [re.sub(r"&icon_names=[^&'\"]+", '', i) for i in imports]
 rest = re.sub(r'@import url\([^)]*\);\n', '', bundle)
 open(OUT + '/grid.css', 'w').write(''.join(imports) + '\n' + tokens + '\n' + rest)
 

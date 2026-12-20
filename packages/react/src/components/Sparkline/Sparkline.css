@@ -1,4 +1,28 @@
-.gds-spark{display:flex;align-items:center;gap:var(--gds-space-2);min-width:0}
-.gds-spark-svg{display:block;flex:1 1 auto;min-width:0;width:100%;overflow:visible}
-.gds-spark-line{fill:none;stroke:var(--gds-ink);stroke-width:1.5;stroke-linejoin:miter}
-.gds-spark-val{flex:none;color:var(--gds-ink);font:500 13px/16px var(--gds-font-mono);font-variant-numeric:tabular-nums}
+.gds-spark {
+  display: flex;
+  align-items: center;
+  gap: var(--gds-space-2);
+  min-width: 0;
+}
+
+.gds-spark-svg {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  overflow: visible;
+}
+
+.gds-spark-line {
+  fill: none;
+  stroke: var(--gds-ink);
+  stroke-width: 1.5;
+  stroke-linejoin: miter;
+}
+
+.gds-spark-val {
+  flex: none;
+  color: var(--gds-ink);
+  font: 500 13px/16px var(--gds-font-mono);
+  font-variant-numeric: tabular-nums;
+}

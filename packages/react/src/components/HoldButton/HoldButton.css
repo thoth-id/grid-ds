@@ -1,4 +1,24 @@
-.gds-hold{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.gds-hold[aria-pressed=true],.gds-hold[aria-pressed=true]:hover,.gds-hold[aria-pressed=true]:active{border-color:var(--gds-primary);background:var(--gds-primary);color:var(--gds-on-primary)}
-.gds-hold.gds-btn--primary[aria-pressed=true]{outline:2px solid var(--gds-on-primary);outline-offset:-4px}
-.gds-hold.gds-btn--primary[aria-pressed=true]:focus-visible{outline-color:var(--gds-focus);outline-offset:1px}
+.gds-hold {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.gds-hold[aria-pressed=true],
+.gds-hold[aria-pressed=true]:hover,
+.gds-hold[aria-pressed=true]:active {
+  border-color: var(--gds-primary);
+  background: var(--gds-primary);
+  color: var(--gds-on-primary);
+}
+
+.gds-hold.gds-btn--primary[aria-pressed=true] {
+  outline: 2px solid var(--gds-on-primary);
+  outline-offset: -4px;
+}
+
+.gds-hold.gds-btn--primary[aria-pressed=true]:focus-visible {
+  outline-color: var(--gds-focus);
+  outline-offset: 1px;
+}

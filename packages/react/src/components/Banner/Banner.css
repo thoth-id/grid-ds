@@ -1,12 +1,61 @@
-.gds-banner{display:flex;align-items:center;gap:var(--gds-space-3);box-sizing:border-box;width:100%;padding:var(--gds-space-2) var(--gds-space-4);border-bottom:1px solid var(--gds-line);background:var(--gds-surface);color:var(--gds-ink);font-size:var(--gds-fs);line-height:var(--gds-lh)}
-.gds-banner.is-sticky{position:sticky;top:0;z-index:30}
-.gds-banner>.gds-icon{color:var(--gds-ink-muted)}
-.gds-banner--info{background:var(--gds-info-bg)}
-.gds-banner--info>.gds-icon{color:var(--gds-info)}
-.gds-banner-text{flex:1;min-width:0}
-.gds-banner-title{margin-right:var(--gds-space-2);font-weight:600}
-.gds-banner-action{flex:none}
-.gds-banner--warning{background:var(--gds-warning-bg)}
-.gds-banner--warning>.gds-icon{color:var(--gds-warning)}
-.gds-banner--danger{background:var(--gds-danger-bg)}
-.gds-banner--danger>.gds-icon{color:var(--gds-danger)}
+.gds-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--gds-space-3);
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--gds-space-2) var(--gds-space-4);
+  border-bottom: 1px solid var(--gds-line);
+  background: var(--gds-surface);
+  color: var(--gds-ink);
+  font-size: var(--gds-fs);
+  line-height: var(--gds-lh);
+}
+
+.gds-banner.is-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+
+.gds-banner>.gds-icon {
+  color: var(--gds-ink-muted);
+}
+
+.gds-banner--info {
+  background: var(--gds-info-bg);
+}
+
+.gds-banner--info>.gds-icon {
+  color: var(--gds-info);
+}
+
+.gds-banner-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.gds-banner-title {
+  margin-right: var(--gds-space-2);
+  font-weight: 600;
+}
+
+.gds-banner-action {
+  flex: none;
+}
+
+.gds-banner--warning {
+  background: var(--gds-warning-bg);
+}
+
+.gds-banner--warning>.gds-icon {
+  color: var(--gds-warning);
+}
+
+.gds-banner--danger {
+  background: var(--gds-danger-bg);
+}
+
+.gds-banner--danger>.gds-icon {
+  color: var(--gds-danger);
+}

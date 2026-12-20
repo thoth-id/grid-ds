@@ -1,24 +1,130 @@
-.gds-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:var(--gds-space-2);box-sizing:border-box;height:var(--gds-h);margin:0;padding:0 var(--gds-px);border:1px solid var(--gds-line-strong);border-radius:var(--gds-radius-none);background:var(--gds-bg);color:var(--gds-ink);font:500 var(--gds-fs)/1 var(--gds-font-sans);white-space:nowrap;cursor:pointer;transition:background-color var(--gds-fast) var(--gds-ease),border-color var(--gds-fast) var(--gds-ease),color var(--gds-fast) var(--gds-ease)}
-.gds-btn:hover{background:var(--gds-surface-hover)}
-.gds-btn:active{background:var(--gds-surface-pressed)}
-.gds-btn:focus-visible{z-index:1;outline:2px solid var(--gds-focus);outline-offset:1px}
-.gds-btn--primary{border-color:var(--gds-primary);background:var(--gds-primary);color:var(--gds-on-primary)}
-.gds-btn--primary:hover,.gds-btn--primary:active{border-color:var(--gds-primary-hover);background:var(--gds-primary-hover)}
-.gds-btn--ghost{border-color:transparent;background:transparent}
-.gds-btn--primary.gds-btn--danger{border-color:var(--gds-danger);background:var(--gds-danger);color:var(--gds-on-danger)}
-.gds-btn--primary.gds-btn--danger:hover,.gds-btn--primary.gds-btn--danger:active{border-color:var(--gds-danger-hover);background:var(--gds-danger-hover)}
-.gds-btn--secondary.gds-btn--danger{border-color:var(--gds-danger);color:var(--gds-danger)}
-.gds-btn--ghost.gds-btn--danger{color:var(--gds-danger)}
-.gds-btn--secondary.gds-btn--danger:hover{border-color:var(--gds-danger-hover)}
-.gds-btn--secondary.gds-btn--danger:hover,.gds-btn--ghost.gds-btn--danger:hover{background:var(--gds-danger-bg);color:var(--gds-danger-hover)}
-.gds-btn--secondary.gds-btn--danger:active,.gds-btn--ghost.gds-btn--danger:active{background:var(--gds-danger-bg);color:var(--gds-danger-hover)}
-.gds-btn--sm{--gds-h:var(--gds-control-sm);--gds-px:10px;--gds-fs:13px}
-.gds-btn--lg{--gds-h:var(--gds-control-lg);--gds-px:16px}
-[data-gds-density=comfortable] :is(.gds-card-head,.gds-card-foot,.gds-dialog-head,.gds-dialog-foot,.gds-alert,.gds-toast) .gds-btn--sm{--gds-h:var(--gds-control-lg);--gds-px:14px;--gds-fs:16px}
-.gds-btn:disabled{opacity:.45;cursor:not-allowed}
-.gds-btn--block{display:flex;width:100%}
-.gds-btn.is-loading{opacity:1;cursor:progress}
-.gds-btn[hidden]{display:none}
-@media (prefers-reduced-motion:reduce){
-.gds-btn{transition:none}
+.gds-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gds-space-2);
+  box-sizing: border-box;
+  height: var(--gds-h);
+  margin: 0;
+  padding: 0 var(--gds-px);
+  border: 1px solid var(--gds-line-strong);
+  border-radius: var(--gds-radius-none);
+  background: var(--gds-bg);
+  color: var(--gds-ink);
+  font: 500 var(--gds-fs)/1 var(--gds-font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--gds-fast) var(--gds-ease), border-color var(--gds-fast) var(--gds-ease), color var(--gds-fast) var(--gds-ease);
+}
+
+.gds-btn:hover {
+  background: var(--gds-surface-hover);
+}
+
+.gds-btn:active {
+  background: var(--gds-surface-pressed);
+}
+
+.gds-btn:focus-visible {
+  z-index: 1;
+  outline: 2px solid var(--gds-focus);
+  outline-offset: 1px;
+}
+
+.gds-btn--primary {
+  border-color: var(--gds-primary);
+  background: var(--gds-primary);
+  color: var(--gds-on-primary);
+}
+
+.gds-btn--primary:hover,
+.gds-btn--primary:active {
+  border-color: var(--gds-primary-hover);
+  background: var(--gds-primary-hover);
+}
+
+.gds-btn--ghost {
+  border-color: transparent;
+  background: transparent;
+}
+
+.gds-btn--primary.gds-btn--danger {
+  border-color: var(--gds-danger);
+  background: var(--gds-danger);
+  color: var(--gds-on-danger);
+}
+
+.gds-btn--primary.gds-btn--danger:hover,
+.gds-btn--primary.gds-btn--danger:active {
+  border-color: var(--gds-danger-hover);
+  background: var(--gds-danger-hover);
+}
+
+.gds-btn--secondary.gds-btn--danger {
+  border-color: var(--gds-danger);
+  color: var(--gds-danger);
+}
+
+.gds-btn--ghost.gds-btn--danger {
+  color: var(--gds-danger);
+}
+
+.gds-btn--secondary.gds-btn--danger:hover {
+  border-color: var(--gds-danger-hover);
+}
+
+.gds-btn--secondary.gds-btn--danger:hover,
+.gds-btn--ghost.gds-btn--danger:hover {
+  background: var(--gds-danger-bg);
+  color: var(--gds-danger-hover);
+}
+
+.gds-btn--secondary.gds-btn--danger:active,
+.gds-btn--ghost.gds-btn--danger:active {
+  background: var(--gds-danger-bg);
+  color: var(--gds-danger-hover);
+}
+
+.gds-btn--sm {
+  --gds-h: var(--gds-control-sm);
+  --gds-px: 10px;
+  --gds-fs: 13px;
+}
+
+.gds-btn--lg {
+  --gds-h: var(--gds-control-lg);
+  --gds-px: 16px;
+}
+
+[data-gds-density=comfortable] :is(.gds-card-head,.gds-card-foot,.gds-dialog-head,.gds-dialog-foot,.gds-alert,.gds-toast) .gds-btn--sm {
+  --gds-h: var(--gds-control-lg);
+  --gds-px: 14px;
+  --gds-fs: 16px;
+}
+
+.gds-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.gds-btn--block {
+  display: flex;
+  width: 100%;
+}
+
+.gds-btn.is-loading {
+  opacity: 1;
+  cursor: progress;
+}
+
+.gds-btn[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .gds-btn {
+    transition: none;
+  }
 }

@@ -1,34 +1,214 @@
-.gds-sched-chip{display:flex;align-items:center;gap:var(--gds-space-1);box-sizing:border-box;width:100%;min-width:0;height:calc(var(--gds-fs) + 6px);margin:0;padding:0 var(--gds-space-1);border:1px solid var(--gds-line);border-radius:var(--gds-radius-none);background:var(--gds-surface-hover);color:var(--gds-ink);font:400 calc(var(--gds-fs) - 2px)/16px var(--gds-font-sans);text-align:left;cursor:pointer;transition:background-color var(--gds-fast) var(--gds-ease)}
-.gds-sched-chip--neutral:hover{background:var(--gds-surface-pressed)}
-.gds-sched-chip--warning{border-color:var(--gds-warning-bg);background:var(--gds-warning-bg)}
-.gds-sched-chip--warning .gds-icon{color:var(--gds-warning)}
-.gds-sched-chip--danger{border-color:var(--gds-danger-bg);background:var(--gds-danger-bg);color:var(--gds-danger)}
-.gds-sched-chip--danger .gds-sched-chip-title{text-decoration:line-through}
-.gds-sched-chip:focus-visible{z-index:1;outline:2px solid var(--gds-focus);outline-offset:1px}
-.gds-sched-chip-time{flex:none;color:var(--gds-ink-muted);font:400 11px/16px var(--gds-font-mono);font-variant-numeric:tabular-nums}
-.gds-sched-chip--danger .gds-sched-chip-time{color:inherit}
-.gds-sched-chip-title{overflow:hidden;font-weight:500;text-overflow:ellipsis;white-space:nowrap}
-.gds-sched-chip.is-wide{height:auto;min-height:var(--gds-h);padding:var(--gds-space-1) var(--gds-space-2)}
-.gds-month{box-sizing:border-box;border:1px solid var(--gds-line);background:var(--gds-bg);color:var(--gds-ink);font-size:var(--gds-fs);line-height:20px}
-.gds-month-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
-.gds-month-row+.gds-month-row{border-top:1px solid var(--gds-line)}
-.gds-month-row>*+*{border-left:1px solid var(--gds-line)}
-.gds-month-head{background:var(--gds-surface)}
-.gds-month-wd{box-sizing:border-box;padding:var(--gds-space-2) var(--gds-space-3);color:var(--gds-ink-muted);font-size:calc(var(--gds-fs) - 1px);font-weight:500}
-.gds-month-cell{display:flex;flex-direction:column;align-items:stretch;gap:2px;box-sizing:border-box;min-width:0;min-height:calc(var(--gds-fs)*7.5);padding:var(--gds-space-1)}
-.gds-month-cell.is-out{background:var(--gds-surface)}
-.gds-month-day{align-self:flex-start;box-sizing:border-box;min-width:24px;height:24px;margin:0 0 2px;padding:0 var(--gds-space-1);border:0;border-radius:var(--gds-radius-none);background:transparent;color:var(--gds-ink);font-family:var(--gds-font-sans);font-size:calc(var(--gds-fs) - 1px);font-weight:500;line-height:24px;text-align:center;cursor:pointer}
-[data-gds-density=comfortable] .gds-month-day{min-width:32px;height:32px;line-height:32px}
-.gds-month-cell.is-out .gds-month-day{color:var(--gds-ink-subtle)}
-.gds-month-day:hover{background:var(--gds-surface-hover)}
-.gds-month-day.is-today{outline:1px solid var(--gds-ink);outline-offset:-1px}
-.gds-month-day:focus-visible{outline:2px solid var(--gds-focus);outline-offset:1px}
-.gds-sched-more{align-self:flex-start;box-sizing:border-box;height:20px;margin:0;padding:0 var(--gds-space-1);border:0;border-radius:var(--gds-radius-none);background:transparent;color:var(--gds-ink-muted);font:500 12px/20px var(--gds-font-sans);cursor:pointer}
-.gds-sched-more:hover{background:var(--gds-surface-hover);color:var(--gds-ink)}
-.gds-sched-more:focus-visible{outline:2px solid var(--gds-focus);outline-offset:1px}
-.gds-month-pop{display:flex;flex-direction:column;gap:var(--gds-space-3)}
-.gds-month-pop-title{font-weight:600}
-.gds-month-pop-list{display:flex;flex-direction:column;gap:var(--gds-space-1);margin:0;padding:0;list-style:none}
-@media (prefers-reduced-motion:reduce){
-.gds-sched-chip{transition:none!important}
+.gds-sched-chip {
+  display: flex;
+  align-items: center;
+  gap: var(--gds-space-1);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: calc(var(--gds-fs) + 6px);
+  margin: 0;
+  padding: 0 var(--gds-space-1);
+  border: 1px solid var(--gds-line);
+  border-radius: var(--gds-radius-none);
+  background: var(--gds-surface-hover);
+  color: var(--gds-ink);
+  font: 400 calc(var(--gds-fs) - 2px)/16px var(--gds-font-sans);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--gds-fast) var(--gds-ease);
+}
+
+.gds-sched-chip--neutral:hover {
+  background: var(--gds-surface-pressed);
+}
+
+.gds-sched-chip--warning {
+  border-color: var(--gds-warning-bg);
+  background: var(--gds-warning-bg);
+}
+
+.gds-sched-chip--warning .gds-icon {
+  color: var(--gds-warning);
+}
+
+.gds-sched-chip--danger {
+  border-color: var(--gds-danger-bg);
+  background: var(--gds-danger-bg);
+  color: var(--gds-danger);
+}
+
+.gds-sched-chip--danger .gds-sched-chip-title {
+  text-decoration: line-through;
+}
+
+.gds-sched-chip:focus-visible {
+  z-index: 1;
+  outline: 2px solid var(--gds-focus);
+  outline-offset: 1px;
+}
+
+.gds-sched-chip-time {
+  flex: none;
+  color: var(--gds-ink-muted);
+  font: 400 11px/16px var(--gds-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.gds-sched-chip--danger .gds-sched-chip-time {
+  color: inherit;
+}
+
+.gds-sched-chip-title {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gds-sched-chip.is-wide {
+  height: auto;
+  min-height: var(--gds-h);
+  padding: var(--gds-space-1) var(--gds-space-2);
+}
+
+.gds-month {
+  box-sizing: border-box;
+  border: 1px solid var(--gds-line);
+  background: var(--gds-bg);
+  color: var(--gds-ink);
+  font-size: var(--gds-fs);
+  line-height: 20px;
+}
+
+.gds-month-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.gds-month-row+.gds-month-row {
+  border-top: 1px solid var(--gds-line);
+}
+
+.gds-month-row>*+* {
+  border-left: 1px solid var(--gds-line);
+}
+
+.gds-month-head {
+  background: var(--gds-surface);
+}
+
+.gds-month-wd {
+  box-sizing: border-box;
+  padding: var(--gds-space-2) var(--gds-space-3);
+  color: var(--gds-ink-muted);
+  font-size: calc(var(--gds-fs) - 1px);
+  font-weight: 500;
+}
+
+.gds-month-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: calc(var(--gds-fs)*7.5);
+  padding: var(--gds-space-1);
+}
+
+.gds-month-cell.is-out {
+  background: var(--gds-surface);
+}
+
+.gds-month-day {
+  align-self: flex-start;
+  box-sizing: border-box;
+  min-width: 24px;
+  height: 24px;
+  margin: 0 0 2px;
+  padding: 0 var(--gds-space-1);
+  border: 0;
+  border-radius: var(--gds-radius-none);
+  background: transparent;
+  color: var(--gds-ink);
+  font-family: var(--gds-font-sans);
+  font-size: calc(var(--gds-fs) - 1px);
+  font-weight: 500;
+  line-height: 24px;
+  text-align: center;
+  cursor: pointer;
+}
+
+[data-gds-density=comfortable] .gds-month-day {
+  min-width: 32px;
+  height: 32px;
+  line-height: 32px;
+}
+
+.gds-month-cell.is-out .gds-month-day {
+  color: var(--gds-ink-subtle);
+}
+
+.gds-month-day:hover {
+  background: var(--gds-surface-hover);
+}
+
+.gds-month-day.is-today {
+  outline: 1px solid var(--gds-ink);
+  outline-offset: -1px;
+}
+
+.gds-month-day:focus-visible {
+  outline: 2px solid var(--gds-focus);
+  outline-offset: 1px;
+}
+
+.gds-sched-more {
+  align-self: flex-start;
+  box-sizing: border-box;
+  height: 20px;
+  margin: 0;
+  padding: 0 var(--gds-space-1);
+  border: 0;
+  border-radius: var(--gds-radius-none);
+  background: transparent;
+  color: var(--gds-ink-muted);
+  font: 500 12px/20px var(--gds-font-sans);
+  cursor: pointer;
+}
+
+.gds-sched-more:hover {
+  background: var(--gds-surface-hover);
+  color: var(--gds-ink);
+}
+
+.gds-sched-more:focus-visible {
+  outline: 2px solid var(--gds-focus);
+  outline-offset: 1px;
+}
+
+.gds-month-pop {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gds-space-3);
+}
+
+.gds-month-pop-title {
+  font-weight: 600;
+}
+
+.gds-month-pop-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gds-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .gds-sched-chip {
+    transition: none !important;
+  }
 }

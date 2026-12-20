@@ -23,7 +23,7 @@ def get(url):
 
 def main():
     base = open(ROOT + '/packages/web/base.css').read()
-    urls = re.findall(r'@import url\("(https://fonts\.googleapis\.com/[^"]+)"\);', base)
+    urls = re.findall(r"@import url\(['\"](https://fonts\.googleapis\.com/[^'\"]+)['\"]\);", base)
     assert len(urls) == 2, 'expected two Google Fonts @imports in packages/web/base.css'
     for folder in ('ibm-plex', 'material-symbols'):
         os.makedirs(f'{OUT}/{folder}', exist_ok=True)

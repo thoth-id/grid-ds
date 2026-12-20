@@ -1,2 +1,16 @@
-.gds-sched-bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--gds-space-3) var(--gds-space-4)}
-.gds-sched-title{flex:1 1 200px;min-width:0;margin:0;font-family:var(--gds-font-sans);font-size:calc(var(--gds-fs) + 2px);font-weight:600;line-height:24px}
+.gds-sched-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gds-space-3) var(--gds-space-4);
+}
+
+.gds-sched-title {
+  flex: 1 1 200px;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--gds-font-sans);
+  font-size: calc(var(--gds-fs) + 2px);
+  font-weight: 600;
+  line-height: 24px;
+}

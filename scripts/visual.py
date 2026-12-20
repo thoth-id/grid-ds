@@ -78,7 +78,7 @@ def localize_fonts(out):
     def one(m):
         sheet = open(cached(m.group(1), '.css')).read()
         return re.sub(r'url\((https://[^)]+)\)', lambda f: f'url({os.path.relpath(cached(f.group(1), ".woff2"), out)})', sheet)
-    open(out + '/bundle.css', 'w').write(re.sub(r'@import url\("(https://fonts\.googleapis\.com/[^"]+)"\);', one, css))
+    open(out + '/bundle.css', 'w').write(re.sub(r"@import url\(['\"](https://fonts\.googleapis\.com/[^'\"]+)['\"]\);", one, css))
 
 
 def prepare(tree, out):

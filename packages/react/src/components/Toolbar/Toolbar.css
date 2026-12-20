@@ -1,12 +1,55 @@
 /* @last */
-.gds-toolbar{display:inline-flex;align-items:stretch;max-width:100%}
-.gds-toolbar--v{flex-direction:column}
-.gds-toolbar>*+*{margin-left:-1px}
-.gds-toolbar--v>*+*{margin-left:0;margin-top:-1px}
-.gds-toolbar>*:hover,.gds-toolbar>*:focus-within{z-index:1}
-.gds-toolbar>.gds-sep--v{align-self:stretch;margin:4px var(--gds-space-2)}
-.gds-toolbar>.gds-sep--v+*{margin-left:0}
-.gds-toolbar--v>.gds-sep{align-self:stretch;width:auto;margin:var(--gds-space-2) 4px}
-.gds-toolbar--v>.gds-sep+*{margin-top:0}
-.gds-toolbar>.gds-link{align-self:center;margin-left:var(--gds-space-3);padding:0 2px;font-size:var(--gds-fs);white-space:nowrap}
-.gds-toolbar--v>.gds-link{margin:var(--gds-space-2) 0 0}
+.gds-toolbar {
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 100%;
+}
+
+.gds-toolbar--v {
+  flex-direction: column;
+}
+
+.gds-toolbar>*+* {
+  margin-left: -1px;
+}
+
+.gds-toolbar--v>*+* {
+  margin-left: 0;
+  margin-top: -1px;
+}
+
+.gds-toolbar>*:hover,
+.gds-toolbar>*:focus-within {
+  z-index: 1;
+}
+
+.gds-toolbar>.gds-sep--v {
+  align-self: stretch;
+  margin: 4px var(--gds-space-2);
+}
+
+.gds-toolbar>.gds-sep--v+* {
+  margin-left: 0;
+}
+
+.gds-toolbar--v>.gds-sep {
+  align-self: stretch;
+  width: auto;
+  margin: var(--gds-space-2) 4px;
+}
+
+.gds-toolbar--v>.gds-sep+* {
+  margin-top: 0;
+}
+
+.gds-toolbar>.gds-link {
+  align-self: center;
+  margin-left: var(--gds-space-3);
+  padding: 0 2px;
+  font-size: var(--gds-fs);
+  white-space: nowrap;
+}
+
+.gds-toolbar--v>.gds-link {
+  margin: var(--gds-space-2) 0 0;
+}

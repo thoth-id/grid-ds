@@ -1,32 +1,191 @@
-.gds-smx{overflow-x:auto;max-width:100%}
-.gds-smx-t{display:flex;flex-direction:column;box-sizing:border-box;border-top:1px solid var(--gds-line);border-left:1px solid var(--gds-line)}
-.gds-smx-r{display:grid;grid-template-columns:var(--gds-cols)}
-.gds-smx-c{display:flex;align-items:center;gap:var(--gds-space-2);box-sizing:border-box;min-width:0;padding:var(--gds-space-2) var(--gds-space-3);border-right:1px solid var(--gds-line);border-bottom:1px solid var(--gds-line);background:var(--gds-bg)}
-.gds-smx-head,.gds-smx-corner,.gds-smx-master .gds-smx-c{background:var(--gds-surface)}
-.gds-smx-corner{color:var(--gds-ink-muted);font:500 12px/16px var(--gds-font-sans)}
-.gds-smx-head .gds-icon{flex:none;color:var(--gds-ink-muted)}
-.gds-smx-head>.gds-btn{flex:none;margin-left:auto}
-.gds-smx-head.is-hidden{justify-content:center;padding-left:0;padding-right:0}
-.gds-smx-head.is-hidden>.gds-btn{margin-left:0}
-.gds-smx-off-col{background:var(--gds-surface)}
-.gds-smx-txt{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
-.gds-smx-lab{color:var(--gds-ink);font:500 13px/16px var(--gds-font-sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gds-smx-desc{color:var(--gds-ink-muted);font:400 12px/16px var(--gds-font-sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gds-smx-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-.gds-smx-tile{display:flex;flex:none;align-items:center;justify-content:center;width:32px;height:32px;background:var(--gds-surface-pressed);color:var(--gds-ink)}
-.gds-smx-act{flex:none;display:flex}
-.gds-smx .gds-smx-lvl{display:flex;width:100%;margin-top:2px}
-.gds-smx .gds-smx-lvl .gds-meter-c{flex:1;min-width:0}
-.gds-smx .gds-meter--h .gds-meter-ch{flex:1;width:auto}
-.gds-smx-cell{gap:var(--gds-space-3)}
-.gds-smx-ctl{display:flex;flex:1;align-items:center;min-width:0}
-.gds-smx-ctl.is-off .gds-fader-val,.gds-smx-ctl.is-off .gds-knob-val{color:var(--gds-ink-muted)}
-.gds-smx-cell .gds-fader{display:flex;flex:1;min-width:0}
-.gds-smx-cell .gds-fader--h .gds-fader-body{flex:1;min-width:0;padding:0 7px;gap:4px}
-.gds-smx-cell .gds-fader-scale{display:none}
-.gds-smx-cell .gds-fader--h .gds-fader-track,.gds-smx-cell .gds-fader--h .gds-meter-ch{width:100%}
-.gds-smx-cell .gds-fader--h .gds-meter{display:flex}
-.gds-smx-cell .gds-fader--h .gds-meter-c{flex:1}
-.gds-smx-cell .gds-fader-val{min-width:60px;text-align:right}
-.gds-smx-cell .gds-toggle{flex:none}
-.gds-smx-master .gds-smx-lab{color:var(--gds-ink)}
+.gds-smx {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.gds-smx-t {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  border-top: 1px solid var(--gds-line);
+  border-left: 1px solid var(--gds-line);
+}
+
+.gds-smx-r {
+  display: grid;
+  grid-template-columns: var(--gds-cols);
+}
+
+.gds-smx-c {
+  display: flex;
+  align-items: center;
+  gap: var(--gds-space-2);
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--gds-space-2) var(--gds-space-3);
+  border-right: 1px solid var(--gds-line);
+  border-bottom: 1px solid var(--gds-line);
+  background: var(--gds-bg);
+}
+
+.gds-smx-head,
+.gds-smx-corner,
+.gds-smx-master .gds-smx-c {
+  background: var(--gds-surface);
+}
+
+.gds-smx-corner {
+  color: var(--gds-ink-muted);
+  font: 500 12px/16px var(--gds-font-sans);
+}
+
+.gds-smx-head .gds-icon {
+  flex: none;
+  color: var(--gds-ink-muted);
+}
+
+.gds-smx-head>.gds-btn {
+  flex: none;
+  margin-left: auto;
+}
+
+.gds-smx-head.is-hidden {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.gds-smx-head.is-hidden>.gds-btn {
+  margin-left: 0;
+}
+
+.gds-smx-off-col {
+  background: var(--gds-surface);
+}
+
+.gds-smx-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.gds-smx-lab {
+  color: var(--gds-ink);
+  font: 500 13px/16px var(--gds-font-sans);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gds-smx-desc {
+  color: var(--gds-ink-muted);
+  font: 400 12px/16px var(--gds-font-sans);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gds-smx-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.gds-smx-tile {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: var(--gds-surface-pressed);
+  color: var(--gds-ink);
+}
+
+.gds-smx-act {
+  flex: none;
+  display: flex;
+}
+
+.gds-smx .gds-smx-lvl {
+  display: flex;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.gds-smx .gds-smx-lvl .gds-meter-c {
+  flex: 1;
+  min-width: 0;
+}
+
+.gds-smx .gds-meter--h .gds-meter-ch {
+  flex: 1;
+  width: auto;
+}
+
+.gds-smx-cell {
+  gap: var(--gds-space-3);
+}
+
+.gds-smx-ctl {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+}
+
+.gds-smx-ctl.is-off .gds-fader-val,
+.gds-smx-ctl.is-off .gds-knob-val {
+  color: var(--gds-ink-muted);
+}
+
+.gds-smx-cell .gds-fader {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.gds-smx-cell .gds-fader--h .gds-fader-body {
+  flex: 1;
+  min-width: 0;
+  padding: 0 7px;
+  gap: 4px;
+}
+
+.gds-smx-cell .gds-fader-scale {
+  display: none;
+}
+
+.gds-smx-cell .gds-fader--h .gds-fader-track,
+.gds-smx-cell .gds-fader--h .gds-meter-ch {
+  width: 100%;
+}
+
+.gds-smx-cell .gds-fader--h .gds-meter {
+  display: flex;
+}
+
+.gds-smx-cell .gds-fader--h .gds-meter-c {
+  flex: 1;
+}
+
+.gds-smx-cell .gds-fader-val {
+  min-width: 60px;
+  text-align: right;
+}
+
+.gds-smx-cell .gds-toggle {
+  flex: none;
+}
+
+.gds-smx-master .gds-smx-lab {
+  color: var(--gds-ink);
+}

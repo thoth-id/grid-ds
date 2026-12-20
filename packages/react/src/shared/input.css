@@ -1,4 +1,20 @@
-.gds-size-sm{--gds-h:var(--gds-control-sm);--gds-px:10px;--gds-fs:13px}
-.gds-size-lg{--gds-h:var(--gds-control-lg);--gds-px:16px}
-.is-locked .gds-input,.is-locked .gds-input:not(:focus):hover{background:var(--gds-surface)}
-.is-locked .gds-input:not(:focus):not([aria-invalid=true]),.is-locked .gds-input:not(:focus):not([aria-invalid=true]):hover{border-color:var(--gds-line)}
+.gds-size-sm {
+  --gds-h: var(--gds-control-sm);
+  --gds-px: 10px;
+  --gds-fs: 13px;
+}
+
+.gds-size-lg {
+  --gds-h: var(--gds-control-lg);
+  --gds-px: 16px;
+}
+
+.is-locked .gds-input,
+.is-locked .gds-input:not(:focus):hover {
+  background: var(--gds-surface);
+}
+
+.is-locked .gds-input:not(:focus):not([aria-invalid=true]),
+.is-locked .gds-input:not(:focus):not([aria-invalid=true]):hover {
+  border-color: var(--gds-line);
+}

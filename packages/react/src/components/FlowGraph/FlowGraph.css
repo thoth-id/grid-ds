@@ -1,43 +1,254 @@
-.gds-flow{display:flex;flex-direction:column;min-width:0;border:1px solid var(--gds-line);background:var(--gds-bg)}
-.gds-flow-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--gds-space-3);padding:var(--gds-space-3) var(--gds-space-4);border-bottom:1px solid var(--gds-line)}
-.gds-flow-headtext{min-width:0}
-.gds-flow-scroll{overflow-x:auto}
-.gds-flow-inner{position:relative;box-sizing:border-box;padding:var(--gds-space-4)}
-.gds-flow-svg{position:absolute;top:0;left:0;z-index:0;overflow:visible;pointer-events:none}
-.gds-flow-cols{position:relative;z-index:1;display:flex;justify-content:space-between;gap:40px}
-.gds-flow-col{display:flex;flex:1 1 0;flex-direction:column;min-width:0;max-width:240px}
-.gds-flow-colhead{display:flex;align-items:center;gap:var(--gds-space-2);height:24px;margin-bottom:var(--gds-space-2);color:var(--gds-ink-muted);font-size:12px;line-height:16px}
-.gds-flow-colbody{display:flex;flex:1;flex-direction:column;justify-content:center;gap:var(--gds-space-2)}
-.gds-flow-colbody.is-start{justify-content:flex-start}
-.gds-flow-node{display:flex;align-items:center;gap:var(--gds-space-2);box-sizing:border-box;width:100%;min-height:48px;margin:0;padding:var(--gds-space-2) var(--gds-space-3);border:1px solid var(--gds-line-strong);border-radius:var(--gds-radius-none);background:var(--gds-bg);color:var(--gds-ink);font:inherit;text-align:left;cursor:pointer;transition:background-color var(--gds-fast) var(--gds-ease),border-color var(--gds-fast) var(--gds-ease),opacity var(--gds-fast) var(--gds-ease)}
-.gds-flow-node:hover{background:var(--gds-surface-hover)}
-.gds-flow-node:focus-visible{outline:2px solid var(--gds-focus);outline-offset:1px}
-.gds-flow-node.is-on{border-color:var(--gds-ink);box-shadow:inset 0 0 0 1px var(--gds-ink)}
-.gds-flow-node.is-dim{opacity:.4}
-.gds-flow-nodeicon{font-size:20px;color:var(--gds-ink-muted)}
-.gds-flow-nodetext{display:flex;flex-direction:column;min-width:0}
-.gds-flow-nodetitle{overflow:hidden;font-size:13px;font-weight:500;line-height:18px;text-overflow:ellipsis;white-space:nowrap}
-.gds-flow-nodesub{overflow:hidden;color:var(--gds-ink-muted);font:400 12px/16px var(--gds-font-mono);text-overflow:ellipsis;white-space:nowrap}
-.gds-flow-tone--ink{--gds-flow-c:var(--gds-ink)}
-.gds-flow-tone--quiet{--gds-flow-c:var(--gds-ink-muted)}
-.gds-flow-tone--muted{--gds-flow-c:var(--gds-ink-subtle)}
-.gds-flow-tone--success{--gds-flow-c:var(--gds-success)}
-.gds-flow-tone--warning{--gds-flow-c:var(--gds-warning)}
-.gds-flow-tone--danger{--gds-flow-c:var(--gds-danger)}
-.gds-flow-node.gds-flow-tone--success .gds-flow-nodesub,.gds-flow-node.gds-flow-tone--warning .gds-flow-nodesub,.gds-flow-node.gds-flow-tone--danger .gds-flow-nodesub{color:var(--gds-flow-c)}
-.gds-flow-node.gds-flow-tone--muted .gds-flow-nodetitle{color:var(--gds-ink-muted)}
-.gds-flow-edgeg{transition:opacity var(--gds-fast) var(--gds-ease)}
-.gds-flow-edgeg.is-dim{opacity:.15}
-.gds-flow-edge{fill:none;stroke:var(--gds-flow-c);stroke-width:1.5}
-.gds-flow-edge--dashed{stroke-dasharray:6 4}
-.gds-flow-edge--dotted{stroke-dasharray:2 3}
-.gds-flow-edge--dashdot{stroke-dasharray:8 3 2 3}
-.gds-flow-flow{fill:none;stroke:var(--gds-flow-c);stroke-width:3.5;stroke-dasharray:2 18;opacity:.5;animation:gds-flow-dash 1.2s linear infinite}
-@keyframes gds-flow-dash{to{stroke-dashoffset:-20}}
-.gds-flow-legend{display:flex;flex-wrap:wrap;gap:var(--gds-space-2) var(--gds-space-6);margin:0;padding:var(--gds-space-3) var(--gds-space-4);border-top:1px solid var(--gds-line);list-style:none;color:var(--gds-ink-muted);font-size:12px;line-height:16px}
-.gds-flow-legenditem{display:flex;align-items:center;gap:var(--gds-space-2)}
-.gds-flow-legenditem svg{flex:none}
-@media (prefers-reduced-motion:reduce){
-.gds-flow-node,.gds-flow-edgeg{transition:none}
-.gds-flow-flow{display:none;animation:none}
+.gds-flow {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--gds-line);
+  background: var(--gds-bg);
+}
+
+.gds-flow-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--gds-space-3);
+  padding: var(--gds-space-3) var(--gds-space-4);
+  border-bottom: 1px solid var(--gds-line);
+}
+
+.gds-flow-headtext {
+  min-width: 0;
+}
+
+.gds-flow-scroll {
+  overflow-x: auto;
+}
+
+.gds-flow-inner {
+  position: relative;
+  box-sizing: border-box;
+  padding: var(--gds-space-4);
+}
+
+.gds-flow-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.gds-flow-cols {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: 40px;
+}
+
+.gds-flow-col {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 240px;
+}
+
+.gds-flow-colhead {
+  display: flex;
+  align-items: center;
+  gap: var(--gds-space-2);
+  height: 24px;
+  margin-bottom: var(--gds-space-2);
+  color: var(--gds-ink-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.gds-flow-colbody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--gds-space-2);
+}
+
+.gds-flow-colbody.is-start {
+  justify-content: flex-start;
+}
+
+.gds-flow-node {
+  display: flex;
+  align-items: center;
+  gap: var(--gds-space-2);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: var(--gds-space-2) var(--gds-space-3);
+  border: 1px solid var(--gds-line-strong);
+  border-radius: var(--gds-radius-none);
+  background: var(--gds-bg);
+  color: var(--gds-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--gds-fast) var(--gds-ease), border-color var(--gds-fast) var(--gds-ease), opacity var(--gds-fast) var(--gds-ease);
+}
+
+.gds-flow-node:hover {
+  background: var(--gds-surface-hover);
+}
+
+.gds-flow-node:focus-visible {
+  outline: 2px solid var(--gds-focus);
+  outline-offset: 1px;
+}
+
+.gds-flow-node.is-on {
+  border-color: var(--gds-ink);
+  box-shadow: inset 0 0 0 1px var(--gds-ink);
+}
+
+.gds-flow-node.is-dim {
+  opacity: 0.4;
+}
+
+.gds-flow-nodeicon {
+  font-size: 20px;
+  color: var(--gds-ink-muted);
+}
+
+.gds-flow-nodetext {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.gds-flow-nodetitle {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gds-flow-nodesub {
+  overflow: hidden;
+  color: var(--gds-ink-muted);
+  font: 400 12px/16px var(--gds-font-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gds-flow-tone--ink {
+  --gds-flow-c: var(--gds-ink);
+}
+
+.gds-flow-tone--quiet {
+  --gds-flow-c: var(--gds-ink-muted);
+}
+
+.gds-flow-tone--muted {
+  --gds-flow-c: var(--gds-ink-subtle);
+}
+
+.gds-flow-tone--success {
+  --gds-flow-c: var(--gds-success);
+}
+
+.gds-flow-tone--warning {
+  --gds-flow-c: var(--gds-warning);
+}
+
+.gds-flow-tone--danger {
+  --gds-flow-c: var(--gds-danger);
+}
+
+.gds-flow-node.gds-flow-tone--success .gds-flow-nodesub,
+.gds-flow-node.gds-flow-tone--warning .gds-flow-nodesub,
+.gds-flow-node.gds-flow-tone--danger .gds-flow-nodesub {
+  color: var(--gds-flow-c);
+}
+
+.gds-flow-node.gds-flow-tone--muted .gds-flow-nodetitle {
+  color: var(--gds-ink-muted);
+}
+
+.gds-flow-edgeg {
+  transition: opacity var(--gds-fast) var(--gds-ease);
+}
+
+.gds-flow-edgeg.is-dim {
+  opacity: 0.15;
+}
+
+.gds-flow-edge {
+  fill: none;
+  stroke: var(--gds-flow-c);
+  stroke-width: 1.5;
+}
+
+.gds-flow-edge--dashed {
+  stroke-dasharray: 6 4;
+}
+
+.gds-flow-edge--dotted {
+  stroke-dasharray: 2 3;
+}
+
+.gds-flow-edge--dashdot {
+  stroke-dasharray: 8 3 2 3;
+}
+
+.gds-flow-flow {
+  fill: none;
+  stroke: var(--gds-flow-c);
+  stroke-width: 3.5;
+  stroke-dasharray: 2 18;
+  opacity: 0.5;
+  animation: gds-flow-dash 1.2s linear infinite;
+}
+
+@keyframes gds-flow-dash {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+.gds-flow-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gds-space-2) var(--gds-space-6);
+  margin: 0;
+  padding: var(--gds-space-3) var(--gds-space-4);
+  border-top: 1px solid var(--gds-line);
+  list-style: none;
+  color: var(--gds-ink-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.gds-flow-legenditem {
+  display: flex;
+  align-items: center;
+  gap: var(--gds-space-2);
+}
+
+.gds-flow-legenditem svg {
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .gds-flow-node,
+  .gds-flow-edgeg {
+    transition: none;
+  }
+
+  .gds-flow-flow {
+    display: none;
+    animation: none;
+  }
 }

@@ -1,1 +1,8 @@
-.gds-textarea{display:block;height:auto;min-height:88px;padding:8px var(--gds-px);line-height:20px;resize:vertical}
+.gds-textarea {
+  display: block;
+  height: auto;
+  min-height: 88px;
+  padding: 8px var(--gds-px);
+  line-height: 20px;
+  resize: vertical;
+}

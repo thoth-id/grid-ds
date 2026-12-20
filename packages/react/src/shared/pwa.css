@@ -1,11 +1,70 @@
-.gds-pwa{display:flex;align-items:flex-start;gap:var(--gds-space-3);box-sizing:border-box;width:100%;padding:var(--gds-space-4);border:1px solid var(--gds-line);background:var(--gds-surface);color:var(--gds-ink);font-size:var(--gds-fs);line-height:var(--gds-lh)}
-.gds-pwa.is-sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;width:auto;border-width:1px 0 0;padding-bottom:calc(var(--gds-space-4) + env(safe-area-inset-bottom,0px));box-shadow:var(--gds-shadow-pop)}
-.gds-pwa-icon{flex:none;color:var(--gds-ink-muted)}
-.gds-pwa-text{flex:1;min-width:0}
-.gds-pwa-title{display:block;font-weight:600}
-.gds-pwa-body{margin-top:var(--gds-space-1);color:var(--gds-ink-muted)}
-.gds-pwa-action{margin-top:var(--gds-space-3)}
-.gds-pwa-steps{margin:0;padding-left:0}
-.gds-pwa-steps li+li{margin-top:var(--gds-space-1)}
-.gds-pwa-inline{display:inline-block;font-size:16px;vertical-align:-3px;color:var(--gds-ink)}
-.gds-pwa-error{margin-top:var(--gds-space-2);color:var(--gds-danger)}
+.gds-pwa {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gds-space-3);
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--gds-space-4);
+  border: 1px solid var(--gds-line);
+  background: var(--gds-surface);
+  color: var(--gds-ink);
+  font-size: var(--gds-fs);
+  line-height: var(--gds-lh);
+}
+
+.gds-pwa.is-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  width: auto;
+  border-width: 1px 0 0;
+  padding-bottom: calc(var(--gds-space-4) + env(safe-area-inset-bottom, 0px));
+  box-shadow: var(--gds-shadow-pop);
+}
+
+.gds-pwa-icon {
+  flex: none;
+  color: var(--gds-ink-muted);
+}
+
+.gds-pwa-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.gds-pwa-title {
+  display: block;
+  font-weight: 600;
+}
+
+.gds-pwa-body {
+  margin-top: var(--gds-space-1);
+  color: var(--gds-ink-muted);
+}
+
+.gds-pwa-action {
+  margin-top: var(--gds-space-3);
+}
+
+.gds-pwa-steps {
+  margin: 0;
+  padding-left: 0;
+}
+
+.gds-pwa-steps li+li {
+  margin-top: var(--gds-space-1);
+}
+
+.gds-pwa-inline {
+  display: inline-block;
+  font-size: 16px;
+  vertical-align: -3px;
+  color: var(--gds-ink);
+}
+
+.gds-pwa-error {
+  margin-top: var(--gds-space-2);
+  color: var(--gds-danger);
+}

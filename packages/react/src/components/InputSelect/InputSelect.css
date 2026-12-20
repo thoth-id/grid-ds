@@ -1,5 +1,28 @@
-.gds-native{position:relative}
-.gds-affix>.gds-native{flex:1;min-width:0}
-.gds-native-select{padding-right:calc(var(--gds-px) + 24px);cursor:pointer}
-.gds-native-icon{position:absolute;top:50%;right:var(--gds-px);z-index:2;color:var(--gds-ink-muted);transform:translateY(-50%);pointer-events:none}
-.is-locked .gds-native-select,.is-locked .gds-trigger{cursor:default}
+.gds-native {
+  position: relative;
+}
+
+.gds-affix>.gds-native {
+  flex: 1;
+  min-width: 0;
+}
+
+.gds-native-select {
+  padding-right: calc(var(--gds-px) + 24px);
+  cursor: pointer;
+}
+
+.gds-native-icon {
+  position: absolute;
+  top: 50%;
+  right: var(--gds-px);
+  z-index: 2;
+  color: var(--gds-ink-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.is-locked .gds-native-select,
+.is-locked .gds-trigger {
+  cursor: default;
+}

@@ -2,7 +2,7 @@ use super::ActionTone;
 use super::icon::Icon;
 use super::typography::Shortcut;
 use crate::icon_name::IconName;
-use crate::shared::floating;
+use crate::shared::{dismissable, floating};
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
@@ -152,7 +152,7 @@ pub(crate) struct MenuPanel {
     shortcut_gap: Pixels,
     on_dismiss: Select,
     on_outside: Option<Select>,
-    close_on_blur: bool,
+    on_blur: Option<Select>,
 }
 
 impl MenuPanel {
@@ -172,7 +172,7 @@ impl MenuPanel {
             shortcut_gap: px(0.0),
             on_dismiss: Rc::new(on_dismiss),
             on_outside: None,
-            close_on_blur: false,
+            on_blur: None,
         }
     }
 
@@ -193,10 +193,9 @@ impl MenuPanel {
         self
     }
 
-    /// Runs `on_dismiss` when the focus leaves the panel for another element, without taking the
-    /// focus back.
-    pub fn close_on_blur(mut self) -> Self {
-        self.close_on_blur = true;
+    /// Runs when the focus leaves the panel for another element. It must not take the focus back.
+    pub fn on_blur(mut self, handler: impl Fn(&mut Window, &mut App) + 'static) -> Self {
+        self.on_blur = Some(Rc::new(handler));
         self
     }
 
@@ -258,8 +257,7 @@ impl RenderOnce for MenuPanel {
         let shows_focus = self.focus.contains_focused(window, cx) && crate::shared::keyboard_focus(window, cx);
         let on_dismiss = self.on_dismiss.clone();
 
-        if self.close_on_blur {
-            let blur = self.on_dismiss.clone();
+        if let Some(blur) = self.on_blur.clone() {
             let focus = self.focus.clone();
 
             window.use_keyed_state((self.id.clone(), "blur"), cx, |window, cx| {
@@ -361,7 +359,12 @@ impl RenderOnce for MenuPanel {
         let items = self.items.clone();
         let key_nav = nav.clone();
 
-        floating(cx)
+        let panel = match self.on_outside.clone() {
+            Some(outside) => dismissable(cx, move |window, cx| outside(window, cx)),
+            None => floating(cx),
+        };
+
+        panel
             .id(self.id.clone())
             .role(Role::Menu)
             .when_some(self.label.clone(), |panel, label| panel.aria_label(label))
@@ -369,9 +372,6 @@ impl RenderOnce for MenuPanel {
             .flex()
             .flex_col()
             .min_w(self.min_width)
-            .when_some(self.on_outside, |panel, handler| {
-                panel.on_mouse_down_out(move |_, window, cx| handler(window, cx))
-            })
             .text_size(density.text_size())
             .on_key_down(move |event, window, cx| {
                 let keystroke = &event.keystroke;

@@ -1,10 +1,12 @@
 import type { IconName } from '../../../web/src/icons'
 import { IconButton } from '../components/IconButton/IconButton'
-import { useDismiss, useIsoLayoutEffect, useOpen } from './hooks'
+import { useAnchor } from './anchor'
+import type { Anchor } from './anchor'
+import { useIsoLayoutEffect } from './hooks'
 import { Icon } from './icon'
 import { inputAddon, inputAttrs, inputCall, inputChain, inputRef, inputWrap } from './input'
 import type { InputAffixProps, InputHost } from './input'
-import { React, h, useEffect, useRef } from './react'
+import { React, h, useRef } from './react'
 import type {
   ButtonHTMLAttributes,
   ForwardedRef,
@@ -29,6 +31,8 @@ export interface PickerState {
   close: () => void
   frozen: boolean
   open: boolean
+  /** Spread on the box that holds the trigger and the popover. */
+  props: Anchor['props']
   setRef: (element: HTMLButtonElement | null) => void
   show: () => void
   shut: () => void
@@ -52,48 +56,24 @@ function pickerState(
   onShut?: () => void
 ): PickerState {
   const isFrozen = Boolean(props.locked || props.disabled)
-  const [isOpenRaw, setOpen, resetOpen] = useOpen({
-    defaultOpen: Boolean(props.defaultOpen) && !isFrozen,
+  const anchor = useAnchor({
+    defaultOpen: props.defaultOpen,
+    frozen: isFrozen,
     open: props.open,
     onClose: props.onClose,
     onOpen: props.onOpen
   })
-  const wrapRef = useRef<HTMLDivElement>(null)
-  const buttonRef = useRef<HTMLButtonElement>(null)
-  const userRef = useRef(false)
-  const setRef = inputRef(ref, buttonRef)
-  const isOpen = isOpenRaw && !isFrozen
+  const setRef = inputRef(ref, anchor.trigger)
+  const isOpen = anchor.open
   const seenRef = useRef(isOpen)
 
-  function shut(): void {
-    setOpen(false)
-  }
-
-  function show(): void {
-    if (isFrozen) {
-      return
-    }
-
-    userRef.current = true
-
-    setOpen(true)
+  function toggle(): void {
+    anchor.toggle()
   }
 
   function close(): void {
-    shut()
-
-    buttonRef.current?.focus()
+    anchor.close()
   }
-
-  function toggle(): void {
-    if (isOpen) {
-      shut()
-    } else {
-      show()
-    }
-  }
-
-  useDismiss(wrapRef, isOpen, shut)
 
   useIsoLayoutEffect(() => {
     if (isOpen === seenRef.current) {
@@ -105,28 +85,23 @@ function pickerState(
     if (isOpen) {
       onShow?.()
     } else {
-      userRef.current = false
+      anchor.user.current = false
       onShut?.()
     }
   }, [isOpen])
 
-  useEffect(() => {
-    if (isFrozen && isOpenRaw) {
-      resetOpen(false)
-    }
-  }, [isFrozen])
-
   return {
-    btn: buttonRef,
+    btn: anchor.trigger,
     close,
     frozen: isFrozen,
     open: isOpen,
+    props: anchor.props,
     setRef,
-    show,
-    shut,
+    show: anchor.show,
+    shut: anchor.hide,
     toggle,
-    user: userRef,
-    wrap: wrapRef
+    user: anchor.user,
+    wrap: anchor.wrap
   }
 }
 
@@ -216,18 +191,10 @@ function pickerShell(
   const prefix = props.prefix ? inputAddon(props.prefix) : null
   const suffix = props.suffix ? inputAddon(props.suffix) : null
 
-  function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
-    if (event.key === 'Escape' && state.open) {
-      event.preventDefault()
-      event.stopPropagation()
-      state.close()
-    }
-  }
-
   const box = h('div', {
+    ...state.props,
     ref: state.wrap,
-    className: 'gds-pop-wrap',
-    onKeyDown
+    className: 'gds-pop-wrap'
   },
     trigger,
     pop

@@ -444,7 +444,6 @@ impl RenderOnce for InputTime {
                     };
 
                     match key {
-                        "escape" => keys_layer.set(false, window, cx),
                         "enter" | "space" if column == 0 => pick_hour(current[0], window, cx),
                         "enter" | "space" => pick_minute(current[1], window, cx),
                         "tab" => {

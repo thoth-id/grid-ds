@@ -262,7 +262,6 @@ pub struct Calendar {
     language: Option<Language>,
     max: Option<Date>,
     min: Option<Date>,
-    on_escape: Option<Handler>,
     on_value_change: Option<SelectHandler>,
     today: Option<Date>,
     value: Option<Date>,
@@ -278,7 +277,6 @@ impl Calendar {
             language: None,
             max: None,
             min: None,
-            on_escape: None,
             on_value_change: None,
             today: None,
             value: None,
@@ -312,11 +310,6 @@ impl Calendar {
     /// Days before it cannot be picked.
     pub fn min(mut self, min: Date) -> Self {
         self.min = Some(min);
-        self
-    }
-
-    pub(crate) fn on_escape(mut self, handler: Handler) -> Self {
-        self.on_escape = Some(handler);
         self
     }
 
@@ -429,7 +422,6 @@ impl RenderOnce for Calendar {
                 )
             })
             .collect::<Vec<_>>();
-        let on_escape = self.on_escape.clone();
         let key_state = state.clone();
 
         div()
@@ -452,13 +444,6 @@ impl RenderOnce for Calendar {
                 let current = key_state.read(cx).focus;
 
                 match key {
-                    "escape" => {
-                        let Some(on_escape) = &on_escape else {
-                            return;
-                        };
-
-                        on_escape(window, cx);
-                    }
                     "enter" | "space" => pick(current, window, cx),
                     _ => {
                         let Some(target) = calendar_target(key, current, week_start) else {

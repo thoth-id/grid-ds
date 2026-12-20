@@ -62,13 +62,19 @@ pub(crate) fn anchorage(id: &ElementId, window: &mut Window, cx: &mut App) -> An
 /// outside it and outside the field.
 pub(crate) fn panel_box(anchorage: &Anchorage, layer: &Layer, cx: &App) -> Div {
     let field = anchorage.clone();
-    let layer = layer.clone();
+    let outside = layer.clone();
+    let keys = layer.clone();
 
     floating(cx)
         .min_w(anchorage.get().size.width)
         .on_mouse_down_out(move |event, window, cx| {
             if !field.get().contains(&event.position) {
-                layer.set(false, window, cx);
+                outside.set(false, window, cx);
+            }
+        })
+        .on_key_down(move |event, window, cx| {
+            if keys.escape(&event.keystroke.key, None, window, cx) {
+                cx.stop_propagation();
             }
         })
 }
@@ -200,13 +206,7 @@ impl Picker {
         let content = panel.filter(|_| !frozen);
 
         if let Some(Panel { focus: Some(inside), start, .. }) = &content {
-            layer.track_content(inside, cx);
-            layer.focus_into(start.as_ref().unwrap_or(inside), window, cx);
-            window.use_keyed_state((id.clone(), "focus-out"), cx, |window, cx| {
-                let layer = layer.clone();
-
-                window.on_focus_out(inside, cx, move |_, window, cx| layer.set(false, window, cx))
-            });
+            layer.attach(&id, inside, start.as_ref(), window, cx);
         }
 
         let surround = {

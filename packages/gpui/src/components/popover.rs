@@ -1,5 +1,4 @@
 use super::open::{OpenProps, open_api};
-use crate::shared::dismissable;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
@@ -101,8 +100,7 @@ impl RenderOnce for Popover {
                 let key = event.keystroke.key.as_str();
                 let from_content = keys_focus.contains_focused(window, cx);
 
-                if key == "escape" && keys.is_open(cx) {
-                    keys.set(false, window, cx);
+                if keys.escape(key, None, window, cx) {
                     cx.stop_propagation();
                 } else if matches!(key, "enter" | "space") && !from_content {
                     keys.toggle(window, cx);
@@ -113,18 +111,11 @@ impl RenderOnce for Popover {
             return popup;
         }
 
-        layer.track_content(&focus, cx);
-        layer.focus_into(&focus, window, cx);
-        window.use_keyed_state((self.id.clone(), "focus-out"), cx, |window, cx| {
-            let layer = layer.clone();
-
-            window.on_focus_out(&focus, cx, move |_, window, cx| layer.set(false, window, cx))
-        });
-
-        let outside = layer.clone();
+        layer.attach(&self.id, &focus, None, window, cx);
 
         popup.content(
-            dismissable(cx, move |window, cx| outside.set(false, window, cx))
+            layer
+                .panel(cx)
                 .id((self.id, "panel"))
                 .role(Role::Dialog)
                 .when_some(self.label, |panel, label| panel.aria_label(label))

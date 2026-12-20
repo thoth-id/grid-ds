@@ -37,6 +37,14 @@ function useMediaQuery(query: string): boolean {
   return isMatch
 }
 
+// True when the target is in a modal layer that does not hold `ref`: a dialog opened from the layer,
+// which has its own dismissal. It is not outside.
+function isInOtherModal(target: Node, ref: { current: Node | null }): boolean {
+  const modal = target instanceof Element ? target.closest('[aria-modal="true"]') : target.parentElement?.closest('[aria-modal="true"]')
+
+  return Boolean(modal && ref.current && !modal.contains(ref.current))
+}
+
 function useDismiss(
   ref: { current: Node | null },
   isOpen: boolean,
@@ -54,7 +62,7 @@ function useDismiss(
         return
       }
 
-      if (!ref.current.contains(target)) {
+      if (!ref.current.contains(target) && !isInOtherModal(target, ref)) {
         dismiss()
       }
     }
@@ -85,7 +93,7 @@ function useDismissOnFocusOut(
         return
       }
 
-      if (!ref.current.contains(target)) {
+      if (!ref.current.contains(target) && !isInOtherModal(target, ref)) {
         dismiss()
       }
     }

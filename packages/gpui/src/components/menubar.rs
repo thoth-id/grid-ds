@@ -331,6 +331,7 @@ impl RenderOnce for Menubar {
                     let focus = panels[index].clone();
                     let close = bar.clone();
                     let outside = bar.clone();
+                    let blur = bar.clone();
 
                     if bar.state.read(cx).focus_pending {
                         let target = focus.clone();
@@ -350,6 +351,11 @@ impl RenderOnce for Menubar {
                         .start(start)
                         .min_width(px(232.0))
                         .shortcut_gap(tokens::SPACE_6)
+                        .on_blur(move |window, cx| {
+                            if blur.open_index(cx) == Some(index) {
+                                blur.set_open(None, Start::None, window, cx);
+                            }
+                        })
                         .on_outside(move |window, cx| {
                             let outside = outside.clone();
 

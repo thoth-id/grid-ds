@@ -3946,13 +3946,18 @@ function useMediaQuery(query) {
 	}, [query]);
 	return isMatch;
 }
+function isInOtherModal(target, ref) {
+	var _target$parentElement;
+	const modal = target instanceof Element ? target.closest("[aria-modal=\"true\"]") : (_target$parentElement = target.parentElement) === null || _target$parentElement === void 0 ? void 0 : _target$parentElement.closest("[aria-modal=\"true\"]");
+	return Boolean(modal && ref.current && !modal.contains(ref.current));
+}
 function useDismiss(ref, isOpen, dismiss) {
 	useEffect(() => {
 		if (!isOpen) return;
 		function onPointerDown(event) {
 			const { target } = event;
 			if (!ref.current || !(target instanceof Node)) return;
-			if (!ref.current.contains(target)) dismiss();
+			if (!ref.current.contains(target) && !isInOtherModal(target, ref)) dismiss();
 		}
 		document.addEventListener("pointerdown", onPointerDown);
 		return () => {
@@ -3967,7 +3972,7 @@ function useDismissOnFocusOut(ref, isOpen, dismiss) {
 		function onFocusIn(event) {
 			const { target } = event;
 			if (!ref.current || !(target instanceof Node)) return;
-			if (!ref.current.contains(target)) dismiss();
+			if (!ref.current.contains(target) && !isInOtherModal(target, ref)) dismiss();
 		}
 		document.addEventListener("focusin", onFocusIn);
 		return () => {
@@ -9268,6 +9273,110 @@ function CommandDialogField(props, ref) {
 }
 const CommandDialog = React.forwardRef(CommandDialogField);
 const CommandExport = Object.assign(Command, { Empty: CommandEmpty });
+// packages/react/src/shared/anchor.ts
+function useDismissal(ref, isActive, dismiss, hasFocusOut = true) {
+	useDismiss(ref, isActive, dismiss);
+	useDismissOnFocusOut(ref, isActive && hasFocusOut, dismiss);
+}
+function useAnchor(options) {
+	const { active = true, closeOnBlur = false, focusOut = true, frozen = false, handle, getTrigger: getTriggerProp, panel, restoreFocus = true } = options;
+	const [isOpenRaw, setOpen, resetOpen] = useOpen({
+		defaultOpen: Boolean(options.defaultOpen) && !frozen,
+		open: options.open,
+		onClose: options.onClose,
+		onOpen: options.onOpen
+	});
+	const isOpen = isOpenRaw && !frozen;
+	const wrapRef = useRef(null);
+	const triggerRef = useRef(null);
+	const userRef = useRef(false);
+	const startedOpenRef = useRef(isOpen);
+	const focus = useFocusWithin();
+	function getTrigger() {
+		return getTriggerProp ? getTriggerProp() : triggerRef.current;
+	}
+	function hide() {
+		setOpen(false);
+	}
+	function show() {
+		if (frozen) return;
+		userRef.current = true;
+		setOpen(true);
+	}
+	function toggle() {
+		if (isOpen) hide();
+		else show();
+	}
+	function close(restore = true) {
+		hide();
+		if (restore && restoreFocus) {
+			var _getTrigger;
+			(_getTrigger = getTrigger()) === null || _getTrigger === void 0 || _getTrigger.focus({ preventScroll: true });
+		}
+	}
+	function dismiss() {
+		focus.within.current = false;
+		hide();
+	}
+	useOpenHandle(handle !== null && handle !== void 0 ? handle : null, (next) => {
+		if (next) show();
+		else hide();
+	});
+	useDismissal(wrapRef, isOpen && active, dismiss, focusOut);
+	useEffect(() => {
+		if (frozen && isOpenRaw) resetOpen(false);
+	}, [frozen]);
+	useEffect(() => {
+		var _wrapRef$current;
+		if (isOpen) {
+			const target = panel === null || panel === void 0 ? void 0 : panel.current;
+			if (!startedOpenRef.current && target) (target.querySelector(OVERLAY_FOCUSABLE) || target).focus({ preventScroll: true });
+			return;
+		}
+		startedOpenRef.current = false;
+		userRef.current = false;
+		const current = document.activeElement;
+		const isFocusLost = !current || current === document.body || Boolean((_wrapRef$current = wrapRef.current) === null || _wrapRef$current === void 0 ? void 0 : _wrapRef$current.contains(current));
+		if (restoreFocus && focus.within.current && isFocusLost) {
+			var _getTrigger2;
+			(_getTrigger2 = getTrigger()) === null || _getTrigger2 === void 0 || _getTrigger2.focus({ preventScroll: true });
+		}
+	}, [isOpen]);
+	function onBlur(event) {
+		focus.props.onBlur(event);
+		const next = event.relatedTarget;
+		const isInside = next instanceof Node && event.currentTarget.contains(next);
+		if (next !== null || isInside) return;
+		const { target } = event;
+		if (target instanceof Node && target.isConnected) {
+			focus.within.current = false;
+			if (closeOnBlur) hide();
+		}
+	}
+	function onKeyDown(event) {
+		if (event.key !== "Escape" || event.defaultPrevented || event.isPropagationStopped() || !isOpen || !active) return;
+		event.preventDefault();
+		event.stopPropagation();
+		close();
+	}
+	return {
+		close,
+		hide,
+		open: isOpen,
+		props: {
+			onBlur,
+			onFocus: focus.props.onFocus,
+			onKeyDown
+		},
+		resetOpen,
+		setOpen,
+		show,
+		toggle,
+		trigger: triggerRef,
+		user: userRef,
+		wrap: wrapRef
+	};
+}
 // packages/react/src/components/ContextMenu/ContextMenu.ts
 function ContextMenu(props) {
 	var _position$isUser;
@@ -9278,8 +9387,7 @@ function ContextMenu(props) {
 	function onClose() {
 		setPosition(null);
 	}
-	useDismiss(anchorRef, position !== null, onClose);
-	useDismissOnFocusOut(anchorRef, position !== null, onClose);
+	useDismissal(anchorRef, position !== null, onClose);
 	function onContextMenu(event) {
 		event.preventDefault();
 		if (!areaRef.current) return;
@@ -9512,72 +9620,40 @@ function DropdownMenuField(props, ref) {
 	const { align, "aria-label": ariaLabel, defaultOpen, icon, items, label, open, size: sizeProp, tone, variant: variantProp, onClose: onCloseProp, onOpen } = props;
 	const size = sizeProp || "md";
 	const variant = variantProp || "secondary";
-	const [isOpen, setIsOpen] = useOpen({
+	const anchor = useAnchor({
 		defaultOpen,
+		handle: ref,
 		open,
 		onClose: onCloseProp,
 		onOpen
 	});
-	const wrapRef = useRef(null);
-	const buttonRef = useRef(null);
-	const isUserOpenRef = useRef(false);
-	const focus = useFocusWithin();
-	function setOpen(next) {
-		if (next) show();
-		else setIsOpen(false);
-	}
-	useOpenHandle(ref, setOpen);
-	function onDismiss() {
-		setIsOpen(false);
-	}
-	useEffect(() => {
-		if (isOpen) return;
-		isUserOpenRef.current = false;
-		if (focus.within.current) {
-			var _buttonRef$current;
-			(_buttonRef$current = buttonRef.current) === null || _buttonRef$current === void 0 || _buttonRef$current.focus();
-		}
-	}, [isOpen]);
-	useDismiss(wrapRef, isOpen, onDismiss);
-	useDismissOnFocusOut(wrapRef, isOpen, onDismiss);
-	function close(shouldRefocus) {
-		setIsOpen(false);
-		if (shouldRefocus && buttonRef.current) buttonRef.current.focus();
-	}
-	function show() {
-		isUserOpenRef.current = true;
-		setIsOpen(true);
-	}
-	function onClick() {
-		if (isOpen) setIsOpen(false);
-		else show();
-	}
+	const isOpen = anchor.open;
 	function onKeyDown(event) {
 		const isOpenKey = DROPDOWN_MENU_OPEN_KEYS.includes(event.key);
 		if (!isOpen && isOpenKey) {
 			event.preventDefault();
-			show();
+			anchor.show();
 		}
 	}
 	return h("div", {
-		...focus.props,
-		ref: wrapRef,
+		...anchor.props,
+		ref: anchor.wrap,
 		className: "gds-pop-wrap gds-inline"
 	}, h("button", {
-		ref: buttonRef,
+		ref: anchor.trigger,
 		"aria-expanded": isOpen,
 		"aria-haspopup": "menu",
 		"aria-label": label ? void 0 : ariaLabel,
 		className: cx("gds-btn", `gds-btn--${variant}`, `gds-btn--${size}`, tone === "danger" && "gds-btn--danger", !label && "gds-btn--icon"),
 		type: "button",
-		onClick,
+		onClick: anchor.toggle,
 		onKeyDown
 	}, icon && h(Icon, { name: icon }), label, label && h(Icon, { name: "caret" })), isOpen && h(Menu, {
-		autoFocus: isUserOpenRef.current,
+		autoFocus: anchor.user.current,
 		className: align === "end" ? "is-end" : "",
 		items,
 		label: label || ariaLabel,
-		onClose: close
+		onClose: anchor.close
 	}));
 }
 const DropdownMenu = React.forwardRef(DropdownMenuField);
@@ -10672,59 +10748,43 @@ function colorNorm(value, fallback) {
 // packages/react/src/shared/pickers.ts
 function pickerState(props, ref, onShow, onShut) {
 	const isFrozen = Boolean(props.locked || props.disabled);
-	const [isOpenRaw, setOpen, resetOpen] = useOpen({
-		defaultOpen: Boolean(props.defaultOpen) && !isFrozen,
+	const anchor = useAnchor({
+		defaultOpen: props.defaultOpen,
+		frozen: isFrozen,
 		open: props.open,
 		onClose: props.onClose,
 		onOpen: props.onOpen
 	});
-	const wrapRef = useRef(null);
-	const buttonRef = useRef(null);
-	const userRef = useRef(false);
-	const setRef = inputRef(ref, buttonRef);
-	const isOpen = isOpenRaw && !isFrozen;
+	const setRef = inputRef(ref, anchor.trigger);
+	const isOpen = anchor.open;
 	const seenRef = useRef(isOpen);
-	function shut() {
-		setOpen(false);
-	}
-	function show() {
-		if (isFrozen) return;
-		userRef.current = true;
-		setOpen(true);
+	function toggle() {
+		anchor.toggle();
 	}
 	function close() {
-		var _buttonRef$current;
-		shut();
-		(_buttonRef$current = buttonRef.current) === null || _buttonRef$current === void 0 || _buttonRef$current.focus();
+		anchor.close();
 	}
-	function toggle() {
-		if (isOpen) shut();
-		else show();
-	}
-	useDismiss(wrapRef, isOpen, shut);
 	useIsoLayoutEffect(() => {
 		if (isOpen === seenRef.current) return;
 		seenRef.current = isOpen;
 		if (isOpen) onShow === null || onShow === void 0 || onShow();
 		else {
-			userRef.current = false;
+			anchor.user.current = false;
 			onShut === null || onShut === void 0 || onShut();
 		}
 	}, [isOpen]);
-	useEffect(() => {
-		if (isFrozen && isOpenRaw) resetOpen(false);
-	}, [isFrozen]);
 	return {
-		btn: buttonRef,
+		btn: anchor.trigger,
 		close,
 		frozen: isFrozen,
 		open: isOpen,
+		props: anchor.props,
 		setRef,
-		show,
-		shut,
+		show: anchor.show,
+		shut: anchor.hide,
 		toggle,
-		user: userRef,
-		wrap: wrapRef
+		user: anchor.user,
+		wrap: anchor.wrap
 	};
 }
 function pickerAttrs(props, id) {
@@ -10774,17 +10834,10 @@ function pickerTrigger(props, id, state, body, icon, clear) {
 function pickerShell(props, id, state, trigger, pop, trail, hidden) {
 	const prefix = props.prefix ? inputAddon(props.prefix) : null;
 	const suffix = props.suffix ? inputAddon(props.suffix) : null;
-	function onKeyDown(event) {
-		if (event.key === "Escape" && state.open) {
-			event.preventDefault();
-			event.stopPropagation();
-			state.close();
-		}
-	}
 	const box = h("div", {
+		...state.props,
 		ref: state.wrap,
-		className: "gds-pop-wrap",
-		onKeyDown
+		className: "gds-pop-wrap"
 	}, trigger, pop);
 	const affix = h("div", { className: "gds-affix" }, prefix, box, suffix, trail);
 	return inputWrap(props, id, h(React.Fragment, null, affix, hidden));
@@ -11018,25 +11071,27 @@ function InputComboboxField(props, ref) {
 	const selected = options.find((option) => option.value === value);
 	const selectedLabel = selected ? selected.label : null;
 	const [query, setQuery] = useState((_ref = defaultQuery !== null && defaultQuery !== void 0 ? defaultQuery : selectedLabel) !== null && _ref !== void 0 ? _ref : "");
-	const [isOpen, setIsOpen, resetOpen] = useOpen({
+	const isFrozen = locked || disabled;
+	const anchor = useAnchor({
+		closeOnBlur: true,
 		defaultOpen,
+		frozen: isFrozen,
+		getTrigger: getInput,
 		open,
 		onClose,
 		onOpen
 	});
+	const isOpen = anchor.open;
 	const [active, setActive] = useState(0);
-	const wrapRef = useRef(null);
 	const listRef = useRef(null);
 	const previousRef = useRef(value);
-	const isFrozen = locked || disabled;
-	const isShown = isOpen && !isFrozen;
 	const search = norm(query.trim());
 	const shown = getInputComboboxShown(options, search, Boolean(selected && query === selected.label));
-	const hasActive = isShown && Boolean(shown[active]);
-	useDismiss(wrapRef, isShown, () => setIsOpen(false));
-	useEffect(() => {
-		if (isFrozen && isOpen) resetOpen(false);
-	}, [isFrozen]);
+	const hasActive = isOpen && Boolean(shown[active]);
+	function getInput() {
+		var _anchor$wrap$current$, _anchor$wrap$current;
+		return (_anchor$wrap$current$ = (_anchor$wrap$current = anchor.wrap.current) === null || _anchor$wrap$current === void 0 ? void 0 : _anchor$wrap$current.querySelector("input")) !== null && _anchor$wrap$current$ !== void 0 ? _anchor$wrap$current$ : null;
+	}
 	useEffect(() => {
 		if (previousRef.current === value) return;
 		previousRef.current = value;
@@ -11049,9 +11104,9 @@ function InputComboboxField(props, ref) {
 	}, [selectedLabel]);
 	useEffect(() => {
 		const list = listRef.current;
-		if (!isShown || !list) return;
+		if (!isOpen || !list) return;
 		scrollInputComboboxActive(list, active);
-	}, [active, isShown]);
+	}, [active, isOpen]);
 	function change(next) {
 		setValue(next);
 		onValueChange === null || onValueChange === void 0 || onValueChange(next);
@@ -11061,7 +11116,7 @@ function InputComboboxField(props, ref) {
 		previousRef.current = option.value;
 		if (option.value !== value) change(option.value);
 		setQuery(option.label);
-		setIsOpen(false);
+		anchor.hide();
 	}
 	function onKeyDown(event) {
 		inputCall(props, "onKeyDown", event);
@@ -11074,7 +11129,7 @@ function InputComboboxField(props, ref) {
 				event.preventDefault();
 				if (isOpen) setActive(nextActive);
 				else {
-					setIsOpen(true);
+					anchor.setOpen(true);
 					setActive(0);
 				}
 				break;
@@ -11091,7 +11146,7 @@ function InputComboboxField(props, ref) {
 			case "Escape": if (isOpen) {
 				event.preventDefault();
 				event.stopPropagation();
-				setIsOpen(false);
+				anchor.hide();
 			} else setQuery("");
 		}
 	}
@@ -11099,7 +11154,7 @@ function InputComboboxField(props, ref) {
 		if (locked) return;
 		const typed = event.target.value;
 		setQuery(typed);
-		setIsOpen(true);
+		anchor.setOpen(true);
 		setActive(0);
 		if (!typed && value !== null && value !== void 0) {
 			previousRef.current = null;
@@ -11107,13 +11162,10 @@ function InputComboboxField(props, ref) {
 		}
 	}
 	function onClick() {
-		if (!isFrozen) setIsOpen(true);
+		if (!isFrozen) anchor.setOpen(true);
 	}
 	function onBlur(event) {
-		var _wrapRef$current;
-		const isOutside = !((_wrapRef$current = wrapRef.current) === null || _wrapRef$current === void 0 ? void 0 : _wrapRef$current.contains(event.relatedTarget));
 		setQuery(selectedLabel !== null && selectedLabel !== void 0 ? selectedLabel : "");
-		if (isOutside) setIsOpen(false);
 		inputCall(props, "onBlur", event);
 	}
 	function renderMark(option) {
@@ -11172,7 +11224,7 @@ function InputComboboxField(props, ref) {
 		"aria-activedescendant": hasActive ? `${id}-o${active}` : void 0,
 		"aria-autocomplete": "list",
 		"aria-controls": `${id}-l`,
-		"aria-expanded": isShown,
+		"aria-expanded": isOpen,
 		className: "gds-input gds-combo-input",
 		name: void 0,
 		role: "combobox",
@@ -11188,9 +11240,10 @@ function InputComboboxField(props, ref) {
 		name: "search"
 	}), input);
 	return inputWrap(props, id, h("div", {
-		ref: wrapRef,
+		...anchor.props,
+		ref: anchor.wrap,
 		className: "gds-pop-wrap"
-	}, inputBox(props, combo), isShown && h("ul", {
+	}, inputBox(props, combo), isOpen && h("ul", {
 		ref: listRef,
 		className: "gds-pop gds-list",
 		id: `${id}-l`,
@@ -12065,20 +12118,22 @@ function InputMultiSelectField(props, ref) {
 	const ariaLabel = props["aria-label"];
 	const [value, setValue] = useControlled(controlledValue, defaultValue || []);
 	const [query, setQuery] = useState("");
-	const [isOpen, setIsOpen] = useOpen({
+	const isFrozen = locked || disabled;
+	const anchor = useAnchor({
+		closeOnBlur: true,
 		defaultOpen,
+		frozen: isFrozen,
+		getTrigger: () => inputElementRef.current,
 		open,
 		onClose,
 		onOpen
 	});
+	const isOpen = anchor.open;
 	const [active, setActive] = useState(0);
 	const [message, setMessage] = useState("");
-	const wrapRef = useRef(null);
 	const listRef = useRef(null);
 	const inputElementRef = useRef(null);
 	const setRef = inputRef(ref, inputElementRef);
-	const isFrozen = locked || disabled;
-	useDismiss(wrapRef, isOpen, () => setIsOpen(false));
 	function getLabel(optionValue) {
 		var _option$label;
 		const option = options.find((item) => item.value === optionValue);
@@ -12141,7 +12196,7 @@ function InputMultiSelectField(props, ref) {
 				event.preventDefault();
 				if (isShown) setActive(nextActive);
 				else {
-					setIsOpen(true);
+					anchor.setOpen(true);
 					setActive(0);
 				}
 				break;
@@ -12167,24 +12222,21 @@ function InputMultiSelectField(props, ref) {
 			case "Escape": if (isOpen) {
 				event.preventDefault();
 				event.stopPropagation();
-				setIsOpen(false);
+				anchor.hide();
 			} else if (query) setQuery("");
 		}
 	}
 	function onInputChange(event) {
 		if (isFrozen) return;
 		setQuery(event.target.value);
-		setIsOpen(true);
+		anchor.setOpen(true);
 		setActive(0);
-	}
-	function onWrapBlur(event) {
-		if (wrapRef.current && !wrapRef.current.contains(event.relatedTarget)) setIsOpen(false);
 	}
 	function onBoxClick(event) {
 		if (isFrozen) return;
 		if (!(event.target instanceof Element && Boolean(event.target.closest("button"))) && inputElementRef.current) {
 			inputElementRef.current.focus();
-			setIsOpen(true);
+			anchor.setOpen(true);
 		}
 	}
 	function renderMark(option) {
@@ -12283,9 +12335,9 @@ function InputMultiSelectField(props, ref) {
 		onKeyDown
 	};
 	return inputWrap(props, id, h("div", {
-		ref: wrapRef,
-		className: "gds-pop-wrap",
-		onBlur: onWrapBlur
+		...anchor.props,
+		ref: anchor.wrap,
+		className: "gds-pop-wrap"
 	}, h("div", {
 		className: cx("gds-ms", error && "is-invalid", disabled && "is-disabled"),
 		onClick: onBoxClick
@@ -13299,43 +13351,34 @@ function InputSelectListField(props, ref) {
 	const t = useT();
 	const id = inputId(props);
 	const [value, setValue] = useControlled(controlledValue, defaultValue);
-	const [isOpen, setIsOpen, resetOpen] = useOpen({
+	const isFrozen = locked || disabled;
+	const anchor = useAnchor({
 		defaultOpen,
+		frozen: isFrozen,
 		open,
 		onClose,
 		onOpen
 	});
+	const isOpen = anchor.open;
 	const [active, setActive] = useState(0);
-	const wrapRef = useRef(null);
-	const buttonRef = useRef(null);
 	const listRef = useRef(null);
-	const isUserOpenRef = useRef(false);
-	const setRef = inputRef(ref, buttonRef);
-	const isFrozen = locked || disabled;
-	const isShown = isOpen && !isFrozen;
+	const setRef = inputRef(ref, anchor.trigger);
 	const selected = options.find((option) => option.value === value);
-	useDismiss(wrapRef, isShown, () => setIsOpen(false));
 	useEffect(() => {
-		if (isFrozen && isOpen) resetOpen(false);
-	}, [isFrozen]);
-	useEffect(() => {
-		if (isShown && isUserOpenRef.current && listRef.current) listRef.current.focus({ preventScroll: true });
-	}, [isShown]);
+		if (isOpen && anchor.user.current && listRef.current) listRef.current.focus({ preventScroll: true });
+	}, [isOpen]);
 	useEffect(() => {
 		const list = listRef.current;
-		if (!isShown || !list) return;
+		if (!isOpen || !list) return;
 		scrollInputSelectActive(list, active);
-	}, [active, isShown]);
+	}, [active, isOpen]);
 	function openList() {
 		const index = options.findIndex((option) => option.value === value);
 		setActive(Math.max(index, 0));
-		isUserOpenRef.current = true;
-		setIsOpen(true);
+		anchor.show();
 	}
 	function closeList() {
-		var _buttonRef$current;
-		setIsOpen(false);
-		(_buttonRef$current = buttonRef.current) === null || _buttonRef$current === void 0 || _buttonRef$current.focus();
+		anchor.close();
 	}
 	function choose(option) {
 		if (!option || option.disabled) return;
@@ -13397,12 +13440,12 @@ function InputSelectListField(props, ref) {
 				event.stopPropagation();
 				closeList();
 				break;
-			case "Tab": setIsOpen(false);
+			case "Tab": anchor.hide();
 		}
 	}
 	function onTriggerClick() {
 		if (isFrozen) return;
-		if (isOpen) setIsOpen(false);
+		if (isOpen) anchor.hide();
 		else openList();
 	}
 	function getLabel() {
@@ -13431,8 +13474,8 @@ function InputSelectListField(props, ref) {
 	const attrs = {
 		...inputAttrs(props, id, { type: "button" }),
 		ref: setRef,
-		"aria-controls": isShown ? `${id}-l` : void 0,
-		"aria-expanded": isShown,
+		"aria-controls": isOpen ? `${id}-l` : void 0,
+		"aria-expanded": isOpen,
 		"aria-haspopup": "listbox",
 		"aria-required": required || void 0,
 		autoComplete: void 0,
@@ -13447,9 +13490,10 @@ function InputSelectListField(props, ref) {
 	};
 	const trigger = h("button", attrs, h("span", { className: selected ? "gds-value" : "gds-placeholder" }, getLabel()), h(Icon, { name: "caret" }));
 	return inputWrap(props, id, h("div", {
-		ref: wrapRef,
+		...anchor.props,
+		ref: anchor.wrap,
 		className: "gds-pop-wrap"
-	}, inputBox(props, trigger), isShown && h("ul", {
+	}, inputBox(props, trigger), isOpen && h("ul", {
 		ref: listRef,
 		"aria-activedescendant": `${id}-o${active}`,
 		"aria-labelledby": id,
@@ -15103,16 +15147,11 @@ function Menubar(props) {
 	function onDismiss() {
 		setOpenIndex(-1);
 	}
-	useDismiss(rootRef, openIndex >= 0, onDismiss);
+	useDismissal(rootRef, openIndex >= 0, onDismiss);
 	function show(index, isKeyboard) {
 		isKeyboardRef.current = isKeyboard;
 		setCurrentIndex(index);
 		setOpenIndex(index);
-	}
-	function onBlur(event) {
-		const { relatedTarget } = event;
-		const isOutside = relatedTarget instanceof Node && rootRef.current !== null && !rootRef.current.contains(relatedTarget);
-		if (openIndex >= 0 && isOutside) setOpenIndex(-1);
 	}
 	function onKeyDown(event) {
 		const { key } = event;
@@ -15195,7 +15234,6 @@ function Menubar(props) {
 		"aria-label": label,
 		className: cx("gds-menubar", className),
 		role: "menubar",
-		onBlur,
 		onKeyDown
 	}, menus.map(renderMenu));
 }
@@ -15208,47 +15246,35 @@ function isPopoverElement(node) {
 function PopoverField(props, ref) {
 	const { align, children, defaultOpen, label, open, openOn, trigger, width, onClose, onOpen } = props;
 	const autoId = useId();
-	const [isOpen, setOpen] = useOpen({
+	const isHover = openOn === "hover";
+	const panelRef = useRef(null);
+	const timerRef = useRef(0);
+	const anchor = useAnchor({
 		defaultOpen,
+		focusOut: !isHover,
+		getTrigger: getTriggerElement,
+		handle: ref,
 		open,
+		panel: isHover ? void 0 : panelRef,
+		restoreFocus: !isHover,
 		onClose,
 		onOpen
 	});
-	const wrapRef = useRef(null);
-	const panelRef = useRef(null);
-	const timerRef = useRef(0);
-	const freshRef = useRef(isOpen);
-	const enteredRef = useRef(false);
-	const isHover = openOn === "hover";
-	useOpenHandle(ref, setOpen);
-	useDismiss(wrapRef, isOpen, () => setOpen(false));
+	const isOpen = anchor.open;
+	function getTriggerElement() {
+		var _anchor$wrap$current$, _anchor$wrap$current;
+		const first = (_anchor$wrap$current$ = (_anchor$wrap$current = anchor.wrap.current) === null || _anchor$wrap$current === void 0 ? void 0 : _anchor$wrap$current.firstElementChild) !== null && _anchor$wrap$current$ !== void 0 ? _anchor$wrap$current$ : null;
+		return isPopoverElement(first) ? first : null;
+	}
 	useEffect(() => () => clearTimeout(timerRef.current), []);
-	useEffect(() => {
-		const wrapper = wrapRef.current;
-		const panel = panelRef.current;
-		if (!isOpen) freshRef.current = false;
-		if (!isOpen || isHover || !wrapper || !panel) return;
-		const first = wrapper.firstElementChild;
-		const triggerElement = isPopoverElement(first) ? first : null;
-		if (!freshRef.current) (panel.querySelector(OVERLAY_FOCUSABLE) || panel).focus({ preventScroll: true });
-		return () => {
-			var _wrapRef$current$cont, _wrapRef$current;
-			const active = document.activeElement;
-			const hasNoFocus = !active || active === document.body;
-			const isInside = (_wrapRef$current$cont = (_wrapRef$current = wrapRef.current) === null || _wrapRef$current === void 0 ? void 0 : _wrapRef$current.contains(active)) !== null && _wrapRef$current$cont !== void 0 ? _wrapRef$current$cont : false;
-			const isFocusLost = hasNoFocus || isInside;
-			if (enteredRef.current && (triggerElement === null || triggerElement === void 0 ? void 0 : triggerElement.isConnected) && isFocusLost) triggerElement.focus({ preventScroll: true });
-			enteredRef.current = false;
-		};
-	}, [isOpen]);
 	function scheduleOpen(next, delay) {
 		clearTimeout(timerRef.current);
-		timerRef.current = setTimeout(() => setOpen(next), delay);
+		timerRef.current = setTimeout(() => anchor.setOpen(next), delay);
 	}
 	const source = trigger;
 	function getTriggerProps() {
 		if (isHover) return { "aria-describedby": isOpen ? autoId : void 0 };
-		const onClick = overlayChain(source, () => setOpen(!isOpen));
+		const onClick = overlayChain(source, anchor.toggle);
 		return {
 			"aria-controls": autoId,
 			"aria-expanded": isOpen,
@@ -15266,31 +15292,20 @@ function PopoverField(props, ref) {
 		scheduleOpen(true, 0);
 	}
 	function onBlur(event) {
-		if (isHover) {
-			scheduleOpen(false, 0);
-			return;
-		}
-		const wrapper = wrapRef.current;
-		const next = event.relatedTarget;
-		if (!isOpen || !wrapper || !(next instanceof Node)) return;
-		if (!wrapper.contains(next)) setOpen(false);
+		if (isHover) scheduleOpen(false, 0);
+		else anchor.props.onBlur(event);
 	}
-	function onKeyDown(event) {
-		if (event.key === "Escape" && isOpen) {
-			event.stopPropagation();
-			setOpen(false);
-		}
-	}
-	function onPanelFocus() {
-		enteredRef.current = true;
+	function onFocus() {
+		anchor.props.onFocus();
+		if (isHover) onHoverFocus();
 	}
 	const triggerNode = React.cloneElement(source, getTriggerProps());
 	return h("div", {
-		ref: wrapRef,
+		ref: anchor.wrap,
 		className: "gds-pop-wrap gds-inline",
 		onBlur,
-		onFocus: isHover ? onHoverFocus : void 0,
-		onKeyDown,
+		onFocus,
+		onKeyDown: anchor.props.onKeyDown,
 		onMouseEnter: isHover ? onHoverEnter : void 0,
 		onMouseLeave: isHover ? onHoverLeave : void 0
 	}, triggerNode, isOpen && h("div", {
@@ -15300,8 +15315,7 @@ function PopoverField(props, ref) {
 		id: autoId,
 		role: isHover ? void 0 : "dialog",
 		style: width ? { width } : void 0,
-		tabIndex: isHover ? void 0 : -1,
-		onFocus: onPanelFocus
+		tabIndex: isHover ? void 0 : -1
 	}, children));
 }
 const Popover = React.forwardRef(PopoverField);
@@ -15537,7 +15551,7 @@ function NavigationMenu(props) {
 			setOpenIndex(index);
 		}, delay);
 	}
-	useDismiss(rootRef, openIndex >= 0, closeMenu);
+	useDismissal(rootRef, openIndex >= 0, closeMenu);
 	useEffect(() => {
 		return stopTimer;
 	}, []);
@@ -15601,11 +15615,6 @@ function NavigationMenu(props) {
 			wantsFocusRef.current = true;
 			setOpenIndex(topIndex);
 		}
-	}
-	function onBlur(event) {
-		const { relatedTarget } = event;
-		const isOutside = relatedTarget instanceof Node && rootRef.current !== null && !rootRef.current.contains(relatedTarget);
-		if (openIndex >= 0 && isOutside) closeMenu();
 	}
 	function renderItem(item, index) {
 		const { links } = item;
@@ -15677,7 +15686,6 @@ function NavigationMenu(props) {
 		ref: rootRef,
 		"aria-label": label || t("navigationMenu.label"),
 		className: cx("gds-navmenu", className),
-		onBlur,
 		onKeyDown
 	}, h("ul", { className: "gds-navmenu-list" }, items.map(renderItem)));
 }
@@ -15762,23 +15770,26 @@ function NotificationCenterField(props, ref) {
 	const locale = useLocale(localeProp);
 	const autoId = useId();
 	const isNarrow = useNotificationNarrow();
-	const [isOpen, setOpen] = useOpen({
+	const anchor = useAnchor({
+		active: !isNarrow,
 		defaultOpen,
+		getTrigger: getBell,
+		handle: ref,
 		open,
 		onClose,
 		onOpen
 	});
+	const { setOpen } = anchor;
+	const isOpen = anchor.open;
 	const [filter, setFilterRaw] = useControlled(filterProp, defaultFilter);
 	const [activeId, setActiveId] = useState(null);
 	const [live, setLive] = useState("");
-	const wrapRef = useRef(null);
 	const boxRef = useRef(null);
 	const sentinelRef = useRef(null);
 	const knownRef = useRef(null);
 	const refocusRef = useRef(null);
 	const keepTimerRef = useRef(0);
 	const wasOpenRef = useRef(isOpen);
-	const focus = useFocusWithin();
 	const items = itemsProp || [];
 	const now = new Date(nowProp !== null && nowProp !== void 0 ? nowProp : Date.now());
 	const unreadItems = items.filter((item) => !item.read);
@@ -15787,10 +15798,9 @@ function NotificationCenterField(props, ref) {
 	const tabId = getNotificationTabId(shown, activeId);
 	const title = label || t("notify.title", "Notifications");
 	const MobileSheet = getNotificationSheet(isNarrow);
-	useOpenHandle(ref, setOpen);
-	function onDismiss() {
-		focus.within.current = false;
-		setOpen(false);
+	function getBell() {
+		var _anchor$wrap$current$, _anchor$wrap$current;
+		return (_anchor$wrap$current$ = (_anchor$wrap$current = anchor.wrap.current) === null || _anchor$wrap$current === void 0 ? void 0 : _anchor$wrap$current.querySelector(".gds-nc-bell")) !== null && _anchor$wrap$current$ !== void 0 ? _anchor$wrap$current$ : null;
 	}
 	function onFilter(value) {
 		if (!isNotificationFilter(value)) return;
@@ -15808,15 +15818,8 @@ function NotificationCenterField(props, ref) {
 		}, 300);
 	}
 	useEffect(() => () => clearTimeout(keepTimerRef.current), []);
-	useDismiss(wrapRef, isOpen && !isNarrow, onDismiss);
 	useEffect(() => {
-		if (wasOpenRef.current && !isOpen) {
-			setLive("");
-			if (focus.within.current) {
-				var _wrapRef$current;
-				(_wrapRef$current = wrapRef.current) === null || _wrapRef$current === void 0 || (_wrapRef$current = _wrapRef$current.querySelector(".gds-nc-bell")) === null || _wrapRef$current === void 0 || _wrapRef$current.focus();
-			}
-		}
+		if (wasOpenRef.current && !isOpen) setLive("");
 		wasOpenRef.current = isOpen;
 	}, [isOpen]);
 	useEffect(() => {
@@ -16013,13 +16016,7 @@ function NotificationCenterField(props, ref) {
 		}), h("span", null, t("notify.loading", "Loading notifications"))), renderMore()));
 	}
 	function onBellClick() {
-		setOpen(!isOpen);
-	}
-	function onPopKeyDown(event) {
-		if (event.key === "Escape") {
-			event.stopPropagation();
-			setOpen(false);
-		}
+		anchor.toggle();
 	}
 	function onLayerClose() {
 		setOpen(false);
@@ -16031,8 +16028,7 @@ function NotificationCenterField(props, ref) {
 			className: cx("gds-pop gds-popover gds-nc-pop", align !== "start" && "is-end"),
 			id: autoId,
 			role: "dialog",
-			style: width ? { width } : void 0,
-			onKeyDown: onPopKeyDown
+			style: width ? { width } : void 0
 		}, renderContent("pop"));
 		if (MobileSheet) return h(MobileSheet, {
 			label: title,
@@ -16054,8 +16050,8 @@ function NotificationCenterField(props, ref) {
 		onClick: onBellClick
 	});
 	return h("div", {
-		...focus.props,
-		ref: wrapRef,
+		...anchor.props,
+		ref: anchor.wrap,
 		className: cx("gds-pop-wrap gds-inline gds-nc-wrap", className)
 	}, bell, h("div", {
 		"aria-live": "polite",

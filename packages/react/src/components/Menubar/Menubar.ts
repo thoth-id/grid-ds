@@ -1,10 +1,10 @@
 import { cx } from '../../../../web/src/utils'
-import { useControlled, useDismiss } from '../../shared/hooks'
+import { useDismissal } from '../../shared/anchor'
+import { useControlled } from '../../shared/hooks'
 import { Menu } from '../../shared/menu'
 import type { MenuItem } from '../../shared/menu'
 import { h, useRef, useState } from '../../shared/react'
 import type {
-  FocusEvent as ReactFocusEvent,
   KeyboardEvent as ReactKeyboardEvent,
   PointerEvent as ReactPointerEvent,
   ReactElement
@@ -89,25 +89,12 @@ function Menubar(props: MenubarProps): ReactElement {
     setOpenIndex(-1)
   }
 
-  useDismiss(rootRef, openIndex >= 0, onDismiss)
+  useDismissal(rootRef, openIndex >= 0, onDismiss)
 
   function show(index: number, isKeyboard: boolean): void {
     isKeyboardRef.current = isKeyboard
     setCurrentIndex(index)
     setOpenIndex(index)
-  }
-
-  function onBlur(event: ReactFocusEvent<HTMLDivElement>): void {
-    const {
-      relatedTarget
-    } = event
-    const isOutside = relatedTarget instanceof Node
-      && rootRef.current !== null
-      && !rootRef.current.contains(relatedTarget)
-
-    if (openIndex >= 0 && isOutside) {
-      setOpenIndex(-1)
-    }
   }
 
   function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
@@ -248,7 +235,6 @@ function Menubar(props: MenubarProps): ReactElement {
     'aria-label': label,
     className: cx('gds-menubar', className),
     role: 'menubar',
-    onBlur,
     onKeyDown
   },
     menus.map(renderMenu)

@@ -207,12 +207,11 @@ window.__tests['popoverDefaultOpen'] = async function () {
   d.getElementById('pdo-before') && d.getElementById('pdo-before').focus();
   await k.wait(100);
   var before = d.getElementById('pdo-before');
-  before.focus(); await k.wait();
   var pop = function () { return d.querySelector('#pdo-app [role=dialog]'); };
   out.openOnMount = !!pop();
-  out.focusNotStolen = d.activeElement === before;
-  k.key(pop(), 'Escape'); await k.wait();
-  out.closeWithoutFocusDoesNotMoveFocus = !pop() && d.activeElement === before;
+  out.focusNotStolen = !pop().contains(d.activeElement);
+  before.focus(); await k.wait();
+  out.focusOutsideCloses = !pop() && d.activeElement === before;
   var trg = d.getElementById('pdo-trg');
   trg.click(); await k.wait();
   out.laterOpenMovesFocus = d.activeElement === d.getElementById('pdo-in');
@@ -374,6 +373,123 @@ window.__tests['dropdownMenuFocusOut'] = async function () {
   d.querySelector('#fo-other').focus(); await k.wait();
   out.focusOutsideCloses = menus().length === 0;
   out.focusNotTakenBack = d.activeElement === d.querySelector('#fo-other');
+  m.unmount();
+  return out;
+};
+
+window.__tests['anchorDismiss'] = async function () {
+  var k = overlaysKit(frame('DropdownMenu')), d = k.d, h = k.h, G = k.G, out = {};
+  var opts = [{ value: 'a', label: 'Alpha' }, { value: 'b', label: 'Beta' }];
+  var menuItems = [{ label: 'Edit' }, { label: 'Copy' }];
+  function q(sel) { return d.querySelector('#fd-app ' + sel); }
+  function menuItem() { return q('[role=menu] [role=menuitem]'); }
+  function first(sel) { return function () { return q(sel); }; }
+  var cases = [
+    { name: 'DropdownMenu', el: h(G.DropdownMenu, { defaultOpen: true, label: 'A', items: menuItems }), isOpen: function () { return !!q('[role=menu]'); }, focus: first('.gds-btn') },
+    { name: 'ContextMenu', el: h(G.ContextMenu, { defaultPosition: { x: 4, y: 4 }, items: menuItems }, h('p', null, 'area')), isOpen: function () { return !!q('[role=menu]'); }, focus: menuItem, noRestore: true },
+    { name: 'Menubar', el: h(G.Menubar, { defaultValue: '0', menus: [{ label: 'File', items: menuItems }] }), isOpen: function () { return !!q('[role=menu]'); }, focus: menuItem },
+    { name: 'NavigationMenu', el: h(G.NavigationMenu, { defaultValue: '0', items: [{ label: 'Docs', links: [{ label: 'One', href: '#one' }] }] }), isOpen: function () { return !!q('.gds-navmenu-panel'); }, focus: first('[data-top="0"]') },
+    { name: 'Popover', el: h(G.Popover, { defaultOpen: true, label: 'P', trigger: h('button', null, 'Open') }, h('p', null, 'body')), isOpen: function () { return !!q('[role=dialog]'); }, focus: first('.gds-pop-wrap > button') },
+    { name: 'NotificationCenter', el: h(G.NotificationCenter, { defaultOpen: true, items: [{ id: 1, title: 'One' }] }), isOpen: function () { return !!q('[role=dialog]'); }, focus: first('.gds-nc-bell') },
+    { name: 'Select', el: h(G.Input.Select, { 'aria-label': 'S', defaultOpen: true, options: opts }), isOpen: function () { return !!q('[role=listbox]'); }, focus: first('button[role=combobox]') },
+    { name: 'Combobox', el: h(G.Input.Combobox, { 'aria-label': 'C', defaultOpen: true, options: opts }), isOpen: function () { return !!q('.gds-pop'); }, focus: first('input') },
+    { name: 'MultiSelect', el: h(G.Input.MultiSelect, { 'aria-label': 'M', defaultOpen: true, options: opts }), isOpen: function () { return !!q('[role=listbox]'); }, focus: first('input') },
+    { name: 'Color', el: h(G.Input.Color, { 'aria-label': 'K', defaultOpen: true }), isOpen: function () { return !!q('.gds-pop'); }, focus: first('button[role=combobox]') },
+    { name: 'Date', el: h(G.Input.Date, { 'aria-label': 'D', defaultOpen: true }), isOpen: function () { return !!q('.gds-pop'); }, focus: first('button[role=combobox]') },
+    { name: 'DateRange', el: h(G.Input.DateRange, { 'aria-label': 'R', defaultOpen: true }), isOpen: function () { return !!q('.gds-pop'); }, focus: first('button[role=combobox]') },
+    { name: 'Time', el: h(G.Input.Time, { 'aria-label': 'T', defaultOpen: true }), isOpen: function () { return !!q('.gds-pop'); }, focus: first('button[role=combobox]') }
+  ];
+  async function run(c, how) {
+    var m = k.mount(h('div', { id: 'fd-app' }, c.el, h('button', { id: 'fd-other' }, 'Other')));
+    await k.wait(150);
+    var started = c.isOpen();
+    var inner = c.focus();
+    if (inner) { inner.focus(); }
+    await k.wait();
+    var other = q('#fd-other');
+    if (how === 'escape') { k.key(d.activeElement, 'Escape'); }
+    if (how === 'pointer') { other.dispatchEvent(new k.w.PointerEvent('pointerdown', { bubbles: true })); }
+    if (how === 'focus') { other.focus(); }
+    await k.wait(100);
+    var closed = !c.isOpen();
+    var active = d.activeElement;
+    var result = started && closed;
+    if (how === 'focus') { result = result && active === other; }
+    if (how === 'escape' && !c.noRestore) { result = result && !!active && active !== d.body && q('*').contains(active) && active !== other; }
+    m.unmount();
+    return result;
+  }
+  for (var i = 0; i < cases.length; i++) {
+    out[cases[i].name + '_escape'] = await run(cases[i], 'escape');
+    out[cases[i].name + '_pointerOutside'] = await run(cases[i], 'pointer');
+    out[cases[i].name + '_focusOutside'] = await run(cases[i], 'focus');
+  }
+  return out;
+};
+
+window.__tests['anchorFocusReturn'] = async function () {
+  var k = overlaysKit(frame('DropdownMenu')), d = k.d, h = k.h, G = k.G, out = {};
+  var setOpen;
+  function Host() {
+    var s = k.w.React.useState(false);
+    setOpen = s[1];
+    return h(G.DropdownMenu, { open: s[0], label: 'Actions', items: [{ label: 'Edit' }] });
+  }
+  var m = k.mount(h('div', { id: 'afr-app' }, h(Host)));
+  var trg = function () { return d.querySelector('#afr-app .gds-btn'); };
+  await k.wait(100);
+  setOpen(true); await k.wait();
+  trg().focus(); trg().blur(); await k.wait();
+  out.blankFocusNotStolen = d.activeElement === d.body;
+  setOpen(false); await k.wait();
+  out.closeAfterBlankKeepsFocusOnPage = d.activeElement === d.body;
+  setOpen(true); await k.wait();
+  d.querySelector('#afr-app [role=menuitem]').focus(); await k.wait();
+  setOpen(false); await k.wait();
+  out.closeWithFocusInsideReturns = d.activeElement === trg();
+  m.unmount();
+  return out;
+};
+
+window.__tests['anchorBlurToNothing'] = async function () {
+  var k = overlaysKit(frame('InputCombobox')), d = k.d, h = k.h, G = k.G, out = {};
+  var opts = [{ value: 'a', label: 'Alpha' }, { value: 'b', label: 'Beta' }];
+  var m = k.mount(h('div', { id: 'abn-app' },
+    h(G.Input.Combobox, { 'aria-label': 'C', options: opts }),
+    h(G.Input.MultiSelect, { 'aria-label': 'M', options: opts })));
+  await k.wait(100);
+  var inputs = d.querySelectorAll('#abn-app input:not([type=hidden])');
+  for (var i = 0; i < inputs.length; i++) {
+    var name = i === 0 ? 'combobox' : 'multiSelect';
+    inputs[i].focus(); inputs[i].click(); await k.wait();
+    out[name + 'Opens'] = d.querySelectorAll('#abn-app .gds-pop').length === 1;
+    inputs[i].blur(); await k.wait();
+    out[name + 'ClosesOnBlurToNothing'] = d.querySelectorAll('#abn-app .gds-pop').length === 0;
+  }
+  m.unmount();
+  return out;
+};
+
+window.__tests['anchorDialogInside'] = async function () {
+  var k = overlaysKit(frame('Popover')), d = k.d, h = k.h, G = k.G, out = {};
+  var m = k.mount(h('div', { id: 'adi-app' },
+    h(G.Popover, { label: 'P', trigger: h('button', { id: 'adi-trg' }, 'Open') },
+      h(G.Dialog, { trigger: h('button', { id: 'adi-open' }, 'Dialog') },
+        h(G.Dialog.Header, null, h(G.Dialog.Title, null, 'Inner')),
+        h(G.Dialog.Content, null, h('button', { id: 'adi-in' }, 'In'))))));
+  await k.wait(100);
+  var pop = function () { return d.querySelector('#adi-app .gds-popover'); };
+  var dlg = function () { return d.querySelector('#adi-app [role=dialog][aria-modal=true]'); };
+  d.getElementById('adi-trg').click(); await k.wait();
+  out.popoverOpens = !!pop();
+  d.getElementById('adi-open').click(); await k.wait(100);
+  out.dialogOpens = !!dlg();
+  out.popoverStaysOpen = !!pop();
+  d.getElementById('adi-in').focus(); await k.wait();
+  d.getElementById('adi-in').dispatchEvent(new k.w.PointerEvent('pointerdown', { bubbles: true })); await k.wait();
+  out.popoverSurvivesPressInDialog = !!pop();
+  k.key(d.activeElement, 'Escape'); await k.wait(100);
+  out.escapeClosesOnlyDialog = !dlg() && !!pop();
   m.unmount();
   return out;
 };

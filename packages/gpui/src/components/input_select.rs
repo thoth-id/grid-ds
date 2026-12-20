@@ -184,7 +184,6 @@ impl RenderOnce for InputSelect {
 
                     match key {
                         "enter" | "space" => choose(current, window, cx),
-                        "escape" => keys_layer.set(false, window, cx),
                         "tab" => {
                             keys_layer.set(false, window, cx);
                             return;

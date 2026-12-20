@@ -1,5 +1,5 @@
 import { cx } from '../../../../web/src/utils'
-import { useDismiss, useDismissOnFocusOut } from '../../shared/hooks'
+import { useDismissal } from '../../shared/anchor'
 import { Menu } from '../../shared/menu'
 import type { MenuItem } from '../../shared/menu'
 import { h, useRef, useState } from '../../shared/react'
@@ -44,8 +44,7 @@ function ContextMenu(props: ContextMenuProps): ReactElement {
     setPosition(null)
   }
 
-  useDismiss(anchorRef, position !== null, onClose)
-  useDismissOnFocusOut(anchorRef, position !== null, onClose)
+  useDismissal(anchorRef, position !== null, onClose)
 
   function onContextMenu(event: ReactMouseEvent<HTMLDivElement>): void {
     event.preventDefault()

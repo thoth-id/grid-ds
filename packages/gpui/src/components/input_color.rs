@@ -522,7 +522,6 @@ impl RenderOnce for InputColor {
                 .p(SPACE_3)
                 .on_key_down(move |event, window, cx| {
                     let leaves = match event.keystroke.key.as_str() {
-                        "escape" => true,
                         "tab" if event.keystroke.modifiers.shift => first_stop.is_focused(window),
                         "tab" => hex_focus.contains_focused(window, cx),
                         _ => false,

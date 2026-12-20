@@ -8,7 +8,8 @@ import { NotificationBell } from '../NotificationBell/NotificationBell'
 import { SegmentedControl } from '../SegmentedControl/SegmentedControl'
 import { Sheet } from '../Sheet/Sheet'
 import { Spinner } from '../Spinner/Spinner'
-import { useControlled, useDismiss, useFocusWithin, useOpen, useOpenHandle } from '../../shared/hooks'
+import { useAnchor } from '../../shared/anchor'
+import { useControlled } from '../../shared/hooks'
 import { useLocale, useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
 import { React, h, useEffect, useId, useRef, useState } from '../../shared/react'
@@ -235,23 +236,26 @@ function NotificationCenterField(props: NotificationCenterProps, ref: ForwardedR
   const locale = useLocale(localeProp)
   const autoId = useId()
   const isNarrow = useNotificationNarrow()
-  const [isOpen, setOpen] = useOpen({
+  const anchor = useAnchor({
+    active: !isNarrow,
     defaultOpen,
+    getTrigger: getBell,
+    handle: ref,
     open,
     onClose,
     onOpen
   })
+  const { setOpen } = anchor
+  const isOpen = anchor.open
   const [filter, setFilterRaw] = useControlled<NotificationFilter>(filterProp, defaultFilter)
   const [activeId, setActiveId] = useState<NotificationId | null>(null)
   const [live, setLive] = useState('')
-  const wrapRef = useRef<HTMLDivElement>(null)
   const boxRef = useRef<HTMLDivElement>(null)
   const sentinelRef = useRef<HTMLDivElement>(null)
   const knownRef = useRef<NotificationId[] | null>(null)
   const refocusRef = useRef<NotificationRefocus | null>(null)
   const keepTimerRef = useRef(0)
   const wasOpenRef = useRef(isOpen)
-  const focus = useFocusWithin()
   const items = itemsProp || []
   const now = new Date(nowProp ?? Date.now())
   const unreadItems = items.filter((item) => !item.read)
@@ -261,11 +265,8 @@ function NotificationCenterField(props: NotificationCenterProps, ref: ForwardedR
   const title = label || t('notify.title', 'Notifications')
   const MobileSheet = getNotificationSheet(isNarrow)
 
-  useOpenHandle(ref, setOpen)
-
-  function onDismiss(): void {
-    focus.within.current = false
-    setOpen(false)
+  function getBell(): HTMLElement | null {
+    return anchor.wrap.current?.querySelector<HTMLElement>('.gds-nc-bell') ?? null
   }
 
   function onFilter(value: string): void {
@@ -290,15 +291,9 @@ function NotificationCenterField(props: NotificationCenterProps, ref: ForwardedR
 
   useEffect(() => () => clearTimeout(keepTimerRef.current), [])
 
-  useDismiss(wrapRef, isOpen && !isNarrow, onDismiss)
-
   useEffect(() => {
     if (wasOpenRef.current && !isOpen) {
       setLive('')
-
-      if (focus.within.current) {
-        wrapRef.current?.querySelector<HTMLElement>('.gds-nc-bell')?.focus()
-      }
     }
 
     wasOpenRef.current = isOpen
@@ -634,14 +629,7 @@ function NotificationCenterField(props: NotificationCenterProps, ref: ForwardedR
   }
 
   function onBellClick(): void {
-    setOpen(!isOpen)
-  }
-
-  function onPopKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
-    if (event.key === 'Escape') {
-      event.stopPropagation()
-      setOpen(false)
-    }
+    anchor.toggle()
   }
 
   function onLayerClose(): void {
@@ -659,8 +647,7 @@ function NotificationCenterField(props: NotificationCenterProps, ref: ForwardedR
         className: cx('gds-pop gds-popover gds-nc-pop', align !== 'start' && 'is-end'),
         id: autoId,
         role: 'dialog',
-        style: width ? { width } : undefined,
-        onKeyDown: onPopKeyDown
+        style: width ? { width } : undefined
       },
         renderContent('pop')
       )
@@ -702,8 +689,8 @@ function NotificationCenterField(props: NotificationCenterProps, ref: ForwardedR
   })
 
   return h('div', {
-    ...focus.props,
-    ref: wrapRef,
+    ...anchor.props,
+    ref: anchor.wrap,
     className: cx('gds-pop-wrap gds-inline gds-nc-wrap', className)
   },
     bell,

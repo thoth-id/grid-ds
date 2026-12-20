@@ -1,7 +1,7 @@
 use super::icon::Icon;
 use super::popover::Align;
 use crate::icon_name::IconName;
-use crate::shared::{caret, floating, focus_ring};
+use crate::shared::{caret, dismissable, focus_ring};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -711,8 +711,25 @@ fn panel(
     let key_menu = menu.clone();
     let outside = menu.clone();
     let hover = menu.clone();
+    let blur = menu.clone();
 
-    floating(cx)
+    window.use_keyed_state((id.clone(), "blur"), cx, |window, cx| {
+        window.on_focus_out(&focus, cx, move |_, window, cx| {
+            if blur.open_index(cx) == Some(index) {
+                blur.close(window, cx);
+            }
+        })
+    });
+
+    dismissable(cx, move |window, cx| {
+        let outside = outside.clone();
+
+        window.defer(cx, move |window, cx| {
+            if outside.open_index(cx) == Some(index) {
+                outside.close(window, cx);
+            }
+        });
+    })
         .id(id)
         .track_focus(&focus)
         .flex()
@@ -724,15 +741,6 @@ fn panel(
         .text_color(colors.ink)
         .text_size(density.text_size())
         .on_hover(move |hovered, window, cx| hover.hover(index, *hovered, window, cx))
-        .on_mouse_down_out(move |_, window, cx| {
-            let outside = outside.clone();
-
-            window.defer(cx, move |window, cx| {
-                if outside.open_index(cx) == Some(index) {
-                    outside.close(window, cx);
-                }
-            });
-        })
         .on_key_down(move |event, window, cx| {
             let active = key_menu
                 .state

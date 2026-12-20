@@ -1,12 +1,12 @@
 import type { IconName } from '../../../../web/src/icons'
 import { cx } from '../../../../web/src/utils'
-import { useControlled, useDismiss } from '../../shared/hooks'
+import { useDismissal } from '../../shared/anchor'
+import { useControlled } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
 import { h, useEffect, useId, useRef } from '../../shared/react'
 import type {
   CSSProperties,
-  FocusEvent as ReactFocusEvent,
   KeyboardEvent as ReactKeyboardEvent,
   MouseEvent as ReactMouseEvent,
   MouseEventHandler,
@@ -196,7 +196,7 @@ function NavigationMenu(props: NavigationMenuProps): ReactElement {
     }, delay)
   }
 
-  useDismiss(rootRef, openIndex >= 0, closeMenu)
+  useDismissal(rootRef, openIndex >= 0, closeMenu)
 
   useEffect(() => {
     return stopTimer
@@ -316,19 +316,6 @@ function NavigationMenu(props: NavigationMenuProps): ReactElement {
     }
   }
 
-  function onBlur(event: ReactFocusEvent<HTMLElement>): void {
-    const {
-      relatedTarget
-    } = event
-    const isOutside = relatedTarget instanceof Node
-      && rootRef.current !== null
-      && !rootRef.current.contains(relatedTarget)
-
-    if (openIndex >= 0 && isOutside) {
-      closeMenu()
-    }
-  }
-
   function renderItem(item: NavigationItem, index: number): ReactElement {
     const {
       links
@@ -443,7 +430,6 @@ function NavigationMenu(props: NavigationMenuProps): ReactElement {
     ref: rootRef,
     'aria-label': label || t('navigationMenu.label'),
     className: cx('gds-navmenu', className),
-    onBlur,
     onKeyDown
   },
     h('ul', { className: 'gds-navmenu-list' },

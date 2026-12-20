@@ -110,9 +110,7 @@ impl RenderOnce for HoverCard {
                 hover.set_after(*hovered, delay, &hover_pending, window, cx);
             })
             .on_key_down(move |event, window, cx| {
-                if event.keystroke.key == "escape" && keys.is_open(cx) {
-                    keys.cancel_delay(&keys_pending, cx);
-                    keys.set(false, window, cx);
+                if keys.escape(&event.keystroke.key, Some(&keys_pending), window, cx) {
                     cx.stop_propagation();
                 }
             });

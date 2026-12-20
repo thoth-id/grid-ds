@@ -1,6 +1,7 @@
 import { cx, norm } from '../../../../web/src/utils'
 import { Input } from '../Input/Input'
-import { useControlled, useDismiss, useOpen } from '../../shared/hooks'
+import { useAnchor } from '../../shared/anchor'
+import { useControlled } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
 import { createPart, findPart } from '../../shared/parts'
@@ -19,7 +20,6 @@ import type { InputOption } from '../InputSelect/InputSelect'
 import { h, useEffect, useRef, useState } from '../../shared/react'
 import type {
   ChangeEvent,
-  FocusEvent,
   ForwardedRef,
   InputHTMLAttributes,
   KeyboardEvent,
@@ -117,21 +117,22 @@ function InputMultiSelectField(
   const ariaLabel = props['aria-label']
   const [value, setValue] = useControlled(controlledValue, defaultValue || [])
   const [query, setQuery] = useState('')
-  const [isOpen, setIsOpen] = useOpen({
+  const isFrozen = locked || disabled
+  const anchor = useAnchor({
+    closeOnBlur: true,
     defaultOpen,
+    frozen: isFrozen,
+    getTrigger: () => inputElementRef.current,
     open,
     onClose,
     onOpen
   })
+  const isOpen = anchor.open
   const [active, setActive] = useState(0)
   const [message, setMessage] = useState('')
-  const wrapRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
   const inputElementRef = useRef<HTMLInputElement | null>(null)
   const setRef = inputRef(ref, inputElementRef)
-  const isFrozen = locked || disabled
-
-  useDismiss(wrapRef, isOpen, () => setIsOpen(false))
 
   function getLabel(optionValue: string): string {
     const option = options.find((item) => item.value === optionValue)
@@ -224,7 +225,7 @@ function InputMultiSelectField(
         if (isShown) {
           setActive(nextActive)
         } else {
-          setIsOpen(true)
+          anchor.setOpen(true)
           setActive(0)
         }
 
@@ -264,7 +265,7 @@ function InputMultiSelectField(
         if (isOpen) {
           event.preventDefault()
           event.stopPropagation()
-          setIsOpen(false)
+          anchor.hide()
         } else if (query) {
           setQuery('')
         }
@@ -279,14 +280,8 @@ function InputMultiSelectField(
     }
 
     setQuery(event.target.value)
-    setIsOpen(true)
+    anchor.setOpen(true)
     setActive(0)
-  }
-
-  function onWrapBlur(event: FocusEvent<HTMLDivElement>): void {
-    if (wrapRef.current && !wrapRef.current.contains(event.relatedTarget)) {
-      setIsOpen(false)
-    }
   }
 
   function onBoxClick(event: MouseEvent<HTMLDivElement>): void {
@@ -298,7 +293,7 @@ function InputMultiSelectField(
 
     if (!isButton && inputElementRef.current) {
       inputElementRef.current.focus()
-      setIsOpen(true)
+      anchor.setOpen(true)
     }
   }
 
@@ -440,9 +435,9 @@ function InputMultiSelectField(
   }
 
   const wrap = h('div', {
-    ref: wrapRef,
-    className: 'gds-pop-wrap',
-    onBlur: onWrapBlur
+    ...anchor.props,
+    ref: anchor.wrap,
+    className: 'gds-pop-wrap'
   },
     h('div', {
       className: cx('gds-ms', error && 'is-invalid', disabled && 'is-disabled'),

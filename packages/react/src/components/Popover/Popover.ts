@@ -1,12 +1,11 @@
-import { OVERLAY_FOCUSABLE, overlayChain } from '../../../../web/src/focus'
+import { overlayChain } from '../../../../web/src/focus'
 import { cx } from '../../../../web/src/utils'
-import { useDismiss, useOpen, useOpenHandle } from '../../shared/hooks'
+import { useAnchor } from '../../shared/anchor'
 import { React, h, useEffect, useId, useRef } from '../../shared/react'
 import type { OpenHandle } from '../../shared/types'
 import type {
   FocusEvent as ReactFocusEvent,
   ForwardedRef,
-  KeyboardEvent as ReactKeyboardEvent,
   MouseEvent as ReactMouseEvent,
   ReactElement,
   ReactNode
@@ -55,64 +54,33 @@ function PopoverField(props: PopoverProps, ref: ForwardedRef<OpenHandle>): React
     onOpen
   } = props
   const autoId = useId()
-  const [isOpen, setOpen] = useOpen({
+  const isHover = openOn === 'hover'
+  const panelRef = useRef<HTMLDivElement>(null)
+  const timerRef = useRef(0)
+  const anchor = useAnchor({
     defaultOpen,
+    focusOut: !isHover,
+    getTrigger: getTriggerElement,
+    handle: ref,
     open,
+    panel: isHover ? undefined : panelRef,
+    restoreFocus: !isHover,
     onClose,
     onOpen
   })
-  const wrapRef = useRef<HTMLDivElement>(null)
-  const panelRef = useRef<HTMLDivElement>(null)
-  const timerRef = useRef(0)
-  const freshRef = useRef(isOpen)
-  const enteredRef = useRef(false)
-  const isHover = openOn === 'hover'
+  const isOpen = anchor.open
 
-  useOpenHandle(ref, setOpen)
+  function getTriggerElement(): HTMLElement | null {
+    const first = anchor.wrap.current?.firstElementChild ?? null
 
-  useDismiss(wrapRef, isOpen, () => setOpen(false))
+    return isPopoverElement(first) ? first : null
+  }
 
   useEffect(() => () => clearTimeout(timerRef.current), [])
 
-  useEffect(() => {
-    const wrapper = wrapRef.current
-    const panel = panelRef.current
-
-    if (!isOpen) {
-      freshRef.current = false
-    }
-
-    if (!isOpen || isHover || !wrapper || !panel) {
-      return
-    }
-
-    const first = wrapper.firstElementChild
-    const triggerElement = isPopoverElement(first) ? first : null
-
-    if (!freshRef.current) {
-      const focusable = panel.querySelector<HTMLElement>(OVERLAY_FOCUSABLE)
-      const target = focusable || panel
-
-      target.focus({ preventScroll: true })
-    }
-
-    return () => {
-      const active = document.activeElement
-      const hasNoFocus = !active || active === document.body
-      const isInside = wrapRef.current?.contains(active) ?? false
-      const isFocusLost = hasNoFocus || isInside
-
-      if (enteredRef.current && triggerElement?.isConnected && isFocusLost) {
-        triggerElement.focus({ preventScroll: true })
-      }
-
-      enteredRef.current = false
-    }
-  }, [isOpen])
-
   function scheduleOpen(next: boolean, delay: number): void {
     clearTimeout(timerRef.current)
-    timerRef.current = setTimeout(() => setOpen(next), delay)
+    timerRef.current = setTimeout(() => anchor.setOpen(next), delay)
   }
 
   const source = trigger as ReactElement<PopoverTriggerProps>
@@ -122,7 +90,7 @@ function PopoverField(props: PopoverProps, ref: ForwardedRef<OpenHandle>): React
       return { 'aria-describedby': isOpen ? autoId : undefined }
     }
 
-    const onClick = overlayChain(source, () => setOpen(!isOpen))
+    const onClick = overlayChain(source, anchor.toggle)
 
     return {
       'aria-controls': autoId,
@@ -147,43 +115,27 @@ function PopoverField(props: PopoverProps, ref: ForwardedRef<OpenHandle>): React
   function onBlur(event: ReactFocusEvent<HTMLDivElement>): void {
     if (isHover) {
       scheduleOpen(false, 0)
-
-      return
-    }
-
-    const wrapper = wrapRef.current
-    const next = event.relatedTarget
-
-    if (!isOpen || !wrapper || !(next instanceof Node)) {
-      return
-    }
-
-    if (!wrapper.contains(next)) {
-      setOpen(false)
+    } else {
+      anchor.props.onBlur(event)
     }
   }
 
-  function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
-    const isEscape = event.key === 'Escape'
+  function onFocus(): void {
+    anchor.props.onFocus()
 
-    if (isEscape && isOpen) {
-      event.stopPropagation()
-      setOpen(false)
+    if (isHover) {
+      onHoverFocus()
     }
-  }
-
-  function onPanelFocus(): void {
-    enteredRef.current = true
   }
 
   const triggerNode = React.cloneElement(source, getTriggerProps())
 
   return h('div', {
-    ref: wrapRef,
+    ref: anchor.wrap,
     className: 'gds-pop-wrap gds-inline',
     onBlur,
-    onFocus: isHover ? onHoverFocus : undefined,
-    onKeyDown,
+    onFocus,
+    onKeyDown: anchor.props.onKeyDown,
     onMouseEnter: isHover ? onHoverEnter : undefined,
     onMouseLeave: isHover ? onHoverLeave : undefined
   },
@@ -195,8 +147,7 @@ function PopoverField(props: PopoverProps, ref: ForwardedRef<OpenHandle>): React
       id: autoId,
       role: isHover ? undefined : 'dialog',
       style: width ? { width } : undefined,
-      tabIndex: isHover ? undefined : -1,
-      onFocus: onPanelFocus
+      tabIndex: isHover ? undefined : -1
     },
       children
     )

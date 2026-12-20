@@ -138,17 +138,11 @@ impl RenderOnce for InputDate {
                     report(Some(*date), window, cx);
                 }
             };
-            let close: Handler = {
-                let layer = layer.clone();
-
-                Rc::new(move |window, cx| layer.set(false, window, cx))
-            };
             let tab_layer = layer.clone();
             let mut calendar = Calendar::new((self.id.clone(), "calendar"))
                 .bordered(false)
                 .grid_focus(&grid_focus)
                 .locale(language)
-                .on_escape(close)
                 .on_value_change(pick)
                 .value(self.value)
                 .week_start(self.week_start);

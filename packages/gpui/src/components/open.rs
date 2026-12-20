@@ -1,4 +1,5 @@
-use gpui::{App, AppContext, ElementId, Entity, FocusHandle, Task, Window};
+use crate::shared::dismissable;
+use gpui::{App, AppContext, Div, ElementId, Entity, FocusHandle, Task, Window};
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -11,6 +12,7 @@ pub(crate) struct OpenState {
     focus_pending: bool,
     open_at_press: bool,
     by_user: bool,
+    restoring: bool,
     restore: Option<FocusHandle>,
     content: Option<FocusHandle>,
     on_open: Option<Callback>,
@@ -98,7 +100,7 @@ impl OpenProps {
             restore
         });
 
-        restore_focus(restore, window, cx);
+        restore_focus(&model, restore, window, cx);
 
         Layer { model }
     }
@@ -158,6 +160,61 @@ impl Layer {
 
             window.defer(cx, move |window, cx| target.focus(window, cx));
         }
+    }
+
+    /// Wires the content of an open layer that takes focus: it moves focus to `start` (or the
+    /// content) when the user opened it, closes the layer when focus leaves the content for
+    /// another element, without taking it back, and closes it returning focus when it was inside.
+    pub fn attach(
+        &self,
+        id: &ElementId,
+        content: &FocusHandle,
+        start: Option<&FocusHandle>,
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        self.track_content(content, cx);
+        self.focus_into(start.unwrap_or(content), window, cx);
+        window.use_keyed_state((id.clone(), "focus-out"), cx, |window, cx| {
+            let layer = self.clone();
+
+            window.on_focus_out(content, cx, move |_, window, cx| {
+                let own = layer.model.update(cx, |state, _| std::mem::take(&mut state.restoring));
+
+                if !own {
+                    layer.set(false, window, cx)
+                }
+            })
+        });
+    }
+
+    /// Closes the layer on Esc, and forgets the change a hover or focus delay was waiting to
+    /// make. True when it closed; the caller stops the key from reaching the layers below.
+    pub fn escape(
+        &self,
+        key: &str,
+        pending: Option<&Entity<Delay>>,
+        window: &mut Window,
+        cx: &mut App,
+    ) -> bool {
+        if key != "escape" || !self.is_open(cx) {
+            return false;
+        }
+
+        if let Some(pending) = pending {
+            self.cancel_delay(pending, cx);
+        }
+
+        self.set(false, window, cx);
+
+        true
+    }
+
+    /// The panel of a layer: a floating box that closes it on a press outside.
+    pub fn panel(&self, cx: &App) -> Div {
+        let layer = self.clone();
+
+        dismissable(cx, move |window, cx| layer.set(false, window, cx))
     }
 }
 
@@ -225,7 +282,7 @@ fn request(model: &Entity<OpenState>, open: bool, window: &mut Window, cx: &mut 
         (callback, restore)
     });
 
-    restore_focus(restore, window, cx);
+    restore_focus(model, restore, window, cx);
 
     if let Some(callback) = callback {
         callback(window, cx);
@@ -237,6 +294,7 @@ fn enter(state: &mut OpenState, window: &Window, cx: &App) {
     state.restore = window.focused(cx);
     state.focus_pending = true;
     state.by_user = true;
+    state.restoring = false;
 }
 
 /// What to focus after the layer closed: `Some` only when the focus was inside it.
@@ -253,12 +311,25 @@ fn leave(state: &mut OpenState, window: &Window, cx: &App) -> Option<Option<Focu
     inside.then_some(previous)
 }
 
-fn restore_focus(restore: Option<Option<FocusHandle>>, window: &mut Window, cx: &mut App) {
+/// Gives the focus back. The move is the layer's own, so the focus-out it causes, which comes
+/// later, is not a request to close: a controlled layer that stays open would report it twice.
+fn restore_focus(
+    model: &Entity<OpenState>,
+    restore: Option<Option<FocusHandle>>,
+    window: &mut Window,
+    cx: &mut App,
+) {
+    let Some(restore) = restore else {
+        return;
+    };
+
+    model.update(cx, |state, _| state.restoring = true);
+
     match restore {
-        Some(Some(previous)) => previous.focus(window, cx),
-        Some(None) => window.blur(cx),
-        None => {}
+        Some(previous) => previous.focus(window, cx),
+        None => window.blur(cx),
     }
+
 }
 
 /// The `open` API every layer shares, written once: `default_open`, `handle`, `open`, `on_open`

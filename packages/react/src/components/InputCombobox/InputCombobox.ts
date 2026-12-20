@@ -1,6 +1,7 @@
 import { cx, norm } from '../../../../web/src/utils'
 import { Input } from '../Input/Input'
-import { useControlled, useDismiss, useOpen } from '../../shared/hooks'
+import { useAnchor } from '../../shared/anchor'
+import { useControlled } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
 import { createPart, findPart } from '../../shared/parts'
@@ -113,31 +114,29 @@ function InputComboboxField(
   const selected = options.find((option) => option.value === value)
   const selectedLabel = selected ? selected.label : null
   const [query, setQuery] = useState(defaultQuery ?? selectedLabel ?? '')
-  const [isOpen, setIsOpen, resetOpen] = useOpen({
+  const isFrozen = locked || disabled
+  const anchor = useAnchor({
+    closeOnBlur: true,
     defaultOpen,
+    frozen: isFrozen,
+    getTrigger: getInput,
     open,
     onClose,
     onOpen
   })
+  const isOpen = anchor.open
   const [active, setActive] = useState(0)
-  const wrapRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
   const previousRef = useRef(value)
-  const isFrozen = locked || disabled
-  const isShown = isOpen && !isFrozen
   const trimmed = query.trim()
   const search = norm(trimmed)
   const isSelectedQuery = Boolean(selected && query === selected.label)
   const shown = getInputComboboxShown(options, search, isSelectedQuery)
-  const hasActive = isShown && Boolean(shown[active])
+  const hasActive = isOpen && Boolean(shown[active])
 
-  useDismiss(wrapRef, isShown, () => setIsOpen(false))
-
-  useEffect(() => {
-    if (isFrozen && isOpen) {
-      resetOpen(false)
-    }
-  }, [isFrozen])
+  function getInput(): HTMLElement | null {
+    return anchor.wrap.current?.querySelector('input') ?? null
+  }
 
   useEffect(() => {
     if (previousRef.current === value) {
@@ -160,12 +159,12 @@ function InputComboboxField(
   useEffect(() => {
     const list = listRef.current
 
-    if (!isShown || !list) {
+    if (!isOpen || !list) {
       return
     }
 
     scrollInputComboboxActive(list, active)
-  }, [active, isShown])
+  }, [active, isOpen])
 
   function change(next: string | null): void {
     setValue(next)
@@ -184,7 +183,7 @@ function InputComboboxField(
     }
 
     setQuery(option.label)
-    setIsOpen(false)
+    anchor.hide()
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>): void {
@@ -205,7 +204,7 @@ function InputComboboxField(
         if (isOpen) {
           setActive(nextActive)
         } else {
-          setIsOpen(true)
+          anchor.setOpen(true)
           setActive(0)
         }
 
@@ -228,7 +227,7 @@ function InputComboboxField(
         if (isOpen) {
           event.preventDefault()
           event.stopPropagation()
-          setIsOpen(false)
+          anchor.hide()
         } else {
           setQuery('')
         }
@@ -245,7 +244,7 @@ function InputComboboxField(
     const typed = event.target.value
 
     setQuery(typed)
-    setIsOpen(true)
+    anchor.setOpen(true)
     setActive(0)
 
     const isTypedEmpty = !typed
@@ -259,18 +258,12 @@ function InputComboboxField(
 
   function onClick(): void {
     if (!isFrozen) {
-      setIsOpen(true)
+      anchor.setOpen(true)
     }
   }
 
   function onBlur(event: FocusEvent<HTMLInputElement>): void {
-    const isOutside = !wrapRef.current?.contains(event.relatedTarget)
-
     setQuery(selectedLabel ?? '')
-
-    if (isOutside) {
-      setIsOpen(false)
-    }
 
     inputCall(props, 'onBlur', event)
   }
@@ -358,7 +351,7 @@ function InputComboboxField(
     'aria-activedescendant': hasActive ? `${id}-o${active}` : undefined,
     'aria-autocomplete': 'list',
     'aria-controls': `${id}-l`,
-    'aria-expanded': isShown,
+    'aria-expanded': isOpen,
     className: 'gds-input gds-combo-input',
     name: undefined,
     role: 'combobox',
@@ -378,11 +371,12 @@ function InputComboboxField(
   )
 
   const wrap = h('div', {
-    ref: wrapRef,
+    ...anchor.props,
+    ref: anchor.wrap,
     className: 'gds-pop-wrap'
   },
     inputBox(props, combo),
-    isShown && h('ul', {
+    isOpen && h('ul', {
       ref: listRef,
       className: 'gds-pop gds-list',
       id: `${id}-l`,

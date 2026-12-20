@@ -1,11 +1,11 @@
 import type { IconName } from '../../../../web/src/icons'
 import { cx } from '../../../../web/src/utils'
 import type { ButtonProps } from '../Button/Button'
-import { useDismiss, useDismissOnFocusOut, useFocusWithin, useOpen, useOpenHandle } from '../../shared/hooks'
+import { useAnchor } from '../../shared/anchor'
 import { Icon } from '../../shared/icon'
 import { Menu } from '../../shared/menu'
 import type { MenuItem } from '../../shared/menu'
-import { React, h, useEffect, useRef } from '../../shared/react'
+import { React, h } from '../../shared/react'
 import type { OpenHandle } from '../../shared/types'
 import type { ForwardedRef, KeyboardEvent as ReactKeyboardEvent, ReactElement } from 'react'
 
@@ -44,83 +44,31 @@ function DropdownMenuField(props: DropdownMenuProps, ref: ForwardedRef<OpenHandl
   } = props
   const size = sizeProp || 'md'
   const variant = variantProp || 'secondary'
-  const [isOpen, setIsOpen] = useOpen({
+  const anchor = useAnchor({
     defaultOpen,
+    handle: ref,
     open,
     onClose: onCloseProp,
     onOpen
   })
-  const wrapRef = useRef<HTMLDivElement>(null)
-  const buttonRef = useRef<HTMLButtonElement>(null)
-  const isUserOpenRef = useRef(false)
-  const focus = useFocusWithin()
-
-  function setOpen(next: boolean): void {
-    if (next) {
-      show()
-    } else {
-      setIsOpen(false)
-    }
-  }
-
-  useOpenHandle(ref, setOpen)
-
-  function onDismiss(): void {
-    setIsOpen(false)
-  }
-
-  useEffect(() => {
-    if (isOpen) {
-      return
-    }
-
-    isUserOpenRef.current = false
-
-    if (focus.within.current) {
-      buttonRef.current?.focus()
-    }
-  }, [isOpen])
-
-  useDismiss(wrapRef, isOpen, onDismiss)
-  useDismissOnFocusOut(wrapRef, isOpen, onDismiss)
-
-  function close(shouldRefocus: boolean): void {
-    setIsOpen(false)
-
-    if (shouldRefocus && buttonRef.current) {
-      buttonRef.current.focus()
-    }
-  }
-
-  function show(): void {
-    isUserOpenRef.current = true
-    setIsOpen(true)
-  }
-
-  function onClick(): void {
-    if (isOpen) {
-      setIsOpen(false)
-    } else {
-      show()
-    }
-  }
+  const isOpen = anchor.open
 
   function onKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>): void {
     const isOpenKey = DROPDOWN_MENU_OPEN_KEYS.includes(event.key)
 
     if (!isOpen && isOpenKey) {
       event.preventDefault()
-      show()
+      anchor.show()
     }
   }
 
   return h('div', {
-    ...focus.props,
-    ref: wrapRef,
+    ...anchor.props,
+    ref: anchor.wrap,
     className: 'gds-pop-wrap gds-inline'
   },
     h('button', {
-      ref: buttonRef,
+      ref: anchor.trigger,
       'aria-expanded': isOpen,
       'aria-haspopup': 'menu',
       'aria-label': label ? undefined : ariaLabel,
@@ -132,7 +80,7 @@ function DropdownMenuField(props: DropdownMenuProps, ref: ForwardedRef<OpenHandl
         !label && 'gds-btn--icon'
       ),
       type: 'button',
-      onClick,
+      onClick: anchor.toggle,
       onKeyDown
     },
       icon && h(Icon, { name: icon }),
@@ -140,11 +88,11 @@ function DropdownMenuField(props: DropdownMenuProps, ref: ForwardedRef<OpenHandl
       label && h(Icon, { name: 'caret' })
     ),
     isOpen && h(Menu, {
-      autoFocus: isUserOpenRef.current,
+      autoFocus: anchor.user.current,
       className: align === 'end' ? 'is-end' : '',
       items,
       label: label || ariaLabel,
-      onClose: close
+      onClose: anchor.close
     })
   )
 }

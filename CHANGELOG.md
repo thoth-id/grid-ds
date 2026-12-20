@@ -23,6 +23,8 @@ Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep
 
 ### Fixed
 
+- React: `Popover`, `NotificationCenter`, `Menubar`, `NavigationMenu` and the picker inputs share one internal base with `DropdownMenu` and `ContextMenu`. Focus leaving is now caught on any move (also to nothing), `Popover`, `NotificationCenter` and the pickers get the same Esc and outside press handling, and clicking blank space no longer sends focus back to the trigger.
+- `grid-gpui`: `Menubar` and `NavigationMenu` close when focus leaves them, `ContextMenu` uses the shared layer, and a controlled `Popover` or picker reports one `on_close` per Esc instead of two.
 - The single-key shortcuts of the `Command`, `CommandDialog`, `Sidebar` and `Pad` examples (React and `grid-gpui`) use `useShortcuts` (React) / the shortcut catalog (`grid-gpui`). Before, they also ran with focus on a checkbox, radio or button inside a form, in a `role="textbox"` field, during IME composition, and again on every repeat of a held key.
 - `grid-gpui` `InputSwitch`, `InputCheckbox`, `InputRadio`, `InputChoice` and `Progress` animate state changes like React: the switch thumb slides and the box, mark and radio dot fade over 120ms, and the fill of a determinate `Progress` grows over 200ms (none with reduced motion).
 - `Dialog` and `AlertDialog` (React and `grid-gpui`, also `Sheet` and `BottomSheet` in React): the button or field that gets the initial focus always shows its focus ring, also when the dialog was opened by a mouse click or opened again. The ring stays until focus moves or a pointer goes down.

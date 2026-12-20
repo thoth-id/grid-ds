@@ -483,7 +483,6 @@ impl RenderOnce for InputDateRange {
                     let current = key_draft.read(cx).focus;
 
                     match key {
-                        "escape" => keys_layer.set(false, window, cx),
                         "tab" => {
                             keys_layer.set(false, window, cx);
                             return;

@@ -1,28 +1,18 @@
 use super::menu::{MenuItem, MenuPanel, Start};
+use super::open::OpenProps;
 use gpui::{
-    AnyElement, AnchoredPositionMode, App, ElementId, FocusHandle, IntoElement, MouseButton,
+    AnyElement, AnchoredPositionMode, App, ElementId, IntoElement, MouseButton,
     ParentElement, Pixels, Point, RenderOnce, SharedString, Window, anchored, deferred, div,
     prelude::*,
 };
 use gpui_base::POPUP_PRIORITY;
 use std::rc::Rc;
 
+#[derive(Clone, Copy)]
 enum Place {
     /// Relative to the top left corner of the area.
     Area(Point<Pixels>),
     Window(Point<Pixels>),
-}
-
-struct Opened {
-    place: Place,
-    by_user: bool,
-    focus_pending: bool,
-    restore: Option<FocusHandle>,
-}
-
-#[derive(Default)]
-struct State {
-    opened: Option<Opened>,
 }
 
 /// A menu that a right click opens over an area, with the same items as `DropdownMenu`.
@@ -75,89 +65,58 @@ impl ParentElement for ContextMenu {
 impl RenderOnce for ContextMenu {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let default_position = self.default_position;
-        let state = window.use_keyed_state((self.id.clone(), "state"), cx, |_, _| State {
-            opened: default_position.map(|position| Opened {
-                place: Place::Area(position),
-                by_user: false,
-                focus_pending: false,
-                restore: None,
-            }),
+        let layer = OpenProps {
+            default_open: default_position.is_some(),
+            ..OpenProps::default()
+        }
+        .bind(&self.id, window, cx);
+        let place = window.use_keyed_state((self.id.clone(), "place"), cx, |_, _| {
+            Place::Area(default_position.unwrap_or_default())
         });
         let focus = window
             .use_keyed_state((self.id.clone(), "focus"), cx, |_, cx| cx.focus_handle())
             .read(cx)
             .clone();
 
-        let open = state.clone();
+        let open = layer.clone();
+        let at = place.clone();
         let area = div()
             .id(self.id.clone())
             .relative()
             .on_mouse_down(MouseButton::Right, move |event, window, cx| {
-                let restore = window.focused(cx);
-
-                open.update(cx, |state, cx| {
-                    state.opened = Some(Opened {
-                        place: Place::Window(event.position),
-                        by_user: true,
-                        focus_pending: true,
-                        restore,
-                    });
-                    cx.notify();
-                });
+                open.set(false, window, cx);
+                at.update(cx, |place, _| *place = Place::Window(event.position));
+                open.set(true, window, cx);
                 cx.stop_propagation();
             })
             .children(self.children);
 
-        let Some(opened) = &state.read(cx).opened else {
+        if !layer.is_open(cx) {
             return area;
-        };
+        }
 
-        let (place, position) = match opened.place {
+        let (mode, position) = match *place.read(cx) {
             Place::Area(position) => (AnchoredPositionMode::Local, position),
             Place::Window(position) => (AnchoredPositionMode::Window, position),
         };
-        let start = if opened.by_user {
+        let start = if layer.opened_by_user(cx) {
             Start::First
         } else {
+            layer.take_focus(cx);
+
             Start::None
         };
 
-        if opened.focus_pending {
-            let focus = focus.clone();
+        layer.attach(&self.id, &focus, None, window, cx);
 
-            window.defer(cx, move |window, cx| focus.focus(window, cx));
-            state.update(cx, |state, _| {
-                if let Some(opened) = &mut state.opened {
-                    opened.focus_pending = false;
-                }
-            });
-        }
-
-        let close = {
-            let focus = focus.clone();
-
-            Rc::new(move |window: &mut Window, cx: &mut App| {
-                let restore = state.update(cx, |state, cx| {
-                    cx.notify();
-                    state.opened.take().and_then(|opened| opened.restore)
-                });
-
-                if focus.contains_focused(window, cx) {
-                    match restore {
-                        Some(restore) => restore.focus(window, cx),
-                        None => window.blur(cx),
-                    }
-                }
-            })
-        };
-        let dismiss = close.clone();
-        let outside = close;
+        let close = layer.clone();
+        let outside = layer.clone();
 
         // The anchored layer sits where its parent starts, so a corner pins it to the area.
         area.child(div().absolute().top_0().left_0().child(
             deferred(
                 anchored()
-                    .position_mode(place)
+                    .position_mode(mode)
                     .position(position)
                     .snap_to_window_with_margin(gpui::px(8.0))
                     .child(
@@ -165,12 +124,11 @@ impl RenderOnce for ContextMenu {
                             (self.id, "menu"),
                             &focus,
                             Rc::new(self.items),
-                            move |window, cx| dismiss(window, cx),
+                            move |window, cx| close.set(false, window, cx),
                         )
                         .label(self.label)
                         .start(start)
-                        .close_on_blur()
-                        .on_outside(move |window, cx| outside(window, cx)),
+                        .on_outside(move |window, cx| outside.set(false, window, cx)),
                     ),
             )
             .with_priority(POPUP_PRIORITY),

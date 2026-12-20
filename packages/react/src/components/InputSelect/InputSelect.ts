@@ -1,6 +1,7 @@
 import { cx } from '../../../../web/src/utils'
 import { Input } from '../Input/Input'
-import { useControlled, useDismiss, useOpen } from '../../shared/hooks'
+import { useAnchor } from '../../shared/anchor'
+import { useControlled } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
 import {
@@ -234,45 +235,35 @@ function InputSelectListField(
   const t = useT()
   const id = inputId(props)
   const [value, setValue] = useControlled(controlledValue, defaultValue)
-  const [isOpen, setIsOpen, resetOpen] = useOpen({
+  const isFrozen = locked || disabled
+  const anchor = useAnchor({
     defaultOpen,
+    frozen: isFrozen,
     open,
     onClose,
     onOpen
   })
+  const isOpen = anchor.open
   const [active, setActive] = useState(0)
-  const wrapRef = useRef<HTMLDivElement>(null)
-  const buttonRef = useRef<HTMLButtonElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
-  const isUserOpenRef = useRef(false)
-  const setRef = inputRef(ref, buttonRef)
-  const isFrozen = locked || disabled
-  const isShown = isOpen && !isFrozen
+  const setRef = inputRef(ref, anchor.trigger)
   const selected = options.find((option) => option.value === value)
 
-  useDismiss(wrapRef, isShown, () => setIsOpen(false))
-
   useEffect(() => {
-    if (isFrozen && isOpen) {
-      resetOpen(false)
-    }
-  }, [isFrozen])
-
-  useEffect(() => {
-    if (isShown && isUserOpenRef.current && listRef.current) {
+    if (isOpen && anchor.user.current && listRef.current) {
       listRef.current.focus({ preventScroll: true })
     }
-  }, [isShown])
+  }, [isOpen])
 
   useEffect(() => {
     const list = listRef.current
 
-    if (!isShown || !list) {
+    if (!isOpen || !list) {
       return
     }
 
     scrollInputSelectActive(list, active)
-  }, [active, isShown])
+  }, [active, isOpen])
 
   function openList(): void {
     const index = options.findIndex((option) => option.value === value)
@@ -280,13 +271,11 @@ function InputSelectListField(
     const nextActive = Math.max(index, 0)
 
     setActive(nextActive)
-    isUserOpenRef.current = true
-    setIsOpen(true)
+    anchor.show()
   }
 
   function closeList(): void {
-    setIsOpen(false)
-    buttonRef.current?.focus()
+    anchor.close()
   }
 
   function choose(option: InputOption | undefined): void {
@@ -381,7 +370,7 @@ function InputSelectListField(
         break
 
       case 'Tab':
-        setIsOpen(false)
+        anchor.hide()
         break
     }
   }
@@ -392,7 +381,7 @@ function InputSelectListField(
     }
 
     if (isOpen) {
-      setIsOpen(false)
+      anchor.hide()
     } else {
       openList()
     }
@@ -437,8 +426,8 @@ function InputSelectListField(
   const attrs: InputSelectTriggerAttrs = {
     ...inputAttrs(props, id, { type: 'button' }),
     ref: setRef,
-    'aria-controls': isShown ? `${id}-l` : undefined,
-    'aria-expanded': isShown,
+    'aria-controls': isOpen ? `${id}-l` : undefined,
+    'aria-expanded': isOpen,
     'aria-haspopup': 'listbox',
     'aria-required': required || undefined,
     autoComplete: undefined,
@@ -457,11 +446,12 @@ function InputSelectListField(
   )
 
   const wrap = h('div', {
-    ref: wrapRef,
+    ...anchor.props,
+    ref: anchor.wrap,
     className: 'gds-pop-wrap'
   },
     inputBox(props, trigger),
-    isShown && h('ul', {
+    isOpen && h('ul', {
       ref: listRef,
       'aria-activedescendant': `${id}-o${active}`,
       'aria-labelledby': id,

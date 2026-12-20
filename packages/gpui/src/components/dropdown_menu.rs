@@ -137,8 +137,7 @@ impl RenderOnce for DropdownMenu {
             return popup;
         }
 
-        layer.track_content(&focus, cx);
-        layer.focus_into(&focus, window, cx);
+        layer.attach(&self.id, &focus, None, window, cx);
 
         let start = if layer.opened_by_user(cx) {
             Start::First
@@ -155,7 +154,6 @@ impl RenderOnce for DropdownMenu {
             })
             .label(self.label.or(self.aria_label))
             .start(start)
-            .close_on_blur()
             .on_outside(move |window, cx| outside.set(false, window, cx)),
         )
     }

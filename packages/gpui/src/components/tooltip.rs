@@ -103,10 +103,7 @@ impl RenderOnce for Tooltip {
                 }
             })
             .on_key_down(move |event, window, cx| {
-                if event.keystroke.key == "escape" {
-                    keys.cancel_delay(&pending, cx);
-                    keys.set(false, window, cx);
-                }
+                keys.escape(&event.keystroke.key, Some(&pending), window, cx);
             });
 
         if !layer.is_open(cx) {

@@ -13,7 +13,7 @@ use super::tooltip::Tooltip;
 use super::{Size, Tone};
 use crate::core::moments;
 use crate::icon_name::IconName;
-use crate::shared::{dismissable, focus_ring, scrollbar};
+use crate::shared::{focus_ring, scrollbar};
 use crate::strings::{ActiveStrings, Language, Strings};
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -639,8 +639,7 @@ impl RenderOnce for NotificationCenter {
                 let key = event.keystroke.key.as_str();
                 let from_content = keys_focus.contains_focused(window, cx);
 
-                if key == "escape" && keys.is_open(cx) {
-                    keys.set(false, window, cx);
+                if keys.escape(key, None, window, cx) {
                     cx.stop_propagation();
                 } else if matches!(key, "enter" | "space") && !from_content {
                     keys.toggle(window, cx);
@@ -651,24 +650,14 @@ impl RenderOnce for NotificationCenter {
             return div().child(popup).into_any_element();
         }
 
-        layer.track_content(&focus, cx);
-        layer.focus_into(
-            handles.items.first().unwrap_or(&focus),
-            window,
-            cx,
-        );
-        window.use_keyed_state((id.clone(), "focus-out"), cx, |window, cx| {
-            let layer = layer.clone();
+        layer.attach(&id, &focus, handles.items.first(), window, cx);
 
-            window.on_focus_out(&focus, cx, move |_, window, cx| layer.set(false, window, cx))
-        });
-
-        let outside = layer.clone();
         let max_width = window.viewport_size().width - tokens::SPACE_4 * 2.0;
 
         popup
             .content(
-                dismissable(cx, move |window, cx| outside.set(false, window, cx))
+                layer
+                    .panel(cx)
                     .id((id.clone(), "panel"))
                     .role(Role::Dialog)
                     .aria_label(title)

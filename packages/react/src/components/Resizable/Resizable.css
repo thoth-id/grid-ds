@@ -77,12 +77,21 @@
 
 .gds-resize-handle:focus-visible {
   background: var(--gds-focus);
+}
+
+.gds-resize-handle:focus-visible::before {
   outline: 2px solid var(--gds-focus);
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 3px var(--gds-bg);
 }
 
 .gds-resize-handle[data-pointer-focus]:focus-visible {
   background: var(--gds-line);
+}
+
+.gds-resize-handle[data-pointer-focus]:focus-visible::before {
   outline: none;
+  box-shadow: none;
 }
 
 .gds-resize-handle[data-pointer-focus]:focus-visible:hover,

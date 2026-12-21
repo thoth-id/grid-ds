@@ -4,7 +4,7 @@ use super::dialog::close_dialog;
 use super::icon::Icon;
 use super::open::{OpenProps, open_api};
 use crate::icon_name::IconName;
-use crate::shared::{Fade, keyboard_focus};
+use crate::shared::{Fade, focus_ring, keyboard_focus};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -147,15 +147,6 @@ impl RenderOnce for ActionSheet {
                 .children(icon.map(|icon| Icon::new(icon).size(px(20.0))))
                 .child(label)
         };
-        let ring = |focused: bool| {
-            focused.then(|| {
-                div()
-                    .absolute()
-                    .inset_0()
-                    .border_2()
-                    .border_color(colors.focus)
-            })
-        };
         let mut initial = None;
         let mut list = div().flex().flex_col();
 
@@ -184,7 +175,7 @@ impl RenderOnce for ActionSheet {
                 .when(index > 0, |item| {
                     item.min_h(px(53.0)).border_t_1().border_color(colors.line)
                 })
-                .children(ring(shows_focus));
+                .children(shows_focus.then(|| focus_ring(px(0.0), cx)));
 
             let item = if action.disabled {
                 item.text_color(colors.ink_subtle)
@@ -226,7 +217,7 @@ impl RenderOnce for ActionSheet {
                     .font_weight(FontWeight::SEMIBOLD)
                     .border_t_1()
                     .border_color(colors.line)
-                    .children(ring(shows_focus)),
+                    .children(shows_focus.then(|| focus_ring(px(0.0), cx))),
             )
             .cursor_pointer()
             .bg(fade.color([colors.surface, colors.surface_hover, colors.surface_pressed]))

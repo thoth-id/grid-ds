@@ -1,7 +1,7 @@
 use super::icon::Icon;
 use crate::icon_name::IconName;
 use crate::roving::{Arrows, Roving};
-use crate::shared::{Fade, Tint};
+use crate::shared::{Fade, Tint, focus_ring};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -264,15 +264,7 @@ impl RenderOnce for TabBar {
                             .when(is_on, |text| text.font_weight(FontWeight::SEMIBOLD))
                             .child(item.label),
                     )
-                    .when(shows_focus, |tab| {
-                        tab.child(
-                            div()
-                                .absolute()
-                                .inset_0()
-                                .border_2()
-                                .border_color(colors.focus),
-                        )
-                    });
+                    .when(shows_focus, |tab| tab.child(focus_ring(px(0.0), cx)));
 
                 if item.disabled {
                     return tab.text_color(colors.ink_subtle);

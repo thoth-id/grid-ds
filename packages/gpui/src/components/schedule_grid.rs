@@ -9,7 +9,7 @@ use crate::core::schedule::{
     format_time, layout, off_ranges, segments,
 };
 use crate::density::Density;
-use crate::shared::{scrollbar, tabular};
+use crate::shared::{focus_ring, scrollbar, tabular};
 use crate::strings::{ActiveStrings, Language};
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -1266,13 +1266,7 @@ impl RenderOnce for ScheduleGrid {
                                 .border_color(colors.ink),
                         );
                 } else if shows_focus {
-                    block = block.child(
-                        div()
-                            .absolute()
-                            .inset_0()
-                            .border_2()
-                            .border_color(colors.focus),
-                    );
+                    block = block.child(focus_ring(px(0.0), cx));
                 }
 
                 layers.push(block.into_any_element());

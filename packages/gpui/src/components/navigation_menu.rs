@@ -545,7 +545,7 @@ impl RenderOnce for NavigationMenu {
                         )
                     })
                     .when(focused && keyboard, |top| {
-                        top.child(focus_ring(px(-1.0), cx))
+                        top.child(focus_ring(px(0.0), cx))
                     });
                 let top = fade.track_with(top, move |hovered, window, cx| {
                     hover.hover(index, hovered, window, cx)
@@ -725,7 +725,7 @@ fn panel(
                         })),
                 )
                 .when(is_active && shows_focus, |cell| {
-                    cell.child(focus_ring(px(-1.0), cx))
+                    cell.child(focus_ring(px(0.0), cx))
                 })
         })
         .collect();

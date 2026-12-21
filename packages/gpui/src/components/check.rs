@@ -5,7 +5,7 @@ use super::icon::Icon;
 use super::progress::emphasized;
 use crate::density::Density;
 use crate::icon_name::IconName;
-use crate::shared::{FAST, changed, focus_ring, mix};
+use crate::shared::{FAST, changed, mix};
 use crate::theme::ActiveTheme;
 use gpui::{
     Animation, AnimationExt, AnyElement, App, Div, ElementId, Hsla, Pixels, Window, div,
@@ -22,6 +22,18 @@ pub(super) fn row_height(density: Density) -> Pixels {
         Density::Comfortable => px(44.0),
         _ => px(24.0),
     }
+}
+
+/// Gives a checkbox, radio or switch row the room for its focus ring: 4px above and below and 8px
+/// at the sides, taken back with an equal negative margin so the layout does not move. Draw the
+/// ring with `focus_ring` as the last child, while the control has keyboard focus.
+pub(super) fn ring_room<E: Styled>(row: E, min_height: Pixels) -> E {
+    row.relative()
+        .px(px(8.0))
+        .py(px(4.0))
+        .mx(px(-8.0))
+        .my(px(-4.0))
+        .min_h(min_height + px(8.0))
 }
 
 /// The border, fill and mark colour of a box that is on or off. A locked one shows its value in
@@ -41,7 +53,7 @@ fn paint(is_on: bool, locked: Option<Hsla>, cx: &App) -> (Hsla, Hsla, Hsla) {
 }
 
 /// Returns a box without its mark.
-fn check_frame(is_on: bool, shows_focus: bool, locked: Option<Hsla>, cx: &App) -> Div {
+fn check_frame(is_on: bool, locked: Option<Hsla>, cx: &App) -> Div {
     let colors = &cx.theme().colors;
     let (border, fill, ink) = paint(is_on, locked, cx);
 
@@ -65,11 +77,10 @@ fn check_frame(is_on: bool, shows_focus: bool, locked: Option<Hsla>, cx: &App) -
 
             check.group_hover(GROUP, move |style| style.border_color(hover))
         })
-        .when(shows_focus, |check| check.child(focus_ring(px(2.0), cx)))
 }
 
 /// Returns the dot of a radio, without its inner dot. `locked` works as in `animated_check_box`.
-fn radio_frame(checked: bool, shows_focus: bool, locked: Option<Hsla>, cx: &App) -> Div {
+fn radio_frame(checked: bool, locked: Option<Hsla>, cx: &App) -> Div {
     let colors = &cx.theme().colors;
     let (border, fill, _) = paint(checked, locked, cx);
 
@@ -92,9 +103,6 @@ fn radio_frame(checked: bool, shows_focus: bool, locked: Option<Hsla>, cx: &App)
             };
 
             dot.group_hover(GROUP, move |style| style.border_color(hover))
-        })
-        .when(shows_focus, |dot| {
-            dot.child(focus_ring(px(2.0), cx).rounded_full())
         })
 }
 
@@ -146,13 +154,12 @@ impl Mark {
 pub(super) fn animated_check_box(
     id: ElementId,
     state: CheckboxState,
-    shows_focus: bool,
     locked: Option<Hsla>,
     window: &mut Window,
     cx: &mut App,
 ) -> AnyElement {
     let (previous, changes) = changed(window, cx, (id.clone(), "state"), state);
-    let frame = check_frame(state != CheckboxState::Unchecked, shows_focus, locked, cx);
+    let frame = check_frame(state != CheckboxState::Unchecked, locked, cx);
     let (_, _, ink) = paint(true, locked, cx);
 
     if changes == 0 || cx.reduce_motion() {
@@ -200,7 +207,7 @@ pub(super) fn disabled_check_box(
     let under = cx.theme().colors.bg;
     let faded = |color: Hsla| under.blend(color.opacity(0.45));
 
-    check_frame(state != CheckboxState::Unchecked, false, locked, cx)
+    check_frame(state != CheckboxState::Unchecked, locked, cx)
         .border_color(faded(border))
         .bg(faded(fill))
         .text_color(faded(ink))
@@ -213,13 +220,12 @@ pub(super) fn disabled_check_box(
 pub(super) fn animated_radio_dot(
     id: ElementId,
     checked: bool,
-    shows_focus: bool,
     locked: Option<Hsla>,
     window: &mut Window,
     cx: &mut App,
 ) -> AnyElement {
     let (previous, changes) = changed(window, cx, (id.clone(), "checked"), checked);
-    let frame = radio_frame(checked, shows_focus, locked, cx);
+    let frame = radio_frame(checked, locked, cx);
     let (_, _, ink) = paint(true, locked, cx);
 
     if changes == 0 || cx.reduce_motion() {

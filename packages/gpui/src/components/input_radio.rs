@@ -1,10 +1,11 @@
-use super::check::{GROUP, animated_radio_dot, row_height};
+use super::check::{GROUP, animated_radio_dot, ring_room, row_height};
 use crate::roving::{Arrows, Roving};
+use crate::shared::focus_ring;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
     App, Axis, CursorStyle, ElementId, IntoElement, RenderOnce, Role, SharedString, Window,
-    accesskit, div, prelude::*,
+    accesskit, div, prelude::*, px,
 };
 use gpui_base::Radio;
 use std::rc::Rc;
@@ -155,7 +156,7 @@ impl RenderOnce for InputRadio {
                     .flex()
                     .items_center()
                     .gap(tokens::SPACE_2)
-                    .min_h(row_height(density))
+                    .map(|radio| ring_room(radio, row_height(density)))
                     .text_color(theme.colors.ink)
                     .font_family(tokens::FONT_SANS)
                     .text_size(density.text_size())
@@ -168,12 +169,12 @@ impl RenderOnce for InputRadio {
                     .child(animated_radio_dot(
                         (self.id.clone(), index.to_string()).into(),
                         is_checked,
-                        shows_focus,
                         self.locked.then_some(theme.colors.line),
                         window,
                         cx,
                     ))
                     .child(option.label)
+                    .when(shows_focus, |radio| radio.child(focus_ring(px(0.0), cx)))
             })
             .collect();
 

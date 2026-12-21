@@ -49,10 +49,7 @@
 .gds-mob-action:focus-visible {
   outline: 2px solid var(--gds-focus);
   outline-offset: -2px;
-}
-
-.gds-mob-actions .gds-mob-action[data-focus-ring]:focus {
-  outline-offset: -2px;
+  box-shadow: inset 0 0 0 3px var(--gds-bg);
 }
 
 .gds-mob-action:disabled {

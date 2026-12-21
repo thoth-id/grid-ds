@@ -14,7 +14,7 @@ use super::{Size, Tone};
 use crate::OpenHandle;
 use crate::core::moments;
 use crate::icon_name::IconName;
-use crate::shared::{Fade, scrollbar};
+use crate::shared::{Fade, focus_ring, scrollbar};
 use crate::strings::{ActiveStrings, Language, Strings};
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -831,15 +831,7 @@ fn row(
                         }),
                 ),
         )
-        .when(shows_focus, |row| {
-            row.child(
-                div()
-                    .absolute()
-                    .inset_0()
-                    .border_2()
-                    .border_color(cx.theme().colors.focus),
-            )
-        })
+        .when(shows_focus, |row| row.child(focus_ring(px(0.0), cx)))
 }
 
 /// "Load more", or the spinner while the next page loads. With `infinite` it asks for the next

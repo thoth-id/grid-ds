@@ -157,7 +157,7 @@ impl RenderOnce for Breadcrumb {
                             })
                     })
                     .child(item.label)
-                    .when(shows_focus, |link| link.child(focus_ring(px(1.0), cx))),
+                    .when(shows_focus, |link| link.child(focus_ring(px(0.0), cx))),
             )
             .child(div().text_color(colors.ink_subtle).child("/"))
             .into_any_element()

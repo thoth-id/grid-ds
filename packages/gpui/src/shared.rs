@@ -388,14 +388,42 @@ impl Glow {
     }
 }
 
-/// Returns the 2px focus ring, 1px outside an element with a border of `border` px.
+/// Returns the focus ring of an element with a border of `border` px, drawn inside it: the outer
+/// 2px of the element in the focus colour, over its own border, and the next 1px in the page
+/// colour so the ring stays apart from a fill. Nothing is drawn outside the element.
 /// Add it as the last child of a `relative()` element, only while it has keyboard focus.
-pub(crate) fn focus_ring(border: Pixels, cx: &App) -> Div {
+///
+/// GPUI paints the border of an element after its children, so a ring that must cover a border
+/// goes through [`raised_ring`]: this does it when `border` is not 0.
+pub(crate) fn focus_ring(border: Pixels, cx: &App) -> AnyElement {
+    let frame = focus_frame(border, cx);
+
+    if border > px(0.0) {
+        raised_ring(frame).into_any_element()
+    } else {
+        frame.into_any_element()
+    }
+}
+
+/// The frame of [`focus_ring`], for a ring that needs its own placement or [`raised_ring`].
+pub(crate) fn focus_frame(border: Pixels, cx: &App) -> Div {
+    ring_in(border, cx.theme().colors.focus, cx)
+}
+
+/// Like [`focus_frame`] in another colour, such as the danger colour of a field with an error.
+pub(crate) fn ring_in(border: Pixels, color: impl Into<Hsla>, cx: &App) -> Div {
     div()
         .absolute()
-        .inset(-(border + px(3.0)))
+        .inset(-border)
         .border_2()
-        .border_color(cx.theme().colors.focus)
+        .border_color(color)
+        .child(
+            div()
+                .absolute()
+                .inset_0()
+                .border_1()
+                .border_color(cx.theme().colors.bg),
+        )
 }
 
 /// The windows that have had mouse input, see [`keyboard_focus`].
@@ -484,7 +512,8 @@ pub(crate) fn raised(child: impl IntoElement) -> Raised {
 }
 
 /// Like [`raised`], for a focus ring. It paints above dialogs and popups, which are deferred
-/// too, or a ring on a control inside them would be covered. A deferred draw loses the opacity of
+/// too, or a ring on a control inside them would be covered. It also paints over the border of
+/// its own element, which GPUI draws after the children. A deferred draw loses the opacity of
 /// its ancestors, so the ring takes the one of the layer that is fading in around it.
 pub(crate) fn raised_ring(ring: Div) -> Raised {
     let opacity = LAYER_OPACITY.get();

@@ -323,7 +323,7 @@ impl RenderOnce for AppShell {
                     .bg(colors.bg)
                     .text_color(colors.ink)
                     .child(skip_text)
-                    .child(focus_ring(px(-1.0), cx))
+                    .child(focus_ring(px(1.0), cx))
             })
             .track_focus(&skip_focus.tab_index(-1).tab_stop(true))
             .on_click({

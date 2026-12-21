@@ -140,6 +140,7 @@
 .gds-nc .gds-nc-main[data-focus-ring]:focus {
   outline: 2px solid var(--gds-focus);
   outline-offset: -2px;
+  box-shadow: inset 0 0 0 3px var(--gds-bg);
 }
 
 .gds-nc-icon {

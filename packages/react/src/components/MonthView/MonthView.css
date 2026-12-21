@@ -44,7 +44,8 @@
 .gds-sched-chip:focus-visible {
   z-index: 1;
   outline: 2px solid var(--gds-focus);
-  outline-offset: 1px;
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 2px var(--gds-bg);
 }
 
 .gds-sched-chip-time {
@@ -160,7 +161,8 @@
 
 .gds-month-day:focus-visible {
   outline: 2px solid var(--gds-focus);
-  outline-offset: 1px;
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 3px var(--gds-bg);
 }
 
 .gds-sched-more {
@@ -189,7 +191,8 @@
 
 .gds-sched-more:focus-visible {
   outline: 2px solid var(--gds-focus);
-  outline-offset: 1px;
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 3px var(--gds-bg);
 }
 
 .gds-month-pop {

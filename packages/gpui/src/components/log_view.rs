@@ -597,7 +597,7 @@ impl RenderOnce for LogView {
                     )
                     .children(empty)
                     .children(jump)
-                    .when(shows_focus, |log| log.child(focus_ring(px(-1.0), cx))),
+                    .when(shows_focus, |log| log.child(focus_ring(px(0.0), cx))),
             )
     }
 }

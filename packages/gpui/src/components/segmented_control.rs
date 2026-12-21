@@ -1,5 +1,5 @@
 use crate::roving::{Arrows, Roving};
-use crate::shared::{Fade, Tint, focus_ring, raised, raised_ring};
+use crate::shared::{Fade, Tint, focus_ring, raised};
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
@@ -176,7 +176,7 @@ impl RenderOnce for SegmentedControl {
                         ))
                     })
                     .when(shows_focus, |segment| {
-                        segment.child(raised_ring(focus_ring(px(1.0), cx)))
+                        segment.child(focus_ring(px(1.0), cx))
                     });
 
                 segment

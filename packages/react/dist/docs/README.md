@@ -18,7 +18,7 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - Text in `ink`, secondary text in `ink-muted`, placeholders and disabled text in `ink-subtle`.
 - Primary buttons, checked boxes, on switches and selected days use `primary` with `on-primary` on top.
 - Status text and icons in `info`, `success`, `warning` or `danger`, on their tints `info-bg`, `success-bg`, `warning-bg`, `danger-bg`. `info` is for neutral news (a new feature, a scheduled maintenance), never for links or decoration. Never fill a large area with a status colour; the one exception is a `primary` Button with `tone="danger"` for an action that cannot be undone. Actions take only `tone` `neutral` or `danger`.
-- Focus is a solid 2px `focus` outline: offset 1px on buttons and checkboxes, drawn inside text fields.
+- Focus is a solid 2px `focus` ring drawn inside the focused element, over its border, with 1px of `bg` inside the ring so it stays visible on a fill. Checkbox, radio and switch put it on their row (box and label). A ring never sits outside the element (ADR 0018).
 
 ## Type
 

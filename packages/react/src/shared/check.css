@@ -4,6 +4,8 @@
   align-items: center;
   gap: var(--gds-space-2);
   min-height: var(--gds-check-h, 24px);
+  margin: calc(var(--gds-space-1) * -1) calc(var(--gds-space-2) * -1);
+  padding: var(--gds-space-1) var(--gds-space-2);
   font-size: var(--gds-fs);
   line-height: 20px;
   cursor: pointer;
@@ -71,10 +73,10 @@
   opacity: 1;
 }
 
-.gds-check-input:focus-visible+.gds-check-box,
-.gds-check-input:focus-visible+.gds-radio-dot {
+.gds-check:has(.gds-check-input:focus-visible) {
   outline: 2px solid var(--gds-focus);
-  outline-offset: 2px;
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 3px var(--gds-bg);
 }
 
 .gds-check.is-disabled {

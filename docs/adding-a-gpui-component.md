@@ -30,7 +30,7 @@ Never edit `tokens.rs`, `density.rs`, `icon_name.rs` or `text.rs`: `scripts/gpui
 - Colours, spacing, type and control heights come from `cx.theme()` and `tokens`. Sizes that the CSS writes as plain numbers are plain `px(...)`. No radius except radio dots and the record mark, no gradients, shadows only through `shared::floating`.
 - Every size that the CSS reads from a density variable comes from `cx.theme().density`.
 - Every text the component writes comes from `cx.text(Text::...)`. The keys are generated from the React table.
-- Every control works from the keyboard, shows `focus_ring` only on keyboard focus, has a `role` and an `aria_label`, and ends with `.a11y_disabled(...)` when it can be disabled.
+- Every control works from the keyboard, shows `focus_ring` only on keyboard focus (drawn inside the element, never outside; checkbox, radio and switch ring their row; ADR 0018), has a `role` and an `aria_label`, and ends with `.a11y_disabled(...)` when it can be disabled.
 - Draw a border or ring over the next sibling with `shared::raised`, never with `deferred`: deferred content is not clipped by its scroll panel, and focusable items inside it go to the end of the Tab order.
 - Motion respects `cx.reduce_motion()`.
 - Doc comments say what a name does not. No section banners, no commented-out code, no `unwrap` on app data.

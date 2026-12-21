@@ -4,7 +4,7 @@ use super::ActionTone;
 use super::icon::Icon;
 use super::typography::Shortcut;
 use crate::icon_name::IconName;
-use crate::shared::{dismissable, floating};
+use crate::shared::{dismissable, floating, focus_ring};
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
@@ -350,13 +350,7 @@ impl RenderOnce for MenuPanel {
                             row.child(div().ml(self.shortcut_gap).child(Shortcut::new(shortcut)))
                         })
                         .when(is_active && shows_focus, |row| {
-                            row.child(
-                                div()
-                                    .absolute()
-                                    .inset_0()
-                                    .border_2()
-                                    .border_color(colors.focus),
-                            )
+                            row.child(focus_ring(px(0.0), cx))
                         })
                         .a11y_disabled(item.disabled)
                         .into_any_element()

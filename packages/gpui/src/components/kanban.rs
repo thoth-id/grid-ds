@@ -777,7 +777,7 @@ impl<T: Clone + 'static> RenderOnce for Kanban<T> {
                             .relative();
 
                             if shows_focus {
-                                part = part.child(focus_ring(px(-3.0), cx));
+                                part = part.child(focus_ring(px(0.0), cx));
                             }
 
                             part.into_any_element()
@@ -821,7 +821,7 @@ impl<T: Clone + 'static> RenderOnce for Kanban<T> {
                                     .border_color(colors.ink),
                             );
                         } else if shows_focus && !self.handle {
-                            card = card.child(focus_ring(px(-3.0), cx));
+                            card = card.child(focus_ring(px(0.0), cx));
                         }
 
                         card.into_any_element()

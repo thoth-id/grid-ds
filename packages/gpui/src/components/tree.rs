@@ -1,7 +1,7 @@
 use super::icon::Icon;
 use crate::core::lists::{TreeLike, TreeRow, tree_flat};
 use crate::icon_name::IconName;
-use crate::shared::{Fade, Tint, scrollbar};
+use crate::shared::{Fade, Tint, focus_ring, scrollbar};
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
@@ -653,13 +653,7 @@ impl RenderOnce for Tree {
                                     },
                                 ))
                                 .when(is_current && is_focused, |item| {
-                                    item.child(
-                                        div()
-                                            .absolute()
-                                            .inset_0()
-                                            .border_2()
-                                            .border_color(colors.focus),
-                                    )
+                                    item.child(focus_ring(px(0.0), cx))
                                 });
 
                         fade.tint(item, [rest, hovered, hovered]).into_any_element()

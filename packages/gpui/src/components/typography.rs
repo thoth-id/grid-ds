@@ -78,7 +78,7 @@ impl RenderOnce for Link {
                     })
             })
             .child(self.text)
-            .when(shows_focus, |link| link.child(focus_ring(px(1.0), cx)))
+            .when(shows_focus, |link| link.child(focus_ring(px(0.0), cx)))
     }
 }
 

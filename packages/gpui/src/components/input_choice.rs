@@ -1,7 +1,7 @@
 use super::check::{GROUP, animated_check_box, animated_radio_dot};
 use crate::density::Density;
 use crate::roving::{Arrows, Roving};
-use crate::shared::Fade;
+use crate::shared::{Fade, Raised, focus_frame, raised_ring};
 use crate::theme::ActiveTheme;
 use crate::tokens::{self, Colors};
 use gpui::{
@@ -196,14 +196,8 @@ impl RenderOnce for InputChoice {
                         &fade,
                         is_checked,
                         is_disabled,
-                        animated_check_box(
-                            id.clone().into(),
-                            state,
-                            shows_focus,
-                            locked,
-                            window,
-                            cx,
-                        ),
+                        animated_check_box(id.clone().into(), state, locked, window, cx),
+                        shows_focus.then(|| cell_ring(cx)),
                         colors,
                         density,
                         self.min_width,
@@ -233,14 +227,8 @@ impl RenderOnce for InputChoice {
                         &fade,
                         is_checked,
                         is_disabled,
-                        animated_radio_dot(
-                            id.clone().into(),
-                            is_checked,
-                            shows_focus,
-                            locked,
-                            window,
-                            cx,
-                        ),
+                        animated_radio_dot(id.clone().into(), is_checked, locked, window, cx),
+                        shows_focus.then(|| cell_ring(cx)),
                         colors,
                         density,
                         self.min_width,
@@ -277,6 +265,12 @@ impl RenderOnce for InputChoice {
     }
 }
 
+/// Returns the focus ring of a cell: over its right and bottom border too, like the border of a
+/// checked cell.
+fn cell_ring(cx: &App) -> Raised {
+    raised_ring(focus_frame(px(0.0), cx).right(px(-1.0)).bottom(px(-1.0)))
+}
+
 /// Returns the joined cell around a radio or a checkbox: the mark, the title and the description.
 fn cell<E>(
     root: E,
@@ -285,6 +279,7 @@ fn cell<E>(
     is_checked: bool,
     is_disabled: bool,
     mark: impl IntoElement,
+    ring: Option<Raised>,
     colors: &Colors,
     density: Density,
     min_width: Pixels,
@@ -362,4 +357,5 @@ where
                     }),
             )
         })
+        .children(ring)
 }

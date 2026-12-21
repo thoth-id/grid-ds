@@ -480,10 +480,10 @@ function BarChart(props: BarChartProps): ReactElement {
       className: 'gds-chart-focus',
       role: 'img',
       style: {
-        height: Math.max(rect.height, 1) + 4,
-        left: rect.x - 2,
-        top: rect.y - 2,
-        width: Math.max(rect.width, 1) + 4
+        height: Math.max(rect.height, 1) + 6,
+        left: rect.x - 3,
+        top: rect.y - 3,
+        width: Math.max(rect.width, 1) + 6
       },
       tabIndex: index === focusIndex ? 0 : -1,
       onBlur,

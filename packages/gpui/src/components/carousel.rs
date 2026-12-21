@@ -207,7 +207,7 @@ impl RenderOnce for Carousel {
                             })
                             .children(slides),
                     )
-                    .when(shows_focus, |track| track.child(focus_ring(px(1.0), cx))),
+                    .when(shows_focus, |track| track.child(focus_ring(px(0.0), cx))),
             )
             .child(
                 div()

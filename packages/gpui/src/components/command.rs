@@ -3,7 +3,7 @@ use super::modal::{self, Modal, Placement};
 use super::open::{OpenProps, open_api};
 use super::typography::Shortcut;
 use crate::icon_name::IconName;
-use crate::shared::floating;
+use crate::shared::{floating, focus_ring};
 use crate::shortcuts::{Hotkey, command_hotkey, list_hotkey};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
@@ -525,15 +525,7 @@ impl RenderOnce for Command {
                             .text_size(px(15.0))
                             .child(Input::new(&input)),
                     )
-                    .when(search_focused, |row| {
-                        row.child(
-                            div()
-                                .absolute()
-                                .inset_0()
-                                .border_2()
-                                .border_color(colors.focus),
-                        )
-                    }),
+                    .when(search_focused, |row| row.child(focus_ring(px(0.0), cx))),
             )
             .child(body)
     }

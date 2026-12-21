@@ -651,11 +651,11 @@ impl<T: 'static> Rows<T> {
                     .child(animated_check_box(
                         (self.id.clone(), format!("check-box-{row_id}")).into(),
                         state,
-                        check_has_focus,
                         None,
                         window,
                         cx,
-                    )),
+                    ))
+                    .when(check_has_focus, |cell| cell.child(focus_ring(px(0.0), cx))),
             );
         }
 
@@ -663,16 +663,8 @@ impl<T: 'static> Rows<T> {
             line = line.child(self.cell(index, column, row, window, cx));
         }
 
-        line.when(row_has_focus, |line| {
-            line.child(
-                div()
-                    .absolute()
-                    .inset_0()
-                    .border_2()
-                    .border_color(colors.focus),
-            )
-        })
-        .into_any_element()
+        line.when(row_has_focus, |line| line.child(focus_ring(px(0.0), cx)))
+            .into_any_element()
     }
 
     fn cell(
@@ -1166,11 +1158,11 @@ fn header_row<T: 'static>(
                 .child(animated_check_box(
                     (id.clone(), "select-all-box").into(),
                     check_state,
-                    shows_focus,
                     None,
                     window,
                     cx,
-                )),
+                ))
+                .when(shows_focus, |cell| cell.child(focus_ring(px(0.0), cx))),
         );
     }
 

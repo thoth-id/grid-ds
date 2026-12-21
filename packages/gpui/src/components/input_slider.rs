@@ -229,73 +229,79 @@ impl RenderOnce for InputSlider {
                 )
             })
             .child(
-                Slider::new(&state)
-                    .disabled(self.disabled)
-                    .when(!self.disabled, |slider| {
-                        slider.track_focus(&focus.clone().tab_stop(true))
-                    })
-                    .when_some(self.label, |slider, label| {
-                        slider.accessibility_label(label)
-                    })
+                div()
                     .relative()
-                    .w_full()
-                    .h(px(20.0))
-                    .when(self.disabled, |slider| {
-                        slider.cursor(CursorStyle::OperationNotAllowed)
-                    })
-                    .when(!self.disabled && !self.locked, |slider| {
-                        slider.cursor_pointer()
-                    })
-                    .when(self.locked, |slider| slider.cursor_default())
+                    .mx(px(-8.0))
+                    .my(px(-4.0))
+                    .px(px(8.0))
+                    .py(px(4.0))
                     .child(
-                        SliderTrack::new(&state)
+                        Slider::new(&state)
                             .disabled(self.disabled)
+                            .when(!self.disabled, |slider| {
+                                slider.track_focus(&focus.clone().tab_stop(true))
+                            })
+                            .when_some(self.label, |slider, label| {
+                                slider.accessibility_label(label)
+                            })
                             .relative()
-                            .size_full()
+                            .w_full()
+                            .h(px(20.0))
+                            .when(self.disabled, |slider| {
+                                slider.cursor(CursorStyle::OperationNotAllowed)
+                            })
+                            .when(!self.disabled && !self.locked, |slider| {
+                                slider.cursor_pointer()
+                            })
+                            .when(self.locked, |slider| slider.cursor_default())
                             .child(
-                                div()
-                                    .absolute()
-                                    .top(px(8.0))
-                                    .left_0()
-                                    .right_0()
-                                    .h(px(4.0))
-                                    .bg(paint(colors.surface_pressed))
-                                    .child(div().h_full().w(relative(fraction)).bg(paint(
-                                        if self.locked {
-                                            colors.ink_muted
-                                        } else {
-                                            colors.primary
-                                        },
-                                    ))),
-                            )
-                            .child(
-                                SliderIndicator::new(&state)
-                                    .absolute()
-                                    .top_0()
-                                    .bottom_0()
-                                    .left(px(THUMB_RADIUS))
-                                    .right(px(THUMB_RADIUS))
+                                SliderTrack::new(&state)
+                                    .disabled(self.disabled)
+                                    .relative()
+                                    .size_full()
                                     .child(
-                                        SliderThumb::new(&state)
-                                            .disabled(self.disabled)
+                                        div()
                                             .absolute()
-                                            .top(px(3.0))
-                                            .left(relative(fraction))
-                                            .ml(px(-THUMB_RADIUS))
-                                            .size(px(14.0))
-                                            .border_2()
-                                            .border_color(paint(if self.locked {
-                                                colors.ink_muted
-                                            } else {
-                                                colors.primary
-                                            }))
-                                            .bg(colors.bg)
-                                            .when(shows_focus, |thumb| {
-                                                thumb.child(focus_ring(px(3.0), cx))
-                                            }),
+                                            .top(px(8.0))
+                                            .left_0()
+                                            .right_0()
+                                            .h(px(4.0))
+                                            .bg(paint(colors.surface_pressed))
+                                            .child(div().h_full().w(relative(fraction)).bg(paint(
+                                                if self.locked {
+                                                    colors.ink_muted
+                                                } else {
+                                                    colors.primary
+                                                },
+                                            ))),
+                                    )
+                                    .child(
+                                        SliderIndicator::new(&state)
+                                            .absolute()
+                                            .top_0()
+                                            .bottom_0()
+                                            .left(px(THUMB_RADIUS))
+                                            .right(px(THUMB_RADIUS))
+                                            .child(
+                                                SliderThumb::new(&state)
+                                                    .disabled(self.disabled)
+                                                    .absolute()
+                                                    .top(px(3.0))
+                                                    .left(relative(fraction))
+                                                    .ml(px(-THUMB_RADIUS))
+                                                    .size(px(14.0))
+                                                    .border_2()
+                                                    .border_color(paint(if self.locked {
+                                                        colors.ink_muted
+                                                    } else {
+                                                        colors.primary
+                                                    }))
+                                                    .bg(colors.bg),
+                                            ),
                                     ),
                             ),
-                    ),
+                    )
+                    .when(shows_focus, |row| row.child(focus_ring(px(0.0), cx))),
             )
     }
 }

@@ -349,7 +349,7 @@ impl RenderOnce for CodeBlock {
                     )
                     .child(bars.0)
                     .child(bars.1)
-                    .when(shows_focus, |body| body.child(focus_ring(px(-1.0), cx))),
+                    .when(shows_focus, |body| body.child(focus_ring(px(0.0), cx))),
             )
     }
 }

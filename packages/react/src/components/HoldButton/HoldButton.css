@@ -20,5 +20,5 @@
 
 .gds-hold.gds-btn--primary[aria-pressed=true]:focus-visible {
   outline-color: var(--gds-focus);
-  outline-offset: 1px;
+  outline-offset: -2px;
 }

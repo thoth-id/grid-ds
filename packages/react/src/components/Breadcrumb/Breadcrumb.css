@@ -34,8 +34,11 @@
 }
 
 .gds-crumb-link:focus-visible {
+  padding: 2px var(--gds-space-1);
+  margin: -2px calc(var(--gds-space-1) * -1);
   outline: 2px solid var(--gds-focus);
-  outline-offset: 2px;
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 3px var(--gds-bg);
 }
 
 .gds-crumb-sep {

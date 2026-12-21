@@ -706,7 +706,7 @@ impl RenderOnce for ChatThread {
                     .children(empty)
                     .child(after_draw(drawn))
                     .child(bar)
-                    .when(shows_focus, |log| log.child(focus_ring(px(-1.0), cx))),
+                    .when(shows_focus, |log| log.child(focus_ring(px(0.0), cx))),
             )
             .children(jump)
             .child(live(Role::Status, AnnounceLevel::Polite))

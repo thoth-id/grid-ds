@@ -5,7 +5,7 @@ use super::input::{AffixButton, Chrome, Metrics, Options, addon};
 use super::open::Layer;
 use super::popup::Popup;
 use crate::icon_name::IconName;
-use crate::shared::{floating, tabular};
+use crate::shared::{floating, focus_ring, tabular};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -449,13 +449,7 @@ pub(crate) fn list(view: ListView, cx: &mut App) -> AnyElement {
                             )
                             .children(item.trailing.map(Icon::new))
                             .when(is_active && show_focus && !item.disabled, |row| {
-                                row.child(
-                                    div()
-                                        .absolute()
-                                        .inset_0()
-                                        .border_2()
-                                        .border_color(colors.focus),
-                                )
+                                row.child(focus_ring(px(0.0), cx))
                             })
                             .a11y_disabled(item.disabled)
                     })

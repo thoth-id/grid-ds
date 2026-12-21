@@ -1,6 +1,6 @@
 use super::menu::{MenuItem, MenuPanel, Start};
 use super::popup::Popup;
-use crate::shared::{Fade, Tint};
+use crate::shared::{Fade, Tint, focus_ring};
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
@@ -304,13 +304,7 @@ impl RenderOnce for Menubar {
                     })
                     .child(menu.label.clone())
                     .when(focused && keyboard, |trigger| {
-                        trigger.child(
-                            div()
-                                .absolute()
-                                .inset_0()
-                                .border_2()
-                                .border_color(colors.focus),
-                        )
+                        trigger.child(focus_ring(px(0.0), cx))
                     });
                 let trigger = fade.track_with(trigger, move |hovered, window, cx| {
                     let other = hover.open_index(cx).is_some_and(|open| open != index);

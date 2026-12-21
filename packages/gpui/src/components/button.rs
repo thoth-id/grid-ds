@@ -2,7 +2,7 @@ use super::icon::Icon;
 use super::spinner::Spinner;
 use super::{ActionTone, Size};
 use crate::icon_name::IconName;
-use crate::shared::{Fade, Tint, focus_ring, mix, raised_ring};
+use crate::shared::{Fade, Tint, focus_ring, mix};
 use crate::theme::ActiveTheme;
 use crate::tokens::{self, Colors};
 use gpui::{
@@ -206,9 +206,7 @@ impl RenderOnce for Button {
             .when_some(self.trailing_icon, |button, icon| {
                 button.child(Icon::new(icon))
             })
-            .when(shows_focus, |button| {
-                button.child(raised_ring(focus_ring(px(1.0), cx)))
-            });
+            .when(shows_focus, |button| button.child(focus_ring(px(1.0), cx)));
 
         let button = if is_enabled {
             fade.tint(button, [paint.rest, paint.hover, paint.pressed])

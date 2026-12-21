@@ -6,7 +6,7 @@ use super::picker::{Face, OPEN_KEYS, Panel, Picker, anchorage, panel_box};
 use crate::core::color::{self, Hsv};
 use crate::density::Density;
 use crate::icon_name::IconName;
-use crate::shared::{focus_ring, raised_ring};
+use crate::shared::{focus_frame, focus_ring, raised_ring};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -576,7 +576,7 @@ impl RenderOnce for InputColor {
                                 .border_color(cx.theme().colors.line_strong),
                         )
                         .when(ring, |swatch| {
-                            swatch.child(raised_ring(focus_ring(px(0.0), cx)))
+                            swatch.child(raised_ring(focus_frame(px(0.0), cx)))
                         })
                         .into_any_element()
                 })

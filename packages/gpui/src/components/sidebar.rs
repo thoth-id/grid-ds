@@ -1,7 +1,7 @@
 use super::icon::Icon;
 use super::typography::Shortcut;
 use crate::icon_name::IconName;
-use crate::shared::{Fade, Tint, scrollbar};
+use crate::shared::{Fade, Tint, focus_ring, scrollbar};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -167,15 +167,7 @@ impl RenderOnce for SidebarItem {
                     .font_weight(FontWeight::NORMAL)
                     .child(Shortcut::new(shortcut))
             }))
-            .when(shows_focus, |item| {
-                item.child(
-                    div()
-                        .absolute()
-                        .inset_0()
-                        .border_2()
-                        .border_color(colors.focus),
-                )
-            });
+            .when(shows_focus, |item| item.child(focus_ring(px(0.0), cx)));
 
         fade.tint(fade.track(item), [rest, hovered, hovered])
     }

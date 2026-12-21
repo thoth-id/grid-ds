@@ -1,6 +1,6 @@
 use super::icon::Icon;
 use crate::icon_name::IconName;
-use crate::shared::Fade;
+use crate::shared::{Fade, focus_ring};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -239,15 +239,7 @@ impl RenderOnce for Stepper {
                                     .child(description)
                             })),
                     )
-                    .when(shows_focus, |cell| {
-                        cell.child(
-                            div()
-                                .absolute()
-                                .inset_0()
-                                .border_2()
-                                .border_color(colors.focus),
-                        )
-                    })
+                    .when(shows_focus, |cell| cell.child(focus_ring(px(0.0), cx)))
             })
             .collect();
 

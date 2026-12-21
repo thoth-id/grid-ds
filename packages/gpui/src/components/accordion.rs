@@ -1,5 +1,5 @@
 use super::progress::emphasized;
-use crate::shared::caret;
+use crate::shared::{caret, focus_ring};
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
@@ -195,13 +195,7 @@ impl RenderOnce for Accordion {
                         caret(is_open, colors.ink_muted).into_any_element()
                     })
                     .when(shows_focus, |trigger| {
-                        trigger.child(
-                            div()
-                                .absolute()
-                                .inset_0()
-                                .border_2()
-                                .border_color(colors.focus),
-                        )
+                        trigger.child(focus_ring(px(0.0), cx))
                     });
 
                 Section::new()

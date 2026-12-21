@@ -5,7 +5,7 @@ use crate::core::dates::{
 };
 use crate::density::Density;
 use crate::icon_name::IconName;
-use crate::shared::{Fade, tabular};
+use crate::shared::{Fade, focus_ring, tabular};
 use crate::strings::{ActiveStrings, Language, Strings};
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -85,12 +85,6 @@ pub(crate) fn day_cell(
     } else {
         colors.surface_hover
     };
-    let ring = if day.selected {
-        colors.on_primary
-    } else {
-        colors.focus
-    };
-    let inset = if day.selected { px(2.0) } else { px(0.0) };
 
     div()
         .id(id)
@@ -140,9 +134,7 @@ pub(crate) fn day_cell(
                     .bg(colors.ink),
             )
         })
-        .when(day.focused, |cell| {
-            cell.child(div().absolute().inset(inset).border_2().border_color(ring))
-        })
+        .when(day.focused, |cell| cell.child(focus_ring(px(0.0), cx)))
         .a11y_disabled(day.disabled)
         .into_any_element()
 }

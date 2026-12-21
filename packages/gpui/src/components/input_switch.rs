@@ -1,3 +1,4 @@
+use super::check::ring_room;
 use super::progress::emphasized;
 use crate::density::Density;
 use crate::shared::{FAST, changed, focus_ring, mix};
@@ -152,7 +153,7 @@ impl RenderOnce for InputSwitch {
             .flex_none()
             .items_center()
             .gap(tokens::SPACE_2)
-            .min_h(row_height(density))
+            .map(|switch| ring_room(switch, row_height(density)))
             .text_color(colors.ink)
             .font_family(tokens::FONT_SANS)
             .text_size(density.text_size())
@@ -166,13 +167,8 @@ impl RenderOnce for InputSwitch {
                     .opacity(0.45)
                     .cursor(CursorStyle::OperationNotAllowed)
             })
-            .child(
-                div()
-                    .relative()
-                    .flex_none()
-                    .child(track)
-                    .when(shows_focus, |track| track.child(focus_ring(px(2.0), cx))),
-            )
+            .child(div().flex_none().child(track))
             .children(self.label)
+            .when(shows_focus, |switch| switch.child(focus_ring(px(0.0), cx)))
     }
 }

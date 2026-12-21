@@ -39,7 +39,7 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - Text in `ink`, secondary text in `ink-muted`, placeholders and disabled text in `ink-subtle`.
 - Primary buttons, checked boxes, on switches and selected days use `primary` with `on-primary` on top.
 - Status text and icons in `info`, `success`, `warning` or `danger`, on their tints `info-bg`, `success-bg`, `warning-bg`, `danger-bg`. `info` is for neutral news (a new feature, a scheduled maintenance), never for links or decoration. Never fill a large area with a status colour; the one exception is a `primary` Button with `tone="danger"` for an action that cannot be undone. Actions take only `tone` `neutral` or `danger`.
-- Focus is a solid 2px `focus` outline: offset 1px on buttons and checkboxes, drawn inside text fields.
+- Focus is a solid 2px `focus` ring drawn inside the focused element, over its border, with 1px of `bg` inside the ring so it stays visible on a fill. Checkbox, radio and switch put it on their row (box and label). A ring never sits outside the element (ADR 0018).
 
 ## Type
 
@@ -2365,6 +2365,7 @@ Square box for independent on/off choices and multi-select lists. Also exported 
 - `onValueChange(boolean)`. `label` goes next to the box, not above it.
 - Native input underneath: `ref` points to it, and `name` submits `on` when checked (set `nativeProps={{ value }}` to change it).
 - `locked` keeps focus and the value but ignores clicks and Space; `disabled` fades it.
+- The focus ring goes around the whole row (box and label), inside it. The row has 4px by 8px of padding with an equal negative margin, so the layout does not change.
 
 Do: use it for options that take effect on save.
 Don't: use it for a setting that applies immediately; use `Input.Switch`.
@@ -2380,7 +2381,7 @@ Options laid out as joined cells, each with a title and a short description. Als
 - Default: one choice, `value` is a string or `null`. With `multiple`, `value` is a string array. Both are typed together: a string array without `multiple` is a type error.
 - `options`: `{value, label, description?, disabled?}[]`, `onValueChange(value)`, `label` (legend), `minWidth` (px per cell, default 180).
 - Native radios or checkboxes inside, so `name` submits the choice (one entry per chosen value with `multiple`). `ref` points to the first tab stop.
-- The selected cell gets a 2px `primary` outline that covers the shared lines. `locked` keeps focus but ignores clicks and keys.
+- The selected cell gets a 2px `primary` outline that covers the shared lines. `locked` keeps focus but ignores clicks and keys. The focus ring is drawn inside the focused cell.
 - `required` is exposed to assistive technology (`aria-required`) and to `Form`, not enforced by native browser validation.
 
 Do: use it when each option needs a line of explanation (plans, delivery methods).
@@ -2657,6 +2658,7 @@ One choice from 2 to 5 visible options. The only round shape in the system (`rad
 - `label` is the legend; `orientation` is `vertical` (default) or `horizontal`.
 - Native radios in a fieldset: arrow keys move between options and `name` submits the chosen one. `ref` points to the radio that holds the tab stop.
 - `locked` keeps focus and `aria-readonly` but ignores clicks and arrow keys.
+- The focus ring goes around the focused option (dot and label), inside its row.
 - `required` is exposed to assistive technology (`aria-required`) and to `Form`, not enforced by native browser validation.
 
 Do: pick a sensible default.

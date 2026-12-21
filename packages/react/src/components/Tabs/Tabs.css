@@ -33,6 +33,7 @@
 .gds-tab:focus-visible {
   outline: 2px solid var(--gds-focus);
   outline-offset: -2px;
+  box-shadow: inset 0 0 0 3px var(--gds-bg);
 }
 
 .gds-tab:disabled {
@@ -47,12 +48,14 @@
 }
 
 .gds-tabpanel {
-  padding: var(--gds-space-4) 0;
+  margin: 0 calc(var(--gds-space-1) * -1);
+  padding: var(--gds-space-4) var(--gds-space-1);
 }
 
 .gds-tabpanel:focus-visible {
   outline: 2px solid var(--gds-focus);
-  outline-offset: 2px;
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 3px var(--gds-bg);
 }
 
 @media (prefers-reduced-motion: reduce) {

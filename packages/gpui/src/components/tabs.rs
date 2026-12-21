@@ -194,15 +194,7 @@ impl RenderOnce for Tabs {
                                 .bg(shown.border),
                         )
                     })
-                    .when(shows_focus, |tab| {
-                        tab.child(
-                            div()
-                                .absolute()
-                                .inset_0()
-                                .border_2()
-                                .border_color(colors.focus),
-                        )
-                    });
+                    .when(shows_focus, |tab| tab.child(focus_ring(px(0.0), cx)));
 
                 tab.bg(shown.background)
                     .border_color(shown.border)
@@ -242,7 +234,7 @@ impl RenderOnce for Tabs {
                     .py(tokens::SPACE_4)
                     .child(content)
                     .when(shows_panel_focus, |panel| {
-                        panel.child(focus_ring(px(1.0), cx))
+                        panel.child(focus_ring(px(0.0), cx))
                     })
             }))
     }

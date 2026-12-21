@@ -1,6 +1,6 @@
 use super::field::Field;
 use super::input::{InputState, Metrics, Options, input_options, required_error, watch};
-use crate::shared::raised_ring;
+use crate::shared::{raised_ring, ring_in};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -228,15 +228,15 @@ impl RenderOnce for InputOtp {
                     })
                     .children(character)
                     .when(is_active, |item| {
-                        item.child(raised_ring(
-                            div().absolute().inset(px(-1.0)).border_2().border_color(
-                                if error.is_some() {
-                                    colors.danger
-                                } else {
-                                    colors.focus
-                                },
-                            ),
-                        ))
+                        item.child(raised_ring(ring_in(
+                            px(1.0),
+                            if error.is_some() {
+                                colors.danger
+                            } else {
+                                colors.focus
+                            },
+                            cx,
+                        )))
                     })
             });
 

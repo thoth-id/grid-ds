@@ -2,14 +2,14 @@ use super::icon::Icon;
 use super::pointer::bounds_slot;
 use crate::icon_name::IconName;
 use crate::roving::{Arrows, Roving};
-use crate::shared::Fade;
+use crate::shared::{Fade, focus_ring};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
     App, CursorStyle, ElementId, FocusHandle, FontWeight, IntoElement, MouseButton, RenderOnce,
-    Role, SharedString, Window, accesskit, canvas, deferred, div, prelude::*, px, relative,
+    Role, SharedString, Window, accesskit, canvas, div, prelude::*, px, relative,
 };
 use std::rc::Rc;
 
@@ -288,17 +288,6 @@ impl RenderOnce for Pad {
                 cell.border_1().border_color(line).bg(colors.bg)
             })
             .child(button)
-            .when(shows_focus, |cell| {
-                // Outside the cell with a 2px gap, like the React outline, so it never meets the
-                // bar.
-                cell.child(deferred(
-                    div()
-                        .absolute()
-                        .inset(px(-4.0))
-                        .border_2()
-                        .border_color(colors.focus),
-                ))
-            })
             .when(bar, |cell| {
                 cell.child(
                     div()
@@ -316,6 +305,12 @@ impl RenderOnce for Pad {
                         .bg(line)
                         .child(div().h_full().w(relative(progress / 100.0)).bg(ink)),
                 )
+            })
+            .when(shows_focus, |cell| {
+                cell.child(focus_ring(
+                    if self.is_in_grid { px(0.0) } else { px(1.0) },
+                    cx,
+                ))
             })
     }
 }

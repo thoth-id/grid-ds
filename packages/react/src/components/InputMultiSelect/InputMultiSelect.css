@@ -19,8 +19,9 @@
 }
 
 .gds-ms:focus-within {
-  border-color: var(--gds-focus);
-  box-shadow: inset 0 0 0 1px var(--gds-focus);
+  outline: 2px solid var(--gds-focus);
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 2px var(--gds-bg);
 }
 
 .gds-ms.is-invalid {
@@ -28,7 +29,7 @@
 }
 
 .gds-ms.is-invalid:focus-within {
-  box-shadow: inset 0 0 0 1px var(--gds-danger);
+  outline-color: var(--gds-danger);
 }
 
 .gds-ms.is-disabled {
@@ -90,7 +91,8 @@
 
 .gds-tag-x:focus-visible {
   outline: 2px solid var(--gds-focus);
-  outline-offset: -1px;
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 3px var(--gds-bg);
 }
 
 .gds-tag-x:disabled {

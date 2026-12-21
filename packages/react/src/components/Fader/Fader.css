@@ -171,7 +171,8 @@
 
 .gds-fader-track:focus-visible .gds-fader-cap {
   outline: 2px solid var(--gds-focus);
-  outline-offset: 1px;
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 2px var(--gds-bg);
 }
 
 .gds-fader--h .gds-meter {

@@ -454,7 +454,10 @@ impl RenderOnce for Resizable {
                         .with_priority(1),
                     )
                     .when(shows_focus, |element| {
-                        element.child(focus_ring(px(-1.0), cx))
+                        element.child(focus_ring(
+                            if self.bordered { px(1.0) } else { px(0.0) },
+                            cx,
+                        ))
                     });
 
                 nodes.push(if animates && fade.changes > 0 {

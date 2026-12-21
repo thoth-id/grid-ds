@@ -2,7 +2,7 @@ use super::Size;
 use super::icon::Icon;
 use crate::icon_name::IconName;
 use crate::roving::{Arrows, Roving};
-use crate::shared::{Fade, Tint};
+use crate::shared::{Fade, Tint, focus_frame, raised_ring};
 use crate::theme::ActiveTheme;
 use crate::tokens::{self, Colors};
 use gpui::{
@@ -445,13 +445,9 @@ where
             tile.child(outline(0.0, colors.primary))
         })
         .when(look.shows_focus, |tile| {
-            let inset = if look.is_checked && !look.is_icon_only {
-                2.0
-            } else {
-                0.0
-            };
-
-            tile.child(outline(inset, colors.focus))
+            tile.child(raised_ring(
+                focus_frame(px(0.0), cx).right(px(-1.0)).bottom(px(-1.0)),
+            ))
         })
 }
 

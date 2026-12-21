@@ -6,7 +6,7 @@ use super::orientation::Orientation;
 use super::pointer::bounds_slot;
 use crate::core::audio::{db_text, send_meter};
 use crate::icon_name::IconName;
-use crate::shared::{focus_ring, raised, raised_ring};
+use crate::shared::{focus_ring, raised};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -376,9 +376,7 @@ fn icon_button(
                     .border_color(colors.ink),
             ))
         })
-        .when(shows_focus, |button| {
-            button.child(raised_ring(focus_ring(px(1.0), cx)))
-        })
+        .when(shows_focus, |button| button.child(focus_ring(px(1.0), cx)))
 }
 
 impl RenderOnce for SendMatrix {

@@ -820,7 +820,7 @@ impl<T: Clone + 'static> RenderOnce for Sortable<T> {
                         .relative();
 
                         if shows_focus {
-                            part = part.child(focus_ring(px(-3.0), cx));
+                            part = part.child(focus_ring(px(0.0), cx));
                         }
 
                         part.into_any_element()
@@ -883,7 +883,7 @@ impl<T: Clone + 'static> RenderOnce for Sortable<T> {
                             .border_color(colors.ink),
                     );
                 } else if shows_focus && !self.handle {
-                    item = item.child(focus_ring(px(-3.0), cx));
+                    item = item.child(focus_ring(px(0.0), cx));
                 }
 
                 item.into_any_element()

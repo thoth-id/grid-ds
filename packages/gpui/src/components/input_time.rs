@@ -7,7 +7,7 @@ use super::picker::{
 use crate::core::dates::Time;
 use crate::density::Density;
 use crate::icon_name::IconName;
-use crate::shared::{Fade, tabular};
+use crate::shared::{Fade, focus_ring, tabular};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -270,17 +270,7 @@ fn column(column: Column, cx: &mut App) -> AnyElement {
                                     })
                                     .child(text)
                                     .when(show_focus && is_active, |row| {
-                                        row.child(
-                                            div()
-                                                .absolute()
-                                                .inset(if pressed { px(2.0) } else { px(0.0) })
-                                                .border_2()
-                                                .border_color(if pressed {
-                                                    colors.on_primary
-                                                } else {
-                                                    colors.focus
-                                                }),
-                                        )
+                                        row.child(focus_ring(px(0.0), cx))
                                     })
                                     .a11y_disabled(off)
                             })

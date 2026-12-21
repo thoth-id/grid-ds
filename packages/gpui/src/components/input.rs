@@ -8,7 +8,7 @@ use crate::core::brazil;
 use crate::core::masks::{self, MaskDefinition};
 use crate::core::numbers::Parsed;
 use crate::icon_name::IconName;
-use crate::shared::{Fade, Glow, focus_ring, raised, raised_ring, tabular};
+use crate::shared::{Fade, Glow, focus_ring, raised, raised_ring, ring_in, tabular};
 use crate::strings::ActiveStrings;
 use crate::theme::ActiveTheme;
 use crate::tokens::{self, Colors};
@@ -953,15 +953,6 @@ impl Chrome {
                         .h(px(1.0))
                         .bg(colors.line),
                 )
-            })
-            .when(ring_fill.a > 0.0, |cell| {
-                cell.child(raised_ring(
-                    div()
-                        .absolute()
-                        .inset(px(-1.0))
-                        .border_2()
-                        .border_color(ring_fill),
-                ))
             });
         let row = fade
             .track(div().id(id))
@@ -1000,6 +991,9 @@ impl Chrome {
             .child(cell)
             .children(trailing)
             .children(overlay)
+            .when(ring_fill.a > 0.0, |row| {
+                row.child(raised_ring(ring_in(px(1.0), ring_fill, cx)))
+            })
             .when(invalid && !focused, |row| {
                 row.child(raised(
                     div()

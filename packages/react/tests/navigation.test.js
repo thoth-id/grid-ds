@@ -760,13 +760,14 @@ window.__tests['commandKeys'] = async function () {
   key(input, 'Tab')
   await wait()
   expect('tabWrapsToFirst', activeLabel() === 'One')
-  const ring = win.getComputedStyle(host.querySelector('.gds-command-search')).boxShadow
+  const ringStyle = win.getComputedStyle(host.querySelector('.gds-command-search'))
+  const ring = ringStyle.outlineWidth + ' ' + ringStyle.outlineStyle + ' ' + ringStyle.outlineOffset + ' ' + ringStyle.boxShadow
 
   out.ring = ring
-  expect('focusRing', ring.indexOf('inset') !== -1 && ring.indexOf('2px') !== -1)
+  expect('focusRing', ringStyle.outlineWidth === '2px' && ringStyle.outlineOffset === '-2px' && ringStyle.boxShadow.indexOf('inset') !== -1)
   outside.focus()
   await wait()
-  expect('noRingWithoutFocus', win.getComputedStyle(host.querySelector('.gds-command-search')).boxShadow === 'none')
+  expect('noRingWithoutFocus', win.getComputedStyle(host.querySelector('.gds-command-search')).outlineStyle === 'none')
   root.unmount()
   host.remove()
   outside.remove()

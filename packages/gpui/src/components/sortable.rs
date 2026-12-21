@@ -1,15 +1,16 @@
 use super::icon::Icon;
 use crate::core::lists::move_item;
 use crate::icon_name::IconName;
-use crate::shared::{Fade, floating, focus_ring};
+use crate::shared::{Fade, cell_ring, floating};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    AnyElement, App, Bounds, CursorStyle, DispatchPhase, ElementId, IntoElement, KeyDownEvent,
-    MouseButton, MouseMoveEvent, MouseUpEvent, Pixels, Point, RenderOnce, Role, ScrollHandle,
-    SharedString, Size, Window, anchored, canvas, deferred, div, point, prelude::*, px,
+    AnyElement, App, Bounds, CursorStyle, DispatchPhase, Edges, ElementId, IntoElement,
+    KeyDownEvent, MouseButton, MouseMoveEvent, MouseUpEvent, Pixels, Point, RenderOnce, Role,
+    ScrollHandle, SharedString, Size, Window, anchored, canvas, deferred, div, point, prelude::*,
+    px,
 };
 use gpui_base::POPUP_PRIORITY;
 use std::cell::RefCell;
@@ -800,7 +801,7 @@ impl<T: Clone + 'static> RenderOnce for Sortable<T> {
                             .child(grip(IconName::Lock, cx))
                             .into_any_element()
                     } else {
-                        let mut part = grip_handle(
+                        let part = grip_handle(
                             IconName::DragIndicator,
                             (self.id.clone(), format!("grip-{key}")),
                             window,
@@ -816,12 +817,7 @@ impl<T: Clone + 'static> RenderOnce for Sortable<T> {
                                 .cursor(CursorStyle::OpenHand)
                                 .on_mouse_down(MouseButton::Left, grab_target.clone())
                                 .on_key_down(on_key.clone())
-                        })
-                        .relative();
-
-                        if shows_focus {
-                            part = part.child(focus_ring(px(0.0), cx));
-                        }
+                        });
 
                         part.into_any_element()
                     }
@@ -882,8 +878,21 @@ impl<T: Clone + 'static> RenderOnce for Sortable<T> {
                             .border_2()
                             .border_color(colors.ink),
                     );
-                } else if shows_focus && !self.handle {
-                    item = item.child(focus_ring(px(0.0), cx));
+                } else if shows_focus {
+                    item = item.child(cell_ring(
+                        // The list scrolls along a horizontal layout and clips what is past its
+                        // frame.
+                        match layout {
+                            SortableLayout::Vertical | SortableLayout::Grid => Edges::all(true),
+                            SortableLayout::Horizontal => Edges {
+                                top: false,
+                                right: position + 1 < count,
+                                bottom: false,
+                                left: position > 0,
+                            },
+                        },
+                        cx,
+                    ));
                 }
 
                 item.into_any_element()

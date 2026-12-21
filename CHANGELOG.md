@@ -39,6 +39,7 @@ Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep
 - `grid-gpui` `ActionSheet`, `Agenda`, `Calendar` (and its month buttons), `InputChoice`, `InputDateRange`, `InputTime`, `List`, `MonthView`, `NotificationCenter`, `Pad`, `Stepper`, `TabBar`, `TilePicker`, `XYPad`, `Fader`, `Meter`, `Knob`, `Input` (and so `InputMultiSelect`), `CodeEditor`, `Breadcrumb`, `Sortable` and `Kanban` handles, `Link` (and so `Prose`), `FlowGraph`, `AppBar` and `DownloadButton` fade their hover, selected and focus colours over 120 ms like React, and a fade that is reversed halfway starts from the colour on screen.
 - `grid-gpui` `Tabs`, `SegmentedControl`, `TabBar` and `Pad` fade the colours, and the `Tabs` underline, when the selected item changes; `FlowGraph` fades dimmed nodes and edges, `Fader` fades when `dimmed` changes (`ChannelStrip` mute), and the `DownloadButton` progress bar moves over 200 ms.
 - `grid-gpui` `BarChart` and `LineChart` fade the popover and the bar highlight in over 120 ms, like React (none with reduced motion).
+- `InputChoice` (React and `grid-gpui`): a checked cell has a `surface-pressed` tint instead of a `primary` outline. `InputColor` (React and `grid-gpui`): the selected preset shows a check mark, and only keyboard focus draws a ring.
 
 ### Fixed
 
@@ -82,10 +83,13 @@ Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep
 - Fixed-width columns of a virtual `Table` keep their width.
 - `InputTime` options outside `min` and `max` look disabled, and an empty field opens at the first time it allows.
 - `ChatMessage` and `ChatThread` times in 12h locales have no leading zero (`9:20 AM`, not `09:20 AM`); 24h locales keep it (`09:20`).
+- `TilePicker`, `InputChoice`, `Kanban`, `List`, `Sortable`, `InputDateRange`, `InputTime` and `ActionSheet` (React and `grid-gpui`): the focus ring covers the lines the cell shares with its neighbours, so no grey line shows outside it and the gap inside is even.
 
 ### Removed
 
 - The `grid-pwa` command and the `@thoth-dev/grid-ds/pwa/*` templates (`sw.js`, `manifest.webmanifest`, `head.html`); apps keep their own copies.
+- `Sortable` and `Kanban` with `handle` (React and `grid-gpui`): focusing the grip rings the whole item, like an item without a handle, instead of only the 36px grip, and the ring covers the lines the item shares with its neighbours.
+- `grid-gpui` `InputDateRange`: the presets take Tab and show the focus ring on keyboard focus, drawn like React.
 
 ## 0.4.0 (2026-12-17, `react-v0.4.0`)
 

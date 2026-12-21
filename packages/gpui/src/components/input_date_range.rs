@@ -6,15 +6,15 @@ use crate::core::dates::{
     Date, DateRange, Weekday, calendar_target, format_short, month_grid, range_presets,
 };
 use crate::icon_name::IconName;
-use crate::shared::Fade;
+use crate::shared::{Fade, cell_ring};
 use crate::strings::{ActiveStrings, Language};
 use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens::{self, SPACE_3, SPACE_4};
 use gpui::{
-    AnyElement, App, ElementId, Entity, InteractiveElement, IntoElement, ParentElement, RenderOnce,
-    Role, SharedString, StatefulInteractiveElement, Styled, Window, accesskit::Toggled, div,
-    prelude::*, px,
+    AnyElement, App, Edges, ElementId, Entity, InteractiveElement, IntoElement, ParentElement,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window, accesskit::Toggled,
+    div, prelude::*, px,
 };
 use gpui_base::A11yDisabledExt;
 use std::rc::Rc;
@@ -293,11 +293,18 @@ fn preset_button(
     pressed: bool,
     disabled: bool,
     narrow: bool,
+    ring_lines: Edges<bool>,
     on_click: Handler,
     window: &mut Window,
     cx: &mut App,
 ) -> AnyElement {
     let fade = Fade::keyed(id.clone(), usize::from(pressed), window, cx);
+    let focus = window
+        .use_keyed_state((id.clone(), "focus"), cx, |_, cx| cx.focus_handle())
+        .read(cx)
+        .clone();
+    let shows_focus =
+        !disabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
     let theme = cx.theme();
     let colors = &theme.colors;
     let (background, text) = if pressed {
@@ -323,6 +330,7 @@ fn preset_button(
         } else {
             Toggled::False
         })
+        .relative()
         .flex()
         .flex_none()
         .items_center()
@@ -337,10 +345,14 @@ fn preset_button(
         .when(!narrow, |button| button.border_b_1())
         .when(!disabled, |button| {
             fade.track(button)
+                .track_focus(&focus.tab_stop(true))
                 .cursor_pointer()
                 .on_click(move |_, window, cx| on_click(window, cx))
         })
         .child(label)
+        .when(shows_focus, |button| {
+            button.child(cell_ring(ring_lines, cx))
+        })
         .a11y_disabled(disabled)
         .into_any_element()
 }
@@ -481,6 +493,14 @@ impl RenderOnce for InputDateRange {
                             self.value == Some(range),
                             blocked(range.start) || blocked(range.end),
                             narrow,
+                            // Same sides as the React presets: the column has no line past its left
+                            // edge, the row of a narrow window none above it.
+                            Edges {
+                                top: !narrow,
+                                right: true,
+                                bottom: true,
+                                left: narrow && index > 0,
+                            },
                             click,
                             window,
                             cx,

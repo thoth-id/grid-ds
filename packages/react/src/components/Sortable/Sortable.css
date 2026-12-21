@@ -19,7 +19,17 @@
 }
 
 .gds-sortable--horizontal .gds-sortable-item {
+  --gds-ring-t: 0;
+  --gds-ring-b: 0;
   flex: none;
+}
+
+.gds-sortable--horizontal .gds-sortable-item:first-child {
+  --gds-ring-l: 0;
+}
+
+.gds-sortable--horizontal .gds-sortable-item:last-child {
+  --gds-ring-r: 0;
 }
 
 .gds-sortable--horizontal .gds-sortable-item+.gds-sortable-item {
@@ -70,12 +80,8 @@
   user-select: none;
 }
 
-.gds-sortable-item:focus-visible,
 .gds-sort-handle:focus-visible {
-  z-index: 1;
-  outline: 2px solid var(--gds-focus);
-  outline-offset: -2px;
-  box-shadow: inset 0 0 0 3px var(--gds-bg);
+  outline: 0;
 }
 
 .gds-sort-handle {

@@ -16,6 +16,41 @@
   }
 }
 
+/* A cell of a shared-border collection (or the row of a focused handle or checkbox) puts its ring on a layer over the lines it shows. --gds-ring-t/-r/-b/-l move each side of the layer: -1px (default) covers a line outside the cell, 0 its own line or an edge with none. */
+.gds-tile:focus-visible,
+.gds-choice:has(.gds-check-input:focus-visible),
+.gds-kanban-card:focus-visible,
+.gds-kanban-card:has(.gds-sort-handle:focus-visible),
+.gds-li--action:focus-visible,
+.gds-sortable-item:focus-visible,
+.gds-sortable-item:has(.gds-sort-handle:focus-visible),
+.gds-drp-preset:focus-visible,
+.gds-time-opt:focus-visible,
+.gds-mob-action:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 0;
+}
+
+.gds-tile:focus-visible::after,
+.gds-choice:has(.gds-check-input:focus-visible)::after,
+.gds-kanban-card:focus-visible::after,
+.gds-kanban-card:has(.gds-sort-handle:focus-visible)::after,
+.gds-li--action:focus-visible::after,
+.gds-sortable-item:focus-visible::after,
+.gds-sortable-item:has(.gds-sort-handle:focus-visible)::after,
+.gds-drp-preset:focus-visible::after,
+.gds-time-opt:focus-visible::after,
+.gds-mob-action:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: var(--gds-ring-t, -1px) var(--gds-ring-r, -1px) var(--gds-ring-b, -1px) var(--gds-ring-l, -1px);
+  box-sizing: border-box;
+  border: 2px solid var(--gds-focus);
+  box-shadow: inset 0 0 0 1px var(--gds-bg);
+  pointer-events: none;
+}
+
 [data-focus-ring]:not(.gds-input):focus {
   z-index: 1;
   outline: 2px solid var(--gds-focus);

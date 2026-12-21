@@ -67,6 +67,18 @@
   border-top: 1px solid var(--gds-line);
 }
 
+.gds-kanban-list>.gds-kanban-card:last-child {
+  --gds-ring-b: 0;
+}
+
+.gds-kanban-col:first-child .gds-kanban-card {
+  --gds-ring-l: 0;
+}
+
+.gds-kanban-col:last-child .gds-kanban-card {
+  --gds-ring-r: 0;
+}
+
 .gds-kanban-content {
   display: flex;
   flex: 1;
@@ -86,13 +98,6 @@
   -webkit-touch-callout: none;
   -webkit-user-select: none;
   user-select: none;
-}
-
-.gds-kanban-card:focus-visible {
-  z-index: 1;
-  outline: 2px solid var(--gds-focus);
-  outline-offset: -2px;
-  box-shadow: inset 0 0 0 3px var(--gds-bg);
 }
 
 .gds-kanban-card.is-placeholder {

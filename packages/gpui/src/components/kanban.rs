@@ -5,13 +5,13 @@ use super::sortable::{
 };
 use crate::core::lists::{CardSlot, KanbanDrag, kanban_neighbor, kanban_view};
 use crate::icon_name::IconName;
-use crate::shared::{focus_ring, tabular};
+use crate::shared::{cell_ring, tabular};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    AnyElement, App, Bounds, CursorStyle, ElementId, FocusHandle, FontWeight, IntoElement,
+    AnyElement, App, Bounds, CursorStyle, Edges, ElementId, FocusHandle, FontWeight, IntoElement,
     KeyDownEvent, MouseButton, MouseDownEvent, Pixels, RenderOnce, Role, ScrollHandle,
     SharedString, Window, canvas, div, prelude::*, px,
 };
@@ -875,7 +875,7 @@ impl<T: Clone + 'static> RenderOnce for Kanban<T> {
                         };
                         let handle_part: Option<AnyElement> = self.handle.then(|| {
                             let focus = focus.clone();
-                            let mut part = grip_handle(
+                            let part = grip_handle(
                                 IconName::DragIndicator,
                                 (self.id.clone(), format!("grip-{key}")),
                                 window,
@@ -891,12 +891,7 @@ impl<T: Clone + 'static> RenderOnce for Kanban<T> {
                                     .cursor(CursorStyle::OpenHand)
                                     .on_mouse_down(MouseButton::Left, press.clone())
                                     .on_key_down(on_key.clone())
-                            })
-                            .relative();
-
-                            if shows_focus {
-                                part = part.child(focus_ring(px(0.0), cx));
-                            }
+                            });
 
                             part.into_any_element()
                         });
@@ -938,8 +933,17 @@ impl<T: Clone + 'static> RenderOnce for Kanban<T> {
                                     .border_2()
                                     .border_color(colors.ink),
                             );
-                        } else if shows_focus && !self.handle {
-                            card = card.child(focus_ring(px(0.0), cx));
+                        } else if shows_focus {
+                            // The board scrolls and clips what is past its frame.
+                            card = card.child(cell_ring(
+                                Edges {
+                                    top: true,
+                                    right: column_index + 1 < columns.len(),
+                                    bottom: position + 1 < count,
+                                    left: column_index > 0,
+                                },
+                                cx,
+                            ));
                         }
 
                         card.into_any_element()

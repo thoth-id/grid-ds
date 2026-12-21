@@ -2,12 +2,13 @@ use super::Size;
 use super::icon::Icon;
 use crate::icon_name::IconName;
 use crate::roving::{Arrows, Roving};
-use crate::shared::{Fade, Tint, focus_frame, raised_ring};
+use crate::shared::{Fade, Tint, cell_ring};
 use crate::theme::ActiveTheme;
 use crate::tokens::{self, Colors};
 use gpui::{
-    AnyElement, App, CursorStyle, ElementId, FontWeight, ImageSource, IntoElement, ObjectFit,
-    Pixels, RenderOnce, Role, SharedString, StyledImage, Window, div, img, prelude::*, px,
+    AnyElement, App, CursorStyle, Edges, ElementId, FontWeight, ImageSource, IntoElement,
+    ObjectFit, Pixels, RenderOnce, Role, SharedString, StyledImage, Window, div, img, prelude::*,
+    px,
 };
 use gpui_base::{Checkbox, CheckboxState, Radio};
 use std::rc::Rc;
@@ -304,8 +305,8 @@ struct Look<'a> {
     shows_focus: bool,
 }
 
-/// One joined cell. Its right and bottom borders are the lines of the grid, and the ring of a
-/// focused tile is drawn over them.
+/// One joined cell. Its right and bottom borders are two lines of the grid, the container and the
+/// neighbours draw the others, and the ring of a focused tile is drawn over all four.
 fn tile<E>(root: E, item: TileItem, look: Look, fade: &Fade, cx: &App) -> E
 where
     E: Styled + InteractiveElement + StatefulInteractiveElement + ParentElement + IntoElement,
@@ -448,8 +449,6 @@ where
             }
         })
         .when(look.shows_focus, |tile| {
-            tile.child(raised_ring(
-                focus_frame(px(0.0), cx).right(px(-1.0)).bottom(px(-1.0)),
-            ))
+            tile.child(cell_ring(Edges::all(true), cx))
         })
 }

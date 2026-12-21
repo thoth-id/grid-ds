@@ -79,7 +79,20 @@
   cursor: pointer;
 }
 
-.gds-color-preset[aria-pressed=true],
+.gds-color-mark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  background: var(--gds-primary);
+  color: var(--gds-on-primary);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
 .gds-color-preset:focus-visible {
   z-index: 1;
   outline: 2px solid var(--gds-focus);

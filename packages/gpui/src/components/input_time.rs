@@ -7,15 +7,15 @@ use super::picker::{
 use crate::core::dates::Time;
 use crate::density::Density;
 use crate::icon_name::IconName;
-use crate::shared::{Fade, focus_ring, tabular};
+use crate::shared::{Fade, cell_ring, tabular};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    AnyElement, App, ElementId, Entity, FontWeight, InteractiveElement, IntoElement, ParentElement,
-    Pixels, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled, Window,
-    accesskit::Toggled, div, prelude::*, px, uniform_list,
+    AnyElement, App, Edges, ElementId, Entity, FontWeight, InteractiveElement, IntoElement,
+    ParentElement, Pixels, RenderOnce, Role, SharedString, StatefulInteractiveElement, Styled,
+    Window, accesskit::Toggled, div, prelude::*, px, uniform_list,
 };
 use gpui_base::A11yDisabledExt;
 use std::rc::Rc;
@@ -270,7 +270,15 @@ fn column(column: Column, cx: &mut App) -> AnyElement {
                                     })
                                     .child(text)
                                     .when(show_focus && is_active, |row| {
-                                        row.child(focus_ring(px(0.0), cx))
+                                        row.child(cell_ring(
+                                            Edges {
+                                                top: true,
+                                                right: false,
+                                                bottom: true,
+                                                left: false,
+                                            },
+                                            cx,
+                                        ))
                                     })
                                     .a11y_disabled(off)
                             })

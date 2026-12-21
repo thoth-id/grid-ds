@@ -13,6 +13,7 @@
 }
 
 .gds-drp-preset {
+  --gds-ring-l: 0;
   flex: none;
   height: 36px;
   margin: 0;
@@ -41,13 +42,6 @@
   color: var(--gds-ink-subtle);
   cursor: not-allowed;
   background: transparent;
-}
-
-.gds-drp-preset:focus-visible {
-  position: relative;
-  outline: 2px solid var(--gds-focus);
-  outline-offset: -2px;
-  box-shadow: inset 0 0 0 3px var(--gds-bg);
 }
 
 .gds-drp-months {
@@ -92,9 +86,15 @@
   }
 
   .gds-drp-preset {
+    --gds-ring-t: 0;
+    --gds-ring-l: -1px;
     border-bottom: 0;
     border-right: 1px solid var(--gds-line);
     padding: 0 var(--gds-space-4);
+  }
+
+  .gds-drp-preset:first-child {
+    --gds-ring-l: 0;
   }
 }
 

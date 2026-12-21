@@ -3,6 +3,7 @@ import type { Hsv } from '../../../../web/src/color'
 import { clamp } from '../../../../web/src/utils'
 import { Input } from '../Input/Input'
 import { useControlled } from '../../shared/hooks'
+import { Icon } from '../../shared/icon'
 import { useT } from '../../shared/i18n'
 import { inputField, inputHidden, inputId } from '../../shared/input'
 import type { InputAffixProps, InputBaseProps, InputComponent } from '../../shared/input'
@@ -206,15 +207,27 @@ function InputColorField(
       commit(hsvColor)
     }
 
+    const isPressed = colorNorm(color, '') === value
+
     return h('button', {
       key: color,
       'aria-label': color,
-      'aria-pressed': colorNorm(color, '') === value,
+      'aria-pressed': isPressed,
       className: 'gds-color-preset',
       style: { background: color },
       type: 'button',
       onClick
-    })
+    },
+      isPressed && h('span', {
+        'aria-hidden': true,
+        className: 'gds-color-mark'
+      },
+        h(Icon, {
+          name: 'check',
+          size: 14
+        })
+      )
+    )
   }
 
   const areaDrag = getInputColorDrag(areaRef, onArea)

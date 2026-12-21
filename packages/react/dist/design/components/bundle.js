@@ -11321,15 +11321,22 @@
 			function onClick() {
 				commit(colorHsv(color));
 			}
+			const isPressed = colorNorm(color, "") === value;
 			return h("button", {
 				key: color,
 				"aria-label": color,
-				"aria-pressed": colorNorm(color, "") === value,
+				"aria-pressed": isPressed,
 				className: "gds-color-preset",
 				style: { background: color },
 				type: "button",
 				onClick
-			});
+			}, isPressed && h("span", {
+				"aria-hidden": true,
+				className: "gds-color-mark"
+			}, h(Icon, {
+				name: "check",
+				size: 14
+			})));
 		}
 		const areaDrag = getInputColorDrag(areaRef, onArea);
 		const hueDrag = getInputColorDrag(hueRef, onHue);

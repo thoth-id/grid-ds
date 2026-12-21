@@ -6,7 +6,7 @@ use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::KeyContext;
 use gpui::{
-    AnyElement, App, Bounds, DispatchPhase, Div, Element, ElementId, Entity, FocusHandle,
+    AnyElement, App, Bounds, DispatchPhase, Div, Edges, Element, ElementId, Entity, FocusHandle,
     FontFeatures, Global, GlobalElementId, Hsla, InspectorElementId, InteractiveElement,
     IntoElement, LayoutId, MouseButton, MouseDownEvent, PathBuilder, Pixels, Rgba,
     StatefulInteractiveElement, Styled, Window, WindowId, canvas, div, hsla, point, prelude::*, px,
@@ -408,6 +408,22 @@ pub(crate) fn focus_ring(border: Pixels, cx: &App) -> AnyElement {
 /// The frame of [`focus_ring`], for a ring that needs its own placement or [`raised_ring`].
 pub(crate) fn focus_frame(border: Pixels, cx: &App) -> Div {
     ring_in(border, cx.theme().colors.focus, cx)
+}
+
+/// Returns the focus ring of a cell of a collection with shared borders. A cell draws only some of
+/// its lines and its neighbours or the container draw the rest, so the ring goes one pixel past the
+/// box on each side of `lines`, over the line, and stops at the edge on the others. Like
+/// [`focus_ring`], it is the last child of a `relative()` element.
+pub(crate) fn cell_ring(lines: Edges<bool>, cx: &App) -> Raised {
+    let past = |line: bool| px(if line { -1.0 } else { 0.0 });
+
+    raised_ring(
+        focus_frame(px(0.0), cx)
+            .top(past(lines.top))
+            .right(past(lines.right))
+            .bottom(past(lines.bottom))
+            .left(past(lines.left)),
+    )
 }
 
 /// Like [`focus_frame`] in another colour, such as the danger colour of a field with an error.

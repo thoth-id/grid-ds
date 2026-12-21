@@ -4,13 +4,13 @@ use super::dialog::close_dialog;
 use super::icon::Icon;
 use super::open::{OpenProps, open_api};
 use crate::icon_name::IconName;
-use crate::shared::{Fade, focus_ring, keyboard_focus};
+use crate::shared::{Fade, cell_ring, keyboard_focus};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    AnyElement, App, ElementId, FontWeight, IntoElement, ParentElement, RenderOnce, Role,
+    AnyElement, App, Edges, ElementId, FontWeight, IntoElement, ParentElement, RenderOnce, Role,
     SharedString, Window, div, prelude::*, px,
 };
 use gpui_base::A11yDisabledExt;
@@ -175,7 +175,17 @@ impl RenderOnce for ActionSheet {
                 .when(index > 0, |item| {
                     item.min_h(px(53.0)).border_t_1().border_color(colors.line)
                 })
-                .children(shows_focus.then(|| focus_ring(px(0.0), cx)));
+                .children(shows_focus.then(|| {
+                    cell_ring(
+                        Edges {
+                            top: true,
+                            right: false,
+                            bottom: true,
+                            left: false,
+                        },
+                        cx,
+                    )
+                }));
 
             let item = if action.disabled {
                 item.text_color(colors.ink_subtle)
@@ -217,7 +227,17 @@ impl RenderOnce for ActionSheet {
                     .font_weight(FontWeight::SEMIBOLD)
                     .border_t_1()
                     .border_color(colors.line)
-                    .children(shows_focus.then(|| focus_ring(px(0.0), cx))),
+                    .children(shows_focus.then(|| {
+                        cell_ring(
+                            Edges {
+                                top: true,
+                                right: false,
+                                bottom: false,
+                                left: false,
+                            },
+                            cx,
+                        )
+                    })),
             )
             .cursor_pointer()
             .bg(fade.color([colors.surface, colors.surface_hover, colors.surface_pressed]))

@@ -1,3 +1,4 @@
+use super::icon::Icon;
 use super::input::{
     InputEvent, InputState, Options, Variation, input_affixes, input_options, text_field,
 };
@@ -536,7 +537,7 @@ impl RenderOnce for InputColor {
                         .read(cx)
                         .clone();
                     let pressed = color::normalize(preset).as_deref() == Some(hex.as_str());
-                    let ring = pressed || (show_focus && handle.is_focused(window));
+                    let ring = show_focus && handle.is_focused(window);
                     let (click, press) = (model.clone(), model.clone());
                     let target = color::hsv(preset);
 
@@ -575,6 +576,25 @@ impl RenderOnce for InputColor {
                                 .border_1()
                                 .border_color(cx.theme().colors.line_strong),
                         )
+                        .when(pressed, |swatch| {
+                            let colors = &cx.theme().colors;
+
+                            swatch.child(
+                                div()
+                                    .absolute()
+                                    .top_1_2()
+                                    .left_1_2()
+                                    .mt(px(-8.0))
+                                    .ml(px(-8.0))
+                                    .flex()
+                                    .items_center()
+                                    .justify_center()
+                                    .size(px(16.0))
+                                    .bg(colors.primary)
+                                    .text_color(colors.on_primary)
+                                    .child(Icon::new(IconName::Check).size(px(14.0))),
+                            )
+                        })
                         .when(ring, |swatch| {
                             swatch.child(raised_ring(focus_frame(px(0.0), cx)))
                         })

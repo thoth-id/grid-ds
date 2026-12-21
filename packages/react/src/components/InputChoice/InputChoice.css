@@ -36,16 +36,7 @@
 }
 
 .gds-choice:has(.gds-check-input:checked) {
-  z-index: 1;
-  outline: 2px solid var(--gds-primary);
-  outline-offset: -2px;
-}
-
-.gds-choice:has(.gds-check-input:focus-visible) {
-  z-index: 1;
-  outline: 2px solid var(--gds-focus);
-  outline-offset: -2px;
-  box-shadow: inset 0 0 0 3px var(--gds-bg);
+  background: var(--gds-surface-pressed);
 }
 
 .gds-choice .gds-check-box,
@@ -82,11 +73,7 @@
 }
 
 .is-locked .gds-choice:has(.gds-check-input:checked) {
-  outline-color: var(--gds-ink-muted);
-}
-
-.is-locked .gds-choice:has(.gds-check-input:focus-visible) {
-  outline-color: var(--gds-focus);
+  background: var(--gds-surface-pressed);
 }
 
 .is-locked .gds-choice .gds-check-input:checked+.gds-check-box,

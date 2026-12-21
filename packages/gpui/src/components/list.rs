@@ -1,12 +1,13 @@
 use super::ActionTone;
 use super::icon::Icon;
 use crate::icon_name::IconName;
-use crate::shared::{Fade, focus_ring, scrollbar};
+use crate::shared::{Fade, cell_ring, scrollbar};
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    AnyElement, App, ClickEvent, ElementId, FontWeight, IntoElement, ListAlignment, ListState,
-    ParentElement, Pixels, RenderOnce, Role, SharedString, Window, div, list, prelude::*, px,
+    AnyElement, App, ClickEvent, Edges, ElementId, FontWeight, IntoElement, ListAlignment,
+    ListState, ParentElement, Pixels, RenderOnce, Role, SharedString, Window, div, list,
+    prelude::*, px,
 };
 use gpui_base::ScrollbarAxis;
 use std::rc::Rc;
@@ -300,7 +301,18 @@ impl RenderOnce for ListRow {
                         .child(Icon::new(IconName::ChevronRight)),
                 )
             })
-            .when(shows_focus, |row| row.child(focus_ring(px(0.0), cx)));
+            .when(shows_focus, |row| {
+                row.child(cell_ring(
+                    // The row has no side lines, its own bottom line is outside this box.
+                    Edges {
+                        top: true,
+                        right: false,
+                        bottom: true,
+                        left: false,
+                    },
+                    cx,
+                ))
+            });
 
         div()
             .id((self.id.clone(), "item"))

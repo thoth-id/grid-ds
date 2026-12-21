@@ -1,12 +1,12 @@
 use super::check::{GROUP, animated_check_box, animated_radio_dot};
 use crate::density::Density;
 use crate::roving::{Arrows, Roving};
-use crate::shared::{Fade, Raised, focus_frame, raised_ring};
+use crate::shared::{Fade, Raised, cell_ring};
 use crate::theme::ActiveTheme;
 use crate::tokens::{self, Colors};
 use gpui::{
-    App, CursorStyle, ElementId, FontWeight, IntoElement, Pixels, RenderOnce, Role, SharedString,
-    Window, div, prelude::*, px,
+    App, CursorStyle, Edges, ElementId, FontWeight, IntoElement, Pixels, RenderOnce, Role,
+    SharedString, Window, div, prelude::*, px,
 };
 use gpui_base::{Checkbox, CheckboxState, Radio};
 use std::rc::Rc;
@@ -197,7 +197,7 @@ impl RenderOnce for InputChoice {
                         is_checked,
                         is_disabled,
                         animated_check_box(id.clone().into(), state, locked, window, cx),
-                        shows_focus.then(|| cell_ring(cx)),
+                        shows_focus.then(|| cell_ring(Edges::all(true), cx)),
                         colors,
                         density,
                         self.min_width,
@@ -228,7 +228,7 @@ impl RenderOnce for InputChoice {
                         is_checked,
                         is_disabled,
                         animated_radio_dot(id.clone().into(), is_checked, locked, window, cx),
-                        shows_focus.then(|| cell_ring(cx)),
+                        shows_focus.then(|| cell_ring(Edges::all(true), cx)),
                         colors,
                         density,
                         self.min_width,
@@ -265,12 +265,6 @@ impl RenderOnce for InputChoice {
     }
 }
 
-/// Returns the focus ring of a cell: over its right and bottom border too, like the border of a
-/// checked cell.
-fn cell_ring(cx: &App) -> Raised {
-    raised_ring(focus_frame(px(0.0), cx).right(px(-1.0)).bottom(px(-1.0)))
-}
-
 /// Returns the joined cell around a radio or a checkbox: the mark, the title and the description.
 fn cell<E>(
     root: E,
@@ -288,8 +282,14 @@ fn cell<E>(
 where
     E: Styled + InteractiveElement + StatefulInteractiveElement + ParentElement + IntoElement,
 {
-    let rest = if is_locked { colors.surface } else { colors.bg };
-    let hover = if is_disabled || is_locked {
+    let rest = if is_checked {
+        colors.surface_pressed
+    } else if is_locked {
+        colors.surface
+    } else {
+        colors.bg
+    };
+    let hover = if is_disabled || is_locked || is_checked {
         rest
     } else {
         colors.surface_hover
@@ -340,22 +340,5 @@ where
                         .child(description)
                 })),
         )
-        .when(is_checked, |cell| {
-            cell.child(
-                div()
-                    .absolute()
-                    // Over the cell's right and bottom border too, like React's outline.
-                    .top_0()
-                    .left_0()
-                    .right(px(-1.0))
-                    .bottom(px(-1.0))
-                    .border_2()
-                    .border_color(if is_locked {
-                        colors.ink_muted
-                    } else {
-                        colors.primary
-                    }),
-            )
-        })
         .children(ring)
 }

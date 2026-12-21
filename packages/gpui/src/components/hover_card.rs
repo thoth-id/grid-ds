@@ -1,14 +1,31 @@
-use super::open::{Delay, OpenProps, open_api};
+use super::open::{Delay, Layer, OpenProps, open_api};
 use super::popover::Align;
 use super::popup::Popup;
 use crate::shared::floating;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    AnyElement, App, ElementId, IntoElement, ParentElement, Pixels, RenderOnce, Window, prelude::*,
-    px,
+    AnyElement, App, ElementId, Global, IntoElement, ParentElement, Pixels, RenderOnce, Window,
+    prelude::*, px,
 };
 use std::time::Duration;
+
+/// The card the pointer or focus opened last. Opening another one closes it at once.
+#[derive(Default)]
+struct Shown(Option<Layer>);
+
+impl Global for Shown {}
+
+/// Takes the place of the card that was open, which closes at once.
+fn claim(layer: &Layer, window: &mut Window, cx: &mut App) {
+    let previous = cx.default_global::<Shown>().0.replace(layer.clone());
+
+    if let Some(previous) = previous
+        && !previous.is(layer)
+    {
+        window.defer(cx, move |window, cx| previous.set(false, window, cx));
+    }
+}
 
 /// A square card that previews a link or a name when the pointer rests on its trigger or the
 /// trigger gets keyboard focus. Touch does not open it and it is not announced, so everything
@@ -118,6 +135,8 @@ impl RenderOnce for HoverCard {
         if !layer.is_open(cx) {
             return popup;
         }
+
+        claim(&layer, window, cx);
 
         let density = cx.theme().density;
         let hover = layer.clone();

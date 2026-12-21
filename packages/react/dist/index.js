@@ -10785,6 +10785,15 @@ function HoldButton(props) {
 	}, t("hold.help")));
 }
 // packages/react/src/components/HoverCard/HoverCard.ts
+let shown = null;
+function claim(next) {
+	const previous = shown;
+	shown = next;
+	if (previous && previous.id !== next.id) previous.close();
+}
+function release(id) {
+	if ((shown === null || shown === void 0 ? void 0 : shown.id) === id) shown = null;
+}
 function HoverCardField(props, ref) {
 	const { align, children, className, closeDelay, defaultOpen, open, openDelay, trigger, width, onClose, onOpen } = props;
 	const autoId = useId();
@@ -10806,8 +10815,20 @@ function HoverCardField(props, ref) {
 	useEffect(() => {
 		return () => {
 			clearTimeout(timerRef.current);
+			release(autoId);
 		};
-	}, []);
+	}, [autoId]);
+	useEffect(() => {
+		if (isOpen) claim({
+			id: autoId,
+			close
+		});
+		else release(autoId);
+	}, [autoId, isOpen]);
+	function close() {
+		clearTimeout(timerRef.current);
+		setOpen(false);
+	}
 	function scheduleOpen(next, delay) {
 		clearTimeout(timerRef.current);
 		timerRef.current = setTimeout(() => setOpen(next), delay);
@@ -10832,8 +10853,7 @@ function HoverCardField(props, ref) {
 	function onKeyDown(event) {
 		if (event.key === "Escape" && isOpen) {
 			event.stopPropagation();
-			clearTimeout(timerRef.current);
-			setOpen(false);
+			close();
 		}
 	}
 	return h("span", {

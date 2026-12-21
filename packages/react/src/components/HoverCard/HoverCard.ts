@@ -27,6 +27,30 @@ export interface HoverCardProps {
   onOpen?: () => void
 }
 
+interface Shown {
+  id: string
+  close: () => void
+}
+
+// The open card. Opening another one closes it at once.
+let shown: Shown | null = null
+
+function claim(next: Shown): void {
+  const previous = shown
+
+  shown = next
+
+  if (previous && previous.id !== next.id) {
+    previous.close()
+  }
+}
+
+function release(id: string): void {
+  if (shown?.id === id) {
+    shown = null
+  }
+}
+
 function HoverCardField(props: HoverCardProps, ref: ForwardedRef<OpenHandle>): ReactElement {
   const {
     align,
@@ -59,8 +83,23 @@ function HoverCardField(props: HoverCardProps, ref: ForwardedRef<OpenHandle>): R
   useEffect(() => {
     return () => {
       clearTimeout(timerRef.current)
+      release(autoId)
     }
-  }, [])
+  }, [autoId])
+
+  useEffect(() => {
+    if (isOpen) {
+      claim({ id: autoId, close })
+    } else {
+      release(autoId)
+    }
+    // `close` only reads refs and the stable setOpen.
+  }, [autoId, isOpen])
+
+  function close(): void {
+    clearTimeout(timerRef.current)
+    setOpen(false)
+  }
 
   function scheduleOpen(next: boolean, delay: number): void {
     clearTimeout(timerRef.current)
@@ -99,8 +138,7 @@ function HoverCardField(props: HoverCardProps, ref: ForwardedRef<OpenHandle>): R
 
     if (isEscape && isOpen) {
       event.stopPropagation()
-      clearTimeout(timerRef.current)
-      setOpen(false)
+      close()
     }
   }
 

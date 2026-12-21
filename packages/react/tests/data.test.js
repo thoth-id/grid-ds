@@ -91,11 +91,15 @@ window.__tests['extras'] = async function () {
   const wh = frame('HoverCard')
   const dh = wh.document
   const t1 = dh.getElementById('hc1')
+  const t2 = dh.getElementById('hc2')
   const box = t1.parentNode
 
   function card() {
     return dh.querySelectorAll('.gds-hovercard').length
   }
+
+  key(wh, t2, 'Escape')
+  await wait()
 
   const base = card()
 
@@ -142,6 +146,28 @@ window.__tests['extras'] = async function () {
   }))
   await wait(760)
   r.hc.touchIgnored = card() - base
+
+  box.dispatchEvent(new wh.PointerEvent('pointerover', {
+    bubbles: true,
+    pointerType: 'mouse'
+  }))
+  await wait(760)
+  r.hc.hoverOpensFirst = t1.getAttribute('aria-describedby') ? 1 : 0
+  t2.focus()
+  await wait(760)
+  r.hc.onlyFocusedOpen = {
+    first: t1.getAttribute('aria-describedby') ? 1 : 0,
+    second: t2.getAttribute('aria-describedby') ? 1 : 0
+  }
+
+  if (r.hc.hoverOpensFirst !== 1 || r.hc.onlyFocusedOpen.first !== 0 || r.hc.onlyFocusedOpen.second !== 1) {
+    throw new Error('hovercard: more than one card open, ' + JSON.stringify(r.hc))
+  }
+  t2.blur()
+  box.dispatchEvent(new wh.PointerEvent('pointerout', {
+    bubbles: true,
+    pointerType: 'mouse'
+  }))
 
   const ws = frame('Stat')
   const ds = ws.document

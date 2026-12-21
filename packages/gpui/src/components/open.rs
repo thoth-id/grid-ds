@@ -243,6 +243,11 @@ impl Delay {
 }
 
 impl Layer {
+    /// Whether both are the same layer.
+    pub fn is(&self, other: &Layer) -> bool {
+        self.model == other.model
+    }
+
     /// Opens or closes after `delay`, unless something replaces the change first.
     pub fn set_after(
         &self,

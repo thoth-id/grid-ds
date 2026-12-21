@@ -37,7 +37,7 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - Hover with `surface-hover`, pressed with `surface-pressed`.
 - `line` for dividers and shared grid edges. `line-strong` for the outline of anything you type in, check or press; it holds 3:1 on `bg` and `surface`.
 - Text in `ink`, secondary text in `ink-muted`, placeholders and disabled text in `ink-subtle`.
-- Primary buttons, checked boxes, on switches and selected days use `primary` with `on-primary` on top.
+- Primary buttons, checked boxes, on switches, pressed toggles and selected days use `primary` with `on-primary` on top. On or selected is a solid `primary` fill, never a line: only focus draws a line. A filled on item goes to `primary-hover` on hover, and two neighbouring ones keep a 1px `bg` divider.
 - Status text and icons in `info`, `success`, `warning` or `danger`, on their tints `info-bg`, `success-bg`, `warning-bg`, `danger-bg`. `info` is for neutral news (a new feature, a scheduled maintenance), never for links or decoration. Never fill a large area with a status colour; the one exception is a `primary` Button with `tone="danger"` for an action that cannot be undone. Actions take only `tone` `neutral` or `danger`.
 - Focus is a solid 2px `focus` ring drawn inside the focused element, over its border, with 1px of `bg` inside the ring so it stays visible on a fill. Checkbox, radio and switch put it on their row (box and label). A ring never sits outside the element (ADR 0018).
 
@@ -350,6 +350,8 @@ export interface HoldButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   holdThreshold?: number;
   icon?: IconName;
   pressed?: boolean;
+  /** Icon name shown instead of `icon` while the button is pressed */
+  pressedIcon?: IconName;
   releaseDelay?: number;
   size?: HoldButtonSize;
   tone?: ActionTone;
@@ -365,8 +367,8 @@ Button that you tap to latch on or off, or hold to keep on only while pressed: p
 - Keyboard: Space and Enter follow the same rules on keydown and keyup; key repeat is ignored. Losing focus, a window blur, a hidden tab or unmounting ends a hold, and cancelling a press turns the button back off at once with `false, 'cancel'` (a latched button stays on).
 - Your own `onPointerDown`, `onPointerUp`, `onPointerCancel`, `onKeyDown`, `onKeyUp` and `onBlur` run first, then the button's. Calling `preventDefault()` in your `onPointerDown` or `onKeyDown` stops the press.
 - Pointer capture keeps the hold when the pointer slides off; `touch-action` is `none` so touch does not scroll.
-- Pressed shows a `primary` fill with `on-primary` text and `aria-pressed`; a hint about tap and hold is read by screen readers.
-- `icon`, children for the label, `variant`, `tone` and `size` like `Button`. Icon-only (no children) is square like `IconButton` and needs `aria-label`.
+- Off is outlined (`secondary`); pressed is a solid `primary` fill with `on-primary` text (`danger` with `tone="danger"`) and `aria-pressed`, and it darkens on hover like a primary `Button`. Only focus draws a line; a hint about tap and hold is read by screen readers.
+- `icon`, children for the label, `variant` (`secondary`, the default, or `ghost`), `tone` and `size` like `Button`. `pressedIcon` replaces `icon` while the button is pressed (`mic` then `graphic_eq`). Icon-only (no children) is square like `IconButton` and needs `aria-label`.
 
 Do: show the state in text too ("Live", "Recording") near the button.
 Don't: use it for settings or toggles that nobody holds; use `Toggle` or `Input.Switch`.
@@ -470,7 +472,7 @@ Selectable tiles with a picture area, a title and a caption, for choosing a wind
 - `label` names the group and is required. `type`: `radio` (default, `value` is a string) or `checkbox` (`value` is a string array). `value`/`defaultValue`, `onValueChange`.
 - Layout: `columns` for a fixed count, or `minWidth` per tile (default 160, 52 with `size="sm"`, 80 with `size="lg"`). `aspect` sets the picture ratio (default `16/10`). Tiles share 1px lines.
 - `size="sm"` and `size="lg"` make square cells with the icon only, like an icon picker (20px or 32px icon); `label` becomes the `aria-label` and the tooltip.
-- Selected: a 2px `primary` outline and a check mark; in `sm` and `lg`, a `primary` fill with `on-primary` icon.
+- Selected: a `surface-pressed` tint and a check mark; in `sm` and `lg`, a `primary` fill with `on-primary` icon, darker on hover.
 - Roles are `radiogroup` with `radio`, or `group` with `checkbox`. One tab stop; arrows move focus (and select in radio mode), by row with up and down, Home and End jump. Space or Enter selects.
 
 Do: show a real preview of what each tile picks; keep captions to a few words.
@@ -494,7 +496,7 @@ export interface ToggleProps extends ToggleButtonAttributes {
 }
 ```
 
-Button that stays pressed or not; pressed shows `surface-pressed` with an `ink` border.
+Button that stays pressed or not; pressed is a solid `primary` fill with `on-primary` text that darkens on hover like a primary `Button`. In a `ToggleGroup` or `Toolbar`, two neighbouring pressed toggles keep a 1px `bg` divider between them.
 
 - `pressed`/`defaultPressed`, `onPressedChange(pressed)`, `icon`, `size`, children for the label. Icon-only needs `aria-label`.
 

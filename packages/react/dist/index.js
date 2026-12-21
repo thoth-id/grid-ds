@@ -10643,7 +10643,7 @@ function getHoldHandler(name, userHandler, handler) {
 	return onEvent;
 }
 function HoldButton(props) {
-	const { children, className, defaultPressed: defaultPressedProp, disabled: isDisabled, holdThreshold, icon, pressed, releaseDelay: releaseDelayProp, size: sizeProp, tone, variant: variantProp, onBlur, onKeyDown, onKeyUp, onPointerCancel, onPointerDown, onPointerUp, onPressedChange, ...rest } = props;
+	const { children, className, defaultPressed: defaultPressedProp, disabled: isDisabled, holdThreshold, icon, pressed, pressedIcon, releaseDelay: releaseDelayProp, size: sizeProp, tone, variant: variantProp, onBlur, onKeyDown, onKeyUp, onPointerCancel, onPointerDown, onPointerUp, onPressedChange, ...rest } = props;
 	const defaultPressed = Boolean(defaultPressedProp);
 	const releaseDelay = releaseDelayProp || 0;
 	const size = sizeProp || "md";
@@ -10763,6 +10763,7 @@ function HoldButton(props) {
 		}
 		if (!isDisabled) setPressed(!state.isPressed, "latch");
 	}
+	const shownIcon = isPressed && pressedIcon ? pressedIcon : icon;
 	const buttonProps = {
 		type: "button",
 		...rest,
@@ -10778,7 +10779,7 @@ function HoldButton(props) {
 		onPointerDown: getHoldHandler("onPointerDown", onPointerDown, onPress),
 		onPointerUp: getHoldHandler("onPointerUp", onPointerUp, onRelease)
 	};
-	return h(React.Fragment, null, h("button", buttonProps, icon && h(Icon, { name: icon }), children), h("span", {
+	return h(React.Fragment, null, h("button", buttonProps, shownIcon && h(Icon, { name: shownIcon }), children), h("span", {
 		className: "gds-sr",
 		id: helpId
 	}, t("hold.help")));

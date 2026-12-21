@@ -1,12 +1,12 @@
 use super::Size;
 use super::icon::Icon;
 use crate::icon_name::IconName;
-use crate::shared::{focus_ring, raised};
+use crate::shared::{focus_ring, raised_over_ring};
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    App, CursorStyle, ElementId, FontWeight, IntoElement, RenderOnce, SharedString, Window, div,
-    prelude::*, px,
+    App, Axis, CursorStyle, ElementId, FontWeight, IntoElement, RenderOnce, SharedString, Window,
+    div, prelude::*, px,
 };
 
 type ChangeHandler = Box<dyn Fn(bool, &mut Window, &mut App)>;
@@ -17,6 +17,7 @@ type ChangeHandler = Box<dyn Fn(bool, &mut Window, &mut App)>;
 pub struct Toggle {
     id: ElementId,
     disabled: bool,
+    divided: Option<Axis>,
     icon: Option<IconName>,
     icon_only: bool,
     joined: bool,
@@ -32,6 +33,7 @@ impl Toggle {
         Self {
             id: id.into(),
             disabled: false,
+            divided: None,
             icon: None,
             icon_only: false,
             joined: false,
@@ -44,6 +46,15 @@ impl Toggle {
 
     pub fn disabled(mut self, disabled: bool) -> Self {
         self.disabled = disabled;
+        self
+    }
+
+    /// Draws a 1px page colour divider on its leading edge along `axis` when it is pressed. Use it
+    /// on a toggle that follows another pressed one in a [`Toolbar`](super::toolbar::Toolbar), so
+    /// the two filled items do not merge. [`ToggleGroup`](super::toggle_group::ToggleGroup) does it
+    /// by itself.
+    pub fn divided(mut self, axis: Axis) -> Self {
+        self.divided = Some(axis);
         self
     }
 
@@ -103,7 +114,17 @@ impl RenderOnce for Toggle {
         };
         let shows_focus =
             !self.disabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
-        let (hover, active) = (colors.surface_hover, colors.surface_pressed);
+        let (hover, active) = if self.pressed {
+            (colors.primary_hover, colors.primary_hover)
+        } else {
+            (colors.surface_hover, colors.surface_pressed)
+        };
+        let (background, border, text) = if self.pressed {
+            (colors.primary, colors.primary, colors.on_primary)
+        } else {
+            (colors.bg, colors.line_strong, colors.ink)
+        };
+        let bg = colors.bg;
 
         gpui_base::Toggle::new(self.id)
             .pressed(self.pressed)
@@ -124,20 +145,23 @@ impl RenderOnce for Toggle {
             .when(!self.icon_only, |toggle| toggle.px(padding))
             .when(self.joined, |toggle| toggle.ml(px(-1.0)))
             .border_1()
-            .border_color(colors.line_strong)
-            .bg(if self.pressed { active } else { colors.bg })
-            .text_color(colors.ink)
+            .border_color(border)
+            .bg(background)
+            .text_color(text)
             .font_family(tokens::FONT_SANS)
             .font_weight(FontWeight::MEDIUM)
             .text_size(text_size)
             .line_height(text_size)
             .whitespace_nowrap()
             .when(!self.disabled, |toggle| {
-                toggle.cursor_pointer().when(!self.pressed, |toggle| {
-                    toggle
-                        .hover(move |style| style.bg(hover))
-                        .active(move |style| style.bg(active))
-                })
+                toggle
+                    .cursor_pointer()
+                    .hover(move |style| {
+                        style
+                            .bg(hover)
+                            .border_color(if self.pressed { hover } else { border })
+                    })
+                    .active(move |style| style.bg(active))
             })
             .when(self.disabled, |toggle| {
                 toggle
@@ -146,13 +170,25 @@ impl RenderOnce for Toggle {
             })
             .children(self.icon.map(Icon::new))
             .when(!self.icon_only, |toggle| toggle.child(self.label))
-            .when(self.pressed, |toggle| {
-                toggle.child(raised(
+            .when_some(self.divided.filter(|_| self.pressed), |toggle, axis| {
+                toggle.child(raised_over_ring(
                     div()
                         .absolute()
-                        .inset(px(-1.0))
-                        .border_1()
-                        .border_color(colors.ink),
+                        .bg(bg)
+                        .when(axis == Axis::Horizontal, |divider| {
+                            divider
+                                .left(px(-1.0))
+                                .top(px(-1.0))
+                                .bottom(px(-1.0))
+                                .w(px(1.0))
+                        })
+                        .when(axis == Axis::Vertical, |divider| {
+                            divider
+                                .top(px(-1.0))
+                                .left(px(-1.0))
+                                .right(px(-1.0))
+                                .h(px(1.0))
+                        }),
                 ))
             })
             .when(shows_focus, |toggle| toggle.child(focus_ring(px(1.0), cx)))

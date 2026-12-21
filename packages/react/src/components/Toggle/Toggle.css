@@ -1,5 +1,31 @@
 .gds-toggle[aria-pressed=true] {
-  z-index: 1;
-  border-color: var(--gds-ink);
-  background: var(--gds-surface-pressed);
+  border-color: var(--gds-primary);
+  background: var(--gds-primary);
+  color: var(--gds-on-primary);
+}
+
+.gds-toggle[aria-pressed=true]:hover:not(:disabled),
+.gds-toggle[aria-pressed=true]:active:not(:disabled) {
+  border-color: var(--gds-primary-hover);
+  background: var(--gds-primary-hover);
+}
+
+:is(.gds-group, .gds-toolbar)>.gds-toggle[aria-pressed=true]+.gds-toggle[aria-pressed=true]::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  left: -1px;
+  z-index: 3;
+  width: 1px;
+  background: var(--gds-bg);
+  pointer-events: none;
+}
+
+:is(.gds-group--v, .gds-toolbar--v)>.gds-toggle[aria-pressed=true]+.gds-toggle[aria-pressed=true]::after {
+  top: -1px;
+  right: -1px;
+  bottom: auto;
+  width: auto;
+  height: 1px;
 }

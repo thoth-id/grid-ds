@@ -1,4 +1,3 @@
-use super::button::ButtonVariant;
 use super::icon::Icon;
 use super::{ActionTone, Size};
 use crate::core::hold::{Hold, HoldChange, HoldEnd};
@@ -19,6 +18,15 @@ use std::time::{Duration, Instant};
 
 pub use crate::core::hold::HoldHow;
 
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum HoldButtonVariant {
+    /// Outlined when off.
+    #[default]
+    Secondary,
+    /// No border when off.
+    Ghost,
+}
+
 type Handler = Rc<dyn Fn(bool, HoldHow, &mut Window, &mut App)>;
 
 /// A button that you tap to latch on or off, or hold to keep on only while pressed: push to
@@ -38,10 +46,11 @@ pub struct HoldButton {
     label: SharedString,
     on_pressed_change: Option<Handler>,
     pressed: bool,
+    pressed_icon: Option<IconName>,
     release_delay: f64,
     size: Size,
     tone: ActionTone,
-    variant: ButtonVariant,
+    variant: HoldButtonVariant,
 }
 
 impl HoldButton {
@@ -56,10 +65,11 @@ impl HoldButton {
             label: label.into(),
             on_pressed_change: None,
             pressed: false,
+            pressed_icon: None,
             release_delay: 0.0,
             size: Size::default(),
             tone: ActionTone::default(),
-            variant: ButtonVariant::default(),
+            variant: HoldButtonVariant::default(),
         }
     }
 
@@ -99,6 +109,12 @@ impl HoldButton {
         self
     }
 
+    /// Shows this icon instead of [`icon`](Self::icon) while the button is pressed.
+    pub fn pressed_icon(mut self, icon: IconName) -> Self {
+        self.pressed_icon = Some(icon);
+        self
+    }
+
     /// Sets how long in ms to keep the button on after the end of a hold, so the end of a word is
     /// not clipped. Default 0.
     pub fn release_delay(mut self, milliseconds: f64) -> Self {
@@ -116,7 +132,7 @@ impl HoldButton {
         self
     }
 
-    pub fn variant(mut self, variant: ButtonVariant) -> Self {
+    pub fn variant(mut self, variant: HoldButtonVariant) -> Self {
         self.variant = variant;
         self
     }
@@ -270,26 +286,60 @@ impl RenderOnce for HoldButton {
         let shows_focus =
             is_enabled && focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
         let danger = self.tone == ActionTone::Danger;
-        let (hover, active) = (colors.surface_hover, colors.surface_pressed);
-        let (background, border, text) = if self.pressed {
-            (colors.primary, colors.primary, colors.on_primary)
-        } else {
-            match (self.variant, danger) {
-                (ButtonVariant::Primary, false) => {
-                    (colors.primary, colors.primary, colors.on_primary)
-                }
-                (ButtonVariant::Primary, true) => (colors.danger, colors.danger, colors.on_danger),
-                (ButtonVariant::Secondary, false) => (colors.bg, colors.line_strong, colors.ink),
-                (ButtonVariant::Secondary, true) => (colors.bg, colors.danger, colors.danger),
-                (ButtonVariant::Ghost, false) => {
-                    (transparent_black(), transparent_black(), colors.ink)
-                }
-                (ButtonVariant::Ghost, true) => {
-                    (transparent_black(), transparent_black(), colors.danger)
-                }
-            }
+        let (background, border, text, hover, active) = match (self.pressed, danger) {
+            (true, false) => (
+                colors.primary,
+                colors.primary,
+                colors.on_primary,
+                colors.primary_hover,
+                colors.primary_hover,
+            ),
+            (true, true) => (
+                colors.danger,
+                colors.danger,
+                colors.on_danger,
+                colors.danger_hover,
+                colors.danger_hover,
+            ),
+            (false, false) => match self.variant {
+                HoldButtonVariant::Secondary => (
+                    colors.bg,
+                    colors.line_strong,
+                    colors.ink,
+                    colors.surface_hover,
+                    colors.surface_pressed,
+                ),
+                HoldButtonVariant::Ghost => (
+                    transparent_black(),
+                    transparent_black(),
+                    colors.ink,
+                    colors.surface_hover,
+                    colors.surface_pressed,
+                ),
+            },
+            (false, true) => match self.variant {
+                HoldButtonVariant::Secondary => (
+                    colors.bg,
+                    colors.danger,
+                    colors.danger,
+                    colors.surface_hover,
+                    colors.surface_pressed,
+                ),
+                HoldButtonVariant::Ghost => (
+                    transparent_black(),
+                    transparent_black(),
+                    colors.danger,
+                    colors.surface_hover,
+                    colors.surface_pressed,
+                ),
+            },
         };
-        let is_solid = self.pressed || self.variant == ButtonVariant::Primary;
+        let is_solid = self.pressed;
+        let shown_icon = if self.pressed {
+            self.pressed_icon.or(self.icon)
+        } else {
+            self.icon
+        };
         let help = cx.text(Text::HoldHelp);
 
         if !is_enabled && press.borrow().hold.is_down() {
@@ -334,66 +384,54 @@ impl RenderOnce for HoldButton {
                     .track_focus(&focus.clone().tab_stop(true))
                     .cursor(CursorStyle::PointingHand);
 
-                if is_solid {
-                    button
-                } else {
-                    button
-                        .hover(move |style| style.bg(hover))
-                        .active(move |style| style.bg(active))
-                }
-                .on_mouse_down(MouseButton::Left, {
-                    let focus = focus.clone();
+                button
+                    .hover(move |style| {
+                        style
+                            .bg(hover)
+                            .border_color(if is_solid { hover } else { border })
+                    })
+                    .active(move |style| style.bg(active))
+                    .on_mouse_down(MouseButton::Left, {
+                        let focus = focus.clone();
 
-                    move |_, window, cx| {
-                        window.focus(&focus, cx);
-                        on_down.start(window, cx);
-                    }
-                })
-                .on_mouse_up(MouseButton::Left, move |_, window, cx| {
-                    on_up.end(false, window, cx);
-                })
-                .on_mouse_up_out(MouseButton::Left, move |_, window, cx| {
-                    on_out.end(false, window, cx);
-                })
-                .on_key_down(move |event, window, cx| {
-                    let key = event.keystroke.key.as_str();
-
-                    if key == "space" || key == "enter" {
-                        window.prevent_default();
-                        cx.stop_propagation();
-
-                        if !event.is_held {
-                            key_down.start(window, cx);
+                        move |_, window, cx| {
+                            window.focus(&focus, cx);
+                            on_down.start(window, cx);
                         }
-                    }
-                })
-                .on_key_up(move |event, window, cx| {
-                    let key = event.keystroke.key.as_str();
+                    })
+                    .on_mouse_up(MouseButton::Left, move |_, window, cx| {
+                        on_up.end(false, window, cx);
+                    })
+                    .on_mouse_up_out(MouseButton::Left, move |_, window, cx| {
+                        on_out.end(false, window, cx);
+                    })
+                    .on_key_down(move |event, window, cx| {
+                        let key = event.keystroke.key.as_str();
 
-                    if key == "space" || key == "enter" {
-                        window.prevent_default();
-                        key_up.end(false, window, cx);
-                    }
-                })
+                        if key == "space" || key == "enter" {
+                            window.prevent_default();
+                            cx.stop_propagation();
+
+                            if !event.is_held {
+                                key_down.start(window, cx);
+                            }
+                        }
+                    })
+                    .on_key_up(move |event, window, cx| {
+                        let key = event.keystroke.key.as_str();
+
+                        if key == "space" || key == "enter" {
+                            window.prevent_default();
+                            key_up.end(false, window, cx);
+                        }
+                    })
             })
             .when(!is_enabled, |button| {
                 button
                     .opacity(0.45)
                     .cursor(CursorStyle::OperationNotAllowed)
             })
-            .when(
-                self.variant == ButtonVariant::Primary && self.pressed,
-                |button| {
-                    button.child(
-                        div()
-                            .absolute()
-                            .inset(px(2.0))
-                            .border_2()
-                            .border_color(colors.on_primary),
-                    )
-                },
-            )
-            .children(self.icon.map(Icon::new))
+            .children(shown_icon.map(Icon::new))
             .when(!self.icon_only, |button| button.child(self.label))
             .when(shows_focus, |button| button.child(focus_ring(px(1.0), cx)))
             .a11y_disabled(!is_enabled);

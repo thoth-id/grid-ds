@@ -6,7 +6,7 @@ Selectable tiles with a picture area, a title and a caption, for choosing a wind
 - `label` names the group and is required. `type`: `radio` (default, `value` is a string) or `checkbox` (`value` is a string array). `value`/`defaultValue`, `onValueChange`.
 - Layout: `columns` for a fixed count, or `minWidth` per tile (default 160, 52 with `size="sm"`, 80 with `size="lg"`). `aspect` sets the picture ratio (default `16/10`). Tiles share 1px lines.
 - `size="sm"` and `size="lg"` make square cells with the icon only, like an icon picker (20px or 32px icon); `label` becomes the `aria-label` and the tooltip.
-- Selected: a 2px `primary` outline and a check mark; in `sm` and `lg`, a `primary` fill with `on-primary` icon.
+- Selected: a `surface-pressed` tint and a check mark; in `sm` and `lg`, a `primary` fill with `on-primary` icon, darker on hover.
 - Roles are `radiogroup` with `radio`, or `group` with `checkbox`. One tab stop; arrows move focus (and select in radio mode), by row with up and down, Home and End jump. Space or Enter selects.
 
 Do: show a real preview of what each tile picks; keep captions to a few words.

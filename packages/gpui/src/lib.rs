@@ -88,7 +88,7 @@ pub use components::form::{
     FormReset, FormState, FormSubmit, FormValues, Rule, SubmitError,
 };
 pub use components::group::Group;
-pub use components::hold_button::{HoldButton, HoldHow};
+pub use components::hold_button::{HoldButton, HoldButtonVariant, HoldHow};
 pub use components::hover_card::HoverCard;
 pub use components::icon::Icon;
 pub use components::icon_button::IconButton;

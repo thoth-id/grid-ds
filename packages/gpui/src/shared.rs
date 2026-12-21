@@ -511,6 +511,15 @@ pub(crate) fn raised(child: impl IntoElement) -> Raised {
     }
 }
 
+/// Like [`raised`], but over the focus ring of a neighbour, for the 1px divider between two
+/// filled items that share an edge.
+pub(crate) fn raised_over_ring(child: impl IntoElement) -> Raised {
+    Raised {
+        child: Some(child.into_any_element()),
+        priority: POPUP_PRIORITY + 2,
+    }
+}
+
 /// Like [`raised`], for a focus ring. It paints above dialogs and popups, which are deferred
 /// too, or a ring on a control inside them would be covered. It also paints over the border of
 /// its own element, which GPUI draws after the children. A deferred draw loses the opacity of

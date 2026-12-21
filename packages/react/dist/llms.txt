@@ -39,7 +39,7 @@ Read the rules below before writing UI, then open the doc of each component you 
 - [Pad](docs/components/Pad.md): Trigger tile for soundboards, scene launchers and shortcut grids; a real button with a label, an optional key cap and a duration.
 - [SegmentedControl](docs/components/SegmentedControl.md): Joined row of 2 to 5 mutually exclusive options that switch a view immediately.
 - [TilePicker](docs/components/TilePicker.md): Selectable tiles with a picture area, a title and a caption, for choosing a window, a source, a theme or an icon.
-- [Toggle](docs/components/Toggle.md): Button that stays pressed or not; pressed shows `surface-pressed` with an `ink` border.
+- [Toggle](docs/components/Toggle.md): Button that stays pressed or not; pressed is a solid `primary` fill with `on-primary` text that darkens on hover like a primary `Button`.
 - [ToggleGroup](docs/components/ToggleGroup.md): Joined toggles; several can be on (filters) or just one with `type="single"`.
 - [Toolbar](docs/components/Toolbar.md): Row of related controls that is one tab stop.
 

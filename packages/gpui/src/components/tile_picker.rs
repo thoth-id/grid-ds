@@ -304,8 +304,8 @@ struct Look<'a> {
     shows_focus: bool,
 }
 
-/// One joined cell. Its right and bottom borders are the lines of the grid, and the outline of a
-/// chosen or focused tile is drawn over them.
+/// One joined cell. Its right and bottom borders are the lines of the grid, and the ring of a
+/// focused tile is drawn over them.
 fn tile<E>(root: E, item: TileItem, look: Look, fade: &Fade, cx: &App) -> E
 where
     E: Styled + InteractiveElement + StatefulInteractiveElement + ParentElement + IntoElement,
@@ -316,6 +316,8 @@ where
     let rest = Tint {
         background: if is_on_filled {
             colors.primary
+        } else if look.is_checked {
+            colors.surface_pressed
         } else {
             colors.bg
         },
@@ -327,8 +329,12 @@ where
         },
     };
     let hover = Tint {
-        background: if is_on_filled || item.disabled {
+        background: if item.disabled {
             rest.background
+        } else if is_on_filled {
+            colors.primary_hover
+        } else if look.is_checked {
+            colors.surface_pressed
         } else {
             colors.surface_hover
         },
@@ -441,24 +447,9 @@ where
                     )
             }
         })
-        .when(look.is_checked && !look.is_icon_only, |tile| {
-            tile.child(outline(0.0, colors.primary))
-        })
         .when(look.shows_focus, |tile| {
             tile.child(raised_ring(
                 focus_frame(px(0.0), cx).right(px(-1.0)).bottom(px(-1.0)),
             ))
         })
-}
-
-/// Returns a 2px border over the edge of the tile, including its right and bottom grid lines.
-fn outline(inset: f32, color: gpui::Hsla) -> impl IntoElement {
-    div()
-        .absolute()
-        .top(px(inset))
-        .left(px(inset))
-        .right(px(inset - 1.0))
-        .bottom(px(inset - 1.0))
-        .border_2()
-        .border_color(color)
 }

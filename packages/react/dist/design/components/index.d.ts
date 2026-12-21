@@ -2077,12 +2077,14 @@ interface GroupProps {
 declare function Group(props: GroupProps): ReactElement;
 type HoldButtonHow = 'cancel' | 'hold' | 'latch' | 'press';
 type HoldButtonSize = Size;
-type HoldButtonVariant = 'ghost' | 'primary' | 'secondary';
+type HoldButtonVariant = 'ghost' | 'secondary';
 interface HoldButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'onClick'> {
   defaultPressed?: boolean;
   holdThreshold?: number;
   icon?: IconName;
   pressed?: boolean;
+  /** Icon name shown instead of `icon` while the button is pressed */
+  pressedIcon?: IconName;
   releaseDelay?: number;
   size?: HoldButtonSize;
   tone?: ActionTone;

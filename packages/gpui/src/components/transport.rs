@@ -2,7 +2,7 @@ use super::Size;
 use super::icon::Icon;
 use crate::core::audio::time_text;
 use crate::icon_name::IconName;
-use crate::shared::{focus_ring, raised};
+use crate::shared::focus_ring;
 use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
@@ -235,10 +235,10 @@ fn button(
         )
     } else if is_on {
         (
-            colors.surface_pressed,
-            colors.line_strong,
-            colors.ink,
-            colors.surface_pressed,
+            colors.primary,
+            colors.primary,
+            colors.on_primary,
+            colors.primary_hover,
         )
     } else {
         (
@@ -248,12 +248,7 @@ fn button(
             colors.surface_hover,
         )
     };
-    let active = if is_armed {
-        colors.danger_hover
-    } else {
-        colors.surface_pressed
-    };
-    let ink = colors.ink;
+    let active = if is_on { hover } else { colors.surface_pressed };
     let on_click: Option<Box<dyn Fn(&mut Window, &mut App)>> = match cell.action {
         Action::Press(handler) => handler.map(|handler| {
             Box::new(move |window: &mut Window, cx: &mut App| handler(window, cx)) as _
@@ -294,7 +289,7 @@ fn button(
                 .hover(move |style| {
                     style
                         .bg(hover)
-                        .border_color(if is_armed { hover } else { border })
+                        .border_color(if is_on { hover } else { border })
                 })
                 .active(move |style| style.bg(active))
                 .when_some(on_click, |button, handler| {
@@ -307,15 +302,6 @@ fn button(
                 .cursor(CursorStyle::OperationNotAllowed)
         })
         .child(Icon::new(cell.glyph))
-        .when(is_on && !is_record, |button| {
-            button.child(raised(
-                div()
-                    .absolute()
-                    .inset(px(-1.0))
-                    .border_1()
-                    .border_color(ink),
-            ))
-        })
         .when(shows_focus, |button| button.child(focus_ring(px(1.0), cx)))
         .a11y_disabled(is_disabled)
 }

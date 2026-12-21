@@ -35,9 +35,7 @@
 }
 
 .gds-tile.is-on {
-  z-index: 1;
-  outline: 2px solid var(--gds-primary);
-  outline-offset: -2px;
+  background: var(--gds-surface-pressed);
 }
 
 .gds-tile:focus-visible {
@@ -127,6 +125,10 @@
 .gds-tiles--icon .gds-tile.is-on {
   background: var(--gds-primary);
   color: var(--gds-on-primary);
+}
+
+.gds-tiles--icon .gds-tile.is-on:hover:not(:disabled) {
+  background: var(--gds-primary-hover);
 }
 
 .gds-tiles--icon .gds-tile.is-on .gds-tile-pic>.gds-icon {

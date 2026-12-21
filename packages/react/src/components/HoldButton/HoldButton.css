@@ -5,20 +5,28 @@
   -webkit-touch-callout: none;
 }
 
-.gds-hold[aria-pressed=true],
-.gds-hold[aria-pressed=true]:hover,
-.gds-hold[aria-pressed=true]:active {
+.gds-hold.gds-btn[aria-pressed=true] {
   border-color: var(--gds-primary);
   background: var(--gds-primary);
   color: var(--gds-on-primary);
 }
 
-.gds-hold.gds-btn--primary[aria-pressed=true] {
-  outline: 2px solid var(--gds-on-primary);
-  outline-offset: -4px;
+.gds-hold.gds-btn[aria-pressed=true]:hover:not(:disabled),
+.gds-hold.gds-btn[aria-pressed=true]:active:not(:disabled) {
+  border-color: var(--gds-primary-hover);
+  background: var(--gds-primary-hover);
+  color: var(--gds-on-primary);
 }
 
-.gds-hold.gds-btn--primary[aria-pressed=true]:focus-visible {
-  outline-color: var(--gds-focus);
-  outline-offset: -2px;
+.gds-hold.gds-btn--danger[aria-pressed=true] {
+  border-color: var(--gds-danger);
+  background: var(--gds-danger);
+  color: var(--gds-on-danger);
+}
+
+.gds-hold.gds-btn--danger[aria-pressed=true]:hover:not(:disabled),
+.gds-hold.gds-btn--danger[aria-pressed=true]:active:not(:disabled) {
+  border-color: var(--gds-danger-hover);
+  background: var(--gds-danger-hover);
+  color: var(--gds-on-danger);
 }

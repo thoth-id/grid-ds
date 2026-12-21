@@ -23,7 +23,6 @@ export type HoldButtonSize = Size
 
 export type HoldButtonVariant =
   | 'ghost'
-  | 'primary'
   | 'secondary'
 
 export interface HoldButtonProps
@@ -32,6 +31,8 @@ export interface HoldButtonProps
   holdThreshold?: number
   icon?: IconName
   pressed?: boolean
+  /** Icon name shown instead of `icon` while the button is pressed */
+  pressedIcon?: IconName
   releaseDelay?: number
   size?: HoldButtonSize
   tone?: ActionTone
@@ -82,6 +83,7 @@ function HoldButton(props: HoldButtonProps): ReactElement {
     holdThreshold,
     icon,
     pressed,
+    pressedIcon,
     releaseDelay: releaseDelayProp,
     size: sizeProp,
     tone,
@@ -293,6 +295,7 @@ function HoldButton(props: HoldButtonProps): ReactElement {
     }
   }
 
+  const shownIcon = isPressed && pressedIcon ? pressedIcon : icon
   const buttonProps: ButtonHTMLAttributes<HTMLButtonElement> = {
     type: 'button',
     ...rest,
@@ -318,7 +321,7 @@ function HoldButton(props: HoldButtonProps): ReactElement {
 
   return h(React.Fragment, null,
     h('button', buttonProps,
-      icon && h(Icon, { name: icon }),
+      shownIcon && h(Icon, { name: shownIcon }),
       children
     ),
     h('span', {

@@ -7,9 +7,11 @@ Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep
 ### Breaking
 
 - `grid-gpui` `Align` gains `Center` (used by `Anchor`, `Popover`, `DropdownMenu` and `HoverCard`), so a `match` over every `Align` value needs a new arm.
+- `HoldButton` (React and `grid-gpui`) loses `variant='primary'`: off is outlined (`secondary`, the default) or `ghost`, and pressed is always a solid `primary` fill (`danger` with `tone='danger'`). `grid-gpui` `HoldButton` takes its own `HoldButtonVariant` (`Secondary`, `Ghost`) instead of `ButtonVariant`. To mark it as on, use `pressedIcon` or the fill.
 
 ### Added
 
+- `HoldButton` `pressedIcon` (React) and `pressed_icon` (`grid-gpui`): an icon that replaces `icon` while the button is pressed.
 - `ContextMenu` (React and `grid-gpui`): Shift+F10 and the Menu key open it from the keyboard at the top left corner of the area, with focus on the first item. The gallery area can take focus.
 - `Anchor` (React and `grid-gpui`): an unstyled floating panel to build your own (a swatch picker, a mention list), with `Anchor.Trigger` and `Anchor.Content` parts (`AnchorTrigger`, `AnchorContent` for Server Components), `side`, `align`, `offset`, `flip` and `mode` (`click` or `hover`). It gives Esc, outside press, focus out and focus return, `aria-expanded` and `aria-controls` on the trigger, `role="group"` on a content with a `label` and no `role`, and the usual `open`, `onOpen`, `onClose` and ref.
 - `KeyboardShortcuts` (React and `grid-gpui`): a `Dialog` titled "Keyboard shortcuts", like the one on GitHub, with groups in bordered boxes (title row, then label and key caps per shortcut, alternatives joined by "or") in two columns when wide enough. It opens with `?` (`hotkey`, `false` turns it off) and, as every layer, with `open`/`onOpen`/`onClose` or a ref. Screen readers read each row as text ("Go to dashboard: G then D", "Open command palette: Command K") instead of the key caps.
@@ -21,6 +23,7 @@ Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep
 
 ### Changed
 
+- `Toggle`, `ToggleGroup`, `Toolbar`, `Transport`, `TilePicker` and `HoldButton` (React and `grid-gpui`): on or selected is a solid `primary` fill with `on-primary` content instead of a border or outline, so it no longer looks like focus. It goes to `primary-hover` on hover, two neighbouring pressed toggles keep a 1px `bg` divider, and the picture `TilePicker` shows a `surface-pressed` tint with its check mark.
 - React and `grid-gpui`: every focus ring is drawn inside the control (2px `focus` colour over its border, then 1px of `bg`), and `Input.Checkbox`, `Input.Radio`, `Input.Switch` and `Input.Choice` ring their whole row instead of the 16px box. A `Table` selection checkbox rings its cell (ADR 0018).
 - `DropdownMenu` and `ContextMenu` (React and `grid-gpui`): opened with the mouse, the menu takes focus and marks no item until an arrow key, like native menus; opened from the keyboard, the first item is focused as before.
 - `grid-gpui` layers (dialogs, sheets, popups, toasts, tooltips, scrims) animate in like React, and not under reduced motion.

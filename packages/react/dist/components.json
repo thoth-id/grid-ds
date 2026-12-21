@@ -96,6 +96,7 @@
         "holdThreshold",
         "icon",
         "pressed",
+        "pressedIcon",
         "releaseDelay",
         "size",
         "tone",
@@ -159,7 +160,7 @@
     {
       "name": "Toggle",
       "group": "Actions",
-      "summary": "Button that stays pressed or not; pressed shows `surface-pressed` with an `ink` border.",
+      "summary": "Button that stays pressed or not; pressed is a solid `primary` fill with `on-primary` text that darkens on hover like a primary `Button`.",
       "import": "import { Toggle } from '@thoth-dev/grid-ds'",
       "props": [
         "defaultPressed",

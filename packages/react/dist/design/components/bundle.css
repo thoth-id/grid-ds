@@ -627,9 +627,10 @@ button.gds-agenda-row{transition:none!important}
 .gds-carousel-nav{display:flex;justify-content:flex-end;margin-top:var(--gds-space-2)}
 /* packages/react/src/components/HoldButton/HoldButton.css */
 .gds-hold{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.gds-hold[aria-pressed=true],.gds-hold[aria-pressed=true]:hover,.gds-hold[aria-pressed=true]:active{border-color:var(--gds-primary);background:var(--gds-primary);color:var(--gds-on-primary)}
-.gds-hold.gds-btn--primary[aria-pressed=true]{outline:2px solid var(--gds-on-primary);outline-offset:-4px}
-.gds-hold.gds-btn--primary[aria-pressed=true]:focus-visible{outline-color:var(--gds-focus);outline-offset:-2px}
+.gds-hold.gds-btn[aria-pressed=true]{border-color:var(--gds-primary);background:var(--gds-primary);color:var(--gds-on-primary)}
+.gds-hold.gds-btn[aria-pressed=true]:hover:not(:disabled),.gds-hold.gds-btn[aria-pressed=true]:active:not(:disabled){border-color:var(--gds-primary-hover);background:var(--gds-primary-hover);color:var(--gds-on-primary)}
+.gds-hold.gds-btn--danger[aria-pressed=true]{border-color:var(--gds-danger);background:var(--gds-danger);color:var(--gds-on-danger)}
+.gds-hold.gds-btn--danger[aria-pressed=true]:hover:not(:disabled),.gds-hold.gds-btn--danger[aria-pressed=true]:active:not(:disabled){border-color:var(--gds-danger-hover);background:var(--gds-danger-hover);color:var(--gds-on-danger)}
 /* packages/react/src/components/HoverCard/HoverCard.css */
 .gds-hovercard{width:280px;min-width:0;padding:var(--gds-space-3) var(--gds-space-4);font-size:var(--gds-fs);line-height:var(--gds-lh);color:var(--gds-ink)}
 .gds-hovercard::before{content:'';position:absolute;left:0;right:0;top:-5px;height:5px}
@@ -1590,7 +1591,7 @@ button.gds-step-in{transition:none}
 .gds-tiles:not(.has-cols){grid-template-columns:repeat(auto-fill,minmax(var(--gds-min,160px),1fr))}
 .gds-tile{position:relative;display:flex;flex-direction:column;gap:var(--gds-space-2);box-sizing:border-box;min-width:0;margin:0;padding:var(--gds-space-3);border:0;border-right:1px solid var(--gds-line-strong);border-bottom:1px solid var(--gds-line-strong);border-radius:var(--gds-radius-none);background:var(--gds-bg);color:var(--gds-ink);font:400 var(--gds-fs)/20px var(--gds-font-sans);text-align:left;cursor:pointer;transition:background-color var(--gds-fast) var(--gds-ease),color var(--gds-fast) var(--gds-ease)}
 .gds-tile:hover{background:var(--gds-surface-hover)}
-.gds-tile.is-on{z-index:1;outline:2px solid var(--gds-primary);outline-offset:-2px}
+.gds-tile.is-on{background:var(--gds-surface-pressed)}
 .gds-tile:focus-visible{z-index:2;outline:2px solid var(--gds-focus);outline-offset:-2px;box-shadow:inset 0 0 0 3px var(--gds-bg)}
 .gds-tile:disabled{opacity:0.45;cursor:not-allowed}
 .gds-tile:disabled:hover{background:var(--gds-bg)}
@@ -1605,6 +1606,7 @@ button.gds-step-in{transition:none}
 .gds-tiles--icon .gds-tile{align-items:center;justify-content:center;aspect-ratio:1;padding:0}
 .gds-tiles--icon .gds-tile-pic{aspect-ratio:auto;width:100%;height:100%;border:0;background:transparent}
 .gds-tiles--icon .gds-tile.is-on{background:var(--gds-primary);color:var(--gds-on-primary)}
+.gds-tiles--icon .gds-tile.is-on:hover:not(:disabled){background:var(--gds-primary-hover)}
 .gds-tiles--icon .gds-tile.is-on .gds-tile-pic>.gds-icon{color:var(--gds-on-primary)}
 @media (prefers-reduced-motion:reduce){
 .gds-tile{transition:none}
@@ -1642,7 +1644,10 @@ button.gds-step-in{transition:none}
 .gds-toast{animation:none}
 }
 /* packages/react/src/components/Toggle/Toggle.css */
-.gds-toggle[aria-pressed=true]{z-index:1;border-color:var(--gds-ink);background:var(--gds-surface-pressed)}
+.gds-toggle[aria-pressed=true]{border-color:var(--gds-primary);background:var(--gds-primary);color:var(--gds-on-primary)}
+.gds-toggle[aria-pressed=true]:hover:not(:disabled),.gds-toggle[aria-pressed=true]:active:not(:disabled){border-color:var(--gds-primary-hover);background:var(--gds-primary-hover)}
+:is(.gds-group,.gds-toolbar)>.gds-toggle[aria-pressed=true]+.gds-toggle[aria-pressed=true]::after{content:'';position:absolute;top:-1px;bottom:-1px;left:-1px;z-index:3;width:1px;background:var(--gds-bg);pointer-events:none}
+:is(.gds-group--v,.gds-toolbar--v)>.gds-toggle[aria-pressed=true]+.gds-toggle[aria-pressed=true]::after{top:-1px;right:-1px;bottom:auto;width:auto;height:1px}
 /* packages/react/src/components/Tooltip/Tooltip.css */
 .gds-tip-wrap{display:inline-flex}
 .gds-tip{position:fixed;z-index:60;padding:4px 8px;background:var(--gds-ink);color:var(--gds-bg);font:400 12px/16px var(--gds-font-sans);white-space:nowrap;transform:translate(-50%,-100%);pointer-events:none;animation:gds-fade var(--gds-fast) var(--gds-ease)}

@@ -12,6 +12,8 @@ export interface HoldButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
   holdThreshold?: number;
   icon?: IconName;
   pressed?: boolean;
+  /** Icon name shown instead of `icon` while the button is pressed */
+  pressedIcon?: IconName;
   releaseDelay?: number;
   size?: HoldButtonSize;
   tone?: ActionTone;
@@ -27,8 +29,8 @@ Button that you tap to latch on or off, or hold to keep on only while pressed: p
 - Keyboard: Space and Enter follow the same rules on keydown and keyup; key repeat is ignored. Losing focus, a window blur, a hidden tab or unmounting ends a hold, and cancelling a press turns the button back off at once with `false, 'cancel'` (a latched button stays on).
 - Your own `onPointerDown`, `onPointerUp`, `onPointerCancel`, `onKeyDown`, `onKeyUp` and `onBlur` run first, then the button's. Calling `preventDefault()` in your `onPointerDown` or `onKeyDown` stops the press.
 - Pointer capture keeps the hold when the pointer slides off; `touch-action` is `none` so touch does not scroll.
-- Pressed shows a `primary` fill with `on-primary` text and `aria-pressed`; a hint about tap and hold is read by screen readers.
-- `icon`, children for the label, `variant`, `tone` and `size` like `Button`. Icon-only (no children) is square like `IconButton` and needs `aria-label`.
+- Off is outlined (`secondary`); pressed is a solid `primary` fill with `on-primary` text (`danger` with `tone="danger"`) and `aria-pressed`, and it darkens on hover like a primary `Button`. Only focus draws a line; a hint about tap and hold is read by screen readers.
+- `icon`, children for the label, `variant` (`secondary`, the default, or `ghost`), `tone` and `size` like `Button`. `pressedIcon` replaces `icon` while the button is pressed (`mic` then `graphic_eq`). Icon-only (no children) is square like `IconButton` and needs `aria-label`.
 
 Do: show the state in text too ("Live", "Recording") near the button.
 Don't: use it for settings or toggles that nobody holds; use `Toggle` or `Input.Switch`.

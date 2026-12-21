@@ -2,7 +2,7 @@ use super::bar_chart::caption;
 use super::knob::{Bench, bench};
 use super::row;
 use gpui::{AnyView, App, Window, div, prelude::*};
-use grid_gpui::{ButtonVariant, HoldButton, HoldHow, IconName, Size};
+use grid_gpui::{HoldButton, HoldHow, IconName, Size};
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     bench(
@@ -49,7 +49,7 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
                         .child(
                             HoldButton::new("primary", "Talk")
                                 .icon(IconName::Mic)
-                                .variant(ButtonVariant::Primary)
+                                .pressed_icon(IconName::GraphicEq)
                                 .pressed(latched)
                                 .on_pressed_change(move |pressed, _, window, cx| {
                                     latched_on(pressed, window, cx)

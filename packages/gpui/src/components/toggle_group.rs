@@ -1,7 +1,9 @@
 use super::Size;
 use super::toggle::Toggle;
 use crate::icon_name::IconName;
-use gpui::{App, ElementId, IntoElement, RenderOnce, Role, SharedString, Window, div, prelude::*};
+use gpui::{
+    App, Axis, ElementId, IntoElement, RenderOnce, Role, SharedString, Window, div, prelude::*,
+};
 use std::rc::Rc;
 
 type ChangeHandler = Rc<dyn Fn(&[SharedString], &mut Window, &mut App)>;
@@ -110,12 +112,14 @@ impl ToggleGroup {
 
 impl RenderOnce for ToggleGroup {
     fn render(self, _window: &mut Window, _cx: &mut App) -> impl IntoElement {
+        let values: Vec<_> = self.items.iter().map(|item| item.value.clone()).collect();
         let toggles: Vec<_> = self
             .items
             .into_iter()
             .enumerate()
             .map(|(index, item)| {
                 let is_on = self.value.contains(&item.value);
+                let follows_on = index > 0 && self.value.contains(&values[index - 1]);
                 let on_change = self.on_value_change.clone();
                 let (current, multiple, value) = (self.value.clone(), self.multiple, item.value);
 
@@ -125,6 +129,7 @@ impl RenderOnce for ToggleGroup {
                     .icon_only(item.icon_only)
                     .size(self.size)
                     .joined(index > 0)
+                    .when(follows_on, |toggle| toggle.divided(Axis::Horizontal))
                     .when_some(item.icon, |toggle, icon| toggle.icon(icon))
                     .on_pressed_change(move |pressed, window, cx| {
                         let mut values = if multiple {

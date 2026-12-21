@@ -11840,7 +11840,11 @@
 			if (!state.user.current && !isInputDateRangeDayFocused(box)) return;
 			const button = box.querySelector(".gds-day[tabindex=\"0\"]");
 			button === null || button === void 0 || button.focus({ preventScroll: true });
-		}, [focus.getTime(), state.open]);
+		}, [
+			focus.getTime(),
+			view.getTime(),
+			state.open
+		]);
 		function onShow() {
 			const next = start || /* @__PURE__ */ new Date();
 			const nextView = dateRangeFirst(next);

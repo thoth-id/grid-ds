@@ -343,7 +343,7 @@ function InputDateRangeField(
     const button = box.querySelector<HTMLElement>('.gds-day[tabindex="0"]')
 
     button?.focus({ preventScroll: true })
-  }, [focus.getTime(), state.open])
+  }, [focus.getTime(), view.getTime(), state.open])
 
   function onShow(): void {
     const next = start || new Date()

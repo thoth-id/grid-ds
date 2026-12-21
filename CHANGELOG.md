@@ -43,6 +43,7 @@ Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep
 
 ### Fixed
 
+- `Input.DateRange` (React): reopened from the keyboard after the calendar moved to another month, focus fell to the page instead of the day, so Escape did nothing.
 - `HoverCard` (React and `grid-gpui`): only one is open at a time. Focusing a trigger while the pointer rests on another one used to open both; opening a card now closes the other at once, with no close delay.
 - `ContextMenu` (React and `grid-gpui`): Ctrl+Return on macOS opens it at the top left corner of the area like Shift+F10, instead of below the focused element.
 - `grid-gpui` `ContextMenu`: a right-click while a menu that started open is showing moves it, instead of closing it.

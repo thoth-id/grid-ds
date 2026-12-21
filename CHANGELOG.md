@@ -10,6 +10,7 @@ Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep
 
 ### Added
 
+- `ContextMenu` (React and `grid-gpui`): Shift+F10 and the Menu key open it from the keyboard at the top left corner of the area, with focus on the first item. The gallery area can take focus.
 - `Anchor` (React and `grid-gpui`): an unstyled floating panel to build your own (a swatch picker, a mention list), with `Anchor.Trigger` and `Anchor.Content` parts (`AnchorTrigger`, `AnchorContent` for Server Components), `side`, `align`, `offset`, `flip` and `mode` (`click` or `hover`). It gives Esc, outside press, focus out and focus return, `aria-expanded` and `aria-controls` on the trigger, `role="group"` on a content with a `label` and no `role`, and the usual `open`, `onOpen`, `onClose` and ref.
 - `KeyboardShortcuts` (React and `grid-gpui`): a `Dialog` titled "Keyboard shortcuts", like the one on GitHub, with groups in bordered boxes (title row, then label and key caps per shortcut, alternatives joined by "or") in two columns when wide enough. It opens with `?` (`hotkey`, `false` turns it off) and, as every layer, with `open`/`onOpen`/`onClose` or a ref. Screen readers read each row as text ("Go to dashboard: G then D", "Open command palette: Command K") instead of the key caps.
 - `defineShortcuts` and `useShortcuts` (React): an app declares its shortcuts once (`keys` as in VS Code: `n`, `mod+s`, `g d`, `mod+k mod+s`, with autocomplete and type errors for malformed keys, `label`, `group`), gives the catalog to `GridProvider shortcuts` and binds ids to functions with `useShortcuts(handlers, { within, enabled })`. Single keys never run while the user types, works in a form or composes with an IME, nor on a held key; `mod+` keys run in fields. Sequences wait one second per step. The deepest `within` wins, a modal hides the bindings outside it, and development builds warn about two bindings on the same key. `formatShortcut(keys)` gives the text of a key for the platform.
@@ -36,6 +37,7 @@ Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep
 
 ### Fixed
 
+- `ContextMenu` (React and `grid-gpui`): Ctrl+Return on macOS opens it at the top left corner of the area like Shift+F10, instead of below the focused element.
 - `grid-gpui` `ContextMenu`: a right-click while a menu that started open is showing moves it, instead of closing it.
 - `grid-gpui` `IconName::More` and `IconName::Settings` draw `more_horiz` and `tune`, like the short names `more` and `settings` in React. `Prose` list markers and the `InputChoice` selected ring sit as in React.
 - `grid-gpui` `XYPad`, `SendMatrix`, `Knob`, `Fader`, `ChannelStrip`, `DayView`, `WeekView`, `ScheduleToolbar`, `CodeEditor` and `PixPayment` match React: the `XYPad` value row stays as wide as the pad and its crosshair is a 1px line, `SendMatrix` fader and meter widths, `Knob` and `Fader` marks, hour labels, the code start and the Pix code line breaks.

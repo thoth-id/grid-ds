@@ -9702,6 +9702,14 @@
 		function onContextMenu(event) {
 			event.preventDefault();
 			if (!areaRef.current) return;
+			if (!lastInputWasPointer(areaRef.current.ownerDocument)) {
+				setPosition({
+					isUser: true,
+					x: 0,
+					y: 0
+				});
+				return;
+			}
 			const rect = areaRef.current.getBoundingClientRect();
 			setPosition({
 				isUser: true,
@@ -9709,10 +9717,20 @@
 				y: event.clientY - rect.top
 			});
 		}
+		function onKeyDown(event) {
+			if (event.key !== "ContextMenu" && !(event.key === "F10" && event.shiftKey)) return;
+			event.preventDefault();
+			setPosition({
+				isUser: true,
+				x: 0,
+				y: 0
+			});
+		}
 		return h("div", {
 			ref: areaRef,
 			className: cx("gds-context", className),
-			onContextMenu
+			onContextMenu,
+			onKeyDown
 		}, children, position && h("div", {
 			ref: anchorRef,
 			className: "gds-context-anchor",

@@ -1,9 +1,11 @@
 import { cx } from '../../../../web/src/utils'
 import { useDismissal, usePlacement } from '../../shared/anchor'
+import { lastInputWasPointer } from '../../../../web/src/focus'
 import { Menu, useMenuInput } from '../../shared/menu'
 import type { MenuItem } from '../../shared/menu'
 import { h, useRef, useState } from '../../shared/react'
 import type {
+  KeyboardEvent as ReactKeyboardEvent,
   MouseEvent as ReactMouseEvent,
   ReactElement,
   ReactNode
@@ -56,6 +58,18 @@ function ContextMenu(props: ContextMenuProps): ReactElement {
       return
     }
 
+    // A contextmenu event that follows a key (Ctrl+Return on macOS, the Menu key on Windows)
+    // carries the corner of the focused element; it opens where the keys below open it.
+    if (!lastInputWasPointer(areaRef.current.ownerDocument)) {
+      setPosition({
+        isUser: true,
+        x: 0,
+        y: 0
+      })
+
+      return
+    }
+
     const rect = areaRef.current.getBoundingClientRect()
 
     setPosition({
@@ -65,10 +79,27 @@ function ContextMenu(props: ContextMenuProps): ReactElement {
     })
   }
 
+  // Shift+F10 and the Menu key open it at the top left corner of the area, as in grid-gpui,
+  // which cannot know where the focused element is. Their default is prevented, so no
+  // contextmenu event follows.
+  function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
+    if (event.key !== 'ContextMenu' && !(event.key === 'F10' && event.shiftKey)) {
+      return
+    }
+
+    event.preventDefault()
+    setPosition({
+      isUser: true,
+      x: 0,
+      y: 0
+    })
+  }
+
   return h('div', {
     ref: areaRef,
     className: cx('gds-context', className),
-    onContextMenu
+    onContextMenu,
+    onKeyDown
   },
     children,
     position && h('div', {

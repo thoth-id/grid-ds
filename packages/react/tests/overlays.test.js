@@ -1115,6 +1115,98 @@ window.__tests['menuPointerOpen'] = async function () {
   return out
 }
 
+window.__tests['contextMenuKeyboard'] = async function () {
+  const k = overlaysKit(frame('ContextMenu'))
+  const d = k.d
+  const h = k.h
+  const G = k.G
+  const out = {}
+  const m = k.mount(h(
+    'div',
+    {
+      id: 'ck-app'
+    },
+    h(G.ContextMenu, {
+      items: [
+        {
+          label: 'Open'
+        },
+        {
+          label: 'Delete'
+        }
+      ]
+    },
+      h('button', { type: 'button', style: { margin: '20px 40px' } }, 'Row')
+    )
+  ))
+
+  function menu() {
+    return d.querySelector('#ck-app [role=menu]')
+  }
+
+  await k.wait(100)
+
+  const row = d.querySelector('#ck-app button')
+
+  row.focus()
+  k.key(row, 'F10', true)
+  await k.wait()
+  out.shiftF10Opens = !!menu()
+  out.firstItemFocused = d.activeElement?.textContent === 'Open'
+  const box = menu() && menu().getBoundingClientRect()
+  const area = d.querySelector('#ck-app .gds-context').getBoundingClientRect()
+
+  // Below the corner, or above it when the frame ends there (the menu flips with a 2px gap).
+  out.opensAtTheAreaCorner = !!box && Math.abs(box.left - area.left) < 1 &&
+    (Math.abs(box.top - area.top) < 1 || Math.abs(box.bottom - area.top) <= 2)
+  k.key(d.activeElement, 'Escape')
+  await k.wait()
+  row.focus()
+  k.key(row, 'ContextMenu')
+  await k.wait()
+  out.menuKeyOpens = !!menu()
+  k.key(d.activeElement, 'Escape')
+  await k.wait()
+
+  // Chrome on macOS turns Ctrl+Return into a contextmenu event at the focused element.
+  const rowBox = row.getBoundingClientRect()
+
+  row.focus()
+  k.key(row, 'Enter')
+  row.dispatchEvent(new MouseEvent('contextmenu', {
+    bubbles: true,
+    cancelable: true,
+    clientX: rowBox.left,
+    clientY: rowBox.bottom
+  }))
+  await k.wait()
+
+  const keyBox = menu() && menu().getBoundingClientRect()
+
+  out.keyContextMenuAtTheCorner = !!keyBox && Math.abs(keyBox.left - area.left) < 1 &&
+    (Math.abs(keyBox.top - area.top) < 1 || Math.abs(keyBox.bottom - area.top) <= 2)
+  k.key(d.activeElement, 'Escape')
+  await k.wait()
+
+  const rightBox = row.getBoundingClientRect()
+
+  row.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 2 }))
+  row.dispatchEvent(new MouseEvent('contextmenu', {
+    bubbles: true,
+    cancelable: true,
+    clientX: rightBox.right,
+    clientY: rightBox.top
+  }))
+  await k.wait()
+
+  const mouseBox = menu() && menu().getBoundingClientRect()
+
+  out.rightClickAtThePointer = !!mouseBox && Math.abs(mouseBox.left - rightBox.right) < 1
+  m.unmount()
+
+  return out
+}
+
 window.__tests['dropdownMenuFocusOut'] = async function () {
   const k = overlaysKit(frame('DropdownMenu'))
   const d = k.d

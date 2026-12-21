@@ -153,3 +153,28 @@ fn a_right_click_while_open_moves_it_instead_of_closing_it(cx: &mut TestAppConte
 
     assert_eq!(*chosen.borrow(), ["Open"]);
 }
+
+#[gpui::test]
+fn shift_f10_opens_it_from_the_keyboard_on_the_first_row(cx: &mut TestAppContext) {
+    for starts_open in [false, true] {
+        let (chosen, cx) = open_with(cx, starts_open);
+
+        cx.update(|window, cx| window.focus_next(cx));
+        press(cx, "shift-f10");
+        press(cx, "enter");
+
+        assert_eq!(*chosen.borrow(), ["Open"], "starts open: {starts_open}");
+    }
+}
+
+#[cfg(target_os = "macos")]
+#[gpui::test]
+fn control_return_opens_it_on_macos(cx: &mut TestAppContext) {
+    let (chosen, cx) = open(cx);
+
+    cx.update(|window, cx| window.focus_next(cx));
+    press(cx, "ctrl-enter");
+    press(cx, "enter");
+
+    assert_eq!(*chosen.borrow(), ["Open"]);
+}

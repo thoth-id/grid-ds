@@ -2,8 +2,9 @@ use super::menu::{MenuItem, MenuPanel, Start};
 use super::motion::{Enter, animate_child};
 use super::open::OpenProps;
 use gpui::{
-    AnchoredPositionMode, AnyElement, App, ElementId, IntoElement, MouseButton, ParentElement,
-    Pixels, Point, RenderOnce, SharedString, Window, anchored, deferred, div, prelude::*,
+    AnchoredPositionMode, AnyElement, App, ElementId, IntoElement, KeyDownEvent, MouseButton,
+    ParentElement, Pixels, Point, RenderOnce, SharedString, Window, anchored, deferred, div,
+    prelude::*,
 };
 use gpui_base::POPUP_PRIORITY;
 use std::cell::Cell;
@@ -87,17 +88,55 @@ impl RenderOnce for ContextMenu {
             })
             .read(cx)
             .clone();
-        let open = layer.clone();
-        let at = place.clone();
+        // Each opening gets a new menu id, so its keyboard state starts again even when it opens
+        // again in the frame it closed (a right-click or Shift+F10 while it is open).
+        let opens = window
+            .use_keyed_state((self.id.clone(), "opens"), cx, |_, _| {
+                Rc::new(Cell::new(0usize))
+            })
+            .read(cx)
+            .clone();
+        let reopen = {
+            let (open, at, opens) = (layer.clone(), place.clone(), opens.clone());
+
+            Rc::new(move |to: Place, window: &mut Window, cx: &mut App| {
+                open.set(false, window, cx);
+                at.update(cx, |place, _| *place = to);
+                opens.set(opens.get() + 1);
+                open.set(true, window, cx);
+            })
+        };
+        let is_open = layer.clone();
         let reopened = moved.clone();
+        let on_right = reopen.clone();
         let area = div()
             .id(self.id.clone())
             .relative()
             .on_mouse_down(MouseButton::Right, move |event, window, cx| {
-                reopened.set(open.is_open(cx));
-                open.set(false, window, cx);
-                at.update(cx, |place, _| *place = Place::Window(event.position));
-                open.set(true, window, cx);
+                reopened.set(is_open.is_open(cx));
+                on_right(Place::Window(event.position), window, cx);
+                cx.stop_propagation();
+            })
+            // Shift+F10, the Menu key and, on macOS, Ctrl+Return open it at the top left corner of
+            // the area, as in React: the bounds of the element that has focus are not known here.
+            .on_key_down(move |event: &KeyDownEvent, window, cx| {
+                let keystroke = &event.keystroke;
+                let modifiers = keystroke.modifiers;
+                let only = |shift: bool, control: bool| {
+                    modifiers.shift == shift
+                        && modifiers.control == control
+                        && !modifiers.alt
+                        && !modifiers.platform
+                };
+                let shift_f10 = keystroke.key == "f10" && only(true, false);
+                let control_return =
+                    cfg!(target_os = "macos") && keystroke.key == "enter" && only(false, true);
+
+                if !shift_f10 && !control_return && keystroke.key != "menu" {
+                    return;
+                }
+
+                reopen(Place::Area(Point::default()), window, cx);
                 cx.stop_propagation();
             })
             .children(self.children);
@@ -136,7 +175,10 @@ impl RenderOnce for ContextMenu {
                         .snap_to_window_with_margin(gpui::px(8.0))
                         .child(animate_child(
                             MenuPanel::new(
-                                (self.id.clone(), "menu"),
+                                (
+                                    self.id.clone(),
+                                    SharedString::from(format!("menu-{}", opens.get())),
+                                ),
                                 &focus,
                                 Rc::new(self.items),
                                 move |window, cx| close.set(false, window, cx),

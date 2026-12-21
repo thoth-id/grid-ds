@@ -4,7 +4,7 @@ use super::schedule_support::status_line;
 use gpui::{
     AnyView, App, AppContext, Context, Entity, FocusHandle, IntoElement, KeyDownEvent, Render, SharedString, Window, div, point, prelude::*, px,
 };
-use grid_gpui::{ActionTone, ActiveTheme, ContextMenu, MenuItem};
+use grid_gpui::{ActionTone, ActiveTheme, ContextMenu, MenuItem, keyboard_focus};
 
 const RENAME: Shortcut = Shortcut::plain("f2");
 const BINDINGS: [(Shortcut, &str); 1] = [(RENAME, "Rename")];
@@ -12,14 +12,16 @@ const BINDINGS: [(Shortcut, &str); 1] = [(RENAME, "Rename")];
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|cx| Page {
         focus: cx.focus_handle(),
+        area: cx.focus_handle().tab_stop(true),
         generation: 0,
-        status: format!("Press {}, or right-click and pick an item.", RENAME.hint(cx)).into(),
+        status: "Right-click the box, or focus it and press Shift+F10.".into(),
     })
     .into()
 }
 
 struct Page {
     focus: FocusHandle,
+    area: FocusHandle,
     // A new id gives the menu fresh state, which closes it; it has no open handle.
     generation: usize,
     status: SharedString,
@@ -71,6 +73,8 @@ impl Render for Page {
                     ])
                     .child(
                         div()
+                            .relative()
+                            .track_focus(&self.area)
                             .flex()
                             .items_center()
                             .justify_center()
@@ -80,7 +84,10 @@ impl Render for Page {
                             .border_dashed()
                             .border_color(colors.line_strong)
                             .text_color(colors.ink_muted)
-                            .child("Right-click here"),
+                            .child("Right-click here")
+                            .when(self.area.is_focused(window) && keyboard_focus(window, cx), |area| {
+                                area.child(div().absolute().inset_0().border_2().border_color(colors.focus))
+                            }),
                     ),
             )
     }

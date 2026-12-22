@@ -263,10 +263,26 @@
 .gds-radio-dot::after{content:'';width:6px;height:6px;border-radius:var(--gds-radius-round);background:var(--gds-on-primary);transform:scale(0);transition:transform var(--gds-fast) var(--gds-ease)}
 .gds-check-input:checked+.gds-radio-dot{border-color:var(--gds-primary);background:var(--gds-primary)}
 .gds-check-input:checked+.gds-radio-dot::after{transform:scale(1)}
-.gds-radios{display:flex;flex-direction:column;gap:var(--gds-space-2);min-width:0;margin:0;padding:0;border:0}
-.gds-radios legend{margin-bottom:var(--gds-space-2);padding:0}
-.gds-radios.is-row{flex-direction:row;flex-wrap:wrap;gap:var(--gds-space-4)}
+.gds-check-group{display:flex;flex-direction:column;gap:var(--gds-space-2);min-width:0;margin:0;padding:0;border:0}
+.gds-check-group legend{margin-bottom:var(--gds-space-2);padding:0}
+.gds-check-group.is-row{flex-direction:row;flex-wrap:wrap;gap:var(--gds-space-4)}
+.gds-check-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.gds-check-desc{color:var(--gds-ink-muted);font-size:13px;line-height:18px}
+.gds-check:has(.gds-check-desc){align-items:flex-start}
+.gds-check:has(.gds-check-desc) .gds-check-box,.gds-check:has(.gds-check-desc) .gds-radio-dot{margin-top:2px}
+.gds-check-cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(var(--gds-min,180px),1fr));border-top:1px solid var(--gds-line-strong);border-left:1px solid var(--gds-line-strong)}
+.gds-check-cell{position:relative;display:flex;align-items:flex-start;gap:var(--gds-space-3);padding:var(--gds-space-3) var(--gds-space-4);border-right:1px solid var(--gds-line-strong);border-bottom:1px solid var(--gds-line-strong);background:var(--gds-bg);font-size:var(--gds-fs);cursor:pointer;transition:background-color var(--gds-fast) var(--gds-ease)}
+.gds-check-cell:hover{background:var(--gds-surface-hover)}
+.gds-check-cell:has(.gds-check-input:checked){background:var(--gds-surface-pressed)}
+.gds-check-cell .gds-check-box,.gds-check-cell .gds-radio-dot{margin-top:2px}
+.gds-check-cell .gds-check-label{min-width:0;font-weight:500}
+.gds-check-cell.is-disabled{opacity:0.45;cursor:not-allowed}
+.is-locked .gds-check-cell,.is-locked .gds-check-cell:hover{background:var(--gds-surface);cursor:default}
+.is-locked .gds-check-cell:has(.gds-check-input:checked){background:var(--gds-surface-pressed)}
+.is-locked .gds-check-cell .gds-check-input:checked+.gds-check-box,.is-locked .gds-check-cell .gds-check-input:checked+.gds-radio-dot{border-color:var(--gds-line-strong);background:var(--gds-surface);color:var(--gds-ink)}
+.is-locked .gds-check-cell .gds-check-input:checked+.gds-radio-dot::after{background:var(--gds-ink)}
 @media (prefers-reduced-motion:reduce){
+.gds-check-cell{transition:none}
 .gds-check-box{transition:none}
 .gds-radio-dot{transition:none}
 .gds-check-mark{transition:none}
@@ -350,8 +366,8 @@
 .gds-overlay{animation:none}
 }
 /* A cell of a shared-border collection (or the row of a focused handle or checkbox) puts its ring on a layer over the lines it shows. --gds-ring-t/-r/-b/-l move each side of the layer: -1px (default) covers a line outside the cell, 0 its own line or an edge with none. */
-.gds-tile:focus-visible,.gds-choice:has(.gds-check-input:focus-visible),.gds-kanban-card:focus-visible,.gds-kanban-card:has(.gds-sort-handle:focus-visible),.gds-li--action:focus-visible,.gds-sortable-item:focus-visible,.gds-sortable-item:has(.gds-sort-handle:focus-visible),.gds-drp-preset:focus-visible,.gds-time-opt:focus-visible,.gds-mob-action:focus-visible{position:relative;z-index:1;outline:0}
-.gds-tile:focus-visible::after,.gds-choice:has(.gds-check-input:focus-visible)::after,.gds-kanban-card:focus-visible::after,.gds-kanban-card:has(.gds-sort-handle:focus-visible)::after,.gds-li--action:focus-visible::after,.gds-sortable-item:focus-visible::after,.gds-sortable-item:has(.gds-sort-handle:focus-visible)::after,.gds-drp-preset:focus-visible::after,.gds-time-opt:focus-visible::after,.gds-mob-action:focus-visible::after{content:'';position:absolute;inset:var(--gds-ring-t,-1px) var(--gds-ring-r,-1px) var(--gds-ring-b,-1px) var(--gds-ring-l,-1px);box-sizing:border-box;border:2px solid var(--gds-focus);box-shadow:inset 0 0 0 1px var(--gds-bg);pointer-events:none}
+.gds-tile:focus-visible,.gds-check-cell:has(.gds-check-input:focus-visible),.gds-kanban-card:focus-visible,.gds-kanban-card:has(.gds-sort-handle:focus-visible),.gds-li--action:focus-visible,.gds-sortable-item:focus-visible,.gds-sortable-item:has(.gds-sort-handle:focus-visible),.gds-drp-preset:focus-visible,.gds-time-opt:focus-visible,.gds-mob-action:focus-visible{position:relative;z-index:1;outline:0}
+.gds-tile:focus-visible::after,.gds-check-cell:has(.gds-check-input:focus-visible)::after,.gds-kanban-card:focus-visible::after,.gds-kanban-card:has(.gds-sort-handle:focus-visible)::after,.gds-li--action:focus-visible::after,.gds-sortable-item:focus-visible::after,.gds-sortable-item:has(.gds-sort-handle:focus-visible)::after,.gds-drp-preset:focus-visible::after,.gds-time-opt:focus-visible::after,.gds-mob-action:focus-visible::after{content:'';position:absolute;inset:var(--gds-ring-t,-1px) var(--gds-ring-r,-1px) var(--gds-ring-b,-1px) var(--gds-ring-l,-1px);box-sizing:border-box;border:2px solid var(--gds-focus);box-shadow:inset 0 0 0 1px var(--gds-bg);pointer-events:none}
 [data-focus-ring]:not(.gds-input):focus{z-index:1;outline:2px solid var(--gds-focus);outline-offset:-2px;box-shadow:inset 0 0 0 var(--gds-ring-gap,3px) var(--gds-bg)}
 /* packages/react/src/shared/charts.css */
 .gds-chart{position:relative;min-width:0;color:var(--gds-ink)}
@@ -887,25 +903,6 @@ button.gds-agenda-row{transition:none!important}
 .is-locked .gds-check{cursor:default}
 .is-locked .gds-check:hover .gds-check-box{border-color:var(--gds-line-strong)}
 .is-locked .gds-check-input:checked+.gds-check-box,.is-locked .gds-check-input:indeterminate+.gds-check-box{border-color:var(--gds-line);background:var(--gds-surface);color:var(--gds-ink)}
-/* packages/react/src/components/InputChoice/InputChoice.css */
-.gds-choices{min-width:0;margin:0;padding:0;border:0}
-.gds-choices legend{margin-bottom:var(--gds-space-2);padding:0}
-.gds-choices-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(var(--gds-min,180px),1fr));border-top:1px solid var(--gds-line-strong);border-left:1px solid var(--gds-line-strong)}
-.gds-choice{position:relative;display:flex;align-items:flex-start;gap:var(--gds-space-3);padding:var(--gds-space-3) var(--gds-space-4);border-right:1px solid var(--gds-line-strong);border-bottom:1px solid var(--gds-line-strong);background:var(--gds-bg);font-size:var(--gds-fs);cursor:pointer;transition:background-color var(--gds-fast) var(--gds-ease)}
-.gds-choice:hover{background:var(--gds-surface-hover)}
-.gds-choice:has(.gds-check-input:checked){background:var(--gds-surface-pressed)}
-.gds-choice .gds-check-box,.gds-choice .gds-radio-dot{margin-top:2px}
-.gds-choice.is-disabled{opacity:0.45;cursor:not-allowed}
-.gds-choice-text{display:flex;flex-direction:column;gap:2px;min-width:0}
-.gds-choice-title{font-weight:500}
-.gds-choice-desc{color:var(--gds-ink-muted);font-size:13px;line-height:18px}
-.is-locked .gds-choice,.is-locked .gds-choice:hover{background:var(--gds-surface);cursor:default}
-.is-locked .gds-choice:has(.gds-check-input:checked){background:var(--gds-surface-pressed)}
-.is-locked .gds-choice .gds-check-input:checked+.gds-check-box,.is-locked .gds-choice .gds-check-input:checked+.gds-radio-dot{border-color:var(--gds-line-strong);background:var(--gds-surface);color:var(--gds-ink)}
-.is-locked .gds-choice .gds-check-input:checked+.gds-radio-dot::after{background:var(--gds-ink)}
-@media (prefers-reduced-motion:reduce){
-.gds-choice{transition:none}
-}
 /* packages/react/src/components/InputColor/InputColor.css */
 .gds-color{display:flex;flex-direction:column;gap:var(--gds-space-3);width:var(--gds-cw,232px);min-width:0;padding:var(--gds-space-3)}
 .gds-color-val{display:flex;align-items:center;gap:var(--gds-space-2)}
@@ -1025,8 +1022,8 @@ button.gds-agenda-row{transition:none!important}
 .is-locked .gds-photo-frame,.is-locked .gds-photo-frame.is-empty{border-style:solid;border-color:var(--gds-line)}
 .is-locked .gds-photo-frame.is-empty{background:var(--gds-surface)}
 /* packages/react/src/components/InputRadio/InputRadio.css */
-.is-locked .gds-radios .gds-check{cursor:default}
-.is-locked .gds-radios .gds-check:hover .gds-radio-dot{border-color:var(--gds-line-strong)}
+.is-locked .gds-check-group .gds-check{cursor:default}
+.is-locked .gds-check-group .gds-check:hover .gds-radio-dot{border-color:var(--gds-line-strong)}
 .is-locked .gds-check-input:checked+.gds-radio-dot{border-color:var(--gds-line);background:var(--gds-surface)}
 .is-locked .gds-check-input:checked+.gds-radio-dot::after{background:var(--gds-ink)}
 /* packages/react/src/components/InputSearch/InputSearch.css */
@@ -1799,6 +1796,7 @@ button.gds-step-in{transition:none}
 .gds-tile:hover{background:var(--gds-surface-hover)}
 .gds-tile.is-on{background:var(--gds-surface-pressed)}
 .gds-tile:disabled{opacity:0.45;cursor:not-allowed}
+.gds-tiles.is-locked .gds-tile{cursor:default}
 .gds-tile:disabled:hover{background:var(--gds-bg)}
 .gds-tile-pic{position:relative;display:grid;place-items:center;aspect-ratio:var(--gds-aspect,16/10);overflow:hidden;border:1px solid var(--gds-line);background:var(--gds-surface);color:var(--gds-ink-muted)}
 .gds-tile-pic>:not(.gds-icon):not(.gds-tile-mark){align-self:stretch;justify-self:stretch}

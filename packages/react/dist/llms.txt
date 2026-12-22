@@ -100,8 +100,7 @@ Read the rules below before writing UI, then open the doc of each component you 
 - [CodeEditor](docs/components/CodeEditor.md): An editable field for code and config text (JSON, TOML, YAML, SQL...) with the look of `CodeBlock`: a head with a mono title and a Copy button, a surface body and a line-number gutter.
 - [Form](docs/components/Form.md): Fields register themselves by `name`: no wrapper around each field and no `{...register()}`.
 - [Input](docs/components/Input.md): Text field with label, hint and error built in.
-- [InputCheckbox](docs/components/InputCheckbox.md): Square box for independent on/off choices and multi-select lists.
-- [InputChoice](docs/components/InputChoice.md): Options laid out as joined cells, each with a title and a short description.
+- [InputCheckbox](docs/components/InputCheckbox.md): Square box for an independent on/off choice, or a group of boxes (`options`) for several choices.
 - [InputColor](docs/components/InputColor.md): Colour field that opens a saturation and brightness area, a hue bar, preset swatches and a hex input.
 - [InputCombobox](docs/components/InputCombobox.md): Autocomplete: a text field that filters a list of options as you type.
 - [InputDate](docs/components/InputDate.md): Date field that opens a month grid of joined square cells.

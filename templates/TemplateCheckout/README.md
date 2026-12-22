@@ -2,7 +2,7 @@
 
 Start here for a Brazilian checkout page: customer data, payment method and an order summary side by side, stacked on narrow screens.
 
-Uses `Card`, `Input`, `Input.Email`, `Input.Mask` (`cpf` and `cep`), `Input.Tel`, `Input.Choice`, `Alert`, `Button` and `PixPayment`. Pix, card and boleto are `Input.Choice` cards; Pix shows the QR code and the "copia e cola" code with a 5% discount reflected in the total, and an expired code is renewed with "Generate new code". The preview runs inside `GridProvider` with `Grid.strings.ptBR`.
+Uses `Card`, `Input`, `Input.Email`, `Input.Mask` (`cpf` and `cep`), `Input.Tel`, `Input.Radio`, `Alert`, `Button` and `PixPayment`. Pix, card and boleto are `Input.Radio` cells (`layout="cells"`); Pix shows the QR code and the "copia e cola" code with a 5% discount reflected in the total, and an expired code is renewed with "Generate new code". The preview runs inside `GridProvider` with `Grid.strings.ptBR`.
 
 Do: keep one primary action per method and show the total that will be charged.
 Don't: ask for card fields before the payer chose card.

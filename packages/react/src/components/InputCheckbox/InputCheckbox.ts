@@ -1,13 +1,16 @@
 import { cx } from '../../../../web/src/utils'
 import { Input } from '../Input/Input'
+import { checkGroup } from '../../shared/check'
+import type { CheckGroupHost, CheckGroupOwnProps } from '../../shared/check'
 import { useControlled } from '../../shared/hooks'
 import { Icon } from '../../shared/icon'
 import { inputAttrs, inputChain, inputField, inputId, inputRef, inputWrap } from '../../shared/input'
 import type { InputBaseProps, InputTextNative, InputComponent } from '../../shared/input'
-import { h, useEffect, useRef } from '../../shared/react'
+import { React, h, useEffect, useRef } from '../../shared/react'
 import type {
   ChangeEvent,
   ForwardedRef,
+  HTMLAttributes,
   ReactElement,
   ReactNode
 } from 'react'
@@ -15,6 +18,8 @@ import type {
 export interface InputCheckboxOwnProps {
   /** Text next to the box. Unlike other fields it is not drawn above. */
   label?: ReactNode
+  /** Without `options` this is one checkbox. With them it is a group (see `InputCheckboxGroupProps`). */
+  options?: undefined
   /** Gets a boolean: a click on `null` (indeterminate) gives `true` */
   onValueChange?: (value: boolean) => void
 }
@@ -23,7 +28,8 @@ export interface InputCheckboxNativeProps {
   value?: string
 }
 
-export type InputCheckboxProps = InputBaseProps<
+/** One checkbox: `value` is `true`, `false` or `null` (indeterminate) */
+export type InputCheckboxSingleProps = InputBaseProps<
   boolean | null,
   HTMLInputElement,
   InputCheckboxOwnProps,
@@ -33,11 +39,25 @@ export type InputCheckboxProps = InputBaseProps<
   nativeProps?: InputCheckboxNativeProps
 }
 
+/** A group of checkboxes in a fieldset: `value` is the array of checked option values */
+export type InputCheckboxGroupProps = InputBaseProps<
+  string[],
+  HTMLInputElement,
+  CheckGroupOwnProps,
+  HTMLAttributes<HTMLFieldSetElement>
+>
+
+export type InputCheckboxProps = InputCheckboxSingleProps | InputCheckboxGroupProps
+
 // The field helpers take `onValueChange` with the full value type; the public
 // prop narrows it to boolean.
-type InputCheckboxHost = Omit<InputCheckboxProps, 'onValueChange'> & {
+type InputCheckboxHost = Omit<InputCheckboxSingleProps, 'onValueChange'> & {
   onValueChange?: (value: boolean | null) => void
 }
+
+type InputCheckboxGroupHost = CheckGroupHost<string[]>
+
+type InputCheckboxHostProps = InputCheckboxHost | InputCheckboxGroupHost
 
 function InputCheckboxField(
   props: InputCheckboxHost,
@@ -112,11 +132,64 @@ function InputCheckboxField(
   }, id, box)
 }
 
-const InputCheckbox = inputField<boolean | null, HTMLInputElement, InputCheckboxHost>(
+function InputCheckboxGroupField(
+  props: InputCheckboxGroupHost,
+  ref: ForwardedRef<HTMLInputElement>
+): ReactElement {
+  const {
+    defaultValue,
+    value: controlledValue,
+    onValueChange
+  } = props
+  const [value, setValue] = useControlled(controlledValue, defaultValue ?? [])
+
+  function toggle(optionValue: string): void {
+    const next = value.includes(optionValue)
+      ? value.filter((item) => item !== optionValue)
+      : value.concat(optionValue)
+
+    setValue(next)
+    onValueChange?.(next)
+  }
+
+  return checkGroup(props, ref, {
+    isOn: (optionValue) => value.includes(optionValue),
+    multiple: true,
+    toggle
+  })
+}
+
+const InputCheckboxSingle = inputField<boolean | null, HTMLInputElement, InputCheckboxHost>(
   InputCheckboxField,
   {
     empty: false,
     pick: true
+  }
+)
+
+const InputCheckboxGroup = inputField<string[], HTMLInputElement, InputCheckboxGroupHost>(
+  InputCheckboxGroupField,
+  {
+    empty: [],
+    pick: true
+  }
+)
+
+// Two bodies with their own hooks, so the shape follows `options` and a form
+// value stays a boolean or an array.
+const InputCheckbox = React.forwardRef<HTMLInputElement, InputCheckboxHostProps>(
+  function InputCheckbox(props, ref) {
+    if (props.options) {
+      return h(InputCheckboxGroup, {
+        ...props,
+        ref
+      })
+    }
+
+    return h(InputCheckboxSingle, {
+      ...props,
+      ref
+    })
   }
 ) as InputComponent<InputCheckboxProps, HTMLInputElement>
 

@@ -29,7 +29,7 @@ impl Render for Form {
                         InputRadioOption::new("monthly", "Monthly"),
                         InputRadioOption::new("yearly", "Yearly"),
                         InputRadioOption::new("custom", "Custom").disabled(true),
-                        InputRadioOption::new("lifetime", "Lifetime"),
+                        InputRadioOption::new("lifetime", "Lifetime").description("Pay once"),
                     ])
                     .when_some(self.value.clone(), |radio, value| radio.value(value))
                     .on_value_change(move |value, _, cx| {
@@ -189,4 +189,13 @@ fn locked_group_keeps_the_choice_and_focus_but_reports_no_change(cx: &mut TestAp
     press(cx, "space");
 
     assert_eq!(value(&form, cx).as_deref(), Some("monthly"));
+}
+
+#[gpui::test]
+fn the_description_is_part_of_the_option(cx: &mut TestAppContext) {
+    let (form, cx) = open(cx, Some("monthly"), false);
+
+    cx.simulate_click(point(px(40.0), px(130.0)), Modifiers::default());
+
+    assert_eq!(value(&form, cx).as_deref(), Some("lifetime"));
 }

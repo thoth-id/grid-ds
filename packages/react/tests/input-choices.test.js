@@ -729,7 +729,7 @@ window.__tests['choices'] = async function () {
   await wait()
   is('radio_null', [rn.querySelectorAll('input:checked').length, rn.querySelector('input').checked], [0, false])
 
-  win = frame('InputChoice')
+  win = frame('InputRadio')
   doc = win.document
   G = win.Grid
   h = win.React.createElement
@@ -745,16 +745,25 @@ window.__tests['choices'] = async function () {
     },
     {
       value: 'z',
-      label: 'Z'
+      label: 'Z',
+      disabled: true
     }
   ]
+
+  is(
+    'radio_preview_layouts',
+    [doc.querySelectorAll('.gds-check-cells').length > 0, doc.querySelectorAll('.gds-check-cell').length > 0],
+    [true, true]
+  )
   const xl = []
   const xref = win.React.createRef()
 
-  box = mount(win, h('form', null, h(G.Input.Choice, {
+  box = mount(win, h('form', null, h(G.Input.Radio, {
     ref: xref,
     label: 'One',
+    layout: 'cells',
     name: 'one',
+    minWidth: 120,
     options: op,
     onValueChange(v) {
       xl.push(v)
@@ -762,53 +771,70 @@ window.__tests['choices'] = async function () {
   })))
   await wait()
   const xs = box.querySelectorAll('input')
+  const grid = box.querySelector('.gds-check-cells')
 
   is(
-    'choice_single',
+    'radio_cells_shape',
     [
       xs[0].type,
       xs[0] === xref.current,
       box.querySelector('fieldset').getAttribute('role'),
-      box.querySelector('.gds-choice-desc').textContent
+      box.querySelectorAll('label.gds-check-cell').length,
+      box.querySelectorAll('label.gds-check').length,
+      box.querySelector('.gds-check-desc').textContent,
+      box.querySelector('.gds-check-cell .gds-check-label').textContent,
+      xs[2].disabled,
+      grid.style.getPropertyValue('--gds-min')
     ],
-    ['radio', true, 'radiogroup', 'First']
+    ['radio', true, 'radiogroup', 3, 0, 'First', 'X', true, '120px']
   )
+  const dm = mount(win, h(G.Input.Radio, {
+    layout: 'cells',
+    options: op
+  }))
+
+  await wait()
+  is('radio_cells_default_min', dm.querySelector('.gds-check-cells').style.getPropertyValue('--gds-min'), '')
   xs[1].click()
   await wait()
-  is('choice_single_pick', [xl, form(win, box)], [['y'], [['one', 'y']]])
-  const ml2 = []
+  is('radio_cells_pick', [xl, xs[1].checked, form(win, box)], [['y'], true, [['one', 'y']]])
+  xs[0].focus()
+  const xd = key(win, xs[0], 'ArrowDown')
 
-  box = mount(win, h('form', null, h(G.Input.Choice, {
-    label: 'Many',
-    name: 'many',
-    multiple: true,
-    options: op,
-    defaultValue: ['x'],
-    onValueChange(v) {
-      ml2.push(v)
-    }
-  })))
   await wait()
-  const ms = box.querySelectorAll('input')
+  is('radio_cells_arrows_native', [xd.defaultPrevented, xref.current === xs[1]], [false, true])
+  const rls = mount(win, h(G.Input.Radio, {
+    label: 'List',
+    options: op
+  }))
 
+  await wait()
   is(
-    'choice_multi_start',
-    [ms[0].type, ms[0].checked, box.querySelector('fieldset').getAttribute('role'), form(win, box)],
-    ['checkbox', true, null, [['many', 'x']]]
+    'radio_list_default',
+    [
+      rls.querySelectorAll('label.gds-check').length,
+      rls.querySelectorAll('.gds-check-cells').length,
+      rls.querySelector('.gds-check-desc').textContent,
+      rls.querySelector('.gds-check-text .gds-check-label').textContent
+    ],
+    [3, 0, 'First', 'X']
   )
-  ms[2].click()
+  const hz = mount(win, h(G.Input.Radio, {
+    layout: 'cells',
+    orientation: 'horizontal',
+    options: op
+  }))
+
   await wait()
-  is('choice_multi_add', [ml2, form(win, box)], [[['x', 'z']], [['many', 'x'], ['many', 'z']]])
-  ms[0].click()
-  await wait()
-  is('choice_multi_remove', [ml2[1], form(win, box)], [['z'], [['many', 'z']]])
+  is('radio_cells_ignores_orientation', hz.querySelector('fieldset').className, 'gds-check-group')
   const cx = []
 
   box = mount(win, h(
     'form',
     null,
-    h(G.Input.Choice, {
+    h(G.Input.Radio, {
       label: 'Locked one',
+      layout: 'cells',
       name: 'lo',
       locked: true,
       defaultValue: 'y',
@@ -817,12 +843,12 @@ window.__tests['choices'] = async function () {
         cx.push(v)
       }
     }),
-    h(G.Input.Choice, {
+    h(G.Input.Checkbox, {
       label: 'Locked many',
+      layout: 'cells',
       name: 'lm',
       locked: true,
-      multiple: true,
-      defaultValue: ['x', 'z'],
+      defaultValue: ['x', 'y'],
       options: op,
       onValueChange(v) {
         cx.push(v)
@@ -840,7 +866,7 @@ window.__tests['choices'] = async function () {
 
   await wait()
   is(
-    'choice_locked',
+    'cells_locked',
     [
       doc.activeElement === lcs[0],
       cx,
@@ -851,7 +877,405 @@ window.__tests['choices'] = async function () {
       lcs[3].getAttribute('aria-readonly'),
       form(win, box)
     ],
-    [true, [], true, true, true, false, 'true', [['lo', 'y'], ['lm', 'x'], ['lm', 'z']]]
+    [true, [], true, true, true, true, 'true', [['lo', 'y'], ['lm', 'x'], ['lm', 'y']]]
+  )
+
+  const rrq = []
+
+  box = mount(win, h(
+    G.Form,
+    {
+      onSubmit(v) {
+        rrq.push(v)
+      }
+    },
+    h(G.Input.Radio, {
+      label: 'Pay',
+      layout: 'cells',
+      name: 'pay',
+      required: true,
+      options: op
+    }),
+    h('button', { type: 'submit' }, 'Go')
+  ))
+  await wait()
+  box.querySelector('button').click()
+  await wait(150)
+  is(
+    'radio_cells_form_required',
+    [rrq.length, box.querySelector('.gds-error').textContent],
+    [0, 'This field is required']
+  )
+  box.querySelectorAll('input')[0].click()
+  await wait()
+  box.querySelector('button').click()
+  await wait(150)
+  is('radio_cells_form_submit', rrq, [{ pay: 'x' }])
+
+  win = frame('InputCheckbox')
+  doc = win.document
+  G = win.Grid
+  h = win.React.createElement
+  is(
+    'checkbox_preview_groups',
+    [doc.querySelectorAll('fieldset .gds-check').length > 0, doc.querySelectorAll('.gds-check-cell').length > 0],
+    [true, true]
+  )
+  const ml2 = []
+  const gref = win.React.createRef()
+
+  box = mount(win, h('form', null, h(G.Input.Checkbox, {
+    ref: gref,
+    label: 'Many',
+    name: 'many',
+    options: op,
+    defaultValue: ['x'],
+    onValueChange(v) {
+      ml2.push(v)
+    }
+  })))
+  await wait()
+  const ms = box.querySelectorAll('input')
+
+  is(
+    'checkbox_group_list_start',
+    [
+      ms[0].type,
+      ms[0].checked,
+      ms[0] === gref.current,
+      box.querySelector('fieldset').getAttribute('role'),
+      box.querySelector('legend').textContent,
+      box.querySelectorAll('label.gds-check').length,
+      box.querySelector('.gds-check-desc').textContent,
+      ms[2].disabled,
+      form(win, box)
+    ],
+    ['checkbox', true, true, null, 'Many', 3, 'First', true, [['many', 'x']]]
+  )
+  ms[1].click()
+  await wait()
+  is('checkbox_group_add', [ml2, form(win, box)], [[['x', 'y']], [['many', 'x'], ['many', 'y']]])
+  ms[0].click()
+  await wait()
+  is('checkbox_group_remove', [ml2[1], form(win, box)], [['y'], [['many', 'y']]])
+  ms[0].focus()
+  const sp = key(win, ms[0], ' ')
+
+  ms[0].click()
+  await wait()
+  is('checkbox_group_space', [sp.defaultPrevented, ml2[2]], [false, ['y', 'x']])
+
+  const cgl = []
+
+  box = mount(win, h('form', null, h(G.Input.Checkbox, {
+    label: 'Cells',
+    layout: 'cells',
+    name: 'cells',
+    minWidth: 140,
+    options: op,
+    onValueChange(v) {
+      cgl.push(v)
+    }
+  })))
+  await wait()
+  const cs = box.querySelectorAll('input')
+
+  is(
+    'checkbox_cells_start',
+    [
+      cs.length,
+      box.querySelectorAll('label.gds-check-cell').length,
+      box.querySelector('.gds-check-cells').style.getPropertyValue('--gds-min'),
+      cs[0].checked,
+      form(win, box)
+    ],
+    [3, 3, '140px', false, []]
+  )
+  cs[1].click()
+  await wait()
+  cs[0].click()
+  await wait()
+  is('checkbox_cells_toggle', [cgl, form(win, box)], [[['y'], ['y', 'x']], [['cells', 'x'], ['cells', 'y']]])
+
+  function Ctl2() {
+    const s = win.React.useState(['x'])
+
+    return h(G.Input.Checkbox, {
+      label: 'Ctl',
+      options: op,
+      value: s[0],
+      onValueChange(v) {
+        cgl.push(['ctl'].concat(v))
+        s[1](v)
+      }
+    })
+  }
+
+  box = mount(win, h(Ctl2))
+  await wait()
+  const c2 = box.querySelectorAll('input')
+
+  c2[1].click()
+  await wait()
+  is('checkbox_group_controlled', [cgl[cgl.length - 1], c2[0].checked, c2[1].checked], [['ctl', 'x', 'y'], true, true])
+
+  const gfl = []
+
+  box = mount(win, h(
+    G.Form,
+    {
+      initialValues: { tags: ['y'] },
+      onSubmit(v) {
+        gfl.push(v)
+      }
+    },
+    h(G.Input.Checkbox, {
+      label: 'Tags',
+      name: 'tags',
+      required: true,
+      options: op
+    }),
+    h(G.Input.Checkbox, {
+      label: 'Agree',
+      name: 'agree'
+    }),
+    h('button', { type: 'submit' }, 'Go')
+  ))
+  await wait()
+  const gi = box.querySelectorAll('input')
+
+  gi[1].click()
+  gi[3].click()
+  await wait()
+  box.querySelector('button').click()
+  await wait(150)
+  is('checkbox_group_form_empty_required', [gfl.length, box.querySelector('.gds-error').textContent], [0, 'This field is required'])
+  gi[0].click()
+  await wait()
+  box.querySelector('button').click()
+  await wait(150)
+  is('checkbox_group_form_submit', gfl, [{ tags: ['x'], agree: true }])
+
+  box = mount(win, h(
+    G.Form,
+    {
+      onSubmit() { }
+    },
+    h(G.Input.Checkbox, {
+      label: 'Cells form',
+      layout: 'cells',
+      name: 'cf',
+      required: true,
+      options: op
+    }),
+    h('button', { type: 'submit' }, 'Go')
+  ))
+  await wait()
+  box.querySelector('button').click()
+  await wait(150)
+  is('checkbox_cells_form_required', box.querySelector('.gds-error').textContent, 'This field is required')
+
+  const bx = mount(win, h(G.Input.Checkbox, {
+    label: 'Single',
+    defaultValue: null
+  }))
+
+  await wait()
+  is(
+    'checkbox_single_unchanged',
+    [bx.querySelectorAll('fieldset').length, bx.querySelector('input').indeterminate, bx.querySelector('input').type],
+    [0, true, 'checkbox']
+  )
+
+  win = frame('TilePicker')
+  doc = win.document
+  G = win.Grid
+  h = win.React.createElement
+  const tiles = [
+    {
+      value: 'a',
+      label: 'Alpha'
+    },
+    {
+      value: 'b',
+      label: 'Beta'
+    },
+    {
+      value: 'c',
+      label: 'Gamma'
+    }
+  ]
+
+  function Reset() {
+    const api = G.useForm()
+
+    return h('button', {
+      id: 'reset',
+      type: 'button',
+      onClick() {
+        api.reset()
+      }
+    }, 'Reset')
+  }
+
+  const tsub = []
+
+  box = mount(win, h(
+    G.Form,
+    {
+      initialValues: { one: 'b' },
+      onSubmit(v) {
+        tsub.push(v)
+      }
+    },
+    h(G.TilePicker, {
+      label: 'One',
+      name: 'one',
+      items: tiles
+    }),
+    h(G.TilePicker, {
+      label: 'Many',
+      name: 'many',
+      multiple: true,
+      items: tiles
+    }),
+    h('button', {
+      id: 'go',
+      type: 'submit'
+    }, 'Go'),
+    h(Reset)
+  ))
+  await wait()
+  const tg = box.querySelectorAll('.gds-tiles')
+
+  is(
+    'tile_form_start',
+    [
+      tg[0].querySelector('.gds-tile[aria-checked=true]').getAttribute('data-v'),
+      tg[1].querySelectorAll('.gds-tile[aria-checked=true]').length,
+      tg[1].getAttribute('role'),
+      tg[1].querySelector('.gds-tile').getAttribute('role')
+    ],
+    ['b', 0, 'group', 'checkbox']
+  )
+  tg[0].querySelectorAll('.gds-tile')[2].click()
+  await wait()
+  tg[1].querySelectorAll('.gds-tile')[0].click()
+  await wait()
+  tg[1].querySelectorAll('.gds-tile')[1].click()
+  await wait()
+  tg[1].querySelectorAll('.gds-tile')[0].click()
+  await wait()
+  box.querySelector('#go').click()
+  await wait(150)
+  is('tile_form_submit', tsub, [{ one: 'c', many: ['b'] }])
+  is(
+    'tile_form_hidden',
+    form(win, box),
+    [['one', 'c'], ['many', 'b']]
+  )
+  box.querySelector('#reset').click()
+  await wait()
+  const tr = box.querySelectorAll('.gds-tiles')
+
+  is(
+    'tile_form_reset',
+    [
+      tr[0].querySelector('.gds-tile[aria-checked=true]').getAttribute('data-v'),
+      tr[1].querySelectorAll('.gds-tile[aria-checked=true]').length,
+      form(win, box)
+    ],
+    ['b', 0, [['one', 'b']]]
+  )
+
+  const treq = []
+
+  box = mount(win, h(
+    G.Form,
+    {
+      onSubmit(v) {
+        treq.push(v)
+      }
+    },
+    h(G.TilePicker, {
+      label: 'Req',
+      name: 'req',
+      required: true,
+      items: tiles
+    }),
+    h(G.TilePicker, {
+      label: 'ReqMany',
+      name: 'reqm',
+      multiple: true,
+      required: true,
+      items: tiles
+    }),
+    h('button', { type: 'submit' }, 'Go')
+  ))
+  await wait()
+  box.querySelector('button[type=submit]').click()
+  await wait(150)
+  is(
+    'tile_form_required',
+    [treq.length, Array.from(box.querySelectorAll('.gds-error')).map((n) => n.textContent)],
+    [0, ['This field is required', 'This field is required']]
+  )
+  box.querySelectorAll('.gds-tiles')[0].querySelector('.gds-tile').click()
+  box.querySelectorAll('.gds-tiles')[1].querySelector('.gds-tile').click()
+  await wait()
+  box.querySelector('button[type=submit]').click()
+  await wait(150)
+  is('tile_form_required_ok', treq, [{ req: 'a', reqm: ['a'] }])
+
+  const tpl = []
+
+  box = mount(win, h('form', null,
+    h(G.TilePicker, {
+      label: 'Plain one',
+      name: 'p1',
+      defaultValue: 'c',
+      items: tiles
+    }),
+    h(G.TilePicker, {
+      label: 'Plain many',
+      name: 'pm',
+      multiple: true,
+      defaultValue: ['a', 'c'],
+      items: tiles,
+      onValueChange(v) {
+        tpl.push(v)
+      }
+    })
+  ))
+  await wait()
+  is('tile_plain_form', form(win, box), [['p1', 'c'], ['pm', 'a'], ['pm', 'c']])
+  box.querySelectorAll('.gds-tiles')[1].querySelectorAll('.gds-tile')[0].click()
+  await wait()
+  is('tile_multiple_toggle', [tpl, form(win, box)], [[['c']], [['p1', 'c'], ['pm', 'c']]])
+
+  const tlk = []
+
+  box = mount(win, h('form', null, h(G.TilePicker, {
+    label: 'Locked',
+    name: 'lk',
+    locked: true,
+    defaultValue: 'a',
+    items: tiles,
+    onValueChange(v) {
+      tlk.push(v)
+    }
+  })))
+  await wait()
+  const lt = box.querySelectorAll('.gds-tile')
+
+  lt[1].click()
+  lt[0].focus()
+  key(win, lt[0], 'ArrowRight')
+  await wait()
+  is(
+    'tile_locked',
+    [tlk, lt[0].getAttribute('aria-checked'), box.querySelector('.gds-tiles').getAttribute('aria-readonly'), form(win, box)],
+    [[], 'true', 'true', [['lk', 'a']]]
   )
 
   win = frame('InputSlider')
@@ -1026,8 +1450,14 @@ window.__tests['choices'] = async function () {
       locked: true,
       options: rp
     }),
-    h(G.Input.Choice, {
+    h(G.Input.Radio, {
       label: 'k4',
+      layout: 'cells',
+      locked: true,
+      options: op
+    }),
+    h(G.Input.Checkbox, {
+      label: 'k5',
       locked: true,
       options: op
     })
@@ -1037,8 +1467,9 @@ window.__tests['choices'] = async function () {
   const lks = [
     lockedKeys.querySelector('input[type=range]'),
     lockedKeys.querySelector('select'),
-    lockedKeys.querySelector('.gds-radios input'),
-    lockedKeys.querySelector('.gds-choices input')
+    lockedKeys.querySelector('.gds-check-group input'),
+    lockedKeys.querySelector('.gds-check-cells input'),
+    lockedKeys.querySelectorAll('.gds-check-group')[2].querySelector('input')
   ]
   const kr = lks.map((el) => [
     key(win, el, 'ArrowDown').defaultPrevented,
@@ -1065,6 +1496,7 @@ window.__tests['choices'] = async function () {
     [
       [true, true, true, false, false, false, false, false, false, false],
       [true, true, true, false, false, false, false, false, false, true],
+      [true, true, true, false, false, false, false, false, false, false],
       [true, true, true, false, false, false, false, false, false, false],
       [true, true, true, false, false, false, false, false, false, false]
     ]

@@ -1,4 +1,4 @@
-<!-- @dsCard group="Forms" height=290 -->
+<!-- @dsCard group="Forms" height=790 -->
 <!doctype html>
 <html lang="en">
 
@@ -18,6 +18,14 @@
       flex-wrap: wrap;
       gap: 24px 48px;
       align-items: flex-start;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      max-width: 900px;
+      margin-top: 24px;
     }
 
     .col {
@@ -49,26 +57,77 @@
       }
     ]
 
+    const plans = [
+      {
+        value: 'free',
+        label: 'Free',
+        description: '1 project'
+      },
+      {
+        value: 'pro',
+        label: 'Pro',
+        description: '10 projects'
+      },
+      {
+        value: 'team',
+        label: 'Team',
+        description: 'Unlimited'
+      }
+    ]
+
     ReactDOM.createRoot(document.getElementById('root')).render(
-      h('div', { className: 'row' },
-        h(G.InputRadio, { label: 'Billing', defaultValue: 'monthly', options: billing }),
-        h('div', { className: 'col' },
-          h(G.InputRadio, { label: 'Cycle', defaultValue: 'yearly', orientation: 'horizontal', options: billing }),
+      h(React.Fragment, null,
+        h('div', { className: 'row' },
+          h(G.InputRadio, { label: 'Billing', defaultValue: 'monthly', options: billing }),
+          h('div', { className: 'col' },
+            h(G.InputRadio, { label: 'Cycle', defaultValue: 'yearly', orientation: 'horizontal', options: billing }),
+            h(G.InputRadio, {
+              label: 'Locked cycle',
+              defaultValue: 'yearly',
+              locked: true,
+              orientation: 'horizontal',
+              options: billing,
+              hint: 'Set by your contract.'
+            }),
+            h(G.InputRadio, {
+              label: 'Contact by',
+              orientation: 'horizontal',
+              error: 'Pick one option.',
+              options: [
+                { value: 'email', label: 'Email' },
+                { value: 'phone', label: 'Phone' }
+              ]
+            })
+          ),
+          h(G.InputRadio, { label: 'Plan', defaultValue: 'pro', options: plans })
+        ),
+        h('div', { className: 'stack' },
+          h(G.InputRadio, { label: 'Plan', layout: 'cells', defaultValue: 'pro', minWidth: 160, options: plans }),
           h(G.InputRadio, {
-            label: 'Locked cycle',
-            defaultValue: 'yearly',
-            locked: true,
-            orientation: 'horizontal',
-            options: billing,
-            hint: 'Set by your contract.'
+            label: 'Disabled plan',
+            layout: 'cells',
+            defaultValue: 'team',
+            disabled: true,
+            minWidth: 160,
+            options: plans
           }),
           h(G.InputRadio, {
-            label: 'Contact by',
-            orientation: 'horizontal',
-            error: 'Pick one option.',
+            label: 'Current plan',
+            layout: 'cells',
+            defaultValue: 'team',
+            locked: true,
+            minWidth: 160,
+            options: plans,
+            hint: 'Change it in billing.'
+          }),
+          h(G.InputRadio, {
+            label: 'Delivery',
+            layout: 'cells',
+            minWidth: 160,
+            error: 'Choose a delivery method.',
             options: [
-              { value: 'email', label: 'Email' },
-              { value: 'phone', label: 'Phone' }
+              { value: 'std', label: 'Standard', description: '5 days' },
+              { value: 'fast', label: 'Express', description: '1 day' }
             ]
           })
         )

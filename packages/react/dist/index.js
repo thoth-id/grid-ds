@@ -10817,6 +10817,77 @@ const HoverCard = Object.assign(HoverCardBase, {
 	Content: HoverCardContent,
 	Trigger: HoverCardTrigger
 });
+// packages/react/src/shared/check.ts
+function getCheckStyle(minWidth) {
+	if (!minWidth) return;
+	return { "--gds-min": `${minWidth}px` };
+}
+function renderCheckText(option) {
+	const label = h("span", { className: "gds-check-label" }, option.label);
+	if (!option.description) return label;
+	return h("span", { className: "gds-check-text" }, label, h("span", { className: "gds-check-desc" }, option.description));
+}
+function checkGroup(props, ref, config) {
+	const { autoFocus, disabled, label, layout, locked, minWidth, name, options: optionsProp, orientation, required } = props;
+	const { isOn, multiple, toggle } = config;
+	const options = optionsProp || [];
+	const id = inputId(props);
+	const autoName = useId();
+	const groupName = name || autoName;
+	const isCells = layout === "cells";
+	const isFrozen = locked || disabled;
+	const stop = inputGroupStop(options, isOn);
+	function onKeyDown(event) {
+		inputCall(props, "onKeyDown", event);
+		if (locked) inputLockKeys(event);
+	}
+	function renderOption(option, index) {
+		const isDisabled = option.disabled || disabled;
+		const isStop = index === stop;
+		function onChange() {
+			if (isFrozen) return;
+			toggle(option.value);
+		}
+		return h("label", {
+			key: option.value,
+			className: cx(isCells ? "gds-check-cell" : "gds-check", isDisabled && "is-disabled")
+		}, h("input", {
+			ref: isStop ? ref : void 0,
+			"aria-readonly": multiple && locked || void 0,
+			autoFocus: isStop ? autoFocus : void 0,
+			checked: isOn(option.value),
+			className: "gds-check-input",
+			disabled: isDisabled || void 0,
+			name: groupName,
+			type: multiple ? "checkbox" : "radio",
+			value: option.value,
+			onChange
+		}), h("span", {
+			"aria-hidden": true,
+			className: multiple ? "gds-check-box" : "gds-radio-dot"
+		}, multiple && h(Icon, {
+			className: "gds-check-mark",
+			name: "check",
+			size: 12
+		})), renderCheckText(option));
+	}
+	const items = options.map(renderOption);
+	const group = h("fieldset", {
+		...inputGroupAttrs(props, id),
+		"aria-readonly": !multiple && locked || void 0,
+		"aria-required": !multiple && required || void 0,
+		className: cx("gds-check-group", !isCells && orientation === "horizontal" && "is-row"),
+		role: multiple ? void 0 : "radiogroup",
+		onKeyDown
+	}, label && h("legend", { className: "gds-label" }, label), isCells ? h("div", {
+		className: "gds-check-cells",
+		style: getCheckStyle(minWidth)
+	}, items) : items);
+	return inputWrap({
+		...props,
+		label: null
+	}, id, group);
+}
 // packages/react/src/components/InputCheckbox/InputCheckbox.ts
 function InputCheckboxField(props, ref) {
 	const { defaultValue = false, disabled, label, locked, value: valueProp, onValueChange } = props;
@@ -10864,100 +10935,39 @@ function InputCheckboxField(props, ref) {
 		label: null
 	}, id, box);
 }
-const InputCheckbox = inputField(InputCheckboxField, {
-	empty: false,
-	pick: true
-});
-Input.Checkbox = InputCheckbox;
-// packages/react/src/components/InputChoice/InputChoice.ts
-function getInputChoiceEmpty(props) {
-	return props.multiple ? [] : null;
-}
-function getInputChoiceStyle(minWidth) {
-	if (!minWidth) return;
-	return { "--gds-min": `${minWidth}px` };
-}
-function InputChoiceField(props, ref) {
-	const { autoFocus, defaultValue, disabled, label, locked, minWidth, multiple, name, options: optionsProp, required, value: controlledValue, onValueChange } = props;
-	const options = optionsProp || [];
-	const id = inputId(props);
-	const autoName = useId();
-	const groupName = name || autoName;
-	const isMultiple = Boolean(multiple);
-	const isSingle = !isMultiple;
-	const [value, setValue] = useControlled(controlledValue, defaultValue !== null && defaultValue !== void 0 ? defaultValue : isMultiple ? [] : null);
-	const isFrozen = locked || disabled;
-	function isOn(optionValue) {
-		if (Array.isArray(value)) return value.indexOf(optionValue) >= 0;
-		return value === optionValue;
-	}
-	const stop = inputGroupStop(options, isOn);
-	const style = getInputChoiceStyle(minWidth);
-	function getNext(optionValue) {
-		if (!Array.isArray(value)) return optionValue;
-		if (isOn(optionValue)) return value.filter((item) => item !== optionValue);
-		return value.concat(optionValue);
-	}
+function InputCheckboxGroupField(props, ref) {
+	const { defaultValue, value: controlledValue, onValueChange } = props;
+	const [value, setValue] = useControlled(controlledValue, defaultValue !== null && defaultValue !== void 0 ? defaultValue : []);
 	function toggle(optionValue) {
-		if (isFrozen) return;
-		const next = getNext(optionValue);
+		const next = value.includes(optionValue) ? value.filter((item) => item !== optionValue) : value.concat(optionValue);
 		setValue(next);
 		onValueChange === null || onValueChange === void 0 || onValueChange(next);
 	}
-	function onKeyDown(event) {
-		inputCall(props, "onKeyDown", event);
-		if (locked) inputLockKeys(event);
-	}
-	function renderOption(option, index) {
-		const isDisabled = option.disabled || disabled;
-		const isStop = index === stop;
-		function onChange() {
-			toggle(option.value);
-		}
-		return h("label", {
-			key: option.value,
-			className: cx("gds-choice", isDisabled && "is-disabled")
-		}, h("input", {
-			ref: isStop ? ref : void 0,
-			"aria-readonly": isMultiple && locked || void 0,
-			autoFocus: isStop ? autoFocus : void 0,
-			checked: isOn(option.value),
-			className: "gds-check-input",
-			disabled: isDisabled || void 0,
-			name: groupName,
-			type: isMultiple ? "checkbox" : "radio",
-			value: option.value,
-			onChange
-		}), h("span", {
-			"aria-hidden": true,
-			className: isMultiple ? "gds-check-box" : "gds-radio-dot"
-		}, isMultiple && h(Icon, {
-			className: "gds-check-mark",
-			name: "check",
-			size: 12
-		})), h("span", { className: "gds-choice-text" }, h("span", { className: "gds-choice-title" }, option.label), option.description && h("span", { className: "gds-choice-desc" }, option.description)));
-	}
-	const group = h("fieldset", {
-		...inputGroupAttrs(props, id),
-		"aria-readonly": isSingle && locked || void 0,
-		"aria-required": isSingle && required || void 0,
-		className: "gds-choices",
-		role: isMultiple ? void 0 : "radiogroup",
-		onKeyDown
-	}, label && h("legend", { className: "gds-label" }, label), h("div", {
-		className: "gds-choices-grid",
-		style
-	}, options.map(renderOption)));
-	return inputWrap({
-		...props,
-		label: null
-	}, id, group);
+	return checkGroup(props, ref, {
+		isOn: (optionValue) => value.includes(optionValue),
+		multiple: true,
+		toggle
+	});
 }
-const InputChoice = inputField(InputChoiceField, {
-	empty: getInputChoiceEmpty,
+const InputCheckboxSingle = inputField(InputCheckboxField, {
+	empty: false,
 	pick: true
 });
-Input.Choice = InputChoice;
+const InputCheckboxGroup = inputField(InputCheckboxGroupField, {
+	empty: [],
+	pick: true
+});
+const InputCheckbox = React.forwardRef(function InputCheckbox(props, ref) {
+	if (props.options) return h(InputCheckboxGroup, {
+		...props,
+		ref
+	});
+	return h(InputCheckboxSingle, {
+		...props,
+		ref
+	});
+});
+Input.Checkbox = InputCheckbox;
 // packages/web/src/color.ts
 const COLOR_HEX = /^#[0-9a-f]{6}$/i;
 const COLOR_PRESETS = [
@@ -13459,57 +13469,17 @@ const InputPhoto = inputField(InputPhotoField, {
 Input.Photo = InputPhoto;
 // packages/react/src/components/InputRadio/InputRadio.ts
 function InputRadioField(props, ref) {
-	const { autoFocus, defaultValue: defaultValueProp, disabled, label, locked, name, options: optionsProp, orientation, required, value: controlledValue, onValueChange } = props;
-	const defaultValue = defaultValueProp !== null && defaultValueProp !== void 0 ? defaultValueProp : null;
-	const options = optionsProp || [];
-	const id = inputId(props);
-	const autoName = useId();
-	const groupName = name || autoName;
-	const [value, setValue] = useControlled(controlledValue, defaultValue);
-	const stop = inputGroupStop(options, (optionValue) => optionValue === value);
-	const isFrozen = locked || disabled;
-	function onKeyDown(event) {
-		inputCall(props, "onKeyDown", event);
-		if (locked) inputLockKeys(event);
+	const { defaultValue: defaultValueProp, value: controlledValue, onValueChange } = props;
+	const [value, setValue] = useControlled(controlledValue, defaultValueProp !== null && defaultValueProp !== void 0 ? defaultValueProp : null);
+	function toggle(optionValue) {
+		setValue(optionValue);
+		onValueChange === null || onValueChange === void 0 || onValueChange(optionValue);
 	}
-	function renderOption(option, index) {
-		const isDisabled = option.disabled || disabled;
-		const isStop = index === stop;
-		function onChange() {
-			if (isFrozen) return;
-			setValue(option.value);
-			onValueChange === null || onValueChange === void 0 || onValueChange(option.value);
-		}
-		return h("label", {
-			key: option.value,
-			className: cx("gds-check", isDisabled && "is-disabled")
-		}, h("input", {
-			ref: isStop ? ref : void 0,
-			autoFocus: isStop ? autoFocus : void 0,
-			checked: value === option.value,
-			className: "gds-check-input",
-			disabled: isDisabled || void 0,
-			name: groupName,
-			type: "radio",
-			value: option.value,
-			onChange
-		}), h("span", {
-			"aria-hidden": true,
-			className: "gds-radio-dot"
-		}), h("span", { className: "gds-check-label" }, option.label));
-	}
-	const group = h("fieldset", {
-		...inputGroupAttrs(props, id),
-		"aria-readonly": locked || void 0,
-		"aria-required": required || void 0,
-		className: cx("gds-radios", orientation === "horizontal" && "is-row"),
-		role: "radiogroup",
-		onKeyDown
-	}, label && h("legend", { className: "gds-label" }, label), options.map(renderOption));
-	return inputWrap({
-		...props,
-		label: null
-	}, id, group);
+	return checkGroup(props, ref, {
+		isOn: (optionValue) => optionValue === value,
+		multiple: false,
+		toggle
+	});
 }
 const InputRadio = inputField(InputRadioField, {
 	empty: null,
@@ -19491,6 +19461,10 @@ function getTileValues(value) {
 	if (Array.isArray(value)) return value;
 	return [];
 }
+function getTileSingle(value) {
+	if (typeof value === "string" && value) return [value];
+	return [];
+}
 function renderTilePreview(item, size) {
 	if (item.preview) return item.preview;
 	if (item.image) return h("img", {
@@ -19504,15 +19478,14 @@ function renderTilePreview(item, size) {
 	});
 	return null;
 }
-function TilePicker(props) {
-	var _props$defaultValue;
-	const { aspect, className, columns, items: itemsProp, label, minWidth, size } = props;
+function TileBody(body) {
+	const { picker: props, state } = body;
+	const { aspect, className, columns, items: itemsProp, label, locked, minWidth, required, size } = props;
+	const { disabled, error, id, name, setValue, value } = state;
 	const items = itemsProp || [];
-	const isMultiple = props.type === "checkbox";
+	const isMultiple = props.multiple === true;
 	const isIconOnly = size === "sm" || size === "lg";
-	const fallback = isMultiple ? [] : void 0;
 	const rootRef = useRef(null);
-	const [value, setValue] = useControlled(props.value, (_props$defaultValue = props.defaultValue) !== null && _props$defaultValue !== void 0 ? _props$defaultValue : fallback);
 	const style = {};
 	useEffect(() => {
 		if (rootRef.current) controlsRove(rootRef.current, TILE_PICKER_SELECTOR, document.activeElement);
@@ -19523,7 +19496,8 @@ function TilePicker(props) {
 	}
 	function pick(itemValue) {
 		var _props$onValueChange2;
-		if (props.type === "checkbox") {
+		if (locked) return;
+		if (props.multiple) {
 			var _props$onValueChange;
 			const current = getTileValues(value);
 			let nextValue = current.concat(itemValue);
@@ -19556,7 +19530,7 @@ function TilePicker(props) {
 			"aria-label": isIconOnly ? item.label : void 0,
 			className: cx("gds-tile", isChecked && "is-on"),
 			"data-v": item.value,
-			disabled: item.disabled,
+			disabled: item.disabled || disabled,
 			role: isMultiple ? "checkbox" : "radio",
 			tabIndex: -1,
 			title: isIconOnly ? item.label : void 0,
@@ -19576,15 +19550,58 @@ function TilePicker(props) {
 		style["--gds-min"] = `${minWidth || fallbackWidth}px`;
 	}
 	if (!isIconOnly) style["--gds-aspect"] = aspect || "16/10";
-	return h("div", {
+	const hidden = inputHidden(name, getTileValues(value).concat(getTileSingle(value)));
+	const root = h("div", {
 		ref: rootRef,
+		"aria-describedby": error && id ? id + "-d" : void 0,
 		"aria-label": label,
-		className: cx("gds-tiles", isIconOnly && "gds-tiles--icon", columns && "has-cols", className),
+		"aria-readonly": locked && !isMultiple || void 0,
+		"aria-required": required && !isMultiple || void 0,
+		className: cx("gds-tiles", isIconOnly && "gds-tiles--icon", columns && "has-cols", locked && "is-locked", className),
 		role: isMultiple ? "group" : "radiogroup",
 		style,
 		onFocus,
 		onKeyDown
-	}, items.map(renderTile));
+	}, items.map(renderTile), hidden);
+	if (id === void 0) return root;
+	return inputWrap({ error }, id, root);
+}
+function TilePickerPlain(props) {
+	const [value, setValue] = useControlled(props.value, props.defaultValue);
+	return h(TileBody, {
+		picker: props,
+		state: {
+			name: props.name,
+			setValue,
+			value
+		}
+	});
+}
+function TilePickerBound(props) {
+	const field = useFormField({
+		defaultValue: props.defaultValue,
+		empty: props.multiple ? [] : "",
+		label: props.label,
+		name: props.name || "",
+		pick: true,
+		rules: props.required ? { required: true } : {},
+		value: props.value
+	});
+	return h(TileBody, {
+		picker: props,
+		state: {
+			disabled: field.disabled,
+			error: field.error,
+			id: field.id,
+			name: field.name,
+			setValue: field.setValue,
+			value: field.value
+		}
+	});
+}
+function TilePicker(props) {
+	const isBound = Boolean(React.useContext(FormCtx)) && Boolean(props.name);
+	return h(isBound ? TilePickerBound : TilePickerPlain, props);
 }
 // packages/react/src/components/Timeline/Timeline.ts
 function Timeline(props) {
@@ -20616,4 +20633,4 @@ function XYPad(props) {
 		}
 	})), shouldShowValue && h("div", { className: "gds-xy-vals" }, h("output", null, h("span", null, nameX), textX), h("output", null, h("span", null, nameY), textY)));
 }
-export { Accordion, ActionSheet, BottomSheetTrigger as ActionSheetTrigger, BottomSheetTrigger, Agenda, AlertExport as Alert, AlertActions, AlertContent, AlertDialog, DialogTrigger as AlertDialogTrigger, DialogTrigger, DialogTrigger as KeyboardShortcutsTrigger, AlertTitle, Anchor, AnchorContent, AnchorTrigger, AnchorTrigger as PopoverTrigger, AppBar, AppShellExport as AppShell, AppShellActions, AppShellAside, AppShellContent, AppShellFooter, AppShellHeader, AppShellSearch, AppShellTabBar, Avatar, Badge, BannerExport as Banner, BannerActions, BannerContent, BannerTitle, BarChart, BottomSheet, BottomSheetContent, BottomSheetFooter, BottomSheetHeader, BottomSheetTitle, Breadcrumb, Button, CalendarBox as Calendar, CardExport as Card, CardActions, CardContent, CardDescription, CardFooter, CardGrid, CardHeader, CardTitle, Carousel, ChannelStrip, ChatComposerExport as ChatComposer, ChatMessageExport as ChatMessage, ChatThreadExport as ChatThread, ChatThreadEmpty, ChatThreadFooter, CodeBlock, CodeEditor, CommandExport as Command, CommandDialog, CommandEmpty, DataList, DayView, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DownloadButton, EmptyStateExport as EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateTitle, Fader, FlowGraph, FormExport as Form, GridProvider, Group, HoldButton, HoverCard, HoverCardContent, HoverCardTrigger, Icon, IconButton, Input, InputCheckbox, InputChoice, InputColor, InputCombobox, InputComboboxEmpty, InputDate, InputDateRange, InputEmail, InputFile, InputMask, InputMultiSelect, InputMultiSelectEmpty, InputNumber, InputOTP, InputPassword, InputPhoto, InputRadio, InputSearch, InputSelect, InputSlider, InputSwitch, InputTel, InputTextArea, InputTime, InputUrl, InstallPrompt, Kanban, KeyboardShortcuts, Knob, LineChart, ListExport as List, ListActions, ListLeading, ListRow, ListTrailing, LogView, Menu, MenuContent, MenuTrigger, Menubar, Meter, MonthView, NavigationMenu, NotificationBell, NotificationCenter, NotificationPrompt, Pad, PadGrid, PageHeaderExport as PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderTitle, Pagination, PixPayment, Popover, PopoverContent, Progress, Prose, QrCode, Resizable, ResizablePanel, ScheduleToolbar, SegmentedControl, SendMatrix, Separator, SidebarExport as Sidebar, SidebarFooter, SidebarHeader, Skeleton, Sortable, Sparkline, Spectrum, Spinner, Stat, Stepper, TabBar, TableExport as Table, TableEmpty, TableToolbar, Tabs, TilePicker, Timeline, Toaster, Toggle, ToggleGroup, Toolbar, Tooltip, Transport, Tree, Waveform, WeekView, XYPad, codeDiff, codeIndent, codeNewline, codeOutdent, createForm, defineMasks, defineShortcuts, gridFmt as fmt, formatCep, formatCnpj, formatCpf, formatPhone, formatShortcut, iconNames, isCnpj, isCpf, menuContextProps, pixCrc16, pixPayload, pwa, gridStrings as strings, toast, useField, useForm, useShortcuts };
+export { Accordion, ActionSheet, BottomSheetTrigger as ActionSheetTrigger, BottomSheetTrigger, Agenda, AlertExport as Alert, AlertActions, AlertContent, AlertDialog, DialogTrigger as AlertDialogTrigger, DialogTrigger, DialogTrigger as KeyboardShortcutsTrigger, AlertTitle, Anchor, AnchorContent, AnchorTrigger, AnchorTrigger as PopoverTrigger, AppBar, AppShellExport as AppShell, AppShellActions, AppShellAside, AppShellContent, AppShellFooter, AppShellHeader, AppShellSearch, AppShellTabBar, Avatar, Badge, BannerExport as Banner, BannerActions, BannerContent, BannerTitle, BarChart, BottomSheet, BottomSheetContent, BottomSheetFooter, BottomSheetHeader, BottomSheetTitle, Breadcrumb, Button, CalendarBox as Calendar, CardExport as Card, CardActions, CardContent, CardDescription, CardFooter, CardGrid, CardHeader, CardTitle, Carousel, ChannelStrip, ChatComposerExport as ChatComposer, ChatMessageExport as ChatMessage, ChatThreadExport as ChatThread, ChatThreadEmpty, ChatThreadFooter, CodeBlock, CodeEditor, CommandExport as Command, CommandDialog, CommandEmpty, DataList, DayView, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DownloadButton, EmptyStateExport as EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateTitle, Fader, FlowGraph, FormExport as Form, GridProvider, Group, HoldButton, HoverCard, HoverCardContent, HoverCardTrigger, Icon, IconButton, Input, InputCheckbox, InputColor, InputCombobox, InputComboboxEmpty, InputDate, InputDateRange, InputEmail, InputFile, InputMask, InputMultiSelect, InputMultiSelectEmpty, InputNumber, InputOTP, InputPassword, InputPhoto, InputRadio, InputSearch, InputSelect, InputSlider, InputSwitch, InputTel, InputTextArea, InputTime, InputUrl, InstallPrompt, Kanban, KeyboardShortcuts, Knob, LineChart, ListExport as List, ListActions, ListLeading, ListRow, ListTrailing, LogView, Menu, MenuContent, MenuTrigger, Menubar, Meter, MonthView, NavigationMenu, NotificationBell, NotificationCenter, NotificationPrompt, Pad, PadGrid, PageHeaderExport as PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderTitle, Pagination, PixPayment, Popover, PopoverContent, Progress, Prose, QrCode, Resizable, ResizablePanel, ScheduleToolbar, SegmentedControl, SendMatrix, Separator, SidebarExport as Sidebar, SidebarFooter, SidebarHeader, Skeleton, Sortable, Sparkline, Spectrum, Spinner, Stat, Stepper, TabBar, TableExport as Table, TableEmpty, TableToolbar, Tabs, TilePicker, Timeline, Toaster, Toggle, ToggleGroup, Toolbar, Tooltip, Transport, Tree, Waveform, WeekView, XYPad, codeDiff, codeIndent, codeNewline, codeOutdent, createForm, defineMasks, defineShortcuts, gridFmt as fmt, formatCep, formatCnpj, formatCpf, formatPhone, formatShortcut, iconNames, isCnpj, isCpf, menuContextProps, pixCrc16, pixPayload, pwa, gridStrings as strings, toast, useField, useForm, useShortcuts };

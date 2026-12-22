@@ -86,7 +86,6 @@ export { HoverCard, HoverCardContent, HoverCardTrigger } from './components/Hove
 export { IconButton } from './components/IconButton/IconButton'
 export { Input } from './components/Input/Input'
 export { InputCheckbox } from './components/InputCheckbox/InputCheckbox'
-export { InputChoice } from './components/InputChoice/InputChoice'
 export { InputColor } from './components/InputColor/InputColor'
 export { InputCombobox, InputComboboxEmpty } from './components/InputCombobox/InputCombobox'
 export { InputDate } from './components/InputDate/InputDate'
@@ -367,8 +366,11 @@ export type {
 } from './components/HoverCard/HoverCard'
 export type { IconButtonProps } from './components/IconButton/IconButton'
 export type { InputNamespace, InputProps } from './components/Input/Input'
-export type { InputCheckboxProps } from './components/InputCheckbox/InputCheckbox'
-export type { InputChoiceOption, InputChoiceProps } from './components/InputChoice/InputChoice'
+export type {
+  InputCheckboxGroupProps,
+  InputCheckboxProps,
+  InputCheckboxSingleProps
+} from './components/InputCheckbox/InputCheckbox'
 export type { InputColorProps } from './components/InputColor/InputColor'
 export type {
   InputComboboxComponent,
@@ -514,9 +516,9 @@ export type {
 export type { TabItem, TabsProps } from './components/Tabs/Tabs'
 export type {
   TileItem,
-  TilePickerCheckboxProps,
+  TilePickerMultipleProps,
   TilePickerProps,
-  TilePickerRadioProps
+  TilePickerSingleProps
 } from './components/TilePicker/TilePicker'
 export type { TimelineItem, TimelineProps, TimelineStatus } from './components/Timeline/Timeline'
 export type { ToastFunction, ToastOptions } from './components/Toaster/Toaster'
@@ -547,6 +549,7 @@ export type {
   InputTextProps
 } from './shared/input'
 export type { FieldProps } from './shared/field'
+export type { CheckLayout, CheckOption } from './shared/check'
 export type { ActionTone, OpenHandle, Size, Tone } from './shared/types'
 export type { MenuItem } from './shared/menu'
 export type { ChartThreshold } from './shared/charts'

@@ -536,14 +536,6 @@ pub const GROUPS: &[Group] = &[
                 gpui_note: "",
             },
             Entry {
-                label: "InputChoice",
-                page: Some("input_choice"),
-                react: Support::Full,
-                gpui: Support::Full,
-                react_note: "",
-                gpui_note: "",
-            },
-            Entry {
                 label: "InputColor",
                 page: Some("input_color"),
                 react: Support::Full,

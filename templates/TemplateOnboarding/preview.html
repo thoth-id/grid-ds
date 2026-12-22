@@ -273,8 +273,8 @@
               'Conecte o que você já usa. Dá para adicionar outras depois.'
             )
           ),
-          h(G.InputChoice, {
-            multiple: true,
+          h(G.InputCheckbox, {
+            layout: 'cells',
             label: 'Integrações',
             minWidth: 220,
             options: integrations,

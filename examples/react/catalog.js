@@ -371,12 +371,6 @@ window.GRID_GALLERY = [
   {
     gpui: 'full',
     group: 'Forms',
-    name: 'InputChoice',
-    react: 'full'
-  },
-  {
-    gpui: 'full',
-    group: 'Forms',
     name: 'InputColor',
     react: 'full'
   },

@@ -107,7 +107,7 @@
   transform: scale(1);
 }
 
-.gds-radios {
+.gds-check-group {
   display: flex;
   flex-direction: column;
   gap: var(--gds-space-2);
@@ -117,18 +117,109 @@
   border: 0;
 }
 
-.gds-radios legend {
+.gds-check-group legend {
   margin-bottom: var(--gds-space-2);
   padding: 0;
 }
 
-.gds-radios.is-row {
+.gds-check-group.is-row {
   flex-direction: row;
   flex-wrap: wrap;
   gap: var(--gds-space-4);
 }
 
+.gds-check-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.gds-check-desc {
+  color: var(--gds-ink-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.gds-check:has(.gds-check-desc) {
+  align-items: flex-start;
+}
+
+.gds-check:has(.gds-check-desc) .gds-check-box,
+.gds-check:has(.gds-check-desc) .gds-radio-dot {
+  margin-top: 2px;
+}
+
+.gds-check-cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--gds-min, 180px), 1fr));
+  border-top: 1px solid var(--gds-line-strong);
+  border-left: 1px solid var(--gds-line-strong);
+}
+
+.gds-check-cell {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--gds-space-3);
+  padding: var(--gds-space-3) var(--gds-space-4);
+  border-right: 1px solid var(--gds-line-strong);
+  border-bottom: 1px solid var(--gds-line-strong);
+  background: var(--gds-bg);
+  font-size: var(--gds-fs);
+  cursor: pointer;
+  transition: background-color var(--gds-fast) var(--gds-ease);
+}
+
+.gds-check-cell:hover {
+  background: var(--gds-surface-hover);
+}
+
+.gds-check-cell:has(.gds-check-input:checked) {
+  background: var(--gds-surface-pressed);
+}
+
+.gds-check-cell .gds-check-box,
+.gds-check-cell .gds-radio-dot {
+  margin-top: 2px;
+}
+
+.gds-check-cell .gds-check-label {
+  min-width: 0;
+  font-weight: 500;
+}
+
+.gds-check-cell.is-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.is-locked .gds-check-cell,
+.is-locked .gds-check-cell:hover {
+  background: var(--gds-surface);
+  cursor: default;
+}
+
+.is-locked .gds-check-cell:has(.gds-check-input:checked) {
+  background: var(--gds-surface-pressed);
+}
+
+.is-locked .gds-check-cell .gds-check-input:checked+.gds-check-box,
+.is-locked .gds-check-cell .gds-check-input:checked+.gds-radio-dot {
+  border-color: var(--gds-line-strong);
+  background: var(--gds-surface);
+  color: var(--gds-ink);
+}
+
+.is-locked .gds-check-cell .gds-check-input:checked+.gds-radio-dot::after {
+  background: var(--gds-ink);
+}
+
 @media (prefers-reduced-motion: reduce) {
+
+  .gds-check-cell {
+    transition: none;
+  }
 
   .gds-check-box {
     transition: none;

@@ -1,4 +1,4 @@
-<!-- @dsCard group="Forms" height=250 -->
+<!-- @dsCard group="Forms" height=770 -->
 <!doctype html>
 <html lang="en">
 
@@ -24,6 +24,14 @@
       margin-top: 16px;
     }
 
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      max-width: 900px;
+      margin-top: 16px;
+    }
+
     .col {
       display: flex;
       flex-direction: column;
@@ -37,6 +45,24 @@
   <script>
     const G = window.Grid
     const h = React.createElement
+
+    const channels = [
+      {
+        value: 'email',
+        label: 'Email',
+        description: 'A weekly summary'
+      },
+      {
+        value: 'sms',
+        label: 'SMS',
+        description: 'Only for alerts'
+      },
+      {
+        value: 'push',
+        label: 'Push',
+        disabled: true
+      }
+    ]
 
     function Parent() {
       const s = React.useState([true, false])
@@ -79,6 +105,41 @@
           h(G.InputCheckbox, { label: 'Accept the terms', error: 'You must accept to continue.' })
         ),
         h('div', { className: 'row' }, h(Parent)),
+        h('div', { className: 'row' },
+          h(G.InputCheckbox, { label: 'Notify me by', defaultValue: ['email'], options: channels }),
+          h(G.InputCheckbox, {
+            label: 'Locked group',
+            defaultValue: ['email'],
+            locked: true,
+            options: channels,
+            hint: 'Set by your contract.'
+          })
+        ),
+        h('div', { className: 'stack' },
+          h(G.InputCheckbox, {
+            label: 'Notify me by',
+            layout: 'cells',
+            defaultValue: ['email'],
+            minWidth: 160,
+            options: channels
+          }),
+          h(G.InputCheckbox, {
+            label: 'Locked cells',
+            layout: 'cells',
+            defaultValue: ['email', 'sms'],
+            locked: true,
+            minWidth: 160,
+            options: channels,
+            hint: 'Set by your contract.'
+          }),
+          h(G.InputCheckbox, {
+            label: 'Integrations',
+            layout: 'cells',
+            minWidth: 160,
+            error: 'Pick at least one.',
+            options: channels
+          })
+        ),
         h('div', { className: 'row' },
           h(G.InputSwitch, { label: 'Notifications', defaultValue: true }),
           h(G.InputSwitch, { label: 'Dark mode' }),

@@ -39,7 +39,7 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - Text in `ink`, secondary text in `ink-muted`, placeholders and disabled text in `ink-subtle`.
 - Primary buttons, checked boxes, on switches, pressed toggles and selected days use `primary` with `on-primary` on top. On or selected is a solid `primary` fill, never a line: only focus draws a line. A filled on item goes to `primary-hover` on hover, and two neighbouring ones keep a 1px `bg` divider.
 - Status text and icons in `info`, `success`, `warning` or `danger`, on their tints `info-bg`, `success-bg`, `warning-bg`, `danger-bg`. `info` is for neutral news (a new feature, a scheduled maintenance), never for links or decoration. Never fill a large area with a status colour; the one exception is a `primary` Button with `tone="danger"` for an action that cannot be undone. Actions take only `tone` `neutral` or `danger`.
-- Focus is a solid 2px `focus` ring drawn inside the focused element, over its border, with 1px of `bg` inside the ring so it stays visible on a fill. Checkbox, radio and switch put it on their row (box and label), and so does the grip of a `Sortable` or `Kanban` item. In a collection that shares borders (`TilePicker`, `Input.Choice`, `Kanban`, `List`, `Sortable`), the ring also covers the lines the cell shares with its neighbours, so no grey line shows outside it. A ring never sits outside the element (ADR 0018).
+- Focus is a solid 2px `focus` ring drawn inside the focused element, over its border, with 1px of `bg` inside the ring so it stays visible on a fill. Checkbox, radio and switch put it on their row (box and label), and so does the grip of a `Sortable` or `Kanban` item. In a collection that shares borders (`TilePicker`, `Input.Radio` and `Input.Checkbox` with `layout="cells"`, `Kanban`, `List`, `Sortable`), the ring also covers the lines the cell shares with its neighbours, so no grey line shows outside it. A ring never sits outside the element (ADR 0018).
 
 ## Type
 
@@ -65,10 +65,10 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 
 ## Choosing a component
 
-- One choice: 2 to 5 options `Input.Radio` or `SegmentedControl` (view switch), up to about 12 `Input.Select` (`native` on phones), more `Input.Combobox`. Options that need a description: `Input.Choice`.
-- Several choices: `Input.Checkbox`, `ToggleGroup` for filters, or `Input.Choice` with `multiple`.
+- One choice: 2 to 5 options `Input.Radio` or `SegmentedControl` (view switch), up to about 12 `Input.Select` (`native` on phones), more `Input.Combobox`. Options that need a description: `Input.Radio` with `layout="cells"`.
+- Several choices: `Input.Checkbox` with `options` (`layout="cells"` when the options need a description), `ToggleGroup` for filters. A single on/off box is `Input.Checkbox` without `options`.
 - On/off that applies now: `Input.Switch`; a pressed state in a toolbar: `Toggle`. Approximate number: `Input.Slider`.
-- Input variations for choices (same props as `Input`): `Input.Radio` (2 to 5 options), `Input.Select` (up to about 12; `native` for the system picker), `Input.Combobox` (search), `Input.MultiSelect` (tags), `Input.Choice` (cards, `multiple` for several), `Input.Checkbox` (`null` is the "some" dash), `Input.Switch` (applies now) and `Input.Slider` (approximate number).
+- Input variations for choices (same props as `Input`): `Input.Radio` (2 to 5 options; `layout="cells"` for cards with a description), `Input.Select` (up to about 12; `native` for the system picker), `Input.Combobox` (search), `Input.MultiSelect` (tags), `Input.Checkbox` (one box, where `null` is the "some" dash, or a group with `options`), `Input.Switch` (applies now) and `Input.Slider` (approximate number).
 - Text fields: `Input` is plain text; `Input.Email`, `Input.Password`, `Input.Search`, `Input.Tel`, `Input.Url` and `Input.TextArea` add their own keyboard, button or check. `CodeEditor` is the field for code or config text (mono, line numbers, Tab indents, optional colouring from your highlighter): use `Input.TextArea` for prose, `CodeEditor` to edit code, and `CodeBlock` to only show it. Every field takes `size`, `required`, `disabled` and `locked` (value fixed but focusable and copyable, no edit border; never `readOnly`).
 - Numbers and sets: `Input.Number` for quantities and money with steps, `Input.MultiSelect` for several values from a list (tags).
 - Files: `Input.File` (one `File` or a `File[]` with `multiple`) to pick or drop files (`accept` is an array such as `['.pdf', 'image/*']`), `Input.Photo` to take a photo with the device camera (a `File` value, with its own preview, retake and camera switch), `DownloadButton` to save one with progress and a retry.
@@ -454,14 +454,15 @@ Import: `import { TilePicker } from '@thoth-dev/grid-ds';`
 Selectable tiles with a picture area, a title and a caption, for choosing a window, a source, a theme or an icon.
 
 - `items`: `{value, label, description?, icon?, image?, preview?, disabled?}[]`. The picture area shows `preview` (any node), else `image` (a url), else `icon`.
-- `label` names the group and is required. `type`: `radio` (default, `value` is a string) or `checkbox` (`value` is a string array). `value`/`defaultValue`, `onValueChange`.
+- `label` names the group and is required. `multiple`: off (default, `value` is a string) or on (`value` is a string array). `value`/`defaultValue`, `onValueChange`.
 - Layout: `columns` for a fixed count, or `minWidth` per tile (default 160, 52 with `size="sm"`, 80 with `size="lg"`). `aspect` sets the picture ratio (default `16/10`). Tiles share 1px lines.
 - `size="sm"` and `size="lg"` make square cells with the icon only, like an icon picker (20px or 32px icon); `label` becomes the `aria-label` and the tooltip.
 - Selected: a `surface-pressed` tint and a check mark; in `sm` and `lg`, a `primary` fill with `on-primary` icon, darker on hover.
+- In a `Form`, `name` registers the value (a string, `''` until one is picked, or a string array) and `required` fails when it is empty; in a plain HTML form `name` submits one entry per picked tile. `locked` keeps the focus but ignores clicks and keys.
 - Roles are `radiogroup` with `radio`, or `group` with `checkbox`. One tab stop; arrows move focus (and select in radio mode), by row with up and down, Home and End jump. Space or Enter selects.
 
 Do: show a real preview of what each tile picks; keep captions to a few words.
-Don't: use it for more than about 30 tiles, or for options that need only text; use `Input.Choice` or `Input.Radio`.
+Don't: use it for more than about 30 tiles, or for options that need only text; use `Input.Radio` or `Input.Checkbox` with `layout="cells"`.
 
 # Component: Toggle
 
@@ -2310,7 +2311,7 @@ Group: Forms
 
 Import: `import { Input } from '@thoth-dev/grid-ds';`
 
-Text field with label, hint and error built in. `Input` is plain text; every other kind of field is a variation, `Input.Email`, `Input.Password`, `Input.Search`, `Input.Tel`, `Input.Url`, `Input.TextArea` (here), `Input.Number`, `Input.OTP` and `Input.Mask`, plus the choice and picker variations `Input.Checkbox`, `Input.Choice`, `Input.Color`, `Input.Combobox`, `Input.Date`, `Input.DateRange`, `Input.File`, `Input.MultiSelect`, `Input.Photo`, `Input.Radio`, `Input.Select`, `Input.Slider`, `Input.Switch` and `Input.Time` (own pages). Each is also exported with the prefix (`InputEmail`, `InputPassword`...) for Server Components, where `Input.X` does not work.
+Text field with label, hint and error built in. `Input` is plain text; every other kind of field is a variation, `Input.Email`, `Input.Password`, `Input.Search`, `Input.Tel`, `Input.Url`, `Input.TextArea` (here), `Input.Number`, `Input.OTP` and `Input.Mask`, plus the choice and picker variations `Input.Checkbox`, `Input.Color`, `Input.Combobox`, `Input.Date`, `Input.DateRange`, `Input.File`, `Input.MultiSelect`, `Input.Photo`, `Input.Radio`, `Input.Select`, `Input.Slider`, `Input.Switch` and `Input.Time` (own pages). Each is also exported with the prefix (`InputEmail`, `InputPassword`...) for Server Components, where `Input.X` does not work.
 
 Common props are the same on every variation:
 - `label`, `hint`, `error`: `error` replaces the hint, turns the border `danger` and sets `aria-invalid`.
@@ -2346,33 +2347,18 @@ Group: Forms
 
 Import: `import { InputCheckbox } from '@thoth-dev/grid-ds';`
 
-Square box for independent on/off choices and multi-select lists. Also exported as `InputCheckbox`. `Input.Switch` shares this preview.
+Square box for an independent on/off choice, or a group of boxes (`options`) for several choices. Also exported as `InputCheckbox`. `Input.Switch` shares this preview.
 
 - `value`/`defaultValue` are `true`, `false` or `null`. `null` is the dash of a "select all" parent: the element is `indeterminate` and has `aria-checked="mixed"`. A click on it gives `true`. There is no `checked` prop.
 - `onValueChange(boolean)`. `label` goes next to the box, not above it.
+- With `options` it is a group of native checkboxes in a fieldset, `label` is the legend, `value`/`defaultValue` are a string array and `onValueChange(string[])` gets the new array. Without `options` it is the single checkbox above, and a string array is a type error.
+- Group options: `{value, label, description?, disabled?}[]`. `layout` is `list` (default) or `cells` (joined cards with a tint when checked; `minWidth` sets the cell width, default 180). `name` submits one entry per checked value, and `required` in a `Form` fails when none is checked.
 - Native input underneath: `ref` points to it, and `name` submits `on` when checked (set `nativeProps={{ value }}` to change it).
 - `locked` keeps focus and the value but ignores clicks and Space; `disabled` fades it.
 - The focus ring goes around the whole row (box and label), inside it. The row has 4px by 8px of padding with an equal negative margin, so the layout does not change.
 
-Do: use it for options that take effect on save.
+Do: use it for options that take effect on save; use a group with `layout="cells"` when each option needs a line of explanation.
 Don't: use it for a setting that applies immediately; use `Input.Switch`.
-
-# Component: Input.Choice
-
-Group: Forms
-
-Import: `import { InputChoice } from '@thoth-dev/grid-ds';`
-
-Options laid out as joined cells, each with a title and a short description. Also exported as `InputChoice`.
-
-- Default: one choice, `value` is a string or `null`. With `multiple`, `value` is a string array. Both are typed together: a string array without `multiple` is a type error.
-- `options`: `{value, label, description?, disabled?}[]`, `onValueChange(value)`, `label` (legend), `minWidth` (px per cell, default 180).
-- Native radios or checkboxes inside, so `name` submits the choice (one entry per chosen value with `multiple`). `ref` points to the first tab stop.
-- The selected cell gets a `surface-pressed` tint and its filled box or dot. `locked` keeps focus but ignores clicks and keys. The focus ring is drawn inside the focused cell.
-- `required` is exposed to assistive technology (`aria-required`) and to `Form`, not enforced by native browser validation.
-
-Do: use it when each option needs a line of explanation (plans, delivery methods).
-Don't: use it for long lists; use `Input.Select` or `Input.Combobox`.
 
 # Component: Input.Color
 
@@ -2574,7 +2560,7 @@ A tags input. Chosen values are square tags with a remove button inside the fiel
 - Adds and removals are announced to screen readers.
 
 Do: use it when people pick several values from a known set.
-Don't: use it for fewer than four options; use `Input.Choice` with `multiple`.
+Don't: use it for fewer than four options; use `Input.Checkbox` with `options`.
 
 # Component: Input.Number
 
@@ -2641,14 +2627,16 @@ Import: `import { InputRadio } from '@thoth-dev/grid-ds';`
 
 One choice from 2 to 5 visible options. The only round shape in the system (`radius-round`), because round is what tells a radio from a checkbox. Also exported as `InputRadio`.
 
-- `options`: `{value, label, disabled?}[]`. `value`/`defaultValue` are a string or `null` (none chosen); `onValueChange(value)`.
-- `label` is the legend; `orientation` is `vertical` (default) or `horizontal`.
+- `options`: `{value, label, description?, disabled?}[]`. `value`/`defaultValue` are a string or `null` (none chosen); `onValueChange(value)`.
+- `label` is the legend. `layout` is `list` (default) or `cells`.
+- `list`: dots stacked in a column, or in a row with `orientation="horizontal"` (`list` only). A `description` goes under the label.
+- `cells`: options joined as cards with a title and the description; the chosen cell gets a `surface-pressed` tint and its filled dot. `minWidth` (px per cell, default 180) applies to `cells` only. For plans or delivery methods.
 - Native radios in a fieldset: arrow keys move between options and `name` submits the chosen one. `ref` points to the radio that holds the tab stop.
 - `locked` keeps focus and `aria-readonly` but ignores clicks and arrow keys.
-- The focus ring goes around the focused option (dot and label), inside its row.
+- The focus ring goes around the focused option (dot and label, or the whole cell), inside its row; in `cells` it also covers the lines shared with the neighbours.
 - `required` is exposed to assistive technology (`aria-required`) and to `Form`, not enforced by native browser validation.
 
-Do: pick a sensible default.
+Do: pick a sensible default; use `layout="cells"` when each option needs a line of explanation.
 Don't: use it for more than 5 options; use `Input.Select`.
 
 # Component: Input.Select
@@ -3908,7 +3896,7 @@ Import: none. A page template is not exported; copy its structure and build it f
 
 Start here for a Brazilian checkout page: customer data, payment method and an order summary side by side, stacked on narrow screens.
 
-Uses `Card`, `Input`, `Input.Email`, `Input.Mask` (`cpf` and `cep`), `Input.Tel`, `Input.Choice`, `Alert`, `Button` and `PixPayment`. Pix, card and boleto are `Input.Choice` cards; Pix shows the QR code and the "copia e cola" code with a 5% discount reflected in the total, and an expired code is renewed with "Generate new code". The preview runs inside `GridProvider` with `Grid.strings.ptBR`.
+Uses `Card`, `Input`, `Input.Email`, `Input.Mask` (`cpf` and `cep`), `Input.Tel`, `Input.Radio`, `Alert`, `Button` and `PixPayment`. Pix, card and boleto are `Input.Radio` cells (`layout="cells"`); Pix shows the QR code and the "copia e cola" code with a 5% discount reflected in the total, and an expired code is renewed with "Generate new code". The preview runs inside `GridProvider` with `Grid.strings.ptBR`.
 
 Do: keep one primary action per method and show the total that will be charged.
 Don't: ask for card fields before the payer chose card.
@@ -3983,7 +3971,7 @@ Import: none. A page template is not exported; copy its structure and build it f
 
 Start here for a first-run flow in the App or Product variant: a `Stepper` over a card with one step at a time (workspace name, teammate invites, integrations, done), and Back, Skip and Next in the card footer.
 
-Uses `Stepper`, `Input`, `Input.MultiSelect` (creatable, for email chips), `Input.Choice` with `multiple`, `DataList`, `Button`. The preview is wrapped in `GridProvider` with `Grid.strings.ptBR`.
+Uses `Stepper`, `Input`, `Input.MultiSelect` (creatable, for email chips), `Input.Checkbox` with `options` and `layout="cells"`, `DataList`, `Button`. The preview is wrapped in `GridProvider` with `Grid.strings.ptBR`.
 
 - State lives in the parent, so Back and a click on a completed step keep what was typed.
 - Validation runs on Next and shows the message under the field; it clears as the value becomes valid. Skip moves on without validating optional steps.

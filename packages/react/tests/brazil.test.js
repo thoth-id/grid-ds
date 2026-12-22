@@ -304,7 +304,7 @@ window.__tests['pix'] = async function () {
   const wt = frame('TemplateCheckout')
   const td = wt.document
   const before = td.querySelector('#total').textContent
-  const radios = td.querySelectorAll('.gds-choice input')
+  const radios = td.querySelectorAll('.gds-check-cell input')
 
   radios[1].click()
   await wait(100)

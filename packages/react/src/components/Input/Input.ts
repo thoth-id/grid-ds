@@ -1,7 +1,6 @@
 import { inputField, inputText } from '../../shared/input'
 import type { InputAffixProps, InputTextNative, InputTextProps, InputComponent } from '../../shared/input'
 import type { InputCheckbox } from '../InputCheckbox/InputCheckbox'
-import type { InputChoice } from '../InputChoice/InputChoice'
 import type { InputColor } from '../InputColor/InputColor'
 import type { InputCombobox } from '../InputCombobox/InputCombobox'
 import type { InputDate } from '../InputDate/InputDate'
@@ -44,7 +43,6 @@ const InputBase = inputField<string, HTMLInputElement, InputProps>(InputField, {
 /** The variations attached to Input, so `Input.Email` and the like work next to `<Input />`. */
 export interface InputNamespace {
   Checkbox: typeof InputCheckbox
-  Choice: typeof InputChoice
   Color: typeof InputColor
   Combobox: typeof InputCombobox
   Date: typeof InputDate

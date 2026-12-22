@@ -315,6 +315,9 @@ Sections are parts passed as children, in the order written, instead of slot pro
 | `ContextMenu` | `<ContextMenu items>` around the area, `defaultPosition` | `<div {...menuContextProps(ref)}>` on any element and `<Menu ref={ref}><Menu.Content items={items} /></Menu>`; `ref.current.open({ x, y, returnTo })` opens it at a point |
 | `Sheet` | `<Sheet side>` (default `right`) | `<Dialog side="right">` (or `left`, `bottom`), with the same parts (`Dialog.Trigger`, `Dialog.Header`...) |
 | `Dialog` | `alert` | `dismissible={false}` blocks Esc, outside press and the close button; for a confirmation use `AlertDialog` |
+| `Input.Choice` | one choice | `<Input.Radio layout="cells">`, with the same `options` (`description` works in both layouts) and `minWidth` |
+| `Input.Choice` | `multiple`, `value` an array | `<Input.Checkbox options layout="cells">`, `value` and `onValueChange` an array of strings |
+| `TilePicker` | `type="radio"` or `type="checkbox"` | `multiple` (a boolean); the prop types are `TilePickerSingleProps` and `TilePickerMultipleProps` |
 
 `AlertDialog`, `InstallPrompt` and `NotificationPrompt` keep their props, except that `AlertDialog` takes its opener as `AlertDialog.Trigger`. The local CSS variables of `Fader`, `Meter`, `Spectrum`, `Waveform`, `Tree`, `InputSlider`, `SendMatrix` and `NavigationMenu` now start with `--gds-`.
 

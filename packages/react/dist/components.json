@@ -911,18 +911,10 @@
     {
       "name": "InputCheckbox",
       "group": "Forms",
-      "summary": "Square box for independent on/off choices and multi-select lists.",
+      "summary": "Square box for an independent on/off choice, or a group of boxes (`options`) for several choices.",
       "import": "import { InputCheckbox } from '@thoth-dev/grid-ds'",
       "props": [],
       "doc": "docs/components/InputCheckbox.md"
-    },
-    {
-      "name": "InputChoice",
-      "group": "Forms",
-      "summary": "Options laid out as joined cells, each with a title and a short description.",
-      "import": "import { InputChoice } from '@thoth-dev/grid-ds'",
-      "props": [],
-      "doc": "docs/components/InputChoice.md"
     },
     {
       "name": "InputColor",

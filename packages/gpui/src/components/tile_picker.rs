@@ -78,8 +78,10 @@ pub struct TilePicker {
     id: ElementId,
     aspect: f32,
     columns: usize,
+    disabled: bool,
     items: Vec<TileItem>,
     label: Option<SharedString>,
+    locked: bool,
     multiple: bool,
     on_value_change: Option<ChangeHandler>,
     size: Size,
@@ -92,8 +94,10 @@ impl TilePicker {
             id: id.into(),
             aspect: 16.0 / 10.0,
             columns: 3,
+            disabled: false,
             items: Vec::new(),
             label: None,
+            locked: false,
             multiple: false,
             on_value_change: None,
             size: Size::Md,
@@ -113,6 +117,11 @@ impl TilePicker {
         self
     }
 
+    pub fn disabled(mut self, disabled: bool) -> Self {
+        self.disabled = disabled;
+        self
+    }
+
     pub fn items(mut self, items: impl IntoIterator<Item = TileItem>) -> Self {
         self.items.extend(items);
         self
@@ -121,6 +130,13 @@ impl TilePicker {
     /// Names the group for screen readers. The visible label is the one of the field around it.
     pub fn label(mut self, label: impl Into<SharedString>) -> Self {
         self.label = Some(label.into());
+        self
+    }
+
+    /// The value is fixed: the tiles can be focused and are announced, but a click or a key does
+    /// not change the choice.
+    pub fn locked(mut self, locked: bool) -> Self {
+        self.locked = locked;
         self
     }
 
@@ -153,14 +169,19 @@ impl TilePicker {
 
 impl RenderOnce for TilePicker {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let enabled: Vec<bool> = self.items.iter().map(|item| !item.disabled).collect();
+        let is_group_disabled = self.disabled;
+        let enabled: Vec<bool> = self
+            .items
+            .iter()
+            .map(|item| !item.disabled && !is_group_disabled)
+            .collect();
         let selected = self
             .items
             .iter()
             .position(|item| self.value.contains(&item.value));
         let roving = Roving::new((self.id.clone(), "focus"), enabled, selected, window, cx);
         let values: Vec<SharedString> = self.items.iter().map(|item| item.value.clone()).collect();
-        let on_arrow = self.on_value_change.clone();
+        let on_arrow = self.on_value_change.clone().filter(|_| !self.locked);
         let chosen = self.value.clone();
         let theme = cx.theme().clone();
         let colors = &theme.colors;
@@ -175,14 +196,15 @@ impl RenderOnce for TilePicker {
 
         let mut tiles: Vec<AnyElement> = Vec::new();
 
-        for (index, item) in self.items.into_iter().enumerate() {
+        for (index, mut item) in self.items.into_iter().enumerate() {
+            item.disabled |= is_group_disabled;
             let is_checked = self.value.contains(&item.value);
             let id = (self.id.clone(), index.to_string());
             let focus = roving.handle(index);
             let shows_focus = !item.disabled
                 && focus.is_focused(window)
                 && crate::shared::keyboard_focus(window, cx);
-            let on_change = self.on_value_change.clone();
+            let on_change = self.on_value_change.clone().filter(|_| !self.locked);
             let value = item.value.clone();
             let current = self.value.clone();
             let fade = Fade::keyed(
@@ -197,6 +219,7 @@ impl RenderOnce for TilePicker {
                 icon_size,
                 is_checked,
                 is_icon_only,
+                is_locked: self.locked,
                 shows_focus,
             };
 
@@ -302,6 +325,7 @@ struct Look<'a> {
     icon_size: Pixels,
     is_checked: bool,
     is_icon_only: bool,
+    is_locked: bool,
     shows_focus: bool,
 }
 
@@ -377,7 +401,10 @@ where
         .font_family(tokens::FONT_SANS)
         .text_size(density.text_size())
         .line_height(px(20.0))
-        .when(!item.disabled, |tile| fade.track(tile).cursor_pointer())
+        .when(!item.disabled && !look.is_locked, |tile| {
+            fade.track(tile).cursor_pointer()
+        })
+        .when(!item.disabled && look.is_locked, |tile| tile.cursor_default())
         .when(item.disabled, |tile| {
             tile.opacity(0.45).cursor(CursorStyle::OperationNotAllowed)
         })

@@ -1,13 +1,17 @@
 use gpui::{
-    Context, FocusHandle, InteractiveElement, IntoElement, KeyDownEvent, KeyUpEvent, Keystroke,
+    AppContext, Context, Entity, FocusHandle, InteractiveElement, IntoElement, KeyDownEvent, KeyUpEvent, Keystroke,
     Modifiers, Render, SharedString, TestAppContext, VisualTestContext, Window, div, point,
     prelude::*, px,
 };
-use grid_gpui::{Appearance, Density, IconName, Theme, TileItem, TilePicker};
+use grid_gpui::{
+    Appearance, Density, FieldValue, FormField, FormState, IconName, Theme, TileItem, TilePicker,
+};
 
 struct Form {
     after: FocusHandle,
     before: FocusHandle,
+    disabled: bool,
+    locked: bool,
     multiple: bool,
     value: Vec<SharedString>,
 }
@@ -23,6 +27,8 @@ impl Render for Form {
                 TilePicker::new("sources")
                     .label("Sources")
                     .columns(2)
+                    .disabled(self.disabled)
+                    .locked(self.locked)
                     .multiple(self.multiple)
                     .items([
                         TileItem::new("a", "A").icon(IconName::Home),
@@ -60,6 +66,8 @@ fn open<'a>(
         Form {
             after: cx.focus_handle().tab_stop(true),
             before,
+            disabled: false,
+            locked: false,
             multiple,
             value,
         }
@@ -172,4 +180,113 @@ fn multiple_tiles_toggle_and_arrows_only_move(cx: &mut TestAppContext) {
         ["b", "d"],
         "space chooses the tile that took focus"
     );
+}
+
+#[gpui::test]
+fn a_disabled_picker_ignores_clicks_and_is_not_a_tab_stop(cx: &mut TestAppContext) {
+    let (form, cx) = open(cx, false, &["a"]);
+
+    form.update(cx, |form, cx| {
+        form.disabled = true;
+        cx.notify();
+    });
+    settle(cx);
+    click(cx, 300.0, 40.0);
+    let after = form.read_with(cx, |form, _| form.after.clone());
+
+    cx.update(|window, cx| {
+        window.focus_next(cx);
+        assert!(after.is_focused(window));
+    });
+    assert_eq!(value(&form, cx), ["a"]);
+}
+
+#[gpui::test]
+fn a_locked_picker_keeps_the_choice_and_the_focus_but_reports_no_change(cx: &mut TestAppContext) {
+    let (form, cx) = open(cx, false, &["a"]);
+
+    form.update(cx, |form, cx| {
+        form.locked = true;
+        cx.notify();
+    });
+    settle(cx);
+    click(cx, 300.0, 40.0);
+    cx.update(|window, cx| {
+        window.focus_next(cx);
+        assert!(
+            window.focused(cx).is_some(),
+            "a locked picker is still a tab stop"
+        );
+    });
+    press(cx, "right");
+    press(cx, "space");
+
+    assert_eq!(value(&form, cx), ["a"]);
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum Field {
+    Sources,
+}
+
+struct Picker {
+    form: Entity<FormState<Field>>,
+}
+
+impl Render for Picker {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let form = self.form.clone();
+        let current = self.form.read_with(cx, |form, cx| match form.value(Field::Sources, cx) {
+            Some(FieldValue::Items(items)) => items,
+            _ => Vec::new(),
+        });
+
+        div().w(px(400.0)).child(
+            TilePicker::new("sources")
+                .columns(2)
+                .multiple(true)
+                .items([
+                    TileItem::new("a", "A").icon(IconName::Home),
+                    TileItem::new("b", "B").icon(IconName::Home),
+                ])
+                .value(current)
+                .on_value_change(move |value, window, cx| {
+                    form.update(cx, |form, cx| {
+                        form.set_value(Field::Sources, value.to_vec(), window, cx)
+                    })
+                }),
+        )
+    }
+}
+
+#[gpui::test]
+fn the_form_takes_the_chosen_values_and_requires_one(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
+    });
+
+    let (picker, cx) = cx.add_window_view(|window, cx| Picker {
+        form: cx.new(|cx| {
+            FormState::new().field(
+                FormField::value(Field::Sources, Vec::<SharedString>::new())
+                    .label("Sources")
+                    .required(true),
+                window,
+                cx,
+            )
+        }),
+    });
+    let form = picker.read_with(cx, |picker, _| picker.form.clone());
+    let error = |cx: &mut VisualTestContext| form.read_with(cx, |form, cx| form.error(Field::Sources, cx));
+
+    click(cx, 100.0, 40.0);
+    assert_eq!(
+        form.read_with(cx, |form, cx| form.value(Field::Sources, cx)),
+        Some(FieldValue::Items(vec!["a".into()]))
+    );
+    assert_eq!(error(cx), None);
+
+    settle(cx);
+    click(cx, 100.0, 40.0);
+    assert!(error(cx).is_some(), "an empty choice fails `required`");
 }

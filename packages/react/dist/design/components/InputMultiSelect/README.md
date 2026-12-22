@@ -12,4 +12,4 @@ A tags input. Chosen values are square tags with a remove button inside the fiel
 - Adds and removals are announced to screen readers.
 
 Do: use it when people pick several values from a known set.
-Don't: use it for fewer than four options; use `Input.Choice` with `multiple`.
+Don't: use it for fewer than four options; use `Input.Checkbox` with `options`.

@@ -1,9 +1,11 @@
 import type { IconName } from '../../../../web/src/icons'
 import { controlsMove, controlsRove } from '../../../../web/src/keyboard'
 import { cx } from '../../../../web/src/utils'
+import { FormCtx, useFormField } from '../../shared/forms'
 import { useControlled } from '../../shared/hooks'
 import { Icon } from '../../shared/icon'
-import { h, useEffect, useRef } from '../../shared/react'
+import { inputHidden, inputWrap } from '../../shared/input'
+import { React, h, useEffect, useRef } from '../../shared/react'
 import type { Size } from '../../shared/types'
 import type {
   CSSProperties,
@@ -29,27 +31,49 @@ interface TilePickerBase {
   columns?: number
   items: TileItem[]
   label: string
+  /** Ignores clicks and keys, keeps the focus and the form value */
+  locked?: boolean
   minWidth?: number
+  /** Inside a Form, binds the value by name; in a plain form, submits it */
+  name?: string
+  /** Inside a Form: an empty value is an error */
+  required?: boolean
   size?: Size
 }
 
-export interface TilePickerRadioProps extends TilePickerBase {
+/** One tile at a time: `value` is a string, empty in a Form until one is picked */
+export interface TilePickerSingleProps extends TilePickerBase {
   defaultValue?: string
-  type?: 'radio'
+  multiple?: false
   value?: string
   onValueChange?: (value: string) => void
 }
 
-export interface TilePickerCheckboxProps extends TilePickerBase {
+/** Several tiles: `value` is a string array */
+export interface TilePickerMultipleProps extends TilePickerBase {
   defaultValue?: string[]
-  type: 'checkbox'
+  multiple: true
   value?: string[]
   onValueChange?: (value: string[]) => void
 }
 
-export type TilePickerProps = TilePickerRadioProps | TilePickerCheckboxProps
+export type TilePickerProps = TilePickerSingleProps | TilePickerMultipleProps
 
 type TileValue = string[] | string | undefined
+
+interface TileState {
+  disabled?: boolean
+  error?: string
+  id?: string
+  name?: string
+  value: TileValue
+  setValue: (value: TileValue) => void
+}
+
+interface TileBodyProps {
+  picker: TilePickerProps
+  state: TileState
+}
 
 const TILE_PICKER_SELECTOR = '.gds-tile'
 const TILE_ICON_SIZE: Record<Size, number> = { sm: 20, md: 32, lg: 32 }
@@ -62,6 +86,14 @@ function isTileElement(target: EventTarget): target is Element {
 function getTileValues(value: TileValue): string[] {
   if (Array.isArray(value)) {
     return value
+  }
+
+  return []
+}
+
+function getTileSingle(value: TileValue): string[] {
+  if (typeof value === 'string' && value) {
+    return [value]
   }
 
   return []
@@ -90,25 +122,31 @@ function renderTilePreview(item: TileItem, size: Size | undefined): ReactNode {
   return null
 }
 
-function TilePicker(props: TilePickerProps): ReactElement {
+function TileBody(body: TileBodyProps): ReactElement {
+  const { picker: props, state } = body
   const {
     aspect,
     className,
     columns,
     items: itemsProp,
     label,
+    locked,
     minWidth,
+    required,
     size
   } = props
+  const {
+    disabled,
+    error,
+    id,
+    name,
+    setValue,
+    value
+  } = state
   const items = itemsProp || []
-  const isMultiple = props.type === 'checkbox'
+  const isMultiple = props.multiple === true
   const isIconOnly = size === 'sm' || size === 'lg'
-  const fallback = isMultiple ? [] : undefined
   const rootRef = useRef<HTMLDivElement>(null)
-  const [value, setValue] = useControlled<TileValue>(
-    props.value,
-    props.defaultValue ?? fallback
-  )
   const style: CSSProperties & Record<`--${string}`, string | number> = {}
 
   useEffect(() => {
@@ -126,7 +164,11 @@ function TilePicker(props: TilePickerProps): ReactElement {
   }
 
   function pick(itemValue: string): void {
-    if (props.type === 'checkbox') {
+    if (locked) {
+      return
+    }
+
+    if (props.multiple) {
       const current = getTileValues(value)
       let nextValue = current.concat(itemValue)
 
@@ -180,7 +222,7 @@ function TilePicker(props: TilePickerProps): ReactElement {
       'aria-label': isIconOnly ? item.label : undefined,
       className: cx('gds-tile', isChecked && 'is-on'),
       'data-v': item.value,
-      disabled: item.disabled,
+      disabled: item.disabled || disabled,
       role: isMultiple ? 'checkbox' : 'radio',
       tabIndex: -1,
       title: isIconOnly ? item.label : undefined,
@@ -222,13 +264,18 @@ function TilePicker(props: TilePickerProps): ReactElement {
     style['--gds-aspect'] = aspect || '16/10'
   }
 
-  return h('div', {
+  const hidden = inputHidden(name, getTileValues(value).concat(getTileSingle(value)))
+  const root = h('div', {
     ref: rootRef,
+    'aria-describedby': error && id ? id + '-d' : undefined,
     'aria-label': label,
+    'aria-readonly': (locked && !isMultiple) || undefined,
+    'aria-required': (required && !isMultiple) || undefined,
     className: cx(
       'gds-tiles',
       isIconOnly && 'gds-tiles--icon',
       columns && 'has-cols',
+      locked && 'is-locked',
       className
     ),
     role: isMultiple ? 'group' : 'radiogroup',
@@ -236,8 +283,61 @@ function TilePicker(props: TilePickerProps): ReactElement {
     onFocus,
     onKeyDown
   },
-    items.map(renderTile)
+    items.map(renderTile),
+    hidden
   )
+
+  if (id === undefined) {
+    return root
+  }
+
+  return inputWrap({ error }, id, root)
+}
+
+function TilePickerPlain(props: TilePickerProps): ReactElement {
+  const [value, setValue] = useControlled<TileValue>(
+    props.value,
+    props.defaultValue
+  )
+
+  return h(TileBody, {
+    picker: props,
+    state: {
+      name: props.name,
+      setValue,
+      value
+    }
+  })
+}
+
+function TilePickerBound(props: TilePickerProps): ReactElement {
+  const field = useFormField<TileValue>({
+    defaultValue: props.defaultValue,
+    empty: props.multiple ? [] : '',
+    label: props.label,
+    name: props.name || '',
+    pick: true,
+    rules: props.required ? { required: true } : {},
+    value: props.value
+  })
+
+  return h(TileBody, {
+    picker: props,
+    state: {
+      disabled: field.disabled,
+      error: field.error,
+      id: field.id,
+      name: field.name,
+      setValue: field.setValue,
+      value: field.value
+    }
+  })
+}
+
+function TilePicker(props: TilePickerProps): ReactElement {
+  const isBound = Boolean(React.useContext(FormCtx)) && Boolean(props.name)
+
+  return h(isBound ? TilePickerBound : TilePickerPlain, props)
 }
 
 export { TilePicker }

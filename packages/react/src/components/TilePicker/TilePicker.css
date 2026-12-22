@@ -43,6 +43,10 @@
   cursor: not-allowed;
 }
 
+.gds-tiles.is-locked .gds-tile {
+  cursor: default;
+}
+
 .gds-tile:disabled:hover {
   background: var(--gds-bg);
 }

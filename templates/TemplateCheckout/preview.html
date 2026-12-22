@@ -245,8 +245,9 @@
                   className: 'stack',
                   style: { gap: 16 }
                 },
-                  h(G.InputChoice, {
+                  h(G.InputRadio, {
                     label: 'Forma de pagamento',
+                    layout: 'cells',
                     value: method,
                     onValueChange: setMethod,
                     minWidth: 180,

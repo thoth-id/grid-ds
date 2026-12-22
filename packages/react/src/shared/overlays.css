@@ -18,7 +18,7 @@
 
 /* A cell of a shared-border collection (or the row of a focused handle or checkbox) puts its ring on a layer over the lines it shows. --gds-ring-t/-r/-b/-l move each side of the layer: -1px (default) covers a line outside the cell, 0 its own line or an edge with none. */
 .gds-tile:focus-visible,
-.gds-choice:has(.gds-check-input:focus-visible),
+.gds-check-cell:has(.gds-check-input:focus-visible),
 .gds-kanban-card:focus-visible,
 .gds-kanban-card:has(.gds-sort-handle:focus-visible),
 .gds-li--action:focus-visible,
@@ -33,7 +33,7 @@
 }
 
 .gds-tile:focus-visible::after,
-.gds-choice:has(.gds-check-input:focus-visible)::after,
+.gds-check-cell:has(.gds-check-input:focus-visible)::after,
 .gds-kanban-card:focus-visible::after,
 .gds-kanban-card:has(.gds-sort-handle:focus-visible)::after,
 .gds-li--action:focus-visible::after,

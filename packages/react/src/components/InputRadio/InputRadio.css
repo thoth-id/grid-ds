@@ -1,8 +1,8 @@
-.is-locked .gds-radios .gds-check {
+.is-locked .gds-check-group .gds-check {
   cursor: default;
 }
 
-.is-locked .gds-radios .gds-check:hover .gds-radio-dot {
+.is-locked .gds-check-group .gds-check:hover .gds-radio-dot {
   border-color: var(--gds-line-strong);
 }
 

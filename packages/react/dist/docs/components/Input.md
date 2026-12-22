@@ -4,7 +4,7 @@ Group: Forms
 
 Import: `import { Input } from '@thoth-dev/grid-ds';`
 
-Text field with label, hint and error built in. `Input` is plain text; every other kind of field is a variation, `Input.Email`, `Input.Password`, `Input.Search`, `Input.Tel`, `Input.Url`, `Input.TextArea` (here), `Input.Number`, `Input.OTP` and `Input.Mask`, plus the choice and picker variations `Input.Checkbox`, `Input.Choice`, `Input.Color`, `Input.Combobox`, `Input.Date`, `Input.DateRange`, `Input.File`, `Input.MultiSelect`, `Input.Photo`, `Input.Radio`, `Input.Select`, `Input.Slider`, `Input.Switch` and `Input.Time` (own pages). Each is also exported with the prefix (`InputEmail`, `InputPassword`...) for Server Components, where `Input.X` does not work.
+Text field with label, hint and error built in. `Input` is plain text; every other kind of field is a variation, `Input.Email`, `Input.Password`, `Input.Search`, `Input.Tel`, `Input.Url`, `Input.TextArea` (here), `Input.Number`, `Input.OTP` and `Input.Mask`, plus the choice and picker variations `Input.Checkbox`, `Input.Color`, `Input.Combobox`, `Input.Date`, `Input.DateRange`, `Input.File`, `Input.MultiSelect`, `Input.Photo`, `Input.Radio`, `Input.Select`, `Input.Slider`, `Input.Switch` and `Input.Time` (own pages). Each is also exported with the prefix (`InputEmail`, `InputPassword`...) for Server Components, where `Input.X` does not work.
 
 Common props are the same on every variation:
 - `label`, `hint`, `error`: `error` replaces the hint, turns the border `danger` and sets `aria-invalid`.

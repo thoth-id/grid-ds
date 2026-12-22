@@ -1,17 +1,23 @@
-//! Menu rows and the keyboard-driven panel shared by `DropdownMenu`, `ContextMenu` and `Menubar`.
+//! `Menu`, its rows and the keyboard-driven panel it shares with `Menubar`.
 
 use super::ActionTone;
 use super::icon::Icon;
+use super::motion::{Enter, animate_child};
+use super::open::{OpenHandle, OpenProps, open_state_api};
+use super::popover::Align;
+use super::popup::Popup;
 use super::typography::Shortcut;
 use crate::icon_name::IconName;
 use crate::shared::{dismissable, floating, focus_ring};
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    App, ElementId, Entity, FocusHandle, IntoElement, Pixels, RenderOnce, Role, SharedString,
-    Window, div, prelude::*, px,
+    AnchoredPositionMode, AnyElement, App, AppContext, ElementId, Entity, FocusHandle,
+    InteractiveElement, IntoElement, KeyDownEvent, MouseButton, Pixels, Point, RenderOnce, Role,
+    SharedString, Window, anchored, deferred, div, prelude::*, px,
 };
-use gpui_base::A11yDisabledExt;
+use gpui_base::{A11yDisabledExt, POPUP_PRIORITY};
+use std::cell::Cell;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
@@ -371,6 +377,8 @@ impl RenderOnce for MenuPanel {
             .role(Role::Menu)
             .when_some(self.label.clone(), |panel, label| panel.aria_label(label))
             .track_focus(&self.focus)
+            // A right-click in the panel is not for the context area around the menu.
+            .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation())
             .flex()
             .flex_col()
             .min_w(self.min_width)
@@ -446,10 +454,320 @@ impl RenderOnce for MenuPanel {
                     if let Some(found) = found {
                         move_active(&key_nav, Some(found), cx);
                     }
+                }
 
+                // The context keys are not for the area around the menu. Other keys keep
+                // bubbling: `Menubar` switches menus with the arrows.
+                if matches!(keystroke.key.as_str(), "f10" | "menu") {
                     cx.stop_propagation();
                 }
             })
             .children(rows)
+    }
+}
+
+#[derive(Clone, Copy, Default)]
+struct Spot {
+    /// Window coordinates. Without one the menu opens at its trigger, or where it sits.
+    at: Option<Point<Pixels>>,
+    /// Each opening gets a new panel id, so its keyboard state starts again even when it opens
+    /// again in the frame it closed.
+    opens: usize,
+}
+
+/// Opens and closes a [`Menu`] from code, at its trigger or at a point. Make one with
+/// [`MenuHandle::new`], give it to the menu with `.handle(...)` and to a [`MenuContext`] element.
+#[derive(Clone)]
+pub struct MenuHandle {
+    open: OpenHandle,
+    spot: Entity<Spot>,
+    /// Set by a right-click that moves an open menu, so the press that follows does not close it.
+    moved: Rc<Cell<bool>>,
+}
+
+impl MenuHandle {
+    pub fn new(cx: &mut App) -> Self {
+        Self {
+            open: OpenHandle::new(cx),
+            spot: cx.new(|_| Spot::default()),
+            moved: Rc::default(),
+        }
+    }
+
+    /// Opens the menu at its trigger and moves focus into it. A menu without a trigger opens at
+    /// the top left corner of where it sits. An open menu opens again.
+    pub fn open(&self, window: &mut Window, cx: &mut App) {
+        self.reopen(None, false, window, cx);
+    }
+
+    /// Opens the menu with its corner at a point, in window coordinates. It flips and shifts to
+    /// stay inside the window. An open menu moves.
+    pub fn open_at(&self, at: Point<Pixels>, window: &mut Window, cx: &mut App) {
+        self.reopen(Some(at), false, window, cx);
+    }
+
+    /// Closes the menu and returns focus to where it was, when it was inside the menu.
+    pub fn close(&self, window: &mut Window, cx: &mut App) {
+        self.open.close(window, cx);
+    }
+
+    pub fn is_open(&self, cx: &App) -> bool {
+        self.open.is_open(cx)
+    }
+
+    fn reopen(&self, at: Option<Point<Pixels>>, press: bool, window: &mut Window, cx: &mut App) {
+        // The open panel also sees the right-click that moves it as a press outside.
+        let was_open = self.open.is_open(cx);
+
+        self.moved.set(press && was_open);
+        self.spot.update(cx, |spot, _| {
+            spot.at = at;
+            spot.opens += 1;
+        });
+
+        // An open menu moves without closing, so `on_close` and `on_open` do not run.
+        if !was_open {
+            self.open.open(window, cx);
+        }
+    }
+}
+
+/// Makes any element open a [`Menu`] as a context menu: a right-click opens it at the pointer,
+/// and Shift+F10, the Menu key and, on macOS, Ctrl+Return open it where the menu sits, with the
+/// first row marked. The element must be able to take focus for the keys to reach it.
+///
+/// Put the menu as the first child of the element so it opens at the element's top left corner:
+/// GPUI does not tell a component the bounds of the element that has focus. Offer the same
+/// actions somewhere visible too: a right-click is hidden on touch.
+pub trait MenuContext: InteractiveElement + Sized {
+    fn menu_context(self, handle: &MenuHandle) -> Self {
+        let pointer = handle.clone();
+        let keys = handle.clone();
+
+        self.on_mouse_down(MouseButton::Right, move |event, window, cx| {
+            pointer.reopen(Some(event.position), true, window, cx);
+            cx.stop_propagation();
+        })
+        .on_key_down(move |event: &KeyDownEvent, window, cx| {
+            let keystroke = &event.keystroke;
+            let modifiers = keystroke.modifiers;
+            let only = |shift: bool, control: bool| {
+                modifiers.shift == shift
+                    && modifiers.control == control
+                    && !modifiers.alt
+                    && !modifiers.platform
+            };
+            let shift_f10 = keystroke.key == "f10" && only(true, false);
+            let control_return =
+                cfg!(target_os = "macos") && keystroke.key == "enter" && only(false, true);
+
+            if !shift_f10 && !control_return && keystroke.key != "menu" {
+                return;
+            }
+
+            keys.reopen(None, false, window, cx);
+            cx.stop_propagation();
+        })
+    }
+}
+
+impl<T: InteractiveElement> MenuContext for T {}
+
+/// A list of actions that opens under a trigger, at a point, or both. With a trigger, Enter,
+/// Space or Down on it opens the menu; arrows, Home, End and typing move the highlight; Enter
+/// runs the row; Esc closes it and focus returns to the trigger. Moving focus to another element
+/// closes it without taking the focus back.
+///
+/// Without a trigger it opens only through its [`MenuHandle`], for a context menu (see
+/// [`MenuContext`]). Opened with the mouse it marks no row until an arrow key, like native menus.
+#[derive(IntoElement)]
+pub struct Menu {
+    id: ElementId,
+    align: Align,
+    handle: Option<MenuHandle>,
+    items: Vec<MenuItem>,
+    label: Option<SharedString>,
+    open: OpenProps,
+    trigger: Option<AnyElement>,
+}
+
+impl Menu {
+    pub fn new(id: impl Into<ElementId>) -> Self {
+        Self {
+            id: id.into(),
+            align: Align::default(),
+            handle: None,
+            items: Vec::new(),
+            label: None,
+            open: OpenProps::default(),
+            trigger: None,
+        }
+    }
+
+    /// The element that opens the menu. Without one, the menu opens only through `open` or its
+    /// handle.
+    pub fn trigger(mut self, trigger: impl IntoElement) -> Self {
+        self.trigger = Some(trigger.into_any_element());
+        self
+    }
+
+    pub fn align(mut self, align: Align) -> Self {
+        self.align = align;
+        self
+    }
+
+    pub fn items(mut self, items: impl IntoIterator<Item = MenuItem>) -> Self {
+        self.items.extend(items);
+        self
+    }
+
+    /// Names the menu for screen readers.
+    pub fn label(mut self, label: impl Into<SharedString>) -> Self {
+        self.label = Some(label.into());
+        self
+    }
+
+    /// Lets the app open and close it from code, also at a point.
+    pub fn handle(mut self, handle: &MenuHandle) -> Self {
+        self.open.handle = Some(handle.open.clone());
+        self.handle = Some(handle.clone());
+        self
+    }
+
+    open_state_api!(open);
+}
+
+impl RenderOnce for Menu {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let layer = self.open.bind(&self.id, window, cx);
+        let spot = match &self.handle {
+            Some(handle) => handle.spot.clone(),
+            None => window.use_keyed_state((self.id.clone(), "spot"), cx, |_, _| Spot::default()),
+        };
+        let moved = match &self.handle {
+            Some(handle) => handle.moved.clone(),
+            None => window
+                .use_keyed_state((self.id.clone(), "moved"), cx, |_, _| Rc::new(Cell::new(false)))
+                .read(cx)
+                .clone(),
+        };
+        let focus = window
+            .use_keyed_state((self.id.clone(), "focus"), cx, |_, cx| cx.focus_handle())
+            .read(cx)
+            .clone();
+        let is_open = layer.is_open(cx);
+        let Spot { at, opens } = *spot.read(cx);
+
+        let note = layer.clone();
+        let press = layer.clone();
+        let press_spot = spot.clone();
+        let keys = layer.clone();
+        let keys_spot = spot.clone();
+        let keys_focus = focus.clone();
+        let popup = self.trigger.map(|trigger| {
+            Popup::new(self.id.clone(), trigger)
+                .anchor(self.align.below())
+                .offset(px(4.0))
+                .capture_any_mouse_down(move |_, _, cx| note.note_press(cx))
+                .on_click(move |_, window, cx| {
+                    press_spot.update(cx, |spot, _| spot.at = None);
+                    press.click_trigger(window, cx)
+                })
+                .on_key_down(move |event, window, cx| {
+                    if keys_focus.contains_focused(window, cx) {
+                        return;
+                    }
+
+                    if matches!(event.keystroke.key.as_str(), "down" | "enter" | "space")
+                        && !keys.is_open(cx)
+                    {
+                        keys_spot.update(cx, |spot, _| spot.at = None);
+                        keys.set(true, window, cx);
+                        cx.stop_propagation();
+                    }
+                })
+        });
+        // Without a trigger, a zero size box at the top left corner of its parent.
+        let base = div()
+            .id(self.id.clone())
+            .absolute()
+            .top_0()
+            .left_0()
+            .size_0();
+
+        if !is_open {
+            return match popup {
+                Some(popup) => popup.into_any_element(),
+                None => base.into_any_element(),
+            };
+        }
+
+        // A menu that started open does not take the focus, so a preview keeps it.
+        let start = if !layer.opened_by_user(cx) {
+            layer.take_focus(cx);
+
+            Start::None
+        } else if window.last_input_was_keyboard() {
+            Start::First
+        } else {
+            // Like native menus, a menu opened with the mouse marks no item until an arrow key.
+            Start::None
+        };
+
+        layer.attach(&self.id, &focus, None, window, cx);
+
+        let close = layer.clone();
+        let outside = layer.clone();
+        let panel = MenuPanel::new(
+            (
+                self.id.clone(),
+                SharedString::from(format!("menu-{opens}")),
+            ),
+            &focus,
+            Rc::new(self.items),
+            move |window, cx| close.set(false, window, cx),
+        )
+        .label(self.label)
+        .start(start)
+        .on_outside(move |window, cx| {
+            if !moved.replace(false) {
+                outside.set(false, window, cx);
+            }
+        });
+
+        if at.is_none()
+            && let Some(popup) = popup
+        {
+            return popup.content(panel).into_any_element();
+        }
+
+        let (mode, position) = match at {
+            Some(at) => (AnchoredPositionMode::Window, at),
+            None => (AnchoredPositionMode::Local, Point::default()),
+        };
+        let floating = div().absolute().top_0().left_0().child(
+            deferred(
+                anchored()
+                    .position_mode(mode)
+                    .position(position)
+                    .snap_to_window_with_margin(px(8.0))
+                    .child(animate_child(
+                        panel,
+                        (self.id.clone(), "enter"),
+                        Enter::POP,
+                        cx,
+                    )),
+            )
+            .with_priority(POPUP_PRIORITY),
+        );
+
+        match popup {
+            Some(popup) => div()
+                .relative()
+                .child(popup)
+                .child(floating)
+                .into_any_element(),
+            None => base.child(floating).into_any_element(),
+        }
     }
 }

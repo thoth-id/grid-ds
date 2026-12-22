@@ -86,3 +86,37 @@ export function placePanel(input: PlacementInput): Placement {
     y: isHorizontal ? cross : main
   }
 }
+
+export interface PointPlacementInput {
+  /** The panel with its top left corner on the point, with no shift applied. */
+  panel: PlacementBox
+  point: { x: number, y: number }
+  viewport: PlacementBox
+}
+
+// Opens after the point; when that does not fit, before it if that fits; else shifts inside the viewport.
+function getPointShift(panel: [number, number], point: number, viewport: [number, number]): [number, boolean] {
+  const size = panel[1] - panel[0]
+
+  if (panel[1] <= viewport[1] - PLACEMENT_EDGE + PLACEMENT_TOLERANCE) {
+    return [getCrossShift(panel, viewport), false]
+  }
+
+  if (point - size >= viewport[0] + PLACEMENT_EDGE - PLACEMENT_TOLERANCE) {
+    return [point - size - panel[0], true]
+  }
+
+  return [getCrossShift(panel, viewport), false]
+}
+
+/**
+ * Where a panel that opens at a point goes, like a native context menu: right and down from the point,
+ * to the left of it and above it when it does not fit, and shifted only when neither side fits.
+ */
+export function placePanelAtPoint(input: PointPlacementInput): Placement {
+  const { panel, point, viewport } = input
+  const [x] = getPointShift([panel.left, panel.right], point.x, [viewport.left, viewport.right])
+  const [y, isAbove] = getPointShift([panel.top, panel.bottom], point.y, [viewport.top, viewport.bottom])
+
+  return { side: isAbove ? 'top' : 'bottom', x, y }
+}

@@ -1,0 +1,154 @@
+<!-- @dsCard group="Actions" height=420 -->
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>
+    Menu
+  </title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 900px;
+    }
+
+    .code {
+      margin: 0;
+      font: 12px var(--gds-font-mono);
+      color: var(--gds-ink-muted);
+    }
+
+    .area {
+      display: grid;
+      width: 260px;
+      height: 120px;
+      place-items: center;
+      border: 1px dashed var(--gds-line-strong);
+      color: var(--gds-ink-muted);
+    }
+
+    .area:focus-visible {
+      outline: 2px solid var(--gds-focus);
+      outline-offset: -2px;
+      box-shadow: inset 0 0 0 3px var(--gds-bg);
+    }
+
+    .cell {
+      max-width: 100%;
+      overflow: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 8px 12px;
+      border: 1px solid var(--gds-line);
+      font: 14px var(--gds-font-sans);
+      text-align: left;
+    }
+
+    tbody tr:focus-visible {
+      outline: 2px solid var(--gds-focus);
+      outline-offset: -2px;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="root"></div>
+  <script>
+    const G = window.Grid
+    const h = React.createElement
+
+    function Demo() {
+      const s = React.useState('Pick an item, right-click the box or a row, or focus one and press Shift+F10.')
+      const last = s[0]
+      const setLast = s[1]
+      const areaMenu = React.useRef(null)
+      const rowMenu = React.useRef(null)
+
+      function item(label, extra) {
+        return Object.assign(
+          {
+            label: label,
+            onSelect: function () {
+              setLast('Ran: ' + label)
+            }
+          },
+          extra
+        )
+      }
+
+      const actions = [
+        item('Edit', { shortcut: 'Ctrl+E' }),
+        item('Duplicate', { shortcut: 'Ctrl+D' }),
+        { type: 'separator' },
+        { type: 'label', label: 'Share' },
+        item('Copy link'),
+        item('Export CSV', { disabled: true }),
+        { type: 'separator' },
+        item('Delete', { tone: 'danger' })
+      ]
+
+      return h('div', { className: 'col' },
+        h('p', { className: 'code', id: 'last', role: 'status' }, last),
+        h('div', { className: 'row' },
+          h(G.Menu, { defaultOpen: true },
+            h(G.Menu.Trigger, null, h(G.Button, null, 'Actions')),
+            h(G.Menu.Content, { items: actions })
+          ),
+          h(G.Menu, null,
+            h(G.Menu.Trigger, null, h(G.IconButton, { icon: 'more_vert', variant: 'ghost', 'aria-label': 'More actions' })),
+            h(G.Menu.Content, { items: [item('Rename', { icon: 'edit' }), item('Download', { icon: 'download' })] })
+          ),
+          h('div', Object.assign({ className: 'area', tabIndex: 0 }, G.menuContextProps(areaMenu)),
+            'Right-click here'
+          ),
+          h(G.Menu, { ref: areaMenu },
+            h(G.Menu.Content, { items: [item('Open'), item('Rename'), { type: 'separator' }, item('Delete', { tone: 'danger' })] })
+          )
+        ),
+        h('div', { className: 'cell' },
+          h('table', null,
+            h('thead', null, h('tr', null, h('th', null, 'Invoice'), h('th', null, 'Customer'), h('th', null, 'Total'))),
+            h('tbody', null,
+              [['INV-1042', 'Lia Costa', 'R$ 1.280,00'], ['INV-1043', 'Bruno Alves', 'R$ 420,50']].map(function (row) {
+                return h('tr', Object.assign({ key: row[0], tabIndex: 0 }, G.menuContextProps(rowMenu)),
+                  row.map(function (cell) {
+                    return h('td', { key: cell }, cell)
+                  })
+                )
+              })
+            )
+          )
+        ),
+        h(G.Menu, { ref: rowMenu },
+          h(G.Menu.Content, { label: 'Invoice', items: [item('Open invoice'), item('Send reminder'), item('Mark as paid')] })
+        )
+      )
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(h(Demo))
+  </script>
+</body>
+
+</html>

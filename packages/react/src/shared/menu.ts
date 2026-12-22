@@ -5,7 +5,7 @@ import { cx } from '../../../web/src/utils'
 import { Icon } from './icon'
 import { h, useEffect, useRef } from './react'
 import type { ActionTone } from './types'
-import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactElement } from 'react'
+import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, ReactElement } from 'react'
 
 export interface MenuAction {
   disabled?: boolean
@@ -31,11 +31,14 @@ export type MenuItem =
   | MenuLabel
   | MenuSeparator
 
-export interface MenuProps {
+export interface MenuPanelProps {
   autoFocus?: boolean
   className?: string
+  id?: string
   items: MenuItem[]
   label?: string
+  /** Id of the element that names the menu, when there is no `label`. */
+  labelledBy?: string
   style?: CSSProperties
   /** Receives true when the focus should go back to the trigger */
   onClose: (restoreFocus: boolean) => void
@@ -115,12 +118,18 @@ function useMenuInput(): void {
   }, [])
 }
 
-function Menu(props: MenuProps): ReactElement {
+function preventDefault(event: ReactMouseEvent): void {
+  event.preventDefault()
+}
+
+function MenuPanel(props: MenuPanelProps): ReactElement {
   const {
     autoFocus,
     className,
+    id,
     items,
     label,
+    labelledBy,
     style,
     onClose
   } = props
@@ -134,14 +143,14 @@ function Menu(props: MenuProps): ReactElement {
 
     // Like native menus, a menu opened with the mouse marks no item until an arrow key.
     if (lastInputWasPointer(rootRef.current.ownerDocument)) {
-      rootRef.current.focus()
+      rootRef.current.focus({ preventScroll: true })
 
       return
     }
 
     const first = rootRef.current.querySelector<HTMLElement>(MENU_ITEM)
 
-    first?.focus()
+    first?.focus({ preventScroll: true })
   }, [])
 
   function onKeyDown(event: ReactKeyboardEvent<HTMLDivElement>): void {
@@ -175,6 +184,7 @@ function Menu(props: MenuProps): ReactElement {
 
       case 'Escape':
         event.preventDefault()
+        event.stopPropagation()
         onClose(true)
 
         return
@@ -221,14 +231,18 @@ function Menu(props: MenuProps): ReactElement {
   return h('div', {
     ref: rootRef,
     'aria-label': label,
+    'aria-labelledby': labelledBy,
     className: cx('gds-pop gds-menu', className),
+    id,
     role: 'menu',
     style,
     tabIndex: -1,
+    // The native menu would open over the panel.
+    onContextMenu: preventDefault,
     onKeyDown
   },
     items.map((item, index) => renderMenuItem(item, index, onClose))
   )
 }
 
-export { Menu, useMenuInput }
+export { MenuPanel, useMenuInput }

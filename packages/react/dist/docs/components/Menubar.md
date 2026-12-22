@@ -20,7 +20,7 @@ export interface MenubarProps {
 }
 ```
 
-Row of menus such as File, Edit and View for desktop-style apps. It reuses the `DropdownMenu` list, so items are the same.
+Row of menus such as File, Edit and View for desktop-style apps. It reuses the `Menu` list, so items are the same.
 
 - `menus`: `{label, items, value?}`. `value` is a stable id and defaults to the index as a string. `items` take `{label, onSelect?, icon?, shortcut?, tone?, disabled?}`, `{type: 'separator'}` or `{type: 'label', label}`. A `shortcut` shows one `gds-kbd` per key: a sequence splits on spaces (`G D`), and each part on `+` (`Ctrl+Shift+Z`) or else after each leading `⌃ ⌥ ⇧ ⌘` (`⇧⌘Z`); any other text (`F2`, `Esc`) is one key. It is hidden from screen readers, so the item's name stays its label.
 - `label` names the bar. `defaultValue` is the `value` of a menu that starts open. To keep the state in your app pass `value` (a menu's `value`, or `null` for none) with `onValueChange(value)`, which runs when the user opens, switches or closes a menu.
@@ -29,4 +29,4 @@ Row of menus such as File, Edit and View for desktop-style apps. It reuses the `
 - Only the first name is in the tab order.
 
 Do: keep top-level names to one word and under seven menus.
-Don't: use it on pages; use `NavigationMenu` for site navigation or `DropdownMenu` for one list of actions.
+Don't: use it on pages; use `NavigationMenu` for site navigation or `Menu` for one list of actions.

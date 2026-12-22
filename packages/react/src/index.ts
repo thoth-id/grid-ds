@@ -58,7 +58,6 @@ export { ChatThread, ChatThreadEmpty, ChatThreadFooter } from './components/Chat
 export { CodeBlock } from './components/CodeBlock/CodeBlock'
 export { CodeEditor } from './components/CodeEditor/CodeEditor'
 export { Command, CommandDialog, CommandEmpty } from './components/Command/Command'
-export { ContextMenu } from './components/ContextMenu/ContextMenu'
 export { DataList } from './components/DataList/DataList'
 export { DayView } from './components/DayView/DayView'
 export {
@@ -71,7 +70,6 @@ export {
   DialogTrigger
 } from './components/Dialog/Dialog'
 export { DownloadButton } from './components/DownloadButton/DownloadButton'
-export { DropdownMenu } from './components/DropdownMenu/DropdownMenu'
 export {
   EmptyState,
   EmptyStateActions,
@@ -118,6 +116,7 @@ export { Knob } from './components/Knob/Knob'
 export { LineChart } from './components/LineChart/LineChart'
 export { List, ListActions, ListLeading, ListRow, ListTrailing } from './components/List/List'
 export { LogView } from './components/LogView/LogView'
+export { Menu, MenuContent, MenuTrigger, menuContextProps } from './components/Menu/Menu'
 export { Menubar } from './components/Menubar/Menubar'
 export { Meter } from './components/Meter/Meter'
 export { MonthView } from './components/MonthView/MonthView'
@@ -300,7 +299,6 @@ export type {
   CommandItem,
   CommandProps
 } from './components/Command/Command'
-export type { ContextMenuPosition, ContextMenuProps } from './components/ContextMenu/ContextMenu'
 export type { DataListItem, DataListProps } from './components/DataList/DataList'
 export type { DayViewProps } from './components/DayView/DayView'
 export type {
@@ -313,7 +311,6 @@ export type {
   DialogTriggerProps
 } from './components/Dialog/Dialog'
 export type { DownloadButtonProps } from './components/DownloadButton/DownloadButton'
-export type { DropdownMenuProps } from './components/DropdownMenu/DropdownMenu'
 export type {
   EmptyStateComponent,
   EmptyStatePartProps,
@@ -445,6 +442,15 @@ export type { KnobProps, KnobSize } from './components/Knob/Knob'
 export type { LineChartProps, LinePoint, LineSeries } from './components/LineChart/LineChart'
 export type { ListComponent, ListItem, ListPartProps, ListProps, ListRowProps } from './components/List/List'
 export type { LogEntry, LogViewFilter, LogViewProps } from './components/LogView/LogView'
+export type {
+  MenuComponent,
+  MenuContentProps,
+  MenuContextProps,
+  MenuHandle,
+  MenuOpenAt,
+  MenuProps,
+  MenuTriggerProps
+} from './components/Menu/Menu'
 export type { MenubarMenu, MenubarProps } from './components/Menubar/Menubar'
 export type { MeterProps, MeterValue } from './components/Meter/Meter'
 export type { MonthViewProps } from './components/MonthView/MonthView'

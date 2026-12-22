@@ -40,6 +40,18 @@ function overlaysKit(win) {
     return e
   }
 
+  // The button menu: `label` is the text of the trigger, the rest goes to Menu (`items` to Menu.Content).
+  function menu(props) {
+    const { items, label, ...rest } = props
+
+    return h(
+      win.Grid.Menu,
+      rest,
+      h(win.Grid.Menu.Trigger, null, h(win.Grid.Button, null, label)),
+      h(win.Grid.Menu.Content, { items: items })
+    )
+  }
+
   return {
     w: win,
     d: doc,
@@ -47,7 +59,8 @@ function overlaysKit(win) {
     G: win.Grid,
     wait: wait,
     mount: mount,
-    key: key
+    key: key,
+    menu: menu
   }
 }
 
@@ -1022,7 +1035,7 @@ window.__tests['dialogRef'] = async function () {
 }
 
 window.__tests['dropdownMenuControlled'] = async function () {
-  const k = overlaysKit(frame('DropdownMenu'))
+  const k = overlaysKit(frame('Menu'))
   const d = k.d
   const h = k.h
   const G = k.G
@@ -1036,7 +1049,7 @@ window.__tests['dropdownMenuControlled'] = async function () {
 
     setOpen = s[1]
 
-    return h(G.DropdownMenu, {
+    return k.menu({
       ref: ref,
       open: s[0],
       label: 'Actions',
@@ -1092,7 +1105,7 @@ window.__tests['dropdownMenuControlled'] = async function () {
 }
 
 window.__tests['menuPointerOpen'] = async function () {
-  const k = overlaysKit(frame('DropdownMenu'))
+  const k = overlaysKit(frame('Menu'))
   const d = k.d
   const h = k.h
   const G = k.G
@@ -1102,7 +1115,7 @@ window.__tests['menuPointerOpen'] = async function () {
     {
       id: 'mp-app'
     },
-    h(G.DropdownMenu, {
+    k.menu({
       label: 'Actions',
       items: [
         {
@@ -1149,62 +1162,95 @@ window.__tests['menuPointerOpen'] = async function () {
   return out
 }
 
-window.__tests['contextMenuKeyboard'] = async function () {
-  const k = overlaysKit(frame('ContextMenu'))
-  const d = k.d
+function menuContextHost(k, id, items, extra) {
   const h = k.h
   const G = k.G
-  const out = {}
-  const m = k.mount(h(
-    'div',
-    {
-      id: 'ck-app'
-    },
-    h(G.ContextMenu, {
-      items: [
-        {
-          label: 'Open'
-        },
-        {
-          label: 'Delete'
-        }
-      ]
-    },
-      h('button', { type: 'button', style: { margin: '20px 40px' } }, 'Row')
+
+  function Host() {
+    const ref = k.w.React.useRef(null)
+
+    return h(
+      'div',
+      Object.assign({ id: id }, G.menuContextProps(ref)),
+      extra,
+      h(G.Menu, { ref: ref }, h(G.Menu.Content, { items: items }))
     )
+  }
+
+  return h(Host)
+}
+
+function stubPlatform(win, platform) {
+  Object.defineProperty(win.navigator, 'platform', { configurable: true, value: platform })
+}
+
+function pressKey(win, el, init) {
+  const e = new win.KeyboardEvent('keydown', Object.assign({ bubbles: true, cancelable: true }, init))
+
+  el.dispatchEvent(e)
+
+  return e
+}
+
+window.__tests['contextMenuKeyboard'] = async function () {
+  const k = overlaysKit(frame('Menu'))
+  const d = k.d
+  const h = k.h
+  const out = {}
+  const m = k.mount(menuContextHost(
+    k,
+    'ck-app',
+    [{ label: 'Open' }, { label: 'Delete' }],
+    h('button', { type: 'button', style: { margin: '20px 40px' } }, 'Row')
   ))
 
   function menu() {
     return d.querySelector('#ck-app [role=menu]')
   }
 
+  function atCorner(box, rect) {
+    // Below the corner, or above it when the frame ends there. The opening animation starts 2px up and
+    // headless Chrome draws no frames, so the box can be that far off.
+    return !!box && Math.abs(box.left - rect.left) < 1 &&
+      (Math.abs(box.top - rect.bottom) <= 2.5 || Math.abs(box.bottom - rect.bottom) <= 2.5)
+  }
+
   await k.wait(100)
 
   const row = d.querySelector('#ck-app button')
+  const rowBox = row.getBoundingClientRect()
 
   row.focus()
   k.key(row, 'F10', true)
-  await k.wait()
+  await k.wait(200)
   out.shiftF10Opens = !!menu()
   out.firstItemFocused = d.activeElement?.textContent === 'Open'
-  const box = menu() && menu().getBoundingClientRect()
-  const area = d.querySelector('#ck-app .gds-context').getBoundingClientRect()
-
-  // Below the corner, or above it when the frame ends there (the menu flips with a 2px gap).
-  out.opensAtTheAreaCorner = !!box && Math.abs(box.left - area.left) < 1 &&
-    (Math.abs(box.top - area.top) < 1 || Math.abs(box.bottom - area.top) <= 2)
+  out.opensAtTheFocusedCorner = atCorner(menu().getBoundingClientRect(), rowBox)
   k.key(d.activeElement, 'Escape')
-  await k.wait()
-  row.focus()
+  await k.wait(200)
+  out.focusBackOnTheRow = d.activeElement === row
   k.key(row, 'ContextMenu')
-  await k.wait()
+  await k.wait(200)
   out.menuKeyOpens = !!menu()
   k.key(d.activeElement, 'Escape')
-  await k.wait()
+  await k.wait(200)
+
+  stubPlatform(k.w, 'Win32')
+  out.ctrlReturnIgnoredOffMac = !pressKey(k.w, row, { key: 'Enter', ctrlKey: true }).defaultPrevented
+  await k.wait(200)
+  out.ctrlReturnClosedOffMac = !menu()
+  stubPlatform(k.w, 'MacIntel')
+
+  const macKey = pressKey(k.w, row, { key: 'Enter', ctrlKey: true })
+
+  await k.wait(200)
+  out.ctrlReturnOpensOnMac = !!menu() && macKey.defaultPrevented
+  out.ctrlReturnAtTheCorner = atCorner(menu().getBoundingClientRect(), rowBox)
+  k.key(d.activeElement, 'Escape')
+  await k.wait(200)
+  out.plainReturnIgnored = !pressKey(k.w, row, { key: 'Enter' }).defaultPrevented
 
   // Chrome on macOS turns Ctrl+Return into a contextmenu event at the focused element.
-  const rowBox = row.getBoundingClientRect()
-
   row.focus()
   k.key(row, 'Enter')
   row.dispatchEvent(new MouseEvent('contextmenu', {
@@ -1213,36 +1259,448 @@ window.__tests['contextMenuKeyboard'] = async function () {
     clientX: rowBox.left,
     clientY: rowBox.bottom
   }))
-  await k.wait()
-
-  const keyBox = menu() && menu().getBoundingClientRect()
-
-  out.keyContextMenuAtTheCorner = !!keyBox && Math.abs(keyBox.left - area.left) < 1 &&
-    (Math.abs(keyBox.top - area.top) < 1 || Math.abs(keyBox.bottom - area.top) <= 2)
+  await k.wait(200)
+  out.keyContextMenuAtTheCorner = atCorner(menu() && menu().getBoundingClientRect(), rowBox)
   k.key(d.activeElement, 'Escape')
-  await k.wait()
-
-  const rightBox = row.getBoundingClientRect()
+  await k.wait(200)
 
   row.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 2 }))
   row.dispatchEvent(new MouseEvent('contextmenu', {
     bubbles: true,
     cancelable: true,
-    clientX: rightBox.right,
-    clientY: rightBox.top
+    clientX: rowBox.right,
+    clientY: rowBox.top
   }))
-  await k.wait()
+  await k.wait(200)
 
   const mouseBox = menu() && menu().getBoundingClientRect()
 
-  out.rightClickAtThePointer = !!mouseBox && Math.abs(mouseBox.left - rightBox.right) < 1
+  out.rightClickAtThePointer = !!mouseBox && Math.abs(mouseBox.left - rowBox.right) < 1
+  out.rightClickFocusesTheMenu = !!menu() && d.activeElement === menu()
+
+  const second = new MouseEvent('contextmenu', {
+    bubbles: true,
+    cancelable: true,
+    clientX: rowBox.left + 10,
+    clientY: rowBox.top
+  })
+
+  row.dispatchEvent(second)
+  await k.wait(200)
+
+  const movedBox = menu().getBoundingClientRect()
+
+  out.secondRightClickMovesIt = d.querySelectorAll('#ck-app [role=menu]').length === 1 &&
+    Math.abs(movedBox.left - (rowBox.left + 10)) < 1
+
+  const inside = new MouseEvent('contextmenu', { bubbles: true, cancelable: true })
+
+  menu().querySelector('[role=menuitem]').dispatchEvent(inside)
+  await k.wait(200)
+  out.eventsFromTheMenuAreIgnored = inside.defaultPrevented && !!menu() && d.querySelectorAll('#ck-app [role=menu]').length === 1
+  stubPlatform(k.w, 'MacIntel')
+  m.unmount()
+
+  return out
+}
+
+window.__tests['menuEditableText'] = async function () {
+  const k = overlaysKit(frame('Menu'))
+  const d = k.d
+  const h = k.h
+  const out = {}
+  const m = k.mount(menuContextHost(
+    k,
+    'me-app',
+    [{ label: 'Open' }],
+    [
+      h('input', { key: 'i', id: 'me-input', 'aria-label': 'Name' }),
+      h('textarea', { key: 't', id: 'me-text', 'aria-label': 'Notes' }),
+      h('div', { key: 'c', id: 'me-edit', contentEditable: true, suppressContentEditableWarning: true }, 'edit'),
+      h('input', { key: 'k', id: 'me-check', type: 'checkbox', 'aria-label': 'Check' }),
+      h('button', { key: 'b', id: 'me-btn', type: 'button' }, 'Row')
+    ]
+  ))
+
+  function menu() {
+    return d.querySelector('#me-app [role=menu]')
+  }
+
+  function right(el) {
+    const e = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 10, clientY: 10 })
+
+    el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 2 }))
+    el.dispatchEvent(e)
+
+    return e
+  }
+
+  await k.wait(100)
+
+  const ids = ['me-input', 'me-text', 'me-edit']
+
+  for (let i = 0; i < ids.length; i++) {
+    const el = d.getElementById(ids[i])
+    const click = right(el)
+
+    el.focus()
+
+    const key = pressKey(k.w, el, { key: 'F10', shiftKey: true, bubbles: true })
+
+    await k.wait(200)
+    out[ids[i] + '_native'] = !click.defaultPrevented && !key.defaultPrevented && !menu()
+  }
+
+  const check = right(d.getElementById('me-check'))
+
+  await k.wait(200)
+  out.checkboxGetsTheMenu = check.defaultPrevented && !!menu()
+  m.unmount()
+
+  return out
+}
+
+window.__tests['menuAtPoint'] = async function () {
+  const k = overlaysKit(frame('Menu'))
+  const d = k.d
+  const h = k.h
+  const G = k.G
+  const w = k.w
+  const out = {}
+  const ref = w.React.createRef()
+  const m = k.mount(h(
+    'div',
+    { id: 'mpt-app' },
+    h('button', { id: 'mpt-return', type: 'button' }, 'Return'),
+    h(G.Menu, { ref: ref }, h(G.Menu.Content, { items: [{ label: 'One' }, { label: 'Two' }] }))
+  ))
+
+  function menu() {
+    return d.querySelector('#mpt-app [role=menu]')
+  }
+
+  await k.wait(100)
+  ref.current.open({ x: 40, y: 30 })
+  await k.wait(200)
+
+  let box = menu().getBoundingClientRect()
+
+  out.opensAtThePoint = Math.abs(box.left - 40) < 1 && Math.abs(box.top - 30) <= 2.5
+  out.isFixed = w.getComputedStyle(menu()).position === 'fixed'
+  out.userOpenTakesTheFocus = menu().contains(d.activeElement)
+  ref.current.close()
+  await k.wait(200)
+  out.closes = !menu()
+
+  const width = w.innerWidth
+  const height = w.innerHeight
+
+  ref.current.open({ x: width - 5, y: height - 5 })
+  await k.wait(200)
+  box = menu().getBoundingClientRect()
+  out.insideTheWindowAtTheCorner = box.left >= 0 && box.top >= 0 && box.right <= width && box.bottom <= height
+  out.flipsAbovePoint = box.bottom <= height - 5 + 1
+  ref.current.close()
+  await k.wait(200)
+
+  ref.current.open({ x: width - 5, y: 30 })
+  await k.wait(200)
+  box = menu().getBoundingClientRect()
+  out.rightEdgeOpensLeftOfThePoint = Math.abs(box.right - (width - 5)) < 1 && Math.abs(box.top - 30) <= 2.5
+  ref.current.close()
+  await k.wait(200)
+
+  ref.current.open({ x: 40, y: height - 5 })
+  await k.wait(200)
+  box = menu().getBoundingClientRect()
+  out.bottomEdgeOpensAboveThePoint = Math.abs(box.bottom - (height - 5)) <= 2.5 && Math.abs(box.left - 40) < 1
+  ref.current.close()
+  await k.wait(200)
+
+  ref.current.open({ x: width - 5, y: 30 })
+  await k.wait(200)
+  ref.current.open({ x: 40, y: 30 })
+  await k.wait(200)
+  box = menu().getBoundingClientRect()
+  out.reopenWhileOpenMoves = Math.abs(box.left - 40) < 1 && Math.abs(box.top - 30) <= 2.5
+  ref.current.close()
+  await k.wait(200)
+
+  ref.current.open({ x: -50, y: 10 })
+  await k.wait(200)
+  box = menu().getBoundingClientRect()
+  out.insideTheWindowBeforeTheOrigin = box.left >= 0
+  ref.current.close()
+  await k.wait(200)
+
+  const back = d.getElementById('mpt-return')
+
+  back.focus()
+  ref.current.open({ x: 60, y: 60, returnTo: back })
+  await k.wait(200)
+  d.getElementById('mpt-return').blur()
+  menu().focus()
+  k.key(menu(), 'Escape')
+  await k.wait(200)
+  out.focusReturnsToReturnTo = d.activeElement === back
+  ref.current.open({ x: 60, y: 60, returnTo: back })
+  await k.wait(200)
+  menu().querySelector('[role=menuitem]').click()
+  await k.wait(200)
+  out.choosingReturnsToReturnTo = !menu() && d.activeElement === back
+  ref.current.open({ x: 60, y: 60 })
+  await k.wait(200)
+  k.key(menu(), 'Escape')
+  await k.wait(200)
+  out.noReturnToLeavesFocus = !menu()
+  m.unmount()
+
+  return out
+}
+
+window.__tests['menuInScrollingCell'] = async function () {
+  const k = overlaysKit(frame('Menu'))
+  const d = k.d
+  const h = k.h
+  const G = k.G
+  const out = {}
+  const items = [{ label: 'One' }, { label: 'Two' }, { label: 'Three' }, { label: 'Four' }]
+
+  function Host() {
+    const ref = k.w.React.useRef(null)
+
+    return h(
+      'div',
+      null,
+      h(
+        'table',
+        null,
+        h(
+          'tbody',
+          null,
+          h(
+            'tr',
+            null,
+            h(
+              'td',
+              Object.assign({ id: 'msc-cell', tabIndex: 0, style: { overflow: 'auto', width: 60, height: 24 } }, G.menuContextProps(ref)),
+              'Cell'
+            )
+          )
+        )
+      ),
+      h(G.Menu, { ref: ref }, h(G.Menu.Content, { items: items }))
+    )
+  }
+
+  const m = k.mount(h('div', { id: 'msc-app' }, h(Host)))
+
+  await k.wait(100)
+
+  const cell = d.getElementById('msc-cell')
+  const cellBox = cell.getBoundingClientRect()
+
+  cell.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 2 }))
+  cell.dispatchEvent(new MouseEvent('contextmenu', {
+    bubbles: true,
+    cancelable: true,
+    clientX: cellBox.left + 5,
+    clientY: cellBox.top + 5
+  }))
+  await k.wait(200)
+
+  const menu = d.querySelector('#msc-app [role=menu]')
+  const box = menu.getBoundingClientRect()
+  const cx = box.left + box.width / 2
+  const cy = box.bottom - 4
+
+  out.opens = !!menu
+  out.notClippedByTheCell = box.height > cellBox.height + 20 && (box.top < cellBox.top || box.bottom > cellBox.bottom) && d.elementFromPoint(cx, cy)?.closest('[role=menu]') === menu
+  out.atThePointer = Math.abs(box.left - (cellBox.left + 5)) < 1
+  m.unmount()
+
+  return out
+}
+
+window.__tests['menuInDialog'] = async function () {
+  const k = overlaysKit(frame('Menu'))
+  const d = k.d
+  const h = k.h
+  const G = k.G
+  const out = {}
+  const items = [{ label: 'One' }, { label: 'Two' }]
+
+  function Host() {
+    const ref = k.w.React.useRef(null)
+
+    return h(
+      G.Dialog,
+      { defaultOpen: true },
+      h(G.Dialog.Header, null, h(G.Dialog.Title, null, 'Rows')),
+      h(
+        G.Dialog.Content,
+        null,
+        h('div', Object.assign({ id: 'mid-row', tabIndex: 0 }, G.menuContextProps(ref)), 'Row'),
+        h(G.Menu, { ref: ref }, h(G.Menu.Content, { items: items }))
+      )
+    )
+  }
+
+  const m = k.mount(h('div', { id: 'mid-app' }, h(Host)))
+
+  await k.wait(20)
+
+  // The first run opens while the dialog still animates in (headless Chrome draws no frames, so it
+  // never settles). Esc must close only the menu, so the second run needs the dialog to be there.
+  for (let i = 0; i < 2; i++) {
+    const row = d.getElementById('mid-row')
+    const rowBox = row.getBoundingClientRect()
+
+    row.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 2 }))
+    row.dispatchEvent(new MouseEvent('contextmenu', {
+      bubbles: true,
+      cancelable: true,
+      clientX: rowBox.left + 12,
+      clientY: rowBox.top + 8
+    }))
+    await k.wait(200)
+
+    const menu = d.querySelector('[role=menu]')
+    const box = menu.getBoundingClientRect()
+
+    out['opens' + i] = !!menu
+    out['atThePointer' + i] = Math.abs(box.left - (rowBox.left + 12)) < 1 && Math.abs(box.top - (rowBox.top + 8)) <= 2.5
+    out['onTop' + i] = d.elementFromPoint(box.left + 6, box.top + 6)?.closest('[role=menu]') === menu
+    out['dialogStaysOpen' + i] = !!d.querySelector('[role=dialog]')
+    k.key(menu, 'Escape')
+    await k.wait(150)
+    out['closesOnlyTheMenu' + i] = !d.querySelector('[role=menu]') && !!d.querySelector('[role=dialog]')
+  }
+
+  m.unmount()
+
+  return out
+}
+
+window.__tests['menuTrigger'] = async function () {
+  const k = overlaysKit(frame('Menu'))
+  const d = k.d
+  const h = k.h
+  const G = k.G
+  const out = {}
+  let clicks = 0
+  let block = false
+  const m = k.mount(h(
+    'div',
+    { id: 'mt-app' },
+    h(
+      G.Menu,
+      null,
+      h(
+        G.Menu.Trigger,
+        null,
+        h('button', {
+          id: 'mt-btn',
+          'aria-label': 'Actions',
+          onClick(event) {
+            clicks++
+
+            if (block) {
+              event.preventDefault()
+            }
+          }
+        }, 'Actions')
+      ),
+      h(G.Menu.Content, { items: [{ label: 'Edit' }, { label: 'Share' }] })
+    )
+  ))
+
+  function menu() {
+    return d.querySelector('#mt-app [role=menu]')
+  }
+
+  await k.wait(100)
+
+  const btn = d.getElementById('mt-btn')
+
+  out.attributes = btn.getAttribute('aria-haspopup') === 'menu' && btn.getAttribute('aria-expanded') === 'false'
+  btn.click()
+  await k.wait(200)
+  out.clickOpens = !!menu() && clicks === 1
+  out.expanded = btn.getAttribute('aria-expanded') === 'true' && btn.getAttribute('aria-controls') === menu().id
+  out.nameFromTrigger = menu().getAttribute('aria-label') === 'Actions'
+  btn.click()
+  await k.wait(200)
+  out.clickToggles = !menu()
+  block = true
+  btn.click()
+  await k.wait(200)
+  out.preventDefaultKeepsItClosed = !menu() && clicks === 3
+  block = false
+
+  const keys = ['ArrowDown', 'Enter', ' ']
+
+  for (let i = 0; i < keys.length; i++) {
+    const e = pressKey(k.w, btn, { key: keys[i] })
+
+    await k.wait(200)
+    out['key' + i + 'Opens'] = !!menu() && e.defaultPrevented
+    out['key' + i + 'FocusesTheFirst'] = d.activeElement?.textContent === 'Edit'
+    k.key(d.activeElement, 'Escape')
+    await k.wait(200)
+    out['key' + i + 'ReturnsFocus'] = !menu() && d.activeElement === btn
+  }
+
+  m.unmount()
+
+  return out
+}
+
+window.__tests['menuNamedByTrigger'] = async function () {
+  const k = overlaysKit(frame('Menu'))
+  const d = k.d
+  const h = k.h
+  const G = k.G
+  const out = {}
+  const items = [{ label: 'Edit' }]
+  const m = k.mount(h(
+    'div',
+    { id: 'mn-app' },
+    h(G.Menu, null, h(G.Menu.Trigger, null, h(G.Button, null, 'Actions')), h(G.Menu.Content, { items: items })),
+    h(G.Menu, null, h(G.Menu.Trigger, null, h(G.Button, { id: 'mn-own' }, 'Own id')), h(G.Menu.Content, { items: items })),
+    h(G.Menu, null, h(G.Menu.Trigger, null, h(G.Button, null, 'Shown')), h(G.Menu.Content, { items: items, label: 'Named' }))
+  ))
+
+  await k.wait(100)
+
+  const buttons = d.querySelectorAll('#mn-app button')
+
+  function name(menu) {
+    const id = menu.getAttribute('aria-labelledby')
+
+    return id ? d.getElementById(id).textContent : menu.getAttribute('aria-label')
+  }
+
+  buttons[0].click()
+  await k.wait(200)
+  out.namedByTheTrigger = name(d.querySelector('[role=menu]')) === 'Actions'
+  buttons[0].click()
+  await k.wait(200)
+  buttons[1].click()
+  await k.wait(200)
+  out.keepsTheOwnId = buttons[1].id === 'mn-own' && d.querySelector('[role=menu]').getAttribute('aria-labelledby') === 'mn-own'
+  buttons[1].click()
+  await k.wait(200)
+  buttons[2].click()
+  await k.wait(200)
+  out.labelWins = name(d.querySelector('[role=menu]')) === 'Named' && !d.querySelector('[role=menu]').hasAttribute('aria-labelledby')
   m.unmount()
 
   return out
 }
 
 window.__tests['dropdownMenuFocusOut'] = async function () {
-  const k = overlaysKit(frame('DropdownMenu'))
+  const k = overlaysKit(frame('Menu'))
   const d = k.d
   const h = k.h
   const G = k.G
@@ -1252,7 +1710,7 @@ window.__tests['dropdownMenuFocusOut'] = async function () {
     {
       id: 'fo-app'
     },
-    h(G.DropdownMenu, {
+    k.menu({
       defaultOpen: true,
       label: 'First',
       items: [
@@ -1261,7 +1719,7 @@ window.__tests['dropdownMenuFocusOut'] = async function () {
         }
       ]
     }),
-    h(G.DropdownMenu, {
+    k.menu({
       label: 'Second',
       items: [
         {
@@ -1305,7 +1763,7 @@ window.__tests['dropdownMenuFocusOut'] = async function () {
 }
 
 window.__tests['anchorDismiss'] = async function () {
-  const k = overlaysKit(frame('DropdownMenu'))
+  const k = overlaysKit(frame('Menu'))
   const d = k.d
   const h = k.h
   const G = k.G
@@ -1345,8 +1803,8 @@ window.__tests['anchorDismiss'] = async function () {
 
   const cases = [
     {
-      name: 'DropdownMenu',
-      el: h(G.DropdownMenu, {
+      name: 'Menu',
+      el: k.menu({
         defaultOpen: true,
         label: 'A',
         items: menuItems
@@ -1357,18 +1815,16 @@ window.__tests['anchorDismiss'] = async function () {
       focus: first('.gds-btn')
     },
     {
-      name: 'ContextMenu',
-      el: h(
-        G.ContextMenu,
-        {
-          defaultPosition: {
-            x: 4,
-            y: 4
-          },
-          items: menuItems
-        },
-        h('p', null, 'area')
-      ),
+      name: 'MenuAtPoint',
+      el: h(function MenuAtPoint() {
+        const ref = k.w.React.useRef(null)
+
+        k.w.React.useEffect(() => {
+          ref.current.open({ x: 4, y: 4 })
+        }, [])
+
+        return h(G.Menu, { ref: ref }, h(G.Menu.Content, { items: menuItems }))
+      }),
       isOpen() {
         return !!q('[role=menu]')
       },
@@ -1595,7 +2051,7 @@ window.__tests['anchorDismiss'] = async function () {
 }
 
 window.__tests['anchorFocusReturn'] = async function () {
-  const k = overlaysKit(frame('DropdownMenu'))
+  const k = overlaysKit(frame('Menu'))
   const d = k.d
   const h = k.h
   const G = k.G
@@ -1607,7 +2063,7 @@ window.__tests['anchorFocusReturn'] = async function () {
 
     setOpen = s[1]
 
-    return h(G.DropdownMenu, {
+    return k.menu({
       open: s[0],
       label: 'Actions',
       items: [
@@ -1795,7 +2251,7 @@ window.__tests['anchorDialogInside'] = async function () {
 }
 
 window.__tests['menuTypeahead'] = async function () {
-  const k = overlaysKit(frame('DropdownMenu'))
+  const k = overlaysKit(frame('Menu'))
   const d = k.d
   const h = k.h
   const G = k.G
@@ -1806,7 +2262,7 @@ window.__tests['menuTypeahead'] = async function () {
     {
       id: 'ta-app'
     },
-    h(G.DropdownMenu, {
+    k.menu({
       defaultOpen: true,
       label: 'Actions',
       items: [
@@ -2080,7 +2536,7 @@ window.__tests['pickerControlledRefuse'] = async function () {
 }
 
 window.__tests['dropdownMenuRefClose'] = async function () {
-  const k = overlaysKit(frame('DropdownMenu'))
+  const k = overlaysKit(frame('Menu'))
   const d = k.d
   const h = k.h
   const G = k.G
@@ -2091,7 +2547,7 @@ window.__tests['dropdownMenuRefClose'] = async function () {
     {
       id: 'dmr-app'
     },
-    h(G.DropdownMenu, {
+    k.menu({
       ref: ref,
       label: 'Actions',
       items: [

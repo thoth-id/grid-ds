@@ -355,15 +355,22 @@ fn restore_focus(
 /// and `on_close`.
 macro_rules! open_api {
     ($field:ident) => {
-        /// Starts open. Ignored when the app passes `open` or a `handle` that is already open.
-        pub fn default_open(mut self, default_open: bool) -> Self {
-            self.$field.default_open = default_open;
-            self
-        }
+        $crate::components::open::open_state_api!($field);
 
         /// Lets the app open and close it from code.
         pub fn handle(mut self, handle: &$crate::OpenHandle) -> Self {
             self.$field.handle = Some(handle.clone());
+            self
+        }
+    };
+}
+
+/// `open_api` without `handle`, for a layer with a handle of its own.
+macro_rules! open_state_api {
+    ($field:ident) => {
+        /// Starts open. Ignored when the app passes `open` or a `handle` that is already open.
+        pub fn default_open(mut self, default_open: bool) -> Self {
+            self.$field.default_open = default_open;
             self
         }
 
@@ -387,3 +394,4 @@ macro_rules! open_api {
 }
 
 pub(crate) use open_api;
+pub(crate) use open_state_api;

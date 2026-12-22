@@ -6264,6 +6264,26 @@ function placePanel(input) {
 		y: isHorizontal ? cross : main
 	};
 }
+function getPointShift(panel, point, viewport) {
+	const size = panel[1] - panel[0];
+	if (panel[1] <= viewport[1] - PLACEMENT_EDGE + PLACEMENT_TOLERANCE) return [getCrossShift(panel, viewport), false];
+	if (point - size >= viewport[0] + PLACEMENT_EDGE - PLACEMENT_TOLERANCE) return [point - size - panel[0], true];
+	return [getCrossShift(panel, viewport), false];
+}
+/**
+* Where a panel that opens at a point goes, like a native context menu: right and down from the point,
+* to the left of it and above it when it does not fit, and shifted only when neither side fits.
+*/
+function placePanelAtPoint(input) {
+	const { panel, point, viewport } = input;
+	const [x] = getPointShift([panel.left, panel.right], point.x, [viewport.left, viewport.right]);
+	const [y, isAbove] = getPointShift([panel.top, panel.bottom], point.y, [viewport.top, viewport.bottom]);
+	return {
+		side: isAbove ? "top" : "bottom",
+		x,
+		y
+	};
+}
 // packages/react/src/shared/anchor.ts
 function useDismissal(ref, isActive, dismiss, hasFocusOut = true) {
 	useDismiss(ref, isActive, dismiss);
@@ -6271,11 +6291,11 @@ function useDismissal(ref, isActive, dismiss, hasFocusOut = true) {
 }
 const PANEL_SELECTOR = ".gds-pop, .gds-anchor-content";
 function usePlacement(getPanel, isOpen, options = {}) {
-	const { flip = true, side = "bottom" } = options;
+	const { flip = true, point, side = "bottom" } = options;
 	function place(event) {
 		const panel = getPanel();
 		const anchor = panel === null || panel === void 0 ? void 0 : panel.offsetParent;
-		if (!panel || !anchor) return;
+		if (!panel || !anchor && !point) return;
 		const doc = panel.ownerDocument;
 		const target = event === null || event === void 0 ? void 0 : event.target;
 		if (Boolean(doc.defaultView && target instanceof doc.defaultView.Node && panel.contains(target))) return;
@@ -6287,24 +6307,41 @@ function usePlacement(getPanel, isOpen, options = {}) {
 			var _animation$effect$get, _animation$effect;
 			animation.currentTime = (_animation$effect$get = (_animation$effect = animation.effect) === null || _animation$effect === void 0 ? void 0 : _animation$effect.getComputedTiming().endTime) !== null && _animation$effect$get !== void 0 ? _animation$effect$get : 0;
 		}
-		const box = panel.getBoundingClientRect();
+		const rect = panel.getBoundingClientRect();
 		animations.forEach((animation, index) => {
 			animation.currentTime = times[index];
 		});
-		const placement = placePanel({
-			anchor: anchor.getBoundingClientRect(),
+		const viewport = {
+			bottom: root.clientHeight,
+			left: 0,
+			right: root.clientWidth,
+			top: 0
+		};
+		const startX = point ? point.x - rect.left : 0;
+		const startY = point ? point.y - rect.top : 0;
+		const box = {
+			bottom: rect.bottom + startY,
+			left: rect.left + startX,
+			right: rect.right + startX,
+			top: rect.top + startY
+		};
+		const anchorBox = anchor === null || anchor === void 0 ? void 0 : anchor.getBoundingClientRect();
+		const placement = point ? placePanelAtPoint({
+			panel: box,
+			point,
+			viewport
+		}) : anchorBox && placePanel({
+			anchor: anchorBox,
 			flip,
 			panel: box,
 			side,
-			viewport: {
-				bottom: root.clientHeight,
-				left: 0,
-				right: root.clientWidth,
-				top: 0
-			}
+			viewport
 		});
+		if (!placement) return;
+		const x = startX + placement.x;
+		const y = startY + placement.y;
 		panel.dataset.side = placement.side;
-		if (placement.x !== 0 || placement.y !== 0) panel.style.translate = placement.x + "px " + placement.y + "px";
+		if (x !== 0 || y !== 0) panel.style.translate = x + "px " + y + "px";
 	}
 	const placeRef = useRef(place);
 	useIsoLayoutEffect(() => {
@@ -6321,6 +6358,12 @@ function usePlacement(getPanel, isOpen, options = {}) {
 			placeRef.current(event);
 		}
 		if (panel) observer === null || observer === void 0 || observer.observe(panel);
+		const doc = panel === null || panel === void 0 ? void 0 : panel.ownerDocument;
+		const running = panel && options.point && typeof (doc === null || doc === void 0 ? void 0 : doc.getAnimations) === "function" ? doc.getAnimations() : [];
+		for (const animation of running) {
+			const target = animation.effect && "target" in animation.effect ? animation.effect.target : null;
+			if (target instanceof Element && target !== panel && target.contains(panel)) animation.finished.then(() => placeRef.current(), () => void 0);
+		}
 		view.addEventListener("resize", onChange, { passive: true });
 		view.addEventListener("scroll", onChange, {
 			capture: true,
@@ -6331,10 +6374,14 @@ function usePlacement(getPanel, isOpen, options = {}) {
 			view.removeEventListener("resize", onChange);
 			view.removeEventListener("scroll", onChange, { capture: true });
 		};
-	}, [isOpen]);
+	}, [
+		isOpen,
+		point === null || point === void 0 ? void 0 : point.x,
+		point === null || point === void 0 ? void 0 : point.y
+	]);
 }
 function useAnchor(options) {
-	const { active = true, closeOnBlur = false, flip = true, focusOut = true, frozen = false, handle, getTrigger: getTriggerProp, panel, restoreFocus = true, side = "bottom" } = options;
+	const { active = true, closeOnBlur = false, flip = true, focusOut = true, frozen = false, handle, getTrigger: getTriggerProp, panel, point, restoreFocus = true, side = "bottom" } = options;
 	const [isOpenRaw, setOpen, resetOpen] = useOpen({
 		defaultOpen: Boolean(options.defaultOpen) && !frozen,
 		open: options.open,
@@ -6383,6 +6430,7 @@ function useAnchor(options) {
 		return (_ref = (_panel$current = panel === null || panel === void 0 ? void 0 : panel.current) !== null && _panel$current !== void 0 ? _panel$current : (_wrapRef$current = wrapRef.current) === null || _wrapRef$current === void 0 ? void 0 : _wrapRef$current.querySelector(PANEL_SELECTOR)) !== null && _ref !== void 0 ? _ref : null;
 	}, isOpen, {
 		flip,
+		point,
 		side
 	});
 	useEffect(() => {
@@ -6713,8 +6761,11 @@ function useMenuInput() {
 		trackInputKind(document);
 	}, []);
 }
-function Menu(props) {
-	const { autoFocus, className, items, label, style, onClose } = props;
+function preventDefault(event) {
+	event.preventDefault();
+}
+function MenuPanel(props) {
+	const { autoFocus, className, id, items, label, labelledBy, style, onClose } = props;
 	const rootRef = useRef(null);
 	const aheadRef = useRef({
 		at: 0,
@@ -6723,11 +6774,11 @@ function Menu(props) {
 	useEffect(() => {
 		if (!autoFocus || !rootRef.current) return;
 		if (lastInputWasPointer(rootRef.current.ownerDocument)) {
-			rootRef.current.focus();
+			rootRef.current.focus({ preventScroll: true });
 			return;
 		}
 		const first = rootRef.current.querySelector(MENU_ITEM);
-		first === null || first === void 0 || first.focus();
+		first === null || first === void 0 || first.focus({ preventScroll: true });
 	}, []);
 	function onKeyDown(event) {
 		if (!rootRef.current) return;
@@ -6752,6 +6803,7 @@ function Menu(props) {
 				break;
 			case "Escape":
 				event.preventDefault();
+				event.stopPropagation();
 				onClose(true);
 				return;
 			case "Tab":
@@ -6782,10 +6834,13 @@ function Menu(props) {
 	return h("div", {
 		ref: rootRef,
 		"aria-label": label,
+		"aria-labelledby": labelledBy,
 		className: cx("gds-pop gds-menu", className),
+		id,
 		role: "menu",
 		style,
 		tabIndex: -1,
+		onContextMenu: preventDefault,
 		onKeyDown
 	}, items.map((item, index) => renderMenuItem(item, index, onClose)));
 }
@@ -9669,72 +9724,6 @@ function CommandDialogField(props, ref) {
 }
 const CommandDialog = React.forwardRef(CommandDialogField);
 const CommandExport = Object.assign(Command, { Empty: CommandEmpty });
-// packages/react/src/components/ContextMenu/ContextMenu.ts
-function ContextMenu(props) {
-	var _position$isUser;
-	const { children, className, defaultPosition, items, label } = props;
-	const [position, setPosition] = useState(defaultPosition || null);
-	const anchorRef = useRef(null);
-	const areaRef = useRef(null);
-	useMenuInput();
-	function onClose() {
-		setPosition(null);
-	}
-	useDismissal(anchorRef, position !== null, onClose);
-	usePlacement(() => {
-		var _anchorRef$current$qu, _anchorRef$current;
-		return (_anchorRef$current$qu = (_anchorRef$current = anchorRef.current) === null || _anchorRef$current === void 0 ? void 0 : _anchorRef$current.querySelector(".gds-menu")) !== null && _anchorRef$current$qu !== void 0 ? _anchorRef$current$qu : null;
-	}, position !== null);
-	function onContextMenu(event) {
-		event.preventDefault();
-		if (!areaRef.current) return;
-		if (!lastInputWasPointer(areaRef.current.ownerDocument)) {
-			setPosition({
-				isUser: true,
-				x: 0,
-				y: 0
-			});
-			return;
-		}
-		const rect = areaRef.current.getBoundingClientRect();
-		setPosition({
-			isUser: true,
-			x: event.clientX - rect.left,
-			y: event.clientY - rect.top
-		});
-	}
-	function onKeyDown(event) {
-		if (event.key !== "ContextMenu" && !(event.key === "F10" && event.shiftKey)) return;
-		event.preventDefault();
-		setPosition({
-			isUser: true,
-			x: 0,
-			y: 0
-		});
-	}
-	return h("div", {
-		ref: areaRef,
-		className: cx("gds-context", className),
-		onContextMenu,
-		onKeyDown
-	}, children, position && h("div", {
-		ref: anchorRef,
-		className: "gds-context-anchor",
-		style: {
-			left: position.x,
-			top: position.y
-		}
-	}, h(Menu, {
-		autoFocus: (_position$isUser = position.isUser) !== null && _position$isUser !== void 0 ? _position$isUser : false,
-		items,
-		label,
-		style: {
-			left: 0,
-			top: 0
-		},
-		onClose
-	})));
-}
 // packages/react/src/components/DataList/DataList.ts
 function renderDataListItem(item, index) {
 	const { label, value } = item;
@@ -9925,54 +9914,6 @@ function DownloadButton(props) {
 		className: "gds-sr"
 	}, status === "done" ? t("download.done") : ""));
 }
-// packages/react/src/components/DropdownMenu/DropdownMenu.ts
-const DROPDOWN_MENU_OPEN_KEYS = [
-	"ArrowDown",
-	"Enter",
-	" "
-];
-function DropdownMenuField(props, ref) {
-	const { align, "aria-label": ariaLabel, defaultOpen, icon, items, label, open, size: sizeProp, tone, variant: variantProp, onClose: onCloseProp, onOpen } = props;
-	const size = sizeProp || "md";
-	const variant = variantProp || "secondary";
-	useMenuInput();
-	const anchor = useAnchor({
-		defaultOpen,
-		handle: ref,
-		open,
-		onClose: onCloseProp,
-		onOpen
-	});
-	const isOpen = anchor.open;
-	function onKeyDown(event) {
-		const isOpenKey = DROPDOWN_MENU_OPEN_KEYS.includes(event.key);
-		if (!isOpen && isOpenKey) {
-			event.preventDefault();
-			anchor.show();
-		}
-	}
-	return h("div", {
-		...anchor.props,
-		ref: anchor.wrap,
-		className: "gds-pop-wrap gds-inline"
-	}, h("button", {
-		ref: anchor.trigger,
-		"aria-expanded": isOpen,
-		"aria-haspopup": "menu",
-		"aria-label": label ? void 0 : ariaLabel,
-		className: cx("gds-btn", `gds-btn--${variant}`, `gds-btn--${size}`, tone === "danger" && "gds-btn--danger", !label && "gds-btn--icon"),
-		type: "button",
-		onClick: anchor.toggle,
-		onKeyDown
-	}, icon && h(Icon, { name: icon }), label, label && h(Icon, { name: "caret" })), isOpen && h(Menu, {
-		autoFocus: anchor.user.current,
-		className: align === "end" ? "is-end" : "",
-		items,
-		label: label || ariaLabel,
-		onClose: anchor.close
-	}));
-}
-const DropdownMenu = React.forwardRef(DropdownMenuField);
 // packages/react/src/components/EmptyState/EmptyState.ts
 function EmptyStateTitle(props) {
 	const { children } = props;
@@ -15584,6 +15525,208 @@ function LogView(props) {
 		onClick: onGoToEnd
 	}, h(Icon, { name: "arrow_downward" }), t("logView.newEntries", { n: unseen }))));
 }
+// packages/web/src/menu.ts
+const NON_TEXT_INPUT = [
+	"button",
+	"checkbox",
+	"color",
+	"file",
+	"image",
+	"radio",
+	"range",
+	"reset",
+	"submit"
+];
+/** Whether the element takes text, where the browser keeps its own context menu (copy, paste, spelling). */
+function isEditableText(target) {
+	if (!(target instanceof Element)) return false;
+	const field = target.closest("input, textarea");
+	if (field instanceof HTMLInputElement) return !NON_TEXT_INPUT.includes(field.type);
+	if (field) return true;
+	return target instanceof HTMLElement && target.isContentEditable;
+}
+/** Whether the keys ask for a context menu: Shift+F10, the ContextMenu key, or Ctrl+Return on macOS. */
+function isContextMenuKey(input) {
+	if (input.altKey || input.metaKey) return false;
+	if (input.key === "ContextMenu") return true;
+	if (input.key === "F10") return input.shiftKey && !input.ctrlKey;
+	return input.key === "Enter" && input.ctrlKey && !input.shiftKey && isMac();
+}
+function getFocusedCorner(area) {
+	const active = area.ownerDocument.activeElement;
+	const isInside = active instanceof HTMLElement && area.contains(active);
+	const rect = (isInside ? active : area).getBoundingClientRect();
+	return {
+		returnTo: isInside ? active : null,
+		x: rect.left,
+		y: rect.bottom
+	};
+}
+function getReturnTo(doc) {
+	const active = doc.activeElement;
+	return active instanceof HTMLElement && active !== doc.body ? active : null;
+}
+/**
+* Where a key press opens the menu of `area`, or null when the key is not one, the press comes from
+* the open menu, or it is in editable text.
+*/
+function getMenuKeyTarget(input, target, area) {
+	const isMenu = target instanceof Element && target.closest(".gds-menu");
+	if (!isContextMenuKey(input) || isMenu || isEditableText(target)) return null;
+	return getFocusedCorner(area);
+}
+/**
+* Where a `contextmenu` event opens the menu of `area`, or null for events from the open menu and from
+* editable text. An event that follows a key (Ctrl+Return on macOS, the Menu key on Windows) opens at the
+* focused element like the keys do; a pointer opens at the pointer.
+*/
+function getMenuPointerTarget(input, target, area) {
+	if (target instanceof Element && target.closest(".gds-menu") || isEditableText(target)) return null;
+	const doc = area.ownerDocument;
+	if (!lastInputWasPointer(doc)) return getFocusedCorner(area);
+	return {
+		returnTo: getReturnTo(doc),
+		x: input.clientX,
+		y: input.clientY
+	};
+}
+// packages/react/src/components/Menu/Menu.ts
+const MENU_OPEN_KEYS = [
+	"ArrowDown",
+	"Enter",
+	" "
+];
+const MenuTrigger = createOverlayTrigger("MenuTrigger");
+function MenuContent() {
+	return null;
+}
+function MenuField(props, ref) {
+	var _contentPart$props$la, _contentPart$props$la2, _source$props$id;
+	const { align, children, className, defaultOpen, open, onClose, onOpen } = props;
+	const autoId = useId();
+	const triggerId = useId();
+	const [point, setPoint] = useState(null);
+	const returnToRef = useRef(null);
+	const triggerPart = findPart(children, MenuTrigger);
+	const contentPart = findPart(children, MenuContent);
+	const anchor = useAnchor({
+		defaultOpen,
+		getTrigger,
+		open,
+		point,
+		onClose,
+		onOpen
+	});
+	const isOpen = anchor.open;
+	const child = triggerPart === null || triggerPart === void 0 ? void 0 : triggerPart.props.children;
+	const source = React.isValidElement(child) ? child : void 0;
+	const hasName = Boolean((_contentPart$props$la = contentPart === null || contentPart === void 0 ? void 0 : contentPart.props.label) !== null && _contentPart$props$la !== void 0 ? _contentPart$props$la : source === null || source === void 0 ? void 0 : source.props["aria-label"]);
+	const latestRef = useRef({
+		close: anchor.hide,
+		open: openAt
+	});
+	useMenuInput();
+	warnLooseParts("Menu", children, [MenuTrigger, MenuContent], [MenuTrigger, MenuContent]);
+	if (!contentPart) warnOnce("Menu:content", "Menu has no content. Put the items in Menu.Content.");
+	useIsoLayoutEffect(() => {
+		latestRef.current = {
+			close: anchor.hide,
+			open: openAt
+		};
+	});
+	React.useImperativeHandle(ref, () => ({
+		close: () => latestRef.current.close(),
+		open: (at) => latestRef.current.open(at)
+	}), []);
+	useEffect(() => {
+		if (!isOpen) returnToRef.current = null;
+	}, [isOpen]);
+	function getTrigger() {
+		var _anchor$wrap$current;
+		const returnTo = returnToRef.current;
+		if (returnTo === null || returnTo === void 0 ? void 0 : returnTo.isConnected) return returnTo;
+		const first = triggerPart ? (_anchor$wrap$current = anchor.wrap.current) === null || _anchor$wrap$current === void 0 ? void 0 : _anchor$wrap$current.firstElementChild : null;
+		return first instanceof HTMLElement ? first : null;
+	}
+	function openAt(at) {
+		var _at$returnTo;
+		returnToRef.current = (_at$returnTo = at === null || at === void 0 ? void 0 : at.returnTo) !== null && _at$returnTo !== void 0 ? _at$returnTo : null;
+		setPoint(at ? {
+			x: at.x,
+			y: at.y
+		} : null);
+		anchor.show();
+	}
+	function onTriggerClick() {
+		returnToRef.current = null;
+		setPoint(null);
+		anchor.toggle();
+	}
+	function getTriggerAttributes(element) {
+		var _element$props$id;
+		function onKeyDown(event) {
+			var _element$props$onKeyD, _element$props;
+			(_element$props$onKeyD = (_element$props = element.props).onKeyDown) === null || _element$props$onKeyD === void 0 || _element$props$onKeyD.call(_element$props, event);
+			if (event.defaultPrevented || isOpen || !MENU_OPEN_KEYS.includes(event.key)) return;
+			event.preventDefault();
+			openAt();
+		}
+		return {
+			"aria-controls": autoId,
+			"aria-expanded": isOpen,
+			"aria-haspopup": "menu",
+			id: (_element$props$id = element.props.id) !== null && _element$props$id !== void 0 ? _element$props$id : triggerId,
+			onClick: overlayChain(element, onTriggerClick),
+			onKeyDown
+		};
+	}
+	return h("div", {
+		...anchor.props,
+		ref: anchor.wrap,
+		className: cx(source ? "gds-pop-wrap gds-inline" : "gds-menu-root", className)
+	}, source && React.cloneElement(source, getTriggerAttributes(source)), isOpen && contentPart && h(MenuPanel, {
+		key: point ? point.x + "," + point.y : "trigger",
+		autoFocus: anchor.user.current,
+		className: cx(point && "gds-menu--point", !point && align === "end" && "is-end"),
+		id: autoId,
+		items: contentPart.props.items,
+		label: (_contentPart$props$la2 = contentPart.props.label) !== null && _contentPart$props$la2 !== void 0 ? _contentPart$props$la2 : source === null || source === void 0 ? void 0 : source.props["aria-label"],
+		labelledBy: source && !hasName ? (_source$props$id = source.props.id) !== null && _source$props$id !== void 0 ? _source$props$id : triggerId : void 0,
+		style: point ? {
+			left: point.x,
+			top: point.y
+		} : void 0,
+		onClose: anchor.close
+	}));
+}
+const MenuBase = React.forwardRef(MenuField);
+const Menu = Object.assign(MenuBase, {
+	Content: MenuContent,
+	Trigger: MenuTrigger
+});
+/**
+* Props for any element that has a context menu: a right-click opens the `Menu` of `ref` at the pointer;
+* Shift+F10, the Menu key and Ctrl+Return on macOS open it at the bottom left corner of the focused element.
+* Editable text keeps the native menu, and the focus goes back to where it was when the menu closes.
+*/
+function menuContextProps(ref) {
+	function onContextMenu(event) {
+		const at = event.defaultPrevented ? null : getMenuPointerTarget(event, event.target, event.currentTarget);
+		if (!at || !ref.current) return;
+		event.preventDefault();
+		ref.current.open(at);
+	}
+	function onKeyDown(event) {
+		const at = event.defaultPrevented ? null : getMenuKeyTarget(event, event.target, event.currentTarget);
+		if (!at || !ref.current) return;
+		event.preventDefault();
+		ref.current.open(at);
+	}
+	return {
+		onContextMenu,
+		onKeyDown
+	};
+}
 // packages/react/src/components/Menubar/Menubar.ts
 const MENUBAR_ITEMS = "[role=\"menu\"] [role=\"menuitem\"]:not([aria-disabled=\"true\"])";
 const MENUBAR_NAV_KEYS = [
@@ -15704,7 +15847,7 @@ function Menubar(props) {
 			onFocus,
 			onKeyDown: onTriggerKeyDown,
 			onPointerEnter
-		}, menu.label), isOpen && h(Menu, {
+		}, menu.label), isOpen && h(MenuPanel, {
 			autoFocus: isKeyboardRef.current,
 			className: "gds-menubar-pop",
 			items: menu.items,
@@ -20500,4 +20643,4 @@ function XYPad(props) {
 		}
 	})), shouldShowValue && h("div", { className: "gds-xy-vals" }, h("output", null, h("span", null, nameX), textX), h("output", null, h("span", null, nameY), textY)));
 }
-export { Accordion, ActionSheet, BottomSheetTrigger as ActionSheetTrigger, BottomSheetTrigger, Agenda, AlertExport as Alert, AlertActions, AlertContent, AlertDialog, DialogTrigger as AlertDialogTrigger, DialogTrigger, DialogTrigger as KeyboardShortcutsTrigger, DialogTrigger as SheetTrigger, AlertTitle, Anchor, AnchorContent, AnchorTrigger, AnchorTrigger as PopoverTrigger, AppBar, AppShellExport as AppShell, AppShellActions, AppShellAside, AppShellContent, AppShellFooter, AppShellHeader, AppShellSearch, AppShellTabBar, Avatar, Badge, BannerExport as Banner, BannerActions, BannerContent, BannerTitle, BarChart, BottomSheet, BottomSheetContent, BottomSheetFooter, BottomSheetHeader, BottomSheetTitle, Breadcrumb, Button, CalendarBox as Calendar, CardExport as Card, CardActions, CardContent, CardDescription, CardFooter, CardGrid, CardHeader, CardTitle, Carousel, ChannelStrip, ChatComposerExport as ChatComposer, ChatMessageExport as ChatMessage, ChatThreadExport as ChatThread, ChatThreadEmpty, ChatThreadFooter, CodeBlock, CodeEditor, CommandExport as Command, CommandDialog, CommandEmpty, ContextMenu, DataList, DayView, Dialog, DialogContent, DialogContent as SheetContent, DialogDescription, DialogDescription as SheetDescription, DialogFooter, DialogFooter as SheetFooter, DialogHeader, DialogHeader as SheetHeader, DialogTitle, DialogTitle as SheetTitle, DownloadButton, DropdownMenu, EmptyStateExport as EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateTitle, Fader, FlowGraph, FormExport as Form, GridProvider, Group, HoldButton, HoverCard, HoverCardContent, HoverCardTrigger, Icon, IconButton, Input, InputCheckbox, InputChoice, InputColor, InputCombobox, InputComboboxEmpty, InputDate, InputDateRange, InputEmail, InputFile, InputMask, InputMultiSelect, InputMultiSelectEmpty, InputNumber, InputOTP, InputPassword, InputPhoto, InputRadio, InputSearch, InputSelect, InputSlider, InputSwitch, InputTel, InputTextArea, InputTime, InputUrl, InstallPrompt, Kanban, KeyboardShortcuts, Knob, LineChart, ListExport as List, ListActions, ListLeading, ListRow, ListTrailing, LogView, Menubar, Meter, MonthView, NavigationMenu, NotificationBell, NotificationCenter, NotificationPrompt, Pad, PadGrid, PageHeaderExport as PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderTitle, Pagination, PixPayment, Popover, PopoverContent, Progress, Prose, QrCode, Resizable, ResizablePanel, ScheduleToolbar, SegmentedControl, SendMatrix, Separator, Sheet, SidebarExport as Sidebar, SidebarFooter, SidebarHeader, Skeleton, Sortable, Sparkline, Spectrum, Spinner, Stat, Stepper, TabBar, TableExport as Table, TableEmpty, TableToolbar, Tabs, TilePicker, Timeline, Toaster, Toggle, ToggleGroup, Toolbar, Tooltip, Transport, Tree, Waveform, WeekView, XYPad, codeDiff, codeIndent, codeNewline, codeOutdent, createForm, defineMasks, defineShortcuts, gridFmt as fmt, formatCep, formatCnpj, formatCpf, formatPhone, formatShortcut, iconNames, isCnpj, isCpf, pixCrc16, pixPayload, pwa, gridStrings as strings, toast, useField, useForm, useShortcuts };
+export { Accordion, ActionSheet, BottomSheetTrigger as ActionSheetTrigger, BottomSheetTrigger, Agenda, AlertExport as Alert, AlertActions, AlertContent, AlertDialog, DialogTrigger as AlertDialogTrigger, DialogTrigger, DialogTrigger as KeyboardShortcutsTrigger, DialogTrigger as SheetTrigger, AlertTitle, Anchor, AnchorContent, AnchorTrigger, AnchorTrigger as PopoverTrigger, AppBar, AppShellExport as AppShell, AppShellActions, AppShellAside, AppShellContent, AppShellFooter, AppShellHeader, AppShellSearch, AppShellTabBar, Avatar, Badge, BannerExport as Banner, BannerActions, BannerContent, BannerTitle, BarChart, BottomSheet, BottomSheetContent, BottomSheetFooter, BottomSheetHeader, BottomSheetTitle, Breadcrumb, Button, CalendarBox as Calendar, CardExport as Card, CardActions, CardContent, CardDescription, CardFooter, CardGrid, CardHeader, CardTitle, Carousel, ChannelStrip, ChatComposerExport as ChatComposer, ChatMessageExport as ChatMessage, ChatThreadExport as ChatThread, ChatThreadEmpty, ChatThreadFooter, CodeBlock, CodeEditor, CommandExport as Command, CommandDialog, CommandEmpty, DataList, DayView, Dialog, DialogContent, DialogContent as SheetContent, DialogDescription, DialogDescription as SheetDescription, DialogFooter, DialogFooter as SheetFooter, DialogHeader, DialogHeader as SheetHeader, DialogTitle, DialogTitle as SheetTitle, DownloadButton, EmptyStateExport as EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateTitle, Fader, FlowGraph, FormExport as Form, GridProvider, Group, HoldButton, HoverCard, HoverCardContent, HoverCardTrigger, Icon, IconButton, Input, InputCheckbox, InputChoice, InputColor, InputCombobox, InputComboboxEmpty, InputDate, InputDateRange, InputEmail, InputFile, InputMask, InputMultiSelect, InputMultiSelectEmpty, InputNumber, InputOTP, InputPassword, InputPhoto, InputRadio, InputSearch, InputSelect, InputSlider, InputSwitch, InputTel, InputTextArea, InputTime, InputUrl, InstallPrompt, Kanban, KeyboardShortcuts, Knob, LineChart, ListExport as List, ListActions, ListLeading, ListRow, ListTrailing, LogView, Menu, MenuContent, MenuTrigger, Menubar, Meter, MonthView, NavigationMenu, NotificationBell, NotificationCenter, NotificationPrompt, Pad, PadGrid, PageHeaderExport as PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderTitle, Pagination, PixPayment, Popover, PopoverContent, Progress, Prose, QrCode, Resizable, ResizablePanel, ScheduleToolbar, SegmentedControl, SendMatrix, Separator, Sheet, SidebarExport as Sidebar, SidebarFooter, SidebarHeader, Skeleton, Sortable, Sparkline, Spectrum, Spinner, Stat, Stepper, TabBar, TableExport as Table, TableEmpty, TableToolbar, Tabs, TilePicker, Timeline, Toaster, Toggle, ToggleGroup, Toolbar, Tooltip, Transport, Tree, Waveform, WeekView, XYPad, codeDiff, codeIndent, codeNewline, codeOutdent, createForm, defineMasks, defineShortcuts, gridFmt as fmt, formatCep, formatCnpj, formatCpf, formatPhone, formatShortcut, iconNames, isCnpj, isCpf, menuContextProps, pixCrc16, pixPayload, pwa, gridStrings as strings, toast, useField, useForm, useShortcuts };

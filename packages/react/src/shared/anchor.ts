@@ -1,5 +1,5 @@
 import { OVERLAY_FOCUSABLE } from '../../../web/src/focus'
-import { placePanel } from '../../../web/src/placement'
+import { placePanel, placePanelAtPoint } from '../../../web/src/placement'
 import type { PlacementSide } from '../../../web/src/placement'
 import { useDismiss, useDismissOnFocusOut, useFocusWithin, useIsoLayoutEffect, useOpen, useOpenHandle } from './hooks'
 import type { OpenOptions } from './hooks'
@@ -26,6 +26,8 @@ export interface AnchorOptions extends OpenOptions {
   panel?: { current: HTMLElement | null }
   /** The focus goes back to the trigger on close when it was inside. False for a layer that opens on hover. */
   restoreFocus?: boolean
+  /** The panel is `position: fixed` and opens at this point of the viewport instead of at the trigger. */
+  point?: PlacementPoint | null
   /** The side CSS puts the panel on. Defaults to `bottom`. */
   side?: PlacementSide
 }
@@ -65,9 +67,16 @@ function useDismissal(
 
 const PANEL_SELECTOR = '.gds-pop, .gds-anchor-content'
 
+export interface PlacementPoint {
+  x: number
+  y: number
+}
+
 export interface PlacementOptions {
   /** Defaults to true. */
   flip?: boolean
+  /** A `position: fixed` panel that opens at this viewport point: the point is its anchor. */
+  point?: PlacementPoint | null
   /** The side CSS puts the panel on. Defaults to `bottom`. */
   side?: PlacementSide
 }
@@ -75,15 +84,16 @@ export interface PlacementOptions {
 // Keeps a panel that CSS positioned (absolute, inside its offset parent) in the viewport: it flips
 // to the opposite side and shifts along the other axis. It measures before paint, on every render
 // while open (the content may have changed) and on resize and scroll, and leaves a panel that fits
-// where CSS put it. `data-side` tells the side it ended on.
+// where CSS put it. `data-side` tells the side it ended on. A `point` is for a fixed panel: it is
+// moved onto the point first (an ancestor with a transform changes what `fixed` means), then kept inside.
 function usePlacement(getPanel: () => HTMLElement | null, isOpen: boolean, options: PlacementOptions = {}): void {
-  const { flip = true, side = 'bottom' } = options
+  const { flip = true, point, side = 'bottom' } = options
 
   function place(event?: Event): void {
     const panel = getPanel()
     const anchor = panel?.offsetParent
 
-    if (!panel || !anchor) {
+    if (!panel || (!anchor && !point)) {
       return
     }
 
@@ -107,24 +117,38 @@ function usePlacement(getPanel: () => HTMLElement | null, isOpen: boolean, optio
       animation.currentTime = animation.effect?.getComputedTiming().endTime ?? 0
     }
 
-    const box = panel.getBoundingClientRect()
+    const rect = panel.getBoundingClientRect()
 
     animations.forEach((animation, index) => {
       animation.currentTime = times[index]
     })
 
-    const placement = placePanel({
-      anchor: anchor.getBoundingClientRect(),
-      flip,
-      panel: box,
-      side,
-      viewport: { bottom: root.clientHeight, left: 0, right: root.clientWidth, top: 0 }
-    })
+    const viewport = { bottom: root.clientHeight, left: 0, right: root.clientWidth, top: 0 }
+    const startX = point ? point.x - rect.left : 0
+    const startY = point ? point.y - rect.top : 0
+    const box = {
+      bottom: rect.bottom + startY,
+      left: rect.left + startX,
+      right: rect.right + startX,
+      top: rect.top + startY
+    }
+    const anchorBox = anchor?.getBoundingClientRect()
+
+    const placement = point
+      ? placePanelAtPoint({ panel: box, point, viewport })
+      : anchorBox && placePanel({ anchor: anchorBox, flip, panel: box, side, viewport })
+
+    if (!placement) {
+      return
+    }
+
+    const x = startX + placement.x
+    const y = startY + placement.y
 
     panel.dataset.side = placement.side
 
-    if (placement.x !== 0 || placement.y !== 0) {
-      panel.style.translate = placement.x + 'px ' + placement.y + 'px'
+    if (x !== 0 || y !== 0) {
+      panel.style.translate = x + 'px ' + y + 'px'
     }
   }
 
@@ -157,6 +181,19 @@ function usePlacement(getPanel: () => HTMLElement | null, isOpen: boolean, optio
       observer?.observe(panel)
     }
 
+    // An ancestor that animates a transform (a dialog opening) is the containing block of a fixed panel
+    // until the animation ends, so the panel is placed again then.
+    const doc = panel?.ownerDocument
+    const running = panel && options.point && typeof doc?.getAnimations === 'function' ? doc.getAnimations() : []
+
+    for (const animation of running) {
+      const target = animation.effect && 'target' in animation.effect ? animation.effect.target : null
+
+      if (target instanceof Element && target !== panel && target.contains(panel)) {
+        animation.finished.then(() => placeRef.current(), () => undefined)
+      }
+    }
+
     view.addEventListener('resize', onChange, { passive: true })
     view.addEventListener('scroll', onChange, { capture: true, passive: true })
 
@@ -165,7 +202,7 @@ function usePlacement(getPanel: () => HTMLElement | null, isOpen: boolean, optio
       view.removeEventListener('resize', onChange)
       view.removeEventListener('scroll', onChange, { capture: true })
     }
-  }, [isOpen])
+  }, [isOpen, point?.x, point?.y])
 }
 
 // What every layer that floats over the page shares: open state (props and ref), dismissal,
@@ -181,6 +218,7 @@ function useAnchor(options: AnchorOptions): Anchor {
     handle,
     getTrigger: getTriggerProp,
     panel,
+    point,
     restoreFocus = true,
     side = 'bottom'
   } = options
@@ -249,7 +287,7 @@ function useAnchor(options: AnchorOptions): Anchor {
   usePlacement(
     () => panel?.current ?? wrapRef.current?.querySelector<HTMLElement>(PANEL_SELECTOR) ?? null,
     isOpen,
-    { flip, side }
+    { flip, point, side }
   )
 
   useEffect(() => {

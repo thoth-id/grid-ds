@@ -1,7 +1,7 @@
 import { cx } from '../../../../web/src/utils'
 import { useDismissal, usePlacement } from '../../shared/anchor'
 import { useControlled } from '../../shared/hooks'
-import { Menu } from '../../shared/menu'
+import { MenuPanel } from '../../shared/menu'
 import type { MenuItem } from '../../shared/menu'
 import { h, useRef, useState } from '../../shared/react'
 import type {
@@ -221,7 +221,7 @@ function Menubar(props: MenubarProps): ReactElement {
       },
         menu.label
       ),
-      isOpen && h(Menu, {
+      isOpen && h(MenuPanel, {
         autoFocus: isKeyboardRef.current,
         className: 'gds-menubar-pop',
         items: menu.items,

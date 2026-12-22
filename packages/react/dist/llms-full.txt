@@ -78,8 +78,8 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - Triggers: `Pad` and `PadGrid` for soundboards, scene launchers and shortcut grids (key cap, duration, playing progress), `HoldButton` for push-to-talk and hold to record (tap to latch, hold for momentary). Pictures to choose from (windows, sources, icons): `TilePicker`.
 - People: `Avatar` for a person or team (initials when there is no picture), in a `List` row or next to a name.
 - Icon-only actions: `IconButton` with an `aria-label`, in a toolbar or a `Group`; wrap it in `Tooltip` when the icon is not obvious.
-- Actions: one `primary` `Button` (`block` for full-width stacked actions on phones); more actions in a `DropdownMenu`; the same actions on right-click with `ContextMenu`; every page and action in `Command` (Cmd+K with `CommandDialog`), and the keys that run them in `KeyboardShortcuts` (a `Dialog` that opens with `?`). Declare the keys once with `defineShortcuts` and bind them with `useShortcuts` (React), never with your own `keydown` listener: it keeps single-key shortcuts (`G D`, `N`, `?`) from running while the user types or works in a form, reports two shortcuts on the same key in development, and feeds the list of `KeyboardShortcuts`.
-- Open and close: every layer (`Dialog`, `AlertDialog`, `Sheet`, `BottomSheet`, `ActionSheet`, `Anchor`, `Popover`, `DropdownMenu`, `Tooltip`, `HoverCard`, `CommandDialog`, `KeyboardShortcuts`, `NotificationCenter`) and every picker input opens by itself (`defaultOpen` starts it open). To keep the state in your app pass `open` with `onOpen` and `onClose`, which report what the user asked for (click, Esc, outside click, timers, a choice) and never fire when `open` changes from outside. The element that opens a layer is a part, `X.Trigger` with the one element inside (`Dialog.Trigger`, `Sheet.Trigger`, `AlertDialog.Trigger`, `BottomSheet.Trigger`, `ActionSheet.Trigger`, `KeyboardShortcuts.Trigger`, `Anchor.Trigger`, `Popover.Trigger`, `HoverCard.Trigger`), never a `trigger` prop; its own `onClick` still runs and `preventDefault()` keeps the layer closed (`HoverCard` opens on hover and focus instead). To open one from code use a ref: `ref.current.open()` and `ref.current.close()` (the `OpenHandle` type). Picker inputs keep their `ref` on the field, so they take `open` but have no handle. There is no `onOpenChange`; `Banner`, `InstallPrompt` and `NotificationPrompt` report their close button with `onClose`.
+- Actions: one `primary` `Button` (`block` for full-width stacked actions on phones); more actions in a `Menu` (`Menu.Trigger` and `Menu.Content`); the same actions on right-click by spreading `menuContextProps(ref)` on the element and rendering a `Menu` with that ref; every page and action in `Command` (Cmd+K with `CommandDialog`), and the keys that run them in `KeyboardShortcuts` (a `Dialog` that opens with `?`). Declare the keys once with `defineShortcuts` and bind them with `useShortcuts` (React), never with your own `keydown` listener: it keeps single-key shortcuts (`G D`, `N`, `?`) from running while the user types or works in a form, reports two shortcuts on the same key in development, and feeds the list of `KeyboardShortcuts`.
+- Open and close: every layer (`Dialog`, `AlertDialog`, `Sheet`, `BottomSheet`, `ActionSheet`, `Anchor`, `Popover`, `Menu`, `Tooltip`, `HoverCard`, `CommandDialog`, `KeyboardShortcuts`, `NotificationCenter`) and every picker input opens by itself (`defaultOpen` starts it open). To keep the state in your app pass `open` with `onOpen` and `onClose`, which report what the user asked for (click, Esc, outside click, timers, a choice) and never fire when `open` changes from outside. The element that opens a layer is a part, `X.Trigger` with the one element inside (`Dialog.Trigger`, `Sheet.Trigger`, `AlertDialog.Trigger`, `BottomSheet.Trigger`, `ActionSheet.Trigger`, `KeyboardShortcuts.Trigger`, `Anchor.Trigger`, `Popover.Trigger`, `HoverCard.Trigger`, `Menu.Trigger`), never a `trigger` prop; its own `onClick` still runs and `preventDefault()` keeps the layer closed (`HoverCard` opens on hover and focus instead). To open one from code use a ref: `ref.current.open()` and `ref.current.close()` (the `OpenHandle` type). Picker inputs keep their `ref` on the field, so they take `open` but have no handle. There is no `onOpenChange`; `Banner`, `InstallPrompt` and `NotificationPrompt` report their close button with `onClose`.
 - Layers: `Tooltip` names a control, `HoverCard` previews a person or link on hover (never essential information), `Popover` holds a small task, `Anchor` is the unstyled base to build your own floating panel (a swatch picker, a mention list) with the open state, Esc, outside press, focus return and flip near the edge of the screen, `Dialog` blocks the page for a decision, `AlertDialog` confirms a destructive action (focus on Cancel), `Sheet` slides in for filters and details. Every floating panel (menus, pickers, `Popover`, `HoverCard`, `NotificationCenter`, `Anchor`) opens on the opposite side and shifts along the edge when it does not fit in the window.
 - Sections: a container takes its sections as parts passed as children, in the order written: `Card`, `Dialog`, `Sheet`, `BottomSheet`, `Alert`, `Banner`, `EmptyState`, `PageHeader`, `AppShell` and `Sidebar` (`Card.Header` with `Card.Title`, `Card.Description` and `Card.Actions`, then `Card.Content` and `Card.Footer`). `Actions` always ends the row in `Card.Header`, `Alert`, `Banner` and `PageHeader` (`EmptyState` renders it where written), and the AppShell, Sidebar and BottomSheet header parts keep their fixed place. Content always goes in `X.Content`; loose children are not content. Every part also has a flat export (`CardFooter`), which Next.js Server Components need. A part wrapped in your own component is not found, because parts are matched by type. `Table`, `Command`, `Input.Combobox`, `Input.MultiSelect` and `ChatThread` take `X.Empty` for the text shown when nothing matches. `Dialog`, `Sheet` and `BottomSheet` are named by their `X.Title`; `label` is the fallback name.
 - Navigation: `AppShell` for the frame (`AppShell.Aside` for a side column, `AppShell.TabBar` to swap the sidebar for a bottom `TabBar` on phones), `PageHeader` at the top of each page, `Stepper` for multi-step flows, `Sidebar` for the app, `Tabs` within a page, `Breadcrumb` for depth, `Pagination` under long tables.
@@ -203,33 +203,6 @@ Triggers an action; one `primary` per view, everything else `secondary` or `ghos
 Do: label with a verb ("Save", "Export CSV"). Join related buttons with `Group`.
 Don't: use `tone="danger"` for "Cancel", or put two `primary` buttons side by side.
 
-# Component: ContextMenu
-
-Group: Actions
-
-Import: `import { ContextMenu } from '@thoth-dev/grid-ds';`
-
-Props:
-
-```ts
-export interface ContextMenuProps {
-  children?: ReactNode;
-  className?: string;
-  defaultPosition?: ContextMenuPosition;
-  items: MenuItem[];
-  label?: string;
-}
-```
-
-Right-click menu over an area, using the same items as `DropdownMenu`.
-
-- `children`: the area. `items`: same shape as `DropdownMenu`. `label` for screen readers. `defaultPosition` `{x, y}` opens it on the first render (previews).
-
-Shift+F10, the Menu key or Ctrl+Return on macOS, with focus inside the area, opens it at the area's top left corner with focus on the first item; give the area or its rows `tabIndex` so keyboard users can reach it. Opened with the mouse, the menu takes focus and no item is marked until an arrow key, like native menus. A right-click while it is open moves it there. Keyboard: arrows, Home, End move; typing letters jumps to the next enabled item whose label starts with them (case-insensitive, wraps, resets after 700ms); Esc closes, and so does moving focus outside the menu.
-
-Do: offer the same actions somewhere visible too; right-click is hidden on touch.
-Don't: put actions only here.
-
 # Component: DownloadButton
 
 Group: Actions
@@ -272,43 +245,6 @@ A button that saves a file and shows what happened.
 
 Do: put the file type and size in `sizeLabel` for large files.
 Don't: reject with details people must read; log them and keep the message short.
-
-# Component: DropdownMenu
-
-Group: Actions
-
-Import: `import { DropdownMenu } from '@thoth-dev/grid-ds';`
-
-Props:
-
-```ts
-export interface DropdownMenuProps {
-  align?: 'start' | 'end';
-  'aria-label'?: string;
-  defaultOpen?: boolean;
-  icon?: IconName;
-  items: MenuItem[];
-  label?: string;
-  /** Controlled state. The menu asks to change it through `onOpen` and `onClose`. */
-  open?: boolean;
-  size?: ButtonProps['size'];
-  tone?: ButtonProps['tone'];
-  variant?: ButtonProps['variant'];
-  onClose?: () => void;
-  onOpen?: () => void;
-}
-```
-
-Button that opens a list of actions.
-
-- `label` (button text) or `icon` with `aria-label` for an icon-only trigger. `variant`, `tone`, `size`, `align` (`start` or `end`).
-- `items`: `{label, onSelect?, icon?, shortcut?, tone?, disabled?}`, `{type: 'separator'}` or `{type: 'label', label}`. A `shortcut` shows one `gds-kbd` per key: a sequence splits on spaces (`G D`), and each part on `+` (`Ctrl+Shift+Z`) or else after each leading `⌃ ⌥ ⇧ ⌘` (`⇧⌘Z`); any other text (`F2`, `Esc`) is one key. It is hidden from screen readers, so the item's name stays its label.
-- Opened from the keyboard, focus goes to the first item; opened with the mouse, the menu takes focus and no item is marked until an arrow key, like native menus.
-- Keyboard: Enter, Space or Down opens it; arrows, Home, End move; typing letters jumps to the next enabled item whose label starts with them (case-insensitive, wraps, resets after 700ms); Esc closes and returns focus.
-- `defaultOpen` starts it open. `open` with `onOpen` and `onClose` controls it; they run when the user asks, not when `open` changes from outside. A ref gives `open()` and `close()` too; `ref.open()` moves focus into the menu. When the menu closes with focus inside it, focus returns to the button. It also closes when focus lands on any element outside the button and the menu (Tab to another button, a click in a field), and then focus stays where it went.
-
-Do: put destructive items last, after a separator.
-Don't: use it to pick a value; use `Input.Select`.
 
 # Component: Group
 
@@ -395,6 +331,55 @@ Square button holding one 16px glyph; same variants and sizes as `Button`.
 
 Do: wrap it in `Tooltip` when the icon alone is not obvious.
 Don't: use it for the main action of a page; use a labelled `Button`.
+
+# Component: Menu
+
+Group: Actions
+
+Import: `import { Menu } from '@thoth-dev/grid-ds';`
+
+Props:
+
+```ts
+export interface MenuProps {
+  /** Which edge of the trigger the menu lines up with. Ignored when it opens at a point. */
+  align?: 'start' | 'end';
+  /** `Menu.Trigger` and `Menu.Content`. Without a trigger the menu opens from code or from `menuContextProps`. */
+  children?: ReactNode;
+  className?: string;
+  defaultOpen?: boolean;
+  /** Controlled state. The menu asks to change it through `onOpen` and `onClose`. */
+  open?: boolean;
+  onClose?: () => void;
+  onOpen?: () => void;
+}
+```
+
+List of actions that opens from a button, from a right-click on any element or from code. Built on `Anchor` (dismissal, focus and position come from there).
+
+```js
+// Button menu
+h(Menu, null,
+  h(Menu.Trigger, null, h(Button, null, 'Actions')),
+  h(Menu.Content, { items }))
+
+// Context menu on any element: spread `menuContextProps` and render a Menu with the same ref
+const menu = useRef(null)
+h('tr', menuContextProps(menu), cells)
+h(Menu, { ref: menu }, h(Menu.Content, { items }))
+```
+
+- `Menu.Trigger` wraps one element: it gets `aria-haspopup="menu"`, `aria-expanded` and `aria-controls`, and its own `onClick` still runs (`preventDefault()` keeps the menu closed). Enter, Space or Down on it open the menu with the first item focused.
+- `Menu.Content`: `items` are `{label, onSelect?, icon?, shortcut?, tone?, disabled?}`, `{type: 'separator'}` or `{type: 'label', label}`; `label` names the menu for screen readers (it defaults to the trigger's `aria-label`). A `shortcut` shows one `gds-kbd` per key: a sequence splits on spaces (`G D`), and each part on `+` (`Ctrl+Shift+Z`) or else after each leading `⌃ ⌥ ⇧ ⌘` (`⇧⌘Z`); any other text (`F2`, `Esc`) is one key. It is hidden from screen readers, so the item's name stays its label.
+- `align` (`start` or `end`) lines the menu up with the trigger. `className` goes on the root.
+- `defaultOpen` starts it open. `open` with `onOpen` and `onClose` controls it; they run when the user asks, not when `open` changes from outside.
+- The ref (`MenuHandle`) gives `open()` (at the trigger), `open({x, y, returnTo})` and `close()`. `x` and `y` are viewport coordinates (`clientX`, `clientY`); the menu is `position: fixed` there, flips and shifts to stay inside the window, and works inside a scrolling cell or an open `Dialog`. `returnTo` is the element that gets the focus back when the menu closes with focus inside it; it defaults to the trigger. A second `open({x, y})` while open moves the menu.
+- `menuContextProps(ref)` returns `onContextMenu` and `onKeyDown` for any element. A right-click opens the menu at the pointer. Shift+F10, the Menu key and Ctrl+Return on macOS open it at the bottom left corner of the focused element (it was the area's top left), so give the element or its rows `tabIndex`. Editable text (inputs, textareas, contenteditable) keeps the native menu, and events from inside the open menu are ignored. The focused element is the `returnTo`.
+- Opened from the keyboard, focus goes to the first item; opened with the mouse, the menu takes focus and no item is marked until an arrow key, like native menus.
+- Keyboard: arrows, Home, End move; typing letters jumps to the next enabled item whose label starts with them (case-insensitive, wraps, resets after 700ms); Esc closes and returns focus. It also closes when focus lands outside the trigger and the menu, and then focus stays where it went.
+
+Do: put destructive items last, after a separator; offer a context menu's actions somewhere visible too, because right-click is hidden on touch.
+Don't: use it to pick a value (use `Input.Select`), or put actions only in a context menu.
 
 # Component: Pad
 
@@ -533,7 +518,7 @@ export interface ToolbarProps {
 }
 ```
 
-Row of related controls that is one tab stop. Put `IconButton`, `Toggle`, `ToggleGroup`, `Separator`, `DropdownMenu` and links in it.
+Row of related controls that is one tab stop. Put `IconButton`, `Toggle`, `ToggleGroup`, `Separator`, `Menu` and links in it.
 
 - `label` names it. `orientation`: `horizontal` (default) or `vertical`.
 - Buttons join with shared 1px borders like `Group`. A `Separator` becomes a gap with a thin line; it turns the right way for the toolbar by itself. A `gds-link` anchor sits apart from the buttons, and `style={{marginLeft: 'auto'}}` on any child pushes it and the rest to the end.
@@ -541,7 +526,7 @@ Row of related controls that is one tab stop. Put `IconButton`, `Toggle`, `Toggl
 - Icon-only buttons need an `aria-label`.
 
 Do: group by task and keep each group to a handful of controls.
-Don't: put inputs in it, or more than about ten controls; move the rest into a `DropdownMenu`.
+Don't: put inputs in it, or more than about ten controls; move the rest into a `Menu`.
 
 # Component: ChannelStrip
 
@@ -3367,7 +3352,7 @@ export interface MenubarProps {
 }
 ```
 
-Row of menus such as File, Edit and View for desktop-style apps. It reuses the `DropdownMenu` list, so items are the same.
+Row of menus such as File, Edit and View for desktop-style apps. It reuses the `Menu` list, so items are the same.
 
 - `menus`: `{label, items, value?}`. `value` is a stable id and defaults to the index as a string. `items` take `{label, onSelect?, icon?, shortcut?, tone?, disabled?}`, `{type: 'separator'}` or `{type: 'label', label}`. A `shortcut` shows one `gds-kbd` per key: a sequence splits on spaces (`G D`), and each part on `+` (`Ctrl+Shift+Z`) or else after each leading `⌃ ⌥ ⇧ ⌘` (`⇧⌘Z`); any other text (`F2`, `Esc`) is one key. It is hidden from screen readers, so the item's name stays its label.
 - `label` names the bar. `defaultValue` is the `value` of a menu that starts open. To keep the state in your app pass `value` (a menu's `value`, or `null` for none) with `onValueChange(value)`, which runs when the user opens, switches or closes a menu.
@@ -3376,7 +3361,7 @@ Row of menus such as File, Edit and View for desktop-style apps. It reuses the `
 - Only the first name is in the tab order.
 
 Do: keep top-level names to one word and under seven menus.
-Don't: use it on pages; use `NavigationMenu` for site navigation or `DropdownMenu` for one list of actions.
+Don't: use it on pages; use `NavigationMenu` for site navigation or `Menu` for one list of actions.
 
 # Component: NavigationMenu
 
@@ -3571,7 +3556,7 @@ Unstyled floating panel hung from a trigger, the base to build your own (a swatc
 - Accessibility: in `click` mode the trigger gets `aria-expanded` and `aria-controls`, and `aria-haspopup` when `role` is `dialog`, `menu`, `listbox`, `tree` or `grid`. Anchor sets no role on the panel, except `group` when you pass `label` without `role` (a name needs a role): pass `role` and `label` for what you build (a dialog for a form, a listbox for choices) and give it the keyboard that role needs. In `hover` mode the trigger gets `aria-describedby` and the content must not hold anything essential.
 
 Do: give the panel a role, a name and a visible focus style.
-Don't: use it for a plain box with the Grid look (use `Popover`) or for a menu (use `DropdownMenu`).
+Don't: use it for a plain box with the Grid look (use `Popover`) or for a menu (use `Menu`).
 
 ```js
 h(Anchor, { side: 'right', align: 'center' },

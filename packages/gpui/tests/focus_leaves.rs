@@ -4,8 +4,8 @@ use gpui::{
 };
 use gpui_base::Root;
 use grid_gpui::{
-    Appearance, Button, ContextMenu, Density, Dialog, DialogContent, DialogHeader, DialogTitle,
-    InputOption, InputSelect, MenuItem, Menubar, MenubarMenu, NavigationItem, NavigationLink,
+    Appearance, Button, Density, Dialog, DialogContent, DialogHeader, DialogTitle,
+    InputOption, InputSelect, Menu, MenuContext, MenuHandle, MenuItem, Menubar, MenubarMenu, NavigationItem, NavigationLink,
     NavigationMenu, OpenHandle, Popover, Theme,
 };
 use std::cell::RefCell;
@@ -29,6 +29,7 @@ struct Seen {
 struct View {
     kind: Kind,
     handle: OpenHandle,
+    menu: MenuHandle,
     other: FocusHandle,
     seen: Rc<Seen>,
 }
@@ -49,9 +50,15 @@ impl Render for View {
             }
         };
         let layer = match self.kind {
-            Kind::ContextMenu => ContextMenu::new("area")
-                .items([item("Open"), item("Delete")])
-                .child(div().size(px(400.0)))
+            Kind::ContextMenu => div()
+                .id("area")
+                .size(px(400.0))
+                .menu_context(&self.menu)
+                .child(
+                    Menu::new("menu")
+                        .handle(&self.menu)
+                        .items([item("Open"), item("Delete")]),
+                )
                 .into_any_element(),
             Kind::Menubar => Menubar::new("bar")
                 .menu(MenubarMenu::new("File").value("file").items([item("New")]))
@@ -102,6 +109,7 @@ fn open(
         grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
     });
     let handle = cx.update(OpenHandle::new);
+    let menu = cx.update(MenuHandle::new);
     let other = cx.update(|cx| cx.focus_handle());
     let seen = Rc::new(Seen::default());
     let (_, cx) = cx.add_window_view({
@@ -110,6 +118,7 @@ fn open(
         move |_, _| View {
             kind,
             handle,
+            menu,
             other,
             seen,
         }

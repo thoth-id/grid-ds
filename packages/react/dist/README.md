@@ -233,7 +233,7 @@ Actions take `variant` for the style and `tone` for the meaning (`neutral` or `d
 | --- | --- |
 | `<Button variant="danger">` | `<Button variant="primary" tone="danger">` |
 | `HoldButton`, `DownloadButton` and `DropdownMenu` `variant="danger"` | `variant="primary" tone="danger"` |
-| menu item `{ danger: true }` (`DropdownMenu`, `ContextMenu`, `Menubar`) | `{ tone: 'danger' }` |
+| menu item `{ danger: true }` (`Menu`, `Menubar`) | `{ tone: 'danger' }` |
 | `ActionSheet` action `{ tone: 'default' }` | `{ tone: 'neutral' }` |
 | `HoldButtonVariant` and `ButtonVariant` include `'danger'` | `'primary' \| 'secondary' \| 'ghost'`, plus the new `ActionTone` type |
 
@@ -257,7 +257,7 @@ Everything that opens and closes follows one contract: uncontrolled with `defaul
 | --- | --- | --- |
 | `Dialog`, `AlertDialog`, `Sheet`, `BottomSheet`, `ActionSheet`, `HoverCard`, `CommandDialog` | `onOpenChange(open)` | `onOpen()` and `onClose()`, plus a ref with `open()` and `close()` |
 | `NotificationCenter` | `onOpenChange(open)`, `onOpen(item)`, `closeOnOpen` | `onOpen()` and `onClose()`, `onSelect(item)`, `closeOnSelect` |
-| `Popover`, `DropdownMenu`, `Tooltip` | only `defaultOpen` | also `open`, `onOpen`, `onClose` and the ref |
+| `Popover`, `Menu`, `Tooltip` | only `defaultOpen` | also `open`, `onOpen`, `onClose` and the ref |
 | `Input.Date`, `Input.DateRange`, `Input.Time`, `Input.Color`, `Input.Select`, `Input.MultiSelect`, `Input.Combobox` | only `defaultOpen` | also `open`, `onOpen` and `onClose` (the `ref` stays on the field, with no `open()` handle) |
 | `Banner`, `InstallPrompt`, `NotificationPrompt` | `onDismiss` | `onClose` |
 | `toast()` options | `onDismiss` | `onClose` |
@@ -311,6 +311,8 @@ Sections are parts passed as children, in the order written, instead of slot pro
 | `Dialog`, `Sheet`, `AlertDialog`, `KeyboardShortcuts`, `BottomSheet`, `ActionSheet` | `trigger={<Button />}` | `<X.Trigger><Button /></X.Trigger>` as a child (`DialogTrigger`, `SheetTrigger`, `AlertDialogTrigger`, `KeyboardShortcutsTrigger`, `BottomSheetTrigger`, `ActionSheetTrigger`); its own `onClick` still runs |
 | `Popover` | `trigger`, loose children | `Popover.Trigger` and `Popover.Content` (`PopoverTrigger`, `PopoverContent`) |
 | `HoverCard` | `trigger`, `children` | `HoverCard.Trigger` and `HoverCard.Content` (`HoverCardTrigger`, `HoverCardContent`) |
+| `DropdownMenu` | `label`, `icon`, `variant`, `tone`, `size`, `items` | `<Menu><Menu.Trigger><Button /></Menu.Trigger><Menu.Content items={items} /></Menu>` (`MenuTrigger`, `MenuContent`); the button's props go on the trigger element |
+| `ContextMenu` | `<ContextMenu items>` around the area, `defaultPosition` | `<div {...menuContextProps(ref)}>` on any element and `<Menu ref={ref}><Menu.Content items={items} /></Menu>`; `ref.current.open({ x, y, returnTo })` opens it at a point |
 
 `AlertDialog`, `InstallPrompt` and `NotificationPrompt` keep their props, except that `AlertDialog` takes its opener as `AlertDialog.Trigger`. The local CSS variables of `Fader`, `Meter`, `Spectrum`, `Waveform`, `Tree`, `InputSlider`, `SendMatrix` and `NavigationMenu` now start with `--gds-`.
 

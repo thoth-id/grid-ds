@@ -10,19 +10,7 @@ window.GRID_GALLERY = [
   {
     gpui: 'full',
     group: 'Actions',
-    name: 'ContextMenu',
-    react: 'full'
-  },
-  {
-    gpui: 'full',
-    group: 'Actions',
     name: 'DownloadButton',
-    react: 'full'
-  },
-  {
-    gpui: 'full',
-    group: 'Actions',
-    name: 'DropdownMenu',
     react: 'full'
   },
   {
@@ -41,6 +29,12 @@ window.GRID_GALLERY = [
     gpui: 'full',
     group: 'Actions',
     name: 'IconButton',
+    react: 'full'
+  },
+  {
+    gpui: 'full',
+    group: 'Actions',
+    name: 'Menu',
     react: 'full'
   },
   {

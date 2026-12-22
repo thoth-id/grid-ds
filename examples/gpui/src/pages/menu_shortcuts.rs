@@ -26,15 +26,6 @@ impl Shortcut {
         }
     }
 
-    /// Returns a key alone, such as F2.
-    pub const fn plain(key: &'static str) -> Self {
-        Self {
-            key,
-            secondary: false,
-            shift: false,
-        }
-    }
-
     /// Returns the hint for this platform: "⌘E" and "⇧⌘Z" on macOS, "Ctrl+E" and "Ctrl+Shift+Z"
     /// elsewhere.
     pub fn hint(&self, cx: &App) -> String {

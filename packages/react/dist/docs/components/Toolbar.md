@@ -15,7 +15,7 @@ export interface ToolbarProps {
 }
 ```
 
-Row of related controls that is one tab stop. Put `IconButton`, `Toggle`, `ToggleGroup`, `Separator`, `DropdownMenu` and links in it.
+Row of related controls that is one tab stop. Put `IconButton`, `Toggle`, `ToggleGroup`, `Separator`, `Menu` and links in it.
 
 - `label` names it. `orientation`: `horizontal` (default) or `vertical`.
 - Buttons join with shared 1px borders like `Group`. A `Separator` becomes a gap with a thin line; it turns the right way for the toolbar by itself. A `gds-link` anchor sits apart from the buttons, and `style={{marginLeft: 'auto'}}` on any child pushes it and the rest to the end.
@@ -23,4 +23,4 @@ Row of related controls that is one tab stop. Put `IconButton`, `Toggle`, `Toggl
 - Icon-only buttons need an `aria-label`.
 
 Do: group by task and keep each group to a handful of controls.
-Don't: put inputs in it, or more than about ten controls; move the rest into a `DropdownMenu`.
+Don't: put inputs in it, or more than about ten controls; move the rest into a `Menu`.

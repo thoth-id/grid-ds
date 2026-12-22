@@ -19,20 +19,6 @@
       "doc": "docs/components/Button.md"
     },
     {
-      "name": "ContextMenu",
-      "group": "Actions",
-      "summary": "Right-click menu over an area, using the same items as `DropdownMenu`.",
-      "import": "import { ContextMenu } from '@thoth-dev/grid-ds'",
-      "props": [
-        "children",
-        "className",
-        "defaultPosition",
-        "items",
-        "label"
-      ],
-      "doc": "docs/components/ContextMenu.md"
-    },
-    {
       "name": "DownloadButton",
       "group": "Actions",
       "summary": "A button that saves a file and shows what happened.",
@@ -52,26 +38,6 @@
         "onDownload"
       ],
       "doc": "docs/components/DownloadButton.md"
-    },
-    {
-      "name": "DropdownMenu",
-      "group": "Actions",
-      "summary": "Button that opens a list of actions.",
-      "import": "import { DropdownMenu } from '@thoth-dev/grid-ds'",
-      "props": [
-        "align",
-        "aria-label",
-        "defaultOpen",
-        "icon",
-        "items",
-        "label",
-        "open",
-        "size",
-        "tone",
-        "variant",
-        "onClose"
-      ],
-      "doc": "docs/components/DropdownMenu.md"
     },
     {
       "name": "Group",
@@ -115,6 +81,21 @@
         "icon"
       ],
       "doc": "docs/components/IconButton.md"
+    },
+    {
+      "name": "Menu",
+      "group": "Actions",
+      "summary": "List of actions that opens from a button, from a right-click on any element or from code.",
+      "import": "import { Menu } from '@thoth-dev/grid-ds'",
+      "props": [
+        "align",
+        "children",
+        "className",
+        "defaultOpen",
+        "open",
+        "onClose"
+      ],
+      "doc": "docs/components/Menu.md"
     },
     {
       "name": "Pad",

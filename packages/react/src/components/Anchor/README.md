@@ -11,7 +11,7 @@ Unstyled floating panel hung from a trigger, the base to build your own (a swatc
 - Accessibility: in `click` mode the trigger gets `aria-expanded` and `aria-controls`, and `aria-haspopup` when `role` is `dialog`, `menu`, `listbox`, `tree` or `grid`. Anchor sets no role on the panel, except `group` when you pass `label` without `role` (a name needs a role): pass `role` and `label` for what you build (a dialog for a form, a listbox for choices) and give it the keyboard that role needs. In `hover` mode the trigger gets `aria-describedby` and the content must not hold anything essential.
 
 Do: give the panel a role, a name and a visible focus style.
-Don't: use it for a plain box with the Grid look (use `Popover`) or for a menu (use `DropdownMenu`).
+Don't: use it for a plain box with the Grid look (use `Popover`) or for a menu (use `Menu`).
 
 ```js
 h(Anchor, { side: 'right', align: 'center' },

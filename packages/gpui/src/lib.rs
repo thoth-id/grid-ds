@@ -66,7 +66,6 @@ pub use components::chat_thread::{
 pub use components::code_block::CodeBlock;
 pub use components::code_editor::{CodeEditor, CodeEditorState, CodeTone};
 pub use components::command::{Command, CommandDialog, CommandGroup, CommandItem};
-pub use components::context_menu::ContextMenu;
 pub use components::data_list::DataList;
 pub use components::day_view::DayView;
 pub use components::dialog::{
@@ -74,7 +73,6 @@ pub use components::dialog::{
     close_dialog,
 };
 pub use components::download_button::{DownloadButton, DownloadOutcome};
-pub use components::dropdown_menu::DropdownMenu;
 pub use components::empty_state::{
     EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateTitle,
 };
@@ -124,7 +122,7 @@ pub use components::knob::{Knob, KnobLayout, KnobSize};
 pub use components::line_chart::{LineChart, LinePoint, LineSeries};
 pub use components::list::{List, ListActions, ListLeading, ListPart, ListRow, ListTrailing};
 pub use components::log_view::{LogEntry, LogView};
-pub use components::menu::MenuItem;
+pub use components::menu::{Menu, MenuContext, MenuHandle, MenuItem};
 pub use components::menubar::{Menubar, MenubarMenu};
 pub use components::meter::{Meter, MeterUnit, MeterValue, PeakStyle};
 pub use components::month_view::MonthView;

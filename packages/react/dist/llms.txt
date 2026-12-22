@@ -30,12 +30,11 @@ Read the rules below before writing UI, then open the doc of each component you 
 ## Actions
 
 - [Button](docs/components/Button.md): Triggers an action; one `primary` per view, everything else `secondary` or `ghost`.
-- [ContextMenu](docs/components/ContextMenu.md): Right-click menu over an area, using the same items as `DropdownMenu`.
 - [DownloadButton](docs/components/DownloadButton.md): A button that saves a file and shows what happened.
-- [DropdownMenu](docs/components/DropdownMenu.md): Button that opens a list of actions.
 - [Group](docs/components/Group.md): Joins neighbouring controls so they share one border line, the core of the grid look.
 - [HoldButton](docs/components/HoldButton.md): Button that you tap to latch on or off, or hold to keep on only while pressed: push-to-talk, hold to record.
 - [IconButton](docs/components/IconButton.md): Square button holding one 16px glyph; same variants and sizes as `Button`.
+- [Menu](docs/components/Menu.md): List of actions that opens from a button, from a right-click on any element or from code.
 - [Pad](docs/components/Pad.md): Trigger tile for soundboards, scene launchers and shortcut grids; a real button with a label, an optional key cap and a duration.
 - [SegmentedControl](docs/components/SegmentedControl.md): Joined row of 2 to 5 mutually exclusive options that switch a view immediately.
 - [TilePicker](docs/components/TilePicker.md): Selectable tiles with a picture area, a title and a caption, for choosing a window, a source, a theme or an icon.

@@ -67,7 +67,7 @@ impl Render for View {
                         .on_value_change(changed),
                 )
                 .into_any_element(),
-            Kind::Popover => Popover::new("share", Button::new("trigger", "Share"))
+            Kind::Popover => Popover::new("share").trigger(Button::new("trigger", "Share"))
                 .handle(&self.handle)
                 .child(Button::new("inside", "Copy"))
                 .into_any_element(),
@@ -254,7 +254,7 @@ struct Nested {
 impl Render for Nested {
     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
         div().size_full().child(
-            Popover::new("share", Button::new("trigger", "Share"))
+            Popover::new("share").trigger(Button::new("trigger", "Share"))
                 .handle(&self.popover)
                 .child(
                     Dialog::new("confirm")
@@ -342,7 +342,7 @@ impl Render for Controlled {
             .on_close(on_close)
             .into_any_element()
         } else {
-            Popover::new("share", Button::new("trigger", "Share"))
+            Popover::new("share").trigger(Button::new("trigger", "Share"))
                 .open(self.open)
                 .on_close(on_close)
                 .child(Button::new("inside", "Copy"))

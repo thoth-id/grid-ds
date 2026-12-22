@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Accordion"},{"name":"ActionSheet"},{"name":"Agenda"},{"name":"Alert"},{"name":"AlertActions"},{"name":"AlertContent"},{"name":"AlertTitle"},{"name":"AlertDialog"},{"name":"Anchor"},{"name":"AnchorContent"},{"name":"AnchorTrigger"},{"name":"AppBar"},{"name":"AppShell"},{"name":"AppShellActions"},{"name":"AppShellAside"},{"name":"AppShellContent"},{"name":"AppShellFooter"},{"name":"AppShellHeader"},{"name":"AppShellSearch"},{"name":"AppShellTabBar"},{"name":"Avatar"},{"name":"Badge"},{"name":"Banner"},{"name":"BannerActions"},{"name":"BannerContent"},{"name":"BannerTitle"},{"name":"BarChart"},{"name":"BottomSheet"},{"name":"BottomSheetContent"},{"name":"BottomSheetFooter"},{"name":"BottomSheetHeader"},{"name":"BottomSheetTitle"},{"name":"Breadcrumb"},{"name":"Button"},{"name":"Calendar"},{"name":"Card"},{"name":"CardActions"},{"name":"CardContent"},{"name":"CardDescription"},{"name":"CardFooter"},{"name":"CardHeader"},{"name":"CardTitle"},{"name":"CardGrid"},{"name":"Carousel"},{"name":"ChannelStrip"},{"name":"ChatComposer"},{"name":"ChatMessage"},{"name":"ChatThread"},{"name":"ChatThreadEmpty"},{"name":"ChatThreadFooter"},{"name":"CodeBlock"},{"name":"CodeEditor"},{"name":"Command"},{"name":"CommandDialog"},{"name":"CommandEmpty"},{"name":"ContextMenu"},{"name":"DataList"},{"name":"DayView"},{"name":"Dialog"},{"name":"DialogContent"},{"name":"DialogDescription"},{"name":"DialogFooter"},{"name":"DialogHeader"},{"name":"DialogTitle"},{"name":"DownloadButton"},{"name":"DropdownMenu"},{"name":"EmptyState"},{"name":"EmptyStateActions"},{"name":"EmptyStateDescription"},{"name":"EmptyStateTitle"},{"name":"Fader"},{"name":"FlowGraph"},{"name":"Form"},{"name":"Group"},{"name":"HoldButton"},{"name":"HoverCard"},{"name":"IconButton"},{"name":"Input"},{"name":"InputCheckbox"},{"name":"InputChoice"},{"name":"InputColor"},{"name":"InputCombobox"},{"name":"InputComboboxEmpty"},{"name":"InputDate"},{"name":"InputDateRange"},{"name":"InputEmail"},{"name":"InputFile"},{"name":"InputMask"},{"name":"InputMultiSelect"},{"name":"InputMultiSelectEmpty"},{"name":"InputNumber"},{"name":"InputOTP"},{"name":"InputPassword"},{"name":"InputPhoto"},{"name":"InputRadio"},{"name":"InputSearch"},{"name":"InputSelect"},{"name":"InputSlider"},{"name":"InputSwitch"},{"name":"InputTel"},{"name":"InputTextArea"},{"name":"InputTime"},{"name":"InputUrl"},{"name":"InstallPrompt"},{"name":"Kanban"},{"name":"KeyboardShortcuts"},{"name":"Knob"},{"name":"LineChart"},{"name":"List"},{"name":"ListActions"},{"name":"ListLeading"},{"name":"ListRow"},{"name":"ListTrailing"},{"name":"LogView"},{"name":"Menubar"},{"name":"Meter"},{"name":"MonthView"},{"name":"NavigationMenu"},{"name":"NotificationBell"},{"name":"NotificationCenter"},{"name":"NotificationPrompt"},{"name":"Pad"},{"name":"PadGrid"},{"name":"PageHeader"},{"name":"PageHeaderActions"},{"name":"PageHeaderDescription"},{"name":"PageHeaderTitle"},{"name":"Pagination"},{"name":"PixPayment"},{"name":"Popover"},{"name":"Progress"},{"name":"Prose"},{"name":"QrCode"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"ScheduleToolbar"},{"name":"SegmentedControl"},{"name":"SendMatrix"},{"name":"Separator"},{"name":"Sheet"},{"name":"SheetContent"},{"name":"SheetDescription"},{"name":"SheetFooter"},{"name":"SheetHeader"},{"name":"SheetTitle"},{"name":"Sidebar"},{"name":"SidebarFooter"},{"name":"SidebarHeader"},{"name":"Skeleton"},{"name":"Sortable"},{"name":"Sparkline"},{"name":"Spectrum"},{"name":"Spinner"},{"name":"Stat"},{"name":"Stepper"},{"name":"TabBar"},{"name":"Table"},{"name":"TableEmpty"},{"name":"TableToolbar"},{"name":"Tabs"},{"name":"TilePicker"},{"name":"Timeline"},{"name":"Toaster"},{"name":"Toggle"},{"name":"ToggleGroup"},{"name":"Toolbar"},{"name":"Tooltip"},{"name":"Transport"},{"name":"Tree"},{"name":"Waveform"},{"name":"WeekView"},{"name":"XYPad"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Accordion"},{"name":"ActionSheet"},{"name":"ActionSheetTrigger"},{"name":"Agenda"},{"name":"Alert"},{"name":"AlertActions"},{"name":"AlertContent"},{"name":"AlertTitle"},{"name":"AlertDialog"},{"name":"AlertDialogTrigger"},{"name":"Anchor"},{"name":"AnchorContent"},{"name":"AnchorTrigger"},{"name":"AppBar"},{"name":"AppShell"},{"name":"AppShellActions"},{"name":"AppShellAside"},{"name":"AppShellContent"},{"name":"AppShellFooter"},{"name":"AppShellHeader"},{"name":"AppShellSearch"},{"name":"AppShellTabBar"},{"name":"Avatar"},{"name":"Badge"},{"name":"Banner"},{"name":"BannerActions"},{"name":"BannerContent"},{"name":"BannerTitle"},{"name":"BarChart"},{"name":"BottomSheet"},{"name":"BottomSheetContent"},{"name":"BottomSheetFooter"},{"name":"BottomSheetHeader"},{"name":"BottomSheetTitle"},{"name":"BottomSheetTrigger"},{"name":"Breadcrumb"},{"name":"Button"},{"name":"Calendar"},{"name":"Card"},{"name":"CardActions"},{"name":"CardContent"},{"name":"CardDescription"},{"name":"CardFooter"},{"name":"CardHeader"},{"name":"CardTitle"},{"name":"CardGrid"},{"name":"Carousel"},{"name":"ChannelStrip"},{"name":"ChatComposer"},{"name":"ChatMessage"},{"name":"ChatThread"},{"name":"ChatThreadEmpty"},{"name":"ChatThreadFooter"},{"name":"CodeBlock"},{"name":"CodeEditor"},{"name":"Command"},{"name":"CommandDialog"},{"name":"CommandEmpty"},{"name":"ContextMenu"},{"name":"DataList"},{"name":"DayView"},{"name":"Dialog"},{"name":"DialogContent"},{"name":"DialogDescription"},{"name":"DialogFooter"},{"name":"DialogHeader"},{"name":"DialogTitle"},{"name":"DialogTrigger"},{"name":"DownloadButton"},{"name":"DropdownMenu"},{"name":"EmptyState"},{"name":"EmptyStateActions"},{"name":"EmptyStateDescription"},{"name":"EmptyStateTitle"},{"name":"Fader"},{"name":"FlowGraph"},{"name":"Form"},{"name":"Group"},{"name":"HoldButton"},{"name":"HoverCard"},{"name":"HoverCardContent"},{"name":"HoverCardTrigger"},{"name":"IconButton"},{"name":"Input"},{"name":"InputCheckbox"},{"name":"InputChoice"},{"name":"InputColor"},{"name":"InputCombobox"},{"name":"InputComboboxEmpty"},{"name":"InputDate"},{"name":"InputDateRange"},{"name":"InputEmail"},{"name":"InputFile"},{"name":"InputMask"},{"name":"InputMultiSelect"},{"name":"InputMultiSelectEmpty"},{"name":"InputNumber"},{"name":"InputOTP"},{"name":"InputPassword"},{"name":"InputPhoto"},{"name":"InputRadio"},{"name":"InputSearch"},{"name":"InputSelect"},{"name":"InputSlider"},{"name":"InputSwitch"},{"name":"InputTel"},{"name":"InputTextArea"},{"name":"InputTime"},{"name":"InputUrl"},{"name":"InstallPrompt"},{"name":"Kanban"},{"name":"KeyboardShortcuts"},{"name":"KeyboardShortcutsTrigger"},{"name":"Knob"},{"name":"LineChart"},{"name":"List"},{"name":"ListActions"},{"name":"ListLeading"},{"name":"ListRow"},{"name":"ListTrailing"},{"name":"LogView"},{"name":"Menubar"},{"name":"Meter"},{"name":"MonthView"},{"name":"NavigationMenu"},{"name":"NotificationBell"},{"name":"NotificationCenter"},{"name":"NotificationPrompt"},{"name":"Pad"},{"name":"PadGrid"},{"name":"PageHeader"},{"name":"PageHeaderActions"},{"name":"PageHeaderDescription"},{"name":"PageHeaderTitle"},{"name":"Pagination"},{"name":"PixPayment"},{"name":"Popover"},{"name":"PopoverContent"},{"name":"PopoverTrigger"},{"name":"Progress"},{"name":"Prose"},{"name":"QrCode"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"ScheduleToolbar"},{"name":"SegmentedControl"},{"name":"SendMatrix"},{"name":"Separator"},{"name":"Sheet"},{"name":"SheetContent"},{"name":"SheetDescription"},{"name":"SheetFooter"},{"name":"SheetHeader"},{"name":"SheetTitle"},{"name":"SheetTrigger"},{"name":"Sidebar"},{"name":"SidebarFooter"},{"name":"SidebarHeader"},{"name":"Skeleton"},{"name":"Sortable"},{"name":"Sparkline"},{"name":"Spectrum"},{"name":"Spinner"},{"name":"Stat"},{"name":"Stepper"},{"name":"TabBar"},{"name":"Table"},{"name":"TableEmpty"},{"name":"TableToolbar"},{"name":"Tabs"},{"name":"TilePicker"},{"name":"Timeline"},{"name":"Toaster"},{"name":"Toggle"},{"name":"ToggleGroup"},{"name":"Toolbar"},{"name":"Tooltip"},{"name":"Transport"},{"name":"Tree"},{"name":"Waveform"},{"name":"WeekView"},{"name":"XYPad"}]} */
 (function(react, react_dom) {
 	// \0rolldown/runtime.js
 	var __create = Object.create;
@@ -4491,6 +4491,25 @@
 		const { children, ids } = props;
 		return h(PartIdsContext.Provider, { value: ids }, children);
 	}
+	// packages/react/src/shared/overlays.ts
+	/** A trigger part for one overlay. Each overlay needs its own type, because parts are matched by type. */
+	function createOverlayTrigger(name) {
+		function OverlayTrigger(props) {
+			return props.children;
+		}
+		OverlayTrigger.displayName = name;
+		return OverlayTrigger;
+	}
+	/** The trigger element of a dialog-like layer: it gets `aria-haspopup` and opens the layer on click. */
+	function renderOverlayTrigger(children, part, onOpen) {
+		var _findPart;
+		const child = (_findPart = findPart(children, part)) === null || _findPart === void 0 ? void 0 : _findPart.props.children;
+		if (!react.isValidElement(child)) return;
+		return react.cloneElement(child, {
+			"aria-haspopup": "dialog",
+			onClick: overlayChain(child, onOpen)
+		});
+	}
 	// packages/react/src/components/BottomSheet/BottomSheet.ts
 	const BOTTOM_SHEET_DEFAULT_SNAPS = ["50%"];
 	const BOTTOM_SHEET_FOCUSABLE = [
@@ -4501,6 +4520,7 @@
 		"a[href]",
 		"[tabindex=\"0\"]"
 	].join(", ");
+	const BottomSheetTrigger = createOverlayTrigger("BottomSheetTrigger");
 	const BottomSheetContext = react.createContext({
 		close: () => void 0,
 		padded: false
@@ -4537,7 +4557,7 @@
 		return snap;
 	}
 	function BottomSheetField(props, ref) {
-		const { children, className, contained, defaultOpen, defaultSnap: defaultSnapProp, label, open, padded, showClose: showCloseProp, snap: snapProp, snapPoints, trigger, onClose, onOpen: onOpenProp, onSnapChange } = props;
+		const { children, className, contained, defaultOpen, defaultSnap: defaultSnapProp, label, open, padded, showClose: showCloseProp, snap: snapProp, snapPoints, onClose, onOpen: onOpenProp, onSnapChange } = props;
 		const defaultSnap = defaultSnapProp || 0;
 		const shouldShowClose = showCloseProp !== false;
 		const t = useT();
@@ -4732,23 +4752,22 @@
 			}, bar);
 		}
 		const height = getBottomSheetHeight(dragHeight, snaps[index]);
-		const { parts: headers, rest: body } = splitParts(children, BottomSheetHeader);
+		const { rest: untriggered } = splitParts(children, BottomSheetTrigger);
+		const { parts: headers, rest: body } = splitParts(untriggered, BottomSheetHeader);
 		const header = headers[0];
 		const hasTitle = Boolean(findPart(children, BottomSheetTitle, [BottomSheetHeader]));
 		warnLooseParts("BottomSheet", children, [
+			BottomSheetTrigger,
 			BottomSheetHeader,
 			BottomSheetContent,
 			BottomSheetFooter
-		], [BottomSheetHeader]);
+		], [BottomSheetTrigger, BottomSheetHeader]);
 		if (!hasTitle && !label) warnOnce("BottomSheet:name", "BottomSheet has no accessible name. Add a BottomSheet.Title or pass `label`.");
 		const ids = {
 			descriptionId: `${autoId}d`,
 			titleId: `${autoId}t`
 		};
-		return h(react.Fragment, null, trigger && react.cloneElement(trigger, {
-			"aria-haspopup": "dialog",
-			onClick: onOpen
-		}), isOpen && h("div", {
+		return h(react.Fragment, null, renderOverlayTrigger(children, BottomSheetTrigger, onOpen), isOpen && h("div", {
 			ref: overlayRef,
 			className: cx("gds-mob-scrim", contained && "is-contained"),
 			onPointerDown: onScrimPointerDown
@@ -4784,12 +4803,15 @@
 		Content: BottomSheetContent,
 		Footer: BottomSheetFooter,
 		Header: BottomSheetHeader,
-		Title: BottomSheetTitle
+		Title: BottomSheetTitle,
+		Trigger: BottomSheetTrigger
 	});
 	// packages/react/src/components/ActionSheet/ActionSheet.ts
 	function ActionSheetField(props, ref) {
-		const { actions: actionsProp, cancelLabel, className, contained, defaultOpen, description, label, open, title, trigger, onClose, onOpen, onSelect } = props;
+		const { actions: actionsProp, cancelLabel, children, className, contained, defaultOpen, description, label, open, title, onClose, onOpen, onSelect } = props;
 		const actions = actionsProp || [];
+		const { parts: triggers } = splitParts(children, BottomSheetTrigger);
+		warnLooseParts("ActionSheet", children, [BottomSheetTrigger], [BottomSheetTrigger]);
 		const t = useT();
 		const firstEnabledIndex = actions.findIndex((action) => !action.disabled);
 		function renderContent(close) {
@@ -4840,12 +4862,12 @@
 			ref,
 			showClose: false,
 			snapPoints: ["auto"],
-			trigger,
 			onClose,
 			onOpen
-		}, title && h(BottomSheet.Header, null, h(BottomSheet.Title, null, title)), h(BottomSheet.Content, { children: renderContent }));
+		}, ...triggers, title && h(BottomSheet.Header, null, h(BottomSheet.Title, null, title)), h(BottomSheet.Content, { children: renderContent }));
 	}
-	const ActionSheet = react.forwardRef(ActionSheetField);
+	const ActionSheetBase = react.forwardRef(ActionSheetField);
+	const ActionSheet = Object.assign(ActionSheetBase, { Trigger: BottomSheetTrigger });
 	// packages/web/src/dates.ts
 	const NOTIFY_KEYS = [
 		"ArrowDown",
@@ -6014,14 +6036,7 @@
 		"textarea:not(:disabled)",
 		".gds-dialog-foot button"
 	].join(", ");
-	function renderDialogTrigger(trigger, onOpen) {
-		if (!trigger) return;
-		const onClick = overlayChain(trigger, onOpen);
-		return react.cloneElement(trigger, {
-			"aria-haspopup": "dialog",
-			onClick
-		});
-	}
+	const DialogTrigger = createOverlayTrigger("DialogTrigger");
 	const DialogContext = react.createContext({ close: () => void 0 });
 	function DialogHeader(props) {
 		const { children, className } = props;
@@ -6053,7 +6068,7 @@
 		return h("footer", { className: cx("gds-dialog-foot", className) }, typeof children === "function" ? children(close) : children);
 	}
 	function DialogField(props, ref) {
-		const { alert: isAlert, children, defaultOpen, label, open, showClose: showCloseProp, side, trigger, width, onClose: onCloseProp, onOpen: onOpenProp } = props;
+		const { alert: isAlert, children, defaultOpen, label, open, showClose: showCloseProp, side, width, onClose: onCloseProp, onOpen: onOpenProp } = props;
 		const autoId = useId();
 		const [isOpen, setOpen] = useOpen({
 			defaultOpen,
@@ -6101,25 +6116,26 @@
 		function onBackdropDown(event) {
 			if (event.target === event.currentTarget && !isAlert) onClose();
 		}
-		const triggerElement = trigger;
 		const t = useT();
 		const shouldShowClose = showCloseProp !== null && showCloseProp !== void 0 ? showCloseProp : !isAlert;
+		const { rest: body } = splitParts(children, DialogTrigger);
 		const through = [DialogHeader, DialogContent];
 		const hasTitle = Boolean(findPart(children, DialogTitle, through));
 		const hasDescription = Boolean(findPart(children, DialogDescription, through));
 		warnLooseParts("Dialog", children, [
+			DialogTrigger,
 			DialogHeader,
 			DialogTitle,
 			DialogDescription,
 			DialogContent,
 			DialogFooter
-		]);
+		], [DialogTrigger]);
 		if (!hasTitle && !label) warnOnce("Dialog:name", "Dialog has no accessible name. Add a Dialog.Title or pass `label`.");
 		const ids = {
 			descriptionId: autoId + "d",
 			titleId: autoId + "t"
 		};
-		return h(react.Fragment, null, renderDialogTrigger(triggerElement, onOpen), isOpen && h("div", {
+		return h(react.Fragment, null, renderOverlayTrigger(children, DialogTrigger, onOpen), isOpen && h("div", {
 			className: cx("gds-overlay", side && "gds-overlay--" + side),
 			onPointerDown: onBackdropDown
 		}, h("div", {
@@ -6138,7 +6154,7 @@
 			className: "gds-btn gds-btn--ghost gds-btn--icon gds-dialog-x",
 			type: "button",
 			onClick: onClose
-		}, h(Icon, { name: "close" })), h(DialogContext.Provider, { value: { close: onClose } }, h(PartIdsProvider, { ids }, children)))));
+		}, h(Icon, { name: "close" })), h(DialogContext.Provider, { value: { close: onClose } }, h(PartIdsProvider, { ids }, body)))));
 	}
 	const DialogBase = react.forwardRef(DialogField);
 	const Dialog = Object.assign(DialogBase, {
@@ -6146,11 +6162,12 @@
 		Description: DialogDescription,
 		Footer: DialogFooter,
 		Header: DialogHeader,
-		Title: DialogTitle
+		Title: DialogTitle,
+		Trigger: DialogTrigger
 	});
 	// packages/react/src/components/AlertDialog/AlertDialog.ts
 	function AlertDialogField(props, ref) {
-		const { actionLabel, cancelLabel, children, defaultOpen, description, destructive, open, title, trigger, width, onAction, onClose, onOpen } = props;
+		const { actionLabel, cancelLabel, children, defaultOpen, description, destructive, open, title, width, onAction, onClose, onOpen } = props;
 		const t = useT();
 		const autoId = useId();
 		const [isOpen, setOpenRaw] = useOpen({
@@ -6208,6 +6225,7 @@
 		function onOpenRequest() {
 			setOpen(true);
 		}
+		const { parts: triggers, rest: content } = splitParts(children, DialogTrigger);
 		const cancelProps = {
 			"data-autofocus": true,
 			disabled: isBusy,
@@ -6218,11 +6236,10 @@
 			alert: true,
 			open: isOpen,
 			showClose: false,
-			trigger,
 			width,
 			onClose: onCancel,
 			onOpen: onOpenRequest
-		}, h(Dialog.Header, null, h(Dialog.Title, null, title)), h(Dialog.Content, null, h(Dialog.Description, null, description), children, error && h(AlertExport, {
+		}, ...triggers, h(Dialog.Header, null, h(Dialog.Title, null, title)), h(Dialog.Content, null, h(Dialog.Description, null, description), content, error && h(AlertExport, {
 			className: "gds-ad-error",
 			tone: "danger"
 		}, h(AlertExport.Content, null, error))), h(Dialog.Footer, null, h(Button, cancelProps, cancelLabel || t("extras.alertDialog.cancel", "Cancel")), h(Button, {
@@ -6232,7 +6249,8 @@
 			onClick: runAction
 		}, actionLabel || t("extras.alertDialog.confirm", "Confirm"))));
 	}
-	const AlertDialog = react.forwardRef(AlertDialogField);
+	const AlertDialogBase = react.forwardRef(AlertDialogField);
+	const AlertDialog = Object.assign(AlertDialogBase, { Trigger: DialogTrigger });
 	// packages/web/src/placement.ts
 	const PLACEMENT_EDGE = 8;
 	const PLACEMENT_TOLERANCE = .5;
@@ -6677,7 +6695,8 @@
 		Description: DialogDescription,
 		Footer: DialogFooter,
 		Header: DialogHeader,
-		Title: DialogTitle
+		Title: DialogTitle,
+		Trigger: DialogTrigger
 	});
 	// packages/react/src/shared/menu.ts
 	const MENU_ITEM = "[role=\"menuitem\"]:not([aria-disabled=\"true\"])";
@@ -10818,6 +10837,10 @@
 		}, t("hold.help")));
 	}
 	// packages/react/src/components/HoverCard/HoverCard.ts
+	const HoverCardTrigger = createOverlayTrigger("HoverCardTrigger");
+	function HoverCardContent(props) {
+		return h(react.Fragment, null, props.children);
+	}
 	let shown = null;
 	function claim(next) {
 		const previous = shown;
@@ -10828,7 +10851,8 @@
 		if ((shown === null || shown === void 0 ? void 0 : shown.id) === id) shown = null;
 	}
 	function HoverCardField(props, ref) {
-		const { align, children, className, closeDelay, defaultOpen, open, openDelay, trigger, width, onClose, onOpen } = props;
+		var _findPart;
+		const { align, children, className, closeDelay, defaultOpen, open, openDelay, width, onClose, onOpen } = props;
 		const autoId = useId();
 		const [isOpen, setOpen] = useOpen({
 			defaultOpen,
@@ -10836,10 +10860,14 @@
 			onClose,
 			onOpen
 		});
+		const triggerChild = (_findPart = findPart(children, HoverCardTrigger)) === null || _findPart === void 0 ? void 0 : _findPart.props.children;
+		const content = findPart(children, HoverCardContent);
 		const wrapRef = useRef(null);
 		const timerRef = useRef(0);
 		const openAfter = openDelay !== null && openDelay !== void 0 ? openDelay : 700;
 		const closeAfter = closeDelay !== null && closeDelay !== void 0 ? closeDelay : 300;
+		warnLooseParts("HoverCard", children, [HoverCardTrigger, HoverCardContent], [HoverCardTrigger, HoverCardContent]);
+		if (!react.isValidElement(triggerChild)) warnOnce("HoverCard:trigger", "HoverCard has no trigger. Put one element in HoverCard.Trigger.");
 		useOpenHandle(ref, setOpen);
 		usePlacement(() => {
 			var _wrapRef$current$quer, _wrapRef$current;
@@ -10897,13 +10925,17 @@
 			onKeyDown,
 			onPointerEnter,
 			onPointerLeave
-		}, react.cloneElement(trigger, { "aria-describedby": isOpen ? autoId : void 0 }), isOpen && h("div", {
+		}, react.isValidElement(triggerChild) && react.cloneElement(triggerChild, { "aria-describedby": isOpen ? autoId : void 0 }), isOpen && h("div", {
 			className: cx("gds-pop gds-hovercard", align === "end" && "is-end", className),
 			id: autoId,
 			style: width ? { width } : void 0
-		}, children));
+		}, content === null || content === void 0 ? void 0 : content.props.children));
 	}
-	const HoverCard = react.forwardRef(HoverCardField);
+	const HoverCardBase = react.forwardRef(HoverCardField);
+	const HoverCard = Object.assign(HoverCardBase, {
+		Content: HoverCardContent,
+		Trigger: HoverCardTrigger
+	});
 	// packages/react/src/components/InputCheckbox/InputCheckbox.ts
 	function InputCheckboxField(props, ref) {
 		const { defaultValue = false, disabled, label, locked, value: valueProp, onValueChange } = props;
@@ -14892,7 +14924,9 @@
 	}
 	// packages/react/src/components/KeyboardShortcuts/KeyboardShortcuts.ts
 	function KeyboardShortcutsField(props, ref) {
-		const { defaultOpen, groups, hotkey: hotkeyProp, open, title: titleProp, trigger, width, onClose, onOpen } = props;
+		const { children, defaultOpen, groups, hotkey: hotkeyProp, open, title: titleProp, width, onClose, onOpen } = props;
+		const { parts: triggers } = splitParts(children, DialogTrigger);
+		warnLooseParts("KeyboardShortcuts", children, [DialogTrigger], [DialogTrigger]);
 		const t = useT();
 		const baseId = useId();
 		const hotkey = hotkeyProp === void 0 ? "?" : hotkeyProp;
@@ -14973,13 +15007,13 @@
 		}
 		return h(Dialog, {
 			open: isOpen,
-			trigger,
 			width: width || "min(720px, 100%)",
 			onClose: onDialogClose,
 			onOpen: onDialogOpen
-		}, h(Dialog.Header, null, h(Dialog.Title, null, title)), h(Dialog.Content, { className: "gds-shortcuts" }, (groups || activeGroups(active)).map(renderGroup)));
+		}, ...triggers, h(Dialog.Header, null, h(Dialog.Title, null, title)), h(Dialog.Content, { className: "gds-shortcuts" }, (groups || activeGroups(active)).map(renderGroup)));
 	}
-	const KeyboardShortcuts = react.forwardRef(KeyboardShortcutsField);
+	const KeyboardShortcutsBase = react.forwardRef(KeyboardShortcutsField);
+	const KeyboardShortcuts = Object.assign(KeyboardShortcutsBase, { Trigger: DialogTrigger });
 	// packages/react/src/components/LineChart/LineChart.ts
 	const LINE_MARGIN_BOTTOM = 26;
 	const LINE_MARGIN_RIGHT = 16;
@@ -15720,9 +15754,16 @@
 		}, menus.map(renderMenu));
 	}
 	// packages/react/src/components/Popover/Popover.ts
+	function PopoverContent(props) {
+		return h(react.Fragment, null, props.children);
+	}
 	function PopoverField(props, ref) {
-		const { align, children, defaultOpen, label, open, openOn, trigger, width, onClose, onOpen } = props;
+		const { align, children, defaultOpen, label, open, openOn, width, onClose, onOpen } = props;
 		const isHover = openOn === "hover";
+		const trigger = findPart(children, AnchorTrigger);
+		const content = findPart(children, PopoverContent);
+		warnLooseParts("Popover", children, [AnchorTrigger, PopoverContent], [AnchorTrigger, PopoverContent]);
+		if (!react.isValidElement(trigger === null || trigger === void 0 ? void 0 : trigger.props.children)) warnOnce("Popover:trigger", "Popover has no trigger. Put one element in Popover.Trigger.");
 		return h(Anchor, {
 			ref,
 			align,
@@ -15731,14 +15772,18 @@
 			open,
 			onClose,
 			onOpen
-		}, h(Anchor.Trigger, null, trigger), h(Anchor.Content, {
+		}, trigger && h(Anchor.Trigger, null, trigger.props.children), h(Anchor.Content, {
 			className: cx("gds-pop gds-popover", align === "end" && "is-end"),
 			label: isHover ? void 0 : label,
 			role: isHover ? void 0 : "dialog",
 			style: width ? { width } : void 0
-		}, children));
+		}, content === null || content === void 0 ? void 0 : content.props.children));
 	}
-	const Popover = react.forwardRef(PopoverField);
+	const PopoverBase = react.forwardRef(PopoverField);
+	const Popover = Object.assign(PopoverBase, {
+		Content: PopoverContent,
+		Trigger: AnchorTrigger
+	});
 	// packages/react/src/components/MonthView/MonthView.ts
 	const MONTH_VIEW_DAY_MS = 864e5;
 	const MONTH_VIEW_KEY_STEPS = {
@@ -15867,13 +15912,12 @@
 			}, day.getDate()), dayEvents.slice(0, max).map(renderVisibleChip), hasOverflow && h(Popover, {
 				align: column > 3 ? "end" : void 0,
 				label: fullDate,
-				trigger: h("button", {
-					className: "gds-sched-more",
-					tabIndex: isTabbable ? 0 : -1,
-					type: "button"
-				}, moreText),
 				width: 280
-			}, h("div", { className: "gds-month-pop" }, h("strong", { className: "gds-month-pop-title" }, fullDate), h("ul", { className: "gds-month-pop-list" }, dayEvents.map(renderPopoverItem)))));
+			}, h(Popover.Trigger, null, h("button", {
+				className: "gds-sched-more",
+				tabIndex: isTabbable ? 0 : -1,
+				type: "button"
+			}, moreText)), h(Popover.Content, null, h("div", { className: "gds-month-pop" }, h("strong", { className: "gds-month-pop-title" }, fullDate), h("ul", { className: "gds-month-pop-list" }, dayEvents.map(renderPopoverItem))))));
 		}
 		function renderWeek(week) {
 			return h("div", {
@@ -20493,11 +20537,13 @@
 	var src_exports = /* @__PURE__ */ __exportAll({
 		Accordion: () => Accordion,
 		ActionSheet: () => ActionSheet,
+		ActionSheetTrigger: () => BottomSheetTrigger,
 		Agenda: () => Agenda,
 		Alert: () => AlertExport,
 		AlertActions: () => AlertActions,
 		AlertContent: () => AlertContent,
 		AlertDialog: () => AlertDialog,
+		AlertDialogTrigger: () => DialogTrigger,
 		AlertTitle: () => AlertTitle,
 		Anchor: () => Anchor,
 		AnchorContent: () => AnchorContent,
@@ -20523,6 +20569,7 @@
 		BottomSheetFooter: () => BottomSheetFooter,
 		BottomSheetHeader: () => BottomSheetHeader,
 		BottomSheetTitle: () => BottomSheetTitle,
+		BottomSheetTrigger: () => BottomSheetTrigger,
 		Breadcrumb: () => Breadcrumb,
 		Button: () => Button,
 		Calendar: () => CalendarBox,
@@ -20555,6 +20602,7 @@
 		DialogFooter: () => DialogFooter,
 		DialogHeader: () => DialogHeader,
 		DialogTitle: () => DialogTitle,
+		DialogTrigger: () => DialogTrigger,
 		DownloadButton: () => DownloadButton,
 		DropdownMenu: () => DropdownMenu,
 		EmptyState: () => EmptyStateExport,
@@ -20568,6 +20616,8 @@
 		Group: () => Group,
 		HoldButton: () => HoldButton,
 		HoverCard: () => HoverCard,
+		HoverCardContent: () => HoverCardContent,
+		HoverCardTrigger: () => HoverCardTrigger,
 		Icon: () => Icon,
 		IconButton: () => IconButton,
 		Input: () => Input,
@@ -20599,6 +20649,7 @@
 		InstallPrompt: () => InstallPrompt,
 		Kanban: () => Kanban,
 		KeyboardShortcuts: () => KeyboardShortcuts,
+		KeyboardShortcutsTrigger: () => DialogTrigger,
 		Knob: () => Knob,
 		LineChart: () => LineChart,
 		List: () => ListExport,
@@ -20623,6 +20674,8 @@
 		Pagination: () => Pagination,
 		PixPayment: () => PixPayment,
 		Popover: () => Popover,
+		PopoverContent: () => PopoverContent,
+		PopoverTrigger: () => AnchorTrigger,
 		Progress: () => Progress,
 		Prose: () => Prose,
 		QrCode: () => QrCode,
@@ -20638,6 +20691,7 @@
 		SheetFooter: () => DialogFooter,
 		SheetHeader: () => DialogHeader,
 		SheetTitle: () => DialogTitle,
+		SheetTrigger: () => DialogTrigger,
 		Sidebar: () => SidebarExport,
 		SidebarFooter: () => SidebarFooter,
 		SidebarHeader: () => SidebarHeader,

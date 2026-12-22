@@ -79,7 +79,7 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - People: `Avatar` for a person or team (initials when there is no picture), in a `List` row or next to a name.
 - Icon-only actions: `IconButton` with an `aria-label`, in a toolbar or a `Group`; wrap it in `Tooltip` when the icon is not obvious.
 - Actions: one `primary` `Button` (`block` for full-width stacked actions on phones); more actions in a `DropdownMenu`; the same actions on right-click with `ContextMenu`; every page and action in `Command` (Cmd+K with `CommandDialog`), and the keys that run them in `KeyboardShortcuts` (a `Dialog` that opens with `?`). Declare the keys once with `defineShortcuts` and bind them with `useShortcuts` (React), never with your own `keydown` listener: it keeps single-key shortcuts (`G D`, `N`, `?`) from running while the user types or works in a form, reports two shortcuts on the same key in development, and feeds the list of `KeyboardShortcuts`.
-- Open and close: every layer (`Dialog`, `AlertDialog`, `Sheet`, `BottomSheet`, `ActionSheet`, `Anchor`, `Popover`, `DropdownMenu`, `Tooltip`, `HoverCard`, `CommandDialog`, `KeyboardShortcuts`, `NotificationCenter`) and every picker input opens by itself (`defaultOpen` starts it open). To keep the state in your app pass `open` with `onOpen` and `onClose`, which report what the user asked for (click, Esc, outside click, timers, a choice) and never fire when `open` changes from outside. To open one from code use a ref: `ref.current.open()` and `ref.current.close()` (the `OpenHandle` type). Picker inputs keep their `ref` on the field, so they take `open` but have no handle. There is no `onOpenChange`; `Banner`, `InstallPrompt` and `NotificationPrompt` report their close button with `onClose`.
+- Open and close: every layer (`Dialog`, `AlertDialog`, `Sheet`, `BottomSheet`, `ActionSheet`, `Anchor`, `Popover`, `DropdownMenu`, `Tooltip`, `HoverCard`, `CommandDialog`, `KeyboardShortcuts`, `NotificationCenter`) and every picker input opens by itself (`defaultOpen` starts it open). To keep the state in your app pass `open` with `onOpen` and `onClose`, which report what the user asked for (click, Esc, outside click, timers, a choice) and never fire when `open` changes from outside. The element that opens a layer is a part, `X.Trigger` with the one element inside (`Dialog.Trigger`, `Sheet.Trigger`, `AlertDialog.Trigger`, `BottomSheet.Trigger`, `ActionSheet.Trigger`, `KeyboardShortcuts.Trigger`, `Anchor.Trigger`, `Popover.Trigger`, `HoverCard.Trigger`), never a `trigger` prop; its own `onClick` still runs and `preventDefault()` keeps the layer closed (`HoverCard` opens on hover and focus instead). To open one from code use a ref: `ref.current.open()` and `ref.current.close()` (the `OpenHandle` type). Picker inputs keep their `ref` on the field, so they take `open` but have no handle. There is no `onOpenChange`; `Banner`, `InstallPrompt` and `NotificationPrompt` report their close button with `onClose`.
 - Layers: `Tooltip` names a control, `HoverCard` previews a person or link on hover (never essential information), `Popover` holds a small task, `Anchor` is the unstyled base to build your own floating panel (a swatch picker, a mention list) with the open state, Esc, outside press, focus return and flip near the edge of the screen, `Dialog` blocks the page for a decision, `AlertDialog` confirms a destructive action (focus on Cancel), `Sheet` slides in for filters and details. Every floating panel (menus, pickers, `Popover`, `HoverCard`, `NotificationCenter`, `Anchor`) opens on the opposite side and shifts along the edge when it does not fit in the window.
 - Sections: a container takes its sections as parts passed as children, in the order written: `Card`, `Dialog`, `Sheet`, `BottomSheet`, `Alert`, `Banner`, `EmptyState`, `PageHeader`, `AppShell` and `Sidebar` (`Card.Header` with `Card.Title`, `Card.Description` and `Card.Actions`, then `Card.Content` and `Card.Footer`). `Actions` always ends the row in `Card.Header`, `Alert`, `Banner` and `PageHeader` (`EmptyState` renders it where written), and the AppShell, Sidebar and BottomSheet header parts keep their fixed place. Content always goes in `X.Content`; loose children are not content. Every part also has a flat export (`CardFooter`), which Next.js Server Components need. A part wrapped in your own component is not found, because parts are matched by type. `Table`, `Command`, `Input.Combobox`, `Input.MultiSelect` and `ChatThread` take `X.Empty` for the text shown when nothing matches. `Dialog`, `Sheet` and `BottomSheet` are named by their `X.Title`; `label` is the fallback name.
 - Navigation: `AppShell` for the frame (`AppShell.Aside` for a side column, `AppShell.TabBar` to swap the sidebar for a bottom `TabBar` on phones), `PageHeader` at the top of each page, `Stepper` for multi-step flows, `Sidebar` for the app, `Tabs` within a page, `Breadcrumb` for depth, `Pagination` under long tables.
@@ -1810,6 +1810,7 @@ Props:
 export interface AlertDialogProps {
   actionLabel?: string;
   cancelLabel?: string;
+  /** `AlertDialog.Trigger`; anything else is shown under the description. */
   children?: ReactNode;
   defaultOpen?: boolean;
   description: ReactNode;
@@ -1817,7 +1818,6 @@ export interface AlertDialogProps {
   /** Controlled state. The dialog asks to change it through `onOpen` and `onClose`. */
   open?: boolean;
   title: ReactNode;
-  trigger?: ReactElement;
   width?: number | string;
   onAction?: () => void | Promise<unknown>;
   onClose?: () => void;
@@ -1827,11 +1827,11 @@ export interface AlertDialogProps {
 
 A modal that interrupts for a decision that matters. Like `Dialog` with `alert`, but with the buttons built in.
 
-- `title` and `description` are required. `actionLabel` (default Confirm) and `cancelLabel` (default Cancel). `width` (number or CSS length) sets the dialog width; `children` render below the description.
+- `title` and `description` are required. `actionLabel` (default Confirm) and `cancelLabel` (default Cancel). `width` (number or CSS length) sets the dialog width; `children` render below the description, except `AlertDialog.Trigger`.
 - `destructive` makes the action a primary button with `tone="danger"`.
 - Focus starts on Cancel. Escape and Cancel close it; a click on the scrim does not.
 - `onAction` may return a promise: the button shows a Spinner and the dialog stays open (Cancel and Escape are off) until it resolves. If it rejects, the error message shows inline and focus returns to Cancel.
-- `trigger`, or `open` / `defaultOpen` / `onOpen` / `onClose`, or a ref with `open()` and `close()`.
+- `AlertDialog.Trigger` (flat export `AlertDialogTrigger`) wraps the element that opens it, as `Dialog.Trigger`; or `open` / `defaultOpen` / `onOpen` / `onClose`, or a ref with `open()` and `close()`.
 - Text: `extras.alertDialog.cancel`, `.confirm`, `.error`.
 
 Do: name the action with the verb ("Delete project") and say what will be lost.
@@ -3074,6 +3074,8 @@ Props:
 export interface ActionSheetProps {
   actions: ActionSheetAction[];
   cancelLabel?: string;
+  /** `ActionSheet.Trigger`. */
+  children?: ReactNode;
   className?: string;
   contained?: boolean;
   defaultOpen?: boolean;
@@ -3082,7 +3084,6 @@ export interface ActionSheetProps {
   /** Controlled state. The sheet asks to change it through `onOpen` and `onClose`. */
   open?: boolean;
   title?: string;
-  trigger?: ReactElement;
   onClose?: () => void;
   onOpen?: () => void;
   onSelect?: (action: ActionSheetAction) => void;
@@ -3095,7 +3096,7 @@ A `BottomSheet` preset for a short list of actions, with a Cancel button at the 
 - `title` or `label` names the sheet; `description` adds a muted line above the actions.
 - `cancelLabel`: default "Cancel" (key `mobile.action.cancel`).
 - `onSelect(action)`: called when an action has no `onSelect` of its own.
-- `open`/`defaultOpen`/`onOpen`/`onClose` and a ref with `open()` and `close()`, `trigger` and `contained` work as in `BottomSheet`. Focus starts on the first enabled action.
+- `open`/`defaultOpen`/`onOpen`/`onClose` and a ref with `open()` and `close()`, `ActionSheet.Trigger` (flat export `ActionSheetTrigger`, a child) and `contained` work as in `BottomSheet`. Focus starts on the first enabled action.
 
 Do: keep it to 2 to 5 actions with verbs.
 Don't: use it for navigation or forms; use `BottomSheet`.
@@ -3141,7 +3142,7 @@ Props:
 
 ```ts
 export interface BottomSheetProps {
-  /** `BottomSheet.Header`, `.Content` and `.Footer`. The header always sits under the grab handle. */
+  /** `BottomSheet.Trigger`, `.Header`, `.Content` and `.Footer`. The header always sits under the grab handle. */
   children?: ReactNode;
   className?: string;
   contained?: boolean;
@@ -3157,7 +3158,6 @@ export interface BottomSheetProps {
   showClose?: boolean;
   snap?: number;
   snapPoints?: Array<string | number>;
-  trigger?: ReactElement;
   onClose?: () => void;
   onOpen?: () => void;
   onSnapChange?: (index: number) => void;
@@ -3166,9 +3166,9 @@ export interface BottomSheetProps {
 
 A modal sheet that rises from the bottom, with a square drag handle, snap points and drag to dismiss. It follows `Dialog`: focus moves in, Tab is trapped, Escape closes, focus returns to the trigger, a tap on the scrim (`--gds-scrim`) closes it.
 
-- Sections are parts passed as children: `BottomSheet.Header` (holds `BottomSheet.Title`; it always sits under the drag handle, next to the close button), `BottomSheet.Content` (a node, or `(close) => node`) and `BottomSheet.Footer` (node or `(close) => node`), the content and footer in the order written. Flat exports: `BottomSheetHeader`, `BottomSheetTitle`, `BottomSheetContent`, `BottomSheetFooter`. A part wrapped in your own component is not found.
+- Sections are parts passed as children: `BottomSheet.Trigger` (the one element that opens it), `BottomSheet.Header` (holds `BottomSheet.Title`; it always sits under the drag handle, next to the close button), `BottomSheet.Content` (a node, or `(close) => node`) and `BottomSheet.Footer` (node or `(close) => node`), the content and footer in the order written. Flat exports: `BottomSheetTrigger`, `BottomSheetHeader`, `BottomSheetTitle`, `BottomSheetContent`, `BottomSheetFooter`. A part wrapped in your own component is not found.
 - `BottomSheet.Title` names the sheet (`aria-labelledby`). `label` is the accessible name when there is no title part; with neither, development builds warn once that the sheet has no name. Only the first `BottomSheet.Header` is used, and children that are not parts render under the header; development builds warn about both.
-- `open`/`defaultOpen`/`onOpen`/`onClose` and a ref with `open()` and `close()`, or `trigger` (a button element) like `Dialog`.
+- `open`/`defaultOpen`/`onOpen`/`onClose` and a ref with `open()` and `close()`, or `BottomSheet.Trigger` like `Dialog.Trigger`.
 - `snapPoints`: heights as `'40%'`, pixels or `'auto'` (default `['50%']`). `snap`/`defaultSnap`/`onSnapChange` use the index. Use `'auto'` alone, not mixed with others.
 - Drag the handle or title area up or down; on release it goes to the nearest snap point, or closes when it is nearer to closed (a fast downward flick counts). Only the handle and header have `touch-action: none`, so the body still scrolls. The handle is also a button: click cycles the snap points, Up and Down arrows move between them.
 - The sheet is capped below the top safe area and pads the bottom with `env(safe-area-inset-bottom)`. The page does not scroll behind it.
@@ -3590,7 +3590,7 @@ Props:
 ```ts
 export interface DialogProps {
   alert?: boolean;
-  /** `Dialog.Header`, `.Content` and `.Footer`, rendered in the order written. */
+  /** `Dialog.Trigger`, then `Dialog.Header`, `.Content` and `.Footer`, rendered in the order written. */
   children?: ReactNode;
   defaultOpen?: boolean;
   /** Accessible name when there is no `Dialog.Title`. */
@@ -3599,7 +3599,6 @@ export interface DialogProps {
   open?: boolean;
   /** Shows the close button in the corner. Defaults to true, and to false for an `alert` dialog. */
   showClose?: boolean;
-  trigger?: ReactElement;
   width?: number | string;
   onClose?: () => void;
   onOpen?: () => void;
@@ -3608,9 +3607,9 @@ export interface DialogProps {
 
 Modal window over an `scrim` backdrop, with header, body and footer split by `line`.
 
-- Sections are parts passed as children, rendered in the order written: `Dialog.Header` (holds `Dialog.Title`), `Dialog.Content` (the body, which can hold `Dialog.Description`) and `Dialog.Footer` (a node, or a function that receives `close`). Each part also has a flat export (`DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogContent`, `DialogFooter`). A part wrapped in your own component is not found.
+- Sections are parts passed as children, rendered in the order written: `Dialog.Trigger`, `Dialog.Header` (holds `Dialog.Title`), `Dialog.Content` (the body, which can hold `Dialog.Description`) and `Dialog.Footer` (a node, or a function that receives `close`). Each part also has a flat export (`DialogTrigger`, `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogContent`, `DialogFooter`). A part wrapped in your own component is not found.
 - `Dialog.Title` names the dialog (`aria-labelledby`) and `Dialog.Description` describes it (`aria-describedby`); both find their `id` from the dialog. `label` is the accessible name when there is no title part; with neither, development builds warn once that the dialog has no name. Children that are not parts render outside the content and development builds warn about them.
-- `trigger`: an element that opens it (its own `onClick` still runs); or control it with `open`, `onOpen` and `onClose`, or with a ref (`ref.current.open()` and `ref.current.close()`, type `OpenHandle`). `onOpen` and `onClose` run when the user or the ref asks, not when `open` changes from outside.
+- `Dialog.Trigger` wraps the one element that opens it, and sets `aria-haspopup="dialog"` on it. The element's own `onClick` still runs; `preventDefault()` in it keeps the dialog closed. Or control it with `open`, `onOpen` and `onClose`, or with a ref (`ref.current.open()` and `ref.current.close()`, type `OpenHandle`). `onOpen` and `onClose` run when the user or the ref asks, not when `open` changes from outside.
 - `showClose` (default true) draws the close button in the top corner, first in the tab order, with or without a header part; the header, or a content part written first, keeps room for it. `alert` makes it an `alertdialog` that only closes from its buttons, and then `showClose` defaults to false.
 - `width` (default up to 440px). Esc closes, Tab stays inside, the rest of the page is `inert` while it is open, focus returns to the trigger.
 - `defaultOpen` starts it open.
@@ -3619,7 +3618,8 @@ Do: put the confirm action last and name it with the verb ("Delete project").
 Don't: open a dialog from a dialog.
 
 ```js
-h(Dialog, { trigger: h(Button, null, 'Delete') },
+h(Dialog, null,
+  h(Dialog.Trigger, null, h(Button, null, 'Delete')),
   h(Dialog.Header, null, h(Dialog.Title, null, 'Delete project?')),
   h(Dialog.Content, null, h(Dialog.Description, null, 'You cannot undo this.')),
   h(Dialog.Footer, null, (close) => h(Button, { onClick: close }, 'Cancel')))
@@ -3636,14 +3636,14 @@ Props:
 ```ts
 export interface HoverCardProps {
   align?: 'start' | 'end';
-  children: ReactNode;
+  /** `HoverCard.Trigger` and `HoverCard.Content`. */
+  children?: ReactNode;
   className?: string;
   closeDelay?: number;
   defaultOpen?: boolean;
   /** Controlled state. The card asks to change it through `onOpen` and `onClose`. */
   open?: boolean;
   openDelay?: number;
-  trigger: ReactElement;
   width?: number | string;
   onClose?: () => void;
   onOpen?: () => void;
@@ -3652,7 +3652,7 @@ export interface HoverCardProps {
 
 A square card that previews a link or a name when the pointer rests on it or it gets keyboard focus.
 
-- `trigger` must be focusable (a link or a button). `children` is the card content.
+- `HoverCard.Trigger` wraps the one element that opens it; it must be focusable (a link or a button). `HoverCard.Content` holds the card content. Flat exports `HoverCardTrigger` and `HoverCardContent`.
 - `openDelay` (default 700ms) and `closeDelay` (default 300ms). The card stays open while the pointer is over it or focus is inside it. Escape closes it. Only one is open at a time: opening one closes the others at once (a controlled card gets `onClose` and closes when its `open` turns false).
 - Touch does not open it, and it is not announced as a dialog, so never put essential information or the only way to an action in it. Everything in it must also exist on the page the trigger leads to.
 - `align="end"`, `width` (default 280px), `open` / `defaultOpen` / `onOpen` / `onClose` and a ref with `open()` and `close()`.
@@ -3670,6 +3670,8 @@ Props:
 
 ```ts
 export interface KeyboardShortcutsProps {
+  /** `KeyboardShortcuts.Trigger`. */
+  children?: ReactNode;
   defaultOpen?: boolean;
   /**
    * A static list. Without it the dialog lists the shortcuts that are active now (`useShortcuts` and the `hotkey`
@@ -3682,7 +3684,6 @@ export interface KeyboardShortcutsProps {
   open?: boolean;
   /** The heading and accessible name. Default "Keyboard shortcuts", translated. */
   title?: string;
-  trigger?: ReactElement;
   width?: number | string;
   onClose?: () => void;
   onOpen?: () => void;
@@ -3693,7 +3694,7 @@ A `Dialog` that lists the keyboard shortcuts of an app, like the "Keyboard short
 
 - `groups`: a static list, `{label, items: {label, keys}[]}[]`. `keys` is split like a menu `shortcut` (spaces, then `+` or after leading `⌃ ⌥ ⇧ ⌘`): `'G D'` is two caps, `'⌘K'` and `'Ctrl+K'` too. An array lists alternatives, shown with a muted "or" (`['O', '↵']`). Leave it out to list the shortcuts that are active now (see below).
 - `hotkey`: the key that opens it from anywhere, `'?'` by default. `false` or `null` turns it off. It joins the same registry as `useShortcuts`, so it never runs while focus is in a field or anywhere inside a form, and two bindings on the same key are reported in development.
-- `title`: heading and accessible name, "Keyboard shortcuts" by default (translated). `width` (default up to 720px), `trigger` (an element that opens it), as in `Dialog`.
+- `title`: heading and accessible name, "Keyboard shortcuts" by default (translated). `width` (default up to 720px), `KeyboardShortcuts.Trigger` (flat export `KeyboardShortcutsTrigger`) as a child wraps an element that opens it, as `Dialog.Trigger`.
 - Opening and closing follow ADR 0009: `defaultOpen`, or `open` with `onOpen` and `onClose`, or a ref with `open()` and `close()` (`OpenHandle`). Esc and the close button close it; focus returns to where it was.
 - Screen readers: the key caps are hidden from them, since the keys are the content here. Each row instead reads its label followed by the keys in words: "Go to dashboard: G then D", "Open command palette: Command K", "Open: O or Enter". Symbol keys (`⌘ ⌃ ⌥ ⇧ ↵ ↑ ↓ ← →`) get their names from the language table, the other keys are read as written.
 
@@ -3773,13 +3774,13 @@ Props:
 ```ts
 export interface PopoverProps {
   align?: 'start' | 'end';
+  /** `Popover.Trigger` and `Popover.Content`. */
   children?: ReactNode;
   defaultOpen?: boolean;
   label?: string;
   /** Controlled state. The popover asks to change it through `onOpen` and `onClose`. */
   open?: boolean;
   openOn?: 'click' | 'hover';
-  trigger: ReactElement;
   width?: number | string;
   onClose?: () => void;
   onOpen?: () => void;
@@ -3788,7 +3789,7 @@ export interface PopoverProps {
 
 Floating panel anchored under a trigger, for small forms and details. It is `Anchor` with the Grid box (border, padding, shadow); use `Anchor` to build a panel with another look.
 
-- `trigger` (an element), `children` (content), `label` (dialog name), `align` (`start` or `end`), `width` (default 260px). `defaultOpen` starts it open. `open` with `onOpen` and `onClose` controls it; they run when the user asks, not when `open` changes from outside. A ref gives `open()` and `close()` too.
+- Parts as children: `Popover.Trigger` (the one element that opens it; the same part as `Anchor.Trigger`) and `Popover.Content` (flat exports `PopoverTrigger`, `PopoverContent`). Props: `label` (dialog name), `align` (`start` or `end`), `width` (default 260px). `defaultOpen` starts it open. `open` with `onOpen` and `onClose` controls it; they run when the user asks, not when `open` changes from outside. A ref gives `open()` and `close()` too.
 - `openOn: 'hover'` turns it into a hover card: opens after 300ms on hover or focus, for previews only.
 - Opening by click moves focus into the panel (the first control, or the panel itself). Esc, an outside click or Tab out of it closes it and focus returns to the trigger.
 - When the panel does not fit below in the window it opens above, and it shifts sideways to stay inside (see `Anchor`).
@@ -3813,7 +3814,7 @@ export interface SheetProps extends DialogProps {
 
 Panel that slides in from an edge over a `scrim`: filters, details, mobile menus. A `Dialog` with `side`.
 
-- `side`: `right` (default), `left` or `bottom` (a drawer on phones). Other props as `Dialog`: `label`, `showClose` (default true), `trigger`, `open`, `onOpen`, `onClose` and the ref. The parts are the same, in the order written: `Sheet.Header`, `Sheet.Title`, `Sheet.Description`, `Sheet.Content` and `Sheet.Footer` (flat exports `SheetHeader`, `SheetTitle`, `SheetDescription`, `SheetContent`, `SheetFooter`). `Sheet.Title` and `Sheet.Description` name and describe the panel. A part wrapped in your own component is not found. The name and loose-children warnings of `Dialog` apply.
+- `side`: `right` (default), `left` or `bottom` (a drawer on phones). Other props as `Dialog`: `label`, `showClose` (default true), `open`, `onOpen`, `onClose` and the ref. The parts are the same, in the order written: `Sheet.Trigger` (the element that opens it), `Sheet.Header`, `Sheet.Title`, `Sheet.Description`, `Sheet.Content` and `Sheet.Footer` (flat exports `SheetTrigger`, `SheetHeader`, `SheetTitle`, `SheetDescription`, `SheetContent`, `SheetFooter`). `Sheet.Title` and `Sheet.Description` name and describe the panel. A part wrapped in your own component is not found. The name and loose-children warnings of `Dialog` apply.
 - The content scrolls; header and footer stay.
 
 Do: use `bottom` in the App variant, `right` on desktop.

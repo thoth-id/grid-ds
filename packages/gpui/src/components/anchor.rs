@@ -3,7 +3,7 @@ use super::popover::Align;
 use super::popup::Popup;
 use gpui::{
     AnyElement, App, ElementId, IntoElement, ParentElement, Pixels, RenderOnce, Role, SharedString,
-    Window, prelude::*, px,
+    Window, div, prelude::*, px,
 };
 use gpui_base::{Align as Spot, Placement};
 use std::time::Duration;
@@ -38,7 +38,7 @@ const CLOSE_DELAY: Duration = Duration::from_millis(150);
 #[derive(IntoElement)]
 pub struct Anchor {
     id: ElementId,
-    trigger: AnyElement,
+    trigger: Option<AnyElement>,
     children: Vec<AnyElement>,
     align: Align,
     flip: bool,
@@ -50,10 +50,10 @@ pub struct Anchor {
 }
 
 impl Anchor {
-    pub fn new(id: impl Into<ElementId>, trigger: impl IntoElement) -> Self {
+    pub fn new(id: impl Into<ElementId>) -> Self {
         Self {
             id: id.into(),
-            trigger: trigger.into_any_element(),
+            trigger: None,
             children: Vec::new(),
             align: Align::default(),
             flip: true,
@@ -63,6 +63,13 @@ impl Anchor {
             open: OpenProps::default(),
             side: AnchorSide::default(),
         }
+    }
+
+    /// The element that opens the panel. Without one, the panel opens only through `open` or its
+    /// handle, below where the component sits.
+    pub fn trigger(mut self, trigger: impl IntoElement) -> Self {
+        self.trigger = Some(trigger.into_any_element());
+        self
     }
 
     /// Sets how the panel lines up with the trigger along its side. Default `Start`.
@@ -159,7 +166,10 @@ impl RenderOnce for Anchor {
         let keys_pending = pending.clone();
         let hover = layer.clone();
         let hover_pending = pending.clone();
-        let popup = Popup::new(self.id.clone(), self.trigger)
+        let popup = Popup::new(
+            self.id.clone(),
+            self.trigger.unwrap_or_else(|| div().into_any_element()),
+        )
             .place(placement, align)
             .flip(self.flip)
             .offset(self.offset)

@@ -1,16 +1,19 @@
 import { Alert } from '../Alert/Alert'
 import { Button } from '../Button/Button'
 import type { ButtonProps } from '../Button/Button'
-import { Dialog } from '../Dialog/Dialog'
+import { Dialog, DialogTrigger } from '../Dialog/Dialog'
+import type { DialogTriggerProps } from '../Dialog/Dialog'
 import { useOpen, useOpenHandle } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
+import { splitParts } from '../../shared/parts'
 import { React, h, useEffect, useId, useRef, useState } from '../../shared/react'
 import type { OpenHandle } from '../../shared/types'
-import type { ForwardedRef, ReactElement, ReactNode } from 'react'
+import type { ForwardRefExoticComponent, ForwardedRef, ReactElement, ReactNode, RefAttributes } from 'react'
 
 export interface AlertDialogProps {
   actionLabel?: string
   cancelLabel?: string
+  /** `AlertDialog.Trigger`; anything else is shown under the description. */
   children?: ReactNode
   defaultOpen?: boolean
   description: ReactNode
@@ -18,11 +21,16 @@ export interface AlertDialogProps {
   /** Controlled state. The dialog asks to change it through `onOpen` and `onClose`. */
   open?: boolean
   title: ReactNode
-  trigger?: ReactElement
   width?: number | string
   onAction?: () => void | Promise<unknown>
   onClose?: () => void
   onOpen?: () => void
+}
+
+export type AlertDialogTriggerProps = DialogTriggerProps
+
+export interface AlertDialogComponent extends ForwardRefExoticComponent<AlertDialogProps & RefAttributes<OpenHandle>> {
+  Trigger: (props: AlertDialogTriggerProps) => ReactElement
 }
 
 function AlertDialogField(props: AlertDialogProps, ref: ForwardedRef<OpenHandle>): ReactElement {
@@ -35,7 +43,6 @@ function AlertDialogField(props: AlertDialogProps, ref: ForwardedRef<OpenHandle>
     destructive,
     open,
     title,
-    trigger,
     width,
     onAction,
     onClose,
@@ -123,6 +130,7 @@ function AlertDialogField(props: AlertDialogProps, ref: ForwardedRef<OpenHandle>
     setOpen(true)
   }
 
+  const { parts: triggers, rest: content } = splitParts(children, DialogTrigger)
   const cancelProps: ButtonProps & { 'data-autofocus': boolean } = {
     'data-autofocus': true,
     disabled: isBusy,
@@ -134,17 +142,17 @@ function AlertDialogField(props: AlertDialogProps, ref: ForwardedRef<OpenHandle>
     alert: true,
     open: isOpen,
     showClose: false,
-    trigger,
     width,
     onClose: onCancel,
     onOpen: onOpenRequest
   },
+    ...triggers,
     h(Dialog.Header, null,
       h(Dialog.Title, null, title)
     ),
     h(Dialog.Content, null,
       h(Dialog.Description, null, description),
-      children,
+      content,
       error && h(Alert, {
         className: 'gds-ad-error',
         tone: 'danger'
@@ -166,6 +174,10 @@ function AlertDialogField(props: AlertDialogProps, ref: ForwardedRef<OpenHandle>
   )
 }
 
-const AlertDialog = React.forwardRef<OpenHandle, AlertDialogProps>(AlertDialogField)
+const AlertDialogBase = React.forwardRef<OpenHandle, AlertDialogProps>(AlertDialogField)
 
-export { AlertDialog }
+const AlertDialog: AlertDialogComponent = Object.assign(AlertDialogBase, {
+  Trigger: DialogTrigger
+})
+
+export { AlertDialog, DialogTrigger as AlertDialogTrigger }

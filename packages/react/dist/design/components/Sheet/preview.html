@@ -43,9 +43,9 @@
       return h(G.Sheet, {
         side: side,
         label: 'Filters',
-        defaultOpen: open,
-        trigger: h(G.Button, null, label)
+        defaultOpen: open
       },
+        h(G.Sheet.Trigger, null, h(G.Button, null, label)),
         h(G.Sheet.Header, null, h(G.Sheet.Title, null, 'Filters')),
         h(G.Sheet.Content, null,
           h('div', { className: 'col' },

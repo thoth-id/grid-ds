@@ -61,35 +61,40 @@
           style: { margin: 0 }
         },
           'Reviewed by ',
-          h(G.HoverCard, {
-            trigger: h('a', { href: '#', className: 'gds-link', id: 'hc1' }, '@marina.souza'),
-            children: h('div', { className: 'who' },
-              h(G.Avatar, { name: 'Marina Souza' }),
-              h('div', null,
-                h('p', { className: 'gds-text' }, h('strong', null, 'Marina Souza')),
-                h('p', { className: 'gds-text gds-muted' }, 'Finance, Estrela Bakery. Joined March 2024.'),
-                h('p', {
-                  className: 'gds-text',
-                  style: { marginTop: 8 }
-                },
-                  h(G.Badge, { tone: 'success', dot: true }, 'Available')
+          h(G.HoverCard, null,
+            h(G.HoverCard.Trigger, null, h('a', { href: '#', className: 'gds-link', id: 'hc1' }, '@marina.souza')),
+            h(G.HoverCard.Content, null,
+              h('div', { className: 'who' },
+                h(G.Avatar, { name: 'Marina Souza' }),
+                h('div', null,
+                  h('p', { className: 'gds-text' }, h('strong', null, 'Marina Souza')),
+                  h('p', { className: 'gds-text gds-muted' }, 'Finance, Estrela Bakery. Joined March 2024.'),
+                  h('p', {
+                    className: 'gds-text',
+                    style: { marginTop: 8 }
+                  },
+                    h(G.Badge, { tone: 'success', dot: true }, 'Available')
+                  )
                 )
               )
             )
-          })
+          )
         ),
         h(G.HoverCard, {
           defaultOpen: true,
           align: 'end',
-          width: 260,
-          trigger: h(G.Button, { variant: 'ghost', id: 'hc2' }, 'Order PED-4821'),
-          children: h('div', null,
-            h('p', { className: 'gds-text' }, h('strong', null, 'R$ 1.280,00')),
-            h('p', { className: 'gds-text gds-muted' },
-              'Paid on November 14 by Marina Souza. Delivery expected on November 21.'
+          width: 260
+        },
+          h(G.HoverCard.Trigger, null, h(G.Button, { variant: 'ghost', id: 'hc2' }, 'Order PED-4821')),
+          h(G.HoverCard.Content, null,
+            h('div', null,
+              h('p', { className: 'gds-text' }, h('strong', null, 'R$ 1.280,00')),
+              h('p', { className: 'gds-text gds-muted' },
+                'Paid on November 14 by Marina Souza. Delivery expected on November 21.'
+              )
             )
           )
-        })
+        )
       )
     )
   </script>

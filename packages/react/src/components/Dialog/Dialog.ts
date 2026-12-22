@@ -1,17 +1,18 @@
-import { focusWithRing, overlayChain, overlayInert, overlayTrap } from '../../../../web/src/focus'
+import { focusWithRing, overlayInert, overlayTrap } from '../../../../web/src/focus'
 import { cx } from '../../../../web/src/utils'
 import { useOpen, useOpenHandle } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
 import { warnOnce } from '../../shared/dev'
-import { PartIdsProvider, findPart, usePartIds, warnLooseParts } from '../../shared/parts'
+import { createOverlayTrigger, renderOverlayTrigger } from '../../shared/overlays'
+import type { OverlayTriggerProps } from '../../shared/overlays'
+import { PartIdsProvider, findPart, splitParts, usePartIds, warnLooseParts } from '../../shared/parts'
 import { React, h, useEffect, useId, useRef } from '../../shared/react'
 import type { OpenHandle } from '../../shared/types'
 import type {
   ForwardRefExoticComponent,
   ForwardedRef,
   KeyboardEvent as ReactKeyboardEvent,
-  MouseEvent as ReactMouseEvent,
   PointerEvent as ReactPointerEvent,
   ReactElement,
   ReactNode,
@@ -25,7 +26,7 @@ export type DialogSide =
 
 export interface DialogProps {
   alert?: boolean
-  /** `Dialog.Header`, `.Content` and `.Footer`, rendered in the order written. */
+  /** `Dialog.Trigger`, then `Dialog.Header`, `.Content` and `.Footer`, rendered in the order written. */
   children?: ReactNode
   defaultOpen?: boolean
   /** Accessible name when there is no `Dialog.Title`. */
@@ -34,7 +35,6 @@ export interface DialogProps {
   open?: boolean
   /** Shows the close button in the corner. Defaults to true, and to false for an `alert` dialog. */
   showClose?: boolean
-  trigger?: ReactElement
   width?: number | string
   onClose?: () => void
   onOpen?: () => void
@@ -43,6 +43,8 @@ export interface DialogProps {
 export interface DialogSideProps extends DialogProps {
   side?: DialogSide
 }
+
+export type DialogTriggerProps = OverlayTriggerProps
 
 export interface DialogPartProps {
   children?: ReactNode
@@ -61,15 +63,11 @@ export interface DialogComponent extends ForwardRefExoticComponent<DialogSidePro
   Footer: (props: DialogFooterProps) => ReactElement
   Header: (props: DialogPartProps) => ReactElement
   Title: (props: DialogPartProps) => ReactElement
+  Trigger: (props: DialogTriggerProps) => ReactElement
 }
 
 interface DialogContextValue {
   close: () => void
-}
-
-interface DialogTriggerProps {
-  'aria-haspopup'?: 'dialog'
-  onClick?: (event: ReactMouseEvent) => void
 }
 
 const DIALOG_AUTOFOCUS = [
@@ -80,21 +78,7 @@ const DIALOG_AUTOFOCUS = [
   '.gds-dialog-foot button'
 ].join(', ')
 
-function renderDialogTrigger(
-  trigger: ReactElement<DialogTriggerProps> | undefined,
-  onOpen: () => void
-): ReactElement | undefined {
-  if (!trigger) {
-    return undefined
-  }
-
-  const onClick = overlayChain(trigger, onOpen)
-
-  return React.cloneElement(trigger, {
-    'aria-haspopup': 'dialog',
-    onClick
-  })
-}
+const DialogTrigger = createOverlayTrigger('DialogTrigger')
 
 const DialogContext = React.createContext<DialogContextValue>({
   close: () => undefined
@@ -169,7 +153,6 @@ function DialogField(props: DialogSideProps, ref: ForwardedRef<OpenHandle>): Rea
     open,
     showClose: showCloseProp,
     side,
-    trigger,
     width,
     onClose: onCloseProp,
     onOpen: onOpenProp
@@ -248,14 +231,19 @@ function DialogField(props: DialogSideProps, ref: ForwardedRef<OpenHandle>): Rea
     }
   }
 
-  const triggerElement = trigger as ReactElement<DialogTriggerProps> | undefined
   const t = useT()
   const shouldShowClose = showCloseProp ?? !isAlert
+  const { rest: body } = splitParts(children, DialogTrigger)
   const through = [DialogHeader, DialogContent]
   const hasTitle = Boolean(findPart(children, DialogTitle, through))
   const hasDescription = Boolean(findPart(children, DialogDescription, through))
 
-  warnLooseParts('Dialog', children, [DialogHeader, DialogTitle, DialogDescription, DialogContent, DialogFooter])
+  warnLooseParts(
+    'Dialog',
+    children,
+    [DialogTrigger, DialogHeader, DialogTitle, DialogDescription, DialogContent, DialogFooter],
+    [DialogTrigger]
+  )
 
   if (!hasTitle && !label) {
     warnOnce('Dialog:name', 'Dialog has no accessible name. Add a Dialog.Title or pass `label`.')
@@ -266,7 +254,7 @@ function DialogField(props: DialogSideProps, ref: ForwardedRef<OpenHandle>): Rea
   }
 
   return h(React.Fragment, null,
-    renderDialogTrigger(triggerElement, onOpen),
+    renderOverlayTrigger(children, DialogTrigger, onOpen),
     isOpen && h('div', {
       className: cx('gds-overlay', side && 'gds-overlay--' + side),
       onPointerDown: onBackdropDown
@@ -292,7 +280,7 @@ function DialogField(props: DialogSideProps, ref: ForwardedRef<OpenHandle>): Rea
           h(Icon, { name: 'close' })
         ),
         h(DialogContext.Provider, { value: { close: onClose } },
-          h(PartIdsProvider, { ids }, children)
+          h(PartIdsProvider, { ids }, body)
         )
       )
     )
@@ -306,7 +294,8 @@ const Dialog: DialogComponent = Object.assign(DialogBase, {
   Description: DialogDescription,
   Footer: DialogFooter,
   Header: DialogHeader,
-  Title: DialogTitle
+  Title: DialogTitle,
+  Trigger: DialogTrigger
 })
 
 export {
@@ -315,5 +304,6 @@ export {
   DialogDescription,
   DialogFooter,
   DialogHeader,
-  DialogTitle
+  DialogTitle,
+  DialogTrigger
 }

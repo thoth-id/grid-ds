@@ -74,12 +74,12 @@ fn trigger(id: impl Into<ElementId>, label: &'static str, selected: usize, cx: &
 }
 
 fn render(_window: &mut Window, cx: &mut App) -> Div {
-    let tone = Anchor::new("tone", trigger("tone-trigger", "Tone", 1, cx))
+    let tone = Anchor::new("tone").trigger(trigger("tone-trigger", "Tone", 1, cx))
         .default_open(true)
         .label("Tone")
         .offset(px(8.0))
         .child(swatches(1, cx));
-    let opens_up = Anchor::new("opens-up", trigger("up-trigger", "Opens up", 1, cx))
+    let opens_up = Anchor::new("opens-up").trigger(trigger("up-trigger", "Opens up", 1, cx))
         .default_open(true)
         .label("Tone")
         .offset(px(8.0))

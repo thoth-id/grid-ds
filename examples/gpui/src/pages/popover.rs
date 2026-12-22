@@ -8,7 +8,7 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
 
 fn render(_window: &mut Window, cx: &mut App) -> Div {
     let colors = cx.theme().colors.clone();
-    let share = Popover::new("share", Button::new("share-trigger", "Share"))
+    let share = Popover::new("share").trigger(Button::new("share-trigger", "Share"))
         .label("Share")
         .default_open(true)
         .child(
@@ -38,7 +38,7 @@ fn render(_window: &mut Window, cx: &mut App) -> Div {
                         ),
                 ),
         );
-    let aligned = Popover::new("aligned", Button::new("aligned-trigger", "Align end"))
+    let aligned = Popover::new("aligned").trigger(Button::new("aligned-trigger", "Align end"))
         .align(Align::End)
         .width(px(220.0))
         .child("Opens under the right edge of the trigger.");

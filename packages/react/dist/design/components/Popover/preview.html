@@ -43,14 +43,16 @@
       h('div', { className: 'row' },
         h(G.Popover, {
           defaultOpen: true,
-          label: 'Share',
-          trigger: h(G.Button, null, 'Share')
+          label: 'Share'
         },
-          h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
-            h('p', { className: 'gds-text gds-muted' }, 'Anyone with the link can view.'),
-            h(G.Group, null,
-              h(G.Input, { defaultValue: 'grid.app/p/42', 'aria-label': 'Link', locked: true }),
-              h(G.Button, { variant: 'primary' }, 'Copy')
+          h(G.Popover.Trigger, null, h(G.Button, null, 'Share')),
+          h(G.Popover.Content, null,
+            h('div', { style: { display: 'flex', flexDirection: 'column', gap: 12 } },
+              h('p', { className: 'gds-text gds-muted' }, 'Anyone with the link can view.'),
+              h(G.Group, null,
+                h(G.Input, { defaultValue: 'grid.app/p/42', 'aria-label': 'Link', locked: true }),
+                h(G.Button, { variant: 'primary' }, 'Copy')
+              )
             )
           )
         ),
@@ -58,10 +60,10 @@
           h(G.Popover, {
             align: 'end',
             width: 220,
-            label: 'Align end',
-            trigger: h(G.Button, null, 'Align end')
+            label: 'Align end'
           },
-            'Opens under the right edge of the trigger.'
+            h(G.Popover.Trigger, null, h(G.Button, null, 'Align end')),
+            h(G.Popover.Content, null, 'Opens under the right edge of the trigger.')
           )
         )
       )

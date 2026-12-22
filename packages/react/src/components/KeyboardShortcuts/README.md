@@ -4,7 +4,7 @@ A `Dialog` that lists the keyboard shortcuts of an app, like the "Keyboard short
 
 - `groups`: a static list, `{label, items: {label, keys}[]}[]`. `keys` is split like a menu `shortcut` (spaces, then `+` or after leading `⌃ ⌥ ⇧ ⌘`): `'G D'` is two caps, `'⌘K'` and `'Ctrl+K'` too. An array lists alternatives, shown with a muted "or" (`['O', '↵']`). Leave it out to list the shortcuts that are active now (see below).
 - `hotkey`: the key that opens it from anywhere, `'?'` by default. `false` or `null` turns it off. It joins the same registry as `useShortcuts`, so it never runs while focus is in a field or anywhere inside a form, and two bindings on the same key are reported in development.
-- `title`: heading and accessible name, "Keyboard shortcuts" by default (translated). `width` (default up to 720px), `trigger` (an element that opens it), as in `Dialog`.
+- `title`: heading and accessible name, "Keyboard shortcuts" by default (translated). `width` (default up to 720px), `KeyboardShortcuts.Trigger` (flat export `KeyboardShortcutsTrigger`) as a child wraps an element that opens it, as `Dialog.Trigger`.
 - Opening and closing follow ADR 0009: `defaultOpen`, or `open` with `onOpen` and `onClose`, or a ref with `open()` and `close()` (`OpenHandle`). Esc and the close button close it; focus returns to where it was.
 - Screen readers: the key caps are hidden from them, since the keys are the content here. Each row instead reads its label followed by the keys in words: "Go to dashboard: G then D", "Open command palette: Command K", "Open: O or Enter". Symbol keys (`⌘ ⌃ ⌥ ⇧ ↵ ↑ ↓ ← →`) get their names from the language table, the other keys are read as written.
 

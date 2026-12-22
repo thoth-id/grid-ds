@@ -86,12 +86,13 @@
               contained: true,
               label: 'Profile options',
               description: 'Signing out ends the session on this device.',
-              trigger: h(G.Button, null, 'More options'),
               actions: [
                 { label: 'Edit profile', icon: 'edit' },
                 { label: 'Sign out', icon: 'logout', tone: 'danger' }
               ]
-            })
+            },
+              h(G.ActionSheet.Trigger, null, h(G.Button, null, 'More options'))
+            )
           )
         )
       )

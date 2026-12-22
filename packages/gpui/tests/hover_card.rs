@@ -12,7 +12,7 @@ struct View {
 impl Render for View {
     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
         div().size_full().p(px(40.0)).child(
-            HoverCard::new("card", Button::new("trigger", "Marina"))
+            HoverCard::new("card").trigger(Button::new("trigger", "Marina"))
                 .handle(&self.handle)
                 .child("Marina Souza"),
         )
@@ -90,12 +90,12 @@ impl Render for Pair {
             .flex()
             .gap(px(200.0))
             .child(
-                HoverCard::new("first", Button::new("first-trigger", "Marina"))
+                HoverCard::new("first").trigger(Button::new("first-trigger", "Marina"))
                     .handle(&self.first)
                     .child("Marina Souza"),
             )
             .child(
-                HoverCard::new("second", Button::new("second-trigger", "Order"))
+                HoverCard::new("second").trigger(Button::new("second-trigger", "Order"))
                     .handle(&self.second)
                     .child("PED-4821"),
             )

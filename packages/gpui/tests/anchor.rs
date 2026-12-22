@@ -25,15 +25,15 @@ impl Render for View {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let opened = cx.entity().downgrade();
         let closed = opened.clone();
-        let anchor = Anchor::new(
-            "anchor",
-            div()
-                .id("field")
-                .track_focus(&self.field)
-                .debug_selector(|| "trigger".into())
-                .w(px(100.0))
-                .h(px(30.0)),
-        )
+        let anchor = Anchor::new("anchor")
+            .trigger(
+                div()
+                    .id("field")
+                    .track_focus(&self.field)
+                    .debug_selector(|| "trigger".into())
+                    .w(px(100.0))
+                    .h(px(30.0)),
+            )
         .align(self.align)
         .flip(self.flip)
         .mode(self.mode)

@@ -48,7 +48,7 @@ impl Render for View {
                     ),
             ),
             Layer::Popover => div().size_full().child(
-                Popover::new("popover", Button::new("trigger", "Open"))
+                Popover::new("popover").trigger(Button::new("trigger", "Open"))
                     .handle(&self.handle)
                     .child(probe()),
             ),

@@ -8,6 +8,7 @@ struct View {
     handle: OpenHandle,
     controlled: Option<bool>,
     disabled: bool,
+    triggerless: bool,
     events: Vec<&'static str>,
 }
 
@@ -15,10 +16,10 @@ impl Render for View {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let opened = cx.entity().downgrade();
         let closed = opened.clone();
-        let popover = Popover::new(
-            "share",
-            Button::new("trigger", "Share").disabled(self.disabled),
-        )
+        let popover = Popover::new("share")
+            .when(!self.triggerless, |popover| {
+                popover.trigger(Button::new("trigger", "Share").disabled(self.disabled))
+            })
         .handle(&self.handle)
         .on_open(move |_, cx| {
             opened.update(cx, |view, _| view.events.push("open")).ok();
@@ -49,6 +50,7 @@ fn open(
         handle,
         controlled,
         disabled: false,
+        triggerless: false,
         events: Vec::new(),
     })
 }
@@ -128,6 +130,21 @@ fn the_handle_opens_and_closes_it(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn without_a_trigger_the_handle_still_opens_it(cx: &mut TestAppContext) {
+    let (view, cx) = open(cx, None);
+    let handle = view.read_with(cx, |view, _| view.handle.clone());
+
+    view.update(cx, |view, cx| {
+        view.triggerless = true;
+        cx.notify();
+    });
+    settle(cx);
+    cx.update(|window, cx| handle.open(window, cx));
+    settle(cx);
+    assert!(is_open(&view, cx));
+}
+
+#[gpui::test]
 fn a_controlled_popover_only_asks(cx: &mut TestAppContext) {
     let (view, cx) = open(cx, Some(false));
 
@@ -199,7 +216,7 @@ struct Plain;
 impl Render for Plain {
     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
         div().size_full().child(
-            Popover::new("share", Button::new("trigger", "Share"))
+            Popover::new("share").trigger(Button::new("trigger", "Share"))
                 .default_open(true)
                 .child(Button::new("inside", "Copy")),
         )

@@ -308,8 +308,11 @@ Sections are parts passed as children, in the order written, instead of slot pro
 | `Table` | `empty` | `Table.Empty` as a child |
 | `Command`, `CommandDialog` | `emptyText` | `Command.Empty` as a child |
 | `Input.Combobox`, `Input.MultiSelect` | `emptyText` | `Input.Combobox.Empty`, `Input.MultiSelect.Empty` as a child |
+| `Dialog`, `Sheet`, `AlertDialog`, `KeyboardShortcuts`, `BottomSheet`, `ActionSheet` | `trigger={<Button />}` | `<X.Trigger><Button /></X.Trigger>` as a child (`DialogTrigger`, `SheetTrigger`, `AlertDialogTrigger`, `KeyboardShortcutsTrigger`, `BottomSheetTrigger`, `ActionSheetTrigger`); its own `onClick` still runs |
+| `Popover` | `trigger`, loose children | `Popover.Trigger` and `Popover.Content` (`PopoverTrigger`, `PopoverContent`) |
+| `HoverCard` | `trigger`, `children` | `HoverCard.Trigger` and `HoverCard.Content` (`HoverCardTrigger`, `HoverCardContent`) |
 
-`AlertDialog`, `InstallPrompt` and `NotificationPrompt` keep their props. The local CSS variables of `Fader`, `Meter`, `Spectrum`, `Waveform`, `Tree`, `InputSlider`, `SendMatrix` and `NavigationMenu` now start with `--gds-`.
+`AlertDialog`, `InstallPrompt` and `NotificationPrompt` keep their props, except that `AlertDialog` takes its opener as `AlertDialog.Trigger`. The local CSS variables of `Fader`, `Meter`, `Spectrum`, `Waveform`, `Tree`, `InputSlider`, `SendMatrix` and `NavigationMenu` now start with `--gds-`.
 
 ## License
 

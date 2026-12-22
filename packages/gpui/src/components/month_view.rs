@@ -457,7 +457,7 @@ impl RenderOnce for MonthView {
                                 .map(|&index| chip_for(index, true, true, window, cx))
                                 .collect();
 
-                            Popover::new((self.id.clone(), format!("popover-{day}")), trigger)
+                            Popover::new((self.id.clone(), format!("popover-{day}"))).trigger(trigger)
                                 .align(if column > 3 { Align::End } else { Align::Start })
                                 .label(full.clone())
                                 .width(px(280.0))

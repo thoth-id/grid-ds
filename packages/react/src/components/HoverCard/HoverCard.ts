@@ -1,35 +1,61 @@
 import { cx } from '../../../../web/src/utils'
 import { usePlacement } from '../../shared/anchor'
 import { useOpen, useOpenHandle } from '../../shared/hooks'
+import { warnOnce } from '../../shared/dev'
+import { createOverlayTrigger } from '../../shared/overlays'
+import { findPart, warnLooseParts } from '../../shared/parts'
 import { React, h, useEffect, useId, useRef } from '../../shared/react'
 import type { OpenHandle } from '../../shared/types'
 import type {
   FocusEvent as ReactFocusEvent,
+  ForwardRefExoticComponent,
   ForwardedRef,
   KeyboardEvent as ReactKeyboardEvent,
   PointerEvent as ReactPointerEvent,
   ReactElement,
-  ReactNode
+  ReactNode,
+  RefAttributes
 } from 'react'
 
 export interface HoverCardProps {
   align?: 'start' | 'end'
-  children: ReactNode
+  /** `HoverCard.Trigger` and `HoverCard.Content`. */
+  children?: ReactNode
   className?: string
   closeDelay?: number
   defaultOpen?: boolean
   /** Controlled state. The card asks to change it through `onOpen` and `onClose`. */
   open?: boolean
   openDelay?: number
-  trigger: ReactElement
   width?: number | string
   onClose?: () => void
   onOpen?: () => void
 }
 
+export interface HoverCardTriggerProps {
+  /** The one element the card describes. The card opens on hover and focus, not on click. */
+  children: ReactElement
+}
+
+export interface HoverCardContentProps {
+  children?: ReactNode
+}
+
+export interface HoverCardComponent extends ForwardRefExoticComponent<HoverCardProps & RefAttributes<OpenHandle>> {
+  Content: (props: HoverCardContentProps) => ReactElement
+  Trigger: (props: HoverCardTriggerProps) => ReactElement
+}
+
 interface Shown {
   id: string
   close: () => void
+}
+
+const HoverCardTrigger = createOverlayTrigger('HoverCardTrigger')
+
+// Read by HoverCard, which renders it inside the card; on its own it only passes its children.
+function HoverCardContent(props: HoverCardContentProps): ReactElement {
+  return h(React.Fragment, null, props.children)
 }
 
 // The open card. Opening another one closes it at once.
@@ -60,7 +86,6 @@ function HoverCardField(props: HoverCardProps, ref: ForwardedRef<OpenHandle>): R
     defaultOpen,
     open,
     openDelay,
-    trigger,
     width,
     onClose,
     onOpen
@@ -72,10 +97,18 @@ function HoverCardField(props: HoverCardProps, ref: ForwardedRef<OpenHandle>): R
     onClose,
     onOpen
   })
+  const triggerChild = findPart(children, HoverCardTrigger)?.props.children
+  const content = findPart(children, HoverCardContent)
   const wrapRef = useRef<HTMLSpanElement>(null)
   const timerRef = useRef(0)
   const openAfter = openDelay ?? 700
   const closeAfter = closeDelay ?? 300
+
+  warnLooseParts('HoverCard', children, [HoverCardTrigger, HoverCardContent], [HoverCardTrigger, HoverCardContent])
+
+  if (!React.isValidElement(triggerChild)) {
+    warnOnce('HoverCard:trigger', 'HoverCard has no trigger. Put one element in HoverCard.Trigger.')
+  }
 
   useOpenHandle(ref, setOpen)
   usePlacement(() => wrapRef.current?.querySelector<HTMLElement>('.gds-hovercard') ?? null, isOpen)
@@ -151,8 +184,8 @@ function HoverCardField(props: HoverCardProps, ref: ForwardedRef<OpenHandle>): R
     onPointerEnter,
     onPointerLeave
   },
-    React.cloneElement(
-      trigger as ReactElement<{ 'aria-describedby'?: string }>,
+    React.isValidElement<{ 'aria-describedby'?: string }>(triggerChild) && React.cloneElement(
+      triggerChild,
       { 'aria-describedby': isOpen ? autoId : undefined }
     ),
     isOpen && h('div', {
@@ -160,11 +193,16 @@ function HoverCardField(props: HoverCardProps, ref: ForwardedRef<OpenHandle>): R
       id: autoId,
       style: width ? { width } : undefined
     },
-      children
+      content?.props.children
     )
   )
 }
 
-const HoverCard = React.forwardRef<OpenHandle, HoverCardProps>(HoverCardField)
+const HoverCardBase = React.forwardRef<OpenHandle, HoverCardProps>(HoverCardField)
 
-export { HoverCard }
+const HoverCard: HoverCardComponent = Object.assign(HoverCardBase, {
+  Content: HoverCardContent,
+  Trigger: HoverCardTrigger
+})
+
+export { HoverCard, HoverCardContent, HoverCardTrigger }

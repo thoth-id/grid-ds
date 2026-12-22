@@ -4,9 +4,10 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
-  DialogTitle
+  DialogTitle,
+  DialogTrigger
 } from '../Dialog/Dialog'
-import type { DialogComponent, DialogProps, DialogSide } from '../Dialog/Dialog'
+import type { DialogComponent, DialogProps, DialogSide, DialogTriggerProps } from '../Dialog/Dialog'
 import { React, h } from '../../shared/react'
 import type { OpenHandle } from '../../shared/types'
 import type { ForwardedRef, ReactElement } from 'react'
@@ -16,6 +17,8 @@ export interface SheetProps extends DialogProps {
 }
 
 export type SheetComponent = DialogComponent
+
+export type SheetTriggerProps = DialogTriggerProps
 
 function SheetField(props: SheetProps, ref: ForwardedRef<OpenHandle>): ReactElement {
   const {
@@ -38,7 +41,8 @@ const Sheet: SheetComponent = Object.assign(SheetBase, {
   Description: DialogDescription,
   Footer: DialogFooter,
   Header: DialogHeader,
-  Title: DialogTitle
+  Title: DialogTitle,
+  Trigger: DialogTrigger
 })
 
 export {
@@ -47,5 +51,6 @@ export {
   DialogDescription as SheetDescription,
   DialogFooter as SheetFooter,
   DialogHeader as SheetHeader,
-  DialogTitle as SheetTitle
+  DialogTitle as SheetTitle,
+  DialogTrigger as SheetTrigger
 }

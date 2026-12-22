@@ -345,6 +345,55 @@ interface AccordionSingleProps extends AccordionBaseProps {
 }
 type AccordionProps = AccordionMultipleProps | AccordionSingleProps;
 declare function Accordion(props: AccordionProps): ReactElement;
+interface PartElementProps {
+  children?: ReactNode;
+}
+interface OverlayTriggerProps {
+  /** The one element that opens the layer. Its own `onClick` still runs; `preventDefault()` keeps it from opening. */
+  children: ReactElement;
+}
+interface BottomSheetProps {
+  /** `BottomSheet.Trigger`, `.Header`, `.Content` and `.Footer`. The header always sits under the grab handle. */
+  children?: ReactNode;
+  className?: string;
+  contained?: boolean;
+  defaultOpen?: boolean;
+  defaultSnap?: number;
+  /** Accessible name when there is no `BottomSheet.Title`. */
+  label?: string;
+  /** Controlled state. The sheet asks to change it through `onOpen` and `onClose`. */
+  open?: boolean;
+  /** Adds padding to the content. */
+  padded?: boolean;
+  /** Shows the close button in the header. Defaults to true. */
+  showClose?: boolean;
+  snap?: number;
+  snapPoints?: Array<string | number>;
+  onClose?: () => void;
+  onOpen?: () => void;
+  onSnapChange?: (index: number) => void;
+}
+type BottomSheetTriggerProps = OverlayTriggerProps;
+interface BottomSheetPartProps {
+  children?: ReactNode;
+}
+interface BottomSheetSlotProps {
+  /** A function receives `close`. */
+  children?: ReactNode | ((close: () => void) => ReactNode);
+}
+interface BottomSheetComponent extends ForwardRefExoticComponent<BottomSheetProps & RefAttributes<OpenHandle>> {
+  Content: (props: BottomSheetSlotProps) => ReactElement;
+  Footer: (props: BottomSheetSlotProps) => ReactElement;
+  Header: (props: BottomSheetPartProps) => ReactElement;
+  Title: (props: BottomSheetPartProps) => ReactElement;
+  Trigger: (props: BottomSheetTriggerProps) => ReactElement;
+}
+declare const BottomSheetTrigger: (props: OverlayTriggerProps) => ReactElement;
+declare function BottomSheetHeader(props: BottomSheetPartProps): ReactElement;
+declare function BottomSheetTitle(props: BottomSheetPartProps): ReactElement;
+declare function BottomSheetContent(props: BottomSheetSlotProps): ReactElement;
+declare function BottomSheetFooter(props: BottomSheetSlotProps): ReactElement;
+declare const BottomSheet: BottomSheetComponent;
 interface ActionSheetAction {
   disabled?: boolean;
   icon?: IconName;
@@ -355,6 +404,8 @@ interface ActionSheetAction {
 interface ActionSheetProps {
   actions: ActionSheetAction[];
   cancelLabel?: string;
+  /** `ActionSheet.Trigger`. */
+  children?: ReactNode;
   className?: string;
   contained?: boolean;
   defaultOpen?: boolean;
@@ -363,15 +414,15 @@ interface ActionSheetProps {
   /** Controlled state. The sheet asks to change it through `onOpen` and `onClose`. */
   open?: boolean;
   title?: string;
-  trigger?: ReactElement;
   onClose?: () => void;
   onOpen?: () => void;
   onSelect?: (action: ActionSheetAction) => void;
 }
-declare const ActionSheet: React.ForwardRefExoticComponent<ActionSheetProps & React.RefAttributes<OpenHandle>>;
-interface PartElementProps {
-  children?: ReactNode;
+type ActionSheetTriggerProps = BottomSheetTriggerProps;
+interface ActionSheetComponent extends ForwardRefExoticComponent<ActionSheetProps & RefAttributes<OpenHandle>> {
+  Trigger: (props: ActionSheetTriggerProps) => ReactElement;
 }
+declare const ActionSheet: ActionSheetComponent;
 type TableAlign = 'center' | 'left' | 'right';
 type RowId = string | number;
 type TableFilterValue = string | string[] | null;
@@ -563,9 +614,54 @@ declare function AlertTitle(props: AlertPartProps): ReactElement;
 declare function AlertContent(props: AlertPartProps): ReactElement;
 declare function AlertActions(props: AlertPartProps): ReactElement;
 declare const AlertExport: AlertComponent;
+type DialogSide = 'bottom' | 'left' | 'right';
+interface DialogProps {
+  alert?: boolean;
+  /** `Dialog.Trigger`, then `Dialog.Header`, `.Content` and `.Footer`, rendered in the order written. */
+  children?: ReactNode;
+  defaultOpen?: boolean;
+  /** Accessible name when there is no `Dialog.Title`. */
+  label?: string;
+  /** Controlled state. The dialog asks to change it through `onOpen` and `onClose`. */
+  open?: boolean;
+  /** Shows the close button in the corner. Defaults to true, and to false for an `alert` dialog. */
+  showClose?: boolean;
+  width?: number | string;
+  onClose?: () => void;
+  onOpen?: () => void;
+}
+interface DialogSideProps extends DialogProps {
+  side?: DialogSide;
+}
+type DialogTriggerProps = OverlayTriggerProps;
+interface DialogPartProps {
+  children?: ReactNode;
+  className?: string;
+}
+interface DialogFooterProps {
+  /** A function receives `close`. */
+  children?: ReactNode | ((close: () => void) => ReactNode);
+  className?: string;
+}
+interface DialogComponent extends ForwardRefExoticComponent<DialogSideProps & RefAttributes<OpenHandle>> {
+  Content: (props: DialogPartProps) => ReactElement;
+  Description: (props: DialogPartProps) => ReactElement;
+  Footer: (props: DialogFooterProps) => ReactElement;
+  Header: (props: DialogPartProps) => ReactElement;
+  Title: (props: DialogPartProps) => ReactElement;
+  Trigger: (props: DialogTriggerProps) => ReactElement;
+}
+declare const DialogTrigger: (props: OverlayTriggerProps) => ReactElement;
+declare function DialogHeader(props: DialogPartProps): ReactElement;
+declare function DialogTitle(props: DialogPartProps): ReactElement;
+declare function DialogDescription(props: DialogPartProps): ReactElement;
+declare function DialogContent(props: DialogPartProps): ReactElement;
+declare function DialogFooter(props: DialogFooterProps): ReactElement;
+declare const Dialog: DialogComponent;
 interface AlertDialogProps {
   actionLabel?: string;
   cancelLabel?: string;
+  /** `AlertDialog.Trigger`; anything else is shown under the description. */
   children?: ReactNode;
   defaultOpen?: boolean;
   description: ReactNode;
@@ -573,13 +669,16 @@ interface AlertDialogProps {
   /** Controlled state. The dialog asks to change it through `onOpen` and `onClose`. */
   open?: boolean;
   title: ReactNode;
-  trigger?: ReactElement;
   width?: number | string;
   onAction?: () => void | Promise<unknown>;
   onClose?: () => void;
   onOpen?: () => void;
 }
-declare const AlertDialog: React.ForwardRefExoticComponent<AlertDialogProps & React.RefAttributes<OpenHandle>>;
+type AlertDialogTriggerProps = DialogTriggerProps;
+interface AlertDialogComponent extends ForwardRefExoticComponent<AlertDialogProps & RefAttributes<OpenHandle>> {
+  Trigger: (props: AlertDialogTriggerProps) => ReactElement;
+}
+declare const AlertDialog: AlertDialogComponent;
 type PlacementSide = 'bottom' | 'left' | 'right' | 'top';
 type AnchorSide = PlacementSide;
 type AnchorAlign = 'center' | 'end' | 'start';
@@ -807,46 +906,6 @@ interface BarChartProps {
   thresholds?: ChartThreshold[];
 }
 declare function BarChart(props: BarChartProps): ReactElement;
-interface BottomSheetProps {
-  /** `BottomSheet.Header`, `.Content` and `.Footer`. The header always sits under the grab handle. */
-  children?: ReactNode;
-  className?: string;
-  contained?: boolean;
-  defaultOpen?: boolean;
-  defaultSnap?: number;
-  /** Accessible name when there is no `BottomSheet.Title`. */
-  label?: string;
-  /** Controlled state. The sheet asks to change it through `onOpen` and `onClose`. */
-  open?: boolean;
-  /** Adds padding to the content. */
-  padded?: boolean;
-  /** Shows the close button in the header. Defaults to true. */
-  showClose?: boolean;
-  snap?: number;
-  snapPoints?: Array<string | number>;
-  trigger?: ReactElement;
-  onClose?: () => void;
-  onOpen?: () => void;
-  onSnapChange?: (index: number) => void;
-}
-interface BottomSheetPartProps {
-  children?: ReactNode;
-}
-interface BottomSheetSlotProps {
-  /** A function receives `close`. */
-  children?: ReactNode | ((close: () => void) => ReactNode);
-}
-interface BottomSheetComponent extends ForwardRefExoticComponent<BottomSheetProps & RefAttributes<OpenHandle>> {
-  Content: (props: BottomSheetSlotProps) => ReactElement;
-  Footer: (props: BottomSheetSlotProps) => ReactElement;
-  Header: (props: BottomSheetPartProps) => ReactElement;
-  Title: (props: BottomSheetPartProps) => ReactElement;
-}
-declare function BottomSheetHeader(props: BottomSheetPartProps): ReactElement;
-declare function BottomSheetTitle(props: BottomSheetPartProps): ReactElement;
-declare function BottomSheetContent(props: BottomSheetSlotProps): ReactElement;
-declare function BottomSheetFooter(props: BottomSheetSlotProps): ReactElement;
-declare const BottomSheet: BottomSheetComponent;
 type ButtonSize = Size;
 type ButtonVariant = 'ghost' | 'primary' | 'secondary';
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -1290,48 +1349,6 @@ interface DayViewProps extends ScheduleGridProps {
   resources?: ScheduleResource[];
 }
 declare function DayView(props: DayViewProps): ReactElement;
-type DialogSide = 'bottom' | 'left' | 'right';
-interface DialogProps {
-  alert?: boolean;
-  /** `Dialog.Header`, `.Content` and `.Footer`, rendered in the order written. */
-  children?: ReactNode;
-  defaultOpen?: boolean;
-  /** Accessible name when there is no `Dialog.Title`. */
-  label?: string;
-  /** Controlled state. The dialog asks to change it through `onOpen` and `onClose`. */
-  open?: boolean;
-  /** Shows the close button in the corner. Defaults to true, and to false for an `alert` dialog. */
-  showClose?: boolean;
-  trigger?: ReactElement;
-  width?: number | string;
-  onClose?: () => void;
-  onOpen?: () => void;
-}
-interface DialogSideProps extends DialogProps {
-  side?: DialogSide;
-}
-interface DialogPartProps {
-  children?: ReactNode;
-  className?: string;
-}
-interface DialogFooterProps {
-  /** A function receives `close`. */
-  children?: ReactNode | ((close: () => void) => ReactNode);
-  className?: string;
-}
-interface DialogComponent extends ForwardRefExoticComponent<DialogSideProps & RefAttributes<OpenHandle>> {
-  Content: (props: DialogPartProps) => ReactElement;
-  Description: (props: DialogPartProps) => ReactElement;
-  Footer: (props: DialogFooterProps) => ReactElement;
-  Header: (props: DialogPartProps) => ReactElement;
-  Title: (props: DialogPartProps) => ReactElement;
-}
-declare function DialogHeader(props: DialogPartProps): ReactElement;
-declare function DialogTitle(props: DialogPartProps): ReactElement;
-declare function DialogDescription(props: DialogPartProps): ReactElement;
-declare function DialogContent(props: DialogPartProps): ReactElement;
-declare function DialogFooter(props: DialogFooterProps): ReactElement;
-declare const Dialog: DialogComponent;
 interface DownloadButtonProps {
   /** Idle label, default "Download" */
   children?: ReactNode;
@@ -2094,19 +2111,32 @@ interface HoldButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 
 declare function HoldButton(props: HoldButtonProps): ReactElement;
 interface HoverCardProps {
   align?: 'start' | 'end';
-  children: ReactNode;
+  /** `HoverCard.Trigger` and `HoverCard.Content`. */
+  children?: ReactNode;
   className?: string;
   closeDelay?: number;
   defaultOpen?: boolean;
   /** Controlled state. The card asks to change it through `onOpen` and `onClose`. */
   open?: boolean;
   openDelay?: number;
-  trigger: ReactElement;
   width?: number | string;
   onClose?: () => void;
   onOpen?: () => void;
 }
-declare const HoverCard: React.ForwardRefExoticComponent<HoverCardProps & React.RefAttributes<OpenHandle>>;
+interface HoverCardTriggerProps {
+  /** The one element the card describes. The card opens on hover and focus, not on click. */
+  children: ReactElement;
+}
+interface HoverCardContentProps {
+  children?: ReactNode;
+}
+interface HoverCardComponent extends ForwardRefExoticComponent<HoverCardProps & RefAttributes<OpenHandle>> {
+  Content: (props: HoverCardContentProps) => ReactElement;
+  Trigger: (props: HoverCardTriggerProps) => ReactElement;
+}
+declare const HoverCardTrigger: (props: OverlayTriggerProps) => ReactElement;
+declare function HoverCardContent(props: HoverCardContentProps): ReactElement;
+declare const HoverCard: HoverCardComponent;
 interface IconButtonProps extends Omit<ButtonProps, 'icon' | 'loading'> {
   'aria-label': string;
   icon: IconName;
@@ -2166,6 +2196,8 @@ interface KeyboardShortcutsGroup {
   label: string;
 }
 interface KeyboardShortcutsProps {
+  /** `KeyboardShortcuts.Trigger`. */
+  children?: ReactNode;
   defaultOpen?: boolean;
   /**
    * A static list. Without it the dialog lists the shortcuts that are active now (`useShortcuts` and the `hotkey`
@@ -2178,12 +2210,15 @@ interface KeyboardShortcutsProps {
   open?: boolean;
   /** The heading and accessible name. Default "Keyboard shortcuts", translated. */
   title?: string;
-  trigger?: ReactElement;
   width?: number | string;
   onClose?: () => void;
   onOpen?: () => void;
 }
-declare const KeyboardShortcuts: React.ForwardRefExoticComponent<KeyboardShortcutsProps & React.RefAttributes<OpenHandle>>;
+type KeyboardShortcutsTriggerProps = DialogTriggerProps;
+interface KeyboardShortcutsComponent extends ForwardRefExoticComponent<KeyboardShortcutsProps & RefAttributes<OpenHandle>> {
+  Trigger: (props: KeyboardShortcutsTriggerProps) => ReactElement;
+}
+declare const KeyboardShortcuts: KeyboardShortcutsComponent;
 type KnobSize = Size;
 interface KnobProps {
   'aria-label'?: string;
@@ -2554,18 +2589,27 @@ export declare function pixCrc16(text: string): string;
 export declare function pixPayload(args: PixPayloadArgs): string;
 interface PopoverProps {
   align?: 'start' | 'end';
+  /** `Popover.Trigger` and `Popover.Content`. */
   children?: ReactNode;
   defaultOpen?: boolean;
   label?: string;
   /** Controlled state. The popover asks to change it through `onOpen` and `onClose`. */
   open?: boolean;
   openOn?: 'click' | 'hover';
-  trigger: ReactElement;
   width?: number | string;
   onClose?: () => void;
   onOpen?: () => void;
 }
-declare const Popover: React.ForwardRefExoticComponent<PopoverProps & React.RefAttributes<OpenHandle>>;
+type PopoverTriggerProps = AnchorTriggerProps;
+interface PopoverContentProps {
+  children?: ReactNode;
+}
+interface PopoverComponent extends ForwardRefExoticComponent<PopoverProps & RefAttributes<OpenHandle>> {
+  Content: (props: PopoverContentProps) => ReactElement;
+  Trigger: (props: PopoverTriggerProps) => ReactElement;
+}
+declare function PopoverContent(props: PopoverContentProps): ReactElement;
+declare const Popover: PopoverComponent;
 type ProgressTone = Exclude<Tone, 'neutral'>;
 interface ProgressProps {
   className?: string;
@@ -2694,6 +2738,7 @@ interface SheetProps extends DialogProps {
   side?: DialogSide;
 }
 type SheetComponent = DialogComponent;
+type SheetTriggerProps = DialogTriggerProps;
 declare const Sheet: SheetComponent;
 interface SkeletonProps {
   className?: string;
@@ -3039,7 +3084,7 @@ interface XYPadProps {
   onValueChange?: (value: XYValue) => void;
 }
 declare function XYPad(props: XYPadProps): ReactElement;
-export { Accordion, type AccordionItem, type AccordionProps, ActionSheet, type ActionSheetAction, type ActionSheetProps, type ActionTone, Agenda, type AgendaProps, AlertExport as Alert, AlertActions, type AlertComponent, AlertContent, AlertDialog, type AlertDialogProps, type AlertPartProps, type AlertProps, type AlertRole, AlertTitle, Anchor, type AnchorAlign, type AnchorComponent, AnchorContent, type AnchorContentProps, type AnchorProps, type AnchorSide, AnchorTrigger, type AnchorTriggerProps, AppBar, type AppBarAction, type AppBarProps, AppShellExport as AppShell, AppShellActions, AppShellAside, type AppShellAsideProps, type AppShellComponent, AppShellContent, type AppShellContentProps, AppShellFooter, AppShellHeader, type AppShellPartProps, type AppShellProps, AppShellSearch, AppShellTabBar, Avatar, type AvatarProps, type AvatarSize, Badge, type BadgeProps, BannerExport as Banner, BannerActions, type BannerComponent, BannerContent, type BannerPartProps, type BannerProps, BannerTitle, type BannerTone, BarChart, type BarChartProps, type BarSeries, BottomSheet, type BottomSheetComponent, BottomSheetContent, BottomSheetFooter, BottomSheetHeader, type BottomSheetPartProps, type BottomSheetProps, type BottomSheetSlotProps, BottomSheetTitle, Breadcrumb, type BreadcrumbItem, type BreadcrumbProps, Button, type ButtonProps, type ButtonSize, type ButtonVariant, CalendarBox as Calendar, type CalendarProps, type CalendarWeekStart, CardExport as Card, CardActions, type CardActionsProps, type CardComponent, CardContent, CardDescription, CardFooter, CardGrid, type CardGridProps, CardHeader, type CardHeaderProps, type CardPartProps, type CardProps, CardTitle, Carousel, type CarouselProps, ChannelStrip, type ChannelStripProps, type ChartThreshold, type ChartTone, type ChatAttachment, ChatComposerExport as ChatComposer, type ChatComposerActionContext, type ChatComposerActionProps, type ChatComposerComponent, type ChatComposerProps, type ChatComposerSlotProps, ChatMessageExport as ChatMessage, type ChatMessageActionsProps, type ChatMessageComponent, type ChatMessageData, type ChatMessageProps, type ChatStatus, ChatThreadExport as ChatThread, type ChatThreadAnnounceLevel, type ChatThreadAnnouncement, type ChatThreadComponent, type ChatThreadContext, ChatThreadEmpty, ChatThreadFooter, type ChatThreadItem, type ChatThreadPartProps, type ChatThreadProps, CodeBlock, type CodeBlockProps, type CodeChange, type CodeEdit, CodeEditor, type CodeEditorOwnProps, type CodeEditorProps, CommandExport as Command, type CommandComponent, CommandDialog, type CommandDialogProps, CommandEmpty, type CommandEmptyProps, type CommandGroup, type CommandItem, type CommandProps, ContextMenu, type ContextMenuPosition, type ContextMenuProps, DataList, type DataListItem, type DataListProps, type DateRange, type DateRangePreset, DayView, type DayViewProps, Dialog, type DialogComponent, DialogContent, DialogContent as SheetContent, DialogDescription, DialogDescription as SheetDescription, DialogFooter, DialogFooter as SheetFooter, type DialogFooterProps, DialogHeader, DialogHeader as SheetHeader, type DialogPartProps, type DialogProps, type DialogSide, type DialogSideProps, DialogTitle, DialogTitle as SheetTitle, DownloadButton, type DownloadButtonProps, DropdownMenu, type DropdownMenuProps, EmptyStateExport as EmptyState, EmptyStateActions, type EmptyStateComponent, EmptyStateDescription, type EmptyStatePartProps, type EmptyStateProps, EmptyStateTitle, Fader, type FaderProps, type FieldProps, type FieldState, type FileProgress, type FileProgressStatus, type FlowColumn, type FlowEdge, type FlowEdgeStyle, FlowGraph, type FlowGraphProps, type FlowLegendItem, type FlowNode, type FlowTone, FormExport as Form, type FormComponent, type FormErrorProps, type FormGroupAt, type FormGroupNames, type FormHelpers, type FormInitial, type FormInput, type FormKit, type FormLeafJson, type FormLeafSchema, type FormLeafValue, type FormListAddState, type FormListAt, type FormListItem, type FormListNames, type FormListOf, type FormLooseComponent, type FormLooseList, type FormLooseScope, type FormLooseScoped, type FormNames, type FormParts, type FormProps, type FormResetProps, type FormRuleBound, type FormRuleEmail, type FormRuleMessage, type FormRuleOption, type FormRulePattern, type FormRules, type FormSchema, type FormSchemaJson, type FormScopeOf, type FormScoped, type FormServerErrors, type FormState, type FormSubmitProps, type FormTypeMap, type FormTypeName, type FormTyped, type FormValidateResult, type FormValueAt, type FormValues, type FormValuesOf, type FormatVars, GridProvider, type GridProviderProps, type GridStringKey, type GridStrings, type GridStringsInput, Group, type GroupProps, HoldButton, type HoldButtonHow, type HoldButtonProps, type HoldButtonSize, type HoldButtonVariant, HoverCard, type HoverCardProps, Icon, IconButton, type IconButtonProps, type IconName, type IconProps, Input, type InputAffixProps, type InputBaseProps, InputCheckbox, type InputCheckboxProps, InputChoice, type InputChoiceOption, type InputChoiceProps, InputColor, type InputColorProps, InputCombobox, type InputComboboxComponent, InputComboboxEmpty, type InputComboboxEmptyProps, type InputComboboxProps, type InputCommonProps, InputDate, type InputDateProps, InputDateRange, type InputDateRangeProps, InputEmail, type InputEmailProps, InputFile, type InputFileMultipleProps, type InputFileNative, type InputFileOwnProps, type InputFileProps, type InputFileSingleProps, InputMask, type InputMaskName, type InputMaskProps, InputMultiSelect, type InputMultiSelectComponent, InputMultiSelectEmpty, type InputMultiSelectEmptyProps, type InputMultiSelectProps, type InputNamespace, InputNumber, type InputNumberProps, InputOTP, type InputOTPProps, type InputOption, InputPassword, type InputPasswordProps, InputPhoto, type InputPhotoCamera, type InputPhotoCameraName, type InputPhotoNative, type InputPhotoOwnProps, type InputPhotoProps, type InputProps, InputRadio, type InputRadioProps, InputSearch, type InputSearchProps, InputSelect, type InputSelectListProps, type InputSelectNativeProps, type InputSelectProps, type InputSize, InputSlider, type InputSliderProps, InputSwitch, type InputSwitchProps, InputTel, type InputTelProps, InputTextArea, type InputTextAreaProps, type InputTextNative, type InputTextProps, InputTime, type InputTimeProps, InputUrl, type InputUrlProps, InstallPrompt, type InstallPromptProps, Kanban, type KanbanColumn, type KanbanItem, type KanbanMove, type KanbanPosition, type KanbanProps, KeyboardShortcuts, type KeyboardShortcutsGroup, type KeyboardShortcutsItem, type KeyboardShortcutsProps, Knob, type KnobProps, type KnobSize, LineChart, type LineChartProps, type LinePoint, type LineSeries, ListExport as List, ListActions, type ListComponent, type ListItem, ListLeading, type ListPartProps, type ListProps, ListRow, type ListRowProps, ListTrailing, type LogEntry, LogView, type LogViewFilter, type LogViewProps, type MaskDefinition, type MenuItem, Menubar, type MenubarMenu, type MenubarProps, Meter, type MeterProps, type MeterValue, MonthView, type MonthViewProps, type NavigationItem, type NavigationLink, NavigationMenu, type NavigationMenuProps, NotificationBell, type NotificationBellProps, NotificationCenter, type NotificationCenterProps, type NotificationFilter, type NotificationId, type NotificationItem, NotificationPrompt, type NotificationPromptProps, type NotificationPromptState, type NotificationTime, type NotificationTone, type OpenHandle, Pad, PadGrid, type PadGridProps, type PadProps, PageHeaderExport as PageHeader, PageHeaderActions, type PageHeaderComponent, PageHeaderDescription, type PageHeaderPartProps, type PageHeaderProps, PageHeaderTitle, Pagination, type PaginationProps, type PixPayloadArgs, PixPayment, type PixPaymentProps, type PixPaymentStatus, type PixPaymentTime, Popover, type PopoverProps, Progress, type ProgressProps, type ProgressTone, Prose, type ProseProps, type ProseSize, type PwaInstallOutcome, type PwaPermission, type PwaPlatform, type PwaPushOptions, type PwaPushSubscription, QrCode, type QrCodeProps, type Register, type RegisteredMasks, Resizable, ResizablePanel, type ResizablePanelProps, type ResizableProps, type RowId, type ScheduleChange, type ScheduleDate, type ScheduleEvent, type ScheduleGridProps, type ScheduleResource, type ScheduleSlot, ScheduleToolbar, type ScheduleToolbarProps, type ScheduleViewName, type ScheduleWeekStart, SegmentedControl, type SegmentedControlProps, SendMatrix, type SendMatrixCell, type SendMatrixColumn, type SendMatrixProps, type SendMatrixRow, type SendMatrixRowCells, type SendMatrixValue, Separator, type SeparatorProps, Sheet, type SheetComponent, type SheetProps, type ShortcutArea, type ShortcutCatalog, type ShortcutDefinition, type ShortcutHandlers, type ShortcutId, type ShortcutKeys, SidebarExport as Sidebar, type SidebarComponent, SidebarFooter, SidebarHeader, type SidebarItem, type SidebarPartProps, type SidebarProps, type SidebarSection, type Size, Skeleton, type SkeletonProps, Sortable, type SortableItem, type SortableLayout, type SortableProps, Sparkline, type SparklineProps, Spectrum, type SpectrumProps, Spinner, type SpinnerProps, type SpinnerSize, type StandardSchemaV1, type StandardSchemaV1Failure, type StandardSchemaV1Input, type StandardSchemaV1Issue, type StandardSchemaV1Output, type StandardSchemaV1PathSegment, type StandardSchemaV1Props, type StandardSchemaV1Result, type StandardSchemaV1Success, type StandardSchemaV1Types, Stat, type StatProps, type StatTrend, Stepper, type StepperProps, type StepperStep, TabBar, type TabBarItem, type TabBarProps, type TabItem, TableExport as Table, type TableAlign, type TableColumn, type TableComponent, type TableContext, TableEmpty, type TableEmptyProps, type TableFilter, type TableFilterValue, type TableProps, type TableSort, TableToolbar, type TableToolbarProps, Tabs, type TabsProps, type TileItem, TilePicker, type TilePickerCheckboxProps, type TilePickerProps, type TilePickerRadioProps, Timeline, type TimelineItem, type TimelineProps, type TimelineStatus, type ToastFunction, type ToastOptions, Toaster, Toggle, ToggleGroup, type ToggleGroupProps, type ToggleItem, type ToggleProps, type Tone, Toolbar, type ToolbarProps, Tooltip, type TooltipProps, type Translate, Transport, type TransportControl, type TransportProps, type TransportSize, Tree, type TreeNode, type TreeProps, type UseFieldOptions, type UseShortcutsOptions, Waveform, type WaveformProps, type WaveformSelection, WeekView, type WeekViewProps, XYPad, type XYPadProps, type XYValue, gridFmt as fmt, gridStrings as strings, toast, useField, useForm, useShortcuts };
+export { Accordion, type AccordionItem, type AccordionProps, ActionSheet, type ActionSheetAction, type ActionSheetComponent, type ActionSheetProps, BottomSheetTrigger as ActionSheetTrigger, BottomSheetTrigger, type ActionSheetTriggerProps, type ActionTone, Agenda, type AgendaProps, AlertExport as Alert, AlertActions, type AlertComponent, AlertContent, AlertDialog, type AlertDialogComponent, type AlertDialogProps, DialogTrigger as AlertDialogTrigger, DialogTrigger, DialogTrigger as KeyboardShortcutsTrigger, DialogTrigger as SheetTrigger, type AlertDialogTriggerProps, type AlertPartProps, type AlertProps, type AlertRole, AlertTitle, Anchor, type AnchorAlign, type AnchorComponent, AnchorContent, type AnchorContentProps, type AnchorProps, type AnchorSide, AnchorTrigger, AnchorTrigger as PopoverTrigger, type AnchorTriggerProps, AppBar, type AppBarAction, type AppBarProps, AppShellExport as AppShell, AppShellActions, AppShellAside, type AppShellAsideProps, type AppShellComponent, AppShellContent, type AppShellContentProps, AppShellFooter, AppShellHeader, type AppShellPartProps, type AppShellProps, AppShellSearch, AppShellTabBar, Avatar, type AvatarProps, type AvatarSize, Badge, type BadgeProps, BannerExport as Banner, BannerActions, type BannerComponent, BannerContent, type BannerPartProps, type BannerProps, BannerTitle, type BannerTone, BarChart, type BarChartProps, type BarSeries, BottomSheet, type BottomSheetComponent, BottomSheetContent, BottomSheetFooter, BottomSheetHeader, type BottomSheetPartProps, type BottomSheetProps, type BottomSheetSlotProps, BottomSheetTitle, type BottomSheetTriggerProps, Breadcrumb, type BreadcrumbItem, type BreadcrumbProps, Button, type ButtonProps, type ButtonSize, type ButtonVariant, CalendarBox as Calendar, type CalendarProps, type CalendarWeekStart, CardExport as Card, CardActions, type CardActionsProps, type CardComponent, CardContent, CardDescription, CardFooter, CardGrid, type CardGridProps, CardHeader, type CardHeaderProps, type CardPartProps, type CardProps, CardTitle, Carousel, type CarouselProps, ChannelStrip, type ChannelStripProps, type ChartThreshold, type ChartTone, type ChatAttachment, ChatComposerExport as ChatComposer, type ChatComposerActionContext, type ChatComposerActionProps, type ChatComposerComponent, type ChatComposerProps, type ChatComposerSlotProps, ChatMessageExport as ChatMessage, type ChatMessageActionsProps, type ChatMessageComponent, type ChatMessageData, type ChatMessageProps, type ChatStatus, ChatThreadExport as ChatThread, type ChatThreadAnnounceLevel, type ChatThreadAnnouncement, type ChatThreadComponent, type ChatThreadContext, ChatThreadEmpty, ChatThreadFooter, type ChatThreadItem, type ChatThreadPartProps, type ChatThreadProps, CodeBlock, type CodeBlockProps, type CodeChange, type CodeEdit, CodeEditor, type CodeEditorOwnProps, type CodeEditorProps, CommandExport as Command, type CommandComponent, CommandDialog, type CommandDialogProps, CommandEmpty, type CommandEmptyProps, type CommandGroup, type CommandItem, type CommandProps, ContextMenu, type ContextMenuPosition, type ContextMenuProps, DataList, type DataListItem, type DataListProps, type DateRange, type DateRangePreset, DayView, type DayViewProps, Dialog, type DialogComponent, DialogContent, DialogContent as SheetContent, DialogDescription, DialogDescription as SheetDescription, DialogFooter, DialogFooter as SheetFooter, type DialogFooterProps, DialogHeader, DialogHeader as SheetHeader, type DialogPartProps, type DialogProps, type DialogSide, type DialogSideProps, DialogTitle, DialogTitle as SheetTitle, type DialogTriggerProps, DownloadButton, type DownloadButtonProps, DropdownMenu, type DropdownMenuProps, EmptyStateExport as EmptyState, EmptyStateActions, type EmptyStateComponent, EmptyStateDescription, type EmptyStatePartProps, type EmptyStateProps, EmptyStateTitle, Fader, type FaderProps, type FieldProps, type FieldState, type FileProgress, type FileProgressStatus, type FlowColumn, type FlowEdge, type FlowEdgeStyle, FlowGraph, type FlowGraphProps, type FlowLegendItem, type FlowNode, type FlowTone, FormExport as Form, type FormComponent, type FormErrorProps, type FormGroupAt, type FormGroupNames, type FormHelpers, type FormInitial, type FormInput, type FormKit, type FormLeafJson, type FormLeafSchema, type FormLeafValue, type FormListAddState, type FormListAt, type FormListItem, type FormListNames, type FormListOf, type FormLooseComponent, type FormLooseList, type FormLooseScope, type FormLooseScoped, type FormNames, type FormParts, type FormProps, type FormResetProps, type FormRuleBound, type FormRuleEmail, type FormRuleMessage, type FormRuleOption, type FormRulePattern, type FormRules, type FormSchema, type FormSchemaJson, type FormScopeOf, type FormScoped, type FormServerErrors, type FormState, type FormSubmitProps, type FormTypeMap, type FormTypeName, type FormTyped, type FormValidateResult, type FormValueAt, type FormValues, type FormValuesOf, type FormatVars, GridProvider, type GridProviderProps, type GridStringKey, type GridStrings, type GridStringsInput, Group, type GroupProps, HoldButton, type HoldButtonHow, type HoldButtonProps, type HoldButtonSize, type HoldButtonVariant, HoverCard, type HoverCardComponent, HoverCardContent, type HoverCardContentProps, type HoverCardProps, HoverCardTrigger, type HoverCardTriggerProps, Icon, IconButton, type IconButtonProps, type IconName, type IconProps, Input, type InputAffixProps, type InputBaseProps, InputCheckbox, type InputCheckboxProps, InputChoice, type InputChoiceOption, type InputChoiceProps, InputColor, type InputColorProps, InputCombobox, type InputComboboxComponent, InputComboboxEmpty, type InputComboboxEmptyProps, type InputComboboxProps, type InputCommonProps, InputDate, type InputDateProps, InputDateRange, type InputDateRangeProps, InputEmail, type InputEmailProps, InputFile, type InputFileMultipleProps, type InputFileNative, type InputFileOwnProps, type InputFileProps, type InputFileSingleProps, InputMask, type InputMaskName, type InputMaskProps, InputMultiSelect, type InputMultiSelectComponent, InputMultiSelectEmpty, type InputMultiSelectEmptyProps, type InputMultiSelectProps, type InputNamespace, InputNumber, type InputNumberProps, InputOTP, type InputOTPProps, type InputOption, InputPassword, type InputPasswordProps, InputPhoto, type InputPhotoCamera, type InputPhotoCameraName, type InputPhotoNative, type InputPhotoOwnProps, type InputPhotoProps, type InputProps, InputRadio, type InputRadioProps, InputSearch, type InputSearchProps, InputSelect, type InputSelectListProps, type InputSelectNativeProps, type InputSelectProps, type InputSize, InputSlider, type InputSliderProps, InputSwitch, type InputSwitchProps, InputTel, type InputTelProps, InputTextArea, type InputTextAreaProps, type InputTextNative, type InputTextProps, InputTime, type InputTimeProps, InputUrl, type InputUrlProps, InstallPrompt, type InstallPromptProps, Kanban, type KanbanColumn, type KanbanItem, type KanbanMove, type KanbanPosition, type KanbanProps, KeyboardShortcuts, type KeyboardShortcutsComponent, type KeyboardShortcutsGroup, type KeyboardShortcutsItem, type KeyboardShortcutsProps, type KeyboardShortcutsTriggerProps, Knob, type KnobProps, type KnobSize, LineChart, type LineChartProps, type LinePoint, type LineSeries, ListExport as List, ListActions, type ListComponent, type ListItem, ListLeading, type ListPartProps, type ListProps, ListRow, type ListRowProps, ListTrailing, type LogEntry, LogView, type LogViewFilter, type LogViewProps, type MaskDefinition, type MenuItem, Menubar, type MenubarMenu, type MenubarProps, Meter, type MeterProps, type MeterValue, MonthView, type MonthViewProps, type NavigationItem, type NavigationLink, NavigationMenu, type NavigationMenuProps, NotificationBell, type NotificationBellProps, NotificationCenter, type NotificationCenterProps, type NotificationFilter, type NotificationId, type NotificationItem, NotificationPrompt, type NotificationPromptProps, type NotificationPromptState, type NotificationTime, type NotificationTone, type OpenHandle, Pad, PadGrid, type PadGridProps, type PadProps, PageHeaderExport as PageHeader, PageHeaderActions, type PageHeaderComponent, PageHeaderDescription, type PageHeaderPartProps, type PageHeaderProps, PageHeaderTitle, Pagination, type PaginationProps, type PixPayloadArgs, PixPayment, type PixPaymentProps, type PixPaymentStatus, type PixPaymentTime, Popover, type PopoverComponent, PopoverContent, type PopoverContentProps, type PopoverProps, type PopoverTriggerProps, Progress, type ProgressProps, type ProgressTone, Prose, type ProseProps, type ProseSize, type PwaInstallOutcome, type PwaPermission, type PwaPlatform, type PwaPushOptions, type PwaPushSubscription, QrCode, type QrCodeProps, type Register, type RegisteredMasks, Resizable, ResizablePanel, type ResizablePanelProps, type ResizableProps, type RowId, type ScheduleChange, type ScheduleDate, type ScheduleEvent, type ScheduleGridProps, type ScheduleResource, type ScheduleSlot, ScheduleToolbar, type ScheduleToolbarProps, type ScheduleViewName, type ScheduleWeekStart, SegmentedControl, type SegmentedControlProps, SendMatrix, type SendMatrixCell, type SendMatrixColumn, type SendMatrixProps, type SendMatrixRow, type SendMatrixRowCells, type SendMatrixValue, Separator, type SeparatorProps, Sheet, type SheetComponent, type SheetProps, type SheetTriggerProps, type ShortcutArea, type ShortcutCatalog, type ShortcutDefinition, type ShortcutHandlers, type ShortcutId, type ShortcutKeys, SidebarExport as Sidebar, type SidebarComponent, SidebarFooter, SidebarHeader, type SidebarItem, type SidebarPartProps, type SidebarProps, type SidebarSection, type Size, Skeleton, type SkeletonProps, Sortable, type SortableItem, type SortableLayout, type SortableProps, Sparkline, type SparklineProps, Spectrum, type SpectrumProps, Spinner, type SpinnerProps, type SpinnerSize, type StandardSchemaV1, type StandardSchemaV1Failure, type StandardSchemaV1Input, type StandardSchemaV1Issue, type StandardSchemaV1Output, type StandardSchemaV1PathSegment, type StandardSchemaV1Props, type StandardSchemaV1Result, type StandardSchemaV1Success, type StandardSchemaV1Types, Stat, type StatProps, type StatTrend, Stepper, type StepperProps, type StepperStep, TabBar, type TabBarItem, type TabBarProps, type TabItem, TableExport as Table, type TableAlign, type TableColumn, type TableComponent, type TableContext, TableEmpty, type TableEmptyProps, type TableFilter, type TableFilterValue, type TableProps, type TableSort, TableToolbar, type TableToolbarProps, Tabs, type TabsProps, type TileItem, TilePicker, type TilePickerCheckboxProps, type TilePickerProps, type TilePickerRadioProps, Timeline, type TimelineItem, type TimelineProps, type TimelineStatus, type ToastFunction, type ToastOptions, Toaster, Toggle, ToggleGroup, type ToggleGroupProps, type ToggleItem, type ToggleProps, type Tone, Toolbar, type ToolbarProps, Tooltip, type TooltipProps, type Translate, Transport, type TransportControl, type TransportProps, type TransportSize, Tree, type TreeNode, type TreeProps, type UseFieldOptions, type UseShortcutsOptions, Waveform, type WaveformProps, type WaveformSelection, WeekView, type WeekViewProps, XYPad, type XYPadProps, type XYValue, gridFmt as fmt, gridStrings as strings, toast, useField, useForm, useShortcuts };
 
 declare global {
   interface Window {

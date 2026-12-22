@@ -146,9 +146,9 @@
             h('div', { className: 'gds-hint' }, 'Removes all projects, members and 1.482 orders for good.')
           ),
           h(G.Dialog, {
-            alert: true,
-            trigger: h(G.Button, { variant: 'primary', tone: 'danger' }, 'Delete workspace')
+            alert: true
           },
+            h(G.Dialog.Trigger, null, h(G.Button, { variant: 'primary', tone: 'danger' }, 'Delete workspace')),
             h(G.Dialog.Header, null, h(G.Dialog.Title, null, 'Delete Acme Ltda.?')),
             h(G.Dialog.Content, null,
               h(G.Dialog.Description, null,

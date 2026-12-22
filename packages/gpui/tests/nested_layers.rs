@@ -24,7 +24,7 @@ impl Render for View {
         ];
 
         div().size_full().child(
-            Popover::new("share", Button::new("trigger", "Share"))
+            Popover::new("share").trigger(Button::new("trigger", "Share"))
                 .handle(&self.handle)
                 .child(
                     InputSelect::new("plan", options)

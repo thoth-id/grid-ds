@@ -1,11 +1,20 @@
 import type { IconName } from '../../../../web/src/icons'
 import { cx } from '../../../../web/src/utils'
-import { BottomSheet } from '../BottomSheet/BottomSheet'
+import { BottomSheet, BottomSheetTrigger } from '../BottomSheet/BottomSheet'
+import type { BottomSheetTriggerProps } from '../BottomSheet/BottomSheet'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
+import { splitParts, warnLooseParts } from '../../shared/parts'
 import { React, h } from '../../shared/react'
 import type { ActionTone, OpenHandle } from '../../shared/types'
-import type { ButtonHTMLAttributes, ForwardedRef, ReactElement, ReactNode } from 'react'
+import type {
+  ButtonHTMLAttributes,
+  ForwardRefExoticComponent,
+  ForwardedRef,
+  ReactElement,
+  ReactNode,
+  RefAttributes
+} from 'react'
 
 export interface ActionSheetAction {
   disabled?: boolean
@@ -18,6 +27,8 @@ export interface ActionSheetAction {
 export interface ActionSheetProps {
   actions: ActionSheetAction[]
   cancelLabel?: string
+  /** `ActionSheet.Trigger`. */
+  children?: ReactNode
   className?: string
   contained?: boolean
   defaultOpen?: boolean
@@ -26,10 +37,15 @@ export interface ActionSheetProps {
   /** Controlled state. The sheet asks to change it through `onOpen` and `onClose`. */
   open?: boolean
   title?: string
-  trigger?: ReactElement
   onClose?: () => void
   onOpen?: () => void
   onSelect?: (action: ActionSheetAction) => void
+}
+
+export type ActionSheetTriggerProps = BottomSheetTriggerProps
+
+export interface ActionSheetComponent extends ForwardRefExoticComponent<ActionSheetProps & RefAttributes<OpenHandle>> {
+  Trigger: (props: ActionSheetTriggerProps) => ReactElement
 }
 
 type ActionSheetButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -40,6 +56,7 @@ function ActionSheetField(props: ActionSheetProps, ref: ForwardedRef<OpenHandle>
   const {
     actions: actionsProp,
     cancelLabel,
+    children,
     className,
     contained,
     defaultOpen,
@@ -47,12 +64,14 @@ function ActionSheetField(props: ActionSheetProps, ref: ForwardedRef<OpenHandle>
     label,
     open,
     title,
-    trigger,
     onClose,
     onOpen,
     onSelect
   } = props
   const actions = actionsProp || []
+  const { parts: triggers } = splitParts(children, BottomSheetTrigger)
+
+  warnLooseParts('ActionSheet', children, [BottomSheetTrigger], [BottomSheetTrigger])
   const t = useT()
   const firstEnabledIndex = actions.findIndex((action) => !action.disabled)
 
@@ -125,10 +144,10 @@ function ActionSheetField(props: ActionSheetProps, ref: ForwardedRef<OpenHandle>
     ref,
     showClose: false,
     snapPoints: ['auto'],
-    trigger,
     onClose,
     onOpen
   },
+    ...triggers,
     title && h(BottomSheet.Header, null,
       h(BottomSheet.Title, null, title)
     ),
@@ -136,6 +155,10 @@ function ActionSheetField(props: ActionSheetProps, ref: ForwardedRef<OpenHandle>
   )
 }
 
-const ActionSheet = React.forwardRef<OpenHandle, ActionSheetProps>(ActionSheetField)
+const ActionSheetBase = React.forwardRef<OpenHandle, ActionSheetProps>(ActionSheetField)
 
-export { ActionSheet }
+const ActionSheet: ActionSheetComponent = Object.assign(ActionSheetBase, {
+  Trigger: BottomSheetTrigger
+})
+
+export { ActionSheet, BottomSheetTrigger as ActionSheetTrigger }

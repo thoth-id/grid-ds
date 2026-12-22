@@ -32,7 +32,7 @@ impl Align {
 #[derive(IntoElement)]
 pub struct Popover {
     id: ElementId,
-    trigger: AnyElement,
+    trigger: Option<AnyElement>,
     children: Vec<AnyElement>,
     align: Align,
     label: Option<SharedString>,
@@ -41,16 +41,23 @@ pub struct Popover {
 }
 
 impl Popover {
-    pub fn new(id: impl Into<ElementId>, trigger: impl IntoElement) -> Self {
+    pub fn new(id: impl Into<ElementId>) -> Self {
         Self {
             id: id.into(),
-            trigger: trigger.into_any_element(),
+            trigger: None,
             children: Vec::new(),
             align: Align::default(),
             label: None,
             open: OpenProps::default(),
             width: px(260.0),
         }
+    }
+
+    /// The element that opens the panel. Without one, the panel opens only through `open` or its
+    /// handle, below where the component sits.
+    pub fn trigger(mut self, trigger: impl IntoElement) -> Self {
+        self.trigger = Some(trigger.into_any_element());
+        self
     }
 
     pub fn align(mut self, align: Align) -> Self {
@@ -83,9 +90,10 @@ impl RenderOnce for Popover {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let density = cx.theme().density;
 
-        Anchor::new(self.id, self.trigger)
+        Anchor::new(self.id)
             .align(self.align)
             .open_props(self.open)
+            .when_some(self.trigger, |anchor, trigger| anchor.trigger(trigger))
             .when_some(self.label, |anchor, label| anchor.label(label))
             .child(
                 floating(cx)

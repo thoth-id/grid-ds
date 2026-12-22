@@ -126,9 +126,9 @@
             h(G.BottomSheet, {
               contained: true,
               padded: true,
-              snapPoints: ['60%', '90%'],
-              trigger: h(G.Button, { variant: 'primary' }, 'Send with Pix')
+              snapPoints: ['60%', '90%']
             },
+              h(G.BottomSheet.Trigger, null, h(G.Button, { variant: 'primary' }, 'Send with Pix')),
               h(G.BottomSheet.Header, null, h(G.BottomSheet.Title, null, 'Send with Pix')),
               h(G.BottomSheet.Content, null,
                 h('div', { className: 'form' },

@@ -5,6 +5,8 @@ import { IconButton } from '../IconButton/IconButton'
 import { useControlled, useOpen, useOpenHandle } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { warnOnce } from '../../shared/dev'
+import { createOverlayTrigger, renderOverlayTrigger } from '../../shared/overlays'
+import type { OverlayTriggerProps } from '../../shared/overlays'
 import { PartIdsProvider, findPart, splitParts, usePartIds, warnLooseParts } from '../../shared/parts'
 import { React, h, useEffect, useId, useRef, useState } from '../../shared/react'
 import type { OpenHandle } from '../../shared/types'
@@ -19,7 +21,7 @@ import type {
 } from 'react'
 
 export interface BottomSheetProps {
-  /** `BottomSheet.Header`, `.Content` and `.Footer`. The header always sits under the grab handle. */
+  /** `BottomSheet.Trigger`, `.Header`, `.Content` and `.Footer`. The header always sits under the grab handle. */
   children?: ReactNode
   className?: string
   contained?: boolean
@@ -35,11 +37,12 @@ export interface BottomSheetProps {
   showClose?: boolean
   snap?: number
   snapPoints?: Array<string | number>
-  trigger?: ReactElement
   onClose?: () => void
   onOpen?: () => void
   onSnapChange?: (index: number) => void
 }
+
+export type BottomSheetTriggerProps = OverlayTriggerProps
 
 export interface BottomSheetPartProps {
   children?: ReactNode
@@ -56,6 +59,7 @@ export interface BottomSheetComponent
   Footer: (props: BottomSheetSlotProps) => ReactElement
   Header: (props: BottomSheetPartProps) => ReactElement
   Title: (props: BottomSheetPartProps) => ReactElement
+  Trigger: (props: BottomSheetTriggerProps) => ReactElement
 }
 
 interface BottomSheetContextValue {
@@ -70,11 +74,6 @@ interface BottomSheetDrag {
   startHeight: number
   startY: number
   velocity: number
-}
-
-interface BottomSheetTriggerProps {
-  'aria-haspopup'?: 'dialog'
-  onClick?: () => void
 }
 
 interface BottomSheetMetrics {
@@ -92,6 +91,8 @@ const BOTTOM_SHEET_FOCUSABLE = [
   'a[href]',
   '[tabindex="0"]'
 ].join(', ')
+
+const BottomSheetTrigger = createOverlayTrigger('BottomSheetTrigger')
 
 const BottomSheetContext = React.createContext<BottomSheetContextValue>({
   close: () => undefined,
@@ -178,7 +179,6 @@ function BottomSheetField(props: BottomSheetProps, ref: ForwardedRef<OpenHandle>
     showClose: showCloseProp,
     snap: snapProp,
     snapPoints,
-    trigger,
     onClose,
     onOpen: onOpenProp,
     onSnapChange
@@ -495,15 +495,16 @@ function BottomSheetField(props: BottomSheetProps, ref: ForwardedRef<OpenHandle>
   }
 
   const height = getBottomSheetHeight(dragHeight, snaps[index])
-  const { parts: headers, rest: body } = splitParts(children, BottomSheetHeader)
+  const { rest: untriggered } = splitParts(children, BottomSheetTrigger)
+  const { parts: headers, rest: body } = splitParts(untriggered, BottomSheetHeader)
   const header = headers[0]
   const hasTitle = Boolean(findPart(children, BottomSheetTitle, [BottomSheetHeader]))
 
   warnLooseParts(
     'BottomSheet',
     children,
-    [BottomSheetHeader, BottomSheetContent, BottomSheetFooter],
-    [BottomSheetHeader]
+    [BottomSheetTrigger, BottomSheetHeader, BottomSheetContent, BottomSheetFooter],
+    [BottomSheetTrigger, BottomSheetHeader]
   )
 
   if (!hasTitle && !label) {
@@ -516,10 +517,7 @@ function BottomSheetField(props: BottomSheetProps, ref: ForwardedRef<OpenHandle>
   }
 
   return h(React.Fragment, null,
-    trigger && React.cloneElement(trigger as ReactElement<BottomSheetTriggerProps>, {
-      'aria-haspopup': 'dialog',
-      onClick: onOpen
-    }),
+    renderOverlayTrigger(children, BottomSheetTrigger, onOpen),
     isOpen && h('div', {
       ref: overlayRef,
       className: cx('gds-mob-scrim', contained && 'is-contained'),
@@ -575,7 +573,8 @@ const BottomSheet: BottomSheetComponent = Object.assign(BottomSheetBase, {
   Content: BottomSheetContent,
   Footer: BottomSheetFooter,
   Header: BottomSheetHeader,
-  Title: BottomSheetTitle
+  Title: BottomSheetTitle,
+  Trigger: BottomSheetTrigger
 })
 
 export {
@@ -583,5 +582,6 @@ export {
   BottomSheetContent,
   BottomSheetFooter,
   BottomSheetHeader,
-  BottomSheetTitle
+  BottomSheetTitle,
+  BottomSheetTrigger
 }

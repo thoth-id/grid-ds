@@ -6,7 +6,7 @@ use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
     AnyElement, App, ElementId, Global, IntoElement, ParentElement, Pixels, RenderOnce, Window,
-    prelude::*, px,
+    div, prelude::*, px,
 };
 use std::time::Duration;
 
@@ -33,7 +33,7 @@ fn claim(layer: &Layer, window: &mut Window, cx: &mut App) {
 #[derive(IntoElement)]
 pub struct HoverCard {
     id: ElementId,
-    trigger: AnyElement,
+    trigger: Option<AnyElement>,
     children: Vec<AnyElement>,
     align: Align,
     close_delay: Duration,
@@ -43,11 +43,10 @@ pub struct HoverCard {
 }
 
 impl HoverCard {
-    /// `trigger` must be focusable, such as a link or a button.
-    pub fn new(id: impl Into<ElementId>, trigger: impl IntoElement) -> Self {
+    pub fn new(id: impl Into<ElementId>) -> Self {
         Self {
             id: id.into(),
-            trigger: trigger.into_any_element(),
+            trigger: None,
             children: Vec::new(),
             align: Align::default(),
             close_delay: Duration::from_millis(300),
@@ -55,6 +54,13 @@ impl HoverCard {
             open_delay: Duration::from_millis(700),
             width: px(280.0),
         }
+    }
+
+    /// The element that opens the card, which must be focusable, such as a link or a button. Without one, the card opens only through `open` or its
+    /// handle, below where the component sits.
+    pub fn trigger(mut self, trigger: impl IntoElement) -> Self {
+        self.trigger = Some(trigger.into_any_element());
+        self
     }
 
     pub fn align(mut self, align: Align) -> Self {
@@ -117,7 +123,10 @@ impl RenderOnce for HoverCard {
         let hover_pending = pending.clone();
         let keys = layer.clone();
         let keys_pending = pending.clone();
-        let popup = Popup::new(self.id.clone(), self.trigger)
+        let popup = Popup::new(
+            self.id.clone(),
+            self.trigger.unwrap_or_else(|| div().into_any_element()),
+        )
             .track_focus(&focus)
             .anchor(self.align.below())
             .offset(px(4.0))

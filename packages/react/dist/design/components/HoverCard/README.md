@@ -2,7 +2,7 @@
 
 A square card that previews a link or a name when the pointer rests on it or it gets keyboard focus.
 
-- `trigger` must be focusable (a link or a button). `children` is the card content.
+- `HoverCard.Trigger` wraps the one element that opens it; it must be focusable (a link or a button). `HoverCard.Content` holds the card content. Flat exports `HoverCardTrigger` and `HoverCardContent`.
 - `openDelay` (default 700ms) and `closeDelay` (default 300ms). The card stays open while the pointer is over it or focus is inside it. Escape closes it. Only one is open at a time: opening one closes the others at once (a controlled card gets `onClose` and closes when its `open` turns false).
 - Touch does not open it, and it is not announced as a dialog, so never put essential information or the only way to an action in it. Everything in it must also exist on the page the trigger leads to.
 - `align="end"`, `width` (default 280px), `open` / `defaultOpen` / `onOpen` / `onClose` and a ref with `open()` and `close()`.

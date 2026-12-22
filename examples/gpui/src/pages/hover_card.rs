@@ -10,7 +10,7 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
 
 fn render(_window: &mut Window, cx: &mut App) -> Div {
     let muted = cx.theme().colors.ink_muted;
-    let person = HoverCard::new("person", Link::new("person-trigger", "@marina.souza").on_click(|_, _, _| {})).child(
+    let person = HoverCard::new("person").trigger(Link::new("person-trigger", "@marina.souza").on_click(|_, _, _| {})).child(
         div()
             .flex()
             .items_start()
@@ -30,10 +30,8 @@ fn render(_window: &mut Window, cx: &mut App) -> Div {
                     .child(div().flex().mt(px(4.0)).child(Badge::new("Available").tone(Tone::Success).dot(true))),
             ),
     );
-    let order = HoverCard::new(
-        "order",
-        Button::new("order-trigger", "Order PED-4821").variant(ButtonVariant::Ghost),
-    )
+    let order = HoverCard::new("order")
+    .trigger(Button::new("order-trigger", "Order PED-4821").variant(ButtonVariant::Ghost))
     .default_open(true)
     .align(Align::End)
     .width(px(260.0))

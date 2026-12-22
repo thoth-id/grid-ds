@@ -6,7 +6,7 @@ A `BottomSheet` preset for a short list of actions, with a Cancel button at the 
 - `title` or `label` names the sheet; `description` adds a muted line above the actions.
 - `cancelLabel`: default "Cancel" (key `mobile.action.cancel`).
 - `onSelect(action)`: called when an action has no `onSelect` of its own.
-- `open`/`defaultOpen`/`onOpen`/`onClose` and a ref with `open()` and `close()`, `trigger` and `contained` work as in `BottomSheet`. Focus starts on the first enabled action.
+- `open`/`defaultOpen`/`onOpen`/`onClose` and a ref with `open()` and `close()`, `ActionSheet.Trigger` (flat export `ActionSheetTrigger`, a child) and `contained` work as in `BottomSheet`. Focus starts on the first enabled action.
 
 Do: keep it to 2 to 5 actions with verbs.
 Don't: use it for navigation or forms; use `BottomSheet`.

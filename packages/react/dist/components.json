@@ -754,7 +754,6 @@
         "destructive",
         "open",
         "title",
-        "trigger",
         "width",
         "onAction"
       ],
@@ -1200,6 +1199,7 @@
       "props": [
         "actions",
         "cancelLabel",
+        "children",
         "className",
         "contained",
         "defaultOpen",
@@ -1207,7 +1207,6 @@
         "label",
         "open",
         "title",
-        "trigger",
         "onClose"
       ],
       "doc": "docs/components/ActionSheet.md"
@@ -1245,7 +1244,6 @@
         "showClose",
         "snap",
         "snapPoints",
-        "trigger",
         "onClose"
       ],
       "doc": "docs/components/BottomSheet.md"
@@ -1451,7 +1449,6 @@
         "label",
         "open",
         "showClose",
-        "trigger",
         "width",
         "onClose"
       ],
@@ -1470,7 +1467,6 @@
         "defaultOpen",
         "open",
         "openDelay",
-        "trigger",
         "width",
         "onClose"
       ],
@@ -1482,12 +1478,12 @@
       "summary": "A `Dialog` that lists the keyboard shortcuts of an app, like the \"Keyboard shortcuts\" dialog of GitHub.",
       "import": "import { KeyboardShortcuts } from '@thoth-dev/grid-ds'",
       "props": [
+        "children",
         "defaultOpen",
         "groups",
         "hotkey",
         "open",
         "title",
-        "trigger",
         "width",
         "onClose"
       ],
@@ -1505,7 +1501,6 @@
         "label",
         "open",
         "openOn",
-        "trigger",
         "width",
         "onClose"
       ],

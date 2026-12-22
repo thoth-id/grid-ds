@@ -85,8 +85,11 @@ window.__tests['dialog'] = async function () {
       ),
       h(
         G.Dialog,
-        {
-          trigger: h(
+        null,
+        h(
+          G.Dialog.Trigger,
+          null,
+          h(
             'button',
             {
               id: 'dlg-trg',
@@ -96,7 +99,7 @@ window.__tests['dialog'] = async function () {
             },
             'Open'
           )
-        },
+        ),
         h(G.Dialog.Header, null, h(G.Dialog.Title, null, 'Outer')),
         h(
           G.Dialog.Content,
@@ -149,15 +152,18 @@ window.__tests['dialog'] = async function () {
           ),
           h(
             G.Dialog,
-            {
-              trigger: h(
+            null,
+            h(
+              G.Dialog.Trigger,
+              null,
+              h(
                 'button',
                 {
                   id: 'dlg-inner-trg'
                 },
                 'Inner'
               )
-            },
+            ),
             h(G.Dialog.Header, null, h(G.Dialog.Title, null, 'Inner')),
             h(G.Dialog.Content, null, h('input', {
               id: 'dlg-inner-in',
@@ -465,8 +471,12 @@ window.__tests['popover'] = async function () {
     h(
       G.Popover,
       {
-        label: 'Form',
-        trigger: h(
+        label: 'Form'
+      },
+      h(
+        G.Popover.Trigger,
+        null,
+        h(
           'button',
           {
             id: 'pop-trg',
@@ -480,32 +490,40 @@ window.__tests['popover'] = async function () {
           },
           'Open'
         )
-      },
-      h('input', {
-        id: 'pop-in',
-        'aria-label': 'in'
-      }),
+      ),
       h(
-        'button',
-        {
-          id: 'pop-last'
-        },
-        'Last'
+        G.Popover.Content,
+        null,
+        h('input', {
+          id: 'pop-in',
+          'aria-label': 'in'
+        }),
+        h(
+          'button',
+          {
+            id: 'pop-last'
+          },
+          'Last'
+        )
       )
     ),
     h(
       G.Popover,
       {
-        label: 'Text',
-        trigger: h(
+        label: 'Text'
+      },
+      h(
+        G.Popover.Trigger,
+        null,
+        h(
           'button',
           {
             id: 'pop-trg2'
           },
           'Text'
         )
-      },
-      h('p', null, 'No controls')
+      ),
+      h(G.Popover.Content, null, h('p', null, 'No controls'))
     ),
     h(
       'button',
@@ -585,19 +603,27 @@ window.__tests['popoverDefaultOpen'] = async function () {
       G.Popover,
       {
         defaultOpen: true,
-        label: 'Default',
-        trigger: h(
+        label: 'Default'
+      },
+      h(
+        G.Popover.Trigger,
+        null,
+        h(
           'button',
           {
             id: 'pdo-trg'
           },
           'Open'
         )
-      },
-      h('input', {
-        id: 'pdo-in',
-        'aria-label': 'in'
-      })
+      ),
+      h(
+        G.Popover.Content,
+        null,
+        h('input', {
+          id: 'pdo-in',
+          'aria-label': 'in'
+        })
+      )
     )
   )))
 
@@ -873,13 +899,6 @@ window.__tests['popoverControlled'] = async function () {
       {
         open: s[0],
         label: 'Controlled',
-        trigger: h(
-          'button',
-          {
-            id: 'pc-trg'
-          },
-          'Open'
-        ),
         onOpen() {
           calls.push('open')
         },
@@ -887,10 +906,25 @@ window.__tests['popoverControlled'] = async function () {
           calls.push('close')
         }
       },
-      h('input', {
-        id: 'pc-in',
-        'aria-label': 'in'
-      })
+      h(
+        G.Popover.Trigger,
+        null,
+        h(
+          'button',
+          {
+            id: 'pc-trg'
+          },
+          'Open'
+        )
+      ),
+      h(
+        G.Popover.Content,
+        null,
+        h('input', {
+          id: 'pc-in',
+          'aria-label': 'in'
+        })
+      )
     )
   }
 
@@ -1384,10 +1418,10 @@ window.__tests['anchorDismiss'] = async function () {
         G.Popover,
         {
           defaultOpen: true,
-          label: 'P',
-          trigger: h('button', null, 'Open')
+          label: 'P'
         },
-        h('p', null, 'body')
+        h(G.Popover.Trigger, null, h('button', null, 'Open')),
+        h(G.Popover.Content, null, h('p', null, 'body'))
       ),
       isOpen() {
         return !!q('[role=dialog]')
@@ -1683,34 +1717,45 @@ window.__tests['anchorDialogInside'] = async function () {
     h(
       G.Popover,
       {
-        label: 'P',
-        trigger: h(
+        label: 'P'
+      },
+      h(
+        G.Popover.Trigger,
+        null,
+        h(
           'button',
           {
             id: 'adi-trg'
           },
           'Open'
         )
-      },
+      ),
       h(
-        G.Dialog,
-        {
-          trigger: h(
+        G.Popover.Content,
+        null,
+        h(
+          G.Dialog,
+          null,
+          h(
+            G.Dialog.Trigger,
+            null,
+            h(
+              'button',
+              {
+                id: 'adi-open'
+              },
+              'Dialog'
+            )
+          ),
+          h(G.Dialog.Header, null, h(G.Dialog.Title, null, 'Inner')),
+          h(G.Dialog.Content, null, h(
             'button',
             {
-              id: 'adi-open'
+              id: 'adi-in'
             },
-            'Dialog'
-          )
-        },
-        h(G.Dialog.Header, null, h(G.Dialog.Title, null, 'Inner')),
-        h(G.Dialog.Content, null, h(
-          'button',
-          {
-            id: 'adi-in'
-          },
-          'In'
-        ))
+            'In'
+          ))
+        )
       )
     )
   ))
@@ -2238,17 +2283,21 @@ window.__tests['dialogInitialRing'] = async function () {
       id: 'dir-app'
     },
     h(G.AlertDialog, {
-      trigger: h(
+      title: 'Delete project?',
+      description: 'This cannot be undone.'
+    },
+    h(
+      G.AlertDialog.Trigger,
+      null,
+      h(
         'button',
         {
           id: 'dir-trg',
           type: 'button'
         },
         'Delete'
-      ),
-      title: 'Delete project?',
-      description: 'This cannot be undone.'
-    })
+      )
+    ))
   ))
 
   await k.wait()
@@ -2616,6 +2665,137 @@ window.__tests['keyboardShortcutsPreview'] = async function () {
     'questionMarkListsActive',
     labels.indexOf('Go to dashboard') >= 0 && labels.indexOf('New project') >= 0 && labels.indexOf('New invoice') < 0
   )
+
+  return out
+}
+
+window.__tests['triggerParts'] = async function () {
+  const k = overlaysKit(frame('Dialog'))
+  const d = k.d
+  const h = k.h
+  const G = k.G
+  const out = {}
+  const clicks = {}
+
+  function trigger(name) {
+    return h(
+      'button',
+      {
+        id: 'tp-' + name,
+        type: 'button',
+        onClick() {
+          clicks[name] = (clicks[name] || 0) + 1
+        }
+      },
+      name
+    )
+  }
+
+  function body(name) {
+    return h('button', { id: 'tp-in-' + name, type: 'button', 'data-autofocus': true }, 'In')
+  }
+
+  function dialogLike(name, Root, extra) {
+    return h(
+      Root,
+      Object.assign({ label: name }, extra),
+      h(Root.Trigger, null, trigger(name)),
+      h(Root.Content, null, body(name))
+    )
+  }
+
+  function shell(name, Root, extra) {
+    return h(
+      Root,
+      Object.assign({ label: name }, extra),
+      h(Root.Trigger, null, trigger(name)),
+      h(Root.Header, null, h(Root.Title, null, name)),
+      h(Root.Content, null, body(name))
+    )
+  }
+
+  const m = k.mount(h(
+    'div',
+    {
+      id: 'tp-app'
+    },
+    shell('dialog', G.Dialog),
+    shell('sheet', G.Sheet),
+    shell('bottom', G.BottomSheet, { contained: true }),
+    dialogLike('popover', G.Popover),
+    h(
+      G.HoverCard,
+      null,
+      h(G.HoverCard.Trigger, null, trigger('hover')),
+      h(G.HoverCard.Content, null, 'Card')
+    ),
+    h(
+      G.AlertDialog,
+      {
+        title: 'Sure?',
+        description: 'Really.'
+      },
+      h(G.AlertDialog.Trigger, null, trigger('alert'))
+    ),
+    h(
+      G.KeyboardShortcuts,
+      {
+        hotkey: false,
+        groups: [{ label: 'G', items: [{ label: 'Go', keys: 'G' }] }]
+      },
+      h(G.KeyboardShortcuts.Trigger, null, trigger('keys'))
+    ),
+    h(
+      G.ActionSheet,
+      {
+        actions: [{ label: 'Edit' }],
+        contained: true,
+        label: 'Actions'
+      },
+      h(G.ActionSheet.Trigger, null, trigger('actions'))
+    )
+  ))
+
+  await k.wait()
+
+  async function check(name, layer, closeKey) {
+    const trg = d.getElementById('tp-' + name)
+
+    trg.focus()
+    trg.click()
+    await k.wait(100)
+    out[name + 'Opens'] = !!d.querySelector(layer)
+    out[name + 'KeepsOnClick'] = clicks[name] === 1
+    out[name + 'Haspopup'] = trg.getAttribute('aria-haspopup') === 'dialog'
+
+    if (closeKey) {
+      const target = d.querySelector(layer)
+
+      k.key(target, 'Escape')
+      await k.wait(100)
+      out[name + 'Closes'] = !d.querySelector(layer)
+      out[name + 'FocusReturns'] = d.activeElement === trg
+    }
+  }
+
+  await check('dialog', '#tp-app [role=dialog][aria-modal=true] .gds-dialog-title', true)
+  await check('sheet', '#tp-app .gds-sheet', true)
+  await check('bottom', '#tp-app .gds-mob-sheet', true)
+  await check('popover', '#tp-app .gds-popover', true)
+  await check('alert', '#tp-app [role=alertdialog]', true)
+  await check('keys', '#tp-app .gds-shortcuts', true)
+  await check('actions', '#tp-app .gds-mob-actions', true)
+
+  const hover = d.getElementById('tp-hover')
+
+  hover.focus()
+  await k.wait(900)
+  out.hoverOpens = !!d.querySelector('#tp-app .gds-hovercard')
+  out.hoverDescribes = hover.hasAttribute('aria-describedby')
+  hover.click()
+  out.hoverKeepsOnClick = clicks.hover === 1
+
+  m.unmount()
 
   return out
 }

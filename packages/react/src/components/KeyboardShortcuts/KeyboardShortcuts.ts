@@ -4,11 +4,13 @@ import type { ShortcutInfo } from '../../../../web/src/shortcuts'
 import { useOpen, useOpenHandle } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
 import { renderShortcut } from '../../shared/menu'
+import { splitParts, warnLooseParts } from '../../shared/parts'
 import { React, h, useId } from '../../shared/react'
 import { useActiveShortcuts, useHotkey } from '../../shared/shortcuts'
 import type { OpenHandle } from '../../shared/types'
-import { Dialog } from '../Dialog/Dialog'
-import type { ForwardedRef, ReactElement } from 'react'
+import { Dialog, DialogTrigger } from '../Dialog/Dialog'
+import type { DialogTriggerProps } from '../Dialog/Dialog'
+import type { ForwardRefExoticComponent, ForwardedRef, ReactElement, ReactNode, RefAttributes } from 'react'
 
 export interface KeyboardShortcutsItem {
   /**
@@ -24,6 +26,8 @@ export interface KeyboardShortcutsGroup {
 }
 
 export interface KeyboardShortcutsProps {
+  /** `KeyboardShortcuts.Trigger`. */
+  children?: ReactNode
   defaultOpen?: boolean
   /**
    * A static list. Without it the dialog lists the shortcuts that are active now (`useShortcuts` and the `hotkey`
@@ -36,24 +40,33 @@ export interface KeyboardShortcutsProps {
   open?: boolean
   /** The heading and accessible name. Default "Keyboard shortcuts", translated. */
   title?: string
-  trigger?: ReactElement
   width?: number | string
   onClose?: () => void
   onOpen?: () => void
 }
 
+export type KeyboardShortcutsTriggerProps = DialogTriggerProps
+
+export interface KeyboardShortcutsComponent
+  extends ForwardRefExoticComponent<KeyboardShortcutsProps & RefAttributes<OpenHandle>> {
+  Trigger: (props: KeyboardShortcutsTriggerProps) => ReactElement
+}
+
 function KeyboardShortcutsField(props: KeyboardShortcutsProps, ref: ForwardedRef<OpenHandle>): ReactElement {
   const {
+    children,
     defaultOpen,
     groups,
     hotkey: hotkeyProp,
     open,
     title: titleProp,
-    trigger,
     width,
     onClose,
     onOpen
   } = props
+  const { parts: triggers } = splitParts(children, DialogTrigger)
+
+  warnLooseParts('KeyboardShortcuts', children, [DialogTrigger], [DialogTrigger])
   const t = useT()
   const baseId = useId()
   const hotkey = hotkeyProp === undefined ? '?' : hotkeyProp
@@ -167,11 +180,11 @@ function KeyboardShortcutsField(props: KeyboardShortcutsProps, ref: ForwardedRef
 
   return h(Dialog, {
     open: isOpen,
-    trigger,
     width: width || 'min(720px, 100%)',
     onClose: onDialogClose,
     onOpen: onDialogOpen
   },
+    ...triggers,
     h(Dialog.Header, null,
       h(Dialog.Title, null, title)
     ),
@@ -181,6 +194,10 @@ function KeyboardShortcutsField(props: KeyboardShortcutsProps, ref: ForwardedRef
   )
 }
 
-const KeyboardShortcuts = React.forwardRef<OpenHandle, KeyboardShortcutsProps>(KeyboardShortcutsField)
+const KeyboardShortcutsBase = React.forwardRef<OpenHandle, KeyboardShortcutsProps>(KeyboardShortcutsField)
 
-export { KeyboardShortcuts }
+const KeyboardShortcuts: KeyboardShortcutsComponent = Object.assign(KeyboardShortcutsBase, {
+  Trigger: DialogTrigger
+})
+
+export { KeyboardShortcuts, DialogTrigger as KeyboardShortcutsTrigger }

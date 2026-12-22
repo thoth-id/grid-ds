@@ -9,10 +9,10 @@ export { pwa } from '../../web/src/pwa'
 export { defineShortcuts, formatShortcut } from '../../web/src/shortcuts'
 export { useShortcuts } from './shared/shortcuts'
 export { Accordion } from './components/Accordion/Accordion'
-export { ActionSheet } from './components/ActionSheet/ActionSheet'
+export { ActionSheet, ActionSheetTrigger } from './components/ActionSheet/ActionSheet'
 export { Agenda } from './components/Agenda/Agenda'
 export { Alert, AlertActions, AlertContent, AlertTitle } from './components/Alert/Alert'
-export { AlertDialog } from './components/AlertDialog/AlertDialog'
+export { AlertDialog, AlertDialogTrigger } from './components/AlertDialog/AlertDialog'
 export { Anchor, AnchorContent, AnchorTrigger } from './components/Anchor/Anchor'
 export { AppBar } from './components/AppBar/AppBar'
 export {
@@ -34,7 +34,8 @@ export {
   BottomSheetContent,
   BottomSheetFooter,
   BottomSheetHeader,
-  BottomSheetTitle
+  BottomSheetTitle,
+  BottomSheetTrigger
 } from './components/BottomSheet/BottomSheet'
 export { Breadcrumb } from './components/Breadcrumb/Breadcrumb'
 export { Button } from './components/Button/Button'
@@ -66,7 +67,8 @@ export {
   DialogDescription,
   DialogFooter,
   DialogHeader,
-  DialogTitle
+  DialogTitle,
+  DialogTrigger
 } from './components/Dialog/Dialog'
 export { DownloadButton } from './components/DownloadButton/DownloadButton'
 export { DropdownMenu } from './components/DropdownMenu/DropdownMenu'
@@ -82,7 +84,7 @@ export { Form, createForm } from './components/Form/Form'
 export { GridProvider } from './components/GridProvider/GridProvider'
 export { Group } from './components/Group/Group'
 export { HoldButton } from './components/HoldButton/HoldButton'
-export { HoverCard } from './components/HoverCard/HoverCard'
+export { HoverCard, HoverCardContent, HoverCardTrigger } from './components/HoverCard/HoverCard'
 export { IconButton } from './components/IconButton/IconButton'
 export { Input } from './components/Input/Input'
 export { InputCheckbox } from './components/InputCheckbox/InputCheckbox'
@@ -111,7 +113,7 @@ export { InputTime } from './components/InputTime/InputTime'
 export { InputUrl } from './components/InputUrl/InputUrl'
 export { InstallPrompt } from './components/InstallPrompt/InstallPrompt'
 export { Kanban } from './components/Kanban/Kanban'
-export { KeyboardShortcuts } from './components/KeyboardShortcuts/KeyboardShortcuts'
+export { KeyboardShortcuts, KeyboardShortcutsTrigger } from './components/KeyboardShortcuts/KeyboardShortcuts'
 export { Knob } from './components/Knob/Knob'
 export { LineChart } from './components/LineChart/LineChart'
 export { List, ListActions, ListLeading, ListRow, ListTrailing } from './components/List/List'
@@ -133,7 +135,7 @@ export {
 export { Pagination } from './components/Pagination/Pagination'
 export { PixPayment } from './components/PixPayment/PixPayment'
 export { pixCrc16, pixPayload } from '../../web/src/pix'
-export { Popover } from './components/Popover/Popover'
+export { Popover, PopoverContent, PopoverTrigger } from './components/Popover/Popover'
 export { Progress } from './components/Progress/Progress'
 export { Prose } from './components/Prose/Prose'
 export { QrCode } from './components/QrCode/QrCode'
@@ -148,7 +150,8 @@ export {
   SheetDescription,
   SheetFooter,
   SheetHeader,
-  SheetTitle
+  SheetTitle,
+  SheetTrigger
 } from './components/Sheet/Sheet'
 export { Sidebar, SidebarFooter, SidebarHeader } from './components/Sidebar/Sidebar'
 export { Skeleton } from './components/Skeleton/Skeleton'
@@ -214,10 +217,15 @@ export type {
   PwaPushSubscription
 } from '../../web/src/pwa'
 export type { AccordionItem, AccordionProps } from './components/Accordion/Accordion'
-export type { ActionSheetAction, ActionSheetProps } from './components/ActionSheet/ActionSheet'
+export type {
+  ActionSheetAction,
+  ActionSheetComponent,
+  ActionSheetProps,
+  ActionSheetTriggerProps
+} from './components/ActionSheet/ActionSheet'
 export type { AgendaProps } from './components/Agenda/Agenda'
 export type { AlertComponent, AlertPartProps, AlertProps, AlertRole } from './components/Alert/Alert'
-export type { AlertDialogProps } from './components/AlertDialog/AlertDialog'
+export type { AlertDialogComponent, AlertDialogProps, AlertDialogTriggerProps } from './components/AlertDialog/AlertDialog'
 export type {
   AnchorAlign,
   AnchorComponent,
@@ -242,7 +250,8 @@ export type {
   BottomSheetComponent,
   BottomSheetPartProps,
   BottomSheetProps,
-  BottomSheetSlotProps
+  BottomSheetSlotProps,
+  BottomSheetTriggerProps
 } from './components/BottomSheet/BottomSheet'
 export type { BreadcrumbItem, BreadcrumbProps } from './components/Breadcrumb/Breadcrumb'
 export type { ButtonProps, ButtonSize, ButtonVariant } from './components/Button/Button'
@@ -300,7 +309,8 @@ export type {
   DialogPartProps,
   DialogProps,
   DialogSide,
-  DialogSideProps
+  DialogSideProps,
+  DialogTriggerProps
 } from './components/Dialog/Dialog'
 export type { DownloadButtonProps } from './components/DownloadButton/DownloadButton'
 export type { DropdownMenuProps } from './components/DropdownMenu/DropdownMenu'
@@ -362,7 +372,12 @@ export type {
   HoldButtonSize,
   HoldButtonVariant
 } from './components/HoldButton/HoldButton'
-export type { HoverCardProps } from './components/HoverCard/HoverCard'
+export type {
+  HoverCardComponent,
+  HoverCardContentProps,
+  HoverCardProps,
+  HoverCardTriggerProps
+} from './components/HoverCard/HoverCard'
 export type { IconButtonProps } from './components/IconButton/IconButton'
 export type { InputNamespace, InputProps } from './components/Input/Input'
 export type { InputCheckboxProps } from './components/InputCheckbox/InputCheckbox'
@@ -420,9 +435,11 @@ export type { InputUrlProps } from './components/InputUrl/InputUrl'
 export type { InstallPromptProps } from './components/InstallPrompt/InstallPrompt'
 export type { KanbanColumn, KanbanItem, KanbanMove, KanbanPosition, KanbanProps } from './components/Kanban/Kanban'
 export type {
+  KeyboardShortcutsComponent,
   KeyboardShortcutsGroup,
   KeyboardShortcutsItem,
-  KeyboardShortcutsProps
+  KeyboardShortcutsProps,
+  KeyboardShortcutsTriggerProps
 } from './components/KeyboardShortcuts/KeyboardShortcuts'
 export type { KnobProps, KnobSize } from './components/Knob/Knob'
 export type { LineChartProps, LinePoint, LineSeries } from './components/LineChart/LineChart'
@@ -454,7 +471,7 @@ export type {
 export type { PaginationProps } from './components/Pagination/Pagination'
 export type { PixPaymentProps, PixPaymentStatus, PixPaymentTime } from './components/PixPayment/PixPayment'
 export type { PixPayloadArgs } from '../../web/src/pix'
-export type { PopoverProps } from './components/Popover/Popover'
+export type { PopoverComponent, PopoverContentProps, PopoverProps, PopoverTriggerProps } from './components/Popover/Popover'
 export type { ProgressProps, ProgressTone } from './components/Progress/Progress'
 export type { ProseProps, ProseSize } from './components/Prose/Prose'
 export type { QrCodeProps } from './components/QrCode/QrCode'
@@ -470,7 +487,7 @@ export type {
   SendMatrixValue
 } from './components/SendMatrix/SendMatrix'
 export type { SeparatorProps } from './components/Separator/Separator'
-export type { SheetComponent, SheetProps } from './components/Sheet/Sheet'
+export type { SheetComponent, SheetProps, SheetTriggerProps } from './components/Sheet/Sheet'
 export type {
   SidebarComponent,
   SidebarItem,

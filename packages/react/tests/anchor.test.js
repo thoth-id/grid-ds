@@ -443,8 +443,12 @@ window.__tests['anchorFlip'] = async function () {
       G.Popover,
       {
         defaultOpen: true,
-        label: 'P',
-        trigger: h(
+        label: 'P'
+      },
+      h(
+        G.Popover.Trigger,
+        null,
+        h(
           'button',
           {
             id: 'af-pop-trg',
@@ -452,8 +456,8 @@ window.__tests['anchorFlip'] = async function () {
           },
           'Open'
         )
-      },
-      'Body'
+      ),
+      h(G.Popover.Content, null, 'Body')
     )
   ))
 

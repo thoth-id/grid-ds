@@ -221,18 +221,22 @@ function MonthView(props: MonthViewProps): ReactElement {
       hasOverflow && h(Popover, {
         align: column > 3 ? 'end' : undefined,
         label: fullDate,
-        trigger: h('button', {
-          className: 'gds-sched-more',
-          tabIndex: isTabbable ? 0 : -1,
-          type: 'button'
-        },
-          moreText
-        ),
         width: 280
       },
-        h('div', { className: 'gds-month-pop' },
-          h('strong', { className: 'gds-month-pop-title' }, fullDate),
-          h('ul', { className: 'gds-month-pop-list' }, dayEvents.map(renderPopoverItem))
+        h(Popover.Trigger, null,
+          h('button', {
+            className: 'gds-sched-more',
+            tabIndex: isTabbable ? 0 : -1,
+            type: 'button'
+          },
+            moreText
+          )
+        ),
+        h(Popover.Content, null,
+          h('div', { className: 'gds-month-pop' },
+            h('strong', { className: 'gds-month-pop-title' }, fullDate),
+            h('ul', { className: 'gds-month-pop-list' }, dayEvents.map(renderPopoverItem))
+          )
         )
       )
     )

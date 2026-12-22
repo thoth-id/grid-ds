@@ -6,6 +6,8 @@ Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep
 
 ### Breaking
 
+- `Dialog`, `Sheet`, `AlertDialog`, `KeyboardShortcuts`, `BottomSheet`, `ActionSheet`, `Popover` and `HoverCard` (React) take their opener as an `X.Trigger` part (`Dialog.Trigger`, `Sheet.Trigger`, `AlertDialog.Trigger`, `KeyboardShortcuts.Trigger`, `BottomSheet.Trigger`, `ActionSheet.Trigger`, `Popover.Trigger`, `HoverCard.Trigger`, each with a flat export) and the `trigger` prop is removed, with no alias. `Popover` and `HoverCard` content goes in `Popover.Content` and `HoverCard.Content`, and `Popover.Trigger` is `Anchor.Trigger`. `AlertDialog`, `KeyboardShortcuts` and `ActionSheet` now take children for the trigger. The trigger's own `onClick` still runs and `preventDefault()` in it keeps the layer closed (HoverCard opens on hover and focus, not on click); `BottomSheet` ignored it before.
+- `grid-gpui` `Popover`, `Anchor` and `HoverCard`: the trigger is set with `.trigger(element)` instead of the second argument of `new`, like `Dialog`, so `Popover::new(id, button)` becomes `Popover::new(id).trigger(button)`. Without a trigger they open only through `open` or a handle.
 - `grid-gpui` `Align` gains `Center` (used by `Anchor`, `Popover`, `DropdownMenu` and `HoverCard`), so a `match` over every `Align` value needs a new arm.
 - `HoldButton` (React and `grid-gpui`) loses `variant='primary'`: off is outlined (`secondary`, the default) or `ghost`, and pressed is always a solid `primary` fill (`danger` with `tone='danger'`). `grid-gpui` `HoldButton` takes its own `HoldButtonVariant` (`Secondary`, `Ghost`) instead of `ButtonVariant`. To mark it as on, use `pressedIcon` or the fill.
 

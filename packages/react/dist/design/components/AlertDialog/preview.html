@@ -56,7 +56,6 @@
         h(G.AlertDialog, {
           defaultOpen: true,
           destructive: true,
-          trigger: h(G.Button, { variant: 'primary', tone: 'danger' }, 'Delete project'),
           title: 'Delete the project Q4 report?',
           description: 'This removes the project and its 12 files for good. You cannot undo this.',
           actionLabel: 'Delete project',
@@ -64,9 +63,10 @@
           onAction: function () {
             return wait(500)
           }
-        }),
+        },
+          h(G.AlertDialog.Trigger, null, h(G.Button, { variant: 'primary', tone: 'danger' }, 'Delete project'))
+        ),
         h(G.AlertDialog, {
-          trigger: h(G.Button, null, 'Delete with failure'),
           title: 'Delete the project 2027 budget?',
           description: 'The project will be removed from the account of Ana Lima.',
           destructive: true,
@@ -74,7 +74,9 @@
           onAction: function () {
             return wait(400, true)
           }
-        })
+        },
+          h(G.AlertDialog.Trigger, null, h(G.Button, null, 'Delete with failure'))
+        )
       )
     )
   </script>

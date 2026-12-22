@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Accordion"},{"name":"ActionSheet"},{"name":"ActionSheetTrigger"},{"name":"Agenda"},{"name":"Alert"},{"name":"AlertActions"},{"name":"AlertContent"},{"name":"AlertTitle"},{"name":"AlertDialog"},{"name":"AlertDialogTrigger"},{"name":"Anchor"},{"name":"AnchorContent"},{"name":"AnchorTrigger"},{"name":"AppBar"},{"name":"AppShell"},{"name":"AppShellActions"},{"name":"AppShellAside"},{"name":"AppShellContent"},{"name":"AppShellFooter"},{"name":"AppShellHeader"},{"name":"AppShellSearch"},{"name":"AppShellTabBar"},{"name":"Avatar"},{"name":"Badge"},{"name":"Banner"},{"name":"BannerActions"},{"name":"BannerContent"},{"name":"BannerTitle"},{"name":"BarChart"},{"name":"BottomSheet"},{"name":"BottomSheetContent"},{"name":"BottomSheetFooter"},{"name":"BottomSheetHeader"},{"name":"BottomSheetTitle"},{"name":"BottomSheetTrigger"},{"name":"Breadcrumb"},{"name":"Button"},{"name":"Calendar"},{"name":"Card"},{"name":"CardActions"},{"name":"CardContent"},{"name":"CardDescription"},{"name":"CardFooter"},{"name":"CardHeader"},{"name":"CardTitle"},{"name":"CardGrid"},{"name":"Carousel"},{"name":"ChannelStrip"},{"name":"ChatComposer"},{"name":"ChatMessage"},{"name":"ChatThread"},{"name":"ChatThreadEmpty"},{"name":"ChatThreadFooter"},{"name":"CodeBlock"},{"name":"CodeEditor"},{"name":"Command"},{"name":"CommandDialog"},{"name":"CommandEmpty"},{"name":"DataList"},{"name":"DayView"},{"name":"Dialog"},{"name":"DialogContent"},{"name":"DialogDescription"},{"name":"DialogFooter"},{"name":"DialogHeader"},{"name":"DialogTitle"},{"name":"DialogTrigger"},{"name":"DownloadButton"},{"name":"EmptyState"},{"name":"EmptyStateActions"},{"name":"EmptyStateDescription"},{"name":"EmptyStateTitle"},{"name":"Fader"},{"name":"FlowGraph"},{"name":"Form"},{"name":"Group"},{"name":"HoldButton"},{"name":"HoverCard"},{"name":"HoverCardContent"},{"name":"HoverCardTrigger"},{"name":"IconButton"},{"name":"Input"},{"name":"InputCheckbox"},{"name":"InputChoice"},{"name":"InputColor"},{"name":"InputCombobox"},{"name":"InputComboboxEmpty"},{"name":"InputDate"},{"name":"InputDateRange"},{"name":"InputEmail"},{"name":"InputFile"},{"name":"InputMask"},{"name":"InputMultiSelect"},{"name":"InputMultiSelectEmpty"},{"name":"InputNumber"},{"name":"InputOTP"},{"name":"InputPassword"},{"name":"InputPhoto"},{"name":"InputRadio"},{"name":"InputSearch"},{"name":"InputSelect"},{"name":"InputSlider"},{"name":"InputSwitch"},{"name":"InputTel"},{"name":"InputTextArea"},{"name":"InputTime"},{"name":"InputUrl"},{"name":"InstallPrompt"},{"name":"Kanban"},{"name":"KeyboardShortcuts"},{"name":"KeyboardShortcutsTrigger"},{"name":"Knob"},{"name":"LineChart"},{"name":"List"},{"name":"ListActions"},{"name":"ListLeading"},{"name":"ListRow"},{"name":"ListTrailing"},{"name":"LogView"},{"name":"Menu"},{"name":"MenuContent"},{"name":"MenuTrigger"},{"name":"Menubar"},{"name":"Meter"},{"name":"MonthView"},{"name":"NavigationMenu"},{"name":"NotificationBell"},{"name":"NotificationCenter"},{"name":"NotificationPrompt"},{"name":"Pad"},{"name":"PadGrid"},{"name":"PageHeader"},{"name":"PageHeaderActions"},{"name":"PageHeaderDescription"},{"name":"PageHeaderTitle"},{"name":"Pagination"},{"name":"PixPayment"},{"name":"Popover"},{"name":"PopoverContent"},{"name":"PopoverTrigger"},{"name":"Progress"},{"name":"Prose"},{"name":"QrCode"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"ScheduleToolbar"},{"name":"SegmentedControl"},{"name":"SendMatrix"},{"name":"Separator"},{"name":"Sheet"},{"name":"SheetContent"},{"name":"SheetDescription"},{"name":"SheetFooter"},{"name":"SheetHeader"},{"name":"SheetTitle"},{"name":"SheetTrigger"},{"name":"Sidebar"},{"name":"SidebarFooter"},{"name":"SidebarHeader"},{"name":"Skeleton"},{"name":"Sortable"},{"name":"Sparkline"},{"name":"Spectrum"},{"name":"Spinner"},{"name":"Stat"},{"name":"Stepper"},{"name":"TabBar"},{"name":"Table"},{"name":"TableEmpty"},{"name":"TableToolbar"},{"name":"Tabs"},{"name":"TilePicker"},{"name":"Timeline"},{"name":"Toaster"},{"name":"Toggle"},{"name":"ToggleGroup"},{"name":"Toolbar"},{"name":"Tooltip"},{"name":"Transport"},{"name":"Tree"},{"name":"Waveform"},{"name":"WeekView"},{"name":"XYPad"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Accordion"},{"name":"ActionSheet"},{"name":"ActionSheetTrigger"},{"name":"Agenda"},{"name":"Alert"},{"name":"AlertActions"},{"name":"AlertContent"},{"name":"AlertTitle"},{"name":"AlertDialog"},{"name":"AlertDialogTrigger"},{"name":"Anchor"},{"name":"AnchorContent"},{"name":"AnchorTrigger"},{"name":"AppBar"},{"name":"AppShell"},{"name":"AppShellActions"},{"name":"AppShellAside"},{"name":"AppShellContent"},{"name":"AppShellFooter"},{"name":"AppShellHeader"},{"name":"AppShellSearch"},{"name":"AppShellTabBar"},{"name":"Avatar"},{"name":"Badge"},{"name":"Banner"},{"name":"BannerActions"},{"name":"BannerContent"},{"name":"BannerTitle"},{"name":"BarChart"},{"name":"BottomSheet"},{"name":"BottomSheetContent"},{"name":"BottomSheetFooter"},{"name":"BottomSheetHeader"},{"name":"BottomSheetTitle"},{"name":"BottomSheetTrigger"},{"name":"Breadcrumb"},{"name":"Button"},{"name":"Calendar"},{"name":"Card"},{"name":"CardActions"},{"name":"CardContent"},{"name":"CardDescription"},{"name":"CardFooter"},{"name":"CardHeader"},{"name":"CardTitle"},{"name":"CardGrid"},{"name":"Carousel"},{"name":"ChannelStrip"},{"name":"ChatComposer"},{"name":"ChatMessage"},{"name":"ChatThread"},{"name":"ChatThreadEmpty"},{"name":"ChatThreadFooter"},{"name":"CodeBlock"},{"name":"CodeEditor"},{"name":"Command"},{"name":"CommandDialog"},{"name":"CommandEmpty"},{"name":"DataList"},{"name":"DayView"},{"name":"Dialog"},{"name":"DialogContent"},{"name":"DialogDescription"},{"name":"DialogFooter"},{"name":"DialogHeader"},{"name":"DialogTitle"},{"name":"DialogTrigger"},{"name":"DownloadButton"},{"name":"EmptyState"},{"name":"EmptyStateActions"},{"name":"EmptyStateDescription"},{"name":"EmptyStateTitle"},{"name":"Fader"},{"name":"FlowGraph"},{"name":"Form"},{"name":"Group"},{"name":"HoldButton"},{"name":"HoverCard"},{"name":"HoverCardContent"},{"name":"HoverCardTrigger"},{"name":"IconButton"},{"name":"Input"},{"name":"InputCheckbox"},{"name":"InputChoice"},{"name":"InputColor"},{"name":"InputCombobox"},{"name":"InputComboboxEmpty"},{"name":"InputDate"},{"name":"InputDateRange"},{"name":"InputEmail"},{"name":"InputFile"},{"name":"InputMask"},{"name":"InputMultiSelect"},{"name":"InputMultiSelectEmpty"},{"name":"InputNumber"},{"name":"InputOTP"},{"name":"InputPassword"},{"name":"InputPhoto"},{"name":"InputRadio"},{"name":"InputSearch"},{"name":"InputSelect"},{"name":"InputSlider"},{"name":"InputSwitch"},{"name":"InputTel"},{"name":"InputTextArea"},{"name":"InputTime"},{"name":"InputUrl"},{"name":"InstallPrompt"},{"name":"Kanban"},{"name":"KeyboardShortcuts"},{"name":"KeyboardShortcutsTrigger"},{"name":"Knob"},{"name":"LineChart"},{"name":"List"},{"name":"ListActions"},{"name":"ListLeading"},{"name":"ListRow"},{"name":"ListTrailing"},{"name":"LogView"},{"name":"Menu"},{"name":"MenuContent"},{"name":"MenuTrigger"},{"name":"Menubar"},{"name":"Meter"},{"name":"MonthView"},{"name":"NavigationMenu"},{"name":"NotificationBell"},{"name":"NotificationCenter"},{"name":"NotificationPrompt"},{"name":"Pad"},{"name":"PadGrid"},{"name":"PageHeader"},{"name":"PageHeaderActions"},{"name":"PageHeaderDescription"},{"name":"PageHeaderTitle"},{"name":"Pagination"},{"name":"PixPayment"},{"name":"Popover"},{"name":"PopoverContent"},{"name":"PopoverTrigger"},{"name":"Progress"},{"name":"Prose"},{"name":"QrCode"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"ScheduleToolbar"},{"name":"SegmentedControl"},{"name":"SendMatrix"},{"name":"Separator"},{"name":"Sidebar"},{"name":"SidebarFooter"},{"name":"SidebarHeader"},{"name":"Skeleton"},{"name":"Sortable"},{"name":"Sparkline"},{"name":"Spectrum"},{"name":"Spinner"},{"name":"Stat"},{"name":"Stepper"},{"name":"TabBar"},{"name":"Table"},{"name":"TableEmpty"},{"name":"TableToolbar"},{"name":"Tabs"},{"name":"TilePicker"},{"name":"Timeline"},{"name":"Toaster"},{"name":"Toggle"},{"name":"ToggleGroup"},{"name":"Toolbar"},{"name":"Tooltip"},{"name":"Transport"},{"name":"Tree"},{"name":"Waveform"},{"name":"WeekView"},{"name":"XYPad"}]} */
 (function(react, react_dom) {
 	// \0rolldown/runtime.js
 	var __create = Object.create;
@@ -4257,7 +4257,11 @@
 			first.focus();
 		}
 	}
-	function overlayInert(root) {
+	/**
+	* Makes everything around `root` inert and returns the function that restores it. `stopAt` is the
+	* outer limit: its own siblings and everything above it stay live, for a layer contained in a host.
+	*/
+	function overlayInert(root, stopAt) {
 		const held = [];
 		function cover(element) {
 			const isScript = element.tagName === "SCRIPT";
@@ -4289,7 +4293,7 @@
 				}
 			}
 		}
-		for (let node = root; node && node !== document.body; node = node.parentNode) {
+		for (let node = root; node && node !== document.body && node !== stopAt; node = node.parentNode) {
 			const siblings = node.parentNode ? node.parentNode.children : [];
 			for (const sibling of siblings) if (sibling !== node) cover(sibling);
 		}
@@ -4512,14 +4516,6 @@
 	}
 	// packages/react/src/components/BottomSheet/BottomSheet.ts
 	const BOTTOM_SHEET_DEFAULT_SNAPS = ["50%"];
-	const BOTTOM_SHEET_FOCUSABLE = [
-		"button:not(:disabled)",
-		"input:not(:disabled)",
-		"select",
-		"textarea",
-		"a[href]",
-		"[tabindex=\"0\"]"
-	].join(", ");
 	const BottomSheetTrigger = createOverlayTrigger("BottomSheetTrigger");
 	const BottomSheetContext = react.createContext({
 		close: () => void 0,
@@ -4598,8 +4594,11 @@
 			else panel.focus({ preventScroll: true });
 			const root = document.documentElement;
 			const previous = root.style.overflow;
+			const overlay = overlayRef.current;
+			const release = overlayInert(overlay, contained ? overlay === null || overlay === void 0 ? void 0 : overlay.parentElement : null);
 			if (!contained) root.style.overflow = "hidden";
 			return () => {
+				release();
 				root.style.overflow = previous;
 				if (backRef.current && backRef.current.focus) backRef.current.focus();
 			};
@@ -4611,23 +4610,7 @@
 				return;
 			}
 			const panel = panelRef.current;
-			if (event.key !== "Tab" || !panel) return;
-			const focusable = panel.querySelectorAll(BOTTOM_SHEET_FOCUSABLE);
-			if (!focusable.length) return;
-			const first = focusable[0];
-			const last = focusable[focusable.length - 1];
-			const active = document.activeElement;
-			const isOnFirst = active === first || active === panel;
-			const isOnLast = active === last;
-			const shouldWrapToLast = event.shiftKey && isOnFirst;
-			const shouldWrapToFirst = !event.shiftKey && isOnLast;
-			if (shouldWrapToLast) {
-				event.preventDefault();
-				last.focus();
-			} else if (shouldWrapToFirst) {
-				event.preventDefault();
-				first.focus();
-			}
+			if (event.key === "Tab" && panel) overlayTrap(event, panel);
 		}
 		function getMetrics() {
 			const overlay = overlayRef.current;
@@ -6067,8 +6050,10 @@
 		const { close } = react.useContext(DialogContext);
 		return h("footer", { className: cx("gds-dialog-foot", className) }, typeof children === "function" ? children(close) : children);
 	}
-	function DialogField(props, ref) {
-		const { alert: isAlert, children, defaultOpen, label, open, showClose: showCloseProp, side, width, onClose: onCloseProp, onOpen: onOpenProp } = props;
+	function DialogLayerField(props, ref) {
+		const { children, defaultOpen, dismissible, label, open, role, showClose: showCloseProp, side, width, onClose: onCloseProp, onOpen: onOpenProp } = props;
+		const isDismissible = dismissible !== false;
+		const isAlert = role === "alertdialog";
 		const autoId = useId();
 		const [isOpen, setOpen] = useOpen({
 			defaultOpen,
@@ -6107,17 +6092,17 @@
 			const isTab = event.key === "Tab";
 			if (event.key === "Escape") {
 				event.stopPropagation();
-				setOpen(false);
+				if (isDismissible) setOpen(false);
 				return;
 			}
 			if (!isTab || !panel) return;
 			overlayTrap(event, panel);
 		}
 		function onBackdropDown(event) {
-			if (event.target === event.currentTarget && !isAlert) onClose();
+			if (event.target === event.currentTarget && isDismissible && !isAlert) onClose();
 		}
 		const t = useT();
-		const shouldShowClose = showCloseProp !== null && showCloseProp !== void 0 ? showCloseProp : !isAlert;
+		const shouldShowClose = isDismissible && !isAlert && showCloseProp !== false;
 		const { rest: body } = splitParts(children, DialogTrigger);
 		const through = [DialogHeader, DialogContent];
 		const hasTitle = Boolean(findPart(children, DialogTitle, through));
@@ -6145,7 +6130,7 @@
 			"aria-labelledby": hasTitle ? ids.titleId : void 0,
 			"aria-modal": true,
 			className: cx("gds-dialog", side && "gds-sheet gds-sheet--" + side),
-			role: isAlert ? "alertdialog" : "dialog",
+			role: role !== null && role !== void 0 ? role : "dialog",
 			style: width ? { width } : void 0,
 			tabIndex: -1,
 			onKeyDown: onKey
@@ -6155,6 +6140,14 @@
 			type: "button",
 			onClick: onClose
 		}, h(Icon, { name: "close" })), h(DialogContext.Provider, { value: { close: onClose } }, h(PartIdsProvider, { ids }, body)))));
+	}
+	const DialogLayer = react.forwardRef(DialogLayerField);
+	function DialogField(props, ref) {
+		return h(DialogLayer, {
+			...props,
+			ref,
+			role: "dialog"
+		});
 	}
 	const DialogBase = react.forwardRef(DialogField);
 	const Dialog = Object.assign(DialogBase, {
@@ -6232,10 +6225,9 @@
 			id: autoId + "c",
 			onClick: onCancel
 		};
-		return h(Dialog, {
-			alert: true,
+		return h(DialogLayer, {
 			open: isOpen,
-			showClose: false,
+			role: "alertdialog",
 			width,
 			onClose: onCancel,
 			onOpen: onOpenRequest
@@ -6727,25 +6719,6 @@
 			}, "/"));
 		})));
 	}
-	// packages/react/src/components/Sheet/Sheet.ts
-	function SheetField(props, ref) {
-		const { side: sideProp, ...rest } = props;
-		const side = sideProp || "right";
-		return h(Dialog, {
-			...rest,
-			ref,
-			side
-		});
-	}
-	const SheetBase = react.forwardRef(SheetField);
-	const Sheet = Object.assign(SheetBase, {
-		Content: DialogContent,
-		Description: DialogDescription,
-		Footer: DialogFooter,
-		Header: DialogHeader,
-		Title: DialogTitle,
-		Trigger: DialogTrigger
-	});
 	// packages/react/src/shared/menu.ts
 	const MENU_ITEM = "[role=\"menuitem\"]:not([aria-disabled=\"true\"])";
 	const MENU_AHEAD_MS = 700;
@@ -7010,11 +6983,11 @@
 			className: "gds-shell-skip",
 			href: "#" + mainId,
 			onClick: onSkip
-		}, t("appShell.skip")), h("div", { className: "gds-shell-side" }, renderSidebar()), h(Sheet, {
+		}, t("appShell.skip")), h("div", { className: "gds-shell-side" }, renderSidebar()), h(Dialog, {
 			open: isOpen,
 			side: "left",
 			onClose: onCloseMenu
-		}, h(Sheet.Header, null, h(Sheet.Title, null, menuTitle || t("appShell.menu"))), h(Sheet.Content, null, h("div", { className: "gds-shell-nav" }, renderSidebar()))), h("div", { className: "gds-shell-main" }, h("div", { className: "gds-shell-bar" }, h(IconButton, {
+		}, h(Dialog.Header, null, h(Dialog.Title, null, menuTitle || t("appShell.menu"))), h(Dialog.Content, null, h("div", { className: "gds-shell-nav" }, renderSidebar()))), h("div", { className: "gds-shell-main" }, h("div", { className: "gds-shell-bar" }, h(IconButton, {
 			"aria-haspopup": "dialog",
 			"aria-label": t("appShell.openMenu"),
 			className: "gds-shell-menu",
@@ -16647,11 +16620,11 @@
 				snapPoints: ["85%"],
 				onClose: onLayerClose
 			}, h(MobileSheet.Header, null, h(MobileSheet.Title, null, title)), h(MobileSheet.Content, null, renderContent("mob")));
-			return h(Sheet, {
+			return h(Dialog, {
 				open: true,
 				side: "right",
 				onClose: onLayerClose
-			}, h(Sheet.Header, null, h(Sheet.Title, null, title)), h(Sheet.Content, null, renderContent("sheet")));
+			}, h(Dialog.Header, null, h(Dialog.Title, null, title)), h(Dialog.Content, null, renderContent("sheet")));
 		}
 		const bell = h(NotificationBell, {
 			"aria-controls": isOpen && !isNarrow ? autoId : void 0,
@@ -20829,13 +20802,6 @@
 		SegmentedControl: () => SegmentedControl,
 		SendMatrix: () => SendMatrix,
 		Separator: () => Separator,
-		Sheet: () => Sheet,
-		SheetContent: () => DialogContent,
-		SheetDescription: () => DialogDescription,
-		SheetFooter: () => DialogFooter,
-		SheetHeader: () => DialogHeader,
-		SheetTitle: () => DialogTitle,
-		SheetTrigger: () => DialogTrigger,
 		Sidebar: () => SidebarExport,
 		SidebarFooter: () => SidebarFooter,
 		SidebarHeader: () => SidebarHeader,

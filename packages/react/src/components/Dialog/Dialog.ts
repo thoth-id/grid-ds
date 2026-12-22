@@ -25,23 +25,34 @@ export type DialogSide =
   | 'right'
 
 export interface DialogProps {
-  alert?: boolean
   /** `Dialog.Trigger`, then `Dialog.Header`, `.Content` and `.Footer`, rendered in the order written. */
   children?: ReactNode
   defaultOpen?: boolean
+  /**
+   * Whether Esc, a press outside and the close button close it. Defaults to true. With `false` only the
+   * dialog's own buttons (`Dialog.Footer` `close`), the ref and a controlled `open` close it, and
+   * `showClose` is ignored.
+   */
+  dismissible?: boolean
   /** Accessible name when there is no `Dialog.Title`. */
   label?: string
   /** Controlled state. The dialog asks to change it through `onOpen` and `onClose`. */
   open?: boolean
-  /** Shows the close button in the corner. Defaults to true, and to false for an `alert` dialog. */
+  /** Shows the close button in the corner. Defaults to true, and is never shown when not `dismissible`. */
   showClose?: boolean
+  /** Makes it a panel that slides in from an edge instead of a centred dialog. */
+  side?: DialogSide
   width?: number | string
   onClose?: () => void
   onOpen?: () => void
 }
 
-export interface DialogSideProps extends DialogProps {
-  side?: DialogSide
+/**
+ * Props of the layer behind `Dialog`. `role` is for presets such as `AlertDialog`, not for apps:
+ * an `alertdialog` closes with Esc but not with a press outside, and has no close button.
+ */
+export interface DialogLayerProps extends DialogProps {
+  role?: 'alertdialog' | 'dialog'
 }
 
 export type DialogTriggerProps = OverlayTriggerProps
@@ -57,7 +68,7 @@ export interface DialogFooterProps {
   className?: string
 }
 
-export interface DialogComponent extends ForwardRefExoticComponent<DialogSideProps & RefAttributes<OpenHandle>> {
+export interface DialogComponent extends ForwardRefExoticComponent<DialogProps & RefAttributes<OpenHandle>> {
   Content: (props: DialogPartProps) => ReactElement
   Description: (props: DialogPartProps) => ReactElement
   Footer: (props: DialogFooterProps) => ReactElement
@@ -144,19 +155,22 @@ function DialogFooter(props: DialogFooterProps): ReactElement {
   )
 }
 
-function DialogField(props: DialogSideProps, ref: ForwardedRef<OpenHandle>): ReactElement {
+function DialogLayerField(props: DialogLayerProps, ref: ForwardedRef<OpenHandle>): ReactElement {
   const {
-    alert: isAlert,
     children,
     defaultOpen,
+    dismissible,
     label,
     open,
+    role,
     showClose: showCloseProp,
     side,
     width,
     onClose: onCloseProp,
     onOpen: onOpenProp
   } = props
+  const isDismissible = dismissible !== false
+  const isAlert = role === 'alertdialog'
   const autoId = useId()
   const [isOpen, setOpen] = useOpen({
     defaultOpen,
@@ -211,7 +225,10 @@ function DialogField(props: DialogSideProps, ref: ForwardedRef<OpenHandle>): Rea
 
     if (event.key === 'Escape') {
       event.stopPropagation()
-      setOpen(false)
+
+      if (isDismissible) {
+        setOpen(false)
+      }
 
       return
     }
@@ -226,13 +243,13 @@ function DialogField(props: DialogSideProps, ref: ForwardedRef<OpenHandle>): Rea
   function onBackdropDown(event: ReactPointerEvent<HTMLDivElement>): void {
     const isBackdrop = event.target === event.currentTarget
 
-    if (isBackdrop && !isAlert) {
+    if (isBackdrop && isDismissible && !isAlert) {
       onClose()
     }
   }
 
   const t = useT()
-  const shouldShowClose = showCloseProp ?? !isAlert
+  const shouldShowClose = isDismissible && !isAlert && showCloseProp !== false
   const { rest: body } = splitParts(children, DialogTrigger)
   const through = [DialogHeader, DialogContent]
   const hasTitle = Boolean(findPart(children, DialogTitle, through))
@@ -266,7 +283,7 @@ function DialogField(props: DialogSideProps, ref: ForwardedRef<OpenHandle>): Rea
         'aria-labelledby': hasTitle ? ids.titleId : undefined,
         'aria-modal': true,
         className: cx('gds-dialog', side && 'gds-sheet gds-sheet--' + side),
-        role: isAlert ? 'alertdialog' : 'dialog',
+        role: role ?? 'dialog',
         style: width ? { width } : undefined,
         tabIndex: -1,
         onKeyDown: onKey
@@ -287,7 +304,17 @@ function DialogField(props: DialogSideProps, ref: ForwardedRef<OpenHandle>): Rea
   )
 }
 
-const DialogBase = React.forwardRef<OpenHandle, DialogSideProps>(DialogField)
+const DialogLayer = React.forwardRef<OpenHandle, DialogLayerProps>(DialogLayerField)
+
+function DialogField(props: DialogProps, ref: ForwardedRef<OpenHandle>): ReactElement {
+  return h(DialogLayer, {
+    ...props,
+    ref,
+    role: 'dialog'
+  })
+}
+
+const DialogBase = React.forwardRef<OpenHandle, DialogProps>(DialogField)
 
 const Dialog: DialogComponent = Object.assign(DialogBase, {
   Content: DialogContent,
@@ -304,6 +331,7 @@ export {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogLayer,
   DialogTitle,
   DialogTrigger
 }

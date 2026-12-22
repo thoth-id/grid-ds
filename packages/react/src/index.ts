@@ -143,15 +143,6 @@ export { ScheduleToolbar } from './components/ScheduleToolbar/ScheduleToolbar'
 export { SegmentedControl } from './components/SegmentedControl/SegmentedControl'
 export { SendMatrix } from './components/SendMatrix/SendMatrix'
 export { Separator } from './components/Separator/Separator'
-export {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetFooter,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger
-} from './components/Sheet/Sheet'
 export { Sidebar, SidebarFooter, SidebarHeader } from './components/Sidebar/Sidebar'
 export { Skeleton } from './components/Skeleton/Skeleton'
 export { Sortable } from './components/Sortable/Sortable'
@@ -307,7 +298,6 @@ export type {
   DialogPartProps,
   DialogProps,
   DialogSide,
-  DialogSideProps,
   DialogTriggerProps
 } from './components/Dialog/Dialog'
 export type { DownloadButtonProps } from './components/DownloadButton/DownloadButton'
@@ -493,7 +483,6 @@ export type {
   SendMatrixValue
 } from './components/SendMatrix/SendMatrix'
 export type { SeparatorProps } from './components/Separator/Separator'
-export type { SheetComponent, SheetProps, SheetTriggerProps } from './components/Sheet/Sheet'
 export type {
   SidebarComponent,
   SidebarItem,

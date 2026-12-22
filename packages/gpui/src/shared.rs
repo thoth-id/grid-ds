@@ -876,9 +876,9 @@ pub(crate) fn settling_scrollbar(
 /// Key contexts that make a key press typing or choosing, or that mean another layer owns the
 /// keyboard: `Input` (every text field and text area), `NumberInput`, `TimeField`, `Combobox`,
 /// `Select` and `ColorPicker` are controls where keys type or pick; `Form` is anything inside a
-/// form; `Dialog`, `Sheet` and `PopoverContent` are the open layers. A closed popover's trigger is
+/// form; `Dialog` and `PopoverContent` are the open layers. A closed popover's trigger is
 /// `Popover`, which is not listed, so a focused trigger button does not block shortcuts.
-pub(crate) const TYPING_CONTEXTS: [&str; 11] = [
+pub(crate) const TYPING_CONTEXTS: [&str; 10] = [
     "Input",
     "NumberInput",
     "TimeField",
@@ -887,13 +887,12 @@ pub(crate) const TYPING_CONTEXTS: [&str; 11] = [
     "ColorPicker",
     "Form",
     "Dialog",
-    "Sheet",
     "PopoverContent",
     "TextView",
 ];
 
 /// The open layers among [`TYPING_CONTEXTS`].
-pub(crate) const LAYER_CONTEXTS: [&str; 3] = ["Dialog", "Sheet", "PopoverContent"];
+pub(crate) const LAYER_CONTEXTS: [&str; 2] = ["Dialog", "PopoverContent"];
 
 /// Whether focus is in a text field, in a [`Form`](crate::Form) or in an open layer, where a
 /// single-key shortcut must not run so nobody loses work.

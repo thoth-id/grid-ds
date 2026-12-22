@@ -255,7 +255,7 @@ Everything that opens and closes follows one contract: uncontrolled with `defaul
 
 | Component | Before | After |
 | --- | --- | --- |
-| `Dialog`, `AlertDialog`, `Sheet`, `BottomSheet`, `ActionSheet`, `HoverCard`, `CommandDialog` | `onOpenChange(open)` | `onOpen()` and `onClose()`, plus a ref with `open()` and `close()` |
+| `Dialog`, `AlertDialog`, `BottomSheet`, `ActionSheet`, `HoverCard`, `CommandDialog` | `onOpenChange(open)` | `onOpen()` and `onClose()`, plus a ref with `open()` and `close()` |
 | `NotificationCenter` | `onOpenChange(open)`, `onOpen(item)`, `closeOnOpen` | `onOpen()` and `onClose()`, `onSelect(item)`, `closeOnSelect` |
 | `Popover`, `Menu`, `Tooltip` | only `defaultOpen` | also `open`, `onOpen`, `onClose` and the ref |
 | `Input.Date`, `Input.DateRange`, `Input.Time`, `Input.Color`, `Input.Select`, `Input.MultiSelect`, `Input.Combobox` | only `defaultOpen` | also `open`, `onOpen` and `onClose` (the `ref` stays on the field, with no `open()` handle) |
@@ -297,7 +297,7 @@ Sections are parts passed as children, in the order written, instead of slot pro
 | Component | Before | After |
 | --- | --- | --- |
 | `Card` | `title`, `description`, `actions`, `footer`, loose children | `Card.Header` (`Card.Title`, `Card.Description`, `Card.Actions`), `Card.Content`, `Card.Footer`; `headingLevel` stays |
-| `Dialog`, `Sheet` | `title`, `description`, `footer`, loose children | `Header` (`Title`), `Content` (`Description`), `Footer`; `showClose` draws the close button, with or without a header (default `true`, `false` for an `alert` dialog); `Title` and `Description` set `aria-labelledby` and `aria-describedby`; `label` is the name when there is no title |
+| `Dialog` | `title`, `description`, `footer`, loose children | `Header` (`Title`), `Content` (`Description`), `Footer`; `showClose` draws the close button, with or without a header (default `true`, never shown when `dismissible={false}`); `Title` and `Description` set `aria-labelledby` and `aria-describedby`; `label` is the name when there is no title |
 | `BottomSheet` | `title`, `footer`, `hideClose`, loose children | `Header` (`Title`), `Content`, `Footer`; `showClose` (default `true`) replaces `hideClose` |
 | `Alert` | `title`, `action`, loose children | `Alert.Title`, `Alert.Content`, `Alert.Actions` |
 | `Banner` | `title`, `action`, loose children | `Banner.Title`, `Banner.Content`, `Banner.Actions` |
@@ -308,11 +308,13 @@ Sections are parts passed as children, in the order written, instead of slot pro
 | `Table` | `empty` | `Table.Empty` as a child |
 | `Command`, `CommandDialog` | `emptyText` | `Command.Empty` as a child |
 | `Input.Combobox`, `Input.MultiSelect` | `emptyText` | `Input.Combobox.Empty`, `Input.MultiSelect.Empty` as a child |
-| `Dialog`, `Sheet`, `AlertDialog`, `KeyboardShortcuts`, `BottomSheet`, `ActionSheet` | `trigger={<Button />}` | `<X.Trigger><Button /></X.Trigger>` as a child (`DialogTrigger`, `SheetTrigger`, `AlertDialogTrigger`, `KeyboardShortcutsTrigger`, `BottomSheetTrigger`, `ActionSheetTrigger`); its own `onClick` still runs |
+| `Dialog`, `AlertDialog`, `KeyboardShortcuts`, `BottomSheet`, `ActionSheet` | `trigger={<Button />}` | `<X.Trigger><Button /></X.Trigger>` as a child (`DialogTrigger`, `AlertDialogTrigger`, `KeyboardShortcutsTrigger`, `BottomSheetTrigger`, `ActionSheetTrigger`); its own `onClick` still runs |
 | `Popover` | `trigger`, loose children | `Popover.Trigger` and `Popover.Content` (`PopoverTrigger`, `PopoverContent`) |
 | `HoverCard` | `trigger`, `children` | `HoverCard.Trigger` and `HoverCard.Content` (`HoverCardTrigger`, `HoverCardContent`) |
 | `DropdownMenu` | `label`, `icon`, `variant`, `tone`, `size`, `items` | `<Menu><Menu.Trigger><Button /></Menu.Trigger><Menu.Content items={items} /></Menu>` (`MenuTrigger`, `MenuContent`); the button's props go on the trigger element |
 | `ContextMenu` | `<ContextMenu items>` around the area, `defaultPosition` | `<div {...menuContextProps(ref)}>` on any element and `<Menu ref={ref}><Menu.Content items={items} /></Menu>`; `ref.current.open({ x, y, returnTo })` opens it at a point |
+| `Sheet` | `<Sheet side>` (default `right`) | `<Dialog side="right">` (or `left`, `bottom`), with the same parts (`Dialog.Trigger`, `Dialog.Header`...) |
+| `Dialog` | `alert` | `dismissible={false}` blocks Esc, outside press and the close button; for a confirmation use `AlertDialog` |
 
 `AlertDialog`, `InstallPrompt` and `NotificationPrompt` keep their props, except that `AlertDialog` takes its opener as `AlertDialog.Trigger`. The local CSS variables of `Fader`, `Meter`, `Spectrum`, `Waveform`, `Tree`, `InputSlider`, `SendMatrix` and `NavigationMenu` now start with `--gds-`.
 

@@ -113,7 +113,11 @@ export function overlayTrap(event: { shiftKey: boolean; preventDefault(): void }
   }
 }
 
-export function overlayInert(root: Node | null): () => void {
+/**
+ * Makes everything around `root` inert and returns the function that restores it. `stopAt` is the
+ * outer limit: its own siblings and everything above it stay live, for a layer contained in a host.
+ */
+export function overlayInert(root: Node | null, stopAt?: Node | null): () => void {
   const held: Inertable[] = []
 
   // The toaster stays live, so a sibling that holds it is covered child by child.
@@ -166,7 +170,7 @@ export function overlayInert(root: Node | null): () => void {
     }
   }
 
-  for (let node = root; node && node !== document.body; node = node.parentNode) {
+  for (let node = root; node && node !== document.body && node !== stopAt; node = node.parentNode) {
     const siblings = node.parentNode ? node.parentNode.children : []
 
     for (const sibling of siblings) {

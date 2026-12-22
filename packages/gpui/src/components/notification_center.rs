@@ -1,5 +1,5 @@
 use super::button::{Button, ButtonVariant};
-use super::dialog::{DialogHeader, DialogTitle};
+use super::dialog::{Dialog, DialogHeader, DialogSide, DialogTitle};
 use super::empty_state::{EmptyState, EmptyStateDescription, EmptyStateTitle};
 use super::icon::Icon;
 use super::notification_bell::NotificationBell;
@@ -7,7 +7,6 @@ use super::open::{Layer, OpenProps, open_api};
 use super::popover::Align;
 use super::popup::Popup;
 use super::segmented_control::{SegmentedControl, SegmentedControlItem};
-use super::sheet::Sheet;
 use super::spinner::Spinner;
 use super::tooltip::Tooltip;
 use super::{Size, Tone};
@@ -609,7 +608,8 @@ impl RenderOnce for NotificationCenter {
             });
 
         if is_sheet {
-            let sheet = Sheet::new((id.clone(), "sheet"))
+            let sheet = Dialog::new((id.clone(), "sheet"))
+                .side(DialogSide::Right)
                 .label(title.clone())
                 .width(self.width)
                 .trigger(bell)

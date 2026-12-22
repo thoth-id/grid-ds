@@ -151,7 +151,6 @@ pub use components::send_matrix::{
     SendCell, SendColumn, SendControl, SendMatrix, SendRow, SendUnit, SendValues,
 };
 pub use components::separator::Separator;
-pub use components::sheet::Sheet;
 pub use components::sidebar::{
     Sidebar, SidebarFooter, SidebarHeader, SidebarItem, SidebarPart, SidebarSection,
 };

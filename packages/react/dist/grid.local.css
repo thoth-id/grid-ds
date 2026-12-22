@@ -691,6 +691,20 @@ button.gds-agenda-row{transition:none!important}
 @media (prefers-reduced-motion:reduce){
 .gds-dialog{animation:none}
 }
+.gds-overlay--right,.gds-overlay--left,.gds-overlay--bottom{display:flex;padding:0}
+.gds-overlay--right{justify-content:flex-end}
+.gds-overlay--bottom{align-items:flex-end}
+.gds-sheet{display:flex;flex-direction:column;max-height:none;border-width:0;animation:gds-sheet-x var(--gds-fast) var(--gds-ease)}
+.gds-sheet .gds-dialog-body{flex:1;overflow:auto}
+.gds-sheet--right,.gds-sheet--left{width:min(380px,calc(100vw - 48px));height:100%}
+.gds-sheet--right{border-left-width:1px}
+.gds-sheet--left{border-right-width:1px;--gds-from:-12px}
+.gds-sheet--bottom{width:100%;max-height:85vh;border-top-width:1px;animation-name:gds-sheet-y}
+@keyframes gds-sheet-x{from{opacity:0.5;transform:translateX(var(--gds-from,12px))}}
+@keyframes gds-sheet-y{from{opacity:0.5;transform:translateY(12px)}}
+@media (prefers-reduced-motion:reduce){
+.gds-sheet{animation:none}
+}
 /* packages/react/src/components/DownloadButton/DownloadButton.css */
 .gds-dl{display:inline-flex;align-items:center;gap:var(--gds-space-3)}
 .gds-dl-btn{overflow:hidden}
@@ -1563,21 +1577,6 @@ a.gds-chat-file:focus-visible{outline:2px solid var(--gds-focus);outline-offset:
 /* packages/react/src/components/Separator/Separator.css */
 .gds-sep{width:100%;height:1px;margin:0;border:0;background:var(--gds-line)}
 .gds-sep--v{display:inline-block;align-self:stretch;width:1px;height:auto;min-height:1em}
-/* packages/react/src/components/Sheet/Sheet.css */
-.gds-overlay--right,.gds-overlay--left,.gds-overlay--bottom{display:flex;padding:0}
-.gds-overlay--right{justify-content:flex-end}
-.gds-overlay--bottom{align-items:flex-end}
-.gds-sheet{display:flex;flex-direction:column;max-height:none;border-width:0;animation:gds-sheet-x var(--gds-fast) var(--gds-ease)}
-.gds-sheet .gds-dialog-body{flex:1;overflow:auto}
-.gds-sheet--right,.gds-sheet--left{width:min(380px,calc(100vw - 48px));height:100%}
-.gds-sheet--right{border-left-width:1px}
-.gds-sheet--left{border-right-width:1px;--gds-from:-12px}
-.gds-sheet--bottom{width:100%;max-height:85vh;border-top-width:1px;animation-name:gds-sheet-y}
-@keyframes gds-sheet-x{from{opacity:0.5;transform:translateX(var(--gds-from,12px))}}
-@keyframes gds-sheet-y{from{opacity:0.5;transform:translateY(12px)}}
-@media (prefers-reduced-motion:reduce){
-.gds-sheet{animation:none}
-}
 /* packages/react/src/components/Sidebar/Sidebar.css */
 .gds-sidebar{display:flex;flex-direction:column;box-sizing:border-box;width:240px;height:100%;border-right:1px solid var(--gds-line);background:var(--gds-surface)}
 .gds-sidebar-head{padding:var(--gds-space-3) var(--gds-space-4);border-bottom:1px solid var(--gds-line)}

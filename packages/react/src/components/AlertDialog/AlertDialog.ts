@@ -1,7 +1,7 @@
 import { Alert } from '../Alert/Alert'
 import { Button } from '../Button/Button'
 import type { ButtonProps } from '../Button/Button'
-import { Dialog, DialogTrigger } from '../Dialog/Dialog'
+import { Dialog, DialogLayer, DialogTrigger } from '../Dialog/Dialog'
 import type { DialogTriggerProps } from '../Dialog/Dialog'
 import { useOpen, useOpenHandle } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
@@ -138,10 +138,9 @@ function AlertDialogField(props: AlertDialogProps, ref: ForwardedRef<OpenHandle>
     onClick: onCancel
   }
 
-  return h(Dialog, {
-    alert: true,
+  return h(DialogLayer, {
     open: isOpen,
-    showClose: false,
+    role: 'alertdialog',
     width,
     onClose: onCancel,
     onOpen: onOpenRequest

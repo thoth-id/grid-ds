@@ -24,5 +24,5 @@ Left navigation column on `surface`, with sections, icons, counts, a header and 
 - Fills the height of its parent; the list scrolls on its own. When the active item changes or the list changes length (a filter), the list scrolls just enough to show the active item; a click on a visible item does not move it.
 - The current page uses `surface-pressed`, not colour.
 
-Do: use in the Product variant; on phones, put the same sections in a `Sheet` with `side="left"`.
+Do: use in the Product variant; on phones, put the same sections in a `Dialog` with `side="left"`.
 Don't: nest more than one level.

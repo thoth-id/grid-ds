@@ -4224,7 +4224,11 @@ function overlayTrap(event, panel) {
 		first.focus();
 	}
 }
-function overlayInert(root) {
+/**
+* Makes everything around `root` inert and returns the function that restores it. `stopAt` is the
+* outer limit: its own siblings and everything above it stay live, for a layer contained in a host.
+*/
+function overlayInert(root, stopAt) {
 	const held = [];
 	function cover(element) {
 		const isScript = element.tagName === "SCRIPT";
@@ -4256,7 +4260,7 @@ function overlayInert(root) {
 			}
 		}
 	}
-	for (let node = root; node && node !== document.body; node = node.parentNode) {
+	for (let node = root; node && node !== document.body && node !== stopAt; node = node.parentNode) {
 		const siblings = node.parentNode ? node.parentNode.children : [];
 		for (const sibling of siblings) if (sibling !== node) cover(sibling);
 	}
@@ -4479,14 +4483,6 @@ function renderOverlayTrigger(children, part, onOpen) {
 }
 // packages/react/src/components/BottomSheet/BottomSheet.ts
 const BOTTOM_SHEET_DEFAULT_SNAPS = ["50%"];
-const BOTTOM_SHEET_FOCUSABLE = [
-	"button:not(:disabled)",
-	"input:not(:disabled)",
-	"select",
-	"textarea",
-	"a[href]",
-	"[tabindex=\"0\"]"
-].join(", ");
 const BottomSheetTrigger = createOverlayTrigger("BottomSheetTrigger");
 const BottomSheetContext = React.createContext({
 	close: () => void 0,
@@ -4565,8 +4561,11 @@ function BottomSheetField(props, ref) {
 		else panel.focus({ preventScroll: true });
 		const root = document.documentElement;
 		const previous = root.style.overflow;
+		const overlay = overlayRef.current;
+		const release = overlayInert(overlay, contained ? overlay === null || overlay === void 0 ? void 0 : overlay.parentElement : null);
 		if (!contained) root.style.overflow = "hidden";
 		return () => {
+			release();
 			root.style.overflow = previous;
 			if (backRef.current && backRef.current.focus) backRef.current.focus();
 		};
@@ -4578,23 +4577,7 @@ function BottomSheetField(props, ref) {
 			return;
 		}
 		const panel = panelRef.current;
-		if (event.key !== "Tab" || !panel) return;
-		const focusable = panel.querySelectorAll(BOTTOM_SHEET_FOCUSABLE);
-		if (!focusable.length) return;
-		const first = focusable[0];
-		const last = focusable[focusable.length - 1];
-		const active = document.activeElement;
-		const isOnFirst = active === first || active === panel;
-		const isOnLast = active === last;
-		const shouldWrapToLast = event.shiftKey && isOnFirst;
-		const shouldWrapToFirst = !event.shiftKey && isOnLast;
-		if (shouldWrapToLast) {
-			event.preventDefault();
-			last.focus();
-		} else if (shouldWrapToFirst) {
-			event.preventDefault();
-			first.focus();
-		}
+		if (event.key === "Tab" && panel) overlayTrap(event, panel);
 	}
 	function getMetrics() {
 		const overlay = overlayRef.current;
@@ -6034,8 +6017,10 @@ function DialogFooter(props) {
 	const { close } = React.useContext(DialogContext);
 	return h("footer", { className: cx("gds-dialog-foot", className) }, typeof children === "function" ? children(close) : children);
 }
-function DialogField(props, ref) {
-	const { alert: isAlert, children, defaultOpen, label, open, showClose: showCloseProp, side, width, onClose: onCloseProp, onOpen: onOpenProp } = props;
+function DialogLayerField(props, ref) {
+	const { children, defaultOpen, dismissible, label, open, role, showClose: showCloseProp, side, width, onClose: onCloseProp, onOpen: onOpenProp } = props;
+	const isDismissible = dismissible !== false;
+	const isAlert = role === "alertdialog";
 	const autoId = useId();
 	const [isOpen, setOpen] = useOpen({
 		defaultOpen,
@@ -6074,17 +6059,17 @@ function DialogField(props, ref) {
 		const isTab = event.key === "Tab";
 		if (event.key === "Escape") {
 			event.stopPropagation();
-			setOpen(false);
+			if (isDismissible) setOpen(false);
 			return;
 		}
 		if (!isTab || !panel) return;
 		overlayTrap(event, panel);
 	}
 	function onBackdropDown(event) {
-		if (event.target === event.currentTarget && !isAlert) onClose();
+		if (event.target === event.currentTarget && isDismissible && !isAlert) onClose();
 	}
 	const t = useT();
-	const shouldShowClose = showCloseProp !== null && showCloseProp !== void 0 ? showCloseProp : !isAlert;
+	const shouldShowClose = isDismissible && !isAlert && showCloseProp !== false;
 	const { rest: body } = splitParts(children, DialogTrigger);
 	const through = [DialogHeader, DialogContent];
 	const hasTitle = Boolean(findPart(children, DialogTitle, through));
@@ -6112,7 +6097,7 @@ function DialogField(props, ref) {
 		"aria-labelledby": hasTitle ? ids.titleId : void 0,
 		"aria-modal": true,
 		className: cx("gds-dialog", side && "gds-sheet gds-sheet--" + side),
-		role: isAlert ? "alertdialog" : "dialog",
+		role: role !== null && role !== void 0 ? role : "dialog",
 		style: width ? { width } : void 0,
 		tabIndex: -1,
 		onKeyDown: onKey
@@ -6122,6 +6107,14 @@ function DialogField(props, ref) {
 		type: "button",
 		onClick: onClose
 	}, h(Icon, { name: "close" })), h(DialogContext.Provider, { value: { close: onClose } }, h(PartIdsProvider, { ids }, body)))));
+}
+const DialogLayer = React.forwardRef(DialogLayerField);
+function DialogField(props, ref) {
+	return h(DialogLayer, {
+		...props,
+		ref,
+		role: "dialog"
+	});
 }
 const DialogBase = React.forwardRef(DialogField);
 const Dialog = Object.assign(DialogBase, {
@@ -6199,10 +6192,9 @@ function AlertDialogField(props, ref) {
 		id: autoId + "c",
 		onClick: onCancel
 	};
-	return h(Dialog, {
-		alert: true,
+	return h(DialogLayer, {
 		open: isOpen,
-		showClose: false,
+		role: "alertdialog",
 		width,
 		onClose: onCancel,
 		onOpen: onOpenRequest
@@ -6694,25 +6686,6 @@ function Breadcrumb(props) {
 		}, "/"));
 	})));
 }
-// packages/react/src/components/Sheet/Sheet.ts
-function SheetField(props, ref) {
-	const { side: sideProp, ...rest } = props;
-	const side = sideProp || "right";
-	return h(Dialog, {
-		...rest,
-		ref,
-		side
-	});
-}
-const SheetBase = React.forwardRef(SheetField);
-const Sheet = Object.assign(SheetBase, {
-	Content: DialogContent,
-	Description: DialogDescription,
-	Footer: DialogFooter,
-	Header: DialogHeader,
-	Title: DialogTitle,
-	Trigger: DialogTrigger
-});
 // packages/react/src/shared/menu.ts
 const MENU_ITEM = "[role=\"menuitem\"]:not([aria-disabled=\"true\"])";
 const MENU_AHEAD_MS = 700;
@@ -6977,11 +6950,11 @@ function AppShell(props) {
 		className: "gds-shell-skip",
 		href: "#" + mainId,
 		onClick: onSkip
-	}, t("appShell.skip")), h("div", { className: "gds-shell-side" }, renderSidebar()), h(Sheet, {
+	}, t("appShell.skip")), h("div", { className: "gds-shell-side" }, renderSidebar()), h(Dialog, {
 		open: isOpen,
 		side: "left",
 		onClose: onCloseMenu
-	}, h(Sheet.Header, null, h(Sheet.Title, null, menuTitle || t("appShell.menu"))), h(Sheet.Content, null, h("div", { className: "gds-shell-nav" }, renderSidebar()))), h("div", { className: "gds-shell-main" }, h("div", { className: "gds-shell-bar" }, h(IconButton, {
+	}, h(Dialog.Header, null, h(Dialog.Title, null, menuTitle || t("appShell.menu"))), h(Dialog.Content, null, h("div", { className: "gds-shell-nav" }, renderSidebar()))), h("div", { className: "gds-shell-main" }, h("div", { className: "gds-shell-bar" }, h(IconButton, {
 		"aria-haspopup": "dialog",
 		"aria-label": t("appShell.openMenu"),
 		className: "gds-shell-menu",
@@ -16614,11 +16587,11 @@ function NotificationCenterField(props, ref) {
 			snapPoints: ["85%"],
 			onClose: onLayerClose
 		}, h(MobileSheet.Header, null, h(MobileSheet.Title, null, title)), h(MobileSheet.Content, null, renderContent("mob")));
-		return h(Sheet, {
+		return h(Dialog, {
 			open: true,
 			side: "right",
 			onClose: onLayerClose
-		}, h(Sheet.Header, null, h(Sheet.Title, null, title)), h(Sheet.Content, null, renderContent("sheet")));
+		}, h(Dialog.Header, null, h(Dialog.Title, null, title)), h(Dialog.Content, null, renderContent("sheet")));
 	}
 	const bell = h(NotificationBell, {
 		"aria-controls": isOpen && !isNarrow ? autoId : void 0,
@@ -20643,4 +20616,4 @@ function XYPad(props) {
 		}
 	})), shouldShowValue && h("div", { className: "gds-xy-vals" }, h("output", null, h("span", null, nameX), textX), h("output", null, h("span", null, nameY), textY)));
 }
-export { Accordion, ActionSheet, BottomSheetTrigger as ActionSheetTrigger, BottomSheetTrigger, Agenda, AlertExport as Alert, AlertActions, AlertContent, AlertDialog, DialogTrigger as AlertDialogTrigger, DialogTrigger, DialogTrigger as KeyboardShortcutsTrigger, DialogTrigger as SheetTrigger, AlertTitle, Anchor, AnchorContent, AnchorTrigger, AnchorTrigger as PopoverTrigger, AppBar, AppShellExport as AppShell, AppShellActions, AppShellAside, AppShellContent, AppShellFooter, AppShellHeader, AppShellSearch, AppShellTabBar, Avatar, Badge, BannerExport as Banner, BannerActions, BannerContent, BannerTitle, BarChart, BottomSheet, BottomSheetContent, BottomSheetFooter, BottomSheetHeader, BottomSheetTitle, Breadcrumb, Button, CalendarBox as Calendar, CardExport as Card, CardActions, CardContent, CardDescription, CardFooter, CardGrid, CardHeader, CardTitle, Carousel, ChannelStrip, ChatComposerExport as ChatComposer, ChatMessageExport as ChatMessage, ChatThreadExport as ChatThread, ChatThreadEmpty, ChatThreadFooter, CodeBlock, CodeEditor, CommandExport as Command, CommandDialog, CommandEmpty, DataList, DayView, Dialog, DialogContent, DialogContent as SheetContent, DialogDescription, DialogDescription as SheetDescription, DialogFooter, DialogFooter as SheetFooter, DialogHeader, DialogHeader as SheetHeader, DialogTitle, DialogTitle as SheetTitle, DownloadButton, EmptyStateExport as EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateTitle, Fader, FlowGraph, FormExport as Form, GridProvider, Group, HoldButton, HoverCard, HoverCardContent, HoverCardTrigger, Icon, IconButton, Input, InputCheckbox, InputChoice, InputColor, InputCombobox, InputComboboxEmpty, InputDate, InputDateRange, InputEmail, InputFile, InputMask, InputMultiSelect, InputMultiSelectEmpty, InputNumber, InputOTP, InputPassword, InputPhoto, InputRadio, InputSearch, InputSelect, InputSlider, InputSwitch, InputTel, InputTextArea, InputTime, InputUrl, InstallPrompt, Kanban, KeyboardShortcuts, Knob, LineChart, ListExport as List, ListActions, ListLeading, ListRow, ListTrailing, LogView, Menu, MenuContent, MenuTrigger, Menubar, Meter, MonthView, NavigationMenu, NotificationBell, NotificationCenter, NotificationPrompt, Pad, PadGrid, PageHeaderExport as PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderTitle, Pagination, PixPayment, Popover, PopoverContent, Progress, Prose, QrCode, Resizable, ResizablePanel, ScheduleToolbar, SegmentedControl, SendMatrix, Separator, Sheet, SidebarExport as Sidebar, SidebarFooter, SidebarHeader, Skeleton, Sortable, Sparkline, Spectrum, Spinner, Stat, Stepper, TabBar, TableExport as Table, TableEmpty, TableToolbar, Tabs, TilePicker, Timeline, Toaster, Toggle, ToggleGroup, Toolbar, Tooltip, Transport, Tree, Waveform, WeekView, XYPad, codeDiff, codeIndent, codeNewline, codeOutdent, createForm, defineMasks, defineShortcuts, gridFmt as fmt, formatCep, formatCnpj, formatCpf, formatPhone, formatShortcut, iconNames, isCnpj, isCpf, menuContextProps, pixCrc16, pixPayload, pwa, gridStrings as strings, toast, useField, useForm, useShortcuts };
+export { Accordion, ActionSheet, BottomSheetTrigger as ActionSheetTrigger, BottomSheetTrigger, Agenda, AlertExport as Alert, AlertActions, AlertContent, AlertDialog, DialogTrigger as AlertDialogTrigger, DialogTrigger, DialogTrigger as KeyboardShortcutsTrigger, AlertTitle, Anchor, AnchorContent, AnchorTrigger, AnchorTrigger as PopoverTrigger, AppBar, AppShellExport as AppShell, AppShellActions, AppShellAside, AppShellContent, AppShellFooter, AppShellHeader, AppShellSearch, AppShellTabBar, Avatar, Badge, BannerExport as Banner, BannerActions, BannerContent, BannerTitle, BarChart, BottomSheet, BottomSheetContent, BottomSheetFooter, BottomSheetHeader, BottomSheetTitle, Breadcrumb, Button, CalendarBox as Calendar, CardExport as Card, CardActions, CardContent, CardDescription, CardFooter, CardGrid, CardHeader, CardTitle, Carousel, ChannelStrip, ChatComposerExport as ChatComposer, ChatMessageExport as ChatMessage, ChatThreadExport as ChatThread, ChatThreadEmpty, ChatThreadFooter, CodeBlock, CodeEditor, CommandExport as Command, CommandDialog, CommandEmpty, DataList, DayView, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DownloadButton, EmptyStateExport as EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateTitle, Fader, FlowGraph, FormExport as Form, GridProvider, Group, HoldButton, HoverCard, HoverCardContent, HoverCardTrigger, Icon, IconButton, Input, InputCheckbox, InputChoice, InputColor, InputCombobox, InputComboboxEmpty, InputDate, InputDateRange, InputEmail, InputFile, InputMask, InputMultiSelect, InputMultiSelectEmpty, InputNumber, InputOTP, InputPassword, InputPhoto, InputRadio, InputSearch, InputSelect, InputSlider, InputSwitch, InputTel, InputTextArea, InputTime, InputUrl, InstallPrompt, Kanban, KeyboardShortcuts, Knob, LineChart, ListExport as List, ListActions, ListLeading, ListRow, ListTrailing, LogView, Menu, MenuContent, MenuTrigger, Menubar, Meter, MonthView, NavigationMenu, NotificationBell, NotificationCenter, NotificationPrompt, Pad, PadGrid, PageHeaderExport as PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderTitle, Pagination, PixPayment, Popover, PopoverContent, Progress, Prose, QrCode, Resizable, ResizablePanel, ScheduleToolbar, SegmentedControl, SendMatrix, Separator, SidebarExport as Sidebar, SidebarFooter, SidebarHeader, Skeleton, Sortable, Sparkline, Spectrum, Spinner, Stat, Stepper, TabBar, TableExport as Table, TableEmpty, TableToolbar, Tabs, TilePicker, Timeline, Toaster, Toggle, ToggleGroup, Toolbar, Tooltip, Transport, Tree, Waveform, WeekView, XYPad, codeDiff, codeIndent, codeNewline, codeOutdent, createForm, defineMasks, defineShortcuts, gridFmt as fmt, formatCep, formatCnpj, formatCpf, formatPhone, formatShortcut, iconNames, isCnpj, isCpf, menuContextProps, pixCrc16, pixPayload, pwa, gridStrings as strings, toast, useField, useForm, useShortcuts };

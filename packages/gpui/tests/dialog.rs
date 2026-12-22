@@ -10,7 +10,7 @@ use grid_gpui::{
 use std::{cell::Cell, rc::Rc};
 
 struct View {
-    alert: bool,
+    locked: bool,
     handle: OpenHandle,
 }
 
@@ -18,7 +18,7 @@ impl Render for View {
     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
         div().size_full().child(
             Dialog::new("delete")
-                .alert(self.alert)
+                .dismissible(!self.locked)
                 .handle(&self.handle)
                 .label("Delete project?")
                 .trigger(Button::new("trigger", "Delete"))
@@ -36,7 +36,7 @@ impl Render for View {
     }
 }
 
-fn open(cx: &mut TestAppContext, alert: bool) -> (OpenHandle, &mut VisualTestContext) {
+fn open(cx: &mut TestAppContext, locked: bool) -> (OpenHandle, &mut VisualTestContext) {
     cx.update(|cx| {
         grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
     });
@@ -44,7 +44,7 @@ fn open(cx: &mut TestAppContext, alert: bool) -> (OpenHandle, &mut VisualTestCon
     let window = cx.add_window({
         let handle = handle.clone();
         move |window, cx| {
-            let view = cx.new(|_| View { alert, handle });
+            let view = cx.new(|_| View { locked, handle });
 
             Root::new(view, window, cx)
         }
@@ -114,7 +114,7 @@ fn a_click_on_the_scrim_closes_it_but_a_click_inside_does_not(cx: &mut TestAppCo
 }
 
 #[gpui::test]
-fn an_alert_dialog_ignores_the_scrim_but_escape_closes_it(cx: &mut TestAppContext) {
+fn a_dialog_that_is_not_dismissible_ignores_the_scrim_and_escape(cx: &mut TestAppContext) {
     let (handle, cx) = open(cx, true);
 
     cx.update(|window, cx| handle.open(window, cx));
@@ -124,7 +124,78 @@ fn an_alert_dialog_ignores_the_scrim_but_escape_closes_it(cx: &mut TestAppContex
     assert!(is_open(&handle, cx));
 
     press(cx, "escape");
+    assert!(is_open(&handle, cx));
+
+    cx.update(|window, cx| window.focus_next(cx));
+    press(cx, "escape");
+    assert!(is_open(&handle, cx));
+}
+
+#[gpui::test]
+fn a_dialog_that_is_not_dismissible_closes_from_its_footer_and_its_handle(
+    cx: &mut TestAppContext,
+) {
+    let (handle, cx) = open(cx, true);
+
+    open_from_the_trigger(cx);
+    press(cx, "tab");
+    press(cx, "enter");
+    cx.simulate_event(KeyUpEvent {
+        keystroke: Keystroke::parse("enter").unwrap(),
+    });
+    settle(cx);
     assert!(!is_open(&handle, cx));
+
+    cx.update(|window, cx| handle.open(window, cx));
+    settle(cx);
+    cx.update(|window, cx| handle.close(window, cx));
+    settle(cx);
+    assert!(!is_open(&handle, cx));
+}
+
+#[gpui::test]
+fn the_close_button_does_nothing_when_it_is_not_dismissible(
+    cx: &mut TestAppContext,
+) {
+    cx.update(|cx| {
+        grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
+    });
+    let handle = cx.update(OpenHandle::new);
+    let window = cx.add_window({
+        let handle = handle.clone();
+
+        move |window, cx| Root::new(cx.new(|_| Forced { handle }), window, cx)
+    });
+    let cx = VisualTestContext::from_window(window.into(), cx).into_mut();
+
+    cx.update(|window, cx| handle.open(window, cx));
+    settle(cx);
+    cx.update(|window, cx| window.focus_next(cx));
+    settle(cx);
+    press(cx, "enter");
+    cx.simulate_event(KeyUpEvent {
+        keystroke: Keystroke::parse("enter").unwrap(),
+    });
+    settle(cx);
+
+    assert!(is_open(&handle, cx));
+}
+
+struct Forced {
+    handle: OpenHandle,
+}
+
+impl Render for Forced {
+    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+        div().size_full().child(
+            Dialog::new("forced")
+                .dismissible(false)
+                .show_close(true)
+                .handle(&self.handle)
+                .label("Forced")
+                .child(DialogContent::new().child(DialogDescription::new("Close button only"))),
+        )
+    }
 }
 
 #[gpui::test]
@@ -397,7 +468,6 @@ impl Render for Probe {
         );
         div().size_full().child(
             Dialog::new("probe")
-                .alert(true)
                 .label("Delete project?")
                 .trigger(Button::new("trigger", "Delete"))
                 .child(DialogHeader::new().child(DialogTitle::new("Delete project?")))

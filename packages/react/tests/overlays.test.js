@@ -278,7 +278,7 @@ window.__tests['dialogTrap'] = async function () {
     G.Dialog,
     {
       defaultOpen: true,
-      alert: true,
+      dismissible: false,
       label: 'Trap'
     },
     h(
@@ -318,7 +318,7 @@ window.__tests['dialogTrap'] = async function () {
   ))
 
   await k.wait(100)
-  const panel = d.querySelector('[role=alertdialog]')
+  const panel = m.host.querySelector('[role=dialog]')
   const a = d.getElementById('trap-a')
   const fr = d.getElementById('trap-frame')
 
@@ -1577,6 +1577,376 @@ window.__tests['menuInDialog'] = async function () {
     out['closesOnlyTheMenu' + i] = !d.querySelector('[role=menu]') && !!d.querySelector('[role=dialog]')
   }
 
+  m.unmount()
+
+  return out
+}
+
+window.__tests['dialogDismissible'] = async function () {
+  const k = overlaysKit(frame('Dialog'))
+  const d = k.d
+  const h = k.h
+  const G = k.G
+  const win = k.w
+  const out = {}
+  const closed = { count: 0 }
+  let handle = null
+
+  function panel() {
+    return d.querySelector('#dd-app [role=dialog]')
+  }
+
+  function backdropDown() {
+    d.querySelector('#dd-app .gds-overlay').dispatchEvent(new win.PointerEvent('pointerdown', {
+      bubbles: true,
+      cancelable: true
+    }))
+  }
+
+  function Host(props) {
+    return h(
+      G.Dialog,
+      Object.assign({
+        label: 'Dismiss',
+        onClose() {
+          closed.count++
+        },
+        ref(node) {
+          handle = node
+        }
+      }, props),
+      h(G.Dialog.Trigger, null, h('button', { id: 'dd-trg', type: 'button' }, 'Open')),
+      h(G.Dialog.Content, null, h('input', { id: 'dd-in', 'aria-label': 'in' })),
+      h(G.Dialog.Footer, null, (close) => h('button', { id: 'dd-close', type: 'button', onClick: close }, 'Done'))
+    )
+  }
+
+  async function open() {
+    d.getElementById('dd-trg').click()
+    await k.wait(100)
+  }
+
+  const plain = k.mount(h('div', { id: 'dd-app' }, h(Host)))
+
+  await k.wait()
+  await open()
+  out.plainRole = panel().getAttribute('role') === 'dialog'
+  out.plainHasClose = !!d.querySelector('#dd-app .gds-dialog-x')
+  k.key(panel(), 'Escape')
+  await k.wait(100)
+  out.plainEscCloses = !panel()
+  await open()
+  backdropDown()
+  await k.wait(100)
+  out.plainBackdropCloses = !panel()
+  await open()
+  d.querySelector('#dd-app .gds-dialog-x').click()
+  await k.wait(100)
+  out.plainCloseButtonCloses = !panel()
+  plain.unmount()
+
+  closed.count = 0
+
+  const locked = k.mount(h('div', { id: 'dd-app' }, h(Host, { dismissible: false, showClose: true })))
+
+  await k.wait()
+  await open()
+  out.lockedRole = panel().getAttribute('role') === 'dialog'
+  out.lockedNoCloseButton = !d.querySelector('#dd-app .gds-dialog-x')
+  k.key(panel(), 'Escape')
+  await k.wait(100)
+  out.lockedEscBlocked = !!panel()
+  backdropDown()
+  await k.wait(100)
+  out.lockedBackdropBlocked = !!panel()
+  out.lockedAsksNothing = closed.count === 0
+  d.getElementById('dd-close').click()
+  await k.wait(100)
+  out.lockedFooterCloses = !panel()
+  await open()
+  handle.close()
+  await k.wait(100)
+  out.lockedRefCloses = !panel()
+  locked.unmount()
+
+  function Controlled() {
+    const [isOpen, setOpen] = k.w.React.useState(true)
+
+    return h(
+      G.Dialog,
+      {
+        dismissible: false,
+        label: 'Controlled',
+        open: isOpen,
+        onClose() {
+          setOpen(false)
+        }
+      },
+      h(G.Dialog.Content, null, h('button', { id: 'dd-ctl', type: 'button' }, 'In')),
+      h(G.Dialog.Footer, null, (close) => h('button', { id: 'dd-ctl-close', type: 'button', onClick: close }, 'Done'))
+    )
+  }
+
+  const controlled = k.mount(h('div', { id: 'dd-app' }, h(Controlled)))
+
+  await k.wait(100)
+  k.key(panel(), 'Escape')
+  await k.wait(100)
+  out.controlledEscBlocked = !!panel()
+  d.getElementById('dd-ctl-close').click()
+  await k.wait(100)
+  out.controlledFooterCloses = !panel()
+  controlled.unmount()
+
+  const side = k.mount(h(
+    'div',
+    { id: 'dd-app' },
+    h(G.Dialog, { defaultOpen: true, label: 'Side', side: 'left' }, h(G.Dialog.Content, null, 'Panel'))
+  ))
+
+  await k.wait(100)
+  out.sideClass = !!d.querySelector('#dd-app .gds-overlay--left .gds-sheet--left')
+  out.sideIsDialog = panel().getAttribute('role') === 'dialog' && panel().getAttribute('aria-modal') === 'true'
+  side.unmount()
+  out.noSheetExport = G.Sheet === undefined
+
+  return out
+}
+
+window.__tests['alertDialogRole'] = async function () {
+  const k = overlaysKit(frame('AlertDialog'))
+  const d = k.d
+  const h = k.h
+  const G = k.G
+  const out = {}
+
+  function alert() {
+    return d.querySelector('#adr-app [role=alertdialog]')
+  }
+
+  const m = k.mount(h(
+    'div',
+    { id: 'adr-app' },
+    h(
+      G.AlertDialog,
+      { title: 'Sure?', description: 'Really.' },
+      h(G.AlertDialog.Trigger, null, h('button', { id: 'adr-trg', type: 'button' }, 'Delete'))
+    )
+  ))
+
+  await k.wait()
+  d.getElementById('adr-trg').focus()
+  d.getElementById('adr-trg').click()
+  await k.wait(100)
+  out.announcesAsAlert = !!alert() && alert().getAttribute('aria-modal') === 'true'
+  out.noDialogRole = !d.querySelector('#adr-app [role=dialog]')
+  out.noCloseButton = !d.querySelector('#adr-app .gds-dialog-x')
+  d.querySelector('#adr-app .gds-overlay').dispatchEvent(new k.w.PointerEvent('pointerdown', { bubbles: true }))
+  await k.wait(100)
+  out.backdropBlocked = !!alert()
+  k.key(alert(), 'Escape')
+  await k.wait(100)
+  out.escCloses = !alert()
+  out.focusBack = d.activeElement === d.getElementById('adr-trg')
+  d.getElementById('adr-trg').click()
+  await k.wait(100)
+  alert().querySelector('.gds-btn').click()
+  await k.wait(100)
+  out.cancelCloses = !alert()
+  m.unmount()
+
+  return out
+}
+
+window.__tests['bottomSheetInert'] = async function () {
+  const k = overlaysKit(frame('BottomSheet'))
+  const d = k.d
+  const h = k.h
+  const G = k.G
+  const out = {}
+  const page = d.body.children[0]
+
+  function sheet() {
+    return d.querySelector('#bsi-app [role=dialog]')
+  }
+
+  function Sheets() {
+    return h(
+      'div',
+      { id: 'bsi-app' },
+      h('p', { id: 'bsi-plain' }, 'plain'),
+      h(
+        G.BottomSheet,
+        { label: 'Sheet' },
+        h(G.BottomSheet.Trigger, null, h('button', { id: 'bsi-trg', type: 'button' }, 'Open')),
+        h(G.BottomSheet.Content, null, h('button', { id: 'bsi-in', type: 'button', 'data-autofocus': true }, 'In'))
+      ),
+      h(
+        G.ActionSheet,
+        { actions: [{ label: 'Edit' }], label: 'Actions' },
+        h(G.ActionSheet.Trigger, null, h('button', { id: 'bsi-act', type: 'button' }, 'Actions'))
+      )
+    )
+  }
+
+  const m = k.mount(h(Sheets))
+  const trg = () => d.getElementById('bsi-trg')
+  const plain = () => d.getElementById('bsi-plain')
+  const before = Array.from(d.body.children).map((el) => el.inert)
+
+  await k.wait()
+  trg().focus()
+  trg().click()
+  await k.wait(100)
+  out.opens = !!sheet()
+  out.plainInert = plain().inert === true
+  out.triggerInert = trg().inert === true
+  out.siblingLayerInert = d.getElementById('bsi-act').inert === true
+  out.pageInert = page !== m.host && page.inert === true
+  out.sheetLive = sheet().inert === false && !sheet().closest('[inert]')
+  out.focusInside = sheet().contains(d.activeElement)
+
+  const tab = k.key(sheet(), 'Tab', false)
+
+  out.tabWrapsInside = tab.defaultPrevented || sheet().contains(d.activeElement)
+  k.key(sheet(), 'Escape')
+  await k.wait(100)
+  out.closed = !sheet()
+  out.plainRestored = plain().inert === false
+  out.triggerRestored = trg().inert === false
+  out.pageRestored = Array.from(d.body.children).every((el, i) => el === m.host || el.inert === before[i])
+  out.focusBack = d.activeElement === trg()
+
+  d.getElementById('bsi-act').focus()
+  d.getElementById('bsi-act').click()
+  await k.wait(100)
+  out.actionOpens = !!d.querySelector('#bsi-app .gds-mob-actions')
+  out.actionPlainInert = plain().inert === true
+  out.actionTriggerInert = trg().inert === true
+  k.key(d.querySelector('#bsi-app .gds-mob-actions'), 'Escape')
+  await k.wait(100)
+  out.actionClosed = !d.querySelector('#bsi-app .gds-mob-actions')
+  out.actionRestored = plain().inert === false && trg().inert === false
+  m.unmount()
+
+  return out
+}
+
+window.__tests['bottomSheetContained'] = async function () {
+  const k = overlaysKit(frame('BottomSheet'))
+  const d = k.d
+  const h = k.h
+  const G = k.G
+  const out = {}
+  const page = d.body.children[0]
+
+  // Phone b has no positioned ancestor, so the boundary cannot come from offsetParent.
+  function phone(id, Sheet) {
+    return h(
+      'div',
+      { id: 'bsc-' + id, style: { position: id === 'b' ? 'static' : 'relative', height: 260, width: 240 } },
+      h('p', { id: 'bsc-' + id + '-plain' }, 'plain'),
+      h(
+        Sheet,
+        { contained: true, label: id, actions: [{ label: 'Edit' }] },
+        h(Sheet.Trigger, null, h('button', { id: 'bsc-' + id + '-trg', type: 'button' }, 'Open')),
+        Sheet === G.BottomSheet && h(G.BottomSheet.Content, null, h('button', { type: 'button' }, 'In'))
+      )
+    )
+  }
+
+  const m = k.mount(h(
+    'div',
+    { id: 'bsc-app' },
+    phone('a', G.BottomSheet),
+    phone('b', G.ActionSheet),
+    h('p', { id: 'bsc-out' }, 'outside')
+  ))
+  const el = (id) => d.getElementById('bsc-' + id)
+
+  await k.wait()
+  el('a-trg').click()
+  await k.wait(100)
+
+  const scrim = d.querySelector('#bsc-a .gds-mob-scrim')
+
+  out.opens = !!scrim && scrim.classList.contains('is-contained')
+  out.insideHostInert = el('a-plain').inert === true && el('a-trg').inert === true
+  out.hostLive = el('a').inert === false
+  out.otherPhoneLive = el('b').inert === false && el('b-plain').inert === false && el('b-trg').inert === false
+  out.outsideLive = el('out').inert === false && el('app').inert === false
+  out.pageLive = page === m.host || page.inert === false
+  k.key(d.querySelector('#bsc-a [role=dialog]'), 'Escape')
+  await k.wait(100)
+  out.closed = !d.querySelector('#bsc-a .gds-mob-scrim')
+  out.restored = el('a-plain').inert === false && el('a-trg').inert === false
+
+  el('b-trg').click()
+  await k.wait(100)
+  out.actionOpens = !!d.querySelector('#bsc-b .gds-mob-actions')
+  out.actionInsideInert = el('b-plain').inert === true && el('b-trg').inert === true
+  out.actionOtherLive = el('a').inert === false && el('a-plain').inert === false && el('out').inert === false
+  k.key(d.querySelector('#bsc-b .gds-mob-actions'), 'Escape')
+  await k.wait(100)
+  out.actionRestored = el('b-plain').inert === false && el('b-trg').inert === false
+  m.unmount()
+
+  return out
+}
+
+window.__tests['menuInBottomSheet'] = async function () {
+  const k = overlaysKit(frame('Menu'))
+  const d = k.d
+  const h = k.h
+  const G = k.G
+  const out = {}
+  const items = [{ label: 'One' }, { label: 'Two' }]
+
+  function sheet() {
+    return d.querySelector('#mbs-app [role=dialog]')
+  }
+
+  const m = k.mount(h(
+    'div',
+    { id: 'mbs-app' },
+    h('p', { id: 'mbs-plain' }, 'plain'),
+    h(
+      G.BottomSheet,
+      { defaultOpen: true, label: 'Rows' },
+      h(
+        G.BottomSheet.Content,
+        null,
+        h(
+          G.Menu,
+          null,
+          h(G.Menu.Trigger, null, h(G.Button, { id: 'mbs-trg' }, 'Actions')),
+          h(G.Menu.Content, { items: items })
+        )
+      )
+    )
+  ))
+
+  await k.wait(150)
+
+  for (let i = 0; i < 2; i++) {
+    d.getElementById('mbs-trg').click()
+    await k.wait(200)
+
+    const menu = d.querySelector('[role=menu]')
+
+    out['menuOpens' + i] = !!menu
+    out['menuLive' + i] = !!menu && !menu.closest('[inert]')
+    out['sheetStays' + i] = !!sheet()
+    k.key(menu, 'Escape')
+    await k.wait(150)
+    out['closesOnlyTheMenu' + i] = !d.querySelector('[role=menu]') && !!sheet()
+    out['pageStillInert' + i] = d.getElementById('mbs-plain').inert === true
+  }
+
+  k.key(sheet(), 'Escape')
+  await k.wait(100)
+  out.sheetCloses = !sheet()
+  out.pageRestored = d.getElementById('mbs-plain').inert === false
   m.unmount()
 
   return out
@@ -3176,7 +3546,11 @@ window.__tests['triggerParts'] = async function () {
       id: 'tp-app'
     },
     shell('dialog', G.Dialog),
-    shell('sheet', G.Sheet),
+    h(G.Dialog, { label: 'sheet', side: 'right' },
+      h(G.Dialog.Trigger, null, trigger('sheet')),
+      h(G.Dialog.Header, null, h(G.Dialog.Title, null, 'sheet')),
+      h(G.Dialog.Content, null, body('sheet'))
+    ),
     shell('bottom', G.BottomSheet, { contained: true }),
     dialogLike('popover', G.Popover),
     h(

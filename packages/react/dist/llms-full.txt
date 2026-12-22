@@ -79,9 +79,9 @@ Grid is a quiet, square system for product dashboards, mobile apps and marketing
 - People: `Avatar` for a person or team (initials when there is no picture), in a `List` row or next to a name.
 - Icon-only actions: `IconButton` with an `aria-label`, in a toolbar or a `Group`; wrap it in `Tooltip` when the icon is not obvious.
 - Actions: one `primary` `Button` (`block` for full-width stacked actions on phones); more actions in a `Menu` (`Menu.Trigger` and `Menu.Content`); the same actions on right-click by spreading `menuContextProps(ref)` on the element and rendering a `Menu` with that ref; every page and action in `Command` (Cmd+K with `CommandDialog`), and the keys that run them in `KeyboardShortcuts` (a `Dialog` that opens with `?`). Declare the keys once with `defineShortcuts` and bind them with `useShortcuts` (React), never with your own `keydown` listener: it keeps single-key shortcuts (`G D`, `N`, `?`) from running while the user types or works in a form, reports two shortcuts on the same key in development, and feeds the list of `KeyboardShortcuts`.
-- Open and close: every layer (`Dialog`, `AlertDialog`, `Sheet`, `BottomSheet`, `ActionSheet`, `Anchor`, `Popover`, `Menu`, `Tooltip`, `HoverCard`, `CommandDialog`, `KeyboardShortcuts`, `NotificationCenter`) and every picker input opens by itself (`defaultOpen` starts it open). To keep the state in your app pass `open` with `onOpen` and `onClose`, which report what the user asked for (click, Esc, outside click, timers, a choice) and never fire when `open` changes from outside. The element that opens a layer is a part, `X.Trigger` with the one element inside (`Dialog.Trigger`, `Sheet.Trigger`, `AlertDialog.Trigger`, `BottomSheet.Trigger`, `ActionSheet.Trigger`, `KeyboardShortcuts.Trigger`, `Anchor.Trigger`, `Popover.Trigger`, `HoverCard.Trigger`, `Menu.Trigger`), never a `trigger` prop; its own `onClick` still runs and `preventDefault()` keeps the layer closed (`HoverCard` opens on hover and focus instead). To open one from code use a ref: `ref.current.open()` and `ref.current.close()` (the `OpenHandle` type). Picker inputs keep their `ref` on the field, so they take `open` but have no handle. There is no `onOpenChange`; `Banner`, `InstallPrompt` and `NotificationPrompt` report their close button with `onClose`.
-- Layers: `Tooltip` names a control, `HoverCard` previews a person or link on hover (never essential information), `Popover` holds a small task, `Anchor` is the unstyled base to build your own floating panel (a swatch picker, a mention list) with the open state, Esc, outside press, focus return and flip near the edge of the screen, `Dialog` blocks the page for a decision, `AlertDialog` confirms a destructive action (focus on Cancel), `Sheet` slides in for filters and details. Every floating panel (menus, pickers, `Popover`, `HoverCard`, `NotificationCenter`, `Anchor`) opens on the opposite side and shifts along the edge when it does not fit in the window.
-- Sections: a container takes its sections as parts passed as children, in the order written: `Card`, `Dialog`, `Sheet`, `BottomSheet`, `Alert`, `Banner`, `EmptyState`, `PageHeader`, `AppShell` and `Sidebar` (`Card.Header` with `Card.Title`, `Card.Description` and `Card.Actions`, then `Card.Content` and `Card.Footer`). `Actions` always ends the row in `Card.Header`, `Alert`, `Banner` and `PageHeader` (`EmptyState` renders it where written), and the AppShell, Sidebar and BottomSheet header parts keep their fixed place. Content always goes in `X.Content`; loose children are not content. Every part also has a flat export (`CardFooter`), which Next.js Server Components need. A part wrapped in your own component is not found, because parts are matched by type. `Table`, `Command`, `Input.Combobox`, `Input.MultiSelect` and `ChatThread` take `X.Empty` for the text shown when nothing matches. `Dialog`, `Sheet` and `BottomSheet` are named by their `X.Title`; `label` is the fallback name.
+- Open and close: every layer (`Dialog`, `AlertDialog`, `BottomSheet`, `ActionSheet`, `Anchor`, `Popover`, `Menu`, `Tooltip`, `HoverCard`, `CommandDialog`, `KeyboardShortcuts`, `NotificationCenter`) and every picker input opens by itself (`defaultOpen` starts it open). To keep the state in your app pass `open` with `onOpen` and `onClose`, which report what the user asked for (click, Esc, outside click, timers, a choice) and never fire when `open` changes from outside. The element that opens a layer is a part, `X.Trigger` with the one element inside (`Dialog.Trigger`, `AlertDialog.Trigger`, `BottomSheet.Trigger`, `ActionSheet.Trigger`, `KeyboardShortcuts.Trigger`, `Anchor.Trigger`, `Popover.Trigger`, `HoverCard.Trigger`, `Menu.Trigger`), never a `trigger` prop; its own `onClick` still runs and `preventDefault()` keeps the layer closed (`HoverCard` opens on hover and focus instead). To open one from code use a ref: `ref.current.open()` and `ref.current.close()` (the `OpenHandle` type). Picker inputs keep their `ref` on the field, so they take `open` but have no handle. There is no `onOpenChange`; `Banner`, `InstallPrompt` and `NotificationPrompt` report their close button with `onClose`.
+- Layers: `Tooltip` names a control, `HoverCard` previews a person or link on hover (never essential information), `Popover` holds a small task, `Anchor` is the unstyled base to build your own floating panel (a swatch picker, a mention list) with the open state, Esc, outside press, focus return and flip near the edge of the screen, `Dialog` blocks the page for a decision (`dismissible={false}` when Esc, a press outside and the close button must not close it), `Dialog side="right"` or `"left"` slides in a panel for filters and details, `AlertDialog` confirms a destructive action (not dismissible, focus on Cancel, announced as `alertdialog`), `BottomSheet` is the phone version with a drag handle and snap points and `ActionSheet` a short list of actions with Cancel; every modal layer makes the rest of the page `inert` while it is open. Every floating panel (menus, pickers, `Popover`, `HoverCard`, `NotificationCenter`, `Anchor`) opens on the opposite side and shifts along the edge when it does not fit in the window.
+- Sections: a container takes its sections as parts passed as children, in the order written: `Card`, `Dialog`, `BottomSheet`, `Alert`, `Banner`, `EmptyState`, `PageHeader`, `AppShell` and `Sidebar` (`Card.Header` with `Card.Title`, `Card.Description` and `Card.Actions`, then `Card.Content` and `Card.Footer`). `Actions` always ends the row in `Card.Header`, `Alert`, `Banner` and `PageHeader` (`EmptyState` renders it where written), and the AppShell, Sidebar and BottomSheet header parts keep their fixed place. Content always goes in `X.Content`; loose children are not content. Every part also has a flat export (`CardFooter`), which Next.js Server Components need. A part wrapped in your own component is not found, because parts are matched by type. `Table`, `Command`, `Input.Combobox`, `Input.MultiSelect` and `ChatThread` take `X.Empty` for the text shown when nothing matches. `Dialog` and `BottomSheet` are named by their `X.Title`; `label` is the fallback name.
 - Navigation: `AppShell` for the frame (`AppShell.Aside` for a side column, `AppShell.TabBar` to swap the sidebar for a bottom `TabBar` on phones), `PageHeader` at the top of each page, `Stepper` for multi-step flows, `Sidebar` for the app, `Tabs` within a page, `Breadcrumb` for depth, `Pagination` under long tables.
 - Mobile (App variant): `TabBar` for the 3 to 5 main destinations, `AppBar` with back, title and up to two actions, `BottomSheet` for a task that slides up with snap points, `ActionSheet` for a short list of actions with Cancel. Start from `TemplateMobile`.
 - Install and notifications: `InstallPrompt` (Install button on Android and desktop, Share steps on iPhone), `NotificationPrompt` (explains first, then asks the browser on click), `Grid.pwa` helpers for the service worker and push (the app provides its own manifest and `/sw.js`). In-app: `NotificationBell` and `NotificationCenter` (popover on wide screens, sheet on phones).
@@ -1810,7 +1810,7 @@ export interface AlertDialogProps {
 }
 ```
 
-A modal that interrupts for a decision that matters. Like `Dialog` with `alert`, but with the buttons built in.
+A modal that interrupts for a decision that matters. Like a `Dialog` announced as an `alertdialog`, with the buttons built in and no close button.
 
 - `title` and `description` are required. `actionLabel` (default Confirm) and `cancelLabel` (default Cancel). `width` (number or CSS length) sets the dialog width; `children` render below the description, except `AlertDialog.Trigger`.
 - `destructive` makes the action a primary button with `tone="danger"`.
@@ -1966,7 +1966,7 @@ export interface NotificationCenterProps {
 }
 ```
 
-An in-app notification center: a bell with a count that opens a panel of notifications grouped by day. A popover from 640px up, a `Sheet` below (the `BottomSheet` when the mobile part is loaded).
+An in-app notification center: a bell with a count that opens a panel of notifications grouped by day. A popover from 640px up, a right `Dialog` panel below (the `BottomSheet` when the mobile part is loaded).
 
 - `items`: `{id, title, body, time, icon, tone, read}`, newest first. `time` is a `Date`, timestamp or ISO string; it shows relative ("há 5 minutos") with the provider locale, and the full date on hover. `tone` (`info`, `success`, `warning`, `danger`) is the only thing that gets colour.
 - Unread is a small `ink` square and a heavier title, with a hidden "Unread" for screen readers. A toned unread item uses the tone colour for the square.
@@ -2141,7 +2141,7 @@ Common field props are the same as `Input` (see its README): `label`, `hint`, `e
 
 - Tab inserts `tabSize` spaces at the caret, or indents every selected line. Shift+Tab removes up to `tabSize` spaces (or one tab) from the current or every selected line. Enter keeps the indentation of the current line.
 - Edits go through `document.execCommand('insertText')` when the browser has it, so Ctrl/Cmd+Z undoes them. Without it the value is set directly.
-- A Tab that indents would trap keyboard users, so press Esc and then Tab (or Shift+Tab) to leave the field: the Tab after Esc moves focus as usual. Any other key in between, modifier keys aside, turns the trap back on. Inside a `Dialog` or `Sheet` that Esc also closes the dialog. Nothing is announced. Tell your users in the `hint` when the editor is the main thing on the page. Ctrl, Cmd and Alt with Tab are never taken.
+- A Tab that indents would trap keyboard users, so press Esc and then Tab (or Shift+Tab) to leave the field: the Tab after Esc moves focus as usual. Any other key in between, modifier keys aside, turns the trap back on. Inside a `Dialog` that Esc also closes the dialog. Nothing is announced. Tell your users in the `hint` when the editor is the main thing on the page. Ctrl, Cmd and Alt with Tab are never taken.
 - The field turns off `spellcheck`, `autocapitalize`, `autocorrect` and `autocomplete` (`autoComplete` still overrides).
 
 ## Highlighting
@@ -2791,7 +2791,7 @@ export interface AppShellProps {
   /**
    * Width in px under which the shell is in phone mode. Default 800. With an `AppShell.TabBar` the
    * sidebar and the menu button are hidden and the tab bar sits at the bottom. Without it,
-   * the sidebar moves into a left `Sheet` opened by a menu button.
+   * the sidebar moves into a left `Dialog` opened by a menu button.
    */
   breakpoint?: number;
   breadcrumb?: BreadcrumbProps['items'];
@@ -2809,13 +2809,13 @@ export interface AppShellProps {
 }
 ```
 
-Page frame for the Product variant: a `Sidebar` on the left, a top bar, a scrolling content area and an optional side column. Under 800px the sidebar moves into a left `Sheet`, opened by a menu button in the top bar, or is replaced by a bottom `TabBar`.
+Page frame for the Product variant: a `Sidebar` on the left, a top bar, a scrolling content area and an optional side column. Under 800px the sidebar moves into a left `Dialog`, opened by a menu button in the top bar, or is replaced by a bottom `TabBar`.
 
 - `sections` and `label`: passed to `Sidebar`. `menuTitle` names the sheet (default "Menu").
 - `breadcrumb`: `Breadcrumb` items, hidden on narrow screens.
 - Parts as children: `AppShell.Header` and `AppShell.Footer` fill the sidebar, `AppShell.Search` (a node such as an `Input`) and `AppShell.Actions` (buttons on the right) fill the top bar, and `AppShell.Content` is the page. The shell has a fixed layout, so each part goes to its own place whatever its order. Flat exports: `AppShellHeader`, `AppShellFooter`, `AppShellSearch`, `AppShellActions`, `AppShellContent`. Only the first of each part is used, and children that are not parts are ignored; development builds warn once about both. A part wrapped in your own component is not found. The search is 360px wide (shrinks to 160px) and anchored next to the actions; the breadcrumb takes the free space and cuts the current page with an ellipsis, so the search does not move with the breadcrumb length.
 - `AppShell.Aside` is a column on the right of the content with its own scroll and a left border. Its width is `--gds-shell-aside` (default 320px). `label` names its `<aside>` landmark (default "Side panel"). Under `asideBreakpoint` (px, default 1200) it stacks under the content: both then scroll together in one column and the aside is full width with a top border. Nothing is hidden.
-- `AppShell.TabBar` takes the app's own `TabBar` as its child (items, `value` and `onValueChange` stay in the app). Under `breakpoint` (px, default 800, also the width where the sidebar becomes a `Sheet`) the sidebar and the menu button are hidden and the tab bar sits at the bottom of the shell. Above it the tab bar is hidden. Do not set `fixed` on that `TabBar`: the shell lays it out as a row (a fixed one is made static). Without the part, narrow screens keep the menu button and the `Sheet`. Flat exports: `AppShellAside`, `AppShellTabBar`.
+- `AppShell.TabBar` takes the app's own `TabBar` as its child (items, `value` and `onValueChange` stay in the app). Under `breakpoint` (px, default 800, also the width where the sidebar becomes a `Dialog`) the sidebar and the menu button are hidden and the tab bar sits at the bottom of the shell. Above it the tab bar is hidden. Do not set `fixed` on that `TabBar`: the shell lays it out as a row (a fixed one is made static). Without the part, narrow screens keep the menu button and the `Dialog`. Flat exports: `AppShellAside`, `AppShellTabBar`.
 - The breakpoints follow the viewport width, not the width of the shell's container. With the default values (800 and 1200) CSS media queries lay out the shell, so the server render is already right on a phone. A custom `breakpoint` or `asideBreakpoint` is read with `matchMedia`: the server render shows the wide layout and the client switches before paint. The aside only stacks when there is an `AppShell.Aside`. The preview can only show the wide layout, since a narrow wrapper does not change the viewport.
 - The first element of the shell is a "Skip to content" link, visible only when focused. It moves focus to the `AppShell.Content` `<main>` and leaves the URL alone.
 - `height`: CSS height of the shell (default `100vh`). Only the content area scrolls.
@@ -3149,15 +3149,15 @@ export interface BottomSheetProps {
 }
 ```
 
-A modal sheet that rises from the bottom, with a square drag handle, snap points and drag to dismiss. It follows `Dialog`: focus moves in, Tab is trapped, Escape closes, focus returns to the trigger, a tap on the scrim (`--gds-scrim`) closes it.
+A modal sheet that rises from the bottom, with a square drag handle, snap points and drag to dismiss. It follows `Dialog`: focus moves in, Tab is trapped, the page behind is `inert`, Escape closes, focus returns to the trigger, a tap on the scrim (`--gds-scrim`) closes it.
 
 - Sections are parts passed as children: `BottomSheet.Trigger` (the one element that opens it), `BottomSheet.Header` (holds `BottomSheet.Title`; it always sits under the drag handle, next to the close button), `BottomSheet.Content` (a node, or `(close) => node`) and `BottomSheet.Footer` (node or `(close) => node`), the content and footer in the order written. Flat exports: `BottomSheetTrigger`, `BottomSheetHeader`, `BottomSheetTitle`, `BottomSheetContent`, `BottomSheetFooter`. A part wrapped in your own component is not found.
 - `BottomSheet.Title` names the sheet (`aria-labelledby`). `label` is the accessible name when there is no title part; with neither, development builds warn once that the sheet has no name. Only the first `BottomSheet.Header` is used, and children that are not parts render under the header; development builds warn about both.
 - `open`/`defaultOpen`/`onOpen`/`onClose` and a ref with `open()` and `close()`, or `BottomSheet.Trigger` like `Dialog.Trigger`.
 - `snapPoints`: heights as `'40%'`, pixels or `'auto'` (default `['50%']`). `snap`/`defaultSnap`/`onSnapChange` use the index. Use `'auto'` alone, not mixed with others.
 - Drag the handle or title area up or down; on release it goes to the nearest snap point, or closes when it is nearer to closed (a fast downward flick counts). Only the handle and header have `touch-action: none`, so the body still scrolls. The handle is also a button: click cycles the snap points, Up and Down arrows move between them.
-- The sheet is capped below the top safe area and pads the bottom with `env(safe-area-inset-bottom)`. The page does not scroll behind it.
-- `contained`: positions the sheet inside the nearest positioned ancestor instead of the viewport (previews, phone frames).
+- The sheet is capped below the top safe area and pads the bottom with `env(safe-area-inset-bottom)`. The page does not scroll behind it and is `inert`: it is restored on close.
+- `contained`: positions the sheet inside the nearest positioned ancestor instead of the viewport (previews, phone frames). Only what is inside that ancestor is made `inert`, so several contained sheets can sit side by side.
 - `padded`: adds `--gds-space-4` padding around the content (the footer already has it), for plain content. Leave it off when the content holds a `List` or other edge-to-edge rows.
 - `showClose` (default true) shows the close button in the header; `showClose={false}` removes it. Transitions turn off under `prefers-reduced-motion`.
 - Built-in text: `mobile.sheet.resize`, `mobile.sheet.close`.
@@ -3392,7 +3392,7 @@ Site header navigation. Items either link straight to a page or open a square pa
 - Esc, a click outside or tabbing out closes it. Esc returns focus to the item.
 - Keyboard: Left, Right, Home and End move between top-level items, Down opens a panel on its first link, arrows move between links, Tab continues in page order.
 - The current page gets `aria-current="page"` and an underline.
-- Narrow widths: this is a desktop bar. On phones show a menu `IconButton` that opens a `Sheet` with the same links as a `Sidebar` or plain list.
+- Narrow widths: this is a desktop bar. On phones show a menu `IconButton` that opens a `Dialog` with `side="left"` with the same links as a `Sidebar` or plain list.
 
 Do: write link titles as nouns and descriptions as one short sentence.
 Don't: nest panels or put forms in them; use `Popover`.
@@ -3452,7 +3452,7 @@ Left navigation column on `surface`, with sections, icons, counts, a header and 
 - Fills the height of its parent; the list scrolls on its own. When the active item changes or the list changes length (a filter), the list scrolls just enough to show the active item; a click on a visible item does not move it.
 - The current page uses `surface-pressed`, not colour.
 
-Do: use in the Product variant; on phones, put the same sections in a `Sheet` with `side="left"`.
+Do: use in the Product variant; on phones, put the same sections in a `Dialog` with `side="left"`.
 Don't: nest more than one level.
 
 # Component: Stepper
@@ -3574,29 +3574,38 @@ Props:
 
 ```ts
 export interface DialogProps {
-  alert?: boolean;
   /** `Dialog.Trigger`, then `Dialog.Header`, `.Content` and `.Footer`, rendered in the order written. */
   children?: ReactNode;
   defaultOpen?: boolean;
+  /**
+   * Whether Esc, a press outside and the close button close it. Defaults to true. With `false` only the
+   * dialog's own buttons (`Dialog.Footer` `close`), the ref and a controlled `open` close it, and
+   * `showClose` is ignored.
+   */
+  dismissible?: boolean;
   /** Accessible name when there is no `Dialog.Title`. */
   label?: string;
   /** Controlled state. The dialog asks to change it through `onOpen` and `onClose`. */
   open?: boolean;
-  /** Shows the close button in the corner. Defaults to true, and to false for an `alert` dialog. */
+  /** Shows the close button in the corner. Defaults to true, and is never shown when not `dismissible`. */
   showClose?: boolean;
+  /** Makes it a panel that slides in from an edge instead of a centred dialog. */
+  side?: DialogSide;
   width?: number | string;
   onClose?: () => void;
   onOpen?: () => void;
 }
 ```
 
-Modal window over an `scrim` backdrop, with header, body and footer split by `line`.
+Modal window over an `scrim` backdrop, with header, body and footer split by `line`. With `side` it is a panel that slides in from an edge: filters, details, mobile menus.
 
 - Sections are parts passed as children, rendered in the order written: `Dialog.Trigger`, `Dialog.Header` (holds `Dialog.Title`), `Dialog.Content` (the body, which can hold `Dialog.Description`) and `Dialog.Footer` (a node, or a function that receives `close`). Each part also has a flat export (`DialogTrigger`, `DialogHeader`, `DialogTitle`, `DialogDescription`, `DialogContent`, `DialogFooter`). A part wrapped in your own component is not found.
 - `Dialog.Title` names the dialog (`aria-labelledby`) and `Dialog.Description` describes it (`aria-describedby`); both find their `id` from the dialog. `label` is the accessible name when there is no title part; with neither, development builds warn once that the dialog has no name. Children that are not parts render outside the content and development builds warn about them.
 - `Dialog.Trigger` wraps the one element that opens it, and sets `aria-haspopup="dialog"` on it. The element's own `onClick` still runs; `preventDefault()` in it keeps the dialog closed. Or control it with `open`, `onOpen` and `onClose`, or with a ref (`ref.current.open()` and `ref.current.close()`, type `OpenHandle`). `onOpen` and `onClose` run when the user or the ref asks, not when `open` changes from outside.
-- `showClose` (default true) draws the close button in the top corner, first in the tab order, with or without a header part; the header, or a content part written first, keeps room for it. `alert` makes it an `alertdialog` that only closes from its buttons, and then `showClose` defaults to false.
-- `width` (default up to 440px). Esc closes, Tab stays inside, the rest of the page is `inert` while it is open, focus returns to the trigger.
+- `showClose` (default true) draws the close button in the top corner, first in the tab order, with or without a header part; the header, or a content part written first, keeps room for it.
+- `dismissible` (default true). With `dismissible={false}` Esc, a press outside and the close button do not close it, and `showClose` is ignored (no close button is drawn): only the dialog's own buttons (`close` in `Dialog.Footer`), the ref and a controlled `open` close it. The role stays `dialog`; `AlertDialog` is the one that announces as `alertdialog`.
+- `side`: `right`, `left` or `bottom` (a drawer on phones, `BottomSheet` is the drag version). Without it the dialog is centred. The content scrolls; header and footer stay.
+- `width` (default up to 440px, ignored by `side` panels, which are 380px wide). Esc closes, Tab stays inside, the rest of the page is `inert` while it is open, focus returns to the trigger.
 - `defaultOpen` starts it open.
 
 Do: put the confirm action last and name it with the verb ("Delete project").
@@ -3726,7 +3735,7 @@ function Invoices() {
 - The catalog reaches `useShortcuts` through `GridProvider shortcuts={catalog}` (a nested provider adds to its parent's). Pass it once at the root and define it at module level (a constant, as above); the bindings follow the ids' keys and labels, so an inline object does not re-register, but a constant is the intended use. An id that is not in the catalog is ignored and reported in development.
 - `useShortcuts(handlers, { within?, enabled? })`: `handlers` maps ids to functions (an id whose value is `undefined`, as in `{ save: canSave ? save : undefined }`, is not bound), called with the `KeyboardEvent` after `preventDefault()`. The bindings live while the component is mounted; the latest handlers run, so closures are never stale. `within` is a ref or a list of refs: the bindings run only while focus is inside one of them (give the element a `tabIndex` if it holds nothing focusable). `enabled` turns them on and off with the state of your component.
 - When several bindings are active on the same key, the one whose `within` is deepest wins, then the last one registered. A binding without `within` is the page's.
-- A binding is active when it is mounted, enabled and focus is inside its `within`. While a modal (`[aria-modal="true"]`: `Dialog`, `Sheet`, `CommandDialog`) is open, only bindings whose `within` is inside that modal are active, so give every binding in a dialog a `within`.
+- A binding is active when it is mounted, enabled and focus is inside its `within`. While a modal (`[aria-modal="true"]`: `Dialog`, `BottomSheet`, `CommandDialog`) is open, only bindings whose `within` is inside that modal are active, so give every binding in a dialog a `within`.
 - Safety: bindings without Ctrl, Cmd or Alt never run while focus is in a field (`input`, `textarea`, `select`, a contenteditable, or a role such as `textbox`, `combobox`, `listbox`, `slider`) or anywhere inside a `<form>`, nor in the steps of a sequence typed there. Bindings with a modifier (`mod+s`) do. No binding runs during IME composition, on a held key (`repeat`) or on a key that another handler already handled (`preventDefault()`). AltGr characters count as typed (`?` on layouts that need AltGr).
 - Development builds (`console.warn`, once per message) report two bindings on the same key that are active together without a `within` to tell them apart, a shorter sequence that hides a longer one (`g` and `g d`), and an id that is not in the catalog. The same key twice in one `useShortcuts` call is a `console.error`. Conflicts that depend on state show only when that state happens; for complex rules, use one binding with an `if`.
 - Without `groups`, `KeyboardShortcuts` lists the active bindings, one per key, grouped by `group` (default "General", translated), live as components mount and focus moves. Open from a focused area and its bindings are listed; the `hotkey` of `CommandDialog` and this dialog are listed too.
@@ -3782,28 +3791,6 @@ Floating panel anchored under a trigger, for small forms and details. It is `Anc
 
 Do: keep it to one short task.
 Don't: put essential information only in a hover card.
-
-# Component: Sheet
-
-Group: Overlays
-
-Import: `import { Sheet } from '@thoth-dev/grid-ds';`
-
-Props:
-
-```ts
-export interface SheetProps extends DialogProps {
-  side?: DialogSide;
-}
-```
-
-Panel that slides in from an edge over a `scrim`: filters, details, mobile menus. A `Dialog` with `side`.
-
-- `side`: `right` (default), `left` or `bottom` (a drawer on phones). Other props as `Dialog`: `label`, `showClose` (default true), `open`, `onOpen`, `onClose` and the ref. The parts are the same, in the order written: `Sheet.Trigger` (the element that opens it), `Sheet.Header`, `Sheet.Title`, `Sheet.Description`, `Sheet.Content` and `Sheet.Footer` (flat exports `SheetTrigger`, `SheetHeader`, `SheetTitle`, `SheetDescription`, `SheetContent`, `SheetFooter`). `Sheet.Title` and `Sheet.Description` name and describe the panel. A part wrapped in your own component is not found. The name and loose-children warnings of `Dialog` apply.
-- The content scrolls; header and footer stay.
-
-Do: use `bottom` in the App variant, `right` on desktop.
-Don't: put a whole page flow in it.
 
 # Component: Tooltip
 

@@ -25,7 +25,7 @@ export interface AlertDialogProps {
 }
 ```
 
-A modal that interrupts for a decision that matters. Like `Dialog` with `alert`, but with the buttons built in.
+A modal that interrupts for a decision that matters. Like a `Dialog` announced as an `alertdialog`, with the buttons built in and no close button.
 
 - `title` and `description` are required. `actionLabel` (default Confirm) and `cancelLabel` (default Cancel). `width` (number or CSS length) sets the dialog width; `children` render below the description, except `AlertDialog.Trigger`.
 - `destructive` makes the action a primary button with `tone="danger"`.

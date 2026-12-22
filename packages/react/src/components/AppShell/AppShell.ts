@@ -1,8 +1,8 @@
 import { cx } from '../../../../web/src/utils'
 import { Breadcrumb } from '../Breadcrumb/Breadcrumb'
 import type { BreadcrumbProps } from '../Breadcrumb/Breadcrumb'
+import { Dialog } from '../Dialog/Dialog'
 import { IconButton } from '../IconButton/IconButton'
-import { Sheet } from '../Sheet/Sheet'
 import { Sidebar } from '../Sidebar/Sidebar'
 import type { SidebarProps } from '../Sidebar/Sidebar'
 import { useIsoLayoutEffect, useMediaQuery } from '../../shared/hooks'
@@ -20,7 +20,7 @@ export interface AppShellProps {
   /**
    * Width in px under which the shell is in phone mode. Default 800. With an `AppShell.TabBar` the
    * sidebar and the menu button are hidden and the tab bar sits at the bottom. Without it,
-   * the sidebar moves into a left `Sheet` opened by a menu button.
+   * the sidebar moves into a left `Dialog` opened by a menu button.
    */
   breakpoint?: number
   breadcrumb?: BreadcrumbProps['items']
@@ -192,15 +192,15 @@ function AppShell(props: AppShellProps): ReactElement {
       onClick: onSkip
     }, t('appShell.skip')),
     h('div', { className: 'gds-shell-side' }, renderSidebar()),
-    h(Sheet, {
+    h(Dialog, {
       open: isOpen,
       side: 'left',
       onClose: onCloseMenu
     },
-      h(Sheet.Header, null,
-        h(Sheet.Title, null, menuTitle || t('appShell.menu'))
+      h(Dialog.Header, null,
+        h(Dialog.Title, null, menuTitle || t('appShell.menu'))
       ),
-      h(Sheet.Content, null,
+      h(Dialog.Content, null,
         h('div', { className: 'gds-shell-nav' }, renderSidebar())
       )
     ),

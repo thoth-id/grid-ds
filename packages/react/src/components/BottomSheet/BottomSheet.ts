@@ -1,4 +1,4 @@
-import { focusWithRing } from '../../../../web/src/focus'
+import { focusWithRing, overlayInert, overlayTrap } from '../../../../web/src/focus'
 import { mobileSnapPx } from '../../../../web/src/layout'
 import { cx } from '../../../../web/src/utils'
 import { IconButton } from '../IconButton/IconButton'
@@ -82,15 +82,6 @@ interface BottomSheetMetrics {
 }
 
 const BOTTOM_SHEET_DEFAULT_SNAPS = ['50%']
-
-const BOTTOM_SHEET_FOCUSABLE = [
-  'button:not(:disabled)',
-  'input:not(:disabled)',
-  'select',
-  'textarea',
-  'a[href]',
-  '[tabindex="0"]'
-].join(', ')
 
 const BottomSheetTrigger = createOverlayTrigger('BottomSheetTrigger')
 
@@ -242,12 +233,15 @@ function BottomSheetField(props: BottomSheetProps, ref: ForwardedRef<OpenHandle>
 
     const root = document.documentElement
     const previous = root.style.overflow
+    const overlay = overlayRef.current
+    const release = overlayInert(overlay, contained ? overlay?.parentElement : null)
 
     if (!contained) {
       root.style.overflow = 'hidden'
     }
 
     return () => {
+      release()
       root.style.overflow = previous
 
       if (backRef.current && backRef.current.focus) {
@@ -265,33 +259,9 @@ function BottomSheetField(props: BottomSheetProps, ref: ForwardedRef<OpenHandle>
     }
 
     const panel = panelRef.current
-    const isNotTab = event.key !== 'Tab'
 
-    if (isNotTab || !panel) {
-      return
-    }
-
-    const focusable = panel.querySelectorAll<HTMLElement>(BOTTOM_SHEET_FOCUSABLE)
-
-    if (!focusable.length) {
-      return
-    }
-
-    const first = focusable[0]
-    const last = focusable[focusable.length - 1]
-    const active = document.activeElement
-    const isOnFirst = active === first || active === panel
-    const isOnLast = active === last
-
-    const shouldWrapToLast = event.shiftKey && isOnFirst
-    const shouldWrapToFirst = !event.shiftKey && isOnLast
-
-    if (shouldWrapToLast) {
-      event.preventDefault()
-      last.focus()
-    } else if (shouldWrapToFirst) {
-      event.preventDefault()
-      first.focus()
+    if (event.key === 'Tab' && panel) {
+      overlayTrap(event, panel)
     }
   }
 

@@ -14,7 +14,7 @@ use gpui::{
 };
 use gpui_base::actions::Cancel;
 
-/// The edge a [`Dialog`] slides in from, when it is a sheet.
+/// The edge a [`Dialog`] slides in from, as a side panel or a bottom sheet.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum DialogSide {
     Bottom,
@@ -28,14 +28,15 @@ pub fn close_dialog(window: &mut Window, cx: &mut App) {
     window.dispatch_action(Box::new(Cancel), cx);
 }
 
-/// A modal window over a scrim. Esc and a click on the scrim close it, Tab stays inside it and
+/// A modal window over a scrim, centred or sliding in from an edge with `side`. Esc and a click
+/// on the scrim close it unless it is not `dismissible`, Tab stays inside it and
 /// focus returns to the trigger. Build it from a [`DialogHeader`], [`DialogContent`] and
 /// [`DialogFooter`], in the order written.
 #[derive(IntoElement)]
 pub struct Dialog {
     id: ElementId,
-    alert: bool,
     children: Vec<AnyElement>,
+    dismissible: bool,
     initial_focus: Option<FocusHandle>,
     label: Option<SharedString>,
     open: OpenProps,
@@ -49,8 +50,8 @@ impl Dialog {
     pub fn new(id: impl Into<ElementId>) -> Self {
         Self {
             id: id.into(),
-            alert: false,
             children: Vec::new(),
+            dismissible: true,
             initial_focus: None,
             label: None,
             open: OpenProps::default(),
@@ -61,10 +62,11 @@ impl Dialog {
         }
     }
 
-    /// Makes it an alert dialog, which only closes from its own buttons and Esc, not from the
-    /// scrim, and hides the close button unless `show_close` says otherwise.
-    pub fn alert(mut self, alert: bool) -> Self {
-        self.alert = alert;
+    /// Default true. When false, Esc and a press on the scrim do not close it and the close
+    /// button is never drawn, even with `show_close`. Only the buttons
+    /// of the dialog (`close_dialog`), a handle or `open` close it.
+    pub fn dismissible(mut self, dismissible: bool) -> Self {
+        self.dismissible = dismissible;
         self
     }
 
@@ -80,13 +82,13 @@ impl Dialog {
         self
     }
 
-    /// Sets the close button in the corner. Default true, and false for an `alert` dialog.
+    /// Sets the close button in the corner. Default true; a dialog that is not `dismissible` has none.
     pub fn show_close(mut self, show_close: bool) -> Self {
         self.show_close = Some(show_close);
         self
     }
 
-    /// Slides it in from an edge, as a sheet.
+    /// Slides it in from an edge, as a side panel or a bottom sheet.
     pub fn side(mut self, side: DialogSide) -> Self {
         self.side = Some(side);
         self
@@ -123,7 +125,7 @@ impl RenderOnce for Dialog {
         let theme = cx.theme();
         let density = theme.density;
         let viewport = window.viewport_size();
-        let show_close = self.show_close.unwrap_or(!self.alert);
+        let show_close = self.dismissible && self.show_close.unwrap_or(true);
         let close_label = cx.text(Text::DialogClose);
 
         let mut panel = floating(cx)
@@ -198,7 +200,7 @@ impl RenderOnce for Dialog {
 
         div().children(trigger).child(
             Modal::new((self.id, "modal"), &layer, &focus, panel)
-                .alert(self.alert)
+                .dismissible(self.dismissible)
                 .initial_focus(self.initial_focus)
                 .skip_focus(show_close.then_some(close_focus))
                 .label(self.label)

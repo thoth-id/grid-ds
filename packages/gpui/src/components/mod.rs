@@ -100,7 +100,6 @@ pub mod schedule_toolbar;
 pub mod segmented_control;
 pub mod send_matrix;
 pub mod separator;
-pub mod sheet;
 pub mod sidebar;
 pub mod skeleton;
 pub mod sortable;

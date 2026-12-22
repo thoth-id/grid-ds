@@ -935,14 +935,6 @@ pub const GROUPS: &[Group] = &[
                 gpui_note: "",
             },
             Entry {
-                label: "Sheet",
-                page: Some("sheet"),
-                react: Support::Full,
-                gpui: Support::Full,
-                react_note: "",
-                gpui_note: "",
-            },
-            Entry {
                 label: "Tooltip",
                 page: Some("tooltip"),
                 react: Support::Full,

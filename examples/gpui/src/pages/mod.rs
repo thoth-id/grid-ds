@@ -103,7 +103,6 @@ pages! {
     popover 520.0 220.0,
     prose 900.0 1200.0,
     menubar 640.0 300.0,
-    sheet 640.0 320.0,
     icon_button 900.0 64.0,
     page_header 900.0 340.0,
     progress 900.0 110.0,

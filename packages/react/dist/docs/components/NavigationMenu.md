@@ -27,7 +27,7 @@ Site header navigation. Items either link straight to a page or open a square pa
 - Esc, a click outside or tabbing out closes it. Esc returns focus to the item.
 - Keyboard: Left, Right, Home and End move between top-level items, Down opens a panel on its first link, arrows move between links, Tab continues in page order.
 - The current page gets `aria-current="page"` and an underline.
-- Narrow widths: this is a desktop bar. On phones show a menu `IconButton` that opens a `Sheet` with the same links as a `Sidebar` or plain list.
+- Narrow widths: this is a desktop bar. On phones show a menu `IconButton` that opens a `Dialog` with `side="left"` with the same links as a `Sidebar` or plain list.
 
 Do: write link titles as nouns and descriptions as one short sentence.
 Don't: nest panels or put forms in them; use `Popover`.

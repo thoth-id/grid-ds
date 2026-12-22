@@ -3,10 +3,10 @@ import { NOTIFY_KEYS, notifyAgo, notifyDate, notifyGroups } from '../../../../we
 import { notifyPlural } from '../../../../web/src/i18n'
 import { cx } from '../../../../web/src/utils'
 import { Button } from '../Button/Button'
+import { Dialog } from '../Dialog/Dialog'
 import { EmptyState } from '../EmptyState/EmptyState'
 import { NotificationBell } from '../NotificationBell/NotificationBell'
 import { SegmentedControl } from '../SegmentedControl/SegmentedControl'
-import { Sheet } from '../Sheet/Sheet'
 import { Spinner } from '../Spinner/Spinner'
 import { useAnchor } from '../../shared/anchor'
 import { useControlled } from '../../shared/hooks'
@@ -667,15 +667,15 @@ function NotificationCenterField(props: NotificationCenterProps, ref: ForwardedR
       )
     }
 
-    return h(Sheet, {
+    return h(Dialog, {
       open: true,
       side: 'right',
       onClose: onLayerClose
     },
-      h(Sheet.Header, null,
-        h(Sheet.Title, null, title)
+      h(Dialog.Header, null,
+        h(Dialog.Title, null, title)
       ),
-      h(Sheet.Content, null, renderContent('sheet'))
+      h(Dialog.Content, null, renderContent('sheet'))
     )
   }
 

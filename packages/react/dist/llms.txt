@@ -161,7 +161,6 @@ Read the rules below before writing UI, then open the doc of each component you 
 - [HoverCard](docs/components/HoverCard.md): A square card that previews a link or a name when the pointer rests on it or it gets keyboard focus.
 - [KeyboardShortcuts](docs/components/KeyboardShortcuts.md): A `Dialog` that lists the keyboard shortcuts of an app, like the "Keyboard shortcuts" dialog of GitHub.
 - [Popover](docs/components/Popover.md): Floating panel anchored under a trigger, for small forms and details.
-- [Sheet](docs/components/Sheet.md): Panel that slides in from an edge over a `scrim`: filters, details, mobile menus.
 - [Tooltip](docs/components/Tooltip.md): Short `ink` label that names a control on hover or focus.
 
 ## Payments

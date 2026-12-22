@@ -663,12 +663,6 @@ window.GRID_GALLERY = [
   {
     gpui: 'full',
     group: 'Overlays',
-    name: 'Sheet',
-    react: 'full'
-  },
-  {
-    gpui: 'full',
-    group: 'Overlays',
     name: 'Tooltip',
     react: 'full'
   },

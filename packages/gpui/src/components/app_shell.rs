@@ -1,8 +1,7 @@
 use super::breadcrumb::{Breadcrumb, BreadcrumbItem};
 use super::button::ButtonVariant;
-use super::dialog::{DialogHeader, DialogSide, DialogTitle};
+use super::dialog::{Dialog, DialogHeader, DialogSide, DialogTitle};
 use super::icon_button::IconButton;
-use super::sheet::Sheet;
 use super::sidebar::{Sidebar, SidebarFooter, SidebarHeader, SidebarSection};
 use crate::icon_name::IconName;
 use crate::shared::{focus_ring, scrollbar};
@@ -334,7 +333,7 @@ impl RenderOnce for AppShell {
 
         let bar_button = sheet_sidebar.map(|sidebar| {
             div().ml(-tokens::SPACE_2).child(
-                Sheet::new((self.id.clone(), "menu-sheet"))
+                Dialog::new((self.id.clone(), "menu-sheet"))
                     .handle(&menu)
                     .side(DialogSide::Left)
                     .label(menu_title.clone())

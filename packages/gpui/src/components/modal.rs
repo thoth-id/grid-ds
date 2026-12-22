@@ -34,6 +34,7 @@ pub(crate) struct Modal {
     alert: bool,
     blocked: bool,
     contained: bool,
+    dismissible: bool,
     enter: Option<Enter>,
     label: Option<SharedString>,
     placement: Placement,
@@ -56,11 +57,19 @@ impl Modal {
             alert: false,
             blocked: false,
             contained: false,
+            dismissible: true,
             enter: None,
             label: None,
             placement: Placement::Center,
             popup,
         }
+    }
+
+    /// A modal that is not dismissible ignores Esc and a press on the scrim, and closes only
+    /// when its own buttons or the caller say so.
+    pub fn dismissible(mut self, dismissible: bool) -> Self {
+        self.dismissible = dismissible;
+        self
     }
 
     /// An alert dialog only closes from its own buttons and Esc, not from a press on the scrim.
@@ -122,7 +131,7 @@ impl Modal {
 }
 
 macro_rules! host {
-    ($kind:ident, $modal:expr, $top:expr, $cx:expr) => {{
+    ($kind:ident, $modal:expr, $top:expr, $cx:expr, $tweak:expr) => {{
         let modal = $modal;
         let layer = modal.layer.clone();
         let blocked = modal.blocked;
@@ -152,6 +161,7 @@ macro_rules! host {
                 false
             })
             .on_ok(|_, _, _| false);
+        let host = $tweak(host);
         let host = match modal.label {
             Some(label) => host.accessibility_label(label),
             None => host,
@@ -205,6 +215,7 @@ impl RenderOnce for Modal {
         }
 
         let blocked = self.blocked;
+        let esc_blocked = blocked || !self.dismissible;
         let id = self.id.clone();
         let top = window.viewport_size().height * 0.15;
         let (by_key, by_action, by_host) =
@@ -217,14 +228,14 @@ impl RenderOnce for Modal {
             .popup
             .on_key_down(move |event, window, cx| {
                 if event.keystroke.key == "escape" {
-                    if !blocked {
+                    if !esc_blocked {
                         by_key.set(false, window, cx);
                     }
                     cx.stop_propagation();
                 }
             })
             .on_action(move |_: &Escape, window, cx| {
-                if !blocked {
+                if !esc_blocked {
                     by_action.set(false, window, cx);
                 }
             });
@@ -232,7 +243,12 @@ impl RenderOnce for Modal {
         if self.contained {
             let scrim = cx.theme().colors.scrim;
             let enter = self.entry();
-            let (alert, layer, host_focus) = (self.alert, self.layer.clone(), self.focus.clone());
+            let (alert, dismissible, layer, host_focus) = (
+                self.alert,
+                self.dismissible,
+                self.layer.clone(),
+                self.focus.clone(),
+            );
             let trap = format!("modal-{id:?}");
             let host = div()
                 .id((id.clone(), "contained"))
@@ -253,7 +269,7 @@ impl RenderOnce for Modal {
                         .on_any_mouse_down(move |event, window, cx| {
                             cx.stop_propagation();
 
-                            if event.button == MouseButton::Left && !alert && !blocked {
+                            if event.button == MouseButton::Left && !alert && dismissible && !blocked {
                                 layer.set(false, window, cx);
                             }
                         }),
@@ -269,7 +285,7 @@ impl RenderOnce for Modal {
                 .inset_0()
                 .on_key_down(move |event, window, cx| {
                     if event.keystroke.key == "escape" && focus.contains_focused(window, cx) {
-                        if !blocked {
+                        if !esc_blocked {
                             by_host.set(false, window, cx);
                         }
                         cx.stop_propagation();
@@ -279,17 +295,19 @@ impl RenderOnce for Modal {
                 .into_any_element();
         }
 
+        let dismissible = self.dismissible;
         let host = if self.alert {
-            host!(AlertDialog, self, top, cx)
+            host!(AlertDialog, self, top, cx, |host| host)
         } else {
-            host!(Dialog, self, top, cx)
+            host!(Dialog, self, top, cx, |host: Dialog| host
+                .close_on_backdrop_press(dismissible))
         };
 
         div()
             .id(id)
             .on_key_down(move |event, window, cx| {
                 if event.keystroke.key == "escape" && focus.contains_focused(window, cx) {
-                    if !blocked {
+                    if !esc_blocked {
                         by_host.set(false, window, cx);
                     }
                     cx.stop_propagation();

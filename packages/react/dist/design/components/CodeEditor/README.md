@@ -32,7 +32,7 @@ Common field props are the same as `Input` (see its README): `label`, `hint`, `e
 
 - Tab inserts `tabSize` spaces at the caret, or indents every selected line. Shift+Tab removes up to `tabSize` spaces (or one tab) from the current or every selected line. Enter keeps the indentation of the current line.
 - Edits go through `document.execCommand('insertText')` when the browser has it, so Ctrl/Cmd+Z undoes them. Without it the value is set directly.
-- A Tab that indents would trap keyboard users, so press Esc and then Tab (or Shift+Tab) to leave the field: the Tab after Esc moves focus as usual. Any other key in between, modifier keys aside, turns the trap back on. Inside a `Dialog` or `Sheet` that Esc also closes the dialog. Nothing is announced. Tell your users in the `hint` when the editor is the main thing on the page. Ctrl, Cmd and Alt with Tab are never taken.
+- A Tab that indents would trap keyboard users, so press Esc and then Tab (or Shift+Tab) to leave the field: the Tab after Esc moves focus as usual. Any other key in between, modifier keys aside, turns the trap back on. Inside a `Dialog` that Esc also closes the dialog. Nothing is announced. Tell your users in the `hint` when the editor is the main thing on the page. Ctrl, Cmd and Alt with Tab are never taken.
 - The field turns off `spellcheck`, `autocapitalize`, `autocorrect` and `autocomplete` (`autoComplete` still overrides).
 
 ## Highlighting

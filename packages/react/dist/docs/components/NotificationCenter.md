@@ -35,7 +35,7 @@ export interface NotificationCenterProps {
 }
 ```
 
-An in-app notification center: a bell with a count that opens a panel of notifications grouped by day. A popover from 640px up, a `Sheet` below (the `BottomSheet` when the mobile part is loaded).
+An in-app notification center: a bell with a count that opens a panel of notifications grouped by day. A popover from 640px up, a right `Dialog` panel below (the `BottomSheet` when the mobile part is loaded).
 
 - `items`: `{id, title, body, time, icon, tone, read}`, newest first. `time` is a `Date`, timestamp or ISO string; it shows relative ("há 5 minutos") with the provider locale, and the full date on hover. `tone` (`info`, `success`, `warning`, `danger`) is the only thing that gets colour.
 - Unread is a small `ink` square and a heavier title, with a hidden "Unread" for screen readers. A toned unread item uses the tone colour for the square.

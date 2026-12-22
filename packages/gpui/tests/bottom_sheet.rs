@@ -1,10 +1,10 @@
 use gpui::{
-    AppContext, Context, IntoElement, Modifiers, MouseButton, Pixels, Render, TestAppContext,
+    AppContext, Context, FocusHandle, IntoElement, Modifiers, MouseButton, Pixels, Render, TestAppContext,
     VisualTestContext, Window, div, point, prelude::*, px,
 };
 use gpui_base::Root;
-use grid_gpui::{Appearance, BottomSheet, Density, OpenHandle, Snap, Theme};
-use std::cell::RefCell;
+use grid_gpui::{Appearance, BottomSheet, Button, Density, OpenHandle, Snap, Theme};
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -229,4 +229,95 @@ fn a_contained_sheet_takes_its_height_from_its_parent_and_closes_on_the_scrim(
     cx.simulate_click(point(px(150.0), px(50.0)), Modifiers::default());
     settle(cx);
     assert!(!is_open(&handle, cx));
+}
+
+struct Behind {
+    focus: FocusHandle,
+    contained: bool,
+    handle: OpenHandle,
+    pressed: Rc<Cell<u32>>,
+}
+
+impl Render for Behind {
+    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
+        let pressed = self.pressed.clone();
+
+        div()
+            .size_full()
+            .relative()
+            .child(
+                Button::new("behind", "Behind")
+                    .focus_handle(&self.focus)
+                    .on_click(move |_, _, _| pressed.set(pressed.get() + 1)),
+            )
+            .child(
+                BottomSheet::new("sheet", "Address")
+                    .contained(self.contained)
+                    .handle(&self.handle)
+                    .footer(Button::new("inside", "Inside"))
+                    .footer(Button::new("inside-two", "Inside two"))
+                    .child(div().child("Home")),
+            )
+    }
+}
+
+fn open_over_a_button(
+    cx: &mut TestAppContext,
+    contained: bool,
+) -> (Rc<Cell<u32>>, FocusHandle, &mut VisualTestContext) {
+    cx.update(|cx| {
+        grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
+        cx.set_reduce_motion(true);
+    });
+    let handle = cx.update(OpenHandle::new);
+    let pressed = Rc::new(Cell::new(0));
+    let behind = cx.update(|cx| cx.focus_handle());
+    let window = cx.add_window({
+        let (handle, pressed, focus) = (handle.clone(), pressed.clone(), behind.clone());
+
+        move |window, cx| {
+            let view = cx.new(|_| Behind {
+                focus,
+                contained,
+                handle,
+                pressed,
+            });
+
+            Root::new(view, window, cx)
+        }
+    });
+    let cx = VisualTestContext::from_window(window.into(), cx).into_mut();
+
+    cx.update(|window, cx| handle.open(window, cx));
+    settle(cx);
+
+    (pressed, behind, cx)
+}
+
+fn nothing_behind_reacts(contained: bool, cx: &mut TestAppContext) {
+    let (pressed, behind, cx) = open_over_a_button(cx, contained);
+
+    for _ in 0..4 {
+        cx.simulate_keystrokes("tab");
+        settle(cx);
+        assert!(
+            !cx.update(|window, _| behind.is_focused(window)),
+            "Tab reached the page behind the sheet"
+        );
+    }
+
+    cx.simulate_click(point(px(20.0), px(18.0)), Modifiers::default());
+    settle(cx);
+    assert_eq!(pressed.get(), 0, "a click reached the page behind the sheet");
+    assert!(!cx.update(|window, _| behind.is_focused(window)));
+}
+
+#[gpui::test]
+fn a_bottom_sheet_blocks_clicks_and_tab_to_the_page_behind_it(cx: &mut TestAppContext) {
+    nothing_behind_reacts(false, cx);
+}
+
+#[gpui::test]
+fn a_contained_bottom_sheet_blocks_clicks_and_tab_to_its_host(cx: &mut TestAppContext) {
+    nothing_behind_reacts(true, cx);
 }

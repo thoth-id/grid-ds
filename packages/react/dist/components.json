@@ -1424,12 +1424,13 @@
       "summary": "Modal window over an `scrim` backdrop, with header, body and footer split by `line`.",
       "import": "import { Dialog } from '@thoth-dev/grid-ds'",
       "props": [
-        "alert",
         "children",
         "defaultOpen",
+        "dismissible",
         "label",
         "open",
         "showClose",
+        "side",
         "width",
         "onClose"
       ],
@@ -1486,16 +1487,6 @@
         "onClose"
       ],
       "doc": "docs/components/Popover.md"
-    },
-    {
-      "name": "Sheet",
-      "group": "Overlays",
-      "summary": "Panel that slides in from an edge over a `scrim`: filters, details, mobile menus.",
-      "import": "import { Sheet } from '@thoth-dev/grid-ds'",
-      "props": [
-        "side"
-      ],
-      "doc": "docs/components/Sheet.md"
     },
     {
       "name": "Tooltip",

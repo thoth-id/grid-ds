@@ -1,6 +1,6 @@
 import { dragHold } from '../../../../web/src/hold'
-import { kanbanView } from '../../../../web/src/lists'
-import type { KanbanDrag } from '../../../../web/src/lists'
+import { kanbanNeighbor, kanbanView } from '../../../../web/src/lists'
+import type { KanbanDrag, KanbanSlot } from '../../../../web/src/lists'
 import { clamp, cx } from '../../../../web/src/utils'
 import { Badge } from '../Badge/Badge'
 import type { RowId } from '../Table/Table'
@@ -84,6 +84,8 @@ type KanbanElementMap = Record<string, HTMLElement>
 type KanbanPointMap = Record<string, KanbanPoint>
 
 const KANBAN_ZONE = 48
+const KANBAN_ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End']
+const KANBAN_CONTROLS = 'a[href], button, input, select, textarea, summary, audio[controls], video[controls], [contenteditable], [tabindex]'
 
 function getKanbanRamp(depth: number): number {
   return Math.round(2 + 8 * clamp(depth / KANBAN_ZONE))
@@ -111,6 +113,45 @@ function getKanbanDistance(x: number, box: DOMRect): number {
   }
 
   return 0
+}
+
+/** The card that holds the Tab stop: the active one, else the one nearest to where it was. */
+function getKanbanStop<Item extends KanbanItem>(
+  columns: KanbanColumns<Item>,
+  activeId: RowId | null,
+  last: KanbanSlot
+): KanbanSlot | null {
+  for (let col = 0; col < columns.length; col++) {
+    const idx = columns[col].items.findIndex((item) => item.id === activeId)
+
+    if (idx >= 0) {
+      return { col, idx }
+    }
+  }
+
+  const lastCol = Math.min(last.col, columns.length - 1)
+  let nearest = -1
+
+  for (let col = 0; col < columns.length; col++) {
+    const isCloser = nearest < 0 || Math.abs(col - lastCol) < Math.abs(nearest - lastCol)
+
+    if (columns[col].items.length && isCloser) {
+      nearest = col
+    }
+  }
+
+  if (nearest < 0) {
+    return null
+  }
+
+  return {
+    col: nearest,
+    idx: Math.min(last.idx, columns[nearest].items.length - 1)
+  }
+}
+
+function getKanbanFocusTarget(card: HTMLElement): HTMLElement {
+  return card.querySelector<HTMLElement>('.gds-sort-handle') || card
 }
 
 function getKanbanStep(key: string, backKey: string, forwardKey: string): number {
@@ -144,6 +185,7 @@ function Kanban<Item extends KanbanItem>(props: KanbanProps<Item>): ReactElement
   const baseId = useId()
   const [drag, setDrag] = useState<KanbanState | null>(null)
   const [message, setMessage] = useState('')
+  const [activeId, setActiveId] = useState<RowId | null>(null)
   const boardRef = useRef<HTMLDivElement>(null)
   const columnRefs = useRef<HTMLElement[]>([])
   const listRefs = useRef<HTMLElement[]>([])
@@ -151,8 +193,16 @@ function Kanban<Item extends KanbanItem>(props: KanbanProps<Item>): ReactElement
   const previousRef = useRef<KanbanPointMap>({})
   const latestRef = useRef<KanbanPointer | null>(null)
   const focusIdRef = useRef<RowId | null>(null)
+  const stopRef = useRef<KanbanSlot>({ col: 0, idx: 0 })
   const getName = cardLabel || getKanbanLabel
   const view = kanbanView(columns, drag)
+  const stop = getKanbanStop(columns, activeId, stopRef.current)
+  let stopId: RowId | null = null
+
+  if (stop) {
+    stopRef.current = stop
+    stopId = columns[stop.col].items[stop.idx].id
+  }
 
   useHoldGuard(boardRef)
 
@@ -196,13 +246,45 @@ function Kanban<Item extends KanbanItem>(props: KanbanProps<Item>): ReactElement
       let target: HTMLElement | null = null
 
       if (card) {
-        target = card.querySelector<HTMLElement>('.gds-sort-handle') || card
+        target = getKanbanFocusTarget(card)
       }
 
       focusIdRef.current = null
 
       if (target && document.activeElement !== target) {
         target.focus({ preventScroll: true })
+      }
+    }
+  })
+
+  // The board is one Tab stop: controls inside the other cards leave the Tab order until their card is active.
+  useIsoLayoutEffect(() => {
+    for (const [id, card] of Object.entries(itemRefs.current)) {
+      const isStop = isDisabled || id === String(stopId)
+
+      for (const control of Array.from(card.querySelectorAll<HTMLElement>(KANBAN_CONTROLS))) {
+        if (control.classList.contains('gds-sort-handle')) {
+          continue
+        }
+
+        const saved = control.getAttribute('data-gds-tab')
+
+        if (isStop && saved !== null) {
+          if (saved) {
+            control.setAttribute('tabindex', saved)
+          } else {
+            control.removeAttribute('tabindex')
+          }
+
+          control.removeAttribute('data-gds-tab')
+        } else if (!isStop) {
+          // A tabindex other than -1 here was written by the card's own render since the last run.
+          if (saved === null || control.tabIndex !== -1) {
+            control.setAttribute('data-gds-tab', control.getAttribute('tabindex') || '')
+          }
+
+          control.tabIndex = -1
+        }
       }
     }
   })
@@ -466,6 +548,31 @@ function Kanban<Item extends KanbanItem>(props: KanbanProps<Item>): ReactElement
     window.addEventListener('pointercancel', onUp)
   }
 
+  function onCardArrow(event: ReactKeyboardEvent<HTMLElement>, columnIndex: number, index: number): void {
+    const hasModifier = event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
+
+    if (isDisabled || hasModifier || event.target !== event.currentTarget || !KANBAN_ARROWS.includes(event.key)) {
+      return
+    }
+
+    event.preventDefault()
+
+    const next = kanbanNeighbor(event.key, columns.map((column) => column.items.length), {
+      col: columnIndex,
+      idx: index
+    })
+
+    if (!next) {
+      return
+    }
+
+    const card = itemRefs.current[String(columns[next.col].items[next.idx].id)]
+
+    if (card) {
+      getKanbanFocusTarget(card).focus()
+    }
+  }
+
   function onCardKeyDown(
     event: ReactKeyboardEvent<HTMLElement>,
     item: Item,
@@ -509,6 +616,10 @@ function Kanban<Item extends KanbanItem>(props: KanbanProps<Item>): ReactElement
     }
 
     if (!current?.isKeyboard) {
+      if (!current) {
+        onCardArrow(event, columnIndex, index)
+      }
+
       return
     }
 
@@ -605,11 +716,15 @@ function Kanban<Item extends KanbanItem>(props: KanbanProps<Item>): ReactElement
       onCardKeyDown(event, item, fromColumn, fromIndex)
     }
 
+    function onFocus(): void {
+      setActiveId(item.id)
+    }
+
     const handlers = {
       'aria-describedby': baseId + 'help',
       'aria-pressed': activeDrag?.isKeyboard ? true : undefined,
       'aria-roledescription': t('kanban.card'),
-      tabIndex: isDisabled ? -1 : 0,
+      tabIndex: !isDisabled && item.id === stopId ? 0 : -1,
       onKeyDown,
       onPointerDown
     }
@@ -618,6 +733,7 @@ function Kanban<Item extends KanbanItem>(props: KanbanProps<Item>): ReactElement
     return h('li', {
       ...cardHandlers,
       key: id,
+      onFocus,
       ref: setRef,
       className: cx(
         'gds-kanban-card',

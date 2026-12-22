@@ -29,7 +29,7 @@ A board of columns that share borders. Drag cards inside a column or between col
 - An empty column shows a drop area.
 - `handle`: drag only by the grip on the left. Use it when cards have buttons or links. The grip starts a drag at once, also on touch.
 - Works with mouse and pen after a 5px move. On touch, press and hold a card for 300ms (it takes the pressed background), then drag; a swipe that starts sooner scrolls the page. Dragging near the window edges scrolls the page, and near the board edges scrolls it sideways, faster the closer the pointer is to the edge.
-- Keyboard: focus a card or its grip, Space to pick up, Up and Down to move within the column, Left and Right to move to the same position in the next column, Space to drop, Escape to cancel. Each step is announced.
+- Keyboard: the board is one Tab stop, on the last focused card (or its grip). Up and Down move focus inside a column, Left and Right to the same position in the next column with cards, Home and End to the first and last card. Space or Enter picks a card up, then Up and Down move it within the column, Left and Right to the same position in the next column, Space drops it and Escape cancels. Each step is announced.
 - `disabled` turns dragging off.
 
 Do: keep WIP limits for columns that should stay short, such as In progress.

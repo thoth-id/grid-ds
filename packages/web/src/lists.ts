@@ -21,6 +21,52 @@ export interface TreeRow<N extends TreeNodeLike<N>> {
   size: number
 }
 
+export interface KanbanSlot {
+  col: number
+  idx: number
+}
+
+/**
+ * The card an arrow key, Home or End moves focus to from a card, or null when it stays.
+ * Up and Down do not wrap. Left and Right go to the nearest column with cards, at the same index
+ * or the last one if it is shorter. `lengths` has the size of each column.
+ */
+export function kanbanNeighbor(key: string, lengths: number[], from: KanbanSlot): KanbanSlot | null {
+  const { col, idx } = from
+
+  if (key === 'ArrowUp') {
+    return idx > 0 ? { col, idx: idx - 1 } : null
+  }
+
+  if (key === 'ArrowDown') {
+    return idx < lengths[col] - 1 ? { col, idx: idx + 1 } : null
+  }
+
+  if (key === 'Home') {
+    return { col, idx: 0 }
+  }
+
+  if (key === 'End') {
+    return { col, idx: lengths[col] - 1 }
+  }
+
+  let step = 0
+
+  if (key === 'ArrowLeft') {
+    step = -1
+  } else if (key === 'ArrowRight') {
+    step = 1
+  }
+
+  for (let next = col + step; step && next >= 0 && next < lengths.length; next += step) {
+    if (lengths[next] > 0) {
+      return { col: next, idx: Math.min(idx, lengths[next] - 1) }
+    }
+  }
+
+  return null
+}
+
 export function kanbanView<I extends { id: string | number }>(
   columns: { items: I[] }[],
   drag?: KanbanDrag | null

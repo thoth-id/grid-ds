@@ -14241,6 +14241,38 @@ function InstallPrompt(props) {
 	}, t("pwa.install.body", "Add it to your home screen for quicker access and a full-screen view."));
 }
 // packages/web/src/lists.ts
+/**
+* The card an arrow key, Home or End moves focus to from a card, or null when it stays.
+* Up and Down do not wrap. Left and Right go to the nearest column with cards, at the same index
+* or the last one if it is shorter. `lengths` has the size of each column.
+*/
+function kanbanNeighbor(key, lengths, from) {
+	const { col, idx } = from;
+	if (key === "ArrowUp") return idx > 0 ? {
+		col,
+		idx: idx - 1
+	} : null;
+	if (key === "ArrowDown") return idx < lengths[col] - 1 ? {
+		col,
+		idx: idx + 1
+	} : null;
+	if (key === "Home") return {
+		col,
+		idx: 0
+	};
+	if (key === "End") return {
+		col,
+		idx: lengths[col] - 1
+	};
+	let step = 0;
+	if (key === "ArrowLeft") step = -1;
+	else if (key === "ArrowRight") step = 1;
+	for (let next = col + step; step && next >= 0 && next < lengths.length; next += step) if (lengths[next] > 0) return {
+		col: next,
+		idx: Math.min(idx, lengths[next] - 1)
+	};
+	return null;
+}
 function kanbanView(columns, drag) {
 	if (!drag) return columns.map((column) => column.items);
 	const item = columns[drag.fromCol].items[drag.fromIdx];
@@ -14326,6 +14358,15 @@ function playFlip(element, previous, next) {
 }
 // packages/react/src/components/Kanban/Kanban.ts
 const KANBAN_ZONE = 48;
+const KANBAN_ARROWS = [
+	"ArrowUp",
+	"ArrowDown",
+	"ArrowLeft",
+	"ArrowRight",
+	"Home",
+	"End"
+];
+const KANBAN_CONTROLS = "a[href], button, input, select, textarea, summary, audio[controls], video[controls], [contenteditable], [tabindex]";
 function getKanbanRamp(depth) {
 	return Math.round(2 + 8 * clamp(depth / KANBAN_ZONE));
 }
@@ -14337,6 +14378,30 @@ function getKanbanDistance(x, box) {
 	if (x < box.left) return box.left - x;
 	if (x > box.right) return x - box.right;
 	return 0;
+}
+/** The card that holds the Tab stop: the active one, else the one nearest to where it was. */
+function getKanbanStop(columns, activeId, last) {
+	for (let col = 0; col < columns.length; col++) {
+		const idx = columns[col].items.findIndex((item) => item.id === activeId);
+		if (idx >= 0) return {
+			col,
+			idx
+		};
+	}
+	const lastCol = Math.min(last.col, columns.length - 1);
+	let nearest = -1;
+	for (let col = 0; col < columns.length; col++) {
+		const isCloser = nearest < 0 || Math.abs(col - lastCol) < Math.abs(nearest - lastCol);
+		if (columns[col].items.length && isCloser) nearest = col;
+	}
+	if (nearest < 0) return null;
+	return {
+		col: nearest,
+		idx: Math.min(last.idx, columns[nearest].items.length - 1)
+	};
+}
+function getKanbanFocusTarget(card) {
+	return card.querySelector(".gds-sort-handle") || card;
 }
 function getKanbanStep(key, backKey, forwardKey) {
 	if (key === backKey) return -1;
@@ -14352,6 +14417,7 @@ function Kanban(props) {
 	const baseId = useId();
 	const [drag, setDrag] = useState(null);
 	const [message, setMessage] = useState("");
+	const [activeId, setActiveId] = useState(null);
 	const boardRef = useRef(null);
 	const columnRefs = useRef([]);
 	const listRefs = useRef([]);
@@ -14359,8 +14425,18 @@ function Kanban(props) {
 	const previousRef = useRef({});
 	const latestRef = useRef(null);
 	const focusIdRef = useRef(null);
+	const stopRef = useRef({
+		col: 0,
+		idx: 0
+	});
 	const getName = cardLabel || getKanbanLabel;
 	const view = kanbanView(columns, drag);
+	const stop = getKanbanStop(columns, activeId, stopRef.current);
+	let stopId = null;
+	if (stop) {
+		stopRef.current = stop;
+		stopId = columns[stop.col].items[stop.idx].id;
+	}
 	useHoldGuard(boardRef);
 	useIsoLayoutEffect(() => {
 		const board = boardRef.current;
@@ -14385,9 +14461,26 @@ function Kanban(props) {
 		if (focusIdRef.current !== null) {
 			const card = itemRefs.current[String(focusIdRef.current)];
 			let target = null;
-			if (card) target = card.querySelector(".gds-sort-handle") || card;
+			if (card) target = getKanbanFocusTarget(card);
 			focusIdRef.current = null;
 			if (target && document.activeElement !== target) target.focus({ preventScroll: true });
+		}
+	});
+	useIsoLayoutEffect(() => {
+		for (const [id, card] of Object.entries(itemRefs.current)) {
+			const isStop = isDisabled || id === String(stopId);
+			for (const control of Array.from(card.querySelectorAll(KANBAN_CONTROLS))) {
+				if (control.classList.contains("gds-sort-handle")) continue;
+				const saved = control.getAttribute("data-gds-tab");
+				if (isStop && saved !== null) {
+					if (saved) control.setAttribute("tabindex", saved);
+					else control.removeAttribute("tabindex");
+					control.removeAttribute("data-gds-tab");
+				} else if (!isStop) {
+					if (saved === null || control.tabIndex !== -1) control.setAttribute("data-gds-tab", control.getAttribute("tabindex") || "");
+					control.tabIndex = -1;
+				}
+			}
 		}
 	});
 	function locate(id, pointerX, pointerY) {
@@ -14549,6 +14642,18 @@ function Kanban(props) {
 		window.addEventListener("pointerup", onUp);
 		window.addEventListener("pointercancel", onUp);
 	}
+	function onCardArrow(event, columnIndex, index) {
+		const hasModifier = event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
+		if (isDisabled || hasModifier || event.target !== event.currentTarget || !KANBAN_ARROWS.includes(event.key)) return;
+		event.preventDefault();
+		const next = kanbanNeighbor(event.key, columns.map((column) => column.items.length), {
+			col: columnIndex,
+			idx: index
+		});
+		if (!next) return;
+		const card = itemRefs.current[String(columns[next.col].items[next.idx].id)];
+		if (card) getKanbanFocusTarget(card).focus();
+	}
 	function onCardKeyDown(event, item, columnIndex, index) {
 		const current = drag;
 		const isActivateKey = event.key === " " || event.key === "Enter";
@@ -14578,7 +14683,10 @@ function Kanban(props) {
 			}
 			return;
 		}
-		if (!(current === null || current === void 0 ? void 0 : current.isKeyboard)) return;
+		if (!(current === null || current === void 0 ? void 0 : current.isKeyboard)) {
+			if (!current) onCardArrow(event, columnIndex, index);
+			return;
+		}
 		if (isCancelKey) {
 			if (event.key === "Escape") {
 				event.preventDefault();
@@ -14639,17 +14747,21 @@ function Kanban(props) {
 		function onKeyDown(event) {
 			onCardKeyDown(event, item, fromColumn, fromIndex);
 		}
+		function onFocus() {
+			setActiveId(item.id);
+		}
 		const handlers = {
 			"aria-describedby": baseId + "help",
 			"aria-pressed": (activeDrag === null || activeDrag === void 0 ? void 0 : activeDrag.isKeyboard) ? true : void 0,
 			"aria-roledescription": t("kanban.card"),
-			tabIndex: isDisabled ? -1 : 0,
+			tabIndex: !isDisabled && item.id === stopId ? 0 : -1,
 			onKeyDown,
 			onPointerDown
 		};
 		return h("li", {
 			...hasHandle ? {} : handlers,
 			key: id,
+			onFocus,
 			ref: setRef,
 			className: cx("gds-kanban-card", stateClass, !hasHandle && !isDisabled && "gds-kanban-grab"),
 			"data-id": id

@@ -160,10 +160,41 @@ fn push_tree_rows<'a, N: TreeLike>(
     }
 }
 
+/// The card an arrow key, Home or End moves focus to from `from`, or `None` when it stays.
+/// Up and Down do not wrap. Left and Right go to the nearest column with cards, at the same index
+/// or the last one if it is shorter. `lengths` has the size of each column.
+pub fn kanban_neighbor(key: &str, from: CardSlot, lengths: &[usize]) -> Option<CardSlot> {
+    let (column, index) = from;
+    let step: isize = match key {
+        "up" => return index.checked_sub(1).map(|index| (column, index)),
+        "down" => return (index + 1 < lengths[column]).then_some((column, index + 1)),
+        "home" => return Some((column, 0)),
+        "end" => return Some((column, lengths[column] - 1)),
+        "left" => -1,
+        "right" => 1,
+        _ => return None,
+    };
+    let mut next = column as isize + step;
+
+    while next >= 0 && (next as usize) < lengths.len() {
+        let length = lengths[next as usize];
+
+        if length > 0 {
+            return Some((next as usize, index.min(length - 1)));
+        }
+
+        next += step;
+    }
+
+    None
+}
+
 #[cfg(test)]
 mod tests {
     use super::PageSlot::{Gap, Page};
-    use super::{KanbanDrag, TreeLike, kanban_view, move_item, page_list, tree_flat};
+    use super::{
+        KanbanDrag, TreeLike, kanban_neighbor, kanban_view, move_item, page_list, tree_flat,
+    };
 
     #[test]
     fn short_ranges_show_every_page() {
@@ -253,6 +284,30 @@ mod tests {
             kanban_view(&[3], Some(drag)),
             [vec![(0, 1), (0, 2), (0, 0)]]
         );
+    }
+
+    #[test]
+    fn kanban_neighbor_moves_inside_a_column_without_wrapping() {
+        let lengths = [3, 2];
+
+        assert_eq!(kanban_neighbor("down", (0, 0), &lengths), Some((0, 1)));
+        assert_eq!(kanban_neighbor("down", (0, 2), &lengths), None);
+        assert_eq!(kanban_neighbor("up", (0, 0), &lengths), None);
+        assert_eq!(kanban_neighbor("up", (0, 2), &lengths), Some((0, 1)));
+        assert_eq!(kanban_neighbor("home", (0, 2), &lengths), Some((0, 0)));
+        assert_eq!(kanban_neighbor("end", (0, 0), &lengths), Some((0, 2)));
+        assert_eq!(kanban_neighbor("tab", (0, 0), &lengths), None);
+    }
+
+    #[test]
+    fn kanban_neighbor_crosses_columns_and_skips_empty_ones() {
+        let lengths = [3, 0, 2];
+
+        assert_eq!(kanban_neighbor("right", (0, 1), &lengths), Some((2, 1)));
+        assert_eq!(kanban_neighbor("right", (0, 2), &lengths), Some((2, 1)));
+        assert_eq!(kanban_neighbor("left", (2, 1), &lengths), Some((0, 1)));
+        assert_eq!(kanban_neighbor("left", (0, 0), &lengths), None);
+        assert_eq!(kanban_neighbor("right", (2, 0), &lengths), None);
     }
 
     struct Node(&'static str, Option<Vec<Self>>);

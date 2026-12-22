@@ -259,6 +259,102 @@ fn escape_drops_the_pick_up(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn arrows_move_focus_between_cards_before_a_pick_up(cx: &mut TestAppContext) {
+    let (view, moves, cx) = open(cx, false);
+
+    cx.update(|window, cx| window.focus_next(cx));
+    press(cx, "down");
+    press(cx, "down");
+    press(cx, "down");
+    press(cx, "space");
+    press(cx, "right");
+    press(cx, "space");
+
+    assert_eq!(
+        board(&view, cx),
+        "a1a2|b1a3|",
+        "focus stopped at the last card, then went to the shorter column"
+    );
+    assert_eq!(moves.borrow().len(), 1);
+}
+
+#[gpui::test]
+fn home_and_end_go_to_the_first_and_last_card_of_the_column(cx: &mut TestAppContext) {
+    let (view, _, cx) = open(cx, false);
+
+    cx.update(|window, cx| window.focus_next(cx));
+    press(cx, "end");
+    press(cx, "space");
+    press(cx, "up");
+    press(cx, "space");
+    assert_eq!(board(&view, cx), "a1a3a2|b1|");
+
+    press(cx, "home");
+    press(cx, "space");
+    press(cx, "down");
+    press(cx, "space");
+    assert_eq!(board(&view, cx), "a3a1a2|b1|");
+}
+
+#[gpui::test]
+fn left_and_right_skip_empty_columns_and_stay_at_the_edges(cx: &mut TestAppContext) {
+    let (view, _, cx) = open(cx, false);
+
+    cx.update(|window, cx| window.focus_next(cx));
+    press(cx, "left");
+    press(cx, "right");
+    press(cx, "right");
+    press(cx, "space");
+    press(cx, "left");
+    press(cx, "space");
+
+    assert_eq!(
+        board(&view, cx),
+        "b1a1a2a3||",
+        "the empty column was not a stop, so b1 was the card in hand"
+    );
+}
+
+#[gpui::test]
+fn the_board_is_one_tab_stop_that_returns_to_the_last_card(cx: &mut TestAppContext) {
+    let (view, _, cx) = open(cx, false);
+
+    cx.update(|window, cx| window.focus_next(cx));
+    press(cx, "right");
+    cx.update(|window, cx| window.focus_next(cx));
+    press(cx, "space");
+    press(cx, "right");
+    press(cx, "space");
+
+    assert_eq!(
+        board(&view, cx),
+        "a1a2a3||b1",
+        "Tab came back to b1, not to the first card"
+    );
+}
+
+#[gpui::test]
+fn the_tab_stop_falls_back_to_a_neighbour_when_its_card_goes(cx: &mut TestAppContext) {
+    let (view, _, cx) = open(cx, false);
+
+    cx.update(|window, cx| window.focus_next(cx));
+    press(cx, "down");
+    press(cx, "down");
+    cx.update(|window, cx| window.blur(cx));
+    view.update(cx, |view, cx| {
+        view.columns[0].items.pop();
+        cx.notify();
+    });
+    settle(cx);
+    cx.update(|window, cx| window.focus_next(cx));
+    press(cx, "space");
+    press(cx, "up");
+    press(cx, "space");
+
+    assert_eq!(board(&view, cx), "a2a1|b1|", "a2 was the nearest card");
+}
+
+#[gpui::test]
 fn disabled_turns_dragging_off(cx: &mut TestAppContext) {
     let (view, _, cx) = open(cx, false);
 

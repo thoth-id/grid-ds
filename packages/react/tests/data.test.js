@@ -1768,7 +1768,164 @@ window.__tests['logview'] = async function () {
   return r
 }
 
+// The board is one Tab stop; arrows move focus between cards.
+window.__tests['kanbankeys'] = async function () {
+  const win = frame('Kanban')
+  const doc = win.document
+
+  function wait(ms) {
+    return new Promise((resolve) => {
+      setTimeout(resolve, ms || 60)
+    })
+  }
+
+  function titles() {
+    return Array.prototype.map.call(
+      doc.querySelectorAll('.gds-kanban-col'),
+      (c) => Array.prototype.map.call(c.querySelectorAll('.gds-kanban-card'), (li) => li.textContent.slice(0, 12))
+    )
+  }
+
+  function stops() {
+    return doc.querySelectorAll('.gds-kanban-card[tabindex="0"], .gds-kanban-card .gds-sort-handle[tabindex="0"]').length
+  }
+
+  function key(el, k) {
+    el.dispatchEvent(new win.KeyboardEvent('keydown', {
+      key: k,
+      bubbles: true,
+      cancelable: true
+    }))
+  }
+
+  function at(i) {
+    return doc.querySelectorAll('.gds-kanban-card')[i]
+  }
+
+  function column(el) {
+    return Array.prototype.indexOf.call(doc.querySelectorAll('.gds-kanban-col'), el.closest('.gds-kanban-col'))
+  }
+
+  function indexIn(el) {
+    return Array.prototype.indexOf.call(el.closest('ul').children, el)
+  }
+
+  const r = {}
+  const cards = doc.querySelectorAll('.gds-kanban-card')
+
+  r.stops = stops()
+  r.firstIsStop = cards[0].getAttribute('tabindex') === '0'
+
+  cards[0].focus()
+  await wait()
+  key(doc.activeElement, 'ArrowDown')
+  await wait()
+  r.down = column(doc.activeElement) + ':' + indexIn(doc.activeElement)
+  r.stopAfterDown = stops() + '/' + (doc.activeElement.getAttribute('tabindex') === '0')
+  key(doc.activeElement, 'ArrowRight')
+  await wait()
+  r.right = column(doc.activeElement) + ':' + indexIn(doc.activeElement)
+  key(doc.activeElement, 'ArrowUp')
+  await wait()
+  key(doc.activeElement, 'ArrowUp')
+  await wait()
+  r.upNoWrap = column(doc.activeElement) + ':' + indexIn(doc.activeElement)
+  key(doc.activeElement, 'End')
+  await wait()
+  r.end = column(doc.activeElement) + ':' + indexIn(doc.activeElement)
+  key(doc.activeElement, 'Home')
+  await wait()
+  r.home = column(doc.activeElement) + ':' + indexIn(doc.activeElement)
+  key(doc.activeElement, 'ArrowLeft')
+  await wait()
+  r.left = column(doc.activeElement) + ':' + indexIn(doc.activeElement)
+  key(doc.activeElement, 'ArrowLeft')
+  await wait()
+  r.leftAtEdge = column(doc.activeElement) + ':' + indexIn(doc.activeElement)
+
+  doc.activeElement.blur()
+  await wait()
+  r.stopKept = stops() + '/' + (doc.querySelector('.gds-kanban-card[tabindex="0"]') === doc.querySelectorAll('.gds-kanban-col')[0].querySelector('.gds-kanban-card'))
+
+  // The earlier `kanban` unit drags cards around, so the first column may be empty by now.
+  const lifted = Array.prototype.slice.call(doc.querySelectorAll('.gds-kanban-col'), 0, -1)
+    .map((col) => col.querySelector('.gds-kanban-card'))
+    .find(Boolean)
+
+  const before = titles().map((c) => c.length).join(',')
+
+  lifted.focus()
+  await wait()
+  key(lifted, ' ')
+  await wait()
+  key(doc.querySelector('.is-lifted'), 'ArrowRight')
+  await wait()
+  key(doc.querySelector('.is-lifted'), ' ')
+  await wait(250)
+  r.moved = before + ' -> ' + titles().map((c) => c.length).join(',')
+  r.activeFollows = doc.activeElement.classList.contains('gds-kanban-card') && doc.activeElement.getAttribute('tabindex') === '0' && stops() === 1
+
+  return r
+}
+
 // Repeated pointermoves inside the same drop slot must not restart the cards' slide animation.
+window.__tests['kanbantabsync'] = async function () {
+  const win = frame('Kanban')
+  const doc = win.document
+  const h = win.React.createElement
+  const G = win.Grid
+  const r = {}
+
+  function wait(ms) {
+    return new Promise((resolve) => {
+      setTimeout(resolve, ms || 60)
+    })
+  }
+
+  function expect(name, ok) {
+    r[name] = !!ok
+
+    if (!ok) {
+      throw new Error('kanbantabsync: ' + name)
+    }
+  }
+
+  const host = doc.createElement('div')
+
+  doc.body.appendChild(host)
+  const root = win.ReactDOM.createRoot(host)
+  const columns = [{ id: 'a', title: 'A', items: [{ id: 1 }, { id: 2 }] }]
+
+  function render(tab) {
+    root.render(h(G.Kanban, {
+      columns: columns,
+      renderCard: (item) => h('span', null, 'Card ' + item.id, item.id === 2 ? h('span', { className: 'probe', tabIndex: tab }, 'x') : null)
+    }))
+  }
+
+  render(-1)
+  await wait()
+  const probe = host.querySelector('.probe')
+
+  expect('demoted', probe.tabIndex === -1)
+  render(0)
+  await wait()
+  expect('stillDemoted', probe.tabIndex === -1)
+  host.querySelectorAll('.gds-kanban-card')[0].focus()
+  await wait()
+  host.querySelectorAll('.gds-kanban-card')[0].dispatchEvent(new win.KeyboardEvent('keydown', {
+    key: 'ArrowDown',
+    bubbles: true,
+    cancelable: true
+  }))
+  await wait()
+  expect('restoredLatest', probe.getAttribute('tabindex') === '0')
+  root.unmount()
+  host.remove()
+
+  return r
+}
+
 window.__tests['kanbandragstable'] = async function () {
   const win = frame('Kanban')
   const doc = win.document

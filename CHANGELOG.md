@@ -24,6 +24,7 @@ Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep
 ### Changed
 
 - `Toggle`, `ToggleGroup`, `Toolbar`, `Transport`, `TilePicker` and `HoldButton` (React and `grid-gpui`): on or selected is a solid `primary` fill with `on-primary` content instead of a border or outline, so it no longer looks like focus. It goes to `primary-hover` on hover, two neighbouring pressed toggles keep a 1px `bg` divider, and the picture `TilePicker` shows a `surface-pressed` tint with its check mark.
+- `Kanban` (React and `grid-gpui`): the board is one Tab stop instead of one per card. Up, Down, Left, Right, Home and End move focus between cards; Space or Enter still picks a card up and the arrows then move it.
 - React and `grid-gpui`: every focus ring is drawn inside the control (2px `focus` colour over its border, then 1px of `bg`), and `Input.Checkbox`, `Input.Radio`, `Input.Switch` and `Input.Choice` ring their whole row instead of the 16px box. A `Table` selection checkbox rings its cell (ADR 0018).
 - `DropdownMenu` and `ContextMenu` (React and `grid-gpui`): opened with the mouse, the menu takes focus and marks no item until an arrow key, like native menus; opened from the keyboard, the first item is focused as before.
 - `grid-gpui` layers (dialogs, sheets, popups, toasts, tooltips, scrims) animate in like React, and not under reduced motion.

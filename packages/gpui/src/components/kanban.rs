@@ -3,7 +3,7 @@ use super::badge::Badge;
 use super::sortable::{
     Grab, drag_scroll, follow, ghost, grip, grip_handle, scroll_by, slot_marker,
 };
-use crate::core::lists::{CardSlot, KanbanDrag, kanban_view};
+use crate::core::lists::{CardSlot, KanbanDrag, kanban_neighbor, kanban_view};
 use crate::icon_name::IconName;
 use crate::shared::{focus_ring, tabular};
 use crate::strings::ActiveStrings;
@@ -11,9 +11,9 @@ use crate::text::Text;
 use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
-    AnyElement, App, Bounds, CursorStyle, ElementId, FontWeight, IntoElement, KeyDownEvent,
-    MouseButton, MouseDownEvent, Pixels, RenderOnce, Role, ScrollHandle, SharedString, Window,
-    canvas, div, prelude::*, px,
+    AnyElement, App, Bounds, CursorStyle, ElementId, FocusHandle, FontWeight, IntoElement,
+    KeyDownEvent, MouseButton, MouseDownEvent, Pixels, RenderOnce, Role, ScrollHandle,
+    SharedString, Window, canvas, div, prelude::*, px,
 };
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -92,6 +92,8 @@ struct State {
     drag: Option<Drag>,
     message: Option<(SharedString, SharedString)>,
     scroll: ScrollHandle,
+    /// The card that holds the Tab stop and where it was, for when it disappears.
+    stop: Option<(SharedString, CardSlot)>,
     view: Rc<RefCell<Vec<Vec<SharedString>>>>,
 }
 
@@ -99,9 +101,10 @@ struct State {
 /// columns.
 ///
 /// The app owns the columns: pass them with `columns` and save them from `on_columns_change`.
-/// Focus a card (or its grip with `handle`), press Space to pick it up, Up and Down to move it in
-/// its column, Left and Right to move it to the same position in the next column, Space to drop
-/// it and Escape to cancel. The new position goes into the accessible name of the card, as there
+/// The board is one Tab stop, on the last focused card (or its grip with `handle`). Up, Down,
+/// Left, Right, Home and End move focus between cards. Press Space to pick a card up, Up and Down
+/// to move it in its column, Left and Right to move it to the same position in the next column,
+/// Space to drop it and Escape to cancel. The new position goes into the accessible name of the card, as there
 /// is no live region to announce it.
 #[derive(IntoElement)]
 pub struct Kanban<T: Clone + 'static> {
@@ -191,6 +194,32 @@ impl<T: Clone + 'static> Kanban<T> {
         self.render_card = Some(Rc::new(render));
         self
     }
+}
+
+fn card_focus(
+    board: &ElementId,
+    key: &SharedString,
+    window: &mut Window,
+    cx: &mut App,
+) -> FocusHandle {
+    window
+        .use_keyed_state((board.clone(), format!("focus-{key}")), cx, |_, cx| {
+            cx.focus_handle()
+        })
+        .read(cx)
+        .clone()
+}
+
+/// The card that holds the Tab stop when the one at `last` is gone: the one at the same index in
+/// the nearest column with cards, or the last one if that column is shorter.
+fn nearest_stop(lengths: &[usize], last: CardSlot) -> Option<CardSlot> {
+    let (nearest, length) = lengths
+        .iter()
+        .enumerate()
+        .filter(|(_, length)| **length > 0)
+        .min_by_key(|(column, _)| column.abs_diff(last.0))?;
+
+    Some((nearest, last.1.min(length - 1)))
 }
 
 /// The index a card dropped at `y` in a column takes among `others`, the bounds of the other cards.
@@ -320,6 +349,69 @@ impl<T: Clone + 'static> RenderOnce for Kanban<T> {
         column_bounds
             .borrow_mut()
             .resize(columns.len(), Bounds::default());
+
+        let mut handles: HashMap<SharedString, FocusHandle> = HashMap::new();
+        let stop_key = if self.disabled {
+            None
+        } else {
+            let keys: Vec<Vec<SharedString>> = columns
+                .iter()
+                .map(|column| {
+                    column
+                        .items
+                        .iter()
+                        .map(|item| (self.item_id)(item))
+                        .collect()
+                })
+                .collect();
+            let mut focused = None;
+
+            for (column, column_keys) in keys.iter().enumerate() {
+                for (index, key) in column_keys.iter().enumerate() {
+                    let handle = card_focus(&self.id, key, window, cx);
+
+                    if handle.is_focused(window) {
+                        focused = Some((key.clone(), (column, index)));
+                    }
+
+                    handles.insert(key.clone(), handle);
+                }
+            }
+
+            let remembered = state.read(cx).stop.clone();
+            let found = focused.or_else(|| {
+                let (key, last) = remembered.clone()?;
+
+                keys.iter()
+                    .enumerate()
+                    .find_map(|(column, column_keys)| {
+                        column_keys
+                            .iter()
+                            .position(|other| *other == key)
+                            .map(|index| (key.clone(), (column, index)))
+                    })
+                    .or_else(|| {
+                        let slot = nearest_stop(&lengths, last)?;
+
+                        Some((keys[slot.0][slot.1].clone(), slot))
+                    })
+            });
+            let found = found.or_else(|| {
+                let slot = nearest_stop(&lengths, (0, 0))?;
+
+                Some((keys[slot.0][slot.1].clone(), slot))
+            });
+
+            if found != remembered {
+                let current = found.clone();
+
+                state.update(cx, |state, _| state.stop = current);
+            }
+
+            found.map(|(key, _)| key)
+        };
+
+        let handles = Rc::new(handles);
 
         let name_of = |slot: CardSlot| {
             let item = &columns[slot.0].items[slot.1];
@@ -587,6 +679,7 @@ impl<T: Clone + 'static> RenderOnce for Kanban<T> {
                         let shows_focus =
                             focus.is_focused(window) && crate::shared::keyboard_focus(window, cx);
                         let available = !self.disabled;
+                        let is_stop = stop_key.as_ref() == Some(&key);
                         let name = name_of(slot);
                         let label: SharedString = match &message {
                             Some((owner, text)) if *owner == key => text.clone(),
@@ -636,6 +729,7 @@ impl<T: Clone + 'static> RenderOnce for Kanban<T> {
                                 view_keys.clone(),
                             );
                             let (key, name) = (key.clone(), name.to_string());
+                            let handles = handles.clone();
                             let titles: Vec<SharedString> =
                                 columns.iter().map(|column| column.title.clone()).collect();
 
@@ -724,6 +818,30 @@ impl<T: Clone + 'static> RenderOnce for Kanban<T> {
                                             cx.notify();
                                         });
                                     }
+                                    ("up" | "down" | "left" | "right" | "home" | "end", None) => {
+                                        if event.keystroke.modifiers.modified()
+                                            || state.read(cx).drag.is_some()
+                                        {
+                                            return;
+                                        }
+
+                                        let lengths: Vec<usize> =
+                                            view_keys.borrow().iter().map(Vec::len).collect();
+
+                                        if let Some(target) =
+                                            kanban_neighbor(pressed, slot, &lengths)
+                                        {
+                                            let next =
+                                                view_keys.borrow()[target.0][target.1].clone();
+                                            if let Some(handle) = handles.get(&next) {
+                                                window.focus(handle, cx);
+                                            }
+                                            state.update(cx, |state, cx| {
+                                                state.stop = Some((next, target));
+                                                cx.notify();
+                                            });
+                                        }
+                                    }
                                     _ => return,
                                 }
 
@@ -769,7 +887,7 @@ impl<T: Clone + 'static> RenderOnce for Kanban<T> {
                             )
                             .aria_description(cx.text(Text::KanbanHelp))
                             .when(available, |part| {
-                                part.track_focus(&focus.tab_stop(true))
+                                part.track_focus(&focus.tab_stop(is_stop))
                                     .cursor(CursorStyle::OpenHand)
                                     .on_mouse_down(MouseButton::Left, press.clone())
                                     .on_key_down(on_key.clone())
@@ -797,7 +915,7 @@ impl<T: Clone + 'static> RenderOnce for Kanban<T> {
                             .when(!self.handle && available, |card| {
                                 card.role(Role::Button)
                                     .aria_description(cx.text(Text::KanbanHelp))
-                                    .track_focus(&focus.tab_stop(true))
+                                    .track_focus(&focus.tab_stop(is_stop))
                                     .cursor(CursorStyle::OpenHand)
                                     .on_mouse_down(MouseButton::Left, press.clone())
                                     .on_key_down(on_key.clone())

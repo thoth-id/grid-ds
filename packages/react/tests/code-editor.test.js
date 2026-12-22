@@ -1,4 +1,7 @@
 window.__tests = window.__tests || {}
+window.__expectFalse = window.__expectFalse || {}
+
+window.__expectFalse['code_editor'] = null
 
 window.__tests['code_editor'] = async function () {
   const out = {}

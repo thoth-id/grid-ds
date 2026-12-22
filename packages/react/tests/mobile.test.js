@@ -1,4 +1,10 @@
 window.__tests = window.__tests || {}
+window.__expectFalse = window.__expectFalse || {}
+
+window.__expectFalse['mobile'] = [
+  'appbar.initiallyCollapsed',
+  'sheet.afterDrag'
+]
 
 window.__tests['mobile'] = async function () {
   function wait(ms) {
@@ -178,6 +184,8 @@ window.__tests['mobile'] = async function () {
     s.scrim = win.getComputedStyle(dlg.parentNode).backgroundColor !== 'rgba(0, 0, 0, 0)'
     s.headTouch = win.getComputedStyle(dlg.querySelector('.gds-mob-sheet-head')).touchAction
     s.bodyUnpadded = win.getComputedStyle(phones[0].querySelector('.gds-mob-sheet-body')).paddingTop
+    s.paddedOff = !phones[0].querySelector('.gds-mob-sheet-body').classList.contains('is-padded') &&
+      s.bodyUnpadded === '0px'
     s.bodyTouch = win.getComputedStyle(dlg.querySelector('.gds-mob-sheet-body')).touchAction
     const head = dlg.querySelector('.gds-mob-sheet-head')
     const grab = dlg.querySelector('.gds-mob-grab')
@@ -211,12 +219,12 @@ window.__tests['mobile'] = async function () {
     key(win, grab, 'ArrowDown')
     await wait(200)
     s.arrowDown = frac(dlg)
-    key(win, grab, 'ArrowUp')
-    await wait(200)
-    s.arrowUp = frac(dlg)
     const body = dlg.querySelector('.gds-mob-sheet-body')
 
     s.bodyScrolls = body.scrollHeight > body.clientHeight
+    key(win, grab, 'ArrowUp')
+    await wait(200)
+    s.arrowUp = frac(dlg)
     const focusables = dlg.querySelectorAll('button:not(:disabled), [tabindex="0"]')
 
     focusables[focusables.length - 1].focus()
@@ -250,6 +258,17 @@ window.__tests['mobile'] = async function () {
     s.bodyPadded = win.getComputedStyle(dlg2.querySelector('.gds-mob-sheet-body')).paddingTop +
       ' ' +
       win.getComputedStyle(dlg2.querySelector('.gds-mob-sheet-foot')).paddingLeft
+    const probe = doc.createElement('div')
+
+    probe.style.padding = 'var(--gds-space-4)'
+    doc.body.appendChild(probe)
+    const space = win.getComputedStyle(probe).paddingTop
+
+    probe.remove()
+    const padded = win.getComputedStyle(dlg2.querySelector('.gds-mob-sheet-body'))
+
+    s.paddedOn = dlg2.querySelector('.gds-mob-sheet-body').classList.contains('is-padded') &&
+      [padded.paddingTop, padded.paddingRight, padded.paddingBottom, padded.paddingLeft].every((v) => v === space)
     s.opened60 = dlg2 &&
       Math.round(dlg2.getBoundingClientRect().height / phones[1].getBoundingClientRect().height * 100)
     s.focus2 = dlg2 && dlg2.contains(doc.activeElement)

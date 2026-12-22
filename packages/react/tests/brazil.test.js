@@ -1,4 +1,12 @@
 window.__tests = window.__tests || {}
+window.__expectFalse = window.__expectFalse || {}
+
+window.__expectFalse['pix'] = [
+  'paid.qr',
+  'paid.field',
+  'expired.qr',
+  'template.pix'
+]
 
 window.__tests['br'] = async function () {
   const out = {}
@@ -284,8 +292,8 @@ window.__tests['pix'] = async function () {
   await wait(100)
   out.fixedClock = doc.querySelectorAll('.gds-pix-box')[1].querySelector('.gds-pix-time').textContent
   root2.render(h2(wp.Grid.PixPayment, {
-    pixKey: 'x@y.z',
-    name: new Array(30).join('a'),
+    pixKey: 'not a key',
+    name: 'Shop',
     city: 'Rio'
   }))
   await wait(100)

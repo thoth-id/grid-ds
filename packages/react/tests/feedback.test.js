@@ -1,4 +1,10 @@
 window.__tests = window.__tests || {}
+window.__expectFalse = window.__expectFalse || {}
+
+window.__expectFalse['notify'] = [
+  'allRead.badge',
+  'narrow.popover'
+]
 
 window.__tests['notify'] = async function () {
   function wait(ms) {

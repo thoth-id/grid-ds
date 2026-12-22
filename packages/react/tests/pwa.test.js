@@ -1,4 +1,12 @@
 window.__tests = window.__tests || {}
+window.__expectFalse = window.__expectFalse || {}
+
+window.__expectFalse['pwa'] = [
+  'install.standaloneFalse',
+  'install.canPromptBefore',
+  'install.canPromptConsumed',
+  'notify.supportedWithout'
+]
 
 window.__tests['pwa'] = async function () {
   function wait(ms) {

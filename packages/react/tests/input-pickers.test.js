@@ -1,4 +1,7 @@
 window.__tests = window.__tests || {}
+window.__expectFalse = window.__expectFalse || {}
+
+window.__expectFalse['input_pickers'] = null
 
 window.__tests['input_pickers'] = async function () {
   const out = {}

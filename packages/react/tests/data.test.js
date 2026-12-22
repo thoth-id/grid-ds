@@ -1,4 +1,13 @@
 window.__tests = window.__tests || {}
+window.__expectFalse = window.__expectFalse || {}
+
+window.__expectFalse['extras'] = [
+  'composer.fnFilled',
+  'composer.fnSent.disabled',
+  'composer.noSend.textarea',
+  'composer.nodeAction.default'
+]
+window.__expectFalse['chatthread'] = ['layout.emptyRendered']
 
 window.__tests['extras'] = async function () {
   function wait(ms) {
@@ -280,7 +289,7 @@ window.__tests['extras'] = async function () {
 
   r.composer = {
     grownTo: tk.offsetHeight,
-    attach: !!dk.querySelector('[aria-label="Anexar arquivo"]')
+    attach: !!dk.querySelector('[aria-label="Attach file"]')
   }
   key(wk, tk, 'Enter')
   await wait()
@@ -299,8 +308,8 @@ window.__tests['extras'] = async function () {
 
   r.composer.slots = {
     order: kids,
-    leading: !!slots[0].querySelector('[aria-label="Anexar imagem"]'),
-    trailing: !!slots[1].querySelector('[aria-label="Gravar áudio"]')
+    leading: !!slots[0].querySelector('[aria-label="Attach image"]'),
+    trailing: !!slots[1].querySelector('[aria-label="Record audio"]')
   }
   const ft = fn.querySelector('textarea')
   act = function () {
@@ -340,7 +349,7 @@ window.__tests['extras'] = async function () {
   r.composer.noSend.typed = nt.value
   r.composer.nodeAction = {
     text: node.lastElementChild.textContent,
-    default: !!node.querySelector('[aria-label="Enviar"]')
+    default: !!node.querySelector('[aria-label="Send"]')
   }
 
   const wb = frame('CodeBlock')
@@ -1455,13 +1464,14 @@ window.__tests['chatthread'] = async function () {
   const em = host.querySelector('.gds-chat-empty')
   const eb = em.getBoundingClientRect()
   const tb = box().getBoundingClientRect()
+  const pb = host.querySelector('#ct-empty').getBoundingClientRect()
 
   r.empty = {
     text: em.textContent,
     footer: !!host.querySelector('.gds-chat-foot'),
     logEmpty: host.querySelector('[role=log]').children.length,
     centeredX: Math.abs((eb.left - tb.left) - (tb.right - eb.right)) < 20,
-    centeredY: eb.top - tb.top > 20 && eb.bottom <= tb.bottom
+    centeredY: pb.top - eb.top > 20 && Math.abs((pb.top - eb.top) - (eb.bottom - pb.bottom)) < 20
   }
   root.render(h(
     G.ChatThread,
@@ -1559,13 +1569,17 @@ window.__tests['chatthread'] = async function () {
     zeroWhileHidden: box().clientHeight === 0
   }
   host.style.display = ''
-  await wait(150)
+  for (let i = 0; i < 40 && !atBottom(); i++) {
+    await wait(100)
+  }
   r.hidden.bottomAfterShow = hasFrames
     ? atBottom()
     : 'skipped: the headless run draws no frames, so ResizeObserver never fires (checked in a real browser)'
   root.render(thread(36))
   await wait()
-  r.hidden.bottomAfterRender = atBottom()
+  r.hidden.bottomAfterRender = hasFrames
+    ? atBottom()
+    : 'skipped: depends on the re-pin after show, which needs ResizeObserver frames'
 
   box().scrollTop = 40
   scrolled()

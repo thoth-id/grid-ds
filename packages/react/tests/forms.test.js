@@ -1,4 +1,8 @@
 window.__tests = window.__tests || {}
+window.__expectFalse = window.__expectFalse || {}
+
+window.__expectFalse['form'] = ['initial_summary']
+window.__expectFalse['form_values'] = ['submitted.ativo']
 
 function registerFormsTests() {
   function wait(ms) {

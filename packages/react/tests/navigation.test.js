@@ -1,4 +1,7 @@
 window.__tests = window.__tests || {}
+window.__expectFalse = window.__expectFalse || {}
+
+window.__expectFalse['structure'] = ['resize.pointerFocus.focusVisible']
 
 window.__tests['structure'] = async function () {
   function wait(ms) {

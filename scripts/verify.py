@@ -37,11 +37,14 @@ def previews(theme, density=None):
 
 def parts(react='18'):
     names = suites()
-    failed = []
+    failed, wrong = [], []
     for g in names:
         _, out = run(['scripts/check.py', g, '--react', react])
         if 'THREW' in out or 'Uncaught' in out or 'no result' in out: failed.append(g)
-    return not failed, f'{len(names)} test suites' if not failed else 'failed: ' + ', '.join(failed)
+        try: wrong += [f'{g}: {m}' for m in json.loads(out[out.find('{'):out.rfind('}') + 1]).get('falses', [])]
+        except ValueError: pass
+    msg = f'{len(names)} test suites' if not failed and not wrong else 'failed: ' + ', '.join(failed)
+    return not failed and not wrong, msg + ''.join('\n  ' + m for m in wrong)
 
 
 def typecheck():

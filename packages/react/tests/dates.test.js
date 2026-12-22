@@ -1,4 +1,10 @@
 window.__tests = window.__tests || {}
+window.__expectFalse = window.__expectFalse || {}
+
+window.__expectFalse['schedule'] = [
+  'touchEarly',
+  'agendaAfterMore.foot'
+]
 
 window.__tests['dates'] = async function () {
   const win = frame('InputDateRange')

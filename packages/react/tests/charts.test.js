@@ -1,4 +1,10 @@
 window.__tests = window.__tests || {}
+window.__expectFalse = window.__expectFalse || {}
+
+window.__expectFalse['charts'] = [
+  'tipAfterEscape',
+  'lineTipAfterEscape'
+]
 
 window.__tests['charts'] = async function () {
   function wait(ms) {

@@ -1,4 +1,7 @@
 window.__tests = window.__tests || {}
+window.__expectFalse = window.__expectFalse || {}
+
+window.__expectFalse['input_photo'] = null
 
 window.__tests['input_photo'] = async function () {
   const out = {}

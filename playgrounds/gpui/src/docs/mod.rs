@@ -1,13 +1,18 @@
 //! The full pages: what a page is made of, and one module per component that has one.
 
+mod accordion;
 mod agenda;
 mod alert;
+mod app_shell;
 mod avatar;
 mod badge;
 mod banner;
 mod bar_chart;
 mod button;
 mod calendar;
+mod card;
+mod card_grid;
+mod carousel;
 mod channel_strip;
 mod chat_composer;
 mod chat_message;
@@ -57,11 +62,15 @@ mod month_view;
 mod notification_bell;
 mod notification_center;
 mod pad;
+mod page_header;
 mod progress;
+mod prose;
+mod resizable;
 mod schedule_rows;
 mod schedule_toolbar;
 mod segmented_control;
 mod send_matrix;
+mod separator;
 mod skeleton;
 mod sortable;
 mod sparkline;
@@ -77,6 +86,7 @@ mod toggle_group;
 mod toolbar;
 mod transport;
 mod tree;
+mod typography;
 mod waveform;
 mod week_view;
 mod xy_pad;
@@ -177,14 +187,19 @@ const fn mouse(
 }
 
 pub const DOCS: &[Doc] = &[
+    accordion::DOC,
     agenda::DOC,
     alert::DOC,
+    app_shell::DOC,
     avatar::DOC,
     badge::DOC,
     banner::DOC,
     bar_chart::DOC,
     button::DOC,
     calendar::DOC,
+    card::DOC,
+    card_grid::DOC,
+    carousel::DOC,
     channel_strip::DOC,
     chat_composer::DOC,
     chat_message::DOC,
@@ -233,10 +248,14 @@ pub const DOCS: &[Doc] = &[
     notification_bell::DOC,
     notification_center::DOC,
     pad::DOC,
+    page_header::DOC,
     progress::DOC,
+    prose::DOC,
+    resizable::DOC,
     schedule_toolbar::DOC,
     segmented_control::DOC,
     send_matrix::DOC,
+    separator::DOC,
     skeleton::DOC,
     sortable::DOC,
     sparkline::DOC,
@@ -252,6 +271,7 @@ pub const DOCS: &[Doc] = &[
     toolbar::DOC,
     transport::DOC,
     tree::DOC,
+    typography::DOC,
     waveform::DOC,
     week_view::DOC,
     xy_pad::DOC,

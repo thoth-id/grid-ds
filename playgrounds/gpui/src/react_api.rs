@@ -14,6 +14,34 @@ pub const REACT_API: &[ReactApi] = &[
         anatomy: None,
         api: &[
             ApiPart {
+                name: "Accordion",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "defaultValue", text: "The sections open at first. A list when type is multiple.", types: &["string | null", "string[]"] },
+                    ApiRow { default: None, is_required: true, name: "items", text: "The sections, in order.", types: &["AccordionItem[]"] },
+                    ApiRow { default: Some("'single'"), is_required: false, name: "type", text: "Whether one or several sections stay open.", types: &["'single'", "'multiple'"] },
+                    ApiRow { default: None, is_required: false, name: "value", text: "Controlled open sections.", types: &["string | null", "string[]"] },
+                    ApiRow { default: None, is_required: false, name: "onValueChange", text: "Gets the open section, null when none is, or the list when type is multiple.", types: &["(value: string | null) => void", "(value: string[]) => void"] },
+                ],
+            },
+            ApiPart {
+                name: "AccordionItem",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "content", text: "What the section shows when open.", types: &["ReactNode"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "disabled", text: "Dims the section and stops it from opening or closing.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: true, name: "title", text: "The text of the row.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: true, name: "value", text: "Identifies the section.", types: &["string"] },
+                ],
+            },
+        ],
+        page: "accordion",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
                 name: "Agenda",
                 note: "",
                 rows: &[
@@ -79,6 +107,55 @@ pub const REACT_API: &[ReactApi] = &[
             },
         ],
         page: "alert",
+    },
+    ReactApi {
+        anatomy: Some("<AppShell sections={sections}>\n  <AppShell.Header />\n  <AppShell.Footer />\n  <AppShell.Search />\n  <AppShell.Actions />\n  <AppShell.Content />\n  <AppShell.Aside />\n  <AppShell.TabBar />\n</AppShell>"),
+        api: &[
+            ApiPart {
+                name: "AppShell",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "sections", text: "Passed to the Sidebar.", types: &["SidebarSection[]"] },
+                    ApiRow { default: None, is_required: false, name: "children", text: "The parts. Other children are ignored.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "breadcrumb", text: "Path in the top bar, hidden on a phone.", types: &["BreadcrumbItem[]"] },
+                    ApiRow { default: Some("800"), is_required: false, name: "breakpoint", text: "Window width under which it is in phone mode.", types: &["number"] },
+                    ApiRow { default: Some("1200"), is_required: false, name: "asideBreakpoint", text: "Window width under which the aside stacks.", types: &["number"] },
+                    ApiRow { default: Some("'100vh'"), is_required: false, name: "height", text: "Height of the shell. Only the content scrolls.", types: &["number", "string"] },
+                    ApiRow { default: Some("'Main'"), is_required: false, name: "label", text: "Names the sidebar navigation.", types: &["string"] },
+                    ApiRow { default: Some("'Menu'"), is_required: false, name: "menuTitle", text: "Title of the sheet that holds the sidebar on a phone.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "collapsed", text: "Controls the rail of icons. The phone menu is never collapsed. Your app saves it.", types: &["boolean"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "defaultCollapsed", text: "Starts as a rail of icons.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "onCollapsedChange", text: "The button asks to collapse or expand.", types: &["(collapsed: boolean) => void"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "showCollapseToggle", text: "Draws the button that collapses and expands it.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the shell.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "AppShell.Aside",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "The side column, with its own scroll.", types: &["ReactNode"] },
+                    ApiRow { default: Some("'Side panel'"), is_required: false, name: "label", text: "Names the landmark.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the column.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "AppShell.Content",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "The page. It is the main landmark and it scrolls.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the main.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "AppShell.Header, Footer, Search, Actions and TabBar",
+                note: "Every part also has a flat export, such as AppShellContent, for React Server Components.",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "Header and Footer fill the sidebar, Search and Actions the top bar, TabBar the bottom.", types: &["ReactNode"] },
+                ],
+            },
+        ],
+        page: "app_shell",
     },
     ReactApi {
         anatomy: None,
@@ -216,6 +293,75 @@ pub const REACT_API: &[ReactApi] = &[
             },
         ],
         page: "calendar",
+    },
+    ReactApi {
+        anatomy: Some("<Card>\n  <Card.Header>\n    <Card.Title />\n    <Card.Description />\n    <Card.Actions />\n  </Card.Header>\n  <Card.Content />\n  <Card.Footer />\n</Card>"),
+        api: &[
+            ApiPart {
+                name: "Card",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "Card.Header, Card.Content and Card.Footer, in the order written.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                    ApiRow { default: Some("3"), is_required: false, name: "headingLevel", text: "Heading level of Card.Title.", types: &["2", "3", "4", "5", "6"] },
+                ],
+            },
+            ApiPart {
+                name: "Card.Header",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "Title, description and Card.Actions, which goes to the end of the row.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the part.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "Card.Actions",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "Buttons or a badge.", types: &["ReactNode"] },
+                ],
+            },
+            ApiPart {
+                name: "Card.Title, Card.Description, Card.Content and Card.Footer",
+                note: "Every part also has a flat export, such as CardFooter, for React Server Components.",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "What the part shows.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the part.", types: &["string"] },
+                ],
+            },
+        ],
+        page: "card",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "CardGrid",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "Card elements.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the grid.", types: &["string"] },
+                    ApiRow { default: Some("200"), is_required: false, name: "minWidth", text: "Narrowest column in px before the cards wrap.", types: &["number"] },
+                ],
+            },
+        ],
+        page: "card_grid",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "Carousel",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "One element per slide.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "label", text: "Name of the carousel for screen readers.", types: &["string"] },
+                    ApiRow { default: Some("'80%'"), is_required: false, name: "slideWidth", text: "Width of a slide, any CSS length.", types: &["string"] },
+                ],
+            },
+        ],
+        page: "carousel",
     },
     ReactApi {
         anatomy: None,
@@ -2230,6 +2376,29 @@ pub const REACT_API: &[ReactApi] = &[
         page: "pad",
     },
     ReactApi {
+        anatomy: Some("<PageHeader breadcrumb={items} tabs={tabs}>\n  <PageHeader.Title />\n  <PageHeader.Description />\n  <PageHeader.Actions />\n</PageHeader>"),
+        api: &[
+            ApiPart {
+                name: "PageHeader",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "Title, Description and Actions. The actions go to the end of the row.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "breadcrumb", text: "Path shown above the title.", types: &["BreadcrumbItem[]"] },
+                    ApiRow { default: None, is_required: false, name: "tabs", text: "Tabs on the bottom line. You render the panels.", types: &["TabsProps"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the header.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "PageHeader.Title, PageHeader.Description and PageHeader.Actions",
+                note: "Every part also has a flat export, such as PageHeaderTitle, for React Server Components.",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "What the part shows. The title is the page h1.", types: &["ReactNode"] },
+                ],
+            },
+        ],
+        page: "page_header",
+    },
+    ReactApi {
         anatomy: None,
         api: &[
             ApiPart {
@@ -2244,6 +2413,54 @@ pub const REACT_API: &[ReactApi] = &[
             },
         ],
         page: "progress",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "Prose",
+                note: "Other attributes of the div pass through. A wide table needs a wrapper with the gds-scroll class.",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "The rendered elements.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "dangerouslySetInnerHTML", text: "An HTML string you trust or have sanitized.", types: &["{ __html: string }"] },
+                    ApiRow { default: Some("'md'"), is_required: false, name: "size", text: "Steps the text and the gap down or up.", types: &["'sm'", "'md'", "'lg'"] },
+                ],
+            },
+        ],
+        page: "prose",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "Resizable",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "ResizablePanel elements, with a handle between each pair.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "defaultSizes", text: "Starting sizes of all panels, in percent.", types: &["number[]"] },
+                    ApiRow { default: Some("'horizontal'"), is_required: false, name: "direction", text: "Side by side or stacked.", types: &["'horizontal'", "'vertical'"] },
+                    ApiRow { default: None, is_required: false, name: "sizes", text: "Controlled sizes in percent. Pair it with onLayout.", types: &["number[]"] },
+                    ApiRow { default: Some("5"), is_required: false, name: "step", text: "Percent one arrow key press moves a handle.", types: &["number"] },
+                    ApiRow { default: None, is_required: false, name: "style", text: "Inline style of the root.", types: &["CSSProperties"] },
+                    ApiRow { default: None, is_required: false, name: "onLayout", text: "Gets the sizes each time they change.", types: &["(sizes: number[]) => void"] },
+                ],
+            },
+            ApiPart {
+                name: "ResizablePanel",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "What the panel holds. It scrolls when it does not fit.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the panel.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "defaultSize", text: "Starting size in percent. Panels without one share what is left.", types: &["number"] },
+                    ApiRow { default: None, is_required: false, name: "label", text: "Names the handle after this panel for screen readers.", types: &["string"] },
+                    ApiRow { default: Some("100"), is_required: false, name: "maxSize", text: "Largest size in percent.", types: &["number"] },
+                    ApiRow { default: Some("10"), is_required: false, name: "minSize", text: "Smallest size in percent.", types: &["number"] },
+                ],
+            },
+        ],
+        page: "resizable",
     },
     ReactApi {
         anatomy: None,
@@ -2350,6 +2567,20 @@ pub const REACT_API: &[ReactApi] = &[
             },
         ],
         page: "send_matrix",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "Separator",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the line.", types: &["string"] },
+                    ApiRow { default: Some("'horizontal'"), is_required: false, name: "orientation", text: "Direction of the line.", types: &["'horizontal'", "'vertical'"] },
+                ],
+            },
+        ],
+        page: "separator",
     },
     ReactApi {
         anatomy: None,
@@ -2744,6 +2975,33 @@ pub const REACT_API: &[ReactApi] = &[
             },
         ],
         page: "tree",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "Classes",
+                note: "CSS classes, not components: add them with className.",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "gds-display", text: "Very large heading, for sites only.", types: &["h1"] },
+                    ApiRow { default: None, is_required: false, name: "gds-lead", text: "Larger muted text under a site heading.", types: &["p"] },
+                    ApiRow { default: None, is_required: false, name: "gds-h1", text: "Page title.", types: &["h1"] },
+                    ApiRow { default: None, is_required: false, name: "gds-h2", text: "Section title.", types: &["h2"] },
+                    ApiRow { default: None, is_required: false, name: "gds-h3", text: "Title of a block.", types: &["h3"] },
+                    ApiRow { default: None, is_required: false, name: "gds-text", text: "Body text, at the size of the density.", types: &["p"] },
+                    ApiRow { default: None, is_required: false, name: "gds-muted", text: "Secondary colour.", types: &["any"] },
+                    ApiRow { default: None, is_required: false, name: "gds-link", text: "Underlined link that darkens on hover.", types: &["a"] },
+                    ApiRow { default: None, is_required: false, name: "gds-code", text: "Code in a line of text.", types: &["code"] },
+                    ApiRow { default: None, is_required: false, name: "gds-kbd", text: "One key.", types: &["kbd"] },
+                    ApiRow { default: None, is_required: false, name: "gds-quote", text: "Quoted passage.", types: &["blockquote"] },
+                    ApiRow { default: None, is_required: false, name: "gds-pre", text: "Block of code.", types: &["pre"] },
+                    ApiRow { default: None, is_required: false, name: "gds-tnum", text: "Figures of one width, for columns of numbers.", types: &["any"] },
+                    ApiRow { default: None, is_required: false, name: "gds-mono", text: "IBM Plex Mono.", types: &["any"] },
+                    ApiRow { default: None, is_required: false, name: "gds-scroll", text: "Thin scrollbars.", types: &["div"] },
+                ],
+            },
+        ],
+        page: "typography",
     },
     ReactApi {
         anatomy: None,

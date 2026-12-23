@@ -4,6 +4,27 @@ import type { PackageApi } from './page'
 
 /** The API of the GPUI components, by React name. */
 export const GPUI_API: Record<string, PackageApi | undefined> = {
+  Accordion: {
+    api: [
+      {
+        name: "Accordion",
+        note: "Made with Accordion::new(id). The app owns which sections are open.",
+        rows: [
+          { name: "items", text: "Adds sections, in order.", types: ["impl IntoIterator<Item = AccordionItem>"] },
+          { def: "false", name: "multiple", text: "Lets several sections stay open.", types: ["bool"] },
+          { name: "on_value_change", text: "Gets every open section, in the order they were opened.", types: ["Fn(&[SharedString], &mut Window, &mut App)"] },
+          { name: "value", text: "The open sections.", types: ["impl IntoIterator<Item = impl Into<SharedString>>"] },
+        ]
+      },
+      {
+        name: "AccordionItem",
+        note: "Made with AccordionItem::new(value, title, content).",
+        rows: [
+          { def: "false", name: "disabled", text: "Dims the section and stops it from opening or closing.", types: ["bool"] },
+        ]
+      },
+    ]
+  },
   Agenda: {
     api: [
       {
@@ -53,6 +74,45 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
           { name: "child", text: "Adds AlertTitle or AlertContent, in the order written.", types: ["impl IntoElement"] },
           { name: "role", text: "Replaces the role that follows the tone: Alert for warnings and dangers, Status for the rest. None announces nothing.", types: ["Option<AlertRole>"] },
           { def: "Tone::Neutral", name: "tone", text: "The meaning of the message. Each tone has its own icon.", types: ["Tone"] },
+        ]
+      },
+    ]
+  },
+  AppShell: {
+    anatomy: "AppShell::new(id)\n    .sections(sections)\n    .child(AppShellHeader::new())\n    .child(AppShellFooter::new())\n    .child(AppShellSearch::new())\n    .child(AppShellActions::new())\n    .child(AppShellContent::new())\n    .child(AppShellAside::new())\n    .child(AppShellTabBar::new())",
+    api: [
+      {
+        name: "AppShell",
+        note: "Made with AppShell::new(id). It fills its parent.",
+        rows: [
+          { def: "px(1200.0)", name: "aside_breakpoint", text: "Window width under which the aside stacks.", types: ["Pixels"] },
+          { name: "breadcrumb", text: "Path in the top bar, hidden on a phone.", types: ["impl IntoIterator<Item = BreadcrumbItem>"] },
+          { def: "px(800.0)", name: "breakpoint", text: "Window width under which it is in phone mode.", types: ["Pixels"] },
+          { name: "child", text: "Sets a part. The last of each kind counts.", types: ["impl Into<AppShellPart>"] },
+          { name: "collapsed", text: "Controls the rail of icons. The phone menu is never collapsed. Your app saves it.", types: ["bool"] },
+          { def: "false", name: "default_collapsed", text: "Starts as a rail of icons.", types: ["bool"] },
+          { name: "height", text: "Height of the shell. Without it, the height of the parent.", types: ["Pixels"] },
+          { def: "\"Main\"", name: "label", text: "Names the sidebar navigation.", types: ["impl Into<SharedString>"] },
+          { def: "\"Menu\"", name: "menu_title", text: "Title of the sheet that holds the sidebar on a phone.", types: ["impl Into<SharedString>"] },
+          { name: "on_collapsed_change", text: "The button asks to collapse or expand.", types: ["Fn(&bool, &mut Window, &mut App)"] },
+          { name: "sections", text: "The groups of the sidebar.", types: ["impl IntoIterator<Item = SidebarSection>"] },
+          { def: "false", name: "show_collapse_toggle", text: "Draws the button that collapses and expands it.", types: ["bool"] },
+        ]
+      },
+      {
+        name: "AppShellAside",
+        note: "Made with AppShellAside::new().",
+        rows: [
+          { name: "child", text: "Adds content.", types: ["impl IntoElement"] },
+          { def: "\"Side panel\"", name: "label", text: "Names the landmark.", types: ["impl Into<SharedString>"] },
+          { def: "px(320.0)", name: "width", text: "Width of the column.", types: ["Pixels"] },
+        ]
+      },
+      {
+        name: "AppShellHeader, Footer, Search, Actions, Content and TabBar",
+        note: "Made with new(). Header and Footer fill the sidebar, Search and Actions the top bar.",
+        rows: [
+          { name: "child", text: "Adds content.", types: ["impl IntoElement"] },
         ]
       },
     ]
@@ -170,6 +230,65 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
           { name: "today", text: "The day marked as today. Defaults to the UTC date.", types: ["Date"] },
           { def: "None", name: "value", text: "The picked day.", types: ["Option<Date>"] },
           { def: "Weekday::Sunday", name: "week_start", text: "First column of the grid.", types: ["Weekday"] },
+        ]
+      },
+    ]
+  },
+  Card: {
+    anatomy: "Card::new()\n    .child(\n        CardHeader::new()\n            .child(CardTitle::new(title))\n            .child(CardDescription::new(description))\n            .actions(actions),\n    )\n    .child(CardContent::new().child(body))\n    .child(CardFooter::new().child(action))",
+    api: [
+      {
+        name: "Card",
+        note: "Made with Card::new(). The parts are children, in the order written.",
+        rows: [
+          { name: "child", text: "Adds a part: CardHeader, CardContent or CardFooter.", types: ["impl IntoElement"] },
+        ]
+      },
+      {
+        name: "CardHeader",
+        note: "Made with CardHeader::new().",
+        rows: [
+          { name: "actions", text: "Buttons or a badge at the end of the row.", types: ["impl IntoElement"] },
+          { name: "child", text: "Adds the title or the description.", types: ["impl IntoElement"] },
+        ]
+      },
+      {
+        name: "CardTitle",
+        note: "Made with CardTitle::new(text).",
+        rows: [
+          { def: "3", name: "level", text: "Heading level screen readers announce, 2 to 6.", types: ["usize"] },
+        ]
+      },
+      {
+        name: "CardContent and CardFooter",
+        note: "Made with new(). CardDescription::new(text) takes only its text.",
+        rows: [
+          { name: "child", text: "Adds content.", types: ["impl IntoElement"] },
+        ]
+      },
+    ]
+  },
+  CardGrid: {
+    api: [
+      {
+        name: "CardGrid",
+        note: "Made with CardGrid::new(id).",
+        rows: [
+          { name: "child", text: "Adds a card.", types: ["impl IntoElement"] },
+          { def: "200px", name: "min_width", text: "Narrowest column before the cards wrap.", types: ["Pixels"] },
+        ]
+      },
+    ]
+  },
+  Carousel: {
+    api: [
+      {
+        name: "Carousel",
+        note: "Made with Carousel::new(id). A wheel or trackpad scroll does not snap to a slide.",
+        rows: [
+          { name: "child", text: "Adds a slide.", types: ["impl IntoElement"] },
+          { name: "label", text: "Name of the carousel for screen readers.", types: ["impl Into<SharedString>"] },
+          { def: "relative(0.8)", name: "slide_width", text: "Width of a slide, in pixels or as a share of the track.", types: ["impl Into<DefiniteLength>"] },
         ]
       },
     ]
@@ -1685,6 +1804,28 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
       },
     ]
   },
+  PageHeader: {
+    anatomy: "PageHeader::new()\n    .breadcrumb(breadcrumb)\n    .child(PageHeaderTitle::new(title))\n    .child(PageHeaderDescription::new(description))\n    .actions(actions)\n    .tabs(tabs)",
+    api: [
+      {
+        name: "PageHeader",
+        note: "Made with PageHeader::new().",
+        rows: [
+          { name: "actions", text: "Buttons at the end of the title row.", types: ["impl IntoElement"] },
+          { name: "breadcrumb", text: "Path shown above the title.", types: ["Breadcrumb"] },
+          { name: "child", text: "Adds PageHeaderTitle or PageHeaderDescription.", types: ["impl IntoElement"] },
+          { name: "tabs", text: "Tabs on the bottom line. You render the panels.", types: ["impl IntoElement"] },
+        ]
+      },
+      {
+        name: "PageHeaderTitle and PageHeaderDescription",
+        note: "They take only their text. The title is a heading of level 1.",
+        rows: [
+          { name: "new", text: "The text of the title or of the description.", types: ["impl Into<SharedString>"] },
+        ]
+      },
+    ]
+  },
   Progress: {
     api: [
       {
@@ -1694,6 +1835,76 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
           { name: "label", text: "Names what is in progress for screen readers.", types: ["impl Into<SharedString>"] },
           { def: "Tone::Neutral", name: "tone", text: "Success, Warning and Danger colour the bar. Neutral and Info keep it primary.", types: ["Tone"] },
           { name: "value", text: "Percent from 0 to 100, clamped. Without it the bar is indeterminate.", types: ["f32"] },
+        ]
+      },
+    ]
+  },
+  Prose: {
+    api: [
+      {
+        name: "Prose",
+        note: "Made with Prose::new(id). Blocks keep the order they were added in. A wide table does not scroll.",
+        rows: [
+          { def: "Size::Md", name: "size", text: "Steps the text and the gap down or up.", types: ["Size"] },
+          { name: "h1, h2, h3, h4", text: "Adds a heading.", types: ["impl Into<Inline>"] },
+          { name: "p", text: "Adds a paragraph.", types: ["impl Into<Inline>"] },
+          { name: "ul, ol", text: "Adds a bulleted or numbered list.", types: ["impl IntoIterator<Item = impl Into<ProseItem>>"] },
+          { name: "quote", text: "Adds a quote.", types: ["impl Into<Inline>"] },
+          { name: "pre", text: "Adds lines of code with no title or Copy button.", types: ["impl Into<SharedString>"] },
+          { name: "table", text: "Adds a table.", types: ["ProseTable"] },
+          { name: "image", text: "Adds an image and its alt text.", types: ["impl Into<ImageSource>", "impl Into<SharedString>"] },
+          { name: "rule", text: "Adds a line.", types: [] },
+          { name: "child", text: "Adds any element, such as a CodeBlock.", types: ["impl IntoElement"] },
+        ]
+      },
+      {
+        name: "Inline",
+        note: "Made with Inline::new(), or from a &str or String.",
+        rows: [
+          { name: "text, strong, emphasis, code", text: "Adds words in that style.", types: ["impl Into<SharedString>"] },
+          { name: "link", text: "Adds a link: text and address.", types: ["impl Into<SharedString>", "impl Into<SharedString>"] },
+        ]
+      },
+      {
+        name: "ProseItem",
+        note: "Made with ProseItem::new(inline).",
+        rows: [
+          { name: "ul, ol", text: "Sets a list under the item.", types: ["impl IntoIterator<Item = impl Into<ProseItem>>"] },
+        ]
+      },
+      {
+        name: "ProseTable",
+        note: "Made with ProseTable::new(header).",
+        rows: [
+          { name: "row", text: "Adds a row.", types: ["impl IntoIterator<Item = impl Into<Inline>>"] },
+        ]
+      },
+    ]
+  },
+  Resizable: {
+    api: [
+      {
+        name: "Resizable",
+        note: "Made with Resizable::new(id).",
+        rows: [
+          { name: "panel", text: "Adds a panel, with a handle before it after the first.", types: ["ResizablePanel"] },
+          { def: "true", name: "bordered", text: "Turn it off for a group inside a panel.", types: ["bool"] },
+          { name: "default_sizes", text: "Starting sizes of all panels, in percent.", types: ["impl IntoIterator<Item = f32>"] },
+          { def: "Horizontal", name: "direction", text: "Side by side or stacked.", types: ["ResizableDirection"] },
+          { name: "sizes", text: "Controlled sizes in percent. Pair it with on_layout.", types: ["impl IntoIterator<Item = f32>"] },
+          { def: "5.0", name: "step", text: "Percent one arrow key press moves a handle.", types: ["f32"] },
+          { name: "on_layout", text: "Gets the sizes each time they change.", types: ["Fn(&[f32], &mut Window, &mut App)"] },
+        ]
+      },
+      {
+        name: "ResizablePanel",
+        note: "Made with ResizablePanel::new(). It clips what does not fit.",
+        rows: [
+          { name: "child", text: "Adds content.", types: ["impl IntoElement"] },
+          { name: "default_size", text: "Starting size in percent. Panels without one share what is left.", types: ["f32"] },
+          { name: "label", text: "Names the handle after this panel for screen readers.", types: ["impl Into<SharedString>"] },
+          { def: "100.0", name: "max_size", text: "Largest size in percent.", types: ["f32"] },
+          { def: "10.0", name: "min_size", text: "Smallest size in percent.", types: ["f32"] },
         ]
       },
     ]
@@ -1790,6 +2001,17 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
         rows: [
           { name: "get", text: "Returns the send of a row and a column.", types: ["&str", "&str"] },
           { name: "set", text: "Sets the send of a row and a column.", types: ["impl Into<SharedString>", "impl Into<SharedString>", "SendCell"] },
+        ]
+      },
+    ]
+  },
+  Separator: {
+    api: [
+      {
+        name: "Separator",
+        note: "Made with Separator::new(). Screen readers do not announce it.",
+        rows: [
+          { def: "Horizontal", name: "orientation", text: "Direction of the line.", types: ["Orientation"] },
         ]
       },
     ]
@@ -2117,6 +2339,35 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
           { name: "children", text: "Makes the node a folder, also with none.", types: ["impl IntoIterator<Item = TreeNode>"] },
           { def: "false", name: "disabled", text: "Cannot be selected. The caret and the arrow keys still open and close a disabled folder.", types: ["bool"] },
           { name: "icon", text: "Replaces the icon of its kind.", types: ["IconName"] },
+        ]
+      },
+    ]
+  },
+  Typography: {
+    api: [
+      {
+        name: "Text styles",
+        note: "Set with .text_style(tokens::TEXT_H1) from StyledExt. Muted text uses colors.ink_muted.",
+        rows: [
+          { name: "TEXT_DISPLAY", text: "Very large heading, for sites only.", types: ["TextToken"] },
+          { name: "TEXT_H1, TEXT_H2, TEXT_H3", text: "Headings.", types: ["TextToken"] },
+          { name: "TEXT_BODY_LG", text: "Text on sites and in the App variant.", types: ["TextToken"] },
+          { name: "TEXT_BODY, TEXT_LABEL, TEXT_CAPTION", text: "Body text, labels and small notes.", types: ["TextToken"] },
+          { name: "TEXT_NUMERIC", text: "Mono figures.", types: ["TextToken"] },
+        ]
+      },
+      {
+        name: "Link",
+        note: "Made with Link::new(id, text).",
+        rows: [
+          { name: "href", text: "Address that opens in the browser.", types: ["impl Into<SharedString>"] },
+          { name: "on_click", text: "Runs on click, Enter or Space.", types: ["Fn(&ClickEvent, &mut Window, &mut App)"] },
+        ]
+      },
+      {
+        name: "Code, Kbd, Quote and Shortcut",
+        note: "Made with new(text). Shortcut draws one Kbd per key. A block of code is CodeBlock or Prose::pre.",
+        rows: [
         ]
       },
     ]

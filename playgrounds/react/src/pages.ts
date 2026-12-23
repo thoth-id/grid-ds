@@ -1,11 +1,16 @@
+import accordion from '../docs/Accordion'
 import agenda from '../docs/Agenda'
 import alert from '../docs/Alert'
+import appShell from '../docs/AppShell'
 import avatar from '../docs/Avatar'
 import badge from '../docs/Badge'
 import banner from '../docs/Banner'
 import barChart from '../docs/BarChart'
 import button from '../docs/Button'
 import calendar from '../docs/Calendar'
+import card from '../docs/Card'
+import cardGrid from '../docs/CardGrid'
+import carousel from '../docs/Carousel'
 import channelStrip from '../docs/ChannelStrip'
 import chatComposer from '../docs/ChatComposer'
 import chatMessage from '../docs/ChatMessage'
@@ -54,10 +59,14 @@ import monthView from '../docs/MonthView'
 import notificationBell from '../docs/NotificationBell'
 import notificationCenter from '../docs/NotificationCenter'
 import pad from '../docs/Pad'
+import pageHeader from '../docs/PageHeader'
 import progress from '../docs/Progress'
+import prose from '../docs/Prose'
+import resizable from '../docs/Resizable'
 import scheduleToolbar from '../docs/ScheduleToolbar'
 import segmentedControl from '../docs/SegmentedControl'
 import sendMatrix from '../docs/SendMatrix'
+import separator from '../docs/Separator'
 import skeleton from '../docs/Skeleton'
 import sortable from '../docs/Sortable'
 import sparkline from '../docs/Sparkline'
@@ -73,6 +82,7 @@ import toggleGroup from '../docs/ToggleGroup'
 import toolbar from '../docs/Toolbar'
 import transport from '../docs/Transport'
 import tree from '../docs/Tree'
+import typography from '../docs/Typography'
 import waveform from '../docs/Waveform'
 import weekView from '../docs/WeekView'
 import xyPad from '../docs/XYPad'
@@ -80,14 +90,19 @@ import type { PageDoc } from './page'
 
 /** The components with a full page. The others show their preview and specimen tabs. */
 export const PAGES: Record<string, PageDoc | undefined> = {
+  Accordion: accordion,
   Agenda: agenda,
   Alert: alert,
+  AppShell: appShell,
   Avatar: avatar,
   Badge: badge,
   Banner: banner,
   BarChart: barChart,
   Button: button,
   Calendar: calendar,
+  Card: card,
+  CardGrid: cardGrid,
+  Carousel: carousel,
   ChannelStrip: channelStrip,
   ChatComposer: chatComposer,
   ChatMessage: chatMessage,
@@ -136,10 +151,14 @@ export const PAGES: Record<string, PageDoc | undefined> = {
   NotificationBell: notificationBell,
   NotificationCenter: notificationCenter,
   Pad: pad,
+  PageHeader: pageHeader,
   Progress: progress,
+  Prose: prose,
+  Resizable: resizable,
   ScheduleToolbar: scheduleToolbar,
   SegmentedControl: segmentedControl,
   SendMatrix: sendMatrix,
+  Separator: separator,
   Skeleton: skeleton,
   Sortable: sortable,
   Sparkline: sparkline,
@@ -155,6 +174,7 @@ export const PAGES: Record<string, PageDoc | undefined> = {
   Toolbar: toolbar,
   Transport: transport,
   Tree: tree,
+  Typography: typography,
   Waveform: waveform,
   WeekView: weekView,
   XYPad: xyPad

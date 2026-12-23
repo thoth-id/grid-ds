@@ -2130,6 +2130,33 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
       },
     ]
   },
+  PixPayment: {
+    api: [
+      {
+        name: "PixPayment",
+        note: "Made with PixPayment::new(id, code), where code is a PixPayload or a ready string. The code box cannot take focus.",
+        rows: [
+          { name: "amount", text: "Shows an amount with a ready string. It does not change the code.", types: ["f64"] },
+          { name: "expires_at", text: "Shows a countdown and ends the code at zero.", types: ["Instant"] },
+          { name: "now", text: "Fixes the clock. No timer runs.", types: ["Instant"] },
+          { name: "status", text: "Without it the code waits until the countdown ends.", types: ["PixStatus"] },
+          { def: "192px", name: "size", text: "Size of the QR code.", types: ["impl Into<Pixels>"] },
+          { name: "on_copy", text: "Runs after the code was copied.", types: ["Fn(&str, &mut Window, &mut App)"] },
+          { name: "on_expire", text: "Runs once when the countdown ends.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "on_regenerate", text: "The payer asked for a new code.", types: ["Fn(&mut Window, &mut App)"] },
+        ]
+      },
+      {
+        name: "PixPayload",
+        note: "Made with PixPayload::new(key, name, city). build() returns the code or a PixError.",
+        rows: [
+          { name: "amount", text: "Written into the code and shown.", types: ["f64"] },
+          { name: "description", text: "Text inside the code.", types: ["impl Into<String>"] },
+          { def: "'***'", name: "txid", text: "1 to 25 letters or digits.", types: ["impl Into<String>"] },
+        ]
+      },
+    ]
+  },
   Popover: {
     anatomy: "Popover::new(id)\n    .trigger(trigger)\n    .child(content)",
     api: [
@@ -2201,6 +2228,18 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
         note: "Made with ProseTable::new(header).",
         rows: [
           { name: "row", text: "Adds a row.", types: ["impl IntoIterator<Item = impl Into<Inline>>"] },
+        ]
+      },
+    ]
+  },
+  QrCode: {
+    api: [
+      {
+        name: "QrCode",
+        note: "Made with QrCode::new(id, value), where value has up to 412 bytes.",
+        rows: [
+          { def: "192px", name: "size", text: "Width and height, margin included.", types: ["impl Into<Pixels>"] },
+          { def: "'QR code'", name: "label", text: "Accessible name.", types: ["impl Into<SharedString>"] },
         ]
       },
     ]

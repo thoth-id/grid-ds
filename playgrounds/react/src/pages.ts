@@ -73,9 +73,11 @@ import notificationPrompt from '../docs/NotificationPrompt'
 import pad from '../docs/Pad'
 import pageHeader from '../docs/PageHeader'
 import pagination from '../docs/Pagination'
+import pixPayment from '../docs/PixPayment'
 import popover from '../docs/Popover'
 import progress from '../docs/Progress'
 import prose from '../docs/Prose'
+import qrCode from '../docs/QrCode'
 import resizable from '../docs/Resizable'
 import scheduleToolbar from '../docs/ScheduleToolbar'
 import segmentedControl from '../docs/SegmentedControl'
@@ -184,9 +186,11 @@ export const PAGES: Record<string, PageDoc | undefined> = {
   Pad: pad,
   PageHeader: pageHeader,
   Pagination: pagination,
+  PixPayment: pixPayment,
   Popover: popover,
   Progress: progress,
   Prose: prose,
+  QrCode: qrCode,
   Resizable: resizable,
   ScheduleToolbar: scheduleToolbar,
   SegmentedControl: segmentedControl,

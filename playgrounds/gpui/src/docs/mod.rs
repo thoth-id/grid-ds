@@ -74,9 +74,11 @@ mod notification_center;
 mod pad;
 mod page_header;
 mod pagination;
+mod pix_payment;
 mod popover;
 mod progress;
 mod prose;
+mod qr_code;
 mod resizable;
 mod schedule_rows;
 mod schedule_toolbar;
@@ -277,9 +279,11 @@ pub const DOCS: &[Doc] = &[
     pad::DOC,
     page_header::DOC,
     pagination::DOC,
+    pix_payment::DOC,
     popover::DOC,
     progress::DOC,
     prose::DOC,
+    qr_code::DOC,
     resizable::DOC,
     schedule_toolbar::DOC,
     segmented_control::DOC,

@@ -2821,6 +2821,33 @@ pub const REACT_API: &[ReactApi] = &[
         page: "pagination",
     },
     ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "PixPayment",
+                note: "A missing or invalid field shows an error instead. pixPayload() and pixCrc16() are also exported.",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "pixKey", text: "Pix key of the receiver.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "name", text: "Receiver name, cut at 25 characters.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "city", text: "Receiver city, cut at 15 characters.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "amount", text: "Shown in R$ and written into the code. Leave it out for the payer to type.", types: &["number", "string"] },
+                    ApiRow { default: None, is_required: false, name: "description", text: "Text inside the code. It shares 99 characters with the key.", types: &["string"] },
+                    ApiRow { default: Some("'***'"), is_required: false, name: "txid", text: "1 to 25 letters or digits.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "payload", text: "A ready copy and paste code, instead of the fields.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "expiresAt", text: "Shows a countdown and ends the code at zero.", types: &["Date", "number", "string"] },
+                    ApiRow { default: None, is_required: false, name: "now", text: "Fixes the clock. No timer runs.", types: &["Date", "number", "string"] },
+                    ApiRow { default: None, is_required: false, name: "status", text: "Without it the code waits until the countdown ends.", types: &["'waiting'", "'paid'", "'expired'"] },
+                    ApiRow { default: Some("192"), is_required: false, name: "size", text: "Size of the QR code in px.", types: &["number"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "onCopy", text: "Runs after the code was copied.", types: &["(payload) => void"] },
+                    ApiRow { default: None, is_required: false, name: "onExpire", text: "Runs once when the countdown ends.", types: &["() => void"] },
+                    ApiRow { default: None, is_required: false, name: "onRegenerate", text: "The payer asked for a new code.", types: &["() => void"] },
+                ],
+            },
+        ],
+        page: "pix_payment",
+    },
+    ReactApi {
         anatomy: Some("<Popover>\n  <Popover.Trigger />\n  <Popover.Content />\n</Popover>"),
         api: &[
             ApiPart {
@@ -2886,6 +2913,22 @@ pub const REACT_API: &[ReactApi] = &[
             },
         ],
         page: "prose",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "QrCode",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "value", text: "Text of the code, up to 412 bytes.", types: &["string"] },
+                    ApiRow { default: Some("192"), is_required: false, name: "size", text: "Width and height in px, margin included.", types: &["number"] },
+                    ApiRow { default: Some("'QR code'"), is_required: false, name: "label", text: "Accessible name.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the image.", types: &["string"] },
+                ],
+            },
+        ],
+        page: "qr_code",
     },
     ReactApi {
         anatomy: None,

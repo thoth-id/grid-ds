@@ -509,6 +509,81 @@ window.__tests['input'] = async function () {
   is('otp_locked', [Array.prototype.map.call(lc, (c) => c.value).join(''), lc[2].readOnly], ['12', true])
   is('otp_preview_default', d.querySelector('.gds-otp-cell').value, '4')
 
+  async function otp(props) {
+    const host = mount(win, h(G.Input.OTP, props))
+
+    await wait()
+
+    return Array.from(host.querySelectorAll('.gds-otp-cell'))
+  }
+
+  function stops(list) {
+    return list.map((c) => c.tabIndex)
+  }
+
+  let tc = await otp({
+    length: 6
+  })
+
+  is('otp_tab_empty', stops(tc), [0, -1, -1, -1, -1, -1])
+  tc[0].focus()
+  setVal(win, tc[0], '1')
+  await wait()
+  is('otp_tab_typed', [stops(tc), d.activeElement === tc[1]], [[0, 0, -1, -1, -1, -1], true])
+  setVal(win, tc[0], '123456')
+  await wait()
+  is('otp_tab_pasted', stops(tc), [0, 0, 0, 0, 0, 0])
+  tc = await otp({
+    length: 6,
+    defaultValue: '123'
+  })
+  is('otp_tab_partial', stops(tc), [0, 0, 0, 0, -1, -1])
+  tc[5].focus()
+  await wait()
+  is('otp_later_cell_focus', [tc.indexOf(d.activeElement), stops(tc)], [3, [0, 0, 0, 0, -1, -1]])
+  key(win, tc[3], 'ArrowLeft')
+  await wait()
+  is('otp_arrow_left', tc.indexOf(d.activeElement), 2)
+  key(win, tc[2], 'ArrowRight')
+  await wait()
+  is('otp_arrow_right', tc.indexOf(d.activeElement), 3)
+  key(win, tc[3], 'ArrowRight')
+  await wait()
+  is('otp_arrow_right_at_end', tc.indexOf(d.activeElement), 3)
+  key(win, tc[3], 'Backspace')
+  await wait()
+  const filled = tc.filter((c) => c.value).length
+
+  is('otp_backspace', tc.indexOf(d.activeElement), 2)
+  is('otp_tab_backspace', stops(tc), tc.map((c, i) => (i <= filled ? 0 : -1)))
+  tc = await otp({
+    length: 6,
+    defaultValue: '123456'
+  })
+  is('otp_tab_complete', stops(tc), [0, 0, 0, 0, 0, 0])
+  tc = await otp({
+    length: 4,
+    defaultValue: '12',
+    locked: true
+  })
+  is('otp_tab_locked', stops(tc), [0, 0, 0, -1])
+  tc = await otp({
+    length: 4,
+    defaultValue: '1',
+    nativeProps: {
+      tabIndex: 3
+    }
+  })
+  is('otp_tab_caller', stops(tc), [3, 3, -1, -1])
+  tc = await otp({
+    length: 4,
+    defaultValue: '1',
+    nativeProps: {
+      tabIndex: -1
+    }
+  })
+  is('otp_tab_caller_negative', stops(tc), [-1, -1, -1, -1])
+
   win = frame('InputMask')
   d = win.document
   G = win.Grid

@@ -21,6 +21,8 @@ Changes to Grid that users notice, newest first, following [Keep a Changelog](ht
 - React: `CodeEditor`: the text is 16px in the comfortable density, so iOS does not zoom the page when the field gets focus.
 - React: `Menu`, `Popover`, the pickers and other floating panels are no longer cut off by a scrolling ancestor, such as a `Table` row near the bottom; they follow the trigger on scroll while it is in view.
 - React: `Dialog`: a `width` wider than the screen is capped to it, so the footer buttons stay reachable.
+- React: `Input.OTP`: Tab leaves an incomplete code instead of getting stuck on its first empty cell.
+- React: `Dialog` and `BottomSheet`: Tab stays inside when their first or last control has `tabindex="-1"`.
 - The 0.5.0 upgrade guide: the old `Dialog` `alert` closed with Esc, which `dismissible={false}` blocks too; a confirmation becomes `Confirm`.
 - `grid-gpui`: the lists of `InputSelect`, `InputCombobox` and `InputMultiSelect`, and its tags, no longer cut the bottom of letters such as "g".
 

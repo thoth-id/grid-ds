@@ -80,8 +80,20 @@ export function overlayChain<E extends { defaultPrevented: boolean }>(
 
 function getOverlayFocusables(panel: HTMLElement): HTMLElement[] {
   return Array.from(panel.querySelectorAll<HTMLElement>(OVERLAY_FOCUSABLE)).filter((element) => {
-    return !element.closest('[inert], [hidden]') && element.getClientRects().length > 0
+    // The native selectors also match elements taken out of the tab order.
+    const isSkipped = element.matches('[tabindex^="-"]')
+
+    return !isSkipped && !element.closest('[inert], [hidden]') && element.getClientRects().length > 0
   })
+}
+
+/** Whether `element` starts before `other` in the document, or holds it. */
+function isBefore(element: Element | null, other: Element | null): boolean {
+  if (!element || !other || element === other) {
+    return false
+  }
+
+  return Boolean(element.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING)
 }
 
 export function overlayTrap(event: { shiftKey: boolean; preventDefault(): void }, panel: HTMLElement): void {
@@ -97,12 +109,14 @@ export function overlayTrap(event: { shiftKey: boolean; preventDefault(): void }
 
   const first = focusables[0]
   const last = focusables[focusables.length - 1]
-  const isFirst = active === first
-  const isPanel = active === panel
-  const isLast = active === last
+  // Focus can rest on an element outside the tab stops, such as a clicked one with tabindex="-1".
+  // An open layer inside the panel can hold focus elsewhere in the page, so that one is left alone.
+  const place = active && panel.contains(active) ? active : null
+  const isAtStart = place === first || isBefore(place, first)
+  const isAtEnd = place === last || isBefore(last, place)
 
-  const isBackwardWrap = event.shiftKey && (isFirst || isPanel)
-  const isForwardWrap = !event.shiftKey && isLast
+  const isBackwardWrap = event.shiftKey && isAtStart
+  const isForwardWrap = !event.shiftKey && isAtEnd
 
   if (isBackwardWrap) {
     event.preventDefault()

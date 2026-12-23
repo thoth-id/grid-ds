@@ -227,6 +227,8 @@ function InputOTPField(
       id: isFirst ? id : undefined,
       name: undefined,
       placeholder: undefined,
+      // These cells send focus back to the first empty one, so Tab would never get past them.
+      tabIndex: index > value.length ? -1 : props.nativeProps?.tabIndex,
       value: value.charAt(index),
       onChange,
       onFocus,

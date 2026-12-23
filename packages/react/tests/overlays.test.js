@@ -4039,3 +4039,118 @@ window.__tests['dialogWideOnPhone'] = async function () {
 
   return { box, failed }
 }
+
+window.__tests['dialogSkipsNonStops'] = async function () {
+  const k = overlaysKit(frame('Dialog'))
+  const d = k.d
+  const h = k.h
+  const G = k.G
+  const out = {}
+
+  async function open(children) {
+    const m = k.mount(h(
+      G.Dialog,
+      {
+        defaultOpen: true,
+        dismissible: false,
+        label: 'Stops'
+      },
+      h(G.Dialog.Content, null, ...children)
+    ))
+
+    await k.wait(100)
+
+    return m
+  }
+
+  function field(id) {
+    return h('input', {
+      id: id,
+      'aria-label': id
+    })
+  }
+
+  function tab(from, shift) {
+    from.focus()
+
+    return k.key(from, 'Tab', shift)
+  }
+
+  function wraps(from, shift, to) {
+    const e = tab(from, shift)
+
+    return e.defaultPrevented && d.activeElement === to
+  }
+
+  async function otp(value) {
+    const m = await open([
+      field('otp-first'),
+      h(G.Input.OTP, {
+        length: 4,
+        defaultValue: value
+      })
+    ])
+
+    return {
+      first: d.getElementById('otp-first'),
+      cells: m.host.querySelectorAll('.gds-otp-cell'),
+      unmount: m.unmount
+    }
+  }
+
+  let o = await otp('')
+
+  out.emptyCodeTabWraps = wraps(o.cells[0], false, o.first)
+  out.emptyCodeShiftTabToFirstCell = wraps(o.first, true, o.cells[0])
+  o.unmount()
+
+  o = await otp('1')
+  out.filledCellTabStaysNative = !tab(o.cells[0], false).defaultPrevented
+  out.partialCodeTabWraps = wraps(o.cells[1], false, o.first)
+  out.partialCodeShiftTabToFirstEmpty = wraps(o.first, true, o.cells[1])
+  o.unmount()
+
+  o = await otp('1234')
+  out.completeCodeTabWraps = wraps(o.cells[3], false, o.first)
+  out.completeCodeShiftTabToLastCell = wraps(o.first, true, o.cells[3])
+  o.unmount()
+
+  const controls = [
+    ['button', {}],
+    ['input', {
+      'aria-label': 'skip'
+    }],
+    ['select', {
+      'aria-label': 'skip'
+    }],
+    ['textarea', {
+      'aria-label': 'skip'
+    }],
+    ['a', {
+      href: '#skip'
+    }]
+  ]
+
+  for (const [tag, props] of controls) {
+    const skipped = () => h(tag, {
+      ...props,
+      tabIndex: -1
+    })
+    const m = await open([skipped(), field('stop-a'), field('stop-b'), skipped()])
+    const a = d.getElementById('stop-a')
+    const b = d.getElementById('stop-b')
+
+    out[tag + 'TabSkipped'] = wraps(b, false, a)
+    out[tag + 'ShiftTabSkipped'] = wraps(a, true, b)
+
+    const all = [...a.closest('[role=dialog]').querySelectorAll(tag)].filter((e) => e.tabIndex < 0)
+
+    if (tag === 'button') {
+      out.tabFromPastTheLastStopWraps = wraps(all[all.length - 1], false, a)
+      out.shiftTabFromBeforeTheFirstStopWraps = wraps(all[0], true, b)
+    }
+    m.unmount()
+  }
+
+  return out
+}

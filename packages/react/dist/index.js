@@ -4226,8 +4226,13 @@ function overlayChain(trigger, run) {
 }
 function getOverlayFocusables(panel) {
 	return Array.from(panel.querySelectorAll(OVERLAY_FOCUSABLE)).filter((element) => {
-		return !element.closest("[inert], [hidden]") && element.getClientRects().length > 0;
+		return !element.matches("[tabindex^=\"-\"]") && !element.closest("[inert], [hidden]") && element.getClientRects().length > 0;
 	});
+}
+/** Whether `element` starts before `other` in the document, or holds it. */
+function isBefore(element, other) {
+	if (!element || !other || element === other) return false;
+	return Boolean(element.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING);
 }
 function overlayTrap(event, panel) {
 	const focusables = getOverlayFocusables(panel);
@@ -4239,11 +4244,11 @@ function overlayTrap(event, panel) {
 	}
 	const first = focusables[0];
 	const last = focusables[focusables.length - 1];
-	const isFirst = active === first;
-	const isPanel = active === panel;
-	const isLast = active === last;
-	const isBackwardWrap = event.shiftKey && (isFirst || isPanel);
-	const isForwardWrap = !event.shiftKey && isLast;
+	const place = active && panel.contains(active) ? active : null;
+	const isAtStart = place === first || isBefore(place, first);
+	const isAtEnd = place === last || isBefore(last, place);
+	const isBackwardWrap = event.shiftKey && isAtStart;
+	const isForwardWrap = !event.shiftKey && isAtEnd;
 	if (isBackwardWrap) {
 		event.preventDefault();
 		last.focus();
@@ -13735,6 +13740,7 @@ function InputOTPField(props, ref) {
 		return t("otp.label");
 	}
 	function renderCell(index) {
+		var _props$nativeProps;
 		const isFirst = index === 0;
 		function setCell(element) {
 			cellRefs.current[index] = element;
@@ -13765,6 +13771,7 @@ function InputOTPField(props, ref) {
 			id: isFirst ? id : void 0,
 			name: void 0,
 			placeholder: void 0,
+			tabIndex: index > value.length ? -1 : (_props$nativeProps = props.nativeProps) === null || _props$nativeProps === void 0 ? void 0 : _props$nativeProps.tabIndex,
 			value: value.charAt(index),
 			onChange,
 			onFocus,

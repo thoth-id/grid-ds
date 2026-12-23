@@ -3,7 +3,7 @@ use gpui::{
     prelude::*,
 };
 use gpui_base::Root;
-use grid_gpui::{Appearance, Density, Theme, Toast, dismiss_toast, toast};
+use grid_gpui::{Appearance, Density, Theme, Toast};
 use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -45,7 +45,7 @@ fn a_toast_closes_by_itself_after_five_seconds_and_calls_on_close_once(cx: &mut 
     let cx = start(cx);
     let closed = Rc::new(Cell::new(0));
 
-    cx.update(|_, cx| toast(cx, Toast::new("Saved").on_close(counted(&closed))));
+    cx.update(|_, cx| Toast::show(cx, Toast::new("Saved").on_close(counted(&closed))));
     settle(cx);
     cx.executor().advance_clock(Duration::from_millis(4900));
     settle(cx);
@@ -57,12 +57,12 @@ fn a_toast_closes_by_itself_after_five_seconds_and_calls_on_close_once(cx: &mut 
 }
 
 #[gpui::test]
-fn a_persistent_toast_stays_until_it_is_dismissed(cx: &mut TestAppContext) {
+fn a_persistent_toast_stays_until_it_is_closed(cx: &mut TestAppContext) {
     let cx = start(cx);
     let closed = Rc::new(Cell::new(0));
 
     let id = cx.update(|_, cx| {
-        toast(
+        Toast::show(
             cx,
             Toast::new("Saved").persistent().on_close(counted(&closed)),
         )
@@ -72,8 +72,8 @@ fn a_persistent_toast_stays_until_it_is_dismissed(cx: &mut TestAppContext) {
     assert_eq!(closed.get(), 0);
 
     cx.update(|_, cx| {
-        dismiss_toast(cx, id);
-        dismiss_toast(cx, id);
+        Toast::close(cx, id);
+        Toast::close(cx, id);
     });
     assert_eq!(closed.get(), 1);
 }
@@ -85,7 +85,7 @@ fn a_fourth_toast_pushes_the_oldest_out(cx: &mut TestAppContext) {
 
     cx.update(|_, cx| {
         for title in ["One", "Two", "Three"] {
-            toast(
+            Toast::show(
                 cx,
                 Toast::new(title).persistent().on_close(counted(&closed)),
             );
@@ -93,7 +93,7 @@ fn a_fourth_toast_pushes_the_oldest_out(cx: &mut TestAppContext) {
     });
     assert_eq!(closed.get(), 0);
 
-    cx.update(|_, cx| toast(cx, Toast::new("Four").persistent()));
+    cx.update(|_, cx| Toast::show(cx, Toast::new("Four").persistent()));
     assert_eq!(closed.get(), 1);
 }
 
@@ -101,8 +101,8 @@ fn a_fourth_toast_pushes_the_oldest_out(cx: &mut TestAppContext) {
 fn a_toast_can_be_made_from_a_string(cx: &mut TestAppContext) {
     let cx = start(cx);
 
-    let first = cx.update(|_, cx| toast(cx, "One"));
-    let second = cx.update(|_, cx| toast(cx, "Two"));
+    let first = cx.update(|_, cx| Toast::show(cx, "One"));
+    let second = cx.update(|_, cx| Toast::show(cx, "Two"));
 
     assert_ne!(first, second);
 }

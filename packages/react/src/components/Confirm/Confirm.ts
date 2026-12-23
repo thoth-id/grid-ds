@@ -1,9 +1,11 @@
+import { createQueue } from '../../../../web/src/queue'
 import { Alert } from '../Alert/Alert'
 import { Button } from '../Button/Button'
 import type { ButtonProps } from '../Button/Button'
 import { Dialog, DialogLayer, DialogTrigger } from '../Dialog/Dialog'
 import type { DialogTriggerProps } from '../Dialog/Dialog'
 import { useOpen, useOpenHandle } from '../../shared/hooks'
+import { whenHostMissing } from '../../shared/host'
 import { useT } from '../../shared/i18n'
 import { splitParts } from '../../shared/parts'
 import { React, h, useEffect, useId, useRef, useState } from '../../shared/react'
@@ -29,11 +31,38 @@ export interface ConfirmProps {
 
 export type ConfirmTriggerProps = DialogTriggerProps
 
+/** What `Confirm.ask` takes: the props of `Confirm` that do not open or close it. */
+export type ConfirmAskOptions = Pick<
+  ConfirmProps,
+  'actionLabel' | 'cancelLabel' | 'description' | 'destructive' | 'onAction' | 'title' | 'width'
+>
+
+export interface ConfirmAlertOptions {
+  /** Text of the only button. Defaults to OK. */
+  actionLabel?: string
+  description?: ReactNode
+  title: ReactNode
+  width?: number | string
+}
+
 export interface ConfirmComponent extends ForwardRefExoticComponent<ConfirmProps & RefAttributes<OpenHandle>> {
+  /** Shows a message with one button. It resolves when the person closes it. */
+  alert: (options: ConfirmAlertOptions) => Promise<void>
+  /**
+   * Asks from code, with nothing to render: `true` for the action, `false` for Cancel and Esc. With an async
+   * `onAction` it resolves when that ends. It rejects when no `GridProvider` is mounted.
+   */
+  ask: (options: ConfirmAskOptions) => Promise<boolean>
   Trigger: (props: ConfirmTriggerProps) => ReactElement
 }
 
-function ConfirmField(props: ConfirmProps, ref: ForwardedRef<OpenHandle>): ReactElement {
+interface ConfirmLayerProps extends Omit<ConfirmProps, 'description'> {
+  description?: ReactNode
+  /** Only the action button, for `Confirm.alert`. */
+  isAlert?: boolean
+}
+
+function ConfirmLayerField(props: ConfirmLayerProps, ref: ForwardedRef<OpenHandle>): ReactElement {
   const {
     actionLabel,
     cancelLabel,
@@ -41,6 +70,7 @@ function ConfirmField(props: ConfirmProps, ref: ForwardedRef<OpenHandle>): React
     defaultOpen,
     description,
     destructive,
+    isAlert,
     open,
     title,
     width,
@@ -137,6 +167,14 @@ function ConfirmField(props: ConfirmProps, ref: ForwardedRef<OpenHandle>): React
     id: autoId + 'c',
     onClick: onCancel
   }
+  const actionProps: ButtonProps & { 'data-autofocus'?: boolean } = {
+    'data-autofocus': isAlert,
+    loading: isBusy,
+    tone: destructive ? 'danger' : 'neutral',
+    variant: 'primary',
+    onClick: runAction
+  }
+  const actionText = isAlert ? t('extras.confirm.ok', 'OK') : t('extras.confirm.confirm', 'Confirm')
 
   return h(DialogLayer, {
     open: isOpen,
@@ -150,7 +188,7 @@ function ConfirmField(props: ConfirmProps, ref: ForwardedRef<OpenHandle>): React
       h(Dialog.Title, null, title)
     ),
     h(Dialog.Content, null,
-      h(Dialog.Description, null, description),
+      description && h(Dialog.Description, null, description),
       content,
       error && h(Alert, {
         className: 'gds-confirm-error',
@@ -160,23 +198,108 @@ function ConfirmField(props: ConfirmProps, ref: ForwardedRef<OpenHandle>): React
       )
     ),
     h(Dialog.Footer, null,
-      h(Button, cancelProps, cancelLabel || t('extras.confirm.cancel', 'Cancel')),
-      h(Button, {
-        loading: isBusy,
-        tone: destructive ? 'danger' : 'neutral',
-        variant: 'primary',
-        onClick: runAction
-      },
-        actionLabel || t('extras.confirm.confirm', 'Confirm')
-      )
+      !isAlert && h(Button, cancelProps, cancelLabel || t('extras.confirm.cancel', 'Cancel')),
+      h(Button, actionProps, actionLabel || actionText)
     )
   )
+}
+
+const ConfirmLayer = React.forwardRef<OpenHandle, ConfirmLayerProps>(ConfirmLayerField)
+
+function ConfirmField(props: ConfirmProps, ref: ForwardedRef<OpenHandle>): ReactElement {
+  return h(ConfirmLayer, {
+    ...props,
+    ref
+  })
+}
+
+interface ConfirmRequest {
+  id: number
+  options: ConfirmLayerProps
+  resolve: (isConfirmed: boolean) => void
+}
+
+const requests = createQueue<ConfirmRequest>()
+
+let lastRequestId = 0
+
+function requestConfirm(name: string, options: ConfirmLayerProps): Promise<boolean> {
+  return new Promise((resolve, reject) => {
+    const request: ConfirmRequest = {
+      id: ++lastRequestId,
+      options,
+      resolve
+    }
+
+    requests.add(request)
+    whenHostMissing(() => {
+      requests.remove(request)
+      reject(new Error(`Grid: ${name} needs a mounted GridProvider, which draws the dialog.`))
+    })
+  })
+}
+
+function askConfirm(options: ConfirmAskOptions): Promise<boolean> {
+  return requestConfirm('Confirm.ask', options)
+}
+
+async function alertConfirm(options: ConfirmAlertOptions): Promise<void> {
+  await requestConfirm('Confirm.alert', {
+    ...options,
+    isAlert: true
+  })
+}
+
+/** Draws the calls to `Confirm.ask` and `Confirm.alert`, one at a time. Drawn once by `GridProvider`. */
+function ConfirmHost(): ReactElement | null {
+  const [request] = React.useSyncExternalStore(requests.subscribe, requests.getItems, requests.getItems)
+
+  if (!request) {
+    return null
+  }
+
+  const {
+    id,
+    options,
+    resolve
+  } = request
+
+  function answer(isConfirmed: boolean): void {
+    requests.remove(request)
+    resolve(isConfirmed)
+  }
+
+  function onAction(): void | Promise<unknown> {
+    const result = options.onAction?.()
+
+    if (result) {
+      return result.then(() => {
+        answer(true)
+      })
+    }
+
+    answer(true)
+  }
+
+  function onClose(): void {
+    answer(false)
+  }
+
+  return h(ConfirmLayer, {
+    ...options,
+    key: id,
+    open: true,
+    onAction,
+    onClose
+  })
 }
 
 const ConfirmBase = React.forwardRef<OpenHandle, ConfirmProps>(ConfirmField)
 
 const Confirm: ConfirmComponent = Object.assign(ConfirmBase, {
-  Trigger: DialogTrigger
+  Trigger: DialogTrigger,
+  alert: alertConfirm,
+  ask: askConfirm
 })
 
-export { Confirm, DialogTrigger as ConfirmTrigger }
+export { Confirm, ConfirmHost, DialogTrigger as ConfirmTrigger }

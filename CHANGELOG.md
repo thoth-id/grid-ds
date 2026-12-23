@@ -6,6 +6,8 @@ Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep
 
 ### Breaking
 
+- `toast` and `Toaster` (React) are replaced by `Toast.show` and `Toast.close`, with no alias: `toast(options)` becomes `Toast.show(options)` and `toast.dismiss(id)` becomes `Toast.close(id)`. `GridProvider` draws the toasts, so remove `<Toaster />` and mount `GridProvider` if the app has none. The type `ToastFunction` is now `ToastNamespace`.
+- `grid-gpui` `toast(cx, ..)` and `dismiss_toast(cx, id)` become `Toast::show(cx, ..)` and `Toast::close(cx, id)`, with no alias.
 - `AlertDialog` (React and `grid-gpui`) is renamed `Confirm`, with no alias and the same props: `AlertDialog.Trigger` and `AlertDialogTrigger` become `Confirm.Trigger` and `ConfirmTrigger`, the `AlertDialog*` types `ConfirmProps`, `ConfirmTriggerProps` and `ConfirmComponent`, and the text keys `extras.alertDialog.cancel`, `.confirm` and `.error` become `extras.confirm.*` (`Text::ExtrasConfirm*` in `grid-gpui`). It is still announced as `alertdialog`.
 - `CommandDialog` (React) is merged into `Command`, with no alias. `Command` is now the modal: `<CommandDialog>` becomes `<Command>` with the same props, and a `<Command>` that was always visible in the page needs `inline`, or it shows nothing until it is opened. `CommandDialogProps` is part of `CommandProps`.
 - `grid-gpui` `CommandDialog` is merged into `Command`, with no alias: `CommandDialog::new(id, Command::new(id2).groups(..))` becomes `Command::new(id).groups(..)`, with the same `hotkey`, `trigger`, `handle`, `label` and open state. A `Command` in the page needs `.inline(true)`. `label` now also names the search field of the modal.
@@ -25,6 +27,8 @@ Changes to `@thoth-dev/grid-ds` that users notice, newest first, following [Keep
 
 ### Added
 
+- `Confirm.ask` and `Confirm.alert` (React): `await Confirm.ask({ title, description })` opens a confirmation from any code, with nothing to render, and resolves to `true` or `false`; `Confirm.alert` shows a message with one button. `GridProvider` draws them, one at a time, and without it the promise rejects. New text key `extras.confirm.ok`.
+- `grid-gpui` `Confirm::ask` and `Confirm::alert` take a `ConfirmOptions` and return a future with the answer. Every window with a `gpui_base::Root` draws its own.
 - `TilePicker` (React) joins a `Form` like the other inputs: with a `name` it submits its value (one entry per picked tile), and it takes `required` and `locked`.
 - `HoldButton` `pressedIcon` (React) and `pressed_icon` (`grid-gpui`): an icon that replaces `icon` while the button is pressed.
 - `Anchor` (React and `grid-gpui`): an unstyled floating panel to build your own (a swatch picker, a mention list), with `Anchor.Trigger` and `Anchor.Content` parts (`AnchorTrigger`, `AnchorContent` for Server Components), `side`, `align`, `offset`, `flip` and `mode` (`click` or `hover`). It gives Esc, outside press, focus out and focus return, `aria-expanded` and `aria-controls` on the trigger, `role="group"` on a content with a `label` and no `role`, and the usual `open`, `onOpen`, `onClose` and ref.

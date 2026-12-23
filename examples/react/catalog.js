@@ -328,7 +328,7 @@ window.GRID_GALLERY = [
   {
     gpui: 'full',
     group: 'Feedback',
-    name: 'Toaster',
+    name: 'Toast',
     react: 'full'
   },
   {

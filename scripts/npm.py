@@ -53,7 +53,7 @@ CORE_RULES = [
     'Type is IBM Plex Sans (IBM Plex Mono for codes and figures), sentence case, no all-caps labels. Icons are Material Symbols Sharp names, never emoji.',
     'Densities: set `data-gds-density` on `<html>`. `compact` for Product (dashboards, admin), `comfortable` for App (touch, 44px targets), none for Site (marketing). A density changes size and type scale, never colours or components.',
     'Themes: set `data-gds-theme="light"` or `"dark"` on `<html>`. Use tokens (and Tailwind token classes), never raw hex values.',
-    'Wrap the app in `GridProvider` to set the language: `locale="pt-BR"` with `strings={strings.ptBR}` for Brazilian products. Texts you pass as props or children are yours to translate.',
+    'Wrap the app in `GridProvider`. It draws `Toast.show`, `Confirm.ask` and `Confirm.alert` and sets the language: `locale="pt-BR"` with `strings={strings.ptBR}` for Brazilian products. Texts you pass as props or children are yours to translate.',
     'Use the Brazilian fields (`Input.Mask` with `cpf`, `cnpj` or `cep`, and `Input.Tel`) and `createForm` with `Input` fields for forms instead of hand-built validation.',
     'Before building anything by hand, check components.json: most patterns (tables, sheets, date pickers) already exist, and the Template* docs show how to compose whole pages.',
     "Setup: `import '@thoth-dev/grid-ds/grid.css'` once (fonts, tokens and every component style), then `import { Button } from '@thoth-dev/grid-ds'`. React 18 or newer is a peer dependency.",

@@ -20,11 +20,11 @@ use std::time::Duration;
 const DURATION: Duration = Duration::from_millis(5000);
 const LIMIT: usize = 3;
 
-/// Names a toast for [`dismiss_toast`].
+/// Names a toast for [`Toast::close`].
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct ToastId(u64);
 
-/// A short message that appears in the corner and goes away by itself. Show it with [`toast`].
+/// A short message that appears in the corner and goes away by itself. Show it with [`Toast::show`].
 pub struct Toast {
     title: SharedString,
     action: Option<(SharedString, Rc<dyn Fn(&mut Window, &mut App)>)>,
@@ -67,7 +67,7 @@ impl Toast {
         self
     }
 
-    /// Runs once when it closes, whether the user, the timeout, [`dismiss_toast`] or a newer toast
+    /// Runs once when it closes, whether the user, the timeout, [`Toast::close`] or a newer toast
     /// closed it.
     pub fn on_close(mut self, handler: impl Fn(&mut App) + 'static) -> Self {
         self.on_close = Some(Rc::new(handler));
@@ -83,6 +83,56 @@ impl Toast {
     pub fn tone(mut self, tone: Tone) -> Self {
         self.tone = tone;
         self
+    }
+
+    /// Shows a toast and returns its id. It can be called from anywhere with an `App`, and needs
+    /// [`crate::init`] to have run so the window shows it.
+    pub fn show(cx: &mut App, toast: impl Into<Self>) -> ToastId {
+        let toast = toast.into();
+        let state = cx.default_global::<Toasts>();
+
+        state.next += 1;
+
+        let id = ToastId(state.next);
+        let duration = toast.duration;
+        let timer = duration.map(|duration| {
+            cx.spawn(async move |cx| {
+                cx.background_executor().timer(duration).await;
+                cx.update(|cx| Self::close(cx, id));
+            })
+        });
+        let pushed_out = cx.update_global(|state: &mut Toasts, _| {
+            state.entries.push(Entry {
+                id,
+                toast,
+                _timer: timer,
+            });
+
+            let extra = state.entries.len().saturating_sub(LIMIT);
+
+            state.entries.drain(..extra).collect::<Vec<_>>()
+        });
+
+        for entry in pushed_out {
+            if let Some(on_close) = entry.toast.on_close {
+                on_close(cx);
+            }
+        }
+
+        id
+    }
+
+    /// Closes a toast. It does nothing when the toast is already closed.
+    pub fn close(cx: &mut App, id: ToastId) {
+        let gone = cx.update_global(|state: &mut Toasts, _| {
+            let index = state.entries.iter().position(|entry| entry.id == id)?;
+
+            Some(state.entries.remove(index))
+        });
+
+        if let Some(on_close) = gone.and_then(|entry| entry.toast.on_close) {
+            on_close(cx);
+        }
     }
 }
 
@@ -105,56 +155,6 @@ struct Toasts {
 }
 
 impl Global for Toasts {}
-
-/// Shows a toast and returns its id. It can be called from anywhere with an `App`, and needs
-/// [`crate::init`] to have run so the window shows it.
-pub fn toast(cx: &mut App, toast: impl Into<Toast>) -> ToastId {
-    let toast = toast.into();
-    let state = cx.default_global::<Toasts>();
-
-    state.next += 1;
-
-    let id = ToastId(state.next);
-    let duration = toast.duration;
-    let timer = duration.map(|duration| {
-        cx.spawn(async move |cx| {
-            cx.background_executor().timer(duration).await;
-            cx.update(|cx| dismiss_toast(cx, id));
-        })
-    });
-    let pushed_out = cx.update_global(|state: &mut Toasts, _| {
-        state.entries.push(Entry {
-            id,
-            toast,
-            _timer: timer,
-        });
-
-        let extra = state.entries.len().saturating_sub(LIMIT);
-
-        state.entries.drain(..extra).collect::<Vec<_>>()
-    });
-
-    for entry in pushed_out {
-        if let Some(on_close) = entry.toast.on_close {
-            on_close(cx);
-        }
-    }
-
-    id
-}
-
-/// Closes a toast. It does nothing when the toast is already closed.
-pub fn dismiss_toast(cx: &mut App, id: ToastId) {
-    let gone = cx.update_global(|state: &mut Toasts, _| {
-        let index = state.entries.iter().position(|entry| entry.id == id)?;
-
-        Some(state.entries.remove(index))
-    });
-
-    if let Some(on_close) = gone.and_then(|entry| entry.toast.on_close) {
-        on_close(cx);
-    }
-}
 
 /// The corner of the window where toasts show. [`crate::init`] adds it to every window.
 pub(crate) struct Toaster;
@@ -262,7 +262,7 @@ impl Render for Toaster {
                         .size(Size::Sm)
                         .on_click(move |_, window, cx| {
                             handler(window, cx);
-                            dismiss_toast(cx, id);
+                            Toast::close(cx, id);
                         })
                 }))
                 .child(
@@ -273,7 +273,7 @@ impl Render for Toaster {
                     )
                     .variant(ButtonVariant::Ghost)
                     .size(Size::Sm)
-                    .on_click(move |_, _, cx| dismiss_toast(cx, id)),
+                    .on_click(move |_, _, cx| Toast::close(cx, id)),
                 );
             stack = stack.child(animate(toast, ("toast-enter", id.0), Enter::POP, cx));
         }

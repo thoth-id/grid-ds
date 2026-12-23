@@ -855,12 +855,12 @@
       "doc": "docs/components/Spinner.md"
     },
     {
-      "name": "Toaster",
+      "name": "Toast",
       "group": "Feedback",
       "summary": "Short messages that appear at the bottom right and close on their own after 5 seconds.",
-      "import": "import { Toaster } from '@thoth-dev/grid-ds'",
+      "import": "import { Toast } from '@thoth-dev/grid-ds'",
       "props": [],
-      "doc": "docs/components/Toaster.md"
+      "doc": "docs/components/Toast.md"
     },
     {
       "name": "Calendar",

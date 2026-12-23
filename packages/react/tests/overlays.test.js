@@ -403,17 +403,17 @@ window.__tests['dialogToaster'] = async function () {
   const G = k.G
   const out = {}
   const inertBefore = d.querySelectorAll('[inert]').length
-  const m = k.mount(h('div', null, h(G.Toaster, null), h(
+  const m = k.mount(h('div', null, h(G.GridProvider, null, h(
     G.Dialog,
     {
       defaultOpen: true,
       label: 'Toast'
     },
     h(G.Dialog.Content, null, 'x')
-  )))
+  ))))
 
   await k.wait(100)
-  G.toast({
+  G.Toast.show({
     title: 'Saved',
     duration: 400,
     action: {
@@ -437,14 +437,13 @@ window.__tests['dialogToaster'] = async function () {
       {
         id: 'dt-side'
       },
-      h(
+      h(G.GridProvider, null, h(
         'nav',
         {
           id: 'dt-nav'
         },
         'Nav'
-      ),
-      h(G.Toaster, null)
+      ))
     ),
     h('main', null, h(
       G.Dialog,
@@ -3625,6 +3624,115 @@ window.__tests['triggerParts'] = async function () {
   hover.click()
   out.hoverKeepsOnClick = clicks.hover === 1
 
+  m.unmount()
+
+  return out
+}
+
+window.__tests['confirmAsk'] = async function () {
+  const k = overlaysKit(frame('Dialog'))
+  const d = k.d
+  const h = k.h
+  const G = k.G
+  const out = {}
+  const answers = []
+
+  function box() {
+    return d.querySelector('[role=alertdialog]')
+  }
+
+  function buttons() {
+    return Array.from(box().querySelectorAll('.gds-dialog-foot button'))
+  }
+
+  function title() {
+    return box() && box().querySelector('h2').textContent
+  }
+
+  let orphan = ''
+
+  await G.Confirm.ask({ title: 'Nobody', description: 'No provider.' }).catch((reason) => {
+    orphan = reason.message
+  })
+  out.rejectsWithoutProvider = orphan.includes('GridProvider')
+
+  const m = k.mount(h('div', { id: 'ask-app' },
+    h(G.GridProvider, { strings: G.strings.ptBR },
+      h('button', { id: 'ask-trg', type: 'button' }, 'Delete'),
+      h(G.GridProvider, null, h('p', null, 'Nested'))
+    ),
+    h(G.GridProvider, null, h('p', null, 'Beside'))
+  ))
+
+  await k.wait(100)
+  out.orphanIsGone = !box()
+  out.oneToaster = d.querySelectorAll('#ask-app .gds-toaster').length === 1
+  d.getElementById('ask-trg').focus()
+
+  const first = G.Confirm.ask({ title: 'First?', description: 'Really.' })
+  const second = G.Confirm.ask({ title: 'Second?', description: 'Really.' })
+
+  await k.wait(100)
+  out.oneAtATime = d.querySelectorAll('[role=alertdialog]').length === 1 && title() === 'First?'
+  out.providerLanguage = buttons().map((b) => b.textContent).join() === 'Cancelar,Confirmar'
+  out.focusOnCancel = d.activeElement === buttons()[0]
+  out.pageInert = d.getElementById('ask-trg').inert
+  k.key(box(), 'Escape')
+  answers.push(await first)
+  await k.wait(100)
+  out.nextOneShows = title() === 'Second?'
+  buttons()[1].click()
+  answers.push(await second)
+  await k.wait(100)
+  out.answers = answers.join() === 'false,true'
+  out.closed = !box()
+  out.focusBack = d.activeElement === d.getElementById('ask-trg')
+
+  let finish
+  let isAnswered = false
+  const slow = G.Confirm.ask({
+    title: 'Slow?',
+    description: 'Really.',
+    onAction: () => new Promise((resolve) => {
+      finish = resolve
+    })
+  }).then((answer) => {
+    isAnswered = true
+
+    return answer
+  })
+
+  await k.wait(100)
+  buttons()[1].click()
+  await k.wait(100)
+  out.waitsForTheAction = !!box() && !isAnswered && buttons()[0].disabled
+  finish()
+  out.answersAfterTheAction = await slow
+  await k.wait(100)
+
+  const failing = G.Confirm.ask({
+    title: 'Fails?',
+    description: 'Really.',
+    onAction: () => Promise.reject(new k.w.Error('Server down'))
+  })
+
+  await k.wait(100)
+  buttons()[1].click()
+  await k.wait(100)
+  out.showsTheError = box().querySelector('.gds-confirm-error').textContent.includes('Server down')
+  buttons()[0].click()
+  out.cancelAfterErrorIsNo = await failing === false
+  await k.wait(100)
+
+  const alert = G.Confirm.alert({ title: 'Session expired' })
+
+  await k.wait(100)
+  out.alertHasOneButton = buttons().map((b) => b.textContent).join() === 'OK'
+  out.alertFocusesIt = d.activeElement === buttons()[0]
+  buttons()[0].click()
+  out.alertResolvesToNothing = await alert === undefined
+  await k.wait(100)
+  out.alertClosed = !box()
   m.unmount()
 
   return out

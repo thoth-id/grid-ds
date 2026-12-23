@@ -294,14 +294,14 @@ window.__tests['notify'] = async function () {
   return out
 }
 
-window.__tests['toast-dismiss'] = async function () {
+window.__tests['toast-close'] = async function () {
   function wait(ms) {
     return new Promise((resolve) => {
       setTimeout(resolve, ms || 60)
     })
   }
 
-  const win = frame('Toaster')
+  const win = frame('Toast')
   const doc = win.document
   const G = win.Grid
   const out = {}
@@ -318,7 +318,7 @@ window.__tests['toast-dismiss'] = async function () {
 
   await wait(100)
 
-  const a = G.toast({
+  const a = G.Toast.show({
     title: 'api',
     duration: Infinity,
     onClose() {
@@ -328,16 +328,16 @@ window.__tests['toast-dismiss'] = async function () {
 
   await wait()
   out.returnsId = typeof a === 'number' && titles().indexOf('api') >= 0
-  out.hasDismiss = typeof G.toast.dismiss === 'function'
-  G.toast.dismiss(a)
+  out.hasClose = typeof G.Toast.close === 'function'
+  G.Toast.close(a)
   await wait()
   out.apiClosed = titles().indexOf('api') < 0 && calls.api === 1
-  G.toast.dismiss(a)
-  G.toast.dismiss(99999)
+  G.Toast.close(a)
+  G.Toast.close(99999)
   await wait()
-  out.secondDismissNoop = calls.api === 1
+  out.secondCloseNoop = calls.api === 1
 
-  G.toast({
+  G.Toast.show({
     title: 'timeout',
     duration: 80,
     onClose() {
@@ -347,7 +347,7 @@ window.__tests['toast-dismiss'] = async function () {
   await wait(200)
   out.timeoutClosed = titles().indexOf('timeout') < 0 && calls.timeout === 1
 
-  G.toast({
+  G.Toast.show({
     title: 'user',
     duration: Infinity,
     onClose() {
@@ -362,7 +362,7 @@ window.__tests['toast-dismiss'] = async function () {
   await wait()
   out.userClosed = titles().indexOf('user') < 0 && calls.user === 1
 
-  const first = G.toast({
+  const first = G.Toast.show({
     title: 'first',
     duration: Infinity,
     onClose() {
@@ -370,22 +370,22 @@ window.__tests['toast-dismiss'] = async function () {
     }
   })
 
-  G.toast({
+  G.Toast.show({
     title: 'p2',
     duration: Infinity
   })
-  G.toast({
+  G.Toast.show({
     title: 'p3',
     duration: Infinity
   })
-  G.toast({
+  G.Toast.show({
     title: 'p4',
     duration: Infinity
   })
   await wait()
   out.pushedOut = titles().indexOf('first') < 0 && calls.pushed === 1
   out.maxThree = doc.querySelectorAll('.gds-toast').length === 3
-  G.toast.dismiss(first)
+  G.Toast.close(first)
   await wait()
   out.pushedOnce = calls.pushed === 1
 

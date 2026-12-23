@@ -18,12 +18,18 @@ React 18 or newer and `react-dom` are peer dependencies.
 
 ```tsx
 import '@thoth-dev/grid-ds/grid.css'
-import { Button, Dialog, toast } from '@thoth-dev/grid-ds'
+import { Button, GridProvider, Toast } from '@thoth-dev/grid-ds'
 
 export function Save() {
-  return <Button variant="primary" onClick={() => toast({ title: 'Saved' })}>Save</Button>
+  return <Button variant="primary" onClick={() => Toast.show('Saved')}>Save</Button>
+}
+
+export function App() {
+  return <GridProvider><Save /></GridProvider>
 }
 ```
+
+`GridProvider` goes once at the root. It sets the language and draws `Toast.show()`, `Confirm.ask()` and `Confirm.alert()`.
 
 Fields are `Input` and its variations (`Input.Email`, `Input.Select`, `Input.Date`...), and forms use `createForm`:
 
@@ -261,6 +267,8 @@ Everything that opens and closes follows one contract: uncontrolled with `defaul
 | `Input.Date`, `Input.DateRange`, `Input.Time`, `Input.Color`, `Input.Select`, `Input.MultiSelect`, `Input.Combobox` | only `defaultOpen` | also `open`, `onOpen` and `onClose` (the `ref` stays on the field, with no `open()` handle) |
 | `Banner`, `InstallPrompt`, `NotificationPrompt` | `onDismiss` | `onClose` |
 | `toast()` options | `onDismiss` | `onClose` |
+| `toast(options)`, `toast.dismiss(id)` | a function | `Toast.show(options)`, `Toast.close(id)`; the type `ToastFunction` is `ToastNamespace` |
+| `Toaster` | `<Toaster />` once near the root | removed: `GridProvider` draws the toasts, so mount it if the app has none |
 
 Naming that no longer meant two things:
 

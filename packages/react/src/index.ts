@@ -155,7 +155,7 @@ export { Table, TableEmpty, TableToolbar } from './components/Table/Table'
 export { Tabs } from './components/Tabs/Tabs'
 export { TilePicker } from './components/TilePicker/TilePicker'
 export { Timeline } from './components/Timeline/Timeline'
-export { Toaster, toast } from './components/Toaster/Toaster'
+export { Toast } from './components/Toast/Toast'
 export { Toggle } from './components/Toggle/Toggle'
 export { ToggleGroup } from './components/ToggleGroup/ToggleGroup'
 export { Toolbar } from './components/Toolbar/Toolbar'
@@ -288,7 +288,13 @@ export type {
   CommandProps,
   CommandTriggerProps
 } from './components/Command/Command'
-export type { ConfirmComponent, ConfirmProps, ConfirmTriggerProps } from './components/Confirm/Confirm'
+export type {
+  ConfirmAlertOptions,
+  ConfirmAskOptions,
+  ConfirmComponent,
+  ConfirmProps,
+  ConfirmTriggerProps
+} from './components/Confirm/Confirm'
 export type { DataListItem, DataListProps } from './components/DataList/DataList'
 export type { DayViewProps } from './components/DayView/DayView'
 export type {
@@ -521,7 +527,7 @@ export type {
   TilePickerSingleProps
 } from './components/TilePicker/TilePicker'
 export type { TimelineItem, TimelineProps, TimelineStatus } from './components/Timeline/Timeline'
-export type { ToastFunction, ToastOptions } from './components/Toaster/Toaster'
+export type { ToastNamespace, ToastOptions } from './components/Toast/Toast'
 export type { ToggleProps } from './components/Toggle/Toggle'
 export type { ToggleGroupProps, ToggleItem } from './components/ToggleGroup/ToggleGroup'
 export type { ToolbarProps } from './components/Toolbar/Toolbar'

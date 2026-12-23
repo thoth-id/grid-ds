@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Accordion"},{"name":"ActionSheet"},{"name":"ActionSheetTrigger"},{"name":"Agenda"},{"name":"Alert"},{"name":"AlertActions"},{"name":"AlertContent"},{"name":"AlertTitle"},{"name":"Anchor"},{"name":"AnchorContent"},{"name":"AnchorTrigger"},{"name":"AppBar"},{"name":"AppShell"},{"name":"AppShellActions"},{"name":"AppShellAside"},{"name":"AppShellContent"},{"name":"AppShellFooter"},{"name":"AppShellHeader"},{"name":"AppShellSearch"},{"name":"AppShellTabBar"},{"name":"Avatar"},{"name":"Badge"},{"name":"Banner"},{"name":"BannerActions"},{"name":"BannerContent"},{"name":"BannerTitle"},{"name":"BarChart"},{"name":"BottomSheet"},{"name":"BottomSheetContent"},{"name":"BottomSheetFooter"},{"name":"BottomSheetHeader"},{"name":"BottomSheetTitle"},{"name":"BottomSheetTrigger"},{"name":"Breadcrumb"},{"name":"Button"},{"name":"Calendar"},{"name":"Card"},{"name":"CardActions"},{"name":"CardContent"},{"name":"CardDescription"},{"name":"CardFooter"},{"name":"CardHeader"},{"name":"CardTitle"},{"name":"CardGrid"},{"name":"Carousel"},{"name":"ChannelStrip"},{"name":"ChatComposer"},{"name":"ChatMessage"},{"name":"ChatThread"},{"name":"ChatThreadEmpty"},{"name":"ChatThreadFooter"},{"name":"CodeBlock"},{"name":"CodeEditor"},{"name":"Command"},{"name":"CommandEmpty"},{"name":"CommandTrigger"},{"name":"Confirm"},{"name":"ConfirmTrigger"},{"name":"DataList"},{"name":"DayView"},{"name":"Dialog"},{"name":"DialogContent"},{"name":"DialogDescription"},{"name":"DialogFooter"},{"name":"DialogHeader"},{"name":"DialogTitle"},{"name":"DialogTrigger"},{"name":"DownloadButton"},{"name":"EmptyState"},{"name":"EmptyStateActions"},{"name":"EmptyStateDescription"},{"name":"EmptyStateTitle"},{"name":"Fader"},{"name":"FlowGraph"},{"name":"Form"},{"name":"Group"},{"name":"HoldButton"},{"name":"HoverCard"},{"name":"HoverCardContent"},{"name":"HoverCardTrigger"},{"name":"IconButton"},{"name":"Input"},{"name":"InputCheckbox"},{"name":"InputColor"},{"name":"InputCombobox"},{"name":"InputComboboxEmpty"},{"name":"InputDate"},{"name":"InputDateRange"},{"name":"InputEmail"},{"name":"InputFile"},{"name":"InputMask"},{"name":"InputMultiSelect"},{"name":"InputMultiSelectEmpty"},{"name":"InputNumber"},{"name":"InputOTP"},{"name":"InputPassword"},{"name":"InputPhoto"},{"name":"InputRadio"},{"name":"InputSearch"},{"name":"InputSelect"},{"name":"InputSlider"},{"name":"InputSwitch"},{"name":"InputTel"},{"name":"InputTextArea"},{"name":"InputTime"},{"name":"InputUrl"},{"name":"InstallPrompt"},{"name":"Kanban"},{"name":"KeyboardShortcuts"},{"name":"KeyboardShortcutsTrigger"},{"name":"Knob"},{"name":"LineChart"},{"name":"List"},{"name":"ListActions"},{"name":"ListLeading"},{"name":"ListRow"},{"name":"ListTrailing"},{"name":"LogView"},{"name":"Menu"},{"name":"MenuContent"},{"name":"MenuTrigger"},{"name":"Menubar"},{"name":"Meter"},{"name":"MonthView"},{"name":"NavigationMenu"},{"name":"NotificationBell"},{"name":"NotificationCenter"},{"name":"NotificationPrompt"},{"name":"Pad"},{"name":"PadGrid"},{"name":"PageHeader"},{"name":"PageHeaderActions"},{"name":"PageHeaderDescription"},{"name":"PageHeaderTitle"},{"name":"Pagination"},{"name":"PixPayment"},{"name":"Popover"},{"name":"PopoverContent"},{"name":"PopoverTrigger"},{"name":"Progress"},{"name":"Prose"},{"name":"QrCode"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"ScheduleToolbar"},{"name":"SegmentedControl"},{"name":"SendMatrix"},{"name":"Separator"},{"name":"Sidebar"},{"name":"SidebarFooter"},{"name":"SidebarHeader"},{"name":"Skeleton"},{"name":"Sortable"},{"name":"Sparkline"},{"name":"Spectrum"},{"name":"Spinner"},{"name":"Stat"},{"name":"Stepper"},{"name":"TabBar"},{"name":"Table"},{"name":"TableEmpty"},{"name":"TableToolbar"},{"name":"Tabs"},{"name":"TilePicker"},{"name":"Timeline"},{"name":"Toaster"},{"name":"Toggle"},{"name":"ToggleGroup"},{"name":"Toolbar"},{"name":"Tooltip"},{"name":"Transport"},{"name":"Tree"},{"name":"Waveform"},{"name":"WeekView"},{"name":"XYPad"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Accordion"},{"name":"ActionSheet"},{"name":"ActionSheetTrigger"},{"name":"Agenda"},{"name":"Alert"},{"name":"AlertActions"},{"name":"AlertContent"},{"name":"AlertTitle"},{"name":"Anchor"},{"name":"AnchorContent"},{"name":"AnchorTrigger"},{"name":"AppBar"},{"name":"AppShell"},{"name":"AppShellActions"},{"name":"AppShellAside"},{"name":"AppShellContent"},{"name":"AppShellFooter"},{"name":"AppShellHeader"},{"name":"AppShellSearch"},{"name":"AppShellTabBar"},{"name":"Avatar"},{"name":"Badge"},{"name":"Banner"},{"name":"BannerActions"},{"name":"BannerContent"},{"name":"BannerTitle"},{"name":"BarChart"},{"name":"BottomSheet"},{"name":"BottomSheetContent"},{"name":"BottomSheetFooter"},{"name":"BottomSheetHeader"},{"name":"BottomSheetTitle"},{"name":"BottomSheetTrigger"},{"name":"Breadcrumb"},{"name":"Button"},{"name":"Calendar"},{"name":"Card"},{"name":"CardActions"},{"name":"CardContent"},{"name":"CardDescription"},{"name":"CardFooter"},{"name":"CardHeader"},{"name":"CardTitle"},{"name":"CardGrid"},{"name":"Carousel"},{"name":"ChannelStrip"},{"name":"ChatComposer"},{"name":"ChatMessage"},{"name":"ChatThread"},{"name":"ChatThreadEmpty"},{"name":"ChatThreadFooter"},{"name":"CodeBlock"},{"name":"CodeEditor"},{"name":"Command"},{"name":"CommandEmpty"},{"name":"CommandTrigger"},{"name":"Confirm"},{"name":"ConfirmTrigger"},{"name":"DataList"},{"name":"DayView"},{"name":"Dialog"},{"name":"DialogContent"},{"name":"DialogDescription"},{"name":"DialogFooter"},{"name":"DialogHeader"},{"name":"DialogTitle"},{"name":"DialogTrigger"},{"name":"DownloadButton"},{"name":"EmptyState"},{"name":"EmptyStateActions"},{"name":"EmptyStateDescription"},{"name":"EmptyStateTitle"},{"name":"Fader"},{"name":"FlowGraph"},{"name":"Form"},{"name":"Group"},{"name":"HoldButton"},{"name":"HoverCard"},{"name":"HoverCardContent"},{"name":"HoverCardTrigger"},{"name":"IconButton"},{"name":"Input"},{"name":"InputCheckbox"},{"name":"InputColor"},{"name":"InputCombobox"},{"name":"InputComboboxEmpty"},{"name":"InputDate"},{"name":"InputDateRange"},{"name":"InputEmail"},{"name":"InputFile"},{"name":"InputMask"},{"name":"InputMultiSelect"},{"name":"InputMultiSelectEmpty"},{"name":"InputNumber"},{"name":"InputOTP"},{"name":"InputPassword"},{"name":"InputPhoto"},{"name":"InputRadio"},{"name":"InputSearch"},{"name":"InputSelect"},{"name":"InputSlider"},{"name":"InputSwitch"},{"name":"InputTel"},{"name":"InputTextArea"},{"name":"InputTime"},{"name":"InputUrl"},{"name":"InstallPrompt"},{"name":"Kanban"},{"name":"KeyboardShortcuts"},{"name":"KeyboardShortcutsTrigger"},{"name":"Knob"},{"name":"LineChart"},{"name":"List"},{"name":"ListActions"},{"name":"ListLeading"},{"name":"ListRow"},{"name":"ListTrailing"},{"name":"LogView"},{"name":"Menu"},{"name":"MenuContent"},{"name":"MenuTrigger"},{"name":"Menubar"},{"name":"Meter"},{"name":"MonthView"},{"name":"NavigationMenu"},{"name":"NotificationBell"},{"name":"NotificationCenter"},{"name":"NotificationPrompt"},{"name":"Pad"},{"name":"PadGrid"},{"name":"PageHeader"},{"name":"PageHeaderActions"},{"name":"PageHeaderDescription"},{"name":"PageHeaderTitle"},{"name":"Pagination"},{"name":"PixPayment"},{"name":"Popover"},{"name":"PopoverContent"},{"name":"PopoverTrigger"},{"name":"Progress"},{"name":"Prose"},{"name":"QrCode"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"ScheduleToolbar"},{"name":"SegmentedControl"},{"name":"SendMatrix"},{"name":"Separator"},{"name":"Sidebar"},{"name":"SidebarFooter"},{"name":"SidebarHeader"},{"name":"Skeleton"},{"name":"Sortable"},{"name":"Sparkline"},{"name":"Spectrum"},{"name":"Spinner"},{"name":"Stat"},{"name":"Stepper"},{"name":"TabBar"},{"name":"Table"},{"name":"TableEmpty"},{"name":"TableToolbar"},{"name":"Tabs"},{"name":"TilePicker"},{"name":"Timeline"},{"name":"Toast"},{"name":"Toggle"},{"name":"ToggleGroup"},{"name":"Toolbar"},{"name":"Tooltip"},{"name":"Transport"},{"name":"Tree"},{"name":"Waveform"},{"name":"WeekView"},{"name":"XYPad"}]} */
 (function(react, react_dom) {
 	// \0rolldown/runtime.js
 	var __create = Object.create;
@@ -1170,6 +1170,11 @@
 			"extras.confirm.confirm",
 			"Confirm",
 			"Confirmar"
+		],
+		[
+			"extras.confirm.ok",
+			"OK",
+			"OK"
 		],
 		[
 			"extras.stat.up",
@@ -9676,9 +9681,66 @@
 		Empty: CommandEmpty,
 		Trigger: CommandTrigger
 	});
+	// packages/web/src/queue.ts
+	function createQueue() {
+		const listeners = /* @__PURE__ */ new Set();
+		let items = [];
+		function update(next) {
+			items = next;
+			for (const listener of listeners) listener();
+		}
+		return {
+			add(item) {
+				update([...items, item]);
+			},
+			getItems() {
+				return items;
+			},
+			remove(item) {
+				if (items.includes(item)) update(items.filter((other) => other !== item));
+			},
+			subscribe(listener) {
+				listeners.add(listener);
+				return () => {
+					listeners.delete(listener);
+				};
+			}
+		};
+	}
+	// packages/react/src/shared/host.ts
+	const hosts = [];
+	/** Whether a `GridProvider` above already draws the toasts and confirmations. */
+	const HostCtx = react.createContext(false);
+	function notifyHosts() {
+		hosts.forEach((listener, index) => {
+			listener(index === 0);
+		});
+	}
+	/**
+	* Providers side by side each have a host. Only the first one mounted draws, or everything would show twice.
+	* It starts active, so that a dialog open from the first render finds the toasts and does not make them inert.
+	*/
+	function useActiveHost() {
+		const [isActive, setActive] = useState(true);
+		useIsoLayoutEffect(() => {
+			hosts.push(setActive);
+			notifyHosts();
+			return () => {
+				hosts.splice(hosts.indexOf(setActive), 1);
+				notifyHosts();
+			};
+		}, []);
+		return isActive;
+	}
+	/** Runs `onMissing` when no `GridProvider` is mounted. It waits a tick, for calls made while the app mounts. */
+	function whenHostMissing(onMissing) {
+		setTimeout(() => {
+			if (!hosts.length) onMissing();
+		});
+	}
 	// packages/react/src/components/Confirm/Confirm.ts
-	function ConfirmField(props, ref) {
-		const { actionLabel, cancelLabel, children, defaultOpen, description, destructive, open, title, width, onAction, onClose, onOpen } = props;
+	function ConfirmLayerField(props, ref) {
+		const { actionLabel, cancelLabel, children, defaultOpen, description, destructive, isAlert, open, title, width, onAction, onClose, onOpen } = props;
 		const t = useT();
 		const autoId = useId();
 		const [isOpen, setOpenRaw] = useOpen({
@@ -9743,24 +9805,91 @@
 			id: autoId + "c",
 			onClick: onCancel
 		};
+		const actionProps = {
+			"data-autofocus": isAlert,
+			loading: isBusy,
+			tone: destructive ? "danger" : "neutral",
+			variant: "primary",
+			onClick: runAction
+		};
+		const actionText = isAlert ? t("extras.confirm.ok", "OK") : t("extras.confirm.confirm", "Confirm");
 		return h(DialogLayer, {
 			open: isOpen,
 			role: "alertdialog",
 			width,
 			onClose: onCancel,
 			onOpen: onOpenRequest
-		}, ...triggers, h(Dialog.Header, null, h(Dialog.Title, null, title)), h(Dialog.Content, null, h(Dialog.Description, null, description), content, error && h(AlertExport, {
+		}, ...triggers, h(Dialog.Header, null, h(Dialog.Title, null, title)), h(Dialog.Content, null, description && h(Dialog.Description, null, description), content, error && h(AlertExport, {
 			className: "gds-confirm-error",
 			tone: "danger"
-		}, h(AlertExport.Content, null, error))), h(Dialog.Footer, null, h(Button, cancelProps, cancelLabel || t("extras.confirm.cancel", "Cancel")), h(Button, {
-			loading: isBusy,
-			tone: destructive ? "danger" : "neutral",
-			variant: "primary",
-			onClick: runAction
-		}, actionLabel || t("extras.confirm.confirm", "Confirm"))));
+		}, h(AlertExport.Content, null, error))), h(Dialog.Footer, null, !isAlert && h(Button, cancelProps, cancelLabel || t("extras.confirm.cancel", "Cancel")), h(Button, actionProps, actionLabel || actionText)));
+	}
+	const ConfirmLayer = react.forwardRef(ConfirmLayerField);
+	function ConfirmField(props, ref) {
+		return h(ConfirmLayer, {
+			...props,
+			ref
+		});
+	}
+	const requests = createQueue();
+	let lastRequestId = 0;
+	function requestConfirm(name, options) {
+		return new Promise((resolve, reject) => {
+			const request = {
+				id: ++lastRequestId,
+				options,
+				resolve
+			};
+			requests.add(request);
+			whenHostMissing(() => {
+				requests.remove(request);
+				reject(/* @__PURE__ */ new Error(`Grid: ${name} needs a mounted GridProvider, which draws the dialog.`));
+			});
+		});
+	}
+	function askConfirm(options) {
+		return requestConfirm("Confirm.ask", options);
+	}
+	async function alertConfirm(options) {
+		await requestConfirm("Confirm.alert", {
+			...options,
+			isAlert: true
+		});
+	}
+	/** Draws the calls to `Confirm.ask` and `Confirm.alert`, one at a time. Drawn once by `GridProvider`. */
+	function ConfirmHost() {
+		const [request] = react.useSyncExternalStore(requests.subscribe, requests.getItems, requests.getItems);
+		if (!request) return null;
+		const { id, options, resolve } = request;
+		function answer(isConfirmed) {
+			requests.remove(request);
+			resolve(isConfirmed);
+		}
+		function onAction() {
+			var _options$onAction;
+			const result = (_options$onAction = options.onAction) === null || _options$onAction === void 0 ? void 0 : _options$onAction.call(options);
+			if (result) return result.then(() => {
+				answer(true);
+			});
+			answer(true);
+		}
+		function onClose() {
+			answer(false);
+		}
+		return h(ConfirmLayer, {
+			...options,
+			key: id,
+			open: true,
+			onAction,
+			onClose
+		});
 	}
 	const ConfirmBase = react.forwardRef(ConfirmField);
-	const Confirm = Object.assign(ConfirmBase, { Trigger: DialogTrigger });
+	const Confirm = Object.assign(ConfirmBase, {
+		Trigger: DialogTrigger,
+		alert: alertConfirm,
+		ask: askConfirm
+	});
 	// packages/react/src/components/DataList/DataList.ts
 	function renderDataListItem(item, index) {
 		const { label, value } = item;
@@ -10598,12 +10727,111 @@
 		Scope: FormScope,
 		List: FormList
 	});
+	// packages/web/src/toast.ts
+	const TOAST_DURATION = 5e3;
+	const toasts = {
+		id: 0,
+		items: [],
+		subs: []
+	};
+	function emitToasts() {
+		for (const subscriber of toasts.subs) subscriber();
+	}
+	function subscribeToasts(listener) {
+		toasts.subs.push(listener);
+		return () => {
+			toasts.subs = toasts.subs.filter((subscriber) => subscriber !== listener);
+		};
+	}
+	function closeToast(id) {
+		var _gone$0$onClose, _gone$;
+		const gone = toasts.items.filter((item) => item.id === id);
+		if (!gone.length) return;
+		toasts.items = toasts.items.filter((item) => item.id !== id);
+		emitToasts();
+		(_gone$0$onClose = (_gone$ = gone[0]).onClose) === null || _gone$0$onClose === void 0 || _gone$0$onClose.call(_gone$);
+	}
+	function toast(options) {
+		const id = ++toasts.id;
+		const item = {
+			duration: TOAST_DURATION,
+			id,
+			tone: "neutral",
+			...typeof options === "string" ? { title: options } : options
+		};
+		const all = toasts.items.concat(item);
+		toasts.items = all.slice(-3);
+		emitToasts();
+		for (const old of all.slice(0, -3)) {
+			var _old$onClose;
+			(_old$onClose = old.onClose) === null || _old$onClose === void 0 || _old$onClose.call(old);
+		}
+		if (item.duration !== 1e400) setTimeout(() => {
+			closeToast(id);
+		}, item.duration);
+		return id;
+	}
+	// packages/react/src/components/Toast/Toast.ts
+	function showToast(options) {
+		whenHostMissing(() => {
+			warnOnce("Toast:host", "Toast.show needs a mounted GridProvider, which draws the toasts.");
+		});
+		return toast(options);
+	}
+	function getToasts() {
+		return toasts.items;
+	}
+	const Toast = {
+		close: closeToast,
+		show: showToast
+	};
+	/** Drawn once by `GridProvider`. */
+	function Toaster() {
+		const t = useT();
+		const items = react.useSyncExternalStore(subscribeToasts, getToasts, getToasts);
+		function renderToast(item) {
+			const tone = item.tone;
+			const description = item.description;
+			const title = item.title;
+			const { action } = item;
+			function onActionClick() {
+				action === null || action === void 0 || action.onClick();
+				closeToast(item.id);
+			}
+			function onCloseClick() {
+				closeToast(item.id);
+			}
+			return h("div", {
+				key: item.id,
+				className: cx("gds-toast", "gds-toast--" + tone),
+				role: tone === "danger" ? "alert" : "status"
+			}, tone !== "neutral" && h(Icon, { name: ALERT_ICON[tone] }), h("div", { className: "gds-toast-body" }, h("strong", { className: "gds-toast-title" }, title), description && h("div", { className: "gds-toast-desc" }, description)), action && h(Button, {
+				size: "sm",
+				onClick: onActionClick
+			}, action.label), h("button", {
+				"aria-label": t("toast.dismiss"),
+				className: "gds-btn gds-btn--ghost gds-btn--sm gds-btn--icon",
+				type: "button",
+				onClick: onCloseClick
+			}, h(Icon, { name: "close" })));
+		}
+		return h("div", {
+			"aria-label": t("toast.region"),
+			className: "gds-toaster",
+			role: "region"
+		}, items.map(renderToast));
+	}
 	// packages/react/src/shared/brazil.ts
 	const MasksCtx = react.createContext(null);
 	// packages/react/src/components/GridProvider/GridProvider.ts
+	function FeedbackHost() {
+		if (!useActiveHost()) return null;
+		return h(react.Fragment, null, h(ConfirmHost), h(Toaster));
+	}
 	function GridProvider(props) {
 		const { children, locale, masks, shortcuts, strings } = props;
 		const parentMasks = react.useContext(MasksCtx);
+		const hasOuterHost = react.useContext(HostCtx);
 		const parentShortcuts = react.useContext(ShortcutsCtx);
 		const stringsValue = react.useMemo(() => {
 			return {
@@ -10625,7 +10853,7 @@
 			};
 			return parentShortcuts;
 		}, [shortcuts, parentShortcuts]);
-		return h(MasksCtx.Provider, { value: masksValue }, h(StringsCtx.Provider, { value: stringsValue }, h(ShortcutsCtx.Provider, { value: shortcutsValue }, children)));
+		return h(MasksCtx.Provider, { value: masksValue }, h(StringsCtx.Provider, { value: stringsValue }, h(ShortcutsCtx.Provider, { value: shortcutsValue }, h(HostCtx.Provider, { value: true }, children), !hasOuterHost && h(FeedbackHost))));
 	}
 	// packages/react/src/components/HoldButton/HoldButton.ts
 	function isHoldActionKey(event) {
@@ -19714,91 +19942,6 @@
 			onClick: onToggle
 		}, isExpanded ? t("extras.timeline.showLess", "Show less") : t("extras.timeline.showMore", "Show more")));
 	}
-	// packages/web/src/toast.ts
-	const TOAST_DURATION = 5e3;
-	const toasts = {
-		id: 0,
-		items: [],
-		subs: []
-	};
-	function emitToasts() {
-		for (const subscriber of toasts.subs) subscriber(toasts.items.slice());
-	}
-	function dismissToast(id) {
-		var _gone$0$onClose, _gone$;
-		const gone = toasts.items.filter((item) => item.id === id);
-		if (!gone.length) return;
-		toasts.items = toasts.items.filter((item) => item.id !== id);
-		emitToasts();
-		(_gone$0$onClose = (_gone$ = gone[0]).onClose) === null || _gone$0$onClose === void 0 || _gone$0$onClose.call(_gone$);
-	}
-	function toast$1(options) {
-		const id = ++toasts.id;
-		const item = {
-			duration: TOAST_DURATION,
-			id,
-			tone: "neutral",
-			...typeof options === "string" ? { title: options } : options
-		};
-		const all = toasts.items.concat(item);
-		toasts.items = all.slice(-3);
-		emitToasts();
-		for (const old of all.slice(0, -3)) {
-			var _old$onClose;
-			(_old$onClose = old.onClose) === null || _old$onClose === void 0 || _old$onClose.call(old);
-		}
-		if (item.duration !== 1e400) setTimeout(() => {
-			dismissToast(id);
-		}, item.duration);
-		return id;
-	}
-	// packages/react/src/components/Toaster/Toaster.ts
-	function showToastOptions(options) {
-		return toast$1(options);
-	}
-	/** Shows a toast and returns its id. `toast.dismiss(id)` closes it; it does nothing when it is already closed. */
-	const toast = Object.assign(showToastOptions, { dismiss: dismissToast });
-	function Toaster() {
-		const t = useT();
-		const [items, setItems] = useState(toasts.items);
-		useEffect(() => {
-			toasts.subs.push(setItems);
-			return () => {
-				toasts.subs = toasts.subs.filter((sub) => sub !== setItems);
-			};
-		}, []);
-		function renderToast(item) {
-			const tone = item.tone;
-			const description = item.description;
-			const title = item.title;
-			const { action } = item;
-			function onActionClick() {
-				action === null || action === void 0 || action.onClick();
-				dismissToast(item.id);
-			}
-			function onDismissClick() {
-				dismissToast(item.id);
-			}
-			return h("div", {
-				key: item.id,
-				className: cx("gds-toast", "gds-toast--" + tone),
-				role: tone === "danger" ? "alert" : "status"
-			}, tone !== "neutral" && h(Icon, { name: ALERT_ICON[tone] }), h("div", { className: "gds-toast-body" }, h("strong", { className: "gds-toast-title" }, title), description && h("div", { className: "gds-toast-desc" }, description)), action && h(Button, {
-				size: "sm",
-				onClick: onActionClick
-			}, action.label), h("button", {
-				"aria-label": t("toast.dismiss"),
-				className: "gds-btn gds-btn--ghost gds-btn--sm gds-btn--icon",
-				type: "button",
-				onClick: onDismissClick
-			}, h(Icon, { name: "close" })));
-		}
-		return h("div", {
-			"aria-label": t("toast.region"),
-			className: "gds-toaster",
-			role: "region"
-		}, items.map(renderToast));
-	}
 	// packages/react/src/components/Toolbar/Toolbar.ts
 	const TOOLBAR_CONTROLS = [
 		"button:not(:disabled):not([role=\"menuitem\"])",
@@ -20866,7 +21009,7 @@
 		Tabs: () => Tabs,
 		TilePicker: () => TilePicker,
 		Timeline: () => Timeline,
-		Toaster: () => Toaster,
+		Toast: () => Toast,
 		Toggle: () => Toggle,
 		ToggleGroup: () => ToggleGroup,
 		Toolbar: () => Toolbar,
@@ -20897,7 +21040,6 @@
 		pixPayload: () => pixPayload,
 		pwa: () => pwa,
 		strings: () => gridStrings,
-		toast: () => toast,
 		useField: () => useField,
 		useForm: () => useForm,
 		useShortcuts: () => useShortcuts

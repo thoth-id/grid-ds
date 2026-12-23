@@ -1,11 +1,13 @@
-import { dismissToast, toast as showToast, toasts } from '../../../../web/src/toast'
+import { closeToast, subscribeToasts, toast, toasts } from '../../../../web/src/toast'
 import type { ToastItem, ToastOptions as CoreToastOptions } from '../../../../web/src/toast'
 import { cx } from '../../../../web/src/utils'
 import { Button } from '../Button/Button'
+import { warnOnce } from '../../shared/dev'
 import { ALERT_ICON } from '../../shared/feedback'
+import { whenHostMissing } from '../../shared/host'
 import { useT } from '../../shared/i18n'
 import { Icon } from '../../shared/icon'
-import { h, useEffect, useState } from '../../shared/react'
+import { React, h } from '../../shared/react'
 import type { Tone } from '../../shared/types'
 import type { ReactElement, ReactNode } from 'react'
 
@@ -15,29 +17,34 @@ export interface ToastOptions extends Omit<ToastNodeOptions, 'tone'> {
   tone?: Tone
 }
 
-export interface ToastFunction {
-  (options: string | ToastOptions): number
-  dismiss(id: number): void
+export interface ToastNamespace {
+  /** Closes a toast from code. It does nothing when the toast is already closed. */
+  close: (id: number) => void
+  /** Shows a toast and returns its id. */
+  show: (options: string | ToastOptions) => number
 }
 
-function showToastOptions(options: string | ToastOptions): number {
-  return showToast(options)
+function showToast(options: string | ToastOptions): number {
+  whenHostMissing(() => {
+    warnOnce('Toast:host', 'Toast.show needs a mounted GridProvider, which draws the toasts.')
+  })
+
+  return toast(options)
 }
 
-/** Shows a toast and returns its id. `toast.dismiss(id)` closes it; it does nothing when it is already closed. */
-const toast: ToastFunction = Object.assign(showToastOptions, { dismiss: dismissToast })
+function getToasts(): ToastItem[] {
+  return toasts.items
+}
 
+const Toast: ToastNamespace = {
+  close: closeToast,
+  show: showToast
+}
+
+/** Drawn once by `GridProvider`. */
 function Toaster(): ReactElement {
   const t = useT()
-  const [items, setItems] = useState<ToastItem[]>(toasts.items)
-
-  useEffect(() => {
-    toasts.subs.push(setItems)
-
-    return () => {
-      toasts.subs = toasts.subs.filter((sub) => sub !== setItems)
-    }
-  }, [])
+  const items = React.useSyncExternalStore(subscribeToasts, getToasts, getToasts)
 
   function renderToast(item: ToastItem): ReactElement {
     const tone = item.tone as Tone
@@ -49,11 +56,11 @@ function Toaster(): ReactElement {
 
     function onActionClick(): void {
       action?.onClick()
-      dismissToast(item.id)
+      closeToast(item.id)
     }
 
-    function onDismissClick(): void {
-      dismissToast(item.id)
+    function onCloseClick(): void {
+      closeToast(item.id)
     }
 
     return h('div', {
@@ -76,7 +83,7 @@ function Toaster(): ReactElement {
         'aria-label': t('toast.dismiss'),
         className: 'gds-btn gds-btn--ghost gds-btn--sm gds-btn--icon',
         type: 'button',
-        onClick: onDismissClick
+        onClick: onCloseClick
       },
         h(Icon, { name: 'close' })
       )
@@ -92,4 +99,4 @@ function Toaster(): ReactElement {
   )
 }
 
-export { Toaster, toast }
+export { Toast, Toaster }

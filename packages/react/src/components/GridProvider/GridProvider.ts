@@ -1,7 +1,10 @@
 import type { GridStrings } from '../../../../web/src/i18n'
 import type { MaskDefinition } from '../../../../web/src/masks'
 import type { ShortcutCatalog } from '../../../../web/src/shortcuts'
+import { ConfirmHost } from '../Confirm/Confirm'
+import { Toaster } from '../Toast/Toast'
 import { MasksCtx } from '../../shared/brazil'
+import { HostCtx, useActiveHost } from '../../shared/host'
 import { StringsCtx } from '../../shared/i18n'
 import { React, h } from '../../shared/react'
 import { ShortcutsCtx } from '../../shared/shortcuts'
@@ -31,6 +34,19 @@ export interface GridProviderProps {
   strings?: Partial<GridStrings>
 }
 
+function FeedbackHost(): ReactElement | null {
+  const isActive = useActiveHost()
+
+  if (!isActive) {
+    return null
+  }
+
+  return h(React.Fragment, null,
+    h(ConfirmHost),
+    h(Toaster)
+  )
+}
+
 function GridProvider(props: GridProviderProps): ReactElement {
   const {
     children,
@@ -40,6 +56,7 @@ function GridProvider(props: GridProviderProps): ReactElement {
     strings
   } = props
   const parentMasks = React.useContext(MasksCtx)
+  const hasOuterHost = React.useContext(HostCtx)
   const parentShortcuts = React.useContext(ShortcutsCtx)
   const stringsValue = React.useMemo(() => {
     return {
@@ -72,7 +89,8 @@ function GridProvider(props: GridProviderProps): ReactElement {
   return h(MasksCtx.Provider, { value: masksValue },
     h(StringsCtx.Provider, { value: stringsValue },
       h(ShortcutsCtx.Provider, { value: shortcutsValue },
-        children
+        h(HostCtx.Provider, { value: true }, children),
+        !hasOuterHost && h(FeedbackHost)
       )
     )
   )

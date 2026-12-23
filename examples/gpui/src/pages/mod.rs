@@ -128,7 +128,7 @@ pages! {
     toggle 520.0 70.0,
     toggle_group 520.0 120.0,
     toolbar 720.0 200.0,
-    toaster 900.0 200.0,
+    toast 900.0 200.0,
     tooltip 520.0 140.0,
     tree 700.0 420.0,
     stat 900.0 420.0,

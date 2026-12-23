@@ -25,7 +25,7 @@ use gpui::{App, AppContext, Context, Entity, IntoElement, Render, Window, Window
 use gpui_base::Root;
 use grid_gpui::{
     ActiveTheme, Appearance, Button, ButtonVariant, Density, IconName, Input, InputState, StyledExt,
-    Theme, Toast, toast, tokens,
+    Theme, Toast, tokens,
 };
 
 struct Billing {
@@ -54,7 +54,7 @@ impl Render for Billing {
                     .on_click(move |_, _, cx| {
                         let saved = format!("Saved {}", name.read(cx).value());
 
-                        toast(cx, Toast::new(saved));
+                        Toast::show(cx, Toast::new(saved));
                     }),
             )
     }
@@ -74,7 +74,7 @@ fn main() {
 }
 ```
 
-- `grid_gpui::init` runs once, before the first window. The root view of each window must be a `gpui_base::Root`: it draws toasts and dialogs and moves focus with Tab.
+- `grid_gpui::init` runs once, before the first window. The root view of each window must be a `gpui_base::Root`: it draws toasts and dialogs, also the ones of `Toast::show`, `Confirm::ask` and `Confirm::alert`, and moves focus with Tab.
 - The app owns the values: pass `.value(...)` or `.checked(...)` and change them in the `on_..._change` callback. Text fields keep their text in an `InputState` that the app creates. Forms use `FormState`.
 - Change the theme or density while running with `Theme::new(...).apply(cx)`. `Appearance::from(window.appearance())` follows the system.
 - The built-in texts are in English. `Strings::new(Language::PtBr).apply(cx)` changes them to Portuguese, and `.with(Text::..., "...")` replaces one.

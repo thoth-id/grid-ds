@@ -1,50 +1,86 @@
-use super::{row, still};
-use gpui::{AnyView, App, Div, Window, prelude::*};
-use grid_gpui::{ActionResult, ActionTone, Confirm, Button, ButtonVariant};
+use super::row;
+use gpui::{AnyView, App, AppContext, Context, IntoElement, Render, Window, prelude::*};
+use grid_gpui::{ActionResult, ActionTone, Button, ButtonVariant, Confirm, ConfirmOptions};
 use std::time::Duration;
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
-    still(render, cx)
+    cx.new(|_| Page { answer: "" }).into()
 }
 
-fn render(_window: &mut Window, _cx: &mut App) -> Div {
-    row()
-        .child(
-            Confirm::new(
-                "delete",
-                "Delete the project Q4 report?",
-                "This removes the project and its 12 files for good. You cannot undo this.",
+struct Page {
+    answer: &'static str,
+}
+
+impl Page {
+    fn ask(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let options = ConfirmOptions::new("Archive the project Q4 report?", "You can restore it later.")
+            .action_label("Archive");
+        let answer = Confirm::ask(options, window, cx);
+
+        cx.spawn(async move |page, cx| {
+            let confirmed = answer.await;
+
+            page.update(cx, |page, cx| {
+                page.answer = if confirmed { "Archived" } else { "Kept" };
+                cx.notify();
+            })
+            .ok();
+        })
+        .detach();
+    }
+}
+
+impl Render for Page {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        row()
+            .child(
+                Confirm::new(
+                    "delete",
+                    "Delete the project Q4 report?",
+                    "This removes the project and its 12 files for good. You cannot undo this.",
+                )
+                .default_open(true)
+                .destructive(true)
+                .action_label("Delete project")
+                .cancel_label("Cancel")
+                .trigger(
+                    Button::new("open-delete", "Delete project")
+                        .variant(ButtonVariant::Primary)
+                        .tone(ActionTone::Danger),
+                )
+                .on_action(|_, cx| {
+                    ActionResult::Wait(cx.spawn(async move |cx| {
+                        cx.background_executor().timer(Duration::from_millis(500)).await;
+                        Ok(())
+                    }))
+                }),
             )
-            .default_open(true)
-            .destructive(true)
-            .action_label("Delete project")
-            .cancel_label("Cancel")
-            .trigger(
-                Button::new("open-delete", "Delete project")
-                    .variant(ButtonVariant::Primary)
-                    .tone(ActionTone::Danger),
+            .child(
+                Confirm::new(
+                    "fail",
+                    "Delete the project 2027 budget?",
+                    "The project will be removed from the account of Ana Lima.",
+                )
+                .destructive(true)
+                .action_label("Delete project")
+                .trigger(Button::new("open-fail", "Delete with failure"))
+                .on_action(|_, cx| {
+                    ActionResult::Wait(cx.spawn(async move |cx| {
+                        cx.background_executor().timer(Duration::from_millis(400)).await;
+                        Err("Could not delete the project. The server did not respond.".into())
+                    }))
+                }),
             )
-            .on_action(|_, cx| {
-                ActionResult::Wait(cx.spawn(async move |cx| {
-                    cx.background_executor().timer(Duration::from_millis(500)).await;
-                    Ok(())
-                }))
-            }),
-        )
-        .child(
-            Confirm::new(
-                "fail",
-                "Delete the project 2027 budget?",
-                "The project will be removed from the account of Ana Lima.",
-            )
-            .destructive(true)
-            .action_label("Delete project")
-            .trigger(Button::new("open-fail", "Delete with failure"))
-            .on_action(|_, cx| {
-                ActionResult::Wait(cx.spawn(async move |cx| {
-                    cx.background_executor().timer(Duration::from_millis(400)).await;
-                    Err("Could not delete the project. The server did not respond.".into())
-                }))
-            }),
-        )
+            .child(Button::new("ask", "Ask from code").on_click(cx.listener(|page, _, window, cx| page.ask(window, cx))))
+            .child(Button::new("alert", "Alert from code").on_click(|_, window, cx| {
+                let closed = Confirm::alert(
+                    ConfirmOptions::new("Session expired", "Sign in again to go on."),
+                    window,
+                    cx,
+                );
+
+                cx.spawn(async move |_| closed.await).detach();
+            }))
+            .child(self.answer)
+    }
 }

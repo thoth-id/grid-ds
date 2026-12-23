@@ -14,4 +14,4 @@ An in-app notification center: a bell with a count that opens a panel of notific
 - Text: `notify.title`, `.bell.unread`, `.unread`, `.markAll`, `.filter.label`, `.filter.all`, `.filter.unread`, `.today`, `.yesterday`, `.markRead`, `.markUnread`, `.unreadItem`, `.empty.title`, `.empty.desc`, `.emptyUnread.title`, `.emptyUnread.desc`, `.loadMore`, `.loading`, `.new` (the plural ones have `.one`).
 
 Do: keep titles to one line and bodies to two.
-Don't: use it for transient results of an action; that is `toast()`.
+Don't: use it for transient results of an action; that is `Toast.show()`.

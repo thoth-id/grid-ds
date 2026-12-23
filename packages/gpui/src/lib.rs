@@ -18,7 +18,7 @@ mod theme;
 pub mod tokens;
 
 pub use crate::core::shortcuts::ShortcutIssue;
-pub use components::confirm::{ActionResult, Confirm};
+pub use components::confirm::{ActionResult, Confirm, ConfirmOptions};
 pub use components::{ActionTone, Size, Tone};
 pub use density::Density;
 pub use icon_name::IconName;
@@ -170,7 +170,7 @@ pub use components::table::{
 pub use components::tabs::{TabItem, Tabs};
 pub use components::tile_picker::{TileItem, TilePicker};
 pub use components::timeline::{Timeline, TimelineItem, TimelineStatus};
-pub use components::toaster::{Toast, ToastId, dismiss_toast, toast};
+pub use components::toast::{Toast, ToastId};
 pub use components::toggle::Toggle;
 pub use components::toggle_group::{ToggleGroup, ToggleGroupItem};
 pub use components::toolbar::Toolbar;
@@ -195,7 +195,8 @@ pub fn init(theme: Theme, cx: &mut App) -> Result<()> {
     cx.default_global::<Strings>();
     shortcuts::track_keys(cx);
     theme.apply(cx);
-    gpui_base::Root::register_plugin(cx, components::toaster::Toaster::build);
+    gpui_base::Root::register_plugin(cx, components::confirm::ConfirmHost::build);
+    gpui_base::Root::register_plugin(cx, components::toast::Toaster::build);
 
     Ok(())
 }

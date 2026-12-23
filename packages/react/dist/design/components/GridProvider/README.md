@@ -1,6 +1,6 @@
 # GridProvider
 
-Translates every built-in text (labels, placeholders, screen reader announcements) and sets the default locale for dates, numbers and charts. Without it Grid speaks English.
+Translates every built-in text (labels, placeholders, screen reader announcements) and sets the default locale for dates, numbers and charts. Without it Grid speaks English. It also draws the toasts of `Toast.show` and the dialogs of `Confirm.ask` and `Confirm.alert`, which need it mounted.
 
 ```js
 h(Grid.GridProvider, { locale: 'pt-BR', strings: Grid.strings.ptBR }, app)
@@ -13,6 +13,7 @@ h(Grid.GridProvider, { locale: 'pt-BR', strings: Grid.strings.ptBR }, app)
 - Texts with values use `{name}` placeholders, for example `'{n} selected'`. Keys ending in `.one` are used when `n` is 1. `Grid.fmt(template, vars)` fills them in your own code.
 - `masks`: masks of your app for `Input.Mask`, built with `defineMasks` and listed in the IDE through `interface Register { masks: typeof masks }` (see the `Input.Mask` README). A nested provider adds to the masks of its parent.
 - `shortcuts`: the shortcuts of your app for `useShortcuts`, built with `defineShortcuts` and listed in the IDE through `interface Register { shortcuts: typeof shortcuts }` (see `KeyboardShortcuts`). A nested provider adds to the shortcuts of its parent.
+- With more than one provider on the page only one draws them: the outermost, and of providers side by side the first one mounted.
 - Wrap the app once, at the root. Texts you pass as children or props (button captions, table headings) stay yours to translate.
 
 Do: set `locale` and `strings` together so the words and the date formats agree.

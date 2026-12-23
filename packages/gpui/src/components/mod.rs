@@ -113,7 +113,7 @@ pub mod table;
 pub mod tabs;
 pub mod tile_picker;
 pub mod timeline;
-pub mod toaster;
+pub mod toast;
 pub mod toggle;
 pub mod toggle_group;
 pub mod toolbar;

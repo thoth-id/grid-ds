@@ -299,6 +299,7 @@ export const STRINGS = [
   ['extras.confirm.error', 'Something went wrong. Try again.', 'Algo deu errado. Tente novamente.'],
   ['extras.confirm.cancel', 'Cancel', 'Cancelar'],
   ['extras.confirm.confirm', 'Confirm', 'Confirmar'],
+  ['extras.confirm.ok', 'OK', 'OK'],
   ['extras.stat.up', 'Up', 'Subiu'],
   ['extras.stat.down', 'Down', 'Caiu'],
   ['extras.stat.flat', 'No change', 'Sem variação'],

@@ -10,3 +10,5 @@ Short messages that appear at the bottom right and close on their own after 5 se
 
 Do: confirm actions that happen out of view and offer Undo.
 Don't: put errors that need a decision here; use `Alert` or `Confirm`.
+
+On a phone width (800px or less, or a narrow `AppShell`) the toasts show above a `TabBar` or `ChatComposer` at the bottom of the screen.

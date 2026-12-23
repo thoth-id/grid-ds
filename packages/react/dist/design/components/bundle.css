@@ -1663,6 +1663,7 @@ button.gds-step-in{transition:none}
 .gds-tl-more{margin-top:var(--gds-space-2);margin-left:calc(16px + var(--gds-space-3) - var(--gds-px))}
 /* packages/react/src/components/Toast/Toast.css */
 .gds-toaster{position:fixed;right:0;bottom:0;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:var(--gds-space-2);padding:var(--gds-space-4);padding-right:max(var(--gds-space-4),env(safe-area-inset-right,0px));padding-bottom:max(var(--gds-space-4),env(safe-area-inset-bottom,0px));pointer-events:none}
+.gds-toaster.is-raised{padding-bottom:var(--gds-space-4)}
 .gds-toast{display:flex;align-items:flex-start;gap:var(--gds-space-3);box-sizing:border-box;width:min(360px,calc(100vw - 32px));padding:var(--gds-space-3) var(--gds-space-3) var(--gds-space-3) var(--gds-space-4);border:1px solid var(--gds-line-strong);background:var(--gds-bg);color:var(--gds-ink);box-shadow:var(--gds-shadow-pop);font-size:var(--gds-fs);line-height:var(--gds-lh);pointer-events:auto;animation:gds-in var(--gds-fast) var(--gds-ease)}
 .gds-toast>.gds-icon{margin-top:calc((var(--gds-tb,28px) - 16px) / 2)}
 .gds-toast--info>.gds-icon{color:var(--gds-info)}

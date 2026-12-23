@@ -17,6 +17,7 @@ Changes to Grid that users notice, newest first, following [Keep a Changelog](ht
 ### Fixed
 
 - React: `ChatComposer`: an empty field is one line, a long placeholder ends in an ellipsis instead of wrapping, and the height follows a change of width.
+- React: `Toast`: on a phone width the toasts show above the `TabBar` and the `ChatComposer` instead of covering them.
 
 ## 0.5.0 (2026-12-23, `v0.5.0`)
 

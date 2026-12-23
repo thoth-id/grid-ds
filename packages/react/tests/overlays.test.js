@@ -3737,3 +3737,121 @@ window.__tests['confirmAsk'] = async function () {
 
   return out
 }
+
+window.__tests['toastClearance'] = async function () {
+  const out = {}
+  const failed = []
+
+  function wait(ms) {
+    return new Promise((resolve) => {
+      setTimeout(resolve, ms || 120)
+    })
+  }
+
+  function is(name, got, want) {
+    out[name] = got
+
+    if (JSON.stringify(got) !== JSON.stringify(want)) {
+      failed.push(name + ': got ' + JSON.stringify(got) + ', want ' + JSON.stringify(want))
+    }
+  }
+
+  try {
+    const win = frame('Toast')
+    const { React, ReactDOM, Grid: G } = win
+    const h = React.createElement
+    const host = win.document.createElement('div')
+
+    const frameStyle = win.frameElement.style.cssText
+
+    win.frameElement.style.width = '390px'
+    win.document.body.appendChild(host)
+
+    const root = ReactDOM.createRoot(host)
+
+    // Toasts of earlier tests would already be watching with the native observer.
+    win.document.querySelectorAll('.gds-toast button[aria-label]').forEach((button) => button.click())
+    await wait(400)
+
+    // Headless sends no size changes to a frame this far down, so the test reports them itself.
+    const Native = win.ResizeObserver
+    const observers = []
+
+    win.ResizeObserver = class {
+      constructor(callback) {
+        this.callback = callback
+        this.elements = new Set()
+        observers.push(this)
+      }
+
+      observe(element) {
+        this.elements.add(element)
+      }
+
+      unobserve(element) {
+        this.elements.delete(element)
+      }
+
+      disconnect() {
+        this.elements.clear()
+      }
+    }
+
+    root.render(h(React.Fragment, null,
+      h(G.ChatComposer, { onSend: () => undefined }),
+      h(G.TabBar, { items: [{ value: 'a', label: 'Home', icon: 'home' }], value: 'a' })
+    ))
+    await wait()
+
+    const composer = win.document.querySelector('.gds-chat-composer')
+
+    composer.style.position = 'fixed'
+    composer.style.left = composer.style.right = '0'
+    composer.style.bottom = win.document.querySelector('.gds-mob-tabbar').offsetHeight + 'px'
+    G.Toast.show({ title: 'Saved', duration: Infinity })
+    await wait(400)
+
+    const toasts = win.document.querySelectorAll('.gds-toast')
+
+    is('aboveComposer', toasts[toasts.length - 1].getBoundingClientRect().bottom <= composer.getBoundingClientRect().top, true)
+    const lowest = () => {
+      const all = win.document.querySelectorAll('.gds-toast')
+
+      return all[all.length - 1].getBoundingClientRect().bottom
+    }
+
+    composer.style.height = '100px'
+    observers.filter((observer) => observer.elements.has(composer)).forEach((observer) => observer.callback())
+    await wait(400)
+    is('followsAGrowingComposer', lowest() <= composer.getBoundingClientRect().top, true)
+
+    // A bar that mounts while the toast shows.
+    root.render(null)
+    await wait(400)
+
+    const raised = () => win.document.querySelector('.gds-toaster').style.bottom
+
+    is('noBarsNoClearance', raised(), '')
+    root.render(h(G.TabBar, { items: [{ value: 'a', label: 'Home', icon: 'home' }], value: 'a' }))
+    await wait(400)
+    is('seesANewTabBar', lowest() <= win.document.querySelector('.gds-mob-tabbar').getBoundingClientRect().top, true)
+    win.frameElement.style.width = '1000px'
+    win.dispatchEvent(new win.Event('resize'))
+    await wait()
+    is('wideStaysAtTheBottom', win.document.querySelector('.gds-toaster').style.bottom, '')
+    Array.from(win.document.querySelectorAll('.gds-toast button[aria-label]')).forEach((button) => button.click())
+    await wait(400)
+    const bar = win.document.querySelector('.gds-mob-tabbar')
+
+    is('watchersAfterClose', observers.filter((observer) => observer.elements.has(bar)).length, 0)
+    win.ResizeObserver = Native
+    root.unmount()
+    win.frameElement.style.cssText = frameStyle
+  } catch (error) {
+    failed.push(String(error && error.stack))
+  }
+
+  out.failed = failed
+
+  return out
+}

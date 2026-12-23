@@ -13,6 +13,10 @@
   pointer-events: none;
 }
 
+.gds-toaster.is-raised {
+  padding-bottom: var(--gds-space-4);
+}
+
 .gds-toast {
   display: flex;
   align-items: flex-start;

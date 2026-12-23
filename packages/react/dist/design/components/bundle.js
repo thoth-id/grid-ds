@@ -11022,6 +11022,9 @@
 		return id;
 	}
 	// packages/react/src/components/Toast/Toast.ts
+	const TOAST_PHONE_WIDTH = 800;
+	const TOAST_BAR_GAP = 48;
+	const TOAST_BARS = ".gds-mob-tabbar, .gds-chat-composer";
 	function showToast(options) {
 		whenHostMissing(() => {
 			warnOnce("Toast:host", "Toast.show needs a mounted GridProvider, which draws the toasts.");
@@ -11035,10 +11038,66 @@
 		close: closeToast,
 		show: showToast
 	};
+	/**
+	* How much of the bottom of a phone screen the tab bar and the chat composer take, so toasts do not
+	* cover their buttons. 0 on a wider window.
+	*/
+	function getToastClearance(doc) {
+		const view = doc.defaultView;
+		if (!view || view.innerWidth > TOAST_PHONE_WIDTH && !doc.querySelector(".gds-shell.is-narrow")) return 0;
+		const bars = Array.from(doc.querySelectorAll(TOAST_BARS)).map((element) => element.getBoundingClientRect()).filter((rect) => rect.height > 0).sort((first, second) => second.bottom - first.bottom);
+		let clearance = 0;
+		for (const rect of bars) {
+			const edge = view.innerHeight - clearance;
+			if (rect.top < edge && rect.bottom >= edge - TOAST_BAR_GAP) clearance = view.innerHeight - rect.top;
+		}
+		return clearance;
+	}
+	function watchToastClearance(view, onChange) {
+		const doc = view.document;
+		const observer = typeof view.ResizeObserver === "undefined" ? null : new view.ResizeObserver(measure);
+		const mutations = new view.MutationObserver(measure);
+		const observed = /* @__PURE__ */ new WeakSet();
+		function measure() {
+			doc.querySelectorAll(TOAST_BARS).forEach((bar) => {
+				if (!observed.has(bar)) {
+					observed.add(bar);
+					observer === null || observer === void 0 || observer.observe(bar);
+				}
+			});
+			onChange(getToastClearance(doc));
+		}
+		measure();
+		mutations.observe(doc.body, {
+			childList: true,
+			subtree: true
+		});
+		view.addEventListener("resize", measure, { passive: true });
+		view.addEventListener("scroll", measure, {
+			capture: true,
+			passive: true
+		});
+		return () => {
+			observer === null || observer === void 0 || observer.disconnect();
+			mutations.disconnect();
+			view.removeEventListener("resize", measure);
+			view.removeEventListener("scroll", measure, { capture: true });
+		};
+	}
 	/** Drawn once by `GridProvider`. */
 	function Toaster() {
 		const t = useT();
 		const items = react.useSyncExternalStore(subscribeToasts, getToasts, getToasts);
+		const regionRef = react.useRef(null);
+		const [clearance, setClearance] = react.useState(0);
+		const hasItems = items.length > 0;
+		useIsoLayoutEffect(() => {
+			var _regionRef$current;
+			const doc = (_regionRef$current = regionRef.current) === null || _regionRef$current === void 0 ? void 0 : _regionRef$current.ownerDocument;
+			const view = doc === null || doc === void 0 ? void 0 : doc.defaultView;
+			if (!doc || !view || !hasItems) return;
+			return watchToastClearance(view, setClearance);
+		}, [hasItems]);
 		function renderToast(item) {
 			const tone = item.tone;
 			const description = item.description;
@@ -11067,8 +11126,10 @@
 		}
 		return h("div", {
 			"aria-label": t("toast.region"),
-			className: "gds-toaster",
-			role: "region"
+			className: cx("gds-toaster", clearance > 0 && "is-raised"),
+			ref: regionRef,
+			role: "region",
+			style: clearance > 0 ? { bottom: clearance } : void 0
 		}, items.map(renderToast));
 	}
 	// packages/react/src/shared/brazil.ts

@@ -243,7 +243,7 @@ Your service worker reads that JSON in its `push` handler and shows the notifica
 | `DropdownMenu` | `label`, `icon`, `variant`, `tone`, `size`, `items` | `<Menu><Menu.Trigger><Button /></Menu.Trigger><Menu.Content items={items} /></Menu>` (`MenuTrigger`, `MenuContent`); the button's props go on the trigger element |
 | `ContextMenu` | `<ContextMenu items>` around the area, `defaultPosition` | `<div {...menuContextProps(ref)}>` on any element and `<Menu ref={ref}><Menu.Content items={items} /></Menu>`; `ref.current.open({ x, y, returnTo })` opens it at a point |
 | `Sheet` | `<Sheet side>` (default `right`) | `<Dialog side="right">` (or `left`, `bottom`), with the same parts (`Dialog.Trigger`, `Dialog.Header`...) |
-| `Dialog` | `alert` | `dismissible={false}` blocks Esc, outside press and the close button; for a confirmation use `Confirm` |
+| `Dialog` | `alert` (announced as `alertdialog`, closed with Esc, ignored outside presses, no close button) | no equivalent: a `Dialog` is always `role="dialog"`. A confirmation becomes `Confirm`, which behaves like that; otherwise `dismissible={false}`, which also blocks Esc |
 | `AlertDialog` | the name | `Confirm`, with the same props (`ConfirmTrigger`, `ConfirmProps`...); its text keys are `extras.confirm.cancel`, `.confirm` and `.error` |
 | `CommandDialog` | the name | `Command`, with the same props; it also takes `Command.Trigger` (`CommandTrigger`) |
 | `Command` | always visible in the page | `<Command inline>`; without `inline` it is a modal |

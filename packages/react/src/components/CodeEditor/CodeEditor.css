@@ -62,7 +62,7 @@
   border-right: 1px solid var(--gds-line);
   background: var(--gds-bg);
   color: var(--gds-ink-subtle);
-  font: 400 calc(var(--gds-fs) - 1px)/var(--gds-lh) var(--gds-font-mono);
+  font: 400 var(--gds-code-fs)/var(--gds-lh) var(--gds-font-mono);
   text-align: right;
   -webkit-user-select: none;
   user-select: none;
@@ -131,7 +131,7 @@
   padding: var(--gds-space-3) var(--gds-space-4);
   border: 0;
   border-radius: var(--gds-radius-none);
-  font: 400 calc(var(--gds-fs) - 1px)/var(--gds-lh) var(--gds-font-mono);
+  font: 400 var(--gds-code-fs)/var(--gds-lh) var(--gds-font-mono);
   tab-size: var(--gds-ce-tab);
   white-space: pre;
 }

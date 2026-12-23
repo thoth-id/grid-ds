@@ -4,6 +4,7 @@
 :root {
   --gds-h: var(--gds-control-md);
   --gds-fs: 14px;
+  --gds-code-fs: 13px;
   --gds-lh: 20px;
   --gds-px: 12px;
   --gds-cell: 36px;
@@ -17,12 +18,15 @@
 [data-gds-density=compact] {
   --gds-h: var(--gds-control-sm);
   --gds-fs: 13px;
+  --gds-code-fs: 12px;
   --gds-px: 10px;
 }
 
 [data-gds-density=comfortable] {
   --gds-h: var(--gds-control-lg);
   --gds-fs: 16px;
+  /* The code field is typed in: under 16px iOS zooms the page on focus. */
+  --gds-code-fs: 16px;
   --gds-lh: 24px;
   --gds-px: 14px;
   --gds-dl-py: var(--gds-space-3);

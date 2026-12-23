@@ -553,3 +553,37 @@ window.__tests['code_editor'] = async function () {
 
   return out
 }
+
+window.__tests['code_editor_text_size'] = async function () {
+  const win = frame('CodeEditor')
+  const root = win.document.documentElement
+  const before = root.getAttribute('data-gds-density')
+  const failed = []
+
+  root.setAttribute('data-gds-density', 'comfortable')
+
+  const editor = win.document.querySelector('.gds-ce:has(.gds-ce-pre)')
+  const parts = ['.gds-ce-input', '.gds-ce-pre', '.gds-ce-gutter'].map((selector) => {
+    const element = editor.querySelector(selector)
+
+    if (!element) {
+      return 'missing ' + selector
+    }
+
+    const style = win.getComputedStyle(element)
+
+    return style.fontSize + '/' + style.lineHeight
+  })
+
+  if (parts.some((part) => part !== '16px/24px')) {
+    failed.push('parts: ' + parts.join(', '))
+  }
+
+  if (before === null) {
+    root.removeAttribute('data-gds-density')
+  } else {
+    root.setAttribute('data-gds-density', before)
+  }
+
+  return { parts, failed }
+}

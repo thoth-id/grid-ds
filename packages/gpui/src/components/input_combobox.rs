@@ -2,7 +2,7 @@ use super::icon::Icon;
 use super::input::{
     InputEvent, InputState, Options, Variation, input_affixes, input_options, text_field,
 };
-use super::input_select::InputOption;
+use super::input_select::{InputOption, OptionRender, option_renders, ordered};
 use super::open::{Layer, OpenProps, open_api};
 use super::picker::{
     ListItem, ListView, PickHandler, anchorage, empty_row, list, list_scroll, panel_box,
@@ -14,8 +14,8 @@ use crate::strings::ActiveStrings;
 use crate::text::Text;
 use crate::theme::ActiveTheme;
 use gpui::{
-    AnyElement, App, AppContext, Context, ElementId, Entity, IntoElement, MouseButton, RenderOnce,
-    SharedString, Subscription, Window, div, prelude::*,
+    AnyElement, App, AppContext, Context, ElementId, Entity, IntoElement, MouseButton, RenderOnce, Role,
+    SharedString, Subscription, Window, div, prelude::*, px,
 };
 use std::rc::Rc;
 
@@ -29,6 +29,8 @@ struct Model {
     has_value: bool,
     label: SharedString,
     layer: Option<Layer>,
+    /// The box stays empty while the chosen value is drawn by `render_value`.
+    masked: bool,
     on_change: Option<ChangeHandler>,
     seen: Option<Option<SharedString>>,
     _subscription: Subscription,
@@ -53,6 +55,7 @@ impl Model {
             has_value: false,
             label: SharedString::default(),
             layer: None,
+            masked: false,
             on_change: None,
             seen: None,
             _subscription: subscription,
@@ -101,8 +104,12 @@ impl Model {
             return;
         }
 
-        self.label = option.label.clone();
-        self.write(option.label.clone(), window, cx);
+        self.label = if self.masked {
+            SharedString::default()
+        } else {
+            option.label.clone()
+        };
+        self.write(self.label.clone(), window, cx);
 
         if let Some(layer) = self.layer.clone() {
             layer.set(false, window, cx);
@@ -146,6 +153,16 @@ impl Model {
             }
             "escape" if is_open => layer.set(false, window, cx),
             "escape" => self.write(SharedString::default(), window, cx),
+            "backspace"
+                if self.masked && self.has_value && self.input.read(cx).value().is_empty() =>
+            {
+                self.has_value = false;
+                self.seen = Some(None);
+                self.report(None, window, cx);
+                cx.notify();
+
+                return false;
+            }
             _ => return false,
         }
 
@@ -168,6 +185,8 @@ pub struct InputCombobox {
     on_value_change: Option<ChangeHandler>,
     open: OpenProps,
     pub(crate) options: Options,
+    render_option: Option<OptionRender>,
+    render_value: Option<OptionRender>,
     value: Option<SharedString>,
 }
 
@@ -181,6 +200,8 @@ impl InputCombobox {
             on_value_change: None,
             open: OpenProps::default(),
             options: Options::default(),
+            render_option: None,
+            render_value: None,
             value: None,
         }
     }
@@ -215,25 +236,29 @@ impl InputCombobox {
     input_options!();
     input_affixes!();
     open_api!(open);
+    option_renders!();
 }
 
 impl RenderOnce for InputCombobox {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let layer = self.open.bind(&self.id, window, cx);
         let model = window.use_keyed_state((self.id.clone(), "model"), cx, Model::new);
+        let items = ordered(self.items);
         let selected = self
             .value
             .as_ref()
-            .and_then(|value| self.items.iter().position(|item| item.value == *value));
-        let label = selected.map_or_else(SharedString::default, |index| {
-            self.items[index].label.clone()
-        });
+            .and_then(|value| items.iter().position(|item| item.value == *value));
+        let masked = self.render_value.is_some();
+        let label = selected
+            .filter(|_| !masked)
+            .map_or_else(SharedString::default, |index| items[index].label.clone());
         let first = model.read(cx).seen.is_none();
 
         model.update(cx, |model, cx| {
             model.layer = Some(layer.clone());
             model.on_change = self.on_value_change.clone();
             model.has_value = self.value.is_some();
+            model.masked = masked;
             model.label = label.clone();
 
             if model.seen.as_ref() == Some(&self.value) {
@@ -255,16 +280,16 @@ impl RenderOnce for InputCombobox {
         let input = model.read(cx).input.clone();
         let frozen = self.options.disabled || self.options.locked;
         let query = input.read(cx).value();
-        let selected_query = selected.is_some_and(|index| self.items[index].label == query);
+        let selected_query = selected.is_some_and(|index| items[index].label == query);
         let shown: Rc<Vec<usize>> = Rc::new(
-            self.items
+            items
                 .iter()
                 .enumerate()
-                .filter(|(_, item)| selected_query || search::matches(&item.label, &query))
+                .filter(|(_, item)| selected_query || item.matches(&query))
                 .map(|(index, _)| index)
                 .collect(),
         );
-        let items = Rc::new(self.items);
+        let items = Rc::new(items);
         let anchorage = anchorage(&self.id, window, cx);
         let panel = (layer.is_open(cx) && !frozen).then(|| {
             let active = model.read(cx).active.min(shown.len().saturating_sub(1));
@@ -283,11 +308,10 @@ impl RenderOnce for InputCombobox {
                         let is_selected = selected == Some(index);
 
                         ListItem {
-                            disabled: item.disabled,
-                            label: item.label.clone(),
                             mark: search::find(&item.label, &query),
                             selected: is_selected,
                             trailing: is_selected.then_some(IconName::Check),
+                            ..ListItem::option(item, self.render_option.clone())
                         }
                     })
                     .collect();
@@ -331,20 +355,50 @@ impl RenderOnce for InputCombobox {
         });
 
         let colors = cx.theme().colors.clone();
-        let inner = div()
-            .text_color(colors.ink_muted)
-            .child(Icon::new(IconName::Search))
-            .into_any_element();
+        let chosen = selected.map(|index| &items[index]);
+        let lead = chosen
+            .filter(|item| !masked && item.label == query)
+            .and_then(|item| item.icon.as_ref())
+            .map_or_else(
+                || Icon::new(IconName::Search).into_any_element(),
+                |icon| icon.render(px(16.0), cx),
+            );
+        let mut inner = vec![
+            div()
+                .text_color(colors.ink_muted)
+                .child(lead)
+                .into_any_element(),
+        ];
+
+        if let (Some(render), Some(item), true) = (&self.render_value, chosen, query.is_empty()) {
+            // The label names what is drawn, for screen readers: the box itself holds no text.
+            inner.push(
+                div()
+                    .id((self.id.clone(), "value"))
+                    .role(Role::Label)
+                    .aria_label(item.label.clone())
+                    .flex_none()
+                    .whitespace_nowrap()
+                    .child(render(item, cx))
+                    .into_any_element(),
+            );
+        }
         let surround = {
             let (layer, id, anchorage) = (layer.clone(), self.id.clone(), anchorage.clone());
 
             move |row: AnyElement| popup_under(&id, row, &anchorage, &layer, panel)
         };
         let mut variation = Variation {
-            inner: vec![inner],
+            inner,
             surround: Some(Box::new(surround)),
             ..Variation::default()
         };
+
+        let mut options = self.options;
+
+        if masked && selected.is_some() {
+            options.placeholder = None;
+        }
 
         if !frozen {
             let (keys, press) = (model.clone(), layer.clone());
@@ -373,6 +427,6 @@ impl RenderOnce for InputCombobox {
             }));
         }
 
-        text_field(self.id, &input, self.options, variation, window, cx)
+        text_field(self.id, &input, options, variation, window, cx)
     }
 }

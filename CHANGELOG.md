@@ -12,6 +12,7 @@ Changes to Grid that users notice, newest first, following [Keep a Changelog](ht
 - `Sidebar`, `TabBar`, `Breadcrumb`, `List` and `AppShell` sections: `icon` also takes your own node, and breadcrumb items have an `icon`.
 - `Sidebar` and `AppShell`: an icon-only rail with `collapsed`, `defaultCollapsed`, `onCollapsedChange` and `showCollapseToggle`. New text keys `sidebar.collapse` and `sidebar.expand`.
 - `Tooltip`: `side="right"`.
+- `grid-gpui`: the same picker options (`InputOption` with `group`, `description`, `keywords` and `icon`), `render_option` and `render_value`, `IconSource` for your own icon element, `icon` in `BreadcrumbItem`, the collapsed `Sidebar` and `AppShell` rail and `TooltipSide::Right`. Router links are React only.
 
 ## 0.5.0 (2026-12-23, `v0.5.0`)
 

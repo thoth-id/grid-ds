@@ -3,7 +3,7 @@ use gpui::{
     TestAppContext, VisualTestContext, Window, div, point, prelude::*, px,
 };
 use grid_gpui::{
-    Appearance, Density, IconName, Sidebar, SidebarFooter, SidebarHeader, SidebarItem,
+    Appearance, Density, IconName, IconSource, Sidebar, SidebarFooter, SidebarHeader, SidebarItem,
     SidebarSection, Theme,
 };
 
@@ -169,4 +169,52 @@ fn the_list_scrolls_to_show_the_active_item(cx: &mut TestAppContext) {
     settle(cx);
     settle(cx);
     assert!(clicked_at(&view, 20.0, cx) <= 3);
+}
+
+struct Rail {
+    changes: Vec<bool>,
+}
+
+impl Render for Rail {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let view = cx.entity();
+
+        div().h(px(300.0)).child(
+            Sidebar::new("sidebar")
+                .show_collapse_toggle(true)
+                .section(SidebarSection::new().item(
+                    SidebarItem::new("home", "Home").icon(IconSource::node(|_| {
+                        div().debug_selector(|| "icon".into()).size(px(10.0))
+                    })),
+                ))
+                .on_collapsed_change(move |collapsed, _, cx| {
+                    view.update(cx, |view, _| view.changes.push(*collapsed));
+                }),
+        )
+    }
+}
+
+#[gpui::test]
+fn the_toggle_collapses_the_rail_and_keeps_the_focus(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
+    });
+    let (view, cx) = cx.add_window_view(|_, _| Rail {
+        changes: Vec::new(),
+    });
+
+    settle(cx);
+    cx.update(|window, _| window.activate_window());
+    cx.update(|window, cx| window.focus_next(cx));
+    cx.update(|window, cx| window.focus_next(cx));
+    settle(cx);
+
+    let open = cx.debug_bounds("icon").expect("the icon is drawn");
+
+    press(cx, "enter");
+    settle(cx);
+    assert_eq!(cx.debug_bounds("icon"), Some(open));
+    press(cx, "enter");
+
+    view.read_with(cx, |view, _| assert_eq!(view.changes, [true, false]));
 }

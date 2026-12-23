@@ -200,9 +200,12 @@ window.GRID_GALLERY = [
     react: 'full'
   },
   {
-    gpui: 'full',
+    gpui: 'partial',
     group: 'Data',
     name: 'List',
+    note: {
+      gpui: 'No linkComponent: GPUI has no client router, so an href opens in the browser.'
+    },
     react: 'full'
   },
   {
@@ -473,9 +476,12 @@ window.GRID_GALLERY = [
     react: 'full'
   },
   {
-    gpui: 'full',
+    gpui: 'partial',
     group: 'Layout',
     name: 'AppShell',
+    note: {
+      gpui: 'No linkComponent: GPUI has no client router, so an href opens in the browser.'
+    },
     react: 'full'
   },
   {
@@ -564,15 +570,21 @@ window.GRID_GALLERY = [
     react: 'full'
   },
   {
-    gpui: 'full',
+    gpui: 'partial',
     group: 'Mobile',
     name: 'TabBar',
+    note: {
+      gpui: 'No linkComponent: GPUI has no client router, so an href opens in the browser.'
+    },
     react: 'full'
   },
   {
-    gpui: 'full',
+    gpui: 'partial',
     group: 'Navigation',
     name: 'Breadcrumb',
+    note: {
+      gpui: 'No linkComponent: GPUI has no client router, so an href opens in the browser.'
+    },
     react: 'full'
   },
   {
@@ -600,9 +612,12 @@ window.GRID_GALLERY = [
     react: 'full'
   },
   {
-    gpui: 'full',
+    gpui: 'partial',
     group: 'Navigation',
     name: 'Sidebar',
+    note: {
+      gpui: 'No linkComponent: GPUI has no client router, so an href opens in the browser.'
+    },
     react: 'full'
   },
   {

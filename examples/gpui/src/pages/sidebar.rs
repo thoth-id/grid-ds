@@ -3,7 +3,7 @@ use gpui::{
     AnyView, App, AppContext, Context, FocusHandle, FontWeight, IntoElement, Render, SharedString, Window, div, prelude::*, px,
 };
 use grid_gpui::{
-    ActiveTheme, IconName, Sidebar, SidebarFooter, SidebarHeader, SidebarItem, SidebarSection,
+    ActiveTheme, IconName, IconSource, Sidebar, SidebarFooter, SidebarHeader, SidebarItem, SidebarSection,
     ShortcutsExt, StyledExt, tokens,
 };
 
@@ -85,7 +85,22 @@ impl Render for Page {
             }
         };
 
-        div()
+        let rail = Sidebar::new("rail")
+            .label("Rail")
+            .default_collapsed(true)
+            .show_collapse_toggle(true)
+            .section(SidebarSection::new().items([
+                SidebarItem::new("rail-home", "Home").icon(IconName::Home).active(true),
+                SidebarItem::new("rail-inbox", "Inbox").icon(IconName::Inbox).badge("12"),
+            ]))
+            .section(SidebarSection::new().label("Workspace").items([
+                SidebarItem::new("rail-bank", "Bank").icon(IconSource::node(|_| {
+                    div().font_family(tokens::FONT_MONO).text_size(px(11.0)).child("R$")
+                })),
+                SidebarItem::new("rail-members", "Members"),
+            ]))
+            .child(SidebarHeader::new().child(div().font_weight(FontWeight::SEMIBOLD).child("A")));
+        let demo = div()
             .key_context(SIDEBAR)
             .track_focus(&self.focus)
             .on_shortcut("sidebar.dashboard", open("dashboard"))
@@ -102,6 +117,20 @@ impl Render for Page {
                     .p(tokens::SPACE_6)
                     .text_style(tokens::TEXT_H2)
                     .child(self.active_title()),
+            );
+
+        div()
+            .flex()
+            .flex_col()
+            .gap(tokens::SPACE_4)
+            .child(demo)
+            .child(
+                div()
+                    .flex()
+                    .h(px(362.0))
+                    .border_1()
+                    .border_color(colors.line)
+                    .child(rail),
             )
     }
 }

@@ -88,7 +88,7 @@ pub use components::form::{
 pub use components::group::Group;
 pub use components::hold_button::{HoldButton, HoldButtonVariant, HoldHow};
 pub use components::hover_card::HoverCard;
-pub use components::icon::Icon;
+pub use components::icon::{Icon, IconSource};
 pub use components::icon_button::IconButton;
 pub use components::input::{Input, InputEvent, InputState};
 pub use components::check::CheckLayout;

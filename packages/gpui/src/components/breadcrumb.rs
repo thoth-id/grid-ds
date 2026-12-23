@@ -1,3 +1,4 @@
+use super::icon::IconSource;
 use crate::shared::{Fade, focus_ring};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
@@ -12,6 +13,7 @@ type ClickHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 
 /// One step of the path. All but the last are links, the last is the current page.
 pub struct BreadcrumbItem {
+    icon: Option<IconSource>,
     label: SharedString,
     href: Option<SharedString>,
     on_click: Option<ClickHandler>,
@@ -20,10 +22,17 @@ pub struct BreadcrumbItem {
 impl BreadcrumbItem {
     pub fn new(label: impl Into<SharedString>) -> Self {
         Self {
+            icon: None,
             label: label.into(),
             href: None,
             on_click: None,
         }
+    }
+
+    /// Drawn before the label.
+    pub fn icon(mut self, icon: impl Into<IconSource>) -> Self {
+        self.icon = Some(icon.into());
+        self
     }
 
     /// Opens the address in the browser on click.
@@ -96,6 +105,7 @@ impl RenderOnce for Breadcrumb {
         let single_line = self.single_line;
         let steps = self.items.into_iter().enumerate().map(|(index, item)| {
             let step = div().flex().items_center().gap(tokens::SPACE_2);
+            let icon = item.icon.as_ref().map(|icon| icon.render(px(16.0), cx));
             let step = if index == last {
                 step
             } else {
@@ -107,6 +117,8 @@ impl RenderOnce for Breadcrumb {
                     .text_color(colors.ink)
                     .font_weight(FontWeight::MEDIUM)
                     .when(single_line, |step| step.min_w_0())
+                    .gap(tokens::SPACE_1)
+                    .children(icon)
                     .child(
                         div()
                             .when(single_line, |label| {
@@ -137,6 +149,9 @@ impl RenderOnce for Breadcrumb {
                 div()
                     .id(id)
                     .relative()
+                    .flex()
+                    .items_center()
+                    .gap(tokens::SPACE_1)
                     .role(Role::Link)
                     .aria_label(item.label.clone())
                     .text_color(colors.ink_muted)
@@ -156,6 +171,7 @@ impl RenderOnce for Breadcrumb {
                                 }
                             })
                     })
+                    .children(icon)
                     .child(item.label)
                     .when(shows_focus, |link| link.child(focus_ring(px(0.0), cx))),
             )

@@ -14,6 +14,8 @@ pub enum TooltipSide {
     #[default]
     Top,
     Bottom,
+    /// Beside the trigger, on the left when it does not fit.
+    Right,
 }
 
 /// A short label that names a control on hover or focus. Never put anything interactive or
@@ -87,6 +89,7 @@ impl RenderOnce for Tooltip {
         let (anchor, gap) = match self.side {
             TooltipSide::Top => (Anchor::BottomCenter, px(6.0)),
             TooltipSide::Bottom => (Anchor::TopCenter, px(6.0)),
+            TooltipSide::Right => (Anchor::LeftCenter, px(6.0)),
         };
         let hover = layer.clone();
         let hover_pending = pending.clone();

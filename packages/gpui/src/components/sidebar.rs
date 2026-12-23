@@ -1,4 +1,5 @@
-use super::icon::Icon;
+use super::icon::IconSource;
+use super::tooltip::{Tooltip, TooltipSide};
 use super::typography::Shortcut;
 use crate::icon_name::IconName;
 use crate::shared::{Fade, Tint, focus_ring, scrollbar};
@@ -14,6 +15,7 @@ use gpui_base::ScrollbarAxis;
 use std::rc::Rc;
 
 type ClickHandler = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
+type CollapseHandler = Rc<dyn Fn(&bool, &mut Window, &mut App)>;
 
 /// A destination in a [`Sidebar`]. It is a link with `href`, and a button otherwise.
 #[derive(IntoElement)]
@@ -21,11 +23,15 @@ pub struct SidebarItem {
     id: ElementId,
     active: bool,
     badge: Option<SharedString>,
+    /// Drawn as an icon-only cell of the rail.
+    collapsed: bool,
     href: Option<SharedString>,
-    icon: Option<IconName>,
+    icon: Option<IconSource>,
     label: SharedString,
     on_click: Option<ClickHandler>,
     shortcut: Option<SharedString>,
+    /// Wraps the item in a tooltip, which is open only in the rail.
+    tooltip: bool,
 }
 
 impl SidebarItem {
@@ -34,11 +40,13 @@ impl SidebarItem {
             id: id.into(),
             active: false,
             badge: None,
+            collapsed: false,
             href: None,
             icon: None,
             label: label.into(),
             on_click: None,
             shortcut: None,
+            tooltip: false,
         }
     }
 
@@ -60,8 +68,8 @@ impl SidebarItem {
         self
     }
 
-    pub fn icon(mut self, icon: IconName) -> Self {
-        self.icon = Some(icon);
+    pub fn icon(mut self, icon: impl Into<IconSource>) -> Self {
+        self.icon = Some(icon.into());
         self
     }
 
@@ -89,8 +97,15 @@ impl RenderOnce for SidebarItem {
             .read(cx)
             .clone();
         let fade = Fade::new(self.id.clone(), window, cx);
+        let icon = self.icon.as_ref().map(|icon| icon.render(px(16.0), cx));
         let theme = cx.theme();
         let (colors, density) = (&theme.colors, theme.density);
+        let (collapsed, id) = (self.collapsed, self.id.clone());
+        // The rail shows no text, so the name carries the badge and a tooltip shows both.
+        let name: SharedString = match &self.badge {
+            Some(badge) if collapsed => format!("{} {badge}", self.label).into(),
+            _ => self.label.clone(),
+        };
         let (ink, hover, pressed) = (colors.ink, colors.surface_hover, colors.surface_pressed);
         let rest = Tint {
             background: if self.active {
@@ -117,7 +132,7 @@ impl RenderOnce for SidebarItem {
         let item = div()
             .id(self.id)
             .role(if is_link { Role::Link } else { Role::Button })
-            .aria_label(self.label.clone())
+            .aria_label(name.clone())
             .aria_selected(self.active)
             .relative()
             .flex()
@@ -126,7 +141,8 @@ impl RenderOnce for SidebarItem {
             .w_full()
             .flex_none()
             .h(density.control_height())
-            .px(tokens::SPACE_4)
+            .when(!collapsed, |item| item.px(tokens::SPACE_4))
+            .when(collapsed, |item| item.justify_center())
             .when(self.active, |item| item.font_weight(FontWeight::MEDIUM))
             .font_family(tokens::FONT_SANS)
             .text_size(density.text_size())
@@ -142,34 +158,76 @@ impl RenderOnce for SidebarItem {
                     on_click(event, window, cx);
                 }
             })
-            .children(self.icon.map(Icon::new))
-            .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .line_height(density.line_height())
-                    .truncate()
-                    .child(self.label),
-            )
-            .children(self.badge.map(|badge| {
-                div()
-                    .flex_none()
-                    .text_color(colors.ink_muted)
-                    .font_family(tokens::FONT_MONO)
-                    .font_weight(FontWeight::NORMAL)
-                    .text_size(px(12.0))
-                    .line_height(px(12.0))
-                    .child(badge)
-            }))
-            .children(self.shortcut.map(|shortcut| {
-                div()
-                    .flex_none()
-                    .font_weight(FontWeight::NORMAL)
-                    .child(Shortcut::new(shortcut))
-            }))
+            .map(|item| {
+                if collapsed {
+                    let initial = self.label.chars().next().map(|letter| {
+                        SharedString::from(letter.to_uppercase().to_string())
+                    });
+
+                    return match icon {
+                        Some(icon) => item.child(icon),
+                        None => item
+                            .font_weight(FontWeight::MEDIUM)
+                            .children(initial),
+                    }
+                    .children(self.badge.map(|badge| {
+                        div()
+                            .absolute()
+                            .top(px(2.0))
+                            .right(px(2.0))
+                            .max_w(px(24.0))
+                            .overflow_hidden()
+                            .whitespace_nowrap()
+                            .text_color(colors.ink_muted)
+                            .font_family(tokens::FONT_MONO)
+                            .font_weight(FontWeight::NORMAL)
+                            .text_size(px(10.0))
+                            .line_height(px(10.0))
+                            .child(badge)
+                    }));
+                }
+
+                item.children(icon)
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .line_height(density.line_height())
+                            .truncate()
+                            .child(self.label),
+                    )
+                    .children(self.badge.map(|badge| {
+                        div()
+                            .flex_none()
+                            .text_color(colors.ink_muted)
+                            .font_family(tokens::FONT_MONO)
+                            .font_weight(FontWeight::NORMAL)
+                            .text_size(px(12.0))
+                            .line_height(px(12.0))
+                            .child(badge)
+                    }))
+                    .children(self.shortcut.map(|shortcut| {
+                        div()
+                            .flex_none()
+                            .font_weight(FontWeight::NORMAL)
+                            .child(Shortcut::new(shortcut))
+                    }))
+            })
             .when(shows_focus, |item| item.child(focus_ring(px(0.0), cx)));
 
-        fade.tint(fade.track(item), [rest, hovered, hovered])
+        let item = fade.tint(fade.track(item), [rest, hovered, hovered]);
+
+        if !self.tooltip {
+            return item.into_any_element();
+        }
+
+        let tooltip = Tooltip::new((id, "tooltip"), item, name).side(TooltipSide::Right);
+
+        if collapsed {
+            tooltip.into_any_element()
+        } else {
+            tooltip.open(false).into_any_element()
+        }
     }
 }
 
@@ -261,11 +319,15 @@ sidebar_part!(SidebarFooter, Footer);
 pub struct Sidebar {
     id: ElementId,
     bordered: bool,
+    collapsed: Option<bool>,
+    default_collapsed: bool,
     footer: Vec<AnyElement>,
     head_height: Option<gpui::Pixels>,
     header: Vec<AnyElement>,
     label: Option<SharedString>,
+    on_collapsed_change: Option<CollapseHandler>,
     sections: Vec<SidebarSection>,
+    show_collapse_toggle: bool,
     width: Option<gpui::Pixels>,
 }
 
@@ -274,11 +336,15 @@ impl Sidebar {
         Self {
             id: id.into(),
             bordered: true,
+            collapsed: None,
+            default_collapsed: false,
             footer: Vec::new(),
             head_height: None,
             header: Vec::new(),
             label: None,
+            on_collapsed_change: None,
             sections: Vec::new(),
+            show_collapse_toggle: false,
             width: Some(px(240.0)),
         }
     }
@@ -289,6 +355,33 @@ impl Sidebar {
             Part::Header(children) => self.header = children,
             Part::Footer(children) => self.footer = children,
         }
+        self
+    }
+
+    /// Draws the sidebar as an icon-only rail, controlled. Item names stay announced and show as
+    /// tooltips. The app saves the state.
+    pub fn collapsed(mut self, collapsed: bool) -> Self {
+        self.collapsed = Some(collapsed);
+        self
+    }
+
+    pub fn default_collapsed(mut self, collapsed: bool) -> Self {
+        self.default_collapsed = collapsed;
+        self
+    }
+
+    /// Runs when the toggle asks to collapse or expand.
+    pub fn on_collapsed_change(
+        mut self,
+        handler: impl Fn(&bool, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.on_collapsed_change = Some(Rc::new(handler));
+        self
+    }
+
+    /// Draws the button that collapses and expands the sidebar.
+    pub fn show_collapse_toggle(mut self, show: bool) -> Self {
+        self.show_collapse_toggle = show;
         self
     }
 
@@ -354,6 +447,43 @@ impl RenderOnce for Sidebar {
             .read(cx)
             .clone();
         let label = self.label.unwrap_or_else(|| cx.text(Text::SidebarLabel));
+        let own = window.use_keyed_state((self.id.clone(), "collapsed"), cx, |_, _| {
+            self.default_collapsed
+        });
+        let collapsed = self.collapsed.unwrap_or(*own.read(cx));
+        let toggle = self.show_collapse_toggle.then(|| {
+            let (text, icon) = if collapsed {
+                (Text::SidebarExpand, IconName::LeftPanelOpen)
+            } else {
+                (Text::SidebarCollapse, IconName::LeftPanelClose)
+            };
+            let on_change = self.on_collapsed_change.clone();
+            let own = own.clone();
+            let mut item = SidebarItem::new((self.id.clone(), "toggle"), cx.text(text))
+                .icon(icon)
+                .on_click(move |_, window, cx| {
+                    own.update(cx, |own, cx| {
+                        *own = !collapsed;
+                        cx.notify();
+                    });
+
+                    if let Some(on_change) = &on_change {
+                        on_change(&!collapsed, window, cx);
+                    }
+                });
+
+            item.collapsed = collapsed;
+            item.tooltip = true;
+
+            item
+        });
+        // A 16px icon with the padding of an open item on both sides, plus the border, so the icons
+        // do not move when it opens.
+        let width = if collapsed {
+            self.width.map(|_| tokens::SPACE_4 * 2.0 + px(17.0))
+        } else {
+            self.width
+        };
         let theme = cx.theme().clone();
         let (colors, density) = (&theme.colors, theme.density);
         let bar = scrollbar(&scroll, ScrollbarAxis::Vertical, cx);
@@ -366,10 +496,28 @@ impl RenderOnce for Sidebar {
 
         for (index, section) in self.sections.into_iter().enumerate() {
             if index > 0 {
-                rows.push(div().flex_none().h(tokens::SPACE_2).into_any_element());
+                rows.push(
+                    div()
+                        .flex_none()
+                        .h(tokens::SPACE_2)
+                        .when(collapsed, |gap| gap.border_b_1().border_color(colors.line))
+                        .into_any_element(),
+                );
             }
 
-            if let Some(label) = section.label {
+            // The rail draws no section names: screen readers still get them.
+            if let Some(label) = section.label.clone().filter(|_| collapsed) {
+                rows.push(
+                    div()
+                        .id((self.id.clone(), format!("section-{index}")))
+                        .role(Role::Label)
+                        .aria_label(label)
+                        .flex_none()
+                        .into_any_element(),
+                );
+            }
+
+            if let Some(label) = section.label.filter(|_| !collapsed) {
                 rows.push(
                     div()
                         .flex_none()
@@ -384,7 +532,10 @@ impl RenderOnce for Sidebar {
                 );
             }
 
-            for item in section.items {
+            for mut item in section.items {
+                item.collapsed = collapsed;
+                item.tooltip = collapsed;
+
                 if item.active {
                     active = Some(rows.len());
                 }
@@ -405,8 +556,8 @@ impl RenderOnce for Sidebar {
             .flex_none()
             .h_full()
             .min_h_0()
-            .when_some(self.width, |side, width| side.w(width))
-            .when(self.width.is_none(), |side| side.w_full())
+            .when_some(width, |side, width| side.w(width))
+            .when(width.is_none(), |side| side.w_full())
             .when(self.bordered, |side| {
                 side.border_r_1().border_color(colors.line)
             })
@@ -416,7 +567,10 @@ impl RenderOnce for Sidebar {
                 side.child(
                     div()
                         .flex_none()
-                        .px(tokens::SPACE_4)
+                        .when(!collapsed, |head| head.px(tokens::SPACE_4))
+                        .when(collapsed, |head| {
+                            head.flex().justify_center().px(tokens::SPACE_2).overflow_hidden()
+                        })
                         .when_some(self.head_height, |head, height| {
                             head.h(height).flex().items_center()
                         })
@@ -444,11 +598,23 @@ impl RenderOnce for Sidebar {
                     )
                     .child(bar),
             )
+            .children(
+                toggle.map(|toggle| {
+                    div()
+                        .flex_none()
+                        .border_t_1()
+                        .border_color(colors.line)
+                        .child(toggle)
+                }),
+            )
             .when(!self.footer.is_empty(), |side| {
                 side.child(
                     div()
                         .flex_none()
-                        .px(tokens::SPACE_4)
+                        .when(!collapsed, |foot| foot.px(tokens::SPACE_4))
+                        .when(collapsed, |foot| {
+                            foot.flex().justify_center().px(tokens::SPACE_2).overflow_hidden()
+                        })
                         .py(tokens::SPACE_3)
                         .border_t_1()
                         .border_color(colors.line)

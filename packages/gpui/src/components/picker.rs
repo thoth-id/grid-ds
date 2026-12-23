@@ -1,7 +1,8 @@
 //! The box and floating panel shared by the select, date, time, colour and combobox inputs.
 
-use super::icon::Icon;
+use super::icon::{Icon, IconSource};
 use super::input::{AffixButton, Chrome, Metrics, Options, addon};
+use super::input_select::{InputOption, OptionRender};
 use super::open::Layer;
 use super::popup::Popup;
 use crate::icon_name::IconName;
@@ -12,9 +13,10 @@ use crate::theme::ActiveTheme;
 use crate::tokens;
 use gpui::{
     Anchor, AnyElement, App, Bounds, Div, ElementId, Entity, FocusHandle, FontWeight, Hsla,
-    InteractiveElement, IntoElement, ParentElement, Pixels, Role, ScrollStrategy, SharedString,
+    InteractiveElement, IntoElement, ParentElement, Pixels, Role, ScrollHandle, ScrollStrategy,
+    SharedString,
     StatefulInteractiveElement, Styled, UniformListScrollHandle, Window, canvas, div, prelude::*,
-    px, uniform_list,
+    point, px, uniform_list,
 };
 use gpui_base::A11yDisabledExt;
 use std::cell::Cell;
@@ -33,6 +35,8 @@ pub(crate) const OPEN_KEYS: &[&str] = &["enter", "space", "down"];
 /// What the box of a picker shows on the left.
 pub(crate) enum Face {
     Custom(AnyElement),
+    /// An element drawn in place of a value, and the value screen readers get.
+    Rich(AnyElement, SharedString),
     Mono(SharedString),
     Placeholder(SharedString),
     Tabular(SharedString),
@@ -132,8 +136,12 @@ impl Picker {
         } else {
             colors.ink
         };
+        let spoken = match &face {
+            Face::Rich(_, value) => Some(value.clone()),
+            _ => None,
+        };
         let face = match face {
-            Face::Custom(element) => element,
+            Face::Custom(element) | Face::Rich(element, _) => element,
             Face::Placeholder(text) => value_text(text, colors.ink_subtle).into_any_element(),
             Face::Text(text) => value_text(text, ink).into_any_element(),
             Face::Tabular(text) => value_text(text, ink)
@@ -150,6 +158,7 @@ impl Picker {
             .role(Role::ComboBox)
             .aria_label(aria_label)
             .aria_expanded(is_open)
+            .when_some(spoken, |trigger, value| trigger.aria_value(value))
             .flex()
             .items_center()
             .justify_between()
@@ -291,8 +300,14 @@ pub(crate) fn popup_under(
 }
 
 /// One row of a list.
+#[derive(Default)]
 pub(crate) struct ListItem {
+    /// Drawn instead of the label, with the option it belongs to.
+    pub custom: Option<(OptionRender, InputOption)>,
+    pub description: Option<SharedString>,
     pub disabled: bool,
+    pub group: Option<SharedString>,
+    pub icon: Option<IconSource>,
     pub label: SharedString,
     /// The part of the label to show bold, where a search matched.
     pub mark: Option<Range<usize>>,
@@ -302,10 +317,26 @@ pub(crate) struct ListItem {
     pub trailing: Option<IconName>,
 }
 
+impl ListItem {
+    pub(crate) fn option(item: &InputOption, render: Option<OptionRender>) -> Self {
+        Self {
+            custom: render.map(|render| (render, item.clone())),
+            description: item.description.clone(),
+            disabled: item.disabled,
+            group: item.group.clone(),
+            icon: item.icon.clone(),
+            label: item.label.clone(),
+            ..Self::default()
+        }
+    }
+}
+
 /// The scroll position of a list and the row it last scrolled to, so that it follows the active
 /// row only when that changes and not each time the list is drawn.
 pub(crate) struct ListScroll {
     handle: UniformListScrollHandle,
+    /// For a list with sections or descriptions, whose rows differ in height.
+    rows: ScrollHandle,
     seen: Option<usize>,
 }
 
@@ -329,11 +360,37 @@ impl ListScroll {
 
         self.handle.clone()
     }
+
+    /// Like `follow` for rows of known heights: `spans` holds where each option starts and ends.
+    fn follow_spans(
+        &mut self,
+        active: Option<usize>,
+        spans: &[(Pixels, Pixels)],
+        viewport: Pixels,
+    ) -> ScrollHandle {
+        if self.seen != active {
+            self.seen = active;
+
+            if let Some(&(top, bottom)) = active.and_then(|active| spans.get(active)) {
+                let offset = self.rows.offset();
+                let current = -offset.y;
+
+                if top < current {
+                    self.rows.set_offset(point(offset.x, -top));
+                } else if bottom > current + viewport {
+                    self.rows.set_offset(point(offset.x, viewport - bottom));
+                }
+            }
+        }
+
+        self.rows.clone()
+    }
 }
 
 pub(crate) fn list_scroll(id: &ElementId, window: &mut Window, cx: &mut App) -> Entity<ListScroll> {
     window.use_keyed_state((id.clone(), "scroll"), cx, |_, _| ListScroll {
         handle: UniformListScrollHandle::new(),
+        rows: ScrollHandle::new(),
         seen: None,
     })
 }
@@ -350,13 +407,133 @@ pub(crate) struct ListView {
     pub show_focus: bool,
 }
 
-/// Rows of one control height with a line between them, drawn only where they are visible.
+/// What the rows of a list share.
+struct Rows {
+    active: Option<usize>,
+    id: ElementId,
+    on_hover: PickHandler,
+    on_pick: PickHandler,
+    show_focus: bool,
+}
+
+impl Rows {
+    fn row(&self, index: usize, item: &ListItem, height: Pixels, last: bool, cx: &mut App) -> AnyElement {
+        let colors = cx.theme().colors.clone();
+        let density = cx.theme().density;
+        let is_active = self.active == Some(index);
+        let (before, marked, after) = split(&item.label, item.mark.clone());
+        let pick = self.on_pick.clone();
+        let hover = self.on_hover.clone();
+        let icon = item
+            .icon
+            .as_ref()
+            .filter(|_| item.custom.is_none())
+            .map(|icon| icon.render(px(16.0), cx));
+        let custom = item
+            .custom
+            .as_ref()
+            .map(|(render, option)| render(option, cx));
+        let text = custom.unwrap_or_else(|| {
+            div()
+                .flex()
+                .flex_col()
+                .min_w_0()
+                .overflow_hidden()
+                .child(
+                    div()
+                        .flex()
+                        .child(before)
+                        .when_some(marked, |label, marked| {
+                            label.child(div().font_weight(FontWeight::SEMIBOLD).child(marked))
+                        })
+                        .child(after),
+                )
+                .children(item.description.clone().map(|description| {
+                    div()
+                        .text_color(colors.ink_muted)
+                        .font_weight(FontWeight::NORMAL)
+                        .text_size(px(12.0))
+                        .line_height(px(16.0))
+                        .child(description)
+                }))
+                .into_any_element()
+        });
+
+        div()
+            .id((self.id.clone(), format!("option-{index}")))
+            .role(Role::ListBoxOption)
+            .aria_label(item.label.clone())
+            .when_some(item.description.clone(), |row, description| {
+                row.aria_description(description)
+            })
+            .aria_selected(item.selected)
+            .relative()
+            .flex()
+            .flex_none()
+            .items_center()
+            .justify_between()
+            .gap(tokens::SPACE_2)
+            .w_full()
+            .h(height)
+            .px(density.control_padding())
+            .when(!last, |row| row.border_b_1())
+            .border_color(colors.line)
+            .bg(if is_active && !item.disabled {
+                colors.surface_hover
+            } else {
+                colors.bg
+            })
+            .text_color(if item.disabled {
+                colors.ink_subtle
+            } else {
+                colors.ink
+            })
+            .text_size(density.text_size())
+            .line_height(density.text_size())
+            .whitespace_nowrap()
+            .when(item.selected, |row| row.font_weight(FontWeight::MEDIUM))
+            .when(item.disabled, |row| {
+                row.cursor(gpui::CursorStyle::OperationNotAllowed)
+            })
+            .when(!item.disabled, |row| {
+                row.cursor_pointer()
+                    .on_hover({
+                        let hover = hover.clone();
+
+                        move |hovered, window, cx| {
+                            if *hovered {
+                                hover(index, window, cx);
+                            }
+                        }
+                    })
+                    .on_click(move |_, window, cx| pick(index, window, cx))
+            })
+            .child(
+                div()
+                    .flex()
+                    .flex_1()
+                    .items_center()
+                    .gap(tokens::SPACE_2)
+                    .min_w_0()
+                    .overflow_hidden()
+                    .children(icon)
+                    .child(text),
+            )
+            .children(item.trailing.map(Icon::new))
+            .when(is_active && self.show_focus && !item.disabled, |row| {
+                row.child(focus_ring(px(0.0), cx))
+            })
+            .a11y_disabled(item.disabled)
+            .into_any_element()
+    }
+}
+
+/// Rows of one control height with a line between them, drawn only where they are visible. A list
+/// with sections or descriptions draws every row instead, since their heights differ.
 pub(crate) fn list(view: ListView, cx: &mut App) -> AnyElement {
     let theme = cx.theme();
-    let density = theme.density;
-    let row_height = density.control_height();
+    let row_height = theme.density.control_height();
     let count = view.items.len();
-    let height = (row_height * count as f32).min(LIST_MAX_HEIGHT);
     let ListView {
         active,
         id,
@@ -366,9 +543,23 @@ pub(crate) fn list(view: ListView, cx: &mut App) -> AnyElement {
         scroll,
         show_focus,
     } = view;
+    let rows = Rows {
+        active,
+        id: id.clone(),
+        on_hover,
+        on_pick,
+        show_focus,
+    };
 
+    if items
+        .iter()
+        .any(|item| item.group.is_some() || item.description.is_some())
+    {
+        return sectioned(rows, &items, scroll, cx);
+    }
+
+    let height = (row_height * count as f32).min(LIST_MAX_HEIGHT);
     let handle = scroll.update(cx, |scroll, _| scroll.follow(active, 0));
-    let id_rows = id.clone();
 
     div()
         .id(id.clone())
@@ -376,88 +567,108 @@ pub(crate) fn list(view: ListView, cx: &mut App) -> AnyElement {
         .h(height)
         .w_full()
         .child(
-            uniform_list(id_rows, count, move |range, _, cx| {
-                let colors = cx.theme().colors.clone();
-                let density = cx.theme().density;
-
+            uniform_list(id, count, move |range, _, cx| {
                 range
                     .map(|index| {
-                        let item = &items[index];
-                        let is_active = active == Some(index);
-                        let (before, marked, after) = split(&item.label, item.mark.clone());
-                        let pick = on_pick.clone();
-                        let hover = on_hover.clone();
-
-                        div()
-                            .id((id.clone(), format!("option-{index}")))
-                            .role(Role::ListBoxOption)
-                            .aria_label(item.label.clone())
-                            .aria_selected(item.selected)
-                            .relative()
-                            .flex()
-                            .items_center()
-                            .justify_between()
-                            .gap(tokens::SPACE_2)
-                            .w_full()
-                            .h(row_height)
-                            .px(density.control_padding())
-                            .when(index + 1 < count, |row| row.border_b_1())
-                            .border_color(colors.line)
-                            .bg(if is_active && !item.disabled {
-                                colors.surface_hover
-                            } else {
-                                colors.bg
-                            })
-                            .text_color(if item.disabled {
-                                colors.ink_subtle
-                            } else {
-                                colors.ink
-                            })
-                            .text_size(density.text_size())
-                            .line_height(density.text_size())
-                            .whitespace_nowrap()
-                            .when(item.selected, |row| row.font_weight(FontWeight::MEDIUM))
-                            .when(item.disabled, |row| {
-                                row.cursor(gpui::CursorStyle::OperationNotAllowed)
-                            })
-                            .when(!item.disabled, |row| {
-                                row.cursor_pointer()
-                                    .on_hover({
-                                        let hover = hover.clone();
-
-                                        move |hovered, window, cx| {
-                                            if *hovered {
-                                                hover(index, window, cx);
-                                            }
-                                        }
-                                    })
-                                    .on_click(move |_, window, cx| pick(index, window, cx))
-                            })
-                            .child(
-                                div()
-                                    .flex()
-                                    .items_center()
-                                    .min_w_0()
-                                    .overflow_hidden()
-                                    .child(before)
-                                    .when_some(marked, |label, marked| {
-                                        label.child(
-                                            div().font_weight(FontWeight::SEMIBOLD).child(marked),
-                                        )
-                                    })
-                                    .child(after),
-                            )
-                            .children(item.trailing.map(Icon::new))
-                            .when(is_active && show_focus && !item.disabled, |row| {
-                                row.child(focus_ring(px(0.0), cx))
-                            })
-                            .a11y_disabled(item.disabled)
+                        rows.row(index, &items[index], row_height, index + 1 == count, cx)
                     })
                     .collect::<Vec<_>>()
             })
             .track_scroll(&handle)
             .size_full(),
         )
+        .into_any_element()
+}
+
+/// The height of the name of a section.
+const HEADING_HEIGHT: Pixels = px(28.0);
+
+fn sectioned(
+    rows: Rows,
+    items: &[ListItem],
+    scroll: Entity<ListScroll>,
+    cx: &mut App,
+) -> AnyElement {
+    let colors = cx.theme().colors.clone();
+    let density = cx.theme().density;
+    let count = items.len();
+    let mut sections: Vec<AnyElement> = Vec::new();
+    let mut spans = Vec::with_capacity(count);
+    let mut top = px(0.0);
+    let mut start = 0;
+
+    while start < count {
+        let group = items[start].group.clone();
+        let end = items[start..]
+            .iter()
+            .position(|item| item.group != group)
+            .map_or(count, |length| start + length);
+        let mut section_top = group.is_some().then_some(top);
+        let mut children = Vec::new();
+
+        if group.is_some() {
+            top += HEADING_HEIGHT;
+        }
+
+        for (index, item) in items.iter().enumerate().take(end).skip(start) {
+            let height = if item.description.is_some() {
+                density.control_height() + px(16.0)
+            } else {
+                density.control_height()
+            };
+
+            // The first option of a section brings the name of the section into view with it.
+            spans.push((section_top.take().unwrap_or(top), top + height));
+            top += height;
+            children.push(rows.row(index, item, height, index + 1 == count, cx));
+        }
+
+        match group {
+            Some(group) => sections.push(
+                div()
+                    .id((rows.id.clone(), format!("group-{start}")))
+                    .role(Role::Group)
+                    .aria_label(group.clone())
+                    .flex()
+                    .flex_col()
+                    .flex_none()
+                    .child(
+                        div()
+                            .flex()
+                            .flex_none()
+                            .items_center()
+                            .h(HEADING_HEIGHT)
+                            .px(density.control_padding())
+                            .border_b_1()
+                            .border_color(colors.line)
+                            .text_color(colors.ink_muted)
+                            .text_size(px(12.0))
+                            .child(group),
+                    )
+                    .children(children)
+                    .into_any_element(),
+            ),
+            None => sections.extend(children),
+        }
+
+        start = end;
+    }
+
+    let viewport = top.min(LIST_MAX_HEIGHT);
+    let handle = scroll.update(cx, |scroll, _| {
+        scroll.follow_spans(rows.active, &spans, viewport)
+    });
+
+    div()
+        .id(rows.id.clone())
+        .role(Role::ListBox)
+        .flex()
+        .flex_col()
+        .w_full()
+        .h(viewport)
+        .overflow_y_scroll()
+        .track_scroll(&handle)
+        .children(sections)
         .into_any_element()
 }
 

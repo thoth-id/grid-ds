@@ -1,5 +1,5 @@
 use gpui::{AnyView, App, AppContext, Context, IntoElement, Render, SharedString, Window, div, prelude::*, px};
-use grid_gpui::{InputCombobox, InputOption, tokens};
+use grid_gpui::{IconName, IconSource, InputCombobox, InputOption, tokens};
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page {
@@ -29,6 +29,25 @@ fn cities() -> Vec<InputOption> {
     .into_iter()
     .map(|(value, label)| InputOption::new(value, label))
     .collect()
+}
+
+fn accounts() -> Vec<InputOption> {
+    vec![
+        InputOption::new("itau", "Itaú checking")
+            .description("Ana Souza, ends in 4821")
+            .group("Banks")
+            .icon(IconName::AccountBalanceWallet),
+        InputOption::new("nubank", "Nubank savings")
+            .description("Ana Souza, ends in 0137")
+            .keywords(["roxinho"])
+            .group("Banks")
+            .icon(IconName::AccountBalanceWallet),
+        InputOption::new("cash", "Cash drawer")
+            .group("Other")
+            .icon(IconSource::node(|_| {
+                div().font_family(tokens::FONT_MONO).text_size(px(11.0)).child("R$")
+            })),
+    ]
 }
 
 impl Render for Page {
@@ -81,6 +100,23 @@ impl Render for Page {
                             .error("Choose a branch.")
                             .value(self.branch.clone())
                             .on_value_change(on_change(page, |page, value| page.branch = value)),
+                    ),
+            )
+            .child(
+                column()
+                    .child(
+                        InputCombobox::new("account", accounts())
+                            .label("Account")
+                            .placeholder("Search an account"),
+                    )
+                    .child(
+                        InputCombobox::new("private", accounts())
+                            .label("Private account")
+                            .value(Some("itau"))
+                            .render_value(|_, _| "Itaú ••••")
+                            .render_option(|option, _| {
+                                format!("{} ••••", option.label().split(' ').next().unwrap_or(""))
+                            }),
                     ),
             )
     }

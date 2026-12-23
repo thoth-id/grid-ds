@@ -1,6 +1,6 @@
 use super::icon::Icon;
 use super::input::{InputEvent, InputState, Options, Variation, input_options, text_field};
-use super::input_select::InputOption;
+use super::input_select::{InputOption, OptionRender, option_renders, ordered};
 use super::open::{Layer, OpenProps, open_api};
 use super::picker::{
     ListItem, ListView, PickHandler, anchorage, empty_row, list, list_scroll, panel_box,
@@ -187,6 +187,8 @@ pub struct InputMultiSelect {
     on_value_change: Option<ChangeHandler>,
     open: OpenProps,
     pub(crate) options: Options,
+    render_option: Option<OptionRender>,
+    render_value: Option<OptionRender>,
     values: Vec<SharedString>,
 }
 
@@ -201,6 +203,8 @@ impl InputMultiSelect {
             on_value_change: None,
             open: OpenProps::default(),
             options: Options::default(),
+            render_option: None,
+            render_value: None,
             values: Vec::new(),
         }
     }
@@ -240,6 +244,7 @@ impl InputMultiSelect {
 
     input_options!();
     open_api!(open);
+    option_renders!();
 }
 
 fn candidates(
@@ -257,7 +262,7 @@ fn candidates(
     };
     let mut shown: Vec<Candidate> = items
         .iter()
-        .filter(|item| !values.contains(&item.value) && search::matches(&item.label, raw))
+        .filter(|item| !values.contains(&item.value) && item.matches(raw))
         .map(|item| Candidate {
             option: item.clone(),
             create: false,
@@ -288,6 +293,7 @@ fn tag(
     id: &ElementId,
     value: &SharedString,
     text: SharedString,
+    content: Option<AnyElement>,
     removable: bool,
     disabled: bool,
     model: &Entity<Model>,
@@ -326,7 +332,7 @@ fn tag(
                 .overflow_hidden()
                 .text_ellipsis()
                 .whitespace_nowrap()
-                .child(text),
+                .child(content.unwrap_or_else(|| text.into_any_element())),
         )
         .when(removable, |tag| {
             tag.child(
@@ -372,8 +378,9 @@ impl RenderOnce for InputMultiSelect {
         let (disabled, locked) = (self.options.disabled, self.options.locked);
         let frozen = disabled || locked;
         let query = input.read(cx).value();
+        let items = ordered(self.items);
         let shown = Rc::new(candidates(
-            &self.items,
+            &items,
             &self.values,
             &query,
             self.creatable,
@@ -392,21 +399,22 @@ impl RenderOnce for InputMultiSelect {
             } else {
                 let rows = shown
                     .iter()
-                    .map(|candidate| ListItem {
-                        disabled: candidate.option.disabled,
-                        label: if candidate.create {
-                            cx.text_with(
-                                Text::MultiSelectCreate,
-                                &[("name", &candidate.option.label)],
-                            )
-                        } else {
-                            candidate.option.label.clone()
-                        },
-                        mark: (!candidate.create)
-                            .then(|| search::find(&candidate.option.label, &query))
-                            .flatten(),
-                        selected: false,
-                        trailing: candidate.create.then_some(IconName::Add),
+                    .map(|candidate| {
+                        if candidate.create {
+                            return ListItem {
+                                label: cx.text_with(
+                                    Text::MultiSelectCreate,
+                                    &[("name", &candidate.option.label)],
+                                ),
+                                trailing: Some(IconName::Add),
+                                ..ListItem::default()
+                            };
+                        }
+
+                        ListItem {
+                            mark: search::find(&candidate.option.label, &query),
+                            ..ListItem::option(&candidate.option, self.render_option.clone())
+                        }
                     })
                     .collect();
                 let pick: PickHandler = {
@@ -452,13 +460,23 @@ impl RenderOnce for InputMultiSelect {
             .values
             .iter()
             .map(|value| {
-                let text = self
-                    .items
-                    .iter()
-                    .find(|item| item.value == *value)
-                    .map_or_else(|| value.clone(), |item| item.label.clone());
+                let option = items.iter().find(|item| item.value == *value);
+                let text = option.map_or_else(|| value.clone(), |item| item.label.clone());
+                let content = option.and_then(|item| match (&self.render_value, &item.icon) {
+                    (Some(render), _) => Some(render(item, cx)),
+                    (None, Some(icon)) => Some(
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap(px(2.0))
+                            .child(icon.render(px(14.0), cx))
+                            .child(text.clone())
+                            .into_any_element(),
+                    ),
+                    (None, None) => None,
+                });
 
-                tag(&self.id, value, text, !locked, disabled, &model, cx)
+                tag(&self.id, value, text, content, !locked, disabled, &model, cx)
             })
             .collect();
         let surround = {

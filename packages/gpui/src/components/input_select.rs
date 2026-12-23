@@ -1,15 +1,18 @@
+use super::icon::IconSource;
 use super::input::{Options, input_affixes, input_options};
 use super::open::{OpenProps, open_api};
 use super::picker::{
     Face, ListItem, ListView, Panel, PickHandler, Picker, anchorage, list, list_scroll, panel_box,
 };
+use crate::core::{lists, search};
 use crate::icon_name::IconName;
 use crate::roving::{self, Move};
 use crate::strings::ActiveStrings;
 use crate::text::Text;
+use crate::tokens;
 use gpui::{
-    App, ElementId, InteractiveElement, IntoElement, ParentElement, RenderOnce, SharedString,
-    Window,
+    AnyElement, App, ElementId, InteractiveElement, IntoElement, ParentElement, RenderOnce,
+    SharedString, Styled, Window, div, px,
 };
 use std::rc::Rc;
 
@@ -21,6 +24,10 @@ pub struct InputOption {
     pub(crate) value: SharedString,
     pub(crate) label: SharedString,
     pub(crate) disabled: bool,
+    pub(crate) description: Option<SharedString>,
+    pub(crate) group: Option<SharedString>,
+    pub(crate) icon: Option<IconSource>,
+    pub(crate) keywords: Vec<SharedString>,
 }
 
 impl InputOption {
@@ -29,6 +36,10 @@ impl InputOption {
             value: value.into(),
             label: label.into(),
             disabled: false,
+            description: None,
+            group: None,
+            icon: None,
+            keywords: Vec::new(),
         }
     }
 
@@ -37,7 +48,95 @@ impl InputOption {
         self.disabled = disabled;
         self
     }
+
+    /// A second line in muted ink, also searched.
+    pub fn description(mut self, description: impl Into<SharedString>) -> Self {
+        self.description = Some(description.into());
+        self
+    }
+
+    /// Options with the same group are listed together under it.
+    pub fn group(mut self, group: impl Into<SharedString>) -> Self {
+        self.group = Some(group.into());
+        self
+    }
+
+    /// Drawn before the label, in the list and in the box.
+    pub fn icon(mut self, icon: impl Into<IconSource>) -> Self {
+        self.icon = Some(icon.into());
+        self
+    }
+
+    /// Extra words the search matches, never shown.
+    pub fn keywords(
+        mut self,
+        keywords: impl IntoIterator<Item = impl Into<SharedString>>,
+    ) -> Self {
+        self.keywords = keywords.into_iter().map(Into::into).collect();
+        self
+    }
+
+    pub fn value(&self) -> &SharedString {
+        &self.value
+    }
+
+    pub fn label(&self) -> &SharedString {
+        &self.label
+    }
+
+    /// Whether the label, the description or a keyword contains `query`.
+    pub(crate) fn matches(&self, query: &str) -> bool {
+        search::matches(&self.label, query)
+            || self
+                .description
+                .iter()
+                .chain(&self.keywords)
+                .any(|text| search::matches(text, query))
+    }
 }
+
+/// Draws the content of an option or of the chosen value in place of the label, which screen
+/// readers still get.
+pub(crate) type OptionRender = Rc<dyn Fn(&InputOption, &mut App) -> AnyElement>;
+
+/// The options of each section together.
+pub(crate) fn ordered(mut items: Vec<InputOption>) -> Vec<InputOption> {
+    let sections: Vec<Option<SharedString>> = items.iter().map(|item| item.group.clone()).collect();
+
+    lists::section_order(&sections)
+        .into_iter()
+        .map(|index| std::mem::replace(&mut items[index], InputOption::new("", "")))
+        .collect()
+}
+
+macro_rules! option_renders {
+    () => {
+        /// Draws the content of an option. Screen readers still get its label and description.
+        /// With sections or descriptions every row has a fixed height, so keep it within it.
+        pub fn render_option<E: gpui::IntoElement>(
+            mut self,
+            render: impl Fn(&InputOption, &mut App) -> E + 'static,
+        ) -> Self {
+            self.render_option = Some(Rc::new(move |option, cx| {
+                render(option, cx).into_any_element()
+            }));
+            self
+        }
+
+        /// Draws the chosen value in the closed field, such as a masked name.
+        pub fn render_value<E: gpui::IntoElement>(
+            mut self,
+            render: impl Fn(&InputOption, &mut App) -> E + 'static,
+        ) -> Self {
+            self.render_value = Some(Rc::new(move |option, cx| {
+                render(option, cx).into_any_element()
+            }));
+            self
+        }
+    };
+}
+
+pub(crate) use option_renders;
 
 struct Nav {
     active: usize,
@@ -54,6 +153,8 @@ pub struct InputSelect {
     on_value_change: Option<ChangeHandler>,
     open: OpenProps,
     pub(crate) options: Options,
+    render_option: Option<OptionRender>,
+    render_value: Option<OptionRender>,
     value: Option<SharedString>,
 }
 
@@ -65,6 +166,8 @@ impl InputSelect {
             on_value_change: None,
             open: OpenProps::default(),
             options: Options::default(),
+            render_option: None,
+            render_value: None,
             value: None,
         }
     }
@@ -87,6 +190,33 @@ impl InputSelect {
     input_options!();
     input_affixes!();
     open_api!(open);
+    option_renders!();
+}
+
+fn selected_face(item: &InputOption, render: Option<&OptionRender>, cx: &mut App) -> Face {
+    let label = item.label.clone();
+    let content = match (render, &item.icon) {
+        (Some(render), _) => render(item, cx),
+        (None, Some(icon)) => div()
+            .flex()
+            .items_center()
+            .gap(tokens::SPACE_2)
+            .child(icon.render(px(16.0), cx))
+            .child(label.clone())
+            .into_any_element(),
+        (None, None) => return Face::Text(label),
+    };
+
+    Face::Rich(
+        div()
+            .flex_1()
+            .min_w_0()
+            .overflow_hidden()
+            .whitespace_nowrap()
+            .child(content)
+            .into_any_element(),
+        label,
+    )
 }
 
 impl RenderOnce for InputSelect {
@@ -97,21 +227,22 @@ impl RenderOnce for InputSelect {
             .read(cx)
             .clone();
         let anchorage = anchorage(&self.id, window, cx);
+        let items = ordered(self.items);
         let selected = self
             .value
             .as_ref()
-            .and_then(|value| self.items.iter().position(|item| item.value == *value));
+            .and_then(|value| items.iter().position(|item| item.value == *value));
         let placeholder = self
             .options
             .placeholder
             .clone()
             .unwrap_or_else(|| cx.text(Text::SelectPlaceholder));
         let face = match selected {
-            Some(index) => Face::Text(self.items[index].label.clone()),
+            Some(index) => selected_face(&items[index], self.render_value.as_ref(), cx),
             None => Face::Placeholder(placeholder.clone()),
         };
         let frozen = self.options.disabled || self.options.locked;
-        let items = Rc::new(self.items);
+        let items = Rc::new(items);
         let enabled: Rc<Vec<bool>> = Rc::new(items.iter().map(|item| !item.disabled).collect());
         let panel = (layer.is_open(cx) && !frozen).then(|| {
             let panel_focus = window
@@ -162,11 +293,9 @@ impl RenderOnce for InputSelect {
                 .iter()
                 .enumerate()
                 .map(|(index, item)| ListItem {
-                    disabled: item.disabled,
-                    label: item.label.clone(),
-                    mark: None,
                     selected: selected == Some(index),
                     trailing: (selected == Some(index)).then_some(IconName::Check),
+                    ..ListItem::option(item, self.render_option.clone())
                 })
                 .collect();
             let body = list(

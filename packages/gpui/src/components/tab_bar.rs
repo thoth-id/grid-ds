@@ -1,5 +1,4 @@
-use super::icon::Icon;
-use crate::icon_name::IconName;
+use super::icon::IconSource;
 use crate::roving::{Arrows, Roving};
 use crate::shared::{Fade, Tint, focus_ring};
 use crate::strings::ActiveStrings;
@@ -24,7 +23,7 @@ pub struct TabBarItem {
     badge_label: Option<SharedString>,
     disabled: bool,
     href: Option<SharedString>,
-    icon: IconName,
+    icon: IconSource,
     label: SharedString,
     on_click: Option<ClickHandler>,
     value: SharedString,
@@ -34,14 +33,14 @@ impl TabBarItem {
     pub fn new(
         value: impl Into<SharedString>,
         label: impl Into<SharedString>,
-        icon: IconName,
+        icon: impl Into<IconSource>,
     ) -> Self {
         Self {
             badge: None,
             badge_label: None,
             disabled: false,
             href: None,
-            icon,
+            icon: icon.into(),
             label: label.into(),
             on_click: None,
             value: value.into(),
@@ -237,7 +236,7 @@ impl RenderOnce for TabBar {
                         div()
                             .relative()
                             .flex()
-                            .child(Icon::new(item.icon).size(px(24.0)))
+                            .child(item.icon.render(px(24.0), cx))
                             .children(count.map(|count| {
                                 div()
                                     .absolute()

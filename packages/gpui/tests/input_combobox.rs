@@ -216,3 +216,75 @@ fn a_long_list_filters_to_the_one_option_typed(cx: &mut TestAppContext) {
 
     assert_eq!(changes(&view, cx), [Some("o9999".to_string())]);
 }
+
+fn accounts() -> Vec<InputOption> {
+    vec![
+        InputOption::new("a", "Alpha").group("Banks"),
+        InputOption::new("c", "Cash")
+            .group("Other")
+            .keywords(["wallet"]),
+        InputOption::new("b", "Bravo")
+            .group("Banks")
+            .description("Savings"),
+    ]
+}
+
+#[gpui::test]
+fn sections_keep_their_options_together_and_hidden_words_are_searched(cx: &mut TestAppContext) {
+    let (view, cx) = open(accounts(), None, false, cx);
+
+    press(cx, "down down enter");
+    assert_eq!(changes(&view, cx), [Some("b".to_string())]);
+
+    press(cx, "cmd-a backspace");
+    type_in(cx, "wallet");
+    press(cx, "enter");
+    assert_eq!(changes(&view, cx).last(), Some(&Some("c".to_string())));
+}
+
+struct Masked {
+    value: Option<SharedString>,
+    changes: Vec<Option<SharedString>>,
+}
+
+impl Render for Masked {
+    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let view = cx.entity();
+
+        div().size_full().child(
+            InputCombobox::new("account", accounts())
+                .value(self.value.clone())
+                .render_value(|_, _| "****")
+                .on_value_change(move |value, _, cx| {
+                    let value = value.clone();
+
+                    view.update(cx, |view, cx| {
+                        view.value = value.clone();
+                        view.changes.push(value);
+                        cx.notify();
+                    });
+                }),
+        )
+    }
+}
+
+#[gpui::test]
+fn a_masked_value_leaves_the_box_empty_and_backspace_clears_it(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        grid_gpui::init(Theme::new(Appearance::Light, Density::Default), cx).expect("fonts load");
+    });
+    let (view, cx) = cx.add_window_view(|_, _| Masked {
+        value: Some("a".into()),
+        changes: Vec::new(),
+    });
+
+    settle(cx);
+    cx.update(|window, _| window.activate_window());
+    cx.update(|window, cx| window.focus_next(cx));
+    settle(cx);
+    press(cx, "cmd-a cmd-c");
+    assert_eq!(cx.read_from_clipboard().and_then(|item| item.text()), None);
+
+    press(cx, "backspace");
+    view.read_with(cx, |view, _| assert_eq!(view.changes, [None]));
+}

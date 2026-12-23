@@ -46,6 +46,17 @@ pub fn page_list(page: usize, count: usize) -> Vec<PageSlot> {
 }
 
 /// Returns a copy of `items` with the one at `from` moved to `to`.
+/// The order that puts the items of each section together, sections in the order they first
+/// appear. `sections` holds the section of each item.
+pub fn section_order<T: PartialEq>(sections: &[T]) -> Vec<usize> {
+    let mut order: Vec<usize> = (0..sections.len()).collect();
+    let first = |index: usize| sections.iter().position(|item| *item == sections[index]);
+
+    order.sort_by_key(|&index| first(index));
+
+    order
+}
+
 pub fn move_item<T: Clone>(items: &[T], from: usize, to: usize) -> Vec<T> {
     let mut moved = items.to_vec();
 
@@ -311,6 +322,12 @@ mod tests {
     }
 
     struct Node(&'static str, Option<Vec<Self>>);
+
+    #[test]
+    fn sections_keep_the_order_they_first_appear_in() {
+        assert_eq!(super::section_order(&["a", "b", "a", "c", "b"]), [0, 2, 1, 4, 3]);
+        assert_eq!(super::section_order::<&str>(&[]), Vec::<usize>::new());
+    }
 
     impl TreeLike for Node {
         fn id(&self) -> &str {

@@ -1,5 +1,9 @@
 use crate::icon_name::IconName;
-use gpui::{App, FontWeight, IntoElement, Pixels, RenderOnce, Window, div, prelude::*, px};
+use gpui::{
+    AnyElement, App, FontWeight, IntoElement, Pixels, RenderOnce, Window, div, prelude::*, px,
+};
+use std::fmt;
+use std::rc::Rc;
 
 /// A Material Symbols Sharp glyph in the text colour of its parent.
 /// Put a label on the control around it.
@@ -40,3 +44,59 @@ impl RenderOnce for Icon {
             .child(self.name.ligature())
     }
 }
+
+/// What an `icon` takes: a Material Symbols glyph, or your own element, such as a logo.
+#[derive(Clone)]
+pub enum IconSource {
+    Name(IconName),
+    Node(Rc<dyn Fn(&mut App) -> AnyElement>),
+}
+
+impl IconSource {
+    /// Your own element, drawn each time the component is. Screen readers skip it.
+    pub fn node<E: IntoElement>(render: impl Fn(&mut App) -> E + 'static) -> Self {
+        Self::Node(Rc::new(move |cx| render(cx).into_any_element()))
+    }
+
+    /// `size` applies to a glyph; your own element keeps its size, centred in at least that width.
+    pub(crate) fn render(&self, size: Pixels, cx: &mut App) -> AnyElement {
+        match self {
+            Self::Name(name) => Icon::new(*name).size(size).into_any_element(),
+            Self::Node(render) => div()
+                .flex()
+                .flex_none()
+                .items_center()
+                .justify_center()
+                .min_w(size)
+                .child(render(cx))
+                .into_any_element(),
+        }
+    }
+}
+
+impl From<IconName> for IconSource {
+    fn from(name: IconName) -> Self {
+        Self::Name(name)
+    }
+}
+
+impl fmt::Debug for IconSource {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Name(name) => f.debug_tuple("Name").field(name).finish(),
+            Self::Node(_) => f.write_str("Node"),
+        }
+    }
+}
+
+impl PartialEq for IconSource {
+    fn eq(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::Name(name), Self::Name(other)) => name == other,
+            (Self::Node(render), Self::Node(other)) => Rc::ptr_eq(render, other),
+            _ => false,
+        }
+    }
+}
+
+impl Eq for IconSource {}

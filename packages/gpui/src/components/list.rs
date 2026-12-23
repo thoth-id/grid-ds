@@ -1,5 +1,5 @@
 use super::ActionTone;
-use super::icon::Icon;
+use super::icon::{Icon, IconSource};
 use crate::icon_name::IconName;
 use crate::shared::{Fade, cell_ring, scrollbar};
 use crate::theme::ActiveTheme;
@@ -79,7 +79,7 @@ pub struct ListRow {
     chevron: bool,
     description: Option<SharedString>,
     href: Option<SharedString>,
-    icon: Option<IconName>,
+    icon: Option<IconSource>,
     leading: Vec<AnyElement>,
     muted: bool,
     on_click: Option<ClickHandler>,
@@ -136,8 +136,8 @@ impl ListRow {
     }
 
     /// Sets a leading icon in muted ink. A [`ListLeading`] wins over it.
-    pub fn icon(mut self, icon: IconName) -> Self {
-        self.icon = Some(icon);
+    pub fn icon(mut self, icon: impl Into<IconSource>) -> Self {
+        self.icon = Some(icon.into());
         self
     }
 
@@ -175,6 +175,12 @@ impl RenderOnce for ListRow {
             .read(cx)
             .clone();
         let fade = Fade::new((self.id.clone(), "fade"), window, cx);
+        let has_icon = self.leading.is_empty() && self.icon.is_some();
+        let icon = self
+            .icon
+            .as_ref()
+            .filter(|_| has_icon)
+            .map(|icon| icon.render(px(16.0), cx));
         let theme = cx.theme();
         let (colors, density) = (&theme.colors, theme.density);
         let is_action = self.on_click.is_some() || self.href.is_some();
@@ -194,12 +200,8 @@ impl RenderOnce for ListRow {
         let hover = colors.surface_hover;
         let on_click = self.on_click;
         let href = self.href;
-        let has_icon = self.leading.is_empty() && self.icon.is_some();
         let leading = if self.leading.is_empty() {
-            self.icon
-                .map(|icon| Icon::new(icon).into_any_element())
-                .into_iter()
-                .collect()
+            icon.into_iter().collect()
         } else {
             self.leading
         };

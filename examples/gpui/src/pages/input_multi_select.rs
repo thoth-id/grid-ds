@@ -1,5 +1,5 @@
 use gpui::{AnyView, App, AppContext, Context, Entity, IntoElement, Render, SharedString, Window, div, prelude::*, px};
-use grid_gpui::{InputMultiSelect, InputOption, tokens};
+use grid_gpui::{IconName, InputMultiSelect, InputOption, tokens};
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|_| Page {
@@ -21,6 +21,15 @@ fn teams() -> Vec<InputOption> {
         .into_iter()
         .map(|team| InputOption::new(team.to_lowercase(), team))
         .collect()
+}
+
+fn accounts() -> Vec<InputOption> {
+    vec![
+        InputOption::new("itau", "Itaú checking")
+            .group("Banks")
+            .icon(IconName::AccountBalanceWallet),
+        InputOption::new("cash", "Cash drawer").group("Other"),
+    ]
 }
 
 fn on_change(
@@ -81,6 +90,14 @@ impl Render for Page {
                             .value(self.reviewers.clone())
                             .on_value_change(on_change(page, |page, values| page.reviewers = values)),
                     ),
+            )
+            .child(
+                column().child(
+                    InputMultiSelect::new("accounts", accounts())
+                        .label("Accounts")
+                        .placeholder("Add accounts")
+                        .value(["itau", "cash"]),
+                ),
             )
     }
 }

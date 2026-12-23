@@ -14,6 +14,9 @@ use gpui::{
     SharedString, Window, div, prelude::*, px,
 };
 use gpui_base::ScrollbarAxis;
+use std::rc::Rc;
+
+type CollapseHandler = Rc<dyn Fn(&bool, &mut Window, &mut App)>;
 
 macro_rules! shell_part {
     ($(#[$doc:meta])* $name:ident, $part:ident) => {
@@ -147,14 +150,18 @@ pub struct AppShell {
     aside_breakpoint: Pixels,
     breadcrumb: Vec<BreadcrumbItem>,
     breakpoint: Pixels,
+    collapsed: Option<bool>,
     content: Vec<AnyElement>,
+    default_collapsed: bool,
     footer: Vec<AnyElement>,
     header: Vec<AnyElement>,
     height: Option<Pixels>,
     label: Option<SharedString>,
     menu_title: Option<SharedString>,
+    on_collapsed_change: Option<CollapseHandler>,
     search: Vec<AnyElement>,
     sections: Vec<SidebarSection>,
+    show_collapse_toggle: bool,
     tab_bar: Vec<AnyElement>,
 }
 
@@ -167,16 +174,47 @@ impl AppShell {
             aside_breakpoint: px(1200.0),
             breadcrumb: Vec::new(),
             breakpoint: px(800.0),
+            collapsed: None,
             content: Vec::new(),
+            default_collapsed: false,
             footer: Vec::new(),
             header: Vec::new(),
             height: None,
             label: None,
             menu_title: None,
+            on_collapsed_change: None,
             search: Vec::new(),
             sections: Vec::new(),
+            show_collapse_toggle: false,
             tab_bar: Vec::new(),
         }
+    }
+
+    /// The sidebar as an icon-only rail, controlled. The sidebar of the phone menu is never
+    /// collapsed.
+    pub fn collapsed(mut self, collapsed: bool) -> Self {
+        self.collapsed = Some(collapsed);
+        self
+    }
+
+    pub fn default_collapsed(mut self, collapsed: bool) -> Self {
+        self.default_collapsed = collapsed;
+        self
+    }
+
+    /// Runs when the toggle asks to collapse or expand.
+    pub fn on_collapsed_change(
+        mut self,
+        handler: impl Fn(&bool, &mut Window, &mut App) + 'static,
+    ) -> Self {
+        self.on_collapsed_change = Some(Rc::new(handler));
+        self
+    }
+
+    /// Draws the button that collapses and expands the sidebar.
+    pub fn show_collapse_toggle(mut self, show: bool) -> Self {
+        self.show_collapse_toggle = show;
+        self
     }
 
     /// Sets the window width under which the aside stacks under the content. Default 1200px.
@@ -271,6 +309,11 @@ impl RenderOnce for AppShell {
             menu.close(window, cx);
         }
 
+        // Kept here: the sidebar is not drawn in phone mode, which would drop its own state.
+        let own = window.use_keyed_state((self.id.clone(), "collapsed"), cx, |_, _| {
+            self.default_collapsed
+        });
+        let collapsed = self.collapsed.unwrap_or(*own.read(cx));
         let theme = cx.theme();
         let colors = &theme.colors;
         let skip_text = cx.text(Text::AppShellSkip);
@@ -302,7 +345,25 @@ impl RenderOnce for AppShell {
         let (side_sidebar, sheet_sidebar) = if is_narrow {
             (None, (!has_tabs).then_some(sidebar))
         } else {
-            (Some(sidebar.head_height(head_height)), None)
+            let on_change = self.on_collapsed_change;
+            let side = sidebar
+                .head_height(head_height)
+                .collapsed(collapsed)
+                .show_collapse_toggle(self.show_collapse_toggle)
+                .on_collapsed_change(move |next, window, cx| {
+                    let next = *next;
+
+                    own.update(cx, |own, cx| {
+                        *own = next;
+                        cx.notify();
+                    });
+
+                    if let Some(on_change) = &on_change {
+                        on_change(&next, window, cx);
+                    }
+                });
+
+            (Some(side), None)
         };
 
         let skip = div()

@@ -26,6 +26,9 @@
       gap: 16px;
       width: 360px;
     }
+    .logo {
+      font: 600 11px/16px var(--gds-font-mono);
+    }
   </style>
 </head>
 
@@ -40,6 +43,30 @@
         label: t
       })
     )
+
+    const accounts = [
+      {
+        value: 'itau',
+        label: 'Itaú checking',
+        description: 'Ana Souza, ends in 4821',
+        group: 'Banks',
+        icon: 'account_balance_wallet'
+      },
+      {
+        value: 'nubank',
+        label: 'Nubank savings',
+        description: 'Ana Souza, ends in 0137',
+        keywords: ['roxinho'],
+        group: 'Banks',
+        icon: 'account_balance_wallet'
+      },
+      {
+        value: 'cash',
+        label: 'Cash drawer',
+        group: 'Other',
+        icon: h('span', { className: 'logo' }, 'R$')
+      }
+    ]
 
     ReactDOM.createRoot(document.getElementById('root')).render(
       h('div', { className: 'row' },
@@ -73,6 +100,14 @@
             options: teams,
             placeholder: 'Add reviewers',
             error: 'Add at least one reviewer.'
+          })
+        ),
+        h('div', { className: 'col' },
+          h(G.InputMultiSelect, {
+            label: 'Accounts',
+            options: accounts,
+            defaultValue: ['itau', 'cash'],
+            placeholder: 'Add accounts'
           })
         )
       )

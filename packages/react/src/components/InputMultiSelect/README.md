@@ -2,7 +2,9 @@
 
 A tags input. Chosen values are square tags with a remove button inside the field; typing filters a list. Also exported as `InputMultiSelect`.
 
-- `options` are `{value, label}`. `value`/`defaultValue` are arrays of values; `onValueChange(values)` gets the new array.
+- `options` are `{value, label, disabled?, group?, description?, keywords?, icon?}` (see `Input.Select`); search covers `label`, `description` and `keywords`.
+- `renderOption` draws an option and `renderValue(option)` the text of a chosen tag, hidden from assistive tech; screen readers still get `label`, also in the remove button and the announcements. A value added with `creatable` has no option, so it is shown as typed.
+- `value`/`defaultValue` are arrays of values; `onValueChange(values)` gets the new array.
 - Enter adds the highlighted option. Arrow keys move, Escape closes. Backspace on an empty input removes the last tag.
 - Filtering ignores case and accents: "juri" finds "Jurídico". Chosen options leave the list.
 - `creatable` adds a `Create "text"` row; Enter or comma creates the value. `max` stops adding once reached.

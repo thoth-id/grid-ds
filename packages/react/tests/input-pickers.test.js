@@ -797,3 +797,201 @@ window.__tests['input_pickers'] = async function () {
 
   return out
 }
+
+window.__tests['listOptions'] = async function () {
+  const out = {}
+  const failed = []
+
+  function wait(ms) {
+    return new Promise((resolve) => {
+      setTimeout(resolve, ms || 60)
+    })
+  }
+
+  function is(name, got, want) {
+    out[name] = got
+
+    if (JSON.stringify(got) !== JSON.stringify(want)) {
+      failed.push(name + ': got ' + JSON.stringify(got) + ', want ' + JSON.stringify(want))
+    }
+  }
+
+  function key(win, el, name) {
+    el.dispatchEvent(new win.KeyboardEvent('keydown', {
+      key: name,
+      bubbles: true,
+      cancelable: true
+    }))
+  }
+
+  function type(win, input, text) {
+    const setter = Object.getOwnPropertyDescriptor(win.HTMLInputElement.prototype, 'value').set
+
+    setter.call(input, text)
+    input.dispatchEvent(new win.Event('input', { bubbles: true }))
+  }
+
+  async function mount(win, component, props) {
+    const box = win.document.createElement('div')
+
+    win.document.body.appendChild(box)
+    win.ReactDOM.createRoot(box).render(win.React.createElement(component, props))
+    await wait()
+
+    return box
+  }
+
+  function texts(box, selector) {
+    return Array.from(box.querySelectorAll(selector), (element) => element.textContent)
+  }
+
+  const options = [
+    { value: 'a', label: 'Alpha', group: 'Banks', description: 'Main account' },
+    { value: 'c', label: 'Cash', group: 'Other', keywords: ['wallet'] },
+    { value: 'b', label: 'Bravo', group: 'Banks', icon: 'home' }
+  ]
+
+  try {
+    const win = frame('InputCombobox')
+    const G = win.Grid
+    const mask = () => '****'
+    let box = await mount(win, G.InputCombobox, { 'aria-label': 'Grouped', options })
+    let input = box.querySelector('input')
+
+    input.click()
+    await wait()
+    is('groups', texts(box, '.gds-option-group>.gds-menu-label'), ['Banks', 'Other'])
+    const group = box.querySelector('[role=group]')
+
+    is('groupName', win.document.getElementById(group.getAttribute('aria-labelledby')).textContent, 'Banks')
+    is('order', texts(box, '[role=option] .gds-option-text'), ['AlphaMain account', 'Bravo', 'Cash'])
+    key(win, input, 'ArrowDown')
+    await wait()
+    key(win, input, 'ArrowDown')
+    await wait()
+    is('activeFollowsSections', box.querySelector('.gds-option.is-active').textContent, 'Cash')
+    type(win, input, 'main acc')
+    await wait()
+    is('searchDescription', box.querySelectorAll('[role=option]').length, 1)
+    type(win, input, 'wallet')
+    await wait()
+    is('searchKeywords', texts(box, '[role=option]'), ['Cash'])
+
+    box = await mount(win, G.InputCombobox, {
+      'aria-label': 'Masked',
+      defaultValue: 'a',
+      options,
+      renderOption: mask,
+      renderValue: mask
+    })
+    input = box.querySelector('input')
+    const described = () => (input.getAttribute('aria-describedby') || '').split(' ')
+      .map((part) => win.document.getElementById(part)?.textContent ?? '').join('')
+
+    is('maskedValue', input.value, '')
+    is('maskedDescription', described(), 'Alpha')
+    is('maskedOverlay', box.querySelector('.gds-combo-value').textContent, '****')
+    input.focus()
+    input.click()
+    await wait()
+    is('maskedOptionName', box.querySelector('[role=option]').getAttribute('aria-label'), 'Alpha')
+    is('maskedOptionContent', box.querySelector('.gds-option-custom').textContent, '****')
+    is('maskedOptionHidden', box.querySelector('.gds-option-custom').getAttribute('aria-hidden'), 'true')
+    type(win, input, 'b')
+    await wait()
+    is('typingSearches', input.value, 'b')
+    is('typingShowsText', box.querySelector('.gds-combo-value'), null)
+    key(win, input, 'Escape')
+    await wait()
+    key(win, input, 'Escape')
+    await wait()
+    is('secondEscapeEmpties', input.value, '')
+    input.blur()
+    await wait()
+    is('blurMasksAgain', [input.value, box.querySelector('.gds-combo-value')?.textContent], ['', '****'])
+
+    const changes = []
+
+    box = await mount(win, G.InputCombobox, {
+      'aria-label': 'Required',
+      defaultValue: 'a',
+      name: 'account',
+      placeholder: 'Pick one',
+      required: true,
+      onValueChange: (value) => changes.push(value),
+      options,
+      renderValue: mask
+    })
+    input = box.querySelector('input')
+    is('maskedRequired', [input.checkValidity(), input.getAttribute('aria-required'), input.placeholder], [true, 'true', ''])
+    is('maskedSubmits', box.querySelector('input[type=hidden]').value, 'a')
+    input.focus()
+    key(win, input, 'Backspace')
+    await wait()
+    is('backspaceClears', [changes, box.querySelector('input[type=hidden]').value, input.checkValidity()], [[null], '', false])
+    is('clearedHasNoDescription', [input.value, input.placeholder, described()], ['', 'Pick one', ''])
+
+    // A parent that answers late, and one that switches masking on with the label already shown.
+    const host = win.document.createElement('div')
+
+    win.document.body.appendChild(host)
+
+    const root = win.ReactDOM.createRoot(host)
+    const show = (props) => root.render(win.React.createElement(G.InputCombobox, { 'aria-label': 'Late', options, ...props }))
+
+    show({ value: null, renderValue: mask })
+    await wait()
+    input = host.querySelector('input')
+    input.focus()
+    input.click()
+    await wait()
+    host.querySelector('[role=option]').click()
+    await wait()
+    is('pickWithoutValue', input.value, '')
+    show({ value: 'b', renderValue: mask })
+    await wait()
+    is('lateValue', input.value, '')
+    show({ value: 'b' })
+    await wait()
+    is('unmasked', input.value, 'Bravo')
+    show({ value: 'b', renderValue: mask })
+    await wait()
+    is('maskedOnTheFly', input.value, '')
+
+    const select = frame('InputSelect')
+
+    box = await mount(select, select.Grid.InputSelect, {
+      'aria-label': 'Masked select',
+      defaultValue: 'a',
+      options,
+      renderValue: mask
+    })
+    const trigger = box.querySelector('button')
+
+    is('selectValueHidden', trigger.querySelector('.gds-option-custom').getAttribute('aria-hidden'), 'true')
+    is('selectValueLabel', trigger.querySelector('.gds-sr').textContent, 'Alpha')
+
+    box = await mount(select, select.Grid.InputSelect, { native: true, options, 'aria-label': 'Native groups' })
+    is('optgroups', Array.from(box.querySelectorAll('optgroup'), (element) => element.label), ['Banks', 'Other'])
+
+    const multi = frame('InputMultiSelect')
+
+    box = await mount(multi, multi.Grid.InputMultiSelect, {
+      'aria-label': 'Masked tags',
+      defaultValue: ['a'],
+      options,
+      renderValue: mask
+    })
+    const tag = box.querySelector('.gds-tag-label')
+
+    is('tagContent', tag.querySelector('.gds-option-custom').textContent, '****')
+    is('tagNoTitle', tag.getAttribute('title'), null)
+    is('tagRemoveName', box.querySelector('.gds-tag-x').getAttribute('aria-label'), 'Remove Alpha')
+  } catch (error) {
+    failed.push(String(error && error.stack))
+  }
+
+  out.failed = failed
+
+  return out
+}

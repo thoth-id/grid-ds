@@ -1,9 +1,9 @@
 import { cx, norm } from '../../../../web/src/utils'
 import { Input } from '../Input/Input'
 import { useAnchor } from '../../shared/anchor'
-import { useControlled } from '../../shared/hooks'
+import { useControlled, useIsoLayoutEffect } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
-import { Icon } from '../../shared/icon'
+import { Icon, renderIcon } from '../../shared/icon'
 import { createPart, findPart } from '../../shared/parts'
 import {
   inputAttrs,
@@ -16,7 +16,15 @@ import {
   inputWrap
 } from '../../shared/input'
 import type { InputAffixProps, InputBaseProps, InputTextNative, InputComponent } from '../../shared/input'
-import type { InputOption } from '../InputSelect/InputSelect'
+import {
+  isInputOptionMatch,
+  orderInputOptions,
+  renderInputOptionBody,
+  renderInputOptions,
+  scrollInputOptionActive
+} from '../../shared/options'
+import type { InputOptionState } from '../../shared/options'
+import type { InputListOption } from '../InputSelect/InputSelect'
 import { h, useEffect, useRef, useState } from '../../shared/react'
 import type {
   ChangeEvent,
@@ -39,9 +47,19 @@ export interface InputComboboxOwnProps extends InputAffixProps {
   defaultQuery?: string
   /** Controlled state. The list asks to change it through `onOpen` and `onClose`. */
   open?: boolean
-  options: InputOption[]
+  options: InputListOption[]
   onClose?: () => void
   onOpen?: () => void
+  /**
+   * Draws the content of an option. It is hidden from assistive tech, which gets `label`
+   * and `description`.
+   */
+  renderOption?: (option: InputListOption, state: InputOptionState) => ReactNode
+  /**
+   * Draws the chosen value over the closed field, such as a masked name. The input stays empty
+   * until the user types, and `label` describes it for screen readers only.
+   */
+  renderValue?: (option: InputListOption) => ReactNode
 }
 
 export type InputComboboxProps = InputBaseProps<string | null, HTMLInputElement, InputComboboxOwnProps, InputTextNative>
@@ -56,34 +74,16 @@ export interface InputComboboxComponent extends InputComponent<InputComboboxProp
 
 const InputComboboxEmpty = createPart('InputComboboxEmpty')
 
-function scrollInputComboboxActive(list: HTMLUListElement, index: number): void {
-  const element = list.children[index]
-
-  if (!(element instanceof HTMLElement)) {
-    return
-  }
-
-  const bottom = element.offsetTop + element.offsetHeight
-  const isAbove = element.offsetTop < list.scrollTop
-  const isBelow = bottom > list.scrollTop + list.clientHeight
-
-  if (isAbove) {
-    list.scrollTop = element.offsetTop
-  } else if (isBelow) {
-    list.scrollTop = bottom - list.clientHeight
-  }
-}
-
 function getInputComboboxShown(
-  options: InputOption[],
+  options: InputListOption[],
   search: string,
   isSelectedQuery: boolean
-): InputOption[] {
+): InputListOption[] {
   if (!search || isSelectedQuery) {
     return options
   }
 
-  return options.filter((option) => norm(option.label).indexOf(search) >= 0)
+  return options.filter((option) => isInputOptionMatch(option, search))
 }
 
 function InputComboboxField(
@@ -103,10 +103,12 @@ function InputComboboxField(
     value: controlledValue,
     onClose,
     onOpen,
-    onValueChange
+    onValueChange,
+    renderOption,
+    renderValue
   } = props
   const defaultValue = defaultValueProp ?? null
-  const options = optionsProp || []
+  const options = orderInputOptions(optionsProp || [])
   const t = useT()
   const empty = findPart(children, InputComboboxEmpty)
   const id = inputId(props)
@@ -114,6 +116,7 @@ function InputComboboxField(
   const selected = options.find((option) => option.value === value)
   const selectedLabel = selected ? selected.label : null
   const [query, setQuery] = useState(defaultQuery ?? selectedLabel ?? '')
+  const [isEditing, setIsEditing] = useState(defaultQuery !== undefined)
   const isFrozen = locked || disabled
   const anchor = useAnchor({
     closeOnBlur: true,
@@ -128,23 +131,32 @@ function InputComboboxField(
   const [active, setActive] = useState(0)
   const listRef = useRef<HTMLUListElement>(null)
   const previousRef = useRef(value)
-  const trimmed = query.trim()
+  // With `renderValue` only what the user types goes into the input: a label painted transparent
+  // still shows through undo, forced colors or a failed selection.
+  const isValueHidden = Boolean(renderValue) && !isEditing
+  const text = isValueHidden ? '' : query
+  const trimmed = text.trim()
   const search = norm(trimmed)
-  const isSelectedQuery = Boolean(selected && query === selected.label)
+  const isSelectedQuery = Boolean(selected && text === selected.label)
   const shown = getInputComboboxShown(options, search, isSelectedQuery)
   const hasActive = isOpen && Boolean(shown[active])
+  const isMasked = Boolean(isValueHidden && selected)
+  const hasValue = value !== null && value !== undefined
+  const isLeadShown = Boolean(!renderValue && selected?.icon && query === selectedLabel)
 
   function getInput(): HTMLElement | null {
     return anchor.wrap.current?.querySelector('input') ?? null
   }
 
-  useEffect(() => {
+  // Before paint: a masked field must not show the previous label for a frame.
+  useIsoLayoutEffect(() => {
     if (previousRef.current === value) {
       return
     }
 
     previousRef.current = value
     setQuery(selectedLabel ?? '')
+    setIsEditing(false)
   }, [value])
 
   useEffect(() => {
@@ -163,7 +175,7 @@ function InputComboboxField(
       return
     }
 
-    scrollInputComboboxActive(list, active)
+    scrollInputOptionActive(list, `${id}-o${active}`)
   }, [active, isOpen])
 
   function change(next: string | null): void {
@@ -171,7 +183,7 @@ function InputComboboxField(
     onValueChange?.(next)
   }
 
-  function choose(option: InputOption | undefined): void {
+  function choose(option: InputListOption | undefined): void {
     if (!option || option.disabled) {
       return
     }
@@ -183,6 +195,7 @@ function InputComboboxField(
     }
 
     setQuery(option.label)
+    setIsEditing(false)
     anchor.hide()
   }
 
@@ -190,6 +203,16 @@ function InputComboboxField(
     inputCall(props, 'onKeyDown', event)
 
     if (isFrozen) {
+      return
+    }
+
+    // The empty input of a hidden value has no text to delete, so no change event comes.
+    if (isValueHidden && hasValue && (event.key === 'Backspace' || event.key === 'Delete')) {
+      event.preventDefault()
+      previousRef.current = null
+      setQuery('')
+      change(null)
+
       return
     }
 
@@ -244,11 +267,11 @@ function InputComboboxField(
     const typed = event.target.value
 
     setQuery(typed)
+    setIsEditing(true)
     anchor.setOpen(true)
     setActive(0)
 
     const isTypedEmpty = !typed
-    const hasValue = value !== null && value !== undefined
 
     if (isTypedEmpty && hasValue) {
       previousRef.current = null
@@ -264,39 +287,12 @@ function InputComboboxField(
 
   function onBlur(event: FocusEvent<HTMLInputElement>): void {
     setQuery(selectedLabel ?? '')
+    setIsEditing(false)
 
     inputCall(props, 'onBlur', event)
   }
 
-  function renderMark(option: InputOption): ReactNode {
-    if (!search) {
-      return option.label
-    }
-
-    const index = norm(option.label).indexOf(search)
-
-    if (index < 0) {
-      return option.label
-    }
-
-    const end = index + search.length
-    const before = option.label.slice(0, index)
-    const match = option.label.slice(index, end)
-    const after = option.label.slice(end)
-
-    return [
-      before,
-      h('mark', {
-        key: 'm',
-        className: 'gds-match'
-      },
-        match
-      ),
-      after
-    ]
-  }
-
-  function renderOption(option: InputOption, index: number): ReactElement {
+  function renderListOption(option: InputListOption, index: number): ReactElement {
     const isSelected = option.value === value
 
     function onPointerMove(): void {
@@ -313,25 +309,33 @@ function InputComboboxField(
       choose(option)
     }
 
+    const optionId = `${id}-o${index}`
+    const custom = renderOption?.(option, {
+      query: isSelectedQuery ? '' : trimmed,
+      selected: isSelected
+    })
+    const body = renderInputOptionBody(option, optionId, custom, isSelectedQuery ? '' : search)
+
     return h('li', {
+      ...body.attrs,
       key: option.value,
       'aria-disabled': option.disabled || undefined,
       'aria-selected': isSelected,
       className: cx('gds-option', index === active && 'is-active'),
-      id: `${id}-o${index}`,
+      id: optionId,
       role: 'option',
       onClick: onOptionClick,
       onPointerDown,
       onPointerMove
     },
-      h('span', null, renderMark(option)),
+      body.content,
       isSelected && h(Icon, { name: 'check' })
     )
   }
 
   function renderItems(): ReactNode {
     if (shown.length) {
-      return shown.map(renderOption)
+      return renderInputOptions(shown, id, renderListOption)
     }
 
     return h('li', {
@@ -342,32 +346,51 @@ function InputComboboxField(
     )
   }
 
+  const baseAttrs = inputAttrs(props, id, {
+    autoComplete: 'off',
+    type: 'text'
+  })
+  const describedBy = baseAttrs['aria-describedby'] as string | undefined
+  const isRequired = Boolean(baseAttrs.required)
+  const valueId = `${id}-v`
   const attrs: InputHTMLAttributes<HTMLInputElement> & RefAttributes<HTMLInputElement> = {
-    ...inputAttrs(props, id, {
-      autoComplete: 'off',
-      type: 'text'
-    }),
+    ...baseAttrs,
     ref,
     'aria-activedescendant': hasActive ? `${id}-o${active}` : undefined,
     'aria-autocomplete': 'list',
     'aria-controls': `${id}-l`,
     'aria-expanded': isOpen,
+    'aria-describedby': isMasked ? cx(describedBy, valueId) : describedBy,
+    'aria-required': isRequired || undefined,
     className: 'gds-input gds-combo-input',
     name: undefined,
+    placeholder: isMasked ? undefined : props.placeholder,
+    // The value is in the hidden input: an empty box must not fail the form.
+    required: isValueHidden && hasValue ? false : isRequired,
     role: 'combobox',
-    value: query,
+    value: text,
     onBlur,
     onChange: inputChain(props, 'onChange', onInputChange),
     onClick: inputChain(props, 'onClick', onClick),
     onKeyDown
   }
   const input = h('input', attrs)
-  const combo = h('div', { className: 'gds-combo' },
-    h(Icon, {
+  const lead = isLeadShown
+    ? h('span', { className: 'gds-combo-icon' }, renderIcon(selected?.icon))
+    : h(Icon, {
       className: 'gds-combo-icon',
       name: 'search'
-    }),
-    input
+    })
+  const combo = h('div', { className: 'gds-combo' },
+    lead,
+    input,
+    isMasked && selected && h('div', {
+      'aria-hidden': true,
+      className: 'gds-combo-value'
+    },
+      renderValue?.(selected)
+    ),
+    isMasked && h('span', { className: 'gds-sr', id: valueId }, selectedLabel)
   )
 
   const wrap = h('div', {

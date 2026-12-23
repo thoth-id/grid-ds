@@ -89,6 +89,7 @@
 @keyframes gds-fade{from{opacity:0}}
 /* packages/react/src/shared/icon.css */
 .gds-icon{display:block;flex:none;width:1em;height:1em;overflow:hidden;font-family:'Material Symbols Sharp';font-size:16px;font-weight:400;font-style:normal;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;direction:ltr;font-feature-settings:'liga';font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 20;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
+.gds-icon-node{display:flex;flex:none;align-items:center}
 /* packages/react/src/shared/field.css */
 .gds-field{display:flex;flex-direction:column;gap:6px;min-width:0}
 .gds-label{color:var(--gds-ink);font:500 13px/16px var(--gds-font-sans)}
@@ -307,6 +308,17 @@ button.gds-mob-grab:focus-visible{outline:2px solid var(--gds-focus);outline-off
 .gds-pwa-steps li+li{margin-top:var(--gds-space-1)}
 .gds-pwa-inline{display:inline-block;font-size:16px;vertical-align:-3px;color:var(--gds-ink)}
 .gds-pwa-error{margin-top:var(--gds-space-2);color:var(--gds-danger)}
+/* packages/react/src/shared/options.css */
+.gds-option-group>ul{margin:0;padding:0;list-style:none}
+.gds-option-group:not(:last-child) .gds-option:last-child{border-bottom:1px solid var(--gds-line)}
+.gds-option-group>.gds-menu-label{border-bottom:1px solid var(--gds-line);cursor:default}
+.gds-option:has(>.gds-option-lead,>.gds-option-custom,>.gds-option-text>.gds-option-desc){height:auto;min-height:var(--gds-h)}
+.gds-option-lead{display:flex;flex:none;justify-content:center;min-width:16px}
+.gds-option-lead+.gds-option-text,.gds-option-custom{flex:1;min-width:0}
+.gds-option-text:has(>.gds-option-desc){display:flex;flex:1;flex-direction:column;padding:var(--gds-space-1) 0}
+.gds-option-desc{color:var(--gds-ink-muted);font-size:12px;font-weight:400;line-height:16px}
+.gds-value--rich{display:flex;flex:1;align-items:center;gap:var(--gds-space-2);min-width:0}
+.gds-value--rich>.gds-value{min-width:0}
 /* packages/react/src/shared/pickers.css */
 .gds-affix>.gds-pop-wrap{position:static;flex:1;min-width:0}
 .gds-affix:has(>.gds-pop-wrap>[aria-invalid=true])::after{content:'';position:absolute;inset:0;z-index:2;border:1px solid var(--gds-danger);pointer-events:none}
@@ -773,6 +785,8 @@ button.gds-agenda-row{transition:none!important}
 .gds-combo-input{padding-left:calc(var(--gds-px) + 24px)}
 .gds-match{background:none;color:inherit;font-weight:600}
 .gds-empty{color:var(--gds-ink-muted);cursor:default}
+/* The label stays in the input for assistive tech while `renderValue` is drawn over it. */
+.gds-combo-value{position:absolute;top:50%;right:var(--gds-px);left:calc(var(--gds-px) + 24px);z-index:2;overflow:hidden;font:400 var(--gds-fs)/1.2 var(--gds-font-sans);text-overflow:ellipsis;white-space:nowrap;transform:translateY(-50%);pointer-events:none}
 /* packages/react/src/components/InputCheckbox/InputCheckbox.css */
 .is-locked .gds-check{cursor:default}
 .is-locked .gds-check:hover .gds-check-box{border-color:var(--gds-line-strong)}

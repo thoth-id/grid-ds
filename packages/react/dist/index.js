@@ -2117,6 +2117,17 @@ function Icon(props) {
 		style: size ? { fontSize: size } : void 0
 	}, glyph);
 }
+function renderIcon(icon, size) {
+	if (!icon) return null;
+	if (typeof icon === "string") return h(Icon, {
+		name: icon,
+		size
+	});
+	return h("span", {
+		"aria-hidden": true,
+		className: "gds-icon-node"
+	}, icon);
+}
 // packages/web/src/code.ts
 function codeLineStart(value, pos) {
 	if (pos <= 0) return 0;
@@ -11588,26 +11599,149 @@ const InputColor = inputField(InputColorField, {
 	pick: true
 });
 Input.Color = InputColor;
+// packages/react/src/shared/options.ts
+/** The options of each section together, sections in the order they first appear. */
+function orderInputOptions(options) {
+	const sections = /* @__PURE__ */ new Map();
+	for (const option of options) {
+		var _option$group;
+		const key = (_option$group = option.group) !== null && _option$group !== void 0 ? _option$group : "";
+		const section = sections.get(key);
+		if (section) section.push(option);
+		else sections.set(key, [option]);
+	}
+	return Array.from(sections.values()).flat();
+}
+function isInputOptionMatch(option, search) {
+	var _option$description, _option$keywords;
+	return [
+		option.label,
+		(_option$description = option.description) !== null && _option$description !== void 0 ? _option$description : "",
+		...(_option$keywords = option.keywords) !== null && _option$keywords !== void 0 ? _option$keywords : []
+	].some((text) => norm(text).indexOf(search) >= 0);
+}
+function renderInputOptionMark(text, search) {
+	const index = search ? norm(text).indexOf(search) : -1;
+	if (index < 0) return text;
+	const end = index + search.length;
+	const before = text.slice(0, index);
+	const match = text.slice(index, end);
+	const after = text.slice(end);
+	return [
+		before,
+		h("mark", {
+			key: "m",
+			className: "gds-match"
+		}, match),
+		after
+	];
+}
+/**
+* Custom content for an option or the chosen value: it is hidden from assistive tech, which gets
+* the plain label instead.
+*/
+function renderInputOptionMask(content, label) {
+	return [h("span", {
+		key: "c",
+		"aria-hidden": true,
+		className: "gds-option-custom"
+	}, content), h("span", {
+		key: "l",
+		className: "gds-sr"
+	}, label)];
+}
+function renderInputOptionBody(option, id, custom, search = "") {
+	const labelId = `${id}-label`;
+	const descriptionId = option.description ? `${id}-desc` : void 0;
+	if (custom !== void 0) return {
+		attrs: {
+			"aria-describedby": descriptionId,
+			"aria-label": option.label
+		},
+		content: [h("span", {
+			key: "c",
+			"aria-hidden": true,
+			className: "gds-option-custom"
+		}, custom), descriptionId && h("span", {
+			key: "d",
+			className: "gds-sr",
+			id: descriptionId
+		}, option.description)]
+	};
+	const lead = option.icon && h("span", {
+		key: "i",
+		className: "gds-option-lead"
+	}, renderIcon(option.icon));
+	const label = renderInputOptionMark(option.label, search);
+	if (!descriptionId) return {
+		attrs: {},
+		content: [lead, h("span", {
+			key: "t",
+			className: "gds-option-text"
+		}, label)]
+	};
+	return {
+		attrs: {
+			"aria-describedby": descriptionId,
+			"aria-labelledby": labelId
+		},
+		content: [lead, h("span", {
+			key: "t",
+			className: "gds-option-text"
+		}, h("span", { id: labelId }, label), h("span", {
+			className: "gds-option-desc",
+			id: descriptionId
+		}, option.description))]
+	};
+}
+/** The options of a listbox, already ordered, with a labelled group around each section. */
+function renderInputOptions(options, id, renderOption) {
+	const items = options.map(renderOption);
+	const nodes = [];
+	let start = 0;
+	while (start < options.length) {
+		const group = options[start].group;
+		let end = start + 1;
+		while (end < options.length && options[end].group === group) end++;
+		if (group) {
+			const labelId = `${id}-g${start}`;
+			nodes.push(h("li", {
+				key: "group:" + group,
+				className: "gds-option-group",
+				role: "presentation"
+			}, h("div", {
+				className: "gds-menu-label",
+				id: labelId
+			}, group), h("ul", {
+				"aria-labelledby": labelId,
+				role: "group"
+			}, items.slice(start, end))));
+		} else nodes.push(...items.slice(start, end));
+		start = end;
+	}
+	return nodes;
+}
+/** Scrolls the list only as far as needed to show the option, with its section name when it is the first. */
+function scrollInputOptionActive(list, id) {
+	const option = list.querySelector(`[id="${id}"]`);
+	if (!option) return;
+	const group = !option.previousElementSibling ? option.closest(".gds-option-group") : null;
+	const top = (group !== null && group !== void 0 ? group : option).offsetTop;
+	const bottom = option.offsetTop + option.offsetHeight;
+	if (top < list.scrollTop) list.scrollTop = top;
+	else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
+}
 // packages/react/src/components/InputCombobox/InputCombobox.ts
 const InputComboboxEmpty = createPart("InputComboboxEmpty");
-function scrollInputComboboxActive(list, index) {
-	const element = list.children[index];
-	if (!(element instanceof HTMLElement)) return;
-	const bottom = element.offsetTop + element.offsetHeight;
-	const isAbove = element.offsetTop < list.scrollTop;
-	const isBelow = bottom > list.scrollTop + list.clientHeight;
-	if (isAbove) list.scrollTop = element.offsetTop;
-	else if (isBelow) list.scrollTop = bottom - list.clientHeight;
-}
 function getInputComboboxShown(options, search, isSelectedQuery) {
 	if (!search || isSelectedQuery) return options;
-	return options.filter((option) => norm(option.label).indexOf(search) >= 0);
+	return options.filter((option) => isInputOptionMatch(option, search));
 }
 function InputComboboxField(props, ref) {
 	var _ref;
-	const { children, defaultOpen, defaultQuery, defaultValue: defaultValueProp, disabled, locked, name, open, options: optionsProp, value: controlledValue, onClose, onOpen, onValueChange } = props;
+	const { children, defaultOpen, defaultQuery, defaultValue: defaultValueProp, disabled, locked, name, open, options: optionsProp, value: controlledValue, onClose, onOpen, onValueChange, renderOption, renderValue } = props;
 	const defaultValue = defaultValueProp !== null && defaultValueProp !== void 0 ? defaultValueProp : null;
-	const options = optionsProp || [];
+	const options = orderInputOptions(optionsProp || []);
 	const t = useT();
 	const empty = findPart(children, InputComboboxEmpty);
 	const id = inputId(props);
@@ -11615,6 +11749,7 @@ function InputComboboxField(props, ref) {
 	const selected = options.find((option) => option.value === value);
 	const selectedLabel = selected ? selected.label : null;
 	const [query, setQuery] = useState((_ref = defaultQuery !== null && defaultQuery !== void 0 ? defaultQuery : selectedLabel) !== null && _ref !== void 0 ? _ref : "");
+	const [isEditing, setIsEditing] = useState(defaultQuery !== void 0);
 	const isFrozen = locked || disabled;
 	const anchor = useAnchor({
 		closeOnBlur: true,
@@ -11629,17 +11764,25 @@ function InputComboboxField(props, ref) {
 	const [active, setActive] = useState(0);
 	const listRef = useRef(null);
 	const previousRef = useRef(value);
-	const search = norm(query.trim());
-	const shown = getInputComboboxShown(options, search, Boolean(selected && query === selected.label));
+	const isValueHidden = Boolean(renderValue) && !isEditing;
+	const text = isValueHidden ? "" : query;
+	const trimmed = text.trim();
+	const search = norm(trimmed);
+	const isSelectedQuery = Boolean(selected && text === selected.label);
+	const shown = getInputComboboxShown(options, search, isSelectedQuery);
 	const hasActive = isOpen && Boolean(shown[active]);
+	const isMasked = Boolean(isValueHidden && selected);
+	const hasValue = value !== null && value !== void 0;
+	const isLeadShown = Boolean(!renderValue && (selected === null || selected === void 0 ? void 0 : selected.icon) && query === selectedLabel);
 	function getInput() {
 		var _anchor$wrap$current$, _anchor$wrap$current;
 		return (_anchor$wrap$current$ = (_anchor$wrap$current = anchor.wrap.current) === null || _anchor$wrap$current === void 0 ? void 0 : _anchor$wrap$current.querySelector("input")) !== null && _anchor$wrap$current$ !== void 0 ? _anchor$wrap$current$ : null;
 	}
-	useEffect(() => {
+	useIsoLayoutEffect(() => {
 		if (previousRef.current === value) return;
 		previousRef.current = value;
 		setQuery(selectedLabel !== null && selectedLabel !== void 0 ? selectedLabel : "");
+		setIsEditing(false);
 	}, [value]);
 	useEffect(() => {
 		const isQueryEmpty = !query;
@@ -11649,7 +11792,7 @@ function InputComboboxField(props, ref) {
 	useEffect(() => {
 		const list = listRef.current;
 		if (!isOpen || !list) return;
-		scrollInputComboboxActive(list, active);
+		scrollInputOptionActive(list, `${id}-o${active}`);
 	}, [active, isOpen]);
 	function change(next) {
 		setValue(next);
@@ -11660,11 +11803,19 @@ function InputComboboxField(props, ref) {
 		previousRef.current = option.value;
 		if (option.value !== value) change(option.value);
 		setQuery(option.label);
+		setIsEditing(false);
 		anchor.hide();
 	}
 	function onKeyDown(event) {
 		inputCall(props, "onKeyDown", event);
 		if (isFrozen) return;
+		if (isValueHidden && hasValue && (event.key === "Backspace" || event.key === "Delete")) {
+			event.preventDefault();
+			previousRef.current = null;
+			setQuery("");
+			change(null);
+			return;
+		}
 		const item = shown[active];
 		const nextActive = Math.min(active + 1, shown.length - 1);
 		const previousActive = Math.max(active - 1, 0);
@@ -11698,9 +11849,10 @@ function InputComboboxField(props, ref) {
 		if (locked) return;
 		const typed = event.target.value;
 		setQuery(typed);
+		setIsEditing(true);
 		anchor.setOpen(true);
 		setActive(0);
-		if (!typed && value !== null && value !== void 0) {
+		if (!typed && hasValue) {
 			previousRef.current = null;
 			change(null);
 		}
@@ -11710,26 +11862,10 @@ function InputComboboxField(props, ref) {
 	}
 	function onBlur(event) {
 		setQuery(selectedLabel !== null && selectedLabel !== void 0 ? selectedLabel : "");
+		setIsEditing(false);
 		inputCall(props, "onBlur", event);
 	}
-	function renderMark(option) {
-		if (!search) return option.label;
-		const index = norm(option.label).indexOf(search);
-		if (index < 0) return option.label;
-		const end = index + search.length;
-		const before = option.label.slice(0, index);
-		const match = option.label.slice(index, end);
-		const after = option.label.slice(end);
-		return [
-			before,
-			h("mark", {
-				key: "m",
-				className: "gds-match"
-			}, match),
-			after
-		];
-	}
-	function renderOption(option, index) {
+	function renderListOption(option, index) {
 		const isSelected = option.value === value;
 		function onPointerMove() {
 			if (!option.disabled) setActive(index);
@@ -11740,49 +11876,70 @@ function InputComboboxField(props, ref) {
 		function onOptionClick() {
 			choose(option);
 		}
+		const optionId = `${id}-o${index}`;
+		const body = renderInputOptionBody(option, optionId, renderOption === null || renderOption === void 0 ? void 0 : renderOption(option, {
+			query: isSelectedQuery ? "" : trimmed,
+			selected: isSelected
+		}), isSelectedQuery ? "" : search);
 		return h("li", {
+			...body.attrs,
 			key: option.value,
 			"aria-disabled": option.disabled || void 0,
 			"aria-selected": isSelected,
 			className: cx("gds-option", index === active && "is-active"),
-			id: `${id}-o${index}`,
+			id: optionId,
 			role: "option",
 			onClick: onOptionClick,
 			onPointerDown,
 			onPointerMove
-		}, h("span", null, renderMark(option)), isSelected && h(Icon, { name: "check" }));
+		}, body.content, isSelected && h(Icon, { name: "check" }));
 	}
 	function renderItems() {
-		if (shown.length) return shown.map(renderOption);
+		if (shown.length) return renderInputOptions(shown, id, renderListOption);
 		return h("li", {
 			className: "gds-option gds-empty",
 			role: "presentation"
 		}, empty ? empty.props.children : t("combobox.empty"));
 	}
+	const baseAttrs = inputAttrs(props, id, {
+		autoComplete: "off",
+		type: "text"
+	});
+	const describedBy = baseAttrs["aria-describedby"];
+	const isRequired = Boolean(baseAttrs.required);
+	const valueId = `${id}-v`;
 	const attrs = {
-		...inputAttrs(props, id, {
-			autoComplete: "off",
-			type: "text"
-		}),
+		...baseAttrs,
 		ref,
 		"aria-activedescendant": hasActive ? `${id}-o${active}` : void 0,
 		"aria-autocomplete": "list",
 		"aria-controls": `${id}-l`,
 		"aria-expanded": isOpen,
+		"aria-describedby": isMasked ? cx(describedBy, valueId) : describedBy,
+		"aria-required": isRequired || void 0,
 		className: "gds-input gds-combo-input",
 		name: void 0,
+		placeholder: isMasked ? void 0 : props.placeholder,
+		required: isValueHidden && hasValue ? false : isRequired,
 		role: "combobox",
-		value: query,
+		value: text,
 		onBlur,
 		onChange: inputChain(props, "onChange", onInputChange),
 		onClick: inputChain(props, "onClick", onClick),
 		onKeyDown
 	};
 	const input = h("input", attrs);
-	const combo = h("div", { className: "gds-combo" }, h(Icon, {
+	const lead = isLeadShown ? h("span", { className: "gds-combo-icon" }, renderIcon(selected === null || selected === void 0 ? void 0 : selected.icon)) : h(Icon, {
 		className: "gds-combo-icon",
 		name: "search"
-	}), input);
+	});
+	const combo = h("div", { className: "gds-combo" }, lead, input, isMasked && selected && h("div", {
+		"aria-hidden": true,
+		className: "gds-combo-value"
+	}, renderValue === null || renderValue === void 0 ? void 0 : renderValue(selected)), isMasked && h("span", {
+		className: "gds-sr",
+		id: valueId
+	}, selectedLabel));
 	return inputWrap(props, id, h("div", {
 		...anchor.props,
 		ref: anchor.wrap,
@@ -12648,18 +12805,9 @@ const InputMask = inputField(InputMaskField, { empty: "" });
 Input.Mask = InputMask;
 // packages/react/src/components/InputMultiSelect/InputMultiSelect.ts
 const InputMultiSelectEmpty = createPart("InputMultiSelectEmpty");
-function scrollInputMultiSelectActive(list, index) {
-	const element = list.children[index];
-	if (!(element instanceof HTMLElement)) return;
-	const bottom = element.offsetTop + element.offsetHeight;
-	const isAbove = element.offsetTop < list.scrollTop;
-	const isBelow = bottom > list.scrollTop + list.clientHeight;
-	if (isAbove) list.scrollTop = element.offsetTop;
-	else if (isBelow) list.scrollTop = bottom - list.clientHeight;
-}
 function InputMultiSelectField(props, ref) {
-	const { children, creatable, defaultOpen, defaultValue, disabled, error, label, locked, max, name, open, options: optionsProp, placeholder, required, value: controlledValue, onClose, onOpen, onValueChange } = props;
-	const options = optionsProp || [];
+	const { children, creatable, defaultOpen, defaultValue, disabled, error, label, locked, max, name, open, options: optionsProp, placeholder, required, value: controlledValue, onClose, onOpen, onValueChange, renderOption, renderValue } = props;
+	const options = orderInputOptions(optionsProp || []);
 	const t = useT();
 	const empty = findPart(children, InputMultiSelectEmpty);
 	const id = inputId(props);
@@ -12692,7 +12840,7 @@ function InputMultiSelectField(props, ref) {
 	const isFull = value.length >= (max !== null && max !== void 0 ? max : 1e400);
 	let items = options.filter((option) => {
 		const isPicked = value.indexOf(option.value) >= 0;
-		const isMatch = !search || norm(option.label).indexOf(search) >= 0;
+		const isMatch = !search || isInputOptionMatch(option, search);
 		return !isPicked && isMatch;
 	});
 	if (creatable && raw) {
@@ -12713,7 +12861,7 @@ function InputMultiSelectField(props, ref) {
 	useEffect(() => {
 		const list = listRef.current;
 		if (!isShown || !list) return;
-		scrollInputMultiSelectActive(list, current);
+		scrollInputOptionActive(list, `${id}-o${current}`);
 	}, [current, isShown]);
 	function change(next) {
 		setValue(next);
@@ -12787,22 +12935,18 @@ function InputMultiSelectField(props, ref) {
 			anchor.setOpen(true);
 		}
 	}
-	function renderMark(option) {
-		if (!search) return option.label;
-		const index = norm(option.label).indexOf(search);
-		if (index < 0) return option.label;
-		const end = index + search.length;
-		const before = option.label.slice(0, index);
-		const match = option.label.slice(index, end);
-		const after = option.label.slice(end);
-		return [
-			before,
-			h("mark", {
-				key: "m",
-				className: "gds-match"
-			}, match),
-			after
-		];
+	function renderTagContent(item) {
+		const option = options.find((entry) => entry.value === item);
+		const text = getLabel(item);
+		if (option && renderValue) return h("span", { className: "gds-tag-label" }, renderInputOptionMask(renderValue(option), text));
+		return [(option === null || option === void 0 ? void 0 : option.icon) && h("span", {
+			key: "i",
+			className: "gds-option-lead"
+		}, renderIcon(option.icon, 14)), h("span", {
+			key: "t",
+			className: "gds-tag-label",
+			title: text
+		}, text)];
 	}
 	function renderTag(item) {
 		const text = getLabel(item);
@@ -12812,10 +12956,7 @@ function InputMultiSelectField(props, ref) {
 		return h("span", {
 			key: item,
 			className: "gds-tag"
-		}, h("span", {
-			className: "gds-tag-label",
-			title: text
-		}, text), !locked && h("button", {
+		}, renderTagContent(item), !locked && h("button", {
 			"aria-label": t("multiSelect.remove", { name: text }),
 			className: "gds-tag-x",
 			disabled,
@@ -12826,11 +12967,7 @@ function InputMultiSelectField(props, ref) {
 			size: 12
 		})));
 	}
-	function renderOptionContent(option) {
-		if (option.create) return h("span", null, t("multiSelect.create", { name: option.label }));
-		return h("span", null, renderMark(option));
-	}
-	function renderOption(option, index) {
+	function renderListOption(option, index) {
 		const prefix = option.create ? "new:" : "";
 		function onPointerMove() {
 			if (!option.disabled) setActive(index);
@@ -12841,20 +12978,30 @@ function InputMultiSelectField(props, ref) {
 		function onClick() {
 			add(option);
 		}
+		const optionId = `${id}-o${index}`;
+		const custom = option.create ? void 0 : renderOption === null || renderOption === void 0 ? void 0 : renderOption(option, {
+			query: raw,
+			selected: false
+		});
+		const body = option.create ? {
+			attrs: {},
+			content: h("span", null, t("multiSelect.create", { name: option.label }))
+		} : renderInputOptionBody(option, optionId, custom, search);
 		return h("li", {
+			...body.attrs,
 			key: prefix + option.value,
 			"aria-disabled": option.disabled || void 0,
 			"aria-selected": false,
 			className: cx("gds-option", index === current && "is-active"),
-			id: `${id}-o${index}`,
+			id: optionId,
 			role: "option",
 			onClick,
 			onPointerDown,
 			onPointerMove
-		}, renderOptionContent(option), option.create && h(Icon, { name: "plus" }));
+		}, body.content, option.create && h(Icon, { name: "plus" }));
 	}
 	function renderItems() {
-		if (items.length) return items.map(renderOption);
+		if (items.length) return renderInputOptions(items, id, renderListOption);
 		return h("li", {
 			className: "gds-option gds-empty",
 			role: "presentation"
@@ -13792,15 +13939,6 @@ const INPUT_SELECT_OPEN_KEYS = [
 	"ArrowUp",
 	"Enter"
 ];
-function scrollInputSelectActive(list, index) {
-	const element = list.children[index];
-	if (!(element instanceof HTMLElement)) return;
-	const bottom = element.offsetTop + element.offsetHeight;
-	const isAbove = element.offsetTop < list.scrollTop;
-	const isBelow = bottom > list.scrollTop + list.clientHeight;
-	if (isAbove) list.scrollTop = element.offsetTop;
-	else if (isBelow) list.scrollTop = bottom - list.clientHeight;
-}
 function InputSelectNativeField(props, ref) {
 	const { defaultValue: defaultValueProp, locked, nativeProps, options: optionsProp, placeholder, value: controlledValue, onValueChange } = props;
 	const defaultValue = defaultValueProp !== null && defaultValueProp !== void 0 ? defaultValueProp : null;
@@ -13825,12 +13963,23 @@ function InputSelectNativeField(props, ref) {
 		inputCall(props, "onKeyDown", event);
 		if (locked) inputLockKeys(event, true);
 	}
-	function renderOption(option) {
+	function renderNativeOption(option) {
 		return h("option", {
 			key: option.value,
 			disabled: option.disabled,
 			value: option.value
 		}, option.label);
+	}
+	function renderNativeOptions() {
+		const ordered = orderInputOptions(options);
+		return Array.from(new Set(ordered.map((option) => option.group))).map((group) => {
+			const items = ordered.filter((option) => option.group === group).map(renderNativeOption);
+			if (!group) return items;
+			return h("optgroup", {
+				key: "group:" + group,
+				label: group
+			}, items);
+		});
 	}
 	const attrs = {
 		...inputAttrs(props, id),
@@ -13845,7 +13994,7 @@ function InputSelectNativeField(props, ref) {
 	const select = h("select", attrs, (placeholder || value === null || value === void 0) && h("option", {
 		disabled: Boolean(placeholder),
 		value: ""
-	}, placeholder), options.map(renderOption));
+	}, placeholder), renderNativeOptions());
 	return inputWrap(props, id, inputBox(props, h("div", { className: "gds-native" }, select, h(Icon, {
 		className: "gds-native-icon",
 		name: "caret"
@@ -13853,9 +14002,9 @@ function InputSelectNativeField(props, ref) {
 }
 const InputSelectNative = React.forwardRef(InputSelectNativeField);
 function InputSelectListField(props, ref) {
-	const { defaultOpen, defaultValue: defaultValueProp, disabled, locked, name, open, options: optionsProp, placeholder, required, value: controlledValue, onClose, onOpen, onValueChange } = props;
+	const { defaultOpen, defaultValue: defaultValueProp, disabled, locked, name, open, options: optionsProp, placeholder, required, value: controlledValue, onClose, onOpen, onValueChange, renderOption, renderValue } = props;
 	const defaultValue = defaultValueProp !== null && defaultValueProp !== void 0 ? defaultValueProp : null;
-	const options = optionsProp || [];
+	const options = orderInputOptions(optionsProp || []);
 	const t = useT();
 	const id = inputId(props);
 	const [value, setValue] = useControlled(controlledValue, defaultValue);
@@ -13878,7 +14027,7 @@ function InputSelectListField(props, ref) {
 	useEffect(() => {
 		const list = listRef.current;
 		if (!isOpen || !list) return;
-		scrollInputSelectActive(list, active);
+		scrollInputOptionActive(list, `${id}-o${active}`);
 	}, [active, isOpen]);
 	function openList() {
 		const index = options.findIndex((option) => option.value === value);
@@ -13956,11 +14105,13 @@ function InputSelectListField(props, ref) {
 		if (isOpen) anchor.hide();
 		else openList();
 	}
-	function getLabel() {
-		if (selected) return selected.label;
-		return placeholder || t("select.placeholder");
+	function renderTriggerValue() {
+		if (!selected) return h("span", { className: "gds-placeholder" }, placeholder || t("select.placeholder"));
+		if (renderValue) return h("span", { className: "gds-value gds-value--rich" }, renderInputOptionMask(renderValue(selected), selected.label));
+		if (selected.icon) return h("span", { className: "gds-value gds-value--rich" }, renderIcon(selected.icon), h("span", { className: "gds-value" }, selected.label));
+		return h("span", { className: "gds-value" }, selected.label);
 	}
-	function renderOption(option, index) {
+	function renderListOption(option, index) {
 		const isSelected = option.value === value;
 		function onPointerMove() {
 			if (!option.disabled) setActive(index);
@@ -13968,16 +14119,22 @@ function InputSelectListField(props, ref) {
 		function onClick() {
 			choose(option);
 		}
+		const optionId = `${id}-o${index}`;
+		const body = renderInputOptionBody(option, optionId, renderOption === null || renderOption === void 0 ? void 0 : renderOption(option, {
+			query: "",
+			selected: isSelected
+		}));
 		return h("li", {
+			...body.attrs,
 			key: option.value,
 			"aria-disabled": option.disabled || void 0,
 			"aria-selected": isSelected,
 			className: cx("gds-option", index === active && "is-active"),
-			id: `${id}-o${index}`,
+			id: optionId,
 			role: "option",
 			onClick,
 			onPointerMove
-		}, h("span", null, option.label), isSelected && h(Icon, { name: "check" }));
+		}, body.content, isSelected && h(Icon, { name: "check" }));
 	}
 	const attrs = {
 		...inputAttrs(props, id, { type: "button" }),
@@ -13996,7 +14153,7 @@ function InputSelectListField(props, ref) {
 		onClick: inputChain(props, "onClick", onTriggerClick),
 		onKeyDown: onTriggerKeyDown
 	};
-	const trigger = h("button", attrs, h("span", { className: selected ? "gds-value" : "gds-placeholder" }, getLabel()), h(Icon, { name: "caret" }));
+	const trigger = h("button", attrs, renderTriggerValue(), h(Icon, { name: "caret" }));
 	return inputWrap(props, id, h("div", {
 		...anchor.props,
 		ref: anchor.wrap,
@@ -14010,7 +14167,7 @@ function InputSelectListField(props, ref) {
 		role: "listbox",
 		tabIndex: -1,
 		onKeyDown: onListKeyDown
-	}, options.map(renderOption)), inputHidden(name, value, disabled)));
+	}, renderInputOptions(options, id, renderListOption)), inputHidden(name, value, disabled)));
 }
 const InputSelectList = React.forwardRef(InputSelectListField);
 function InputSelectField(props, ref) {

@@ -3,7 +3,8 @@ import { Input } from '../Input/Input'
 import { useAnchor } from '../../shared/anchor'
 import { useControlled } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
-import { Icon } from '../../shared/icon'
+import { Icon, renderIcon } from '../../shared/icon'
+import type { IconSource } from '../../shared/icon'
 import {
   inputAttrs,
   inputBox,
@@ -17,6 +18,14 @@ import {
   inputWrap
 } from '../../shared/input'
 import type { InputAffixProps, InputBaseProps } from '../../shared/input'
+import {
+  orderInputOptions,
+  renderInputOptionBody,
+  renderInputOptionMask,
+  renderInputOptions,
+  scrollInputOptionActive
+} from '../../shared/options'
+import type { InputOptionState } from '../../shared/options'
 import { React, h, useEffect, useRef, useState } from '../../shared/react'
 import type {
   ButtonHTMLAttributes,
@@ -27,6 +36,7 @@ import type {
   KeyboardEvent,
   MouseEvent,
   ReactElement,
+  ReactNode,
   Ref,
   RefAttributes,
   SelectHTMLAttributes
@@ -38,20 +48,40 @@ export interface InputOption {
   value: string
 }
 
+/** Option of the list pickers: `Input.Select`, `Input.Combobox` and `Input.MultiSelect` */
+export interface InputListOption extends InputOption {
+  /** Secondary line, also searched */
+  description?: string
+  /** Options with the same `group` are listed together under it */
+  group?: string
+  /** A Material Symbols name or your own node, such as a bank logo */
+  icon?: IconSource
+  /** Extra words the search matches, never shown */
+  keywords?: string[]
+}
+
 export interface InputSelectListOwnProps extends InputAffixProps {
   /** Opens the list at first render, for previews and docs */
   defaultOpen?: boolean
   native?: false
   /** Controlled state. The list asks to change it through `onOpen` and `onClose`. */
   open?: boolean
-  options: InputOption[]
+  options: InputListOption[]
   onClose?: () => void
   onOpen?: () => void
+  /**
+   * Draws the content of an option. It is hidden from assistive tech, which gets `label`
+   * and `description`.
+   */
+  renderOption?: (option: InputListOption, state: InputOptionState) => ReactNode
+  /** Draws the chosen value in the closed field. Screen readers still get `label`. */
+  renderValue?: (option: InputListOption) => ReactNode
 }
 
 export interface InputSelectNativeOwnProps extends InputAffixProps {
   native: true
-  options: InputOption[]
+  /** The system picker shows `label` and `group` only */
+  options: InputListOption[]
 }
 
 /** The custom list: `ref` points to the trigger button */
@@ -66,9 +96,11 @@ interface InputSelectHostOwnProps extends InputAffixProps {
   defaultOpen?: boolean
   native?: boolean
   open?: boolean
-  options: InputOption[]
+  options: InputListOption[]
   onClose?: () => void
   onOpen?: () => void
+  renderOption?: (option: InputListOption, state: InputOptionState) => ReactNode
+  renderValue?: (option: InputListOption) => ReactNode
 }
 
 // One field for both elements: the helpers see the events of either, and
@@ -102,24 +134,6 @@ type InputSelectListRefProps = InputSelectListProps & RefAttributes<HTMLButtonEl
 type InputSelectNativeRefProps = InputSelectNativeProps & RefAttributes<HTMLSelectElement>
 
 const INPUT_SELECT_OPEN_KEYS = [' ', 'ArrowDown', 'ArrowUp', 'Enter']
-
-function scrollInputSelectActive(list: HTMLUListElement, index: number): void {
-  const element = list.children[index]
-
-  if (!(element instanceof HTMLElement)) {
-    return
-  }
-
-  const bottom = element.offsetTop + element.offsetHeight
-  const isAbove = element.offsetTop < list.scrollTop
-  const isBelow = bottom > list.scrollTop + list.clientHeight
-
-  if (isAbove) {
-    list.scrollTop = element.offsetTop
-  } else if (isBelow) {
-    list.scrollTop = bottom - list.clientHeight
-  }
-}
 
 function InputSelectNativeField(
   props: InputSelectNativeProps,
@@ -168,7 +182,7 @@ function InputSelectNativeField(
     }
   }
 
-  function renderOption(option: InputOption): ReactElement {
+  function renderNativeOption(option: InputListOption): ReactElement {
     return h('option', {
       key: option.value,
       disabled: option.disabled,
@@ -176,6 +190,26 @@ function InputSelectNativeField(
     },
       option.label
     )
+  }
+
+  function renderNativeOptions(): ReactNode {
+    const ordered = orderInputOptions(options)
+    const groups = Array.from(new Set(ordered.map((option) => option.group)))
+
+    return groups.map((group) => {
+      const items = ordered.filter((option) => option.group === group).map(renderNativeOption)
+
+      if (!group) {
+        return items
+      }
+
+      return h('optgroup', {
+        key: 'group:' + group,
+        label: group
+      },
+        items
+      )
+    })
   }
 
   const attrs: InputSelectNativeAttrs = {
@@ -196,7 +230,7 @@ function InputSelectNativeField(
     },
       placeholder
     ),
-    options.map(renderOption)
+    renderNativeOptions()
   )
   const box = h('div', { className: 'gds-native' },
     select,
@@ -228,10 +262,12 @@ function InputSelectListField(
     value: controlledValue,
     onClose,
     onOpen,
-    onValueChange
+    onValueChange,
+    renderOption,
+    renderValue
   } = props
   const defaultValue = defaultValueProp ?? null
-  const options = optionsProp || []
+  const options = orderInputOptions(optionsProp || [])
   const t = useT()
   const id = inputId(props)
   const [value, setValue] = useControlled(controlledValue, defaultValue)
@@ -262,7 +298,7 @@ function InputSelectListField(
       return
     }
 
-    scrollInputSelectActive(list, active)
+    scrollInputOptionActive(list, `${id}-o${active}`)
   }, [active, isOpen])
 
   function openList(): void {
@@ -278,7 +314,7 @@ function InputSelectListField(
     anchor.close()
   }
 
-  function choose(option: InputOption | undefined): void {
+  function choose(option: InputListOption | undefined): void {
     if (!option || option.disabled) {
       return
     }
@@ -387,15 +423,28 @@ function InputSelectListField(
     }
   }
 
-  function getLabel(): string {
-    if (selected) {
-      return selected.label
+  function renderTriggerValue(): ReactElement {
+    if (!selected) {
+      return h('span', { className: 'gds-placeholder' }, placeholder || t('select.placeholder'))
     }
 
-    return placeholder || t('select.placeholder')
+    if (renderValue) {
+      return h('span', { className: 'gds-value gds-value--rich' },
+        renderInputOptionMask(renderValue(selected), selected.label)
+      )
+    }
+
+    if (selected.icon) {
+      return h('span', { className: 'gds-value gds-value--rich' },
+        renderIcon(selected.icon),
+        h('span', { className: 'gds-value' }, selected.label)
+      )
+    }
+
+    return h('span', { className: 'gds-value' }, selected.label)
   }
 
-  function renderOption(option: InputOption, index: number): ReactElement {
+  function renderListOption(option: InputListOption, index: number): ReactElement {
     const isSelected = option.value === value
 
     function onPointerMove(): void {
@@ -408,17 +457,25 @@ function InputSelectListField(
       choose(option)
     }
 
+    const optionId = `${id}-o${index}`
+    const custom = renderOption?.(option, {
+      query: '',
+      selected: isSelected
+    })
+    const body = renderInputOptionBody(option, optionId, custom)
+
     return h('li', {
+      ...body.attrs,
       key: option.value,
       'aria-disabled': option.disabled || undefined,
       'aria-selected': isSelected,
       className: cx('gds-option', index === active && 'is-active'),
-      id: `${id}-o${index}`,
+      id: optionId,
       role: 'option',
       onClick,
       onPointerMove
     },
-      h('span', null, option.label),
+      body.content,
       isSelected && h(Icon, { name: 'check' })
     )
   }
@@ -441,7 +498,7 @@ function InputSelectListField(
     onKeyDown: onTriggerKeyDown
   }
   const trigger = h('button', attrs,
-    h('span', { className: selected ? 'gds-value' : 'gds-placeholder' }, getLabel()),
+    renderTriggerValue(),
     h(Icon, { name: 'caret' })
   )
 
@@ -461,7 +518,7 @@ function InputSelectListField(
       tabIndex: -1,
       onKeyDown: onListKeyDown
     },
-      options.map(renderOption)
+      renderInputOptions(options, id, renderListOption)
     ),
     inputHidden(name, value, disabled)
   )

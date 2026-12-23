@@ -26,6 +26,9 @@
       gap: 16px;
       width: 300px;
     }
+    .logo {
+      font: 600 11px/16px var(--gds-font-mono);
+    }
   </style>
 </head>
 
@@ -55,6 +58,30 @@
         value: 'enterprise',
         label: 'Enterprise',
         disabled: true
+      }
+    ]
+
+    const accounts = [
+      {
+        value: 'itau',
+        label: 'Itaú checking',
+        description: 'Ana Souza, ends in 4821',
+        group: 'Banks',
+        icon: 'account_balance_wallet'
+      },
+      {
+        value: 'nubank',
+        label: 'Nubank savings',
+        description: 'Ana Souza, ends in 0137',
+        keywords: ['roxinho'],
+        group: 'Banks',
+        icon: 'account_balance_wallet'
+      },
+      {
+        value: 'cash',
+        label: 'Cash drawer',
+        group: 'Other',
+        icon: h('span', { className: 'logo' }, 'R$')
       }
     ]
 
@@ -97,6 +124,9 @@
             options: [{ value: 'sa', label: 'South America' }]
           }),
           h(G.InputSelect, { label: 'Size', size: 'sm', defaultValue: 'free', options: plans })
+        ),
+        h('div', { className: 'col' },
+          h(G.InputSelect, { label: 'Account', defaultValue: 'nubank', defaultOpen: true, options: accounts })
         )
       )
     )

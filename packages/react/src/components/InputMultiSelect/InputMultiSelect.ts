@@ -3,7 +3,7 @@ import { Input } from '../Input/Input'
 import { useAnchor } from '../../shared/anchor'
 import { useControlled } from '../../shared/hooks'
 import { useT } from '../../shared/i18n'
-import { Icon } from '../../shared/icon'
+import { Icon, renderIcon } from '../../shared/icon'
 import { createPart, findPart } from '../../shared/parts'
 import {
   inputAttrs,
@@ -16,7 +16,16 @@ import {
   inputWrap
 } from '../../shared/input'
 import type { InputBaseProps, InputTextNative, InputComponent } from '../../shared/input'
-import type { InputOption } from '../InputSelect/InputSelect'
+import {
+  isInputOptionMatch,
+  orderInputOptions,
+  renderInputOptionBody,
+  renderInputOptionMask,
+  renderInputOptions,
+  scrollInputOptionActive
+} from '../../shared/options'
+import type { InputOptionState } from '../../shared/options'
+import type { InputListOption } from '../InputSelect/InputSelect'
 import { h, useEffect, useRef, useState } from '../../shared/react'
 import type {
   ChangeEvent,
@@ -41,9 +50,16 @@ export interface InputMultiSelectOwnProps {
   max?: number
   /** Controlled state. The list asks to change it through `onOpen` and `onClose`. */
   open?: boolean
-  options: InputOption[]
+  options: InputListOption[]
   onClose?: () => void
   onOpen?: () => void
+  /**
+   * Draws the content of an option. It is hidden from assistive tech, which gets `label`
+   * and `description`.
+   */
+  renderOption?: (option: InputListOption, state: InputOptionState) => ReactNode
+  /** Draws the text of a chosen tag. Screen readers still get `label`. */
+  renderValue?: (option: InputListOption) => ReactNode
 }
 
 export type InputMultiSelectProps = InputBaseProps<
@@ -64,26 +80,8 @@ export interface InputMultiSelectComponent extends InputComponent<InputMultiSele
 const InputMultiSelectEmpty = createPart('InputMultiSelectEmpty')
 
 // An option, or the "create" row for the text typed.
-interface InputMultiSelectItem extends InputOption {
+interface InputMultiSelectItem extends InputListOption {
   create?: boolean
-}
-
-function scrollInputMultiSelectActive(list: HTMLUListElement, index: number): void {
-  const element = list.children[index]
-
-  if (!(element instanceof HTMLElement)) {
-    return
-  }
-
-  const bottom = element.offsetTop + element.offsetHeight
-  const isAbove = element.offsetTop < list.scrollTop
-  const isBelow = bottom > list.scrollTop + list.clientHeight
-
-  if (isAbove) {
-    list.scrollTop = element.offsetTop
-  } else if (isBelow) {
-    list.scrollTop = bottom - list.clientHeight
-  }
 }
 
 function InputMultiSelectField(
@@ -108,9 +106,11 @@ function InputMultiSelectField(
     value: controlledValue,
     onClose,
     onOpen,
-    onValueChange
+    onValueChange,
+    renderOption,
+    renderValue
   } = props
-  const options = optionsProp || []
+  const options = orderInputOptions(optionsProp || [])
   const t = useT()
   const empty = findPart(children, InputMultiSelectEmpty)
   const id = inputId(props)
@@ -145,7 +145,7 @@ function InputMultiSelectField(
   const isFull = value.length >= (max ?? Infinity)
   let items: InputMultiSelectItem[] = options.filter((option) => {
     const isPicked = value.indexOf(option.value) >= 0
-    const isMatch = !search || norm(option.label).indexOf(search) >= 0
+    const isMatch = !search || isInputOptionMatch(option, search)
 
     return !isPicked && isMatch
   })
@@ -178,7 +178,7 @@ function InputMultiSelectField(
       return
     }
 
-    scrollInputMultiSelectActive(list, current)
+    scrollInputOptionActive(list, `${id}-o${current}`)
   }, [current, isShown])
 
   function change(next: string[]): void {
@@ -297,31 +297,25 @@ function InputMultiSelectField(
     }
   }
 
-  function renderMark(option: InputOption): ReactNode {
-    if (!search) {
-      return option.label
+  function renderTagContent(item: string): ReactNode {
+    const option = options.find((entry) => entry.value === item)
+    const text = getLabel(item)
+
+    if (option && renderValue) {
+      return h('span', { className: 'gds-tag-label' },
+        renderInputOptionMask(renderValue(option), text)
+      )
     }
-
-    const index = norm(option.label).indexOf(search)
-
-    if (index < 0) {
-      return option.label
-    }
-
-    const end = index + search.length
-    const before = option.label.slice(0, index)
-    const match = option.label.slice(index, end)
-    const after = option.label.slice(end)
 
     return [
-      before,
-      h('mark', {
-        key: 'm',
-        className: 'gds-match'
+      option?.icon && h('span', { key: 'i', className: 'gds-option-lead' }, renderIcon(option.icon, 14)),
+      h('span', {
+        key: 't',
+        className: 'gds-tag-label',
+        title: text
       },
-        match
-      ),
-      after
+        text
+      )
     ]
   }
 
@@ -336,12 +330,7 @@ function InputMultiSelectField(
       key: item,
       className: 'gds-tag'
     },
-      h('span', {
-        className: 'gds-tag-label',
-        title: text
-      },
-        text
-      ),
+      renderTagContent(item),
       !locked && h('button', {
         'aria-label': t('multiSelect.remove', { name: text }),
         className: 'gds-tag-x',
@@ -357,15 +346,7 @@ function InputMultiSelectField(
     )
   }
 
-  function renderOptionContent(option: InputMultiSelectItem): ReactElement {
-    if (option.create) {
-      return h('span', null, t('multiSelect.create', { name: option.label }))
-    }
-
-    return h('span', null, renderMark(option))
-  }
-
-  function renderOption(option: InputMultiSelectItem, index: number): ReactElement {
+  function renderListOption(option: InputMultiSelectItem, index: number): ReactElement {
     const prefix = option.create ? 'new:' : ''
 
     function onPointerMove(): void {
@@ -382,25 +363,38 @@ function InputMultiSelectField(
       add(option)
     }
 
+    const optionId = `${id}-o${index}`
+    const custom = option.create ? undefined : renderOption?.(option, {
+      query: raw,
+      selected: false
+    })
+    const body = option.create
+      ? {
+        attrs: {},
+        content: h('span', null, t('multiSelect.create', { name: option.label }))
+      }
+      : renderInputOptionBody(option, optionId, custom, search)
+
     return h('li', {
+      ...body.attrs,
       key: prefix + option.value,
       'aria-disabled': option.disabled || undefined,
       'aria-selected': false,
       className: cx('gds-option', index === current && 'is-active'),
-      id: `${id}-o${index}`,
+      id: optionId,
       role: 'option',
       onClick,
       onPointerDown,
       onPointerMove
     },
-      renderOptionContent(option),
+      body.content,
       option.create && h(Icon, { name: 'plus' })
     )
   }
 
   function renderItems(): ReactNode {
     if (items.length) {
-      return items.map(renderOption)
+      return renderInputOptions(items, id, renderListOption)
     }
 
     return h('li', {

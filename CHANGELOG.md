@@ -4,6 +4,11 @@ Changes to Grid that users notice, newest first, following [Keep a Changelog](ht
 
 ## Unreleased
 
+### Added
+
+- `Input.Select`, `Input.Combobox` and `Input.MultiSelect`: options take `group` (labelled sections), `description`, `keywords` (searched, not shown) and `icon` (a name or your own node). `Input.Select` with `native` shows only `label` and `group`.
+- `Input.Select`, `Input.Combobox` and `Input.MultiSelect`: `renderOption` and `renderValue` draw your own content, such as masked names, while screen readers still get `label`.
+
 ## 0.5.0 (2026-12-23, `v0.5.0`)
 
 All commits: https://github.com/thoth-id/grid-ds/compare/v0.4.0...v0.5.0

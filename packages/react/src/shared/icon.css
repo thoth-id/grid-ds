@@ -19,3 +19,9 @@
   -webkit-user-select: none;
   user-select: none;
 }
+
+.gds-icon-node {
+  display: flex;
+  flex: none;
+  align-items: center;
+}

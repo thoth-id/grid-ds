@@ -105,7 +105,7 @@ window.__tests['choices'] = async function () {
   is(
     'select_preview_open',
     [!!doc.querySelector('[role=listbox]'), doc.querySelectorAll('[role=option]').length],
-    [true, 5]
+    [true, 8]
   )
   const slog = []
   const sref = win.React.createRef()
@@ -375,7 +375,7 @@ window.__tests['choices'] = async function () {
   is(
     'multi_preview',
     [!!doc.querySelector('[role=listbox][aria-multiselectable]'), doc.querySelectorAll('.gds-tag').length],
-    [true, 6]
+    [true, 8]
   )
   const teams = [
     {

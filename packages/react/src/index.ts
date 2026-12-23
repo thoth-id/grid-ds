@@ -166,8 +166,9 @@ export { Waveform } from './components/Waveform/Waveform'
 export { WeekView } from './components/WeekView/WeekView'
 export { XYPad } from './components/XYPad/XYPad'
 
+export type { InputOptionState } from './shared/options'
 export type { FormatVars, GridStringKey, GridStrings, GridStringsInput, Translate } from '../../web/src/i18n'
-export type { IconProps } from './shared/icon'
+export type { IconProps, IconSource } from './shared/icon'
 export type { IconName } from '../../web/src/icons'
 export type { CodeChange, CodeEdit } from '../../web/src/code'
 export type {
@@ -416,6 +417,7 @@ export type {
 export type { InputRadioProps } from './components/InputRadio/InputRadio'
 export type { InputSearchProps } from './components/InputSearch/InputSearch'
 export type {
+  InputListOption,
   InputOption,
   InputSelectListProps,
   InputSelectNativeProps,

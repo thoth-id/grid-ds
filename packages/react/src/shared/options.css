@@ -1,0 +1,58 @@
+.gds-option-group>ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gds-option-group:not(:last-child) .gds-option:last-child {
+  border-bottom: 1px solid var(--gds-line);
+}
+
+.gds-option-group>.gds-menu-label {
+  border-bottom: 1px solid var(--gds-line);
+  cursor: default;
+}
+
+.gds-option:has(>.gds-option-lead,>.gds-option-custom,>.gds-option-text>.gds-option-desc) {
+  height: auto;
+  min-height: var(--gds-h);
+}
+
+.gds-option-lead {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  min-width: 16px;
+}
+
+.gds-option-lead+.gds-option-text,
+.gds-option-custom {
+  flex: 1;
+  min-width: 0;
+}
+
+.gds-option-text:has(>.gds-option-desc) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: var(--gds-space-1) 0;
+}
+
+.gds-option-desc {
+  color: var(--gds-ink-muted);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+}
+
+.gds-value--rich {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--gds-space-2);
+  min-width: 0;
+}
+
+.gds-value--rich>.gds-value {
+  min-width: 0;
+}

@@ -930,6 +930,21 @@ pub const REACT_API: &[ReactApi] = &[
         anatomy: None,
         api: &[
             ApiPart {
+                name: "Icon",
+                note: "iconNames lists the names of the icon font. Any other Material Symbols name works with the full font.",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                    ApiRow { default: None, is_required: true, name: "name", text: "A Material Symbols name, or one of the short Grid names.", types: &["IconName"] },
+                    ApiRow { default: Some("16"), is_required: false, name: "size", text: "Font size in px.", types: &["number"] },
+                ],
+            },
+        ],
+        page: "icon",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
                 name: "IconButton",
                 note: "Also takes every native button prop, such as disabled, onClick and type. It has no loading prop.",
                 rows: &[

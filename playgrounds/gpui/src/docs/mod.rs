@@ -27,6 +27,7 @@ mod flow_graph;
 mod form;
 mod group;
 mod hold_button;
+mod icon;
 mod icon_button;
 mod input;
 mod input_checkbox;
@@ -202,6 +203,7 @@ pub const DOCS: &[Doc] = &[
     form::DOC,
     group::DOC,
     hold_button::DOC,
+    icon::DOC,
     icon_button::DOC,
     input::DOC,
     input_checkbox::DOC,

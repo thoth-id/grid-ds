@@ -727,6 +727,17 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
       },
     ]
   },
+  Icon: {
+    api: [
+      {
+        name: "Icon",
+        note: "Made with Icon::new(name). Only the names of IconName exist.",
+        rows: [
+          { def: "px(16.0)", name: "size", text: "Width, height and font size.", types: ["Pixels"] },
+        ]
+      },
+    ]
+  },
   IconButton: {
     api: [
       {

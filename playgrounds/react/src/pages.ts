@@ -24,6 +24,7 @@ import flowGraph from '../docs/FlowGraph'
 import form from '../docs/Form'
 import group from '../docs/Group'
 import holdButton from '../docs/HoldButton'
+import icon from '../docs/Icon'
 import iconButton from '../docs/IconButton'
 import input from '../docs/Input'
 import inputCheckbox from '../docs/InputCheckbox'
@@ -105,6 +106,7 @@ export const PAGES: Record<string, PageDoc | undefined> = {
   Form: form,
   Group: group,
   HoldButton: holdButton,
+  Icon: icon,
   IconButton: iconButton,
   Input: input,
   InputCheckbox: inputCheckbox,

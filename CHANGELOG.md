@@ -1,12 +1,12 @@
 # Changelog
 
-Changes to Grid that users notice, newest first, following [Keep a Changelog](https://keepachangelog.com) and [semantic versioning](https://semver.org). `@thoth-dev/grid-ds` (React) and `grid-gpui` (Rust) share one version and one tag, `v<version>`, from 0.5.0 on; an entry that concerns only one of them says so. Before that there was only the React package, and 0.4.0 is tagged `react-v0.4.0`. Install a release as shown in `packages/react/dist/README.md` or `packages/gpui/README.md`.
+Changes to Grid that users notice, newest first, following [Keep a Changelog](https://keepachangelog.com) and [semantic versioning](https://semver.org). `@thoth-dev/grid-ds` (React) and `grid-gpui` (Rust) share one version and one tag, `v<version>`, from 0.5.0 on; an entry that concerns only one of them says so. Before that there was only the React package. Install a release as shown in `packages/react/dist/README.md` or `packages/gpui/README.md`.
 
 ## Unreleased
 
 ## 0.5.0 (2026-12-23, `v0.5.0`)
 
-All commits: https://github.com/thoth-id/grid-ds/compare/react-v0.4.0...v0.5.0
+All commits: https://github.com/thoth-id/grid-ds/compare/v0.4.0...v0.5.0
 
 ### Breaking
 
@@ -74,15 +74,15 @@ All of these are in the React package. Old usage and new usage for each change a
 - A disabled `Accordion` item looks disabled, and a disabled `Transport` dims its time readout.
 - `InstallPrompt`: the share and add icons of the iPhone and iPad steps sit inline at the end of the step text.
 
-## 0.4.0 (2026-12-17, `react-v0.4.0`)
+## 0.4.0 (2026-12-17, `v0.4.0`)
 
-All commits: https://github.com/thoth-id/grid-ds/compare/v0.3.0...react-v0.4.0
+All commits: https://github.com/thoth-id/grid-ds/compare/v0.3.0...v0.4.0
 
 ### Breaking
 
 Old usage and new usage for each change are in "Upgrading to 0.4.0" in `packages/react/dist/README.md`.
 
-- Install path: `#react-v0.4.0&path:/packages/react/dist` replaces `#v0.3.0&path:/dist`, and tags are now `react-v<version>`.
+- Install path: `#v0.4.0&path:/packages/react/dist` replaces `#v0.3.0&path:/dist`.
 - Actions take `variant` for the style and `tone` for the meaning: `<Button variant="danger">` becomes `<Button variant="primary" tone="danger">`, and menu items `{ danger: true }` become `{ tone: 'danger' }`.
 - Callbacks that report a new value are named `on<Prop>Change`, for example `onValueChange` in place of `onChange` on `Tabs`, `TabBar`, `SegmentedControl`, `Calendar`, `Accordion`, `ToggleGroup`, `TilePicker` and `ChatComposer`.
 - Everything that opens and closes uses `defaultOpen`, or `open` with `onOpen` and `onClose`, and a ref with `open()` and `close()`.

@@ -22,7 +22,7 @@ Everything of a component lives in `packages/react/src/components/<Name>/`:
   - `/* @last */` pastes the file after every other one (files with `@last` keep the normal order among themselves).
   `scripts/assemble.py` fails when an `@after` target does not exist. `scripts/layout.py` fails when a component folder holds a file that is not `<Name>.ts`, `.tsx`, `.css`, `preview.html` or `README.md`.
 - `preview.html` and `README.md`. Preview line 1 is `<!-- @dsCard group="<Group>" height=<px> -->`, then the same skeleton as `packages/react/src/components/Button/preview.html`. The height must fit the content with nothing clipped, including open popovers. Use realistic content in English (a Brazilian product is fine: R$ amounts, Portuguese names).
-- Gallery specimens: tabs after the Overview tab of the gallery section, usually labelled matrices of variants, sizes and states, in `examples/react/specimens/<group>.js` (see `examples/react/kit.js`), with the same tab labels in the `TABS` const of the GPUI page (ADR 0015).
+- Gallery specimens: tabs after the Overview tab of the gallery section, usually labelled matrices of variants, sizes and states, in `playgrounds/react/specimens/<group>.js` (see `playgrounds/react/kit.js`), with the same tab labels in the `TABS` const of the GPUI page (ADR 0015).
 - A test in a suite of `packages/react/tests/` (below).
 
 A small companion that has no page of its own can live in the folder of the component whose README documents it.

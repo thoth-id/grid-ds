@@ -2,7 +2,7 @@
 
 usage: python3 -I scripts/parity.py [--comp A,B] [--dark] [--density compact|comfortable]
 For every component that both galleries show (the catalog of scripts/gallery.py, with its gallery pages, without the React only ones), renders
-the React preview in headless Chrome and the GPUI page (`examples/gpui --page <name> --shot`) with the same theme and density, at the
+the React preview in headless Chrome and the GPUI page (`playgrounds/gpui --page <name> --shot`) with the same theme and density, at the
 width of the GPUI page and two pixels per point, and writes harness/parity/index.html with the two next to each other, the component
 name and a filter by group. Nothing is compared by pixels: missing texts, avatars, badges, sections and different example data are for a
 person to see. Builds the GPUI gallery (CARGO_TARGET_DIR is used if set, else harness/visual/cargo-target).
@@ -14,12 +14,12 @@ from layout import ROOT
 from visual import WORKERS, build_gpui, prepare, shoot_gpui, shoot_react, tree_previews
 
 OUT = ROOT + '/harness/parity'
-PAGES = ROOT + '/examples/gpui/src/pages/mod.rs'
+PAGES = ROOT + '/playgrounds/gpui/src/pages/mod.rs'
 SCALE = 2
 
 
 def page_sizes():
-    """{gpui page: (width, height)} in points, from the page table of examples/gpui."""
+    """{gpui page: (width, height)} in points, from the page table of playgrounds/gpui."""
     return {p: (int(float(w)), int(float(h))) for p, w, h in re.findall(r'^    (\w+) (\d+\.0) (\d+\.0),$', open(PAGES).read(), re.M)}
 
 

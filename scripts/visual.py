@@ -2,12 +2,12 @@
 
 usage: python3 -I scripts/visual.py [--base main] [--comp A,B] [--theme light|dark] [--density compact|comfortable|default] [--only react|gpui]
 Renders the base ref (default `main`) in a temporary git worktree and the current tree, each preview alone in headless Chrome and each
-GPUI gallery page (`examples/gpui --page <name> --shot`), then writes the differences to harness/visual/diff/. The worktree is removed
+GPUI playground page (`playgrounds/gpui --page <name> --shot`), then writes the differences to harness/visual/diff/. The worktree is removed
 afterwards. Exit code 1 means something differs or did not render: look at the diffs, a change you meant to make shows up there too.
 - React: 900px wide and as tall as the `height=` card hint, in light, dark and comfortable light (`--theme` and `--density` pick one).
   Renders are made deterministic by: animations and transitions off, a fixed seed for Math.random, a fixed clock, `window.__GRID_STILL = true`
   before any script runs (demo hooks with live motion should check it and stay still), and Chrome's virtual time.
-- GPUI: the page screenshot at the size the gallery gives it, same variants. Skipped when either tree has no examples/gpui. The first run
+- GPUI: the page screenshot at the size the gallery gives it, same variants. Skipped when either tree has no playgrounds/gpui (`examples/gpui` before ADR 0022). The first run
   builds both trees (CARGO_TARGET_DIR is used if set, else harness/visual/cargo-target).
 - An image fails when its size differs or more than 0.1% of its pixels differ by more than 16 in any channel. Pages that exist in one tree
   only are listed, and do not fail.
@@ -36,9 +36,9 @@ PRELUDE = ('window.__GRID_STILL=true;(function(){var s=123456789;Math.random=fun
 
 
 def tree_previews(tree):
-    """{name: folder holding preview.html} of a checkout: components first, then page templates and the gallery pages (`examples/` before ADR 0012)."""
+    """{name: folder holding preview.html} of a checkout: components first, then page templates and the playground pages (`examples/` before ADR 0022)."""
     found = {}
-    for sub in ('packages/react/src/components', 'templates', 'examples', 'examples/react/pages'):
+    for sub in ('packages/react/src/components', 'templates', 'examples', 'examples/react/pages', 'playgrounds/react/pages'):
         base = f'{tree}/{sub}'
         for n in sorted(os.listdir(base)) if os.path.isdir(base) else []:
             if os.path.isfile(f'{base}/{n}/preview.html'):
@@ -137,21 +137,28 @@ def shoot_react(job):
     return job, os.path.isfile(dest)
 
 
+def gpui_app(tree):
+    """(folder, crate name) of the GPUI app of a checkout, which had other names before ADR 0022."""
+    old = tree + '/examples/gpui'
+    return (old, 'grid-gallery-gpui') if os.path.isfile(old + '/Cargo.toml') else (tree + '/playgrounds/gpui', 'grid-playground-gpui')
+
+
 def gpui_pages(tree):
-    """Pages of the gallery of a checkout, from its generated catalog, or [] when it has none."""
-    path = tree + '/examples/gpui/src/catalog.rs'
+    """Pages of the GPUI app of a checkout, from its generated catalog, or [] when it has none."""
+    path = gpui_app(tree)[0] + '/src/catalog.rs'
     return re.findall(r'page: (?:Some\()?"(\w+)"', open(path).read()) if os.path.isfile(path) else []
 
 
 def build_gpui(tree, dest):
     """Builds the gallery of a checkout and copies the binary to `dest` (the fonts are inside it)."""
+    folder, crate = gpui_app(tree)
     env = dict(os.environ)
     target = env.setdefault('CARGO_TARGET_DIR', OUT + '/cargo-target')
-    r = subprocess.run(['cargo', 'build', '--quiet', '--manifest-path', tree + '/examples/gpui/Cargo.toml'], env=env, capture_output=True, text=True)
+    r = subprocess.run(['cargo', 'build', '--quiet', '--manifest-path', folder + '/Cargo.toml'], env=env, capture_output=True, text=True)
     if r.returncode:
-        raise SystemExit(f'cargo build failed in {tree}/examples/gpui:\n{r.stderr[-2000:]}')
+        raise SystemExit(f'cargo build failed in {folder}:\n{r.stderr[-2000:]}')
     os.makedirs(os.path.dirname(dest), exist_ok=True)
-    shutil.copyfile(f'{target}/debug/grid-gallery-gpui', dest)
+    shutil.copyfile(f'{target}/debug/{crate}', dest)
     os.chmod(dest, 0o755)
 
 
@@ -312,7 +319,7 @@ def main():
     for x in new: print(f'NEW  {x} (not in {o.base})')
     for x in gone: print(f'GONE {x} (not in the current tree)')
     for k in failed: print(f'FAIL {k}: no screenshot')
-    skipped = '' if pages['head'] or o.only == 'react' else ', GPUI skipped (a tree has no examples/gpui)'
+    skipped = '' if pages['head'] or o.only == 'react' else ', GPUI skipped (a tree has no GPUI app)'
     print(f'{len(jobs)} compared against {o.base}, {len(bad)} differ, {len(new)} new, {len(gone)} gone, {len(failed)} not rendered{skipped} in {time.time() - t0:.0f}s')
     sys.exit(1 if bad or failed else 0)
 

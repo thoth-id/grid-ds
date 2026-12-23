@@ -1,6 +1,6 @@
 # 0015. Galleries as one page with tabbed specimens
 
-- Status: Accepted
+- Status: Superseded by ADR-0022 (the specimens and the tab check stand)
 - Date: 2026-12-19
 - Supersedes the gallery interface of 0012 (sidebar plus one component at a time). The rest of 0012 stands.
 

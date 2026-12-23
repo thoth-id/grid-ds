@@ -8,7 +8,7 @@ The React component is the specification: its `.ts` (behaviour, keyboard, access
 
 - `packages/gpui/src/components/<name>.rs`: the component. Small companions stay in the same file.
 - `packages/gpui/src/components/mod.rs` and `packages/gpui/src/lib.rs`: one line each, `pub mod <name>;` and `pub use components::<name>::{...};`. Export only what apps use.
-- `examples/gpui/src/pages/<name>.rs`, plus one line in the `pages!` list: the content of `preview.html`. Then run `python3 -I scripts/gallery.py`: it adds the page to the sidebar and fails if the React name and the page name differ (add them to `SPELLING` in that script). Specimen tabs of the React gallery (`examples/react/specimens/<group>.js`) go in the page's `TABS` const with the same labels; the script fails when they differ.
+- `playgrounds/gpui/src/pages/<name>.rs`, plus one line in the `pages!` list: the content of `preview.html`. Then run `python3 -I scripts/gallery.py`: it adds the page to the sidebar and fails if the React name and the page name differ (add them to `SPELLING` in that script). Specimen tabs of the React gallery (`playgrounds/react/specimens/<group>.js`) go in the page's `TABS` const with the same labels; the script fails when they differ.
 - `packages/gpui/src/core/<domain>.rs`: logic without UI (dates, masks, chart math), ported from `packages/web/src/<domain>.ts` with its edge cases and unit tests.
 - `packages/gpui/tests/<name>.rs`: only for behaviour, such as keyboard, selection, opening and closing.
 - `packages/gpui/src/shared.rs`: helpers used by several components (`focus_ring`, `raised`, `floating`).
@@ -37,7 +37,7 @@ Never edit `tokens.rs`, `density.rs`, `icon_name.rs` or `text.rs`: `scripts/gpui
 
 ## Check
 
-`cargo test` from `packages/gpui/`, then from `examples/gpui/`:
+`cargo test` from `packages/gpui/`, then from `playgrounds/gpui/`:
 
 ```fish
 cargo run -- --page <name> --shot /tmp/<name>.png
@@ -45,4 +45,4 @@ cargo run -- --page <name> --shot /tmp/<name>.png --dark --density compact
 cargo run -- --page <name> --shot /tmp/<name>.png --do "click 60,30; keys down enter; hover 100,60; wait 300"
 ```
 
-Look at the picture next to the React preview (`examples/react/`), in light and dark, with hover, focus and open layers. The picture has two pixels per point; `--do` takes points. It is taken 400ms after the last step on the test clock, so entry animations and fades have ended; `tests/motion.rs` checks them mid-way.
+Look at the picture next to the React preview (`playgrounds/react/`), in light and dark, with hover, focus and open layers. The picture has two pixels per point; `--do` takes points. It is taken 400ms after the last step on the test clock, so entry animations and fades have ended; `tests/motion.rs` checks them mid-way.

@@ -202,7 +202,7 @@ All of them are safe to import and call on the server.
 
 - HTTPS, except on `localhost`. Service workers, push and install do not work on plain HTTP.
 - Chrome and Edge fire `beforeinstallprompt` only when the page has a manifest with `name` or `short_name`, a `start_url`, `display` set to `standalone`, `minimal-ui` or `fullscreen`, 192 and 512 pixel icons, and is not installed yet. Chrome may also wait for some interaction. Use `InstallPrompt`, which only shows a button when the event arrived.
-- iOS and iPadOS Safari have no install prompt. People must use Share, then Add to Home Screen, so `InstallPrompt` shows those steps. Add `apple-touch-icon` (the snippet does).
+- iOS and iPadOS Safari have no install prompt. People must use Share, then Add to Home Screen, so `InstallPrompt` shows those steps. Add an `apple-touch-icon` to `<head>`.
 - Web Push on iOS works only for a web app added to the home screen, from iOS and iPadOS 16.4, and only when opened from that icon. In a Safari tab the Notification API is not available. `NotificationPrompt` tells people to install first.
 - The notification permission must be requested from a user gesture (a click or tap), never on page load. `NotificationPrompt` asks softly first and calls the browser only when the person presses "Turn on". If they block it, the app cannot ask again; the component explains how to re-enable it in the browser or system settings.
 - Push needs a service worker and a VAPID key pair. Generate one with `npx web-push generate-vapid-keys`: the public key goes to `vapidPublicKey`, the private key stays on the server.
@@ -226,8 +226,32 @@ export async function notify(subscription, { title, body, url, tag }) {
 }
 ```
 
-The `sw.js` template reads `title`, `body`, `icon`, `badge`, `tag` and `url` from that JSON, shows the notification, and on click focuses an open tab of your site or opens `url`.
+Your service worker reads that JSON in its `push` handler and shows the notification, and in `notificationclick` focuses an open tab of your site or opens `url`.
 
+
+## Upgrading to 0.5.0
+
+0.5.0 has fewer components: what was a variation is now a prop or a part. There are no aliases: the old names stop working.
+
+| Component | Before | After |
+| --- | --- | --- |
+| `toast(options)`, `toast.dismiss(id)` | a function | `Toast.show(options)`, `Toast.close(id)`; the type `ToastFunction` is `ToastNamespace` |
+| `Toaster` | `<Toaster />` once near the root | removed: `GridProvider` draws the toasts, so mount it if the app has none |
+| `Dialog`, `AlertDialog` (now `Confirm`), `BottomSheet`, `ActionSheet` | `trigger={<Button />}` | `<X.Trigger><Button /></X.Trigger>` as a child (`DialogTrigger`, `ConfirmTrigger`, `BottomSheetTrigger`, `ActionSheetTrigger`); its own `onClick` still runs |
+| `Popover` | `trigger`, loose children | `Popover.Trigger` and `Popover.Content` (`PopoverTrigger`, `PopoverContent`) |
+| `HoverCard` | `trigger`, `children` | `HoverCard.Trigger` and `HoverCard.Content` (`HoverCardTrigger`, `HoverCardContent`) |
+| `DropdownMenu` | `label`, `icon`, `variant`, `tone`, `size`, `items` | `<Menu><Menu.Trigger><Button /></Menu.Trigger><Menu.Content items={items} /></Menu>` (`MenuTrigger`, `MenuContent`); the button's props go on the trigger element |
+| `ContextMenu` | `<ContextMenu items>` around the area, `defaultPosition` | `<div {...menuContextProps(ref)}>` on any element and `<Menu ref={ref}><Menu.Content items={items} /></Menu>`; `ref.current.open({ x, y, returnTo })` opens it at a point |
+| `Sheet` | `<Sheet side>` (default `right`) | `<Dialog side="right">` (or `left`, `bottom`), with the same parts (`Dialog.Trigger`, `Dialog.Header`...) |
+| `Dialog` | `alert` | `dismissible={false}` blocks Esc, outside press and the close button; for a confirmation use `Confirm` |
+| `AlertDialog` | the name | `Confirm`, with the same props (`ConfirmTrigger`, `ConfirmProps`...); its text keys are `extras.confirm.cancel`, `.confirm` and `.error` |
+| `CommandDialog` | the name | `Command`, with the same props; it also takes `Command.Trigger` (`CommandTrigger`) |
+| `Command` | always visible in the page | `<Command inline>`; without `inline` it is a modal |
+| `Input.Choice` | one choice | `<Input.Radio layout="cells">`, with the same `options` (`description` works in both layouts) and `minWidth` |
+| `Input.Choice` | `multiple`, `value` an array | `<Input.Checkbox options layout="cells">`, `value` and `onValueChange` an array of strings |
+| `TilePicker` | `type="radio"` or `type="checkbox"` | `multiple` (a boolean); the prop types are `TilePickerSingleProps` and `TilePickerMultipleProps` |
+| `HoldButton` | `variant="primary"` | `secondary` (default) or `ghost`; pressed is always a solid fill, and `pressedIcon` replaces `icon` while pressed |
+| `grid-pwa`, `@thoth-dev/grid-ds/pwa/*` | a command and templates | removed: keep your own manifest and service worker |
 
 ## Upgrading to 0.4.0
 
@@ -239,7 +263,7 @@ Actions take `variant` for the style and `tone` for the meaning (`neutral` or `d
 | --- | --- |
 | `<Button variant="danger">` | `<Button variant="primary" tone="danger">` |
 | `HoldButton`, `DownloadButton` and `DropdownMenu` `variant="danger"` | `variant="primary" tone="danger"` |
-| menu item `{ danger: true }` (`Menu`, `Menubar`) | `{ tone: 'danger' }` |
+| menu item `{ danger: true }` (`DropdownMenu`, `ContextMenu`, `Menubar`) | `{ tone: 'danger' }` |
 | `ActionSheet` action `{ tone: 'default' }` | `{ tone: 'neutral' }` |
 | `HoldButtonVariant` and `ButtonVariant` include `'danger'` | `'primary' \| 'secondary' \| 'ghost'`, plus the new `ActionTone` type |
 
@@ -261,14 +285,12 @@ Everything that opens and closes follows one contract: uncontrolled with `defaul
 
 | Component | Before | After |
 | --- | --- | --- |
-| `Dialog`, `AlertDialog`, `BottomSheet`, `ActionSheet`, `HoverCard`, `CommandDialog` | `onOpenChange(open)` | `onOpen()` and `onClose()`, plus a ref with `open()` and `close()` |
+| `Dialog`, `AlertDialog`, `Sheet`, `BottomSheet`, `ActionSheet`, `HoverCard`, `CommandDialog` | `onOpenChange(open)` | `onOpen()` and `onClose()`, plus a ref with `open()` and `close()` |
 | `NotificationCenter` | `onOpenChange(open)`, `onOpen(item)`, `closeOnOpen` | `onOpen()` and `onClose()`, `onSelect(item)`, `closeOnSelect` |
-| `Popover`, `Menu`, `Tooltip` | only `defaultOpen` | also `open`, `onOpen`, `onClose` and the ref |
+| `Popover`, `DropdownMenu`, `Tooltip` | only `defaultOpen` | also `open`, `onOpen`, `onClose` and the ref |
 | `Input.Date`, `Input.DateRange`, `Input.Time`, `Input.Color`, `Input.Select`, `Input.MultiSelect`, `Input.Combobox` | only `defaultOpen` | also `open`, `onOpen` and `onClose` (the `ref` stays on the field, with no `open()` handle) |
 | `Banner`, `InstallPrompt`, `NotificationPrompt` | `onDismiss` | `onClose` |
 | `toast()` options | `onDismiss` | `onClose` |
-| `toast(options)`, `toast.dismiss(id)` | a function | `Toast.show(options)`, `Toast.close(id)`; the type `ToastFunction` is `ToastNamespace` |
-| `Toaster` | `<Toaster />` once near the root | removed: `GridProvider` draws the toasts, so mount it if the app has none |
 
 Naming that no longer meant two things:
 
@@ -305,7 +327,7 @@ Sections are parts passed as children, in the order written, instead of slot pro
 | Component | Before | After |
 | --- | --- | --- |
 | `Card` | `title`, `description`, `actions`, `footer`, loose children | `Card.Header` (`Card.Title`, `Card.Description`, `Card.Actions`), `Card.Content`, `Card.Footer`; `headingLevel` stays |
-| `Dialog` | `title`, `description`, `footer`, loose children | `Header` (`Title`), `Content` (`Description`), `Footer`; `showClose` draws the close button, with or without a header (default `true`, never shown when `dismissible={false}`); `Title` and `Description` set `aria-labelledby` and `aria-describedby`; `label` is the name when there is no title |
+| `Dialog`, `Sheet` | `title`, `description`, `footer`, loose children | `Header` (`Title`), `Content` (`Description`), `Footer`; `showClose` draws the close button, with or without a header (default `true`, `false` for an `alert` dialog); `Title` and `Description` set `aria-labelledby` and `aria-describedby`; `label` is the name when there is no title |
 | `BottomSheet` | `title`, `footer`, `hideClose`, loose children | `Header` (`Title`), `Content`, `Footer`; `showClose` (default `true`) replaces `hideClose` |
 | `Alert` | `title`, `action`, loose children | `Alert.Title`, `Alert.Content`, `Alert.Actions` |
 | `Banner` | `title`, `action`, loose children | `Banner.Title`, `Banner.Content`, `Banner.Actions` |
@@ -316,21 +338,8 @@ Sections are parts passed as children, in the order written, instead of slot pro
 | `Table` | `empty` | `Table.Empty` as a child |
 | `Command`, `CommandDialog` | `emptyText` | `Command.Empty` as a child |
 | `Input.Combobox`, `Input.MultiSelect` | `emptyText` | `Input.Combobox.Empty`, `Input.MultiSelect.Empty` as a child |
-| `Dialog`, `AlertDialog` (now `Confirm`), `KeyboardShortcuts`, `BottomSheet`, `ActionSheet` | `trigger={<Button />}` | `<X.Trigger><Button /></X.Trigger>` as a child (`DialogTrigger`, `ConfirmTrigger`, `KeyboardShortcutsTrigger`, `BottomSheetTrigger`, `ActionSheetTrigger`); its own `onClick` still runs |
-| `Popover` | `trigger`, loose children | `Popover.Trigger` and `Popover.Content` (`PopoverTrigger`, `PopoverContent`) |
-| `HoverCard` | `trigger`, `children` | `HoverCard.Trigger` and `HoverCard.Content` (`HoverCardTrigger`, `HoverCardContent`) |
-| `DropdownMenu` | `label`, `icon`, `variant`, `tone`, `size`, `items` | `<Menu><Menu.Trigger><Button /></Menu.Trigger><Menu.Content items={items} /></Menu>` (`MenuTrigger`, `MenuContent`); the button's props go on the trigger element |
-| `ContextMenu` | `<ContextMenu items>` around the area, `defaultPosition` | `<div {...menuContextProps(ref)}>` on any element and `<Menu ref={ref}><Menu.Content items={items} /></Menu>`; `ref.current.open({ x, y, returnTo })` opens it at a point |
-| `Sheet` | `<Sheet side>` (default `right`) | `<Dialog side="right">` (or `left`, `bottom`), with the same parts (`Dialog.Trigger`, `Dialog.Header`...) |
-| `Dialog` | `alert` | `dismissible={false}` blocks Esc, outside press and the close button; for a confirmation use `Confirm` |
-| `AlertDialog` | the name | `Confirm`, with the same props (`ConfirmTrigger`, `ConfirmProps`...); its text keys are `extras.confirm.cancel`, `.confirm` and `.error` |
-| `CommandDialog` | the name | `Command`, with the same props; it also takes `Command.Trigger` (`CommandTrigger`) |
-| `Command` | always visible in the page | `<Command inline>`; without `inline` it is a modal |
-| `Input.Choice` | one choice | `<Input.Radio layout="cells">`, with the same `options` (`description` works in both layouts) and `minWidth` |
-| `Input.Choice` | `multiple`, `value` an array | `<Input.Checkbox options layout="cells">`, `value` and `onValueChange` an array of strings |
-| `TilePicker` | `type="radio"` or `type="checkbox"` | `multiple` (a boolean); the prop types are `TilePickerSingleProps` and `TilePickerMultipleProps` |
 
-`Confirm` (was `AlertDialog`), `InstallPrompt` and `NotificationPrompt` keep their props, except that `Confirm` takes its opener as `Confirm.Trigger`. The local CSS variables of `Fader`, `Meter`, `Spectrum`, `Waveform`, `Tree`, `InputSlider`, `SendMatrix` and `NavigationMenu` now start with `--gds-`.
+`AlertDialog`, `InstallPrompt` and `NotificationPrompt` keep their props. The local CSS variables of `Fader`, `Meter`, `Spectrum`, `Waveform`, `Tree`, `InputSlider`, `SendMatrix` and `NavigationMenu` now start with `--gds-`.
 
 ## License
 

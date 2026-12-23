@@ -4,6 +4,7 @@ mod accordion;
 mod action_sheet;
 mod agenda;
 mod alert;
+mod anchor;
 mod app_bar;
 mod app_shell;
 mod avatar;
@@ -37,6 +38,7 @@ mod flow_graph;
 mod form;
 mod group;
 mod hold_button;
+mod hover_card;
 mod icon;
 mod icon_button;
 mod input;
@@ -57,6 +59,7 @@ mod input_slider;
 mod input_switch;
 mod input_time;
 mod kanban;
+mod keyboard_shortcuts;
 mod knob;
 mod line_chart;
 mod list;
@@ -71,6 +74,7 @@ mod notification_center;
 mod pad;
 mod page_header;
 mod pagination;
+mod popover;
 mod progress;
 mod prose;
 mod resizable;
@@ -96,6 +100,7 @@ mod toast;
 mod toggle;
 mod toggle_group;
 mod toolbar;
+mod tooltip;
 mod transport;
 mod tree;
 mod typography;
@@ -203,6 +208,7 @@ pub const DOCS: &[Doc] = &[
     action_sheet::DOC,
     agenda::DOC,
     alert::DOC,
+    anchor::DOC,
     app_bar::DOC,
     app_shell::DOC,
     avatar::DOC,
@@ -235,6 +241,7 @@ pub const DOCS: &[Doc] = &[
     form::DOC,
     group::DOC,
     hold_button::DOC,
+    hover_card::DOC,
     icon::DOC,
     icon_button::DOC,
     input::DOC,
@@ -255,6 +262,7 @@ pub const DOCS: &[Doc] = &[
     input_switch::DOC,
     input_time::DOC,
     kanban::DOC,
+    keyboard_shortcuts::DOC,
     knob::DOC,
     line_chart::DOC,
     list::DOC,
@@ -269,6 +277,7 @@ pub const DOCS: &[Doc] = &[
     pad::DOC,
     page_header::DOC,
     pagination::DOC,
+    popover::DOC,
     progress::DOC,
     prose::DOC,
     resizable::DOC,
@@ -293,6 +302,7 @@ pub const DOCS: &[Doc] = &[
     toggle::DOC,
     toggle_group::DOC,
     toolbar::DOC,
+    tooltip::DOC,
     transport::DOC,
     tree::DOC,
     typography::DOC,

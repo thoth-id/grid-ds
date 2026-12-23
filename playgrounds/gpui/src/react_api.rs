@@ -144,6 +144,46 @@ pub const REACT_API: &[ReactApi] = &[
         anatomy: None,
         api: &[
             ApiPart {
+                name: "Anchor",
+                note: "The ref gives open() and close().",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "Anchor.Trigger and Anchor.Content.", types: &["ReactNode"] },
+                    ApiRow { default: Some("'bottom'"), is_required: false, name: "side", text: "The side the panel opens on.", types: &["'bottom'", "'top'", "'left'", "'right'"] },
+                    ApiRow { default: Some("'start'"), is_required: false, name: "align", text: "How the panel lines up along the trigger.", types: &["'start'", "'center'", "'end'"] },
+                    ApiRow { default: Some("4"), is_required: false, name: "offset", text: "Gap to the trigger, in px.", types: &["number"] },
+                    ApiRow { default: Some("true"), is_required: false, name: "flip", text: "Opens on the opposite side when it does not fit.", types: &["boolean"] },
+                    ApiRow { default: Some("'click'"), is_required: false, name: "mode", text: "What opens it.", types: &["'click'", "'hover'"] },
+                    ApiRow { default: None, is_required: false, name: "open", text: "Controlled state. It asks to change through onOpen and onClose.", types: &["boolean"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "defaultOpen", text: "Starts it open.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "onOpen", text: "Runs when it is asked to open.", types: &["() => void"] },
+                    ApiRow { default: None, is_required: false, name: "onClose", text: "Runs when it is asked to close.", types: &["() => void"] },
+                ],
+            },
+            ApiPart {
+                name: "Anchor.Trigger",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "children", text: "The one element that opens the panel.", types: &["ReactElement"] },
+                ],
+            },
+            ApiPart {
+                name: "Anchor.Content",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "What the panel shows.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "label", text: "Accessible name of the panel.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "role", text: "Role of the panel. It is group when only label is given.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the panel.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "style", text: "Style of the panel.", types: &["CSSProperties"] },
+                ],
+            },
+        ],
+        page: "anchor",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
                 name: "AppBar",
                 note: "",
                 rows: &[
@@ -1276,6 +1316,42 @@ pub const REACT_API: &[ReactApi] = &[
         anatomy: None,
         api: &[
             ApiPart {
+                name: "HoverCard",
+                note: "The ref gives open() and close(). Only one card is open at a time.",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "HoverCard.Trigger and HoverCard.Content.", types: &["ReactNode"] },
+                    ApiRow { default: Some("'start'"), is_required: false, name: "align", text: "Which edge of the trigger it lines up with.", types: &["'start'", "'end'"] },
+                    ApiRow { default: Some("280"), is_required: false, name: "width", text: "Width of the card.", types: &["number", "string"] },
+                    ApiRow { default: Some("700"), is_required: false, name: "openDelay", text: "Ms before it opens.", types: &["number"] },
+                    ApiRow { default: Some("300"), is_required: false, name: "closeDelay", text: "Ms before it closes.", types: &["number"] },
+                    ApiRow { default: None, is_required: false, name: "open", text: "Controlled state. It asks to change through onOpen and onClose.", types: &["boolean"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "defaultOpen", text: "Starts it open.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "onOpen", text: "Runs when it is asked to open.", types: &["() => void"] },
+                    ApiRow { default: None, is_required: false, name: "onClose", text: "Runs when it is asked to close.", types: &["() => void"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the card.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "HoverCard.Trigger",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "children", text: "One focusable element, such as a link or a button.", types: &["ReactElement"] },
+                ],
+            },
+            ApiPart {
+                name: "HoverCard.Content",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "The content of the card.", types: &["ReactNode"] },
+                ],
+            },
+        ],
+        page: "hover_card",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
                 name: "Icon",
                 note: "iconNames lists the names of the icon font. Any other Material Symbols name works with the full font.",
                 rows: &[
@@ -2191,6 +2267,34 @@ pub const REACT_API: &[ReactApi] = &[
         anatomy: None,
         api: &[
             ApiPart {
+                name: "KeyboardShortcuts",
+                note: "A group is { label, items }. An item is { label, keys }, where keys is a string or a list of alternatives. The ref gives open() and close().",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "groups", text: "A fixed list. Without it, the shortcuts that are active now.", types: &["KeyboardShortcutsGroup[]"] },
+                    ApiRow { default: Some("'?'"), is_required: false, name: "hotkey", text: "The key that opens it. false or null turns it off.", types: &["string", "false", "null"] },
+                    ApiRow { default: Some("'Keyboard shortcuts'"), is_required: false, name: "title", text: "Heading and accessible name, translated by default.", types: &["string"] },
+                    ApiRow { default: Some("'min(720px, 100%)'"), is_required: false, name: "width", text: "Width of the dialog.", types: &["number", "string"] },
+                    ApiRow { default: None, is_required: false, name: "children", text: "KeyboardShortcuts.Trigger.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "open", text: "Controlled state. It asks to change through onOpen and onClose.", types: &["boolean"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "defaultOpen", text: "Starts it open.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "onOpen", text: "Runs when it is asked to open.", types: &["() => void"] },
+                    ApiRow { default: None, is_required: false, name: "onClose", text: "Runs when it is asked to close.", types: &["() => void"] },
+                ],
+            },
+            ApiPart {
+                name: "KeyboardShortcuts.Trigger",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "children", text: "The one element that opens it.", types: &["ReactElement"] },
+                ],
+            },
+        ],
+        page: "keyboard_shortcuts",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
                 name: "Knob",
                 note: "",
                 rows: &[
@@ -2715,6 +2819,41 @@ pub const REACT_API: &[ReactApi] = &[
             },
         ],
         page: "pagination",
+    },
+    ReactApi {
+        anatomy: Some("<Popover>\n  <Popover.Trigger />\n  <Popover.Content />\n</Popover>"),
+        api: &[
+            ApiPart {
+                name: "Popover",
+                note: "The ref gives open() and close().",
+                rows: &[
+                    ApiRow { default: Some("'start'"), is_required: false, name: "align", text: "Edge of the trigger it lines up with.", types: &["'start'", "'end'"] },
+                    ApiRow { default: None, is_required: false, name: "children", text: "Popover.Trigger and Popover.Content.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "label", text: "Name of the panel for screen readers.", types: &["string"] },
+                    ApiRow { default: Some("'click'"), is_required: false, name: "openOn", text: "Hover opens on focus, or 300ms after the pointer enters. For previews only.", types: &["'click'", "'hover'"] },
+                    ApiRow { default: Some("260px"), is_required: false, name: "width", text: "Width of the panel.", types: &["number", "string"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "defaultOpen", text: "Starts it open.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "open", text: "Controlled state. It asks to change through onOpen and onClose.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "onClose", text: "Runs when the user or the ref asks to close it.", types: &["() => void"] },
+                    ApiRow { default: None, is_required: false, name: "onOpen", text: "Runs when the user or the ref asks to open it.", types: &["() => void"] },
+                ],
+            },
+            ApiPart {
+                name: "Popover.Trigger",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "children", text: "The one element that opens the panel.", types: &["ReactElement"] },
+                ],
+            },
+            ApiPart {
+                name: "Popover.Content",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "What the panel holds.", types: &["ReactNode"] },
+                ],
+            },
+        ],
+        page: "popover",
     },
     ReactApi {
         anatomy: None,
@@ -3363,6 +3502,26 @@ pub const REACT_API: &[ReactApi] = &[
             },
         ],
         page: "toolbar",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "Tooltip",
+                note: "The ref gives open() and close().",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "children", text: "One element that can take focus.", types: &["ReactElement"] },
+                    ApiRow { default: None, is_required: true, name: "content", text: "A few words.", types: &["ReactNode"] },
+                    ApiRow { default: Some("400"), is_required: false, name: "delay", text: "Milliseconds of hover or focus before it shows.", types: &["number"] },
+                    ApiRow { default: Some("'top'"), is_required: false, name: "side", text: "Side of the control. It takes the other one when there is no room.", types: &["'top'", "'bottom'", "'right'"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "defaultOpen", text: "Starts it open.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "open", text: "Controlled state. It asks to change through onOpen and onClose.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "onClose", text: "Runs when the user or the ref asks to close it.", types: &["() => void"] },
+                    ApiRow { default: None, is_required: false, name: "onOpen", text: "Runs when the user or the ref asks to open it.", types: &["() => void"] },
+                ],
+            },
+        ],
+        page: "tooltip",
     },
     ReactApi {
         anatomy: None,

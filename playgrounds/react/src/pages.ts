@@ -2,6 +2,7 @@ import accordion from '../docs/Accordion'
 import actionSheet from '../docs/ActionSheet'
 import agenda from '../docs/Agenda'
 import alert from '../docs/Alert'
+import anchor from '../docs/Anchor'
 import appBar from '../docs/AppBar'
 import appShell from '../docs/AppShell'
 import avatar from '../docs/Avatar'
@@ -34,6 +35,7 @@ import flowGraph from '../docs/FlowGraph'
 import form from '../docs/Form'
 import group from '../docs/Group'
 import holdButton from '../docs/HoldButton'
+import hoverCard from '../docs/HoverCard'
 import icon from '../docs/Icon'
 import iconButton from '../docs/IconButton'
 import input from '../docs/Input'
@@ -55,6 +57,7 @@ import inputSwitch from '../docs/InputSwitch'
 import inputTime from '../docs/InputTime'
 import installPrompt from '../docs/InstallPrompt'
 import kanban from '../docs/Kanban'
+import keyboardShortcuts from '../docs/KeyboardShortcuts'
 import knob from '../docs/Knob'
 import lineChart from '../docs/LineChart'
 import list from '../docs/List'
@@ -70,6 +73,7 @@ import notificationPrompt from '../docs/NotificationPrompt'
 import pad from '../docs/Pad'
 import pageHeader from '../docs/PageHeader'
 import pagination from '../docs/Pagination'
+import popover from '../docs/Popover'
 import progress from '../docs/Progress'
 import prose from '../docs/Prose'
 import resizable from '../docs/Resizable'
@@ -94,6 +98,7 @@ import toast from '../docs/Toast'
 import toggle from '../docs/Toggle'
 import toggleGroup from '../docs/ToggleGroup'
 import toolbar from '../docs/Toolbar'
+import tooltip from '../docs/Tooltip'
 import transport from '../docs/Transport'
 import tree from '../docs/Tree'
 import typography from '../docs/Typography'
@@ -108,6 +113,7 @@ export const PAGES: Record<string, PageDoc | undefined> = {
   ActionSheet: actionSheet,
   Agenda: agenda,
   Alert: alert,
+  Anchor: anchor,
   AppBar: appBar,
   AppShell: appShell,
   Avatar: avatar,
@@ -140,6 +146,7 @@ export const PAGES: Record<string, PageDoc | undefined> = {
   Form: form,
   Group: group,
   HoldButton: holdButton,
+  HoverCard: hoverCard,
   Icon: icon,
   IconButton: iconButton,
   Input: input,
@@ -161,6 +168,7 @@ export const PAGES: Record<string, PageDoc | undefined> = {
   InputTime: inputTime,
   InstallPrompt: installPrompt,
   Kanban: kanban,
+  KeyboardShortcuts: keyboardShortcuts,
   Knob: knob,
   LineChart: lineChart,
   List: list,
@@ -176,6 +184,7 @@ export const PAGES: Record<string, PageDoc | undefined> = {
   Pad: pad,
   PageHeader: pageHeader,
   Pagination: pagination,
+  Popover: popover,
   Progress: progress,
   Prose: prose,
   Resizable: resizable,
@@ -200,6 +209,7 @@ export const PAGES: Record<string, PageDoc | undefined> = {
   Toggle: toggle,
   ToggleGroup: toggleGroup,
   Toolbar: toolbar,
+  Tooltip: tooltip,
   Transport: transport,
   Tree: tree,
   Typography: typography,

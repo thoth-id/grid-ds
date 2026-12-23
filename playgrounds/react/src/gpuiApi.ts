@@ -108,6 +108,29 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
       },
     ]
   },
+  Anchor: {
+    api: [
+      {
+        name: "Anchor",
+        note: "Made with Anchor::new(id). The panel is its children.",
+        rows: [
+          { name: "trigger", text: "The element that opens the panel.", types: ["impl IntoElement"] },
+          { name: "child", text: "What the panel shows.", types: ["impl IntoElement"] },
+          { def: "AnchorSide::Bottom", name: "side", text: "The side the panel opens on.", types: ["AnchorSide"] },
+          { def: "Align::Start", name: "align", text: "How the panel lines up along the trigger.", types: ["Align"] },
+          { def: "px(4.0)", name: "offset", text: "Gap to the trigger.", types: ["Pixels"] },
+          { def: "true", name: "flip", text: "Opens on the opposite side when it does not fit.", types: ["bool"] },
+          { def: "AnchorMode::Click", name: "mode", text: "What opens it.", types: ["AnchorMode"] },
+          { name: "label", text: "Accessible name of the panel in click mode.", types: ["impl Into<SharedString>"] },
+          { name: "handle", text: "Opens and closes it from code.", types: ["&OpenHandle"] },
+          { name: "open", text: "Controlled state.", types: ["bool"] },
+          { def: "false", name: "default_open", text: "Starts it open.", types: ["bool"] },
+          { name: "on_open", text: "Runs when it is asked to open.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "on_close", text: "Runs when it is asked to close.", types: ["Fn(&mut Window, &mut App)"] },
+        ]
+      },
+    ]
+  },
   AppBar: {
     api: [
       {
@@ -983,6 +1006,27 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
       },
     ]
   },
+  HoverCard: {
+    api: [
+      {
+        name: "HoverCard",
+        note: "Made with HoverCard::new(id). The content is its children.",
+        rows: [
+          { name: "trigger", text: "A focusable element that opens it.", types: ["impl IntoElement"] },
+          { name: "child", text: "Content of the card.", types: ["impl IntoElement"] },
+          { def: "Align::Start", name: "align", text: "Which edge of the trigger it lines up with.", types: ["Align"] },
+          { def: "px(280.0)", name: "width", text: "Width of the card.", types: ["Pixels"] },
+          { def: "700ms", name: "open_delay", text: "Wait before it opens.", types: ["Duration"] },
+          { def: "300ms", name: "close_delay", text: "Wait before it closes.", types: ["Duration"] },
+          { name: "handle", text: "Opens and closes it from code.", types: ["&OpenHandle"] },
+          { name: "open", text: "Controlled state.", types: ["bool"] },
+          { def: "false", name: "default_open", text: "Starts it open.", types: ["bool"] },
+          { name: "on_open", text: "Runs when it is asked to open.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "on_close", text: "Runs when it is asked to close.", types: ["Fn(&mut Window, &mut App)"] },
+        ]
+      },
+    ]
+  },
   Icon: {
     api: [
       {
@@ -1620,6 +1664,40 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
       },
     ]
   },
+  KeyboardShortcuts: {
+    api: [
+      {
+        name: "KeyboardShortcuts",
+        note: "Made with KeyboardShortcuts::new(id).",
+        rows: [
+          { name: "groups", text: "A fixed list. Without it, the catalog entries that work where focus was.", types: ["impl IntoIterator<Item = KeyboardShortcutsGroup>"] },
+          { def: "Some(\"?\")", name: "hotkey", text: "The key that opens it. None turns it off.", types: ["impl Into<Option<&'static str>>"] },
+          { def: "\"Keyboard shortcuts\"", name: "title", text: "Heading and accessible name, translated by default.", types: ["impl Into<SharedString>"] },
+          { def: "px(720.0)", name: "width", text: "Width of the dialog, never wider than the window.", types: ["Pixels"] },
+          { name: "trigger", text: "Opens it on a click.", types: ["impl IntoElement"] },
+          { name: "handle", text: "Opens and closes it from code.", types: ["&OpenHandle"] },
+          { name: "open", text: "Controlled state.", types: ["bool"] },
+          { def: "false", name: "default_open", text: "Starts it open.", types: ["bool"] },
+          { name: "on_open", text: "Runs when it is asked to open.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "on_close", text: "Runs when it is asked to close.", types: ["Fn(&mut Window, &mut App)"] },
+        ]
+      },
+      {
+        name: "KeyboardShortcutsGroup",
+        note: "Made with KeyboardShortcutsGroup::new(label).",
+        rows: [
+          { name: "items", text: "The rows of the group.", types: ["impl IntoIterator<Item = KeyboardShortcutsItem>"] },
+        ]
+      },
+      {
+        name: "KeyboardShortcutsItem",
+        note: "Made with KeyboardShortcutsItem::new(label, keys).",
+        rows: [
+          { name: "or", text: "Another way to do it.", types: ["impl Into<SharedString>"] },
+        ]
+      },
+    ]
+  },
   Knob: {
     api: [
       {
@@ -2048,6 +2126,26 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
           { def: "1", name: "page", text: "The current page, counted from 1.", types: ["usize"] },
           { def: "1", name: "page_count", text: "How many pages there are.", types: ["usize"] },
           { name: "previous_label", text: "Name of the previous button for screen readers.", types: ["impl Into<SharedString>"] },
+        ]
+      },
+    ]
+  },
+  Popover: {
+    anatomy: "Popover::new(id)\n    .trigger(trigger)\n    .child(content)",
+    api: [
+      {
+        name: "Popover",
+        note: "Made with Popover::new(id). Its children are the content. To open on hover, use HoverCard.",
+        rows: [
+          { name: "trigger", text: "The element that opens the panel.", types: ["impl IntoElement"] },
+          { def: "Align::Start", name: "align", text: "Edge of the trigger it lines up with: Start, Center or End.", types: ["Align"] },
+          { name: "label", text: "Names the panel for screen readers.", types: ["impl Into<SharedString>"] },
+          { def: "px(260.0)", name: "width", text: "Width of the panel.", types: ["Pixels"] },
+          { def: "false", name: "default_open", text: "Starts it open.", types: ["bool"] },
+          { name: "open", text: "Controlled state. It asks to change through on_open and on_close.", types: ["bool"] },
+          { name: "on_close", text: "Runs when the user or the handle asks to close it.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "on_open", text: "Runs when the user or the handle asks to open it.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "handle", text: "Opens and closes it from code.", types: ["&OpenHandle"] },
         ]
       },
     ]
@@ -2626,6 +2724,23 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
           { name: "separator", text: "A thin line between two groups of controls.", types: [] },
           { name: "label", text: "Accessible name.", types: ["impl Into<SharedString>"] },
           { def: "Axis::Horizontal", name: "orientation", text: "Direction of the controls and of the arrow keys.", types: ["Axis"] },
+        ]
+      },
+    ]
+  },
+  Tooltip: {
+    api: [
+      {
+        name: "Tooltip",
+        note: "Made with Tooltip::new(id, trigger, content).",
+        rows: [
+          { def: "400ms", name: "delay", text: "Time of hover or focus before it shows.", types: ["Duration"] },
+          { def: "TooltipSide::Top", name: "side", text: "Side of the control. It takes the other one when there is no room.", types: ["TooltipSide"] },
+          { def: "false", name: "default_open", text: "Starts it open.", types: ["bool"] },
+          { name: "open", text: "Controlled state. It asks to change through on_open and on_close.", types: ["bool"] },
+          { name: "on_close", text: "Runs when the user or the handle asks to close it.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "on_open", text: "Runs when the user or the handle asks to open it.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "handle", text: "Opens and closes it from code.", types: ["&OpenHandle"] },
         ]
       },
     ]

@@ -120,6 +120,28 @@ function getChatComposerSlots(children: ReactNode): ChatComposerSlots {
   return slots
 }
 
+// As tall as the text, up to `maxRows`. An empty box is one line: its scroll height would count a
+// wrapped placeholder.
+function fitChatComposerInput(element: HTMLTextAreaElement, maxRows?: number): void {
+  element.style.height = 'auto'
+
+  if (!element.value) {
+    element.style.overflowY = 'hidden'
+
+    return
+  }
+
+  const style = getComputedStyle(element)
+  const borders = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)
+  const paddings = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom)
+  const lineHeight = parseFloat(style.lineHeight) || 20
+  const maxHeight = lineHeight * (maxRows || 6) + paddings + borders
+  const fullHeight = element.scrollHeight + borders
+
+  element.style.height = Math.min(fullHeight, maxHeight) + 'px'
+  element.style.overflowY = fullHeight > maxHeight ? 'auto' : 'hidden'
+}
+
 function ChatComposer(props: ChatComposerProps): ReactElement {
   const {
     autoFocus,
@@ -152,19 +174,34 @@ function ChatComposer(props: ChatComposerProps): ReactElement {
       return
     }
 
-    const style = getComputedStyle(element)
-    const borders = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)
-    const paddings = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom)
-    const lineHeight = parseFloat(style.lineHeight) || 20
-    const maxHeight = lineHeight * (maxRows || 6) + paddings + borders
+    let width = element.offsetWidth
+    let frame = 0
 
-    element.style.height = 'auto'
+    fitChatComposerInput(element, maxRows)
 
-    const fullHeight = element.scrollHeight + borders
+    if (typeof ResizeObserver === 'undefined') {
+      return
+    }
 
-    element.style.height = Math.min(fullHeight, maxHeight) + 'px'
-    element.style.overflowY = fullHeight > maxHeight ? 'auto' : 'hidden'
-  }, [value])
+    // The text wraps again when the width changes, such as when the shell switches to phone mode.
+    // Only the width counts: the height set here would otherwise call back without end.
+    const observer = new ResizeObserver(() => {
+      if (element.offsetWidth === width) {
+        return
+      }
+
+      width = element.offsetWidth
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => fitChatComposerInput(element, maxRows))
+    })
+
+    observer.observe(element)
+
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+    }
+  }, [value, maxRows])
 
   function setRefs(element: HTMLTextAreaElement | null): void {
     inputRef.current = element

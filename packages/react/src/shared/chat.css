@@ -214,3 +214,15 @@ a.gds-chat-file:focus-visible {
   resize: none;
   overflow-y: hidden;
 }
+
+/* An empty box is one line, so a long placeholder ends in an ellipsis instead of a cut second line.
+   Chrome draws it only when the box and the placeholder both have the ellipsis. */
+.gds-chat-input:placeholder-shown {
+  text-overflow: ellipsis;
+}
+
+.gds-chat-input::placeholder {
+  overflow: hidden;
+  text-overflow: inherit;
+  white-space: nowrap;
+}

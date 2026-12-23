@@ -2033,3 +2033,66 @@ window.__tests['kanbandragstable'] = async function () {
 
   return r
 }
+
+window.__tests['chatcomposerwidth'] = async function () {
+  const out = {}
+  const failed = []
+
+  // A resize is observed on a frame and the field is fitted on the next one.
+  async function wait(win) {
+    for (let i = 0; i < 4; i++) {
+      await new Promise((resolve) => {
+        win.requestAnimationFrame(() => setTimeout(resolve, 20))
+      })
+    }
+  }
+
+  function is(name, got, want) {
+    out[name] = got
+
+    if (JSON.stringify(got) !== JSON.stringify(want)) {
+      failed.push(name + ': got ' + JSON.stringify(got) + ', want ' + JSON.stringify(want))
+    }
+  }
+
+  try {
+    const win = frame('ChatComposer')
+    const h = win.React.createElement
+    const box = win.document.createElement('div')
+
+    box.style.width = '180px'
+    win.document.body.appendChild(box)
+    win.ReactDOM.createRoot(box).render(h(win.Grid.ChatComposer, {
+      placeholder: 'Write a long message to the whole team about the release',
+      onSend: () => undefined
+    }))
+    await wait(win)
+
+    const input = box.querySelector('textarea')
+    const line = parseFloat(win.getComputedStyle(input).minHeight)
+
+    is('emptyIsOneLine', input.offsetHeight <= line + 2, true)
+
+    const setter = Object.getOwnPropertyDescriptor(win.HTMLTextAreaElement.prototype, 'value').set
+
+    setter.call(input, 'one two three four five six seven eight nine ten')
+    input.dispatchEvent(new win.Event('input', { bubbles: true }))
+    await wait(win)
+
+    const narrow = input.offsetHeight
+
+    is('grows', narrow > line + 2, true)
+    box.style.width = '600px'
+    await wait(win)
+    is('followsWidth', input.offsetHeight <= line + 2, true)
+    box.style.width = '180px'
+    await wait(win)
+    is('andBack', input.offsetHeight, narrow)
+  } catch (error) {
+    failed.push(String(error && error.stack))
+  }
+
+  out.failed = failed
+
+  return out
+}

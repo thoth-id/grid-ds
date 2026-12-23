@@ -1022,6 +1022,10 @@ a.gds-chat-file:focus-visible{outline:2px solid var(--gds-focus);outline-offset:
 .gds-chat-composer{display:flex;align-items:flex-end;gap:var(--gds-space-2);padding:var(--gds-space-3);border-top:1px solid var(--gds-line);background:var(--gds-surface)}
 .gds-chat-slot{display:flex;flex:none;align-items:center;gap:var(--gds-space-2);min-height:var(--gds-h)}
 .gds-chat-input{flex:1;min-width:0;min-height:var(--gds-h);padding-top:calc((var(--gds-h) - 22px) / 2);padding-bottom:calc((var(--gds-h) - 22px) / 2);resize:none;overflow-y:hidden}
+/* An empty box is one line, so a long placeholder ends in an ellipsis instead of a cut second line.
+   Chrome draws it only when the box and the placeholder both have the ellipsis. */
+.gds-chat-input:placeholder-shown{text-overflow:ellipsis}
+.gds-chat-input::placeholder{overflow:hidden;text-overflow:inherit;white-space:nowrap}
 /* packages/react/src/components/InputTime/InputTime.css */
 .gds-time{display:grid;grid-template-columns:var(--gds-tw) var(--gds-tw);gap:1px;min-width:0;background:var(--gds-line)}
 .gds-time-col{position:relative;display:flex;flex-direction:column;max-height:calc(var(--gds-th) + 6 * var(--gds-tr));overflow:auto;background:var(--gds-bg)}

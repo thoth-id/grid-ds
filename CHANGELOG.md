@@ -14,6 +14,10 @@ Changes to Grid that users notice, newest first, following [Keep a Changelog](ht
 - `Tooltip`: `side="right"`.
 - `grid-gpui`: the same picker options (`InputOption` with `group`, `description`, `keywords` and `icon`), `render_option` and `render_value`, `IconSource` for your own icon element, `icon` in `BreadcrumbItem`, the collapsed `Sidebar` and `AppShell` rail and `TooltipSide::Right`. Router links are React only.
 
+### Fixed
+
+- React: `ChatComposer`: an empty field is one line, a long placeholder ends in an ellipsis instead of wrapping, and the height follows a change of width.
+
 ## 0.5.0 (2026-12-23, `v0.5.0`)
 
 All commits: https://github.com/thoth-id/grid-ds/compare/v0.4.0...v0.5.0

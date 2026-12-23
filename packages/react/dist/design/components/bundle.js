@@ -8765,6 +8765,20 @@
 		}
 		return slots;
 	}
+	function fitChatComposerInput(element, maxRows) {
+		element.style.height = "auto";
+		if (!element.value) {
+			element.style.overflowY = "hidden";
+			return;
+		}
+		const style = getComputedStyle(element);
+		const borders = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+		const paddings = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+		const maxHeight = (parseFloat(style.lineHeight) || 20) * (maxRows || 6) + paddings + borders;
+		const fullHeight = element.scrollHeight + borders;
+		element.style.height = Math.min(fullHeight, maxHeight) + "px";
+		element.style.overflowY = fullHeight > maxHeight ? "auto" : "hidden";
+	}
 	function ChatComposer(props) {
 		const { autoFocus, children, className, defaultValue: defaultValueProp, disabled, label, maxRows, placeholder, textareaRef, value: valueProp, onAttach, onSend, onValueChange } = props;
 		const defaultValue = defaultValueProp || "";
@@ -8778,15 +8792,22 @@
 		useIsoLayoutEffect(() => {
 			const element = inputRef.current;
 			if (!element) return;
-			const style = getComputedStyle(element);
-			const borders = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
-			const paddings = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-			const maxHeight = (parseFloat(style.lineHeight) || 20) * (maxRows || 6) + paddings + borders;
-			element.style.height = "auto";
-			const fullHeight = element.scrollHeight + borders;
-			element.style.height = Math.min(fullHeight, maxHeight) + "px";
-			element.style.overflowY = fullHeight > maxHeight ? "auto" : "hidden";
-		}, [value]);
+			let width = element.offsetWidth;
+			let frame = 0;
+			fitChatComposerInput(element, maxRows);
+			if (typeof ResizeObserver === "undefined") return;
+			const observer = new ResizeObserver(() => {
+				if (element.offsetWidth === width) return;
+				width = element.offsetWidth;
+				cancelAnimationFrame(frame);
+				frame = requestAnimationFrame(() => fitChatComposerInput(element, maxRows));
+			});
+			observer.observe(element);
+			return () => {
+				cancelAnimationFrame(frame);
+				observer.disconnect();
+			};
+		}, [value, maxRows]);
 		function setRefs(element) {
 			inputRef.current = element;
 			if (typeof textareaRef === "function") textareaRef(element);

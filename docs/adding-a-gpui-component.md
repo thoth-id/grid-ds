@@ -15,6 +15,16 @@ The React component is the specification: its `.ts` (behaviour, keyboard, access
 
 Never edit `tokens.rs`, `density.rs`, `icon_name.rs` or `text.rs`: `scripts/gpui.py` generates them.
 
+## Full page
+
+The playground shows one component at a time (ADR 0022). Without a full page, it shows the content of `src/pages/<name>.rs` and its specimen tabs. A full page adds a summary, a playground, examples with their code, the API, keys, mouse gestures and guidelines. It lives in `playgrounds/gpui/src/docs/<name>/`, with `button/` as the model:
+
+- `mod.rs`: `pub const DOC: Doc`, registered in `DOCS` in `docs/mod.rs`. API rows are written by hand from the builder methods: method name, argument types and default. Each example has its `title: "With an icon",` on one line, and no other line of the file starts with `title:`. `scripts/gallery.py` copies the API rows and the anatomy to the React playground, so run it after changing them. It reads literals, `api(..)` and consts of the file or of a shared `docs/*_rows.rs`.
+- One file per example in `playgrounds/examples/<name>/`, named after its title, next to the `.tsx` of the same example, with a `pub fn` that returns the element or view. `mod.rs` reaches it with `#[path]` and shows both files with `include_str!`, so keep in it only the `use` lines and code a user needs. `stateless` turns a function without state into a view.
+- `playground.rs`, when the component has props worth changing: typed state, the controls, and `code()`, which writes the Rust of the current values and leaves defaults out. Test that and the names in its `use` line. A component too wide to sit beside its controls uses `wide_frame`, which puts them under the preview.
+
+Keep `src/pages/<name>.rs`: `--shot` and `scripts/parity.py` still draw it.
+
 ## API
 
 - Names follow the React props (ADRs 0009 and 0010): `variant`, `tone`, `size`, `disabled`, `on_<prop>_change`, `open` with `on_open` and `on_close`. Builder methods take and return `self`.
@@ -43,6 +53,7 @@ Never edit `tokens.rs`, `density.rs`, `icon_name.rs` or `text.rs`: `scripts/gpui
 cargo run -- --page <name> --shot /tmp/<name>.png
 cargo run -- --page <name> --shot /tmp/<name>.png --dark --density compact
 cargo run -- --page <name> --shot /tmp/<name>.png --do "click 60,30; keys down enter; hover 100,60; wait 300"
+cargo run -- --page <name> --shot /tmp/<name>.png --gallery --section "API"
 ```
 
-Look at the picture next to the React preview (`playgrounds/react/`), in light and dark, with hover, focus and open layers. The picture has two pixels per point; `--do` takes points. It is taken 400ms after the last step on the test clock, so entry animations and fades have ended; `tests/motion.rs` checks them mid-way.
+Look at the picture next to the React preview (`playgrounds/react/`), in light and dark, with hover, focus and open layers. The picture has two pixels per point; `--do` takes points. `--shot` draws the page of the component alone; `--gallery` draws the whole window, and `--section` scrolls it to a section first. It is taken 400ms after the last step on the test clock, so entry animations and fades have ended; `tests/motion.rs` checks them mid-way.

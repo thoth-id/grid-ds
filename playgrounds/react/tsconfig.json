@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "paths": {
+      "@thoth-dev/grid-ds": [
+        "../../packages/react/src/index.ts"
+      ]
+    }
+  },
+  "exclude": [],
+  "include": [
+    "src",
+    "docs",
+    "../examples"
+  ]
+}

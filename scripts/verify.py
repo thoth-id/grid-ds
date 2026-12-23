@@ -48,9 +48,16 @@ def parts(react='18'):
 
 
 def typecheck():
-    r = subprocess.run([ROOT + '/node_modules/.bin/tsc', '-p', ROOT], cwd=ROOT, capture_output=True, text=True)
-    out = (r.stdout + r.stderr).strip()
-    return r.returncode == 0, 'tsc clean' if r.returncode == 0 else out[-3000:]
+    for project in (ROOT, ROOT + '/playgrounds/react'):
+        r = subprocess.run([ROOT + '/node_modules/.bin/tsc', '-p', project], cwd=ROOT, capture_output=True, text=True)
+        if r.returncode:
+            return False, (r.stdout + r.stderr).strip()[-3000:]
+    return True, 'tsc clean'
+
+
+def playground():
+    code, out = run(['scripts/playground.py'])
+    return code == 0, out.strip()
 
 
 def standalone():
@@ -72,7 +79,7 @@ def gpui():
 def main():
     a = argparse.ArgumentParser(); a.add_argument('--quick', action='store_true')
     o = a.parse_args()
-    steps = [('build', build), ('typecheck', typecheck), ('gpui generated files', gpui), ('galleries', galleries)]
+    steps = [('build', build), ('playground', playground), ('typecheck', typecheck), ('gpui generated files', gpui), ('galleries', galleries)]
     steps += [(f'previews {t}', lambda t=t: previews(t)) for t in ('light', 'dark')]
     if not o.quick:
         steps += [(f'previews {t} {d}', lambda t=t, d=d: previews(t, d)) for t in ('light', 'dark') for d in ('compact', 'comfortable')]

@@ -1,0 +1,620 @@
+body {
+  margin: 0;
+  background: var(--gds-bg);
+  color: var(--gds-ink);
+}
+
+/* AppShell bug: hidden absolute text in the content makes the whole document scroll. */
+.gds-shell-content {
+  position: relative;
+}
+
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 860px) 184px;
+  gap: var(--gds-space-12);
+  justify-content: center;
+  padding: var(--gds-space-8) var(--gds-space-6) var(--gds-space-16);
+}
+
+/* Kept out of the previews and weak, so it never restyles a component. */
+:where(.page) :is(p, li):not(:where(.stage *)) {
+  margin: 0;
+  font: 400 15px/24px var(--gds-font-sans);
+}
+
+.muted {
+  color: var(--gds-ink-muted);
+}
+
+.title-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gds-space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.page-actions {
+  display: flex;
+  gap: var(--gds-space-4);
+  align-items: center;
+  font: 400 13px/20px var(--gds-font-sans);
+}
+
+.page .lead {
+  max-width: 640px;
+  margin-top: var(--gds-space-2);
+  color: var(--gds-ink-muted);
+  font-size: 16px;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gds-space-2);
+  align-items: center;
+  margin-top: var(--gds-space-3);
+}
+
+:where(section:not(.stage *)) {
+  margin-top: var(--gds-space-12);
+  scroll-margin-top: var(--gds-space-6);
+}
+
+.header+section,
+.density-row+section {
+  margin-top: var(--gds-space-6);
+}
+
+:where(section:not(.stage *))>h2 {
+  margin: 0 0 var(--gds-space-3);
+  font: 600 20px/28px var(--gds-font-sans);
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--gds-space-3);
+}
+
+.section-head>h2 {
+  margin: 0;
+  font: 600 20px/28px var(--gds-font-sans);
+}
+
+.section-head+.part {
+  margin-top: 0;
+}
+
+.example {
+  margin-top: var(--gds-space-8);
+  scroll-margin-top: var(--gds-space-6);
+}
+
+h2+.example {
+  margin-top: 0;
+}
+
+.example>h3,
+.part>h3 {
+  margin: 0;
+  font: 600 16px/24px var(--gds-font-sans);
+}
+
+.example>p {
+  margin: var(--gds-space-1) 0 var(--gds-space-3);
+  color: var(--gds-ink-muted);
+}
+
+.part {
+  margin-top: var(--gds-space-6);
+}
+
+.part>h3 {
+  margin-bottom: var(--gds-space-2);
+}
+
+.box {
+  border: 1px solid var(--gds-line);
+}
+
+.stage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gds-space-3);
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 144px;
+  padding: var(--gds-space-8) var(--gds-space-4);
+}
+
+.play {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 296px;
+}
+
+.play .stage {
+  min-height: 320px;
+}
+
+.play--wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.play--wide .controls {
+  border-top: 1px solid var(--gds-line);
+  border-left: 0;
+}
+
+.themes {
+  display: grid;
+  grid-auto-rows: 1fr;
+  min-width: 0;
+}
+
+.theme {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  color: var(--gds-ink);
+  background: var(--gds-bg);
+}
+
+.theme+.theme {
+  border-top: 1px solid var(--gds-line);
+}
+
+.theme-name {
+  position: absolute;
+  top: var(--gds-space-3);
+  left: var(--gds-space-4);
+  color: var(--gds-ink-muted);
+  font: 400 12px/16px var(--gds-font-sans);
+}
+
+.play .theme .stage {
+  min-height: 160px;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  background: var(--gds-surface);
+  border-left: 1px solid var(--gds-line);
+}
+
+.controls-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding: 0 var(--gds-space-2) 0 var(--gds-space-4);
+  border-bottom: 1px solid var(--gds-line);
+  font: 600 13px/20px var(--gds-font-sans);
+}
+
+.control {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: var(--gds-space-2);
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--gds-space-4);
+  border-bottom: 1px solid var(--gds-line);
+}
+
+.control:last-child {
+  border-bottom: 0;
+}
+
+.control-name {
+  font: 400 12px/16px var(--gds-font-mono);
+  overflow-wrap: anywhere;
+}
+
+.control-field {
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.control-field--wide>* {
+  flex: 1;
+  min-width: 0;
+}
+
+.controls-group+.controls-group {
+  border-top: 1px solid var(--gds-line);
+}
+
+.frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 440px;
+  border: 0;
+}
+
+.stage.embed {
+  min-height: 100vh;
+}
+
+.example,
+.part {
+  min-width: 0;
+}
+
+.code-actions {
+  display: flex;
+}
+
+.instead {
+  margin-top: var(--gds-space-4);
+  padding-top: var(--gds-space-3);
+  border-top: 1px solid var(--gds-line);
+  font: 400 13px/20px var(--gds-font-sans);
+}
+
+.instead>span {
+  font-weight: 600;
+}
+
+.instead ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gds-space-1) var(--gds-space-6);
+  margin: var(--gds-space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page .instead li {
+  color: var(--gds-ink-muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.required {
+  color: var(--gds-ink-muted);
+  font-size: 12px;
+}
+
+.api-list {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--gds-line);
+  list-style: none;
+}
+
+.page .api-list li {
+  display: grid;
+  gap: var(--gds-space-2);
+  padding: var(--gds-space-3) var(--gds-space-4);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.page .api-list p {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.api-list li+li {
+  border-top: 1px solid var(--gds-line);
+}
+
+.density-row {
+  margin-top: var(--gds-space-4);
+  overflow: auto;
+}
+
+.note {
+  margin-top: var(--gds-space-2);
+}
+
+.page .note {
+  margin-top: var(--gds-space-2);
+  font-size: 13px;
+}
+
+.api-list {
+  display: none;
+}
+
+.page--alone {
+  grid-template-columns: minmax(0, 860px);
+}
+
+.preview {
+  display: block;
+  width: 100%;
+  border: 0;
+}
+
+/* Keeps the hidden absolute text of a wide specimen inside the panel that scrolls it. */
+.panel {
+  position: relative;
+  padding: var(--gds-space-6) var(--gds-space-4);
+  overflow: auto;
+}
+
+/* The scrolling panel would cut off an open menu or anchored panel. */
+.panel:has([aria-haspopup][aria-expanded='true']) {
+  overflow: visible;
+}
+
+/* The classes of the specimens, see kit.js. */
+.gx-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gds-space-3);
+}
+
+.gx-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gds-space-6);
+}
+
+.gx-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gds-space-2);
+}
+
+.gx-caption {
+  color: var(--gds-ink-muted);
+  font-size: 12px;
+}
+
+.gx-frame {
+  position: relative;
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--gds-line);
+}
+
+.gx-matrix {
+  border-collapse: collapse;
+}
+
+.gx-matrix th {
+  color: var(--gds-ink-muted);
+  font-size: 12px;
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+  padding: var(--gds-space-2) var(--gds-space-4) var(--gds-space-2) 0;
+}
+
+.gx-matrix td {
+  padding: var(--gds-space-2) var(--gds-space-4) var(--gds-space-2) 0;
+  vertical-align: middle;
+}
+
+.nav-child {
+  padding-left: 28px;
+}
+
+.gds-sidebar strong {
+  color: var(--gds-ink);
+  font-weight: 600;
+}
+
+.search {
+  justify-content: flex-start;
+  color: var(--gds-ink-muted);
+  font-weight: 400;
+}
+
+.search .gds-kbd {
+  margin-left: auto;
+}
+
+.code {
+  border-top: 1px solid var(--gds-line);
+}
+
+.code .gds-cb {
+  border: 0;
+}
+
+.code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--gds-space-2) var(--gds-space-2) var(--gds-space-2) var(--gds-space-4);
+  border-bottom: 1px solid var(--gds-line);
+  background: var(--gds-bg);
+  font: 400 12px/16px var(--gds-font-mono);
+}
+
+.code-bar--tabs {
+  padding-left: var(--gds-space-2);
+}
+
+.code-package {
+  padding-left: var(--gds-space-2);
+}
+
+.code-more {
+  border-top: 1px solid var(--gds-line);
+}
+
+.api-table .gds-table {
+  min-width: 680px;
+  font-size: 13px;
+}
+
+.api-table .gds-table td,
+#keyboard .gds-table td,
+#mouse .gds-table td {
+  height: auto;
+  padding-top: var(--gds-space-2);
+  padding-bottom: var(--gds-space-2);
+  vertical-align: top;
+}
+
+#api .gds-code {
+  display: inline-block;
+  line-height: 16px;
+}
+
+.types {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--gds-space-1);
+}
+
+.rules {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--gds-line);
+}
+
+.rules>div {
+  padding: var(--gds-space-4);
+}
+
+.rules>div+div {
+  border-left: 1px solid var(--gds-line);
+}
+
+.rules-head {
+  display: flex;
+  gap: var(--gds-space-2);
+  align-items: center;
+  font: 600 14px/20px var(--gds-font-sans);
+}
+
+.rules ul {
+  display: grid;
+  gap: var(--gds-space-2);
+  margin: var(--gds-space-3) 0 0;
+  padding-left: 18px;
+}
+
+.page .rules li {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: var(--gds-space-12);
+  border: 1px solid var(--gds-line);
+}
+
+.pager a {
+  display: block;
+  padding: var(--gds-space-4);
+  color: inherit;
+  font: 600 14px/20px var(--gds-font-sans);
+  text-decoration: none;
+}
+
+.pager>:last-child {
+  border-left: 1px solid var(--gds-line);
+  text-align: right;
+}
+
+.pager a:hover {
+  background: var(--gds-surface-hover);
+}
+
+.pager a:focus-visible,
+.toc a:focus-visible {
+  outline: 2px solid var(--gds-focus);
+  outline-offset: -2px;
+}
+
+.pager span {
+  display: block;
+  color: var(--gds-ink-muted);
+  font-weight: 400;
+  font-size: 12px;
+}
+
+.toc {
+  position: sticky;
+  top: var(--gds-space-8);
+  align-self: start;
+  font: 400 13px/20px var(--gds-font-sans);
+}
+
+.toc strong {
+  display: block;
+  padding: 0 var(--gds-space-2) var(--gds-space-2);
+  font-weight: 600;
+}
+
+.toc a {
+  display: block;
+  padding: var(--gds-space-1) var(--gds-space-2);
+  color: var(--gds-ink-muted);
+  text-decoration: none;
+}
+
+.toc a.sub {
+  padding-left: var(--gds-space-6);
+}
+
+.toc a:hover {
+  color: var(--gds-ink);
+}
+
+.toc a[aria-current] {
+  background: var(--gds-surface-pressed);
+  color: var(--gds-ink);
+}
+
+@media (max-width: 1240px) {
+  .page {
+    grid-template-columns: minmax(0, 860px);
+  }
+
+  .toc {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .page {
+    padding: var(--gds-space-6) var(--gds-space-4) var(--gds-space-12);
+  }
+
+  .play,
+  .rules {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .play .stage {
+    min-height: 200px;
+  }
+
+  .controls {
+    border-top: 1px solid var(--gds-line);
+    border-left: 0;
+  }
+
+  .rules>div+div {
+    border-top: 1px solid var(--gds-line);
+    border-left: 0;
+  }
+
+  .search .gds-kbd,
+  .api-table {
+    display: none;
+  }
+
+  .api-list {
+    display: block;
+  }
+}

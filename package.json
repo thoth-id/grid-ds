@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "python3 -I scripts/verify.py --quick",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p . && tsc -p playgrounds/react"
   },
   "devDependencies": {
     "@types/react": "19.3.3",

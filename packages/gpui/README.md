@@ -80,7 +80,7 @@ fn main() {
 - The built-in texts are in English. `Strings::new(Language::PtBr).apply(cx)` changes them to Portuguese, and `.with(Text::..., "...")` replaces one.
 - The crate does not read the local time zone. Pass the local date to the date fields and calendars with `.today(...)` (they use the UTC date without it), and the local time to the schedule views with `.now(...)`.
 - `IconName` has the names in the `&icon_names=` list of `packages/web/base.css`.
-- The usage rules are in `shared/rules.md`, and the gallery pages in `playgrounds/gpui/src/pages/` show each component in use.
+- The usage rules are in `shared/rules.md`, and the playground pages in `playgrounds/gpui/src/pages/` and `playgrounds/gpui/src/docs/` show each component in use.
 
 ## Keyboard shortcuts
 
@@ -138,12 +138,13 @@ div()
 
 ## Develop
 
-`cargo test` runs from this folder. The gallery, a page per component, is its own crate in `playgrounds/gpui/` at the repo root:
+`cargo test` runs from this folder. The playground, one component at a time, chosen in the sidebar or the search, is its own crate in `playgrounds/gpui/` at the repo root:
 
 ```fish
 cd playgrounds/gpui
 cargo run
 cargo run -- --page button --shot button.png --dark --density compact   # PNG without opening a window
+cargo run -- --page button --shot button.png --gallery --section "Sizes"   # the whole window
 ```
 
 `src/tokens.rs`, `src/density.rs`, `src/icon_name.rs` and `src/text.rs` are generated: run `python3 -I scripts/gpui.py` from the repo root after changing `shared/tokens.json`, `packages/web/base.css` or the `STRINGS` table, with `--fonts` after adding an icon name.

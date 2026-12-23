@@ -23,7 +23,9 @@ pub const TABS: &[super::Tab] = &[
 pub fn view(window: &mut Window, cx: &mut App) -> AnyView {
     let area_menu = MenuHandle::new(cx);
 
-    area_menu.open_at(point(px(560.0), px(90.0)), window, cx);
+    if super::is_still() {
+        area_menu.open_at(point(px(560.0), px(90.0)), window, cx);
+    }
 
     cx.new(|cx| Page {
         actions_open: true,

@@ -14,14 +14,14 @@ A square, quiet design system: one core and three densities (Product `compact`, 
 | `packages/react/src/components/<Name>/` | One folder per component: `<Name>.ts`, `.css`, `preview.html` and `README.md`. The group of a component is the `@dsCard group` tag on line 1 of its preview. |
 | `packages/react/tests/<suite>.test.js` | Browser tests, run by `scripts/check.py <suite>`. |
 | `packages/react/design/` | Sources of the Claude Design export only (`design-system.json`, `package-readme.md`). |
-| `playgrounds/react/`, `playgrounds/gpui/` | One component gallery per package with the same interface: every component on one page, with specimen tabs (see Commands). |
+| `playgrounds/react/`, `playgrounds/gpui/` | One playground app per package with the same interface: one page per component, with its code, API and examples (see Commands). |
 | `templates/` | Full-page templates (login, dashboard, checkout...), not exported components. |
 | `agents/skill/grid-ui/` | The Agent Skill that tells an agent how to use Grid. |
 | `scripts/` | Build and check scripts (Python 3, standard library only). They bundle the JavaScript with tsdown (`tsdown.config.ts`). |
 | `packages/react/dist/` | Generated npm package (`@thoth-dev/grid-ds`), committed. `packages/react/dist/design/` is the generated Claude Design export and is left out of the package. |
 | `docs/adding-a-component.md` | Rules for adding a component. |
 | `docs/adding-a-gpui-component.md` | Rules for porting a component to the Rust crate. |
-| `docs/adr/` | Architecture decisions (package name and prefix, source layout, flat component folders, `createForm`, self-hosted fonts, TypeScript modules and tsdown, code style, `shared/` and `packages/`, the GPUI crate, galleries and templates, visual checks and fonts, `packages/web` and fonts per family). |
+| `docs/adr/` | Architecture decisions (package name and prefix, source layout, flat component folders, `createForm`, self-hosted fonts, TypeScript modules and tsdown, code style, `shared/` and `packages/`, the GPUI crate, galleries, playgrounds and templates, visual checks and fonts, `packages/web` and fonts per family). |
 
 ## Commands
 
@@ -41,11 +41,12 @@ python3 -I scripts/check.py audio --theme dark --density compact   # one test su
 python3 -I scripts/visual.py              # render `main` (in a temporary worktree) and this tree, React previews and GPUI pages, diffs in harness/visual/diff/; --base <ref>, --comp A,B, --theme, --density, --only react|gpui
 python3 -I scripts/parity.py              # harness/parity/index.html: React previews and GPUI pages side by side, filter by group; --comp A,B, --dark, --density
 python3 -I scripts/a11y.py                # axe-core on every preview, light and dark; exit 1 on serious or critical; --json FILE
-python3 -I scripts/gallery.py            # component lists of both galleries from the previews, and a check that both show the same components
+python3 -I scripts/gallery.py             # component lists of both playgrounds from the previews, and a check that both show the same components and examples
+python3 -I scripts/playground.py          # React playground app in harness/playgrounds/react/
 python3 -I scripts/site.py                # documentation site in harness/site/ (after the four build scripts); serve it with `python3 -m http.server -d harness/site`
 ```
 
-Galleries: `python3 -m http.server` from the repo root, then open `http://localhost:8000/playgrounds/react/` (needs the build scripts above and the network for React from jsDelivr); `?only=<Name>&tab=<Label>&theme=dark&density=compact` renders one section alone, for screenshots. For GPUI, `cd playgrounds/gpui && cargo run`; `--page <name>` scrolls to a component (with `--shot`, renders its Overview page; add `--tab <label>` for a specimen tab), `--dark` and `--density compact|comfortable` set the look, and `--shot <file.png>` writes a picture without a window (`--gallery` takes the whole window).
+Playgrounds: for React, run `python3 -I scripts/playground.py`, then `python3 -m http.server` from the repo root and open `http://localhost:8000/playgrounds/react/` (needs the build scripts above and the network for React from jsDelivr). `#Button?size=lg` opens a component with its playground values; `?only=<Name>&theme=dark&density=compact` renders one page alone, for screenshots, and `#<section>` scrolls to a section. For GPUI, `cd playgrounds/gpui && cargo run`; `--page <name>` opens a component (with `--shot`, renders its Overview page; add `--tab <label>` for a specimen tab), `--dark` and `--density compact|comfortable` set the look, and `--shot <file.png>` writes a picture without a window (`--gallery` takes the whole window).
 
 `check.py` needs Google Chrome in `/Applications` and loads React 18 from jsDelivr, or React 19 from the npm registry with `--react 19`. Its output goes to `harness/` (ignored). "rendered nothing" for Progress and Skeleton is a known false positive.
 

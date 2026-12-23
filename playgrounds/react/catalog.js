@@ -442,7 +442,7 @@ window.GRID_GALLERY = [
   {
     gpui: 'full',
     group: 'Forms',
-    height: 260,
+    height: 480,
     name: 'InputCombobox',
     react: 'full'
   },
@@ -477,7 +477,7 @@ window.GRID_GALLERY = [
   {
     gpui: 'full',
     group: 'Forms',
-    height: 300,
+    height: 460,
     name: 'InputMultiSelect',
     react: 'full'
   },
@@ -512,7 +512,7 @@ window.GRID_GALLERY = [
   {
     gpui: 'full',
     group: 'Forms',
-    height: 420,
+    height: 640,
     name: 'InputSelect',
     react: 'full'
   },
@@ -674,7 +674,7 @@ window.GRID_GALLERY = [
   {
     gpui: 'partial',
     group: 'Navigation',
-    height: 64,
+    height: 104,
     name: 'Breadcrumb',
     note: {
       gpui: 'No linkComponent: GPUI has no client router, so an href opens in the browser.'
@@ -712,7 +712,7 @@ window.GRID_GALLERY = [
   {
     gpui: 'partial',
     group: 'Navigation',
-    height: 470,
+    height: 860,
     name: 'Sidebar',
     note: {
       gpui: 'No linkComponent: GPUI has no client router, so an href opens in the browser.'

@@ -1,11 +1,13 @@
+use crate::catalog::GROUPS;
 use crate::pages::Page;
-use crate::{Gallery, OVERVIEW, page, root};
+use crate::shell::Gallery;
+use crate::{OVERVIEW, page, root};
 use gpui::{
     AnyView, App, AppContext, Context, HeadlessAppContext, IntoElement, Keystroke, Modifiers,
     MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, PlatformInput, Point,
     Render, Result, Window, div, point, prelude::*, px, size,
 };
-use grid_gpui::{ActiveTheme, StyledExt, Theme, tokens};
+use grid_gpui::{ActiveTheme, Appearance, Density, StyledExt, Theme, tokens};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -34,19 +36,35 @@ impl Render for Stage {
 /// Longer than any entry animation or fade (`FAST` is 120ms, the download bar 200ms).
 const SETTLE: Duration = Duration::from_millis(400);
 
-/// With `framed`, the picture is the whole gallery window and not only the page.
-/// `tab` picks another tab than Overview, alone or scrolled to in the gallery.
-pub fn take(
-    path: &str,
-    name: &str,
-    tab: Option<&str>,
-    theme: Theme,
-    framed: bool,
-    steps: &str,
-) -> Result<()> {
+/// What to take a picture of.
+pub struct Target<'a> {
+    pub density: Density,
+    /// The whole gallery window and not only the page.
+    pub framed: bool,
+    /// The module name of the component. Default: the first of the catalog.
+    pub name: Option<&'a str>,
+    /// The title of the section to scroll to, in the gallery.
+    pub section: Option<&'a str>,
+    /// Another tab than Overview, alone or scrolled to in the gallery.
+    pub tab: Option<&'a str>,
+}
+
+pub fn take(path: &str, target: Target, appearance: Appearance, steps: &str) -> Result<()> {
+    let Target {
+        density,
+        framed,
+        name,
+        section,
+        tab,
+    } = target;
+    let name = name.unwrap_or(
+        GROUPS[0].entries[0]
+            .page
+            .expect("the first entry has a GPUI page"),
+    );
     let page: &'static Page = page(name);
-    let tab = tab.filter(|tab| *tab != OVERVIEW);
-    let view = match tab {
+    let alone_tab = tab.filter(|tab| *tab != OVERVIEW);
+    let view = match alone_tab.filter(|_| !framed) {
         Some(tab) => {
             page.tabs
                 .iter()
@@ -56,6 +74,11 @@ pub fn take(
         }
         None => page.view,
     };
+    // In the gallery the density is for the examples only.
+    let theme = Theme::new(
+        appearance,
+        if framed { Density::Default } else { density },
+    );
 
     let text_system = gpui_platform::current_platform(true).text_system();
     let mut cx = HeadlessAppContext::with_platform(text_system, Arc::new(()), || {
@@ -66,14 +89,17 @@ pub fn take(
 
     let (width, height) = if framed {
         (1320.0, 820.0)
-    } else if tab.is_some() {
+    } else if alone_tab.is_some() {
         TAB_SIZE
     } else {
         page.size
     };
     let window = cx.open_window(size(px(width), px(height)), |window, cx| {
         if framed {
-            return root(cx.new(|cx| Gallery::new(Some((name, tab)), window, cx)), window, cx);
+            let gallery =
+                cx.new(|cx| Gallery::new(Some(name), section.or(tab), density, window, cx));
+
+            return root(gallery, window, cx);
         }
 
         let view = view(window, cx);

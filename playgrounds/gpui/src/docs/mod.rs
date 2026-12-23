@@ -1,13 +1,16 @@
 //! The full pages: what a page is made of, and one module per component that has one.
 
 mod accordion;
+mod action_sheet;
 mod agenda;
 mod alert;
+mod app_bar;
 mod app_shell;
 mod avatar;
 mod badge;
 mod banner;
 mod bar_chart;
+mod bottom_sheet;
 mod button;
 mod calendar;
 mod card;
@@ -77,6 +80,7 @@ mod sparkline;
 mod spectrum;
 mod spinner;
 mod stat;
+mod tab_bar;
 mod table;
 mod tile_picker;
 mod timeline;
@@ -188,13 +192,16 @@ const fn mouse(
 
 pub const DOCS: &[Doc] = &[
     accordion::DOC,
+    action_sheet::DOC,
     agenda::DOC,
     alert::DOC,
+    app_bar::DOC,
     app_shell::DOC,
     avatar::DOC,
     badge::DOC,
     banner::DOC,
     bar_chart::DOC,
+    bottom_sheet::DOC,
     button::DOC,
     calendar::DOC,
     card::DOC,
@@ -262,6 +269,7 @@ pub const DOCS: &[Doc] = &[
     spectrum::DOC,
     spinner::DOC,
     stat::DOC,
+    tab_bar::DOC,
     table::DOC,
     tile_picker::DOC,
     timeline::DOC,

@@ -1,11 +1,14 @@
 import accordion from '../docs/Accordion'
+import actionSheet from '../docs/ActionSheet'
 import agenda from '../docs/Agenda'
 import alert from '../docs/Alert'
+import appBar from '../docs/AppBar'
 import appShell from '../docs/AppShell'
 import avatar from '../docs/Avatar'
 import badge from '../docs/Badge'
 import banner from '../docs/Banner'
 import barChart from '../docs/BarChart'
+import bottomSheet from '../docs/BottomSheet'
 import button from '../docs/Button'
 import calendar from '../docs/Calendar'
 import card from '../docs/Card'
@@ -48,6 +51,7 @@ import inputSelect from '../docs/InputSelect'
 import inputSlider from '../docs/InputSlider'
 import inputSwitch from '../docs/InputSwitch'
 import inputTime from '../docs/InputTime'
+import installPrompt from '../docs/InstallPrompt'
 import kanban from '../docs/Kanban'
 import knob from '../docs/Knob'
 import lineChart from '../docs/LineChart'
@@ -58,6 +62,7 @@ import meter from '../docs/Meter'
 import monthView from '../docs/MonthView'
 import notificationBell from '../docs/NotificationBell'
 import notificationCenter from '../docs/NotificationCenter'
+import notificationPrompt from '../docs/NotificationPrompt'
 import pad from '../docs/Pad'
 import pageHeader from '../docs/PageHeader'
 import progress from '../docs/Progress'
@@ -73,6 +78,7 @@ import sparkline from '../docs/Sparkline'
 import spectrum from '../docs/Spectrum'
 import spinner from '../docs/Spinner'
 import stat from '../docs/Stat'
+import tabBar from '../docs/TabBar'
 import table from '../docs/Table'
 import tilePicker from '../docs/TilePicker'
 import timeline from '../docs/Timeline'
@@ -91,13 +97,16 @@ import type { PageDoc } from './page'
 /** The components with a full page. The others show their preview and specimen tabs. */
 export const PAGES: Record<string, PageDoc | undefined> = {
   Accordion: accordion,
+  ActionSheet: actionSheet,
   Agenda: agenda,
   Alert: alert,
+  AppBar: appBar,
   AppShell: appShell,
   Avatar: avatar,
   Badge: badge,
   Banner: banner,
   BarChart: barChart,
+  BottomSheet: bottomSheet,
   Button: button,
   Calendar: calendar,
   Card: card,
@@ -140,6 +149,7 @@ export const PAGES: Record<string, PageDoc | undefined> = {
   InputSlider: inputSlider,
   InputSwitch: inputSwitch,
   InputTime: inputTime,
+  InstallPrompt: installPrompt,
   Kanban: kanban,
   Knob: knob,
   LineChart: lineChart,
@@ -150,6 +160,7 @@ export const PAGES: Record<string, PageDoc | undefined> = {
   MonthView: monthView,
   NotificationBell: notificationBell,
   NotificationCenter: notificationCenter,
+  NotificationPrompt: notificationPrompt,
   Pad: pad,
   PageHeader: pageHeader,
   Progress: progress,
@@ -165,6 +176,7 @@ export const PAGES: Record<string, PageDoc | undefined> = {
   Spectrum: spectrum,
   Spinner: spinner,
   Stat: stat,
+  TabBar: tabBar,
   Table: table,
   TilePicker: tilePicker,
   Timeline: timeline,

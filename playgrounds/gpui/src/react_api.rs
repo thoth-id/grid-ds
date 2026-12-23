@@ -42,6 +42,38 @@ pub const REACT_API: &[ReactApi] = &[
         anatomy: None,
         api: &[
             ApiPart {
+                name: "ActionSheet",
+                note: "An action is { label, icon?, tone?, disabled?, onSelect? }. The ref gives open() and close().",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "actions", text: "The actions, in order.", types: &["ActionSheetAction[]"] },
+                    ApiRow { default: None, is_required: false, name: "title", text: "Heading that names the sheet.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "label", text: "Accessible name when there is no title.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "description", text: "A muted line above the actions.", types: &["ReactNode"] },
+                    ApiRow { default: Some("'Cancel'"), is_required: false, name: "cancelLabel", text: "Text of the last button.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "onSelect", text: "Runs for an action with no onSelect of its own.", types: &["(action) => void"] },
+                    ApiRow { default: None, is_required: false, name: "children", text: "ActionSheet.Trigger.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "open", text: "Controlled state. It asks to change through onOpen and onClose.", types: &["boolean"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "defaultOpen", text: "Starts it open.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "onOpen", text: "Runs when the user or the ref asks to open it.", types: &["() => void"] },
+                    ApiRow { default: None, is_required: false, name: "onClose", text: "Runs when the user or the ref asks to close it.", types: &["() => void"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "contained", text: "Stays inside the nearest positioned ancestor.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the sheet.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "ActionSheet.Trigger",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "children", text: "The one element that opens it.", types: &["ReactElement"] },
+                ],
+            },
+        ],
+        page: "action_sheet",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
                 name: "Agenda",
                 note: "",
                 rows: &[
@@ -107,6 +139,34 @@ pub const REACT_API: &[ReactApi] = &[
             },
         ],
         page: "alert",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "AppBar",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "title", text: "Title of the screen, its h1.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "actions", text: "Up to 2 icon buttons at the end.", types: &["AppBarAction[]"] },
+                    ApiRow { default: None, is_required: false, name: "onBack", text: "Shows the back button and runs on it.", types: &["() => void"] },
+                    ApiRow { default: Some("'Back'"), is_required: false, name: "backLabel", text: "Name of the back button.", types: &["string"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "large", text: "A large title that collapses into the bar.", types: &["boolean"] },
+                    ApiRow { default: Some("the window"), is_required: false, name: "scrollRef", text: "The element that scrolls, for the large title.", types: &["RefObject<HTMLElement>"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the bar.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "AppBarAction",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "icon", text: "Icon of the button.", types: &["IconName"] },
+                    ApiRow { default: None, is_required: true, name: "label", text: "Name of the button.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "onClick", text: "The user presses it.", types: &["() => void"] },
+                ],
+            },
+        ],
+        page: "app_bar",
     },
     ReactApi {
         anatomy: Some("<AppShell sections={sections}>\n  <AppShell.Header />\n  <AppShell.Footer />\n  <AppShell.Search />\n  <AppShell.Actions />\n  <AppShell.Content />\n  <AppShell.Aside />\n  <AppShell.TabBar />\n</AppShell>"),
@@ -255,6 +315,53 @@ pub const REACT_API: &[ReactApi] = &[
             },
         ],
         page: "bar_chart",
+    },
+    ReactApi {
+        anatomy: Some("<BottomSheet>\n  <BottomSheet.Trigger />\n  <BottomSheet.Header>\n    <BottomSheet.Title />\n  </BottomSheet.Header>\n  <BottomSheet.Content />\n  <BottomSheet.Footer />\n</BottomSheet>"),
+        api: &[
+            ApiPart {
+                name: "BottomSheet",
+                note: "The ref gives open() and close().",
+                rows: &[
+                    ApiRow { default: Some("['50%']"), is_required: false, name: "snapPoints", text: "Heights as '40%', pixels or 'auto'. Use 'auto' alone.", types: &["Array<string | number>"] },
+                    ApiRow { default: None, is_required: false, name: "snap", text: "Controlled index into the snap points.", types: &["number"] },
+                    ApiRow { default: Some("0"), is_required: false, name: "defaultSnap", text: "Snap point it starts at.", types: &["number"] },
+                    ApiRow { default: None, is_required: false, name: "onSnapChange", text: "Runs when the user moves it to another snap point.", types: &["(index: number) => void"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "padded", text: "Adds padding to the content. Leave it off for rows that run edge to edge.", types: &["boolean"] },
+                    ApiRow { default: Some("true"), is_required: false, name: "showClose", text: "Shows the close button in the header.", types: &["boolean"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "contained", text: "Stays inside the nearest positioned ancestor, for a preview or a phone frame.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "label", text: "Accessible name when there is no BottomSheet.Title.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the sheet.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "children", text: "The parts.", types: &["ReactNode"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "defaultOpen", text: "Starts it open.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "open", text: "Controlled state. It asks to change through onOpen and onClose.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "onClose", text: "Runs when the user or the ref asks to close it.", types: &["() => void"] },
+                    ApiRow { default: None, is_required: false, name: "onOpen", text: "Runs when the user or the ref asks to open it.", types: &["() => void"] },
+                ],
+            },
+            ApiPart {
+                name: "BottomSheet.Trigger",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "children", text: "The one element that opens it.", types: &["ReactElement"] },
+                ],
+            },
+            ApiPart {
+                name: "BottomSheet.Header and BottomSheet.Title",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "The title under the drag handle.", types: &["ReactNode"] },
+                ],
+            },
+            ApiPart {
+                name: "BottomSheet.Content and BottomSheet.Footer",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "A function receives close.", types: &["ReactNode", "(close) => ReactNode"] },
+                ],
+            },
+        ],
+        page: "bottom_sheet",
     },
     ReactApi {
         anatomy: None,
@@ -2706,6 +2813,39 @@ pub const REACT_API: &[ReactApi] = &[
             },
         ],
         page: "stat",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "TabBar",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "items", text: "Up to 5 destinations. Extra ones are dropped.", types: &["TabBarItem[]"] },
+                    ApiRow { default: None, is_required: false, name: "value", text: "Value of the current destination.", types: &["string"] },
+                    ApiRow { default: Some("the first item"), is_required: false, name: "defaultValue", text: "Current destination at the start.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "onValueChange", text: "The user chooses a destination.", types: &["(value: string) => void"] },
+                    ApiRow { default: Some("'Main navigation'"), is_required: false, name: "label", text: "Names the navigation.", types: &["string"] },
+                    ApiRow { default: Some("true"), is_required: false, name: "fixed", text: "Stays at the bottom of the window.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the nav.", types: &["string"] },
+                ],
+            },
+            ApiPart {
+                name: "TabBarItem",
+                note: "An item with href uses the linkComponent of GridProvider, for the links of your router.",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "value", text: "Id of the destination.", types: &["string"] },
+                    ApiRow { default: None, is_required: true, name: "label", text: "Text under the icon.", types: &["string"] },
+                    ApiRow { default: None, is_required: true, name: "icon", text: "Icon over the label, by name or your own (24px).", types: &["IconName", "ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "badge", text: "Count over the icon. Above 99 it reads 99+.", types: &["number"] },
+                    ApiRow { default: None, is_required: false, name: "badgeLabel", text: "What the count means, read after the label.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "href", text: "Makes the item a link.", types: &["string"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "disabled", text: "Shown, but skipped. A link ignores it.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "onClick", text: "Click on the item.", types: &["(event: MouseEvent) => void"] },
+                ],
+            },
+        ],
+        page: "tab_bar",
     },
     ReactApi {
         anatomy: None,

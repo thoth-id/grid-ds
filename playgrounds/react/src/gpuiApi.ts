@@ -25,6 +25,36 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
       },
     ]
   },
+  ActionSheet: {
+    api: [
+      {
+        name: "ActionSheet",
+        note: "Made with ActionSheet::new(id, title). The title is required.",
+        rows: [
+          { name: "actions", text: "The actions, in order.", types: ["impl IntoIterator<Item = SheetAction>"] },
+          { name: "description", text: "A muted line under the title.", types: ["impl Into<SharedString>"] },
+          { def: "\"Cancel\"", name: "cancel_label", text: "Text of the last button.", types: ["impl Into<SharedString>"] },
+          { name: "trigger", text: "Opens it on a click.", types: ["impl IntoElement"] },
+          { name: "handle", text: "Opens and closes it from code.", types: ["&OpenHandle"] },
+          { name: "open", text: "Controlled state.", types: ["bool"] },
+          { def: "false", name: "default_open", text: "Starts it open.", types: ["bool"] },
+          { name: "on_open", text: "Runs when it is asked to open.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "on_close", text: "Runs when it is asked to close.", types: ["Fn(&mut Window, &mut App)"] },
+          { def: "false", name: "contained", text: "Draws it inside its parent instead of over the window.", types: ["bool"] },
+        ]
+      },
+      {
+        name: "SheetAction",
+        note: "Made with SheetAction::new(label). There is no sheet-wide on_select.",
+        rows: [
+          { name: "icon", text: "Icon before the label.", types: ["IconName"] },
+          { def: "ActionTone::Neutral", name: "tone", text: "Danger for an action that cannot be undone.", types: ["ActionTone"] },
+          { def: "false", name: "disabled", text: "Cannot be chosen.", types: ["bool"] },
+          { name: "on_select", text: "Runs after the sheet closes.", types: ["Fn(&mut Window, &mut App)"] },
+        ]
+      },
+    ]
+  },
   Agenda: {
     api: [
       {
@@ -74,6 +104,28 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
           { name: "child", text: "Adds AlertTitle or AlertContent, in the order written.", types: ["impl IntoElement"] },
           { name: "role", text: "Replaces the role that follows the tone: Alert for warnings and dangers, Status for the rest. None announces nothing.", types: ["Option<AlertRole>"] },
           { def: "Tone::Neutral", name: "tone", text: "The meaning of the message. Each tone has its own icon.", types: ["Tone"] },
+        ]
+      },
+    ]
+  },
+  AppBar: {
+    api: [
+      {
+        name: "AppBar",
+        note: "Made with AppBar::new(id, title). It fills its parent and scrolls its children.",
+        rows: [
+          { name: "action", text: "Adds an icon button at the end, up to 2.", types: ["AppBarAction"] },
+          { def: "\"Back\"", name: "back_label", text: "Name of the back button.", types: ["impl Into<SharedString>"] },
+          { name: "child", text: "Adds to the screen under the bar.", types: ["impl IntoElement"] },
+          { def: "false", name: "large", text: "A large title that collapses into the bar.", types: ["bool"] },
+          { name: "on_back", text: "Shows the back button and runs on it.", types: ["Fn(&ClickEvent, &mut Window, &mut App)"] },
+        ]
+      },
+      {
+        name: "AppBarAction",
+        note: "Made with AppBarAction::new(icon, label). The label names the button.",
+        rows: [
+          { name: "on_click", text: "The user presses it.", types: ["Fn(&ClickEvent, &mut Window, &mut App)"] },
         ]
       },
     ]
@@ -192,6 +244,31 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
         rows: [
           { name: "label", text: "Written next to the line. Default: the value.", types: ["impl Into<SharedString>"] },
           { def: "ThresholdTone::Danger", name: "tone", text: "The colour of the line.", types: ["ThresholdTone"] },
+        ]
+      },
+    ]
+  },
+  BottomSheet: {
+    anatomy: "BottomSheet::new(id, title)\n    .trigger(trigger)\n    .child(content)\n    .footer(action)",
+    api: [
+      {
+        name: "BottomSheet",
+        note: "Made with BottomSheet::new(id, title). Its children are the content.",
+        rows: [
+          { def: "[Snap::Percent(50.0)]", name: "snap_points", text: "Snap::Percent, Snap::Px or Snap::Auto. Use Auto alone.", types: ["impl IntoIterator<Item = Snap>"] },
+          { name: "snap", text: "Controlled index into the snap points.", types: ["usize"] },
+          { def: "0", name: "default_snap", text: "Snap point it starts at.", types: ["usize"] },
+          { name: "on_snap_change", text: "Runs when the user moves it to another snap point.", types: ["Fn(usize, &mut Window, &mut App)"] },
+          { def: "true", name: "padded", text: "Adds padding to the content. Turn it off for rows that run edge to edge.", types: ["bool"] },
+          { def: "true", name: "show_close", text: "Shows the close button.", types: ["bool"] },
+          { def: "false", name: "contained", text: "Stays inside its parent, for a preview or a phone frame.", types: ["bool"] },
+          { name: "footer", text: "A button at the bottom, one per row.", types: ["impl IntoElement"] },
+          { name: "trigger", text: "The element that opens it.", types: ["impl IntoElement"] },
+          { def: "false", name: "default_open", text: "Starts it open.", types: ["bool"] },
+          { name: "open", text: "Controlled state. It asks to change through on_open and on_close.", types: ["bool"] },
+          { name: "on_close", text: "Runs when the user or the handle asks to close it.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "on_open", text: "Runs when the user or the handle asks to open it.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "handle", text: "Opens and closes it from code.", types: ["&OpenHandle"] },
         ]
       },
     ]
@@ -2113,6 +2190,31 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
           { name: "sparkline", text: "A small chart under the figures.", types: ["impl IntoElement"] },
           { name: "tone", text: "Replaces the colour that follows trend and good.", types: ["Tone"] },
           { def: "StatTrend::Flat", name: "trend", text: "Sets the arrow and the word read before the change.", types: ["StatTrend"] },
+        ]
+      },
+    ]
+  },
+  TabBar: {
+    api: [
+      {
+        name: "TabBar",
+        note: "Made with TabBar::new(id). It sits where you put it, at the bottom of your screen.",
+        rows: [
+          { name: "items", text: "Adds up to 5 destinations. Extra ones are dropped.", types: ["impl IntoIterator<Item = TabBarItem>"] },
+          { def: "\"Main navigation\"", name: "label", text: "Names the navigation.", types: ["impl Into<SharedString>"] },
+          { name: "on_value_change", text: "The user chooses a destination.", types: ["Fn(&SharedString, &mut Window, &mut App)"] },
+          { name: "value", text: "Value of the current destination.", types: ["impl Into<SharedString>"] },
+        ]
+      },
+      {
+        name: "TabBarItem",
+        note: "Made with TabBarItem::new(value, label, icon). The icon is an IconName, or your own element with IconSource::node.",
+        rows: [
+          { name: "badge", text: "Count over the icon. Above 99 it reads 99+.", types: ["usize"] },
+          { name: "badge_label", text: "What the count means, read after the label.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "disabled", text: "Shown, but skipped.", types: ["bool"] },
+          { name: "href", text: "Address it opens.", types: ["impl Into<SharedString>"] },
+          { name: "on_click", text: "Click on the item.", types: ["Fn(&ClickEvent, &mut Window, &mut App)"] },
         ]
       },
     ]

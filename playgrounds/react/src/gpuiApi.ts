@@ -42,6 +42,21 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
       },
     ]
   },
+  Alert: {
+    anatomy: "Alert::new()\n    .child(AlertTitle::new(title))\n    .child(AlertContent::new(text))\n    .actions(button)",
+    api: [
+      {
+        name: "Alert",
+        note: "Made with Alert::new(). AlertTitle::new(text) and AlertContent::new(text) take only their text.",
+        rows: [
+          { name: "actions", text: "A button or two at the end of the row.", types: ["impl IntoElement"] },
+          { name: "child", text: "Adds AlertTitle or AlertContent, in the order written.", types: ["impl IntoElement"] },
+          { name: "role", text: "Replaces the role that follows the tone: Alert for warnings and dangers, Status for the rest. None announces nothing.", types: ["Option<AlertRole>"] },
+          { def: "Tone::Neutral", name: "tone", text: "The meaning of the message. Each tone has its own icon.", types: ["Tone"] },
+        ]
+      },
+    ]
+  },
   Avatar: {
     api: [
       {
@@ -51,6 +66,42 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
           { name: "name", text: "Gives the initials and the accessible name, \"Avatar\" when missing.", types: ["impl Into<SharedString>"] },
           { def: "Size::Md", name: "size", text: "24, 32 or 40px.", types: ["Size"] },
           { name: "src", text: "The picture. It falls back to the initials if it fails.", types: ["impl Into<ImageSource>"] },
+        ]
+      },
+    ]
+  },
+  Badge: {
+    api: [
+      {
+        name: "Badge",
+        note: "Made with Badge::new(label).",
+        rows: [
+          { def: "false", name: "dot", text: "Adds a small square in the tone colour.", types: ["bool"] },
+          { name: "icon", text: "A 12px icon before the label. GPUI only.", types: ["IconName"] },
+          { def: "Tone::Neutral", name: "tone", text: "The meaning of the status.", types: ["Tone"] },
+        ]
+      },
+    ]
+  },
+  Banner: {
+    api: [
+      {
+        name: "Banner",
+        note: "Made with Banner::new(id). Warning and danger are alerts, the others a status. There is no sticky.",
+        rows: [
+          { name: "actions", text: "A button after the text.", types: ["impl IntoElement"] },
+          { name: "child", text: "A BannerTitle or a BannerContent.", types: ["impl IntoElement"] },
+          { def: "false", name: "dismissible", text: "Adds a close button. A closed banner stays closed under its id.", types: ["bool"] },
+          { name: "icon", text: "Replaces the icon of the tone.", types: ["IconName"] },
+          { name: "on_close", text: "Runs when the user closes it.", types: ["Fn(&mut Window, &mut App)"] },
+          { def: "BannerTone::Neutral", name: "tone", text: "What the notice means.", types: ["BannerTone"] },
+        ]
+      },
+      {
+        name: "BannerTitle, BannerContent",
+        note: "Made with new(text).",
+        rows: [
+          { name: "new", text: "The bold start, or the text.", types: ["impl Into<SharedString>"] },
         ]
       },
     ]
@@ -255,6 +306,47 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
       },
     ]
   },
+  Confirm: {
+    anatomy: "Confirm::new(id, title, description)\n    .trigger(trigger)",
+    api: [
+      {
+        name: "Confirm",
+        note: "Made with Confirm::new(id, title, description). Children show under the description. A click on the scrim does not close it.",
+        rows: [
+          { def: "\"Confirm\"", name: "action_label", text: "Text of the action button. Name it with the verb.", types: ["impl Into<SharedString>"] },
+          { def: "\"Cancel\"", name: "cancel_label", text: "Text of the other button.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "destructive", text: "Makes the action a danger button.", types: ["bool"] },
+          { def: "440px", name: "width", text: "Width of the dialog.", types: ["Pixels"] },
+          { name: "trigger", text: "The element that opens it.", types: ["impl IntoElement"] },
+          { name: "on_action", text: "Runs on the action. Return ActionResult::Wait for work that takes time.", types: ["Fn(&mut Window, &mut App) -> ActionResult"] },
+          { def: "false", name: "default_open", text: "Starts it open.", types: ["bool"] },
+          { name: "open", text: "Controlled state. It asks to change through on_open and on_close.", types: ["bool"] },
+          { name: "on_close", text: "Runs when the user or the handle asks to close it.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "on_open", text: "Runs when the user or the handle asks to open it.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "handle", text: "Opens and closes it from code.", types: ["&OpenHandle"] },
+        ]
+      },
+      {
+        name: "Confirm::ask",
+        note: "Both need grid_gpui::init and a gpui_base Root.",
+        rows: [
+          { name: "ask", text: "Asks from code. Resolves to true for the action and false otherwise.", types: ["ConfirmOptions", "&mut Window", "&mut App"] },
+          { name: "alert", text: "A message with one button. Ends when it is closed.", types: ["ConfirmOptions", "&mut Window", "&mut App"] },
+        ]
+      },
+      {
+        name: "ConfirmOptions",
+        note: "Made with ConfirmOptions::new(title, description).",
+        rows: [
+          { def: "\"Confirm\" or \"OK\"", name: "action_label", text: "Text of the action button.", types: ["impl Into<SharedString>"] },
+          { def: "\"Cancel\"", name: "cancel_label", text: "Text of the other button. An alert has none.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "destructive", text: "Makes the action a danger button.", types: ["bool"] },
+          { name: "on_action", text: "Runs on the action.", types: ["Fn(&mut Window, &mut App) -> ActionResult"] },
+          { def: "440px", name: "width", text: "Width of the dialog.", types: ["Pixels"] },
+        ]
+      },
+    ]
+  },
   DataList: {
     api: [
       {
@@ -377,6 +469,26 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
           { def: "ActionTone::Neutral", name: "tone", text: "As on Button.", types: ["ActionTone"] },
           { def: "Size::Md", name: "size", text: "As on Button.", types: ["Size"] },
           { def: "false", name: "disabled", text: "Dims it and ignores clicks.", types: ["bool"] },
+        ]
+      },
+    ]
+  },
+  EmptyState: {
+    anatomy: "EmptyState::new()\n    .child(EmptyStateTitle::new(title))\n    .child(EmptyStateDescription::new(description))\n    .child(EmptyStateActions::new().child(button))",
+    api: [
+      {
+        name: "EmptyState",
+        note: "Made with EmptyState::new().",
+        rows: [
+          { name: "child", text: "Adds a part, in the order written.", types: ["impl IntoElement"] },
+          { def: "IconName::Inbox", name: "icon", text: "Material Symbols glyph in the square.", types: ["IconName"] },
+        ]
+      },
+      {
+        name: "EmptyStateActions",
+        note: "Made with EmptyStateActions::new(). EmptyStateTitle and EmptyStateDescription take their text in new(text).",
+        rows: [
+          { name: "child", text: "Adds a button.", types: ["impl IntoElement"] },
         ]
       },
     ]
@@ -795,6 +907,62 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
       },
     ]
   },
+  NotificationBell: {
+    api: [
+      {
+        name: "NotificationBell",
+        note: "Made with NotificationBell::new(id). It has one size and one style.",
+        rows: [
+          { def: "0", name: "count", text: "Unread notifications.", types: ["usize"] },
+          { name: "label", text: "Replaces the accessible name.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "disabled", text: "Turns the button off.", types: ["bool"] },
+          { name: "on_click", text: "Runs on a click, Enter or Space.", types: ["Fn(&ClickEvent, &mut Window, &mut App)"] },
+        ]
+      },
+    ]
+  },
+  NotificationCenter: {
+    api: [
+      {
+        name: "NotificationCenter",
+        note: "Made with NotificationCenter::new(id). It has no default_filter: the filter starts at All.",
+        rows: [
+          { name: "items", text: "The notifications, newest first.", types: ["impl Into<Rc<[NotificationItem]>>"] },
+          { def: "Align::End", name: "align", text: "Edge of the bell the popover lines up with.", types: ["Align"] },
+          { def: "true", name: "close_on_select", text: "Closes the panel after on_select.", types: ["bool"] },
+          { name: "filter", text: "Controlled filter.", types: ["NotificationFilter"] },
+          { def: "false", name: "infinite", text: "Loads more when the end of the list scrolls into view.", types: ["bool"] },
+          { name: "label", text: "Title and name of the panel.", types: ["impl Into<SharedString>"] },
+          { def: "false", name: "loading", text: "Shows a spinner after the last item.", types: ["bool"] },
+          { name: "now", text: "Fixes the clock, in seconds since the Unix epoch.", types: ["i64"] },
+          { def: "0", name: "utc_offset", text: "Offset of the time zone from UTC in minutes.", types: ["i32"] },
+          { name: "unread_count", text: "The real total when items is only the first page.", types: ["usize"] },
+          { def: "400px", name: "width", text: "Width of the popover.", types: ["Pixels"] },
+          { def: "false", name: "default_open", text: "Starts it open.", types: ["bool"] },
+          { name: "open", text: "Controlled state.", types: ["bool"] },
+          { name: "handle", text: "Opens and closes it from code.", types: ["&OpenHandle"] },
+          { name: "on_open, on_close", text: "Run when the user or the handle asks.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "on_filter_change", text: "Gets the new filter.", types: ["Fn(NotificationFilter, &mut Window, &mut App)"] },
+          { name: "on_load_more", text: "Shows \"Load more\". Set it only while there is more.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "on_read, on_unread", text: "The user marked an item.", types: ["Fn(&SharedString, &mut Window, &mut App)"] },
+          { name: "on_read_all", text: "The user marked all read.", types: ["Fn(&mut Window, &mut App)"] },
+          { name: "on_select", text: "The user opened an item.", types: ["Fn(&NotificationItem, &mut Window, &mut App)"] },
+        ]
+      },
+      {
+        name: "NotificationItem",
+        note: "Made with NotificationItem::new(id, title, time), with time in seconds since the Unix epoch.",
+        rows: [
+          { name: "body", text: "Up to two lines.", types: ["impl Into<SharedString>"] },
+          { def: "Notifications", name: "icon", text: "Icon of the item.", types: ["IconName"] },
+          { def: "false", name: "read", text: "Unread items have a square and a heavier title.", types: ["bool"] },
+          { def: "Tone::Neutral", name: "tone", text: "Colour of the icon and the unread square.", types: ["Tone"] },
+          { name: "id()", text: "Returns the id.", types: ["&SharedString"] },
+          { name: "is_read()", text: "Returns whether it was read.", types: ["bool"] },
+        ]
+      },
+    ]
+  },
   Pad: {
     api: [
       {
@@ -818,6 +986,19 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
         rows: [
           { name: "pads", text: "The pads, in order.", types: ["impl IntoIterator<Item = Pad>"] },
           { def: "190.0", name: "min_width", text: "Least width of a cell, in px.", types: ["f32"] },
+        ]
+      },
+    ]
+  },
+  Progress: {
+    api: [
+      {
+        name: "Progress",
+        note: "Made with Progress::new(id).",
+        rows: [
+          { name: "label", text: "Names what is in progress for screen readers.", types: ["impl Into<SharedString>"] },
+          { def: "Tone::Neutral", name: "tone", text: "Success, Warning and Danger colour the bar. Neutral and Info keep it primary.", types: ["Tone"] },
+          { name: "value", text: "Percent from 0 to 100, clamped. Without it the bar is indeterminate.", types: ["f32"] },
         ]
       },
     ]
@@ -918,6 +1099,18 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
       },
     ]
   },
+  Skeleton: {
+    api: [
+      {
+        name: "Skeleton",
+        note: "Made with Skeleton::new(). It is hidden from screen readers.",
+        rows: [
+          { def: "px(16.0)", name: "height", text: "The height.", types: ["impl Into<DefiniteLength>"] },
+          { def: "relative(1.0)", name: "width", text: "The width.", types: ["impl Into<Length>"] },
+        ]
+      },
+    ]
+  },
   Sortable: {
     api: [
       {
@@ -973,6 +1166,20 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
           { def: "20000.0", name: "f_max", text: "Highest frequency in Hz.", types: ["f32"] },
           { def: "160.0", name: "height", text: "Height of the plot in px.", types: ["f32"] },
           { def: "\"Spectrum\"", name: "label", text: "Names the chart. It is read with the loudest frequency.", types: ["impl Into<SharedString>"] },
+        ]
+      },
+    ]
+  },
+  Spinner: {
+    api: [
+      {
+        name: "Spinner",
+        note: "Made with Spinner::new(id).",
+        rows: [
+          { name: "color", text: "Defaults to the text colour of the parent. GPUI only.", types: ["Hsla"] },
+          { name: "decorative", text: "Hides it from screen readers, when text next to it says what is loading.", types: [] },
+          { def: "\"Loading\"", name: "label", text: "What screen readers announce.", types: ["impl Into<SharedString>"] },
+          { def: "Size::Md", name: "size", text: "12, 16 or 24px.", types: ["Size"] },
         ]
       },
     ]
@@ -1084,6 +1291,24 @@ export const GPUI_API: Record<string, PackageApi | undefined> = {
           { name: "icon", text: "Drawn in the marker.", types: ["IconName"] },
           { name: "status", text: "Colours the marker. A word names it for screen readers.", types: ["TimelineStatus"] },
           { name: "time", text: "Shown in Mono, as written.", types: ["impl Into<SharedString>"] },
+        ]
+      },
+    ]
+  },
+  Toast: {
+    api: [
+      {
+        name: "Toast",
+        note: "Made with Toast::new(title), or from a &str. The window needs grid_gpui::init and a gpui_base Root. It shows at most 3.",
+        rows: [
+          { name: "show", text: "Shows a toast and returns its ToastId.", types: ["&mut App", "impl Into<Toast>"] },
+          { name: "close", text: "Closes a toast from code. It does nothing when it is already closed.", types: ["&mut App", "ToastId"] },
+          { name: "description", text: "More about it, under the title.", types: ["impl Into<SharedString>"] },
+          { def: "Tone::Neutral", name: "tone", text: "State of the result.", types: ["Tone"] },
+          { name: "action", text: "One button for a next step. The toast closes after it runs.", types: ["impl Into<SharedString>", "Fn(&mut Window, &mut App)"] },
+          { def: "5 seconds", name: "duration", text: "How long it stays.", types: ["Duration"] },
+          { name: "persistent", text: "Keeps it until the user or the app closes it.", types: [] },
+          { name: "on_close", text: "Runs once when it closes, whoever closed it, also after the action.", types: ["Fn(&mut App)"] },
         ]
       },
     ]

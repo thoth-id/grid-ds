@@ -58,6 +58,29 @@ pub const REACT_API: &[ReactApi] = &[
         page: "agenda",
     },
     ReactApi {
+        anatomy: Some("<Alert>\n  <Alert.Title />\n  <Alert.Content />\n  <Alert.Actions />\n</Alert>"),
+        api: &[
+            ApiPart {
+                name: "Alert",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "Alert.Title, Alert.Content and Alert.Actions.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "role", text: "Defaults to 'alert' for warning and danger and 'status' for the rest. Pass null to announce nothing.", types: &["'alert'", "'note'", "'status'", "null"] },
+                    ApiRow { default: Some("'neutral'"), is_required: false, name: "tone", text: "The meaning of the message. Each tone has its own icon.", types: &["'neutral'", "'info'", "'success'", "'warning'", "'danger'"] },
+                ],
+            },
+            ApiPart {
+                name: "Alert.Title, Alert.Content and Alert.Actions",
+                note: "Every part also has a flat export, such as AlertTitle, for React Server Components.",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "What the part shows. The actions sit at the end.", types: &["ReactNode"] },
+                ],
+            },
+        ],
+        page: "alert",
+    },
+    ReactApi {
         anatomy: None,
         api: &[
             ApiPart {
@@ -72,6 +95,48 @@ pub const REACT_API: &[ReactApi] = &[
             },
         ],
         page: "avatar",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "Badge",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "The status in one or two words.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "dot", text: "Adds a small square in the tone colour.", types: &["boolean"] },
+                    ApiRow { default: Some("'neutral'"), is_required: false, name: "tone", text: "The meaning of the status.", types: &["'neutral'", "'info'", "'success'", "'warning'", "'danger'"] },
+                ],
+            },
+        ],
+        page: "badge",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "Banner",
+                note: "warning and danger have role=\"alert\", the others role=\"status\".",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "Banner.Title, Banner.Content and Banner.Actions.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "dismissible", text: "Adds a close button.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "icon", text: "Replaces the icon of the tone.", types: &["IconName"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "sticky", text: "Keeps it at the top of the scroll area.", types: &["boolean"] },
+                    ApiRow { default: Some("'neutral'"), is_required: false, name: "tone", text: "What the notice means.", types: &["'neutral'", "'info'", "'warning'", "'danger'"] },
+                    ApiRow { default: None, is_required: false, name: "onClose", text: "Runs when the user closes it.", types: &["() => void"] },
+                ],
+            },
+            ApiPart {
+                name: "Banner.Title, Banner.Content, Banner.Actions",
+                note: "Also exported as BannerTitle, BannerContent and BannerActions.",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "The bold start, the text or the button.", types: &["ReactNode"] },
+                ],
+            },
+        ],
+        page: "banner",
     },
     ReactApi {
         anatomy: None,
@@ -328,6 +393,47 @@ pub const REACT_API: &[ReactApi] = &[
         page: "code_block",
     },
     ReactApi {
+        anatomy: Some("<Confirm title={title} description={description}>\n  <Confirm.Trigger />\n</Confirm>"),
+        api: &[
+            ApiPart {
+                name: "Confirm",
+                note: "A click on the scrim does not close it. The ref gives open() and close().",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "title", text: "What is being asked.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: true, name: "description", text: "What will happen and what will be lost.", types: &["ReactNode"] },
+                    ApiRow { default: Some("'Confirm'"), is_required: false, name: "actionLabel", text: "Text of the action button. Name it with the verb.", types: &["string"] },
+                    ApiRow { default: Some("'Cancel'"), is_required: false, name: "cancelLabel", text: "Text of the other button.", types: &["string"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "destructive", text: "Makes the action a danger button.", types: &["boolean"] },
+                    ApiRow { default: Some("440px"), is_required: false, name: "width", text: "Width of the dialog.", types: &["number", "string"] },
+                    ApiRow { default: None, is_required: false, name: "children", text: "Confirm.Trigger, plus anything to show under the description.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "onAction", text: "Runs on the action. A promise keeps it open and busy until it ends, and a rejection shows its message.", types: &["() => void | Promise<unknown>"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "defaultOpen", text: "Starts it open.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "open", text: "Controlled state. It asks to change through onOpen and onClose.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "onClose", text: "Runs when the user or the ref asks to close it.", types: &["() => void"] },
+                    ApiRow { default: None, is_required: false, name: "onOpen", text: "Runs when the user or the ref asks to open it.", types: &["() => void"] },
+                ],
+            },
+            ApiPart {
+                name: "Confirm.Trigger",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "children", text: "The one element that opens it.", types: &["ReactElement"] },
+                ],
+            },
+            ApiPart {
+                name: "Confirm.alert",
+                note: "Confirm.ask(options) resolves to true or false and Confirm.alert(options) when it closes. Both need a GridProvider. ask takes the props above except children and the open ones.",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "title", text: "Headline of the message.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "description", text: "More about it.", types: &["ReactNode"] },
+                    ApiRow { default: Some("'OK'"), is_required: false, name: "actionLabel", text: "Text of the only button.", types: &["string"] },
+                    ApiRow { default: Some("440px"), is_required: false, name: "width", text: "Width of the dialog.", types: &["number", "string"] },
+                ],
+            },
+        ],
+        page: "confirm",
+    },
+    ReactApi {
         anatomy: None,
         api: &[
             ApiPart {
@@ -467,6 +573,28 @@ pub const REACT_API: &[ReactApi] = &[
             },
         ],
         page: "download_button",
+    },
+    ReactApi {
+        anatomy: Some("<EmptyState>\n  <EmptyState.Title />\n  <EmptyState.Description />\n  <EmptyState.Actions />\n</EmptyState>"),
+        api: &[
+            ApiPart {
+                name: "EmptyState",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "EmptyState.Title, EmptyState.Description and EmptyState.Actions, in the order written.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                    ApiRow { default: Some("'inbox'"), is_required: false, name: "icon", text: "Material Symbols glyph in the square.", types: &["IconName"] },
+                ],
+            },
+            ApiPart {
+                name: "EmptyState.Title, EmptyState.Description and EmptyState.Actions",
+                note: "Every part also has a flat export, such as EmptyStateTitle, for React Server Components.",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "children", text: "What the part shows.", types: &["ReactNode"] },
+                ],
+            },
+        ],
+        page: "empty_state",
     },
     ReactApi {
         anatomy: None,
@@ -969,6 +1097,73 @@ pub const REACT_API: &[ReactApi] = &[
         anatomy: None,
         api: &[
             ApiPart {
+                name: "NotificationBell",
+                note: "The other props of Button also pass through, except icon, loading and children.",
+                rows: &[
+                    ApiRow { default: Some("0"), is_required: false, name: "count", text: "Unread notifications.", types: &["number"] },
+                    ApiRow { default: None, is_required: false, name: "label", text: "Replaces the accessible name, \"Notifications, 3 unread\" by default.", types: &["string"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "disabled", text: "Turns the button off.", types: &["boolean"] },
+                    ApiRow { default: Some("'md'"), is_required: false, name: "size", text: "Size of the button.", types: &["'sm'", "'md'", "'lg'"] },
+                    ApiRow { default: Some("'ghost'"), is_required: false, name: "variant", text: "Style of the button.", types: &["'primary'", "'secondary'", "'ghost'"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the button.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "onClick", text: "Runs on a click, Enter or Space.", types: &["(event) => void"] },
+                ],
+            },
+        ],
+        page: "notification_bell",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "NotificationCenter",
+                note: "The ref gives open() and close().",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "items", text: "The notifications, newest first.", types: &["NotificationItem[]"] },
+                    ApiRow { default: Some("'end'"), is_required: false, name: "align", text: "Edge of the bell the popover lines up with.", types: &["'start'", "'end'"] },
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                    ApiRow { default: Some("true"), is_required: false, name: "closeOnSelect", text: "Closes the panel after onSelect.", types: &["boolean"] },
+                    ApiRow { default: Some("'all'"), is_required: false, name: "defaultFilter", text: "Filter it starts with.", types: &["'all'", "'unread'"] },
+                    ApiRow { default: None, is_required: false, name: "filter", text: "Controlled filter.", types: &["'all'", "'unread'"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "infinite", text: "Loads more when the end of the list scrolls into view.", types: &["boolean"] },
+                    ApiRow { default: Some("'Notifications'"), is_required: false, name: "label", text: "Title and name of the panel.", types: &["string"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "loading", text: "Shows a spinner after the last item.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "locale", text: "Language of the dates. Defaults to the GridProvider one.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "now", text: "Fixes the clock, for tests and previews.", types: &["Date", "number"] },
+                    ApiRow { default: None, is_required: false, name: "unreadCount", text: "The real total when items is only the first page.", types: &["number"] },
+                    ApiRow { default: Some("400"), is_required: false, name: "width", text: "Width of the popover.", types: &["number", "string"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "defaultOpen", text: "Starts it open.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "open", text: "Controlled state. It asks to change through onOpen and onClose.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "onOpen", text: "Runs when the user or the ref asks to open it.", types: &["() => void"] },
+                    ApiRow { default: None, is_required: false, name: "onClose", text: "Runs when the user or the ref asks to close it.", types: &["() => void"] },
+                    ApiRow { default: None, is_required: false, name: "onFilterChange", text: "Gets the new filter.", types: &["(filter) => void"] },
+                    ApiRow { default: None, is_required: false, name: "onLoadMore", text: "Shows \"Load more\". Pass it only while there is more.", types: &["() => void"] },
+                    ApiRow { default: None, is_required: false, name: "onRead", text: "The user marked an item read.", types: &["(id) => void"] },
+                    ApiRow { default: None, is_required: false, name: "onUnread", text: "The user marked an item unread.", types: &["(id) => void"] },
+                    ApiRow { default: None, is_required: false, name: "onReadAll", text: "The user marked all read.", types: &["() => void"] },
+                    ApiRow { default: None, is_required: false, name: "onSelect", text: "The user opened an item.", types: &["(item) => void"] },
+                ],
+            },
+            ApiPart {
+                name: "NotificationItem",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "id", text: "Unique in the list.", types: &["string", "number"] },
+                    ApiRow { default: None, is_required: true, name: "title", text: "First line.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "body", text: "Up to two lines.", types: &["ReactNode"] },
+                    ApiRow { default: Some("'notifications'"), is_required: false, name: "icon", text: "Icon of the item.", types: &["IconName"] },
+                    ApiRow { default: Some("false"), is_required: false, name: "read", text: "Unread items have a square and a heavier title.", types: &["boolean"] },
+                    ApiRow { default: None, is_required: false, name: "time", text: "Shown relative, with the full date on hover.", types: &["Date", "number", "string"] },
+                    ApiRow { default: None, is_required: false, name: "tone", text: "Colour of the icon and the unread square.", types: &["'info'", "'success'", "'warning'", "'danger'"] },
+                ],
+            },
+        ],
+        page: "notification_center",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
                 name: "Pad",
                 note: "Also takes the native button props.",
                 rows: &[
@@ -996,6 +1191,22 @@ pub const REACT_API: &[ReactApi] = &[
             },
         ],
         page: "pad",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "Progress",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "label", text: "Names what is in progress for screen readers.", types: &["string"] },
+                    ApiRow { default: None, is_required: false, name: "tone", text: "Colours the bar, for quotas. With info it keeps the primary colour.", types: &["'info'", "'success'", "'warning'", "'danger'"] },
+                    ApiRow { default: None, is_required: false, name: "value", text: "Percent from 0 to 100, clamped. Without it the bar is indeterminate.", types: &["number"] },
+                ],
+            },
+        ],
+        page: "progress",
     },
     ReactApi {
         anatomy: None,
@@ -1107,6 +1318,21 @@ pub const REACT_API: &[ReactApi] = &[
         anatomy: None,
         api: &[
             ApiPart {
+                name: "Skeleton",
+                note: "It is hidden from screen readers. Mark the area that loads with aria-busy.",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                    ApiRow { default: Some("16"), is_required: false, name: "height", text: "Any CSS length. A number is in px.", types: &["number", "string"] },
+                    ApiRow { default: Some("'100%'"), is_required: false, name: "width", text: "Any CSS length. A number is in px.", types: &["number", "string"] },
+                ],
+            },
+        ],
+        page: "skeleton",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
                 name: "Sortable",
                 note: "",
                 rows: &[
@@ -1176,6 +1402,21 @@ pub const REACT_API: &[ReactApi] = &[
             },
         ],
         page: "spectrum",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "Spinner",
+                note: "It takes the current text colour.",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "className", text: "Extra class on the root.", types: &["string"] },
+                    ApiRow { default: Some("'Loading'"), is_required: false, name: "label", text: "What screen readers announce. null hides the spinner from them.", types: &["string", "null"] },
+                    ApiRow { default: Some("'md'"), is_required: false, name: "size", text: "12, 16 or 24px.", types: &["'sm'", "'md'", "'lg'"] },
+                ],
+            },
+        ],
+        page: "spinner",
     },
     ReactApi {
         anatomy: None,
@@ -1319,6 +1560,32 @@ pub const REACT_API: &[ReactApi] = &[
             },
         ],
         page: "timeline",
+    },
+    ReactApi {
+        anatomy: None,
+        api: &[
+            ApiPart {
+                name: "Toast",
+                note: "There is nothing to render: GridProvider draws the toasts, at most 3.",
+                rows: &[
+                    ApiRow { default: None, is_required: false, name: "show", text: "Shows a toast and returns its id. A string is the title.", types: &["(options: string | ToastOptions) => number"] },
+                    ApiRow { default: None, is_required: false, name: "close", text: "Closes a toast from code. It does nothing when it is already closed.", types: &["(id: number) => void"] },
+                ],
+            },
+            ApiPart {
+                name: "ToastOptions",
+                note: "",
+                rows: &[
+                    ApiRow { default: None, is_required: true, name: "title", text: "The message.", types: &["ReactNode"] },
+                    ApiRow { default: None, is_required: false, name: "description", text: "More about it, under the title.", types: &["ReactNode"] },
+                    ApiRow { default: Some("'neutral'"), is_required: false, name: "tone", text: "State of the result.", types: &["'neutral'", "'info'", "'success'", "'warning'", "'danger'"] },
+                    ApiRow { default: None, is_required: false, name: "action", text: "One button for a next step. The toast closes after it runs.", types: &["{ label, onClick }"] },
+                    ApiRow { default: Some("5000"), is_required: false, name: "duration", text: "Milliseconds it stays. Infinity keeps it until it is closed.", types: &["number"] },
+                    ApiRow { default: None, is_required: false, name: "onClose", text: "Runs once when it closes: by the user, the timeout, Toast.close, a newer toast or after the action.", types: &["() => void"] },
+                ],
+            },
+        ],
+        page: "toast",
     },
     ReactApi {
         anatomy: None,

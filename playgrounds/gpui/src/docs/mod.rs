@@ -1,7 +1,10 @@
 //! The full pages: what a page is made of, and one module per component that has one.
 
 mod agenda;
+mod alert;
 mod avatar;
+mod badge;
+mod banner;
 mod bar_chart;
 mod button;
 mod channel_strip;
@@ -9,10 +12,12 @@ mod chat_composer;
 mod chat_message;
 mod chat_thread;
 mod code_block;
+mod confirm;
 mod data_list;
 mod day_view;
 mod dialog;
 mod download_button;
+mod empty_state;
 mod fader;
 mod flow_graph;
 mod group;
@@ -26,18 +31,24 @@ mod log_view;
 mod menu;
 mod meter;
 mod month_view;
+mod notification_bell;
+mod notification_center;
 mod pad;
+mod progress;
 mod schedule_rows;
 mod schedule_toolbar;
 mod segmented_control;
 mod send_matrix;
+mod skeleton;
 mod sortable;
 mod sparkline;
 mod spectrum;
+mod spinner;
 mod stat;
 mod table;
 mod tile_picker;
 mod timeline;
+mod toast;
 mod toggle;
 mod toggle_group;
 mod toolbar;
@@ -144,7 +155,10 @@ const fn mouse(
 
 pub const DOCS: &[Doc] = &[
     agenda::DOC,
+    alert::DOC,
     avatar::DOC,
+    badge::DOC,
+    banner::DOC,
     bar_chart::DOC,
     button::DOC,
     channel_strip::DOC,
@@ -152,10 +166,12 @@ pub const DOCS: &[Doc] = &[
     chat_message::DOC,
     chat_thread::DOC,
     code_block::DOC,
+    confirm::DOC,
     data_list::DOC,
     day_view::DOC,
     dialog::DOC,
     download_button::DOC,
+    empty_state::DOC,
     fader::DOC,
     flow_graph::DOC,
     group::DOC,
@@ -169,17 +185,23 @@ pub const DOCS: &[Doc] = &[
     menu::DOC,
     meter::DOC,
     month_view::DOC,
+    notification_bell::DOC,
+    notification_center::DOC,
     pad::DOC,
+    progress::DOC,
     schedule_toolbar::DOC,
     segmented_control::DOC,
     send_matrix::DOC,
+    skeleton::DOC,
     sortable::DOC,
     sparkline::DOC,
     spectrum::DOC,
+    spinner::DOC,
     stat::DOC,
     table::DOC,
     tile_picker::DOC,
     timeline::DOC,
+    toast::DOC,
     toggle::DOC,
     toggle_group::DOC,
     toolbar::DOC,

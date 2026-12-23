@@ -3855,3 +3855,143 @@ window.__tests['toastClearance'] = async function () {
 
   return out
 }
+
+window.__tests['panelEscapesClipping'] = async function () {
+  const out = {}
+  const failed = []
+
+  function wait(ms) {
+    return new Promise((resolve) => {
+      setTimeout(resolve, ms || 300)
+    })
+  }
+
+  function is(name, got, want) {
+    out[name] = got
+
+    if (JSON.stringify(got) !== JSON.stringify(want)) {
+      failed.push(name + ': got ' + JSON.stringify(got) + ', want ' + JSON.stringify(want))
+    }
+  }
+
+  try {
+    const win = frame('Menu')
+    const { React, ReactDOM, Grid: G } = win
+    const h = React.createElement
+    const items = [{ label: 'Edit' }, { label: 'Archive' }, { label: 'Delete' }]
+    const renderMenu = () => h(G.Menu, null,
+      h(G.Menu.Trigger, null, h(G.Button, null, 'Actions')),
+      h(G.Menu.Content, { items }))
+
+    for (const transform of ['none', 'translateX(1px)']) {
+      const host = win.document.createElement('div')
+
+      host.style.cssText = 'position:fixed;top:100px;left:100px;z-index:999;width:300px;transform:' + transform
+      win.document.body.appendChild(host)
+
+      const root = ReactDOM.createRoot(host)
+
+      root.render(h('div', { className: 'clip', style: { height: 48, overflow: 'auto' } }, renderMenu()))
+      await wait()
+
+      const trigger = host.querySelector('button')
+
+      trigger.click()
+      await wait()
+
+      const menu = host.querySelector('[role="menu"]')
+      const panel = menu.closest('.gds-pop, .gds-anchor-content')
+      const last = menu.querySelectorAll('[role="menuitem"]')[2]
+
+      function isHit(element) {
+        const rect = element.getBoundingClientRect()
+
+        return element.contains(win.document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2))
+      }
+
+      function gap() {
+        return Math.round(panel.getBoundingClientRect().top - panel.parentElement.getBoundingClientRect().bottom)
+      }
+
+      is(transform + ' lastItemShows', isHit(last), true)
+      is(transform + ' boxDoesNotScroll', host.firstChild.scrollTop, 0)
+      is(transform + ' underTrigger', gap(), 2)
+      host.style.top = '160px'
+      win.dispatchEvent(new win.Event('resize'))
+      await wait()
+      is(transform + ' follows', gap(), 2)
+      root.unmount()
+      host.remove()
+    }
+
+    const scrollHost = win.document.createElement('div')
+
+    scrollHost.style.cssText = 'position:fixed;top:100px;left:100px;z-index:999;width:300px'
+    win.document.body.appendChild(scrollHost)
+
+    const scrollRoot = ReactDOM.createRoot(scrollHost)
+
+    scrollRoot.render(h('div', { style: { height: 48, overflow: 'auto' } },
+      renderMenu(), h('div', { style: { height: 400 } })))
+    await wait()
+
+    const scrollTrigger = scrollHost.querySelector('button')
+
+    // Headless does not always send scroll events for a box in a frame.
+    function scrollTo(top) {
+      scrollHost.firstChild.scrollTop = top
+      scrollHost.firstChild.dispatchEvent(new win.Event('scroll'))
+    }
+
+    scrollTrigger.click()
+    await wait()
+    scrollTo(10)
+    await wait()
+    is('partlyVisibleStaysOpen', Boolean(scrollHost.querySelector('[role="menu"]')), true)
+    scrollTo(200)
+    await wait()
+
+    const scrolled = scrollHost.querySelector('[role="menu"]').closest('.gds-pop, .gds-anchor-content')
+    const box = scrollHost.firstChild.getBoundingClientRect()
+    const floating = scrolled.getBoundingClientRect()
+
+    // Back where CSS puts it: it left with the trigger and the box cuts it off.
+    is('scrolledAwayIsNotLifted', win.getComputedStyle(scrolled).position, 'absolute')
+    is('scrolledAwayIsCutOff', floating.bottom <= box.top, true)
+    is('focusStaysInTheMenu', scrolled.contains(win.document.activeElement), true)
+    scrollTo(0)
+    await wait()
+    is('backInViewLiftsAgain', win.getComputedStyle(scrolled).position, 'fixed')
+    scrollRoot.unmount()
+    scrollHost.remove()
+
+    const host = win.document.createElement('div')
+
+    win.document.body.appendChild(host)
+
+    const root = ReactDOM.createRoot(host)
+
+    // The last field of a dialog body that scrolls.
+    root.render(h(G.Dialog, { defaultOpen: true, label: 'Pick' },
+      h(G.Dialog.Content, null, h(G.InputSelect, {
+        label: 'Plan',
+        options: ['a', 'b', 'c', 'd', 'e'].map((value) => ({ value, label: value }))
+      }))))
+    await wait(600)
+    host.querySelector('[role="combobox"]').click()
+    await wait(600)
+
+    const option = host.querySelectorAll('[role="option"]')[4]
+    const rect = option.getBoundingClientRect()
+
+    is('dialogLastOptionShows', option.contains(win.document.elementFromPoint(rect.left + 8, rect.top + rect.height / 2)), true)
+    root.unmount()
+    host.remove()
+  } catch (error) {
+    failed.push(String(error && error.stack))
+  }
+
+  out.failed = failed
+
+  return out
+}

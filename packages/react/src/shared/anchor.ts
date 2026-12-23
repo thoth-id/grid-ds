@@ -67,6 +67,99 @@ function useDismissal(
 
 const PANEL_SELECTOR = '.gds-pop, .gds-anchor-content'
 
+const ESCAPE_PROPERTIES = ['position', 'top', 'right', 'bottom', 'left', 'margin', 'width', 'min-width'] as const
+
+// The inline values a panel had before it was lifted out of a clipping box.
+const escapedPanels = new WeakMap<HTMLElement, string[]>()
+
+function restorePanel(panel: HTMLElement): void {
+  const previous = escapedPanels.get(panel)
+
+  if (!previous) {
+    return
+  }
+
+  ESCAPE_PROPERTIES.forEach((property, index) => {
+    panel.style.setProperty(property, previous[index] ?? '')
+  })
+  escapedPanels.delete(panel)
+}
+
+// Whether a scrolling or hidden-overflow ancestor cuts a part of `box` off.
+function isClipped(panel: HTMLElement, box: { bottom: number; left: number; right: number; top: number }): boolean {
+  const doc = panel.ownerDocument
+  const view = doc.defaultView
+
+  if (!view || view.getComputedStyle(panel).position !== 'absolute') {
+    return false
+  }
+
+  let element = panel.parentElement
+
+  while (element && element !== doc.body && element !== doc.documentElement) {
+    const style = view.getComputedStyle(element)
+
+    if (style.overflowX !== 'visible' || style.overflowY !== 'visible') {
+      const clip = element.getBoundingClientRect()
+
+      if (
+        box.top < clip.top - 1 || box.left < clip.left - 1 ||
+        box.bottom > clip.bottom + 1 || box.right > clip.right + 1
+      ) {
+        return true
+      }
+    }
+
+    element = element.parentElement
+  }
+
+  return false
+}
+
+// Whether `element` is scrolled fully out of a box that cuts it off.
+function isOutOfView(element: Element): boolean {
+  const doc = element.ownerDocument
+  const rect = element.getBoundingClientRect()
+  let parent = element.parentElement
+
+  while (parent && parent !== doc.body && parent !== doc.documentElement) {
+    const style = doc.defaultView?.getComputedStyle(parent)
+
+    if (style && (style.overflowX !== 'visible' || style.overflowY !== 'visible')) {
+      const clip = parent.getBoundingClientRect()
+
+      if (
+        rect.bottom <= clip.top || rect.top >= clip.bottom ||
+        rect.right <= clip.left || rect.left >= clip.right
+      ) {
+        return true
+      }
+    }
+
+    parent = parent.parentElement
+  }
+
+  return false
+}
+
+// The opening animation starts a few px off; this is where the panel ends up.
+function measurePanel(panel: HTMLElement): DOMRect {
+  const animations = typeof panel.getAnimations === 'function' ? panel.getAnimations() : []
+  const times = animations.map((animation) => animation.currentTime)
+
+  for (const animation of animations) {
+    animation.currentTime = animation.effect?.getComputedTiming().endTime ?? 0
+  }
+
+  const rect = panel.getBoundingClientRect()
+
+  animations.forEach((animation, index) => {
+    animation.currentTime = times[index] ?? null
+  })
+
+  return rect
+}
+
 export interface PlacementPoint {
   x: number
   y: number
@@ -84,16 +177,16 @@ export interface PlacementOptions {
 // Keeps a panel that CSS positioned (absolute, inside its offset parent) in the viewport: it flips
 // to the opposite side and shifts along the other axis. It measures before paint, on every render
 // while open (the content may have changed) and on resize and scroll, and leaves a panel that fits
-// where CSS put it. `data-side` tells the side it ended on. A `point` is for a fixed panel: it is
-// moved onto the point first (an ancestor with a transform changes what `fixed` means), then kept inside.
+// where CSS put it. A panel that an ancestor would cut off (a table's scroll box) becomes fixed at
+// that same place and follows the trigger while that is in view. `data-side` tells the side it ended on. A `point` is for a
+// fixed panel: it is moved onto the point first (an ancestor with a transform changes what `fixed` means), then kept inside.
 function usePlacement(getPanel: () => HTMLElement | null, isOpen: boolean, options: PlacementOptions = {}): void {
   const { flip = true, point, side = 'bottom' } = options
 
   function place(event?: Event): void {
     const panel = getPanel()
-    const anchor = panel?.offsetParent
 
-    if (!panel || (!anchor && !point)) {
+    if (!panel) {
       return
     }
 
@@ -108,20 +201,16 @@ function usePlacement(getPanel: () => HTMLElement | null, isOpen: boolean, optio
     const root = doc.documentElement
 
     panel.style.translate = ''
+    restorePanel(panel)
 
-    // The opening animation starts a few px off; measure where the panel ends up.
-    const animations = typeof panel.getAnimations === 'function' ? panel.getAnimations() : []
-    const times = animations.map((animation) => animation.currentTime)
+    // Read once the panel is back where CSS puts it: a fixed one has no offset parent.
+    const anchor = panel.offsetParent
 
-    for (const animation of animations) {
-      animation.currentTime = animation.effect?.getComputedTiming().endTime ?? 0
+    if (!anchor && !point) {
+      return
     }
 
-    const rect = panel.getBoundingClientRect()
-
-    animations.forEach((animation, index) => {
-      animation.currentTime = times[index]
-    })
+    const rect = measurePanel(panel)
 
     const viewport = { bottom: root.clientHeight, left: 0, right: root.clientWidth, top: 0 }
     const startX = point ? point.x - rect.left : 0
@@ -147,9 +236,36 @@ function usePlacement(getPanel: () => HTMLElement | null, isOpen: boolean, optio
 
     panel.dataset.side = placement.side
 
+    const left = rect.left + x
+    const top = rect.top + y
+
+    const isCut = !point && isClipped(panel, { bottom: top + rect.height, left, right: left + rect.width, top })
+
+    // A trigger scrolled out of its box takes the panel along, not lifted over the rest of the page.
+    if (isCut && !(anchor && isOutOfView(anchor))) {
+      escape(panel, rect.width, left, top)
+
+      return
+    }
+
     if (x !== 0 || y !== 0) {
       panel.style.translate = x + 'px ' + y + 'px'
     }
+  }
+
+  // Fixed, then moved by the difference: an ancestor with a transform changes what `fixed` means.
+  function escape(panel: HTMLElement, width: number, left: number, top: number): void {
+    escapedPanels.set(panel, ESCAPE_PROPERTIES.map((property) => panel.style.getPropertyValue(property)))
+
+    const values = ['fixed', '0', 'auto', 'auto', '0', '0', width + 'px', width + 'px']
+
+    ESCAPE_PROPERTIES.forEach((property, index) => {
+      panel.style.setProperty(property, values[index] ?? '')
+    })
+
+    const moved = measurePanel(panel)
+
+    panel.style.translate = (left - moved.left) + 'px ' + (top - moved.top) + 'px'
   }
 
   const placeRef = useRef(place)
@@ -184,7 +300,7 @@ function usePlacement(getPanel: () => HTMLElement | null, isOpen: boolean, optio
     // An ancestor that animates a transform (a dialog opening) is the containing block of a fixed panel
     // until the animation ends, so the panel is placed again then.
     const doc = panel?.ownerDocument
-    const running = panel && options.point && typeof doc?.getAnimations === 'function' ? doc.getAnimations() : []
+    const running = panel && typeof doc?.getAnimations === 'function' ? doc.getAnimations() : []
 
     for (const animation of running) {
       const target = animation.effect && 'target' in animation.effect ? animation.effect.target : null

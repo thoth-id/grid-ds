@@ -19,6 +19,7 @@ Changes to Grid that users notice, newest first, following [Keep a Changelog](ht
 - React: `ChatComposer`: an empty field is one line, a long placeholder ends in an ellipsis instead of wrapping, and the height follows a change of width.
 - React: `Toast`: on a phone width the toasts show above the `TabBar` and the `ChatComposer` instead of covering them.
 - React: `CodeEditor`: the text is 16px in the comfortable density, so iOS does not zoom the page when the field gets focus.
+- React: `Menu`, `Popover`, the pickers and other floating panels are no longer cut off by a scrolling ancestor, such as a `Table` row near the bottom; they follow the trigger on scroll while it is in view.
 - The 0.5.0 upgrade guide: the old `Dialog` `alert` closed with Esc, which `dismissible={false}` blocks too; a confirmation becomes `Confirm`.
 
 ## 0.5.0 (2026-12-23, `v0.5.0`)

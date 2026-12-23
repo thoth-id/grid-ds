@@ -6078,27 +6078,84 @@ function useDismissal(ref, isActive, dismiss, hasFocusOut = true) {
 	useDismissOnFocusOut(ref, isActive && hasFocusOut, dismiss);
 }
 const PANEL_SELECTOR = ".gds-pop, .gds-anchor-content";
+const ESCAPE_PROPERTIES = [
+	"position",
+	"top",
+	"right",
+	"bottom",
+	"left",
+	"margin",
+	"width",
+	"min-width"
+];
+const escapedPanels = /* @__PURE__ */ new WeakMap();
+function restorePanel(panel) {
+	const previous = escapedPanels.get(panel);
+	if (!previous) return;
+	ESCAPE_PROPERTIES.forEach((property, index) => {
+		var _previous$index;
+		panel.style.setProperty(property, (_previous$index = previous[index]) !== null && _previous$index !== void 0 ? _previous$index : "");
+	});
+	escapedPanels.delete(panel);
+}
+function isClipped(panel, box) {
+	const doc = panel.ownerDocument;
+	const view = doc.defaultView;
+	if (!view || view.getComputedStyle(panel).position !== "absolute") return false;
+	let element = panel.parentElement;
+	while (element && element !== doc.body && element !== doc.documentElement) {
+		const style = view.getComputedStyle(element);
+		if (style.overflowX !== "visible" || style.overflowY !== "visible") {
+			const clip = element.getBoundingClientRect();
+			if (box.top < clip.top - 1 || box.left < clip.left - 1 || box.bottom > clip.bottom + 1 || box.right > clip.right + 1) return true;
+		}
+		element = element.parentElement;
+	}
+	return false;
+}
+function isOutOfView(element) {
+	const doc = element.ownerDocument;
+	const rect = element.getBoundingClientRect();
+	let parent = element.parentElement;
+	while (parent && parent !== doc.body && parent !== doc.documentElement) {
+		var _doc$defaultView;
+		const style = (_doc$defaultView = doc.defaultView) === null || _doc$defaultView === void 0 ? void 0 : _doc$defaultView.getComputedStyle(parent);
+		if (style && (style.overflowX !== "visible" || style.overflowY !== "visible")) {
+			const clip = parent.getBoundingClientRect();
+			if (rect.bottom <= clip.top || rect.top >= clip.bottom || rect.right <= clip.left || rect.left >= clip.right) return true;
+		}
+		parent = parent.parentElement;
+	}
+	return false;
+}
+function measurePanel(panel) {
+	const animations = typeof panel.getAnimations === "function" ? panel.getAnimations() : [];
+	const times = animations.map((animation) => animation.currentTime);
+	for (const animation of animations) {
+		var _animation$effect$get, _animation$effect;
+		animation.currentTime = (_animation$effect$get = (_animation$effect = animation.effect) === null || _animation$effect === void 0 ? void 0 : _animation$effect.getComputedTiming().endTime) !== null && _animation$effect$get !== void 0 ? _animation$effect$get : 0;
+	}
+	const rect = panel.getBoundingClientRect();
+	animations.forEach((animation, index) => {
+		var _times$index;
+		animation.currentTime = (_times$index = times[index]) !== null && _times$index !== void 0 ? _times$index : null;
+	});
+	return rect;
+}
 function usePlacement(getPanel, isOpen, options = {}) {
 	const { flip = true, point, side = "bottom" } = options;
 	function place(event) {
 		const panel = getPanel();
-		const anchor = panel === null || panel === void 0 ? void 0 : panel.offsetParent;
-		if (!panel || !anchor && !point) return;
+		if (!panel) return;
 		const doc = panel.ownerDocument;
 		const target = event === null || event === void 0 ? void 0 : event.target;
 		if (Boolean(doc.defaultView && target instanceof doc.defaultView.Node && panel.contains(target))) return;
 		const root = doc.documentElement;
 		panel.style.translate = "";
-		const animations = typeof panel.getAnimations === "function" ? panel.getAnimations() : [];
-		const times = animations.map((animation) => animation.currentTime);
-		for (const animation of animations) {
-			var _animation$effect$get, _animation$effect;
-			animation.currentTime = (_animation$effect$get = (_animation$effect = animation.effect) === null || _animation$effect === void 0 ? void 0 : _animation$effect.getComputedTiming().endTime) !== null && _animation$effect$get !== void 0 ? _animation$effect$get : 0;
-		}
-		const rect = panel.getBoundingClientRect();
-		animations.forEach((animation, index) => {
-			animation.currentTime = times[index];
-		});
+		restorePanel(panel);
+		const anchor = panel.offsetParent;
+		if (!anchor && !point) return;
+		const rect = measurePanel(panel);
 		const viewport = {
 			bottom: root.clientHeight,
 			left: 0,
@@ -6129,7 +6186,37 @@ function usePlacement(getPanel, isOpen, options = {}) {
 		const x = startX + placement.x;
 		const y = startY + placement.y;
 		panel.dataset.side = placement.side;
+		const left = rect.left + x;
+		const top = rect.top + y;
+		if (!point && isClipped(panel, {
+			bottom: top + rect.height,
+			left,
+			right: left + rect.width,
+			top
+		}) && !(anchor && isOutOfView(anchor))) {
+			escape(panel, rect.width, left, top);
+			return;
+		}
 		if (x !== 0 || y !== 0) panel.style.translate = x + "px " + y + "px";
+	}
+	function escape(panel, width, left, top) {
+		escapedPanels.set(panel, ESCAPE_PROPERTIES.map((property) => panel.style.getPropertyValue(property)));
+		const values = [
+			"fixed",
+			"0",
+			"auto",
+			"auto",
+			"0",
+			"0",
+			width + "px",
+			width + "px"
+		];
+		ESCAPE_PROPERTIES.forEach((property, index) => {
+			var _values$index;
+			panel.style.setProperty(property, (_values$index = values[index]) !== null && _values$index !== void 0 ? _values$index : "");
+		});
+		const moved = measurePanel(panel);
+		panel.style.translate = left - moved.left + "px " + (top - moved.top) + "px";
 	}
 	const placeRef = useRef(place);
 	useIsoLayoutEffect(() => {
@@ -6147,7 +6234,7 @@ function usePlacement(getPanel, isOpen, options = {}) {
 		}
 		if (panel) observer === null || observer === void 0 || observer.observe(panel);
 		const doc = panel === null || panel === void 0 ? void 0 : panel.ownerDocument;
-		const running = panel && options.point && typeof (doc === null || doc === void 0 ? void 0 : doc.getAnimations) === "function" ? doc.getAnimations() : [];
+		const running = panel && typeof (doc === null || doc === void 0 ? void 0 : doc.getAnimations) === "function" ? doc.getAnimations() : [];
 		for (const animation of running) {
 			const target = animation.effect && "target" in animation.effect ? animation.effect.target : null;
 			if (target instanceof Element && target !== panel && target.contains(panel)) animation.finished.then(() => placeRef.current(), () => void 0);

@@ -10,10 +10,10 @@ import { React, h, useEffect, useId, useRef, useState } from '../../shared/react
 import type { OpenHandle } from '../../shared/types'
 import type { ForwardRefExoticComponent, ForwardedRef, ReactElement, ReactNode, RefAttributes } from 'react'
 
-export interface AlertDialogProps {
+export interface ConfirmProps {
   actionLabel?: string
   cancelLabel?: string
-  /** `AlertDialog.Trigger`; anything else is shown under the description. */
+  /** `Confirm.Trigger`; anything else is shown under the description. */
   children?: ReactNode
   defaultOpen?: boolean
   description: ReactNode
@@ -27,13 +27,13 @@ export interface AlertDialogProps {
   onOpen?: () => void
 }
 
-export type AlertDialogTriggerProps = DialogTriggerProps
+export type ConfirmTriggerProps = DialogTriggerProps
 
-export interface AlertDialogComponent extends ForwardRefExoticComponent<AlertDialogProps & RefAttributes<OpenHandle>> {
-  Trigger: (props: AlertDialogTriggerProps) => ReactElement
+export interface ConfirmComponent extends ForwardRefExoticComponent<ConfirmProps & RefAttributes<OpenHandle>> {
+  Trigger: (props: ConfirmTriggerProps) => ReactElement
 }
 
-function AlertDialogField(props: AlertDialogProps, ref: ForwardedRef<OpenHandle>): ReactElement {
+function ConfirmField(props: ConfirmProps, ref: ForwardedRef<OpenHandle>): ReactElement {
   const {
     actionLabel,
     cancelLabel,
@@ -89,7 +89,7 @@ function AlertDialogField(props: AlertDialogProps, ref: ForwardedRef<OpenHandle>
 
     busyRef.current = false
     setBusy(false)
-    setError(message || t('extras.alertDialog.error', 'Something went wrong. Try again.'))
+    setError(message || t('extras.confirm.error', 'Something went wrong. Try again.'))
   }
 
   function runAction(): void {
@@ -153,30 +153,30 @@ function AlertDialogField(props: AlertDialogProps, ref: ForwardedRef<OpenHandle>
       h(Dialog.Description, null, description),
       content,
       error && h(Alert, {
-        className: 'gds-ad-error',
+        className: 'gds-confirm-error',
         tone: 'danger'
       },
         h(Alert.Content, null, error)
       )
     ),
     h(Dialog.Footer, null,
-      h(Button, cancelProps, cancelLabel || t('extras.alertDialog.cancel', 'Cancel')),
+      h(Button, cancelProps, cancelLabel || t('extras.confirm.cancel', 'Cancel')),
       h(Button, {
         loading: isBusy,
         tone: destructive ? 'danger' : 'neutral',
         variant: 'primary',
         onClick: runAction
       },
-        actionLabel || t('extras.alertDialog.confirm', 'Confirm')
+        actionLabel || t('extras.confirm.confirm', 'Confirm')
       )
     )
   )
 }
 
-const AlertDialogBase = React.forwardRef<OpenHandle, AlertDialogProps>(AlertDialogField)
+const ConfirmBase = React.forwardRef<OpenHandle, ConfirmProps>(ConfirmField)
 
-const AlertDialog: AlertDialogComponent = Object.assign(AlertDialogBase, {
+const Confirm: ConfirmComponent = Object.assign(ConfirmBase, {
   Trigger: DialogTrigger
 })
 
-export { AlertDialog, DialogTrigger as AlertDialogTrigger }
+export { Confirm, DialogTrigger as ConfirmTrigger }

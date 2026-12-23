@@ -385,8 +385,6 @@ button.gds-agenda-row{transition:none!important}
 .gds-alert--warning>.gds-icon,.gds-alert--warning .gds-alert-title{color:var(--gds-warning)}
 .gds-alert--danger{background:var(--gds-danger-bg)}
 .gds-alert--danger>.gds-icon,.gds-alert--danger .gds-alert-title{color:var(--gds-danger)}
-/* packages/react/src/components/AlertDialog/AlertDialog.css */
-.gds-ad-error{margin-top:var(--gds-space-3)}
 /* packages/react/src/components/Anchor/Anchor.css */
 .gds-anchor-content{position:absolute;z-index:20;box-sizing:border-box}
 .gds-anchor-content[data-place=bottom]{top:calc(100% + var(--gds-anchor-offset,4px));bottom:auto}
@@ -561,6 +559,8 @@ button.gds-agenda-row{transition:none!important}
 .gds-command-dialog{width:min(560px,100%);padding:0}
 .gds-command-dialog>.gds-command{border:0}
 .gds-command-search:focus-within{outline:2px solid var(--gds-focus);outline-offset:-2px;box-shadow:inset 0 0 0 3px var(--gds-bg)}
+/* packages/react/src/components/Confirm/Confirm.css */
+.gds-confirm-error{margin-top:var(--gds-space-3)}
 /* packages/react/src/components/DataList/DataList.css */
 .gds-datalist{margin:0;border-top:1px solid var(--gds-line);font-size:var(--gds-fs);line-height:var(--gds-lh)}
 .gds-datalist-row{display:grid;grid-template-columns:minmax(120px,30%) minmax(0,1fr);gap:var(--gds-space-4);padding:var(--gds-dl-py,var(--gds-space-2)) 0;border-bottom:1px solid var(--gds-line)}

@@ -83,9 +83,9 @@ Read the rules below before writing UI, then open the doc of each component you 
 ## Feedback
 
 - [Alert](docs/components/Alert.md): Inline message about the current page, with a square status icon.
-- [AlertDialog](docs/components/AlertDialog.md): A modal that interrupts for a decision that matters.
 - [Badge](docs/components/Badge.md): Short status label; the main place where status colour appears.
 - [Banner](docs/components/Banner.md): A page-wide notice at the top of a page or app.
+- [Confirm](docs/components/Confirm.md): A modal that interrupts for a decision that matters.
 - [EmptyState](docs/components/EmptyState.md): What a list or page shows when it has nothing yet: a square icon, a title, one sentence and an action.
 - [NotificationBell](docs/components/NotificationBell.md): A ghost icon button with a square count badge, the trigger of `NotificationCenter`.
 - [NotificationCenter](docs/components/NotificationCenter.md): An in-app notification center: a bell with a count that opens a panel of notifications grouped by day.

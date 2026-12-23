@@ -1713,8 +1713,8 @@ window.__tests['dialogDismissible'] = async function () {
   return out
 }
 
-window.__tests['alertDialogRole'] = async function () {
-  const k = overlaysKit(frame('AlertDialog'))
+window.__tests['confirmRole'] = async function () {
+  const k = overlaysKit(frame('Confirm'))
   const d = k.d
   const h = k.h
   const G = k.G
@@ -1728,9 +1728,9 @@ window.__tests['alertDialogRole'] = async function () {
     'div',
     { id: 'adr-app' },
     h(
-      G.AlertDialog,
+      G.Confirm,
       { title: 'Sure?', description: 'Really.' },
-      h(G.AlertDialog.Trigger, null, h('button', { id: 'adr-trg', type: 'button' }, 'Delete'))
+      h(G.Confirm.Trigger, null, h('button', { id: 'adr-trg', type: 'button' }, 'Delete'))
     )
   ))
 
@@ -2804,8 +2804,8 @@ window.__tests['tooltipControlled'] = async function () {
   return out
 }
 
-window.__tests['alertDialogBusyRef'] = async function () {
-  const k = overlaysKit(frame('AlertDialog'))
+window.__tests['confirmBusyRef'] = async function () {
+  const k = overlaysKit(frame('Confirm'))
   const d = k.d
   const h = k.h
   const G = k.G
@@ -2818,7 +2818,7 @@ window.__tests['alertDialogBusyRef'] = async function () {
     {
       id: 'adb-app'
     },
-    h(G.AlertDialog, {
+    h(G.Confirm, {
       ref: ref,
       title: 'Busy',
       description: 'Wait',
@@ -3066,7 +3066,7 @@ window.__tests['dialogParts'] = async function () {
 }
 
 window.__tests['dialogInitialRing'] = async function () {
-  const k = overlaysKit(frame('AlertDialog'))
+  const k = overlaysKit(frame('Confirm'))
   const d = k.d
   const h = k.h
   const G = k.G
@@ -3108,12 +3108,12 @@ window.__tests['dialogInitialRing'] = async function () {
     {
       id: 'dir-app'
     },
-    h(G.AlertDialog, {
+    h(G.Confirm, {
       title: 'Delete project?',
       description: 'This cannot be undone.'
     },
     h(
-      G.AlertDialog.Trigger,
+      G.Confirm.Trigger,
       null,
       h(
         'button',
@@ -3560,12 +3560,12 @@ window.__tests['triggerParts'] = async function () {
       h(G.HoverCard.Content, null, 'Card')
     ),
     h(
-      G.AlertDialog,
+      G.Confirm,
       {
         title: 'Sure?',
         description: 'Really.'
       },
-      h(G.AlertDialog.Trigger, null, trigger('alert'))
+      h(G.Confirm.Trigger, null, trigger('alert'))
     ),
     h(
       G.KeyboardShortcuts,

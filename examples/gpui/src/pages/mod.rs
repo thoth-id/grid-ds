@@ -38,7 +38,7 @@ pages! {
     agenda 900.0 760.0,
     action_sheet 830.0 620.0,
     bottom_sheet 830.0 620.0,
-    alert_dialog 720.0 400.0,
+    confirm 720.0 400.0,
     alert 900.0 470.0,
     app_bar 900.0 400.0,
     app_shell 900.0 460.0,

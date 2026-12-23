@@ -308,18 +308,19 @@ Sections are parts passed as children, in the order written, instead of slot pro
 | `Table` | `empty` | `Table.Empty` as a child |
 | `Command`, `CommandDialog` | `emptyText` | `Command.Empty` as a child |
 | `Input.Combobox`, `Input.MultiSelect` | `emptyText` | `Input.Combobox.Empty`, `Input.MultiSelect.Empty` as a child |
-| `Dialog`, `AlertDialog`, `KeyboardShortcuts`, `BottomSheet`, `ActionSheet` | `trigger={<Button />}` | `<X.Trigger><Button /></X.Trigger>` as a child (`DialogTrigger`, `AlertDialogTrigger`, `KeyboardShortcutsTrigger`, `BottomSheetTrigger`, `ActionSheetTrigger`); its own `onClick` still runs |
+| `Dialog`, `AlertDialog` (now `Confirm`), `KeyboardShortcuts`, `BottomSheet`, `ActionSheet` | `trigger={<Button />}` | `<X.Trigger><Button /></X.Trigger>` as a child (`DialogTrigger`, `ConfirmTrigger`, `KeyboardShortcutsTrigger`, `BottomSheetTrigger`, `ActionSheetTrigger`); its own `onClick` still runs |
 | `Popover` | `trigger`, loose children | `Popover.Trigger` and `Popover.Content` (`PopoverTrigger`, `PopoverContent`) |
 | `HoverCard` | `trigger`, `children` | `HoverCard.Trigger` and `HoverCard.Content` (`HoverCardTrigger`, `HoverCardContent`) |
 | `DropdownMenu` | `label`, `icon`, `variant`, `tone`, `size`, `items` | `<Menu><Menu.Trigger><Button /></Menu.Trigger><Menu.Content items={items} /></Menu>` (`MenuTrigger`, `MenuContent`); the button's props go on the trigger element |
 | `ContextMenu` | `<ContextMenu items>` around the area, `defaultPosition` | `<div {...menuContextProps(ref)}>` on any element and `<Menu ref={ref}><Menu.Content items={items} /></Menu>`; `ref.current.open({ x, y, returnTo })` opens it at a point |
 | `Sheet` | `<Sheet side>` (default `right`) | `<Dialog side="right">` (or `left`, `bottom`), with the same parts (`Dialog.Trigger`, `Dialog.Header`...) |
-| `Dialog` | `alert` | `dismissible={false}` blocks Esc, outside press and the close button; for a confirmation use `AlertDialog` |
+| `Dialog` | `alert` | `dismissible={false}` blocks Esc, outside press and the close button; for a confirmation use `Confirm` |
+| `AlertDialog` | the name | `Confirm`, with the same props (`ConfirmTrigger`, `ConfirmProps`...); its text keys are `extras.confirm.cancel`, `.confirm` and `.error` |
 | `Input.Choice` | one choice | `<Input.Radio layout="cells">`, with the same `options` (`description` works in both layouts) and `minWidth` |
 | `Input.Choice` | `multiple`, `value` an array | `<Input.Checkbox options layout="cells">`, `value` and `onValueChange` an array of strings |
 | `TilePicker` | `type="radio"` or `type="checkbox"` | `multiple` (a boolean); the prop types are `TilePickerSingleProps` and `TilePickerMultipleProps` |
 
-`AlertDialog`, `InstallPrompt` and `NotificationPrompt` keep their props, except that `AlertDialog` takes its opener as `AlertDialog.Trigger`. The local CSS variables of `Fader`, `Meter`, `Spectrum`, `Waveform`, `Tree`, `InputSlider`, `SendMatrix` and `NavigationMenu` now start with `--gds-`.
+`Confirm` (was `AlertDialog`), `InstallPrompt` and `NotificationPrompt` keep their props, except that `Confirm` takes its opener as `Confirm.Trigger`. The local CSS variables of `Fader`, `Meter`, `Spectrum`, `Waveform`, `Tree`, `InputSlider`, `SendMatrix` and `NavigationMenu` now start with `--gds-`.
 
 ## License
 

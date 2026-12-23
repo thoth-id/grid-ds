@@ -722,25 +722,6 @@
       "doc": "docs/components/Alert.md"
     },
     {
-      "name": "AlertDialog",
-      "group": "Feedback",
-      "summary": "A modal that interrupts for a decision that matters.",
-      "import": "import { AlertDialog } from '@thoth-dev/grid-ds'",
-      "props": [
-        "actionLabel",
-        "cancelLabel",
-        "children",
-        "defaultOpen",
-        "description",
-        "destructive",
-        "open",
-        "title",
-        "width",
-        "onAction"
-      ],
-      "doc": "docs/components/AlertDialog.md"
-    },
-    {
       "name": "Badge",
       "group": "Feedback",
       "summary": "Short status label; the main place where status colour appears.",
@@ -768,6 +749,25 @@
         "onClose"
       ],
       "doc": "docs/components/Banner.md"
+    },
+    {
+      "name": "Confirm",
+      "group": "Feedback",
+      "summary": "A modal that interrupts for a decision that matters.",
+      "import": "import { Confirm } from '@thoth-dev/grid-ds'",
+      "props": [
+        "actionLabel",
+        "cancelLabel",
+        "children",
+        "defaultOpen",
+        "description",
+        "destructive",
+        "open",
+        "title",
+        "width",
+        "onAction"
+      ],
+      "doc": "docs/components/Confirm.md"
     },
     {
       "name": "EmptyState",

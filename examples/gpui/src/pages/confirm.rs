@@ -1,6 +1,6 @@
 use super::{row, still};
 use gpui::{AnyView, App, Div, Window, prelude::*};
-use grid_gpui::{ActionResult, ActionTone, AlertDialog, Button, ButtonVariant};
+use grid_gpui::{ActionResult, ActionTone, Confirm, Button, ButtonVariant};
 use std::time::Duration;
 
 pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
@@ -10,7 +10,7 @@ pub fn view(_window: &mut Window, cx: &mut App) -> AnyView {
 fn render(_window: &mut Window, _cx: &mut App) -> Div {
     row()
         .child(
-            AlertDialog::new(
+            Confirm::new(
                 "delete",
                 "Delete the project Q4 report?",
                 "This removes the project and its 12 files for good. You cannot undo this.",
@@ -32,7 +32,7 @@ fn render(_window: &mut Window, _cx: &mut App) -> Div {
             }),
         )
         .child(
-            AlertDialog::new(
+            Confirm::new(
                 "fail",
                 "Delete the project 2027 budget?",
                 "The project will be removed from the account of Ana Lima.",

@@ -34,7 +34,7 @@ window.__tests['extras'] = async function () {
     }))
   }
 
-  const wa = frame('AlertDialog')
+  const wa = frame('Confirm')
   const da = wa.document
 
   function dlg() {
@@ -91,8 +91,8 @@ window.__tests['extras'] = async function () {
   await wait(500)
   r.ad.rejected = {
     open: !!dlg(),
-    error: (dlg().querySelector('.gds-ad-error') || {}).textContent,
-    role: dlg().querySelector('.gds-ad-error') && dlg().querySelector('.gds-ad-error').getAttribute('role'),
+    error: (dlg().querySelector('.gds-confirm-error') || {}).textContent,
+    role: dlg().querySelector('.gds-confirm-error') && dlg().querySelector('.gds-confirm-error').getAttribute('role'),
     focusOnCancel: da.activeElement.textContent,
     retryEnabled: !dlg().querySelector('.gds-btn--danger').disabled
   }

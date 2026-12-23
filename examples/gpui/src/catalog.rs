@@ -403,14 +403,6 @@ pub const GROUPS: &[Group] = &[
                 gpui_note: "",
             },
             Entry {
-                label: "AlertDialog",
-                page: Some("alert_dialog"),
-                react: Support::Full,
-                gpui: Support::Full,
-                react_note: "",
-                gpui_note: "",
-            },
-            Entry {
                 label: "Badge",
                 page: Some("badge"),
                 react: Support::Full,
@@ -421,6 +413,14 @@ pub const GROUPS: &[Group] = &[
             Entry {
                 label: "Banner",
                 page: Some("banner"),
+                react: Support::Full,
+                gpui: Support::Full,
+                react_note: "",
+                gpui_note: "",
+            },
+            Entry {
+                label: "Confirm",
+                page: Some("confirm"),
                 react: Support::Full,
                 gpui: Support::Full,
                 react_note: "",

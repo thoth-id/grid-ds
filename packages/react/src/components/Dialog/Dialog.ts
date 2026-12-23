@@ -48,7 +48,7 @@ export interface DialogProps {
 }
 
 /**
- * Props of the layer behind `Dialog`. `role` is for presets such as `AlertDialog`, not for apps:
+ * Props of the layer behind `Dialog`. `role` is for presets such as `Confirm`, not for apps:
  * an `alertdialog` closes with Esc but not with a press outside, and has no close button.
  */
 export interface DialogLayerProps extends DialogProps {

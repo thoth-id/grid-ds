@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8">
   <title>
-    AlertDialog
+    Confirm
   </title>
   <style>
     body {
@@ -53,7 +53,7 @@
 
     ReactDOM.createRoot(document.getElementById('root')).render(
       h('div', { className: 'row' },
-        h(G.AlertDialog, {
+        h(G.Confirm, {
           defaultOpen: true,
           destructive: true,
           title: 'Delete the project Q4 report?',
@@ -64,9 +64,9 @@
             return wait(500)
           }
         },
-          h(G.AlertDialog.Trigger, null, h(G.Button, { variant: 'primary', tone: 'danger' }, 'Delete project'))
+          h(G.Confirm.Trigger, null, h(G.Button, { variant: 'primary', tone: 'danger' }, 'Delete project'))
         ),
-        h(G.AlertDialog, {
+        h(G.Confirm, {
           title: 'Delete the project 2027 budget?',
           description: 'The project will be removed from the account of Ana Lima.',
           destructive: true,
@@ -75,7 +75,7 @@
             return wait(400, true)
           }
         },
-          h(G.AlertDialog.Trigger, null, h(G.Button, null, 'Delete with failure'))
+          h(G.Confirm.Trigger, null, h(G.Button, null, 'Delete with failure'))
         )
       )
     )

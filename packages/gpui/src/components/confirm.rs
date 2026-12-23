@@ -19,7 +19,7 @@ use std::rc::Rc;
 
 type Action = Rc<dyn Fn(&mut Window, &mut App) -> ActionResult>;
 
-/// What the confirm action of an [`AlertDialog`] does next.
+/// What the confirm action of a [`Confirm`] does next.
 pub enum ActionResult {
     /// It is done: the dialog closes.
     Done,
@@ -39,7 +39,7 @@ struct Progress {
 /// A modal that interrupts for a decision that matters, with its buttons built in. Focus starts
 /// on Cancel. Esc and Cancel close it; a click on the scrim does not.
 #[derive(IntoElement)]
-pub struct AlertDialog {
+pub struct Confirm {
     id: ElementId,
     action_label: Option<SharedString>,
     cancel_label: Option<SharedString>,
@@ -53,7 +53,7 @@ pub struct AlertDialog {
     width: Option<Pixels>,
 }
 
-impl AlertDialog {
+impl Confirm {
     /// `title` and `description` say what will happen and what will be lost.
     pub fn new(
         id: impl Into<ElementId>,
@@ -114,7 +114,7 @@ impl AlertDialog {
     open_api!(open);
 }
 
-impl ParentElement for AlertDialog {
+impl ParentElement for Confirm {
     fn extend(&mut self, elements: impl IntoIterator<Item = AnyElement>) {
         self.children.extend(elements);
     }
@@ -166,7 +166,7 @@ fn confirm(
     progress.update(cx, |progress, _| progress.task = Some(waiting));
 }
 
-impl RenderOnce for AlertDialog {
+impl RenderOnce for Confirm {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let layer = self.open.bind(&self.id, window, cx);
         let focus = window
@@ -200,10 +200,10 @@ impl RenderOnce for AlertDialog {
         let colors = theme.colors.clone();
         let cancel_label = self
             .cancel_label
-            .unwrap_or_else(|| cx.text(Text::ExtrasAlertDialogCancel));
+            .unwrap_or_else(|| cx.text(Text::ExtrasConfirmCancel));
         let action_label = self
             .action_label
-            .unwrap_or_else(|| cx.text(Text::ExtrasAlertDialogConfirm));
+            .unwrap_or_else(|| cx.text(Text::ExtrasConfirmConfirm));
         let tone = if self.destructive {
             ActionTone::Danger
         } else {

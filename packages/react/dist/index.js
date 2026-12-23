@@ -1124,17 +1124,17 @@ const STRINGS = [
 		"Cancelar"
 	],
 	[
-		"extras.alertDialog.error",
+		"extras.confirm.error",
 		"Something went wrong. Try again.",
 		"Algo deu errado. Tente novamente."
 	],
 	[
-		"extras.alertDialog.cancel",
+		"extras.confirm.cancel",
 		"Cancel",
 		"Cancelar"
 	],
 	[
-		"extras.alertDialog.confirm",
+		"extras.confirm.confirm",
 		"Confirm",
 		"Confirmar"
 	],
@@ -5978,238 +5978,6 @@ const AlertExport = Object.assign(Alert, {
 	Content: AlertContent,
 	Title: AlertTitle
 });
-// packages/react/src/components/Dialog/Dialog.ts
-const DIALOG_AUTOFOCUS = [
-	"[data-autofocus]",
-	"input:not(:disabled)",
-	"select:not(:disabled)",
-	"textarea:not(:disabled)",
-	".gds-dialog-foot button"
-].join(", ");
-const DialogTrigger = createOverlayTrigger("DialogTrigger");
-const DialogContext = React.createContext({ close: () => void 0 });
-function DialogHeader(props) {
-	const { children, className } = props;
-	return h("header", { className: cx("gds-dialog-head", className) }, children);
-}
-function DialogTitle(props) {
-	const { children, className } = props;
-	const ids = usePartIds();
-	return h("h2", {
-		className: cx("gds-dialog-title", className),
-		id: ids === null || ids === void 0 ? void 0 : ids.titleId
-	}, children);
-}
-function DialogDescription(props) {
-	const { children, className } = props;
-	const ids = usePartIds();
-	return h("p", {
-		className: cx("gds-dialog-desc", className),
-		id: ids === null || ids === void 0 ? void 0 : ids.descriptionId
-	}, children);
-}
-function DialogContent(props) {
-	const { children, className } = props;
-	return h("div", { className: cx("gds-dialog-body", className) }, children);
-}
-function DialogFooter(props) {
-	const { children, className } = props;
-	const { close } = React.useContext(DialogContext);
-	return h("footer", { className: cx("gds-dialog-foot", className) }, typeof children === "function" ? children(close) : children);
-}
-function DialogLayerField(props, ref) {
-	const { children, defaultOpen, dismissible, label, open, role, showClose: showCloseProp, side, width, onClose: onCloseProp, onOpen: onOpenProp } = props;
-	const isDismissible = dismissible !== false;
-	const isAlert = role === "alertdialog";
-	const autoId = useId();
-	const [isOpen, setOpen] = useOpen({
-		defaultOpen,
-		open,
-		onClose: onCloseProp,
-		onOpen: onOpenProp
-	});
-	const panelRef = useRef(null);
-	const backRef = useRef(null);
-	useOpenHandle(ref, setOpen);
-	useEffect(() => {
-		const panel = panelRef.current;
-		if (!isOpen || !panel) return;
-		const active = document.activeElement;
-		const isHtml = active instanceof HTMLElement;
-		const isSvg = active instanceof SVGElement;
-		backRef.current = isHtml || isSvg ? active : null;
-		const focusable = panel.querySelector(DIALOG_AUTOFOCUS);
-		const release = overlayInert(panel.parentNode);
-		if (focusable) focusWithRing(focusable);
-		else panel.focus({ preventScroll: true });
-		return () => {
-			var _backRef$current;
-			release();
-			(_backRef$current = backRef.current) === null || _backRef$current === void 0 || _backRef$current.focus();
-		};
-	}, [isOpen]);
-	function onClose() {
-		setOpen(false);
-	}
-	function onOpen() {
-		setOpen(true);
-	}
-	function onKey(event) {
-		const panel = panelRef.current;
-		const isTab = event.key === "Tab";
-		if (event.key === "Escape") {
-			event.stopPropagation();
-			if (isDismissible) setOpen(false);
-			return;
-		}
-		if (!isTab || !panel) return;
-		overlayTrap(event, panel);
-	}
-	function onBackdropDown(event) {
-		if (event.target === event.currentTarget && isDismissible && !isAlert) onClose();
-	}
-	const t = useT();
-	const shouldShowClose = isDismissible && !isAlert && showCloseProp !== false;
-	const { rest: body } = splitParts(children, DialogTrigger);
-	const through = [DialogHeader, DialogContent];
-	const hasTitle = Boolean(findPart(children, DialogTitle, through));
-	const hasDescription = Boolean(findPart(children, DialogDescription, through));
-	warnLooseParts("Dialog", children, [
-		DialogTrigger,
-		DialogHeader,
-		DialogTitle,
-		DialogDescription,
-		DialogContent,
-		DialogFooter
-	], [DialogTrigger]);
-	if (!hasTitle && !label) warnOnce("Dialog:name", "Dialog has no accessible name. Add a Dialog.Title or pass `label`.");
-	const ids = {
-		descriptionId: autoId + "d",
-		titleId: autoId + "t"
-	};
-	return h(React.Fragment, null, renderOverlayTrigger(children, DialogTrigger, onOpen), isOpen && h("div", {
-		className: cx("gds-overlay", side && "gds-overlay--" + side),
-		onPointerDown: onBackdropDown
-	}, h("div", {
-		ref: panelRef,
-		"aria-describedby": hasDescription ? ids.descriptionId : void 0,
-		"aria-label": hasTitle ? void 0 : label,
-		"aria-labelledby": hasTitle ? ids.titleId : void 0,
-		"aria-modal": true,
-		className: cx("gds-dialog", side && "gds-sheet gds-sheet--" + side),
-		role: role !== null && role !== void 0 ? role : "dialog",
-		style: width ? { width } : void 0,
-		tabIndex: -1,
-		onKeyDown: onKey
-	}, shouldShowClose && h("button", {
-		"aria-label": t("dialog.close"),
-		className: "gds-btn gds-btn--ghost gds-btn--icon gds-dialog-x",
-		type: "button",
-		onClick: onClose
-	}, h(Icon, { name: "close" })), h(DialogContext.Provider, { value: { close: onClose } }, h(PartIdsProvider, { ids }, body)))));
-}
-const DialogLayer = React.forwardRef(DialogLayerField);
-function DialogField(props, ref) {
-	return h(DialogLayer, {
-		...props,
-		ref,
-		role: "dialog"
-	});
-}
-const DialogBase = React.forwardRef(DialogField);
-const Dialog = Object.assign(DialogBase, {
-	Content: DialogContent,
-	Description: DialogDescription,
-	Footer: DialogFooter,
-	Header: DialogHeader,
-	Title: DialogTitle,
-	Trigger: DialogTrigger
-});
-// packages/react/src/components/AlertDialog/AlertDialog.ts
-function AlertDialogField(props, ref) {
-	const { actionLabel, cancelLabel, children, defaultOpen, description, destructive, open, title, width, onAction, onClose, onOpen } = props;
-	const t = useT();
-	const autoId = useId();
-	const [isOpen, setOpenRaw] = useOpen({
-		defaultOpen,
-		open,
-		onClose,
-		onOpen
-	});
-	const [isBusy, setBusy] = useState(false);
-	const [error, setError] = useState(null);
-	const busyRef = useRef(false);
-	useOpenHandle(ref, setOpen);
-	useEffect(() => {
-		if (!isOpen) setError(null);
-	}, [isOpen]);
-	useEffect(() => {
-		const cancel = error && document.getElementById(autoId + "c");
-		if (cancel) cancel.focus();
-	}, [error]);
-	function setOpen(next) {
-		if (busyRef.current && !next) return;
-		setOpenRaw(next);
-	}
-	function fail(reason) {
-		const message = reason instanceof Error ? reason.message : "";
-		busyRef.current = false;
-		setBusy(false);
-		setError(message || t("extras.alertDialog.error", "Something went wrong. Try again."));
-	}
-	function runAction() {
-		let result;
-		setError(null);
-		try {
-			result = onAction === null || onAction === void 0 ? void 0 : onAction();
-		} catch (reason) {
-			fail(reason);
-			return;
-		}
-		const isPromise = typeof (result === null || result === void 0 ? void 0 : result.then) === "function";
-		if (result && isPromise) {
-			busyRef.current = true;
-			setBusy(true);
-			result.then(() => {
-				busyRef.current = false;
-				setBusy(false);
-				setOpen(false);
-			}, fail);
-			return;
-		}
-		setOpen(false);
-	}
-	function onCancel() {
-		setOpen(false);
-	}
-	function onOpenRequest() {
-		setOpen(true);
-	}
-	const { parts: triggers, rest: content } = splitParts(children, DialogTrigger);
-	const cancelProps = {
-		"data-autofocus": true,
-		disabled: isBusy,
-		id: autoId + "c",
-		onClick: onCancel
-	};
-	return h(DialogLayer, {
-		open: isOpen,
-		role: "alertdialog",
-		width,
-		onClose: onCancel,
-		onOpen: onOpenRequest
-	}, ...triggers, h(Dialog.Header, null, h(Dialog.Title, null, title)), h(Dialog.Content, null, h(Dialog.Description, null, description), content, error && h(AlertExport, {
-		className: "gds-ad-error",
-		tone: "danger"
-	}, h(AlertExport.Content, null, error))), h(Dialog.Footer, null, h(Button, cancelProps, cancelLabel || t("extras.alertDialog.cancel", "Cancel")), h(Button, {
-		loading: isBusy,
-		tone: destructive ? "danger" : "neutral",
-		variant: "primary",
-		onClick: runAction
-	}, actionLabel || t("extras.alertDialog.confirm", "Confirm"))));
-}
-const AlertDialogBase = React.forwardRef(AlertDialogField);
-const AlertDialog = Object.assign(AlertDialogBase, { Trigger: DialogTrigger });
 // packages/web/src/placement.ts
 const PLACEMENT_EDGE = 8;
 const PLACEMENT_TOLERANCE = .5;
@@ -6686,6 +6454,153 @@ function Breadcrumb(props) {
 		}, "/"));
 	})));
 }
+// packages/react/src/components/Dialog/Dialog.ts
+const DIALOG_AUTOFOCUS = [
+	"[data-autofocus]",
+	"input:not(:disabled)",
+	"select:not(:disabled)",
+	"textarea:not(:disabled)",
+	".gds-dialog-foot button"
+].join(", ");
+const DialogTrigger = createOverlayTrigger("DialogTrigger");
+const DialogContext = React.createContext({ close: () => void 0 });
+function DialogHeader(props) {
+	const { children, className } = props;
+	return h("header", { className: cx("gds-dialog-head", className) }, children);
+}
+function DialogTitle(props) {
+	const { children, className } = props;
+	const ids = usePartIds();
+	return h("h2", {
+		className: cx("gds-dialog-title", className),
+		id: ids === null || ids === void 0 ? void 0 : ids.titleId
+	}, children);
+}
+function DialogDescription(props) {
+	const { children, className } = props;
+	const ids = usePartIds();
+	return h("p", {
+		className: cx("gds-dialog-desc", className),
+		id: ids === null || ids === void 0 ? void 0 : ids.descriptionId
+	}, children);
+}
+function DialogContent(props) {
+	const { children, className } = props;
+	return h("div", { className: cx("gds-dialog-body", className) }, children);
+}
+function DialogFooter(props) {
+	const { children, className } = props;
+	const { close } = React.useContext(DialogContext);
+	return h("footer", { className: cx("gds-dialog-foot", className) }, typeof children === "function" ? children(close) : children);
+}
+function DialogLayerField(props, ref) {
+	const { children, defaultOpen, dismissible, label, open, role, showClose: showCloseProp, side, width, onClose: onCloseProp, onOpen: onOpenProp } = props;
+	const isDismissible = dismissible !== false;
+	const isAlert = role === "alertdialog";
+	const autoId = useId();
+	const [isOpen, setOpen] = useOpen({
+		defaultOpen,
+		open,
+		onClose: onCloseProp,
+		onOpen: onOpenProp
+	});
+	const panelRef = useRef(null);
+	const backRef = useRef(null);
+	useOpenHandle(ref, setOpen);
+	useEffect(() => {
+		const panel = panelRef.current;
+		if (!isOpen || !panel) return;
+		const active = document.activeElement;
+		const isHtml = active instanceof HTMLElement;
+		const isSvg = active instanceof SVGElement;
+		backRef.current = isHtml || isSvg ? active : null;
+		const focusable = panel.querySelector(DIALOG_AUTOFOCUS);
+		const release = overlayInert(panel.parentNode);
+		if (focusable) focusWithRing(focusable);
+		else panel.focus({ preventScroll: true });
+		return () => {
+			var _backRef$current;
+			release();
+			(_backRef$current = backRef.current) === null || _backRef$current === void 0 || _backRef$current.focus();
+		};
+	}, [isOpen]);
+	function onClose() {
+		setOpen(false);
+	}
+	function onOpen() {
+		setOpen(true);
+	}
+	function onKey(event) {
+		const panel = panelRef.current;
+		const isTab = event.key === "Tab";
+		if (event.key === "Escape") {
+			event.stopPropagation();
+			if (isDismissible) setOpen(false);
+			return;
+		}
+		if (!isTab || !panel) return;
+		overlayTrap(event, panel);
+	}
+	function onBackdropDown(event) {
+		if (event.target === event.currentTarget && isDismissible && !isAlert) onClose();
+	}
+	const t = useT();
+	const shouldShowClose = isDismissible && !isAlert && showCloseProp !== false;
+	const { rest: body } = splitParts(children, DialogTrigger);
+	const through = [DialogHeader, DialogContent];
+	const hasTitle = Boolean(findPart(children, DialogTitle, through));
+	const hasDescription = Boolean(findPart(children, DialogDescription, through));
+	warnLooseParts("Dialog", children, [
+		DialogTrigger,
+		DialogHeader,
+		DialogTitle,
+		DialogDescription,
+		DialogContent,
+		DialogFooter
+	], [DialogTrigger]);
+	if (!hasTitle && !label) warnOnce("Dialog:name", "Dialog has no accessible name. Add a Dialog.Title or pass `label`.");
+	const ids = {
+		descriptionId: autoId + "d",
+		titleId: autoId + "t"
+	};
+	return h(React.Fragment, null, renderOverlayTrigger(children, DialogTrigger, onOpen), isOpen && h("div", {
+		className: cx("gds-overlay", side && "gds-overlay--" + side),
+		onPointerDown: onBackdropDown
+	}, h("div", {
+		ref: panelRef,
+		"aria-describedby": hasDescription ? ids.descriptionId : void 0,
+		"aria-label": hasTitle ? void 0 : label,
+		"aria-labelledby": hasTitle ? ids.titleId : void 0,
+		"aria-modal": true,
+		className: cx("gds-dialog", side && "gds-sheet gds-sheet--" + side),
+		role: role !== null && role !== void 0 ? role : "dialog",
+		style: width ? { width } : void 0,
+		tabIndex: -1,
+		onKeyDown: onKey
+	}, shouldShowClose && h("button", {
+		"aria-label": t("dialog.close"),
+		className: "gds-btn gds-btn--ghost gds-btn--icon gds-dialog-x",
+		type: "button",
+		onClick: onClose
+	}, h(Icon, { name: "close" })), h(DialogContext.Provider, { value: { close: onClose } }, h(PartIdsProvider, { ids }, body)))));
+}
+const DialogLayer = React.forwardRef(DialogLayerField);
+function DialogField(props, ref) {
+	return h(DialogLayer, {
+		...props,
+		ref,
+		role: "dialog"
+	});
+}
+const DialogBase = React.forwardRef(DialogField);
+const Dialog = Object.assign(DialogBase, {
+	Content: DialogContent,
+	Description: DialogDescription,
+	Footer: DialogFooter,
+	Header: DialogHeader,
+	Title: DialogTitle,
+	Trigger: DialogTrigger
+});
 // packages/react/src/shared/menu.ts
 const MENU_ITEM = "[role=\"menuitem\"]:not([aria-disabled=\"true\"])";
 const MENU_AHEAD_MS = 700;
@@ -9697,6 +9612,91 @@ function CommandDialogField(props, ref) {
 }
 const CommandDialog = React.forwardRef(CommandDialogField);
 const CommandExport = Object.assign(Command, { Empty: CommandEmpty });
+// packages/react/src/components/Confirm/Confirm.ts
+function ConfirmField(props, ref) {
+	const { actionLabel, cancelLabel, children, defaultOpen, description, destructive, open, title, width, onAction, onClose, onOpen } = props;
+	const t = useT();
+	const autoId = useId();
+	const [isOpen, setOpenRaw] = useOpen({
+		defaultOpen,
+		open,
+		onClose,
+		onOpen
+	});
+	const [isBusy, setBusy] = useState(false);
+	const [error, setError] = useState(null);
+	const busyRef = useRef(false);
+	useOpenHandle(ref, setOpen);
+	useEffect(() => {
+		if (!isOpen) setError(null);
+	}, [isOpen]);
+	useEffect(() => {
+		const cancel = error && document.getElementById(autoId + "c");
+		if (cancel) cancel.focus();
+	}, [error]);
+	function setOpen(next) {
+		if (busyRef.current && !next) return;
+		setOpenRaw(next);
+	}
+	function fail(reason) {
+		const message = reason instanceof Error ? reason.message : "";
+		busyRef.current = false;
+		setBusy(false);
+		setError(message || t("extras.confirm.error", "Something went wrong. Try again."));
+	}
+	function runAction() {
+		let result;
+		setError(null);
+		try {
+			result = onAction === null || onAction === void 0 ? void 0 : onAction();
+		} catch (reason) {
+			fail(reason);
+			return;
+		}
+		const isPromise = typeof (result === null || result === void 0 ? void 0 : result.then) === "function";
+		if (result && isPromise) {
+			busyRef.current = true;
+			setBusy(true);
+			result.then(() => {
+				busyRef.current = false;
+				setBusy(false);
+				setOpen(false);
+			}, fail);
+			return;
+		}
+		setOpen(false);
+	}
+	function onCancel() {
+		setOpen(false);
+	}
+	function onOpenRequest() {
+		setOpen(true);
+	}
+	const { parts: triggers, rest: content } = splitParts(children, DialogTrigger);
+	const cancelProps = {
+		"data-autofocus": true,
+		disabled: isBusy,
+		id: autoId + "c",
+		onClick: onCancel
+	};
+	return h(DialogLayer, {
+		open: isOpen,
+		role: "alertdialog",
+		width,
+		onClose: onCancel,
+		onOpen: onOpenRequest
+	}, ...triggers, h(Dialog.Header, null, h(Dialog.Title, null, title)), h(Dialog.Content, null, h(Dialog.Description, null, description), content, error && h(AlertExport, {
+		className: "gds-confirm-error",
+		tone: "danger"
+	}, h(AlertExport.Content, null, error))), h(Dialog.Footer, null, h(Button, cancelProps, cancelLabel || t("extras.confirm.cancel", "Cancel")), h(Button, {
+		loading: isBusy,
+		tone: destructive ? "danger" : "neutral",
+		variant: "primary",
+		onClick: runAction
+	}, actionLabel || t("extras.confirm.confirm", "Confirm"))));
+}
+const ConfirmBase = React.forwardRef(ConfirmField);
+const Confirm = Object.assign(ConfirmBase, { Trigger: DialogTrigger });
 // packages/react/src/components/DataList/DataList.ts
 function renderDataListItem(item, index) {
 	const { label, value } = item;
@@ -20633,4 +20633,4 @@ function XYPad(props) {
 		}
 	})), shouldShowValue && h("div", { className: "gds-xy-vals" }, h("output", null, h("span", null, nameX), textX), h("output", null, h("span", null, nameY), textY)));
 }
-export { Accordion, ActionSheet, BottomSheetTrigger as ActionSheetTrigger, BottomSheetTrigger, Agenda, AlertExport as Alert, AlertActions, AlertContent, AlertDialog, DialogTrigger as AlertDialogTrigger, DialogTrigger, DialogTrigger as KeyboardShortcutsTrigger, AlertTitle, Anchor, AnchorContent, AnchorTrigger, AnchorTrigger as PopoverTrigger, AppBar, AppShellExport as AppShell, AppShellActions, AppShellAside, AppShellContent, AppShellFooter, AppShellHeader, AppShellSearch, AppShellTabBar, Avatar, Badge, BannerExport as Banner, BannerActions, BannerContent, BannerTitle, BarChart, BottomSheet, BottomSheetContent, BottomSheetFooter, BottomSheetHeader, BottomSheetTitle, Breadcrumb, Button, CalendarBox as Calendar, CardExport as Card, CardActions, CardContent, CardDescription, CardFooter, CardGrid, CardHeader, CardTitle, Carousel, ChannelStrip, ChatComposerExport as ChatComposer, ChatMessageExport as ChatMessage, ChatThreadExport as ChatThread, ChatThreadEmpty, ChatThreadFooter, CodeBlock, CodeEditor, CommandExport as Command, CommandDialog, CommandEmpty, DataList, DayView, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DownloadButton, EmptyStateExport as EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateTitle, Fader, FlowGraph, FormExport as Form, GridProvider, Group, HoldButton, HoverCard, HoverCardContent, HoverCardTrigger, Icon, IconButton, Input, InputCheckbox, InputColor, InputCombobox, InputComboboxEmpty, InputDate, InputDateRange, InputEmail, InputFile, InputMask, InputMultiSelect, InputMultiSelectEmpty, InputNumber, InputOTP, InputPassword, InputPhoto, InputRadio, InputSearch, InputSelect, InputSlider, InputSwitch, InputTel, InputTextArea, InputTime, InputUrl, InstallPrompt, Kanban, KeyboardShortcuts, Knob, LineChart, ListExport as List, ListActions, ListLeading, ListRow, ListTrailing, LogView, Menu, MenuContent, MenuTrigger, Menubar, Meter, MonthView, NavigationMenu, NotificationBell, NotificationCenter, NotificationPrompt, Pad, PadGrid, PageHeaderExport as PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderTitle, Pagination, PixPayment, Popover, PopoverContent, Progress, Prose, QrCode, Resizable, ResizablePanel, ScheduleToolbar, SegmentedControl, SendMatrix, Separator, SidebarExport as Sidebar, SidebarFooter, SidebarHeader, Skeleton, Sortable, Sparkline, Spectrum, Spinner, Stat, Stepper, TabBar, TableExport as Table, TableEmpty, TableToolbar, Tabs, TilePicker, Timeline, Toaster, Toggle, ToggleGroup, Toolbar, Tooltip, Transport, Tree, Waveform, WeekView, XYPad, codeDiff, codeIndent, codeNewline, codeOutdent, createForm, defineMasks, defineShortcuts, gridFmt as fmt, formatCep, formatCnpj, formatCpf, formatPhone, formatShortcut, iconNames, isCnpj, isCpf, menuContextProps, pixCrc16, pixPayload, pwa, gridStrings as strings, toast, useField, useForm, useShortcuts };
+export { Accordion, ActionSheet, BottomSheetTrigger as ActionSheetTrigger, BottomSheetTrigger, Agenda, AlertExport as Alert, AlertActions, AlertContent, AlertTitle, Anchor, AnchorContent, AnchorTrigger, AnchorTrigger as PopoverTrigger, AppBar, AppShellExport as AppShell, AppShellActions, AppShellAside, AppShellContent, AppShellFooter, AppShellHeader, AppShellSearch, AppShellTabBar, Avatar, Badge, BannerExport as Banner, BannerActions, BannerContent, BannerTitle, BarChart, BottomSheet, BottomSheetContent, BottomSheetFooter, BottomSheetHeader, BottomSheetTitle, Breadcrumb, Button, CalendarBox as Calendar, CardExport as Card, CardActions, CardContent, CardDescription, CardFooter, CardGrid, CardHeader, CardTitle, Carousel, ChannelStrip, ChatComposerExport as ChatComposer, ChatMessageExport as ChatMessage, ChatThreadExport as ChatThread, ChatThreadEmpty, ChatThreadFooter, CodeBlock, CodeEditor, CommandExport as Command, CommandDialog, CommandEmpty, Confirm, DialogTrigger as ConfirmTrigger, DialogTrigger, DialogTrigger as KeyboardShortcutsTrigger, DataList, DayView, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DownloadButton, EmptyStateExport as EmptyState, EmptyStateActions, EmptyStateDescription, EmptyStateTitle, Fader, FlowGraph, FormExport as Form, GridProvider, Group, HoldButton, HoverCard, HoverCardContent, HoverCardTrigger, Icon, IconButton, Input, InputCheckbox, InputColor, InputCombobox, InputComboboxEmpty, InputDate, InputDateRange, InputEmail, InputFile, InputMask, InputMultiSelect, InputMultiSelectEmpty, InputNumber, InputOTP, InputPassword, InputPhoto, InputRadio, InputSearch, InputSelect, InputSlider, InputSwitch, InputTel, InputTextArea, InputTime, InputUrl, InstallPrompt, Kanban, KeyboardShortcuts, Knob, LineChart, ListExport as List, ListActions, ListLeading, ListRow, ListTrailing, LogView, Menu, MenuContent, MenuTrigger, Menubar, Meter, MonthView, NavigationMenu, NotificationBell, NotificationCenter, NotificationPrompt, Pad, PadGrid, PageHeaderExport as PageHeader, PageHeaderActions, PageHeaderDescription, PageHeaderTitle, Pagination, PixPayment, Popover, PopoverContent, Progress, Prose, QrCode, Resizable, ResizablePanel, ScheduleToolbar, SegmentedControl, SendMatrix, Separator, SidebarExport as Sidebar, SidebarFooter, SidebarHeader, Skeleton, Sortable, Sparkline, Spectrum, Spinner, Stat, Stepper, TabBar, TableExport as Table, TableEmpty, TableToolbar, Tabs, TilePicker, Timeline, Toaster, Toggle, ToggleGroup, Toolbar, Tooltip, Transport, Tree, Waveform, WeekView, XYPad, codeDiff, codeIndent, codeNewline, codeOutdent, createForm, defineMasks, defineShortcuts, gridFmt as fmt, formatCep, formatCnpj, formatCpf, formatPhone, formatShortcut, iconNames, isCnpj, isCpf, menuContextProps, pixCrc16, pixPayload, pwa, gridStrings as strings, toast, useField, useForm, useShortcuts };

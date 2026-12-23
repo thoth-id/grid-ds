@@ -3,7 +3,7 @@ use gpui::{
     VisualTestContext, Window, div, point, prelude::*, px,
 };
 use gpui_base::Root;
-use grid_gpui::{ActionResult, AlertDialog, Appearance, Density, OpenHandle, Theme};
+use grid_gpui::{ActionResult, Confirm, Appearance, Density, OpenHandle, Theme};
 use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
@@ -20,7 +20,7 @@ impl Render for View {
         let fails = self.fails;
 
         div().size_full().child(
-            AlertDialog::new("delete", "Delete project?", "You cannot undo this.")
+            Confirm::new("delete", "Delete project?", "You cannot undo this.")
                 .handle(&self.handle)
                 .destructive(true)
                 .on_action(move |_, cx| {

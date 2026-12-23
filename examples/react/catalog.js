@@ -274,12 +274,6 @@ window.GRID_GALLERY = [
   {
     gpui: 'full',
     group: 'Feedback',
-    name: 'AlertDialog',
-    react: 'full'
-  },
-  {
-    gpui: 'full',
-    group: 'Feedback',
     name: 'Badge',
     react: 'full'
   },
@@ -287,6 +281,12 @@ window.GRID_GALLERY = [
     gpui: 'full',
     group: 'Feedback',
     name: 'Banner',
+    react: 'full'
+  },
+  {
+    gpui: 'full',
+    group: 'Feedback',
+    name: 'Confirm',
     react: 'full'
   },
   {

@@ -12,7 +12,6 @@ export { Accordion } from './components/Accordion/Accordion'
 export { ActionSheet, ActionSheetTrigger } from './components/ActionSheet/ActionSheet'
 export { Agenda } from './components/Agenda/Agenda'
 export { Alert, AlertActions, AlertContent, AlertTitle } from './components/Alert/Alert'
-export { AlertDialog, AlertDialogTrigger } from './components/AlertDialog/AlertDialog'
 export { Anchor, AnchorContent, AnchorTrigger } from './components/Anchor/Anchor'
 export { AppBar } from './components/AppBar/AppBar'
 export {
@@ -58,6 +57,7 @@ export { ChatThread, ChatThreadEmpty, ChatThreadFooter } from './components/Chat
 export { CodeBlock } from './components/CodeBlock/CodeBlock'
 export { CodeEditor } from './components/CodeEditor/CodeEditor'
 export { Command, CommandDialog, CommandEmpty } from './components/Command/Command'
+export { Confirm, ConfirmTrigger } from './components/Confirm/Confirm'
 export { DataList } from './components/DataList/DataList'
 export { DayView } from './components/DayView/DayView'
 export {
@@ -214,7 +214,6 @@ export type {
 } from './components/ActionSheet/ActionSheet'
 export type { AgendaProps } from './components/Agenda/Agenda'
 export type { AlertComponent, AlertPartProps, AlertProps, AlertRole } from './components/Alert/Alert'
-export type { AlertDialogComponent, AlertDialogProps, AlertDialogTriggerProps } from './components/AlertDialog/AlertDialog'
 export type {
   AnchorAlign,
   AnchorComponent,
@@ -289,6 +288,7 @@ export type {
   CommandItem,
   CommandProps
 } from './components/Command/Command'
+export type { ConfirmComponent, ConfirmProps, ConfirmTriggerProps } from './components/Confirm/Confirm'
 export type { DataListItem, DataListProps } from './components/DataList/DataList'
 export type { DayViewProps } from './components/DayView/DayView'
 export type {

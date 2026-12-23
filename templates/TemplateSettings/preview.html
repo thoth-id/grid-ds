@@ -145,13 +145,13 @@
             h('div', { className: 'gds-label' }, 'Delete workspace'),
             h('div', { className: 'gds-hint' }, 'Removes all projects, members and 1.482 orders for good.')
           ),
-          h(G.AlertDialog, {
+          h(G.Confirm, {
             actionLabel: 'Delete workspace',
             description: 'This removes every project, member and order in the workspace. You cannot undo this.',
             destructive: true,
             title: 'Delete Acme Ltda.?'
           },
-            h(G.AlertDialog.Trigger, null, h(G.Button, { variant: 'primary', tone: 'danger' }, 'Delete workspace'))
+            h(G.Confirm.Trigger, null, h(G.Button, { variant: 'primary', tone: 'danger' }, 'Delete workspace'))
           )
         )
       ),

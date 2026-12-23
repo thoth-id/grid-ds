@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Accordion"},{"name":"ActionSheet"},{"name":"ActionSheetTrigger"},{"name":"Agenda"},{"name":"Alert"},{"name":"AlertActions"},{"name":"AlertContent"},{"name":"AlertTitle"},{"name":"AlertDialog"},{"name":"AlertDialogTrigger"},{"name":"Anchor"},{"name":"AnchorContent"},{"name":"AnchorTrigger"},{"name":"AppBar"},{"name":"AppShell"},{"name":"AppShellActions"},{"name":"AppShellAside"},{"name":"AppShellContent"},{"name":"AppShellFooter"},{"name":"AppShellHeader"},{"name":"AppShellSearch"},{"name":"AppShellTabBar"},{"name":"Avatar"},{"name":"Badge"},{"name":"Banner"},{"name":"BannerActions"},{"name":"BannerContent"},{"name":"BannerTitle"},{"name":"BarChart"},{"name":"BottomSheet"},{"name":"BottomSheetContent"},{"name":"BottomSheetFooter"},{"name":"BottomSheetHeader"},{"name":"BottomSheetTitle"},{"name":"BottomSheetTrigger"},{"name":"Breadcrumb"},{"name":"Button"},{"name":"Calendar"},{"name":"Card"},{"name":"CardActions"},{"name":"CardContent"},{"name":"CardDescription"},{"name":"CardFooter"},{"name":"CardHeader"},{"name":"CardTitle"},{"name":"CardGrid"},{"name":"Carousel"},{"name":"ChannelStrip"},{"name":"ChatComposer"},{"name":"ChatMessage"},{"name":"ChatThread"},{"name":"ChatThreadEmpty"},{"name":"ChatThreadFooter"},{"name":"CodeBlock"},{"name":"CodeEditor"},{"name":"Command"},{"name":"CommandDialog"},{"name":"CommandEmpty"},{"name":"DataList"},{"name":"DayView"},{"name":"Dialog"},{"name":"DialogContent"},{"name":"DialogDescription"},{"name":"DialogFooter"},{"name":"DialogHeader"},{"name":"DialogTitle"},{"name":"DialogTrigger"},{"name":"DownloadButton"},{"name":"EmptyState"},{"name":"EmptyStateActions"},{"name":"EmptyStateDescription"},{"name":"EmptyStateTitle"},{"name":"Fader"},{"name":"FlowGraph"},{"name":"Form"},{"name":"Group"},{"name":"HoldButton"},{"name":"HoverCard"},{"name":"HoverCardContent"},{"name":"HoverCardTrigger"},{"name":"IconButton"},{"name":"Input"},{"name":"InputCheckbox"},{"name":"InputColor"},{"name":"InputCombobox"},{"name":"InputComboboxEmpty"},{"name":"InputDate"},{"name":"InputDateRange"},{"name":"InputEmail"},{"name":"InputFile"},{"name":"InputMask"},{"name":"InputMultiSelect"},{"name":"InputMultiSelectEmpty"},{"name":"InputNumber"},{"name":"InputOTP"},{"name":"InputPassword"},{"name":"InputPhoto"},{"name":"InputRadio"},{"name":"InputSearch"},{"name":"InputSelect"},{"name":"InputSlider"},{"name":"InputSwitch"},{"name":"InputTel"},{"name":"InputTextArea"},{"name":"InputTime"},{"name":"InputUrl"},{"name":"InstallPrompt"},{"name":"Kanban"},{"name":"KeyboardShortcuts"},{"name":"KeyboardShortcutsTrigger"},{"name":"Knob"},{"name":"LineChart"},{"name":"List"},{"name":"ListActions"},{"name":"ListLeading"},{"name":"ListRow"},{"name":"ListTrailing"},{"name":"LogView"},{"name":"Menu"},{"name":"MenuContent"},{"name":"MenuTrigger"},{"name":"Menubar"},{"name":"Meter"},{"name":"MonthView"},{"name":"NavigationMenu"},{"name":"NotificationBell"},{"name":"NotificationCenter"},{"name":"NotificationPrompt"},{"name":"Pad"},{"name":"PadGrid"},{"name":"PageHeader"},{"name":"PageHeaderActions"},{"name":"PageHeaderDescription"},{"name":"PageHeaderTitle"},{"name":"Pagination"},{"name":"PixPayment"},{"name":"Popover"},{"name":"PopoverContent"},{"name":"PopoverTrigger"},{"name":"Progress"},{"name":"Prose"},{"name":"QrCode"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"ScheduleToolbar"},{"name":"SegmentedControl"},{"name":"SendMatrix"},{"name":"Separator"},{"name":"Sidebar"},{"name":"SidebarFooter"},{"name":"SidebarHeader"},{"name":"Skeleton"},{"name":"Sortable"},{"name":"Sparkline"},{"name":"Spectrum"},{"name":"Spinner"},{"name":"Stat"},{"name":"Stepper"},{"name":"TabBar"},{"name":"Table"},{"name":"TableEmpty"},{"name":"TableToolbar"},{"name":"Tabs"},{"name":"TilePicker"},{"name":"Timeline"},{"name":"Toaster"},{"name":"Toggle"},{"name":"ToggleGroup"},{"name":"Toolbar"},{"name":"Tooltip"},{"name":"Transport"},{"name":"Tree"},{"name":"Waveform"},{"name":"WeekView"},{"name":"XYPad"}]} */
+/* @ds-bundle: {"format":4,"namespace":"Grid","components":[{"name":"Accordion"},{"name":"ActionSheet"},{"name":"ActionSheetTrigger"},{"name":"Agenda"},{"name":"Alert"},{"name":"AlertActions"},{"name":"AlertContent"},{"name":"AlertTitle"},{"name":"Anchor"},{"name":"AnchorContent"},{"name":"AnchorTrigger"},{"name":"AppBar"},{"name":"AppShell"},{"name":"AppShellActions"},{"name":"AppShellAside"},{"name":"AppShellContent"},{"name":"AppShellFooter"},{"name":"AppShellHeader"},{"name":"AppShellSearch"},{"name":"AppShellTabBar"},{"name":"Avatar"},{"name":"Badge"},{"name":"Banner"},{"name":"BannerActions"},{"name":"BannerContent"},{"name":"BannerTitle"},{"name":"BarChart"},{"name":"BottomSheet"},{"name":"BottomSheetContent"},{"name":"BottomSheetFooter"},{"name":"BottomSheetHeader"},{"name":"BottomSheetTitle"},{"name":"BottomSheetTrigger"},{"name":"Breadcrumb"},{"name":"Button"},{"name":"Calendar"},{"name":"Card"},{"name":"CardActions"},{"name":"CardContent"},{"name":"CardDescription"},{"name":"CardFooter"},{"name":"CardHeader"},{"name":"CardTitle"},{"name":"CardGrid"},{"name":"Carousel"},{"name":"ChannelStrip"},{"name":"ChatComposer"},{"name":"ChatMessage"},{"name":"ChatThread"},{"name":"ChatThreadEmpty"},{"name":"ChatThreadFooter"},{"name":"CodeBlock"},{"name":"CodeEditor"},{"name":"Command"},{"name":"CommandDialog"},{"name":"CommandEmpty"},{"name":"Confirm"},{"name":"ConfirmTrigger"},{"name":"DataList"},{"name":"DayView"},{"name":"Dialog"},{"name":"DialogContent"},{"name":"DialogDescription"},{"name":"DialogFooter"},{"name":"DialogHeader"},{"name":"DialogTitle"},{"name":"DialogTrigger"},{"name":"DownloadButton"},{"name":"EmptyState"},{"name":"EmptyStateActions"},{"name":"EmptyStateDescription"},{"name":"EmptyStateTitle"},{"name":"Fader"},{"name":"FlowGraph"},{"name":"Form"},{"name":"Group"},{"name":"HoldButton"},{"name":"HoverCard"},{"name":"HoverCardContent"},{"name":"HoverCardTrigger"},{"name":"IconButton"},{"name":"Input"},{"name":"InputCheckbox"},{"name":"InputColor"},{"name":"InputCombobox"},{"name":"InputComboboxEmpty"},{"name":"InputDate"},{"name":"InputDateRange"},{"name":"InputEmail"},{"name":"InputFile"},{"name":"InputMask"},{"name":"InputMultiSelect"},{"name":"InputMultiSelectEmpty"},{"name":"InputNumber"},{"name":"InputOTP"},{"name":"InputPassword"},{"name":"InputPhoto"},{"name":"InputRadio"},{"name":"InputSearch"},{"name":"InputSelect"},{"name":"InputSlider"},{"name":"InputSwitch"},{"name":"InputTel"},{"name":"InputTextArea"},{"name":"InputTime"},{"name":"InputUrl"},{"name":"InstallPrompt"},{"name":"Kanban"},{"name":"KeyboardShortcuts"},{"name":"KeyboardShortcutsTrigger"},{"name":"Knob"},{"name":"LineChart"},{"name":"List"},{"name":"ListActions"},{"name":"ListLeading"},{"name":"ListRow"},{"name":"ListTrailing"},{"name":"LogView"},{"name":"Menu"},{"name":"MenuContent"},{"name":"MenuTrigger"},{"name":"Menubar"},{"name":"Meter"},{"name":"MonthView"},{"name":"NavigationMenu"},{"name":"NotificationBell"},{"name":"NotificationCenter"},{"name":"NotificationPrompt"},{"name":"Pad"},{"name":"PadGrid"},{"name":"PageHeader"},{"name":"PageHeaderActions"},{"name":"PageHeaderDescription"},{"name":"PageHeaderTitle"},{"name":"Pagination"},{"name":"PixPayment"},{"name":"Popover"},{"name":"PopoverContent"},{"name":"PopoverTrigger"},{"name":"Progress"},{"name":"Prose"},{"name":"QrCode"},{"name":"Resizable"},{"name":"ResizablePanel"},{"name":"ScheduleToolbar"},{"name":"SegmentedControl"},{"name":"SendMatrix"},{"name":"Separator"},{"name":"Sidebar"},{"name":"SidebarFooter"},{"name":"SidebarHeader"},{"name":"Skeleton"},{"name":"Sortable"},{"name":"Sparkline"},{"name":"Spectrum"},{"name":"Spinner"},{"name":"Stat"},{"name":"Stepper"},{"name":"TabBar"},{"name":"Table"},{"name":"TableEmpty"},{"name":"TableToolbar"},{"name":"Tabs"},{"name":"TilePicker"},{"name":"Timeline"},{"name":"Toaster"},{"name":"Toggle"},{"name":"ToggleGroup"},{"name":"Toolbar"},{"name":"Tooltip"},{"name":"Transport"},{"name":"Tree"},{"name":"Waveform"},{"name":"WeekView"},{"name":"XYPad"}]} */
 (function(react, react_dom) {
 	// \0rolldown/runtime.js
 	var __create = Object.create;
@@ -1157,17 +1157,17 @@
 			"Cancelar"
 		],
 		[
-			"extras.alertDialog.error",
+			"extras.confirm.error",
 			"Something went wrong. Try again.",
 			"Algo deu errado. Tente novamente."
 		],
 		[
-			"extras.alertDialog.cancel",
+			"extras.confirm.cancel",
 			"Cancel",
 			"Cancelar"
 		],
 		[
-			"extras.alertDialog.confirm",
+			"extras.confirm.confirm",
 			"Confirm",
 			"Confirmar"
 		],
@@ -6011,238 +6011,6 @@
 		Content: AlertContent,
 		Title: AlertTitle
 	});
-	// packages/react/src/components/Dialog/Dialog.ts
-	const DIALOG_AUTOFOCUS = [
-		"[data-autofocus]",
-		"input:not(:disabled)",
-		"select:not(:disabled)",
-		"textarea:not(:disabled)",
-		".gds-dialog-foot button"
-	].join(", ");
-	const DialogTrigger = createOverlayTrigger("DialogTrigger");
-	const DialogContext = react.createContext({ close: () => void 0 });
-	function DialogHeader(props) {
-		const { children, className } = props;
-		return h("header", { className: cx("gds-dialog-head", className) }, children);
-	}
-	function DialogTitle(props) {
-		const { children, className } = props;
-		const ids = usePartIds();
-		return h("h2", {
-			className: cx("gds-dialog-title", className),
-			id: ids === null || ids === void 0 ? void 0 : ids.titleId
-		}, children);
-	}
-	function DialogDescription(props) {
-		const { children, className } = props;
-		const ids = usePartIds();
-		return h("p", {
-			className: cx("gds-dialog-desc", className),
-			id: ids === null || ids === void 0 ? void 0 : ids.descriptionId
-		}, children);
-	}
-	function DialogContent(props) {
-		const { children, className } = props;
-		return h("div", { className: cx("gds-dialog-body", className) }, children);
-	}
-	function DialogFooter(props) {
-		const { children, className } = props;
-		const { close } = react.useContext(DialogContext);
-		return h("footer", { className: cx("gds-dialog-foot", className) }, typeof children === "function" ? children(close) : children);
-	}
-	function DialogLayerField(props, ref) {
-		const { children, defaultOpen, dismissible, label, open, role, showClose: showCloseProp, side, width, onClose: onCloseProp, onOpen: onOpenProp } = props;
-		const isDismissible = dismissible !== false;
-		const isAlert = role === "alertdialog";
-		const autoId = useId();
-		const [isOpen, setOpen] = useOpen({
-			defaultOpen,
-			open,
-			onClose: onCloseProp,
-			onOpen: onOpenProp
-		});
-		const panelRef = useRef(null);
-		const backRef = useRef(null);
-		useOpenHandle(ref, setOpen);
-		useEffect(() => {
-			const panel = panelRef.current;
-			if (!isOpen || !panel) return;
-			const active = document.activeElement;
-			const isHtml = active instanceof HTMLElement;
-			const isSvg = active instanceof SVGElement;
-			backRef.current = isHtml || isSvg ? active : null;
-			const focusable = panel.querySelector(DIALOG_AUTOFOCUS);
-			const release = overlayInert(panel.parentNode);
-			if (focusable) focusWithRing(focusable);
-			else panel.focus({ preventScroll: true });
-			return () => {
-				var _backRef$current;
-				release();
-				(_backRef$current = backRef.current) === null || _backRef$current === void 0 || _backRef$current.focus();
-			};
-		}, [isOpen]);
-		function onClose() {
-			setOpen(false);
-		}
-		function onOpen() {
-			setOpen(true);
-		}
-		function onKey(event) {
-			const panel = panelRef.current;
-			const isTab = event.key === "Tab";
-			if (event.key === "Escape") {
-				event.stopPropagation();
-				if (isDismissible) setOpen(false);
-				return;
-			}
-			if (!isTab || !panel) return;
-			overlayTrap(event, panel);
-		}
-		function onBackdropDown(event) {
-			if (event.target === event.currentTarget && isDismissible && !isAlert) onClose();
-		}
-		const t = useT();
-		const shouldShowClose = isDismissible && !isAlert && showCloseProp !== false;
-		const { rest: body } = splitParts(children, DialogTrigger);
-		const through = [DialogHeader, DialogContent];
-		const hasTitle = Boolean(findPart(children, DialogTitle, through));
-		const hasDescription = Boolean(findPart(children, DialogDescription, through));
-		warnLooseParts("Dialog", children, [
-			DialogTrigger,
-			DialogHeader,
-			DialogTitle,
-			DialogDescription,
-			DialogContent,
-			DialogFooter
-		], [DialogTrigger]);
-		if (!hasTitle && !label) warnOnce("Dialog:name", "Dialog has no accessible name. Add a Dialog.Title or pass `label`.");
-		const ids = {
-			descriptionId: autoId + "d",
-			titleId: autoId + "t"
-		};
-		return h(react.Fragment, null, renderOverlayTrigger(children, DialogTrigger, onOpen), isOpen && h("div", {
-			className: cx("gds-overlay", side && "gds-overlay--" + side),
-			onPointerDown: onBackdropDown
-		}, h("div", {
-			ref: panelRef,
-			"aria-describedby": hasDescription ? ids.descriptionId : void 0,
-			"aria-label": hasTitle ? void 0 : label,
-			"aria-labelledby": hasTitle ? ids.titleId : void 0,
-			"aria-modal": true,
-			className: cx("gds-dialog", side && "gds-sheet gds-sheet--" + side),
-			role: role !== null && role !== void 0 ? role : "dialog",
-			style: width ? { width } : void 0,
-			tabIndex: -1,
-			onKeyDown: onKey
-		}, shouldShowClose && h("button", {
-			"aria-label": t("dialog.close"),
-			className: "gds-btn gds-btn--ghost gds-btn--icon gds-dialog-x",
-			type: "button",
-			onClick: onClose
-		}, h(Icon, { name: "close" })), h(DialogContext.Provider, { value: { close: onClose } }, h(PartIdsProvider, { ids }, body)))));
-	}
-	const DialogLayer = react.forwardRef(DialogLayerField);
-	function DialogField(props, ref) {
-		return h(DialogLayer, {
-			...props,
-			ref,
-			role: "dialog"
-		});
-	}
-	const DialogBase = react.forwardRef(DialogField);
-	const Dialog = Object.assign(DialogBase, {
-		Content: DialogContent,
-		Description: DialogDescription,
-		Footer: DialogFooter,
-		Header: DialogHeader,
-		Title: DialogTitle,
-		Trigger: DialogTrigger
-	});
-	// packages/react/src/components/AlertDialog/AlertDialog.ts
-	function AlertDialogField(props, ref) {
-		const { actionLabel, cancelLabel, children, defaultOpen, description, destructive, open, title, width, onAction, onClose, onOpen } = props;
-		const t = useT();
-		const autoId = useId();
-		const [isOpen, setOpenRaw] = useOpen({
-			defaultOpen,
-			open,
-			onClose,
-			onOpen
-		});
-		const [isBusy, setBusy] = useState(false);
-		const [error, setError] = useState(null);
-		const busyRef = useRef(false);
-		useOpenHandle(ref, setOpen);
-		useEffect(() => {
-			if (!isOpen) setError(null);
-		}, [isOpen]);
-		useEffect(() => {
-			const cancel = error && document.getElementById(autoId + "c");
-			if (cancel) cancel.focus();
-		}, [error]);
-		function setOpen(next) {
-			if (busyRef.current && !next) return;
-			setOpenRaw(next);
-		}
-		function fail(reason) {
-			const message = reason instanceof Error ? reason.message : "";
-			busyRef.current = false;
-			setBusy(false);
-			setError(message || t("extras.alertDialog.error", "Something went wrong. Try again."));
-		}
-		function runAction() {
-			let result;
-			setError(null);
-			try {
-				result = onAction === null || onAction === void 0 ? void 0 : onAction();
-			} catch (reason) {
-				fail(reason);
-				return;
-			}
-			const isPromise = typeof (result === null || result === void 0 ? void 0 : result.then) === "function";
-			if (result && isPromise) {
-				busyRef.current = true;
-				setBusy(true);
-				result.then(() => {
-					busyRef.current = false;
-					setBusy(false);
-					setOpen(false);
-				}, fail);
-				return;
-			}
-			setOpen(false);
-		}
-		function onCancel() {
-			setOpen(false);
-		}
-		function onOpenRequest() {
-			setOpen(true);
-		}
-		const { parts: triggers, rest: content } = splitParts(children, DialogTrigger);
-		const cancelProps = {
-			"data-autofocus": true,
-			disabled: isBusy,
-			id: autoId + "c",
-			onClick: onCancel
-		};
-		return h(DialogLayer, {
-			open: isOpen,
-			role: "alertdialog",
-			width,
-			onClose: onCancel,
-			onOpen: onOpenRequest
-		}, ...triggers, h(Dialog.Header, null, h(Dialog.Title, null, title)), h(Dialog.Content, null, h(Dialog.Description, null, description), content, error && h(AlertExport, {
-			className: "gds-ad-error",
-			tone: "danger"
-		}, h(AlertExport.Content, null, error))), h(Dialog.Footer, null, h(Button, cancelProps, cancelLabel || t("extras.alertDialog.cancel", "Cancel")), h(Button, {
-			loading: isBusy,
-			tone: destructive ? "danger" : "neutral",
-			variant: "primary",
-			onClick: runAction
-		}, actionLabel || t("extras.alertDialog.confirm", "Confirm"))));
-	}
-	const AlertDialogBase = react.forwardRef(AlertDialogField);
-	const AlertDialog = Object.assign(AlertDialogBase, { Trigger: DialogTrigger });
 	// packages/web/src/placement.ts
 	const PLACEMENT_EDGE = 8;
 	const PLACEMENT_TOLERANCE = .5;
@@ -6719,6 +6487,153 @@
 			}, "/"));
 		})));
 	}
+	// packages/react/src/components/Dialog/Dialog.ts
+	const DIALOG_AUTOFOCUS = [
+		"[data-autofocus]",
+		"input:not(:disabled)",
+		"select:not(:disabled)",
+		"textarea:not(:disabled)",
+		".gds-dialog-foot button"
+	].join(", ");
+	const DialogTrigger = createOverlayTrigger("DialogTrigger");
+	const DialogContext = react.createContext({ close: () => void 0 });
+	function DialogHeader(props) {
+		const { children, className } = props;
+		return h("header", { className: cx("gds-dialog-head", className) }, children);
+	}
+	function DialogTitle(props) {
+		const { children, className } = props;
+		const ids = usePartIds();
+		return h("h2", {
+			className: cx("gds-dialog-title", className),
+			id: ids === null || ids === void 0 ? void 0 : ids.titleId
+		}, children);
+	}
+	function DialogDescription(props) {
+		const { children, className } = props;
+		const ids = usePartIds();
+		return h("p", {
+			className: cx("gds-dialog-desc", className),
+			id: ids === null || ids === void 0 ? void 0 : ids.descriptionId
+		}, children);
+	}
+	function DialogContent(props) {
+		const { children, className } = props;
+		return h("div", { className: cx("gds-dialog-body", className) }, children);
+	}
+	function DialogFooter(props) {
+		const { children, className } = props;
+		const { close } = react.useContext(DialogContext);
+		return h("footer", { className: cx("gds-dialog-foot", className) }, typeof children === "function" ? children(close) : children);
+	}
+	function DialogLayerField(props, ref) {
+		const { children, defaultOpen, dismissible, label, open, role, showClose: showCloseProp, side, width, onClose: onCloseProp, onOpen: onOpenProp } = props;
+		const isDismissible = dismissible !== false;
+		const isAlert = role === "alertdialog";
+		const autoId = useId();
+		const [isOpen, setOpen] = useOpen({
+			defaultOpen,
+			open,
+			onClose: onCloseProp,
+			onOpen: onOpenProp
+		});
+		const panelRef = useRef(null);
+		const backRef = useRef(null);
+		useOpenHandle(ref, setOpen);
+		useEffect(() => {
+			const panel = panelRef.current;
+			if (!isOpen || !panel) return;
+			const active = document.activeElement;
+			const isHtml = active instanceof HTMLElement;
+			const isSvg = active instanceof SVGElement;
+			backRef.current = isHtml || isSvg ? active : null;
+			const focusable = panel.querySelector(DIALOG_AUTOFOCUS);
+			const release = overlayInert(panel.parentNode);
+			if (focusable) focusWithRing(focusable);
+			else panel.focus({ preventScroll: true });
+			return () => {
+				var _backRef$current;
+				release();
+				(_backRef$current = backRef.current) === null || _backRef$current === void 0 || _backRef$current.focus();
+			};
+		}, [isOpen]);
+		function onClose() {
+			setOpen(false);
+		}
+		function onOpen() {
+			setOpen(true);
+		}
+		function onKey(event) {
+			const panel = panelRef.current;
+			const isTab = event.key === "Tab";
+			if (event.key === "Escape") {
+				event.stopPropagation();
+				if (isDismissible) setOpen(false);
+				return;
+			}
+			if (!isTab || !panel) return;
+			overlayTrap(event, panel);
+		}
+		function onBackdropDown(event) {
+			if (event.target === event.currentTarget && isDismissible && !isAlert) onClose();
+		}
+		const t = useT();
+		const shouldShowClose = isDismissible && !isAlert && showCloseProp !== false;
+		const { rest: body } = splitParts(children, DialogTrigger);
+		const through = [DialogHeader, DialogContent];
+		const hasTitle = Boolean(findPart(children, DialogTitle, through));
+		const hasDescription = Boolean(findPart(children, DialogDescription, through));
+		warnLooseParts("Dialog", children, [
+			DialogTrigger,
+			DialogHeader,
+			DialogTitle,
+			DialogDescription,
+			DialogContent,
+			DialogFooter
+		], [DialogTrigger]);
+		if (!hasTitle && !label) warnOnce("Dialog:name", "Dialog has no accessible name. Add a Dialog.Title or pass `label`.");
+		const ids = {
+			descriptionId: autoId + "d",
+			titleId: autoId + "t"
+		};
+		return h(react.Fragment, null, renderOverlayTrigger(children, DialogTrigger, onOpen), isOpen && h("div", {
+			className: cx("gds-overlay", side && "gds-overlay--" + side),
+			onPointerDown: onBackdropDown
+		}, h("div", {
+			ref: panelRef,
+			"aria-describedby": hasDescription ? ids.descriptionId : void 0,
+			"aria-label": hasTitle ? void 0 : label,
+			"aria-labelledby": hasTitle ? ids.titleId : void 0,
+			"aria-modal": true,
+			className: cx("gds-dialog", side && "gds-sheet gds-sheet--" + side),
+			role: role !== null && role !== void 0 ? role : "dialog",
+			style: width ? { width } : void 0,
+			tabIndex: -1,
+			onKeyDown: onKey
+		}, shouldShowClose && h("button", {
+			"aria-label": t("dialog.close"),
+			className: "gds-btn gds-btn--ghost gds-btn--icon gds-dialog-x",
+			type: "button",
+			onClick: onClose
+		}, h(Icon, { name: "close" })), h(DialogContext.Provider, { value: { close: onClose } }, h(PartIdsProvider, { ids }, body)))));
+	}
+	const DialogLayer = react.forwardRef(DialogLayerField);
+	function DialogField(props, ref) {
+		return h(DialogLayer, {
+			...props,
+			ref,
+			role: "dialog"
+		});
+	}
+	const DialogBase = react.forwardRef(DialogField);
+	const Dialog = Object.assign(DialogBase, {
+		Content: DialogContent,
+		Description: DialogDescription,
+		Footer: DialogFooter,
+		Header: DialogHeader,
+		Title: DialogTitle,
+		Trigger: DialogTrigger
+	});
 	// packages/react/src/shared/menu.ts
 	const MENU_ITEM = "[role=\"menuitem\"]:not([aria-disabled=\"true\"])";
 	const MENU_AHEAD_MS = 700;
@@ -9730,6 +9645,91 @@
 	}
 	const CommandDialog = react.forwardRef(CommandDialogField);
 	const CommandExport = Object.assign(Command, { Empty: CommandEmpty });
+	// packages/react/src/components/Confirm/Confirm.ts
+	function ConfirmField(props, ref) {
+		const { actionLabel, cancelLabel, children, defaultOpen, description, destructive, open, title, width, onAction, onClose, onOpen } = props;
+		const t = useT();
+		const autoId = useId();
+		const [isOpen, setOpenRaw] = useOpen({
+			defaultOpen,
+			open,
+			onClose,
+			onOpen
+		});
+		const [isBusy, setBusy] = useState(false);
+		const [error, setError] = useState(null);
+		const busyRef = useRef(false);
+		useOpenHandle(ref, setOpen);
+		useEffect(() => {
+			if (!isOpen) setError(null);
+		}, [isOpen]);
+		useEffect(() => {
+			const cancel = error && document.getElementById(autoId + "c");
+			if (cancel) cancel.focus();
+		}, [error]);
+		function setOpen(next) {
+			if (busyRef.current && !next) return;
+			setOpenRaw(next);
+		}
+		function fail(reason) {
+			const message = reason instanceof Error ? reason.message : "";
+			busyRef.current = false;
+			setBusy(false);
+			setError(message || t("extras.confirm.error", "Something went wrong. Try again."));
+		}
+		function runAction() {
+			let result;
+			setError(null);
+			try {
+				result = onAction === null || onAction === void 0 ? void 0 : onAction();
+			} catch (reason) {
+				fail(reason);
+				return;
+			}
+			const isPromise = typeof (result === null || result === void 0 ? void 0 : result.then) === "function";
+			if (result && isPromise) {
+				busyRef.current = true;
+				setBusy(true);
+				result.then(() => {
+					busyRef.current = false;
+					setBusy(false);
+					setOpen(false);
+				}, fail);
+				return;
+			}
+			setOpen(false);
+		}
+		function onCancel() {
+			setOpen(false);
+		}
+		function onOpenRequest() {
+			setOpen(true);
+		}
+		const { parts: triggers, rest: content } = splitParts(children, DialogTrigger);
+		const cancelProps = {
+			"data-autofocus": true,
+			disabled: isBusy,
+			id: autoId + "c",
+			onClick: onCancel
+		};
+		return h(DialogLayer, {
+			open: isOpen,
+			role: "alertdialog",
+			width,
+			onClose: onCancel,
+			onOpen: onOpenRequest
+		}, ...triggers, h(Dialog.Header, null, h(Dialog.Title, null, title)), h(Dialog.Content, null, h(Dialog.Description, null, description), content, error && h(AlertExport, {
+			className: "gds-confirm-error",
+			tone: "danger"
+		}, h(AlertExport.Content, null, error))), h(Dialog.Footer, null, h(Button, cancelProps, cancelLabel || t("extras.confirm.cancel", "Cancel")), h(Button, {
+			loading: isBusy,
+			tone: destructive ? "danger" : "neutral",
+			variant: "primary",
+			onClick: runAction
+		}, actionLabel || t("extras.confirm.confirm", "Confirm"))));
+	}
+	const ConfirmBase = react.forwardRef(ConfirmField);
+	const Confirm = Object.assign(ConfirmBase, { Trigger: DialogTrigger });
 	// packages/react/src/components/DataList/DataList.ts
 	function renderDataListItem(item, index) {
 		const { label, value } = item;
@@ -20675,8 +20675,6 @@
 		Alert: () => AlertExport,
 		AlertActions: () => AlertActions,
 		AlertContent: () => AlertContent,
-		AlertDialog: () => AlertDialog,
-		AlertDialogTrigger: () => DialogTrigger,
 		AlertTitle: () => AlertTitle,
 		Anchor: () => Anchor,
 		AnchorContent: () => AnchorContent,
@@ -20726,6 +20724,8 @@
 		Command: () => CommandExport,
 		CommandDialog: () => CommandDialog,
 		CommandEmpty: () => CommandEmpty,
+		Confirm: () => Confirm,
+		ConfirmTrigger: () => DialogTrigger,
 		DataList: () => DataList,
 		DayView: () => DayView,
 		Dialog: () => Dialog,

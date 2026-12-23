@@ -18,6 +18,7 @@ mod theme;
 pub mod tokens;
 
 pub use crate::core::shortcuts::ShortcutIssue;
+pub use components::confirm::{ActionResult, Confirm};
 pub use components::{ActionTone, Size, Tone};
 pub use density::Density;
 pub use icon_name::IconName;
@@ -38,7 +39,6 @@ pub use components::accordion::{Accordion, AccordionItem};
 pub use components::action_sheet::{ActionSheet, SheetAction};
 pub use components::agenda::Agenda;
 pub use components::alert::{Alert, AlertContent, AlertRole, AlertTitle};
-pub use components::alert_dialog::{ActionResult, AlertDialog};
 pub use components::anchor::{Anchor, AnchorMode, AnchorSide};
 pub use components::app_bar::{AppBar, AppBarAction};
 pub use components::app_shell::{
